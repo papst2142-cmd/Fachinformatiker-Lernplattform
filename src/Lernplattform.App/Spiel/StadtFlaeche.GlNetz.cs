@@ -37,6 +37,12 @@ public sealed partial class StadtFlaeche
         /// Weisung P8-14b: mehrere Netze in einem, jede Ecke mit der Nummer ihres Netzes als zehnte Zahl
         /// (Attribut 3, aNummer), fuer einen Zeichenaufruf mit je einer Lage aus einem Feld.
         /// </summary>
+        /// <summary>Patch A 1.20.3 (Weisung P12-454 Punkt 2): seit dem Start hochgeladene Netze und Bytes (Bericht: langsames Zeichnen).</summary>
+        public static long HochgeladenZahl { get; private set; }
+
+        /// <summary>Patch A 1.20.3: seit dem Start hochgeladene Bytes (Ecken und Indizes).</summary>
+        public static long HochgeladenBytes { get; private set; }
+
         public static unsafe GlNetz LadenMitNummern(GlInterface gl, IReadOnlyList<Netz> netze)
         {
             var ecken = new List<float>();
@@ -81,6 +87,8 @@ public sealed partial class StadtFlaeche
             {
                 gl.BindVertexArray(0);
             }
+            HochgeladenZahl++;
+            HochgeladenBytes += (ecken.Count * sizeof(float)) + (indizes.Count * sizeof(uint));
             return g;
         }
 
@@ -115,6 +123,8 @@ public sealed partial class StadtFlaeche
             {
                 gl.BindVertexArray(0);
             }
+            HochgeladenZahl++;
+            HochgeladenBytes += ((long)ecken.Length * sizeof(float)) + ((long)indizes.Length * sizeof(uint));
             return g;
         }
 

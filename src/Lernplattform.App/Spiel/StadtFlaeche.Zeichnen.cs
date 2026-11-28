@@ -34,6 +34,9 @@ public sealed partial class StadtFlaeche
         var abstandMs = _letztesBild < 0 ? 0 : (jetzt - _letztesBild) * 1000;
         // Patch A 1.20.1 (Weisung P12-449 Punkt 1): Zeitschritt auf ganze Takte des Bildschirms (am PC unbekannt: wie bisher)
         var dt = _letztesBild < 0 ? 0 : Math.Min(BildtaktAlt.Value ? jetzt - _letztesBild : Bildtakt.Schritt(jetzt - _letztesBild, Systemwerte.Bildwiederholrate), 0.1);
+        // Patch A 1.20.3 (Weisung P12-454 Punkt 1): Schluessel dieses Bilds fuer Werte, die spaeter kommen (GPU, Abgabe)
+        _bildZeit = jetzt;
+        AbgabenNachtragen();
         if (MitTakt)
         {
             // Patch A 1.20.2 (Weisung P12-451 Punkt 1/5, P12-452): Zeitschritt = ganze Takte seit dem letzten Bild (die Zeit zwischen
@@ -181,9 +184,9 @@ public sealed partial class StadtFlaeche
         // Patch A 1.20.2 (Nachtrag P12-452): je Teil des Bilds messen, ob Figur oder Kamera gegen die Gehrichtung gehen
         ZurueckBeginn(jetzt, dt);
         var freiGeht = FreiTakt(dt);
-        ZurueckTeil("freies Gehen", jetzt, dt);
+        ZurueckTeil(TeilFrei, jetzt, dt);
         var geht = (_spiel?.Fortschreiten(dt) ?? false) | (_spiel?.MitfahrtAktiv ?? false) | freiGeht;
-        ZurueckTeil("angetippter Weg oder Bus", jetzt, dt);
+        ZurueckTeil(TeilWeg, jetzt, dt);
         // Welle A 0.93.0 (Weisung P12-303): der Sprung laeuft je Bild weiter (nur Darstellung)
         var springt = _spiel?.HaltungTakt((float)dt) ?? false;
         VorBild?.Invoke();

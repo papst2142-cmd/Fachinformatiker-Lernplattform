@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.20.3
+Das Gehen im Spiel ruckelt auf Tablets seltener, und der Problembericht zeigt jetzt auch, wie lange die Grafik eines Geräts für ein Bild braucht.
+
+- Bleibst du beim freien Gehen stehen, schreibt das Spiel die gegangene Zeit in den Spielstand. Das geschah bisher mitten im Zeichnen eines Bilds; am Tablet stand das Bild dabei bis zu einer Zwanzigstelsekunde still. Jetzt wird es gleich nach dem Bild geschrieben. Was geschrieben wird, bleibt genau gleich.
+- Der Problembericht („Bericht senden“) zeigt jetzt alle 10 Sekunden und bei jedem langsamen Bild, wie lange die Grafik des Geräts für das 3D-Bild brauchte und wie lange es dauerte, bis der Bildschirm das Bild übernommen hat, dazu die Größe des 3D-Bilds und die eingestellte Zahl der Bilder je Sekunde. Bei einem langsamen Bild steht außerdem, was in diesem Moment neu in die Grafik geladen wurde und welcher Knopf einen Finger bekam (auch wenn du auf seine Schrift getippt hast).
+- Die Zeilen „zurück gegen die Gehrichtung“ im Bericht zählen jetzt nur noch, was wirklich zurückgeht: die Figur gegen ihre Richtung, die Kamera nur, wenn sie sich von der Figur entfernt. Holt die Kamera nach einer kurzen Umkehr der Figur auf, zählt das nicht mehr. Jede Zeile nennt den Anlass, zum Beispiel einen Stick, der beim Loslassen kurz in die Gegenrichtung zeigte.
+- Am PC ändert sich nichts Sichtbares. Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.20.2
 Gehen im Spiel ist auf Tablets und Handys gleichmäßiger, bei 30 und bei 60 Bildern je Sekunde.
 

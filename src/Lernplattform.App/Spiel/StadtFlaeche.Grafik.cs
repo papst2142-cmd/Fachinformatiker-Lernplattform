@@ -77,6 +77,12 @@ public sealed partial class StadtFlaeche
     private bool _abfrageEs;
     private readonly int[] _abfragen = new int[3];
     private readonly bool[] _abfrageLaeuft = new bool[3];
+
+    /// <summary>Patch A 1.20.3 (Weisung P12-454 Punkt 1): Zeit (Beginn) des Bilds jeder laufenden Abfrage, fuer den Bericht.</summary>
+    private readonly double[] _abfrageZeit = new double[3];
+
+    /// <summary>Patch A 1.20.3: Beginn des laufenden Bilds (Sekunden auf <c>_uhr</c>), Schluessel fuer Werte, die spaeter kommen.</summary>
+    private double _bildZeit;
     private int _abfrageNaechste;
     private int _abfrageAktiv = -1;
 
@@ -293,11 +299,13 @@ public sealed partial class StadtFlaeche
             if (!gestoert)
             {
                 Belastung.GpuZeit(ns / 1_000_000.0);
+                Zeiten.Nachtragen(_abfrageZeit[i], gpuMs: ns / 1_000_000.0);
             }
         }
         if (!_abfrageLaeuft[_abfrageNaechste])
         {
             ((delegate* unmanaged[Stdcall]<int, int, void>)_glBeginQ)(GlTimeElapsed, _abfragen[_abfrageNaechste]);
+            _abfrageZeit[_abfrageNaechste] = _bildZeit;
             _abfrageAktiv = _abfrageNaechste;
             _abfrageLaeuft[_abfrageNaechste] = true;
             _abfrageNaechste = (_abfrageNaechste + 1) % _abfragen.Length;

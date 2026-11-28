@@ -113,12 +113,25 @@ public sealed partial class StadtSpiel
             _freiStill += Math.Max(0, sekunden);
             if (_freiStill >= HaltNach)
             {
+                if (NachDemBild is { } nachher && !HaltImBildAlt.Value)
+                {
+                    // Patch A 1.20.3 (Weisung P12-454 Punkt 2): das Ereignis des Halts nicht mitten im Bild schreiben (am Tab A8 bis
+                    // 42 ms Logik in einem Bild), sondern gleich nach dem Bild; dasselbe Ereignis, nur nicht im Bild
+                    if (!_haltFaellig)
+                    {
+                        _haltFaellig = true;
+                        nachher(HaltNachDemBild);
+                    }
+                    return true;
+                }
                 FreiHalt();
                 return false;
             }
             return true;
         }
         _freiStill = 0;
+        // eine Gehtaste vor dem verschobenen Halt: die Figur geht weiter, der Halt entfaellt (wie ein kurzer Wechsel der Taste)
+        _haltFaellig = false;
         if (MitfahrtAktiv)
         {
             // im Bus (selbst gefahren) geht kein freies Gehen; der Hinweis steht einmal in der Zeile
@@ -222,6 +235,37 @@ public sealed partial class StadtSpiel
         return true;
     }
 
+    /// <summary>
+    /// Patch A 1.20.3 (Weisung P12-454 Punkt 2): setzt die Darstellung. Eine Aufgabe, die gleich nach dem laufenden Bild im Faden der
+    /// Oberflaeche laufen soll (null = alles sofort im Bild wie bis A 1.20.2, auch in Tests ohne Darstellung).
+    /// </summary>
+    public Action<Action>? NachDemBild { get; set; }
+
+    private bool _haltFaellig;
+
+    private static readonly AsyncLocal<bool> HaltImBildAlt = new();
+
+    /// <summary>Nur Gegenprobe (Patch A 1.20.3): der Halt beim freien Gehen schreibt sein Ereignis wie bis A 1.20.2 mitten im Bild.</summary>
+    public static bool HaltImBildAltFuerTests { get => HaltImBildAlt.Value; set => HaltImBildAlt.Value = value; }
+
+    /// <summary>Patch A 1.20.3: ist der Halt noch faellig (keine Gehtaste seitdem, kein anderer Halt), jetzt schreiben (als Aktion gemessen).</summary>
+    private void HaltNachDemBild()
+    {
+        if (!_haltFaellig)
+        {
+            return;
+        }
+        _haltFaellig = false;
+        if (_freiBewegt && _freiStill >= HaltNach)
+        {
+            Gemessen(() =>
+            {
+                FreiHalt();
+                return 0;
+            });
+        }
+    }
+
     /// <summary>Darf die Figur von (<paramref name="vonX"/>, <paramref name="vonZ"/>) aus auf (x, z) stehen?</summary>
     private bool Frei(double x, double z, double vonX, double vonZ)
     {
@@ -289,6 +333,7 @@ public sealed partial class StadtSpiel
             return;
         }
         _freiBewegt = false;
+        _haltFaellig = false;
         FreiUnterwegs = false;
         _freiStill = 0;
         _angestossenGesagt = false;

@@ -72,6 +72,8 @@ public sealed partial class StadtFlaeche
             }
         }
         zeilen.Add("Tiefe: " + tiefe + (AufloesungDa ? " (bei Aufloesung unter 100 % eigener Bildspeicher mit 24 Bit)" : ""));
+        // Patch A 1.20.3 (Weisung P12-454 Punkt 1): kann der Treiber die Zeit der Grafikkarte messen?
+        zeilen.Add("Zeitabfrage der Grafikkarte (GPU 3D): " + (ZeitabfrageDa ? "ja" : "nein (Treiber ohne Zeitabfrage)"));
         if (_abfrageEs && GlFunktion(gl, "glGetShaderPrecisionFormat") is var genau and not 0)
         {
             int mittel = -1, hoch = -1;
