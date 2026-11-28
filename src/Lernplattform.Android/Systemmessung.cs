@@ -74,6 +74,10 @@ internal sealed class Systemmessung : Java.Lang.Object, Choreographer.IFrameCall
         }
         _letzterTakt = frameTimeNanos;
         var jetzt = Stopwatch.GetTimestamp();
+        // Patch A 1.20.2 (Weisung P12-451 Punkt 2): der Takt fuer Bildbremse und Zeitschritt, als Zeitstempel der Stopwatch
+        // (frameTimeNanos zaehlt auf der Uhr von System.nanoTime; der Abstand bis jetzt wird auf die Stopwatch uebertragen)
+        var vorNs = Java.Lang.JavaSystem.NanoTime() - frameTimeNanos;
+        Lernplattform.Spiel.Systemwerte.TaktMelden(jetzt - (long)(Math.Max(0, vorNs) * (Stopwatch.Frequency / 1e9)));
         if (_anzahl == 0 || jetzt - _ring[(_naechster + Plaetze - 1) % Plaetze].Zeit >= Abstand)
         {
             _ring[_naechster] = Lesen(jetzt);

@@ -566,6 +566,8 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
     protected override void OnOpenGlInit(GlInterface gl)
     {
         var initBeginn = Stopwatch.GetTimestamp();
+        // Patch A 1.20.2 (Weisung P12-451): Takt-Rueckruf des Systems fuer Bildbremse und Zeitschritt (am PC kommt keiner)
+        TaktAnmelden(true);
         GlFehler = null;
         try
         {
@@ -664,6 +666,7 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
 
     protected override void OnOpenGlDeinit(GlInterface gl)
     {
+        TaktAnmelden(false);
         foreach (var netz in _flaechen.Values.Concat(_haeuser.Values).Concat(_haeuserFern.Values).Concat(_figuren.Values).Concat(_innenGl.Values.SelectMany(e => e.Waende.Values.Append(e.Netz)))
             .Append(_markierung).Append(_marke).Append(_ausruf).Append(_lieferpaket).Append(_ring).Append(_gruen).Concat(_autoNetze.Values).Concat(_neuNetze.Values).Concat(_paket.Values).Append(_ampelLichter))
         {

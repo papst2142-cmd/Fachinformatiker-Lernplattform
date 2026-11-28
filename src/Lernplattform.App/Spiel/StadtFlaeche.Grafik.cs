@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.OpenGL;
 using Avalonia.Threading;
 using Lernplattform.Core.Spiel.Probe;
@@ -341,6 +342,21 @@ public sealed partial class StadtFlaeche
             RequestNextFrameRendering();
             return;
         }
+        if (MitTakt)
+        {
+            // Patch A 1.20.2 (Weisung P12-451 Punkt 1/2): ganze Takte des Bildschirms zaehlen (Takt-Rueckruf), nicht Zeit
+            _taktzaehler.Setzen(bilder, Systemwerte.Bildwiederholrate);
+            if (_taktzaehler.Anfordern(Sekunden(Stopwatch.GetTimestamp())))
+            {
+                AnforderungMerken();
+                RequestNextFrameRendering();
+            }
+            else if (_taktzaehler.Wartet)
+            {
+                NotfallWecken();
+            }
+            return;
+        }
         // Patch A 1.20.1 (Weisung P12-449 Punkt 1): im Takt des Bildschirms (am PC unbekannt: wie bisher)
         var warten = BildtaktAlt.Value
             ? _bremseBildBeginn + (1.0 / bilder) - _uhr.Elapsed.TotalSeconds
@@ -358,6 +374,78 @@ public sealed partial class StadtFlaeche
         {
             Interlocked.Exchange(ref _bremseWartet, 0);
             GebremstAnfordern();
+        }), TaskScheduler.Default);
+    }
+
+    private static readonly AsyncLocal<bool> TaktAlt = new();
+
+    /// <summary>Nur Gegenprobe (Patch A 1.20.2): Bildbremse und Zeitschritt wie A 1.20.1 (Zeit statt Takte), auch mit Takt-Rueckruf.</summary>
+    public static bool TaktAltFuerTests { get => TaktAlt.Value; set => TaktAlt.Value = value; }
+
+    /// <summary>Patch A 1.20.2: Bildbremse und Zeitschritt zaehlen Takte (nur mit Takt-Rueckruf der Plattform, also am Handy).</summary>
+    private bool MitTakt => !TaktAlt.Value && !BildtaktAlt.Value && _taktAn && Systemwerte.TaktDa && Systemwerte.Bildwiederholrate > 0;
+
+    private readonly Taktzaehler _taktzaehler = new();
+    private bool _taktAn;
+    private int _notfallWartet;
+
+    /// <summary>Zeitstempel (Stopwatch) der letzten Anforderung eines Bilds (Bericht: Anforderung nach dem Takt).</summary>
+    private long _anforderungTakt;
+
+    private static double Sekunden(long stempel) => stempel / (double)Stopwatch.Frequency;
+
+    private void AnforderungMerken() => _anforderungTakt = Stopwatch.GetTimestamp();
+
+    /// <summary>Patch A 1.20.2: Takt-Rueckruf anmelden (beim Einrichten von OpenGL) bzw. abmelden.</summary>
+    private void TaktAnmelden(bool an)
+    {
+        if (an == _taktAn)
+        {
+            return;
+        }
+        _taktAn = an;
+        if (an)
+        {
+            Systemwerte.Takt += AmTakt;
+            FingerZielAnmelden();
+        }
+        else
+        {
+            Systemwerte.Takt -= AmTakt;
+            FingerZielAbmelden();
+        }
+    }
+
+    /// <summary>Takt-Rueckruf (Oberflaechen-Faden): ist das wartende Bild faellig, jetzt anfordern (es erscheint zum naechsten Takt).</summary>
+    private void AmTakt(long stempel)
+    {
+        if (_taktzaehler.Takten(Sekunden(stempel)) && MitTakt)
+        {
+            AnforderungMerken();
+            RequestNextFrameRendering();
+        }
+    }
+
+    /// <summary>Sicherung: kommt kein Takt-Rueckruf mehr, wird das wartende Bild trotzdem angefordert.</summary>
+    private void NotfallWecken()
+    {
+        if (Interlocked.Exchange(ref _notfallWartet, 1) == 1)
+        {
+            return;
+        }
+        var warten = TimeSpan.FromSeconds((Taktzaehler.NotfallNachTakten + 1) * _taktzaehler.Takt);
+        _ = Task.Delay(warten).ContinueWith(_ => Dispatcher.UIThread.Post(() =>
+        {
+            Interlocked.Exchange(ref _notfallWartet, 0);
+            if (_taktzaehler.Notfall(Sekunden(Stopwatch.GetTimestamp())))
+            {
+                AnforderungMerken();
+                RequestNextFrameRendering();
+            }
+            else if (_taktzaehler.Wartet)
+            {
+                NotfallWecken();
+            }
         }), TaskScheduler.Default);
     }
 
