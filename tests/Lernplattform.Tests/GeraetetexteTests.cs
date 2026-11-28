@@ -283,6 +283,7 @@ public partial class GeraetetexteTests
         // Weisung P11-35 (Nico): X oben rechts in der Kopfleiste nur auf Android im schmalen Aufbau; am PC beendet das Fensterkreuz
         // bzw. "Programm beenden" in der Seitenleiste, am Tablet quer ebenso (nichts doppelt). Name gleich "Programm beenden"
         ("Views/MainView.axaml.cs", "private bool _beendenAmGeraet = OperatingSystem.IsAndroid();", "Verhalten: X oben rechts nur auf Android im schmalen Aufbau, kein anderer Text"),
+        ("Spiel/GpuTakt.cs", "private static readonly bool Lesbar = OperatingSystem.IsAndroid();", "Messung: Takt der Grafikkarte nur unter Android aus dem System lesbar (Bericht, Patch A 1.20.4), kein Text"),
         ("Messung/AutoMessung.P8W2b.cs", "if (!OperatingSystem.IsAndroid() && (leisten.BeendenKnopf is not { } beenden || !beenden.IsEffectivelyVisible", "Start-Test: prueft den Knopf nur dort, wo er steht (PC)"),
         // A 0.39.0 (Weisung P11-40): Update im Programm am Handy; die Texte kommen ueber Geraetetexte (B14), hier nur Ablauf
         ("Aktualisierung/Aktualisierung.cs", "public static Core.Update.IHandyGeraet? Handy { get; set; }", "Schalter: Geraetezugriffe des Handys (Android setzt ihn, Probe-APK nicht)"),

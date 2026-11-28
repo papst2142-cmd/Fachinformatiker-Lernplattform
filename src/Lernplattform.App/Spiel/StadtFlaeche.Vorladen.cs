@@ -467,13 +467,15 @@ public sealed partial class StadtFlaeche
             gc[0] - _gcVorher[0], gc[1] - _gcVorher[1], gc[2] - _gcVorher[2], bytes - _bytesVorher, _spiel?.ImInnenraum ?? false,
             _endeVorher < 0 ? 0 : (start - _endeVorher) * 1000, _layouts, _layoutMs, _auftraegeMs + (_spiel?.AktionenMessen() ?? 0), bytes - bytesBeginn,
             teile.WegMs, teile.EreignisMs, RuheMs: _endeVorher < 0 ? 0 : Ruhe(ruhte, startStempel),
-            Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens);
+            Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens, GpuMhz: GpuTakt.Jetzt(ende));
         if (BildZeiten.Dauer(bild) >= BildZeiten.LangsamAbMs)
         {
             // Weisung P7-16: Werte des Systems (Android) seit dem Ende des letzten Bildes, nur fuer langsame Bilder;
             // Weisung P7-17: dazu die Zeitpunkte der Eingabe
             bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel), Takt = TaktText(), Zusatz = ZusatzText() };
         }
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 1): Pruefung 60 FPS (nur mit Takt-Rueckruf, also am Handy)
+        Pruefung?.Bild(start, abstandMs, _gw.BilderHoechstens, MitTakt ? Systemwerte.Bildwiederholrate : 0);
         _anforderungStempel = 0;
         (_hochZahlVorher, _hochBytesVorher) = (GlNetz.HochgeladenZahl, GlNetz.HochgeladenBytes);
         var aufnehmen = _bytesVorher >= 0;

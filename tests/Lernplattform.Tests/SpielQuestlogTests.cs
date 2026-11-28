@@ -91,6 +91,8 @@ public sealed class SpielQuestlogTests
             Assert.NotNull(e.Ziel);
         });
         Assert.Empty(Questlog.Erledigte(spiel));
+        // Patch A 1.20.4: die Zahl am Reiter „Erledigt“ ohne die Eintraege zu bauen
+        Assert.Equal(0, Questlog.ZahlErledigte(spiel));
         Assert.Equal(QuestlogTexte.KeineErledigten, Questlog.LeerText(spiel, erledigt: true));
         Assert.Equal(QuestlogTexte.KeineOffenen, Questlog.LeerText(spiel, erledigt: false));
     }
@@ -104,6 +106,8 @@ public sealed class SpielQuestlogTests
         // alles geloest: jede Kette nur aus ✓
         var erledigt = Questlog.Erledigte(spiel);
         Assert.NotEmpty(erledigt);
+        // Patch A 1.20.4: die Zahl am Reiter „Erledigt“ ohne die Eintraege zu bauen ist genau die Zahl der Eintraege
+        Assert.Equal(erledigt.Count, Questlog.ZahlErledigte(spiel));
         var mitKette = erledigt.Where(e => e.Kette.Count >= 2).ToList();
         Assert.NotEmpty(mitKette);
         Assert.All(mitKette, e =>

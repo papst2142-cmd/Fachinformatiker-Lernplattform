@@ -123,6 +123,11 @@ public sealed partial class SpielSeite
         return zahl;
     }
 
+    private static readonly AsyncLocal<bool> ErledigtSofort = new();
+
+    /// <summary>Nur Gegenprobe (Patch A 1.20.4): die erledigten Eintraege schon beim Oeffnen bauen (wie bis A 1.20.3).</summary>
+    internal static bool ErledigtSofortFuerTests { get => ErledigtSofort.Value; set => ErledigtSofort.Value = value; }
+
     /// <summary>Das Questlog oeffnen (Knopf, Taste); <paramref name="erledigt"/> = gleich den Reiter „Erledigt“ zeigen.</summary>
     public Task QuestlogZeigenAsync(bool erledigt = false) => HandyZeigenAsync(erledigt ? HandyReiter.Erledigt : HandyReiter.Offen);
 
@@ -147,10 +152,14 @@ public sealed partial class SpielSeite
             return;
         }
         var offen = Questlog.Offen(spiel);
-        var fertig = Questlog.Erledigte(spiel);
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 5): die erledigten Eintraege erst bauen, wenn der Reiter gewaehlt wird (am Reiter
+        // steht nur ihre Zahl); das sparte beim Oeffnen den groessten Teil der Zeit
+        List<Questlog.Eintrag>? fertigListe = null;
+        List<Questlog.Eintrag> Fertig() => fertigListe ??= Questlog.Erledigte(spiel);
+        var fertigZahl = ErledigtSofort.Value ? Fertig().Count : Questlog.ZahlErledigte(spiel);
         var liste = new StackPanel { Spacing = 10 };
         var reiterOffen = Schrift.Knopf(string.Format(CultureInfo.InvariantCulture, QuestlogTexte.Offen, offen.Count));
-        var reiterErledigt = Schrift.Knopf(string.Format(CultureInfo.InvariantCulture, QuestlogTexte.Erledigt, fertig.Count));
+        var reiterErledigt = Schrift.Knopf(string.Format(CultureInfo.InvariantCulture, QuestlogTexte.Erledigt, fertigZahl));
         var reiterKarte = Schrift.Knopf(KarteTexte.Karte);
         // Welle A 0.81.0 (Sammelliste 350, Weisung P12-274): dieselbe Uebersicht wie bisher die Seite der Spiel-Tafel
         var reiterUebersicht = Schrift.Knopf(StadtTexte.Uebersicht);
@@ -193,7 +202,7 @@ public sealed partial class SpielSeite
             KarteGezeigt = null;
             var zeigeErledigt = reiter == HandyReiter.Erledigt;
             QuestlogErledigt = zeigeErledigt;
-            var eintraege = zeigeErledigt ? fertig : offen;
+            var eintraege = zeigeErledigt ? Fertig() : offen;
             QuestlogEintraege = eintraege;
             var knoepfe = new List<Button>();
             if (eintraege.Count == 0)

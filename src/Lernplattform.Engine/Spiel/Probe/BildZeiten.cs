@@ -39,7 +39,8 @@ public sealed class BildZeiten
     public readonly record struct Bild(double Zeit, double AbstandMs, double LogikMs, double VorbereitungMs, double ZeichnenMs, double DanachMs,
         int Gc0, int Gc1, int Gc2, long Bytes, bool Innen, double LueckeMs = 0, int Layouts = 0, double LayoutMs = 0, double AuftraegeMs = 0,
         long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null,
-        string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null);
+        string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null,
+        double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1);
 
     /// <summary>
     /// Patch A 1.20.3 (Weisung P12-454 Punkt 1): Werte eines Bilds, die erst ein bis zwei Bilder spaeter feststehen, nachtragen:
@@ -47,9 +48,23 @@ public sealed class BildZeiten
     /// Zeichnens bis zur Uebernahme durch den Bildschirm (Pufferwechsel). NaN = nichts nachzutragen. Gesucht wird das Bild mit genau
     /// dieser <paramref name="zeit"/> unter den letzten Bildern (sonst nichts, es fiel schon aus dem Ring).
     /// </summary>
-    public void Nachtragen(double zeit, double gpuMs = double.NaN, double abgabeMs = double.NaN)
+    /// <remarks>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 2): die Strecke „bis Abgabe“ in Teilen. <paramref name="fadenMs"/> = Beginn des
+    /// Zeichnens bis der Faden des Bildschirms den Stapel mit diesem Bild uebernimmt (eigenes Zeichnen und Warten auf seinen Takt);
+    /// <paramref name="kopieMs"/> = von der Uebernahme bis der Bildschirm die Oberflaeche zu zeichnen beginnt (dazwischen kopiert
+    /// Avalonia das ganze 3D-Bild in eine neue Textur); der Rest bis zur Abgabe ist Zeichnen der Oberflaeche und Pufferwechsel (mit
+    /// Warten auf einen freien Puffer). <paramref name="gpuWarteMs"/> = so lange wartete das 3D-Bild in der Warteschlange der
+    /// Grafikkarte, bevor sie es zeichnete (sie war mit anderem beschaeftigt, z. B. dem Bild des Bildschirms davor).
+    /// </remarks>
+    public void Nachtragen(double zeit, double gpuMs = double.NaN, double abgabeMs = double.NaN, double fadenMs = double.NaN,
+        double kopieMs = double.NaN, double gpuWarteMs = double.NaN)
     {
-        Bild Neu(Bild b) => b with { GpuMs = double.IsNaN(gpuMs) ? b.GpuMs : gpuMs, AbgabeMs = double.IsNaN(abgabeMs) ? b.AbgabeMs : abgabeMs };
+        static double W(double neu, double alt) => double.IsNaN(neu) ? alt : neu;
+        Bild Neu(Bild b) => b with
+        {
+            GpuMs = W(gpuMs, b.GpuMs), AbgabeMs = W(abgabeMs, b.AbgabeMs), FadenMs = W(fadenMs, b.FadenMs), KopieMs = W(kopieMs, b.KopieMs),
+            GpuWarteMs = W(gpuWarteMs, b.GpuWarteMs),
+        };
         for (var i = 1; i <= Math.Min(NachtragTiefe, _anzahl); i++)
         {
             var k = (_naechster - i + _ring.Length) % _ring.Length;
@@ -144,6 +159,9 @@ public sealed class BildZeiten
 
     /// <summary>Kopf (Grafik, Geraet), steht ueber den Zeilen.</summary>
     public string Kopf { get; set; } = "";
+
+    /// <summary>Patch A 1.20.4 (Weisung P12-457 Punkt 4): wie oft (Bilder) der Stick-Filter ein Rueckfedern ausfilterte.</summary>
+    public long StickGefiltert { get; set; }
 
     /// <summary>Weisung P8-52: Zeilen der Leistungsprobe (nur Probe-APK), stehen unter dem Kopf; sonst leer.</summary>
     public List<string> Probe { get; } = [];
@@ -283,8 +301,19 @@ public sealed class BildZeiten
             }
         }
         werte.AsSpan(0, nAbgabe).Sort();
-        var abgabe = nAbgabe > 0 ? ", bis Abgabe " + Verteilung(werte.AsSpan(0, nAbgabe)) + " ms" : "";
+        var abgabe = nAbgabe > 0 ? ", bis Abgabe " + Verteilung(werte.AsSpan(0, nAbgabe)) + " ms" + AbgabeTeile(bilder, werte) : "";
         var letztes = bilder[^1];
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 3): Takt der Grafikkarte laut System (nur wo lesbar), Mitte und kleinster
+        var nMhz = 0;
+        foreach (var b in bilder)
+        {
+            if (b.GpuMhz > 0)
+            {
+                werte[nMhz++] = b.GpuMhz;
+            }
+        }
+        werte.AsSpan(0, nMhz).Sort();
+        var mhz = nMhz > 0 ? string.Create(CultureInfo.InvariantCulture, $", GPU-Takt {werte[nMhz / 2]:0}/{werte[0]:0}/{werte[nMhz - 1]:0} MHz (Mitte/kleinster/größter)") : "";
         var groesse = letztes.Breite > 0
             ? string.Create(CultureInfo.InvariantCulture, $"; Bild {letztes.Breite}x{letztes.Hoehe}, {(letztes.Grenze > 0 ? "höchstens " + letztes.Grenze.ToString(CultureInfo.InvariantCulture) + " je s" : "ohne Grenze je s")}")
             : "";
@@ -314,7 +343,7 @@ public sealed class BildZeiten
             $"Logik {Teil(bilder, b => b.LogikMs)}, Vorbereitung {Teil(bilder, b => b.VorbereitungMs)}, Zeichnen {Teil(bilder, b => b.ZeichnenMs)}, Danach {Teil(bilder, b => b.DanachMs)} ms, " +
             $"GC {gc0}/{gc1}/{gc2}, {(double)bytes / bilder.Length / 1024:0.0} KB je Bild, " +
             $"{langsam} langsam; Lücke {luecke} ms, Layout {layouts}x {Teil(bilder, b => b.LayoutMs)} ms, " +
-            $"Aufträge {Teil(bilder, b => b.AuftraegeMs)} ms, im Bild {(double)bytesBild / bilder.Length / 1024:0.0} KB, höchstens {bytesMax / 1024} KB{gpu}{abgabe}{groesse}");
+            $"Aufträge {Teil(bilder, b => b.AuftraegeMs)} ms, im Bild {(double)bytesBild / bilder.Length / 1024:0.0} KB, höchstens {bytesMax / 1024} KB{gpu}{abgabe}{mhz}{groesse}");
     }
 
     /// <summary>Teil der Zeile zur Grafikkarte: Mittel/hoechster der Zeitabfrage und wie viele Bilder einen Wert haben.</summary>
@@ -340,7 +369,56 @@ public sealed class BildZeiten
     }
 
     /// <summary>Werte der Grafikkarte eines langsamen Bilds (leer ohne Wert).</summary>
-    public static string GpuText(Bild b) => (b.GpuMs >= 0 ? ", GPU 3D " + Ms(b.GpuMs) + " ms" : "") + (b.AbgabeMs >= 0 ? ", bis Abgabe " + Ms(b.AbgabeMs) + " ms" : "");
+    public static string GpuText(Bild b) => (b.GpuMs >= 0 ? ", GPU 3D " + Ms(b.GpuMs) + " ms" : "")
+        + (b.GpuWarteMs >= 0 ? ", davor in der Warteschlange der GPU " + Ms(b.GpuWarteMs) + " ms" : "")
+        + (b.AbgabeMs >= 0 ? ", bis Abgabe " + Ms(b.AbgabeMs) + " ms" + AbgabeTeileText(b.FadenMs, b.KopieMs, b.AbgabeMs) : "");
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 2): Teile von „bis Abgabe“ (je Teil die Mitte) und die Warteschlange der Grafikkarte
+    /// (Mitte/95 %/hoechste) fuer die Zeile eines Fensters; leer ohne Werte.
+    /// </summary>
+    private static string AbgabeTeile(ReadOnlySpan<Bild> bilder, double[] werte)
+    {
+        double Mitte(ReadOnlySpan<Bild> alle, Func<Bild, double> wert, out int n)
+        {
+            n = 0;
+            foreach (var b in alle)
+            {
+                if (wert(b) >= 0)
+                {
+                    werte[n++] = wert(b);
+                }
+            }
+            var feld = werte.AsSpan(0, n);
+            feld.Sort();
+            return n > 0 ? feld[n / 2] : -1;
+        }
+        var faden = Mitte(bilder, b => b.FadenMs, out _);
+        var kopie = Mitte(bilder, b => b.KopieMs, out _);
+        var rest = Mitte(bilder, b => b.FadenMs >= 0 && b.KopieMs >= 0 && b.AbgabeMs >= 0 ? Math.Max(0, b.AbgabeMs - b.FadenMs - b.KopieMs) : -1, out _);
+        var text = faden >= 0 ? AbgabeTeileText(faden, kopie, kopie >= 0 && rest >= 0 ? faden + kopie + rest : -1) : "";
+        Mitte(bilder, b => b.GpuWarteMs, out var nWarte);
+        if (nWarte > 0)
+        {
+            text += ", Warteschlange der GPU vor dem 3D " + Verteilung(werte.AsSpan(0, nWarte)) + " ms";
+        }
+        return text;
+    }
+
+    /// <summary>Text der Teile von „bis Abgabe“ (leer ohne Teile; ohne Kopie nur das Warten auf den Faden).</summary>
+    private static string AbgabeTeileText(double fadenMs, double kopieMs, double abgabeMs)
+    {
+        if (fadenMs < 0)
+        {
+            return "";
+        }
+        var text = " (davon bis Übernahme durch den Bildschirm-Faden " + Ms(fadenMs);
+        if (kopieMs >= 0 && abgabeMs >= 0)
+        {
+            text += ", Kopie und Vorbereitung " + Ms(kopieMs) + ", Oberfläche zeichnen und Pufferwechsel " + Ms(Math.Max(0, abgabeMs - fadenMs - kopieMs));
+        }
+        return text + ")";
+    }
 
     private static string Verteilung(ReadOnlySpan<double> werte) =>
         werte.Length > 0 ? Ms(werte[werte.Length / 2]) + "/" + Ms(werte[Math.Min(werte.Length - 1, (int)(werte.Length * 0.95))]) + "/" + Ms(werte[^1]) : "-";
@@ -352,6 +430,7 @@ public sealed class BildZeiten
         sb.Append("Bildzeiten im Spiel (je 10 s; Zeiten Mittel/hoechster in ms; Abstand Mitte/95 %/hoechster)\n");
         sb.Append("Lücke = Ende des letzten Bildes bis Beginn des nächsten; Ruhe = Teil der Lücke ohne Anlass (nichts zu zeichnen); außerhalb = Lücke ohne Ruhe, Layout und eigene Aufträge; Dauer = Lücke ohne Ruhe + Bild\n");
         sb.Append("GPU 3D = Zeit der Grafikkarte für das 3D-Bild (Mittel/95 %/höchste); bis Abgabe = Beginn des Zeichnens bis der Bildschirm das Bild übernimmt (Mitte/95 %/höchste)\n");
+        sb.Append("Teile von bis Abgabe (je die Mitte): bis Übernahme durch den Bildschirm-Faden (eigenes Zeichnen und Warten auf seinen Takt), Kopie und Vorbereitung (Avalonia kopiert das 3D-Bild), Oberfläche zeichnen und Pufferwechsel (mit Warten auf einen freien Puffer); Warteschlange der GPU = Wartezeit des 3D-Bilds, bis die Grafikkarte frei war\n");
         if (Kopf.Length > 0)
         {
             sb.Append(Kopf).Append('\n');
@@ -383,6 +462,7 @@ public sealed class BildZeiten
         }
         // Patch A 1.20.2 (Nachtrag P12-452): jedes Bild, in dem Figur oder Kamera gegen die Gehrichtung gingen
         schluss.Append(string.Create(CultureInfo.InvariantCulture, $"Zurück gegen die Gehrichtung (Figur gegen die Gehrichtung, Kamera von der Figur weg, je Teil eines Bilds): {ZurueckGesamt}, davon ohne Anlass {ZurueckOhneAnlass}\n"));
+        schluss.Append(string.Create(CultureInfo.InvariantCulture, $"Stick: Rückfedern beim Loslassen ausgefiltert (Bilder): {StickGefiltert}\n"));
         foreach (var zeile in _zurueck)
         {
             schluss.Append(zeile).Append('\n');

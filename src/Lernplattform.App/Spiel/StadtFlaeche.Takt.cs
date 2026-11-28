@@ -60,16 +60,30 @@ public sealed partial class StadtFlaeche
         _taktAnforderungBild = _anforderungTakt > 0 && _anforderungTakt <= startStempel ? _anforderungTakt : 0;
         _wechselVorher = Volatile.Read(ref _wechselLetztes);
         var zeit = _bildZeit;
+        var marke = Marke;
         try
         {
             // das Zeichnen laeuft vor dem Abschicken der Aenderungen: der naechste Stapel enthaelt dieses Bild
             // Patch A 1.20.3 (Weisung P12-454 Punkt 1): dazu die Zeit vom Beginn des Zeichnens bis zur Uebernahme (Abgabe)
-            ElementComposition.GetElementVisual(this)?.Compositor.RequestCompositionBatchCommitAsync().Rendered
-                .ContinueWith(_ =>
+            // Patch A 1.20.4 (Weisung P12-457 Punkt 2): dazu die Teile: Uebernahme des Stapels durch den Faden des Bildschirms
+            // (Processed) und Beginn seines Zeichnens der Oberflaeche (Marke hinter der Flaeche)
+            var stapel = ElementComposition.GetElementVisual(this)?.Compositor.RequestCompositionBatchCommitAsync();
+            if (stapel is null)
+            {
+                return;
+            }
+            marke?.Melden();
+            var uebernommen = new System.Runtime.CompilerServices.StrongBox<long>();
+            stapel.Processed.ContinueWith(_ => Volatile.Write(ref uebernommen.Value, Stopwatch.GetTimestamp()),
+                CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            stapel.Rendered.ContinueWith(_ =>
                 {
                     var wechsel = Stopwatch.GetTimestamp();
                     Volatile.Write(ref _wechselLetztes, wechsel);
-                    AbgabeMelden(zeit, (wechsel - startStempel) * 1000.0 / Stopwatch.Frequency);
+                    var ueber = Volatile.Read(ref uebernommen.Value);
+                    var gezeichnet = marke?.Gezeichnet ?? 0;
+                    AbgabeMelden(zeit, Ms(startStempel, wechsel), ueber > 0 ? Ms(startStempel, ueber) : double.NaN,
+                        ueber > 0 && gezeichnet >= ueber && gezeichnet <= wechsel ? Ms(ueber, gezeichnet) : double.NaN);
                 }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
         catch (InvalidOperationException)
@@ -78,17 +92,28 @@ public sealed partial class StadtFlaeche
         }
     }
 
+    private static double Ms(long von, long bis) => (bis - von) * 1000.0 / Stopwatch.Frequency;
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 2): Marke hinter der Flaeche, die der Faden des Bildschirms zu Beginn seines Zeichnens
+    /// stempelt (setzt die Spielseite; ohne Marke fehlt im Bericht der Teil „Kopie“).
+    /// </summary>
+    public BildschirmMarke? Marke { get; set; }
+
+    /// <summary>Patch A 1.20.4 (Weisung P12-457 Punkt 1): laufende Pruefung 60 FPS (setzt die Spielseite, null = keine).</summary>
+    public Bildpruefung? Pruefung { get; set; }
+
     private readonly object _abgabeSperre = new();
-    private readonly Queue<(double Zeit, double Ms)> _abgaben = new();
+    private readonly Queue<(double Zeit, double Ms, double Faden, double Kopie)> _abgaben = new();
 
     /// <summary>Patch A 1.20.3: Abgabe eines Bilds melden (Faden des Bildschirms); eingetragen wird zu Beginn des naechsten Bilds.</summary>
-    private void AbgabeMelden(double zeit, double ms)
+    private void AbgabeMelden(double zeit, double ms, double faden, double kopie)
     {
         lock (_abgabeSperre)
         {
             if (_abgaben.Count < BildZeiten.NachtragTiefe)
             {
-                _abgaben.Enqueue((zeit, ms));
+                _abgaben.Enqueue((zeit, ms, faden, kopie));
             }
         }
     }
@@ -100,7 +125,8 @@ public sealed partial class StadtFlaeche
         {
             while (_abgaben.TryDequeue(out var a))
             {
-                Zeiten.Nachtragen(a.Zeit, abgabeMs: a.Ms);
+                Zeiten.Nachtragen(a.Zeit, abgabeMs: a.Ms, fadenMs: a.Faden, kopieMs: a.Kopie);
+                Pruefung?.Abgabe(a.Zeit, a.Ms);
             }
         }
     }
@@ -117,6 +143,8 @@ public sealed partial class StadtFlaeche
     private int _wegZahl;
     private (double X, double Y)? _wegErsterEnde;
     private int _wegZahlEnde;
+    private int _wegZahlBild;
+    private bool _eckeBildDavor;
 
     private Rueckgang.Lage? LageJetzt() => _spiel is { } s && AktuelleKamera is { } k
         ? k.IchAnteil > 0f ? new Rueckgang.Lage(s.FigurX, s.FigurZ, k.IchAuge.X, k.IchAuge.Z) : new Rueckgang.Lage(s.FigurX, s.FigurZ, k.ZielX, k.ZielZ)
@@ -127,6 +155,7 @@ public sealed partial class StadtFlaeche
     {
         _wegErster = _spiel?.NaechsterWegpunkt;
         _wegZahl = _spiel?.Wegpunkte ?? 0;
+        _wegZahlBild = _wegZahl;
         if (LageJetzt() is not { } jetzt)
         {
             _lageEnde = null;
@@ -166,6 +195,8 @@ public sealed partial class StadtFlaeche
         var vorher = _lageEnde;
         _lageEnde = LageJetzt();
         (_wegErsterEnde, _wegZahlEnde) = (_spiel?.NaechsterWegpunkt, _spiel?.Wegpunkte ?? 0);
+        // Patch A 1.20.4: ging die Figur in diesem Bild um eine Ecke des Wegs? (die Gehrichtung des Bilds laeuft dann ueber die Ecke)
+        _eckeBildDavor = _wegZahlEnde < _wegZahlBild;
         _eingabeVorher = _eingabe;
         if (!geht || vorher is not { } v || _lageEnde is not { } n)
         {
@@ -196,7 +227,12 @@ public sealed partial class StadtFlaeche
         {
             var (ex, ez) = _eingabe;
             var (vx, vz) = _eingabeVorher;
-            return (ex * vx) + (ez * vz) < 0 || (ex * _gehRichtung.X) + (ez * _gehRichtung.Z) < 0 ? AnlassEingabe : AnlassOhne;
+            if ((ex * vx) + (ez * vz) < 0 || (ex * _gehRichtung.X) + (ez * _gehRichtung.Z) < 0)
+            {
+                return AnlassEingabe;
+            }
+            // Patch A 1.20.4 (Weisung P12-457 Punkt 4): eine Sperre hielt den Schritt auf (Gleiten an der Wand, seitliches Einrasten)
+            return _spiel is { ZuletztAngestossen: true } ? AnlassSperre : AnlassOhne;
         }
         if (ReferenceEquals(teil, TeilWeg) && _spiel is { } s)
         {
@@ -208,12 +244,21 @@ public sealed partial class StadtFlaeche
             {
                 return "Anlass: neuer Weg";
             }
+            if (_eckeBildDavor)
+            {
+                // Patch A 1.20.4: im Bild davor ging die Figur um eine spitze Ecke; dessen Richtung lief schraeg ueber die Ecke
+                return "Anlass: Ecke des Wegs im Bild davor";
+            }
         }
         return AnlassOhne;
     }
 
     private const string AnlassEingabe = "Anlass: Eingabe umgekehrt (Stick oder Tasten)";
     private const string AnlassOhne = "ohne Anlass";
+
+    private const string AnlassSperre = "Anlass: an einer Sperre entlang (Gleiten an der Wand oder seitliches Einrasten)";
+
+    private const string AnlassAufholen = "Anlass: Kamera holt die Figur ein (Figur hinter ihr, nach einer Wende)";
 
     private void ZurueckPruefen(Rueckgang.Lage von, Rueckgang.Lage bis, string teil, double zeit, double dt)
     {
@@ -228,7 +273,10 @@ public sealed partial class StadtFlaeche
             return;
         }
         var wer = e.FigurZurueck && e.KameraZurueck ? "Figur und Kamera" : e.FigurZurueck ? "Figur" : "Kamera";
-        var anlass = e.FigurZurueck ? Anlass(teil) : AnlassOhne;
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 4): die Kamera allein geht zurueck, wenn sie die Figur einholt, die nach einer Wende
+        // hinter ihr liegt (nah an der Figur, z. B. Ich-Sicht, gilt die Regel der Figur)
+        var anlass = e.FigurZurueck ? Anlass(teil)
+            : ((bis.FigurX - von.KameraX) * richtung.X) + ((bis.FigurZ - von.KameraZ) * richtung.Z) < 0 ? AnlassAufholen : AnlassOhne;
         Zeiten.Zurueck(string.Create(CultureInfo.InvariantCulture,
             $"  {TimeSpan.FromSeconds(zeit):hh\\:mm\\:ss\\.ff} {wer} zurück: Figur {BildZeiten.Ms(e.Figur * 1000)} mm, Kamera {BildZeiten.Ms(e.Kamera * 1000)} mm, Stelle: {teil}, Zeitschritt {BildZeiten.Ms(dt * 1000)} ms, {_gehBilder + 1}. Bild beim Gehen, {anlass}"),
             ReferenceEquals(anlass, AnlassOhne));

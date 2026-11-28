@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.20.4
+Schwächere Tablets starten das Spiel mit 30 Bildern je Sekunde, die Figur geht beim Loslassen des Sticks nicht mehr ein Stück zurück, und einige Knöpfe im Spiel reagieren schneller.
+
+- Beim ersten Spielen nach einer neuen Installation misst das Spiel einmal, ob dein Gerät 60 Bilder je Sekunde gleichmäßig schafft. Schafft es das nicht, stellt es die Grafik auf 30 Bilder je Sekunde, die dann gleichmäßig kommen; das Bild sieht sonst genau gleich aus. Das geschieht nur, wenn du die Grafikstufe nie selbst gewählt hast. Eine eigene Wahl bleibt immer, und in den Optionen kannst du jederzeit jede Stufe wählen.
+- Lässt du den Stick los, federt der Daumen oft kurz über die Mitte hinaus in die Gegenrichtung. Die Figur ging dann ein kleines Stück zurück. Das filtert das Spiel jetzt heraus. Willst du wirklich umkehren, wirkt ein deutlicher Ausschlag in die Gegenrichtung sofort und ein kleiner nach etwas mehr als einer Zehntelsekunde.
+- Das Spiel-Handy mit „Aufträge“ öffnet schneller: die Liste der erledigten Aufträge wird erst gebaut, wenn du den Reiter „Erledigt“ wählst. Tippst du auf einen Ort der Karte, sucht das Spiel den Weg schon, während dein Finger noch auf dem Bildschirm liegt.
+- Der Problembericht („Bericht senden“) zeigt jetzt genauer, wohin die Zeit eines Bilds geht (bis der Bildschirm das Bild übernimmt, Kopieren des 3D-Bilds, Zeichnen der Oberfläche, Warten der Grafik) und den Takt der Grafik, dazu das Ergebnis der Messung nach dem Start. Bei jeder Zeile „zurück gegen die Gehrichtung“ steht jetzt auch, wenn eine Wand die Figur seitlich abgleiten ließ, wenn sie im Bild davor um eine Ecke ging oder wenn die Kamera die Figur nach einer Wende einholt.
+- Die Grafik verwirft am Ende jedes Bilds Zwischenspeicher, die niemand mehr liest. Das spart auf Tablets Arbeit; das Bild bleibt genau gleich.
+- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.20.3
 Das Gehen im Spiel ruckelt auf Tablets seltener, und der Problembericht zeigt jetzt auch, wie lange die Grafik eines Geräts für ein Bild braucht.
 
