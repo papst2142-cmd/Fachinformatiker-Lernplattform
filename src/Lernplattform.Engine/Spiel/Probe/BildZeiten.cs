@@ -39,7 +39,37 @@ public sealed class BildZeiten
     public readonly record struct Bild(double Zeit, double AbstandMs, double LogikMs, double VorbereitungMs, double ZeichnenMs, double DanachMs,
         int Gc0, int Gc1, int Gc2, long Bytes, bool Innen, double LueckeMs = 0, int Layouts = 0, double LayoutMs = 0, double AuftraegeMs = 0,
         long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null,
-        string? Takt = null);
+        string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null);
+
+    /// <summary>
+    /// Patch A 1.20.3 (Weisung P12-454 Punkt 1): Werte eines Bilds, die erst ein bis zwei Bilder spaeter feststehen, nachtragen:
+    /// <paramref name="gpuMs"/> = Zeit der Grafikkarte fuer das 3D-Bild (Zeitabfrage), <paramref name="abgabeMs"/> = Beginn des
+    /// Zeichnens bis zur Uebernahme durch den Bildschirm (Pufferwechsel). NaN = nichts nachzutragen. Gesucht wird das Bild mit genau
+    /// dieser <paramref name="zeit"/> unter den letzten Bildern (sonst nichts, es fiel schon aus dem Ring).
+    /// </summary>
+    public void Nachtragen(double zeit, double gpuMs = double.NaN, double abgabeMs = double.NaN)
+    {
+        Bild Neu(Bild b) => b with { GpuMs = double.IsNaN(gpuMs) ? b.GpuMs : gpuMs, AbgabeMs = double.IsNaN(abgabeMs) ? b.AbgabeMs : abgabeMs };
+        for (var i = 1; i <= Math.Min(NachtragTiefe, _anzahl); i++)
+        {
+            var k = (_naechster - i + _ring.Length) % _ring.Length;
+            if (_ring[k].Zeit == zeit)
+            {
+                _ring[k] = Neu(_ring[k]);
+                break;
+            }
+        }
+        for (var i = 0; i < _langsam.Count; i++)
+        {
+            if (_langsam[i].Zeit == zeit)
+            {
+                _langsam[i] = Neu(_langsam[i]);
+            }
+        }
+    }
+
+    /// <summary>Nachtragen sucht unter so vielen letzten Bildern (die Zeitabfrage liegt hoechstens drei Bilder zurueck).</summary>
+    public const int NachtragTiefe = 8;
 
     /// <summary>Patch A 1.20.2 (Nachtrag P12-452): hoechstens so viele Zeilen „zurueck“ (die ersten und die letzten je zur Haelfte).</summary>
     public const int ZurueckMax = 24;
@@ -50,10 +80,17 @@ public sealed class BildZeiten
     /// <summary>Patch A 1.20.2: alle Bilder, in denen Figur oder Kamera gegen die Gehrichtung gingen (seit dem Start).</summary>
     public long ZurueckGesamt { get; private set; }
 
+    /// <summary>Patch A 1.20.3 (Weisung P12-454 Punkt 3): davon ohne Anlass (weder Umkehr der Eingabe noch Ecke oder neuer Weg).</summary>
+    public long ZurueckOhneAnlass { get; private set; }
+
     /// <summary>Patch A 1.20.2 (Nachtrag P12-452): eine Zeile „Figur/Kamera zurueck“ aufnehmen (die ersten und die letzten bleiben).</summary>
-    public void Zurueck(string zeile)
+    public void Zurueck(string zeile) => Zurueck(zeile, ohneAnlass: true);
+
+    /// <summary>Patch A 1.20.3: eine Zeile „zurueck“ mit Angabe, ob sie einen Anlass hatte (Umkehr der Eingabe, Ecke, neuer Weg).</summary>
+    public void Zurueck(string zeile, bool ohneAnlass)
     {
         ZurueckGesamt++;
+        ZurueckOhneAnlass += ohneAnlass ? 1 : 0;
         if (_zurueck.Count < ZurueckMax / 2)
         {
             _zurueck.Add(zeile);
@@ -235,6 +272,22 @@ public sealed class BildZeiten
         }
         werte.AsSpan(0, l).Sort();
         var luecke = Verteilung(werte.AsSpan(0, l));
+        // Patch A 1.20.3 (Weisung P12-454 Punkt 1): Zeit der Grafikkarte und Zeit bis zur Abgabe an den Bildschirm
+        var gpu = GpuTeil(bilder, werte);
+        var nAbgabe = 0;
+        foreach (var b in bilder)
+        {
+            if (b.AbgabeMs >= 0)
+            {
+                werte[nAbgabe++] = b.AbgabeMs;
+            }
+        }
+        werte.AsSpan(0, nAbgabe).Sort();
+        var abgabe = nAbgabe > 0 ? ", bis Abgabe " + Verteilung(werte.AsSpan(0, nAbgabe)) + " ms" : "";
+        var letztes = bilder[^1];
+        var groesse = letztes.Breite > 0
+            ? string.Create(CultureInfo.InvariantCulture, $"; Bild {letztes.Breite}x{letztes.Hoehe}, {(letztes.Grenze > 0 ? "höchstens " + letztes.Grenze.ToString(CultureInfo.InvariantCulture) + " je s" : "ohne Grenze je s")}")
+            : "";
         int innen = 0, gc0 = 0, gc1 = 0, gc2 = 0, layouts = 0;
         long bytes = 0, bytesBild = 0, bytesMax = 0;
         foreach (var b in bilder)
@@ -261,8 +314,33 @@ public sealed class BildZeiten
             $"Logik {Teil(bilder, b => b.LogikMs)}, Vorbereitung {Teil(bilder, b => b.VorbereitungMs)}, Zeichnen {Teil(bilder, b => b.ZeichnenMs)}, Danach {Teil(bilder, b => b.DanachMs)} ms, " +
             $"GC {gc0}/{gc1}/{gc2}, {(double)bytes / bilder.Length / 1024:0.0} KB je Bild, " +
             $"{langsam} langsam; Lücke {luecke} ms, Layout {layouts}x {Teil(bilder, b => b.LayoutMs)} ms, " +
-            $"Aufträge {Teil(bilder, b => b.AuftraegeMs)} ms, im Bild {(double)bytesBild / bilder.Length / 1024:0.0} KB, höchstens {bytesMax / 1024} KB");
+            $"Aufträge {Teil(bilder, b => b.AuftraegeMs)} ms, im Bild {(double)bytesBild / bilder.Length / 1024:0.0} KB, höchstens {bytesMax / 1024} KB{gpu}{abgabe}{groesse}");
     }
+
+    /// <summary>Teil der Zeile zur Grafikkarte: Mittel/hoechster der Zeitabfrage und wie viele Bilder einen Wert haben.</summary>
+    private static string GpuTeil(ReadOnlySpan<Bild> bilder, double[] werte)
+    {
+        var n = 0;
+        double summe = 0;
+        foreach (var b in bilder)
+        {
+            if (b.GpuMs >= 0)
+            {
+                werte[n++] = b.GpuMs;
+                summe += b.GpuMs;
+            }
+        }
+        if (n == 0)
+        {
+            return "; GPU 3D nicht gemessen";
+        }
+        var feld = werte.AsSpan(0, n);
+        feld.Sort();
+        return string.Create(CultureInfo.InvariantCulture, $"; GPU 3D {Ms(summe / n)}/{Ms(feld[Math.Min(n - 1, (int)(n * 0.95))])}/{Ms(feld[^1])} ms ({n} von {bilder.Length} Bildern)");
+    }
+
+    /// <summary>Werte der Grafikkarte eines langsamen Bilds (leer ohne Wert).</summary>
+    public static string GpuText(Bild b) => (b.GpuMs >= 0 ? ", GPU 3D " + Ms(b.GpuMs) + " ms" : "") + (b.AbgabeMs >= 0 ? ", bis Abgabe " + Ms(b.AbgabeMs) + " ms" : "");
 
     private static string Verteilung(ReadOnlySpan<double> werte) =>
         werte.Length > 0 ? Ms(werte[werte.Length / 2]) + "/" + Ms(werte[Math.Min(werte.Length - 1, (int)(werte.Length * 0.95))]) + "/" + Ms(werte[^1]) : "-";
@@ -273,6 +351,7 @@ public sealed class BildZeiten
         var sb = new StringBuilder();
         sb.Append("Bildzeiten im Spiel (je 10 s; Zeiten Mittel/hoechster in ms; Abstand Mitte/95 %/hoechster)\n");
         sb.Append("Lücke = Ende des letzten Bildes bis Beginn des nächsten; Ruhe = Teil der Lücke ohne Anlass (nichts zu zeichnen); außerhalb = Lücke ohne Ruhe, Layout und eigene Aufträge; Dauer = Lücke ohne Ruhe + Bild\n");
+        sb.Append("GPU 3D = Zeit der Grafikkarte für das 3D-Bild (Mittel/95 %/höchste); bis Abgabe = Beginn des Zeichnens bis der Bildschirm das Bild übernimmt (Mitte/95 %/höchste)\n");
         if (Kopf.Length > 0)
         {
             sb.Append(Kopf).Append('\n');
@@ -296,14 +375,14 @@ public sealed class BildZeiten
             schluss.Append(string.Create(CultureInfo.InvariantCulture,
                 $"  {TimeSpan.FromSeconds(b.Zeit):hh\\:mm\\:ss\\.ff} {(b.Innen ? "innen" : "Stadt")}: {Ms(Dauer(b))} ms (Logik {Ms(b.LogikMs)}, Vorbereitung {Ms(b.VorbereitungMs)}, " +
                 $"Zeichnen {Ms(b.ZeichnenMs)}, Danach {Ms(b.DanachMs)}, GC {b.Gc0}/{b.Gc1}/{b.Gc2}, {b.Bytes / 1024} KB) Lücke {Ms(b.LueckeMs)}{(b.RuheMs > 0 ? ", Ruhe " + Ms(b.RuheMs) : "")}, " +
-                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB, Teil: {Teil(b)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.Takt is { Length: > 0 } takt ? "; " + takt : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
+                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB{GpuText(b)}, Teil: {Teil(b)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.Zusatz is { Length: > 0 } zusatz ? "; " + zusatz : "")}{(b.Takt is { Length: > 0 } takt ? "; " + takt : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
         }
         if (schluss.Length > 0)
         {
             schluss.Insert(0, "Langsamste Bilder (über " + Ms(LangsamAbMs) + " ms):\n");
         }
         // Patch A 1.20.2 (Nachtrag P12-452): jedes Bild, in dem Figur oder Kamera gegen die Gehrichtung gingen
-        schluss.Append(string.Create(CultureInfo.InvariantCulture, $"Zurück gegen die Gehrichtung (Figur oder Kamera, je Bild): {ZurueckGesamt}\n"));
+        schluss.Append(string.Create(CultureInfo.InvariantCulture, $"Zurück gegen die Gehrichtung (Figur gegen die Gehrichtung, Kamera von der Figur weg, je Teil eines Bilds): {ZurueckGesamt}, davon ohne Anlass {ZurueckOhneAnlass}\n"));
         foreach (var zeile in _zurueck)
         {
             schluss.Append(zeile).Append('\n');

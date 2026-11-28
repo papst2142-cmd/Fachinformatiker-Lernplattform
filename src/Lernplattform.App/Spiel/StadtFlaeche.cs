@@ -259,6 +259,9 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
         TopLevel.GetTopLevel(this) is Visual wurzel && wurzel.TranslatePoint(point, this) is { } lokal
         && new Rect(Bounds.Size).Contains(lokal);
 
+    /// <summary>Patch A 1.20.3: Aufgabe des Spiels gleich nach dem laufenden Bild (Oberflaechen-Faden, nach Eingabe und Bild).</summary>
+    private static void NachDemBild(Action aufgabe) => Avalonia.Threading.Dispatcher.UIThread.Post(aufgabe, Avalonia.Threading.DispatcherPriority.Background);
+
     /// <summary>Das Spiel (kommt nach dem Laden der Inhalte); bis dahin zeichnet die Flaeche nur den Himmel.</summary>
     public StadtSpiel? Spiel
     {
@@ -270,6 +273,7 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
                 _spiel.Geaendert -= SpielGeaendert;
                 _spiel.SzeneGeaendert -= SzeneNeu;
                 _spiel.InnenGeaendert -= InnenNeu;
+                _spiel.NachDemBild = null;
             }
             _spiel = value;
             _gehTasten.Clear();
@@ -293,6 +297,8 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
                 value.SzeneGeaendert += SzeneNeu;
                 // Welle A 0.95.0: beim freien Gehen sperrt eine noch nicht geladene Kachel
                 value.GeladenAn = GeladenAn;
+                // Patch A 1.20.3 (Weisung P12-454 Punkt 2): der Halt beim freien Gehen schreibt sein Ereignis gleich nach dem Bild
+                value.NachDemBild = NachDemBild;
                 value.InnenGeaendert += InnenNeu;
                 _szeneNeu = true;
                 _spielNeu = true;

@@ -466,14 +466,16 @@ public sealed partial class StadtFlaeche
             (nachZeichnen - nachLogik - verdecktSek) * 1000, (ende - nachZeichnen) * 1000,
             gc[0] - _gcVorher[0], gc[1] - _gcVorher[1], gc[2] - _gcVorher[2], bytes - _bytesVorher, _spiel?.ImInnenraum ?? false,
             _endeVorher < 0 ? 0 : (start - _endeVorher) * 1000, _layouts, _layoutMs, _auftraegeMs + (_spiel?.AktionenMessen() ?? 0), bytes - bytesBeginn,
-            teile.WegMs, teile.EreignisMs, RuheMs: _endeVorher < 0 ? 0 : Ruhe(ruhte, startStempel));
+            teile.WegMs, teile.EreignisMs, RuheMs: _endeVorher < 0 ? 0 : Ruhe(ruhte, startStempel),
+            Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens);
         if (BildZeiten.Dauer(bild) >= BildZeiten.LangsamAbMs)
         {
             // Weisung P7-16: Werte des Systems (Android) seit dem Ende des letzten Bildes, nur fuer langsame Bilder;
             // Weisung P7-17: dazu die Zeitpunkte der Eingabe
-            bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel), Takt = TaktText() };
+            bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel), Takt = TaktText(), Zusatz = ZusatzText() };
         }
         _anforderungStempel = 0;
+        (_hochZahlVorher, _hochBytesVorher) = (GlNetz.HochgeladenZahl, GlNetz.HochgeladenBytes);
         var aufnehmen = _bytesVorher >= 0;
         gc.CopyTo(_gcVorher);
         _bytesVorher = bytes;
@@ -490,6 +492,20 @@ public sealed partial class StadtFlaeche
             Zeiten.Aufnehmen(bild);
             AuftragGemessen(MsSeit(beginn));
         }
+    }
+
+    private long _hochZahlVorher;
+    private long _hochBytesVorher;
+
+    /// <summary>
+    /// Patch A 1.20.3 (Weisung P12-454 Punkt 2): fuer ein langsames Bild, was seit dem Ende des Bilds davor in die Grafikkarte geladen wurde
+    /// (Netze und KB); null = nichts.
+    /// </summary>
+    private string? ZusatzText()
+    {
+        var zahl = GlNetz.HochgeladenZahl - _hochZahlVorher;
+        return zahl <= 0 ? null : string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"hochgeladen {zahl} Netze, {(GlNetz.HochgeladenBytes - _hochBytesVorher) / 1024} KB");
     }
 
     /// <summary>Wie viele Haeuser im letzten Bild halb durchsichtig waren (Start-Test, Fotos).</summary>

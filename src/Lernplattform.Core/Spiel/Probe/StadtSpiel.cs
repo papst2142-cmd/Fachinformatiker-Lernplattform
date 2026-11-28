@@ -26,6 +26,12 @@ public sealed partial class StadtSpiel
 
     private readonly List<(double X, double Y)> _weg = [];
 
+    /// <summary>Patch A 1.20.3 (Weisung P12-454 Punkt 3, nur Messung): naechster Punkt des angetippten Wegs (null = kein Weg).</summary>
+    public (double X, double Y)? NaechsterWegpunkt => _weg.Count > 0 ? _weg[0] : null;
+
+    /// <summary>Patch A 1.20.3 (nur Messung): Zahl der restlichen Punkte des angetippten Wegs.</summary>
+    public int Wegpunkte => _weg.Count;
+
     /// <summary>
     /// Welle Nachladen A 0.82.0 (Weisung P12-280, 5b, Ankunft mit Bus oder Zug): Ende des Wegs der Figur (null = kein Weg). Nur
     /// fuer die Darstellung (die Kacheln am Ziel werden vorher vorbereitet); aendert nichts am Spiel.

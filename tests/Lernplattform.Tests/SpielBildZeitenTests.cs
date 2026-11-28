@@ -42,6 +42,43 @@ public sealed class SpielBildZeitenTests
         Assert.Contains("41,7 ms (Logik 0,2, Vorbereitung 0,5, Zeichnen 30,0, Danach 1,0, GC 1/0/0, 0 KB)", text, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Patch A 1.20.3 (Weisung P12-454 Punkt 1): Zeit der Grafikkarte und Zeit bis zur Abgabe kommen ein bis zwei Bilder spaeter und
+    /// werden nachgetragen; je 10 s Mittel/95 %/hoechste und die Groesse des 3D-Bilds mit der Grenze der Bilder, je langsamem Bild
+    /// beide Werte. Ohne Zeitabfrage steht „nicht gemessen“, nie ein geschaetzter Wert.
+    /// </summary>
+    [Fact]
+    public void GpuZeitUndAbgabeWerdenNachgetragen()
+    {
+        var z = new BildZeiten();
+        var zeit = 0.0;
+        for (var i = 0; i < 12 * 60; i++)
+        {
+            zeit += 1.0 / 60;
+            var langsam = i == 300;
+            z.Aufnehmen(Bild(zeit, langsam ? 34 : 16.7, langsam ? 25 : 2) with { Breite = 1920, Hoehe = 1128, Grenze = 0 });
+            z.Nachtragen(zeit, gpuMs: langsam ? 30 : 12);
+            if (i > 0)
+            {
+                // die Abgabe des Bilds davor kommt erst jetzt
+                z.Nachtragen(zeit - (1.0 / 60), abgabeMs: 20);
+            }
+        }
+        var text = z.Text();
+        Assert.Contains("GPU 3D = Zeit der Grafikkarte", text, StringComparison.Ordinal);
+        var erste = text.Split('\n').First(l => l.StartsWith("00:00:00 Stadt:", StringComparison.Ordinal));
+        Assert.Contains("; GPU 3D 12,0/12,0/30,0 ms (", erste, StringComparison.Ordinal);
+        Assert.Contains(", bis Abgabe 20,0/20,0/20,0 ms", erste, StringComparison.Ordinal);
+        Assert.Contains("; Bild 1920x1128, ohne Grenze je s", erste, StringComparison.Ordinal);
+        Assert.Contains("GPU 3D 30,0 ms, bis Abgabe 20,0 ms, Teil: Zeichnen", text, StringComparison.Ordinal);
+        // ohne Zeitabfrage (Treiber): kein Wert, nie geschaetzt
+        var ohne = new BildZeiten();
+        ohne.Aufnehmen(Bild(1, 16.7));
+        ohne.Aufnehmen(Bild(1.02, 16.7));
+        Assert.Contains("; GPU 3D nicht gemessen", ohne.Text(), StringComparison.Ordinal);
+        Assert.DoesNotContain("bis Abgabe", ohne.Text().Split('\n').Last(l => l.Contains("Stadt:", StringComparison.Ordinal)), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void PausenSindKeineLangsamenBilderUndDerTextBleibtKlein()
     {

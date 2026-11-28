@@ -79,6 +79,8 @@ public sealed partial class StadtFlaeche
         }
         SticksTakt(kamera, dt);
         var (rx, rz) = GehRichtung(kamera);
+        // Patch A 1.20.3 (Weisung P12-454 Punkt 3): Eingabe dieses Bilds fuer die Messung „zurueck“ (Anlass)
+        _eingabe = (rx, rz);
         // in der Ich-Sicht (nah) bleibt der Koerper im Blick, auch beim Rueckwaerts- und Seitwaertsgehen
         float? blick = kamera.IchAnteil >= IchSicht.NahAb ? IchSicht.DrehungZu(kamera.Drehung) : null;
         return spiel.FreiGehen(rx, rz, dt, blick) | spiel.FreiUnterwegs;
