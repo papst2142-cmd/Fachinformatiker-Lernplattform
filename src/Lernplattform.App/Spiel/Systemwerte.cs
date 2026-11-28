@@ -27,4 +27,28 @@ public static class Systemwerte
     /// der Anzeige), 0 = unbekannt (PC). Damit warten Bildbremse und Zeitschritt im Takt (<see cref="Core.Spiel.Probe.Bildtakt"/>).
     /// </summary>
     public static double Bildwiederholrate { get; set; }
+
+    /// <summary>
+    /// Patch A 1.20.2 (Weisung P12-451 Punkt 2): Takt-Rueckruf des Systems (Android: Choreographer, im Oberflaechen-Faden), mit dem
+    /// Zeitpunkt des Takts als Zeitstempel von <see cref="System.Diagnostics.Stopwatch.GetTimestamp"/>. Am PC kommt keiner.
+    /// </summary>
+    public static event Action<long>? Takt;
+
+    /// <summary>Die Plattform meldet einen Takt (nur im Oberflaechen-Faden).</summary>
+    public static void TaktMelden(long zeitstempel)
+    {
+        _taktGemeldet = true;
+        Takt?.Invoke(zeitstempel);
+    }
+
+    /// <summary>Patch A 1.20.2: hat die Plattform schon einen Takt gemeldet? (sonst Bildbremse wie bis A 1.20.1)</summary>
+    public static bool TaktDa => Takt is not null && _taktGemeldet;
+
+    private static bool _taktGemeldet;
+
+    /// <summary>
+    /// Patch A 1.20.2 (Weisung P12-451 Punkt 3): wie lange die Plattform den letzten Finger auf/ab selbst bearbeitet hat
+    /// (Android: Dauer von DispatchTouchEvent in ms, Speicher in Bytes, Art) fuer die Zeile eines langsamen Bilds.
+    /// </summary>
+    public static (double Ms, long Bytes, string Art) FingerArbeit { get; set; }
 }

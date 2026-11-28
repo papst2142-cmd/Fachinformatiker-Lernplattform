@@ -38,7 +38,33 @@ public sealed class BildZeiten
     /// </summary>
     public readonly record struct Bild(double Zeit, double AbstandMs, double LogikMs, double VorbereitungMs, double ZeichnenMs, double DanachMs,
         int Gc0, int Gc1, int Gc2, long Bytes, bool Innen, double LueckeMs = 0, int Layouts = 0, double LayoutMs = 0, double AuftraegeMs = 0,
-        long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null);
+        long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null,
+        string? Takt = null);
+
+    /// <summary>Patch A 1.20.2 (Nachtrag P12-452): hoechstens so viele Zeilen „zurueck“ (die ersten und die letzten je zur Haelfte).</summary>
+    public const int ZurueckMax = 24;
+
+    private readonly List<string> _zurueck = [];
+    private readonly Queue<string> _zurueckLetzte = new();
+
+    /// <summary>Patch A 1.20.2: alle Bilder, in denen Figur oder Kamera gegen die Gehrichtung gingen (seit dem Start).</summary>
+    public long ZurueckGesamt { get; private set; }
+
+    /// <summary>Patch A 1.20.2 (Nachtrag P12-452): eine Zeile „Figur/Kamera zurueck“ aufnehmen (die ersten und die letzten bleiben).</summary>
+    public void Zurueck(string zeile)
+    {
+        ZurueckGesamt++;
+        if (_zurueck.Count < ZurueckMax / 2)
+        {
+            _zurueck.Add(zeile);
+            return;
+        }
+        _zurueckLetzte.Enqueue(zeile);
+        if (_zurueckLetzte.Count > ZurueckMax / 2)
+        {
+            _zurueckLetzte.Dequeue();
+        }
+    }
 
     /// <summary>
     /// Weisung P7-17: der Teil der Luecke nach der Ruhe. Stand die Bildschleife (nichts zu zeichnen), gehoert die
@@ -270,11 +296,25 @@ public sealed class BildZeiten
             schluss.Append(string.Create(CultureInfo.InvariantCulture,
                 $"  {TimeSpan.FromSeconds(b.Zeit):hh\\:mm\\:ss\\.ff} {(b.Innen ? "innen" : "Stadt")}: {Ms(Dauer(b))} ms (Logik {Ms(b.LogikMs)}, Vorbereitung {Ms(b.VorbereitungMs)}, " +
                 $"Zeichnen {Ms(b.ZeichnenMs)}, Danach {Ms(b.DanachMs)}, GC {b.Gc0}/{b.Gc1}/{b.Gc2}, {b.Bytes / 1024} KB) Lücke {Ms(b.LueckeMs)}{(b.RuheMs > 0 ? ", Ruhe " + Ms(b.RuheMs) : "")}, " +
-                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB, Teil: {Teil(b)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
+                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB, Teil: {Teil(b)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.Takt is { Length: > 0 } takt ? "; " + takt : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
         }
         if (schluss.Length > 0)
         {
             schluss.Insert(0, "Langsamste Bilder (über " + Ms(LangsamAbMs) + " ms):\n");
+        }
+        // Patch A 1.20.2 (Nachtrag P12-452): jedes Bild, in dem Figur oder Kamera gegen die Gehrichtung gingen
+        schluss.Append(string.Create(CultureInfo.InvariantCulture, $"Zurück gegen die Gehrichtung (Figur oder Kamera, je Bild): {ZurueckGesamt}\n"));
+        foreach (var zeile in _zurueck)
+        {
+            schluss.Append(zeile).Append('\n');
+        }
+        if (ZurueckGesamt > _zurueck.Count + _zurueckLetzte.Count)
+        {
+            schluss.Append("  …\n");
+        }
+        foreach (var zeile in _zurueckLetzte)
+        {
+            schluss.Append(zeile).Append('\n');
         }
         // aelteste Zeilen fallen weg, bis alles in die Grenze passt (jede Zeile nur einmal gezaehlt)
         var groesse = Encoding.UTF8.GetByteCount(sb.ToString()) + Encoding.UTF8.GetByteCount(schluss.ToString()) + 1;

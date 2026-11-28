@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.20.2
+Gehen im Spiel ist auf Tablets und Handys gleichmäßiger, bei 30 und bei 60 Bildern je Sekunde.
+
+- Der Bildschirm zeigt nur in festen Takten ein neues Bild (bei 60 Hz alle 16,7 Millisekunden). Bisher wartete das Programm nach jedem Bild eine bestimmte Zeit und bat dann um das nächste. Weil der Beginn eines Bilds selbst etwas wandert, kam das nächste Bild mal nach einem, mal nach zwei Takten. Bei 30 Bildern je Sekunde wechselten so kurze und lange Abstände, bei 60 fehlte ab und zu ein Bild. Jetzt zählt das Programm die Takte des Bildschirms selbst: bei 60 Bildern je Sekunde ist jeder Takt ein Bild, bei 30 genau jeder zweite.
+- Wie weit die Figur, die Kamera und die Autos je Bild weitergehen, richtet sich jetzt nach der Zahl der Takte zwischen zwei gezeigten Bildern. Bisher zählte die gemessene Zeit zwischen zwei Zeichenvorgängen, die bis zu einen Takt danebenlag. Dann ging die Figur je Bild mal doppelt, mal gar nicht weit, und die Bewegung wirkte wie ein Vor und Zurück.
+- Bleibst du vor einer Tür stehen, sucht das Spiel den Weg zur Tür schon im Hintergrund, während es kurz wartet, ob du weitergehst. Das Bild, in dem der Halt geschrieben wird, wird dadurch kürzer.
+- Der Problembericht („Bericht senden“) zeigt bei langsamen Bildern jetzt auch die Takte des Bildschirms, welches Element einen Finger bekam und wie lange das dauerte, und jedes Bild, in dem die Figur oder die Kamera gegen die Gehrichtung ging.
+- Am PC ändert sich nichts. Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.20.1
 Gehen im Spiel ist auf schwächeren Tablets gleichmäßiger, und die Kamera springt beim Gehen nicht mehr zurück.
 

@@ -450,7 +450,8 @@ public sealed partial class StadtFlaeche
         Dazu("Finger", Systemwerte.Finger);
         Dazu("Zeiger", _zeigerStempel);
         Dazu("Anforderung", _anforderungStempel);
-        return teile.Count == 0 ? null : "vor Bildbeginn: " + string.Join(", ", teile) + " ms";
+        var finger = FingerText();
+        return teile.Count == 0 ? finger : "vor Bildbeginn: " + string.Join(", ", teile) + " ms" + (finger is null ? "" : " (" + finger + ")");
     }
 
     /// <summary>Teilzeiten des Bildes in <see cref="Zeiten"/> eintragen (Speicherbereinigung und Speicher seit dem letzten Bild).</summary>
@@ -470,7 +471,7 @@ public sealed partial class StadtFlaeche
         {
             // Weisung P7-16: Werte des Systems (Android) seit dem Ende des letzten Bildes, nur fuer langsame Bilder;
             // Weisung P7-17: dazu die Zeitpunkte der Eingabe
-            bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel) };
+            bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel), Takt = TaktText() };
         }
         _anforderungStempel = 0;
         var aufnehmen = _bytesVorher >= 0;

@@ -271,7 +271,17 @@ public class MainActivity : AvaloniaMainActivity
             // Weisung P7-17: Zeitpunkt fuer die Eingabe vor einem langsamen Bild
             Lernplattform.Spiel.Systemwerte.Finger = System.Diagnostics.Stopwatch.GetTimestamp();
         }
-        return base.DispatchTouchEvent(e);
+        // Patch A 1.20.2 (Weisung P12-451 Punkt 3): wie lange die App selbst den Finger bearbeitet (Avalonia und alle Handler)
+        var beginn = System.Diagnostics.Stopwatch.GetTimestamp();
+        var bytes = GC.GetAllocatedBytesForCurrentThread();
+        var ergebnis = base.DispatchTouchEvent(e);
+        var ms = System.Diagnostics.Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
+        if (art is global::Android.Views.MotionEventActions.Down or global::Android.Views.MotionEventActions.Up || ms >= 8)
+        {
+            Lernplattform.Spiel.Systemwerte.FingerArbeit = (ms, GC.GetAllocatedBytesForCurrentThread() - bytes,
+                art == global::Android.Views.MotionEventActions.Down ? "auf" : art == global::Android.Views.MotionEventActions.Up ? "ab" : "bewegt");
+        }
+        return ergebnis;
     }
 
     /// <summary>

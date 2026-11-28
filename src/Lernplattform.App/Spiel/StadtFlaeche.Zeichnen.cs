@@ -34,6 +34,17 @@ public sealed partial class StadtFlaeche
         var abstandMs = _letztesBild < 0 ? 0 : (jetzt - _letztesBild) * 1000;
         // Patch A 1.20.1 (Weisung P12-449 Punkt 1): Zeitschritt auf ganze Takte des Bildschirms (am PC unbekannt: wie bisher)
         var dt = _letztesBild < 0 ? 0 : Math.Min(BildtaktAlt.Value ? jetzt - _letztesBild : Bildtakt.Schritt(jetzt - _letztesBild, Systemwerte.Bildwiederholrate), 0.1);
+        if (MitTakt)
+        {
+            // Patch A 1.20.2 (Weisung P12-451 Punkt 1/5, P12-452): Zeitschritt = ganze Takte seit dem letzten Bild (die Zeit zwischen
+            // zwei gezeigten Bildern), nicht mehr die gemessene Zeit zwischen zwei Zeichenbeginnen
+            _taktzaehler.Setzen(_gw.BilderHoechstens, Systemwerte.Bildwiederholrate);
+            var wechsel = Volatile.Read(ref _wechselLetztes);
+            var taktDt = _taktzaehler.Bild(Sekunden(startStempel), _taktDauerZuletzt,
+                wechsel > _taktBildBeginn && _taktBildBeginn > 0 ? Sekunden(wechsel) : double.NaN);
+            dt = _letztesBild < 0 ? 0 : Math.Min(taktDt, 0.1);
+            TaktBildMerken(startStempel);
+        }
         _aufrufe = 0;
         _dreiecke = 0;
         _festAufrufe = 0;
@@ -167,11 +178,16 @@ public sealed partial class StadtFlaeche
         var nachLaden = _uhr.Elapsed.TotalSeconds;
         // Welle A 0.73.0: mit dem Bus unterwegs (selbst gefahren) folgt die Kamera dem Bus wie der gehenden Figur
         // Welle A 0.95.0 (Sammelliste 385): gehaltene Gehtasten zuerst (sie beenden einen angetippten Weg)
+        // Patch A 1.20.2 (Nachtrag P12-452): je Teil des Bilds messen, ob Figur oder Kamera gegen die Gehrichtung gehen
+        ZurueckBeginn(jetzt, dt);
         var freiGeht = FreiTakt(dt);
+        ZurueckTeil("freies Gehen", jetzt, dt);
         var geht = (_spiel?.Fortschreiten(dt) ?? false) | (_spiel?.MitfahrtAktiv ?? false) | freiGeht;
+        ZurueckTeil("angetippter Weg oder Bus", jetzt, dt);
         // Welle A 0.93.0 (Weisung P12-303): der Sprung laeuft je Bild weiter (nur Darstellung)
         var springt = _spiel?.HaltungTakt((float)dt) ?? false;
         VorBild?.Invoke();
+        ZurueckTeil("Haltung und Seite vor dem Bild", jetzt, dt);
         var nachLogik = _uhr.Elapsed.TotalSeconds;
         var verdecktSek = 0.0;
         var kamera = AktuelleKamera;
@@ -191,6 +207,7 @@ public sealed partial class StadtFlaeche
                 kamera.ZielY += (KameraZielHoehe(_spiel) - kamera.ZielY) * k;
             }
         }
+        ZurueckTeil("Kamera folgt", jetzt, dt);
         var ichBewegt = false;
         if (_spiel is { } ichSpiel && kamera is not null && FesteKamera)
         {
@@ -207,6 +224,8 @@ public sealed partial class StadtFlaeche
                 IchAnsage?.Invoke(true, IchSicht.Ansage(kamera, ichSpiel));
             }
         }
+        ZurueckTeil("Ich-Sicht", jetzt, dt);
+        ZurueckEnde(geht);
         if (_spiel is { } tonSpiel && kamera is not null && TonDienst.Aktiv)
         {
             // Phase 8 W8: Schleifen der Stadt nach der Bildmitte (Fluss, Autos nach Naehe, Voegel)
@@ -521,6 +540,8 @@ public sealed partial class StadtFlaeche
         var nachZeichnen = _uhr.Elapsed.TotalSeconds;
         BildGezeichnet?.Invoke();
         Messen(jetzt, abstandMs, nachLaden, nachLogik, verdecktSek, nachZeichnen, bytesBeginn, ruhte, startStempel);
+        // Patch A 1.20.2: Dauer dieses Bilds fuer die Schaetzung, zu welchem Takt das naechste gezeigt wird
+        _taktDauerZuletzt = Stopwatch.GetElapsedTime(startStempel).TotalSeconds;
         if (_spiel is not null && GlBereit)
         {
             Belastung.Bild(jetzt, LetzteZeichenzeitMs);

@@ -234,7 +234,8 @@ public sealed partial class StadtSpiel
         List<(double X, double Y)>? frei = null;
         if (ImFreien && Szene.Ort(ziel) is { } zielOrt)
         {
-            frei = [.. MitWeg(() => Szene.LaufWeg((FigurX, FigurZ), (zielOrt.StehX, zielOrt.StehZ)))];
+            // Patch A 1.20.2: beim Halt vor einer Tuer liegt der Weg meist schon vorab vor (im Hintergrund gerechnet)
+            frei = [.. MitWeg(() => LaufWegVorab((FigurX, FigurZ), (zielOrt.StehX, zielOrt.StehZ)))];
             if (frei.Count == 0 && vorStrecke > 0 && GeradeVorDieTuer(zielOrt))
             {
                 // Welle A 0.95.0: frei bis kurz vor die Tuer gegangen (die Wegsuche findet so nah keinen Weg): das letzte Stueck gerade

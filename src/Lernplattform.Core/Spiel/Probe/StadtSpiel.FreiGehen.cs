@@ -104,6 +104,12 @@ public sealed partial class StadtSpiel
                 _angestossenGesagt = false;
                 return false;
             }
+            if (_freiStill <= 0 && !ImInnenraum)
+            {
+                // Patch A 1.20.2 (Weisung P12-451 Punkt 4): steht die Figur vor einer Tuer, rechnet die Wegsuche fuer den Halt schon
+                // jetzt im Hintergrund (in den HaltNach Sekunden bis zum Halt), nicht mehr mitten in einem Bild
+                VorWegStarten();
+            }
             _freiStill += Math.Max(0, sekunden);
             if (_freiStill >= HaltNach)
             {
@@ -387,6 +393,51 @@ public sealed partial class StadtSpiel
         {
             SofortAnkommen();
         }
+    }
+
+    private (StadtSzene Szene, double X, double Z, double ZielX, double ZielZ, Task<IReadOnlyList<(double X, double Y)>> Weg)? _vorWeg;
+
+    private static readonly AsyncLocal<bool> VorWegAlt = new();
+
+    /// <summary>Nur Gegenprobe (Patch A 1.20.2): die Wegsuche beim Halt vor einer Tuer laeuft wie bis A 1.20.1 erst im Halt (im Bild).</summary>
+    public static bool HaltWegsucheAltFuerTests { get => VorWegAlt.Value; set => VorWegAlt.Value = value; }
+
+    /// <summary>Patch A 1.20.2: wurde der Weg dieses Halts im Hintergrund vorab gerechnet? (Tests)</summary>
+    internal int VorabGenommen { get; private set; }
+
+    /// <summary>
+    /// Patch A 1.20.2 (Weisung P12-451 Punkt 4): die Wegsuche vom Stand der Figur bis vor die nahe Tuer im Hintergrund beginnen.
+    /// Die Wegsuche ist dieselbe Rechnung (gleiche Eingaben, gleiches Ergebnis, sie sperrt sich selbst), nur frueher.
+    /// </summary>
+    private void VorWegStarten()
+    {
+        if (VorWegAlt.Value || TuerNahe() is not { } ort)
+        {
+            return;
+        }
+        var (x, z) = ((double)FigurX, (double)FigurZ);
+        var szene = Szene;
+        if (_vorWeg is { } v && ReferenceEquals(v.Szene, szene) && v.X == x && v.Z == z && v.ZielX == ort.StehX && v.ZielZ == ort.StehZ)
+        {
+            return;
+        }
+        var (zx, zz) = ((double)ort.StehX, (double)ort.StehZ);
+        _vorWeg = (szene, x, z, zx, zz, Task.Run(() => szene.LaufWeg((x, z), (zx, zz))));
+    }
+
+    /// <summary>Weg zu Fuss (wie <see cref="StadtSzene.LaufWeg"/>); liegt er fuer genau diese Stellen schon vorab vor, dieser.</summary>
+    private IReadOnlyList<(double X, double Y)> LaufWegVorab((double X, double Y) start, (double X, double Y) ziel)
+    {
+        if (_vorWeg is { } v)
+        {
+            _vorWeg = null;
+            if (ReferenceEquals(v.Szene, Szene) && v.X == start.X && v.Z == start.Y && v.ZielX == ziel.X && v.ZielZ == ziel.Y)
+            {
+                VorabGenommen++;
+                return v.Weg.GetAwaiter().GetResult();
+            }
+        }
+        return Szene.LaufWeg(start, ziel);
     }
 
     /// <summary>Nur Tests: die Figur draussen ohne Weg und ohne Ereignis an die Stelle setzen (im Freien).</summary>
