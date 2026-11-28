@@ -30,6 +30,7 @@ public sealed partial class StadtFlaeche
     private const int GlQueryResultAvailable = 0x8867;
     private const int GlGpuDisjoint = 0x8FBB;
     private const int GlExtensions = 0x1F03;
+    private const int GlTimestamp = 0x8E28;
 
     private volatile Grafikwerte _grafikWunsch = Grafikstufen.Mittel;
 
@@ -69,7 +70,7 @@ public sealed partial class StadtFlaeche
     private bool _autosHalbGeladen;
 
     // eigener Bildspeicher
-    private IntPtr _glGenFb, _glBindFb, _glGenRb, _glBindRb, _glRbStorage, _glFbRb, _glFbStatus, _glBlit, _glDelFb, _glDelRb;
+    private IntPtr _glGenFb, _glBindFb, _glGenRb, _glBindRb, _glRbStorage, _glFbRb, _glFbStatus, _glBlit, _glDelFb, _glDelRb, _glInvalidate;
     private int _bildFb, _bildFarbe, _bildTiefe, _bildB, _bildH;
 
     // Zeitabfrage
@@ -85,6 +86,15 @@ public sealed partial class StadtFlaeche
     private double _bildZeit;
     private int _abfrageNaechste;
     private int _abfrageAktiv = -1;
+
+    // Patch A 1.20.4 (Weisung P12-457 Punkt 2): Zeitstempel der Grafikkarte am Beginn des 3D-Bilds (Warteschlange der GPU)
+    private IntPtr _glQCounter, _glGetI64;
+    private bool _stempelDa;
+    private readonly int[] _stempel = new int[3];
+    private readonly long[] _stempelAbgeschickt = new long[3];
+
+    /// <summary>Patch A 1.20.4: der Treiber liefert Zeitstempel der Grafikkarte (Warteschlange vor dem 3D-Bild messbar).</summary>
+    public bool StempelDa => _stempelDa;
 
     private int _bremseWartet;
 
@@ -105,6 +115,9 @@ public sealed partial class StadtFlaeche
         _glBlit = GlFunktion(gl, "glBlitFramebuffer");
         _glDelFb = GlFunktion(gl, "glDeleteFramebuffers");
         _glDelRb = GlFunktion(gl, "glDeleteRenderbuffers");
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 3): Verwerfen von Inhalten, die nach dem Bild niemand mehr liest (OpenGL ES 3.0,
+        // OpenGL 4.3); ohne die Funktion wie bisher
+        _glInvalidate = ab3 && !VerwerfenAlt.Value ? GlFunktion(gl, "glInvalidateFramebuffer") : 0;
         AufloesungDa = ab3 && _glGenFb != 0 && _glBindFb != 0 && _glGenRb != 0 && _glBindRb != 0 && _glRbStorage != 0
             && _glFbRb != 0 && _glFbStatus != 0 && _glBlit != 0 && _glDelFb != 0 && _glDelRb != 0;
         _bildFb = _bildFarbe = _bildTiefe = _bildB = _bildH = 0;
@@ -126,6 +139,8 @@ public sealed partial class StadtFlaeche
             _glEndQ = da ? GlFunktion(gl, "glEndQueryEXT", "glEndQuery") : 0;
             _glQObjiv = da ? GlFunktion(gl, "glGetQueryObjectuivEXT", "glGetQueryObjectuiv") : 0;
             _glQObjui64v = da ? GlFunktion(gl, "glGetQueryObjectui64vEXT") : 0;
+            _glQCounter = da ? GlFunktion(gl, "glQueryCounterEXT") : 0;
+            _glGetI64 = da ? GlFunktion(gl, "glGetInteger64vEXT", "glGetInteger64v") : 0;
         }
         else
         {
@@ -135,6 +150,8 @@ public sealed partial class StadtFlaeche
             _glEndQ = da ? GlFunktion(gl, "glEndQuery") : 0;
             _glQObjiv = da ? GlFunktion(gl, "glGetQueryObjectiv") : 0;
             _glQObjui64v = da ? GlFunktion(gl, "glGetQueryObjectui64v") : 0;
+            _glQCounter = da ? GlFunktion(gl, "glQueryCounter") : 0;
+            _glGetI64 = da ? GlFunktion(gl, "glGetInteger64v") : 0;
         }
         ZeitabfrageDa = _glGenQ != 0 && _glBeginQ != 0 && _glEndQ != 0 && _glQObjiv != 0 && _glQObjui64v != 0;
         if (ZeitabfrageDa)
@@ -147,6 +164,14 @@ public sealed partial class StadtFlaeche
             _abfrageAktiv = -1;
             _abfrageNaechste = 0;
         }
+        _stempelDa = ZeitabfrageDa && _glQCounter != 0 && _glGetI64 != 0;
+        if (_stempelDa)
+        {
+            fixed (int* ids = _stempel)
+            {
+                ((delegate* unmanaged[Stdcall]<int, int*, void>)_glGenQ)(_stempel.Length, ids);
+            }
+        }
     }
 
     /// <summary>Eigenen Bildspeicher und Abfragen freigeben (Zusammenhang endet oder geht verloren).</summary>
@@ -158,6 +183,7 @@ public sealed partial class StadtFlaeche
         }
         _bildFb = _bildFarbe = _bildTiefe = _bildB = _bildH = 0;
         ZeitabfrageDa = false;
+        _stempelDa = false;
         AufloesungDa = false;
         _abfrageAktiv = -1;
         Array.Clear(_abfrageLaeuft);
@@ -249,21 +275,56 @@ public sealed partial class StadtFlaeche
     /// <summary>Ziel-Bildspeicher von Avalonia fuer dieses Bild.</summary>
     private int _zielFb;
 
-    /// <summary>Am Ende eines Bilds: den eigenen Bildspeicher weich auf das ganze Bild strecken.</summary>
+    /// <summary>
+    /// Am Ende eines Bilds: den eigenen Bildspeicher weich auf das ganze Bild strecken. Patch A 1.20.4 (Weisung P12-457 Punkt 3):
+    /// Inhalte, die danach niemand mehr liest, verwirft die Grafikkarte (Kachel-Grafik wie Mali: sonst schreibt sie Tiefe und Farbe
+    /// jedes Bilds in den Speicher bzw. liest das alte Ziel vor dem Strecken ein). Das gezeigte Bild bleibt gleich: die Tiefe liest
+    /// nach dem Bild niemand (das naechste Bild loescht sie), der eigene Bildspeicher ist nach dem Strecken fertig gelesen, und das
+    /// Strecken ueberschreibt das ganze Ziel (gleiche Groesse wie die Flaeche).
+    /// </summary>
     private unsafe void GrafikBildEnde(int breite, int hoehe)
     {
         LetztesBildEigeneTiefe = _bildFbAktiv;
+        var verwerfen = (delegate* unmanaged[Stdcall]<int, int, int*, void>)_glInvalidate;
         if (!_bildFbAktiv || _bildFb == 0)
         {
+            if (verwerfen is not null)
+            {
+                var tiefe = stackalloc int[1] { GlDepthAttachment };
+                verwerfen(GlFramebuffer, 1, tiefe);
+                VerworfenZahl++;
+            }
             return;
         }
         var binden = (delegate* unmanaged[Stdcall]<int, int, void>)_glBindFb;
         binden(GlReadFramebuffer, _bildFb);
         binden(GlDrawFramebuffer, _zielFb);
+        var beide = stackalloc int[2] { GlColorAttachment0, GlDepthAttachment };
+        if (verwerfen is not null)
+        {
+            // das Ziel wird ganz ueberschrieben: altes Ziel nicht einlesen
+            verwerfen(GlDrawFramebuffer, 2, beide);
+        }
         ((delegate* unmanaged[Stdcall]<int, int, int, int, int, int, int, int, int, int, void>)_glBlit)(
             0, 0, _bildB, _bildH, 0, 0, breite, hoehe, 0x4000, GlLinear);
+        if (verwerfen is not null)
+        {
+            // eigener Bildspeicher ist gelesen; die Tiefe des Ziels brauchte nur das Strecken nicht
+            verwerfen(GlReadFramebuffer, 2, beide);
+            var tiefe = stackalloc int[1] { GlDepthAttachment };
+            verwerfen(GlDrawFramebuffer, 1, tiefe);
+            VerworfenZahl++;
+        }
         binden(GlFramebuffer, _zielFb);
     }
+
+    /// <summary>Patch A 1.20.4: Bilder, in denen verworfen wurde (Start-Test, Tests).</summary>
+    public long VerworfenZahl { get; private set; }
+
+    private static readonly AsyncLocal<bool> VerwerfenAlt = new();
+
+    /// <summary>Nur Gegenprobe und Fotos (Patch A 1.20.4): ohne Verwerfen wie bis A 1.20.3 (wirkt beim Einrichten der Grafik).</summary>
+    public static bool VerwerfenAltFuerTests { get => VerwerfenAlt.Value; set => VerwerfenAlt.Value = value; }
 
     /// <summary>Zeitabfrage: fertige Ergebnisse lesen (wartet nie), dann eine neue beginnen, wenn eine frei ist.</summary>
     private unsafe void ZeitabfrageBeginnen()
@@ -296,14 +357,37 @@ public sealed partial class StadtFlaeche
             ulong ns;
             lesen64(_abfragen[i], GlQueryResult, &ns);
             _abfrageLaeuft[i] = false;
+            var warteMs = double.NaN;
+            if (_stempelDa && _stempelAbgeschickt[i] > 0)
+            {
+                // Patch A 1.20.4: Zeitstempel am Beginn des 3D-Bilds minus Uhr der Grafikkarte beim Abschicken = Warteschlange
+                int stempelFertig;
+                lesenIv(_stempel[i], GlQueryResultAvailable, &stempelFertig);
+                if (stempelFertig != 0)
+                {
+                    ulong beginn;
+                    lesen64(_stempel[i], GlQueryResult, &beginn);
+                    warteMs = Math.Max(0, ((long)beginn - _stempelAbgeschickt[i]) / 1_000_000.0);
+                }
+                _stempelAbgeschickt[i] = 0;
+            }
             if (!gestoert)
             {
                 Belastung.GpuZeit(ns / 1_000_000.0);
-                Zeiten.Nachtragen(_abfrageZeit[i], gpuMs: ns / 1_000_000.0);
+                Zeiten.Nachtragen(_abfrageZeit[i], gpuMs: ns / 1_000_000.0, gpuWarteMs: warteMs);
             }
         }
         if (!_abfrageLaeuft[_abfrageNaechste])
         {
+            if (_stempelDa)
+            {
+                // Patch A 1.20.4 (Weisung P12-457 Punkt 2): Uhr der Grafikkarte jetzt (die Befehle sind abgeschickt, aber noch nicht
+                // gezeichnet) und ein Zeitstempel, den die Grafikkarte erst schreibt, wenn sie an diese Stelle kommt
+                long jetzt;
+                ((delegate* unmanaged[Stdcall]<int, long*, void>)_glGetI64)(GlTimestamp, &jetzt);
+                _stempelAbgeschickt[_abfrageNaechste] = jetzt;
+                ((delegate* unmanaged[Stdcall]<int, int, void>)_glQCounter)(_stempel[_abfrageNaechste], GlTimestamp);
+            }
             ((delegate* unmanaged[Stdcall]<int, int, void>)_glBeginQ)(GlTimeElapsed, _abfragen[_abfrageNaechste]);
             _abfrageZeit[_abfrageNaechste] = _bildZeit;
             _abfrageAktiv = _abfrageNaechste;

@@ -50,6 +50,9 @@ public sealed class StadtKarteBild : Control
     /// <summary>Ein Ort wurde angetippt (Kennung).</summary>
     public event Action<string>? OrtGewaehlt;
 
+    /// <summary>Patch A 1.20.4 (Weisung P12-457 Punkt 5): ein Finger drueckt auf einen Ort (der Weg kann schon vorab gerechnet werden).</summary>
+    public event Action<string>? OrtGedrueckt;
+
     /// <summary>Die Karte und die Stelle der Figur setzen (neu zeichnen).</summary>
     public void Setzen(StadtKarte karte, Vector2 figur)
     {
@@ -107,6 +110,10 @@ public sealed class StadtKarteBild : Control
     {
         base.OnPointerPressed(e);
         _druck = e.GetPosition(this);
+        if (OrtGedrueckt is { } gedrueckt && _karte?.Treffer(new Vector2((float)_druck.Value.X, (float)_druck.Value.Y), Massstab, Faktor) is { } ort)
+        {
+            gedrueckt(ort.Id);
+        }
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)

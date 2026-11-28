@@ -67,6 +67,7 @@ public sealed partial class SpielSeite
         var bild = new StadtKarteBild { HorizontalAlignment = HorizontalAlignment.Stretch };
         bild.Setzen(karte, StadtKarte.Figur(spiel));
         bild.OrtGewaehlt += hin;
+        bild.OrtGedrueckt += spiel.WegVorbereiten;
         KarteGezeigt = bild;
         liste.Children.Add(Schrift.Text(KarteTexte.Antippen, "Klein"));
         liste.Children.Add(bild);

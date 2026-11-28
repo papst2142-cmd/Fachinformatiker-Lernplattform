@@ -57,10 +57,28 @@ public sealed partial class StadtFlaeche
     /// Gehrichtung am Boden aus den gehaltenen Tasten, dem linken Stick (Welle A 0.96.0; wenig Ausschlag = langsam) und der
     /// Drehung der Kamera (0 = keine; zusammen nie schneller als volles Tempo).
     /// </summary>
-    internal (double X, double Z) GehRichtung(Kamera kamera)
+    internal (double X, double Z) GehRichtung(Kamera kamera) => GehRichtung(kamera, 0);
+
+    /// <summary>Patch A 1.20.4 (Weisung P12-457 Punkt 4): Stick-Filter gegen das Rueckfedern beim Loslassen.</summary>
+    private readonly StickFilter _stickFilter = new();
+
+    /// <summary>Wie oft das Rueckfedern des linken Sticks ausgefiltert wurde (Bericht, Start-Test).</summary>
+    public long StickGefiltert => _stickFilter.Gefiltert;
+
+    /// <summary>Wie oben; <paramref name="dt"/> &gt; 0 = je Bild (mit Stick-Filter), 0 = nur nachsehen (ohne den Filter zu bewegen).</summary>
+    private (double X, double Z) GehRichtung(Kamera kamera, double dt)
     {
         // Welle A 1.6.0 (Sammelliste 446): Regler „Empfindlichkeit linker Stick“ (Vorgabe = unveraendert)
         var stick = _sticks.Links is { } links ? Empfindlichkeit.Gehen(links.Eingabe) : (0, 0);
+        if (_sticks.Links is null)
+        {
+            _stickFilter.Loslassen();
+        }
+        else if (dt > 0)
+        {
+            stick = _stickFilter.Filtern(stick, dt);
+            Zeiten.StickGefiltert = _stickFilter.Gefiltert;
+        }
         if (_gehTasten.Count == 0 && stick == (0, 0))
         {
             return (0, 0);
@@ -78,7 +96,7 @@ public sealed partial class StadtFlaeche
             return false;
         }
         SticksTakt(kamera, dt);
-        var (rx, rz) = GehRichtung(kamera);
+        var (rx, rz) = GehRichtung(kamera, Math.Max(dt, 1e-6));
         // Patch A 1.20.3 (Weisung P12-454 Punkt 3): Eingabe dieses Bilds fuer die Messung „zurueck“ (Anlass)
         _eingabe = (rx, rz);
         // in der Ich-Sicht (nah) bleibt der Koerper im Blick, auch beim Rueckwaerts- und Seitwaertsgehen

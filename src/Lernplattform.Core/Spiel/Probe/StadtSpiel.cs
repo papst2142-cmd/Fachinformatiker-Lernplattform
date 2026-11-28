@@ -272,7 +272,7 @@ public sealed partial class StadtSpiel
             _weg.AddRange(frei);
         }
         else if (!StadtSzene.QuerenAltFuerTests && Szene.Ort(ziel) is { } zielOrt2
-            && MitWeg(() => Szene.LaufWeg((FigurX, FigurZ), (zielOrt2.StehX, zielOrt2.StehZ))) is { Count: > 0 } lauf)
+            && MitWeg(() => LaufWegVorab((FigurX, FigurZ), (zielOrt2.StehX, zielOrt2.StehZ))) is { Count: > 0 } lauf)
         {
             // Patch A 0.75.1 (Sammelliste 342): von Ort zu Ort zeichnet die Figur den Weg ueber Gehwege und Uebergaenge
             // (Laufraster). Bis A 0.75.0 ging sie die Zellen des Stadt-Rasters ab und lief dabei mitten ueber Strassen. Die

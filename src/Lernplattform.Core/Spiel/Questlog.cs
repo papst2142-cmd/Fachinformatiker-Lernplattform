@@ -36,11 +36,19 @@ public static class Questlog
     }
 
     /// <summary>Geloeste Auftraege, zuletzt geloeste zuerst (jeder einmal).</summary>
-    public static List<Eintrag> Erledigte(StadtSpiel spiel)
+    public static List<Eintrag> Erledigte(StadtSpiel spiel) => [.. ErledigteAuftraege(spiel).Select(a => Bauen(spiel, a, erledigt: true))];
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 5): Zahl der geloesten Auftraege (= <see cref="Erledigte"/>.Count) ohne die Eintraege zu
+    /// bauen. Das Spiel-Handy zeigt die Zahl am Reiter „Erledigt“ und baut die Eintraege erst, wenn der Reiter gewaehlt wird (am PC
+    /// kosteten 442 erledigte Eintraege 120 bis 210 ms beim Oeffnen, am Tab A8 lag das Antippen bei 100 bis 140 ms).
+    /// </summary>
+    public static int ZahlErledigte(StadtSpiel spiel) => ErledigteAuftraege(spiel).Count();
+
+    private static IEnumerable<PyObjekt> ErledigteAuftraege(StadtSpiel spiel)
     {
         var stand = spiel.Ablauf.Stand;
         var gesehen = new HashSet<string>(StringComparer.Ordinal);
-        var liste = new List<Eintrag>();
         for (var i = stand.Verlauf.Count - 1; i >= 0; i--)
         {
             var e = stand.Verlauf[i];
@@ -50,10 +58,9 @@ public static class Questlog
             }
             if ((PaketQuests.IstPaketAufgabe(id) ? PaketQuests.Auftrag(spiel.Stadt, id) : SpielDaten.Auftrag(id, stand.Inhalt)) is { } auftrag)
             {
-                liste.Add(Bauen(spiel, auftrag, erledigt: true));
+                yield return auftrag;
             }
         }
-        return liste;
     }
 
     /// <summary>

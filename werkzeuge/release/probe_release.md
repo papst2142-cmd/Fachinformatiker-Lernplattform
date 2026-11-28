@@ -1,21 +1,23 @@
-Das Gehen im Spiel ruckelt auf Tablets seltener, und der Problembericht zeigt jetzt auch, wie lange die Grafik eines Geräts für ein Bild braucht.
+Schwächere Tablets starten das Spiel mit 30 Bildern je Sekunde, die Figur geht beim Loslassen des Sticks nicht mehr ein Stück zurück, und einige Knöpfe im Spiel reagieren schneller.
 
-- Bleibst du beim freien Gehen stehen, schreibt das Spiel die gegangene Zeit in den Spielstand. Das geschah bisher mitten im Zeichnen eines Bilds; am Tablet stand das Bild dabei bis zu einer Zwanzigstelsekunde still. Jetzt wird es gleich nach dem Bild geschrieben. Was geschrieben wird, bleibt genau gleich.
-- Der Problembericht („Bericht senden“) zeigt jetzt alle 10 Sekunden und bei jedem langsamen Bild, wie lange die Grafik des Geräts für das 3D-Bild brauchte und wie lange es dauerte, bis der Bildschirm das Bild übernommen hat, dazu die Größe des 3D-Bilds und die eingestellte Zahl der Bilder je Sekunde. Bei einem langsamen Bild steht außerdem, was in diesem Moment neu in die Grafik geladen wurde und welcher Knopf einen Finger bekam (auch wenn du auf seine Schrift getippt hast).
-- Die Zeilen „zurück gegen die Gehrichtung“ im Bericht zählen jetzt nur noch, was wirklich zurückgeht: die Figur gegen ihre Richtung, die Kamera nur, wenn sie sich von der Figur entfernt. Holt die Kamera nach einer kurzen Umkehr der Figur auf, zählt das nicht mehr. Jede Zeile nennt den Anlass, zum Beispiel einen Stick, der beim Loslassen kurz in die Gegenrichtung zeigte.
-- Am PC ändert sich nichts Sichtbares. Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+- Beim ersten Spielen nach einer neuen Installation misst das Spiel einmal, ob dein Gerät 60 Bilder je Sekunde gleichmäßig schafft. Schafft es das nicht, stellt es die Grafik auf 30 Bilder je Sekunde, die dann gleichmäßig kommen; das Bild sieht sonst genau gleich aus. Das geschieht nur, wenn du die Grafikstufe nie selbst gewählt hast. Eine eigene Wahl bleibt immer, und in den Optionen kannst du jederzeit jede Stufe wählen.
+- Lässt du den Stick los, federt der Daumen oft kurz über die Mitte hinaus in die Gegenrichtung. Die Figur ging dann ein kleines Stück zurück. Das filtert das Spiel jetzt heraus. Willst du wirklich umkehren, wirkt ein deutlicher Ausschlag in die Gegenrichtung sofort und ein kleiner nach etwas mehr als einer Zehntelsekunde.
+- Das Spiel-Handy mit „Aufträge“ öffnet schneller: die Liste der erledigten Aufträge wird erst gebaut, wenn du den Reiter „Erledigt“ wählst. Tippst du auf einen Ort der Karte, sucht das Spiel den Weg schon, während dein Finger noch auf dem Bildschirm liegt.
+- Der Problembericht („Bericht senden“) zeigt jetzt genauer, wohin die Zeit eines Bilds geht (bis der Bildschirm das Bild übernimmt, Kopieren des 3D-Bilds, Zeichnen der Oberfläche, Warten der Grafik) und den Takt der Grafik, dazu das Ergebnis der Messung nach dem Start. Bei jeder Zeile „zurück gegen die Gehrichtung“ steht jetzt auch, wenn eine Wand die Figur seitlich abgleiten ließ, wenn sie im Bild davor um eine Ecke ging oder wenn die Kamera die Figur nach einer Wende einholt.
+- Die Grafik verwirft am Ende jedes Bilds Zwischenspeicher, die niemand mehr liest. Das spart auf Tablets Arbeit; das Bild bleibt genau gleich.
+- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.20.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.20.4**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.20.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.20.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.20.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.20.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.20.4-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.20.4-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.20.4-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.20.4-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

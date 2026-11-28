@@ -120,6 +120,9 @@ public sealed partial class SpielSeite : Grid
         // Screenreader nicht vor
         Avalonia.Automation.AutomationProperties.SetName(this, Core.Texte.VorleseTexte.Stadt);
         _flaecheRahmen = new Border { Child = Flaeche, ClipToBounds = true };
+        // Patch A 1.20.4 (Weisung P12-457 Punkt 2): unsichtbare Marke hinter der Stadt (Teile von „bis Abgabe“ im Bericht)
+        Flaeche.Marke = new BildschirmMarke();
+        Children.Add(Flaeche.Marke);
         Children.Add(_flaecheRahmen);
         Children.Add(_schilder);
         // Welle A 0.96.0 (Weisung P12-309): die Sticks liegen ueber Stadt und Namensschildern, unter Kopfzeile und Leiste
@@ -1245,10 +1248,47 @@ public sealed partial class SpielSeite : Grid
         var wahl = Core.Spiel.Probe.Grafikstufen.Automatisch(Core.Spiel.Probe.Grafikstufen.DiesesGeraet(Flaeche.GlRenderer));
         if (!Programm.Zustand.Einstellungen.NurAnzeige)
         {
-            Programm.Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.Wert(w, wahl.Stufe));
+            // Patch A 1.20.4 (Weisung P12-457 Punkt 1): als automatische Wahl merken (eine eigene Wahl in den Optionen loescht den Merker)
+            Programm.Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.AutoWert(w, wahl.Stufe));
         }
         GrafikAnwenden();
         return wahl;
+    }
+
+    /// <summary>Patch A 1.20.4: Ergebnis der letzten Pruefung 60 FPS in dieser Sitzung (Start-Test, Tests), null = keine.</summary>
+    internal Core.Spiel.Probe.Bildpruefung.Ergebnis? PruefungErgebnis { get; private set; }
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 1, Nico: 30 FPS als Vorgabe an schwachen Geraeten): bei jedem Beschriften. Steht die
+    /// Pruefung 60 FPS noch aus (Stufe automatisch gewaehlt, noch nie geprueft), beginnt sie; ist sie fertig, wird das Ergebnis gemerkt
+    /// und ein schwaches Geraet bekommt hoechstens 30 Bilder je Sekunde (eine eigene Wahl bleibt immer, <see cref="Core.Spiel.Probe.Grafikstufen.NachPruefung"/>).
+    /// </summary>
+    private void PruefungTakt()
+    {
+        if (!Flaeche.GlBereit || Programm.Zustand.Einstellungen.NurAnzeige)
+        {
+            return;
+        }
+        if (Flaeche.Pruefung is null)
+        {
+            if (Core.Spiel.Probe.Grafikstufen.PruefungOffen(Programm.Zustand.Werte))
+            {
+                Flaeche.Pruefung = new Core.Spiel.Probe.Bildpruefung();
+            }
+            return;
+        }
+        if (Flaeche.Pruefung.Fertig is not { } ergebnis)
+        {
+            return;
+        }
+        Flaeche.Pruefung = null;
+        PruefungErgebnis = ergebnis;
+        if (Core.Spiel.Probe.Grafikstufen.PruefungOffen(Programm.Zustand.Werte))
+        {
+            Programm.Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.NachPruefung(w, ergebnis));
+            Flaeche.Zeiten.Probe.Add(ergebnis.Text);
+        }
+        GrafikAnwenden();
     }
 
     /// <summary>
@@ -1285,6 +1325,7 @@ public sealed partial class SpielSeite : Grid
         }
         _probeZeile.Text = string.Join(" · ", teile);
         _probeZeile.IsVisible = teile.Count > 0;
+        PruefungTakt();
         GrafikAnwenden();
         Teil("Probezeile und Grafik");
         var leistung = Flaeche.GlBereit && !_ersatzErzwungen && Core.Spiel.Probe.Leistungsanzeige.Lesen(Programm.Zustand.Werte);

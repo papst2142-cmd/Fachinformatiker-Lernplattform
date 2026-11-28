@@ -151,11 +151,70 @@ public static class Grafikstufen
     /// <summary>Werte der gemerkten Stufe (ohne Merker: Mittel; der erste Start setzt ihn vorher).</summary>
     public static Grafikwerte Aktuell(JsonObject werte) => Werte(Lesen(werte) ?? Grafikstufe.Mittel, EigeneLesen(werte));
 
-    /// <summary>Merker setzen (nur ueber <c>Einstellungen.Aendern</c> aufrufen).</summary>
-    public static void Wert(JsonObject werte, Grafikstufe stufe) => werte[Schluessel] = Name(stufe);
+    /// <summary>
+    /// Merker setzen (nur ueber <c>Einstellungen.Aendern</c> aufrufen). Patch A 1.20.4: das ist eine eigene Wahl; der Merker
+    /// „automatisch gewaehlt“ faellt weg (danach aendert keine Pruefung mehr etwas).
+    /// </summary>
+    public static void Wert(JsonObject werte, Grafikstufe stufe)
+    {
+        werte[Schluessel] = Name(stufe);
+        werte.Remove(SchluesselAuto);
+    }
 
-    /// <summary>Einzelwerte von „Eigene“ setzen (nur ueber <c>Einstellungen.Aendern</c> aufrufen).</summary>
-    public static void EigeneWert(JsonObject werte, Grafikwerte w) => werte[SchluesselEigene] = new JsonObject
+    /// <summary>Einzelwerte von „Eigene“ setzen (nur ueber <c>Einstellungen.Aendern</c> aufrufen); wie <see cref="Wert"/> eine eigene Wahl.</summary>
+    public static void EigeneWert(JsonObject werte, Grafikwerte w)
+    {
+        EigeneSetzen(werte, w);
+        werte.Remove(SchluesselAuto);
+    }
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 1): Merker in einstellungen.json: true = die Stufe waehlte das Programm (erster
+    /// Start), der Nutzer hat sie nie selbst gewaehlt. Fehlt er (auch bei allen Spielstaenden vor A 1.20.4), gilt die Stufe als
+    /// eigene Wahl und bleibt immer.
+    /// </summary>
+    public const string SchluesselAuto = "grafik_auto";
+
+    /// <summary>Patch A 1.20.4: Merker in einstellungen.json: Ergebnis der Pruefung 60 FPS als Text (fehlt = noch nicht geprueft).</summary>
+    public const string SchluesselPruefung = "grafik_pruefung";
+
+    /// <summary>Patch A 1.20.4: automatische Wahl des ersten Starts merken (nur ueber <c>Einstellungen.Aendern</c>).</summary>
+    public static void AutoWert(JsonObject werte, Grafikstufe stufe)
+    {
+        werte[Schluessel] = Name(stufe);
+        werte[SchluesselAuto] = true;
+    }
+
+    /// <summary>Patch A 1.20.4: wurde die Stufe automatisch gewaehlt (nie selbst)?</summary>
+    public static bool Automatisch(JsonObject werte) => werte[SchluesselAuto] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    /// <summary>Patch A 1.20.4: steht die Pruefung 60 FPS noch aus? (Nur bei automatisch gewaehlter Stufe, nur einmal.)</summary>
+    public static bool PruefungOffen(JsonObject werte) => Automatisch(werte) && werte[SchluesselPruefung] is null;
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 1): Ergebnis der Pruefung eintragen (nur ueber <c>Einstellungen.Aendern</c>). Ist
+    /// die Stufe eine eigene Wahl, bleibt alles (Rueckgabe false). Sonst wird das Ergebnis gemerkt, und ein schwaches Geraet bekommt
+    /// die Werte seiner Stufe mit hoechstens 30 Bildern je Sekunde (in den Optionen als „Eigene“ zu sehen und jederzeit zu aendern);
+    /// der Merker „automatisch“ bleibt. Rueckgabe: true, wenn sich die Bilder je Sekunde aenderten.
+    /// </summary>
+    public static bool NachPruefung(JsonObject werte, Bildpruefung.Ergebnis ergebnis)
+    {
+        if (!Automatisch(werte) || werte[SchluesselPruefung] is not null)
+        {
+            return false;
+        }
+        werte[SchluesselPruefung] = ergebnis.Text;
+        var aktuell = Aktuell(werte);
+        if (!ergebnis.Schwach || aktuell.BilderHoechstens == ergebnis.Bilder)
+        {
+            return false;
+        }
+        EigeneSetzen(werte, aktuell with { BilderHoechstens = ergebnis.Bilder });
+        werte[Schluessel] = Name(Grafikstufe.Eigene);
+        return true;
+    }
+
+    private static void EigeneSetzen(JsonObject werte, Grafikwerte w) => werte[SchluesselEigene] = new JsonObject
     {
         ["fern_ab"] = (double)w.FernAb,
         ["gruen_bis"] = (double)w.GruenBis,

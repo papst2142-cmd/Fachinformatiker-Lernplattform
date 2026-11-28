@@ -94,8 +94,15 @@ public sealed partial class StadtSpiel
         }
     }
 
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 4, nur Bericht): hielt eine Sperre den letzten Schritt des freien Gehens auf (die Figur
+    /// glitt an ihr entlang oder rastete seitlich ein)? Dabei kann sie ein Stueck gegen die Richtung des Bilds davor gehen.
+    /// </summary>
+    public bool ZuletztAngestossen { get; private set; }
+
     private bool FreiGehenOhneMessung(double rx, double rz, double sekunden, float? blick)
     {
+        ZuletztAngestossen = false;
         if (Math.Abs(rx) + Math.Abs(rz) < 1e-9)
         {
             FreiUnterwegs = false;
@@ -184,6 +191,7 @@ public sealed partial class StadtSpiel
         var schritt = Steuerung.Schritt(vonX, vonZ, rx, rz, Math.Max(0, sekunden) * Tempo * HaltungTempo(haltung),
             (x, z) => Frei(x, z, vonX, vonZ) && (haltung == Koerperhaltung.Stehen || KoerperFreiBei((float)x, (float)z, richtung, haltung)),
             _steuerung, draussen ? Szene.AnUebergang : null);
+        ZuletztAngestossen = schritt.Angestossen;
         FigurRichtung = richtung;
         if (schritt.Weg <= 1e-9)
         {
@@ -469,6 +477,32 @@ public sealed partial class StadtSpiel
         var (zx, zz) = ((double)ort.StehX, (double)ort.StehZ);
         _vorWeg = (szene, x, z, zx, zz, Task.Run(() => szene.LaufWeg((x, z), (zx, zz))));
     }
+
+    /// <summary>
+    /// Patch A 1.20.4 (Weisung P12-457 Punkt 5): beim Druecken auf einen Ort der Karte im Spiel-Handy schon den Weg dorthin im
+    /// Hintergrund rechnen (dieselbe Rechnung wie beim Loslassen, gleiche Eingaben, gleiches Ergebnis); beim Loslassen liegt er dann
+    /// meist schon vor (am Tab A8 kostete die Wegsuche beim Antippen der Karte 22 bis 49 ms). Nur draussen, nicht im Bus.
+    /// </summary>
+    public void WegVorbereiten(string ziel)
+    {
+        if (VorWegAlt.Value || KarteVorabAlt.Value || ImInnenraum || ImBus || Szene.Ort(ziel) is not { } ort)
+        {
+            return;
+        }
+        var (x, z) = ((double)FigurX, (double)FigurZ);
+        var (zx, zz) = ((double)ort.StehX, (double)ort.StehZ);
+        var szene = Szene;
+        if (_vorWeg is { } v && ReferenceEquals(v.Szene, szene) && v.X == x && v.Z == z && v.ZielX == zx && v.ZielZ == zz)
+        {
+            return;
+        }
+        _vorWeg = (szene, x, z, zx, zz, Task.Run(() => szene.LaufWeg((x, z), (zx, zz))));
+    }
+
+    private static readonly AsyncLocal<bool> KarteVorabAlt = new();
+
+    /// <summary>Nur Gegenprobe (Patch A 1.20.4): ohne Vorab-Weg beim Druecken auf die Karte (wie bis A 1.20.3).</summary>
+    public static bool KarteVorabAltFuerTests { get => KarteVorabAlt.Value; set => KarteVorabAlt.Value = value; }
 
     /// <summary>Weg zu Fuss (wie <see cref="StadtSzene.LaufWeg"/>); liegt er fuer genau diese Stellen schon vorab vor, dieser.</summary>
     private IReadOnlyList<(double X, double Y)> LaufWegVorab((double X, double Y) start, (double X, double Y) ziel)
