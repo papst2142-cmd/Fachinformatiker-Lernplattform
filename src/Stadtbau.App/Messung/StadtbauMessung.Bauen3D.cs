@@ -45,6 +45,19 @@ public static partial class StadtbauMessung
         }
         b.GanzeStadt();
         await BildAsync(b);
+        // Welle A 1.21.0 / S 0.65.0 (Weisung P12-459, Nico 4a): das Werkzeug zeichnet wie das Spiel ohne Kopie (Ring aus 3 Bildern)
+        var texturen = a.Drei.TexturenAngelegt;
+        for (var i = 0; i < 30; i++)
+        {
+            a.Drei.RequestNextFrameRendering();
+            await BildAsync(b);
+        }
+        Messwerte.Notiere("Bauen 3D: 3D-Ausgabe " + a.Drei.WegText + ", Texturen angelegt " + texturen + " -> " + a.Drei.TexturenAngelegt
+            + ", Ring-Bilder " + a.Drei.RingBilder + ", Kopie-Bilder " + a.Drei.KopieBilder);
+        if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring || a.Drei.TexturenAngelegt != texturen || a.Drei.KopieBilder != 0)
+        {
+            Fund("Bauen 3D: 3D-Ausgabe nicht ohne Kopie: " + a.Drei.WegText + ", Texturen " + texturen + " -> " + a.Drei.TexturenAngelegt + ", Kopie-Bilder " + a.Drei.KopieBilder);
+        }
         var spiel = a.Drei.Spiel;
         var p = a.Projekt!;
 

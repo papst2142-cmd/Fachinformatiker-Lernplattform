@@ -33,6 +33,8 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
+    <!-- Welle A 1.21.0: 3D-Bild ohne Kopie zeichnen (Skia-Leihe, schon mit Avalonia ausgeliefert) -->
+    <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="CommunityToolkit.Mvvm" />

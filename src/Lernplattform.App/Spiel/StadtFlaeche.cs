@@ -33,7 +33,7 @@ namespace Lernplattform.Spiel;
 /// "!" bei einem Auftrag, Vorschau beim Einrichten; steht die Figur hinter einem Haus, wird es halb
 /// durchsichtig gezeichnet (Rasterung im Pixel-Shader, ohne Mischen: Sammelliste 102).
 /// </summary>
-public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
+public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
 {
     private const int Lagen = Netz.Zahlen * sizeof(float);
     // in GlConsts nicht enthalten (Werte aus der OpenGL-Spezifikation)
@@ -584,7 +584,9 @@ public sealed partial class StadtFlaeche : OpenGlControlBase, ICustomHitTest
             var klammer = grafik.IndexOf(" (", StringComparison.Ordinal);
             GlKurz = (es ? "OpenGL ES " : "OpenGL ") + v.Major + "." + v.Minor + " · " + (klammer > 0 ? grafik[..klammer] : grafik);
             // Weisung P7-15: laeuft das Zeichnen im Oberflaechen-Thread, wartet jedes Bild auf Layout und Auftraege
+            // Welle A 1.21.0 (Weisung P12-459 Punkt 2a): der Bericht nennt den Weg des 3D-Bilds (Ring ohne Kopie oder alter Weg)
             Zeiten.Kopf = "Grafik: " + GlText + " · Bild im Oberflächen-Thread: " + (Avalonia.Threading.Dispatcher.UIThread.CheckAccess() ? "ja" : "nein")
+                + " · 3D-Ausgabe: " + WegText
                 + (Systemwerte.Kopf?.Invoke() is { Length: > 0 } system ? "\n" + system : "");
             _programm = Programm(gl, es, v);
             _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");

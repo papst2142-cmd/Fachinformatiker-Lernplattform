@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.21.0
+Das 3D-Bild im Spiel kommt schneller auf den Bildschirm, weil es nicht mehr für jedes Bild kopiert wird. Das Bild sieht genau gleich aus.
+
+- Bisher zeichnete das Spiel jedes 3D-Bild in einen eigenen Speicher; danach legte die Oberfläche für jedes Bild eine neue Fläche an und kopierte das ganze Bild hinein, erst dann kam es auf den Bildschirm. Auf Tablets wie dem Galaxy Tab A8 reichte die Zeit eines Bildschirmtakts dafür oft nicht. Jetzt zeichnet das Spiel abwechselnd in drei feste Bilder, und die Oberfläche zeigt das fertige Bild direkt, ohne Kopie. Die Grafikkarte hat dadurch je Bild weniger Arbeit, und das Bild ist früher zu sehen.
+- Das Bild sieht in jeder Grafikstufe, bei Tag und Nacht, draußen und drinnen genau gleich aus wie bisher.
+- Kann ein Gerät den neuen Weg nicht (zum Beispiel ohne passende Grafik), zeichnet das Spiel von allein wie bisher. Tritt dabei ein Fehler auf, wechselt es für den Rest der Sitzung auf den bisherigen Weg, statt ein schwarzes Bild zu zeigen. Der Problembericht („Bericht senden“) nennt, welcher Weg genutzt wird.
+- Hatte das Spiel dein Gerät beim ersten Spielen auf 30 Bilder je Sekunde gestellt, misst es nach diesem Update einmal neu. Schafft dein Gerät jetzt 60 Bilder je Sekunde gleichmäßig, bekommt es wieder seine ursprüngliche Grafikstufe. Das geschieht nur, wenn du die Grafikstufe nie selbst gewählt hast; eine eigene Wahl bleibt immer.
+- Das Stadtbau-Werkzeug zeichnet seine 3D-Ansicht auf dieselbe Weise.
+- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.20.4
 Schwächere Tablets starten das Spiel mit 30 Bildern je Sekunde, die Figur geht beim Loslassen des Sticks nicht mehr ein Stück zurück, und einige Knöpfe im Spiel reagieren schneller.
 

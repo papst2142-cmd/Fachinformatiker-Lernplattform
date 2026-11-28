@@ -160,6 +160,80 @@ public sealed class SpielBildpruefungTests
         Assert.False(Grafikstufen.Automatisch(eigen));
     }
 
+    /// <summary>Stand eines Geraets nach A 1.20.4: automatisch Mittel, erste Pruefung schwach (Eigene mit 30 Bildern je s).</summary>
+    private static JsonObject NachA1204Schwach()
+    {
+        var w = new JsonObject();
+        Grafikstufen.AutoWert(w, Grafikstufe.Mittel);
+        // so schrieb A 1.20.4 das Ergebnis (nur der alte Merker)
+        w[Grafikstufen.SchluesselPruefung] = Schwach().Text;
+        Grafikstufen.EigeneWert(w, Grafikstufen.Mittel with { BilderHoechstens = 30 });
+        Grafikstufen.AutoWert(w, Grafikstufe.Eigene);
+        return w;
+    }
+
+    /// <summary>
+    /// Welle A 1.21.0 (Nico 3a): nach dem Update prueft ein Geraet mit automatischer Stufe genau einmal neu. Haelt es jetzt den Takt,
+    /// bekommt es seine automatische Stufe zurueck (Mittel mit 60); danach steht keine Pruefung mehr aus.
+    /// </summary>
+    [Fact]
+    public void Einstellungen_NachUpdate_EinmalNeu_StarkWiederMittel()
+    {
+        var w = NachA1204Schwach();
+        Assert.Equal(30, Grafikstufen.Aktuell(w).BilderHoechstens);
+        Assert.True(Grafikstufen.PruefungOffen(w));
+        Assert.True(Grafikstufen.NachPruefung(w, Stark()));
+        Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Lesen(w));
+        Assert.Equal(Grafikstufen.Mittel, Grafikstufen.Aktuell(w));
+        Assert.True(Grafikstufen.Automatisch(w));
+        Assert.False(Grafikstufen.PruefungOffen(w));
+        Assert.Contains("hält den Takt", (string)w[Grafikstufen.SchluesselPruefungRing]!, StringComparison.Ordinal);
+        // nur einmal: eine weitere Pruefung aendert nichts
+        Assert.False(Grafikstufen.NachPruefung(w, Schwach()));
+        Assert.Equal(Grafikstufen.Mittel, Grafikstufen.Aktuell(w));
+    }
+
+    /// <summary>Welle A 1.21.0: ist das Geraet auch beim neuen Pruefen schwach, bleibt es bei 30.</summary>
+    [Fact]
+    public void Einstellungen_NachUpdate_EinmalNeu_SchwachBleibt30()
+    {
+        var w = NachA1204Schwach();
+        var vorher = Grafikstufen.Aktuell(w);
+        Assert.False(Grafikstufen.NachPruefung(w, Schwach()));
+        Assert.Equal(vorher, Grafikstufen.Aktuell(w));
+        Assert.Equal(Grafikstufe.Eigene, Grafikstufen.Lesen(w));
+        Assert.False(Grafikstufen.PruefungOffen(w));
+    }
+
+    /// <summary>Welle A 1.21.0: ein starkes Geraet aus A 1.20.4 prueft einmal neu und bleibt unveraendert.</summary>
+    [Fact]
+    public void Einstellungen_NachUpdate_StarkBleibt()
+    {
+        var w = new JsonObject();
+        Grafikstufen.AutoWert(w, Grafikstufe.Hoch);
+        w[Grafikstufen.SchluesselPruefung] = Stark().Text;
+        Assert.True(Grafikstufen.PruefungOffen(w));
+        Assert.False(Grafikstufen.NachPruefung(w, Stark()));
+        Assert.Equal(Grafikstufe.Hoch, Grafikstufen.Lesen(w));
+        Assert.False(Grafikstufen.PruefungOffen(w));
+    }
+
+    /// <summary>Welle A 1.21.0 (Nico 3a): eigene Wahl bleibt auch beim neuen Pruefen (Nicos Mittel am Tab A8: kein Merker „automatisch“).</summary>
+    [Fact]
+    public void Einstellungen_NachUpdate_EigeneWahlBleibt()
+    {
+        var nico = new JsonObject { [Grafikstufen.Schluessel] = "mittel" };
+        Assert.False(Grafikstufen.PruefungOffen(nico));
+        Assert.False(Grafikstufen.NachPruefung(nico, Stark()));
+        Assert.Equal("{\"grafik_stufe\":\"mittel\"}", nico.ToJsonString());
+        var w = NachA1204Schwach();
+        Grafikstufen.EigeneWert(w, Grafikstufen.Mittel with { BilderHoechstens = 30 });
+        var vorher = w.ToJsonString();
+        Assert.False(Grafikstufen.PruefungOffen(w));
+        Assert.False(Grafikstufen.NachPruefung(w, Stark()));
+        Assert.Equal(vorher, w.ToJsonString());
+    }
+
     /// <summary>Automatisch Niedrig (schwaches Handy laut Tabelle) hat schon 30: nichts aendert sich.</summary>
     [Fact]
     public void Einstellungen_Niedrig_HatSchon30()

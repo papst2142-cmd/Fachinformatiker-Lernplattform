@@ -331,6 +331,8 @@ public static partial class AutoMessung
             funde += await PaketGithubAsync(ansicht);          // Welle A 0.89.0: echtes Laden ueber das GitHub-Format, Quest in der Paket-Stadt
             Zeitplan("Speicher473Async");
             funde += await Speicher473Async(ansicht);          // Patch A 1.19.1: Speicher je Bild und je Beschriften (Sammelliste 473)
+            Zeitplan("Ausgabe3DAsync");
+            funde += await Ausgabe3DAsync(ansicht);            // Welle A 1.21.0: 3D ohne Kopie (Ring), Gegenproben alter Weg und Fehler
             if (Teil is null)
             {
                 // lokal (ohne Teil) auch der Teil der Testkarte; die CI misst ihn als eigenen Schritt
