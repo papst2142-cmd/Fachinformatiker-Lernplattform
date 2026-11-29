@@ -1,7 +1,8 @@
 Beim Start des Spiels erscheint kein veraltetes Menü mehr.
 
 - Bisher war beim Öffnen des Spiels auf jedem Gerät kurz eine Leiste mit „Einrichten“, „Orte“, „Ich-Sicht“, dem Handy-Knopf und „Spiel verlassen“ zu sehen, dazu oben links die Karte „3D startet …“, bevor die Auswahl der Spielstände kam. Dieses Menü gibt es so im Spiel nicht mehr.
-- Jetzt bleibt der Bildschirm beim Laden ruhig im Hintergrund der gewählten Farbe, bis die Auswahl der Spielstände erscheint. Danach sieht das Spiel genau aus wie bisher.
+- Dasselbe gilt nach dem Antippen von „Starten“: bis das erste Bild der Stadt zu sehen ist (ohne 3D: bis die Liste der Orte steht), erscheinen keine Knöpfe und keine Kopfzeile mehr. Danach sieht das Spiel genau aus wie bisher.
+- Dauert das Laden länger als einen kurzen Augenblick (0,3 Sekunden), steht in der Mitte ein kleines Ladezeichen mit „Wird geladen …“, statt dass nur eine leere Fläche zu sehen ist. Es ist dasselbe Ladezeichen wie an anderen Stellen der App, passt sich der gewählten Farbe an, wächst mit großer Schrift mit und wird vom Screenreader vorgelesen. Es verschwindet von selbst, sobald die Auswahl der Spielstände oder das Spiel da ist.
 - Kann das Spiel ausnahmsweise nicht geladen werden, ist wie bisher der Knopf „Spiel verlassen“ zu sehen.
 - Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
 

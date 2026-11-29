@@ -140,6 +140,24 @@ public sealed partial class SpielSeite : Grid
         _ladeanzeige.VerticalAlignment = VerticalAlignment.Center;
         _ladeanzeige.IsVisible = false;
         Children.Add(_ladeanzeige);
+        // Patch A 1.22.1 (Weisungen P12-473/P12-474): dasselbe Ladezeichen mit „Wird geladen …“, solange die Seite sonst nur den Hintergrund
+        // zeigt (vor der Spielstand-Auswahl, nach „Starten“ bis zum ersten Spielbild); erst ab 0,3 s wie die Ladeanzeigen sonst
+        _warteRing = new Views.VerlaufRing(0, "accent", "accent2", 5) { Width = 34, Height = 34 };
+        var warteText = Schrift.Text(SpielProbeTexte.WirdGeladen, "Normal", FontWeight.SemiBold);
+        warteText.TextWrapping = TextWrapping.Wrap;
+        warteText.VerticalAlignment = VerticalAlignment.Center;
+        _warteRing.Margin = new Thickness(0, 0, 12, 0);
+        DockPanel.SetDock(_warteRing, Dock.Left);
+        _warteanzeige = Schrift.Karte(new DockPanel { Children = { _warteRing, warteText } });
+        _warteanzeige.Padding = new Thickness(18, 12);
+        _warteanzeige.Margin = new Thickness(16);
+        _warteanzeige.HorizontalAlignment = HorizontalAlignment.Center;
+        _warteanzeige.VerticalAlignment = VerticalAlignment.Center;
+        _warteanzeige.IsHitTestVisible = false;
+        _warteanzeige.IsVisible = false;
+        Avalonia.Automation.AutomationProperties.SetName(_warteanzeige, SpielProbeTexte.WirdGeladen);
+        Children.Add(_warteanzeige);
+        _warteTakt = new DispatcherTimer(TimeSpan.FromMilliseconds(50), DispatcherPriority.Background, (_, _) => WarteanzeigeSetzen());
         // Welle A 0.83.0 (Weisung P12-282): Schild beim Betreten eines Stadtteils
         StadtteilSchildBauen();
         _ladeTakt = new DispatcherTimer(TimeSpan.FromMilliseconds(50), DispatcherPriority.Background, (_, _) => LadeanzeigeSetzen());
@@ -371,6 +389,8 @@ public sealed partial class SpielSeite : Grid
         _vorAuswahlAlt = LeisteVorAuswahlAltFuerTests.Value;
         _nachAuswahlAlt = LeisteNachAuswahlAltFuerTests.Value;
         ebene.IsVisible = _vorAuswahlAlt;
+        _ohneWarteAlt = OhneWarteanzeigeAltFuerTests.Value;
+        WarteanzeigeSetzen();
         // Welle A 1.22.0: ueber allem die Ebene der Szene am Bahnhof (nur waehrend der Szene sichtbar)
         ZugEbeneAnlegen();
         // Welle A 0.99.0 (Sammelliste 400): runde Knoepfe am rechten Daumen ueber der Ebene (nur Handy und Tablet)
@@ -587,6 +607,7 @@ public sealed partial class SpielSeite : Grid
 
     private readonly bool _vorAuswahlAlt;
     private readonly bool _nachAuswahlAlt;
+    private readonly bool _ohneWarteAlt;
     private bool _ladeFehler;
     private bool _spielbildDa;
 
@@ -602,14 +623,68 @@ public sealed partial class SpielSeite : Grid
             || (Spiel is not null && Tafel is not { IsVisible: true } && (_spielbildDa || _ersatz.IsVisible || _nachAuswahlAlt));
         if (Ebene.IsVisible == an)
         {
+            WarteanzeigeSetzen();
             return;
         }
         Ebene.IsVisible = an;
+        WarteanzeigeSetzen();
         if (an && Spiel is not null)
         {
             Beschriften();
         }
     }
+
+    private readonly Border _warteanzeige;
+    private readonly Views.VerlaufRing _warteRing;
+    private readonly DispatcherTimer _warteTakt;
+    private long? _warteSeit;
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisung P12-473): „Wird geladen …“, solange weder Ebene noch Tafel zu sehen sind (und nicht schon die Anzeige
+    /// „Stadt wird geladen …“ steht), erst ab 0,3 s; der Ring laeuft als Zeichen, dass es weitergeht.
+    /// </summary>
+    private void WarteanzeigeSetzen()
+    {
+        var wartet = !_ladeFehler && !Ebene.IsVisible && Tafel is not { IsVisible: true } && !_ohneWarteAlt;
+        if (!wartet)
+        {
+            _warteSeit = null;
+            _warteanzeige.IsVisible = false;
+            _warteTakt.Stop();
+            return;
+        }
+        _warteSeit ??= Stopwatch.GetTimestamp();
+        var sekunden = Stopwatch.GetElapsedTime(_warteSeit.Value).TotalSeconds;
+        _warteanzeige.IsVisible = WarteanzeigeErzwungen || (!_ladeanzeige.IsVisible && Core.Spiel.Probe.Ladeanzeige.Zeigen(true, sekunden));
+        _warteRing.Anteil = sekunden % 1;
+        _warteTakt.Start();
+    }
+
+    /// <summary>Patch A 1.22.1: ist „Wird geladen …“ gerade zu sehen (Start-Test, Fotos)?</summary>
+    public bool WarteanzeigeSichtbar => _warteanzeige.IsVisible;
+
+    /// <summary>Patch A 1.22.1: die Karte „Wird geladen …“ (Start-Test: Layout und Kontrast).</summary>
+    public Border WarteanzeigeKarte => _warteanzeige;
+
+    /// <summary>Nur Start-Test und Fotos: „Wird geladen …“ sofort zeigen (ohne die 0,3 s abzuwarten).</summary>
+    internal bool WarteanzeigeErzwungen { get; set; }
+
+    /// <summary>Nur Start-Test: die Karte „Wird geladen …“ auf der fertigen Seite kurz zeigen (Layoutpruefung bei der aktuellen
+    /// Schriftgroesse) und wieder nach der Regel setzen.</summary>
+    internal void WarteanzeigeVorfuehren(bool an)
+    {
+        if (an)
+        {
+            _warteanzeige.IsVisible = true;
+        }
+        else
+        {
+            WarteanzeigeSetzen();
+        }
+    }
+
+    /// <summary>Patch A 1.22.1 (Weisung P12-473): Gegenprobe des Start-Tests; an = ohne „Wird geladen …“ (Stand vor P12-473).</summary>
+    internal static readonly AsyncLocal<bool> OhneWarteanzeigeAltFuerTests = new();
 
     /// <summary>
     /// Patch A 1.22.1 (Weisung P12-472): Gegenprobe des Start-Tests; an = die Ebene kommt wie im ersten Stand von A 1.22.1 schon

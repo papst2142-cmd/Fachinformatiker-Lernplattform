@@ -333,6 +333,10 @@ public static class SpielProbeTexte
     /// <summary>Weisung P8-55 (Text von Chat angenommen, P8-52): Ladeanzeige beim Oeffnen der Spielseite (erst ab 0,3 s).</summary>
     public const string StadtLaedt = "Stadt wird geladen …";
 
+    /// <summary>Patch A 1.22.1 (Weisungen P12-473/P12-474, Nico 29.11.2026 Text 2b): Ladezeichen, solange das Spiel vor der
+    /// Spielstand-Auswahl oder nach „Starten“ bis zum ersten Spielbild noch nichts zeigt (erst ab 0,3 s).</summary>
+    public const string WirdGeladen = "Wird geladen …";
+
     // Weisung P7-17/P7-18 (Text von Chat angenommen): ein Spielschritt wurde im Hintergrund nicht gespeichert
     public const string SchrittNichtGespeichert = "Ein Spielschritt konnte nicht gespeichert werden. Das Spiel lädt den letzten gespeicherten Stand.";
 
