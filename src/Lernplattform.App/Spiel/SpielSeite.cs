@@ -140,6 +140,24 @@ public sealed partial class SpielSeite : Grid
         _ladeanzeige.VerticalAlignment = VerticalAlignment.Center;
         _ladeanzeige.IsVisible = false;
         Children.Add(_ladeanzeige);
+        // Patch A 1.22.1 (Weisungen P12-473/P12-474): dasselbe Ladezeichen mit „Wird geladen …“, solange die Seite sonst nur den Hintergrund
+        // zeigt (vor der Spielstand-Auswahl, nach „Starten“ bis zum ersten Spielbild); erst ab 0,3 s wie die Ladeanzeigen sonst
+        _warteRing = new Views.VerlaufRing(0, "accent", "accent2", 5) { Width = 34, Height = 34 };
+        var warteText = Schrift.Text(SpielProbeTexte.WirdGeladen, "Normal", FontWeight.SemiBold);
+        warteText.TextWrapping = TextWrapping.Wrap;
+        warteText.VerticalAlignment = VerticalAlignment.Center;
+        _warteRing.Margin = new Thickness(0, 0, 12, 0);
+        DockPanel.SetDock(_warteRing, Dock.Left);
+        _warteanzeige = Schrift.Karte(new DockPanel { Children = { _warteRing, warteText } });
+        _warteanzeige.Padding = new Thickness(18, 12);
+        _warteanzeige.Margin = new Thickness(16);
+        _warteanzeige.HorizontalAlignment = HorizontalAlignment.Center;
+        _warteanzeige.VerticalAlignment = VerticalAlignment.Center;
+        _warteanzeige.IsHitTestVisible = false;
+        _warteanzeige.IsVisible = false;
+        Avalonia.Automation.AutomationProperties.SetName(_warteanzeige, SpielProbeTexte.WirdGeladen);
+        Children.Add(_warteanzeige);
+        _warteTakt = new DispatcherTimer(TimeSpan.FromMilliseconds(50), DispatcherPriority.Background, (_, _) => WarteanzeigeSetzen());
         // Welle A 0.83.0 (Weisung P12-282): Schild beim Betreten eines Stadtteils
         StadtteilSchildBauen();
         _ladeTakt = new DispatcherTimer(TimeSpan.FromMilliseconds(50), DispatcherPriority.Background, (_, _) => LadeanzeigeSetzen());
@@ -363,6 +381,16 @@ public sealed partial class SpielSeite : Grid
         ebene.Children.Add(unten);
         Children.Add(ebene);
         Ebene = ebene;
+        // Patch A 1.22.1 (Sammelliste 478, Weisung P12-470): bis der Spielstand geladen ist, zeigt die Seite nichts von der Ebene.
+        // Bis A 1.22.0 stand sie sofort da, noch ohne Spiel: die Knoepfe hatten ihren Grundzustand (Einrichten, Orte, Ich-Sicht,
+        // Handy, „Spiel verlassen“ unten) und Kopf- und Probezeile sagten beide „3D startet …“, bis die Spielstand-Auswahl kam.
+        // Sichtbar wird sie mit dem Spiel (Einsetzen) bzw. wenn die Tafel zuruecktritt; Gegenprobe LeisteVorAuswahlAltFuerTests.
+        // Weisung P12-472: auch nach der Auswahl erst mit dem ersten Spielbild bzw. ohne 3D mit der Ortsliste (EbeneSetzen).
+        _vorAuswahlAlt = LeisteVorAuswahlAltFuerTests.Value;
+        _nachAuswahlAlt = LeisteNachAuswahlAltFuerTests.Value;
+        ebene.IsVisible = _vorAuswahlAlt;
+        _ohneWarteAlt = OhneWarteanzeigeAltFuerTests.Value;
+        WarteanzeigeSetzen();
         // Welle A 1.22.0: ueber allem die Ebene der Szene am Bahnhof (nur waehrend der Szene sichtbar)
         ZugEbeneAnlegen();
         // Welle A 0.99.0 (Sammelliste 400): runde Knoepfe am rechten Daumen ueber der Ebene (nur Handy und Tablet)
@@ -387,6 +415,12 @@ public sealed partial class SpielSeite : Grid
                 Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
             }
             OeffnenMs ??= Stopwatch.GetElapsedTime(_angehaengt).TotalMilliseconds;
+            // Patch A 1.22.1 (Weisung P12-472): mit dem ersten Spielbild kommt die Ebene
+            if (!_spielbildDa && Spiel is not null)
+            {
+                _spielbildDa = true;
+                EbeneSetzen();
+            }
             SchilderSetzen();
             HinweisObenBild();
             UmbauBlaseSetzen();
@@ -548,14 +582,125 @@ public sealed partial class SpielSeite : Grid
 
     private async Task<StadtSpiel> LadenAsync(Func<StadtSpiel> laden)
     {
-        var spiel = await Task.Run(laden);
+        var spiel = await LadenOderEbeneAsync(laden);
         SpielSetzen(spiel);
         return spiel;
     }
 
+    /// <summary>
+    /// Patch A 1.22.1: laden im Hintergrund; schlaegt das Laden fehl, kommt die Ebene wie bis A 1.22.0 zurueck (mit „Spiel
+    /// verlassen“ bleibt ein Weg aus dem Spiel), sonst bliebe die Seite leer.
+    /// </summary>
+    private async Task<T> LadenOderEbeneAsync<T>(Func<T> laden)
+    {
+        try
+        {
+            return await Task.Run(laden);
+        }
+        catch (Exception)
+        {
+            _ladeFehler = true;
+            EbeneSetzen();
+            throw;
+        }
+    }
+
+    private readonly bool _vorAuswahlAlt;
+    private readonly bool _nachAuswahlAlt;
+    private readonly bool _ohneWarteAlt;
+    private bool _ladeFehler;
+    private bool _spielbildDa;
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisungen P12-470/P12-472): die Ebene (Kopfkarte, Leiste, X, Handlung) ist nur zu sehen, wenn es ein Spiel
+    /// gibt, die Spielansichten (Tafel) sie nicht verdecken und die Stadt schon da ist: ein erstes Spielbild ist gezeichnet oder
+    /// ohne 3D steht die Ortsliste. Schlaegt das Laden fehl, kommt sie wie bis A 1.22.0 zurueck (Weg hinaus). Wird sie sichtbar,
+    /// stellt <see cref="Beschriften"/> Knoepfe, Handlung und Daumen nach der neuen Lage ein.
+    /// </summary>
+    private void EbeneSetzen()
+    {
+        var an = _ladeFehler || _vorAuswahlAlt
+            || (Spiel is not null && Tafel is not { IsVisible: true } && (_spielbildDa || _ersatz.IsVisible || _nachAuswahlAlt));
+        if (Ebene.IsVisible == an)
+        {
+            WarteanzeigeSetzen();
+            return;
+        }
+        Ebene.IsVisible = an;
+        WarteanzeigeSetzen();
+        if (an && Spiel is not null)
+        {
+            Beschriften();
+        }
+    }
+
+    private readonly Border _warteanzeige;
+    private readonly Views.VerlaufRing _warteRing;
+    private readonly DispatcherTimer _warteTakt;
+    private long? _warteSeit;
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisung P12-473): „Wird geladen …“, solange weder Ebene noch Tafel zu sehen sind (und nicht schon die Anzeige
+    /// „Stadt wird geladen …“ steht), erst ab 0,3 s; der Ring laeuft als Zeichen, dass es weitergeht.
+    /// </summary>
+    private void WarteanzeigeSetzen()
+    {
+        var wartet = !_ladeFehler && !Ebene.IsVisible && Tafel is not { IsVisible: true } && !_ohneWarteAlt;
+        if (!wartet)
+        {
+            _warteSeit = null;
+            _warteanzeige.IsVisible = false;
+            _warteTakt.Stop();
+            return;
+        }
+        _warteSeit ??= Stopwatch.GetTimestamp();
+        var sekunden = Stopwatch.GetElapsedTime(_warteSeit.Value).TotalSeconds;
+        _warteanzeige.IsVisible = WarteanzeigeErzwungen || (!_ladeanzeige.IsVisible && Core.Spiel.Probe.Ladeanzeige.Zeigen(true, sekunden));
+        _warteRing.Anteil = sekunden % 1;
+        _warteTakt.Start();
+    }
+
+    /// <summary>Patch A 1.22.1: ist „Wird geladen …“ gerade zu sehen (Start-Test, Fotos)?</summary>
+    public bool WarteanzeigeSichtbar => _warteanzeige.IsVisible;
+
+    /// <summary>Patch A 1.22.1: die Karte „Wird geladen …“ (Start-Test: Layout und Kontrast).</summary>
+    public Border WarteanzeigeKarte => _warteanzeige;
+
+    /// <summary>Nur Start-Test und Fotos: „Wird geladen …“ sofort zeigen (ohne die 0,3 s abzuwarten).</summary>
+    internal bool WarteanzeigeErzwungen { get; set; }
+
+    /// <summary>Nur Start-Test: die Karte „Wird geladen …“ auf der fertigen Seite kurz zeigen (Layoutpruefung bei der aktuellen
+    /// Schriftgroesse) und wieder nach der Regel setzen.</summary>
+    internal void WarteanzeigeVorfuehren(bool an)
+    {
+        if (an)
+        {
+            _warteanzeige.IsVisible = true;
+        }
+        else
+        {
+            WarteanzeigeSetzen();
+        }
+    }
+
+    /// <summary>Patch A 1.22.1 (Weisung P12-473): Gegenprobe des Start-Tests; an = ohne „Wird geladen …“ (Stand vor P12-473).</summary>
+    internal static readonly AsyncLocal<bool> OhneWarteanzeigeAltFuerTests = new();
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisung P12-472): Gegenprobe des Start-Tests; an = die Ebene kommt wie im ersten Stand von A 1.22.1 schon
+    /// mit dem Spiel, vor dem ersten Spielbild. Wirkt beim Bau der Seite (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    internal static readonly AsyncLocal<bool> LeisteNachAuswahlAltFuerTests = new();
+
+    /// <summary>
+    /// Patch A 1.22.1 (Sammelliste 478): Gegenprobe des Start-Tests; an = die Ebene steht wie bis A 1.22.0 sofort da (vor dem
+    /// Spielstand). Wirkt beim Bau der Seite im selben Ablauf (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    internal static readonly AsyncLocal<bool> LeisteVorAuswahlAltFuerTests = new();
+
     private async Task<StadtSpiel> SitzungLadenAsync(Func<SpielSitzung> laden, Tafel.SpielWege? wege)
     {
-        var sitzung = await Task.Run(laden);
+        var sitzung = await LadenOderEbeneAsync(laden);
         var tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege);
         tafel.Geaendert += () =>
         {
@@ -567,7 +712,7 @@ public sealed partial class SpielSeite : Grid
         {
             if (e.Property == IsVisibleProperty)
             {
-                Ebene.IsVisible = !tafel.IsVisible;
+                EbeneSetzen();
                 _schilder.IsVisible = !tafel.IsVisible && !_ersatz.IsVisible;
             }
         };
@@ -579,7 +724,7 @@ public sealed partial class SpielSeite : Grid
         Children.Add(tafel);
         // Phase 11 W2 (Weisung P11-20): auch beim ersten Zeigen der Tafel treten Ebene und Namensschilder zurueck; sonst
         // landete die Tab-Taste auf verdeckten Knoepfen und Schildern unter der Tafel (Fokusrahmen mitten im Spielmenue)
-        Ebene.IsVisible = !tafel.IsVisible;
+        EbeneSetzen();
         _schilder.IsVisible = !tafel.IsVisible && !_ersatz.IsVisible;
         sitzung.SpielGewechselt += () =>
         {
@@ -675,6 +820,8 @@ public sealed partial class SpielSeite : Grid
         spiel.GehAnsage += GehAnsage;
         spiel.Geaendert += Beschriften;
         spiel.SzeneGeaendert += ListeBauen;
+        // Patch A 1.22.1 (Sammelliste 478): mit dem Spiel kommt die Ebene, solange die Spielansichten sie nicht verdecken
+        EbeneSetzen();
         ListeBauen();
         Beschriften();
     }
@@ -890,6 +1037,7 @@ public sealed partial class SpielSeite : Grid
         _flaecheRahmen.IsVisible = false;
         _schilder.IsVisible = false;
         _glEntschieden.TrySetResult(false);
+        EbeneSetzen();
         Beschriften();
     }
 
@@ -901,6 +1049,7 @@ public sealed partial class SpielSeite : Grid
         _ortsliste.IsVisible = an || _ersatz.IsVisible;
         _flaecheRahmen.IsVisible = !_ersatz.IsVisible;
         _schilder.IsVisible = !_ersatz.IsVisible;
+        EbeneSetzen();
         Beschriften();
     }
 
