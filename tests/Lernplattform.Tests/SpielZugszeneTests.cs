@@ -135,6 +135,74 @@ public sealed class SpielZugszeneTests
         Assert.Equal(zeilenVorher + 1, ablauf.Stand.Verlauf.Count);
     }
 
+    /// <summary>
+    /// A2: die Mitte der Figur ist in keinem Bild der Szene (bis sie im Zug ist) und nach der Ankunft im Grundriss eines Wagens (an
+    /// seiner Lage in diesem Bild). Hat sie den Bahnsteig erreicht, bleibt sie dort (Abstand zur Gleismitte quer mindestens die halbe
+    /// Wagenbreite; an der Tuer steht sie knapp 0,2 m vor der Wand, wie im Entwurf 02), auch nach der Ankunft. Auf dem Weg zum Bahnsteig quert sie das Gleis nur auf dem
+    /// Laufraster der Stadt (wie bisher beim Gehen) und nie dort, wo gerade ein Wagen ist.
+    /// </summary>
+    [Fact]
+    public void Figur_NieImWagen_AufDemBahnsteigNieImGleis()
+    {
+        var quer = StadtSzene.ZugBreite / 2;
+        string? Fund(StadtSpiel s, bool bahnsteig)
+        {
+            var bahn = s.Szene.Zug!;
+            var p = new Vector2(s.FigurX, s.FigurZ);
+            if (bahnsteig && Vector2.Dot(p - bahn.Mitte, bahn.Seite) < quer)
+            {
+                return $"im Gleis bei {p}";
+            }
+            if (s.ZugVorne is not { } vorne)
+            {
+                return null;
+            }
+            var lagen = new Matrix4x4[bahn.Wagen.Count];
+            bahn.Lagen(s.Szene, vorne, lagen);
+            for (var k = 0; k < lagen.Length; k++)
+            {
+                Assert.True(Matrix4x4.Invert(lagen[k], out var inv));
+                var l = Vector3.Transform(new Vector3(p.X, lagen[k].M42, p.Y), inv);
+                var w = bahn.Wagen[k];
+                if (l.X >= w.Min.X && l.X <= w.Max.X && l.Z >= w.Min.Z && l.Z <= w.Max.Z)
+                {
+                    return $"im Wagen {k} bei {p}";
+                }
+            }
+            return null;
+        }
+        var (spiel, _, _) = AmBahnhof();
+        Assert.Equal(StadtGrund.Ok, spiel.ZugszeneBeginnen(Kennung, Name));
+        var bahnsteig = false;
+        var bilder = 0;
+        while (!spiel.FigurImZug && bilder < 30 * 20)
+        {
+            bahnsteig |= Vector2.Dot(new Vector2(spiel.FigurX, spiel.FigurZ) - spiel.Szene.Zug!.Mitte, spiel.Szene.Zug.Seite) >= quer
+                && spiel.Zugschritt == StadtSpiel.Zugschritte.Einsteigen;
+            var fund = Fund(spiel, bahnsteig);
+            Assert.True(fund is null, fund);
+            spiel.ZugTakt(1.0 / 30);
+            bilder++;
+        }
+        Assert.True(spiel.FigurImZug);
+        Assert.True(bahnsteig);
+        // Ankunft (hier derselbe Bahnhof): vom Aufblenden bis nach der Ausfahrt auf dem Bahnsteig, nie im Wagen
+        var (an, _, _) = AmBahnhof();
+        an.ZugAnkunft(Kennung, Name, 12);
+        for (var t = 0; t < 30 * 10; t++)
+        {
+            var fund = Fund(an, true);
+            Assert.True(fund is null, fund);
+            an.ZugTakt(1.0 / 30);
+        }
+        // Gegenprobe: mitten auf dem Gleis neben dem haltenden Zug meldet die Pruefung einen Fund
+        var g = AmBahnhof().Spiel;
+        g.DurchfahrtJetzt();
+        Laufen(g, Zugbahn.EinfahrtSekunden + 0.1);
+        g.HinstellenFuerTests(g.Szene.Zug!.Mitte.X, g.Szene.Zug.Mitte.Y);
+        Assert.NotNull(Fund(g, false));
+    }
+
     /// <summary>Ankunft: aufblenden, die Figur steht am Bahnsteig, der Zug faehrt aus und ist danach weg; dann ist alles wieder frei.</summary>
     [Fact]
     public void Ankunft_Aufblenden_Ausfahrt_DanachFrei()
