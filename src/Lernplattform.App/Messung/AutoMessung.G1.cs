@@ -73,6 +73,8 @@ public static partial class AutoMessung
                 funde += await IchGrenzenAsync(seite, stufe);
                 // Welle A 0.99.0 (Weisung P12-317): Serverfarm mit Werkstatt-Teilen und offener Glastuer
                 funde += await WerkstattGrenzenAsync(seite, stufe);
+                // Welle A 1.22.0 (Weisung P12-466, A7): Durchfahrt des Zugs am Bahnsteig
+                funde += await ZugGrenzenAsync(seite, stufe);
                 if (stufe == Grafikstufe.Niedrig)
                 {
                     var g = flaeche.LetzteBildgroesse;

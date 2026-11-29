@@ -326,6 +326,8 @@ public sealed class SpielSitzung
             return;
         }
         var minuten = Core.Spiel.Stadt.ZugMinutenUm(spiel.Jetzt.Uhr);
+        // Messpunkt „Zug: Aufblenden bis Bild“ beginnt ganz dunkel (vor dem Ereignis und dem Bau der Zielstadt)
+        var um = System.Diagnostics.Stopwatch.GetTimestamp();
         var grund = spiel.ZugFahren(ziel.Kennung, ziel.Name);
         if (grund != StadtGrund.Ok)
         {
@@ -333,7 +335,7 @@ public sealed class SpielSitzung
             spiel.ZugAbgebrochen(spiel.Zeile);
             return;
         }
-        ZugUmgestiegenUm = System.Diagnostics.Stopwatch.GetTimestamp();
+        ZugUmgestiegenUm = um;
         _ankunft = (ziel.Kennung, ziel.Name, minuten);
         Abgleichen();
         _zielVorrat = null;

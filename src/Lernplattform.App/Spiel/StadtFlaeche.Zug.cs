@@ -8,8 +8,8 @@ namespace Lernplattform.Spiel;
 /// Welle A 1.22.0 (V2 „Zug sichtbar“, Weisung P12-463): Teil von <see cref="StadtFlaeche"/>, der den Zug am Bahnhof zeichnet. Die
 /// drei Wagen stehen nicht mehr im festen Netz der Stadt (<see cref="StadtSzene.IstZug"/>), sondern in einem eigenen Netz
 /// (<see cref="StadtSzene.ZugNetze"/>, ein Zeichenaufruf mit einer Lage je Wagen wie die Autos). Wo die Front steht, sagt das
-/// Spiel (<see cref="StadtSpiel.ZugVorne"/>: im Werkzeug immer am Bahnsteig, im Spiel nur waehrend einer Fahrt). Der Zug zaehlt
-/// zum festen Teil des Bilds wie bisher (<c>StadtbauGrenzen.Draussen</c>).
+/// Spiel (<see cref="StadtSpiel.ZugVorne"/>: im Werkzeug immer am Bahnsteig, im Spiel nur waehrend der Szene und der Durchfahrt).
+/// Der Zug zaehlt zu dem, was sich bewegt (<c>StadtbauSpiel.Bewegt</c>, ein Aufruf), nicht mehr zum festen Netz der Stadt.
 /// </summary>
 public sealed partial class StadtFlaeche
 {
@@ -48,8 +48,6 @@ public sealed partial class StadtFlaeche
         ZeichnenAutos(gl, _zugNetz, bahn.Wagen.Count, sichtProj, _zugLagen);
         LetzteZugAufrufe = _aufrufe - aufrufe;
         LetzteZugDreiecke = _zugNetz.Anzahl / 3;
-        _festAufrufe++;
-        _festDreiecke += _zugNetz.Anzahl / 3;
     }
 
     private void ZugFrei(GlInterface? gl)

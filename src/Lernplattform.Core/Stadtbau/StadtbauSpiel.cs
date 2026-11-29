@@ -55,7 +55,7 @@ public static class StadtbauSpiel
 
     /// <summary>
     /// Was sich draussen bewegt und jedes Bild gezeichnet wird: Autos bzw. Festgestalten (ein Aufruf, alle Netze), die
-    /// Figur (zweimal: im Bild und ganz vorn), der Kreis um sie, die Zielmarke (wenn ein Ziel da ist) und die Pakete vor
+    /// Figur (zweimal: im Bild und ganz vorn), der Kreis um sie, der Zug (wenn er zu sehen ist), die Zielmarke (wenn ein Ziel da ist) und die Pakete vor
     /// der Tuer (wenn welche da sind). Ohne Grafik zeichnet das Spiel keine Autos.
     /// </summary>
     public static (long Dreiecke, int Aufrufe) Bewegt(StadtSpiel spiel, bool fern, int autosHoechstens = 16, long? uhr = null, bool halb = false)
@@ -75,10 +75,20 @@ public static class StadtbauSpiel
         var bild = spiel.SchrittBild;
         var figur = bild >= 0 ? Figur.Netz(spiel.Grafik, aussehen, 1f, spiel.Kleidung, spiel.Bewegung, bild)
             : spiel.Kleidung is { Count: > 0 } k ? Figur.Netz(spiel.Grafik, aussehen, 1f, k) : Figur.Netz(spiel.Grafik, aussehen, 1f);
-        dreiecke += 2L * (figur.Indizes.Count / 3);
-        aufrufe += 2;
-        dreiecke += Figur.Ring(aussehen, 0.22f, 0.06f).Indizes.Count / 3;
-        aufrufe++;
+        // Welle A 1.22.0: sitzt die Figur im Zug, zeichnet das Spiel weder sie noch ihren Kreis
+        if (!spiel.FigurImZug)
+        {
+            dreiecke += 2L * (figur.Indizes.Count / 3);
+            aufrufe += 2;
+            dreiecke += Figur.Ring(aussehen, 0.22f, 0.06f).Indizes.Count / 3;
+            aufrufe++;
+        }
+        // Welle A 1.22.0 (V2 „Zug sichtbar“): der Zug (ein Aufruf, alle Wagen), solange er zu sehen ist (Szene, Durchfahrt, Werkzeug)
+        if (spiel.Grafik is not null && !spiel.ImInnenraum && spiel.ZugVorne is not null)
+        {
+            dreiecke += szene.ZugDreiecke;
+            aufrufe++;
+        }
         if (spiel.Ziel is not null)
         {
             dreiecke += ProbeWelt.Zielmarke().Indizes.Count / 3;

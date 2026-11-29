@@ -81,10 +81,22 @@ public sealed class StadtNebeneinanderTests
         {
             Assert.True(wert == neben.Abschnitte[abschnitt], name + ": Abschnitt " + abschnitt + " weicht ab");
         }
-        // feste Zaehlwerte (siehe Fest); bei Abweichung die Einzelwerte je Kachel und Netz in der Meldung (Vergleich zwischen Rechnern)
-        Assert.True(Fest[name] == reihe.Zaehlung, name + ": " + reihe.Zaehlung + "\nEinzeln: " + reihe.Einzeln);
-        Assert.True(Fest[name] == neben.Zaehlung, name + ": " + neben.Zaehlung + "\nEinzeln: " + neben.Einzeln);
         Assert.Equal(reihe.Zaehlung, neben.Zaehlung);
+        // feste Zaehlwerte (siehe Fest); bei Abweichung die Einzelwerte je Kachel und Netz in der Meldung (Vergleich zwischen Rechnern).
+        // Welle A 1.22.0: sie gelten mit dem Zug im festen Netz wie bis A 1.21.1; ohne ihn (heute) ist die Zaehlung eine andere
+        StadtSzene.ZugImFestnetzFuerTests = true;
+        try
+        {
+            var altReihe = Bauen(name, nacheinander: true);
+            var altNeben = Bauen(name, nacheinander: false);
+            Assert.True(Fest[name] == altReihe.Zaehlung, name + ": " + altReihe.Zaehlung + "\nEinzeln: " + altReihe.Einzeln);
+            Assert.True(Fest[name] == altNeben.Zaehlung, name + ": " + altNeben.Zaehlung + "\nEinzeln: " + altNeben.Einzeln);
+        }
+        finally
+        {
+            StadtSzene.ZugImFestnetzFuerTests = false;
+        }
+        Assert.NotEqual(Fest[name], reihe.Zaehlung);
     }
 
     [Fact]

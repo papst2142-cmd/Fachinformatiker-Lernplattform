@@ -518,7 +518,8 @@ public sealed partial class StadtFlaeche
                 VerdecktZahl = _verdeckt.Count;
                 // Nachtrag 1 zu P7-13 (Wunsch 2): Kreis um die Figur in ihrer Kreisfarbe, ohne Tiefenpruefung
                 // (kein Haus, Baum oder Schild verdeckt ihn), danach die Figur noch einmal ganz vorn
-                if (!_busMitFigur && !IchNah(kamera))
+                // Welle A 1.22.0: sitzt die Figur im Zug, auch kein Kreis und keine Figur ganz vorn
+                if (!_busMitFigur && !_spiel.FigurImZug && !IchNah(kamera))
                 {
                     gl.Disable(GL_DEPTH_TEST);
                     var ring = haltung is { } hr ? new Vector2(hr.Ort.X, hr.Ort.Z) : new Vector2(_spiel.FigurX, _spiel.FigurZ);

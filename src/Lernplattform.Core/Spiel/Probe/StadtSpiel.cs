@@ -806,6 +806,11 @@ public sealed partial class StadtSpiel
     private bool BetretenOhneMessung()
     {
         // Welle A 0.95.0: nach freiem Gehen vor der Tuer den kurzen Rest gleich zu Ende gehen
+        // Welle A 1.22.0 (V2, E1): waehrend der Szene am Bahnhof nicht hineingehen
+        if (ZugszeneAktiv && !ZugSperreAus.Value)
+        {
+            return false;
+        }
         TuerWegBeenden();
         if (!KannBetreten)
         {

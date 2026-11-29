@@ -127,6 +127,7 @@ public static partial class AutoMessung
             {
                 await BedienenAsync(ansicht, zug, "Screenreader");
             }
+            await ZugszeneAbwartenAsync(ansicht, seite, sitzung);
             await ansicht.BildFertigAsync();
             var dort = sitzung.Spiel;
             Pruefe("Zug in die Paket-Stadt", dort.Stadt.Kennung == QuestPaket && dort.Jetzt.Ort == Stadt.Bahnhof,

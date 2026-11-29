@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.22.0
+Fährst du mit dem Zug in eine andere Stadt, siehst du jetzt den Zug: er fährt am Bahnhof ein, deine Figur steigt ein, und in der anderen Stadt kommst du am Bahnsteig an. Ab und zu fährt auch ein Zug ohne dich durch den Bahnhof.
+
+- Wählst du am Bahnhof „Zug nach …“, geht deine Figur auf den Bahnsteig, und der Zug fährt ein und hält. Deine Figur geht zur Tür und steigt ein. Das Bild wird dunkel, in der Mitte stehen „Fahrt nach …“ und die Dauer der Fahrt. In der anderen Stadt wird das Bild wieder hell („Ankunft in …“): deine Figur steht am Bahnsteig, und der Zug fährt weiter. Das Ganze dauert etwa zehn Sekunden, die Kamera bleibt dabei bei deiner Figur.
+- Während dieser kurzen Szene kannst du nicht gehen und nichts antippen; Esc und die Zurück-Taste tun dann nichts. Danach geht alles wie gewohnt.
+- Etwa alle sechs Minuten fährt ein Zug ohne Fahrgast durch den Bahnhof: er hält kurz am Bahnsteig und fährt dann weiter. Wählst du gerade dann „Zug nach …“, fährt dieser Zug zügig weg, und danach kommt dein Zug.
+- Ohne Fahrt steht kein Zug mehr am Bahnsteig.
+- Der Problembericht („Bericht senden“) zeigt bei manchen Tablets keine unsinnig große Wartezeit der Grafikkarte mehr an.
+- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich: eine Zugfahrt zählt wie bisher genau einmal. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.21.1
 Im Spiel ändert sich nichts Sichtbares. Die Prüfung der Stadt im Stadtbau-Werkzeug ist bei großen Städten deutlich schneller geworden; das Spiel und das Werkzeug nutzen dieselben Grundlagen.
 

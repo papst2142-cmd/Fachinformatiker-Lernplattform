@@ -277,4 +277,31 @@ public sealed class SpielBildpruefungTests
         Assert.Contains("GPU-Takt 400/400/400 MHz", text, StringComparison.Ordinal);
         Assert.Contains("davor in der Warteschlange der GPU 9,0 ms, bis Abgabe 33,0 ms (davon", text, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Welle A 1.22.0 (Weisung P12-467 Punkt 4): liefert der Treiber Zeitstempel und Uhr der Grafikkarte auf verschiedenen Uhren
+    /// (Mali am Tab A8: „Warteschlange der GPU vor dem 3D“ etwa 1 528 000 000 ms), zeigt der Bericht keinen Unsinnswert.
+    /// </summary>
+    [Fact]
+    public void BildZeiten_GpuWarte_NurGlaubhafteWerte()
+    {
+        Assert.Equal(9.0, BildZeiten.GpuWarte(1_009_000_000, 1_000_000_000), 6);
+        Assert.Equal(0.0, BildZeiten.GpuWarte(1_000_000_000, 1_000_500_000), 6);   // Rundung knapp unter 0
+        Assert.Equal(BildZeiten.GpuWarteHoechstensMs, BildZeiten.GpuWarte(2_000_000_000, 1_000_000_000), 6);
+        Assert.True(double.IsNaN(BildZeiten.GpuWarte(1_528_000_000_000_000_000, 4_000_000)));   // absolute Zeit statt Abstand
+        Assert.True(double.IsNaN(BildZeiten.GpuWarte(4_000_000, 1_528_000_000_000_000_000)));
+        Assert.True(double.IsNaN(BildZeiten.GpuWarte(2_000_000_001, 1_000_000_000)));
+        var z = new BildZeiten();
+        var zeit = 0.0;
+        for (var i = 0; i < 12 * 60; i++)
+        {
+            zeit += 1.0 / 60;
+            z.Aufnehmen(new BildZeiten.Bild(zeit, 16.7, 0.2, 0.5, 2, 1, 0, 0, 0, 512, false));
+            z.Nachtragen(zeit, gpuMs: 2, abgabeMs: 33, fadenMs: 14, kopieMs: 6, gpuWarteMs: BildZeiten.GpuWarte(1_528_000_000_000_000_000, 4_000_000));
+        }
+        var text = z.Text();
+        Assert.DoesNotContain("Warteschlange der GPU vor dem 3D", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("1528", text, StringComparison.Ordinal);
+        Assert.Contains("bis Abgabe 33,0/33,0/33,0 ms", text, StringComparison.Ordinal);
+    }
 }

@@ -367,7 +367,7 @@ public sealed partial class StadtFlaeche
                 {
                     ulong beginn;
                     lesen64(_stempel[i], GlQueryResult, &beginn);
-                    warteMs = Math.Max(0, ((long)beginn - _stempelAbgeschickt[i]) / 1_000_000.0);
+                    warteMs = BildZeiten.GpuWarte((long)beginn, _stempelAbgeschickt[i]);
                 }
                 _stempelAbgeschickt[i] = 0;
             }
