@@ -122,6 +122,9 @@ public sealed partial class Stadt
         }, herkunft));
     }
 
+    /// <summary>Welle A 1.22.0 (V2): so viele Minuten kostet die Zugfahrt um <paramref name="uhr"/> (wie im Ereignis, ab 23 Uhr gekappt).</summary>
+    public static long ZugMinutenUm(long uhr) => Gekappt(uhr, Zugminuten);
+
     /// <summary>Mit dem Zug fahren und das Ereignis schreiben (nur wenn es geht).</summary>
     public StadtErgebnis Zug(Spielablauf spiel, string zielBahnhof, string zielName) =>
         Ausfuehren(spiel, ZugPruefen(spiel.Stand, zielBahnhof, zielName));

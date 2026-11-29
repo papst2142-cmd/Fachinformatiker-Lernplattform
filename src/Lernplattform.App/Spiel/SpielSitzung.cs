@@ -154,11 +154,13 @@ public sealed class SpielSitzung
         StadtSpiel spiel;
         if (kennung is not null && PaketStadt(kennung) is { } paket)
         {
-            spiel = new StadtSpiel(paket.Stadt, ablauf, Grafik, paket.Innenraeume, Geschaefte?.Daten, Feste, Festzeit.Heute, Jahreszeiten.Heute);
+            spiel = new StadtSpiel(paket.Stadt, ablauf, Grafik, paket.Innenraeume, Geschaefte?.Daten, Feste, Festzeit.Heute, Jahreszeiten.Heute,
+                vorbereitet: ZielNehmen(paket.Stadt));
         }
         else
         {
-            spiel = new StadtSpiel(Stadt, ablauf, Grafik, Innenraeume, Geschaefte?.Daten, Feste, Festzeit.Heute, Jahreszeiten.Heute);
+            spiel = new StadtSpiel(Stadt, ablauf, Grafik, Innenraeume, Geschaefte?.Daten, Feste, Festzeit.Heute, Jahreszeiten.Heute,
+                vorbereitet: kennung is null ? ZielNehmen(Stadt) : null);
             if (kennung is not null)
             {
                 _fehlt = (kennung, Core.Spiel.Stadt.StadtName(ablauf.Stand, kennung));
@@ -166,6 +168,13 @@ public sealed class SpielSitzung
             }
         }
         spiel.Fahrplan = Fahrplan;
+        spiel.ZugUmsteigen += () => ZugUmsteigen(spiel);
+        if (_ankunft is { } an)
+        {
+            // Welle A 1.22.0: nach der Zugfahrt steht die Figur schon beim ersten Bild am Ziel-Bahnsteig (die Kamera folgt ihr dort)
+            _ankunft = null;
+            spiel.ZugAnkunft(an.Kennung, an.Name, an.Minuten);
+        }
         return spiel;
     }
 
@@ -239,6 +248,20 @@ public sealed class SpielSitzung
         {
             return StadtGrund.Unbekannt;
         }
+        if (Spiel.ZugszeneAktiv)
+        {
+            return StadtGrund.Ok;
+        }
+        // Welle A 1.22.0 (V2 „Zug sichtbar“): mit Zug in dieser Stadt erst die Szene (Einfahrt, Einsteigen, Abblenden); gefahren
+        // wird ganz dunkel (ZugUmsteigen), die Zielstadt entsteht bis dahin im Hintergrund
+        if (!IstProbe && Spiel.ZugszeneBeginnen(kennung, name) is var szene && szene != StadtGrund.Unbekannt)
+        {
+            if (szene == StadtGrund.Ok)
+            {
+                ZielVorbereiten(kennung);
+            }
+            return szene;
+        }
         var grund = Spiel.ZugFahren(kennung, name);
         if (grund == StadtGrund.Ok)
         {
@@ -247,6 +270,77 @@ public sealed class SpielSitzung
         }
         return grund;
     }
+
+    private (Stadt Stadt, Task<StadtSzene> Aufgabe)? _zielVorrat;
+
+    /// <summary>Welle A 1.22.0: Zeitpunkt (Stopwatch), als ganz dunkel gefahren wurde (Messpunkt „Zug: Aufblenden bis Bild“).</summary>
+    public long? ZugUmgestiegenUm { get; private set; }
+
+    /// <summary>
+    /// Welle A 1.22.0 (Kurzplan P12-293 Punkt 3): die Zielstadt im Hintergrund bauen (aus einer Kopie des Spielstands, mit allen
+    /// Netzen bzw. der Grundlage wie die jetzige Darstellung), solange der Zug einfaehrt; genommen wird sie nur, wenn sie zum
+    /// Spielstand nach der Fahrt passt (<see cref="StadtSpiel"/> prueft das).
+    /// </summary>
+    private void ZielVorbereiten(string kennung)
+    {
+        var stadt = kennung == StadtSpiel.ZugStadt1 ? Stadt : PaketStadt(kennung)?.Stadt;
+        if (stadt is null || Verwaltung.Ablauf is not { } ablauf)
+        {
+            _zielVorrat = null;
+            return;
+        }
+        var (kopie, grafik, feste, nurGrundlage) = (ablauf.Stand.Kopie(), Grafik, Feste, Spiel.NurGrundlage);
+        var (fest, jahreszeit) = (Festzeit.Heute(), Jahreszeiten.Heute());
+        _zielVorrat = (stadt, Task.Run(() =>
+        {
+            var szene = StadtSzene.Bauen(stadt, kopie, grafik, fest, feste, jahreszeit);
+            if (nurGrundlage)
+            {
+                szene.GrundlageVorbereiten();
+            }
+            else
+            {
+                szene.Vorbereiten();
+            }
+            szene.FertigWarten();
+            return szene;
+        }));
+    }
+
+    /// <summary>Die im Hintergrund gebaute Zielstadt, wenn sie fertig ist und zu <paramref name="stadt"/> gehoert (einmal), sonst null.</summary>
+    private StadtSzene? ZielNehmen(Stadt stadt)
+    {
+        if (_zielVorrat is not { } v || !ReferenceEquals(v.Stadt, stadt) || !v.Aufgabe.IsCompletedSuccessfully)
+        {
+            return null;
+        }
+        _zielVorrat = null;
+        return v.Aufgabe.Result;
+    }
+
+    /// <summary>Ganz dunkel: jetzt wie bisher fahren (ein Ereignis), die Zielstadt zeigen und dort aufblenden.</summary>
+    private void ZugUmsteigen(StadtSpiel spiel)
+    {
+        if (!ReferenceEquals(spiel, Spiel) || spiel.ZugZiel is not { } ziel)
+        {
+            return;
+        }
+        var minuten = Core.Spiel.Stadt.ZugMinutenUm(spiel.Jetzt.Uhr);
+        var grund = spiel.ZugFahren(ziel.Kennung, ziel.Name);
+        if (grund != StadtGrund.Ok)
+        {
+            _zielVorrat = null;
+            spiel.ZugAbgebrochen(spiel.Zeile);
+            return;
+        }
+        ZugUmgestiegenUm = System.Diagnostics.Stopwatch.GetTimestamp();
+        _ankunft = (ziel.Kennung, ziel.Name, minuten);
+        Abgleichen();
+        _zielVorrat = null;
+        _ankunft = null;
+    }
+
+    private (string Kennung, string Name, long Minuten)? _ankunft;
 
     /// <summary>Plan Abschnitt 5 (Nico 5a): Entfernen gesperrt, solange die Figur in dieser Stadt ist (Text mit dem Namen), sonst null.</summary>
     public string? EntfernenGrund(string kennung) =>

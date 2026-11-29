@@ -57,5 +57,26 @@ public static class ZugTexte
     /// <summary>Welle A 0.89.0 (Weisung P12-297 B): eine Quest einer Paket-Stadt loest man nur in dieser Stadt.</summary>
     public const string QuestAndereStadt = "Diesen Auftrag gibt es nur in seiner Stadt. Fahre erst mit dem Zug dorthin.";
 
+    /// <summary>Welle A 1.22.0 (V2 „Zug sichtbar“, Entwurf P12-293 mit Nicos Bild-OK, woertlich): Tafel waehrend der Einfahrt.</summary>
+    public const string FaehrtEin = "Der Zug nach {0} fährt ein.";
+
+    /// <summary>Entwurf P12-293 (woertlich): Tafel beim Einsteigen.</summary>
+    public const string Einsteigen = "Einsteigen – Zug nach {0}.";
+
+    /// <summary>Entwurf P12-293 (woertlich): Mitte des Bilds beim Abblenden.</summary>
+    public const string FahrtNach = "Fahrt nach {0}";
+
+    /// <summary>Entwurf P12-293: Dauer der Fahrt beim Abblenden (wie im Spiel gerechnet).</summary>
+    public const string Minuten = "{0} Minuten";
+
+    /// <summary>Wie <see cref="Minuten"/> fuer genau eine Minute.</summary>
+    public const string EineMinute = "1 Minute";
+
+    /// <summary>Entwurf P12-293 (woertlich): Mitte des Bilds beim Aufblenden am Ziel.</summary>
+    public const string AnkunftIn = "Ankunft in {0}";
+
+    /// <summary>Dauer der Fahrt als Text (0 Minuten ab 23 Uhr, die Uhr steht).</summary>
+    public static string Dauer(long minuten) => minuten == 1 ? EineMinute : Format(Minuten, minuten);
+
     public static string Format(string text, params object?[] werte) => string.Format(CultureInfo.InvariantCulture, text, werte);
 }

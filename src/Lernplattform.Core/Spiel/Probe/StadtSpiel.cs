@@ -48,7 +48,7 @@ public sealed partial class StadtSpiel
     /// </remarks>
     public StadtSpiel(Stadt stadt, Spielablauf ablauf, GrafikBibliothek? grafik = null, PyObjekt? innenraeume = null, PyObjekt? geschaefte = null,
         PyObjekt? feste = null, Func<string?>? festzeit = null, Func<Jahreszeit>? jahreszeit = null, StadtSzene.Vorrat? vorrat = null,
-        string? fehlerLog = null)
+        string? fehlerLog = null, StadtSzene? vorbereitet = null)
     {
         _fehlerLog = fehlerLog;
         Anmelden();
@@ -61,7 +61,9 @@ public sealed partial class StadtSpiel
         _festzeit = festzeit;
         _jahreszeit = jahreszeit;
         // Phase 13 W3 (Weisung P12-21): Vorrat nur im Stadtbau-Werkzeug (Teilbau), das Spiel baut ohne
-        Szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, FestJetzt(), feste, JahreszeitJetzt(), vorrat);
+        // Welle A 1.22.0 (V2 „Zug sichtbar“): die Zielstadt einer Zugfahrt hat die Sitzung schon im Hintergrund gebaut; genommen
+        // wird sie nur, wenn sie zum Spielstand nach der Fahrt passt (Signatur, Fest, Jahreszeit, Spieltag), sonst wie bisher
+        Szene = Passend(vorbereitet, stadt, ablauf.Stand) ?? StadtSzene.Bauen(stadt, ablauf.Stand, grafik, FestJetzt(), feste, JahreszeitJetzt(), vorrat);
         var hier = Szene.Ort(Jetzt.Ort);
         FigurX = hier?.StehX ?? 0;
         FigurZ = hier?.StehZ ?? 0;
@@ -624,7 +626,7 @@ public sealed partial class StadtSpiel
     public string Bewegung => ImInnenraum ? Figur.Gehen : Figur.Rennen;
 
     /// <summary>Bild der Schrittbewegung (0 bis <see cref="Figur.Bilder"/> - 1) nach dem Weg, -1 = steht.</summary>
-    public int SchrittBild => (Geht && !ImBus) || FreiUnterwegs || Mitfahrt is MitfahrtStufe.SteigtEin or MitfahrtStufe.SteigtAus ? BildNachWeg(Schrittweg, Zyklus) : -1;
+    public int SchrittBild => (Geht && !ImBus) || FreiUnterwegs || ZugFigurGeht || Mitfahrt is MitfahrtStufe.SteigtEin or MitfahrtStufe.SteigtAus ? BildNachWeg(Schrittweg, Zyklus) : -1;
 
     /// <summary>Bild der Bewegung nach dem Weg <paramref name="weg"/> bei Doppelschritt <paramref name="zyklus"/>.</summary>
     public static int BildNachWeg(double weg, double zyklus) =>
@@ -1345,6 +1347,26 @@ public sealed partial class StadtSpiel
     public int SzeneVorbereitetGenommen { get; private set; }
 
     /// <summary>Die im Haus vorbereitete Szene, wenn sie zu Festzeit, Jahreszeit und Spielstand passt (sonst null).</summary>
+    /// <summary>Welle A 1.22.0: die vorbereitete Szene, wenn sie genau zu Stadt und Spielstand passt, sonst null.</summary>
+    private StadtSzene? Passend(StadtSzene? vorbereitet, Stadt stadt, Spielstand stand)
+    {
+        if (vorbereitet is null)
+        {
+            return null;
+        }
+        var fest = FestJetzt();
+        if (vorbereitet.Fest != fest || vorbereitet.Jahreszeit != JahreszeitJetzt() || vorbereitet.Spieltag != (stadt.VerkehrTag ?? stand.Tag)
+            || vorbereitet.Signatur != StadtSzene.SignaturFuer(stadt, stand, fest))
+        {
+            return null;
+        }
+        ZielVorbereitetGenommen = true;
+        return vorbereitet;
+    }
+
+    /// <summary>Welle A 1.22.0: wurde die im Hintergrund gebaute Zielstadt genommen (Tests und Start-Test)?</summary>
+    public bool ZielVorbereitetGenommen { get; private set; }
+
     private StadtSzene? SzeneVorbereitet(string? fest, Jahreszeit jahreszeit)
     {
         if (_szeneVorbereitung is not { } da || da.Fest != fest || da.Jahreszeit != jahreszeit

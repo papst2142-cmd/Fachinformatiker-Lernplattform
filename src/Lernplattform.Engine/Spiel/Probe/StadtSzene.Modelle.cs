@@ -551,12 +551,16 @@ public sealed partial class StadtSzene
     /// Ein stehender Zug (Train Kit, drei Wagen) auf dem laengsten geraden Gleisabschnitt, zur Zierde
     /// am Bahnhof; faehrt nicht und verbindet nichts (Zug zwischen Spielwelten plant Nico spaeter).
     /// </summary>
-    private static void Zug(List<ModellStueck> stuecke, GrafikBibliothek grafik, IEnumerable<List<Vector2>> bahnen, Vector2? halt = null)
+    /// <remarks>
+    /// Welle A 1.22.0 (V2 „Zug sichtbar“, Weisung P12-463): die Stuecke bleiben genau wie bisher; dazu die Bahn des Zugs auf seiner
+    /// Gleislinie (<see cref="Zugbahn"/>, null ohne Zug). Gezeichnet wird der Zug nicht mehr im festen Netz, sondern einzeln.
+    /// </remarks>
+    private static Zugbahn? ZugBauen(List<ModellStueck> stuecke, GrafikBibliothek grafik, IEnumerable<List<Vector2>> bahnen, Vector2? halt = null)
     {
         var wagen = new[] { "train-electric-city-a", "train-electric-city-b", "train-electric-city-c" }.Select(grafik.Modell).ToList();
         if (wagen.Any(w => w is null))
         {
-            return;
+            return null;
         }
         // laengstes gerades Stueck der geglaetteten Bahn (die Boegen sind in kurze Stuecke zerlegt)
         (Vector2 A, Vector2 B) best = default;
@@ -584,13 +588,15 @@ public sealed partial class StadtSzene
             var l = (best.B - best.A).Length();
             if (l < 1)
             {
-                return;
+                return null;
             }
             e = (best.B - best.A) / l;
             // Wagen hintereinander, mittig auf dem Abschnitt, Fahrtrichtung e (Kopf a vorne)
             // W8b (Nico 2a): der Zug haelt am Ostende des Bahnsteigs, der Fussweg zum Bahnhof quert das Gleis im Westen
             pos = e.X > 0 ? l - 0.1f : gesamt + 0.1f;
         }
+        var front = best.A + (e * pos);
+        var von = stuecke.Count;
         foreach (var w in wagen)
         {
             var lang = (w!.Max.Z - w.Min.Z) * skala;
@@ -599,6 +605,10 @@ public sealed partial class StadtSzene
             stuecke.Add(new ModellStueck(w.Name, Lage(w, anker, new Vector3(skala), new Vector3(vorne.X, Hoehe.Schiene - 0.015f, vorne.Y), e)));
             pos -= lang;
         }
+        // die Gleislinie, auf der der Zug steht (die naechste zu seiner Mitte)
+        var mitte = front - (e * (gesamt / 2));
+        var gleis = bahnen.OrderBy(b => Kurve.Abstand(mitte, b)).FirstOrDefault();
+        return gleis is null ? null : Zugbahn.Aus(gleis, front, e, [.. wagen.Select(w => w!)], skala, von, halt);
     }
 
     /// <summary>

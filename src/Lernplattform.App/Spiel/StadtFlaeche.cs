@@ -278,6 +278,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             _spiel = value;
             _gehTasten.Clear();
             SticksLos();
+            var kameraVorher = _kameras.GetValueOrDefault(ProbeWelt.Stadt);
             _kameras.Clear();
             _ich.Neu();
             NachladenAusMerken();
@@ -293,6 +294,15 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
                     {
                         Grenzen = (0, 0, value.Szene.Breite, value.Szene.Tiefe),
                     };
+                if (value.Zugschritt == StadtSpiel.Zugschritte.Aufblenden && kameraVorher is { } kv)
+                {
+                    // Welle A 1.22.0 (V2, Nico 3a): nach der Zugfahrt bleibt die Kamera beim Spieler wie vorher (Abstand, Drehung,
+                    // Neigung), nur die Stadt ist eine andere
+                    var neu = _kameras[ProbeWelt.Stadt];
+                    neu.Drehung = kv.Drehung;
+                    neu.Neigung = kv.Neigung;
+                    neu.Zoomen(neu.Abstand / kv.Abstand);
+                }
                 value.Geaendert += SpielGeaendert;
                 value.SzeneGeaendert += SzeneNeu;
                 // Welle A 0.95.0: beim freien Gehen sperrt eine noch nicht geladene Kachel
@@ -668,6 +678,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         GlastuerenFrei(null);
         TuerBlaetterFrei(null);
         NachladenFrei(null);
+        ZugFrei(null);
         GrafikFrei(null);
         base.OnOpenGlLost();
     }
@@ -684,6 +695,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         GlastuerenFrei(gl);
         TuerBlaetterFrei(gl);
         NachladenFrei(gl);
+        ZugFrei(gl);
         GrafikFrei(gl);
         _innenGl.Clear();
         _hochladen = null;

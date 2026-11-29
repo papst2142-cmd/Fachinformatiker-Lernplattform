@@ -332,6 +332,16 @@ public sealed partial class StadtSzene
     /// <summary>Mittellinien der Gleise (geglaettet), z. B. fuer den Lichtraum (<see cref="Bahnuebergang.LichtraumHalb"/>).</summary>
     public IReadOnlyList<IReadOnlyList<Vector2>> Gleise { get; private init; } = [];
 
+    /// <summary>
+    /// Welle A 1.22.0 (V2 „Zug sichtbar“, Weisung P12-463): der Zug am Bahnhof auf seiner Gleislinie (null = keiner). Seine Stuecke
+    /// stehen wie bisher in <see cref="Stuecke"/>, aber in keinem festen Netz (<see cref="IstZug"/>): Spiel und Werkzeug zeichnen
+    /// ihn einzeln (<see cref="Zugbahn.Lagen"/>), damit er fahren kann.
+    /// </summary>
+    public Zugbahn? Zug { get; private init; }
+
+    /// <summary>Ist Stueck <paramref name="i"/> ein Wagen des Zugs (nicht im festen Netz)?</summary>
+    public bool IstZug(int i) => Zug is { } z && i >= z.StueckeVon && i < z.StueckeBis;
+
     /// <summary>Fluss, Ufer und Gleis als glatte Baender (P7-10 Nachtrag 1).</summary>
     public IReadOnlyList<Streifen> Streifen { get; }
 
