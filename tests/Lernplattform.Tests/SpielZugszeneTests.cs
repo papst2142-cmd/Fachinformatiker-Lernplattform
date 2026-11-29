@@ -2,6 +2,7 @@ using System.Numerics;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Stadtbau;
 using Lernplattform.Core.Texte;
 using Xunit;
 
@@ -190,6 +191,35 @@ public sealed class SpielZugszeneTests
         Assert.Equal(bahn.HaltVorne, ohne.ZugVorne);
     }
 
+    /// <summary>
+    /// A7: was sich bewegt, zaehlt den Zug mit (ein Aufruf, alle Wagen), sobald er zu sehen ist; sitzt die Figur im Zug, zaehlen sie
+    /// und ihr Kreis nicht mehr (das Spiel zeichnet sie dann nicht).
+    /// </summary>
+    [Fact]
+    public void Bewegt_ZaehltDenZug_UndOhneFigurImZug()
+    {
+        var (spiel, _, _) = AmBahnhof();
+        var ohne = StadtbauSpiel.Bewegt(spiel, fern: false, uhr: 12 * 60);
+        Assert.Null(spiel.ZugVorne);
+        Assert.True(spiel.Szene.ZugDreiecke > 0);
+        spiel.DurchfahrtJetzt();
+        Laufen(spiel, Zugbahn.EinfahrtSekunden + 0.1);
+        Assert.NotNull(spiel.ZugVorne);
+        var mit = StadtbauSpiel.Bewegt(spiel, fern: false, uhr: 12 * 60);
+        Assert.Equal(ohne.Dreiecke + spiel.Szene.ZugDreiecke, mit.Dreiecke);
+        Assert.Equal(ohne.Aufrufe + 1, mit.Aufrufe);
+        // Szene bis „im Zug“: Zug zaehlt, Figur (2 Aufrufe) und Kreis (1 Aufruf) nicht
+        var (szene, _, _) = AmBahnhof();
+        Assert.Equal(StadtGrund.Ok, szene.ZugszeneBeginnen(Kennung, Name));
+        Bis(szene, StadtSpiel.Zugschritte.Einfahrt);
+        Bis(szene, StadtSpiel.Zugschritte.Einsteigen);
+        Assert.True(szene.FigurImZug);
+        Assert.NotNull(szene.ZugVorne);
+        var imZug = StadtbauSpiel.Bewegt(szene, fern: false, uhr: 12 * 60);
+        Assert.Equal(ohne.Aufrufe + 1 - 3, imZug.Aufrufe);
+        Assert.True(imZug.Dreiecke < ohne.Dreiecke + szene.Szene.ZugDreiecke);
+    }
+
     /// <summary>Nico 3a: „Zug nach …“ waehrend einer Durchfahrt: der Zug verlaesst in 2 s das Bild, dann beginnt die Szene mit der Einfahrt.</summary>
     [Theory]
     [InlineData(0.5)]
@@ -252,8 +282,30 @@ public sealed class SpielZugszeneTests
         Assert.False(Zuglicht.IstGlasFarbe(189, 197, 237));
         Assert.True(Zuglicht.IstGlasFarbe(183, 212, 246));
         Assert.True(Zuglicht.IstGlasFarbe(132, 172, 228));
-        // bis zu Nicos Bild-OK ist das Licht aus (Weisung P12-465)
-        Assert.False(Zuglicht.An);
+        // Nico 1a/2a (Weisung P12-469): Licht an wie Entwurf 2, Scheinwerfer Fassung A (nur die Lampen, keine Kaesten)
+        Assert.True(Zuglicht.An);
+        Assert.False(Zuglicht.MitKaesten);
+        // im Netz des Zugs tragen genau die leuchtenden Dreiecke die Leuchtmarke (Farbe >= Marke), alle anderen nicht
+        var (spiel, _, _) = AmBahnhof();
+        var hell = 0;
+        var dunkel = 0;
+        foreach (var n in spiel.Szene.ZugNetze())
+        {
+            for (var e = 0; e < n.AnzahlEcken; e++)
+            {
+                var r = n.Ecken[(e * Netz.Zahlen) + 6];
+                if (r >= Nachtlicht.Marke)
+                {
+                    hell++;
+                }
+                else
+                {
+                    dunkel++;
+                }
+            }
+        }
+        Assert.True(hell > 0);
+        Assert.True(dunkel > hell);
     }
 }
 

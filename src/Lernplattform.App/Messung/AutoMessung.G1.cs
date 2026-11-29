@@ -176,7 +176,7 @@ public static partial class AutoMessung
                 var bewegt = Core.Stadtbau.StadtbauSpiel.Bewegt(spiel, w.Fern(flaeche.LetzterAbstand), StadtFlaeche.AutosHoechstens, halb: w.AutosHalb);
                 var ganz = (fest.Dreiecke + bewegt.Dreiecke, fest.Aufrufe + bewegt.Aufrufe);
                 pruefe("Gesamtansicht " + name + " Zaehlung ohne Grafikkarte", ganz == (d, a),
-                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a}"));
+                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a} (fest {fest.Dreiecke}/{fest.Aufrufe}, bewegt {bewegt.Dreiecke}/{bewegt.Aufrufe}, Zug {(spiel.ZugVorne is null ? "nicht zu sehen" : "zu sehen")}, Kamera auf {kamera.ZielX:F2}/{kamera.ZielZ:F2})"));
             }
             return (d, a);
         }

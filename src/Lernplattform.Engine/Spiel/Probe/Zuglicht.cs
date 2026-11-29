@@ -17,14 +17,13 @@ namespace Lernplattform.Core.Spiel.Probe;
 public static class Zuglicht
 {
     /// <summary>
-    /// Licht am Zug an (Weisung P12-465: erst nach Nicos Bild-OK des neuen Nahbilds; bis dahin zeigt nur das lokale Foto-Werkzeug
-    /// das Licht).
+    /// Licht am Zug an (Nico 1a, Weisung P12-469: Bild-OK des Nahbilds Entwurf 2, Licht genau wie dort).
     /// </summary>
-    public static readonly bool An = false;
+    public static readonly bool An = true;
 
     /// <summary>
     /// Scheinwerfer als kleine leuchtende Kaesten vor den Lampen (Fassung B der Zwischenmeldung P12-295, aus der Spielkamera
-    /// besser zu sehen); sonst leuchten nur die Lampen des Modells (Fassung A).
+    /// besser zu sehen); sonst leuchten nur die Lampen des Modells (Fassung A, Nicos Wahl 2a, Weisung P12-469).
     /// </summary>
     public static readonly bool MitKaesten = false;
 

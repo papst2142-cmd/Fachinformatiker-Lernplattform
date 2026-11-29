@@ -7,6 +7,7 @@ Fährst du mit dem Zug in eine andere Stadt, siehst du jetzt den Zug: er fährt 
 - Während dieser kurzen Szene kannst du nicht gehen und nichts antippen; Esc und die Zurück-Taste tun dann nichts. Danach geht alles wie gewohnt.
 - Etwa alle sechs Minuten fährt ein Zug ohne Fahrgast durch den Bahnhof: er hält kurz am Bahnsteig und fährt dann weiter. Wählst du gerade dann „Zug nach …“, fährt dieser Zug zügig weg, und danach kommt dein Zug.
 - Ohne Fahrt steht kein Zug mehr am Bahnsteig.
+- Nachts leuchten am Zug die Fenster der Wagen, das Fenster in der Tür und die beiden Scheinwerfer vorn. Rahmen, Dach und die vordere Scheibe des Führerstands bleiben dunkel.
 - Der Problembericht („Bericht senden“) zeigt bei manchen Tablets keine unsinnig große Wartezeit der Grafikkarte mehr an.
 - Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich: eine Zugfahrt zählt wie bisher genau einmal. Dein Spielstand und dein Lernstand bleiben erhalten.
 
