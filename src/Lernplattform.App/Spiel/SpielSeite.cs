@@ -573,6 +573,8 @@ public sealed partial class SpielSeite : Grid
         };
         Tafel = tafel;
         _sitzung = sitzung;
+        // Welle A 1.22.0 (V2): die Szene am Bahnhof nur, wenn die Flaeche die Stadt in 3D zeichnet (sonst bliebe sie stehen)
+        sitzung.MitBild = () => Flaeche.GlBereit;
         _tafelAn = true;
         Children.Add(tafel);
         // Phase 11 W2 (Weisung P11-20): auch beim ersten Zeigen der Tafel treten Ebene und Namensschilder zurueck; sonst

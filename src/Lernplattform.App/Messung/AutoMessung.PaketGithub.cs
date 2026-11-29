@@ -123,11 +123,12 @@ public static partial class AutoMessung
             spiel.SofortAnkommen();
             spiel.FahrplanNeu();
             await ansicht.BildFertigAsync();
+            var vorZug = sitzung.Spiel;
             if (seite.OrtKnoepfe.GetValueOrDefault(StadtSpiel.AktionZug + QuestPaket) is { } zug)
             {
                 await BedienenAsync(ansicht, zug, "Screenreader");
             }
-            await ZugszeneAbwartenAsync(ansicht, seite, sitzung);
+            await ZugszeneAbwartenAsync(ansicht, seite, sitzung, vorZug);
             await ansicht.BildFertigAsync();
             var dort = sitzung.Spiel;
             Pruefe("Zug in die Paket-Stadt", dort.Stadt.Kennung == QuestPaket && dort.Jetzt.Ort == Stadt.Bahnhof,

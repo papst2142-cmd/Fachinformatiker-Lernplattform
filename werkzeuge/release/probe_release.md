@@ -2,6 +2,7 @@ Fährst du mit dem Zug in eine andere Stadt, siehst du jetzt den Zug: er fährt 
 
 - Wählst du am Bahnhof „Zug nach …“, geht deine Figur auf den Bahnsteig, und der Zug fährt ein und hält. Deine Figur geht zur Tür und steigt ein. Das Bild wird dunkel, in der Mitte stehen „Fahrt nach …“ und die Dauer der Fahrt. In der anderen Stadt wird das Bild wieder hell („Ankunft in …“): deine Figur steht am Bahnsteig, und der Zug fährt weiter. Das Ganze dauert etwa zehn Sekunden, die Kamera bleibt dabei bei deiner Figur.
 - Während dieser kurzen Szene kannst du nicht gehen und nichts antippen; Esc und die Zurück-Taste tun dann nichts. Danach geht alles wie gewohnt.
+- Zeigt dein Gerät die Stadt nicht in 3D (nur die Liste der Orte), fährt der Zug wie bisher sofort, ohne Szene.
 - Etwa alle sechs Minuten fährt ein Zug ohne Fahrgast durch den Bahnhof: er hält kurz am Bahnsteig und fährt dann weiter. Wählst du gerade dann „Zug nach …“, fährt dieser Zug zügig weg, und danach kommt dein Zug.
 - Ohne Fahrt steht kein Zug mehr am Bahnsteig.
 - Nachts leuchten am Zug die Fenster der Wagen, das Fenster in der Tür und die beiden Scheinwerfer vorn. Rahmen, Dach und die vordere Scheibe des Führerstands bleiben dunkel.

@@ -186,6 +186,12 @@ public sealed class SpielSitzung
     /// <summary>Fahrplan am Bahnhof (von der Oberflaeche aus der Liste der Pakete); null = keiner.</summary>
     public Func<IReadOnlyList<FahrplanStadt>>? Fahrplan { get; set; }
 
+    /// <summary>
+    /// Welle A 1.22.0 (V2): zeichnet die Spielseite gerade die Stadt in 3D? Nur dann laeuft die Szene am Bahnhof (sie wird je Bild
+    /// weitergezaehlt); ohne 3D (Ortsliste, Mac ohne OpenGL) und ohne Spielseite (null, Tests) faehrt der Zug wie bisher sofort.
+    /// </summary>
+    public Func<bool>? MitBild { get; set; }
+
     private readonly Dictionary<string, (long Stand, Stadt Stadt, PyObjekt Innenraeume)> _paketStaedte = new(StringComparer.Ordinal);
 
     private (string Kennung, string Name)? _fehlt;
@@ -254,7 +260,7 @@ public sealed class SpielSitzung
         }
         // Welle A 1.22.0 (V2 „Zug sichtbar“): mit Zug in dieser Stadt erst die Szene (Einfahrt, Einsteigen, Abblenden); gefahren
         // wird ganz dunkel (ZugUmsteigen), die Zielstadt entsteht bis dahin im Hintergrund
-        if (!IstProbe && Spiel.ZugszeneBeginnen(kennung, name) is var szene && szene != StadtGrund.Unbekannt)
+        if (!IstProbe && MitBild?.Invoke() == true && Spiel.ZugszeneBeginnen(kennung, name) is var szene && szene != StadtGrund.Unbekannt)
         {
             if (szene == StadtGrund.Ok)
             {
