@@ -90,17 +90,25 @@ public static partial class AutoMessung
                 return ((int)Math.Round(q.X * skala), (int)Math.Round(q.Y * skala));
             }
             var yUnten = b.Hoehe - b.Unten - (b.FreiHoehe / 4);
-            var links = Pixel(new Point(b.Breite / 4, yUnten));
-            var rechts = Pixel(new Point(b.Breite * 3 / 4, yUnten));
+            // Welle A 1.23.0 (Weisung P12-476, Nico 1a): stehen die Sticks fest, greift der Daumen nur auf ihrem Ring; die Finger
+            // setzen darum auf die Mitte der festen Sticks (Lauf 1327: neben dem Ring entstand richtig kein Stick)
+            var linksPunkt = b.FestLinks is { } fLinks ? new Point(fLinks.X, fLinks.Y) : new Point(b.Breite / 4, yUnten);
+            var rechtsPunkt = b.FestRechts is { } fRechts ? new Point(fRechts.X, fRechts.Y) : new Point(b.Breite * 3 / 4, yUnten);
+            var links = Pixel(linksPunkt);
+            var rechts = Pixel(rechtsPunkt);
+            // Tipp-Ziel: nie auf einem festen Stick (dort waere es kein Tipp), sonst wie bisher in einer Haelfte mit Stick-Bereich
+            var ohneFest = b with { FestLinks = null, FestRechts = null };
+            bool Tippbar(double x, double y) => Sticks.SeiteFuer(x, y, ohneFest) is not null
+                && (b.FestLinks is null && b.FestRechts is null ? Sticks.SeiteFuer(x, y, b) is not null : Sticks.SeiteFuer(x, y, b) is null);
             var radius = (int)Math.Round(Sticks.Radius * skala);
             // Tipp-Ziel: ein Haus in Blickrichtung, das unten im Bild steht (wie der Start-Test), sonst der Punkt des linken Daumens
             var (vx, vz) = Steuerung.Richtung(1, 0, k.Drehung);
-            var tipp = links;
             var tippPunkt = new Point(b.Breite / 4, yUnten);
+            var tipp = Pixel(tippPunkt);
             foreach (var d in new[] { 1.5, 2.0, 2.5 })
             {
                 var ziel = new Vector3((float)(st.X + (vx * d)), StadtSzene.Hoehe.Gehweg, (float)(st.Z + (vz * d)));
-                if (Frei(ziel.X, ziel.Z) && k.Bildpunkt(ziel, (float)b.Breite, (float)b.Hoehe) is { } bp && Sticks.SeiteFuer(bp.X, bp.Y, b) is not null)
+                if (Frei(ziel.X, ziel.Z) && k.Bildpunkt(ziel, (float)b.Breite, (float)b.Hoehe) is { } bp && Tippbar(bp.X, bp.Y))
                 {
                     tipp = Pixel(new Point(bp.X, bp.Y));
                     tippPunkt = new Point(bp.X, bp.Y);
@@ -112,7 +120,7 @@ public static partial class AutoMessung
             // der Flaeche, also ein Fenster der Ebene ueber allen Seiten (Frage nach der Ausbildung, Rundgang oder Hinweis beim
             // ersten Start nach der Update-Probe). Solche Fenster schliessen wie ein Nutzer (letzter Knopf bzw. Ueberspringen),
             // bis 3 s lang keins mehr kommt; danach muss die Trefferpruefung an allen drei Fingerstellen die Flaeche treffen
-            var punkte = new[] { ("links", new Point(b.Breite / 4, yUnten)), ("rechts", new Point(b.Breite * 3 / 4, yUnten)), ("tipp", tippPunkt) };
+            var punkte = new[] { ("links", linksPunkt), ("rechts", rechtsPunkt), ("tipp", tippPunkt) };
             if (!await FreiraeumenAsync(fl, oben!, punkte, melden))
             {
                 return;
