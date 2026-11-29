@@ -188,8 +188,17 @@ public static class Grafikstufen
     /// <summary>Patch A 1.20.4: wurde die Stufe automatisch gewaehlt (nie selbst)?</summary>
     public static bool Automatisch(JsonObject werte) => werte[SchluesselAuto] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
-    /// <summary>Patch A 1.20.4: steht die Pruefung 60 FPS noch aus? (Nur bei automatisch gewaehlter Stufe, nur einmal.)</summary>
-    public static bool PruefungOffen(JsonObject werte) => Automatisch(werte) && werte[SchluesselPruefung] is null;
+    /// <summary>
+    /// Welle A 1.21.0 (Weisung P12-459, Nico 3a): Merker in einstellungen.json: Ergebnis der Pruefung 60 FPS mit dem 3D-Bild ohne
+    /// Kopie (fehlt = seit A 1.21.0 noch nicht geprueft). Ein Geraet, das A 1.20.4 schon geprueft hat, prueft so genau einmal neu.
+    /// </summary>
+    public const string SchluesselPruefungRing = "grafik_pruefung_ring";
+
+    /// <summary>
+    /// Patch A 1.20.4: steht die Pruefung 60 FPS noch aus? (Nur bei automatisch gewaehlter Stufe.) Welle A 1.21.0 (Nico 3a): einmal
+    /// je Fassung des 3D-Bilds, also nach dem Update auf A 1.21.0 genau einmal neu.
+    /// </summary>
+    public static bool PruefungOffen(JsonObject werte) => Automatisch(werte) && werte[SchluesselPruefungRing] is null;
 
     /// <summary>
     /// Patch A 1.20.4 (Weisung P12-457 Punkt 1): Ergebnis der Pruefung eintragen (nur ueber <c>Einstellungen.Aendern</c>). Ist
@@ -197,15 +206,36 @@ public static class Grafikstufen
     /// die Werte seiner Stufe mit hoechstens 30 Bildern je Sekunde (in den Optionen als „Eigene“ zu sehen und jederzeit zu aendern);
     /// der Merker „automatisch“ bleibt. Rueckgabe: true, wenn sich die Bilder je Sekunde aenderten.
     /// </summary>
+    /// <remarks>
+    /// Welle A 1.21.0 (Weisung P12-459, Nico 3a): die Pruefung laeuft nach dem Update einmal neu (<see cref="SchluesselPruefungRing"/>).
+    /// Haelt das Geraet jetzt den Takt und hatte die erste Pruefung es auf 30 gesetzt, bekommt es wieder seine automatische Stufe
+    /// (die Stufe, deren Werte mit 30 Bildern je Sekunde genau die heutigen sind). Rueckgabe true auch dann.
+    /// </remarks>
     public static bool NachPruefung(JsonObject werte, Bildpruefung.Ergebnis ergebnis)
     {
-        if (!Automatisch(werte) || werte[SchluesselPruefung] is not null)
+        if (!Automatisch(werte) || werte[SchluesselPruefungRing] is not null)
         {
             return false;
         }
-        werte[SchluesselPruefung] = ergebnis.Text;
+        var zweite = werte[SchluesselPruefung] is not null;
+        werte[SchluesselPruefungRing] = ergebnis.Text;
+        if (!zweite)
+        {
+            werte[SchluesselPruefung] = ergebnis.Text;
+        }
         var aktuell = Aktuell(werte);
-        if (!ergebnis.Schwach || aktuell.BilderHoechstens == ergebnis.Bilder)
+        if (!ergebnis.Schwach)
+        {
+            if (zweite && Lesen(werte) == Grafikstufe.Eigene
+                && ((Grafikstufe[])[Grafikstufe.Mittel, Grafikstufe.Hoch]).FirstOrDefault(st => Werte(st) with { BilderHoechstens = BilderNiedrig } == aktuell) is var frueher
+                && frueher != Grafikstufe.Niedrig)
+            {
+                werte[Schluessel] = Name(frueher);
+                return true;
+            }
+            return false;
+        }
+        if (aktuell.BilderHoechstens == ergebnis.Bilder)
         {
             return false;
         }

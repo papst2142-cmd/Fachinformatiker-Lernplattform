@@ -430,7 +430,7 @@ public sealed class BildZeiten
         sb.Append("Bildzeiten im Spiel (je 10 s; Zeiten Mittel/hoechster in ms; Abstand Mitte/95 %/hoechster)\n");
         sb.Append("Lücke = Ende des letzten Bildes bis Beginn des nächsten; Ruhe = Teil der Lücke ohne Anlass (nichts zu zeichnen); außerhalb = Lücke ohne Ruhe, Layout und eigene Aufträge; Dauer = Lücke ohne Ruhe + Bild\n");
         sb.Append("GPU 3D = Zeit der Grafikkarte für das 3D-Bild (Mittel/95 %/höchste); bis Abgabe = Beginn des Zeichnens bis der Bildschirm das Bild übernimmt (Mitte/95 %/höchste)\n");
-        sb.Append("Teile von bis Abgabe (je die Mitte): bis Übernahme durch den Bildschirm-Faden (eigenes Zeichnen und Warten auf seinen Takt), Kopie und Vorbereitung (Avalonia kopiert das 3D-Bild), Oberfläche zeichnen und Pufferwechsel (mit Warten auf einen freien Puffer); Warteschlange der GPU = Wartezeit des 3D-Bilds, bis die Grafikkarte frei war\n");
+        sb.Append("Teile von bis Abgabe (je die Mitte): bis Übernahme durch den Bildschirm-Faden (eigenes Zeichnen und Warten auf seinen Takt), Kopie und Vorbereitung (nur beim alten Weg kopiert Avalonia das 3D-Bild, im Ring ohne Kopie), Oberfläche zeichnen und Pufferwechsel (mit Warten auf einen freien Puffer); Warteschlange der GPU = Wartezeit des 3D-Bilds, bis die Grafikkarte frei war\n");
         if (Kopf.Length > 0)
         {
             sb.Append(Kopf).Append('\n');

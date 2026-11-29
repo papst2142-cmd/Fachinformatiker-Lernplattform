@@ -290,3 +290,15 @@ ReadyToRun ja/nein, geprüft mit `r2r.py`), und startet je Fassung frische Proze
 Spielseite und „Stadt bauen Testkarte (geladen)“; das Werkzeug misst mit dem Teil `stadtbau`. Tabelle (Median und alle
 Einzelwerte, „fehlt“ statt Weglassen): `auswerten.py`, Artefakt `messreihe-<rid>`. Ergebnis und Empfehlung stehen in
 Meldung P12-265; eine Umstellung des Programms (z. B. Engine vorab übersetzen) nur nach eigener Weisung.
+
+## 13. 3D-Bild ohne Kopie (A 1.21.0 / S 0.65.0, Weisung P12-459, Nico 1a-4a)
+
+- Ausgabe der 3D-Flaeche ueber `App/Spiel/GlFlaeche.cs` (Avalonia-Teil, bleibt in der App): Zeichnen wie bisher auf dem
+  Oberflaechen-Faden im mit Avalonia geteilten Kontext, aber in einen Ring aus 3 festen Bildern; der Faden des Bildschirms zeigt
+  das neueste Bild ohne Kopie (`CompositionCustomVisual`, Skia-Leihe). Neue Texturen nur beim ersten Bild und bei neuer Groesse.
+- Buchfuehrung des Rings ohne OpenGL in der Engine (`Spiel/Probe/Bildring.cs`, Tests `GlFlaecheRingTests`), ebenso die Regeln fuer
+  den alten Weg (`Ausgabewahl`).
+- Alter Weg (Avalonia kopiert jedes Bild) bleibt als Rueckfall und Notschalter (`LERNPLATTFORM_3D_KOPIE=1`). Ring nur mit geteiltem
+  Kontext (Linux, Android); Windows (ANGLE/Direct3D 11, Avalonia teilt dort nur Bildspeicher) und macOS zeichnen weiter den alten Weg.
+- A6 baut darauf auf: V3 (Werkzeug bei grossen Staedten) und V2 (Zug sichtbar) nutzen die gesparte Zeit je Bild; V5 (Speicher
+  mehrerer Staedte) rechnet die 3 festen Bilder (3 × Breite × Hoehe × 4 Byte, Tab A8 rund 27 MB) mit.
