@@ -35,6 +35,13 @@ public static partial class AutoMessung
         }
         if (!await GlAbwartenAsync(seite))
         {
+            // wie P7W1MesspunkteAsync (Weisung P7-9 Nachtrag 2): macOS ohne GL (Metal) = ohne 3D, kein Fehler; das prueft
+            // P7W1 (Hinweis und Ortsliste). Ueberall sonst ist fehlendes OpenGL rot.
+            if (OperatingSystem.IsMacOS())
+            {
+                Messwerte.Notiere("Spiel: 3D-Ausgabe: macOS ohne OpenGL, ohne 3D nicht geprueft (Ersatz prueft P7W1)");
+                return funde;
+            }
             Pruefe("3D da", false, "kein OpenGL");
             return funde;
         }
