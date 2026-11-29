@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.22.1
+Beim Start des Spiels erscheint kein veraltetes Menü mehr.
+
+- Bisher war beim Öffnen des Spiels auf jedem Gerät kurz eine Leiste mit „Einrichten“, „Orte“, „Ich-Sicht“, dem Handy-Knopf und „Spiel verlassen“ zu sehen, dazu oben links die Karte „3D startet …“, bevor die Auswahl der Spielstände kam. Dieses Menü gibt es so im Spiel nicht mehr.
+- Jetzt bleibt der Bildschirm beim Laden ruhig im Hintergrund der gewählten Farbe, bis die Auswahl der Spielstände erscheint. Danach sieht das Spiel genau aus wie bisher.
+- Kann das Spiel ausnahmsweise nicht geladen werden, ist das X oben rechts wie bisher zu sehen, damit du das Spiel verlassen kannst.
+- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.22.0
 Fährst du mit dem Zug in eine andere Stadt, siehst du jetzt den Zug: er fährt am Bahnhof ein, deine Figur steigt ein, und in der anderen Stadt kommst du am Bahnsteig an. Ab und zu fährt auch ein Zug ohne dich durch den Bahnhof.
 

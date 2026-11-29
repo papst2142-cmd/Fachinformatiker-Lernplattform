@@ -363,6 +363,11 @@ public sealed partial class SpielSeite : Grid
         ebene.Children.Add(unten);
         Children.Add(ebene);
         Ebene = ebene;
+        // Patch A 1.22.1 (Sammelliste 478, Weisung P12-470): bis der Spielstand geladen ist, zeigt die Seite nichts von der Ebene.
+        // Bis A 1.22.0 stand sie sofort da, noch ohne Spiel: die Knoepfe hatten ihren Grundzustand (Einrichten, Orte, Ich-Sicht,
+        // Handy, „Spiel verlassen“ unten) und Kopf- und Probezeile sagten beide „3D startet …“, bis die Spielstand-Auswahl kam.
+        // Sichtbar wird sie mit dem Spiel (Einsetzen) bzw. wenn die Tafel zuruecktritt; Gegenprobe LeisteVorAuswahlAltFuerTests.
+        ebene.IsVisible = LeisteVorAuswahlAltFuerTests.Value;
         // Welle A 1.22.0: ueber allem die Ebene der Szene am Bahnhof (nur waehrend der Szene sichtbar)
         ZugEbeneAnlegen();
         // Welle A 0.99.0 (Sammelliste 400): runde Knoepfe am rechten Daumen ueber der Ebene (nur Handy und Tablet)
@@ -548,14 +553,37 @@ public sealed partial class SpielSeite : Grid
 
     private async Task<StadtSpiel> LadenAsync(Func<StadtSpiel> laden)
     {
-        var spiel = await Task.Run(laden);
+        var spiel = await LadenOderEbeneAsync(laden);
         SpielSetzen(spiel);
         return spiel;
     }
 
+    /// <summary>
+    /// Patch A 1.22.1: laden im Hintergrund; schlaegt das Laden fehl, kommt die Ebene wie bis A 1.22.0 zurueck (mit dem X oben
+    /// rechts bleibt ein Weg aus dem Spiel), sonst bliebe die Seite leer.
+    /// </summary>
+    private async Task<T> LadenOderEbeneAsync<T>(Func<T> laden)
+    {
+        try
+        {
+            return await Task.Run(laden);
+        }
+        catch (Exception)
+        {
+            Ebene.IsVisible = true;
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Patch A 1.22.1 (Sammelliste 478): Gegenprobe des Start-Tests; an = die Ebene steht wie bis A 1.22.0 sofort da (vor dem
+    /// Spielstand). Wirkt beim Bau der Seite im selben Ablauf (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    internal static readonly AsyncLocal<bool> LeisteVorAuswahlAltFuerTests = new();
+
     private async Task<StadtSpiel> SitzungLadenAsync(Func<SpielSitzung> laden, Tafel.SpielWege? wege)
     {
-        var sitzung = await Task.Run(laden);
+        var sitzung = await LadenOderEbeneAsync(laden);
         var tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege);
         tafel.Geaendert += () =>
         {
@@ -675,6 +703,8 @@ public sealed partial class SpielSeite : Grid
         spiel.GehAnsage += GehAnsage;
         spiel.Geaendert += Beschriften;
         spiel.SzeneGeaendert += ListeBauen;
+        // Patch A 1.22.1 (Sammelliste 478): mit dem Spiel kommt die Ebene, solange die Spielansichten sie nicht verdecken
+        Ebene.IsVisible = Tafel is not { IsVisible: true };
         ListeBauen();
         Beschriften();
     }
