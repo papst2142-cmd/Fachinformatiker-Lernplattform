@@ -30,6 +30,8 @@ public static partial class StadtbauPruefung
         var land = ListeOderLeer(welt, "landschaft").OfType<PyObjekt>().ToList();
         var strassenDaten = land.Where(l => Py.Gleich(l["typ"], "strasse")).ToList();
         var strassen = strassenDaten.Select(l => Linie(l["punkte"])).ToList();
+        // V3 (Weisung P12-460): Rahmen der Strassen; ferne werden uebersprungen (gleiche Funde, Gegenprobe RahmenAusFuerTests)
+        var strassenRahmen = strassen.Select(Rahmen.Von).ToList();
         for (var i = 0; i < strassenDaten.Count; i++)
         {
             var daten = strassenDaten[i];
@@ -106,7 +108,7 @@ public static partial class StadtbauPruefung
                     continue;
                 }
                 Vector2? treffer = Schnittpunkte(s, ring).Where(q => Vector2.Distance(q, s[0]) > Kreisverkehr.AmRing && Vector2.Distance(q, s[^1]) > Kreisverkehr.AmRing)
-                    .Select(q => (Vector2?)q).FirstOrDefault() ?? (Kurve.Abstand(m, s) < insel ? m : null);
+                    .Select(q => (Vector2?)q).FirstOrDefault() ?? (!new Rahmen(m, m).Fern(strassenRahmen[k], insel) && Kurve.Abstand(m, s) < insel ? m : null);
                 if (treffer is { } tr)
                 {
                     funde.Add(new StadtbauFund($"Straße Nr. {k + 1} kreuzt den Kreisverkehr (Straße Nr. {nr}). Straßen enden am Ring.",

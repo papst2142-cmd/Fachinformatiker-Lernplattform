@@ -184,10 +184,11 @@ public static partial class StadtbauPruefung
                 }
             }
 
-            // 6: Baum oder Laterne auf der Kurve (Fahrbahn samt Gehweg bzw. Fahrbahn)
+            // 6: Baum oder Laterne auf der Kurve (Fahrbahn samt Gehweg bzw. Fahrbahn); V3: ferne Punkte nach Rahmen uebersprungen
+            var kr = Rahmen.Von(kurve);
             foreach (var baum in land.Where(l => Py.Gleich(l["typ"], "baum")))
             {
-                foreach (var p in Linie(baum["punkte"]).Where(p => Kurve.Abstand(p, kurve) < halb).Take(1))
+                foreach (var p in Linie(baum["punkte"]).Where(p => !kr.Fern(new Rahmen(p, p), halb) && Kurve.Abstand(p, kurve) < halb).Take(1))
                 {
                     funde.Add(new StadtbauFund($"Ein Baum steht auf der Kurve (Straße Nr. {nr}).", "Baum neben die Kurve setzen.", true, p.X, p.Y));
                 }
@@ -196,7 +197,7 @@ public static partial class StadtbauPruefung
             foreach (var (x, z, _) in fassung.Laternen)
             {
                 lnr++;
-                if (Kurve.Abstand(new Vector2(x, z), kurve) < StadtSzene.StrassenBreite / 2)
+                if (!kr.Fern(new Rahmen(new Vector2(x, z), new Vector2(x, z)), StadtSzene.StrassenBreite / 2) && Kurve.Abstand(new Vector2(x, z), kurve) < StadtSzene.StrassenBreite / 2)
                 {
                     funde.Add(new StadtbauFund($"Laterne Nr. {lnr} steht auf der Fahrbahn der Kurve (Straße Nr. {nr}).", "Laterne an den Rand der Kurve setzen.", true, x, z));
                 }
@@ -231,7 +232,9 @@ public static partial class StadtbauPruefung
             // 9 (gelb): offenes Ende neben einer Strasse
             foreach (var ende in new[] { kurve[0], kurve[^1] })
             {
-                var andere = strassen.Select((s, k) => (s.Linie, Nr: k + 1)).Where(s => s.Nr != nr && s.Linie.Count >= 2)
+                // V3: Strassen weiter als OffenBis (nach Rahmen) finden nichts und fallen weg (gleiches Ergebnis)
+                var er = new Rahmen(ende, ende);
+                var andere = strassen.Select((s, k) => (s.Linie, Nr: k + 1)).Where(s => s.Nr != nr && s.Linie.Count >= 2 && !er.Fern(Rahmen.Von(s.Linie), OffenBis))
                     .Select(s => (s.Nr, D: Kurve.Abstand(ende, s.Linie))).OrderBy(s => s.D).FirstOrDefault();
                 if (andere.Nr > 0 && andere.D > AnschlussGrenze && andere.D <= OffenBis)
                 {
@@ -284,10 +287,27 @@ public static partial class StadtbauPruefung
     /// <summary>Schnittpunkte zweier Linienzuege (echte Kreuzungen der Stuecke).</summary>
     private static IEnumerable<Vector2> Schnittpunkte(IReadOnlyList<Vector2> a, IReadOnlyList<Vector2> b)
     {
+        // V3 (Weisung P12-460): Stuecke, deren Rahmen sich nicht beruehren, schneiden sich nicht und werden uebersprungen (gleiche
+        // Punkte in gleicher Reihenfolge, Gegenprobe RahmenAusFuerTests)
+        var aus = RahmenAusFuerTests;
+        var rb = Rahmen.Von(b);
+        if (Rahmen.Von(a).Fern(rb, 0, aus))
+        {
+            yield break;
+        }
         for (var i = 0; i + 1 < a.Count; i++)
         {
+            var ra = new Rahmen(Vector2.Min(a[i], a[i + 1]), Vector2.Max(a[i], a[i + 1]));
+            if (ra.Fern(rb, 0, aus))
+            {
+                continue;
+            }
             for (var j = 0; j + 1 < b.Count; j++)
             {
+                if (ra.Fern(new Rahmen(Vector2.Min(b[j], b[j + 1]), Vector2.Max(b[j], b[j + 1])), 0, aus))
+                {
+                    continue;
+                }
                 var (p, r) = (a[i], a[i + 1] - a[i]);
                 var (q, s) = (b[j], b[j + 1] - b[j]);
                 var nenner = (r.X * s.Y) - (r.Y * s.X);

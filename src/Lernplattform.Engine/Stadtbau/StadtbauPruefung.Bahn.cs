@@ -188,6 +188,10 @@ public static partial class StadtbauPruefung
             }
         }
 
+        // V3 (Weisung P12-460): fuer Regel 4 nur Fluesse und Teiche in der Naehe (gleiches Ergebnis, Gegenprobe Linienraster.AusFuerTests)
+        var flussWeite = FlussUferHalb + (StadtSzene.GleisBreite / 2) - Toleranz;
+        var flussRaster = new Linienraster(szene.Fluesse, flussWeite);
+        var teichRaster = new Linienraster([.. szene.Teiche.Select(t => t.MitUfer)], StadtSzene.GleisBreite / 2, flaechen: true);
         foreach (var b in bahnen)
         {
             // 2: ein Gleis kreuzt sich selbst (ein geschlossener Ring ist erlaubt)
@@ -212,8 +216,8 @@ public static partial class StadtbauPruefung
             }
 
             // 4: durch Wasser
-            var nass = Abgetastet(b.Glatt).FirstOrDefault(p => szene.Fluesse.Any(f => Kurve.Abstand(p, f) < FlussUferHalb + (StadtSzene.GleisBreite / 2) - Toleranz)
-                || szene.Teiche.Any(t => Wasser.Drin(t.MitUfer, p) || Kurve.Abstand(p, [.. t.MitUfer, t.MitUfer[0]]) < (StadtSzene.GleisBreite / 2) - Toleranz));
+            var nass = Abgetastet(b.Glatt).FirstOrDefault(p => flussRaster.Naeher(p, flussWeite)
+                || teichRaster.Kandidaten(p).Select(i => szene.Teiche[i]).Any(t => Wasser.Drin(t.MitUfer, p) || Kurve.Abstand(p, [.. t.MitUfer, t.MitUfer[0]]) < (StadtSzene.GleisBreite / 2) - Toleranz));
             if (nass != default)
             {
                 funde.Add(new StadtbauFund($"Bahn Nr. {b.Nr} führt durch Wasser. Eine Brücke für die Bahn gibt es nicht.", "Gleis um das Wasser herum legen.", true, nass.X, nass.Y));

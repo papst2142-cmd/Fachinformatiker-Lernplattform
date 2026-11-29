@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.21.1
+Im Spiel ändert sich nichts Sichtbares. Die Prüfung der Stadt im Stadtbau-Werkzeug ist bei großen Städten deutlich schneller geworden; das Spiel und das Werkzeug nutzen dieselben Grundlagen.
+
+- Für einige Rechnungen der Stadt (zum Beispiel „steht etwas zu nah an einem Gleis“, „wo treffen sich Straßen“, „liegt ein Punkt auf der Fahrbahn“) sucht das Programm jetzt nur noch in der Nähe des Punkts, statt jedes Mal die ganze Stadt durchzugehen. Das Ergebnis ist genau dasselbe wie bisher.
+- Autos und Busse fahren im Spiel genau wie bisher. Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+
 ## A 1.21.0
 Das 3D-Bild im Spiel kommt schneller auf den Bildschirm, weil es nicht mehr für jedes Bild kopiert wird. Das Bild sieht genau gleich aus.
 

@@ -29,6 +29,36 @@ public static partial class StadtbauMessung
     /// <summary>Ziel fuer die Pruefung der Testkarte (Weisung P12-282: deutlich unter den bisherigen rund 45 bis 50 s).</summary>
     public const double PruefungTestkarteZielMs = 25000;
 
+    /// <summary>
+    /// Engine-Welle V3 (Weisung P12-460 Punkt 2a): Ziel fuer einen Schritt auf der Testkarte bis Pruefung und Grenzen live
+    /// fertig am PC (Ziel, keine harte Grenze: nur Angabe, kein Fund; vor A 1.21.1 rund 6 000 ms).
+    /// </summary>
+    public const double SchrittTestkarteZielMs = 1000;
+
+    /// <summary>
+    /// V3: ein Schritt wie mit der Hand (eine Laterne um 0,01 verschoben, dann zurueck), Zeit vom Schritt bis Pruefung draussen
+    /// und Grenzen live fertig (wie die Oberflaeche beide nebeneinander). Nur Angabe mit Einzelmessungen.
+    /// </summary>
+    private static async Task SchrittTestkarteAsync(Hauptansicht a, Projekt p)
+    {
+        var zeiten = new List<double>();
+        foreach (var um in new[] { 0.01, -0.01 })
+        {
+            var uhr = Stopwatch.StartNew();
+            p.AussenAendern("Laterne verschieben", aa =>
+            {
+                if (Aussen.Laternen(aa).FirstOrDefault() is List<object?> { Count: >= 2 } l)
+                {
+                    l[0] = Py.F(l[0]) + um;
+                }
+            });
+            await a.AussenGeprueftAb(a.AussenAenderung);
+            await a.GrenzenLiveFertig;
+            zeiten.Add(uhr.Elapsed.TotalMilliseconds);
+        }
+        Messwerte.Notiere(string.Create(Inv, $"Werkzeug: Testkarte ein Schritt bis Pruefung und Grenzen live fertig: {zeiten.Max():F0} ms (Ziel {SchrittTestkarteZielMs:F0} ms, keine Grenze; vor A 1.21.1 rund 6 000 ms); Einzelmessungen {string.Join(", ", zeiten.Select(z => z.ToString("F0", Inv)))} ms"));
+    }
+
     private static async Task TestkarteAsync(Hauptansicht a, Window? f)
     {
         var pfad = Environment.GetEnvironmentVariable("LERNPLATTFORM_TESTKARTE") is { Length: > 0 } u && File.Exists(u) ? u : Testkarte;
@@ -63,6 +93,8 @@ public static partial class StadtbauMessung
             var teuerst = kk.MaxBy(k => StadtbauGrenzen.Anteil(k.Dreiecke, k.Aufrufe))!;
             Messwerte.Notiere(string.Create(Inv, $"Werkzeug: Testkarte teuerster Stadtteil {teuerst.Kachel.Name}: {teuerst.Dreiecke} Dreiecke, {teuerst.Aufrufe} Aufrufe (Grenzen {StadtbauGrenzen.Dreiecke}, {StadtbauGrenzen.Aufrufe}); gleichzeitig geladen hoechstens {g.GeladenBytes / 1048576.0:F1} MB bei {g.GeladenBei?.Name} (Grenze {StadtLast.NetzdatenGrenzeMb:F0} MB)"));
         }
+
+        await SchrittTestkarteAsync(a, p);
 
         // Stadt bauen Testkarte (geladen) wie im Spiel: Bauen, Grundlage, noetige Stadtteile in der Mitte
         var spiel = await Task.Run(() => Ansicht3D.Bauen(p.Stand(), daten, Ansicht3D.Einstellung.Grenzen));

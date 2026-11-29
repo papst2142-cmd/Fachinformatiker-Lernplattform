@@ -63,6 +63,20 @@ public static partial class StadtbauPruefung
             }
         }
 
+        // V3 (Weisung P12-460): Rahmen von Teichen und Fluessen; ferne Paare werden uebersprungen (gleiche Funde, Gegenprobe
+        // RahmenAusFuerTests)
+        var uferRahmen = teiche.Select(t => Rahmen.Von(t.MitUfer)).ToList();
+        var rundRahmen = teiche.Select(t => Rahmen.Von(t.Rund)).ToList();
+        var flussRahmen = fluesse.Select(f => Rahmen.Von(f)).ToList();
+        static Rahmen Von4((float X1, float Z1, float X2, float Z2) r) => new(new Vector2(r.X1, r.Z1), new Vector2(r.X2, r.Z2));
+        bool RechteckNass((float X1, float Z1, float X2, float Z2) r, bool ufer, float flussHalb)
+        {
+            var rr = Von4(r);
+            var tr = ufer ? uferRahmen : rundRahmen;
+            return teiche.Where((_, i) => !rr.Fern(tr[i], 0)).Any(t => RechteckImVieleck(r, ufer ? t.MitUfer : t.Rund))
+                || fluesse.Where((_, i) => !rr.Fern(flussRahmen[i], flussHalb)).Any(f => RechteckLinie(r, f) < flussHalb);
+        }
+
         // Haeuser (Orte, Gebaeude, Blueprints) nicht im Wasser oder auf dem Ufer
         foreach (var h in szene.Haeuser)
         {
@@ -73,7 +87,8 @@ public static partial class StadtbauPruefung
                 r = (h.LokalMin.X + Toleranz, h.LokalMin.Z + Toleranz, h.LokalMax.X - Toleranz, h.LokalMax.Z - Toleranz);
             }
             IReadOnlyList<Vector2> Lokal(IReadOnlyList<Vector2> l) => h.Fein.Aktiv ? [.. l.Select(h.Fein.Zurueck)] : l;
-            if (teiche.Any(t => RechteckImVieleck(r, Lokal(t.MitUfer))) || fluesse.Any(f => RechteckLinie(r, Lokal(f)) < FlussUferHalb))
+            if (h.Fein.Aktiv ? teiche.Any(t => RechteckImVieleck(r, Lokal(t.MitUfer))) || fluesse.Any(f => RechteckLinie(r, Lokal(f)) < FlussUferHalb)
+                : RechteckNass(r, true, FlussUferHalb))
             {
                 funde.Add(new StadtbauFund($"„{HausName(h)}“ steht im Wasser oder auf dem Ufer.", "Haus neben das Wasser schieben.", true,
                     (h.Min.X + h.Max.X) / 2, (h.Min.Z + h.Max.Z) / 2));
@@ -92,7 +107,7 @@ public static partial class StadtbauPruefung
         {
             var (x1, z1, x2, z2) = k.Rechteck;
             var r = (x1 + Toleranz, z1 + Toleranz, x2 - Toleranz, z2 - Toleranz);
-            if (teiche.Any(t => RechteckImVieleck(r, t.MitUfer)) || fluesse.Any(f => RechteckLinie(r, f) < FlussUferHalb))
+            if (RechteckNass(r, true, FlussUferHalb))
             {
                 funde.Add(new StadtbauFund($"„{k.Typ}“ steht im Wasser oder auf dem Ufer.", "Stück neben das Ufer schieben.", true, k.X, k.Z));
             }
@@ -100,8 +115,7 @@ public static partial class StadtbauPruefung
 
         // Strassen: nicht im Teich, nicht laengs im Fluss (Welle A 0.83.0: ferne Paare nach Rahmen uebersprungen)
         var snr = 0;
-        var teichRahmen = teiche.Select(t => Rahmen.Von(t.MitUfer)).ToList();
-        var flussRahmen = fluesse.Select(f => Rahmen.Von(f)).ToList();
+        var teichRahmen = uferRahmen;
         foreach (var s in szene.Strassen)
         {
             snr++;
@@ -136,8 +150,12 @@ public static partial class StadtbauPruefung
         }
 
         // Laternen, Baeume, Beete, Parks nicht im Wasser
-        bool ImWasser(Vector2 p, float r = 0f) =>
-            teiche.Any(t => Wasser.Drin(t.Rund, p) || Wasser.RandAbstand(t.Rund, p) < r) || fluesse.Any(f => Kurve.Abstand(p, f) < FlussWasserHalb + r);
+        bool ImWasser(Vector2 p, float r = 0f)
+        {
+            var pr = new Rahmen(p, p);
+            return teiche.Where((_, i) => !pr.Fern(rundRahmen[i], r)).Any(t => Wasser.Drin(t.Rund, p) || Wasser.RandAbstand(t.Rund, p) < r)
+                || fluesse.Where((_, i) => !pr.Fern(flussRahmen[i], FlussWasserHalb + r)).Any(f => Kurve.Abstand(p, f) < FlussWasserHalb + r);
+        }
         nr = 0;
         foreach (var (x, z, _) in fassung.Laternen)
         {
@@ -170,7 +188,7 @@ public static partial class StadtbauPruefung
         foreach (var (x1, z1, x2, z2) in szene.Parks)
         {
             var r = (x1 + Toleranz, z1 + Toleranz, x2 - Toleranz, z2 - Toleranz);
-            if (teiche.Any(t => RechteckImVieleck(r, t.Rund)) || fluesse.Any(f => RechteckLinie(r, f) < FlussWasserHalb))
+            if (RechteckNass(r, false, FlussWasserHalb))
             {
                 funde.Add(new StadtbauFund("Ein Park liegt im Wasser.", "Park neben das Wasser schieben oder kleiner machen.", true, (x1 + x2) / 2, (z1 + z2) / 2));
             }

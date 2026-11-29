@@ -43,6 +43,30 @@ public static partial class StadtbauPruefung
 
         /// <summary>Liegen die Rahmen weiter als <paramref name="grenze"/> (plus Zugabe) auseinander? Dann findet die Regel nichts.</summary>
         public bool Fern(Rahmen o, float grenze) => !RahmenAus.Value && Abstand(o) > grenze + RahmenZugabe;
+
+        /// <summary>Wie <see cref="Fern"/>, mit dem Schalter der Gegenprobe schon gelesen (<paramref name="aus"/>; fuer enge Schleifen).</summary>
+        public bool Fern(Rahmen o, float grenze, bool aus) => !aus && Abstand(o) > grenze + RahmenZugabe;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Lernplattform.Core.Spiel.Probe.StadtSzene, Dictionary<float, Lernplattform.Core.Spiel.Probe.Linienraster>> GleisRaster_ = [];
+
+    /// <summary>
+    /// Engine-Welle V3 (Weisung P12-460): die Gleise einer Szene nach Feldern (<see cref="Lernplattform.Core.Spiel.Probe.Linienraster"/>)
+    /// fuer Abfragen bis <paramref name="weite"/>, einmal je Szene und Weite gebaut.
+    /// </summary>
+    internal static Lernplattform.Core.Spiel.Probe.Linienraster GleisRaster(Lernplattform.Core.Spiel.Probe.StadtSzene szene, float weite)
+    {
+        var je = GleisRaster_.GetValue(szene, _ => []);
+        lock (je)
+        {
+            // mit dem Schalter der Gegenprobe ein eigenes Raster (Tests rechnen dieselbe Szene auch einmal ohne)
+            var schluessel = Lernplattform.Core.Spiel.Probe.Linienraster.AusFuerTests ? -weite - 1 : weite;
+            if (!je.TryGetValue(schluessel, out var r))
+            {
+                je[schluessel] = r = new Lernplattform.Core.Spiel.Probe.Linienraster(szene.Gleise, weite);
+            }
+            return r;
+        }
     }
 
     /// <summary>Gegenprobe Welle A 0.83.0: jedes Paar pruefen wie bis A 0.82.0 (je Ablauf).</summary>

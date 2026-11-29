@@ -304,7 +304,8 @@ public static partial class StadtbauPruefung
             for (var j = 0; j <= ny; j++)
             {
                 var p = fein.Punkt(new Vector2(min.X + ((max.X - min.X) * i / nx), min.Y + ((max.Y - min.Y) * j / ny)));
-                if (szene.Gleise.Any(g => Kurve.Abstand(p, g) < BahnsteigAbstand))
+                // V3 (Weisung P12-460): nur die Gleise in der Naehe (gleiches Ergebnis, Gegenprobe Linienraster.AusFuerTests)
+                if (GleisRaster(szene, BahnsteigAbstand).Naeher(p, BahnsteigAbstand))
                 {
                     return p;
                 }

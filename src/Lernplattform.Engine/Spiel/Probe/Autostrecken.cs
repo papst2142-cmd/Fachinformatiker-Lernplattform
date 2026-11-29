@@ -143,18 +143,60 @@ public static class Autostrecken
     public static Netz NetzAus(IReadOnlyList<IReadOnlyList<Vector2>> strassen)
     {
         var knoten = new List<Vector2>();
+        // V3 (Weisung P12-460): Knoten nach Feldern (Seite 2 x KnotenNah, Spielraum gegen Rundung) gemerkt; gesucht wird nur in den 3 x 3 Feldern um p,
+        // genommen der kleinste passende Index (gleiches Ergebnis wie die Suche ueber alle Knoten, Gegenprobe NetzAusAltFuerTests)
+        var felder = new Dictionary<(int, int), List<int>>();
+        static (int, int) FeldVon(Vector2 p) => ((int)MathF.Floor(p.X / (2 * KnotenNah)), (int)MathF.Floor(p.Y / (2 * KnotenNah)));
+        var alt = NetzAusAltFuerTests;
         int KnotenBei(Vector2 p)
         {
-            for (var i = 0; i < knoten.Count; i++)
+            if (alt)
             {
-                if (Vector2.Distance(knoten[i], p) <= KnotenNah)
+                for (var i = 0; i < knoten.Count; i++)
                 {
-                    return i;
+                    if (Vector2.Distance(knoten[i], p) <= KnotenNah)
+                    {
+                        return i;
+                    }
+                }
+            }
+            else
+            {
+                var (fx, fy) = FeldVon(p);
+                var best = -1;
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        if (felder.TryGetValue((fx + dx, fy + dy), out var liste))
+                        {
+                            foreach (var i in liste)
+                            {
+                                if ((best < 0 || i < best) && Vector2.Distance(knoten[i], p) <= KnotenNah)
+                                {
+                                    best = i;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (best >= 0)
+                {
+                    return best;
                 }
             }
             knoten.Add(p);
+            var f = FeldVon(p);
+            if (!felder.TryGetValue(f, out var neu))
+            {
+                felder[f] = neu = [];
+            }
+            neu.Add(knoten.Count - 1);
             return knoten.Count - 1;
         }
+        // V3: Umriss jeder Strasse (um EndeAufStrasse und etwas Spielraum groesser); Paare ohne Beruehrung der Umrisse koennen
+        // weder einmuenden noch sich schneiden und werden uebersprungen
+        var umrisse = strassen.Select(l => Umriss(l, EndeAufStrasse + 0.01f)).ToList();
         // Knoten zuerst an allen Teilungsstellen (Einmuendung: Punkt auf der durchgehenden Strasse), damit die Enden der
         // einmuendenden Strasse denselben Knoten finden
         var teilungen = new List<List<(float U, Vector2 P)>>();
@@ -173,7 +215,7 @@ public static class Autostrecken
             for (var j = 0; j < strassen.Count; j++)
             {
                 var anders = strassen[j];
-                if (j == i || anders.Count < 2)
+                if (j == i || anders.Count < 2 || (!alt && !UmrisseBeruehren(umrisse[i], umrisse[j])))
                 {
                     continue;
                 }
@@ -231,6 +273,7 @@ public static class Autostrecken
             }
         }
         var kanten = new List<Kante>();
+        var naechsterTeil = 0;
         void Teil(int von, int nach, List<Vector2> linie, bool ring, bool vorwaertsErlaubt, int strasse)
         {
             linie[0] = knoten[von];
@@ -239,7 +282,9 @@ public static class Autostrecken
             {
                 return;
             }
-            var teil = kanten.Count == 0 ? 0 : kanten.Max(k => k.Teil) + 1;
+            // V3: die Teile zaehlen nur hoch (gleich dem groessten bisherigen plus 1)
+            var teil = alt ? (kanten.Count == 0 ? 0 : kanten.Max(k => k.Teil) + 1) : naechsterTeil;
+            naechsterTeil = teil + 1;
             if (!ring || vorwaertsErlaubt)
             {
                 kanten.Add(new Kante(von, nach, linie, teil, true, ring, strasse));
@@ -806,6 +851,36 @@ public static class Autostrecken
         }
         return p[^1];
     }
+
+    /// <summary>Gegenprobe V3: das Netz wie bis A 1.21.0 (alle Paare, alle Knoten; nur in Tests, je Ablauf).</summary>
+    public static bool NetzAusAltFuerTests
+    {
+        get => NetzAusAlt.Value;
+        set => NetzAusAlt.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> NetzAusAlt = new();
+
+    /// <summary>V3: Umriss (kleinstes Rechteck) einer Linie, um <paramref name="rand"/> groesser (leere Linie: leerer Umriss).</summary>
+    internal static (float X0, float Y0, float X1, float Y1) Umriss(IReadOnlyList<Vector2> linie, float rand)
+    {
+        if (linie.Count == 0)
+        {
+            return (float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+        }
+        var (x0, y0, x1, y1) = (float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+        foreach (var q in linie)
+        {
+            x0 = MathF.Min(x0, q.X);
+            y0 = MathF.Min(y0, q.Y);
+            x1 = MathF.Max(x1, q.X);
+            y1 = MathF.Max(y1, q.Y);
+        }
+        return (x0 - rand, y0 - rand, x1 + rand, y1 + rand);
+    }
+
+    internal static bool UmrisseBeruehren((float X0, float Y0, float X1, float Y1) a, (float X0, float Y0, float X1, float Y1) b) =>
+        a.X0 <= b.X1 && b.X0 <= a.X1 && a.Y0 <= b.Y1 && b.Y0 <= a.Y1;
 
     private static Vector2? Schnitt(Vector2 a1, Vector2 a2, Vector2 b1, Vector2 b2)
     {
