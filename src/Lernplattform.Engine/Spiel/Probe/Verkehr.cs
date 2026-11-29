@@ -227,7 +227,40 @@ public sealed class Verkehr
     /// Welle A 0.54.0 (Sammelliste 254): steht die Figur auf der Fahrbahn (Mitte der Figur naeher als die halbe
     /// Strassenbreite an der Mitte einer Strasse)? Auf dem Gehweg nicht. Ohne bekannte Strassen gilt die Regel bis A 0.53.2.
     /// </summary>
-    public bool AufFahrbahn(Vector2 figur) => FuerStrassen is null || FuerStrassen.Any(s => Kurve.Abstand(figur, s) < StadtSzene.StrassenBreite / 2);
+    public bool AufFahrbahn(Vector2 figur)
+    {
+        if (FuerStrassen is null)
+        {
+            return true;
+        }
+        if (FahrbahnAltFuerTests)
+        {
+            return FuerStrassen.Any(s => Kurve.Abstand(figur, s) < StadtSzene.StrassenBreite / 2);
+        }
+        // V3 (Weisung P12-460): Strassen, deren Umriss (um die halbe Breite groesser) die Figur nicht enthaelt, sind weiter als die
+        // halbe Breite weg und werden uebersprungen (gleiches Ergebnis; bei jedem Schritt der Autos gerechnet)
+        var umrisse = _fahrbahnUmrisse ??= [.. FuerStrassen.Select(l => Autostrecken.Umriss(l, (StadtSzene.StrassenBreite / 2) + 0.01f))];
+        for (var i = 0; i < umrisse.Length; i++)
+        {
+            var u = umrisse[i];
+            if (figur.X >= u.X0 && figur.X <= u.X1 && figur.Y >= u.Y0 && figur.Y <= u.Y1 && Kurve.Abstand(figur, FuerStrassen[i]) < StadtSzene.StrassenBreite / 2)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private (float X0, float Y0, float X1, float Y1)[]? _fahrbahnUmrisse;
+
+    /// <summary>Gegenprobe V3: <see cref="AufFahrbahn"/> wie bis A 1.21.0 ueber alle Strassen (nur in Tests, je Ablauf).</summary>
+    public static bool FahrbahnAltFuerTests
+    {
+        get => FahrbahnAlt.Value;
+        set => FahrbahnAlt.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> FahrbahnAlt = new();
 
     /// <summary>Gegenprobe Welle A 0.54.0: Anhalten wie bis A 0.53.2 (Figur bis 0,45 quer zur Spur, auch auf dem Gehweg).</summary>
     public static bool AnhaltenAltFuerTests
@@ -382,11 +415,16 @@ public sealed class Verkehr
                 punkte.Add(p);
             }
         }
+        // V3 (Weisung P12-460): Paare, deren Umrisse (um 0,05 und etwas Spielraum groesser) sich nicht beruehren, finden weder ein
+        // Ende auf der anderen Strasse noch einen Schnitt und werden uebersprungen (gleiche Punkte in gleicher Reihenfolge,
+        // Gegenprobe FahrbahnAltFuerTests)
+        var alt = FahrbahnAltFuerTests;
+        var umrisse = alt ? [] : strassen.Select(l => Autostrecken.Umriss(l, 0.06f)).ToArray();
         for (var a = 0; a < strassen.Count; a++)
         {
             for (var b = 0; b < strassen.Count; b++)
             {
-                if (a == b)
+                if (a == b || (!alt && strassen[a].Count > 0 && strassen[b].Count > 0 && !Autostrecken.UmrisseBeruehren(umrisse[a], umrisse[b])))
                 {
                     continue;
                 }
@@ -433,6 +471,31 @@ public sealed class Verkehr
     /// <summary>Index des Kreuzungsfelds, in dem <paramref name="p"/> liegt, sonst -1.</summary>
     private int Feld(Vector2 p)
     {
+        // V3 (Weisung P12-460): nur die Kreuzungen der 3 x 3 Felder um p (Seite 2 x FeldRadius), der kleinste passende Index wie
+        // bei der Suche ueber alle (Gegenprobe FahrbahnAltFuerTests)
+        if (!FahrbahnAltFuerTests && float.IsFinite(p.X) && float.IsFinite(p.Y))
+        {
+            var raster = KreuzungsRaster();
+            var (fx, fy) = KreuzungsFeld(p);
+            var best = -1;
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    if (raster.TryGetValue((fx + dx, fy + dy), out var liste))
+                    {
+                        foreach (var k in liste)
+                        {
+                            if ((best < 0 || k < best) && Vector2.Distance(p, Kreuzungen[k]) <= FeldRadius)
+                            {
+                                best = k;
+                            }
+                        }
+                    }
+                }
+            }
+            return best;
+        }
         for (var k = 0; k < Kreuzungen.Count; k++)
         {
             if (Vector2.Distance(p, Kreuzungen[k]) <= FeldRadius)
@@ -441,6 +504,33 @@ public sealed class Verkehr
             }
         }
         return -1;
+    }
+
+    private (int Anzahl, Dictionary<(int, int), List<int>> Felder)? _kreuzungsRaster;
+
+    private static (int, int) KreuzungsFeld(Vector2 p) =>
+        ((int)Math.Clamp(MathF.Floor(p.X / (2 * FeldRadius)), -1_000_000f, 1_000_000f), (int)Math.Clamp(MathF.Floor(p.Y / (2 * FeldRadius)), -1_000_000f, 1_000_000f));
+
+    /// <summary>Kreuzungen nach Feldern; neu, wenn Kreuzungen dazugekommen sind (die Liste waechst nur beim Anlegen).</summary>
+    private Dictionary<(int, int), List<int>> KreuzungsRaster()
+    {
+        if (_kreuzungsRaster is { } r && r.Anzahl == Kreuzungen.Count)
+        {
+            return r.Felder;
+        }
+        var felder = new Dictionary<(int, int), List<int>>();
+        for (var k = 0; k < Kreuzungen.Count; k++)
+        {
+            var q = Kreuzungen[k];
+            var f = float.IsFinite(q.X) && float.IsFinite(q.Y) ? KreuzungsFeld(q) : (int.MinValue, int.MinValue);
+            if (!felder.TryGetValue(f, out var liste))
+            {
+                felder[f] = liste = [];
+            }
+            liste.Add(k);
+        }
+        _kreuzungsRaster = (Kreuzungen.Count, felder);
+        return felder;
     }
 
     /// <summary>

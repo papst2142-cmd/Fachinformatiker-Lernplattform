@@ -545,7 +545,9 @@ public static partial class StadtbauPruefung
         {
             return;
         }
-        bool Drin(Vector2 p) => szene.Gleise.Any(g => Kurve.Abstand(p, g) < Bahnuebergang.LichtraumHalb);
+        // V3 (Weisung P12-460): nur die Gleise in der Naehe (gleiches Ergebnis, Gegenprobe Linienraster.AusFuerTests)
+        var gleisRaster = GleisRaster(szene, Bahnuebergang.LichtraumHalb);
+        bool Drin(Vector2 p) => gleisRaster.Naeher(p, Bahnuebergang.LichtraumHalb);
         foreach (var k in szene.Andreaskreuze)
         {
             foreach (var p in Bahnuebergang.Grundpunkte(k).Where(Drin).Take(1))
@@ -571,6 +573,7 @@ public static partial class StadtbauPruefung
         var modelle = StadtModelle.Modelle(stadt.Inhalt, stadt.Daten);
         var kontext = StadtModelle.Kontext(stand, stadt.Inhalt);
         var gleis = szene.Gleise.SelectMany(Abgetastet).ToList();
+        var gleisPunkte = new Punktraster(gleis);
         var haeuser = stadt.Regeln.Where(r => szene.Ort(Py.Str(r["id"])) is not null).Select(r => (Name: szene.Ort(Py.Str(r["id"]))!.Name, Modell: Py.Str(r["modell"]), X: Py.F(r["x"]), Y: Py.F(r["y"]),
                 Dreh: Hausdrehung.VonOrt(stadt.Daten, Py.Str(r["id"])), Grad: Hausdrehung.GradVonOrt(stadt.Daten, Py.Str(r["id"]))))
             .Concat(ListeOderLeer(Objekt(Objekt(stadt.Inhalt["orte"])["welt"]), "landschaft").OfType<PyObjekt>().Where(t => Py.Gleich(t["typ"], "gebaeude"))
@@ -580,7 +583,6 @@ public static partial class StadtbauPruefung
             var mitte = new Vector2((float)ox, (float)oz) + Hausdrehung.Mitte(Get(modelle, modell));
             // Welle A 0.70.0: fein gedrehtes Haus: Gleispunkte in den Rahmen des Hauses
             var fein = new Hausdrehung.Feinlage(mitte, grad);
-            var gleisHier = fein.Aktiv ? [.. gleis.Select(fein.Zurueck)] : gleis;
             foreach (var t in StadtModelle.Teile(modelle, modell, kontext).Where(t => Py.Gleich(t.Teil["art"], "block") && StadtSzene.Darstellung(modell, t.Nr) is not null))
             {
                 var x = (float)(ox + Py.F(t.Teil["x"]) + StadtSzene.Darstellung(modell, t.Nr)!.Value);
@@ -592,7 +594,12 @@ public static partial class StadtbauPruefung
                     var (a, b) = (Hausdrehung.Drehen(new Vector2(x, z), mitte, dreh), Hausdrehung.Drehen(new Vector2(x + w, z + tief), mitte, dreh));
                     (x, z, w, tief) = (MathF.Min(a.X, b.X), MathF.Min(a.Y, b.Y), MathF.Abs(a.X - b.X), MathF.Abs(a.Y - b.Y));
                 }
-                if (gleisHier.FirstOrDefault(p => p.X > x + 0.05f && p.X < x + w - 0.05f && p.Y > z + 0.05f && p.Y < z + tief - 0.05f) is var treffer && treffer != default)
+                // V3: nur Gleispunkte nahe dem Block (fein gedreht: im Kreis um die Mitte, die Drehung haelt Abstaende), der erste
+                // nach Index wie bisher
+                var nahe = fein.Aktiv
+                    ? gleisPunkte.Um(mitte, new[] { new Vector2(x, z), new Vector2(x + w, z), new Vector2(x, z + tief), new Vector2(x + w, z + tief) }.Max(e => Vector2.Distance(e, mitte)) + 0.05f)
+                    : gleisPunkte.Im(x, z, x + w, z + tief);
+                if (nahe.Select(i => fein.Zurueck(gleis[i])).FirstOrDefault(p => p.X > x + 0.05f && p.X < x + w - 0.05f && p.Y > z + 0.05f && p.Y < z + tief - 0.05f) is var treffer && treffer != default)
                 {
                     treffer = fein.Punkt(treffer);
                     funde.Add(new StadtbauFund($"„{name}“ steht auf dem Gleis.", "Haus vom Gleis weg schieben.", true, treffer.X, treffer.Y));
@@ -819,8 +826,15 @@ public static partial class StadtbauPruefung
                 continue;
             }
             var halb = (StadtSzene.StrassenBreite / 2) + (float)(Py.Hat(l, "gehweg") ? Py.F(l["gehweg"]) : 0) - StrassenSpielraum;
+            // V3 (Weisung P12-460): ein nicht gedrehtes Haus, dessen Rahmen weiter als die halbe Breite vom Rahmen der Strasse
+            // liegt, wird uebersprungen (gleiche Funde, Gegenprobe RahmenAusFuerTests)
+            var sr = Rahmen.Von(linie);
             foreach (var h in haeuser)
             {
+                if (!h.Fein.Aktiv && sr.Fern(new Rahmen(new Vector2(h.Min.X, h.Min.Z), new Vector2(h.Max.X, h.Max.Z)), halb))
+                {
+                    continue;
+                }
                 if (StreckeImRechteck(linie, h, halb) is { } p)
                 {
                     funde.Add(new StadtbauFund($"„{Name(h)}“ steht auf einer Straße oder ihrem Gehweg.", "Haus von der Straße weg schieben oder den Gehweg schmaler machen.", true, p.X, p.Y));
