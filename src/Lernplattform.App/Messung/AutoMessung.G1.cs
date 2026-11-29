@@ -73,6 +73,8 @@ public static partial class AutoMessung
                 funde += await IchGrenzenAsync(seite, stufe);
                 // Welle A 0.99.0 (Weisung P12-317): Serverfarm mit Werkstatt-Teilen und offener Glastuer
                 funde += await WerkstattGrenzenAsync(seite, stufe);
+                // Welle A 1.22.0 (Weisung P12-466, A7): Durchfahrt des Zugs am Bahnsteig
+                funde += await ZugGrenzenAsync(seite, stufe);
                 if (stufe == Grafikstufe.Niedrig)
                 {
                     var g = flaeche.LetzteBildgroesse;
@@ -174,7 +176,7 @@ public static partial class AutoMessung
                 var bewegt = Core.Stadtbau.StadtbauSpiel.Bewegt(spiel, w.Fern(flaeche.LetzterAbstand), StadtFlaeche.AutosHoechstens, halb: w.AutosHalb);
                 var ganz = (fest.Dreiecke + bewegt.Dreiecke, fest.Aufrufe + bewegt.Aufrufe);
                 pruefe("Gesamtansicht " + name + " Zaehlung ohne Grafikkarte", ganz == (d, a),
-                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a}"));
+                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a} (fest {fest.Dreiecke}/{fest.Aufrufe}, bewegt {bewegt.Dreiecke}/{bewegt.Aufrufe}, Zug {(spiel.ZugVorne is null ? "nicht zu sehen" : "zu sehen")}, Kamera auf {kamera.ZielX:F2}/{kamera.ZielZ:F2})"));
             }
             return (d, a);
         }

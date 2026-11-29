@@ -42,6 +42,22 @@ public sealed class BildZeiten
         string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null,
         double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1);
 
+    /// <summary>Welle A 1.22.0 (Weisung P12-467 Punkt 4): laengste glaubhafte Wartezeit des 3D-Bilds in der Warteschlange der GPU.</summary>
+    public const double GpuWarteHoechstensMs = 1000;
+
+    /// <summary>
+    /// Welle A 1.22.0 (Weisung P12-467 Punkt 4): Wartezeit des 3D-Bilds in der Warteschlange der GPU aus dem Zeitstempel der
+    /// Grafikkarte am Beginn des Bilds (<paramref name="beginnNs"/>) und ihrer Uhr beim Abschicken (<paramref name="abgeschicktNs"/>).
+    /// Manche Treiber (Mali am Galaxy Tab A8) liefern die zwei Werte auf verschiedenen Uhren; dann kam als „Wartezeit“ eine absolute
+    /// Zeit heraus (etwa 1 528 000 000 ms). Werte ausserhalb von 0 bis <see cref="GpuWarteHoechstensMs"/> (mit 1 ms Spielraum nach
+    /// unten fuer Rundung) sind darum nicht messbar: NaN, der Bericht laesst sie weg. Nur Anzeige, kein Programmverhalten.
+    /// </summary>
+    public static double GpuWarte(long beginnNs, long abgeschicktNs)
+    {
+        var ms = (beginnNs - (double)abgeschicktNs) / 1_000_000.0;
+        return ms < -1 || ms > GpuWarteHoechstensMs ? double.NaN : Math.Max(0, ms);
+    }
+
     /// <summary>
     /// Patch A 1.20.3 (Weisung P12-454 Punkt 1): Werte eines Bilds, die erst ein bis zwei Bilder spaeter feststehen, nachtragen:
     /// <paramref name="gpuMs"/> = Zeit der Grafikkarte fuer das 3D-Bild (Zeitabfrage), <paramref name="abgabeMs"/> = Beginn des

@@ -185,7 +185,7 @@ public sealed partial class StadtFlaeche
         ZurueckBeginn(jetzt, dt);
         var freiGeht = FreiTakt(dt);
         ZurueckTeil(TeilFrei, jetzt, dt);
-        var geht = (_spiel?.Fortschreiten(dt) ?? false) | (_spiel?.MitfahrtAktiv ?? false) | freiGeht;
+        var geht = (_spiel?.Fortschreiten(dt) ?? false) | (_spiel?.MitfahrtAktiv ?? false) | freiGeht | (_spiel?.ZugTakt(dt) ?? false);
         ZurueckTeil(TeilWeg, jetzt, dt);
         // Welle A 0.93.0 (Weisung P12-303): der Sprung laeuft je Bild weiter (nur Darstellung)
         var springt = _spiel?.HaltungTakt((float)dt) ?? false;
@@ -357,6 +357,16 @@ public sealed partial class StadtFlaeche
                     SatzZeichnen(gl, _neuNetze, _neuGestalten, u3.NeuVerkehr, zeigen, fern, grafikA, sichtProj);
                 }
             }
+            if (!_spiel.ImInnenraum)
+            {
+                // Welle A 1.22.0 (V2 „Zug sichtbar“): der Zug einzeln, damit er fahren kann
+                ZugZeichnen(gl, _spiel, sichtProj);
+            }
+            else
+            {
+                LetzteZugAufrufe = LetzteZugDreiecke = 0;
+                LetzteZugLagen = [];
+            }
             if (_spiel.Ziel is { } ziel && _marke is not null)
             {
                 Zeichnen(gl, _marke, Matrix4x4.CreateTranslation((float)ziel.X, _spiel.ImInnenraum ? 0.03f
@@ -398,8 +408,10 @@ public sealed partial class StadtFlaeche
                 figurLage = Matrix4x4.CreateScale(groesse) * wiegen * Matrix4x4.CreateRotationY(IchSicht.FigurDrehung(kamera, _spiel) * MathF.PI / 180f)
                     * Matrix4x4.CreateTranslation(_spiel.FigurX, (innen is null ? FigurHoehe(_spiel) : 0f) + (_spiel.SprungHoehe * groesse), _spiel.FigurZ);
             }
-            LetzteFigurLage = _busMitFigur ? null : figurLage;
-            if (!_busMitFigur)
+            // Welle A 1.22.0: im Zug sitzt die Figur im Zug (sie selbst wird nicht gezeichnet)
+            var figurWeg = _busMitFigur || _spiel.FigurImZug;
+            LetzteFigurLage = figurWeg ? null : figurLage;
+            if (!figurWeg)
             {
                 // Welle A 0.67.0 (Sammelliste 302): im Bus sitzt die Figur im Bus der Linie (siehe Autos), sie selbst nicht
                 Zeichnen(gl, spieler, figurLage, sichtProj);
@@ -506,7 +518,8 @@ public sealed partial class StadtFlaeche
                 VerdecktZahl = _verdeckt.Count;
                 // Nachtrag 1 zu P7-13 (Wunsch 2): Kreis um die Figur in ihrer Kreisfarbe, ohne Tiefenpruefung
                 // (kein Haus, Baum oder Schild verdeckt ihn), danach die Figur noch einmal ganz vorn
-                if (!_busMitFigur && !IchNah(kamera))
+                // Welle A 1.22.0: sitzt die Figur im Zug, auch kein Kreis und keine Figur ganz vorn
+                if (!_busMitFigur && !_spiel.FigurImZug && !IchNah(kamera))
                 {
                     gl.Disable(GL_DEPTH_TEST);
                     var ring = haltung is { } hr ? new Vector2(hr.Ort.X, hr.Ort.Z) : new Vector2(_spiel.FigurX, _spiel.FigurZ);

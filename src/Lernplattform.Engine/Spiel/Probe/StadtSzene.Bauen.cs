@@ -635,11 +635,12 @@ public sealed partial class StadtSzene
         {
             vorrat.Orte = orteNeu;
         }
+        Zugbahn? zugbahn = null;
         if (grafik is not null)
         {
             // Welle A 0.70.0 (Weisung P12-220): ist ein Bahnsteig mit einem Bahnhof verknuepft, haelt der Zug an ihm (ohne
             // Verknuepfung wie bisher, Fassung 0 bitgleich)
-            Zug(stuecke, grafik, gleise, ZugHaltAlt.Value ? null : VerknuepfterBahnsteig(landschaft, modelle));
+            zugbahn = ZugBauen(stuecke, grafik, gleise, ZugHaltAlt.Value ? null : VerknuepfterBahnsteig(landschaft, modelle));
         }
         // Phase 13 Welle 4a (Weisung P12-28): Stuecke aus dem Katalog des Stadtbau-Werkzeugs (stadtdaten.katalog) mit den
         // mitgelieferten Modellen; ein Modell versperrt den Weg mit seinem Rechteck, ein Effekt (Stern) nichts. Fehlt ein
@@ -906,6 +907,7 @@ public sealed partial class StadtSzene
             Uebergaenge = uebergaenge,
             Andreaskreuze = andreaskreuze,
             Gleise = gleise,
+            Zug = zugbahn,
             Fest = fest,
             FestGesetzt = festGesetzt,
             FestPlaetzeAlle = festPlaetze,

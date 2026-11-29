@@ -229,6 +229,59 @@ public sealed class StadtbauFassungTests
     [Fact]
     public void SzeneRechnerunabhaengig_FesterWert()
     {
+        // Welle A 1.22.0: die festen Werte gelten mit dem Zug im festen Netz wie bis A 1.21.1 (ohne ihn siehe
+        // SzeneOhneZug_NurDasNetzDerStadtWirdKleiner)
+        StadtSzene.ZugImFestnetzFuerTests = true;
+        try
+        {
+            SzeneRechnerunabhaengigAlt();
+        }
+        finally
+        {
+            StadtSzene.ZugImFestnetzFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Welle A 1.22.0 (V2 „Zug sichtbar“): der Zug liegt nicht mehr im festen Netz der Stadt. Gegenueber den festen Werten (Zug im
+    /// festen Netz) wird nur das Netz „stadt“ kleiner, jedes Haus bleibt genau gleich (nah und fern).
+    /// </summary>
+    [Fact]
+    public void SzeneOhneZug_NurDasNetzDerStadtWirdKleiner()
+    {
+        foreach (var fern in new[] { false, true })
+        {
+            var (hashNeu, neu) = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern);
+            StadtSzene.ZugImFestnetzFuerTests = true;
+            (string Hash, IReadOnlyList<(string Netz, int Werte, double Summe, double Betraege)> Summen) alt;
+            try
+            {
+                var a = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern);
+                alt = (a.Item1, [.. a.Item2.Select(s => (s.Netz, s.Werte, s.Summe, s.Betraege))]);
+            }
+            finally
+            {
+                StadtSzene.ZugImFestnetzFuerTests = false;
+            }
+            Assert.NotEqual(alt.Hash, hashNeu);
+            Assert.Equal(alt.Summen.Count, neu.Count);
+            for (var i = 0; i < neu.Count; i++)
+            {
+                Assert.Equal(alt.Summen[i].Netz, neu[i].Netz);
+                if (neu[i].Netz.StartsWith("stadt", StringComparison.Ordinal))
+                {
+                    Assert.True(neu[i].Werte < alt.Summen[i].Werte, neu[i].Netz);
+                }
+                else
+                {
+                    Assert.Equal(alt.Summen[i], (neu[i].Netz, neu[i].Werte, neu[i].Summe, neu[i].Betraege));
+                }
+            }
+        }
+    }
+
+    private static void SzeneRechnerunabhaengigAlt()
+    {
         // Stand A 0.43.6 (Farbverlauf je Ecke): Geometrie und Ganzzahliges gleich (gleicher Hash), die Farbsummen neu;
         // gezeichnet je Dreieck (Gegenprobe) gelten die alten Summen weiter.
         // A 0.55.0 (Weisung P12-121): mit dem alten Schild gelten die bisherigen Werte (Gegenprobe), ohne Schild die neuen
@@ -253,6 +306,20 @@ public sealed class StadtbauFassungTests
     /// </summary>
     [Fact]
     public void SzeneFern_RechnerunabhaengigFesterWert()
+    {
+        // Welle A 1.22.0: wie SzeneRechnerunabhaengig_FesterWert mit dem Zug im festen Netz
+        StadtSzene.ZugImFestnetzFuerTests = true;
+        try
+        {
+            SzeneFernAlt();
+        }
+        finally
+        {
+            StadtSzene.ZugImFestnetzFuerTests = false;
+        }
+    }
+
+    private static void SzeneFernAlt()
     {
         var (hash, summen) = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(Festzeit.Weihnachten, Jahreszeit.Winter), fern: true);
         var (hashSommer, _) = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern: true);

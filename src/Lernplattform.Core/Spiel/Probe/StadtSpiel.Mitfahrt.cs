@@ -439,6 +439,15 @@ public sealed partial class StadtSpiel
 
     private static readonly AsyncLocal<bool> SperreAus = new();
 
+    private static readonly AsyncLocal<bool> ZugSperreAus = new();
+
+    /// <summary>Nur Gegenprobe der Belastungsprobe: waehrend der Szene am Bahnhof gehen Tippen und Ortsliste (Fehler mit Absicht).</summary>
+    public static bool ZugSperreAusFuerTests
+    {
+        get => ZugSperreAus.Value;
+        set => ZugSperreAus.Value = value;
+    }
+
     /// <summary>Nur Gegenprobe der Belastungsprobe: waehrend der Fahrt gehen Tippen und Ortsliste wie ohne Fahrt (Fehler mit Absicht).</summary>
     public static bool MitfahrtSperreAusFuerTests
     {
@@ -449,6 +458,11 @@ public sealed partial class StadtSpiel
     /// <summary>Waehrend der Fahrt: andere Aktionen (Tippen, Ortsliste) gehen nicht; Zeile mit dem Hinweis.</summary>
     private bool ErstAussteigen()
     {
+        // Welle A 1.22.0 (V2 „Zug sichtbar“, E1): waehrend der Szene am Bahnhof geht kein Schritt, die Zeile bleibt
+        if (ZugszeneAktiv && !ZugSperreAus.Value)
+        {
+            return true;
+        }
         if (!MitfahrtAktiv || SperreAus.Value)
         {
             return false;

@@ -61,7 +61,7 @@ public sealed partial class StadtSzene
             netz.UnterseiteBis = Unterseiten;
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
                 {
                     var von = netz.AnzahlEcken;
                     var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
@@ -128,7 +128,7 @@ public sealed partial class StadtSzene
         gefaerbt.UnterseiteBis = Unterseiten;
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
             {
                 var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
                 if (Katalogstueck.IstEffekt(modell.Name))
@@ -152,6 +152,58 @@ public sealed partial class StadtSzene
             }
         }
         return gefaerbt;
+    }
+
+    /// <summary>
+    /// Welle A 1.22.0: nur Tests (Gegenprobe der festen Werte): der Zug liegt wie bis A 1.21.1 im festen Netz der Stadt. So zeigen
+    /// die festen Werte, dass sich ausser dem Zug nichts geaendert hat (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    public static bool ZugImFestnetzFuerTests
+    {
+        get => ZugImFestnetz.Value;
+        set => ZugImFestnetz.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> ZugImFestnetz = new();
+
+    /// <summary>Gehoert Stueck <paramref name="i"/> zum Zug und kommt darum nicht ins feste Netz?</summary>
+    private bool ZugAusFestnetz(int i) => IstZug(i) && !ZugImFestnetz.Value;
+
+    /// <summary>Welle A 1.22.0: Dreiecke aller Wagen des Zugs (wie <see cref="ZugNetze"/>, einmal gezaehlt); 0 ohne Zug.</summary>
+    public long ZugDreiecke => _zugDreiecke ??= Zug is null ? 0 : ZugNetze().Sum(n => (long)n.Indizes.Count / 3);
+
+    private long? _zugDreiecke;
+
+    /// <summary>
+    /// Welle A 1.22.0 (V2 „Zug sichtbar“, Weisung P12-463): die Wagen des Zugs je fuer sich im Raum des Modells (Netz k = Wagen k,
+    /// fuer einen Zeichenaufruf mit einer Lage je Wagen, <see cref="Zugbahn.Lagen"/>). Jede Entscheidung je Dreieck (Unterseite,
+    /// Faerbung nach der Jahreszeit) wie bisher im festen Netz der Stadt an der Lage des stehenden Zugs; ohne Zug leer.
+    /// </summary>
+    public List<Netz> ZugNetze()
+    {
+        var netze = new List<Netz>();
+        if (Zug is not { } z)
+        {
+            return netze;
+        }
+        for (var i = z.StueckeVon; i < z.StueckeBis; i++)
+        {
+            if (ModellAn(i) is not { } m)
+            {
+                continue;
+            }
+            var lage = Stuecke[i].Lage;
+            var n = new Netz { UnterseiteBis = Unterseiten };
+            var faerbung = Jahreszeit == Jahreszeit.Sommer ? null : ModellFaerbung(m, lage, Faerbeart.Stadt);
+            // Nico 4b (Weisung P12-465): nachts leuchten nur die Scheiben, das Tuerfenster und die Scheinwerfer
+            n.HinzuLokal(m, lage, Zuglicht.An ? Zuglicht.Faerbung(m, faerbung) : faerbung);
+            if (Zuglicht.An && Zuglicht.MitKaesten && m.Name == Zuglicht.Kopf)
+            {
+                Zuglicht.Kaesten(n);
+            }
+            netze.Add(n);
+        }
+        return netze;
     }
 
     /// <summary>
@@ -192,7 +244,7 @@ public sealed partial class StadtSzene
             if (nr < Stuecke.Count)
             {
                 var i = nr;
-                if (stueckeHaus[i] || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original || Katalogstueck.IstEffekt(original.Name)
+                if (stueckeHaus[i] || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original || Katalogstueck.IstEffekt(original.Name)
                     || !Instanzen.Geeignet(Stuecke[i].Lage))
                 {
                     return;

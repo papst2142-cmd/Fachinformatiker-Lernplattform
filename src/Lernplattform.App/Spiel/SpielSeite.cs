@@ -363,6 +363,8 @@ public sealed partial class SpielSeite : Grid
         ebene.Children.Add(unten);
         Children.Add(ebene);
         Ebene = ebene;
+        // Welle A 1.22.0: ueber allem die Ebene der Szene am Bahnhof (nur waehrend der Szene sichtbar)
+        ZugEbeneAnlegen();
         // Welle A 0.99.0 (Sammelliste 400): runde Knoepfe am rechten Daumen ueber der Ebene (nur Handy und Tablet)
         DaumenKnoepfeAnlegen();
         // Welle A 1.6.0 (Sammelliste 444): Handlung statt Dreieck-Menue (X und Handy oben rechts, runde Knoepfe links)
@@ -389,6 +391,8 @@ public sealed partial class SpielSeite : Grid
             HinweisObenBild();
             UmbauBlaseSetzen();
             StadtteilSchildTakt();
+            // Welle A 1.22.0 (V2 „Zug sichtbar“): Ebene der Szene am Bahnhof (Ab- und Aufblenden, Eingaben gesperrt)
+            ZugEbeneSetzen();
         };
         // Sammelliste 162: neue Groesse (Fenster schmaler, waehrend eine andere Seite zu sehen war) sofort
         // beruecksichtigen; sonst standen die Schilder bis zum naechsten Bild an der alten Stelle ueber dem Rand
@@ -569,6 +573,8 @@ public sealed partial class SpielSeite : Grid
         };
         Tafel = tafel;
         _sitzung = sitzung;
+        // Welle A 1.22.0 (V2): die Szene am Bahnhof nur, wenn die Flaeche die Stadt in 3D zeichnet (sonst bliebe sie stehen)
+        sitzung.MitBild = () => Flaeche.GlBereit;
         _tafelAn = true;
         Children.Add(tafel);
         // Phase 11 W2 (Weisung P11-20): auch beim ersten Zeigen der Tafel treten Ebene und Namensschilder zurueck; sonst
@@ -902,6 +908,12 @@ public sealed partial class SpielSeite : Grid
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (Spiel is { ZugszeneAktiv: true })
+        {
+            // Welle A 1.22.0 (E1, Weisung P12-466 angenommen): waehrend der Szene am Bahnhof tun Tasten nichts (auch Esc)
+            e.Handled = true;
+            return;
+        }
         if (_anordnen is not null)
         {
             // Welle A 1.9.0: im Bearbeiten-Modus ist das Spiel angehalten (keine Spieltasten); Esc bricht ab
@@ -1006,6 +1018,11 @@ public sealed partial class SpielSeite : Grid
     private void Zurueck(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;
+        if (Spiel is { ZugszeneAktiv: true })
+        {
+            // Welle A 1.22.0 (E1): die Zurueck-Taste tut waehrend der Szene am Bahnhof nichts, das Spiel bleibt offen
+            return;
+        }
         if (_anordnen is not null)
         {
             // Welle A 1.9.0: Zurueck-Taste im Bearbeiten-Modus = „Abbrechen“

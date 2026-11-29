@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Lernplattform.Core.Daten;
+using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Pakete;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
@@ -114,9 +115,24 @@ public static partial class AutoMessung
 
             // W2-1: mit dem Zug in die Paket-Stadt (Eingabetaste)
             var zeilen = spiel.Ablauf.Stand.Verlauf.Count;
+            var vorZug = sitzung.Spiel;
             if (zugKnopf is not null)
             {
                 await BedienenAsync(ansicht, zugKnopf, "Eingabetaste");
+            }
+            // Welle A 1.22.0 (V2 „Zug sichtbar“): die Szene am Bahnhof laeuft (Einfahrt, Einsteigen, Ab- und Aufblenden, Ausfahrt)
+            var szene = await ZugszeneAbwartenAsync(ansicht, seite, sitzung, vorZug);
+            if (seite.Flaeche.GlBereit)
+            {
+                Pruefe("Szene am Bahnhof (V2)", szene.Ebene && szene.FahrtNach && szene.ImZug && szene.Ankunft && szene.Ende,
+                    $"Ebene {szene.Ebene}, „Fahrt nach“ {szene.FahrtNach}, Figur im Zug {szene.ImZug}, „Ankunft in“ {szene.Ankunft}, Ende {szene.Ende}");
+                funde += Ergebnis("Zug: Aufblenden bis Bild (Zielstadt gebaut bis zum ersten Bild, einmalig)", Messwiederholung.Einmal(szene.BildMs, Geraetegrenze));
+            }
+            else
+            {
+                // ohne 3D (Mac ohne OpenGL, Ortsliste) faehrt der Zug wie bisher sofort: keine Szene, nichts bleibt stehen
+                Pruefe("Ohne 3D ohne Szene am Bahnhof (V2)", !szene.Ebene && !szene.ImZug && szene.Ende,
+                    $"Ebene {szene.Ebene}, Figur im Zug {szene.ImZug}, Ende {szene.Ende}");
             }
             await ansicht.BildFertigAsync();
             var dort = sitzung.Spiel;
@@ -204,10 +220,12 @@ public static partial class AutoMessung
             wieder.GeheZu(Stadt.Bahnhof);
             wieder.SofortAnkommen();
             await ansicht.BildFertigAsync();
+            var vorZurueck = sitzung.Spiel;
             if (seite.OrtKnoepfe.GetValueOrDefault(StadtSpiel.AktionZug + StadtSpiel.ZugStadt1) is { } zurueck)
             {
                 await BedienenAsync(ansicht, zurueck, "Finger");
             }
+            await ZugszeneAbwartenAsync(ansicht, seite, sitzung, vorZurueck);
             await ansicht.BildFertigAsync();
             var heim = sitzung.Spiel;
             Pruefe("Zurueck in Stadt 1", heim.Stadt.Kennung is null && heim.Jetzt.Ort == Stadt.Bahnhof && !heim.InAndererStadt && PaketDienst.Verwaltung.EntfernenGesperrt(ZugPaket) is null,
@@ -238,6 +256,48 @@ public static partial class AutoMessung
     /// <summary>Name des Knopfs, wie ihn der Screenreader liest (der Inhalt ist ein umbrechender TextBlock).</summary>
     private static string? KnopfName(Button? k) => k is null ? null
         : Avalonia.Automation.AutomationProperties.GetName(k) is { Length: > 0 } n ? n : k.Content switch { string s => s, TextBlock t => t.Text, _ => null };
+
+    /// <summary>
+    /// Welle A 1.22.0 (V2): wartet, bis die Szene am Bahnhof ganz durch ist (neue Stadt, Szene zu Ende; hoechstens 90 s), und haelt
+    /// je Bild fest, was zu sehen war. <c>BildMs</c>: vom Umsteigen (ganz dunkel) bis zum ersten Bild der Zielstadt. <paramref name="vorher"/>
+    /// ist das Spiel vor dem Knopf „Zug nach …“ (ohne 3D wechselt die Stadt schon beim Knopf).
+    /// </summary>
+    private static async Task<(bool Ebene, bool FahrtNach, bool ImZug, bool Ankunft, bool Ende, double? BildMs)> ZugszeneAbwartenAsync(
+        MainView ansicht, SpielSeite seite, SpielSitzung sitzung, StadtSpiel vorher)
+    {
+        var (ebene, fahrtNach, imZug, ankunft) = (false, false, false, false);
+        double? bildMs = null;
+        void Bild()
+        {
+            var s = seite.Spiel;
+            ebene |= s is { ZugszeneAktiv: true } && seite.ZugEbene is { IsVisible: true };
+            fahrtNach |= seite.ZugOben?.Text?.StartsWith("Fahrt nach", StringComparison.Ordinal) == true;
+            ankunft |= seite.ZugOben?.Text?.StartsWith("Ankunft in", StringComparison.Ordinal) == true;
+            imZug |= s is { FigurImZug: true };
+            if (bildMs is null && s is not null && !ReferenceEquals(s, vorher) && sitzung.ZugUmgestiegenUm is { } t)
+            {
+                bildMs = System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds;
+            }
+        }
+        seite.Flaeche.BildGezeichnet += Bild;
+        try
+        {
+            for (var i = 0; i < 1800 && (ReferenceEquals(sitzung.Spiel, vorher) || sitzung.Spiel.ZugszeneAktiv); i++)
+            {
+                await Task.Delay(50);
+                await ansicht.BildFertigAsync();
+                if (i >= 40 && ReferenceEquals(sitzung.Spiel, vorher) && !vorher.ZugszeneAktiv)
+                {
+                    break;   // nach 2 s weder Szene noch neue Stadt: der Zug ist nicht gefahren (der Aufrufer prueft das)
+                }
+            }
+        }
+        finally
+        {
+            seite.Flaeche.BildGezeichnet -= Bild;
+        }
+        return (ebene, fahrtNach, imZug, ankunft, !ReferenceEquals(sitzung.Spiel, vorher) && !sitzung.Spiel.ZugszeneAktiv, bildMs);
+    }
 
     private static async Task WartenBisAsync(MainView ansicht, Func<bool> fertig)
     {

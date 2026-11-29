@@ -3,6 +3,13 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.67.0
+
+Der Zug am Bahnhof wird jetzt wie die Autos für sich gezeichnet. Im Werkzeug steht er wie bisher am Bahnsteig; nachts leuchten jetzt seine Fenster, das Fenster in der Tür und die Scheinwerfer, tags sieht er genau gleich aus.
+
+- Der Zug gehört nicht mehr zum festen Teil der Stadt, sondern zu dem, was sich bewegt (ein Aufruf für alle Wagen). In der Anzeige der Grenzen zählt er darum bei dem mit, was sich bewegt, mit einem eigenen Aufruf.
+- Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.66.0
 
 Bei großen Städten ist das Werkzeug nach jedem Schritt deutlich schneller fertig. Anzeige und Ergebnisse bleiben genau gleich.
