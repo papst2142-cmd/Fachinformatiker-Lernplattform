@@ -15,8 +15,8 @@ namespace Lernplattform.Messung;
 /// keine Karte „3D startet …“. Geprueft an einer frisch gebauten Spielseite, deren Laden der Test anhaelt (so bleibt die Zeit vor
 /// der Auswahl beliebig lang offen); sichtbar heisst: das Element und jedes Elternteil bis zur Seite ist sichtbar. Gegenprobe:
 /// mit dem Stand bis A 1.22.0 (<see cref="SpielSeite.LeisteVorAuswahlAltFuerTests"/>) findet dieselbe Pruefung die alten Knoepfe.
-/// Dazu: schlaegt das Laden fehl, kommt die Ebene zurueck (das X bleibt der Weg hinaus), und auf der echten Spielseite deckt die
-/// Tafel die Ebene genau dann ab, wenn sie zu sehen ist.
+/// Dazu: schlaegt das Laden fehl, kommt die Ebene wie bis A 1.22.0 zurueck (ein Weg hinaus: X oder „Spiel verlassen“), und auf der
+/// echten Spielseite ist die Ebene genau dann zu sehen, wenn die Tafel nicht zu sehen ist (mit der Tafel und im Spiel).
 /// </summary>
 public static partial class AutoMessung
 {
@@ -45,7 +45,7 @@ public static partial class AutoMessung
             else
             {
                 Pruefe("vor der Spielstand-Auswahl", sichtbar.Count == 0, text);
-                Pruefe("Laden fehlgeschlagen", xNachFehler, xNachFehler ? "Ebene mit X wieder da" : "X FEHLT (kein Weg hinaus)");
+                Pruefe("Laden fehlgeschlagen", xNachFehler, xNachFehler ? "Ebene wieder da, Weg hinaus zu sehen" : "kein Weg hinaus (X und Spiel verlassen FEHLEN)");
             }
         }
         var seite = await SpielSeiteAsync(ansicht);
@@ -63,7 +63,8 @@ public static partial class AutoMessung
             Frisch(seite);
             await ansicht.BildFertigAsync();
             var ohneTafel = (tafel.IsVisible, seite.Ebene.IsVisible);
-            Pruefe("Tafel deckt die Ebene", mitTafel == (true, false) && ohneTafel == (false, true),
+            // ob die Tafel nach TafelZeigen offen ist, haengt vom Spielstand ab (mit laufendem Durchgang geht es gleich in die Stadt)
+            Pruefe("Tafel deckt die Ebene", mitTafel.Item1 != mitTafel.Item2 && ohneTafel == (false, true),
                 $"mit Tafel: Tafel {mitTafel.Item1}, Ebene {mitTafel.Item2}; im Spiel: Tafel {ohneTafel.Item1}, Ebene {ohneTafel.Item2}");
         }
         finally
@@ -78,7 +79,7 @@ public static partial class AutoMessung
 
     /// <summary>
     /// Eine frische Spielseite, deren Laden bis zum Ende der Pruefung wartet: die Texte aller sichtbaren Knoepfe und Textzeilen der
-    /// Ebene vor der Auswahl; danach schlaegt das Laden fehl (true = dann ist das X wieder zu sehen).
+    /// Ebene vor der Auswahl; danach schlaegt das Laden fehl (true = dann ist ein Weg hinaus zu sehen, X oder „Spiel verlassen“).
     /// </summary>
     private static async Task<(List<string> Sichtbar, bool XNachFehler)> VorAuswahlAsync(bool alt)
     {
@@ -121,7 +122,7 @@ public static partial class AutoMessung
         {
             // gewollt: das Laden schlaegt fehl
         }
-        var x = seite.XKnopf is { } xKnopf && SichtbarBis(xKnopf, seite);
+        var x = (seite.XKnopf is { } xKnopf && SichtbarBis(xKnopf, seite)) || SichtbarBis(seite.VerlassenKnopf, seite);
         return (sichtbar, x);
     }
 

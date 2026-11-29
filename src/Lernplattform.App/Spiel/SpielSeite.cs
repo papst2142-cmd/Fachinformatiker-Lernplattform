@@ -559,8 +559,8 @@ public sealed partial class SpielSeite : Grid
     }
 
     /// <summary>
-    /// Patch A 1.22.1: laden im Hintergrund; schlaegt das Laden fehl, kommt die Ebene wie bis A 1.22.0 zurueck (mit dem X oben
-    /// rechts bleibt ein Weg aus dem Spiel), sonst bliebe die Seite leer.
+    /// Patch A 1.22.1: laden im Hintergrund; schlaegt das Laden fehl, kommt die Ebene wie bis A 1.22.0 zurueck (mit „Spiel
+    /// verlassen“ bleibt ein Weg aus dem Spiel), sonst bliebe die Seite leer.
     /// </summary>
     private async Task<T> LadenOderEbeneAsync<T>(Func<T> laden)
     {

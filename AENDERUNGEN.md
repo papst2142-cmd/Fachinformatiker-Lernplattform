@@ -5,7 +5,7 @@ Beim Start des Spiels erscheint kein veraltetes Menü mehr.
 
 - Bisher war beim Öffnen des Spiels auf jedem Gerät kurz eine Leiste mit „Einrichten“, „Orte“, „Ich-Sicht“, dem Handy-Knopf und „Spiel verlassen“ zu sehen, dazu oben links die Karte „3D startet …“, bevor die Auswahl der Spielstände kam. Dieses Menü gibt es so im Spiel nicht mehr.
 - Jetzt bleibt der Bildschirm beim Laden ruhig im Hintergrund der gewählten Farbe, bis die Auswahl der Spielstände erscheint. Danach sieht das Spiel genau aus wie bisher.
-- Kann das Spiel ausnahmsweise nicht geladen werden, ist das X oben rechts wie bisher zu sehen, damit du das Spiel verlassen kannst.
+- Kann das Spiel ausnahmsweise nicht geladen werden, ist wie bisher der Knopf „Spiel verlassen“ zu sehen.
 - Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
 
 ## A 1.22.0
