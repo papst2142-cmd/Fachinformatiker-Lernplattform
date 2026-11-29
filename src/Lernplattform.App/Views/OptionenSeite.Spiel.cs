@@ -130,6 +130,29 @@ public sealed partial class OptionenSeite
 
     private readonly Action? _knoepfeAnordnen;
 
+    private readonly List<(Lernplattform.Core.Spiel.KnopfAnordnung.Knopf Art, ToggleSwitch Schalter)> _sticksSchalter = [];
+
+    /// <summary>Start-Test: die zwei Schalter „Stick zum … immer sichtbar“ (leer ohne aufgeklappte Karte oder am PC).</summary>
+    internal IReadOnlyList<(Lernplattform.Core.Spiel.KnopfAnordnung.Knopf Art, ToggleSwitch Schalter)> SticksSchalter => _sticksSchalter;
+
+    /// <summary>Start-Test: wie beim Oeffnen der Seite die Schalter auffrischen.</summary>
+    internal void SticksSchalterAuffrischenFuerTests() => SticksSchalterAuffrischen();
+
+    /// <summary>Schalter der Sticks zeigen, was gilt (beim Oeffnen der Seite: im Anordnen kann sich das geaendert haben).</summary>
+    private void SticksSchalterAuffrischen()
+    {
+        _setzen = true;
+        foreach (var (art, sch) in _sticksSchalter)
+        {
+            var an = Lernplattform.Core.Spiel.KnopfAnordnung.StickSichtbar(art);
+            if (sch.IsChecked != an)
+            {
+                sch.IsChecked = an;
+            }
+        }
+        _setzen = false;
+    }
+
     /// <summary>Start-Test: den Knopf „Knöpfe anordnen“ auch am PC zeigen (null = nur Handy und Tablet).</summary>
     internal static bool? KnoepfeAnordnenFuerTests { get; set; }
 
@@ -138,6 +161,45 @@ public sealed partial class OptionenSeite
 
     private void KnoepfeAnordnenAnhaengen(Panel panel)
     {
+        // Welle A 1.23.0 (Sammelliste 481): je Stick ein Schalter „immer sichtbar“ (gleicher Wert wie Ausblenden im Anordnen)
+        var erster = true;
+        foreach (var (art, name) in new[] { (Lernplattform.Core.Spiel.KnopfAnordnung.Knopf.StickLinks, SpielProbeTexte.StickGehenSichtbar),
+            (Lernplattform.Core.Spiel.KnopfAnordnung.Knopf.StickRechts, SpielProbeTexte.StickDrehenSichtbar) })
+        {
+            var sch = new ToggleSwitch { Content = Schrift.Text(name), IsChecked = Lernplattform.Core.Spiel.KnopfAnordnung.StickSichtbar(art), OnContent = null, OffContent = null };
+            if (erster)
+            {
+                sch.Margin = new Avalonia.Thickness(0, GruppenAbstand, 0, 0);
+                erster = false;
+            }
+            Avalonia.Automation.AutomationProperties.SetName(sch, name);
+            var a0 = art;
+            sch.IsCheckedChanged += (_, _) =>
+            {
+                if (_setzen)
+                {
+                    return;
+                }
+                var an = sch.IsChecked == true;
+                var neu = Lernplattform.Core.Spiel.KnopfAnordnung.Ausgeblendet.Where(k => k != a0).ToHashSet();
+                if (!an)
+                {
+                    neu.Add(a0);
+                }
+                if (Ergebnis(Zustand.Aendere(werte => Lernplattform.Core.Spiel.KnopfAnordnung.AusWert(werte, neu))))
+                {
+                    Lernplattform.Core.Spiel.KnopfAnordnung.Uebernehmen(Zustand.Werte);
+                }
+                else
+                {
+                    // nicht gespeichert: der Schalter zeigt wieder, was gilt (nie still verloren)
+                    SticksSchalterAuffrischen();
+                }
+            };
+            _sticksSchalter.Add((art, sch));
+            panel.Children.Add(sch);
+        }
+        panel.Children.Add(new LernText(SpielProbeTexte.SticksSichtbarSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
         var titel = new LernText(SpielProbeTexte.KnoepfeAnordnen, "Normal", FontWeight.Normal, "Pinsel.text") { Margin = new Avalonia.Thickness(0, GruppenAbstand, 0, 0) };
         var knopf = Schrift.Knopf(SpielProbeTexte.KnoepfeAnordnen);
         knopf.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
@@ -145,7 +207,7 @@ public sealed partial class OptionenSeite
         KnoepfeAnordnenKnopf = knopf;
         panel.Children.Add(titel);
         panel.Children.Add(knopf);
-        panel.Children.Add(new LernText(SpielProbeTexte.KnoepfeAnordnenSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        panel.Children.Add(new LernText(SpielProbeTexte.KnoepfeAnordnenSatzNeu, "Klein", FontWeight.Normal, "Pinsel.muted"));
     }
 
     private readonly List<(Empfindlichkeit Art, Slider Regler, TextBlock Zahl)> _empfindlich = [];

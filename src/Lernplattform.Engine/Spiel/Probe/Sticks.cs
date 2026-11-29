@@ -71,6 +71,19 @@ public sealed class Sticks
         /// </summary>
         public Sperrflaechen Flaechen { get; init; }
 
+        /// <summary>
+        /// Welle A 1.23.0 (Sammelliste 481, Weisung P12-476 Antwort 1a): fest sichtbarer linker Stick (Mitte und Radius in Punkten der
+        /// Flaeche); null = er erscheint wie bis A 1.22.1 unter dem Daumen. Ein Daumen auf seinem Ring (plus <see cref="FestRand"/>)
+        /// greift ihn; daneben setzt in dieser Haelfte kein Stick auf (dort bleibt Antippen).
+        /// </summary>
+        public (double X, double Y, double R)? FestLinks { get; init; }
+
+        /// <summary>Welle A 1.23.0: fest sichtbarer rechter Stick (siehe <see cref="FestLinks"/>).</summary>
+        public (double X, double Y, double R)? FestRechts { get; init; }
+
+        /// <summary>Fester Stick einer Seite (null = keiner).</summary>
+        public (double X, double Y, double R)? Fest(Seite seite) => seite == Seite.Links ? FestLinks : FestRechts;
+
         public bool Gesperrt(double x, double y) =>
             In(Sperre, x, y) || In(SperreLinks, x, y) || In(SperreTelefon, x, y) || Flaechen.Alle.Any(q => In(q, x, y));
 
@@ -205,13 +218,29 @@ public sealed class Sticks
     /// </summary>
     public static Seite? SeiteFuer(double x, double y, Bereich b)
     {
+        // Welle A 1.23.0: zuerst die festen Sticks (ueberall, wo sie stehen; ihr Ring zaehlt, nicht die Haelfte)
+        foreach (var seite in (Seite[])[Seite.Links, Seite.Rechts])
+        {
+            if (b.Fest(seite) is { } f && ((x - f.X) * (x - f.X)) + ((y - f.Y) * (y - f.Y)) <= (f.R + FestRand) * (f.R + FestRand))
+            {
+                return seite;
+            }
+        }
         if (b.Breite < 2 * Radius || b.FreiHoehe < Radius || x < 0 || x > b.Breite || (y > b.Hoehe - b.Unten && !b.NebenLeiste(x, y)) || y < ZoneOben(b)
             || (!Alt.Value && b.Gesperrt(x, y)))
         {
             return null;
         }
-        return x < b.Breite / 2 ? Seite.Links : Seite.Rechts;
+        var haelfte = x < b.Breite / 2 ? Seite.Links : Seite.Rechts;
+        // Welle A 1.23.0: hat diese Haelfte einen festen Stick, entsteht neben ihm keiner (Antippen bleibt, Nico 1a)
+        return b.Fest(haelfte) is not null ? null : haelfte;
     }
+
+    /// <summary>
+    /// Welle A 1.23.0: schmaler Rand um den Ring eines festen Sticks, der noch zum Greifen zaehlt (Punkte). Halb so breit wie der
+    /// Abstand zwischen zwei Knoepfen im Anordnen (8 Punkte): der Rand reicht so nie an die Trefferflaeche eines Knopfs.
+    /// </summary>
+    public const double FestRand = 4;
 
     /// <summary>
     /// Mitte und Radius eines Sticks, der bei (<paramref name="x"/>, <paramref name="y"/>) aufsetzt: so nah wie moeglich an der
@@ -377,8 +406,17 @@ public sealed class Sticks
             return null;
         }
         _kandidaten.Remove(finger);
-        var (mx, my, r) = Lage(k.X, k.Y, k.Seite, k.Bereich);
-        var neu = new Stick(finger, k.Seite, mx, my, r, k.X, k.Y) { DaumenX = x, DaumenY = y };
+        // Welle A 1.23.0: ein fester Stick bleibt an seinem Platz; der Ausschlag zaehlt ab seiner Mitte (der Knopf liegt unter dem Daumen)
+        Stick neu;
+        if (k.Bereich.Fest(k.Seite) is { } f)
+        {
+            neu = new Stick(finger, k.Seite, f.X, f.Y, f.R, f.X, f.Y) { DaumenX = x, DaumenY = y };
+        }
+        else
+        {
+            var (mx, my, r) = Lage(k.X, k.Y, k.Seite, k.Bereich);
+            neu = new Stick(finger, k.Seite, mx, my, r, k.X, k.Y) { DaumenX = x, DaumenY = y };
+        }
         if (k.Seite == Seite.Links)
         {
             Links = neu;
@@ -396,7 +434,11 @@ public sealed class Sticks
     /// <summary>Daumen los: true = es war ein Stick (er verschwindet; nie ein Tipp).</summary>
     public bool Loslassen(long finger)
     {
-        _kandidaten.Remove(finger);
+        // Welle A 1.23.0: ein kurzer Tipp auf einen festen Stick ist kein Antippen (er ist ein Bedienelement); true = kein Tipp
+        if (_kandidaten.Remove(finger, out var k) && k.Bereich.Fest(k.Seite) is not null)
+        {
+            return true;
+        }
         if (Links?.Finger == finger)
         {
             Links = null;

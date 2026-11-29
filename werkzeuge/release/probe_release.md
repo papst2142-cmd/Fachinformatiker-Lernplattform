@@ -1,22 +1,26 @@
-Beim Start des Spiels erscheint kein veraltetes Menü mehr.
+Am Handy und Tablet stehen die beiden Sticks zum Gehen und Drehen jetzt fest unten in den Ecken. Unter „Knöpfe anordnen“ kannst du sie wie die runden Knöpfe verschieben und größer oder kleiner stellen, und jeden Knopf und jeden Stick einzeln ausblenden.
 
-- Bisher war beim Öffnen des Spiels auf jedem Gerät kurz eine Leiste mit „Einrichten“, „Orte“, „Ich-Sicht“, dem Handy-Knopf und „Spiel verlassen“ zu sehen, dazu oben links die Karte „3D startet …“, bevor die Auswahl der Spielstände kam. Dieses Menü gibt es so im Spiel nicht mehr.
-- Dasselbe gilt nach dem Antippen von „Starten“: bis das erste Bild der Stadt zu sehen ist (ohne 3D: bis die Liste der Orte steht), erscheinen keine Knöpfe und keine Kopfzeile mehr. Danach sieht das Spiel genau aus wie bisher.
-- Dauert das Laden länger als einen kurzen Augenblick (0,3 Sekunden), steht in der Mitte ein kleines Ladezeichen mit „Wird geladen …“, statt dass nur eine leere Fläche zu sehen ist. Es ist dasselbe Ladezeichen wie an anderen Stellen der App, passt sich der gewählten Farbe an, wächst mit großer Schrift mit und wird vom Screenreader vorgelesen. Es verschwindet von selbst, sobald die Auswahl der Spielstände oder das Spiel da ist.
-- Kann das Spiel ausnahmsweise nicht geladen werden, ist wie bisher der Knopf „Spiel verlassen“ zu sehen.
-- Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
+- Die Sticks sind von Anfang an zu sehen: links unten der Stick zum Gehen, rechts unten der Stick zum Drehen der Ansicht (in der Ich-Sicht zum Umsehen). Setz den Daumen auf einen Stick und zieh ihn ein Stück; der Ring bleibt an seinem Platz, der Knopf in der Mitte folgt dem Daumen. Beide gehen zugleich.
+- Ein kurzer Tipp neben die Sticks bleibt wie bisher Antippen zum Gehen.
+- Unter Optionen > Steuerung > „Knöpfe anordnen“ sind die Sticks wie die Knöpfe gestrichelt umrandet und tragen ihren Namen („Gehen“, „Drehen“). Du kannst sie überall hinschieben, wo Platz ist (auch beide auf eine Seite), und von 50 bis 150 % groß stellen. Hoch- und Querformat haben weiter je eine eigene Anordnung.
+- Neu ist dort der Knopf „Ausblenden“: tippe einen Knopf oder Stick an und blende ihn aus. Er wird blass, in ihm steht „ausgeblendet“, und ein Satz sagt, was dann fehlt (zum Beispiel „Springen geht am Handy dann nicht.“). Mit „Einblenden“ holst du ihn zurück, mit „Alle einblenden“ alle auf einmal; auch „Standard“ holt alle ausgeblendeten zurück. Ausblenden gilt für Hoch- und Querformat zusammen.
+- Ein ausgeblendeter Stick erscheint wie früher erst unter dem Daumen, wenn du ihn unten in seiner Hälfte aufsetzt. Ein ausgeblendeter Knopf gibt seinen Platz frei.
+- In Optionen > Steuerung gibt es dazu zwei Schalter: „Stick zum Gehen immer sichtbar“ und „Stick zum Drehen immer sichtbar“. Sie bedeuten dasselbe wie „Ausblenden“ unter „Knöpfe anordnen“.
+- Der Hinweis unter „Knöpfe anordnen“ liegt nie mehr über einem Knopf, einem Stick oder der Leiste oben; bei großer Schrift wird er dafür schmaler.
+- Eine früher gespeicherte Anordnung der Knöpfe bleibt gültig; die Sticks stehen dann an ihrem Platz in den Ecken.
+- Am PC ändert sich nichts (dort gibt es weder die runden Knöpfe noch die Sticks). Was im Spiel gezählt wird (Spielzeit, Wege, Aufgaben), bleibt genau gleich. Dein Spielstand und dein Lernstand bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.22.1**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.23.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.22.1-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.22.1-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.22.1-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.22.1-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.23.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.23.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.23.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.23.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
