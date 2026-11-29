@@ -240,7 +240,7 @@ public static class SpielProbeTexte
     /// Welle A 0.96.0 (Sammelliste 385 Welle 2, Weisung P12-309): Satz zu den Sticks in der Karte „Steuerung“ (PC und Handy gleich)
     /// und ihre Namen fuer den Screenreader.
     /// </summary>
-    public const string SticksSatz = "Am Handy und Tablet: Setzt du einen Daumen links unten auf und ziehst ihn ein Stück, erscheint dort ein Stick zum Gehen. Rechts unten erscheint so ein Stick zum Drehen der Ansicht (in der Ich-Sicht zum Umsehen). Beide gehen zugleich und verschwinden beim Loslassen. Ein kurzer Tipp ohne Ziehen bleibt Antippen.";
+    public const string SticksSatz = "Am Handy und Tablet: Links unten steht der Stick zum Gehen, rechts unten der Stick zum Drehen der Ansicht (in der Ich-Sicht zum Umsehen). Setz den Daumen auf einen Stick und zieh ihn ein Stück; beide gehen zugleich. Ein kurzer Tipp daneben bleibt Antippen. Ist ein Stick ausgeblendet, erscheint er wie früher erst unter dem Daumen, wenn du ihn unten in seiner Hälfte aufsetzt.";
 
     /// <summary>
     /// Welle A 0.97.0 (Sammelliste 394, Weisung P12-314, Wortlaut E1): zwei Schalter in der Karte „Steuerung“ (PC und Handy
@@ -434,6 +434,47 @@ public static class SpielProbeTexte
 
     /// <summary>Name des Handlungsknopfs im Bearbeiten-Modus (dort gibt es keine Handlung).</summary>
     public const string KnopfHandlung = "Handlung";
+
+    // ---- Welle A 1.23.0 (Sammelliste 481): Sticks sichtbar, Knoepfe ausblenden ----
+
+    public const string AnordnenAusblenden = "Ausblenden";
+
+    public const string AnordnenEinblenden = "Einblenden";
+
+    public const string AnordnenAlleEinblenden = "Alle einblenden";
+
+    public const string AusgeblendetKurz = "ausgeblendet";
+
+    /// <summary>„ausgeblendet“ in zwei Zeilen (kleine Knoepfe).</summary>
+    public const string AusgeblendetGetrennt = "aus-\ngeblendet";
+
+    public const string StickKurzGehen = "Gehen";
+
+    public const string StickKurzDrehen = "Drehen";
+
+    public const string AusgeblendetHinweis = "{0} ist ausgeblendet. {1}";
+
+    public const string AusFolgeSpringen = "Springen geht am Handy dann nicht.";
+
+    public const string AusFolgeKnien = "Hinknien geht am Handy dann nicht.";
+
+    public const string AusFolgeLiegen = "Hinlegen geht am Handy dann nicht.";
+
+    public const string AusFolgeHandlung = "Türen, Sitzen und Einsteigen gehen am Handy dann nicht. Orte erreichst du weiter über die Liste der Orte.";
+
+    public const string AusFolgeIch = "Die Ich-Sicht geht weiter über die Leiste.";
+
+    public const string AusFolgeTelefon = "Das Spiel-Handy geht weiter über die Leiste.";
+
+    public const string AusFolgeStick = "Er erscheint wie früher unter dem Daumen, sobald du ihn in seiner Hälfte unten aufsetzt.";
+
+    public const string StickGehenSichtbar = "Stick zum Gehen immer sichtbar";
+
+    public const string StickDrehenSichtbar = "Stick zum Drehen immer sichtbar";
+
+    public const string SticksSichtbarSatz = "An: Der Stick steht fest an seinem Platz, du setzt den Daumen auf ihn (Platz und Größe unter „Knöpfe anordnen“). Aus: Er erscheint wie früher erst unter dem Daumen, wenn du ihn unten in seiner Hälfte aufsetzt.";
+
+    public const string KnoepfeAnordnenSatzNeu = "Verschiebe die runden Knöpfe und die Sticks im Spiel, stelle für jeden die Größe ein oder blende ihn aus. Hoch und quer haben je eine eigene Anordnung.";
 
     public const string PlatzFuerStick = "Platz für\nden Stick";
 }

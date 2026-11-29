@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
@@ -45,6 +46,9 @@ public sealed partial class SpielSeite
     private TextBlock? _anordnenProzent;
     private ToggleSwitch? _anordnenRaster;
     private StackPanel? _anordnenPfeile;
+    private Button? _anordnenAusblenden;
+    private Button? _anordnenAlleEin;
+    private WrapPanel? _anordnenRechts;
     private Border? _anordnenHinweis;
     private TextBlock? _anordnenHinweisText;
     private bool _anordnenSetzen;
@@ -172,6 +176,12 @@ public sealed partial class SpielSeite
         public bool Gezogen { get; set; }
 
         public bool SpeichernFehlgeschlagen { get; set; }
+
+        /// <summary>Welle A 1.23.0: ausgeblendete Knoepfe und Sticks dieser Sitzung (gilt hoch und quer zusammen, Nico 5a).</summary>
+        public HashSet<Knopf> Aus { get; } = [.. KnopfAnordnung.Ausgeblendet];
+
+        /// <summary>Wurde in dieser Sitzung aus- oder eingeblendet (dann wird die Liste beim Speichern geschrieben)?</summary>
+        public bool AusGeaendert { get; set; }
     }
 
     /// <summary>Start-Test: aktuelle Lagen im Bearbeiten-Modus (Punkte der Spielflaeche), gewaehlter Knopf und Fehler.</summary>
@@ -232,6 +242,10 @@ public sealed partial class SpielSeite
                     {
                         KnopfAnordnung.Wert(werte, ausrichtung, s.Entwurf.GetValueOrDefault(ausrichtung));
                     }
+                    if (s.AusGeaendert)
+                    {
+                        KnopfAnordnung.AusWert(werte, s.Aus);
+                    }
                 }))
             {
                 // nicht gespeichert (Datei gesperrt, nur Anzeige): nichts geht still verloren, der Modus bleibt offen
@@ -263,7 +277,7 @@ public sealed partial class SpielSeite
         {
             return null;
         }
-        return KnopfAnordnung.Alle.ToDictionary(k => k, k => KnopfAnordnung.Merken(s.Lagen[k], s.Bereich, s.Sicher));
+        return s.Lagen.Keys.ToDictionary(k => k, k => KnopfAnordnung.Merken(s.Lagen[k], s.Bereich, s.Sicher));
     }
 
     /// <summary>„Standard“: nach einer Rueckfrage alle Knoepfe dieser Ausrichtung zurueck (Lage und Groesse).</summary>
@@ -294,6 +308,12 @@ public sealed partial class SpielSeite
         s.Lagen = KnopfAnordnung.Standard(s.Bereich);
         s.Entwurf[s.Ausrichtung] = null;
         s.Geaendert.Add(s.Ausrichtung);
+        // Nico 5a: „Standard“ holt auch alle ausgeblendeten zurueck
+        if (s.Aus.Count > 0)
+        {
+            s.Aus.Clear();
+            s.AusGeaendert = true;
+        }
         s.Gewaehlt = null;
         s.Rot = null;
         s.Fehler = KnopfAnordnung.Fehler.Keiner;
@@ -327,9 +347,11 @@ public sealed partial class SpielSeite
         {
             var t = KnopfAnordnung.Treffer(KnopfAnordnung.Durchmesser(k, s.Bereich, platz.Prozent)) / 2;
             var weg = Math.Sqrt(((p.X - platz.X) * (p.X - platz.X)) + ((p.Y - platz.Y) * (p.Y - platz.Y)));
-            if (weg <= t && weg < bester)
+            // Welle A 1.23.0: ein ausgeblendeter Knopf gibt seinen Platz frei; liegt dort ein sichtbarer, gewinnt der sichtbare
+            var wert = weg + (s.Aus.Contains(k) ? 10_000 : 0);
+            if (weg <= t && wert < bester)
             {
-                bester = weg;
+                bester = wert;
                 treffer = k;
             }
         }
@@ -364,7 +386,7 @@ public sealed partial class SpielSeite
         {
             wunsch = KnopfAnordnung.Einrasten(wunsch);
         }
-        s.Fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, wunsch, s.Bereich, s.Sicher);
+        s.Fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, wunsch, s.Bereich, s.Sicher, aus: AusOhne(s, k));
         s.Lagen[k] = wunsch;
         s.Rot = s.Fehler == KnopfAnordnung.Fehler.Keiner ? null : k;
         if (s.Fehler == KnopfAnordnung.Fehler.Keiner)
@@ -407,7 +429,7 @@ public sealed partial class SpielSeite
             return false;
         }
         var neu = s.Lagen[k] with { Prozent = KnopfAnordnung.GroesseBegrenzen(prozent) };
-        var fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher);
+        var fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher, aus: AusOhne(s, k));
         if (fehler == KnopfAnordnung.Fehler.Aussen)
         {
             var t = KnopfAnordnung.Treffer(KnopfAnordnung.Durchmesser(k, s.Bereich, neu.Prozent)) / 2;
@@ -415,7 +437,7 @@ public sealed partial class SpielSeite
             if (x2 - x1 >= 2 * t && y2 - y1 >= 2 * t)
             {
                 neu = neu with { X = Math.Clamp(neu.X, x1 + t, x2 - t), Y = Math.Clamp(neu.Y, y1 + t, y2 - t) };
-                fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher);
+                fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher, aus: AusOhne(s, k));
             }
         }
         if (fehler != KnopfAnordnung.Fehler.Keiner)
@@ -445,7 +467,7 @@ public sealed partial class SpielSeite
         {
             neu = KnopfAnordnung.Einrasten(neu);
         }
-        var fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher);
+        var fehler = KnopfAnordnung.PruefenEiner(s.Lagen, k, neu, s.Bereich, s.Sicher, aus: AusOhne(s, k));
         if (fehler != KnopfAnordnung.Fehler.Keiner)
         {
             s.Rot = k;
@@ -481,6 +503,99 @@ public sealed partial class SpielSeite
         AnordnenLegen();
         return ok;
     }
+
+    /// <summary>
+    /// Ausgeblendete dieser Sitzung ohne <paramref name="k"/>: ein ausgeblendeter Knopf, den man zieht oder groesser macht, wird
+    /// wie ein sichtbarer geprueft (er soll beim Einblenden passen); die anderen ausgeblendeten geben ihren Platz frei.
+    /// </summary>
+    private static HashSet<Knopf> AusOhne(Anordnung s, Knopf k) => [.. s.Aus.Where(a => a != k)];
+
+    /// <summary>
+    /// Welle A 1.23.0: gewaehlten Knopf oder Stick aus- oder einblenden (gilt hoch und quer, gespeichert mit „Fertig“). Beim
+    /// Einblenden rueckt er an die naechste freie Stelle, wenn sein Platz inzwischen belegt ist (E1 P12-300); gibt es keine, bleibt
+    /// er ausgeblendet und wird rot. true = umgeschaltet.
+    /// </summary>
+    public bool AnordnenAusblendenUmschalten()
+    {
+        if (_anordnen is not { Gewaehlt: { } k } s)
+        {
+            return false;
+        }
+        if (!s.Aus.Contains(k))
+        {
+            s.Aus.Add(k);
+        }
+        else if (!Einblenden(s, k))
+        {
+            s.Rot = k;
+            s.RotFehler = KnopfAnordnung.Fehler.Ueberlappt;
+            AnordnenLegen();
+            return false;
+        }
+        s.AusGeaendert = true;
+        s.Rot = null;
+        AnordnenLegen();
+        return true;
+    }
+
+    /// <summary>„Alle einblenden“: jeden ausgeblendeten zurueck (an die naechste freie Stelle); false = mindestens einer passte nicht.</summary>
+    public bool AnordnenAlleEinblenden()
+    {
+        if (_anordnen is not { } s)
+        {
+            return false;
+        }
+        var alle = true;
+        foreach (var k in KnopfAnordnung.MitSticks.Where(s.Aus.Contains).ToList())
+        {
+            if (Einblenden(s, k))
+            {
+                s.AusGeaendert = true;
+            }
+            else
+            {
+                alle = false;
+                s.Rot = k;
+                s.RotFehler = KnopfAnordnung.Fehler.Ueberlappt;
+            }
+        }
+        if (alle)
+        {
+            s.Rot = null;
+        }
+        AnordnenLegen();
+        return alle;
+    }
+
+    /// <summary>Einen ausgeblendeten Knopf einblenden: an seinem Platz oder dem naechsten freien (mit Platz fuer die Sticks).</summary>
+    private static bool Einblenden(Anordnung s, Knopf k)
+    {
+        if (!s.Lagen.TryGetValue(k, out var platz))
+        {
+            s.Aus.Remove(k);
+            return true;
+        }
+        var ohne = AusOhne(s, k);
+        if (KnopfAnordnung.NaechsteErlaubte(s.Lagen, k, platz, s.Bereich, s.Sicher, ohneStick: false, aus: ohne) is not { } neu)
+        {
+            return false;
+        }
+        s.Lagen[k] = neu;
+        s.Aus.Remove(k);
+        s.Geaendert.Add(s.Ausrichtung);
+        return true;
+    }
+
+    private static string AusFolge(Knopf k) => k switch
+    {
+        Knopf.Springen => SpielProbeTexte.AusFolgeSpringen,
+        Knopf.Knien => SpielProbeTexte.AusFolgeKnien,
+        Knopf.Liegen => SpielProbeTexte.AusFolgeLiegen,
+        Knopf.Handlung => SpielProbeTexte.AusFolgeHandlung,
+        Knopf.Ich => SpielProbeTexte.AusFolgeIch,
+        Knopf.Telefon => SpielProbeTexte.AusFolgeTelefon,
+        _ => SpielProbeTexte.AusFolgeStick,
+    };
 
     // ---------------------------------------------------------------- Aufbau
 
@@ -615,6 +730,13 @@ public sealed partial class SpielSeite
             pfeil.Click += (_, _) => AnordnenSchritt(dx, dy);
             _anordnenPfeile.Children.Add(pfeil);
         }
+        // Welle A 1.23.0 (Sammelliste 481): gewaehlten Knopf aus- oder einblenden, alle wieder einblenden
+        _anordnenAusblenden = KleinerKnopf(SpielProbeTexte.AnordnenAusblenden, false);
+        _anordnenAusblenden.IsVisible = false;
+        _anordnenAusblenden.Click += (_, _) => AnordnenAusblendenUmschalten();
+        _anordnenAlleEin = KleinerKnopf(SpielProbeTexte.AnordnenAlleEinblenden, false);
+        _anordnenAlleEin.IsVisible = false;
+        _anordnenAlleEin.Click += (_, _) => AnordnenAlleEinblenden();
         var standard = KleinerKnopf(SpielProbeTexte.AnordnenStandard, false);
         standard.Click += (_, _) => _ = AnordnenStandardAsync();
         var abbrechen = KleinerKnopf(SpielProbeTexte.AnordnenAbbrechen, false);
@@ -628,12 +750,16 @@ public sealed partial class SpielSeite
         links.Children.Add(_anordnenProzent);
         links.Children.Add(_anordnenRaster);
         links.Children.Add(_anordnenPfeile);
+        links.Children.Add(_anordnenAusblenden);
+        links.Children.Add(_anordnenAlleEin);
         var rechts = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 4, VerticalAlignment = VerticalAlignment.Center };
         rechts.Children.Add(standard);
         rechts.Children.Add(abbrechen);
         rechts.Children.Add(fertig);
         var zeile = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(rechts, Dock.Right);
+        rechts.HorizontalAlignment = HorizontalAlignment.Right;
+        _anordnenRechts = rechts;
         zeile.Children.Add(rechts);
         zeile.Children.Add(links);
         var leiste = new Border
@@ -695,7 +821,7 @@ public sealed partial class SpielSeite
         s.Bereich = b;
         s.Sicher = sicher;
         var schluessel = string.Join(";", s.Lagen.Select(e => $"{e.Key}:{e.Value.X:0.##},{e.Value.Y:0.##},{e.Value.Prozent}"))
-            + $"|{b}|{sicher}|{s.Gewaehlt}|{s.Fehler}|{s.Rot}|{s.RotFehler}|{KnopfAnordnung.RasterAn}|{s.SpeichernFehlgeschlagen}|{Bounds.Width}x{Bounds.Height}|{Schrift.Faktor}|{f0}";
+            + $"|{string.Join(",", s.Aus)}|{AusTextAltFuerTests}|{HinweisAltFuerTests}|{_anordnenLeiste.Bounds.Height:0.#}|{b}|{sicher}|{s.Gewaehlt}|{s.Fehler}|{s.Rot}|{s.RotFehler}|{KnopfAnordnung.RasterAn}|{s.SpeichernFehlgeschlagen}|{Bounds.Width}x{Bounds.Height}|{Schrift.Faktor}|{f0}";
         if (schluessel == _anordnenSchluessel)
         {
             return;
@@ -709,6 +835,8 @@ public sealed partial class SpielSeite
             [Knopf.Handlung] = SpielProbeTexte.KnopfHandlung,
             [Knopf.Ich] = SpielProbeTexte.IchSichtKnopf,
             [Knopf.Telefon] = SpielProbeTexte.KnopfTelefon,
+            [Knopf.StickLinks] = SpielProbeTexte.StickGehen,
+            [Knopf.StickRechts] = SpielProbeTexte.StickDrehen,
         };
         // Knoepfe; der gewaehlte (gezogene, rote) liegt obenauf, ueber allen anderen Knoepfen, Leiste und Hinweis (A10)
         var oben = AnordnenOben;
@@ -720,6 +848,11 @@ public sealed partial class SpielSeite
                 continue;
             }
             knopf.IsVisible = true;
+            var opa = s.Aus.Contains(k) ? 0.35 : 1.0;
+            if (Math.Abs(knopf.Opacity - opa) > 1e-9)
+            {
+                knopf.Opacity = opa;
+            }
             var z = k == oben ? 20 : 0;
             if (knopf.ZIndex != z)
             {
@@ -750,6 +883,12 @@ public sealed partial class SpielSeite
             _anordnenProzent!.Text = s.Gewaehlt is { } gp ? KnopfAnordnung.ProzentText(s.Lagen[gp].Prozent) : "–";
             _anordnenRaster!.IsChecked = KnopfAnordnung.RasterAn;
             _anordnenPfeile!.IsVisible = gewaehlt is not null;
+            _anordnenAusblenden!.IsVisible = gewaehlt is not null;
+            if (s.Gewaehlt is { } ga && _anordnenAusblenden.Content is TextBlock at)
+            {
+                at.Text = s.Aus.Contains(ga) ? SpielProbeTexte.AnordnenEinblenden : SpielProbeTexte.AnordnenAusblenden;
+            }
+            _anordnenAlleEin!.IsVisible = s.Aus.Count > 0;
             if (gewaehlt is not null)
             {
                 var namenPfeile = new[] { SpielProbeTexte.AnordnenLinks, SpielProbeTexte.AnordnenRechts, SpielProbeTexte.AnordnenOben, SpielProbeTexte.AnordnenUnten };
@@ -764,9 +903,20 @@ public sealed partial class SpielSeite
             _anordnenSetzen = false;
         }
         var breite = Math.Max(0, Bounds.Width - sicher.L - sicher.R - 16);
+        // Welle A 1.23.0: bleibt links neben Standard/Abbrechen/Fertig zu wenig Platz (Handy hoch; „Alle einblenden“ wuerde mitten
+        // im Wort getrennt), stehen diese drei Knoepfe oben in eigener Zeile (nur bei einer Aenderung setzen)
+        if (_anordnenRechts is { } rechtsTeil)
+        {
+            rechtsTeil.Measure(new Size(breite, double.PositiveInfinity));
+            var dock = breite - 24 - rechtsTeil.DesiredSize.Width < 220 ? Dock.Top : Dock.Right;
+            if (DockPanel.GetDock(rechtsTeil) != dock)
+            {
+                DockPanel.SetDock(rechtsTeil, dock);
+            }
+        }
         _anordnenLeiste.Width = breite;
         _anordnenLeiste.Measure(new Size(breite, double.PositiveInfinity));
-        var leisteHoehe = _anordnenLeiste.DesiredSize.Height;
+        var leisteHoehe = Math.Max(_anordnenLeiste.DesiredSize.Height, _anordnenLeiste.Bounds.Height);
         Canvas.SetLeft(_anordnenLeiste, sicher.L + 8);
         Canvas.SetTop(_anordnenLeiste, sicher.O + 8);
         _anordnenLeiste.Arrange(new Rect(sicher.L + 8, sicher.O + 8, breite, leisteHoehe));
@@ -774,42 +924,192 @@ public sealed partial class SpielSeite
         _anordnenHinweisText!.Text = s.SpeichernFehlgeschlagen ? ProjektTexte.SpeichernFehlgeschlagen
             : s.Fehler != KnopfAnordnung.Fehler.Keiner ? FehlerText(s.Fehler) + (s.Finger is not null ? SpielProbeTexte.AnordnenZurueck : "")
             : s.Rot is not null && s.RotFehler != KnopfAnordnung.Fehler.Keiner ? FehlerText(s.RotFehler)
+            : s.Gewaehlt is { } ag && s.Aus.Contains(ag) ? string.Format(CultureInfo.InvariantCulture, SpielProbeTexte.AusgeblendetHinweis, namen[ag], AusFolge(ag))
             : KnopfAnordnung.RasterAn ? SpielProbeTexte.AnordnenHinweisRaster : SpielProbeTexte.AnordnenHinweis;
         // das Canvas misst seine Kinder ohne Grenze: die Breite darum ueber MaxWidth begrenzen (sonst ragt ein langer Hinweis
         // am Handy hoch ueber den Rand; nur bei Aenderung setzen, damit das Layout zur Ruhe kommt)
         var hinweisMax = Math.Max(0, Math.Min(560, Bounds.Width - 32));
-        if (Math.Abs(_anordnenHinweis!.MaxWidth - hinweisMax) > 1e-9)
-        {
-            _anordnenHinweis.MaxWidth = hinweisMax;
-        }
-        _anordnenHinweis.Measure(new Size(hinweisMax, double.PositiveInfinity));
-        var hs = _anordnenHinweis.DesiredSize;
+        // (die Breite setzt unten die Suche nach einer freien Stelle; die Gegenprobe nimmt immer die volle Breite)
+        var hs = default(Size);
         var sticks = new List<(double X, double Y, double R)>();
         foreach (var seite in new[] { Sticks.Seite.Links, Sticks.Seite.Rechts })
         {
-            if (KnopfAnordnung.StickStelle(s.Lagen, b, seite) is { } m)
+            if (!KnopfAnordnung.StickSichtbar(seite == Sticks.Seite.Links ? Knopf.StickLinks : Knopf.StickRechts, s.Aus)
+                && !s.Lagen.ContainsKey(seite == Sticks.Seite.Links ? Knopf.StickLinks : Knopf.StickRechts)
+                && KnopfAnordnung.StickStelle(s.Lagen, b, seite) is { } m)
             {
                 sticks.Add(m);
             }
         }
-        // der Hinweis verdeckt nie den Text „Platz fuer den Stick“ (Weisung P12-378): naechste freie Hoehe zur Wunschhoehe
+        // Welle A 1.23.0 (Weisung P12-476 Z1): „ausgeblendet“ steht innen im Knopf bzw. im Ring, der Name des Sticks auch
+        var texte = new List<(Knopf Knopf, AnordnenBild.Text Text)>();
+        foreach (var (k, p) in s.Lagen)
+        {
+            var d = KnopfAnordnung.Durchmesser(k, b, p.Prozent);
+            var aus = s.Aus.Contains(k);
+            if (KnopfAnordnung.IstStick(k))
+            {
+                var name = k == Knopf.StickLinks ? SpielProbeTexte.StickKurzGehen : SpielProbeTexte.StickKurzDrehen;
+                string[] varianten = aus
+                    ? [name + "\n" + SpielProbeTexte.AusgeblendetKurz, name + "\n" + SpielProbeTexte.AusgeblendetGetrennt]
+                    : [name];
+                texte.Add((k, AusTextAltFuerTests && aus
+                    ? AnordnenBild.TextUnter(varianten[0], p.X, p.Y + (d * 0.225) + 4)
+                    : AnordnenBild.TextImKreis(varianten, p.X, p.Y, d / 2, [p.Y + (d * 0.225) + 4, p.Y])));
+            }
+            else if (aus)
+            {
+                texte.Add((k, AusTextAltFuerTests
+                    ? AnordnenBild.TextUnter(SpielProbeTexte.AusgeblendetKurz, p.X, p.Y + (d / 2) + 12)
+                    : AnordnenBild.TextImKreis([SpielProbeTexte.AusgeblendetKurz, SpielProbeTexte.AusgeblendetGetrennt], p.X, p.Y, KnopfAnordnung.Treffer(d) / 2, [p.Y])));
+            }
+        }
+        _anordnenTexte = [.. texte.Select(t => (t.Knopf, t.Text.Rahmen.Translate(new Vector(f0.X, f0.Y))))];
+        _anordnenTexteRoh = [.. texte.Select(t => t.Text)];
+        // Welle A 1.23.0 (Weisung P12-476 Z2): der Hinweis liegt nie ueber einem Knopf oder Stick (Ring mit Rand), nie ueber dem
+        // Text „Platz fuer den Stick“ (Weisung P12-378) und nie ueber der Leiste: naechste freie Stelle zur Wunschstelle
         _anordnenStickTexte = [.. sticks.Select(m => AnordnenBild.StickText(f0, m.X, m.Y).Inflate(4))];
+        var hindernisse = new List<Rect>(_anordnenStickTexte);
+        foreach (var (k, p) in s.Lagen)
+        {
+            var rand = (KnopfAnordnung.Treffer(KnopfAnordnung.Durchmesser(k, b, p.Prozent)) / 2) + 9;
+            hindernisse.Add(new Rect(f0.X + p.X - rand, f0.Y + p.Y - rand, 2 * rand, 2 * rand));
+        }
+        hindernisse.AddRange(_anordnenTexte.Select(t => t.Rahmen.Inflate(2)));
         var hyOben = sicher.O + 8 + leisteHoehe + 8;
-        var hyWunsch = Math.Max(hyOben, (Bounds.Height * (s.Fehler != KnopfAnordnung.Fehler.Keiner ? 0.42 : 0.36)) - (hs.Height / 2));
-        var hx = (Bounds.Width - hs.Width) / 2;
-        var hy = KnopfAnordnung.HinweisOben(hyWunsch, hyOben, Bounds.Height - sicher.U - 4, hx, hs.Width, hs.Height,
-            [.. _anordnenStickTexte.Select(t => (t.X, t.Y, t.Width, t.Height))]);
+        double Wunsch(Size groesse) => Math.Max(hyOben, (Bounds.Height * (s.Fehler != KnopfAnordnung.Fehler.Keiner ? 0.42 : 0.36)) - (groesse.Height / 2));
+        double hx;
+        double hy;
+        if (HinweisAltFuerTests)
+        {
+            if (Math.Abs(_anordnenHinweis!.MaxWidth - hinweisMax) > 1e-9)
+            {
+                _anordnenHinweis.MaxWidth = hinweisMax;
+            }
+            _anordnenHinweis.Measure(new Size(hinweisMax, double.PositiveInfinity));
+            hs = _anordnenHinweis.DesiredSize;
+            hx = (Bounds.Width - hs.Width) / 2;
+            // Gegenprobe: wie bis A 1.22.1 (nur die Texte „Platz fuer den Stick“ werden gemieden, nur senkrecht)
+            hy = KnopfAnordnung.HinweisOben(Wunsch(hs), hyOben, Bounds.Height - sicher.U - 4, hx, hs.Width, hs.Height,
+                [.. _anordnenStickTexte.Select(t => (t.X, t.Y, t.Width, t.Height))]);
+        }
+        else
+        {
+            // passt er in voller Breite nirgends daneben (grosse Schrift, Handy quer), wird er schmaler und dafuer hoeher. Die Breite
+            // wird geschaetzt (Textlayout wie der Hinweis) und MaxWidth je Durchgang nur einmal gesetzt (Lehre A 1.9.0: zwei Breiten
+            // nacheinander hielten das Layout endlos in Bewegung)
+            IReadOnlyList<(double X, double Y, double W, double H)> frei = [.. hindernisse.Select(t => (t.X, t.Y, t.Width, t.Height))];
+            var tb = _anordnenHinweisText!;
+            Size Schaetzen(double w)
+            {
+                using var tl = new TextLayout(tb.Text ?? "", new Typeface(tb.FontFamily, tb.FontStyle, tb.FontWeight), tb.FontSize, null,
+                    TextAlignment.Center, TextWrapping.Wrap, maxWidth: Math.Max(1, w - 28));
+                return new Size(Math.Min(w, Math.Ceiling(tl.Width) + 28), Math.Ceiling(tl.Height) + 12);
+            }
+            var hinweisBreite = hinweisMax;
+            foreach (var anteil in new[] { 1.0, 0.8, 0.65, 0.5, 0.4 })
+            {
+                var w = Math.Max(Math.Min(200, hinweisMax), hinweisMax * anteil);
+                var g = Schaetzen(w);
+                var (x, y) = KnopfAnordnung.HinweisStelle((Bounds.Width - g.Width) / 2, Wunsch(g), sicher.L + 8, hyOben, Bounds.Width - sicher.R - 8,
+                    Bounds.Height - sicher.U - 4, g.Width, g.Height, frei);
+                if (KnopfAnordnung.HinweisFrei(x, y, g.Width, g.Height, frei))
+                {
+                    hinweisBreite = w;
+                    break;
+                }
+            }
+            if (Math.Abs(_anordnenHinweis!.MaxWidth - hinweisBreite) > 1e-9)
+            {
+                _anordnenHinweis.MaxWidth = hinweisBreite;
+            }
+            // hat sich der Text geaendert, ist nur der Text ungueltig, der Rahmen noch nicht: ohne das gaebe Measure die alte Groesse
+            // zurueck (der Hinweis stand dann mit der neuen Groesse an der Stelle fuer die alte, Fund Start-Test A 1.23.0)
+            if (!_anordnenHinweisText!.IsMeasureValid)
+            {
+                _anordnenHinweis.InvalidateMeasure();
+            }
+            _anordnenHinweis.Measure(new Size(hinweisBreite, double.PositiveInfinity));
+            hs = _anordnenHinweis.DesiredSize;
+            (hx, hy) = KnopfAnordnung.HinweisStelle((Bounds.Width - hs.Width) / 2, Wunsch(hs), sicher.L + 8, hyOben, Bounds.Width - sicher.R - 8,
+                Bounds.Height - sicher.U - 4, hs.Width, hs.Height, frei);
+        }
         Canvas.SetLeft(_anordnenHinweis, hx);
         Canvas.SetTop(_anordnenHinweis, hy);
         _anordnenHinweis.Arrange(new Rect(hx, hy, hs.Width, hs.Height));
+        _anordnenHinweisStelle = new Rect(hx, hy, hs.Width, hs.Height);
         // Bild darunter: Abdunkeln, Raster, gesperrte Flaechen, Platz fuer die Sticks, Ringe, Hilfslinien
         var (hx0, hy0) = s.Finger is not null && s.Gewaehlt is { } hk && KnopfAnordnung.RasterAn ? KnopfAnordnung.Hilfslinien(s.Lagen, hk) : (null, null);
         var ringe = s.Lagen.Select(e => (e.Key, Ring: (e.Value.X, e.Value.Y, KnopfAnordnung.Durchmesser(e.Key, b, e.Value.Prozent),
             e.Key == s.Rot ? AnordnenBild.Ring.Rot : e.Key == s.Gewaehlt ? AnordnenBild.Ring.Gewaehlt : AnordnenBild.Ring.Normal))).ToList();
+        var joy = s.Lagen.Where(e => KnopfAnordnung.IstStick(e.Key)).Select(e => (e.Value.X, e.Value.Y, KnopfAnordnung.Durchmesser(e.Key, b, e.Value.Prozent),
+            s.Aus.Contains(e.Key))).ToList();
         _anordnenBild.Setzen(new AnordnenBild.Stand(f0, b, KnopfAnordnung.RasterAn,
-            [.. ringe.Where(e => e.Key != oben).Select(e => e.Ring)], sticks, hx0, hy0));
-        _anordnenRingOben!.Setzen(new AnordnenBild.Stand(f0, b, false, [.. ringe.Where(e => e.Key == oben).Select(e => e.Ring)], [], null, null));
+            [.. ringe.Where(e => e.Key != oben).Select(e => e.Ring)], sticks, hx0, hy0) { Joysticks = joy });
+        // die Texte liegen ueber den (blassen) Knoepfen, darum in der obersten Ebene
+        _anordnenRingOben!.Setzen(new AnordnenBild.Stand(f0, b, false, [.. ringe.Where(e => e.Key == oben).Select(e => e.Ring)], [], null, null)
+        {
+            Texte = [.. texte.Select(t => t.Text)],
+        });
     }
+
+    /// <summary>Gegenprobe Z1 (nur Start-Test): „ausgeblendet“ wie im Entwurf unter dem Knopf bzw. unter dem Knopf des Sticks.</summary>
+    internal bool AusTextAltFuerTests
+    {
+        get => _ausTextAlt;
+        set
+        {
+            _ausTextAlt = value;
+            _anordnenSchluessel = "";
+            AnordnenLegen();
+        }
+    }
+
+    private bool _ausTextAlt;
+
+    /// <summary>Gegenprobe Z2 (nur Start-Test): der Hinweis meidet wie bis A 1.22.1 nur die Texte „Platz fuer den Stick“.</summary>
+    internal bool HinweisAltFuerTests
+    {
+        get => _hinweisAlt;
+        set
+        {
+            _hinweisAlt = value;
+            _anordnenSchluessel = "";
+            AnordnenLegen();
+        }
+    }
+
+    private bool _hinweisAlt;
+
+    private List<(Knopf Knopf, Rect Rahmen)> _anordnenTexte = [];
+
+    private Rect _anordnenHinweisStelle;
+
+    private IReadOnlyList<AnordnenBild.Text> _anordnenTexteRoh = [];
+
+    /// <summary>Start-Test Z1 (Bildpunkte): die Texte im Anordnen, wie sie gezeichnet werden (Punkte der Spielflaeche).</summary>
+    internal IReadOnlyList<AnordnenBild.Text> AnordnenTexteRohFuerTests => _anordnenTexteRoh;
+
+    /// <summary>
+    /// Start-Test Z1/Z2: Texte in den Knoepfen (Rahmen in Seitenpunkten), Ringe aller Knoepfe und Sticks (Mitte, Radius in
+    /// Seitenpunkten, ausgeblendet ja/nein) und die Stelle des Hinweises.
+    /// </summary>
+    internal (IReadOnlyList<(Knopf Knopf, Rect Rahmen)> Texte, IReadOnlyList<(Knopf Knopf, Point Mitte, double Radius, bool Aus)> Ringe, Rect Hinweis)? AnordnenTexteFuerTests
+    {
+        get
+        {
+            if (_anordnen is not { } s || Flaeche.TranslatePoint(default, this) is not { } f0)
+            {
+                return null;
+            }
+            var b = s.Bereich;
+            return (_anordnenTexte, [.. s.Lagen.Select(e => (e.Key, new Point(f0.X + e.Value.X, f0.Y + e.Value.Y),
+                KnopfAnordnung.Durchmesser(e.Key, b, e.Value.Prozent) / 2, s.Aus.Contains(e.Key)))], _anordnenHinweisStelle);
+        }
+    }
+
+    /// <summary>Start-Test: ist „Alle einblenden“ zu sehen?</summary>
+    internal bool AnordnenAlleEinblendenSichtbar => _anordnenAlleEin is { IsVisible: true };
 
     /// <summary>Knopf, der obenauf liegt (A10): der rote, sonst der gewaehlte (auch beim Ziehen); null = keiner.</summary>
     internal Knopf? AnordnenOben => _anordnen is { } s ? s.Rot ?? s.Gewaehlt : null;
@@ -827,12 +1127,61 @@ public sealed partial class SpielSeite
     };
 
     /// <summary>Gezeichnete Teile des Bearbeiten-Modus (nur Anzeige, nicht antippbar).</summary>
-    private sealed class AnordnenBild : Control
+    internal sealed class AnordnenBild : Control
     {
         public enum Ring { Normal, Gewaehlt, Rot }
 
         public sealed record Stand(Point F0, Sticks.Bereich B, bool Raster, List<(double X, double Y, double D, Ring Ring)> Knoepfe,
-            List<(double X, double Y, double R)> Sticks, double? LinieX, double? LinieY);
+            List<(double X, double Y, double R)> Sticks, double? LinieX, double? LinieY)
+        {
+            public List<(double X, double Y, double D, bool Aus)> Joysticks { get; init; } = [];
+
+            /// <summary>Texte in den Knoepfen und Sticks (Name, „ausgeblendet“), Punkte der Spielflaeche.</summary>
+            public List<Text> Texte { get; init; } = [];
+        }
+
+        /// <summary>Ein Text auf einer dunklen Pille: Inhalt, Schriftgroesse und Rahmen der Pille (Punkte der Spielflaeche).</summary>
+        public readonly record struct Text(string Inhalt, double Groesse, Rect Rahmen);
+
+        private static FormattedText Format(string inhalt, double groesse) => new(inhalt, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            Typeface.Default, groesse, new SolidColorBrush(Color.FromArgb(235, 255, 255, 255))) { TextAlignment = TextAlignment.Center };
+
+        private static Rect Pille(FormattedText ft, double x, double obenY) => new(x - (ft.Width / 2) - 2, obenY, ft.Width + 4, ft.Height);
+
+        /// <summary>
+        /// Text ganz in einen Kreis (Mitte x, y, Radius r) legen (Weisung P12-476 Z1): je Wunschmitte (senkrecht) und Schriftgroesse
+        /// von 11 abwaerts bis 5 die erste Fassung, deren Pille mit allen vier Ecken im Kreis liegt; sonst die kleinste. Bei einem
+        /// Knopf ist der Kreis seine Trefferflaeche (mindestens 40 Punkte, so gross wie der Knopf im Anordnen).
+        /// </summary>
+        public static Text TextImKreis(IReadOnlyList<string> varianten, double x, double y, double r, IReadOnlyList<double> mitten)
+        {
+            bool Innen(Rect q) => new[] { q.TopLeft, q.TopRight, q.BottomLeft, q.BottomRight }
+                .All(e => ((e.X - x) * (e.X - x)) + ((e.Y - y) * (e.Y - y)) <= (r - 1) * (r - 1));
+            for (var groesse = 11.0; groesse >= 5 - 1e-9; groesse -= 0.5)
+            {
+                foreach (var my in mitten)
+                {
+                    foreach (var v in varianten)
+                    {
+                        var ft = Format(v, groesse);
+                        var q = Pille(ft, x, my - (ft.Height / 2));
+                        if (Innen(q))
+                        {
+                            return new Text(v, groesse, q);
+                        }
+                    }
+                }
+            }
+            var klein = Format(varianten[^1], 5);
+            return new Text(varianten[^1], 5, Pille(klein, x, y - (klein.Height / 2)));
+        }
+
+        /// <summary>Gegenprobe Z1: Text wie im Entwurf mit der Oberkante bei <paramref name="obenY"/> (Groesse 11).</summary>
+        public static Text TextUnter(string inhalt, double x, double obenY)
+        {
+            var ft = Format(inhalt, 11);
+            return new Text(inhalt, 11, Pille(ft, x, obenY));
+        }
 
         private Stand? _stand;
 
@@ -900,6 +1249,11 @@ public sealed partial class SpielSeite
                     var text = StickFormat();
                     dc.DrawText(text, new Point(x - (text.Width / 2) + (text.WidthIncludingTrailingWhitespace / 2), y - (text.Height / 2)));
                 }
+                // Welle A 1.23.0: feste Sticks wie im Spiel (Ring und Knopf), ausgeblendet blass
+                if (!NurRing)
+                {
+                    SticksZeichnen(dc, s.Joysticks);
+                }
                 var linie = new Pen(new SolidColorBrush(Color.FromRgb(120, 230, 245)), 3, new DashStyle([2.5, 2.5], 0));
                 if (s.LinieX is { } lx)
                 {
@@ -938,6 +1292,47 @@ public sealed partial class SpielSeite
                             break;
                     }
                 }
+                TexteZeichnen(dc, s.Texte);
+            }
+        }
+
+        private static void SticksZeichnen(DrawingContext dc, List<(double X, double Y, double D, bool Aus)> joy)
+        {
+            var app = Application.Current;
+            Color Farbe(string n, Color ersatz) => app?.TryFindResource(n, app.ActualThemeVariant, out var v) == true && v is ISolidColorBrush b ? b.Color : ersatz;
+            var text = Farbe("Pinsel.text", Colors.White);
+            var karte = Farbe("Pinsel.card", Colors.Black);
+            var akzent = Farbe("Pinsel.accent", Colors.DeepSkyBlue);
+            foreach (var (x, y, d, istAus) in joy)
+            {
+                var r = d / 2;
+                var m = new Point(x, y);
+                using (dc.PushOpacity(istAus ? 0.35 : 0.75))
+                {
+                    dc.DrawEllipse(new SolidColorBrush(karte), new Pen(new SolidColorBrush(text), 3), m, r, r);
+                    dc.DrawEllipse(new SolidColorBrush(akzent), new Pen(new SolidColorBrush(text), 2), m, r * 0.45, r * 0.45);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Texte auf ihren Pillen zeichnen. Der Text wird in der Breite der Pille mittig gesetzt (MaxTextWidth); ohne feste Breite
+        /// stand er um die halbe Breite nach rechts verschoben und ragte aus Knopf und Bild (Fund Bilder A 1.23.0, Start-Test „Z1
+        /// Bildpunkte“). <paramref name="alt"/> = Gegenprobe mit der alten Stelle.
+        /// </summary>
+        internal static void TexteZeichnen(DrawingContext dc, IEnumerable<Text> texte, bool alt = false)
+        {
+            foreach (var t in texte)
+            {
+                var ft = Format(t.Inhalt, t.Groesse);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(190, 20, 28, 36)), null, t.Rahmen, 4, 4);
+                if (alt)
+                {
+                    dc.DrawText(ft, new Point(t.Rahmen.Center.X - (ft.Width / 2) + (ft.WidthIncludingTrailingWhitespace / 2), t.Rahmen.Y));
+                    continue;
+                }
+                ft.MaxTextWidth = t.Rahmen.Width - 3;
+                dc.DrawText(ft, new Point(t.Rahmen.X + 1.5, t.Rahmen.Y));
             }
         }
 

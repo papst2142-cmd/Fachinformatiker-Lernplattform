@@ -43,7 +43,9 @@ public sealed partial class StadtFlaeche
             // Welle A 1.6.0 (Sammelliste 444): Knopf der Handlung und Ich-Sicht ueber dem linken Stick
             b = KnopfSperreLinks is { } links ? b with { SperreLinks = links(b) } : b;
             // Welle A 1.6.0 (Weisung P12-361): Handy-Symbol neben einem Stick
-            return KnopfSperreTelefon is { } handy ? b with { SperreTelefon = handy(b) } : b;
+            b = KnopfSperreTelefon is { } handy ? b with { SperreTelefon = handy(b) } : b;
+            // Welle A 1.23.0 (Sammelliste 481): fest sichtbare Sticks (Handy und Tablet)
+            return FesteSticks is { } feste && feste(b) is var (fl, fr) ? b with { FestLinks = fl, FestRechts = fr } : b;
         }
     }
 
@@ -52,6 +54,9 @@ public sealed partial class StadtFlaeche
 
     /// <summary>Welle A 1.9.0 (Sammelliste 450): Flaechen der Knoepfe einer eigenen Anordnung, die beide Sticks frei halten (setzt die Seite).</summary>
     public Func<Sticks.Bereich, Sticks.Sperrflaechen>? KnopfFlaechen { get; set; }
+
+    /// <summary>Welle A 1.23.0: Mitte und Radius der fest sichtbaren Sticks (links, rechts; null = unter dem Daumen wie bisher).</summary>
+    public Func<Sticks.Bereich, ((double X, double Y, double R)? Links, (double X, double Y, double R)? Rechts)>? FesteSticks { get; set; }
 
     /// <summary>Welle A 1.6.0 (Weisung P12-361): Flaeche des Handy-Symbols, die beide Sticks frei halten (setzt die Seite).</summary>
     public Func<Sticks.Bereich, (double X1, double Y1, double X2, double Y2)>? KnopfSperreTelefon { get; set; }
