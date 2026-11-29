@@ -127,4 +127,24 @@ public class GlFlaecheRingTests
         Assert.NotNull(Ausgabewahl.OhneZaun(false, 2, 1, true));
         Assert.Contains("fehlen", Ausgabewahl.OhneZaun(true, 3, 2, false), StringComparison.Ordinal);
     }
+
+    /// <summary>Lauf 1306: alter Weg nur unter Windows (ANGLE ohne geteilten Kontext) und macOS erwartet; Linux/Android nie, Notschalter nie.</summary>
+    [Fact]
+    public void Erwartet_AlterWegNurWindowsUndMac()
+    {
+        var ohneKontext = Ausgabewahl.OhneTeilen(true, false)!;
+        var ohneTeilen = Ausgabewahl.OhneTeilen(false, false)!;
+        Assert.True(Ausgabewahl.AlterWegErwartet(ohneKontext, windows: true, macos: false));
+        Assert.False(Ausgabewahl.AlterWegErwartet(ohneTeilen, windows: true, macos: false));
+        Assert.True(Ausgabewahl.AlterWegErwartet(ohneTeilen, windows: false, macos: true));
+        Assert.True(Ausgabewahl.AlterWegErwartet(ohneKontext, windows: false, macos: true));
+        // Linux und Android: immer Ring
+        Assert.False(Ausgabewahl.AlterWegErwartet(ohneKontext, windows: false, macos: false));
+        Assert.False(Ausgabewahl.AlterWegErwartet(ohneTeilen, windows: false, macos: false));
+        // Notschalter, Zaun oder Fehler sind nirgends erwartet
+        foreach (var grund in new[] { "Notschalter LERNPLATTFORM_3D_KOPIE=1", Ausgabewahl.OhneZaun(true, 2, 0, true)!, "Fehler beim Bildschirm: x", "" })
+        {
+            Assert.False(Ausgabewahl.AlterWegErwartet(grund, windows: true, macos: true));
+        }
+    }
 }

@@ -8,6 +8,7 @@ Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft u
 Die 3D-Ansicht kommt schneller auf den Bildschirm, weil ihr Bild nicht mehr für jedes Bild kopiert wird. Sie sieht genau gleich aus.
 
 - Die 3D-Ansicht (draußen und in den Innenräumen) zeichnet jetzt abwechselnd in drei feste Bilder, und die Oberfläche zeigt das fertige Bild direkt. Bisher legte die Oberfläche für jedes Bild eine neue Fläche an und kopierte das ganze Bild hinein. Das ist derselbe Weg wie im Spiel der Lernplattform.
+- Der neue Weg gilt auf dem Android-Tablet. Unter Windows zeichnet das Werkzeug vorerst wie bisher, weil die Grafik dort die Bilder nicht auf diese Art teilen kann; dort ändert sich nichts.
 - Kann ein Gerät den neuen Weg nicht, zeichnet das Werkzeug von allein wie bisher; bei einem Fehler wechselt es für den Rest der Sitzung auf den bisherigen Weg, statt ein schwarzes Bild zu zeigen.
 - Projekte und Export-Dateien bleiben genau gleich.
 

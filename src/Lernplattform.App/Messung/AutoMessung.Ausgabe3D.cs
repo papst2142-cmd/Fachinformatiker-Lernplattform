@@ -71,6 +71,16 @@ public static partial class AutoMessung
             return f.GlBereit && await Bilder(5);
         }
         await Bilder(10);
+        // Lauf 1306: unter Windows (ANGLE teilt keinen Kontext) und macOS ist der alte Weg die erwartete Ausgabe; dort wird
+        // geprueft, dass er weiter zeichnet (jedes Bild ueber die Kopie, kein Ring); Linux und Android muessen den Ring zeigen
+        if (f.Weg == GlFlaeche.Ausgabe.Kopie && Lernplattform.Core.Spiel.Probe.Ausgabewahl.AlterWegErwartet(f.WegGrund, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS()))
+        {
+            var (k0, r0) = (f.KopieBilder, f.RingBilder);
+            var laeuft = await Bilder(120);
+            Pruefe("alter Weg erwartet (Ring hier nicht moeglich)", laeuft && f.KopieBilder - k0 >= 120 && f.RingBilder == r0 && f.Zeiten.Kopf.Contains("3D-Ausgabe: alter Weg", StringComparison.Ordinal),
+                string.Create(inv, $"{f.WegText}, Kopie-Bilder +{f.KopieBilder - k0}, Ring-Bilder +{f.RingBilder - r0}, Bilder liefen {laeuft}"));
+            return funde;
+        }
         Pruefe("Weg", f.Weg == GlFlaeche.Ausgabe.Ring, f.WegText);
         var (tex, ring, kopie) = (f.TexturenAngelegt, f.RingBilder, f.KopieBilder);
         var lief = await Bilder(120);

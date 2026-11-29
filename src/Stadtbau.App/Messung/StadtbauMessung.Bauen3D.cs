@@ -54,7 +54,17 @@ public static partial class StadtbauMessung
         }
         Messwerte.Notiere("Bauen 3D: 3D-Ausgabe " + a.Drei.WegText + ", Texturen angelegt " + texturen + " -> " + a.Drei.TexturenAngelegt
             + ", Ring-Bilder " + a.Drei.RingBilder + ", Kopie-Bilder " + a.Drei.KopieBilder);
-        if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring || a.Drei.TexturenAngelegt != texturen || a.Drei.KopieBilder != 0)
+        // Lauf 1306: unter Windows (ANGLE teilt keinen Kontext) und macOS ist der alte Weg erwartet; dann muss er zeichnen
+        // (jedes Bild ueber die Kopie) und darf keinen Ring anlegen. Linux und Android muessen den Ring zeigen.
+        if (a.Drei.Weg == Lernplattform.Spiel.GlFlaeche.Ausgabe.Kopie
+            && Lernplattform.Core.Spiel.Probe.Ausgabewahl.AlterWegErwartet(a.Drei.WegGrund, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS()))
+        {
+            if (a.Drei.KopieBilder < 30 || a.Drei.RingBilder != 0 || a.Drei.TexturenAngelegt != 0)
+            {
+                Fund("Bauen 3D: alter Weg erwartet, zeichnet aber nicht: " + a.Drei.WegText + ", Kopie-Bilder " + a.Drei.KopieBilder + ", Ring-Bilder " + a.Drei.RingBilder);
+            }
+        }
+        else if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring || a.Drei.TexturenAngelegt != texturen || a.Drei.KopieBilder != 0)
         {
             Fund("Bauen 3D: 3D-Ausgabe nicht ohne Kopie: " + a.Drei.WegText + ", Texturen " + texturen + " -> " + a.Drei.TexturenAngelegt + ", Kopie-Bilder " + a.Drei.KopieBilder);
         }

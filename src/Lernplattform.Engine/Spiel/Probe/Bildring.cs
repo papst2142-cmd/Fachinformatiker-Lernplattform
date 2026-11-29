@@ -173,6 +173,15 @@ public static class Ausgabewahl
         : !geteilterKontext ? "Avalonia legt keinen geteilten Kontext an"
         : null;
 
+    /// <summary>
+    /// Lauf 1306 (Start-Test): wo der alte Weg die erwartete Ausgabe ist. Windows: Avalonia zeichnet dort ueber ANGLE und
+    /// Direct3D 11 und teilt nur Bildspeicher, keinen Kontext (Grund „kein geteilter Kontext“). macOS: Metal oder ohne
+    /// OpenGL. Ueberall sonst (Linux, Android) muss der Ring zeichnen; jeder andere Grund ist ein Fehler.
+    /// </summary>
+    public static bool AlterWegErwartet(string grund, bool windows, bool macos) =>
+        (windows && grund == OhneTeilen(true, false))
+        || (macos && (grund == OhneTeilen(false, false) || grund == OhneTeilen(true, false)));
+
     /// <summary>Grund fuer den alten Weg, wenn Zaun-Befehle fehlen (null = Ring moeglich): ab OpenGL ES 3.0 bzw. OpenGL 3.2.</summary>
     public static string? OhneZaun(bool es, int major, int minor, bool befehleDa) =>
         (es ? major < 3 : major < 3 || (major == 3 && minor < 2)) ? "OpenGL zu alt für Zaun-Befehle (" + (es ? "ES " : "") + major + "." + minor + ")"
