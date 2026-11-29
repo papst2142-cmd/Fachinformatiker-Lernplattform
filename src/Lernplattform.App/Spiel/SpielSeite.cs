@@ -367,7 +367,10 @@ public sealed partial class SpielSeite : Grid
         // Bis A 1.22.0 stand sie sofort da, noch ohne Spiel: die Knoepfe hatten ihren Grundzustand (Einrichten, Orte, Ich-Sicht,
         // Handy, „Spiel verlassen“ unten) und Kopf- und Probezeile sagten beide „3D startet …“, bis die Spielstand-Auswahl kam.
         // Sichtbar wird sie mit dem Spiel (Einsetzen) bzw. wenn die Tafel zuruecktritt; Gegenprobe LeisteVorAuswahlAltFuerTests.
-        ebene.IsVisible = LeisteVorAuswahlAltFuerTests.Value;
+        // Weisung P12-472: auch nach der Auswahl erst mit dem ersten Spielbild bzw. ohne 3D mit der Ortsliste (EbeneSetzen).
+        _vorAuswahlAlt = LeisteVorAuswahlAltFuerTests.Value;
+        _nachAuswahlAlt = LeisteNachAuswahlAltFuerTests.Value;
+        ebene.IsVisible = _vorAuswahlAlt;
         // Welle A 1.22.0: ueber allem die Ebene der Szene am Bahnhof (nur waehrend der Szene sichtbar)
         ZugEbeneAnlegen();
         // Welle A 0.99.0 (Sammelliste 400): runde Knoepfe am rechten Daumen ueber der Ebene (nur Handy und Tablet)
@@ -392,6 +395,12 @@ public sealed partial class SpielSeite : Grid
                 Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
             }
             OeffnenMs ??= Stopwatch.GetElapsedTime(_angehaengt).TotalMilliseconds;
+            // Patch A 1.22.1 (Weisung P12-472): mit dem ersten Spielbild kommt die Ebene
+            if (!_spielbildDa && Spiel is not null)
+            {
+                _spielbildDa = true;
+                EbeneSetzen();
+            }
             SchilderSetzen();
             HinweisObenBild();
             UmbauBlaseSetzen();
@@ -570,10 +579,43 @@ public sealed partial class SpielSeite : Grid
         }
         catch (Exception)
         {
-            Ebene.IsVisible = true;
+            _ladeFehler = true;
+            EbeneSetzen();
             throw;
         }
     }
+
+    private readonly bool _vorAuswahlAlt;
+    private readonly bool _nachAuswahlAlt;
+    private bool _ladeFehler;
+    private bool _spielbildDa;
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisungen P12-470/P12-472): die Ebene (Kopfkarte, Leiste, X, Handlung) ist nur zu sehen, wenn es ein Spiel
+    /// gibt, die Spielansichten (Tafel) sie nicht verdecken und die Stadt schon da ist: ein erstes Spielbild ist gezeichnet oder
+    /// ohne 3D steht die Ortsliste. Schlaegt das Laden fehl, kommt sie wie bis A 1.22.0 zurueck (Weg hinaus). Wird sie sichtbar,
+    /// stellt <see cref="Beschriften"/> Knoepfe, Handlung und Daumen nach der neuen Lage ein.
+    /// </summary>
+    private void EbeneSetzen()
+    {
+        var an = _ladeFehler || _vorAuswahlAlt
+            || (Spiel is not null && Tafel is not { IsVisible: true } && (_spielbildDa || _ersatz.IsVisible || _nachAuswahlAlt));
+        if (Ebene.IsVisible == an)
+        {
+            return;
+        }
+        Ebene.IsVisible = an;
+        if (an && Spiel is not null)
+        {
+            Beschriften();
+        }
+    }
+
+    /// <summary>
+    /// Patch A 1.22.1 (Weisung P12-472): Gegenprobe des Start-Tests; an = die Ebene kommt wie im ersten Stand von A 1.22.1 schon
+    /// mit dem Spiel, vor dem ersten Spielbild. Wirkt beim Bau der Seite (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    internal static readonly AsyncLocal<bool> LeisteNachAuswahlAltFuerTests = new();
 
     /// <summary>
     /// Patch A 1.22.1 (Sammelliste 478): Gegenprobe des Start-Tests; an = die Ebene steht wie bis A 1.22.0 sofort da (vor dem
@@ -595,7 +637,7 @@ public sealed partial class SpielSeite : Grid
         {
             if (e.Property == IsVisibleProperty)
             {
-                Ebene.IsVisible = !tafel.IsVisible;
+                EbeneSetzen();
                 _schilder.IsVisible = !tafel.IsVisible && !_ersatz.IsVisible;
             }
         };
@@ -607,7 +649,7 @@ public sealed partial class SpielSeite : Grid
         Children.Add(tafel);
         // Phase 11 W2 (Weisung P11-20): auch beim ersten Zeigen der Tafel treten Ebene und Namensschilder zurueck; sonst
         // landete die Tab-Taste auf verdeckten Knoepfen und Schildern unter der Tafel (Fokusrahmen mitten im Spielmenue)
-        Ebene.IsVisible = !tafel.IsVisible;
+        EbeneSetzen();
         _schilder.IsVisible = !tafel.IsVisible && !_ersatz.IsVisible;
         sitzung.SpielGewechselt += () =>
         {
@@ -704,7 +746,7 @@ public sealed partial class SpielSeite : Grid
         spiel.Geaendert += Beschriften;
         spiel.SzeneGeaendert += ListeBauen;
         // Patch A 1.22.1 (Sammelliste 478): mit dem Spiel kommt die Ebene, solange die Spielansichten sie nicht verdecken
-        Ebene.IsVisible = Tafel is not { IsVisible: true };
+        EbeneSetzen();
         ListeBauen();
         Beschriften();
     }
@@ -920,6 +962,7 @@ public sealed partial class SpielSeite : Grid
         _flaecheRahmen.IsVisible = false;
         _schilder.IsVisible = false;
         _glEntschieden.TrySetResult(false);
+        EbeneSetzen();
         Beschriften();
     }
 
@@ -931,6 +974,7 @@ public sealed partial class SpielSeite : Grid
         _ortsliste.IsVisible = an || _ersatz.IsVisible;
         _flaecheRahmen.IsVisible = !_ersatz.IsVisible;
         _schilder.IsVisible = !_ersatz.IsVisible;
+        EbeneSetzen();
         Beschriften();
     }
 

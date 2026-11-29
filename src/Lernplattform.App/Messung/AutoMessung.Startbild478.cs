@@ -54,6 +54,22 @@ public static partial class AutoMessung
             Pruefe("echte Spielseite", false, "Spielseite nicht gebaut");
             return funde;
         }
+        // Weisung P12-472 (A4): auch nach der Auswahl erscheint vor dem Spielbild nichts von der Ebene. Frische Seite mit Spiel, ohne
+        // Tafel und ohne 3D-Entscheidung (die Seite haengt nicht im Fenster, also kommt weder ein Spielbild noch der Ersatz)
+        foreach (var alt in new[] { false, true })
+        {
+            var (vorBild, mitOrtsliste) = await NachAuswahlAsync(seite, alt);
+            var text = vorBild.Count == 0 ? "nichts zu sehen" : "zu sehen: " + string.Join(", ", vorBild);
+            if (alt)
+            {
+                Pruefe("Gegenprobe nach der Auswahl (erster Stand A 1.22.1)", vorBild.Count > 0, text);
+            }
+            else
+            {
+                Pruefe("nach der Auswahl vor dem Spielbild", vorBild.Count == 0, text);
+                Pruefe("ohne 3D mit der Ortsliste", mitOrtsliste, mitOrtsliste ? "Ebene mit Ortsliste da" : "Ebene FEHLT ohne 3D (kein Weg)");
+            }
+        }
         var vorher = seite.Spiel;
         try
         {
@@ -100,6 +116,48 @@ public static partial class AutoMessung
             SpielSeite.LeisteVorAuswahlAltFuerTests.Value = false;
         }
         await Task.Delay(200);
+        var sichtbar = SichtbareTeile(seite);
+        tor.Set();
+        try
+        {
+            await seite.Geladen;
+        }
+        catch (InvalidOperationException)
+        {
+            // gewollt: das Laden schlaegt fehl
+        }
+        var x = (seite.XKnopf is { } xKnopf && SichtbarBis(xKnopf, seite)) || SichtbarBis(seite.VerlassenKnopf, seite);
+        return (sichtbar, x);
+    }
+
+    /// <summary>
+    /// Weisung P12-472: frische Seite mit einem frischen Spiel (wie nach „Starten“), ohne Spielbild und ohne Ersatz: die Texte der
+    /// sichtbaren Teile der Ebene; danach ohne 3D (Ersatz mit Ortsliste vorgefuehrt): ist die Ebene dann da?
+    /// </summary>
+    private static async Task<(List<string> VorBild, bool MitOrtsliste)> NachAuswahlAsync(SpielSeite echt, bool alt)
+    {
+        var a = echt.Spiel!;
+        SpielSeite seite;
+        SpielSeite.LeisteNachAuswahlAltFuerTests.Value = alt;
+        try
+        {
+            seite = new SpielSeite(() => SpielStart.Neu(a.Stadt, a.Grafik, a.Innenraeume, a.GeschaefteDaten, a.Feste, Festzeit.Heute, Jahreszeiten.Heute), () => { });
+        }
+        finally
+        {
+            SpielSeite.LeisteNachAuswahlAltFuerTests.Value = false;
+        }
+        await Task.WhenAny(seite.Geladen, Task.Delay(TimeSpan.FromSeconds(30)));
+        await Task.Delay(200);
+        var vorBild = seite.Spiel is null ? ["kein Spiel geladen"] : SichtbareTeile(seite);
+        seite.ErsatzVorfuehren(true);
+        var mitOrtsliste = seite.Ebene.IsVisible && SichtbarBis(seite.Ebene, seite);
+        return (vorBild, mitOrtsliste);
+    }
+
+    /// <summary>Texte aller sichtbaren Knoepfe und Textzeilen der Ebene (sichtbar bis zur Seite).</summary>
+    private static List<string> SichtbareTeile(SpielSeite seite)
+    {
         var sichtbar = new List<string>();
         foreach (var teil in seite.Ebene.GetSelfAndLogicalDescendants().OfType<Control>())
         {
@@ -113,17 +171,7 @@ public static partial class AutoMessung
                 sichtbar.Add(name);
             }
         }
-        tor.Set();
-        try
-        {
-            await seite.Geladen;
-        }
-        catch (InvalidOperationException)
-        {
-            // gewollt: das Laden schlaegt fehl
-        }
-        var x = (seite.XKnopf is { } xKnopf && SichtbarBis(xKnopf, seite)) || SichtbarBis(seite.VerlassenKnopf, seite);
-        return (sichtbar, x);
+        return sichtbar;
     }
 
     /// <summary>Text eines Knopfs (Inhalt Text oder TextBlock, sonst Name fuer den Screenreader).</summary>
