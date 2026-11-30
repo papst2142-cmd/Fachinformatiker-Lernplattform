@@ -26,9 +26,9 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// A 1.18.0 (L0, Weisung P12-424): Version der App in den Tests (vorher A 1.12.0; die Pakete nach dem Loeschen brauchen A 1.18.0);
     /// seit A 1.20.0 (Weisung P12-446) A 1.20.0 (FIAE Stand 5 mit dem Schreibtischtest braucht sie);
     /// seit A 1.24.0 (Weisung P12-477) A 1.24.0 (FIDP Stand 3 mit den neuen Pruefungsaufgaben braucht sie);
-    /// seit A 1.25.0 A 1.25.0 (FIDV Stand 3 ebenso).
+    /// seit A 1.25.0 A 1.25.0 (FIDV Stand 3 ebenso); seit A 1.26.0 A 1.26.0 (FIAE Stand 6 ebenso).
     /// </summary>
-    private const string App = "A 1.25.0";
+    private const string App = "A 1.26.0";
 
     /// <summary>
     /// A 1.8.0: Stand und braucht_app des echten Pakets je Fachrichtung, gleich paket_bauen.LERNEN_TESTDATEIEN (FIAE Stand 2 mit
@@ -36,12 +36,12 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// Seit A 1.18.0 (L0) FIAE Stand 4, FIDP und FIDV Stand 2 (Stellen nach dem Loeschen, braucht A 1.18.0).
     /// Seit A 1.20.0 FIAE Stand 5 (Schreibtischtest-Fassung ae_b2_09, Saetze Format 6, braucht A 1.20.0).
     /// Seit A 1.24.0 FIDP Stand 3 (60 Karten, 80 Quizfragen, 20 AP2-Szenarien angehaengt, braucht A 1.24.0),
-    /// seit A 1.25.0 FIDV Stand 3 (ebenso, braucht A 1.25.0).
-    /// Die Dateien lernen_ae_1 bis lernen_ae_4, lernen_dpa_1, lernen_dpa_2, lernen_dv_1 und lernen_dv_2 bleiben als echte Testdateien liegen.
+    /// seit A 1.25.0 FIDV Stand 3 (ebenso, braucht A 1.25.0), seit A 1.26.0 FIAE Stand 6 (ebenso, braucht A 1.26.0).
+    /// Die Dateien lernen_ae_1 bis lernen_ae_5, lernen_dpa_1, lernen_dpa_2, lernen_dv_1 und lernen_dv_2 bleiben als echte Testdateien liegen.
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
     {
-        "ae" => (5, "A 1.20.0"),
+        "ae" => (6, "A 1.26.0"),
         "dpa" => (3, "A 1.24.0"),
         "dv" => (3, "A 1.25.0"),
         _ => (2, "A 1.18.0"),
@@ -215,8 +215,9 @@ public sealed class FachrichtungsPaketTests : IDisposable
         // dazu die Schreibtischtest-Fassung ae_b2_09 (hinten angehaengt, die alte bleibt) = 11
         Assert.Equal(11, e.Lernen.Saetze.Count);
         Assert.Empty(e.Lernen.Ausschluss);
-        Assert.Equal(1500, e.Lernen.Listen["karteikarten"].Count);
-        Assert.Equal(330, e.Lernen.Listen["szenarien_ap2"].Count);
+        // A 1.26.0 (Weisung P12-479): dazu 60 Karten und 20 AP2-Szenarien der FIAE-Pruefungsaufgaben (Stand 6)
+        Assert.Equal(1560, e.Lernen.Listen["karteikarten"].Count);
+        Assert.Equal(350, e.Lernen.Listen["szenarien_ap2"].Count);
     }
 
     /// <summary>
@@ -692,8 +693,8 @@ public sealed class FachrichtungsPaketTests : IDisposable
         // A 1.8.0 (P12-372): dazu die 5 neuen Fassungen der FIAE-Saetze; A 1.12.0 (P12-390, P12-393): dazu die 1 Struktogramm-Fassung (ae_b2_08)
         // A 1.18.0 (L0, Nico 1b): geloescht 1 FIAE-Quizfrage, 10 alte FIAE-Saetze und 6 aeltere Fassungen
         // A 1.20.0 (P12-446): dazu die Schreibtischtest-Fassung ae_b2_09 (die zwei AP1-Fassungen gelten fuer alle, bleiben in der App)
-        // A 1.24.0 (P12-477): dazu 60 FIDP-Karten, 80 FIDP-Quizfragen und 20 FIDP-AP2-Szenarien; A 1.25.0 ebenso FIDV
-        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1 + 60 + 80 + 20 + 60 + 80 + 20, platzhalter);
+        // A 1.24.0 (P12-477): dazu 60 FIDP-Karten, 80 FIDP-Quizfragen und 20 FIDP-AP2-Szenarien; A 1.25.0 ebenso FIDV, A 1.26.0 ebenso FIAE
+        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1 + 60 + 80 + 20 + 60 + 80 + 20 + 60 + 80 + 20, platzhalter);
         Assert.DoesNotContain(bau.Keys, k => Geschnitten.Any(fr => k.Contains("." + fr + ".", StringComparison.Ordinal)));
         var ordner = AppOrdner();
         Assert.All(Geschnitten, fr => Assert.True(ordner.Fehlt(fr), fr));

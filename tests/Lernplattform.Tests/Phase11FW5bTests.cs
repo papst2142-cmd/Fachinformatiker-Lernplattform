@@ -265,8 +265,8 @@ public class Phase11FW5bTests
         Assert.Empty(jetzt.Ausschluss);
         Assert.DoesNotContain(jetzt.Quizfragen, q => q.Frage == Alt231);
         Assert.Equal(basis + 6360, jetzt.Quizfragen.Single(q => q.Frage == neu["q"]!.GetValue<string>()).Nummer);
-        // A 1.24.0 (Weisung P12-477): dazu 80 FIDP-Quizfragen hinten angehaengt, A 1.25.0 dazu 80 FIDV-Quizfragen
-        Assert.Equal(alle.Quizfragen.Count + 80 + 80, jetzt.Quizfragen.Count);
+        // A 1.24.0 (Weisung P12-477): dazu 80 FIDP-Quizfragen hinten angehaengt, A 1.25.0 dazu 80 FIDV-Quizfragen, A 1.26.0 dazu 80 FIAE-Quizfragen
+        Assert.Equal(alle.Quizfragen.Count + 80 + 80 + 80, jetzt.Quizfragen.Count);
     }
 
     // -- 24 Hilfe-Text --------------------------------------------------------------------------

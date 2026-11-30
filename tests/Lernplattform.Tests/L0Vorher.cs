@@ -90,6 +90,25 @@ internal static class L0Vorher
             ? Anfang(File.ReadAllBytes(Path.Combine(Lernen, name + ".json")), anzahl) : heute(name);
     }
 
+    /// <summary>
+    /// A 1.26.0 (Weisung P12-479): Zahl der Eintraege bis A 1.25.0 (mit den FIDP- und FIDV-Pruefungsaufgaben). Seitdem haengen
+    /// die FIAE-Pruefungsaufgaben an; der Zaehltest FIDV rechnet auf diesem Stand.
+    /// </summary>
+    private static readonly Dictionary<string, int> AnzahlVorFiae = new(StringComparer.Ordinal)
+    {
+        ["karteikarten"] = 5639,
+        ["quizfragen"] = 8081,
+        ["szenarien_ap2"] = 1030,
+    };
+
+    /// <summary>A 1.26.0: Lesefunktion wie <see cref="OrdnerVorFidv"/>, aber Stand A 1.25.0 (ohne die FIAE-Pruefungsaufgaben).</summary>
+    public static Func<string, byte[]?> OrdnerVorFiae()
+    {
+        var heute = LerninhalteTests.Ordner(Lernen);
+        return name => AnzahlVorFiae.TryGetValue(name, out var anzahl)
+            ? Anfang(File.ReadAllBytes(Path.Combine(Lernen, name + ".json")), anzahl) : heute(name);
+    }
+
     /// <summary>Datei nach L0, bytegleich: der heutige Anfang bis zum Ende des letzten Eintrags von damals, dann wieder "\n]\n" (Pruefsumme unten).</summary>
     private static byte[] NachL0(string name)
     {

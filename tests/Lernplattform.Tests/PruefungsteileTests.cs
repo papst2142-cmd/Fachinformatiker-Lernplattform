@@ -179,7 +179,7 @@ public class PruefungsteileTests
     /// </summary>
     [Theory]
     [InlineData("si", 241, 135, 46, 215, 50)]
-    [InlineData("ae", 165, 165, 0, 215, 50)]
+    [InlineData("ae", 175, 175, 0, 215, 50)]   // A 1.26.0 (Weisung P12-479): je Bereich 10 neue FIAE-Uebungsaufgaben
     [InlineData("dpa", 175, 175, 0, 215, 50)]   // A 1.24.0 (Weisung P12-477): je Bereich 10 neue FIDP-Uebungsaufgaben
     [InlineData("dv", 175, 175, 0, 215, 50)]   // A 1.25.0 (Weisung P12-477): je Bereich 10 neue FIDV-Uebungsaufgaben
     public void SzenarienJeBereichOhneVerlust(string fr, int b1, int b2, int beide, int ap1, int wiso)

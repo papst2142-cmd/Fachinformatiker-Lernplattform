@@ -14,7 +14,7 @@ namespace Lernplattform.Messung;
 
 /// <summary>
 /// Welle A 0.91.0 (Weisung P12-300 Punkte 1, 3, 5, 6; Nico 3a 4a): Fachrichtungs-Pakete im Start-Test mit der Testquelle und den
-/// echten Testdateien <c>lernen_ae_5</c> (A 1.20.0, Schreibtischtest), <c>lernen_dpa_3</c> (A 1.24.0), <c>lernen_dv_3</c> (A 1.25.0, je neue Pruefungsaufgaben; vorher <c>lernen_ae_4</c> bis <c>lernen_ae_1</c>, <c>lernen_dpa_1</c>, <c>lernen_dpa_2</c>, <c>lernen_dv_1</c>, <c>lernen_dv_2</c>). Seit A 1.5.0 (Weisung P12-358) bringt die App
+/// echten Testdateien <c>lernen_ae_6</c> (A 1.26.0), <c>lernen_dpa_3</c> (A 1.24.0), <c>lernen_dv_3</c> (A 1.25.0, je neue Pruefungsaufgaben; vorher <c>lernen_ae_5</c> bis <c>lernen_ae_1</c>, <c>lernen_dpa_1</c>, <c>lernen_dpa_2</c>, <c>lernen_dv_1</c>, <c>lernen_dv_2</c>). Seit A 1.5.0 (Weisung P12-358) bringt die App
 /// FIAE, FIDP und FIDV nicht mehr mit: je Fachrichtung Sperre beim offenen Pruefungssatz, Entfernen (danach fehlen die Inhalte, auf der
 /// Startseite genau eine Karte mit „Laden“), der Messpunkt „Fachrichtungs-Paket einsetzen &lt;FR&gt;“ (Pruefen bis die
 /// Sicht steht, ohne Download, einmalig und streng 400 ms), danach dieselben Inhalte wie vorher (das Paket ist der Stand von
@@ -230,10 +230,10 @@ public static partial class AutoMessung
     /// A 1.8.0 (Weisung P12-372): Stand der echten Testdatei je Fachrichtungs-Paket, gleich paket_bauen.LERNEN_TESTDATEIEN (seit A 1.20.0 FIAE Stand 5 mit dem Schreibtischtest, seit A 1.18.0 FIAE Stand 4, FIDP und FIDV Stand 2 nach dem Loeschen; FIAE Stand 3 seit A 1.12.0, Stand 2
     /// mit den neuen Fassungen der Pruefungssaetze, FIDP und FIDV Stand 1); Test A1_EchteTestdateien_JeFachrichtung_Gut prueft beides.
     /// </summary>
-    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3 mit den neuen Pruefungsaufgaben.</remarks>
+    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben.</remarks>
     internal static long EchtStand(string kennungOderFr) => kennungOderFr switch
     {
-        "ae" or "lernen_ae" => 5,
+        "ae" or "lernen_ae" => 6,
         "dpa" or "lernen_dpa" => 3,
         "dv" or "lernen_dv" => 3,
         _ => 2,
