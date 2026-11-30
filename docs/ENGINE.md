@@ -69,6 +69,10 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
 - **Bauen nebeneinander** (`StadtSzene.Nebeneinander.cs`, seit A 1.4.0): Mittellinien, Laufraster und der Plan des Instancing
   entstehen auf mehreren Kernen; das Ergebnis gleicht Byte für Byte dem Bau der Reihe nach (`StadtNebeneinanderTests`,
   Gegenproben nur je Ablauf).
+- **Werkzeug schneller V3b** (seit A 1.28.0 / S 0.68.0): Vorrat je Stadtteil für Grenzen live (`StadtSzene.KachelVorrat.cs`,
+  Abdruck der Eingaben je Kachel), Sichtkegel einmal je Bild (`Sichtkegel.cs`), nächste Straße über ein Raster
+  (`Strassensuche.cs`), Arbeit nebenher auf eigenem Faden (`Nebenher.cs`). Ergebnis jeweils genau wie vorher
+  (Gegenproben je Ablauf, Regeln `docs/REGELN.md` Abschnitt „Engine“).
 - **Kleingrün rechnerfest** (`Szene.cs`, seit A 1.4.1, Sammelliste 437): ist die Lage eines Stücks nur eine Drehung um die
   Hochachse mit gleichmäßiger Größe, rechnet die Farbe je Dreieck aus dem ungedrehten Modell; gleiche Büsche, Steine und Bäume
   fassen sich im Winter darum auf jedem Rechner gleich zusammen (Gegenprobe je Ablauf: Rechnung wie bis A 1.4.0).

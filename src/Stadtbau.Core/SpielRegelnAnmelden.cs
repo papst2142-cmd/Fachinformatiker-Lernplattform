@@ -13,5 +13,10 @@ internal static class SpielRegelnAnmelden
 #pragma warning disable CA2255 // Modul-Start ist hier gewollt (siehe oben)
     [ModuleInitializer]
 #pragma warning restore CA2255
-    internal static void Anmelden() => SpielKernRegeln.Anmelden();
+    internal static void Anmelden()
+    {
+        SpielKernRegeln.Anmelden();
+        // V3b (Weisung P12-481): das Werkzeug baut je Schritt mehrere Szenen; gleiche Wuerfe aus dem Vorrat (gleiches Ergebnis)
+        Lernplattform.Core.Spiel.Probe.Gruen.VorratAn();
+    }
 }

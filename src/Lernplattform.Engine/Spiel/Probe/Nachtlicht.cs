@@ -211,11 +211,12 @@ public static class Nachtlicht
         var regeln = new Regeln(szene);
         var liste = new List<Laterne>();
         var skizze = szene.LaternenSkizze;
+        var suche = new Strassensuche(szene.Strassen);
         for (var nr = 0; nr < skizze.Count; nr++)
         {
             var (x, z, doppelt) = skizze[nr];
             var ziel = new Vector2(x, z);
-            var (strasse, laenge0, seite) = StrasseVon(szene.Strassen, ziel);
+            var (strasse, laenge0, seite) = suche.Von(ziel);
             if (strasse.Count < 2 && !OhneStrasseAltFuerTests)
             {
                 // Sammelliste 271: ohne jede Strasse hat die Laterne keinen Platz; die Pruefung meldet das rot
@@ -258,7 +259,12 @@ public static class Nachtlicht
     /// Strasse eines Kreises: die naechste Strasse, auf deren Strecke (nicht hinter ihrem Ende) der Lotfuss liegt
     /// (sonst die naechste ueberhaupt), mit der Laenge bis zum Lotfuss und der Seite (+1 links, -1 rechts der Richtung).
     /// </summary>
-    public static (IReadOnlyList<Vector2> Strasse, float Laenge, float Seite) StrasseVon(IEnumerable<IReadOnlyList<Vector2>> strassen, Vector2 ziel)
+    /// <remarks>V3b: viele Abfragen auf denselben Strassen ueber <see cref="Strassensuche"/> (gleiches Ergebnis, schneller).</remarks>
+    public static (IReadOnlyList<Vector2> Strasse, float Laenge, float Seite) StrasseVon(IEnumerable<IReadOnlyList<Vector2>> strassen, Vector2 ziel) =>
+        new Strassensuche(strassen).Von(ziel);
+
+    /// <summary>Die Rechnung bis A 1.27.0 (jedes Stueck jeder Strasse), Gegenprobe von <see cref="Strassensuche"/>.</summary>
+    public static (IReadOnlyList<Vector2> Strasse, float Laenge, float Seite) StrasseVonAlt(IEnumerable<IReadOnlyList<Vector2>> strassen, Vector2 ziel)
     {
         (IReadOnlyList<Vector2> Strasse, float Laenge, float Seite, float Abstand, bool Innen) beste = ([], 0, 1, float.MaxValue, false);
         foreach (var strasse in strassen)
@@ -318,7 +324,8 @@ public static class Nachtlicht
         // ein Fehler kommt wie bisher als er selbst heraus (nicht verpackt), z. B. in der Gegenprobe OhneStrasseAltFuerTests
         try
         {
-            Parallel.For(0, skizze.Count, i => plaetze[i] = Wunschplatz(strassen, skizze[i], min, max, ohneStrasseAlt));
+            var suche = new Strassensuche(strassen);
+            Parallel.For(0, skizze.Count, i => plaetze[i] = Wunschplatz(suche, skizze[i], min, max, ohneStrasseAlt));
         }
         catch (AggregateException fehler) when (fehler.InnerExceptions.Count > 0)
         {
@@ -327,11 +334,11 @@ public static class Nachtlicht
         return plaetze.OfType<(Vector2 A, Vector2 B)>().ToList();
     }
 
-    private static (Vector2 A, Vector2 B)? Wunschplatz(IReadOnlyList<IReadOnlyList<Vector2>> strassen, (float X, float Z, bool Doppelt) wunsch,
+    private static (Vector2 A, Vector2 B)? Wunschplatz(Strassensuche suche, (float X, float Z, bool Doppelt) wunsch,
         Vector2 min, Vector2 max, bool ohneStrasseAlt)
     {
         var (x, z, _) = wunsch;
-        var (strasse, laenge, seite) = StrasseVon(strassen, new Vector2(x, z));
+        var (strasse, laenge, seite) = suche.Von(new Vector2(x, z));
         if (strasse.Count < 2 && !ohneStrasseAlt)
         {
             return null;   // Sammelliste 271: Laterne ohne Strasse (siehe Plaetze)

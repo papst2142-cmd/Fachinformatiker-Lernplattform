@@ -31,6 +31,42 @@ public static class Gruen
     /// <summary>Fester "Wuerfel" 0..1 fuer eine Lage (SHA-256 wie StadtSzene.Licht).</summary>
     public static float Wurf(string art, float x, float z, int nr = 0)
     {
+        // V3b (Weisung P12-481): im Werkzeug baut jeder Schritt die Szene mehrmals neu; gleiche Eingaben = gleicher Wurf
+        if (_vorrat is { } vorrat && !OhneVorrat.Value)
+        {
+            var platz = (int)((uint)HashCode.Combine(art, BitConverter.SingleToInt32Bits(x), BitConverter.SingleToInt32Bits(z), nr) & (VorratGroesse - 1));
+            if (Volatile.Read(ref vorrat[platz]) is { } e && e.Nr == nr && BitConverter.SingleToInt32Bits(e.X) == BitConverter.SingleToInt32Bits(x)
+                && BitConverter.SingleToInt32Bits(e.Z) == BitConverter.SingleToInt32Bits(z) && string.Equals(e.Art, art, StringComparison.Ordinal))
+            {
+                return e.Wert;
+            }
+            var wert = WurfRechnen(art, x, z, nr);
+            Volatile.Write(ref vorrat[platz], new Gemerkt(art, x, z, nr, wert));
+            return wert;
+        }
+        return WurfRechnen(art, x, z, nr);
+    }
+
+    /// <summary>Plaetze im Vorrat der Wuerfe (Zweierpotenz; ein Platz haelt den letzten Wurf, der dort hingehoert).</summary>
+    public const int VorratGroesse = 1 << 18;
+
+    private sealed record Gemerkt(string Art, float X, float Z, int Nr, float Wert);
+
+    private static Gemerkt?[]? _vorrat;
+
+    /// <summary>
+    /// V3b: Vorrat der Wuerfe an (nur das Werkzeug, beim Laden von Stadtbau.Core): ein Wurf haengt nur an seinen Eingaben
+    /// (Text, beide Zahlen bitgenau, Nummer), der Vorrat gibt darum genau denselben Wert zurueck. Das Spiel baut eine Szene
+    /// einmal und braucht ihn nicht. Gegenprobe <see cref="OhneVorratFuerTests"/>.
+    /// </summary>
+    public static void VorratAn() => Interlocked.CompareExchange(ref _vorrat, new Gemerkt?[VorratGroesse], null);
+
+    /// <summary>Gegenprobe V3b (nur Tests, je Ablauf): jeder Wurf wird gerechnet (Vorrat aus).</summary>
+    public static bool OhneVorratFuerTests { get => OhneVorrat.Value; set => OhneVorrat.Value = value; }
+    private static readonly AsyncLocal<bool> OhneVorrat = new();
+
+    private static float WurfRechnen(string art, float x, float z, int nr)
+    {
         // Welle Nachladen A 0.82.0: dieselben UTF-8-Bytes ohne Zwischentext (schneller beim Bau grosser Karten)
         Span<byte> text = stackalloc byte[256];
         Span<byte> hash = stackalloc byte[32];

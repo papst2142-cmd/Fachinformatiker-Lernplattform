@@ -141,6 +141,36 @@ public static class Busfahrt
             }
             return neu;
         }
+
+        /// <summary>
+        /// V3b (Weisung P12-481): Wege zu Fuss im Voraus, je Start EINE Breitensuche zu allen seinen Zielen
+        /// (<see cref="Wegsuche.Wege"/>, gleiches Ergebnis wie je Ziel einzeln), die Starts nebeneinander auf allen Kernen.
+        /// Danach findet <see cref="Holen"/> sie im Merker. Nur fuer dasselbe Raster wie die spaeteren Abfragen.
+        /// </summary>
+        public void Vorab(Wegsuche raster, IReadOnlyList<((double X, double Y) Start, IReadOnlyList<(double X, double Y)> Ziele)> auftraege, double zelle)
+        {
+            Parallel.For(0, auftraege.Count, a =>
+            {
+                var (start, ziele) = auftraege[a];
+                var wege = raster.Wege(start, ziele);
+                lock (_wege)
+                {
+                    for (var z = 0; z < ziele.Count; z++)
+                    {
+                        _wege[(start, ziele[z])] = FussAus(wege[z], start, ziele[z], zelle);
+                    }
+                }
+            });
+        }
+    }
+
+    private static Fuss? FussAus(IReadOnlyList<(double X, double Y)> punkte, (double X, double Y) von, (double X, double Y) nach, double zelle)
+    {
+        if (punkte.Count == 0 && (Math.Abs(von.X - nach.X) > 0.5 || Math.Abs(von.Y - nach.Y) > 0.5))
+        {
+            return null;
+        }
+        return new Fuss(punkte, (long)Math.Ceiling((Wegsuche.Laenge(von, punkte) / zelle) - 1e-9));
     }
 
     private static Fuss? Fussweg(Wegsuche raster, (double X, double Y) von, (double X, double Y) nach, double zelle, Merker? merker)
@@ -149,12 +179,7 @@ public static class Busfahrt
         {
             return merker.Holen(raster, von, nach, zelle);
         }
-        var punkte = raster.Weg(von, nach);
-        if (punkte.Count == 0 && (Math.Abs(von.X - nach.X) > 0.5 || Math.Abs(von.Y - nach.Y) > 0.5))
-        {
-            return null;
-        }
-        return new Fuss(punkte, (long)Math.Ceiling((Wegsuche.Laenge(von, punkte) / zelle) - 1e-9));
+        return FussAus(raster.Weg(von, nach), von, nach, zelle);
     }
 
     /// <summary>Punkte der Fahrt: Lage der Front alle <see cref="PunktAbstand"/> von <paramref name="ab"/> bis ab + strecke.</summary>

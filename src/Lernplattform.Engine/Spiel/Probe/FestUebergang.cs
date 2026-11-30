@@ -204,6 +204,7 @@ public sealed class FestUebergang
     /// <paramref name="sichtProj"/> (Sicht mal Projektion, Zeilenvektoren wie <see cref="Kamera"/>)? Geprueft werden die
     /// vier Seiten und die Ebene vor der Kamera.
     /// </summary>
+    /// <remarks>V3b: Schleifen ueber viele Kugeln eines Bilds nehmen <see cref="Sichtkegel"/> (Ebenen einmal je Bild).</remarks>
     public static bool ImSichtkegel(Matrix4x4 sichtProj, Vector3 p, float halb)
     {
         var m = sichtProj;

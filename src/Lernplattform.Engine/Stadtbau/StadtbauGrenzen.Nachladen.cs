@@ -57,18 +57,20 @@ public static partial class StadtbauGrenzen
             long dreiecke = _boden;
             var aufrufe = 1;
             var fernBild = werte.Fern(abstand) && !ohneSparen;
+            // V3b: Sichtkegel einmal je Bild (gleiche Rechnung je Kugel)
+            var kegel = new Sichtkegel(sichtProj);
             // eigene Listen je Aufruf: das Werkzeug zaehlt die Kacheln auf allen Kernen
             var _laeufe = new List<(int Start, int Anzahl)>();
             var _fern = new List<(int Start, int Anzahl)>();
             foreach (var (k, mitte, halb) in _kacheln)
             {
-                if (!ohneSparen && !FestUebergang.ImSichtkegel(sichtProj, mitte, halb))
+                if (!ohneSparen && !kegel.Enthaelt(mitte, halb))
                 {
                     continue;
                 }
                 if (geladen.Contains(k) && _netze.TryGetValue(k, out var e))
                 {
-                    Netz.Laeufe(e.Fest.Zellen, e.Fest.Indizes.Count, sichtProj, ohneSparen, _laeufe);
+                    Netz.Laeufe(e.Fest.Zellen, e.Fest.Indizes.Count, kegel, ohneSparen, _laeufe);
                     foreach (var (_, anzahl) in _laeufe)
                     {
                         dreiecke += anzahl / 3;
@@ -112,7 +114,7 @@ public static partial class StadtbauGrenzen
                 {
                     continue;
                 }
-                var zahl = s.ImBild(sichtProj, null, alle: ohneSparen);
+                var zahl = s.ImBild(kegel, null, alle: ohneSparen);
                 if (zahl <= 0)
                 {
                     continue;
@@ -128,7 +130,7 @@ public static partial class StadtbauGrenzen
                 }
                 foreach (var (mitte, halb, d) in e.Haeuser)
                 {
-                    if (!ohneSparen && (halb < 0 || !FestUebergang.ImSichtkegel(sichtProj, mitte, halb)))
+                    if (!ohneSparen && (halb < 0 || !kegel.Enthaelt(mitte, halb)))
                     {
                         continue;
                     }

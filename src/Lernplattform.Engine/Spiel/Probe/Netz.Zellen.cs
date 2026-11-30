@@ -143,7 +143,11 @@ public sealed partial class Netz
     /// Wie <see cref="Laeufe(Matrix4x4, bool, List{ValueTuple{int, int}})"/> fuer ein hochgeladenes Netz mit
     /// <paramref name="indizes"/> Indizes, das nur seine <paramref name="zellen"/> behalten hat.
     /// </summary>
-    public static void Laeufe(IReadOnlyList<Zelle>? zellen, int indizes, Matrix4x4 sichtProj, bool alle, List<(int Start, int Anzahl)> laeufe)
+    public static void Laeufe(IReadOnlyList<Zelle>? zellen, int indizes, Matrix4x4 sichtProj, bool alle, List<(int Start, int Anzahl)> laeufe) =>
+        Laeufe(zellen, indizes, new Sichtkegel(sichtProj), alle, laeufe);
+
+    /// <summary>Wie oben mit dem einmal je Bild vorbereiteten Sichtkegel (V3b).</summary>
+    public static void Laeufe(IReadOnlyList<Zelle>? zellen, int indizes, in Sichtkegel kegel, bool alle, List<(int Start, int Anzahl)> laeufe)
     {
         laeufe.Clear();
         if (zellen is null || OhneZellen.Value || (zellen.Count > 0 ? zellen[^1].Start + zellen[^1].Anzahl : 0) != indizes)
@@ -157,7 +161,7 @@ public sealed partial class Netz
         }
         foreach (var z in zellen)
         {
-            if (!alle && !FestUebergang.ImSichtkegel(sichtProj, z.Mitte, z.Halb))
+            if (!alle && !kegel.Enthaelt(z.Mitte, z.Halb))
             {
                 continue;
             }

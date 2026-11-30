@@ -66,6 +66,13 @@ public static class Laufzeiten
         var wege = new List<Weg>();
         // Welle A 0.83.0: Wege zu Fuss zwischen Tuer und Haltestelle nur einmal suchen (gleiches Ergebnis, Gegenprobe ohne)
         var merker = MerkerAus.Value ? null : new Busfahrt.Merker();
+        // V3b (Weisung P12-481): alle Wege zwischen Tueren und Haltestellen im Voraus (je Start eine Suche, nebeneinander)
+        if (merker is not null && spiel?.Linie is { } linie && !VorabAus.Value)
+        {
+            var tueren = orte.Select(o => spiel.Szene.Ort(o.Id)).OfType<StadtOrt>().Select(o => ((double)o.StehX, (double)o.StehZ)).Distinct().ToList();
+            var halte = linie.Halte.Select(h => Busfahrt.Wartepunkt(spiel.Szene.Haltestellen, h.Haltestelle)).OfType<(double X, double Y)>().Distinct().ToList();
+            merker.Vorab(spiel.Szene.Laufraster, [.. tueren.Select(t => (t, (IReadOnlyList<(double X, double Y)>)halte)), .. halte.Select(h => (h, (IReadOnlyList<(double X, double Y)>)tueren))], stadt.Zelle);
+        }
         for (var i = 0; i < orte.Count; i++)
         {
             for (var j = i + 1; j < orte.Count; j++)
@@ -83,6 +90,10 @@ public static class Laufzeiten
     /// <summary>Gegenprobe Welle A 0.83.0: Laufzeiten ohne gemerkte Fusswege (wie bis S 0.54.0), je Ablauf.</summary>
     public static bool OhneMerkerFuerTests { get => MerkerAus.Value; set => MerkerAus.Value = value; }
     private static readonly AsyncLocal<bool> MerkerAus = new();
+
+    /// <summary>Gegenprobe V3b (nur Tests, je Ablauf): Wege zu Fuss erst bei Bedarf einzeln suchen (wie bis A 1.27.0).</summary>
+    public static bool VorabAusFuerTests { get => VorabAus.Value; set => VorabAus.Value = value; }
+    private static readonly AsyncLocal<bool> VorabAus = new();
 
     /// <summary>Spiel fuer die Busrechnung (wie die 3D-Ansicht, ohne Netze); null ohne Haltestellen oder wenn die Szene nicht baut.</summary>
     private static StadtSpiel? BusSpiel(StadtFassung stand, Stadt stadt, GrafikBibliothek? grafik)

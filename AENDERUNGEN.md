@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.28.0
+Im Spiel ändert sich nichts Sichtbares. Einige Rechnungen der gemeinsamen Grundlage von Spiel und Stadtbau-Werkzeug laufen schneller und kommen genau zum selben Ergebnis wie bisher.
+
+- Beim Zeichnen der Stadt wird für jedes Bild einmal festgelegt, was die Kamera sieht, statt für jedes Haus und jeden Baum neu. Gezeichnet wird genau dasselbe.
+- Beim Aufstellen der Laternen sucht das Spiel die nächste Straße nur noch in der Nähe statt in der ganzen Stadt. Jede Laterne steht genau am selben Platz wie bisher.
+- Die Suche nach einem Weg zu Fuß findet die nächste begehbare Stelle schneller. Die Wege sind genau gleich.
+- Spielstand und Lernstand bleiben erhalten.
+
 ## A 1.27.0
 Am Handy und Tablet stehen die beiden Sticks zum Gehen und Drehen jetzt fest unten in den Ecken. Unter „Knöpfe anordnen“ kannst du sie wie die runden Knöpfe verschieben und größer oder kleiner stellen, und jeden Knopf und jeden Stick einzeln ausblenden. Am PC und am Tablet zeigt „Mehr“ nichts mehr doppelt, und oben steht, welche Abschlussprüfung du gerade siehst.
 

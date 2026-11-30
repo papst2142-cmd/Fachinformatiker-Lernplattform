@@ -48,7 +48,9 @@ public sealed partial class Netz
     {
         bool Drin(Vector3 m) => Stadtteile.Von(m.X, m.Z, breite, tiefe) == k;
         var neu = new Netz { UnterseiteBis = UnterseiteBis };
-        var abbild = new Dictionary<uint, uint>();
+        // V3b: Abbild alter auf neue Ecken als Feld (vorher Woerterbuch; gleiches Ergebnis, schneller bei grossen Karten)
+        var abbild = new int[AnzahlEcken];
+        Array.Fill(abbild, -1);
         Span<float> a = stackalloc float[Zahlen];
         Span<float> b = stackalloc float[Zahlen];
         Span<float> c = stackalloc float[Zahlen];
@@ -145,18 +147,15 @@ public sealed partial class Netz
         }
     }
 
-    private uint Uebernehmen(Netz neu, Dictionary<uint, uint> abbild, uint alt)
+    private uint Uebernehmen(Netz neu, int[] abbild, uint alt)
     {
-        if (abbild.TryGetValue(alt, out var n))
+        if (abbild[alt] is var vorher and >= 0)
         {
-            return n;
+            return (uint)vorher;
         }
-        n = (uint)neu.AnzahlEcken;
-        for (var z = 0; z < Zahlen; z++)
-        {
-            neu._ecken.Add(_ecken[((int)alt * Zahlen) + z]);
-        }
-        abbild[alt] = n;
+        var n = (uint)neu.AnzahlEcken;
+        neu._ecken.AddRange(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_ecken).Slice((int)alt * Zahlen, Zahlen));
+        abbild[alt] = (int)n;
         return n;
     }
 

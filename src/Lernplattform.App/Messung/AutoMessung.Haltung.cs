@@ -48,6 +48,19 @@ public static partial class AutoMessung
             return 1;
         }
         var vorher = seite.Spiel;
+        // Sammelliste 474: feste Fenstergroesse quer (PC-Groesse, hoechstens der Bildschirm) wie im Teil `spiel` der CI. Im ganzen
+        // Lauf stand das Fenster vorher hochkant (384 x 832); dann liegt der Stuhl neben der Figur ausserhalb der Kamera und der
+        // Schritt „Stuhl antippen“ war rot, obwohl Hinsetzen wirkt. Die Pruefung selbst bleibt gleich streng.
+        var fenster = TopLevel.GetTopLevel(ansicht) as Window;
+        var (breiteVorher, hoeheVorher) = fenster is null ? (0d, 0d) : (fenster.Width, fenster.Height);
+        if (fenster is not null)
+        {
+            var (hb, hh) = Hoechstgroesse(fenster);
+            fenster.Width = Math.Min(PcBreite, hb);
+            fenster.Height = Math.Min(PcHoehe, hh);
+            await ansicht.BildFertigAsync();
+            await ansicht.BildFertigAsync();
+        }
         // ohne 3D (z. B. Mac mit Metal) gibt es kein Bild der Flaeche: dann nur die Gegenseite „wie bis A 0.80.0“ pruefen
         var gl = await GlAbwartenAsync(seite);
         try
@@ -106,7 +119,8 @@ public static partial class AutoMessung
                 await ansicht.BildFertigAsync();
                 var sitzt = spiel.MeinPlatz?.Art == SitzArt.PcStuhl && seite.OrtKnoepfe.ContainsKey(Spielwelt.AktionComputer)
                     && seite.OrtKnoepfe.ContainsKey(StadtSpiel.AktionAufstehen);
-                Pruefe(name + " Stuhl antippen", getippt && sitzt, getippt ? (sitzt ? "sitzt, PC-Knoepfe da" : "sitzt nicht: " + Knoepfe()) : "Stuhl nicht im Bild");
+                Pruefe(name + " Stuhl antippen", getippt && sitzt, getippt ? (sitzt ? "sitzt, PC-Knoepfe da" : "sitzt nicht: " + Knoepfe())
+                    : string.Create(inv, $"Stuhl nicht im Bild ({fl.Bounds.Width:0} x {fl.Bounds.Height:0})"));
                 var auf = seite.OrtKnoepfe.TryGetValue(StadtSpiel.AktionAufstehen, out var aufKnopf) && await TippenAsync(ansicht, aufKnopf, art);
                 Pruefe(name + " Aufstehen", auf && spiel.MeinPlatz is null && !seite.OrtKnoepfe.ContainsKey(Spielwelt.AktionComputer),
                     spiel.MeinPlatz is null ? "steht" : "sitzt noch: " + Knoepfe());
@@ -177,6 +191,11 @@ public static partial class AutoMessung
         finally
         {
             seite.SpielSetzen(vorher);
+            if (fenster is not null)
+            {
+                fenster.Width = breiteVorher;
+                fenster.Height = hoeheVorher;
+            }
             await ansicht.BildFertigAsync();
         }
         return funde;

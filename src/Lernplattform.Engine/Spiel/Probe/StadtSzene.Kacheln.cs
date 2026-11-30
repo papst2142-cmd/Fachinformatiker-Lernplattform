@@ -67,7 +67,10 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Welle Nachladen: alle Netze der Kachel <paramref name="k"/> (darf ausserhalb des Oberflaechen-Threads laufen).</summary>
-    public KachelNetze KachelVorbereiten(Stadtteile.Kachel k)
+    public KachelNetze KachelVorbereiten(Stadtteile.Kachel k) => KachelVorbereiten(k, null);
+
+    /// <summary>V3b: wie <see cref="KachelVorbereiten(Stadtteile.Kachel)"/>; <paramref name="haeuser"/> = schon fertige Hausnetze der Kachel (aus dem Vorrat).</summary>
+    private KachelNetze KachelVorbereiten(Stadtteile.Kachel k, List<(StadtHaus, Netz)>? haeuser)
     {
         var plan = GrundlageVorbereiten().Instanzen;
         var auswahl = new Auswahl(k, false, Breite, Tiefe);
@@ -81,13 +84,16 @@ public sealed partial class StadtSzene
             paket = PaketNetzRoh(false, auswahl).NurKachel(k, Breite, Tiefe);
             paket.NachZellenOrdnen(PaketZelle);
         }
-        var haeuser = new List<(StadtHaus, Netz)>();
-        foreach (var h in Haeuser)
+        if (haeuser is null)
         {
-            var m = (h.Min + h.Max) / 2;
-            if (Stadtteile.Von(m.X, m.Z, Breite, Tiefe) == k)
+            haeuser = [];
+            foreach (var h in Haeuser)
             {
-                haeuser.Add((h, HausNetz(h)));
+                var m = (h.Min + h.Max) / 2;
+                if (Stadtteile.Von(m.X, m.Z, Breite, Tiefe) == k)
+                {
+                    haeuser.Add((h, HausNetz(h)));
+                }
             }
         }
         return new KachelNetze(k, stadt, gruen, paket, haeuser);
@@ -143,6 +149,13 @@ public sealed partial class StadtSzene
         {
             return false;
         }
+        var (minX, maxX, minZ, maxZ) = Rahmen(t);
+        return Beruehrt(auswahl, k, minX, maxX, minZ, maxZ, 0.01f);
+    }
+
+    /// <summary>Rahmen eines Teils in (x, z), wie ihn <see cref="Nimmt(Auswahl?, int, Teil)"/> prueft (V3b: auch fuer den Kachel-Vorrat).</summary>
+    private static (float MinX, float MaxX, float MinZ, float MaxZ) Rahmen(Teil t)
+    {
         float minX = MathF.Min(t.X1, t.X2), maxX = MathF.Max(t.X1, t.X2), minZ = MathF.Min(t.Z1, t.Z2), maxZ = MathF.Max(t.Z1, t.Z2);
         if (t.Art == TeilArt.Band)
         {
@@ -155,7 +168,7 @@ public sealed partial class StadtSzene
             var r = MathF.Sqrt(MathF.Max(Quadrat(minX - t.Dreh.X), Quadrat(maxX - t.Dreh.X)) + MathF.Max(Quadrat(minZ - t.Dreh.Y), Quadrat(maxZ - t.Dreh.Y)));
             (minX, maxX, minZ, maxZ) = (t.Dreh.X - r, t.Dreh.X + r, t.Dreh.Y - r, t.Dreh.Y + r);
         }
-        return Beruehrt(auswahl, k, minX, maxX, minZ, maxZ, 0.01f);
+        return (minX, maxX, minZ, maxZ);
     }
 
     private static bool Nimmt(Auswahl? auswahl, Streifen s)
