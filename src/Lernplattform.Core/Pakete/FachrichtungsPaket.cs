@@ -18,6 +18,13 @@ public sealed record FachrichtungsInhalt(string Fachrichtung, long Stand,
     /// <summary>Groesse der zwei Inhaltsdateien (Anzeige in der Zeile).</summary>
     public long Groesse { get; init; }
 
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484): nur lernen_si: die FISI-Eintraege der bisherigen Lerninhalte (inhalte/, Name der
+    /// Datei ohne ".json") mit ihrer festen Stelle; an genau diesen Stellen traegt die App Platzhalter. Leer bei FIAE, FIDP, FIDV.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<(int Stelle, JsonElement Eintrag)>> Bisher { get; init; } =
+        new Dictionary<string, IReadOnlyList<(int Stelle, JsonElement Eintrag)>>(StringComparer.Ordinal);
+
     /// <summary>Hoechste Stelle je Liste plus 1 (0 = leer); fuer den Hinweis nach einem Abgleich.</summary>
     public int Ende(string liste) => Listen.TryGetValue(liste, out var e) && e.Count > 0 ? e[^1].Stelle + 1 : 0;
 }
@@ -43,8 +50,24 @@ public static class FachrichtungsPaket
     public const string ImPaket = "im_paket";
     public const long Format = 1;
 
-    /// <summary>Fachrichtungen, die es als Paket gibt (FISI bleibt immer ganz in der App).</summary>
-    public static readonly IReadOnlyList<string> Fachrichtungen = ["ae", "dpa", "dv"];
+    /// <summary>
+    /// Fachrichtungen, die es als Paket gibt. Welle A 1.30.0 (Sammelliste 484, Weisung P12-487, Nico alle a): auch FISI
+    /// (lernen_si, mit dem FISI-Bestand der bisherigen Inhalte); die App bringt nur noch die gemeinsamen Inhalte mit.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Fachrichtungen = ["si", "ae", "dpa", "dv"];
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Datenverlust-Regel P12-311 Abschnitt 2): die Bereinigung des Lernstands vergleicht Titel an
+    /// FISI-Stellen. Sie laeuft nur, wenn diese Eintraege da sind (Paket lernen_si geladen), sonst gar nicht (im Zweifel nichts);
+    /// Bereinigung.cs selbst bleibt unveraendert.
+    /// </summary>
+    public static bool BereinigungMoeglich(LernenOrdner ordner) => !ordner.Fehlt(BisherFachrichtung);
+
+    /// <summary>Welle A 1.30.0: Fachrichtung, deren Paket die FISI-Eintraege der bisherigen Inhalte (inhalte/) mitbringt.</summary>
+    public const string BisherFachrichtung = "si";
+
+    /// <summary>Welle A 1.30.0: bisherige Dateien (inhalte/) mit FISI-Eintraegen (bei fachgespraech die Liste "fragen").</summary>
+    public static readonly IReadOnlyList<string> BisherListen = ["karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", Lerninhalte.FachgespraechDatei];
 
     /// <summary>Listen eines Pakets: die vier Lernlisten und die neuen Fragen fuers Fachgespraech.</summary>
     public static readonly IReadOnlyList<string> Listen =
@@ -140,6 +163,28 @@ public static class FachrichtungsPaket
                 }
                 ergebnis[liste.Name] = eintraege;
             }
+            // Welle A 1.30.0 (Sammelliste 484): nur lernen_si bringt die FISI-Eintraege der bisherigen Inhalte mit (Abschnitt "bisher")
+            var bisher = new Dictionary<string, IReadOnlyList<(int, JsonElement)>>(StringComparer.Ordinal);
+            if (l.TryGetProperty("bisher", out var bisherListen))
+            {
+                if (fachrichtung != BisherFachrichtung || bisherListen.ValueKind != JsonValueKind.Object)
+                {
+                    return (null, Falsch("bisher"), OhneGrund);
+                }
+                foreach (var liste in bisherListen.EnumerateObject())
+                {
+                    if (!BisherListen.Contains(liste.Name) || bisher.ContainsKey(liste.Name))
+                    {
+                        return (null, Falsch("bisher." + liste.Name), OhneGrund);
+                    }
+                    var (eintraege, grund) = Stellen(liste.Value, "eintrag", null);
+                    if (eintraege is null)
+                    {
+                        return (null, Falsch("bisher." + liste.Name + ": " + grund), OhneGrund);
+                    }
+                    bisher[liste.Name] = eintraege;
+                }
+            }
             var ausschluss = new List<(string, int, string)>();
             var satzAusschluss = new List<(int Stelle, string Kennung)>();
             if (l.TryGetProperty("ausschluss", out var aus))
@@ -191,6 +236,7 @@ public static class FachrichtungsPaket
             return (new FachrichtungsInhalt(fachrichtung, stand, ergebnis, satzListe, ausschluss)
             {
                 Groesse = lernen.LongLength + saetze.LongLength,
+                Bisher = bisher,
             }, null, ladepruefung!);
         }
         catch (Exception x) when (x is JsonException or InvalidOperationException or FormatException)
@@ -251,7 +297,11 @@ public static class FachrichtungsPaket
         }
     }
 
-    private static (List<(int, JsonElement)>? Liste, string? Grund) Stellen(JsonElement liste, string feld, string fachrichtung)
+    /// <summary>
+    /// Stellen ab 0 streng steigend, jeder Eintrag ein Objekt dieser Fachrichtung (kein Platzhalter). Welle A 1.30.0:
+    /// <paramref name="fachrichtung"/> = null fuer die bisherigen Inhalte (Eintraege wie in inhalte/, ohne Feld "fachrichtung").
+    /// </summary>
+    private static (List<(int, JsonElement)>? Liste, string? Grund) Stellen(JsonElement liste, string feld, string? fachrichtung)
     {
         if (liste.ValueKind != JsonValueKind.Array)
         {
@@ -359,7 +409,26 @@ public static class FachrichtungsPaket
                 return grund;
             }
         }
-        return Vergleichen(SaetzeDatei, eingebaut.Eingebaut(Pruefung.Echt.EchtSaetze.DateiName), inhalt.Saetze, fr);
+        if (Vergleichen(SaetzeDatei, eingebaut.Eingebaut(Pruefung.Echt.EchtSaetze.DateiName), inhalt.Saetze, fr) is { } satzGrund)
+        {
+            return satzGrund;
+        }
+        // Welle A 1.30.0 (Sammelliste 484): die bisherigen Inhalte stehen fest (inhalte/ ist eingefroren); lernen_si fuellt genau die
+        // Platzhalter der App, an keiner anderen Stelle und nicht hinter dem Ende der Liste etwas. Ein anderes Paket bringt dort nichts.
+        foreach (var name in BisherListen)
+        {
+            var paket = inhalt.Bisher.TryGetValue(name, out var p) ? p : [];
+            var app = eingebaut.EingebautBisher(name);
+            if (Vergleichen("inhalte/" + name, app, paket, fr) is { } grund)
+            {
+                return grund;
+            }
+            if (paket.Count > 0 && paket[^1].Stelle >= app.Count)
+            {
+                return PaketTexte.Format(PaketTexte.StelleBelegt, "inhalte/" + name, paket[^1].Stelle);
+            }
+        }
+        return null;
     }
 
     private static string? Vergleichen(string name, IReadOnlyList<JsonElement> app, IReadOnlyList<(int Stelle, JsonElement Eintrag)> paket, string fr)

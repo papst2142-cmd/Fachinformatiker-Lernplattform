@@ -30,10 +30,10 @@ public static partial class HilfeTexte
     public const string NameHinweis = "Nur auf diesem Gerät gespeichert, nicht im Abgleich und nicht in der Sicherung. Mit Namen steht "
         + "oben im „Dashboard“ (am Handy: „Start“) „Hallo“ und dein Name.";
 
-    /// <summary>N4: Text der Ausbildungsfrage (nur C#, Weisung P4-10).</summary>
+    /// <summary>N4: Text der Ausbildungsfrage (nur C#, Weisung P4-10); letzter Satz seit A 1.30.0 (Entwurf 484 Bild 1, Nico 2a).</summary>
     public const string AusbildungFrage = "Welche Fachrichtung lernst du? Davon hängen die Projektstunden im „Abschlussprojekt“, die "
         + "Prüfungsbereiche und die gezeigten Lerninhalte ab. Die Wahl gilt auf allen Geräten, die du abgleichst. Ändern kannst du sie "
-        + "jederzeit in den „Optionen“ unter „Ausbildung“.";
+        + "jederzeit in den „Optionen“ unter „Ausbildung“. Danach lädt die App nur die Inhalte deiner Fachrichtung (etwa 1 MB).";
 
     /// <summary>N7: Warnhinweis Rahmenplan; %s = Fachrichtung (PruefungTexte.Fachrichtungen), %s = SECTION_OPTION_TEXT.</summary>
     public const string Warnung = "Du hast „%s“ gewählt. Soll der Rahmenplan dazu passen? Bei „Ja“ wird „%s“ eingeschaltet. Die "

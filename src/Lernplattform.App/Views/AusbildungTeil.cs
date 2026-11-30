@@ -17,6 +17,9 @@ public static class AusbildungTeil
 {
     private static bool _laeuft;
 
+    /// <summary>Welle A 1.30.0 (Weisung P12-489): laeuft gerade die Frage mit Warnhinweis und Rueckfrage zum Laden (Bild 1 bis 4)?</summary>
+    public static bool Laeuft => _laeuft;
+
     private static DateOnly Heute => DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>
@@ -48,6 +51,8 @@ public static class AusbildungTeil
             }
             AbgleichDienst.NachDemLernen();
             await WarnungAsync(gespeichert);
+            // Welle A 1.30.0 (Entwurf 484 Bild 2): fehlen der gewaehlten Fachrichtung die Inhalte, gleich die Rueckfrage zum Laden
+            await FachrichtungsPaketDienst.NachWahlAsync(gespeichert);
         }
         finally
         {

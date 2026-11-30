@@ -130,9 +130,9 @@ public class MainActivity : AvaloniaMainActivity
         {
             var ordner = System.IO.Path.Combine(CacheDir!.AbsolutePath, "paketquelle");
             System.IO.Directory.CreateDirectory(ordner);
-            // A 1.5.0 (Weisung P12-358, Nico 4b): dazu die drei echten Fachrichtungs-Pakete (Laden ohne Netz aus der Probe-APK)
+            // A 1.5.0 (Weisung P12-358, Nico 4b): dazu die echten Fachrichtungs-Pakete (seit A 1.30.0 auch FISI) (Laden ohne Netz aus der Probe-APK)
             var gefunden = false;
-            foreach (var name in new[] { "probe_testkarte_1.fipaket", "lernen_ae_6.fipaket", "lernen_dpa_3.fipaket", "lernen_dv_3.fipaket" })
+            foreach (var name in new[] { "probe_testkarte_1.fipaket", "lernen_si_1.fipaket", "lernen_ae_6.fipaket", "lernen_dpa_3.fipaket", "lernen_dv_3.fipaket" })
             {
                 using var strom = typeof(MainActivity).Assembly.GetManifestResourceStream(name);
                 if (strom is null)

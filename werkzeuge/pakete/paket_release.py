@@ -14,7 +14,7 @@ des echten Ladens (python3.12 -I). Nichts hier laedt hoch, legt einen Tag an ode
   paket_release.py selbsttest [pakete]
       Kopf, Text und Tag je Paket, die Probe-Liste im Repo gleich dem Erzeuger, Gegenproben.
 
-Welle A 1.5.0 (Weisung P12-358, Sammelliste 386): die drei Fachrichtungs-Pakete lernen_ae, lernen_dpa, lernen_dv haben
+Welle A 1.5.0 (Weisung P12-358, Sammelliste 386): die Fachrichtungs-Pakete lernen_ae, lernen_dpa, lernen_dv (seit A 1.30.0 auch lernen_si) haben
 keinen Ordner unter pakete/: sie werden mit paket_bauen.py lernen aus inhalte_csharp/lernen/ geschnitten (eine Quelle).
 Stand und braucht_app des Releases stehen an genau einer Stelle (paket_bauen.LERNEN_TESTDATEIEN je Fachrichtung, seit A 1.8.0;
 FIAE Stand 2), und die gebaute Datei muss
@@ -78,7 +78,7 @@ def text(ordner, paket):
 def lernen_kopf(kennung):
     fr = kennung[len("lernen_"):] if kennung.startswith("lernen_") else ""
     if fr not in paket_bauen.FACHRICHTUNGEN:
-        raise ValueError(kennung + " ist kein Fachrichtungs-Paket (lernen_ae, lernen_dpa, lernen_dv)")
+        raise ValueError(kennung + " ist kein Fachrichtungs-Paket (lernen_si, lernen_ae, lernen_dpa, lernen_dv)")
     stand, _ = paket_bauen.lernen_testdatei(fr)
     werte = {"KENNUNG": kennung, "STAND": str(stand), "TAG": "vP%s.%d" % (kennung, stand), "DATEI": "%s_%d.fipaket" % (kennung, stand),
              "NAME": "Fachrichtungs-Paket " + fr.upper(), "ART": "lernen", "FR": fr}
@@ -136,7 +136,7 @@ def lernen_selbsttest():
             if not t.startswith("Art: lernen\n") or braucht not in t or "\nRelease-Seite: " + SEITE + "vP%s.%d" % (k, stand) not in t:
                 funde.append(k + ": Release-Text falsch")
         # Gegenproben: fremde Kennung, falsche Datei
-        for falsch in ("lernen_si", "stadt1", "lernen_"):
+        for falsch in ("lernen_xx", "stadt1", "lernen_"):
             try:
                 lernen_kopf(falsch)
                 funde.append("Gegenprobe Kennung " + falsch + " nicht erkannt")

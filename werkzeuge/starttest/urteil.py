@@ -269,6 +269,7 @@ def tests_name(e):
 
 
 MAC_KURZ = "tests-mac-kurz"
+PAKETE_MAC = "pakete-mac"
 
 
 def job_block(text, kennung):
@@ -310,12 +311,34 @@ def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
             or "    env: &test_env\n" not in (job_block(text, "tests") or "") \
             or "    steps: &test_schritte\n" not in (job_block(text, "tests") or ""):
         funde.append("tests-mac-kurz nutzt nicht die Schritte und die Umgebung des Jobs tests")
+    # Weisung P12-490 (Nico 30.11.2026): nur die Mac-Pakete (Job pakete-mac) warten auf tests-mac-kurz, auch bei Rot, nur in
+    # voll und mit denselben Schritten (Anker); pakete (win-x64, linux-x64) wartet auf nichts und hat keinen Mac-Eintrag
     pakete = job_block(text, "pakete") or ""
-    if "    needs: " + MAC_KURZ + "\n" not in pakete or not re.search(r'^    if: "!cancelled\(\) && ', pakete, re.M):
-        funde.append("pakete wartet nicht (auch bei Rot) auf tests-mac-kurz")
+    pakete_mac = job_block(text, PAKETE_MAC) or ""
+    if "    needs: " + MAC_KURZ + "\n" not in pakete_mac or not re.search(r'^    if: "!cancelled\(\) && ', pakete_mac, re.M):
+        funde.append("pakete-mac wartet nicht (auch bei Rot) auf tests-mac-kurz")
+    bedingung_mac = re.search(r"^    if: (.+)$", pakete_mac, re.M)
+    if not bedingung_mac or "inputs.stufe == 'voll'" not in bedingung_mac.group(1) or "'ohne-mac'" in bedingung_mac.group(1) \
+            or "'werkzeug'" in bedingung_mac.group(1):
+        funde.append("pakete-mac laeuft nicht nur in der Stufe voll")
+    if "    env: *pakete_env\n" not in pakete_mac or "    steps: *pakete_schritte\n" not in pakete_mac \
+            or "    env: &pakete_env\n" not in pakete or "    steps: &pakete_schritte\n" not in pakete:
+        funde.append("pakete-mac nutzt nicht die Schritte und die Umgebung des Jobs pakete")
+    if re.search(r"^    needs:", pakete, re.M):
+        funde.append("pakete (win-x64, linux-x64) wartet auf einen anderen Job")
+    win_linux = sorted(e["rid"] for e in paket_liste(text, "pakete"))
+    mac = sorted(e["rid"] for e in paket_liste(text, PAKETE_MAC))
+    if win_linux != ["linux-x64", "win-x64"] or mac != ["osx-arm64", "osx-x64"] \
+            or any(not e["os"].startswith("macos") for e in paket_liste(text, PAKETE_MAC)):
+        funde.append("Paket-Jobs falsch geteilt: pakete %s, pakete-mac %s" % (win_linux, mac))
     hinweis = re.search(r"^    needs: \[(.*)\]$", job_block(text, "urteil") or "", re.M)
-    if not hinweis or MAC_KURZ not in [n.strip() for n in hinweis.group(1).split(",")]:
-        funde.append("Hinweis-Job urteil wartet nicht auf tests-mac-kurz")
+    if not hinweis or MAC_KURZ not in [n.strip() for n in hinweis.group(1).split(",")] \
+            or PAKETE_MAC not in [n.strip() for n in hinweis.group(1).split(",")]:
+        funde.append("Hinweis-Job urteil wartet nicht auf tests-mac-kurz und pakete-mac")
+    entwurf = re.search(r"^    needs: \[(.*)\]$", job_block(text, "release-entwurf") or "", re.M)
+    if not entwurf or not {"pakete", PAKETE_MAC} <= {n.strip() for n in entwurf.group(1).split(",")} \
+            or "needs.pakete-mac.result" not in (job_block(text, "release-entwurf") or ""):
+        funde.append("release-entwurf wartet nicht auf pakete und pakete-mac")
     import json
     zeile = re.search(r"include: \$\{\{ fromJSON\((.*\"teil\".*)\) \}\}", text)
     listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1)) if zeile else []
@@ -331,7 +354,7 @@ def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
         for z in funde:
             print("FEHLER: Selbsttest Mac-Ordnung: " + z)
         if not funde:
-            print("Selbsttest Mac-Ordnung: tests-mac-kurz %d Mac-Jobs, pakete wartet darauf, Werkzeug-Tests in %d Jobs"
+            print("Selbsttest Mac-Ordnung: tests-mac-kurz %d Mac-Jobs, pakete-mac wartet darauf, pakete nicht, Werkzeug-Tests in %d Jobs"
                   % (len(kurz), len(werkzeug)))
     return 1 if funde else 0
 
@@ -346,13 +369,18 @@ def mac_ordnung_gegenprobe(ci=".github/workflows/ci.yml"):
     gegen = [
         ("ubuntu in tests-mac-kurz", text.replace("fromJSON('[{\"os\":\"macos-15\",\"teil\":\"Spiel und Metal\"",
                                                  "fromJSON('[{\"os\":\"ubuntu-latest\",\"teil\":\"X\",\"kurz\":\"x\"},{\"os\":\"macos-15\",\"teil\":\"Spiel und Metal\"", 1)),
-        ("pakete ohne needs", text.replace("    needs: " + MAC_KURZ + "\n", "", 1)),
-        ("pakete ohne !cancelled()", text.replace('    if: "!cancelled() && (github.event.action != \'labeled\' || github.event.label.name == \'voll\' || github.event.label.name == \'werkzeug\' || github.event.label.name == \'ohne-mac\') && (((github.event_name == \'workflow_dispatch\' && inputs.stufe == \'voll\')',
-                                                   '    if: "(github.event.action != \'labeled\' || github.event.label.name == \'voll\' || github.event.label.name == \'werkzeug\' || github.event.label.name == \'ohne-mac\') && (((github.event_name == \'workflow_dispatch\' && inputs.stufe == \'voll\')', 1)),
+        ("pakete-mac ohne needs", text.replace("    needs: " + MAC_KURZ + "\n", "", 1)),
+        ("pakete-mac ohne !cancelled()", text.replace('    if: "!cancelled() && (github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name',
+                                                       '    if: "(github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name', 1)),
+        ("pakete wartet auf Mac-Tests", text.replace("    env: &pakete_env\n", "    needs: " + MAC_KURZ + "\n    env: &pakete_env\n", 1)),
+        ("osx-arm64 im Job pakete", text.replace("fromJSON('[{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", "fromJSON('[{\"os\":\"macos-15\",\"rid\":\"osx-arm64\"},{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", 1)),
+        ("pakete-mac ohne Anker", text.replace("    steps: *pakete_schritte\n", "    steps:\n      - run: true\n", 1)),
+        ("release-entwurf ohne pakete-mac", text.replace("needs: [pakete, pakete-mac, ", "needs: [pakete, ", 1)),
         ("Werkzeug-Tests im langen Mac-Job", text.replace("\"teil\":\"Einzeltests und Lernteil\",\"kurz\":\"einzel-lernen\",\"einzel\":true,\"lernen\":true}",
                                                            "\"teil\":\"Einzeltests und Lernteil\",\"kurz\":\"einzel-lernen\",\"einzel\":true,\"lernen\":true,\"werkzeugtests\":true}", 1)),
         ("tests-mac-kurz ohne Anker", text.replace("    steps: *test_schritte\n", "    steps:\n      - run: true\n", 1)),
         ("Hinweis-Job ohne tests-mac-kurz", text.replace("needs: [tests, tests-mac-kurz, ", "needs: [tests, ", 1)),
+        ("Hinweis-Job ohne pakete-mac", text.replace("tests-mac-kurz, pakete, pakete-mac, ", "tests-mac-kurz, pakete, ", 1)),
     ]
     rot = 0
     for name, geaendert in gegen:
@@ -543,12 +571,21 @@ def job_bloecke(text):
     return bloecke
 
 
-def pakete_listen(text):
-    """Welle CI schneller 2: Listen der pakete-Matrix (voll, ohne-mac) als Jobnamen."""
+def paket_liste(text, kennung):
+    """Weisung P12-490: Eintraege der festen Matrix des Jobs pakete bzw. pakete-mac ([] ohne den Job)."""
     import json
-    zeile = re.search(r"include: \$\{\{ fromJSON\((.*'\[\{\"os\":\"windows-latest\",\"rid\".*)\) \}\}", text)
-    listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1)) if zeile else []
-    return [sorted("pakete (%s)" % e["rid"] for e in json.loads(l)) for l in listen]
+    zeile = re.search(r"include: \$\{\{ fromJSON\('(\[\{.*?\}\])'\) \}\}", job_block(text, kennung) or "")
+    return json.loads(zeile.group(1)) if zeile else []
+
+
+def pakete_listen(text):
+    """Welle CI schneller 2: Listen der Paket-Jobs (voll, ohne-mac) als Jobnamen; seit Weisung P12-490 voll = Job pakete
+    (win-x64, linux-x64) plus Job pakete-mac (nur Stufe voll), ohne-mac = Job pakete."""
+    win_linux = [e["rid"] for e in paket_liste(text, "pakete")]
+    mac = [e["rid"] for e in paket_liste(text, PAKETE_MAC)]
+    if not win_linux:
+        return []
+    return [sorted("pakete (%s)" % r for r in win_linux + mac), sorted("pakete (%s)" % r for r in win_linux)]
 
 
 def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/release.yml", text=None, still=False):
@@ -599,7 +636,7 @@ def ohne_mac_gegenprobe(ci=".github/workflows/ci.yml"):
     gegen = [
         ("Mac-Job in ohne-mac", text.replace("&& '[{\"os\":\"ubuntu-latest\",\"teil\":\"Einzeltests\",",
                                               "&& '[{\"os\":\"macos-15\",\"teil\":\"X\",\"kurz\":\"x\"},{\"os\":\"ubuntu-latest\",\"teil\":\"Einzeltests\",", 2)),
-        ("osx in pakete ohne-mac", text.replace("|| '[{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", "|| '[{\"os\":\"macos-15\",\"rid\":\"osx-arm64\"},{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", 1)),
+        ("osx in pakete ohne-mac", text.replace("fromJSON('[{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", "fromJSON('[{\"os\":\"macos-15\",\"rid\":\"osx-arm64\"},{\"os\":\"windows-latest\",\"rid\":\"win-x64\"}", 1)),
         ("Job ohne Waechter", text.replace("python -I werkzeuge/ci/ohne_mac.py pruefen", "true", 1)),
     ]
     for name, geaendert in gegen:

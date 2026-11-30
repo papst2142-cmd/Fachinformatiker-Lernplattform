@@ -137,7 +137,12 @@ public static class Zustand
             }
             try
             {
-                Core.Daten.Bereinigung.Ausfuehren(Lernstand, alle);
+                // Welle A 1.30.0 (Meldung P12-314, E1): die Bereinigung vergleicht Titel an FISI-Stellen; fehlt lernen_si, laeuft sie
+                // nicht (im Zweifel nichts aendern). Bereinigung.cs selbst bleibt unveraendert.
+                if (BereinigungMoeglich(Aktuell))
+                {
+                    Core.Daten.Bereinigung.Ausfuehren(Lernstand, alle);
+                }
             }
             catch (Exception fehler)
             {
@@ -145,6 +150,119 @@ public static class Zustand
             }
         }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
     }
+
+    /// <summary>
+    /// Welle A 1.30.0 (Meldung P12-314 Frage 1, Empfehlung a): die Vorlagen der Firmenprojekte des Spiels, ganz aus
+    /// inhalte/projektarbeiten.json (im Programm als inhalte/spiel_vorlagen/), umgewandelt wie load_content; null bei einem Fehler.
+    /// </summary>
+    public static IReadOnlyList<System.Text.Json.Nodes.JsonObject>? SpielVorlagen() => _spielVorlagen.Value;
+
+    /// <summary>
+    /// Welle A 1.30.0 (Fund Lauf 1351, Frage an Nico, Empfehlung a wie P12-488): das Spiel liest alle bisherigen Inhalte (Wissensstand,
+    /// Lern-Links, Pruefungen). Traegt <paramref name="bisher"/> FISI-Platzhalter (Paket lernen_si fehlt), nimmt es die ganze Kopie
+    /// aus dem Programm (inhalte/spiel_vorlagen/), sonst <paramref name="bisher"/> selbst; so ist das Spiel in jedem Fall wie heute.
+    /// </summary>
+    public static Lerninhalte? SpielInhalte(Lerninhalte? bisher) =>
+        bisher is null || !bisher.Karteikarten.Any(e => e.ImPaket) && !bisher.Quizfragen.Any(e => e.ImPaket) && !bisher.Ap2Szenarien.Any(e => e.ImPaket)
+            && !bisher.Testprojekte.Any(e => e.ImPaket)
+            ? bisher
+            : _spielInhalte.Value;
+
+    private static readonly Lazy<Lerninhalte?> _spielInhalte = new(() =>
+    {
+        try
+        {
+            return Lerninhalte.Laden(n => Ressource("inhalte/spiel_vorlagen/" + n + ".json") ?? Ressource("inhalte/" + n + ".json")
+                ?? throw new FileNotFoundException("inhalte/" + n + ".json fehlt im Programm"));
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            return null;
+        }
+    });
+
+    private static readonly Lazy<IReadOnlyList<System.Text.Json.Nodes.JsonObject>?> _spielVorlagen = new(() =>
+    {
+        try
+        {
+            return Lerninhalte.LadeListe(Ressource("inhalte/spiel_vorlagen/projektarbeiten.json")
+                ?? throw new FileNotFoundException("Spielvorlagen fehlen"), "projektarbeiten");
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            return null;
+        }
+    });
+
+    private static bool? _offen;
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Nico P12-311 4a): noch keine Fachrichtung gewaehlt („Überspringen“ in dieser Version):
+    /// keine Fachrichtung im Lernstand und der Merker <see cref="Core.Hilfe.AusbildungFrage.OffenSchluessel"/>. Nur lesen; neu
+    /// bestimmt nach <see cref="OffenNeu"/> (Sicht pruefen). Bei einem Lesefehler false (dann gilt FISI wie bisher).
+    /// </summary>
+    public static bool FachrichtungOffen
+    {
+        get
+        {
+            if (_offen is { } offen)
+            {
+                return offen;
+            }
+            try
+            {
+                _offen = Core.Hilfe.AusbildungFrage.NochOffen(Core.Pruefung.Ausbildung.Gewaehlt(Schreiber), Werte);
+            }
+            catch (Exception fehler)
+            {
+                Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+                _offen = false;
+            }
+            return _offen.Value;
+        }
+    }
+
+    private static bool? _fehltKarte;
+
+    /// <summary>
+    /// Welle A 1.30.0 (Weisung P12-489): darf die Startseite die Karte „Für … fehlt“ zeigen (Regel
+    /// <see cref="Core.Hilfe.AusbildungFrage.FehltKarteErlaubt"/>)? Vor der Wahl nicht; solange die Frage laeuft, auch nicht (das
+    /// prueft der Aufrufer, es wird nicht gemerkt). Nur lesen, neu bestimmt nach <see cref="OffenNeu"/>. Bei einem Lesefehler true
+    /// (dann gilt wie bisher).
+    /// </summary>
+    public static bool FehltKarteErlaubt(bool frageLaeuft)
+    {
+        if (frageLaeuft)
+        {
+            return false;
+        }
+        if (_fehltKarte is { } erlaubt)
+        {
+            return erlaubt;
+        }
+        try
+        {
+            _fehltKarte = Core.Hilfe.AusbildungFrage.FehltKarteErlaubt(Core.Pruefung.Ausbildung.Gewaehlt(Schreiber), Werte, false);
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            _fehltKarte = true;
+        }
+        return _fehltKarte.Value;
+    }
+
+    /// <summary>Den Zustand „noch keine Fachrichtung gewählt“ beim naechsten Lesen neu bestimmen.</summary>
+    public static void OffenNeu()
+    {
+        _offen = null;
+        _fehltKarte = null;
+    }
+
+    /// <summary>Welle A 1.30.0: Bereinigung nur, wenn die FISI-Eintraege da sind (Regel und Test in Core).</summary>
+    internal static bool BereinigungMoeglich(LernenOrdner ordner) => Core.Pakete.FachrichtungsPaket.BereinigungMoeglich(ordner);
 
     /// <summary>
     /// Phase 9 W2: Sicht auf eine andere Fachrichtung umstellen (nach der Wahl in den Optionen, beim Start und
@@ -400,7 +518,11 @@ public static class Zustand
     /// <summary>Welle A 0.91.0: die Dateien aus inhalte_csharp/lernen, die die App selbst mitbringt (Grundstand), einmal gelesen.</summary>
     internal static LernenOrdner Eingebaut => LazyInitializer.EnsureInitialized(ref _eingebaut,
         () => new LernenOrdner(n => Core.Diagnose.LadeTeile.Datei(() => LernenDatei(n)),
-            n => Core.Diagnose.LadeTeile.Datei(() => Ressource("inhalte_csharp/lernen_teile/" + n))));
+            n => Core.Diagnose.LadeTeile.Datei(() => Ressource("inhalte_csharp/lernen_teile/" + n)))
+        {
+            // Welle A 1.30.0 (Sammelliste 484): die bisherigen Dateien mit den Platzhaltern der FISI-Eintraege (fuer lernen_si)
+            BisherLesen = n => Ressource("inhalte/" + n + ".json"),
+        });
 
     private static LernenOrdner? _eingebaut;
 
@@ -537,21 +659,35 @@ public static class Zustand
     /// <summary>Welle A 0.91.0: die Inhalte wurden nach Laden oder Entfernen eines Fachrichtungs-Pakets neu gebildet.</summary>
     public static event Action? InhalteGeaendert;
 
-    /// <summary>W3: Fragen fuers Fachgespraech (inhalte/fachgespraech.json, _load_questions); leer bei einem Lesefehler.</summary>
-    public static IReadOnlyList<Core.Projekt.ProjektFrage> Fachfragen() => LazyInitializer.EnsureInitialized(ref _fachfragen, () =>
+    /// <summary>
+    /// W3: Fragen fuers Fachgespraech (inhalte/fachgespraech.json, _load_questions); leer bei einem Lesefehler. Welle A 1.30.0
+    /// (Sammelliste 484): die FISI-Fragen stehen im Programm als Platzhalter und kommen mit dem Paket lernen_si an derselben
+    /// Stelle dazu (gleiche Reihenfolge wie die ganze Datei); je Paket einmal gebildet.
+    /// </summary>
+    public static IReadOnlyList<Core.Projekt.ProjektFrage> Fachfragen()
     {
+        var paket = Aktuell.Pakete.GetValueOrDefault(Core.Pakete.FachrichtungsPaket.BisherFachrichtung);
+        var gemerkt = _fachfragen;
+        if (gemerkt is not null && ReferenceEquals(gemerkt.Value.Paket, paket))
+        {
+            return gemerkt.Value.Fragen;
+        }
+        List<Core.Projekt.ProjektFrage> fragen;
         try
         {
-            return Core.Projekt.Fachgespraech.Laden(EingebauteDatei("fachgespraech"));
+            fragen = Core.Projekt.Fachgespraech.Laden(Core.Pakete.BisherDateien.Fuellen(EingebauteDatei("fachgespraech"),
+                Core.Inhalte.Lerninhalte.FachgespraechDatei, paket));
         }
         catch (Exception fehler)
         {
             Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
-            return [];
+            fragen = [];
         }
-    });
+        _fachfragen = (paket, fragen);
+        return fragen;
+    }
 
-    private static List<Core.Projekt.ProjektFrage>? _fachfragen;
+    private static (Core.Pakete.FachrichtungsInhalt? Paket, List<Core.Projekt.ProjektFrage> Fragen)? _fachfragen;
 
     /// <summary>
     /// Phase 9 W2: Fragen fuers Fachgespraech der aktuellen Sicht (FISI alle, sonst die gemeinsamen nach

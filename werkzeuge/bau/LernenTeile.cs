@@ -48,8 +48,8 @@ namespace Lernplattform.Bau
         /// <summary>Unterordner der geschnittenen ganzen Dateien (nur mit <see cref="Teilen(Func{string, byte[]}, ICollection{string})"/> und Fachrichtungen).</summary>
         public const string Ganz = "ganz/";
 
-        /// <summary>Fachrichtungen, die die App seit A 1.5.0 nur noch als Paket kennt (Sammelliste 386).</summary>
-        public static readonly string[] NurImPaket = { "ae", "dpa", "dv" };
+        /// <summary>Fachrichtungen, die die App seit A 1.5.0 nur noch als Paket kennt (Sammelliste 386); FISI seit A 1.30.0 (Sammelliste 484).</summary>
+        public static readonly string[] NurImPaket = { "ae", "dpa", "dv", "si" };
 
         /// <summary>Dateien, die beim Schneiden als ganze Datei neu entstehen (die uebrigen Lern-Dateien bleiben unveraendert).</summary>
         public static readonly string[] GanzDateien = { "karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", "fachgespraech", "pruefungssaetze" };
@@ -216,6 +216,88 @@ namespace Lernplattform.Bau
                 }
             }
             return b.Append('"').ToString();
+        }
+
+        /// <summary>
+        /// Welle A 1.30.0 (Sammelliste 484, Weisung P12-487): bisherige Lerninhalte (inhalte/), deren FISI-Eintraege beim Bauen
+        /// zu Platzhaltern werden (Liste und bei fachgespraech die Liste "fragen" im Objekt). Die Stellen stehen in
+        /// werkzeuge/bau/bisher_si_stellen.json (erzeugt von werkzeuge/inhalte/bisher_si.py aus einteilung_bisher.json).
+        /// </summary>
+        public static readonly string[][] BisherListen =
+        {
+            new[] { "karteikarten", null }, new[] { "quizfragen", null }, new[] { "szenarien_ap2", null },
+            new[] { "projektarbeiten", null }, new[] { "fachgespraech", "fragen" },
+        };
+
+        /// <summary>Fachrichtung, deren bisherige Eintraege nur im Paket stehen (Platzhalter mit diesem Wert).</summary>
+        public const string BisherFachrichtung = "si";
+
+        /// <summary>Stellen je Liste aus bisher_si_stellen.json (Zahlen in der Liste hinter dem Schluessel).</summary>
+        public static Dictionary<string, HashSet<int>> BisherStellen(byte[] datei)
+        {
+            var text = Encoding.UTF8.GetString(datei);
+            var ergebnis = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+            foreach (var paar in BisherListen)
+            {
+                var schluessel = "\"" + paar[0] + "\"";
+                var k = text.IndexOf(schluessel, StringComparison.Ordinal);
+                if (k < 0)
+                {
+                    throw new InvalidDataException("bisher_si_stellen.json: " + paar[0] + " fehlt");
+                }
+                var auf = text.IndexOf('[', k);
+                var zu = text.IndexOf(']', auf);
+                if (auf < 0 || zu < 0)
+                {
+                    throw new InvalidDataException("bisher_si_stellen.json: Liste " + paar[0] + " fehlt");
+                }
+                var stellen = new HashSet<int>();
+                foreach (var teil in text.Substring(auf + 1, zu - auf - 1).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var zahl = teil.Trim();
+                    if (zahl.Length == 0 || !zahl.All(z => z >= '0' && z <= '9') || !stellen.Add(int.Parse(zahl, System.Globalization.CultureInfo.InvariantCulture)))
+                    {
+                        throw new InvalidDataException("bisher_si_stellen.json: Stelle " + zahl + " in " + paar[0]);
+                    }
+                }
+                ergebnis[paar[0]] = stellen;
+            }
+            return ergebnis;
+        }
+
+        /// <summary>
+        /// Welle A 1.30.0: eine bisherige Datei mit dem Platzhalter {"fachrichtung":"si","im_paket":true} an jeder Stelle aus
+        /// <paramref name="stellen"/>; alle anderen Bytes bleiben gleich. Eine Stelle hinter dem Ende der Liste ist ein Fehler.
+        /// </summary>
+        public static byte[] BisherSchneiden(byte[] quelle, string name, string feld, ICollection<int> stellen)
+        {
+            var start = feld == null ? 0 : ListeImObjekt(quelle, feld, name);
+            if (start < 0)
+            {
+                throw new InvalidDataException(name + ".json: Liste " + feld + " fehlt");
+            }
+            var eintraege = Eintraege(quelle, start, name);
+            if (stellen.Any(s => s < 0 || s >= eintraege.Count))
+            {
+                throw new InvalidDataException(name + ".json: Stelle ausserhalb der Liste");
+            }
+            using (var strom = new MemoryStream(quelle.Length))
+            {
+                var bisher = 0;
+                var platz = Encoding.UTF8.GetBytes(Platzhalter(BisherFachrichtung));
+                for (var i = 0; i < eintraege.Count; i++)
+                {
+                    if (!stellen.Contains(i))
+                    {
+                        continue;
+                    }
+                    strom.Write(quelle, bisher, eintraege[i].Start - bisher);
+                    strom.Write(platz, 0, platz.Length);
+                    bisher = eintraege[i].Ende;
+                }
+                strom.Write(quelle, bisher, quelle.Length - bisher);
+                return strom.ToArray();
+            }
         }
 
         /// <summary>Ein Eintrag der Liste: Grenzen in der Quelle, Feld "fachrichtung" (roh, ohne Anfuehrungszeichen) und Platzhalter.</summary>
@@ -446,6 +528,43 @@ namespace Lernplattform.Bau
             catch (Exception fehler)
             {
                 Log.LogError("Lern-Dateien aufteilen: " + fehler.Message);
+                return false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484): MSBuild-Aufgabe, schneidet die FISI-Eintraege der bisherigen Lerninhalte aus
+    /// <see cref="Quelle"/> (inhalte/) nach <see cref="Stellen"/> heraus und schreibt die Dateien nach <see cref="Ziel"/>.
+    /// </summary>
+    public sealed class BisherSchneidenBauen : Microsoft.Build.Utilities.Task
+    {
+        [Microsoft.Build.Framework.Required]
+        public string Quelle { get; set; }
+
+        [Microsoft.Build.Framework.Required]
+        public string Stellen { get; set; }
+
+        [Microsoft.Build.Framework.Required]
+        public string Ziel { get; set; }
+
+        public override bool Execute()
+        {
+            try
+            {
+                var stellen = LernenTeiler.BisherStellen(File.ReadAllBytes(Stellen));
+                Directory.CreateDirectory(Ziel);
+                foreach (var paar in LernenTeiler.BisherListen)
+                {
+                    var quelle = File.ReadAllBytes(Path.Combine(Quelle, paar[0] + ".json"));
+                    File.WriteAllBytes(Path.Combine(Ziel, paar[0] + ".json"), LernenTeiler.BisherSchneiden(quelle, paar[0], paar[1], stellen[paar[0]]));
+                }
+                Log.LogMessage(Microsoft.Build.Framework.MessageImportance.Normal, "Bisherige Lern-Dateien geschnitten: " + LernenTeiler.BisherListen.Length);
+                return true;
+            }
+            catch (Exception fehler)
+            {
+                Log.LogError("Bisherige Lern-Dateien schneiden: " + fehler.Message);
                 return false;
             }
         }

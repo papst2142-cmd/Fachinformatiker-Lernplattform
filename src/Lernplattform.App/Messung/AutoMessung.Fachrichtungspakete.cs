@@ -55,6 +55,8 @@ public static partial class AutoMessung
         var vorherLernstand = Lernstand();
         Environment.SetEnvironmentVariable(PaketQuelle.Umgebung, quelle);
         PaketDienst.NeuFuerTests();
+        System.Text.Json.Nodes.JsonNode? gefragtVorher = null;
+        var gefragtGesetzt = false;
         try
         {
             var v = PaketDienst.Verwaltung;
@@ -88,8 +90,25 @@ public static partial class AutoMessung
                 var zeileOhne = v.Zeilen().FirstOrDefault(z => z.Kennung == kennung);
                 Pruefe(name + " ohne Paket fehlen die Inhalte", Zustand.Aktuell.Fehlt(fr) && ohne != vorher && zeileOhne?.ZustandText == PaketTexte.ZustandNicht
                     && zeileOhne.Knoepfe.Contains(PaketKnopf.Laden), ohne + ", Zeile " + zeileOhne?.ZustandText + " " + string.Join(",", zeileOhne?.Knoepfe ?? []));
-                // Nico 2a (Abnahmebild P12-225 Bild 4): auf der Startseite genau EINE Karte „Für … fehlt“ mit „Laden“, kein zweiter Hinweis
+                // Welle A 1.30.0 (Weisung P12-489, Nico): vor der Wahl (frischer Datenordner, Frage nie beantwortet) KEINE Karte „fehlt“;
+                // danach der Merker „Frage beantwortet“ wie bei einem Nutzer nach der Wahl und „Später“, dann die Karte (Gegenprobe)
                 await ansicht.ZeigeAsync(Seiten.Dashboard);
+                if (fr == FachrichtungsPaket.Fachrichtungen[0] && ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Dashboard) is DashboardSeite vorWahl)
+                {
+                    gefragtVorher = Zustand.Werte[Core.Hilfe.AusbildungFrage.GefragtSchluessel]?.DeepClone();
+                    Zustand.Aendere(w => w.Remove(Core.Hilfe.AusbildungFrage.GefragtSchluessel));
+                    Zustand.OffenNeu();
+                    vorWahl.Neu();
+                    await vorWahl.Geladen;
+                    await ansicht.BildFertigAsync();
+                    var vorKarten = vorWahl.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
+                    Pruefe(name + " Startseite vor der Wahl ohne Karte fehlt", vorKarten.Count == 0 && !Zustand.FachrichtungOffen,
+                        vorKarten.Count + " Karten: " + string.Join(" | ", TexteVon(vorKarten)));
+                    Zustand.Aendere(w => w[Core.Hilfe.AusbildungFrage.GefragtSchluessel] = "2026-06-15");
+                    gefragtGesetzt = true;
+                    Zustand.OffenNeu();
+                }
+                // Nico 2a (Abnahmebild P12-225 Bild 4): auf der Startseite genau EINE Karte „Für … fehlt“ mit „Laden“, kein zweiter Hinweis
                 if (ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Dashboard) is DashboardSeite dashboard)
                 {
                     dashboard.Neu();
@@ -153,11 +172,24 @@ public static partial class AutoMessung
                 Pruefe("Kuerzel wie bei der IHK in Optionen (Sammelliste 466)", false, "Optionen nicht gebaut");
             }
             Pruefe("Lernstand bytegleich", Lernstand() == vorherLernstand, Lernstand() == vorherLernstand ? "gleich" : "GEAENDERT");
-            Pruefe("Datenordner mit den drei Paketen", FachrichtungsPaket.Fachrichtungen.All(f => Directory.Exists(Path.Combine(daten, PaketAblage.OrdnerName, FachrichtungsPaket.Kennung(f), EchtStand(f).ToString(System.Globalization.CultureInfo.InvariantCulture)))),
+            Pruefe("Datenordner mit allen Fachrichtungs-Paketen", FachrichtungsPaket.Fachrichtungen.All(f => Directory.Exists(Path.Combine(daten, PaketAblage.OrdnerName, FachrichtungsPaket.Kennung(f), EchtStand(f).ToString(System.Globalization.CultureInfo.InvariantCulture)))),
                 "lernen_ae, lernen_dpa, lernen_dv wieder eingesetzt");
         }
         finally
         {
+            // den Merker der Frage wie vorher (der Start-Test aendert sonst nichts an den Einstellungen)
+            if (gefragtGesetzt)
+            {
+                Zustand.Aendere(w =>
+                {
+                    w.Remove(Core.Hilfe.AusbildungFrage.GefragtSchluessel);
+                    if (gefragtVorher is not null)
+                    {
+                        w[Core.Hilfe.AusbildungFrage.GefragtSchluessel] = gefragtVorher;
+                    }
+                });
+                Zustand.OffenNeu();
+            }
             Environment.SetEnvironmentVariable(PaketQuelle.Umgebung, null);
             PaketDienst.NeuFuerTests();
             try
@@ -193,8 +225,8 @@ public static partial class AutoMessung
     }
 
     /// <summary>
-    /// Welle A 1.5.0 (Weisung P12-358): die App bringt FIAE, FIDP und FIDV nur noch als Paket. Zu Beginn jedes Start-Tests setzt der
-    /// Test die drei echten Pakete (Testdateien, gleich den Releases) in den Datenordner ein, wie ein Nutzer nach „Laden“; alle
+    /// Welle A 1.5.0 (Weisung P12-358): die App bringt FIAE, FIDP und FIDV nur noch als Paket (seit A 1.30.0 auch FISI). Zu Beginn jedes
+    /// Start-Tests setzt der Test die echten Pakete aller Fachrichtungen (Testdateien, gleich den Releases) in den Datenordner ein, wie ein Nutzer nach „Laden“; alle
     /// spaeteren Schritte (Sichten, Layout, Pruefung im echten Format, Messpunkte je Fachrichtung) sehen damit die Inhalte wie
     /// bisher. Fehlt eine Testdatei oder ist ein Paket rot, ist das ein Fund (nie still uebersprungen).
     /// </summary>
@@ -206,6 +238,18 @@ public static partial class AutoMessung
             return 1;
         }
         var funde = 0;
+        // Welle A 1.30.0 (Sammelliste 484): die App traegt FISI nur als Platzhalter (inhalte/ und inhalte_csharp), das Spiel hat
+        // seine 50 Projektvorlagen trotzdem (P12-314 Frage 1, Empfehlung a: Spiel wie heute in jeder Fachrichtung)
+        var vorlagen = Zustand.SpielVorlagen();
+        var titel = vorlagen?.Count(p => p["title"] is not null) ?? 0;
+        Messwerte.Notiere("Fachrichtungs-Pakete vorab: FISI nur als Platzhalter " + Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung)
+            + ", Spielvorlagen " + titel);
+        if (!Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung) || titel != 50)
+        {
+            Messwerte.Notiere("  FEHLER: Fachrichtungs-Pakete vorab: FISI-Platzhalter " + Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung)
+                + ", Spielvorlagen mit Titel " + titel + " (erwartet 50)");
+            funde++;
+        }
         var v = PaketDienst.Verwaltung;
         foreach (var fr in FachrichtungsPaket.Fachrichtungen)
         {
@@ -230,12 +274,13 @@ public static partial class AutoMessung
     /// A 1.8.0 (Weisung P12-372): Stand der echten Testdatei je Fachrichtungs-Paket, gleich paket_bauen.LERNEN_TESTDATEIEN (seit A 1.20.0 FIAE Stand 5 mit dem Schreibtischtest, seit A 1.18.0 FIAE Stand 4, FIDP und FIDV Stand 2 nach dem Loeschen; FIAE Stand 3 seit A 1.12.0, Stand 2
     /// mit den neuen Fassungen der Pruefungssaetze, FIDP und FIDV Stand 1); Test A1_EchteTestdateien_JeFachrichtung_Gut prueft beides.
     /// </summary>
-    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben.</remarks>
+    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben; seit A 1.30.0 (Sammelliste 484) FISI Stand 1.</remarks>
     internal static long EchtStand(string kennungOderFr) => kennungOderFr switch
     {
         "ae" or "lernen_ae" => 6,
         "dpa" or "lernen_dpa" => 3,
         "dv" or "lernen_dv" => 3,
+        "si" or "lernen_si" => 1,
         _ => 2,
     };
 

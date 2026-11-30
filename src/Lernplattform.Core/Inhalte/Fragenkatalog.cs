@@ -121,7 +121,8 @@ public static class Fragenkatalog
         var gesehen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var frage in db)
         {
-            if (gesehen.Add(InhaltePruefung.Schluessel((string)frage["q"]!)))
+            // Welle A 1.30.0 (Sammelliste 484): ein Platzhalter (FISI-Eintrag nur im Paket lernen_si) haelt seine Stelle
+            if (Lerninhalte.IstPlatzhalter(frage) || gesehen.Add(InhaltePruefung.Schluessel((string)frage["q"]!)))
             {
                 eindeutig.Add(frage);
             }

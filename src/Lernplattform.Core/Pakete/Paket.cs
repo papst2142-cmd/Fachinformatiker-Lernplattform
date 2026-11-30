@@ -233,7 +233,7 @@ public static partial class Paket
         {
             return new(null, PaketTexte.Format(PaketTexte.KennungReserviert, kennung));
         }
-        // Welle A 0.91.0: Art lernen nur mit Kennung lernen_ae/dpa/dv, und diese Kennungen nur mit Art lernen
+        // Welle A 0.91.0: Art lernen nur mit Kennung lernen_ae/dpa/dv (seit A 1.30.0 auch lernen_si), und diese Kennungen nur mit Art lernen
         var fachrichtung = FachrichtungsPaket.FachrichtungAus(kennung);
         if ((art == ArtLernen) != (fachrichtung is not null) || (art != ArtLernen && kennung.StartsWith(FachrichtungsPaket.Praefix, StringComparison.Ordinal)))
         {
