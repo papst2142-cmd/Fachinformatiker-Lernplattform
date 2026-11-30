@@ -43,6 +43,9 @@ public class LerninhalteTests
     /// <summary>A 1.25.0 (Weisung P12-477): Stand A 1.24.0, ohne die FIDV-Pruefungsaufgaben (<see cref="L0Vorher.OrdnerVorFidv"/>).</summary>
     private static Lerninhalte VorFidv() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), L0Vorher.OrdnerVorFidv());
 
+    /// <summary>A 1.26.0 (Weisung P12-479): Stand A 1.25.0, ohne die FIAE-Pruefungsaufgaben (<see cref="L0Vorher.OrdnerVorFiae"/>).</summary>
+    private static Lerninhalte VorFiae() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), L0Vorher.OrdnerVorFiae());
+
     /// <summary>Immer frisch geladen: MitLernen setzt die Zugehoerigkeit der bisherigen Eintraege.</summary>
     private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), Ordner(Lernen));
 
@@ -561,7 +564,7 @@ public class LerninhalteTests
     public void DvPruefung477_ZahlenJeArt_AndereBleibenGleich()
     {
         var vorher = VorFidv();
-        var heute = Echt();
+        var heute = VorFiae();   // Stand A 1.25.0 (FIAE-Pruefungsaufgaben A 1.26.0 siehe AePruefung477_...)
         var neu = (Karten: heute.Karteikarten.Skip(vorher.Karteikarten.Count).ToList(),
             Fragen: heute.Quizfragen.Skip(vorher.Quizfragen.Count).ToList(),
             Ap2: heute.Ap2Szenarien.Skip(vorher.Ap2Szenarien.Count).ToList());
@@ -594,6 +597,50 @@ public class LerninhalteTests
         foreach (var rolle in new[] { "b1", "b2" })
         {
             var themen = heute.RahmenplanZusatz["pruefungsbereiche"]!["dv"]![rolle]!["themen"]!.AsArray().Select(t => t!.GetValue<string>()).ToList();
+            Assert.Equal(10, neu.Ap2.Count(s => themen.Contains(s.SzenarioThema!)));
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-479 (A 1.26.0): FIAE bekommt ebenso 60 Karteikarten, 80 Quizfragen und 20 AP2-Uebungsszenarien (je
+    /// Pruefungsbereich 10), hinter den FIDV-Pruefungsaufgaben angehaengt und alle zu FIAE. Die Sicht FIAE waechst genau um
+    /// diese Zahlen; FISI, FIDP und FIDV bleiben gleich und sehen nichts davon; alles davor bleibt in derselben Reihenfolge.
+    /// </summary>
+    [Fact]
+    public void AePruefung477_ZahlenJeArt_AndereBleibenGleich()
+    {
+        var vorher = VorFiae();
+        var heute = Echt();
+        var neu = (Karten: heute.Karteikarten.Skip(vorher.Karteikarten.Count).ToList(),
+            Fragen: heute.Quizfragen.Skip(vorher.Quizfragen.Count).ToList(),
+            Ap2: heute.Ap2Szenarien.Skip(vorher.Ap2Szenarien.Count).ToList());
+        Assert.Equal((60, 80, 20), (neu.Karten.Count, neu.Fragen.Count, neu.Ap2.Count));
+        Assert.All(neu.Karten.Concat(neu.Fragen).Concat(neu.Ap2), e => Assert.Equal("ae", e.Zugehoerigkeit));
+        Assert.Equal(vorher.Karteikarten.Select(e => e.Frage), heute.Karteikarten.Take(vorher.Karteikarten.Count).Select(e => e.Frage));
+        Assert.Equal(vorher.Quizfragen.Select(e => e.Frage), heute.Quizfragen.Take(vorher.Quizfragen.Count).Select(e => e.Frage));
+        Assert.Equal(vorher.Ap2Szenarien.Select(e => e.Frage), heute.Ap2Szenarien.Take(vorher.Ap2Szenarien.Count).Select(e => e.Frage));
+        var (k, f, a2, a1, p, g) = Groesse(vorher, "ae");
+        Assert.Equal((k + 60, f + 80, a2 + 20, a1, p, g), Groesse(heute, "ae"));
+        Assert.Equal((2644, 3815, vorher.Fuer("ae").Ap2Szenarien.Count + 20), (heute.Fuer("ae").Karteikarten.Count, heute.Fuer("ae").Quizfragen.Count, heute.Fuer("ae").Ap2Szenarien.Count));
+        Assert.Equal((2584, 3735), (heute.Fuer("si").Karteikarten.Count, heute.Fuer("si").Quizfragen.Count));
+        foreach (var fr in new[] { "si", "dpa", "dv" })
+        {
+            Assert.Equal(Groesse(vorher, fr), Groesse(heute, fr));
+            var sicht = heute.Fuer(fr);
+            if (fr != "si")
+            {
+                Assert.Equal((2644, 3815, 350), (sicht.Karteikarten.Count, sicht.Quizfragen.Count, sicht.Ap2Szenarien.Count));
+            }
+            Assert.DoesNotContain(sicht.Karteikarten, e => neu.Karten.Contains(e));
+            Assert.DoesNotContain(sicht.Quizfragen, e => neu.Fragen.Contains(e));
+            Assert.DoesNotContain(sicht.Ap2Szenarien, e => neu.Ap2.Contains(e));
+        }
+        // nur bisherige FIAE-Themen; je Pruefungsbereich 10 neue AP2-Szenarien
+        var ae = heute.Fuer("ae");
+        Assert.All(neu.Karten.Concat(neu.Fragen), e => Assert.Contains(ae.Themen[e.Fachbereich!], t => t.Id == e.Thema));
+        foreach (var rolle in new[] { "b1", "b2" })
+        {
+            var themen = heute.RahmenplanZusatz["pruefungsbereiche"]!["ae"]![rolle]!["themen"]!.AsArray().Select(t => t!.GetValue<string>()).ToList();
             Assert.Equal(10, neu.Ap2.Count(s => themen.Contains(s.SzenarioThema!)));
         }
     }
@@ -1949,7 +1996,17 @@ public class LerninhalteTests
             "5421e6e20fe128c6", "650b126a7eb623b1", "0fcaa7522691d429", "028dd1827ea517cf", "b7480011249b5a5c", "7d7fb2df8c610089",
             "c9c55f9db80d9141", "a532ad40d08dff6e", "bf2b6309c3686028", "af314c71e53b7ef4", "1c8a82449955440c", "a2965516ac23bb65",
             "b9c6ce3b075b349b", "292a212029cdde3e", "a99ef59fe4137a28", "d9e55cef24ac1744", "1669b63913619017", "d4e1d0c7124efa21",
-            "23604057b475ce7a", "95bc93eb159f476e", "6ba0a19c30b21753", "e4aaa44112633eec",
+            "23604057b475ce7a", "95bc93eb159f476e", "6ba0a19c30b21753", "e4aaa44112633eec", "503b5d183256f7fc", "3e34e9787541040d",
+            "2680160dd19f4cc1", "1b51b8671d8a7399", "11ec24b09cb77b2b", "3963a46f3876f5de", "12f999ea28538ccb", "fd60342af3e8a3d6",
+            "e6325ce04b490dc2", "dc3e717f4f5ab936", "a83ea53dfad454f2", "c00ba55cb1e77a20", "3b18f554055665c6", "bdf44dd4da8396ed",
+            "285bfefcb719ab2c", "9d72cc5d912cfa46", "cdf12412828dd41d", "54946cd297d78686", "3990db55118b6b93", "f448507898b95511",
+            "c236595c2ed84b02", "47758cb20c56558e", "177c71dcbd87ee5f", "c3a20687aa8be287", "671b49dd221a1a15", "9e7d6856c0b24608",
+            "f2a48559957fbf5a", "ea03c92d481f3737", "78a0cabacafdaa34", "29516f087ecdb8ca", "d628ce5d4ec51438", "f7ccbf8c4f66ce9d",
+            "b60a750a4c72aa91", "102f940d6804a50b", "6aa268eb4bafdccb", "86c63d6ad5e4e967", "34fbfe2085019463", "cef1b97c54e49fb6",
+            "b8f7a46b41c1fdec", "8f4f5d3e22349dca", "f627d36a8f533d73", "d30583b683d755b1", "12eb19a2ebf50ef3", "3a2325b3f27682cc",
+            "e495971157cd388a", "7a66e8bc1a8796c8", "9be9a9b7413ae63d", "7a35483a983a9953", "7d9364a69fb73e46", "d5ef6dbe90b88a2d",
+            "8c0886a8dc13c7a4", "a8f66984e2f3aa09", "9abca6c2ff617262", "206bedc38ab35559", "ddb4ba463b9700d9", "5cd20bcacd67ac79",
+            "10937e95cb2f297b", "ada95089595e38c2", "772db09869045ec5", "b64acf0a3d2aa83e",
         ],
         ["quizfragen"] =
         [
@@ -3313,7 +3370,20 @@ public class LerninhalteTests
             "2b52c375f06b10da", "bbcd620a6bd04246", "31e21d4f4a77f29a", "fd4873b1e4c6f1c6", "e7ace237f254252a", "836f1677b56f81a0",
             "f05710f411ef0eb6", "133ff1f6fc9b071f", "ce625d32ea732290", "77eabf07d3fa781e", "3faf8b27145aefda", "b2ce3e0c048878f6",
             "0f9ab722d847743b", "24053ed104d910f5", "f3cbc1029e037851", "85784490a26218da", "ffdc6c6f06af35fb", "84887d7102945376",
-            "3f2a1cfe13cb14d9", "38a48859de86e482",
+            "3f2a1cfe13cb14d9", "38a48859de86e482", "8c59fc87d648c54d", "7c1b27556a2d87c9", "838a7d821f5ebe89", "ebd08b24929d23ba",
+            "f0fd75acfaf18e66", "6b7a7f6b20add606", "2dd4037b40484267", "ceab55f1b54c5401", "7f94ca010edb1fcb", "788cfb047f5fc69c",
+            "94793037d67b5a33", "871b68b4141b10b3", "b5f53737575bc772", "c0313abddea3f4a0", "db105e16008f49be", "aa11059b0d7b811d",
+            "7f6b0f91d688a0a8", "f33995e5fd37a290", "3718fb1c65098d02", "ed2a74b0c88af714", "d3c148f65fb6a058", "a0452cfe8572ce38",
+            "1f9e5e487f9969a0", "b38e216fcfc5ef3e", "8e2d5c907e92b117", "4f894e0a59b0b158", "61acd638a9007223", "d643a50eaf53c106",
+            "bbd35245da0d2861", "311147cc38556b96", "aa26eba7da46dcb9", "cfbf5a934af7f87a", "e54064a0b2b95b18", "d9a7e1c82ae95530",
+            "afd239a549cae8d8", "503f2c22de9873e1", "9044deda97976cb4", "aa8d6ad629f834ed", "b24d4a00ea62937e", "2a57bcc1e598738e",
+            "89cdbb1535ac2ac2", "1856bb2a532ef1c1", "7351fe03917c7248", "58016be77cc84dcd", "292e72486c6cc40e", "92983cd5effbe8cf",
+            "c4be400aa227e2db", "6ff45133ccf172ca", "1eaa6a42f98007e4", "f054a188a29b90d0", "cb499883c5a972a6", "6cf00330b38eacc9",
+            "61bd6714491dc7f4", "51af59470e98c626", "023f151f1074b0a5", "f77352b4e526a78c", "5e23c3f93a68c680", "4a5fc4a9f51d3ef9",
+            "67e9093ceb65c8bb", "8c8462992f0494f8", "a8b0f1c23c1916d8", "983f2b8203ed4339", "7e2479a17c61b1c7", "c3ca3fd79368ff9d",
+            "dd71783b1622154b", "352b9be601968e27", "84650b3687532207", "48788526e093460a", "538c93c13ea8fb4b", "b2a3a032f424c280",
+            "d735197c329e93b1", "abf8a55558b188ca", "18b597da46123749", "270edeec1af12753", "8eba66817de9b718", "d83f1dcd9ac34c1c",
+            "ab2f0053dceb30f1", "81d061b25a6e05e3", "50c100ad3af1c0c2", "000740357686926f",
         ],
         ["szenarien_ap2"] =
         [
@@ -3488,7 +3558,10 @@ public class LerninhalteTests
             "00797941a6811472", "b264f0fe0351f4d9", "5b9192d718e57a83", "8b634da9c7734037", "d9629a41d82a6cfa", "8b5494bd1ed0ac21",
             "d9e4aeeba267bf80", "37436494bd8297f2", "f656c63cacecbdfb", "e813e72e2bacf72b", "91ed5c10c67c4046", "cf02d11ae807b932",
             "0a5ebb1bfac8b9a3", "9d4f8731c83b8a9b", "78ea7f8e627982c2", "502ce27e42275e1f", "fa9e240c94117542", "8942775dd1c58687",
-            "ac4ea768446c6f23", "c8e2ad8f09ee3d1f", "6f6811ccc0926828", "9d4db83838ee24d7",
+            "ac4ea768446c6f23", "c8e2ad8f09ee3d1f", "6f6811ccc0926828", "9d4db83838ee24d7", "f0ea55c0bea26d55", "0b9a43273d9bb151",
+            "a9b9a1fd851adacb", "4a9e594a3de2b6a5", "423ddb668d73bcfe", "17f92abe8a0dbbd1", "0ae5d27600bdaf0e", "2b9265d9371e2770",
+            "1d8e0eb295953100", "2f4ddd485fcd8812", "63bbd23030482c10", "c6fe65d4003cb840", "b3da8ebed10639ac", "2565077a5662a94b",
+            "e9d8e3e4172149ff", "c8ff75709cbbfa8c", "f516f4c5ea3dd9a8", "cb2f920a167c0c83", "3068c7a4a0238001", "b230abb6d37322c4",
         ],
         // Weisung P10-9 (Nico 02.11.2026, einmalige Ausnahme von "nur anhaengen"): die 50 FIDP-Testprojekte (Eintraege 51 bis 100)
         // nennen jetzt 40 statt 80 Stunden Projektumfang; nur ihre Hashes wurden ersetzt, alle anderen bleiben.

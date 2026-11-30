@@ -140170,5 +140170,1394 @@
   ],
   "a": "Ja, benötigt werden 948 Mbit/s",
   "exp": "Summe: 12 · 6 + 30 · 2 + 500 = 72 + 60 + 500 = 632 Mbit/s. Mit 50 % Reserve: 632 · 1,5 = 948 Mbit/s. Das liegt unter 1 000 Mbit/s, reicht also knapp; legt man die Sicherung in die Nacht, bleibt mehr Luft."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Ein Datenauszug der Tabelle lieferung (plz, ort, fahrer) enthält ('24103', 'Kiel', 'Ada'), ('24105', 'Kiel', 'Ada'), ('24103', 'Kiel', 'Ben') und ('23552', 'Lübeck', 'Cem'). Welche funktionale Abhängigkeit wird durch diesen Auszug widerlegt?",
+  "options": [
+   "fahrer → ort",
+   "(plz, fahrer) → ort",
+   "ort → plz",
+   "plz → ort"
+  ],
+  "a": "ort → plz",
+  "exp": "Zu Kiel gehören im Auszug zwei verschiedene Postleitzahlen (24103 und 24105), also bestimmt ort die plz nicht. Die anderen Abhängigkeiten passen zu allen Zeilen. Ein Auszug kann eine Abhängigkeit nur widerlegen, nie beweisen; ob sie gilt, folgt aus den fachlichen Regeln."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Die Tabelle teilnahme eines Sportvereins hat den Schlüssel (kurs_nr, mitglied_nr) und die Spalten kurs_titel, anmeldedatum und bezahlt. Welche Spalte verletzt die 2. Normalform?",
+  "options": [
+   "anmeldedatum und bezahlt",
+   "kurs_titel",
+   "anmeldedatum",
+   "bezahlt"
+  ],
+  "a": "kurs_titel",
+  "exp": "Der Kurstitel hängt allein von kurs_nr ab, also von einem Teil des zusammengesetzten Schlüssels (partielle Abhängigkeit). Anmeldedatum und Bezahlstatus gehören dagegen zu einer bestimmten Anmeldung und brauchen den ganzen Schlüssel. Der Titel wandert in eine Tabelle kurs (kurs_nr, kurs_titel)."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Eine Werkstatt führt auftragsposition (auftrag_nr, datum, kennzeichen, halter, teil_nr, teil_bez, menge) mit dem Schlüssel (auftrag_nr, teil_nr). auftrag_nr bestimmt datum und kennzeichen, das kennzeichen bestimmt den halter, teil_nr bestimmt teil_bez. Wie viele Tabellen hat das Modell in der 3. Normalform?",
+  "options": [
+   "4",
+   "3",
+   "5",
+   "2"
+  ],
+  "a": "4",
+  "exp": "Es entstehen auftrag (auftrag_nr, datum, kennzeichen), fahrzeug (kennzeichen, halter), teil (teil_nr, teil_bez) und position (auftrag_nr, teil_nr, menge). halter hängt transitiv über kennzeichen ab und braucht darum eine eigene Tabelle. Wer nur die 2. Normalform herstellt, kommt auf 3 Tabellen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "A9b"
+  ],
+  "q": "Die Tabelle anmeldung einer Volkshochschule hat 1 200 Zeilen für 30 Kurse, in jeder Zeile steht der Kurstitel mit fest 40 Byte. Nach der Normalisierung steht der Titel nur noch einmal je Kurs in der Tabelle kurs, kurs_nr bleibt in beiden Tabellen. Wie viele Byte Titeltext entfallen?",
+  "options": [
+   "48 000 Byte",
+   "1 200 Byte",
+   "47 970 Byte",
+   "46 800 Byte"
+  ],
+  "a": "46 800 Byte",
+  "exp": "Vorher stehen 1 200 · 40 = 48 000 Byte Titeltext in der Tabelle. Nachher braucht die Tabelle kurs 30 · 40 = 1 200 Byte. Es entfallen also 48 000 − 1 200 = 46 800 Byte, und der Titel kann nicht mehr widersprüchlich geschrieben sein."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Die Tabelle veranstaltung (v_nr, datum, ort_nr, ort_name, ort_plz) hat den Schlüssel v_nr, ort_nr bestimmt ort_name und ort_plz. Welche Zerlegung erfüllt die 3. Normalform und lässt sich verlustfrei wieder verbinden?",
+  "options": [
+   "veranstaltung (v_nr, datum, ort_nr, ort_name) und ort (ort_nr, ort_plz)",
+   "veranstaltung (v_nr, ort_nr) und ort (ort_nr, datum, ort_name, ort_plz)",
+   "veranstaltung (v_nr, datum, ort_nr) und ort (ort_nr, ort_name, ort_plz)",
+   "veranstaltung (v_nr, datum) und ort (ort_nr, ort_name, ort_plz)"
+  ],
+  "a": "veranstaltung (v_nr, datum, ort_nr) und ort (ort_nr, ort_name, ort_plz)",
+  "exp": "Die transitiv abhängigen Spalten ort_name und ort_plz wandern mit ihrer Determinante ort_nr in eine eigene Tabelle, ort_nr bleibt als Fremdschlüssel in veranstaltung. Ohne ort_nr in veranstaltung ginge die Zuordnung verloren. Bleibt ort_name in veranstaltung, besteht die transitive Abhängigkeit weiter, und datum gehört zur Veranstaltung, nicht zum Ort."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "In der Tabelle ausleihe (ausleih_nr, datum, mitglied_nr, buch_nr, titel, autor) wird die einzige Ausleihe des Buches B-17 gelöscht. Danach sind Titel und Autor dieses Buches nirgends mehr gespeichert. Welche Anomalie liegt vor?",
+  "options": [
+   "Phantomanomalie",
+   "Löschanomalie",
+   "Einfügeanomalie",
+   "Änderungsanomalie"
+  ],
+  "a": "Löschanomalie",
+  "exp": "Mit der letzten Zeile verschwinden auch Daten über einen anderen Sachverhalt, hier das Buch selbst. Ursache ist, dass Buchdaten und Ausleihdaten in einer Tabelle stehen. In einer eigenen Tabelle buch (buch_nr, titel, autor) bleibt das Buch erhalten."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Tabelle anmeldung (kurs_nr, mitglied_nr). Gesucht sind alle Kursnummern mit mindestens 10 Anmeldungen. Welche Anweisung ist richtig?",
+  "options": [
+   "SELECT kurs_nr FROM anmeldung GROUP BY kurs_nr HAVING COUNT(*) >= 10;",
+   "SELECT kurs_nr FROM anmeldung WHERE COUNT(*) >= 10 GROUP BY kurs_nr;",
+   "SELECT kurs_nr, COUNT(*) FROM anmeldung HAVING COUNT(*) >= 10;",
+   "SELECT kurs_nr FROM anmeldung GROUP BY kurs_nr HAVING COUNT(*) > 10;"
+  ],
+  "a": "SELECT kurs_nr FROM anmeldung GROUP BY kurs_nr HAVING COUNT(*) >= 10;",
+  "exp": "Bedingungen auf Gruppenwerte wie COUNT(*) gehören in HAVING, das nach GROUP BY ausgewertet wird. In WHERE ist eine Aggregatfunktion nicht erlaubt, ohne GROUP BY gibt es nur eine Gruppe für die ganze Tabelle. Mindestens 10 heißt >= 10, mit > 10 fehlen Kurse mit genau 10 Anmeldungen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "mitglied (nr): 1, 2, 3. ausleihe (mitglied_nr, jahr): (1, 2026), (1, 2025), (2, 2025). Wie viele Zeilen liefert SELECT m.nr, COUNT(a.jahr) FROM mitglied m LEFT JOIN ausleihe a ON a.mitglied_nr = m.nr WHERE a.jahr = 2026 GROUP BY m.nr;?",
+  "options": [
+   "3",
+   "2",
+   "0",
+   "1"
+  ],
+  "a": "1",
+  "exp": "Der LEFT JOIN liefert zunächst auch Mitglied 3 mit NULL-Werten, doch WHERE a.jahr = 2026 entfernt alle Zeilen außer (1, 2026). Damit wirkt der Verbund wie ein innerer Verbund. Steht die Bedingung im ON-Teil, bleiben alle drei Mitglieder erhalten, Mitglied 2 und 3 dann mit 0."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Tabelle ausleihe (nr, datum DATE). Gesucht ist mit EXTRACT die Zahl der Ausleihen je Monat des Jahres 2026. Welche Anweisung ist richtig?",
+  "options": [
+   "SELECT EXTRACT(MONTH FROM datum), COUNT(*) FROM ausleihe GROUP BY EXTRACT(MONTH FROM datum);",
+   "SELECT EXTRACT(MONTH FROM datum), COUNT(*) FROM ausleihe GROUP BY EXTRACT(MONTH FROM datum) HAVING EXTRACT(YEAR FROM datum) = 2026;",
+   "SELECT EXTRACT(MONTH FROM datum), COUNT(*) FROM ausleihe WHERE EXTRACT(YEAR FROM datum) = 2026 GROUP BY EXTRACT(MONTH FROM datum);",
+   "SELECT EXTRACT(MONTH FROM datum), COUNT(*) FROM ausleihe WHERE EXTRACT(YEAR FROM datum) = 2026 GROUP BY datum;"
+  ],
+  "a": "SELECT EXTRACT(MONTH FROM datum), COUNT(*) FROM ausleihe WHERE EXTRACT(YEAR FROM datum) = 2026 GROUP BY EXTRACT(MONTH FROM datum);",
+  "exp": "Das Jahr filtert man vor dem Gruppieren in WHERE, gruppiert wird nach dem Monat. GROUP BY datum bildet eine Gruppe je Tag. Ohne Jahresfilter mischen sich die Monate verschiedener Jahre, und in HAVING ist das Jahr nicht erlaubt, weil es weder gruppiert noch aggregiert ist."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "kurs (nr, gebuehr): (1, 100), (2, 80), (3, 120). anmeldung (kurs_nr) enthält Kurs 1 zwölfmal, Kurs 2 viermal und Kurs 3 neunmal. Es läuft UPDATE kurs SET gebuehr = gebuehr * 0.9 WHERE nr IN (SELECT kurs_nr FROM anmeldung GROUP BY kurs_nr HAVING COUNT(*) < 10);. Wie hoch ist danach die Summe aller Gebühren?",
+  "options": [
+   "270",
+   "280",
+   "300",
+   "288"
+  ],
+  "a": "280",
+  "exp": "Die Unterabfrage liefert die Kurse 2 und 3, weil sie weniger als 10 Anmeldungen haben. Ihre Gebühren sinken um 10 % auf 72 und 108, Kurs 1 bleibt bei 100. Die Summe ist 100 + 72 + 108 = 280."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "reservierung (nr, ablauf DATE, abgeholt): (1, '2026-11-20', 0), (2, '2026-11-28', 1), (3, '2026-11-25', NULL), (4, '2026-12-03', 0), (5, '2026-11-29', 0). Heute ist der 30.11.2026. Wie viele Zeilen bleiben nach DELETE FROM reservierung WHERE ablauf < CURRENT_DATE AND abgeholt = 0;?",
+  "options": [
+   "3",
+   "2",
+   "4",
+   "1"
+  ],
+  "a": "3",
+  "exp": "Gelöscht werden nur Zeilen, für die beide Bedingungen wahr sind: Nr. 1 und Nr. 5. Bei Nr. 3 ergibt abgeholt = 0 mit NULL unbekannt, die Zeile bleibt. Nr. 2 ist abgeholt, Nr. 4 läuft erst im Dezember ab, also bleiben 3 Zeilen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "mitglied (nr, status): (1, 'aktiv'), (2, 'ausgetreten'), (3, 'ausgetreten'), (4, 'aktiv'). ausleihe (nr, mitglied_nr): (10, 1), (11, 2), (12, 2), (13, 3), (14, 4), (15, 2). Wie viele Zeilen fügt INSERT INTO ausleihe_archiv SELECT a.* FROM ausleihe a JOIN mitglied m ON m.nr = a.mitglied_nr WHERE m.status = 'ausgetreten'; ein?",
+  "options": [
+   "2",
+   "3",
+   "6",
+   "4"
+  ],
+  "a": "4",
+  "exp": "Die Abfrage liefert jede Ausleihe eines ausgetretenen Mitglieds: Mitglied 2 hat die Ausleihen 11, 12 und 15, Mitglied 3 die Ausleihe 13. INSERT INTO ... SELECT fügt genau diese 4 Zeilen ein. Die Zahl der ausgetretenen Mitglieder (2) ist nicht gefragt."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "kunde (name): 'Alba', 'Brand', 'Cordes'. lieferant (name): 'Brand', 'Dietz'. Wie viele Zeilen liefert SELECT name, 'Kunde' FROM kunde UNION SELECT name, 'Lieferant' FROM lieferant;?",
+  "options": [
+   "3",
+   "6",
+   "5",
+   "4"
+  ],
+  "a": "5",
+  "exp": "UNION entfernt nur Zeilen, die in allen Spalten gleich sind. ('Brand', 'Kunde') und ('Brand', 'Lieferant') unterscheiden sich in der zweiten Spalte, darum bleiben beide. Es entstehen 3 + 2 = 5 Zeilen; ohne die Spalte mit der Art wären es 4."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "kunde (nr, name): (1, 'Abel'), (2, 'Bode'). rad (nr, typ, tagespreis): (7, 'City', 12), (8, 'E-Bike', 30). miete (kunde_nr, rad_nr, tage): (1, 7, 3), (2, 8, 2), (2, 7, 1). Was liefert SELECT k.name, SUM(m.tage * r.tagespreis) FROM kunde k JOIN miete m ON m.kunde_nr = k.nr JOIN rad r ON r.nr = m.rad_nr GROUP BY k.name; für Bode?",
+  "options": [
+   "36",
+   "72",
+   "42",
+   "90"
+  ],
+  "a": "72",
+  "exp": "Bode hat zwei Mieten: 2 Tage E-Bike zu 30 Euro und 1 Tag City zu 12 Euro. Der Verbund setzt je Miete den passenden Tagespreis ein, SUM addiert 2 · 30 + 1 · 12 = 72. Wer nur die Tagespreise addiert, kommt auf 42."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "A9b"
+  ],
+  "q": "Eine Tabelle messwert speichert je Zeile id (8 Byte), sensor_id (4 Byte), zeit (8 Byte) und wert (4 Byte). 250 Sensoren liefern je einen Wert pro Minute. Wie viel Speicher brauchen die Nutzdaten eines Jahres mit 365 Tagen in GiB (zwei Nachkommastellen, ohne Indizes)?",
+  "options": [
+   "2,94 GiB",
+   "3,15 GiB",
+   "23,50 GiB",
+   "1,96 GiB"
+  ],
+  "a": "2,94 GiB",
+  "exp": "Eine Zeile hat 8 + 4 + 8 + 4 = 24 Byte. Im Jahr entstehen 250 · 1 440 · 365 = 131 400 000 Zeilen, also 3 153 600 000 Byte. Geteilt durch 1 073 741 824 Byte je GiB ergibt das rund 2,94 GiB; 3,15 wäre der Wert in GB (10 hoch 9 Byte)."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "kurs (trainer, jahr, teilnehmer): ('Ilk', 2026, 6), ('Ilk', 2026, 12), ('Jost', 2026, 7), ('Jost', 2025, 15), ('Kahl', 2026, 8), ('Kahl', 2026, 10). Welche Trainer liefert SELECT trainer FROM kurs WHERE jahr = 2026 GROUP BY trainer HAVING AVG(teilnehmer) > 8;?",
+  "options": [
+   "Ilk, Jost und Kahl",
+   "Ilk",
+   "Jost und Kahl",
+   "Ilk und Kahl"
+  ],
+  "a": "Ilk und Kahl",
+  "exp": "WHERE entfernt zuerst die Zeile von 2025. Danach liegen die Mittelwerte bei 9 für Ilk, 7 für Jost und 9 für Kahl, alle ganzzahlig, sodass das Ergebnis in jedem System gleich ist. Größer als 8 sind Ilk und Kahl; ohne WHERE hätte Jost den Mittelwert 11 und wäre dabei."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Die Spalte datum hat den Typ DATE. Welche Bedingung findet genau die Ausleihen des 1. Quartals 2026?",
+  "options": [
+   "datum > DATE '2026-01-01' AND datum < DATE '2026-03-31'",
+   "EXTRACT(MONTH FROM datum) BETWEEN 1 AND 3",
+   "datum >= DATE '2026-01-01' AND datum < DATE '2026-04-01'",
+   "datum BETWEEN DATE '2026-01-01' AND DATE '2026-04-01'"
+  ],
+  "a": "datum >= DATE '2026-01-01' AND datum < DATE '2026-04-01'",
+  "exp": "Das halboffene Intervall von einschließlich 1. Januar bis ausschließlich 1. April trifft jeden Tag des Quartals genau. BETWEEN schließt beide Grenzen ein und nimmt den 1. April mit, die Bedingung mit > und < verliert den 1. Januar und den 31. März. Die Prüfung nur des Monats nimmt auch andere Jahre mit."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "kurs (nr, titel) und anmeldung (kurs_nr, mitglied_nr). Gesucht ist je Kurs der Titel mit der Zahl der Anmeldungen, Kurse ohne Anmeldung mit 0. Welche Anweisung ist richtig?",
+  "options": [
+   "SELECT k.titel, COUNT(a.kurs_nr) FROM anmeldung a LEFT JOIN kurs k ON a.kurs_nr = k.nr GROUP BY k.nr, k.titel;",
+   "SELECT k.titel, COUNT(a.kurs_nr) FROM kurs k LEFT JOIN anmeldung a ON a.kurs_nr = k.nr GROUP BY k.nr, k.titel;",
+   "SELECT k.titel, COUNT(*) FROM kurs k LEFT JOIN anmeldung a ON a.kurs_nr = k.nr GROUP BY k.nr, k.titel;",
+   "SELECT k.titel, COUNT(a.kurs_nr) FROM kurs k JOIN anmeldung a ON a.kurs_nr = k.nr GROUP BY k.nr, k.titel;"
+  ],
+  "a": "SELECT k.titel, COUNT(a.kurs_nr) FROM kurs k LEFT JOIN anmeldung a ON a.kurs_nr = k.nr GROUP BY k.nr, k.titel;",
+  "exp": "Der LEFT JOIN von kurs aus behält auch Kurse ohne Anmeldung, ihre Spalten aus anmeldung sind dann NULL. COUNT(a.kurs_nr) zählt nur Werte ungleich NULL und liefert dort 0, COUNT(*) zählt die Zeile mit und liefert 1. Der innere Verbund und der LEFT JOIN von anmeldung aus lassen Kurse ohne Anmeldung ganz weg."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: e := 1; a := 3; b := 5; SOLANGE b > 0: WENN b MOD 2 = 1 DANN e := e * a; ENDE WENN; a := a * a; b := b DIV 2; ENDE SOLANGE. Welche Werte haben e und b nach dem zweiten Durchlauf?",
+  "options": [
+   "e = 27, b = 1",
+   "e = 243, b = 0",
+   "e = 3, b = 1",
+   "e = 9, b = 2"
+  ],
+  "a": "e = 3, b = 1",
+  "exp": "Durchlauf 1: b = 5 ist ungerade, e = 3, dann a = 9 und b = 2. Durchlauf 2: b = 2 ist gerade, e bleibt 3, a = 81 und b = 1. Erst der dritte Durchlauf setzt e = 243 = 3 hoch 5 und b = 0."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: n := 6; SOLANGE n ≠ 1: WENN n MOD 2 = 0 DANN n := n DIV 2 SONST n := 3 * n + 1; ENDE WENN; ENDE SOLANGE. Welchen Wert hat n nach dem vierten Durchlauf, und wie viele Durchläufe gibt es insgesamt?",
+  "options": [
+   "n = 16, insgesamt 9",
+   "n = 16, insgesamt 8",
+   "n = 5, insgesamt 8",
+   "n = 8, insgesamt 7"
+  ],
+  "a": "n = 16, insgesamt 8",
+  "exp": "Die Werte nach jedem Durchlauf sind 3, 10, 5, 16, 8, 4, 2 und 1. Nach dem vierten Durchlauf steht also 16 in n. Bei n = 1 ist die Bedingung falsch, nach 8 Durchläufen endet die Schleife."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Klasse Artikel (name, bestand, mindestbestand). Liste: (Schraube, 120, 100), (Mutter, 40, 50), (Dübel, 0, 20), (Nagel, 75, 75). Die Methode zählt mit WENN a.bestand < a.mindestbestand DANN z := z + 1 alle Artikel, die nachbestellt werden müssen. Welchen Wert liefert sie?",
+  "options": [
+   "2",
+   "3",
+   "1",
+   "4"
+  ],
+  "a": "2",
+  "exp": "Nur Mutter (40 < 50) und Dübel (0 < 20) liegen unter dem Mindestbestand. Beim Nagel ist der Bestand gleich dem Mindestbestand, das echte Kleiner-Zeichen zählt ihn nicht. Mit <= wären es 3."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "ersterAus(liste, ort) soll den ersten Kunden eines Orts liefern: treffer := null; FÜR JEDES k IN liste: WENN k.ort = ort DANN treffer := k; ENDE WENN; ENDE FÜR; RÜCKGABE treffer. Kunden (nr, ort): (1, Bonn), (2, Köln), (3, Ulm), (4, Köln). Was liefert ersterAus(liste, \"Köln\")?",
+  "options": [
+   "den Kunden Nr. 2",
+   "den Wert null",
+   "die Kunden Nr. 2 und 4",
+   "den Kunden Nr. 4"
+  ],
+  "a": "den Kunden Nr. 4",
+  "exp": "Die Schleife läuft immer bis zum Ende und überschreibt treffer bei jedem passenden Kunden. Übrig bleibt der letzte Treffer, also Nr. 4. Für den ersten Treffer gehört RÜCKGABE k direkt in den WENN-Zweig."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Umsätze (monat, betrag): (Jan, 200), (Feb, 150), (Jan, 75), (Mär, 310), (Feb, 40), (Mär, 25). Eine Methode soll je Monat summieren, im Schleifenrumpf steht aber summe[v.monat] := v.betrag. Welche Werte stehen am Ende für Feb und Mär in der Map?",
+  "options": [
+   "Feb 190, Mär 335",
+   "Feb 150, Mär 310",
+   "Feb 40, Mär 25",
+   "Feb 190, Mär 310"
+  ],
+  "a": "Feb 40, Mär 25",
+  "exp": "Die Zeile weist den Betrag zu, statt ihn zu addieren. So überschreibt jeder spätere Umsatz den früheren desselben Monats, übrig bleibt jeweils der letzte. Richtig wäre summe[v.monat] := summe[v.monat] + v.betrag mit Startwert 0, das ergäbe Feb 190 und Mär 335."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Tickets (nr, prio): (11, 2), (12, 1), (13, 2), (14, 3), (15, 1). Sortiert wird mit vergleiche(a, b): WENN a.prio ≠ b.prio DANN RÜCKGABE a.prio - b.prio SONST RÜCKGABE b.nr - a.nr; ENDE WENN. Ein negatives Ergebnis stellt a vor b. In welcher Reihenfolge stehen die Nummern danach?",
+  "options": [
+   "12, 15, 11, 13, 14",
+   "15, 12, 13, 11, 14",
+   "14, 13, 11, 15, 12",
+   "14, 11, 13, 12, 15"
+  ],
+  "a": "15, 12, 13, 11, 14",
+  "exp": "Zuerst entscheidet die Priorität aufsteigend: prio 1 vor prio 2 vor prio 3. Bei gleicher Priorität liefert b.nr - a.nr die höhere Nummer zuerst. Also 15 vor 12, dann 13 vor 11, zuletzt 14."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Eine Sortiermethode erwartet von vergleiche(a, b) eine Ganzzahl. Für Preise in Euro steht im Code RÜCKGABE abschneiden(a.preis - b.preis), abschneiden entfernt die Nachkommastellen. Was liefert vergleiche für a.preis = 4,99 und b.preis = 4,49?",
+  "options": [
+   "0, beide gelten als gleich teuer",
+   "1, a gilt als teurer",
+   "-1, a gilt als billiger",
+   "0,5, a gilt als teurer"
+  ],
+  "a": "0, beide gelten als gleich teuer",
+  "exp": "Die Differenz 0,50 wird auf 0 abgeschnitten, die Sortierung hält beide Artikel für gleich teuer und ordnet sie womöglich falsch. Richtig ist ein Vergleich statt einer Differenz: WENN a.preis < b.preis DANN RÜCKGABE -1, bei größer 1, sonst 0. Alternativ rechnet man mit ganzen Cent."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest mit den Ganzzahlen noten = [7, 8, 8]: summe := 0; FÜR JEDES x IN noten: summe := summe + x; ENDE FÜR; schnitt := summe DIV anzahl(noten). Welchen Wert hat schnitt?",
+  "options": [
+   "7,67",
+   "8",
+   "23",
+   "7"
+  ],
+  "a": "7",
+  "exp": "Die Summe ist 23, die ganzzahlige Division 23 DIV 3 ergibt 7, der Rest 2 fällt weg. Der genaue Durchschnitt 7,67 entstünde nur mit einer Division in Gleitkomma. Gerundet würde 8 daraus, DIV rundet aber nicht."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest über die Temperaturen [-3, -7, -1, -5]: max := 0; FÜR JEDES t IN temperaturen: WENN t > max DANN max := t; ENDE WENN; ENDE FÜR; AUSGABE max. Was wird ausgegeben, und wie beheben Sie den Fehler?",
+  "options": [
+   "-1; der Code arbeitet bereits richtig",
+   "-7; die Bedingung auf t < max ändern",
+   "0; max mit dem ersten Listenwert beginnen lassen",
+   "0; den Startwert max auf 100 setzen"
+  ],
+  "a": "0; max mit dem ersten Listenwert beginnen lassen",
+  "exp": "Alle Temperaturen sind kleiner als 0, die Bedingung trifft nie zu, ausgegeben wird der Startwert 0, der gar nicht in der Liste steht. Beginnt max mit dem ersten Element (-3), liefert die Schleife richtig -1. Der Startwert muss das erste Element oder ein Wert kleiner als alle möglichen Daten sein, etwa der kleinste Wert des Datentyps."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest mit a = [3, 1, 4, 2, 5] (Indizes 0 bis 4): z := 0; FÜR i VON 0 BIS 3: FÜR j VON i + 1 BIS 4: WENN a[i] > a[j] DANN z := z + 1; ENDE WENN; ENDE FÜR; ENDE FÜR. Welchen Wert hat z am Ende?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "10"
+  ],
+  "a": "3",
+  "exp": "Gezählt werden Paare, bei denen ein größerer Wert vor einem kleineren steht: (3, 1), (3, 2) und (4, 2). Alle anderen Paare sind schon richtig geordnet. Insgesamt prüft die Schleife 10 Paare."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Aufträge haben das Attribut status. Die Liste enthält die Werte offen, erledigt, offen, storniert, offen, erledigt. Die Methode zählt mit einer Map anzahl je Status (fehlender Schlüssel startet mit 0). Welchen Wert hat anzahl[offen], und wie viele Schlüssel hat die Map?",
+  "options": [
+   "3, die Map hat 3 Schlüssel",
+   "3, die Map hat 6 Schlüssel",
+   "6, die Map hat 3 Schlüssel",
+   "2, die Map hat 3 Schlüssel"
+  ],
+  "a": "3, die Map hat 3 Schlüssel",
+  "exp": "offen kommt dreimal vor. Die Map bekommt für jeden verschiedenen Status genau einen Schlüssel: offen, erledigt und storniert. Die Zahl der Schlüssel ist also 3, nicht die Zahl der Aufträge (6)."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Ein Durchlauf Bubble Sort vergleicht benachbarte Namen nach ihrer Länge und tauscht, wenn der linke länger ist. Die Liste ist [Anna, Bo, Christian, Eva]. Wie sieht sie nach dem ersten Durchlauf aus?",
+  "options": [
+   "[Bo, Eva, Anna, Christian]",
+   "[Bo, Anna, Christian, Eva]",
+   "[Anna, Bo, Eva, Christian]",
+   "[Bo, Anna, Eva, Christian]"
+  ],
+  "a": "[Bo, Anna, Eva, Christian]",
+  "exp": "Anna (4) gegen Bo (2): tauschen. Anna (4) gegen Christian (9): bleiben. Christian (9) gegen Eva (3): tauschen. Der längste Name ist damit nach einem Durchlauf ganz hinten."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest mit s = \"PROGRAMM\" (Indizes 0 bis 7): e := \"\"; i := länge(s) - 1; SOLANGE i >= 0: e := e + s[i]; i := i - 2; ENDE SOLANGE. Welchen Wert hat e am Ende?",
+  "options": [
+   "PORM",
+   "MROP",
+   "MAGR",
+   "RGAM"
+  ],
+  "a": "MAGR",
+  "exp": "i nimmt die Werte 7, 5, 3 und 1 an, danach ist i = -1 und die Schleife endet. Die Zeichen an diesen Stellen sind M, A, G und R. Bei Start mit Index 0 und Schritt +2 entstünde PORM."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Buchungen (jahr, betrag, storniert): (2025, 300, falsch), (2026, 120, falsch), (2026, 80, wahr), (2026, 450, falsch), (2025, 60, wahr), (2026, 30, falsch). umsatz(liste, 2026) summiert alle Beträge des Jahres, die nicht storniert sind. Welchen Wert liefert die Methode?",
+  "options": [
+   "680",
+   "600",
+   "900",
+   "1040"
+  ],
+  "a": "600",
+  "exp": "Aus 2026 zählen 120, 450 und 30, die stornierte Buchung über 80 fällt weg. Ohne Storno-Prüfung kämen 680 heraus, ohne Jahresprüfung 900. Beide Bedingungen gehören mit UND in die Abfrage."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Bestellungen (kunde, betrag): (K1, 50), (K2, 70), (K1, 120), (K3, 30), (K2, 40). Für jede Bestellung gilt: WENN hoch den Schlüssel b.kunde nicht enthält ODER b.betrag > hoch[b.kunde] DANN hoch[b.kunde] := b.betrag. Was steht am Ende in hoch?",
+  "options": [
+   "K1 120, K2 70, K3 30",
+   "K1 120, K2 40, K3 30",
+   "K1 170, K2 110, K3 30",
+   "K1 50, K2 70, K3 30"
+  ],
+  "a": "K1 120, K2 70, K3 30",
+  "exp": "Die Map merkt sich je Kunde den bisher höchsten Betrag. Bei K1 ersetzt 120 die 50, bei K2 bleibt 70, weil 40 kleiner ist. K3 hat nur eine Bestellung."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Eine Methode zählt Bestellungen je Kunde: FÜR JEDES b IN liste: k := b.kundeNr; anzahl[k] := anzahl[k] + 1; ENDE FÜR. Beim ersten Auftrag eines Kunden schlägt der Lesezugriff fehl. Welche Zeile fehlt vor der Erhöhung?",
+  "options": [
+   "anzahl[k] := 0 ohne weitere Bedingung",
+   "WENN anzahl leer ist, DANN anzahl := neue Map",
+   "WENN k = 0 ist, DANN anzahl[k] := 1",
+   "WENN anzahl den Schlüssel k nicht enthält, DANN anzahl[k] := 0"
+  ],
+  "a": "WENN anzahl den Schlüssel k nicht enthält, DANN anzahl[k] := 0",
+  "exp": "Beim ersten Auftrag gibt es den Schlüssel noch nicht, also muss er mit 0 angelegt werden. Die Bedingung ist wichtig: Ein anzahl[k] := 0 ohne Prüfung würde den Zähler bei jedem Auftrag zurücksetzen. Danach erhöht die vorhandene Zeile den Wert."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Die Steuerung einer Abwasserpumpe soll bei einem Ausfall des Drucksensors selbstständig das Zulaufventil schließen und die Pumpe stoppen. Welchem Teilmerkmal nach ISO/IEC 25010:2023 ordnen Sie diese Anforderung zu? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Wiederherstellbarkeit / Recoverability (Zuverlässigkeit / Reliability)",
+   "Integrität / Integrity (Sicherheit / Security)",
+   "Ausfallsicherheit / Fail Safe (Betriebssicherheit / Safety)",
+   "Fehlertoleranz / Fault Tolerance (Zuverlässigkeit / Reliability)"
+  ],
+  "a": "Ausfallsicherheit / Fail Safe (Betriebssicherheit / Safety)",
+  "exp": "Die Pumpe arbeitet nach dem Fehler nicht weiter, sondern wechselt von selbst in einen sicheren Zustand. Genau das beschreibt Fail Safe, ein Teilmerkmal der 2023 neuen Betriebssicherheit (Safety). Fault Tolerance hieße dagegen, trotz des Fehlers normal weiterzuarbeiten, etwa mit einem zweiten Sensor; im deutschen IT-Alltag meint Ausfallsicherheit oft genau das, darum zählt hier der Normbegriff Fail Safe."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Ein Onlineshop soll während einer Rabattaktion automatisch weitere Serverinstanzen starten und sie danach wieder abbauen, damit die Kosten sinken. Welches Teilmerkmal nach ISO/IEC 25010:2023 ist gemeint? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Koexistenz / Co-existence (Kompatibilität / Compatibility)",
+   "Skalierbarkeit / Scalability (Flexibilität / Flexibility)",
+   "Kapazität / Capacity (Leistungseffizienz / Performance Efficiency)",
+   "Verfügbarkeit / Availability (Zuverlässigkeit / Reliability)"
+  ],
+  "a": "Skalierbarkeit / Scalability (Flexibilität / Flexibility)",
+  "exp": "Gefragt ist ein elastisches Verhalten: Das System wächst bei Last und schrumpft danach wieder, damit keine Server unnötig Geld kosten. Genau dieses Mitwachsen in beide Richtungen beschreibt Scalability, seit 2023 ein Teilmerkmal der Flexibility. Eine feste Obergrenze wie die größte Zahl gleichzeitiger Nutzer wäre dagegen eine Angabe zur Capacity."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B2a"
+  ],
+  "q": "Ein Bürgerportal soll auch dann für echte Nutzer erreichbar bleiben, wenn Angreifer es mit Millionen automatisierter Anmeldeversuche überfluten. Welches Teilmerkmal nach ISO/IEC 25010:2023 beschreibt diese Anforderung? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Widerstandsfähigkeit / Resistance (Sicherheit / Security)",
+   "Authentizität / Authenticity (Sicherheit / Security)",
+   "Fehlerfreiheit / Faultlessness (Zuverlässigkeit / Reliability)",
+   "Koexistenz / Co-existence (Kompatibilität / Compatibility)"
+  ],
+  "a": "Widerstandsfähigkeit / Resistance (Sicherheit / Security)",
+  "exp": "Resistance ist 2023 als Teilmerkmal der Security hinzugekommen. Es verlangt, dass das System seinen Betrieb aufrechterhält, während ein Angreifer es gezielt angreift. Authenticity prüft dagegen, ob jemand der ist, der er vorgibt zu sein."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B1c"
+  ],
+  "q": "In einer neuen Antragsmaske soll jedes Feld so beschriftet und erläutert sein, dass Nutzer ohne Handbuch oder Anruf beim Support sofort erkennen, was einzutragen ist. Welches Teilmerkmal der Interaktionsfähigkeit nach ISO/IEC 25010:2023 ist das? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Schutz vor Fehlbedienung / User Error Protection",
+   "Nutzerbindung / User Engagement",
+   "Erkennbarkeit der Eignung / Appropriateness Recognizability",
+   "Selbstbeschreibungsfähigkeit / Self-descriptiveness"
+  ],
+  "a": "Selbstbeschreibungsfähigkeit / Self-descriptiveness",
+  "exp": "Self-descriptiveness, 2023 neu in der Interaction Capability, heißt, dass das Produkt die nötigen Informationen dort zeigt, wo der Nutzer sie braucht, ohne Handbuch oder Support. User Error Protection fängt falsche Eingaben ab. Appropriateness Recognizability betrifft die Frage, ob das Produkt überhaupt zum eigenen Bedarf passt."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Die Software einer Hydraulikpresse soll den Bediener rechtzeitig optisch und akustisch warnen, bevor der Öldruck einen gefährlichen Bereich erreicht, damit er eingreifen kann. Welches Teilmerkmal nach ISO/IEC 25010:2023 ist das? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Erlernbarkeit / Learnability (Interaktionsfähigkeit / Interaction Capability)",
+   "Analysierbarkeit / Analysability (Wartbarkeit / Maintainability)",
+   "Gefahrenwarnung / Hazard Warning (Betriebssicherheit / Safety)",
+   "Zeitverhalten / Time Behaviour (Leistungseffizienz / Performance Efficiency)"
+  ],
+  "a": "Gefahrenwarnung / Hazard Warning (Betriebssicherheit / Safety)",
+  "exp": "Hazard Warning verlangt, dass das System vor unzulässigen Risiken so früh warnt, dass Menschen noch reagieren können. Es geht um den Schutz von Menschen und Maschine, darum gehört es zur 2023 neuen Betriebssicherheit (Safety). Time Behaviour beschreibt dagegen Antwort- und Laufzeiten, nicht Warnungen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Ein fahrerloses Transportfahrzeug im Lager soll seine Geschwindigkeit auf höchstens 0,5 m/s begrenzen, sobald seine Sensoren eine Person im Umkreis von 3 m erkennen. Welches Teilmerkmal nach ISO/IEC 25010:2023 passt? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Bedienbarkeit / Operability (Interaktionsfähigkeit / Interaction Capability)",
+   "Betriebsbeschränkung / Operational Constraint (Betriebssicherheit / Safety)",
+   "Ressourcennutzung / Resource Utilization (Leistungseffizienz / Performance Efficiency)",
+   "Anpassbarkeit / Adaptability (Flexibilität / Flexibility)"
+  ],
+  "a": "Betriebsbeschränkung / Operational Constraint (Betriebssicherheit / Safety)",
+  "exp": "Operational Constraint ist ein Teilmerkmal der Betriebssicherheit (Safety): Das System begrenzt seinen Betrieb auf sichere Werte oder Zustände, sobald eine Gefahr auftritt. Hier wird die Geschwindigkeit gedrosselt, solange eine Person nah ist. Adaptability meint dagegen das Anpassen an andere Hardware oder Umgebungen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B1c"
+  ],
+  "q": "Ein Terminportal der Stadt soll von Menschen unterschiedlichen Alters, unterschiedlicher Herkunft und Sprache genutzt werden können, etwa mit mehreren Sprachen und einfacher Sprache. Welchem Teilmerkmal nach ISO/IEC 25010:2023 ordnen Sie das zu? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Inklusivität / Inclusivity (Interaktionsfähigkeit / Interaction Capability)",
+   "Interoperabilität / Interoperability (Kompatibilität / Compatibility)",
+   "Installierbarkeit / Installability (Flexibilität / Flexibility)",
+   "Modularität / Modularity (Wartbarkeit / Maintainability)"
+  ],
+  "a": "Inklusivität / Inclusivity (Interaktionsfähigkeit / Interaction Capability)",
+  "exp": "Inclusivity beschreibt, wie gut Menschen mit verschiedenem Hintergrund, etwa Alter, Fähigkeiten, Kultur oder Sprache, das Produkt nutzen können. Es ist 2023 zusammen mit User Assistance an die Stelle der früheren Accessibility (Zugänglichkeit) getreten. Interoperability meint den Datenaustausch zwischen Systemen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B1c"
+  ],
+  "q": "Eine Lern-App soll den Fortschritt sichtbar machen und ihre Funktionen so einladend darbieten, dass Nutzer gern täglich weiterlernen. Welches Teilmerkmal nach ISO/IEC 25010:2023 ist gemeint? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Erkennbarkeit der Eignung / Appropriateness Recognizability (Interaktionsfähigkeit / Interaction Capability)",
+   "Wiederverwendbarkeit / Reusability (Wartbarkeit / Maintainability)",
+   "Verfügbarkeit / Availability (Zuverlässigkeit / Reliability)",
+   "Nutzerbindung / User Engagement (Interaktionsfähigkeit / Interaction Capability)"
+  ],
+  "a": "Nutzerbindung / User Engagement (Interaktionsfähigkeit / Interaction Capability)",
+  "exp": "User Engagement verlangt, dass die Oberfläche Funktionen und Informationen einladend und motivierend darbietet, sodass Nutzer gern weiterarbeiten. Das Teilmerkmal ersetzt 2023 die frühere User Interface Aesthetics (Ästhetik der Oberfläche). Appropriateness Recognizability betrifft dagegen die Frage, ob das Produkt zum Bedarf passt."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B2e"
+  ],
+  "q": "Die Kassen eines Baumarkts sollen weiter kassieren können, wenn die Netzverbindung zum Zentralserver ausfällt, und die Buchungen danach selbstständig nachsenden. Welchem Teilmerkmal nach ISO/IEC 25010:2023 ordnen Sie diese Anforderung zu? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Zeitverhalten / Time Behaviour (Leistungseffizienz / Performance Efficiency)",
+   "Koexistenz / Co-existence (Kompatibilität / Compatibility)",
+   "Fehlertoleranz / Fault Tolerance (Zuverlässigkeit / Reliability)",
+   "Interoperabilität / Interoperability (Kompatibilität / Compatibility)"
+  ],
+  "a": "Fehlertoleranz / Fault Tolerance (Zuverlässigkeit / Reliability)",
+  "exp": "Fault Tolerance heißt, dass ein System trotz eines Hardware- oder Softwarefehlers, hier der ausgefallenen Verbindung, wie vorgesehen weiterarbeitet. Die Kasse arbeitet im Notbetrieb weiter und gleicht später ab. Interoperability betrifft den Datenaustausch selbst, nicht das Weiterarbeiten, wenn er ausfällt."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2e"
+  ],
+  "q": "Anforderung: Nach einem Stromausfall startet der Bestelldienst selbst neu, und es bleiben keine halb gebuchten Aufträge zurück. Mit welchem Test weisen Sie das nach?",
+  "options": [
+   "Regressionstest: alle alten Testfälle nach einer Änderung erneut ausführen",
+   "Wiederanlauftest: Dienst mitten in einer Buchung hart abbrechen und Daten prüfen",
+   "Lasttest: viele Nutzer gleichzeitig Bestellungen anlegen lassen und Zeiten messen",
+   "Usability-Test: Kunden beim Bestellen beobachten und danach befragen"
+  ],
+  "a": "Wiederanlauftest: Dienst mitten in einer Buchung hart abbrechen und Daten prüfen",
+  "exp": "Ein Wiederanlauftest (Recovery-Test) erzwingt den Ausfall genau im kritischen Moment und prüft danach Neustart, Dauer und Datenbestand. Last-, Usability- und Regressionstests prüfen andere Eigenschaften."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B1f"
+  ],
+  "q": "Die neue Zeiterfassung soll die gebuchten Stunden über eine REST-Schnittstelle an die vorhandene Lohnsoftware übergeben, die sie ohne Nacharbeit weiterverarbeitet. Welches Teilmerkmal nach ISO/IEC 25010:2023 ist gemeint? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Interoperabilität / Interoperability (Kompatibilität / Compatibility)",
+   "Koexistenz / Co-existence (Kompatibilität / Compatibility)",
+   "Austauschbarkeit / Replaceability (Flexibilität / Flexibility)",
+   "Modularität / Modularity (Wartbarkeit / Maintainability)"
+  ],
+  "a": "Interoperabilität / Interoperability (Kompatibilität / Compatibility)",
+  "exp": "Interoperability heißt, dass zwei Systeme Informationen austauschen und die ausgetauschten Daten nutzen können. Co-existence verlangt dagegen, dass Produkte nebeneinander laufen, ohne sich zu stören. Beide gehören zur Compatibility."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Ein neues Kassenprogramm soll das bisherige Produkt eines anderen Herstellers für denselben Zweck ablösen und dessen Stammdaten übernehmen. Welches Teilmerkmal nach ISO/IEC 25010:2023 betrifft das? Die Namen stehen englisch wie in der Norm, dazu eine deutsche Übersetzung.",
+  "options": [
+   "Interoperabilität / Interoperability (Kompatibilität / Compatibility)",
+   "Koexistenz / Co-existence (Kompatibilität / Compatibility)",
+   "Wiederverwendbarkeit / Reusability (Wartbarkeit / Maintainability)",
+   "Austauschbarkeit / Replaceability (Flexibilität / Flexibility)"
+  ],
+  "a": "Austauschbarkeit / Replaceability (Flexibilität / Flexibility)",
+  "exp": "Replaceability beschreibt, wie gut ein Produkt ein anderes für denselben Zweck in derselben Umgebung ersetzen kann, etwa mit Übernahme der Daten. Co-existence verlangt dagegen nur, dass beide Produkte nebeneinander laufen. Replaceability ist ein Teilmerkmal der Flexibilität (Flexibility), die in der Fassung 2011 noch Übertragbarkeit (Portability) hieß."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Dunkelgrauer Text #333333 (relative Leuchtdichte 0,0331) steht auf hellgrauem Grund #E0E0E0 (0,7454). Welches Kontrastverhältnis ergibt sich nach WCAG (zwei Nachkommastellen)?",
+  "options": [
+   "8,97 : 1",
+   "22,52 : 1",
+   "9,57 : 1",
+   "24,03 : 1"
+  ],
+  "a": "9,57 : 1",
+  "exp": "Gerechnet wird (0,7454 + 0,05) / (0,0331 + 0,05) = 0,7954 / 0,0831 = 9,57. Der Zuschlag 0,05 gehört in Zähler und Nenner. Mit über 7:1 erfüllt der Text sogar Stufe AAA."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Weißer Text auf grüner Schaltfläche #388E3C (relative Leuchtdichte 0,2051) ergibt etwa 4,12:1. Wofür reicht diese Kombination nach WCAG-Stufe AA?",
+  "options": [
+   "Für jeden Text, weil der Wert über 3:1 liegt",
+   "Für große Schrift ab 24 px oder fett ab etwa 18,7 px",
+   "Für gar keinen Text, weil der Wert unter 4,5:1 liegt",
+   "Für normalen Text, weil der Wert über 4:1 liegt"
+  ],
+  "a": "Für große Schrift ab 24 px oder fett ab etwa 18,7 px",
+  "exp": "Normaler Text braucht 4,5:1, großer Text 3:1. Groß heißt ab 18 pt (24 CSS-Pixel) oder fett ab 14 pt (etwa 18,7 CSS-Pixel). Für eine kleine Beschriftung in 16 px wäre die Farbe also zu hell."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Fließtext in 16 px, normale Stärke, ist #5A5A5A (relative Leuchtdichte 0,1022) auf Weiß. Welche WCAG-Stufe erfüllt er beim Kontrast?",
+  "options": [
+   "AA (6,90:1), für AAA fehlt etwas bis 7:1",
+   "AAA, weil der Wert über 4,5:1 liegt",
+   "Keine, weil der Wert unter 7:1 liegt",
+   "AA und AAA, weil Grau auf Weiß immer reicht"
+  ],
+  "a": "AA (6,90:1), für AAA fehlt etwas bis 7:1",
+  "exp": "(1 + 0,05) / (0,1022 + 0,05) = 1,05 / 0,1522 = 6,90. Für normalen Text verlangt AA mindestens 4,5:1 (1.4.3), AAA mindestens 7:1 (1.4.6). Der Wert liegt dazwischen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Grauer Text #6B6B6B (relative Leuchtdichte 0,1470) steht auf Karten in #F2F2F2 (0,8879), beim Überfahren färbt sich die Karte #E0E0E0 (0,7454). Was gilt für normalen Text nach Stufe AA?",
+  "options": [
+   "In beiden Zuständen erfüllt, weil beide über 4:1 liegen",
+   "In beiden Zuständen verfehlt, weil beide unter 7:1 liegen",
+   "Auf #E0E0E0 erfüllt, weil der dunklere Grund mehr Kontrast bringt",
+   "Auf #F2F2F2 erfüllt (4,76:1), auf #E0E0E0 verfehlt (4,04:1)"
+  ],
+  "a": "Auf #F2F2F2 erfüllt (4,76:1), auf #E0E0E0 verfehlt (4,04:1)",
+  "exp": "(0,8879 + 0,05) / (0,1470 + 0,05) = 4,76 und (0,7454 + 0,05) / 0,1970 = 4,04. AA verlangt für normalen Text 4,5:1 in jedem Zustand, also auch beim Überfahren. Der Text muss dunkler werden oder der Hover-Hintergrund heller bleiben."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Banner hat einen Hintergrund mit der relativen Leuchtdichte 0,30. Welche relative Leuchtdichte darf ein dunkler Text darauf höchstens haben, damit er 4,5:1 erreicht (vier Nachkommastellen)?",
+  "options": [
+   "0,0778",
+   "0,0667",
+   "0,0278",
+   "0,1167"
+  ],
+  "a": "0,0278",
+  "exp": "Aus (0,30 + 0,05) / (L + 0,05) = 4,5 folgt L + 0,05 = 0,35 / 4,5 = 0,0778, also L = 0,0278. Wer die 0,05 am Ende nicht abzieht, kommt auf 0,0778 und wählt eine zu helle Farbe. Je dunkler der Text, desto kleiner L."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Schieberegler für die Liefermenge reagiert nur auf Ziehen mit der Maus, die Pfeiltasten bewirken nichts und es gibt kein Eingabefeld. Welches WCAG-Kriterium ist vor allem verletzt?",
+  "options": [
+   "1.4.3 Kontrast (Minimum)",
+   "2.1.1 Tastatur",
+   "3.1.1 Sprache der Seite",
+   "2.4.2 Seite mit Titel"
+  ],
+  "a": "2.1.1 Tastatur",
+  "exp": "2.1.1 (Stufe A) verlangt, dass jede Funktion mit der Tastatur bedienbar ist. Ein Regler muss sich also zum Beispiel mit den Pfeiltasten verstellen lassen. Seit WCAG 2.2 verlangt zudem 2.5.7 Ziehbewegungen (Stufe AA) eine Bedienung ohne Ziehen, etwa Plus- und Minus-Knöpfe oder ein Zahlenfeld."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Unter der Überschrift „Downloads“ stehen zwölf Listenpunkte, jeder enthält nur den Link „hier klicken“ ohne weiteren Text. Ein Screenreader-Nutzer weiß nicht, wohin die Links führen. Was verlangt WCAG auf Stufe A?",
+  "options": [
+   "Der Zweck muss aus Linktext oder Umfeld erkennbar sein, Kriterium 2.4.4",
+   "Die Links sollen farbig unterstrichen sein, Kriterium 1.4.1",
+   "Die Links sollen ein title-Attribut erhalten, Kriterium 3.3.2",
+   "Die Links sollen größer werden, Kriterium 2.5.8 Zielgröße"
+  ],
+  "a": "Der Zweck muss aus Linktext oder Umfeld erkennbar sein, Kriterium 2.4.4",
+  "exp": "2.4.4 Linkzweck (im Kontext, Stufe A) lässt den Zweck auch aus dem programmatisch erkennbaren Umfeld folgen, etwa aus dem Satz oder Listenpunkt. Das Umfeld besteht hier nur aus der Überschrift „Downloads“, die die zwölf Links nicht voneinander unterscheidet, darum ist das Kriterium verletzt. Dass der Linktext allein reicht, verlangt erst 2.4.9 (Stufe AAA); ein sprechender Text wie „Preisliste 2026 als PDF“ erfüllt beide."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "In einer Webanwendung heißen alle Seiten im Browser-Tab „Portal“, egal ob Startseite, Antrag oder Postfach. Screenreader-Nutzer mit mehreren offenen Tabs verlieren den Überblick. Welches Kriterium ist verletzt?",
+  "options": [
+   "2.4.6 Überschriften und Beschriftungen",
+   "3.2.3 Konsistente Navigation",
+   "1.3.2 Bedeutungstragende Reihenfolge",
+   "2.4.2 Seite mit Titel"
+  ],
+  "a": "2.4.2 Seite mit Titel",
+  "exp": "2.4.2 (Stufe A) verlangt einen Seitentitel, der Thema oder Zweck der Seite beschreibt. Der Titel wird beim Laden der Seite als Erstes vorgelesen. Üblich ist etwa „Antrag stellen – Portal“."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Onlineshop für Ersatzteile verkauft ausschließlich an Geschäftskunden mit Gewerbenachweis, er hat 25 Beschäftigte. Muss er nach dem BFSG seit dem 28.06.2025 barrierefrei sein?",
+  "options": [
+   "Ja, weil das BFSG für alle Onlineshops gilt",
+   "Ja, weil er mit 25 Beschäftigten kein Kleinstunternehmen mehr ist",
+   "Nein, die Pflichten für Shops betreffen Angebote an Verbraucher",
+   "Nein, weil für Shops die BITV 2.0 gilt"
+  ],
+  "a": "Nein, die Pflichten für Shops betreffen Angebote an Verbraucher",
+  "exp": "Das BFSG erfasst Dienstleistungen im elektronischen Geschäftsverkehr, die für Verbraucher erbracht werden. Ein reiner Geschäftskundenshop fällt deshalb nicht darunter. Barrierefreiheit bleibt trotzdem sinnvoll, etwa für Beschäftigte der Kunden mit Behinderung."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Auf einer Website sind Überschriften nur durch fette, große Schrift in span-Elementen gestaltet. Ein Screenreader-Nutzer kann nicht von Überschrift zu Überschrift springen. Welches Kriterium ist verletzt?",
+  "options": [
+   "1.4.4 Text vergrößern",
+   "1.3.1 Info und Beziehungen",
+   "2.4.7 Fokus sichtbar",
+   "3.1.1 Sprache der Seite"
+  ],
+  "a": "1.3.1 Info und Beziehungen",
+  "exp": "1.3.1 (Stufe A, Prinzip Wahrnehmbar) verlangt, dass eine optisch erkennbare Struktur auch im Code steht. Überschriften gehören in h1 bis h6, sonst erkennt ein Hilfsmittel sie nicht. Erst dann kann man per Überschriftenliste durch die Seite springen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Das Kontaktformular schützt sich mit einem Bild-CAPTCHA aus verzerrten Buchstaben, eine andere Möglichkeit gibt es nicht. Was verlangt WCAG 1.1.1 Nicht-Text-Inhalt dafür?",
+  "options": [
+   "Einen Alternativtext zum Zweck und eine Prüfung in anderer Form",
+   "Einen Alternativtext, der die Buchstaben des Bildes nennt",
+   "Einen größeren Kontrast und größere Schrift der verzerrten Buchstaben",
+   "Einen Hinweis, das Formular am PC auszufüllen"
+  ],
+  "a": "Einen Alternativtext zum Zweck und eine Prüfung in anderer Form",
+  "exp": "Bei einem CAPTCHA darf der Alternativtext die Lösung nicht verraten, er beschreibt nur den Zweck. Zusätzlich muss es eine andere Form geben, etwa eine Audio-Aufgabe, damit blinde Menschen nicht ausgeschlossen sind. Noch besser sind Verfahren ganz ohne Rätsel für den Nutzer."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Bericht zeigt ein Balkendiagramm mit den Monatsumsätzen von zwölf Filialen für alle zwölf Monate eines Jahres. Wie gestalten Sie die Textalternative sinnvoll?",
+  "options": [
+   "Einen leeren Alternativtext alt=\"\", weil Zahlen nicht vorlesbar sind",
+   "Einen Alternativtext mit allen 144 Werten in einer Zeile",
+   "Den Alternativtext „Diagramm“, damit der Screenreader es kurz hält",
+   "Kurzer Alternativtext mit der Kernaussage, die Werte als Tabelle daneben"
+  ],
+  "a": "Kurzer Alternativtext mit der Kernaussage, die Werte als Tabelle daneben",
+  "exp": "Ein komplexes Bild braucht zwei Teile: Der kurze Alternativtext nennt Art und Kernaussage, die ausführliche Fassung steht zum Beispiel als Datentabelle direkt beim Diagramm. Ein alt-Text mit allen 144 Zahlen wäre kaum nutzbar. alt=\"\" ist nur für reine Schmuckbilder richtig."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Die abstrakte Klasse Form hat die Methode flaeche(). Kreis(r) liefert 3,14 · r · r, Rechteck(a, b) liefert a · b, Quadrat(s) erbt von Rechteck mit a = b = s. Eine Methode summiert f.flaeche() für die Liste [Kreis(3), Rechteck(3, 4), Quadrat(5)]. Welches Ergebnis entsteht?",
+  "options": [
+   "55,84",
+   "60,26",
+   "65,26",
+   "40,26"
+  ],
+  "a": "65,26",
+  "exp": "Durch Polymorphie ruft die Schleife je Objekt die passende flaeche() auf: 28,26 + 12 + 25 = 65,26. Quadrat nutzt die geerbte Methode von Rechteck mit 5 · 5. Mit dem Kreisumfang statt der Fläche kämen 55,84 heraus."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Java: List<Artikel> liste = new ArrayList<>(); Artikel a = new Artikel(10); liste.add(a); a.setPreis(20); a = new Artikel(30); Was liefert danach liste.get(0).getPreis()?",
+  "options": [
+   "10",
+   "20",
+   "30",
+   "null"
+  ],
+  "a": "20",
+  "exp": "liste.add(a) legt eine Referenz auf das erste Objekt in die Liste. setPreis(20) ändert genau dieses Objekt. a = new Artikel(30) lässt die Variable danach auf ein neues Objekt zeigen, die Liste behält das alte."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Kurs hat maxPlaetze = 3 und anmelden(p): WENN anzahl(teilnehmer) < maxPlaetze UND teilnehmer enthält p nicht DANN teilnehmer.hinzufuegen(p); RÜCKGABE wahr; ENDE WENN; RÜCKGABE falsch. Aufgerufen wird nacheinander mit Ada, Ben, Ada, Cem und Dan. Welche Rückgaben entstehen?",
+  "options": [
+   "wahr, wahr, falsch, wahr, falsch",
+   "wahr, wahr, wahr, falsch, falsch",
+   "wahr, wahr, falsch, wahr, wahr",
+   "wahr, wahr, falsch, falsch, falsch"
+  ],
+  "a": "wahr, wahr, falsch, wahr, falsch",
+  "exp": "Ada und Ben werden aufgenommen. Die zweite Anmeldung von Ada scheitert, weil sie schon eingetragen ist. Cem bekommt den dritten Platz, Dan scheitert am vollen Kurs."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Java: Standard.kosten(g) liefert 4,90 Euro bis 5 kg, sonst 7,90 Euro. Express erbt von Standard und überschreibt kosten(g) mit RÜCKGABE super.kosten(g) + 6,00. Welche Summe ergibt sich für Standard(3 kg), Express(3 kg) und Express(8 kg)?",
+  "options": [
+   "17,70 Euro",
+   "35,70 Euro",
+   "23,70 Euro",
+   "29,70 Euro"
+  ],
+  "a": "29,70 Euro",
+  "exp": "Standard 3 kg kostet 4,90 Euro. Express ruft mit super die Grundregel auf und schlägt 6,00 Euro auf: 10,90 Euro bei 3 kg und 13,90 Euro bei 8 kg. Zusammen sind das 29,70 Euro."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Java: class Artikel { String nr; Artikel(String n) { nr = n; } } überschreibt equals nicht. Nach liste.add(new Artikel(\"A1\")) wird liste.contains(new Artikel(\"A1\")) aufgerufen. Was liefert der Aufruf?",
+  "options": [
+   "true, weil beide Objekte dieselbe Nummer haben",
+   "true, weil Strings im Feld nr gleich verglichen werden",
+   "false, weil die geerbte equals-Methode Identität prüft",
+   "Einen Übersetzungsfehler, weil equals hier fehlt"
+  ],
+  "a": "false, weil die geerbte equals-Methode Identität prüft",
+  "exp": "contains vergleicht mit equals. Ohne Überschreiben gilt equals aus Object, das nur prüft, ob es dasselbe Objekt ist. Zwei mit new erzeugte Objekte sind verschieden, auch bei gleicher Nummer."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Der Konstruktor von Artikel wirft einen Fehler, wenn der Preis kleiner als 0 ist. liste := leere Liste; fehler := 0; FÜR JEDES p IN [5, -2, 8, 0]: VERSUCHE liste.hinzufuegen(neu Artikel(p)); FANGE Fehler: fehler := fehler + 1; ENDE VERSUCHE; ENDE FÜR. Wie viele Artikel und Fehler gibt es am Ende?",
+  "options": [
+   "2 Artikel, 2 Fehler",
+   "3 Artikel, 1 Fehler",
+   "4 Artikel, 1 Fehler",
+   "3 Artikel, 0 Fehler"
+  ],
+  "a": "3 Artikel, 1 Fehler",
+  "exp": "Nur -2 ist kleiner als 0, dort bricht der Konstruktor ab und es entsteht kein Objekt. Der Preis 0 ist erlaubt, weil die Regel nur echte negative Werte ablehnt. In die Liste kommen also 5, 8 und 0."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Abteilung.hoechstes(): best := mitarbeiter[0]; FÜR JEDES m IN mitarbeiter: WENN m.gehalt > best.gehalt DANN best := m; ENDE WENN; ENDE FÜR; RÜCKGABE best. Die Liste: Ali 3 800, Bea 4 200, Cem 4 200, Dora 3 900. Wen liefert die Methode?",
+  "options": [
+   "Bea",
+   "Cem",
+   "Ali",
+   "Dora"
+  ],
+  "a": "Bea",
+  "exp": "Bea löst Ali ab, weil 4 200 größer als 3 800 ist. Cem hat genauso viel, aber nicht mehr, darum bleibt Bea. Mit >= würde der letzte von mehreren Gleichen geliefert, hier Cem."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B1d"
+  ],
+  "q": "Ein Portal speichert für 2 000 000 Konten je einen Salt von 16 Byte und einen Argon2id-Hash von 32 Byte, beides binär. Wie viel Speicher brauchen diese Werte zusammen in MiB (zwei Nachkommastellen)?",
+  "options": [
+   "183,11 MiB",
+   "61,04 MiB",
+   "91,55 MiB",
+   "96,00 MiB"
+  ],
+  "a": "91,55 MiB",
+  "exp": "Je Konto fallen 16 + 32 = 48 Byte an, zusammen 48 · 2 000 000 = 96 000 000 Byte. Geteilt durch 1 048 576 Byte je MiB ergibt das rund 91,55 MiB; 96 wäre der Wert in MB. Als Hexadezimaltext gespeichert, bräuchten die Werte doppelt so viel Platz."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B2e"
+  ],
+  "q": "Für eine Fehlersuche will eine Kollegin die komplette Kundendatenbank aus der Produktion in die Testumgebung kopieren, auf die auch ein externer Dienstleister zugreift. Wie gehen Sie vor?",
+  "options": [
+   "Kopieren und die Kopie nach der Fehlersuche wieder vollständig löschen",
+   "Vorher pseudonymisieren oder maskieren und nur die nötigen Felder übernehmen",
+   "Kopieren, weil die Testumgebung im selben Rechenzentrum steht",
+   "Kopieren und den Dienstleister bitten, keine Namen anzusehen"
+  ],
+  "a": "Vorher pseudonymisieren oder maskieren und nur die nötigen Felder übernehmen",
+  "exp": "Echte Kundendaten in einer meist schwächer geschützten Testumgebung verstoßen gegen Datenminimierung und Zweckbindung der DSGVO. Für die Fehlersuche reichen fast immer pseudonymisierte oder maskierte Daten mit den nötigen Feldern. Ein Dienstleister mit Zugriff braucht zusätzlich einen Vertrag zur Auftragsverarbeitung."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B2b"
+  ],
+  "q": "Ein Berichtsdienst soll die Tabelle umsatz lesen und sonst nichts dürfen. Er meldet sich mit dem Datenbankkonto bericht an. Welche Anweisung setzt das Prinzip der geringsten Rechte um?",
+  "options": [
+   "GRANT SELECT ON umsatz TO bericht;",
+   "GRANT ALL PRIVILEGES ON umsatz TO bericht;",
+   "GRANT SELECT ON umsatz TO PUBLIC;",
+   "GRANT SELECT ON umsatz TO bericht WITH GRANT OPTION;"
+  ],
+  "a": "GRANT SELECT ON umsatz TO bericht;",
+  "exp": "SELECT erlaubt nur das Lesen der einen Tabelle für das eine Konto. ALL PRIVILEGES gäbe auch Schreib- und Löschrechte, TO PUBLIC gäbe das Leserecht allen Konten. WITH GRANT OPTION erlaubt dem Konto zusätzlich, das Recht an andere weiterzugeben."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B2d"
+  ],
+  "q": "In einem Git-Repository liegt seit drei Monaten die Datei appsettings.json mit dem Passwort der Produktionsdatenbank. Wie gehen Sie richtig vor?",
+  "options": [
+   "Die Datei im nächsten Commit löschen, dann ist das Passwort aus dem Repository verschwunden",
+   "Das Repository auf privat stellen, dann ist das alte Passwort wieder sicher",
+   "Das Passwort in der Datei mit Base64 kodieren, damit es niemand erkennt",
+   "Passwort sofort ändern und künftig aus einem Tresor oder einer Umgebungsvariable laden"
+  ],
+  "a": "Passwort sofort ändern und künftig aus einem Tresor oder einer Umgebungsvariable laden",
+  "exp": "Das Passwort steckt weiter in der Versionsgeschichte und in jeder Kopie des Repositorys, es gilt als bekannt. Darum muss es zuerst geändert werden. Danach gehören Geheimnisse in einen Tresor (Secret Store) oder in Umgebungsvariablen, ein Secret-Scanner verhindert neue Fälle; Base64 ist nur eine Kodierung."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B1e"
+  ],
+  "q": "Eine Anwendung nutzt eine Bibliothek, deren Hersteller seit diesem Jahr keine Sicherheitsupdates mehr liefert (End of Life). Derzeit ist keine Lücke bekannt. Was empfehlen Sie?",
+  "options": [
+   "Die Bibliothek aus der Lock-Datei entfernen, den eigenen Code aber unverändert lassen",
+   "Die Versionsnummer in der Abhängigkeit erhöhen, damit der Scan Ruhe gibt",
+   "Ablösung durch eine gepflegte Alternative planen, weil künftige Lücken offen blieben",
+   "Nichts unternehmen, solange der Schwachstellenscan keine bekannte Lücke meldet"
+  ],
+  "a": "Ablösung durch eine gepflegte Alternative planen, weil künftige Lücken offen blieben",
+  "exp": "Heute keine bekannte Lücke heißt nicht, dass es keine gibt. Wird später eine gefunden, liefert niemand mehr eine Korrektur, und die Anwendung bleibt angreifbar. Darum plant man den Wechsel auf eine gepflegte Bibliothek rechtzeitig ein."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Ein Abgleich lädt 9 000 Aufträge seitenweise mit GET /auftraege?limit=200 und ruft danach je Auftrag GET /auftraege/{id}/positionen auf. Die API erlaubt 300 Anfragen pro Minute. Wie lange dauert der Abgleich mindestens (auf ganze Minuten aufgerundet)?",
+  "options": [
+   "1 Minute",
+   "30 Minuten",
+   "31 Minuten",
+   "45 Minuten"
+  ],
+  "a": "31 Minuten",
+  "exp": "Für die Liste braucht man 9 000 / 200 = 45 Seiten, dazu kommen 9 000 Einzelabrufe, zusammen 9 045 Anfragen. 9 045 / 300 = 30,15, also mindestens 31 Minuten. Liefert die API die Positionen gleich in der Liste mit, sinkt der Abgleich auf 45 Anfragen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Python: summe = 0; d = json.loads(text); for b in d[\"bestellungen\"]: for p in b[\"positionen\"]: summe += p[\"menge\"] * p[\"preis\"]. Laut Schnittstellenbeschreibung fehlt das Feld positionen bei stornierten Bestellungen, etwa {\"nr\": 3, \"status\": \"storniert\"}. Was passiert bei dieser Bestellung, und wie beheben Sie es?",
+  "options": [
+   "Die Schleife überspringt die Bestellung ohne Fehler von selbst und rechnet weiter",
+   "KeyError; mit b.get(\"positionen\", []) eine leere Liste annehmen",
+   "TypeError; positionen vorher mit int() in eine Zahl umwandeln",
+   "Die Summe wird None; danach mit summe or 0 weiterrechnen"
+  ],
+  "a": "KeyError; mit b.get(\"positionen\", []) eine leere Liste annehmen",
+  "exp": "Der Zugriff mit eckigen Klammern auf einen fehlenden Schlüssel löst in Python einen KeyError aus und bricht die Summe ab. dict.get mit dem Vorgabewert [] liefert stattdessen eine leere Liste, die innere Schleife läuft dann nicht. Optionale Felder aus der Schnittstellenbeschreibung muss der Code immer so behandeln."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Laut Pflichtenheft muss ein CSV-Import von Kundendaten ganz oder gar nicht übernommen werden. In einer Datei mit 1 000 Zeilen sind die Zeilen 412 und 877 fehlerhaft. Wie setzen Sie den Import um?",
+  "options": [
+   "Alles in einer Transaktion, bei Fehlern Rollback und Fehlerliste",
+   "Die 998 gültigen Zeilen übernehmen, zwei Zeilen protokollieren",
+   "Die fehlerhaften Zeilen mit leeren Feldern ergänzt übernehmen",
+   "Bis Zeile 411 übernehmen und den Rest später nachholen"
+  ],
+  "a": "Alles in einer Transaktion, bei Fehlern Rollback und Fehlerliste",
+  "exp": "Die Vorgabe „ganz oder gar nicht“ verlangt Atomarität: Alle Zeilen werden in einer Transaktion geschrieben, ein Fehler macht alles rückgängig. Eine Fehlerliste mit Zeilennummer und Grund hilft, die Datei zu berichtigen. Teilweise Übernahmen widersprechen der Vorgabe."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Die Schnittstellenbeschreibung eines Partners nennt für das Lieferdatum das Format MM/DD/YYYY. Geliefert wird 11/03/2026. Welcher Tag ist gemeint?",
+  "options": [
+   "Der 11. März 2026",
+   "Der 3. Dezember 2026",
+   "Der 30. November 2026",
+   "Der 3. November 2026"
+  ],
+  "a": "Der 3. November 2026",
+  "exp": "MM steht vorn für den Monat, DD für den Tag, also Monat 11 und Tag 3. Wer das Feld nach deutscher Gewohnheit als Tag/Monat liest, kommt auf den 11. März. Darum gehört das Format in die Schnittstellenbeschreibung und wird beim Import ausdrücklich angegeben."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_spezifikation",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Für eine neue App zur Auftragserfassung erstellen Sie eine Akzeptanztabelle. Gruppe: Sachbearbeitung. Befürchtung: „Die App misst, wie schnell ich arbeite.“ Welche Maßnahme passt am besten?",
+  "options": [
+   "Die Protokolle der App ohne Ankündigung abschalten",
+   "Die Befürchtung als unbegründet in der Tabelle streichen",
+   "Betriebsrat früh einbinden und Verzicht auf Leistungskontrolle vereinbaren",
+   "Eine Prämie für die schnellsten Sachbearbeiter ausloben und Zahlen aushängen"
+  ],
+  "a": "Betriebsrat früh einbinden und Verzicht auf Leistungskontrolle vereinbaren",
+  "exp": "Technische Einrichtungen, die Leistung oder Verhalten überwachen können, unterliegen der Mitbestimmung des Betriebsrats. Eine Betriebsvereinbarung legt fest, welche Daten erfasst und wofür sie genutzt werden. Transparenz nimmt der Befürchtung die Grundlage."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_spezifikation",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Eine Stakeholderanalyse bewertet Einfluss und Interesse von 1 bis 5, ab 3 gilt ein Wert als hoch. Geschäftsführung 5/2, Lagerteam 2/5, IT-Leitung 4/4, Steuerberater 1/1 (Einfluss/Interesse). Welche Gruppe binden Sie eng ein?",
+  "options": [
+   "Geschäftsführung",
+   "IT-Leitung",
+   "Lagerteam",
+   "Steuerberater"
+  ],
+  "a": "IT-Leitung",
+  "exp": "Eng einbinden heißt: Einfluss und Interesse sind beide hoch, das trifft nur auf die IT-Leitung zu. Die Geschäftsführung wird zufriedengestellt, das Lagerteam informiert. Den Steuerberater beobachtet man nur."
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_spezifikation",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Wann führen Sie in einem Softwareprojekt die Stakeholderanalyse durch?",
+  "options": [
+   "Zu Beginn vor der Anforderungserhebung und danach laufend aktualisiert",
+   "Erst nach der Abnahme, um Lehren für spätere Projekte zu ziehen",
+   "Kurz vor dem Rollout, damit die Schulungen und Benutzerkonten geplant werden können",
+   "Einmalig im Angebot, danach bleibt sie für das Projekt unverändert"
+  ],
+  "a": "Zu Beginn vor der Anforderungserhebung und danach laufend aktualisiert",
+  "exp": "Wer die Stakeholder nicht kennt, übersieht Anforderungen und Widerstände. Darum steht die Analyse am Anfang, noch vor den Interviews und Workshops. Im Verlauf ändern sich Einfluss und Haltung, die Analyse wird deshalb fortgeschrieben."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "ae_vorgehen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "A7c"
+  ],
+  "q": "Akzeptanztabelle zur Einführung einer Scanner-App im Lager. Gruppe: Kommissionierer. Befürchtung: „Mit den Scans kann die Leitung jede Minute meiner Arbeit kontrollieren.“ Welche Maßnahme gehört in die Spalte Maßnahme?",
+  "options": [
+   "Die Scans heimlich auswerten, damit sich niemand beobachtet fühlt",
+   "Den Kommissionierern eine zusätzliche, ausführliche Schulung zur Bedienung des Scanners geben",
+   "Betriebsrat einbinden und vereinbaren, dass keine Leistungsauswertung je Person erfolgt",
+   "Die App ohne Ankündigung einführen, damit im Lager keine Unruhe entsteht"
+  ],
+  "a": "Betriebsrat einbinden und vereinbaren, dass keine Leistungsauswertung je Person erfolgt",
+  "exp": "Die Befürchtung betrifft Überwachung, nicht Bedienung, darum hilft eine Schulung hier nicht. Eine technische Einrichtung, die Leistung überwachen kann, unterliegt der Mitbestimmung des Betriebsrats (§ 87 Abs. 1 Nr. 6 BetrVG). Eine Betriebsvereinbarung ohne personenbezogene Leistungsauswertung nimmt die Sorge ernst und schafft Akzeptanz."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "ae_vorgehen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "A7c"
+  ],
+  "q": "In der Stakeholdermatrix für ein neues Buchungsprogramm stehen die Lieferanten des Hauses bei geringem Einfluss und geringem Interesse. Wie gehen Sie mit dieser Gruppe um?",
+  "options": [
+   "Aus dem Projekt ausschließen und nie informieren",
+   "Beobachten und bei Bedarf knapp informieren",
+   "Eng einbinden und an Entscheidungen beteiligen",
+   "Zufriedenstellen, weil sie mächtig ist"
+  ],
+  "a": "Beobachten und bei Bedarf knapp informieren",
+  "exp": "Gruppen mit geringem Einfluss und geringem Interesse beobachtet man und informiert sie mit wenig Aufwand, etwa wenn sich etwas für sie ändert. Eng eingebunden werden die Gruppen mit hohem Einfluss und hohem Interesse. Ganz ausschließen sollte man niemanden, denn Einfluss und Interesse können sich ändern."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "ae_vorgehen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "A7d",
+   "B1a"
+  ],
+  "q": "Für die Einführung eines neuen Kassensystems werden 36 Beschäftigte je 6 Stunden geschult, eine Stunde kostet 42,00 Euro. Ein externer Trainer schult 3 Gruppen zu je 6 Stunden für 95,00 Euro je Stunde. Wie hoch sind die Schulungskosten insgesamt?",
+  "options": [
+   "10 782,00 Euro",
+   "9 072,00 Euro",
+   "10 212,00 Euro",
+   "9 642,00 Euro"
+  ],
+  "a": "10 782,00 Euro",
+  "exp": "Die Arbeitszeit der Beschäftigten kostet 36 · 6 · 42,00 = 9 072,00 Euro. Der Trainer arbeitet 3 · 6 = 18 Stunden, das sind 18 · 95,00 = 1 710,00 Euro. Zusammen ergeben sich 10 782,00 Euro."
  }
 ]

@@ -176,3 +176,12 @@ Regeln:
   - `szenarien_ap1`, `projektarbeiten`, `fachgespraech` und die Sichten si, ae, dpa bleiben gleich; `echt` und `probe` (Funde) bleiben leer.
 - Grund: Weisung P12-477 (Nacht-Vollmacht, Schritt 3: A 1.25.0 Prüfungsaufgaben FIDV, Sollwert-Änderung Nr. 32). Die neuen Einträge hängen hinten an `inhalte_csharp/lernen/karteikarten.json`, `quizfragen.json` und `szenarien_ap2.json` an (Feld `fachrichtung` = dv), hinter den FIDP-Prüfungsaufgaben von A 1.24.0. G52 nach jeder Inhalte-Änderung neu (gehört zur Inhalte-Freigabe).
 - Freigabe: Weisung P12-477 (Sollwert-Änderung Nr. 32 ausdrücklich genannt). Test: `SollwerteTests`, `LerninhalteTests.SichtJeFachrichtung_GleichSkript`, `LerninhalteTests.DvPruefung477_ZahlenJeArt_AndereBleibenGleich`.
+
+## Nr. 33
+- Was: G52 `tests/Vergleich/lerninhalte_pruefung.json` (Prüfungsaufgaben FIAE, A 1.26.0), nur `sichten.echt.ae`; alle anderen Abschnitte bleiben gleich.
+  - `karteikarten`: vorher 2584, nachher 2644 (+60).
+  - `quizfragen`: vorher 3735, nachher 3815 (+80).
+  - `szenarien_ap2`: vorher 330, nachher 350 (+20, je Prüfungsbereich 10).
+  - `szenarien_ap1`, `projektarbeiten`, `fachgespraech` und die Sichten si, dpa, dv bleiben gleich; `echt` und `probe` (Funde) bleiben leer.
+- Grund: Weisung P12-479 (Nacht-Vollmacht P12-477, Schritt 4: A 1.26.0 Prüfungsaufgaben FIAE, Sollwert-Änderung Nr. 33). Die neuen Einträge hängen hinten an `inhalte_csharp/lernen/karteikarten.json`, `quizfragen.json` und `szenarien_ap2.json` an (Feld `fachrichtung` = ae), hinter den FIDV-Prüfungsaufgaben von A 1.25.0. G52 nach jeder Inhalte-Änderung neu (gehört zur Inhalte-Freigabe).
+- Freigabe: Weisung P12-479 (Sollwert-Änderung Nr. 33 ausdrücklich genannt). Test: `SollwerteTests`, `LerninhalteTests.SichtJeFachrichtung_GleichSkript`, `LerninhalteTests.AePruefung477_ZahlenJeArt_AndereBleibenGleich`.

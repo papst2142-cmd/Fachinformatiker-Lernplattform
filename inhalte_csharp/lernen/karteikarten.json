@@ -97418,5 +97418,1046 @@
    "65 %",
    "240 %"
   ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Die Musikschule speichert unterricht (schueler_nr, instrument, lehrkraft, raum) mit dem Schlüssel (schueler_nr, instrument). Jede Lehrkraft unterrichtet immer im selben Raum. Welche Normalform ist verletzt?",
+  "a": "Die 3. NF, weil raum über lehrkraft transitiv vom Schlüssel abhängt",
+  "a_full": "Der Schlüssel bestimmt die Lehrkraft, die Lehrkraft bestimmt den Raum. Damit hängt raum nicht direkt, sondern über ein Nichtschlüsselattribut vom Schlüssel ab (transitive Abhängigkeit). Abhilfe: eine Tabelle lehrkraft (lehrkraft, raum) auslagern und in unterricht nur noch die Lehrkraft führen.",
+  "options": [
+   "Die 1. NF, weil instrument und raum zusammen eine Wiederholungsgruppe bilden",
+   "Die 2. NF, weil raum allein vom Teilschlüssel instrument abhängt",
+   "Keine Normalform, weil jede Spalte genau einen Wert enthält",
+   "Die 3. NF, weil raum über lehrkraft transitiv vom Schlüssel abhängt"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "In der Tabelle ausleihe steht bei jeder Ausleihe auch die Telefonnummer des Mitglieds. Frau Lenz hat eine neue Nummer, geändert wird aber nur eine ihrer sieben Zeilen. Wie heißt dieses Problem?",
+  "a": "Änderungsanomalie: redundante Daten werden widersprüchlich",
+  "a_full": "Weil die Telefonnummer in jeder Ausleihzeile wiederholt wird, muss eine Änderung an allen Stellen erfolgen. Wird eine Stelle vergessen, stehen danach zwei verschiedene Nummern für dieselbe Person in der Datenbank. Die Normalisierung legt die Nummer nur einmal in der Tabelle mitglied ab.",
+  "options": [
+   "Löschanomalie: mit der Ausleihe verschwindet das Mitglied",
+   "Verlorenes Update: zwei Sitzungen überschreiben sich",
+   "Änderungsanomalie: redundante Daten werden widersprüchlich",
+   "Einfügeanomalie: ein neues Mitglied lässt sich nicht speichern"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Ein Entwickler speichert in der Tabelle bestellung zusätzlich die Summe aller Positionen, damit Listen schneller laden. Wie nennt man das, und worauf muss er dann achten?",
+  "a": "Denormalisierung; die Summe muss bei jeder Positionsänderung mitgeändert werden",
+  "a_full": "Die Summe lässt sich aus den Positionen berechnen und ist damit redundant. Man nimmt diese Redundanz bewusst für schnellere Abfragen in Kauf. Damit kein Widerspruch entsteht, muss jede Änderung an den Positionen die Summe in derselben Transaktion anpassen, etwa im Programm oder per Trigger.",
+  "options": [
+   "Partitionierung; die Summe muss in einer eigenen Datenbankdatei liegen",
+   "Denormalisierung; die Summe muss bei jeder Positionsänderung mitgeändert werden",
+   "Normalisierung; die Summe ersetzt die Tabelle der Positionen vollständig",
+   "Indizierung; die Datenbank hält die Summe von selbst ständig aktuell"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Die Tabelle belegung (raum, datum, stunde, kurs) einer Schule: Ein Raum ist je Datum und Unterrichtsstunde höchstens einmal belegt, ein Kurs kann an einem Tag mehrmals stattfinden. Welcher Primärschlüssel passt?",
+  "a": "(raum, datum, stunde)",
+  "a_full": "Die Regel sagt, dass die Kombination aus Raum, Datum und Stunde höchstens einmal vorkommt, sie bestimmt also den Kurs eindeutig. (raum, datum) reicht nicht, weil ein Raum an einem Tag in mehreren Stunden belegt ist. (kurs, datum, raum) scheidet aus, weil derselbe Kurs am selben Tag mehrmals im selben Raum stattfinden kann.",
+  "options": [
+   "(raum, datum, stunde)",
+   "(raum, datum)",
+   "(kurs, datum, raum)",
+   "(kurs, stunde)"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "A9b"
+  ],
+  "q": "Eine Tabelle kunde soll 1 000 000 Zeilen aufnehmen. Je Zeile belegen id 4 Byte, name 60 Byte, ort 40 Byte und umsatz 8 Byte. Wie viel Speicher brauchen die reinen Nutzdaten in MiB (zwei Nachkommastellen)?",
+  "a": "106,81 MiB",
+  "a_full": "Eine Zeile braucht 4 + 60 + 40 + 8 = 112 Byte, zusammen 112 000 000 Byte. Geteilt durch 1 048 576 Byte je MiB ergibt das rund 106,81 MiB. Indizes und Verwaltungsdaten der Datenbank kommen in der Praxis noch hinzu.",
+  "options": [
+   "112,00 MiB",
+   "109,38 MiB",
+   "104,31 MiB",
+   "106,81 MiB"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "Die Tabelle kurs_archiv hat genau denselben Aufbau wie kurs. Wie übernehmen Sie mit einer Anweisung alle Kurse des Jahres 2025 ins Archiv?",
+  "a": "INSERT INTO kurs_archiv SELECT * FROM kurs WHERE jahr = 2025;",
+  "a_full": "INSERT INTO ... SELECT fügt das Ergebnis einer Abfrage als neue Zeilen ein, VALUES entfällt dabei. Weil beide Tabellen gleich aufgebaut sind, passt SELECT *; sonst nennt man die Spalten auf beiden Seiten in derselben Reihenfolge. Danach kann man die Zeilen mit DELETE und derselben Bedingung aus kurs entfernen.",
+  "options": [
+   "SELECT * INTO kurs FROM kurs_archiv WHERE jahr = 2025;",
+   "UPDATE kurs_archiv SET * = (SELECT * FROM kurs WHERE jahr = 2025);",
+   "INSERT INTO kurs_archiv SELECT * FROM kurs WHERE jahr = 2025;",
+   "INSERT INTO kurs_archiv VALUES (SELECT * FROM kurs WHERE jahr = 2025);"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "Die Preise aller Artikel der Warengruppe Zubehör sollen um 5 % steigen. artikel hat die Spalte gruppe_id, der Name steht in gruppe (id, name). Wie lautet die Anweisung?",
+  "a": "UPDATE artikel SET preis = preis * 1.05 WHERE gruppe_id IN (SELECT id FROM gruppe WHERE name = 'Zubehör');",
+  "a_full": "Die Unterabfrage liefert die Nummer der Gruppe, UPDATE ändert dann nur die Artikel mit dieser gruppe_id. Ohne WHERE würden alle Preise steigen. Der Faktor 1.05 erhöht um 5 %, ein Faktor 0.05 würde den Preis auf 5 % senken.",
+  "options": [
+   "UPDATE gruppe SET preis = preis * 1.05 WHERE name = 'Zubehör';",
+   "UPDATE artikel SET preis = preis * 1.05 WHERE gruppe_id IN (SELECT id FROM gruppe WHERE name = 'Zubehör');",
+   "UPDATE artikel SET preis = preis * 0.05 WHERE gruppe_id IN (SELECT id FROM gruppe WHERE name = 'Zubehör');",
+   "UPDATE artikel SET preis = preis * 1.05 WHERE name = 'Zubehör';"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Mit welcher Funktion holen Sie in Standard-SQL das Jahr aus einer Spalte datum vom Typ DATE?",
+  "a": "EXTRACT(YEAR FROM datum)",
+  "a_full": "EXTRACT liefert einen Teil eines Datums oder Zeitstempels als Zahl, etwa YEAR, MONTH oder DAY. Viele Systeme kennen zusätzlich eigene Funktionen wie YEAR(datum) oder strftime, die aber nicht zum Standard gehören. Wer portabel schreiben will, nimmt die Standardform.",
+  "options": [
+   "EXTRACT(YEAR FROM datum)",
+   "SUBSTRING(datum FROM YEAR)",
+   "CAST(datum AS YEAR)",
+   "DATEPART(datum, YEAR)"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Tabelle ausleihe (nr, rueckgabe_soll DATE, zurueck_am DATE). Welche Bedingung findet alle überfälligen Ausleihen, die noch nicht zurückgegeben wurden?",
+  "a": "WHERE rueckgabe_soll < CURRENT_DATE AND zurueck_am IS NULL",
+  "a_full": "CURRENT_DATE liefert das heutige Datum, überfällig ist alles mit einem Solldatum davor. Eine fehlende Rückgabe steht als NULL in der Tabelle, und NULL prüft man mit IS NULL. Der Vergleich zurueck_am = NULL ergibt nie wahr, die Abfrage fände dann nichts.",
+  "options": [
+   "WHERE rueckgabe_soll < CURRENT_DATE AND zurueck_am = NULL",
+   "WHERE rueckgabe_soll > CURRENT_DATE AND zurueck_am IS NULL",
+   "WHERE rueckgabe_soll < CURRENT_DATE OR zurueck_am IS NULL",
+   "WHERE rueckgabe_soll < CURRENT_DATE AND zurueck_am IS NULL"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Eine Abfrage verbindet die Tabellen kunde, miete und rad mit inneren Verbünden. Wie viele Verbundbedingungen braucht sie mindestens, und warum?",
+  "a": "Zwei, denn n Tabellen brauchen n − 1 Bedingungen",
+  "a_full": "Jede Bedingung verknüpft eine weitere Tabelle mit den schon verbundenen, hier miete.kunde_nr = kunde.nr und miete.rad_nr = rad.nr. Fehlt eine Bedingung, entsteht für diese Tabelle ein kartesisches Produkt: Jede Zeile wird mit jeder kombiniert, und Summen werden viel zu groß.",
+  "options": [
+   "Eine, denn die Datenbank erkennt die übrigen Schlüssel selbst",
+   "Vier, denn jede Verbindung steht in beiden Richtungen",
+   "Zwei, denn n Tabellen brauchen n − 1 Bedingungen",
+   "Drei, denn jede Tabelle braucht eine eigene Bedingung"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Warum schreibt man HAVING COUNT(*) > 5 statt HAVING anzahl > 5, obwohl ORDER BY anzahl mit dem Alias aus SELECT COUNT(*) AS anzahl funktioniert?",
+  "a": "HAVING wird vor SELECT ausgewertet, der Alias ist dort noch unbekannt",
+  "a_full": "Die logische Reihenfolge ist FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Erst in SELECT entsteht der Alias, darum darf ihn nach Standard-SQL erst ORDER BY verwenden. Manche Systeme wie MySQL oder SQLite erlauben den Alias auch in HAVING, portabel ist das aber nicht.",
+  "options": [
+   "COUNT(*) ist schneller, weil die Datenbank den Alias erst speichern muss",
+   "HAVING wird vor SELECT ausgewertet, der Alias ist dort noch unbekannt",
+   "HAVING darf überhaupt keine Aggregatfunktion enthalten",
+   "Ein Alias gilt allein in WHERE, weil WHERE nach SELECT kommt"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "A4e"
+  ],
+  "q": "Was ist ein Schlüsselkandidat, und wie wird daraus der Primärschlüssel?",
+  "a": "Eine minimale eindeutige Spaltenmenge; einer der Kandidaten wird Primärschlüssel",
+  "a_full": "Ein Schlüsselkandidat identifiziert jede Zeile eindeutig, und keine Spalte lässt sich weglassen, ohne die Eindeutigkeit zu verlieren. Gibt es mehrere, etwa mitglied_nr und email, wählt man meist den kurzen und stabilen als Primärschlüssel. Die übrigen sichert man mit UNIQUE ab.",
+  "options": [
+   "Eine minimale eindeutige Spaltenmenge; einer der Kandidaten wird Primärschlüssel",
+   "Ein Fremdschlüssel, der auf eine noch leere Tabelle verweist; er wird später umbenannt",
+   "Eine beliebige Spalte mit vielen gleichen Werten; die häufigste wird Primärschlüssel",
+   "Ein Index, den die Datenbank selbst anlegt; er wird beim ersten Einfügen fest"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g",
+   "B1e"
+  ],
+  "q": "Alle Anmeldungen zu Kursen mit dem Status abgesagt sollen gelöscht werden. Der Status steht in kurs (nr, status), anmeldung hat die Spalte kurs_nr. Wie lautet die Anweisung?",
+  "a": "DELETE FROM anmeldung WHERE kurs_nr IN (SELECT nr FROM kurs WHERE status = 'abgesagt');",
+  "a_full": "DELETE entfernt Zeilen einer einzigen Tabelle; welche, bestimmt die Unterabfrage über die Kursnummern. Die Kurse selbst bleiben erhalten. Vorher prüft man mit SELECT COUNT(*) und derselben Bedingung, wie viele Zeilen betroffen sind.",
+  "options": [
+   "DELETE FROM kurs WHERE nr IN (SELECT kurs_nr FROM anmeldung) AND status = 'abgesagt';",
+   "DELETE FROM anmeldung WHERE status = 'abgesagt';",
+   "DROP TABLE anmeldung WHERE kurs_nr IN (SELECT nr FROM kurs WHERE status = 'abgesagt');",
+   "DELETE FROM anmeldung WHERE kurs_nr IN (SELECT nr FROM kurs WHERE status = 'abgesagt');"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "ae_datenzugriff",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1g"
+  ],
+  "q": "Ein Ausleihsystem soll in Standard-SQL das Rückgabedatum 14 Tage nach dem Ausleihdatum berechnen. Welcher Ausdruck passt für eine Spalte datum vom Typ DATE?",
+  "a": "datum + INTERVAL '14' DAY",
+  "a_full": "Standard-SQL rechnet mit Datum und Intervall: DATE plus INTERVAL ergibt wieder ein DATE, Monats- und Jahreswechsel berücksichtigt die Datenbank selbst. Andere Systeme bieten eigene Funktionen, etwa DATEADD in SQL Server oder date(datum, '+14 days') in SQLite.",
+  "options": [
+   "datum || ' + 14 Tage'",
+   "CAST(datum + 14 AS DAY)",
+   "datum + INTERVAL '14' DAY",
+   "EXTRACT(DAY FROM datum) + 14"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: s := 0; FÜR i VON 1 BIS 4: s := s + i * i; ENDE FÜR. Welchen Wert hat s nach dem dritten Durchlauf?",
+  "a": "14",
+  "a_full": "Die Wertetabelle hat je Durchlauf eine Zeile: i = 1 ergibt s = 1, i = 2 ergibt s = 5, i = 3 ergibt s = 14. Erst der vierte Durchlauf addiert 16 und liefert den Endwert 30. Gefragt ist der Stand nach Durchlauf 3, nicht der Endwert.",
+  "options": [
+   "9",
+   "14",
+   "30",
+   "5"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: x := 50; n := 0; SOLANGE x > 5: x := x DIV 2; n := n + 1; ENDE SOLANGE. Welche Werte haben x und n am Ende?",
+  "a": "x = 3, n = 4",
+  "a_full": "DIV ist die ganzzahlige Division, der Rest fällt weg. x läuft über 25, 12, 6 und 3, dabei zählt n bis 4. Bei x = 3 ist die Bedingung x > 5 falsch, die Schleife endet.",
+  "options": [
+   "x = 3, n = 4",
+   "x = 6, n = 3",
+   "x = 1, n = 5",
+   "x = 3, n = 3"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest mit w = [4, 9, 2, 9, 11, 7] (Indizes 0 bis 5): max := w[0]; wechsel := 0; FÜR i VON 1 BIS 5: WENN w[i] > max DANN max := w[i]; wechsel := wechsel + 1; ENDE WENN; ENDE FÜR. Welche Werte haben max und wechsel am Ende?",
+  "a": "max = 11, wechsel = 2",
+  "a_full": "Das Maximum wechselt nur bei 9 (Index 1) und bei 11 (Index 4). Die zweite 9 ist nicht größer als das bisherige Maximum 9, deshalb zählt sie wegen des echten Größer-Zeichens nicht. Mit >= wären es 3 Wechsel.",
+  "options": [
+   "max = 11, wechsel = 3",
+   "max = 11, wechsel = 5",
+   "max = 7, wechsel = 2",
+   "max = 11, wechsel = 2"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: z := 0; FÜR i VON 1 BIS 4: FÜR j VON i BIS 4: z := z + 1; ENDE FÜR; ENDE FÜR. Welchen Wert hat z am Ende?",
+  "a": "10",
+  "a_full": "Die innere Schleife beginnt bei i und läuft bis 4, sie läuft also 4-, 3-, 2- und 1-mal. Zusammen sind das 4 + 3 + 2 + 1 = 10 Durchläufe. 16 wäre richtig, wenn j immer bei 1 begänne.",
+  "options": [
+   "16",
+   "6",
+   "10",
+   "4"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Eine Methode soll aus einer Liste von Verkauf-Objekten (region, betrag) die Summe je Region bilden. Welche Datenstruktur nutzt man dafür im Pseudocode?",
+  "a": "Eine Map mit der Region als Schlüssel und der Summe als Wert",
+  "a_full": "Eine Map (assoziatives Feld, Dictionary) ordnet jedem Schlüssel genau einen Wert zu. Beim Durchlauf wird für die Region des Objekts die Summe gelesen, erhöht und zurückgeschrieben. Die Anzahl der Regionen muss dafür vorher nicht bekannt sein.",
+  "options": [
+   "Ein Stack, auf den jede Region einmal gelegt wird",
+   "Eine Map mit der Region als Schlüssel und der Summe als Wert",
+   "Eine Queue, in der die Beträge nach Eingang stehen",
+   "Eine sortierte Liste aller Beträge ohne die Region"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Mitarbeiter sollen absteigend nach Gehalt und bei gleichem Gehalt aufsteigend nach Name sortiert werden. vergleiche(a, b) liefert eine negative Zahl, wenn a vor b gehört. Wie lautet die Vergleichsfunktion?",
+  "a": "Erst b.gehalt - a.gehalt; bei Gleichstand vergleicheText(a.name, b.name)",
+  "a_full": "Absteigend heißt: Das höhere Gehalt soll vorn stehen, also muss bei a.gehalt > b.gehalt eine negative Zahl kommen, das leistet b.gehalt - a.gehalt. Nur wenn die Differenz 0 ist, entscheidet der zweite Schlüssel. Der Name bleibt aufsteigend, darum a vor b im Textvergleich.",
+  "options": [
+   "Erst b.gehalt - a.gehalt; bei Gleichstand vergleicheText(a.name, b.name)",
+   "Erst a.gehalt - b.gehalt; bei Gleichstand vergleicheText(a.name, b.name)",
+   "Erst b.gehalt - a.gehalt; bei Gleichstand vergleicheText(b.name, a.name)",
+   "Erst vergleicheText(a.name, b.name); bei Gleichstand b.gehalt - a.gehalt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Die Methode suche(liste, nr) gibt das erste Kunde-Objekt mit k.nummer = nr zurück. Warum steht RÜCKGABE null erst nach der Schleife und nicht im SONST-Zweig der Abfrage?",
+  "a": "Sonst endet die Suche schon beim ersten unpassenden Objekt",
+  "a_full": "Eine RÜCKGABE beendet die Methode sofort. Stünde RÜCKGABE null im SONST-Zweig, würde nur das erste Objekt geprüft. Erst wenn die ganze Liste ohne Treffer durchlaufen ist, steht fest, dass es kein passendes Objekt gibt.",
+  "options": [
+   "Sonst liefert die Methode immer das letzte Objekt",
+   "Sonst läuft die Schleife ohne Ende weiter",
+   "Sonst wird null als neues Objekt eingefügt",
+   "Sonst endet die Suche schon beim ersten unpassenden Objekt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d",
+   "B2c"
+  ],
+  "q": "Schreibtischtest: a := [1, 2, 3, 4, 5]; FÜR i VON 0 BIS 1: t := a[i]; a[i] := a[4 - i]; a[4 - i] := t; ENDE FÜR. Wie sieht a nach dem ersten Durchlauf (i = 0) aus?",
+  "a": "[5, 2, 3, 4, 1]",
+  "a_full": "Im ersten Durchlauf werden a[0] und a[4] über die Hilfsvariable t getauscht. Erst der zweite Durchlauf tauscht a[1] und a[3], danach ist das Feld ganz umgedreht. Ohne t ginge der alte Wert von a[0] verloren, dann stünde vorn und hinten die 5.",
+  "options": [
+   "[5, 4, 3, 2, 1]",
+   "[5, 2, 3, 4, 5]",
+   "[5, 2, 3, 4, 1]",
+   "[1, 4, 3, 2, 5]"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Verkäufe (region, betrag): (Nord, 120), (Süd, 80), (Nord, 45), (West, 150), (Süd, 95). Eine Methode summiert je Region in einer Map. Welche Region hat danach die größte Summe?",
+  "a": "Süd mit 175",
+  "a_full": "Die Map enthält am Ende Nord 165 (120 + 45), Süd 175 (80 + 95) und West 150. West hat zwar den größten Einzelbetrag, gefragt ist aber die Summe je Gruppe. Wer je Region nur den ersten Betrag zählt, käme auf Nord mit 120.",
+  "options": [
+   "Nord mit 165",
+   "Süd mit 175",
+   "West mit 150",
+   "Nord mit 120"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Die Methode durchschnitt(liste) teilt die Summe aller Noten durch anzahl(liste). Welchen Fall muss sie vorher abfangen?",
+  "a": "Die leere Liste, sonst wird durch 0 geteilt",
+  "a_full": "Bei einer leeren Liste ist anzahl(liste) = 0, die Division ist nicht definiert und führt je nach Sprache zu einem Fehler oder einem unbrauchbaren Wert. Die Methode prüft das vorher und meldet zum Beispiel einen Fehler oder liefert einen vereinbarten Sonderwert.",
+  "options": [
+   "Die leere Liste, sonst wird durch 0 geteilt",
+   "Eine Liste mit genau einer Note",
+   "Eine Liste mit lauter gleichen Noten",
+   "Eine bereits sortierte Notenliste"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Mit einem stabilen Sortierverfahren soll eine Mitarbeiterliste nach Abteilung und innerhalb jeder Abteilung nach Name geordnet werden. In welcher Reihenfolge sortieren Sie?",
+  "a": "Zuerst nach Name, danach stabil nach Abteilung",
+  "a_full": "Ein stabiles Verfahren lässt gleiche Schlüssel in ihrer bisherigen Reihenfolge. Sortiert man zuletzt nach Abteilung, bleibt die vorher hergestellte Namensfolge innerhalb jeder Abteilung erhalten. Der wichtigste Schlüssel kommt also zuletzt.",
+  "options": [
+   "Zuerst nach Abteilung, danach stabil nach Name",
+   "Einmal nach Abteilung, die Namen ordnen sich selbst",
+   "Zuerst nach Abteilung, danach instabil nach Name",
+   "Zuerst nach Name, danach stabil nach Abteilung"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_algorithmen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Bestellungen (betrag, bezahlt): (40, wahr), (250, falsch), (120, wahr), (310, wahr), (99, falsch). Wie viele zählt die Schleife mit WENN b.betrag >= 100 UND b.bezahlt DANN z := z + 1?",
+  "a": "2",
+  "a_full": "Beide Bedingungen müssen zutreffen: Nur 120 und 310 sind mindestens 100 und bezahlt. 250 ist nicht bezahlt, 40 ist zu klein. Mit ODER statt UND würden 4 Bestellungen gezählt.",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "4"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Welche Merkmale der Produktqualität hat ISO/IEC 25010 in der Fassung 2023 umbenannt, und welches kam neu hinzu?",
+  "a": "Benutzbarkeit heißt Interaktionsfähigkeit, Übertragbarkeit heißt Flexibilität; neu ist Betriebssicherheit",
+  "a_full": "Die Fassung 2023 hat neun statt acht Merkmale. Aus der Benutzbarkeit wurde die Interaktionsfähigkeit (Interaction Capability), aus der Übertragbarkeit die Flexibilität (Flexibility). Neu ist die Betriebssicherheit (Safety), die Gefahren durch das System für Menschen, Eigentum und Umwelt betrachtet.",
+  "options": [
+   "Wartbarkeit heißt Pflegbarkeit, Kompatibilität heißt Offenheit; neu ist die Nachhaltigkeit",
+   "Zuverlässigkeit heißt Robustheit, Sicherheit heißt Datenschutz; neu ist die Barrierefreiheit",
+   "Leistungseffizienz heißt Schnelligkeit, funktionale Eignung heißt Nutzen; neu ist die Wirtschaftlichkeit des Betriebs",
+   "Benutzbarkeit heißt Interaktionsfähigkeit, Übertragbarkeit heißt Flexibilität; neu ist Betriebssicherheit"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Welche Teilmerkmale hat das 2023 neu aufgenommene Merkmal Safety (Betriebssicherheit) in ISO/IEC 25010?",
+  "a": "Betriebsbeschränkung, Risikoerkennung, Ausfallsicherheit, Gefahrenwarnung, sichere Integration",
+  "a_full": "Die Norm nennt Operational Constraint, Risk Identification, Fail Safe, Hazard Warning und Safe Integration. Betriebsbeschränkung (Operational Constraint) hält den Betrieb in sicheren Grenzen, Risikoerkennung (Risk Identification) erkennt gefährliche Abläufe. Fail Safe bringt das System bei einem Fehler selbst in einen sicheren Zustand, Gefahrenwarnung (Hazard Warning) warnt rechtzeitig vor unzulässigen Risiken. Sichere Integration (Safe Integration) heißt, dass die Sicherheit auch nach dem Verbinden mit anderen Komponenten erhalten bleibt.",
+  "options": [
+   "Fehlerfreiheit, Verfügbarkeit, Fehlertoleranz, Wiederherstellbarkeit, Wiederanlaufzeit",
+   "Anpassbarkeit, Skalierbarkeit, Installierbarkeit, Austauschbarkeit, Koexistenz",
+   "Betriebsbeschränkung, Risikoerkennung, Ausfallsicherheit, Gefahrenwarnung, sichere Integration",
+   "Vertraulichkeit, Integrität, Nichtabstreitbarkeit, Verantwortlichkeit, Authentizität, Widerstandsfähigkeit"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B2e"
+  ],
+  "q": "Was beschreibt das Teilmerkmal Widerstandsfähigkeit (Resistance), das ISO/IEC 25010:2023 der Sicherheit hinzugefügt hat?",
+  "a": "Wie weit das System unter einem Angriff seinen Betrieb aufrechterhält",
+  "a_full": "Die übrigen Teilmerkmale der Sicherheit schützen vor allem Daten und Handlungen, etwa Vertraulichkeit oder Authentizität. Widerstandsfähigkeit fragt, ob das System weiterarbeitet, während jemand es gezielt angreift, etwa mit einer Flut von Anfragen. Mittel sind Ratenbegrenzung, Abschottung von Diensten und Überwachung mit Gegenmaßnahmen.",
+  "options": [
+   "Wie weit der Code ohne Kommentare verständlich bleibt",
+   "Wie weit das System unter einem Angriff seinen Betrieb aufrechterhält",
+   "Wie weit die Hardware Stöße, Staub und hohe Temperaturen aushält",
+   "Wie weit sich Nutzer gegen neue Funktionen wehren können"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Wie unterscheiden sich in ISO/IEC 25010:2023 die Kapazität (Capacity) der Leistungseffizienz und die neue Skalierbarkeit (Scalability) der Flexibilität?",
+  "a": "Kapazität nennt die Höchstwerte, Skalierbarkeit das Mitwachsen bei wechselnder Last",
+  "a_full": "Die Kapazität beschreibt Grenzwerte eines Produkts, etwa höchstens 500 gleichzeitige Nutzer oder 2 Millionen Datensätze; ein Lasttest bis zur Grenze misst sie. Die Skalierbarkeit fragt, ob und wie leicht sich diese Grenze bei Bedarf verschieben lässt, etwa durch zusätzliche Server, und ob man sie bei sinkender Last wieder zurücknehmen kann. Ein System kann eine hohe Kapazität haben und trotzdem schlecht skalieren.",
+  "options": [
+   "Kapazität nennt die Höchstwerte, Skalierbarkeit das Mitwachsen bei wechselnder Last",
+   "Kapazität misst die Antwortzeit, Skalierbarkeit den Speicherverbrauch",
+   "Beide meinen dasselbe, Skalierbarkeit ist seit 2023 nur der neue Name der Kapazität",
+   "Kapazität gilt für Hardware, Skalierbarkeit gilt für Software allein"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Was beschreibt das Teilmerkmal Fehlerfreiheit (Faultlessness) der Zuverlässigkeit in ISO/IEC 25010:2023?",
+  "a": "Wie weit das System im Normalbetrieb seine Funktionen ohne Fehler ausführt",
+  "a_full": "Fehlerfreiheit ersetzt das frühere Teilmerkmal Reife. Messen lässt sie sich etwa über die Zahl der Ausfälle je Betriebszeit oder den mittleren Abstand zwischen Ausfällen. Fehlertoleranz dagegen betrifft das Weiterarbeiten, wenn trotzdem ein Fehler auftritt.",
+  "options": [
+   "Wie weit das System bei einem Fehler selbst in einen sicheren Zustand wechselt",
+   "Wie weit der Quelltext frei von Warnungen des Compilers ist",
+   "Wie weit alle Tests vor der Auslieferung grün gelaufen sind",
+   "Wie weit das System im Normalbetrieb seine Funktionen ohne Fehler ausführt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B1c"
+  ],
+  "q": "Welche Teilmerkmale der Interaktionsfähigkeit sind in ISO/IEC 25010:2023 neu, und was wurde aus der Ästhetik der Oberfläche?",
+  "a": "Neu: Inklusivität, Nutzerunterstützung, Selbstbeschreibungsfähigkeit; Ästhetik heißt Nutzerbindung",
+  "a_full": "Die frühere Zugänglichkeit (Accessibility) ist in Inklusivität (Inclusivity) und Nutzerunterstützung (User Assistance) aufgegangen, dazu kommt die Selbstbeschreibungsfähigkeit (Self-descriptiveness). Aus der Ästhetik (User Interface Aesthetics) wurde die Nutzerbindung (User Engagement): Die Oberfläche soll Funktionen und Informationen einladend und motivierend darbieten. Erkennbarkeit der Eignung, Erlernbarkeit, Bedienbarkeit und Schutz vor Fehlbedienung bleiben.",
+  "options": [
+   "Neu: Skalierbarkeit, Koexistenz, Modularität, Kapazität; Ästhetik heißt Komfort",
+   "Neu: Kapazität, Durchsatz, Ladezeit, Antwortzeit; Ästhetik entfällt ersatzlos",
+   "Neu: Inklusivität, Nutzerunterstützung, Selbstbeschreibungsfähigkeit; Ästhetik heißt Nutzerbindung",
+   "Neu: Barrierefreiheit, Farbgebung, Schriftwahl, Symbolik, Animation; Ästhetik heißt Oberflächendesign"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B2a"
+  ],
+  "q": "Was unterscheidet in ISO/IEC 25010:2023 die Sicherheit (Security) von der Betriebssicherheit (Safety)?",
+  "a": "Security schützt Daten und System vor Angriffen, Safety Menschen und Umwelt vor dem System",
+  "a_full": "Bei der Sicherheit geht es um Schutz vor unbefugtem Zugriff und Missbrauch, also Vertraulichkeit, Integrität oder Widerstandsfähigkeit gegen Angriffe. Die Betriebssicherheit fragt, ob das System selbst Leben, Gesundheit, Eigentum oder Umwelt gefährden kann, etwa eine Maschinensteuerung. Ein Produkt kann gut gegen Angriffe geschützt und trotzdem betrieblich gefährlich sein.",
+  "options": [
+   "Beide meinen dasselbe, die Norm nutzt die Wörter in verschiedenen Kapiteln",
+   "Security schützt Daten und System vor Angriffen, Safety Menschen und Umwelt vor dem System",
+   "Security betrifft die Hardware, Safety betrifft die Programme auf dieser Hardware",
+   "Security gilt für Webanwendungen mit Netzanschluss, Safety für alle Anwendungen ohne Netzanschluss"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b",
+   "B2e"
+  ],
+  "q": "Ein Kunde schreibt ins Lastenheft: „Die Suche soll schnell sein.“ Wie formulieren Sie daraus eine prüfbare Qualitätsanforderung?",
+  "a": "Mit Messgröße, Zielwert und Bedingungen, z. B. 95 % der Suchen unter 2 s bei 200 Nutzern",
+  "a_full": "Schnell ist nicht prüfbar, weil jeder etwas anderes darunter versteht. Eine Qualitätsanforderung nennt, was gemessen wird, welcher Wert gilt und unter welchen Bedingungen, etwa Datenmenge und gleichzeitige Nutzer. Dann kann ein Lasttest eindeutig zeigen, ob sie erfüllt ist; nach ISO/IEC 25010 betrifft das Beispiel das Zeitverhalten.",
+  "options": [
+   "Mit Messgröße, Zielwert und Bedingungen, z. B. 95 % der Suchen unter 2 s bei 200 Nutzern",
+   "Mit dem Zusatz „sehr schnell“, damit der Anspruch des Kunden deutlicher wird",
+   "Gar nicht, weil Qualitätsanforderungen grundsätzlich nicht messbar sind",
+   "Mit dem Hinweis, dass die Suche in jedem Fall schneller als die des Wettbewerbers sein soll"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_qualitaet",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2e"
+  ],
+  "q": "Womit prüft man Teilmerkmale der Wartbarkeit wie Analysierbarkeit oder Modifizierbarkeit, die sich durch Ausführen der Software kaum testen lassen?",
+  "a": "Mit statischer Codeanalyse und Kennzahlen sowie mit Reviews des Codes",
+  "a_full": "Wartbarkeit zeigt sich am Code selbst, nicht am laufenden Programm. Werkzeuge der statischen Analyse messen etwa zyklomatische Komplexität, Kopplung, doppelte Codeteile und Regelverstöße, Reviews ergänzen das Urteil von Fachleuten. Für die Testbarkeit zählt zusätzlich, wie leicht sich Unit-Tests ohne Datenbank oder Netz schreiben lassen.",
+  "options": [
+   "Mit einem Lasttest, der die Antwortzeiten unter Spitzenlast misst",
+   "Mit einem Abnahmetest, den der Kunde mit echten Vorgängen durchführt",
+   "Mit einem Penetrationstest, der von außen Schwachstellen sucht",
+   "Mit statischer Codeanalyse und Kennzahlen sowie mit Reviews des Codes"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Prüfbericht meldet: Das Schulungsvideo im Kundenportal hat keine Untertitel. Welchem der vier WCAG-Prinzipien ordnen Sie den Mangel zu?",
+  "a": "Wahrnehmbar",
+  "a_full": "Das Prinzip Wahrnehmbar (perceivable) verlangt, dass Informationen über mehr als einen Sinn aufgenommen werden können. Untertitel machen den Ton für gehörlose Menschen sichtbar (Kriterium 1.2.2, Stufe A). Bedienbar betrifft dagegen die Eingabe, etwa per Tastatur.",
+  "options": [
+   "Bedienbar",
+   "Wahrnehmbar",
+   "Verständlich",
+   "Robust"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein Formular meldet nach falscher Eingabe nur „Fehler 0x17“. Welchem der vier WCAG-Prinzipien ordnen Sie den Mangel zu?",
+  "a": "Verständlich",
+  "a_full": "Das Prinzip Verständlich (understandable) verlangt, dass Inhalte und Bedienung nachvollziehbar sind. Dazu gehört, Fehler klar im Text zu benennen und, wo möglich, eine Korrektur vorzuschlagen (Kriterien 3.3.1 und 3.3.3). Ein interner Fehlercode hilft dem Nutzer nicht weiter.",
+  "options": [
+   "Verständlich",
+   "Bedienbar",
+   "Wahrnehmbar",
+   "Robust"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein selbst gebautes Klappmenü aus div-Elementen meldet dem Screenreader weder seine Rolle noch, ob es offen oder zu ist. Welches WCAG-Prinzip und welches Kriterium sind verletzt?",
+  "a": "Robust, Kriterium 4.1.2 Name, Rolle, Wert",
+  "a_full": "Robust heißt, dass Hilfsmittel wie Screenreader den Inhalt zuverlässig auslesen können. 4.1.2 verlangt für jedes Bedienelement einen zugänglichen Namen, eine Rolle und den aktuellen Zustand. Man nutzt dafür passende HTML-Elemente oder ergänzt ARIA-Angaben wie aria-expanded.",
+  "options": [
+   "Wahrnehmbar, Kriterium 1.4.3 Kontrast (Minimum)",
+   "Verständlich, Kriterium 3.1.1 Sprache der Seite",
+   "Bedienbar, Kriterium 2.4.2 Seite mit Titel",
+   "Robust, Kriterium 4.1.2 Name, Rolle, Wert"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Wie berechnet man das Kontrastverhältnis zweier Farben nach WCAG?",
+  "a": "(L hell + 0,05) / (L dunkel + 0,05) mit den relativen Leuchtdichten",
+  "a_full": "L ist die relative Leuchtdichte von 0 (Schwarz) bis 1 (Weiß). Die hellere Farbe steht im Zähler, deshalb liegt das Ergebnis zwischen 1:1 und 21:1. Der Zuschlag 0,05 berücksichtigt Streulicht auf dem Bildschirm.",
+  "options": [
+   "(L hell - L dunkel) / (L dunkel + 0,05) mit den relativen Leuchtdichten",
+   "L hell / L dunkel mit den Helligkeiten der Farbwerte",
+   "(L hell + 0,05) / (L dunkel + 0,05) mit den relativen Leuchtdichten",
+   "(R + G + B) hell / (R + G + B) dunkel mit den Farbwerten"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "In einem Web-Editor gelangt man per Tab in ein eingebettetes Kartenfenster, kommt aber mit keiner Taste wieder heraus. Welches WCAG-Kriterium ist verletzt?",
+  "a": "2.1.2 Keine Tastaturfalle",
+  "a_full": "Das Kriterium 2.1.2 (Stufe A) verlangt: Wer den Fokus per Tastatur in einen Bereich bewegt, muss ihn auch per Tastatur wieder verlassen können. Braucht man dafür mehr als Tab oder Pfeiltasten, muss die Seite den Weg nennen. Sonst ist die übrige Seite für Tastaturnutzer verloren.",
+  "options": [
+   "2.4.3 Fokusreihenfolge",
+   "2.1.2 Keine Tastaturfalle",
+   "2.5.8 Zielgröße (Minimum)",
+   "1.3.1 Info und Beziehungen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Tastaturnutzer müssen auf jeder Seite erst durch 40 Menülinks tabben, bevor sie den Inhalt erreichen. Was hilft, und welches Kriterium steckt dahinter?",
+  "a": "Ein Sprunglink „Zum Inhalt“ am Seitenanfang, Kriterium 2.4.1",
+  "a_full": "Das Kriterium 2.4.1 Blöcke umgehen (Stufe A) verlangt einen Weg, wiederkehrende Bereiche wie die Navigation zu überspringen. Üblich ist ein Link als erstes fokussierbares Element, der zum Hauptinhalt springt. Auch korrekt ausgezeichnete Bereiche wie main und nav helfen Screenreader-Nutzern.",
+  "options": [
+   "Ein Sprunglink „Zum Inhalt“ am Seitenanfang, Kriterium 2.4.1",
+   "Die Menülinks mit tabindex=\"5\" nach hinten stellen, Kriterium 2.4.3",
+   "Das Menü erst beim Überfahren mit der Maus zeigen, Kriterium 1.4.13",
+   "Die Schrift der Menülinks verkleinern, Kriterium 1.4.4"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Eine Designerin entfernt im CSS mit outline: none den Fokusrahmen aller Schaltflächen, weil er unschön aussieht, und setzt keinen Ersatz. Welches Kriterium ist verletzt?",
+  "a": "2.4.7 Fokus sichtbar (Stufe AA)",
+  "a_full": "Tastaturnutzer sehen ohne Fokusanzeige nicht, welches Element gerade aktiv ist. 2.4.7 verlangt eine sichtbare Fokusanzeige. Man darf den Rahmen umgestalten, etwa dicker oder farbig, aber nicht ersatzlos entfernen.",
+  "options": [
+   "1.4.11 Nicht-Text-Kontrast (Stufe AA)",
+   "2.4.2 Seite mit Titel (Stufe A)",
+   "3.2.1 Bei Fokus (Stufe A)",
+   "2.4.7 Fokus sichtbar (Stufe AA)"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Auf welche europäische Richtlinie geht das Barrierefreiheitsstärkungsgesetz (BFSG) zurück, das seit dem 28.06.2025 gilt?",
+  "a": "Auf den European Accessibility Act, Richtlinie (EU) 2019/882",
+  "a_full": "Der European Accessibility Act verpflichtet die EU-Staaten, Barrierefreiheit für bestimmte Produkte und Dienstleistungen der Privatwirtschaft vorzuschreiben. Deutschland setzt ihn mit dem BFSG und der zugehörigen Verordnung um. Für öffentliche Stellen des Bundes gilt dagegen die BITV 2.0.",
+  "options": [
+   "Auf die Datenschutz-Grundverordnung, Verordnung (EU) 2016/679",
+   "Auf die Richtlinie über Webseiten öffentlicher Stellen (EU) 2016/2102",
+   "Auf den European Accessibility Act, Richtlinie (EU) 2019/882",
+   "Auf die NIS-2-Richtlinie zur Cybersicherheit (EU) 2022/2555"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oberflaechen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1c"
+  ],
+  "q": "Ein modaler Dialog „Eintrag löschen?“ öffnet sich, der Tastaturfokus bleibt aber auf der Seite dahinter. Wie soll der Fokus sich richtig verhalten?",
+  "a": "Beim Öffnen in den Dialog, beim Schließen zurück zum Auslöser",
+  "a_full": "Der Fokus muss beim Öffnen in den Dialog springen und dort bleiben, solange er offen ist. Nach dem Schließen kehrt er zu dem Element zurück, das den Dialog geöffnet hat. So verlieren Tastatur- und Screenreader-Nutzer nicht die Orientierung (Kriterium 2.4.3 Fokusreihenfolge).",
+  "options": [
+   "Auf der Seite bleiben, der Dialog ist per Maus erreichbar",
+   "Beim Öffnen in den Dialog, beim Schließen zurück zum Auslöser",
+   "Beim Öffnen im Dialog, beim Schließen an den Anfang der Seite springen",
+   "Nach drei Sekunden von selbst auf „Ja“ wechseln"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Java: Kunde k1 = new Kunde(\"Ada\"); Kunde k2 = k1; k2.setName(\"Bea\"); Was liefert danach k1.getName()?",
+  "a": "\"Bea\"",
+  "a_full": "k2 = k1 kopiert nur die Referenz, beide Variablen zeigen auf dasselbe Objekt. Die Änderung über k2 sieht man darum auch über k1. Eine eigene Kopie entstünde erst mit new oder einem Kopierkonstruktor.",
+  "options": [
+   "\"Ada\"",
+   "\"Bea\"",
+   "null",
+   "\"AdaBea\""
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Ein Kunde hat zwei Bestellungen. Bestellung 1: Positionen (menge 2, einzelpreis 15,00 Euro) und (1, 40,00 Euro). Bestellung 2: (3, 5,50 Euro). gesamtumsatz() in Kunde durchläuft alle Bestellungen und darin alle Positionen. Welchen Wert liefert die Methode?",
+  "a": "86,50 Euro",
+  "a_full": "Je Position wird menge mal einzelpreis gerechnet: 30,00 + 40,00 + 16,50 = 86,50 Euro. Die Methode braucht zwei geschachtelte Schleifen, weil der Kunde die Bestellungen und jede Bestellung ihre Positionen kennt. Wer nur die Einzelpreise addiert, kommt auf 60,50 Euro.",
+  "options": [
+   "86,50 Euro",
+   "60,50 Euro",
+   "70,00 Euro",
+   "16,50 Euro"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "In welche Klasse gehört die Methode berechneSumme() einer Bestellung, wenn nur die Klasse Bestellung ihre Positionen kennt?",
+  "a": "In Bestellung, weil sie die nötigen Daten besitzt",
+  "a_full": "Nach dem Experten-Prinzip übernimmt die Klasse eine Aufgabe, die die dafür nötigen Informationen hat. Bestellung kennt ihre Positionen und kann über sie summieren, jede Position liefert dabei ihren Teilbetrag. So bleibt die Logik bei den Daten und die Oberfläche zeigt nur das Ergebnis.",
+  "options": [
+   "In die Oberfläche, weil dort die Summe erscheint",
+   "In eine statische Hilfsklasse für alle Summen",
+   "In Kunde, weil der Kunde die Bestellung aufgibt und bezahlt",
+   "In Bestellung, weil sie die nötigen Daten besitzt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Im Klassendiagramm zeigt eine gerichtete Assoziation von Rechnung zu Kunde, am Ende Kunde steht die Multiplizität 1. Wie setzen Sie das im Code um?",
+  "a": "Rechnung erhält ein Attribut kunde vom Typ Kunde",
+  "a_full": "Die Pfeilrichtung zeigt die Navigierbarkeit: Rechnung kennt ihren Kunden, Kunde kennt seine Rechnungen nicht. Die Multiplizität 1 heißt genau ein Kunde, also ein einzelnes Attribut und keine Liste. Es sollte im Konstruktor gesetzt werden, damit es nie fehlt.",
+  "options": [
+   "Kunde erhält eine Liste aller seiner Rechnungen als Attribut",
+   "Beide Klassen erhalten ein Attribut der anderen",
+   "Rechnung erhält ein Attribut kunde vom Typ Kunde",
+   "Rechnung erbt von Kunde und dessen Attributen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_oop",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1d"
+  ],
+  "q": "Die Klasse Konto hat das private Attribut saldo und einen Dispositionsrahmen von 500 Euro. Was gehört in die öffentliche Methode abheben(betrag)?",
+  "a": "Prüfen: betrag > 0 und saldo - betrag >= -500, sonst Fehler melden",
+  "a_full": "Kapselung heißt, dass nur die Klasse selbst ihren Zustand ändert und dabei ihre Regeln durchsetzt. Darum prüft abheben() den Betrag und den Rahmen, bevor saldo sinkt. Ein öffentlicher Setter für saldo würde diese Prüfung umgehen.",
+  "options": [
+   "Den neuen Saldo ohne Prüfung setzen, prüfen soll die Oberfläche",
+   "Prüfen: betrag > 0 und saldo - betrag >= -500, sonst Fehler melden",
+   "Einen öffentlichen Setter setSaldo() anbieten und dort rechnen",
+   "Den Betrag prüfen und bei Fehlern den Saldo auf 0 setzen"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a"
+  ],
+  "q": "Ein neues Vereinsportal legt Profile so an, dass Name und Foto zunächst für alle Besucher sichtbar sind. Was verlangt Art. 25 Abs. 2 DSGVO stattdessen?",
+  "a": "Datenschutzfreundliche Voreinstellung: sichtbar erst nach Freigabe durch das Mitglied",
+  "a_full": "Art. 25 Abs. 2 DSGVO verlangt Datenschutz durch datenschutzfreundliche Voreinstellungen (Privacy by Default). Personenbezogene Daten dürfen durch Voreinstellung nicht ohne Eingreifen der Person einer unbestimmten Zahl von Menschen zugänglich werden. Das Profil startet also privat, öffentlich wird es nur durch eine bewusste Einstellung des Mitglieds.",
+  "options": [
+   "Ein Hinweis in der Datenschutzerklärung genügt, solange die ganze Seite verschlüsselt ist",
+   "Die Profile müssen nach einem Jahr ohne Anmeldung automatisch gelöscht werden",
+   "Sichtbar bleiben dürfen sie, wenn das Foto in geringer Auflösung erscheint",
+   "Datenschutzfreundliche Voreinstellung: sichtbar erst nach Freigabe durch das Mitglied"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a"
+  ],
+  "q": "Eine App für Android und iOS soll ein Zugriffstoken dauerhaft auf dem Gerät speichern. Wo legt man es ab?",
+  "a": "Verschlüsselt über den Android Keystore bzw. im Schlüsselbund von iOS",
+  "a_full": "Android Keystore und der Schlüsselbund (Keychain) von iOS schützen Schlüssel und Geheimnisse durch das Betriebssystem, auf vielen Geräten mit eigener Sicherheitshardware. Andere Apps und ein einfaches Auslesen des Speichers kommen so nicht an das Token. Klartext in Einstellungsdateien, Datenbanken oder im Quellcode ist dagegen leicht auszulesen.",
+  "options": [
+   "Fest im Quellcode der App, damit es nach jedem Update vorhanden ist",
+   "In einer Textdatei im gemeinsamen Download-Ordner des Geräts",
+   "Verschlüsselt über den Android Keystore bzw. im Schlüsselbund von iOS",
+   "Im Klartext in den Einstellungen der App, weil allein sie darauf zugreift"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a",
+   "B2d"
+  ],
+  "q": "Wozu richtet ein Team im Git-Hosting für den Hauptzweig einen Zweigschutz mit Pflicht-Review und grünen Prüfungen ein?",
+  "a": "Kein Code gelangt ungeprüft und ohne zweite Person in den Hauptzweig",
+  "a_full": "Der Schutz verhindert direktes Pushen und Force-Push auf den Hauptzweig. Änderungen kommen über einen Pull Request, den eine andere Person freigibt und dessen automatische Tests und Sicherheitsprüfungen grün sind. Das setzt das Vier-Augen-Prinzip um und erschwert es, fehlerhaften oder eingeschleusten Code auszuliefern.",
+  "options": [
+   "Alle Entwickler dürfen dann ohne Anmeldung auf den Zweig schreiben",
+   "Kein Code gelangt ungeprüft und ohne zweite Person in den Hauptzweig",
+   "Der Hauptzweig wird verschlüsselt, damit niemand Fremdes den Code lesen kann",
+   "Git legt bei jedem Commit eine vollständige Datensicherung auf dem Server an"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "ae_sicherheit",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B2a"
+  ],
+  "q": "Warum signiert ein Hersteller seine Installationspakete und Updates digital (Code Signing)?",
+  "a": "Damit Herkunft und Unverändertheit vor der Installation prüfbar sind",
+  "a_full": "Der Hersteller signiert einen Hashwert des Pakets mit seinem privaten Schlüssel. Betriebssystem oder Update-Programm prüfen die Signatur mit dem öffentlichen Schlüssel aus dem Zertifikat. Ein unterwegs verändertes oder gefälschtes Paket fällt so vor der Installation auf; vertraulich wird der Inhalt dadurch nicht.",
+  "options": [
+   "Damit Herkunft und Unverändertheit vor der Installation prüfbar sind",
+   "Damit der Programmcode verschlüsselt und für Fremde unlesbar wird",
+   "Damit das Paket beim Herunterladen kleiner und schneller wird",
+   "Damit die Lizenz des Kunden nach einem Jahr automatisch endet"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Wie viele Byte belegt der Text „Grüße aus Köln“ in UTF-8 ohne BOM?",
+  "a": "17",
+  "a_full": "Der Text hat 14 Zeichen. ASCII-Zeichen brauchen in UTF-8 1 Byte, die Umlaute ü und ö sowie ß je 2 Byte, das sind 3 Byte mehr. In UTF-16 wären es 28 Byte.",
+  "options": [
+   "14",
+   "17",
+   "20",
+   "28"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Wie überträgt man einen Geldbetrag wie 19,99 Euro in JSON am sichersten?",
+  "a": "Als ganze Zahl in Cent (1999) oder als Dezimaltext \"19.99\" mit eigenem Währungsfeld",
+  "a_full": "Viele Clients lesen JSON-Zahlen als binäre Gleitkommazahl, die Werte wie 0,1 nicht exakt darstellen kann. Rundungsfehler summieren sich dann bei vielen Beträgen. Ganze Cent oder ein Dezimaltext mit vereinbartem Format umgehen das.",
+  "options": [
+   "Als ganze Zahl in Cent (1999) oder als Dezimaltext \"19.99\" mit eigenem Währungsfeld",
+   "Als JSON-Zahl 19.99, die jeder Client ohne weitere Absprache als double einliest und rundet",
+   "Als Text „19,99 €“ mit deutschem Komma und Eurozeichen, ohne Absprache",
+   "Als Zahl in Euro mit sechs Nachkommastellen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_schnittstellen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1f"
+  ],
+  "q": "Eine Schnittstelle liefert den Zeitpunkt 2026-12-05T23:30:00Z. Welche Ortszeit in Berlin ist das?",
+  "a": "06.12.2026, 00:30 Uhr",
+  "a_full": "Z steht für UTC. Im Dezember gilt in Berlin die Normalzeit MEZ mit UTC+1, darum kommt eine Stunde hinzu. Dabei springt das Datum auf den nächsten Tag, was bei Tagesberichten wichtig ist.",
+  "options": [
+   "05.12.2026, 23:30 Uhr",
+   "06.12.2026, 01:30 Uhr",
+   "05.12.2026, 22:30 Uhr",
+   "06.12.2026, 00:30 Uhr"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_spezifikation",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Was trägt man in eine Akzeptanztabelle für die Einführung einer neuen Software ein?",
+  "a": "Je Betroffenengruppe ihre Befürchtung und eine passende Maßnahme",
+  "a_full": "Die Tabelle nennt in Zeilen die Gruppen, etwa Sachbearbeitung, Außendienst oder Betriebsrat. Zu jeder steht, was sie befürchtet oder erwartet, und wie das Projekt darauf eingeht, zum Beispiel mit Schulung oder früher Beteiligung. So wird Widerstand früh erkannt und gezielt abgebaut.",
+  "options": [
+   "Je Anforderung ihre Priorität nach MoSCoW und die zuständige Fachabteilung",
+   "Je Betroffenengruppe ihre Befürchtung und eine passende Maßnahme",
+   "Je Testfall das erwartete und das tatsächliche Ergebnis",
+   "Je Arbeitspaket den frühesten und spätesten Anfang"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "ae_spezifikation",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "B1b"
+  ],
+  "q": "Wie geht man nach dem Einfluss-Interesse-Raster mit Stakeholdern um, die hohen Einfluss, aber wenig Interesse am Projekt haben?",
+  "a": "Zufriedenstellen: gezielt informieren, ohne sie zu überlasten",
+  "a_full": "Das Raster teilt Stakeholder nach Einfluss und Interesse in vier Felder. Hoher Einfluss und hohes Interesse heißt eng einbinden, hoher Einfluss bei wenig Interesse heißt zufriedenstellen. Wenig Einfluss bei hohem Interesse heißt informieren, beides gering heißt beobachten.",
+  "options": [
+   "Zufriedenstellen: gezielt informieren, ohne sie zu überlasten",
+   "Eng einbinden: an jeder Projektsitzung und jeder Entscheidung beteiligen",
+   "Beobachten: erst bei Beschwerden reagieren",
+   "Informieren: alle Protokolle ungefiltert zusenden"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "ae_vorgehen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "A7c",
+   "B1a"
+  ],
+  "q": "In welchen Schritten erstellen Sie für die Einführung einer neuen Lagersoftware eine Stakeholderanalyse?",
+  "a": "Beteiligte sammeln, nach Einfluss und Haltung bewerten, Maßnahmen je Gruppe planen",
+  "a_full": "Zuerst sammelt man alle Personen und Gruppen, die das Projekt betrifft oder beeinflusst, etwa Lagerpersonal, Leitung, Betriebsrat und IT. Dann bewertet man ihren Einfluss, ihr Interesse und ihre Haltung zum Projekt. Daraus folgen Maßnahmen wie frühe Einbindung, regelmäßige Information oder Schulungen, die man im Projektverlauf überprüft.",
+  "options": [
+   "Pflichtenheft schreiben, Angebote vergleichen und den günstigsten Lieferanten wählen",
+   "Netzplan zeichnen, kritischen Pfad bestimmen, Puffer der Vorgänge berechnen",
+   "Programm installieren, Daten übernehmen, alte Software abschalten",
+   "Beteiligte sammeln, nach Einfluss und Haltung bewerten, Maßnahmen je Gruppe planen"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "ae_vorgehen",
+  "fachrichtung": "ae",
+  "rahmenplan": [
+   "A7d",
+   "B1a"
+  ],
+  "q": "60 Beschäftigte sollen eine neue Software in Gruppen von höchstens 12 Personen lernen, jede Schulung dauert 4 Stunden. Die Trainerin braucht einmalig 6 Stunden Vorbereitung. Wie viele Trainerstunden und Ausfallstunden der Beschäftigten fallen an?",
+  "a": "26 Trainerstunden und 240 Ausfallstunden",
+  "a_full": "60 : 12 ergibt 5 Gruppen. Die Trainerin arbeitet 5 · 4 = 20 Stunden plus 6 Stunden Vorbereitung, also 26 Stunden. Jede beschäftigte Person fehlt 4 Stunden am Arbeitsplatz, zusammen 60 · 4 = 240 Stunden.",
+  "options": [
+   "26 Trainerstunden und 48 Ausfallstunden",
+   "30 Trainerstunden und 300 Ausfallstunden",
+   "26 Trainerstunden und 240 Ausfallstunden",
+   "20 Trainerstunden und 240 Ausfallstunden"
+  ]
  }
 ]
