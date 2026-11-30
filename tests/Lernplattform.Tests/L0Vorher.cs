@@ -71,6 +71,25 @@ internal static class L0Vorher
         return name => AnzahlVorP477.ContainsKey(name) ? NachL0(name) : heute(name);
     }
 
+    /// <summary>
+    /// A 1.25.0 (Weisung P12-477): Zahl der Eintraege bis A 1.24.0 (mit den FIDP-Pruefungsaufgaben). Seitdem haengen die
+    /// FIDV-Pruefungsaufgaben an; der Zaehltest FIDP rechnet auf diesem Stand.
+    /// </summary>
+    private static readonly Dictionary<string, int> AnzahlVorFidv = new(StringComparer.Ordinal)
+    {
+        ["karteikarten"] = 5579,
+        ["quizfragen"] = 8001,
+        ["szenarien_ap2"] = 1010,
+    };
+
+    /// <summary>A 1.25.0: Lesefunktion wie <see cref="OrdnerVorP477"/>, aber Stand A 1.24.0 (ohne die FIDV-Pruefungsaufgaben).</summary>
+    public static Func<string, byte[]?> OrdnerVorFidv()
+    {
+        var heute = LerninhalteTests.Ordner(Lernen);
+        return name => AnzahlVorFidv.TryGetValue(name, out var anzahl)
+            ? Anfang(File.ReadAllBytes(Path.Combine(Lernen, name + ".json")), anzahl) : heute(name);
+    }
+
     /// <summary>Datei nach L0, bytegleich: der heutige Anfang bis zum Ende des letzten Eintrags von damals, dann wieder "\n]\n" (Pruefsumme unten).</summary>
     private static byte[] NachL0(string name)
     {

@@ -51,7 +51,8 @@ LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
 # FIDP und FIDV bleiben (keine Aenderung).
 # A 1.24.0 (Weisung P12-477): FIDP Stand 3 mit 60 Karten, 80 Quizfragen und 20 AP2-Szenarien (angehaengt) braucht A 1.24.0
 # (erst diese App traegt die Platzhalter der neuen Stellen).
-LERNEN_TESTDATEIEN = {"ae": (5, "A 1.20.0"), "dpa": (3, "A 1.24.0"), "dv": (2, "A 1.18.0")}
+# A 1.25.0 (Weisung P12-477): FIDV Stand 3 ebenso (60/80/20 angehaengt), braucht A 1.25.0.
+LERNEN_TESTDATEIEN = {"ae": (5, "A 1.20.0"), "dpa": (3, "A 1.24.0"), "dv": (3, "A 1.25.0")}
 
 
 def lernen_testdatei(fr):

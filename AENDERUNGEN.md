@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.25.0
+Für die Fachrichtung Digitale Vernetzung (FIDV) gibt es neue Prüfungsaufgaben zum Üben: 60 Karteikarten, 80 Quizfragen und 20 AP2-Übungsaufgaben.
+
+- Die 20 neuen Übungsaufgaben verteilen sich gleich auf die beiden Prüfungsbereiche: 10 zur Diagnose und Störungsbeseitigung und 10 zu Betrieb und Erweiterung vernetzter Systeme. Jede hat drei Teile mit Musterlösung, gerechnete Werte sind nachvollziehbar vorgerechnet.
+- Die Karteikarten und Quizfragen gehören zu den bekannten FIDV-Themen: Sicherheit vernetzter Systeme, Angriffe und Anomalieerkennung, Inbetriebnahme, Test und Diagnose, Betrieb, Überwachung und Wartung, Cyber-physische Systeme, Steuern und Regeln, Signale und Messdaten, Sensorik und Aktorik sowie Netzplanung.
+- Die neuen Inhalte kommen mit dem Inhaltspaket FIDV (Stand 3). Wer FIDV gewählt hat, bekommt sie über „Inhaltspakete“; das Paket braucht diese Version der App.
+- Systemintegration, Anwendungsentwicklung und Daten- und Prozessanalyse bleiben genau wie bisher. Bisherige Karten, Fragen und Aufgaben bleiben unverändert. Dein Lernstand bleibt erhalten.
+
 ## A 1.24.0
 Für die Fachrichtung Daten- und Prozessanalyse (FIDP) gibt es neue Prüfungsaufgaben zum Üben: 60 Karteikarten, 80 Quizfragen und 20 AP2-Übungsaufgaben.
 

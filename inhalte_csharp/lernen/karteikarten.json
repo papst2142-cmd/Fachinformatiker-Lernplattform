@@ -96375,5 +96375,1048 @@
    "Die Tabelle ziel erhält dafür automatisch eine dritte Spalte z",
    "Die Werte von y und z werden gemeinsam in die Spalte b geschrieben"
   ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3g"
+  ],
+  "q": "Der Webserver einer SPS hat eine bekannte Lücke und wird für den Betrieb nicht gebraucht. Der Betreiber schaltet ihn ganz ab. Welche Option der Risikobehandlung ist das?",
+  "a": "Risikovermeidung: Die Ursache des Risikos wird beseitigt",
+  "a_full": "Die Optionen der Risikobehandlung (ISO/IEC 27005, genutzt im ISMS nach ISO/IEC 27001) sind vermeiden, vermindern, übertragen (teilen) und akzeptieren (tragen). Wer die Funktion ganz aufgibt, die das Risiko erzeugt, vermeidet es. Ein Filter vor dem weiter laufenden Webserver wäre dagegen Verminderung.",
+  "options": [
+   "Risikovermeidung: Die Ursache des Risikos wird beseitigt",
+   "Risikoverminderung: Die Wahrscheinlichkeit eines Angriffs sinkt",
+   "Risikoübertragung: Der Hersteller trägt jetzt den Schaden",
+   "Risikoakzeptanz: Das Risiko wird bewusst getragen"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "Nach allen Maßnahmen bleibt für die Fernwartung einer Anlage ein Restrisiko. Wer muss es im ISMS nach ISO/IEC 27001 ausdrücklich akzeptieren?",
+  "a": "Der Risikoeigentümer, meist die verantwortliche Führungskraft",
+  "a_full": "ISO/IEC 27001 verlangt, dass die Risikoeigentümer den Plan zur Risikobehandlung genehmigen und die verbleibenden Restrisiken akzeptieren. Risikoeigentümer ist, wer Verantwortung und Befugnis für das Risiko hat, meist die Leitung des betroffenen Bereichs. Der Administrator, der die Maßnahmen umsetzt, darf das Restrisiko nicht allein abzeichnen.",
+  "options": [
+   "Der Administrator, der die Maßnahmen eingerichtet hat",
+   "Der externe Auditor bei der nächsten Zertifizierung",
+   "Der Risikoeigentümer, meist die verantwortliche Führungskraft",
+   "Der Hersteller der eingesetzten Fernwartungslösung"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Ein Schadsoftware-Befall der Leitebene wird mit 0,4 Mal pro Jahr und 60 000 Euro Schaden je Fall geschätzt. Eine Maßnahme senkt die Eintrittswahrscheinlichkeit auf 0,1 pro Jahr. Um wie viel sinkt das jährliche Risiko (Risiko = Eintrittswahrscheinlichkeit × Schaden)?",
+  "a": "Um 18 000 Euro pro Jahr",
+  "a_full": "Vorher: 0,4 × 60 000 Euro = 24 000 Euro pro Jahr. Nachher: 0,1 × 60 000 Euro = 6 000 Euro pro Jahr. Die Differenz von 18 000 Euro ist der jährliche Nutzen, den man den Kosten der Maßnahme gegenüberstellt; die 6 000 Euro bleiben als Restrisiko.",
+  "options": [
+   "Um 6 000 Euro pro Jahr",
+   "Um 18 000 Euro pro Jahr",
+   "Um 24 000 Euro pro Jahr",
+   "Um 30 000 Euro pro Jahr"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c",
+   "E2d"
+  ],
+  "q": "Ein fahrerloses Transportfahrzeug meldet sich über WPA3-Enterprise am Access Point einer Halle an, der Access Point fragt einen RADIUS-Server. Welche Rolle nach IEEE 802.1X hat das Fahrzeug?",
+  "a": "Supplicant, das Gerät, das Zugang verlangt",
+  "a_full": "IEEE 802.1X kennt drei Rollen: Supplicant (das Endgerät, hier das Fahrzeug), Authenticator (Access Point oder Switch, der den Zugang erst nach erfolgreicher Prüfung öffnet) und Authentication Server (meist ein RADIUS-Server, der Zertifikat oder Anmeldedaten prüft). Der Access Point reicht die EAP-Nachrichten nur weiter und entscheidet nicht selbst über die Identität.",
+  "options": [
+   "Authenticator, das Gerät, das den Port freigibt",
+   "Authentication Server, der die Identität prüft",
+   "RADIUS-Proxy, der die Anfragen weiterleitet",
+   "Supplicant, das Gerät, das Zugang verlangt"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3g"
+  ],
+  "q": "Was weisen sich bei EAP-TLS das Endgerät und der RADIUS-Server gegenseitig vor?",
+  "a": "Beide ein X.509-Zertifikat mit dem passenden privaten Schlüssel",
+  "a_full": "EAP-TLS ist eine gegenseitige Anmeldung: Der Server zeigt sein Zertifikat, das Gerät prüft es gegen die vertraute CA, und das Gerät zeigt sein eigenes Gerätezertifikat. Ein Passwort gibt es nicht, darum kann keines abgefangen oder weitergegeben werden. Ein gestohlenes Gerät sperrt man, indem man sein Zertifikat widerruft.",
+  "options": [
+   "Beide ein X.509-Zertifikat mit dem passenden privaten Schlüssel",
+   "Das Gerät ein Passwort, der Server ein Zertifikat",
+   "Beide denselben vorab verteilten WLAN-Schlüssel (PSK)",
+   "Das Gerät seine MAC-Adresse, der Server ein selbst signiertes Zertifikat"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c",
+   "E3g"
+  ],
+  "q": "Welcher Grundsatz gilt für Datenflüsse durch eine industrielle DMZ (IDMZ) zwischen Büro-IT und Produktionsnetz?",
+  "a": "Jede Verbindung endet in der IDMZ, kein Datenfluss geht direkt durch",
+  "a_full": "In der IDMZ (im Purdue-Modell Ebene 3,5) stehen vermittelnde Systeme wie gespiegelter Historian, Patch-Server, Jump-Host oder Broker. Die IT spricht nur mit diesen Systemen, die OT ebenso; eine durchgehende Verbindung von der Büro-IT zu einer Steuerung gibt es nicht. So kann ein Angreifer aus der IT nicht über einen einzigen Weg bis in die Anlage greifen.",
+  "options": [
+   "Verbindungen dürfen durchgehen, wenn sie verschlüsselt sind",
+   "Die OT darf Verbindungen in die IDMZ nur annehmen, nie aufbauen",
+   "Jede Verbindung endet in der IDMZ, kein Datenfluss geht direkt durch",
+   "Alle Verbindungen gehen durch, werden aber in der IDMZ protokolliert"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c",
+   "E3g"
+  ],
+  "q": "Ein Datenlogger mit geringem Schutzbedarf soll in die Zone der Sicherheitssteuerungen gesetzt werden, für die SL-T 3 gilt. Was folgt daraus nach IEC 62443?",
+  "a": "Er muss die Anforderungen von SL-T 3 erfüllen oder in eine eigene Zone kommen",
+  "a_full": "In einer Zone gelten für alle Teile dieselben Sicherheitsanforderungen, abgeleitet vom Ziel-Security-Level (SL-T) der Zone. Ein schwächeres Gerät wäre sonst ein Einfallstor für die ganze Zone. Erreicht der Logger SL-T 3 nicht, bekommt er eine eigene Zone und einen Conduit mit passenden Regeln.",
+  "options": [
+   "Für ihn gilt weiter sein eigener, niedriger Schutzbedarf",
+   "Er muss die Anforderungen von SL-T 3 erfüllen oder in eine eigene Zone kommen",
+   "Die Zone wird auf sein Niveau abgesenkt, also auf SL-T 1",
+   "Er darf ohne Weiteres hinein, wenn er auf die Steuerungen nur lesend zugreift"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Die Leitung akzeptiert Risiken bis 5 000 Euro pro Jahr. Nach einer Maßnahme bleibt für den Fernzugang eine Eintrittswahrscheinlichkeit von 0,05 pro Jahr bei 120 000 Euro Schaden. Ist das Restrisiko ohne Weiteres akzeptabel?",
+  "a": "Nein, 6 000 Euro pro Jahr liegen über der Grenze",
+  "a_full": "Restrisiko = 0,05 × 120 000 Euro = 6 000 Euro pro Jahr. Das liegt über der festgelegten Akzeptanzgrenze von 5 000 Euro. Nötig ist also eine weitere Maßnahme (vermindern oder übertragen) oder eine ausdrückliche, dokumentierte Entscheidung der Leitung, das Risiko trotzdem zu tragen.",
+  "options": [
+   "Ja, 600 Euro pro Jahr liegen unter der Grenze",
+   "Ja, 2 400 Euro pro Jahr liegen unter der Grenze",
+   "Nein, 6 000 Euro pro Jahr liegen über der Grenze",
+   "Nein, 60 000 Euro pro Jahr liegen über der Grenze"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E3g"
+  ],
+  "q": "Warum fällt in einer Blockchain auf, wenn jemand nachträglich einen alten Eintrag ändert?",
+  "a": "Jeder Block enthält den Hash des Vorgängers; danach passt die Kette nicht mehr",
+  "a_full": "Jeder Block speichert den Hashwert des vorherigen Blocks. Ändert jemand einen alten Eintrag, ändert sich dessen Hash, und der Verweis im nächsten Block stimmt nicht mehr, ebenso bei allen folgenden. Da viele Teilnehmer eine Kopie der Kette halten, müsste ein Angreifer die Mehrheit der Kopien gleichzeitig fälschen.",
+  "options": [
+   "Jeder Block wird mit dem Passwort des Erstellers verschlüsselt",
+   "Jeder Block enthält den Hash des Vorgängers; danach passt die Kette nicht mehr",
+   "Alte Blöcke werden nach dem Schreiben automatisch gesperrt und gelöscht",
+   "Ein zentraler Server vergleicht jede Nacht alle Einträge mit seiner eigenen Sicherung"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E1f"
+  ],
+  "q": "Ein Lieferant schreibt die Messwerte eines Temperaturloggers für Arzneimittel in eine Blockchain. Der Logger ist falsch kalibriert. Was leistet die Blockchain hier?",
+  "a": "Sie belegt, dass die Werte später nicht verändert wurden, nicht dass sie stimmen",
+  "a_full": "Eine Blockchain schützt Einträge gegen nachträgliche Änderung und zeigt, wer wann was eingetragen hat. Ob ein Wert beim Eintragen richtig war, prüft sie nicht. Falsche Eingangsdaten bleiben falsch, nur eben unveränderbar; darum braucht es weiter Kalibrierung und Plausibilitätsprüfungen am Sensor.",
+  "options": [
+   "Sie korrigiert die falschen Werte durch Abgleich mit den anderen Teilnehmern",
+   "Sie verhindert, dass falsch kalibrierte Logger überhaupt Werte schreiben dürfen",
+   "Sie verschlüsselt die Werte, sodass Messfehler beim Lesen sofort auffallen",
+   "Sie belegt, dass die Werte später nicht verändert wurden, nicht dass sie stimmen"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3e",
+   "E3f"
+  ],
+  "q": "Im Mitschnitt einer Fertigungszelle fragt ein Bedien-PC plötzlich nacheinander alle Adressen des Netzes nach Hersteller, Gerätetyp und Firmwarestand ab. Wofür spricht das?",
+  "a": "Für Erkundung (Reconnaissance) als frühe Phase eines Angriffs",
+  "a_full": "Vor einem gezielten Angriff verschafft sich ein Angreifer einen Überblick: welche Geräte es gibt und welche Firmware mit welchen Lücken läuft. Identifikationsanfragen an viele Adressen von einem Rechner, der das sonst nie tut, sind ein typisches Zeichen dafür. Eine Anomalieerkennung meldet so etwas, weil es von der gelernten Kommunikation der Zelle abweicht.",
+  "options": [
+   "Für Erkundung (Reconnaissance) als frühe Phase eines Angriffs",
+   "Für die regelmäßige Zeitsynchronisation des Bedien-PCs mit allen Geräten",
+   "Für einen Ausfall des Netzteils im Switch der Zelle",
+   "Für eine Überlast der Steuerungen durch zu viele Prozessdaten"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E3d"
+  ],
+  "q": "Die Baseline eines Gateways liegt bei 2 400 Telegrammen pro Stunde. Gemessen werden 3 120 Telegramme. Ein Alarm gilt ab 25 % Abweichung. Kommt ein Alarm?",
+  "a": "Ja, die Abweichung beträgt 30 %",
+  "a_full": "Abweichung = (3 120 − 2 400) / 2 400 = 720 / 2 400 = 0,30, also 30 %. Das liegt über der Schwelle von 25 %, also meldet die Erkennung einen Alarm. Ob ein Angriff vorliegt, klärt erst die Untersuchung, etwa ob ein neues Gerät oder eine geänderte Abfrage die Ursache ist.",
+  "options": [
+   "Nein, die Abweichung beträgt 23 %",
+   "Ja, die Abweichung beträgt 77 %",
+   "Ja, die Abweichung beträgt 30 %",
+   "Nein, die Abweichung beträgt 20 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3c"
+  ],
+  "q": "Im Dauertest liefen 18 gleiche Funksensoren zusammen 36 000 Stunden. Dabei fielen 4 Sensoren aus und wurden nicht repariert. Welche MTTF ergibt sich?",
+  "a": "9 000 Stunden",
+  "a_full": "MTTF (Mean Time To Failure) ist die mittlere Betriebszeit bis zum Ausfall bei Teilen, die nicht repariert, sondern ersetzt werden. Man teilt die gesamte Betriebszeit aller Prüflinge durch die Zahl der Ausfälle: 36 000 h / 4 = 9 000 h. Durch die Zahl der Geräte zu teilen wäre falsch, weil die meisten gar nicht ausgefallen sind.",
+  "options": [
+   "2 000 Stunden",
+   "2 571 Stunden",
+   "9 000 Stunden",
+   "144 000 Stunden"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3b"
+  ],
+  "q": "Ein Testfall für den Wiederanlauf einer Zelle nach Spannungsausfall wurde 50-mal ausgeführt. 49 Läufe waren in Ordnung, einmal blieb ein Antrieb in Störung. Wie bewerten Sie den Test?",
+  "a": "Nicht bestanden: Ursache des einen Fehlers klären, dann erneut testen",
+  "a_full": "Ein Testfall ist bestanden, wenn das erwartete Ergebnis bei jeder Ausführung eintritt. Ein sporadischer Fehler zeigt eine noch unbekannte Ursache, die im Betrieb wieder auftreten kann. Er wird mit allen Umständen im Testprotokoll festgehalten, die Ursache wird gesucht, und nach der Behebung folgt ein Wiederholungstest mit genügend Läufen.",
+  "options": [
+   "Bestanden, weil 98 % der Läufe in Ordnung waren",
+   "Nicht bestanden: Ursache des einen Fehlers klären, dann erneut testen",
+   "Bestanden, wenn der Antrieb nach dem Quittieren lief",
+   "Nicht bewertbar, der Testfall wird ohne Änderung gestrichen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3b"
+  ],
+  "q": "Für die Abnahme gilt: Im Probebetrieb über 72 Stunden mindestens 99 % Verfügbarkeit. Es gab Störungen von zusammen 54 Minuten. Ist das Kriterium erfüllt?",
+  "a": "Nein, erreicht wurden 98,75 %",
+  "a_full": "72 h = 4 320 min. Ausfallanteil = 54 / 4 320 = 0,0125, also 1,25 %. Verfügbarkeit = 100 % − 1,25 % = 98,75 %, das liegt unter den geforderten 99 %. Erlaubt wären höchstens 1 % von 4 320 min = 43,2 Minuten gewesen.",
+  "options": [
+   "Ja, erreicht wurden 99,25 %",
+   "Ja, erreicht wurden 99,99 %",
+   "Nein, erreicht wurden 98,25 %",
+   "Nein, erreicht wurden 98,75 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3g",
+   "E3d"
+  ],
+  "q": "Eine Abschaltung soll sicher auslösen und trotzdem selten grundlos die Anlage stoppen. Warum nimmt man dafür drei Sensoren mit 2-von-3-Auswertung statt zwei mit 1-von-2?",
+  "a": "Ein falscher Sensor allein stoppt nichts, der Schutz bleibt trotzdem",
+  "a_full": "Bei 1-von-2 (1oo2) löst schon ein Sensor aus: sehr sicher, aber jeder Einzelfehler, der fälschlich Gefahr meldet, stoppt die Anlage. Bei 2-von-3 (2oo3) müssen zwei Sensoren zustimmen; ein falsch auslösender Sensor allein stoppt nichts, und fällt einer unbemerkt aus, lösen die beiden anderen weiter gemeinsam aus. So steigt die Verfügbarkeit deutlich, und die Sicherheit bleibt fast so hoch wie bei 1oo2, denn beide verkraften einen unbemerkt ausgefallenen Sensor.",
+  "options": [
+   "Ein falscher Sensor allein stoppt nichts, der Schutz bleibt trotzdem",
+   "2oo3 löst schneller aus, weil drei Sensoren zusammen öfter messen als zwei",
+   "2oo3 macht die regelmäßige Prüfung der einzelnen Sensoren überflüssig",
+   "1oo2 ist für Sicherheitsfunktionen grundsätzlich nicht mehr zugelassen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E2f"
+  ],
+  "q": "Beim Abnahmetest eines Rings mit Medienredundanz wird dreimal eine Leitung gezogen. Gemessene Umschaltzeiten: 180 ms, 230 ms und 160 ms. Gefordert sind höchstens 200 ms. Wie lautet das Ergebnis?",
+  "a": "Nicht bestanden, weil ein Wert über 200 ms liegt",
+  "a_full": "Eine Höchstgrenze muss bei jeder Messung eingehalten werden, nicht nur im Mittel. Der Mittelwert von 190 ms würde einen Fehler verdecken, der im Betrieb Verbindungsabbrüche auslösen kann. Man sucht die Ursache für die 230 ms, etwa einen Switch mit falscher Rolle oder Einstellung, und wiederholt die Messung.",
+  "options": [
+   "Bestanden, weil der Mittelwert 190 ms beträgt",
+   "Bestanden, weil zwei von drei Werten passen",
+   "Nicht bestanden, weil ein Wert über 200 ms liegt",
+   "Nicht bewertbar, weil drei Messungen zu wenig sind"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E1d"
+  ],
+  "q": "Ein Historian-Server bekommt 4 Festplatten zu je 4 TB im RAID 5. Wie groß ist die Nutzkapazität?",
+  "a": "12 TB",
+  "a_full": "Bei RAID 5 geht die Kapazität einer Platte für die verteilte Parität verloren: (4 − 1) × 4 TB = 12 TB. Der Verbund verträgt den Ausfall einer beliebigen Platte. 8 TB wären RAID 6 oder RAID 10, 16 TB RAID 0 ohne jede Ausfallsicherheit.",
+  "options": [
+   "12 TB",
+   "16 TB",
+   "8 TB",
+   "4 TB"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3c"
+  ],
+  "q": "Ein Archiv-Storage einer Anlage hat 8 Platten zu je 16 TB. Warum wählt man hier eher RAID 6 als RAID 5?",
+  "a": "Der lange Rebuild großer Platten birgt das Risiko eines zweiten Ausfalls",
+  "a_full": "Der Rebuild einer 16-TB-Platte dauert viele Stunden bis Tage, in denen ein RAID 5 ohne Schutz läuft. Fällt in dieser Zeit eine weitere Platte aus oder ist ein Sektor unlesbar, sind Daten verloren. RAID 6 hat zwei Paritäten und verträgt zwei Ausfälle, kostet aber eine Platte mehr an Kapazität.",
+  "options": [
+   "RAID 6 bietet bei gleicher Plattenzahl mehr Nutzkapazität",
+   "RAID 5 ist mit mehr als vier Platten technisch nicht möglich",
+   "Der lange Rebuild großer Platten birgt das Risiko eines zweiten Ausfalls",
+   "RAID 6 macht eine zusätzliche Datensicherung überflüssig"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3c"
+  ],
+  "q": "Ein RAID 10 besteht aus 6 Platten (drei Spiegelpaare). Wie viele Plattenausfälle verträgt es sicher, egal welche Platten ausfallen?",
+  "a": "Einen; bis zu drei nur, wenn je Paar höchstens eine ausfällt",
+  "a_full": "RAID 10 spiegelt je zwei Platten und verteilt die Daten über die Paare. Fallen beide Platten eines Paars aus, sind die Daten verloren; darum ist nur ein Ausfall in jedem Fall sicher. Trifft jeder Ausfall ein anderes Paar, überlebt der Verbund bis zu drei Ausfälle.",
+  "options": [
+   "Zwei beliebige, genau wie bei RAID 6",
+   "Einen; bis zu drei nur, wenn je Paar höchstens eine ausfällt",
+   "Drei beliebige, also die Hälfte der Platten",
+   "Keinen, weil die Daten in Streifen über alle Platten verteilt sind"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3c"
+  ],
+  "q": "Ein Lüfter im Industrie-PC wird bei einem Ausfall nicht repariert, sondern getauscht. Welche Kennzahl beschreibt seine mittlere Zeit bis zum Ausfall?",
+  "a": "Die MTTF (Mean Time To Failure)",
+  "a_full": "MTTF ist die mittlere Betriebszeit bis zum Ausfall und wird für Teile genutzt, die man nicht repariert, sondern ersetzt, etwa Lüfter, Akkus oder Sicherungen. MTBF (Mean Time Between Failures) beschreibt die mittlere Zeit zwischen zwei Ausfällen eines reparierbaren Systems, MTTR die mittlere Reparaturzeit.",
+  "options": [
+   "Die MTTR (Mean Time To Repair)",
+   "Die MTBF (Mean Time Between Failures)",
+   "Die MTTD (Mean Time To Detect)",
+   "Die MTTF (Mean Time To Failure)"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E1f"
+  ],
+  "q": "Ein Messwert läuft über Sensor-Gateway (99,9 %), Switch (99,8 %) und Server (99,5 %) in Reihe. Wie hoch ist die Gesamtverfügbarkeit (auf zwei Nachkommastellen)?",
+  "a": "99,20 %",
+  "a_full": "In Reihe muss jede Komponente laufen, darum multipliziert man: 0,999 × 0,998 × 0,995 = 0,99201, also 99,20 %. Das Ergebnis ist immer kleiner als die schwächste Komponente. Wer den Mittelwert bildet (99,73 %), überschätzt die Verfügbarkeit.",
+  "options": [
+   "99,50 %",
+   "99,20 %",
+   "99,73 %",
+   "99,99 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Ein Leitsystem hat eine Verfügbarkeit von 99,95 %. Wie viele Minuten Ausfall pro Jahr (365 Tage) sind das?",
+  "a": "262,8 Minuten (etwa 4,4 Stunden)",
+  "a_full": "Ein Jahr hat 365 × 24 × 60 = 525 600 Minuten. Nicht verfügbar sind 100 % − 99,95 % = 0,05 %, also 0,0005 × 525 600 = 262,8 Minuten, knapp 4,4 Stunden. Jede zusätzliche Neun hinter dem Komma teilt die erlaubte Ausfallzeit durch zehn.",
+  "options": [
+   "525,6 Minuten (etwa 8,8 Stunden)",
+   "131,4 Minuten (etwa 2,2 Stunden)",
+   "262,8 Minuten (etwa 4,4 Stunden)",
+   "26,3 Minuten (etwa 0,4 Stunden)"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E1d"
+  ],
+  "q": "Drei unabhängige Funkstrecken mit je 90 % Verfügbarkeit verbinden eine Außenstation, eine Strecke genügt. Wie hoch ist die Gesamtverfügbarkeit?",
+  "a": "99,9 %",
+  "a_full": "Parallel fällt die Verbindung nur aus, wenn alle drei Strecken gleichzeitig ausfallen: 0,1 × 0,1 × 0,1 = 0,001. Verfügbarkeit = 1 − 0,001 = 0,999, also 99,9 %. Das gilt nur bei unabhängigen Ausfällen; ein gemeinsamer Mast oder ein Störsender hebelt die Rechnung aus.",
+  "options": [
+   "72,9 %",
+   "90,0 %",
+   "99,0 %",
+   "99,9 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3a"
+  ],
+  "q": "Warum bekommt der PC der Leitwarte zwei gespiegelte SSDs (RAID 1), obwohl es eine tägliche Sicherung gibt?",
+  "a": "RAID 1 hält den PC bei einem Plattenausfall am Laufen; die Sicherung hilft erst danach",
+  "a_full": "RAID 1 schreibt alle Daten gleichzeitig auf beide SSDs. Fällt eine aus, läuft der PC ohne Unterbrechung weiter, und die SSD wird später getauscht; das erhöht die Verfügbarkeit. Die Sicherung braucht man trotzdem, denn gelöschte, verschlüsselte oder beschädigte Daten spiegelt RAID 1 sofort mit.",
+  "options": [
+   "RAID 1 verdoppelt die nutzbare Kapazität der beiden SSDs",
+   "RAID 1 hält den PC bei einem Plattenausfall am Laufen; die Sicherung hilft erst danach",
+   "RAID 1 ersetzt die Sicherung, die dann nur noch selten laufen muss",
+   "RAID 1 schützt auch vor Schadsoftware, weil eine der beiden Kopien immer getrennt bleibt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E2a"
+  ],
+  "q": "Ein RAID 5 aus 4 Platten zu je 4 TB (Herstellerangabe) hat 12 TB Nutzkapazität. Warum zeigt das Betriebssystem nur etwa 10,9 TiB an?",
+  "a": "Es rechnet binär: 1 TiB = 2^40 Byte, 12 TB sind 12 × 10^12 Byte",
+  "a_full": "Der Hersteller rechnet dezimal (1 TB = 10^12 Byte), viele Betriebssysteme binär (1 TiB = 1 024^4 = 2^40 = 1 099 511 627 776 Byte). 12 × 10^12 / 2^40 = 10,91 TiB. Es fehlt also kein Speicher, nur die Einheit ist eine andere.",
+  "options": [
+   "Es rechnet binär: 1 TiB = 2^40 Byte, 12 TB sind 12 × 10^12 Byte",
+   "Rund 1,1 TB sind für die Parität des RAID reserviert",
+   "Das Dateisystem verbraucht immer rund 10 % für sich",
+   "Die Platten haben bereits einige defekte Sektoren"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1a"
+  ],
+  "q": "Was ist die Grundidee einer Blockchain?",
+  "a": "Ein verteiltes Register, dessen Blöcke über Hashwerte aneinandergekettet sind",
+  "a_full": "Einträge werden zu Blöcken zusammengefasst, und jeder Block enthält den Hashwert seines Vorgängers. Alle Teilnehmer halten eine Kopie und einigen sich über ein Konsensverfahren, welcher Block als Nächstes gilt. So lässt sich ein eingetragener Datensatz nicht unbemerkt ändern, ohne dass alle einer zentralen Stelle vertrauen müssen.",
+  "options": [
+   "Eine zentrale Datenbank, in der ein Administrator jeden einzelnen Eintrag freigibt",
+   "Ein verteiltes Register, dessen Blöcke über Hashwerte aneinandergekettet sind",
+   "Ein Verschlüsselungsverfahren, das Daten auf vielen Servern geheim hält",
+   "Ein Speicherverfahren, das alte Einträge nach einer Frist selbst löscht"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Warum fällt eine nachträgliche Änderung in einem alten Block einer Blockchain auf?",
+  "a": "Sein Hashwert ändert sich und passt nicht mehr zum Eintrag im Folgeblock",
+  "a_full": "Jeder Block speichert den Hashwert des vorherigen Blocks. Ändert jemand Daten in einem alten Block, ergibt sich ein anderer Hashwert, und die Kette bricht an dieser Stelle. Um das zu verbergen, müsste er alle folgenden Blöcke neu berechnen und die Mehrheit der Teilnehmer dazu bringen, die gefälschte Kette anzunehmen.",
+  "options": [
+   "Der Block ist mit einem Passwort gesperrt, das nur sein Ersteller kennt",
+   "Jeder Block liegt zusätzlich auf einem zentralen Sicherungsserver",
+   "Sein Hashwert ändert sich und passt nicht mehr zum Eintrag im Folgeblock",
+   "Die Kette führt zu jedem Block eine Prüfsumme aus einzelnen Paritätsbits"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c"
+  ],
+  "q": "Was unterscheidet eine öffentliche Blockchain von einer zugangsbeschränkten Konsortium-Blockchain mehrerer Firmen?",
+  "a": "In der Konsortium-Blockchain schreiben nur zugelassene, bekannte Teilnehmer",
+  "a_full": "In einer öffentlichen Blockchain kann jeder mitlesen und mitschreiben, die Teilnehmer sind meist unbekannt. Eine Konsortium-Blockchain (permissioned) lässt nur geprüfte Partner zu, etwa Hersteller, Zulieferer und Prüfstelle. Weil die Teilnehmer bekannt sind, genügen schnellere und energiesparende Konsensverfahren.",
+  "options": [
+   "In der Konsortium-Blockchain fehlt die Verkettung der Blöcke über Hashwerte",
+   "In der öffentlichen Blockchain darf jeder Teilnehmer alte Blöcke ändern",
+   "In der Konsortium-Blockchain liegen alle Daten bei einem einzigen Anbieter",
+   "In der Konsortium-Blockchain schreiben nur zugelassene, bekannte Teilnehmer"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was ist ein Smart Contract in einer Blockchain?",
+  "a": "Ein Programm in der Kette, das bei erfüllten Bedingungen selbst ausgeführt wird",
+  "a_full": "Ein Smart Contract legt Regeln als Code in der Blockchain ab, etwa: Ist der Wareneingang bestätigt, wird die Zahlung freigegeben. Alle Teilnehmer führen ihn gleich aus, und das Ergebnis wird wie jeder andere Eintrag gespeichert. Ein Vertrag im rechtlichen Sinn ist er dadurch nicht automatisch.",
+  "options": [
+   "Ein digital unterschriebener Kaufvertrag, der als PDF in der Kette liegt",
+   "Ein Schlüsselpaar, mit dem ein Teilnehmer seine Blöcke verschlüsselt",
+   "Ein Programm in der Kette, das bei erfüllten Bedingungen selbst ausgeführt wird",
+   "Eine Vereinbarung darüber, welcher Server die gesamte Kette speichern darf"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Eine Blockchain soll die Messwerte einer Abfüllanlage fälschungssicher dokumentieren. Welche Grenze bleibt?",
+  "a": "Sie schützt vor späterer Änderung, aber nicht vor falschen Werten beim Eintragen",
+  "a_full": "Die Blockchain stellt sicher, dass ein Eintrag nachträglich unverändert bleibt. Ob der Wert beim Eintragen stimmte, kann sie nicht prüfen: Ein falsch kalibrierter oder manipulierter Sensor schreibt falsche Werte dauerhaft fest (Oracle-Problem). Darum müssen Sensor, Gateway und Übertragung selbst abgesichert und geprüft werden.",
+  "options": [
+   "Sie kann Messwerte nur speichern, solange alle Teilnehmer gleichzeitig online sind",
+   "Sie verschlüsselt die Werte so, dass Prüfer sie später nicht mehr lesen können",
+   "Sie schützt vor späterer Änderung, aber nicht vor falschen Werten beim Eintragen",
+   "Sie löscht ältere Messwerte von selbst, sobald die Kette zu groß geworden ist"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Welchen Wertebereich und welchen Speicherbedarf hat der Datentyp UINT nach IEC 61131-3?",
+  "a": "0 bis 65 535, 2 Byte",
+  "a_full": "UINT ist eine vorzeichenlose Ganzzahl mit 16 Bit. Mit 16 Bit lassen sich 2^16 = 65 536 Werte darstellen, ohne Vorzeichen also 0 bis 65 535. INT hat ebenfalls 16 Bit, teilt den Bereich aber in negative und positive Werte.",
+  "options": [
+   "-32 768 bis 32 767, 2 Byte",
+   "0 bis 65 535, 2 Byte",
+   "0 bis 255, 1 Byte",
+   "0 bis 4 294 967 295, 4 Byte"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Ein Zähler zählt nur aufwärts und soll möglichst weit reichen, ohne mehr als 4 Byte zu belegen. Warum nimmt man UDINT statt DINT?",
+  "a": "UDINT reicht bei gleichem Speicher etwa doppelt so weit ins Positive",
+  "a_full": "Beide Typen belegen 32 Bit. DINT braucht ein Bit für das Vorzeichen und reicht bis 2 147 483 647, UDINT nutzt alle 32 Bit für positive Werte und reicht bis 4 294 967 295. Ein Zähler, der nie negativ wird, gewinnt so den doppelten Bereich.",
+  "options": [
+   "UDINT belegt nur 2 Byte und spart so Speicher in der Steuerung",
+   "UDINT reicht bei gleichem Speicher etwa doppelt so weit ins Positive",
+   "UDINT speichert zusätzlich Nachkommastellen für genauere Zählwerte",
+   "UDINT bleibt beim Höchstwert stehen und kann darum nie überlaufen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Temperatur von -40,0 bis 125,0 °C soll als Ganzzahl in Zehntelgrad (Wert mal 10) gespeichert werden. Welcher Datentyp ist der kleinste passende?",
+  "a": "INT (16 Bit, -32 768 bis 32 767)",
+  "a_full": "Mal 10 ergeben sich Werte von -400 bis 1 250. SINT reicht nur bis 127, USINT und UINT kennen keine negativen Werte. INT deckt den Bereich ab und braucht 2 Byte.",
+  "options": [
+   "SINT (8 Bit, -128 bis 127)",
+   "INT (16 Bit, -32 768 bis 32 767)",
+   "UINT (16 Bit, 0 bis 65 535)",
+   "UDINT (32 Bit, 0 bis 4 294 967 295)"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Wie viel Speicher belegt die Variable messreihe : ARRAY[1..500] OF REAL in einer Steuerung nach IEC 61131-3?",
+  "a": "2 000 Byte",
+  "a_full": "REAL ist eine Gleitkommazahl mit 32 Bit, also 4 Byte. Das Feld hat 500 Elemente (Index 1 bis 500), 500 · 4 Byte = 2 000 Byte. Mit LREAL (64 Bit) wären es 4 000 Byte, mit INT 1 000 Byte.",
+  "options": [
+   "500 Byte",
+   "1 000 Byte",
+   "2 000 Byte",
+   "4 000 Byte"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Wodurch unterscheiden sich REAL und LREAL nach IEC 61131-3?",
+  "a": "REAL hat 32 Bit und etwa 7 gültige Stellen, LREAL 64 Bit und etwa 15",
+  "a_full": "Beide sind Gleitkommazahlen nach IEEE 754. REAL (einfache Genauigkeit) belegt 4 Byte und ist auf etwa 7 Dezimalstellen genau, LREAL (doppelte Genauigkeit) belegt 8 Byte und ist auf etwa 15 bis 16 Stellen genau. LREAL nimmt man, wenn große Werte und kleine Änderungen zusammenkommen, etwa bei Summen über lange Zeit.",
+  "options": [
+   "REAL hat 16 Bit und etwa 4 gültige Stellen, LREAL 32 Bit und etwa 7",
+   "REAL speichert Ganzzahlen, LREAL dagegen Gleitkommazahlen doppelter Länge",
+   "REAL hat 32 Bit und etwa 7 gültige Stellen, LREAL 64 Bit und etwa 15",
+   "REAL hat 32 Bit ohne Vorzeichen, LREAL hat 32 Bit mit Vorzeichen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Ergänzen Sie die Lücke, damit der Mittelwert stimmt: summe = 0 (Zeilenwechsel) for w in werte: (Zeilenwechsel, eingerückt) ___ (Zeilenwechsel) mittel = summe / len(werte)",
+  "a": "summe = summe + w",
+  "a_full": "In der Schleife muss jeder Wert zur bisherigen Summe addiert werden. Mit summe = w bliebe nur der letzte Wert übrig, mit summe + 1 zählte man nur die Werte. Nach der Schleife teilt man die Summe durch die Anzahl der Werte.",
+  "options": [
+   "summe = w",
+   "summe = summe + 1",
+   "summe = summe + w",
+   "w = summe + w"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "In ST ist messwert : ARRAY[0..9] OF INT angelegt. Welche Schleifenzeile durchläuft alle Elemente genau einmal?",
+  "a": "FOR i := 0 TO 9 DO",
+  "a_full": "Das Feld hat die Indizes 0 bis 9, also 10 Elemente. In ST schließt FOR beide Grenzen ein. Mit 1 TO 10 oder 0 TO 10 griffe man auf den Index 10 zu, den es nicht gibt; das führt je nach Steuerung zu einem Laufzeitfehler. 1 TO 9 lässt das erste Element aus.",
+  "options": [
+   "FOR i := 1 TO 10 DO",
+   "FOR i := 0 TO 9 DO",
+   "FOR i := 0 TO 10 DO",
+   "FOR i := 1 TO 9 DO"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was unterscheidet in der objektorientierten Programmierung ein Klassenattribut von einem Objektattribut?",
+  "a": "Ein Klassenattribut teilen sich alle Objekte, ein Objektattribut hat jedes für sich",
+  "a_full": "Ein Objektattribut wie drehzahl gehört zu einem einzelnen Objekt, etwa zur Pumpe P101; P102 hat ihren eigenen Wert. Ein Klassenattribut (in Java static) gibt es nur einmal für die ganze Klasse, zum Beispiel einen Zähler aller erzeugten Pumpen. Ändert man es, sehen alle Objekte den neuen Wert.",
+  "options": [
+   "Ein Klassenattribut ist öffentlich, ein Objektattribut dagegen immer privat",
+   "Ein Klassenattribut speichert Zahlen, ein Objektattribut dagegen Texte",
+   "Ein Klassenattribut teilen sich alle Objekte, ein Objektattribut hat jedes für sich",
+   "Ein Klassenattribut gilt nur in der Unterklasse, ein Objektattribut in der Oberklasse"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1b"
+  ],
+  "q": "Welches Klassenpaar steht in einer Vererbungsbeziehung (Oberklasse und Unterklasse)?",
+  "a": "Sensor und Drucksensor",
+  "a_full": "Vererbung passt zu einer Ist-ein-Beziehung: Ein Drucksensor ist ein besonderer Sensor und übernimmt dessen Attribute und Methoden. Ein Schaltschrank hat Klemmen, eine Linie hat Stationen, und die Stellung ist ein Attribut des Ventils. Diese Hat-Beziehungen bildet man als Assoziation, Komposition oder Attribut ab.",
+  "options": [
+   "Schaltschrank und Klemme",
+   "Sensor und Drucksensor",
+   "Linie und Station",
+   "Ventil und Stellung"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was bedeutet in der objektorientierten Programmierung das Überschreiben einer geerbten Methode?",
+  "a": "Die Unterklasse ersetzt die geerbte Methode durch eine eigene mit gleichem Namen",
+  "a_full": "Die Klasse Sensor hat etwa eine Methode lesen(). Die Unterklasse Drucksensor schreibt eine eigene lesen() mit gleichem Namen und gleichen Parametern, die den Wert anders umrechnet. Ruft ein Programm lesen() für eine Liste verschiedener Sensoren auf, läuft für jedes Objekt die passende Fassung (Polymorphie).",
+  "options": [
+   "Die Unterklasse löscht die geerbte Methode, damit sie niemand mehr aufruft",
+   "Die Unterklasse ersetzt die geerbte Methode durch eine eigene mit gleichem Namen",
+   "Zwei Methoden gleichen Namens unterscheiden sich nur in ihrer Parameterliste",
+   "Die Methode schreibt ihren Rückgabewert in ein Attribut der Oberklasse"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "Die Klasse Ventil hat das private Attribut stellung und eine öffentliche Methode setzeStellung(p), die nur Werte von 0 bis 100 % annimmt. Welches Prinzip ist das?",
+  "a": "Kapselung: der Zustand ist nur über eine prüfende Methode änderbar",
+  "a_full": "Bei der Kapselung ist der innere Zustand eines Objekts von außen nicht direkt zugänglich. Andere Programmteile ändern die Stellung nur über setzeStellung, und diese Methode weist ungültige Werte wie 130 % zurück. So bleibt das Objekt immer in einem gültigen Zustand.",
+  "options": [
+   "Vererbung: die Stellung wird aus einer Oberklasse übernommen",
+   "Polymorphie: die Methode verhält sich je nach Ventil anders",
+   "Instanziierung: aus der Klasse wird ein neues Objekt erzeugt",
+   "Kapselung: der Zustand ist nur über eine prüfende Methode änderbar"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Warum setzt der Konstruktor der Klasse Ventil die Stellung auf 0 % und den Status auf geschlossen?",
+  "a": "Damit jedes neue Objekt in einem festgelegten, gültigen Anfangszustand beginnt",
+  "a_full": "Der Konstruktor läuft automatisch, wenn ein Objekt erzeugt wird (in Python __init__). Er gibt allen Attributen sinnvolle Anfangswerte. Ohne ihn wäre der Zustand eines neuen Ventils unbestimmt, und das Programm könnte mit zufälligen oder fehlenden Werten arbeiten.",
+  "options": [
+   "Damit das Objekt nach dem Erzeugen sofort wieder gelöscht werden kann",
+   "Damit alle Ventile sich einen gemeinsamen Wert für die Stellung teilen",
+   "Damit die Methode setzeStellung danach von außen nicht mehr aufgerufen werden darf",
+   "Damit jedes neue Objekt in einem festgelegten, gültigen Anfangszustand beginnt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Um wie viel Prozent ist 1 TiB größer als 1 TB?",
+  "a": "Um etwa 9,95 %",
+  "a_full": "1 TiB = 2^40 Byte = 1 099 511 627 776 Byte, 1 TB = 10^12 Byte. Das Verhältnis ist rund 1,0995, also etwa 9,95 % mehr. Der Unterschied wächst mit jeder Stufe: bei KiB gegen kB sind es 2,4 %, bei GiB gegen GB 7,37 %.",
+  "options": [
+   "Um etwa 2,40 %",
+   "Um etwa 4,86 %",
+   "Um etwa 7,37 %",
+   "Um etwa 9,95 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Warum muss man bei Übertragungszeiten oft zwischen binären und dezimalen Einheiten umrechnen?",
+  "a": "Datenraten sind dezimal (1 Mbit/s = 10^6 bit/s), Dateigrößen oft binär (KiB, MiB, GiB)",
+  "a_full": "In der Netztechnik gelten für bit/s die dezimalen Vorsätze: 1 Gbit/s sind 10^9 Bit pro Sekunde. Arbeitsspeicher und manche Betriebssysteme (etwa Windows bei Dateigrößen) nutzen dagegen Zweierpotenzen; Festplattenhersteller rechnen dezimal. Wer eine Datei von 1 GiB mit 1 Gbit/s überträgt, rechnet 1 073 741 824 Byte mal 8 geteilt durch 10^9.",
+  "options": [
+   "Datenraten sind binär (1 Mbit/s = 2^20 bit/s), Dateigrößen immer dezimal (kB, MB)",
+   "Datenraten zählen Byte pro Sekunde, Dateigrößen dagegen Bit, daher der Faktor 1 024",
+   "Datenraten sind dezimal (1 Mbit/s = 10^6 bit/s), Dateigrößen oft binär (KiB, MiB, GiB)",
+   "Bei jeder Übertragung gehen genau 2,4 % durch die Umrechnung der Einheiten verloren"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2f"
+  ],
+  "q": "Eine Firmware von 48 MiB wird über eine Verbindung mit 100 Mbit/s übertragen, davon sind 80 % nutzbar. Wie lange dauert das, auf zwei Nachkommastellen?",
+  "a": "5,03 s",
+  "a_full": "48 MiB = 48 · 1 048 576 Byte = 50 331 648 Byte = 402 653 184 Bit. Nutzbar sind 80 % von 100 Mbit/s, also 80 000 000 bit/s. 402 653 184 / 80 000 000 = 5,03 s.",
+  "options": [
+   "4,80 s",
+   "4,03 s",
+   "5,03 s",
+   "0,63 s"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3c"
+  ],
+  "q": "Ein Datenlogger schreibt 1 200 Byte pro Sekunde auf eine Speicherkarte mit 8 GiB. Nach wie vielen vollen Tagen ist die Karte voll?",
+  "a": "82 Tage",
+  "a_full": "8 GiB = 8 · 1 073 741 824 = 8 589 934 592 Byte. Pro Tag fallen 1 200 · 86 400 = 103 680 000 Byte an. 8 589 934 592 / 103 680 000 = 82,85, also 82 volle Tage. Wer mit 8 GB = 8 · 10^9 Byte rechnet, kommt auf nur 77 Tage.",
+  "options": [
+   "77 Tage",
+   "82 Tage",
+   "99 Tage",
+   "10 Tage"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Monochrom-Kamera hat 2 448 × 2 048 Pixel und liefert 8 Bit je Pixel (Mono8). Wie groß ist ein Bild ohne Kopfdaten, in MiB auf zwei Nachkommastellen?",
+  "a": "4,78 MiB",
+  "a_full": "2 448 · 2 048 = 5 013 504 Pixel. Bei 8 Bit = 1 Byte je Pixel sind das 5 013 504 Byte. 5 013 504 / 1 048 576 = 4,78 MiB. Eine Farbkamera mit 24 Bit bräuchte das Dreifache.",
+  "options": [
+   "5,01 MiB",
+   "4,78 MiB",
+   "14,34 MiB",
+   "38,25 MiB"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Wie viele Graustufen kann eine Kamera mit 12 Bit je Pixel unterscheiden?",
+  "a": "4 096",
+  "a_full": "Mit n Bit lassen sich 2^n Werte darstellen: 2^12 = 4 096 Graustufen, von 0 (schwarz) bis 4 095 (weiß). Mit 8 Bit sind es nur 256. Die feinere Abstufung hilft, kleine Helligkeitsunterschiede wie Kratzer auf glänzenden Flächen zu erkennen.",
+  "options": [
+   "1 024",
+   "4 096",
+   "256",
+   "65 536"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Industriekamera liefert das Pixelformat Mono12 (ungepackt). Wie viel Speicher belegt ein Pixel?",
+  "a": "2 Byte, denn die 12 Bit liegen in einem 16-Bit-Feld",
+  "a_full": "Bei ungepackten Formaten wird jeder 12-Bit-Wert in 16 Bit abgelegt, 4 Bit bleiben ungenutzt. Das ist leicht zu verarbeiten, kostet aber ein Drittel mehr Daten als nötig. Gepackte Formate (etwa Mono12p) legen die 12 Bit lückenlos ab und sparen Bandbreite.",
+  "options": [
+   "1,5 Byte, denn genau 12 Bit werden lückenlos abgelegt",
+   "1 Byte, denn die Kamera kürzt jeden Wert auf 8 Bit",
+   "2 Byte, denn die 12 Bit liegen in einem 16-Bit-Feld",
+   "4 Byte, denn jedes Pixel wird als 32-Bit-Zahl übertragen"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Eine Kamera erfasst ein Sichtfeld von 400 mm Breite mit 2 000 Pixeln. Wie breit ist der Bereich, den ein Pixel abbildet?",
+  "a": "0,2 mm",
+  "a_full": "400 mm / 2 000 Pixel = 0,2 mm je Pixel. Dieser Wert heißt Pixelauflösung oder Objektauflösung. Ein Merkmal, das kleiner als ein Pixel ist, lässt sich so nicht sicher erkennen; man plant meist mehrere Pixel je Merkmal ein.",
+  "options": [
+   "5 mm",
+   "0,5 mm",
+   "0,2 mm",
+   "2 mm"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Ein Durchfluss soll 12,5 m³/h mit einer Toleranz von ±4 % betragen. Welches Toleranzband ergibt sich?",
+  "a": "12,0 bis 13,0 m³/h",
+  "a_full": "4 % von 12,5 m³/h sind 0,04 · 12,5 = 0,5 m³/h. Die untere Grenze ist 12,5 - 0,5 = 12,0 m³/h, die obere 12,5 + 0,5 = 13,0 m³/h. Werte innerhalb dieses Bandes gelten als in Ordnung.",
+  "options": [
+   "12,1 bis 12,9 m³/h",
+   "12,0 bis 13,0 m³/h",
+   "8,5 bis 16,5 m³/h",
+   "12,46 bis 12,54 m³/h"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Eine Bohrung hat das Nennmaß 40 mm mit den Grenzabmaßen +0,10 mm und -0,05 mm. Wie groß ist die Toleranz?",
+  "a": "0,15 mm, das Höchstmaß 40,10 mm minus das Mindestmaß 39,95 mm",
+  "a_full": "Die Toleranz ist der Abstand zwischen Höchstmaß und Mindestmaß. Höchstmaß 40 + 0,10 = 40,10 mm, Mindestmaß 40 - 0,05 = 39,95 mm, Toleranz 0,15 mm. Ein Toleranzband muss nicht symmetrisch um das Nennmaß liegen.",
+  "options": [
+   "0,10 mm, denn es zählt nur das größere der beiden Grenzabmaße",
+   "0,05 mm, die Differenz der beiden Grenzabmaße 0,10 und 0,05",
+   "0,15 mm, das Höchstmaß 40,10 mm minus das Mindestmaß 39,95 mm",
+   "0,075 mm, die Hälfte der beiden Grenzabmaße zusammengezählt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Der Sollwert eines Drucks ist 4,00 bar, gemessen werden 4,14 bar. Wie groß ist die Abweichung in Prozent vom Sollwert?",
+  "a": "+3,5 %",
+  "a_full": "Abweichung = Messwert - Sollwert = 4,14 - 4,00 = 0,14 bar. Bezogen auf den Sollwert: 0,14 / 4,00 · 100 % = 3,5 %. Teilt man durch den Messwert, erhält man 3,38 %; gefragt ist aber der Sollwert als Bezug.",
+  "options": [
+   "+0,14 %",
+   "+3,5 %",
+   "+3,4 %",
+   "+14,0 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Zwei Durchflussmesser haben ±1 % vom Messwert bzw. ±1 % vom Messbereichsendwert (100 m³/h). Welcher ist bei 10 m³/h genauer?",
+  "a": "Der mit ±1 % vom Messwert: ±0,1 statt ±1 m³/h",
+  "a_full": "±1 % vom Messwert sind bei 10 m³/h nur ±0,1 m³/h. ±1 % vom Endwert sind immer ±1 m³/h, egal wie viel gerade fließt; bei 10 m³/h sind das 10 % des Messwerts. Wer oft im unteren Teil des Messbereichs misst, achtet darum auf die Bezugsgröße im Datenblatt.",
+  "options": [
+   "Der mit ±1 % vom Endwert: ±0,1 statt ±1 m³/h",
+   "Der mit ±1 % vom Messwert: ±0,1 statt ±1 m³/h",
+   "Beide gleich, denn beide haben ±1 % Genauigkeit",
+   "Der mit ±1 % vom Endwert, weil sein Bezugswert größer ist"
+  ]
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "Am 802.1X-Port eines Leitstands hängen ein IP-Telefon und dahinter ein Bediengerät. Beide sollen sich getrennt anmelden, das Telefon im Sprach-VLAN, das Bediengerät im Daten-VLAN. Welcher Port-Modus passt (Bezeichnungen wie bei vielen Switch-Herstellern)?",
+  "a": "Multi-Domain: je ein Gerät im Daten- und eines im Sprach-VLAN",
+  "a_full": "Im Modus Multi-Domain kennt der Port zwei Bereiche: einen für Sprache und einen für Daten. In jedem Bereich meldet sich ein Gerät selbst an, per 802.1X oder MAB, und landet in seinem VLAN; der Switch unterscheidet die Geräte über ihre MAC-Adresse. Single-Host ließe nur eines der beiden Geräte zu. Die Modusnamen sind herstellerabhängig, das Prinzip ist überall gleich.",
+  "options": [
+   "Single-Host: nur das zuerst erkannte Gerät erhält Zugang",
+   "Multi-Domain: je ein Gerät im Daten- und eines im Sprach-VLAN",
+   "Multi-Host: nach der ersten Anmeldung ist der Port für alle frei",
+   "Gast-VLAN: beide Geräte landen ohne Anmeldung im selben Netz"
+  ]
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "Warum meldet man Bediengeräte (HMI) in der Fertigung per 802.1X eher mit EAP-TLS und Gerätezertifikat an als mit Benutzername und Passwort?",
+  "a": "Das Gerät meldet sich ohne Benutzer selbst an, und im Gerät steht kein Passwort",
+  "a_full": "Bediengeräte starten oft ohne Benutzeranmeldung und müssen sofort im Netz sein. Mit EAP-TLS weist sich das Gerät mit seinem Zertifikat aus, und beide Seiten prüfen sich gegenseitig. Ein gespeichertes Passwort könnte ausgelesen und an anderen Geräten benutzt werden; ein Zertifikat lässt sich gezielt sperren.",
+  "options": [
+   "EAP-TLS braucht keinen RADIUS-Server, der Switch prüft das Zertifikat selbst",
+   "EAP-TLS verschlüsselt danach alle Daten der Steuerung bis zur Leitstelle",
+   "Das Gerät meldet sich ohne Benutzer selbst an, und im Gerät steht kein Passwort",
+   "EAP-TLS funktioniert auch an Ports, an denen 802.1X abgeschaltet ist"
+  ]
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c"
+  ],
+  "q": "Warum schaltet man 802.1X an den Endgeräte-Ports eines Hallenswitches ein, an den Uplinks zu anderen Switches aber in der Regel nicht?",
+  "a": "Am Uplink hängt ein ganzes Segment; eine Sperre trennte alle Geräte dahinter",
+  "a_full": "802.1X prüft, welches Gerät an einem Port angeschlossen wird; das ist bei Endgeräten sinnvoll. Am Uplink steht kein einzelnes Endgerät, sondern ein ganzes Netzsegment. Schlüge die Anmeldung dort fehl, wären alle Geräte dahinter getrennt; Uplinks schützt man darum mit abgeschlossenen Schränken, fester Konfiguration und gesperrten freien Ports.",
+  "options": [
+   "Uplinks tragen mehrere VLANs, dort lässt sich 802.1X grundsätzlich nicht nutzen",
+   "Uplinks sind schneller als 1 Gbit/s, und 802.1X arbeitet bloß bis 1 Gbit/s",
+   "Am Uplink hängt ein ganzes Segment; eine Sperre trennte alle Geräte dahinter",
+   "Am Uplink ließe 802.1X jedes einzelne Paket vom RADIUS-Server prüfen"
+  ]
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Eine Halle bekommt drei Linien mit je 45 Geräten, jede Linie ein eigenes Netz. Geplant werden 30 % Reserve, dazu eine Adresse für das Gateway. Welches Netz ist das kleinste, das je Linie reicht?",
+  "a": "/26 mit 62 nutzbaren Adressen",
+  "a_full": "45 · 1,3 = 58,5, aufgerundet 59 Geräte, plus Gateway 60 Adressen. Ein /26 bietet 64 - 2 = 62 nutzbare Adressen und reicht. Ein /27 mit 30 Adressen ist zu klein, ein /25 verschenkt Adressen.",
+  "options": [
+   "/27 mit 30 nutzbaren Adressen",
+   "/26 mit 62 nutzbaren Adressen",
+   "/25 mit 126 nutzbaren Adressen",
+   "/24 mit 254 nutzbaren Adressen"
+  ]
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Ein Hallenswitch hat 24 Ports mit 1 Gbit/s für Maschinen und einen Uplink mit 10 Gbit/s. Gemessen werden zusammen im Mittel 1,8 Gbit/s, in Spitzen 6,5 Gbit/s. Wie hoch ist die Spitzenauslastung des Uplinks?",
+  "a": "65 %",
+  "a_full": "6,5 Gbit/s / 10 Gbit/s = 0,65 = 65 %. Die rechnerische Überbuchung von 24 : 10 = 2,4 : 1 ist hier unkritisch, weil die Maschinen nie gleichzeitig voll senden. Für die Planung zählt die gemessene Spitze mit Reserve, nicht der Mittelwert von 18 %.",
+  "options": [
+   "18 %",
+   "27 %",
+   "65 %",
+   "240 %"
+  ]
  }
 ]

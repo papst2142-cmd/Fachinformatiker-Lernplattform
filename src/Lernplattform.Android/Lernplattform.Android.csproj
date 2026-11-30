@@ -35,7 +35,7 @@
     <!-- A 1.5.0 (Weisung P12-358, Nico 4b): die drei echten Fachrichtungs-Pakete, damit Nico am Handy ohne Netz testen kann -->
     <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_ae_5.fipaket" LogicalName="lernen_ae_5.fipaket" />
     <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dpa_3.fipaket" LogicalName="lernen_dpa_3.fipaket" />
-    <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dv_2.fipaket" LogicalName="lernen_dv_2.fipaket" />
+    <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dv_3.fipaket" LogicalName="lernen_dv_3.fipaket" />
   </ItemGroup>
 
   <!-- A 0.39.0 (Weisung P11-40 Frage 5a): Emulator-Probe des Updates im Programm, NUR in der CI (-p:UpdateProbe=true),

@@ -138777,5 +138777,1398 @@
   ],
   "a": "SELECT name, 'Kunde' AS art FROM kunde UNION ALL SELECT name, 'Lieferant' FROM lieferant",
   "exp": "UNION ALL stellt die Namen beider Tabellen untereinander, die feste Textspalte art zeigt je Teil die Herkunft. Beide Teile liefern gleich viele Spalten mit passenden Typen, wie UNION es verlangt. Ein JOIN zeigte nur Namen, die in beiden Tabellen vorkommen, und zwar nebeneinander."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3g"
+  ],
+  "q": "Zwischen dem Büronetz und einer Abfüllzelle gibt es bisher keine Trennung. Der Betreiber setzt eine Industrie-Firewall mit Allowlist dazwischen, die Verbindung bleibt bestehen. Welche Option der Risikobehandlung wählt er damit?",
+  "options": [
+   "Risiko vermeiden",
+   "Risiko vermindern",
+   "Risiko übertragen",
+   "Risiko akzeptieren"
+  ],
+  "a": "Risiko vermindern",
+  "exp": "Die Firewall lässt die nötige Verbindung zur Zelle bestehen, senkt aber die Wahrscheinlichkeit eines erfolgreichen Angriffs. Das ist Verminderung (in ISO/IEC 27005 Risikomodifikation). Vermeiden hieße, die Verbindung ganz aufzugeben; übertragen hieße, die Folgen etwa über eine Versicherung zu teilen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "Eine alte Visualisierung hat eine bekannte Lücke, für die es kein Update gibt. Bis zum geplanten Umbau in acht Monaten soll sie ohne weitere Maßnahme laufen. Die Leitung unterschreibt das, es kommt mit Ablaufdatum ins Risikoregister. Welche Option ist das?",
+  "options": [
+   "Vermeiden, die Ursache wird beseitigt",
+   "Vermindern, die Wahrscheinlichkeit wird gesenkt",
+   "Akzeptieren, das Risiko wird bewusst getragen",
+   "Übertragen, ein Dritter trägt den Schaden mit"
+  ],
+  "a": "Akzeptieren, das Risiko wird bewusst getragen",
+  "exp": "Wird ein Risiko bewusst ohne weitere Maßnahme getragen, ist das Akzeptanz (in ISO/IEC 27005 Risikobeibehaltung). Dazu gehören die Entscheidung der verantwortlichen Leitung, die Dokumentation und eine Frist, nach der neu bewertet wird. Ohne diese Entscheidung wäre es nur ein übersehenes Risiko."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E1c"
+  ],
+  "q": "Ein Betreiber lässt seine Fernwartungsplattform von einem Dienstleister betreiben, der vertraglich für Schäden haftet. Welche Aussage zur Risikoübertragung trifft zu?",
+  "options": [
+   "Die Verantwortung für die Anlage bleibt beim Betreiber",
+   "Das Risiko liegt jetzt ganz beim Dienstleister",
+   "Die Fernwartung muss nicht mehr ins Risikoregister des Betreibers",
+   "Der Dienstleister muss die Restrisiken des Betreibers akzeptieren"
+  ],
+  "a": "Die Verantwortung für die Anlage bleibt beim Betreiber",
+  "exp": "Bei der Übertragung (ISO/IEC 27005: Risikoteilung) gehen vor allem finanzielle Folgen teilweise an einen Dritten. Die Verantwortung für die Informationssicherheit und den sicheren Betrieb der Anlage bleibt beim Betreiber. Er muss den Dienstleister auswählen, vertraglich binden und überwachen, und das Risiko bleibt in seinem Register."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Ein Ausfall des Leitsystems durch Schadsoftware wird mit 0,5 Mal pro Jahr und 40 000 Euro Schaden je Fall geschätzt. Durch geprüfte Offline-Sicherungen sinkt der Schaden je Fall auf 10 000 Euro, die Häufigkeit bleibt gleich. Wie hoch ist das Restrisiko pro Jahr?",
+  "options": [
+   "2 500 Euro",
+   "5 000 Euro",
+   "20 000 Euro",
+   "15 000 Euro"
+  ],
+  "a": "5 000 Euro",
+  "exp": "Risiko = Eintrittswahrscheinlichkeit × Schaden. Vorher 0,5 × 40 000 Euro = 20 000 Euro, nachher 0,5 × 10 000 Euro = 5 000 Euro pro Jahr. Die Sicherungen senken nicht die Häufigkeit, sondern die Auswirkung; auch das ist Risikoverminderung."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Ein Risikoregister nennt: R1 Fernwartung 0,1 pro Jahr, 200 000 Euro; R2 USB-Sticks 2 pro Jahr, 6 000 Euro; R3 WLAN der Fahrzeuge 0,5 pro Jahr, 30 000 Euro; R4 Bedien-PC 0,25 pro Jahr, 60 000 Euro. Welches Risiko behandeln Sie zuerst (Risiko = Wahrscheinlichkeit × Schaden)?",
+  "options": [
+   "R2 mit 12 000 Euro pro Jahr",
+   "R3 mit 15 000 Euro pro Jahr",
+   "R4 mit 15 000 Euro pro Jahr",
+   "R1 mit 20 000 Euro pro Jahr"
+  ],
+  "a": "R1 mit 20 000 Euro pro Jahr",
+  "exp": "R1: 0,1 × 200 000 = 20 000 Euro; R2: 2 × 6 000 = 12 000 Euro; R3: 0,5 × 30 000 = 15 000 Euro; R4: 0,25 × 60 000 = 15 000 Euro. R1 hat den höchsten Wert, obwohl es am seltensten eintritt. Wer nur nach der Häufigkeit sortiert, würde fälschlich mit R2 beginnen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E2a"
+  ],
+  "q": "Bedien-PCs einer Linie hängen an Industrie-Switches mit 802.1X (ohne Gast-VLAN und ohne MAC-Ausnahme). Welchen Verkehr des PCs lässt ein solcher Port zu, solange sich der PC noch nicht erfolgreich angemeldet hat?",
+  "options": [
+   "Allen Verkehr, aber mit niedriger Priorität",
+   "DHCP und DNS, damit der PC eine Adresse bekommt",
+   "Lediglich EAPOL-Rahmen für die Anmeldung",
+   "Verkehr zum RADIUS-Server über UDP 1812"
+  ],
+  "a": "Lediglich EAPOL-Rahmen für die Anmeldung",
+  "exp": "Bis zur erfolgreichen Anmeldung ist der Port im Zustand „unauthorized“ und lässt vom PC nur EAP over LAN (EAPOL) zum Switch durch, abgesehen von Steuerprotokollen des Switches wie LLDP. Der Switch packt die EAP-Nachrichten in RADIUS und spricht selbst mit dem Server. Erst nach dem Access-Accept öffnet er den Port für den normalen Verkehr."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3g"
+  ],
+  "q": "Eine ältere SPS beherrscht kein 802.1X, soll aber an einem Switchport mit 802.1X hängen. Welche Lösung ist üblich, und was ist ihr Haken?",
+  "options": [
+   "MAC Authentication Bypass; die MAC-Adresse lässt sich fälschen",
+   "Port dauerhaft freischalten; dann fehlt lediglich das Protokoll",
+   "Gemeinsames Konto in der SPS; das Passwort läuft regelmäßig ab",
+   "EAP-TLS per Firmware nachrüsten; das gelingt bei jeder SPS"
+  ],
+  "a": "MAC Authentication Bypass; die MAC-Adresse lässt sich fälschen",
+  "exp": "Beim MAC Authentication Bypass (MAB) meldet der Switch das Gerät mit dessen MAC-Adresse beim RADIUS-Server an. Das ist bequem, aber schwach, weil ein Angreifer die MAC-Adresse ablesen und vortäuschen kann. Darum bekommen solche Geräte ein eigenes VLAN mit engen Firewall-Regeln und eine Überwachung, etwa auf einen plötzlich wechselnden Port."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Ein Integrator schaltet bei den WLAN-Clients der Transportfahrzeuge (WPA3-Enterprise, EAP-TLS) die Prüfung des Serverzertifikats ab, weil die Einrichtung so schneller geht. Welche Gefahr entsteht?",
+  "options": [
+   "Der echte RADIUS-Server lehnt die Fahrzeuge künftig ab, weil die Prüfung fehlt",
+   "Ein falscher Access Point mit eigenem RADIUS-Server kann die Fahrzeuge anbinden",
+   "Der Gruppenschlüssel des WLANs wird bei jeder neuen Anmeldung im Klartext übertragen",
+   "Der private Schlüssel der Fahrzeuge lässt sich nun vom Access Point auslesen und kopieren"
+  ],
+  "a": "Ein falscher Access Point mit eigenem RADIUS-Server kann die Fahrzeuge anbinden",
+  "exp": "Ohne Prüfung des Serverzertifikats nimmt der Client jeden Authentication Server an. Ein Angreifer stellt einen Access Point mit derselben SSID und eigenem RADIUS-Server auf, schließt die Anmeldung ab und hat das Fahrzeug in seinem Netz (Evil Twin). Darum gehören die vertraute CA und der erwartete Servername fest in die Client-Einstellungen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3g",
+   "E3d"
+  ],
+  "q": "Für eine Zone gilt SL-T 2. Die eingesetzte SPS erreicht laut Zertifikat SL-C 2, im Betrieb läuft sie aber noch mit dem Standardpasswort des Herstellers. Was gilt für das erreichte Security Level (SL-A)?",
+  "options": [
+   "SL-A ist automatisch 2, weil SL-C 2 durch ein Zertifikat belegt ist",
+   "SL-A ist immer gleich SL-T, sobald die Zone fertig geplant ist",
+   "SL-A kann unter 2 liegen, weil es von der tatsächlichen Konfiguration abhängt",
+   "SL-A gilt erst nach einem Penetrationstest und ist bis dahin 0"
+  ],
+  "a": "SL-A kann unter 2 liegen, weil es von der tatsächlichen Konfiguration abhängt",
+  "exp": "SL-C (capability) sagt, was eine Komponente richtig eingerichtet leisten kann. SL-A (achieved) ist das im Betrieb tatsächlich erreichte Niveau und hängt von Konfiguration, Abläufen und Zusatzmaßnahmen ab. Ein nicht geändertes Standardpasswort senkt das SL-A, bis der Mangel behoben ist."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c",
+   "E3g"
+  ],
+  "q": "Eine IDMZ hat eine äußere Firewall zur Büro-IT und eine innere zur Produktion. Der Patch-Server für die Bedien-PCs steht in der IDMZ. Welche Regel gehört auf die innere Firewall?",
+  "options": [
+   "Der Update-Dienst im Büro darf die Bedien-PCs direkt erreichen",
+   "Der Patch-Server darf jede Adresse der Produktion auf allen Ports erreichen",
+   "Alle Verbindungen aus der IDMZ in die Produktion sind ohne Regel erlaubt",
+   "Bedien-PCs der Produktion dürfen den Patch-Server in der IDMZ erreichen"
+  ],
+  "a": "Bedien-PCs der Produktion dürfen den Patch-Server in der IDMZ erreichen",
+  "exp": "In der IDMZ endet jede Verbindung. Die Bedien-PCs holen ihre freigegebenen Updates selbst vom Patch-Server, die Verbindung geht also von der Produktion in die IDMZ, und zwar nur zu diesem Server und Dienst. Der Patch-Server lädt seinerseits über die äußere Firewall aus der IT nach; eine direkte Verbindung aus dem Büro in die Produktion gibt es nicht."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_ot_sicherheit",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E3e"
+  ],
+  "q": "Risikomatrix: Risikowert = Eintrittsstufe (1 bis 5) × Schadensstufe (1 bis 5), akzeptabel bis 6. Ein ungeschützter Wartungszugang hat Eintritt 4 und Schaden 3. Ein Schlüsselschalter mit Freigabe senkt den Eintritt auf 1, der Schaden bleibt. Wie ist das Ergebnis?",
+  "options": [
+   "Vorher 12, nachher 4, jetzt akzeptabel",
+   "Vorher 7, nachher 4, jetzt akzeptabel",
+   "Vorher 12, nachher 3, jetzt akzeptabel",
+   "Vorher 12, nachher 9, weiter zu hoch"
+  ],
+  "a": "Vorher 12, nachher 3, jetzt akzeptabel",
+  "exp": "Vorher: 4 × 3 = 12, das liegt über der Grenze 6. Nachher: 1 × 3 = 3, also akzeptabel. Wer die Stufen addiert statt multipliziert, kommt auf 7 und 4; das ist in dieser Matrix falsch. Das Restrisiko 3 wird dokumentiert und vom Risikoeigentümer akzeptiert."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3g",
+   "E1c"
+  ],
+  "q": "In welchem Fall bringt eine Blockchain in der Industrie am ehesten echten Nutzen?",
+  "options": [
+   "Eine einzelne Firma will die Messwerte ihrer eigenen Anlage schnell und günstig speichern",
+   "Mehrere Firmen ohne gegenseitiges Vertrauen führen einen gemeinsamen Herkunftsnachweis",
+   "Eine Steuerung braucht Befehle in wenigen Millisekunden mit fester Zykluszeit",
+   "Personenbezogene Daten sollen auf Wunsch der Betroffenen jederzeit löschbar sein"
+  ],
+  "a": "Mehrere Firmen ohne gegenseitiges Vertrauen führen einen gemeinsamen Herkunftsnachweis",
+  "exp": "Eine Blockchain lohnt sich, wenn mehrere Parteien ohne gemeinsame vertraute Stelle ein Register teilen, das niemand allein nachträglich ändern kann, etwa für Herkunft und Prüfnachweise in einer Lieferkette. Für eine einzelne Firma ist eine normale Datenbank mit Protokoll schneller und billiger. Für Echtzeitsteuerung ist sie zu langsam, und unveränderliche Einträge passen schlecht zu Löschpflichten nach der DSGVO."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E2c"
+  ],
+  "q": "Python: kette = [{'prev': '0', 'h': 'a1'}, {'prev': 'a1', 'h': 'b7'}, {'prev': 'b7', 'h': 'c3'}, {'prev': 'c9', 'h': 'd4'}]; print([i for i in range(1, len(kette)) if kette[i]['prev'] != kette[i - 1]['h']]). Was wird ausgegeben?",
+  "options": [
+   "[3]",
+   "[2]",
+   "[2, 3]",
+   "[]"
+  ],
+  "a": "[3]",
+  "exp": "Die Schleife vergleicht für jeden Block ab Index 1 den gespeicherten Vorgänger-Hash prev mit dem Hash h des Blocks davor. Bei Index 1 und 2 passt es (a1, b7), bei Index 3 steht prev 'c9', der Vorgänger hat aber 'c3'. Ausgegeben wird [3]: Ab diesem Block ist die Kette unterbrochen, ein Hinweis auf eine Manipulation."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3e",
+   "E3f"
+  ],
+  "q": "Das Monitoring meldet außerhalb jeder Wartung: Die SPS einer Presse geht von RUN in STOP, zwei Minuten später lädt ein Bedien-PC ein neues Programm und startet die SPS wieder. Ein Auftrag dafür ist nicht bekannt. Wie reagieren Sie richtig?",
+  "options": [
+   "Die SPS sofort auf Werkseinstellungen zurücksetzen und den Vorfall danach ins Schichtbuch schreiben",
+   "Abwarten, ob die Presse weiter Gutteile liefert; dann ist die Programmänderung wohl in Ordnung",
+   "Presse sicher stillsetzen, Vorfall nach Notfallplan melden, Programm mit dem Freigabestand vergleichen",
+   "Die Meldung im Monitoring quittieren und den Alarm für diese SPS künftig dauerhaft unterdrücken"
+  ],
+  "a": "Presse sicher stillsetzen, Vorfall nach Notfallplan melden, Programm mit dem Freigabestand vergleichen",
+  "exp": "Ein Wechsel nach STOP mit anschließendem Programm-Download ohne Auftrag ist ein starker Hinweis auf eine unbefugte Änderung. Zuerst muss die Maschine sicher sein, dann folgt der Notfallplan mit Meldung und Sicherung der Spuren. Der Vergleich mit dem freigegebenen Stand zeigt, was geändert wurde; ein vorschnelles Zurücksetzen würde Beweise vernichten."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E3d"
+  ],
+  "q": "Ein Funksensor meldet laut Konfiguration alle 10 Sekunden einen Wert. In der letzten Stunde kamen 420 Meldungen an. Um wie viel Prozent weicht das von der erwarteten Anzahl ab (auf eine Nachkommastelle)?",
+  "options": [
+   "16,7 %",
+   "14,3 %",
+   "6,0 %",
+   "60,0 %"
+  ],
+  "a": "16,7 %",
+  "exp": "Erwartet sind 3 600 s / 10 s = 360 Meldungen. Abweichung = (420 − 360) / 360 = 0,1667, also 16,7 %. Mehr Meldungen als geplant können auf ein zweites Gerät mit derselben Kennung (Spoofing) oder eine geänderte Konfiguration hindeuten und werden geprüft."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dv_anomalie",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3f",
+   "E3g"
+  ],
+  "q": "Die Visualisierung liest seit Monaten Register einer SPS nur mit Modbus-Funktionscode 3. Heute sendet dieselbe Adresse erstmals Funktionscode 6 (einzelnes Register schreiben). Welche Erkennung meldet das, obwohl es keine bekannte Angriffssignatur gibt?",
+  "options": [
+   "Ein Virenscanner auf der SPS, der jedes Telegramm mit bekannten Signaturen vergleicht",
+   "Ein Ping-Monitoring, das die Erreichbarkeit der Visualisierung prüft",
+   "Eine Firewall-Regel, die TCP 502 zwischen beiden Geräten erlaubt",
+   "Eine Anomalieerkennung, die die gelernte Kommunikation der Zelle als Baseline nutzt"
+  ],
+  "a": "Eine Anomalieerkennung, die die gelernte Kommunikation der Zelle als Baseline nutzt",
+  "exp": "Eine Anomalieerkennung lernt, welche Geräte normalerweise mit welchen Funktionscodes miteinander sprechen. Ein erstmals auftretender Schreibbefehl von einer Quelle, die bisher nur gelesen hat, weicht davon ab und wird gemeldet, auch ohne Signatur. Signaturen erkennen nur bekannte Angriffe, und eine reine Port-Regel sieht den Funktionscode nicht."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3b"
+  ],
+  "q": "Anforderung: Mindestens 95 % der Antworten eines Gateways kommen in unter 100 ms. Im Lasttest wurden 200 Antworten gemessen, 188 davon unter 100 ms. Wie lautet die Bewertung?",
+  "options": [
+   "Erfüllt, Quote 94 %",
+   "Erfüllt, Quote 96 %",
+   "Nicht erfüllt, Quote 94 %",
+   "Nicht erfüllt, Quote 88 %"
+  ],
+  "a": "Nicht erfüllt, Quote 94 %",
+  "exp": "188 / 200 = 0,94, also 94 %. Gefordert sind mindestens 95 %, das entspräche 190 Antworten. Der Test ist nicht bestanden; man klärt, wann die 12 langsamen Antworten auftraten, etwa bei Lastspitzen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E2d"
+  ],
+  "q": "Für eine Steuerung ist ein RTO von 4 Stunden vereinbart. Der Wiederherstellungstest ergab: Ersatzgerät holen 1 h 30 min, Firmware und Projekt laden 1 h 50 min, Funktionsprüfung 45 min. Wie lautet das Ergebnis?",
+  "options": [
+   "Nicht eingehalten, 4 h 5 min",
+   "Eingehalten, 3 h 20 min",
+   "Eingehalten, 3 h 55 min",
+   "Nicht eingehalten, 4 h 25 min"
+  ],
+  "a": "Nicht eingehalten, 4 h 5 min",
+  "exp": "1 h 30 min + 1 h 50 min + 45 min = 90 + 110 + 45 = 245 min = 4 h 5 min. Das RTO (Recovery Time Objective, die längste erlaubte Zeit bis zum Wiederanlauf) von 4 h wird um 5 min überschritten. Die Funktionsprüfung zählt mit, denn erst danach läuft die Anlage wieder; Abhilfe schafft etwa ein Ersatzgerät vor Ort."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3d"
+  ],
+  "q": "Testprotokoll der Zellen-Firewall (Quelle > Ziel, Dienst, erwartet, Ergebnis): T1 HMI > SPS, TCP 102, erlaubt, erlaubt. T2 Büro-PC > SPS, TCP 102, gesperrt, erlaubt. T3 Engineering > SPS, TCP 102, erlaubt, erlaubt. T4 Büro-PC > HMI, TCP 3389, gesperrt, gesperrt. Welcher Befund folgt?",
+  "options": [
+   "T4 ist ein Fehler: Der Büro-PC muss das HMI per Fernzugriff erreichen dürfen",
+   "T2 ist ein Fehler: Der Büro-PC erreicht die SPS, die Regel muss berichtigt werden",
+   "Alle Tests bestanden, weil jede Verbindung ein Ergebnis geliefert hat",
+   "T1 und T3 sind Fehler, weil zwei Geräte dieselbe SPS erreichen"
+  ],
+  "a": "T2 ist ein Fehler: Der Büro-PC erreicht die SPS, die Regel muss berichtigt werden",
+  "exp": "Bestanden ist ein Test nur, wenn das Ergebnis der Erwartung entspricht. Bei T2 sollte die Verbindung gesperrt sein, kam aber durch; das ist ein Sicherheitsmangel, den man sofort behebt und mit einem Wiederholungstest belegt. T1, T3 und T4 verhalten sich wie erwartet."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3b"
+  ],
+  "q": "Ein Probebetrieb dauert 168 Stunden. Darin liegen 4 Stunden geplante Wartung, die laut Vertrag nicht zählen, und 1,6 Stunden Störung. Welche Verfügbarkeit ergibt sich (auf zwei Nachkommastellen)?",
+  "options": [
+   "99,05 %",
+   "99,02 %",
+   "96,67 %",
+   "97,62 %"
+  ],
+  "a": "99,02 %",
+  "exp": "Gezählt wird nur die vereinbarte Betriebszeit: 168 h − 4 h = 164 h. Davon lief die Anlage 164 h − 1,6 h = 162,4 h. 162,4 / 164 = 0,99024, also 99,02 %. Wer die Wartung als Ausfall mitzählt, kommt auf 96,67 %."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3d"
+  ],
+  "q": "Beim Umschalttest einer redundanten Steuerung wird die aktive CPU ausgeschaltet. Die Reserve übernimmt, der Prozess läuft ohne Unterbrechung weiter. Die Leitwarte erhält aber keine Meldung. Wie bewerten Sie den Test?",
+  "options": [
+   "Bestanden, weil der Prozess ohne Unterbrechung weiterlief",
+   "Bestanden, eine Meldung würde die Bediener nur unnötig stören",
+   "Nicht bewertbar, weil die Reserve erst einmal getestet wurde",
+   "Nicht bestanden: Der Verlust der Redundanz muss gemeldet werden"
+  ],
+  "a": "Nicht bestanden: Der Verlust der Redundanz muss gemeldet werden",
+  "exp": "Nach der Umschaltung läuft die Anlage ohne Reserve; fällt jetzt auch die zweite CPU aus, steht sie. Bleibt das unbemerkt, tauscht niemand die defekte CPU. Darum gehört zur Abnahme einer Redundanz immer auch die Meldung ihres Verlusts; ohne sie ist der Test nicht bestanden."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3g",
+   "E2d"
+  ],
+  "q": "Eine Industrie-Firewall vor einer Zelle hat einen Bypass, der bei Stromausfall oder Absturz der Firewall den Verkehr ungefiltert durchschaltet (fail-open). Was bedeutet das?",
+  "options": [
+   "Die Produktion läuft weiter, aber in dieser Zeit fehlt der Schutz der Zelle",
+   "Die Zelle ist dann vom Netz getrennt, die Produktion steht still",
+   "Der Schutz bleibt erhalten, weil die Regeln zusätzlich im Switch gespeichert sind",
+   "Nur die Protokollierung fällt aus, die Filterregeln wirken weiter"
+  ],
+  "a": "Die Produktion läuft weiter, aber in dieser Zeit fehlt der Schutz der Zelle",
+  "exp": "Fail-open bevorzugt die Verfügbarkeit: Fällt die Firewall aus, fließt der Verkehr weiter, aber ungeprüft. Fail-closed würde sperren und damit die Sicherheit bevorzugen, die Zelle wäre dann aber ohne Verbindung. Welche Variante passt, entscheidet die Risikobeurteilung; ein Bypass-Fall muss in jedem Fall sofort gemeldet werden."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_diagnose",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2e",
+   "E3c"
+  ],
+  "q": "Im Dauertest laufen 12 Lüfter. Drei fallen nach 6 000 h, 9 000 h und 11 000 h aus, die übrigen neun laufen bis zum Testende bei 12 000 h. Welche MTTF schätzen Sie (gesamte Laufzeit geteilt durch Ausfälle, auf ganze Stunden)?",
+  "options": [
+   "8 667 h",
+   "11 167 h",
+   "44 667 h",
+   "36 000 h"
+  ],
+  "a": "44 667 h",
+  "exp": "Gesamte Laufzeit: 6 000 + 9 000 + 11 000 + 9 × 12 000 = 134 000 h. Geteilt durch 3 Ausfälle ergibt 44 667 h. Wer nur die ausgefallenen Lüfter rechnet (8 667 h), unterschätzt die MTTF, weil die Laufzeit der heilen Lüfter fehlt."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E1d"
+  ],
+  "q": "Für den Historian einer Kläranlage werden 8 Platten zu je 10 TB als RAID 6 eingerichtet. Wie viel Speicher steht für Daten zur Verfügung?",
+  "options": [
+   "60 TB",
+   "70 TB",
+   "40 TB",
+   "80 TB"
+  ],
+  "a": "60 TB",
+  "exp": "RAID 6 legt zwei unabhängige Paritäten ab und verliert dafür die Kapazität von zwei Platten: (8 − 2) × 10 TB = 60 TB. Dafür verträgt der Verbund den Ausfall von zwei beliebigen Platten. 70 TB wären RAID 5, 40 TB RAID 10."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E3c"
+  ],
+  "q": "Ein Historian nutzt ein RAID 5 aus 5 Platten zu je 8 TB. Belegt sind 20 TB, jedes Jahr kommen 1,5 TB hinzu. Nach wie vielen Jahren ist der Verbund voll?",
+  "options": [
+   "Nach 13,3 Jahren",
+   "Nach 21,3 Jahren",
+   "Nach 8 Jahren",
+   "Nach 2,7 Jahren"
+  ],
+  "a": "Nach 8 Jahren",
+  "exp": "Nutzkapazität: (5 − 1) × 8 TB = 32 TB. Frei sind 32 TB − 20 TB = 12 TB. 12 TB / 1,5 TB pro Jahr = 8 Jahre. Wer mit 40 TB Rohkapazität rechnet, kommt fälschlich auf 13,3 Jahre; in der Praxis plant man außerdem eine Reserve ein."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d",
+   "E1d"
+  ],
+  "q": "Für ein Archiv sollen sechs gleiche Platten so verbunden werden, dass der Ausfall von zwei beliebigen Platten verkraftet wird und dabei möglichst viel Kapazität bleibt. Welches RAID wählen Sie?",
+  "options": [
+   "RAID 10",
+   "RAID 6",
+   "RAID 5",
+   "RAID 1"
+  ],
+  "a": "RAID 6",
+  "exp": "RAID 6 verträgt zwei beliebige Ausfälle und lässt bei sechs Platten vier Platten Nutzkapazität. RAID 10 verträgt zwei Ausfälle nur, wenn sie verschiedene Spiegelpaare treffen, RAID 5 nur einen. Ein RAID 1 über alle sechs Platten wäre zwar sehr sicher, böte aber nur die Kapazität einer Platte."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E2d"
+  ],
+  "q": "Im RAID 5 eines Historians fällt eine 12-TB-Platte aus. Der Controller baut mit 150 MB/s auf die Ersatzplatte neu auf. Wie lange dauert der Rebuild mindestens (1 TB = 10^12 Byte, 1 MB = 10^6 Byte, auf eine Nachkommastelle)?",
+  "options": [
+   "2,2 Stunden",
+   "80,0 Stunden",
+   "24,4 Stunden",
+   "22,2 Stunden"
+  ],
+  "a": "22,2 Stunden",
+  "exp": "12 × 10^12 Byte / (150 × 10^6 Byte/s) = 80 000 s. 80 000 s / 3 600 s/h = 22,2 h. So lange läuft das RAID 5 ohne Schutz gegen einen zweiten Ausfall; unter Last dauert es meist noch länger."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E1f"
+  ],
+  "q": "Ein Messwert erreicht die Leitwarte über zwei parallele Funkstrecken (je 98 %, eine genügt) und danach über einen Server (99,5 %). Welche Verfügbarkeit hat die ganze Kette (auf zwei Nachkommastellen)?",
+  "options": [
+   "99,46 %",
+   "97,51 %",
+   "99,50 %",
+   "98,00 %"
+  ],
+  "a": "99,46 %",
+  "exp": "Parallel: 1 − 0,02 × 0,02 = 0,9996. In Reihe mit dem Server: 0,9996 × 0,995 = 0,99460, also 99,46 %. Wer eine Funkstrecke allein rechnet, kommt auf 0,98 × 0,995 = 97,51 %; der Server ist jetzt das schwächste Glied."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Drei Komponenten mit je 99,9 % Verfügbarkeit hängen in Reihe. Wie viele Stunden Ausfall pro Jahr (8 760 h) sind für die ganze Kette zu erwarten (auf eine Nachkommastelle)?",
+  "options": [
+   "8,8 h",
+   "26,3 h",
+   "2,6 h",
+   "17,5 h"
+  ],
+  "a": "26,3 h",
+  "exp": "Gesamtverfügbarkeit: 0,999 × 0,999 × 0,999 = 0,997003. Nicht verfügbar sind 0,002997 × 8 760 h = 26,25 h, gerundet 26,3 h. Das ist etwa dreimal so viel wie bei einer einzelnen Komponente (8,8 h)."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3c",
+   "E1f"
+  ],
+  "q": "Ein Gateway wurde 4 380 Stunden beobachtet. Es fiel 5-mal aus, die Reparaturen dauerten zusammen 20 Stunden. Wie groß ist die MTBF (fehlerfreie Laufzeit, also Beobachtungszeit ohne Reparaturzeit, geteilt durch Zahl der Ausfälle)?",
+  "options": [
+   "876 h",
+   "4 h",
+   "872 h",
+   "880 h"
+  ],
+  "a": "872 h",
+  "exp": "Betriebszeit = 4 380 h − 20 h = 4 360 h. MTBF = 4 360 h / 5 = 872 h, MTTR = 20 h / 5 = 4 h. Daraus folgt die Verfügbarkeit 872 / (872 + 4) = 99,54 %. Wer die Reparaturzeit nicht abzieht, kommt auf 876 h."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3c",
+   "E3h"
+  ],
+  "q": "Im Schaltschrank einer Anlage lag die Innentemperatur dauernd bei 50 °C. Nach Einbau eines Kühlgeräts liegt sie bei 35 °C. Welche Kenngröße der Elektronik verbessert sich dadurch vor allem?",
+  "options": [
+   "Die MTTR, weil Techniker im gekühlten Schrank deutlich schneller arbeiten können",
+   "Die Auslastung der CPU, weil sie weniger takten muss",
+   "Die Datenrate der Feldbusse, weil die Leitungen kühler sind",
+   "Die MTBF, weil Bauteile bei niedrigerer Temperatur seltener ausfallen"
+  ],
+  "a": "Die MTBF, weil Bauteile bei niedrigerer Temperatur seltener ausfallen",
+  "exp": "Die Ausfallrate elektronischer Bauteile steigt mit der Temperatur deutlich an; als Faustregel halbiert sich die Lebensdauer von Elektrolytkondensatoren je 10 K mehr. Eine kühlere Umgebung verlängert also die mittlere Zeit zwischen Ausfällen (MTBF). Die Reparaturzeit (MTTR) ändert sich dadurch kaum."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E2c"
+  ],
+  "q": "Ein Historian speichert 2 000 Messwerte pro Sekunde zu je 16 Byte, rund um die Uhr an 365 Tagen. Wie viel Speicher braucht ein Jahr in TiB (1 TiB = 2^40 Byte, auf zwei Nachkommastellen)?",
+  "options": [
+   "0,92 TiB",
+   "1,01 TiB",
+   "0,08 TiB",
+   "9,18 TiB"
+  ],
+  "a": "0,92 TiB",
+  "exp": "2 000 × 16 Byte = 32 000 Byte/s. Pro Jahr: 32 000 × 86 400 × 365 = 1 009 152 000 000 Byte, also rund 1,01 TB dezimal. Geteilt durch 2^40 = 1 099 511 627 776 ergibt 0,92 TiB. Die 1,01 wären die dezimale Angabe in TB, nicht in TiB."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c",
+   "E3a"
+  ],
+  "q": "Python: def nutz(level, n, g): return {1: g, 5: (n - 1) * g, 6: (n - 2) * g, 10: n // 2 * g}[level]; print(nutz(6, 6, 8), nutz(10, 6, 8)). Was wird ausgegeben?",
+  "options": [
+   "32 24",
+   "40 24",
+   "32 48",
+   "24 32"
+  ],
+  "a": "32 24",
+  "exp": "nutz(6, 6, 8) rechnet (6 − 2) × 8 = 32, also ein RAID 6 aus 6 Platten zu 8 TB. nutz(10, 6, 8) rechnet 6 // 2 × 8 = 3 × 8 = 24 für RAID 10. print gibt beide Werte durch ein Leerzeichen getrennt aus: 32 24."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1f",
+   "E1d"
+  ],
+  "q": "Eine Linie läuft 6 000 Stunden im Jahr, ein Stillstand kostet 2 500 Euro pro Stunde. Durch Redundanz steigt die Verfügbarkeit von 99,5 % auf 99,9 %. Wie viel Stillstandskosten spart das pro Jahr?",
+  "options": [
+   "75 000 Euro",
+   "15 000 Euro",
+   "60 000 Euro",
+   "24 000 Euro"
+  ],
+  "a": "60 000 Euro",
+  "exp": "Ausfall vorher: 0,5 % × 6 000 h = 30 h, nachher: 0,1 % × 6 000 h = 6 h. Ersparnis 24 h × 2 500 Euro = 60 000 Euro pro Jahr. Diesen Betrag stellt man den Kosten der Redundanz gegenüber."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_betrieb",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a",
+   "E1f"
+  ],
+  "q": "Eine Messkette aus fünf gleichen Komponenten in Reihe soll zusammen mindestens 99 % Verfügbarkeit erreichen. Welche Verfügbarkeit braucht jede Komponente mindestens (auf zwei Nachkommastellen)?",
+  "options": [
+   "99,00 %",
+   "99,50 %",
+   "99,95 %",
+   "99,80 %"
+  ],
+  "a": "99,80 %",
+  "exp": "In Reihe gilt: Gesamtverfügbarkeit = A^5. Also A = 0,99^(1/5) = 0,99799, gerundet 99,80 %. Jede Komponente braucht deutlich mehr als die 99 % der ganzen Kette; mit 99,00 % je Glied käme die Kette nur auf 0,99^5 = 95,10 %."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1e"
+  ],
+  "q": "Ein Kunde fragt, wofür sich eine Blockchain in seinem Umfeld eignet. Welcher Anwendungsfall passt am besten?",
+  "options": [
+   "Sekundenwerte der eigenen Maschinen, die nur ein einziges Werk intern auswertet",
+   "Herkunftsnachweise für Bauteile, die mehrere Firmen ohne Zentrale führen",
+   "Stellbefehle an Servoantriebe, die im Takt von 2 ms ankommen müssen",
+   "Bilder der Prüfkameras, die je Stück einige Megabyte groß sind"
+  ],
+  "a": "Herkunftsnachweise für Bauteile, die mehrere Firmen ohne Zentrale führen",
+  "exp": "Eine Blockchain lohnt sich, wenn mehrere Partner dieselben Einträge fälschungssicher teilen müssen, sich aber nicht auf eine gemeinsame Zentrale einigen wollen. Für interne Daten eines Werks genügt eine Datenbank. Für schnelle Steuerbefehle ist sie zu langsam, für große Dateien zu teuer; dort speichert man höchstens einen Hashwert."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Jemand hat in Block 120 einer Kette mit 150 Blöcken einen Prüfwert geändert, ohne andere Blöcke anzupassen. Woran erkennt die Prüfsoftware das?",
+  "options": [
+   "Block 150 trägt plötzlich einen anderen Zeitstempel als vorher",
+   "Block 119 verweist auf einen Hashwert, den es nicht mehr gibt",
+   "Der in Block 121 gespeicherte Vorgänger-Hash passt nicht zu Block 120",
+   "Die Kette zählt nach der Änderung 151 statt der bisherigen 150 Blöcke"
+  ],
+  "a": "Der in Block 121 gespeicherte Vorgänger-Hash passt nicht zu Block 120",
+  "exp": "Jeder Block enthält den Hashwert seines Vorgängers. Nach der Änderung ergibt Block 120 einen neuen Hashwert, der nicht mehr zu dem in Block 121 eingetragenen Wert passt. Block 119 ist nicht betroffen, weil er nur auf seinen eigenen Vorgänger verweist."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "In einer Konsortium-Blockchain sollen bei jeder Wartung auch Name und Personalnummer des Technikers stehen. Was ist mit Blick auf die DSGVO die bessere Lösung?",
+  "options": [
+   "Personendaten verschlüsselt in die Kette schreiben und den Schlüssel nie weitergeben",
+   "Personendaten in eine löschbare Datenbank, in der Kette steht nur ein Prüfwert",
+   "Personendaten in die Kette schreiben und beim Austritt den betroffenen Block löschen",
+   "Personendaten in der Kette speichern, weil Wartungsdaten nie personenbezogen sind"
+  ],
+  "a": "Personendaten in eine löschbare Datenbank, in der Kette steht nur ein Prüfwert",
+  "exp": "Einträge in einer Blockchain lassen sich praktisch nicht löschen, die DSGVO verlangt aber die Löschung, wenn der Zweck entfällt. Darum speichert man personenbezogene Daten außerhalb der Kette (off-chain) und trägt nur einen Verweis oder Prüfwert ein. Wird der Datensatz gelöscht, bleibt in der Kette nur ein Wert ohne lesbaren Bezug zur Person."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1f"
+  ],
+  "q": "Ein Werk trägt für jedes Prüfprotokoll nur dessen SHA-256-Hashwert (32 Byte) in eine Blockchain ein. Täglich entstehen 4 800 Protokolle. Wie viele Megabyte Hashwerte kommen in 365 Tagen zusammen (1 MB = 10^6 Byte, auf zwei Nachkommastellen)?",
+  "options": [
+   "53,47 MB",
+   "56,06 MB",
+   "448,51 MB",
+   "0,15 MB"
+  ],
+  "a": "56,06 MB",
+  "exp": "Je Tag sind es 4 800 · 32 Byte = 153 600 Byte. In 365 Tagen ergibt das 153 600 · 365 = 56 064 000 Byte = 56,06 MB. Die Protokolle selbst bleiben außerhalb der Kette; der Hashwert genügt, um später jede Änderung zu erkennen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c"
+  ],
+  "q": "Ein Berater schlägt vor, die Stellbefehle der Steuerung an die Antriebe künftig über eine Blockchain zu senden, damit sie fälschungssicher sind. Wie bewerten Sie das?",
+  "options": [
+   "Geeignet, weil eine Blockchain Befehle schneller verteilt als ein Feldbus",
+   "Geeignet, weil eine Blockchain zusätzlich die Echtzeit der Befehle sichert",
+   "Ungeeignet, weil eine Blockchain grundsätzlich keine Zahlenwerte speichern kann",
+   "Ungeeignet, weil das Bestätigen eines Blocks viel länger als ein Zyklus dauert"
+  ],
+  "a": "Ungeeignet, weil das Bestätigen eines Blocks viel länger als ein Zyklus dauert",
+  "exp": "Bis sich die Teilnehmer auf einen neuen Block geeinigt haben, vergehen je nach Verfahren Sekunden bis Minuten. Ein Antrieb braucht seine Befehle aber im Millisekundentakt und mit fester Zeit. Die Echtheit solcher Befehle sichert man mit Netztrennung, Zonen und, wo das Protokoll es kann, mit gesicherten Telegrammen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c"
+  ],
+  "q": "Fünf Firmen einer Lieferkette betreiben gemeinsam eine zugangsbeschränkte Blockchain. Warum verzichten sie auf Proof of Work?",
+  "options": [
+   "Proof of Work funktioniert erst ab tausend Teilnehmern im Netz",
+   "Proof of Work verhindert, dass Blöcke über Hashwerte verkettet werden",
+   "Die Teilnehmer sind bekannt, eine Abstimmung unter ihnen spart viel Energie",
+   "Ohne Proof of Work lassen sich die Einträge von außen gar nicht lesen"
+  ],
+  "a": "Die Teilnehmer sind bekannt, eine Abstimmung unter ihnen spart viel Energie",
+  "exp": "Proof of Work schützt offene Netze mit unbekannten Teilnehmern, indem es das Erzeugen eines Blocks teuer macht; das kostet viel Rechenleistung und Strom. In einem Konsortium sind alle Knoten zugelassen und bekannt. Dort reichen Verfahren, bei denen die Knoten über den nächsten Block abstimmen; sie sind schneller und sparsamer."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_cps",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Für einen Druckbehälter liegt ein Prüfprotokoll als PDF vor; in der Blockchain der Prüfstelle steht dazu nur dessen SHA-256-Wert. Wie weisen Sie nach, dass das PDF seit dem Eintrag unverändert ist?",
+  "options": [
+   "Das PDF aus dem Hashwert in der Kette wiederherstellen und vergleichen",
+   "Das Erstelldatum in den PDF-Eigenschaften mit dem Blockdatum vergleichen",
+   "Die Dateigröße des PDF mit der Länge des Hashwerts in der Blockchain vergleichen",
+   "Den SHA-256-Wert der vorliegenden Datei bilden und mit dem Eintrag vergleichen"
+  ],
+  "a": "Den SHA-256-Wert der vorliegenden Datei bilden und mit dem Eintrag vergleichen",
+  "exp": "Ein Hashwert ist eine Einwegfunktion: Aus ihm lässt sich die Datei nicht zurückgewinnen. Man bildet den Hashwert der vorliegenden Datei neu; stimmt er mit dem Eintrag überein, ist die Datei bitgenau dieselbe. Schon ein geändertes Zeichen ergäbe einen völlig anderen Wert."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Ein Betriebszähler ist als REAL (32 Bit) angelegt und wird in jedem Zyklus um 1.0 erhöht. Ab welchem Wert ändert er sich nicht mehr?",
+  "options": [
+   "32 767",
+   "16 777 216",
+   "2 147 483 647",
+   "4 294 967 295"
+  ],
+  "a": "16 777 216",
+  "exp": "REAL hat 23 gespeicherte Mantissenbits plus ein verdecktes führendes Bit, also 24 Bit Genauigkeit. Ganze Zahlen sind damit nur bis 2^24 = 16 777 216 lückenlos darstellbar; 16 777 216 + 1 wird wieder auf 16 777 216 gerundet. Zähler legt man darum als Ganzzahl an, etwa als UDINT oder LINT."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Eine Steuerung puffert einen Tag lang jede Sekunde einen Messwert als INT. Wie viel Speicher belegt der Puffer (1 KiB = 1 024 Byte, auf zwei Nachkommastellen)?",
+  "options": [
+   "84,38 KiB",
+   "168,75 KiB",
+   "172,80 KiB",
+   "337,50 KiB"
+  ],
+  "a": "168,75 KiB",
+  "exp": "Ein Tag hat 86 400 Sekunden, INT belegt 2 Byte: 86 400 · 2 = 172 800 Byte. 172 800 / 1 024 = 168,75 KiB. 172,80 entstünde, wenn man durch 1 000 statt durch 1 024 teilt."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Drehzahl von 0 bis 50 000 1/min soll als Ganzzahl mit möglichst wenig Speicher abgelegt werden. Welcher Datentyp nach IEC 61131-3 passt?",
+  "options": [
+   "INT",
+   "USINT",
+   "UINT",
+   "DINT"
+  ],
+  "a": "UINT",
+  "exp": "UINT reicht mit 16 Bit von 0 bis 65 535 und braucht 2 Byte. INT endet schon bei 32 767, USINT bei 255. DINT würde passen, belegt aber 4 Byte."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Welche Angabe zu einem Datentyp nach IEC 61131-3 ist richtig?",
+  "options": [
+   "SINT: 1 Byte, 0 bis 255",
+   "USINT: 1 Byte, 0 bis 255",
+   "UINT: 2 Byte, -32 768 bis 32 767",
+   "INT: 4 Byte, -32 768 bis 32 767"
+  ],
+  "a": "USINT: 1 Byte, 0 bis 255",
+  "exp": "USINT ist eine vorzeichenlose 8-Bit-Zahl: 2^8 = 256 Werte von 0 bis 255. SINT hat ebenfalls 8 Bit, reicht aber von -128 bis 127. UINT ist vorzeichenlos (0 bis 65 535). INT reicht zwar von -32 768 bis 32 767, belegt dafür aber 16 Bit, also 2 Byte."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Ein Datenlogger zeichnet 32 Kanäle als REAL mit je 10 Werten pro Sekunde auf. Wie viel Speicher fällt in einer Schicht von 8 Stunden an (1 MiB = 1 048 576 Byte, auf zwei Nachkommastellen)?",
+  "options": [
+   "36,86 MiB",
+   "70,31 MiB",
+   "4,39 MiB",
+   "35,16 MiB"
+  ],
+  "a": "35,16 MiB",
+  "exp": "Je Sekunde: 32 · 10 · 4 Byte = 1 280 Byte. 8 Stunden haben 28 800 Sekunden: 1 280 · 28 800 = 36 864 000 Byte. 36 864 000 / 1 048 576 = 35,16 MiB. 36,86 wäre der Wert in MB (10^6 Byte)."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Ergänzen Sie die Bedingung, damit groesster am Ende den höchsten Wert enthält: groesster = werte[0] (Zeilenwechsel) for w in werte: (Zeilenwechsel, eingerückt) if ___: (Zeilenwechsel, weiter eingerückt) groesster = w",
+  "options": [
+   "w < groesster",
+   "w > groesster",
+   "w > 0",
+   "w == groesster"
+  ],
+  "a": "w > groesster",
+  "exp": "Der bisher größte Wert wird nur ersetzt, wenn der aktuelle Wert w darüber liegt. Mit w < groesster fände man den kleinsten Wert. Mit w > 0 würde jeder positive Wert übernommen, am Ende stünde einfach der letzte positive Wert. Der Startwert werte[0] sorgt dafür, dass auch lauter negative Messwerte richtig behandelt werden."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Das Skript soll zählen, wie viele Messwerte über der Grenze liegen. Welche Zeile gehört in die Lücke? anzahl = 0 (Zeilenwechsel) for w in werte: (Zeilenwechsel, eingerückt) if w > grenze: (Zeilenwechsel, weiter eingerückt) ___",
+  "options": [
+   "anzahl = w",
+   "anzahl = anzahl + w",
+   "anzahl = anzahl + 1",
+   "grenze = grenze + 1"
+  ],
+  "a": "anzahl = anzahl + 1",
+  "exp": "Für jeden Wert über der Grenze wird der Zähler um 1 erhöht. Mit anzahl + w entstünde die Summe der Werte über der Grenze, mit anzahl = w nur der letzte passende Wert. Die Grenze selbst darf sich in der Schleife nicht ändern."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Das Skript soll die Änderung zwischen zwei aufeinanderfolgenden Messwerten berechnen: for i in range(___): (Zeilenwechsel, eingerückt) d = werte[i + 1] - werte[i]. Was gehört in die Lücke, damit kein Indexfehler auftritt?",
+  "options": [
+   "len(werte)",
+   "len(werte) + 1",
+   "1, len(werte)",
+   "len(werte) - 1"
+  ],
+  "a": "len(werte) - 1",
+  "exp": "Bei n Werten gibt es n - 1 Differenzen. range(len(werte) - 1) liefert i von 0 bis n - 2, sodass werte[i + 1] höchstens den letzten Index n - 1 erreicht. Mit range(len(werte)) oder range(1, len(werte)) würde im letzten Durchlauf werte[n] gelesen; das ergibt einen IndexError."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2b"
+  ],
+  "q": "Ein Gateway soll die Verbindung höchstens dreimal aufzubauen versuchen. Ergänzen Sie die Bedingung: versuche = 0 (Zeilenwechsel) while not verbunden() and ___: (Zeilenwechsel, eingerückt) verbinden() (Zeilenwechsel, eingerückt) versuche = versuche + 1",
+  "options": [
+   "versuche <= 3",
+   "versuche < 3",
+   "versuche > 3",
+   "versuche == 3"
+  ],
+  "a": "versuche < 3",
+  "exp": "Die Schleife läuft, solange keine Verbindung besteht und weniger als drei Versuche gemacht sind: bei versuche = 0, 1 und 2. Mit versuche <= 3 gäbe es vier Versuche. Mit > 3 oder == 3 würde die Schleife gar nicht starten, weil versuche anfangs 0 ist."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Aus der Liste werte sollen die fünf neuesten Messwerte (am Ende der Liste) gemittelt werden. Welcher Ausdruck gehört in die Lücke? letzte = ___ (Zeilenwechsel) print(sum(letzte) / len(letzte))",
+  "options": [
+   "werte[:5]",
+   "werte[-5:-1]",
+   "werte[-5]",
+   "werte[-5:]"
+  ],
+  "a": "werte[-5:]",
+  "exp": "werte[-5:] schneidet die letzten fünf Elemente bis zum Ende heraus. werte[:5] liefert die ersten fünf, werte[-5:-1] lässt den neuesten Wert weg. werte[-5] ist nur ein einzelner Wert; sum() darauf führt zu einem Fehler."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Pumpe soll unter 20 % Füllstand einschalten und erst über 80 % wieder ausschalten. Ergänzen Sie die Bedingung in ST: IF fuell < 20.0 THEN pumpe := TRUE; ELSIF ___ THEN pumpe := FALSE; END_IF;",
+  "options": [
+   "fuell >= 20.0",
+   "fuell > 80.0",
+   "fuell < 80.0",
+   "fuell > 20.0"
+  ],
+  "a": "fuell > 80.0",
+  "exp": "Zwischen 20 % und 80 % trifft keine Bedingung zu, die Pumpe behält ihren Zustand (Hysterese). Mit fuell >= 20.0 oder fuell > 20.0 würde sie gleich nach dem Überschreiten von 20 % wieder abschalten und ständig takten. fuell < 80.0 schaltet die Pumpe zwischen 20 und 80 % sofort ab, der Behälter würde nie voll."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was gibt Python aus? class Antrieb: (Zeilenwechsel, eingerückt) def typ(self): return \"Antrieb\" (Zeilenwechsel) class Servo(Antrieb): (Zeilenwechsel, eingerückt) def typ(self): return \"Servo\" (Zeilenwechsel) print([a.typ() for a in [Antrieb(), Servo(), Servo()]])",
+  "options": [
+   "['Antrieb', 'Antrieb', 'Antrieb']",
+   "['Antrieb', 'Servo', 'Servo']",
+   "['Servo', 'Servo', 'Servo']",
+   "['Antrieb', 'Servo', 'Antrieb']"
+  ],
+  "a": "['Antrieb', 'Servo', 'Servo']",
+  "exp": "Servo erbt von Antrieb und überschreibt die Methode typ. Für jedes Objekt läuft die Fassung seiner eigenen Klasse (Polymorphie). Das erste Objekt ist ein Antrieb, die beiden anderen sind Servos."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was gibt Python aus? class Sensor: (Zeilenwechsel, eingerückt) def __init__(self, wert): self.wert = wert (Zeilenwechsel, eingerückt) def einheit(self): return \"V\" (Zeilenwechsel, eingerückt) def anzeige(self): return f\"{self.wert} {self.einheit()}\" (Zeilenwechsel) class Drucksensor(Sensor): (Zeilenwechsel, eingerückt) def einheit(self): return \"bar\" (Zeilenwechsel) print(Drucksensor(4.2).anzeige())",
+  "options": [
+   "4.2 V",
+   "4.2 bar",
+   "Fehler: Drucksensor hat keine Methode anzeige",
+   "Fehler: Drucksensor hat keinen Konstruktor"
+  ],
+  "a": "4.2 bar",
+  "exp": "Drucksensor erbt __init__ und anzeige von Sensor und überschreibt nur einheit. In anzeige ruft self.einheit() die Methode des tatsächlichen Objekts auf, also die von Drucksensor. Darum steht bar statt V in der Ausgabe."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Was gibt Python aus? class Motor: (Zeilenwechsel, eingerückt) anzahl = 0 (Zeilenwechsel, eingerückt) def __init__(self): Motor.anzahl += 1 (Zeilenwechsel) m1 = Motor(); m2 = Motor(); m3 = Motor() (Zeilenwechsel) print(Motor.anzahl, m1.anzahl)",
+  "options": [
+   "3 1",
+   "3 3",
+   "1 1",
+   "3 0"
+  ],
+  "a": "3 3",
+  "exp": "anzahl ist ein Klassenattribut; es gibt es nur einmal für alle Motor-Objekte. Jeder Konstruktoraufruf erhöht Motor.anzahl um 1, nach drei Objekten steht dort 3. m1 hat kein eigenes Attribut anzahl, darum liest m1.anzahl ebenfalls das Klassenattribut."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1b"
+  ],
+  "q": "In der Planung steht: Eine Pumpe hat eine Nenndrehzahl und einen Störstatus, sie kann gestartet und quittiert werden. Welche Elemente werden in der Klasse Pumpe zu Attributen?",
+  "options": [
+   "starten und quittieren",
+   "nenndrehzahl und starten",
+   "nenndrehzahl und stoerstatus",
+   "stoerstatus und quittieren"
+  ],
+  "a": "nenndrehzahl und stoerstatus",
+  "exp": "Attribute beschreiben Eigenschaften und Zustand eines Objekts, hier Nenndrehzahl und Störstatus. Methoden beschreiben, was ein Objekt tun kann, hier starten und quittieren. In einem Klassendiagramm stehen beide in getrennten Bereichen der Klasse."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_steuerung",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1b"
+  ],
+  "q": "Die Klasse Linie verwaltet eine Liste von Objekten der Klasse Station; ohne ihre Linie gibt es im Programm keine Station. Welche Beziehung liegt vor?",
+  "options": [
+   "Vererbung: Station erbt alle Attribute der Klasse Linie",
+   "Vererbung: Linie erbt alle Methoden der Klasse Station",
+   "Komposition: die Linie besteht aus ihren Stationen",
+   "Überschreibung: Station ersetzt die Methoden der Linie"
+  ],
+  "a": "Komposition: die Linie besteht aus ihren Stationen",
+  "exp": "Eine Linie ist keine Station und eine Station keine Linie, Vererbung passt also nicht. Die Linie enthält Stationen (Hat-Beziehung); weil die Stationen ohne ihre Linie nicht bestehen, spricht man von Komposition. Gäbe es die Teile auch unabhängig, wäre es eine Aggregation."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Eine Logdatei von 2 GiB soll über eine Leitung mit 100 Mbit/s übertragen werden. Wie lange dauert das ohne Protokollverluste, auf ganze Sekunden gerundet?",
+  "options": [
+   "160 s",
+   "21 s",
+   "172 s",
+   "20 s"
+  ],
+  "a": "172 s",
+  "exp": "2 GiB = 2 · 1 073 741 824 Byte = 2 147 483 648 Byte = 17 179 869 184 Bit. Bei 100 000 000 bit/s dauert das 171,8 s, gerundet 172 s. Die Datenrate ist dezimal, die Dateigröße binär; beides muss in Bit umgerechnet werden."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Welche dieser Datenmengen ist die größte?",
+  "options": [
+   "1 050 MB",
+   "1 000 MiB",
+   "1 GiB",
+   "1 000 000 KiB"
+  ],
+  "a": "1 GiB",
+  "exp": "1 GiB = 1 073 741 824 Byte; 1 050 MB = 1 050 000 000 Byte; 1 000 MiB = 1 048 576 000 Byte; 1 000 000 KiB = 1 024 000 000 Byte. Der Vergleich gelingt nur, wenn man alles in Byte umrechnet."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "120 Sensoren senden jede Sekunde je 10 Datensätze zu 16 Byte. Wie groß ist die Datenmenge eines Tages in GiB, auf zwei Nachkommastellen?",
+  "options": [
+   "1,66 GiB",
+   "0,15 GiB",
+   "12,36 GiB",
+   "1,54 GiB"
+  ],
+  "a": "1,54 GiB",
+  "exp": "Je Sekunde: 120 · 10 · 16 Byte = 19 200 Byte. Am Tag: 19 200 · 86 400 = 1 658 880 000 Byte. 1 658 880 000 / 1 073 741 824 = 1,54 GiB. 1,66 wäre der Wert in GB (10^9 Byte)."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3a"
+  ],
+  "q": "Eine nächtliche Sicherung von 30 GiB soll über einen Uplink mit 50 Mbit/s zu einem Rechenzentrum laufen. Das Zeitfenster beträgt 2 Stunden. Was ergibt die Rechnung?",
+  "options": [
+   "Es reicht, die Übertragung dauert etwa 1,33 h",
+   "Es reicht, die Übertragung dauert etwa 1,43 h",
+   "Es reicht, die Übertragung dauert etwa 0,18 h",
+   "Es reicht nicht, die Übertragung dauert etwa 11,45 h"
+  ],
+  "a": "Es reicht, die Übertragung dauert etwa 1,43 h",
+  "exp": "30 GiB = 30 · 1 073 741 824 Byte = 32 212 254 720 Byte = 257 698 037 760 Bit. Bei 50 000 000 bit/s dauert das 5 154 s, das sind etwa 1,43 h. Das Fenster von 2 h reicht also, mit wenig Reserve für Protokollverluste. 1,33 h ergäbe sich mit 30 GB statt 30 GiB."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Ein Mikrocontroller hat laut Datenblatt 512 KiB Flash. Die neue Firmware ist 520 000 Byte groß. Was gilt?",
+  "options": [
+   "Sie passt nicht, denn 512 KiB sind 512 000 Byte",
+   "Sie passt, denn 512 KiB sind 524 288 Byte",
+   "Sie passt nicht, denn 512 KiB sind nur 4 194 304 Bit",
+   "Sie passt, denn 520 000 Byte sind genau 500 KiB"
+  ],
+  "a": "Sie passt, denn 512 KiB sind 524 288 Byte",
+  "exp": "512 KiB = 512 · 1 024 = 524 288 Byte. Die Firmware ist 4 288 Byte kleiner und passt. Wer 512 KiB mit 512 000 Byte gleichsetzt, hält sie fälschlich für zu groß. Ob zusätzlich Platz für Bootloader oder Konfiguration gebraucht wird, prüft man im Speicherplan."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Eine GigE-Kamera liefert Bilder mit 1 920 × 1 200 Pixeln in Mono8 (1 Byte je Pixel). Nutzbar sind 110 MB/s (1 MB = 10^6 Byte). Wie viele volle Bilder pro Sekunde schafft die Verbindung höchstens?",
+  "options": [
+   "48 Bilder",
+   "47 Bilder",
+   "15 Bilder",
+   "5 Bilder"
+  ],
+  "a": "47 Bilder",
+  "exp": "Ein Bild hat 1 920 · 1 200 = 2 304 000 Byte. 110 000 000 / 2 304 000 = 47,7, also höchstens 47 volle Bilder pro Sekunde. Aufrunden auf 48 wäre falsch, weil das 48. Bild nicht mehr ganz übertragen wird."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3c"
+  ],
+  "q": "Eine Farbkamera mit 1 280 × 1 024 Pixeln und 24 Bit Farbtiefe speichert 2 Bilder pro Sekunde unkomprimiert. Wie viel Speicher fällt in einer Schicht von 8 Stunden an (1 GB = 10^9 Byte, auf zwei Nachkommastellen)?",
+  "options": [
+   "75,50 GB",
+   "113,25 GB",
+   "226,49 GB",
+   "210,94 GB"
+  ],
+  "a": "226,49 GB",
+  "exp": "Ein Bild: 1 280 · 1 024 · 3 Byte = 3 932 160 Byte. 8 Stunden = 28 800 s, mit 2 Bildern je Sekunde 57 600 Bilder. 3 932 160 · 57 600 = 226 492 416 000 Byte = 226,49 GB. 210,94 wäre der Wert in GiB."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Rohbilddatei ohne Kopfdaten ist 3 145 728 Byte groß, das Bild hat 1 024 × 1 024 Pixel. Welche Farbtiefe hat es?",
+  "options": [
+   "8 Bit je Pixel",
+   "24 Bit je Pixel",
+   "3 Bit je Pixel",
+   "32 Bit je Pixel"
+  ],
+  "a": "24 Bit je Pixel",
+  "exp": "1 024 · 1 024 = 1 048 576 Pixel. 3 145 728 / 1 048 576 = 3 Byte je Pixel, das sind 24 Bit, etwa je 8 Bit für Rot, Grün und Blau. Mit 3 Bit je Pixel wäre die Datei nur ein Achtel so groß."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Für eine Prüfaufgabe gilt: Ein Fehler muss mindestens 4 Pixel breit abgebildet werden. Die Kamera hat 2 400 Pixel für ein Sichtfeld von 600 mm. Wie groß muss ein Fehler mindestens sein, damit er sicher erkannt wird?",
+  "options": [
+   "0,25 mm",
+   "0,75 mm",
+   "4,0 mm",
+   "1,0 mm"
+  ],
+  "a": "1,0 mm",
+  "exp": "Ein Pixel bildet 600 mm / 2 400 = 0,25 mm ab. Vier Pixel sind 4 · 0,25 mm = 1,0 mm. Kleinere Fehler braucht eine Kamera mit mehr Pixeln oder ein kleineres Sichtfeld."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_signale",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Eine Farbkamera wird vom Pixelformat RGB8 (3 Byte je Pixel) auf das Rohformat BayerRG8 (1 Byte je Pixel) umgestellt; die Farben berechnet danach der PC. Wie ändert sich die Datenmenge je Bild?",
+  "options": [
+   "Sie sinkt auf die Hälfte",
+   "Sie bleibt gleich",
+   "Sie sinkt auf ein Drittel",
+   "Sie steigt auf das Dreifache"
+  ],
+  "a": "Sie sinkt auf ein Drittel",
+  "exp": "Im Bayer-Format liefert jedes Pixel nur einen Farbwert (Rot, Grün oder Blau) mit 8 Bit. Die fehlenden Farben rechnet erst der PC aus den Nachbarpixeln (Demosaicing). Statt 3 Byte wird 1 Byte je Pixel übertragen, die Datenmenge sinkt auf ein Drittel; so passen mehr Bilder pro Sekunde über die Leitung."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Sollwert 50,0 mm, Toleranzband ±2 %, die Grenzen gehören zum Band. Gemessen werden 49,2 / 51,3 / 50,8 / 48,9 / 50,0 / 51,0 mm. Wie viele Werte liegen außerhalb?",
+  "options": [
+   "1 Wert",
+   "2 Werte",
+   "3 Werte",
+   "4 Werte"
+  ],
+  "a": "2 Werte",
+  "exp": "2 % von 50,0 mm sind 1,0 mm, das Band reicht von 49,0 bis 51,0 mm. Außerhalb liegen 51,3 und 48,9 mm. 51,0 mm liegt genau auf der Grenze und gehört laut Vorgabe noch zum Band."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Ein Drucktransmitter 0 bis 25 bar hat eine Messabweichung von ±0,4 % vom Endwert. Er zeigt 5,00 bar. In welchem Bereich liegt der wahre Druck?",
+  "options": [
+   "4,98 bis 5,02 bar",
+   "4,60 bis 5,40 bar",
+   "4,90 bis 5,10 bar",
+   "4,75 bis 5,25 bar"
+  ],
+  "a": "4,90 bis 5,10 bar",
+  "exp": "Die Abweichung bezieht sich auf den Endwert: 0,4 % von 25 bar = 0,1 bar. Der wahre Wert liegt also zwischen 4,90 und 5,10 bar. 4,98 bis 5,02 bar ergäbe sich nur bei ±0,4 % vom Messwert."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3d"
+  ],
+  "q": "Eine Welle darf 10,00 mm ±0,05 mm messen. Das Prüfmittel hat eine Messunsicherheit von ±0,02 mm, gemessen werden 10,04 mm. Was folgt, wenn die Messunsicherheit zu Lasten dessen geht, der die Einhaltung nachweisen will (ISO 14253-1)?",
+  "options": [
+   "Das Teil ist in Ordnung, weil 10,04 mm unter dem Höchstmaß 10,05 mm liegt",
+   "Das Teil ist sicher Ausschuss, weil 10,04 + 0,02 mm über 10,05 mm liegt",
+   "Die Einhaltung ist so nicht belegt, sicher gut wären 9,97 bis 10,03 mm",
+   "Das Teil ist in Ordnung, weil sich die Toleranz um 0,02 mm erweitert"
+  ],
+  "a": "Die Einhaltung ist so nicht belegt, sicher gut wären 9,97 bis 10,03 mm",
+  "exp": "Wer die Einhaltung nachweist, muss die Toleranz um die Messunsicherheit verkleinern: 10,00 ± (0,05 - 0,02) mm, also 9,97 bis 10,03 mm. 10,04 mm liegt im Unsicherheitsbereich; der wahre Wert kann zwischen 10,02 und 10,06 mm liegen. Weder gut noch schlecht ist damit sicher belegt; man misst mit einem genaueren Prüfmittel nach."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Ein Prüfskript markiert Füllgewichte außerhalb von 500 g ±1,5 %: soll = 500; tol = soll * 0.015 (Zeilenwechsel) werte = [492, 508, 507, 493, 500] (Zeilenwechsel) print(sum(1 for w in werte if abs(w - soll) > tol)). Was gibt es aus?",
+  "options": [
+   "4",
+   "0",
+   "2",
+   "3"
+  ],
+  "a": "2",
+  "exp": "Die Toleranz beträgt 500 · 0,015 = 7,5 g. Die Abweichungen sind 8, 8, 7, 7 und 0 g. Nur 492 und 508 liegen mit 8 g darüber, das Skript gibt 2 aus."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dv_sensorik",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2c"
+  ],
+  "q": "Der Messwiderstand eines 4-20-mA-Eingangs hat 250 Ω ±0,1 %. Welche Spannung kann bei genau 20 mA höchstens an ihm abfallen?",
+  "options": [
+   "5,000 V",
+   "5,050 V",
+   "5,250 V",
+   "5,005 V"
+  ],
+  "a": "5,005 V",
+  "exp": "Der größte Widerstand ist 250 Ω · 1,001 = 250,25 Ω. Bei 20 mA fallen daran 250,25 Ω · 0,020 A = 5,005 V ab. Der Eingang muss also etwas mehr als 5 V verarbeiten können, sonst fehlt am oberen Ende ein Stück des Messbereichs."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3e"
+  ],
+  "q": "An einem 802.1X-Port im Multi-Host-Modus (Bezeichnung wie bei vielen Switch-Herstellern) hängt ein kleiner Switch. Ein Techniker steckt dort ein fremdes Notebook an, während die angemeldete Steuerung läuft. Was passiert?",
+  "options": [
+   "Das Notebook muss sich per 802.1X selbst anmelden, sonst bleibt es gesperrt",
+   "Der Port sperrt sofort alle Geräte, weil eine zweite MAC-Adresse auftaucht",
+   "Das Notebook erhält ohne eigene Anmeldung über den Port Zugang zum Netz",
+   "Das Notebook landet von selbst im Gast-VLAN, die Steuerung bleibt im Netz"
+  ],
+  "a": "Das Notebook erhält ohne eigene Anmeldung über den Port Zugang zum Netz",
+  "exp": "Im Multi-Host-Modus genügt eine einzige erfolgreiche Anmeldung, danach ist der Port für alle Geräte dahinter offen. Das Notebook kommt also ohne eigene Prüfung ins Netz. Wo mehrere Geräte an einem Port hängen, nimmt man darum einen Modus wie Multi-Auth, in dem sich jedes Gerät einzeln anmelden muss; der Switch unterscheidet die Geräte dabei über ihre MAC-Adresse."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2d"
+  ],
+  "q": "In einer Halle dürfen Steuerungen an 802.1X-Ports nicht vom Netz fallen, wenn kein RADIUS-Server erreichbar ist. Welche Port-Einstellung hilft zusätzlich zu einem zweiten Server?",
+  "options": [
+   "Ein Gast-VLAN für Geräte, die gar kein 802.1X sprechen",
+   "Ein kritisches VLAN, das bei unerreichbarem Server greift",
+   "Eine kürzere Neuanmeldung, damit Geräte öfter nachfragen",
+   "Ein Auth-Fail-VLAN für Geräte mit falschen Anmeldedaten"
+  ],
+  "a": "Ein kritisches VLAN, das bei unerreichbarem Server greift",
+  "exp": "Ein kritisches VLAN (Critical Authentication) wird nur aktiv, wenn der Switch keinen RADIUS-Server erreicht. Die Geräte bleiben dann in einem festgelegten, eingeschränkten Netz arbeitsfähig. Das Gast-VLAN gilt für Geräte ohne 802.1X, das Auth-Fail-VLAN für abgelehnte Anmeldungen; beide helfen bei einem Serverausfall nicht."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E3b"
+  ],
+  "q": "Ein Port prüft zuerst 802.1X und erst nach mehreren unbeantworteten Anfragen MAC Authentication Bypass (MAB). Eine Steuerung ohne 802.1X bekommt so erst nach etwa 90 s Zugang und bricht ihren Netzstart vorher mit Fehler ab. Was ändern Sie?",
+  "options": [
+   "802.1X am ganzen Switch abschalten, damit die Steuerung sofort Zugang bekommt",
+   "Die Wartezeit bis zum Wechsel auf MAB verkürzen oder MAB zuerst prüfen",
+   "Die Steuerung ins Gast-VLAN legen, weil sie kein 802.1X beherrscht",
+   "Die Neuanmeldung auf 8 Stunden stellen, damit der Port seltener prüft"
+  ],
+  "a": "Die Wartezeit bis zum Wechsel auf MAB verkürzen oder MAB zuerst prüfen",
+  "exp": "Der Switch sendet zuerst EAP-Anfragen und wartet nach jeder auf eine Antwort; erst wenn alle ausbleiben, versucht er MAB. Mit den Grundeinstellungen mancher Hersteller dauert das rund 90 Sekunden. Verkürzt man diese Wartezeit oder lässt den Port bei solchen Geräten zuerst MAB versuchen, kommt die Steuerung rechtzeitig ins Netz, und die Zugangskontrolle bleibt erhalten."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Eine Halle erhält das Netz 10.40.0.0/22. Daraus sollen vier gleich große Netze für Steuerung, Visualisierung, Kameras und Management entstehen, in dieser Reihenfolge. Welches Netz bekommen die Kameras?",
+  "options": [
+   "10.40.3.0/24",
+   "10.40.0.128/26",
+   "10.40.2.0/24",
+   "10.40.2.0/23"
+  ],
+  "a": "10.40.2.0/24",
+  "exp": "Ein /22 umfasst 1 024 Adressen, vier gleich große Teile sind vier /24: 10.40.0.0, 10.40.1.0, 10.40.2.0 und 10.40.3.0. Das dritte Netz für die Kameras ist 10.40.2.0/24. Ein /23 wäre halb so groß wie das ganze Netz."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1c"
+  ],
+  "q": "Laut Netzplan liegen Visualisierung und Steuerungen in getrennten VLANs, die Visualisierung muss die Steuerungen aber lesen. Wie planen Sie die Verbindung?",
+  "options": [
+   "Beide VLANs am Switch zu einem gemeinsamen VLAN zusammenlegen",
+   "Jedes Bediengerät mit einer zweiten Netzkarte ins Steuerungs-VLAN stecken",
+   "Über eine Firewall mit Regeln nur für die benötigten Protokolle und Ziele",
+   "Die Steuerungen als Trunk-Ports zusätzlich ins Visualisierungs-VLAN legen"
+  ],
+  "a": "Über eine Firewall mit Regeln nur für die benötigten Protokolle und Ziele",
+  "exp": "Getrennte VLANs sollen verhindern, dass jedes Gerät jedes andere erreicht. Die nötige Verbindung läuft deshalb über eine Firewall oder einen Router mit Filterregeln, die nur die benötigten Protokolle und Ziele freigeben. Ein gemeinsames VLAN oder eine zweite Netzkarte im Steuerungsnetz würden die Trennung umgehen."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E2f"
+  ],
+  "q": "Für die Übergabe eines neuen Hallenswitches erstellen Sie eine Portbelegungsliste. Welche Angaben gehören hinein?",
+  "options": [
+   "Port, angeschlossenes Gerät, VLAN, Betriebsart und Kabelnummer",
+   "Port, Seriennummer des Switches, Kaufpreis und Lieferant",
+   "Port, Passwort des Switches, Firmwarestand und Garantie",
+   "Port, Störungen des letzten Monats und deren Uhrzeit"
+  ],
+  "a": "Port, angeschlossenes Gerät, VLAN, Betriebsart und Kabelnummer",
+  "exp": "Die Portbelegung zeigt, was an jedem Port hängt und wie er eingestellt ist: Gerät, VLAN, Betriebsart (Access oder Trunk) und die Kabel- oder Dosennummer. So findet man bei einer Störung schnell das richtige Kabel. Passwörter gehören nie in diese Liste, Kaufdaten in die Inventarliste."
+ },
+ {
+  "cat": "netzwerk",
+  "thema": "dv_netze",
+  "fachrichtung": "dv",
+  "rahmenplan": [
+   "E1d"
+  ],
+  "q": "Über den Uplink einer Halle laufen 12 Kameras mit je 6 Mbit/s, 30 Steuerungen mit je 2 Mbit/s und eine Datensicherung mit 500 Mbit/s. Geplant wird mit 50 % Reserve auf die Summe. Reicht ein Uplink mit 1 Gbit/s?",
+  "options": [
+   "Ja, benötigt werden 632 Mbit/s",
+   "Ja, benötigt werden 948 Mbit/s",
+   "Nein, benötigt werden 1 264 Mbit/s",
+   "Nein, benötigt werden 1 422 Mbit/s"
+  ],
+  "a": "Ja, benötigt werden 948 Mbit/s",
+  "exp": "Summe: 12 · 6 + 30 · 2 + 500 = 72 + 60 + 500 = 632 Mbit/s. Mit 50 % Reserve: 632 · 1,5 = 948 Mbit/s. Das liegt unter 1 000 Mbit/s, reicht also knapp; legt man die Sicherung in die Nacht, bleibt mehr Luft."
  }
 ]
