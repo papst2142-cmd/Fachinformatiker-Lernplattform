@@ -95345,5 +95345,1035 @@
    "Bänder mit doppelter Kapazität für Langzeitarchive",
    "Bänder, die nach dem Beschreiben nicht mehr geändert werden können"
   ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Welche Konnektoren dürfen in einer eEPK mehrere Ereignisse vor einer Funktion zusammenführen?",
+  "a": "Alle drei: UND, ODER und XOR",
+  "a_full": "Die Regel „Ereignisse entscheiden nicht“ betrifft nur Verzweigungen nach einem Ereignis. Beim Zusammenführen vor einer Funktion sagt der Konnektor nur, welche Ereignisse eingetreten sein müssen: alle (UND), mindestens eines (ODER) oder genau eines (XOR). Darum sind hier alle drei zulässig.",
+  "options": [
+   "Alle drei: UND, ODER und XOR",
+   "Nur UND, weil Ereignisse nicht entscheiden",
+   "Nur UND und XOR",
+   "Nur ODER und XOR"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "In einer eEPK-Schleife folgt auf die Funktion „Angebot überarbeiten“ der Rücksprung zur Funktion „Angebot prüfen“. Was muss direkt nach „Angebot überarbeiten“ stehen?",
+  "a": "Ein Ereignis wie „Angebot ist überarbeitet“",
+  "a_full": "In der eEPK wechseln sich Ereignis und Funktion immer ab, auch über Konnektoren und Rücksprünge hinweg. Zwischen „Angebot überarbeiten“ und „Angebot prüfen“ muss darum ein Ereignis stehen, das den erreichten Zustand beschreibt. Erst danach führt der Rücksprung in den XOR-Join vor der Prüffunktion.",
+  "options": [
+   "Ein Ereignis wie „Angebot ist überarbeitet“",
+   "Direkt die Prüffunktion ohne Zwischenschritt",
+   "Ein UND-Konnektor zur Prüffunktion",
+   "Eine Organisationseinheit als Abschluss"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Wie viele Kontrollfluss-Kanten dürfen in einer eEPK ohne Konnektor in eine Funktion hinein- und herausführen?",
+  "a": "Je genau eine eingehende und eine ausgehende",
+  "a_full": "Funktionen und Ereignisse haben im Kontrollfluss je genau eine eingehende und eine ausgehende Kante; Start- und Endereignisse haben nur eine davon. Jede Verzweigung und jede Zusammenführung läuft über einen Konnektor. So bleibt eindeutig, ob alle, mehrere oder genau ein Weg gemeint ist.",
+  "options": [
+   "Beliebig viele, solange jede Kante beschriftet ist",
+   "Je genau eine eingehende und eine ausgehende",
+   "Zwei eingehende und genau eine ausgehende",
+   "Eine eingehende und beliebig viele ausgehende"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Wie wird in einer eEPK ein Informationsobjekt dargestellt?",
+  "a": "Als Rechteck, über eine Pfeilkante mit der Funktion verbunden",
+  "a_full": "Informationsobjekte sind Daten oder Dokumente wie Auftrag, Rechnung oder Kundenstamm. Sie stehen neben dem Kontrollfluss und hängen über Informationsflusskanten an Funktionen; die Pfeilrichtung zeigt Lesen oder Schreiben. Sechseck (Ereignis), abgerundetes Rechteck (Funktion) und Ellipse mit Strich (Organisationseinheit) sind andere Elemente.",
+  "options": [
+   "Als Sechseck im Kontrollfluss zwischen zwei aufeinanderfolgenden Funktionen",
+   "Als abgerundetes Rechteck mit dem Namen einer Tätigkeit",
+   "Als Ellipse mit senkrechtem Strich am linken Rand",
+   "Als Rechteck, über eine Pfeilkante mit der Funktion verbunden"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1a",
+   "D1b"
+  ],
+  "q": "An welcher Stelle steht in einer eEPK ein Prozesswegweiser?",
+  "a": "Am Anfang oder Ende, angeschlossen an das Ereignis am Übergang",
+  "a_full": "Ein Prozesswegweiser verweist auf einen vor- oder nachgelagerten Prozess. Er steht darum am Anfang oder am Ende des Modells und schließt an das Ereignis an, mit dem der eine Prozess endet und der andere beginnt. So bleiben große Abläufe in überschaubaren Teilmodellen.",
+  "options": [
+   "Am Anfang oder Ende, angeschlossen an das Ereignis am Übergang",
+   "Zwischen zwei Funktionen mitten im Ablauf",
+   "Anstelle eines XOR-Konnektors bei einer Entscheidung",
+   "Neben jeder Organisationseinheit als Zeichen der Zuständigkeit"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Was drückt ein UND-Split nach der Funktion „Neuen Mitarbeiter anlegen“ in einer eEPK aus?",
+  "a": "Alle Folgezweige starten und laufen parallel",
+  "a_full": "Der UND-Split aktiviert jeden ausgehenden Zweig. Die Zweige können gleichzeitig oder in beliebiger Reihenfolge bearbeitet werden, etwa Arbeitsplatz einrichten und Zugangskarte erstellen. Erst ein UND-Join wartet, bis alle Zweige fertig sind.",
+  "options": [
+   "Genau einer der Folgezweige wird ausgewählt",
+   "Die Folgezweige laufen streng nacheinander",
+   "Alle Folgezweige starten und laufen parallel",
+   "Mindestens einer der Folgezweige wird ausgeführt"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Was bedeutet ein ODER-Split nach einer Funktion in einer eEPK?",
+  "a": "Mindestens einer, möglicherweise mehrere Folgewege",
+  "a_full": "Das ODER ist inklusiv: Nach der Funktion kann ein Weg, können aber auch mehrere Wege zugleich folgen, je nach Ergebnis. Beim XOR ist es genau einer, beim UND sind es immer alle. Zu einem ODER-Split gehört später ein ODER-Join, der genau die aktivierten Wege abwartet.",
+  "options": [
+   "Genau einer der Folgewege, mehrere sind ausgeschlossen",
+   "Mindestens einer, möglicherweise mehrere Folgewege",
+   "Immer alle Folgewege zur gleichen Zeit",
+   "Ein zufällig bestimmter einzelner Folgeweg"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Was tragen Sie in einer Ist/Soll-Tabelle je Ist-Schritt in die Soll-Spalte ein?",
+  "a": "Die künftige Aktivität, die den Schritt ersetzt, verbessert oder streicht",
+  "a_full": "Die Ist/Soll-Tabelle stellt jedem heutigen Schritt die geplante Aktivität gegenüber. In der Soll-Spalte steht, was künftig an dieser Stelle geschieht, etwa „entfällt, Daten kommen per Schnittstelle“ oder „automatische Prüfung im System“. So wird für jeden Schritt sichtbar, wie eine Schwachstelle beseitigt wird.",
+  "options": [
+   "Die gemessene Dauer des heutigen Ist-Schritts in Minuten",
+   "Die künftige Aktivität, die den Schritt ersetzt, verbessert oder streicht",
+   "Den Namen der Person, die den Schritt heute ausführt",
+   "Die Schwachstelle, die im Ist-Schritt beobachtet wurde, mit ihrer Ursache"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Was ist eine Doppelerfassung als Schwachstelle, und wie beseitigt man sie im Soll?",
+  "a": "Gleiche Daten werden mehrfach eingetippt; im Soll einmal erfassen und übergeben",
+  "a_full": "Bei einer Doppelerfassung tippt man dieselben Angaben in mehrere Systeme oder Listen, etwa Kundendaten in Shop und Buchhaltung. Das kostet Zeit und erzeugt abweichende Werte. Im Soll werden die Daten an einer Stelle erfasst und über eine Schnittstelle an die anderen Systeme übergeben.",
+  "options": [
+   "Zwei Personen prüfen denselben Beleg; im Soll entfällt jede Prüfung ersatzlos",
+   "Ein Beleg wird zweimal gedruckt; im Soll wird er stattdessen gefaxt",
+   "Daten liegen in zwei Tabellen; im Soll werden beide Tabellen gelöscht",
+   "Gleiche Daten werden mehrfach eingetippt; im Soll einmal erfassen und übergeben"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Welche drei Spalten hat eine typische Akzeptanztabelle für die Einführung eines neuen Prozesses?",
+  "a": "Betroffene Gruppe, ihre Befürchtung und die passende Maßnahme",
+  "a_full": "Die Tabelle sammelt je betroffener Gruppe, etwa Sachbearbeitung, Führungskräfte oder Kunden, was sie am Vorhaben befürchtet. Daneben steht eine Maßnahme, die genau diese Befürchtung aufgreift. So wird Widerstand früh erkannt und gezielt abgebaut.",
+  "options": [
+   "Betroffene Gruppe, ihre Befürchtung und die passende Maßnahme",
+   "Prozessschritt, Dauer und Kosten je Durchlauf",
+   "Risiko, Eintrittswahrscheinlichkeit und erwartete Schadenshöhe in Euro",
+   "Anforderung, Priorität und das zugehörige Abnahmekriterium"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Welche Aufgabe haben Key-User bei der Einführung eines Soll-Prozesses?",
+  "a": "Sie lernen früh, testen mit und helfen danach Kollegen im Alltag",
+  "a_full": "Key-User sind Beschäftigte aus der Fachabteilung, die früh geschult und in Tests eingebunden werden. Sie bringen ihr Praxiswissen ein und sind nach dem Start erste Ansprechpartner im Team. Das senkt Berührungsängste und stärkt die Akzeptanz.",
+  "options": [
+   "Sie geben das Budget frei und überwachen die Projektkosten",
+   "Sie programmieren die Schnittstellen zwischen den Systemen",
+   "Sie lernen früh, testen mit und helfen danach Kollegen im Alltag",
+   "Sie entscheiden allein über sämtliche fachlichen Anforderungen des Projekts"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Kundenanfragen an ein Sammelpostfach bleiben oft tagelang liegen, weil sich keiner der fünf Empfänger zuständig fühlt. Welche Schwachstelle liegt vor, und was gehört ins Soll?",
+  "a": "Unklare Zuständigkeit; im Soll feste Verantwortliche bestimmen",
+  "a_full": "Wenn alle eine Anfrage sehen, verlässt sich jeder auf die anderen, und niemand bearbeitet sie: Es fehlt eine klare Zuständigkeit. Im Soll wird jede Anfrage nach Regeln einer verantwortlichen Person oder Rolle zugewiesen, mit Vertretung und Frist. Technik wie mehr Speicher oder Ausdrucke ändert daran nichts.",
+  "options": [
+   "Ein Medienbruch; im Soll alle Anfragen ausdrucken und verteilen",
+   "Unklare Zuständigkeit; im Soll feste Verantwortliche bestimmen",
+   "Zu wenig Speicher; im Soll das Postfach auf mehr Gigabyte erweitern",
+   "Eine Doppelerfassung; im Soll das Postfach ersatzlos abschalten"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Wie ermitteln Sie den Stundensatz einer Stelle für eine Prozesskostenrechnung?",
+  "a": "Jährliche Kosten der Stelle geteilt durch ihre produktiven Jahresstunden",
+  "a_full": "Zu den Jahreskosten gehören Bruttogehalt, Arbeitgeberanteile und anteilige Arbeitsplatzkosten. Geteilt wird durch die Stunden, in denen wirklich gearbeitet wird, also ohne Urlaub, Krankheit und nicht zurechenbare Zeiten. Nur so deckt der Stundensatz alle Kosten der Stelle.",
+  "options": [
+   "Bruttomonatsgehalt geteilt durch pauschal 160 Stunden",
+   "Jährliche Kosten der Stelle geteilt durch ihre produktiven Jahresstunden",
+   "Jährliche Kosten der Stelle geteilt durch 365 Kalendertage",
+   "Jahresumsatz der Abteilung geteilt durch die Zahl ihrer Stellen insgesamt"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Eine Stelle hat 250 Arbeitstage, davon 30 Tage Urlaub und 10 Tage Krankheit. Ein Tag hat 8 Stunden, 85 % davon sind produktiv. Wie viele produktive Stunden hat die Stelle im Jahr?",
+  "a": "1 428 Stunden",
+  "a_full": "Zuerst die Anwesenheitstage: 250 − 30 − 10 = 210 Tage. Das ergibt 210 · 8 = 1 680 Anwesenheitsstunden. Davon sind 85 % produktiv: 1 680 · 0,85 = 1 428 Stunden.",
+  "options": [
+   "1 428 Stunden",
+   "1 680 Stunden",
+   "1 700 Stunden",
+   "1 344 Stunden"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Der Stundensatz einer Stelle soll 50 Euro betragen, die Stelle hat 1 428 produktive Stunden im Jahr. Welche jährlichen Kosten der Stelle deckt dieser Satz ab?",
+  "a": "71 400 Euro",
+  "a_full": "Der Stundensatz verteilt die Jahreskosten auf die produktiven Stunden. Umgekehrt gilt: Jahreskosten = Stundensatz · produktive Stunden = 50 · 1 428 = 71 400 Euro. Wer mit 1 680 Anwesenheitsstunden rechnet, kommt fälschlich auf 84 000 Euro.",
+  "options": [
+   "84 000 Euro",
+   "85 000 Euro",
+   "71 400 Euro",
+   "64 400 Euro"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Ein Vorgang braucht 15 Minuten Bearbeitung zu einem Stundensatz von 48 Euro, dazu kommen 2,50 Euro Sachkosten je Vorgang. Wie hoch sind die Prozesskosten je Vorgang?",
+  "a": "14,50 Euro",
+  "a_full": "Personalkosten je Vorgang: 15 / 60 · 48 = 12,00 Euro. Dazu die Sachkosten: 12,00 + 2,50 = 14,50 Euro. Ein typischer Fehler ist, 15 Minuten als 0,15 Stunden zu rechnen; das ergäbe 0,15 · 48 + 2,50 = 9,70 Euro.",
+  "options": [
+   "12,00 Euro",
+   "14,50 Euro",
+   "722,50 Euro",
+   "9,70 Euro"
+  ]
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Die Auslastung eines Teams steigt von 70 % auf 84 %. Um wie viel Prozent ist sie gestiegen?",
+  "a": "Um 20 %",
+  "a_full": "Die Differenz beträgt 14 Prozentpunkte. Bezogen auf den Ausgangswert ist das 14 / 70 = 0,2, also ein Anstieg um 20 %. Prozentpunkte und Prozent dürfen in Berichten nicht verwechselt werden.",
+  "options": [
+   "Um 14 %",
+   "Um 20 %",
+   "Um 16,7 %",
+   "Um 84 %"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Welche Angaben prüfen Sie zuerst, bevor Sie ein Liniendiagramm deuten?",
+  "a": "Achsenbeschriftung, Einheit, Startwert der Skala und Zeitraum",
+  "a_full": "Erst Achsen und Einheit sagen, was die Kurve überhaupt zeigt. Der Startwert der y-Achse entscheidet, wie stark Änderungen wirken, und der Zeitraum, ob ein Verlauf typisch oder nur ein Ausschnitt ist. Ohne diese Prüfung entstehen leicht falsche Schlüsse.",
+  "options": [
+   "Farbe, Schriftart und Größe des Diagramms",
+   "Den höchsten und den tiefsten Punkt der Kurve",
+   "Achsenbeschriftung, Einheit, Startwert der Skala und Zeitraum",
+   "Die Zahl der Linien, ihre Farben und die Position der Legende"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Was zeigt ein Achsenbruch (zwei Schrägstriche) auf der y-Achse eines Diagramms an?",
+  "a": "Ein Wertebereich ist ausgelassen, die Höhen sind nicht maßstäblich",
+  "a_full": "Mit dem Bruch spart man Platz, wenn alle Werte weit über null liegen. Die Höhe von Balken oder Kurve ist dann kein Maß mehr für den Wert, Unterschiede wirken größer. Der Bruch muss deshalb deutlich sichtbar sein, und im Text argumentiert man mit den echten Werten.",
+  "options": [
+   "Ein Wertebereich ist ausgelassen, die Höhen sind nicht maßstäblich",
+   "Ab dort gilt eine logarithmische Einteilung",
+   "Die Werte darüber sind nur geschätzt",
+   "Ab dort wechselt die Einheit der Achse"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Warum kann dieselbe Zeitreihe in einem Liniendiagramm einmal flach und einmal steil wirken?",
+  "a": "Seitenverhältnis und Skalierung bestimmen die sichtbare Steigung",
+  "a_full": "Wird ein Diagramm in die Breite gezogen oder die y-Achse über einen großen Bereich gestreckt, wirkt dieselbe Änderung flach; ein schmales Diagramm mit enger Skala lässt sie steil aussehen. Die Werte bleiben gleich, nur der Eindruck ändert sich. Darum vergleicht man Verläufe nur bei gleicher Skalierung und beurteilt Änderungen an den Zahlen.",
+  "options": [
+   "Weil Liniendiagramme alle Werte automatisch auf ganze Zahlen runden",
+   "Weil die Position der Legende die Steigung der Linie mitbestimmt",
+   "Weil die Linienfarbe beeinflusst, wie hoch ein Wert gezeichnet wird",
+   "Seitenverhältnis und Skalierung bestimmen die sichtbare Steigung"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Welche Darstellung passt für monatliche Abweichungen vom Plan, die mal positiv und mal negativ sind?",
+  "a": "Säulen nach oben und unten ab einer Nulllinie",
+  "a_full": "Abweichungsdiagramme zeigen positive Werte über und negative unter der Nulllinie, oft farbig unterschieden. So erkennt man auf einen Blick, in welchen Monaten das Ziel verfehlt wurde. Ein Kreisdiagramm kann keine negativen Werte darstellen.",
+  "options": [
+   "Ein Kreisdiagramm mit je einem Segment für jeden Monat",
+   "Säulen nach oben und unten ab einer Nulllinie",
+   "Gestapelte Flächen für Plan und Abweichung",
+   "Streudiagramm aus Monat und Planwert"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Was ist bei einer Bilderkennung für Paketschäden ein Label, und wer erstellt es?",
+  "a": "Die richtige Klasse eines Beispielbilds, meist von Fachleuten vergeben",
+  "a_full": "Das Label ist die vorgegebene richtige Antwort zu einem Trainingsbild, etwa „beschädigt“ oder „in Ordnung“. Es wird meist von geschulten Beschäftigten oder Fachleuten vergeben, die die Bilder ansehen. Aus den Paaren von Bild und Label lernt das Modell; fehlerhafte Labels führen zu falsch gelernten Mustern.",
+  "options": [
+   "Ein Merkmal, das das Modell selbst aus dem Bild berechnet",
+   "Die richtige Klasse eines Beispielbilds, meist von Fachleuten vergeben",
+   "Die Wahrscheinlichkeit, die das Modell für eine Klasse ausgibt",
+   "Der Dateiname, den die Kamera jedem Foto automatisch gibt"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3f",
+   "D3g"
+  ],
+  "q": "Warum dürfen mehrere Fotos desselben Pakets nicht teils in den Trainings- und teils in den Testdaten landen?",
+  "a": "Das Modell erkennt das Paket wieder, das Testergebnis wird zu gut",
+  "a_full": "Fotos desselben Pakets sind sich sehr ähnlich. Liegen einige im Training, hat das Modell die Testbilder praktisch schon gesehen, und die gemessene Güte ist zu optimistisch. Man teilt darum nach Paketen, nicht nach einzelnen Bildern.",
+  "options": [
+   "Das Modell erkennt das Paket wieder, das Testergebnis wird zu gut",
+   "Weil Testdaten grundsätzlich nur aus Schwarz-Weiß-Bildern bestehen müssen",
+   "Weil sich das Modell dann nicht mehr trainieren lässt",
+   "Weil gleiche Fotos den Speicherbedarf verdoppeln"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Warum kann eine Bilderkennung nach einem Kamerawechsel am Band plötzlich schlechter werden, obwohl das Modell unverändert ist?",
+  "a": "Die neuen Bilder unterscheiden sich von den Trainingsbildern",
+  "a_full": "Ein Modell lernt die Muster der Trainingsbilder, einschließlich Licht, Auflösung und Blickwinkel. Liefert eine neue Kamera andere Bilder, liegen die Eingaben außerhalb des Gelernten (Datenverschiebung). Darum überwacht man die Güte im Betrieb und trainiert mit neuen Bildern nach.",
+  "options": [
+   "Modelle vergessen mit der Zeit von selbst Gelerntes",
+   "Die Konfusionsmatrix wird bei jedem Wechsel zurückgesetzt",
+   "Die neuen Bilder unterscheiden sich von den Trainingsbildern",
+   "Bilderkennung ist rechtlich nur mit genau einer Kamera zulässig"
+  ]
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Eine Bilderkennung prüft 500 Kartons, 40 sind wirklich beschädigt. Sie meldet 60 als beschädigt, davon 36 zu Recht. Wie hoch ist die Korrektklassifikationsrate (Accuracy), also der Anteil aller richtig eingeordneten Kartons?",
+  "a": "94,4 %",
+  "a_full": "Richtig sind 36 erkannte Schäden und 500 − 40 − 24 = 436 richtig als intakt eingeordnete Kartons. Korrektklassifikationsrate (Accuracy): (36 + 436) / 500 = 472 / 500 = 94,4 %. Präzision (60 %) und Recall (90 %) zeigen, dass der hohe Wert vor allem von den vielen intakten Kartons kommt.",
+  "options": [
+   "60,0 %",
+   "90,0 %",
+   "88,0 %",
+   "94,4 %"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Eine Ladestrecke holt Kundendaten per Abfrage aus dem CRM, wandelt Datumsangaben in das Format JJJJ-MM-TT um und schreibt die Zeilen in eine Tabelle des Data Warehouse. Welche ETL-Schritte sind das in dieser Reihenfolge?",
+  "a": "Extract, Transform, Load",
+  "a_full": "Extract liest die Daten aus der Quelle, hier per Abfrage aus dem CRM. Transform formt sie um, prüft und vereinheitlicht sie, etwa das Datumsformat. Load schreibt das Ergebnis ins Zielsystem. Bei ELT würde zuerst geladen und erst im Ziel umgeformt.",
+  "options": [
+   "Extract, Transform, Load",
+   "Transform, Extract, Load",
+   "Extract, Load, Transform",
+   "Load, Transform, Extract"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Wann ist ELT statt ETL besonders sinnvoll?",
+  "a": "Wenn das Ziel genug Rechenleistung hat und die Rohdaten dort für spätere Umformungen bleiben sollen",
+  "a_full": "Bei ELT werden die Daten zuerst unverändert ins Ziel geladen, etwa in ein Cloud-Warehouse oder einen Data Lake, und erst dort mit dessen Rechenleistung umgeformt. Die Rohdaten bleiben erhalten, neue Umformungen lassen sich später ohne erneutes Laden aus der Quelle rechnen. Müssen sensible Daten vor dem Speichern im Ziel entfernt werden, spricht das eher für ETL.",
+  "options": [
+   "Wenn das Ziel genug Rechenleistung hat und die Rohdaten dort für spätere Umformungen bleiben sollen",
+   "Wenn das Zielsystem wenig Rechenleistung hat und nur fertig berechnete Kennzahlen aufnehmen soll",
+   "Wenn personenbezogene Spalten schon vor dem Speichern im Zielsystem sicher entfernt werden müssen",
+   "Wenn die Quelle nur einmal im Jahr eine kleine Datei mit fest vereinbartem Aufbau und Inhalt liefert"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Welche Voraussetzung muss eine Quelle erfüllen, damit eine inkrementelle Ladung zuverlässig nur die Änderungen holen kann?",
+  "a": "Sie macht Änderungen erkennbar, etwa durch einen Änderungszeitstempel oder ein Änderungsprotokoll",
+  "a_full": "Eine inkrementelle Ladung (Delta-Ladung) überträgt nur neue und geänderte Datensätze seit dem letzten Lauf. Dafür braucht die Quelle ein verlässliches Merkmal, etwa eine Spalte geaendert_am, eine fortlaufende Änderungsnummer oder ein Änderungsprotokoll für Change Data Capture. Fehlt so ein Merkmal, bleibt meist nur die Volllast oder ein aufwendiger Vergleich aller Zeilen.",
+  "options": [
+   "Sie macht Änderungen erkennbar, etwa durch einen Änderungszeitstempel oder ein Änderungsprotokoll",
+   "Sie stellt jede Nacht eine vollständige Kopie aller ihrer Tabellen als eine einzige Datei bereit",
+   "Sie liefert alle Datensätze stets nach dem Primärschlüssel aufsteigend sortiert an das Ziel aus",
+   "Sie verwendet genau dieselbe Datenbanksoftware und dieselbe Version wie das Zielsystem der Ladung"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3b"
+  ],
+  "q": "Nennen Sie je einen typischen Vorteil und Nachteil eines zentralen Data Warehouse gegenüber dezentralen Datenbeständen der einzelnen Fachbereiche.",
+  "a": "Vorteil: einheitliche Kennzahlen; Nachteil: das zentrale Team wird leicht zum Engpass",
+  "a_full": "Ein zentrales Data Warehouse sammelt die Daten aller Bereiche nach abgestimmten Regeln, dadurch gibt es eine einheitliche Sicht und vergleichbare Kennzahlen. Weil alle Anforderungen über ein zentrales Team laufen, entstehen aber leicht Wartezeiten. Schnelle eigene Änderungen und widersprüchliche Zahlen kennzeichnen dagegen dezentrale Bestände, Rohdaten ohne festes Schema einen Data Lake.",
+  "options": [
+   "Vorteil: einheitliche Kennzahlen; Nachteil: das zentrale Team wird leicht zum Engpass",
+   "Vorteil: jeder Bereich ändert schnell selbst; Nachteil: Kennzahlen widersprechen sich",
+   "Vorteil: Rohdaten bleiben ohne Schema erhalten; Nachteil: Daten werden schwer auffindbar",
+   "Vorteil: keine Abstimmung zwischen Bereichen nötig; Nachteil: Daten liegen mehrfach vor"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2a",
+   "D2c"
+  ],
+  "q": "Was unterscheidet ein Data Warehouse von einem Data Lake beim Festlegen des Schemas?",
+  "a": "Data Warehouse: Schema beim Schreiben; Data Lake: Schema erst beim Lesen",
+  "a_full": "Ein Data Warehouse prüft und formt Daten vor dem Laden in ein festes Tabellenschema (Schema-on-Write). Ein Data Lake speichert Rohdaten in ihrem ursprünglichen Format, die Struktur wird erst bei der Auswertung festgelegt (Schema-on-Read). Das macht den Data Lake flexibel, aber ohne Katalog und Regeln schwer zu überblicken.",
+  "options": [
+   "Data Warehouse: Schema beim Schreiben; Data Lake: Schema erst beim Lesen",
+   "Data Warehouse: Schema erst beim Lesen; Data Lake: Schema beim Schreiben",
+   "Beide legen das Schema beim Schreiben fest, nur die Speicherform ist anders",
+   "Data Warehouse: gar kein Schema; Data Lake: Schema durch die Fachabteilung"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Eine CSV-Zeile lautet 4711;\"Müller; Bau GmbH\";Kiel. Trennzeichen ist das Semikolon, Textfelder stehen in doppelten Anführungszeichen. Wie viele Felder hat die Zeile?",
+  "a": "3",
+  "a_full": "Ein Trennzeichen innerhalb von Anführungszeichen gehört zum Feldinhalt und trennt nichts. Die Zeile hat also die Felder 4711, Müller; Bau GmbH und Kiel. Wer nur nach Semikolons zerlegt, erhält fälschlich 4 Felder und verschiebt alle folgenden Spalten.",
+  "options": [
+   "3",
+   "4",
+   "2",
+   "5"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3a"
+  ],
+  "q": "Nach dem Import einer CSV-Datei steht im Feld name MÃ¼ller statt Müller. Was ist die wahrscheinliche Ursache?",
+  "a": "Die Datei ist UTF-8-kodiert, wurde aber als Windows-1252 gelesen",
+  "a_full": "In UTF-8 belegt ü zwei Byte (hexadezimal C3 BC). Liest ein Programm diese Byte als Windows-1252, zeigt es sie als die zwei Zeichen Ã und ¼. Abhilfe: beim Import die Kodierung UTF-8 angeben und die Kodierung in der Schnittstellenbeschreibung festlegen.",
+  "options": [
+   "Die Datei ist UTF-8-kodiert, wurde aber als Windows-1252 gelesen",
+   "Die Datei ist Windows-1252-kodiert, wurde aber als UTF-8 gelesen",
+   "Das Feld name stand in der Datei nicht in Anführungszeichen",
+   "Die Datei nutzt das Komma statt des Semikolons als Trennzeichen"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Ein Datensatz lautet {\"plz\": \"01067\", \"menge\": 3, \"aktiv\": true, \"rabatt\": null}. Welchen JSON-Datentyp hat der Wert von plz?",
+  "a": "Zeichenkette (string)",
+  "a_full": "Der Wert steht in doppelten Anführungszeichen, also ist er eine Zeichenkette. Das ist für Postleitzahlen richtig, denn als Zahl ginge die führende Null verloren. menge ist eine Zahl, aktiv ein Wahrheitswert und rabatt der Leerwert null.",
+  "options": [
+   "Zeichenkette (string)",
+   "Zahl (number)",
+   "Wahrheitswert (boolean)",
+   "Leerwert (null)"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Ein Auszug lautet {\"kunden\": [{\"id\": 1, \"bestellungen\": [10, 11]}, {\"id\": 2, \"bestellungen\": []}, {\"id\": 3, \"bestellungen\": [12]}]}. Wie viele Kunden und wie viele Bestellungen enthält er?",
+  "a": "3 Kunden und 3 Bestellungen",
+  "a_full": "Das Array kunden enthält drei Objekte, also drei Kunden. Ihre Arrays bestellungen enthalten zwei, keine und eine Nummer, zusammen drei Bestellungen. Kunde 2 ist trotz leerem Array ein Kunde und darf beim Umwandeln in Tabellen nicht verloren gehen.",
+  "options": [
+   "3 Kunden und 3 Bestellungen",
+   "1 Kunde und 3 Bestellungen",
+   "3 Kunden und 2 Bestellungen",
+   "2 Kunden und 3 Bestellungen"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Ein Skript bereinigt eine Kundendatei automatisch. Welcher Schritt kommt direkt nach dem Einlesen, noch vor der ersten Änderung?",
+  "a": "Den Ist-Zustand messen: Daten profilieren und Verstöße gegen die Prüfregeln zählen",
+  "a_full": "Vor jeder Änderung braucht das Verfahren eine Messung des Ausgangszustands, etwa Zahl der Zeilen, Lücken und Regelverstöße je Spalte. Erst damit lässt sich entscheiden, welche Schritte nötig sind, und am Ende nachweisen, was die Bereinigung bewirkt hat. Dubletten sucht man erst nach dem Vereinheitlichen der Formate.",
+  "options": [
+   "Den Ist-Zustand messen: Daten profilieren und Verstöße gegen die Prüfregeln zählen",
+   "Dubletten zusammenführen, damit die folgenden Schritte weniger Zeilen bearbeiten",
+   "Fehlende Werte mit dem Mittelwert füllen, damit keine Lücken mehr später stören",
+   "Das Ergebnis in die Zieltabelle schreiben und den Lauf als erfolgreich melden"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Eine Kundentabelle hat die Pflichtfelder Name und PLZ sowie das freiwillige Feld Zweitnummer. Fließen leere Zweitnummern in die Vollständigkeitsquote ein?",
+  "a": "Nein, gemessen werden die für den Zweck nötigen Felder, hier Name und PLZ",
+  "a_full": "Vollständigkeit misst, ob die für den Zweck benötigten Angaben vorhanden sind. Ein freiwilliges Feld darf leer sein, ohne dass ein Mangel vorliegt. Wer es mitzählt, drückt die Quote künstlich und lenkt den Blick von echten Lücken in Pflichtfeldern ab.",
+  "options": [
+   "Nein, gemessen werden die für den Zweck nötigen Felder, hier Name und PLZ",
+   "Ja, jedes leere Feld senkt die Vollständigkeit der Tabelle gleich stark",
+   "Ja, Vollständigkeit wird immer über sämtliche Felder der ganzen Tabelle gemessen",
+   "Nein, Vollständigkeit misst nur, ob jede Zeile einen Primärschlüssel hat"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Wie behandeln Sie bei der Bereinigung eine erfasste Körpergröße von 17,5 m und eine von 2,08 m?",
+  "a": "17,5 m als Fehler kennzeichnen und klären, 2,08 m als seltenen, aber möglichen Wert behalten",
+  "a_full": "Ein Ausreißer ist nicht automatisch ein Fehler. 17,5 m ist fachlich unmöglich und vermutlich ein Erfassungsfehler, etwa 1,75 m mit falschem Komma, er wird gekennzeichnet und geklärt. 2,08 m ist selten, kommt aber vor und bleibt im Bestand, sonst verfälscht die Bereinigung die Verteilung.",
+  "options": [
+   "17,5 m als Fehler kennzeichnen und klären, 2,08 m als seltenen, aber möglichen Wert behalten",
+   "Beide Werte löschen, weil sie weit vom Mittelwert aller erfassten Körpergrößen entfernt liegen",
+   "Beide Werte behalten, weil eine Bereinigung echte Messwerte grundsätzlich nie verändern darf",
+   "2,08 m als Fehler kennzeichnen und 17,5 m durch den Mittelwert aller übrigen Werte ersetzen"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Wann ist es vertretbar, Datensätze mit fehlenden Werten einfach aus der Auswertung zu entfernen?",
+  "a": "Wenn nur wenige Sätze betroffen sind und die Werte völlig zufällig fehlen (MCAR)",
+  "a_full": "Fehlen Werte völlig zufällig und nur selten, verzerrt das Entfernen die Ergebnisse kaum und kostet wenig Aussagekraft. Fehlen sie gehäuft in einer Gruppe, fällt diese Gruppe aus der Auswertung heraus und das Ergebnis wird verzerrt. Bei vielen Lücken gehen zu viele Datensätze verloren.",
+  "options": [
+   "Wenn nur wenige Sätze betroffen sind und die Werte völlig zufällig fehlen (MCAR)",
+   "Wenn die Werte vor allem bei einer bestimmten Kundengruppe gehäuft fehlen",
+   "Wenn mehr als die Hälfte der Datensätze mindestens eine Lücke aufweist",
+   "Immer, sobald ein Datensatz eine Lücke hat, weil Ersatzwerte unzulässig sind"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Telefonnummern liegen als 0431/12345, (0431) 12345 und +49 431 12345 vor. Welches Zielformat ist für Abgleich und Dublettensuche international eindeutig und üblich?",
+  "a": "Das Format E.164 ohne Trennzeichen, also +4943112345",
+  "a_full": "E.164 ist der internationale Standard für Rufnummern: Pluszeichen, Ländervorwahl, Ortsvorwahl ohne führende Null und Teilnehmernummer ohne Trenn- und Leerzeichen. Damit sehen gleiche Nummern immer gleich aus und lassen sich exakt vergleichen. In der Oberfläche kann die Nummer trotzdem im gewohnten Format angezeigt werden.",
+  "options": [
+   "Das Format E.164 ohne Trennzeichen, also +4943112345",
+   "Das nationale Format mit Schrägstrich, also 0431/12345",
+   "Die Teilnehmernummer allein ohne Vorwahl, also 12345",
+   "Das im Bestand häufigste Format, also (0431) 12345"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a",
+   "D3i"
+  ],
+  "q": "Quelle A liefert 2 000 Kundensätze mit 95 % Vollständigkeit, Quelle B 6 000 Kundensätze mit 85 %. Die Bestände überschneiden sich nicht und werden unverändert zusammengelegt. Wie hoch ist die Vollständigkeit des gemeinsamen Bestands?",
+  "a": "87,5 %",
+  "a_full": "Die Quoten müssen mit der Zahl der Sätze gewichtet werden: vollständig sind 2 000 · 0,95 + 6 000 · 0,85 = 1 900 + 5 100 = 7 000 von 8 000 Sätzen, also 87,5 %. Der einfache Mittelwert der beiden Quoten, 90 %, überschätzt das Ergebnis, weil die größere Quelle schlechter ist. Gesamtquoten rechnet man deshalb immer über die absoluten Zahlen.",
+  "options": [
+   "87,5 %",
+   "90,0 %",
+   "92,5 %",
+   "85,0 %"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Was unterscheidet beim Bereinigen das Korrigieren eines verdächtigen Werts von seinem Kennzeichnen?",
+  "a": "Korrigieren ersetzt den Wert, Kennzeichnen lässt ihn stehen und markiert ihn zur Prüfung",
+  "a_full": "Beim Korrigieren wird der Wert durch einen richtigen oder geschätzten Wert ersetzt, das setzt eine sichere Regel oder Quelle voraus. Beim Kennzeichnen bleibt der Originalwert erhalten, eine Markierung oder Kennzeichenspalte weist auf den Verdacht hin. Ist die richtige Korrektur unklar, ist Kennzeichnen der sichere Weg.",
+  "options": [
+   "Korrigieren ersetzt den Wert, Kennzeichnen lässt ihn stehen und markiert ihn zur Prüfung",
+   "Korrigieren markiert den Wert zur Prüfung, Kennzeichnen ersetzt ihn durch einen Ersatzwert",
+   "Beides ändert den Wert, Kennzeichnen schreibt nur zusätzlich einen Eintrag ins Protokoll",
+   "Kennzeichnen löscht den ganzen Datensatz, Korrigieren behält ihn mit dem alten Wert"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Ein Bereinigungslauf soll Ausreißer bei Bestellmengen automatisch erkennen. Warum legt man die Grenzen je Artikelgruppe fest statt einmal für alle Artikel?",
+  "a": "Weil übliche Mengen je Gruppe stark verschieden sind, etwa bei Schrauben und Maschinen",
+  "a_full": "Eine gemeinsame Grenze passt zu keiner Gruppe: 500 Schrauben sind normal, 500 Maschinen wären auffällig. Mit einer einzigen Grenze würden bei Artikeln mit kleinen üblichen Mengen echte Fehler übersehen und bei Artikeln mit großen üblichen Mengen normale Bestellungen gemeldet. Grenzen je Gruppe machen die Ausreißerprüfung treffsicherer.",
+  "options": [
+   "Weil übliche Mengen je Gruppe stark verschieden sind, etwa bei Schrauben und Maschinen",
+   "Weil eine gemeinsame Grenze für die Datenbank zu viel Rechenzeit beanspruchen würde",
+   "Weil Ausreißer ausschließlich in der Artikelgruppe mit den meisten Bestellungen vorkommen",
+   "Weil die Artikelgruppe das einzige Feld ist, das in jedem Datensatz sicher gefüllt ist"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Was unterscheidet direkt personenbezogene von indirekt personenbezogenen Daten?",
+  "a": "Direkt: Person ist sofort erkennbar, etwa am Namen; indirekt: erst mit Zusatzwissen bestimmbar",
+  "a_full": "Personenbezogen sind nach Art. 4 Nr. 1 DSGVO Angaben zu einer identifizierten oder identifizierbaren Person. Direkt ist der Bezug, wenn die Angabe die Person selbst nennt, etwa der Name. Indirekt ist er, wenn erst weitere Informationen die Person bestimmbar machen, etwa eine Kundennummer, eine Personalnummer oder eine Kombination von Merkmalen.",
+  "options": [
+   "Direkt: Person ist sofort erkennbar, etwa am Namen; indirekt: erst mit Zusatzwissen bestimmbar",
+   "Direkt: Daten stammen von der Person selbst; indirekt: Daten stammen von Dritten",
+   "Direkt: Daten liegen im Klartext vor; indirekt: Daten liegen verschlüsselt vor",
+   "Direkt: Daten betreffen Kunden; indirekt: Daten betreffen eigene Beschäftigte"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Ein Parkhaus speichert Kfz-Kennzeichen mit Ein- und Ausfahrtzeiten. Sind das personenbezogene Daten?",
+  "a": "Ja, indirekt: über das Kennzeichen lässt sich der Halter bestimmen",
+  "a_full": "Über das Fahrzeugregister lässt sich zu einem Kennzeichen der Halter ermitteln, etwa wenn ein Betreiber Ansprüche durchsetzen will. Damit ist die Person bestimmbar, und die Ein- und Ausfahrtzeiten werden zu Angaben über ihr Verhalten. Für Auswertungen wie die Auslastung je Stunde genügen dagegen Zählwerte ohne Kennzeichen.",
+  "options": [
+   "Ja, indirekt: über das Kennzeichen lässt sich der Halter bestimmen",
+   "Nein, ein Kennzeichen beschreibt nur ein Fahrzeug und keine Person",
+   "Nein, solange das Parkhaus keine Namen der Fahrer gespeichert hat",
+   "Ja, aber erst, wenn zusätzlich ein Foto des Fahrers vorhanden ist"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Eine Tabelle enthält Umsatzsummen je Filiale und Monat. Jede Filiale hat viele Beschäftigte, Kundendaten fehlen ganz. Ist die Tabelle personenbezogen?",
+  "a": "Nein, es sind Sachdaten ohne Bezug zu einer bestimmbaren Person",
+  "a_full": "Die DSGVO gilt nur für Angaben, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen. Summen je Filiale mit vielen Beschäftigten und ohne Kundenangaben lassen keinen Rückschluss auf Einzelne zu. Anders wäre es bei einer Filiale mit nur einer Person, dann beschreibt der Umsatz deren Arbeit.",
+  "options": [
+   "Nein, es sind Sachdaten ohne Bezug zu einer bestimmbaren Person",
+   "Ja, weil hinter jedem Umsatz Kunden und Beschäftigte stehen",
+   "Ja, weil Monatsangaben immer einen Personenbezug herstellen",
+   "Nein, aber nur, solange die Tabelle verschlüsselt gespeichert ist"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b",
+   "D4c"
+  ],
+  "q": "Auf welcher Rechtsgrundlage bewahrt ein Unternehmen Rechnungen an Kunden nach Vertragsende weiter auf, weil Steuer- und Handelsrecht es verlangen?",
+  "a": "Art. 6 Abs. 1 lit. c DSGVO, Erfüllung einer rechtlichen Pflicht",
+  "a_full": "Gesetzliche Aufbewahrungspflichten wie in der Abgabenordnung und im Handelsgesetzbuch sind eine rechtliche Verpflichtung des Verantwortlichen nach lit. c. Eine Einwilligung wäre falsch, weil die Kunden sie widerrufen könnten, obwohl die Pflicht bleibt. Für andere Zwecke, etwa Werbung, dürfen die nur deshalb aufbewahrten Rechnungen nicht genutzt werden.",
+  "options": [
+   "Art. 6 Abs. 1 lit. c DSGVO, Erfüllung einer rechtlichen Pflicht",
+   "Art. 6 Abs. 1 lit. a DSGVO, Einwilligung der Kundin oder des Kunden",
+   "Art. 6 Abs. 1 lit. b DSGVO, Erfüllung des schon beendeten Vertrags",
+   "Art. 6 Abs. 1 lit. d DSGVO, Schutz lebenswichtiger Interessen"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D4c"
+  ],
+  "q": "Ein Anmeldeformular für einen Newsletter verlangt Name, Geburtsdatum, Anschrift und E-Mail-Adresse als Pflichtangaben. Welche Angabe ist für den Versand allein erforderlich?",
+  "a": "Die E-Mail-Adresse",
+  "a_full": "Nach dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO) dürfen nur Daten erhoben werden, die für den Zweck nötig sind. Für den Versand eines Newsletters genügt die E-Mail-Adresse, ein Name für die Anrede kann freiwillig sein. Geburtsdatum und Anschrift als Pflichtfelder verstoßen gegen die Datensparsamkeit.",
+  "options": [
+   "Die E-Mail-Adresse",
+   "Name und E-Mail-Adresse",
+   "Anschrift und E-Mail-Adresse",
+   "Alle vier Angaben"
+  ]
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D4c"
+  ],
+  "q": "Was unterscheidet den Grundsatz der Datenminimierung von dem der Speicherbegrenzung?",
+  "a": "Datenminimierung: nur nötige Daten erheben; Speicherbegrenzung: nur so lange wie nötig speichern",
+  "a_full": "Beide Grundsätze stehen in Art. 5 Abs. 1 DSGVO. Datenminimierung (lit. c) begrenzt, welche und wie viele Daten für den Zweck verarbeitet werden. Speicherbegrenzung (lit. e) begrenzt die Dauer: Daten werden gelöscht oder anonymisiert, sobald sie für den Zweck nicht mehr gebraucht werden.",
+  "options": [
+   "Datenminimierung: nur nötige Daten erheben; Speicherbegrenzung: nur so lange wie nötig speichern",
+   "Datenminimierung: nur so lange wie nötig speichern; Speicherbegrenzung: nur nötige Daten erheben",
+   "Datenminimierung: Daten verschlüsseln; Speicherbegrenzung: Daten nur auf eigenen Servern ablegen",
+   "Datenminimierung: wenig Speicherplatz belegen; Speicherbegrenzung: höchstens eine Kopie je Satz"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Mit welchem Ausdruck liefert Standard-SQL das Jahr aus der Datumsspalte bestelldatum?",
+  "a": "EXTRACT(YEAR FROM bestelldatum)",
+  "a_full": "EXTRACT(feld FROM wert) ist die Datumsfunktion des SQL-Standards, feld ist etwa YEAR, MONTH, DAY oder HOUR. PostgreSQL, MySQL und Oracle kennen sie, SQL Server nutzt stattdessen YEAR() oder DATEPART und SQLite strftime. Das Ergebnis ist eine Zahl, mit der sich gruppieren und filtern lässt.",
+  "options": [
+   "EXTRACT(YEAR FROM bestelldatum)",
+   "EXTRACT(bestelldatum, YEAR)",
+   "YEAR OF bestelldatum",
+   "DATEPART(bestelldatum FROM YEAR)"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Die Buchungslisten von Januar und Februar sollen untereinander stehen. Zwei verschiedene Buchungen können zufällig in allen Spalten gleich sein und dürfen nicht verschwinden. Welchen Operator nutzen Sie?",
+  "a": "UNION ALL",
+  "a_full": "UNION ALL hängt die Ergebnisse beider Abfragen vollständig aneinander. UNION entfernt zusätzlich alle doppelten Zeilen, auch echte gleiche Buchungen, und muss dafür vergleichen. INTERSECT liefert nur gemeinsame Zeilen, ein JOIN stellt Daten nebeneinander statt untereinander.",
+  "options": [
+   "UNION ALL",
+   "UNION",
+   "INTERSECT",
+   "FULL OUTER JOIN"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D2c"
+  ],
+  "q": "Die Aufträge aus 2024 sollen von auftrag nach archiv verschoben werden. Bei einem Abbruch dürfen keine Zeilen verloren gehen oder doppelt vorkommen. Wie gehen Sie vor?",
+  "a": "In einer Transaktion INSERT INTO archiv … SELECT und DELETE mit derselben Bedingung, dann COMMIT",
+  "a_full": "Eine Transaktion macht beide Anweisungen zu einer Einheit: Entweder sind die Zeilen danach in archiv und aus auftrag entfernt, oder bei einem Fehler wird mit ROLLBACK alles zurückgenommen. Erst zu löschen und dann zu kopieren würde die Daten vorher vernichten. Ohne Transaktion kann ein Abbruch zwischen beiden Anweisungen doppelte Zeilen hinterlassen.",
+  "options": [
+   "In einer Transaktion INSERT INTO archiv … SELECT und DELETE mit derselben Bedingung, dann COMMIT",
+   "Erst DELETE aus auftrag, danach INSERT INTO archiv … SELECT mit derselben Bedingung aus auftrag",
+   "INSERT INTO archiv … SELECT allein ausführen, denn diese Anweisung verschiebt die Zeilen bereits",
+   "Beide Anweisungen ohne Transaktion nacheinander ausführen, jede einzeln mit automatischem Commit"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Was bewirkt UPDATE artikel SET preis = preis * 1.1; ohne WHERE-Klausel?",
+  "a": "Jeder Artikel in der Tabelle bekommt einen um 10 % höheren Preis",
+  "a_full": "Ohne WHERE gilt ein UPDATE für jede Zeile der Tabelle, hier wird jeder Preis mit 1,1 multipliziert. Das ist erlaubt und meldet keinen Fehler, ist aber eine häufige Ursache für Datenverlust. Vorher die Bedingung mit SELECT prüfen und in einer Transaktion arbeiten, die sich zurückrollen lässt.",
+  "options": [
+   "Jeder Artikel in der Tabelle bekommt einen um 10 % höheren Preis",
+   "Die Anweisung bricht ab, weil eine WHERE-Klausel Pflicht ist",
+   "Der zuletzt eingefügte Artikel allein wird um 10 % teurer",
+   "Alle Preise werden auf den festen Wert 1,1 gesetzt"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Warum ist SELECT kunde, SUM(betrag) FROM bestellung WHERE SUM(betrag) > 100 GROUP BY kunde; fehlerhaft?",
+  "a": "Aggregatfunktionen sind in WHERE unzulässig, die Bedingung gehört in HAVING",
+  "a_full": "WHERE filtert einzelne Zeilen, bevor gruppiert wird, eine Gruppensumme gibt es zu diesem Zeitpunkt noch nicht. Bedingungen auf Aggregate gehören deshalb in HAVING nach GROUP BY. Richtig ist SELECT kunde, SUM(betrag) FROM bestellung GROUP BY kunde HAVING SUM(betrag) > 100;",
+  "options": [
+   "Aggregatfunktionen sind in WHERE unzulässig, die Bedingung gehört in HAVING",
+   "GROUP BY muss vor WHERE stehen, sonst kennt die Datenbank noch keine Gruppen",
+   "SUM darf ausschließlich in HAVING stehen und nie in der SELECT-Liste vorkommen",
+   "Die Spalte kunde muss zusätzlich in einer Aggregatfunktion wie MAX stehen"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "PostgreSQL lehnt SELECT region, filiale, SUM(umsatz) FROM verkauf GROUP BY region; mit einem Fehler ab. Warum?",
+  "a": "filiale steht weder in GROUP BY noch in einer Aggregatfunktion",
+  "a_full": "Nach dem Gruppieren gibt es je Region nur eine Ergebniszeile, eine Region hat aber mehrere Filialen. Jede Spalte der SELECT-Liste muss daher in GROUP BY stehen oder aggregiert werden. SQLite und manche MySQL-Einstellungen erlauben solche Spalten und liefern dann den Wert einer beliebigen Zeile der Gruppe.",
+  "options": [
+   "filiale steht weder in GROUP BY noch in einer Aggregatfunktion",
+   "SUM darf nicht zusammen mit GROUP BY verwendet werden",
+   "GROUP BY muss immer alle Spalten der Tabelle enthalten",
+   "region muss zusätzlich in einer Aggregatfunktion stehen"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D3a"
+  ],
+  "q": "Was löscht DELETE FROM kunde WHERE id NOT IN (SELECT kunde_id FROM bestellung);, wenn kunde_id in einer Zeile der Bestellungen NULL ist?",
+  "a": "Gar keine Zeile, denn der Vergleich mit NULL ist für keinen Kunden wahr",
+  "a_full": "NOT IN bedeutet: ungleich jedem Wert der Liste. Mit NULL in der Liste wird id <> NULL unbekannt, die ganze Bedingung ist für keine Zeile wahr, und DELETE löscht nichts. Sicherer ist NOT EXISTS oder ein Filter WHERE kunde_id IS NOT NULL in der Unterabfrage.",
+  "options": [
+   "Gar keine Zeile, denn der Vergleich mit NULL ist für keinen Kunden wahr",
+   "Alle Kunden ohne Bestellung, die Zeile mit NULL wird dabei übersprungen",
+   "Alle Kunden der Tabelle, weil NULL zu jeder Kundennummer passt",
+   "Die Bestellung mit NULL, die Kunden selbst bleiben alle erhalten"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Was liefert in PostgreSQL EXTRACT(MONTH FROM DATE '2026-03-31' + INTERVAL '1 day')?",
+  "a": "4",
+  "a_full": "Zum 31.03.2026 wird ein Tag addiert, das ergibt den 01.04.2026. EXTRACT(MONTH …) liefert davon den Monat als Zahl, also 4. Datumsrechnung mit INTERVAL berücksichtigt Monatsenden automatisch.",
+  "options": [
+   "4",
+   "3",
+   "1",
+   "31"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Die Spalte bonus enthält die Werte 100, NULL und 200. Was liefert SELECT AVG(bonus) FROM mitarbeiter;?",
+  "a": "150",
+  "a_full": "Aggregatfunktionen außer COUNT(*) übergehen NULL-Werte. AVG rechnet daher (100 + 200) / 2 = 150 und nicht durch 3. Soll ein fehlender Bonus als 0 zählen, schreibt man AVG(COALESCE(bonus, 0)), das ergibt 100.",
+  "options": [
+   "150",
+   "100",
+   "NULL",
+   "300"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Kunden mit mehr als 10 Bestellungen sollen den Status stamm erhalten. Welche Unterabfrage gehört in UPDATE kunde SET status = 'stamm' WHERE id IN (…)?",
+  "a": "SELECT kunde_id FROM bestellung GROUP BY kunde_id HAVING COUNT(*) > 10",
+  "a_full": "Die Unterabfrage gruppiert die Bestellungen je Kunde und behält mit HAVING nur Kunden mit mehr als 10 Bestellungen. Das UPDATE ändert genau die Kunden, deren id in dieser Liste steht. Ein Aggregat wie COUNT(*) darf nicht in WHERE stehen, ohne HAVING kämen alle Kunden mit Bestellungen in die Liste.",
+  "options": [
+   "SELECT kunde_id FROM bestellung GROUP BY kunde_id HAVING COUNT(*) > 10",
+   "SELECT kunde_id FROM bestellung WHERE COUNT(*) > 10 GROUP BY kunde_id",
+   "SELECT kunde_id FROM bestellung GROUP BY kunde_id ORDER BY COUNT(*) DESC",
+   "SELECT kunde_id FROM bestellung WHERE COUNT(bestellung) > 10"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Welcher PostgreSQL-Ausdruck liefert zu einem Datum den Ersten seines Monats, etwa für eine Gruppierung nach Monat über mehrere Jahre?",
+  "a": "date_trunc('month', datum)",
+  "a_full": "date_trunc schneidet einen Zeitpunkt auf die angegebene Einheit ab, aus dem 17.03.2026 wird der 01.03.2026 als Zeitstempel. Anders als EXTRACT(MONTH …) bleibt das Jahr erhalten, März 2025 und März 2026 landen also nicht in derselben Gruppe. strftime ist eine Datumsfunktion von SQLite.",
+  "options": [
+   "date_trunc('month', datum)",
+   "EXTRACT(MONTH FROM datum)",
+   "date_part('day', datum)",
+   "strftime('%Y-%m-01', datum)"
+  ]
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D2c"
+  ],
+  "q": "Was passiert bei INSERT INTO ziel (a, b) SELECT x, y, z FROM quelle;?",
+  "a": "Die Anweisung scheitert, weil die Zahl der Spalten verschieden ist",
+  "a_full": "Bei INSERT INTO … SELECT muss die Abfrage genau so viele Spalten liefern, wie in der Spaltenliste des Ziels stehen. Hier sind es zwei Zielspalten und drei Werte, die Datenbank meldet einen Fehler und fügt nichts ein. Die Zuordnung erfolgt nach der Reihenfolge, nicht nach den Namen.",
+  "options": [
+   "Die Anweisung scheitert, weil die Zahl der Spalten verschieden ist",
+   "Die Werte aus z werden stillschweigend weggelassen, a und b gefüllt",
+   "Die Tabelle ziel erhält dafür automatisch eine dritte Spalte z",
+   "Die Werte von y und z werden gemeinsam in die Spalte b geschrieben"
+  ]
  }
 ]

@@ -157,7 +157,7 @@ public class LerninhalteNachladenTests(ITestOutputHelper ausgabe)
         var soll = Voll(Lernen).Ap2SzenarienFuer(fr);
         var klausur = new KlausurInhalte(si);
         var ist = klausur.Quelle("ap2_" + fr);
-        Assert.Equal(330, soll.Count);
+        Assert.Equal(fr == "dpa" ? 350 : 330, soll.Count);   // A 1.24.0 (P12-477): 20 neue FIDP-Uebungsaufgaben
         Assert.Equal(Schluessel(soll), Schluessel(ist));
     }
 
@@ -192,8 +192,9 @@ public class LerninhalteNachladenTests(ITestOutputHelper ausgabe)
                 zeiten.Add(string.Create(CultureInfo.InvariantCulture, $"Start {fr} {startMs:F0} ms, nachladen {andere} {uhr.Elapsed.TotalMilliseconds:F0} ms"));
                 if (fr != "si")
                 {
-                    Assert.Equal(1084 + 1500, sicht.Karteikarten.Count);
-                    Assert.Equal(1615 + 2120, sicht.Quizfragen.Count);
+                    // A 1.24.0 (Weisung P12-477): FIDP dazu 60 Karten und 80 Quizfragen
+                    Assert.Equal(1084 + 1500 + (fr == "dpa" ? 60 : 0), sicht.Karteikarten.Count);
+                    Assert.Equal(1615 + 2120 + (fr == "dpa" ? 80 : 0), sicht.Quizfragen.Count);
                     Assert.Equal(50, sicht.Testprojekte.Count);
                     Assert.Equal(42 + 18, Fachfragen(sicht).Count);
                 }

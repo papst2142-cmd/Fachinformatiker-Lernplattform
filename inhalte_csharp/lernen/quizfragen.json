@@ -137389,5 +137389,1393 @@
   ],
   "a": "Redundanz des Datenträgers, ein SSD-Ausfall führt zum Stillstand",
   "exp": "Mit nur einer SSD gibt es keine Redundanz: Fällt sie aus, steht der Server still, bis die Daten aus dem Backup wiederhergestellt sind. Das tägliche Backup schützt vor Datenverlust, aber nicht vor der Ausfallzeit. Für mehr Verfügbarkeit braucht es eine zweite SSD im Spiegel."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Ausschnitt einer eEPK: Startereignis „Bestellung ist eingegangen“, danach ein UND-Konnektor zu den Funktionen „Ware kommissionieren“ und „Rechnung erstellen“. Ein Kollege hält das für einen Regelverstoß, weil nach einem Ereignis kein Konnektor stehen dürfe. Wie beurteilen Sie das?",
+  "options": [
+   "Unzulässig, zuerst muss eine Funktion entscheiden",
+   "Zulässig, nach einem Ereignis darf ein UND-Split stehen",
+   "Unzulässig, ein Startereignis darf nie verzweigen",
+   "Zulässig, aber nur mit einem XOR-Konnektor"
+  ],
+  "a": "Zulässig, nach einem Ereignis darf ein UND-Split stehen",
+  "exp": "Verboten sind nach einem Ereignis nur ODER- und XOR-Splits, weil dort eine Entscheidung nötig wäre, die ein passives Ereignis nicht treffen kann. Ein UND-Split entscheidet nichts: Beide Funktionen werden gestartet. Der Ausschnitt ist damit korrekt."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "eEPK: Funktion „Gerät prüfen“, XOR-Split zu „Gerät ist fehlerfrei“ und „Gerät ist fehlerhaft“. Auf „Gerät ist fehlerhaft“ folgen „Gerät reparieren“ und „Gerät ist repariert“, von dort führt eine Kante direkt zurück in „Gerät prüfen“. Was ist zu korrigieren?",
+  "options": [
+   "Vor „Gerät prüfen“ fehlt ein XOR-Join für beide Eingänge",
+   "Der XOR-Split muss durch einen UND-Split ersetzt werden",
+   "Nach „Gerät reparieren“ fehlt noch ein Ereignis",
+   "Eine Schleife ist in einer eEPK grundsätzlich unzulässig"
+  ],
+  "a": "Vor „Gerät prüfen“ fehlt ein XOR-Join für beide Eingänge",
+  "exp": "„Gerät prüfen“ hätte sonst zwei eingehende Kanten: vom Anfang und vom Rücksprung. Mehrere Eingänge führt man über einen Konnektor zusammen; da immer nur einer der Wege kommt, ist es ein XOR-Join. Schleifen sind erlaubt, und das Ereignis nach der Reparatur ist vorhanden."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "In einer eEPK folgt auf „Schaden aufnehmen“ ein ODER-Split zu „Gutachter beauftragen“ und „Mietwagen bestellen“. Beide Wege laufen danach in einen UND-Join vor „Schaden regulieren“. Was passiert, wenn nur der Gutachter beauftragt wird?",
+  "options": [
+   "„Schaden regulieren“ startet zweimal",
+   "Der UND-Join läuft ohne Warten weiter",
+   "Der Ablauf bleibt am UND-Join hängen",
+   "Der Mietwagen wird automatisch nachbestellt"
+  ],
+  "a": "Der Ablauf bleibt am UND-Join hängen",
+  "exp": "Der UND-Join wartet auf alle eingehenden Zweige. Hat der ODER-Split nur einen Zweig aktiviert, kommt der zweite nie an, und der Prozess steckt fest. Zu einem ODER-Split gehört darum ein ODER-Join."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "In einer eEPK ist die Organisationseinheit „Einkauf“ mit dem Ereignis „Bestellung ist freigegeben“ verbunden. Wie beurteilen Sie das?",
+  "options": [
+   "Richtig, so wird die Zuständigkeit für den Zustand gezeigt",
+   "Falsch, Organisationseinheiten gehören an Konnektoren",
+   "Richtig, wenn zusätzlich ein Informationsobjekt folgt",
+   "Falsch, Organisationseinheiten gehören an Funktionen"
+  ],
+  "a": "Falsch, Organisationseinheiten gehören an Funktionen",
+  "exp": "Ein Ereignis ist ein Zustand, den niemand ausführt. Organisationseinheiten zeigen, wer eine Funktion ausführt oder an ihr mitwirkt; sie werden darum nur Funktionen zugeordnet. Richtig wäre die Zuordnung an die Funktion „Bestellung freigeben“."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1a",
+   "D1b"
+  ],
+  "q": "Die eEPK „Auftrag erfassen“ endet mit dem Ereignis „Auftrag ist erfasst“, daran schließt ein Prozesswegweiser „Versand abwickeln“ an. Was sagt das aus?",
+  "options": [
+   "„Versand abwickeln“ ist eine Funktion dieses Modells",
+   "Der Ablauf geht im Prozess „Versand abwickeln“ weiter",
+   "Der Versand startet parallel zur Auftragserfassung",
+   "Der Prozess „Versand abwickeln“ ist damit schon beendet"
+  ],
+  "a": "Der Ablauf geht im Prozess „Versand abwickeln“ weiter",
+  "exp": "Ein Prozesswegweiser verweist auf ein anderes Modell. Hier endet der eigene Prozess mit „Auftrag ist erfasst“, und mit diesem Ereignis beginnt der nachfolgende Prozess „Versand abwickeln“. Eine Funktion des eigenen Modells würde nicht als Wegweiser gezeichnet."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1a",
+   "D1b"
+  ],
+  "q": "eEPK zur Einstellung: Nach „Vertrag ist unterschrieben“ folgt ein UND-Split zu „Arbeitsplatz einrichten“ (IT), „Zugangskarte erstellen“ (Empfang) und „Schulung planen“ (Personal). Nach einem UND-Join folgt das Ereignis „Einarbeitung kann beginnen“. Wann tritt es ein?",
+  "options": [
+   "Sobald die erste der drei Funktionen fertig ist",
+   "Sobald die IT den Arbeitsplatz eingerichtet hat",
+   "Sobald alle drei Funktionen abgeschlossen sind",
+   "Sobald genau zwei der Funktionen erledigt sind"
+  ],
+  "a": "Sobald alle drei Funktionen abgeschlossen sind",
+  "exp": "Der UND-Join führt die parallelen Zweige zusammen und wartet, bis jeder Zweig fertig ist. Welche Abteilung zuerst fertig ist, spielt keine Rolle. Erst dann tritt das Folgeereignis ein."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "In einer eEPK führt eine Kante von der Funktion „Lieferschein erstellen“ zum Informationsobjekt „Lieferschein“, eine weitere vom Informationsobjekt „Auftrag“ zur Funktion. Welche Aussage trifft zu?",
+  "options": [
+   "Die Funktion liest den Auftrag und erzeugt den Lieferschein",
+   "Die Funktion liest den Lieferschein und erzeugt den Auftrag",
+   "Beide Informationsobjekte lösen die Funktion gemeinsam aus",
+   "Beide Informationsobjekte führen die Funktion gemeinsam aus"
+  ],
+  "a": "Die Funktion liest den Auftrag und erzeugt den Lieferschein",
+  "exp": "Die Pfeilrichtung zeigt den Informationsfluss: zur Funktion hin wird gelesen, von der Funktion weg wird erzeugt oder geändert. Informationsobjekte lösen keine Funktion aus und führen sie nicht aus; dafür gibt es Ereignisse und Organisationseinheiten."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "Eine Kollegin beschriftet in der eEPK die Funktion mit „Rechnung ist geprüft“ und das folgende Ereignis mit „Rechnung prüfen“. Was ist falsch?",
+  "options": [
+   "Funktionen werden nur mit einem Substantiv beschriftet",
+   "Ereignisse brauchen eine Uhrzeit im Namen",
+   "Zwischen beiden fehlt ein XOR-Konnektor",
+   "Funktion und Ereignis sind vertauscht beschriftet"
+  ],
+  "a": "Funktion und Ereignis sind vertauscht beschriftet",
+  "exp": "Eine Funktion ist eine Tätigkeit und wird mit Objekt und Verb beschriftet, etwa „Rechnung prüfen“. Ein Ereignis beschreibt den eingetretenen Zustand, etwa „Rechnung ist geprüft“. Ein Konnektor ist bei einer einfachen Folge nicht nötig."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_prozesse",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1b"
+  ],
+  "q": "eEPK als Text: Start „Lieferung ist eingetroffen“, Funktion „Lieferung prüfen“ (Wareneingang, liest das Informationsobjekt „Bestellung“), XOR-Split zu „Lieferung ist vollständig“ mit „Ware einlagern“ oder „Lieferung ist unvollständig“ mit „Reklamation senden“, jeweils mit Endereignis. Welche Aussage trifft zu?",
+  "options": [
+   "Falsch, nach „Lieferung prüfen“ muss ein UND-Split stehen",
+   "Falsch, die Bestellung muss als Ereignis modelliert sein",
+   "Korrekt, nach der Prüffunktion darf ein XOR-Split folgen",
+   "Falsch, der Wareneingang gehört an das Startereignis"
+  ],
+  "a": "Korrekt, nach der Prüffunktion darf ein XOR-Split folgen",
+  "exp": "Die Entscheidung trifft die Funktion „Lieferung prüfen“, darum ist der XOR-Split danach zulässig. Die Organisationseinheit hängt an einer Funktion, das Informationsobjekt wird gelesen, Start und Ende sind Ereignisse. Ein UND-Split wäre falsch, weil nie beide Ergebnisse zugleich eintreten."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Ist-Schritt im Lager: Ein Lagerist zählt den Bestand und notiert ihn auf einer Liste, das Büro tippt die Liste in eine Tabelle und mailt sie an den Einkauf. Welche Soll-Aktivität beseitigt die Medienbrüche am besten?",
+  "options": [
+   "Die Liste im Büro zweimal abtippen und Abweichungen klären",
+   "Die handschriftliche Liste scannen und als PDF an den Einkauf mailen",
+   "Bestand per Handscanner direkt im Warenwirtschaftssystem erfassen",
+   "Den Lageristen die Tabelle selbst ausfüllen und ausdrucken lassen"
+  ],
+  "a": "Bestand per Handscanner direkt im Warenwirtschaftssystem erfassen",
+  "exp": "Medienbrüche entstehen beim Übertrag vom Papier in die Tabelle und von der Tabelle in die E-Mail. Mit dem Handscanner landen die Zahlen ohne Abtippen im System, auf das der Einkauf direkt zugreift. Ein Scan als PDF oder doppeltes Abtippen lassen die Brüche bestehen."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c",
+   "D3h"
+  ],
+  "q": "Ist: Eingangsrechnungen laufen in einer Umlaufmappe über Fachabteilung, Abteilungsleitung und Buchhaltung. Im Mittel ist eine Rechnung 9 Tage unterwegs, bearbeitet wird sie insgesamt 25 Minuten. Welche Soll-Aktivität zielt auf die Hauptursache?",
+  "options": [
+   "Digitaler Freigabe-Workflow mit Fristen und Vertretungsregel",
+   "Bearbeitungszeit je Rechnung durch eine Schulung senken",
+   "Eine vierte Freigabestufe zur zusätzlichen Kontrolle einführen",
+   "Rechnungen nach der Freigabe zusätzlich kopieren und ablegen"
+  ],
+  "a": "Digitaler Freigabe-Workflow mit Fristen und Vertretungsregel",
+  "exp": "Die Bearbeitung ist nur ein winziger Teil der 9 Tage; das Problem ist die Liegezeit zwischen den Stellen. Ein Workflow leitet die Rechnung sofort weiter, erinnert bei Fristen und springt bei Abwesenheit zur Vertretung. Schnellere Bearbeitung oder mehr Stufen ändern an der Liegezeit kaum etwas."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "In der Ist-Analyse zeigt sich: Nur Frau Kern kann die Sonderkonditionen für Großkunden berechnen, ihre Rechenregeln stehen nirgends. Welche Soll-Maßnahme passt?",
+  "options": [
+   "Frau Kern alle Großkundenaufträge allein bearbeiten lassen",
+   "Sonderkonditionen ab sofort ohne jede Prüfung gewähren",
+   "Berechnungen bis zu ihrer Rückkehr aus dem Urlaub aufschieben",
+   "Regeln dokumentieren und eine Vertretung einarbeiten"
+  ],
+  "a": "Regeln dokumentieren und eine Vertretung einarbeiten",
+  "exp": "Hier liegt eine personelle Schwachstelle vor: Das Wissen hängt an einer einzigen Person (Kopfmonopol). Fällt sie aus, steht der Prozess. Dokumentierte Regeln und eine eingearbeitete Vertretung machen den Ablauf unabhängig; später lassen sich die Regeln auch im System hinterlegen."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Akzeptanztabelle für ein neues Ticketsystem. Gruppe: langjährige Beschäftigte im Kundenservice. Befürchtung: „Mit dem neuen System komme ich nicht zurecht.“ Welche Maßnahme passt in diese Zeile?",
+  "options": [
+   "Hinweis, dass die Einführung beschlossen ist und nicht diskutiert wird",
+   "Praxisnahe Schulung in kleinen Gruppen und feste Ansprechpartner",
+   "Leistungsprämie für die schnellsten Nutzer des Systems",
+   "Altes und neues System dauerhaft parallel weiterbetreiben"
+  ],
+  "a": "Praxisnahe Schulung in kleinen Gruppen und feste Ansprechpartner",
+  "exp": "Die Maßnahme muss die genannte Befürchtung treffen, also die Unsicherheit im Umgang mit dem System. Schulungen am echten Ablauf, Übungszeit und Key-User als Ansprechpartner geben Sicherheit. Druck, Prämien oder ein dauerhafter Parallelbetrieb lösen das Problem nicht."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Ein Energieversorger führt ein Kundenportal für Zählerstände ein. Gruppe: ältere Kunden. Befürchtung: „Dann kann ich meinen Zählerstand nur noch online melden.“ Welche Maßnahme passt?",
+  "options": [
+   "Für Meldungen per Telefon künftig eine zusätzliche Bearbeitungsgebühr berechnen",
+   "Das Portal nach einer Testphase auch für Firmenkunden öffnen",
+   "Telefon und Postkarte als Meldeweg behalten und das offen mitteilen",
+   "Zählerstände künftig nur noch schätzen statt ablesen lassen"
+  ],
+  "a": "Telefon und Postkarte als Meldeweg behalten und das offen mitteilen",
+  "exp": "Die Befürchtung ist der Verlust des gewohnten Kanals. Bleiben Telefon und Postkarte erhalten und wird das klar mitgeteilt, ist das Portal ein zusätzliches Angebot. Gebühren oder geschätzte Zählerstände würden den Widerstand erhöhen."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c"
+  ],
+  "q": "Ist-Schritt: „Bestellformular auf Papier ausfüllen, an den Innendienst faxen, dort ins ERP tippen.“ Welcher Soll-Vorschlag beseitigt den Medienbruch NICHT?",
+  "options": [
+   "Formular als PDF mailen, im Innendienst ausdrucken und eintippen",
+   "Bestellung im Webformular, das direkt einen ERP-Auftrag anlegt",
+   "Bestellung über eine EDI-Schnittstelle des Kunden ins ERP",
+   "Außendienst erfasst die Bestellung in der ERP-App am Tablet"
+  ],
+  "a": "Formular als PDF mailen, im Innendienst ausdrucken und eintippen",
+  "exp": "Beim PDF per E-Mail werden die Daten weiter von Hand ins ERP übertragen; der Bruch verschiebt sich nur vom Fax zur E-Mail. Webformular, EDI-Schnittstelle und App schreiben die Bestellung ohne Abtippen ins System. Nur dort fallen Übertragungsfehler und Liegezeit weg."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_optimierung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D1c",
+   "D3h"
+  ],
+  "q": "Ist-Analyse im Reparaturservice: 30 % der Anrufe sind Nachfragen „Wann ist mein Gerät fertig?“, jede kostet 4 Minuten Suche in der Akte. Welche Soll-Aktivität ist am wirksamsten?",
+  "options": [
+   "Zusätzliches Personal für die Telefonzentrale fest einstellen",
+   "Die Akten nach dem Eingangsdatum neu sortieren",
+   "Telefonzeiten auf zwei Stunden am Tag begrenzen",
+   "Automatische Statusnachricht bei jedem Bearbeitungsschritt"
+  ],
+  "a": "Automatische Statusnachricht bei jedem Bearbeitungsschritt",
+  "exp": "Die Nachfragen entstehen, weil Kunden den Stand nicht kennen. Eine automatische Nachricht oder ein Statusabruf im Portal beseitigt die Ursache, die meisten Anrufe entfallen. Mehr Personal oder sortierte Akten behandeln nur die Folge, kürzere Telefonzeiten verärgern Kunden."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Für eine Stelle in der Sachbearbeitung gelten: Bruttogehalt 46 000 Euro im Jahr, Arbeitgeberanteile 22 %, Arbeitsplatzkosten 6 880 Euro, 1 440 produktive Stunden. Wie hoch ist der Stundensatz?",
+  "options": [
+   "38,97 Euro",
+   "43,75 Euro",
+   "31,94 Euro",
+   "37,50 Euro"
+  ],
+  "a": "43,75 Euro",
+  "exp": "Personalkosten: 46 000 · 1,22 = 56 120 Euro. Jahreskosten der Stelle: 56 120 + 6 880 = 63 000 Euro. Stundensatz: 63 000 / 1 440 = 43,75 Euro je Stunde."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Eine Vollzeitkraft hat 251 Arbeitstage im Jahr. Abzuziehen sind 30 Tage Urlaub, 9 Tage Krankheit und 4 Tage Weiterbildung. Je Tag arbeitet sie 7,5 Stunden, davon 80 % produktiv. Wie viele produktive Stunden ergeben sich?",
+  "options": [
+   "1 506 Stunden",
+   "1 560 Stunden",
+   "1 272 Stunden",
+   "1 248 Stunden"
+  ],
+  "a": "1 248 Stunden",
+  "exp": "Anwesenheitstage: 251 − 30 − 9 − 4 = 208. Anwesenheitsstunden: 208 · 7,5 = 1 560. Produktiv: 1 560 · 0,8 = 1 248 Stunden."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3h",
+   "D3i"
+  ],
+  "q": "Ist: Ein Antrag braucht 18 Minuten Bearbeitung, Soll: 6 Minuten. Im Jahr gibt es 9 000 Anträge, der Stundensatz liegt bei 48 Euro. Wie hoch ist die jährliche Einsparung?",
+  "options": [
+   "86 400 Euro",
+   "129 600 Euro",
+   "43 200 Euro",
+   "5 184 000 Euro"
+  ],
+  "a": "86 400 Euro",
+  "exp": "Ersparnis je Antrag: 18 − 6 = 12 Minuten. Im Jahr: 12 · 9 000 = 108 000 Minuten = 1 800 Stunden. Einsparung: 1 800 · 48 = 86 400 Euro."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3h"
+  ],
+  "q": "Ein Soll-Prozess spart im Jahr 1 800 Arbeitsstunden. Eine Vollzeitkraft hat 1 500 produktive Stunden. Wie viele Vollzeitstellen werden rechnerisch frei?",
+  "options": [
+   "0,83 Stellen",
+   "1,5 Stellen",
+   "1,2 Stellen",
+   "12 Stellen"
+  ],
+  "a": "1,2 Stellen",
+  "exp": "Frei werdende Stellen = gesparte Stunden / produktive Stunden je Stelle = 1 800 / 1 500 = 1,2. Die Kapazität kann für andere Aufgaben genutzt werden. Wer umgekehrt rechnet (1 500 / 1 800), erhält fälschlich 0,83."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Fünf Kommissionierer arbeiten je 7,5 produktive Stunden am Tag und schaffen je 60 Positionen pro Stunde. Täglich fallen 1 980 Positionen an. Wie hoch ist die Auslastung?",
+  "options": [
+   "88,0 %",
+   "113,6 %",
+   "82,5 %",
+   "12,0 %"
+  ],
+  "a": "88,0 %",
+  "exp": "Kapazität: 5 · 7,5 · 60 = 2 250 Positionen am Tag. Auslastung: 1 980 / 2 250 = 0,88 = 88,0 %. Die übrigen 12 % der Kapazität bleiben als Puffer frei."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Ein Kollege teilt die Jahreskosten einer Stelle von 62 400 Euro durch die 2 080 bezahlten Stunden und erhält 30 Euro je Stunde. Mit den 1 560 produktiven Stunden wären es 40 Euro. Welche Folge hat sein Ansatz für die Prozesskosten?",
+  "options": [
+   "Sie werden zu hoch angesetzt, weil Urlaub doppelt zählt",
+   "Sie werden zu niedrig angesetzt, ein Teil der Kosten fehlt",
+   "Sie bleiben gleich, weil sich die Stunden herauskürzen",
+   "Sie werden genauer, weil mehr Stunden in die Rechnung einfließen"
+  ],
+  "a": "Sie werden zu niedrig angesetzt, ein Teil der Kosten fehlt",
+  "exp": "In den bezahlten Stunden stecken Urlaub, Krankheit und nicht produktive Zeiten. Wer durch sie teilt, verteilt die Kosten auf Stunden, in denen keine Vorgänge bearbeitet werden. Der Satz von 30 statt 40 Euro unterschätzt die Kosten je Vorgang um ein Viertel."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3h",
+   "D3i"
+  ],
+  "q": "Eine Software kostet einmalig 30 000 Euro und spart je Vorgang 10 Minuten. Der Stundensatz beträgt 45 Euro. Nach wie vielen Vorgängen hat sie sich rechnerisch bezahlt gemacht?",
+  "options": [
+   "667 Vorgängen",
+   "3 000 Vorgängen",
+   "66 667 Vorgängen",
+   "4 000 Vorgängen"
+  ],
+  "a": "4 000 Vorgängen",
+  "exp": "Ersparnis je Vorgang: 10 / 60 · 45 = 7,50 Euro. Benötigte Vorgänge: 30 000 / 7,50 = 4 000. Laufende Kosten der Software sind hier nicht angegeben und bleiben darum außen vor."
+ },
+ {
+  "cat": "wirtschaft",
+  "thema": "dpa_kennzahlen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3i"
+  ],
+  "q": "Im Kundenservice gingen 2 400 Anfragen ein: 1 080 per E-Mail, 840 per Telefon, der Rest über das Portal. Im Vorjahr lag der Portalanteil bei 12 %. Um wie viele Prozentpunkte ist er gestiegen?",
+  "options": [
+   "20 Prozentpunkte",
+   "32 Prozentpunkte",
+   "8 Prozentpunkte",
+   "45 Prozentpunkte"
+  ],
+  "a": "8 Prozentpunkte",
+  "exp": "Portal: 2 400 − 1 080 − 840 = 480 Anfragen, also 480 / 2 400 = 20 %. Gegenüber 12 % im Vorjahr sind das 20 − 12 = 8 Prozentpunkte mehr. Relativ entspricht das einem Anstieg um rund 66,7 %."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Eine Folie zeigt die mittlere Durchlaufzeit als Linie, die y-Achse reicht von 4,0 bis 5,0 Tagen. Die Linie fällt von 4,8 auf 4,4 Tage, der Titel lautet „Durchlaufzeit fast halbiert“. Wie beurteilen Sie den Titel?",
+  "options": [
+   "Zutreffend, die Linie fällt um fast die halbe Achsenhöhe",
+   "Irreführend, die Durchlaufzeit ist um 40 % gesunken",
+   "Irreführend, der Rückgang beträgt nur rund 8,3 %",
+   "Zutreffend, weil eine Linie nie bei null beginnen muss"
+  ],
+  "a": "Irreführend, der Rückgang beträgt nur rund 8,3 %",
+  "exp": "Gerechnet wird mit den Werten, nicht mit der Höhe im Bild: (4,8 − 4,4) / 4,8 ≈ 0,083, also rund 8,3 %. Die abgeschnittene Achse lässt 0,4 Tage wie 40 % der Achsenhöhe aussehen. Ein Startwert über null ist bei Linien erlaubt, der Titel muss aber zu den Werten passen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D3e"
+  ],
+  "q": "Ein Liniendiagramm zeigt die Tickets je Tag im Juni. An 29 Tagen liegen sie bei 120, am 14. Juni bei 845 wegen einer Netzstörung. Der Bericht nennt als typischen Tageswert den Mittelwert von rund 144. Was empfehlen Sie?",
+  "options": [
+   "Median nennen und den 14. Juni als Störung beschriften",
+   "Den 14. Juni ohne Hinweis aus den Daten entfernen",
+   "Die y-Achse logarithmisch einteilen und den Mittelwert behalten",
+   "Den Wert 845 durch den Mittelwert 144 ersetzen"
+  ],
+  "a": "Median nennen und den 14. Juni als Störung beschriften",
+  "exp": "Der eine Ausreißer hebt den Mittelwert von 120 auf (29 · 120 + 845) / 30 ≈ 144, also um rund 20 %. Der Median bleibt bei 120 und beschreibt einen normalen Tag besser. Den Ausreißer zeigt man weiter, aber beschriftet, weil die Störung selbst eine wichtige Information ist."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e",
+   "D3h"
+  ],
+  "q": "Zwei Kurven über zwölf Monate: Die Bestellungen steigen von 4 000 auf 6 000, die Reklamationen von 80 auf 120. Der Vertrieb folgert: „Unsere Qualität wird schlechter.“ Wie bewerten Sie das?",
+  "options": [
+   "Belegt, die Zahl der Reklamationen ist um 50 % gestiegen",
+   "Belegt, weil beide Kurven gleichzeitig steigen",
+   "Nicht belegt, die Quote ist auf 1,5 % gesunken",
+   "Nicht belegt, die Reklamationsquote bleibt bei 2 %"
+  ],
+  "a": "Nicht belegt, die Reklamationsquote bleibt bei 2 %",
+  "exp": "Mit der Zahl der Bestellungen steigt auch die Zahl der Reklamationen. Aussagekräftig ist die Quote: 80 / 4 000 = 2 % und 120 / 6 000 = 2 %. Die Qualität ist also gleich geblieben; zeigen sollte man die Quote statt der absoluten Zahl."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e",
+   "D3f"
+  ],
+  "q": "Ein Diagramm zeigt die Umsätze eines Getränkehändlers von April bis Juni mit einer steigenden Trendlinie, die bis Dezember verlängert ist. Was ist das Hauptproblem dieser Darstellung?",
+  "options": [
+   "Eine Trendlinie darf nur in Säulendiagrammen stehen",
+   "Drei Frühjahrsmonate sagen nichts über den Saisonverlauf aus",
+   "Die y-Achse müsste logarithmisch eingeteilt sein",
+   "Umsätze lassen sich grundsätzlich nicht vorhersagen"
+  ],
+  "a": "Drei Frühjahrsmonate sagen nichts über den Saisonverlauf aus",
+  "exp": "Aus nur drei Punkten in einer Zeit, in der Getränkeumsätze ohnehin saisonal steigen, lässt sich kein Jahrestrend ableiten. Die verlängerte Linie unterstellt, dass der Anstieg bis Dezember anhält. Nötig sind Vorjahreswerte, um Saisonmuster zu erkennen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Sie sollen der Geschäftsleitung zeigen, welche fünf von 14 Fehlerursachen zusammen etwa 80 % der Ausfälle verursachen. Welche Darstellung passt?",
+  "options": [
+   "Kreisdiagramm mit allen 14 Ursachen als Segmenten",
+   "Liniendiagramm der Ursachen in alphabetischer Folge",
+   "Pareto-Diagramm mit sortierten Säulen und Summenlinie",
+   "Streudiagramm aus Ursache und mittlerer Ausfalldauer in Stunden"
+  ],
+  "a": "Pareto-Diagramm mit sortierten Säulen und Summenlinie",
+  "exp": "Das Pareto-Diagramm sortiert die Ursachen absteigend nach Häufigkeit und zeigt mit einer kumulierten Linie, ab wann 80 % erreicht sind. So sieht man die wenigen wichtigen Ursachen sofort. Ein Kreis mit 14 Segmenten ist kaum lesbar, eine Linie über Kategorien täuscht einen Verlauf vor."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_auswertung",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3e"
+  ],
+  "q": "Ein Diagramm der Speicherbelegung hat eine logarithmisch eingeteilte y-Achse. Die Kurve verläuft über fünf Jahre als steigende Gerade. Was bedeutet das?",
+  "options": [
+   "Die Belegung wächst jedes Jahr um denselben Prozentsatz",
+   "Die Belegung wächst jedes Jahr um dieselbe Menge",
+   "Das Wachstum der Belegung hat sich deutlich abgeschwächt",
+   "Die Belegung ist über die Jahre gleich geblieben"
+  ],
+  "a": "Die Belegung wächst jedes Jahr um denselben Prozentsatz",
+  "exp": "Auf einer logarithmischen Achse stehen gleiche Abstände für gleiche Faktoren. Eine Gerade bedeutet darum einen gleichen Faktor je Jahr, also eine konstante prozentuale Wachstumsrate. Gleich große Zuwächse in Terabyte würden auf dieser Achse eine abflachende Kurve ergeben."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Eine Kamera prüft 1 000 Pakete, 80 davon sind wirklich beschädigt. Das Modell meldet 90 Pakete als beschädigt, 72 davon zu Recht. Wie hoch sind Präzision und Recall?",
+  "options": [
+   "Präzision 80 %, Recall 90 %",
+   "Präzision 90 %, Recall 80 %",
+   "Präzision 72 %, Recall 80 %",
+   "Präzision 80 %, Recall 97,4 %"
+  ],
+  "a": "Präzision 80 %, Recall 90 %",
+  "exp": "Präzision = richtige Meldungen / alle Meldungen = 72 / 90 = 80 %. Recall = richtige Meldungen / alle wirklich beschädigten = 72 / 80 = 90 %. Die 97,4 % wären die Genauigkeit: (72 + 902) / 1 000."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g",
+   "D3h"
+  ],
+  "q": "Im Wareneingang gibt eine Bilderkennung je Foto eine Wahrscheinlichkeit für „beschädigt“ aus. Wie bauen Sie sie sinnvoll in den Prozess ein?",
+  "options": [
+   "Jedes Paket über 50 % geht ohne Rückfrage sofort und automatisch an den Lieferanten zurück",
+   "Das Modell ersetzt sofort alle Prüfer, Stichproben entfallen",
+   "Unsichere Fälle prüft ein Mensch, seine Urteile dienen als neue Trainingsdaten",
+   "Die Wahrscheinlichkeit wird ignoriert, es zählt nur die Klasse"
+  ],
+  "a": "Unsichere Fälle prüft ein Mensch, seine Urteile dienen als neue Trainingsdaten",
+  "exp": "Bei eindeutigen Werten kann das System selbst entscheiden, bei Werten in einem unsicheren Bereich entscheidet ein Mensch. Diese geprüften Fälle sind besonders wertvolle neue Trainingsdaten. Ohne menschliche Kontrolle führen Fehler des Modells direkt zu falschen Rücksendungen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Ein Logistiker setzt eine Bilderkennung ein, die beschädigte Kartons am Band erkennt; Personen werden nicht erfasst. Wie ordnet die KI-Verordnung der EU ein solches System im Grundsatz ein?",
+  "options": [
+   "Verbotene Praxis, weil sie menschliche Arbeit ersetzt",
+   "Minimales Risiko, die Hochrisiko-Pflichten gelten nicht",
+   "Hochrisiko-System mit Konformitätsbewertung",
+   "Begrenztes Risiko mit Kennzeichnungspflicht wie ein Chatbot"
+  ],
+  "a": "Minimales Risiko, die Hochrisiko-Pflichten gelten nicht",
+  "exp": "Die Verordnung stuft KI-Systeme nach dem Risiko für Gesundheit, Sicherheit und Grundrechte ein. Eine Schadenerkennung an Kartons ohne Personenbezug ist keine verbotene Praxis und fällt nicht unter Hochrisiko-Bereiche wie Personalauswahl oder Kreditwürdigkeit. Für solche Systeme sieht die Verordnung keine besonderen Pflichten vor (üblich ist dafür die Bezeichnung „minimales Risiko“); freiwillige Verhaltenskodizes sind möglich."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Eine Bilderkennung für Kartonschäden wurde nur mit braunen Kartons trainiert. Seit ein Lieferant weiße Kartons nutzt, übersieht sie viele Risse. Was ist die beste Maßnahme?",
+  "options": [
+   "Die Schwelle für „beschädigt“ auf 0,99 anheben",
+   "Die Kamera am Band durch eine mit höherer Auflösung ersetzen",
+   "Die weißen Kartons künftig ungeprüft durchlassen",
+   "Bilder weißer Kartons labeln und das Modell nachtrainieren"
+  ],
+  "a": "Bilder weißer Kartons labeln und das Modell nachtrainieren",
+  "exp": "Die Trainingsdaten waren für die neuen Kartons nicht repräsentativ, das Modell hat Risse auf weißem Grund nie gesehen. Abhilfe sind beschriftete Beispiele der neuen Art und ein erneutes Training mit anschließendem Test. Eine höhere Schwelle für „beschädigt“ würde noch mehr Schäden übersehen."
+ },
+ {
+  "cat": "systeme",
+  "thema": "dpa_ml",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3g"
+  ],
+  "q": "Eine Bilderkennung soll Fotos von Retouren in „Kratzer“, „Bruch“, „Verschmutzung“ und „ohne Mangel“ einteilen. Welche Aufgabe des maschinellen Lernens ist das?",
+  "options": [
+   "Lineare Regression",
+   "Mehrklassen-Klassifikation",
+   "Clustering ohne Labels",
+   "Assoziationsanalyse"
+  ],
+  "a": "Mehrklassen-Klassifikation",
+  "exp": "Es gibt vier vorgegebene Klassen, und jedes Foto soll genau einer davon zugeordnet werden; das Modell lernt aus beschrifteten Beispielen. Regression sagt Zahlenwerte voraus, Clustering bildet Gruppen ohne vorgegebene Klassen, die Assoziationsanalyse sucht gemeinsam auftretende Merkmale."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3a"
+  ],
+  "q": "Eine CSV-Datei hat eine Kopfzeile und 250 Datenzeilen. Nach dem Import meldet das Werkzeug 251 Datensätze, im ersten steht im Feld preis der Text preis. Was ist falsch eingestellt?",
+  "options": [
+   "Die erste Zeile wurde nicht als Kopfzeile behandelt",
+   "Als Trennzeichen wurde Komma statt Semikolon gewählt",
+   "Die Datei wurde als Windows-1252 statt UTF-8 gelesen",
+   "Die Anführungszeichen um Textfelder wurden ignoriert"
+  ],
+  "a": "Die erste Zeile wurde nicht als Kopfzeile behandelt",
+  "exp": "Die Kopfzeile enthält die Spaltennamen. Wird sie als Datenzeile eingelesen, entsteht ein zusätzlicher Datensatz, dessen Werte die Spaltennamen sind, und Zahlenspalten werden wegen des Texts preis oft als Text erkannt. Beim Import muss angegeben werden, dass die erste Zeile eine Kopfzeile ist."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Ein CSV-Auszug hat die Kopfzeile id;name;preis und die Datenzeile 1;Tee;3,50. Das Werkzeug liest ihn mit dem Komma als Trennzeichen. Wie viele Spalten erkennt es in der Kopfzeile und in der Datenzeile?",
+  "options": [
+   "1 und 2",
+   "3 und 3",
+   "1 und 1",
+   "3 und 4"
+  ],
+  "a": "1 und 2",
+  "exp": "Die Kopfzeile enthält kein Komma und bleibt ein einziges Feld. In der Datenzeile steht nur das Komma im Dezimalbetrag 3,50, es teilt die Zeile in 1;Tee;3 und 50. Deutsche CSV-Dateien nutzen oft das Semikolon, weil das Komma als Dezimaltrennzeichen gebraucht wird."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "In einer CSV-Datei steht das Feld \"Er sagte \"\"Hallo\"\"\". Welchen Inhalt hat das Feld nach dem korrekten Einlesen nach RFC 4180?",
+  "options": [
+   "Er sagte \"Hallo\"",
+   "Er sagte \"\"Hallo\"\"",
+   "\"Er sagte \"Hallo\"\"",
+   "Er sagte Hallo"
+  ],
+  "a": "Er sagte \"Hallo\"",
+  "exp": "Ein Feld in Anführungszeichen beginnt und endet mit je einem Anführungszeichen, die nicht zum Inhalt gehören. Ein Anführungszeichen im Inhalt wird verdoppelt geschrieben und beim Einlesen wieder zu einem. Übrig bleibt also Er sagte \"Hallo\"."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3a"
+  ],
+  "q": "Zwei Datensätze einer Schnittstelle lauten {\"id\": 1, \"telefon\": null} und {\"id\": 2}. Was ist richtig?",
+  "options": [
+   "In beiden ist telefon vorhanden und hat denselben Wert",
+   "Beim ersten ist telefon vorhanden, aber leer, beim zweiten fehlt das Feld ganz",
+   "Beim ersten steht im Feld telefon der Text null, beim zweiten ist das Feld leer",
+   "Der zweite Datensatz ist ungültiges JSON, weil ein vereinbartes Feld fehlt"
+  ],
+  "a": "Beim ersten ist telefon vorhanden, aber leer, beim zweiten fehlt das Feld ganz",
+  "exp": "null ist in JSON ein eigener Datentyp für einen leeren Wert, das Feld ist also vorhanden. Im zweiten Datensatz kommt der Schlüssel telefon gar nicht vor, das ist ebenfalls gültiges JSON. Beim Laden in eine Tabelle werden oft beide zu NULL, für die Prüfung der Schnittstelle kann der Unterschied aber wichtig sein."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3a"
+  ],
+  "q": "Eine Schnittstelle liefert [{\"artikel\": \"A1\", \"menge\": \"12\"}, {\"artikel\": \"B7\", \"menge\": \"3\"}]. Ein Skript soll die Gesamtmenge bilden. Worauf müssen Sie achten?",
+  "options": [
+   "menge ist eine Zeichenkette und muss vor dem Rechnen in eine Zahl umgewandelt werden",
+   "menge ist bereits eine Zahl, die Summe lässt sich ohne jede Umwandlung direkt bilden",
+   "artikel ist eine Zahl und muss vor dem Rechnen in eine Zeichenkette umgewandelt werden",
+   "Das äußere Array muss erst in ein Objekt umgewandelt werden, sonst fehlt ein Schlüssel"
+  ],
+  "a": "menge ist eine Zeichenkette und muss vor dem Rechnen in eine Zahl umgewandelt werden",
+  "exp": "Die Werte von menge stehen in Anführungszeichen, sind also Zeichenketten. Ein Skript, das die Werte mit + verknüpft, erhält in vielen Sprachen (etwa JavaScript) den Text 123 statt der Zahl 15, in anderen (etwa Python mit sum) einen Typfehler. Vor dem Rechnen ist eine Typumwandlung mit Prüfung nötig, die Schnittstellenbeschreibung sollte den Typ festlegen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Eine Bestellung kommt als {\"nr\": 77, \"kunde\": {\"nr\": 5, \"ort\": \"Kiel\"}, \"positionen\": [{\"art\": \"A\"}, {\"art\": \"B\"}]}. Wie bilden Sie sie in relationalen Tabellen sinnvoll ab?",
+  "options": [
+   "kunde über die Spalte kunde_nr zuordnen, positionen als eigene Tabelle mit der Bestellnummer",
+   "positionen über eine Spalte art zuordnen, kunde als eigene Tabelle mit der Positionsnummer",
+   "Je Position eine eigene Spalte art_1, art_2 usw. in der Tabelle der Bestellungen anlegen",
+   "Das ganze Objekt als einen einzigen Text speichern und bei jeder Auswertung neu zerlegen"
+  ],
+  "a": "kunde über die Spalte kunde_nr zuordnen, positionen als eigene Tabelle mit der Bestellnummer",
+  "exp": "Ein verschachteltes Objekt, das genau einmal je Bestellung vorkommt, wird über Spalten oder einen Fremdschlüssel abgebildet, hier die Kundennummer 5. Ein Array mit beliebig vielen Einträgen gehört in eine eigene Tabelle, deren Zeilen die Bestellnummer als Fremdschlüssel tragen. Spalten wie art_1 und art_2 brechen bei mehr Positionen und erschweren jede Auswertung."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Eine CSV-Datei hat 6 Textzeilen: die Kopfzeile id,notiz und Datenzeilen. In einem Datensatz enthält das Feld notiz in Anführungszeichen einen Zeilenumbruch, sodass er über zwei Textzeilen reicht. Wie viele Datensätze enthält die Datei?",
+  "options": [
+   "4",
+   "5",
+   "6",
+   "3"
+  ],
+  "a": "4",
+  "exp": "Ohne die Kopfzeile bleiben 5 Textzeilen. Ein Datensatz belegt zwei davon, weil der Zeilenumbruch innerhalb der Anführungszeichen zum Feldinhalt gehört. Es sind also 4 Datensätze, ein Werkzeug, das einfach Zeilen zählt, meldet fälschlich 5."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c",
+   "D3a"
+  ],
+  "q": "Nach dem Import einer UTF-8-Datei findet eine Abfrage die Spalte id nicht. Die Spaltenliste zeigt den Namen id, seine Länge ist aber 3 statt 2 Zeichen. Was ist die wahrscheinliche Ursache?",
+  "options": [
+   "Eine Byte-Order-Mark am Dateianfang wurde als Teil des ersten Spaltennamens gelesen",
+   "Die Zeilen enden mit CRLF, und das Zeichen CR hängt nun am Ende des ersten Spaltennamens",
+   "Die Kopfzeile stand in Anführungszeichen, die beim Import erhalten geblieben sind",
+   "Das Trennzeichen wurde falsch erkannt, sodass zwei Spaltennamen verschmolzen sind"
+  ],
+  "a": "Eine Byte-Order-Mark am Dateianfang wurde als Teil des ersten Spaltennamens gelesen",
+  "exp": "Manche Programme schreiben vor UTF-8-Dateien die unsichtbare Byte-Order-Mark (BOM, U+FEFF). Liest ein Import sie nicht als Kennzeichen, wird sie Teil des ersten Spaltennamens, der dann sichtbar id heißt, aber drei Zeichen hat. Abhilfe ist das Lesen mit einer Kodierung, die die BOM entfernt, etwa utf-8-sig in Python. Ein CR aus Windows-Zeilenenden hinge dagegen am letzten Spaltennamen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2a",
+   "D3b"
+  ],
+  "q": "Ein Konzern mit zehn Geschäftsbereichen hat ein zentrales Datenteam, das mit Anfragen nicht nachkommt. Die Bereiche kennen ihre Daten am besten und haben eigene Fachleute. Welcher Ansatz passt am besten?",
+  "options": [
+   "Data Mesh: Bereiche stellen ihre Daten als Datenprodukte nach gemeinsamen Regeln bereit",
+   "Ein weiteres zentrales Data Warehouse, das alle Bereiche künftig nur noch lesen dürfen",
+   "Ein gemeinsamer Data Lake ohne Katalog, in den alle Bereiche ihre Rohdaten kopieren",
+   "Jeder Bereich baut eigene Tabellen ohne gemeinsame Regeln und Schnittstellen auf"
+  ],
+  "a": "Data Mesh: Bereiche stellen ihre Daten als Datenprodukte nach gemeinsamen Regeln bereit",
+  "exp": "Data Mesh verteilt die Verantwortung für Daten auf die Fachbereiche, die ihre Daten als Datenprodukte anbieten. Eine gemeinsame Plattform und föderierte Regeln sorgen dafür, dass die Produkte zusammenpassen. So verschwindet der zentrale Engpass, ohne dass unabgestimmte Datensilos entstehen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2a",
+   "D3b"
+  ],
+  "q": "Vertrieb, Controlling und Marketing führen eigene Tabellen und melden für denselben Monat drei verschiedene Umsätze. Welche Lösung beseitigt das am ehesten?",
+  "options": [
+   "Ein zentrales Data Warehouse mit abgestimmter Definition des Umsatzes für alle Berichte",
+   "Jede Abteilung dokumentiert ihre eigene Berechnung genauer in der eigenen Tabelle",
+   "Ein Data Lake, in den alle drei Tabellen unverändert als Dateien kopiert werden",
+   "Die Berichte zeigen künftig alle drei Umsätze nebeneinander, ohne die Unterschiede zu erklären"
+  ],
+  "a": "Ein zentrales Data Warehouse mit abgestimmter Definition des Umsatzes für alle Berichte",
+  "exp": "Unterschiedliche Zahlen entstehen, wenn jede Abteilung Umsatz anders abgrenzt, etwa brutto oder netto, nach Bestell- oder Rechnungsdatum. Ein zentrales Warehouse lädt die Daten einmal nach abgestimmten Regeln und liefert allen dieselbe Zahl. Bloßes Kopieren in einen Data Lake behebt die widersprüchlichen Definitionen nicht."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenquellen",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2c"
+  ],
+  "q": "Eine Volllast überträgt täglich 4 Mio. Zeilen. Eine inkrementelle Ladung müsste nur die täglich geänderten 3 % übertragen. Wie viele Zeilen spart die inkrementelle Ladung in einer Woche mit 7 Ladetagen?",
+  "options": [
+   "27,16 Mio.",
+   "0,84 Mio.",
+   "28 Mio.",
+   "27,88 Mio."
+  ],
+  "a": "27,16 Mio.",
+  "exp": "Die inkrementelle Ladung überträgt 3 % von 4 Mio., also 0,12 Mio. Zeilen je Tag. Gespart werden je Tag 4 − 0,12 = 3,88 Mio. Zeilen, in 7 Tagen 3,88 · 7 = 27,16 Mio. Zeilen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Ein Verfahren bereinigt täglich Lieferantendaten in diesen Schritten: (1) Rohdaten unverändert sichern und Ist-Zustand profilieren, (2) Formate vereinheitlichen, (3) ?, (4) Dubletten zusammenführen, (5) Lücken ersetzen und kennzeichnen, (6) Ergebnis prüfen und protokollieren. Welcher Schritt gehört an die Stelle (3)?",
+  "options": [
+   "Prüfregeln anwenden und ungültige Werte aussondern oder kennzeichnen",
+   "Die gesicherten Rohdaten löschen, um Speicherplatz frei zu machen",
+   "Das Ergebnis in die Berichtstabelle laden und für Nutzer freigeben",
+   "Alle fehlenden Werte sofort mit dem Mittelwert der Spalte auffüllen"
+  ],
+  "a": "Prüfregeln anwenden und ungültige Werte aussondern oder kennzeichnen",
+  "exp": "Zuerst werden die Rohdaten gesichert und der Ist-Zustand gemessen. Nach dem Vereinheitlichen greifen Prüfregeln zuverlässig, ungültige Werte werden ausgesondert oder markiert, bevor sie den Dublettenabgleich stören. Lücken füllt man erst nach dem Zusammenführen, weil eine Dublette oft genau den fehlenden Wert liefert. Laden und Freigeben stehen erst nach der Ergebnisprüfung."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a",
+   "D3i"
+  ],
+  "q": "Von 800 Datensätzen verletzen 40 die PLZ-Regel und 24 die E-Mail-Regel, 8 Datensätze verletzen beide. Wie hoch ist der Anteil fehlerfreier Datensätze?",
+  "options": [
+   "93 %",
+   "92 %",
+   "91 %",
+   "95 %"
+  ],
+  "a": "93 %",
+  "exp": "Fehlerhaft sind 40 + 24 − 8 = 56 Datensätze, denn die 8 mit beiden Verstößen dürfen nur einmal zählen. Fehlerfrei sind 800 − 56 = 744, also 744 / 800 = 93 %. Wer die Verstöße einfach addiert, erhält 64 fehlerhafte Sätze und damit 92 %."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Ein Onlineshop zeigt Lagerbestände aus der Vortagesladung. Die Zahlen sind vollständig, eindeutig und waren beim Laden richtig, trotzdem werden Artikel verkauft, die schon vergriffen sind. Welche Dimension ist verletzt?",
+  "options": [
+   "Aktualität",
+   "Vollständigkeit",
+   "Eindeutigkeit",
+   "Konsistenz"
+  ],
+  "a": "Aktualität",
+  "exp": "Aktualität beschreibt, ob Daten zum Zeitpunkt der Nutzung den aktuellen Stand der Wirklichkeit abbilden. Ein Bestand vom Vortag ist für einen Shop mit laufenden Verkäufen zu alt, obwohl er beim Laden richtig war. Abhilfe ist eine häufigere oder ereignisgesteuerte Aktualisierung."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a",
+   "D3i"
+  ],
+  "q": "Die Vollständigkeit der E-Mail-Adressen steigt von 80 % auf 90 %. Welche Aussage stimmt?",
+  "options": [
+   "Sie steigt um 10 Prozentpunkte, also relativ um 12,5 %",
+   "Sie steigt um 10 Prozentpunkte, also relativ um 10 %",
+   "Sie steigt um 12,5 Prozentpunkte, also relativ um 10 %",
+   "Sie steigt um 12,5 Prozentpunkte, also relativ um 12,5 %"
+  ],
+  "a": "Sie steigt um 10 Prozentpunkte, also relativ um 12,5 %",
+  "exp": "Die Differenz zweier Quoten wird in Prozentpunkten angegeben: 90 − 80 = 10 Prozentpunkte. Die relative Änderung bezieht diese Differenz auf den Ausgangswert: 10 / 80 = 12,5 %. Wer beides verwechselt, stellt die Verbesserung im Bericht falsch dar."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a",
+   "D3i"
+  ],
+  "q": "Eine Lieferung hat 12 000 Zeilen. Der Bereinigungslauf entfernt zuerst 360 Dubletten, weist danach 116 ungültige Zeilen ab und ersetzt anschließend bei 580 der übrigen Zeilen einen fehlenden Wert. Wie viel Prozent der Zeilen im Ziel enthalten einen ersetzten Wert (auf eine Nachkommastelle)?",
+  "options": [
+   "5,0 %",
+   "4,8 %",
+   "4,9 %",
+   "5,3 %"
+  ],
+  "a": "5,0 %",
+  "exp": "Im Ziel landen 12 000 − 360 − 116 = 11 524 Zeilen. Davon haben 580 einen ersetzten Wert: 580 / 11 524 ≈ 5,03 %, gerundet 5,0 %. Bezieht man fälschlich auf die gelieferten 12 000 Zeilen, ergibt sich 4,8 %."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "In der Tabelle kunde steht das Land als ISO-Code DE, in der Tabelle lieferant als Wort Deutschland. Jeder Eintrag für sich ist richtig. Welche Dimension ist verletzt?",
+  "options": [
+   "Konsistenz",
+   "Korrektheit",
+   "Vollständigkeit",
+   "Aktualität"
+  ],
+  "a": "Konsistenz",
+  "exp": "Konsistenz verlangt, dass gleiche Sachverhalte überall gleich und widerspruchsfrei dargestellt werden. Die Werte sind inhaltlich richtig, aber in zwei Darstellungen gespeichert, sodass Abgleiche und Gruppierungen über beide Tabellen scheitern. Abhilfe ist eine gemeinsame Referenzliste, etwa die Ländercodes nach ISO 3166-1."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "In einer Lieferung von Bestellungen fehlt bei 12 Zeilen die Kundennummer. Wie behandelt das automatische Bereinigungsverfahren diese Zeilen?",
+  "options": [
+   "Aussondern und zur Klärung an die Fachabteilung geben, statt einen Wert zu schätzen",
+   "Die häufigste Kundennummer der Lieferung einsetzen, damit keine Zeile verloren geht",
+   "Die Kundennummer aus der vorherigen Zeile übernehmen, weil Bestellungen sortiert sind",
+   "Die Zeilen ohne Hinweis löschen, weil Bestellungen ohne Kunden ohnehin wertlos sind"
+  ],
+  "a": "Aussondern und zur Klärung an die Fachabteilung geben, statt einen Wert zu schätzen",
+  "exp": "Die Kundennummer ordnet die Bestellung einem bestimmten Kunden zu, ein geschätzter Wert würde Umsätze dem falschen Kunden zuschreiben. Solche Zeilen gehören in einen Klärungsbereich und werden nach der Korrektur nachgeladen. Stilles Löschen verfälscht dagegen Summen und verdeckt die Ursache in der Quelle."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Ein Personaldatensatz hat das Geburtsdatum 12.03.2012 und das Eintrittsdatum 01.08.2015. Beide Daten haben ein gültiges Format. Welche Prüfung erkennt den Fehler?",
+  "options": [
+   "Eine feldübergreifende Plausibilitätsregel, etwa ein Mindestalter beim Eintritt",
+   "Eine Formatprüfung beider Datumsfelder nach dem festen Muster TT.MM.JJJJ mit Kalenderprüfung",
+   "Eine Vollständigkeitsprüfung, ob beide Pflichtfelder gefüllt sind",
+   "Eine Eindeutigkeitsprüfung, ob die Personalnummer doppelt vorkommt"
+  ],
+  "a": "Eine feldübergreifende Plausibilitätsregel, etwa ein Mindestalter beim Eintritt",
+  "exp": "Jedes Datum ist für sich gültig, erst die Kombination ist unmöglich: Die Person wäre beim Eintritt drei Jahre alt. Das deckt nur eine Regel auf, die mehrere Felder gemeinsam prüft. Formatprüfungen sehen dagegen jeweils nur ein einzelnes Feld."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a",
+   "D3i"
+  ],
+  "q": "Die Fehlerquote einer Prüfregel sinkt von 5 % bei 2 000 geprüften Datensätzen auf 4 % bei 3 000 geprüften Datensätzen. Wie hat sich die Zahl fehlerhafter Datensätze entwickelt?",
+  "options": [
+   "Sie ist von 100 auf 120 gestiegen",
+   "Sie ist von 100 auf 80 gesunken",
+   "Sie ist von 100 auf 75 gesunken",
+   "Sie ist gleich geblieben"
+  ],
+  "a": "Sie ist von 100 auf 120 gestiegen",
+  "exp": "Vorher sind es 5 % von 2 000 = 100, nachher 4 % von 3 000 = 120 fehlerhafte Datensätze. Die Quote ist gesunken, weil die Bezugsgröße stärker gewachsen ist als die Fehlerzahl. Ein Qualitätsbericht nennt deshalb immer Quote und Bezugsgröße."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_datenqualitaet",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3a"
+  ],
+  "q": "Quelle A liefert für denselben Artikel den Preis 1999, Quelle B den Preis 19,99. Beide sollen in eine gemeinsame Preisspalte in Euro. Was ist der richtige Bereinigungsschritt?",
+  "options": [
+   "Die Einheit klären und Quelle A von Cent in Euro umrechnen, also durch 100 teilen",
+   "Den Wert aus Quelle A als Ausreißer löschen, weil er weit über dem Mittel liegt",
+   "Beide Werte mitteln und als gemeinsamen Preis rund 1 009,50 Euro speichern",
+   "Quelle B mit 100 malnehmen, weil die größere Zahl stets die richtige ist"
+  ],
+  "a": "Die Einheit klären und Quelle A von Cent in Euro umrechnen, also durch 100 teilen",
+  "exp": "Die Werte unterscheiden sich genau um den Faktor 100, typisch für Beträge in Cent gegenüber Euro. Bevor man umrechnet, wird die Einheit in der Schnittstellenbeschreibung oder beim Lieferanten geklärt. Danach rechnet die Bereinigung Quelle A einheitlich um, sodass beide 19,99 Euro ergeben."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2a",
+   "D2b"
+  ],
+  "q": "Für eine Analyse stehen vier Datenquellen bereit. Welche enthält personenbezogene Daten?",
+  "options": [
+   "Webserver-Protokoll mit vollständigen IP-Adressen der Besucher",
+   "Wetterdaten je Stadtteil mit Temperatur und Niederschlag",
+   "Lagerbestand je Artikel und Lagerort am Ende jedes Kalendermonats",
+   "Durchschnittspreis je Warengruppe und Kalenderwoche"
+  ],
+  "a": "Webserver-Protokoll mit vollständigen IP-Adressen der Besucher",
+  "exp": "IP-Adressen sind nach der Rechtsprechung des EuGH für einen Webseitenbetreiber in der Regel personenbezogen, weil er etwa bei Angriffen über Behörden und den Internetanbieter den Anschlussinhaber ermitteln lassen kann. Die anderen Quellen beschreiben Sachen oder Durchschnitte ohne Bezug zu einzelnen Personen. Für eine Lastanalyse lassen sich die IP-Adressen kürzen oder weglassen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Eine Auswertung enthält Mitarbeiterkennung, Abteilung und Krankheitstage. Die Personalabteilung führt getrennt die Liste von Kennung zu Name. Wie sind die Daten in der Auswertung einzuordnen?",
+  "options": [
+   "Pseudonym und als Gesundheitsdaten besonders schutzbedürftig",
+   "Anonym, weil weder Name noch Anschrift enthalten sind",
+   "Pseudonym, aber ohne besonderen Schutz, weil es nur Zahlen sind",
+   "Sachdaten der Abteilung, weil nur betriebliche Kennungen vorkommen"
+  ],
+  "a": "Pseudonym und als Gesundheitsdaten besonders schutzbedürftig",
+  "exp": "Über die getrennt geführte Liste lässt sich jede Kennung einer Person zuordnen, die Daten sind daher pseudonym und bleiben personenbezogen. Krankheitstage lassen Rückschlüsse auf die Gesundheit zu und fallen unter die besonderen Kategorien nach Art. 9 DSGVO. Für die Auswertung sind daher strenge Zugriffsrechte und eine zusätzliche Ausnahme nach Art. 9 Abs. 2 nötig."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Ein Onlinehändler wertet Bestelldaten aus, um Betrugsversuche wie Bestellungen mit gestohlenen Kartendaten zu erkennen, und zwar im dafür unbedingt nötigen Umfang. Welche Rechtsgrundlage passt typischerweise?",
+  "options": [
+   "Berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO",
+   "Einwilligung der Kunden nach Art. 6 Abs. 1 lit. a DSGVO",
+   "Lebenswichtige Interessen nach Art. 6 Abs. 1 lit. d DSGVO",
+   "Öffentliche Aufgabe nach Art. 6 Abs. 1 lit. e DSGVO"
+  ],
+  "a": "Berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO",
+  "exp": "Erwägungsgrund 47 der DSGVO nennt die Verarbeitung zur Verhinderung von Betrug im unbedingt erforderlichen Umfang ausdrücklich als berechtigtes Interesse. Der Händler muss die Interessen der Kunden abwägen und die Abwägung dokumentieren. Eine Einwilligung passt nicht, weil Betrüger sie einfach verweigern könnten."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b",
+   "D4c"
+  ],
+  "q": "Die Personalabteilung will die E-Mail-Adressen abgelehnter Bewerberinnen und Bewerber nutzen, um ihnen Produktwerbung zu schicken. Wie ist das zu bewerten?",
+  "options": [
+   "Unzulässig ohne Einwilligung, weil Werbung mit dem Bewerbungszweck unvereinbar ist",
+   "Zulässig, weil die Adressen rechtmäßig im Bewerbungsverfahren erhoben wurden",
+   "Zulässig, solange die Werbung höchstens einmal im Monat verschickt wird",
+   "Unzulässig, weil E-Mail-Adressen zu den besonderen Kategorien nach Art. 9 DSGVO zählen"
+  ],
+  "a": "Unzulässig ohne Einwilligung, weil Werbung mit dem Bewerbungszweck unvereinbar ist",
+  "exp": "Nach dem Grundsatz der Zweckbindung (Art. 5 Abs. 1 lit. b DSGVO) dürfen Daten nur für den Erhebungszweck oder einen damit vereinbaren Zweck genutzt werden. Werbung hat mit der Bewerbung nichts zu tun, und Bewerbende rechnen nicht damit. Dafür bräuchte es eine Einwilligung, die für Werbe-E-Mails zusätzlich das Wettbewerbsrecht verlangt."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D4c"
+  ],
+  "q": "Für eine Auswertung der Wartezeiten je Wochentag und Uhrzeit in der Kundenhotline soll ein Export entstehen. Welche Spalten genügen?",
+  "options": [
+   "Wochentag, Uhrzeit des Anrufs und Wartezeit",
+   "Rufnummer, Wochentag, Uhrzeit und Wartezeit",
+   "Kundennummer, Name, Uhrzeit und Wartezeit",
+   "Rufnummer, Name, Gesprächsinhalt und Wartezeit"
+  ],
+  "a": "Wochentag, Uhrzeit des Anrufs und Wartezeit",
+  "exp": "Für Wartezeiten je Wochentag und Uhrzeit braucht man genau diese drei Angaben. Rufnummer, Name oder Kundennummer machen die Anrufenden bestimmbar, ohne zum Ergebnis beizutragen. Nach der Datenminimierung bleiben sie aus dem Export heraus, die Auswertung kommt so ohne Personenbezug aus."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b",
+   "D4c"
+  ],
+  "q": "Ein Datensatz einer Mitarbeiterbefragung enthält Abteilung, Altersgruppe, Geschlecht und die Antworten, aber keine Namen. Die Rechtsabteilung hat drei Beschäftigte, darunter genau eine Frau über 50. Was folgt daraus?",
+  "options": [
+   "Ihre Antworten sind ihr zuordenbar, kleine Gruppen zusammenfassen oder Merkmale weglassen",
+   "Der Datensatz ist anonym, weil weder Name noch Personalnummer enthalten sind",
+   "Ihre Antworten sind ihr zuordenbar, das ist bei Befragungen aber stets erlaubt",
+   "Die Antworten sind geschützt, weil Altersgruppen statt Geburtsdaten vorliegen"
+  ],
+  "a": "Ihre Antworten sind ihr zuordenbar, kleine Gruppen zusammenfassen oder Merkmale weglassen",
+  "exp": "Jedes Merkmal allein trifft auf viele zu, die Kombination aber nur auf eine Person, sie ist damit bestimmbar. Für die Auswertung werden kleine Abteilungen zusammengefasst oder Merkmale wie Altersgruppe und Geschlecht weggelassen. Üblich ist außerdem eine Mindestgröße für ausgewiesene Gruppen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D2b"
+  ],
+  "q": "Ein Ticket-Export enthält Kundennummern, Datum und Kategorie. Die einzige Zuordnungstabelle von Kundennummer zu Name im CRM wird endgültig gelöscht, eine andere Zuordnung gibt es nirgends. Wie sind die Daten jetzt einzuordnen?",
+  "options": [
+   "Anonym, sofern auch die übrigen Angaben keine Person bestimmbar machen",
+   "Weiterhin pseudonym, weil die Kundennummern im Export stehen bleiben",
+   "Weiterhin direkt personenbezogen, weil die Tickets ursprünglich von Kunden stammen",
+   "Verschlüsselt, weil die Kundennummern ohne Tabelle nicht lesbar sind"
+  ],
+  "a": "Anonym, sofern auch die übrigen Angaben keine Person bestimmbar machen",
+  "exp": "Pseudonym sind Daten nur, solange es Zusatzinformationen gibt, mit denen sie einer Person zugeordnet werden können (Art. 4 Nr. 5 DSGVO). Ist jede Zuordnung endgültig beseitigt und machen auch die übrigen Merkmale niemanden bestimmbar, sind die Daten anonym und fallen nicht mehr unter die DSGVO. Freitexte oder seltene Merkmalskombinationen können den Personenbezug aber erhalten, das ist vorher zu prüfen."
+ },
+ {
+  "cat": "sicherheit",
+  "thema": "dpa_datenschutz",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D4c"
+  ],
+  "q": "Für eine Auswertung der Regalbelegung fotografiert ein Händler stündlich seine Regale. Auf manchen Bildern sind Kundinnen und Kunden erkennbar. Wie gehen Sie datensparsam vor?",
+  "options": [
+   "Erkennbare Personen vor der Auswertung unkenntlich machen oder solche Bilder verwerfen",
+   "Die Bilder unverändert auswerten, weil der Zweck ausschließlich die Regale betrifft",
+   "Die Bilder unverändert speichern, aber verschlüsselt auf einem eigenen Server",
+   "Die Kunden auf den Bildern nachträglich per Aushang im Laden um eine Einwilligung bitten"
+  ],
+  "a": "Erkennbare Personen vor der Auswertung unkenntlich machen oder solche Bilder verwerfen",
+  "exp": "Erkennbare Personen machen die Fotos zu personenbezogenen Daten, auch wenn der Zweck die Regale sind. Für die Auswertung der Regalbelegung sind die Personen nicht nötig, sie werden daher früh unkenntlich gemacht oder die Bilder verworfen. Verschlüsseln schützt die Daten, ändert aber nichts daran, dass sie überflüssig erhoben wurden."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "kunde (id, name): (1, 'Ada'), (2, 'Ben'), (3, 'Cem'). bestellung (nr, kunde_id): (10, 1), (11, 1), (12, 3), (13, 4). Wie viele Zeilen liefern SELECT * FROM kunde k INNER JOIN bestellung b ON b.kunde_id = k.id und dieselbe Abfrage mit LEFT JOIN?",
+  "options": [
+   "3 und 4",
+   "4 und 4",
+   "3 und 5",
+   "2 und 3"
+  ],
+  "a": "3 und 4",
+  "exp": "Der INNER JOIN liefert nur Paare mit passender Kundennummer: Bestellungen 10, 11 und 12, also 3 Zeilen. Bestellung 13 verweist auf einen fehlenden Kunden und fällt weg. Der LEFT JOIN behält zusätzlich Ben ohne Bestellung mit NULL-Werten, das ergibt 4 Zeilen."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "umsatz (region, betrag): ('N', 100), ('N', 50), ('S', 70), ('S', 30), ('W', 200). Was liefert SELECT region, SUM(betrag) FROM umsatz GROUP BY region HAVING SUM(betrag) >= 100 ORDER BY SUM(betrag) DESC;?",
+  "options": [
+   "3 Zeilen, zuerst W mit 200",
+   "2 Zeilen, zuerst W mit 200",
+   "3 Zeilen, zuerst N mit 150",
+   "2 Zeilen, zuerst N mit 150"
+  ],
+  "a": "3 Zeilen, zuerst W mit 200",
+  "exp": "Die Summen sind N = 150, S = 100 und W = 200. Die Bedingung >= 100 schließt S mit genau 100 ein, also bleiben alle drei Regionen. Absteigend sortiert steht W mit 200 oben, danach N und S."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "kosten (abteilung, betrag): ('IT', 120), ('IT', 40), ('HR', 90), ('HR', 60), ('EK', 300). Was liefert SELECT abteilung, SUM(betrag) FROM kosten WHERE betrag >= 100 GROUP BY abteilung;?",
+  "options": [
+   "2 Zeilen: IT mit 120 und EK mit 300",
+   "3 Zeilen: IT mit 160, HR mit 150 und EK mit 300",
+   "2 Zeilen: IT mit 160 und EK mit 300",
+   "1 Zeile: EK mit 300"
+  ],
+  "a": "2 Zeilen: IT mit 120 und EK mit 300",
+  "exp": "WHERE filtert vor dem Gruppieren jede einzelne Zeile: Übrig bleiben ('IT', 120) und ('EK', 300). HR hat keinen Einzelbetrag ab 100 und erscheint gar nicht. Wer die Bedingung auf die Summen anwenden will, braucht HAVING SUM(betrag) >= 100."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "anruf (zeit TIMESTAMP): '2026-05-04 07:45', '2026-05-04 08:10', '2026-05-05 08:55', '2026-05-05 09:00', '2026-05-06 09:30'. Was liefert SELECT EXTRACT(HOUR FROM zeit) AS h, COUNT(*) FROM anruf GROUP BY EXTRACT(HOUR FROM zeit) ORDER BY COUNT(*) DESC, h; in der ersten Zeile?",
+  "options": [
+   "8 mit 2",
+   "9 mit 2",
+   "9 mit 3",
+   "7 mit 1"
+  ],
+  "a": "8 mit 2",
+  "exp": "EXTRACT(HOUR …) schneidet die Stunde ab und rundet nicht, 08:55 gehört also zur Stunde 8. Es ergeben sich Stunde 7 mit 1, Stunde 8 mit 2 und Stunde 9 mit 2 Anrufen. Bei gleicher Anzahl entscheidet die zweite Sortierung nach h, daher steht 8 mit 2 vorn."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "artikel (nr, preis, bestand): (1, 10.00, 0), (2, 20.00, 5), (3, 8.00, 0), (4, 15.00, 12). Nach UPDATE artikel SET preis = preis * 0.8 WHERE bestand = 0 OR preis > 18;: Wie viele Zeilen wurden geändert, und wie hoch ist die Summe aller Preise?",
+  "options": [
+   "3 Zeilen, Summe 45,40",
+   "2 Zeilen, Summe 49,40",
+   "1 Zeile, Summe 49,00",
+   "3 Zeilen, Summe 42,40"
+  ],
+  "a": "3 Zeilen, Summe 45,40",
+  "exp": "Die Bedingung trifft Artikel 1 und 3 mit Bestand 0 sowie Artikel 2 mit Preis 20 > 18, also 3 Zeilen. Neue Preise: 8,00, 16,00 und 6,40, Artikel 4 bleibt bei 15,00. Summe: 8 + 16 + 6,40 + 15 = 45,40."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D4c"
+  ],
+  "q": "sitzung (id, ende DATE): (1, '2026-01-10'), (2, NULL), (3, '2026-03-01'), (4, '2025-12-31'). Wie viele Zeilen bleiben nach DELETE FROM sitzung WHERE ende < DATE '2026-02-01'; in der Tabelle?",
+  "options": [
+   "2",
+   "1",
+   "3",
+   "0"
+  ],
+  "a": "2",
+  "exp": "Gelöscht werden die Sitzungen 1 und 4, deren Ende vor dem 01.02.2026 liegt. Für Sitzung 2 ist der Vergleich mit NULL unbekannt, sie wird nicht gelöscht. Es bleiben die Zeilen 2 und 3, sollen auch Sitzungen ohne Ende weg, braucht es zusätzlich OR ende IS NULL."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D2c"
+  ],
+  "q": "auftrag enthält 6 Zeilen: 3 aus dem Jahr 2024, 2 aus 2025 und 1 aus 2026. archiv hat denselben Aufbau und enthält 10 Zeilen. Wie viele Zeilen haben beide Tabellen nach INSERT INTO archiv SELECT * FROM auftrag WHERE jahr < 2025;?",
+  "options": [
+   "archiv 13, auftrag 6",
+   "archiv 13, auftrag 3",
+   "archiv 3, auftrag 3",
+   "archiv 15, auftrag 6"
+  ],
+  "a": "archiv 13, auftrag 6",
+  "exp": "Die Abfrage wählt die 3 Aufträge aus 2024 und fügt sie zu den 10 vorhandenen Zeilen hinzu, archiv hat danach 13. INSERT INTO … SELECT kopiert nur, auftrag behält alle 6 Zeilen. Sollen die Zeilen verschoben werden, folgt ein DELETE mit derselben Bedingung."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D3a"
+  ],
+  "q": "liste_a (email): 'a@example.com', 'b@example.com', 'c@example.com', 'c@example.com'. liste_b (email): 'c@example.com', 'd@example.com'. Wie viele Zeilen liefern SELECT email FROM liste_a UNION SELECT email FROM liste_b und dieselbe Abfrage mit UNION ALL?",
+  "options": [
+   "4 und 6",
+   "5 und 6",
+   "3 und 6",
+   "4 und 5"
+  ],
+  "a": "4 und 6",
+  "exp": "UNION ALL hängt alle 4 + 2 = 6 Zeilen aneinander. UNION entfernt jede doppelte Zeile, auch die doppelte Adresse innerhalb von liste_a, übrig bleiben die Adressen a, b, c und d. Wer nur Dubletten zwischen den Listen erwartet, kommt fälschlich auf 5."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "kunde (id): 1, 2, 3. umsatz (kunde_id, betrag): (1, 100), (1, 50), (3, 30). Was liefert SELECT AVG(s) FROM (SELECT k.id, COALESCE(SUM(u.betrag), 0) AS s FROM kunde k LEFT JOIN umsatz u ON u.kunde_id = k.id GROUP BY k.id) t;?",
+  "options": [
+   "60",
+   "90",
+   "45",
+   "180"
+  ],
+  "a": "60",
+  "exp": "Je Kunde ergeben sich die Summen 150, 0 und 30, Kunde 2 ohne Umsatz bekommt durch LEFT JOIN und COALESCE den Wert 0. Der Durchschnitt ist 180 / 3 = 60. Mit INNER JOIN fiele Kunde 2 weg, das Ergebnis wäre 90."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Welche Bedingung findet in Standard-SQL alle Bestellungen aus dem März 2026, wenn datum den Typ DATE hat?",
+  "options": [
+   "WHERE EXTRACT(YEAR FROM datum) = 2026 AND EXTRACT(MONTH FROM datum) = 3",
+   "WHERE EXTRACT(MONTH FROM datum) = 3 AND EXTRACT(DAY FROM datum) <= 31",
+   "WHERE datum BETWEEN DATE '2026-03-01' AND DATE '2026-03-30'",
+   "WHERE EXTRACT(YEAR FROM datum) = 2026 OR EXTRACT(MONTH FROM datum) = 3"
+  ],
+  "a": "WHERE EXTRACT(YEAR FROM datum) = 2026 AND EXTRACT(MONTH FROM datum) = 3",
+  "exp": "Jahr und Monat müssen gleichzeitig stimmen, daher AND. Die Monatsbedingung allein fände auch den März 2025, OR fände das ganze Jahr 2026 und jeden März. BETWEEN bis zum 30.03. ließe den 31. März weg, gleichwertig richtig wäre datum >= DATE '2026-03-01' AND datum < DATE '2026-04-01'."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "Was liefert in PostgreSQL SELECT DATE '2026-03-01' - DATE '2026-02-15';?",
+  "options": [
+   "14",
+   "15",
+   "16",
+   "-14"
+  ],
+  "a": "14",
+  "exp": "In PostgreSQL ergibt die Differenz zweier Werte vom Typ DATE die Zahl der Tage als ganze Zahl. Der Februar 2026 hat 28 Tage: vom 15.02. bis zum 28.02. sind es 13 Tage, plus 1 bis zum 01.03., zusammen 14. Andere Systeme nutzen dafür eigene Funktionen, etwa DATEDIFF in SQL Server oder julianday in SQLite."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "stoerung (bereich, prio): Kasse mit 'hoch', 'hoch', 'niedrig', 'niedrig'; Lager mit 'hoch', 'hoch'; Büro mit 'hoch', 'niedrig', 'niedrig'. Was liefert SELECT bereich, COUNT(*) FROM stoerung WHERE prio = 'hoch' GROUP BY bereich HAVING COUNT(*) >= 2;?",
+  "options": [
+   "Kasse und Lager mit je 2",
+   "Kasse mit 4, Lager mit 2 und Büro mit 3",
+   "Kasse und Büro mit je 2",
+   "Lager mit 2"
+  ],
+  "a": "Kasse und Lager mit je 2",
+  "exp": "WHERE behält zuerst nur die Störungen mit hoher Priorität: Kasse 2, Lager 2, Büro 1. HAVING prüft danach die gezählten Gruppen, Büro fällt mit 1 heraus. Ohne WHERE würden alle Störungen gezählt."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "konto (nr, saldo, zins): (1, 500), (2, 1000), (3, 9999), (4, 10000), zins ist noch leer. Welche Werte stehen nach UPDATE konto SET zins = CASE WHEN saldo >= 10000 THEN 2 WHEN saldo >= 1000 THEN 1 ELSE 0 END; in zins für die Konten 1 bis 4?",
+  "options": [
+   "0, 1, 1, 2",
+   "0, 0, 1, 2",
+   "0, 1, 2, 2",
+   "1, 1, 1, 2"
+  ],
+  "a": "0, 1, 1, 2",
+  "exp": "CASE prüft die Bedingungen von oben nach unten und nimmt die erste, die zutrifft. Konto 1 mit 500 erfüllt keine und erhält 0, die Konten 2 und 3 erfüllen saldo >= 1000 und erhalten 1, Konto 4 erfüllt schon die erste Bedingung und erhält 2. Die Grenzen mit >= schließen 1000 und 10000 jeweils ein."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c"
+  ],
+  "q": "abteilung (id, name): (1, 'IT'), (2, 'HR'), (3, 'Einkauf'). mitarbeiter (id, abt): (1, 1), (2, 1), (3, 1), (4, 2), (5, NULL). Wie viele Zeilen liefert SELECT a.name, COUNT(m.id) FROM abteilung a LEFT JOIN mitarbeiter m ON m.abt = a.id GROUP BY a.name;, und welcher Wert steht bei Einkauf?",
+  "options": [
+   "3 Zeilen, Einkauf mit 0",
+   "3 Zeilen, Einkauf mit 1",
+   "2 Zeilen, Einkauf fehlt",
+   "4 Zeilen, Einkauf mit 0"
+  ],
+  "a": "3 Zeilen, Einkauf mit 0",
+  "exp": "Der LEFT JOIN behält alle drei Abteilungen, Einkauf ohne Mitarbeiter mit NULL in m.id. COUNT(m.id) zählt nur Werte ungleich NULL und liefert 0, COUNT(*) hätte 1 geliefert. Mitarbeiter 5 ohne Abteilung erscheint nicht, weil der Verbund von abteilung ausgeht."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D2c"
+  ],
+  "q": "verkauf (datum DATE, betrag) enthält 3 Zeilen aus dem Januar 2026, 2 aus dem Februar 2026 und 4 aus dem Dezember 2025. Wie viele Zeilen fügt INSERT INTO monatsumsatz (monat, summe) SELECT EXTRACT(MONTH FROM datum), SUM(betrag) FROM verkauf WHERE EXTRACT(YEAR FROM datum) = 2026 GROUP BY EXTRACT(MONTH FROM datum); ein?",
+  "options": [
+   "2",
+   "5",
+   "3",
+   "9"
+  ],
+  "a": "2",
+  "exp": "WHERE behält nur die 5 Zeilen aus 2026, GROUP BY fasst sie zu den Monaten 1 und 2 zusammen. Die Abfrage liefert also 2 Zeilen, und genau so viele fügt INSERT INTO … SELECT ein. Der Dezember 2025 fällt durch die Jahresbedingung heraus."
+ },
+ {
+  "cat": "datenbanken",
+  "thema": "dpa_sql",
+  "fachrichtung": "dpa",
+  "rahmenplan": [
+   "D3c",
+   "D3e"
+  ],
+  "q": "Ein Bericht soll Kunden und Lieferanten in einer gemeinsamen Namensliste zeigen, mit einer Spalte, die die Herkunft nennt. Welche Abfrage passt?",
+  "options": [
+   "SELECT name, 'Kunde' AS art FROM kunde UNION ALL SELECT name, 'Lieferant' FROM lieferant",
+   "SELECT k.name, l.name FROM kunde k JOIN lieferant l ON k.name = l.name",
+   "SELECT name, 'Kunde' AS art FROM kunde UNION ALL SELECT name FROM lieferant WHERE art = 'Lieferant'",
+   "SELECT name, 'Kunde' AS art, 'Lieferant' AS art FROM kunde, lieferant"
+  ],
+  "a": "SELECT name, 'Kunde' AS art FROM kunde UNION ALL SELECT name, 'Lieferant' FROM lieferant",
+  "exp": "UNION ALL stellt die Namen beider Tabellen untereinander, die feste Textspalte art zeigt je Teil die Herkunft. Beide Teile liefern gleich viele Spalten mit passenden Typen, wie UNION es verlangt. Ein JOIN zeigte nur Namen, die in beiden Tabellen vorkommen, und zwar nebeneinander."
  }
 ]

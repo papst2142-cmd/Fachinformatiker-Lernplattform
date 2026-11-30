@@ -49,7 +49,9 @@ LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
 # braucht A 1.18.0 (aeltere Apps tragen die geloeschten Eintraege noch und lehnten das Paket nach „nur angehaengt“ ab).
 # A 1.20.0 (Weisung P12-446): FIAE Stand 5 mit der Schreibtischtest-Fassung ae_b2_09 (Saetze Format 6) braucht A 1.20.0;
 # FIDP und FIDV bleiben (keine Aenderung).
-LERNEN_TESTDATEIEN = {"ae": (5, "A 1.20.0"), "dpa": (2, "A 1.18.0"), "dv": (2, "A 1.18.0")}
+# A 1.24.0 (Weisung P12-477): FIDP Stand 3 mit 60 Karten, 80 Quizfragen und 20 AP2-Szenarien (angehaengt) braucht A 1.24.0
+# (erst diese App traegt die Platzhalter der neuen Stellen).
+LERNEN_TESTDATEIEN = {"ae": (5, "A 1.20.0"), "dpa": (3, "A 1.24.0"), "dv": (2, "A 1.18.0")}
 
 
 def lernen_testdatei(fr):

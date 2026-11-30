@@ -158,3 +158,12 @@ Regeln:
   - `saetze.alle_ap1_03`, `saetze.alle_ap1_05`, `saetze.ae_b2_09`: je eine neue Fassung 2 (hinten angehängt, die alte bleibt bytegleich in der Datei). In `formen` wird je eine Teilaufgabe von „tabelle“ zu „schreibtischtest“ (alle_ap1_03 4 b, alle_ap1_05 4 a, ae_b2_09 2 a), dazu `"fassung": 2`. Punkte, Teile, Anlagen, Operatoren und die Aufteilung selbst/Programm bleiben gleich.
 - Grund: Weisung P12-446 mit P12-445 (W2 Schreibtischtest als A 1.20.0) und Nicos Bild-OK P12-419 (Antworten 1a bis 5a; 4a: die drei vorhandenen Schreibtischtests werden eine neue Fassung im Raster). G52 nach jeder Inhalte-Änderung neu (gehört zur Inhalte-Freigabe).
 - Freigabe: Weisung P12-446 (Nico P12-419 4a). Test: `SollwerteTests`, `EchtInhalteW3Tests.G52_Pruefungssaetze_GleichDerUnabhaengigenPruefung`, `EchtSchreibtischTests` (nur angehängt, genau diese Teile, Format 5 bleibt ladbar).
+
+## Nr. 31
+- Was: G52 `tests/Vergleich/lerninhalte_pruefung.json` (Prüfungsaufgaben FIDP, A 1.24.0), nur `sichten.echt.dpa`; alle anderen Abschnitte bleiben gleich.
+  - `karteikarten`: vorher 2584, nachher 2644 (+60).
+  - `quizfragen`: vorher 3735, nachher 3815 (+80).
+  - `szenarien_ap2`: vorher 330, nachher 350 (+20, je Prüfungsbereich 10).
+  - `szenarien_ap1`, `projektarbeiten`, `fachgespraech` und die Sichten si, ae, dv bleiben gleich; `echt` und `probe` (Funde) bleiben leer.
+- Grund: Weisung P12-477 (Nacht-Vollmacht, Schritt 2: A 1.24.0 Prüfungsaufgaben FIDP, Sollwert-Änderung Nr. 31). Die neuen Einträge hängen hinten an `inhalte_csharp/lernen/karteikarten.json`, `quizfragen.json` und `szenarien_ap2.json` an (Feld `fachrichtung` = dpa). G52 nach jeder Inhalte-Änderung neu (gehört zur Inhalte-Freigabe).
+- Freigabe: Weisung P12-477 (Sollwert-Änderung Nr. 31 ausdrücklich genannt). Test: `SollwerteTests`, `LerninhalteTests.SichtJeFachrichtung_GleichSkript`, `LerninhalteTests.DpaPruefung477_ZahlenJeArt_AndereBleibenGleich`.
