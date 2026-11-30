@@ -38,9 +38,11 @@ public sealed partial class SpielTafel
     }
 
     /// <summary>Kuerzel der Fachrichtung als kleine Marke (Entwurf 485): FISI cyan, FIAE accent, FIDP purple, FIDV green.</summary>
+    private static string FrFarbe(string fr) => fr switch { "ae" => "accent", "dpa" => "purple", "dv" => "green", _ => "cyan" };
+
     private static Control FrMarke(string fr)
     {
-        var farbe = fr switch { "ae" => "accent", "dpa" => "purple", "dv" => "green", _ => "cyan" };
+        var farbe = FrFarbe(fr);
         return Flaeche(T(Core.Texte.FachrichtungTexte.KuerzelFuer(fr), 12, farbe, true), Mix("card", farbe, 0.14), Mix(farbe, "card", 0.4),
             ecken: 8, innen: new Avalonia.Thickness(8, 3));
     }
@@ -158,6 +160,42 @@ public sealed partial class SpielTafel
             return;
         }
         _ = UpdateHinweisAsync();
+    }
+
+    // -- Welle A 1.31.0 (Antwort 1a, Entwurf 485 Bild 7a, Bild-OK Nico P12-496): einmal das Fenster „Neu: Spielstand je Fachrichtung“
+
+    private bool _frHinweisOffen;
+
+    /// <summary>
+    /// Einmal beim ersten Oeffnen des Spiels fuer alle, die FIAE, FIDP oder FIDV gewaehlt haben und schon einen FISI-Spielstand mit
+    /// Spielfigur haben. Gemerkt in einstellungen.json (<see cref="Spielstaende.FrHinweisMerker"/>, nur ueber Einstellungen.Aendern);
+    /// laesst sich der Merker nicht schreiben, kommt kein Fenster (sonst kaeme es bei jedem Oeffnen wieder).
+    /// </summary>
+    private void FrHinweis()
+    {
+        if (OhneFenster || _frHinweisOffen || _updateHinweisOffen || Spielstaende.FrHinweisGezeigt(Programm.Zustand.Werte))
+        {
+            return;
+        }
+        var fr = _s.Verwaltung.Fachrichtung;
+        if (!_s.Verwaltung.FrHinweisNoetig(Programm.Zustand.Werte) || !Programm.Zustand.Aendere(Spielstaende.FrHinweisMerken))
+        {
+            return;
+        }
+        _ = FrHinweisAsync(fr);
+    }
+
+    private async Task FrHinweisAsync(string fr)
+    {
+        _frHinweisOffen = true;
+        try
+        {
+            await Dialog.Zeigen(Spielstaende.FrHinweisTitel, Spielstaende.FrHinweisText(fr), Spielstaende.FrHinweisKnopf);
+        }
+        finally
+        {
+            _frHinweisOffen = false;
+        }
     }
 
     private async Task UpdateHinweisAsync()

@@ -532,4 +532,53 @@ public static class Spielstaende
         var anzahl = AnzahlJeLauf(verbindung);
         return belegung.Plaetze.Any(p => anzahl.GetValueOrDefault(p.Lauf) > 0);
     }
+
+    // -- Fenster beim ersten Oeffnen (Antwort 1a, Entwurf 485 Bild 7a, Bild-OK Nico P12-496) ----------------------------
+
+    /// <summary>Merker in einstellungen.json (nur ueber Einstellungen.Aendern): true = Fenster „Neu: Spielstand je Fachrichtung“ gezeigt.</summary>
+    public const string FrHinweisMerker = "spiel_fr_hinweis";
+
+    public const string FrHinweisTitel = "Neu: Spielstand je Fachrichtung";
+
+    public const string FrHinweisKnopf = "Verstanden";
+
+    /// <summary>Text des Fensters fuer die gewaehlte Fachrichtung (FIAE, FIDP oder FIDV), wortgleich zu Bild 7a.</summary>
+    public static string FrHinweisText(string fachrichtung)
+    {
+        var kurz = Texte.FachrichtungTexte.KuerzelFuer(fachrichtung);
+        return Prozent("Jede Fachrichtung hat jetzt ihre eigenen Spielstände. Dein bisheriger Spielstand liegt jetzt unter FISI und bleibt "
+            + "vollständig erhalten. Für %s startest du einen neuen Spielstand mit %s-Aufgaben. Zu deinem FISI-Spielstand kommst du, "
+            + "wenn du unter Optionen › Ausbildung zu FISI wechselst.", NameMitKuerzel(fachrichtung), kurz);
+    }
+
+    /// <summary>Wurde das Fenster schon gezeigt (oder ist es nach einem Wechsel in den Optionen nicht mehr noetig)?</summary>
+    public static bool FrHinweisGezeigt(System.Text.Json.Nodes.JsonObject werte) =>
+        werte[FrHinweisMerker] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    public static void FrHinweisMerken(System.Text.Json.Nodes.JsonObject werte) => werte[FrHinweisMerker] = true;
+
+    /// <summary>
+    /// Braucht es das Fenster? Nur bei gewaehlter Fachrichtung FIAE, FIDP oder FIDV, noch nicht gezeigt und mit einem
+    /// FISI-Spielstand mit Spielfigur auf einem Platz (wer erst jetzt anfaengt, braucht es nicht).
+    /// </summary>
+    public static bool FrHinweisNoetig(System.Text.Json.Nodes.JsonObject werte, string fachrichtung, SqliteConnection verbindung, PyObjekt inhalt) =>
+        IstFachrichtung(fachrichtung) && fachrichtung != Fisi && !FrHinweisGezeigt(werte)
+        && Uebersicht(verbindung, null, InhaltFuer(inhalt, Fisi), Fisi).Any(p => !Py.Wahr(Get(p, "leer", true)) && !Py.Wahr(p["extra"]));
+
+    // -- Bestenliste je Fachrichtung (Antwort 2b/2a, Entwurf 485 Bilder 6 und 8, Bild-OK Nico P12-496) -------------------
+
+    /// <summary>Zeile ueber den Bestwerten (Bild 6).</summary>
+    public static string BestenZeile(string fachrichtung) =>
+        "Bestenliste für " + Pruefung.Fachrichtung.Nach(fachrichtung).Name + ". Jede Fachrichtung führt ihre eigene.";
+
+    /// <summary>
+    /// Untertitel der Bestwerte (Bild 6, Satz nach Weisung P12-496): wie <see cref="Betrieb.BestenUntertitel"/> (Python, bleibt
+    /// Sollwert), nur „über alle Spielstände dieser Fachrichtung“.
+    /// </summary>
+    public static string BestenUntertitel(PyObjekt tafel) =>
+        Betrieb.BestenUntertitel(tafel).Replace("über alle Spielstände", "über alle Spielstände dieser Fachrichtung");
+
+    /// <summary>Rueckfrage „Bestenliste löschen“ (Antwort 2a: loescht alle Fachrichtungen, Bild 8).</summary>
+    public const string BestenFrageAlle = "Wirklich die Bestenliste löschen? Bestwerte und Abzeichen früherer Spielstände sind danach in "
+        + "allen Fachrichtungen weg. Die laufenden Spielstände tragen sich gleich wieder ein.";
 }

@@ -475,6 +475,11 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
         {
             return;
         }
+        // Antwort 1a: wer selbst wechselt, bekommt das Fenster nach dem Wechsel (Bild 5), nicht mehr das Fenster beim ersten Oeffnen (Bild 7a)
+        if (!Core.Spiel.Spielstaende.FrHinweisGezeigt(Zustand.Werte))
+        {
+            Zustand.Aendere(Core.Spiel.Spielstaende.FrHinweisMerken);
+        }
         bool gespielt;
         try
         {
@@ -1208,7 +1213,7 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
     /// <summary>reset_records: Rueckfrage RECORDS_ASK, game.reset_records(); Rueckmeldung mit clock_fix_text.</summary>
     private async Task BestenlisteLoeschenAsync()
     {
-        if (await Dialog.Zeigen(LoeschenTexte.BestenlisteFrageTitel, LoeschenTexte.BestenlisteFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0)
+        if (await Dialog.Zeigen(LoeschenTexte.BestenlisteFrageTitel, Core.Spiel.Spielstaende.BestenFrageAlle, TrainerTexte.Ja, TrainerTexte.Nein) != 0)
         {
             return;
         }

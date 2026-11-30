@@ -447,6 +447,83 @@ public class SpielFachrichtungTests
         Assert.Equal("Bis das Paket da ist: nur gemeinsame Wirtschafts-Aufgaben.", Spielstaende.PaketFehltTickets);
     }
 
+    // -- 7: Fenster aus 1a (Bild 7a), 2a Bestenliste loeschen (Bild 8), Bild 6 (Bild-OK Nico P12-496) -----------------
+
+    [Fact]
+    public void Texte_Bilder6Bis8_WieImEntwurf()
+    {
+        // Bild 7a woertlich (Entwurf fuer FIAE)
+        Assert.Equal("Neu: Spielstand je Fachrichtung", Spielstaende.FrHinweisTitel);
+        Assert.Equal("Verstanden", Spielstaende.FrHinweisKnopf);
+        Assert.Equal("Jede Fachrichtung hat jetzt ihre eigenen Spielstände. Dein bisheriger Spielstand liegt jetzt unter FISI und bleibt "
+            + "vollständig erhalten. Für Anwendungsentwicklung (FIAE) startest du einen neuen Spielstand mit FIAE-Aufgaben. Zu deinem "
+            + "FISI-Spielstand kommst du, wenn du unter Optionen › Ausbildung zu FISI wechselst.", Spielstaende.FrHinweisText("ae"));
+        Assert.Contains("Für Digitale Vernetzung (FIDV) startest du einen neuen Spielstand mit FIDV-Aufgaben.", Spielstaende.FrHinweisText("dv"),
+            StringComparison.Ordinal);
+        // Bild 6 und Satz nach Weisung P12-496
+        Assert.Equal("Bestenliste für Anwendungsentwicklung. Jede Fachrichtung führt ihre eigene.", Spielstaende.BestenZeile("ae"));
+        var eins = new PyObjekt { { "durchgaenge", 1L }, { "diensttage", 4L } };
+        var drei = new PyObjekt { { "durchgaenge", 3L }, { "diensttage", 40L } };
+        Assert.Equal("über alle Spielstände dieser Fachrichtung · dein erster Durchgang", Spielstaende.BestenUntertitel(eins));
+        Assert.Equal("über alle Spielstände dieser Fachrichtung · 3 Durchgänge · 40 Diensttage", Spielstaende.BestenUntertitel(drei));
+        // der Python-Text (Sollwert) bleibt unveraendert
+        Assert.Equal("über alle Spielstände · dein erster Durchgang", Betrieb.BestenUntertitel(eins));
+        // Bild 8 (Antwort 2a)
+        Assert.Equal("Wirklich die Bestenliste löschen? Bestwerte und Abzeichen früherer Spielstände sind danach in allen Fachrichtungen "
+            + "weg. Die laufenden Spielstände tragen sich gleich wieder ein.", Spielstaende.BestenFrageAlle);
+    }
+
+    [Fact]
+    public void FrHinweis_EinmalNurMitFisiSpielstandUndAndererFachrichtung()
+    {
+        using var g = new Geraet();
+        var werte = new System.Text.Json.Nodes.JsonObject();
+        // ohne FISI-Spielstand: kein Fenster (wer erst anfaengt, braucht es nicht)
+        Assert.False(g.Neu("ae").FrHinweisNoetig(werte));
+        Spielen(g.Verwaltung, 2, "Nico", 2);
+        // FISI gewaehlt: nie
+        Assert.False(g.Neu("si").FrHinweisNoetig(werte));
+        foreach (var fr in new[] { "ae", "dpa", "dv" })
+        {
+            Assert.True(g.Neu(fr).FrHinweisNoetig(werte));
+        }
+        // einmal: nach dem Merken nicht mehr
+        Spielstaende.FrHinweisMerken(werte);
+        Assert.True(Spielstaende.FrHinweisGezeigt(werte));
+        Assert.False(g.Neu("ae").FrHinweisNoetig(werte));
+        // Gegenprobe: ein kaputter Merker gilt als nicht gezeigt
+        var kaputt = new System.Text.Json.Nodes.JsonObject { [Spielstaende.FrHinweisMerker] = "ja" };
+        Assert.True(g.Neu("ae").FrHinweisNoetig(kaputt));
+        // nur ein FIAE-Spielstand (kein FISI): kein Fenster
+        using var h = new Geraet();
+        var ae = h.Neu("ae");
+        Spielen(ae, 1, "Anna", 1);
+        Assert.False(h.Neu("dv").FrHinweisNoetig(new System.Text.Json.Nodes.JsonObject()));
+    }
+
+    [Fact]
+    public void BestenlisteLoeschen_LoeschtAlleFachrichtungen()
+    {
+        using var g = new Geraet();
+        Spielen(g.Verwaltung, 1, "Nico", 3);
+        var ae = g.Neu("ae");
+        Spielen(ae, 1, "Anna", 2);
+        var dv = g.Neu("dv");
+        Spielen(dv, 1, "Dora", 1);
+        var vorher = SpielDatenbank.Bestenzeilen(g.Lernstand);
+        foreach (var fr in new[] { "si", "ae", "dv" })
+        {
+            Assert.NotEmpty(Spielstaende.BestenFuer(vorher, fr));
+        }
+        // geloescht wird aus dem FIAE-Spiel heraus: danach hat keine Fachrichtung mehr Zeilen frueherer Spielstaende
+        var aktiv = ae.Stand.ErstesEreignis;
+        Assert.True(ae.BestenlisteLoeschen());
+        var nachher = SpielDatenbank.Bestenzeilen(g.Lernstand);
+        Assert.Empty(Spielstaende.BestenFuer(nachher, "si"));
+        Assert.Empty(Spielstaende.BestenFuer(nachher, "dv"));
+        Assert.All(nachher, z => Assert.Equal(aktiv, z.Lauf));
+    }
+
     [Fact]
     public void Andere_ZeigtTageDerSpielstaendeAndererFachrichtungen()
     {

@@ -338,6 +338,7 @@ public sealed partial class SpielTafel : Grid
         Zeichnen();
         Freischaltungen();
         UpdateHinweis();
+        FrHinweis();
     }
 
     // -- Abzeichen (show_unlocks) -------------------------------------------

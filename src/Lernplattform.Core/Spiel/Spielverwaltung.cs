@@ -167,6 +167,10 @@ public sealed class Spielverwaltung
         return platz.Length > 0 ? Prozent("%s · %s", platz, text) : text;
     }
 
+    /// <summary>Welle A 1.31.0 (Antwort 1a): braucht es das Fenster „Neu: Spielstand je Fachrichtung“ (Lesefehler: nein)?</summary>
+    public bool FrHinweisNoetig(System.Text.Json.Nodes.JsonObject werte) =>
+        Lesen(v => Spielstaende.FrHinweisNoetig(werte, fachrichtung, v, Inhalt), false);
+
     /// <summary>slots: die drei Plaetze fuer den Auswahlbildschirm, dazu seltene Extras.</summary>
     public List<PyObjekt> Plaetze() => Lesen(v => Spielstaende.Uebersicht(v, Lauf, SpielInhalt, fachrichtung), []);
 

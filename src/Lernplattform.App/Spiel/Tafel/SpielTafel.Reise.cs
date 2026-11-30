@@ -60,6 +60,9 @@ public sealed partial class SpielTafel
         yield return Pillen(ReiseReiter, _reiseReiter, r => { _reiseReiter = r; Neu(); });
         if (_reiseReiter == "erfolge")
         {
+            // Welle A 1.31.0 (Antwort 2b, Entwurf 485 Bild 6): jede Fachrichtung fuehrt ihre eigene Bestenliste
+            var fr = _s.Verwaltung.Fachrichtung;
+            yield return Zeile(T(Spielstaende.BestenZeile(fr), 13, FrFarbe(fr), true), FrMarke(fr), 8);
             foreach (var teil in Erfolge(stand))
             {
                 yield return teil;
@@ -190,7 +193,7 @@ public sealed partial class SpielTafel
             kacheln.Add(Kachel(Py.Str(eintrag["name"]), Py.Str(eintrag["wert_text"]), Betrieb.BestenZeileText(eintrag, laeufe),
                 rekord ? "yellow" : "border", eintrag["wert"] is not null ? "text" : "muted", 18));
         }
-        var raster = new List<Control?> { T(Betrieb.BestenUntertitel(tafel), 12, "muted") };
+        var raster = new List<Control?> { T(Spielstaende.BestenUntertitel(tafel), 12, "muted") };
         for (var i = 0; i < kacheln.Count; i += 2)
         {
             raster.Add(Nebeneinander(kacheln.Skip(i).Take(2)));
