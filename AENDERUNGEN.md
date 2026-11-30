@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.29.0
+Im Spiel ändert sich nichts. In der gemeinsamen Grundlage von Spiel und Stadtbau-Werkzeug kann die Prüfung einer Stadt die fertig gebaute Stadt jetzt an einen anderen Teil weitergeben, damit das Werkzeug sie nicht zweimal baut.
+
+- Das Spiel selbst nutzt das nicht; was du siehst und was gezählt wird, bleibt genau gleich.
+- Spielstand und Lernstand bleiben erhalten.
+
 ## A 1.28.0
 Im Spiel ändert sich nichts Sichtbares. Einige Rechnungen der gemeinsamen Grundlage von Spiel und Stadtbau-Werkzeug laufen schneller und kommen genau zum selben Ergebnis wie bisher.
 
