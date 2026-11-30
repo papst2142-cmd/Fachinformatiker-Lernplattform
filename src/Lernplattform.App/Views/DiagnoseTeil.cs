@@ -24,7 +24,12 @@ public sealed class DiagnoseTeil
     private static readonly bool Pc = !OperatingSystem.IsAndroid();
 
     // Sammelliste 142 (W8b): Zeile zum Ton im Problembericht
-    static DiagnoseTeil() => Problembericht.TonZeile = Spiel.TonDienst.BerichtZeile;
+    // Weisung P12-499: Block „Gerät und Hardware“
+    static DiagnoseTeil()
+    {
+        Problembericht.TonZeile = Spiel.TonDienst.BerichtZeile;
+        Problembericht.HardwareZeilen = HardwareDienst.Zeilen;
+    }
 
     private readonly Func<bool, bool> _ergebnis;
     private readonly TextBox _bericht;
@@ -171,6 +176,7 @@ public sealed class DiagnoseTeil
             return;
         }
         _baut = true;
+        HardwareDienst.BildschirmMerken(_bericht);
         try
         {
             var (schluessel, text) = await Task.Run(() =>

@@ -185,6 +185,12 @@ public sealed class BildZeiten
     /// <summary>Bilder seit dem Start (ohne Pausen-Abstaende).</summary>
     public long Gesamt { get; private set; }
 
+    /// <summary>Summe der Bilddauern seit dem Start in ms (<see cref="Dauer"/>, ohne Pausen).</summary>
+    public double SummeMs { get; private set; }
+
+    /// <summary>Laengste Bilddauer seit dem Start in ms.</summary>
+    public double LangsamsteMs { get; private set; }
+
     /// <summary>Ein gezeichnetes Bild aufnehmen; <paramref name="bild"/>.Zeit in Sekunden seit dem Start.</summary>
     public void Aufnehmen(Bild bild)
     {
@@ -201,6 +207,9 @@ public sealed class BildZeiten
         _anzahl = Math.Min(_anzahl + 1, _ring.Length);
         Gesamt++;
         var dauer = Dauer(bild);
+        // Weisung P12-499: Kennzahlen der Sitzung fuer den Problembericht (Bilder/s im Mittel, langsamstes Bild)
+        SummeMs += dauer;
+        LangsamsteMs = Math.Max(LangsamsteMs, dauer);
         if (dauer > LangsamAbMs)
         {
             _langsam.Add(bild);

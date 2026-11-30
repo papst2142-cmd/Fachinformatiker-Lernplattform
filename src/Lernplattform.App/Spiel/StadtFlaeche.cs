@@ -590,6 +590,9 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             var v = GlVersion;
             var es = v.Type == GlProfileType.OpenGLES;
             GlText = (es ? "OpenGL ES " : "OpenGL ") + v.Major + "." + v.Minor + " · " + gl.Renderer + " · " + gl.Version;
+            // Weisung P12-499: Grafik und Bildzeiten fuer den Problembericht
+            Lernplattform.Programm.HardwareDienst.Grafik = GlText + (gl.Vendor is { Length: > 0 } hersteller ? " · Hersteller " + hersteller : "");
+            Lernplattform.Programm.HardwareDienst.Zeiten = Zeiten;
             var grafik = gl.Renderer ?? "";
             var klammer = grafik.IndexOf(" (", StringComparison.Ordinal);
             GlKurz = (es ? "OpenGL ES " : "OpenGL ") + v.Major + "." + v.Minor + " · " + (klammer > 0 ? grafik[..klammer] : grafik);
