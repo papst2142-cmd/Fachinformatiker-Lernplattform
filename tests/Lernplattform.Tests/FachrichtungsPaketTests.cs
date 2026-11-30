@@ -24,18 +24,25 @@ public sealed class FachrichtungsPaketTests : IDisposable
 {
     /// <summary>
     /// A 1.18.0 (L0, Weisung P12-424): Version der App in den Tests (vorher A 1.12.0; die Pakete nach dem Loeschen brauchen A 1.18.0);
-    /// seit A 1.20.0 (Weisung P12-446) A 1.20.0 (FIAE Stand 5 mit dem Schreibtischtest braucht sie).
+    /// seit A 1.20.0 (Weisung P12-446) A 1.20.0 (FIAE Stand 5 mit dem Schreibtischtest braucht sie);
+    /// seit A 1.24.0 (Weisung P12-477) A 1.24.0 (FIDP Stand 3 mit den neuen Pruefungsaufgaben braucht sie).
     /// </summary>
-    private const string App = "A 1.20.0";
+    private const string App = "A 1.24.0";
 
     /// <summary>
     /// A 1.8.0: Stand und braucht_app des echten Pakets je Fachrichtung, gleich paket_bauen.LERNEN_TESTDATEIEN (FIAE Stand 2 mit
     /// den neuen Fassungen der Pruefungssaetze, FIDP und FIDV Stand 1); seit A 1.12.0 FIAE Stand 3 (Struktogramm, Format 5).
     /// Seit A 1.18.0 (L0) FIAE Stand 4, FIDP und FIDV Stand 2 (Stellen nach dem Loeschen, braucht A 1.18.0).
     /// Seit A 1.20.0 FIAE Stand 5 (Schreibtischtest-Fassung ae_b2_09, Saetze Format 6, braucht A 1.20.0).
-    /// Die Dateien lernen_ae_1 bis lernen_ae_4, lernen_dpa_1 und lernen_dv_1 bleiben als echte Testdateien liegen.
+    /// Seit A 1.24.0 FIDP Stand 3 (60 Karten, 80 Quizfragen, 20 AP2-Szenarien angehaengt, braucht A 1.24.0).
+    /// Die Dateien lernen_ae_1 bis lernen_ae_4, lernen_dpa_1, lernen_dpa_2 und lernen_dv_1 bleiben als echte Testdateien liegen.
     /// </summary>
-    private static (long Stand, string Braucht) Echtes(string fr) => fr == "ae" ? (5, "A 1.20.0") : (2, "A 1.18.0");
+    private static (long Stand, string Braucht) Echtes(string fr) => fr switch
+    {
+        "ae" => (5, "A 1.20.0"),
+        "dpa" => (3, "A 1.24.0"),
+        _ => (2, "A 1.18.0"),
+    };
 
     private static string EchtDatei(string fr) => Path.Combine(Echt, Paket.Dateiname("lernen_" + fr, Echtes(fr).Stand));
     private static readonly string Lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
@@ -682,7 +689,8 @@ public sealed class FachrichtungsPaketTests : IDisposable
         // A 1.8.0 (P12-372): dazu die 5 neuen Fassungen der FIAE-Saetze; A 1.12.0 (P12-390, P12-393): dazu die 1 Struktogramm-Fassung (ae_b2_08)
         // A 1.18.0 (L0, Nico 1b): geloescht 1 FIAE-Quizfrage, 10 alte FIAE-Saetze und 6 aeltere Fassungen
         // A 1.20.0 (P12-446): dazu die Schreibtischtest-Fassung ae_b2_09 (die zwei AP1-Fassungen gelten fuer alle, bleiben in der App)
-        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1, platzhalter);
+        // A 1.24.0 (P12-477): dazu 60 FIDP-Karten, 80 FIDP-Quizfragen und 20 FIDP-AP2-Szenarien
+        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1 + 60 + 80 + 20, platzhalter);
         Assert.DoesNotContain(bau.Keys, k => Geschnitten.Any(fr => k.Contains("." + fr + ".", StringComparison.Ordinal)));
         var ordner = AppOrdner();
         Assert.All(Geschnitten, fr => Assert.True(ordner.Fehlt(fr), fr));

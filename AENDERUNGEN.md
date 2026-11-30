@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.24.0
+Für die Fachrichtung Daten- und Prozessanalyse (FIDP) gibt es neue Prüfungsaufgaben zum Üben: 60 Karteikarten, 80 Quizfragen und 20 AP2-Übungsaufgaben.
+
+- Die 20 neuen Übungsaufgaben verteilen sich gleich auf die beiden Prüfungsbereiche: 10 zur Prozessanalyse und 10 zur Datenqualität. Jede hat drei Teile mit Musterlösung, gerechnete Werte sind nachvollziehbar vorgerechnet.
+- Die Karteikarten und Quizfragen gehören zu den bekannten FIDP-Themen: Geschäftsprozesse und Prozessanalyse, Prozessoptimierung, Kennzahlen, Auswertung und Visualisierung, Maschinelles Lernen, Datenquellen, Datenqualität, Datenschutz in der Analyse und SQL-Auswertungen.
+- Die neuen Inhalte kommen mit dem Inhaltspaket FIDP (Stand 3). Wer FIDP gewählt hat, bekommt sie über „Inhaltspakete“; das Paket braucht diese Version der App.
+- Systemintegration, Anwendungsentwicklung und Digitale Vernetzung bleiben genau wie bisher. Bisherige Karten, Fragen und Aufgaben bleiben unverändert. Dein Lernstand bleibt erhalten.
+
 ## A 1.22.1
 Beim Start des Spiels erscheint kein veraltetes Menü mehr.
 

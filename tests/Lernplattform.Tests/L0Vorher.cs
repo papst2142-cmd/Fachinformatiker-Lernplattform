@@ -27,7 +27,7 @@ internal static class L0Vorher
     {
         // A 1.20.0: pruefungssaetze.json traegt seit Format 6 neue Fassungen; der Stand nach L0 liegt bytegleich eingefroren
         // in tests/Lerninhalte/echt/pruefungssaetze_format5.json (EchtTestDatei.NachL0, Test EchtSchreibtischTests)
-        var heute = name == "pruefungssaetze" ? EchtTestDatei.NachL0 : File.ReadAllBytes(Path.Combine(Lernen, name + ".json"));
+        var heute = name == "pruefungssaetze" ? EchtTestDatei.NachL0 : NachL0(name);
         if (Daten.Value["dateien"]![name] is not JsonObject teil)
         {
             return heute;
@@ -50,6 +50,50 @@ internal static class L0Vorher
         return vorher;
     }
 
+    /// <summary>
+    /// A 1.24.0 (Weisung P12-477): Zahl der Eintraege bis A 1.22.1 (nach L0). Seitdem haengen neue Eintraege an (FIDP
+    /// Pruefungsaufgaben); der alte Stand ist der Anfang der heutigen Datei bis zum Ende dieses Eintrags.
+    /// </summary>
+    private static readonly Dictionary<string, int> AnzahlVorP477 = new(StringComparer.Ordinal)
+    {
+        ["karteikarten"] = 5519,
+        ["quizfragen"] = 7921,
+        ["szenarien_ap2"] = 990,
+    };
+
+    /// <summary>
+    /// A 1.24.0: Lesefunktion fuer <see cref="Lerninhalte.MitLernen"/>: der heutige Ordner ohne die seit A 1.24.0 angehaengten
+    /// Eintraege (Stand A 1.22.1). Die Zaehltests der Wellen davor rechnen darauf.
+    /// </summary>
+    public static Func<string, byte[]?> OrdnerVorP477()
+    {
+        var heute = LerninhalteTests.Ordner(Lernen);
+        return name => AnzahlVorP477.ContainsKey(name) ? NachL0(name) : heute(name);
+    }
+
+    /// <summary>Datei nach L0, bytegleich: der heutige Anfang bis zum Ende des letzten Eintrags von damals, dann wieder "\n]\n" (Pruefsumme unten).</summary>
+    private static byte[] NachL0(string name)
+    {
+        var heute = File.ReadAllBytes(Path.Combine(Lernen, name + ".json"));
+        return AnzahlVorP477.TryGetValue(name, out var anzahl) ? Anfang(heute, anzahl) : heute;
+    }
+
+    /// <summary>Die ersten <paramref name="anzahl"/> Eintraege einer Liste, wie Python json.dumps(indent=1) sie schreibt (Ende "}\n]\n").</summary>
+    internal static byte[] Anfang(byte[] roh, int anzahl)
+    {
+        var leser = new System.Text.Json.Utf8JsonReader(roh);
+        var gezaehlt = 0;
+        while (leser.Read())
+        {
+            if (leser.CurrentDepth == 1 && leser.TokenType == System.Text.Json.JsonTokenType.EndObject && ++gezaehlt == anzahl)
+            {
+                var ende = (int)leser.TokenStartIndex + 1;
+                return [.. roh.AsSpan(0, ende), .. "\n]\n"u8];
+            }
+        }
+        throw new InvalidOperationException("weniger als " + anzahl + " Eintraege");
+    }
+
     /// <summary>Die Textstuecke einer Datei (Byte-Stelle in der alten Datei, Text), wie geloescht.</summary>
     public static IReadOnlyList<(int Byte, string Text)> Stuecke(string name) =>
         [.. Daten.Value["dateien"]![name]!["stuecke"]!.AsArray().Select(s => ((int)s!["byte"]!, (string)s["text"]!))];
@@ -63,7 +107,7 @@ internal static class L0Vorher
         var heute = LerninhalteTests.Ordner(Lernen);
         return name => name == Lerninhalte.AusschlussDatei ? Ausschluss
             : name == Lerninhalte.GeloeschtDatei ? null
-            : Dateien.Contains(name) ? Datei(name) : heute(name);
+            : Dateien.Contains(name) ? Datei(name) : AnzahlVorP477.ContainsKey(name) ? NachL0(name) : heute(name);
     }
 
     /// <summary>Stelle eines Eintrags heute aus seiner Stelle vor L0 (null: geloescht).</summary>
