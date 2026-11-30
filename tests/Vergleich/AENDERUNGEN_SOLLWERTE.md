@@ -185,3 +185,11 @@ Regeln:
   - `szenarien_ap1`, `projektarbeiten`, `fachgespraech` und die Sichten si, dpa, dv bleiben gleich; `echt` und `probe` (Funde) bleiben leer.
 - Grund: Weisung P12-479 (Nacht-Vollmacht P12-477, Schritt 4: A 1.26.0 Prüfungsaufgaben FIAE, Sollwert-Änderung Nr. 33). Die neuen Einträge hängen hinten an `inhalte_csharp/lernen/karteikarten.json`, `quizfragen.json` und `szenarien_ap2.json` an (Feld `fachrichtung` = ae), hinter den FIDV-Prüfungsaufgaben von A 1.25.0. G52 nach jeder Inhalte-Änderung neu (gehört zur Inhalte-Freigabe).
 - Freigabe: Weisung P12-479 (Sollwert-Änderung Nr. 33 ausdrücklich genannt). Test: `SollwerteTests`, `LerninhalteTests.SichtJeFachrichtung_GleichSkript`, `LerninhalteTests.AePruefung477_ZahlenJeArt_AndereBleibenGleich`.
+
+## Nr. 34
+- Was: G9 `tests/Vergleich/beschriftungen.json` („Mehr“ ohne Doppelte, Pfad oben, A 1.27.0), nur der Abschnitt `seitenleiste_pc`; alle anderen Abschnitte bleiben gleich.
+  - `zeilen` je Fachrichtung (si, ae, dpa, dv): vorher Start, Gruppe „ABSCHLUSSPRÜFUNG <Kürzel>“, Prüfung mit AP1, AP2 und den drei Bereichen, Lernen …; nachher dieselben Zeilen ohne die Gruppe „ABSCHLUSSPRÜFUNG <Kürzel>“ (16 statt 17 Zeilen). Die Fachrichtung steht jetzt im Pfad oben („PRÜFUNG / ABSCHLUSSPRÜFUNG <Kürzel> / AP1“ bzw. „… / AP2“, `Pruefungsteile.Kopf`).
+  - `gruppen`: vorher „ABSCHLUSSPRÜFUNG %s“, nachher leer (die Seitenleiste hat keinen Gruppenkopf mehr).
+  - `logo`, `texte`, `unten`, `symbole` gleich; `lernen.mehr` (Sammelseite „Mehr“ am Handy, fünf Karten) gleich. Die Karten von „Mehr“ mit Seitenleiste (nur Testprojekte und Mein Projekt, `Pruefungsteile.MehrFuer`) und der neue Pfad stehen in keiner Sollwert-Datei, darum ändert sich dafür keine Prüfsumme.
+- Grund: Weisung P12-480 Abschnitt 2 (Nico 30.11.2026 05:38 MEZ: Entwurf P12-302 zu Wunsch 479 freigegeben mit 1a und 2a, Bilder 02/03 ohne die Zeile in der Seitenleiste).
+- Freigabe: Nico 30.11.2026 07:34 MEZ im Thread (Karte „Ja, Nr. 34 für die Leiste“); gemergt erst nach Nicos Bild-OK (Meldung P12-306). Test: `SollwerteTests`, `BeschriftungenTests.SeitenleisteUndKopfleistePcWiePython`, `PruefungsteileTests.NamenWieDasDeckblatt`, `Wunsch479Tests`.

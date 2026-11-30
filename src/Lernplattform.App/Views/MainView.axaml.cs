@@ -38,6 +38,8 @@ public partial class MainView : UserControl
     // A 0.12.2: Kopfzeile wie _appbar am Handy (Brotkrumen "BEREICH / SEITE", Version nur auf Start, Logo-Ring)
     private readonly TextBlock _krumeBereich = Schrift.Text("", "Klein", FontWeight.Bold);
     private readonly TextBlock _krumeSeite = Schrift.Text("", "Klein", FontWeight.Bold, "Pinsel.accent");
+    private readonly TextBlock _krumeMitte = Schrift.Text("", "Klein", FontWeight.Bold);
+    private readonly TextBlock _trennerMitte = Schrift.Text("/", "Klein", FontWeight.Normal, "Pinsel.muted");
     private readonly TextBlock _versionZeile = Schrift.Text(Core.Texte.Beschriftungen.Einsetzen(Core.Texte.Navigation.Fusszeile, Update.Anzeige), "Winzig", FontWeight.Normal, "Pinsel.muted");
     private readonly Control _logo = Logo();
     // Ab 160 % im schmalen Aufbau stehen die Brotkrumen in einer eigenen Zeile unter Logo und Symbolen
@@ -145,7 +147,7 @@ public partial class MainView : UserControl
         DockPanel.SetDock(_logo, Dock.Left);
         kopf.Children.Add(_logo);
         var trenner = Schrift.Text("/", "Klein", FontWeight.Normal, "Pinsel.muted");
-        var krumen = new WrapPanel { ItemSpacing = 7, LineSpacing = 1, Children = { _krumeBereich, trenner, _krumeSeite } };
+        var krumen = new WrapPanel { ItemSpacing = 7, LineSpacing = 1, Children = { _krumeBereich, trenner, _krumeMitte, _trennerMitte, _krumeSeite } };
         _kopfTitel = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 6, 12, 6), Children = { krumen, _versionZeile } };
         _kopf = kopf;
         kopf.Children.Add(_kopfTitel);
@@ -567,6 +569,11 @@ public partial class MainView : UserControl
         _leisten.UntereLeiste.IsVisible = !breit;
         // Logo-Ring der Kopfleiste nur im schmalen Aufbau (breit steht das Logo in der Seitenleiste)
         _logo.IsVisible = !breit;
+        // A 1.27.0 (Wunsch 479 a): „Mehr“ zeigt je Aufbau andere Karten, darum beim Wechsel neu bauen
+        if (_seiten.Remove(Core.Texte.Pruefungsteile.Mehr) && AktuelleSeite == Core.Texte.Pruefungsteile.Mehr)
+        {
+            Zeige(Core.Texte.Pruefungsteile.Mehr);
+        }
         BeendenObenSichtbar();
         KopfAnordnen();
         _leisten.Markiere(AktuelleSeite);
@@ -654,6 +661,8 @@ public partial class MainView : UserControl
             ?? Core.Texte.Geraetetexte.Kopfzeilen(!breit).FirstOrDefault(k => k.Id == id);
         _krumeBereich.Text = titel?.Bereich ?? "";
         _krumeSeite.Text = titel?.Seite ?? Seiten.Titel(id);
+        _krumeMitte.Text = titel?.Mitte ?? "";
+        _krumeMitte.IsVisible = _trennerMitte.IsVisible = titel?.Mitte is not null;
         _versionZeile.IsVisible = id == Seiten.Dashboard;
         KopfAnordnen();   // Weisung P11-35: ob die Brotkrumen neben dem X passen, haengt vom Seitentitel ab
     }
@@ -771,7 +780,8 @@ public partial class MainView : UserControl
                 // Welle A 1.15.0 (Weisungen P12-406/P12-407, Variante B): Seiten der Pruefungsteile und Sammelseite „Mehr“
                 Core.Texte.Pruefungsteile.Teil1 or Core.Texte.Pruefungsteile.Teil2 or Core.Texte.Pruefungsteile.B1 or Core.Texte.Pruefungsteile.B2
                     or Core.Texte.Pruefungsteile.Wiso => new PruefungsteilSeite(id, PruefungsteilWege()),
-                Core.Texte.Pruefungsteile.Mehr => LernenSeite.Bauen(ziel => _ = ZeigeAsync(ziel), Programm.Zustand.Inhalte, Core.Texte.Pruefungsteile.MehrEintraege),
+                Core.Texte.Pruefungsteile.Mehr => LernenSeite.Bauen(ziel => _ = ZeigeAsync(ziel), Programm.Zustand.Inhalte, 
+                    Core.Texte.Pruefungsteile.MehrFuer(_breit ?? true)),   // A 1.27.0 (Wunsch 479 a): Karten je Aufbau
                 Seiten.Notizblock => new NotizblockSeite((quelle, schluessel, erste) => _ = NotizblockUebenAsync(quelle, schluessel, erste)),
                 // Unterpunkte der Karteikarten (ein Fachbereich): dieselbe Seite wie "Karteikarten"
                 _ when Core.Inhalte.Fachbereiche.Alle.Contains(id) => Seite(Seiten.Karteikarten),
@@ -1404,6 +1414,10 @@ public partial class MainView : UserControl
 
     /// <summary>Alle schon gebauten Seiten (fuer die Layoutpruefung im Start ohne Bedienung).</summary>
     public IReadOnlyDictionary<string, Control> GebauteSeiten => _seiten;
+
+    /// <summary>A 1.27.0 (Wunsch 479 c, Start-Test): die sichtbaren Teile des Pfads oben, von links nach rechts.</summary>
+    public IReadOnlyList<string> PfadFuerTests =>
+        [.. new[] { _krumeBereich, _krumeMitte, _krumeSeite }.Where(t => t.IsVisible && !string.IsNullOrEmpty(t.Text)).Select(t => t.Text!)];
 
     /// <summary>Seitenleiste und untere Leiste (Start-Test, Phase 8 W2b).</summary>
     public Navigationsleisten Leisten => _leisten;

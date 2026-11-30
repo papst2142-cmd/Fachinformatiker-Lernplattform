@@ -173,11 +173,6 @@
      "Start"
     ],
     [
-     "gruppe",
-     null,
-     "ABSCHLUSSPRÜFUNG FISI"
-    ],
-    [
      "eintrag",
      "pruefung",
      "Prüfung"
@@ -258,11 +253,6 @@
      "eintrag",
      "dashboard",
      "Start"
-    ],
-    [
-     "gruppe",
-     null,
-     "ABSCHLUSSPRÜFUNG FIAE"
     ],
     [
      "eintrag",
@@ -347,11 +337,6 @@
      "Start"
     ],
     [
-     "gruppe",
-     null,
-     "ABSCHLUSSPRÜFUNG FIDP"
-    ],
-    [
      "eintrag",
      "pruefung",
      "Prüfung"
@@ -432,11 +417,6 @@
      "eintrag",
      "dashboard",
      "Start"
-    ],
-    [
-     "gruppe",
-     null,
-     "ABSCHLUSSPRÜFUNG FIDV"
     ],
     [
      "eintrag",
@@ -527,9 +507,7 @@
     "Optionen"
    ]
   ],
-  "gruppen": [
-   "ABSCHLUSSPRÜFUNG %s"
-  ],
+  "gruppen": [],
   "symbole": {
    "dashboard": "START",
    "pruefung": "PRUEFUNG",

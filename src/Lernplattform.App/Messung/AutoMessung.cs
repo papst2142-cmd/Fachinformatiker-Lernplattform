@@ -437,6 +437,8 @@ public static partial class AutoMessung
         funde += await P8W2bMesspunkteAsync(ansicht);   // Phase 8 W2b: Seitenleiste und Optionen
         Zeitplan("P11SeitenleisteAsync");
         funde += await P11SeitenleisteAsync(ansicht);   // A 1.15.0: Seitenleiste nach Pruefungsteilen (Variante B)
+        Zeitplan("Mehr479Async");
+        funde += await Mehr479Async(ansicht);   // A 1.27.0: „Mehr“ ohne Doppelte, Pfad oben mit der Fachrichtung
         Zeitplan("PruefungsteilKlicksAsync");
         funde += await PruefungsteilKlicksAsync(ansicht);   // A 1.15.0: jede bisherige Seite in hoechstens zwei Klicks
         funde += await AndereWegeAsync(ansicht);   // A 1.19.0: Suche, Spiel, Notizblock, Fortschritt eingebettet mit Leiste AP1 | AP2

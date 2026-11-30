@@ -12,7 +12,7 @@ public sealed record NavEintrag(string Id, string Symbol, string Titel, IReadOnl
     string? Zeichen = null, string? SymbolAktiv = null);
 
 /// <summary>Brotkrumen der Kopfleiste einer Seite (VIEW_TITLES bzw. crumbs).</summary>
-public sealed record Kopftitel(string Id, string Bereich, string Seite);
+public sealed record Kopftitel(string Id, string Bereich, string Seite, string? Mitte = null);
 
 /// <summary>Eintrag der Handy-Sammelseite "Lernen". Farben: Verlauf-Name oder zwei Hexwerte.</summary>
 public sealed record LernenEintrag(string Id, string Symbol, string Titel, string Muster, IReadOnlyList<string> Farben);

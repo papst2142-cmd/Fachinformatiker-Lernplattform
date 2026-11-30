@@ -79,7 +79,10 @@ public class BeschriftungenTests
         Assert.Equal(Kopf(kopf), Navigation.KopfPc);
         // Sollwert-Aenderung Nr. 26 (A 1.15.0, Variante B): Zeilen der Seitenleiste je Fachrichtung wie das Deckblatt
         // Sollwert-Aenderung Nr. 27 (A 1.17.0, Reiter B): nur noch der Gruppenkopf der Fachrichtung, Symbole je Hauptpunkt
-        Assert.Equal(Liste(seite, "gruppen"), [Pruefungsteile.GruppeAbschluss]);
+        // Sollwert-Aenderung Nr. 34 (A 1.27.0, Wunsch 479 b): auch der Gruppenkopf der Fachrichtung entfaellt (steht im Pfad oben)
+        Assert.Equal(Liste(seite, "gruppen"),
+            [.. Core.Pruefung.Fachrichtung.Alle.SelectMany(Pruefungsteile.Seitenleiste).Where(z => z.Art == LeistenArt.Gruppe).Select(z => z.Titel).Distinct()]);
+        Assert.Empty(Liste(seite, "gruppen"));
         Assert.Equal(seite.GetProperty("symbole").EnumerateObject().Select(o => (o.Name, o.Value.GetString()!)).Order(),
             Pruefungsteile.Symbole.Select(e => (e.Key, e.Value)).Order());
         var zeilen = seite.GetProperty("zeilen");

@@ -34,7 +34,8 @@ public class PruefungsteileTests
         Assert.Equal(fr, f.Id);
         Assert.Equal([ap1, b1, b2, wiso], new[] { "ap1", "b1", "b2", "wiso" }.Select(r => Pruefungsteile.Deckblattname(f, r)));
         var leiste = Pruefungsteile.Seitenleiste(f);
-        Assert.Equal("ABSCHLUSSPRÜFUNG " + FachrichtungTexte.KuerzelFuer(fr), leiste.Single(z => z.Art == LeistenArt.Gruppe && z.Titel.StartsWith("ABSCHLUSS", StringComparison.Ordinal)).Titel);
+        // A 1.27.0 (Wunsch 479 b): keine Zeile „ABSCHLUSSPRÜFUNG <Kürzel>“ mehr in der Seitenleiste, sie steht im Pfad oben (479 c)
+        Assert.DoesNotContain(leiste, z => z.Art == LeistenArt.Gruppe || z.Titel.StartsWith("ABSCHLUSS", StringComparison.Ordinal));
         // Seitenleiste: nur FISI Bereich 1 kuerzer wie im Entwurfsbild, sonst der Name vom Deckblatt
         Assert.Equal(fr == "si" ? "Konzeption und Administration" : b1, leiste.Single(z => z.Id == "b1").Titel);
         Assert.Equal(b2, leiste.Single(z => z.Id == "b2").Titel);
