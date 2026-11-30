@@ -1,21 +1,21 @@
-Für die Fachrichtung Daten- und Prozessanalyse (FIDP) gibt es neue Prüfungsaufgaben zum Üben: 60 Karteikarten, 80 Quizfragen und 20 AP2-Übungsaufgaben.
+Für die Fachrichtung Digitale Vernetzung (FIDV) gibt es neue Prüfungsaufgaben zum Üben: 60 Karteikarten, 80 Quizfragen und 20 AP2-Übungsaufgaben.
 
-- Die 20 neuen Übungsaufgaben verteilen sich gleich auf die beiden Prüfungsbereiche: 10 zur Prozessanalyse und 10 zur Datenqualität. Jede hat drei Teile mit Musterlösung, gerechnete Werte sind nachvollziehbar vorgerechnet.
-- Die Karteikarten und Quizfragen gehören zu den bekannten FIDP-Themen: Geschäftsprozesse und Prozessanalyse, Prozessoptimierung, Kennzahlen, Auswertung und Visualisierung, Maschinelles Lernen, Datenquellen, Datenqualität, Datenschutz in der Analyse und SQL-Auswertungen.
-- Die neuen Inhalte kommen mit dem Inhaltspaket FIDP (Stand 3). Wer FIDP gewählt hat, bekommt sie über „Inhaltspakete“; das Paket braucht diese Version der App.
-- Systemintegration, Anwendungsentwicklung und Digitale Vernetzung bleiben genau wie bisher. Bisherige Karten, Fragen und Aufgaben bleiben unverändert. Dein Lernstand bleibt erhalten.
+- Die 20 neuen Übungsaufgaben verteilen sich gleich auf die beiden Prüfungsbereiche: 10 zur Diagnose und Störungsbeseitigung und 10 zu Betrieb und Erweiterung vernetzter Systeme. Jede hat drei Teile mit Musterlösung, gerechnete Werte sind nachvollziehbar vorgerechnet.
+- Die Karteikarten und Quizfragen gehören zu den bekannten FIDV-Themen: Sicherheit vernetzter Systeme, Angriffe und Anomalieerkennung, Inbetriebnahme, Test und Diagnose, Betrieb, Überwachung und Wartung, Cyber-physische Systeme, Steuern und Regeln, Signale und Messdaten, Sensorik und Aktorik sowie Netzplanung.
+- Die neuen Inhalte kommen mit dem Inhaltspaket FIDV (Stand 3). Wer FIDV gewählt hat, bekommt sie über „Inhaltspakete“; das Paket braucht diese Version der App.
+- Systemintegration, Anwendungsentwicklung und Daten- und Prozessanalyse bleiben genau wie bisher. Bisherige Karten, Fragen und Aufgaben bleiben unverändert. Dein Lernstand bleibt erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.24.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.25.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.24.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.24.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.24.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.24.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.25.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.25.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.25.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.25.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
