@@ -27,6 +27,43 @@ public static class KnopfAnordnung
         Handlung,
         Ich,
         Telefon,
+
+        /// <summary>Welle A 1.23.0 (Sammelliste 481, Weisungen P12-475/P12-476): linker Stick (Gehen), fest sichtbar wie ein Knopf.</summary>
+        StickLinks,
+
+        /// <summary>Welle A 1.23.0: rechter Stick (Drehen), fest sichtbar wie ein Knopf.</summary>
+        StickRechts,
+    }
+
+    /// <summary>Welle A 1.23.0: die sechs Knoepfe und die zwei Sticks in fester Reihenfolge (Anordnen, Speicherung).</summary>
+    public static IReadOnlyList<Knopf> MitSticks { get; } = [Knopf.Springen, Knopf.Knien, Knopf.Liegen, Knopf.Handlung, Knopf.Ich, Knopf.Telefon, Knopf.StickLinks, Knopf.StickRechts];
+
+    /// <summary>Welle A 1.23.0: ist <paramref name="k"/> einer der zwei Sticks?</summary>
+    public static bool IstStick(Knopf k) => k is Knopf.StickLinks or Knopf.StickRechts;
+
+    /// <summary>Welle A 1.23.0: der Stick einer Seite.</summary>
+    public static Knopf StickVon(Sticks.Seite seite) => seite == Sticks.Seite.Links ? Knopf.StickLinks : Knopf.StickRechts;
+
+    /// <summary>
+    /// Welle A 1.23.0 (Nico 5a): ausgeblendete Knoepfe und Sticks, fuer hoch und quer zusammen. Ein ausgeblendeter Knopf fehlt im
+    /// Spiel und gibt seinen Platz frei; ein ausgeblendeter Stick erscheint wie bis A 1.22.1 erst unter dem Daumen (N4).
+    /// </summary>
+    public static IReadOnlySet<Knopf> Ausgeblendet => TestAus.Value ?? _aus;
+
+    /// <summary>Welle A 1.23.0: Schluessel in einstellungen.json (Liste der Namen, fehlt = nichts ausgeblendet).</summary>
+    public const string SchluesselAus = "knoepfe_aus";
+
+    /// <summary>Ist der Stick fest sichtbar (nicht ausgeblendet)? <paramref name="aus"/> = Entwurf im Anordnen, sonst gespeichert.</summary>
+    public static bool StickSichtbar(Knopf k, IReadOnlySet<Knopf>? aus = null) => !(aus ?? Ausgeblendet).Contains(k);
+
+    /// <summary>Ist mindestens einer der sechs Knoepfe (nicht die Sticks) ausgeblendet?</summary>
+    public static bool KnopfAusgeblendet(IReadOnlySet<Knopf>? aus = null) => (aus ?? Ausgeblendet).Any(k => !IstStick(k));
+
+    /// <summary>Nur die sichtbaren Eintraege (ausgeblendete fehlen, <paramref name="behalten"/> bleibt immer).</summary>
+    public static Dictionary<Knopf, Platz> Sichtbare(IReadOnlyDictionary<Knopf, Platz> a, IReadOnlySet<Knopf>? aus = null, Knopf? behalten = null)
+    {
+        var menge = aus ?? Ausgeblendet;
+        return a.Where(e => e.Key == behalten || !menge.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Value);
     }
 
     /// <summary>Alle sechs in fester Reihenfolge (Einpassen, Speicherung, Tests).</summary>
@@ -92,7 +129,9 @@ public static class KnopfAnordnung
     }
 
     /// <summary>Durchmesser des sichtbaren Knopfs bei <paramref name="prozent"/>.</summary>
-    public static double Durchmesser(Knopf k, Sticks.Bereich b, int prozent) => Standardgroesse(k, b.Breite, b.Hoehe) * GroesseBegrenzen(prozent) / 100.0;
+    public static double Durchmesser(Knopf k, Sticks.Bereich b, int prozent) => IstStick(k)
+        ? 2 * Math.Min(Sticks.Radius, Math.Min(b.FreiHoehe / 2, b.Breite / 4)) * GroesseBegrenzen(prozent) / 100.0
+        : Standardgroesse(k, b.Breite, b.Hoehe) * GroesseBegrenzen(prozent) / 100.0;
 
     /// <summary>Durchmesser der Trefferflaeche: nie unter <see cref="TrefferMin"/>.</summary>
     public static double Treffer(double durchmesser) => Math.Max(durchmesser, TrefferMin);
@@ -151,7 +190,52 @@ public static class KnopfAnordnung
         {
             aus[Knopf.Telefon] = new(t.X, t.Y);
         }
+        // Welle A 1.23.0: die Sticks fest in den Ecken, dort wo die Knoepfe seit A 1.8.0 Platz fuer sie lassen (Entwurf P12-300)
+        // (mit dem Rand zum Bildrand wie jeder Knopf, Schutzregel A3: sonst waere schon der Standard „ausserhalb“)
+        var sl = Sticks.Lage(0, b.Hoehe, Sticks.Seite.Links, frei with { SperreTelefon = HandlungKnopf.TelefonSperre(frei) });
+        var sr = Sticks.Lage(b.Breite, b.Hoehe, Sticks.Seite.Rechts, frei with { Sperre = HaltungKnopf.Sperre(frei) });
+        // Leiste und Abstand zu den Knoepfen wie jeder Knopf (A3): sonst die naechste erlaubte Stelle
+        var keiner = new HashSet<Knopf>();
+        foreach (var (k, p) in new[] { (Knopf.StickLinks, MitRand(new(sl.X, sl.Y), Knopf.StickLinks, b)), (Knopf.StickRechts, MitRand(new(sr.X, sr.Y), Knopf.StickRechts, b)) })
+        {
+            aus[k] = InHaelfte(aus, k, p, b, keiner) ?? NaechsteErlaubte(aus, k, p, b, default, ohneStick: true, aus: keiner) ?? p;
+        }
         return aus;
+    }
+
+    /// <summary>Naechste erlaubte Stelle fuer einen Stick in seiner eigenen Haelfte (Raster 2 Punkte); null = keine.</summary>
+    private static Platz? InHaelfte(IReadOnlyDictionary<Knopf, Platz> a, Knopf k, Platz wunsch, Sticks.Bereich b, IReadOnlySet<Knopf> aus)
+    {
+        if (PruefenEiner(a, k, wunsch, b, default, ohneStick: true, aus) == Fehler.Keiner)
+        {
+            return wunsch;
+        }
+        var t = Treffer(Durchmesser(k, b, wunsch.Prozent)) / 2;
+        var (x1, y1, x2, y2) = Erlaubt(b, default);
+        var (von, bis) = k == Knopf.StickLinks ? (x1 + t, Math.Min(x2 - t, (b.Breite / 2) - 1)) : (Math.Max(x1 + t, (b.Breite / 2) + 1), x2 - t);
+        Platz? beste = null;
+        var besterWeg = double.MaxValue;
+        for (var x = von; x <= bis + 1e-9; x += 2)
+        {
+            for (var y = y1 + t; y <= y2 - t + 1e-9; y += 2)
+            {
+                var weg = ((x - wunsch.X) * (x - wunsch.X)) + ((y - wunsch.Y) * (y - wunsch.Y));
+                if (weg < besterWeg && PruefenEiner(a, k, wunsch with { X = x, Y = y }, b, default, ohneStick: true, aus) == Fehler.Keiner)
+                {
+                    besterWeg = weg;
+                    beste = wunsch with { X = x, Y = y };
+                }
+            }
+        }
+        return beste;
+    }
+
+    /// <summary>Platz so weit nach innen ruecken, dass die Trefferflaeche ganz in <see cref="Erlaubt"/> liegt (ohne sicheren Bereich).</summary>
+    private static Platz MitRand(Platz p, Knopf k, Sticks.Bereich b)
+    {
+        var t = Treffer(Durchmesser(k, b, p.Prozent)) / 2;
+        var (x1, y1, x2, y2) = Erlaubt(b, default);
+        return x2 - x1 < 2 * t || y2 - y1 < 2 * t ? p : p with { X = Math.Clamp(p.X, x1 + t, x2 - t), Y = Math.Clamp(p.Y, y1 + t, y2 - t) };
     }
 
     // ---------------------------------------------------------------- Schutzregeln
@@ -161,21 +245,26 @@ public static class KnopfAnordnung
     /// Leiste, zwei Trefferflaechen mit mindestens <see cref="Luft"/> Abstand, und in jeder Haelfte unten Platz fuer einen ganzen
     /// Stick. Rueckgabe: der erste Fehler und der Knopf (bei Stickplatz null).
     /// </summary>
-    public static (Fehler Fehler, Knopf? Knopf) Pruefen(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default)
+    public static (Fehler Fehler, Knopf? Knopf) Pruefen(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default,
+        IReadOnlySet<Knopf>? aus = null)
     {
-        foreach (var k in Alle)
+        // Welle A 1.23.0: ausgeblendete Knoepfe zaehlen nicht (sie geben ihren Platz frei, E1 P12-300)
+        var v = Sichtbare(a, aus);
+        foreach (var k in MitSticks)
         {
-            if (a.TryGetValue(k, out var p) && PruefenEiner(a, k, p, b, sicher, ohneStick: true) is var f and not Fehler.Keiner)
+            if (v.TryGetValue(k, out var p) && PruefenEiner(v, k, p, b, sicher, ohneStick: true, aus) is var f and not Fehler.Keiner)
             {
                 return (f, k);
             }
         }
-        return StickPlatz(a, b, Sticks.Seite.Links) && StickPlatz(a, b, Sticks.Seite.Rechts) ? (Fehler.Keiner, null) : (Fehler.StickPlatz, null);
+        return StickPlatzNoetig(v, b, Sticks.Seite.Links, aus) && StickPlatzNoetig(v, b, Sticks.Seite.Rechts, aus) ? (Fehler.Keiner, null) : (Fehler.StickPlatz, null);
     }
 
     /// <summary>Waere Knopf <paramref name="k"/> an Platz <paramref name="p"/> erlaubt (die anderen wie in <paramref name="a"/>)?</summary>
-    public static Fehler PruefenEiner(IReadOnlyDictionary<Knopf, Platz> a, Knopf k, Platz p, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default, bool ohneStick = false)
+    public static Fehler PruefenEiner(IReadOnlyDictionary<Knopf, Platz> a, Knopf k, Platz p, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default,
+        bool ohneStick = false, IReadOnlySet<Knopf>? aus = null)
     {
+        var menge = aus ?? Ausgeblendet;
         var t = Treffer(Durchmesser(k, b, p.Prozent)) / 2;
         var (x1, y1, x2, y2) = Erlaubt(b, sicher);
         if (p.X - t < x1 - 1e-6 || p.X + t > x2 + 1e-6 || p.Y - t < y1 - 1e-6 || p.Y + t > y2 + 1e-6)
@@ -189,7 +278,7 @@ public static class KnopfAnordnung
         }
         foreach (var (andere, q) in a)
         {
-            if (andere == k)
+            if (andere == k || menge.Contains(andere))
             {
                 continue;
             }
@@ -202,8 +291,8 @@ public static class KnopfAnordnung
         }
         if (!ohneStick)
         {
-            var neu = new Dictionary<Knopf, Platz>(a) { [k] = p };
-            if (!StickPlatz(neu, b, Sticks.Seite.Links) || !StickPlatz(neu, b, Sticks.Seite.Rechts))
+            var neu = Sichtbare(new Dictionary<Knopf, Platz>(a) { [k] = p }, menge, k);
+            if (!StickPlatzNoetig(neu, b, Sticks.Seite.Links, menge) || !StickPlatzNoetig(neu, b, Sticks.Seite.Rechts, menge))
             {
                 return Fehler.StickPlatz;
             }
@@ -216,7 +305,7 @@ public static class KnopfAnordnung
     /// (<see cref="Sticks.Bereich.Flaechen"/>).
     /// </summary>
     public static Sticks.Sperrflaechen Sperren(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b) =>
-        new(Alle.Where(a.ContainsKey).Select(k =>
+        new(MitSticks.Where(a.ContainsKey).Select(k =>
         {
             var p = a[k];
             var r = (Treffer(Durchmesser(k, b, p.Prozent)) / 2) + HaltungKnopf.Rand;
@@ -231,13 +320,22 @@ public static class KnopfAnordnung
     /// </summary>
     public static bool StickPlatz(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b, Sticks.Seite seite) => StickStelle(a, b, seite) is not null;
 
+    /// <summary>
+    /// Welle A 1.23.0: Platz fuer einen Stick unter dem Daumen braucht nur ein ausgeblendeter Stick (der sichtbare ist selbst ein
+    /// Knopf mit festem Platz); <paramref name="a"/> enthaelt nur sichtbare Eintraege.
+    /// </summary>
+    public static bool StickPlatzNoetig(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b, Sticks.Seite seite, IReadOnlySet<Knopf>? aus = null) =>
+        StickSichtbar(StickVon(seite), aus) || StickPlatz(a, b, seite);
+
     /// <summary>Eine Stelle (Mitte und Radius), an der ein ganzer Stick in seiner Haelfte Platz hat (null = keine; Anzeige im Bearbeiten-Modus).</summary>
     public static (double X, double Y, double R)? StickStelle(IReadOnlyDictionary<Knopf, Platz> a, Sticks.Bereich b, Sticks.Seite seite)
     {
         var halb = b.Breite / 2;
         var r = Math.Min(Sticks.Radius, Math.Min(b.FreiHoehe / 2, halb / 2));
         var (links, rechts) = seite == Sticks.Seite.Links ? (r, halb - r) : (halb + r, b.Breite - r);
-        var mit = b with { Sperre = default, SperreLinks = default, SperreTelefon = default, Flaechen = Sperren(a, b) };
+        // Welle A 1.23.0: der Stick dieser Seite ist hier der unsichtbare, ein fester Stick der anderen Seite haelt seinen Platz frei
+        var ohne = a.Where(e => e.Key != StickVon(seite)).ToDictionary(e => e.Key, e => e.Value);
+        var mit = b with { Sperre = default, SperreLinks = default, SperreTelefon = default, Flaechen = Sperren(ohne, b) };
         var oben = b.Oben + r;
         var unten = b.Hoehe - b.Unten - r;
         if (rechts < links || !DaumenStart(mit, seite))
@@ -289,6 +387,69 @@ public static class KnopfAnordnung
         return beste ?? wunsch;
     }
 
+    /// <summary>Welle A 1.23.0: liegt der Hinweis an (x, y) ueber keinem der <paramref name="hindernisse"/>?</summary>
+    public static bool HinweisFrei(double x, double y, double breite, double hoehe, IReadOnlyList<(double X, double Y, double W, double H)> hindernisse) =>
+        !hindernisse.Any(t => Math.Min(x + breite, t.X + t.W) - Math.Max(x, t.X) > 0 && Math.Min(y + hoehe, t.Y + t.H) - Math.Max(y, t.Y) > 0);
+
+    /// <summary>
+    /// Welle A 1.23.0 (Weisung P12-476 Z2): Stelle (linke obere Ecke) des Hinweises im Bearbeiten-Modus. Der Hinweis (Breite,
+    /// Hoehe) liegt nie ueber einem der <paramref name="hindernisse"/> (Ringe aller Knoepfe und Sticks, Texte „Platz fuer den
+    /// Stick“) und nie ueber der Leiste (nie oberhalb von <paramref name="oben"/>). Zuerst die Wunschstelle, sonst die naechste
+    /// freie Stelle (Schritt 4 senkrecht, 8 waagrecht) zwischen <paramref name="oben"/>/<paramref name="unten"/> und
+    /// <paramref name="links"/>/<paramref name="rechts"/>; gibt es keine, die Stelle mit der kleinsten verdeckten Flaeche.
+    /// </summary>
+    public static (double X, double Y) HinweisStelle(double wunschX, double wunschY, double links, double oben, double rechts, double unten,
+        double breite, double hoehe, IReadOnlyList<(double X, double Y, double W, double H)> hindernisse)
+    {
+        double Verdeckt(double x, double y)
+        {
+            var summe = 0.0;
+            foreach (var t in hindernisse)
+            {
+                var w = Math.Min(x + breite, t.X + t.W) - Math.Max(x, t.X);
+                var h = Math.Min(y + hoehe, t.Y + t.H) - Math.Max(y, t.Y);
+                if (w > 0 && h > 0)
+                {
+                    summe += w * h;
+                }
+            }
+            return summe;
+        }
+        var wy = Math.Max(oben, wunschY);
+        if (Verdeckt(wunschX, wy) <= 0)
+        {
+            return (wunschX, wy);
+        }
+        (double X, double Y)? beste = null;
+        var besterWeg = double.MaxValue;
+        (double X, double Y) wenigste = (wunschX, wy);
+        var wenigsteFlaeche = Verdeckt(wunschX, wy);
+        var xs = new List<double> { wunschX };
+        for (var x = links; x + breite <= rechts + 1e-9; x += 8)
+        {
+            xs.Add(x);
+        }
+        foreach (var x in xs)
+        {
+            for (var y = oben; y + hoehe <= unten + 1e-9; y += 4)
+            {
+                var v = Verdeckt(x, y);
+                var weg = ((x - wunschX) * (x - wunschX)) + ((y - wy) * (y - wy));
+                if (v <= 0 && weg < besterWeg)
+                {
+                    besterWeg = weg;
+                    beste = (x, y);
+                }
+                else if (v > 0 && v < wenigsteFlaeche)
+                {
+                    wenigsteFlaeche = v;
+                    wenigste = (x, y);
+                }
+            }
+        }
+        return beste ?? wenigste;
+    }
+
     // ---------------------------------------------------------------- Raster und Hilfslinien
 
     /// <summary>Auf das Raster einrasten (Mitte auf ein Vielfaches von <see cref="Raster"/>).</summary>
@@ -326,9 +487,10 @@ public static class KnopfAnordnung
     /// Naechste erlaubte Stelle fuer Knopf <paramref name="k"/> nahe (x, y) (Raster 2 Punkte in der erlaubten Flaeche, kleinster
     /// Weg); null = keine.
     /// </summary>
-    public static Platz? NaechsteErlaubte(IReadOnlyDictionary<Knopf, Platz> a, Knopf k, Platz wunsch, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default, bool ohneStick = true)
+    public static Platz? NaechsteErlaubte(IReadOnlyDictionary<Knopf, Platz> a, Knopf k, Platz wunsch, Sticks.Bereich b, (double L, double O, double R, double U) sicher = default,
+        bool ohneStick = true, IReadOnlySet<Knopf>? aus = null)
     {
-        if (PruefenEiner(a, k, wunsch, b, sicher, ohneStick) == Fehler.Keiner)
+        if (PruefenEiner(a, k, wunsch, b, sicher, ohneStick, aus) == Fehler.Keiner)
         {
             return wunsch;
         }
@@ -340,7 +502,7 @@ public static class KnopfAnordnung
             for (var y = y1 + t; y <= y2 - t + 1e-9; y += 2)
             {
                 var p = wunsch with { X = x, Y = y };
-                if (PruefenEiner(a, k, p, b, sicher, ohneStick: true) == Fehler.Keiner)
+                if (PruefenEiner(a, k, p, b, sicher, ohneStick: true, aus) == Fehler.Keiner)
                 {
                     frei.Add((((x - wunsch.X) * (x - wunsch.X)) + ((y - wunsch.Y) * (y - wunsch.Y)), p));
                 }
@@ -355,7 +517,7 @@ public static class KnopfAnordnung
         // naechsten, jede Probe sucht den Platz eines Sticks)
         foreach (var (_, p) in frei.Take(2000))
         {
-            if (PruefenEiner(a, k, p, b, sicher) == Fehler.Keiner)
+            if (PruefenEiner(a, k, p, b, sicher, aus: aus) == Fehler.Keiner)
             {
                 return p;
             }
@@ -400,7 +562,7 @@ public static class KnopfAnordnung
                 continue;
             }
             var eine = new Dictionary<Knopf, Gemerkt>();
-            foreach (var k in Alle)
+            foreach (var k in MitSticks)
             {
                 if (ja[Name(k)] is JsonObject o && o["ecke"] is JsonValue e && e.TryGetValue<string>(out var ecke)
                     && ecke is "lo" or "ro" or "lu" or "ru" && Zahl(o["dx"]) is { } dx && Zahl(o["dy"]) is { } dy && dx >= 0 && dy >= 0
@@ -409,7 +571,7 @@ public static class KnopfAnordnung
                     eine[k] = new Gemerkt(ecke, dx, dy, GroesseBegrenzen(g));
                 }
             }
-            if (eine.Count == Alle.Count)
+            if (Alle.All(eine.ContainsKey))
             {
                 aus[ausrichtung] = eine;
             }
@@ -438,6 +600,8 @@ public static class KnopfAnordnung
         Knopf.Liegen => "liegen",
         Knopf.Handlung => "handlung",
         Knopf.Ich => "ich",
+        Knopf.StickLinks => "stick_links",
+        Knopf.StickRechts => "stick_rechts",
         _ => "handy",
     };
 
@@ -463,7 +627,7 @@ public static class KnopfAnordnung
             werte[Schluessel] = alle;
         }
         var ja = new JsonObject();
-        foreach (var k in Alle)
+        foreach (var k in MitSticks.Where(neu.ContainsKey))
         {
             var g = neu[k];
             ja[Name(k)] = new JsonObject
@@ -502,6 +666,10 @@ public static class KnopfAnordnung
 
     private static readonly AsyncLocal<bool?> TestRaster = new();
 
+    private static IReadOnlySet<Knopf> _aus = new HashSet<Knopf>();
+
+    private static readonly AsyncLocal<IReadOnlySet<Knopf>?> TestAus = new();
+
     /// <summary>Gespeicherte Anordnungen (setzt die Oberflaeche beim Start und nach jedem Speichern).</summary>
     public static IReadOnlyDictionary<string, Dictionary<Knopf, Gemerkt>> Gespeichert => TestWert.Value ?? _gespeichert;
 
@@ -517,18 +685,53 @@ public static class KnopfAnordnung
     {
         _gespeichert = Lesen(werte);
         _raster = RasterLesen(werte);
+        _aus = AusLesen(werte);
+    }
+
+    /// <summary>
+    /// Welle A 1.23.0: ausgeblendete Knoepfe aus einstellungen.json (Liste der Namen wie <see cref="Name"/>); unbekannte Namen und
+    /// kaputte Eintraege zaehlen nicht (dann ist dieser Knopf sichtbar, nichts geht verloren).
+    /// </summary>
+    public static IReadOnlySet<Knopf> AusLesen(JsonObject werte)
+    {
+        var aus = new HashSet<Knopf>();
+        if (werte[SchluesselAus] is JsonArray liste)
+        {
+            foreach (var n in liste)
+            {
+                if (n is JsonValue v && v.TryGetValue<string>(out var name) && MitSticks.FirstOrDefault(k => Name(k) == name) is var k && Name(k) == name)
+                {
+                    aus.Add(k);
+                }
+            }
+        }
+        return aus;
+    }
+
+    /// <summary>Welle A 1.23.0: in einer Aenderung setzen (leer = Schluessel entfernen), Reihenfolge wie <see cref="MitSticks"/>.</summary>
+    public static void AusWert(JsonObject werte, IEnumerable<Knopf> aus)
+    {
+        var menge = aus.ToHashSet();
+        if (menge.Count == 0)
+        {
+            werte.Remove(SchluesselAus);
+            return;
+        }
+        werte[SchluesselAus] = new JsonArray([.. MitSticks.Where(menge.Contains).Select(k => (JsonNode?)JsonValue.Create(Name(k)))]);
     }
 
     /// <summary>Nur fuer Tests und den Start-Test (Sammelliste 307: AsyncLocal, wirkt nur im eigenen Ablauf).</summary>
-    public static IDisposable FuerTests(Dictionary<string, Dictionary<Knopf, Gemerkt>>? gespeichert, bool? raster = null)
+    public static IDisposable FuerTests(Dictionary<string, Dictionary<Knopf, Gemerkt>>? gespeichert, bool? raster = null, IReadOnlySet<Knopf>? aus = null)
     {
-        var (vorher, vorherRaster) = (TestWert.Value, TestRaster.Value);
+        var (vorher, vorherRaster, vorherAus) = (TestWert.Value, TestRaster.Value, TestAus.Value);
         TestWert.Value = gespeichert;
         TestRaster.Value = raster;
+        TestAus.Value = aus;
         return new Zurueck(() =>
         {
             TestWert.Value = vorher;
             TestRaster.Value = vorherRaster;
+            TestAus.Value = vorherAus;
         });
     }
 
@@ -553,14 +756,25 @@ public static class KnopfAnordnung
     {
         passtNicht = false;
         var a = new Dictionary<Knopf, Platz>();
-        foreach (var k in Alle)
+        var standard = Standard(b);
+        foreach (var k in MitSticks)
         {
-            if (!gemerkt.TryGetValue(k, out var g))
+            // Welle A 1.23.0: Anordnungen bis A 1.22.1 kennen die Sticks nicht: sie kommen an ihren Standard-Platz (oder den naechsten freien)
+            Platz wunsch;
+            if (gemerkt.TryGetValue(k, out var g))
+            {
+                wunsch = Ort(g, b, sicher);
+            }
+            else if (IstStick(k))
+            {
+                wunsch = standard[k];
+            }
+            else
             {
                 passtNicht = true;
                 return null;
             }
-            if (NaechsteErlaubte(a, k, Ort(g, b, sicher), b, sicher) is not { } p)
+            if (NaechsteErlaubte(a, k, wunsch, b, sicher) is not { } p)
             {
                 passtNicht = true;
                 return null;

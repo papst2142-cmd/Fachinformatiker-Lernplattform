@@ -452,6 +452,7 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
         RahmenplanNeu();
         _tageszielNeu?.Invoke();
         _diagnose?.Neu();
+        SticksSchalterAuffrischen();
     }
 
     private async Task WarnungAsync(string wert)

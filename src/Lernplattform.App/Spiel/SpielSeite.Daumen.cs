@@ -108,6 +108,7 @@ public sealed partial class SpielSeite
     {
         DaumenSetzenZahl++;
         HandlungKnoepfeLegen();
+        SticksZeichnen();
         if (_springenRund is null || _haltungRund is null || _liegenRund is null)
         {
             return;
@@ -124,9 +125,11 @@ public sealed partial class SpielSeite
         var an = Flaeche.GlBereit && !_ersatz.IsVisible && Spiel is { KoerperMoeglich: true } && Ebene.IsVisible && _anordnen is null
             && !HandyOffen && !(Tafel?.IsVisible ?? false) && lage is not null && Flaeche.TranslatePoint(default, this) is not null;
         var drei = lage is { Liegen: not null };
-        _springenRund.IsVisible = an;
-        _haltungRund.IsVisible = an;
-        _liegenRund.IsVisible = an && drei;
+        // Welle A 1.23.0 (Sammelliste 481): ausgeblendete Knoepfe fehlen im Spiel
+        bool Aus(KnopfAnordnung.Knopf kn) => handy && KnopfAnordnung.Ausgeblendet.Contains(kn);
+        _springenRund.IsVisible = an && !Aus(KnopfAnordnung.Knopf.Springen);
+        _haltungRund.IsVisible = an && !Aus(KnopfAnordnung.Knopf.Knien);
+        _liegenRund.IsVisible = an && drei && !Aus(KnopfAnordnung.Knopf.Liegen);
         foreach (var (art0, schild) in _tastenSchilder)
         {
             schild.IsVisible = an && !handy && (drei || art0 != HaltungKnopf.Knopf.Liegen);

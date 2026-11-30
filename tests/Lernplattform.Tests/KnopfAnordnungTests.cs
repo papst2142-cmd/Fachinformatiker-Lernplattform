@@ -38,6 +38,9 @@ public sealed class KnopfAnordnungTests
         ("Handy quer 16:9", new(640, 360, 64, 80, 271, 369)),
     ];
 
+    /// <summary>Welle A 1.23.0: beide Sticks ausgeblendet (sie erscheinen wie bis A 1.22.1 unter dem Daumen).</summary>
+    private static readonly IReadOnlySet<Knopf> SticksAus = new HashSet<Knopf> { Knopf.StickLinks, Knopf.StickRechts };
+
     private static Dictionary<Knopf, Platz> Bewegt(Dictionary<Knopf, Platz> a, Knopf k, double dx, double dy, int? prozent = null) =>
         new(a) { [k] = a[k] with { X = a[k].X + dx, Y = a[k].Y + dy, Prozent = prozent ?? a[k].Prozent } };
 
@@ -172,12 +175,13 @@ public sealed class KnopfAnordnungTests
             {
                 voll[reihe[i]] = new Platz(halb + ((i + 0.5) * halb / 3), unten, 150);
             }
-            if (KnopfAnordnung.Pruefen(voll, b).Fehler is KnopfAnordnung.Fehler.Keiner)
+            if (KnopfAnordnung.Pruefen(voll, b, aus: SticksAus).Fehler is KnopfAnordnung.Fehler.Keiner)
             {
                 Assert.Fail($"{name}: Gegenprobe ohne Fehler");
             }
             // die Sticks halten jede Knopf-Flaeche frei: Daumen auf einem Knopf setzt keinen Stick, ein Stick daneben beruehrt ihn nicht
-            var eigen = Bewegt(s, Knopf.Springen, -40, -24);
+            // (Welle A 1.23.0: ein Stick unter dem Daumen erscheint nur, wenn er ausgeblendet ist; die festen fehlen dann)
+            var eigen = KnopfAnordnung.Sichtbare(Bewegt(s, Knopf.Springen, -40, -24), SticksAus);
             var mit = b with { Flaechen = KnopfAnordnung.Sperren(eigen, b) };
             foreach (var (k, p) in eigen)
             {
@@ -210,9 +214,13 @@ public sealed class KnopfAnordnungTests
             turm[k] = new Platz(288, y, 150);
             vorher = t;
         }
-        Assert.Equal(KnopfAnordnung.Fehler.StickPlatz, KnopfAnordnung.Pruefen(turm, w).Fehler);
-        Assert.True(KnopfAnordnung.StickPlatz(turm, w, Sticks.Seite.Links));
-        Assert.False(KnopfAnordnung.StickPlatz(turm, w, Sticks.Seite.Rechts));
+        Assert.Equal(KnopfAnordnung.Fehler.StickPlatz, KnopfAnordnung.Pruefen(turm, w, aus: SticksAus).Fehler);
+        var turmSichtbar = KnopfAnordnung.Sichtbare(turm, SticksAus);
+        Assert.True(KnopfAnordnung.StickPlatz(turmSichtbar, w, Sticks.Seite.Links));
+        Assert.False(KnopfAnordnung.StickPlatz(turmSichtbar, w, Sticks.Seite.Rechts));
+        // Welle A 1.23.0: sind die Sticks sichtbar (fest), braucht es keinen Platz unter dem Daumen; der Turm beruehrt dann den
+        // festen rechten Stick (Ueberlappt), ein Stick unter dem Daumen faellt als Grund weg
+        Assert.Equal(KnopfAnordnung.Fehler.Ueberlappt, KnopfAnordnung.Pruefen(turm, w, aus: new HashSet<Knopf>()).Fehler);
     }
 
     [Fact]

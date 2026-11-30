@@ -70,7 +70,8 @@ public static partial class AutoMessung
             Knopf.Liegen => liegen,
             Knopf.Handlung => seite.HandlungRund,
             Knopf.Ich => seite.IchRund,
-            _ => seite.HandyRund,
+            Knopf.Telefon => seite.HandyRund,
+            _ => null,   // Welle A 1.23.0: die Sticks sind keine Knoepfe der Seite (eigener Teil Joysticks481)
         };
         string Lagen(IReadOnlyDictionary<Knopf, Platz> a) => string.Join(", ", a.Select(e => string.Create(inv, $"{e.Key} ({e.Value.X:0.#}/{e.Value.Y:0.#}) {e.Value.Prozent} %")));
         // sichtbare echte Knoepfe an Stelle und Groesse der Anordnung (Mitte auf 0,5 Punkte, Trefferflaeche = max(Bild, 40))
@@ -132,11 +133,16 @@ public static partial class AutoMessung
         }
         void HinweisFreiPruefen(string name)
         {
+            // Welle A 1.23.0: die Sticks stehen fest (keine Texte „Platz fuer den Stick“ mehr, Entwurf P12-300); der Hinweis liegt
+            // nie ueber einem Text und nie ueber einem Knopf oder Stick (Weisung P12-476 Z2; Gegenprobe im Teil Joysticks481)
             var (_, texte) = seite.AnordnenEbeneFuerTests;
             var hb = seite.AnordnenTeile.Hinweis?.Bounds;
             var ueber = texte.Where(t => hb is { } r && t.Deflate(4).Intersects(r)).ToList();
-            Pruefe(name, hb is not null && texte.Count > 0 && ueber.Count == 0,
-                string.Create(inv, $"Hinweis {hb}, Texte „Platz fuer den Stick“ {texte.Count}, verdeckt {ueber.Count}"));
+            var ringe = seite.AnordnenTexteFuerTests?.Ringe ?? [];
+            var aufKnopf = ringe.Where(e => hb is { } r && new Rect(e.Mitte.X - e.Radius - 5, e.Mitte.Y - e.Radius - 5, (2 * e.Radius) + 10, (2 * e.Radius) + 10).Intersects(r))
+                .Select(e => string.Create(inv, $"{e.Knopf} ({e.Mitte.X:0.#}/{e.Mitte.Y:0.#}) r {e.Radius:0.#}")).ToList();
+            Pruefe(name, hb is not null && ringe.Count > 0 && ueber.Count == 0 && aufKnopf.Count == 0,
+                string.Create(inv, $"Hinweis {hb}, Texte „Platz fuer den Stick“ {texte.Count}, verdeckt {ueber.Count}, Knoepfe {ringe.Count}, ueber {string.Join(",", aufKnopf)}"));
         }
         void Ziehen(Platz von, Platz nach)
         {
@@ -147,13 +153,16 @@ public static partial class AutoMessung
                 seite.AnordnenZiehen(91, new Point(von.X + ((nach.X - von.X) * i / 3), von.Y + ((nach.Y - von.Y) * i / 3)));
             }
         }
-        void AllesStandard()
+        void AllesStandard(bool ende = false)
         {
             Programm.Zustand.Aendere(w =>
             {
                 KnopfAnordnung.Wert(w, "quer", null);
                 KnopfAnordnung.Wert(w, "hoch", null);
                 KnopfAnordnung.RasterWert(w, true);
+                // Welle A 1.23.0: diese Punkte (A 1.9.0) laufen mit ausgeblendeten Sticks wie bis A 1.22.1 (Sticks unter dem Daumen,
+                // N4 Weisung P12-476); die festen Sticks prueft der Teil Joysticks481
+                KnopfAnordnung.AusWert(w, ende ? [] : [Knopf.StickLinks, Knopf.StickRechts]);
             });
             KnopfAnordnung.Uebernehmen(Programm.Zustand.Werte);
         }
@@ -172,6 +181,8 @@ public static partial class AutoMessung
             var erstes = true;
             foreach (var (geraet, w, h) in new[] { ("Handy quer (S24 Ultra)", 832.0, 384.0), ("Handy hoch (S24 Ultra)", 384.0, 832.0), ("Tablet quer (Tab A9+)", 1280.0, 800.0) })
             {
+                // Welle A 1.23.0: „Standard“ (A4) holt auch die ausgeblendeten Sticks zurueck (Nico 5a); je Geraet wieder ausblenden
+                AllesStandard();
                 fenster.Width = Math.Min(w, hoechstB);
                 fenster.Height = Math.Min(h, hoechstH);
                 await Warten();
@@ -301,7 +312,7 @@ public static partial class AutoMessung
                     }
                 }
                 Pruefe(punkt + " A8 Groesse ueber 100 %", gross && seite.AnordnenStand!.Value.Lagen[Knopf.Springen].Prozent > 100,
-                    $"gesetzt {gross}, Springen {seite.AnordnenStand!.Value.Lagen[Knopf.Springen].Prozent} %");
+                    $"gesetzt {gross}, Springen {seite.AnordnenStand!.Value.Lagen[Knopf.Springen]}; {Lagen(seite.AnordnenStand!.Value.Lagen)}");
                 // A2: „Fertig“: gespeichert, im Spiel an der neuen Stelle, Mitte trifft, auf ihm kein Stick
                 var entwurf = new Dictionary<Knopf, Platz>(seite.AnordnenStand!.Value.Lagen);
                 var fertig = seite.AnordnenEnde(true);
@@ -374,7 +385,7 @@ public static partial class AutoMessung
             {
                 seite.AnordnenEnde(false);
             }
-            AllesStandard();
+            AllesStandard(ende: true);
             seite.DaumenKnoepfeFuerTests = null;
             seite.MenueAltFuerTests = true;
             seite.TuerenSelbstFuerTests = true;

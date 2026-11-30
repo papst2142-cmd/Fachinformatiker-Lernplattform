@@ -391,6 +391,8 @@ public static partial class AutoMessung
         funde += await Handlung444Async(ansicht);
         Zeitplan("Anordnen450Async");
         funde += await Anordnen450Async(ansicht);
+        Zeitplan("Joysticks481Async");
+        funde += await Joysticks481Async(ansicht);   // A 1.23.0: Joysticks und Tasten (Sammelliste 481)
         Zeitplan("Hinweis464Async");
         funde += await Hinweis464Async(ansicht);   // A 1.13.0: Hinweis oben neben der Uhr (Sammelliste 464)
         return funde;
@@ -435,6 +437,8 @@ public static partial class AutoMessung
         funde += await P8W2bMesspunkteAsync(ansicht);   // Phase 8 W2b: Seitenleiste und Optionen
         Zeitplan("P11SeitenleisteAsync");
         funde += await P11SeitenleisteAsync(ansicht);   // A 1.15.0: Seitenleiste nach Pruefungsteilen (Variante B)
+        Zeitplan("Mehr479Async");
+        funde += await Mehr479Async(ansicht);   // A 1.27.0: „Mehr“ ohne Doppelte, Pfad oben mit der Fachrichtung
         Zeitplan("PruefungsteilKlicksAsync");
         funde += await PruefungsteilKlicksAsync(ansicht);   // A 1.15.0: jede bisherige Seite in hoechstens zwei Klicks
         funde += await AndereWegeAsync(ansicht);   // A 1.19.0: Suche, Spiel, Notizblock, Fortschritt eingebettet mit Leiste AP1 | AP2

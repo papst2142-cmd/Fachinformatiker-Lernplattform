@@ -78,12 +78,12 @@ public static class Pruefungsteile
     /// <remarks>
     /// A 1.17.0 (Weisung P12-430, Entwurf P12-271 Satz 3): Hauptpunkte mit Symbol (<see cref="Symbole"/>), Unterpunkte ohne;
     /// „Prüfung“ mit AP1, AP2 und den Bereichen darunter (P12-429), „Lernen“ mit Karteikarten, Notizblock, Rechner; die
-    /// Gruppenkoepfe LERNEN und SONSTIGES entfallen wie im Entwurf, die Fachrichtung bleibt als Kopf über „Prüfung“ (P12-425).
+    /// Gruppenkoepfe LERNEN und SONSTIGES entfallen wie im Entwurf; seit A 1.27.0 (Wunsch 479 b) auch der Kopf der Fachrichtung über „Prüfung“ (sie steht im Pfad oben).
     /// </remarks>
     public static IReadOnlyList<LeistenZeile> Seitenleiste(Fachrichtung fachrichtung) =>
     [
         new(LeistenArt.Eintrag, "dashboard", "Start"),
-        new(LeistenArt.Gruppe, null, Beschriftungen.Einsetzen(GruppeAbschluss, FachrichtungTexte.KuerzelFuer(fachrichtung.Id))),
+        // A 1.27.0 (Wunsch 479 b, Entwurf P12-302): kein Gruppenkopf „ABSCHLUSSPRÜFUNG <Kürzel>“ mehr, er steht im Pfad oben
         new(LeistenArt.Eintrag, Pruefung, PruefungTitel),
         new(LeistenArt.Unter, Teil1, Teil1Titel),
         new(LeistenArt.Unter, Teil2, Teil2Titel),
@@ -149,6 +149,19 @@ public static class Pruefungsteile
         new("abschluss", "WORKSPACE_PREMIUM_ROUNDED", MeinProjekt, "Dein IHK-Projekt vom Antrag bis zum Fachgespräch", ["#7C3AED", "#22D3EE"]),
     ];
 
+    /// <summary>
+    /// A 1.27.0 (Wunsch 479 a, Nico 1a/2a): Karten der Seite „Mehr“ je Aufbau. Mit Seitenleiste (PC, Tablet breit) nur
+    /// Testprojekte und Mein Projekt, denn Fortschritt, Optionen und Hilfe stehen dort links in der Leiste; im Handy-Aufbau
+    /// (Handy, Tablet mit großer Schrift) alle fünf Karten wie bisher.
+    /// </summary>
+    public static IReadOnlyList<LernenEintrag> MehrFuer(bool seitenleiste) =>
+        seitenleiste ? [.. MehrEintraege.Where(e => !InSeitenleiste(e.Id))] : MehrEintraege;
+
+    /// <summary>Einträge von „Mehr“, die im breiten Aufbau schon als Hauptpunkt in der Seitenleiste stehen.</summary>
+    private static bool InSeitenleiste(string id) =>
+        Seitenleiste(Fachrichtung.Nach("si")).Any(z => z.Art == LeistenArt.Eintrag && z.Id == id)
+        || SeitenleisteUnten.Any(z => z.Id == id);
+
     public static readonly Kopftitel MehrKopf = new(Mehr, "MEHR", "ÜBERSICHT");
 
     /// <summary>Welche Seite der Seitenleiste bzw. der unteren Leiste zu einer Seite gehoert, die sie selbst nicht zeigt.</summary>
@@ -193,9 +206,10 @@ public static class Pruefungsteile
     /// <summary>Brotkrumen einer neuen Seite (null = keine neue Seite). PC mit vollem Namen, Handy kurz (der Name steht dort als Überschrift).</summary>
     public static Kopftitel? Kopf(string id, Fachrichtung fachrichtung, bool pc) => id switch
     {
-        // am Handy wie im Entwurf mit der Fachrichtung (dort steht sonst nirgends, welche Pruefung es ist), am PC steht sie in der Seitenleiste
+        // am Handy wie im Entwurf mit der Fachrichtung (dort steht sonst nirgends, welche Pruefung es ist); am PC seit A 1.27.0
+        // (Wunsch 479 c, Nico 2a) „PRÜFUNG / ABSCHLUSSPRÜFUNG <Kürzel> / AP1“, weil die Zeile der Seitenleiste entfaellt
         Teil1 or Teil2 => new(id, pc ? KopfAbschluss : Beschriftungen.Einsetzen(GruppeAbschluss, FachrichtungTexte.KuerzelFuer(fachrichtung.Id)),
-            id == Teil1 ? Teil1Titel : Teil2Titel),
+            id == Teil1 ? Teil1Titel : Teil2Titel, pc ? Beschriftungen.Einsetzen(GruppeAbschluss, FachrichtungTexte.KuerzelFuer(fachrichtung.Id)) : null),
         B1 or B2 or Wiso => new(id, KopfTeil2, pc ? Beschriftungen.Gross(Deckblattname(fachrichtung, id)) : Beschriftungen.Gross(BereichKurz(id))),
         Mehr => MehrKopf,
         _ => null,

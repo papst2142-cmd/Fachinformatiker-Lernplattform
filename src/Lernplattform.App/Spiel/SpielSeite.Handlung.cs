@@ -207,9 +207,9 @@ public sealed partial class SpielSeite
             AuswahlZeigen(true);
         };
         // der linke Stick setzt nicht auf Handlung und Ich-Sicht auf (nur Handy und Tablet)
-        Flaeche.KnopfSperreLinks = b => DaumenKnoepfeAn && EigeneLagen is null && (_ichRund?.IsVisible ?? false) ? HandlungKnopf.Sperre(b) : default;
+        Flaeche.KnopfSperreLinks = b => DaumenKnoepfeAn && EigeneLagen is null && !KnopfAnordnung.KnopfAusgeblendet() && (_ichRund?.IsVisible ?? false) ? HandlungKnopf.Sperre(b) : default;
         // kein Stick setzt auf dem Handy-Symbol auf
-        Flaeche.KnopfSperreTelefon = b => DaumenKnoepfeAn && EigeneLagen is null && (_handyRund?.IsVisible ?? false) ? HandlungKnopf.TelefonSperre(b) : default;
+        Flaeche.KnopfSperreTelefon = b => DaumenKnoepfeAn && EigeneLagen is null && !KnopfAnordnung.KnopfAusgeblendet() && (_handyRund?.IsVisible ?? false) ? HandlungKnopf.TelefonSperre(b) : default;
     }
 
     private static string AkzentHex()
@@ -440,15 +440,15 @@ public sealed partial class SpielSeite
         var an = HandlungModus && Ebene.IsVisible && _anordnen is null && !HandyOffen && !(Tafel?.IsVisible ?? false) && f0 is not null
             && (!DaumenKnoepfeAn || lage is not null);
         var haupt = an ? Spiel?.Haupthandlung : null;
-        _handlungRund.IsVisible = an && DaumenKnoepfeAn && haupt is not null;
+        _handlungRund.IsVisible = an && DaumenKnoepfeAn && haupt is not null && !KnopfAnordnung.Ausgeblendet.Contains(KnopfAnordnung.Knopf.Handlung);
         _handlungName.IsVisible = _handlungRund.IsVisible;
-        _ichRund.IsVisible = an;
+        _ichRund.IsVisible = an && !(DaumenKnoepfeAn && KnopfAnordnung.Ausgeblendet.Contains(KnopfAnordnung.Knopf.Ich));
         var handyLage = eigene is not null ? Mitte(eigene[KnopfAnordnung.Knopf.Telefon]) : DaumenKnoepfeAn ? HandlungKnopf.Telefon(bereich) : null;
         var handyAn = an && Spiel is not null && (!DaumenKnoepfeAn || handyLage is not null);
         if (_handyRund is not null && _handyZahlRand is not null)
         {
             // Sichtbarkeit nur bei einer Aenderung setzen (ein Wechsel hin und her bei jedem Anordnen gibt eine Schleife im Layout)
-            _handyRund.IsVisible = handyAn;
+            _handyRund.IsVisible = handyAn && !(DaumenKnoepfeAn && KnopfAnordnung.Ausgeblendet.Contains(KnopfAnordnung.Knopf.Telefon));
             if (!handyAn || f0 is null)
             {
                 _handyZahlRand.IsVisible = false;
