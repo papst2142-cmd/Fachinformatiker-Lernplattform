@@ -105,6 +105,67 @@ public sealed class Wegsuche
         {
             return start;
         }
+        return NaechsteAltFuerTests ? NaechsteFreieAlt(start) : NaechsteFreieRinge(start);
+    }
+
+    /// <summary>Gegenprobe V3b (nur Tests, je Ablauf): naechste freie Zelle ueber das ganze Raster wie bis A 1.27.0.</summary>
+    public static bool NaechsteAltFuerTests { get => NaechsteAlt.Value; set => NaechsteAlt.Value = value; }
+    private static readonly AsyncLocal<bool> NaechsteAlt = new();
+
+    /// <summary>
+    /// V3b (Weisung P12-481): dieselbe Zelle wie <see cref="NaechsteFreieAlt"/>, gesucht in Ringen um die Stelle: Ring r enthaelt
+    /// die Zellen mit dem groessten Abstand r je Achse; jede Zelle ausserhalb der Ringe 0..r hat einen Abstand im Quadrat von
+    /// mindestens (r + 1)^2. Gleicher Abstand: die kleinste (Spalte, Zeile) wie bisher.
+    /// </summary>
+    private (int Spalte, int Zeile)? NaechsteFreieRinge((int Spalte, int Zeile) start)
+    {
+        if (_frei.Length == 0)
+        {
+            return null;
+        }
+        (int Spalte, int Zeile)? beste = null;
+        var besteWeite = long.MaxValue;
+        // groesster noetiger Ring: bis jede Zelle des Rasters erfasst ist
+        var weiteste = Math.Max(Math.Max(Math.Abs((long)_spalte0 - start.Spalte), Math.Abs((long)_spalte0 + _spalten - 1 - start.Spalte)),
+            Math.Max(Math.Abs((long)_zeile0 - start.Zeile), Math.Abs((long)_zeile0 + _zeilen - 1 - start.Zeile)));
+        for (long r = 0; r <= weiteste; r++)
+        {
+            if (beste is not null && r * r > besteWeite)
+            {
+                break;
+            }
+            for (var ds = -r; ds <= r; ds++)
+            {
+                var spalte = start.Spalte + ds;
+                if (spalte < _spalte0 || spalte >= _spalte0 + _spalten)
+                {
+                    continue;
+                }
+                var rand = Math.Abs(ds) == r;
+                for (var dz = -r; dz <= r; dz += rand ? 1 : 2 * r)
+                {
+                    var zeile = start.Zeile + dz;
+                    if (zeile >= _zeile0 && zeile < _zeile0 + _zeilen && _frei[Index((int)spalte, (int)zeile)])
+                    {
+                        var weite = checked((ds * ds) + (dz * dz));
+                        if (weite < besteWeite || (weite == besteWeite && ((int)spalte, (int)zeile).CompareTo(beste!.Value) < 0))
+                        {
+                            beste = ((int)spalte, (int)zeile);
+                            besteWeite = weite;
+                        }
+                    }
+                    if (r == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+        return beste;
+    }
+
+    private (int Spalte, int Zeile)? NaechsteFreieAlt((int Spalte, int Zeile) start)
+    {
         // naechste freie Zelle; bei gleichem Abstand die kleinste (Spalte, Zeile): Spalten und Zeilen
         // aufsteigend, nur ein echt kleinerer Abstand ersetzt
         (int, int)? beste = null;
@@ -234,6 +295,95 @@ public sealed class Wegsuche
             }
             punkte = [.. feld];
         }
+        return Glaetten(punkte, ziel);
+    }
+
+    /// <summary>
+    /// V3b (Weisung P12-481): Wege von EINEM Start zu mehreren Zielen mit einer Breitensuche (eigene Puffer, darf neben
+    /// anderen Suchen laufen). Ergebnis i ist genau <see cref="Weg"/>(start, ziele[i]): die Breitensuche setzt den Vorgaenger
+    /// jeder Zelle beim ersten Erreichen, unabhaengig davon, wann sie endet; sie endet, wenn jedes Ziel erreicht ist.
+    /// </summary>
+    public IReadOnlyList<(double X, double Y)>[] Wege((double X, double Y) start, IReadOnlyList<(double X, double Y)> ziele)
+    {
+        var ergebnis = new IReadOnlyList<(double X, double Y)>[ziele.Count];
+        var beginn = NaechsteFreie(start.X, start.Y);
+        var enden = new int[ziele.Count];
+        var offen = new HashSet<int>();
+        for (var z = 0; z < ziele.Count; z++)
+        {
+            ergebnis[z] = [];
+            enden[z] = -1;
+            if (beginn is { } von && NaechsteFreie(ziele[z].X, ziele[z].Y) is { } nach && von != nach)
+            {
+                enden[z] = Index(nach.Item1, nach.Item2);
+                offen.Add(enden[z]);
+            }
+        }
+        if (offen.Count == 0)
+        {
+            return ergebnis;
+        }
+        var marke = new bool[_frei.Length];
+        var vorher = new int[_frei.Length];
+        var reihe = new int[_frei.Length];
+        var anfang = Index(beginn!.Value.Item1, beginn.Value.Item2);
+        marke[anfang] = true;
+        vorher[anfang] = -1;
+        reihe[0] = anfang;
+        offen.Remove(anfang);
+        int lesen = 0, schreiben = 1;
+        while (lesen < schreiben && offen.Count > 0)   // Breitensuche wie in Weg
+        {
+            var i = reihe[lesen++];
+            int spalte = (i / _zeilen) + _spalte0, zeile = (i % _zeilen) + _zeile0;
+            foreach (var (dx, dy) in Nachbarn)
+            {
+                int ns = spalte + dx, nz = zeile + dy;
+                if (!Frei(ns, nz))
+                {
+                    continue;
+                }
+                var n = Index(ns, nz);
+                if (marke[n])
+                {
+                    continue;
+                }
+                if (dx != 0 && dy != 0 && (!Frei(spalte + dx, zeile) || !Frei(spalte, zeile + dy)))
+                {
+                    continue;
+                }
+                marke[n] = true;
+                vorher[n] = i;
+                reihe[schreiben++] = n;
+                offen.Remove(n);
+            }
+        }
+        for (var z = 0; z < ziele.Count; z++)
+        {
+            var ende = enden[z];
+            if (ende < 0 || !marke[ende])
+            {
+                continue;
+            }
+            var anzahl = 0;
+            for (var i = ende; i >= 0; i = vorher[i])
+            {
+                anzahl++;
+            }
+            var feld = new (double X, double Y)[anzahl];
+            var k = anzahl;
+            for (var i = ende; i >= 0; i = vorher[i])
+            {
+                feld[--k] = Mitte(((i / _zeilen) + _spalte0, (i % _zeilen) + _zeile0));
+            }
+            ergebnis[z] = Glaetten([.. feld], ziele[z]);
+        }
+        return ergebnis;
+    }
+
+    /// <summary>Zielpunkt setzen und glaetten (gemeinsamer Schluss von <see cref="Weg"/> und <see cref="Wege"/>).</summary>
+    private List<(double X, double Y)> Glaetten(List<(double X, double Y)> punkte, (double X, double Y) ziel)
+    {
         if (KannStehen(ziel.X, ziel.Y) && !FeinGesperrt(ziel.X, ziel.Y))
         {
             punkte[^1] = ziel;

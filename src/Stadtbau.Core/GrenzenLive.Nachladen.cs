@@ -43,20 +43,9 @@ public sealed partial record GrenzenLive
         breite > Stadtteile.AltesFormatBis || tiefe > Stadtteile.AltesFormatBis;
 
     /// <summary>Alle Stadtteile packen: mit Kleingruen (Mittel, Hoch) und ohne (Niedrig), aus EINEM Bau je Stadtteil.</summary>
-    public static (Nachlader.Paket[] Mit, Nachlader.Paket[] Ohne) Packen(StadtSzene szene, IReadOnlyList<Stadtteile.Kachel> kacheln)
-    {
-        _ = szene.GrundlageVorbereiten();
-        _ = szene.Laternen;
-        var mit = new Nachlader.Paket[kacheln.Count];
-        var ohne = new Nachlader.Paket[kacheln.Count];
-        Parallel.For(0, kacheln.Count, i =>
-        {
-            var n = szene.KachelVorbereiten(kacheln[i]);
-            mit[i] = Nachlader.Packen(n, mitGruen: true);
-            ohne[i] = Nachlader.Packen(n, mitGruen: false);
-        });
-        return (mit, ohne);
-    }
+    /// <remarks>V3b (Weisung P12-481): mit Vorrat des Werkzeugs nur Stadtteile mit geaendertem Abdruck neu (<see cref="StadtSzene.KachelnPacken"/>).</remarks>
+    public static (Nachlader.Paket[] Mit, Nachlader.Paket[] Ohne) Packen(StadtSzene szene, IReadOnlyList<Stadtteile.Kachel> kacheln) =>
+        szene.KachelnPacken(kacheln);
 
     /// <summary>Kamera eines Bilds mit Nachladen wie im Spiel (Figur in der Mitte, am weitesten weg und am flachsten).</summary>
     public static Kamera KameraNachladen(float x, float z, float drehung) =>

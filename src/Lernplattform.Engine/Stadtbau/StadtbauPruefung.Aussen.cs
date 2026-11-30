@@ -55,14 +55,22 @@ public static partial class StadtbauPruefung
 
 
     /// <summary>Alle Regeln aussen fuer eine Fassung (Spielinhalte wie bei <see cref="Inhalt"/>); leer = in Ordnung.</summary>
+    /// <summary>Gegenprobe V3b (nur Tests, je Ablauf): die Teile der Pruefung der Reihe nach wie bis A 1.27.0.</summary>
+    public static bool NacheinanderFuerTests { get => Nacheinander.Value; set => Nacheinander.Value = value; }
+    private static readonly AsyncLocal<bool> Nacheinander = new();
+
     public static List<StadtbauFund> Aussen(StadtFassung fassung, PyObjekt inhalt, GrafikBibliothek? grafik, PyObjekt? feste = null,
         Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz = null)
     {
         var funde = new List<StadtbauFund>();
+        // V3b: nebeneinander rechnet die Pruefung nur auf grossen Karten (Nachladen); auf kleinen kostete es mehr Rechenzeit,
+        // als es spart (Messung Stadt 1)
+        var nebeneinander = false;
         try
         {
             var welt = Objekt(fassung.Karte["welt"]);
             var (breite, hoehe) = (Py.F(welt["breite"]), Py.F(welt["hoehe"]));
+            nebeneinander = !NacheinanderFuerTests && (breite > Stadtteile.AltesFormatBis || hoehe > Stadtteile.AltesFormatBis);
             // Welle K1: Radien und Kurven auf den Daten (kaputtes Feld "radien" = Szene nicht bauen)
             var kurvenHeil = KurvenDaten(welt, funde);
             // Welle Z: falsch gespeicherte Fusswege = Szene nicht bauen
@@ -106,6 +114,14 @@ public static partial class StadtbauPruefung
             funde.Add(new StadtbauFund("Die Stadt lässt sich nicht laden (" + fehler.GetType().Name + ").", "Letzte Änderung rückgängig machen.", true));
             return funde;
         }
+        // V3b (Weisung P12-481): die Szene mit neuem Spielstand (Laternen) entsteht nebenher; Fehler und Funde wie bisher an
+        // derselben Stelle (Gegenprobe NacheinanderFuerTests)
+        Task<StadtSzene>? neuNebenher = fassung.Laternen.Count == 0 || !nebeneinander ? null : Nebenher.Starten(() =>
+        {
+            var n = StadtSzene.Bauen(stadt, null, grafik, null, feste);
+            n.FertigWarten();
+            return n;
+        });
         StadtSzene szene;
         try
         {
@@ -116,15 +132,19 @@ public static partial class StadtbauPruefung
         catch (Exception fehler) when (fehler is InvalidOperationException or ArgumentException or KeyNotFoundException or InvalidCastException or IndexOutOfRangeException)
         {
             funde.Add(new StadtbauFund("Die Stadt lässt sich nicht zeichnen (" + fehler.GetType().Name + ").", "Letzte Änderung rückgängig machen.", true));
+            neuNebenher?.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
             return funde;
         }
+        // V3b: die Regeln der Haltestellen (mit „Bus steckt“, der laengsten Regel) nebenher; ihre Funde kommen an ihrer Stelle dazu
+        var haltFunde = new List<StadtbauFund>();
+        var haltNebenher = !nebeneinander ? null : Nebenher.Starten(() => HaltRegeln(szene, fassung, haltFunde));
         Fusswege(stadt, szene, funde);
         Tueren(stadt, stand, szene, funde);
         // Laternen wie der Test des Spiels mit einem neuen Spielstand (LaternenJeJahresUndFestzeit)
         StadtSzene? neu = null;
         try
         {
-            neu = fassung.Laternen.Count == 0 ? szene : StadtSzene.Bauen(stadt, null, grafik, null, feste);
+            neu = fassung.Laternen.Count == 0 ? szene : neuNebenher is { } t ? t.GetAwaiter().GetResult() : StadtSzene.Bauen(stadt, null, grafik, null, feste);
             neu.FertigWarten();
         }
         catch (Exception fehler) when (fehler is InvalidOperationException or ArgumentException or KeyNotFoundException or InvalidCastException or IndexOutOfRangeException)
@@ -141,40 +161,100 @@ public static partial class StadtbauPruefung
         {
             Laternen(szene, funde, spaet: true);
         }
-        Lichtraum(stadt, stand, szene, fassung, funde);
-        Ueberschneidung(szene, fassung, funde);
-        StrassenAufeinander(fassung, funde);
-        KatalogDraussen(szene, fassung, funde);
-        Paketplatz(stadt, szene, funde);
-        WasserRegeln(stadt, stand, szene, fassung, funde);
-        KurvenRegeln(szene, fassung, funde);
-        BahnRegeln(szene, fassung, funde);
-        KreisverkehrRegeln(szene, fassung, funde);
-        StreckenRegeln(szene, funde);
-        FusswegRegeln(szene, fassung, funde);
-        ZebraRegeln(szene, fassung, funde);
-        AmpelRegeln(szene, fassung, funde);
-        HaltRegeln(szene, fassung, funde);
-        GelaendeRegeln(stadt, stand, szene, fassung, funde, () =>
+        // V3b (Weisung P12-481): die weiteren Regelgruppen lesen nur Szene, Stand und Fassung und schreiben je in eine eigene
+        // Liste; sie laufen nebeneinander, ihre Funde kommen in der festen Reihenfolge wie bisher dazu (Gegenprobe
+        // NacheinanderFuerTests). Was die Szene erst beim ersten Lesen rechnet (Querungen, Questgeber), ist vorher gerechnet.
+        if (nebeneinander)
         {
-            Gelaende.Weglassen = true;
+            _ = szene.Querungen;
+            _ = szene.QuestgeberJeHaus;
+        }
+        Gruppen(funde, nebeneinander,
+        [
+            f => Lichtraum(stadt, stand, szene, fassung, f),
+            f => Ueberschneidung(szene, fassung, f),
+            f => StrassenAufeinander(fassung, f),
+            f => KatalogDraussen(szene, fassung, f),
+            f => Paketplatz(stadt, szene, f),
+            f => WasserRegeln(stadt, stand, szene, fassung, f),
+            f => KurvenRegeln(szene, fassung, f),
+            f => BahnRegeln(szene, fassung, f),
+            f => KreisverkehrRegeln(szene, fassung, f),
+            f => StreckenRegeln(szene, f),
+            f => FusswegRegeln(szene, fassung, f),
+            f => ZebraRegeln(szene, fassung, f),
+            f => AmpelRegeln(szene, fassung, f),
+            f =>
+            {
+                if (haltNebenher is { } h)
+                {
+                    h.GetAwaiter().GetResult();
+                    f.AddRange(haltFunde);
+                }
+                else
+                {
+                    HaltRegeln(szene, fassung, f);
+                }
+            },
+            f => GelaendeRegeln(stadt, stand, szene, fassung, f, () =>
+            {
+                Gelaende.Weglassen = true;
+                try
+                {
+                    return StadtSzene.Bauen(stadt, stand, grafik, null, feste);
+                }
+                finally
+                {
+                    Gelaende.Weglassen = false;
+                }
+            }),
+            f => AussehenRegeln(fassung, inhalt, szene, f),
+            f => OrtsnamenRegeln(fassung, f),
+            // Fund 262 (Weisung P12-122): Regeln nur des Werkzeugs auf derselben Szene (Tueren buendig), das Spiel ruft ohne
+            f =>
+            {
+                if (zusatz is not null)
+                {
+                    f.AddRange(zusatz(szene));
+                }
+            },
+        ]);
+        return funde;
+    }
+
+    /// <summary>
+    /// V3b: Regelgruppen nebeneinander (je eine eigene Liste), Funde danach in der Reihenfolge der Gruppen; wirft eine Gruppe,
+    /// zaehlen wie der Reihe nach nur die Funde davor und der Fehler geht weiter. Mit <see cref="NacheinanderFuerTests"/> oder ohne <paramref name="nebeneinander"/> der Reihe nach.
+    /// </summary>
+    private static void Gruppen(List<StadtbauFund> funde, bool nebeneinander, IReadOnlyList<Action<List<StadtbauFund>>> gruppen)
+    {
+        if (NacheinanderFuerTests || !nebeneinander)
+        {
+            foreach (var g in gruppen)
+            {
+                g(funde);
+            }
+            return;
+        }
+        var listen = new List<StadtbauFund>[gruppen.Count];
+        var fehler = new System.Runtime.ExceptionServices.ExceptionDispatchInfo?[gruppen.Count];
+        Parallel.For(0, gruppen.Count, i =>
+        {
+            listen[i] = [];
             try
             {
-                return StadtSzene.Bauen(stadt, stand, grafik, null, feste);
+                gruppen[i](listen[i]);
             }
-            finally
+            catch (Exception e)
             {
-                Gelaende.Weglassen = false;
+                fehler[i] = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
             }
         });
-        AussehenRegeln(fassung, inhalt, szene, funde);
-        OrtsnamenRegeln(fassung, funde);
-        // Fund 262 (Weisung P12-122): Regeln nur des Werkzeugs auf derselben Szene (Tueren buendig), das Spiel ruft ohne
-        if (zusatz is not null)
+        for (var i = 0; i < gruppen.Count; i++)
         {
-            funde.AddRange(zusatz(szene));
+            funde.AddRange(listen[i]);
+            fehler[i]?.Throw();
         }
-        return funde;
     }
 
     /// <summary>

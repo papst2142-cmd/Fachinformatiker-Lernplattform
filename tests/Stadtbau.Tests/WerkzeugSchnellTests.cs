@@ -23,7 +23,7 @@ public class WerkzeugSchnellTests
 
     public static TheoryData<string, int> Staedte => new() { { "aktiv", 8 }, { "fassung0", 8 }, { "testkarte", 2 } };
 
-    private static Projekt Oeffnen(string welche) => welche switch
+    internal static Projekt Oeffnen(string welche) => welche switch
     {
         // die aktive Fassung baut auf Fassung 0 auf (Grundlage des Werkzeugs), ein neues Projekt ist Fassung 0
         "aktiv" => Projekt.AusStadtDatei(AktiveFassung.Laden(Lesen).Schreiben(), Daten.Spiel, Daten.NeueAblage(), "V3 aktiv"),
@@ -47,7 +47,7 @@ public class WerkzeugSchnellTests
     private static double Zahl(object? o) => Py.F(o);
 
     /// <summary>Ein Schritt: einige Stuecke der Landschaft und Laternen um bis zu 3 Felder verschieben.</summary>
-    private static void Verschieben(PyObjekt aussen, Random z)
+    internal static void Verschieben(PyObjekt aussen, Random z)
     {
         double Um() => Math.Round((z.NextDouble() * 6) - 3, 2);
         var landschaft = Aussen.Landschaft(aussen);
@@ -107,7 +107,7 @@ public class WerkzeugSchnellTests
 
     [Theory]
     [MemberData(nameof(Staedte))]
-    public void PruefungDraussen_NachJedemSchritt_GleicheFundeWieGanzeRechnung(string welche, int schritte)
+    public async Task PruefungDraussen_NachJedemSchritt_GleicheFundeWieGanzeRechnung(string welche, int schritte)
     {
         var p = Oeffnen(welche);
         var z = new Random(461);
@@ -116,8 +116,11 @@ public class WerkzeugSchnellTests
         {
             p.AussenAendern("V3 Schritt", a => Verschieben(a, z));
             var f = p.Stand();
-            var neu = Projekt.PruefenAussen(f, Daten.Spiel, wege: []);
-            var ganz = Ganz(f);
+            // Sammelliste 482: neue und ganze Rechnung nebeneinander (die Schalter der Gegenprobe gelten nur im eigenen Ablauf)
+            var neuAufgabe = Task.Run(() => Projekt.PruefenAussen(f, Daten.Spiel, wege: []));
+            var ganzAufgabe = Task.Run(() => Ganz(f));
+            var neu = await neuAufgabe;
+            var ganz = await ganzAufgabe;
             Assert.Equal(ganz.Select(x => x.ToString()), neu.Select(x => x.ToString()));
             Assert.Equal(ganz, neu);
             rot += neu.Count(x => x.Rot);

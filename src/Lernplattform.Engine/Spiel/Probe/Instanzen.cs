@@ -45,12 +45,15 @@ public sealed class InstanzSatz
     /// Die Stuecke im Bild: ihre Lagen kommen nach <paramref name="ziel"/> (wenn angegeben), zurueck kommt die Zahl.
     /// <paramref name="alle"/> = ohne Sichtkegel (Gegenprobe, wie <c>OhneSparenFuerTests</c>).
     /// </summary>
-    public int ImBild(Matrix4x4 sichtProj, Matrix4x4[]? ziel, bool alle = false)
+    public int ImBild(Matrix4x4 sichtProj, Matrix4x4[]? ziel, bool alle = false) => ImBild(new Sichtkegel(sichtProj), ziel, alle);
+
+    /// <summary>Wie <see cref="ImBild(Matrix4x4, Matrix4x4[], bool)"/> mit dem einmal je Bild vorbereiteten Sichtkegel (V3b).</summary>
+    public int ImBild(in Sichtkegel kegel, Matrix4x4[]? ziel, bool alle = false)
     {
         var n = 0;
         for (var i = 0; i < Lagen.Length; i++)
         {
-            if (alle || FestUebergang.ImSichtkegel(sichtProj, Kugeln[i].Mitte, Kugeln[i].Halb))
+            if (alle || kegel.Enthaelt(Kugeln[i].Mitte, Kugeln[i].Halb))
             {
                 if (ziel is not null)
                 {

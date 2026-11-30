@@ -30,6 +30,17 @@ public sealed partial class StadtSzene
 
         internal (PaketEingang Ein, Netz Nah, Netz Fern)? Paket;
 
+        /// <summary>V3b: je Kachel Abdruck und feste Netze (mit, ohne Kleingruen) aus dem letzten Grenzen live (<see cref="KachelnPacken"/>).</summary>
+        internal Dictionary<Lernplattform.Core.Stadtbau.Stadtteile.Kachel, (KachelAbdruck Ein, Netz Mit, Netz Ohne)> Kacheln = [];
+
+        /// <summary>V3b: Hausnetze der Kacheln aus dem letzten Grenzen live (nach Kennung, mit ihren Eingaben).</summary>
+        internal Dictionary<string, (HausEingang Ein, Netz Netz)> KachelHaeuser = [];
+
+        /// <summary>V3b: Zaehlung des letzten Packens aller Kacheln (aus dem Vorrat, neu gebaut).</summary>
+        public int KachelnUebernommen { get; internal set; }
+
+        public int KachelnNeu { get; internal set; }
+
         /// <summary>Zaehlung des letzten Baus: uebernommene und neu gebaute Teile (Orte, Hausnetze, Paket-Netz).</summary>
         public int Uebernommen { get; internal set; }
 
@@ -45,6 +56,8 @@ public sealed partial class StadtSzene
                 Orte = [];
                 Haeuser = [];
                 Paket = null;
+                Kacheln = [];
+                KachelHaeuser = [];
                 Grafik = grafik;
             }
             Uebernommen = 0;

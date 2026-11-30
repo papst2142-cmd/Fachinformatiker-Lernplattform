@@ -63,6 +63,8 @@ public static partial class StadtbauGrenzen
         /// </summary>
         public (long Dreiecke, int Aufrufe)[] BildJe(Matrix4x4 sichtProj, float abstand, IReadOnlyList<Grafikwerte> werte, bool ohneSparen = false)
         {
+            // V3b: Sichtkegel einmal je Bild (gleiche Rechnung je Kugel)
+            var kegel = new Sichtkegel(sichtProj);
             var n = werte.Count;
             var dreiecke = new long[n];
             var aufrufe = new int[n];
@@ -102,7 +104,7 @@ public static partial class StadtbauGrenzen
                 {
                     continue;
                 }
-                var zahl = s.ImBild(sichtProj, null, alle: ohneSparen);
+                var zahl = s.ImBild(kegel, null, alle: ohneSparen);
                 if (zahl <= 0)
                 {
                     continue;
@@ -119,7 +121,7 @@ public static partial class StadtbauGrenzen
             }
             foreach (var (mitte, halb, nah, hausFern) in _haeuser)
             {
-                if (!ohneSparen && (halb < 0 || !FestUebergang.ImSichtkegel(sichtProj, mitte, halb)))
+                if (!ohneSparen && (halb < 0 || !kegel.Enthaelt(mitte, halb)))
                 {
                     continue;
                 }

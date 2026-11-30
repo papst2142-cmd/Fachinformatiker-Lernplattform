@@ -202,9 +202,15 @@ public static partial class StadtbauPruefung
             // Patch A 0.72.1 (Sammelliste 329): mehrere Spieltage (die Autos fahren je Tag andere Wege), je Tag mindestens eine
             // ganze Runde jedes Busses und 20 Sekunden; jede Stelle einmal
             var stellen = new List<Vector2>();
-            foreach (var tag in BusSteckenTage)
+            // V3b (Weisung P12-481): jeder Spieltag faehrt mit eigenem Verkehr, darum auf grossen Karten alle Tage nebeneinander; zusammengefuehrt
+            // in der Reihenfolge der Tage wie bisher (Gegenprobe NacheinanderFuerTests)
+            var alt = BusTageAltFuerTests;
+            var tage = alt ? BusSteckenTage[..1] : BusSteckenTage;
+            var jeTag = NacheinanderFuerTests || alt || (szene.Breite <= Stadtteile.AltesFormatBis && szene.Tiefe <= Stadtteile.AltesFormatBis) ? null : tage.Select(tag => Nebenher.Starten(() => BusSteckt(Verkehr.FuerSpieltag(szene, tag)))).ToArray();
+            for (var n = 0; n < tage.Length; n++)
             {
-                foreach (var p in BusSteckt(BusTageAltFuerTests ? Verkehr.Fuer(szene) : Verkehr.FuerSpieltag(szene, tag), BusTageAltFuerTests ? 90 : null))
+                var tag = tage[n];
+                foreach (var p in jeTag is not null ? jeTag[n].GetAwaiter().GetResult() : BusSteckt(alt ? Verkehr.Fuer(szene) : Verkehr.FuerSpieltag(szene, tag), alt ? 90 : null))
                 {
                     if (stellen.All(q => Vector2.Distance(q, p) > 1))
                     {
