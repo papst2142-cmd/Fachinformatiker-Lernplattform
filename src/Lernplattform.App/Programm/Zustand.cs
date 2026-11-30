@@ -157,6 +157,31 @@ public static class Zustand
     /// </summary>
     public static IReadOnlyList<System.Text.Json.Nodes.JsonObject>? SpielVorlagen() => _spielVorlagen.Value;
 
+    /// <summary>
+    /// Welle A 1.30.0 (Fund Lauf 1351, Frage an Nico, Empfehlung a wie P12-488): das Spiel liest alle bisherigen Inhalte (Wissensstand,
+    /// Lern-Links, Pruefungen). Traegt <paramref name="bisher"/> FISI-Platzhalter (Paket lernen_si fehlt), nimmt es die ganze Kopie
+    /// aus dem Programm (inhalte/spiel_vorlagen/), sonst <paramref name="bisher"/> selbst; so ist das Spiel in jedem Fall wie heute.
+    /// </summary>
+    public static Lerninhalte? SpielInhalte(Lerninhalte? bisher) =>
+        bisher is null || !bisher.Karteikarten.Any(e => e.ImPaket) && !bisher.Quizfragen.Any(e => e.ImPaket) && !bisher.Ap2Szenarien.Any(e => e.ImPaket)
+            && !bisher.Testprojekte.Any(e => e.ImPaket)
+            ? bisher
+            : _spielInhalte.Value;
+
+    private static readonly Lazy<Lerninhalte?> _spielInhalte = new(() =>
+    {
+        try
+        {
+            return Lerninhalte.Laden(n => Ressource("inhalte/spiel_vorlagen/" + n + ".json") ?? Ressource("inhalte/" + n + ".json")
+                ?? throw new FileNotFoundException("inhalte/" + n + ".json fehlt im Programm"));
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            return null;
+        }
+    });
+
     private static readonly Lazy<IReadOnlyList<System.Text.Json.Nodes.JsonObject>?> _spielVorlagen = new(() =>
     {
         try

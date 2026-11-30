@@ -227,7 +227,8 @@ public static class SpielStart
         var karte = PythonJson.Utf8(PythonJson.Standard((fassung ?? Fassung()).Karte));
         // PROJEKTARBEITEN aus dem Lernteil wie fisi_core.load_content (laeuft im Hintergrund, Warten ist hier erlaubt)
         // Phase 9 W2 (Nico 5c): das Spiel liest nur die bisherigen Inhalte aus inhalte/, gleich in jeder Fachrichtung
-        var lernen = Programm.Zustand.Inhalte.GetAwaiter().GetResult()?.Bisher;
+        // Welle A 1.30.0: ohne Paket lernen_si die ganze Kopie der bisherigen Inhalte aus dem Programm (Spiel wie heute)
+        var lernen = Programm.Zustand.SpielInhalte(Programm.Zustand.Inhalte.GetAwaiter().GetResult()?.Bisher);
         // Welle A 1.30.0 (Meldung P12-314 Frage 1, Empfehlung a): die Vorlagen der Firmenprojekte kommen ganz aus dem Programm
         // (inhalte/projektarbeiten.json als Spieldaten), auch ohne das Paket lernen_si; gleich wie vorher Bisher.Testprojekte
         var projekte = lernen is null ? null : Programm.Zustand.SpielVorlagen()?.Select(p => Py.AusKnoten(p)).ToList();

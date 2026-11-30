@@ -19,7 +19,7 @@
     <EmbeddedResource Include="..\..\inhalte\*.json" Exclude="..\..\inhalte\karteikarten.json;..\..\inhalte\quizfragen.json;..\..\inhalte\szenarien_ap2.json;..\..\inhalte\projektarbeiten.json;..\..\inhalte\fachgespraech.json" LogicalName="inhalte/%(Filename)%(Extension)" Visible="false" />
     <!-- Welle A 1.30.0 (Meldung P12-314 Frage 1, Empfehlung a): das Spiel nimmt die Vorlagen der Firmenprojekte weiter ganz aus
          inhalte/projektarbeiten.json (Spieldaten, gleich in jeder Fachrichtung, Phase 9 Nico 5c) -->
-    <EmbeddedResource Include="..\..\inhalte\projektarbeiten.json" LogicalName="inhalte/spiel_vorlagen/projektarbeiten.json" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte\karteikarten.json;..\..\inhalte\quizfragen.json;..\..\inhalte\szenarien_ap2.json;..\..\inhalte\projektarbeiten.json;..\..\inhalte\fachgespraech.json" LogicalName="inhalte/spiel_vorlagen/%(Filename)%(Extension)" Visible="false" />
     <!-- Phase 7 W4: alle Spielinhalte (Spiel-Kern und 3D-Stadt), unveraendert aus inhalte/spiel -->
     <EmbeddedResource Include="..\..\inhalte\spiel\*.json" LogicalName="inhalte/spiel/%(Filename)%(Extension)" Visible="false" />
     <!-- Phase 7 W4 (Sammelliste 100): Inhalte nur der C#-Linie (Stadt-Kern), getrennt von inhalte/ (G1) -->
