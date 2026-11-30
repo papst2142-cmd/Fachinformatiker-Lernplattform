@@ -205,7 +205,8 @@ public static partial class AutoMessung
                     await ansicht.BildFertigAsync();
                 }
                 var gefunden = optionen.PaketKnoepfe.TryGetValue("probe_testkarte", out var k) && k.ContainsKey(PaketKnopf.Laden);
-                Pruefe(art + " Suchen", gefunden && optionen.PaketKarten.Count == 9, optionen.PaketKarten.Count + " Pakete angeboten" + (gefunden ? ", Probe-Paket mit „Laden“" : ", Probe-Paket FEHLT"));
+                // seit A 1.30.0 zehn Zeilen (dazu Fachrichtungs-Paket FISI)
+                Pruefe(art + " Suchen", gefunden && optionen.PaketKarten.Count == 10, optionen.PaketKarten.Count + " Pakete angeboten" + (gefunden ? ", Probe-Paket mit „Laden“" : ", Probe-Paket FEHLT"));
                 if (!gefunden)
                 {
                     continue;
