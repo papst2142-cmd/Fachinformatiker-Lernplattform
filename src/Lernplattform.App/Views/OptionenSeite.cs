@@ -421,11 +421,13 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
                 {
                     return;
                 }
+                // Welle A 1.31.0 (Entwurf 485 Bild 5): die bisherige Fachrichtung fuer das Fenster zum Spiel nach dem Wechsel
+                var vorher = Core.Pruefung.Ausbildung.Aktuell(Zustand.Schreiber);
                 if (Ergebnis(Core.Pruefung.Ausbildung.Waehlen(Zustand.Schreiber, wert)))
                 {
                     AbgleichDienst.NachDemLernen();     // wie nach jedem Speichern im Lernstand
                     Zustand.AusbildungGespeichert();    // Phase 9 W2: Inhalte der neuen Fachrichtung
-                    _ = WarnungAsync(wert);             // W4: Warnhinweis Rahmenplan (Plan 2.5)
+                    _ = WarnungAsync(wert, vorher);     // W4: Warnhinweis Rahmenplan (Plan 2.5)
                 }
                 else
                 {
@@ -455,10 +457,42 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
         SticksSchalterAuffrischen();
     }
 
-    private async Task WarnungAsync(string wert)
+    private async Task WarnungAsync(string wert, string vorher)
     {
+        await SpielNachWechselAsync(wert, vorher);
         await AusbildungTeil.GewechseltAsync(wert);
         RahmenplanNeu();
+    }
+
+    /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485, Entwurf 485 Bild 5, Bild-OK Nico P12-495): nach einem Wechsel der Fachrichtung einmal das
+    /// Fenster „Dein Spiel nach dem Wechsel“, wenn die bisherige Fachrichtung schon einen Spielstand hat. Vorher werden alle offenen
+    /// Spielschritte geschrieben (der Spielstand wechselt erst beim naechsten Oeffnen des Spiels).
+    /// </summary>
+    private static async Task SpielNachWechselAsync(string neu, string vorher)
+    {
+        if (neu == vorher || MainView.AutoModus)
+        {
+            return;
+        }
+        bool gespielt;
+        try
+        {
+            gespielt = await Task.Run(() =>
+            {
+                Core.Spiel.Spielschlange.AlleLeeren();
+                using var verbindung = Zustand.Schreiber.Lernstand.Verbindung();
+                return Core.Spiel.Spielstaende.HatSpielstand(verbindung, vorher);
+            });
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException)
+        {
+            return;
+        }
+        if (gespielt)
+        {
+            await Dialog.Zeigen(Core.Spiel.Spielstaende.WechselTitel, Core.Spiel.Spielstaende.WechselText(neu, vorher), Dialog.Ok);
+        }
     }
 
     // -- Rundgang und Hilfe (Phase 4, W4; app_gui 7266-7287) ------------------

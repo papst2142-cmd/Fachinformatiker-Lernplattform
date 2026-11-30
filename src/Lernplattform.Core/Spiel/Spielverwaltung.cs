@@ -32,8 +32,11 @@ public sealed class Spielverwaltung
     /// <param name="schlange">Weisung P7-17: die Spielschritte im Hintergrund schreiben (null: sofort, wie vorher).
     /// Eigene Schreib- und Lesezugriffe der Verwaltung leeren sie vorher.</param>
     public Spielverwaltung(LernstandSchreiber schreiber, string geraet, PyObjekt inhalt, Func<string>? laufKennung = null,
-        Func<IDisposable?>? sperre = null, Action<Spielablauf>? einrichten = null, Spielschlange? schlange = null)
+        Func<IDisposable?>? sperre = null, Action<Spielablauf>? einrichten = null, Spielschlange? schlange = null,
+        string fachrichtung = Spielstaende.Fisi)
     {
+        this.fachrichtung = Spielstaende.IstFachrichtung(fachrichtung) ? fachrichtung : Spielstaende.Fisi;
+        SpielInhalt = Spielstaende.InhaltFuer(inhalt, this.fachrichtung);
         Schlange = schlange;
         this.schreiber = schreiber;
         Geraet = geraet;
@@ -41,7 +44,7 @@ public sealed class Spielverwaltung
         this.laufKennung = laufKennung ?? LernstandSchreiber.NeueKennung;
         holen = sperre ?? Vorgaenge.Versuchen;
         Einrichten = einrichten;
-        leer = new Spielstand([], inhalt);
+        leer = new Spielstand([], SpielInhalt);
         LaufBestimmen();
         Neuladen();
     }
@@ -52,6 +55,46 @@ public sealed class Spielverwaltung
     public Spielschlange? Schlange { get; }
 
     public PyObjekt Inhalt { get; }
+
+    private string fachrichtung;
+
+    /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485, Nico 2b): die Fachrichtung, deren Spielstaende diese Verwaltung zeigt und schreibt
+    /// (si, ae, dpa, dv). Jede Fachrichtung hat ihre drei Plaetze und ihren eigenen aktiven Spielstand je Geraet.
+    /// </summary>
+    public string Fachrichtung => fachrichtung;
+
+    /// <summary>Der Spielinhalt fuer die Spielstaende dieser Fachrichtung (FISI: genau <see cref="Inhalt"/>).</summary>
+    public PyObjekt SpielInhalt { get; private set; }
+
+    /// <summary>
+    /// Welle A 1.31.0: zu einer anderen Fachrichtung wechseln. Vorher werden alle offenen Spielschritte geschrieben; danach gilt
+    /// der zuletzt gewaehlte Spielstand dieser Fachrichtung auf diesem Geraet (sonst der auf dem kleinsten Platz). Die Spielstaende
+    /// der bisherigen Fachrichtung bleiben unveraendert. false = es war schon diese Fachrichtung (nichts geaendert).
+    /// </summary>
+    public bool FachrichtungSetzen(string neu)
+    {
+        neu = Spielstaende.IstFachrichtung(neu) ? neu : Spielstaende.Fisi;
+        if (neu == fachrichtung)
+        {
+            return false;
+        }
+        Schlange?.Leeren();
+        fachrichtung = neu;
+        SpielInhalt = Spielstaende.InhaltFuer(Inhalt, neu);
+        Lauf = null;
+        Ablauf = null;
+        ablaufLauf = null;
+        leer = new Spielstand([], SpielInhalt);
+        LaufBestimmen();
+        Neuladen();
+        return true;
+    }
+
+    /// <summary>Entwurf 485 Bild 1: Arbeitstage der Spielstaende der anderen Fachrichtungen (Karte „Andere Fachrichtungen“).</summary>
+    public List<(string Fachrichtung, List<long> Tage)> Andere() => Lesen(v => Spielstaende.Andere(v, Inhalt, fachrichtung), []);
+
+    private string Schluessel => Spielstaende.AktiverLaufSchluesselFuer(fachrichtung);
 
     /// <summary>Wird fuer jeden neuen Spielablauf aufgerufen (z. B. Wissen aus dem Lernstand setzen).</summary>
     public Action<Spielablauf>? Einrichten { get; }
@@ -83,9 +126,10 @@ public sealed class Spielverwaltung
 
     /// <summary>layout</summary>
     public PlatzBelegung Belegung() =>
-        Lesen(v => Spielstaende.Belegung(Spielstaende.Zeilen(v), Spielstaende.HatAlteEreignisse(v)), Spielstaende.Belegung([], false));
+        Lesen(v => Spielstaende.Belegung(Spielstaende.Zeilen(v), fachrichtung == Spielstaende.Fisi && Spielstaende.HatAlteEreignisse(v),
+            fachrichtung), Spielstaende.Belegung([], false));
 
-    private string? Gespeichert() => Lesen(Spielstaende.GespeicherterLauf, null);
+    private string? Gespeichert() => Lesen(v => Spielstaende.GespeicherterLauf(v, fachrichtung), null);
 
     /// <summary>slot_of: der Platz eines Durchgangs (Vorgabe der aktive), null = auf keinem Platz.</summary>
     public long? PlatzVon(string? lauf = null)
@@ -124,7 +168,7 @@ public sealed class Spielverwaltung
     }
 
     /// <summary>slots: die drei Plaetze fuer den Auswahlbildschirm, dazu seltene Extras.</summary>
-    public List<PyObjekt> Plaetze() => Lesen(v => Spielstaende.Uebersicht(v, Lauf, Inhalt), []);
+    public List<PyObjekt> Plaetze() => Lesen(v => Spielstaende.Uebersicht(v, Lauf, SpielInhalt, fachrichtung), []);
 
     // -- Durchgang bestimmen und laden ---------------------------------------
 
@@ -146,13 +190,13 @@ public sealed class Spielverwaltung
         }
         Ablauf = ablauf;
         ablaufLauf = Lauf;
-        leer = new Spielstand([], Inhalt);
+        leer = new Spielstand([], SpielInhalt);
         return Stand;
     }
 
     private Spielablauf Neu(string lauf)
     {
-        var ablauf = new Spielablauf(Inhalt, new SpielDatenbank(schreiber, Geraet, lauf, Sperre, Schlange));
+        var ablauf = new Spielablauf(SpielInhalt, new SpielDatenbank(schreiber, Geraet, lauf, Sperre, Schlange)) { Fachrichtung = fachrichtung };
         Einrichten?.Invoke(ablauf);
         return ablauf;
     }
@@ -180,7 +224,7 @@ public sealed class Spielverwaltung
             var lauf = Lauf ?? "";
             try
             {
-                Halten(() => Direkt().SpielAktivMerken(lauf));
+                Halten(() => Direkt().SpielAktivMerken(lauf, Schluessel));
             }
             catch (SpielBelegtAusnahme)
             {
@@ -223,7 +267,7 @@ public sealed class Spielverwaltung
             throw new SpielFehler("Diesen Spielstand gibt es nicht mehr.");
         }
         Lauf = lauf;
-        Direkt().SpielAktivMerken(lauf);
+        Direkt().SpielAktivMerken(lauf, Schluessel);
         Ablauf?.Freigeschaltet.Clear();   // self.unlocked = []
         return Neuladen();
     });
@@ -248,7 +292,16 @@ public sealed class Spielverwaltung
             throw new SpielFehler("Diesen Platz gibt es nicht.");
         }
         var lauf = "l" + laufKennung()[..16];
-        Direkt().SpielPlatzSpeichern(platz, lauf, Spielstaende.Angelegt, "{}", Geraet);
+        // Welle A 1.31.0: FIAE, FIDP, FIDV mit eigener Aktion (aeltere Versionen ueberspringen sie), FISI wie bisher
+        if (fachrichtung == Spielstaende.Fisi)
+        {
+            Direkt().SpielPlatzSpeichern(platz, lauf, Spielstaende.Angelegt, "{}", Geraet);
+        }
+        else
+        {
+            Direkt().SpielPlatzSpeichern(platz, lauf, Spielstaende.AngelegtFr,
+                PythonJson.Standard(new PyObjekt { { Spielstaende.FrFeld, fachrichtung } }), Geraet);
+        }
         LaufWaehlen(lauf);
         return lauf;
     });
@@ -288,6 +341,11 @@ public sealed class Spielverwaltung
     {
         var text = Rechner.PythonZeichen.Strip(name ?? "");
         text = string.Concat(text.EnumerateRunes().Take(Spielstaende.NameMax).Select(r => r.ToString()));
+        if (fachrichtung != Spielstaende.Fisi)
+        {
+            var mitFr = PythonJson.Standard(new PyObjekt { { "name", text }, { Spielstaende.FrFeld, fachrichtung } });
+            return Halten(() => Direkt().SpielPlatzSpeichern(platz, "", Spielstaende.UmbenanntFr, mitFr, Geraet));
+        }
         var daten = PythonJson.Standard(new PyObjekt { { "name", text } });
         return Halten(() => Direkt().SpielPlatzSpeichern(platz, "", Spielstaende.Umbenannt, daten, Geraet));
     }
@@ -323,10 +381,10 @@ public sealed class Spielverwaltung
         else
         {
             Lauf = null;
-            Direkt().SpielAktivMerken("");
+            Direkt().SpielAktivMerken("", Schluessel);
             Ablauf = null;
             ablaufLauf = null;
-            leer = new Spielstand([], Inhalt);
+            leer = new Spielstand([], SpielInhalt);
         }
         return ok;
     });

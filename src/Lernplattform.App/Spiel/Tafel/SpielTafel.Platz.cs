@@ -14,14 +14,35 @@ public sealed partial class SpielTafel
 {
     // -- Spielstand-Plaetze --------------------------------------------------
 
+    /// <summary>
+    /// Welle A 1.31.0 (Entwurf 485 Bild 1 neu, Bild-OK Nico P12-495): die drei Plaetze der gewaehlten Fachrichtung, darueber
+    /// Fachrichtung mit Kuerzel und der Hilfe-Satz, darunter die Karte „Andere Fachrichtungen“.
+    /// </summary>
     private IEnumerable<Control?> Platzwahl()
     {
+        var fr = _s.Verwaltung.Fachrichtung;
         yield return T(Spielstaende.Titel, 24, "text", true);
-        yield return T(Spielstaende.Hilfe, 13, "text_dim");
+        yield return Zeile(T(Spielstaende.FachrichtungZeile(fr), 14, "accent", true), FrMarke(fr), 8);
+        yield return T(Spielstaende.HilfeJeFachrichtung, 13, "text_dim");
         foreach (var platz in _s.Verwaltung.Plaetze())
         {
             yield return PlatzKarte(platz);
         }
+        var zeilen = new List<Control?>();
+        foreach (var (andere, tage) in _s.Verwaltung.Andere())
+        {
+            zeilen.Add(Zeile(T(Spielstaende.AndereZeile(Core.Pruefung.Fachrichtung.Nach(andere).Name, tage), 13, "text_soft"), FrMarke(andere), 8));
+        }
+        zeilen.Add(T(Spielstaende.AndereHinweis, 12, "muted"));
+        yield return Karte(Spielstaende.AndereTitel, zeilen, "accent2");
+    }
+
+    /// <summary>Kuerzel der Fachrichtung als kleine Marke (Entwurf 485): FISI cyan, FIAE accent, FIDP purple, FIDV green.</summary>
+    private static Control FrMarke(string fr)
+    {
+        var farbe = fr switch { "ae" => "accent", "dpa" => "purple", "dv" => "green", _ => "cyan" };
+        return Flaeche(T(Core.Texte.FachrichtungTexte.KuerzelFuer(fr), 12, farbe, true), Mix("card", farbe, 0.14), Mix(farbe, "card", 0.4),
+            ecken: 8, innen: new Avalonia.Thickness(8, 3));
     }
 
     private Control PlatzKarte(PyObjekt item)

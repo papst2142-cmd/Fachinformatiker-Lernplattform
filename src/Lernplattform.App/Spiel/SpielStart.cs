@@ -49,6 +49,8 @@ public static class SpielStart
         // Welle A 0.88.0: Staedte aus Paketen (Datenordner) und der Fahrplan am Bahnhof; Spielstand und Stadt passen sich an
         sitzung.PaketStaedte = () => Programm.PaketDienst.Verwaltung.Staedte();
         sitzung.Fahrplan = () => SpielZug.Fahrplan(sitzung);
+        // Welle A 1.31.0 (Entwurf 485 Bild 4): fehlt das Paket der Fachrichtung, der Hinweis ueber der Uebersicht
+        sitzung.PaketFehlt = fr => Programm.Zustand.Aktuell.Fehlt(fr);
         sitzung.Abgleichen();
         Aktiv = sitzung;
         return sitzung;
@@ -61,6 +63,9 @@ public static class SpielStart
     /// </summary>
     public static SpielSitzung? Aktiv { get; private set; }
 
+    /// <summary>Welle A 1.31.0: die gewaehlte Fachrichtung (ihre Spielstaende zeigen Optionen &gt; Spiel und Loeschen).</summary>
+    private static string Fr() => Core.Pruefung.Ausbildung.Aktuell(Programm.Zustand.Schreiber);
+
     /// <summary>
     /// Phase 11 W1: eine Verwaltung der Spielstaende fuer Optionen > Loeschen, ohne Sitzung eine neue (laeuft im
     /// Hintergrund; danach nur auf dem Oberflaechen-Faden benutzen). null, wenn das Spiel nicht geladen werden kann.
@@ -69,6 +74,8 @@ public static class SpielStart
     {
         if (Aktiv is { } sitzung)
         {
+            // Welle A 1.31.0: nie den Spielstand einer anderen Fachrichtung loeschen oder zuruecksetzen (Plan P12-318 Risiko 4)
+            sitzung.FachrichtungFolgen();
             return sitzung.Verwaltung;
         }
         try
@@ -76,7 +83,7 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt);
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr());
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {
@@ -96,7 +103,7 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt).AktivAnzeige();
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).AktivAnzeige();
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {
@@ -192,7 +199,7 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            var ablauf = new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt).Ablauf;
+            var ablauf = new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).Ablauf;
             if (ablauf is null || ablauf.Stand.Profil is null)
             {
                 return null;
@@ -253,7 +260,7 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt).OptionenZeile();
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).OptionenZeile();
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {

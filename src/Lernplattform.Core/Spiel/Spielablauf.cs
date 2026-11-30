@@ -143,6 +143,13 @@ public sealed class Spielablauf
     public PyObjekt Inhalt { get; }
 
     /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485, Nico 2b): die Fachrichtung dieses Spielstands. Die Bestenliste zaehlt nur Zeilen derselben
+    /// Fachrichtung (<see cref="Spielstaende.BestenFuer"/>); neue Zeilen eines FIAE-, FIDP- oder FIDV-Spielstands tragen das Feld
+    /// fachrichtung in daten, FISI-Zeilen bleiben ohne (byte-gleich wie vorher).
+    /// </summary>
+    public string Fachrichtung { get; init; } = Spielstaende.Fisi;
+
+    /// <summary>
     /// Welle A 0.88.0: Grund, warum gerade kein Spielschritt geht (null = es geht). Die Sitzung setzt ihn, solange die Figur in
     /// einer Paket-Stadt ist, deren Paket auf diesem Geraet fehlt; ohne (Tests, Werkzeug, Fingerabdruecke) wie bisher.
     /// </summary>
@@ -498,7 +505,7 @@ public sealed class Spielablauf
         pruefe = true;
         try
         {
-            var zeilen = Speicher.Bestenliste();
+            var zeilen = Spielstaende.BestenFuer(Speicher.Bestenliste(), Fachrichtung);
             var gefunden = Betrieb.NeueErfolge(stand, wissen, Inhalt);
             var still = stand.Erfolge.Count == 0 && stand.TageFertig > 0;
             // Ab 0.47: Eine Story, die schon vor dem Update fertig war, wird still als "Normal" nachgetragen
@@ -526,6 +533,10 @@ public sealed class Spielablauf
             foreach (var (art, schluessel, wert, daten) in Betrieb.BestenNeu(Stand, zeilen, Inhalt, erzwingen))
             {
                 Sichern();
+                if (Fachrichtung != Spielstaende.Fisi)
+                {
+                    Py.Setzen(daten, Spielstaende.FrFeld, Fachrichtung);
+                }
                 Speicher.BestenSchreiben(Stand.ErstesEreignis!, art, schluessel, wert, PythonJson.Standard(daten));
             }
             Freigeschaltet.AddRange(infos);
