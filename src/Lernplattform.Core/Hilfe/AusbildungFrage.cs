@@ -37,6 +37,15 @@ public static class AusbildungFrage
     /// <summary>Noch keine Fachrichtung gewaehlt (A 1.30.0): keine gespeichert und der Merker <see cref="OffenSchluessel"/> steht.</summary>
     public static bool NochOffen(bool gewaehlt, JsonObject werte) => !gewaehlt && Einstellungen.PythonBool(werte[OffenSchluessel]);
 
+    /// <summary>
+    /// Welle A 1.30.0 (Weisung P12-489, Nico 30.11.2026 19:30 MEZ): darf die Startseite die Karte „Für … fehlt das
+    /// Fachrichtungs-Paket“ zeigen? Nicht vor der Wahl (keine Fachrichtung gespeichert und die Frage auf diesem Geraet noch nie
+    /// beantwortet oder uebersprungen) und nicht, solange die Frage mit ihren Rueckfragen (Entwurf 484 Bild 1 bis 4) laeuft.
+    /// Danach ja (z. B. nach der Wahl und „Später“, nach dem Offline-Hinweis, bestehende Nutzer nach dem Update).
+    /// </summary>
+    public static bool FehltKarteErlaubt(bool gewaehlt, JsonObject werte, bool frageLaeuft) =>
+        !frageLaeuft && (gewaehlt || Einstellungen.PythonBool(werte[GefragtSchluessel]));
+
     /// <summary>Abschnitt des Rahmenplans je Fachrichtung (B fuer FIAE, D fuer FIDP, E fuer FIDV), sonst null.</summary>
     public static string? Abschnitt(string? fachrichtung) => fachrichtung switch
     {

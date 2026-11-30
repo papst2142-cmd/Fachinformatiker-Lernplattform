@@ -224,8 +224,42 @@ public static class Zustand
         }
     }
 
+    private static bool? _fehltKarte;
+
+    /// <summary>
+    /// Welle A 1.30.0 (Weisung P12-489): darf die Startseite die Karte „Für … fehlt“ zeigen (Regel
+    /// <see cref="Core.Hilfe.AusbildungFrage.FehltKarteErlaubt"/>)? Vor der Wahl nicht; solange die Frage laeuft, auch nicht (das
+    /// prueft der Aufrufer, es wird nicht gemerkt). Nur lesen, neu bestimmt nach <see cref="OffenNeu"/>. Bei einem Lesefehler true
+    /// (dann gilt wie bisher).
+    /// </summary>
+    public static bool FehltKarteErlaubt(bool frageLaeuft)
+    {
+        if (frageLaeuft)
+        {
+            return false;
+        }
+        if (_fehltKarte is { } erlaubt)
+        {
+            return erlaubt;
+        }
+        try
+        {
+            _fehltKarte = Core.Hilfe.AusbildungFrage.FehltKarteErlaubt(Core.Pruefung.Ausbildung.Gewaehlt(Schreiber), Werte, false);
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            _fehltKarte = true;
+        }
+        return _fehltKarte.Value;
+    }
+
     /// <summary>Den Zustand „noch keine Fachrichtung gewählt“ beim naechsten Lesen neu bestimmen.</summary>
-    public static void OffenNeu() => _offen = null;
+    public static void OffenNeu()
+    {
+        _offen = null;
+        _fehltKarte = null;
+    }
 
     /// <summary>Welle A 1.30.0: Bereinigung nur, wenn die FISI-Eintraege da sind (Regel und Test in Core).</summary>
     internal static bool BereinigungMoeglich(LernenOrdner ordner) => Core.Pakete.FachrichtungsPaket.BereinigungMoeglich(ordner);

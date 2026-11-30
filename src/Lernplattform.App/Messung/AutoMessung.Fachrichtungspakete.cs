@@ -55,6 +55,8 @@ public static partial class AutoMessung
         var vorherLernstand = Lernstand();
         Environment.SetEnvironmentVariable(PaketQuelle.Umgebung, quelle);
         PaketDienst.NeuFuerTests();
+        System.Text.Json.Nodes.JsonNode? gefragtVorher = null;
+        var gefragtGesetzt = false;
         try
         {
             var v = PaketDienst.Verwaltung;
@@ -88,8 +90,25 @@ public static partial class AutoMessung
                 var zeileOhne = v.Zeilen().FirstOrDefault(z => z.Kennung == kennung);
                 Pruefe(name + " ohne Paket fehlen die Inhalte", Zustand.Aktuell.Fehlt(fr) && ohne != vorher && zeileOhne?.ZustandText == PaketTexte.ZustandNicht
                     && zeileOhne.Knoepfe.Contains(PaketKnopf.Laden), ohne + ", Zeile " + zeileOhne?.ZustandText + " " + string.Join(",", zeileOhne?.Knoepfe ?? []));
-                // Nico 2a (Abnahmebild P12-225 Bild 4): auf der Startseite genau EINE Karte „Für … fehlt“ mit „Laden“, kein zweiter Hinweis
+                // Welle A 1.30.0 (Weisung P12-489, Nico): vor der Wahl (frischer Datenordner, Frage nie beantwortet) KEINE Karte „fehlt“;
+                // danach der Merker „Frage beantwortet“ wie bei einem Nutzer nach der Wahl und „Später“, dann die Karte (Gegenprobe)
                 await ansicht.ZeigeAsync(Seiten.Dashboard);
+                if (fr == FachrichtungsPaket.Fachrichtungen[0] && ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Dashboard) is DashboardSeite vorWahl)
+                {
+                    gefragtVorher = Zustand.Werte[Core.Hilfe.AusbildungFrage.GefragtSchluessel]?.DeepClone();
+                    Zustand.Aendere(w => w.Remove(Core.Hilfe.AusbildungFrage.GefragtSchluessel));
+                    Zustand.OffenNeu();
+                    vorWahl.Neu();
+                    await vorWahl.Geladen;
+                    await ansicht.BildFertigAsync();
+                    var vorKarten = vorWahl.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
+                    Pruefe(name + " Startseite vor der Wahl ohne Karte fehlt", vorKarten.Count == 0 && !Zustand.FachrichtungOffen,
+                        vorKarten.Count + " Karten: " + string.Join(" | ", TexteVon(vorKarten)));
+                    Zustand.Aendere(w => w[Core.Hilfe.AusbildungFrage.GefragtSchluessel] = "2026-06-15");
+                    gefragtGesetzt = true;
+                    Zustand.OffenNeu();
+                }
+                // Nico 2a (Abnahmebild P12-225 Bild 4): auf der Startseite genau EINE Karte „Für … fehlt“ mit „Laden“, kein zweiter Hinweis
                 if (ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Dashboard) is DashboardSeite dashboard)
                 {
                     dashboard.Neu();
@@ -158,6 +177,19 @@ public static partial class AutoMessung
         }
         finally
         {
+            // den Merker der Frage wie vorher (der Start-Test aendert sonst nichts an den Einstellungen)
+            if (gefragtGesetzt)
+            {
+                Zustand.Aendere(w =>
+                {
+                    w.Remove(Core.Hilfe.AusbildungFrage.GefragtSchluessel);
+                    if (gefragtVorher is not null)
+                    {
+                        w[Core.Hilfe.AusbildungFrage.GefragtSchluessel] = gefragtVorher;
+                    }
+                });
+                Zustand.OffenNeu();
+            }
             Environment.SetEnvironmentVariable(PaketQuelle.Umgebung, null);
             PaketDienst.NeuFuerTests();
             try

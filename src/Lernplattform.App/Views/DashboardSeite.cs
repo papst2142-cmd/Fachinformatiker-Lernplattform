@@ -87,7 +87,9 @@ public sealed class DashboardSeite : UserControl
             {
                 OffenKarte();
             }
-            else
+            // Welle A 1.30.0 (Weisung P12-489, Nico): vor der Wahl und solange die Frage mit ihren Rueckfragen (Bild 1 bis 4) laeuft,
+            // keine Karte „fehlt“ (hinter den Fenstern die Startseite wie im Entwurf); danach wie bisher (Bild 5)
+            else if (Zustand.FehltKarteErlaubt(AusbildungTeil.Laeuft))
             {
                 FehltKarte();
             }

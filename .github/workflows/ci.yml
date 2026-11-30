@@ -73,30 +73,31 @@ env:
 
 jobs:
   # Sammelliste 323: hoechstens 5 Mac-Jobs laufen bei GitHub gleichzeitig (in Lauf 887 bekam osx-arm64 keinen Rechner).
-  # Seit Weisung P12-369 (Nico 2a) wartet pakete auf den Job tests-mac-kurz: die fuenf Mac-Testjobs bekommen beim Start
-  # die fuenf Plaetze, die zwei Mac-Pakete folgen nach den kurzen Mac-Tests (vorher warteten zwei Jobs per Zufall 5-21 min).
+  # Seit Weisung P12-369 (Nico 2a) warten die Mac-Pakete auf den Job tests-mac-kurz: die fuenf Mac-Testjobs bekommen beim
+  # Start die fuenf Plaetze, die zwei Mac-Pakete folgen nach den kurzen Mac-Tests (vorher warteten zwei Jobs per Zufall 5-21 min).
+  # Seit Weisung P12-490 (Nico 30.11.2026 19:32 MEZ) zwei Jobs mit gleichen Schritten (Anker pakete_env/pakete_schritte):
+  # pakete (win-x64, linux-x64) startet sofort, pakete-mac (osx-arm64, osx-x64) wartet weiter auf tests-mac-kurz; bekommt
+  # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
     # Update-Probe A 1.30.0 -> A 1.30.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
-    # Stufe voll (4 Pakete) und ohne-mac (Welle CI schneller 2: nur win-x64 und linux-x64, Listen voll, ohne-mac)
+    # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
-    # Weisung P12-369 (Nico 2a): erst nach den kurzen Mac-Testjobs (needs), auch wenn sie rot sind (!cancelled());
-    #   in den Stufen ohne-mac/werkzeug ist tests-mac-kurz uebersprungen und pakete startet sofort
-    needs: tests-mac-kurz
+    # Weisung P12-490: win-x64 und linux-x64 ohne needs (in voll und ohne-mac gleich), die Mac-Pakete im Job pakete-mac
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"windows-latest","rid":"win-x64"},{"os":"ubuntu-latest","rid":"linux-x64"},{"os":"macos-15","rid":"osx-arm64"},{"os":"macos-15-intel","rid":"osx-x64"}]' || '[{"os":"windows-latest","rid":"win-x64"},{"os":"ubuntu-latest","rid":"linux-x64"}]') }}
+        include: ${{ fromJSON('[{"os":"windows-latest","rid":"win-x64"},{"os":"ubuntu-latest","rid":"linux-x64"}]') }}
     runs-on: ${{ matrix.os }}
     # Phase 6 W1: 30 -> 45 Minuten, weil der Release-Bau (zweites publish und pack) dazukommt
     timeout-minutes: 45
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30, Frage 3a): Schluessel fuer "Bericht senden" nur im Dispatch-Lauf
     # (Stufe voll), nie in PR-Laeufen; der Bau maskiert ihn (Lernplattform.Core.csproj), keine Ausgabe nennt ihn.
-    env:
+    env: &pakete_env
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
-    steps:
+    steps: &pakete_schritte
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
@@ -174,6 +175,21 @@ jobs:
           if [ "$rc" != "$soll" ]; then echo "FEHLER: Bericht-Probe Rueckgabe $rc, erwartet $soll"; cat "$DATEN"/fehler.log 2>/dev/null; exit 1; fi
           if strings -a bericht-probe/Lernplattform.Core.dll | grep -q github_pat_; then echo "FEHLER: lesbarer Schluessel im Programm"; exit 1; fi
           echo "Bericht-Probe: Rueckgabe $rc wie erwartet"
+
+  pakete-mac:
+    # Weisung P12-490 (Nico 30.11.2026): die zwei Mac-Pakete mit denselben Schritten wie pakete (Anker), nur in der Stufe voll;
+    # erst nach den kurzen Mac-Testjobs (needs, Weisung P12-369 Nico 2a), auch wenn sie rot sind (!cancelled()). Gleiche Jobnamen.
+    name: pakete (${{ matrix.rid }})
+    needs: tests-mac-kurz
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON('[{"os":"macos-15","rid":"osx-arm64"},{"os":"macos-15-intel","rid":"osx-x64"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: *pakete_env
+    steps: *pakete_schritte
 
   tests:
     name: tests (${{ matrix.os }}${{ matrix.teil != '' && format(', {0}', matrix.teil) || '' }})
@@ -965,7 +981,7 @@ jobs:
     # und der Tablet-APK. Nur dieser kleine Job wartet auf die Mac-Pakete; bekommt ein Mac keinen Rechner, ist er der einzige
     # Folgefehler, und ein Neustart der roten Jobs nimmt nur das Mac-Paket und diesen Job.
     name: release (Entwuerfe zusammenstellen)
-    needs: [pakete, pakete-stadtbau, android]
+    needs: [pakete, pakete-mac, pakete-stadtbau, android]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
     runs-on: ubuntu-latest
     steps:
@@ -990,20 +1006,20 @@ jobs:
       # Lernplattform: der Release-Entwurf braucht alle vier Pakete, darum nur in der Stufe voll (ohne-mac hat keine
       #   Mac-Pakete; release.yml verlangt vor jedem Release ohnehin den vollen Lauf)
       - uses: actions/download-artifact@v8
-        if: needs.pakete.result == 'success' && needs.android.result == 'success' && env.CI_STUFE == 'voll'
+        if: needs.pakete.result == 'success' && needs.pakete-mac.result == 'success' && needs.android.result == 'success' && env.CI_STUFE == 'voll'
         with:
           pattern: release-*-*
           path: release
       - uses: actions/download-artifact@v8
-        if: needs.pakete.result == 'success' && needs.android.result == 'success' && env.CI_STUFE == 'voll'
+        if: needs.pakete.result == 'success' && needs.pakete-mac.result == 'success' && needs.android.result == 'success' && env.CI_STUFE == 'voll'
         with:
           name: release-android
           path: release/release-android
       - name: Release zusammenstellen und pruefen (T2, Lizenzliste)
         if: env.CI_STUFE == 'voll'
         run: |
-          if [ "${{ needs.pakete.result }}" != "success" ]; then
-            echo "FEHLER: pakete nicht gruen (${{ needs.pakete.result }}), kein Release-Entwurf"; exit 1
+          if [ "${{ needs.pakete.result }}" != "success" ] || [ "${{ needs.pakete-mac.result }}" != "success" ]; then
+            echo "FEHLER: pakete nicht gruen (${{ needs.pakete.result }}, Mac ${{ needs.pakete-mac.result }}), kein Release-Entwurf"; exit 1
           fi
           if [ "${{ needs.android.result }}" != "success" ]; then
             echo "FEHLER: android nicht gruen (${{ needs.android.result }}), kein Release-Entwurf"; exit 1
@@ -1062,7 +1078,7 @@ jobs:
     # stadtbau_release.yml zaehlen ihn nicht mit (Merge-Tor bleibt 17/17 bzw. die Liste der Stufe), urteil.py selbsttest
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
-    needs: [tests, tests-mac-kurz, pakete, pakete-stadtbau, sollwerte, android, release-entwurf]
+    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
