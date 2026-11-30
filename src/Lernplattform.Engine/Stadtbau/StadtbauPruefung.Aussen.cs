@@ -60,7 +60,15 @@ public static partial class StadtbauPruefung
     private static readonly AsyncLocal<bool> Nacheinander = new();
 
     public static List<StadtbauFund> Aussen(StadtFassung fassung, PyObjekt inhalt, GrafikBibliothek? grafik, PyObjekt? feste = null,
-        Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz = null)
+        Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz = null) => Aussen(fassung, inhalt, grafik, feste, zusatz, null);
+
+    /// <summary>
+    /// V3c (Weisung P12-482): wie oben; <paramref name="szeneFertig"/> bekommt die fertig gebaute Szene mit dem Probestand (ohne
+    /// Festzeit, Sommer), sobald sie steht, damit ein anderer Teil (Laufzeiten des Werkzeugs) dieselbe Stadt nicht noch einmal
+    /// baut. Gerufen hoechstens einmal und nur, wenn die Szene gebaut ist; die Szene wird danach nur noch gelesen.
+    /// </summary>
+    public static List<StadtbauFund> Aussen(StadtFassung fassung, PyObjekt inhalt, GrafikBibliothek? grafik, PyObjekt? feste,
+        Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz, Action<StadtSzene>? szeneFertig)
     {
         var funde = new List<StadtbauFund>();
         // V3b: nebeneinander rechnet die Pruefung nur auf grossen Karten (Nachladen); auf kleinen kostete es mehr Rechenzeit,
@@ -134,6 +142,12 @@ public static partial class StadtbauPruefung
             funde.Add(new StadtbauFund("Die Stadt lässt sich nicht zeichnen (" + fehler.GetType().Name + ").", "Letzte Änderung rückgängig machen.", true));
             neuNebenher?.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
             return funde;
+        }
+        if (szeneFertig is not null)
+        {
+            // V3c: was die Szene erst beim ersten Lesen rechnet und auch der andere Teil liest, vorher rechnen (dann lesen beide nur)
+            _ = szene.QuestgeberJeHaus;
+            szeneFertig(szene);
         }
         // V3b: die Regeln der Haltestellen (mit „Bus steckt“, der laengsten Regel) nebenher; ihre Funde kommen an ihrer Stelle dazu
         var haltFunde = new List<StadtbauFund>();

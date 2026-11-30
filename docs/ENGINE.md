@@ -73,6 +73,8 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
   Abdruck der Eingaben je Kachel), Sichtkegel einmal je Bild (`Sichtkegel.cs`), nächste Straße über ein Raster
   (`Strassensuche.cs`), Arbeit nebenher auf eigenem Faden (`Nebenher.cs`). Ergebnis jeweils genau wie vorher
   (Gegenproben je Ablauf, Regeln `docs/REGELN.md` Abschnitt „Engine“).
+- **Szene weitergeben V3c** (seit A 1.29.0 / S 0.69.0): `StadtbauPruefung.Aussen(..., szeneFertig)` gibt die fertige Szene
+  der Prüfung (Probestand, ohne Festzeit, Sommer) einmal weiter; das Werkzeug baut sie für die Laufzeiten nicht noch einmal.
 - **Kleingrün rechnerfest** (`Szene.cs`, seit A 1.4.1, Sammelliste 437): ist die Lage eines Stücks nur eine Drehung um die
   Hochachse mit gleichmäßiger Größe, rechnet die Farbe je Dreieck aus dem ungedrehten Modell; gleiche Büsche, Steine und Bäume
   fassen sich im Winter darum auf jedem Rechner gleich zusammen (Gegenprobe je Ablauf: Rechnung wie bis A 1.4.0).

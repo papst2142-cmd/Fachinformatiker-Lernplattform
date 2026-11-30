@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.69.0
+
+Das Werkzeug baut die Stadt nach jedem Schritt nur noch einmal für die Prüfung und die Laufzeiten zusammen. Anzeige und Ergebnisse bleiben genau gleich.
+
+- Die Laufzeiten (zu Fuß und mit dem Bus) nehmen die Stadt, die die Prüfung draußen gerade gebaut hat, statt sie selbst noch einmal zu bauen. Genommen wird sie nur, wenn sie genau zu demselben Stand gehört; sonst bauen die Laufzeiten wie bisher selbst.
+- Auf der großen Testkarte (256 × 256) ist der erste Schritt nach dem Öffnen rund 3 Sekunden statt rund 8 Sekunden fertig. Danach dauert ein Schritt bis zur fertigen Prüfung, zu den fertigen Grenzen und Laufzeiten auf dem Prüfrechner rund 1,1 bis 1,3 Sekunden statt rund 1,3 bis 1,5 Sekunden. Unter 1 Sekunde kommt es auf dem Prüfrechner noch nicht. Bei Stadt 1 bleibt es so schnell wie bisher (rund ein Drittel Sekunde).
+- Die Funde der Prüfung, die Grenzen, die Laufzeiten und alles Angezeigte sind genau gleich wie bisher. Vor dem Export prüft das Werkzeug wie bisher alles ganz neu. Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.68.0
 
 Bei großen Städten ist das Werkzeug nach jedem Schritt noch einmal deutlich schneller fertig. Anzeige und Ergebnisse bleiben genau gleich.

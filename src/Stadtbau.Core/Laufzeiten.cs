@@ -45,7 +45,40 @@ public static class Laufzeiten
     /// Wartezeit auf den Takt haengt im Spiel von der Uhrzeit ab, hoechstens <see cref="Busfahrt.TaktHoechstens"/> Minuten).
     /// Die Szene fuer den Bus wird nur gebaut, wenn die Stadt Haltestellen hat (blockiert: im Hintergrund rufen).
     /// </summary>
-    public static List<Weg> Rechnen(StadtFassung stand, PyObjekt inhalt, GrafikBibliothek? grafik = null)
+    public static List<Weg> Rechnen(StadtFassung stand, PyObjekt inhalt, GrafikBibliothek? grafik = null) => Rechnen(stand, inhalt, grafik, null);
+
+    /// <summary>
+    /// V3c (Weisung P12-482): die Szene der Pruefung, die nebenher laeuft (gleiche Fassung, Probestand, ohne Festzeit, Sommer),
+    /// fuer die Laufzeiten; die Stadt wird je Schritt nur einmal gebaut. Die Pruefung setzt sie (<see cref="Setzen"/>) oder
+    /// schliesst ohne Szene ab (<see cref="Ohne"/>, dann bauen die Laufzeiten selbst wie bisher).
+    /// </summary>
+    public sealed class GeteilteSzene
+    {
+        private readonly TaskCompletionSource<(StadtFassung Stand, GrafikBibliothek? Basis, StadtSzene Szene)?> _fertig =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Die Szene der Pruefung zu <paramref name="stand"/>, gebaut mit den Gebaeuden auf <paramref name="basis"/>.</summary>
+        public void Setzen(StadtFassung stand, GrafikBibliothek? basis, StadtSzene szene) => _fertig.TrySetResult((stand, basis, szene));
+
+        public void Ohne() => _fertig.TrySetResult(null);
+
+        /// <summary>Hat die Busrechnung die Szene der Pruefung genommen (Tests)?</summary>
+        public bool Genommen { get; internal set; }
+
+        /// <summary>
+        /// Wartet, bis die Pruefung die Szene gebaut hat oder ohne sie fertig ist; die Szene nur, wenn sie zu genau diesem Stand
+        /// und dieser Grafik gebaut ist (dieselben Objekte), sonst null.
+        /// </summary>
+        public StadtSzene? Warten(StadtFassung stand, GrafikBibliothek? basis) =>
+            _fertig.Task.GetAwaiter().GetResult() is { } s && ReferenceEquals(s.Stand, stand) && ReferenceEquals(s.Basis, basis) ? s.Szene : null;
+    }
+
+    /// <summary>
+    /// V3c: wie oben; mit <paramref name="geteilt"/> nimmt die Busrechnung die Szene der Pruefung, wenn sie passt (Signatur,
+    /// Festzeit, Jahreszeit, Spieltag wie im Spiel, <see cref="StadtSpiel"/>), sonst baut sie selbst. Ergebnis genau gleich
+    /// (Test mit Gegenprobe <see cref="EigeneSzeneFuerTests"/>).
+    /// </summary>
+    public static List<Weg> Rechnen(StadtFassung stand, PyObjekt inhalt, GrafikBibliothek? grafik, GeteilteSzene? geteilt)
     {
         Stadt stadt;
         try
@@ -61,7 +94,7 @@ public static class Laufzeiten
             // laedt die Stadt nicht, meldet das schon die Pruefung
             return [];
         }
-        var spiel = OhneBusAlt.Value ? null : BusSpiel(stand, stadt, grafik);
+        var spiel = OhneBusAlt.Value ? null : BusSpiel(stand, stadt, grafik, EigeneSzene.Value ? null : geteilt);
         var orte = stadt.Regeln.Select(r => (Id: Py.Str(r["id"]), Name: Py.Str(r["name"]))).ToList();
         var wege = new List<Weg>();
         // Welle A 0.83.0: Wege zu Fuss zwischen Tuer und Haltestelle nur einmal suchen (gleiches Ergebnis, Gegenprobe ohne)
@@ -95,18 +128,30 @@ public static class Laufzeiten
     public static bool VorabAusFuerTests { get => VorabAus.Value; set => VorabAus.Value = value; }
     private static readonly AsyncLocal<bool> VorabAus = new();
 
+    /// <summary>Gegenprobe V3c (nur Tests, je Ablauf): die Laufzeiten bauen die Szene immer selbst (wie bis S 0.68.0).</summary>
+    public static bool EigeneSzeneFuerTests { get => EigeneSzene.Value; set => EigeneSzene.Value = value; }
+    private static readonly AsyncLocal<bool> EigeneSzene = new();
+
     /// <summary>Spiel fuer die Busrechnung (wie die 3D-Ansicht, ohne Netze); null ohne Haltestellen oder wenn die Szene nicht baut.</summary>
-    private static StadtSpiel? BusSpiel(StadtFassung stand, Stadt stadt, GrafikBibliothek? grafik)
+
+    private static StadtSpiel? BusSpiel(StadtFassung stand, Stadt stadt, GrafikBibliothek? grafik, GeteilteSzene? geteilt)
     {
         if (SpielDaten.Get(stand.Stadtdaten, Haltestellen.Abschnitt) is not List<object?> { Count: > 0 })
         {
             return null;
         }
+        // V3c: erst nach der Pruefung des Abschnitts Haltestellen warten (ohne Haltestellen braucht es keine Szene)
+        var szene = geteilt?.Warten(stand, grafik);
         try
         {
             using (Nachsicht.Werkzeugansicht())
             {
-                var spiel = new StadtSpiel(stadt, StadtbauSpiel.Probestand(stadt.Inhalt), Ansicht3D.MitGebaeuden(grafik, stand), stand.Innenraeume);
+                var spiel = new StadtSpiel(stadt, StadtbauSpiel.Probestand(stadt.Inhalt), Ansicht3D.MitGebaeuden(grafik, stand), stand.Innenraeume,
+                    vorbereitet: szene);
+                if (geteilt is not null)
+                {
+                    geteilt.Genommen = spiel.ZielVorbereitetGenommen;
+                }
                 spiel.TuerenOeffnenSelbst = true;
                 return spiel.Linie is null ? null : spiel;
             }

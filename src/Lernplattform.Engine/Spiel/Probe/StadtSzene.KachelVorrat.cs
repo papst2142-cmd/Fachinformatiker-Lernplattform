@@ -72,7 +72,11 @@ public sealed partial class StadtSzene
 
     private static readonly AsyncLocal<bool> KachelVorratAus = new();
 
-    /// <summary>Gegenprobe der Gegenprobe V3b: die erste Kachel mit anderem Abdruck kommt trotzdem aus dem Vorrat (Test muss rot werden).</summary>
+    /// <summary>
+    /// Gegenprobe der Gegenprobe V3b: jede Kachel mit anderem Abdruck kommt trotzdem aus dem Vorrat (Test muss rot werden). V3c: alle,
+    /// nicht nur die erste (welche zuerst kam, hing von der Reihenfolge der Faeden ab; aenderte sie nur den Abdruck, nicht das Netz,
+    /// war der Test falsch rot, Lauf 1346 macos-15).
+    /// </summary>
     public static bool KachelFalschUebernehmenFuerTests
     {
         get => KachelFalsch.Value;
@@ -112,7 +116,6 @@ public sealed partial class StadtSzene
         var jeHaus = new (HausEingang Ein, Netz Netz)?[Haeuser.Count];
         var hausKachel = Haeuser.Select(KachelVon).ToArray();
         var uebernommen = 0;
-        var falschGenommen = 0;
         Parallel.For(0, kacheln.Count, i =>
         {
             var k = kacheln[i];
@@ -129,7 +132,7 @@ public sealed partial class StadtSzene
                 jeHaus[h] = (ein, netz);
                 haeuser.Add((haus, netz));
             }
-            if (alt.TryGetValue(k, out var vorher) && (vorher.Ein.GleichWie(abdruecke[i]) || (falsch && Interlocked.Exchange(ref falschGenommen, 1) == 0)))
+            if (alt.TryGetValue(k, out var vorher) && (vorher.Ein.GleichWie(abdruecke[i]) || falsch))
             {
                 mit[i] = Wieder(k, vorher.Mit, haeuser);
                 ohne[i] = Wieder(k, vorher.Ohne, haeuser);

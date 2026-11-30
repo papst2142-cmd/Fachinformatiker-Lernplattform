@@ -2003,8 +2003,10 @@ public sealed partial class Hauptansicht : UserControl
         {
             // P12-221: Laufzeiten (mit Bus, bei vielen Haltestellen einige Sekunden) einmal rechnen, fuer die Karte und den gelben
             // Hinweis, neben der Pruefung (eigener Faden: die Pruefung wartet nicht auf die Busrechnung)
-            var wegeRechnen = Task.Run(() => Laufzeiten.Rechnen(fassung, daten.Inhalt, daten.Grafik));
-            var funde = Projekt.PruefenAussen(fassung, daten, bauten, wege: []);
+            // V3c (Weisung P12-482): die Laufzeiten nehmen die Szene der Pruefung (die Stadt wird je Schritt nur einmal gebaut)
+            var geteilt = new Laufzeiten.GeteilteSzene();
+            var wegeRechnen = Task.Run(() => Laufzeiten.Rechnen(fassung, daten.Inhalt, daten.Grafik, geteilt));
+            var funde = Projekt.PruefenAussen(fassung, daten, bauten, [], geteilt);
             var wege = await wegeRechnen.ConfigureAwait(false);
             return ((List<StadtbauFund>)[.. funde, .. Laufzeiten.Pruefen(wege, Aussen.Aus(fassung)), .. QuestPruefung.Pruefen(quests).Select(f => f.FuerStadt), .. Plaetze.RandHinweise(plaetzeStand)], wege);
         })).ContinueWith(t => Dispatcher.UIThread.Post(() =>

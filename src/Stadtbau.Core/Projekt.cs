@@ -1050,7 +1050,29 @@ public sealed partial class Projekt
     /// der Fassung; fuer den gelben Hinweis, dass sie noch nicht ins Spiel kommen). <paramref name="wege"/>: schon gerechnete
     /// Laufzeiten (P12-221: die Oberflaeche rechnet sie einmal fuer Karte und Hinweis).
     /// </summary>
-    public static List<StadtbauFund> PruefenAussen(StadtFassung stand, Spieldaten daten, PyObjekt? bauten = null, List<Laufzeiten.Weg>? wege = null)
+    public static List<StadtbauFund> PruefenAussen(StadtFassung stand, Spieldaten daten, PyObjekt? bauten = null, List<Laufzeiten.Weg>? wege = null) =>
+        PruefenAussen(stand, daten, bauten, wege, null);
+
+    /// <summary>
+    /// V3c (Weisung P12-482): wie oben; <paramref name="geteilt"/> bekommt die Szene der Pruefung fuer die Laufzeiten, die
+    /// nebenher laufen (<see cref="Laufzeiten.Rechnen(StadtFassung, PyObjekt, GrafikBibliothek?, Laufzeiten.GeteilteSzene?)"/>), und
+    /// ist am Ende immer abgeschlossen (ohne Szene: die Laufzeiten bauen selbst).
+    /// </summary>
+    public static List<StadtbauFund> PruefenAussen(StadtFassung stand, Spieldaten daten, PyObjekt? bauten, List<Laufzeiten.Weg>? wege,
+        Laufzeiten.GeteilteSzene? geteilt)
+    {
+        try
+        {
+            return PruefenAussenGeteilt(stand, daten, bauten, wege, geteilt);
+        }
+        finally
+        {
+            geteilt?.Ohne();
+        }
+    }
+
+    private static List<StadtbauFund> PruefenAussenGeteilt(StadtFassung stand, Spieldaten daten, PyObjekt? bauten, List<Laufzeiten.Weg>? wege,
+        Laufzeiten.GeteilteSzene? geteilt)
     {
         var aussen = Aussen.Aus(stand);
         if (bauten is not null)
@@ -1059,7 +1081,9 @@ public sealed partial class Projekt
         }
         // Welle Q (Sammelliste 229): Gebaeude ohne Ort mit dem Namen des Blueprints statt „bau:…“
         // Fund 262: Szene mit den eigenen Gebaeuden (wie die 3D-Ansicht), dazu die Regel „Tuer buendig“ (nur Werkzeug)
-        var funde = StadtbauPruefung.Aussen(stand, daten.Inhalt, Ansicht3D.MitGebaeuden(daten.Grafik, stand), null, sz => TuerBuendig.Pruefen(sz, stand, daten));
+        var grafik = Ansicht3D.MitGebaeuden(daten.Grafik, stand);
+        var funde = StadtbauPruefung.Aussen(stand, daten.Inhalt, grafik, null, sz => TuerBuendig.Pruefen(sz, stand, daten),
+            geteilt is null ? null : sz => geteilt.Setzen(stand, daten.Grafik, sz));
         // Fund 320 (Weisung P12-226): Orte mit dem Namen der Karte statt dem Namen im Probestand („Probe“, „filiale“)
         if (funde.Count > 0 && ProbeNamen.Ersatz(stand, daten.Inhalt) is { Count: > 0 } ersatz)
         {
