@@ -145,8 +145,9 @@ public sealed partial class FachrichtungKuerzelTests
     [Fact]
     public void K3_Paketkennungen_Bleiben()
     {
-        Assert.Equal(["ae", "dpa", "dv"], FachrichtungsPaket.Fachrichtungen);
-        Assert.Equal(["lernen_ae", "lernen_dpa", "lernen_dv"], FachrichtungsPaket.Fachrichtungen.Select(FachrichtungsPaket.Kennung));
+        // A 1.30.0 (Sammelliste 484): lernen_si kommt dazu, die drei bisherigen Kennungen bleiben
+        Assert.Equal(["si", "ae", "dpa", "dv"], FachrichtungsPaket.Fachrichtungen);
+        Assert.Equal(["lernen_si", "lernen_ae", "lernen_dpa", "lernen_dv"], FachrichtungsPaket.Fachrichtungen.Select(FachrichtungsPaket.Kennung));
     }
 
     /// <summary>Ein Text aus der Hilfe (Namensraum Hilfe), damit die Sammlung nachweislich auch dort liest.</summary>
