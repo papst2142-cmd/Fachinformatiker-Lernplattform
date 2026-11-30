@@ -67,9 +67,15 @@ public sealed class Lerninhalt
     /// </summary>
     public string Zugehoerigkeit { get; internal set; } = Fachrichtungen.Vorgabe;
 
-    /// <summary>Sieht die Fachrichtung <paramref name="fachrichtung"/> diesen Inhalt?</summary>
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484): Platzhalter <c>{"fachrichtung": "si", "im_paket": true}</c> einer bisherigen Liste. Er
+    /// haelt die Stelle (die Nummer aller anderen bleibt), wird nie gezeigt und kommt mit dem Paket lernen_si.
+    /// </summary>
+    public bool ImPaket => Daten["im_paket"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
+
+    /// <summary>Sieht die Fachrichtung <paramref name="fachrichtung"/> diesen Inhalt? (ein Platzhalter nie)</summary>
     public bool SichtbarFuer(string fachrichtung) =>
-        Zugehoerigkeit == Fachrichtungen.Gemeinsam || Zugehoerigkeit == fachrichtung;
+        (Zugehoerigkeit == Fachrichtungen.Gemeinsam || Zugehoerigkeit == fachrichtung) && !ImPaket;
 
     /// <summary>Textwert eines Feldes oder null, wenn es fehlt oder kein Text ist.</summary>
     public string? Text(string feld) =>
@@ -145,7 +151,7 @@ public sealed partial class Lerninhalte
         // jede Datei ist ein Lazy, den ein Hintergrund-Thread schon beginnt. Der Aufrufer holt die Werte danach in der
         // bisherigen Reihenfolge ab und rechnet eine noch nicht begonnene Datei selbst (nie langsamer als nacheinander,
         // auch wenn kein Thread frei ist). Ergebnis und erster Fehler (in der Reihenfolge der Dateien) bleiben gleich.
-        var quizLaden = Vorab(() => { var liste = LadeListe(lesen, "quizfragen"); return (Anzahl: liste.Count, Fragen: Verpacke(InhaltArt.Quizfrage, Fragenkatalog.Aufbauen(liste))); });
+        var quizLaden = Vorab(() => { var liste = LadeListe(lesen, "quizfragen"); return (Anzahl: liste.Count, Fragen: Verpacke(InhaltArt.Quizfrage, Fragenkatalog.Aufbauen(liste)), Datei: liste); });
         var themenLaden = Vorab(() => LadeThemen(lesen));
         var kartenLaden = Vorab(() => Verpacke(InhaltArt.Karteikarte, LadeListe(lesen, "karteikarten")));
         var ap2Laden = Vorab(() => Verpacke(InhaltArt.Ap2Szenario, LadeListe(lesen, "szenarien_ap2")));
@@ -161,6 +167,7 @@ public sealed partial class Lerninhalte
             Karteikarten = kartenLaden.Value,
             Quizfragen = quiz.Fragen,
             AnzahlQuizfragenDatei = quiz.Anzahl,
+            QuizDatei = quiz.Datei,
             Ap2Szenarien = ap2Laden.Value,
             Ap1Szenarien = ap1Laden.Value,
             Testprojekte = projekteLaden.Value,
@@ -218,6 +225,9 @@ public sealed partial class Lerninhalte
     public static List<JsonObject> LadeListe(string ordner, string name) =>
         LadeListe(n => File.ReadAllBytes(Path.Combine(ordner, n + ".json")), name);
 
+    /// <summary>Welle A 1.30.0: eine Liste aus <paramref name="datei"/> laden und umwandeln wie load_content (z. B. die Spielvorlagen).</summary>
+    public static List<JsonObject> LadeListe(byte[] datei, string name) => LadeListe(_ => datei, name);
+
     private static List<JsonObject> LadeListe(Func<string, byte[]> lesen, string name)
     {
         var roh = lesen(name);
@@ -227,10 +237,15 @@ public sealed partial class Lerninhalte
         foreach (var knoten in liste.ToList())
         {
             liste.Remove(knoten);
-            ergebnis.Add(Umwandeln(knoten as JsonObject ?? throw new InvalidDataException(name + ".json: Eintrag ist kein Objekt"), name));
+            var eintrag = knoten as JsonObject ?? throw new InvalidDataException(name + ".json: Eintrag ist kein Objekt");
+            // Welle A 1.30.0 (Sammelliste 484): ein Platzhalter des Pakets lernen_si bleibt, wie er ist (haelt nur die Stelle)
+            ergebnis.Add(IstPlatzhalter(eintrag) ? eintrag : Umwandeln(eintrag, name));
         }
         return ergebnis;
     }
+
+    /// <summary>Welle A 1.30.0: Platzhalter einer Stelle, deren Eintrag nur im Paket steht (<c>"im_paket": true</c>)?</summary>
+    public static bool IstPlatzhalter(JsonObject eintrag) => eintrag["im_paket"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
 
     /// <summary>Ein Eintrag wie load_content: Fachbereich-Kurzname -> Name, Zeilenlisten -> Text.</summary>
     private static JsonObject Umwandeln(JsonObject eintrag, string name)
@@ -299,6 +314,12 @@ public sealed partial class Lerninhalte
         return Diagnose.LadeTeile.Json(() => JsonNode.Parse(roh)) as JsonObject
             ?? throw new InvalidDataException(name + ".json enthaelt kein Objekt");
     }
+
+    /// <summary>
+    /// Welle A 1.30.0: die Quizfragen der Datei vor dem Katalog (erzeugte Fragen, Dubletten); damit baut <see cref="BisherMitPaket"/>
+    /// den Katalog mit den FISI-Eintraegen des Pakets genau wie aus der ganzen Datei.
+    /// </summary>
+    internal IReadOnlyList<JsonObject> QuizDatei { get; private init; } = [];
 
     private static List<Lerninhalt> Verpacke(InhaltArt art, List<JsonObject> liste) =>
         liste.Select((daten, i) => new Lerninhalt(art, i + 1, daten)).ToList();

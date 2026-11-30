@@ -228,7 +228,9 @@ public static class SpielStart
         // PROJEKTARBEITEN aus dem Lernteil wie fisi_core.load_content (laeuft im Hintergrund, Warten ist hier erlaubt)
         // Phase 9 W2 (Nico 5c): das Spiel liest nur die bisherigen Inhalte aus inhalte/, gleich in jeder Fachrichtung
         var lernen = Programm.Zustand.Inhalte.GetAwaiter().GetResult()?.Bisher;
-        var projekte = lernen?.Testprojekte.Select(p => Py.AusKnoten(p.Daten)).ToList();
+        // Welle A 1.30.0 (Meldung P12-314 Frage 1, Empfehlung a): die Vorlagen der Firmenprojekte kommen ganz aus dem Programm
+        // (inhalte/projektarbeiten.json als Spieldaten), auch ohne das Paket lernen_si; gleich wie vorher Bisher.Testprojekte
+        var projekte = lernen is null ? null : Programm.Zustand.SpielVorlagen()?.Select(p => Py.AusKnoten(p)).ToList();
         var inhalt = SpielInhalt.Laden(name => name == "orte" ? karte : Lesen("inhalte/spiel/" + name + ".json"), projekte);
         // Phase 12 Welle 1: die Moebel nur der C#-Linie (geschaefte.json moebel_neu, z. B. die vier Kleiderschraenke)
         // Welle A 1.2.0 (Weisung P12-334): breite Grundrisse als Daten, Spiel-Kern und Innenraum lesen genau diese

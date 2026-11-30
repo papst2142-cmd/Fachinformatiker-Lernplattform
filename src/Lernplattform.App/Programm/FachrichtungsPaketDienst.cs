@@ -70,7 +70,63 @@ public static class FachrichtungsPaketDienst
     /// Rueckfrage, wenn der Fachrichtung alle Inhalte fehlen (Weisung P12-300 Punkt 4, wortgleich): „Für FIAE fehlt das
     /// Fachrichtungs-Paket (1,2 MB). Jetzt laden?“ mit „Laden“ und „Später“. Ohne Verbindung ein Hinweis. Nie ein Absturz.
     /// </summary>
-    public static async Task FehltAsync(string fachrichtung)
+    public static async Task FehltAsync(string fachrichtung) => await FehltAsync(fachrichtung, FehltArt.Fehlt);
+
+    /// <summary>Welle A 1.30.0 (Entwurf 484): welche Rueckfrage kommt, wenn der Fachrichtung die Inhalte fehlen.</summary>
+    public enum FehltArt
+    {
+        /// <summary>Wie bisher: „Fachrichtungs-Paket fehlt“ (Wechsel in den Optionen, FIAE/FIDP/FIDV beim Start).</summary>
+        Fehlt,
+
+        /// <summary>Bild 2: direkt nach der Wahl der Fachrichtung („Inhalte für FISI laden“).</summary>
+        NachWahl,
+
+        /// <summary>Bild 6: bestehende FISI-Nutzer beim ersten Start nach dem Update („FISI-Inhalte laden“).</summary>
+        Bestand,
+    }
+
+    /// <summary>Titel und Text der Rueckfrage (wortgleich Entwurf 484 Bild 2 und 6, sonst wie bisher).</summary>
+    public static (string Titel, string Text) FehltFrage(string fachrichtung, FehltArt art, long groesse)
+    {
+        var fr = PaketTexte.Fr(fachrichtung);
+        var mb = PaketTexte.Mb(groesse);
+        return art switch
+        {
+            FehltArt.NachWahl => (PaketTexte.Format(PaketTexte.FrNachWahlTitel, fr), PaketTexte.Format(PaketTexte.FrNachWahlFrage, fr, mb)),
+            FehltArt.Bestand => (PaketTexte.Format(PaketTexte.FrBestandTitel, fr), PaketTexte.Format(PaketTexte.FrBestandFrage, fr, mb)),
+            _ => (PaketTexte.FrFehltTitel, PaketTexte.Format(PaketTexte.FrFehltFrage, fr, mb)),
+        };
+    }
+
+    private static string? _nachWahl;
+
+    /// <summary>
+    /// Welle A 1.30.0 (Entwurf 484 Bild 2): direkt nach der Wahl der Fachrichtung (erster Start oder Knopf „Fachrichtung wählen“)
+    /// die Rueckfrage „Inhalte für … laden“, wenn ihr die Inhalte fehlen. Danach fragt der Wechsel der Sicht nicht noch einmal.
+    /// </summary>
+    public static async Task NachWahlAsync(string fachrichtung)
+    {
+        if (!Zustand.Aktuell.Fehlt(fachrichtung))
+        {
+            return;
+        }
+        _nachWahl = fachrichtung;
+        await FehltAsync(fachrichtung, FehltArt.NachWahl);
+    }
+
+    /// <summary>Kam zu dieser Fachrichtung gerade die Rueckfrage nach der Wahl? Gilt fuer den naechsten Wechsel der Sicht einmal.</summary>
+    public static bool NachWahlGefragt(string fachrichtung)
+    {
+        var gefragt = _nachWahl == fachrichtung;
+        _nachWahl = null;
+        return gefragt;
+    }
+
+    /// <summary>Die Rueckfrage nach der Wahl ist abgeschlossen (nach dem Pruefen der Sicht), sie unterdrueckt nichts mehr.</summary>
+    public static void NachWahlVergessen() => _nachWahl = null;
+
+    /// <summary>Rueckfrage der Art <paramref name="art"/> (siehe <see cref="FehltArt"/>); ohne Verbindung der Hinweis (Bild 4).</summary>
+    public static async Task FehltAsync(string fachrichtung, FehltArt art)
     {
         try
         {
@@ -88,8 +144,8 @@ public static class FachrichtungsPaketDienst
                 await Dialog.Zeigen(PaketTexte.FrFehltTitel, PaketTexte.Format(PaketTexte.FrFehltOhneNetz, fr), Dialog.Ok);
                 return;
             }
-            if (await Dialog.Zeigen(PaketTexte.FrFehltTitel, PaketTexte.Format(PaketTexte.FrFehltFrage, fr, PaketTexte.Mb(angebot.Groesse)),
-                PaketTexte.Laden, PaketTexte.Spaeter) != 0)
+            var (titel, text) = FehltFrage(fachrichtung, art, angebot.Groesse);
+            if (await Dialog.Zeigen(titel, text, PaketTexte.Laden, PaketTexte.Spaeter) != 0)
             {
                 return;
             }
@@ -104,7 +160,7 @@ public static class FachrichtungsPaketDienst
         }
     }
 
-    /// <summary>Welle A 1.5.0: Merker in einstellungen.json, zu welchen Fachrichtungen die Rueckfrage schon kam (Liste ae/dpa/dv).</summary>
+    /// <summary>Welle A 1.5.0: Merker in einstellungen.json, zu welchen Fachrichtungen die Rueckfrage schon kam (Liste ae/dpa/dv, ab A 1.30.0 auch si).</summary>
     public const string GefragtSchluessel = "fachrichtungs_paket_gefragt";
 
     /// <summary>Kam die Rueckfrage zu <paramref name="fachrichtung"/> auf diesem Geraet schon einmal?</summary>
@@ -148,6 +204,16 @@ public static class FachrichtungsPaketDienst
             if (!Zustand.Aktuell.Fehlt(sicht) || Zustand.Einstellungen.NurAnzeige || SchonGefragt(Zustand.Einstellungen.Laden(), sicht)
                 || Dialog.Offen is not null)
             {
+                return;
+            }
+            // Welle A 1.30.0 (Entwurf 484): noch keine Fachrichtung gewaehlt = keine Rueckfrage (Karte Bild 7); FISI = Bild 6
+            if (sicht == FachrichtungsPaket.BisherFachrichtung)
+            {
+                if (await Task.Run(() => Zustand.FachrichtungOffen))
+                {
+                    return;
+                }
+                await FehltAsync(sicht, FehltArt.Bestand);
                 return;
             }
             await FehltAsync(sicht);

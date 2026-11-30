@@ -17,7 +17,9 @@ public static class Fachgespraech
     {
         var daten = JsonNode.Parse(datei) as JsonObject ?? throw new InvalidDataException("fachgespraech.json enthaelt kein Objekt");
         var fragen = daten["fragen"] as JsonArray ?? throw new InvalidDataException("fachgespraech.json: Feld 'fragen' fehlt");
-        return fragen.Select(f => Frage(f as JsonObject ?? throw new InvalidDataException("fachgespraech.json: Eintrag ist kein Objekt"))).ToList();
+        // Welle A 1.30.0 (Sammelliste 484): Platzhalter der FISI-Fragen (kommen mit dem Paket lernen_si) zaehlen nicht
+        return fragen.Select(f => f as JsonObject ?? throw new InvalidDataException("fachgespraech.json: Eintrag ist kein Objekt"))
+            .Where(f => !Lerninhalte.IstPlatzhalter(f)).Select(Frage).ToList();
     }
 
     /// <summary>Ein Eintrag der Liste "fragen" (auch inhalte_csharp/lernen/fachgespraech.json, Phase 10 W2).</summary>

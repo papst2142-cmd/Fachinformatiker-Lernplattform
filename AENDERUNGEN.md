@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.30.0
+Die App lädt jetzt nur noch die Lerninhalte deiner Fachrichtung. Auch die Inhalte für FISI kommen ab dieser Version als eigenes Fachrichtungs-Paket (etwa 1 MB), so wie schon die Inhalte für FIAE, FIDP und FIDV. Dein Lernstand bleibt dabei vollständig erhalten.
+
+- Beim ersten Start fragt die App wie bisher nach deiner Fachrichtung. Danach fragt sie, ob sie die Inhalte dieser Fachrichtung jetzt laden soll („Laden“ oder „Später“). Am Handy ohne WLAN kommt vorher die Rückfrage zu den mobilen Daten mit der Größe des Pakets.
+- Wer schon mit FISI gelernt hat, wird beim ersten Start nach dem Update einmal gefragt, ob die FISI-Inhalte jetzt geladen werden sollen. Bis du sie lädst, ruhen sie; die Startseite zeigt solange eine Karte mit „Laden“. Nichts geht verloren.
+- Wer bei der Frage nach der Fachrichtung „Überspringen“ wählt, hat noch keine Fachrichtung gewählt: die App zeigt dann die gemeinsamen Inhalte (AP1 und WiSo) und lädt nichts. Eine Karte auf der Startseite bietet „Fachrichtung wählen“ an; der Knopf öffnet dieselbe Frage wie beim ersten Start.
+- Ohne Verbindung kannst du die gemeinsamen Inhalte sofort nutzen; das Paket lädst du später über die Karte auf der Startseite oder unter Optionen › Inhaltspakete.
+- Die Nummern der Karteikarten, Quizfragen, Szenarien und Testprojekte bleiben genau gleich. Im Spiel ändert sich nichts: die Projekte der eigenen Firma gibt es weiter in jeder Fachrichtung.
+
 ## A 1.29.0
 Im Spiel ändert sich nichts. In der gemeinsamen Grundlage von Spiel und Stadtbau-Werkzeug kann die Prüfung einer Stadt die fertig gebaute Stadt jetzt an einen anderen Teil weitergeben, damit das Werkzeug sie nicht zweimal baut.
 

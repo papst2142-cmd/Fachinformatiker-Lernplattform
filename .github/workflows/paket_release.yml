@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       kennung:
-        description: "Kennung des Pakets (Ordner pakete/<kennung>, oder lernen_ae, lernen_dpa, lernen_dv)"
+        description: "Kennung des Pakets (Ordner pakete/<kennung>, oder lernen_si, lernen_ae, lernen_dpa, lernen_dv)"
         type: string
         required: true
       art:
@@ -76,7 +76,7 @@ jobs:
           python -I werkzeuge/pakete/paket_bauen.py selbsttest pakete
           python -I werkzeuge/pakete/paket_release.py selbsttest pakete
           case "$KENNUNG" in
-            lernen_ae|lernen_dpa|lernen_dv) python -I werkzeuge/pakete/paket_release.py lernen-kopf "$KENNUNG" | tee kopf.txt ;;
+            lernen_si|lernen_ae|lernen_dpa|lernen_dv) python -I werkzeuge/pakete/paket_release.py lernen-kopf "$KENNUNG" | tee kopf.txt ;;
             *)
               if [ ! -d "pakete/$KENNUNG" ]; then echo "FEHLER: kein Ordner pakete/$KENNUNG"; exit 1; fi
               python -I werkzeuge/pakete/paket_release.py kopf "pakete/$KENNUNG" | tee kopf.txt ;;
@@ -143,12 +143,12 @@ jobs:
         run: |
           mkdir -p paket/entwurf
           case "$KENNUNG" in
-            lernen_ae|lernen_dpa|lernen_dv) gebaut="$(python -I werkzeuge/pakete/paket_release.py lernen-bauen "$KENNUNG" paket/entwurf)" ;;
+            lernen_si|lernen_ae|lernen_dpa|lernen_dv) gebaut="$(python -I werkzeuge/pakete/paket_release.py lernen-bauen "$KENNUNG" paket/entwurf)" ;;
             *) gebaut="$(python -I werkzeuge/pakete/paket_bauen.py ordner "pakete/$KENNUNG" paket/entwurf)" ;;
           esac
           if [ "$(basename "$gebaut")" != "$DATEI" ] || [ "$(ls paket/entwurf)" != "$DATEI" ]; then echo "FEHLER: gebaut $gebaut statt $DATEI"; exit 1; fi
           case "$KENNUNG" in
-            lernen_ae|lernen_dpa|lernen_dv) python -I werkzeuge/pakete/paket_release.py lernen-text "$KENNUNG" "$gebaut" paket/release.md ;;
+            lernen_si|lernen_ae|lernen_dpa|lernen_dv) python -I werkzeuge/pakete/paket_release.py lernen-text "$KENNUNG" "$gebaut" paket/release.md ;;
             *) python -I werkzeuge/pakete/paket_release.py text "pakete/$KENNUNG" "$gebaut" paket/release.md ;;
           esac
           if [ -z "$LAUF" ]; then echo "FEHLER: kein genommener CI-Lauf aus dem Job pruefen"; exit 1; fi

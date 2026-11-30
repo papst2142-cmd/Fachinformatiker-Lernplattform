@@ -153,7 +153,7 @@ public static partial class AutoMessung
                 Pruefe("Kuerzel wie bei der IHK in Optionen (Sammelliste 466)", false, "Optionen nicht gebaut");
             }
             Pruefe("Lernstand bytegleich", Lernstand() == vorherLernstand, Lernstand() == vorherLernstand ? "gleich" : "GEAENDERT");
-            Pruefe("Datenordner mit den drei Paketen", FachrichtungsPaket.Fachrichtungen.All(f => Directory.Exists(Path.Combine(daten, PaketAblage.OrdnerName, FachrichtungsPaket.Kennung(f), EchtStand(f).ToString(System.Globalization.CultureInfo.InvariantCulture)))),
+            Pruefe("Datenordner mit allen Fachrichtungs-Paketen", FachrichtungsPaket.Fachrichtungen.All(f => Directory.Exists(Path.Combine(daten, PaketAblage.OrdnerName, FachrichtungsPaket.Kennung(f), EchtStand(f).ToString(System.Globalization.CultureInfo.InvariantCulture)))),
                 "lernen_ae, lernen_dpa, lernen_dv wieder eingesetzt");
         }
         finally
@@ -193,8 +193,8 @@ public static partial class AutoMessung
     }
 
     /// <summary>
-    /// Welle A 1.5.0 (Weisung P12-358): die App bringt FIAE, FIDP und FIDV nur noch als Paket. Zu Beginn jedes Start-Tests setzt der
-    /// Test die drei echten Pakete (Testdateien, gleich den Releases) in den Datenordner ein, wie ein Nutzer nach „Laden“; alle
+    /// Welle A 1.5.0 (Weisung P12-358): die App bringt FIAE, FIDP und FIDV nur noch als Paket (seit A 1.30.0 auch FISI). Zu Beginn jedes
+    /// Start-Tests setzt der Test die echten Pakete aller Fachrichtungen (Testdateien, gleich den Releases) in den Datenordner ein, wie ein Nutzer nach „Laden“; alle
     /// spaeteren Schritte (Sichten, Layout, Pruefung im echten Format, Messpunkte je Fachrichtung) sehen damit die Inhalte wie
     /// bisher. Fehlt eine Testdatei oder ist ein Paket rot, ist das ein Fund (nie still uebersprungen).
     /// </summary>
@@ -206,6 +206,18 @@ public static partial class AutoMessung
             return 1;
         }
         var funde = 0;
+        // Welle A 1.30.0 (Sammelliste 484): die App traegt FISI nur als Platzhalter (inhalte/ und inhalte_csharp), das Spiel hat
+        // seine 50 Projektvorlagen trotzdem (P12-314 Frage 1, Empfehlung a: Spiel wie heute in jeder Fachrichtung)
+        var vorlagen = Zustand.SpielVorlagen();
+        var titel = vorlagen?.Count(p => p["title"] is not null) ?? 0;
+        Messwerte.Notiere("Fachrichtungs-Pakete vorab: FISI nur als Platzhalter " + Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung)
+            + ", Spielvorlagen " + titel);
+        if (!Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung) || titel != 50)
+        {
+            Messwerte.Notiere("  FEHLER: Fachrichtungs-Pakete vorab: FISI-Platzhalter " + Zustand.Eingebaut.HatPlatzhalter(FachrichtungsPaket.BisherFachrichtung)
+                + ", Spielvorlagen mit Titel " + titel + " (erwartet 50)");
+            funde++;
+        }
         var v = PaketDienst.Verwaltung;
         foreach (var fr in FachrichtungsPaket.Fachrichtungen)
         {
@@ -230,12 +242,13 @@ public static partial class AutoMessung
     /// A 1.8.0 (Weisung P12-372): Stand der echten Testdatei je Fachrichtungs-Paket, gleich paket_bauen.LERNEN_TESTDATEIEN (seit A 1.20.0 FIAE Stand 5 mit dem Schreibtischtest, seit A 1.18.0 FIAE Stand 4, FIDP und FIDV Stand 2 nach dem Loeschen; FIAE Stand 3 seit A 1.12.0, Stand 2
     /// mit den neuen Fassungen der Pruefungssaetze, FIDP und FIDV Stand 1); Test A1_EchteTestdateien_JeFachrichtung_Gut prueft beides.
     /// </summary>
-    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben.</remarks>
+    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben; seit A 1.30.0 (Sammelliste 484) FISI Stand 1.</remarks>
     internal static long EchtStand(string kennungOderFr) => kennungOderFr switch
     {
         "ae" or "lernen_ae" => 6,
         "dpa" or "lernen_dpa" => 3,
         "dv" or "lernen_dv" => 3,
+        "si" or "lernen_si" => 1,
         _ => 2,
     };
 

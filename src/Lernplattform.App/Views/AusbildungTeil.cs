@@ -48,6 +48,8 @@ public static class AusbildungTeil
             }
             AbgleichDienst.NachDemLernen();
             await WarnungAsync(gespeichert);
+            // Welle A 1.30.0 (Entwurf 484 Bild 2): fehlen der gewaehlten Fachrichtung die Inhalte, gleich die Rueckfrage zum Laden
+            await FachrichtungsPaketDienst.NachWahlAsync(gespeichert);
         }
         finally
         {

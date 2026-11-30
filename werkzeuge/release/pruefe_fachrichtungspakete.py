@@ -3,7 +3,7 @@
 Fachrichtungs-Pakete lernen_ae, lernen_dpa, lernen_dv als normale Releases (kein Entwurf, kein Vorab) veroeffentlicht sein,
 und ihre Datei muss Byte fuer Byte die echte Testdatei dieses Commits sein (digest von GitHub = SHA-256 der Datei in
 tests/Lernplattform.Tests/Testdaten/pakete_echt/). Seit A 1.5.0 bringt die App FIAE, FIDP und FIDV nicht mehr selbst mit: ohne
-diese Pruefung gaebe es eine Zeit mit leerer Fachrichtung. Nichts hier laedt hoch oder aendert etwas (python3.12 -I).
+diese Pruefung gaebe es eine Zeit mit leerer Fachrichtung. Seit A 1.30.0 (Sammelliste 484) auch lernen_si (FISI). Nichts hier laedt hoch oder aendert etwas (python3.12 -I).
 
   pruefe_fachrichtungspakete.py pruefen
       fragt GitHub (gh api, Umgebung GITHUB_REPOSITORY und GH_TOKEN) nach vPlernen_<fr>.<stand>; rot mit FEHLER-Zeile.
@@ -22,7 +22,7 @@ WURZEL = os.path.dirname(os.path.dirname(HIER))
 _spec = importlib.util.spec_from_file_location("paket_release", os.path.join(WURZEL, "werkzeuge", "pakete", "paket_release.py"))
 paket_release = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(paket_release)
-KENNUNGEN = ("lernen_ae", "lernen_dpa", "lernen_dv")
+KENNUNGEN = ("lernen_si", "lernen_ae", "lernen_dpa", "lernen_dv")
 
 
 def _sha(pfad):
@@ -41,7 +41,7 @@ def funde(holen):
             continue
         release = holen(w["TAG"])
         if release is None:
-            ergebnis.append("%s ist nicht veroeffentlicht (zuerst die drei Fachrichtungs-Pakete, dann die App)" % w["TAG"])
+            ergebnis.append("%s ist nicht veroeffentlicht (zuerst die Fachrichtungs-Pakete, dann die App)" % w["TAG"])
             continue
         if release.get("draft") or release.get("prerelease"):
             ergebnis.append("%s ist noch Entwurf oder Vorab (die App saehe es nicht)" % w["TAG"])

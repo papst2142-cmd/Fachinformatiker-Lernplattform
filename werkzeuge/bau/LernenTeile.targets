@@ -19,7 +19,11 @@
     <LernenTeileQuelle>$(MSBuildThisFileDirectory)../../inhalte_csharp/lernen/</LernenTeileQuelle>
     <!-- Welle A 1.5.0 (Weisung P12-358, Sammelliste 386, Nico 1b): AE, DPA und DV nur als Fachrichtungs-Paket; ihre Eintraege
          werden beim Bauen zu Platzhaltern (die Quelle im Repo bleibt unveraendert und einzige Quelle der Pakete) -->
-    <LernenNurImPaket>ae;dpa;dv</LernenNurImPaket>
+    <LernenNurImPaket>ae;dpa;dv;si</LernenNurImPaket>
+    <!-- Welle A 1.30.0 (Sammelliste 484, Weisung P12-487, Nico alle a): auch FISI nur als Paket (lernen_si), dazu der FISI-Bestand
+         der bisherigen Inhalte (inhalte/): an seinen Stellen stehen im Programm Platzhalter, inhalte/ im Repo bleibt bytegleich -->
+    <BisherQuelle>$(MSBuildThisFileDirectory)../../inhalte/</BisherQuelle>
+    <BisherStellen>$(MSBuildThisFileDirectory)bisher_si_stellen.json</BisherStellen>
   </PropertyGroup>
 
   <!-- IntermediateOutputPath steht erst nach dem Projekt fest: Ziel darum in einem eigenen Ziel vorab setzen -->
@@ -49,7 +53,34 @@
     </ItemGroup>
   </Target>
 
+  <UsingTask TaskName="Lernplattform.Bau.BisherSchneidenBauen" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Quelle ParameterType="System.String" Required="true" />
+      <Stellen ParameterType="System.String" Required="true" />
+      <Ziel ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)LernenTeile.cs" />
+    </Task>
+  </UsingTask>
+
+  <Target Name="BisherSchneiden" BeforeTargets="BeforeBuild" DependsOnTargets="LernenTeileZielSetzen"
+          Inputs="@(BisherQuellen);$(BisherStellen);$(MSBuildThisFileDirectory)LernenTeile.cs"
+          Outputs="$(LernenTeileZiel)bisher/karteikarten.json;$(LernenTeileZiel)bisher/fachgespraech.json">
+    <Lernplattform.Bau.BisherSchneidenBauen Quelle="$(BisherQuelle)" Stellen="$(BisherStellen)" Ziel="$(LernenTeileZiel)bisher/" />
+  </Target>
+
+  <!-- die geschnittenen bisherigen Dateien ersetzen im Programm die ganzen (Name wie bisher inhalte/<datei>.json) -->
+  <Target Name="BisherEinbetten" AfterTargets="BisherSchneiden" BeforeTargets="BeforeBuild" DependsOnTargets="LernenTeileZielSetzen">
+    <ItemGroup>
+      <BisherDatei Include="$(LernenTeileZiel)bisher/*.json" />
+      <EmbeddedResource Include="@(BisherDatei)" LogicalName="inhalte/%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+      <FileWrites Include="@(BisherDatei)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
+    <BisherQuellen Include="$(MSBuildThisFileDirectory)../../inhalte/karteikarten.json;$(MSBuildThisFileDirectory)../../inhalte/quizfragen.json;$(MSBuildThisFileDirectory)../../inhalte/szenarien_ap2.json;$(MSBuildThisFileDirectory)../../inhalte/projektarbeiten.json;$(MSBuildThisFileDirectory)../../inhalte/fachgespraech.json" />
     <LernenTeileQuellen Include="$(MSBuildThisFileDirectory)../../inhalte_csharp/lernen/*.json" />
   </ItemGroup>
 </Project>

@@ -82,7 +82,15 @@ public sealed class DashboardSeite : UserControl
         // der Hinweis auf einen neuen Stand kommt dann nicht dazu (Befund doppelte Karte, Bild 1)
         if (Zustand.Aktuell.Fehlt(Zustand.Sicht))
         {
-            FehltKarte();
+            // Welle A 1.30.0 (Entwurf 484 Bild 7): noch keine Fachrichtung gewaehlt = Karte zum Waehlen statt „fehlt“
+            if (Zustand.FachrichtungOffen)
+            {
+                OffenKarte();
+            }
+            else
+            {
+                FehltKarte();
+            }
             return;
         }
         if (Programm.FachrichtungsPaketDienst.Hinweis() is { } neu)
@@ -160,6 +168,41 @@ public sealed class DashboardSeite : UserControl
                 {
                     await Dialog.Zeigen(PaketTexte.Format(PaketTexte.FrName, PaketTexte.Fr(fr)), grund, Dialog.Ok);
                 }
+            }
+        };
+        _liste.Children.Add(karte);
+    }
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Entwurf Bild 7, Nico 3a): „Überspringen“ = noch keine Fachrichtung gewaehlt. Karte mit Text
+    /// und Knopf „Fachrichtung wählen“; der Knopf oeffnet dieselbe Frage wie beim ersten Start (danach Bild 2). Nichts laedt von allein.
+    /// </summary>
+    private void OffenKarte()
+    {
+        var text = PaketTexte.FrOffen;
+        var waehlen = Schrift.Knopf(PaketTexte.FrWaehlen);
+        AutomationProperties.SetName(waehlen, PaketTexte.FrWaehlen + ": " + text);
+        var karte = Schrift.Karte(new StackPanel
+        {
+            Spacing = 6,
+            Children =
+            {
+                Schrift.Text(text, "Normal", FontWeight.SemiBold, "Pinsel.accent"),
+                new WrapPanel { Children = { waehlen } },
+            },
+        });
+        karte.Name = "FachrichtungOffen";
+        waehlen.Click += async (_, _) =>
+        {
+            waehlen.IsEnabled = false;
+            try
+            {
+                await AusbildungTeil.FrageAsync();
+                MainView.Zuletzt?.Neu();
+            }
+            finally
+            {
+                waehlen.IsEnabled = true;
             }
         };
         _liste.Children.Add(karte);

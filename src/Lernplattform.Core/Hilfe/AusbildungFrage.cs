@@ -27,6 +27,16 @@ public static class AusbildungFrage
     public const string GefragtSchluessel = "ausbildung_gefragt";
     public const string ZuletztSchluessel = "ausbildung_zuletzt";
 
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Nico P12-311 Frage 4a): „Überspringen“ heisst seitdem „noch keine Fachrichtung gewaehlt“
+    /// (Merker true): die App laedt kein Fachrichtungs-Paket und zeigt die Karte „Noch keine Fachrichtung gewählt …“. Wer in
+    /// einer aelteren Version uebersprungen hat, hat den Merker nicht (fuer ihn gilt FISI wie bisher). Schaltet sonst nichts.
+    /// </summary>
+    public const string OffenSchluessel = "ausbildung_offen";
+
+    /// <summary>Noch keine Fachrichtung gewaehlt (A 1.30.0): keine gespeichert und der Merker <see cref="OffenSchluessel"/> steht.</summary>
+    public static bool NochOffen(bool gewaehlt, JsonObject werte) => !gewaehlt && Einstellungen.PythonBool(werte[OffenSchluessel]);
+
     /// <summary>Abschnitt des Rahmenplans je Fachrichtung (B fuer FIAE, D fuer FIDP, E fuer FIDV), sonst null.</summary>
     public static string? Abschnitt(string? fachrichtung) => fachrichtung switch
     {
@@ -78,13 +88,21 @@ public static class AusbildungFrage
     /// <summary>Merker ausbildung_zuletzt setzen (nach Antwort, Wechsel in den Optionen oder Vergleich).</summary>
     public static void Merken(JsonObject werte, string fachrichtung) => werte[ZuletztSchluessel] = fachrichtung;
 
-    /// <summary>Frage beantwortet oder uebersprungen: Merker gefragt (Datum), bei einer Wahl auch zuletzt (kein zweiter Hinweis).</summary>
+    /// <summary>
+    /// Frage beantwortet oder uebersprungen: Merker gefragt (Datum), bei einer Wahl auch zuletzt (kein zweiter Hinweis); seit
+    /// A 1.30.0 beim Ueberspringen der Merker <see cref="OffenSchluessel"/>, bei einer Wahl faellt er weg.
+    /// </summary>
     public static void Beantwortet(JsonObject werte, string? fachrichtung, DateOnly heute)
     {
         werte[GefragtSchluessel] = Einrichten.Iso(heute);
         if (fachrichtung is not null)
         {
             Merken(werte, fachrichtung);
+            werte.Remove(OffenSchluessel);
+        }
+        else
+        {
+            werte[OffenSchluessel] = true;
         }
     }
 

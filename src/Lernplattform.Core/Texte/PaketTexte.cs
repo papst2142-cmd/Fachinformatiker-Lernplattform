@@ -85,6 +85,21 @@ public static class PaketTexte
     public const string FrFehltOhneNetz = "Für {0} fehlt das Fachrichtungs-Paket. Ohne Verbindung kann es gerade nicht geladen werden. Dein Lernstand bleibt.";
     public const string FrFehltSicht = "Für {0} fehlt das Fachrichtungs-Paket. Du siehst die gemeinsamen Inhalte. Dein Lernstand bleibt.";
 
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Entwurf P12-312/P12-313, Nico alle a, wortgleich): Rueckfrage direkt nach der Wahl der
+    /// Fachrichtung (Bild 2), Rueckfrage fuer bestehende FISI-Nutzer beim ersten Start nach dem Update (Bild 6) und Karte, solange
+    /// keine Fachrichtung gewaehlt ist (Bild 7).
+    /// </summary>
+    public const string FrNachWahlTitel = "Inhalte für {0} laden";
+    public const string FrNachWahlFrage = "Die Lerninhalte für {0} (Karteikarten, Quiz, AP2-Szenarien, Testprojekte, Fachgespräch und "
+        + "Prüfungssätze) kommen als eigenes Paket ({1} MB). Jetzt laden?";
+    public const string FrBestandTitel = "{0}-Inhalte laden";
+    public const string FrBestandFrage = "Die Inhalte für {0} kommen ab dieser Version als eigenes Paket ({1} MB). Bis du es lädst, ruhen "
+        + "sie. Dein Lernstand bleibt vollständig erhalten. Jetzt laden?";
+    public const string FrOffen = "Noch keine Fachrichtung gewählt. Du siehst die gemeinsamen Inhalte (AP1 und WiSo). Wählst du deine "
+        + "Fachrichtung, lädt die App nur ihre Inhalte.";
+    public const string FrWaehlen = "Fachrichtung wählen";
+
     /// <summary>Entfernen gesperrt, solange ein Pruefungssatz dieser Fachrichtung offen ist.</summary>
     public const string FrEntfernenGesperrt = "Du schreibst gerade einen {0}-Prüfungssatz. Erst beenden oder abbrechen.";
     public const string FrEntfernenFrage = "Das Fachrichtungs-Paket {0} wird vom Gerät entfernt. Danach gilt wieder der Stand, den die App mitbringt. Dein Lernstand bleibt.";

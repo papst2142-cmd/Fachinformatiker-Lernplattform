@@ -34,6 +34,86 @@ public sealed partial class Lerninhalte
 
     private Lerninhalte? _alle;
     private Lerninhalte? _bisher;
+
+    /// <summary>Welle A 1.30.0: die bisherigen Inhalte der App mit Platzhaltern, aus denen diese mit lernen_si gefuellt wurden.</summary>
+    private Lerninhalte? _roh;
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Lerninhalte,
+        System.Runtime.CompilerServices.ConditionalWeakTable<Core.Pakete.FachrichtungsInhalt, Lerninhalte>> Gefuellt = new();
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484, Weisung P12-487): die bisherigen Inhalte der App (FISI-Eintraege als Platzhalter) mit den
+    /// Eintraegen des Pakets lernen_si an genau diesen Stellen (gleiche Nummern); ohne dieses Paket die Inhalte der App selbst.
+    /// Je Paket wird nur einmal gefuellt. Ein Platzhalter ohne Eintrag im Paket bleibt (die Pruefung „nur angehaengt“ laesst
+    /// ein solches Paket nicht zu).
+    /// </summary>
+    public static Lerninhalte BisherMitPaket(Lerninhalte bisher, LernenOrdner ordner)
+    {
+        var roh = bisher._roh ?? bisher;
+        if (!ordner.Pakete.TryGetValue(Core.Pakete.FachrichtungsPaket.BisherFachrichtung, out var paket) || paket.Bisher.Count == 0)
+        {
+            return roh;
+        }
+        return Gefuellt.GetValue(roh, _ => new()).GetValue(paket, p => Fuellen(roh, p));
+    }
+
+    private static Lerninhalte Fuellen(Lerninhalte roh, Core.Pakete.FachrichtungsInhalt paket)
+    {
+        List<Lerninhalt> Liste(IReadOnlyList<Lerninhalt> liste, string name, InhaltArt art, int bis)
+        {
+            var ergebnis = liste.ToList();
+            if (!paket.Bisher.TryGetValue(name, out var eintraege))
+            {
+                return ergebnis;
+            }
+            foreach (var (stelle, eintrag) in eintraege)
+            {
+                if (stelle < bis && stelle < ergebnis.Count && ergebnis[stelle].ImPaket)
+                {
+                    ergebnis[stelle] = new Lerninhalt(art, stelle + 1, Umwandeln(JsonObject.Create(eintrag.Clone())!, name));
+                }
+            }
+            return ergebnis;
+        }
+        // Quizfragen: Datei mit den Eintraegen des Pakets, dann der Katalog wie beim Laden (erzeugte Fragen und Dubletten wie heute)
+        List<Lerninhalt> Quiz()
+        {
+            if (!paket.Bisher.TryGetValue("quizfragen", out var eintraege))
+            {
+                return [.. roh.Quizfragen];
+            }
+            if (roh.QuizDatei.Count != roh.AnzahlQuizfragenDatei)
+            {
+                throw new InvalidOperationException("Quizfragen der Datei fehlen (" + roh.QuizDatei.Count + " von " + roh.AnzahlQuizfragenDatei + ")");
+            }
+            var datei = roh.QuizDatei.ToList();
+            foreach (var (stelle, eintrag) in eintraege)
+            {
+                if (stelle < datei.Count && IstPlatzhalter(datei[stelle]))
+                {
+                    datei[stelle] = Umwandeln(JsonObject.Create(eintrag.Clone())!, "quizfragen");
+                }
+            }
+            return Fragenkatalog.Aufbauen(datei).Select((daten, i) => new Lerninhalt(InhaltArt.Quizfrage, i + 1, daten)).ToList();
+        }
+        return new Lerninhalte
+        {
+            Ordner = roh.Ordner,
+            Karteikarten = Liste(roh.Karteikarten, "karteikarten", InhaltArt.Karteikarte, int.MaxValue),
+            Quizfragen = Quiz(),
+            AnzahlQuizfragenDatei = roh.AnzahlQuizfragenDatei,
+            QuizDatei = roh.QuizDatei,
+            Ap2Szenarien = Liste(roh.Ap2Szenarien, "szenarien_ap2", InhaltArt.Ap2Szenario, int.MaxValue),
+            Ap1Szenarien = roh.Ap1Szenarien,
+            Testprojekte = Liste(roh.Testprojekte, "projektarbeiten", InhaltArt.Testprojekt, int.MaxValue),
+            Themen = roh.Themen,
+            ThemenReihenfolge = roh.ThemenReihenfolge,
+            ThemaNach = roh.ThemaNach,
+            Rahmenplan = roh.Rahmenplan,
+            RahmenplanZuordnung = roh.RahmenplanZuordnung,
+            _roh = roh,
+        };
+    }
     private readonly ConcurrentDictionary<string, IReadOnlyList<Lerninhalt>> _ap2Je = new(StringComparer.Ordinal);
 
     /// <summary>Fachrichtung dieser Sicht (si, ae, dpa, dv); null = alle Inhalte ohne Auswahl.</summary>
@@ -83,6 +163,8 @@ public sealed partial class Lerninhalte
         Lerninhalte? vorher)
     {
         var lernen = ordner.Lesen;
+        // Welle A 1.30.0 (Sammelliste 484): die FISI-Eintraege der bisherigen Inhalte kommen aus dem Paket lernen_si
+        bisher = BisherMitPaket(bisher, ordner);
         var geladen = fachrichtungen?.ToHashSet(StringComparer.Ordinal);
         var einteilung = vorher?.Einteilung ?? (lernen(EinteilungDatei) is { } e ? Einteilung.Laden(e) : Einteilung.Leer);
         if (vorher is null)
@@ -152,6 +234,7 @@ public sealed partial class Lerninhalte
             Karteikarten = [.. bisher.Karteikarten, .. neue[InhaltArt.Karteikarte]],
             Quizfragen = [.. bisher.Quizfragen, .. neue[InhaltArt.Quizfrage]],
             AnzahlQuizfragenDatei = bisher.AnzahlQuizfragenDatei,
+            QuizDatei = bisher.QuizDatei,
             Ap2Szenarien = [.. bisher.Ap2Szenarien, .. neue[InhaltArt.Ap2Szenario]],
             Ap1Szenarien = bisher.Ap1Szenarien,
             Testprojekte = [.. bisher.Testprojekte, .. neue[InhaltArt.Testprojekt]],
@@ -466,7 +549,7 @@ public sealed partial class Lerninhalte
     /// Phase 10 W1: ist die Fachrichtung noch nicht geladen (Pruefung von vor einem Wechsel), wird sie hier nachgeladen.
     /// </summary>
     public IReadOnlyList<Lerninhalt> Ap2SzenarienFuer(string fachrichtung) =>
-        Alle._ap2Je.GetOrAdd(fachrichtung, fr => MitFachrichtung(fr).Ap2Szenarien.Where(e => e.Zugehoerigkeit == fr).ToList());
+        Alle._ap2Je.GetOrAdd(fachrichtung, fr => MitFachrichtung(fr).Ap2Szenarien.Where(e => e.Zugehoerigkeit == fr && !e.ImPaket).ToList());
 
     /// <summary>
     /// Rahmenplan der Sicht FIAE, FIDP oder FIDV: Kopie des bisherigen Plans, dazu die Lernfelder der
@@ -846,13 +929,46 @@ public sealed class LernenOrdner
     public LernenOrdner MitPaketen(IEnumerable<Core.Pakete.FachrichtungsInhalt> pakete) => new(Lesen, _dokumente, _teileLesen, _index)
     {
         Pakete = pakete.ToDictionary(p => p.Fachrichtung, StringComparer.Ordinal),
+        BisherLesen = BisherLesen,
     };
+
+    /// <summary>
+    /// Welle A 1.30.0 (Sammelliste 484): die bisherigen Lern-Dateien der App (inhalte/, Name ohne ".json"; null = gibt es nicht)
+    /// mit den Platzhaltern der FISI-Eintraege; gebraucht fuer „nur angehaengt“ des Pakets lernen_si. null = ohne bisherige Dateien.
+    /// </summary>
+    public Func<string, byte[]?>? BisherLesen { get; init; }
+
+    /// <summary>
+    /// Welle A 1.30.0: Eintraege einer bisherigen Datei der App (bei fachgespraech die Liste "fragen"); leer ohne Datei. Ein
+    /// falscher Aufbau wirft wie beim Laden.
+    /// </summary>
+    public IReadOnlyList<JsonElement> EingebautBisher(string name)
+    {
+        var dokument = _dokumente.GetOrAdd("inhalte/" + name, _ => new Lazy<JsonDocument?>(() => BisherLesen?.Invoke(name) is { } datei
+            ? Diagnose.LadeTeile.Json(() => JsonDocument.Parse(datei)) : null)).Value;
+        if (dokument is null)
+        {
+            return [];
+        }
+        var wurzel = dokument.RootElement;
+        var liste = name == Lerninhalte.FachgespraechDatei
+            ? wurzel.ValueKind == JsonValueKind.Object && wurzel.TryGetProperty("fragen", out var f) ? f : default
+            : wurzel;
+        if (liste.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("inhalte/" + name + ".json: keine Liste");
+        }
+        return liste.EnumerateArray().ToList();
+    }
 
     private readonly ConcurrentDictionary<string, bool> _platzhalter = new(StringComparer.Ordinal);
 
     /// <summary>Traegt die App fuer <paramref name="fachrichtung"/> Platzhalter (Inhalte nur im Paket, Vorbereitung 386)?</summary>
     public bool HatPlatzhalter(string fachrichtung) => _platzhalter.GetOrAdd(fachrichtung, fr =>
-        Core.Pakete.FachrichtungsPaket.Listen.Any(name => Platzhalter(name, fr)));
+        Core.Pakete.FachrichtungsPaket.Listen.Any(name => Platzhalter(name, fr))
+        // Welle A 1.30.0: FISI auch an den Platzhaltern der bisherigen Dateien (inhalte/)
+        || (fr == Core.Pakete.FachrichtungsPaket.BisherFachrichtung && Core.Pakete.FachrichtungsPaket.BisherListen.Any(name =>
+            EingebautBisher(name).Any(e => Core.Pakete.FachrichtungsPaket.IstPlatzhalter(e) && Core.Pakete.FachrichtungsPaket.FachrichtungVon(e) == fr))));
 
     private bool Platzhalter(string name, string fr) => _index.Value is { } index && index.Kennt(name)
         ? index.Platzhalter(name, fr)

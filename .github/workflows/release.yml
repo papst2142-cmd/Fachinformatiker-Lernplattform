@@ -115,7 +115,8 @@ jobs:
         run: bash werkzeuge/release/pruefe_tag.sh fehlt "$TAG"
       # Welle A 1.5.0 (Weisung P12-358, Nico Zusatz a): die App bringt AE, DPA und DV nicht mehr selbst mit; ohne die drei
       # veroeffentlichten Fachrichtungs-Pakete (gleich den Testdateien dieses Commits) kein Release der App
-      - name: Fachrichtungs-Pakete veroeffentlicht (vPlernen_ae, vPlernen_dpa, vPlernen_dv)
+      # Welle A 1.30.0 (Sammelliste 484): dazu FISI (vPlernen_si)
+      - name: Fachrichtungs-Pakete veroeffentlicht (vPlernen_si, vPlernen_ae, vPlernen_dpa, vPlernen_dv)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

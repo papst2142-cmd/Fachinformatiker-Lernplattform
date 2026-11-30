@@ -37,6 +37,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// Seit A 1.20.0 FIAE Stand 5 (Schreibtischtest-Fassung ae_b2_09, Saetze Format 6, braucht A 1.20.0).
     /// Seit A 1.24.0 FIDP Stand 3 (60 Karten, 80 Quizfragen, 20 AP2-Szenarien angehaengt, braucht A 1.24.0),
     /// seit A 1.25.0 FIDV Stand 3 (ebenso, braucht A 1.25.0), seit A 1.26.0 FIAE Stand 6 (ebenso, braucht A 1.26.0).
+    /// Seit A 1.30.0 FISI Stand 1 (die FISI-Inhalte aus inhalte_csharp und die Stellen aus inhalte/, braucht A 1.30.0).
     /// Die Dateien lernen_ae_1 bis lernen_ae_5, lernen_dpa_1, lernen_dpa_2, lernen_dv_1 und lernen_dv_2 bleiben als echte Testdateien liegen.
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
@@ -44,6 +45,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         "ae" => (6, "A 1.26.0"),
         "dpa" => (3, "A 1.24.0"),
         "dv" => (3, "A 1.25.0"),
+        "si" => (1, "A 1.30.0"),
         _ => (2, "A 1.18.0"),
     };
 
@@ -240,11 +242,11 @@ public sealed class FachrichtungsPaketTests : IDisposable
     [Fact]
     public void A1_ArtUndKennung_GehoerenZusammen_Gegenprobe()
     {
-        // Kennung lernen_* nur mit Art lernen, Art lernen nur mit lernen_ae/dpa/dv
+        // Kennung lernen_* nur mit Art lernen, Art lernen nur mit lernen_si/ae/dpa/dv (FISI seit A 1.30.0)
         var d = Schnitt("dpa");
         var kopf = JsonNode.Parse(d[Paket.KopfDatei])!.AsObject();
         Assert.True(Pruefen(d).Gut, Pruefen(d).Grund);
-        foreach (var (art, kennung) in new[] { ("stadt", "lernen_dpa"), ("lernen", "lernen_si"), ("lernen", "probe_lernen"), ("lernen", "lernen_xx") })
+        foreach (var (art, kennung) in new[] { ("stadt", "lernen_dpa"), ("stadt", "lernen_si"), ("lernen", "probe_lernen"), ("lernen", "lernen_xx") })
         {
             var k = (JsonObject)kopf.DeepClone();
             k["art"] = art;
@@ -459,7 +461,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         Directory.CreateDirectory(quelle);
         var v = new PaketVerwaltung(new PaketAblage(Path.Combine(_tmp, "daten5"), RepoOrdner.Value), () => new OrdnerQuelle(quelle), App);
         var zeilen = v.Zeilen();
-        Assert.Equal(["Fachrichtungs-Paket FIAE", "Fachrichtungs-Paket FIDP", "Fachrichtungs-Paket FIDV"], zeilen.Select(z => z.Name));
+        Assert.Equal(["Fachrichtungs-Paket FIAE", "Fachrichtungs-Paket FIDP", "Fachrichtungs-Paket FIDV", "Fachrichtungs-Paket FISI"], zeilen.Select(z => z.Name));
         Assert.All(zeilen, z => Assert.Equal((PaketZustand.Geladen, PaketTexte.ZustandEingebaut, 0), (z.Zustand, z.ZustandText, z.Knoepfe.Count)));
         Assert.All(zeilen, z => Assert.False(z.ImFahrplan));
         Assert.Empty(v.NeueFachrichtungsStaende());
@@ -493,7 +495,8 @@ public sealed class FachrichtungsPaketTests : IDisposable
         Assert.Null(FachrichtungsPaket.EntfernenSperre("lernen_ae", "alle_ap1_01"));
         Assert.Null(FachrichtungsPaket.EntfernenSperre("probe_klein", "ae_b1_02"));
         Assert.Equal(PaketTexte.Format(PaketTexte.FrSatzFehlt, "FIDV"), FachrichtungsPaket.SatzFehltText("dv_b2_05"));
-        Assert.Null(FachrichtungsPaket.SatzFehltText("si_b2_05"));
+        Assert.Equal(PaketTexte.Format(PaketTexte.FrSatzFehlt, "FISI"), FachrichtungsPaket.SatzFehltText("si_b2_05"));
+        Assert.Null(FachrichtungsPaket.SatzFehltText("alle_ap1_01"));
         // die Sperre greift in der Verwaltung: Entfernen tut nichts
         var v = new PaketVerwaltung(new PaketAblage(Path.Combine(_tmp, "daten8"), RepoOrdner.Value), () => new OrdnerQuelle(_tmp), App)
         {
@@ -661,9 +664,9 @@ public sealed class FachrichtungsPaketTests : IDisposable
     public void A6_BauDerApp_SchneidetAeDpaDv_PlatzhalterHaltenJedeStelle()
     {
         var targets = File.ReadAllText(Path.Combine(Pfade.Wurzel, "werkzeuge", "bau", "LernenTeile.targets"));
-        Assert.Contains("<LernenNurImPaket>ae;dpa;dv</LernenNurImPaket>", targets, StringComparison.Ordinal);
+        Assert.Contains("<LernenNurImPaket>ae;dpa;dv;si</LernenNurImPaket>", targets, StringComparison.Ordinal);
         Assert.Contains("NurImPaket=\"$(LernenNurImPaket)\"", targets, StringComparison.Ordinal);
-        Assert.Equal(Geschnitten, LernenTeiler.NurImPaket);
+        Assert.Equal([.. Geschnitten, "si"], LernenTeiler.NurImPaket);
         var csproj = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Lernplattform.App.csproj"));
         var ausgenommen = System.Text.RegularExpressions.Regex.Match(csproj, @"lernen\\\*\.json"" Exclude=""([^""]*)""").Groups[1].Value
             .Split(';').Select(d => d[(d.LastIndexOf('\\') + 1)..^".json".Length]).Order(StringComparer.Ordinal).ToArray();

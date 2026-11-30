@@ -375,7 +375,7 @@ public partial class MainView : UserControl
     }
 
     /// <summary>Optionen (Name, Rahmenplan, Fachrichtung) und Dashboard (Begruessung) neu zeigen.</summary>
-    private void Neu()
+    public void Neu()
     {
         SichtPruefen();
         if (_seiten.TryGetValue(Seiten.Optionen, out var optionen))
@@ -395,6 +395,7 @@ public partial class MainView : UserControl
     /// </summary>
     public bool SichtPruefen()
     {
+        Programm.Zustand.OffenNeu();
         string fachrichtung;
         try
         {
@@ -405,7 +406,9 @@ public partial class MainView : UserControl
             Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
             return false;
         }
-        return SichtAnwenden(fachrichtung);
+        var neu = SichtAnwenden(fachrichtung);
+        Programm.FachrichtungsPaketDienst.NachWahlVergessen();
+        return neu;
     }
 
     /// <summary>Sicht auf <paramref name="fachrichtung"/> stellen (ohne zu speichern, auch fuer den Start-Test); false = schon so.</summary>
@@ -417,7 +420,9 @@ public partial class MainView : UserControl
         }
         SeitenNeu();
         // Welle A 0.91.0 (Weisung P12-300 Punkt 4): fehlen der Fachrichtung alle Inhalte, die Rueckfrage zum Laden
-        if (Programm.Zustand.Aktuell.Fehlt(fachrichtung))
+        // Welle A 1.30.0: nicht, solange noch keine Fachrichtung gewaehlt ist (Karte Bild 7) oder direkt nach der Rueckfrage zur Wahl
+        if (Programm.Zustand.Aktuell.Fehlt(fachrichtung) && !Programm.Zustand.FachrichtungOffen
+            && !Programm.FachrichtungsPaketDienst.NachWahlGefragt(fachrichtung))
         {
             Dispatcher.UIThread.Post(async () => await Programm.FachrichtungsPaketDienst.FehltAsync(fachrichtung));
         }

@@ -16,13 +16,13 @@ Dateien des Inhalts, keine Unterordner).
       baut <zielordner>/<kennung>_<stand>.fipaket und gibt den Pfad aus.
   python3 -I werkzeuge/pakete/paket_bauen.py selbsttest [pakete]
       baut jedes Paket zweimal (gleiche Bytes), prueft Kopf, Pruefsummen und Reihenfolge, dazu Gegenproben; seit A 0.91.0
-      auch die drei Fachrichtungs-Pakete aus inhalte_csharp/lernen (Schnitt, Rueckbau, echte Testdatei, Gegenproben).
+      auch die Fachrichtungs-Pakete aus inhalte_csharp/lernen (seit A 1.30.0 dazu lernen_si mit den FISI-Stellen aus inhalte/, Abschnitt bisher) (Schnitt, Rueckbau, echte Testdatei, Gegenproben).
 
 Welle A 0.91.0 (Weisung P12-300, Kurzplan P12-180, Nico 2c 5a): Fachrichtungs-Pakete (Art lernen, Kennung lernen_<fr>).
 Eine Quelle: das Werkzeug schneidet das Paket aus inhalte_csharp/lernen/ im Repo, immer gleich (gleiche Bytes bei gleichem
 Inhalt). Jeder Eintrag traegt seine feste Stelle in der ganzen Datei (der Lernstand merkt sich Szenarien und Testprojekte
 ueber diese Stelle).
-  python3 -I werkzeuge/pakete/paket_bauen.py lernen <ae|dpa|dv> <zielordner> --stand <n> --braucht-app "A 0.91.0" [--repo .]
+  python3 -I werkzeuge/pakete/paket_bauen.py lernen <si|ae|dpa|dv> <zielordner> --stand <n> --braucht-app "A 0.91.0" [--repo .]
       baut <zielordner>/lernen_<fr>_<stand>.fipaket und gibt den Pfad aus.
 """
 import argparse
@@ -36,7 +36,12 @@ import tempfile
 import zipfile
 
 KOPF_FELDER = {"art", "braucht_app", "format", "kennung", "name", "stand", "text"}
-FACHRICHTUNGEN = ("ae", "dpa", "dv")
+# Welle A 1.30.0 (Sammelliste 484, Weisung P12-487, Nico alle a): auch FISI nur als Paket (lernen_si); es bringt dazu den
+# FISI-Bestand der bisherigen Inhalte (inhalte/) im Abschnitt "bisher" mit (Stellen aus werkzeuge/bau/bisher_si_stellen.json)
+FACHRICHTUNGEN = ("si", "ae", "dpa", "dv")
+BISHER_FR = "si"
+BISHER_LISTEN = ("karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", "fachgespraech")
+BISHER_STELLEN = os.path.join("werkzeuge", "bau", "bisher_si_stellen.json")
 LERNEN_LISTEN = ("karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", "fachgespraech")
 LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
 # echte Testdateien der App (Stand 1, je Fachrichtung); nach jeder Inhalte-Aenderung einer Fachrichtung neu bauen
@@ -53,7 +58,8 @@ LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
 # (erst diese App traegt die Platzhalter der neuen Stellen).
 # A 1.25.0 (Weisung P12-477): FIDV Stand 3 ebenso (60/80/20 angehaengt), braucht A 1.25.0.
 # A 1.26.0 (Weisung P12-479): FIAE Stand 6 ebenso (60/80/20 angehaengt), braucht A 1.26.0.
-LERNEN_TESTDATEIEN = {"ae": (6, "A 1.26.0"), "dpa": (3, "A 1.24.0"), "dv": (3, "A 1.25.0")}
+# A 1.30.0 (Weisung P12-487): FISI Stand 1 braucht A 1.30.0 (erst diese App traegt die Platzhalter der FISI-Eintraege).
+LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (6, "A 1.26.0"), "dpa": (3, "A 1.24.0"), "dv": (3, "A 1.25.0")}
 
 
 def lernen_testdatei(fr):
@@ -144,10 +150,21 @@ def _liste(repo, name):
     return daten["fragen"] if name == "fachgespraech" else daten
 
 
+def _bisher_liste(repo, name):
+    with open(os.path.join(repo, "inhalte", name + ".json"), encoding="utf-8") as f:
+        daten = json.load(f)
+    return daten["fragen"] if name == "fachgespraech" else daten
+
+
+def _bisher_stellen(repo):
+    with open(os.path.join(repo, BISHER_STELLEN), encoding="utf-8") as f:
+        return {n: v for n, v in json.load(f).items() if n in BISHER_LISTEN}
+
+
 def lernen_schnitt(repo, fr):
     """(lernen.json, pruefungssaetze.json) als Bytes: alle Eintraege mit fachrichtung == fr und ihrer Stelle."""
     if fr not in FACHRICHTUNGEN:
-        raise ValueError("Fachrichtung nur ae, dpa oder dv: " + str(fr))
+        raise ValueError("Fachrichtung nur si, ae, dpa oder dv: " + str(fr))
     listen = {}
     for name in LERNEN_LISTEN:
         eintraege = [{"stelle": i, "eintrag": e} for i, e in enumerate(_liste(repo, name))
@@ -158,6 +175,14 @@ def lernen_schnitt(repo, fr):
     ausschluss = [a for a in _ausschluss(repo)
                   if a["stelle"] in stellen.get(a["datei"], {}) and stellen[a["datei"]][a["stelle"]].get("q") == a["q"]]
     lernen = {"format": 1, "fachrichtung": fr, "listen": listen}
+    if fr == BISHER_FR:
+        # A 1.30.0: die FISI-Eintraege aus inhalte/ unveraendert (wie in der Datei) mit ihrer Stelle
+        stellen_bisher = _bisher_stellen(repo)
+        bisher = {}
+        for name in BISHER_LISTEN:
+            liste = _bisher_liste(repo, name)
+            bisher[name] = [{"stelle": i, "eintrag": liste[i]} for i in stellen_bisher[name]]
+        lernen["bisher"] = bisher
     saetze_quelle = _laden(repo, "pruefungssaetze")
     # A 0.94.0 (Weisung P12-304): ersetzte Pruefungssaetze dieser Fachrichtung (Stelle und Kennung) kommen mit
     satz_stellen = {i: s for i, s in enumerate(saetze_quelle["saetze"]) if isinstance(s, dict) and s.get("fachrichtung") == fr}
@@ -199,6 +224,21 @@ def lernen_rueckbau(repo, fr, lernen, saetze):
     """Funde, wenn App-Dateien mit Platzhaltern + Paket nicht genau die Dateien im Repo ergeben."""
     funde = []
     paket = json.loads(lernen)
+    if fr == BISHER_FR:
+        # A 1.30.0: App (Platzhalter an den FISI-Stellen von inhalte/) + Abschnitt "bisher" = inhalte/ im Repo
+        stellen_bisher = _bisher_stellen(repo)
+        for name in BISHER_LISTEN:
+            original = _bisher_liste(repo, name)
+            rueck = [{"fachrichtung": fr, "im_paket": True} if i in set(stellen_bisher[name]) else e for i, e in enumerate(original)]
+            for e in paket.get("bisher", {}).get(name, []):
+                if e["stelle"] >= len(rueck) or rueck[e["stelle"]] != {"fachrichtung": fr, "im_paket": True}:
+                    funde.append("%s bisher %s: Stelle %d passt nicht" % (fr, name, e["stelle"]))
+                    continue
+                rueck[e["stelle"]] = e["eintrag"]
+            if rueck != original:
+                funde.append("%s bisher %s: Rueckbau ungleich" % (fr, name))
+    elif "bisher" in paket:
+        funde.append(fr + ": Abschnitt bisher nur bei " + BISHER_FR)
     for name in LERNEN_LISTEN:
         original = _liste(repo, name)
         rueck = [{"fachrichtung": fr, "im_paket": True} if isinstance(e, dict) and e.get("fachrichtung") == fr else e for e in original]
@@ -249,14 +289,17 @@ def lernen_selbsttest(repo):
             paket = json.loads(lernen)
             zahlen = {n: len(paket["listen"].get(n, [])) for n in LERNEN_LISTEN}
             erwartet = {n: sum(1 for e in _liste(repo, n) if isinstance(e, dict) and e.get("fachrichtung") == fr) for n in LERNEN_LISTEN}
-            if zahlen != erwartet or not all(zahlen[n] for n in LERNEN_LISTEN):
+            # A 1.30.0: FISI hat in inhalte_csharp/lernen keine AP2-Szenarien, Testprojekte und Fachgespraech-Fragen (die kommen im
+            # Abschnitt "bisher"); jede Liste muss dann dort Eintraege haben
+            bisher = paket.get("bisher", {})
+            if zahlen != erwartet or not all(zahlen[n] or (fr == BISHER_FR and bisher.get(n)) for n in LERNEN_LISTEN):
                 funde.append("lernen_%s: Zahlen %s statt %s" % (fr, zahlen, erwartet))
             if any(e["eintrag"].get("fachrichtung") != fr for n in LERNEN_LISTEN for e in paket["listen"].get(n, [])):
                 funde.append("lernen_" + fr + ": fremder Eintrag im Paket")
             funde.extend(lernen_rueckbau(repo, fr, lernen, saetze))
             # Gegenprobe: eine verschobene Stelle faellt im Rueckbau auf
             verschoben = json.loads(lernen)
-            verschoben["listen"]["szenarien_ap2"][0]["stelle"] += 1
+            (verschoben["bisher"] if fr == BISHER_FR else verschoben["listen"])["szenarien_ap2"][0]["stelle"] += 1
             if not lernen_rueckbau(repo, fr, _json(verschoben), saetze):
                 funde.append("lernen_" + fr + ": Gegenprobe (Stelle verschoben) nicht erkannt")
             # Gegenprobe: ein anderer Text faellt auf
@@ -293,10 +336,22 @@ def lernen_selbsttest(repo):
             if _satz_format(4, eigene) != soll:
                 funde.append("Satz-Format %s statt %d" % (_satz_format(4, eigene), soll))
         try:
-            lernen_schnitt(repo, "si")
-            funde.append("Gegenprobe Fachrichtung si: nicht abgelehnt")
+            lernen_schnitt(repo, "xx")
+            funde.append("Gegenprobe Fachrichtung xx: nicht abgelehnt")
         except ValueError:
             pass
+        # A 1.30.0: die Stellen-Datei ist gleich der Rechnung aus einteilung_bisher.json
+        sys.path.insert(0, os.path.join(repo, "werkzeuge", "inhalte"))
+        import bisher_si
+        with open(os.path.join(repo, BISHER_STELLEN), "rb") as f:
+            if f.read() != bisher_si.rechnen(repo):
+                funde.append(BISHER_STELLEN + " ist nicht gleich der Rechnung (bisher_si.py schreiben)")
+        # Gegenprobe: bisher-Abschnitt mit einem geaenderten FISI-Eintrag faellt im Rueckbau auf
+        l_si, s_si = lernen_schnitt(repo, BISHER_FR)
+        anders = json.loads(l_si)
+        anders["bisher"]["projektarbeiten"][0]["eintrag"]["title"] += " "
+        if not lernen_rueckbau(repo, BISHER_FR, _json(anders), s_si):
+            funde.append("lernen_si: Gegenprobe (bisheriger Eintrag geaendert) nicht erkannt")
     return funde
 
 
