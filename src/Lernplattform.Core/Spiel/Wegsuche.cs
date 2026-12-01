@@ -192,7 +192,10 @@ public sealed class Wegsuche
     }
 
     /// <summary>Geht die gerade Strecke a -> b nur ueber freie Zellen? (_line_free)</summary>
-    public bool StreckeFrei((double X, double Y) a, (double X, double Y) b)
+    public bool StreckeFrei((double X, double Y) a, (double X, double Y) b) => StreckeFrei(a, b, true);
+
+    /// <summary>Wie <see cref="StreckeFrei((double X, double Y), (double X, double Y))"/>; <paramref name="mitPfosten"/> = false prueft ohne die Pfosten.</summary>
+    private bool StreckeFrei((double X, double Y) a, (double X, double Y) b, bool mitPfosten)
     {
         var schritte = (int)(Math.Max(Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y)) / (Schritt / 3.0)) + 1;
         for (var i = 0; i <= schritte; i++)
@@ -209,7 +212,8 @@ public sealed class Wegsuche
             for (var i = 0; i <= proben; i++)
             {
                 var t = i / (double)proben;
-                if (FeinGesperrt(a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t)))
+                double x = a.X + ((b.X - a.X) * t), y = a.Y + ((b.Y - a.Y) * t);
+                if (_feinGesperrt?.Invoke(x, y) == true || (mitPfosten && ImPfosten(x, y)))
                 {
                     return false;
                 }
@@ -545,7 +549,78 @@ public sealed class Wegsuche
             glatt.Add(punkte[weiter]);
             index = weiter;
         }
+        if (_pfosten.Length > 0 && punkte.Count > 0)
+        {
+            Nachziehen(punkte[0], glatt);
+        }
         return glatt;
+    }
+
+    /// <summary>
+    /// Welle A 1.38.0 (Sammelliste 497): ein Zwischenpunkt, den es nur wegen eines Pfostens gibt (ohne Pfosten waere die gerade
+    /// Strecke vom Punkt davor zum Punkt danach frei), liegt auf der Mitte einer Zelle und damit oft weit neben dem Pfosten; die
+    /// Figur macht dort einen Haken. Der Punkt wird darum zu einer Stelle knapp neben dem Pfosten (Radius plus ein feiner Schritt,
+    /// auf seiner Seite der Strecke) hin gezogen, so weit beide Teilstrecken frei bleiben (Halbieren, 16 Schritte): die Figur geht
+    /// knapp am Pfosten vorbei. Andere Zwischenpunkte bleiben, wie sie sind.
+    /// </summary>
+    private void Nachziehen((double X, double Y) anfang, List<(double X, double Y)> glatt)
+    {
+        for (var i = 0; i < glatt.Count - 1; i++)
+        {
+            var a = i == 0 ? anfang : glatt[i - 1];
+            var b = glatt[i + 1];
+            var p = glatt[i];
+            if (StreckeFrei(a, b) || !StreckeFrei(a, b, false))
+            {
+                continue;
+            }
+            double dx = b.X - a.X, dy = b.Y - a.Y, laenge2 = (dx * dx) + (dy * dy);
+            if (laenge2 < 1e-12)
+            {
+                continue;
+            }
+            // Ziel des Ziehens: knapp neben dem Pfosten, der der geraden Strecke am naechsten liegt, auf der Seite des Punkts
+            var seite = Math.Sign((dx * (p.Y - a.Y)) - (dy * (p.X - a.X)));
+            (double X, double Y)? q = null;
+            var bester = double.MaxValue;
+            foreach (var (px, py, r) in _pfosten)
+            {
+                var t = Math.Clamp((((px - a.X) * dx) + ((py - a.Y) * dy)) / laenge2, 0, 1);
+                double fx = a.X + (dx * t), fy = a.Y + (dy * t);
+                var abstand = Math.Sqrt(((px - fx) * (px - fx)) + ((py - fy) * (py - fy)));
+                if (abstand >= r || abstand >= bester)
+                {
+                    continue;
+                }
+                bester = abstand;
+                var laenge = Math.Sqrt(laenge2);
+                double nx = -dy / laenge * seite, ny = dx / laenge * seite;
+                // Fusspunkt des Pfostens auf der Strecke, um Radius plus einen feinen Schritt zur Seite des Punkts geschoben
+                var weg = r + FeinSchritt;
+                var quer = ((px - fx) * nx) + ((py - fy) * ny);
+                q = (fx + (nx * (quer + weg)), fy + (ny * (quer + weg)));
+            }
+            if (q is not { } ziel)
+            {
+                continue;
+            }
+            var qq = ziel;
+            double gut = 0, schlecht = 1;
+            for (var schritt = 0; schritt < 16; schritt++)
+            {
+                var mitte = (gut + schlecht) / 2;
+                var neu = (p.X + ((qq.X - p.X) * mitte), p.Y + ((qq.Y - p.Y) * mitte));
+                if (KannStehen(neu.Item1, neu.Item2) && StreckeFrei(a, neu) && StreckeFrei(neu, b))
+                {
+                    gut = mitte;
+                }
+                else
+                {
+                    schlecht = mitte;
+                }
+            }
+            glatt[i] = (p.X + ((qq.X - p.X) * gut), p.Y + ((qq.Y - p.Y) * gut));
+        }
     }
 
     /// <summary>Laenge eines Wegs ab <paramref name="start"/> in Karteneinheiten.</summary>
