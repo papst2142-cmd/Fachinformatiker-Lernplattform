@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.38.0
+Die Spielfigur geht nicht mehr durch Laternen und Bäume, im Möbelhaus gibt es zu jedem Fest eigene Dekoration für die Wohnung, und wer Anwendungsentwicklung (FIAE) lernt, bekommt im Spiel die eigenen Aufträge.
+
+- Die Figur bleibt an jeder Straßenlaterne, an jedem Baum vor den Häusern und an jedem Parkbaum stehen, beim Gehen mit Tasten oder Stick genauso wie auf einem angetippten Weg. Angetippte Wege führen um Mast und Stamm herum; jedes Ziel, das vorher erreichbar war, bleibt erreichbar.
+- Im Möbelhaus steht während eines Festes oben eine eigene Karte „Fest-Deko“: zu Weihnachten zum Beispiel Weihnachtsbaum, Geschenk, Lebkuchenhaus, Spielzeug-Zug, Schneemann und Laterne, zu Silvester eine Neujahrsglocke, zu Ostern Osterhase, Küken und Riesen-Osterei, zu Halloween Gruselbaum, Kürbis-Laterne und Totenkopf-Kerze. Die Fest-Deko gibt es auch im Online-Shop am PC, aber nur während ihres Festes.
+- Gekaufte Fest-Deko stellst du in der Wohnung auf wie jedes Möbel. Sie bleibt auch nach dem Fest stehen, bis du sie einpackst, und lässt sich wie alle Möbel zum halben Preis zurückverkaufen.
+- Mit der Fachrichtung Anwendungsentwicklung (FIAE) und dem FIAE-Paket kommen dessen Aufträge, Aufgaben und Zwischenfälle jetzt ins Spiel.
+- In der Bank steht der Weihnachtsbaum wieder an seinem früheren Platz.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.37.0
 Der Block „Gerät und Hardware“ im Problembericht ist jetzt auch am PC vollständig, und ein Android-Tablet heißt im Bericht „Tablet“ statt „Handy“.
 
