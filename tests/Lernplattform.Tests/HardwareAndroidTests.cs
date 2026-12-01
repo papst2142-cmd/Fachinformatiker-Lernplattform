@@ -72,6 +72,21 @@ public class HardwareAndroidTests
         Assert.Null(Hardware.TaktText([null, null]));
     }
 
+    /// <summary>
+    /// Sammelliste 489 (Lauf 1380): der Emulator meldet einen winzigen Takt, der Block zeigte „2× 0,0 GHz“. Werte unter 0,1 GHz
+    /// zaehlen als unbekannt; Gegenprobe: genau 0,1 GHz und echte Werte bleiben.
+    /// </summary>
+    [Fact]
+    public void Sammelliste489_TaktUnter0_1GHz_Unbekannt_MitGegenprobe()
+    {
+        Assert.Null(Hardware.TaktText([1_000, 1]));
+        Assert.Null(Hardware.TaktText([99_999, null]));
+        Assert.Equal("1× 3,1 GHz, 1× unbekannt", Hardware.TaktText([3_100_000, 50_000]));
+        // Gegenprobe: an der Grenze und darueber ein echter Wert
+        Assert.Equal("1× 0,1 GHz", Hardware.TaktText([100_000]));
+        Assert.Equal("2× 2,3 GHz", Hardware.TaktText([2_300_000, 2_300_000]));
+    }
+
     [Fact]
     public void Punkt2_Prozessorzeile_MitTakt()
     {

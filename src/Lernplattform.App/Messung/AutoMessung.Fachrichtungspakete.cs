@@ -14,7 +14,7 @@ namespace Lernplattform.Messung;
 
 /// <summary>
 /// Welle A 0.91.0 (Weisung P12-300 Punkte 1, 3, 5, 6; Nico 3a 4a): Fachrichtungs-Pakete im Start-Test mit der Testquelle und den
-/// echten Testdateien <c>lernen_ae_6</c> (A 1.26.0), <c>lernen_dpa_3</c> (A 1.24.0), <c>lernen_dv_3</c> (A 1.25.0, je neue Pruefungsaufgaben; vorher <c>lernen_ae_5</c> bis <c>lernen_ae_1</c>, <c>lernen_dpa_1</c>, <c>lernen_dpa_2</c>, <c>lernen_dv_1</c>, <c>lernen_dv_2</c>). Seit A 1.5.0 (Weisung P12-358) bringt die App
+/// echten Testdateien <c>lernen_ae_7</c> (A 1.34.0, mit dem Abschnitt spiel; Weisung P12-510), <c>lernen_dpa_3</c> (A 1.24.0), <c>lernen_dv_3</c> (A 1.25.0, je neue Pruefungsaufgaben; vorher <c>lernen_ae_6</c> bis <c>lernen_ae_1</c>, <c>lernen_dpa_1</c>, <c>lernen_dpa_2</c>, <c>lernen_dv_1</c>, <c>lernen_dv_2</c>). Seit A 1.5.0 (Weisung P12-358) bringt die App
 /// FIAE, FIDP und FIDV nicht mehr mit: je Fachrichtung Sperre beim offenen Pruefungssatz, Entfernen (danach fehlen die Inhalte, auf der
 /// Startseite genau eine Karte mit „Laden“), der Messpunkt „Fachrichtungs-Paket einsetzen &lt;FR&gt;“ (Pruefen bis die
 /// Sicht steht, ohne Download, einmalig und streng 400 ms), danach dieselben Inhalte wie vorher (das Paket ist der Stand von
