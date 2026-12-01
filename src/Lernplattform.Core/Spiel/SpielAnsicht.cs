@@ -117,6 +117,12 @@ public static class SpielAnsicht
             zeilen.Add(Prozent("Leider nicht ganz: %s.", Py.Gleich(anzahl, 1L) ? "1 Feld stimmt nicht" : Prozent("%d Felder stimmen nicht", anzahl)));
             zeilen.AddRange(Punkte());
         }
+        else if (Aufgabenformen.IstForm(typ))
+        {
+            // Neue Formen (nur Aufgaben einer Fachrichtung): wie viele Teile richtig waren, dann die Saetze dazu
+            zeilen.Add(Aufgabenformen.ErgebnisZeile(auftrag, Py.Int(daten["fehler"])));
+            zeilen.AddRange(Punkte());
+        }
         else if (ProblemTypen.Contains(typ))
         {
             var anzahl = daten["fehler"];

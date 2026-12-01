@@ -130,6 +130,12 @@ public static partial class AutoMessung
                 }
             }
         }
+        // A 1.34.0: die neuen Aufgabenformen der Fachrichtungen (Probeaufgaben, frisch und bedient)
+        foreach (var name in FormenAnsichten(tafel))
+        {
+            await ansicht.BildFertigAsync();
+            yield return name;
+        }
         var reiterListe = Core.Spiel.Betrieb.Reiter(tafel.Sitzung.Stand);
         if (reiterListe.Count != 9)
         {

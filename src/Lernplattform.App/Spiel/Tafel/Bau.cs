@@ -304,6 +304,10 @@ public sealed class TafelText : TextBlock
         return base.MeasureOverride(verfuegbar);
     }
 
+    /// <summary>Breite des laengsten Wortes in der kleinsten erlaubten Groesse (Stufe Normal).</summary>
+    public double KleinstesLaengstesWort() =>
+        Text is { Length: > 0 } text ? text.Split([' ', '\n', '-', '/', '\u200B']).Max(w => Breite(w, _normal)) : 0;
+
     private double Breite(string wort, double groesse) =>
         new FormattedText(wort, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(FontFamily, FontStyle, FontWeight), groesse, null).WidthIncludingTrailingWhitespace;

@@ -124,6 +124,14 @@ public static class FachrichtungsPaket
         {
             return (null, PaketTexte.Format(PaketTexte.DateiFehlt, dateien.ContainsKey(LernenDatei) ? SaetzeDatei : LernenDatei), OhneGrund);
         }
+        // Weisung P12-498 Punkt 3: der Abschnitt spiel (spiel.json, wahlweise) wird beim Lesen des Pakets mitgeprueft (Aufbau und
+        // die neuen Aufgabenformen); ein Fehler macht das ganze Paket ungueltig, nie still weg
+        if (dateien.TryGetValue(Spiel.FachrichtungsSpiel.Datei, out var spiel) && Spiel.FachrichtungsSpiel.Lesen(spiel, fachrichtung).Gruende is [var erster, ..])
+        {
+            var vorsatz = Spiel.FachrichtungsSpiel.Datei + ": ";
+            return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Spiel.FachrichtungsSpiel.Datei,
+                erster.StartsWith(vorsatz, StringComparison.Ordinal) ? erster[vorsatz.Length..] : erster), OhneGrund);
+        }
         // Welle A 1.5.0 (Weisung P12-358): FIAE, FIDP und FIDV kommen beim Start nur noch aus den Paketen; die Saetze (Aufbau, danach
         // die Ladepruefung) werden darum neben der grossen Datei lernen.json gelesen, nicht danach. Die Reihenfolge der Gruende
         // bleibt: erst lernen.json, dann der Aufbau der Saetze, dann ihre Ausschluesse, zuletzt die Ladepruefung.

@@ -24,6 +24,10 @@ public sealed partial class SpielTafel
         ["austausch"] = "Bitte wähle Ursache, Maßnahme, Ersatzteil und Ablauf.",
         ["wartung"] = "Bitte prüfe und bewerte alle Prüfpunkte und wähle den Abschluss.",
         ["bestueckung"] = "Bitte wähle für jeden Server alle Teile und das RAID-Level.",
+        [Aufgabenformen.Luecke] = "Bitte fülle zuerst alle Lücken.",
+        [Aufgabenformen.Reihenfolge] = "Bitte bring zuerst die Schritte in eine Reihenfolge.",
+        [Aufgabenformen.Markieren] = "Bitte markiere zuerst mindestens eine Zeile.",
+        [Aufgabenformen.Tabelle] = "Bitte fülle zuerst alle Felder der Tabelle aus.",
     };
 
     /// <summary>Das offene Ticket (self.task, used_help, answered, options ...).</summary>
@@ -66,6 +70,13 @@ public sealed partial class SpielTafel
         {
             return;
         }
+        TicketZeigen(auftrag, paket, vonOrt);
+    }
+
+    /// <summary>Die Seite eines gefundenen Tickets bauen (auch fuer den Start-Test der neuen Aufgabenformen).</summary>
+    private void TicketZeigen(PyObjekt auftrag, Stadt? paket, bool vonOrt)
+    {
+        var stand = Stand;
         var person = Person(auftrag["auftraggeber"], paket?.Inhalt ?? I);
         var luecken = Bewertung.Luecken(auftrag, _s.Themenwissen());
         var verfuegbar = stand.VerfuegbareTeile(auftrag);
@@ -80,6 +91,11 @@ public sealed partial class SpielTafel
             "terminal" => new TerminalBrett(auftrag, I),
             "diagnose" => new DiagnoseBrett(auftrag, I, verfuegbar, stand.Lager(), teil => _ = NachbestellenAsync(teil)),
             "wartung" => new WartungBrett(auftrag, I),
+            // Neue Formen (nur Aufgaben einer Fachrichtung; Bilder P12-318 Bild 2 und P12-324, Nico frei)
+            Aufgabenformen.Luecke => new LueckeBrett(auftrag, I),
+            Aufgabenformen.Reihenfolge => new ReihenfolgeBrett(auftrag, I),
+            Aufgabenformen.Markieren => new MarkierenBrett(auftrag, I),
+            Aufgabenformen.Tabelle => new TabelleBrett(auftrag, I),
             _ => new ZuordnungBrett(auftrag, I),
         };
         var seite = new TicketSeite { Auftrag = auftrag, Brett = brett, Verfuegbar = verfuegbar, VonOrt = vonOrt, Paket = paket };
@@ -144,7 +160,7 @@ public sealed partial class SpielTafel
         if (!t.Brett.Fertig)
         {
             Hinweisen(typ == "auswahl" ? "Bitte wähle eine Antwort aus."
-                : SpielAnsicht.ProblemTypen.Contains(typ) ? LeerHinweis[t.Brett.HinweisSchluessel]
+                : SpielAnsicht.ProblemTypen.Contains(typ) || Aufgabenformen.IstForm(typ) ? LeerHinweis[t.Brett.HinweisSchluessel]
                 : "Bitte ordne zuerst alle Begriffe zu.", "yellow");
             return;
         }
