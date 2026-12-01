@@ -130,10 +130,17 @@ public static class Problembericht
                 var release = v.Major == 10 && v.Build >= 22000 ? "11" : v.Major == 10 ? "10" : v.Major.ToString(CultureInfo.InvariantCulture);
                 return ("Windows", release, arch switch { Architecture.X64 => "AMD64", Architecture.Arm64 => "ARM64", Architecture.X86 => "x86", _ => arch.ToString() });
             }
-            // Linux, Android und macOS: uname -s / -r wie in RuntimeInformation.OSDescription ("Linux 6.8.0-45-generic #45 …")
+            // Linux, Android und macOS: Name und Version wie in RuntimeInformation.OSDescription
             var teile = RuntimeInformation.OSDescription.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var name = OperatingSystem.IsMacOS() ? "Darwin" : "Linux";
+            // Sammelliste 490 M1: am Mac „macOS 15.8.2“ wie die Zeile System (vorher „Darwin 15.8.2“)
+            var name = OperatingSystem.IsMacOS() ? "macOS" : "Linux";
             var kern = teile.Length > 1 ? teile[1] : "";
+            if (OperatingSystem.IsLinux() && !OperatingSystem.IsAndroid())
+            {
+                // Sammelliste 490 L2: .NET nennt unter Linux den Namen der Distribution (os-release); bei einem Namen aus einem
+                // Wort („Bazzite“) blieb die Kopfzeile leer. Jetzt der ganze Name, z. B. „Linux Bazzite 43 (x86_64)“
+                kern = Hardware.Distribution() ?? string.Join(' ', teile);
+            }
             var maschine = arch switch
             {
                 Architecture.X64 => "x86_64",

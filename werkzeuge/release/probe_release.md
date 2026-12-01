@@ -6,6 +6,14 @@ Der Block „Gerät und Hardware“ im Problembericht ist jetzt auch am PC volls
 - Die Zeile „System“ heißt unter Windows jetzt wie die Kopfzeile, zum Beispiel „Windows 11 (Build 26300)“.
 - Steht beim Hersteller nur ein Platzhalter wie „System Product Name“, nennt der Bericht Hersteller und Namen des Mainboards. Seriennummern und Geräte-Kennungen stehen weiterhin nie darin.
 - Auf einem Android-Tablet steht in der Kopfzeile und im Dateinamen des gesendeten Berichts jetzt „Tablet“.
+- Am Mac heißt das System „macOS“ mit Fassung und Prozessorart, der freie Arbeitsspeicher wird genannt, und der Bildschirm zeigt Skalierung (Retina) und Bildrate.
+- Unter Linux steht in der Zeile „System“ und in der Kopfzeile wieder der Name der Verteilung (zum Beispiel Bazzite oder Ubuntu). Bisher wurde die Zeile ganz ausgeblendet, wenn der Benutzername gleich dem Namen der Verteilung war. Der freie Speicher wird auch dann gefunden, wenn der Benutzerordner über eine Verknüpfung liegt (zum Beispiel /var/home), und die Bildrate kommt aus den Bildschirmangaben des Systems.
+- Läuft das Programm in einer virtuellen Maschine, steht hinter dem Gerät „· virtuelle Maschine“.
+- Autos und Busse drehen sich in Kurven jetzt gleichmäßig statt ruckweise; ihre Wege und Haltestellen bleiben genau gleich.
+- In der eigenen Wohnung steht zu keinem Fest mehr Dekoration; draußen, in Läden und anderen Gebäuden bleibt sie.
+- Schneemänner und Festlaternen stehen in keinem Innenraum mehr.
+- Die Festdekoration in Gebäuden schaut jetzt in den Raum statt zur Wand und hält Abstand zu Regalen, Kleiderstangen, Tischen, Kabinen und Kassen. Im Kaufhaus steht der Weihnachtsbaum darum in der Mitte des Eingangs statt vor dem Schuhregal.
+- Für die Suche nach langen Wartezeiten beim Betreten des Spiels schreibt das Programm die Teilzeiten des ersten Betretens in die Datei der Bildzeiten.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen

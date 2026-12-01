@@ -242,6 +242,188 @@ public static partial class Hardware
         return string.Join(", ", teile);
     }
 
+    // -- L1/L2: Distribution unter Linux -----------------------------------------------------------------------------------
+
+    /// <summary>Wert eines Schluessels aus /etc/os-release (Anfuehrungszeichen entfernt); null, wenn er fehlt oder leer ist.</summary>
+    public static string? OsReleaseWert(string? text, string schluessel)
+    {
+        foreach (var zeile in (text ?? "").Split('\n'))
+        {
+            var z = zeile.Trim();
+            if (z.StartsWith(schluessel + "=", StringComparison.Ordinal))
+            {
+                var wert = z[(schluessel.Length + 1)..].Trim().Trim('"', '\'').Trim();
+                return wert.Length == 0 ? null : wert;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>L1/L2: Name der Distribution aus os-release (PRETTY_NAME, sonst NAME und VERSION_ID); null ohne Angabe.</summary>
+    public static string? DistributionAus(string? osRelease) =>
+        OsReleaseWert(osRelease, "PRETTY_NAME")
+        ?? (OsReleaseWert(osRelease, "NAME") is { } n ? (n + " " + (OsReleaseWert(osRelease, "VERSION_ID") ?? "")).Trim() : null);
+
+    /// <summary>L1: Zeile „System“ unter Linux, z. B. „Bazzite 43 (Kernel 6.17.7-ogc3.1.fc43.x86_64)“.</summary>
+    public static string? LinuxSystemText(string? distribution, string? kern)
+    {
+        if (string.IsNullOrWhiteSpace(distribution) && string.IsNullOrWhiteSpace(kern))
+        {
+            return null;
+        }
+        var name = string.IsNullOrWhiteSpace(distribution) ? "Linux" : distribution.Trim();
+        return string.IsNullOrWhiteSpace(kern) ? name : name + " (Kernel " + kern.Trim() + ")";
+    }
+
+    /// <summary>Distribution dieses Rechners (/etc/os-release, sonst /usr/lib/os-release); null ohne Angabe.</summary>
+    public static string? Distribution() =>
+        Sicher(() => DistributionAus(Datei("/etc/os-release") ?? Datei("/usr/lib/os-release")), null);
+
+    // -- L6: virtuelle Maschine ----------------------------------------------------------------------------------------------
+
+    /// <summary>Zusatz an der Modell-Zeile in einer virtuellen Maschine.</summary>
+    public const string VirtuellZusatz = "· virtuelle Maschine";
+
+    /// <summary>
+    /// L6: Kennt man die Maschine als virtuell? Feste Hersteller der Hypervisoren (QEMU, VMware, innotek/VirtualBox, Xen, Parallels,
+    /// Bochs, Red Hat/KVM) oder Microsoft mit Modell „Virtual Machine“ (Hyper-V). Ein echtes Geraet bleibt ohne Zusatz.
+    /// </summary>
+    public static bool IstVirtuell(string? hersteller, string? modell)
+    {
+        var h = (hersteller ?? "").Trim();
+        var m = (modell ?? "").Trim();
+        string[] hypervisor = ["QEMU", "VMware", "innotek", "Xen", "Parallels", "Bochs", "Red Hat", "KVM"];
+        if (hypervisor.Any(v => h.StartsWith(v, StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+        return m.Contains("Virtual Machine", StringComparison.OrdinalIgnoreCase) || m.Contains("VirtualBox", StringComparison.OrdinalIgnoreCase)
+            || m.Equals("KVM", StringComparison.OrdinalIgnoreCase) || m.StartsWith("VMware", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>L6 am Geraet: Hersteller/Modell oder unter Linux ein Eintrag in /sys/hypervisor/type.</summary>
+    private static bool Virtuell(string? hersteller, string? modell) =>
+        IstVirtuell(hersteller, modell)
+        || (OperatingSystem.IsLinux() && !string.IsNullOrWhiteSpace(Sicher(() => Datei("/sys/hypervisor/type"), null)));
+
+    // -- M2: freier Arbeitsspeicher am Mac -----------------------------------------------------------------------------------
+
+    [GeneratedRegex(@"page size of (\d+) bytes")]
+    private static partial Regex Seitengroesse();
+
+    /// <summary>
+    /// M2: freier Arbeitsspeicher aus der Ausgabe von <c>vm_stat</c>: freie, inaktive und spekulative Seiten mal Seitengroesse
+    /// (das, was macOS ohne Auslagern hergeben kann); null bei unlesbarer Ausgabe.
+    /// </summary>
+    public static long? VmStatFrei(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || Seitengroesse().Match(text) is not { Success: true } g)
+        {
+            return null;
+        }
+        var seite = long.Parse(g.Groups[1].Value, CultureInfo.InvariantCulture);
+        long? Seiten(string name) => text.Split('\n').Where(z => z.TrimStart().StartsWith(name + ":", StringComparison.Ordinal))
+            .Select(z => long.TryParse(z[(z.IndexOf(':', StringComparison.Ordinal) + 1)..].Trim().TrimEnd('.'), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out var v) ? v : (long?)null).FirstOrDefault();
+        var frei = Seiten("Pages free");
+        if (frei is null)
+        {
+            return null;
+        }
+        return checked((frei.Value + (Seiten("Pages inactive") ?? 0) + (Seiten("Pages speculative") ?? 0)) * seite);
+    }
+
+    // -- L3: Laufwerk des Datenordners ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// L3: das Laufwerk mit dem laengsten Einhaengepunkt, unter dem der (schon aufgeloeste) Pfad liegt und das eine Groesse hat;
+    /// null, wenn keins passt.
+    /// </summary>
+    public static (long Frei, long Gesamt)? LaufwerkFuer(string pfad, IEnumerable<(string Wurzel, long Frei, long Gesamt)> laufwerke)
+    {
+        static string MitStrich(string p) => p.EndsWith('/') ? p : p + "/";
+        var ziel = MitStrich(pfad);
+        var treffer = laufwerke.Where(l => l.Gesamt > 0 && l.Wurzel.Length > 0 && ziel.StartsWith(MitStrich(l.Wurzel), StringComparison.Ordinal))
+            .OrderByDescending(l => l.Wurzel.Length).FirstOrDefault();
+        return treffer.Gesamt > 0 ? (treffer.Frei, treffer.Gesamt) : null;
+    }
+
+    /// <summary>L3: symbolische Verweise im Pfad Stueck fuer Stueck aufloesen (wie realpath); Teile, die es nicht gibt, bleiben.</summary>
+    public static string PfadAufloesen(string pfad)
+    {
+        var teile = pfad.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var aktuell = "/";
+        for (var i = 0; i < teile.Length; i++)
+        {
+            var weiter = Path.Combine(aktuell, teile[i]);
+            var ziel = Sicher(() => new FileInfo(weiter).LinkTarget is { } t ? Path.GetFullPath(t, aktuell) : null, null);
+            if (ziel is not null && i < 64)
+            {
+                // Ziel selbst kann wieder Verweise enthalten: den Rest daranhaengen und neu aufloesen
+                return PfadAufloesen(Path.Combine([ziel, .. teile[(i + 1)..]]));
+            }
+            aktuell = weiter;
+        }
+        return aktuell;
+    }
+
+    // -- W2/M3/L4: Bildrate am PC ----------------------------------------------------------------------------------------------
+
+    [GeneratedRegex(@"(\d+(?:\.\d+)?)\*")]
+    private static partial Regex XrandrAktiv();
+
+    /// <summary>L4: Bildrate des aktiven Modus aus <c>xrandr --current</c> (Wert mit „*“); 0 = unbekannt.</summary>
+    public static double XrandrBildrate(string? text) =>
+        text is not null && XrandrAktiv().Match(text) is { Success: true } m ? double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+
+    /// <summary>L4: Bildrate unter Linux ueber xrandr (wenn vorhanden, hoechstens 2 s); 0 = unbekannt.</summary>
+    public static double LinuxBildrate() =>
+        OperatingSystem.IsLinux() && File.Exists("/usr/bin/xrandr") ? Sicher(() => XrandrBildrate(Befehl("/usr/bin/xrandr", "--current")), 0.0) : 0;
+
+    /// <summary>
+    /// M3: Bildrate des Hauptbildschirms am Mac (CoreGraphics; eingebaute Bildschirme melden dort 0, dann die Nennrate von
+    /// CoreVideo); 0 = unbekannt.
+    /// </summary>
+    public static double MacBildrate()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return 0;
+        }
+        return Sicher(() =>
+        {
+            var anzeige = CGMainDisplayID();
+            var modus = CGDisplayCopyDisplayMode(anzeige);
+            double hz = 0;
+            if (modus != IntPtr.Zero)
+            {
+                hz = CGDisplayModeGetRefreshRate(modus);
+                CGDisplayModeRelease(modus);
+            }
+            if (hz <= 0 && CVDisplayLinkCreateWithCGDisplay(anzeige, out var link) == 0 && link != IntPtr.Zero)
+            {
+                var zeit = CVDisplayLinkGetNominalOutputVideoRefreshPeriod(link);
+                CVDisplayLinkRelease(link);
+                hz = (zeit.Flags & 1) == 0 && zeit.Wert > 0 ? (double)zeit.Skala / zeit.Wert : 0;
+            }
+            return hz;
+        }, 0.0);
+    }
+
+    /// <summary>Bildrate am PC je System (Windows: Bildschirm des Fensters <paramref name="fenster"/>); 0 = unbekannt oder Android.</summary>
+    public static double BildrateDesBildschirms(IntPtr fenster) =>
+        OperatingSystem.IsWindows() ? WindowsBildrate(fenster)
+        : OperatingSystem.IsMacOS() ? MacBildrate()
+        : OperatingSystem.IsLinux() && !OperatingSystem.IsAndroid() ? LinuxBildrate() : 0;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CvZeit
+    {
+        public long Wert;
+        public int Skala;
+        public int Flags;
+    }
+
     // -- Lesen am Geraet (jeder Fehler = unbekannt) --------------------------------------------------------------------------
 
     private static int? KerneWindows()
@@ -392,6 +574,30 @@ public static partial class Hardware
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetSystemPowerStatus(out Energiestatus status);
+
+    private const string CoreGraphics = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
+    private const string CoreVideo = "/System/Library/Frameworks/CoreVideo.framework/CoreVideo";
+
+    [DllImport(CoreGraphics)]
+    private static extern uint CGMainDisplayID();
+
+    [DllImport(CoreGraphics)]
+    private static extern IntPtr CGDisplayCopyDisplayMode(uint anzeige);
+
+    [DllImport(CoreGraphics)]
+    private static extern double CGDisplayModeGetRefreshRate(IntPtr modus);
+
+    [DllImport(CoreGraphics)]
+    private static extern void CGDisplayModeRelease(IntPtr modus);
+
+    [DllImport(CoreVideo)]
+    private static extern int CVDisplayLinkCreateWithCGDisplay(uint anzeige, out IntPtr link);
+
+    [DllImport(CoreVideo)]
+    private static extern CvZeit CVDisplayLinkGetNominalOutputVideoRefreshPeriod(IntPtr link);
+
+    [DllImport(CoreVideo)]
+    private static extern void CVDisplayLinkRelease(IntPtr link);
 
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromWindow(IntPtr fenster, uint art);

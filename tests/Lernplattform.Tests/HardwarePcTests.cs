@@ -61,7 +61,7 @@ public class HardwarePcTests
         // die App nimmt den Text auch im Werkzeug, und der Bericht merkt den Bildschirm vor dem Senden (am PC stand „unbekannt“)
         var dienst = File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.App", "Programm", "HardwareDienst.cs"));
         Assert.Contains("?? Hauptfenster()", dienst, StringComparison.Ordinal);
-        Assert.Contains("Hardware.WindowsBildrate(", dienst, StringComparison.Ordinal);
+        Assert.Contains("Hardware.BildrateDesBildschirms(", dienst, StringComparison.Ordinal);
         Assert.Contains("HardwareDienst.BildschirmMerken(null)", File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.App", "Views", "DiagnoseTeil.cs")), StringComparison.Ordinal);
         Assert.Contains("HardwareDienst.BildschirmText(top)", File.ReadAllText(Path.Combine(Wurzel(), "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.Hardware.cs")), StringComparison.Ordinal);
     }
@@ -138,6 +138,118 @@ public class HardwarePcTests
         var a = new Hardware.Angaben("ASUSTeK COMPUTER INC.", "ROG STRIX X870E-E GAMING WIFI (Mainboard)", "Windows 11 (Build 26300)",
             "AMD Ryzen 9 9950X3D 16-Core Processor", 16, 32, "x64", 62 * Gb, 40 * Gb, null, null, null, null, null);
         Assert.Contains("Hersteller und Modell: ASUSTeK COMPUTER INC. ROG STRIX X870E-E GAMING WIFI (Mainboard)", Hardware.Zeilen(a, []));
+    }
+
+    [Fact]
+    public void M1_MacKopfzeile_macOS_WieZeileSystem()
+    {
+        Assert.Equal("PC · macOS 15.8.2 (x86_64)", Problembericht.GeraetText("PC", ("macOS", "15.8.2", "x86_64")));
+        var quelle = File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.Core", "Diagnose", "Problembericht.cs"));
+        Assert.Contains("OperatingSystem.IsMacOS() ? \"macOS\" : \"Linux\"", quelle, StringComparison.Ordinal);
+        // Gegenprobe: das alte „Darwin“ steht nicht mehr in der Kopfzeile
+        Assert.DoesNotContain("? \"Darwin\" :", quelle, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M2_MacArbeitsspeicherFrei_AusVmStat()
+    {
+        const string vm = "Mach Virtual Memory Statistics: (page size of 4096 bytes)\nPages free:                               12345.\n"
+            + "Pages active:                            400000.\nPages inactive:                          200000.\nPages speculative:                        5000.\n";
+        Assert.Equal((12345L + 200000 + 5000) * 4096, Hardware.VmStatFrei(vm));
+        Assert.Equal(16384L * 10, Hardware.VmStatFrei("(page size of 16384 bytes)\nPages free: 10."));
+        // Gegenproben: ohne Seitengroesse oder ohne freie Seiten unbekannt
+        Assert.Null(Hardware.VmStatFrei("Pages free: 10."));
+        Assert.Null(Hardware.VmStatFrei("(page size of 4096 bytes)\nPages active: 10."));
+        Assert.Null(Hardware.VmStatFrei(null));
+    }
+
+    [Fact]
+    public void M3L4_Bildrate_MacUndLinux()
+    {
+        Assert.Equal(164.96, Hardware.XrandrBildrate("Screen 0: minimum 16 x 16\nDP-1 connected primary 2560x1440+0+0\n   2560x1440    164.96*+  59.95  \n   1920x1080     60.00 "));
+        Assert.Equal(60, Hardware.XrandrBildrate("   1920x1080     60.00*+"));
+        // Gegenprobe: ohne aktiven Modus (kein „*“) unbekannt
+        Assert.Equal(0, Hardware.XrandrBildrate("   1920x1080     60.00 +  50.00"));
+        Assert.Equal(0, Hardware.XrandrBildrate(null));
+        var dienst = File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.App", "Programm", "HardwareDienst.cs"));
+        Assert.Contains("Hardware.BildrateDesBildschirms(", dienst, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void L1_SystemZeile_Distribution_FilterNurEchteNamen()
+    {
+        const string osRelease = "NAME=\"Bazzite\"\nVERSION_ID=\"43\"\nID=bazzite\nPRETTY_NAME=\"Bazzite 43 (FROM Fedora Kinoite)\"\n";
+        Assert.Equal("Bazzite 43 (FROM Fedora Kinoite)", Hardware.DistributionAus(osRelease));
+        Assert.Equal("Bazzite 43", Hardware.DistributionAus("NAME=Bazzite\nVERSION_ID=43"));
+        Assert.Null(Hardware.DistributionAus(""));
+        var system = Hardware.LinuxSystemText(Hardware.DistributionAus(osRelease), "6.17.7-ogc3.1.fc43.x86_64");
+        Assert.Equal("Bazzite 43 (FROM Fedora Kinoite) (Kernel 6.17.7-ogc3.1.fc43.x86_64)", system);
+        // Benutzer „bazzite“ = Wort des Systems: die Zeile bleibt (vorher stand dort „<entfernt>“)
+        var woerter = new[] { "bazzite", "Bazzite", "43", "FROM", "Fedora", "Kinoite" };
+        Assert.Empty(Hardware.Verboten("bazzite", woerter));
+        var a = new Hardware.Angaben("QEMU", "Standard PC", system, null, 8, 8, "x64", null, null, null, null, null, null, null);
+        Assert.Contains("System: " + system, Hardware.Zeilen(a, Hardware.Verboten("bazzite", woerter)));
+        // Gegenprobe: ein echter Benutzername in der Zeile faellt weiter
+        Assert.Equal(["nico"], Hardware.Verboten("nico", woerter));
+        Assert.Contains("System: Bazzite <entfernt> (Kernel 6.17.7)", Hardware.Zeilen(a with { System = "Bazzite nico (Kernel 6.17.7)" }, Hardware.Verboten("nico", woerter)));
+        Assert.Empty(Hardware.Verboten("ab", []));
+    }
+
+    [Fact]
+    public void L2_LinuxKopfzeile_MitDistribution()
+    {
+        Assert.Equal("PC · Linux Bazzite 43 (FROM Fedora Kinoite) (x86_64)", Problembericht.GeraetText("PC", ("Linux", "Bazzite 43 (FROM Fedora Kinoite)", "x86_64")));
+        Assert.Contains("kern = Hardware.Distribution() ?? string.Join(' ', teile);",
+            File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.Core", "Diagnose", "Problembericht.cs")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void L3_FreierSpeicher_LaengsterEinhaengepunkt_UndVerweise()
+    {
+        (string, long, long)[] laufwerke = [("/", 0, 0), ("/var", 300 * Gb, 900 * Gb), ("/var/home", 400 * Gb, 950 * Gb), ("/boot", 1 * Gb, 2 * Gb)];
+        Assert.Equal((400 * Gb, 950 * Gb), Hardware.LaufwerkFuer("/var/home/nico/.local/share/fachinformatiker-lernplattform", laufwerke));
+        Assert.Equal((300 * Gb, 900 * Gb), Hardware.LaufwerkFuer("/var/lib", laufwerke));
+        // Gegenproben: „/var/homex“ gehoert nicht zu „/var/home“; „/“ ohne Groesse zaehlt nicht
+        Assert.Equal((300 * Gb, 900 * Gb), Hardware.LaufwerkFuer("/var/homex/a", laufwerke));
+        Assert.Null(Hardware.LaufwerkFuer("/home/nico", laufwerke));
+        // Verweis /home -> /var/home wird aufgeloest
+        var wurzel = Directory.CreateTempSubdirectory("p490_pfad_").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(wurzel, "var", "home", "nico"));
+            Directory.CreateSymbolicLink(Path.Combine(wurzel, "home"), Path.Combine(wurzel, "var", "home"));
+            Assert.Equal(Path.Combine(wurzel, "var", "home", "nico", "daten"), Hardware.PfadAufloesen(Path.Combine(wurzel, "home", "nico", "daten")));
+            Assert.Equal(Path.Combine(wurzel, "var", "home"), Hardware.PfadAufloesen(Path.Combine(wurzel, "var", "home")));
+        }
+        finally
+        {
+            Directory.Delete(wurzel, true);
+        }
+    }
+
+    [Fact]
+    public void L6_VirtuelleMaschine_MitGegenprobe()
+    {
+        Assert.True(Hardware.IstVirtuell("QEMU", "Standard PC (Q35 + ICH9, 2009)"));
+        Assert.True(Hardware.IstVirtuell("innotek GmbH", "VirtualBox"));
+        Assert.True(Hardware.IstVirtuell("VMware, Inc.", "VMware20,1"));
+        Assert.True(Hardware.IstVirtuell("Microsoft Corporation", "Virtual Machine"));
+        // Gegenproben: echte Geraete (auch Microsoft Surface) ohne Zusatz
+        Assert.False(Hardware.IstVirtuell("Microsoft Corporation", "Surface Laptop 7"));
+        Assert.False(Hardware.IstVirtuell("ASUSTeK COMPUTER INC.", "ROG STRIX X870E-E GAMING WIFI (Mainboard)"));
+        Assert.False(Hardware.IstVirtuell("Apple", "MacBookPro13,2"));
+        var a = new Hardware.Angaben("QEMU", "Standard PC (Q35 + ICH9, 2009) " + Hardware.VirtuellZusatz, null, null, null, null, null, null, null, null, null, null, null, null);
+        Assert.Contains("Hersteller und Modell: QEMU Standard PC (Q35 + ICH9, 2009) · virtuelle Maschine", Hardware.Zeilen(a, []));
+    }
+
+    [Fact]
+    public void T2_Geraetename_NichtGelesen()
+    {
+        // T2 (P12-515) bewusst weggelassen: Settings.Global.DEVICE_NAME ist der Name, den der Nutzer vergibt („Nicos Tablet“),
+        // und laesst sich nicht sicher von einem Werksnamen trennen; der Block liest nie einen Geraetenamen (P12-499)
+        var android = File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.Android", "GeraetZusatz.cs"));
+        Assert.DoesNotContain("DEVICE_NAME", android, StringComparison.Ordinal);
+        Assert.DoesNotContain("DeviceName", android, StringComparison.Ordinal);
     }
 
     /// <summary>

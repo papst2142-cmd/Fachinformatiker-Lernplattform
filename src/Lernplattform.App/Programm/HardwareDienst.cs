@@ -60,9 +60,10 @@ public static class HardwareDienst
     public static string? BildschirmText(TopLevel top)
     {
         var hz = Lernplattform.Spiel.Systemwerte.Bildwiederholrate;
-        if (hz <= 0 && OperatingSystem.IsWindows() && top.TryGetPlatformHandle() is { } fenster)
+        if (hz <= 0)
         {
-            hz = Hardware.WindowsBildrate(fenster.Handle);
+            // Sammelliste 490 W2/M3/L4: Windows ueber den Bildschirm des Fensters, Mac ueber CoreGraphics, Linux ueber xrandr
+            hz = Hardware.BildrateDesBildschirms(top.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
         }
         var anzahl = top.Screens?.ScreenCount ?? 0;
         if (top.Screens?.ScreenFromVisual(top) is { } s)

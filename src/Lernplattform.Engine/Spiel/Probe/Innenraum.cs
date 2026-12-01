@@ -127,7 +127,9 @@ public sealed partial class Innenraum
         StartZ = (float)sz;
         var leute = personen.Select(p => (object?)p.Daten).ToList();
         // Phase 8 W6: Fest-Deko als Hindernis in einer Kopie des Grundrisses (nur Laufwege der Darstellung)
-        var muster = FestDeko.Muster(feste, fest);
+        // Sammelliste 492 (Weisung P12-518, Nico): in der eigenen Wohnung steht keine Fest-Deko mehr (alle Feste, alle Raeume);
+        // draussen, in Laeden und anderen Gebaeuden bleibt sie
+        var muster = ort == OrtZuhause && !FestDeko.AltFuerTests.Value ? null : FestDeko.Muster(feste, fest);
         if (muster is not null)
         {
             var ziele = SpielKern.Laeden.Contains(ort)

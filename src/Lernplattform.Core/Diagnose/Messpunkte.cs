@@ -46,6 +46,21 @@ public static class Messpunkte
         _ => throw new ArgumentOutOfRangeException(nameof(punkt)),
     };
 
+    /// <summary>
+    /// Sammelliste 491 (Weisung P12-515/516: „Spiel betreten“ auf Tablets 2 bis 6 s): Teilzeiten des Messpunkts fuer den Kopf von
+    /// spiel_bilder.log, je in ms ab „Seite gebaut“ (null = noch nicht geschehen), z. B. „Spiel betreten in Teilen (ms ab Seite
+    /// gebaut): am Fenster 12, OpenGL-Start 40 bis 260 (Shader und Grundnetze 220), Spielstand da 1800, erstes Bild 300“.
+    /// </summary>
+    public static string BetretenTeile(double? amFenster, double? glBeginn, double? glMs, double? spielstand, double erstesBild)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        static string W(double? ms) => ms is { } m && double.IsFinite(m) && m >= 0 ? Math.Round(m).ToString("0", CultureInfo.InvariantCulture) : "?";
+        return "Spiel betreten in Teilen (ms ab Seite gebaut): am Fenster " + W(amFenster)
+            + ", OpenGL-Start " + W(glBeginn) + " bis " + (glBeginn is { } b && glMs is { } g ? W(b + g) : "?") + " (Shader und Grundnetze " + W(glMs) + ")"
+            + ", Spielstand da " + (spielstand is null ? "noch nicht" : W(spielstand))
+            + ", erstes Bild " + W(erstesBild).ToString(inv);
+    }
+
     private static readonly object Sperre = new();
     private static readonly HashSet<string> Geschrieben = new(StringComparer.Ordinal);
 

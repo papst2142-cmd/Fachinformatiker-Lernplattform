@@ -151,6 +151,30 @@ public sealed class Verkehr
 
         public (Vector2 Ort, Vector2 Richtung) Lage() => Lage(Weg);
 
+        /// <summary>
+        /// Sammelliste 493 (Weisung P12-517): Blickrichtung nur zum Zeichnen, die Linie vom Heck (Weg - <see cref="Halb"/>) zur
+        /// Front (Weg + <see cref="Halb"/>) wie die Achse eines echten Fahrzeugs. <see cref="Lage(float)"/> gibt die Richtung des
+        /// Stuecks, auf dem die Mitte gerade steht; in Kurven aus vielen kurzen Stuecken sprang sie darum je Bild stufig (Messung:
+        /// Pausen von 8 bis 10 Bildern, dann 1,5 bis 3 Grad, am Wendebogen bis 30 Grad in einem Bild). Ort, Weg, Halte und alle
+        /// Pruefungen des Verkehrs bleiben bei <see cref="Lage(float)"/>; offene Strecken (Fassung 0) bleiben an den Enden in der
+        /// Strecke (kein Sprung zum Anfang).
+        /// </summary>
+        public Vector2 Blick(float weg)
+        {
+            float heck = weg - Halb, front = weg + Halb;
+            if (!Geschlossen)
+            {
+                var w = ((weg % Laenge) + Laenge) % Laenge;
+                heck = MathF.Max(0, w - Halb);
+                front = MathF.Min(Laenge - 1e-3f, w + Halb);
+            }
+            var d = Lage(front).Ort - Lage(heck).Ort;
+            return d.LengthSquared() > 1e-8f ? Vector2.Normalize(d) : Lage(weg).Richtung;
+        }
+
+        /// <summary>Sammelliste 493: Ende der Strecke gleich ihrem Anfang (Rundweg ohne Sprung)?</summary>
+        public bool Geschlossen => Strecke.Count > 2 && Vector2.DistanceSquared(Strecke[0], Strecke[^1]) < 1e-4f;
+
         private (Vector2 Ort, Vector2 Richtung) LageSchnell(float weg)
         {
             var summen = _summen;

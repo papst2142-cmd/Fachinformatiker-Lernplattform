@@ -67,13 +67,39 @@ public static partial class Hardware
     {
         try
         {
-            var s = Environment.UserName.Trim();
-            return s.Length >= 3 ? [s] : [];
+            return Verboten(Environment.UserName, Systemwoerter());
         }
         catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException)
         {
             return [];
         }
+    }
+
+    /// <summary>
+    /// Sammelliste 490 L1 (Bazzite: die ganze Zeile „System“ stand als „&lt;entfernt&gt;“ da, weil der Benutzername gleich dem Namen
+    /// der Distribution ist): ein Benutzername, der ein Wort des Systems ist (ID, NAME, VARIANT_ID aus /etc/os-release), gilt
+    /// nicht als persoenlich; jeder andere Benutzername ab 3 Zeichen wird weiter entfernt.
+    /// </summary>
+    public static List<string> Verboten(string? benutzer, IEnumerable<string> systemwoerter)
+    {
+        var s = (benutzer ?? "").Trim();
+        if (s.Length < 3 || systemwoerter.Any(w => w.Trim().Equals(s, StringComparison.OrdinalIgnoreCase)))
+        {
+            return [];
+        }
+        return [s];
+    }
+
+    /// <summary>Woerter des Systems (nur Linux: ID, NAME, VARIANT_ID und PRETTY_NAME aus /etc/os-release, je Wort).</summary>
+    private static List<string> Systemwoerter()
+    {
+        if (!OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            return [];
+        }
+        var text = Sicher(() => File.ReadAllText("/etc/os-release"), "");
+        return [.. new[] { "ID", "NAME", "VARIANT_ID", "PRETTY_NAME" }.Select(k => OsReleaseWert(text, k))
+            .Where(w => w is not null).SelectMany(w => w!.Split([' ', '-', '(', ')'], StringSplitOptions.RemoveEmptyEntries))];
     }
 
     [GeneratedRegex(@"\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b")]
@@ -149,7 +175,15 @@ public static partial class Hardware
         }
         // Sammelliste 490 W4: unter Windows „Windows 11 (Build 26300)“ wie die Kopfzeile (statt „Microsoft Windows 10.0.26300“)
         system ??= OperatingSystem.IsWindows() ? Sicher(() => WindowsSystemText(Environment.OSVersion.Version), null) : null;
+        // Sammelliste 490 L1: unter Linux Distribution und Kern („Bazzite (Kernel 6.17.7)“), statt nur des Namens aus .NET
+        system ??= OperatingSystem.IsLinux() && !OperatingSystem.IsAndroid()
+            ? Sicher(() => LinuxSystemText(Distribution(), Datei("/proc/sys/kernel/osrelease")), null) : null;
         system ??= Sicher(() => RuntimeInformation.OSDescription, null);
+        if (!OperatingSystem.IsAndroid() && Sicher(() => Virtuell(hersteller, modell), false))
+        {
+            // Sammelliste 490 L6 (P12-514): eine virtuelle Maschine als solche kennzeichnen
+            modell = (modell is null ? "" : modell + " ") + VirtuellZusatz;
+        }
         var (prozessor, kerne) = Sicher(Prozessor, (null, null));
         if (OperatingSystem.IsWindows())
         {
@@ -268,7 +302,9 @@ public static partial class Hardware
         }
         if (OperatingSystem.IsMacOS())
         {
-            return (long.TryParse(Sysctl("hw.memsize"), CultureInfo.InvariantCulture, out var b) ? b : null, null);
+            // Sammelliste 490 M2: frei aus vm_stat (freie, inaktive und spekulative Seiten)
+            return (long.TryParse(Sysctl("hw.memsize"), CultureInfo.InvariantCulture, out var b) ? b : null,
+                Sicher(() => VmStatFrei(Befehl("/usr/bin/vm_stat")), null));
         }
         var gc = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
         return (gc > 0 ? gc : null, null);
@@ -276,6 +312,17 @@ public static partial class Hardware
 
     private static (long?, long?) Platte(string ordner)
     {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            // Sammelliste 490 L3: Pfad aufloesen (Bazzite: /home -> /var/home) und das Laufwerk mit dem laengsten passenden
+            // Einhaengepunkt messen; „/“ ist auf unveraenderlichen Systemen ein Abbild ohne freien Platz
+            var echt = PfadAufloesen(Path.GetFullPath(ordner));
+            var laufwerke = DriveInfo.GetDrives().Select(d => Sicher(() => (d.RootDirectory.FullName, d.AvailableFreeSpace, d.TotalSize), ("", 0L, 0L)));
+            if (LaufwerkFuer(echt, laufwerke) is { } l)
+            {
+                return (l.Frei, l.Gesamt);
+            }
+        }
         var wurzel = Path.GetPathRoot(Path.GetFullPath(ordner));
         if (wurzel is null)
         {

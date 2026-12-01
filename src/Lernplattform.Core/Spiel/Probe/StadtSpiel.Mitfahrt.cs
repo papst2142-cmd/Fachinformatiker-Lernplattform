@@ -391,7 +391,8 @@ public sealed partial class StadtSpiel
 
     private void ImBusFolgen(Verkehr.Auto bus)
     {
-        var (ort, richtung) = bus.Lage(bus.Weg);
+        // Sammelliste 493: Blick wie der gezeichnete Bus (Achse Heck-Front), Ort wie bisher
+        var (ort, richtung) = (bus.Lage(bus.Weg).Ort, bus.Blick(bus.Weg));
         (FigurX, FigurZ) = (ort.X, ort.Y);
         FigurRichtung = MathF.Atan2(richtung.X, richtung.Y) * 180f / MathF.PI;
     }

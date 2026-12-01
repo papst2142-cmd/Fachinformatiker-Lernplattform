@@ -20,7 +20,7 @@ public class FestDekoTests
 
     private static GrafikBibliothek Grafik => SpielGrafikTests.Bibliothek.Value;
 
-    private static Spielablauf NeuerAblauf()
+    internal static Spielablauf NeuerAblauf()
     {
         var ablauf = new Spielablauf(Inhalt);
         ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
@@ -30,7 +30,7 @@ public class FestDekoTests
     public static TheoryData<string> Feste => [.. Festzeit.Alle];
 
     /// <summary>Alle Innenraeume: neuer Spielstand (mit Laeden, Bank, Amt, Kunden) und der gespielte (Firmenbuero, Filiale, eingerichtete Wohnung).</summary>
-    private static IEnumerable<(string Name, string Ansicht, Spielstand Stand)> Innenraeume()
+    internal static IEnumerable<(string Name, string Ansicht, Spielstand Stand)> Innenraeume()
     {
         var neu = NeuerAblauf().Stand;
         var ansichten = new List<string> { "buero", "zuhause", "serverfarm", "geschaeft:moebelhaus", "geschaeft:elektromarkt", "geschaeft:kaufhaus", "schalter:bank", "schalter:amt" };
@@ -46,7 +46,7 @@ public class FestDekoTests
         }
     }
 
-    private static Innenraum Bauen(string ansicht, Spielstand stand, string? fest) =>
+    internal static Innenraum Bauen(string ansicht, Spielstand stand, string? fest) =>
         Innenraum.Bauen(ansicht, stand, SpielInnenraumTests.Innenraeume.Value, Grafik, SpielGeschaefteTests.Daten.Value, fest, Daten.Value)!;
 
     [Fact]
@@ -238,7 +238,8 @@ public class FestDekoTests
     {
         var stand = NeuerAblauf().Stand;
         var innen = Bauen("geschaeft:kaufhaus", stand, fest);
-        Assert.Equal(["ecke", "links", "rechts"], innen.FestGesetzt.Count > 0
+        // Sammelliste 496: Weihnachten bleibt nur die Ecke (Schneemann und Laterne kommen nach draussen)
+        Assert.Equal(fest == Festzeit.Weihnachten ? ["ecke"] : ["ecke", "links", "rechts"], innen.FestGesetzt.Count > 0
             ? innen.Signatur.Split(";fest:")[1].Split(',').Skip(1).Select(p => p.Split('@')[0]).ToList()
             : []);
         var ohne = Bauen("geschaeft:kaufhaus", stand, null);
@@ -246,27 +247,26 @@ public class FestDekoTests
         Assert.True(innen.NetzBauen().AnzahlEcken > ohne.NetzBauen().AnzahlEcken, fest + ": keine Deko im Netz");
     }
 
-    /// <summary>Wohnung (Nico 4a): fester Platz am Eingang, steht dort ein Moebel, entfaellt die Deko (keine Suche).</summary>
+    /// <summary>
+    /// Sammelliste 492 (Weisung P12-518, Nico): in der eigenen Wohnung (neu und eingerichtet) steht zu keinem Fest ein Teil der
+    /// Fest-Deko; Gegenprobe: im Kaufhaus steht sie zu jedem Fest weiter, und der Plan selbst setzt in der Wohnung noch etwas
+    /// (nur der Innenraum fragt ihn nicht mehr).
+    /// </summary>
     [Fact]
-    public void WohnungFesterPlatzOderNichts()
+    public void WohnungOhneFestDeko_KaufhausMit()
     {
-        var stand = NeuerAblauf().Stand;
+        var gespielt = SpielFingerabdruckTests.Gespielt.Value.Stand;
         foreach (var fest in Festzeit.Alle)
         {
-            var innen = Bauen("zuhause", stand, fest);
-            Assert.All(innen.Signatur.Split(";fest:")[1].Split(',').Skip(1), p => Assert.StartsWith("links@", p, StringComparison.Ordinal));
+            foreach (var stand in new[] { NeuerAblauf().Stand, gespielt })
+            {
+                var wohnung = Bauen("zuhause", stand, fest);
+                Assert.Empty(wohnung.FestGesetzt);
+                Assert.Equal(Bauen("zuhause", stand, null).NetzBauen().AnzahlEcken, wohnung.NetzBauen().AnzahlEcken);
+            }
+            Assert.NotEmpty(Bauen("geschaeft:kaufhaus", NeuerAblauf().Stand, fest).FestGesetzt);
         }
-        // ein Moebelstueck genau auf dem Platz: die Deko entfaellt
-        var leer = Bauen("zuhause", stand, Festzeit.Weihnachten);
-        if (leer.FestGesetzt.FirstOrDefault(g => g.IstHindernis) is { } stueck)
-        {
-            var gebaeude = (PyObjekt)Py.Kopie(leer.Gebaeude)!;
-            var flur = SpielDaten.Objekt(gebaeude["flur"]);
-            var deko = SpielDaten.ListeOderLeer(flur, "deko").ToList();
-            deko.Add(new PyObjekt { { "typ", "regal" }, { "x", (double)stueck.X - 0.3 }, { "y", (double)stueck.Z - 0.3 }, { "w", 0.6 }, { "h", 0.6 } });
-            Py.Setzen(flur, "deko", deko);
-            var plan = FestDeko.InnenPlanen("zuhause", gebaeude, [], Grafik, Daten.Value, FestDeko.Muster(Daten.Value, Festzeit.Weihnachten), true, []);
-            Assert.Null(plan);
-        }
+        var leer = Bauen("zuhause", NeuerAblauf().Stand, null);
+        Assert.NotNull(FestDeko.InnenPlanen("zuhause", leer.Gebaeude, [], Grafik, Daten.Value, FestDeko.Muster(Daten.Value, Festzeit.Halloween), true, []));
     }
 }

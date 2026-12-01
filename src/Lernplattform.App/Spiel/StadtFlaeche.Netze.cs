@@ -342,7 +342,8 @@ public sealed partial class StadtFlaeche
             }
             else if (grafik.Modell(Fahrzeugmodelle.Zeichnen(auto.Modell)) is { } am)
             {
-                var (ort, richtung) = auto.Lage(auto.Weg);
+                // Sammelliste 493: Ort wie bisher, Blick als Achse Heck-Front (glatt in Kurven)
+                var (ort, richtung) = (auto.Lage(auto.Weg).Ort, auto.Blick(auto.Weg));
                 if (_spiel is { ImBus: true } mitfahrt && auto.Nummer == Buslinie.ErsteNummer)
                 {
                     _busMitFigur = true;

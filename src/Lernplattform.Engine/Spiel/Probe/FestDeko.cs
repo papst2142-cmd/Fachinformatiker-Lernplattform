@@ -73,6 +73,17 @@ public static class FestDeko
     private static IEnumerable<PyObjekt> InnenEintraege(PyObjekt? muster, string platz) =>
         muster is not null && Get(muster, "innen") is PyObjekt innen ? ListeOderLeer(innen, platz).OfType<PyObjekt>() : [];
 
+    /// <summary>
+    /// Sammelliste 496 (Weisung P12-520, Nico): Schneemaenner und Fest-Laternen stehen in keinem Innenraum mehr (sie kommen
+    /// spaeter nach draussen); die uebrige Fest-Deko innen bleibt. Die Datei bleibt unveraendert (nur angehaengt).
+    /// </summary>
+    public static bool NurDraussen(string? modell) =>
+        modell is not null && (modell.Contains("snowman", StringComparison.Ordinal) || modell.Contains("-lantern", StringComparison.Ordinal));
+
+    /// <summary>Sammelliste 496: die Innen-Eintraege eines Platzes, die gezeichnet werden (ohne <see cref="NurDraussen"/>).</summary>
+    private static IEnumerable<PyObjekt> InnenGezeigt(PyObjekt? muster, string platz) =>
+        InnenEintraege(muster, platz).Where(e => AltFuerTests.Value || !NurDraussen(Get(e, "name") as string));
+
     /// <summary>Alle CC0-Modelle, die die Datei nennt (Pruefung: jedes Modell in modelle.bin wird gebraucht).</summary>
     public static List<string> Modelle(PyObjekt daten)
     {
@@ -182,6 +193,16 @@ public static class FestDeko
                     if (!InnenPlaetze.Contains(platz) || punkt is not List<object?> { Count: 2 } p || !p.All(IstZahl))
                     {
                         fehler.Add("festzeiten: innen/orte/" + ort + ": Platz ungueltig " + platz);
+                    }
+                }
+            }
+            foreach (var (ort, plaetze) in Get(daten, "innen_orte_neu") as PyObjekt ?? [])
+            {
+                foreach (var (platz, punkt) in plaetze as PyObjekt ?? [])
+                {
+                    if (!InnenPlaetze.Contains(platz) || punkt is not List<object?> { Count: 2 } p || !p.All(IstZahl))
+                    {
+                        fehler.Add("festzeiten: innen_orte_neu/" + ort + ": Platz ungueltig " + platz);
                     }
                 }
             }
@@ -606,6 +627,15 @@ public static class FestDeko
         }
         var allgemein = Get(daten, "innen") as PyObjekt;
         var feste = allgemein is not null && Get(allgemein, "orte") is PyObjekt orte ? Get(orte, ort) as PyObjekt : null;
+        // Sammelliste 495 (am Ende der Datei angehaengt): innen_orte_neu ersetzt je Ort einzelne Plaetze (Kaufhaus: Baum weg vom Schuhregal in die Mitte des Eingangs)
+        if (feste is not null && !AltFuerTests.Value && Get(daten, "innen_orte_neu") is PyObjekt orteNeu && Get(orteNeu, ort) is PyObjekt ersatz)
+        {
+            feste = (PyObjekt)Py.Kopie(feste)!;
+            foreach (var (platz, punkt) in ersatz)
+            {
+                Py.Setzen(feste, platz, punkt);
+            }
+        }
         var nurWohnung = wohnung && allgemein is not null ? ListeOderLeer(allgemein, "wohnung").Select(Py.Str).ToList() : null;
         var flur = Objekt(gebaeude["flur"]);
         double breite = Py.F(gebaeude["breite"]), tiefe = Py.F(gebaeude["hoehe"]);
@@ -614,6 +644,7 @@ public static class FestDeko
         var personenPlaetze = personen.Select(Wege.Platz).OfType<(double, double)>().ToList();
         var zonen = SpielKern.Regeln.TuerFlaechen(gebaeude);
         var hindernisse = Wege.Hindernisse(gebaeude);
+        var zugaenge = Zugaenge(gebaeude);
 
         var frei = new HashSet<(long, long)>(new LaufOrt(gebaeude, personen).Frei);
         var vorher = Erreichbar(frei, sx, sy);
@@ -629,7 +660,7 @@ public static class FestDeko
             {
                 continue;
             }
-            var kreise = InnenEintraege(muster, platz).Select(e => (E: e, Dx: Zahl(e, "dx"), Dz: Zahl(e, "dz"), R: Radius(e, g, Innenraum.Meter))).ToList();
+            var kreise = InnenGezeigt(muster, platz).Select(e => (E: e, Dx: Zahl(e, "dx"), Dz: Zahl(e, "dz"), R: Radius(e, g, Innenraum.Meter))).ToList();
             var stehend = kreise.Where(k => k.R > 0).ToList();
             if (stehend.Count == 0)
             {
@@ -688,7 +719,7 @@ public static class FestDeko
             foreach (var (kx, kz) in kandidaten)
             {
                 var rechtecke = stehend.Select(k => (X1: kx + k.Dx - k.R, Z1: kz + k.Dz - k.R, X2: kx + k.Dx + k.R, Z2: kz + k.Dz + k.R)).ToList();
-                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze) is { } grund)
+                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze, zugaenge) is { } grund)
                 {
                     gruende?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{platz}@{kx:F2},{kz:F2}: {grund}"));
                     continue;
@@ -736,10 +767,16 @@ public static class FestDeko
 
     /// <summary>Warum die Rechtecke hier nicht stehen duerfen (null = sie passen).</summary>
     private static string? Grund(List<(double X1, double Z1, double X2, double Z2)> rechtecke, List<(double, double, double, double)> hindernisse,
-        List<(double X, double Y, double W, double H)> zonen, double breite, double tiefe, double sx, double sy, double startAbstand, List<(double, double)> personen)
+        List<(double X, double Y, double W, double H)> zonen, double breite, double tiefe, double sx, double sy, double startAbstand, List<(double, double)> personen,
+        List<(double X1, double Z1, double X2, double Z2)> zugaenge)
     {
         foreach (var (x1, z1, x2, z2) in rechtecke)
         {
+            // Sammelliste 495: nie im Zugang eines Regals, einer Stange, eines Tischs, einer Kabine oder der Kasse
+            if (!AltFuerTests.Value && zugaenge.Any(z => RechteckAbstand((x1, z1, x2, z2), z) < ZugangFrei))
+            {
+                return "vor einer Einrichtung";
+            }
             // innerhalb des Grundrisses (die Kaesten der Modelle sind groesser als ihr Fuss, Baum und Wand duerfen sich nahe kommen)
             if (x1 < 0 || z1 < 0 || x2 > breite || z2 > tiefe)
             {
@@ -766,6 +803,68 @@ public static class FestDeko
     }
 
     /// <summary>
+    /// Sammelliste 495 (Weisung P12-519): Blick eines Innen-Deko-Stuecks an (<paramref name="x"/>, <paramref name="z"/>): von der
+    /// naechsten Wand weg in den Raum (bisher immer +Z, darum schaute der Schneemann im Kaufhaus zur Rueckwand). Achsenparallel;
+    /// steht das Stueck in keiner Naehe einer Wand (Abstand gleich), gilt +Z wie bisher.
+    /// </summary>
+    public static Vector2 InnenBlick(PyObjekt gebaeude, float x, float z)
+    {
+        if (AltFuerTests.Value)
+        {
+            return Vector2.UnitY;
+        }
+        var (dx, dz, best) = (0.0, 0.0, double.MaxValue);
+        foreach (var (x1, z1, x2, z2) in Wege.Wandstuecke(gebaeude))
+        {
+            double nx = Math.Clamp(x, x1, x2), nz = Math.Clamp(z, z1, z2);
+            var d = ((x - nx) * (x - nx)) + ((z - nz) * (z - nz));
+            if (d < best - 1e-9)
+            {
+                (dx, dz, best) = (x - nx, z - nz, d);
+            }
+        }
+        if (best == double.MaxValue || (Math.Abs(dx) < 1e-6 && Math.Abs(dz) < 1e-6))
+        {
+            return Vector2.UnitY;
+        }
+        return Math.Abs(dz) >= Math.Abs(dx) ? new Vector2(0, Math.Sign(dz)) : new Vector2(Math.Sign(dx), 0);
+    }
+
+    /// <summary>
+    /// Sammelliste 495 (Weisung P12-519): Einrichtung mit Zugang (Regale, Kleiderstangen, Tische, Kabinen, Kasse, Schalter,
+    /// Automaten); vor ihr bleibt <see cref="ZugangFrei"/> frei von Fest-Deko.
+    /// </summary>
+    public static readonly IReadOnlySet<string> MitZugang = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "regal", "kleiderregal", "kleiderstaender", "kleiderschrank", "auslage", "aktenregal", "kasse", "kassentisch", "tresen",
+        "umkleide", "schreibtisch", "besprechungstisch", "esstisch", "werkbank", "geldautomat", "automat", "wartemarken",
+        "schliessfaecher",
+    };
+
+    /// <summary>
+    /// Sammelliste 492/495: true = Innen-Deko wie bis A 1.36.0 (Blick immer +Z, kein Zugang-Abstand, ohne innen_orte_neu, Deko
+    /// auch in der Wohnung); nur fuer Gegenproben und Vorher-Bilder.
+    /// </summary>
+    public static readonly AsyncLocal<bool> AltFuerTests = new();
+
+    /// <summary>Sammelliste 495: so viel Abstand haelt Fest-Deko zu jeder Einrichtung mit Zugang (zwei Koerper breit).</summary>
+    public const double ZugangFrei = 2 * Wege.Koerper;
+
+    /// <summary>Sammelliste 495: die Rechtecke der Einrichtung mit Zugang eines Grundrisses.</summary>
+    public static List<(double X1, double Z1, double X2, double Z2)> Zugaenge(PyObjekt gebaeude) =>
+        [.. Liste(gebaeude["raeume"]).Select(Objekt).SelectMany(r => ListeOderLeer(r, "deko")).Concat(ListeOderLeer(Objekt(gebaeude["flur"]), "deko"))
+            .Select(Objekt).Where(d => d["typ"] is string t && MitZugang.Contains(t))
+            .Select(d => (Py.F(d["x"]), Py.F(d["y"]), Py.F(d["x"]) + Py.F(d["w"]), Py.F(d["y"]) + Py.F(d["h"])))];
+
+    /// <summary>Abstand zweier Rechtecke (0 bei Ueberlappung).</summary>
+    public static double RechteckAbstand((double X1, double Z1, double X2, double Z2) a, (double X1, double Z1, double X2, double Z2) b)
+    {
+        var dx = Math.Max(0, Math.Max(a.X1 - b.X2, b.X1 - a.X2));
+        var dz = Math.Max(0, Math.Max(a.Z1 - b.Z2, b.Z1 - a.Z2));
+        return Math.Sqrt((dx * dx) + (dz * dz));
+    }
+
+    /// <summary>
     /// Die Innen-Deko eines Plans zeichnen; Konfetti nur auf freiem Boden (<paramref name="frei"/>). Sammelliste 347: ein
     /// Feuerwerk bleibt im Raum; <paramref name="halbmesser"/> nennt den groessten Halbmesser an einer Stelle (Abstand zur
     /// naechsten Wand), groessere Funkenkugeln werden so weit verkleinert (null = wie bis A 0.79.0).
@@ -776,7 +875,7 @@ public static class FestDeko
         bool Boden(float x, float z) => frei.Contains(Wege.Zelle(x, z));
         foreach (var (platz, x, z) in plan.Plaetze)
         {
-            foreach (var e in InnenEintraege(muster, platz))
+            foreach (var e in InnenGezeigt(muster, platz))
             {
                 var (ex, ez) = (x + Zahl(e, "dx"), z + Zahl(e, "dz"));
                 var eintrag = e;
@@ -790,7 +889,7 @@ public static class FestDeko
                     eintrag = (PyObjekt)Py.Kopie(e)!;
                     Py.Setzen(eintrag, "r", (double)Math.Max(0.05f, MathF.Min(grenze, Zahl(e, "r"))));
                 }
-                Zeichnen(eintrag, ex, ez, Innenraum.Meter, 0f, Vector2.UnitY, 0, teile, stuecke, g, Boden);
+                Zeichnen(eintrag, ex, ez, Innenraum.Meter, 0f, InnenBlick(plan.Gebaeude, ex, ez), 0, teile, stuecke, g, Boden);
             }
         }
     }
