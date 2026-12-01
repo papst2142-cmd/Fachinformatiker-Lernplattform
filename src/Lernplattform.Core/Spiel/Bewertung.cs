@@ -80,6 +80,8 @@ public static partial class Bewertung
             "diagnose" => DiagnosePruefen(auftrag, AlsObjekt(antwort), inhalt, verfuegbar).Probleme,
             "wartung" => WartungPruefen(auftrag, AlsObjekt(antwort)).Probleme,
             "bestueckung" => Betrieb.FitProbleme(auftrag, AlsObjekt(antwort), inhalt),
+            // Neue Formen nur in Aufgaben einer Fachrichtung (der Inhalt der App kennt sie nicht)
+            Formen.Luecke or Formen.Reihenfolge or Formen.Markieren or Formen.Tabelle => Formen.AntwortProbleme(auftrag, antwort),
             _ => [],
         };
 
@@ -105,6 +107,10 @@ public static partial class Bewertung
             // Ein Fehlgriff ist erlaubt - richtig heisst hier nicht "ohne Probleme"
             var ergebnis = TerminalPruefen(auftrag, AlsObjekt(antwort), inhalt);
             return (ergebnis.Richtig, ergebnis.Probleme.Count);
+        }
+        if (Formen.IstForm(typ))
+        {
+            return Formen.Pruefen(auftrag, antwort);
         }
         if (ProblemTypen.Contains(typ))
         {
@@ -189,6 +195,8 @@ public static partial class Bewertung
                 return WartungLoesung(auftrag);
             case "formular":
                 return FormLoesung(auftrag);
+            case Formen.Luecke or Formen.Reihenfolge or Formen.Markieren or Formen.Tabelle:
+                return Formen.Loesung(auftrag);
         }
         var erlaubt = verfuegbar ?? ListeOderLeerGet(auftrag, "teile");
         var plaetze = Liste(auftrag["slots"]);

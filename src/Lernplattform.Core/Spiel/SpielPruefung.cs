@@ -301,8 +301,11 @@ public static partial class SpielPruefung
 
     // -- Gesamtpruefung ---------------------------------------------------
 
-    /// <summary>validate_game_content</summary>
-    public static List<string> Pruefen(PyObjekt inhalt, Lerninhalte lernen)
+    /// <summary>
+    /// validate_game_content. <paramref name="mitFormen"/>: auch die neuen Formen (<see cref="Formen"/>) gelten,
+    /// nur fuer die Aufgaben einer Fachrichtung; ohne (wie Python) sind sie ein unbekannter Typ.
+    /// </summary>
+    public static List<string> Pruefen(PyObjekt inhalt, Lerninhalte lernen, bool mitFormen = false)
     {
         var probleme = new List<string>();
         var orte = new List<(object? Ort, List<object?> Raeume)> { (OrtBuero, Objekte(Objekt(inhalt["gebaeude"])["raeume"]).Select(r => r["id"]).ToList()) };
@@ -406,7 +409,7 @@ public static partial class SpielPruefung
             tickets[Get(auftrag, "ticket")] = Get(auftrag, "id");
             gesehen.Add(Get(auftrag, "id"));
             var typ = Get(auftrag, "typ");
-            if (!In(Aufgabentypen, typ))
+            if (!In(Aufgabentypen, typ) && !(mitFormen && Formen.IstForm(typ)))
             {
                 probleme.Add(Prozent("%s: unbekannter Typ '%s'", wo, typ));
             }
@@ -465,6 +468,7 @@ public static partial class SpielPruefung
                 "terminal" => TerminalAuftrag(auftrag, inhalt),
                 "diagnose" => DiagnoseAuftrag(auftrag, inhalt),
                 "wartung" => WartungAuftrag(auftrag, inhalt),
+                _ when mitFormen && Formen.IstForm(typ) => Formen.Probleme(auftrag),
                 _ => [],
             };
             probleme.AddRange(eigene.Select(t => wo + ": " + t));
