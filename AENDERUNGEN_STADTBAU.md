@@ -3,6 +3,13 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.69.1
+
+Eine neue Stadt als Paket darf nicht mehr „si“, „ae“, „dpa“ oder „dv“ heißen. Diese Kürzel gehören künftig den Spielaufgaben der Fachrichtungen.
+
+- Wählst du beim Anlegen einer Paket-Stadt einen dieser Namen, sagt das Werkzeug wie bei „stadt1“, dass die Kennung schon vergeben ist.
+- Sonst ändert sich nichts; Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.69.0
 
 Das Werkzeug baut die Stadt nach jedem Schritt nur noch einmal für die Prüfung und die Laufzeiten zusammen. Anzeige und Ergebnisse bleiben genau gleich.

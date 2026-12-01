@@ -33,21 +33,7 @@ public static class SpielInhalt
         object? Lies(string name) => Py.Lesen(lesen(name) ?? throw new FileNotFoundException(name + ".json fehlt"));
         bool Gibt(string name) => lesen(name) is not null;
 
-        var aufgaben = VariantenAufloesen(Lies("aufgaben"));
-        if (Gibt("aufgaben_vorlagen"))
-        {
-            var vorlagen = Lies("aufgaben_vorlagen");
-            aufgaben.AddRange(VariantenAufloesen(vorlagen is PyObjekt v && Py.Hat(v, "vorlagen") ? v["vorlagen"] : new List<object?>(), vorlage: true));
-        }
-        var faelle = VariantenAufloesen(Lies("zwischenfaelle"));
-        foreach (var aufgabe in aufgaben.Concat(faelle))
-        {
-            ZeilenFelder(aufgabe);
-        }
-        foreach (var fall in faelle)
-        {
-            Py.Setzen(fall, "zwischenfall", true);
-        }
+        var (aufgaben, faelle) = Auftraege(Lies("aufgaben"), Gibt("aufgaben_vorlagen") ? Lies("aufgaben_vorlagen") : null, Lies("zwischenfaelle"));
         var story = Lies("story") as PyObjekt ?? throw new InvalidDataException("story.json ist kein Objekt");
         var storyWerte = new PyObjekt();
         foreach (var (k, wert) in story)
@@ -71,6 +57,31 @@ public static class SpielInhalt
             { "projektarbeiten", projektarbeiten },
             { "serverfarm", Gibt("serverfarm") ? Serverfarm(Lies("serverfarm")) : new PyObjekt() },
         };
+    }
+
+    /// <summary>
+    /// Auftraege, Vorlagen und Zwischenfaelle aufbereiten wie <c>load_game_content</c> (Varianten aufloesen, Zeilen zu Texten,
+    /// Zwischenfaelle markieren). Ausgelagert fuer den Abschnitt <c>spiel</c> der Fachrichtungs-Pakete
+    /// (<see cref="FachrichtungsSpiel"/>, Weisung P12-498 Punkt 2): dieselbe Aufbereitung an einer Stelle. <paramref name="vorlagen"/>
+    /// ist der Inhalt von <c>aufgaben_vorlagen.json</c> (Objekt mit <c>vorlagen</c>) oder null.
+    /// </summary>
+    public static (List<PyObjekt> Aufgaben, List<PyObjekt> Faelle) Auftraege(object? aufgabenListe, object? vorlagen, object? faelleListe)
+    {
+        var aufgaben = VariantenAufloesen(aufgabenListe);
+        if (vorlagen is not null)
+        {
+            aufgaben.AddRange(VariantenAufloesen(vorlagen is PyObjekt v && Py.Hat(v, "vorlagen") ? v["vorlagen"] : new List<object?>(), vorlage: true));
+        }
+        var faelle = VariantenAufloesen(faelleListe);
+        foreach (var aufgabe in aufgaben.Concat(faelle))
+        {
+            ZeilenFelder(aufgabe);
+        }
+        foreach (var fall in faelle)
+        {
+            Py.Setzen(fall, "zwischenfall", true);
+        }
+        return (aufgaben, faelle);
     }
 
     /// <summary>Wie <see cref="Laden(Func{string, byte[]?}, object?)"/> aus einem Ordner.</summary>

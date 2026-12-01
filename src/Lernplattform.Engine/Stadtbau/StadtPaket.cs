@@ -20,8 +20,8 @@ public static partial class StadtPaket
     /// <summary>Hoechstlaenge des Namens (wie im Kopf eines Pakets).</summary>
     public const int NameHoechstens = 40;
 
-    /// <summary>Kennungen, die kein Paket tragen darf (Stadt 1 und der Vorsatz der falsch gelieferten Ware).</summary>
-    public static readonly IReadOnlyList<string> Reserviert = [AktiveFassung.Stadt1, "falschlieferung"];
+    /// <summary>Kennungen, die kein Paket tragen darf (Stadt 1, der Vorsatz der falsch gelieferten Ware und die Vorsaetze der Fachrichtungen).</summary>
+    public static readonly IReadOnlyList<string> Reserviert = [AktiveFassung.Stadt1, "falschlieferung", "si", "ae", "dpa", "dv"];
 
     [GeneratedRegex(@"^[a-z][a-z0-9_]{1,31}\z", RegexOptions.CultureInvariant)]
     private static partial Regex KennungMuster();

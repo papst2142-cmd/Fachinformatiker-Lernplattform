@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.33.0
+Im Spiel ändert sich nichts Sichtbares. Die App ist jetzt darauf vorbereitet, dass die Fachrichtungs-Pakete für FIAE, FIDP und FIDV später eigene Spielaufgaben mitbringen.
+
+- Spiel und Stadtbau-Werkzeug lesen diese Aufgaben dann an genau einer gemeinsamen Stelle und prüfen sie nach denselben Regeln wie die Aufgaben der App. So zeigen beide immer dieselben Aufgaben.
+- Aufgaben einer Fachrichtung zählen wie jede andere Aufgabe zu den Aufträgen des Tages.
+- Heute bringt noch kein Paket solche Aufgaben mit; was du spielst, bleibt genau gleich. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.31.0
 Im Spiel hat jetzt jede Fachrichtung ihre eigenen Spielstände. Wer FIAE, FIDP oder FIDV gewählt hat, spielt eigene Plätze; dein bisheriger Spielstand bleibt vollständig erhalten und gehört zu FISI.
 

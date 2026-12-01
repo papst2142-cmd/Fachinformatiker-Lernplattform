@@ -553,6 +553,30 @@ public class SpielFachrichtungTests
         Assert.Equal("spiel_aktiver_lauf_dpa", Spielstaende.AktiverLaufSchluesselFuer("dpa"));
     }
 
+    // -- Unterbau Spielaufgaben je Fachrichtung (Weisung P12-498 Punkt 2) ---------------------------------------------
+
+    /// <summary>
+    /// Die Verwaltung bildet den Spielinhalt einer Fachrichtung ueber den gemeinsamen Leser (<see cref="FachrichtungsSpiel"/>):
+    /// mit Abschnitt spielt der FIAE-Spielstand dessen Aufgaben, auch nach einem Wechsel hin und zurueck; FISI bleibt genau der
+    /// Inhalt der App. Gegenprobe: ohne Abschnitt fehlt die Aufgabe.
+    /// </summary>
+    [Fact]
+    public void Abschnitt_SpielstandDerFachrichtungSpieltSeineAufgaben()
+    {
+        using var g = new Geraet();
+        var (abschnitt, gruende) = FachrichtungsSpiel.Lesen(FachrichtungsSpielTests.Json("ae", FachrichtungsSpielTests.Muster("ae", "eins")), "ae");
+        Assert.Empty(gruende);
+        static bool Hat(Spielverwaltung v) => SpielDaten.Liste(v.SpielInhalt["aufgaben"]).Any(a => Py.Str(SpielDaten.Objekt(a)["id"]) == "ae:eins");
+        var v = new Spielverwaltung(g.Schreiber, g.Name, Inhalt, () => Guid.NewGuid().ToString("N"), Vorgaenge.Sperren,
+            fachrichtung: "ae", abschnitt: fr => fr == "ae" ? abschnitt : null);
+        Assert.True(Hat(v));
+        Assert.True(v.FachrichtungSetzen(Spielstaende.Fisi));
+        Assert.Same(Inhalt, v.SpielInhalt);
+        Assert.True(v.FachrichtungSetzen("ae"));
+        Assert.True(Hat(v));
+        Assert.False(Hat(g.Neu("ae")));
+    }
+
     // -- 1: Fingerabdruecke FISI bleiben (G43 f2b59ce8) -------------------------------------------------------------
 
     /// <summary>
