@@ -69,7 +69,7 @@
    "ab_tag": 3,
    "ticket": [
     "Petra hat die Wartungs-Software der Ticketautomaten offen: „Wir brauchen eine kleine Methode, die zu einer Automatennummer die Position in der Liste liefert. Die Liste ist nicht sortiert, es sind nur 60 Automaten.“",
-    "„Wird die Nummer nicht gefunden, soll ein Wert zurückkommen, der nie eine gültige Position sein kann. Den Rest hat Tim schon getippt.“"
+    "„Wird die Nummer nicht gefunden, soll ein Wert zurückkommen, der nie eine gültige Position sein kann. Den Rest hat Jonas schon getippt.“"
    ],
    "frage": "Fülle die Lücken so, dass die Methode richtig sucht.",
    "code": [
@@ -4171,7 +4171,7 @@
    "ab_tag": 59,
    "ticket": [
     "Aylin Demir leitet seit Kurzem die Leitstelle und sammelt Anforderungen für die neue Zuganzeige: „Nach einem Stromausfall muss die Anzeige spätestens zwei Minuten nach dem Hochfahren wieder laufen, mit den letzten bekannten Zugpositionen. Nichts davon darf verloren gehen.“",
-    "„Horst nennt das ‚die Kiste soll wieder aufstehen‘. Fürs Lastenheft brauche ich den Begriff aus der ISO/IEC 25010.“"
+    "„Mein Vorgänger hat so etwas immer ‚die Kiste soll wieder aufstehen‘ genannt. Fürs Lastenheft brauche ich den Begriff aus der ISO/IEC 25010.“"
    ],
    "frage": "Welches Teilmerkmal (mit Merkmal) beschreibt diese Anforderung?",
    "optionen": [
@@ -5915,7 +5915,7 @@
    "ab_tag": 58,
    "ticket": [
     "Aylin Demir, die neue Leiterin der Leitstelle, hat den Termin im Kalender: „Morgen soll Version 3.2 der Leitstellen-Anzeige live gehen. Vorher machst du den Sicherheitscheck nach unserer Liste, so ist es abgemacht.“",
-    "„Horst sagt, früher habe man so etwas einfach eingespielt. Früher hatten wir auch noch Faxgeräte.“"
+    "„Mein Vorgänger hat immer gesagt, früher habe man so etwas einfach eingespielt. Früher hatten wir auch noch Faxgeräte.“"
    ],
    "frage": "Arbeite die Prüfpunkte ab, bewerte jeden und wähle den Abschluss für das Protokoll.",
    "pruefpunkte": [
@@ -7674,7 +7674,7 @@
    "ab_tag": 70,
    "ticket": [
     "Aylin Demir legt dir das Protokoll hin: „Das Python-Skript für den Nachtbericht läuft seit einem Jahr. Heute Nacht ist es abgebrochen: TypeError: can only concatenate str (not \"int\") to str. Und zwar in dem Zweig für Zugausfälle wegen Sturm.“",
-    "„Den Zweig gab es von Anfang an. Warum knallt es erst jetzt, nach einem Jahr? Mit eurem C# wäre das nicht passiert, sagt Horst.“"
+    "„Den Zweig gab es von Anfang an. Warum knallt es erst jetzt, nach einem Jahr? Mit eurem C# wäre das nicht passiert, meint Ulla.“"
    ],
    "frage": "Warum fiel der Fehler erst heute Nacht auf?",
    "optionen": [
@@ -11142,7 +11142,7 @@
        "was": "Reparaturaufträge",
        "richtung": "aufsteigend",
        "eins": "Mehmet hat eine Liste mit Reparaturzeiten in Minuten: „Die kürzesten Aufträge will ich morgens zuerst sehen. Es sind nur 30 Stück, da reicht ein einfaches Verfahren.“",
-       "zwei": "„Tim hat Insertion Sort angefangen und dann Mittag gemacht. Kannst du die drei Lücken füllen?“",
+       "zwei": "„Jonas hat Insertion Sort angefangen und dann Mittag gemacht. Kannst du die drei Lücken füllen?“",
        "erkl": "Aufsteigend heißt: Solange j gültig ist UND der Nachbar a[j] größer als wert ist, rückt er nach rechts. Mit || würde die Schleife bei j = -1 weiterlaufen und a[-1] lesen. Mit < würde absteigend sortiert, mit == gar nicht."
       }
      },
@@ -12438,7 +12438,7 @@
      "reputation": 6
     },
     "ticket": [
-     "Horst schiebt dir das Prüfblatt hin: „Monatscheck. Ich will Zahlen sehen, keine Bauchgefühle. {{anlass}}“",
+     "{{eins}}",
      "„Sortierzeit, Warteschlange, Rekursion, Suchzeit. Alles messen, alles eintragen, dann sagst du mir, was zu tun ist.“"
     ],
     "frage": "Arbeite die Prüfpunkte ab, bewerte jeden und wähle den Abschluss für das Protokoll.",
@@ -12482,7 +12482,7 @@
     "varianten": [
      {
       "werte": {
-       "anlass": "Diesen Monat war es ruhig. Mal sehen, ob die Zahlen das auch sagen.",
+       "eins": "Horst schiebt dir das Prüfblatt hin: „Monatscheck. Ich will Zahlen sehen, keine Bauchgefühle. Diesen Monat war es ruhig. Mal sehen, ob die Zahlen das auch sagen.“",
        "sortierung": "10.000 Einträge: 4 ms, 20.000 Einträge: 9 ms.",
        "queue": "12 Meldungen, um 23:05 Uhr alle abgearbeitet.",
        "rekursion": "Größte Tiefe 41.",
@@ -12501,9 +12501,10 @@
       "auffaellig": [
        "queue"
       ],
+      "auftraggeber": "aylin",
       "abschluss_antwort": "Folgeauftrag: Abarbeitung der Meldungswarteschlange beschleunigen",
       "werte": {
-       "anlass": "Die Kollegen sagen, Meldungen kommen manchmal erst Stunden später an.",
+       "eins": "Aylin Demir legt dir das Prüfblatt ordentlich abgeheftet hin: „Der Monatscheck steht an. Die Kollegen sagen, Meldungen kommen manchmal erst Stunden später an. Bitte miss alles sauber nach.“",
        "sortierung": "10.000 Einträge: 4 ms, 20.000 Einträge: 9 ms.",
        "queue": "3.480 Meldungen, Tendenz seit Wochen steigend: Es kommen mehr herein, als abgearbeitet werden.",
        "rekursion": "Größte Tiefe 38.",
@@ -12522,9 +12523,10 @@
       "auffaellig": [
        "rekursion"
       ],
+      "auftraggeber": "aylin",
       "abschluss_antwort": "Folgeauftrag: Streckensuche ohne Rekursion mit eigenem Stack umbauen",
       "werte": {
-       "anlass": "Seit die neuen Strecken nach Lindenau eingetragen sind, ist die Streckensuche zweimal abgestürzt.",
+       "eins": "Aylin reicht dir das Prüfblatt: „Monatscheck, bitte gründlich. Seit die neuen Strecken nach Lindenau eingetragen sind, ist die Streckensuche zweimal abgestürzt.“",
        "sortierung": "10.000 Einträge: 4 ms, 20.000 Einträge: 9 ms.",
        "queue": "9 Meldungen, um 23:02 Uhr alle abgearbeitet.",
        "rekursion": "Größte Tiefe 620. Vor drei Monaten waren es 230, die neuen Strecken haben längere Wege.",
@@ -15408,7 +15410,7 @@
       },
       "ticket": [
        "Lina testet die Maske „Ersatzfahrt anlegen“ der Leitstellen-Software. Die Abfahrtszeit wird mit ^([01]\\d|2[0-3]):[0-5]\\d$ geprüft.",
-       "„Horst hat schon gemeckert, dass 7:30 nicht geht“, sagt sie. „Ich will vorher wissen, was das Feld annimmt, bevor er wieder anruft.“"
+       "„Aylin hat schon gefragt, warum 7:30 nicht geht“, sagt sie. „Ich will wissen, was das Feld annimmt, bevor sie wieder anruft.“"
       ],
       "frage": "Trage für jede Eingabe ein, ob das Feld sie annimmt.",
       "spalten": [
@@ -16557,7 +16559,7 @@
       "werte": {
        "thema": "das Fenster, das nie geht"
       },
-      "auftraggeber": "horst",
+      "auftraggeber": "aylin",
       "raum": "leitstelle",
       "prioritaet": "hoch",
       "anforderungen": {
@@ -16568,7 +16570,7 @@
        "reputation": 6
       },
       "ticket": [
-       "Horst knurrt: „Nach einer Schicht frisst die Leitstellen-Anzeige drei Gigabyte. Ulla sagt, jedes Meldungsfenster, das ich je geöffnet habe, steckt noch im Speicher. Obwohl ich die alle zugemacht habe!“",
+       "Aylin Demir hat eine Messung mitgebracht: „Nach einer Schicht belegt die Leitstellen-Anzeige drei Gigabyte. Ulla sagt, jedes Meldungsfenster, das wir geöffnet haben, steckt noch im Speicher, obwohl alle wieder geschlossen sind.“",
        "Der Meldedienst lebt so lange wie das Programm. Er meldet neue Funksprüche schon auf dem UI-Thread."
       ],
       "frage": "Fülle die Lücken so, dass sich das Fenster beim Öffnen anmeldet und beim Schließen wieder abmeldet.",
@@ -19952,13 +19954,13 @@
       "antwort": "Fehlerzustand",
       "erklaerung": [
        "Der Fehlerzustand (Defekt) ist die fehlerhafte Stelle im Code. Er kann lange unentdeckt bleiben, solange der betroffene Code nicht ausgeführt wird.",
-       "Erst wenn die Funktion läuft und ein falsches Ergebnis liefert, entsteht eine Fehlerwirkung. Die Fehlhandlung war der Irrtum beim Schreiben."
+       "Erst wenn die Funktion läuft und ein falsches Ergebnis liefert, entsteht eine Fehlerwirkung. Die Fehlhandlung war der Irrtum beim Schreiben. Fehlermaskierung hieße, dass ein Fehler einen anderen verdeckt, das ist hier nicht der Fall."
       ]
      },
      {
       "werte": {},
       "ab_tag": 75,
-      "auftraggeber": "horst",
+      "auftraggeber": "aylin",
       "raum": "leitstelle",
       "anforderungen": {
        "ae_qualitaet": 50
@@ -19967,10 +19969,10 @@
        "geld": 70,
        "reputation": 6
       },
-      "titel": "Horst sieht nur Unsinn",
+      "titel": "Die Anzeige zeigt Falsches",
       "ticket": [
-       "Horst Grabowski poltert ins Büro: „Eure Anzeige zeigt beim RE 12 seit heute früh ‚pünktlich‘, obwohl der seit einer halben Stunde steht! Welche Zeile schuld ist, interessiert mich nicht. Ich sehe nur, dass das Ding Unsinn anzeigt.“",
-       "„Und wie heißt das, was ich da sehe, in eurem Fachchinesisch?“"
+       "Aylin Demir meldet sich ruhig aus der Leitstelle: „Unsere Anzeige zeigt beim RE 12 seit heute früh ‚pünktlich‘, obwohl der Zug seit einer halben Stunde steht. Welche Zeile im Code schuld ist, kann ich nicht beurteilen. Ich sehe nur, dass die Anzeige etwas Falsches zeigt.“",
+       "„Für meinen Störungsbericht: Wie heißt das, was wir hier sehen, im Fachbegriff?“"
       ],
       "optionen": [
        "Fehlerzustand",
@@ -19980,8 +19982,8 @@
       ],
       "antwort": "Fehlerwirkung",
       "erklaerung": [
-       "Die Fehlerwirkung (Ausfall) ist das sichtbare falsche Verhalten beim Ausführen, hier die falsche Anzeige. Horst sieht nur die Wirkung, nicht die Ursache im Code.",
-       "Dahinter steckt ein Fehlerzustand im Code, der auf eine Fehlhandlung beim Programmieren zurückgeht."
+       "Die Fehlerwirkung (Ausfall) ist das sichtbare falsche Verhalten beim Ausführen, hier die falsche Anzeige. Aylin sieht nur die Wirkung, nicht die Ursache im Code.",
+       "Dahinter steckt ein Fehlerzustand im Code, der auf eine Fehlhandlung beim Programmieren zurückgeht. Fehlermaskierung hieße, dass ein Fehler einen anderen verdeckt, davon ist hier nichts zu sehen."
       ]
      }
     ]
@@ -23424,7 +23426,7 @@
       "raum": "leitstelle",
       "prioritaet": "kritisch",
       "ticket": [
-       "Aylin ruft an: „Die neue Abfahrtsanzeige auf Gleis 1 zeigt alle Züge eine Stunde zu früh. Die RB 31 um 07:45 steht da mit 06:45. Die Fahrgäste rennen, und Horst sagt ‚Hab ich doch gleich gesagt‘.“",
+       "Aylin ruft an: „Die neue Abfahrtsanzeige auf Gleis 1 zeigt alle Züge eine Stunde zu früh. Die RB 31 um 07:45 steht da mit 06:45. Die Fahrgäste rennen los und stehen dann eine Stunde am Bahnsteig.“",
        "„Die alte Anzeige auf Gleis 2 zeigt alles richtig. Beide holen ihre Daten aus derselben API.“"
       ],
       "pruefungen": [
@@ -23916,7 +23918,7 @@
       ],
       "werte": {
        "wer": "Ulla",
-       "anlass": "Frank sagt, die Verkäufe von heute früh tauchen in der Abrechnung noch nicht auf.",
+       "anlass": "Paul sagt, die Verkäufe von heute früh tauchen in der Abrechnung noch nicht auf.",
        "laenge": "2.340 Nachrichten, steigend",
        "alter": "18 Minuten",
        "dlq": "Leer.",
@@ -24471,7 +24473,7 @@
      },
      {
       "ab_tag": 72,
-      "auftraggeber": "horst",
+      "auftraggeber": "aylin",
       "raum": "leitstelle",
       "titel": "Durchsage auf der Leitstellen-Anzeige",
       "hilfe": [
@@ -24487,7 +24489,7 @@
        "reputation": 7
       },
       "ticket": [
-       "Horst knallt den Becher auf den Tisch: „Auf der großen Anzeige lief eben ein Laufband mit Werbung für Kaffeemaschinen. Das kam aus dem Feld ‚Durchsage‘. Seit wann kann da jemand Programme reinschreiben?“",
+       "Aylin Demir legt dir in Ruhe einen Ausdruck hin: „Auf der großen Anzeige lief eben ein Laufband mit Werbung für Kaffeemaschinen. Es kam aus dem Feld ‚Durchsage‘. Ich möchte verstehen, wie dort jemand Programmcode unterbringen konnte, und dass es nicht wieder passiert.“",
        "Im View steht @Html.Raw(Model.Durchsage). Außerdem fehlt eine Content Security Policy als zweite Schutzschicht."
       ],
       "code": [
@@ -32323,7 +32325,7 @@
      },
      {
       "ab_tag": 67,
-      "auftraggeber": "horst",
+      "auftraggeber": "aylin",
       "raum": "leitstelle",
       "anforderungen": {
        "ae_vorgehen": 47
@@ -32333,8 +32335,8 @@
        "reputation": 6
       },
       "ticket": [
-       "Horst hat einen Zettel vom Board der Leitstellen-Wartung abgerissen: „Das sind angeblich eure Kanban-Regeln. Seit ihr die habt, dauert alles noch länger.“",
-       "„Ich bin kein Fachmann, aber irgendwas stimmt da nicht.“"
+       "Aylin Demir legt dir ordentlich abgetippte Regeln vom Board der Leitstellen-Wartung hin: „Das sind die Kanban-Regeln eures Wartungsteams. Seit sie gelten, dauern unsere Meldungen eher länger.“",
+       "„Ich bin keine Fachfrau für Kanban, aber ich vermute, dass einige Regeln nicht stimmen. Schaust du sie dir bitte an?“"
       ],
       "frage": "Markiere die Regeln, die den Grundsätzen von Kanban widersprechen.",
       "zeilen": [
@@ -39192,7 +39194,7 @@
    "id": "ae:zf-wz-start-nach-auslieferung",
    "typ": "diagnose",
    "titel": "Anzeige startet nach Auslieferung nicht",
-   "auftraggeber": "horst",
+   "auftraggeber": "aylin",
    "raum": "leitstelle",
    "prioritaet": "kritisch",
    "cat": "systeme",
@@ -39210,8 +39212,8 @@
    },
    "ab_tag": 52,
    "ticket": [
-    "Horst donnert den Hörer auf: „Ihr habt die neue Leitstellen-Anzeige auf den neuen Server gespielt, und jetzt ist der Bildschirm schwarz! Im Test lief sie doch, haben Sie gesagt.“",
-    "„Ich will in zehn Minuten wieder Züge sehen.“"
+    "Aylin ruft an, ruhig, aber bestimmt: „Die neue Leitstellen-Anzeige ist seit der Auslieferung auf den neuen Server schwarz. Im Test lief sie einwandfrei.“",
+    "„Wir fahren gerade mit Papierlisten. Ich brauche die Anzeige in zehn Minuten wieder.“"
    ],
    "frage": "Grenze den Fehler ein: Prüfungen durchführen, dann Ursache und Maßnahme wählen.",
    "pruefungen": [

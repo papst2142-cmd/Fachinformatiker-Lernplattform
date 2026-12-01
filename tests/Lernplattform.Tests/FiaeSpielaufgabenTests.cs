@@ -12,7 +12,8 @@ namespace Lernplattform.Tests;
 /// <c>lernen_ae_7</c> als Abschnitt spiel). Abnahmesaetze: (1) die Quelle besteht die Ladepruefung des Spiels mit den
 /// FIAE-Lerninhalten ohne einen Fund (Gegenprobe: ein kaputter Eintrag wird gefunden); (2) genau 150 Auftraege, 130 Vorlagen und
 /// 50 Zwischenfaelle, alle mit Kennung <c>ae:</c>, die Kampagne als Kette von 18 Auftraegen; (3) das echte Paket traegt die Quelle
-/// bytegleich und ist gut; (4) ein FIAE-Spielstand bekommt die Aufgaben dazu, FISI bleibt genau gleich.
+/// bytegleich und ist gut; (4) ein FIAE-Spielstand bekommt die Aufgaben dazu, FISI bleibt genau gleich; (5) Weisung P12-511
+/// Regel C: Auftraggeber und jeder Name im Ticket sind am Tag des Eintrags im Spiel da (aus den echten Personen-Daten).
 /// </summary>
 public class FiaeSpielaufgabenTests
 {
@@ -114,5 +115,97 @@ public class FiaeSpielaufgabenTests
             PythonJson.Text(FachrichtungsSpiel.InhaltFuer(inhalt, Spielstaende.Fisi, abschnitt)));
         Assert.Equal(PythonJson.Text(FachrichtungsSpiel.InhaltFuer(inhalt, "dv", null)),
             PythonJson.Text(FachrichtungsSpiel.InhaltFuer(inhalt, "dv", abschnitt)));
+    }
+
+    /// <summary>
+    /// Weisung P12-511 Regel C: feste Ausnahmen (Name im Ticket ausdruecklich in der Vergangenheit). Nur mit Begruendung erweitern.
+    /// </summary>
+    private static readonly HashSet<(string Id, string Person)> NamenAusnahmen =
+    [
+        ("ae:oop-review-zugmeldung", "horst"),          // „hat die Leitstelle von Horst uebernommen“
+        ("ae:wz-wartung-fremdbibliotheken", "frank"),   // „hat mir Frank dagelassen“
+    ];
+
+    /// <summary>Personen des Spiels mit Tag von/bis und Namensteilen (Kollegen und Personen der Kundenorte).</summary>
+    private static Dictionary<string, (long Ab, long Bis, string[] Teile)> SpielPersonen()
+    {
+        var spiel = Path.Combine(Pfade.Inhalte, "spiel");
+        var liste = new List<System.Text.Json.JsonElement>();
+        liste.AddRange(System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(Path.Combine(spiel, "kollegen.json"))).RootElement.EnumerateArray());
+        foreach (var ort in System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(Path.Combine(spiel, "kunden.json"))).RootElement
+            .GetProperty("orte").EnumerateArray())
+        {
+            if (ort.TryGetProperty("personen", out var pers))
+            {
+                liste.AddRange(pers.EnumerateArray());
+            }
+        }
+        static long Zahl(System.Text.Json.JsonElement e, string feld, long sonst) =>
+            e.TryGetProperty(feld, out var w) && w.ValueKind == System.Text.Json.JsonValueKind.Number ? w.GetInt64() : sonst;
+        return liste.ToDictionary(e => e.GetProperty("id").GetString()!, e => (Zahl(e, "ab_tag", 1), Zahl(e, "bis_tag", 999),
+            e.GetProperty("name").GetString()!.Split(' ').Where(t => t.Length > 2 && !t.EndsWith('.')).ToArray()));
+    }
+
+    /// <summary>Regel C: Funde fuer Auftraggeber und Namen im Ticket (ganzes Wort) am Tag des Eintrags.</summary>
+    private static List<string> PersonenFunde(IEnumerable<PyObjekt> eintraege)
+    {
+        var personen = SpielPersonen();
+        var funde = new List<string>();
+        foreach (var a in eintraege)
+        {
+            var id = Py.Str(a["id"]);
+            var tag = Py.Hat(a, "ab_tag") ? Convert.ToInt64(a["ab_tag"], System.Globalization.CultureInfo.InvariantCulture) : 1L;
+            var wer = Py.Str(a["auftraggeber"]);
+            if (personen.TryGetValue(wer, out var p) && (tag < p.Ab || tag > p.Bis))
+            {
+                funde.Add(id + ": Auftraggeber " + wer + " an Tag " + tag);
+            }
+            var ticket = a["ticket"] is List<object?> zeilen ? string.Join("\n", zeilen.Select(z => Py.Str(z))) : Py.Str(a["ticket"]);
+            foreach (var (pid, (ab, bis, teile)) in personen)
+            {
+                if ((tag >= ab && tag <= bis) || NamenAusnahmen.Contains((id.Split('#')[0], pid)))
+                {
+                    continue;
+                }
+                if (teile.Any(t => System.Text.RegularExpressions.Regex.IsMatch(ticket, @"(?<!\w)" + System.Text.RegularExpressions.Regex.Escape(t) + @"(?!\w)")))
+                {
+                    funde.Add(id + ": Name von " + pid + " im Ticket an Tag " + tag);
+                }
+            }
+        }
+        return funde;
+    }
+
+    [Fact]
+    public void Personen_AmTagDesEintragsDa_MitGegenprobe()
+    {
+        var abschnitt = Lesen(File.ReadAllBytes(Quelle));
+        Assert.Empty(PersonenFunde(abschnitt.Aufgaben.Concat(abschnitt.Zwischenfaelle)));
+        // Gegenprobe 1: ein Horst-Auftrag an Tag 49 ist rot (Horst bis Tag 48), an Tag 48 nicht
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Quelle))!.AsObject();
+        var horst = json["aufgaben"]![0]!.DeepClone().AsObject();
+        horst["id"] = "ae:gegenprobe-horst";
+        horst["auftraggeber"] = "horst";
+        horst["raum"] = "leitstelle";
+        horst["ticket"] = new System.Text.Json.Nodes.JsonArray("Probe.");
+        horst["ab_tag"] = 49;
+        // Gegenprobe 2: der Name Tim im Ticket an Tag 3 ist rot (Tim ab Tag 12)
+        var tim = json["aufgaben"]![0]!.DeepClone().AsObject();
+        tim["id"] = "ae:gegenprobe-tim";
+        tim["ticket"] = new System.Text.Json.Nodes.JsonArray("Den Rest hat Tim schon getippt.");
+        tim["ab_tag"] = 3;
+        var probe = new System.Text.Json.Nodes.JsonObject
+        {
+            ["format"] = 1, ["fachrichtung"] = "ae", ["aufgaben"] = new System.Text.Json.Nodes.JsonArray(horst, tim),
+        };
+        var funde = PersonenFunde(Lesen(Encoding.UTF8.GetBytes(probe.ToJsonString())).Aufgaben);
+        Assert.Equal(["ae:gegenprobe-horst: Auftraggeber horst an Tag 49", "ae:gegenprobe-tim: Name von tim im Ticket an Tag 3"], funde);
+        horst["ab_tag"] = 48;
+        tim["ab_tag"] = 12;
+        var gut = new System.Text.Json.Nodes.JsonObject
+        {
+            ["format"] = 1, ["fachrichtung"] = "ae", ["aufgaben"] = new System.Text.Json.Nodes.JsonArray(horst.DeepClone(), tim.DeepClone()),
+        };
+        Assert.Empty(PersonenFunde(Lesen(Encoding.UTF8.GetBytes(gut.ToJsonString())).Aufgaben));
     }
 }
