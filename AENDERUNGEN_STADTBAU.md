@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.71.0
+
+Die Textdatei „Gerät und Hardware“, die „An CC senden“ neben die Stadt-Datei legt, ist auf Android-Tablets jetzt vollständig.
+
+- Sie nennt den Chip des Prozessors, die Zahl der Kerne und den höchsten Takt je Kerngruppe, den freien Speicher mit Gesamtgröße, den Bildschirm mit Bildpunkten, Dichte, aktueller und höchster Bildrate und Schriftgröße des Systems.
+- Neu ist die Zeile „Energie“: Energiesparmodus, Wärmestufe, Akkustand und ob das Gerät lädt. Am PC steht dort „unbekannt“, der freie Speicher zeigt dort zusätzlich die Gesamtgröße.
+- Gerätename, Seriennummer und Geräte-Kennung stehen weiterhin nie darin. Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.70.0
 
 Im Reiter „Quests“ stehen jetzt auch die Quests der Fachrichtungen Anwendungsentwicklung (FIAE), Daten- und Prozessanalyse (FIDP) und Digitale Vernetzung (FIDV), genau so, wie das Spiel sie spielt.

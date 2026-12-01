@@ -45,6 +45,8 @@ internal static class TouchProbe
             // Weisung P12-499: Beispiel des Blocks „Gerät und Hardware“ aus dem Emulator (Zeilen HARDWARE, nur Angabe, kein Urteil);
             // das Spiel ist jetzt offen (Grafik und Bildzeiten gesetzt), der Bildschirm wird wie beim Oeffnen der Diagnose gemerkt
             await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Programm.HardwareDienst.BildschirmMerken(ansicht));
+            // Weisung P12-506 Punkt 1: dazu die Kopfzeile „Gerät:“ des Berichts (Android-Version und Architektur)
+            Log("HARDWARE Gerät: " + Lernplattform.Core.Diagnose.Problembericht.GeraetText("Handy"));
             foreach (var zeile in Lernplattform.Programm.HardwareDienst.Zeilen())
             {
                 Log("HARDWARE " + zeile);

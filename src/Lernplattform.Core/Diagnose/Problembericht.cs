@@ -79,6 +79,12 @@ public static class Problembericht
     /// <param name="plattform">Ersatz, wenn system leer ist (Pythons sys.platform); Vorgabe vom laufenden System.</param>
     public static string GeraetText(string geraet, (string System, string Release, string Machine)? angaben = null, string? plattform = null)
     {
+        // Weisung P12-506 Punkt 1: auf Android stand „Handy · Linux (API (aarch64)“ (uname-Teile der Systembeschreibung);
+        // dort gilt die Android-Version aus Build, die die App setzt (Hardware.Plattform)
+        if (angaben is null && OperatingSystem.IsAndroid() && AndroidSystem() is { } android)
+        {
+            return GeraetTextAndroid(geraet, android, RuntimeInformation.OSArchitecture);
+        }
         var (system, release, machine) = angaben ?? Systemangaben();
         if (system.Length == 0)
         {
@@ -89,6 +95,26 @@ public static class Problembericht
         {
             text += " (" + machine + ")";
         }
+        return geraet.Length > 0 ? geraet + " · " + text : text;
+    }
+
+    /// <summary>Android-Version aus Build (z. B. „Android 17 (API 37)“), von der App gesetzt; sonst null.</summary>
+    private static string? AndroidSystem()
+    {
+        try
+        {
+            return Hardware.Plattform?.Invoke().System is { Length: > 0 } s ? s : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Weisung P12-506 Punkt 1: „Handy · Android 17 (API 37) · arm64“ (Architektur in Kleinschrift wie im Hardware-Block).</summary>
+    public static string GeraetTextAndroid(string geraet, string android, Architecture architektur)
+    {
+        var text = android.Trim() + " · " + architektur.ToString().ToLowerInvariant();
         return geraet.Length > 0 ? geraet + " · " + text : text;
     }
 

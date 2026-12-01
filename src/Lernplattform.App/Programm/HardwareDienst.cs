@@ -77,6 +77,11 @@ public static class HardwareDienst
     }
 
     /// <summary>Zeilen des Blocks (im Hintergrund).</summary>
-    public static IEnumerable<string> Zeilen() => Hardware.Zeilen(Hardware.Sammeln(Core.Daten.Ablage.Datenordner(),
-        Grafik ?? "Spiel in dieser Sitzung noch nicht geöffnet", _bildschirm, Leistung(Zustand.Werte), SpielText(Zeiten)));
+    public static IEnumerable<string> Zeilen()
+    {
+        var ordner = Core.Daten.Ablage.Datenordner();
+        // Weisung P12-506 Punkt 5: ohne Spiel in dieser Sitzung die letzte Grafik aus spiel_bilder.log („aus früherer Sitzung“)
+        return Hardware.Zeilen(Hardware.Sammeln(ordner, Hardware.GrafikOderFrueher(Grafik, ordner, "Spiel in dieser Sitzung noch nicht geöffnet"),
+            _bildschirm, Leistung(Zustand.Werte), SpielText(Zeiten)));
+    }
 }

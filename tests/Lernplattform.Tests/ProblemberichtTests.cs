@@ -274,7 +274,9 @@ public class ProblemberichtTests
         Assert.Equal("Prozessor: unbekannt · Kerne unbekannt, Threads unbekannt · unbekannt", z[4]);
         Assert.Equal("Arbeitsspeicher: unbekannt gesamt, unbekannt frei", z[5]);
         Assert.All(z.Skip(2), zeile => Assert.Contains(": ", zeile, StringComparison.Ordinal));
-        Assert.Equal(11, z.Count);
+        // Weisung P12-506 Punkt 6: Zeile „Energie“ dazu (am PC unbekannt)
+        Assert.Equal("Energie: unbekannt", z[9]);
+        Assert.Equal(12, z.Count);
     }
 
     [Fact]

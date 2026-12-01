@@ -35,6 +35,7 @@
     <!-- S 0.61.1 (Weisung P12-350, Sammelliste 435): Dichte sofort uebernehmen und Konfig-Probe, gemeinsam mit der Lernplattform -->
     <Compile Include="..\Lernplattform.Android\Dichte.cs" Link="Dichte.cs" />
     <Compile Include="..\Lernplattform.Android\KonfigProbe.cs" Link="KonfigProbe.cs" />
+    <Compile Include="..\Lernplattform.Android\GeraetZusatz.cs" Link="GeraetZusatz.cs" />
   </ItemGroup>
 
   <ItemGroup>

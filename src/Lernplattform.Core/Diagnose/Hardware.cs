@@ -24,7 +24,8 @@ public static partial class Hardware
     /// <summary>Angaben des Geraets; null = unbekannt. Texte, die nur die Oberflaeche kennt (Grafik, Bildschirm, Spiel), setzt die App.</summary>
     public sealed record Angaben(
         string? Hersteller, string? Modell, string? System, string? Prozessor, int? Kerne, int? Threads, string? Architektur,
-        long? RamGesamt, long? RamFrei, long? PlatteFrei, string? Grafik, string? Bildschirm, string? Leistung, string? Spiel);
+        long? RamGesamt, long? RamFrei, long? PlatteFrei, string? Grafik, string? Bildschirm, string? Leistung, string? Spiel,
+        long? PlatteGesamt = null, string? Takt = null, string? Energie = null);
 
     /// <summary>Die Zeilen des Blocks (mit Leerzeile davor), schon gesaeubert.</summary>
     public static List<string> Zeilen(Angaben a, IEnumerable<string>? verboten = null)
@@ -39,11 +40,13 @@ public static partial class Hardware
             Titel,
             "Hersteller und Modell: " + modell,
             "System: " + W(a.System),
-            "Prozessor: " + W(a.Prozessor) + " · " + kerne + " · " + W(a.Architektur),
+            "Prozessor: " + W(a.Prozessor) + " · " + kerne + " · " + W(a.Architektur)
+                + (string.IsNullOrWhiteSpace(a.Takt) ? "" : " · höchster Takt " + a.Takt.Trim()),
             "Arbeitsspeicher: " + Groesse(a.RamGesamt) + " gesamt, " + Groesse(a.RamFrei) + " frei",
-            "Freier Speicher im Datenordner: " + Groesse(a.PlatteFrei),
+            "Freier Speicher im Datenordner: " + Groesse(a.PlatteFrei) + (a.PlatteFrei is > 0 && a.PlatteGesamt is > 0 ? " von " + Groesse(a.PlatteGesamt) : ""),
             "Grafik: " + W(a.Grafik),
             "Bildschirm: " + W(a.Bildschirm),
+            "Energie: " + W(a.Energie),
             "Einstellungen: " + W(a.Leistung),
             "Spiel: " + W(a.Spiel),
         };
@@ -103,6 +106,30 @@ public static partial class Hardware
     /// <summary>Android: Hersteller und Modell aus Build (von der App gesetzt), sonst null.</summary>
     public static Func<(string? Hersteller, string? Modell, string? System)>? Plattform { get; set; }
 
+    /// <summary>
+    /// Weisung P12-506 (Nicos Testbericht S24 Ultra): was nur Android selbst hergibt (Chip aus Build, Speicher ueber StatFs,
+    /// Bildschirm ueber Display, Energie ueber PowerManager und BatteryManager), schon als Text oder Zahl; null = unbekannt.
+    /// </summary>
+    public sealed record Zusatz(string? Prozessor = null, long? PlatteFrei = null, long? PlatteGesamt = null, string? Bildschirm = null,
+        string? Energie = null);
+
+    /// <summary>Android: Zusatz-Angaben (Argument = Datenordner), von der App gesetzt; sonst null.</summary>
+    public static Func<string, Zusatz>? PlattformZusatz { get; set; }
+
+    /// <summary>
+    /// Weisung P12-506 Punkt 5: Grafik-Zeile, solange das Spiel in dieser Sitzung nicht offen war: die letzte bekannte Grafik
+    /// aus spiel_bilder.log (Datenordner) mit dem Hinweis „aus früherer Sitzung“, sonst <paramref name="ohne"/>.
+    /// </summary>
+    public static string GrafikOderFrueher(string? diesmal, string datenordner, string ohne)
+    {
+        if (!string.IsNullOrWhiteSpace(diesmal))
+        {
+            return diesmal;
+        }
+        var frueher = Sicher(() => LetzteGrafik(Datei(Path.Combine(datenordner, Spiel.Probe.BildZeiten.DateiName))), null);
+        return frueher ?? ohne;
+    }
+
     /// <summary>Angaben dieses Geraets; Grafik, Bildschirm, Leistung und Spiel kommen von der App.</summary>
     public static Angaben Sammeln(string datenordner, string? grafik, string? bildschirm, string? leistung, string? spiel)
     {
@@ -117,10 +144,34 @@ public static partial class Hardware
         system ??= Sicher(() => RuntimeInformation.OSDescription, null);
         var (prozessor, kerne) = Sicher(Prozessor, (null, null));
         var (gesamt, frei) = Sicher(Speicher, (null, null));
-        return new Angaben(hersteller, modell, system, prozessor, kerne, Environment.ProcessorCount,
-            RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(), gesamt, frei, Sicher(() => PlatteFrei(datenordner), null),
-            grafik, bildschirm, leistung, spiel);
+        var (platteFrei, platteGesamt) = Sicher(() => Platte(datenordner), (null, null));
+        string? takt = null;
+        string? energie = null;   // nur Android (Zusatz)
+        if (OperatingSystem.IsAndroid())
+        {
+            // Android: Kerne und hoechster Takt je Kern aus /sys (cpuinfo nennt dort weder Kerne noch Namen)
+            var (sysKerne, sysTakt) = Sicher(() => KerneAusSys(SysCpu), (null, null));
+            kerne ??= sysKerne;
+            takt = sysTakt;
+        }
+        var angaben = new Angaben(hersteller, modell, system, prozessor, kerne, Environment.ProcessorCount,
+            RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(), gesamt, frei, platteFrei,
+            grafik, bildschirm, leistung, spiel, platteGesamt, takt, energie);
+        return PlattformZusatz is { } zusatzLesen && Sicher(() => zusatzLesen(datenordner), null) is { } z ? MitZusatz(angaben, z) : angaben;
     }
+
+    /// <summary>Weisung P12-506: die Werte von Android gehen vor; was Android nicht hergibt (null), bleibt wie gesammelt.</summary>
+    public static Angaben MitZusatz(Angaben a, Zusatz z) => a with
+    {
+        Prozessor = z.Prozessor ?? a.Prozessor,
+        PlatteFrei = z.PlatteFrei ?? a.PlatteFrei,
+        PlatteGesamt = z.PlatteFrei is null ? a.PlatteGesamt : z.PlatteGesamt,
+        Bildschirm = z.Bildschirm ?? a.Bildschirm,
+        Energie = z.Energie ?? a.Energie,
+    };
+
+    /// <summary>Ordner der Prozessoren unter Linux/Android.</summary>
+    public const string SysCpu = "/sys/devices/system/cpu";
 
     private static T Sicher<T>(Func<T> lesen, T vorgabe)
     {
@@ -209,10 +260,15 @@ public static partial class Hardware
         return (gc > 0 ? gc : null, null);
     }
 
-    private static long? PlatteFrei(string ordner)
+    private static (long?, long?) Platte(string ordner)
     {
         var wurzel = Path.GetPathRoot(Path.GetFullPath(ordner));
-        return wurzel is null ? null : new DriveInfo(wurzel).AvailableFreeSpace;
+        if (wurzel is null)
+        {
+            return (null, null);
+        }
+        var laufwerk = new DriveInfo(wurzel);
+        return (laufwerk.AvailableFreeSpace, laufwerk.TotalSize);
     }
 
     /// <summary>Ein Wert von sysctl (nur Mac), hoechstens 2 s.</summary>
