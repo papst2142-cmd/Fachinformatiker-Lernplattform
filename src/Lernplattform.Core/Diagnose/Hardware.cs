@@ -1,0 +1,249 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using Lernplattform.Core.Dashboard;
+
+namespace Lernplattform.Core.Diagnose;
+
+/// <summary>
+/// Weisung P12-499 (Nico 30.11.2026, Sammelliste 487): Block „Gerät und Hardware“ im Problembericht, damit man ohne Rueckfrage
+/// sieht, welches Geraet es ist und wie gut das Programm dort laeuft. Der Block steht unter dem bisherigen Kopf (wie die
+/// Ton-Zeile), der Kopf selbst bleibt wie die Sollwerte G38/G10. Was das System nicht hergibt, heisst „unbekannt“; kein
+/// Lesefehler bricht den Bericht ab.
+/// Datenschutz (fest, A3): nie Rechnername, Benutzername, Seriennummer, IMEI, Werbe- oder Geraete-ID, MAC- oder IP-Adresse,
+/// Konten. Gelesen werden nur Hersteller/Modell, Prozessor, Speicher und Grafik (nie der Rechnername); <see cref="Sauber"/> entfernt zusaetzlich
+/// den Benutzernamen sowie alles, was wie eine MAC-, IP-Adresse oder IMEI aussieht.
+/// </summary>
+public static partial class Hardware
+{
+    public const string Titel = "--- Gerät und Hardware ---";
+    public const string Unbekannt = "unbekannt";
+    public const string Entfernt = "<entfernt>";
+
+    /// <summary>Angaben des Geraets; null = unbekannt. Texte, die nur die Oberflaeche kennt (Grafik, Bildschirm, Spiel), setzt die App.</summary>
+    public sealed record Angaben(
+        string? Hersteller, string? Modell, string? System, string? Prozessor, int? Kerne, int? Threads, string? Architektur,
+        long? RamGesamt, long? RamFrei, long? PlatteFrei, string? Grafik, string? Bildschirm, string? Leistung, string? Spiel);
+
+    /// <summary>Die Zeilen des Blocks (mit Leerzeile davor), schon gesaeubert.</summary>
+    public static List<string> Zeilen(Angaben a, IEnumerable<string>? verboten = null)
+    {
+        static string W(string? s) => string.IsNullOrWhiteSpace(s) ? Unbekannt : s.Trim();
+        var modell = a.Hersteller is null && a.Modell is null ? Unbekannt : string.Join(" ", new[] { a.Hersteller, a.Modell }.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!.Trim()));
+        var kerne = (a.Kerne is { } k ? k.ToString(CultureInfo.InvariantCulture) + " Kerne" : "Kerne " + Unbekannt)
+            + ", " + (a.Threads is { } t ? t.ToString(CultureInfo.InvariantCulture) + " Threads" : "Threads " + Unbekannt);
+        var zeilen = new List<string>
+        {
+            "",
+            Titel,
+            "Hersteller und Modell: " + modell,
+            "System: " + W(a.System),
+            "Prozessor: " + W(a.Prozessor) + " · " + kerne + " · " + W(a.Architektur),
+            "Arbeitsspeicher: " + Groesse(a.RamGesamt) + " gesamt, " + Groesse(a.RamFrei) + " frei",
+            "Freier Speicher im Datenordner: " + Groesse(a.PlatteFrei),
+            "Grafik: " + W(a.Grafik),
+            "Bildschirm: " + W(a.Bildschirm),
+            "Einstellungen: " + W(a.Leistung),
+            "Spiel: " + W(a.Spiel),
+        };
+        var liste = verboten?.ToList() ?? Verboten();
+        return [.. zeilen.Select(z => Sauber(z, liste))];
+    }
+
+    /// <summary>Bytes als GB mit einer Nachkommastelle (Komma), unbekannt bei null.</summary>
+    public static string Groesse(long? bytes) => bytes is { } b && b > 0
+        ? Zahltext.Komma(b / 1024.0 / 1024.0 / 1024.0, 1) + " GB" : Unbekannt;
+
+    /// <summary>
+    /// Benutzername dieses Geraets (Texte unter 3 Zeichen zaehlen nicht, sie kaemen in normalen Woertern vor). Den Rechnernamen
+    /// liest kein Programmteil (Sammelliste 24, <c>GeraetetexteTests.Geraet_OhneRechnername_AusnahmeVonPython</c>); keine der
+    /// gelesenen Quellen (Hersteller/Modell, Prozessor, Speicher, Systembeschreibung) enthaelt ihn.
+    /// </summary>
+    public static List<string> Verboten()
+    {
+        try
+        {
+            var s = Environment.UserName.Trim();
+            return s.Length >= 3 ? [s] : [];
+        }
+        catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException)
+        {
+            return [];
+        }
+    }
+
+    [GeneratedRegex(@"\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b")]
+    private static partial Regex MacAdresse();
+
+    [GeneratedRegex(@"\b(?:\d{1,3}\.){3}\d{1,3}\b")]
+    private static partial Regex IpV4();
+
+    [GeneratedRegex(@"\b(?:[0-9A-Fa-f]{1,4}:){3,7}[0-9A-Fa-f]{1,4}\b")]
+    private static partial Regex IpV6();
+
+    [GeneratedRegex(@"\b\d{14,17}\b")]
+    private static partial Regex LangeNummer();
+
+    /// <summary>Entfernt verbotene Namen (ohne Gross/klein) und alles, was wie MAC-, IP-Adresse oder IMEI/Seriennummer aussieht.</summary>
+    public static string Sauber(string text, IEnumerable<string> verboten)
+    {
+        foreach (var v in verboten.Where(v => v.Length >= 3))
+        {
+            text = text.Replace(v, Entfernt, StringComparison.OrdinalIgnoreCase);
+        }
+        text = MacAdresse().Replace(text, Entfernt);
+        text = IpV4().Replace(text, Entfernt);
+        text = IpV6().Replace(text, Entfernt);
+        return LangeNummer().Replace(text, Entfernt);
+    }
+
+    // -- Sammeln (nur lesen, ohne Adminrechte) ----------------------------------------------------------------------------
+
+    /// <summary>Android: Hersteller und Modell aus Build (von der App gesetzt), sonst null.</summary>
+    public static Func<(string? Hersteller, string? Modell, string? System)>? Plattform { get; set; }
+
+    /// <summary>Angaben dieses Geraets; Grafik, Bildschirm, Leistung und Spiel kommen von der App.</summary>
+    public static Angaben Sammeln(string datenordner, string? grafik, string? bildschirm, string? leistung, string? spiel)
+    {
+        var (hersteller, modell) = Sicher(HerstellerModell, (null, null));
+        string? system = null;
+        if (Plattform?.Invoke() is { } p)
+        {
+            hersteller = p.Hersteller ?? hersteller;
+            modell = p.Modell ?? modell;
+            system = p.System;
+        }
+        system ??= Sicher(() => RuntimeInformation.OSDescription, null);
+        var (prozessor, kerne) = Sicher(Prozessor, (null, null));
+        var (gesamt, frei) = Sicher(Speicher, (null, null));
+        return new Angaben(hersteller, modell, system, prozessor, kerne, Environment.ProcessorCount,
+            RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(), gesamt, frei, Sicher(() => PlatteFrei(datenordner), null),
+            grafik, bildschirm, leistung, spiel);
+    }
+
+    private static T Sicher<T>(Func<T> lesen, T vorgabe)
+    {
+        try
+        {
+            return lesen();
+        }
+        catch (Exception)
+        {
+            // jede Art von Lesefehler: der Bericht geht trotzdem (Wert unbekannt)
+            return vorgabe;
+        }
+    }
+
+    private static string? Datei(string pfad)
+    {
+        if (!File.Exists(pfad))
+        {
+            return null;
+        }
+        var s = File.ReadAllText(pfad).Trim();
+        return s.Length == 0 ? null : s;
+    }
+
+    private static (string?, string?) HerstellerModell()
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            // nur Hersteller und Name des Geraets (fuer alle lesbar); Seriennummern liegen daneben und werden nie gelesen
+            return (Datei("/sys/class/dmi/id/sys_vendor"), Datei("/sys/class/dmi/id/product_name"));
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            using var bios = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
+            return (bios?.GetValue("SystemManufacturer") as string, bios?.GetValue("SystemProductName") as string);
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            return ("Apple", Sysctl("hw.model"));
+        }
+        return (null, null);
+    }
+
+    private static (string?, int?) Prozessor()
+    {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            var zeilen = File.ReadAllLines("/proc/cpuinfo");
+            string? Wert(string name) => zeilen.Where(z => z.StartsWith(name, StringComparison.Ordinal) && z.Contains(':', StringComparison.Ordinal))
+                .Select(z => z[(z.IndexOf(':', StringComparison.Ordinal) + 1)..].Trim()).FirstOrDefault(z => z.Length > 0);
+            var name = Wert("model name") ?? Wert("Hardware") ?? Wert("Processor");
+            int? kerne = int.TryParse(Wert("cpu cores"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var k) ? k : null;
+            return (name, kerne);
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            using var cpu = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+            return ((cpu?.GetValue("ProcessorNameString") as string)?.Trim(), null);
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            return (Sysctl("machdep.cpu.brand_string"), int.TryParse(Sysctl("hw.physicalcpu"), CultureInfo.InvariantCulture, out var k) ? k : null);
+        }
+        return (null, null);
+    }
+
+    private static (long?, long?) Speicher()
+    {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            long? Kb(string name) => File.ReadLines("/proc/meminfo").Where(z => z.StartsWith(name + ":", StringComparison.Ordinal))
+                .Select(z => long.TryParse(z.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1], CultureInfo.InvariantCulture, out var v) ? v * 1024 : (long?)null)
+                .FirstOrDefault();
+            return (Kb("MemTotal"), Kb("MemAvailable"));
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            var status = new SpeicherStatus { Laenge = (uint)Marshal.SizeOf<SpeicherStatus>() };
+            return GlobalMemoryStatusEx(ref status) ? ((long)status.Gesamt, (long)status.Frei) : (null, null);
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            return (long.TryParse(Sysctl("hw.memsize"), CultureInfo.InvariantCulture, out var b) ? b : null, null);
+        }
+        var gc = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        return (gc > 0 ? gc : null, null);
+    }
+
+    private static long? PlatteFrei(string ordner)
+    {
+        var wurzel = Path.GetPathRoot(Path.GetFullPath(ordner));
+        return wurzel is null ? null : new DriveInfo(wurzel).AvailableFreeSpace;
+    }
+
+    /// <summary>Ein Wert von sysctl (nur Mac), hoechstens 2 s.</summary>
+    private static string? Sysctl(string name)
+    {
+        using var p = Process.Start(new ProcessStartInfo("/usr/sbin/sysctl", ["-n", name]) { RedirectStandardOutput = true, UseShellExecute = false });
+        if (p is null)
+        {
+            return null;
+        }
+        var text = p.StandardOutput.ReadToEnd().Trim();
+        return p.WaitForExit(2000) && text.Length > 0 ? text : null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SpeicherStatus
+    {
+        public uint Laenge;
+        public uint Last;
+        public ulong Gesamt;
+        public ulong Frei;
+        public ulong AuslagerungGesamt;
+        public ulong AuslagerungFrei;
+        public ulong VirtuellGesamt;
+        public ulong VirtuellFrei;
+        public ulong VirtuellErweitertFrei;
+    }
+
+#pragma warning disable SYSLIB1054 // LibraryImport braeuchte unsicheren Code im Core; der Aufruf ist einfach und nur unter Windows
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalMemoryStatusEx(ref SpeicherStatus status);
+#pragma warning restore SYSLIB1054
+}

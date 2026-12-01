@@ -42,6 +42,14 @@ internal static class TouchProbe
                 return;
             }
             await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Messung.AutoMessung.TouchProbeAsync(ansicht, Log, umkehren));
+            // Weisung P12-499: Beispiel des Blocks „Gerät und Hardware“ aus dem Emulator (Zeilen HARDWARE, nur Angabe, kein Urteil);
+            // das Spiel ist jetzt offen (Grafik und Bildzeiten gesetzt), der Bildschirm wird wie beim Oeffnen der Diagnose gemerkt
+            await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Programm.HardwareDienst.BildschirmMerken(ansicht));
+            foreach (var zeile in Lernplattform.Programm.HardwareDienst.Zeilen())
+            {
+                Log("HARDWARE " + zeile);
+            }
+            Log("HARDWARE ENDE");
         });
     }
 }

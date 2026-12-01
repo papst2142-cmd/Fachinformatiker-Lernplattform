@@ -61,8 +61,10 @@ public static partial class Paket
     /// <summary>
     /// Kennungen, die zur App gehoeren (Stadt 1 bleibt immer in der App, Nico 4a). Seit A 0.89.0 auch <c>falschlieferung</c>:
     /// so heisst der Vorsatz der falsch gelieferten Ware im Spielstand (<see cref="Spiel.PaketQuests.IstPaketAufgabe"/>).
+    /// Seit dem Unterbau der Spielaufgaben je Fachrichtung auch <c>si</c>, <c>ae</c>, <c>dpa</c>, <c>dv</c>: so heissen die
+    /// Vorsaetze der Aufgaben einer Fachrichtung (<see cref="Spiel.FachrichtungsSpiel"/>).
     /// </summary>
-    public static readonly IReadOnlyList<string> Reserviert = [AktiveFassung.Stadt1, Spiel.SpielDaten.Falschlieferung[..^1]];
+    public static readonly IReadOnlyList<string> Reserviert = [AktiveFassung.Stadt1, Spiel.SpielDaten.Falschlieferung[..^1], "si", "ae", "dpa", "dv"];
 
     /// <summary>Hoechste Groesse eines Pakets (alle Dateien zusammen); schuetzt vor zu grossen oder gefaelschten Archiven.</summary>
     public const long HoechstGroesse = 512L * 1024 * 1024;
