@@ -395,7 +395,18 @@ public sealed partial class StadtSzene
         }
         if (Grafik is not null)
         {
-            foreach (var l in Laternen)
+            // eine Laterne ohne freien Platz ist im Werkzeug schon ein Fund der Laternen-Regel (wie StadtbauPruefung.Ampeln);
+            // das Laufraster entsteht dann ohne Laternen-Pfosten, statt die ganze Pruefung abzubrechen
+            IReadOnlyList<Nachtlicht.Laterne> laternen;
+            try
+            {
+                laternen = Laternen;
+            }
+            catch (InvalidOperationException)
+            {
+                laternen = [];
+            }
+            foreach (var l in laternen)
             {
                 yield return (l.Ort.X, l.Ort.Y, LaternenMast + FigurRadius);
             }
