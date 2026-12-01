@@ -719,7 +719,8 @@ public static class FestDeko
             foreach (var (kx, kz) in kandidaten)
             {
                 var rechtecke = stehend.Select(k => (X1: kx + k.Dx - k.R, Z1: kz + k.Dz - k.R, X2: kx + k.Dx + k.R, Z2: kz + k.Dz + k.R)).ToList();
-                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze, zugaenge) is { } grund)
+                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze,
+                    ZugangAusnahmen.Contains((ort, platz)) && !ZugangAusnahmenAus.Value ? [] : zugaenge) is { } grund)
                 {
                     gruende?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{platz}@{kx:F2},{kz:F2}: {grund}"));
                     continue;
@@ -846,6 +847,16 @@ public static class FestDeko
     /// auch in der Wohnung); nur fuer Gegenproben und Vorher-Bilder.
     /// </summary>
     public static readonly AsyncLocal<bool> AltFuerTests = new();
+
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-529, Nico 01.12.2026 22:06 MEZ: „Bank das vorher Modell möchte ich“): Plaetze, fuer die der
+    /// Zugang-Abstand (<see cref="ZugangFrei"/>) nicht gilt, weil Nico die Stelle von A 1.36.0 ausdruecklich so will. Bank, Ecke:
+    /// der Weihnachtsbaum steht wieder vor/zwischen den Automaten (12,1/8,4). Neue Eintraege nur mit Nicos Wortlaut.
+    /// </summary>
+    public static readonly IReadOnlySet<(string Ort, string Platz)> ZugangAusnahmen = new HashSet<(string, string)> { ("bank", "ecke") };
+
+    /// <summary>Gegenprobe (nur Tests, AsyncLocal): ohne <see cref="ZugangAusnahmen"/> (Stand A 1.37.0).</summary>
+    public static readonly AsyncLocal<bool> ZugangAusnahmenAus = new();
 
     /// <summary>Sammelliste 495: so viel Abstand haelt Fest-Deko zu jeder Einrichtung mit Zugang (zwei Koerper breit).</summary>
     public const double ZugangFrei = 2 * Wege.Koerper;

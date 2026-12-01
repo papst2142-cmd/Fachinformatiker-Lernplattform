@@ -40,15 +40,19 @@ public sealed class FestDekoInnenPlatzTests
     {
         var funde = new List<string>();
         var zugaenge = FestDeko.Zugaenge(innen.Gebaeude);
+        // Welle A 1.38.0 (Weisung P12-529, Nico): die Gruppe eines Platzes aus FestDeko.ZugangAusnahmen (Bank, Ecke: Baum an der
+        // Stelle von A 1.36.0) steht bewusst vor den Automaten; nur fuer den Zugang-Abstand ausgenommen, der Blick wird geprueft
+        var ausnahmen = innen.FestPlaetze.Where(p => FestDeko.ZugangAusnahmen.Contains((innen.Ort, p.Platz))).ToList();
         foreach (var g in innen.FestGesetzt)
         {
+            var ausgenommen = ausnahmen.Any(p => Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(g.X, g.Z)) <= 1.6f);
             var wo = string.Create(CultureInfo.InvariantCulture, $"{name}: {g.Name ?? g.Art} bei {g.X:F2}/{g.Z:F2}");
             var wand = VonWand(innen.Gebaeude, g.X, g.Z);
             if (g.Name is not null && wand != Vector2.Zero && Vector2.Dot(FestDeko.InnenBlick(innen.Gebaeude, g.X, g.Z), wand) <= 0)
             {
                 funde.Add(wo + " schaut zur Wand");
             }
-            if (g.IstHindernis && zugaenge.Select(z => FestDeko.RechteckAbstand((g.X - g.R, g.Z - g.R, g.X + g.R, g.Z + g.R), z)).DefaultIfEmpty(99).Min() is var abstand
+            if (g.IstHindernis && !ausgenommen && zugaenge.Select(z => FestDeko.RechteckAbstand((g.X - g.R, g.Z - g.R, g.X + g.R, g.Z + g.R), z)).DefaultIfEmpty(99).Min() is var abstand
                 && abstand < FestDeko.ZugangFrei - Spielraum)
             {
                 funde.Add(wo + string.Create(CultureInfo.InvariantCulture, $" steht {abstand:F2} vor einer Einrichtung"));
@@ -85,6 +89,39 @@ public sealed class FestDekoInnenPlatzTests
     /// Sammelliste 496 (Weisung P12-520, Nico): in keinem Innenraum steht zu irgendeinem Fest ein Schneemann oder eine
     /// Fest-Laterne; Gegenprobe: die uebrige Fest-Deko innen bleibt (Weihnachtsbaum im Kaufhaus, Kuerbisse zu Halloween).
     /// </summary>
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-529, Nico 22:06 MEZ: „Bank das vorher Modell möchte ich“): der Weihnachtsbaum der Bank steht
+    /// genau wie in A 1.36.0 (12,1/8,4); Gegenprobe ohne die Ausnahme: wie A 1.37.0 weggeschoben.
+    /// </summary>
+    [Fact]
+    public void Bank_BaumWieA1_36_0_Gegenprobe()
+    {
+        static FestDeko.Gesetzt Baum(Innenraum i) => i.FestGesetzt.Single(g => g.Name == "xm-christmas_tree_decorated");
+        var neu = Baum(FestDekoTests.Bauen("schalter:bank", FestDekoTests.NeuerAblauf().Stand, Festzeit.Weihnachten));
+        FestDeko.AltFuerTests.Value = true;
+        FestDeko.Gesetzt alt;
+        try
+        {
+            alt = Baum(FestDekoTests.Bauen("schalter:bank", FestDekoTests.NeuerAblauf().Stand, Festzeit.Weihnachten));
+        }
+        finally
+        {
+            FestDeko.AltFuerTests.Value = false;
+        }
+        Assert.Equal((alt.X, alt.Z), (neu.X, neu.Z));
+        Assert.True(Math.Abs(neu.X - 12.1f) < 0.051f && Math.Abs(neu.Z - 8.4f) < 0.051f, $"{neu.X} {neu.Z}");
+        FestDeko.ZugangAusnahmenAus.Value = true;
+        try
+        {
+            var ohne = Baum(FestDekoTests.Bauen("schalter:bank", FestDekoTests.NeuerAblauf().Stand, Festzeit.Weihnachten));
+            Assert.NotEqual((alt.X, alt.Z), (ohne.X, ohne.Z));
+        }
+        finally
+        {
+            FestDeko.ZugangAusnahmenAus.Value = false;
+        }
+    }
+
     [Fact]
     public void KeinSchneemannKeineLaterneInnen_UebrigeBleibt()
     {

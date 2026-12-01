@@ -155,6 +155,9 @@ public sealed partial class Innenraum
     /// <summary>Phase 8 W6: die gesetzte Fest-Deko (leer ohne Festzeit oder ohne freien Platz).</summary>
     public IReadOnlyList<FestDeko.Gesetzt> FestGesetzt => _festPlan?.Gesetzt ?? [];
 
+    /// <summary>Welle A 1.38.0: die Plaetze der Fest-Deko (Platz, Anker x/z), leer ohne Fest (Tests, Pruefungen).</summary>
+    public IReadOnlyList<(string Platz, float X, float Z)> FestPlaetze => _festPlan?.Plaetze ?? [];
+
     /// <summary>"buero", "zuhause", "filiale", "kunde:&lt;id&gt;" oder "serverfarm".</summary>
     public string Ansicht { get; }
 
