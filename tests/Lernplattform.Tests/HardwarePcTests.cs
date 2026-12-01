@@ -212,7 +212,15 @@ public class HardwarePcTests
         // Gegenproben: „/var/homex“ gehoert nicht zu „/var/home“; „/“ ohne Groesse zaehlt nicht
         Assert.Equal((300 * Gb, 900 * Gb), Hardware.LaufwerkFuer("/var/homex/a", laufwerke));
         Assert.Null(Hardware.LaufwerkFuer("/home/nico", laufwerke));
-        // Verweis /home -> /var/home wird aufgeloest
+        // Verweis /home -> /var/home wird aufgeloest (nur Linux und Mac: dort ruft Platte PfadAufloesen auf, Pfade mit „/“;
+        // Windows nutzt den Laufwerksbuchstaben, Lauf 1387 Windows Einzeltests)
+        if (OperatingSystem.IsWindows())
+        {
+            var text = File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.Core", "Diagnose", "Hardware.cs"));
+            var zweig = text.IndexOf("if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())", text.IndexOf("Platte(string ordner)", StringComparison.Ordinal), StringComparison.Ordinal);
+            Assert.True(zweig > 0 && zweig < text.IndexOf("PfadAufloesen(", zweig, StringComparison.Ordinal), "PfadAufloesen nur im Zweig Linux/Mac");
+            return;
+        }
         var wurzel = Directory.CreateTempSubdirectory("p490_pfad_").FullName;
         try
         {
