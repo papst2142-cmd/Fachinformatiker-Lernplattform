@@ -38,9 +38,28 @@ public static partial class QuestDaten
     public const int OptionenHoechstens = 6;
     public const int PaareHoechstens = 8;
 
-    /// <summary>Eine Quest, wie das Werkzeug sie zeigt: vorhanden (Bestand) oder neu, mit dem geltenden Questgeber.</summary>
+    /// <summary>
+    /// Eine Quest, wie das Werkzeug sie zeigt: vorhanden (Bestand) oder neu, mit dem geltenden Questgeber. S 0.70.0 (Weisung
+    /// P12-497/P12-504, Entwurf E497): <paramref name="Fachrichtung"/> ist die Marke in der Liste (<c>si</c>, <c>ae</c>,
+    /// <c>dpa</c>, <c>dv</c> oder <see cref="AlleFachrichtungen"/> fuer die gemeinsamen Wirtschafts-Quests, die jede
+    /// Fachrichtung spielt); <paramref name="Paket"/> = aus dem Abschnitt <c>spiel</c> eines Fachrichtungs-Pakets (nur lesen).
+    /// </summary>
     public sealed record Quest(string Id, bool Bestand, string Typ, string Titel, string? Questgeber, long AbTag, string? Nach,
-        PyObjekt Daten, bool Umgehaengt);
+        PyObjekt Daten, bool Umgehaengt, string Fachrichtung = Spielstaende.Fisi, bool Paket = false);
+
+    /// <summary>Marke der gemeinsamen Quests (Fachbereich <see cref="Spielstaende.Gemeinsam"/>): sie gelten fuer alle Fachrichtungen.</summary>
+    public const string AlleFachrichtungen = "alle";
+
+    /// <summary>Marke einer Quest der App (Bestand oder neu): gemeinsam oder FISI, wie <see cref="Spielstaende.InhaltFuer"/> teilt.</summary>
+    public static string FachrichtungVon(PyObjekt auftrag) =>
+        Py.Gleich(Get(auftrag, "cat"), Spielstaende.Gemeinsam) ? AlleFachrichtungen : Spielstaende.Fisi;
+
+    /// <summary>
+    /// Spielt ein Spielstand der Fachrichtung <paramref name="fachrichtung"/> diese Quest? FISI spielt alle Quests der App, die
+    /// anderen die gemeinsamen und die ihres Pakets (wie <see cref="FachrichtungsSpiel.InhaltFuer"/>).
+    /// </summary>
+    public static bool GiltFuer(Quest q, string fachrichtung) =>
+        q.Fachrichtung == fachrichtung || q.Fachrichtung == AlleFachrichtungen;
 
     /// <summary>Liste im Abschnitt (leer, wenn es keine gibt).</summary>
     public static List<object?> Liste(PyObjekt aussen) => Get(Aussen.Stadtdaten(aussen), Abschnitt) as List<object?> ?? [];
@@ -75,8 +94,25 @@ public static partial class QuestDaten
     /// <summary>Ist der Eintrag ein Umhaengen (nur id und questgeber) einer vorhandenen Quest?</summary>
     public static bool IstUmhaengen(PyObjekt e, ISet<string> bestand) => e["id"] is string id && bestand.Contains(id);
 
-    /// <summary>Alle Quests: zuerst die vorhandenen in der Reihenfolge der Datei, dann die neuen in der Reihenfolge des Abschnitts.</summary>
-    public static List<Quest> Alle(PyObjekt inhalt, PyObjekt aussen)
+    /// <summary>
+    /// Alle Quests: zuerst die vorhandenen in der Reihenfolge der Datei, dann die neuen in der Reihenfolge des Abschnitts,
+    /// zuletzt (S 0.70.0) die Quests der Fachrichtungs-Pakete in der Reihenfolge ihres Abschnitts (nur lesen).
+    /// </summary>
+    public static List<Quest> Alle(PyObjekt inhalt, PyObjekt aussen, IReadOnlyList<FachrichtungsSpiel.Abschnitt>? pakete = null)
+    {
+        var liste = OhnePakete(inhalt, aussen);
+        foreach (var abschnitt in pakete ?? [])
+        {
+            foreach (var a in abschnitt.Aufgaben.Where(a => !Py.Hat(a, "vorlage")))
+            {
+                liste.Add(new Quest(Py.Str(a["id"]), true, Py.Str(a["typ"]), Py.Str(a["titel"]), Get(a, "auftraggeber") as string,
+                    Py.Int(Get(a, "ab_tag", 1L) ?? 1L), Get(a, "nach") as string, a, false, abschnitt.Fachrichtung, Paket: true));
+            }
+        }
+        return liste;
+    }
+
+    private static List<Quest> OhnePakete(PyObjekt inhalt, PyObjekt aussen)
     {
         var bestand = BestandQuests(inhalt).ToList();
         var ids = bestand.Select(a => Py.Str(a["id"])).ToHashSet(StringComparer.Ordinal);
@@ -94,7 +130,7 @@ public static partial class QuestDaten
                 continue;
             }
             neu.Add(new Quest(id, false, Py.Str(Get(e, "typ", "")), Py.Str(Get(e, "titel", "")), Get(e, "questgeber") as string,
-                Get(e, "ab_tag") is long t ? t : 1, Get(e, "nach") as string, e, false));
+                Get(e, "ab_tag") is long t ? t : 1, Get(e, "nach") as string, e, false, FachrichtungVon(e)));
         }
         var liste = new List<Quest>();
         foreach (var a in bestand)
@@ -102,7 +138,7 @@ public static partial class QuestDaten
             var id = Py.Str(a["id"]);
             var um = umhaengen.TryGetValue(id, out var qg);
             liste.Add(new Quest(id, true, Py.Str(a["typ"]), Py.Str(a["titel"]), um ? qg as string : Py.Str(a["auftraggeber"]),
-                Py.Int(Get(a, "ab_tag", 1L) ?? 1L), Get(a, "nach") as string, a, um));
+                Py.Int(Get(a, "ab_tag", 1L) ?? 1L), Get(a, "nach") as string, a, um, FachrichtungVon(a)));
         }
         liste.AddRange(neu);
         return liste;

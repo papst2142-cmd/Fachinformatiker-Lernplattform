@@ -33,6 +33,15 @@ public class MainActivity : AvaloniaMainActivity
 #endif
         base.OnCreate(savedInstanceState);
         _dichte = Resources?.Configuration?.DensityDpi ?? 0;
+        // S 0.70.0 (Nico P12-504, Antwort 3a): Hersteller, Modell und Android-Version fuer die Textdatei „Gerät und Hardware“
+        // bei „An CC senden“ (nur diese Felder von Build, wie die Lernplattform; nie Seriennummer, Geraete- oder Werbe-ID)
+        var hersteller = global::Android.OS.Build.Manufacturer;
+        var modell = global::Android.OS.Build.Model;
+        // global:: nicht in der Interpolation: der Doppelpunkt waere dort der Beginn einer Formatangabe
+        var version = global::Android.OS.Build.VERSION.Release;
+        var api = (int)global::Android.OS.Build.VERSION.SdkInt;
+        Lernplattform.Core.Diagnose.Hardware.Plattform = () => (hersteller, modell,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Android {version} (API {api})"));
 #if UPDATEPROBE
         Lernplattform.Android.KonfigProbe.OnCreate(this, Intent);
 #endif

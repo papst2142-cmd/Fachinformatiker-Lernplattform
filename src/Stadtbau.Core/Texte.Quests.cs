@@ -52,6 +52,9 @@ public static partial class Texte
     public const string QuestFeldGeld = "Geld (€)";
     public const string QuestFeldRuf = "Ruf";
     public const string QuestFeldAbTag = "Frei ab Tag";
+
+    /// <summary>Tag in der Zeile der Quest-Liste (Entwurf E497: „ab Tag 3“).</summary>
+    public static string QuestAbTagKurz(long tag) => "ab Tag " + tag.ToString(System.Globalization.CultureInfo.InvariantCulture);
     public const string QuestFeldNach = "Erst nach";
     public const string QuestFeldQuestgeber = "Questgeber";
     public const string QuestNachKeine = "keine Bedingung";
@@ -89,6 +92,11 @@ public static partial class Texte
     {
         "auswahl" => QuestTypAuswahl,
         "zuordnung" => QuestTypZuordnung,
+        // S 0.70.0 (Entwurf E497): die vier Formen der Fachrichtungs-Pakete
+        "luecke" => "Lücke füllen",
+        "reihenfolge" => "Reihenfolge",
+        "markieren" => "Zeile markieren",
+        "tabelle" => "Tabelle ausfüllen",
         _ => typ,
     };
 
@@ -310,5 +318,46 @@ public static partial class Texte
         _ => teil,
     };
     public static string ListeWeitere(int n) => $"Weitere zeigen ({n} mehr)";
+
+    // ---- Quests je Fachrichtung (S 0.70.0, Weisung P12-497/P12-504, Entwurf E497) ----
+    public const string QuestFilterFachrichtung = "Fachrichtung";
+    public static string FrFilterEintrag(string fr) => FachrichtungsQuests.Kuerzel(fr) + " · " + FachrichtungsQuests.Name(fr);
+    public const string FrMarkeAlle = "alle";
+    public const string FrGemeinsam = "gemeinsam (alle Fachrichtungen)";
+    public static string FrAusPaket(string fr) => "aus dem Paket " + FachrichtungsQuests.Kuerzel(fr);
+    public static string FrMarkeName(string marke) => marke == QuestDaten.AlleFachrichtungen
+        ? "für alle Fachrichtungen" : "Fachrichtung " + FachrichtungsQuests.Kuerzel(marke);
+
+    /// <summary>Trefferzeile ohne Filter „Fachrichtung“: Anzahl und je Fachrichtung (FISI mit den gemeinsamen).</summary>
+    public static string FrTrefferAlle(int n, int alle, IEnumerable<(string Fr, int Anzahl)> je) =>
+        (n == alle ? $"{alle} Quests" : QuestTreffer(n, alle)) + string.Concat(je.Select(j => " · " + FachrichtungsQuests.Kuerzel(j.Fr) + " " + j.Anzahl.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>Trefferzeile mit Filter „Fachrichtung“: eigene (aus dem Paket bzw. FISI) und gemeinsame.</summary>
+    public static string FrTreffer(int n, int alle, string fr, int eigene, int gemeinsam) =>
+        QuestTreffer(n, alle) + " (Fachrichtung " + FachrichtungsQuests.Kuerzel(fr) + ": "
+        + eigene.ToString(CultureInfo.InvariantCulture) + (fr == Lernplattform.Core.Spiel.Spielstaende.Fisi ? " eigene, " : " aus dem Paket, ")
+        + gemeinsam.ToString(CultureInfo.InvariantCulture) + " gemeinsam)";
+
+    public static string FrPaketHinweis(string fr) => "Aus dem Fachrichtungs-Paket " + FachrichtungsQuests.Kuerzel(fr) + " ("
+        + FachrichtungsQuests.Name(fr) + "). Hier nur lesen: Ändern kommt erst mit einer eigenen Weisung, die Pakete gibt Chat frei.";
+    public const string FrFeldCode = "Code";
+    public static string FrLuecke(int nr, int zeile) => $"Lücke {nr} (Zeile {zeile})";
+    public static string FrAuswahlRichtig(IEnumerable<string> optionen, string richtig) => "Auswahl: " + string.Join("  ·  ", optionen) + "      richtig: " + richtig;
+    public const string FrSchritte = "Schritte (richtige Reihenfolge)";
+    public const string FrStartfolge = "Zu Beginn im Spiel";
+    public const string FrZeilen = "Zeilen";
+    public const string FrFalscheZeilen = "Fehlerhafte Zeilen";
+    public static string FrZeilenNummern(IEnumerable<long> n) => "Zeile " + string.Join(", ", n.Select(z => z.ToString(CultureInfo.InvariantCulture)));
+    public const string FrTabelle = "Tabelle";
+    public static string FrTabellenFeld(int zeile, string spalte) => $"Zeile {zeile}, {spalte}";
+    public const string FrAntworten = "Antworten";
+    public const string FrPaare = "Paare";
+    public const string FrBelohnung = "Belohnung";
+    public static string FrBelohnungText(long geld, long ruf, double? bonus) =>
+        geld.ToString(CultureInfo.InvariantCulture) + " € · Ruf +" + ruf.ToString(CultureInfo.InvariantCulture)
+        + (bonus is { } b ? " · Bonus ohne Hilfe " + Math.Round(b * 100).ToString(CultureInfo.InvariantCulture) + " %" : "");
+    public const string FrPaketUngueltig = "Paket ist fehlerhaft";
+    public static string FrPaketeGeladen(IEnumerable<string> namen) => "Fachrichtungs-Pakete geladen: " + string.Join(", ", namen);
+    public static string FrPaketeFehler(IEnumerable<string> gruende) => "Fachrichtungs-Pakete: " + string.Join("; ", gruende);
     public const string ListeWeitereTipp = "Zeigt die nächsten Einträge; mit Suche und Filter findest du eine Quest schneller.";
 }
