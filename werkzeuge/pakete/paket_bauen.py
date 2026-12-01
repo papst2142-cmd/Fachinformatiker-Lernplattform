@@ -44,6 +44,10 @@ BISHER_LISTEN = ("karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten
 BISHER_STELLEN = os.path.join("werkzeuge", "bau", "bisher_si_stellen.json")
 LERNEN_LISTEN = ("karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", "fachgespraech")
 LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
+# Weisung P12-498 Punkt 4 / P12-510: Spielaufgaben je Fachrichtung (Abschnitt spiel, Datei spiel.json, Format 1) liegen als
+# Quelle unter inhalte_csharp/spiel_fr/<fr>/spiel.json (nicht im Programm) und kommen bytegleich ins Fachrichtungs-Paket
+SPIEL_FR_ORDNER = os.path.join("inhalte_csharp", "spiel_fr")
+SPIEL_DATEI = "spiel.json"
 # echte Testdateien der App (Stand 1, je Fachrichtung); nach jeder Inhalte-Aenderung einer Fachrichtung neu bauen
 # (selbsttest prueft die Gleichheit mit dem heutigen Bau)
 # Welle A 1.5.0 (Weisung P12-358, Nico 3a): die echten Pakete Stand 1 brauchen A 1.5.0 (die erste App ohne eigene Inhalte FIAE/FIDP/FIDV)
@@ -59,7 +63,9 @@ LERNEN_ORDNER = os.path.join("inhalte_csharp", "lernen")
 # A 1.25.0 (Weisung P12-477): FIDV Stand 3 ebenso (60/80/20 angehaengt), braucht A 1.25.0.
 # A 1.26.0 (Weisung P12-479): FIAE Stand 6 ebenso (60/80/20 angehaengt), braucht A 1.26.0.
 # A 1.30.0 (Weisung P12-487): FISI Stand 1 braucht A 1.30.0 (erst diese App traegt die Platzhalter der FISI-Eintraege).
-LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (6, "A 1.26.0"), "dpa": (3, "A 1.24.0"), "dv": (3, "A 1.25.0")}
+# Weisung P12-510: FIAE Stand 7 mit dem Abschnitt spiel (spiel.json: Auftraege, Vorlagen, Zwischenfaelle) braucht A 1.34.0
+# (erst diese App liest und prueft spiel.json mit den neuen Aufgabenformen).
+LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (7, "A 1.34.0"), "dpa": (3, "A 1.24.0"), "dv": (3, "A 1.25.0")}
 
 
 def lernen_testdatei(fr):
@@ -200,6 +206,12 @@ def lernen_schnitt(repo, fr):
     return _json(lernen), _json(saetze)
 
 
+def spiel_quelle(repo, fr):
+    """Pfad der Spielaufgaben einer Fachrichtung (inhalte_csharp/spiel_fr/<fr>/spiel.json) oder None."""
+    pfad = os.path.join(repo, SPIEL_FR_ORDNER, fr, SPIEL_DATEI)
+    return pfad if os.path.isfile(pfad) else None
+
+
 def lernen_bauen(repo, fr, ziel_ordner, stand, braucht_app):
     if not isinstance(stand, int) or stand < 1:
         raise ValueError("stand ab 1 noetig")
@@ -216,6 +228,8 @@ def lernen_bauen(repo, fr, ziel_ordner, stand, braucht_app):
             with open(pfad, "wb") as f:
                 f.write(inhalt)
             dateien.append((name, pfad))
+        if spiel_quelle(repo, fr):
+            dateien.append((SPIEL_DATEI, spiel_quelle(repo, fr)))
         bauen(ziel, kopf, dateien)
     return ziel
 
@@ -276,8 +290,13 @@ def lernen_selbsttest(repo):
                 if f.read() != ba:
                     funde.append("lernen_" + fr + ": zweimal gebaut, aber nicht bytegleich")
             with zipfile.ZipFile(io.BytesIO(ba)) as z:
-                if z.namelist() != ["paket.json", "lernen.json", "pruefungssaetze.json"]:
+                soll = ["paket.json", "lernen.json", "pruefungssaetze.json"] + ([SPIEL_DATEI] if spiel_quelle(repo, fr) else [])
+                if z.namelist() != soll:
                     funde.append("lernen_" + fr + ": Dateien im Archiv " + ",".join(z.namelist()))
+                if spiel_quelle(repo, fr):
+                    with open(spiel_quelle(repo, fr), "rb") as f:
+                        if z.read(SPIEL_DATEI) != f.read():
+                            funde.append("lernen_" + fr + ": spiel.json nicht bytegleich mit der Quelle")
                 kopf = json.loads(z.read("paket.json"))
                 if kopf["art"] != "lernen" or kopf["kennung"] != "lernen_" + fr or kopf["name"] != "Fachrichtungs-Paket " + fr.upper():
                     funde.append("lernen_" + fr + ": Kopf falsch")

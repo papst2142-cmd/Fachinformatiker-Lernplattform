@@ -69,12 +69,17 @@ public static partial class Hardware
         return liste;
     }
 
+    /// <summary>Kleinster Takt je Kern (kHz), der als echter Wert gilt: 0,1 GHz (Sammelliste 489).</summary>
+    public const long TaktMindestKhz = 100_000;
+
     /// <summary>
     /// Hoechster Takt je Kern (kHz) als Gruppen, schnellste zuerst: „1× 3,4 GHz, 3× 3,2 GHz, 2× 2,9 GHz, 2× 2,2 GHz“.
-    /// Kerne ohne Wert zaehlen als „unbekannt“ (am Ende); ohne einen einzigen Wert null.
+    /// Kerne ohne Wert zaehlen als „unbekannt“ (am Ende); ohne einen einzigen Wert null. Sammelliste 489 (Lauf 1380, Emulator
+    /// zeigte „2× 0,0 GHz“): ein Takt unter <see cref="TaktMindestKhz"/> (0,1 GHz) ist kein echter Wert und zaehlt als unbekannt.
     /// </summary>
     public static string? TaktText(IReadOnlyList<long?> khzJeKern)
     {
+        khzJeKern = [.. khzJeKern.Select(k => k >= TaktMindestKhz ? k : null)];
         if (khzJeKern.All(k => k is null))
         {
             return null;

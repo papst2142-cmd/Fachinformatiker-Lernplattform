@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.36.0
+Für die Fachrichtung Anwendungsentwicklung (FIAE) gibt es jetzt die ersten eigenen Spielaufgaben. Sie kommen mit einem neuen Stand des FIAE-Pakets, nicht mit der App selbst.
+
+- Das FIAE-Paket bringt 150 Aufträge, 130 Aufgabenvorlagen mit zusammen 349 Varianten und 50 Zwischenfälle mit. Dazu gehört die Kampagne „Talbahn unterwegs“: In sechs Abschnitten entsteht eine Fahrgast-App für die Talbahn, von den Anforderungen bis zur Veröffentlichung.
+- Die Aufgaben nutzen alle Formen, die das Spiel kann, auch Code-Lücke, Zeile markieren und Tabelle ausfüllen. Jede Aufgabe wurde fachlich unabhängig geprüft.
+- Im Spiel erscheinen die neuen Aufgaben erst mit einer der nächsten Versionen; bis dahin bleibt alles, was du spielst, gleich.
+- Im Problembericht steht ein Prozessortakt unter 0,1 GHz jetzt als „unbekannt“. Manche Android-Geräte melden für schlafende Kerne einen solchen Unsinnswert.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.35.0
 Der Block „Gerät und Hardware“ im Problembericht ist auf Android-Handys und -Tablets jetzt vollständig. Bisher standen dort an mehreren Stellen nur „unbekannt“ oder eine falsche Systemangabe.
 
