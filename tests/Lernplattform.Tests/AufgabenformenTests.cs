@@ -261,4 +261,33 @@ public class AufgabenformenTests
         // Gegenprobe: nie der Satz der Auswahl-Aufgaben ("Richtig wäre: ...")
         Assert.DoesNotContain("Richtig wäre", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Teilstuecke_NurNachKlammerKommaPunktLeerzeichen_NieImWort()
+    {
+        Assert.Equal(["throw ", "new ", "ArgumentException(", ");"], Aufgabenformen.Teilstuecke("throw new ArgumentException();"));
+        Assert.Equal(["return ", "netto ", "* ", "(", "1 ", "[2] ", "satz ", "/ ", "100m);"],
+            Aufgabenformen.Teilstuecke(Aufgabenformen.Anzeige("return netto * (1 [[2]] satz / 100m);")));
+        Assert.Equal(["Console.", "WriteLine(", "a, ", "b);"], Aufgabenformen.Teilstuecke("Console.WriteLine(a, b);"));
+        // Zusammen immer genau der Text, jedes Stueck endet an einer erlaubten Stelle (ausser dem letzten)
+        foreach (var zeile in LueckeBeispiel()["code"] is List<object?> l ? l.Cast<string>() : [])
+        {
+            var stuecke = Aufgabenformen.Teilstuecke(zeile.TrimStart());
+            Assert.Equal(zeile.TrimStart(), string.Concat(stuecke));
+            Assert.All(stuecke.SkipLast(1), t => Assert.Contains(t.TrimEnd(' ').Length < t.Length ? ' ' : t[^1], Aufgabenformen.Umbruchstellen));
+        }
+        Assert.Equal(18, Aufgabenformen.LaengstesStueck("        throw new ArgumentException();"));
+        Assert.Equal(4, Aufgabenformen.Einzug("    if (x)"));
+        Assert.Equal("if (netto Lücke 1 0)", Aufgabenformen.Vorlesen("    if (netto [[1]] 0)"));
+        // Gegenprobe: ein Stueck ueber der Grenze lehnt die Pruefung ab (Luecke und Markieren)
+        var lang = "    var x = " + new string('a', Aufgabenformen.MaxTeilstueck + 1) + ";";
+        var a = LueckeBeispiel();
+        SpielDaten.Liste(a["code"]).Add(lang);
+        Assert.Contains(Aufgabenformen.Probleme(a), t => t.Contains("ohne Umbruchstelle", StringComparison.Ordinal));
+        var m = MarkierenBeispiel();
+        SpielDaten.Liste(m["zeilen"]).Add(lang);
+        Assert.Contains(Aufgabenformen.Probleme(m), t => t.Contains("ohne Umbruchstelle", StringComparison.Ordinal));
+        SpielDaten.Liste(m["zeilen"])[^1] = "    var x = " + new string('a', Aufgabenformen.MaxTeilstueck - 1) + ";";
+        Assert.Empty(Aufgabenformen.Probleme(m));
+    }
 }

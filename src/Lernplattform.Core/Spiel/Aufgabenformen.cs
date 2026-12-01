@@ -36,6 +36,50 @@ public static partial class Aufgabenformen
     public const int MinOptionen = 2;
     public const int MaxOptionen = 6;
 
+    /// <summary>Laengstes Stueck einer Codezeile ohne Umbruchstelle (Zeichen, Marken als [n]); laengere Stuecke lehnt die Pruefung ab.</summary>
+    public const int MaxTeilstueck = 24;
+
+    /// <summary>Zeichen, nach denen eine Codezeile umbrechen darf (Nico P12-504: nur nach ( , . und Leerzeichen, nie im Wort).</summary>
+    public const string Umbruchstellen = "(,. ";
+
+    /// <summary>Codezeile zum Zeigen: Marken <c>[[n]]</c> als <c>[n]</c>.</summary>
+    public static string Anzeige(string zeile) => LueckeMarke().Replace(zeile, "[$1]");
+
+    /// <summary>Codezeile fuer den Screenreader: ohne Einzug, Marken als „Lücke n“.</summary>
+    public static string Vorlesen(string zeile) => LueckeMarke().Replace(zeile.Trim(), "Lücke $1");
+
+    /// <summary>
+    /// Die Stuecke einer Zeile (ohne Einzug), zwischen denen umgebrochen werden darf: jedes endet nach ( , . oder einem
+    /// Leerzeichen (Leerzeichen bleiben am Ende ihres Stuecks). Zusammen ergeben sie genau den Text.
+    /// </summary>
+    public static List<string> Teilstuecke(string text)
+    {
+        var stuecke = new List<string>();
+        var start = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var naechstes = i + 1 < text.Length ? text[i + 1] : '\0';
+            // Leerzeichen-Folgen bleiben zusammen; nach ( , . nur, wenn nicht noch ein Leerzeichen folgt
+            if (Umbruchstellen.Contains(text[i]) && naechstes != ' ')
+            {
+                stuecke.Add(text[start..(i + 1)]);
+                start = i + 1;
+            }
+        }
+        if (start < text.Length)
+        {
+            stuecke.Add(text[start..]);
+        }
+        return stuecke;
+    }
+
+    /// <summary>Einzug einer Zeile (fuehrende Leerzeichen).</summary>
+    public static int Einzug(string zeile) => zeile.Length - zeile.TrimStart(' ').Length;
+
+    /// <summary>Laengstes Teilstueck einer Zeile in Zeichen (ohne Leerzeichen am Ende).</summary>
+    public static int LaengstesStueck(string zeile) =>
+        Teilstuecke(Anzeige(zeile).TrimStart(' ')).Select(t => Laenge(t.TrimEnd(' '))).DefaultIfEmpty(0).Max();
+
     /// <summary>Ist der Typ eine der vier Formen?</summary>
     public static bool IstForm(object? typ) => typ is string s && Typen.Contains(s);
 
@@ -76,10 +120,14 @@ public static partial class Aufgabenformen
     private static List<string>? Texte(object? wert) =>
         wert is List<object?> liste && liste.All(t => t is string) ? [.. liste.Cast<string>()] : null;
 
-    private static void TexteOk(List<string> texte, string was, List<string> p, bool leerErlaubt = false)
+    private static void TexteOk(List<string> texte, string was, List<string> p, bool leerErlaubt = false, bool code = false)
     {
         foreach (var t in texte)
         {
+            if (code && LaengstesStueck(t) > MaxTeilstueck)
+            {
+                p.Add(Prozent("%s: Stueck ohne Umbruchstelle laenger als %d Zeichen (Handy): %s", was, (long)MaxTeilstueck, t));
+            }
             if (!leerErlaubt && t.Trim().Length == 0)
             {
                 p.Add(Prozent("%s: leerer Eintrag", was));
@@ -117,7 +165,7 @@ public static partial class Aufgabenformen
             p.Add(Prozent("Luecke: 'code' braucht 1 bis %d Zeilen (Text)", (long)MaxCodezeilen));
             code = [];
         }
-        TexteOk(code, "Luecke: Codezeile", p, leerErlaubt: true);
+        TexteOk(code, "Luecke: Codezeile", p, leerErlaubt: true, code: true);
         var luecken = SpielDaten.Get(a, "luecken") as List<object?>;
         if (luecken is null || luecken.Count == 0 || luecken.Count > MaxLuecken)
         {
@@ -178,7 +226,7 @@ public static partial class Aufgabenformen
             p.Add(Prozent("Markieren: 'zeilen' braucht 2 bis %d Zeilen (Text)", (long)MaxCodezeilen));
             return;
         }
-        TexteOk(zeilen, "Markieren: Zeile", p, leerErlaubt: true);
+        TexteOk(zeilen, "Markieren: Zeile", p, leerErlaubt: true, code: true);
         var falsch = SpielDaten.Get(a, "falsch") as List<object?>;
         var nummern = falsch?.Select(z => z is long n ? n : 0L).ToList();
         if (nummern is null || nummern.Count == 0 || nummern.Count >= zeilen.Count
