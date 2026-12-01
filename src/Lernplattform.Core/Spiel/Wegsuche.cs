@@ -203,13 +203,13 @@ public sealed class Wegsuche
                 return false;
             }
         }
-        if (_feinGesperrt is { } fein)
+        if (_feinGesperrt is not null || _pfosten.Length > 0)
         {
             var proben = (int)(Math.Max(Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y)) / FeinSchritt) + 1;
             for (var i = 0; i <= proben; i++)
             {
                 var t = i / (double)proben;
-                if (fein(a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t)))
+                if (FeinGesperrt(a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t)))
                 {
                     return false;
                 }
@@ -219,7 +219,124 @@ public sealed class Wegsuche
     }
 
     /// <summary>Patch A 0.75.1: liegt der Punkt in der feinen Sperre (ohne feine Sperre nie)?</summary>
-    public bool FeinGesperrt(double x, double y) => _feinGesperrt?.Invoke(x, y) == true;
+    public bool FeinGesperrt(double x, double y) => _feinGesperrt?.Invoke(x, y) == true || ImPfosten(x, y);
+
+    /// <summary>
+    /// Welle A 1.38.0 (Sammelliste 497): Pfosten (Mast einer Laterne, Stamm eines Baums) als Kreise, in deren Innerem die Mitte
+    /// der Figur nicht sein darf (Radius = Pfosten plus Figur). Sie gehoeren zur feinen Sperre (<see cref="FeinGesperrt"/>, Gehen
+    /// mit dem Stick, Glaetten und Zielpunkt); die Breitensuche meidet Schritte von Zellmitte zu Zellmitte, die einen Pfosten
+    /// schneiden, und nimmt sie nur, wenn es sonst keinen Weg gibt (Erreichbarkeit wie ohne Pfosten). Die freien Zellen
+    /// (<see cref="IstFrei"/>) bleiben gleich.
+    /// Einmal setzen, bevor das Raster benutzt wird.
+    /// </summary>
+    public void PfostenSetzen(IEnumerable<(double X, double Y, double R)> kreise)
+    {
+        var liste = kreise.Where(k => k.R > 0).ToArray();
+        var felder = new Dictionary<(int, int), List<int>>();
+        for (var i = 0; i < liste.Length; i++)
+        {
+            var (x, y, r) = liste[i];
+            for (var s = (int)Math.Floor((x - r) / PfostenFeld); s <= (int)Math.Floor((x + r) / PfostenFeld); s++)
+            {
+                for (var z = (int)Math.Floor((y - r) / PfostenFeld); z <= (int)Math.Floor((y + r) / PfostenFeld); z++)
+                {
+                    if (!felder.TryGetValue((s, z), out var l))
+                    {
+                        felder[(s, z)] = l = [];
+                    }
+                    l.Add(i);
+                }
+            }
+        }
+        _pfosten = liste;
+        _pfostenFelder = felder;
+        if (liste.Length == 0 || _frei.Length == 0)
+        {
+            _pfostenZelle = null;
+            return;
+        }
+        // Zellen, von deren Mitte ein Schritt (hoechstens eine Diagonale) einen Pfosten erreichen kann
+        var zellen = new bool[_frei.Length];
+        var eine = false;
+        var diagonale = Schritt * Math.Sqrt(2);
+        for (var i = 0; i < _frei.Length; i++)
+        {
+            if (_frei[i])
+            {
+                var (mx, my) = Mitte(((i / _zeilen) + _spalte0, (i % _zeilen) + _zeile0));
+                foreach (var (px, py, r) in liste)
+                {
+                    if (Math.Abs(mx - px) <= r + diagonale && Math.Abs(my - py) <= r + diagonale)
+                    {
+                        eine = zellen[i] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        _pfostenZelle = eine ? zellen : null;
+    }
+
+    /// <summary>Welle A 1.38.0 (Sammelliste 497): schneidet die Strecke a-b einen Pfosten (kleinster Abstand zur Mitte unter dem Radius)?</summary>
+    public bool StreckeImPfosten((double X, double Y) a, (double X, double Y) b)
+    {
+        if (_pfostenFelder is not { } felder)
+        {
+            return false;
+        }
+        for (var s = (int)Math.Floor(Math.Min(a.X, b.X) / PfostenFeld); s <= (int)Math.Floor(Math.Max(a.X, b.X) / PfostenFeld); s++)
+        {
+            for (var z = (int)Math.Floor(Math.Min(a.Y, b.Y) / PfostenFeld); z <= (int)Math.Floor(Math.Max(a.Y, b.Y) / PfostenFeld); z++)
+            {
+                if (!felder.TryGetValue((s, z), out var nahe))
+                {
+                    continue;
+                }
+                foreach (var i in nahe)
+                {
+                    var (px, py, r) = _pfosten[i];
+                    double dx = b.X - a.X, dy = b.Y - a.Y, lang = (dx * dx) + (dy * dy);
+                    var t = lang <= 0 ? 0 : Math.Clamp((((px - a.X) * dx) + ((py - a.Y) * dy)) / lang, 0, 1);
+                    double qx = a.X + (dx * t) - px, qy = a.Y + (dy * t) - py;
+                    if ((qx * qx) + (qy * qy) < r * r)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Darf die Breitensuche beim Meiden von Zelle i nach n gehen (Schritt ohne Pfosten; ins Ziel immer)?</summary>
+    private bool SchrittOhnePfosten(bool[] nahe, int i, int n, int spalte, int zeile, int ns, int nz) =>
+        !nahe[i] || !StreckeImPfosten(Mitte((spalte, zeile)), Mitte((ns, nz)));
+
+    /// <summary>Welle A 1.38.0 (Sammelliste 497): liegt der Punkt in einem Pfosten (Kreis aus <see cref="PfostenSetzen"/>)?</summary>
+    public bool ImPfosten(double x, double y)
+    {
+        if (_pfostenFelder is not { } felder || !felder.TryGetValue(((int)Math.Floor(x / PfostenFeld), (int)Math.Floor(y / PfostenFeld)), out var nahe))
+        {
+            return false;
+        }
+        foreach (var i in nahe)
+        {
+            var (px, py, r) = _pfosten[i];
+            if (((x - px) * (x - px)) + ((y - py) * (y - py)) < r * r)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Die gesetzten Pfosten (Tests, Pruefungen).</summary>
+    public IReadOnlyList<(double X, double Y, double R)> Pfosten => _pfosten;
+
+    private const double PfostenFeld = 0.5;
+    private (double X, double Y, double R)[] _pfosten = [];
+    private Dictionary<(int, int), List<int>>? _pfostenFelder;
+    private bool[]? _pfostenZelle;
 
     /// <summary>
     /// Weg von <paramref name="start"/> zu <paramref name="ziel"/> als Punkte ohne den Startpunkt.
@@ -236,48 +353,9 @@ public sealed class Wegsuche
         List<(double X, double Y)> punkte;
         lock (_sperre)
         {
-            if (++_runde == int.MaxValue)
-            {
-                Array.Clear(_marke);
-                _runde = 1;
-            }
             int anfang = Index(von.Item1, von.Item2), ende = Index(nach.Item1, nach.Item2);
-            _marke[anfang] = _runde;
-            _vorher[anfang] = -1;
-            _reihe[0] = anfang;
-            int lesen = 0, schreiben = 1;
-            var gefunden = false;
-            while (lesen < schreiben)   // Breitensuche
-            {
-                var i = _reihe[lesen++];
-                if (i == ende)
-                {
-                    gefunden = true;
-                    break;
-                }
-                int spalte = (i / _zeilen) + _spalte0, zeile = (i % _zeilen) + _zeile0;
-                foreach (var (dx, dy) in Nachbarn)
-                {
-                    int ns = spalte + dx, nz = zeile + dy;
-                    if (!Frei(ns, nz))
-                    {
-                        continue;
-                    }
-                    var n = Index(ns, nz);
-                    if (_marke[n] == _runde)
-                    {
-                        continue;
-                    }
-                    // diagonal nur, wenn beide Nachbarn frei sind (keine Ecken schneiden)
-                    if (dx != 0 && dy != 0 && (!Frei(spalte + dx, zeile) || !Frei(spalte, zeile + dy)))
-                    {
-                        continue;
-                    }
-                    _marke[n] = _runde;
-                    _vorher[n] = i;
-                    _reihe[schreiben++] = n;
-                }
-            }
+            // Welle A 1.38.0 (Sammelliste 497): erst ohne Schritte durch einen Pfosten, gibt es so keinen Weg, wie bisher
+            var gefunden = (_pfostenZelle is { } pfosten && Suchen(anfang, ende, pfosten)) || Suchen(anfang, ende, null);
             if (!gefunden)
             {
                 return [];
@@ -298,6 +376,51 @@ public sealed class Wegsuche
         return Glaetten(punkte, ziel);
     }
 
+    /// <summary>Breitensuche von anfang nach ende in den Puffern (unter _sperre); meiden = Zellen nahe einem Pfosten (Schritte pruefen).</summary>
+    private bool Suchen(int anfang, int ende, bool[]? meiden)
+    {
+        if (++_runde == int.MaxValue)
+        {
+            Array.Clear(_marke);
+            _runde = 1;
+        }
+        _marke[anfang] = _runde;
+        _vorher[anfang] = -1;
+        _reihe[0] = anfang;
+        int lesen = 0, schreiben = 1;
+        while (lesen < schreiben)   // Breitensuche
+        {
+            var i = _reihe[lesen++];
+            if (i == ende)
+            {
+                return true;
+            }
+            int spalte = (i / _zeilen) + _spalte0, zeile = (i % _zeilen) + _zeile0;
+            foreach (var (dx, dy) in Nachbarn)
+            {
+                int ns = spalte + dx, nz = zeile + dy;
+                if (!Frei(ns, nz))
+                {
+                    continue;
+                }
+                var n = Index(ns, nz);
+                if (_marke[n] == _runde || (meiden is not null && n != ende && !SchrittOhnePfosten(meiden, i, n, spalte, zeile, ns, nz)))
+                {
+                    continue;
+                }
+                // diagonal nur, wenn beide Nachbarn frei sind (keine Ecken schneiden)
+                if (dx != 0 && dy != 0 && (!Frei(spalte + dx, zeile) || !Frei(spalte, zeile + dy)))
+                {
+                    continue;
+                }
+                _marke[n] = _runde;
+                _vorher[n] = i;
+                _reihe[schreiben++] = n;
+            }
+        }
+        return false;
+    }
+
     /// <summary>
     /// V3b (Weisung P12-481): Wege von EINEM Start zu mehreren Zielen mit einer Breitensuche (eigene Puffer, darf neben
     /// anderen Suchen laufen). Ergebnis i ist genau <see cref="Weg"/>(start, ziele[i]): die Breitensuche setzt den Vorgaenger
@@ -305,6 +428,7 @@ public sealed class Wegsuche
     /// </summary>
     public IReadOnlyList<(double X, double Y)>[] Wege((double X, double Y) start, IReadOnlyList<(double X, double Y)> ziele)
     {
+        var meiden = _pfostenZelle;
         var ergebnis = new IReadOnlyList<(double X, double Y)>[ziele.Count];
         var beginn = NaechsteFreie(start.X, start.Y);
         var enden = new int[ziele.Count];
@@ -331,6 +455,7 @@ public sealed class Wegsuche
         vorher[anfang] = -1;
         reihe[0] = anfang;
         offen.Remove(anfang);
+        var zielVorher = new Dictionary<int, int>();
         int lesen = 0, schreiben = 1;
         while (lesen < schreiben && offen.Count > 0)   // Breitensuche wie in Weg
         {
@@ -352,27 +477,46 @@ public sealed class Wegsuche
                 {
                     continue;
                 }
+                // Welle A 1.38.0 (Sammelliste 497): ins Ziel darf der Schritt immer (wie in Weg, das am Ziel endet: der erste
+                // Schritt dorthin bestimmt den Vorgaenger); sonst Schritte durch einen Pfosten meiden wie Weg
+                if (offen.Remove(n))
+                {
+                    zielVorher[n] = i;
+                }
+                if (meiden is not null && !SchrittOhnePfosten(meiden, i, n, spalte, zeile, ns, nz))
+                {
+                    continue;
+                }
                 marke[n] = true;
                 vorher[n] = i;
                 reihe[schreiben++] = n;
-                offen.Remove(n);
             }
         }
         for (var z = 0; z < ziele.Count; z++)
         {
             var ende = enden[z];
-            if (ende < 0 || !marke[ende])
+            if (ende < 0)
             {
                 continue;
             }
-            var anzahl = 0;
-            for (var i = ende; i >= 0; i = vorher[i])
+            if (!zielVorher.TryGetValue(ende, out var letzter))
+            {
+                if (meiden is not null)
+                {
+                    // Welle A 1.38.0 (Sammelliste 497): ohne Weg um die Pfosten wie Weg (zweite Suche ohne Meiden)
+                    ergebnis[z] = Weg(start, ziele[z]);
+                }
+                continue;
+            }
+            var anzahl = 1;
+            for (var i = letzter; i >= 0; i = vorher[i])
             {
                 anzahl++;
             }
             var feld = new (double X, double Y)[anzahl];
             var k = anzahl;
-            for (var i = ende; i >= 0; i = vorher[i])
+            feld[--k] = Mitte(((ende / _zeilen) + _spalte0, (ende % _zeilen) + _zeile0));
+            for (var i = letzter; i >= 0; i = vorher[i])
             {
                 feld[--k] = Mitte(((i / _zeilen) + _spalte0, (i % _zeilen) + _zeile0));
             }
