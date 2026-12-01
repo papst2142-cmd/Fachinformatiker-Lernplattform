@@ -264,7 +264,7 @@ public sealed class ReihenfolgeBrett : Brett
                 AutomationProperties.SetName(hoch, "Schritt " + (i + 1) + " nach oben: " + schritt);
                 AutomationProperties.SetName(runter, "Schritt " + (i + 1) + " nach unten: " + schritt);
                 var knoepfe = Reihe(hoch, runter);
-                inhalt = Schrift.Gross ? Stapel(6, [text, knoepfe]) : Zeile(text, knoepfe, 10);
+                inhalt = Schrift.Gross ? Stapel(6, [text, knoepfe]) : new NebenOderUnter(text, knoepfe);
             }
             var karte = Flaeche(inhalt, hinten, rand, ecken: 10, innen: new Thickness(12, 8), randBreite: bewegt || Gesperrt ? 2 : 1);
             AutomationProperties.SetName(karte, "Stelle " + (i + 1) + ": " + schritt + (bewegt ? (_nachOben ? ", eben nach oben verschoben" : ", eben nach unten verschoben") : ""));
@@ -449,5 +449,71 @@ public sealed class TabelleBrett : Brett
         }
         yield return g;
         yield return T(Zusammenfassung(), 13, "text_dim");
+    }
+}
+
+/// <summary>
+/// Schritt-Text links, Knoepfe rechts; passt das laengste Wort des Textes neben den Knoepfen nicht einmal in der
+/// kleinsten Schrift (Handy schmal), stehen die Knoepfe darunter (Layoutpruefung: „Stationssyste|m“ am Handy 384 breit
+/// mit Schrift „sehr gross“). So wird nie ein Wort getrennt.
+/// </summary>
+public sealed class NebenOderUnter : Panel
+{
+    private const double Abstand = 10;
+    private const double AbstandUnter = 6;
+    private readonly Control _text;
+    private readonly Control _knoepfe;
+    private bool _unter;
+
+    public NebenOderUnter(Control text, Control knoepfe)
+    {
+        _text = text;
+        _knoepfe = knoepfe;
+        text.VerticalAlignment = VerticalAlignment.Center;
+        Children.Add(text);
+        Children.Add(knoepfe);
+    }
+
+    /// <summary>Stehen die Knoepfe gerade unter dem Text (fuer Tests und Start-Test)?</summary>
+    public bool Unter => _unter;
+
+    private static double LaengstesWort(Control c) => c switch
+    {
+        TafelText t => t.KleinstesLaengstesWort(),
+        Panel p => p.Children.Select(LaengstesWort).DefaultIfEmpty(0).Max(),
+        _ => 0,
+    };
+
+    protected override Size MeasureOverride(Size verfuegbar)
+    {
+        _knoepfe.Measure(Size.Infinity);
+        var k = _knoepfe.DesiredSize;
+        var spalte = verfuegbar.Width - k.Width - Abstand;
+        _unter = !double.IsInfinity(verfuegbar.Width) && LaengstesWort(_text) > spalte;
+        if (_unter)
+        {
+            _text.Measure(verfuegbar);
+            var t = _text.DesiredSize;
+            return new Size(Math.Max(t.Width, k.Width), t.Height + AbstandUnter + k.Height);
+        }
+        _text.Measure(new Size(Math.Max(0, spalte), verfuegbar.Height));
+        var d = _text.DesiredSize;
+        return new Size(d.Width + Abstand + k.Width, Math.Max(d.Height, k.Height));
+    }
+
+    protected override Size ArrangeOverride(Size endgroesse)
+    {
+        var k = _knoepfe.DesiredSize;
+        if (_unter)
+        {
+            var th = _text.DesiredSize.Height;
+            _text.Arrange(new Rect(0, 0, endgroesse.Width, th));
+            _knoepfe.Arrange(new Rect(0, th + AbstandUnter, k.Width, k.Height));
+            return endgroesse;
+        }
+        var breite = Math.Max(0, endgroesse.Width - k.Width - Abstand);
+        _text.Arrange(new Rect(0, 0, breite, endgroesse.Height));
+        _knoepfe.Arrange(new Rect(endgroesse.Width - k.Width, (endgroesse.Height - k.Height) / 2, k.Width, k.Height));
+        return endgroesse;
     }
 }
