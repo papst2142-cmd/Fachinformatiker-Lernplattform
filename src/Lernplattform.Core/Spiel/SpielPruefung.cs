@@ -302,7 +302,7 @@ public static partial class SpielPruefung
     // -- Gesamtpruefung ---------------------------------------------------
 
     /// <summary>
-    /// validate_game_content. <paramref name="mitFormen"/>: auch die neuen Formen (<see cref="Formen"/>) gelten,
+    /// validate_game_content. <paramref name="mitFormen"/>: auch die neuen Formen (<see cref="Aufgabenformen"/>) gelten,
     /// nur fuer die Aufgaben einer Fachrichtung; ohne (wie Python) sind sie ein unbekannter Typ.
     /// </summary>
     public static List<string> Pruefen(PyObjekt inhalt, Lerninhalte lernen, bool mitFormen = false)
@@ -409,7 +409,7 @@ public static partial class SpielPruefung
             tickets[Get(auftrag, "ticket")] = Get(auftrag, "id");
             gesehen.Add(Get(auftrag, "id"));
             var typ = Get(auftrag, "typ");
-            if (!In(Aufgabentypen, typ) && !(mitFormen && Formen.IstForm(typ)))
+            if (!In(Aufgabentypen, typ) && !(mitFormen && Aufgabenformen.IstForm(typ)))
             {
                 probleme.Add(Prozent("%s: unbekannter Typ '%s'", wo, typ));
             }
@@ -468,7 +468,7 @@ public static partial class SpielPruefung
                 "terminal" => TerminalAuftrag(auftrag, inhalt),
                 "diagnose" => DiagnoseAuftrag(auftrag, inhalt),
                 "wartung" => WartungAuftrag(auftrag, inhalt),
-                _ when mitFormen && Formen.IstForm(typ) => Formen.Probleme(auftrag),
+                _ when mitFormen && Aufgabenformen.IstForm(typ) => Aufgabenformen.Probleme(auftrag),
                 _ => [],
             };
             probleme.AddRange(eigene.Select(t => wo + ": " + t));

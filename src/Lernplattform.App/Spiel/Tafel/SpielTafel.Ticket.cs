@@ -24,6 +24,7 @@ public sealed partial class SpielTafel
         ["austausch"] = "Bitte wähle Ursache, Maßnahme, Ersatzteil und Ablauf.",
         ["wartung"] = "Bitte prüfe und bewerte alle Prüfpunkte und wähle den Abschluss.",
         ["bestueckung"] = "Bitte wähle für jeden Server alle Teile und das RAID-Level.",
+        [Aufgabenformen.Luecke] = "Bitte fülle zuerst alle Lücken.",
     };
 
     /// <summary>Das offene Ticket (self.task, used_help, answered, options ...).</summary>
@@ -80,6 +81,8 @@ public sealed partial class SpielTafel
             "terminal" => new TerminalBrett(auftrag, I),
             "diagnose" => new DiagnoseBrett(auftrag, I, verfuegbar, stand.Lager(), teil => _ = NachbestellenAsync(teil)),
             "wartung" => new WartungBrett(auftrag, I),
+            // Neue Form (nur Aufgaben einer Fachrichtung, Bild 2 aus P12-318)
+            Aufgabenformen.Luecke => new LueckeBrett(auftrag, I),
             _ => new ZuordnungBrett(auftrag, I),
         };
         var seite = new TicketSeite { Auftrag = auftrag, Brett = brett, Verfuegbar = verfuegbar, VonOrt = vonOrt, Paket = paket };
@@ -144,7 +147,7 @@ public sealed partial class SpielTafel
         if (!t.Brett.Fertig)
         {
             Hinweisen(typ == "auswahl" ? "Bitte wähle eine Antwort aus."
-                : SpielAnsicht.ProblemTypen.Contains(typ) ? LeerHinweis[t.Brett.HinweisSchluessel]
+                : SpielAnsicht.ProblemTypen.Contains(typ) || Aufgabenformen.IstForm(typ) ? LeerHinweis[t.Brett.HinweisSchluessel]
                 : "Bitte ordne zuerst alle Begriffe zu.", "yellow");
             return;
         }

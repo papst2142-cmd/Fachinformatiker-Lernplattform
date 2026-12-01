@@ -14,7 +14,7 @@ namespace Lernplattform.Core.Spiel;
 /// Bewertet wird wie beim Formular: richtig nur, wenn alles stimmt; die Zahl der Fehler und die
 /// Saetze dazu stehen im Ergebnis (Teilpunkte gibt es nicht, keine neue Bewertungsart).</para>
 /// </summary>
-public static partial class Formen
+public static partial class Aufgabenformen
 {
     public const string Luecke = "luecke";
     public const string Reihenfolge = "reihenfolge";
@@ -398,6 +398,28 @@ public static partial class Formen
     {
         var p = AntwortProbleme(auftrag, antwort);
         return (p.Count == 0, p.Count);
+    }
+
+    /// <summary>
+    /// Erste Zeile des Ergebnisses einer falschen Antwort (Nicos Frage 4 in P12-324, Empfehlung a: richtig nur, wenn alles
+    /// stimmt, der Satz sagt, wie viele Teile richtig waren). <paramref name="fehler"/> = Feld <c>fehler</c> des Ereignisses.
+    /// </summary>
+    public static string ErgebnisZeile(PyObjekt auftrag, long fehler)
+    {
+        var (einzahl, mehrzahl, alle) = Py.Str(auftrag["typ"]) switch
+        {
+            Luecke => ("Lücke", "Lücken", SpielDaten.Liste(auftrag["luecken"]).Count),
+            Reihenfolge => ("Schritt", "Schritten", SpielDaten.Liste(auftrag["schritte"]).Count),
+            Markieren => ("fehlerhafte Zeile", "fehlerhaften Zeilen", SpielDaten.Liste(auftrag["falsch"]).Count),
+            Tabelle => ("Feld", "Feldern", Felder(auftrag).Count),
+            _ => throw new InvalidDataException("keine neue Form: " + Py.Str(auftrag["typ"])),
+        };
+        if (Py.Str(auftrag["typ"]) == Markieren)
+        {
+            return Prozent("Leider nicht ganz: %d %s.", fehler, fehler == 1 ? "Zeile ist falsch markiert" : "Zeilen sind falsch markiert");
+        }
+        var richtig = Math.Max(0, alle - fehler);
+        return Prozent("Leider nicht ganz: %d von %d %s %s richtig.", richtig, (long)alle, alle == 1 ? einzahl : mehrzahl, richtig == 1 ? "ist" : "sind");
     }
 
     /// <summary>

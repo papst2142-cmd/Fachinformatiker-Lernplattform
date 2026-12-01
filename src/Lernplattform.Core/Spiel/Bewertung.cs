@@ -81,7 +81,7 @@ public static partial class Bewertung
             "wartung" => WartungPruefen(auftrag, AlsObjekt(antwort)).Probleme,
             "bestueckung" => Betrieb.FitProbleme(auftrag, AlsObjekt(antwort), inhalt),
             // Neue Formen nur in Aufgaben einer Fachrichtung (der Inhalt der App kennt sie nicht)
-            Formen.Luecke or Formen.Reihenfolge or Formen.Markieren or Formen.Tabelle => Formen.AntwortProbleme(auftrag, antwort),
+            Aufgabenformen.Luecke or Aufgabenformen.Reihenfolge or Aufgabenformen.Markieren or Aufgabenformen.Tabelle => Aufgabenformen.AntwortProbleme(auftrag, antwort),
             _ => [],
         };
 
@@ -108,9 +108,9 @@ public static partial class Bewertung
             var ergebnis = TerminalPruefen(auftrag, AlsObjekt(antwort), inhalt);
             return (ergebnis.Richtig, ergebnis.Probleme.Count);
         }
-        if (Formen.IstForm(typ))
+        if (Aufgabenformen.IstForm(typ))
         {
-            return Formen.Pruefen(auftrag, antwort);
+            return Aufgabenformen.Pruefen(auftrag, antwort);
         }
         if (ProblemTypen.Contains(typ))
         {
@@ -195,8 +195,8 @@ public static partial class Bewertung
                 return WartungLoesung(auftrag);
             case "formular":
                 return FormLoesung(auftrag);
-            case Formen.Luecke or Formen.Reihenfolge or Formen.Markieren or Formen.Tabelle:
-                return Formen.Loesung(auftrag);
+            case Aufgabenformen.Luecke or Aufgabenformen.Reihenfolge or Aufgabenformen.Markieren or Aufgabenformen.Tabelle:
+                return Aufgabenformen.Loesung(auftrag);
         }
         var erlaubt = verfuegbar ?? ListeOderLeerGet(auftrag, "teile");
         var plaetze = Liste(auftrag["slots"]);
