@@ -22,36 +22,57 @@ public static class HardwareDienst
 
     private static string? _bildschirm;
 
-    /// <summary>Bildschirm des Fensters merken (nur im Oberflaechen-Faden).</summary>
+    /// <summary>Zuletzt gemerkter Bildschirm (Teil des Schluessels, ob der Bericht neu gebaut wird); null = noch keiner.</summary>
+    public static string? Bildschirm => _bildschirm;
+
+    /// <summary>
+    /// Bildschirm des Fensters merken (nur im Oberflaechen-Faden). Sammelliste 490 W2: am Windows-PC stand „unbekannt“, weil
+    /// die Diagnose beim ersten Oeffnen noch nicht im Fenster haengt (kein TopLevel); dann gilt das Hauptfenster der App.
+    /// </summary>
     public static void BildschirmMerken(Visual? sicht)
     {
         try
         {
-            if (TopLevel.GetTopLevel(sicht) is not { } top)
+            if (((sicht is null ? null : TopLevel.GetTopLevel(sicht)) ?? Hauptfenster()) is { } top && BildschirmText(top) is { } text)
             {
-                return;
-            }
-            var hz = Lernplattform.Spiel.Systemwerte.Bildwiederholrate;
-            var hzText = hz > 0 ? hz.ToString("0", CultureInfo.InvariantCulture) + " Hz" : "Bildrate unbekannt";
-            if (top.Screens?.ScreenFromVisual(top) is { } s)
-            {
-                var b = s.Bounds;
-                // Ausrichtung auf jedem Geraet (wichtig bei Handy und Tablet; am PC steht dort meist „quer“)
-                var lage = b.Width >= b.Height ? ", quer" : ", hoch";
-                _bildschirm = string.Create(CultureInfo.InvariantCulture,
-                    $"{b.Width} × {b.Height} Bildpunkte, Skalierung {s.Scaling * 100:0} %, {hzText}{lage}");
-            }
-            else
-            {
-                var g = top.ClientSize;
-                _bildschirm = string.Create(CultureInfo.InvariantCulture,
-                    $"Fenster {g.Width:0} × {g.Height:0}, Skalierung {top.RenderScaling * 100:0} %, {hzText}");
+                _bildschirm = text;
             }
         }
         catch (Exception)
         {
             // Bericht geht auch ohne Bildschirmangaben (unbekannt)
         }
+    }
+
+    /// <summary>Hauptfenster (PC) bzw. Hauptansicht (Android) der laufenden App; null ohne App (Tests).</summary>
+    private static TopLevel? Hauptfenster() => Application.Current?.ApplicationLifetime switch
+    {
+        Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime d => d.MainWindow,
+        Avalonia.Controls.ApplicationLifetimes.ISingleViewApplicationLifetime s => TopLevel.GetTopLevel(s.MainView),
+        _ => null,
+    };
+
+    /// <summary>
+    /// Sammelliste 490 W2: Bildschirm, auf dem das Fenster steht (Bildpunkte, Skalierung, Bildrate, Ausrichtung, bei mehreren
+    /// Bildschirmen die Anzahl); auch fuer die Hardware-Datei des Werkzeugs. Bildrate: Android von der Plattform, Windows ueber
+    /// den Bildschirm des Fensters, sonst unbekannt.
+    /// </summary>
+    public static string? BildschirmText(TopLevel top)
+    {
+        var hz = Lernplattform.Spiel.Systemwerte.Bildwiederholrate;
+        if (hz <= 0)
+        {
+            // Sammelliste 490 W2/M3/L4: Windows ueber den Bildschirm des Fensters, Mac ueber CoreGraphics, Linux ueber xrandr
+            hz = Hardware.BildrateDesBildschirms(top.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
+        }
+        var anzahl = top.Screens?.ScreenCount ?? 0;
+        if (top.Screens?.ScreenFromVisual(top) is { } s)
+        {
+            var b = s.Bounds;
+            return Hardware.BildschirmPcText(b.Width, b.Height, s.Scaling, hz, anzahl);
+        }
+        var g = top.ClientSize;
+        return "Fenster " + Hardware.BildschirmPcText((int)g.Width, (int)g.Height, top.RenderScaling, hz, anzahl);
     }
 
     /// <summary>Leistungs-Einstellungen: Grafikstufe, Bilder je Sekunde hoechstens, Vollbild.</summary>

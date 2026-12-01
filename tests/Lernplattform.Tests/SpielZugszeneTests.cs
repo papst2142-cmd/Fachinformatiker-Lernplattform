@@ -23,7 +23,7 @@ public sealed class SpielZugszeneTests
 
     private static GrafikBibliothek Grafik => SpielGrafikTests.Bibliothek.Value;
 
-    private static (StadtSpiel Spiel, Spielablauf Ablauf, List<int> Umsteigen) AmBahnhof()
+    internal static (StadtSpiel Spiel, Spielablauf Ablauf, List<int> Umsteigen) AmBahnhof()
     {
         var stadt1 = SpielPaketStaedteTests.Stadt1();
         var zaehler = 0;

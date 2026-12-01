@@ -585,9 +585,13 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     /// <summary>Weisung P8-51 (nur Messung W12): Dauer des letzten Einrichtens (Shader, Grundnetze) in ms.</summary>
     public double GlInitMs { get; private set; } = -1;
 
+    /// <summary>Sammelliste 491: Zeitstempel (Stopwatch) des Beginns des letzten Einrichtens; 0 = noch keins.</summary>
+    public long GlInitBeginn { get; private set; }
+
     protected override void OnOpenGlInit(GlInterface gl)
     {
         var initBeginn = Stopwatch.GetTimestamp();
+        GlInitBeginn = initBeginn;
         // Patch A 1.20.2 (Weisung P12-451): Takt-Rueckruf des Systems fuer Bildbremse und Zeitschritt (am PC kommt keiner)
         TaktAnmelden(true);
         GlFehler = null;

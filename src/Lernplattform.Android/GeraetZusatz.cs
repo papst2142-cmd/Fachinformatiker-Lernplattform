@@ -24,6 +24,8 @@ public static class GeraetZusatz
         var system = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Android {version} (API {api})");
         Hardware.Plattform = () => (hersteller, modell, system);
         Hardware.PlattformZusatz = ordner => Lesen(activity, ordner);
+        // Sammelliste 490 T1: kleinste Breite in dp (ab 600 dp ein Tablet, Regel von Android fuer sw600dp)
+        Hardware.KleinsteBreiteDp = () => activity.Resources?.Configuration?.SmallestScreenWidthDp;
     }
 
     private static T? Sicher<T>(Func<T> lesen)

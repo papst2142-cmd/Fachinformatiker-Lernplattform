@@ -148,5 +148,8 @@
         }
       }
     }
+  },
+  "innen_orte_neu": {
+    "kaufhaus": {"ecke": [11.0, 11.6]}
   }
 }

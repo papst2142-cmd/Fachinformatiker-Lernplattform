@@ -51,8 +51,8 @@ internal static class TouchProbe
             }
             // der Bildschirm wird wie beim Oeffnen der Diagnose gemerkt
             await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Programm.HardwareDienst.BildschirmMerken(ansicht));
-            // Weisung P12-506 Punkt 1: dazu die Kopfzeile „Gerät:“ des Berichts (Android-Version und Architektur)
-            Log("HARDWARE Gerät: " + Lernplattform.Core.Diagnose.Problembericht.GeraetText("Handy"));
+            // Weisung P12-506 Punkt 1 (Sammelliste 490 T1: Tablet oder Handy): dazu die Kopfzeile „Gerät:“ des Berichts (Android-Version und Architektur)
+            Log("HARDWARE Gerät: " + Lernplattform.Core.Diagnose.Problembericht.GeraetText(Lernplattform.Core.Diagnose.Hardware.GeraetArt(false)));
             foreach (var zeile in Lernplattform.Programm.HardwareDienst.Zeilen())
             {
                 Log("HARDWARE " + zeile);

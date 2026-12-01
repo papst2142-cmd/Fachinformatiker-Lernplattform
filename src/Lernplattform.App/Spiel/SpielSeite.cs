@@ -85,6 +85,9 @@ public sealed partial class SpielSeite : Grid
     private readonly DispatcherTimer _takt;
     private readonly long _gebaut = Stopwatch.GetTimestamp();
     private long _angehaengt = Stopwatch.GetTimestamp();
+
+    /// <summary>Sammelliste 491: Zeitstempel, an dem der Spielstand zum ersten Mal da war; 0 = noch nicht.</summary>
+    private long _spielDa;
     private readonly TaskCompletionSource<bool> _glEntschieden = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _ersatzErzwungen;
     private int _anhaengen;
@@ -413,6 +416,11 @@ public sealed partial class SpielSeite : Grid
                 ErstesBildMs = Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds;
                 // Phase 11 W3 (Weisung P11-21): Messpunkt "Spiel betreten" (Seite gebaut bis zum ersten 3D-Bild)
                 Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
+                // Sammelliste 491: Teilzeiten in den Kopf von spiel_bilder.log (nur Angabe, nichts anderes aendert sich)
+                double? AbGebaut(long stempel) => stempel == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, stempel).TotalMilliseconds;
+                var teile = Core.Diagnose.Messpunkte.BetretenTeile(AbGebaut(_angehaengt), AbGebaut(Flaeche.GlInitBeginn),
+                    Flaeche.GlInitMs >= 0 ? Flaeche.GlInitMs : null, AbGebaut(_spielDa), ErstesBildMs.Value);
+                Flaeche.Zeiten.Kopf = Flaeche.Zeiten.Kopf.Length > 0 ? Flaeche.Zeiten.Kopf + "\n" + teile : teile;
             }
             OeffnenMs ??= Stopwatch.GetElapsedTime(_angehaengt).TotalMilliseconds;
             // Patch A 1.22.1 (Weisung P12-472): mit dem ersten Spielbild kommt die Ebene
@@ -791,6 +799,10 @@ public sealed partial class SpielSeite : Grid
 
     private void Einsetzen(StadtSpiel spiel)
     {
+        if (_spielDa == 0)
+        {
+            _spielDa = Stopwatch.GetTimestamp();
+        }
         if (Tafel is { } tafel)
         {
             if (Spiel is { } vorher)
