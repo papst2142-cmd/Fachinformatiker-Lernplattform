@@ -226,8 +226,11 @@ public class HardwarePcTests
         {
             Directory.CreateDirectory(Path.Combine(wurzel, "var", "home", "nico"));
             Directory.CreateSymbolicLink(Path.Combine(wurzel, "home"), Path.Combine(wurzel, "var", "home"));
-            Assert.Equal(Path.Combine(wurzel, "var", "home", "nico", "daten"), Hardware.PfadAufloesen(Path.Combine(wurzel, "home", "nico", "daten")));
-            Assert.Equal(Path.Combine(wurzel, "var", "home"), Hardware.PfadAufloesen(Path.Combine(wurzel, "var", "home")));
+            // der Ordner fuer Temporaeres kann selbst ein Verweis sein (Mac: /var -> /private/var, Lauf 1389)
+            var echt = Hardware.PfadAufloesen(wurzel);
+            Assert.Equal(Path.Combine(echt, "var", "home", "nico", "daten"), Hardware.PfadAufloesen(Path.Combine(wurzel, "home", "nico", "daten")));
+            Assert.Equal(Path.Combine(echt, "var", "home"), Hardware.PfadAufloesen(Path.Combine(wurzel, "var", "home")));
+            Assert.NotEqual(Path.Combine(echt, "home", "nico", "daten"), Hardware.PfadAufloesen(Path.Combine(wurzel, "home", "nico", "daten")));
         }
         finally
         {
