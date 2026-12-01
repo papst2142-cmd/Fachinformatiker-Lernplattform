@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.35.0
+Der Block „Gerät und Hardware“ im Problembericht ist auf Android-Handys und -Tablets jetzt vollständig. Bisher standen dort an mehreren Stellen nur „unbekannt“ oder eine falsche Systemangabe.
+
+- Die Zeile „Gerät“ nennt auf Android jetzt die Android-Version, die Stufe der Schnittstelle und den Prozessortyp, zum Beispiel „Handy · Android 17 (API 37) · arm64“, statt einer abgeschnittenen Linux-Angabe.
+- Der Prozessor steht mit seinem Chip-Namen da (zum Beispiel „QTI SM8650“), dazu die Zahl der Kerne und der höchste Takt je Kerngruppe.
+- Der freie Speicher im Datenordner wird auch auf Android gelesen und steht jetzt überall zusammen mit der Gesamtgröße da.
+- Der Bildschirm nennt Bildpunkte, Dichte in dpi, die aktuelle und die höchste Bildrate (zum Beispiel 120 Hz), die Schriftgröße des Systems und ob das Gerät hoch oder quer gehalten wird.
+- Wurde das Spiel in dieser Sitzung noch nicht geöffnet, nennt die Zeile „Grafik“ die zuletzt bekannte Grafik mit dem Zusatz „aus früherer Sitzung“.
+- Neu ist die Zeile „Energie“: Energiesparmodus an oder aus, Wärmestufe des Geräts, Akkustand und ob das Gerät gerade lädt. Das hilft, Ruckeln zu erklären. Am PC steht dort „unbekannt“.
+- Persönliches kommt weiterhin nie in den Bericht: kein Gerätename, keine Seriennummer, keine Geräte-Kennung. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.34.0
 Im Spiel gibt es jetzt vier neue Aufgabenformen für die Fachrichtungen FIAE, FIDP und FIDV. Sie erscheinen, sobald ein Fachrichtungs-Paket solche Aufgaben mitbringt; heute bringt noch keines welche mit, was du spielst, bleibt also gleich.
 

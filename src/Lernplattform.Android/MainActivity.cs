@@ -242,12 +242,9 @@ public class MainActivity : AvaloniaMainActivity
         Lernplattform.Spiel.Systemwerte.Kopf = () => string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"Android {version} (API {api}), Bildwiederholrate {messung.Hertz:0} Hz");
         Lernplattform.Spiel.Systemwerte.Seit = messung.Seit;
-        // Weisung P12-499: Hersteller, Modell und Android-Version fuer den Block „Gerät und Hardware“ im Problembericht
-        // (nur diese Felder von Build; nie Seriennummer, Geraete- oder Werbe-ID)
-        var hersteller = global::Android.OS.Build.Manufacturer;
-        var modell = global::Android.OS.Build.Model;
-        Lernplattform.Core.Diagnose.Hardware.Plattform = () => (hersteller, modell,
-            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Android {version} (API {api})"));
+        // Weisung P12-499/P12-506: Hersteller, Modell, Android-Version, Chip, Speicher, Bildschirm und Energie fuer den Block
+        // „Gerät und Hardware“ im Problembericht (nie Seriennummer, Geraete- oder Werbe-ID)
+        GeraetZusatz.Einrichten(this);
     }
 
     private int _dichte;

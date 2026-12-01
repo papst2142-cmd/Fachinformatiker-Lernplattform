@@ -41,15 +41,24 @@ internal static class TouchProbe
                 Log("FEHLER keine Ansicht");
                 return;
             }
-            await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Messung.AutoMessung.TouchProbeAsync(ansicht, Log, umkehren));
-            // Weisung P12-499: Beispiel des Blocks „Gerät und Hardware“ aus dem Emulator (Zeilen HARDWARE, nur Angabe, kein Urteil);
-            // das Spiel ist jetzt offen (Grafik und Bildzeiten gesetzt), der Bildschirm wird wie beim Oeffnen der Diagnose gemerkt
+            var probe = Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Messung.AutoMessung.TouchProbeAsync(ansicht, Log, umkehren));
+            // Weisung P12-499: Beispiel des Blocks „Gerät und Hardware“ aus dem Emulator (Zeilen HARDWARE, nur Angabe, kein Urteil).
+            // A 1.35.0 (P12-506, Befund Lauf 1363): nicht erst nach der Probe (ihre Schleife laeuft 300 s, touch_probe.sh wartet
+            // nach BEREIT nur 30 s), sondern sobald das Spiel offen ist (Grafik gesetzt), hoechstens 120 s
+            for (var i = 0; i < 240 && Lernplattform.Programm.HardwareDienst.Grafik is null && !probe.IsCompleted; i++)
+            {
+                await Task.Delay(500);
+            }
+            // der Bildschirm wird wie beim Oeffnen der Diagnose gemerkt
             await Dispatcher.UIThread.InvokeAsync(() => Lernplattform.Programm.HardwareDienst.BildschirmMerken(ansicht));
+            // Weisung P12-506 Punkt 1: dazu die Kopfzeile „Gerät:“ des Berichts (Android-Version und Architektur)
+            Log("HARDWARE Gerät: " + Lernplattform.Core.Diagnose.Problembericht.GeraetText("Handy"));
             foreach (var zeile in Lernplattform.Programm.HardwareDienst.Zeilen())
             {
                 Log("HARDWARE " + zeile);
             }
             Log("HARDWARE ENDE");
+            await probe;
         });
     }
 }
