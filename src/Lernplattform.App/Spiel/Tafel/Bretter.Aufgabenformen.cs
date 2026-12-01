@@ -266,7 +266,7 @@ public sealed class ReihenfolgeBrett : Brett
                 var knoepfe = Reihe(hoch, runter);
                 inhalt = Schrift.Gross ? Stapel(6, [text, knoepfe]) : new NebenOderUnter(text, knoepfe);
             }
-            var karte = Flaeche(inhalt, hinten, rand, ecken: 10, innen: new Thickness(12, 8), randBreite: bewegt || Gesperrt ? 2 : 1);
+            var karte = Flaeche(inhalt, hinten, rand, ecken: 10, innen: new Thickness(12, 8), randBreite: Gesperrt ? 2 : 1);
             AutomationProperties.SetName(karte, "Stelle " + (i + 1) + ": " + schritt + (bewegt ? (_nachOben ? ", eben nach oben verschoben" : ", eben nach unten verschoben") : ""));
             yield return karte;
         }
@@ -488,7 +488,8 @@ public sealed class NebenOderUnter : Panel
     {
         _knoepfe.Measure(Size.Infinity);
         var k = _knoepfe.DesiredSize;
-        var spalte = verfuegbar.Width - k.Width - Abstand;
+        // wie Bau.Zeile (Raster „Auto,*,Auto“ mit leerer erster Spalte): Text beginnt um Abstand eingerueckt
+        var spalte = verfuegbar.Width - k.Width - 2 * Abstand;
         _unter = !double.IsInfinity(verfuegbar.Width) && LaengstesWort(_text) > spalte;
         if (_unter)
         {
@@ -498,7 +499,7 @@ public sealed class NebenOderUnter : Panel
         }
         _text.Measure(new Size(Math.Max(0, spalte), verfuegbar.Height));
         var d = _text.DesiredSize;
-        return new Size(d.Width + Abstand + k.Width, Math.Max(d.Height, k.Height));
+        return new Size(d.Width + 2 * Abstand + k.Width, Math.Max(d.Height, k.Height));
     }
 
     protected override Size ArrangeOverride(Size endgroesse)
@@ -511,8 +512,8 @@ public sealed class NebenOderUnter : Panel
             _knoepfe.Arrange(new Rect(0, th + AbstandUnter, k.Width, k.Height));
             return endgroesse;
         }
-        var breite = Math.Max(0, endgroesse.Width - k.Width - Abstand);
-        _text.Arrange(new Rect(0, 0, breite, endgroesse.Height));
+        var breite = Math.Max(0, endgroesse.Width - k.Width - 2 * Abstand);
+        _text.Arrange(new Rect(Abstand, 0, breite, endgroesse.Height));
         _knoepfe.Arrange(new Rect(endgroesse.Width - k.Width, (endgroesse.Height - k.Height) / 2, k.Width, k.Height));
         return endgroesse;
     }
