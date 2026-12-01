@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia.Controls;
 using Lernplattform.Core.Diagnose;
 
@@ -16,22 +15,10 @@ public sealed partial class Hauptansicht
         string? bildschirm = null;
         try
         {
+            // Sammelliste 490 W2: derselbe Bildschirm-Text wie im Problembericht der Lernplattform (mit Bildrate am Windows-PC)
             if (TopLevel.GetTopLevel(this) is { } top)
             {
-                var hz = Lernplattform.Spiel.Systemwerte.Bildwiederholrate;
-                var hzText = hz > 0 ? hz.ToString("0", CultureInfo.InvariantCulture) + " Hz" : "Bildrate unbekannt";
-                if (top.Screens?.ScreenFromVisual(top) is { } s)
-                {
-                    var b = s.Bounds;
-                    bildschirm = string.Create(CultureInfo.InvariantCulture,
-                        $"{b.Width} × {b.Height} Bildpunkte, Skalierung {s.Scaling * 100:0} %, {hzText}{(b.Width >= b.Height ? ", quer" : ", hoch")}");
-                }
-                else
-                {
-                    var g = top.ClientSize;
-                    bildschirm = string.Create(CultureInfo.InvariantCulture,
-                        $"Fenster {g.Width:0} × {g.Height:0}, Skalierung {top.RenderScaling * 100:0} %, {hzText}");
-                }
+                bildschirm = Lernplattform.Programm.HardwareDienst.BildschirmText(top);
             }
         }
         catch (Exception)

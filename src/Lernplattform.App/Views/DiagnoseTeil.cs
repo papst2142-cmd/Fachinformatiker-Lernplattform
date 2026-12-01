@@ -166,7 +166,7 @@ public sealed class DiagnoseTeil
     // -- Problem melden -------------------------------------------------------
 
     private static string BerichtText() =>
-        Problembericht.Bauen(Zustand.Lernstand, Update.Anzeige, Pc ? "PC" : "Handy", Zustand.Werte, DateTime.Now);
+        Problembericht.Bauen(Zustand.Lernstand, Update.Anzeige, Hardware.GeraetArt(Pc), Zustand.Werte, DateTime.Now);
 
     /// <summary>_show_report: Schluessel aus Groesse und Zeit der Protokolle und der Datenbank, nur bei Aenderung neu bauen.</summary>
     private async Task BerichtZeigenAsync()
@@ -224,6 +224,8 @@ public sealed class DiagnoseTeil
         }
         // Tagesziel und Abgleich stehen im Bericht: auch die Einstellungen gehoeren zum Schluessel
         teile.Add(Zustand.Werte.ToJsonString());
+        // Sammelliste 490 W2: ein spaeter gemerkter Bildschirm baut den Bericht neu
+        teile.Add(HardwareDienst.Bildschirm ?? "-");
         return string.Join("|", teile);
     }
 
@@ -234,7 +236,9 @@ public sealed class DiagnoseTeil
     {
         try
         {
-            await BerichtSenden.AusfuehrenAsync(BerichtText, Pc ? "PC" : "Handy", Update.Anzeige);
+            // Sammelliste 490: Bildschirm vor dem Senden merken (W2), Tablet statt Handy im Dateinamen (T1)
+            HardwareDienst.BildschirmMerken(null);
+            await BerichtSenden.AusfuehrenAsync(BerichtText, Hardware.GeraetArt(Pc), Update.Anzeige);
         }
         catch (Exception fehler)
         {

@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.37.0
+Der Block „Gerät und Hardware“ im Problembericht ist jetzt auch am PC vollständig, und ein Android-Tablet heißt im Bericht „Tablet“ statt „Handy“.
+
+- Die Zeile „Prozessor“ nennt unter Windows die echte Zahl der Kerne (zum Beispiel „16 Kerne, 32 Threads“) statt „Kerne unbekannt“.
+- Die Zeile „Bildschirm“ zeigt am PC wieder Bildpunkte, Skalierung, Bildrate (unter Windows in Hz) und ob der Bildschirm quer oder hoch steht, bei mehreren Bildschirmen auch deren Anzahl. Bisher stand dort unter Windows „unbekannt“, wenn die Diagnose zum ersten Mal geöffnet wurde.
+- Die Zeile „Energie“ nennt am PC jetzt „Netzbetrieb, kein Akku“ oder bei einem Notebook den Akkustand und ob es lädt, dazu den Energiesparmodus (Windows, Linux und Mac).
+- Die Zeile „System“ heißt unter Windows jetzt wie die Kopfzeile, zum Beispiel „Windows 11 (Build 26300)“.
+- Steht beim Hersteller nur ein Platzhalter wie „System Product Name“, nennt der Bericht Hersteller und Namen des Mainboards. Seriennummern und Geräte-Kennungen stehen weiterhin nie darin.
+- Auf einem Android-Tablet steht in der Kopfzeile und im Dateinamen des gesendeten Berichts jetzt „Tablet“.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.36.0
 Für die Fachrichtung Anwendungsentwicklung (FIAE) gibt es jetzt die ersten eigenen Spielaufgaben. Sie kommen mit einem neuen Stand des FIAE-Pakets, nicht mit der App selbst.
 

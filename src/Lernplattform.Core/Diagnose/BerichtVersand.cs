@@ -46,7 +46,7 @@ public static class BerichtVersand
     internal sealed record Zugriff(GitHubZugang Zugang, string? Schluessel, string? Log);
 
     /// <summary>
-    /// Dateiname berichte/&lt;JJJJ-MM-TT&gt;_&lt;HHMMSS&gt;_&lt;PC|Handy&gt;_&lt;Version&gt;.md (Ortszeit des Geraets, Version wie
+    /// Dateiname berichte/&lt;JJJJ-MM-TT&gt;_&lt;HHMMSS&gt;_&lt;PC|Tablet|Handy&gt;_&lt;Version&gt;.md (Ortszeit des Geraets, Version wie
     /// angezeigt ohne Leerzeichen, z. B. A0.36.0); ab nummer 2 mit "_nummer" vor ".md".
     /// </summary>
     public static string DateiName(DateTime zeit, string geraet, string version, int nummer = 1) =>

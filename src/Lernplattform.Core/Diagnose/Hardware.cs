@@ -134,6 +134,12 @@ public static partial class Hardware
     public static Angaben Sammeln(string datenordner, string? grafik, string? bildschirm, string? leistung, string? spiel)
     {
         var (hersteller, modell) = Sicher(HerstellerModell, (null, null));
+        if (!OperatingSystem.IsAndroid() && (IstPlatzhalter(hersteller) || IstPlatzhalter(modell)))
+        {
+            // Sammelliste 490 W5: Platzhalter des Mainboard-Herstellers → Hersteller und Produkt des Mainboards
+            var (boardHersteller, boardProdukt) = Sicher(Mainboard, (null, null));
+            (hersteller, modell) = HerstellerModellWaehlen(hersteller, modell, boardHersteller, boardProdukt);
+        }
         string? system = null;
         if (Plattform?.Invoke() is { } p)
         {
@@ -141,12 +147,20 @@ public static partial class Hardware
             modell = p.Modell ?? modell;
             system = p.System;
         }
+        // Sammelliste 490 W4: unter Windows „Windows 11 (Build 26300)“ wie die Kopfzeile (statt „Microsoft Windows 10.0.26300“)
+        system ??= OperatingSystem.IsWindows() ? Sicher(() => WindowsSystemText(Environment.OSVersion.Version), null) : null;
         system ??= Sicher(() => RuntimeInformation.OSDescription, null);
         var (prozessor, kerne) = Sicher(Prozessor, (null, null));
+        if (OperatingSystem.IsWindows())
+        {
+            // Sammelliste 490 W1: physische Kerne (GetLogicalProcessorInformationEx, ohne WMI)
+            kerne ??= Sicher(KerneWindows, null);
+        }
         var (gesamt, frei) = Sicher(Speicher, (null, null));
         var (platteFrei, platteGesamt) = Sicher(() => Platte(datenordner), (null, null));
         string? takt = null;
-        string? energie = null;   // nur Android (Zusatz)
+        // Android: Energie kommt ueber den Zusatz; am PC Sammelliste 490 W3 (Netz/Akku und Energiesparmodus)
+        var energie = OperatingSystem.IsAndroid() ? null : Sicher(EnergieHier, null);
         if (OperatingSystem.IsAndroid())
         {
             // Android: Kerne und hoechster Takt je Kern aus /sys (cpuinfo nennt dort weder Kerne noch Namen)

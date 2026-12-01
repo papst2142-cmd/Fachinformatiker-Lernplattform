@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.72.0
+
+Die Textdatei „Gerät und Hardware“, die „An CC senden“ neben die Stadt-Datei legt, ist jetzt auch am Windows-PC vollständig.
+
+- Sie nennt die echte Zahl der Prozessorkerne, den Bildschirm mit Bildpunkten, Skalierung, Bildrate in Hz, Lage und Zahl der Bildschirme sowie „Netzbetrieb, kein Akku“ oder den Akkustand mit Energiesparmodus.
+- Das System heißt wie unter Windows üblich, zum Beispiel „Windows 11 (Build 26300)“. Steht beim Hersteller nur ein Platzhalter wie „System Product Name“, stehen Hersteller und Name des Mainboards da.
+- Seriennummern und Geräte-Kennungen stehen weiterhin nie darin. Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.71.0
 
 Die Textdatei „Gerät und Hardware“, die „An CC senden“ neben die Stadt-Datei legt, ist auf Android-Tablets jetzt vollständig.
