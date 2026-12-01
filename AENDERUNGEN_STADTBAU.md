@@ -3,6 +3,17 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.70.0
+
+Im Reiter „Quests“ stehen jetzt auch die Quests der Fachrichtungen Anwendungsentwicklung (FIAE), Daten- und Prozessanalyse (FIDP) und Digitale Vernetzung (FIDV), genau so, wie das Spiel sie spielt.
+
+- Jede Quest in der Liste trägt rechts eine Marke: FISI, FIAE, FIDP, FIDV oder „alle“ für die gemeinsamen Quests, die jede Fachrichtung spielt.
+- Unter „Ort“ gibt es den neuen Filter „Fachrichtung“. Die Zeile über der Liste zählt die Quests je Fachrichtung; mit Filter zeigt sie, wie viele aus dem Paket kommen und wie viele gemeinsam sind.
+- Quests aus einem Fachrichtungs-Paket lassen sich ansehen, aber nicht ändern: bei „Lücke füllen“ mit dem Code samt Zeilennummern und je Lücke der Auswahl und der richtigen Antwort, entsprechend bei „Reihenfolge“, „Zeile markieren“ und „Tabelle ausfüllen“.
+- Die Fachrichtungs-Pakete holt das Werkzeug beim ersten Öffnen des Reiters selbst von denselben Stellen wie die Lernplattform und prüft sie genauso. Was schon geladen ist, steht sofort da; ohne Netz bleibt der letzte Stand.
+- „An CC senden“ legt neben die Stadt-Datei eine kleine Textdatei mit Gerät und Hardware (Modell, System, Prozessor, Speicher, Grafik, Bildschirm). Namen von Rechner und Benutzer, Seriennummern und Adressen stehen nie darin.
+- Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.69.1
 
 Eine neue Stadt als Paket darf nicht mehr „si“, „ae“, „dpa“ oder „dv“ heißen. Diese Kürzel gehören künftig den Spielaufgaben der Fachrichtungen.

@@ -50,6 +50,9 @@ public sealed partial class Hauptansicht
     private readonly ComboBox _questFilterTyp = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _questFilterQg = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _questFilterOrt = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+
+    /// <summary>S 0.70.0 (Entwurf E497): Filter „Fachrichtung“ unter „Ort“.</summary>
+    private readonly ComboBox _questFilterFr = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private bool _questFilterSetzen;
     private readonly StackPanel _qgListe = new() { Spacing = 4 };
     private readonly StackPanel _qgEditor = new() { Spacing = 10 };
@@ -97,6 +100,9 @@ public sealed partial class Hauptansicht
         _drei = false;
         _seite = seite;
         _geschichte ??= _daten is null ? null : Spielgeschichte.Aus(_daten.Inhalt, _projekt.AussenStand);
+        // S 0.70.0: Quests der Fachrichtungs-Pakete (beim ersten Mal lesen und laden, im Hintergrund)
+        FrAnsProjekt();
+        FrPaketeStarten();
         if (seite == Texte.Quests)
         {
             _questAnsicht ??= QuestBauen();
@@ -391,7 +397,8 @@ public sealed partial class Hauptansicht
         _questFilterTyp.Vorlese(Texte.QuestFilterTyp).Mit(Texte.QuestFilterTyp);
         _questFilterQg.Vorlese(Texte.QuestFilterQuestgeber).Mit(Texte.QuestFilterQuestgeber);
         _questFilterOrt.Vorlese(Texte.QuestFilterOrt).Mit(Texte.QuestFilterOrt);
-        foreach (var c in new[] { _questFilterTyp, _questFilterQg, _questFilterOrt })
+        _questFilterFr.Vorlese(Texte.QuestFilterFachrichtung).Mit(Texte.QuestFilterFachrichtung);
+        foreach (var c in new[] { _questFilterTyp, _questFilterQg, _questFilterOrt, _questFilterFr })
         {
             c.SelectionChanged += (_, _) =>
             {
@@ -423,6 +430,7 @@ public sealed partial class Hauptansicht
                 Beschriftet(Texte.QuestFilterTyp, _questFilterTyp),
                 Beschriftet(Texte.QuestFilterQuestgeber, _questFilterQg),
                 Beschriftet(Texte.QuestFilterOrt, _questFilterOrt),
+                Beschriftet(Texte.QuestFilterFachrichtung, _questFilterFr),
                 _questTreffer,
                 _questListe,
             },
@@ -491,6 +499,8 @@ public sealed partial class Hauptansicht
         Fuellen(_questFilterQg, [(Texte.QuestOhne, ""), .. qg.Select(q => (q.Name.Trim().Length > 0 ? q.Name : q.Id, (object?)q.Id))]);
         var orte = QgOrte().Values.Select(o => o ?? "").Distinct().Order(StringComparer.Ordinal);
         Fuellen(_questFilterOrt, orte.Select(o => (o.Length == 0 ? Texte.QgPlatzDraussen : _projekt.OrtName(o), (object?)o)));
+        // S 0.70.0: immer alle vier Fachrichtungen (auch ohne geladenes Paket: dann nur die gemeinsamen Quests)
+        Fuellen(_questFilterFr, FachrichtungsQuests.Filter.Select(fr => (Texte.FrFilterEintrag(fr), (object?)fr)));
         _questFilterSetzen = false;
     }
 
@@ -508,6 +518,7 @@ public sealed partial class Hauptansicht
         var typ = (_questFilterTyp.SelectedItem as ComboBoxItem)?.Tag as string;
         var person = (_questFilterQg.SelectedItem as ComboBoxItem)?.Tag as string;
         var ort = (_questFilterOrt.SelectedItem as ComboBoxItem)?.Tag as string;
+        var fr = (_questFilterFr.SelectedItem as ComboBoxItem)?.Tag as string;
         var suche = Katalog.Normal(_questSuche.Text ?? "").Trim();
         var ids = new List<string>();
         var treffer = new List<QuestDaten.Quest>();
@@ -515,15 +526,17 @@ public sealed partial class Hauptansicht
         {
             var qOrt = q.Questgeber is { } g && orte.TryGetValue(g, out var o) ? o ?? "" : null;
             if ((typ is not null && q.Typ != typ) || (person is not null && (q.Questgeber ?? "") != person)
-                || (ort is not null && qOrt != ort) || (suche.Length > 0 && !Katalog.Normal(q.Titel).Contains(suche, StringComparison.Ordinal)))
+                || (ort is not null && qOrt != ort) || (fr is not null && !QuestDaten.GiltFuer(q, fr)) || (suche.Length > 0 && !Katalog.Normal(q.Titel).Contains(suche, StringComparison.Ordinal)))
             {
                 continue;
             }
             treffer.Add(q);
         }
-        // neue Quests zuerst (an ihnen wird gearbeitet), dann die vorhandenen in der Reihenfolge des Spiels;
-        // die gewaehlte Quest immer sichtbar: die Grenze waechst bis zu ihr
-        treffer = [.. treffer.Where(q => !q.Bestand), .. treffer.Where(q => q.Bestand)];
+        // neue Quests zuerst (an ihnen wird gearbeitet), dann die Paket-Quests, die vorhandenen und zuletzt die gemeinsamen
+        // (Entwurf E497), je Gruppe in der Reihenfolge des Spiels; die gewaehlte Quest immer sichtbar: die Grenze waechst bis zu ihr
+        treffer = [.. treffer.Where(q => !q.Bestand), .. treffer.Where(q => q.Paket),
+            .. treffer.Where(q => q.Bestand && !q.Paket && (q.Umgehaengt || q.Fachrichtung != QuestDaten.AlleFachrichtungen)),
+            .. treffer.Where(q => q.Bestand && !q.Paket && !q.Umgehaengt && q.Fachrichtung == QuestDaten.AlleFachrichtungen)];
         var stelle = treffer.FindIndex(q => q.Id == _questGewaehlt);
         if (stelle >= _questListeGrenze)
         {
@@ -531,13 +544,16 @@ public sealed partial class Hauptansicht
         }
         foreach (var q in treffer.Take(_questListeGrenze))
         {
-            var marke = q.Bestand ? (q.Umgehaengt ? Texte.QuestUmgehaengtMarke : Texte.QuestBestandMarke) : Texte.QuestNeuMarke;
+            var marke = q.Paket ? Texte.FrAusPaket(q.Fachrichtung)
+                : q.Bestand ? (q.Umgehaengt ? Texte.QuestUmgehaengtMarke
+                    : q.Fachrichtung == QuestDaten.AlleFachrichtungen ? Texte.FrGemeinsam : Texte.QuestBestandMarke)
+                : Texte.QuestNeuMarke;
             var unter = string.Join(" · ", new[]
             {
-                Texte.QuestTypName(q.Typ), QgName(q.Questgeber, qg), Texte.GeschichteTag(q.AbTag), marke,
+                Texte.QuestTypName(q.Typ), QgName(q.Questgeber, qg), Texte.QuestAbTagKurz(q.AbTag), marke,
             });
             var id = q.Id;
-            _questListe.Children.Add(ListenZeile(q.Titel, unter, id == _questGewaehlt, () => QuestOeffnen(id), Texte.TippQuests));
+            _questListe.Children.Add(QuestZeile(q, unter, id == _questGewaehlt, () => QuestOeffnen(id)));
             ids.Add(id);
         }
         if (treffer.Count > _questListeGrenze)
@@ -549,7 +565,10 @@ public sealed partial class Hauptansicht
             }));
         }
         QuestListeIds = [.. treffer.Select(q => q.Id)];
-        _questTreffer.Text = treffer.Count == 0 ? Texte.QuestKeine : Texte.QuestTreffer(treffer.Count, alle.Count);
+        _questTreffer.Text = treffer.Count == 0 ? Texte.QuestKeine
+            : fr is null ? Texte.FrTrefferAlle(treffer.Count, alle.Count, FachrichtungsQuests.Zaehlen(treffer))
+            : Texte.FrTreffer(treffer.Count, alle.Count, fr, treffer.Count(q => q.Fachrichtung == fr),
+                treffer.Count(q => q.Fachrichtung == QuestDaten.AlleFachrichtungen));
     }
 
     private void QuestEditorZeigen()
@@ -560,6 +579,11 @@ public sealed partial class Hauptansicht
             var leer = Schrift.Text(Texte.QuestNichtsGewaehlt, "Normal", farbe: "Pinsel.muted");
             leer.TextWrapping = TextWrapping.Wrap;
             _questEditor.Children.Add(leer);
+            return;
+        }
+        if (q.Paket)
+        {
+            PaketQuestZeigen(q);
             return;
         }
         var schreiben = !_projekt.NurLesen;
@@ -658,7 +682,7 @@ public sealed partial class Hauptansicht
             },
         });
         felder.Children.Add(Beschriftet(Texte.QuestFeldNach, Wahl(Texte.QuestFeldNach, Texte.QuestNachTipp,
-            [(Texte.QuestNachKeine, ""), .. _projekt.Quests().Where(x => x.Id != id).Select(x => (x.Titel, (object?)x.Id))],
+            [(Texte.QuestNachKeine, ""), .. _projekt.Quests().Where(x => x.Id != id && !x.Paket).Select(x => (x.Titel, (object?)x.Id))],
             q.Nach ?? "", t => _projekt.QuestNach(id, t as string is { Length: > 0 } s ? s : null))));
         _questEditor.Children.Add(ArbeitsortBauen(q, schreiben));
         var loeschen = Knopf(Texte.QuestLoeschen, Texte.QuestLoeschenFrage, async () =>

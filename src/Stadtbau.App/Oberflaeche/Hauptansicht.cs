@@ -3311,6 +3311,17 @@ public sealed partial class Hauptansicht : UserControl
         using (Dialog.Warten("Wird gesendet …"))
         {
             ergebnis = await Task.Run(() => Projekt.Senden(datei, zeit, geraet, null));
+            // S 0.70.0 (Nico P12-504, Antwort 3a): Geraet und Hardware als Textdatei daneben; scheitert nur sie, gilt die Stadt
+            // trotzdem als gesendet (der Grund steht in fehler.log)
+            if (ergebnis.Art == VersandArt.Gesendet)
+            {
+                var angaben = HardwareAngaben();
+                var hardware = await Task.Run(() => Projekt.HardwareSenden(Projekt.HardwareText(angaben, geraet), zeit, geraet));
+                if (hardware.Art != VersandArt.Gesendet)
+                {
+                    _ordner.Fehler("Senden Hardware: " + hardware.Art + " " + hardware.Code.ToString(De));
+                }
+            }
         }
         var text = ergebnis.Art switch
         {

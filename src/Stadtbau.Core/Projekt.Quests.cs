@@ -159,7 +159,14 @@ public sealed partial class Projekt
     public bool QuestgeberLoeschen(string id) => AussenAendern(Texte.QgLoeschen, a => QuestgeberDaten.Loeschen(Daten.Inhalt, a, id));
 
     /// <summary>Alle Quests und Questgeber zum Stand jetzt.</summary>
-    public List<QuestDaten.Quest> Quests() => QuestDaten.Alle(Daten.Inhalt, AussenStand);
+    public List<QuestDaten.Quest> Quests() => QuestDaten.Alle(Daten.Inhalt, AussenStand, PaketQuests);
+
+    /// <summary>
+    /// S 0.70.0 (Weisung P12-497/P12-504): die gelesenen Abschnitte <c>spiel</c> der Fachrichtungs-Pakete (aus dem Datenordner
+    /// des Werkzeugs, <see cref="FachrichtungsQuests"/>); ihre Quests stehen in <see cref="Quests"/> mit Marke und nur lesbar.
+    /// Sie gehoeren nicht zur Stadt-Datei (Pruefung, Speichern und Senden wie vorher).
+    /// </summary>
+    public IReadOnlyList<FachrichtungsSpiel.Abschnitt> PaketQuests { get; set; } = [];
 
     public List<QuestgeberDaten.Questgeber> Questgeber() => QuestgeberDaten.Alle(Daten.Inhalt, AussenStand);
 

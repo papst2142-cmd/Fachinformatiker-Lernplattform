@@ -1180,4 +1180,31 @@ public sealed partial class Projekt
 
     internal static VersandErgebnis Senden(byte[] datei, DateTimeOffset zeit, string geraet, Func<byte[], Func<int, string>, string, VersandErgebnis>? weg) =>
         (weg ?? BerichtVersand.Ablegen)(datei, n => SendeName(zeit, geraet, n), "Stadtbau " + Werkzeug.Anzeige + " " + geraet);
+
+    /// <summary>
+    /// S 0.70.0 (Nico P12-504, Antwort 3 zu P12-321): Name der Textdatei „Gerät und Hardware“, die „An CC senden“ neben die
+    /// Stadt-Datei legt: gleicher Name mit <c>_hardware.txt</c> statt der Endung.
+    /// </summary>
+    public static string HardwareName(DateTimeOffset zeit, string geraet, int nummer)
+    {
+        var stadt = SendeName(zeit, geraet, nummer);
+        return stadt[..^StadtFassung.Endung.Length] + "_hardware.txt";
+    }
+
+    /// <summary>
+    /// Inhalt der Textdatei: Kennzeile des Werkzeugs, Geraet (PC oder Tablet) und der Block „Gerät und Hardware“ wie im
+    /// Problembericht der Lernplattform (<see cref="Hardware"/>, derselbe Datenschutz: nie Rechner- oder Benutzername,
+    /// Seriennummer, Geraete-ID, MAC- oder IP-Adresse).
+    /// </summary>
+    public static byte[] HardwareText(Hardware.Angaben angaben, string geraet, IEnumerable<string>? verboten = null)
+    {
+        var zeilen = new List<string> { Werkzeug.Kennzeile + " · " + geraet };
+        zeilen.AddRange(Hardware.Zeilen(angaben, verboten));
+        return System.Text.Encoding.UTF8.GetBytes(string.Join("\n", zeilen) + "\n");
+    }
+
+    /// <summary>Die Textdatei ueber denselben Weg wie die Stadt-Datei ablegen (blockiert, im Hintergrund rufen).</summary>
+    public static VersandErgebnis HardwareSenden(byte[] text, DateTimeOffset zeit, string geraet,
+        Func<byte[], Func<int, string>, string, VersandErgebnis>? weg = null) =>
+        (weg ?? BerichtVersand.Ablegen)(text, n => HardwareName(zeit, geraet, n), "Stadtbau " + Werkzeug.Anzeige + " " + geraet + " Hardware");
 }
