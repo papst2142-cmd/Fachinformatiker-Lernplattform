@@ -108,6 +108,10 @@ public sealed partial class SpielTafel
         ]);
         var figur = new Avatar(stand.Profil["aussehen"] as PyObjekt, 84);
         Control kopf = Schrift.Gross ? Stapel(8, [figur, zeilen]) : Zeile(zeilen, null, 14, figur);
+        if (_s.PaketHinweis)
+        {
+            yield return PaketFehltHinweis(handy);
+        }
         yield return PlatzLeiste(handy is null ? null : () => handy.Danach(PlatzWechseln), schmal);
         yield return Karte("Spielfigur", [kopf, gruendung], "accent2", PyFormat.Prozent("Arbeitstag %d", stand.Tag));
         yield return TicketKarte(stand, handy);
@@ -131,6 +135,36 @@ public sealed partial class SpielTafel
         }
         wissen.Add(T("Aus deinem Lernfortschritt: Wer lernt, schafft schwierigere Tickets.", 11, "muted"));
         yield return Karte("Wissensstand", wissen, "green");
+    }
+
+    /// <summary>
+    /// Welle A 1.31.0 (Entwurf 485 Bild 4, Nico 3a): fehlt das Paket der gewaehlten Fachrichtung, oben der Hinweis mit „Paket laden“.
+    /// Laden nur auf Knopfdruck (wie die Karte auf der Startseite); danach baut sich die Ansicht neu.
+    /// </summary>
+    private Control PaketFehltHinweis(ReiterWege? handy)
+    {
+        var fr = _s.Verwaltung.Fachrichtung;
+        var text = Spielstaende.PaketFehltText(fr);
+        Button? laden = null;
+        laden = Knopf(Spielstaende.PaketFehltKnopf, () => _ = PaketLadenAsync(fr, laden!, handy), hoehe: 38);
+        Avalonia.Automation.AutomationProperties.SetName(laden, Spielstaende.PaketFehltKnopf + ": " + text);
+        return Flaeche(Stapel(8, [
+            T(Spielstaende.PaketFehltTitel, 15, "yellow", true),
+            T(text, 13, "text_soft"),
+            Reihe(laden),
+        ]), Mix("card", "yellow", 0.12), Mix("yellow", "card", 0.35), ecken: 14, innen: new Avalonia.Thickness(14));
+    }
+
+    private async Task PaketLadenAsync(string fr, Button laden, ReiterWege? handy)
+    {
+        laden.IsEnabled = false;
+        var grund = await Programm.FachrichtungsPaketDienst.LadenAsync(fr);
+        laden.IsEnabled = true;
+        if (grund is not null && grund != Core.Texte.PaketTexte.Abgebrochen)
+        {
+            await Dialog.Zeigen(Core.Texte.PaketTexte.Format(Core.Texte.PaketTexte.FrName, Core.Texte.PaketTexte.Fr(fr)), grund, Dialog.Ok);
+        }
+        (handy?.Neu ?? Neu)();
     }
 
     /// <summary>_ticket_card</summary>
@@ -170,6 +204,11 @@ public sealed partial class SpielTafel
                 {
                     teile.Add(EntscheidungKasten(entscheidung, handy is null ? EntscheidenHier : (e, w) => { EntscheidenHier(e, w); handy.Neu(); }));
                 }
+            }
+            // Welle A 1.31.0 (Entwurf 485 Bild 4): ohne Paket der Fachrichtung nur die gemeinsamen Wirtschafts-Aufgaben
+            if (!mitFirma && _s.PaketHinweis)
+            {
+                teile.Add(T(Spielstaende.PaketFehltTickets, 13, "text_soft"));
             }
             (titel, akzent) = ("Tickets heute", "accent2");
             unter = mitFirma && tickets.Count == 0 ? "" : PyFormat.Prozent("%d von %d bearbeitet", stand.Bearbeitet.Count, tickets.Count);

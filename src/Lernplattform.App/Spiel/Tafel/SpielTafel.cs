@@ -294,10 +294,32 @@ public sealed partial class SpielTafel : Grid
         Gezeigt();
     }
 
+    /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485): die Spielseite wird geoeffnet. Hat sich die Fachrichtung in den Optionen (oder per
+    /// Abgleich) geaendert, gilt jetzt deren Spielstand (vorher alle Spielschritte geschrieben), dann wie <see cref="Gezeigt"/>.
+    /// Waehrend das Spiel offen ist, wechselt der Spielstand nie (Plan P12-318 Abschnitt 1.4).
+    /// </summary>
+    public void Geoeffnet()
+    {
+        _s.FachrichtungFolgen();
+        Gezeigt();
+    }
+
+    private int _fachrichtungWechsel;
+
     /// <summary>on_show: Spielstand neu lesen, Wissen-Abzeichen pruefen, neue Abzeichen zeigen.</summary>
     public void Gezeigt()
     {
         _nachAbgleich = false;
+        if (_fachrichtungWechsel != _s.FachrichtungWechsel)
+        {
+            // Welle A 1.31.0: nach dem Wechsel der Fachrichtung keine Seite des alten Spielstands mehr, sondern die Platzwahl
+            _fachrichtungWechsel = _s.FachrichtungWechsel;
+            _stapel.Clear();
+            _entwurf.Clear();
+            _waehlen = false;
+            Raum = null;
+        }
         try
         {
             _s.Verwaltung.Neuladen();
@@ -316,6 +338,7 @@ public sealed partial class SpielTafel : Grid
         Zeichnen();
         Freischaltungen();
         UpdateHinweis();
+        FrHinweis();
     }
 
     // -- Abzeichen (show_unlocks) -------------------------------------------

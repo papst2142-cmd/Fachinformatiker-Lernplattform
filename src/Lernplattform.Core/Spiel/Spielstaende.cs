@@ -40,6 +40,125 @@ public static class Spielstaende
         + "Bestenliste gelten für alle Plätze gemeinsam. Abzeichen verdienst du "
         + "in jedem Durchgang neu, erreichte Stufen bleiben in der Bestenliste.";
 
+    // -- Welle A 1.31.0 (Sammelliste 485, Weisung P12-495, Nico 2b): Spielstand je Fachrichtung -------------------------
+
+    /// <summary>
+    /// Ein Platz einer anderen Fachrichtung als FISI (FIAE, FIDP, FIDV) wird mit dieser Aktion angelegt; <c>daten</c> traegt
+    /// <c>{"fachrichtung": "ae"}</c>. Aeltere Versionen und die Python-Linie kennen nur angelegt/umbenannt/geloescht und
+    /// ueberspringen sie: dort bleiben nur die FISI-Plaetze sichtbar, genau wie vorher.
+    /// </summary>
+    public const string AngelegtFr = "angelegt_fr";
+
+    /// <summary>Umbenennen eines Platzes einer anderen Fachrichtung (daten: name und fachrichtung).</summary>
+    public const string UmbenanntFr = "umbenannt_fr";
+
+    /// <summary>Feld in daten (Platz-Zeilen und Bestenliste) fuer die Fachrichtung.</summary>
+    public const string FrFeld = "fachrichtung";
+
+    /// <summary>FISI: die heutigen Zeilen ohne Fachrichtung (bleiben byte-gleich).</summary>
+    public const string Fisi = "si";
+
+    /// <summary>Gibt es zu dieser Kennung eigene Spielstaende (si, ae, dpa, dv)?</summary>
+    public static bool IstFachrichtung(string? fr) => fr is "si" or "ae" or "dpa" or "dv";
+
+    /// <summary>sync_meta-Schluessel des aktiven Spielstands: FISI wie bisher, sonst mit Anhang (spiel_aktiver_lauf_ae).</summary>
+    public static string AktiverLaufSchluesselFuer(string fachrichtung) =>
+        fachrichtung == Fisi ? AktiverLaufSchluessel : AktiverLaufSchluessel + "_" + fachrichtung;
+
+    /// <summary>Die Fachrichtung in daten einer Zeile (null = keine, also FISI).</summary>
+    public static string? FrVon(PyObjekt daten) => Get(daten, FrFeld) is string fr && fr.Length > 0 ? fr : null;
+
+    /// <summary>
+    /// Nico 2b: die Bestenliste je Fachrichtung. FISI sind alle Zeilen ohne Feld fachrichtung (alle heutigen Zeilen), sonst
+    /// nur die Zeilen mit genau dieser Fachrichtung. Nichts wird umgeschrieben.
+    /// </summary>
+    public static List<BestenZeile> BestenFuer(IEnumerable<BestenZeile> zeilen, string fachrichtung) =>
+        [.. zeilen.Where(z => (FrVon(z.Daten) ?? Fisi) == fachrichtung)];
+
+    /// <summary>
+    /// Der Spielinhalt eines Spielstands dieser Fachrichtung. FISI: genau der Inhalt (dasselbe Objekt, Fingerabdruecke bleiben).
+    /// FIAE, FIDP, FIDV (W1, bis eigene Aufgaben kommen): Auftraege, Vorlagen und Zwischenfaelle nur aus den gemeinsamen
+    /// Wirtschafts-Aufgaben (cat „wirtschaft“), alles andere wie FISI.
+    /// </summary>
+    public static PyObjekt InhaltFuer(PyObjekt inhalt, string fachrichtung)
+    {
+        if (fachrichtung == Fisi)
+        {
+            return inhalt;
+        }
+        var neu = Py.Flach(inhalt);
+        foreach (var liste in new[] { "aufgaben", "zwischenfaelle" })
+        {
+            if (Py.Hat(inhalt, liste))
+            {
+                Py.Setzen(neu, liste, Liste(inhalt[liste]).Where(a => Py.Gleich(Get(Objekt(a), "cat"), Gemeinsam)).ToList());
+            }
+        }
+        return neu;
+    }
+
+    /// <summary>Die Kategorie der gemeinsamen Aufgaben aller Fachrichtungen.</summary>
+    public const string Gemeinsam = "wirtschaft";
+
+    /// <summary>
+    /// Die Zeilen einer Fachrichtung so, wie die Belegung sie rechnet: FISI unveraendert; sonst nur angelegt_fr/umbenannt_fr dieser
+    /// Fachrichtung (als angelegt/umbenannt) und alle Zeilen geloescht.
+    /// </summary>
+    public static List<PlatzZeile> ZeilenFuer(IReadOnlyList<PlatzZeile> zeilen, string fachrichtung)
+    {
+        if (fachrichtung == Fisi)
+        {
+            return [.. zeilen];
+        }
+        var ergebnis = new List<PlatzZeile>();
+        foreach (var z in zeilen)
+        {
+            if (z.Aktion == Geloescht)
+            {
+                ergebnis.Add(z);
+            }
+            else if ((z.Aktion == AngelegtFr || z.Aktion == UmbenanntFr) && FrVon(z.Daten) == fachrichtung)
+            {
+                ergebnis.Add(z with { Aktion = z.Aktion == AngelegtFr ? Angelegt : Umbenannt });
+            }
+        }
+        return ergebnis;
+    }
+
+    /// <summary>
+    /// slot_layout je Fachrichtung: FISI wie <see cref="Belegung(IReadOnlyList{PlatzZeile}, bool)"/> (mit dem alten Durchgang),
+    /// sonst dieselbe Regel nur ueber die Zeilen dieser Fachrichtung (ohne alten Durchgang).
+    /// </summary>
+    public static PlatzBelegung Belegung(IReadOnlyList<PlatzZeile> zeilen, bool alte, string fachrichtung) =>
+        fachrichtung == Fisi ? Belegung(zeilen, alte) : Belegung(ZeilenFuer(zeilen, fachrichtung), false);
+
+    /// <summary>Der zuletzt auf diesem Geraet gewaehlte Durchgang einer Fachrichtung ("" = keiner).</summary>
+    public static string? GespeicherterLauf(SqliteConnection verbindung, string fachrichtung)
+    {
+        using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = "SELECT value FROM sync_meta WHERE key = $k";
+        befehl.Parameters.AddWithValue("$k", AktiverLaufSchluesselFuer(fachrichtung));
+        return befehl.ExecuteScalar() as string;
+    }
+
+    /// <summary>Hilfe-Satz der Platzwahl (Entwurf 485 Bild 1 neu, Nico 2b).</summary>
+    public const string HilfeJeFachrichtung = "Drei Plätze je Fachrichtung. Du spielst die Spielstände deiner gewählten Fachrichtung. "
+        + "Die Spielstände der anderen Fachrichtungen bleiben gespeichert. Lernfortschritt gilt für alle gemeinsam, die Bestenliste "
+        + "führt jede Fachrichtung für sich.";
+
+    public const string AndereTitel = "Andere Fachrichtungen";
+
+    public const string AndereHinweis = "Diese Spielstände bleiben erhalten. Du spielst sie, wenn du unter Optionen › Ausbildung "
+        + "die Fachrichtung wechselst.";
+
+    /// <summary>Eine Zeile der Karte „Andere Fachrichtungen“ (Entwurf Bild 1): Name · Anzahl (Tage).</summary>
+    public static string AndereZeile(string name, IReadOnlyList<long> tage) => tage.Count switch
+    {
+        0 => name + " · noch kein Spielstand",
+        1 => Prozent("%s · 1 Spielstand (Tag %d)", name, tage[0]),
+        _ => Prozent("%s · %d Spielstände (%s)", name, (long)tage.Count, string.Join(", ", tage.Select(t => Prozent("Tag %d", t)))),
+    };
+
     public const string ExtraHilfe = "Zusätzlicher Durchgang: PC und Handy haben gleichzeitig einen neuen "
         + "Durchgang angelegt. Er rückt auf den nächsten frei werdenden Platz.";
 
@@ -323,9 +442,9 @@ public static class Spielstaende
     }
 
     /// <summary>Game.slots: die drei Plaetze fuer den Auswahlbildschirm, dazu seltene Extras.</summary>
-    public static List<PyObjekt> Uebersicht(SqliteConnection verbindung, string? aktiv, PyObjekt inhalt)
+    public static List<PyObjekt> Uebersicht(SqliteConnection verbindung, string? aktiv, PyObjekt inhalt, string fachrichtung = Fisi)
     {
-        var belegung = Belegung(Zeilen(verbindung), HatAlteEreignisse(verbindung));
+        var belegung = Belegung(Zeilen(verbindung), fachrichtung == Fisi && HatAlteEreignisse(verbindung), fachrichtung);
         var anzahl = AnzahlJeLauf(verbindung);
         PyObjekt Info(string lauf) => anzahl.GetValueOrDefault(lauf) > 0
             ? Kurzinfo(new Spielstand(LaufEreignisse(verbindung, lauf), inhalt))
@@ -356,4 +475,110 @@ public static class Spielstaende
         }
         return ergebnis;
     }
+
+    /// <summary>
+    /// Welle A 1.31.0 (Entwurf 485 Bild 1): je andere Fachrichtung (Reihenfolge si, ae, dpa, dv ohne die gewaehlte) die Arbeitstage
+    /// ihrer Spielstaende mit Spielfigur auf einem Platz (fuer die Karte „Andere Fachrichtungen“).
+    /// </summary>
+    public static List<(string Fachrichtung, List<long> Tage)> Andere(SqliteConnection verbindung, PyObjekt inhalt, string fachrichtung)
+    {
+        var ergebnis = new List<(string, List<long>)>();
+        foreach (var fr in new[] { "si", "ae", "dpa", "dv" }.Where(f => f != fachrichtung))
+        {
+            var tage = Uebersicht(verbindung, null, InhaltFuer(inhalt, fr), fr)
+                .Where(p => !Py.Wahr(Get(p, "leer", true)) && !Py.Wahr(p["extra"]))
+                .Select(p => Py.Int(p["tag"])).ToList();
+            ergebnis.Add((fr, tage));
+        }
+        return ergebnis;
+    }
+
+    // -- Texte der Ansichten (Entwurf 485, Bild-OK Nico P12-495) --------------------------------------------------------
+
+    /// <summary>Name mit Kuerzel, z. B. „Anwendungsentwicklung (FIAE)“.</summary>
+    public static string NameMitKuerzel(string fachrichtung) =>
+        Pruefung.Fachrichtung.Nach(fachrichtung).Name + " (" + Texte.FachrichtungTexte.KuerzelFuer(fachrichtung) + ")";
+
+    /// <summary>Zeile ueber den Plaetzen (Bild 1).</summary>
+    public static string FachrichtungZeile(string fachrichtung) => "Fachrichtung: " + Pruefung.Fachrichtung.Nach(fachrichtung).Name;
+
+    public const string WechselTitel = "Dein Spiel nach dem Wechsel";
+
+    /// <summary>Fenster nach dem Wechsel der Fachrichtung in den Optionen (Bild 5).</summary>
+    public static string WechselText(string neu, string alt)
+    {
+        var kurz = Texte.FachrichtungTexte.KuerzelFuer(neu);
+        return Prozent("Du hast zu %s gewechselt. Im Spiel spielst du ab jetzt deine %s-Spielstände mit %s-Aufgaben. "
+            + "Dein Spielstand für %s bleibt vollständig gespeichert: Wechselst du zurück, spielst du dort weiter.",
+            NameMitKuerzel(neu), kurz, kurz, NameMitKuerzel(alt));
+    }
+
+    public const string PaketFehltTitel = "Lade das Paket für deine Aufgaben";
+
+    /// <summary>Hinweis ueber der Uebersicht, wenn das Paket der Fachrichtung fehlt (Bild 4).</summary>
+    public static string PaketFehltText(string fachrichtung) => Prozent("Für %s fehlt das Fachrichtungs-Paket. Bis dahin bekommst du "
+        + "nur die gemeinsamen Wirtschafts-Aufgaben. Dein Spielstand bleibt, wie er ist.", NameMitKuerzel(fachrichtung));
+
+    public const string PaketFehltKnopf = "Paket laden";
+
+    public const string PaketFehltTickets = "Bis das Paket da ist: nur gemeinsame Wirtschafts-Aufgaben.";
+
+    /// <summary>
+    /// Hat diese Fachrichtung einen Spielstand mit Spielschritten auf einem ihrer Plaetze (fuer das Fenster nach dem Wechsel)?
+    /// </summary>
+    public static bool HatSpielstand(SqliteConnection verbindung, string fachrichtung)
+    {
+        var belegung = Belegung(Zeilen(verbindung), fachrichtung == Fisi && HatAlteEreignisse(verbindung), fachrichtung);
+        var anzahl = AnzahlJeLauf(verbindung);
+        return belegung.Plaetze.Any(p => anzahl.GetValueOrDefault(p.Lauf) > 0);
+    }
+
+    // -- Fenster beim ersten Oeffnen (Antwort 1a, Entwurf 485 Bild 7a, Bild-OK Nico P12-496) ----------------------------
+
+    /// <summary>Merker in einstellungen.json (nur ueber Einstellungen.Aendern): true = Fenster „Neu: Spielstand je Fachrichtung“ gezeigt.</summary>
+    public const string FrHinweisMerker = "spiel_fr_hinweis";
+
+    public const string FrHinweisTitel = "Neu: Spielstand je Fachrichtung";
+
+    public const string FrHinweisKnopf = "Verstanden";
+
+    /// <summary>Text des Fensters fuer die gewaehlte Fachrichtung (FIAE, FIDP oder FIDV), wortgleich zu Bild 7a.</summary>
+    public static string FrHinweisText(string fachrichtung)
+    {
+        var kurz = Texte.FachrichtungTexte.KuerzelFuer(fachrichtung);
+        return Prozent("Jede Fachrichtung hat jetzt ihre eigenen Spielstände. Dein bisheriger Spielstand liegt jetzt unter FISI und bleibt "
+            + "vollständig erhalten. Für %s startest du einen neuen Spielstand mit %s-Aufgaben. Zu deinem FISI-Spielstand kommst du, "
+            + "wenn du unter Optionen › Ausbildung zu FISI wechselst.", NameMitKuerzel(fachrichtung), kurz);
+    }
+
+    /// <summary>Wurde das Fenster schon gezeigt (oder ist es nach einem Wechsel in den Optionen nicht mehr noetig)?</summary>
+    public static bool FrHinweisGezeigt(System.Text.Json.Nodes.JsonObject werte) =>
+        werte[FrHinweisMerker] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    public static void FrHinweisMerken(System.Text.Json.Nodes.JsonObject werte) => werte[FrHinweisMerker] = true;
+
+    /// <summary>
+    /// Braucht es das Fenster? Nur bei gewaehlter Fachrichtung FIAE, FIDP oder FIDV, noch nicht gezeigt und mit einem
+    /// FISI-Spielstand mit Spielfigur auf einem Platz (wer erst jetzt anfaengt, braucht es nicht).
+    /// </summary>
+    public static bool FrHinweisNoetig(System.Text.Json.Nodes.JsonObject werte, string fachrichtung, SqliteConnection verbindung, PyObjekt inhalt) =>
+        IstFachrichtung(fachrichtung) && fachrichtung != Fisi && !FrHinweisGezeigt(werte)
+        && Uebersicht(verbindung, null, InhaltFuer(inhalt, Fisi), Fisi).Any(p => !Py.Wahr(Get(p, "leer", true)) && !Py.Wahr(p["extra"]));
+
+    // -- Bestenliste je Fachrichtung (Antwort 2b/2a, Entwurf 485 Bilder 6 und 8, Bild-OK Nico P12-496) -------------------
+
+    /// <summary>Zeile ueber den Bestwerten (Bild 6).</summary>
+    public static string BestenZeile(string fachrichtung) =>
+        "Bestenliste für " + Pruefung.Fachrichtung.Nach(fachrichtung).Name + ". Jede Fachrichtung führt ihre eigene.";
+
+    /// <summary>
+    /// Untertitel der Bestwerte (Bild 6, Satz nach Weisung P12-496): wie <see cref="Betrieb.BestenUntertitel"/> (Python, bleibt
+    /// Sollwert), nur „über alle Spielstände dieser Fachrichtung“.
+    /// </summary>
+    public static string BestenUntertitel(PyObjekt tafel) =>
+        Betrieb.BestenUntertitel(tafel).Replace("über alle Spielstände", "über alle Spielstände dieser Fachrichtung");
+
+    /// <summary>Rueckfrage „Bestenliste löschen“ (Antwort 2a: loescht alle Fachrichtungen, Bild 8).</summary>
+    public const string BestenFrageAlle = "Wirklich die Bestenliste löschen? Bestwerte und Abzeichen früherer Spielstände sind danach in "
+        + "allen Fachrichtungen weg. Die laufenden Spielstände tragen sich gleich wieder ein.";
 }

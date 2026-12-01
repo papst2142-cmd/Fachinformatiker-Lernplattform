@@ -504,7 +504,7 @@ public sealed partial class SpielSeite : Grid
             Flaeche.Focus();
             if (Tafel is { } tafel && _tafelAn)
             {
-                tafel.Gezeigt();
+                tafel.Geoeffnet();
             }
             var anhaengen = ++_anhaengen;
             DispatcherTimer.RunOnce(() =>
@@ -786,7 +786,7 @@ public sealed partial class SpielSeite : Grid
         }
         _tafelAn = true;
         Einsetzen(_sitzung.Spiel);
-        tafel.Gezeigt();
+        tafel.Geoeffnet();
     }
 
     private void Einsetzen(StadtSpiel spiel)

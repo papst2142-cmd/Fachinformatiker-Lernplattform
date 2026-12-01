@@ -1,22 +1,22 @@
-Die App lädt jetzt nur noch die Lerninhalte deiner Fachrichtung. Auch die Inhalte für FISI kommen ab dieser Version als eigenes Fachrichtungs-Paket (etwa 1 MB), so wie schon die Inhalte für FIAE, FIDP und FIDV. Dein Lernstand bleibt dabei vollständig erhalten.
+Im Spiel hat jetzt jede Fachrichtung ihre eigenen Spielstände. Wer FIAE, FIDP oder FIDV gewählt hat, spielt eigene Plätze; dein bisheriger Spielstand bleibt vollständig erhalten und gehört zu FISI.
 
-- Beim ersten Start fragt die App wie bisher nach deiner Fachrichtung. Danach fragt sie, ob sie die Inhalte dieser Fachrichtung jetzt laden soll („Laden“ oder „Später“). Am Handy ohne WLAN kommt vorher die Rückfrage zu den mobilen Daten mit der Größe des Pakets. Solange du noch keine Fachrichtung gewählt hast, zeigt die Startseite keinen Hinweis auf fehlende Inhalte.
-- Wer schon mit FISI gelernt hat, wird beim ersten Start nach dem Update einmal gefragt, ob die FISI-Inhalte jetzt geladen werden sollen. Bis du sie lädst, ruhen sie; die Startseite zeigt solange eine Karte mit „Laden“. Nichts geht verloren.
-- Wer bei der Frage nach der Fachrichtung „Überspringen“ wählt, hat noch keine Fachrichtung gewählt: die App zeigt dann die gemeinsamen Inhalte (AP1 und WiSo) und lädt nichts. Eine Karte auf der Startseite bietet „Fachrichtung wählen“ an; der Knopf öffnet dieselbe Frage wie beim ersten Start.
-- Ohne Verbindung kannst du die gemeinsamen Inhalte sofort nutzen; das Paket lädst du später über die Karte auf der Startseite oder unter Optionen › Inhaltspakete.
-- Die Nummern der Karteikarten, Quizfragen, Szenarien und Testprojekte bleiben genau gleich. Im Spiel ändert sich nichts: die Projekte der eigenen Firma gibt es weiter in jeder Fachrichtung.
+- Unter „Spielstände“ steht oben die gewählte Fachrichtung mit ihrem Kürzel. Jede Fachrichtung hat drei eigene Plätze. Darunter zeigt die Karte „Andere Fachrichtungen“, wie viele Spielstände die anderen haben und an welchem Arbeitstag sie stehen.
+- Wechselst du unter Optionen › Ausbildung die Fachrichtung, sagt dir ein Fenster, dass dein bisheriger Spielstand gespeichert bleibt. Beim nächsten Öffnen des Spiels siehst du die Plätze der neuen Fachrichtung. Wechselst du zurück, spielst du genau dort weiter, wo du aufgehört hast.
+- Die Bestenliste führt jede Fachrichtung für sich. Alle bisherigen Einträge gehören zu FISI. Der Lernfortschritt gilt weiter für alle gemeinsam.
+- In FIAE, FIDP und FIDV gibt es im Spiel bis auf Weiteres die gemeinsamen Wirtschafts-Aufgaben. Fehlt das Fachrichtungs-Paket, steht oben in der Übersicht der Hinweis „Lade das Paket für deine Aufgaben“ mit dem Knopf „Paket laden“.
+- Sicherung, Rücksicherung und der Abgleich zwischen PC und Handy nehmen die Spielstände aller Fachrichtungen mit. Eine ältere Version der App zeigt weiter nur die FISI-Spielstände.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.30.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.31.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.30.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.30.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.30.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.30.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.31.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.31.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.31.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.31.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

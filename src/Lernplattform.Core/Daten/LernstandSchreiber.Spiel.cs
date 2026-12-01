@@ -62,9 +62,15 @@ public sealed partial class LernstandSchreiber
     /// set_meta(ACTIVE_RUN_KEY, lauf) (Weisung P7-6, Sammelliste 94): der zuletzt auf diesem Geraet
     /// gewaehlte Durchgang ("" = keiner) in sync_meta "spiel_aktiver_lauf" (Spielstaende.AktiverLaufSchluessel).
     /// </summary>
-    public bool SpielAktivMerken(string lauf) =>
+    public bool SpielAktivMerken(string lauf) => SpielAktivMerken(lauf, "spiel_aktiver_lauf");
+
+    /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485): derselbe Merker je Fachrichtung (Schluessel aus Spielstaende.AktiverLaufSchluesselFuer;
+    /// FISI bleibt "spiel_aktiver_lauf", sonst "spiel_aktiver_lauf_ae" usw.).
+    /// </summary>
+    public bool SpielAktivMerken(string lauf, string schluessel) =>
         Lernstand.Schreiben("INSERT OR REPLACE INTO sync_meta (key, value) VALUES ($k, $v)",
-            ("$k", "spiel_aktiver_lauf"), ("$v", lauf ?? ""));
+            ("$k", schluessel), ("$v", lauf ?? ""));
 
     /// <summary>
     /// purge_deleted_runs: entfernt alle Ereignisse geloeschter Durchgaenge (der alte Durchgang

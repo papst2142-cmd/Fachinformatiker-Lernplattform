@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.31.0
+Im Spiel hat jetzt jede Fachrichtung ihre eigenen Spielstände. Wer FIAE, FIDP oder FIDV gewählt hat, spielt eigene Plätze; dein bisheriger Spielstand bleibt vollständig erhalten und gehört zu FISI.
+
+- Unter „Spielstände“ steht oben die gewählte Fachrichtung mit ihrem Kürzel. Jede Fachrichtung hat drei eigene Plätze. Darunter zeigt die Karte „Andere Fachrichtungen“, wie viele Spielstände die anderen haben und an welchem Arbeitstag sie stehen.
+- Wechselst du unter Optionen › Ausbildung die Fachrichtung, sagt dir ein Fenster, dass dein bisheriger Spielstand gespeichert bleibt. Beim nächsten Öffnen des Spiels siehst du die Plätze der neuen Fachrichtung. Wechselst du zurück, spielst du genau dort weiter, wo du aufgehört hast.
+- Die Bestenliste führt jede Fachrichtung für sich. Alle bisherigen Einträge gehören zu FISI. Der Lernfortschritt gilt weiter für alle gemeinsam.
+- In FIAE, FIDP und FIDV gibt es im Spiel bis auf Weiteres die gemeinsamen Wirtschafts-Aufgaben. Fehlt das Fachrichtungs-Paket, steht oben in der Übersicht der Hinweis „Lade das Paket für deine Aufgaben“ mit dem Knopf „Paket laden“.
+- Sicherung, Rücksicherung und der Abgleich zwischen PC und Handy nehmen die Spielstände aller Fachrichtungen mit. Eine ältere Version der App zeigt weiter nur die FISI-Spielstände.
+
 ## A 1.30.0
 Die App lädt jetzt nur noch die Lerninhalte deiner Fachrichtung. Auch die Inhalte für FISI kommen ab dieser Version als eigenes Fachrichtungs-Paket (etwa 1 MB), so wie schon die Inhalte für FIAE, FIDP und FIDV. Dein Lernstand bleibt dabei vollständig erhalten.
 

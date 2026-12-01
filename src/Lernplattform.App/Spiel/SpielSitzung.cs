@@ -36,7 +36,9 @@ public sealed class SpielSitzung
         _schreiber = schreiber;
         // Weisung P7-17: Spielschritte im Hintergrund schreiben; ein Schreibfehler haelt das Spiel an
         Schlange.Fehler += fehler => Avalonia.Threading.Dispatcher.UIThread.Post(Schreibfehler);
-        Verwaltung = new Spielverwaltung(schreiber, geraet, stadt.Inhalt, einrichten: Einrichten, schlange: Schlange);
+        // Welle A 1.31.0 (Sammelliste 485, Nico 2b): die Spielstaende der gewaehlten Fachrichtung
+        Verwaltung = new Spielverwaltung(schreiber, geraet, stadt.Inhalt, einrichten: Einrichten, schlange: Schlange,
+            fachrichtung: Core.Pruefung.Ausbildung.Aktuell(schreiber));
         Spiel = Neu();
     }
 
@@ -88,6 +90,32 @@ public sealed class SpielSitzung
     public Spielverwaltung Verwaltung { get; }
 
     public PyObjekt Inhalt => Stadt.Inhalt;
+
+    /// <summary>
+    /// Welle A 1.31.0 (Sammelliste 485, Plan P12-318 Abschnitt 1.4): beim Oeffnen des Spiels der Fachrichtung aus Optionen &gt;
+    /// Ausbildung folgen. Vorher werden alle Spielschritte geschrieben; der Spielstand der bisherigen Fachrichtung bleibt, wie er
+    /// ist. Nach einem Wechsel kommt die Platzwahl der neuen Fachrichtung. true = gewechselt.
+    /// </summary>
+    public bool FachrichtungFolgen()
+    {
+        Schlange.Leeren();
+        if (!Verwaltung.FachrichtungSetzen(Core.Pruefung.Ausbildung.Aktuell(_schreiber)))
+        {
+            return false;
+        }
+        PlatzGewaehlt = false;
+        FachrichtungWechsel = checked(FachrichtungWechsel + 1);
+        return true;
+    }
+
+    /// <summary>Zaehlt die Wechsel der Fachrichtung (die Tafel schliesst danach ihre Seiten).</summary>
+    public int FachrichtungWechsel { get; private set; }
+
+    /// <summary>Fehlt das Fachrichtungs-Paket (von der Oberflaeche gesetzt; null = nie, Tests)?</summary>
+    public Func<string, bool>? PaketFehlt { get; set; }
+
+    /// <summary>Hinweis „Lade das Paket für deine Aufgaben“ (Bild 4): nur FIAE, FIDP, FIDV ohne ihr Paket.</summary>
+    public bool PaketHinweis => Verwaltung.Fachrichtung != Spielstaende.Fisi && PaketFehlt?.Invoke(Verwaltung.Fachrichtung) == true;
 
     /// <summary>app.slot_chosen: in diesem Programmlauf schon einen Platz gewaehlt.</summary>
     public bool PlatzGewaehlt { get; set; }
@@ -399,11 +427,11 @@ public sealed class SpielSitzung
     /// <summary>knowledge(): Wissensstand je Fachbereich in Prozent (ohne Lernteil 0).</summary>
     public PyObjekt Fachwissen() => Verwaltung.Ablauf?.Wissen() ?? Wissen?.Fachbereiche() ?? [];
 
-    /// <summary>records(): die Bestenliste aller Durchgaenge.</summary>
+    /// <summary>records(): die Bestenliste aller Durchgaenge der gewaehlten Fachrichtung (Welle A 1.31.0, Nico 2b).</summary>
     public List<BestenZeile> Bestenliste()
     {
         Schlange.Leeren();
-        return SpielDatenbank.Bestenzeilen(_schreiber.Lernstand);
+        return Spielstaende.BestenFuer(SpielDatenbank.Bestenzeilen(_schreiber.Lernstand), Verwaltung.Fachrichtung);
     }
 
     /// <summary>topic_knowledge()</summary>
