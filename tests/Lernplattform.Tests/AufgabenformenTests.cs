@@ -290,4 +290,29 @@ public class AufgabenformenTests
         SpielDaten.Liste(m["zeilen"])[^1] = "    var x = " + new string('a', Aufgabenformen.MaxTeilstueck - 1) + ";";
         Assert.Empty(Aufgabenformen.Probleme(m));
     }
+
+    [Fact]
+    public void Fachrichtung_AbschnittMitFormen_GelesenUndOhneNeuenFund()
+    {
+        PyObjekt Form(PyObjekt beispiel)
+        {
+            var a = FachrichtungsSpielTests.Muster("ae", Py.Str(beispiel["id"]).Split(':')[1]);
+            a.RemoveAll(e => e.Key is "optionen" or "antwort");
+            foreach (var (k, v) in beispiel.Where(e => e.Key != "id"))
+            {
+                Py.Setzen(a, k, v);
+            }
+            return a;
+        }
+        var json = FachrichtungsSpielTests.Json("ae", [.. Aufgabenformen.Typen.Select(Beispiel).Select(Form)]);
+        var (abschnitt, gruende) = FachrichtungsSpiel.Lesen(json, "ae");
+        Assert.Empty(gruende);
+        Assert.Equal(4, abschnitt!.Aufgaben.Count);
+        Assert.Empty(FachrichtungsSpiel.Pruefen(SpielInhaltTests.Inhalt, abschnitt, SpielPruefungTests.Lernen));
+        // Gegenprobe: eine kaputte Form liefert beim Lesen einen Grund
+        var kaputt = Form(MarkierenBeispiel());
+        Py.Setzen(kaputt, "falsch", Liste());
+        Assert.Contains(FachrichtungsSpiel.Lesen(FachrichtungsSpielTests.Json("ae", kaputt), "ae").Gruende,
+            g => g.EndsWith("Markieren: 'falsch' braucht 1 bis n-1 verschiedene Zeilennummern (ab 1)", StringComparison.Ordinal));
+    }
 }

@@ -368,6 +368,31 @@ public sealed partial class SpielTafel
         return _ticket is not null;
     }
 
+    /// <summary>
+    /// Start-Test der neuen Aufgabenformen (A 1.34.0): die Probeaufgabe als Ticket-Seite zeigen. Ort, Person und Raum kommen
+    /// von der ersten Auswahl-Aufgabe des Inhalts; Kennung und Felder der Form aus <paramref name="form"/>. Nur zum Ansehen
+    /// (Einreichen gibt es fuer eine Aufgabe ausserhalb des Inhalts nicht).
+    /// </summary>
+    internal bool ProbeForm(PyObjekt form)
+    {
+        _waehlen = false;
+        _entwurf.Clear();
+        _stapel.Clear();
+        var vorbild = Liste(I["aufgaben"]).Select(Objekt).FirstOrDefault(a => Py.Str(a["typ"]) == "auswahl");
+        if (vorbild is null)
+        {
+            return false;
+        }
+        var auftrag = (PyObjekt)Py.Kopie(vorbild)!;
+        auftrag.RemoveAll(e => e.Key is "optionen" or "antwort");
+        foreach (var (k, v) in form)
+        {
+            Py.Setzen(auftrag, k, v);
+        }
+        TicketZeigen(auftrag, null, false);
+        return _ticket is not null;
+    }
+
     /// <summary>Meilenstein (moment_card) des ersten Abzeichens als Seite, wie im Hinweisfenster.</summary>
     internal bool ProbeMeilenstein()
     {

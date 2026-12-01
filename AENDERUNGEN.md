@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.34.0
+Im Spiel gibt es jetzt vier neue Aufgabenformen für die Fachrichtungen FIAE, FIDP und FIDV. Sie erscheinen, sobald ein Fachrichtungs-Paket solche Aufgaben mitbringt; heute bringt noch keines welche mit, was du spielst, bleibt also gleich.
+
+- Code-Lücke: Ein Stück Code mit nummerierten Lücken. Für jede Lücke tippst du die passende Antwort an.
+- Reihenfolge: Schritte mit „Hoch“ und „Runter“ in die richtige Folge bringen.
+- Zeile markieren: In Code oder einem Protokoll die fehlerhaften Zeilen antippen; nochmal tippen hebt die Markierung auf.
+- Tabelle ausfüllen: Antippen wechselt ein Feld von „?“ zu 0, dann 1, dann wieder „?“.
+- Gelöst ist eine Aufgabe, wenn alles stimmt. Danach steht da, wie viele Teile richtig waren und was nicht stimmte.
+- Lange Codezeilen brechen am Handy nur an sinnvollen Stellen um (nach Klammer, Komma, Punkt oder Leerzeichen), nie mitten im Wort; die Fortsetzung bleibt eingerückt.
+- Ein Fachrichtungs-Paket mit fehlerhaften Spielaufgaben wird nicht geladen, statt still Teile wegzulassen. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.33.0
 Im Spiel ändert sich nichts Sichtbares. Die App ist jetzt darauf vorbereitet, dass die Fachrichtungs-Pakete für FIAE, FIDP und FIDV später eigene Spielaufgaben mitbringen.
 

@@ -962,4 +962,33 @@ public sealed class FachrichtungsPaketTests : IDisposable
         var bytes = Encoding.UTF8.GetBytes(liste.ToJsonString());
         return n => n == name ? bytes : Repo(n);
     }
+
+    /// <summary>
+    /// Weisung P12-498 Punkt 3: ein Paket mit Abschnitt spiel (spiel.json) wird beim Lesen mitgeprueft; ein kaputter Abschnitt
+    /// oder eine kaputte neue Aufgabenform macht das ganze Paket ungueltig (klarer Grund), ein guter Abschnitt aendert nichts.
+    /// </summary>
+    [Fact]
+    public void SpielJson_WirdMitgeprueft_KaputteFormMachtPaketUngueltig()
+    {
+        var ohne = FachrichtungsPaket.Lesen(Schnitt("ae"), "ae", 1);
+        Assert.Null(ohne.Grund);
+        var gut = Schnitt("ae");
+        gut[Core.Spiel.FachrichtungsSpiel.Datei] = FachrichtungsSpielTests.Json("ae", FachrichtungsSpielTests.Muster("ae", "eins"));
+        Assert.Null(FachrichtungsPaket.Lesen(gut, "ae", 1).Grund);
+        // Gegenprobe 1: Luecke ohne Luecken
+        var form = FachrichtungsSpielTests.Muster("ae", "luecke");
+        form.RemoveAll(e => e.Key is "optionen" or "antwort");
+        Core.Spiel.Py.Setzen(form, "typ", "luecke");
+        Core.Spiel.Py.Setzen(form, "code", new List<object?> { "if (a [[1]] b)" });
+        Core.Spiel.Py.Setzen(form, "luecken", new List<object?>());
+        var kaputt = Schnitt("ae");
+        kaputt[Core.Spiel.FachrichtungsSpiel.Datei] = FachrichtungsSpielTests.Json("ae", form);
+        var grund = FachrichtungsPaket.Lesen(kaputt, "ae", 1).Grund;
+        Assert.NotNull(grund);
+        Assert.StartsWith("Der Inhalt des Pakets ist fehlerhaft (spiel.json: Eintrag Nr. 1 (ae:luecke): Luecke: 'luecken'", grund, StringComparison.Ordinal);
+        // Gegenprobe 2: falsche Fachrichtung im Abschnitt
+        var fremd = Schnitt("ae");
+        fremd[Core.Spiel.FachrichtungsSpiel.Datei] = FachrichtungsSpielTests.Json("dv", FachrichtungsSpielTests.Muster("dv", "x"));
+        Assert.Equal("Der Inhalt des Pakets ist fehlerhaft (spiel.json: Feld „fachrichtung“ ist nicht „ae“).", FachrichtungsPaket.Lesen(fremd, "ae", 1).Grund);
+    }
 }

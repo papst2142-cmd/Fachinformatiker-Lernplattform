@@ -152,6 +152,17 @@ public sealed class LueckeBrett : Brett
 
     public override object? Antwort => _wahl.Select(w => (object?)w).ToList();
 
+    /// <summary>Antwort einer Luecke (ab 0) waehlen, wie der Knopf.</summary>
+    internal void Waehlen(int luecke, string option)
+    {
+        if (Gesperrt)
+        {
+            return;
+        }
+        _wahl[luecke] = option;
+        Malen();
+    }
+
     /// <summary>Zeile (ab 1), in der die Marke der Luecke steht.</summary>
     private int ZeileVon(int luecke) => _code.FindIndex(z => Aufgabenformen.Marken(z).Contains(luecke)) + 1;
 

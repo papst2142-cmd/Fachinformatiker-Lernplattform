@@ -70,6 +70,13 @@ public sealed partial class SpielTafel
         {
             return;
         }
+        TicketZeigen(auftrag, paket, vonOrt);
+    }
+
+    /// <summary>Die Seite eines gefundenen Tickets bauen (auch fuer den Start-Test der neuen Aufgabenformen).</summary>
+    private void TicketZeigen(PyObjekt auftrag, Stadt? paket, bool vonOrt)
+    {
+        var stand = Stand;
         var person = Person(auftrag["auftraggeber"], paket?.Inhalt ?? I);
         var luecken = Bewertung.Luecken(auftrag, _s.Themenwissen());
         var verfuegbar = stand.VerfuegbareTeile(auftrag);

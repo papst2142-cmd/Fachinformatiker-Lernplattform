@@ -108,6 +108,8 @@ public static class FachrichtungsSpiel
             {
                 gruende.Add($"{wo}: Kennung beginnt nicht mit „{fachrichtung}:“");
             }
+            // Weisung P12-498 Punkt 3: Aufbau der neuen Aufgabenformen (Luecke, Reihenfolge, Markieren, Tabelle)
+            gruende.AddRange(Aufgabenformen.Probleme(a).Select(t => wo + ": " + t));
         }
         return gruende.Count > 0 ? (null, gruende) : (new Abschnitt(fachrichtung, aufgaben, faelle), gruende);
     }
@@ -128,8 +130,9 @@ public static class FachrichtungsSpiel
     /// <summary>Dieselben Regeln wie die Ladepruefung des Spiels, nur die Funde, die der Abschnitt dazubringt.</summary>
     public static List<string> Pruefen(PyObjekt inhalt, Abschnitt abschnitt, Lerninhalte lernen)
     {
-        var vorher = SpielPruefung.Pruefen(inhalt, lernen).ToHashSet(StringComparer.Ordinal);
-        return [.. SpielPruefung.Pruefen(Angehaengt(inhalt, abschnitt), lernen).Where(f => !vorher.Contains(f))];
+        // Die Aufgaben einer Fachrichtung duerfen die neuen Aufgabenformen nutzen (der Inhalt der App nicht)
+        var vorher = SpielPruefung.Pruefen(inhalt, lernen, mitFormen: true).ToHashSet(StringComparer.Ordinal);
+        return [.. SpielPruefung.Pruefen(Angehaengt(inhalt, abschnitt), lernen, mitFormen: true).Where(f => !vorher.Contains(f))];
     }
 
     /// <summary>
