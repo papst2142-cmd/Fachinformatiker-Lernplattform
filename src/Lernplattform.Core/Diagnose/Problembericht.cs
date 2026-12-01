@@ -172,6 +172,9 @@ public static class Problembericht
     /// </summary>
     public static Func<string>? TonZeile { get; set; }
 
+    /// <summary>Weisung P12-499: Zeilen des Blocks „Gerät und Hardware“ (<see cref="Hardware.Zeilen"/>), gesetzt von der App.</summary>
+    public static Func<IEnumerable<string>>? HardwareZeilen { get; set; }
+
     /// <summary>Text der Ton-Zeile: ms = Dauer des letzten Oeffnens, keinGeraet = still ohne Audiogeraet.</summary>
     public static string TonText(double ms, bool keinGeraet, bool vorbereitet) =>
         ms >= 0 ? "Ton: Gerät geöffnet in " + ms.ToString("F0", CultureInfo.InvariantCulture) + " ms"
@@ -192,6 +195,11 @@ public static class Problembericht
         if (TonZeile is { } ton)
         {
             zeilen.Add(ton());
+        }
+        // Weisung P12-499: Block „Gerät und Hardware“ unter dem Kopf, gesetzt von der App; null (Tests, G38) = kein Block
+        if (HardwareZeilen is { } hardware)
+        {
+            zeilen.AddRange(hardware());
         }
         logOrdner ??= Ablage.Datenordner();
         var log = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, Fehlerprotokoll.DateiName));

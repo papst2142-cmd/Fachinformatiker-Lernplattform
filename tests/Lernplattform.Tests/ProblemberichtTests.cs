@@ -259,4 +259,93 @@ public class ProblemberichtTests
             Problembericht.TonZeile = vorher;
         }
     }
+
+    // -- Weisung P12-499 (Sammelliste 487): Block „Gerät und Hardware“ -------------------------------------------------
+
+    private static Hardware.Angaben Leer() => new(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+
+    [Fact]
+    public void Hardware_OhneAngaben_AllesUnbekannt_KeinAbsturz()
+    {
+        var z = Hardware.Zeilen(Leer(), []);
+        Assert.Equal("", z[0]);
+        Assert.Equal(Hardware.Titel, z[1]);
+        Assert.Equal("Hersteller und Modell: unbekannt", z[2]);
+        Assert.Equal("Prozessor: unbekannt · Kerne unbekannt, Threads unbekannt · unbekannt", z[4]);
+        Assert.Equal("Arbeitsspeicher: unbekannt gesamt, unbekannt frei", z[5]);
+        Assert.All(z.Skip(2), zeile => Assert.Contains(": ", zeile, StringComparison.Ordinal));
+        Assert.Equal(11, z.Count);
+    }
+
+    [Fact]
+    public void Hardware_Werte_UndGroessen()
+    {
+        var a = new Hardware.Angaben("LENOVO", "ThinkPad T14", "Linux 6.8", "AMD Ryzen 7 PRO 7840U", 8, 16, "x64",
+            32L * 1024 * 1024 * 1024, 12L * 1024 * 1024 * 1024 + 512L * 1024 * 1024, 100L * 1024 * 1024 * 1024,
+            "OpenGL 4.6 · Radeon 780M", "1920 × 1200 Bildpunkte, Skalierung 125 %, 60 Hz", "Grafikstufe mittel", "diese Sitzung 100 Bilder");
+        var z = Hardware.Zeilen(a, []);
+        Assert.Contains("Hersteller und Modell: LENOVO ThinkPad T14", z);
+        Assert.Contains("Prozessor: AMD Ryzen 7 PRO 7840U · 8 Kerne, 16 Threads · x64", z);
+        Assert.Contains("Arbeitsspeicher: 32,0 GB gesamt, 12,5 GB frei", z);
+        Assert.Contains("Freier Speicher im Datenordner: 100,0 GB", z);
+        Assert.Contains("Bildschirm: 1920 × 1200 Bildpunkte, Skalierung 125 %, 60 Hz", z);
+    }
+
+    /// <summary>Datenschutz (A3): Rechner-/Benutzername, MAC-, IP-Adresse und IMEI kommen nie in den Block (Gegenprobe: ohne Filter stuenden sie darin).</summary>
+    [Fact]
+    public void Hardware_Datenschutz_MitGegenprobe()
+    {
+        const string Rechner = "NICOS-PC-WOHNZIMMER";
+        const string Nutzer = "nico.h";
+        var boese = Leer() with
+        {
+            Hersteller = Rechner, Modell = "Gerät von " + Nutzer, System = "Linux mit 00:1A:2B:3C:4D:5E",
+            Grafik = "Adresse 192.168.178.23 und fe80:0:0:0:1:2:3:4", Bildschirm = "IMEI 356938035643809",
+        };
+        var z = string.Join("\n", Hardware.Zeilen(boese, [Rechner, Nutzer]));
+        foreach (var verboten in new[] { Rechner, Nutzer, "00:1A:2B:3C:4D:5E", "192.168.178.23", "fe80:0:0:0:1:2:3:4", "356938035643809" })
+        {
+            Assert.DoesNotContain(verboten, z, StringComparison.OrdinalIgnoreCase);
+        }
+        Assert.Contains(Hardware.Entfernt, z, StringComparison.Ordinal);
+        // Gegenprobe: ohne Namensliste staende der Rechnername darin (der Filter wirkt wirklich)
+        Assert.Contains(Rechner, string.Join("\n", Hardware.Zeilen(boese with { System = null }, ["x"])), StringComparison.Ordinal);
+        // dieses Geraet: echter Block ohne Rechner- und Benutzernamen, kein Absturz
+        using var temp = new TempOrdner();
+        var echt = string.Join("\n", Hardware.Zeilen(Hardware.Sammeln(temp.Pfad, null, null, null, null)));
+        foreach (var name in Hardware.Verboten())
+        {
+            Assert.DoesNotContain(name, echt, StringComparison.OrdinalIgnoreCase);
+        }
+        Assert.Contains(Hardware.Titel, echt, StringComparison.Ordinal);
+        Assert.Contains("Threads", echt, StringComparison.Ordinal);
+    }
+
+    /// <summary>Der Block steht unter dem Kopf (nach der Ton-Zeile, vor fehler.log); ohne gesetzten Block bleibt der Bericht wie G38.</summary>
+    [Fact]
+    public void Hardware_BlockUnterDemKopf()
+    {
+        using var temp = new TempOrdner();
+        string Bericht() => Problembericht.Bauen(null, "A", "PC", [], new DateTime(2026, 12, 1, 1, 0, 0), temp.Pfad, Path.Combine(temp.Pfad, "update.log"));
+        var vorherTon = Problembericht.TonZeile;
+        var vorher = Problembericht.HardwareZeilen;
+        try
+        {
+            Problembericht.TonZeile = null;
+            Problembericht.HardwareZeilen = null;
+            var ohne = Bericht().Split('\n').ToList();
+            Assert.DoesNotContain(Hardware.Titel, ohne);
+            var block = Hardware.Zeilen(Leer(), []);
+            Problembericht.HardwareZeilen = () => block;
+            var mit = Bericht().Split('\n').ToList();
+            var stelle = ohne.IndexOf("--- fehler.log ---") - 1;
+            ohne.InsertRange(stelle, block);
+            Assert.Equal(ohne, mit);
+        }
+        finally
+        {
+            Problembericht.TonZeile = vorherTon;
+            Problembericht.HardwareZeilen = vorher;
+        }
+    }
 }

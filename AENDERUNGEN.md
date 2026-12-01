@@ -7,6 +7,15 @@ Im Spiel ändert sich nichts Sichtbares. Die App ist jetzt darauf vorbereitet, d
 - Aufgaben einer Fachrichtung zählen wie jede andere Aufgabe zu den Aufträgen des Tages.
 - Heute bringt noch kein Paket solche Aufgaben mit; was du spielst, bleibt genau gleich. Lernstand und Spielstände bleiben erhalten.
 
+## A 1.32.0
+Der Problembericht nennt jetzt auch das Gerät, auf dem die App läuft. So lässt sich bei einer Meldung ohne Rückfrage ablesen, welches Gerät es ist und wie gut die App dort läuft.
+
+- Unter den bisherigen Angaben steht ein neuer Block „Gerät und Hardware“: Hersteller und Modell, System, Prozessor mit Kernen und Threads, Arbeitsspeicher (gesamt und frei), freier Speicher im Datenordner, Grafik, Bildschirm (Auflösung, Skalierung, Bildrate, am Handy hoch oder quer) und die Einstellungen Grafikstufe, Bilder je Sekunde und Vollbild.
+- Hast du in dieser Sitzung gespielt, steht dort auch, wie viele Bilder je Sekunde das Spiel im Mittel geschafft hat und wie lange das langsamste Bild gedauert hat.
+- Was das Gerät nicht verrät, heißt „unbekannt“; der Bericht geht trotzdem.
+- Persönliches kommt nie in den Bericht: kein Rechner- oder Benutzername, keine Seriennummer, keine Geräte- oder Werbe-Kennung, keine MAC- oder IP-Adresse, keine Konten.
+- Sonst ändert sich nichts; Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.31.0
 Im Spiel hat jetzt jede Fachrichtung ihre eigenen Spielstände. Wer FIAE, FIDP oder FIDV gewählt hat, spielt eigene Plätze; dein bisheriger Spielstand bleibt vollständig erhalten und gehört zu FISI.
 
