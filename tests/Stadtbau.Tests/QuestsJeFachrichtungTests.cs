@@ -1,3 +1,4 @@
+using System.Text;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Stadtbau.Core;
@@ -43,5 +44,35 @@ public class QuestsJeFachrichtungTests
         var cat = QuestDaten.BestandQuests(Inhalt).ToDictionary(a => Py.Str(a["id"]), a => Py.Str(SpielDaten.Get(a, "cat", "")));
         Assert.All(spiel, id => Assert.Equal(Spielstaende.Gemeinsam, cat[id]));
         Assert.Contains(SpielQuests(Spielstaende.Fisi), id => cat[id] != Spielstaende.Gemeinsam);
+    }
+    /// <summary>
+    /// Weisung P12-498 Punkt 2 (Unterbau): mit einem Abschnitt <c>spiel</c> im Fachrichtungs-Paket liest das Werkzeug dieselben
+    /// Quests wie das Spiel, ueber denselben Leser (<see cref="FachrichtungsSpiel"/>): Spiel = Werkzeug je Fachrichtung, in derselben
+    /// Reihenfolge. Gegenprobe: ohne Abschnitt fehlt die Paket-Quest auf beiden Seiten.
+    /// </summary>
+    [Theory]
+    [InlineData("ae")]
+    [InlineData("dpa")]
+    [InlineData("dv")]
+    public void MitAbschnitt_SpielGleichWerkzeug(string fr)
+    {
+        var vorbild = SpielDaten.Liste(Inhalt["aufgaben"]).Select(SpielDaten.Objekt)
+            .First(a => Py.Str(SpielDaten.Get(a, "cat", "")) == Spielstaende.Gemeinsam && !Py.Hat(a, "vorlage") && !Py.Hat(a, "gruppe"));
+        var quest = (PyObjekt)Py.Kopie(vorbild)!;
+        Py.Setzen(quest, "id", fr + ":probe");
+        Py.Setzen(quest, "ticket", new List<object?> { "Probe der Fachrichtung " + fr + "." });
+        var json = Encoding.UTF8.GetBytes(PythonJson.Text(new PyObjekt
+        {
+            { "format", 1L }, { "fachrichtung", fr }, { "aufgaben", new List<object?> { quest } },
+        }));
+        var (abschnitt, gruende) = FachrichtungsSpiel.Lesen(json, fr);
+        Assert.Empty(gruende);
+        var inhalt = FachrichtungsSpiel.InhaltFuer(Inhalt, fr, abschnitt);
+        var spiel = SpielDaten.Liste(inhalt["aufgaben"]).Select(SpielDaten.Objekt).Where(a => !Py.Hat(a, "vorlage"))
+            .Select(a => Py.Str(a["id"])).ToList();
+        var werkzeug = QuestDaten.BestandQuests(inhalt).Select(a => Py.Str(a["id"])).ToList();
+        Assert.Equal(spiel, werkzeug);
+        Assert.Contains(fr + ":probe", werkzeug);
+        Assert.DoesNotContain(fr + ":probe", QuestDaten.BestandQuests(Spielstaende.InhaltFuer(Inhalt, fr)).Select(a => Py.Str(a["id"])));
     }
 }

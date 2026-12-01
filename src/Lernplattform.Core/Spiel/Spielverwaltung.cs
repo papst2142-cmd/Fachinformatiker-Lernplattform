@@ -33,10 +33,11 @@ public sealed class Spielverwaltung
     /// Eigene Schreib- und Lesezugriffe der Verwaltung leeren sie vorher.</param>
     public Spielverwaltung(LernstandSchreiber schreiber, string geraet, PyObjekt inhalt, Func<string>? laufKennung = null,
         Func<IDisposable?>? sperre = null, Action<Spielablauf>? einrichten = null, Spielschlange? schlange = null,
-        string fachrichtung = Spielstaende.Fisi)
+        string fachrichtung = Spielstaende.Fisi, Func<string, FachrichtungsSpiel.Abschnitt?>? abschnitt = null)
     {
         this.fachrichtung = Spielstaende.IstFachrichtung(fachrichtung) ? fachrichtung : Spielstaende.Fisi;
-        SpielInhalt = Spielstaende.InhaltFuer(inhalt, this.fachrichtung);
+        this.abschnitt = abschnitt;
+        SpielInhalt = InhaltFuer(inhalt, this.fachrichtung);
         Schlange = schlange;
         this.schreiber = schreiber;
         Geraet = geraet;
@@ -64,6 +65,15 @@ public sealed class Spielverwaltung
     /// </summary>
     public string Fachrichtung => fachrichtung;
 
+    /// <summary>
+    /// Weisung P12-498 Punkt 2 (Unterbau): woher der Abschnitt <c>spiel</c> des Fachrichtungs-Pakets kommt (null = keiner,
+    /// so heute in der App). Derselbe Leser wie im Werkzeug (<see cref="FachrichtungsSpiel"/>).
+    /// </summary>
+    private readonly Func<string, FachrichtungsSpiel.Abschnitt?>? abschnitt;
+
+    private PyObjekt InhaltFuer(PyObjekt inhalt, string fr) =>
+        abschnitt is null ? Spielstaende.InhaltFuer(inhalt, fr) : FachrichtungsSpiel.InhaltFuer(inhalt, fr, abschnitt(fr));
+
     /// <summary>Der Spielinhalt fuer die Spielstaende dieser Fachrichtung (FISI: genau <see cref="Inhalt"/>).</summary>
     public PyObjekt SpielInhalt { get; private set; }
 
@@ -81,7 +91,7 @@ public sealed class Spielverwaltung
         }
         Schlange?.Leeren();
         fachrichtung = neu;
-        SpielInhalt = Spielstaende.InhaltFuer(Inhalt, neu);
+        SpielInhalt = InhaltFuer(Inhalt, neu);
         Lauf = null;
         Ablauf = null;
         ablaufLauf = null;

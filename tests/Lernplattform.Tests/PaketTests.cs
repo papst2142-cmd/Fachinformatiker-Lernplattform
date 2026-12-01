@@ -220,6 +220,11 @@ public sealed class PaketTests : IDisposable
         Assert.Equal(PaketTexte.Format(PaketTexte.KennungReserviert, "stadt1"), Grund(MitKopf(k => k["kennung"] = "stadt1")));
         // Welle A 0.89.0 (Weisung P12-297 B): falsch gelieferte Ware traegt den Vorsatz falschlieferung: (kein Paket)
         Assert.Equal(PaketTexte.Format(PaketTexte.KennungReserviert, "falschlieferung"), Grund(MitKopf(k => k["kennung"] = "falschlieferung")));
+        // Unterbau Spielaufgaben je Fachrichtung (Weisung P12-498 Punkt 2): die Vorsaetze ae:, dpa:, dv: (und si) sind kein Paket
+        foreach (var fr in new[] { "si", "ae", "dpa", "dv" })
+        {
+            Assert.Equal(PaketTexte.Format(PaketTexte.KennungReserviert, fr), Grund(MitKopf(k => k["kennung"] = fr)));
+        }
         Assert.Equal(PaketTexte.Format(PaketTexte.FeldFehlt, "kennung"), Grund(MitKopf(k => k["kennung"] = "Gross")));
         Assert.Equal(PaketTexte.Format(PaketTexte.FeldFehlt, "stand"), Grund(MitKopf(k => k["stand"] = 0)));
         Assert.StartsWith(PaketTexte.Format(PaketTexte.StadtFehler, ""), Grund(MitKopf(k =>

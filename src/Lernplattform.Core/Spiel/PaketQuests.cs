@@ -31,9 +31,15 @@ public static class PaketQuests
     /// <summary>Vorsatz der falsch gelieferten Ware (kein Paket: Kennung <c>falschlieferung</c> ist darum reserviert).</summary>
     private static readonly string FalschVorsatz = Falschlieferung[..^1];
 
-    /// <summary>Kennung eines Auftrags aus einem Paket (Vorsatz <c>kennung:</c>, nie die falsch gelieferte Ware)?</summary>
+    /// <summary>
+    /// Kennung eines Auftrags aus einem Paket (Vorsatz <c>kennung:</c>, nie die falsch gelieferte Ware)? Seit dem Unterbau der
+    /// Spielaufgaben je Fachrichtung (Weisung P12-498 Punkt 2) auch nie eine Aufgabe einer Fachrichtung (<c>ae:</c>, <c>dpa:</c>,
+    /// <c>dv:</c>, <see cref="FachrichtungsSpiel"/>): sie zaehlt wie jede Aufgabe zu den Tickets des Tages. Die Kennungen
+    /// <c>ae</c>, <c>dpa</c>, <c>dv</c>, <c>si</c> sind darum fuer Pakete reserviert (<see cref="Pakete.Paket.Reserviert"/>).
+    /// </summary>
     public static bool IstPaketAufgabe(object? aufgabe) =>
-        aufgabe is string s && s.IndexOf(':', StringComparison.Ordinal) is var i and > 0 && s[..i] != FalschVorsatz;
+        aufgabe is string s && s.IndexOf(':', StringComparison.Ordinal) is var i and > 0 && s[..i] != FalschVorsatz
+        && !FachrichtungsSpiel.IstFachrichtungsKennung(s);
 
     /// <summary>
     /// Zaehlt ein heute bearbeiteter Auftrag NICHT zu den Tickets des Tages (Quest einer Paket-Stadt)? Regel 3; Gegenprobe
