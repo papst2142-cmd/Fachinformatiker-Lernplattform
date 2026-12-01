@@ -61,6 +61,8 @@ public sealed partial class SpielTafel
         {
             yield break;
         }
+        // Welle A 1.38.0 (Nico 3a): Fest-Deko auch im Online-Shop, nur waehrend des Festes
+        g.Festzeit = _s.Spiel?.Innen?.Fest ?? _s.Spiel?.Szene.Fest;
         var bestellt = Spielwelt.Bestellungen(stand);
         if (bestellt.Count > 0)
         {
@@ -71,8 +73,20 @@ public sealed partial class SpielTafel
         }
         foreach (var laden in Spielwelt.ShopLaeden)
         {
+            var festZeilen = new List<Control?>();
+            foreach (var w in g.Waren(laden).Where(w => w.Art == Geschaefte.ArtMoebel && w.Typ == Geschaefte.FestDekoTyp))
+            {
+                if (Wohnung.MoebelStueck(w.Id, I) is { } fm)
+                {
+                    festZeilen.Add(WarenZeile(w, stand.Geld >= w.Preis, () => Bestellen(laden, w), Spielwelt.KnopfBestellen, Spielwelt.LieferText(Spielwelt.Liefertage(fm))));
+                }
+            }
+            if (festZeilen.Count > 0 && g.Festzeit is { } festzeit)
+            {
+                yield return Karte(Geschaefte.FestDekoUeberschrift(festzeit), festZeilen, "red", Geschaefte.FestDekoUnter);
+            }
             var zeilen = new List<Control?>();
-            foreach (var w in g.Waren(laden).Where(w => w.Art == Geschaefte.ArtMoebel))
+            foreach (var w in g.Waren(laden).Where(w => w.Art == Geschaefte.ArtMoebel && w.Typ != Geschaefte.FestDekoTyp))
             {
                 if (Wohnung.MoebelStueck(w.Id, I) is not { } m)
                 {

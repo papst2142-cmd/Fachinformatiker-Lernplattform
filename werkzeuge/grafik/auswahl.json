@@ -901,6 +901,23 @@
    "bilder": 1,
    "arme": 84,
    "bewegung": "robben_still"
+  },
+  {
+   "name": "xm-train_locomotive",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_locomotive.obj"
+  },
+  {
+   "name": "fest-neujahrsglocke",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-osterei_riesig",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
   }
  ]
 }

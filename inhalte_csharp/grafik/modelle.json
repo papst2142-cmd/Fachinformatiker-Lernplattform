@@ -80,8 +80,8 @@
    "lizenz": "CC0 1.0"
   }
  },
- "sha256": "1153ea7b9d384673419de19a19b536dba822ae3fb800736cccbfdfd9be71bdeb",
- "bytes": 11481221,
+ "sha256": "70c0d60d362a3feca550f56b2400cf79b4a8da85441cefa667282603cc5ab632",
+ "bytes": 11609528,
  "modelle": [
   {
    "name": "building-e",
@@ -2971,6 +2971,57 @@
     1.6203,
     1.45,
     0.442
+   ]
+  },
+  {
+   "name": "xm-train_locomotive",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_locomotive.obj",
+   "atlas": null,
+   "dreiecke": 1912,
+   "min": [
+    -0.2162,
+    0.0001,
+    -0.3823
+   ],
+   "max": [
+    0.2162,
+    0.6488,
+    0.4755
+   ]
+  },
+  {
+   "name": "fest-neujahrsglocke",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 362,
+   "min": [
+    -0.24,
+    0,
+    -0.1277
+   ],
+   "max": [
+    0.24,
+    0.67,
+    0.15
+   ]
+  },
+  {
+   "name": "fest-osterei_riesig",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 192,
+   "min": [
+    -0.4,
+    0.0,
+    -0.4
+   ],
+   "max": [
+    0.4,
+    1.0,
+    0.4
    ]
   }
  ]

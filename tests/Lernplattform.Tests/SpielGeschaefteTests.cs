@@ -93,7 +93,9 @@ public class SpielGeschaefteTests
         Assert.Equal(alle.Count, alle.Distinct().Count());
         var python = SpielDaten.ListeOderLeer(SpielDaten.Objekt(Inhalt["wohnungen"]), "moebel").Select(SpielDaten.Objekt)
             .Where(m => Py.Wahr(SpielDaten.Get(m, "laden", true))).Select(m => Py.Str(m["id"]))
-            .Where(id => id != Charakter.AlterSchrank).Order(StringComparer.Ordinal);
+            .Where(id => id != Charakter.AlterSchrank)
+            // seit A 1.38.0 (Nico 3a): die Fest-Deko steht nur zur Festzeit im Laden (SpielFestDekoMoebelTests prueft sie je Fest)
+            .Where(id => !Py.Gleich(SpielDaten.Get(Wohnung.MoebelStueck(id, Inhalt)!, "typ"), Geschaefte.FestDekoTyp)).Order(StringComparer.Ordinal);
         Assert.Equal(python, alle.Order(StringComparer.Ordinal));
         Assert.DoesNotContain(Charakter.AlterSchrank, alle);
         Assert.Equal(["kleiderschrank_klein", "kleiderschrank_mittel", "kleiderschrank_gross", "kleiderschrank_begehbar"],

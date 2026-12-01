@@ -62,6 +62,7 @@ public static partial class SpielPruefung
         "waschbecken", "kleiderschrank", "stehlampe", "aquarium", "waschmaschine", "sitzsack", "kommode", "liegestuhl", "grill",
         "sonnenschirm", "hochbeet", "spielkonsole", "bild",
         "automat", "gleis", "zug", "tresen", "monitorwand", "leitstand", "absperrband", "wimpel", "anzeigetafel", "kamera", "bauzaun",
+        "festdeko",
     ];
 
     // -- Python-Hilfen ----------------------------------------------------

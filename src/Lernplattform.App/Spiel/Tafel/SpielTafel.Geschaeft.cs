@@ -48,7 +48,14 @@ public sealed partial class SpielTafel
             yield return KleidungKarte(stand, g);
             yield break;
         }
-        var moebel = waren.Where(w => w.Art == Geschaefte.ArtMoebel)
+        // Welle A 1.38.0 (Nico 3a): zur Festzeit oben eine eigene Karte mit der Fest-Deko
+        var fest = waren.Where(w => w.Art == Geschaefte.ArtMoebel && w.Typ == Geschaefte.FestDekoTyp)
+            .Select(w => (Control?)WarenZeile(w, stand.Geld >= w.Preis, () => MoebelKaufen(w))).ToList();
+        if (fest.Count > 0 && g.Festzeit is { } festzeit)
+        {
+            yield return Karte(Geschaefte.FestDekoUeberschrift(festzeit), fest, "red", Geschaefte.FestDekoUnter);
+        }
+        var moebel = waren.Where(w => w.Art == Geschaefte.ArtMoebel && w.Typ != Geschaefte.FestDekoTyp)
             .Select(w => (Control?)WarenZeile(w, stand.Geld >= w.Preis, () => MoebelKaufen(w), zusatz: SchrankZusatz(w))).ToList();
         if (moebel.Count > 0)
         {

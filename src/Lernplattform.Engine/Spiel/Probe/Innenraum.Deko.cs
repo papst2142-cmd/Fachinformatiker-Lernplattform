@@ -301,6 +301,11 @@ public sealed partial class Innenraum
             case "pflanze":
                 Modell(r, "pottedPlant", 0, 0, b, tt, 1.0f * M, 0, Farben.Pflanze);
                 break;
+            case "festdeko" when Get(d, "modell") is string festModell:
+                // Welle A 1.38.0 (Sammelliste 494, Nico 3a/4a): Fest-Deko aus dem Moebelhaus, Modell mit seiner Hoehe (Meter),
+                // mittig im Stueck und ohne Verzerrung (das Rechteck des Moebels ist etwas groesser als das Modell)
+                FestModell(r, festModell, b, tt, (float)Py.F(Get(d, "hoehe", 1.0)) * M);
+                break;
             case "sessel" when !SesselAltFuerTests.Value && b < SesselMinBreite:
                 // Welle A 1.0.0 (Sammelliste 407): ein schmaler Sessel (0,95) blickt jetzt in den Raum und wird damit zum Sitzplatz;
                 // zwischen seinen Lehnen braucht die sitzende Figur die Breite des Sessels aus dem Moebelhaus. Er wird darum
@@ -440,6 +445,20 @@ public sealed partial class Innenraum
     };
 
     /// <summary>Ware in den drei Boeden eines offenen Regals (ohne Ware bleibt es leer, z. B. im Buero).</summary>
+    /// <summary>Welle A 1.38.0: Modell der Fest-Deko unverzerrt in der Mitte des Stuecks (b x t), Hoehe h.</summary>
+    private void FestModell(Rahmen r, string name, float b, float t, float h)
+    {
+        if (Grafik?.Modell(name) is not { } gm)
+        {
+            Modell(r, name, 0, 0, b, t, h, 0, Farben.Hell);
+            return;
+        }
+        var g = gm.Max - gm.Min;
+        var s = MathF.Min(h / MathF.Max(g.Y, 1e-4f), MathF.Min(b / MathF.Max(g.X, 1e-4f), t / MathF.Max(g.Z, 1e-4f)));
+        float bw = g.X * s, tw = g.Z * s;
+        Modell(r, name, (b - bw) / 2, (t - tw) / 2, bw, tw, g.Y * s, 0, Farben.Hell);
+    }
+
     private void Regalware(Rahmen r, float b, float t, string? ware)
     {
         if (ware is null)

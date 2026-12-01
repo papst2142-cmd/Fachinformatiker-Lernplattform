@@ -193,7 +193,20 @@
       {"id": "kleiderschrank_klein", "name": "Kleiderschrank klein", "typ": "kleiderschrank", "w": 2.0, "h": 0.9, "preis": 100, "geschaeft": "moebelhaus", "plaetze": 8},
       {"id": "kleiderschrank_mittel", "name": "Kleiderschrank mittel", "typ": "kleiderschrank", "w": 2.8, "h": 1.0, "preis": 400, "geschaeft": "moebelhaus", "plaetze": 16},
       {"id": "kleiderschrank_gross", "name": "Kleiderschrank groß", "typ": "kleiderschrank", "w": 3.6, "h": 1.0, "preis": 600, "geschaeft": "moebelhaus", "plaetze": 28},
-      {"id": "kleiderschrank_begehbar", "name": "Begehbarer Kleiderschrank", "typ": "kleiderschrank", "w": 4.4, "h": 1.2, "preis": 1000, "geschaeft": "moebelhaus", "plaetze": "unbegrenzt"}
+      {"id": "kleiderschrank_begehbar", "name": "Begehbarer Kleiderschrank", "typ": "kleiderschrank", "w": 4.4, "h": 1.2, "preis": 1000, "geschaeft": "moebelhaus", "plaetze": "unbegrenzt"},
+      {"id": "fest_weihnachtsbaum", "name": "Weihnachtsbaum", "typ": "festdeko", "w": 2.1, "h": 2.1, "preis": 120, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-christmas_tree_decorated", "hoehe": 1.8},
+      {"id": "fest_geschenk", "name": "Geschenk", "typ": "festdeko", "w": 0.5, "h": 0.5, "preis": 30, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-present_A_red", "hoehe": 0.35},
+      {"id": "fest_lebkuchenhaus", "name": "Lebkuchenhaus", "typ": "festdeko", "w": 0.8, "h": 0.8, "preis": 25, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-gingerbread_house_decorated", "hoehe": 0.5},
+      {"id": "fest_schneemann", "name": "Schneemann", "typ": "festdeko", "w": 1.4, "h": 0.9, "preis": 45, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-snowman_B", "hoehe": 1.0},
+      {"id": "fest_laterne", "name": "Weihnachtslaterne", "typ": "festdeko", "w": 0.7, "h": 0.7, "preis": 35, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-lantern_decorated", "hoehe": 1.6},
+      {"id": "fest_spielzeugzug", "name": "Spielzeug-Zug", "typ": "festdeko", "w": 0.4, "h": 0.7, "preis": 40, "geschaeft": "moebelhaus", "fest": "weihnachten", "modell": "xm-train_locomotive", "hoehe": 0.3},
+      {"id": "fest_neujahrsglocke", "name": "Neujahrsglocke", "typ": "festdeko", "w": 1.2, "h": 0.7, "preis": 30, "geschaeft": "moebelhaus", "fest": "silvester", "modell": "fest-neujahrsglocke", "hoehe": 1.0},
+      {"id": "fest_osterhase", "name": "Osterhase", "typ": "festdeko", "w": 0.6, "h": 0.6, "preis": 40, "geschaeft": "moebelhaus", "fest": "ostern", "modell": "os-animal-bunny", "hoehe": 0.5},
+      {"id": "fest_kueken", "name": "Küken", "typ": "festdeko", "w": 0.7, "h": 0.5, "preis": 20, "geschaeft": "moebelhaus", "fest": "ostern", "modell": "os-animal-chick", "hoehe": 0.3},
+      {"id": "fest_osterei", "name": "Riesen-Osterei", "typ": "festdeko", "w": 0.7, "h": 0.7, "preis": 25, "geschaeft": "moebelhaus", "fest": "ostern", "modell": "fest-osterei_riesig", "hoehe": 0.5},
+      {"id": "fest_gruselbaum", "name": "Gruselbaum", "typ": "festdeko", "w": 1.5, "h": 1.0, "preis": 90, "geschaeft": "moebelhaus", "fest": "halloween", "modell": "hw-tree_dead_large_decorated", "hoehe": 2.0},
+      {"id": "fest_kuerbis", "name": "Kürbis-Laterne", "typ": "festdeko", "w": 0.8, "h": 0.8, "preis": 20, "geschaeft": "moebelhaus", "fest": "halloween", "modell": "hw-pumpkin_orange_jackolantern", "hoehe": 0.4},
+      {"id": "fest_totenkopf", "name": "Totenkopf-Kerze", "typ": "festdeko", "w": 0.5, "h": 0.5, "preis": 15, "geschaeft": "moebelhaus", "fest": "halloween", "modell": "hw-skull_candle", "hoehe": 0.35}
     ],
     "ohne": {"moebelhaus": ["kleiderschrank"]}
   }

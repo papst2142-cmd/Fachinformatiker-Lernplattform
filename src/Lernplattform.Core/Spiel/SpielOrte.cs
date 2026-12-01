@@ -197,11 +197,18 @@ public static class SpielOrte
         var moebel = Wohnung.AufgestellteMoebel(stand, einrichtung);
         foreach (var m in moebel.Where(m => Wohnung.Begehbar.Contains(m.Typ)).Concat(moebel.Where(m => !Wohnung.Begehbar.Contains(m.Typ))))
         {
-            Ablegen(new PyObjekt
+            var deko = new PyObjekt
             {
                 { "typ", m.Typ }, { "x", m.X }, { "y", m.Y }, { "w", m.W }, { "h", m.H }, { "dreh", m.Dreh },
                 { "stueck", m.Stueck }, { "moebel", m.Moebel }, { "blick", m.Blick },
-            });
+            };
+            // Welle A 1.38.0: Fest-Deko aus dem Moebelhaus zeichnet ihr Modell (nur Darstellung)
+            if (m.Typ == Geschaefte.FestDekoTyp && Wohnung.MoebelStueck(m.Moebel, stand.Inhalt) is { } info)
+            {
+                Py.Setzen(deko, "modell", Get(info, "modell"));
+                Py.Setzen(deko, "hoehe", Get(info, "hoehe"));
+            }
+            Ablegen(deko);
         }
         if (karton > 0 && Py.Wahr(Get(bleibe, "kartons")))
         {
