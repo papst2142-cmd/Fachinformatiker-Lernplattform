@@ -174,6 +174,10 @@ public static partial class AutoMessung
             Pruefe("Lernstand bytegleich", Lernstand() == vorherLernstand, Lernstand() == vorherLernstand ? "gleich" : "GEAENDERT");
             Pruefe("Datenordner mit allen Fachrichtungs-Paketen", FachrichtungsPaket.Fachrichtungen.All(f => Directory.Exists(Path.Combine(daten, PaketAblage.OrdnerName, FachrichtungsPaket.Kennung(f), EchtStand(f).ToString(System.Globalization.CultureInfo.InvariantCulture)))),
                 "lernen_ae, lernen_dpa, lernen_dv wieder eingesetzt");
+            // Welle A 1.38.0 (Weisung P12-526): das Spiel bekommt die FIAE-Spielaufgaben aus dem geladenen Paket, FISI keine
+            var aeSpiel = Zustand.SpielAbschnitt("ae");
+            Pruefe("Spielaufgaben FIAE aus dem Paket", aeSpiel is { Aufgaben.Count: > 0 } && Zustand.SpielAbschnitt(Core.Spiel.Spielstaende.Fisi) is null,
+                aeSpiel is null ? "kein Abschnitt spiel fuer FIAE" : aeSpiel.Aufgaben.Count + " Auftraege, " + aeSpiel.Zwischenfaelle.Count + " Zwischenfaelle");
         }
         finally
         {

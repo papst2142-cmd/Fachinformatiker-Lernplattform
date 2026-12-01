@@ -83,7 +83,8 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr());
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr(),
+                abschnitt: Programm.Zustand.SpielAbschnitt);
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {
@@ -103,7 +104,8 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).AktivAnzeige();
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr(),
+                abschnitt: Programm.Zustand.SpielAbschnitt).AktivAnzeige();
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {
@@ -199,7 +201,8 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            var ablauf = new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).Ablauf;
+            var ablauf = new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr(),
+                abschnitt: Programm.Zustand.SpielAbschnitt).Ablauf;
             if (ablauf is null || ablauf.Stand.Profil is null)
             {
                 return null;
@@ -260,7 +263,8 @@ public static class SpielStart
             Spielschlange.AlleLeeren();
             _optionenInhalt ??= OptionenInhalt();
             var geraet = Pc ? "PC" : "Handy";
-            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr()).OptionenZeile();
+            return new Spielverwaltung(Programm.Zustand.Schreiber, geraet, _optionenInhalt, fachrichtung: Fr(),
+                abschnitt: Programm.Zustand.SpielAbschnitt).OptionenZeile();
         }
         catch (Exception fehler) when (fehler is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or SpielFehler or KeyNotFoundException)
         {

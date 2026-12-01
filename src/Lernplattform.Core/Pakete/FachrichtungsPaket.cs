@@ -25,6 +25,13 @@ public sealed record FachrichtungsInhalt(string Fachrichtung, long Stand,
     public IReadOnlyDictionary<string, IReadOnlyList<(int Stelle, JsonElement Eintrag)>> Bisher { get; init; } =
         new Dictionary<string, IReadOnlyList<(int Stelle, JsonElement Eintrag)>>(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-526): der Abschnitt <c>spiel</c> des Pakets (Datei <see cref="Core.Spiel.FachrichtungsSpiel.Datei"/>),
+    /// beim Lesen des Pakets schon geprueft; null = das Paket traegt keine Spielaufgaben. Das Spiel haengt ihn an den Spielinhalt
+    /// der Spielstaende dieser Fachrichtung (<see cref="Core.Spiel.FachrichtungsSpiel.InhaltFuer"/>).
+    /// </summary>
+    public Core.Spiel.FachrichtungsSpiel.Abschnitt? Spiel { get; init; }
+
     /// <summary>Hoechste Stelle je Liste plus 1 (0 = leer); fuer den Hinweis nach einem Abgleich.</summary>
     public int Ende(string liste) => Listen.TryGetValue(liste, out var e) && e.Count > 0 ? e[^1].Stelle + 1 : 0;
 }
@@ -126,11 +133,17 @@ public static class FachrichtungsPaket
         }
         // Weisung P12-498 Punkt 3: der Abschnitt spiel (spiel.json, wahlweise) wird beim Lesen des Pakets mitgeprueft (Aufbau und
         // die neuen Aufgabenformen); ein Fehler macht das ganze Paket ungueltig, nie still weg
-        if (dateien.TryGetValue(Spiel.FachrichtungsSpiel.Datei, out var spiel) && Spiel.FachrichtungsSpiel.Lesen(spiel, fachrichtung).Gruende is [var erster, ..])
+        Spiel.FachrichtungsSpiel.Abschnitt? spielAbschnitt = null;
+        if (dateien.TryGetValue(Spiel.FachrichtungsSpiel.Datei, out var spiel))
         {
-            var vorsatz = Spiel.FachrichtungsSpiel.Datei + ": ";
-            return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Spiel.FachrichtungsSpiel.Datei,
-                erster.StartsWith(vorsatz, StringComparison.Ordinal) ? erster[vorsatz.Length..] : erster), OhneGrund);
+            var (abschnitt, spielGruende) = Spiel.FachrichtungsSpiel.Lesen(spiel, fachrichtung);
+            if (spielGruende is [var erster, ..])
+            {
+                var vorsatz = Spiel.FachrichtungsSpiel.Datei + ": ";
+                return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Spiel.FachrichtungsSpiel.Datei,
+                    erster.StartsWith(vorsatz, StringComparison.Ordinal) ? erster[vorsatz.Length..] : erster), OhneGrund);
+            }
+            spielAbschnitt = abschnitt;
         }
         // Welle A 1.5.0 (Weisung P12-358): FIAE, FIDP und FIDV kommen beim Start nur noch aus den Paketen; die Saetze (Aufbau, danach
         // die Ladepruefung) werden darum neben der grossen Datei lernen.json gelesen, nicht danach. Die Reihenfolge der Gruende
@@ -245,6 +258,7 @@ public static class FachrichtungsPaket
             {
                 Groesse = lernen.LongLength + saetze.LongLength,
                 Bisher = bisher,
+                Spiel = spielAbschnitt,
             }, null, ladepruefung!);
         }
         catch (Exception x) when (x is JsonException or InvalidOperationException or FormatException)
