@@ -15,10 +15,10 @@ namespace Lernplattform.Programm;
 public static class HardwareDienst
 {
     /// <summary>Grafik-Zeile des Spiels (OpenGL, Renderer, Treiber), gesetzt beim Start der 3D-Flaeche; null = noch nicht geoeffnet.</summary>
-    public static string? Grafik { get; set; }
+    public static string? Grafik => Lernplattform.Spiel.StadtFlaeche.ZuletztGrafik;
 
     /// <summary>Bildzeiten der 3D-Flaeche dieser Sitzung (null = Spiel nicht geoeffnet).</summary>
-    public static BildZeiten? Zeiten { get; set; }
+    public static BildZeiten? Zeiten => Lernplattform.Spiel.StadtFlaeche.ZuletztZeiten;
 
     private static string? _bildschirm;
 
@@ -36,7 +36,8 @@ public static class HardwareDienst
             if (top.Screens?.ScreenFromVisual(top) is { } s)
             {
                 var b = s.Bounds;
-                var lage = OperatingSystem.IsAndroid() ? (b.Width >= b.Height ? ", quer" : ", hoch") : "";
+                // Ausrichtung auf jedem Geraet (wichtig bei Handy und Tablet; am PC steht dort meist „quer“)
+                var lage = b.Width >= b.Height ? ", quer" : ", hoch";
                 _bildschirm = string.Create(CultureInfo.InvariantCulture,
                     $"{b.Width} × {b.Height} Bildpunkte, Skalierung {s.Scaling * 100:0} %, {hzText}{lage}");
             }

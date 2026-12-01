@@ -12,8 +12,8 @@ namespace Lernplattform.Core.Diagnose;
 /// Ton-Zeile), der Kopf selbst bleibt wie die Sollwerte G38/G10. Was das System nicht hergibt, heisst „unbekannt“; kein
 /// Lesefehler bricht den Bericht ab.
 /// Datenschutz (fest, A3): nie Rechnername, Benutzername, Seriennummer, IMEI, Werbe- oder Geraete-ID, MAC- oder IP-Adresse,
-/// Konten. Gelesen werden nur Hersteller/Modell, Prozessor, Speicher und Grafik; <see cref="Sauber"/> entfernt zusaetzlich
-/// Rechner- und Benutzernamen sowie alles, was wie eine MAC-, IP-Adresse oder IMEI aussieht.
+/// Konten. Gelesen werden nur Hersteller/Modell, Prozessor, Speicher und Grafik (nie der Rechnername); <see cref="Sauber"/> entfernt zusaetzlich
+/// den Benutzernamen sowie alles, was wie eine MAC-, IP-Adresse oder IMEI aussieht.
 /// </summary>
 public static partial class Hardware
 {
@@ -55,25 +55,22 @@ public static partial class Hardware
     public static string Groesse(long? bytes) => bytes is { } b && b > 0
         ? Zahltext.Komma(b / 1024.0 / 1024.0 / 1024.0, 1) + " GB" : Unbekannt;
 
-    /// <summary>Rechner- und Benutzername dieses Geraets (Texte unter 3 Zeichen zaehlen nicht, sie kaemen in normalen Woertern vor).</summary>
+    /// <summary>
+    /// Benutzername dieses Geraets (Texte unter 3 Zeichen zaehlen nicht, sie kaemen in normalen Woertern vor). Den Rechnernamen
+    /// liest kein Programmteil (Sammelliste 24, <c>GeraetetexteTests.Geraet_OhneRechnername_AusnahmeVonPython</c>); keine der
+    /// gelesenen Quellen (Hersteller/Modell, Prozessor, Speicher, Systembeschreibung) enthaelt ihn.
+    /// </summary>
     public static List<string> Verboten()
     {
-        var liste = new List<string>();
-        foreach (var lesen in new Func<string>[] { () => Environment.MachineName, () => Environment.UserName })
+        try
         {
-            try
-            {
-                var s = lesen();
-                if (s.Trim().Length >= 3)
-                {
-                    liste.Add(s.Trim());
-                }
-            }
-            catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException)
-            {
-            }
+            var s = Environment.UserName.Trim();
+            return s.Length >= 3 ? [s] : [];
         }
-        return liste;
+        catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException)
+        {
+            return [];
+        }
     }
 
     [GeneratedRegex(@"\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b")]

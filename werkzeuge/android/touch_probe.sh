@@ -55,6 +55,16 @@ starten() {   # $1 = true/false fuer "Umsehen links/rechts umkehren"
   grep -E "^(START|3D|LAGE|UEBERLAGERUNG|TREFFER|HALTUNG|LIEGEN|BEREIT|FEHLER)" "$LOG" | sed 's/^/  /' | tee -a "$ERGEBNIS"
   zeile "  Geraet: $(adb shell wm size | tr -d '\r' | tail -n 1), $(adb shell dumpsys power | tr -d '\r' | grep -m 1 -o 'mWakefulness=[A-Za-z]*'), $(adb shell dumpsys window | tr -d '\r' | grep -m 1 -o 'mCurrentFocus=.*')"
   if grep -q "^FEHLER" "$LOG"; then return 1; fi
+  # Weisung P12-499: einmal je Lauf den Block „Gerät und Hardware“ des Problemberichts zeigen (nur Angabe, macht nie rot)
+  if [ -z "${HARDWARE_GEZEIGT:-}" ]; then
+    HARDWARE_GEZEIGT=1
+    if warten "^HARDWARE ENDE" 30; then
+      zeile "  Problembericht, Block Geraet und Hardware (Emulator):"
+      grep "^HARDWARE " "$LOG" | grep -v "^HARDWARE ENDE" | sed 's/^HARDWARE /    /' | tee -a "$ERGEBNIS"
+    else
+      zeile "  Hinweis: kein Block Geraet und Hardware nach 30 s (nur Angabe)"
+    fi
+  fi
   # BEREIT links LX LY rechts RX RY radius R tipp TX TY
   read -r _ _ LX LY _ RX RY _ R _ TX TY <<< "$(grep "^BEREIT " "$LOG" | tail -n 1)"
   # HALTUNG HX HY durchmesser D haltung H (Mitte des runden Haltung-Knopfs)
