@@ -151,5 +151,160 @@
   },
   "innen_orte_neu": {
     "kaufhaus": {"ecke": [11.0, 11.6]}
+  },
+  "fassungen": {
+    "_hinweis": "Welle A 1.38.0 (Weisungen P12-535/536, Nico): je Stadt-Fassung ab 2 ersetzen tueren und plaetze das Muster oben (Park-Szenen, Fest-Laterne je Fest: Weihnachten L2, Halloween L3, Silvester L4, Ostern L1); Fassung 0 und 1 behalten die alten Plaetze, Innenraeume bleiben.",
+    "2": {
+      "standard": {
+        "halloween": {
+          "tueren": [
+            {"art": "modell", "name": "hw-pumpkin_orange_jackolantern", "an": "links", "hoehe": 0.2},
+            {"art": "modell", "name": "hw-pumpkin_yellow_small", "an": "links", "dx": -0.2, "dz": 0.08, "hoehe": 0.11},
+            {"art": "modell", "name": "fest-laterne_L3", "an": "rechts", "dx": 0.18, "hoehe": 0.5}
+          ],
+          "plaetze": [
+            {"art": "modell", "name": "hw-tree_dead_large_decorated", "x": 3.6, "z": 14.3, "hoehe": 1.1},
+            {"art": "modell", "name": "hw-gravestone", "x": 2.95, "z": 15.0, "hoehe": 0.2, "blick": [-1, 2]},
+            {"art": "modell", "name": "hw-gravestone", "x": 3.42, "z": 15.2, "hoehe": 0.2},
+            {"art": "modell", "name": "hw-gravestone", "x": 3.92, "z": 15.2, "hoehe": 0.2},
+            {"art": "modell", "name": "hw-gravestone", "x": 4.38, "z": 15.0, "hoehe": 0.2, "blick": [1, 2]},
+            {"art": "modell", "name": "fest-geist", "x": 3.67, "z": 14.85, "hoehe": 0.3, "blick": [0, 1]},
+            {"art": "modell", "name": "hw-candle_triple", "x": 4.55, "z": 15.3, "hoehe": 0.1},
+            {"art": "modell", "name": "hw-skull_candle", "x": 4.55, "z": 14.55, "hoehe": 0.16, "blick": [-1, 1]},
+            {"art": "modell", "name": "hw-pumpkin_orange_jackolantern", "x": 3.15, "z": 14.55, "hoehe": 0.16, "blick": [0, 1]},
+            {"art": "modell", "name": "hw-pumpkin_orange_small", "x": 3.35, "z": 14.72, "hoehe": 0.08},
+            {"art": "modell", "name": "hw-arch_gate", "x": 2.85, "z": 15.75, "hoehe": 0.6, "blick": [1, 2]},
+            {"art": "modell", "name": "fest-laterne_L3", "x": 2.25, "z": 15.45, "hoehe": 0.9},
+            {"art": "modell", "name": "hw-tree_dead_large_decorated", "x": 9.7, "z": 43.5, "hoehe": 1.0},
+            {"art": "modell", "name": "fest-hexenkessel", "x": 9.15, "z": 43.95, "hoehe": 0.22},
+            {"art": "modell", "name": "hw-pumpkin_orange_jackolantern", "x": 9.3, "z": 43.45, "hoehe": 0.15, "blick": [-1, 1]},
+            {"art": "modell", "name": "hw-pumpkin_yellow_jackolantern", "x": 8.85, "z": 44.15, "hoehe": 0.12, "blick": [1, 1]},
+            {"art": "modell", "name": "hw-lantern_standing", "x": 8.75, "z": 43.75, "hoehe": 0.26},
+            {"art": "modell", "name": "fest-spinnennetz_tor", "x": 10.35, "z": 43.05, "hoehe": 0.55, "blick": [1, -1]},
+            {"art": "modell", "name": "fest-laterne_L3", "x": 10.9, "z": 42.62, "hoehe": 0.9},
+            {"art": "modell", "name": "fest-vogelscheuche", "x": 43.35, "z": 48.25, "hoehe": 0.5, "blick": [0, 1]},
+            {"art": "modell", "name": "hw-pumpkin_orange_jackolantern", "x": 43.0, "z": 48.55, "hoehe": 0.16, "blick": [0, 1]},
+            {"art": "modell", "name": "hw-pumpkin_yellow_jackolantern", "x": 43.7, "z": 48.6, "hoehe": 0.13, "blick": [0, 1]},
+            {"art": "modell", "name": "hw-pumpkin_orange_small", "x": 43.2, "z": 48.75, "hoehe": 0.08},
+            {"art": "modell", "name": "hw-pumpkin_yellow_small", "x": 43.5, "z": 48.8, "hoehe": 0.08},
+            {"art": "modell", "name": "hw-bench_decorated", "x": 44.25, "z": 48.75, "hoehe": 0.22, "blick": [-1, 0]},
+            {"art": "modell", "name": "hw-lantern_standing", "x": 44.3, "z": 48.25, "hoehe": 0.26},
+            {"art": "modell", "name": "fest-fledermaus_girlande", "x": 43.35, "z": 47.65, "hoehe": 0.45, "blick": [0, 1]},
+            {"art": "modell", "name": "fest-laterne_L3", "x": 42.55, "z": 47.75, "hoehe": 0.9}
+          ]
+        },
+        "weihnachten": {
+          "tueren": [
+            {"art": "kranz", "an": "ueber", "hoehe": 0.2},
+            {"art": "modell", "name": "fest-laterne_L2", "an": "links", "dx": -0.12, "hoehe": 0.5},
+            {"art": "modell", "name": "xm-present_A_red", "an": "rechts", "hoehe": 0.12},
+            {"art": "modell", "name": "xm-present_B_green", "an": "rechts", "dx": 0.16, "dz": 0.05, "hoehe": 0.15}
+          ],
+          "plaetze": [
+            {"art": "modell", "name": "xm-christmas_tree_decorated", "x": 3.3, "z": 14.55, "hoehe": 1.15},
+            {"art": "modell", "name": "xm-present_A_red", "x": 2.92, "z": 15.04, "hoehe": 0.18, "blick": [-1, 3]},
+            {"art": "modell", "name": "xm-present_C_red", "x": 3.3, "z": 15.2, "hoehe": 0.126, "blick": [1, 5]},
+            {"art": "modell", "name": "xm-present_A_yellow", "x": 3.67, "z": 15.02, "hoehe": 0.18, "blick": [3, 2]},
+            {"art": "modell", "name": "xm-present_B_green", "x": 3.0, "z": 15.36, "hoehe": 0.289, "blick": [-2, 3]},
+            {"art": "modell", "name": "xm-present_sphere_A_blue", "x": 3.58, "z": 15.34, "hoehe": 0.204},
+            {"art": "modell", "name": "xm-present_C_red", "x": 2.96, "z": 14.1, "hoehe": 0.126, "blick": [2, 1]},
+            {"art": "modell", "name": "xm-present_A_yellow", "x": 3.62, "z": 14.08, "hoehe": 0.18, "blick": [-1, 2]},
+            {"art": "modell", "name": "xm-snowman_B", "x": 2.6, "z": 14.98, "hoehe": 0.4, "blick": [2, 1]},
+            {"art": "modell", "name": "xm-snowball_pile", "x": 2.42, "z": 15.32, "hoehe": 0.162},
+            {"art": "modell", "name": "fest-laterne_L2", "x": 4.25, "z": 14.72, "hoehe": 0.9},
+            {"art": "modell", "name": "xm-snowball_cannon", "x": 9.15, "z": 43.45, "hoehe": 0.357, "blick": [4, -1]},
+            {"art": "modell", "name": "xm-snowball_pile", "x": 8.76, "z": 43.76, "hoehe": 0.27},
+            {"art": "modell", "name": "xm-snowman_B", "x": 10.18, "z": 43.3, "hoehe": 0.62, "blick": [-3, 1]},
+            {"art": "modell", "name": "xm-snowball_pile", "x": 10.52, "z": 43.66, "hoehe": 0.18},
+            {"art": "modell", "name": "xm-gingerbread_house_decorated", "x": 9.55, "z": 46.48, "hoehe": 0.58, "blick": [1, 4]},
+            {"art": "modell", "name": "xm-present_E_yellow", "x": 9.66, "z": 46.98, "hoehe": 0.126, "blick": [1, 4]},
+            {"art": "modell", "name": "xm-present_A_red", "x": 9.15, "z": 46.84, "hoehe": 0.18, "blick": [1, 2]},
+            {"art": "modell", "name": "xm-present_C_red", "x": 10.03, "z": 46.82, "hoehe": 0.126, "blick": [-1, 3]},
+            {"art": "modell", "name": "fest-laterne_L2", "x": 11.05, "z": 42.55, "hoehe": 0.9},
+            {"art": "modell", "name": "xm-train_tender_presents_A", "x": 42.62, "z": 48.36, "hoehe": 0.26, "blick": [5, -1]},
+            {"art": "modell", "name": "xm-train_tender_presents_A", "x": 42.87, "z": 48.31, "hoehe": 0.26, "blick": [5, -1]},
+            {"art": "modell", "name": "xm-train_locomotive", "x": 43.15, "z": 48.25, "hoehe": 0.25, "blick": [5, -1]},
+            {"art": "modell", "name": "xm-present_A_yellow", "x": 43.62, "z": 48.18, "hoehe": 0.18, "blick": [1, -2]},
+            {"art": "modell", "name": "xm-present_C_red", "x": 43.8, "z": 48.4, "hoehe": 0.126, "blick": [1, -1]},
+            {"art": "modell", "name": "xm-present_A_red", "x": 43.92, "z": 48.1, "hoehe": 0.18, "blick": [-1, -3]},
+            {"art": "modell", "name": "xm-present_B_green", "x": 43.68, "z": 47.92, "hoehe": 0.289, "blick": [0, -1]},
+            {"art": "modell", "name": "xm-snowman_B", "x": 42.2, "z": 48.6, "hoehe": 0.4, "blick": [0, -1]},
+            {"art": "modell", "name": "fest-laterne_L2", "x": 42.25, "z": 47.95, "hoehe": 0.9}
+          ]
+        },
+        "silvester": {
+          "tueren": [
+            {"art": "rakete", "an": "links", "hoehe": 0.32, "farbe": 0},
+            {"art": "modell", "name": "fest-laterne_L4", "an": "links", "dx": -0.22, "hoehe": 0.5},
+            {"art": "rakete", "an": "rechts", "hoehe": 0.32, "farbe": 3},
+            {"art": "konfetti", "an": "mitte", "dz": 0.12, "r": 0.3, "anzahl": 26, "groesse": 0.022}
+          ],
+          "plaetze": [
+            {"art": "modell", "name": "fest-neujahrsglocke", "x": 3.4, "z": 14.4, "hoehe": 0.6, "blick": [0, 1]},
+            {"art": "rakete", "x": 2.95, "z": 15.05, "hoehe": 0.26, "farbe": 0},
+            {"art": "rakete", "x": 3.12, "z": 15.05, "hoehe": 0.26, "farbe": 1},
+            {"art": "rakete", "x": 3.29, "z": 15.05, "hoehe": 0.26, "farbe": 2},
+            {"art": "rakete", "x": 3.46, "z": 15.05, "hoehe": 0.26, "farbe": 3},
+            {"art": "rakete", "x": 3.63, "z": 15.05, "hoehe": 0.26, "farbe": 4},
+            {"art": "rakete", "x": 3.8, "z": 15.05, "hoehe": 0.26, "farbe": 5},
+            {"art": "modell", "name": "fest-raketen_batterie", "x": 4.3, "z": 14.95, "hoehe": 0.12, "blick": [0, 1]},
+            {"art": "konfetti", "x": 3.5, "z": 14.85, "r": 0.75, "anzahl": 160, "groesse": 0.03},
+            {"art": "feuerwerk", "x": 3.0, "z": 14.3, "y": 1.1, "r": 0.4, "farbe": 0},
+            {"art": "feuerwerk", "x": 3.9, "z": 14.1, "y": 1.3, "r": 0.45, "farbe": 1},
+            {"art": "feuerwerk", "x": 4.6, "z": 14.6, "y": 1.0, "r": 0.35, "farbe": 3},
+            {"art": "modell", "name": "fest-lichterkette", "x": 10.35, "z": 42.75, "hoehe": 0.5, "blick": [0, 1]},
+            {"art": "modell", "name": "fest-wunderkerzen", "x": 10.1, "z": 43.25, "hoehe": 0.3},
+            {"art": "modell", "name": "fest-wunderkerzen", "x": 10.6, "z": 43.3, "hoehe": 0.3},
+            {"art": "konfetti", "x": 10.35, "z": 43.15, "r": 0.55, "anzahl": 90, "groesse": 0.03},
+            {"art": "feuerwerk", "x": 9.9, "z": 43.4, "y": 1.0, "r": 0.45, "farbe": 2},
+            {"art": "modell", "name": "fest-raketen_batterie", "x": 43.3, "z": 48.4, "hoehe": 0.12, "blick": [0, 1]},
+            {"art": "modell", "name": "fest-raketen_batterie", "x": 43.6, "z": 48.4, "hoehe": 0.12, "blick": [0, 1]},
+            {"art": "modell", "name": "fest-wunderkerzen", "x": 43.0, "z": 48.6, "hoehe": 0.3},
+            {"art": "modell", "name": "fest-wunderkerzen", "x": 43.9, "z": 48.65, "hoehe": 0.3},
+            {"art": "feuerwerk", "x": 43.2, "z": 48.0, "y": 1.1, "r": 0.45, "farbe": 4},
+            {"art": "feuerwerk", "x": 43.9, "z": 47.9, "y": 1.3, "r": 0.4, "farbe": 5},
+            {"art": "feuerwerk", "x": 42.6, "z": 48.5, "y": 0.95, "r": 0.4, "farbe": 6},
+            {"art": "modell", "name": "fest-laterne_L4", "x": 2.25, "z": 15.45, "hoehe": 0.9},
+            {"art": "modell", "name": "fest-laterne_L4", "x": 11.15, "z": 43.0, "hoehe": 0.9},
+            {"art": "modell", "name": "fest-laterne_L4", "x": 42.25, "z": 47.95, "hoehe": 0.9}
+          ]
+        },
+        "ostern": {
+          "tueren": [
+            {"art": "eier", "an": "links", "r": 0.12, "hoehe": 0.1, "anzahl": 5},
+            {"art": "modell", "name": "fest-laterne_L1", "an": "rechts", "dx": 0.24, "hoehe": 0.5},
+            {"art": "beet", "an": "rechts", "r": 0.14, "hoehe": 0.14, "anzahl": 6}
+          ],
+          "plaetze": [
+            {"art": "modell", "name": "nk-fence_simple", "x": 3.4, "z": 13.95, "hoehe": 0.2},
+            {"art": "modell", "name": "nk-flower_yellowA", "x": 3.0, "z": 14.05, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-flower_purpleA", "x": 3.75, "z": 14.05, "hoehe": 0.12},
+            {"art": "modell", "name": "fest-osterei_riesig", "x": 3.4, "z": 14.45, "hoehe": 0.42},
+            {"art": "modell", "name": "os-animal-bunny", "x": 2.95, "z": 14.75, "hoehe": 0.34, "blick": [1, 2]},
+            {"art": "modell", "name": "os-animal-chick", "x": 3.85, "z": 14.85, "hoehe": 0.15, "blick": [-1, 1]},
+            {"art": "modell", "name": "os-animal-chick", "x": 3.7, "z": 15.1, "hoehe": 0.13, "blick": [0, 1]},
+            {"art": "eier", "x": 3.4, "z": 14.95, "r": 0.55, "hoehe": 0.08, "anzahl": 18},
+            {"art": "modell", "name": "nk-flower_redC", "x": 2.6, "z": 15.25, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-flower_yellowB", "x": 4.25, "z": 15.25, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-flower_purpleB", "x": 4.4, "z": 15.05, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-stump_round", "x": 9.0, "z": 43.5, "hoehe": 0.14},
+            {"art": "eier", "x": 9.0, "z": 43.84, "r": 0.2, "hoehe": 0.1, "anzahl": 7},
+            {"art": "modell", "name": "os-animal-bunny", "x": 9.5, "z": 43.45, "hoehe": 0.3, "blick": [-4, 3]},
+            {"art": "modell", "name": "nk-flower_yellowA", "x": 8.65, "z": 43.25, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-flower_purpleB", "x": 8.7, "z": 43.8, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-fence_simple", "x": 43.4, "z": 47.85, "hoehe": 0.2},
+            {"art": "modell", "name": "nk-flower_yellowB", "x": 43.15, "z": 47.95, "hoehe": 0.12},
+            {"art": "modell", "name": "nk-flower_redC", "x": 43.65, "z": 47.95, "hoehe": 0.12},
+            {"art": "eier", "x": 43.4, "z": 48.4, "r": 0.35, "hoehe": 0.08, "anzahl": 10},
+            {"art": "modell", "name": "os-animal-chick", "x": 43.2, "z": 48.45, "hoehe": 0.16, "blick": [1, 1]},
+            {"art": "modell", "name": "os-animal-chick", "x": 43.6, "z": 48.5, "hoehe": 0.14, "blick": [-1, 1]},
+            {"art": "modell", "name": "os-animal-chick", "x": 43.4, "z": 48.75, "hoehe": 0.12, "blick": [0, 1]},
+            {"art": "modell", "name": "fest-laterne_L1", "x": 2.25, "z": 15.45, "hoehe": 0.9},
+            {"art": "modell", "name": "fest-laterne_L1", "x": 11.05, "z": 42.55, "hoehe": 0.9},
+            {"art": "modell", "name": "fest-laterne_L1", "x": 42.25, "z": 47.95, "hoehe": 0.9}
+          ]
+        }
+      }
+    }
   }
 }

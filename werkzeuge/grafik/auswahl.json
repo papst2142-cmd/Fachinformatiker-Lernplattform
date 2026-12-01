@@ -91,6 +91,13 @@
    "id": "Grafik Kenney Graveyard Kit",
    "version": "5.0",
    "sha256": "1a93613f2e5675f3310acf49ec9ef13ae7adeb756ac3b205bfb6cc9311a81062"
+  },
+  "nature": {
+   "zip": "kenney_nature-kit_2.1.zip",
+   "quelle": "Kenney Nature Kit 2.1 (Kenney), kenney.nl/assets/nature-kit",
+   "id": "Grafik Kenney Nature Kit",
+   "version": "2.1",
+   "sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d"
   }
  },
  "modelle": [
@@ -903,9 +910,101 @@
    "bewegung": "robben_still"
   },
   {
+   "name": "xm-present_C_red",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/present_C_red.obj"
+  },
+  {
+   "name": "xm-present_E_yellow",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/present_E_yellow.obj"
+  },
+  {
+   "name": "xm-snowball_pile",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/snowball_pile.obj"
+  },
+  {
+   "name": "xm-snowball_cannon",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/snowball_cannon.obj"
+  },
+  {
    "name": "xm-train_locomotive",
    "paket": "kaykit_holiday",
    "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_locomotive.obj"
+  },
+  {
+   "name": "xm-train_tender_presents_A",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_tender_presents_A.obj"
+  },
+  {
+   "name": "nk-flower_yellowA",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_yellowA.obj"
+  },
+  {
+   "name": "nk-flower_purpleB",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_purpleB.obj"
+  },
+  {
+   "name": "nk-flower_redC",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_redC.obj"
+  },
+  {
+   "name": "nk-flower_yellowB",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_yellowB.obj"
+  },
+  {
+   "name": "nk-flower_purpleA",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_purpleA.obj"
+  },
+  {
+   "name": "nk-stump_round",
+   "paket": "nature",
+   "datei": "Models/OBJ format/stump_round.obj"
+  },
+  {
+   "name": "nk-fence_simple",
+   "paket": "nature",
+   "datei": "Models/OBJ format/fence_simple.obj"
+  },
+  {
+   "name": "hw-candle_triple",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/candle_triple.obj"
+  },
+  {
+   "name": "hw-pumpkin_yellow_jackolantern",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/pumpkin_yellow_jackolantern.obj"
+  },
+  {
+   "name": "hw-bench_decorated",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/bench_decorated.obj"
+  },
+  {
+   "name": "hw-arch_gate",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/arch_gate.obj"
+  },
+  {
+   "name": "fest-wunderkerzen",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-raketen_batterie",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
   },
   {
    "name": "fest-neujahrsglocke",
@@ -914,7 +1013,73 @@
    "erzeugt": "fest"
   },
   {
+   "name": "fest-lichterkette",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
    "name": "fest-osterei_riesig",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-geist",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-hexenkessel",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-vogelscheuche",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-fledermaus_girlande",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-spinnennetz_tor",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-laterne_L1",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-laterne_L2",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-laterne_L3",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-laterne_L4",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "erzeugt": "fest"
+  },
+  {
+   "name": "fest-raketenreihe",
    "paket": "eigen",
    "datei": "werkzeuge/grafik/fest_formen.py",
    "erzeugt": "fest"

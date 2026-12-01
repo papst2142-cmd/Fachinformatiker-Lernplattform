@@ -107,6 +107,22 @@ def raketen_batterie():
     return out
 
 
+def raketenreihe():
+    """S1: sechs Raketen in Flaschen in einer Reihe, gleiche Form und Farben wie die Raketen der Stadt (FestDeko.Rakete)."""
+    bunt = [(239, 68, 68), (245, 158, 11), (34, 197, 94), (59, 130, 246), (168, 85, 247), (236, 72, 153)]
+    out, h = [], 0.26
+    r = h * 0.07
+    for i, f in enumerate(bunt):
+        x = -0.425 + 0.17 * i
+        out += quader(x - h * 0.12, 0, -h * 0.12, x + h * 0.12, h * 0.3, h * 0.12, (22, 101, 52))
+        out += quader(x - h * 0.05, h * 0.3, -h * 0.05, x + h * 0.05, h * 0.4, h * 0.05, (22, 101, 52))
+        out += quader(x - r * 0.25, h * 0.3, -r * 0.25, x + r * 0.25, h * 0.62, r * 0.25, (161, 98, 7))
+        out += quader(x - r, h * 0.6, -r, x + r, h * 0.9, r, f)
+        out += quader(x - r * 0.6, h * 0.9, -r * 0.6, x + r * 0.6, h * 0.96, r * 0.6, (248, 250, 252))
+        out += quader(x - r * 0.25, h * 0.96, -r * 0.25, x + r * 0.25, h, r * 0.25, (248, 250, 252))
+    return out
+
+
 def neujahrsglocke():
     """S6: goldene Glocke im Glockenstuhl aus Holz, rotes Band mit Schleife, drei Sterne am Balken."""
     out = quader(-0.2, 0, -0.04, -0.17, 0.62, 0.04, HOLZ) + quader(0.17, 0, -0.04, 0.2, 0.62, 0.04, HOLZ) + quader(-0.22, 0.6, -0.05, 0.22, 0.66, 0.05, HOLZ)
@@ -353,6 +369,7 @@ FORMEN = {
     "fest-laterne_L2": laterne_l2,
     "fest-laterne_L3": laterne_l3,
     "fest-laterne_L4": laterne_l4,
+    "fest-raketenreihe": raketenreihe,
 }
 
 

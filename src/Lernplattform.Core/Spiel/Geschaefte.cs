@@ -62,6 +62,12 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
     /// <summary>Unterzeile der Karte mit der Fest-Deko.</summary>
     public const string FestDekoUnter = "Nur zum Fest · bleibt stehen, bis du sie einpackst";
 
+    /// <summary>Teile einer Fest-Deko: Liste von Objekten mit genau modell, x und z (0..1) und hoehe (&gt; 0).</summary>
+    public static bool FestTeileGueltig(object? teile) =>
+        teile is List<object?> { Count: > 0 } liste && liste.All(t => t is PyObjekt o && o.Count == 4 && Get(o, "modell") is string { Length: > 0 }
+            && Get(o, "x") is long or double && Py.F(o["x"]) is >= 0 and <= 1 && Get(o, "z") is long or double && Py.F(o["z"]) is >= 0 and <= 1
+            && Get(o, "hoehe") is long or double && Py.F(o["hoehe"]) > 0);
+
     /// <summary>Steht ein Moebel jetzt im Sortiment? Fest-Deko nur waehrend ihres Festes (<see cref="Festzeit"/>).</summary>
     private bool JetztImSortiment(PyObjekt m) =>
         !Py.Gleich(Get(m, "typ"), FestDekoTyp) || (Festzeit is not null && Py.Gleich(Get(m, "fest"), Festzeit));
@@ -346,7 +352,7 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
             }
             foreach (var (k, _) in m)
             {
-                if (k is not ("id" or "name" or "typ" or "w" or "h" or "preis" or "geschaeft" or "plaetze" or "fest" or "modell" or "hoehe"))
+                if (k is not ("id" or "name" or "typ" or "w" or "h" or "preis" or "geschaeft" or "plaetze" or "fest" or "modell" or "hoehe" or "teile"))
                 {
                     fehler.Add(wo + "unbekanntes Feld " + k);
                 }
@@ -387,16 +393,32 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
                 {
                     fehler.Add(wo + "Fest fehlt oder unbekannt");
                 }
-                if (Get(m, "modell") is not string { Length: > 0 })
+                // ein Modell mit Hoehe (mittig gezeichnet) oder "teile": mehrere Modelle, je Mitte x/z als Anteil (0..1) des
+                // Rechtecks und Hoehe in Metern (z. B. Osternest = Baumstumpf und Eier)
+                if (Py.Hat(m, "teile"))
                 {
-                    fehler.Add(wo + "Modell fehlt");
+                    if (Py.Hat(m, "modell") || Py.Hat(m, "hoehe"))
+                    {
+                        fehler.Add(wo + "Modell und Teile nicht zusammen");
+                    }
+                    if (!FestTeileGueltig(Get(m, "teile")))
+                    {
+                        fehler.Add(wo + "Teile ungueltig");
+                    }
                 }
-                if (!(Get(m, "hoehe") is long or double && Py.F(m["hoehe"]) > 0))
+                else
                 {
-                    fehler.Add(wo + "Hoehe fehlt oder ungueltig");
+                    if (Get(m, "modell") is not string { Length: > 0 })
+                    {
+                        fehler.Add(wo + "Modell fehlt");
+                    }
+                    if (!(Get(m, "hoehe") is long or double && Py.F(m["hoehe"]) > 0))
+                    {
+                        fehler.Add(wo + "Hoehe fehlt oder ungueltig");
+                    }
                 }
             }
-            else if (Py.Hat(m, "fest") || Py.Hat(m, "modell") || Py.Hat(m, "hoehe"))
+            else if (Py.Hat(m, "fest") || Py.Hat(m, "modell") || Py.Hat(m, "hoehe") || Py.Hat(m, "teile"))
             {
                 fehler.Add(wo + "Fest, Modell und Hoehe nur bei Fest-Deko");
             }

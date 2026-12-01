@@ -512,6 +512,9 @@ public sealed partial class StadtSzene
     /// <summary>Groesster Radius, fuer den die Raster-Pruefung des Kleingruens gilt (groesser: ganze Listen).</summary>
     private const float FreiRMax = 0.35f;
 
+    /// <summary>Welle A 1.38.0: Abstand des grossen Gruens (Parkbaeume) zu den Stuecken der Park-Szenen einer neuen Fassung.</summary>
+    public const float ParkSzeneAbstand = 0.55f;
+
     /// <summary>
     /// Welle Q2: Questgeber draussen in ein Netz (Paket-Netz oder Netz ihres Hauses); Fuesse auf dem Boden an ihrem Platz, Blick wie im Werkzeug
     /// (0 = +y, 90 = +x). Ohne Grafik (Tests) die einfache Probefigur.

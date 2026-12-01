@@ -149,7 +149,7 @@ public class SpielCharakterTests
         var vorher = ((List<object?>)SpielDaten.Objekt(kopie["wohnungen"])["moebel"]!).Count;
         Geschaefte.NeueMoebelEinfuegen(kopie, Daten);
         Geschaefte.NeueMoebelEinfuegen(kopie, Daten);
-        Assert.Equal(vorher + 4 + 13, ((List<object?>)SpielDaten.Objekt(kopie["wohnungen"])["moebel"]!).Count);   // vier Schraenke, 13 Fest-Deko (A 1.38.0)
+        Assert.Equal(vorher + 4 + 24, ((List<object?>)SpielDaten.Objekt(kopie["wohnungen"])["moebel"]!).Count);   // vier Schraenke, 24 Fest-Deko (A 1.38.0, Weisung P12-534)
         // die Python-Inhalte selbst bleiben unberuehrt (G42)
         Assert.Equal(vorher, ((List<object?>)SpielDaten.Objekt(SpielInhaltTests.Inhalt["wohnungen"])["moebel"]!).Count);
     }

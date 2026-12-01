@@ -724,7 +724,7 @@ public sealed partial class StadtSzene
                 StehX = p.Tuer.WegAnfang.X,
                 StehZ = p.Tuer.WegAnfang.Y,
             })).ToList();
-        var festGesetzt = FestDeko.Stadt(teile, stuecke, grafik, FestDeko.Muster(feste, fest), festOrte, baeume.Sperren, hindernisse, tueren);
+        var festGesetzt = FestDeko.Stadt(teile, stuecke, grafik, FestDeko.Muster(feste, fest, FestDeko.Standard, stadt.Fassung?.Nummer), festOrte, baeume.Sperren, hindernisse, tueren);
         if (fest is not null)
         {
             signatur.Add("fest:" + fest);
@@ -733,13 +733,20 @@ public sealed partial class StadtSzene
         // damit das Gruen an jedem Tag gleich steht und die Deko aus W6 unveraendert bleibt
         Gruen.Ergebnis? gruen = null;
         var festPlaetze = new List<(Vector2 P, float R)>();
+        // Welle A 1.38.0 (Entwurf 4, Weisung P12-535): Plaetze der Park-Szenen einer neuen Fassung (festzeiten.json
+        // "fassungen"); grosses Gruen (Parkbaeume, ueber FreiGanz) haelt zu ihnen 0,55 Abstand, damit die Szene frei steht
+        var parkPlaetze = new List<(Vector2 P, float R)>();
         if (grafik is not null)
         {
             foreach (var f in Festzeit.Alle)
             {
-                foreach (var g in FestDeko.Stadt([], [], grafik, FestDeko.Muster(feste, f), festOrte, baeume.Sperren, hindernisseVorFest.ToList(), tueren))
+                foreach (var g in FestDeko.Stadt([], [], grafik, FestDeko.Muster(feste, f, FestDeko.Standard, stadt.Fassung?.Nummer), festOrte, baeume.Sperren, hindernisseVorFest.ToList(), tueren))
                 {
                     festPlaetze.Add((new Vector2(g.X, g.Z), Math.Max(g.R, 0.12f)));
+                    if (g.Ort is null && FestDeko.FassungsMuster(feste, f, FestDeko.Standard, stadt.Fassung?.Nummer) is not null)
+                    {
+                        parkPlaetze.Add((new Vector2(g.X, g.Z), Math.Max(g.R, 0.12f)));
+                    }
                 }
             }
             var haeuserKaesten = haeuser.Select(h => (h.Min, h.Max)).ToList();
@@ -849,6 +856,7 @@ public sealed partial class StadtSzene
                 && haeuserKaesten.All(k => x + r < k.Min.X - 0.03f || x - r > k.Max.X + 0.03f || z + r < k.Min.Z - 0.03f || z - r > k.Max.Z + 0.03f)
                 && hindernisseVorFest.All(h => x + r < h.Item1 || x - r > h.Item3 || z + r < h.Item2 || z - r > h.Item4)
                 && festPlaetze.All(fp => Vector2.Distance(fp.P, new Vector2(x, z)) >= fp.R + r + 0.05f)
+                && parkPlaetze.All(fp => Vector2.Distance(fp.P, new Vector2(x, z)) >= fp.R + r + ParkSzeneAbstand)
                 && laternenPlaetze.All(lp => Kurve.Abstand(new Vector2(x, z), [lp.A, lp.B]) >= Nachtlicht.AbstandModell + r + 0.05f)
                 && andreaskreuze.All(k => Vector2.Distance(k.Fuss, new Vector2(x, z)) >= Bahnuebergang.Grundriss + r + 0.05f)
                 && teiche.All(t => !Wasser.Drin(t.MitUfer, new Vector2(x, z)) && Wasser.RandAbstand(t.MitUfer, new Vector2(x, z)) >= r + 0.02f)

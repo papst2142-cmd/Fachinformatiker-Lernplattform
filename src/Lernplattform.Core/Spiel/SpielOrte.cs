@@ -207,6 +207,10 @@ public static class SpielOrte
             {
                 Py.Setzen(deko, "modell", Get(info, "modell"));
                 Py.Setzen(deko, "hoehe", Get(info, "hoehe"));
+                if (Get(info, "teile") is { } teile)
+                {
+                    Py.Setzen(deko, "teile", teile);
+                }
             }
             Ablegen(deko);
         }

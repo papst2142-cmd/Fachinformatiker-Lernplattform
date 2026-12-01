@@ -78,10 +78,16 @@
    "sha256": "1a93613f2e5675f3310acf49ec9ef13ae7adeb756ac3b205bfb6cc9311a81062",
    "quelle": "Kenney Graveyard Kit 5.0, kenney.nl/assets/graveyard-kit",
    "lizenz": "CC0 1.0"
+  },
+  "nature": {
+   "zip": "kenney_nature-kit_2.1.zip",
+   "sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+   "quelle": "Kenney Nature Kit 2.1 (Kenney), kenney.nl/assets/nature-kit",
+   "lizenz": "CC0 1.0"
   }
  },
- "sha256": "70c0d60d362a3feca550f56b2400cf79b4a8da85441cefa667282603cc5ab632",
- "bytes": 11609528,
+ "sha256": "840dafa08119f6fbec2f90d658e67dfa2a9ada5aae481ec53c75b3b82855f591",
+ "bytes": 12787588,
  "modelle": [
   {
    "name": "building-e",
@@ -2974,6 +2980,74 @@
    ]
   },
   {
+   "name": "xm-present_C_red",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/present_C_red.obj",
+   "atlas": null,
+   "dreiecke": 678,
+   "min": [
+    -0.3819,
+    -0.0,
+    -0.2819
+   ],
+   "max": [
+    0.3819,
+    0.4617,
+    0.2819
+   ]
+  },
+  {
+   "name": "xm-present_E_yellow",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/present_E_yellow.obj",
+   "atlas": null,
+   "dreiecke": 678,
+   "min": [
+    -0.6819,
+    -0.0,
+    -0.2819
+   ],
+   "max": [
+    0.6819,
+    0.4617,
+    0.2819
+   ]
+  },
+  {
+   "name": "xm-snowball_pile",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/snowball_pile.obj",
+   "atlas": null,
+   "dreiecke": 1600,
+   "min": [
+    -0.5927,
+    -0.0,
+    -0.4
+   ],
+   "max": [
+    0.5927,
+    0.9,
+    0.65
+   ]
+  },
+  {
+   "name": "xm-snowball_cannon",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/snowball_cannon.obj",
+   "atlas": null,
+   "dreiecke": 1354,
+   "min": [
+    -0.223,
+    -0.2453,
+    -0.1665
+   ],
+   "max": [
+    0.3786,
+    0.4687,
+    0.7844
+   ]
+  },
+  {
    "name": "xm-train_locomotive",
    "paket": "kaykit_holiday",
    "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_locomotive.obj",
@@ -2988,6 +3062,244 @@
     0.2162,
     0.6488,
     0.4755
+   ]
+  },
+  {
+   "name": "xm-train_tender_presents_A",
+   "paket": "kaykit_holiday",
+   "datei": "KayKit_Holiday_Bits_1.0_FREE/Assets/obj/train_tender_presents_A.obj",
+   "atlas": null,
+   "dreiecke": 1412,
+   "min": [
+    -0.223,
+    0.0001,
+    -0.321
+   ],
+   "max": [
+    0.223,
+    0.7151,
+    0.321
+   ]
+  },
+  {
+   "name": "nk-flower_yellowA",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_yellowA.obj",
+   "atlas": null,
+   "dreiecke": 76,
+   "min": [
+    -0.0546,
+    0.0,
+    -0.0905
+   ],
+   "max": [
+    0.1045,
+    0.1925,
+    0.0905
+   ]
+  },
+  {
+   "name": "nk-flower_purpleB",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_purpleB.obj",
+   "atlas": null,
+   "dreiecke": 98,
+   "min": [
+    -0.0786,
+    0.0,
+    -0.1196
+   ],
+   "max": [
+    0.1287,
+    0.2085,
+    0.1196
+   ]
+  },
+  {
+   "name": "nk-flower_redC",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_redC.obj",
+   "atlas": null,
+   "dreiecke": 78,
+   "min": [
+    -0.0761,
+    0.0,
+    -0.0905
+   ],
+   "max": [
+    0.1045,
+    0.2325,
+    0.0905
+   ]
+  },
+  {
+   "name": "nk-flower_yellowB",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_yellowB.obj",
+   "atlas": null,
+   "dreiecke": 154,
+   "min": [
+    -0.0786,
+    0.0,
+    -0.1196
+   ],
+   "max": [
+    0.1287,
+    0.1585,
+    0.1196
+   ]
+  },
+  {
+   "name": "nk-flower_purpleA",
+   "paket": "nature",
+   "datei": "Models/OBJ format/flower_purpleA.obj",
+   "atlas": null,
+   "dreiecke": 76,
+   "min": [
+    -0.0546,
+    0.0,
+    -0.0905
+   ],
+   "max": [
+    0.1045,
+    0.2425,
+    0.0905
+   ]
+  },
+  {
+   "name": "nk-stump_round",
+   "paket": "nature",
+   "datei": "Models/OBJ format/stump_round.obj",
+   "atlas": null,
+   "dreiecke": 56,
+   "min": [
+    -0.1606,
+    0.0,
+    -0.1855
+   ],
+   "max": [
+    0.1606,
+    0.2065,
+    0.1855
+   ]
+  },
+  {
+   "name": "nk-fence_simple",
+   "paket": "nature",
+   "datei": "Models/OBJ format/fence_simple.obj",
+   "atlas": null,
+   "dreiecke": 64,
+   "min": [
+    -0.5,
+    0.0,
+    0.43
+   ],
+   "max": [
+    0.5,
+    0.345,
+    0.5
+   ]
+  },
+  {
+   "name": "hw-candle_triple",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/candle_triple.obj",
+   "atlas": null,
+   "dreiecke": 198,
+   "min": [
+    -0.1505,
+    0.0,
+    -0.1436
+   ],
+   "max": [
+    0.3006,
+    0.7857,
+    0.2074
+   ]
+  },
+  {
+   "name": "hw-pumpkin_yellow_jackolantern",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/pumpkin_yellow_jackolantern.obj",
+   "atlas": null,
+   "dreiecke": 374,
+   "min": [
+    -0.75,
+    -0.0037,
+    -0.7004
+   ],
+   "max": [
+    0.75,
+    1.2963,
+    0.6996
+   ]
+  },
+  {
+   "name": "hw-bench_decorated",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/bench_decorated.obj",
+   "atlas": null,
+   "dreiecke": 978,
+   "min": [
+    -1.0,
+    0.0,
+    -0.5033
+   ],
+   "max": [
+    1.0,
+    1.6773,
+    0.5137
+   ]
+  },
+  {
+   "name": "hw-arch_gate",
+   "paket": "kaykit_halloween",
+   "datei": "KayKit_HalloweenBits_1.0_FREE/Assets/obj/arch_gate.obj",
+   "atlas": null,
+   "dreiecke": 436,
+   "min": [
+    -2.1092,
+    0.0,
+    -0.3849
+   ],
+   "max": [
+    2.1092,
+    4.4139,
+    0.3849
+   ]
+  },
+  {
+   "name": "fest-wunderkerzen",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1842,
+   "min": [
+    -0.1678,
+    0.0,
+    -0.0852
+   ],
+   "max": [
+    0.1281,
+    0.5327,
+    0.0713
+   ]
+  },
+  {
+   "name": "fest-raketen_batterie",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 312,
+   "min": [
+    -0.125,
+    0,
+    -0.085
+   ],
+   "max": [
+    0.125,
+    0.14,
+    0.085
    ]
   },
   {
@@ -3008,6 +3320,23 @@
    ]
   },
   {
+   "name": "fest-lichterkette",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 2172,
+   "min": [
+    -0.49,
+    0,
+    -0.04
+   ],
+   "max": [
+    0.49,
+    0.5,
+    0.04
+   ]
+  },
+  {
    "name": "fest-osterei_riesig",
    "paket": "eigen",
    "datei": "werkzeuge/grafik/fest_formen.py",
@@ -3022,6 +3351,176 @@
     0.4,
     1.0,
     0.4
+   ]
+  },
+  {
+   "name": "fest-geist",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 332,
+   "min": [
+    -0.24,
+    0.0,
+    -0.1871
+   ],
+   "max": [
+    0.24,
+    0.69,
+    0.1871
+   ]
+  },
+  {
+   "name": "fest-hexenkessel",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 250,
+   "min": [
+    -0.2,
+    0,
+    -0.195
+   ],
+   "max": [
+    0.2,
+    0.39,
+    0.195
+   ]
+  },
+  {
+   "name": "fest-vogelscheuche",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 288,
+   "min": [
+    -0.28,
+    0,
+    -0.15
+   ],
+   "max": [
+    0.28,
+    0.775,
+    0.15
+   ]
+  },
+  {
+   "name": "fest-fledermaus_girlande",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1232,
+   "min": [
+    -0.42,
+    0,
+    -0.015
+   ],
+   "max": [
+    0.42,
+    0.55,
+    0.016
+   ]
+  },
+  {
+   "name": "fest-spinnennetz_tor",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1316,
+   "min": [
+    -0.32,
+    0,
+    -0.035
+   ],
+   "max": [
+    0.32,
+    0.63,
+    0.035
+   ]
+  },
+  {
+   "name": "fest-laterne_L1",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1012,
+   "min": [
+    -0.09,
+    0.0,
+    -0.081
+   ],
+   "max": [
+    0.09,
+    1.028,
+    0.081
+   ]
+  },
+  {
+   "name": "fest-laterne_L2",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 2504,
+   "min": [
+    -0.09,
+    0.0,
+    -0.081
+   ],
+   "max": [
+    0.09,
+    1.028,
+    0.095
+   ]
+  },
+  {
+   "name": "fest-laterne_L3",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1000,
+   "min": [
+    -0.085,
+    0,
+    -0.07
+   ],
+   "max": [
+    0.085,
+    0.98,
+    0.335
+   ]
+  },
+  {
+   "name": "fest-laterne_L4",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 1640,
+   "min": [
+    -0.26,
+    0.0,
+    -0.0666
+   ],
+   "max": [
+    0.26,
+    0.9458,
+    0.0666
+   ]
+  },
+  {
+   "name": "fest-raketenreihe",
+   "paket": "eigen",
+   "datei": "werkzeuge/grafik/fest_formen.py",
+   "atlas": null,
+   "dreiecke": 432,
+   "min": [
+    -0.4562,
+    0,
+    -0.0312
+   ],
+   "max": [
+    0.4562,
+    0.26,
+    0.0312
    ]
   }
  ]
