@@ -122,6 +122,39 @@ public static partial class AutoMessung
             Pruefe("Niedrig guenstiger als Mittel (Gesamtansicht)", gesamt[Grafikstufe.Niedrig].Dreiecke < gesamt[Grafikstufe.Mittel].Dreiecke,
                 string.Create(inv, $"Niedrig {gesamt[Grafikstufe.Niedrig].Dreiecke}, Mittel {gesamt[Grafikstufe.Mittel].Dreiecke}"));
 
+            // Welle G1 A 1.43.0 (Nico 1a 2a): Anpassung an Waerme und Last. Gemeldete Waerme „maessig“ -> 75 %, Mittel bleibt sonst
+            // gleich; Gegenprobe mit Schalter aus: 100 %. Danach wieder gesperrt.
+            {
+                Zustand.Aendere(w => Grafikstufen.Wert(w, Grafikstufe.Mittel));
+                StadtFlaeche.AnpassungGesperrt = false;
+                try
+                {
+                    Pruefe("Schalter Anpassung Vorgabe an", Lastanpassung.Lesen(Zustand.Werte), "Merker " + (Zustand.Werte[Lastanpassung.Schluessel]?.ToJsonString() ?? "fehlt"));
+                    seite.GrafikAnwenden();
+                    flaeche.Anpassung.Waerme(1e9, Lastanpassung.WaermeAufloesung);
+                    await flaeche.NaechstesBildAsync();
+                    await flaeche.NaechstesBildAsync();
+                    var warm = flaeche.LetzteBildgroesse;
+                    var soll = ((int)Math.Round(groesseMittel.Breite * 0.75), (int)Math.Round(groesseMittel.Hoehe * 0.75));
+                    Pruefe("Waerme maessig: Mittel mit 75 %", !flaeche.AufloesungDa || (Math.Abs(warm.Breite - soll.Item1) <= 1 && Math.Abs(warm.Hoehe - soll.Item2) <= 1),
+                        string.Create(inv, $"Bild {warm.Breite} x {warm.Hoehe}, soll {soll.Item1} x {soll.Item2}; {flaeche.Anpassung.Text()}"));
+                    Zustand.Aendere(w => Lastanpassung.Wert(w, false));
+                    seite.GrafikAnwenden();
+                    flaeche.Anpassung.Waerme(1e9, Lastanpassung.WaermeAufloesung);
+                    await flaeche.NaechstesBildAsync();
+                    await flaeche.NaechstesBildAsync();
+                    Pruefe("Gegenprobe Schalter aus: 100 %", flaeche.LetzteBildgroesse == groesseMittel,
+                        string.Create(inv, $"Bild {flaeche.LetzteBildgroesse.Breite} x {flaeche.LetzteBildgroesse.Hoehe}; {flaeche.Anpassung.Text()}"));
+                }
+                finally
+                {
+                    Zustand.Aendere(w => w.Remove(Lastanpassung.Schluessel));
+                    StadtFlaeche.AnpassungGesperrt = true;
+                    seite.GrafikAnwenden();
+                    await flaeche.NaechstesBildAsync();
+                }
+            }
+
             // erster Start: ohne Merker waehlt das Programm einmal nach dem Geraet und merkt es
             Zustand.Aendere(w => w.Remove(Grafikstufen.Schluessel));
             var erste = seite.GrafikErsterStart();

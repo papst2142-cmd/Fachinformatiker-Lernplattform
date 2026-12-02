@@ -82,7 +82,10 @@ public static class HardwareDienst
         var bilder = Grafikstufen.Aktuell(werte).BilderHoechstens;
         return "Grafikstufe " + (stufe is { } st ? Grafikstufen.Name(st) : "noch nicht gewählt") + Herkunft(werte)
             + " · Bilder je Sekunde " + (bilder > 0 ? "höchstens " + bilder.ToString(CultureInfo.InvariantCulture) : "so oft wie der Bildschirm")
-            + " · Vollbild " + (VollbildWahl.Lesen(werte) ? "an" : "aus");
+            + " · Vollbild " + (VollbildWahl.Lesen(werte) ? "an" : "aus")
+            // Welle G1 A 1.43.0: Anpassung an Waerme und Last mit den letzten Wechseln (belegt im Bericht, dass sie wirkt)
+            + " · " + (Lernplattform.Spiel.StadtFlaeche.AnpassungImSpiel is { An: true } a ? a.Text()
+                : Lastanpassung.Lesen(werte) ? "Anpassung an Wärme und Last: an (Stadt noch nicht betreten)" : "Anpassung an Wärme und Last: aus");
     }
 
     /// <summary>

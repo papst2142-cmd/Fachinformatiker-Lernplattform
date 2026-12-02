@@ -277,6 +277,30 @@ public static class Grafikstufen
         ("TB311", Grafikstufe.Niedrig, "Lenovo Tab"),
     ];
 
+    /// <summary>Merker in einstellungen.json: die Geraeteliste wurde auf diesem Geraet angewandt (fehlt = noch nicht).</summary>
+    public const string SchluesselListe = "grafik_liste";
+
+    /// <summary>
+    /// Welle G1 A 1.43.0 (Weisung P12-566, Nico 3a): einmal nach dem Update. Hat das Programm die Stufe selbst gewaehlt (Merker
+    /// „automatisch“) und steht das Geraet in der <see cref="Geraeteliste"/>, bekommt es die Stufe der Liste (auch wenn die
+    /// Pruefung 60 Bilder es auf „Eigene“ mit 30 gesetzt hatte); eine selbst gewaehlte Stufe bleibt immer. Danach nie wieder
+    /// (Merker <see cref="SchluesselListe"/>). Nur ueber <c>Einstellungen.Aendern</c>. Rueckgabe: true, wenn sich die Stufe aenderte.
+    /// </summary>
+    public static bool NachListe(JsonObject werte, Geraet g)
+    {
+        if (werte[SchluesselListe] is not null)
+        {
+            return false;
+        }
+        werte[SchluesselListe] = 1;
+        if (!Automatisch(werte) || AusListe(g) is not { } e || (Lesen(werte) == e.Stufe))
+        {
+            return false;
+        }
+        werte[Schluessel] = Name(e.Stufe);
+        return true;
+    }
+
     /// <summary>Eintrag der <see cref="Geraeteliste"/> fuer dieses Modell (nur Handy/Tablet), sonst null.</summary>
     public static (string ModellAnfang, Grafikstufe Stufe, string Name)? AusListe(Geraet g)
     {

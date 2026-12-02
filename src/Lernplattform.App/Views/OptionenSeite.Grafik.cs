@@ -24,6 +24,7 @@ public sealed partial class OptionenSeite
     private Grid? _belastungTabelle;
     private TextBlock? _belastungLeer;
     private ToggleSwitch? _grafikAnzeige;
+    private ToggleSwitch? _grafikAnpassen;
     private readonly List<(ComboBox Feld, Action Setzen)> _grafikEinzeln = [];
 
     /// <summary>Start-Test: Wahlknoepfe der Stufen (Reihenfolge Niedrig, Mittel, Hoch, Eigene).</summary>
@@ -31,6 +32,9 @@ public sealed partial class OptionenSeite
 
     /// <summary>Start-Test: Schalter der Leistungsanzeige in der Karte.</summary>
     internal ToggleSwitch? GrafikAnzeigeSchalter => _grafikAnzeige;
+
+    /// <summary>Start-Test: Schalter „Bei Wärme oder Last automatisch anpassen“ (Welle G1 A 1.43.0).</summary>
+    internal ToggleSwitch? GrafikAnpassenSchalter => _grafikAnpassen;
 
     /// <summary>Start-Test: Bereich der Einzelwerte von „Eigene“.</summary>
     internal StackPanel? GrafikEigene => _grafikEigene;
@@ -95,6 +99,31 @@ public sealed partial class OptionenSeite
         EinzelWahl(GrafikTexte.AufloesungTitel, Grafikstufen.AufloesungWahl, GrafikTexte.AufloesungName, w => w.Aufloesung, (w, v) => w with { Aufloesung = v });
         EinzelWahl(GrafikTexte.BilderTitel, Grafikstufen.BilderWahl, GrafikTexte.BilderName, w => w.BilderHoechstens, (w, v) => w with { BilderHoechstens = v });
         panel.Children.Add(_grafikEigene);
+
+        // Welle G1 A 1.43.0 (Weisung P12-566, Nico 1a 2a, Entwurf P12-345 woertlich): Anpassung an Waerme und Last, Vorgabe an
+        panel.Children.Add(new LernText(GrafikTexte.AnpassenHilfe, "Klein", FontWeight.Normal, "Pinsel.muted") { Margin = new Thickness(0, 8, 0, 0) });
+        var anpassen = new ToggleSwitch
+        {
+            Content = Schrift.Text(GrafikTexte.AnpassenSchalter),
+            IsChecked = Lastanpassung.Lesen(Zustand.Werte),
+            OnContent = null,
+            OffContent = null,
+        };
+        Avalonia.Automation.AutomationProperties.SetName(anpassen, GrafikTexte.AnpassenSchalter);
+        anpassen.IsCheckedChanged += (_, _) =>
+        {
+            if (_setzen)
+            {
+                return;
+            }
+            var an = anpassen.IsChecked == true;
+            if (!Ergebnis(Zustand.Aendere(w => Lastanpassung.Wert(w, an))))
+            {
+                GrafikNeu();
+            }
+        };
+        _grafikAnpassen = anpassen;
+        panel.Children.Add(anpassen);
 
         var belastungTitel = Abschnitt(GrafikTexte.BelastungTitel);
         belastungTitel.Margin = new Thickness(0, 8, 0, 0);
@@ -196,6 +225,10 @@ public sealed partial class OptionenSeite
         if (_grafikAnzeige is not null)
         {
             _grafikAnzeige.IsChecked = Leistungsanzeige.Lesen(Zustand.Werte);
+        }
+        if (_grafikAnpassen is not null)
+        {
+            _grafikAnpassen.IsChecked = Lastanpassung.Lesen(Zustand.Werte);
         }
         _setzen = false;
         BelastungNeu();

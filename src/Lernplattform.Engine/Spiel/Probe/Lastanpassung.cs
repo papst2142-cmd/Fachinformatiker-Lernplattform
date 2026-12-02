@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 
 namespace Lernplattform.Core.Spiel.Probe;
 
@@ -65,8 +66,31 @@ public sealed class Lastanpassung
     private bool _waermeBilder;
     private readonly List<string> _wechsel = [];
 
+    /// <summary>Merker in einstellungen.json: false = Schalter „Bei Wärme oder Last automatisch anpassen“ aus (fehlt = an, Nico 2a).</summary>
+    public const string Schluessel = "grafik_anpassen";
+
+    /// <summary>Schalter aus dem Merker (fehlt oder unbekannt = an).</summary>
+    public static bool Lesen(JsonObject werte) => werte[Schluessel] is not JsonValue v || !v.TryGetValue<bool>(out var b) || b;
+
+    /// <summary>Merker setzen (nur ueber <c>Einstellungen.Aendern</c> aufrufen).</summary>
+    public static void Wert(JsonObject werte, bool an) => werte[Schluessel] = an;
+
+    private bool _an = true;
+
     /// <summary>Anpassung an (Schalter in den Optionen); aus = immer die Werte der Stufe, alles zurueckgesetzt.</summary>
-    public bool An { get; set; } = true;
+    public bool An
+    {
+        get => _an;
+        set
+        {
+            if (_an == value)
+            {
+                return;
+            }
+            _an = value;
+            Zuruecksetzen();
+        }
+    }
 
     /// <summary>Wegen Last gerade 75 %.</summary>
     public bool Last => An && _last;

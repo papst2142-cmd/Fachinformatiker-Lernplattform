@@ -29,6 +29,12 @@ public static class Systemwerte
     public static double Bildwiederholrate { get; set; }
 
     /// <summary>
+    /// Welle G1 A 1.43.0 (Weisung P12-566, Nico 1a): Waermestatus des Geraets (Android <c>PowerManager.CurrentThermalStatus</c>,
+    /// 0 bis 6, -1 = nicht verfuegbar), von der Plattform gesetzt; null = keiner (PC). Die Stadt liest ihn hoechstens einmal je Sekunde.
+    /// </summary>
+    public static Func<int>? Waerme { get; set; }
+
+    /// <summary>
     /// Patch A 1.20.2 (Weisung P12-451 Punkt 2): Takt-Rueckruf des Systems (Android: Choreographer, im Oberflaechen-Faden), mit dem
     /// Zeitpunkt des Takts als Zeitstempel von <see cref="System.Diagnostics.Stopwatch.GetTimestamp"/>. Am PC kommt keiner.
     /// </summary>

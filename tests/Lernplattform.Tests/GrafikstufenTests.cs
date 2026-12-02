@@ -184,6 +184,40 @@ public sealed class GrafikstufenTests
         Assert.Equal(Grafikstufe.Niedrig, Grafikstufen.Lesen(werte));
     }
 
+    /// <summary>Welle G1 A 1.43.0 (Nico 3a): einmal nach dem Update nach der Liste, nur bei automatisch gewaehlter Stufe.</summary>
+    [Fact]
+    public void NachListe_EinmalNurAutomatisch()
+    {
+        var s24 = new Grafikstufen.Geraet(false, 12 * Gb, 8, "Adreno (TM) 750", "SM-S928B");
+        // automatisch Mittel (Stand vor A 1.43.0) -> Hoch, danach nie wieder
+        var werte = new System.Text.Json.Nodes.JsonObject();
+        Grafikstufen.AutoWert(werte, Grafikstufe.Mittel);
+        Assert.True(Grafikstufen.NachListe(werte, s24));
+        Assert.Equal(Grafikstufe.Hoch, Grafikstufen.Lesen(werte));
+        Assert.True(Grafikstufen.Automatisch(werte));
+        Grafikstufen.AutoWert(werte, Grafikstufe.Mittel);
+        Assert.False(Grafikstufen.NachListe(werte, s24));
+        Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Lesen(werte));
+        // Tab 12 Pro: die Pruefung hatte „Eigene“ mit 30 gesetzt -> Mittel (60 bei 60 Hz)
+        var tab = new Grafikstufen.Geraet(false, 8 * Gb, 8, "Mali-G720", "ATSPWI");
+        werte = new System.Text.Json.Nodes.JsonObject();
+        Grafikstufen.AutoWert(werte, Grafikstufe.Mittel);
+        Assert.True(Grafikstufen.NachPruefung(werte, new Bildpruefung.Ergebnis(30, 25, 30, 60, 120, 0.5)));
+        Assert.Equal(Grafikstufe.Eigene, Grafikstufen.Lesen(werte));
+        Assert.True(Grafikstufen.NachListe(werte, tab));
+        Assert.Equal(Grafikstufen.Mittel, Grafikstufen.Aktuell(werte));
+        // Gegenprobe: selbst gewaehlte Stufe bleibt, Geraet ausserhalb der Liste bleibt
+        werte = new System.Text.Json.Nodes.JsonObject();
+        Grafikstufen.Wert(werte, Grafikstufe.Niedrig);
+        Assert.False(Grafikstufen.NachListe(werte, s24));
+        Assert.Equal(Grafikstufe.Niedrig, Grafikstufen.Lesen(werte));
+        werte = new System.Text.Json.Nodes.JsonObject();
+        Grafikstufen.AutoWert(werte, Grafikstufe.Mittel);
+        Assert.False(Grafikstufen.NachListe(werte, s24 with { Modell = "Pixel 8" }));
+        Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Lesen(werte));
+        Assert.NotNull(werte[Grafikstufen.SchluesselListe]);
+    }
+
     [Fact]
     public void Belastung_MitteltUeberFuenfSekunden_UndNichtsGeschaetzt()
     {
