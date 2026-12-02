@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.44.0
+Die 3D-Stadt ist intern neu geordnet: jedes Bild wird erst ganz berechnet und danach in einem eigenen Schritt gezeichnet. Das ist die Grundlage dafür, dass das Bild später weiterläuft, während ein Tipp rechnet.
+
+- Figur, Kamera, Autos, Busse, Zug, Licht und Personen werden für jedes Bild zuerst fertig berechnet. Erst danach zeichnet ein eigener Teil das Bild, und nur er spricht mit der Grafikkarte.
+- Die Bilder sind genau gleich wie vorher, Bildpunkt für Bildpunkt, bei Tag und Nacht, draußen und drinnen.
+- Am Aussehen und an der Bedienung ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.43.0
 Die Stadt läuft auf warmen oder ausgelasteten Geräten gleichmäßiger, und jedes Gerät bekommt eine passende Grafikstufe.
 

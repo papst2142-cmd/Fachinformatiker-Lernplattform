@@ -26,30 +26,6 @@ public sealed partial class StadtFlaeche
     /// <summary>Lagen der Wagen im letzten Bild (nur Tests und Start-Test: liegen sie auf dem Gleis?); leer = kein Zug.</summary>
     public IReadOnlyList<Matrix4x4> LetzteZugLagen { get; private set; } = [];
 
-    private void ZugZeichnen(GlInterface gl, StadtSpiel spiel, Matrix4x4 sichtProj)
-    {
-        LetzteZugAufrufe = 0;
-        LetzteZugDreiecke = 0;
-        var szene = spiel.Szene;
-        if (szene.Zug is not { } bahn || spiel.ZugVorne is not { } vorne)
-        {
-            LetzteZugLagen = [];
-            return;
-        }
-        if (!ReferenceEquals(_zugSzene, szene) || _zugNetz is null)
-        {
-            _zugNetz?.Freigeben(gl);
-            _zugNetz = GlNetz.LadenMitNummern(gl, szene.ZugNetze());
-            _zugSzene = szene;
-        }
-        bahn.Lagen(szene, vorne, _zugLagen);
-        LetzteZugLagen = [.. _zugLagen.AsSpan(0, bahn.Wagen.Count)];
-        var aufrufe = _aufrufe;
-        ZeichnenAutos(gl, _zugNetz, bahn.Wagen.Count, sichtProj, _zugLagen);
-        LetzteZugAufrufe = _aufrufe - aufrufe;
-        LetzteZugDreiecke = _zugNetz.Anzahl / 3;
-    }
-
     private void ZugFrei(GlInterface? gl)
     {
         if (gl is not null)
