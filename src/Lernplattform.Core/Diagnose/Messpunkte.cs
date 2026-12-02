@@ -68,7 +68,7 @@ public static class Messpunkte
         public double ErstesBild { get; init; }
         public double? GroesstesStueckMs { get; init; }
         public double? GroesstesStueckAb { get; init; }
-        public string? Android { get; init; }
+        public string? Systemwerte { get; init; }
     }
 
     /// <summary>
@@ -91,9 +91,9 @@ public static class Messpunkte
             .Append(", Vorladen ").Append(W(z.VorladenBeginn)).Append(" bis ").Append(W(z.VorladenFertig))
             .Append(", erstes Stadt-Bild ").Append(W(z.ErstesBild))
             .Append("; groesstes Stueck im Oberflaechen-Faden ").Append(W(z.GroesstesStueckMs)).Append(" ms ab ").Append(W(z.GroesstesStueckAb));
-        if (z.Android is { Length: > 0 } android)
+        if (z.Systemwerte is { Length: > 0 } werte)
         {
-            text.Append("; ").Append(android);
+            text.Append("; ").Append(werte);
         }
         return text.ToString();
     }

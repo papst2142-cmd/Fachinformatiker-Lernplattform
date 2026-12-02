@@ -937,7 +937,7 @@ public sealed partial class SpielSeite : Grid
             ErstesBild = ErstesBildMs ?? Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds,
             GroesstesStueckMs = Waechter.GroesstesMs > 0 ? Waechter.GroesstesMs : null,
             GroesstesStueckAb = AbGebaut(Waechter.GroesstesAb),
-            Android = Systemwerte.Seit?.Invoke(_gebaut),
+            Systemwerte = Systemwerte.Seit?.Invoke(_gebaut),
         };
     }
 

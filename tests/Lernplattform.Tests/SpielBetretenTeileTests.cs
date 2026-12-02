@@ -35,7 +35,7 @@ public class SpielBetretenTeileTests
             + "Spielstand geladen 900, Tafel gebaut 930, Einsetzen 930 bis 970, Tafel gezeigt 990, erste Anordnung 1010, Vorladen 970 bis 1300, "
             + "erstes Stadt-Bild 1320; groesstes Stueck im Oberflaechen-Faden 45 ms ab 950",
             Messpunkte.BetretenTeile(Voll));
-        Assert.EndsWith("; ausgelassene Takte 3 seit 1320 ms", Messpunkte.BetretenTeile(Voll with { Android = "ausgelassene Takte 3 seit 1320 ms" }), StringComparison.Ordinal);
+        Assert.EndsWith("; ausgelassene Takte 3 seit 1320 ms", Messpunkte.BetretenTeile(Voll with { Systemwerte = "ausgelassene Takte 3 seit 1320 ms" }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -48,8 +48,8 @@ public class SpielBetretenTeileTests
             Messpunkte.BetretenTeile(new() { ErstesBild = 5969 }));
         Assert.Contains("erstes Stadt-Bild ?", Messpunkte.BetretenTeile(Voll with { ErstesBild = double.NaN }), StringComparison.Ordinal);
         Assert.Contains("am Fenster ?", Messpunkte.BetretenTeile(Voll with { AmFenster = -1 }), StringComparison.Ordinal);
-        Assert.DoesNotContain(";  ", Messpunkte.BetretenTeile(Voll with { Android = "" }), StringComparison.Ordinal);
-        Assert.Equal(Messpunkte.BetretenTeile(Voll), Messpunkte.BetretenTeile(Voll with { Android = "" }));
+        Assert.DoesNotContain(";  ", Messpunkte.BetretenTeile(Voll with { Systemwerte = "" }), StringComparison.Ordinal);
+        Assert.Equal(Messpunkte.BetretenTeile(Voll), Messpunkte.BetretenTeile(Voll with { Systemwerte = "" }));
     }
 
     private static string Quelle(params string[] teile)
