@@ -42,16 +42,17 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private void LieferpaketZeichnen(GlInterface gl, Matrix4x4 sichtProj)
     {
-        var zahl = _spiel!.PaketeVorDerTuer;
+        // Welle Grafik G2b: Zahl und Lage aus der Lage (vorn gerechnet)
+        var zahl = _lage.LieferZahl;
         LieferpaketZahl = zahl;
-        if (zahl <= 0 || Lieferpaket.Lage(_spiel.Szene, _spiel.Stadt) is not { } lage)
+        if (zahl <= 0 || _lage.LieferLage is not { } lage)
         {
             return;
         }
         if (_lieferpaket is null || _lieferpaketZahl != zahl)
         {
             _lieferpaket?.Freigeben(gl);
-            _lieferpaket = GlNetz.Laden(gl, Lieferpaket.Bauen(_spiel.Grafik, zahl));
+            _lieferpaket = GlNetz.Laden(gl, Lieferpaket.Bauen(_lage.SpielGrafik, zahl));
             _lieferpaketZahl = zahl;
         }
         Zeichnen(gl, _lieferpaket, Lieferpaket.Welt(lage.Mitte, lage.Aussen), sichtProj);
@@ -475,16 +476,19 @@ public sealed partial class StadtFlaeche
 
     /// <summary>Teilzeiten des Bildes in <see cref="Zeiten"/> eintragen (Speicherbereinigung und Speicher seit dem letzten Bild).</summary>
     private void Messen(double start, double abstandMs, double nachLaden, double nachLogik, double verdecktSek, double nachZeichnen, long bytesBeginn,
-        bool ruhte, long startStempel)
+        bool ruhte, long startStempel, long bytesStrang = 0)
     {
         var ende = _uhr.Elapsed.TotalSeconds;
         Span<int> gc = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
+        // Welle Grafik G2b: was der Zeichen-Strang fuer dieses Bild angelegt hat, zaehlt mit (sonst sahe der Speicher kleiner aus)
         var bytes = GC.GetAllocatedBytesForCurrentThread();
+        _bytesStrangSumme += bytesStrang;
+        bytes += _bytesStrangSumme;
         var teile = _spiel?.TeileMessen() ?? default;
         var bild = new BildZeiten.Bild(start, abstandMs, (nachLogik - nachLaden) * 1000, ((nachLaden - start) + verdecktSek) * 1000,
             (nachZeichnen - nachLogik - verdecktSek) * 1000, (ende - nachZeichnen) * 1000,
             gc[0] - _gcVorher[0], gc[1] - _gcVorher[1], gc[2] - _gcVorher[2], bytes - _bytesVorher, _spiel?.ImInnenraum ?? false,
-            _endeVorher < 0 ? 0 : (start - _endeVorher) * 1000, _layouts, _layoutMs, _auftraegeMs + (_spiel?.AktionenMessen() ?? 0), bytes - bytesBeginn,
+            _endeVorher < 0 ? 0 : (start - _endeVorher) * 1000, _layouts, _layoutMs, _auftraegeMs + (_spiel?.AktionenMessen() ?? 0), bytes - _bytesStrangSumme + bytesStrang - bytesBeginn,
             teile.WegMs, teile.EreignisMs, RuheMs: _endeVorher < 0 ? 0 : Ruhe(ruhte, startStempel),
             Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens, GpuMhz: GpuTakt.Jetzt(ende), LesenMs: teile.LesenMs, UhrMs: _uhrMs);
         _uhrMs = -1;
@@ -495,7 +499,7 @@ public sealed partial class StadtFlaeche
             bild = bild with { System = Systemwerte.Seit?.Invoke(_endeVorherStempel), Eingabe = Eingabe(startStempel), Takt = TaktText(), Zusatz = ZusatzText() };
         }
         // Patch A 1.20.4 (Weisung P12-457 Punkt 1): Pruefung 60 FPS (nur mit Takt-Rueckruf, also am Handy)
-        Pruefung?.Bild(start, abstandMs, _gw.BilderHoechstens, MitTakt ? Systemwerte.Bildwiederholrate : 0);
+        Pruefung?.Bild(start, abstandMs, _gw.BilderHoechstens, MitTakt ? TaktHertz : 0);
         _anforderungStempel = 0;
         (_hochZahlVorher, _hochBytesVorher) = (GlNetz.HochgeladenZahl, GlNetz.HochgeladenBytes);
         var aufnehmen = _bytesVorher >= 0;

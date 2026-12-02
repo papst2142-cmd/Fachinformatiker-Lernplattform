@@ -247,8 +247,9 @@ public sealed partial class StadtFlaeche
         _bildFbAktiv = false;
         // Welle A 0.92.0 (Weisung P12-301 Punkt 5): in der Ich-Sicht liegt die nahe Ebene sehr nah; hat das Bild nur 16 Bit Tiefe
         // (Handy), zeichnet die Flaeche in den eigenen Bildspeicher mit 24 Bit (sonst flimmern ferne Flaechen)
-        var ichTiefe = IchTiefeNoetig;
-        if ((prozent >= 100 && !ichTiefe) || !AufloesungDa || _spiel is null)
+        // Welle Grafik G2b: beides vorn in der Lage gerechnet (der Zeichen-Strang liest weder Spiel noch Kamera)
+        var ichTiefe = _lage.IchTiefe;
+        if ((prozent >= 100 && !ichTiefe) || !AufloesungDa || !_lage.MitSpiel)
         {
             LetzteBildgroesse = (breite, hoehe);
             return (breite, hoehe);
@@ -376,7 +377,8 @@ public sealed partial class StadtFlaeche
 
     private unsafe void ZeitabfrageBeginnen()
     {
-        if (!ZeitabfrageDa)
+        // Welle Grafik G2b: Zwischenbilder messen die Grafikkarte nicht (sie gehoeren zu keinem Bild der Bildzeiten)
+        if (!ZeitabfrageDa || _imZwischenbild)
         {
             return;
         }
@@ -491,7 +493,7 @@ public sealed partial class StadtFlaeche
         if (MitTakt)
         {
             // Patch A 1.20.2 (Weisung P12-451 Punkt 1/2): ganze Takte des Bildschirms zaehlen (Takt-Rueckruf), nicht Zeit
-            _taktzaehler.Setzen(bilder, Systemwerte.Bildwiederholrate);
+            _taktzaehler.Setzen(bilder, TaktHertz);
             if (_taktzaehler.Anfordern(Sekunden(Stopwatch.GetTimestamp())))
             {
                 AnforderungMerken();
@@ -528,8 +530,11 @@ public sealed partial class StadtFlaeche
     /// <summary>Nur Gegenprobe (Patch A 1.20.2): Bildbremse und Zeitschritt wie A 1.20.1 (Zeit statt Takte), auch mit Takt-Rueckruf.</summary>
     public static bool TaktAltFuerTests { get => TaktAlt.Value; set => TaktAlt.Value = value; }
 
-    /// <summary>Patch A 1.20.2: Bildbremse und Zeitschritt zaehlen Takte (nur mit Takt-Rueckruf der Plattform, also am Handy).</summary>
-    private bool MitTakt => !TaktAlt.Value && !BildtaktAlt.Value && _taktAn && Systemwerte.TaktDa && Systemwerte.Bildwiederholrate > 0;
+    /// <summary>
+    /// Patch A 1.20.2: Bildbremse und Zeitschritt zaehlen Takte (mit Takt-Rueckruf der Plattform, also am Handy). Welle Grafik G2b:
+    /// am PC mit Bremse auch, wenn der gemessene Takt gleichmaessig ist (<see cref="PcTaktGilt"/>).
+    /// </summary>
+    private bool MitTakt => !TaktAlt.Value && !BildtaktAlt.Value && _taktAn && (SystemTakt || PcTaktGilt);
 
     private readonly Taktzaehler _taktzaehler = new();
     private bool _taktAn;
@@ -558,6 +563,7 @@ public sealed partial class StadtFlaeche
         else
         {
             Systemwerte.Takt -= AmTakt;
+            _pcTaktWeiter = false;
             FingerZielAbmelden();
         }
     }

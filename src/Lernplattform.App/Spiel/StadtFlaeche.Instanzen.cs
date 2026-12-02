@@ -239,7 +239,7 @@ public sealed partial class StadtFlaeche
                 {
                     gl.UseProgram(_instanzProgramm);
                     gl.UniformMatrix4fv(_instanzOrtSichtProj, 1, false, &sichtProj);
-                    gl.Uniform1f(_instanzOrtHell, (IstDunkel() ? 0.72f : 1f) * licht.Hell);
+                    gl.Uniform1f(_instanzOrtHell, (_bildDunkel ? 0.72f : 1f) * licht.Hell);
                     LichtSetzen(gl, _instanzLichtOrte, licht, auge);
                     DunstSetzen(gl, _instanzDunstOrte);
                     gl.Uniform1f(_instanzOrtDurch, 0f);

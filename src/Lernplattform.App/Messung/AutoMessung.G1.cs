@@ -100,6 +100,8 @@ public static partial class AutoMessung
                     await Task.Delay(2000);
                     var bremseBilder = flaeche.BilderGesamt - bremseVorher;
                     var bremseSek = bremseUhr.Elapsed.TotalSeconds;
+                    // Welle Grafik G2b: wonach die Bremse zaehlt (am PC der gemessene Takt, wenn er gleichmaessig ist)
+                    Messwerte.Notiere(string.Create(inv, $"Spiel: Bildbremse Niedrig zaehlt: {flaeche.PcTaktText}, {bremseBilder / Math.Max(0.001, bremseSek):0.0} Bilder je Sekunde"));
                     flaeche.Dauerlauf = false;
                     Pruefe("Niedrig hoechstens 30 Bilder je Sekunde",
                         bremseBilder > 0 && bremseBilder <= (int)Math.Floor(bremseSek * Grafikstufen.BilderNiedrig) + 1,

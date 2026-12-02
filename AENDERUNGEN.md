@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.45.0
+Die 3D-Stadt wird jetzt in einem eigenen Arbeitsstrang gezeichnet. Rechnet ein Tipp oder ein Fenster kurz länger, läuft das Bild trotzdem weiter.
+
+- Das Zeichnen der Stadt läuft neben der Bedienung statt in ihr. Dadurch bleiben Knöpfe und Fenster flüssig, und die Bedienung muss nicht auf das Bild warten.
+- Hängt die Bedienung kurz, zum Beispiel bei einem langen Tipp, fahren Autos und Busse weiter, Licht und Tageszeit laufen weiter, und die Kamera folgt weiter. Die Spielfigur wartet, bis der Tipp fertig ist.
+- Gibt es beim Zeichnen im eigenen Strang einen Fehler, schaltet das Programm von selbst auf den bisherigen Weg zurück und zeichnet weiter.
+- Mit der Bildbremse (Grafik „Niedrig“, höchstens 30 Bilder je Sekunde) zählt das Spiel am PC jetzt die Takte des Bildschirms, wenn sie gleichmäßig kommen. Die Bilder kommen dann in gleichen Abständen.
+- Beim Gehen durch die Stadt legt das Spiel je Bild weniger neuen Speicher an.
+- Die Bilder sehen genau gleich aus wie vorher. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.44.0
 Die 3D-Stadt ist intern neu geordnet: jedes Bild wird erst ganz berechnet und danach in einem eigenen Schritt gezeichnet. Das ist die Grundlage dafür, dass das Bild später weiterläuft, während ein Tipp rechnet.
 

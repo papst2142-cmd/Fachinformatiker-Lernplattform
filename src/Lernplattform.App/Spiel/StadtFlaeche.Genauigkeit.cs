@@ -20,6 +20,9 @@ public sealed partial class StadtFlaeche
 
     private bool _genauigkeitGemeldet;
 
+    // Welle Grafik G2b: gelesen im Zeichnen (Zeichen-Strang), in den Kopf geschrieben nur auf der Oberflaeche (BildNachher)
+    private volatile bool _genauigkeitNeu;
+
     /// <summary>Die Zeilen, die beim ersten Bild in den Kopf von spiel_bilder.log kamen (leer davor; Start-Test).</summary>
     public string GenauigkeitZeilen { get; private set; } = "";
 
@@ -100,6 +103,17 @@ public sealed partial class StadtFlaeche
             }
         }
         GenauigkeitZeilen = string.Join("\n", zeilen);
+        _genauigkeitNeu = true;
+    }
+
+    /// <summary>Welle Grafik G2b: die gelesenen Zeilen auf der Oberflaeche in den Kopf von spiel_bilder.log schreiben.</summary>
+    private void GenauigkeitInDenKopf()
+    {
+        if (!_genauigkeitNeu)
+        {
+            return;
+        }
+        _genauigkeitNeu = false;
         Zeiten.Kopf = Zeiten.Kopf.Length > 0 ? Zeiten.Kopf + "\n" + GenauigkeitZeilen : GenauigkeitZeilen;
     }
 }

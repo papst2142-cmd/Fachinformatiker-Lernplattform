@@ -67,9 +67,15 @@ public class ZeichenSchichtTests
         }
         var reihe = new[] { Stelle("SpielLageRechnen("), Stelle("KameraRechnen("), Stelle("DarstellungRechnen("), Stelle("BildZeichnen(") };
         Assert.Equal(reihe.Order(), reihe);
-        // zwischen Rechnen und Bild nur die Uebergabe des GL-Zugangs an die Schicht
-        Assert.Equal(["gl"], Regex.Matches(teil, @"\bgl\b").Select(m => m.Value).ToList());
-        Assert.Contains("_glSchicht.Gl = gl;", teil, StringComparison.Ordinal);
+        // Welle Grafik G2b: Rechnen (vorn, Oberflaeche) endet vor dem Zeichnen (hinten, Zeichen-Strang); im Rechnen kein GL
+        var hinten = Stelle("private void BildHinten(GlInterface gl, int fb)");
+        Assert.True(Stelle("DarstellungRechnen(") < hinten && hinten < Stelle("BildZeichnen("));
+        Assert.Empty(Regex.Matches(teil[..hinten], @"\bgl\b"));
+        // zwischen Rechnen und Bild nur die Abfrage der Genauigkeit (erstes Bild) und die Uebergabe des GL-Zugangs an die Schicht
+        var vorBild = teil[(hinten + "private void BildHinten(GlInterface gl, int fb)".Length)..Stelle("BildZeichnen(")];
+        Assert.Equal(["gl", "gl"], Regex.Matches(vorBild, @"\bgl\b").Select(m => m.Value).ToList());
+        Assert.Contains("GenauigkeitMelden(gl, fb);", vorBild, StringComparison.Ordinal);
+        Assert.Contains("_glSchicht.Gl = gl;", vorBild, StringComparison.Ordinal);
     }
 
     [Fact]
