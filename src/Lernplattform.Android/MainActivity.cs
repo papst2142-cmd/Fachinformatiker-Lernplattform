@@ -233,6 +233,8 @@ public class MainActivity : AvaloniaMainActivity
             return -1;
         }
         _messung = new Systemmessung(Waerme, hertz);
+        // Welle G1 A 1.43.0 (Weisung P12-566, Nico 1a): Waermestatus fuer die Anpassung der Stadt
+        Lernplattform.Spiel.Systemwerte.Waerme = Waerme;
         // Patch A 1.20.1 (Weisung P12-449): Bildbremse und Zeitschritt im Takt der Anzeige
         Lernplattform.Spiel.Systemwerte.Bildwiederholrate = hertz;
         var messung = _messung;

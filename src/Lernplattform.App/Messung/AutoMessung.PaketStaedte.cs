@@ -116,6 +116,8 @@ public static partial class AutoMessung
             // W2-1: mit dem Zug in die Paket-Stadt (Eingabetaste)
             var zeilen = spiel.Ablauf.Stand.Verlauf.Count;
             var vorZug = sitzung.Spiel;
+            // Welle G1 A 1.43.0 (V5 nur messen): Speicher vor der Fahrt, in der zweiten Stadt und zurueck in Stadt 1 (nur Zahlen)
+            var speicherStadt1 = SpeicherV5();
             if (zugKnopf is not null)
             {
                 await BedienenAsync(ansicht, zugKnopf, "Eingabetaste");
@@ -135,6 +137,7 @@ public static partial class AutoMessung
                     $"Ebene {szene.Ebene}, Figur im Zug {szene.ImZug}, Ende {szene.Ende}");
             }
             await ansicht.BildFertigAsync();
+            var speicherDort = SpeicherV5();
             var dort = sitzung.Spiel;
             var letzte = dort.Ablauf.Stand.Verlauf[^1];
             Pruefe("Zugfahrt", dort.Stadt.Kennung == ZugPaket && ReferenceEquals(seite.Spiel, dort) && dort.Jetzt.Ort == Stadt.Bahnhof
@@ -227,6 +230,9 @@ public static partial class AutoMessung
             }
             await ZugszeneAbwartenAsync(ansicht, seite, sitzung, vorZurueck);
             await ansicht.BildFertigAsync();
+            var speicherHeim = SpeicherV5();
+            Messwerte.Notiere(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"Paket-Staedte: Speicher V5 (verwaltet / Arbeitsspeicher): Stadt 1 {speicherStadt1.Verwaltet} / {speicherStadt1.Prozess} MB, zweite Stadt {speicherDort.Verwaltet} / {speicherDort.Prozess} MB, zurueck in Stadt 1 {speicherHeim.Verwaltet} / {speicherHeim.Prozess} MB"));
             var heim = sitzung.Spiel;
             Pruefe("Zurueck in Stadt 1", heim.Stadt.Kennung is null && heim.Jetzt.Ort == Stadt.Bahnhof && !heim.InAndererStadt && PaketDienst.Verwaltung.EntfernenGesperrt(ZugPaket) is null,
                 "Stadt " + (heim.Stadt.Kennung ?? "Stadt 1") + ", Ort " + heim.Jetzt.Ort);
@@ -297,6 +303,14 @@ public static partial class AutoMessung
             seite.Flaeche.BildGezeichnet -= Bild;
         }
         return (ebene, fahrtNach, imZug, ankunft, !ReferenceEquals(sitzung.Spiel, vorher) && !sitzung.Spiel.ZugszeneAktiv, bildMs);
+    }
+
+    /// <summary>Welle G1 A 1.43.0 (V5 nur messen): verwalteter Speicher nach voller Bereinigung und Arbeitsspeicher des Prozesses in MB.</summary>
+    private static (long Verwaltet, long Prozess) SpeicherV5()
+    {
+        var verwaltet = GC.GetTotalMemory(true) / 1048576;
+        using var p = System.Diagnostics.Process.GetCurrentProcess();
+        return (verwaltet, p.WorkingSet64 / 1048576);
     }
 
     private static async Task WartenBisAsync(MainView ansicht, Func<bool> fertig)

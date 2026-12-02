@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.43.0
+Die Stadt läuft auf warmen oder ausgelasteten Geräten gleichmäßiger, und jedes Gerät bekommt eine passende Grafikstufe.
+
+- Wird das Gerät heiß oder schafft es die Bilder nicht mehr, zeichnet das Spiel die Stadt für eine Weile mit 75 % Auflösung, bei großer Hitze auch mit höchstens 30 Bildern je Sekunde. Danach gilt wieder die gewählte Stufe. Knöpfe und Schrift bleiben immer scharf.
+- In den Optionen unter Grafik gibt es dafür den Schalter „Bei Wärme oder Last automatisch anpassen“. Er ist am Anfang eingeschaltet.
+- Einige bekannte Geräte bekommen beim ersten Start eine feste Grafikstufe: Galaxy S24 Ultra Hoch, Tab 12 Pro Mittel, Galaxy Tab A8, Galaxy Tab A9+ und Lenovo Tab Niedrig. Hat das Programm die Stufe bisher selbst gewählt, stellt es sie nach dem Update einmal nach dieser Liste neu ein. Eine selbst gewählte Stufe bleibt immer.
+- Der Verkehr und das Nachladen der Stadt legen je Bild weniger neuen Speicher an. Das Programm muss dadurch seltener aufräumen.
+- Der Problembericht nennt, ob die Grafikstufe automatisch gewählt wurde, wie viele Bilder im Takt kamen und wann die Anpassung an Wärme oder Last umgeschaltet hat.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.42.0
 Das Spiel kommt schneller ins Bild: beim Betreten arbeitet das Laden auf mehreren Kernen gleichzeitig, und der Bildschirm wird dabei seltener angehalten.
 

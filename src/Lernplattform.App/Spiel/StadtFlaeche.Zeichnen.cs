@@ -54,6 +54,8 @@ public sealed partial class StadtFlaeche
         _festDreiecke = 0;
         _letztesBild = jetzt;
         _zielFb = fb;
+        // Welle G1 A 1.43.0: Waerme und Last melden, bevor die Werte dieses Bilds feststehen
+        AnpassungMelden(jetzt, abstandMs, ruhte);
         GrafikWerteUebernehmen(gl);
         if (GlBereit)
         {

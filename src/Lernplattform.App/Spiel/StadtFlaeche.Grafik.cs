@@ -52,6 +52,45 @@ public sealed partial class StadtFlaeche
         }
     }
 
+    /// <summary>
+    /// Welle G1 A 1.43.0 (Weisung P12-566, Nico 1a): Anpassung an Waerme und Last; aus, bis die Spielseite den Merker setzt
+    /// (Werkzeug und Tests zeichnen immer genau die Stufe).
+    /// </summary>
+    public Lastanpassung Anpassung { get; } = new() { An = false };
+
+    /// <summary>
+    /// Start-Test: Anpassung gesperrt (der PC ohne Grafikkarte zeichnet langsam; die Messpunkte pruefen die Stufen selbst). Die
+    /// Wirkung prueft ein eigener Schritt des Start-Tests mit gemeldeter Waerme.
+    /// </summary>
+    public static bool AnpassungGesperrt { get; set; }
+
+    /// <summary>Anpassung der zuletzt im Spiel benutzten Stadt (fuer den Bericht), null = noch keine.</summary>
+    public static Lastanpassung? AnpassungImSpiel { get; set; }
+
+    private double _waermeGelesen = double.NegativeInfinity;
+
+    /// <summary>Bild an die Anpassung melden und hoechstens einmal je Sekunde den Waermestatus lesen (am Anfang jedes Bilds).</summary>
+    private void AnpassungMelden(double jetzt, double abstandMs, bool ruhte)
+    {
+        if (!Anpassung.An)
+        {
+            return;
+        }
+        if (jetzt - _waermeGelesen >= 1 && Systemwerte.Waerme is { } waerme)
+        {
+            _waermeGelesen = jetzt;
+            Anpassung.Waerme(jetzt, waerme());
+        }
+        if (ruhte || abstandMs <= 0)
+        {
+            return;
+        }
+        var bilder = _grafikWunsch.BilderHoechstens;
+        var hz = Systemwerte.Bildwiederholrate > 0 ? Systemwerte.Bildwiederholrate : 60;
+        var sollMs = 1000.0 / (bilder > 0 ? Math.Min(bilder, hz) : hz);
+        Anpassung.Bild(jetzt, abstandMs, sollMs);
+    }
+
     /// <summary>Messung der Belastung (Mittel der letzten Sekunden; <see cref="Belastung.Letzte"/> fuer die Optionen-Karte).</summary>
     public Belastung Belastung { get; } = new();
 
@@ -562,7 +601,7 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private void GrafikWerteUebernehmen(GlInterface gl)
     {
-        _gw = _grafikWunsch;
+        _gw = Anpassung.Anwenden(_grafikWunsch);
         if (_autosHalbGeladen == _gw.AutosHalb)
         {
             return;

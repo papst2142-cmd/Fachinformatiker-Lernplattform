@@ -1623,7 +1623,13 @@ public sealed partial class SpielSeite : Grid
     }
 
     /// <summary>Welle Grafik G1 (Weisung P12-182): Werte der gemerkten Grafikstufe an die Stadt geben (ohne Merker Mittel).</summary>
-    internal void GrafikAnwenden() => Flaeche.GrafikWerte = Core.Spiel.Probe.Grafikstufen.Aktuell(Programm.Zustand.Werte);
+    internal void GrafikAnwenden()
+    {
+        Flaeche.GrafikWerte = Core.Spiel.Probe.Grafikstufen.Aktuell(Programm.Zustand.Werte);
+        // Welle G1 A 1.43.0 (Nico 1a 2a): Anpassung an Waerme und Last nach dem Schalter in den Optionen (Vorgabe an)
+        Flaeche.Anpassung.An = !StadtFlaeche.AnpassungGesperrt && Core.Spiel.Probe.Lastanpassung.Lesen(Programm.Zustand.Werte);
+        StadtFlaeche.AnpassungImSpiel = Flaeche.Anpassung;
+    }
 
     /// <summary>
     /// Welle Grafik G1 (Nico 4 = b): fehlt der Merker <c>grafik_stufe</c> (erster Start, auch nach dem Update), einmal die
@@ -1632,15 +1638,34 @@ public sealed partial class SpielSeite : Grid
     /// </summary>
     internal Core.Spiel.Probe.Grafikstufen.Wahl? GrafikErsterStart()
     {
-        if (Core.Spiel.Probe.Grafikstufen.Lesen(Programm.Zustand.Werte) is not null || !Flaeche.GlBereit)
+        if (!Flaeche.GlBereit)
         {
             return null;
         }
-        var wahl = Core.Spiel.Probe.Grafikstufen.Automatisch(Core.Spiel.Probe.Grafikstufen.DiesesGeraet(Flaeche.GlRenderer));
+        var geraet = Core.Spiel.Probe.Grafikstufen.DiesesGeraet(Flaeche.GlRenderer, Core.Diagnose.Hardware.Plattform?.Invoke().Modell);
+        if (Core.Spiel.Probe.Grafikstufen.Lesen(Programm.Zustand.Werte) is not null)
+        {
+            // Welle G1 A 1.43.0 (Nico 3a): einmal nach dem Update die Geraeteliste auf eine automatisch gewaehlte Stufe anwenden
+            if (Programm.Zustand.Werte[Core.Spiel.Probe.Grafikstufen.SchluesselListe] is null && !Programm.Zustand.Einstellungen.NurAnzeige)
+            {
+                var geaendert = false;
+                Programm.Zustand.Aendere(w => geaendert = Core.Spiel.Probe.Grafikstufen.NachListe(w, geraet));
+                if (geaendert)
+                {
+                    GrafikAnwenden();
+                }
+            }
+            return null;
+        }
+        var wahl = Core.Spiel.Probe.Grafikstufen.Automatisch(geraet);
         if (!Programm.Zustand.Einstellungen.NurAnzeige)
         {
             // Patch A 1.20.4 (Weisung P12-457 Punkt 1): als automatische Wahl merken (eine eigene Wahl in den Optionen loescht den Merker)
-            Programm.Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.AutoWert(w, wahl.Stufe));
+            Programm.Zustand.Aendere(w =>
+            {
+                Core.Spiel.Probe.Grafikstufen.AutoWert(w, wahl.Stufe);
+                w[Core.Spiel.Probe.Grafikstufen.SchluesselListe] = 1;
+            });
         }
         GrafikAnwenden();
         return wahl;

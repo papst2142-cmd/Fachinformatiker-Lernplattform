@@ -194,6 +194,9 @@ public static partial class AutoMessung
         // Merker waehlte der erste Start nach dem Geraet (CI unter Linux mit llvmpipe: Niedrig). Die automatische Wahl prueft
         // GrafikStufenAsync mit eigenem Ablauf und Gegenprobe.
         GrafikMerkerVorStart = Core.Spiel.Probe.Grafikstufen.Lesen(Zustand.Werte);
+        // Welle G1 A 1.43.0: die Anpassung an Waerme und Last ist im Start-Test gesperrt (der PC ohne Grafikkarte zeichnet langsam,
+        // die Messpunkte pruefen die Stufen selbst); ihre Wirkung prueft GrafikStufenAsync mit gemeldeter Waerme und Gegenprobe
+        Lernplattform.Spiel.StadtFlaeche.AnpassungGesperrt = true;
         if (GrafikMerkerVorStart is null)
         {
             Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.Wert(w, Core.Spiel.Probe.Grafikstufe.Mittel));

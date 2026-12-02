@@ -70,6 +70,12 @@ public static class GrafikTexte
 
     public static string BilderName(int bilder) => bilder <= 0 ? Bildschirm : bilder.ToString(CultureInfo.InvariantCulture);
 
+    // Welle G1 A 1.43.0 (Nico 2a, Entwurf P12-345 woertlich): Schalter Anpassung an Waerme und Last
+    public const string AnpassenHilfe = "Wird das Gerät heiß oder schafft es die Bilder nicht, zeichnet das Spiel die Stadt für eine Weile "
+        + "mit 75 % Auflösung, bei großer Hitze auch mit höchstens 30 Bildern je Sekunde. Danach gilt wieder deine Stufe.";
+
+    public const string AnpassenSchalter = "Bei Wärme oder Last automatisch anpassen";
+
     // Belastung
     public const string BelastungTitel = "Belastung des Geräts";
 
