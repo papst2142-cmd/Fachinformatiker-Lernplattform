@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.39.0
+Wer Daten- und Prozessanalyse (FIDP) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
+
+- Mit der Fachrichtung Daten- und Prozessanalyse (FIDP) und dem neuen FIDP-Paket kommen 150 Aufträge, 130 Aufgaben mit mehreren Fassungen und 50 Zwischenfälle ins Spiel, verteilt über die Spieltage.
+- Die Themen: Geschäftsprozesse, Prozessmodelle (BPMN und EPK), Prozessoptimierung, Kennzahlen, Datenquellen, Datenqualität, SQL, Statistik, maschinelles Lernen, Auswertung und Berichte sowie Datenschutz. Dazu kommt eine durchgehende Geschichte in sechs Abschnitten.
+- Viele Aufgaben nutzen die neuen Formen: Schritte in die richtige Reihenfolge bringen, falsche Zeilen markieren und Tabellen ausfüllen.
+- Wer eine andere Fachrichtung spielt, merkt davon nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.38.0
 Die Spielfigur geht nicht mehr durch Laternen und Bäume, die Parks sind zu jedem Fest neu geschmückt, im Möbelhaus gibt es zu jedem Fest eigene Dekoration für die Wohnung, und wer Anwendungsentwicklung (FIAE) lernt, bekommt im Spiel die eigenen Aufträge.
 
