@@ -52,6 +52,30 @@ public class SpielBetretenTeileTests
         Assert.Equal(Messpunkte.BetretenTeile(Voll), Messpunkte.BetretenTeile(Voll with { Systemwerte = "" }));
     }
 
+    [Fact]
+    public void Zeile_SeiteVorDemStadtBildVerlassen()
+    {
+        // ganzer Start-Test (Fund A 1.41.0): die Layoutpruefung verliess das Spiel vor dem Stadt-Bild, der Wert lag bei 114869 ms
+        Assert.EndsWith("; Seite vor dem Stadt-Bild verlassen bei 1200 (kein Messpunkt); ausgelassene Takte 3",
+            Messpunkte.BetretenTeile(Voll with { Verlassen = 1199.6, Systemwerte = "ausgelassene Takte 3" }), StringComparison.Ordinal);
+        Assert.DoesNotContain("verlassen", Messpunkte.BetretenTeile(Voll), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Spielseite_KeinMesspunktNachVerlassen()
+    {
+        var seite = Quelle("src", "Lernplattform.App", "Spiel", "SpielSeite.cs").ReplaceLineEndings("\n");
+        var bedingung = seite.IndexOf("if (_verlassen == 0)", StringComparison.Ordinal);
+        var messpunkt = seite.IndexOf("Punkt.SpielBetreten, ErstesBildMs.Value);", StringComparison.Ordinal);
+        Assert.True(bedingung > 0 && messpunkt > bedingung && messpunkt - bedingung < 200, "Messpunkt nur ohne Verlassen");
+        var abhaengen = seite.IndexOf("DetachedFromVisualTree += (_, _) =>", StringComparison.Ordinal);
+        var merken = seite.IndexOf("if (ErstesBildMs is null && _verlassen == 0)", StringComparison.Ordinal);
+        Assert.True(abhaengen > 0 && merken > abhaengen && merken - abhaengen < 400, "Verlassen beim Abhaengen gemerkt");
+        Assert.Contains("AmFenster = AbGebaut(_ersteMalAngehaengt),", seite, StringComparison.Ordinal);
+        var w3 = Quelle("src", "Lernplattform.App", "Messung", "AutoMessung.P11W3.cs");
+        Assert.Contains("if (!((Spiel.SpielSeite)seite).BetretenVerlassen)", w3, StringComparison.Ordinal);
+    }
+
     private static string Quelle(params string[] teile)
     {
         var ordner = new DirectoryInfo(AppContext.BaseDirectory);

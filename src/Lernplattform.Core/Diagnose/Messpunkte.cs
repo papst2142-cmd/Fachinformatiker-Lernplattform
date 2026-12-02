@@ -69,6 +69,9 @@ public static class Messpunkte
         public double? GroesstesStueckMs { get; init; }
         public double? GroesstesStueckAb { get; init; }
         public string? Systemwerte { get; init; }
+
+        /// <summary>Seite vor dem ersten Stadt-Bild verlassen (ms ab Seite gebaut): dann gilt der Wert nicht als Messpunkt.</summary>
+        public double? Verlassen { get; init; }
     }
 
     /// <summary>
@@ -91,6 +94,10 @@ public static class Messpunkte
             .Append(", Vorladen ").Append(W(z.VorladenBeginn)).Append(" bis ").Append(W(z.VorladenFertig))
             .Append(", erstes Stadt-Bild ").Append(W(z.ErstesBild))
             .Append("; groesstes Stueck im Oberflaechen-Faden ").Append(W(z.GroesstesStueckMs)).Append(" ms ab ").Append(W(z.GroesstesStueckAb));
+        if (z.Verlassen is { } verlassen)
+        {
+            text.Append("; Seite vor dem Stadt-Bild verlassen bei ").Append(W(verlassen)).Append(" (kein Messpunkt)");
+        }
         if (z.Systemwerte is { Length: > 0 } werte)
         {
             text.Append("; ").Append(werte);

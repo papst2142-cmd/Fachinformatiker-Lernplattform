@@ -66,7 +66,11 @@ public static partial class AutoMessung
         }
         if (MitSpiel && ansicht.GebauteSeiten.TryGetValue(Seiten.Spiel, out var seite) && seite is Spiel.SpielSeite { ErstesBildMs: not null })
         {
-            erwartet.Add(Messpunkte.Name(Messpunkte.Punkt.SpielBetreten));
+            // vor dem Stadt-Bild verlassen (ganzer Lauf: die Layoutpruefung wechselt die Seite): kein Messpunkt, nur Angabe
+            if (!((Spiel.SpielSeite)seite).BetretenVerlassen)
+            {
+                erwartet.Add(Messpunkte.Name(Messpunkte.Punkt.SpielBetreten));
+            }
             BetretenPruefen((Spiel.SpielSeite)seite, Fund);
         }
         var pfad = Path.Combine(Core.Daten.Ablage.Datenordner(), Messpunkte.DateiName);
