@@ -127,40 +127,56 @@ public sealed partial class StadtFlaeche
         _hochladenGesamt = 0;
         _vorladeAufgabe = Task.Run(async () =>
         {
-            Nachlader? lader = null;
-            StadtSzene.Fertig? netze = null;
-            if (nachladen)
-            {
-                lader = new Nachlader(szene, mitGruen);
-                lader.Takt(figurX, figurZ);
-                lader.StartBauen(lader.Noetig);
-            }
-            else
-            {
-                netze = szene.Vorbereiten();
-            }
+            // Patch A 1.42.0 (Weisung P12-557 Punkt 2): Autos bzw. Festgestalten und die Schrittbilder der Spielfigur haengen nicht
+            // von den Kacheln ab und entstehen auf einem eigenen Kern neben ihnen (vorher danach, lokal 140 bis 250 ms laenger);
+            // gleiche Netze, gleiche Reihenfolge der Figuren. Die Liste der Querungen rechnet die Szene vorher einmal (beide Teile lesen sie)
+            _ = szene.Querungen;
             SatzPaket? satzPaket = null;
-            if (grafik is not null)
-            {
-                satzPaket = verkehrAlt is not null
-                    ? new SatzPaket(szene, satz, gestaltenAlt, verkehrAlt, AutoNetze(verkehrAlt, gestaltenAlt, grafik, false, halb), AutoNetze(verkehrAlt, gestaltenAlt, grafik, true, halb), halb)
-                    : SatzPaketBauen(szene, grafik, satz, halb);
-            }
             var figuren = new List<string>();
             void Figur1(string schluessel, Func<Netz> bauen)
             {
                 figurenCpu.GetOrAdd(schluessel, _ => bauen());
                 figuren.Add(schluessel);
             }
-            // die Spielfigur: stehend und alle Schrittbilder (Rennen in der Stadt, Gehen in den Innenraeumen)
-            Figur1(FigurSchluessel("#spieler", aussehen, kleidung), () => kleidung is { Count: > 0 } ? Figur.Netz(grafik, aussehen, 1f, kleidung) : Figur.Netz(grafik, aussehen, 1f));
-            foreach (var bewegung in new[] { Figur.Rennen, Figur.Gehen })
+            void AutosUndFigur()
             {
-                for (var bild = 0; bild < Figur.Bilder; bild++)
+                if (grafik is not null)
                 {
-                    var b = bild;
-                    Figur1(FigurSchluessel("#spieler", aussehen, kleidung, bewegung, b), () => Figur.Netz(grafik, aussehen, 1f, kleidung, bewegung, b));
+                    satzPaket = verkehrAlt is not null
+                        ? new SatzPaket(szene, satz, gestaltenAlt, verkehrAlt, AutoNetze(verkehrAlt, gestaltenAlt, grafik, false, halb), AutoNetze(verkehrAlt, gestaltenAlt, grafik, true, halb), halb)
+                        : SatzPaketBauen(szene, grafik, satz, halb);
                 }
+                // die Spielfigur: stehend und alle Schrittbilder (Rennen in der Stadt, Gehen in den Innenraeumen)
+                Figur1(FigurSchluessel("#spieler", aussehen, kleidung), () => kleidung is { Count: > 0 } ? Figur.Netz(grafik, aussehen, 1f, kleidung) : Figur.Netz(grafik, aussehen, 1f));
+                foreach (var bewegung in new[] { Figur.Rennen, Figur.Gehen })
+                {
+                    for (var bild = 0; bild < Figur.Bilder; bild++)
+                    {
+                        var b = bild;
+                        Figur1(FigurSchluessel("#spieler", aussehen, kleidung, bewegung, b), () => Figur.Netz(grafik, aussehen, 1f, kleidung, bewegung, b));
+                    }
+                }
+            }
+            var nebenher = Task.Run(AutosUndFigur);
+            Nachlader? lader = null;
+            StadtSzene.Fertig? netze = null;
+            try
+            {
+                if (nachladen)
+                {
+                    lader = new Nachlader(szene, mitGruen);
+                    lader.Takt(figurX, figurZ);
+                    lader.StartBauen(lader.Noetig);
+                }
+                else
+                {
+                    netze = szene.Vorbereiten();
+                }
+            }
+            finally
+            {
+                // auch wenn die Kacheln scheitern, endet der Teil nebenher, bevor das Vorladen endet (kein Faden laeuft weiter)
+                await nebenher.ConfigureAwait(false);
             }
             await innenFertig.ConfigureAwait(false);
             var innen = spiel.Vorrat;

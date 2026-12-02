@@ -34,6 +34,9 @@ public static class SpielStart
 
     public static SpielSitzung Laden()
     {
+        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Grafik (modelle.bin, Katalog) haengt nicht vom Inhalt ab und laedt auf einem
+        // zweiten Kern neben dem Inhalt (vorher nacheinander, lokal 120 bis 130 ms laenger); gleiche Daten, gleiche Fehlerbehandlung
+        var grafikAufgabe = Task.Run(GrafikLaden);
         var (inhalt, lernen) = InhaltLaden();
         // Phase 13 Welle 1 (Weisung P12-16): Stadt und Innenraeume aus der geltenden Stadt-Fassung (aktiv.json);
         // die Karte (orte) hat schon InhaltLaden aus derselben Fassung genommen
@@ -45,7 +48,7 @@ public static class SpielStart
         var geraet = Pc ? "PC" : "Handy";
         var geschaefte = Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt;
         var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
-        var sitzung = new SpielSitzung(stadt, GrafikLaden(), innenraeume, lernen, suche, Programm.Zustand.Schreiber, geraet, geschaefte, feste);
+        var sitzung = new SpielSitzung(stadt, grafikAufgabe.GetAwaiter().GetResult(), innenraeume, lernen, suche, Programm.Zustand.Schreiber, geraet, geschaefte, feste);
         // Welle A 0.88.0: Staedte aus Paketen (Datenordner) und der Fahrplan am Bahnhof; Spielstand und Stadt passen sich an
         sitzung.PaketStaedte = () => Programm.PaketDienst.Verwaltung.Staedte();
         sitzung.Fahrplan = () => SpielZug.Fahrplan(sitzung);

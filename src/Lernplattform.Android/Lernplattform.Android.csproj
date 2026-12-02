@@ -52,6 +52,13 @@
     <AssemblyMetadata Include="UpdateProbeFingerabdruck" Value="$(UpdateProbeFingerabdruck)" />
   </ItemGroup>
 
+  <!-- Patch A 1.42.0 (Weisung P12-557 Punkt 2): Speicherbereinigung mit groesserem Kinderzimmer (32 MB statt der Vorgabe), damit
+       beim Betreten des Spiels nicht Dutzende kleine und mehrere volle Bereinigungen den Oberflaechen-Faden anhalten (Bericht S24:
+       16 Bereinigungen, davon 3 volle, in einem Stueck von 310 ms). Die nebenlaeufige volle Bereinigung bleibt wie bisher. -->
+  <ItemGroup>
+    <AndroidEnvironment Include="Umgebung.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <AndroidResource Include="Icon.png">
       <Link>Resources\drawable\Icon.png</Link>

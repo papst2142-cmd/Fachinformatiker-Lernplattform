@@ -73,7 +73,14 @@ public sealed partial class StadtFlaeche
         }
         zeilen.Add("Tiefe: " + tiefe + (AufloesungDa ? " (bei Aufloesung unter 100 % eigener Bildspeicher mit 24 Bit)" : ""));
         // Patch A 1.20.3 (Weisung P12-454 Punkt 1): kann der Treiber die Zeit der Grafikkarte messen?
-        zeilen.Add("Zeitabfrage der Grafikkarte (GPU 3D): " + (ZeitabfrageDa ? "ja" : "nein (Treiber ohne Zeitabfrage)"));
+        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Uhr der Grafikkarte (Warteschlange der GPU) nur in jedem n-ten Bild
+        zeilen.Add("Zeitabfrage der Grafikkarte (GPU 3D): " + (ZeitabfrageDa ? "ja" : "nein (Treiber ohne Zeitabfrage)")
+            + (_stempelDa ? "; Uhr der Grafikkarte in jedem " + UhrJedesNteBild.ToString(System.Globalization.CultureInfo.InvariantCulture) + ". Bild" : ""));
+        // Patch A 1.42.0: Einstellung der Speicherbereinigung (nur Android, aus der Umgebung der App), damit der Bericht sie belegt
+        if (Environment.GetEnvironmentVariable("MONO_GC_PARAMS") is { Length: > 0 } gc)
+        {
+            zeilen.Add("Speicherbereinigung: " + gc);
+        }
         if (_abfrageEs && GlFunktion(gl, "glGetShaderPrecisionFormat") is var genau and not 0)
         {
             int mittel = -1, hoch = -1;

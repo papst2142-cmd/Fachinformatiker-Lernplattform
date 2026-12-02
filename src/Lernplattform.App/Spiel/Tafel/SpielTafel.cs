@@ -308,7 +308,14 @@ public sealed partial class SpielTafel : Grid
     private int _fachrichtungWechsel;
 
     /// <summary>on_show: Spielstand neu lesen, Wissen-Abzeichen pruefen, neue Abzeichen zeigen.</summary>
-    public void Gezeigt()
+    public void Gezeigt() => GezeigtAsync(null).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Patch A 1.42.0 (Weisung P12-557 Punkt 2): wie <see cref="Gezeigt"/>, dieselben Schritte in derselben Reihenfolge; mit
+    /// <paramref name="atmen"/> darf der Oberflaechen-Faden zwischen den Schritten zeichnen (beim Betreten, solange die Tafel noch
+    /// unsichtbar ist; vorher ein Stueck von lokal 67 bis 77 ms). Ohne <paramref name="atmen"/> laeuft alles am Stueck wie bisher.
+    /// </summary>
+    public async Task GezeigtAsync(Func<Task>? atmen)
     {
         _nachAbgleich = false;
         if (_fachrichtungWechsel != _s.FachrichtungWechsel)
@@ -323,6 +330,10 @@ public sealed partial class SpielTafel : Grid
         try
         {
             _s.Verwaltung.Neuladen();
+            if (atmen is not null)
+            {
+                await atmen();
+            }
             _s.Verwaltung.Ablauf?.WissenPruefen();
         }
         catch (SpielBelegtAusnahme)
@@ -333,8 +344,16 @@ public sealed partial class SpielTafel : Grid
         {
             Hinweisen(e.Message, "red");
         }
+        if (atmen is not null)
+        {
+            await atmen();
+        }
         _s.Abgleichen();
         Geaendert?.Invoke();
+        if (atmen is not null)
+        {
+            await atmen();
+        }
         Zeichnen();
         Freischaltungen();
         UpdateHinweis();
