@@ -85,7 +85,7 @@ public sealed partial class SpielSeite : Grid
     private readonly DispatcherTimer _takt;
     private readonly long _gebaut = Stopwatch.GetTimestamp();
     private long _ersteMalAngehaengt;
-    private long _verlassen;
+    private long _betretenVerlassen;
     private long _angehaengt = Stopwatch.GetTimestamp();
 
     /// <summary>Sammelliste 491: Zeitstempel, an dem der Spielstand zum ersten Mal da war; 0 = noch nicht.</summary>
@@ -442,7 +442,7 @@ public sealed partial class SpielSeite : Grid
             {
                 ErstesBildMs = Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds;
                 Waechter.Beenden();
-                if (_verlassen == 0)
+                if (_betretenVerlassen == 0)
                 {
                     Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
                 }
@@ -562,9 +562,9 @@ public sealed partial class SpielSeite : Grid
             // Weisung P7-17: beim Verlassen des Spiels alle Spielschritte fertig schreiben
             Core.Spiel.Spielschlange.AlleLeeren();
             // Welle A 1.41.0: vor dem ersten Stadt-Bild verlassen, dann ist "Spiel betreten" kein Messpunkt
-            if (ErstesBildMs is null && _verlassen == 0)
+            if (ErstesBildMs is null && _betretenVerlassen == 0)
             {
-                _verlassen = Stopwatch.GetTimestamp();
+                _betretenVerlassen = Stopwatch.GetTimestamp();
             }
             // Phase 8 W8: Toene nur auf der Spielseite
             TonDienst.SpielVerlassen();
@@ -952,7 +952,7 @@ public sealed partial class SpielSeite : Grid
             GroesstesStueckMs = Waechter.GroesstesMs > 0 ? Waechter.GroesstesMs : null,
             GroesstesStueckAb = AbGebaut(Waechter.GroesstesAb),
             Systemwerte = Systemwerte.Seit?.Invoke(_gebaut),
-            Verlassen = AbGebaut(_verlassen),
+            Verlassen = AbGebaut(_betretenVerlassen),
         };
     }
 
@@ -963,7 +963,7 @@ public sealed partial class SpielSeite : Grid
     public double AbGebautMs(long stempel) => Stopwatch.GetElapsedTime(_gebaut, stempel).TotalMilliseconds;
 
     /// <summary>Welle A 1.41.0: die Seite wurde vor dem ersten Stadt-Bild verlassen (dann kein Messpunkt "Spiel betreten").</summary>
-    public bool BetretenVerlassen => _verlassen != 0;
+    public bool BetretenVerlassen => _betretenVerlassen != 0;
 
     /// <summary>Welle A 1.41.0 (Start-Test): Spielstand eingesetzt, ms ab Seite gebaut (null = noch nicht).</summary>
     public double? SpielDaMs => _spielDa == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, _spielDa).TotalMilliseconds;
