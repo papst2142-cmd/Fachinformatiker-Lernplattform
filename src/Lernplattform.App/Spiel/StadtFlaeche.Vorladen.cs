@@ -470,7 +470,8 @@ public sealed partial class StadtFlaeche
             gc[0] - _gcVorher[0], gc[1] - _gcVorher[1], gc[2] - _gcVorher[2], bytes - _bytesVorher, _spiel?.ImInnenraum ?? false,
             _endeVorher < 0 ? 0 : (start - _endeVorher) * 1000, _layouts, _layoutMs, _auftraegeMs + (_spiel?.AktionenMessen() ?? 0), bytes - bytesBeginn,
             teile.WegMs, teile.EreignisMs, RuheMs: _endeVorher < 0 ? 0 : Ruhe(ruhte, startStempel),
-            Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens, GpuMhz: GpuTakt.Jetzt(ende), LesenMs: teile.LesenMs);
+            Breite: LetzteBildgroesse.Breite, Hoehe: LetzteBildgroesse.Hoehe, Grenze: _gw.BilderHoechstens, GpuMhz: GpuTakt.Jetzt(ende), LesenMs: teile.LesenMs, UhrMs: _uhrMs);
+        _uhrMs = -1;
         if (BildZeiten.Dauer(bild) >= BildZeiten.LangsamAbMs)
         {
             // Weisung P7-16: Werte des Systems (Android) seit dem Ende des letzten Bildes, nur fuer langsame Bilder;

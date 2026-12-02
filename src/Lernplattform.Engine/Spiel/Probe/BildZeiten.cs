@@ -40,7 +40,7 @@ public sealed class BildZeiten
         int Gc0, int Gc1, int Gc2, long Bytes, bool Innen, double LueckeMs = 0, int Layouts = 0, double LayoutMs = 0, double AuftraegeMs = 0,
         long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null,
         string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null,
-        double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1, double LesenMs = 0);
+        double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1, double LesenMs = 0, double UhrMs = -1);
 
     /// <summary>Welle A 1.22.0 (Weisung P12-467 Punkt 4): laengste glaubhafte Wartezeit des 3D-Bilds in der Warteschlange der GPU.</summary>
     public const double GpuWarteHoechstensMs = 1000;
@@ -397,7 +397,14 @@ public sealed class BildZeiten
     /// <summary>Werte der Grafikkarte eines langsamen Bilds (leer ohne Wert).</summary>
     public static string GpuText(Bild b) => (b.GpuMs >= 0 ? ", GPU 3D " + Ms(b.GpuMs) + " ms" : "")
         + (b.GpuWarteMs >= 0 ? ", davor in der Warteschlange der GPU " + Ms(b.GpuWarteMs) + " ms" : "")
-        + (b.AbgabeMs >= 0 ? ", bis Abgabe " + Ms(b.AbgabeMs) + " ms" + AbgabeTeileText(b.FadenMs, b.KopieMs, b.AbgabeMs) : "");
+        + (b.AbgabeMs >= 0 ? ", bis Abgabe " + Ms(b.AbgabeMs) + " ms" + AbgabeTeileText(b.FadenMs, b.KopieMs, b.AbgabeMs) : "")
+        + (b.UhrMs >= UhrAbMs ? ", GPU-Uhr lesen " + Ms(b.UhrMs) + " ms" : "");
+
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-551 Punkt 2): das Lesen der GPU-Uhr je Bild (glGetInteger64v GL_TIMESTAMP und Stempel) steht
+    /// im langsamen Bild erst ab dieser Dauer (am PC gemessen im Mittel 0,011 ms; ab 0,1 ms waere es ein Warten auf die GPU).
+    /// </summary>
+    public const double UhrAbMs = 0.1;
 
     /// <summary>
     /// Patch A 1.20.4 (Weisung P12-457 Punkt 2): Teile von „bis Abgabe“ (je Teil die Mitte) und die Warteschlange der Grafikkarte

@@ -144,6 +144,21 @@ public sealed class SpielBildZeitenTests
     }
 
     /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-551 Punkt 2): das Lesen der GPU-Uhr steht im langsamen Bild erst ab 0,1 ms (dann waere es ein
+    /// Warten auf die GPU); darunter und ohne Messung bleibt die Zeile wie bisher (Gegenprobe).
+    /// </summary>
+    [Fact]
+    public void LangsamesBild_GpuUhrLesen()
+    {
+        var bild = new BildZeiten.Bild(1.0, 220, 0.1, 0.2, 2, 0.1, 0, 0, 0, 1024, false, GpuMs: 3.5);
+        Assert.Equal(", GPU 3D 3,5 ms, GPU-Uhr lesen 41,2 ms", BildZeiten.GpuText(bild with { UhrMs = 41.2 }));
+        Assert.Equal(", GPU 3D 3,5 ms, GPU-Uhr lesen 0,1 ms", BildZeiten.GpuText(bild with { UhrMs = BildZeiten.UhrAbMs }));
+        Assert.Equal(", GPU 3D 3,5 ms", BildZeiten.GpuText(bild with { UhrMs = 0.011 }));
+        Assert.Equal(", GPU 3D 3,5 ms", BildZeiten.GpuText(bild));
+        Assert.Equal(-1, bild.UhrMs);
+    }
+
+    /// <summary>
     /// Weisung P7-16: je langsamem Bild die Teile der Auftraege (Wegsuche, Ereignis) und die Werte des
     /// Systems (Android), wenn die Plattform sie liefert; ohne sie bleibt die Zeile wie bisher.
     /// </summary>
