@@ -40,7 +40,7 @@ public sealed class BildZeiten
         int Gc0, int Gc1, int Gc2, long Bytes, bool Innen, double LueckeMs = 0, int Layouts = 0, double LayoutMs = 0, double AuftraegeMs = 0,
         long BytesBild = 0, double WegMs = 0, double EreignisMs = 0, string? System = null, double RuheMs = 0, string? Eingabe = null,
         string? Takt = null, double GpuMs = -1, double AbgabeMs = -1, int Breite = 0, int Hoehe = 0, int Grenze = -1, string? Zusatz = null,
-        double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1);
+        double FadenMs = -1, double KopieMs = -1, double GpuWarteMs = -1, int GpuMhz = -1, double LesenMs = 0);
 
     /// <summary>Welle A 1.22.0 (Weisung P12-467 Punkt 4): laengste glaubhafte Wartezeit des 3D-Bilds in der Warteschlange der GPU.</summary>
     public const double GpuWarteHoechstensMs = 1000;
@@ -141,8 +141,9 @@ public sealed class BildZeiten
     public static double LueckeOhneRuhe(Bild b) => Math.Max(0, b.LueckeMs - b.RuheMs);
 
     /// <summary>Weisung P7-16: Teile der Auftraege eines Bildes (Wegsuche, Ereignis schreiben), leer ohne beide.</summary>
+    /// <remarks>Welle A 1.41.0 (Weisung P12-548 Punkt 4): dazu "Datenbank" = Lesen aus der Datenbank mit Warten auf den Schreiber (nur wenn gemessen).</remarks>
     public static string Davon(Bild b) => b.WegMs > 0 || b.EreignisMs > 0
-        ? " (davon Wegsuche " + Ms(b.WegMs) + ", Ereignis " + Ms(b.EreignisMs) + ")"
+        ? " (davon Wegsuche " + Ms(b.WegMs) + ", Ereignis " + Ms(b.EreignisMs) + (b.LesenMs > 0 ? ", Datenbank " + Ms(b.LesenMs) : "") + ")"
         : "";
 
     /// <summary>Zeit der Luecke, die keinem gemessenen Teil gehoert (Oberflaeche ohne eigene Auftraege, Grafiktreiber, System).</summary>

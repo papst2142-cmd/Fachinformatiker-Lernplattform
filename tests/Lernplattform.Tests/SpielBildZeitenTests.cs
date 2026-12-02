@@ -131,6 +131,19 @@ public sealed class SpielBildZeitenTests
     }
 
     /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 4): im Ereignis steht die Zeit mit Lesen aus der Datenbank (mit Warten auf den
+    /// Schreiber), wenn gemessen; ohne sie bleibt die Zeile wie bisher (Gegenprobe).
+    /// </summary>
+    [Fact]
+    public void LangsamesBild_EreignisMitDatenbank()
+    {
+        var mit = new BildZeiten.Bild(1.0, 220, 0.1, 0.2, 2, 0.1, 0, 0, 0, 1024, false, 210, 1, 0, 205.3, 512, 0, 201.8, LesenMs: 190.4);
+        Assert.Equal(" (davon Wegsuche 0,0, Ereignis 201,8, Datenbank 190,4)", BildZeiten.Davon(mit));
+        Assert.Equal(" (davon Wegsuche 0,0, Ereignis 201,8)", BildZeiten.Davon(mit with { LesenMs = 0 }));
+        Assert.Equal("", BildZeiten.Davon(mit with { EreignisMs = 0 }));
+    }
+
+    /// <summary>
     /// Weisung P7-16: je langsamem Bild die Teile der Auftraege (Wegsuche, Ereignis) und die Werte des
     /// Systems (Android), wenn die Plattform sie liefert; ohne sie bleibt die Zeile wie bisher.
     /// </summary>

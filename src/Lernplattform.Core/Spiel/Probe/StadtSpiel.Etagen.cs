@@ -205,7 +205,7 @@ public sealed partial class StadtSpiel
     /// <summary>Den Innenraum zur Ansicht im Hintergrund bauen (wie <see cref="Vorbereiten"/>, ohne Ort der Stadt).</summary>
     private void VorbereitenAnsicht(string ansicht, string? fest)
     {
-        if (InnenSignatur(ansicht, fest) is not { } signatur || (_vorrat.TryGetValue(ansicht, out var da) && da.Signatur == signatur))
+        if (InnenSignatur(ansicht, fest) is not { } signatur || ImVorrat(ansicht, signatur))
         {
             return;
         }

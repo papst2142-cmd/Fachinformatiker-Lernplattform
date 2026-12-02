@@ -588,6 +588,12 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     /// <summary>Sammelliste 491: Zeitstempel (Stopwatch) des Beginns des letzten Einrichtens; 0 = noch keins.</summary>
     public long GlInitBeginn { get; private set; }
 
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 1): Zeile "Spiel betreten in Teilen" (leer = noch keine); sie steht im Kopf von
+    /// spiel_bilder.log und wird beim Neu-Einrichten von OpenGL (z. B. Wechsel der Einstellungen) wieder angehaengt.
+    /// </summary>
+    public string BetretenZeile { get; set; } = "";
+
     protected override void OnOpenGlInit(GlInterface gl)
     {
         var initBeginn = Stopwatch.GetTimestamp();
@@ -610,7 +616,9 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             // Welle A 1.21.0 (Weisung P12-459 Punkt 2a): der Bericht nennt den Weg des 3D-Bilds (Ring ohne Kopie oder alter Weg)
             Zeiten.Kopf = "Grafik: " + GlText + " · Bild im Oberflächen-Thread: " + (Avalonia.Threading.Dispatcher.UIThread.CheckAccess() ? "ja" : "nein")
                 + " · 3D-Ausgabe: " + WegText
-                + (Systemwerte.Kopf?.Invoke() is { Length: > 0 } system ? "\n" + system : "");
+                + (Systemwerte.Kopf?.Invoke() is { Length: > 0 } system ? "\n" + system : "")
+                // Welle A 1.41.0 (Weisung P12-548 Punkt 1): die Zeile "Spiel betreten in Teilen" ueberlebt ein neues OpenGL
+                + (BetretenZeile.Length > 0 ? "\n" + BetretenZeile : "");
             _programm = Programm(gl, es, v);
             _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");
             _ortModell = gl.GetUniformLocationString(_programm, "uModell");

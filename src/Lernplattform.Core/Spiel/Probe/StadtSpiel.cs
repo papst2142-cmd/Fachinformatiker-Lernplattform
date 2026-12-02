@@ -557,9 +557,10 @@ public sealed partial class StadtSpiel
     /// Weisung P7-16: Teile der Aktionen seit dem letzten Abruf: Wegsuche (Stadt und Innenraum) und
     /// Ereignis schreiben (Pruefen, Spielablauf, Datenbank). Sie stecken schon in <see cref="AktionenMessen"/>.
     /// </summary>
-    public (double WegMs, double EreignisMs) TeileMessen()
+    public (double WegMs, double EreignisMs, double LesenMs) TeileMessen()
     {
-        var wert = (_wegMs, _ereignisMs);
+        // Welle A 1.41.0 (Weisung P12-548 Punkt 4): dazu die Zeit mit Lesen aus der Datenbank (und Warten auf den Schreiber)
+        var wert = (_wegMs, _ereignisMs, SpielDatenbank.LesenMsAbholen());
         _wegMs = 0;
         _ereignisMs = 0;
         return wert;
@@ -851,6 +852,15 @@ public sealed partial class StadtSpiel
     private readonly Dictionary<string, (string Signatur, Task<Innenraum?> Aufgabe)> _vorrat = new(StringComparer.Ordinal);
 
     /// <summary>Inhalts-Signatur des Innenraums zur Ansicht beim jetzigen Spielstand, Festzeit und Jahreszeit (null = keiner).</summary>
+    /// <summary>Welle A 1.41.0: liegt zur Ansicht schon ein Innenraum mit dieser Signatur im Vorrat? (unter Sperre, der Vorrat wird auch im Hintergrund gefuellt)</summary>
+    private bool ImVorrat(string ansicht, string signatur)
+    {
+        lock (_vorrat)
+        {
+            return _vorrat.TryGetValue(ansicht, out var da) && da.Signatur == signatur;
+        }
+    }
+
     private string? InnenSignatur(string? ansicht, string? fest) =>
         Probe.Innenraum.OrtFuer(ansicht) is null ? null
         : Probe.Innenraum.InhaltSignatur(ansicht, Sicht(Ablauf.Stand), Innenraeume, GeschaefteDaten, fest, Szene.Jahreszeit);
@@ -866,7 +876,7 @@ public sealed partial class StadtSpiel
     {
         var ansicht = ort is null ? null : Szene.Ort(ort)?.Ansicht;
         var fest = FestJetzt();
-        if (InnenSignatur(ansicht, fest) is not { } signatur || (_vorrat.TryGetValue(ansicht!, out var da) && da.Signatur == signatur))
+        if (InnenSignatur(ansicht, fest) is not { } signatur || ImVorrat(ansicht!, signatur))
         {
             return;
         }
@@ -887,53 +897,72 @@ public sealed partial class StadtSpiel
     /// <summary>
     /// Weisung P8-55 (W12): alle Innenraeume der Stadt vorbereiten (beim Oeffnen der Spielseite), nacheinander in
     /// einem Hintergrund-Faden aus einer Kopie des Spielstands; fertig, wenn alle gebaut sind. Schon vorbereitete
-    /// mit gleicher Signatur bleiben.
+    /// mit gleicher Signatur bleiben. Welle A 1.41.0 (Weisung P12-548 Punkt 2): auch die Signaturen rechnet der
+    /// Hintergrund-Faden (aus derselben Kopie, aus der gebaut wird); im Oberflaechen-Faden bleibt nur die Kopie
+    /// (vorher bis 33 ms je Betreten im Oberflaechen-Faden). Die Aufgabe scheitert nie (ein fehlerhafter Innenraum wird
+    /// beim Betreten wie bisher neu gebaut).
     /// </summary>
     public Task AlleVorbereiten()
     {
         var fest = FestJetzt();
-        var neu = new List<(string Ansicht, TaskCompletionSource<Innenraum?> Fertig)>();
-        foreach (var ansicht in Szene.Orte.Select(o => o.Ansicht).Where(a => Probe.Innenraum.OrtFuer(a) is not null).Distinct(StringComparer.Ordinal))
+        var ansichten = Szene.Orte.Select(o => o.Ansicht).Where(a => Probe.Innenraum.OrtFuer(a) is not null)
+            .Distinct(StringComparer.Ordinal).Select(a => a!).ToList();
+        var kopie = Ablauf.Stand.Kopie();
+        var sicht = Sicht(kopie);
+        var (innenraeume, grafik, geschaefte, feste, jahreszeit) = (Innenraeume, Grafik, GeschaefteDaten, Feste, Szene.Jahreszeit);
+        return Task.Run(async () =>
         {
-            if (InnenSignatur(ansicht, fest) is not { } signatur || (_vorrat.TryGetValue(ansicht!, out var da) && da.Signatur == signatur))
+            var neu = new List<(string Ansicht, TaskCompletionSource<Innenraum?> Fertig)>();
+            List<Task> alle = [];
+            try
             {
-                continue;
-            }
-            var quelle = new TaskCompletionSource<Innenraum?>(TaskCreationOptions.RunContinuationsAsynchronously);
-            lock (_vorrat)
-            {
-                _vorrat[ansicht!] = (signatur, quelle.Task);
-            }
-            neu.Add((ansicht!, quelle));
-        }
-        List<Task> alle;
-        lock (_vorrat)
-        {
-            alle = [.. _vorrat.Values.Select(v => (Task)v.Aufgabe)];
-        }
-        if (neu.Count > 0)
-        {
-            var kopie = Ablauf.Stand.Kopie();
-            var (innenraeume, grafik, geschaefte, feste, jahreszeit) = (Innenraeume, Grafik, GeschaefteDaten, Feste, Szene.Jahreszeit);
-            _ = Task.Run(() =>
-            {
-                foreach (var (ansicht, fertig) in neu)
+                foreach (var ansicht in ansichten)
                 {
-                    try
+                    if (Probe.Innenraum.InhaltSignatur(ansicht, sicht, innenraeume, geschaefte, fest, jahreszeit) is not { } signatur)
                     {
-                        var innen = Probe.Innenraum.Bauen(ansicht, Sicht(kopie), innenraeume, grafik, geschaefte, fest, feste, jahreszeit);
-                        innen?.Vorbereiten();
-                        fertig.TrySetResult(innen);
+                        continue;
                     }
-                    catch (Exception e)
+                    lock (_vorrat)
                     {
-                        fertig.TrySetException(e);
+                        if (_vorrat.TryGetValue(ansicht, out var da) && da.Signatur == signatur)
+                        {
+                            continue;
+                        }
+                        var quelle = new TaskCompletionSource<Innenraum?>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        _vorrat[ansicht] = (signatur, quelle.Task);
+                        neu.Add((ansicht, quelle));
                     }
                 }
-            });
-        }
-        // ein fehlerhafter Innenraum haelt das Vorladen nicht auf (er wird beim Betreten wie bisher neu gebaut)
-        return Task.WhenAll(alle).ContinueWith(_ => { }, TaskScheduler.Default);
+            }
+            finally
+            {
+                lock (_vorrat)
+                {
+                    alle = [.. _vorrat.Values.Select(v => (Task)v.Aufgabe)];
+                }
+            }
+            foreach (var (ansicht, fertig) in neu)
+            {
+                try
+                {
+                    var innen = Probe.Innenraum.Bauen(ansicht, Sicht(kopie), innenraeume, grafik, geschaefte, fest, feste, jahreszeit);
+                    innen?.Vorbereiten();
+                    fertig.TrySetResult(innen);
+                }
+                catch (Exception e)
+                {
+                    fertig.TrySetException(e);
+                }
+            }
+            try
+            {
+                await Task.WhenAll(alle).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // ein fehlerhafter Innenraum haelt das Vorladen nicht auf (er wird beim Betreten wie bisher neu gebaut)
+            }
+        });
     }
 
     /// <summary>Weisung P8-55 (W12): die schon gebauten Innenraeume des Vorrats (fuer das Hochladen in die Grafikkarte).</summary>
@@ -952,7 +981,15 @@ public sealed partial class StadtSpiel
     /// <summary>Der vorbereitete Innenraum zur Ansicht, wenn sein Inhalt zum jetzigen Stand, Fest und Jahreszeit passt (sonst null).</summary>
     private Innenraum? Vorbereitet(string? ansicht, string? fest)
     {
-        if (ansicht is null || !_vorrat.TryGetValue(ansicht, out var da) || InnenSignatur(ansicht, fest) != da.Signatur)
+        (string Signatur, Task<Innenraum?> Aufgabe) da;
+        lock (_vorrat)
+        {
+            if (ansicht is null || !_vorrat.TryGetValue(ansicht, out da))
+            {
+                return null;
+            }
+        }
+        if (InnenSignatur(ansicht, fest) != da.Signatur)
         {
             return null;
         }
