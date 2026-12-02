@@ -327,6 +327,9 @@ public sealed partial class StadtFlaeche
     public static bool VerwerfenAltFuerTests { get => VerwerfenAlt.Value; set => VerwerfenAlt.Value = value; }
 
     /// <summary>Zeitabfrage: fertige Ergebnisse lesen (wartet nie), dann eine neue beginnen, wenn eine frei ist.</summary>
+    /// <summary>Welle A 1.41.0 (Weisung P12-551): Dauer des Lesens der GPU-Uhr in diesem Bild (-1 = nicht gelesen).</summary>
+    private double _uhrMs = -1;
+
     private unsafe void ZeitabfrageBeginnen()
     {
         if (!ZeitabfrageDa)
@@ -383,10 +386,13 @@ public sealed partial class StadtFlaeche
             {
                 // Patch A 1.20.4 (Weisung P12-457 Punkt 2): Uhr der Grafikkarte jetzt (die Befehle sind abgeschickt, aber noch nicht
                 // gezeichnet) und ein Zeitstempel, den die Grafikkarte erst schreibt, wenn sie an diese Stelle kommt
+                // Welle A 1.41.0 (Weisung P12-551): was das Lesen der Uhr selbst kostet (steht im langsamen Bild, nur Angabe)
+                var uhrBeginn = Stopwatch.GetTimestamp();
                 long jetzt;
                 ((delegate* unmanaged[Stdcall]<int, long*, void>)_glGetI64)(GlTimestamp, &jetzt);
                 _stempelAbgeschickt[_abfrageNaechste] = jetzt;
                 ((delegate* unmanaged[Stdcall]<int, int, void>)_glQCounter)(_stempel[_abfrageNaechste], GlTimestamp);
+                _uhrMs = Stopwatch.GetElapsedTime(uhrBeginn).TotalMilliseconds;
             }
             ((delegate* unmanaged[Stdcall]<int, int, void>)_glBeginQ)(GlTimeElapsed, _abfragen[_abfrageNaechste]);
             _abfrageZeit[_abfrageNaechste] = _bildZeit;

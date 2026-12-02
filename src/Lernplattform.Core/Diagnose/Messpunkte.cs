@@ -47,18 +47,62 @@ public static class Messpunkte
     };
 
     /// <summary>
-    /// Sammelliste 491 (Weisung P12-515/516: „Spiel betreten“ auf Tablets 2 bis 6 s): Teilzeiten des Messpunkts fuer den Kopf von
-    /// spiel_bilder.log, je in ms ab „Seite gebaut“ (null = noch nicht geschehen), z. B. „Spiel betreten in Teilen (ms ab Seite
-    /// gebaut): am Fenster 12, OpenGL-Start 40 bis 260 (Shader und Grundnetze 220), Spielstand da 1800, erstes Bild 300“.
+    /// Sammelliste 491 (Weisungen P12-515/516, P12-548 Punkt 1): Teilzeiten des Messpunkts „Spiel betreten“ fuer den Kopf von
+    /// spiel_bilder.log, je in ms ab „Seite gebaut“ (null = noch nicht geschehen). Seit A 1.41.0 endet der Messpunkt am ersten
+    /// Stadt-Bild nach dem Spielstand (nicht am Himmel-Bild des Vorladens) und die Zeile nennt jeden Schritt des Blocks im
+    /// Oberflaechen-Faden sowie das groesste Stueck dort.
     /// </summary>
-    public static string BetretenTeile(double? amFenster, double? glBeginn, double? glMs, double? spielstand, double erstesBild)
+    public sealed record BetretenZeiten
     {
-        var inv = CultureInfo.InvariantCulture;
+        public double? AmFenster { get; init; }
+        public double? GlBeginn { get; init; }
+        public double? GlMs { get; init; }
+        public double? Geladen { get; init; }
+        public double? TafelGebaut { get; init; }
+        public double? Einsetzen { get; init; }
+        public double? Eingesetzt { get; init; }
+        public double? Gezeigt { get; init; }
+        public double? Angeordnet { get; init; }
+        public double? VorladenBeginn { get; init; }
+        public double? VorladenFertig { get; init; }
+        public double ErstesBild { get; init; }
+        public double? GroesstesStueckMs { get; init; }
+        public double? GroesstesStueckAb { get; init; }
+        public string? Systemwerte { get; init; }
+
+        /// <summary>Seite vor dem ersten Stadt-Bild verlassen (ms ab Seite gebaut): dann gilt der Wert nicht als Messpunkt.</summary>
+        public double? Verlassen { get; init; }
+    }
+
+    /// <summary>
+    /// Die Zeile, z. B. „Spiel betreten in Teilen (ms ab Seite gebaut): am Fenster 12, OpenGL-Start 40 bis 261 (Shader und
+    /// Grundnetze 221), Spielstand geladen 900, Tafel gebaut 930, Einsetzen 930 bis 970, Tafel gezeigt 990, erste Anordnung 1010,
+    /// Vorladen 970 bis 1300, erstes Stadt-Bild 1320; groesstes Stueck im Oberflaechen-Faden 45 ms ab 950“, auf Android dahinter
+    /// die Werte des Systems (ausgelassene Takte). Fehlt ein Teil, steht „?“ bzw. „nein“ statt einer erfundenen Zahl.
+    /// </summary>
+    public static string BetretenTeile(BetretenZeiten z)
+    {
         static string W(double? ms) => ms is { } m && double.IsFinite(m) && m >= 0 ? Math.Round(m).ToString("0", CultureInfo.InvariantCulture) : "?";
-        return "Spiel betreten in Teilen (ms ab Seite gebaut): am Fenster " + W(amFenster)
-            + ", OpenGL-Start " + W(glBeginn) + " bis " + (glBeginn is { } b && glMs is { } g ? W(b + g) : "?") + " (Shader und Grundnetze " + W(glMs) + ")"
-            + ", Spielstand da " + (spielstand is null ? "noch nicht" : W(spielstand))
-            + ", erstes Bild " + W(erstesBild).ToString(inv);
+        var text = new StringBuilder("Spiel betreten in Teilen (ms ab Seite gebaut): am Fenster ").Append(W(z.AmFenster))
+            .Append(", OpenGL-Start ").Append(W(z.GlBeginn)).Append(" bis ").Append(z.GlBeginn is { } b && z.GlMs is { } g ? W(b + g) : "?")
+            .Append(" (Shader und Grundnetze ").Append(W(z.GlMs)).Append(')')
+            .Append(", Spielstand geladen ").Append(z.Geladen is null ? "noch nicht" : W(z.Geladen))
+            .Append(", Tafel gebaut ").Append(z.TafelGebaut is null ? "nein" : W(z.TafelGebaut))
+            .Append(", Einsetzen ").Append(W(z.Einsetzen)).Append(" bis ").Append(W(z.Eingesetzt))
+            .Append(", Tafel gezeigt ").Append(z.Gezeigt is null ? "nein" : W(z.Gezeigt))
+            .Append(", erste Anordnung ").Append(z.Angeordnet is null ? "nein" : W(z.Angeordnet))
+            .Append(", Vorladen ").Append(W(z.VorladenBeginn)).Append(" bis ").Append(W(z.VorladenFertig))
+            .Append(", erstes Stadt-Bild ").Append(W(z.ErstesBild))
+            .Append("; groesstes Stueck im Oberflaechen-Faden ").Append(W(z.GroesstesStueckMs)).Append(" ms ab ").Append(W(z.GroesstesStueckAb));
+        if (z.Verlassen is { } verlassen)
+        {
+            text.Append("; Seite vor dem Stadt-Bild verlassen bei ").Append(W(verlassen)).Append(" (kein Messpunkt)");
+        }
+        if (z.Systemwerte is { Length: > 0 } werte)
+        {
+            text.Append("; ").Append(werte);
+        }
+        return text.ToString();
     }
 
     private static readonly object Sperre = new();

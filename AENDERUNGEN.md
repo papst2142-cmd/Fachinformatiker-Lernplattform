@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.41.0
+Das Spiel startet ohne langes Einfrieren: der Bildschirm bleibt beim Betreten des Spiels beweglich, und der Problembericht zeigt genauer, wo die Zeit bleibt.
+
+- Nach dem Laden des Spielstands baut das Spiel die Spielansichten, die Ortsliste und die Namensschilder jetzt in kleinen Schritten auf. Dazwischen kann das Bild weiterlaufen; vorher stand der Bildschirm dabei am Stück, auf manchen Tablets mehrere Sekunden.
+- Die Innenräume werden beim Betreten jetzt vollständig im Hintergrund vorbereitet; der Bildschirm muss darauf nicht mehr warten.
+- Die Messung „Spiel betreten“ endet jetzt erst am ersten Bild der Stadt nach dem Laden des Spielstands, nicht schon am leeren Himmel während des Ladens. Die Zeit ist dadurch auf manchen Geräten höher als vorher angezeigt, aber ehrlich.
+- Der Problembericht nennt jeden Schritt beim Betreten des Spiels mit seiner Zeit und das längste Stück, in dem der Bildschirm nicht weiterlaufen konnte. Diese Zeile bleibt auch erhalten, wenn die Grafik neu eingerichtet wird (zum Beispiel nach einem Wechsel der Einstellungen).
+- Bei langsamen Bildern nach einem Tippen steht im Bericht zusätzlich, wie lange das Lesen aus der Datenbank gedauert hat.
+- Am Aussehen ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.40.0
 Wer Digitale Vernetzung (FIDV) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
 

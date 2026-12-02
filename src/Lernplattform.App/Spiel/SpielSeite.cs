@@ -84,10 +84,34 @@ public sealed partial class SpielSeite : Grid
     private readonly Dictionary<Button, (double Schrift, Size Groesse)> _schildGroessen = [];
     private readonly DispatcherTimer _takt;
     private readonly long _gebaut = Stopwatch.GetTimestamp();
+    private long _ersteMalAngehaengt;
+    private long _betretenVerlassen;
+    private long _abgehaengtAb;
+
+    /// <summary>Welle A 1.41.0: so lange (ms) darf die Seite vor dem ersten Stadt-Bild abgehaengt sein, ohne als verlassen zu gelten.</summary>
+    public const double VerlassenAbMs = 1000;
     private long _angehaengt = Stopwatch.GetTimestamp();
 
     /// <summary>Sammelliste 491: Zeitstempel, an dem der Spielstand zum ersten Mal da war; 0 = noch nicht.</summary>
     private long _spielDa;
+
+    // Welle A 1.41.0 (Weisung P12-548 Punkt 1): Stempel je Schritt des Blocks nach dem Laden des Spielstands (0 = noch nicht)
+    private long _geladen;
+    private long _tafelGebaut;
+    private long _eingesetzt;
+    private long _gezeigt;
+    private long _angeordnet;
+    private long _erstesBildIrgendein;
+
+    /// <summary>Welle A 1.41.0 (Weisung P12-548 Punkt 1): misst vom Bau der Seite bis zum ersten Stadt-Bild das groesste Stueck im Oberflaechen-Faden.</summary>
+    public FadenWaechter Waechter { get; } = WaechterStarten();
+
+    private static FadenWaechter WaechterStarten()
+    {
+        var waechter = new FadenWaechter();
+        waechter.Starten();
+        return waechter;
+    }
     private readonly TaskCompletionSource<bool> _glEntschieden = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _ersatzErzwungen;
     private int _anhaengen;
@@ -411,15 +435,24 @@ public sealed partial class SpielSeite : Grid
 
         Flaeche.BildGezeichnet += () =>
         {
-            if (ErstesBildMs is null)
+            if (_erstesBildIrgendein == 0)
+            {
+                _erstesBildIrgendein = Stopwatch.GetTimestamp();
+            }
+            // Welle A 1.41.0 (Weisung P12-548 Punkt 1): "Spiel betreten" endet am ersten Stadt-Bild nach dem Spielstand, nicht am
+            // Himmel-Bild des Vorladens (das kam an S24, PC und Mac vor dem Spielstand und verdeckte den Block danach); Messpunkt
+            // (Phase 11 W3) nur, wenn die Seite bis dahin nicht verlassen wurde (sonst misst er die Zeit fern vom Spiel mit)
+            if (ErstesBildMs is null && _spielDa != 0 && !Flaeche.LaedtVor)
             {
                 ErstesBildMs = Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds;
-                // Phase 11 W3 (Weisung P11-21): Messpunkt "Spiel betreten" (Seite gebaut bis zum ersten 3D-Bild)
-                Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
+                Waechter.Beenden();
+                if (_betretenVerlassen == 0)
+                {
+                    Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
+                }
                 // Sammelliste 491: Teilzeiten in den Kopf von spiel_bilder.log (nur Angabe, nichts anderes aendert sich)
-                double? AbGebaut(long stempel) => stempel == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, stempel).TotalMilliseconds;
-                var teile = Core.Diagnose.Messpunkte.BetretenTeile(AbGebaut(_angehaengt), AbGebaut(Flaeche.GlInitBeginn),
-                    Flaeche.GlInitMs >= 0 ? Flaeche.GlInitMs : null, AbGebaut(_spielDa), ErstesBildMs.Value);
+                var teile = Core.Diagnose.Messpunkte.BetretenTeile(BetretenZeitenJetzt());
+                Flaeche.BetretenZeile = teile;
                 Flaeche.Zeiten.Kopf = Flaeche.Zeiten.Kopf.Length > 0 ? Flaeche.Zeiten.Kopf + "\n" + teile : teile;
             }
             OeffnenMs ??= Stopwatch.GetElapsedTime(_angehaengt).TotalMilliseconds;
@@ -477,6 +510,15 @@ public sealed partial class SpielSeite : Grid
         {
             // die Seite wird beim Seitenwechsel ab- und angehaengt; OpenGL richtet sich dann neu ein
             _angehaengt = Stopwatch.GetTimestamp();
+            if (_abgehaengtAb != 0 && Stopwatch.GetElapsedTime(_abgehaengtAb, _angehaengt).TotalMilliseconds > VerlassenAbMs)
+            {
+                _betretenVerlassen = _abgehaengtAb;
+            }
+            _abgehaengtAb = 0;
+            if (_ersteMalAngehaengt == 0)
+            {
+                _ersteMalAngehaengt = _angehaengt;
+            }
             OeffnenMs = null;
             _takt.Start();
             // Phase 8 W8: Toene (Geraet oeffnen und Toene lesen im Hintergrund)
@@ -528,6 +570,11 @@ public sealed partial class SpielSeite : Grid
         {
             // Weisung P7-17: beim Verlassen des Spiels alle Spielschritte fertig schreiben
             Core.Spiel.Spielschlange.AlleLeeren();
+            // Welle A 1.41.0: vor dem Stadt-Bild abgehaengt (Verlassen erst ab VerlassenAbMs)
+            if (ErstesBildMs is null && _betretenVerlassen == 0)
+            {
+                _abgehaengtAb = Stopwatch.GetTimestamp();
+            }
             // Phase 8 W8: Toene nur auf der Spielseite
             TonDienst.SpielVerlassen();
             _anhaengen++;
@@ -709,7 +756,21 @@ public sealed partial class SpielSeite : Grid
     private async Task<StadtSpiel> SitzungLadenAsync(Func<SpielSitzung> laden, Tafel.SpielWege? wege)
     {
         var sitzung = await LadenOderEbeneAsync(laden);
-        var tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege);
+        _geladen = Stopwatch.GetTimestamp();
+        // Welle A 1.41.0 (Weisung P12-548 Punkt 2): der Block nach dem Laden laeuft in Schritten; zwischen zwei Schritten darf
+        // der Oberflaechen-Faden zeichnen (vorher ein Stueck von 95 ms am PC, am Tablet mehrere Sekunden ohne Bild). Die Tafel
+        // bleibt bis zum Ende unsichtbar und nicht antippbar, damit kein halb gebauter Zustand zu sehen ist.
+        await AtmenAsync();
+        var tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege) { Opacity = 0, IsHitTestVisible = false };
+        _tafelGebaut = Stopwatch.GetTimestamp();
+        await AtmenAsync();
+        EventHandler? erstAnordnung = null;
+        erstAnordnung = (_, _) =>
+        {
+            _angeordnet = Stopwatch.GetTimestamp();
+            tafel.LayoutUpdated -= erstAnordnung;
+        };
+        tafel.LayoutUpdated += erstAnordnung;
         tafel.Geaendert += () =>
         {
             Beschriften();
@@ -741,7 +802,24 @@ public sealed partial class SpielSeite : Grid
                 Einsetzen(sitzung.Spiel);
             }
         };
-        Einsetzen(sitzung.Spiel);
+        await AtmenAsync();
+        EinsetzenAnfang(sitzung.Spiel);
+        await AtmenAsync();
+        // jeweils das Spiel, das gerade eingesetzt ist (wechselt es in einer Pause, gilt das neue)
+        if (Spiel is { } fuerListe)
+        {
+            OrtslisteBauen(fuerListe);
+        }
+        await AtmenAsync();
+        if (Spiel is { } fuerSchilder)
+        {
+            SchilderBauen(fuerSchilder);
+        }
+        await AtmenAsync();
+        EinsetzenEnde();
+        await AtmenAsync();
+        tafel.Opacity = 1;
+        tafel.IsHitTestVisible = true;
         if (IsAttachedToVisualTree())
         {
             tafel.Gezeigt();
@@ -750,6 +828,7 @@ public sealed partial class SpielSeite : Grid
         {
             tafel.Zeichnen();
         }
+        _gezeigt = Stopwatch.GetTimestamp();
         return sitzung.Spiel;
     }
 
@@ -799,6 +878,20 @@ public sealed partial class SpielSeite : Grid
 
     private void Einsetzen(StadtSpiel spiel)
     {
+        EinsetzenAnfang(spiel);
+        ListeBauen();
+        EinsetzenEnde();
+    }
+
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 2): dem Oberflaechen-Faden Zeit zum Zeichnen geben (alles mit hoeherer Stufe als
+    /// "Hintergrund", also auch das Bild, laeuft vorher), dann weiter.
+    /// </summary>
+    private static Task AtmenAsync() => Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background).GetTask();
+
+    /// <summary>Erster Teil von <see cref="Einsetzen"/>: Spiel an Tafel, Flaeche und Ereignisse haengen (danach die Ortsliste).</summary>
+    private void EinsetzenAnfang(StadtSpiel spiel)
+    {
         if (_spielDa == 0)
         {
             _spielDa = Stopwatch.GetTimestamp();
@@ -834,9 +927,55 @@ public sealed partial class SpielSeite : Grid
         spiel.SzeneGeaendert += ListeBauen;
         // Patch A 1.22.1 (Sammelliste 478): mit dem Spiel kommt die Ebene, solange die Spielansichten sie nicht verdecken
         EbeneSetzen();
-        ListeBauen();
-        Beschriften();
     }
+
+    /// <summary>Letzter Teil von <see cref="Einsetzen"/> (nach der Ortsliste): beschriften.</summary>
+    private void EinsetzenEnde()
+    {
+        Beschriften();
+        if (_eingesetzt == 0)
+        {
+            _eingesetzt = Stopwatch.GetTimestamp();
+        }
+    }
+
+    /// <summary>Welle A 1.41.0 (Weisung P12-548 Punkt 1): die Teilzeiten von "Spiel betreten" in ms ab Seite gebaut.</summary>
+    private Core.Diagnose.Messpunkte.BetretenZeiten BetretenZeitenJetzt()
+    {
+        double? AbGebaut(long stempel) => stempel == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, stempel).TotalMilliseconds;
+        var vorladenAb = Flaeche.VorladenBeginn;
+        return new()
+        {
+            AmFenster = AbGebaut(_ersteMalAngehaengt),
+            GlBeginn = AbGebaut(Flaeche.GlInitBeginn),
+            GlMs = Flaeche.GlInitMs >= 0 ? Flaeche.GlInitMs : null,
+            Geladen = AbGebaut(_geladen),
+            TafelGebaut = AbGebaut(_tafelGebaut),
+            Einsetzen = AbGebaut(_spielDa),
+            Eingesetzt = AbGebaut(_eingesetzt),
+            Gezeigt = AbGebaut(_gezeigt),
+            Angeordnet = AbGebaut(_angeordnet),
+            VorladenBeginn = AbGebaut(vorladenAb),
+            VorladenFertig = vorladenAb != 0 && Flaeche.VorladenMs is { } v ? AbGebaut(vorladenAb) + v : null,
+            ErstesBild = ErstesBildMs ?? Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds,
+            GroesstesStueckMs = Waechter.GroesstesMs > 0 ? Waechter.GroesstesMs : null,
+            GroesstesStueckAb = AbGebaut(Waechter.GroesstesAb),
+            Systemwerte = Systemwerte.Seit?.Invoke(_gebaut),
+            Verlassen = AbGebaut(_betretenVerlassen),
+        };
+    }
+
+    /// <summary>Welle A 1.41.0 (Start-Test, Gegenprobe zur alten Regel): erstes Bild ueberhaupt (auch Himmel), ms ab Seite gebaut.</summary>
+    public double? ErstesBildIrgendeinMs => _erstesBildIrgendein == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, _erstesBildIrgendein).TotalMilliseconds;
+
+    /// <summary>Welle A 1.41.0 (Start-Test): Zeitstempel in ms ab Seite gebaut.</summary>
+    public double AbGebautMs(long stempel) => Stopwatch.GetElapsedTime(_gebaut, stempel).TotalMilliseconds;
+
+    /// <summary>Welle A 1.41.0: die Seite wurde vor dem ersten Stadt-Bild verlassen (dann kein Messpunkt "Spiel betreten").</summary>
+    public bool BetretenVerlassen => _betretenVerlassen != 0;
+
+    /// <summary>Welle A 1.41.0 (Start-Test): Spielstand eingesetzt, ms ab Seite gebaut (null = noch nicht).</summary>
+    public double? SpielDaMs => _spielDa == 0 ? null : Stopwatch.GetElapsedTime(_gebaut, _spielDa).TotalMilliseconds;
 
     public StadtFlaeche Flaeche { get; }
 
@@ -1256,6 +1395,13 @@ public sealed partial class SpielSeite : Grid
         {
             return;
         }
+        OrtslisteBauen(spiel);
+        SchilderBauen(spiel);
+    }
+
+    /// <summary>Erster Teil von <see cref="ListeBauen"/>: die Ortsliste (Knoepfe "Hingehen" und "Mit dem Bus").</summary>
+    private void OrtslisteBauen(StadtSpiel spiel)
+    {
         _liste.Children.Clear();
         foreach (var ort in spiel.Szene.Orte)
         {
@@ -1290,6 +1436,14 @@ public sealed partial class SpielSeite : Grid
         }
         _busSchluessel = "";
         BusZeitenSetzen();
+    }
+
+    /// <summary>
+    /// Zweiter Teil von <see cref="ListeBauen"/> (Welle A 1.41.0, Weisung P12-548 Punkt 2: beim Betreten mit einer Pause davor):
+    /// die Namensschilder der Haeuser.
+    /// </summary>
+    private void SchilderBauen(StadtSpiel spiel)
+    {
         foreach (var alt in _schildKnoepfe.Values)
         {
             _schilder.Children.Remove(alt);

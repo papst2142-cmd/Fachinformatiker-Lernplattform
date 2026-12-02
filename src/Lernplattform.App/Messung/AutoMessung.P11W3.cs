@@ -20,6 +20,35 @@ public static partial class AutoMessung
         @"^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2} · [A-Za-z0-9. -]+ · (Inhalte laden|Erste Karte|Fachrichtung wechseln (si|ae|dpa|dv)|Fachrichtungs-Paket einsetzen (si|ae|dpa|dv)|Spiel betreten): \d+ ms$",
         RegexOptions.CultureInvariant);
 
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 1): "Spiel betreten" endet am ersten Stadt-Bild nach dem Spielstand (rot sonst);
+    /// dazu als Angabe der Wert nach der alten Regel (erstes Bild ueberhaupt, auch der Himmel des Vorladens), die Zeile im Kopf
+    /// von spiel_bilder.log und die Stuecke im Oberflaechen-Faden ab 16 ms (Waechter).
+    /// </summary>
+    private static void BetretenPruefen(Spiel.SpielSeite seite, Action<string> fund)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var ms = seite.ErstesBildMs!.Value;
+        if (seite.SpielDaMs is not { } da || ms < da)
+        {
+            fund("\"Spiel betreten\" endet vor dem Spielstand (erstes Stadt-Bild " + ms.ToString("0", inv) + " ms, Spielstand "
+                + (seite.SpielDaMs?.ToString("0", inv) ?? "noch nicht") + ")");
+        }
+        if (!seite.Flaeche.Zeiten.Kopf.Contains("Spiel betreten in Teilen", StringComparison.Ordinal)
+            || !seite.Flaeche.BetretenZeile.StartsWith("Spiel betreten in Teilen", StringComparison.Ordinal))
+        {
+            fund("Kopf von spiel_bilder.log ohne Zeile \"Spiel betreten in Teilen\"");
+        }
+        Messwerte.Notiere("Spiel betreten nach Spielstand: " + ms.ToString("0", inv) + " ms (alte Regel, erstes Bild auch Himmel: "
+            + (seite.ErstesBildIrgendeinMs?.ToString("0", inv) ?? "?") + " ms), Spielstand " + (seite.SpielDaMs?.ToString("0", inv) ?? "?")
+            + " ms (nur Angabe, Grenze gilt fuer den Messpunkt)");
+        Messwerte.Notiere("INFO " + seite.Flaeche.BetretenZeile);
+        var stuecke = seite.Waechter.Stuecke;
+        Messwerte.Notiere("INFO Oberflaechen-Faden beim Betreten: groesstes Stueck " + seite.Waechter.GroesstesMs.ToString("0.0", inv)
+            + " ms, " + stuecke.Count + " Stuecke ab " + Spiel.FadenWaechter.ListeAbMs.ToString("0", inv) + " ms"
+            + (stuecke.Count > 0 ? ": " + string.Join(", ", stuecke.Select(s => s.Ms.ToString("0", inv) + " ab " + seite.AbGebautMs(s.Ab).ToString("0", inv))) : ""));
+    }
+
     private static async Task<int> P11W3MesspunkteAsync(MainView ansicht)
     {
         var funde = 0;
@@ -37,7 +66,12 @@ public static partial class AutoMessung
         }
         if (MitSpiel && ansicht.GebauteSeiten.TryGetValue(Seiten.Spiel, out var seite) && seite is Spiel.SpielSeite { ErstesBildMs: not null })
         {
-            erwartet.Add(Messpunkte.Name(Messpunkte.Punkt.SpielBetreten));
+            // vor dem Stadt-Bild verlassen (ganzer Lauf: die Layoutpruefung wechselt die Seite): kein Messpunkt, nur Angabe
+            if (!((Spiel.SpielSeite)seite).BetretenVerlassen)
+            {
+                erwartet.Add(Messpunkte.Name(Messpunkte.Punkt.SpielBetreten));
+            }
+            BetretenPruefen((Spiel.SpielSeite)seite, Fund);
         }
         var pfad = Path.Combine(Core.Daten.Ablage.Datenordner(), Messpunkte.DateiName);
         string[] zeilen = [];

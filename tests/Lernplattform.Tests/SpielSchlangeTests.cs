@@ -256,6 +256,26 @@ public class SpielSchlangeTests
     }
 
     /// <summary>Belegt: die Aktion wirft vorher, nichts im Speicher geaendert, nichts in der Schlange oder Datenbank.</summary>
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 4, Messung): eine Aktion nach geleerter Schlange liest Stempel und Zwischenstand aus
+    /// der Datenbank; diese Zeit steht danach in <see cref="SpielDatenbank.LesenMsAbholen"/> (nur Angabe, die Zeilen bleiben gleich).
+    /// Andere Tests laufen nebenher, darum nur "mehr als 0" (der Zaehler ist fuer alle gemeinsam).
+    /// </summary>
+    [Fact]
+    public void AktionNachGeleerterSchlange_ZaehltDatenbankLesen()
+    {
+        using var ordner = new TempOrdner();
+        var lernstand = Neu(ordner);
+        var schlange = new Spielschlange();
+        var spiel = new Spielablauf(Inhalt, new SpielDatenbank(Schreiber(lernstand), "PC", Lauf, Vorgaenge.Sperren, schlange));
+        spiel.Profil("Probe", new PyObjekt());
+        schlange.Leeren();
+        SpielDatenbank.LesenMsAbholen();
+        spiel.Log(Ereignisse.Feierabend, new PyObjekt { { "tag", 1L } });
+        Assert.True(SpielDatenbank.LesenMsAbholen() > 0, "Lesen aus der Datenbank gezaehlt");
+        schlange.Leeren();
+    }
+
     [Fact]
     public void BelegtAendertNichts()
     {

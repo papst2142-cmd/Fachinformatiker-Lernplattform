@@ -150,8 +150,32 @@ public sealed class SpielDatenbank(LernstandSchreiber schreiber, string geraet, 
         frei?.Dispose();
     }
 
+    private static long _lesenTicks;
+
+    /// <summary>
+    /// Welle A 1.41.0 (Weisung P12-548 Punkt 4, Messung): Zeit, die Aktionen seit dem letzten Abruf mit Lesen aus der Datenbank
+    /// verbracht haben (Stempel, neue Zeilen, Bestenliste, Zwischenstand), mit dem Warten auf den Schreiber davor; nur Angabe
+    /// fuer spiel_bilder.log ("davon Datenbank"), aendert nichts am Ablauf.
+    /// </summary>
+    public static double LesenMsAbholen() => Interlocked.Exchange(ref _lesenTicks, 0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
+    private static T MitLesen<T>(Func<T> lesen)
+    {
+        var beginn = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            return lesen();
+        }
+        finally
+        {
+            Interlocked.Add(ref _lesenTicks, System.Diagnostics.Stopwatch.GetTimestamp() - beginn);
+        }
+    }
+
     /// <summary>Zwischenstand anlegen (vor der ersten Zeile einer Aktion; die Schlange ist dann fuer diese Datenbank leer).</summary>
-    private Zwischenstand ZwischenAnlegen()
+    private Zwischenstand ZwischenAnlegen() => MitLesen(ZwischenLesen);
+
+    private Zwischenstand ZwischenLesen()
     {
         var stempel = DatenbankStempel() ?? new SpielStempel(0, null, null);
         var naechste = Lernstand.Abfragen(
@@ -272,7 +296,7 @@ public sealed class SpielDatenbank(LernstandSchreiber schreiber, string geraet, 
                 return z.Stempel;
             }
         }
-        return DatenbankStempel();
+        return MitLesen(DatenbankStempel);
     }
 
     private SpielStempel? DatenbankStempel()
@@ -293,11 +317,14 @@ public sealed class SpielDatenbank(LernstandSchreiber schreiber, string geraet, 
                 return [.. z.Zeilen.Where(zeile => zeile.Nummer > nummer)];
             }
         }
-        Leeren();
-        var (wo, wert) = Bedingung();
-        var sql = "SELECT id, timestamp, typ, daten FROM spiel_ereignisse WHERE " + wo + " AND id > $nr ORDER BY id";
-        var zeilen = wert is null ? Lernstand.Abfragen(sql, ("$nr", nummer)) : Lernstand.Abfragen(sql, ("$lauf", wert), ("$nr", nummer));
-        return [.. zeilen.Select(z => new SpielZeile((long)z[0]!, z[1], z[2] as string ?? "", z[3] as string))];
+        return MitLesen(() =>
+        {
+            Leeren();
+            var (wo, wert) = Bedingung();
+            var sql = "SELECT id, timestamp, typ, daten FROM spiel_ereignisse WHERE " + wo + " AND id > $nr ORDER BY id";
+            var zeilen = wert is null ? Lernstand.Abfragen(sql, ("$nr", nummer)) : Lernstand.Abfragen(sql, ("$lauf", wert), ("$nr", nummer));
+            return (List<SpielZeile>)[.. zeilen.Select(z => new SpielZeile((long)z[0]!, z[1], z[2] as string ?? "", z[3] as string))];
+        });
     }
 
     public bool BestenSchreiben(string lauf, string art, string schluessel, object? wert, string daten)
@@ -342,8 +369,11 @@ public sealed class SpielDatenbank(LernstandSchreiber schreiber, string geraet, 
                 return [.. z.Besten];
             }
         }
-        Leeren();
-        return Bestenzeilen(Lernstand);
+        return MitLesen(() =>
+        {
+            Leeren();
+            return Bestenzeilen(Lernstand);
+        });
     }
 
     /// <summary>records() fuer eine Datenbank.</summary>
