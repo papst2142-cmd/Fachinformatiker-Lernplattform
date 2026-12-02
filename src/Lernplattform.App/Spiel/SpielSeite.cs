@@ -757,6 +757,12 @@ public sealed partial class SpielSeite : Grid
     {
         var sitzung = await LadenOderEbeneAsync(laden);
         _geladen = Stopwatch.GetTimestamp();
+        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Flaeche bekommt das Spiel sofort, damit das Vorladen der Stadt (Kacheln,
+        // Autos, Figur, Innenraeume) neben den Schritten der Tafel laeuft und nicht erst nach ihnen beginnt (S24: 240 ms spaeter).
+        // Bis zum Ende des Vorladens zeichnet die Flaeche nur den Himmel wie bisher; EinsetzenAnfang setzt dasselbe Spiel nicht
+        // noch einmal (sonst begaenne alles neu: Kamera, Nachladen)
+        _flaecheFrueh = sitzung.Spiel;
+        Flaeche.Spiel = sitzung.Spiel;
         // Welle A 1.41.0 (Weisung P12-548 Punkt 2): der Block nach dem Laden laeuft in Schritten; zwischen zwei Schritten darf
         // der Oberflaechen-Faden zeichnen (vorher ein Stueck von 95 ms am PC, am Tablet mehrere Sekunden ohne Bild). Die Tafel
         // bleibt bis zum Ende unsichtbar und nicht antippbar, damit kein halb gebauter Zustand zu sehen ist.
@@ -813,24 +819,29 @@ public sealed partial class SpielSeite : Grid
         await AtmenAsync();
         if (Spiel is { } fuerSchilder)
         {
-            SchilderBauen(fuerSchilder);
+            await SchilderBauenInStueckenAsync(fuerSchilder);
         }
         await AtmenAsync();
         EinsetzenEnde();
         await AtmenAsync();
-        tafel.Opacity = 1;
-        tafel.IsHitTestVisible = true;
+        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): das Zeigen der Tafel in Schritten, solange sie noch unsichtbar ist; sichtbar und
+        // antippbar wird sie wie bisher im selben Schritt wie ihr letztes Zeichnen (kein halb gezeichneter Zustand zu sehen)
         if (IsAttachedToVisualTree())
         {
-            tafel.Gezeigt();
+            await tafel.GezeigtAsync(AtmenAsync);
         }
         else
         {
             tafel.Zeichnen();
         }
+        tafel.Opacity = 1;
+        tafel.IsHitTestVisible = true;
         _gezeigt = Stopwatch.GetTimestamp();
         return sitzung.Spiel;
     }
+
+    /// <summary>Patch A 1.42.0: das Spiel, das die Flaeche schon vor dem Einsetzen bekam (einmal, beim Betreten).</summary>
+    private StadtSpiel? _flaecheFrueh;
 
     /// <summary>Die Spielansichten ueber der Stadt (null ohne Spielstand, nur Probe).</summary>
     public Tafel.SpielTafel? Tafel { get; private set; }
@@ -916,7 +927,11 @@ public sealed partial class SpielSeite : Grid
             alt.FreiHalt();
         }
         Spiel = spiel;
-        Flaeche.Spiel = spiel;
+        if (!ReferenceEquals(_flaecheFrueh, spiel) || !ReferenceEquals(Flaeche.Spiel, spiel))
+        {
+            Flaeche.Spiel = spiel;
+        }
+        _flaecheFrueh = null;
         if (TuerenSelbstFuerTests)
         {
             spiel.TuerenOeffnenSelbst = true;
@@ -1444,38 +1459,82 @@ public sealed partial class SpielSeite : Grid
     /// </summary>
     private void SchilderBauen(StadtSpiel spiel)
     {
+        SchilderAbbauen();
+        foreach (var (id, name, gehe) in SchilderListe(spiel))
+        {
+            SchildAnlegen(id, name, gehe);
+        }
+        SchilderSetzen();
+    }
+
+    /// <summary>
+    /// Patch A 1.42.0 (Weisung P12-557 Punkt 2): beim Betreten dieselben Schilder in derselben Reihenfolge, aber in Stuecken von
+    /// hoechstens <see cref="SchilderStueckMs"/>; dazwischen darf der Oberflaechen-Faden zeichnen (vorher ein Stueck, lokal 82 ms,
+    /// am S24 vermutlich das Stueck von 309 ms). Die Schilder sind bis zum Ende des Vorladens ohnehin unsichtbar. Wechselt das Spiel
+    /// in einer Pause, hat <see cref="ListeBauen"/> die Schilder schon fuer das neue Spiel gebaut: dann hier nichts mehr.
+    /// </summary>
+    private async Task SchilderBauenInStueckenAsync(StadtSpiel spiel)
+    {
+        SchilderAbbauen();
+        var beginn = Stopwatch.GetTimestamp();
+        foreach (var (id, name, gehe) in SchilderListe(spiel))
+        {
+            if (Stopwatch.GetElapsedTime(beginn).TotalMilliseconds >= SchilderStueckMs)
+            {
+                await AtmenAsync();
+                beginn = Stopwatch.GetTimestamp();
+            }
+            if (!ReferenceEquals(Spiel, spiel))
+            {
+                return;
+            }
+            SchildAnlegen(id, name, gehe);
+        }
+        SchilderSetzen();
+    }
+
+    /// <summary>Patch A 1.42.0: so lange baut das Betreten am Stueck an den Schildern.</summary>
+    public const double SchilderStueckMs = 8;
+
+    private void SchilderAbbauen()
+    {
         foreach (var alt in _schildKnoepfe.Values)
         {
             _schilder.Children.Remove(alt);
         }
         _schildKnoepfe.Clear();
         _schildGroessen.Clear();
-        // W8b (Nico 3a): auch Haeuser ohne Ort (Stellwerk) tragen ein Schild; nicht betretbar, ein Tippen
-        // fuehrt die Figur nur ans Ende ihres Gehwegs an der Strasse
-        foreach (var (id, name, gehe) in spiel.Szene.Orte.Select(o => (o.Id, o.Name, (Action)(() => spiel.GeheZu(o.Id))))
-            .Concat(spiel.Szene.Zierhaeuser.Select(z => (ZierId(z), z.Name, (Action)(() => spiel.GeheZu(z.GehX, z.GehZ))))))
+    }
+
+    /// <summary>
+    /// W8b (Nico 3a): auch Haeuser ohne Ort (Stellwerk) tragen ein Schild; nicht betretbar, ein Tippen fuehrt die Figur nur ans
+    /// Ende ihres Gehwegs an der Strasse.
+    /// </summary>
+    private static List<(string Id, string Name, Action Gehe)> SchilderListe(StadtSpiel spiel) =>
+        [.. spiel.Szene.Orte.Select(o => (o.Id, o.Name, (Action)(() => spiel.GeheZu(o.Id))))
+            .Concat(spiel.Szene.Zierhaeuser.Select(z => (ZierId(z), z.Name, (Action)(() => spiel.GeheZu(z.GehX, z.GehZ)))))];
+
+    private void SchildAnlegen(string id, string name, Action gehe)
+    {
+        var text = new TextBlock { Text = name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.NoWrap }.Groesse("Klein");
+        text.Farbe(TextBlock.ForegroundProperty, "Pinsel.text");
+        var schild = new Button
         {
-            var text = new TextBlock { Text = name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.NoWrap }.Groesse("Klein");
-            text.Farbe(TextBlock.ForegroundProperty, "Pinsel.text");
-            var schild = new Button
-            {
-                Content = text,
-                Padding = new Thickness(10, 4),
-                CornerRadius = new CornerRadius(10),
-                BorderThickness = new Thickness(1),
-                IsVisible = false,
-            };
-            schild.Farbe(Button.BackgroundProperty, "Pinsel.card").Farbe(Button.BorderBrushProperty, "Pinsel.border_hi");
-            Avalonia.Automation.AutomationProperties.SetName(schild, name);
-            schild.Click += (_, _) =>
-            {
-                gehe();
-                Flaeche.AnfordernBild();
-            };
-            _schildKnoepfe[id] = schild;
-            _schilder.Children.Add(schild);
-        }
-        SchilderSetzen();
+            Content = text,
+            Padding = new Thickness(10, 4),
+            CornerRadius = new CornerRadius(10),
+            BorderThickness = new Thickness(1),
+            IsVisible = false,
+        };
+        schild.Farbe(Button.BackgroundProperty, "Pinsel.card").Farbe(Button.BorderBrushProperty, "Pinsel.border_hi");
+        Avalonia.Automation.AutomationProperties.SetName(schild, name);
+        schild.Click += (_, _) =>
+        {
+            gehe();
+            Flaeche.AnfordernBild();
+        };
+        _schildKnoepfe[id] = schild;
+        _schilder.Children.Add(schild);
     }
 
     /// <summary>Schluessel des Schilds eines Hauses ohne Ort (kann nie eine Ort-id sein).</summary>

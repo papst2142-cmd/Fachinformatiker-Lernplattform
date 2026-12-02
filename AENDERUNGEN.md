@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.42.0
+Das Spiel kommt schneller ins Bild: beim Betreten arbeitet das Laden auf mehreren Kernen gleichzeitig, und der Bildschirm wird dabei seltener angehalten.
+
+- Spielinhalt und Grafik werden beim Betreten gleichzeitig geladen statt nacheinander.
+- Die Stadt rund um die Spielfigur, die Autos, die Spielfigur selbst und die Innenräume werden gleich nach dem Spielstand vorbereitet, nicht erst nach dem Aufbau der Spielansichten. Dabei bleibt immer ein Kern für die Bedienung frei.
+- Die Namensschilder der Häuser und das erste Zeigen der Spielansichten laufen in kleinen Schritten; dazwischen kann das Bild weiterlaufen.
+- Am Handy räumt das Programm seinen Arbeitsspeicher beim Laden seltener auf. Jedes Aufräumen hält den Bildschirm kurz an; beim Betreten des Spiels waren das bisher sehr viele.
+- Die Zeitmessung der Grafikkarte liest ihre Uhr nur noch in jedem 30. Bild. Das Lesen kostete am Handy bei jedem Bild über eine Millisekunde.
+- Am Aussehen ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.41.0
 Das Spiel startet ohne langes Einfrieren: der Bildschirm bleibt beim Betreten des Spiels beweglich, und der Problembericht zeigt genauer, wo die Zeit bleibt.
 

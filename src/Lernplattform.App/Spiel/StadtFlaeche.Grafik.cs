@@ -330,6 +330,11 @@ public sealed partial class StadtFlaeche
     /// <summary>Welle A 1.41.0 (Weisung P12-551): Dauer des Lesens der GPU-Uhr in diesem Bild (-1 = nicht gelesen).</summary>
     private double _uhrMs = -1;
 
+    /// <summary>Patch A 1.42.0: die Uhr der Grafikkarte wird in jedem so vielten Bild gelesen.</summary>
+    public const int UhrJedesNteBild = 30;
+
+    private long _uhrZaehler;
+
     private unsafe void ZeitabfrageBeginnen()
     {
         if (!ZeitabfrageDa)
@@ -382,7 +387,11 @@ public sealed partial class StadtFlaeche
         }
         if (!_abfrageLaeuft[_abfrageNaechste])
         {
-            if (_stempelDa)
+            // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Uhr der Grafikkarte zu lesen wartet auf den Treiber (S24 Adreno 750
+            // 1,1 bis 1,5 ms, einmal 6,6 ms je Bild; PC 0,01 ms). Sie wird darum nur noch in jedem UhrJedesNteBild-ten Bild gelesen
+            // (im Mittel unter 0,1 ms je Bild); die Warteschlange der GPU im Bericht stammt dann aus diesen Bildern
+            var uhrLesen = _stempelDa && _uhrZaehler++ % UhrJedesNteBild == 0;
+            if (uhrLesen)
             {
                 // Patch A 1.20.4 (Weisung P12-457 Punkt 2): Uhr der Grafikkarte jetzt (die Befehle sind abgeschickt, aber noch nicht
                 // gezeichnet) und ein Zeitstempel, den die Grafikkarte erst schreibt, wenn sie an diese Stelle kommt

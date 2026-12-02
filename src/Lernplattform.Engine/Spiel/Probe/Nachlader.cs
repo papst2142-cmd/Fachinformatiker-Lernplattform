@@ -284,7 +284,10 @@ public sealed class Nachlader
         var (szene, gruen) = (Szene, MitGruen);
         _ = szene.Laternen;
         // Sammelliste 430: ein Fehler einer Kachel schlaegt nicht durch (kein Abbruch des Ladebilds), er wird gemeldet
-        Parallel.For(0, fehlt.Count, i => ergebnisse[i] = Versuchen(szene, fehlt[i], gruen));
+        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): zwei Kerne bleiben frei (Oberflaechen-Faden; daneben laufen Innenraeume bzw. Autos
+        // und Figur), sonst wartete die Oberflaeche beim Betreten auf einen Kern (Stuecke bis 157 ms); gleiche Kacheln, gleiches Ergebnis
+        var kerne = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 2) };
+        Parallel.For(0, fehlt.Count, kerne, i => ergebnisse[i] = Versuchen(szene, fehlt[i], gruen));
         for (var i = 0; i < fehlt.Count; i++)
         {
             Annehmen(fehlt[i], ergebnisse[i]);
