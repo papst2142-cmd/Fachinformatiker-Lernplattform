@@ -36,7 +36,7 @@
     <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_si_1.fipaket" LogicalName="lernen_si_1.fipaket" />
     <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_ae_7.fipaket" LogicalName="lernen_ae_7.fipaket" />
     <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dpa_4.fipaket" LogicalName="lernen_dpa_4.fipaket" />
-    <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dv_3.fipaket" LogicalName="lernen_dv_3.fipaket" />
+    <EmbeddedResource Include="..\..\tests\Lernplattform.Tests\Testdaten\pakete_echt\lernen_dv_4.fipaket" LogicalName="lernen_dv_4.fipaket" />
   </ItemGroup>
 
   <!-- A 0.39.0 (Weisung P11-40 Frage 5a): Emulator-Probe des Updates im Programm, NUR in der CI (-p:UpdateProbe=true),

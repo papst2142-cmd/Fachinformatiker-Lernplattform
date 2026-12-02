@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.40.0
+Wer Digitale Vernetzung (FIDV) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
+
+- Mit der Fachrichtung Digitale Vernetzung (FIDV) und dem neuen FIDV-Paket kommen 150 Aufträge, 130 Aufgaben mit mehreren Fassungen und 50 Zwischenfälle ins Spiel, verteilt über die Spieltage.
+- Die Themen: Sicherheit vernetzter Systeme, cyber-physische Systeme und Industrie 4.0, Sensoren und Aktoren, Signale und Messdaten, Steuern und Regeln, Feldbusse, IoT-Protokolle und Funk, Netzplanung, Betrieb und Wartung, Inbetriebnahme und Fehlersuche sowie Angriffe und Anomalien. Dazu kommt eine durchgehende Geschichte in sechs Abschnitten.
+- Viele Aufgaben nutzen die neuen Formen: Lücken in einer Konfiguration oder einem Programm füllen, Schritte in die richtige Reihenfolge bringen und Tabellen ausfüllen.
+- Wer eine andere Fachrichtung spielt, merkt davon nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.39.0
 Wer Daten- und Prozessanalyse (FIDP) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
 
