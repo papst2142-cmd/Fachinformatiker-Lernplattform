@@ -240,7 +240,8 @@ public sealed partial class StadtFlaeche
     private (Vector3 Mitte, float Halb) KachelKugel(Stadtteile.Kachel k) => Nachlader.Kugel(_lader?.Grundlage, k);
 
     /// <summary>Ein Takt vor dem Zeichnen: freigeben, hochladen (in Stuecken), noetige Kacheln im Bild sofort.</summary>
-    private void NachladenTakt(GlInterface gl, StadtSpiel spiel, Matrix4x4 sichtProj)
+    /// <remarks>Welle Grafik G2a: Ziel und Mitte rechnet <c>DarstellungRechnen</c> (Lage der Figur vor der Fahrt dieses Bilds).</remarks>
+    private void NachladenTakt(GlInterface gl, (float X, float Z)? ziel, float mx, float mz, Matrix4x4 sichtProj)
     {
         KachelHochladenMs = 0;
         HochladeProbenAbarbeiten(gl);
@@ -249,9 +250,7 @@ public sealed partial class StadtFlaeche
             return;
         }
         // Ankunft mit Bus oder Zug: liegt das Ende des Wegs ausserhalb des Rings, wird es vorher vorbereitet
-        lader.Ziel = ZielFuerProbe ?? (!NachladenGrosseKarte && spiel.WegEnde is { } ende && !spiel.ImInnenraum
-            && MathF.Abs(ende.X - spiel.FigurX) + MathF.Abs(ende.Z - spiel.FigurZ) > Ladeplan.Vor ? ende : null);
-        var (mx, mz) = NachladenMitte(spiel);
+        lader.Ziel = ziel;
         foreach (var k in lader.Takt(mx, mz))
         {
             KachelFreigeben(gl, k);

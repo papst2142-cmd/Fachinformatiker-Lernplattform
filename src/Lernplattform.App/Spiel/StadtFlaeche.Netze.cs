@@ -279,14 +279,27 @@ public sealed partial class StadtFlaeche
     /// <summary>Patch A 0.29.1: Uebergang fertig, der neue Satz ist ganz da (Netze, Gestalten, Verkehr).</summary>
     private void UebergangAbschliessen(GlInterface gl)
     {
+        UebergangZustandAbschliessen(_freiNachUebergang);
+        foreach (var alt in _freiNachUebergang)
+        {
+            alt.Freigeben(gl);
+        }
+        _freiNachUebergang.Clear();
+    }
+
+    private readonly List<GlNetz> _freiNachUebergang = [];
+
+    /// <summary>
+    /// Welle Grafik G2a: der Teil von <see cref="UebergangAbschliessen"/> ohne Grafikkarte (neuer Satz, Verkehr, Netze tauschen);
+    /// die nicht mehr gebrauchten Netze kommen in <paramref name="frei"/> (das Zeichnen gibt sie frei).
+    /// </summary>
+    private void UebergangZustandAbschliessen(List<GlNetz> frei)
+    {
         if (_uebergang is not { } u)
         {
             return;
         }
-        foreach (var alt in _autoNetze.Values)
-        {
-            alt.Freigeben(gl);
-        }
+        frei.AddRange(_autoNetze.Values);
         _autoNetze.Clear();
         foreach (var (fern, netz) in _neuNetze)
         {
@@ -298,65 +311,6 @@ public sealed partial class StadtFlaeche
         _verkehr = u.NeuVerkehr;
         _neuGestalten = null;
         _uebergang = null;
-    }
-
-    /// <summary>
-    /// Autos oder Festgestalten eines Satzes in einem Zeichenaufruf; <paramref name="vorlage"/> = Verkehr des Satzes (gleiche
-    /// Reihenfolge wie die Netze), <paramref name="zeigen"/> = nur diese Fahrzeuge zeigen (Uebergang, sonst alle).
-    /// </summary>
-    private void SatzZeichnen(GlInterface gl, Dictionary<bool, GlNetz> netze, List<FestVerkehr.Gestalt>? gestalten, Verkehr vorlage,
-        Func<Verkehr.Auto, bool>? zeigen, bool fern, GrafikBibliothek grafik, Matrix4x4 sichtProj)
-    {
-        if (!netze.TryGetValue(fern, out var netz))
-        {
-            netz = GlNetz.LadenMitNummern(gl, AutoNetze(vorlage, gestalten, grafik, fern, _gw.AutosHalb));
-            netze[fern] = netz;
-        }
-        if (gestalten is not null)
-        {
-            // W11: Festgestalten im selben Zeichenaufruf wie die Autos (nah alle Schrittbilder, das gezeigte je Gestalt)
-            ZeichnenAutos(gl, netz, FestVerkehr.Lagen(FestVerkehr.Gezeigt(gestalten, _gw.AutosHalb), vorlage, fern, _autoLagen, zeigen), sichtProj);
-            return;
-        }
-        // Welle Grafik G1: bei „halb“ nur jedes zweite Auto (gleiche Auswahl wie die Netze)
-        var autos = FestVerkehr.Gezeigt(vorlage, _gw.AutosHalb);
-        // Welle A 0.61.0: nach den Fahrzeugen die wartenden Figuren der Haltestellen (gleiche Reihenfolge wie die Netze)
-        var anzahl = Math.Min(autos.Count + vorlage.Wartende.Count, AutosHoechstens);
-        for (var i = autos.Count; i < anzahl; i++)
-        {
-            var w = vorlage.Wartende[i - autos.Count];
-            if (!vorlage.Sichtbar(w) || (zeigen is not null && _uebergang is not null) || grafik.Modell(FestVerkehr.WartendModell) is not { } fm)
-            {
-                _autoLagen[i] = Matrix4x4.CreateScale(0) * Matrix4x4.CreateTranslation(0, -1000, 0);
-                continue;
-            }
-            var fa = new Vector3((fm.Min.X + fm.Max.X) / 2, fm.Min.Y, (fm.Min.Z + fm.Max.Z) / 2);
-            _autoLagen[i] = StadtSzene.Lage(fm, fa, new Vector3(FestVerkehr.Massstab(fm)), new Vector3(w.Ort.X, StadtSzene.Hoehe.Gehweg + 0.012f, w.Ort.Y), w.Blick);
-        }
-        for (var i = 0; i < Math.Min(autos.Count, anzahl); i++)
-        {
-            var auto = autos[i];
-            if (zeigen is not null && !zeigen(auto))
-            {
-                _autoLagen[i] = Matrix4x4.CreateScale(0) * Matrix4x4.CreateTranslation(0, -1000, 0);
-            }
-            else if (grafik.Modell(Fahrzeugmodelle.Zeichnen(auto.Modell)) is { } am)
-            {
-                // Sammelliste 493: Ort wie bisher, Blick als Achse Heck-Front (glatt in Kurven)
-                var (ort, richtung) = (auto.Lage(auto.Weg).Ort, auto.Blick(auto.Weg));
-                if (_spiel is { ImBus: true } mitfahrt && auto.Nummer == Buslinie.ErsteNummer)
-                {
-                    _busMitFigur = true;
-                    // Welle A 0.67.0 (Sammelliste 302, Nico 5a): der erste Bus der Linie faehrt die Figur im Zeitraffer
-                    // (kein eigener Zeichenaufruf); danach steht er wieder auf seinem Umlauf
-                    var winkel = mitfahrt.FigurRichtung * MathF.PI / 180f;
-                    (ort, richtung) = (new Vector2(mitfahrt.FigurX, mitfahrt.FigurZ), new Vector2(MathF.Sin(winkel), MathF.Cos(winkel)));
-                }
-                var anker = new Vector3((am.Min.X + am.Max.X) / 2, am.Min.Y, (am.Min.Z + am.Max.Z) / 2);
-                _autoLagen[i] = StadtSzene.Lage(am, anker, new Vector3(StadtSzene.Meter * 1.1f), new Vector3(ort.X, StadtSzene.Hoehe.Strasse, ort.Y), richtung);
-            }
-        }
-        ZeichnenAutos(gl, netz, anzahl, sichtProj);
     }
 
     /// <summary>Patch A 0.29.1: fuer die Toene nur die Autos, die gerade fahren (im Uebergang ohne die Gestalten).</summary>
