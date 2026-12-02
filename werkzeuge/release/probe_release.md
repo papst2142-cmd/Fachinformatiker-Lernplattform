@@ -1,21 +1,21 @@
-Wer Daten- und Prozessanalyse (FIDP) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
+Wer Digitale Vernetzung (FIDV) lernt, bekommt im Spiel jetzt eigene Aufträge, Aufgaben und Zwischenfälle.
 
-- Mit der Fachrichtung Daten- und Prozessanalyse (FIDP) und dem neuen FIDP-Paket kommen 150 Aufträge, 130 Aufgaben mit mehreren Fassungen und 50 Zwischenfälle ins Spiel, verteilt über die Spieltage.
-- Die Themen: Geschäftsprozesse, Prozessmodelle (BPMN und EPK), Prozessoptimierung, Kennzahlen, Datenquellen, Datenqualität, SQL, Statistik, maschinelles Lernen, Auswertung und Berichte sowie Datenschutz. Dazu kommt eine durchgehende Geschichte in sechs Abschnitten.
-- Viele Aufgaben nutzen die neuen Formen: Schritte in die richtige Reihenfolge bringen, falsche Zeilen markieren und Tabellen ausfüllen.
+- Mit der Fachrichtung Digitale Vernetzung (FIDV) und dem neuen FIDV-Paket kommen 150 Aufträge, 130 Aufgaben mit mehreren Fassungen und 50 Zwischenfälle ins Spiel, verteilt über die Spieltage.
+- Die Themen: Sicherheit vernetzter Systeme, cyber-physische Systeme und Industrie 4.0, Sensoren und Aktoren, Signale und Messdaten, Steuern und Regeln, Feldbusse, IoT-Protokolle und Funk, Netzplanung, Betrieb und Wartung, Inbetriebnahme und Fehlersuche sowie Angriffe und Anomalien. Dazu kommt eine durchgehende Geschichte in sechs Abschnitten.
+- Viele Aufgaben nutzen die neuen Formen: Lücken in einer Konfiguration oder einem Programm füllen, Schritte in die richtige Reihenfolge bringen und Tabellen ausfüllen.
 - Wer eine andere Fachrichtung spielt, merkt davon nichts. Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.39.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.40.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.39.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.39.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.39.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.39.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.40.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.40.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.40.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.40.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

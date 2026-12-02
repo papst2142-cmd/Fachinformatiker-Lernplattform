@@ -40,14 +40,14 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// seit A 1.25.0 FIDV Stand 3 (ebenso, braucht A 1.25.0), seit A 1.26.0 FIAE Stand 6 (ebenso, braucht A 1.26.0).
     /// Seit A 1.30.0 FISI Stand 1 (die FISI-Inhalte aus inhalte_csharp und die Stellen aus inhalte/, braucht A 1.30.0).
     /// Seit Weisung P12-510 FIAE Stand 7 (dazu der Abschnitt spiel mit den FIAE-Spielaufgaben, braucht A 1.34.0).
-    /// Seit Weisung P12-537 FIDP Stand 4 (dazu der Abschnitt spiel mit den FIDP-Spielaufgaben, braucht A 1.34.0).
-    /// Die Dateien lernen_ae_1 bis lernen_ae_6, lernen_dpa_1 bis lernen_dpa_3, lernen_dv_1 und lernen_dv_2 bleiben als echte Testdateien liegen.
+    /// Seit Weisung P12-537 FIDP Stand 4 (dazu der Abschnitt spiel mit den FIDP-Spielaufgaben, braucht A 1.34.0), danach ebenso FIDV Stand 4.
+    /// Die Dateien lernen_ae_1 bis lernen_ae_6, lernen_dpa_1 bis lernen_dpa_3, lernen_dv_1 bis lernen_dv_3 bleiben als echte Testdateien liegen.
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
     {
         "ae" => (7, "A 1.34.0"),
         "dpa" => (4, "A 1.34.0"),
-        "dv" => (3, "A 1.25.0"),
+        "dv" => (4, "A 1.34.0"),
         "si" => (1, "A 1.30.0"),
         _ => (2, "A 1.18.0"),
     };

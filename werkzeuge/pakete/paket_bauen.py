@@ -66,7 +66,8 @@ SPIEL_DATEI = "spiel.json"
 # Weisung P12-510: FIAE Stand 7 mit dem Abschnitt spiel (spiel.json: Auftraege, Vorlagen, Zwischenfaelle) braucht A 1.34.0
 # (erst diese App liest und prueft spiel.json mit den neuen Aufgabenformen).
 # Weisung P12-537: FIDP Stand 4 mit dem Abschnitt spiel (FIDP-Spielaufgaben) braucht wie FIAE Stand 7 A 1.34.0.
-LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (7, "A 1.34.0"), "dpa": (4, "A 1.34.0"), "dv": (3, "A 1.25.0")}
+# Weisung P12-537 (FIDV): FIDV Stand 4 mit dem Abschnitt spiel (FIDV-Spielaufgaben) braucht ebenso A 1.34.0.
+LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (7, "A 1.34.0"), "dpa": (4, "A 1.34.0"), "dv": (4, "A 1.34.0")}
 
 
 def lernen_testdatei(fr):
