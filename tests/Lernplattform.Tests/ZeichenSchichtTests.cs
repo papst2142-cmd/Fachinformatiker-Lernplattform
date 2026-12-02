@@ -14,9 +14,9 @@ public class ZeichenSchichtTests
 
     private static string Lies(string datei) => File.ReadAllText(Path.Combine(Spielordner, datei));
 
-    /// <summary>Stellen mit Grafikkarte: GL-Zugang, GL-Aufruf, GL-Konstanten, Netze laden oder freigeben.</summary>
+    /// <summary>Stellen mit Grafikkarte: GL-Zugang, GL-Aufruf, GL als Argument, GL-Konstanten, Netze laden.</summary>
     internal static List<string> GlStellen(string quelltext) =>
-        [.. Regex.Matches(OhneKommentare(quelltext), @"GlInterface|Avalonia\.OpenGL|\bgl\.\w+|GlConsts|GL_\w+|GlNetz\.Laden\w*|\.Freigeben\(\s*gl")
+        [.. Regex.Matches(OhneKommentare(quelltext), @"GlInterface|Avalonia\.OpenGL|\bgl\.\w+|[(,]\s*gl\s*[,)]|GlConsts|GL_\w+|GlNetz\.Laden\w*")
             .Select(m => m.Value)];
 
     /// <summary>Stellen im Zeichnen-Teil, die nicht aus der Lage oder der Schicht kommen (Spiel, Kamera, Felder der Flaeche).</summary>
