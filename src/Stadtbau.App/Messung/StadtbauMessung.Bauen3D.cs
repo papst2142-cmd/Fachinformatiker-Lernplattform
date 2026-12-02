@@ -48,6 +48,7 @@ public static partial class StadtbauMessung
         // Welle A 1.21.0 / S 0.65.0 (Weisung P12-459, Nico 4a): das Werkzeug zeichnet wie das Spiel ohne Kopie (Ring aus 3 Bildern)
         var texturen = a.Drei.TexturenAngelegt;
         var strangVorher = a.Drei.StrangBilder;
+        var ringVorher = a.Drei.RingBilder;
         for (var i = 0; i < 30; i++)
         {
             a.Drei.RequestNextFrameRendering();
@@ -71,14 +72,22 @@ public static partial class StadtbauMessung
                 + ", zuletzt neu: " + a.Drei.LetzteNeueTextur);
         }
         // Welle S 0.74.0 / A 1.45.0 (Weisung P12-567, Nico 4a): mit dem Ring zeichnet das Werkzeug wie das Spiel im eigenen
-        // Zeichen-Strang (nicht im Oberflaechen-Faden); ohne Ring (Windows, macOS) gibt es keinen Strang
+        // Zeichen-Strang (nicht im Oberflaechen-Faden); ohne Ring (Windows, macOS) gibt es keinen Strang. Der Strang fasst Wuensche
+        // zusammen, solange er zeichnet (Lauf 1420: 29 und 15 Bilder fuer 30 Wuensche); darum zaehlt: er zeichnet, und kein
+        // Ring-Bild entstand in dieser Zeit im Oberflaechen-Faden (Ring-Bilder zaehlen beide Wege, Strang-Bilder nur den Strang)
+        // Reihenfolge der Lesungen (vorher Strang dann Ring, nachher Ring dann Strang): ein Bild, das der Strang gerade zaehlt,
+        // macht die Zahl hoechstens kleiner, nie zu einem falschen Fund
+        var ringNachher = a.Drei.RingBilder;
         var strangBilder = a.Drei.StrangBilder - strangVorher;
-        Messwerte.Notiere("Bauen 3D: 3D-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder + ", Zwischenbilder bisher " + a.Drei.ZwischenBilder + ", Faden des Zeichnens "
-            + a.Drei.ZeichenFaden + " (Oberflaeche " + Environment.CurrentManagedThreadId + ")");
+        var ringOberflaeche = ringNachher - ringVorher - strangBilder;
+        Messwerte.Notiere("Bauen 3D: 3D-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder + ", Ring-Bilder im Oberflaechen-Faden "
+            + ringOberflaeche + ", Zwischenbilder bisher " + a.Drei.ZwischenBilder + ", Faden des Zeichnens " + a.Drei.ZeichenFaden + " (Oberflaeche "
+            + Environment.CurrentManagedThreadId + ")");
         if (a.Drei.Weg == Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring
-            && (!a.Drei.StrangAktiv || strangBilder < 30 || a.Drei.ZeichenFaden == Environment.CurrentManagedThreadId))
+            && (!a.Drei.StrangAktiv || strangBilder < 1 || ringOberflaeche > 0 || a.Drei.ZeichenFaden == Environment.CurrentManagedThreadId))
         {
-            Fund("Bauen 3D: Ring ohne eigenen Zeichen-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder);
+            Fund("Bauen 3D: Ring ohne eigenen Zeichen-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder + ", Ring-Bilder im Oberflaechen-Faden "
+                + ringOberflaeche);
         }
         else if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring && a.Drei.StrangAktiv)
         {
