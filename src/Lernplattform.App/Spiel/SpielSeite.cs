@@ -86,6 +86,10 @@ public sealed partial class SpielSeite : Grid
     private readonly long _gebaut = Stopwatch.GetTimestamp();
     private long _ersteMalAngehaengt;
     private long _betretenVerlassen;
+    private long _abgehaengtAb;
+
+    /// <summary>Welle A 1.41.0: so lange (ms) darf die Seite vor dem ersten Stadt-Bild abgehaengt sein, ohne als verlassen zu gelten.</summary>
+    public const double VerlassenAbMs = 1000;
     private long _angehaengt = Stopwatch.GetTimestamp();
 
     /// <summary>Sammelliste 491: Zeitstempel, an dem der Spielstand zum ersten Mal da war; 0 = noch nicht.</summary>
@@ -506,6 +510,11 @@ public sealed partial class SpielSeite : Grid
         {
             // die Seite wird beim Seitenwechsel ab- und angehaengt; OpenGL richtet sich dann neu ein
             _angehaengt = Stopwatch.GetTimestamp();
+            if (_abgehaengtAb != 0 && Stopwatch.GetElapsedTime(_abgehaengtAb, _angehaengt).TotalMilliseconds > VerlassenAbMs)
+            {
+                _betretenVerlassen = _abgehaengtAb;
+            }
+            _abgehaengtAb = 0;
             if (_ersteMalAngehaengt == 0)
             {
                 _ersteMalAngehaengt = _angehaengt;
@@ -561,10 +570,10 @@ public sealed partial class SpielSeite : Grid
         {
             // Weisung P7-17: beim Verlassen des Spiels alle Spielschritte fertig schreiben
             Core.Spiel.Spielschlange.AlleLeeren();
-            // Welle A 1.41.0: vor dem ersten Stadt-Bild verlassen, dann ist "Spiel betreten" kein Messpunkt
+            // Welle A 1.41.0: vor dem Stadt-Bild abgehaengt (Verlassen erst ab VerlassenAbMs)
             if (ErstesBildMs is null && _betretenVerlassen == 0)
             {
-                _betretenVerlassen = Stopwatch.GetTimestamp();
+                _abgehaengtAb = Stopwatch.GetTimestamp();
             }
             // Phase 8 W8: Toene nur auf der Spielseite
             TonDienst.SpielVerlassen();

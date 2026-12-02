@@ -70,7 +70,12 @@ public class SpielBetretenTeileTests
         Assert.True(bedingung > 0 && messpunkt > bedingung && messpunkt - bedingung < 200, "Messpunkt nur ohne Verlassen");
         var abhaengen = seite.IndexOf("DetachedFromVisualTree += (_, _) =>", StringComparison.Ordinal);
         var merken = seite.IndexOf("if (ErstesBildMs is null && _betretenVerlassen == 0)", StringComparison.Ordinal);
-        Assert.True(abhaengen > 0 && merken > abhaengen && merken - abhaengen < 400, "Verlassen beim Abhaengen gemerkt");
+        Assert.True(abhaengen > 0 && merken > abhaengen && merken - abhaengen < 400, "Abhaengen vor dem Stadt-Bild gemerkt");
+        // Start-Test Teil spiel (A 1.41.0): kurzes Ab- und Anhaengen beim Neu-Einrichten von OpenGL (190 ms) ist kein Verlassen,
+        // 114 s fern vom Spiel (ganzer Lauf) schon
+        Assert.Contains("_abgehaengtAb = Stopwatch.GetTimestamp();", seite, StringComparison.Ordinal);
+        Assert.Contains("Stopwatch.GetElapsedTime(_abgehaengtAb, _angehaengt).TotalMilliseconds > VerlassenAbMs", seite, StringComparison.Ordinal);
+        Assert.Contains("public const double VerlassenAbMs = 1000;", seite, StringComparison.Ordinal);
         Assert.Contains("AmFenster = AbGebaut(_ersteMalAngehaengt),", seite, StringComparison.Ordinal);
         var w3 = Quelle("src", "Lernplattform.App", "Messung", "AutoMessung.P11W3.cs");
         Assert.Contains("if (!((Spiel.SpielSeite)seite).BetretenVerlassen)", w3, StringComparison.Ordinal);
