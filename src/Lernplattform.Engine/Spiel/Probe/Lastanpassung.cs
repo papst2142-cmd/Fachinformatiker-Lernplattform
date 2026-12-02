@@ -65,6 +65,11 @@ public sealed class Lastanpassung
     private bool _waermeKlein;
     private bool _waermeBilder;
     private readonly List<string> _wechsel = [];
+    private long _bilderGesamt;
+    private long _zuSpaetGesamt;
+
+    /// <summary>Takt-Treue dieser Sitzung: gemeldete Bilder und davon zu spaet (ueber 1,5 Takte).</summary>
+    public (long Bilder, long ZuSpaet) Takttreue => (_bilderGesamt, _zuSpaetGesamt);
 
     /// <summary>Merker in einstellungen.json: false = Schalter „Bei Wärme oder Last automatisch anpassen“ aus (fehlt = an, Nico 2a).</summary>
     public const string Schluessel = "grafik_anpassen";
@@ -167,8 +172,10 @@ public sealed class Lastanpassung
         {
             return;
         }
+        _bilderGesamt++;
         if (abstandMs > sollMs * ZuSpaetAb)
         {
+            _zuSpaetGesamt++;
             _zuSpaet++;
             _letztesZuSpaet = jetzt;
             if (!_last && _zuSpaet >= LastBilder && jetzt - _lastWechsel >= MindestSekunden)
@@ -216,7 +223,7 @@ public sealed class Lastanpassung
         }
         var waerme = _waerme < 0 ? "nicht verfügbar" : _waerme.ToString(CultureInfo.InvariantCulture);
         var text = string.Create(CultureInfo.InvariantCulture,
-            $"Anpassung an Wärme und Last: an; jetzt {(Last || Warm ? "75 %" : "wie die Stufe")}{(Heiss ? ", höchstens 30 Bilder" : "")}; Wärmestatus {waerme}; Wechsel {_wechsel.Count}");
+            $"Anpassung an Wärme und Last: an; jetzt {(Last || Warm ? "75 %" : "wie die Stufe")}{(Heiss ? ", höchstens 30 Bilder" : "")}; Wärmestatus {waerme}; Takt-Treue {_bilderGesamt - _zuSpaetGesamt} von {_bilderGesamt} Bildern im Takt; Wechsel {_wechsel.Count}");
         return _wechsel.Count > 0 ? text + " (" + string.Join("; ", _wechsel.TakeLast(5)) + ")" : text;
     }
 

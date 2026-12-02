@@ -131,6 +131,16 @@ public sealed class LastanpassungTests
     }
 
     [Fact]
+    public void Takttreue_ZaehltZuSpaeteBilder()
+    {
+        var a = new Lastanpassung();
+        var t = Bilder(a, 0, 7, Takt);
+        Bilder(a, t, 3, Takt * 2);
+        Assert.Equal((10L, 3L), a.Takttreue);
+        Assert.Contains("Takt-Treue 7 von 10 Bildern im Takt", a.Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Aus_ImmerDieStufe()
     {
         var a = new Lastanpassung { An = false };

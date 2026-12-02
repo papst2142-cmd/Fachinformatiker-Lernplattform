@@ -557,6 +557,68 @@ public sealed class Verkehr
         return felder;
     }
 
+    private readonly Dictionary<int, Auto> _belegt = [];
+
+    private void Belegen(Dictionary<int, Auto> belegt, Auto a, Vector2 p)
+    {
+        if (Feld(p) is var f and >= 0)
+        {
+            belegt.TryAdd(f, a);
+        }
+    }
+
+    /// <summary>Anderes Auto zu nah voraus in gleicher Richtung (gleiche Rechnung wie bis A 1.42.0 als Lambda).</summary>
+    private bool AutoVorne(Auto a, Vector2 ort, Vector2 richtung)
+    {
+        foreach (var b in Autos)
+        {
+            if (b == a)
+            {
+                continue;
+            }
+            var (bo, br) = b.Lage();
+            var d = Vector2.Dot(bo - ort, richtung);
+            if (d > 0 && d < AbstandVorne + (b.Halb - Front) && Vector2.Distance(bo, ort) < AbstandVorne + (b.Halb - Front) + 0.05f
+                && Vector2.Dot(br, richtung) > 0.5f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Am Anfang der Strecke steht ein anderes Auto (ausser einem, das dort selbst am Ende hinausfaehrt).</summary>
+    private bool AnfangBelegt(Auto a, double sekunden)
+    {
+        foreach (var b in Autos)
+        {
+            if (b != a && Vector2.Distance(b.Lage().Ort, a.Lage(0).Ort) < AbstandVorne + (2 * Front)
+                && !(AmEnde(b, sekunden) && Vector2.Dot(b.Lage().Richtung, a.Lage(0).Richtung) < 0.5f))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Ein Auto im Ring faehrt auf das Feld bei <paramref name="feld"/> zu.</summary>
+    private bool RingAutoAuf(Auto a, Vector2 feld)
+    {
+        foreach (var b in Autos)
+        {
+            if (b == a)
+            {
+                continue;
+            }
+            var (bo, br) = b.Lage();
+            if (ImRing(bo) && Vector2.Distance(bo, feld) < FeldRadius + VorfahrtWeite && Vector2.Dot(br, feld - bo) > 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>
     /// Alle Autos um <paramref name="sekunden"/> weiter; die Figur steht bei (fx, fz). Reihenfolge fest (die der
     /// Strecken): wer zuerst in ein freies Feld faehrt, belegt es fuer die folgenden.
@@ -570,18 +632,27 @@ public sealed class Verkehr
         // weiter); steht sie auf einem Zebrastreifen, haelt jedes Auto davor
         var alt = AnhaltenAltFuerTests;
         var aufFahrbahn = alt || AufFahrbahn(figurOrt);
-        var zebra = alt ? null : Zebras.FirstOrDefault(z => z.Drauf(figurOrt, 0.05f, 0.1f));
-        // belegt: Felder, in denen ein Auto steht (Heck, Mitte oder Front)
-        var belegt = new Dictionary<int, Auto>();
-        foreach (var a in Autos)
+        // Welle G1 A 1.43.0 (Speicher je Bild): ohne Lambdas und ohne neue Sammlungen je Bild, gleiche Reihenfolge und Rechnung
+        Zebra? zebra = null;
+        if (!alt)
         {
-            foreach (var p in (Vector2[])[a.Lage(a.Weg - a.Halb).Ort, a.Lage().Ort, a.Lage(a.Weg + a.Halb).Ort])
+            foreach (var z in Zebras)
             {
-                if (Feld(p) is var f and >= 0)
+                if (z.Drauf(figurOrt, 0.05f, 0.1f))
                 {
-                    belegt.TryAdd(f, a);
+                    zebra = z;
+                    break;
                 }
             }
+        }
+        // belegt: Felder, in denen ein Auto steht (Heck, Mitte oder Front)
+        var belegt = _belegt;
+        belegt.Clear();
+        foreach (var a in Autos)
+        {
+            Belegen(belegt, a, a.Lage(a.Weg - a.Halb).Ort);
+            Belegen(belegt, a, a.Lage().Ort);
+            Belegen(belegt, a, a.Lage(a.Weg + a.Halb).Ort);
         }
         foreach (var a in Autos)
         {
@@ -614,8 +685,7 @@ public sealed class Verkehr
             }
             // anderes Auto zu nah voraus (gleiche Richtung)?
             // (Welle A 0.61.0: vor einem Bus mit seiner halben Laenge; Autos untereinander unveraendert, b.Halb - Front = 0)
-            var vorne = Autos.Any(b => b != a && b.Lage() is var (bo, br) && Vector2.Dot(bo - ort, richtung) is var d && d > 0 && d < AbstandVorne + (b.Halb - Front)
-                && Vector2.Distance(bo, ort) < AbstandVorne + (b.Halb - Front) + 0.05f && Vector2.Dot(br, richtung) > 0.5f);
+            var vorne = AutoVorne(a, ort, richtung);
             // Kreuzung: das Feld kurz voraus ist von einem anderen Auto belegt (und das Auto steht noch nicht darin)
             var feldJetzt = Feld(ort);
             var feldVoraus = Feld(a.Lage(a.Weg + a.Halb + FeldVorlauf).Ort);
@@ -624,12 +694,10 @@ public sealed class Verkehr
             // (Sammelliste 182): ein Fahrzeug, das selbst am Ende seiner Strecke steht und dort hinausfaehrt (Gegenrichtung
             // zum Anfang), zaehlt nicht; sonst warten zwei am Kartenrand fuer immer aufeinander (Ende der einen Strecke
             // = Anfang der anderen).
-            var anfang = !Rundweg && a.Nummer < Buslinie.ErsteNummer && AmEnde(a, sekunden) && Autos.Any(b => b != a && Vector2.Distance(b.Lage().Ort, a.Lage(0).Ort) < AbstandVorne + (2 * Front)
-                && !(AmEnde(b, sekunden) && Vector2.Dot(b.Lage().Richtung, a.Lage(0).Richtung) < 0.5f));
+            var anfang = !Rundweg && a.Nummer < Buslinie.ErsteNummer && AmEnde(a, sekunden) && AnfangBelegt(a, sekunden);
             // Welle K3b: vor einem Feld am Ring wartet, wer noch nicht im Ring ist, solange ein Auto im Ring darauf zufaehrt
             var vorfahrt = Ringe.Count > 0 && !kreuzung && feldVoraus >= 0 && feldVoraus != feldJetzt && AmRing(Kreuzungen[feldVoraus]) && !ImRing(ort)
-                && Autos.Any(b => b != a && b.Lage() is var (bo, br) && ImRing(bo) && Vector2.Distance(bo, Kreuzungen[feldVoraus]) < FeldRadius + VorfahrtWeite
-                    && Vector2.Dot(br, Kreuzungen[feldVoraus] - bo) > 0);
+                && RingAutoAuf(a, Kreuzungen[feldVoraus]);
             // Welle A 0.60.0: vor der Haltelinie einer Ampel, die fuer diese Fahrtrichtung nicht Gruen zeigt
             var rot = ampelnAn && VorRot(ort, richtung);
             a.Haelt = figur || vorne || kreuzung || anfang || vorfahrt || rot;
@@ -646,9 +714,12 @@ public sealed class Verkehr
                 a.ZuletztGehalten = nr;
                 a.SeitHalt = 0;
                 a.Haelt = true;
-                foreach (var w in Wartende.Where(w => w.Haltestelle == nr && Sichtbar(w)))
+                foreach (var w in Wartende)
                 {
-                    w.WegBis = Zeit + WiederkommenSekunden;
+                    if (w.Haltestelle == nr && Sichtbar(w))
+                    {
+                        w.WegBis = Zeit + WiederkommenSekunden;
+                    }
                 }
                 continue;
             }

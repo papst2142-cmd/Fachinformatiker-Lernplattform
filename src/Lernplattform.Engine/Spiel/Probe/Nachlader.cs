@@ -161,9 +161,13 @@ public sealed class Nachlader
         return (new Vector3(m.X, h / 2, m.Y), MathF.Sqrt((2 * (Stadtteile.Groesse / 2) * (Stadtteile.Groesse / 2)) + (h * h / 4)));
     }
 
+    private readonly List<Stadtteile.Kachel> _frei = [];
+    private readonly List<Stadtteile.Kachel> _bereitWeg = [];
+
     /// <summary>
     /// Ein Takt an der Stelle (<paramref name="x"/>, <paramref name="z"/>): fertigen Hintergrundbau uebernehmen, ferne Kacheln
-    /// freigeben (Rueckgabe: diese Kacheln muss die Oberflaeche auf der Grafikkarte freigeben), den naechsten Bau starten.
+    /// freigeben (Rueckgabe: diese Kacheln muss die Oberflaeche auf der Grafikkarte freigeben; die Liste gilt bis zum naechsten
+    /// Takt, Welle G1 A 1.43.0: kein neuer Speicher je Bild), den naechsten Bau starten.
     /// </summary>
     public List<Stadtteile.Kachel> Takt(float x, float z)
     {
@@ -174,7 +178,8 @@ public sealed class Nachlader
             _noetig = Ladeplan.Noetig(x, z, Szene.Breite, Szene.Tiefe);
             _vor = Ladeplan.Vorbereiten(x, z, Szene.Breite, Szene.Tiefe);
         }
-        var frei = new List<Stadtteile.Kachel>();
+        var frei = _frei;
+        frei.Clear();
         foreach (var k in _geladen.Keys)
         {
             if (Ladeplan.FreigebenNah(k, x, z))
@@ -186,11 +191,19 @@ public sealed class Nachlader
         {
             _geladen.Remove(k);
         }
-        foreach (var k in _bereit.Keys.Where(k => Ladeplan.FreigebenVor(k, x, z) && !_zielKacheln.Contains(k)).ToList())
+        _bereitWeg.Clear();
+        foreach (var k in _bereit.Keys)
+        {
+            if (Ladeplan.FreigebenVor(k, x, z) && !_zielKacheln.Contains(k))
+            {
+                _bereitWeg.Add(k);
+            }
+        }
+        foreach (var k in _bereitWeg)
         {
             _bereit.Remove(k);
         }
-        if (_bau is null && _vor.Concat(_zielKacheln).Where(k => !_geladen.ContainsKey(k) && !_bereit.ContainsKey(k) && !_kaputt.Contains(k)).Take(1).ToList() is [var naechste])
+        if (_bau is null && NaechsteFehlende() is { } naechste)
         {
             _bauKachel = naechste;
             if (_hintergrund)
@@ -229,6 +242,26 @@ public sealed class Nachlader
     }
 
     /// <summary>Noetige Kacheln, die weder geladen noch vorbereitet sind (naechste zuerst).</summary>
+    /// <summary>Erste Kachel aus Vorbereiten, dann Ziel, die weder geladen, bereit noch kaputt ist (wie bis A 1.42.0 per LINQ).</summary>
+    private Stadtteile.Kachel? NaechsteFehlende()
+    {
+        foreach (var k in _vor)
+        {
+            if (!_geladen.ContainsKey(k) && !_bereit.ContainsKey(k) && !_kaputt.Contains(k))
+            {
+                return k;
+            }
+        }
+        foreach (var k in _zielKacheln)
+        {
+            if (!_geladen.ContainsKey(k) && !_bereit.ContainsKey(k) && !_kaputt.Contains(k))
+            {
+                return k;
+            }
+        }
+        return null;
+    }
+
     public IEnumerable<Stadtteile.Kachel> Fehlend() => _noetig.Where(k => !_geladen.ContainsKey(k) && !_bereit.ContainsKey(k) && !_kaputt.Contains(k));
 
     /// <summary>Die Kachel liegt jetzt auf der Grafikkarte (ihre Netze im Prozessor werden nicht mehr gehalten).</summary>
