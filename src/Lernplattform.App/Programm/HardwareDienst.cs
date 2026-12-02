@@ -98,8 +98,9 @@ public static class HardwareDienst
         {
             return "";
         }
+        // nur Android setzt Hardware.Plattform; am PC ist das Modell null und die Liste greift nie
         var modell = Hardware.Plattform?.Invoke().Modell;
-        return Grafikstufen.AusListe(new Grafikstufen.Geraet(!OperatingSystem.IsAndroid(), null, 0, null, modell)) is { } e
+        return Grafikstufen.AusListe(new Grafikstufen.Geraet(false, null, 0, null, modell)) is { } e
             ? " (automatisch, Geräteliste " + e.Name + ")"
             : " (automatisch)";
     }
