@@ -1636,7 +1636,7 @@ public sealed partial class SpielSeite : Grid
         {
             return null;
         }
-        var wahl = Core.Spiel.Probe.Grafikstufen.Automatisch(Core.Spiel.Probe.Grafikstufen.DiesesGeraet(Flaeche.GlRenderer));
+        var wahl = Core.Spiel.Probe.Grafikstufen.Automatisch(Core.Spiel.Probe.Grafikstufen.DiesesGeraet(Flaeche.GlRenderer, Core.Diagnose.Hardware.Plattform?.Invoke().Modell));
         if (!Programm.Zustand.Einstellungen.NurAnzeige)
         {
             // Patch A 1.20.4 (Weisung P12-457 Punkt 1): als automatische Wahl merken (eine eigene Wahl in den Optionen loescht den Merker)

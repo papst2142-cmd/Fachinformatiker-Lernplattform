@@ -253,8 +253,47 @@ public static class Grafikstufen
         ["bilder"] = w.BilderHoechstens,
     };
 
-    /// <summary>Messbare Werte des Geraets fuer die automatische Wahl (null = das System liefert den Wert nicht).</summary>
-    public sealed record Geraet(bool Pc, long? RamBytes, int Kerne, string? Renderer);
+    /// <summary>
+    /// Messbare Werte des Geraets fuer die automatische Wahl (null = das System liefert den Wert nicht). Welle G1 A 1.43.0:
+    /// <paramref name="Modell"/> = Modellname des Geraets (Android <c>Build.MODEL</c>, PC null) fuer die <see cref="Geraeteliste"/>.
+    /// </summary>
+    public sealed record Geraet(bool Pc, long? RamBytes, int Kerne, string? Renderer, string? Modell = null);
+
+    /// <summary>
+    /// Welle Engine Grafik G1 (A 1.43.0, Weisung P12-561, Nico 2b): feste Vorgabe fuer Nicos Geraete, vor der Tabelle. Schluessel =
+    /// Anfang des Modellnamens (Grossschrift), Wert = Stufe und Name fuer den Bericht. S24 Ultra = Hoch, Tab 12 Pro = Mittel
+    /// (Bilder wie der Bildschirm, 60 Hz), Tab A8, Tab A9+ und Lenovo-Tab = Niedrig (30 Bilder). Gilt nur fuer die automatische
+    /// Wahl; eine eigene Wahl bleibt immer.
+    /// </summary>
+    public static readonly IReadOnlyList<(string ModellAnfang, Grafikstufe Stufe, string Name)> Geraeteliste =
+    [
+        ("SM-S928", Grafikstufe.Hoch, "Galaxy S24 Ultra"),
+        ("ATSPWI", Grafikstufe.Mittel, "Tab 12 Pro"),
+        ("SM-X200", Grafikstufe.Niedrig, "Galaxy Tab A8"),
+        ("SM-X205", Grafikstufe.Niedrig, "Galaxy Tab A8"),
+        ("SM-X210", Grafikstufe.Niedrig, "Galaxy Tab A9+"),
+        ("SM-X216", Grafikstufe.Niedrig, "Galaxy Tab A9+"),
+        ("SM-X218", Grafikstufe.Niedrig, "Galaxy Tab A9+"),
+        ("TB311", Grafikstufe.Niedrig, "Lenovo Tab"),
+    ];
+
+    /// <summary>Eintrag der <see cref="Geraeteliste"/> fuer dieses Modell (nur Handy/Tablet), sonst null.</summary>
+    public static (string ModellAnfang, Grafikstufe Stufe, string Name)? AusListe(Geraet g)
+    {
+        if (g.Pc || string.IsNullOrWhiteSpace(g.Modell))
+        {
+            return null;
+        }
+        var m = g.Modell.Trim().ToUpperInvariant();
+        foreach (var e in Geraeteliste)
+        {
+            if (m.StartsWith(e.ModellAnfang, StringComparison.Ordinal))
+            {
+                return e;
+            }
+        }
+        return null;
+    }
 
     /// <summary>Ergebnis der automatischen Wahl mit der Zeile der festen Tabelle.</summary>
     public sealed record Wahl(Grafikstufe Stufe, string Regel);
@@ -263,7 +302,7 @@ public static class Grafikstufen
 
     /// <summary>
     /// Nico 4 = b: automatische Wahl nach Geraet, nur einmal beim ersten Start (Merker fehlt), danach nie von allein.
-    /// Feste Tabelle (erste passende Zeile gilt):
+    /// Feste Tabelle (erste passende Zeile gilt; seit A 1.43.0 davor Zeile 0 = <see cref="Geraeteliste"/>):
     /// <list type="number">
     /// <item>Zeichnung ohne Grafikkarte (llvmpipe, softpipe, SwiftShader, Microsoft Basic Render, „Software“) → Niedrig.</item>
     /// <item>Weniger als 6 GB Arbeitsspeicher oder weniger als 4 Kerne → Niedrig.</item>
@@ -275,6 +314,11 @@ public static class Grafikstufen
     /// </summary>
     public static Wahl Automatisch(Geraet g)
     {
+        // Welle G1 A 1.43.0 (Nico 2b): Zeile 0 = feste Geraeteliste vor der Tabelle
+        if (AusListe(g) is { } liste)
+        {
+            return new(liste.Stufe, "0 Geraeteliste " + liste.Name);
+        }
         var r = (g.Renderer ?? "").ToUpperInvariant();
         if (r.Contains("LLVMPIPE", StringComparison.Ordinal) || r.Contains("SOFTPIPE", StringComparison.Ordinal)
             || r.Contains("SWIFTSHADER", StringComparison.Ordinal) || r.Contains("BASIC RENDER", StringComparison.Ordinal)
@@ -327,10 +371,10 @@ public static class Grafikstufen
     }
 
     /// <summary>Geraetewerte dieses Geraets (PC = nicht Android); den Renderer kennt erst die Grafik.</summary>
-    public static Geraet DiesesGeraet(string? renderer) => DiesesGeraet(!OperatingSystem.IsAndroid(), renderer);
+    public static Geraet DiesesGeraet(string? renderer, string? modell = null) => DiesesGeraet(!OperatingSystem.IsAndroid(), renderer, modell);
 
     /// <summary>Geraetewerte dieses Rechners (Arbeitsspeicher laut .NET, Kerne); den Renderer kennt erst die Grafik.</summary>
-    public static Geraet DiesesGeraet(bool pc, string? renderer)
+    public static Geraet DiesesGeraet(bool pc, string? renderer, string? modell = null)
     {
         long? ram = null;
         try
@@ -342,6 +386,6 @@ public static class Grafikstufen
         {
             ram = null;
         }
-        return new Geraet(pc, ram, Environment.ProcessorCount, renderer);
+        return new Geraet(pc, ram, Environment.ProcessorCount, renderer, pc ? null : modell);
     }
 }

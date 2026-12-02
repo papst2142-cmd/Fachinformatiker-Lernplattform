@@ -39,7 +39,7 @@ public static partial class AutoMessung
         }
 
         // automatische Wahl dieses Rechners (nur Angabe; der Start-Test misst mit gesetztem Merker)
-        var geraet = Grafikstufen.DiesesGeraet(flaeche.GlRenderer);
+        var geraet = Grafikstufen.DiesesGeraet(flaeche.GlRenderer, Core.Diagnose.Hardware.Plattform?.Invoke().Modell);
         var wahl = Grafikstufen.Automatisch(geraet);
         Messwerte.Notiere(string.Create(inv,
             $"Spiel: Grafik automatische Wahl dieses Rechners: {GrafikTexte.Name(wahl.Stufe)} (Regel: {wahl.Regel}; Renderer \"{flaeche.GlRenderer}\", RAM {(geraet.RamBytes is { } r ? (r / (1024.0 * 1024 * 1024)).ToString("F1", inv) + " GB" : "unbekannt")}, Kerne {geraet.Kerne}); Merker vor dem Start-Test: {(GrafikMerkerVorStart is { } m ? Grafikstufen.Name(m) : "fehlte")}"));

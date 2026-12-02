@@ -140,6 +140,50 @@ public sealed class GrafikstufenTests
         Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Automatisch(stark with { RamBytes = (16 * Gb) - 1 }).Stufe);
     }
 
+    /// <summary>
+    /// Welle G1 A 1.43.0 (Weisung P12-561, Nico 2b): Nicos Geraete mit den Werten aus seinen Berichten bekommen die feste Vorgabe
+    /// (S24 Ultra Hoch, Tab 12 Pro Mittel, Tab A8/A9+/Lenovo Niedrig), vor der Tabelle.
+    /// </summary>
+    public static TheoryData<string, string, long, int, string, Grafikstufe> NicosGeraete => new()
+    {
+        { "S24 Ultra", "SM-S928B", 12 * Gb, 8, "Adreno (TM) 750", Grafikstufe.Hoch },
+        { "Tab 12 Pro", "ATSPWI", 8 * Gb, 8, "Mali-G720", Grafikstufe.Mittel },
+        { "Tab A8", "SM-X200", 3 * Gb, 8, "Mali-G52", Grafikstufe.Niedrig },
+        { "Tab A9+", "SM-X210", 8 * Gb, 8, "Adreno (TM) 619", Grafikstufe.Niedrig },
+        { "Lenovo", "TB311FU", 4 * Gb, 8, "Mali-G52 MC2", Grafikstufe.Niedrig },
+    };
+
+    [Theory]
+    [MemberData(nameof(NicosGeraete))]
+    public void Automatisch_Geraeteliste_NicosGeraete(string fall, string modell, long ram, int kerne, string renderer, Grafikstufe stufe)
+    {
+        var wahl = Grafikstufen.Automatisch(new Grafikstufen.Geraet(false, ram, kerne, renderer, modell));
+        Assert.True(wahl.Stufe == stufe, fall + ": " + wahl.Stufe + " (" + wahl.Regel + ")");
+        Assert.StartsWith("0 Geraeteliste ", wahl.Regel, StringComparison.Ordinal);
+        // Kleinschrift und Leerzeichen am Rand aendern nichts
+        Assert.Equal(stufe, Grafikstufen.Automatisch(new Grafikstufen.Geraet(false, ram, kerne, renderer, " " + modell.ToLowerInvariant() + " ")).Stufe);
+    }
+
+    [Fact]
+    public void Automatisch_Geraeteliste_Gegenproben()
+    {
+        var s24 = new Grafikstufen.Geraet(false, 12 * Gb, 8, "Adreno (TM) 750", "SM-S928B");
+        Assert.Equal(Grafikstufe.Hoch, Grafikstufen.Automatisch(s24).Stufe);
+        // ohne Modell oder mit anderem Modell gilt die Tabelle wie bisher (Handy nie Hoch)
+        Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Automatisch(s24 with { Modell = null }).Stufe);
+        Assert.Equal(Grafikstufe.Mittel, Grafikstufen.Automatisch(s24 with { Modell = "SM-S921B" }).Stufe);
+        // am PC zaehlt die Liste nie
+        Assert.Equal(Grafikstufe.Niedrig, Grafikstufen.Automatisch(new Grafikstufen.Geraet(true, 32 * Gb, 16, "llvmpipe", "SM-S928B")).Stufe);
+        Assert.Null(Grafikstufen.AusListe(new Grafikstufen.Geraet(true, 32 * Gb, 16, "x", "SM-S928B")));
+        // Tab 12 Pro: die Tabelle gaebe Mittel auch so (Mali-G7xx), die Liste nennt es ausdruecklich
+        Assert.Equal("0 Geraeteliste Tab 12 Pro", Grafikstufen.Automatisch(new Grafikstufen.Geraet(false, 8 * Gb, 8, "Mali-G720", "ATSPWI")).Regel);
+        // eine selbst gewaehlte Stufe bleibt: die Liste wirkt nur ueber die automatische Wahl (Merker fehlt)
+        var werte = new System.Text.Json.Nodes.JsonObject();
+        Grafikstufen.Wert(werte, Grafikstufe.Niedrig);
+        Assert.False(Grafikstufen.Automatisch(werte));
+        Assert.Equal(Grafikstufe.Niedrig, Grafikstufen.Lesen(werte));
+    }
+
     [Fact]
     public void Belastung_MitteltUeberFuenfSekunden_UndNichtsGeschaetzt()
     {
