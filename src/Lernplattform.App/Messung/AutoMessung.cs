@@ -228,6 +228,14 @@ public static partial class AutoMessung
             return n;
         }
         // Engine festigen 3 (A 1.16.0, Sammelliste 438): kurzer Teil nur fuer die Messreihe (messreihe.yml), misst den kalten Bau
+        if (Teil == TeilStrang)
+        {
+            // Welle Grafik G2b: lokaler kurzer Teil nur fuer den Zeichen-Strang
+            var n = funde + await Ausgabe3DAsync(ansicht);
+            n += await ZeichenStrangAsync(ansicht);
+            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
+            return n;
+        }
         if (Teil == TeilKaltbau)
         {
             var n = funde + await KaltbauTeilAsync(ansicht);
@@ -338,6 +346,8 @@ public static partial class AutoMessung
             funde += await Speicher473Async(ansicht);          // Patch A 1.19.1: Speicher je Bild und je Beschriften (Sammelliste 473)
             Zeitplan("Ausgabe3DAsync");
             funde += await Ausgabe3DAsync(ansicht);            // Welle A 1.21.0: 3D ohne Kopie (Ring), Gegenproben alter Weg und Fehler
+            Zeitplan("ZeichenStrangAsync");
+            funde += await ZeichenStrangAsync(ansicht);        // Welle Grafik G2b: eigener Zeichen-Strang, 200-ms-Block, Rueckfall
             if (Teil is null)
             {
                 // lokal (ohne Teil) auch der Teil der Testkarte; die CI misst ihn als eigenen Schritt

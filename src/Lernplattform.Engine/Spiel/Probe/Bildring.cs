@@ -99,6 +99,18 @@ public sealed class Bildring
         }
     }
 
+    /// <summary>Welle Grafik G2b: liegt ein geschicktes, noch nicht gezeigtes Bild bereit?</summary>
+    public bool HatNeues
+    {
+        get
+        {
+            lock (_sperre)
+            {
+                return _neu is not null;
+            }
+        }
+    }
+
     /// <summary>Zaeune, die niemand mehr braucht (vom Faden des Bildschirms zu loeschen, solange sein Zeichenkontext gilt).</summary>
     public nint[] Wegwerfen()
     {

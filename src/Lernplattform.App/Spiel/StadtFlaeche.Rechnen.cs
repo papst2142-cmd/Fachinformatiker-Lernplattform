@@ -75,6 +75,16 @@ public sealed partial class StadtFlaeche
         public bool RingZeigen;
         public Matrix4x4 Ring;
         public PyObjekt? Aussehen;
+
+        // Welle Grafik G2b: was die Zeichen-Hilfen vorher selbst aus dem Spiel lasen (das Zeichnen liest kein Spiel mehr)
+        public GrafikBibliothek? SpielGrafik;
+        public int LieferZahl;
+        public (Vector2 Mitte, Vector2 Aussen)? LieferLage;
+        public IReadOnlyList<Innenraum.GlastuerLage> GlasLagen = [];
+        public string TuerSchluessel = "";
+        public IReadOnlyDictionary<int, TuerOffen>? TuerOffen;
+        public List<Teil>? MarkTeile;
+        public string MarkSchluessel = "";
     }
 
     private readonly BildLage _lage = new();
@@ -163,6 +173,9 @@ public sealed partial class StadtFlaeche
         l.Breite = (int)Math.Max(1, Bounds.Width * skalierung);
         l.Hoehe = (int)Math.Max(1, Bounds.Height * skalierung);
         var himmel = Himmel();
+        // Welle Grafik G2b: Farbe des Themas und „dunkel“ fuer das Zeichnen und Zwischenbilder festhalten (nur die Oberflaeche fragt Avalonia)
+        _zwThemaHimmel = new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f);
+        _bildDunkel = IstDunkel();
         var licht = AktuellesLicht();
         var tagAnteil = (licht.Hell - 0.42f) / 0.58f;
         var hv = Vector3.Lerp(licht.Himmel, new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f), Math.Clamp(tagAnteil, 0f, 1f));
@@ -184,9 +197,11 @@ public sealed partial class StadtFlaeche
         }
         var spiel = _spiel!;
         var kam = kamera!;
+        HilfenRechnen(l, spiel);
         l.Licht = licht;
-        l.Hell = (IstDunkel() ? 0.72f : 1f) * licht.Hell;
+        l.Hell = (_bildDunkel ? 0.72f : 1f) * licht.Hell;
         l.Auge = kam.Auge;
+        _bildAuge = kam.Auge;
         l.Flaeche = flaeche;
         l.FernBild = fernBild;
         l.Nachladen = nachladen;
@@ -281,6 +296,13 @@ public sealed partial class StadtFlaeche
         }
         var grafikA = spiel.Grafik!;
         var schritt = AutoSchritt > 0 ? AutoSchritt : _verkehr!.Laeuft(jetzt, VerkehrNurNachBedienen) ? dt : 0;
+        if (_verkehrVoraus > 0)
+        {
+            // Welle Grafik G2b: was im Zwischenbild schon gefahren ist, faehrt nicht noch einmal (ohne Zwischenbild 0: wie vorher)
+            var voraus = Math.Min(_verkehrVoraus, schritt);
+            schritt -= voraus;
+            _verkehrVoraus = 0;
+        }
         if (_uebergang is { } u)
         {
             // Patch A 0.29.1: tauschen nur ausserhalb des Sichtkegels, am Rundlauf oder nach der Hoechstzeit
@@ -304,6 +326,15 @@ public sealed partial class StadtFlaeche
             // die Figur sitzt im Bus (sie selbst wird nicht gezeichnet, der Bus faehrt sie)
             _busMitFigur = true;
         }
+        AutoLagenSetzen(l, kamera, grafikA, spiel.ImBus);
+    }
+
+    /// <summary>
+    /// Fernform und Lagen der Fahrzeuge beider Saetze in die Lage (Bild und Zwischenbild); <paramref name="imBus"/> = die Figur faehrt im
+    /// ersten Bus der Linie (im Zwischenbild nie).
+    /// </summary>
+    private void AutoLagenSetzen(BildLage l, Kamera kamera, GrafikBibliothek grafikA, bool imBus)
+    {
         // ab AutoFern Abstand eine einfache Fernform (zwei Kaesten in der Hauptfarbe des Autos)
         l.AutoFern = _gw.Fern(kamera.Abstand);
         l.Grafik = grafikA;
@@ -312,7 +343,7 @@ public sealed partial class StadtFlaeche
         l.AltGestalten = _gestalten;
         l.AltLagen = _autoLagen;
         l.NeuLagen = _autoLagenNeu;
-        l.AltAnzahl = AutoLagenRechnen(_gestalten, l.AltVorlage, zeigen, l.AutoFern, grafikA, _autoLagen);
+        l.AltAnzahl = AutoLagenRechnen(_gestalten, l.AltVorlage, zeigen, l.AutoFern, grafikA, _autoLagen, imBus);
         l.NeuVorlage = null;
         l.NeuGestalten = null;
         l.NeuAnzahl = 0;
@@ -320,7 +351,7 @@ public sealed partial class StadtFlaeche
         {
             l.NeuVorlage = u3.NeuVerkehr;
             l.NeuGestalten = _neuGestalten;
-            l.NeuAnzahl = AutoLagenRechnen(_neuGestalten, u3.NeuVerkehr, zeigen, l.AutoFern, grafikA, _autoLagenNeu);
+            l.NeuAnzahl = AutoLagenRechnen(_neuGestalten, u3.NeuVerkehr, zeigen, l.AutoFern, grafikA, _autoLagenNeu, imBus);
         }
     }
 
@@ -330,7 +361,7 @@ public sealed partial class StadtFlaeche
     /// Lagen zurueck; der erste Bus der Linie faehrt die Figur (<see cref="_busMitFigur"/>).
     /// </summary>
     private int AutoLagenRechnen(List<FestVerkehr.Gestalt>? gestalten, Verkehr vorlage, Func<Verkehr.Auto, bool>? zeigen, bool fern,
-        GrafikBibliothek grafik, Matrix4x4[] lagen)
+        GrafikBibliothek grafik, Matrix4x4[] lagen, bool imBus)
     {
         if (gestalten is not null)
         {
@@ -363,7 +394,7 @@ public sealed partial class StadtFlaeche
             {
                 // Sammelliste 493: Ort wie bisher, Blick als Achse Heck-Front (glatt in Kurven)
                 var (ort, richtung) = (auto.Lage(auto.Weg).Ort, auto.Blick(auto.Weg));
-                if (_spiel is { ImBus: true } mitfahrt && auto.Nummer == Buslinie.ErsteNummer)
+                if (imBus && _spiel is { } mitfahrt && auto.Nummer == Buslinie.ErsteNummer)
                 {
                     _busMitFigur = true;
                     // Welle A 0.67.0 (Sammelliste 302, Nico 5a): der erste Bus der Linie faehrt die Figur im Zeitraffer
@@ -438,6 +469,41 @@ public sealed partial class StadtFlaeche
         // Welle A 1.22.0: im Zug sitzt die Figur im Zug (sie selbst wird nicht gezeichnet)
         l.FigurWeg = _busMitFigur || spiel.FigurImZug;
         LetzteFigurLage = l.FigurWeg ? null : l.FigurLage;
+    }
+
+    /// <summary>
+    /// Welle Grafik G2b (offener Punkt aus P12-348): Spielwerte der Zeichen-Hilfen (Figuren-Grafik, Lieferpaket, Glastueren, Raumtueren,
+    /// Markierung beim Einrichten) vorn ablegen; Werte und Reihenfolge wie vorher im Zeichnen (pixelgleich).
+    /// </summary>
+    private void HilfenRechnen(BildLage l, StadtSpiel spiel)
+    {
+        l.SpielGrafik = spiel.Grafik;
+        var innen = spiel.Innen;
+        if (innen is null)
+        {
+            l.LieferZahl = spiel.PaketeVorDerTuer;
+            l.LieferLage = l.LieferZahl > 0 ? Lieferpaket.Lage(spiel.Szene, spiel.Stadt) : null;
+            l.GlasLagen = [];
+            l.TuerOffen = null;
+            l.MarkTeile = null;
+            return;
+        }
+        l.LieferZahl = 0;
+        l.LieferLage = null;
+        l.GlasLagen = innen.GlastuerZahl == 0 ? [] : spiel.GlastuerLagen();
+        if (innen.RaumTueren.Count > 0)
+        {
+            var offen = spiel.TuerenAn ? spiel.OffeneTueren : AlleZu;
+            l.TuerSchluessel = string.Join(",", offen.OrderBy(o => o.Key).Select(o => $"{o.Key}:{o.Value.AngelVon}:{o.Value.Seite}"));
+            // nur wenn das Netz neu gebaut wird, eine eigene Kopie (die Tueren des Spiels aendert die Oberflaeche)
+            l.TuerOffen = _tuerBlaetter is { } t && ReferenceEquals(t.Raum, innen) && t.Schluessel == l.TuerSchluessel ? null
+                : new Dictionary<int, TuerOffen>(offen);
+        }
+        else
+        {
+            l.TuerOffen = null;
+        }
+        MarkierungRechnen(l, spiel);
     }
 
     /// <summary>Personen drinnen: sitzend am Schreibtisch mit dem Gesicht zum Tisch, sonst stehend mit Blick zur Spielfigur.</summary>

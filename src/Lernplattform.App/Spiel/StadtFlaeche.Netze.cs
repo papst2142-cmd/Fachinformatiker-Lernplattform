@@ -73,7 +73,7 @@ public sealed partial class StadtFlaeche
             var sk = FigurSchluessel(id, aussehen, kleidung, bewegung, bild) + "|ohneKopf";
             if (!_figuren.TryGetValue(sk, out var nk))
             {
-                var grafik = _spiel?.Grafik;
+                var grafik = _lage.SpielGrafik;
                 nk = GlNetz.Laden(gl, _figurenCpu.GetOrAdd(sk, _ => Figur.OhneKopf(grafik, aussehen, kleidung, bewegung, bild, IchSicht.KoerperBis)));
                 _figuren[sk] = nk;
             }
@@ -85,7 +85,7 @@ public sealed partial class StadtFlaeche
             var sb = FigurSchluessel(id, aussehen, kleidung, bewegung, bild);
             if (!_figuren.TryGetValue(sb, out var nb))
             {
-                var grafik = _spiel?.Grafik;
+                var grafik = _lage.SpielGrafik;
                 nb = GlNetz.Laden(gl, _figurenCpu.GetOrAdd(sb, _ => Figur.Netz(grafik, aussehen, 1f, kleidung, bewegung, bild)));
                 _figuren[sb] = nb;
             }
@@ -101,7 +101,7 @@ public sealed partial class StadtFlaeche
         var schluessel = FigurSchluessel(id, aussehen, kleidung);
         if (!_figuren.TryGetValue(schluessel, out var netz))
         {
-            var (grafik, innen) = (_spiel?.Grafik, _spiel?.Innen);
+            var (grafik, innen) = (_lage.SpielGrafik, _lage.Innen);
             netz = GlNetz.Laden(gl, _figurenCpu.GetOrAdd(schluessel, _ => kleidung is { Count: > 0 } ? Figur.Netz(grafik, aussehen, 1f, kleidung)
                 : innen?.PersonNetz(id, aussehen) ?? Figur.Netz(grafik, aussehen, 1f)));
             _figuren[schluessel] = netz;
@@ -110,12 +110,16 @@ public sealed partial class StadtFlaeche
         return netz;
     }
 
-    /// <summary>Vorschau beim Einrichten (gruen/gelb/rot) und Rahmen um das gewaehlte Moebel; null = nichts.</summary>
-    private GlNetz? Markierung(GlInterface gl)
+    /// <summary>
+    /// Vorschau beim Einrichten (gruen/gelb/rot) und Rahmen um das gewaehlte Moebel in die Lage (vorn; Welle Grafik G2b, vorher im
+    /// Zeichnen); keine Teile = nichts.
+    /// </summary>
+    private static void MarkierungRechnen(BildLage l, StadtSpiel spiel)
     {
-        if (_spiel is not { Einrichten: true } spiel)
+        l.MarkTeile = null;
+        if (!spiel.Einrichten)
         {
-            return null;
+            return;
         }
         var teile = new List<Teil>();
         if (spiel.Vorschau is { } v)
@@ -132,9 +136,20 @@ public sealed partial class StadtFlaeche
         }
         if (teile.Count == 0)
         {
+            return;
+        }
+        l.MarkTeile = teile;
+        l.MarkSchluessel = string.Join(";", teile);
+    }
+
+    /// <summary>Netz der Markierung aus der Lage (Zeichnen; neu gebaut nur bei neuem Schluessel); null = nichts.</summary>
+    private GlNetz? Markierung(GlInterface gl)
+    {
+        if (_lage.MarkTeile is not { } teile)
+        {
             return null;
         }
-        var schluessel = string.Join(";", teile);
+        var schluessel = _lage.MarkSchluessel;
         if (schluessel != _markierungSchluessel || _markierung is null)
         {
             _markierung?.Freigeben(gl);
@@ -143,7 +158,6 @@ public sealed partial class StadtFlaeche
         }
         return _markierung;
     }
-
 
     /// <summary>Alle Autos in einem Zeichenaufruf (eigenes Programm), danach wieder das Programm der Szene.</summary>
     /// <summary>
@@ -396,9 +410,10 @@ public sealed partial class StadtFlaeche
         {
             gl.UniformMatrix4fv(_autoOrtLagen, anzahl, false, lagen);
         }
-        var licht = AktuellesLicht();
-        gl.Uniform1f(_autoOrtHell, (IstDunkel() ? 0.72f : 1f) * licht.Hell);
-        LichtSetzen(gl, _autoLichtOrte, licht, AktuelleKamera?.Auge ?? default);
+        // Welle Grafik G2b: das Licht dieses Bilds aus der Lage (das Zeichnen rechnet kein Licht und fordert kein Bild an)
+        var licht = _lage.Licht;
+        gl.Uniform1f(_autoOrtHell, (_bildDunkel ? 0.72f : 1f) * licht.Hell);
+        LichtSetzen(gl, _autoLichtOrte, licht, _bildAuge);
         DunstSetzen(gl, _autoDunstOrte);
         gl.Uniform1f(_autoOrtDurch, 0f);
         netz.Binden(gl);

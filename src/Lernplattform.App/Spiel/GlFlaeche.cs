@@ -7,6 +7,7 @@ using Avalonia.OpenGL.Controls;
 using Avalonia.Rendering;
 using Avalonia.Rendering.Composition;
 using Avalonia.Skia;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Messung;
@@ -82,13 +83,98 @@ public abstract class GlFlaeche : Control
         : "alter Weg (Avalonia kopiert jedes Bild)" + (WegGrund.Length > 0 ? ": " + WegGrund : "");
 
     /// <summary>Im Ring angelegte Texturen seit dem Start (3 beim ersten Bild, 3 mehr je neuer Groesse).</summary>
-    public long TexturenAngelegt { get; private set; }
+    public long TexturenAngelegt { get => Interlocked.Read(ref _texturenAngelegt); private set => Interlocked.Exchange(ref _texturenAngelegt, value); }
+
+    private long _texturenAngelegt;
 
     /// <summary>Bilder ueber den Ring (ohne Kopie).</summary>
-    public long RingBilder { get; private set; }
+    public long RingBilder { get => Interlocked.Read(ref _ringBilder); private set => Interlocked.Exchange(ref _ringBilder, value); }
+
+    private long _ringBilder;
 
     /// <summary>Bilder ueber den alten Weg (Avalonia legt je Bild eine neue Textur an und kopiert das ganze Bild).</summary>
     public long KopieBilder { get; private set; }
+
+    /// <summary>Welle Grafik G2b: Notschalter „aus“ = kein eigener Zeichen-Strang (das Bild entsteht wie bis A 1.44.0 auf der Oberflaeche).</summary>
+    public const string StrangNotschalterName = Zeichenstrangwahl.NotschalterName;
+
+    private Strang? _strang;
+    private string? _strangAusGrund = Zeichenstrangwahl.OhneStrang(Environment.GetEnvironmentVariable(Zeichenstrangwahl.NotschalterName));
+    private long _strangBilder;
+    private long _zwischenBilder;
+
+    /// <summary>Welle Grafik G2b: zeichnet gerade der eigene Zeichen-Strang (nur mit dem Ring)?</summary>
+    public bool StrangAktiv => _strang is not null;
+
+    /// <summary>Welle Grafik G2b: Grund, warum ohne eigenen Strang gezeichnet wird (null = Strang erlaubt).</summary>
+    public string? StrangAusGrund => _strangAusGrund;
+
+    /// <summary>Welle Grafik G2b: Strang als Text fuer Bericht und Start-Test.</summary>
+    public string StrangText => _strang is not null ? "eigener Zeichen-Strang"
+        : _strangAusGrund is { } g ? "ohne eigenen Strang: " + g : Weg == Ausgabe.Ring ? "Strang startet" : "ohne eigenen Strang (alter Weg)";
+
+    /// <summary>Welle Grafik G2b: im Zeichen-Strang gezeichnete Bilder (ohne Zwischenbilder).</summary>
+    public long StrangBilder => Interlocked.Read(ref _strangBilder);
+
+    /// <summary>Welle Grafik G2b: Zwischenbilder, waehrend die Oberflaeche rechnete (Nico 2a).</summary>
+    public long ZwischenBilder => Interlocked.Read(ref _zwischenBilder);
+
+    /// <summary>Welle Grafik G2b: Zeitpunkte (Stopwatch) der zuletzt vom Bildschirm gezeigten neuen Bilder (Messpunkt Z2).</summary>
+    public long[] GezeigtSeit(long ab) => _ring?.GezeigtSeit(ab) ?? [];
+
+    /// <summary>Welle Grafik G2b: Dauer des vorderen Teils des letzten geteilten Bilds auf der Oberflaeche in ms (Messpunkt Z3).</summary>
+    public double LetzteVorneMs { get; private set; }
+
+    /// <summary>Welle Grafik G2b: Dauer des Zeichnens des letzten Bilds im Zeichen-Strang in ms (Messpunkt Z3).</summary>
+    public double LetzteHintenMs { get; private set; }
+
+    /// <summary>Welle Grafik G2b: Faden, der zuletzt im Strang gezeichnet hat (Messpunkt Z3: nie die Oberflaeche).</summary>
+    public int ZeichenFaden { get; private set; }
+
+    /// <summary>Welle Grafik G2b: Wechsel des Strangs (Rueckfall) gemeldet (Oberflaeche).</summary>
+    public event Action? StrangGewechselt;
+
+    /// <summary>Welle Grafik G2b, nur Start-Test: Fehler im Zeichen-Strang beim naechsten Bild vortaeuschen (Rueckfall muss von allein kommen).</summary>
+    internal void StrangFehlerFuerTests(string fehler)
+    {
+        if (_strang is { } st)
+        {
+            st.FehlerFuerTests = fehler;
+            RequestNextFrameRendering();
+        }
+    }
+
+    /// <summary>Welle Grafik G2b, nur Start-Test: nach einem Rueckfall wieder mit eigenem Strang (Notschalter bleibt Notschalter).</summary>
+    internal void StrangWiederFuerTests()
+    {
+        if (_strang is not null || Zeichenstrangwahl.OhneStrang(Environment.GetEnvironmentVariable(Zeichenstrangwahl.NotschalterName)) is not null)
+        {
+            return;
+        }
+        _strangAusGrund = null;
+        if (_ring is { } teile && RingGestartet)
+        {
+            _strang = new Strang(this, teile);
+        }
+        StrangMelden();
+        RequestNextFrameRendering();
+    }
+
+    /// <summary>Welle Grafik G2b, nur Start-Test (Gegenprobe Z2): fuer die Sitzung ohne eigenen Strang zeichnen.</summary>
+    internal void StrangAusFuerTests(string grund) => StrangAusschalten(grund);
+
+    /// <summary>Welle Grafik G2b: eigenen Strang fuer die Sitzung beenden (Rueckfall auf die Oberflaeche wie bis A 1.44.0).</summary>
+    private void StrangAusschalten(string grund)
+    {
+        var st = _strang;
+        _strang = null;
+        _strangAusGrund = grund;
+        st?.Beenden();
+        Messwerte.Notiere("3D-Strang: ohne eigenen Strang (" + grund + ")");
+        StrangMelden();
+        StrangGewechselt?.Invoke();
+        RequestNextFrameRendering();
+    }
 
     /// <summary>Meldet einen Wechsel auf den alten Weg (Oberflaechen-Faden).</summary>
     public event Action? WegGewechselt;
@@ -113,6 +199,63 @@ public abstract class GlFlaeche : Control
 
     /// <summary>Wie <see cref="OpenGlControlBase"/>: ein Bild zeichnen, <paramref name="fb"/> ist der Ziel-Bildspeicher.</summary>
     protected abstract void OnOpenGlRender(GlInterface gl, int fb);
+
+    /// <summary>
+    /// Welle Grafik G2b (A 1.45.0, Weisung P12-567, Nico 1a 2a 3a 4a): kann dieses Bild geteilt werden (vorn auf der Oberflaeche
+    /// rechnen, hinten im Zeichen-Strang zeichnen)? Nein = das ganze Bild auf der Oberflaeche (<see cref="OnOpenGlRender"/>).
+    /// </summary>
+    protected virtual bool TeilbarJetzt => false;
+
+    /// <summary>Welle Grafik G2b: vorderer Teil (Oberflaeche, Kontext gilt). Rueckgabe: soll gezeichnet werden?</summary>
+    protected virtual bool OnBildVorne(GlInterface gl) => false;
+
+    /// <summary>Welle Grafik G2b: Zeichnen (Zeichen-Strang, Kontext gilt) in den Bildspeicher <paramref name="fb"/>.</summary>
+    protected virtual void OnBildHinten(GlInterface gl, int fb)
+    {
+    }
+
+    /// <summary>Welle Grafik G2b: Abschluss des Bilds (Oberflaeche), immer vor dem vorderen Teil des naechsten Bilds.</summary>
+    protected virtual void OnBildNachher()
+    {
+    }
+
+    /// <summary>
+    /// Welle Grafik G2b (Nico 2a): haengt die Oberflaeche, fragt der Zeichen-Strang, ob ein Zwischenbild etwas Neues zeigt (Autos,
+    /// Licht, Kamera laufen weiter, die Figur wartet). Nur der Zeichen-Strang ruft das, nie zugleich mit einem Bild.
+    /// </summary>
+    protected virtual bool ZwischenbildNoetig() => false;
+
+    /// <summary>Welle Grafik G2b: ein Zwischenbild zeichnen (Zeichen-Strang, Kontext gilt).</summary>
+    protected virtual void OnZwischenbild(GlInterface gl, int fb)
+    {
+    }
+
+    private volatile bool _bilderGewuenscht;
+
+    /// <summary>Welle Grafik G2b: wuenscht die Flaeche weitere Bilder (dann prueft der Zeichen-Strang, ob die Oberflaeche haengt)?</summary>
+    protected bool BilderGewuenscht
+    {
+        get => _bilderGewuenscht;
+        set
+        {
+            _bilderGewuenscht = value;
+            if (_ring is { } teile)
+            {
+                teile.Weiter = value && _strang is not null;
+            }
+        }
+    }
+
+    /// <summary>Welle Grafik G2b: der Strang hat gewechselt (an, aus mit Grund); die Flaeche nennt ihn im Bericht (Oberflaeche).</summary>
+    protected virtual void StrangMelden()
+    {
+    }
+
+    /// <summary>Welle Grafik G2b: Abstand zweier Bilder bei Bildbremse in Sekunden (0 = keine Bremse).</summary>
+    protected virtual double BremseSekunden => 0;
+
+    /// <summary>Welle Grafik G2b: Dauer eines Takts des Bildschirms in Sekunden (unbekannt: 60 Hz).</summary>
+    protected virtual double TaktSekunden => 1.0 / 60;
 
     /// <summary>Naechstes Bild anfordern (wie <see cref="OpenGlControlBase.RequestNextFrameRendering"/>).</summary>
     public void RequestNextFrameRendering()
@@ -240,7 +383,14 @@ public abstract class GlFlaeche : Control
             {
                 try
                 {
-                    RingBild(quelle);
+                    if (_strang is { } st)
+                    {
+                        RingBildGeteilt(quelle, st);
+                    }
+                    else
+                    {
+                        RingBild(quelle);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -316,7 +466,66 @@ public abstract class GlFlaeche : Control
         {
             OnOpenGlInit(teile.Kontext.GlInterface);
         }
+        if (_strangAusGrund is null)
+        {
+            _strang = new Strang(this, teile);
+        }
+        Messwerte.Notiere("3D-Strang: " + StrangText);
+        StrangMelden();
         return true;
+    }
+
+    /// <summary>
+    /// Welle Grafik G2b: ein Bild mit eigenem Zeichen-Strang. Ist der Strang belegt (zeichnet noch, Zwischenbild), merkt er sich die
+    /// Anforderung und ruft nach dem Freiwerden wieder. Vorn rechnet die Oberflaeche (Kontext nur fuer das Laden), dann gibt sie
+    /// den Kontext frei und der Strang zeichnet; die Oberflaeche wartet nie auf das Zeichnen.
+    /// </summary>
+    private void RingBildGeteilt(IPresentationSource quelle, Strang st)
+    {
+        st.NachherNachholen();
+        if (!st.Platz.Nehmen(Zeichenplatz.Wer.Vorne))
+        {
+            st.Ausstehend = true;
+            return;
+        }
+        var teile = _ring!;
+        if (!TeilbarJetzt)
+        {
+            try
+            {
+                RingBild(quelle);
+            }
+            finally
+            {
+                st.Platz.Freigeben(Zeichenplatz.Wer.Vorne);
+            }
+            return;
+        }
+        var skala = quelle.RenderScaling;
+        var b = Math.Max(1, (int)(Bounds.Width * skala));
+        var h = Math.Max(1, (int)(Bounds.Height * skala));
+        bool zeichnen;
+        var vorne = Stopwatch.GetTimestamp();
+        try
+        {
+            using (teile.Kontext.EnsureCurrent())
+            {
+                zeichnen = OnBildVorne(teile.Kontext.GlInterface);
+                teile.Kontext.GlInterface.Flush();
+            }
+            LetzteVorneMs = Stopwatch.GetElapsedTime(vorne).TotalMilliseconds;
+        }
+        catch
+        {
+            st.Platz.Freigeben(Zeichenplatz.Wer.Vorne);
+            throw;
+        }
+        if (!zeichnen)
+        {
+            st.Platz.Freigeben(Zeichenplatz.Wer.Vorne);
+            return;
+        }
+        st.Zeichnen(b, h);
     }
 
     private void RingBild(IPresentationSource quelle)
@@ -344,6 +553,10 @@ public abstract class GlFlaeche : Control
     /// <summary>Ring abbauen. <paramref name="mitEnde"/>: Ende-Schritt im noch gueltigen Kontext (Abbau, Wechsel), sonst Verlust.</summary>
     private void RingAbbauen(bool mitEnde)
     {
+        // Welle Grafik G2b: erst der Zeichen-Strang (er gibt den Kontext frei), dann der Ring
+        var st = _strang;
+        _strang = null;
+        st?.Beenden();
         var teile = _ring;
         var gestartet = RingGestartet;
         _ring = null;
@@ -382,6 +595,257 @@ public abstract class GlFlaeche : Control
         }
         stapel.Rendered.ContinueWith(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() => teile.Abbauen(!teile.Kontext.IsLost)),
             CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    /// <summary>Welle Grafik G2b: das gezeichnete Bild an den Bildschirm melden und den Abschluss nachholen (Oberflaeche).</summary>
+    private void NachherAufUi(Strang st)
+    {
+        if (!ReferenceEquals(_strang, st))
+        {
+            st.NachherNachholen();
+            return;
+        }
+        st.NachherNachholen();
+        if (st.Ausstehend && st.Platz.Jetzt == Zeichenplatz.Wer.Frei)
+        {
+            st.Ausstehend = false;
+            _angefordert = false;
+            RingUpdate();
+        }
+    }
+
+    /// <summary>
+    /// Welle Grafik G2b (A 1.45.0, Weisung P12-567): der eigene Zeichen-Strang einer Flaeche. Er zeichnet jedes Bild, dessen Lage die
+    /// Oberflaeche gerechnet hat, im geteilten Kontext des Rings; die Oberflaeche wartet nie darauf. Haengt die Oberflaeche (sie
+    /// antwortet nicht auf einen kleinen Auftrag, <see cref="Zeichenstrangwahl.ZwischenbildJetzt"/>), zeichnet er Zwischenbilder
+    /// (Nico 2a). Jeder Fehler hier schaltet die Flaeche fuer die Sitzung auf den Weg ohne eigenen Strang (Z4), nie ein Absturz.
+    /// </summary>
+    private sealed class Strang
+    {
+        private readonly GlFlaeche _f;
+        private readonly RingTeile _teile;
+        private readonly Thread _faden;
+        private readonly AutoResetEvent _wecker = new(false);
+        private volatile bool _ende;
+        private int _breite = 1;
+        private int _hoehe = 1;
+        private long _letztesBild;
+        private long _pulsSeit;
+        private volatile bool _pulsOffen;
+        private int _nachherOffen;
+        private bool _ausgeschaltet;
+
+        public Strang(GlFlaeche f, RingTeile teile)
+        {
+            _f = f;
+            _teile = teile;
+            // je Takt des Bildschirms wecken (Zwischenbilder beginnen gleich nach dem Takt und sind zum naechsten fertig)
+            teile.Takt = () => _wecker.Set();
+            _faden = new Thread(Lauf) { IsBackground = true, Name = "3D-Zeichnen" };
+            _faden.Start();
+        }
+
+        public Zeichenplatz Platz { get; } = new();
+
+        /// <summary>Die Oberflaeche wollte ein Bild, waehrend der Strang belegt war.</summary>
+        public volatile bool Ausstehend;
+
+        /// <summary>Nur Start-Test: naechstes Bild im Strang scheitert mit diesem Text.</summary>
+        public volatile string? FehlerFuerTests;
+
+        /// <summary>Oberflaeche: Lage ist fertig, jetzt zeichnen (Platz geht von vorn nach hinten).</summary>
+        public void Zeichnen(int breite, int hoehe)
+        {
+            _breite = breite;
+            _hoehe = hoehe;
+            Platz.Weitergeben(Zeichenplatz.Wer.Vorne, Zeichenplatz.Wer.Hinten);
+            _wecker.Set();
+        }
+
+        /// <summary>Oberflaeche: Abschluss des letzten Bilds holen, falls er noch aussteht (vor jedem neuen Bild und im gemeldeten Auftrag).</summary>
+        public void NachherNachholen()
+        {
+            if (Interlocked.Exchange(ref _nachherOffen, 0) == 1)
+            {
+                _f._visual?.SendHandlerMessage(Bote);
+                _f.OnBildNachher();
+            }
+        }
+
+        /// <summary>Oberflaeche: Strang beenden und warten, bis er den Kontext freigegeben hat.</summary>
+        public void Beenden()
+        {
+            _ende = true;
+            _wecker.Set();
+            if (Thread.CurrentThread != _faden)
+            {
+                _faden.Join(TimeSpan.FromSeconds(5));
+            }
+            _teile.Weiter = false;
+            _teile.Takt = null;
+        }
+
+        private void Lauf()
+        {
+            while (!_ende)
+            {
+                _wecker.WaitOne(Wartezeit());
+                if (_ende)
+                {
+                    break;
+                }
+                if (Platz.Jetzt == Zeichenplatz.Wer.Hinten)
+                {
+                    Hinten();
+                }
+                else
+                {
+                    ZwischenPruefen();
+                }
+            }
+        }
+
+        private double TaktMs => Math.Max(1, _f.TaktSekunden * 1000);
+
+        private double MsSeit(long stempel) => stempel == 0 ? double.MaxValue : Stopwatch.GetElapsedTime(stempel).TotalMilliseconds;
+
+        /// <summary>Bis zur naechsten Pruefung auf eine haengende Oberflaeche (ohne Wunsch nach Bildern: bis geweckt).</summary>
+        private TimeSpan Wartezeit()
+        {
+            if (!_f.BilderGewuenscht || _ausgeschaltet)
+            {
+                return TimeSpan.FromMilliseconds(250);
+            }
+            var takt = TaktMs;
+            var seitBild = MsSeit(_letztesBild);
+            double ms;
+            if (!_pulsOffen)
+            {
+                ms = Math.Min((Zeichenstrangwahl.PulsNachTakten * takt) - seitBild, Zeichenstrangwahl.SpaetAbMs(takt, _f.BremseSekunden * 1000) - seitBild);
+            }
+            else
+            {
+                var abstand = Zeichenstrangwahl.Mindestabstand(takt, _f.BremseSekunden * 1000);
+                ms = Math.Max((Zeichenstrangwahl.HaengtNachTakten * takt) - MsSeit(_pulsSeit), abstand - seitBild);
+            }
+            return TimeSpan.FromMilliseconds(Math.Clamp(ms, 1, 250));
+        }
+
+        /// <summary>Kleiner Auftrag an die Oberflaeche: kommt er nicht dran, haengt sie (dann Zwischenbilder).</summary>
+        private void PulsSenden()
+        {
+            _pulsSeit = Stopwatch.GetTimestamp();
+            _pulsOffen = true;
+            Dispatcher.UIThread.Post(() => _pulsOffen = false, DispatcherPriority.Send);
+        }
+
+        private void Hinten()
+        {
+            try
+            {
+                var beginn = Stopwatch.GetTimestamp();
+                using (_teile.Kontext.MakeCurrent())
+                {
+                    if (FehlerFuerTests is { } fehler)
+                    {
+                        FehlerFuerTests = null;
+                        throw new InvalidOperationException(fehler);
+                    }
+                    var (platz, warten) = _teile.Zustand.Waehlen();
+                    if (platz < 0)
+                    {
+                        throw new InvalidOperationException("kein freies Bild im Ring");
+                    }
+                    var fb = _teile.Vorbereiten(platz, warten, _breite, _hoehe, out var neu);
+                    Interlocked.Add(ref _f._texturenAngelegt, neu);
+                    _f.OnBildHinten(_teile.Kontext.GlInterface, fb);
+                    _teile.Abschicken(platz);
+                }
+                _f.LetzteHintenMs = Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
+                _f.ZeichenFaden = Environment.CurrentManagedThreadId;
+                Interlocked.Increment(ref _f._ringBilder);
+                Interlocked.Increment(ref _f._strangBilder);
+                _letztesBild = Stopwatch.GetTimestamp();
+                Interlocked.Exchange(ref _nachherOffen, 1);
+                Platz.Freigeben(Zeichenplatz.Wer.Hinten);
+                _pulsSeit = Stopwatch.GetTimestamp();
+                _pulsOffen = true;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _pulsOffen = false;
+                    _f.NachherAufUi(this);
+                }, DispatcherPriority.Send);
+            }
+            catch (Exception ex)
+            {
+                Ausschalten("Fehler im Zeichen-Strang: " + ex.Message);
+            }
+        }
+
+        private void ZwischenPruefen()
+        {
+            if (!_f.BilderGewuenscht || _ausgeschaltet)
+            {
+                return;
+            }
+            var takt = TaktMs;
+            var pulsWartet = _pulsOffen ? MsSeit(_pulsSeit) : 0;
+            if (!_pulsOffen && MsSeit(_letztesBild) >= Zeichenstrangwahl.PulsNachTakten * takt)
+            {
+                PulsSenden();
+            }
+            // erst, wenn der Bildschirm das letzte Bild genommen hat (sonst wird es nie gezeigt und nimmt dem Bildschirm Zeit)
+            if (!Zeichenstrangwahl.ZwischenbildJetzt(pulsWartet, MsSeit(_letztesBild), takt, _f.BremseSekunden * 1000)
+                || _teile.Zustand.HatNeues || !Platz.Nehmen(Zeichenplatz.Wer.Zwischen))
+            {
+                return;
+            }
+            try
+            {
+                if (_f.ZwischenbildNoetig())
+                {
+                    using (_teile.Kontext.MakeCurrent())
+                    {
+                        var (platz, warten) = _teile.Zustand.Waehlen();
+                        if (platz < 0)
+                        {
+                            throw new InvalidOperationException("kein freies Bild im Ring");
+                        }
+                        var fb = _teile.Vorbereiten(platz, warten, _breite, _hoehe, out var neu);
+                        Interlocked.Add(ref _f._texturenAngelegt, neu);
+                        _f.OnZwischenbild(_teile.Kontext.GlInterface, fb);
+                        _teile.Abschicken(platz);
+                    }
+                    Interlocked.Increment(ref _f._zwischenBilder);
+                }
+                _letztesBild = Stopwatch.GetTimestamp();
+                Platz.Freigeben(Zeichenplatz.Wer.Zwischen);
+                if (Ausstehend)
+                {
+                    // die Oberflaeche wollte waehrend des Zwischenbilds ein Bild: jetzt (ihr Auftrag kommt, sobald sie frei ist)
+                    Dispatcher.UIThread.Post(() => _f.NachherAufUi(this), DispatcherPriority.Send);
+                }
+            }
+            catch (Exception ex)
+            {
+                Ausschalten("Fehler im Zwischenbild: " + ex.Message);
+            }
+        }
+
+        /// <summary>Fehler im Strang: Platz frei, Oberflaeche schaltet fuer die Sitzung auf den Weg ohne Strang.</summary>
+        private void Ausschalten(string grund)
+        {
+            _ausgeschaltet = true;
+            _ende = true;
+            Platz.Zuruecksetzen();
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(_f._strang, this))
+                {
+                    _f.StrangAusschalten(grund);
+                }
+            }, DispatcherPriority.Send);
+        }
     }
 
     /// <summary>Alter Weg: Avalonias <see cref="OpenGlControlBase"/> unveraendert, leitet alle Schritte an die Flaeche weiter.</summary>
@@ -434,6 +898,43 @@ public abstract class GlFlaeche : Control
 
         /// <summary>Avalonia zeichnet in einem anderen Kontext als dem, mit dem dieser geteilt ist (setzt der Bildschirm-Faden).</summary>
         public volatile bool Neu;
+
+        /// <summary>Welle Grafik G2b: Bilder laufen (der Bildschirm-Faden schaut je Takt selbst nach neuen Bildern, auch wenn die Oberflaeche haengt).</summary>
+        public volatile bool Weiter;
+
+        /// <summary>Welle Grafik G2b: weckt den Zeichen-Strang je Takt des Bildschirms (null = kein Strang).</summary>
+        public volatile Action? Takt;
+
+        private readonly long[] _gezeigt = new long[512];
+        private int _gezeigtZahl;
+
+        /// <summary>Welle Grafik G2b: der Bildschirm zeigt ein neues Bild (Zeitpunkt fuer Messpunkt Z2).</summary>
+        public void Gezeigt(long stempel)
+        {
+            lock (_gezeigt)
+            {
+                _gezeigt[_gezeigtZahl++ % _gezeigt.Length] = stempel;
+            }
+        }
+
+        /// <summary>Welle Grafik G2b: gezeigte Bilder ab <paramref name="ab"/> (hoechstens die letzten 512), in zeitlicher Folge.</summary>
+        public long[] GezeigtSeit(long ab)
+        {
+            lock (_gezeigt)
+            {
+                var n = Math.Min(_gezeigtZahl, _gezeigt.Length);
+                var liste = new List<long>(n);
+                for (var i = _gezeigtZahl - n; i < _gezeigtZahl; i++)
+                {
+                    var t = _gezeigt[i % _gezeigt.Length];
+                    if (t >= ab)
+                    {
+                        liste.Add(t);
+                    }
+                }
+                return [.. liste];
+            }
+        }
 
         /// <summary>Fehlt etwas fuer den Ring, Rueckgabe des Grunds (dann alter Weg).</summary>
         public string? Einrichten()
@@ -573,7 +1074,31 @@ public abstract class GlFlaeche : Control
     /// <summary>Faden des Bildschirms: zeichnet das neueste Bild des Rings ohne Kopie.</summary>
     private sealed unsafe class RingZeichner(RingTeile teile) : CompositionCustomVisualHandler
     {
-        public override void OnMessage(object message) => Invalidate();
+        public override void OnMessage(object message)
+        {
+            Invalidate();
+            if (teile.Weiter)
+            {
+                RegisterForNextAnimationFrameUpdate();
+            }
+        }
+
+        /// <summary>
+        /// Welle Grafik G2b (Nico 2a): solange Bilder laufen, schaut der Bildschirm je Takt selbst nach einem neuen Bild (Zwischenbilder
+        /// kommen, waehrend die Oberflaeche haengt und nichts melden kann).
+        /// </summary>
+        public override void OnAnimationFrameUpdate()
+        {
+            teile.Takt?.Invoke();
+            if (teile.Zustand.HatNeues)
+            {
+                Invalidate();
+            }
+            if (teile.Weiter)
+            {
+                RegisterForNextAnimationFrameUpdate();
+            }
+        }
 
         public override void OnRender(ImmediateDrawingContext dc)
         {
@@ -621,6 +1146,10 @@ public abstract class GlFlaeche : Control
                     ((delegate* unmanaged[Stdcall]<nint, void>)delete)(z);
                 }
                 (bild, neu) = teile.Zustand.Uebernehmen(() => ((delegate* unmanaged[Stdcall]<uint, uint, nint>)fence)(0x9117, 0));
+                if (neu)
+                {
+                    teile.Gezeigt(Stopwatch.GetTimestamp());
+                }
                 if (bild is { } b && neu && b.Zaun != 0)
                 {
                     ((delegate* unmanaged[Stdcall]<nint, uint, ulong, void>)wait)(b.Zaun, 0, ulong.MaxValue);

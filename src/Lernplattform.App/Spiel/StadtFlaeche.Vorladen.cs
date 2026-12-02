@@ -42,16 +42,17 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private void LieferpaketZeichnen(GlInterface gl, Matrix4x4 sichtProj)
     {
-        var zahl = _spiel!.PaketeVorDerTuer;
+        // Welle Grafik G2b: Zahl und Lage aus der Lage (vorn gerechnet)
+        var zahl = _lage.LieferZahl;
         LieferpaketZahl = zahl;
-        if (zahl <= 0 || Lieferpaket.Lage(_spiel.Szene, _spiel.Stadt) is not { } lage)
+        if (zahl <= 0 || _lage.LieferLage is not { } lage)
         {
             return;
         }
         if (_lieferpaket is null || _lieferpaketZahl != zahl)
         {
             _lieferpaket?.Freigeben(gl);
-            _lieferpaket = GlNetz.Laden(gl, Lieferpaket.Bauen(_spiel.Grafik, zahl));
+            _lieferpaket = GlNetz.Laden(gl, Lieferpaket.Bauen(_lage.SpielGrafik, zahl));
             _lieferpaketZahl = zahl;
         }
         Zeichnen(gl, _lieferpaket, Lieferpaket.Welt(lage.Mitte, lage.Aussen), sichtProj);

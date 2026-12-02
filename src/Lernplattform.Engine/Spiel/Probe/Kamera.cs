@@ -91,6 +91,47 @@ public sealed class Kamera
         }
     }
 
+    /// <summary>
+    /// Welle Grafik G2b (A 1.45.0, Weisung P12-567, Nico 2a): Kopie fuer den Zeichen-Strang. Rechnet die Oberflaeche gerade lange
+    /// (langer Tipp), zeichnet der Zeichen-Strang Zwischenbilder mit dieser Kopie (die Kamera laeuft weiter, ohne dass zwei Faeden
+    /// dieselbe Kamera aendern). Einmal angelegt, danach je Bild nur <see cref="ZustandVon"/> (kein neuer Speicher je Bild).
+    /// </summary>
+    public Kamera Kopie() => (Kamera)MemberwiseClone();
+
+    /// <summary>
+    /// Welle Grafik G2b: allen veraenderlichen Zustand von <paramref name="k"/> uebernehmen (wie <see cref="Kopie"/>, ohne neuen
+    /// Speicher). Test <c>ZeichenStrangTests.KameraZustandVollstaendig</c> prueft, dass kein Feld fehlt.
+    /// </summary>
+    public void ZustandVon(Kamera k)
+    {
+        _bereich = k._bereich;
+        _neigungBereich = k._neigungBereich;
+        _messungen = k._messungen;
+        ZielX = k.ZielX;
+        ZielZ = k.ZielZ;
+        ZielY = k.ZielY;
+        Abstand = k.Abstand;
+        _neigung = k._neigung;
+        Drehung = k.Drehung;
+        _ichBlickfeld = k._ichBlickfeld;
+        _ichAnteil = k._ichAnteil;
+        _ichZiel = k._ichZiel;
+        IchErlaubt = k.IchErlaubt;
+        IchMitSchulter = k.IchMitSchulter;
+        IchAuge = k.IchAuge;
+        _ichNeigung = k._ichNeigung;
+        _ichNeigungBereich = k._ichNeigungBereich;
+        Versatz = k.Versatz;
+    }
+
+    /// <summary>Welle Grafik G2b: nur das Ziel (X, Y, Z) von <paramref name="k"/> uebernehmen (Kamera folgte im Zwischenbild).</summary>
+    public void ZielVon(Kamera k)
+    {
+        ZielX = k.ZielX;
+        ZielZ = k.ZielZ;
+        ZielY = k.ZielY;
+    }
+
     public float ZielX { get; private set; }
 
     public float ZielZ { get; private set; }

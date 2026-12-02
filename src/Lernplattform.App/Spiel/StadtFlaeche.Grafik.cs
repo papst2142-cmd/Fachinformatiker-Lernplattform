@@ -376,7 +376,8 @@ public sealed partial class StadtFlaeche
 
     private unsafe void ZeitabfrageBeginnen()
     {
-        if (!ZeitabfrageDa)
+        // Welle Grafik G2b: Zwischenbilder messen die Grafikkarte nicht (sie gehoeren zu keinem Bild der Bildzeiten)
+        if (!ZeitabfrageDa || _imZwischenbild)
         {
             return;
         }
