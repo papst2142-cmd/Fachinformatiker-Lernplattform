@@ -47,6 +47,7 @@ public static partial class StadtbauMessung
         await BildAsync(b);
         // Welle A 1.21.0 / S 0.65.0 (Weisung P12-459, Nico 4a): das Werkzeug zeichnet wie das Spiel ohne Kopie (Ring aus 3 Bildern)
         var texturen = a.Drei.TexturenAngelegt;
+        var strangVorher = a.Drei.StrangBilder;
         for (var i = 0; i < 30; i++)
         {
             a.Drei.RequestNextFrameRendering();
@@ -66,7 +67,22 @@ public static partial class StadtbauMessung
         }
         else if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring || a.Drei.TexturenAngelegt != texturen || a.Drei.KopieBilder != 0)
         {
-            Fund("Bauen 3D: 3D-Ausgabe nicht ohne Kopie: " + a.Drei.WegText + ", Texturen " + texturen + " -> " + a.Drei.TexturenAngelegt + ", Kopie-Bilder " + a.Drei.KopieBilder);
+            Fund("Bauen 3D: 3D-Ausgabe nicht ohne Kopie: " + a.Drei.WegText + ", Texturen " + texturen + " -> " + a.Drei.TexturenAngelegt + ", Kopie-Bilder " + a.Drei.KopieBilder
+                + ", zuletzt neu: " + a.Drei.LetzteNeueTextur);
+        }
+        // Welle S 0.74.0 / A 1.45.0 (Weisung P12-567, Nico 4a): mit dem Ring zeichnet das Werkzeug wie das Spiel im eigenen
+        // Zeichen-Strang (nicht im Oberflaechen-Faden); ohne Ring (Windows, macOS) gibt es keinen Strang
+        var strangBilder = a.Drei.StrangBilder - strangVorher;
+        Messwerte.Notiere("Bauen 3D: 3D-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder + ", Zwischenbilder bisher " + a.Drei.ZwischenBilder + ", Faden des Zeichnens "
+            + a.Drei.ZeichenFaden + " (Oberflaeche " + Environment.CurrentManagedThreadId + ")");
+        if (a.Drei.Weg == Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring
+            && (!a.Drei.StrangAktiv || strangBilder < 30 || a.Drei.ZeichenFaden == Environment.CurrentManagedThreadId))
+        {
+            Fund("Bauen 3D: Ring ohne eigenen Zeichen-Strang: " + a.Drei.StrangText + ", Bilder im Strang " + strangBilder);
+        }
+        else if (a.Drei.Weg != Lernplattform.Spiel.GlFlaeche.Ausgabe.Ring && a.Drei.StrangAktiv)
+        {
+            Fund("Bauen 3D: Zeichen-Strang ohne Ring: " + a.Drei.WegText);
         }
         var spiel = a.Drei.Spiel;
         var p = a.Projekt!;

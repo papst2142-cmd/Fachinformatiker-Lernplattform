@@ -30,6 +30,12 @@ public sealed partial class StadtFlaeche
 
         /// <summary>wird die Szene gezeichnet (GL bereit, Spiel, Kamera, Flaeche)? Sonst nur Loeschen.</summary>
         public bool Szene;
+
+        /// <summary>Welle Grafik G2b: gibt es ein Spiel (Aufloesung unter 100 % nur dann)?</summary>
+        public bool MitSpiel;
+
+        /// <summary>Welle Grafik G2b: Ich-Sicht mit weniger als 24 Bit Tiefe (eigener Bildspeicher), vorn gerechnet.</summary>
+        public bool IchTiefe;
         public Tageslicht.Licht Licht;
         public float Hell;
         public Vector3 Auge;
@@ -176,6 +182,8 @@ public sealed partial class StadtFlaeche
         // Welle Grafik G2b: Farbe des Themas und „dunkel“ fuer das Zeichnen und Zwischenbilder festhalten (nur die Oberflaeche fragt Avalonia)
         _zwThemaHimmel = new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f);
         _bildDunkel = IstDunkel();
+        l.MitSpiel = _spiel is not null;
+        l.IchTiefe = IchTiefeNoetig;
         var licht = AktuellesLicht();
         var tagAnteil = (licht.Hell - 0.42f) / 0.58f;
         var hv = Vector3.Lerp(licht.Himmel, new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f), Math.Clamp(tagAnteil, 0f, 1f));

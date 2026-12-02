@@ -41,9 +41,25 @@ public sealed partial class StadtFlaeche
         public bool Geht;
         public bool Springt;
         public bool IchBewegt;
+
+        /// <summary>Welle Grafik G2b: laufende Nummer des vorderen Teils (fuer <see cref="NaechstesBildAsync"/>).</summary>
+        public long Nummer;
+
+        /// <summary>Welle Grafik G2b: Speicher, den das Zeichnen im Zeichen-Strang angelegt hat (auf der Oberflaeche 0, dort zaehlt der Faden selbst).</summary>
+        public long BytesHinten;
     }
 
     private BildSchritte _schritte;
+
+    /// <summary>Welle Grafik G2b: Zahl der begonnenen vorderen Teile und Nummer des zuletzt fertigen Bilds.</summary>
+    private long _vorneZahl;
+    private long _nachherNummer;
+
+    /// <summary>Welle Grafik G2b: Faden der Oberflaeche (vorn gesetzt), damit das Zeichnen seinen Speicher im Strang mitzaehlt.</summary>
+    private int _vorneFaden;
+
+    /// <summary>Welle Grafik G2b: Speicher der Zwischenbilder im Strang seit dem letzten Bild (zaehlt im naechsten Bild mit).</summary>
+    private long _bytesZwischen;
 
     /// <summary>Alter Weg und Ring ohne eigenen Strang: das ganze Bild auf der Oberflaeche, Reihenfolge wie vor G2b (pixelgleich).</summary>
     protected override void OnOpenGlRender(GlInterface gl, int fb)
@@ -78,6 +94,9 @@ public sealed partial class StadtFlaeche
         var ruhte = _ruht;
         _ruht = false;
         var bytesBeginn = GC.GetAllocatedBytesForCurrentThread();
+        _vorneFaden = Environment.CurrentManagedThreadId;
+        var nummer = ++_vorneZahl;
+        PcTaktPruefen(false);
         var abstandMs = _letztesBild < 0 ? 0 : (jetzt - _letztesBild) * 1000;
         // Patch A 1.20.1 (Weisung P12-449 Punkt 1): Zeitschritt auf ganze Takte des Bildschirms (am PC unbekannt: wie bisher)
         var dt = _letztesBild < 0 ? 0 : Math.Min(BildtaktAlt.Value ? jetzt - _letztesBild : Bildtakt.Schritt(jetzt - _letztesBild, Systemwerte.Bildwiederholrate), 0.1);
@@ -88,7 +107,7 @@ public sealed partial class StadtFlaeche
         {
             // Patch A 1.20.2 (Weisung P12-451 Punkt 1/5, P12-452): Zeitschritt = ganze Takte seit dem letzten Bild (die Zeit zwischen
             // zwei gezeigten Bildern), nicht mehr die gemessene Zeit zwischen zwei Zeichenbeginnen
-            _taktzaehler.Setzen(_gw.BilderHoechstens, Systemwerte.Bildwiederholrate);
+            _taktzaehler.Setzen(_gw.BilderHoechstens, TaktHertz);
             var wechsel = Volatile.Read(ref _wechselLetztes);
             var taktDt = _taktzaehler.Bild(Sekunden(startStempel), _taktDauerZuletzt,
                 wechsel > _taktBildBeginn && _taktBildBeginn > 0 ? Sekunden(wechsel) : double.NaN);
@@ -246,7 +265,7 @@ public sealed partial class StadtFlaeche
         _schritte = new BildSchritte
         {
             Jetzt = jetzt, AbstandMs = abstandMs, NachLaden = nachLaden, NachLogik = nachLogik, VerdecktSek = verdecktSek, BytesBeginn = bytesBeginn,
-            Ruhte = ruhte, StartStempel = startStempel, Geht = geht, Springt = springt, IchBewegt = ichBewegt,
+            Ruhte = ruhte, StartStempel = startStempel, Geht = geht, Springt = springt, IchBewegt = ichBewegt, Nummer = nummer,
         };
         ZwischenVormerken(jetzt, geht || springt || ichBewegt);
         return true;
@@ -260,6 +279,7 @@ public sealed partial class StadtFlaeche
         {
             GenauigkeitMelden(gl, fb);
         }
+        var bytesHinten = GC.GetAllocatedBytesForCurrentThread();
         _glSchicht ??= new GlSchicht(this);
         _glSchicht.Gl = gl;
         BildZeichnen(_glSchicht, _lage);
@@ -269,21 +289,25 @@ public sealed partial class StadtFlaeche
         LetzteStadtDreiecke = _festDreiecke;
         LetzteZeichenzeitMs = (_uhr.Elapsed.TotalSeconds - _schritte.Jetzt) * 1000;
         _schritte.NachZeichnen = _uhr.Elapsed.TotalSeconds;
+        _schritte.BytesHinten = Environment.CurrentManagedThreadId == _vorneFaden ? 0 : GC.GetAllocatedBytesForCurrentThread() - bytesHinten;
     }
 
     /// <summary>Abschluss eines Bilds auf der Oberflaeche: Zaehler, Bild gezeichnet, Messen, naechstes Bild anfordern.</summary>
     private void BildNachher()
     {
+        GenauigkeitInDenKopf();
         var b = _schritte;
         var jetzt = b.Jetzt;
         BilderGesamt++;
         _bilder.Enqueue(jetzt);
+        _nachherNummer = b.Nummer;
         while (_bilder.Count > 0 && _bilder.Peek() < jetzt - 1)
         {
             _bilder.Dequeue();
         }
         BildGezeichnet?.Invoke();
-        Messen(jetzt, b.AbstandMs, b.NachLaden, b.NachLogik, b.VerdecktSek, b.NachZeichnen, b.BytesBeginn, b.Ruhte, b.StartStempel);
+        Messen(jetzt, b.AbstandMs, b.NachLaden, b.NachLogik, b.VerdecktSek, b.NachZeichnen, b.BytesBeginn, b.Ruhte, b.StartStempel,
+            b.BytesHinten + Interlocked.Exchange(ref _bytesZwischen, 0));
         // Patch A 1.20.2: Dauer dieses Bilds fuer die Schaetzung, zu welchem Takt das naechste gezeigt wird
         _taktDauerZuletzt = Stopwatch.GetElapsedTime(b.StartStempel).TotalSeconds;
         if (_spiel is not null && GlBereit)
@@ -298,6 +322,7 @@ public sealed partial class StadtFlaeche
         else
         {
             _ruht = true;
+            PcTaktPruefen(true);
             ZwischenRuht();
         }
     }

@@ -18,9 +18,12 @@ public static class Fahrzeugmodelle
     public static readonly string[] Gespart =
         ["car-taxi", "car-van", "car-sedan", "car-police", "car-ambulance", "car-garbage-truck"];
 
+    // Welle Grafik G2b (Speicher je Bild): Namen der gesparten Fassungen einmal gebildet, nicht je Auto und Bild neu
+    private static readonly string[] GespartGezeichnet = [.. Gespart.Select(g => g + Zusatz)];
+
     /// <summary>Name des Modells, das fuer ein Auto gezeichnet wird.</summary>
     public static string Zeichnen(string modell) =>
-        !Alt.Value && Array.IndexOf(Gespart, modell) >= 0 ? modell + Zusatz : modell;
+        !Alt.Value && Array.IndexOf(Gespart, modell) is >= 0 and var i ? GespartGezeichnet[i] : modell;
 
     /// <summary>Nur Gegenproben: die alten Modelle wie bis A 0.61.0 zeichnen (gilt im laufenden Ablauf, AsyncLocal).</summary>
     public static bool AltFuerTests { get => Alt.Value; set => Alt.Value = value; }

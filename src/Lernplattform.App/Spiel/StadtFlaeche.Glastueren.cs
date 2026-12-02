@@ -16,7 +16,7 @@ public sealed partial class StadtFlaeche
     private void GlastuerenZeichnen(GlInterface gl, Innenraum innen, Matrix4x4 sichtProj)
     {
         // Welle Grafik G2b: Lagen der Glastueren aus der Lage (vorn gerechnet)
-        if (_spiel is null || innen.GlastuerZahl == 0)
+        if (innen.GlastuerZahl == 0 || _lage.GlasLagen.Count == 0)
         {
             return;
         }

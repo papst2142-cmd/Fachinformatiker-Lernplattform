@@ -67,6 +67,29 @@ public sealed partial class StadtFlaeche
     private GlNetz FigurNetz(GlInterface gl, string id, PyObjekt? aussehen, IReadOnlyList<Figur.Stueck>? kleidung = null, string? bewegung = null, int bild = -1,
         bool ohneKopf = false)
     {
+        if (bild >= 0 && bewegung is not null && _figurBilder.TryGetValue(id, out var fb) && ReferenceEquals(fb.Aussehen, aussehen)
+            && ReferenceEquals(fb.Kleidung, kleidung) && fb.OhneKopf == ohneKopf && string.Equals(fb.Bewegung, bewegung, StringComparison.Ordinal)
+            && fb.Netze.TryGetValue(bild, out var schon))
+        {
+            return schon;
+        }
+        var gebaut = FigurNetzBauen(gl, id, aussehen, kleidung, bewegung, bild, ohneKopf);
+        if (bild >= 0 && bewegung is not null)
+        {
+            if (!_figurBilder.TryGetValue(id, out fb) || !ReferenceEquals(fb.Aussehen, aussehen) || !ReferenceEquals(fb.Kleidung, kleidung)
+                || fb.OhneKopf != ohneKopf || !string.Equals(fb.Bewegung, bewegung, StringComparison.Ordinal))
+            {
+                fb = (aussehen, kleidung, bewegung, ohneKopf, []);
+                _figurBilder[id] = fb;
+            }
+            fb.Netze[bild] = gebaut;
+        }
+        return gebaut;
+    }
+
+    private GlNetz FigurNetzBauen(GlInterface gl, string id, PyObjekt? aussehen, IReadOnlyList<Figur.Stueck>? kleidung, string? bewegung, int bild,
+        bool ohneKopf)
+    {
         if (ohneKopf)
         {
             // Welle A 0.92.0 (Weisung P12-301 Punkt 3): eigene Figur in der Ich-Sicht ohne Kopf, je Bild der Bewegung einmal gebaut

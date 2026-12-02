@@ -69,6 +69,12 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     private readonly HashSet<InnenWand> _durchsichtig = [];
     private readonly HashSet<StadtHaus> _verdeckt = [];
     private readonly Dictionary<string, (PyObjekt? Aussehen, IReadOnlyList<Figur.Stueck>? Kleidung, GlNetz Netz)> _figurZuletzt = [];
+
+    /// <summary>
+    /// Welle Grafik G2b (Speicher je Bild): Bilder der Schrittbewegung je Figur ohne neuen Schluessel, solange Aussehen, Kleidung
+    /// (dieselben Objekte) und Bewegung gleich bleiben (der Schluessel kostete je Bild Zeichenketten und ein Woerterbuch).
+    /// </summary>
+    private readonly Dictionary<string, (PyObjekt? Aussehen, IReadOnlyList<Figur.Stueck>? Kleidung, string Bewegung, bool OhneKopf, Dictionary<int, GlNetz> Netze)> _figurBilder = [];
     private PyObjekt? _ringAussehen;
     private Innenraum? _innenGeladen;
 
@@ -222,6 +228,9 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     private double _nachlaufBis;
     private readonly int[] _gcVorher = new int[3];
     private long _bytesVorher = -1;
+
+    /// <summary>Welle Grafik G2b: Summe des Speichers, den der Zeichen-Strang angelegt hat (zu den Bytes der Oberflaeche dazu).</summary>
+    private long _bytesStrangSumme;
     private double _endeVorher = -1;
     private long _endeVorherStempel = Stopwatch.GetTimestamp();
     private int _layouts;
@@ -344,6 +353,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _lichtNeu = true;
         _satzPruefen = true;
         _figurZuletzt.Clear();
+        _figurBilder.Clear();
         _ringAussehen = null;
         AnfordernBild();
     }
@@ -551,11 +561,19 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     public Task NaechstesBildAsync()
     {
         var fertig = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Welle Grafik G2b: mit dem eigenen Zeichen-Strang kann der vordere Teil des naechsten Bilds schon gerechnet sein, wenn der
+        // Aufrufer weitermacht; gewartet wird darum auf ein Bild, dessen Rechnen erst nach diesem Aufruf begann (sonst zeigt es
+        // noch den Stand vor einer Aenderung des Aufrufers)
+        var ab = _vorneZahl;
         void Einmal()
         {
             // Weisung P8-55 (W12): Bilder waehrend des Vorladens zeigen nur den Himmel, gewartet wird auf ein echtes
-            if (_laedtVor)
+            if (_laedtVor || _nachherNummer <= ab)
             {
+                if (!_laedtVor)
+                {
+                    Anfordern();
+                }
                 return;
             }
             BildGezeichnet -= Einmal;
@@ -670,6 +688,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _hausKugel.Clear();
         _figuren.Clear();
         _figurZuletzt.Clear();
+        _figurBilder.Clear();
         _innen = null;
         _innenWaende = [];
         _decke = null;
@@ -744,6 +763,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _hausKugel.Clear();
         _figuren.Clear();
         _figurZuletzt.Clear();
+        _figurBilder.Clear();
         _innen = null;
         _innenWaende = [];
         _decke = null;

@@ -83,6 +83,9 @@ public abstract class GlFlaeche : Control
         : "alter Weg (Avalonia kopiert jedes Bild)" + (WegGrund.Length > 0 ? ": " + WegGrund : "");
 
     /// <summary>Im Ring angelegte Texturen seit dem Start (3 beim ersten Bild, 3 mehr je neuer Groesse).</summary>
+    /// <summary>Welle Grafik G2b: letzte neu angelegte Textur des Rings (Platz, Groesse vorher und nachher, Faden), fuer Funde.</summary>
+    public string? LetzteNeueTextur => _ring?.LetzteNeu;
+
     public long TexturenAngelegt { get => Interlocked.Read(ref _texturenAngelegt); private set => Interlocked.Exchange(ref _texturenAngelegt, value); }
 
     private long _texturenAngelegt;
@@ -796,7 +799,7 @@ public abstract class GlFlaeche : Control
             }
             // erst, wenn der Bildschirm das letzte Bild genommen hat (sonst wird es nie gezeigt und nimmt dem Bildschirm Zeit)
             if (!Zeichenstrangwahl.ZwischenbildJetzt(pulsWartet, MsSeit(_letztesBild), takt, _f.BremseSekunden * 1000)
-                || _teile.Zustand.HatNeues || !Platz.Nehmen(Zeichenplatz.Wer.Zwischen))
+                || _teile.Zustand.HatNeues || !_teile.AlleInGroesse(_breite, _hoehe) || !Platz.Nehmen(Zeichenplatz.Wer.Zwischen))
             {
                 return;
             }
@@ -961,6 +964,29 @@ public abstract class GlFlaeche : Control
             }
         }
 
+        /// <summary>Welle Grafik G2b: letzte neu angelegte Textur (Platz, alte und neue Groesse, Faden).</summary>
+        public volatile string? LetzteNeu;
+
+        /// <summary>
+        /// Welle Grafik G2b: haben Tiefe und alle Bilder des Rings schon diese Groesse? Ein Zwischenbild legt nie eine Textur an
+        /// (nach einer Groessenaenderung, bis die echten Bilder den Ring umgestellt haben, sonst wechselten die Texturen hin und her).
+        /// </summary>
+        public bool AlleInGroesse(int b, int h)
+        {
+            if (_tiefe == 0 || _tiefeGroesse != (b, h))
+            {
+                return false;
+            }
+            for (var i = 0; i < _textur.Length; i++)
+            {
+                if (_textur[i] == 0 || _groesse[i] != (b, h))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Platz vorbereiten: auf den Zaun warten, Textur und Tiefe passend, Bildspeicher binden; Rueckgabe Bildspeicher.</summary>
         public int Vorbereiten(int platz, nint warten, int b, int h, out int neu)
         {
@@ -988,22 +1014,21 @@ public abstract class GlFlaeche : Control
             }
             if (_textur[platz] == 0 || _groesse[platz] != (b, h))
             {
-                gl.GetIntegerv(GlTextureBinding2D, out var texAlt);
-                if (_textur[platz] != 0)
-                {
-                    gl.DeleteTexture(_textur[platz]);
-                }
-                var t = gl.GenTexture();
-                gl.BindTexture(GlTexture2D, t);
-                gl.TexImage2D(GlTexture2D, 0, _format, b, h, 0, 0x1908, 0x1401, IntPtr.Zero);
-                gl.TexParameteri(GlTexture2D, 0x2800, 0x2600);
-                gl.TexParameteri(GlTexture2D, 0x2801, 0x2600);
-                gl.BindTexture(GlTexture2D, texAlt);
-                gl.FramebufferTexture2D(GlFramebuffer, GlColorAttachment0, GlTexture2D, t, 0);
-                _textur[platz] = t;
-                _groesse[platz] = (b, h);
-                _erzeugung[platz] = ++_naechsteErzeugung;
+                TexturAnlegen(gl, platz, b, h);
                 neu = 1;
+                // Welle Grafik G2b: noch nie benutzte Plaetze gleich mit anlegen (der Compositor haelt sie nicht). Sonst legt der
+                // Strang die dritte Textur erst spaet an, wenn sie zum ersten Mal an der Reihe ist (Fund Start-Test Werkzeug).
+                for (var i = 0; i < _textur.Length; i++)
+                {
+                    if (i != platz && _textur[i] == 0)
+                    {
+                        gl.BindFramebuffer(GlFramebuffer, _fb[i]);
+                        TexturAnlegen(gl, i, b, h);
+                        neu++;
+                        gl.FramebufferRenderbuffer(GlFramebuffer, GlDepthAttachment, GlRenderbuffer, _tiefe);
+                    }
+                }
+                gl.BindFramebuffer(GlFramebuffer, _fb[platz]);
             }
             // Tiefe jedes Bildspeichers zeigt immer auf den aktuellen Tiefenpuffer (neu bei neuer Groesse)
             gl.FramebufferRenderbuffer(GlFramebuffer, GlDepthAttachment, GlRenderbuffer, _tiefe);
@@ -1012,6 +1037,29 @@ public abstract class GlFlaeche : Control
                 throw new InvalidOperationException("Bildspeicher unvollstaendig (Fehler " + gl.GetError() + ")");
             }
             return _fb[platz];
+        }
+
+        /// <summary>Textur fuer einen Platz neu anlegen und an seinen (gebundenen) Bildspeicher haengen.</summary>
+        private void TexturAnlegen(GlInterface gl, int platz, int b, int h)
+        {
+            gl.GetIntegerv(GlTextureBinding2D, out var texAlt);
+            // Welle Grafik G2b: wer die Textur neu anlegt und warum (Start-Test nennt es bei einem Fund)
+            LetzteNeu = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"Bild {platz}: {_groesse[platz].Item1}x{_groesse[platz].Item2} -> {b}x{h} im Faden {Environment.CurrentManagedThreadId}");
+            if (_textur[platz] != 0)
+            {
+                gl.DeleteTexture(_textur[platz]);
+            }
+            var t = gl.GenTexture();
+            gl.BindTexture(GlTexture2D, t);
+            gl.TexImage2D(GlTexture2D, 0, _format, b, h, 0, 0x1908, 0x1401, IntPtr.Zero);
+            gl.TexParameteri(GlTexture2D, 0x2800, 0x2600);
+            gl.TexParameteri(GlTexture2D, 0x2801, 0x2600);
+            gl.BindTexture(GlTexture2D, texAlt);
+            gl.FramebufferTexture2D(GlFramebuffer, GlColorAttachment0, GlTexture2D, t, 0);
+            _textur[platz] = t;
+            _groesse[platz] = (b, h);
+            _erzeugung[platz] = ++_naechsteErzeugung;
         }
 
         /// <summary>Nach dem Zeichnen: Zaun „fertig“ setzen, an die Grafikkarte geben, Bild schicken.</summary>

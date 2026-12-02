@@ -120,6 +120,7 @@ public sealed partial class StadtFlaeche
     protected override void OnZwischenbild(GlInterface gl, int fb)
     {
         var jetzt = _uhr.Elapsed.TotalSeconds;
+        var bytesBeginn = GC.GetAllocatedBytesForCurrentThread();
         var dt = Math.Clamp(jetzt - _zwLetzt, 0, 0.1);
         _zwLetzt = jetzt;
         var l = _lage;
@@ -184,6 +185,8 @@ public sealed partial class StadtFlaeche
         finally
         {
             _imZwischenbild = false;
+            // Speicher des Zwischenbilds zaehlt im naechsten Bild mit (Spalte „KB je Bild“)
+            Interlocked.Add(ref _bytesZwischen, GC.GetAllocatedBytesForCurrentThread() - bytesBeginn);
         }
     }
 }
