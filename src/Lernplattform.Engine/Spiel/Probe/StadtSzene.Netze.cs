@@ -320,10 +320,13 @@ public sealed partial class StadtSzene
 
     /// <summary>
     /// Weisung P8-56 (Nico, Bild 4): die Lampen der Fest-Deko an den Tueren leuchten nachts wie die Laternen: bei
-    /// Laternen-Modellen nur Glas und Kerze (<see cref="FestVerkehr.Glut"/>), alles andere behaelt seine Farbe.
+    /// Laternen-Modellen nur Glas und Kerze (<see cref="FestVerkehr.Glut"/>), alles andere behaelt seine Farbe. Welle A 1.38.0
+    /// (Weisungen P12-528, P12-533): ebenso die eigenen Formen der Fest-Deko ("fest-", werkzeuge/grafik/fest_formen.py), deren
+    /// Lichter (Glas, Funken, Glut, Lichterkette) eine Lichtfarbe haben.
     /// </summary>
     private static Modellfaerbung? FestLicht(GrafikModell modell) =>
-        modell.Name.Contains("lantern", StringComparison.Ordinal) ? (d, grund, _, _) => FestVerkehr.Glut(modell, d, grund) : null;
+        modell.Name.Contains("lantern", StringComparison.Ordinal) || modell.Name.StartsWith("fest-", StringComparison.Ordinal)
+            ? (d, grund, _, _) => FestVerkehr.Glut(modell, d, grund) : null;
 
     /// <summary>
     /// Das Netz eines Hauses (eigene Teile und CC0-Modelle). Welle D1: ohne Unterseiten am Boden; <paramref name="fern"/> =
@@ -508,6 +511,9 @@ public sealed partial class StadtSzene
 
     /// <summary>Groesster Radius, fuer den die Raster-Pruefung des Kleingruens gilt (groesser: ganze Listen).</summary>
     private const float FreiRMax = 0.35f;
+
+    /// <summary>Welle A 1.38.0: Abstand des grossen Gruens (Parkbaeume) zu den Stuecken der Park-Szenen einer neuen Fassung.</summary>
+    public const float ParkSzeneAbstand = 0.55f;
 
     /// <summary>
     /// Welle Q2: Questgeber draussen in ein Netz (Paket-Netz oder Netz ihres Hauses); Fuesse auf dem Boden an ihrem Platz, Blick wie im Werkzeug

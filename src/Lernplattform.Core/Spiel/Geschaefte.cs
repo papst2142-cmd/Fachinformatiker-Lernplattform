@@ -43,6 +43,36 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
     public const string NeueMoebelAbschnitt = "moebel_neu";
 
     /// <summary>
+    /// Welle A 1.38.0 (Sammelliste 494, Nico 3a/4a, Weisung P12-528): Fest-Deko als Moebel aus dem Moebelhaus. Ein Moebel
+    /// mit diesem Typ hat "fest" (eine Festzeit), "modell" (Name in modelle.bin) und "hoehe"; es steht nur waehrend
+    /// seines Festes im Sortiment (auch im Online-Shop), gekauft bleibt es in der Wohnung, bis man es einpackt.
+    /// </summary>
+    public const string FestDekoTyp = "festdeko";
+
+    /// <summary>Ueberschrift der Karte mit der Fest-Deko im Moebelhaus und im Online-Shop, z. B. „Fest-Deko · Weihnachten“.</summary>
+    public static string FestDekoUeberschrift(string fest) => "Fest-Deko · " + fest switch
+    {
+        Lernplattform.Core.Spiel.Festzeit.Weihnachten => "Weihnachten",
+        Lernplattform.Core.Spiel.Festzeit.Silvester => "Silvester",
+        Lernplattform.Core.Spiel.Festzeit.Ostern => "Ostern",
+        Lernplattform.Core.Spiel.Festzeit.Halloween => "Halloween",
+        _ => fest,
+    };
+
+    /// <summary>Unterzeile der Karte mit der Fest-Deko.</summary>
+    public const string FestDekoUnter = "Nur zum Fest · bleibt stehen, bis du sie einpackst";
+
+    /// <summary>Teile einer Fest-Deko: Liste von Objekten mit genau modell, x und z (0..1) und hoehe (&gt; 0).</summary>
+    public static bool FestTeileGueltig(object? teile) =>
+        teile is List<object?> { Count: > 0 } liste && liste.All(t => t is PyObjekt o && o.Count == 4 && Get(o, "modell") is string { Length: > 0 }
+            && Get(o, "x") is long or double && Py.F(o["x"]) is >= 0 and <= 1 && Get(o, "z") is long or double && Py.F(o["z"]) is >= 0 and <= 1
+            && Get(o, "hoehe") is long or double && Py.F(o["hoehe"]) > 0);
+
+    /// <summary>Steht ein Moebel jetzt im Sortiment? Fest-Deko nur waehrend ihres Festes (<see cref="Festzeit"/>).</summary>
+    private bool JetztImSortiment(PyObjekt m) =>
+        !Py.Gleich(Get(m, "typ"), FestDekoTyp) || (Festzeit is not null && Py.Gleich(Get(m, "fest"), Festzeit));
+
+    /// <summary>
     /// Phase 12 Welle 1: die neuen Moebel aus <paramref name="daten"/> (geschaefte.json) an <c>inhalt["wohnungen"]["moebel"]</c>
     /// haengen (Kopien, in der Reihenfolge der Datei). Schon vorhandene Kennungen bleiben unveraendert (zweimal laden aendert
     /// nichts). Danach kennen Kauf, Karton, Einrichtung und Rueckkauf die neuen Moebel wie die aus Python.
@@ -107,7 +137,7 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
         }
         foreach (var id in MoebelIds(eintrag, laden))
         {
-            if (Wohnung.MoebelStueck(id, Inhalt) is { } m)
+            if (Wohnung.MoebelStueck(id, Inhalt) is { } m && JetztImSortiment(m))
             {
                 waren.Add(new Ware(ArtMoebel, Py.Str(id), Py.Str(m["name"]), Py.Int(m["preis"]), Py.Str(m["typ"])));
             }
@@ -258,7 +288,9 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
                 }
                 ausgestellt.Add(ware);
             }
-            foreach (var id in MoebelIds(eintrag, laden).Select(Py.Str).Where(id => !ausgestellt.Contains(id)))
+            // Welle A 1.38.0: die Fest-Deko braucht keine Auslage (zur Festzeit steht die Fest-Deko der Innenraeume im Laden)
+            foreach (var id in MoebelIds(eintrag, laden).Select(Py.Str).Where(id => !ausgestellt.Contains(id)
+                && !Py.Gleich(Get(Wohnung.MoebelStueck(id, Inhalt) ?? [], "typ"), FestDekoTyp)))
             {
                 fehler.Add(laden + ": Moebel nicht ausgestellt: " + id);
             }
@@ -320,7 +352,7 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
             }
             foreach (var (k, _) in m)
             {
-                if (k is not ("id" or "name" or "typ" or "w" or "h" or "preis" or "geschaeft" or "plaetze"))
+                if (k is not ("id" or "name" or "typ" or "w" or "h" or "preis" or "geschaeft" or "plaetze" or "fest" or "modell" or "hoehe" or "teile"))
                 {
                     fehler.Add(wo + "unbekanntes Feld " + k);
                 }
@@ -353,6 +385,42 @@ public sealed class Geschaefte(PyObjekt inhalt, PyObjekt daten) : Probe.ISortime
             if (!schrank && Py.Hat(m, "plaetze"))
             {
                 fehler.Add(wo + "Plaetze nur bei Kleiderschraenken");
+            }
+            // Welle A 1.38.0: Fest-Deko braucht Fest, Modell und Hoehe, andere Moebel haben sie nicht
+            if (Py.Gleich(Get(m, "typ"), FestDekoTyp))
+            {
+                if (Get(m, "fest") is not string fest || !Lernplattform.Core.Spiel.Festzeit.Alle.Contains(fest))
+                {
+                    fehler.Add(wo + "Fest fehlt oder unbekannt");
+                }
+                // ein Modell mit Hoehe (mittig gezeichnet) oder "teile": mehrere Modelle, je Mitte x/z als Anteil (0..1) des
+                // Rechtecks und Hoehe in Metern (z. B. Osternest = Baumstumpf und Eier)
+                if (Py.Hat(m, "teile"))
+                {
+                    if (Py.Hat(m, "modell") || Py.Hat(m, "hoehe"))
+                    {
+                        fehler.Add(wo + "Modell und Teile nicht zusammen");
+                    }
+                    if (!FestTeileGueltig(Get(m, "teile")))
+                    {
+                        fehler.Add(wo + "Teile ungueltig");
+                    }
+                }
+                else
+                {
+                    if (Get(m, "modell") is not string { Length: > 0 })
+                    {
+                        fehler.Add(wo + "Modell fehlt");
+                    }
+                    if (!(Get(m, "hoehe") is long or double && Py.F(m["hoehe"]) > 0))
+                    {
+                        fehler.Add(wo + "Hoehe fehlt oder ungueltig");
+                    }
+                }
+            }
+            else if (Py.Hat(m, "fest") || Py.Hat(m, "modell") || Py.Hat(m, "hoehe") || Py.Hat(m, "teile"))
+            {
+                fehler.Add(wo + "Fest, Modell und Hoehe nur bei Fest-Deko");
             }
         }
         if (Get(neu, "ohne") is { } ohneWert)

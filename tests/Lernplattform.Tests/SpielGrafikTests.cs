@@ -173,6 +173,10 @@ public class SpielGrafikTests
             .Concat(Fahrzeugmodelle.Gespart.Select(Fahrzeugmodelle.Zeichnen))
             // seit A 0.68.0 (Weisung P12-206) zeichnet der begehbare Schrank Entwurf B ohne Kleiderstaender; das Modell bleibt angehaengt
             .Append(Begehbar.Modell)
+            // seit A 1.38.0 (Sammelliste 494) die Fest-Deko aus dem Moebelhaus (geschaefte.json moebel_neu, Typ festdeko)
+            .Concat(((List<object?>)SpielDaten.Objekt(SpielGeschaefteTests.Daten.Value[Geschaefte.NeueMoebelAbschnitt])["moebel"]!)
+                .Select(SpielDaten.Objekt).Where(m => Py.Gleich(m["typ"], Geschaefte.FestDekoTyp))
+                .SelectMany(m => Py.Hat(m, "teile") ? SpielDaten.Liste(m["teile"]).Select(t => Py.Str(SpielDaten.Objekt(t)["modell"])) : [Py.Str(m["modell"])]))
             .Concat(["hw-lantern_standing", "hw-pumpkin", "hw-pumpkin_orange_jackolantern", "os-animal-bunny", "os-animal-chick", "xm-present_A_red", "xm-present_A_yellow", "xm-present_B_green"])
             .ToList();
         foreach (var m in bib.Modelle)
@@ -203,9 +207,18 @@ public class SpielGrafikTests
             ["car_kit"] = "Grafik Kenney Car Kit",
             ["kaykit_wald"] = "Grafik KayKit Forest Nature Pack",
             ["graveyard"] = "Grafik Kenney Graveyard Kit",
+            ["nature"] = "Grafik Kenney Nature Kit",
         };
         foreach (var paket in genutzt)
         {
+            if (paket == "eigen")
+            {
+                // Welle A 1.38.0: eigene Formen der Fest-Deko (werkzeuge/grafik/fest_formen.py) sind kein Fremdbestandteil;
+                // nur Modelle "fest-..." duerfen so heissen (Gegenprobe: jedes andere Paket braucht seinen Bestandteil)
+                Assert.All(index.RootElement.GetProperty("modelle").EnumerateArray().Where(m => m.GetProperty("paket").GetString() == "eigen"),
+                    m => Assert.StartsWith("fest-", m.GetProperty("name").GetString(), StringComparison.Ordinal));
+                continue;
+            }
             Assert.True(namen.ContainsKey(paket), "Paket " + paket + " ohne Bestandteil");
             Assert.Contains("\"" + namen[paket] + "\"", bestandteile);
             Assert.Contains("- " + namen[paket] + " (", hinweise);

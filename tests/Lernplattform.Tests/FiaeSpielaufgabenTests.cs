@@ -94,7 +94,17 @@ public class FiaeSpielaufgabenTests
             s.CopyTo(m);
             return m.ToArray();
         });
-        Assert.Null(FachrichtungsPaket.Lesen(dateien, "ae", 7).Grund);
+        var gelesen = FachrichtungsPaket.Lesen(dateien, "ae", 7);
+        Assert.Null(gelesen.Grund);
+        // Welle A 1.38.0 (Weisung P12-526): das gelesene Paket traegt den Abschnitt fuer das Spiel (dieselben Eintraege wie die Quelle)
+        var quelle = Lesen(File.ReadAllBytes(Quelle));
+        var spiel = Assert.IsType<FachrichtungsSpiel.Abschnitt>(gelesen.Inhalt!.Spiel);
+        Assert.Equal(quelle.Aufgaben.Select(a => PythonJson.Text(a)), spiel.Aufgaben.Select(a => PythonJson.Text(a)));
+        Assert.Equal(quelle.Zwischenfaelle.Select(a => PythonJson.Text(a)), spiel.Zwischenfaelle.Select(a => PythonJson.Text(a)));
+        // Gegenprobe: ohne spiel.json traegt das Paket keinen Abschnitt
+        var ohneSpiel = new Dictionary<string, byte[]>(dateien);
+        ohneSpiel.Remove(FachrichtungsSpiel.Datei);
+        Assert.Null(FachrichtungsPaket.Lesen(ohneSpiel, "ae", 7).Inhalt!.Spiel);
         // Gegenprobe: dasselbe Paket mit verdorbener spiel.json ist ungueltig
         dateien[FachrichtungsSpiel.Datei] = Encoding.UTF8.GetBytes("{kaputt");
         Assert.NotNull(FachrichtungsPaket.Lesen(dateien, "ae", 7).Grund);
@@ -207,5 +217,97 @@ public class FiaeSpielaufgabenTests
             ["format"] = 1, ["fachrichtung"] = "ae", ["aufgaben"] = new System.Text.Json.Nodes.JsonArray(horst.DeepClone(), tim.DeepClone()),
         };
         Assert.Empty(PersonenFunde(Lesen(Encoding.UTF8.GetBytes(gut.ToJsonString())).Aufgaben));
+    }
+
+    /// <summary>
+    /// Weisung P12-526 (Anbindung spiel.json, vorher Nachspielen alter Spielstaende gleich): ein FIAE-Spielstand, der OHNE die
+    /// FIAE-Aufgaben gespielt wurde (heute in der App: geloeste und falsch geloeste Tickets, verschobene Tickets, Feierabende ueber
+    /// 30 Arbeitstage), ergibt nachgespielt MIT den Aufgaben genau denselben Stand (alle Felder wie vars(GameState)). Die Aufgaben
+    /// kommen nur fuer die Zukunft dazu: Gegenprobe, am naechsten Arbeitstag sind FIAE-Tickets offen, ohne Abschnitt keines.
+    /// </summary>
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-526): die Verwaltung mit dem Abschnitt des echten Pakets (wie die App ueber
+    /// <c>Zustand.SpielAbschnitt</c>): ein neuer FIAE-Spielstand bekommt ab dem ersten Arbeitstag FIAE-Tickets, jedes offene Ticket
+    /// steht im Spielinhalt der Verwaltung (die Tafel findet es). FISI bleibt genau der Inhalt der App. Gegenprobe ohne Abschnitt.
+    /// </summary>
+    [Fact]
+    public void Verwaltung_MitEchtemAbschnitt_FiaeTicketsOffen_FisiGleich()
+    {
+        var abschnitt = Lesen(File.ReadAllBytes(Quelle));
+        using var ordner = new TempOrdner();
+        var lernstand = new Lernstand(Path.Combine(ordner.Pfad, Lernstand.DateiName));
+        var start = new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero);
+        var takt = 0;
+        var schreiber = new LernstandSchreiber(lernstand, SpeichernTests.FesteUhr(() => start.AddSeconds(3 * ++takt)),
+            LernstandSchreiber.NeueKennung, new Uhrabweichung(() => 1000.0, "start", "prozess"));
+        int FiaeOffen(Func<string, FachrichtungsSpiel.Abschnitt?>? quelle)
+        {
+            var v = new Spielverwaltung(schreiber, "PC", SpielInhaltTests.Inhalt, () => Guid.NewGuid().ToString("N"), Vorgaenge.Sperren,
+                fachrichtung: "ae", abschnitt: quelle);
+            if (v.Lauf is null)
+            {
+                v.NeuerLauf(1);
+                v.ZumSchreiben().Profil("Nico", new PyObjekt { { "haut", "hell" }, { "haare", "kurz" }, { "haarfarbe", "braun" }, { "kreis", "gelb" } },
+                    Ereignisse.Normal);
+            }
+            var offen = v.Stand.OffeneTickets();
+            Assert.All(offen, a => Assert.NotNull(SpielDaten.Auftrag(a["id"], v.SpielInhalt)));
+            Assert.Same(SpielInhaltTests.Inhalt, new Spielverwaltung(schreiber, "PC", SpielInhaltTests.Inhalt, () => Guid.NewGuid().ToString("N"),
+                Vorgaenge.Sperren, fachrichtung: Spielstaende.Fisi, abschnitt: quelle).SpielInhalt);
+            return offen.Count(a => FachrichtungsSpiel.IstFachrichtungsKennung(a["id"]));
+        }
+        Assert.True(FiaeOffen(fr => fr == "ae" ? abschnitt : null) > 0);
+        Assert.Equal(0, FiaeOffen(null));
+    }
+
+    [Fact]
+    public void AlterFiaeSpielstand_NachgespieltMitAufgaben_GenauGleich()
+    {
+        var abschnitt = Lesen(File.ReadAllBytes(Quelle));
+        var inhalt = SpielInhaltTests.Inhalt;
+        var ohne = FachrichtungsSpiel.InhaltFuer(inhalt, "ae", null);
+        var mit = FachrichtungsSpiel.InhaltFuer(inhalt, "ae", abschnitt);
+        var zaehler = 0;
+        var speicher = new SpielSpeicher(() => new DateTime(2026, 11, 1).AddSeconds(zaehler += 7)
+            .ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
+        var spiel = new Spielablauf(ohne, speicher);
+        spiel.Profil("Nico", new PyObjekt { { "haut", "hell" }, { "haare", "kurz" }, { "haarfarbe", "braun" }, { "kreis", "gelb" } },
+            Ereignisse.Normal);
+        long geloest = 0, verschoben = 0;
+        for (var tag = 0; tag < 30; tag++)
+        {
+            for (var schritt = 0; spiel.Stand.OffeneTickets() is { Count: > 0 } offen && schritt < 20; schritt++)
+            {
+                var auftrag = offen[0];
+                var id = auftrag["id"];
+                var falsch = (schritt + tag) % 3 == 0;
+                object? antwort = Py.Str(auftrag["typ"]) switch
+                {
+                    "auswahl" => falsch ? "falsch geraten" : auftrag["antwort"],
+                    "bestellung" => falsch ? new PyObjekt() : Bewertung.Warenkoerbe(auftrag, ohne)[0],
+                    _ => null,
+                };
+                if (antwort is null)
+                {
+                    spiel.Verschieben(id);
+                    verschoben++;
+                }
+                else
+                {
+                    spiel.Loesen(id, antwort, hilfe: false);
+                    geloest++;
+                }
+            }
+            spiel.SchlafenGehen();
+        }
+        Assert.True(geloest >= 10 && verschoben > 0, $"zu wenig gespielt: {geloest} geloest, {verschoben} verschoben");
+        var ereignisse = speicher.Ereignisse();
+        static string T(Spielstand s) => PythonJson.Text(PyAusgabe.Wert(s.Felder()));
+        var alt = new Spielstand(ereignisse, ohne);
+        var neu = new Spielstand(ereignisse, mit);
+        Assert.Equal(T(alt), T(neu));
+        Assert.Equal(SpielFingerabdruckTests.Hash(alt), SpielFingerabdruckTests.Hash(neu));
+        Assert.DoesNotContain(alt.OffeneTickets(), a => FachrichtungsSpiel.IstFachrichtungsKennung(a["id"]));
+        Assert.Contains(neu.OffeneTickets(), a => FachrichtungsSpiel.IstFachrichtungsKennung(a["id"]));
     }
 }

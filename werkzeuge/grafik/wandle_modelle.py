@@ -36,6 +36,9 @@ gleiche Ringe, gleiche Farben), (2) Flaechen nach unten (Normale y < -0,9) ganz 
 Wagenboden) fallen weg, (3) Dreiecke ohne Flaeche (zwei gleiche Ecken oder Kreuzprodukt unter 2e-7, mit Abstand ueber der Grenze 1e-7,
 unter der das Spiel beim Zeichnen ein Dreieck ohnehin weglaesst, Netz.Hinzu) fallen weg.
 
+Eigene Formen der Fest-Deko (A 1.38.0): ein Eintrag mit "erzeugt": "fest" und "paket": "eigen" baut das Modell aus
+fest_formen.py (kein ZIP, eigenes Werk, keine Fremdlizenz) und haengt es hinten an.
+
 Aufruf: python3 -I werkzeuge/grafik/wandle_modelle.py <ordner mit den ZIPs> [<ausgabeordner>]
 """
 
@@ -1085,6 +1088,12 @@ def main():
             import bus_modell
             van = next(d for e, n, d in ausgabe if n == "car-van")
             ausgabe.append((eintrag, eintrag["name"], bus_modell.bus(van)))
+            continue
+        if eintrag.get("erzeugt") == "fest":
+            # A 1.38.0 (Weisungen P12-528/530/531): eigene Formen der Fest-Deko (fest_formen.py), kein Paket
+            sys.path.insert(0, HIER)
+            import fest_formen
+            ausgabe.append((eintrag, eintrag["name"], fest_formen.form(eintrag["name"])))
             continue
         paket = auswahl["pakete"][eintrag["paket"]]
         if paket["zip"] not in zips:

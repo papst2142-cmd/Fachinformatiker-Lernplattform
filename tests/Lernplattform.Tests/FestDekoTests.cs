@@ -54,7 +54,7 @@ public class FestDekoTests
     {
         Assert.Empty(FestDeko.Pruefen(Daten.Value, Grafik));
         var modelle = FestDeko.Modelle(Daten.Value);
-        Assert.Equal(18, modelle.Count);
+        Assert.Equal(18 + 31, modelle.Count);   // seit A 1.38.0 (Weisung P12-535) dazu die Modelle der Park-Szenen der Fassung 2
         Assert.All(modelle, m => Assert.NotNull(Grafik.Modell(m)));
         Assert.Equal(2, FestDeko.Puppen(Daten.Value));
         // jede Festzeit hat Tueren, Plaetze und alle drei Plaetze innen

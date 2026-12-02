@@ -38,7 +38,7 @@ public sealed class SpielSitzung
         Schlange.Fehler += fehler => Avalonia.Threading.Dispatcher.UIThread.Post(Schreibfehler);
         // Welle A 1.31.0 (Sammelliste 485, Nico 2b): die Spielstaende der gewaehlten Fachrichtung
         Verwaltung = new Spielverwaltung(schreiber, geraet, stadt.Inhalt, einrichten: Einrichten, schlange: Schlange,
-            fachrichtung: Core.Pruefung.Ausbildung.Aktuell(schreiber));
+            fachrichtung: Core.Pruefung.Ausbildung.Aktuell(schreiber), abschnitt: Programm.Zustand.SpielAbschnitt);
         Spiel = Neu();
     }
 
@@ -89,7 +89,12 @@ public sealed class SpielSitzung
 
     public Spielverwaltung Verwaltung { get; }
 
-    public PyObjekt Inhalt => Stadt.Inhalt;
+    /// <summary>
+    /// Der Spielinhalt des gewaehlten Spielstands (Welle A 1.38.0: FISI genau <see cref="Stadt"/>.Inhalt, eine andere Fachrichtung
+    /// ihre gemeinsamen Aufgaben plus die Aufgaben ihres Pakets, <see cref="Spielverwaltung.SpielInhalt"/>), damit die Tafel jedes
+    /// Ticket des Spielstands findet.
+    /// </summary>
+    public PyObjekt Inhalt => Verwaltung.SpielInhalt;
 
     /// <summary>
     /// Welle A 1.31.0 (Sammelliste 485, Plan P12-318 Abschnitt 1.4): beim Oeffnen des Spiels der Fachrichtung aus Optionen &gt;

@@ -350,9 +350,84 @@ public sealed partial class StadtSzene
     /// nicht Haeuser, Wasser (nur ueber Bruecken = Strasse ueber dem Fluss) und Gleis (nur an
     /// Uebergaengen = Strasse ueber dem Gleis). Zellen zu <see cref="LaufSchritt"/>.
     /// </summary>
-    public Wegsuche Laufraster => _laufraster.Wert;
+    public Wegsuche Laufraster
+    {
+        get
+        {
+            var raster = _laufraster.Wert;
+            if (!_pfostenGesetzt)
+            {
+                lock (_pfostenSperre)
+                {
+                    if (!_pfostenGesetzt)
+                    {
+                        raster.PfostenSetzen(PfostenKreise());
+                        _pfostenGesetzt = true;
+                    }
+                }
+            }
+            return raster;
+        }
+    }
 
     private readonly Spaeter<Wegsuche> _laufraster;
+    private readonly object _pfostenSperre = new();
+    private volatile bool _pfostenGesetzt;
+
+    /// <summary>Welle A 1.38.0 (Sammelliste 497): Radius der Figur draussen (gemessen am Modell, 0,064).</summary>
+    public const double FigurRadius = 0.064;
+
+    /// <summary>Welle A 1.38.0 (Sammelliste 497): Radius am Fuss des Mastes einer Strassenlaterne (gemessen bis 0,3 Hoehe: 0,092).</summary>
+    public const double LaternenMast = 0.092;
+
+    /// <summary>Welle A 1.38.0 (Sammelliste 497): Radius eines Baumstamms (Baeume der Haeuser 0,09, Parkbaeume 0,12).</summary>
+    public const double BaumStamm = 0.09, ParkbaumStamm = 0.12;
+
+    /// <summary>
+    /// Welle A 1.38.0 (Sammelliste 497): Mast jeder Laterne und Stamm jedes Baums als Kreis (Radius = Pfosten plus Figur), an dem
+    /// die Figur stehen bleibt (<see cref="Wegsuche.PfostenSetzen"/>). Ohne Grafik (keine Laternen gezeichnet) nur die Baeume.
+    /// </summary>
+    public IEnumerable<(double X, double Y, double R)> PfostenKreise()
+    {
+        if (PfostenAusFuerTests.Value)
+        {
+            yield break;
+        }
+        if (Grafik is not null)
+        {
+            // eine Laterne ohne freien Platz ist im Werkzeug schon ein Fund der Laternen-Regel (wie StadtbauPruefung.Ampeln);
+            // das Laufraster entsteht dann ohne Laternen-Pfosten, statt die ganze Pruefung abzubrechen
+            IReadOnlyList<Nachtlicht.Laterne> laternen;
+            try
+            {
+                laternen = Laternen;
+            }
+            catch (InvalidOperationException)
+            {
+                laternen = [];
+            }
+            foreach (var l in laternen)
+            {
+                yield return (l.Ort.X, l.Ort.Y, LaternenMast + FigurRadius);
+            }
+        }
+        foreach (var b in Baeume)
+        {
+            yield return (b.Mitte.X, b.Mitte.Y, BaumStamm + FigurRadius);
+        }
+        foreach (var p in GruenKlein?.Plaetze ?? [])
+        {
+            if (p.Art == "baum")
+            {
+                yield return (p.X, p.Z, ParkbaumStamm + FigurRadius);
+            }
+        }
+    }
+
+    private static readonly AsyncLocal<bool> PfostenAusFuerTests = new();
+
+    /// <summary>Gegenprobe (nur Tests, AsyncLocal): Szene ohne Pfosten bauen (Stand bis A 1.37.0, Sammelliste 497).</summary>
+    public static void PfostenAusFuerTestsSetzen(bool aus) => PfostenAusFuerTests.Value = aus;
 
     /// <summary>Platzierte CC0-Modelle (leer ohne Grafik-Bibliothek).</summary>
     public IReadOnlyList<ModellStueck> Stuecke { get; }

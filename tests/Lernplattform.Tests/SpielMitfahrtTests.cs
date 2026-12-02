@@ -547,7 +547,14 @@ public sealed class SpielMitfahrtBelastungTests
             k.Drehung = IchSicht.DrehungZu(s.FigurRichtung);
             k.Drehen(123f);
             var hier = new Vector2(s.FigurX, s.FigurZ);
-            if (!new[] { new Vector2(3f, 0f), new Vector2(-3f, 0f), new Vector2(0f, 3f), new Vector2(0f, -3f) }.Any(d => s.GeheZu(hier.X + d.X, hier.Y + d.Y) && s.Geht))
+            // Welle A 1.38.0 (Sammelliste 497): zuerst eine Richtung, in der die gerade Strecke frei ist; seit die Figur um
+            // Laternenmasten und Baumstaemme geht, macht der Weg sonst kurz vor dem Ziel einen Bogen (Haltestelle 2: Mast 0,04
+            // neben der Strecke, 11 Grad), und geprueft wird hier der Blick nach geradem Gehen wie bis A 1.37.0
+            var richtungen = new[] { new Vector2(3f, 0f), new Vector2(-3f, 0f), new Vector2(0f, 3f), new Vector2(0f, -3f) };
+            var raster = s.Szene.Laufraster;
+            richtungen = [.. richtungen.Where(d => raster.StreckeFrei((hier.X, hier.Y), (hier.X + d.X, hier.Y + d.Y))),
+                .. richtungen.Where(d => !raster.StreckeFrei((hier.X, hier.Y), (hier.X + d.X, hier.Y + d.Y)))];
+            if (!richtungen.Any(d => s.GeheZu(hier.X + d.X, hier.Y + d.Y) && s.Geht))
             {
                 return "kein freier Weg in vier Richtungen";
             }

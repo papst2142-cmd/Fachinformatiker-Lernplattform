@@ -317,7 +317,12 @@ public sealed class SpielWegsucheTests
         ablauf.Stand.TageFertig = 200;
         var stadt = new Stadt(SpielInhaltTests.Inhalt, SpielStadtTests.Daten.Value);
         var szene = StadtSzene.Bauen(stadt, ablauf.Stand, null);
+        // Welle A 1.38.0 (Sammelliste 497): verglichen wird die Suche ohne Pfosten (die alte Suche kennt sie nicht); die Wege um
+        // Laternen und Baumstaemme prueft SpielPfostenTests
+        StadtSzene.PfostenAusFuerTestsSetzen(true);
         var neu = szene.Laufraster;
+        StadtSzene.PfostenAusFuerTestsSetzen(false);
+        Assert.Empty(neu.Pfosten);
         // Patch A 0.75.1: verglichen wird die Suche selbst mit der alten Suche; die feine Sperre an Gleis und Fahrbahn (neu, die
         // alte Suche kennt sie nicht) prueft SpielQuerenTests (Fassung 0: gleich, ausser ein alter Weg lief ueber das Gleis)
         StadtSzene.QuerenAltFuerTests = true;

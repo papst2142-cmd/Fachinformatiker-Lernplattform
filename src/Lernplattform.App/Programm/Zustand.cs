@@ -531,6 +531,13 @@ public static class Zustand
 
     private static LernenOrdner? _aktuell;
 
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-526): der Abschnitt <c>spiel</c> des geladenen Fachrichtungs-Pakets (null = keiner, FISI immer
+    /// null). Das Spiel haengt ihn an den Spielinhalt der Spielstaende dieser Fachrichtung (derselbe Leser wie im Werkzeug).
+    /// </summary>
+    internal static Core.Spiel.FachrichtungsSpiel.Abschnitt? SpielAbschnitt(string fachrichtung) =>
+        Aktuell.Pakete.TryGetValue(fachrichtung, out var paket) ? paket.Spiel : null;
+
     private static LernenOrdner MitPaketen(LernenOrdner eingebaut) => MitPaketen(eingebaut, PaketeLesen());
 
     /// <summary>Gueltige Fachrichtungs-Pakete aus dem Datenordner (geprueft); nie ein Absturz: bei einem Fehler keine.</summary>

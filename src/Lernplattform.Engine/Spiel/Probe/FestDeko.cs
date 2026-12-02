@@ -61,11 +61,48 @@ public static class FestDeko
 
     // ---- Daten -------------------------------------------------------------
 
-    /// <summary>Das Muster einer Festzeit fuer eine Stadt (null = keins).</summary>
-    public static PyObjekt? Muster(PyObjekt? daten, string? fest, string stadt = Standard) =>
-        fest is null || daten is null || Get(daten, "staedte") is not PyObjekt staedte || Get(staedte, stadt) is not PyObjekt s
-            ? null
-            : Get(s, fest) as PyObjekt;
+    /// <summary>
+    /// Das Muster einer Festzeit fuer eine Stadt (null = keins). Welle A 1.38.0 (Weisungen P12-535/536, Nico): mit
+    /// <paramref name="fassung"/> ersetzt der angehaengte Abschnitt <see cref="FassungenAbschnitt"/> (hoechste Nummer bis zu
+    /// dieser Fassung) Tueren und Plaetze des Fests (Park-Szenen, Fest-Laterne je Fest); Innenraeume bleiben. Fassung 0
+    /// und 1 (und ohne Fassung) behalten die alten Plaetze.
+    /// </summary>
+    public static PyObjekt? Muster(PyObjekt? daten, string? fest, string stadt = Standard, long? fassung = null)
+    {
+        if (fest is null || daten is null || Get(daten, "staedte") is not PyObjekt staedte || Get(staedte, stadt) is not PyObjekt s
+            || Get(s, fest) is not PyObjekt muster)
+        {
+            return null;
+        }
+        if (FassungsMuster(daten, fest, stadt, fassung) is not { } ersatz)
+        {
+            return muster;
+        }
+        var kopie = (PyObjekt)Py.Kopie(muster)!;
+        foreach (var feld in new[] { "tueren", "plaetze" })
+        {
+            if (Get(ersatz, feld) is { } wert)
+            {
+                Py.Setzen(kopie, feld, wert);
+            }
+        }
+        return kopie;
+    }
+
+    /// <summary>Welle A 1.38.0: angehaengter Abschnitt in festzeiten.json, je Fassung (ab 2) neue Tueren und Plaetze.</summary>
+    public const string FassungenAbschnitt = "fassungen";
+
+    /// <summary>Der Ersatz aus <see cref="FassungenAbschnitt"/> fuer diese Fassung (hoechste Nummer bis zu ihr), sonst null.</summary>
+    public static PyObjekt? FassungsMuster(PyObjekt? daten, string? fest, string stadt, long? fassung)
+    {
+        if (fest is null || fassung is not { } nr || daten is null || Get(daten, FassungenAbschnitt) is not PyObjekt fassungen)
+        {
+            return null;
+        }
+        var beste = fassungen.Where(f => long.TryParse(f.Key, out var n) && n <= nr && n >= 2)
+            .OrderByDescending(f => long.Parse(f.Key, System.Globalization.CultureInfo.InvariantCulture)).Select(f => f.Value).FirstOrDefault();
+        return beste is PyObjekt b && Get(b, stadt) is PyObjekt s ? Get(s, fest) as PyObjekt : null;
+    }
 
     private static IEnumerable<PyObjekt> Eintraege(PyObjekt? muster, string feld) =>
         muster is null ? [] : ListeOderLeer(muster, feld).OfType<PyObjekt>();
@@ -88,7 +125,9 @@ public static class FestDeko
     public static List<string> Modelle(PyObjekt daten)
     {
         var namen = new List<string>();
-        foreach (var (_, stadt) in Get(daten, "staedte") as PyObjekt ?? [])
+        var staedte = (Get(daten, "staedte") as PyObjekt ?? []).Select(s => s.Value)
+            .Concat((Get(daten, FassungenAbschnitt) as PyObjekt ?? []).Where(f => !f.Key.StartsWith('_')).SelectMany(f => f.Value as PyObjekt ?? []).Select(s => s.Value));
+        foreach (var stadt in staedte)
         {
             foreach (var (_, muster) in stadt as PyObjekt ?? [])
             {
@@ -151,22 +190,7 @@ public static class FestDeko
                         fehler.Add("festzeiten: " + wo + ": unbekanntes Feld " + feld);
                     }
                 }
-                foreach (var e in Eintraege(m, "tueren"))
-                {
-                    EintragPruefen(e, wo + "/tueren", ["an", "dx", "dz"], grafik, fehler);
-                    if (Get(e, "an") is not ("links" or "rechts" or "mitte" or "ueber"))
-                    {
-                        fehler.Add("festzeiten: " + wo + "/tueren: an ungueltig");
-                    }
-                }
-                foreach (var e in Eintraege(m, "plaetze"))
-                {
-                    EintragPruefen(e, wo + "/plaetze", ["x", "z"], grafik, fehler);
-                    if (!IstZahl(Get(e, "x")) || !IstZahl(Get(e, "z")))
-                    {
-                        fehler.Add("festzeiten: " + wo + "/plaetze: x oder z fehlt");
-                    }
-                }
+                TuerenUndPlaetzePruefen(m, wo, grafik, fehler);
                 if (Get(m, "innen") is PyObjekt innen)
                 {
                     foreach (var (platz, liste) in innen)
@@ -181,6 +205,40 @@ public static class FestDeko
                             EintragPruefen(e, wo + "/innen/" + platz, ["dx", "dz"], grafik, fehler);
                         }
                     }
+                }
+            }
+        }
+        // Welle A 1.38.0: je Fassung (ab 2) nur Tueren und Plaetze, nur fuer Staedte und Feste, die es oben gibt
+        foreach (var (nummer, fassung) in Get(daten, FassungenAbschnitt) as PyObjekt ?? [])
+        {
+            if (nummer.StartsWith('_'))
+            {
+                continue;
+            }
+            if (!long.TryParse(nummer, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) || n < 2
+                || fassung is not PyObjekt staedte)
+            {
+                fehler.Add("festzeiten: fassungen: ungueltige Fassung " + nummer);
+                continue;
+            }
+            foreach (var (stadtId, stadt) in staedte)
+            {
+                foreach (var (fest, muster) in stadt as PyObjekt ?? [])
+                {
+                    var wo = "fassungen/" + nummer + "/" + stadtId + "/" + fest;
+                    if (Muster(daten, fest, stadtId) is null || muster is not PyObjekt m)
+                    {
+                        fehler.Add("festzeiten: " + wo + ": Stadt oder Festzeit fehlt oben");
+                        continue;
+                    }
+                    foreach (var (feld, _) in m)
+                    {
+                        if (feld is not ("tueren" or "plaetze"))
+                        {
+                            fehler.Add("festzeiten: " + wo + ": unbekanntes Feld " + feld);
+                        }
+                    }
+                    TuerenUndPlaetzePruefen(m, wo, grafik, fehler);
                 }
             }
         }
@@ -220,6 +278,26 @@ public static class FestDeko
             fehler.Add("festzeiten: innen fehlt");
         }
         return fehler;
+    }
+
+    private static void TuerenUndPlaetzePruefen(PyObjekt m, string wo, GrafikBibliothek? grafik, List<string> fehler)
+    {
+        foreach (var e in Eintraege(m, "tueren"))
+        {
+            EintragPruefen(e, wo + "/tueren", ["an", "dx", "dz"], grafik, fehler);
+            if (Get(e, "an") is not ("links" or "rechts" or "mitte" or "ueber"))
+            {
+                fehler.Add("festzeiten: " + wo + "/tueren: an ungueltig");
+            }
+        }
+        foreach (var e in Eintraege(m, "plaetze"))
+        {
+            EintragPruefen(e, wo + "/plaetze", ["x", "z"], grafik, fehler);
+            if (!IstZahl(Get(e, "x")) || !IstZahl(Get(e, "z")))
+            {
+                fehler.Add("festzeiten: " + wo + "/plaetze: x oder z fehlt");
+            }
+        }
     }
 
     private static void EintragPruefen(PyObjekt e, string wo, string[] lage, GrafikBibliothek? grafik, List<string> fehler)
@@ -719,7 +797,8 @@ public static class FestDeko
             foreach (var (kx, kz) in kandidaten)
             {
                 var rechtecke = stehend.Select(k => (X1: kx + k.Dx - k.R, Z1: kz + k.Dz - k.R, X2: kx + k.Dx + k.R, Z2: kz + k.Dz + k.R)).ToList();
-                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze, zugaenge) is { } grund)
+                if (Grund(rechtecke, hindernisse, zonen, breite, tiefe, sx, sy, nurWohnung is not null ? StartAbstandWohnung : StartAbstand, personenPlaetze,
+                    ZugangAusnahmen.Contains((ort, platz)) && !ZugangAusnahmenAus.Value ? [] : zugaenge) is { } grund)
                 {
                     gruende?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{platz}@{kx:F2},{kz:F2}: {grund}"));
                     continue;
@@ -846,6 +925,16 @@ public static class FestDeko
     /// auch in der Wohnung); nur fuer Gegenproben und Vorher-Bilder.
     /// </summary>
     public static readonly AsyncLocal<bool> AltFuerTests = new();
+
+    /// <summary>
+    /// Welle A 1.38.0 (Weisung P12-529, Nico 01.12.2026 22:06 MEZ: „Bank das vorher Modell möchte ich“): Plaetze, fuer die der
+    /// Zugang-Abstand (<see cref="ZugangFrei"/>) nicht gilt, weil Nico die Stelle von A 1.36.0 ausdruecklich so will. Bank, Ecke:
+    /// der Weihnachtsbaum steht wieder vor/zwischen den Automaten (12,1/8,4). Neue Eintraege nur mit Nicos Wortlaut.
+    /// </summary>
+    public static readonly IReadOnlySet<(string Ort, string Platz)> ZugangAusnahmen = new HashSet<(string, string)> { ("bank", "ecke") };
+
+    /// <summary>Gegenprobe (nur Tests, AsyncLocal): ohne <see cref="ZugangAusnahmen"/> (Stand A 1.37.0).</summary>
+    public static readonly AsyncLocal<bool> ZugangAusnahmenAus = new();
 
     /// <summary>Sammelliste 495: so viel Abstand haelt Fest-Deko zu jeder Einrichtung mit Zugang (zwei Koerper breit).</summary>
     public const double ZugangFrei = 2 * Wege.Koerper;
