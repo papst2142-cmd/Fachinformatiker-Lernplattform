@@ -1,23 +1,22 @@
-Die 3D-Stadt wird jetzt in einem eigenen Arbeitsstrang gezeichnet. Rechnet ein Tipp oder ein Fenster kurz länger, läuft das Bild trotzdem weiter.
+Die 3D-Stadt lässt beim Zeichnen weg, was ganz hinter einem Haus liegt und darum ohnehin nicht zu sehen ist. Das Bild bleibt dabei genau gleich.
 
-- Das Zeichnen der Stadt läuft neben der Bedienung statt in ihr. Dadurch bleiben Knöpfe und Fenster flüssig, und die Bedienung muss nicht auf das Bild warten.
-- Hängt die Bedienung kurz, zum Beispiel bei einem langen Tipp, fahren Autos und Busse weiter, Licht und Tageszeit laufen weiter, und die Kamera folgt weiter. Die Spielfigur wartet, bis der Tipp fertig ist.
-- Gibt es beim Zeichnen im eigenen Strang einen Fehler, schaltet das Programm von selbst auf den bisherigen Weg zurück und zeichnet weiter.
-- Mit der Bildbremse (Grafik „Niedrig“, höchstens 30 Bilder je Sekunde) zählt das Spiel am PC jetzt die Takte des Bildschirms, wenn sie gleichmäßig kommen. Die Bilder kommen dann in gleichen Abständen.
-- Beim Gehen durch die Stadt legt das Spiel je Bild weniger neuen Speicher an.
-- Die Bilder sehen genau gleich aus wie vorher. Lernstand und Spielstände bleiben erhalten.
+- Vor jedem Bild draußen rechnet das Spiel ein kleines Tiefenbild aus dem geschlossenen Inneren der Häuser. Ein Haus, ein Stück Stadtausstattung oder eine Gruppe gleicher Dinge, die in jedem Bildpunkt sicher dahinter liegt, wird nicht gezeichnet.
+- Das spart vor allem in dichten Straßen, in denen viele Häuser hintereinander stehen. In der heutigen Stadt mit ihren offenen Plätzen spart es nur wenig; es ist ein Baustein für spätere, dichtere Städte.
+- Halb durchsichtige Häuser vor der Spielfigur verdecken nichts. Innenräume, das Fernbild und die Zwischenbilder bleiben wie bisher.
+- Die Grenzen für Dreiecke und Aufrufe gelten weiter so, als würde alles gezeichnet. Es kann also nichts mehr in eine Stadt passen als vorher.
+- Die Bilder sind genau gleich wie vorher, bei Tag und Nacht. Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.45.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.46.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.45.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.45.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.45.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.45.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.46.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.46.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.46.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.46.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

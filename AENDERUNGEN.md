@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.46.0
+Die 3D-Stadt lässt beim Zeichnen weg, was ganz hinter einem Haus liegt und darum ohnehin nicht zu sehen ist. Das Bild bleibt dabei genau gleich.
+
+- Vor jedem Bild draußen rechnet das Spiel ein kleines Tiefenbild aus dem geschlossenen Inneren der Häuser. Ein Haus, ein Stück Stadtausstattung oder eine Gruppe gleicher Dinge, die in jedem Bildpunkt sicher dahinter liegt, wird nicht gezeichnet.
+- Das spart vor allem in dichten Straßen, in denen viele Häuser hintereinander stehen. In der heutigen Stadt mit ihren offenen Plätzen spart es nur wenig; es ist ein Baustein für spätere, dichtere Städte.
+- Halb durchsichtige Häuser vor der Spielfigur verdecken nichts. Innenräume, das Fernbild und die Zwischenbilder bleiben wie bisher.
+- Die Grenzen für Dreiecke und Aufrufe gelten weiter so, als würde alles gezeichnet. Es kann also nichts mehr in eine Stadt passen als vorher.
+- Die Bilder sind genau gleich wie vorher, bei Tag und Nacht. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.45.0
 Die 3D-Stadt wird jetzt in einem eigenen Arbeitsstrang gezeichnet. Rechnet ein Tipp oder ein Fenster kurz länger, läuft das Bild trotzdem weiter.
 

@@ -51,6 +51,12 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     private readonly Dictionary<StadtHaus, GlNetz> _haeuserFern = [];
     private readonly Dictionary<StadtHaus, (System.Numerics.Vector3 Mitte, float Halb)> _hausKugel = [];
 
+    /// <summary>
+    /// Welle Grafik G3a (Weisung P12-578): Huelle je Haus (nahes Netz) fuer die Verdeckung, gesetzt und geleert zusammen mit
+    /// <see cref="_hausKugel"/>; ihr innerer Kasten wird nebenher gerechnet (bis dahin verdeckt das Haus nichts).
+    /// </summary>
+    private readonly Dictionary<StadtHaus, Huelle> _hausHuelle = [];
+
     /// <summary>Welle D1: Schluessel der Fernform des Stadtnetzes (Fest-Deko vereinfacht, Teil C) in den Flaechen.</summary>
     private const string StadtFern = ProbeWelt.Stadt + "|fern";
 
@@ -686,6 +692,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _haeuser.Clear();
         _haeuserFern.Clear();
         _hausKugel.Clear();
+        _hausHuelle.Clear();
         _figuren.Clear();
         _figurZuletzt.Clear();
         _figurBilder.Clear();
@@ -761,6 +768,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _haeuser.Clear();
         _haeuserFern.Clear();
         _hausKugel.Clear();
+        _hausHuelle.Clear();
         _figuren.Clear();
         _figurZuletzt.Clear();
         _figurBilder.Clear();

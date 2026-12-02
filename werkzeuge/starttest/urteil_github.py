@@ -356,6 +356,15 @@ FAELLE = [
     # (Name, Jobs, Logs, erwartet, Ergebnis)
     ("kein Rechner (Lauf 738)", [_job(1, "tests (macos-15-intel, Metal)", [("Set up job", None, None, None)])], {},
      ["tests (macos-15-intel, Metal)"], "nur GitHub"),
+    # Weisung P12-574 (Nico 02.12.2026): ein Mac-Job ohne Rechner wird nach 11 Minuten abgebrochen (mac_wartezeit.py);
+    # abgebrochen ohne einen gelaufenen Schritt = kein Rechner = nur GitHub. Gegenprobe: abgebrochen, nachdem ein Schritt lief.
+    ("Mac nach 11 Minuten ohne Rechner abgebrochen (P12-574)", [_job(40, "pakete (osx-arm64)", [], "cancelled")], {},
+     ["pakete (osx-arm64)"], "nur GitHub"),
+    ("Mac-Test nach 11 Minuten ohne Rechner abgebrochen, Schritte ohne Ergebnis (P12-574)",
+     [_job(42, "tests (macos-15-intel, Lernteil)", [("Set up job", None, None, None), ("Werkzeuge", None, None, None)], "cancelled")], {},
+     ["tests (macos-15-intel, Lernteil)"], "nur GitHub"),
+    ("Gegenprobe abgebrochen mit Rechner (ein Schritt lief)", [_job(41, "pakete (osx-arm64)", [OK, ("Pakete bauen", "cancelled", T1, T3)], "cancelled")],
+     {41: _log((T3, "##[error]The operation was canceled."))}, ["pakete (osx-arm64)"], "echt rot"),
     ("Abfragebremse 403 (Lauf 751)", [_job(2, "pakete (osx-arm64)", [OK, PAKET])], {2: _log(*RATE)}, ["pakete (osx-arm64)"], "nur GitHub"),
     ("504 nach Wiederholungen (Lauf 709)", [_job(3, "pakete (osx-arm64)", [OK, PAKET])], {3: _log(*S504)}, ["pakete (osx-arm64)"], "nur GitHub"),
     ("Hochladen ENOTFOUND (Lauf 748)", [_job(4, "tests (macos-15-intel, Einzeltests und Spiel)",

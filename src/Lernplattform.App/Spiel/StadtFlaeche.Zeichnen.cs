@@ -158,6 +158,7 @@ public sealed partial class StadtFlaeche
             _haeuser.Clear();
             _haeuserFern.Clear();
             _hausKugel.Clear();
+            _hausHuelle.Clear();
             if (NachladenGewuenscht())
             {
                 // Welle Nachladen A 0.82.0: nur Grundlage und die noetigen Kacheln, der Rest kommt beim Gehen
@@ -180,6 +181,7 @@ public sealed partial class StadtFlaeche
             {
                 _haeuser[haus] = GlNetz.Laden(gl, fertig.Haeuser[haus]);
                 _hausKugel[haus] = fertig.Haeuser[haus].Kugel();
+                HuelleSetzen(haus, Huelle.Fuer(fertig.Haeuser[haus]));
                 if (fertig.HaeuserFern?.GetValueOrDefault(haus) is { } hausFern)
                 {
                     _haeuserFern[haus] = GlNetz.Laden(gl, hausFern);
@@ -282,7 +284,21 @@ public sealed partial class StadtFlaeche
         var bytesHinten = GC.GetAllocatedBytesForCurrentThread();
         _glSchicht ??= new GlSchicht(this);
         _glSchicht.Gl = gl;
-        BildZeichnen(_glSchicht, _lage);
+        // Welle Grafik G3a: Verdeckung dieses Bilds (vorn gerechnet), Gespartes gesondert gezaehlt
+        _zeichenTiefe = _lage.Tiefe;
+        _verdecktDreiecke = 0;
+        _verdecktAufrufe = 0;
+        try
+        {
+            BildZeichnen(_glSchicht, _lage);
+        }
+        finally
+        {
+            _zeichenTiefe = null;
+        }
+        LetzteVerdeckungAn = _lage.Tiefe is not null;
+        LetzteVerdecktDreiecke = _verdecktDreiecke;
+        LetzteVerdecktAufrufe = _verdecktAufrufe;
         LetzteZeichenaufrufe = _aufrufe;
         LetzteDreiecke = _dreiecke;
         LetzteStadtAufrufe = _festAufrufe;
@@ -290,6 +306,8 @@ public sealed partial class StadtFlaeche
         LetzteZeichenzeitMs = (_uhr.Elapsed.TotalSeconds - _schritte.Jetzt) * 1000;
         _schritte.NachZeichnen = _uhr.Elapsed.TotalSeconds;
         _schritte.BytesHinten = Environment.CurrentManagedThreadId == _vorneFaden ? 0 : GC.GetAllocatedBytesForCurrentThread() - bytesHinten;
+        // Welle Grafik G3a: Leseauftrag der Messung zuletzt (alle Werte dieses Bilds stehen schon fest)
+        LesenNachBild(gl, fb, _lage.Breite, _lage.Hoehe);
     }
 
     /// <summary>Abschluss eines Bilds auf der Oberflaeche: Zaehler, Bild gezeichnet, Messen, naechstes Bild anfordern.</summary>

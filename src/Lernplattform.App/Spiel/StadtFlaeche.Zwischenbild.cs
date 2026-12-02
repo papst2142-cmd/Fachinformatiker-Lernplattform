@@ -147,6 +147,8 @@ public sealed partial class StadtFlaeche
         _bildAuge = l.Auge;
         var sichtProj = kam.Sicht * kam.Projektion(l.Breite, l.Hoehe);
         l.SichtProj = sichtProj;
+        // Welle Grafik G3a: Zwischenbilder ohne Verdeckung (andere Kamera, andere durchsichtige Haeuser)
+        l.Tiefe = null;
         l.AmpelZeit = _verkehr?.Zeit ?? 0;
         if (l.Verkehr && _verkehr is { } verkehr && l.Grafik is { } grafik)
         {

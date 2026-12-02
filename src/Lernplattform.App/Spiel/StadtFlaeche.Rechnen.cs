@@ -51,6 +51,9 @@ public sealed partial class StadtFlaeche
         public double AmpelZeit;
         public bool Draussen;
         public bool FernBild;
+
+        /// <summary>Welle Grafik G3a: Tiefenbild der Verdeckung (null = ohne Verdeckung zeichnen).</summary>
+        public Tiefenbild? Tiefe;
         public float Abstand;
         public int Mehrfach;
 
@@ -199,6 +202,7 @@ public sealed partial class StadtFlaeche
         l.Szene = GlBereit && _spiel is not null && kamera is not null && flaeche is not null;
         l.Freigeben.Clear();
         l.Personen.Clear();
+        l.Tiefe = null;
         if (!l.Szene)
         {
             return verdecktSek;
@@ -279,6 +283,8 @@ public sealed partial class StadtFlaeche
             {
                 spiel.Szene.Verdeckt(kam.Auge, spiel.FigurX, spiel.FigurZ, Figur.StadtHoehe, _verdeckt);
             }
+            // Welle Grafik G3a (Weisung P12-578): Tiefenbild der Verdeckung (ohne die durchsichtigen Haeuser)
+            VerdeckungRechnen(l, kam, sichtProj);
             verdecktSek += _uhr.Elapsed.TotalSeconds - v0;
             VerdecktZahl = _verdeckt.Count;
             // Nachtrag 1 zu P7-13 (Wunsch 2): Kreis um die Figur in ihrer Kreisfarbe, ohne Tiefenpruefung

@@ -24,7 +24,7 @@ public static partial class StadtbauGrenzen
         private readonly long? _gruen;
         private readonly Netz? _paketNah;
         private readonly Netz? _paketFern;
-        private readonly List<(Vector3 Mitte, float Halb, long Nah, long Fern)> _haeuser = [];
+        private readonly List<(Vector3 Mitte, float Halb, long Nah, long Fern, Huelle Huelle)> _haeuser = [];
         private readonly IReadOnlyList<InstanzSatz> _saetze;
         private readonly long? _ampelLichter;
 
@@ -42,12 +42,25 @@ public static partial class StadtbauGrenzen
                 var nah = f.Haeuser[haus];
                 var (mitte, halb) = nah.Kugel();
                 var fern = f.HaeuserFern?.GetValueOrDefault(haus) ?? nah;
-                _haeuser.Add((mitte, halb, nah.Indizes.Count / 3, fern.Indizes.Count / 3));
+                var huelle = Huelle.Fuer(nah);
+                Huellen[haus] = huelle;
+                _haeuser.Add((mitte, halb, nah.Indizes.Count / 3, fern.Indizes.Count / 3, huelle));
             }
             _saetze = f.Instanzen?.Saetze ?? [];
             // Welle A 0.60.0: die Lampen der Ampeln (ein Aufruf, alle Gruppen, auch die gerade dunklen)
             _ampelLichter = f.AmpelLichter?.Sum(n => (long)n.Indizes.Count / 3);
         }
+
+        /// <summary>Welle Grafik G3a: Huelle je Haus (nahes Netz), die Verdecker der Zaehlung mit Verdeckung.</summary>
+        public Dictionary<StadtHaus, Huelle> Huellen { get; } = [];
+
+        /// <summary>
+        /// Welle Grafik G3a (Weisung P12-578): das Tiefenbild fuer Kamera <paramref name="sichtProj"/> mit Auge <paramref name="auge"/>
+        /// wie im Spiel (alle Haeuser ausser den halb durchsichtigen <paramref name="durchsichtig"/>, innere Kaesten jetzt gerechnet);
+        /// null = nichts verdeckt. Nur zur Info: die Grenzen zaehlen ohne Verdeckung (Nico P12-573 Antwort 2a).
+        /// </summary>
+        public Tiefenbild? Tiefe(Matrix4x4 sichtProj, Vector3 auge, ISet<StadtHaus>? durchsichtig = null, Tiefenbild? ziel = null) =>
+            (ziel ?? new Tiefenbild()).Fuellen(sichtProj, auge, Huellen, durchsichtig, warten: true);
 
         /// <summary>
         /// Fester Teil eines Bilds mit Kamera <paramref name="sichtProj"/> im Abstand <paramref name="abstand"/>;
@@ -61,8 +74,17 @@ public static partial class StadtbauGrenzen
         /// Welle Grafik G1: dasselbe Bild fuer mehrere Grafikstufen auf einmal (der Sichtkegel je Haus und Satz wird nur
         /// einmal gerechnet; das Werkzeug zeigt Niedrig und Hoch neben Mittel).
         /// </summary>
-        public (long Dreiecke, int Aufrufe)[] BildJe(Matrix4x4 sichtProj, float abstand, IReadOnlyList<Grafikwerte> werte, bool ohneSparen = false)
+        /// <remarks>
+        /// Welle Grafik G3a: mit <paramref name="tiefe"/> (<see cref="Tiefe"/>) zaehlt jede Stufe ohne Fernbild wie das Spiel mit
+        /// Verdeckung (Haeuser, Zellen des Paket-Netzes an den Enden der Laeufe, Stuecke des Instancing); nur zur Info.
+        /// </remarks>
+        public (long Dreiecke, int Aufrufe)[] BildJe(Matrix4x4 sichtProj, float abstand, IReadOnlyList<Grafikwerte> werte, bool ohneSparen = false,
+            Tiefenbild? tiefe = null)
         {
+            if (ohneSparen)
+            {
+                tiefe = null;
+            }
             // V3b: Sichtkegel einmal je Bild (gleiche Rechnung je Kugel)
             var kegel = new Sichtkegel(sichtProj);
             var n = werte.Count;
@@ -85,7 +107,8 @@ public static partial class StadtbauGrenzen
                 if (_paketNah is { } pn && _paketFern is { } pf)
                 {
                     // Welle 327: nur die Zellen im Bild, aufeinanderfolgende in einem Aufruf (wie StadtFlaeche)
-                    (werte[i].Fern(abstand) ? pf : pn).Laeufe(sichtProj, ohneSparen, laeufe);
+                    var paket = werte[i].Fern(abstand) ? pf : pn;
+                    Netz.LaeufeVerdeckt(paket.Zellen, paket.Indizes.Count, kegel, ohneSparen, fern[i] ? null : tiefe, laeufe);
                     foreach (var (_, anzahl) in laeufe)
                     {
                         dreiecke[i] += anzahl / 3;
@@ -105,6 +128,7 @@ public static partial class StadtbauGrenzen
                     continue;
                 }
                 var zahl = s.ImBild(kegel, null, alle: ohneSparen);
+                var zahlMit = tiefe is null ? zahl : s.ImBild(kegel, null, tiefe, out _);
                 if (zahl <= 0)
                 {
                     continue;
@@ -115,18 +139,29 @@ public static partial class StadtbauGrenzen
                     {
                         continue;
                     }
-                    dreiecke[i] += (long)zahl * (fern[i] && s.Fern is not null ? s.DreieckeFern : s.DreieckeNah);
+                    // Welle G3a: verdeckt nur ohne Fernbild (wie das Spiel)
+                    var z = fern[i] ? zahl : zahlMit;
+                    if (z <= 0)
+                    {
+                        continue;
+                    }
+                    dreiecke[i] += (long)z * (fern[i] && s.Fern is not null ? s.DreieckeFern : s.DreieckeNah);
                     aufrufe[i]++;
                 }
             }
-            foreach (var (mitte, halb, nah, hausFern) in _haeuser)
+            foreach (var (mitte, halb, nah, hausFern, huelle) in _haeuser)
             {
                 if (!ohneSparen && (halb < 0 || !kegel.Enthaelt(mitte, halb)))
                 {
                     continue;
                 }
+                var weg = tiefe is not null && tiefe.Verdeckt(huelle.Min, huelle.Max);
                 for (var i = 0; i < n; i++)
                 {
+                    if (weg && !fern[i])
+                    {
+                        continue;
+                    }
                     dreiecke[i] += fern[i] ? hausFern : nah;
                     aufrufe[i]++;
                 }

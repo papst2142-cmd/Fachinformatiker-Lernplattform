@@ -3,6 +3,13 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.75.0
+
+Die 3D-Ansicht lässt wie das Spiel der Lernplattform weg, was ganz hinter einem Haus liegt. Das Bild bleibt dabei genau gleich.
+
+- Die Anzeige der Grenzen für Dreiecke und Aufrufe zählt weiter so, als würde alles gezeichnet. Eine Stadt, die heute in die Grenzen passt, passt also auch auf jedem Gerät ohne Verdeckung.
+- Projekte und Export-Dateien bleiben genau gleich.
+
 ## S 0.74.0
 
 Die 3D-Ansicht wird wie im Spiel der Lernplattform in einem eigenen Arbeitsstrang gezeichnet, wo der Rechner das kann (Linux und Android-Tablet). Die Bedienung muss dadurch nicht auf das Bild warten.

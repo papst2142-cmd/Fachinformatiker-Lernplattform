@@ -175,4 +175,62 @@ public sealed partial class Netz
             }
         }
     }
+
+    /// <summary>
+    /// Welle Grafik G3a (Weisung P12-578): wie <see cref="Laeufe(IReadOnlyList{Zelle}, int, in Sichtkegel, bool, List{ValueTuple{int, int}})"/>,
+    /// dazu faellt am Anfang und am Ende jedes Laufs jede Zelle weg, die im Tiefenbild <paramref name="tiefe"/> sicher verdeckt ist
+    /// (nur an den Enden: ein Lauf zerfaellt nie, es werden nie mehr Aufrufe als ohne Verdeckung). Gibt die gesparten Dreiecke und
+    /// Aufrufe zurueck (Lauf ganz verdeckt = ein Aufruf weniger). <paramref name="tiefe"/> = null: genau wie ohne Verdeckung.
+    /// </summary>
+    public static (long Dreiecke, int Aufrufe) LaeufeVerdeckt(IReadOnlyList<Zelle>? zellen, int indizes, in Sichtkegel kegel, bool alle,
+        Tiefenbild? tiefe, List<(int Start, int Anzahl)> laeufe)
+    {
+        Laeufe(zellen, indizes, kegel, alle, laeufe);
+        if (tiefe is null || alle || zellen is null || laeufe.Count == 0 || OhneZellen.Value
+            || (zellen.Count > 0 ? zellen[^1].Start + zellen[^1].Anzahl : 0) != indizes)
+        {
+            return (0, 0);
+        }
+        long dreiecke = 0;
+        var aufrufe = 0;
+        var ziel = 0;
+        var z = 0;
+        for (var i = 0; i < laeufe.Count; i++)
+        {
+            var (start, anzahl) = laeufe[i];
+            var ende = start + anzahl;
+            // erste Zelle des Laufs suchen (Zellen liegen der Reihe nach)
+            while (zellen[z].Start < start)
+            {
+                z++;
+            }
+            var a = z;
+            while (a < zellen.Count && zellen[a].Start < ende && tiefe.Verdeckt(zellen[a].Mitte, zellen[a].Halb))
+            {
+                dreiecke += zellen[a].Anzahl / 3;
+                a++;
+            }
+            var b = a;
+            while (b < zellen.Count && zellen[b].Start < ende)
+            {
+                b++;
+            }
+            // b = erste Zelle nach dem Lauf; von hinten verdeckte wegnehmen
+            var e = b - 1;
+            while (e >= a && tiefe.Verdeckt(zellen[e].Mitte, zellen[e].Halb))
+            {
+                dreiecke += zellen[e].Anzahl / 3;
+                e--;
+            }
+            z = b;
+            if (e < a)
+            {
+                aufrufe++;
+                continue;
+            }
+            laeufe[ziel++] = (zellen[a].Start, zellen[e].Start + zellen[e].Anzahl - zellen[a].Start);
+        }
+        laeufe.RemoveRange(ziel, laeufe.Count - ziel);
+        return (dreiecke, aufrufe);
+    }
 }

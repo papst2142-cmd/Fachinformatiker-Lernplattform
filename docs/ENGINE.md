@@ -44,6 +44,14 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
   (`Netz.Zellen.cs`, nur die Indizes, Ecken unverändert); gezeichnet und gezählt werden nur Zellen im Sichtkegel,
   aufeinanderfolgende in einem Aufruf (`Netz.Laeufe`, gleiche Rechnung in `StadtFlaeche` und `StadtbauGrenzen.Draussen`).
   Die Fernform des Paket-Netzes bleibt ungeteilt.
+- **Verdeckung** (Welle Grafik G3a, A 1.46.0 / S 0.75.0, Weisung P12-578): `Verdeckung.cs` (Notschalter
+  `LERNPLATTFORM_3D_VERDECKUNG=aus`, `Huelle` mit dem inneren, von Waenden und Dach umschlossenen Kasten je Hausnetz,
+  `Tiefenbild` 128 x 64 auf dem Rechner) und `StadtFlaeche.Verdeckung.cs` (App). Draussen laesst das Zeichnen ein Haus, eine
+  Zelle am Ende eines Laufs (`Netz.LaeufeVerdeckt`) und Stuecke des Instancing (`InstanzSatz.ImBild` mit Tiefenbild) weg, wenn
+  sie in jedem Bildpunkt sicher dahinter liegen; nie mehr Aufrufe. Die Zaehler und Grenzen zaehlen OHNE Verdeckung (Nico
+  P12-573 Antwort 2a); `StadtbauGrenzen.Draussen.Tiefe`/`BildJe(..., tiefe)` und `Nachladen.Bild(..., tiefe)` zaehlen mit
+  Verdeckung nur zur Info. Aus: Notschalter, Fernbild, drinnen, Zwischenbilder, `OhneSparenFuerTests`. Pruefung:
+  `VerdeckungTests`, Start-Test `AutoMessung.VerdeckungPruefenAsync` (Bild mit = ohne, Zaehlung, Rechenzeit, Gegenprobe).
 - **Laufraster** (`StadtSzene.LaufrasterBauen`): wo die Figur gehen darf (Häuser, Wasser, Fahrbahn mit Gehweg gesperrt;
   Zebrastreifen, Furten, Stege, Fußwege frei).
 - **Verkehr** (`Verkehr.cs`, `FestVerkehr.cs`, `Autostrecken.cs`, `Buslinie.cs`, `Ampeln.cs`, `Zebrastreifen.cs`,

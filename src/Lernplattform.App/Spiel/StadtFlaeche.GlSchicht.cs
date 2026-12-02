@@ -68,7 +68,7 @@ public sealed partial class StadtFlaeche
         {
             foreach (var haus in f._haeuser.Keys)
             {
-                if (f.HausNetzImBild(haus, fernBild, sichtProj) is { } netz)
+                if (f.HausNetzImBild(haus, fernBild, sichtProj) is { } netz && !f.HausVerdeckt(haus, netz))
                 {
                     f.ZeichnenFest(Gl, netz, sichtProj);
                 }
@@ -176,6 +176,11 @@ public sealed partial class StadtFlaeche
             {
                 // Welle D1 (Teile A und B): Haeuser ausserhalb des Bilds nicht zeichnen, fern die Fernform
                 if (f.HausNetzImBild(haus, fernBild, sichtProj) is not { } netz)
+                {
+                    continue;
+                }
+                // Welle Grafik G3a: sicher hinter anderen Haeusern (zaehlt wie gezeichnet, Bild gleich)
+                if (f.HausVerdeckt(haus, netz))
                 {
                     continue;
                 }

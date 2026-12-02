@@ -275,6 +275,7 @@ public sealed partial class StadtFlaeche
             _haeuser.Clear();
             _haeuserFern.Clear();
             _hausKugel.Clear();
+            _hausHuelle.Clear();
             _paket.Clear();
             _gruen = null;
             NachladenFrei(gl);
@@ -304,11 +305,13 @@ public sealed partial class StadtFlaeche
             foreach (var (haus, netz) in netzeG.Haeuser)
             {
                 var kugel = netz.Kugel();
+                var huelle = Huelle.Fuer(netz);
                 var hausFern = netzeG.HaeuserFern?.GetValueOrDefault(haus);
                 schritte.Enqueue(gl =>
                 {
                     _haeuser[haus] = GlNetz.Laden(gl, netz);
                     _hausKugel[haus] = kugel;
+                    HuelleSetzen(haus, huelle);
                     if (hausFern is not null)
                     {
                         _haeuserFern[haus] = GlNetz.Laden(gl, hausFern);

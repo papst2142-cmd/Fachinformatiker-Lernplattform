@@ -21,7 +21,7 @@ public static partial class StadtbauGrenzen
         private readonly IReadOnlyList<InstanzSatz> _saetze;
         private readonly StadtSzene.Grundlage _grundlage;
         private readonly List<(Stadtteile.Kachel Kachel, Vector3 Mitte, float Halb)> _kacheln = [];
-        private readonly Dictionary<Stadtteile.Kachel, (Netz Fest, List<(Vector3 Mitte, float Halb, long Dreiecke)> Haeuser)> _netze = [];
+        private readonly Dictionary<Stadtteile.Kachel, (Netz Fest, List<(Vector3 Mitte, float Halb, long Dreiecke, StadtHaus Haus, Huelle Huelle)> Haeuser)> _netze = [];
 
         /// <param name="szene">Die Szene (Breite, Tiefe).</param>
         /// <param name="grundlage">Was immer geladen ist (<see cref="StadtSzene.GrundlageVorbereiten"/>).</param>
@@ -42,7 +42,7 @@ public static partial class StadtbauGrenzen
                 _netze[p.Kachel] = (p.Fest, [.. p.Haeuser.Select(h =>
                 {
                     var (m, r) = h.Netz.Kugel();
-                    return (m, r, (long)h.Netz.Indizes.Count / 3);
+                    return (m, r, (long)h.Netz.Indizes.Count / 3, h.Haus, Huelle.Fuer(h.Netz));
                 })]);
             }
         }
@@ -52,8 +52,17 @@ public static partial class StadtbauGrenzen
         /// die Kacheln <paramref name="geladen"/>; <paramref name="werte"/> = Grafikstufe (Fernform der Stuecke, Kleingruen
         /// des Instancing), <paramref name="ohneSparen"/> = kein Sichtkegel (wie <c>StadtFlaeche.OhneSparenFuerTests</c>).
         /// </summary>
-        public (long Dreiecke, int Aufrufe) Bild(Matrix4x4 sichtProj, float abstand, IReadOnlySet<Stadtteile.Kachel> geladen, Grafikwerte werte, bool ohneSparen = false)
+        /// <remarks>
+        /// Welle Grafik G3a (Weisung P12-578): mit <paramref name="tiefe"/> (<see cref="Tiefe"/>) wie das Spiel mit Verdeckung (nur
+        /// ohne Fernbild; Haeuser, Zellen der Kacheln an den Enden der Laeufe, Stuecke des Instancing); nur zur Info.
+        /// </remarks>
+        public (long Dreiecke, int Aufrufe) Bild(Matrix4x4 sichtProj, float abstand, IReadOnlySet<Stadtteile.Kachel> geladen, Grafikwerte werte, bool ohneSparen = false,
+            Tiefenbild? tiefe = null)
         {
+            if (ohneSparen || werte.Fern(abstand))
+            {
+                tiefe = null;
+            }
             long dreiecke = _boden;
             var aufrufe = 1;
             var fernBild = werte.Fern(abstand) && !ohneSparen;
@@ -70,7 +79,7 @@ public static partial class StadtbauGrenzen
                 }
                 if (geladen.Contains(k) && _netze.TryGetValue(k, out var e))
                 {
-                    Netz.Laeufe(e.Fest.Zellen, e.Fest.Indizes.Count, kegel, ohneSparen, _laeufe);
+                    Netz.LaeufeVerdeckt(e.Fest.Zellen, e.Fest.Indizes.Count, kegel, ohneSparen, tiefe, _laeufe);
                     foreach (var (_, anzahl) in _laeufe)
                     {
                         dreiecke += anzahl / 3;
@@ -114,7 +123,7 @@ public static partial class StadtbauGrenzen
                 {
                     continue;
                 }
-                var zahl = s.ImBild(kegel, null, alle: ohneSparen);
+                var zahl = s.ImBild(kegel, null, tiefe, out _, alle: ohneSparen);
                 if (zahl <= 0)
                 {
                     continue;
@@ -128,9 +137,13 @@ public static partial class StadtbauGrenzen
                 {
                     continue;
                 }
-                foreach (var (mitte, halb, d) in e.Haeuser)
+                foreach (var (mitte, halb, d, _, huelle) in e.Haeuser)
                 {
                     if (!ohneSparen && (halb < 0 || !kegel.Enthaelt(mitte, halb)))
+                    {
+                        continue;
+                    }
+                    if (tiefe is not null && tiefe.Verdeckt(huelle.Min, huelle.Max))
                     {
                         continue;
                     }
@@ -139,6 +152,27 @@ public static partial class StadtbauGrenzen
                 }
             }
             return (dreiecke, aufrufe);
+        }
+
+        /// <summary>
+        /// Welle Grafik G3a: das Tiefenbild wie im Spiel aus den Haeusern der geladenen Kacheln <paramref name="geladen"/> (ausser den
+        /// halb durchsichtigen <paramref name="durchsichtig"/>); null = nichts verdeckt.
+        /// </summary>
+        public Tiefenbild? Tiefe(Matrix4x4 sichtProj, Vector3 auge, IReadOnlySet<Stadtteile.Kachel> geladen, ISet<StadtHaus>? durchsichtig = null,
+            Tiefenbild? ziel = null)
+        {
+            var huellen = new Dictionary<StadtHaus, Huelle>();
+            foreach (var k in geladen)
+            {
+                if (_netze.TryGetValue(k, out var e))
+                {
+                    foreach (var h in e.Haeuser)
+                    {
+                        huellen[h.Haus] = h.Huelle;
+                    }
+                }
+            }
+            return (ziel ?? new Tiefenbild()).Fuellen(sichtProj, auge, huellen, durchsichtig, warten: true);
         }
     }
 }

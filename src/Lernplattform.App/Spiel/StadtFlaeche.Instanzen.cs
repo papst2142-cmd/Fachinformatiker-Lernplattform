@@ -191,7 +191,13 @@ public sealed partial class StadtFlaeche
             {
                 continue;
             }
-            var zahl = s.Satz.ImBild(sichtProj, _instanzLagen, alle: OhneSparenFuerTests);
+            // Welle Grafik G3a: verdeckte Stuecke fallen weg (nicht in der Ich-Sicht der grossen Karte: dort ordnet IchNahZuerst um)
+            var zahl = s.Satz.ImBild(new Sichtkegel(sichtProj), _instanzLagen, _ichFern is null ? _zeichenTiefe : null, out var weg, alle: OhneSparenFuerTests);
+            if (weg > 0)
+            {
+                // ohne Verdeckung: so viele Stuecke mehr in derselben Form; ohne Instancing je Stueck ein Aufruf, sonst einer je Satz
+                VerdecktZaehlen((long)(s.Nah.Anzahl / 3) * weg, s.LagenNah == 0 ? weg : zahl == 0 ? 1 : 0);
+            }
             if (zahl == 0)
             {
                 continue;
