@@ -159,6 +159,12 @@ public sealed partial class StadtFlaeche
             _haeuserFern.Clear();
             _hausKugel.Clear();
             _hausHuelle.Clear();
+            // Welle Grafik G3b (V5): das Zugnetz einer anderen Szene (alte Stadt) hielte deren Szene fest, bis wieder ein Zug
+            // gezeichnet wird (Rueckfahrt ohne Szene am Bahnhof); es entsteht beim naechsten Zug neu, wie bei jedem Szenenwechsel
+            if (_zugSzene is not null && !ReferenceEquals(_zugSzene, spiel.Szene))
+            {
+                ZugFrei(gl);
+            }
             if (NachladenGewuenscht())
             {
                 // Welle Nachladen A 0.82.0: nur Grundlage und die noetigen Kacheln, der Rest kommt beim Gehen

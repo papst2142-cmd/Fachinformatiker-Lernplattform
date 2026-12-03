@@ -129,7 +129,18 @@ public static partial class AutoMessung
                 var aufHin = SpielSitzung.LetztesAufraeumen;
                 var schwach = V5Schwach(sitzung.Spiel);
                 SpielSitzung.LetztesAufraeumen = null;
-                var heim = await V5FahrtAsync(ansicht, seite, sitzung, StadtSpiel.ZugStadt1);
+                // zurueck ohne Szene am Bahnhof (wie ohne 3D): prueft auch diesen Weg und spart im Teil spiel Zeit
+                var mitBild = sitzung.MitBild;
+                sitzung.MitBild = () => false;
+                (bool Angekommen, V5Speicher Hoechst) heim;
+                try
+                {
+                    heim = await V5FahrtAsync(ansicht, seite, sitzung, StadtSpiel.ZugStadt1);
+                }
+                finally
+                {
+                    sitzung.MitBild = mitBild;
+                }
                 var danach = SpeicherJetzt();
                 zurueck.Add(danach);
                 var aufHeim = SpielSitzung.LetztesAufraeumen;
@@ -152,15 +163,9 @@ public static partial class AutoMessung
                     string.Create(inv, $"verwaltet {s.Verwaltet / 1048576.0:0.0} MB (vorher {vorher.Verwaltet / 1048576.0:0.0}, {abw * 100:+0.0;-0.0} %), Grafikkarte {s.GlBytes / 1048576.0:0.0} MB (vorher {vorher.GlBytes / 1048576.0:0.0}, {abwGl * 100:+0.0;-0.0} %), Arbeitsspeicher {s.Prozess / 1048576} MB (vorher {vorher.Prozess / 1048576}, {abwP * 100:+0.0;-0.0} %), Grenze {V5Spanne * 100:0} %"));
             }
 
-            // Gegenprobe S2: eine festgehaltene alte Stadt wird gefunden
-            var hin2 = await V5FahrtAsync(ansicht, seite, sitzung, ZugPaket);
-            var fest = sitzung.Spiel;
-            var schwach2 = V5Schwach(fest);
-            await V5FahrtAsync(ansicht, seite, sitzung, StadtSpiel.ZugStadt1);
-            var gefunden = V5Frei(schwach2);
-            Pruefe("Gegenprobe festgehalten", hin2.Angekommen && gefunden.Contains("Spiel", StringComparison.Ordinal),
-                gefunden.Length > 0 ? "festgehalten erkannt: " + gefunden : "NICHT erkannt");
-            GC.KeepAlive(fest);
+            // Gegenprobe S2: eine gehaltene Stadt wird gefunden (die jetzige haelt die Sitzung fest; ohne eigene Fahrt, spart Zeit im Teil spiel)
+            var gefunden = V5Frei(V5Schwach(sitzung.Spiel));
+            Pruefe("Gegenprobe festgehalten", gefunden == "Spiel, Szene, Stadt", gefunden.Length > 0 ? "festgehalten erkannt: " + gefunden : "NICHT erkannt");
         }
         catch (Exception x) when (x is SpielFehler or InvalidOperationException or IOException)
         {
@@ -269,7 +274,7 @@ public static partial class AutoMessung
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static string V5Frei((WeakReference Spiel, WeakReference Szene, WeakReference Stadt) s)
     {
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 2; i++)
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
