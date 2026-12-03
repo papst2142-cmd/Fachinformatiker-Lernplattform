@@ -236,6 +236,13 @@ public static partial class AutoMessung
             Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
             return n;
         }
+        if (Teil == TeilV5)
+        {
+            // Welle Grafik G3b: lokaler kurzer Teil nur fuer den Speicher mehrerer Staedte
+            var n = funde + await SpeicherV5Async(ansicht);
+            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
+            return n;
+        }
         if (Teil == TeilKaltbau)
         {
             var n = funde + await KaltbauTeilAsync(ansicht);
@@ -340,6 +347,8 @@ public static partial class AutoMessung
             funde += await Startbild478Async(ansicht);         // Patch A 1.22.1: vor der Spielstand-Auswahl nichts vom alten Menue (Sammelliste 478)
             Zeitplan("PaketStaedteAsync");
             funde += await PaketStaedteAsync(ansicht);         // Welle A 0.88.0: Paket-Staedte, Zugfahrt, Sperre, zweites Geraet
+            Zeitplan("SpeicherV5Async");
+            funde += await SpeicherV5Async(ansicht);           // Welle Grafik G3b: Speicher mehrerer Staedte (V5), alte Stadt frei
             Zeitplan("PaketGithubAsync");
             funde += await PaketGithubAsync(ansicht);          // Welle A 0.89.0: echtes Laden ueber das GitHub-Format, Quest in der Paket-Stadt
             Zeitplan("Speicher473Async");

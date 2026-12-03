@@ -28,11 +28,11 @@ public static class SpielZug
             switch (z.Zustand)
             {
                 case PaketZustand.Geladen:
-                    liste.Add(sitzung.PaketStadt(z.Kennung) is not null ? new(z.Kennung, z.Name, true)
+                    liste.Add(sitzung.PaketStadtGut(z.Kennung) ? new(z.Kennung, z.Name, true)
                         : new(z.Kennung, z.Name, false, null, ZugTexte.Format(ZugTexte.Fehlerhaft, z.Name)));
                     break;
                 case PaketZustand.NeuerStand:
-                    liste.Add(new(z.Kennung, z.Name, sitzung.PaketStadt(z.Kennung) is not null,
+                    liste.Add(new(z.Kennung, z.Name, sitzung.PaketStadtGut(z.Kennung),
                         Laedt ? null : (StadtSpiel.AktionPaketLaden + z.Kennung, ZugTexte.Format(ZugTexte.NeuerStand, z.Name))));
                     break;
                 case PaketZustand.NichtGeladen:

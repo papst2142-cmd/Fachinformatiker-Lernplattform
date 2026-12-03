@@ -435,6 +435,8 @@ public sealed partial class SpielSeite : Grid
 
         Flaeche.BildGezeichnet += () =>
         {
+            // Welle Grafik G3b (V5): nach dem ersten Bild der Zielstadt einer Zugfahrt die alte Stadt ganz zurueckgeben
+            _sitzung?.NachBild(Flaeche.Spiel);
             if (_erstesBildIrgendein == 0)
             {
                 _erstesBildIrgendein = Stopwatch.GetTimestamp();

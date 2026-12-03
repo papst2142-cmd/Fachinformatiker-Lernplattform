@@ -23,6 +23,9 @@ namespace Lernplattform.Spiel;
 /// </summary>
 public sealed partial class StadtFlaeche
 {
+    /// <summary>Welle Grafik G3b (V5, Weisung P12-581): Netze auf der Grafikkarte, die gerade leben (Zahl, Bytes), fuer den Start-Test.</summary>
+    public static (long Zahl, long Bytes) NetzeAufGrafikkarte => GlNetz.Lebend;
+
     /// <summary>Ein Dreiecksnetz in Puffern der Grafikkarte (mit Vertex-Array, wo vorhanden).</summary>
     private sealed class GlNetz
     {
@@ -32,6 +35,22 @@ public sealed partial class StadtFlaeche
         private bool _nummern;
 
         public int Anzahl { get; private set; }
+
+        // Welle Grafik G3b (V5, Weisung P12-581): Bytes dieses Netzes auf der Grafikkarte (bis zum Freigeben)
+        private long _bytes;
+
+        private static long _lebendZahl;
+        private static long _lebendBytes;
+
+        /// <summary>Welle Grafik G3b (V5): Netze, die gerade auf der Grafikkarte liegen (hochgeladen, noch nicht freigegeben), und ihre Bytes.</summary>
+        public static (long Zahl, long Bytes) Lebend => (Interlocked.Read(ref _lebendZahl), Interlocked.Read(ref _lebendBytes));
+
+        private void Lebt(long bytes)
+        {
+            _bytes = bytes;
+            Interlocked.Increment(ref _lebendZahl);
+            Interlocked.Add(ref _lebendBytes, bytes);
+        }
 
         /// <summary>
         /// Weisung P8-14b: mehrere Netze in einem, jede Ecke mit der Nummer ihres Netzes als zehnte Zahl
@@ -89,6 +108,7 @@ public sealed partial class StadtFlaeche
             }
             HochgeladenZahl++;
             HochgeladenBytes += (ecken.Count * sizeof(float)) + (indizes.Count * sizeof(uint));
+            g.Lebt(((long)ecken.Count * sizeof(float)) + ((long)indizes.Count * sizeof(uint)));
             return g;
         }
 
@@ -125,6 +145,7 @@ public sealed partial class StadtFlaeche
             }
             HochgeladenZahl++;
             HochgeladenBytes += ((long)ecken.Length * sizeof(float)) + ((long)indizes.Length * sizeof(uint));
+            g.Lebt(((long)ecken.Length * sizeof(float)) + ((long)indizes.Length * sizeof(uint)));
             return g;
         }
 
@@ -183,6 +204,12 @@ public sealed partial class StadtFlaeche
             if (_indizes != 0)
             {
                 gl.DeleteBuffer(_indizes);
+            }
+            if (_ecken != 0 && _bytes > 0)
+            {
+                Interlocked.Decrement(ref _lebendZahl);
+                Interlocked.Add(ref _lebendBytes, -_bytes);
+                _bytes = 0;
             }
             // Weisung P8-55 (W12): ein zweites Freigeben (Vorrat und Anzeige teilen Netze) tut nichts
             (_vao, _ecken, _indizes) = (0, 0, 0);
