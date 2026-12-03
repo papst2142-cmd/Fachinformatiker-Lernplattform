@@ -23,6 +23,19 @@ public static class Programm
             Console.Error.WriteLine("Aufruf: Packer pc|handy|klein <quelle> <aus> [astcenc]");
             return 2;
         }
+        try
+        {
+            return Packen(a);
+        }
+        catch (InvalidOperationException e) when (e.Message.StartsWith("FEHLER: astcenc", StringComparison.Ordinal))
+        {
+            Console.Error.WriteLine(e.Message);
+            return 3;
+        }
+    }
+
+    private static int Packen(string[] a)
+    {
         var uhr = Stopwatch.StartNew();
         var (art, groesse, normal) = a[0] switch
         {
@@ -167,7 +180,18 @@ public static class Programm
                     using var datei = File.Create(ein);
                     bild.Encode(datei, SKEncodedImageFormat.Png, 100);
                 }
-                using var p = Process.Start(new ProcessStartInfo(astcenc ?? "astcenc", ["-cl", ein, aus, "6x6", "-medium", "-silent"]) { RedirectStandardOutput = true })!;
+                Process p;
+                try
+                {
+                    p = Process.Start(new ProcessStartInfo(astcenc ?? "astcenc", ["-cl", ein, aus, "6x6", "-medium", "-silent"]) { RedirectStandardOutput = true })!;
+                }
+                catch (System.ComponentModel.Win32Exception e)
+                {
+                    // Weisung P12-621: ohne astcenc klar abbrechen, nie still ohne Handy-Texturen weiterbauen
+                    throw new InvalidOperationException("FEHLER: astcenc nicht gefunden (\"" + (astcenc ?? "astcenc")
+                        + "\"): der Android-Bau packt die Texturen damit (z. B. sudo apt-get install astcenc). " + e.Message, e);
+                }
+                using var _ = p;
                 p.StandardOutput.ReadToEnd();
                 p.WaitForExit();
                 if (p.ExitCode != 0) { throw new InvalidOperationException("astcenc " + p.ExitCode); }
