@@ -303,10 +303,21 @@ public static partial class AutoMessung
             return false;
         }
         var stadt = File.ReadAllBytes(datei);
+        // „braucht_app“ wie das echte Probe-Paket (keine feste Version im Start-Test, Sammelliste 78)
+        string? braucht;
+        using (var klein = ZipFile.OpenRead(Path.Combine(EchtOrdner, "probe_klein_1.fipaket")))
+        using (var k = klein.GetEntry(Paket.KopfDatei)!.Open())
+        {
+            braucht = JsonNode.Parse(k)?["braucht_app"]?.GetValue<string>();
+        }
+        if (braucht is null)
+        {
+            return false;
+        }
         var kopf = new JsonObject
         {
             ["art"] = Paket.ArtStadt,
-            ["braucht_app"] = "A 0.87.0",
+            ["braucht_app"] = braucht,
             ["dateien"] = new JsonObject
             {
                 [Paket.StadtDatei] = new JsonObject
