@@ -50,6 +50,9 @@ public sealed partial class StadtFlaeche
     /// <summary>Welle G3a: Verdecker im letzten Bild.</summary>
     public int LetzteVerdecker { get; private set; }
 
+    /// <summary>Welle G3a, nur Messung: warum das letzte gerechnete Bild kein Tiefenbild hat (leer = es hat eins).</summary>
+    public string LetzteVerdeckungGrund { get; private set; } = "";
+
     /// <summary>Welle G3a: Rechenzeit der Verdeckung im letzten Bild (ms, vorn auf der Oberflaeche).</summary>
     public double LetzteVerdeckungMs { get; private set; }
 
@@ -58,6 +61,13 @@ public sealed partial class StadtFlaeche
 
     /// <summary>Welle G3a: durchsichtige Haeuser des letzten Bilds (keine Verdecker).</summary>
     public IReadOnlySet<StadtHaus> LetzteDurchsichtig => _tiefeDurchsichtig;
+
+    /// <summary>Welle G3a, nur Messung: Verdecker eines Blicks, nachgerechnet mit den Huellen der Flaeche, und Huellen mit innerem Kasten.</summary>
+    public (int Verdecker, int MitInnen) VerdeckerPruefen(Matrix4x4 sichtProj, Vector3 auge, ISet<StadtHaus>? durchsichtig)
+    {
+        var t = new Tiefenbild().Fuellen(sichtProj, auge, _hausHuelle, durchsichtig, warten: true);
+        return (t?.Verdecker ?? 0, _hausHuelle.Values.Count(h => h.InnenWarten() is not null));
+    }
 
     /// <summary>Welle G3a: sind die inneren Kaesten aller geladenen Haeuser gerechnet?</summary>
     public bool VerdeckungBereit => _hausHuelle.Values.All(h => h.Fertig);
@@ -131,6 +141,8 @@ public sealed partial class StadtFlaeche
         LetztesAuge = kam.Auge;
         if (!Verdeckung.An || VerdeckungAusFuerMessung || OhneSparenFuerTests || l.FernBild || !l.Draussen || _hausHuelle.Count == 0)
         {
+            LetzteVerdeckungGrund = !Verdeckung.An ? "Notschalter" : VerdeckungAusFuerMessung ? "Messung ohne" : OhneSparenFuerTests ? "ohne Sparen"
+                : l.FernBild ? "Fernbild" : !l.Draussen ? "drinnen" : "keine Haeuser";
             LetzteVerdecker = 0;
             LetzteVerdeckungMs = 0;
             return;
@@ -141,6 +153,8 @@ public sealed partial class StadtFlaeche
         _tiefe.ZuGrossFuerTests = VerdeckungZuGrossFuerMessung;
         l.Tiefe = _tiefe.Fuellen(sichtProj, kam.Auge, _hausHuelle, _tiefeDurchsichtig);
         LetzteVerdecker = _tiefe.Verdecker;
+        LetzteVerdeckungGrund = l.Tiefe is not null ? "" : FormattableString.Invariant(
+            $"kein Verdecker im Bild ({_hausHuelle.Values.Count(h => h.Fertig)} von {_hausHuelle.Count} Huellen fertig, {_tiefeDurchsichtig.Count} durchsichtig)");
         var ms = Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
         LetzteVerdeckungMs = ms;
         _verdeckungZeiten[_verdeckungZahl % _verdeckungZeiten.Length] = ms;

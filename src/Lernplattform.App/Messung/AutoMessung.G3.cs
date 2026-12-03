@@ -167,6 +167,8 @@ public static partial class AutoMessung
             var ungleich = new List<string>();
             var zaehlFehler = new List<string>();
             var unruhig = new List<string>();
+            var mitTiefe = new List<VerdeckungBlick>();
+            var nichtGeladen = 0;
             long gespartGezeichnet = 0;
             async Task Setzen(VerdeckungBlick b)
             {
@@ -196,6 +198,10 @@ public static partial class AutoMessung
                 await Setzen(b);
                 var mit = await fl.BildLesenAsync();
                 var mitAn = fl.LetzteVerdeckungAn;
+                var mitGrund = fl.LetzteVerdeckungGrund;
+                var auge = fl.LetztesAuge;
+                var spJetzt = fl.LetzteSichtProj;
+                var durchJetzt = new HashSet<StadtHaus>(fl.LetzteDurchsichtig);
                 var (d, a, vd, va) = (fl.LetzteStadtDreiecke, fl.LetzteStadtAufrufe, fl.LetzteVerdecktDreiecke, fl.LetzteVerdecktAufrufe);
                 if (fl.InstancingDa)
                 {
@@ -225,9 +231,22 @@ public static partial class AutoMessung
                     unruhig.Add(Wo(b, zeit) + string.Create(inv, $": zweimal mit Verdeckung {Unterschiede(mit, wieder)} Bildpunkte verschieden"));
                     return;
                 }
-                if (!mitAn || ohneAn)
+                // Die Kamera des Spiels setzt sich nach dem Umstellen selbst (Zielhoehe am Gelaende, Rand der Karte); die Suche kennt
+                // darum nur ungefaehr den Blick. Massgeblich ist der gezeichnete Blick: mit den Huellen der Flaeche nachgerechnet
+                // muss das Bild genau dann ein Tiefenbild haben, wenn die Rechnung Verdecker findet (sonst FEHLER).
+                var erwartet = fl.VerdeckerPruefen(spJetzt, auge, durchJetzt).Verdecker > 0;
+                if (ohneAn || mitAn != erwartet)
                 {
-                    unruhig.Add(Wo(b, zeit) + $": Verdeckung im Bild mit {mitAn}, ohne {ohneAn}");
+                    unruhig.Add(Wo(b, zeit) + string.Create(inv, $": Verdeckung im Bild mit {mitAn}, ohne {ohneAn}, nachgerechnet {erwartet}; Grund {mitGrund}"));
+                }
+                else if (!mitAn)
+                {
+                    // gezeichneter Blick ohne Verdecker (Kamera anders als in der Suche oder mit Nachladen Haus nicht geladen)
+                    nichtGeladen++;
+                }
+                else if (zeit == "Tag")
+                {
+                    mitTiefe.Add(b);
                 }
                 if (Unterschiede(mit, ohne) is var u and > 0)
                 {
@@ -248,7 +267,7 @@ public static partial class AutoMessung
                 Tageslicht.FesteUhr = 720;
             }
             Messwerte.Notiere(string.Create(inv,
-                $"{name} Bildvergleich (V1, mit/ohne/mit): {verglichen} Bilder, {ungleich.Count} ungleich, {unruhig.Count} unruhig; gezeichnet verdeckt zusammen {gespartGezeichnet} Dreiecke; Zaehlung mit Verdeckung (V3): {zaehlFehler.Count} Abweichungen"));
+                $"{name} Bildvergleich (V1, mit/ohne/mit): {verglichen} Bilder, davon {mitTiefe.Count} am Tag mit Tiefenbild, {nichtGeladen} ohne (gezeichneter Blick ohne Verdecker), {ungleich.Count} ungleich, {unruhig.Count} unruhig; gezeichnet verdeckt zusammen {gespartGezeichnet} Dreiecke; Zaehlung mit Verdeckung (V3): {zaehlFehler.Count} Abweichungen"));
             fehler.AddRange(ungleich.Take(10).Select(t => name + " Bild mit Verdeckung anders: " + t));
             fehler.AddRange(unruhig.Take(10).Select(t => name + " Vergleich nicht moeglich: " + t));
             fehler.AddRange(zaehlFehler.Take(10).Select(t => name + " Zaehlung mit Verdeckung weicht ab: " + t));
@@ -265,7 +284,7 @@ public static partial class AutoMessung
                 fl.VerdeckungZuGrossFuerMessung = true;
                 try
                 {
-                    foreach (var b in auswahl.Take(8))
+                    foreach (var b in mitTiefe.Take(8))
                     {
                         probiert++;
                         using var messFrei = fl.AktuelleKamera!.MessungFrei();
