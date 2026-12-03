@@ -39,6 +39,13 @@ public static partial class AutoMessung
         {
             fund("Kopf von spiel_bilder.log ohne Zeile \"Spiel betreten in Teilen\"");
         }
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 8): mit Spielstand und Tafel ist die Zeile vollstaendig (Tab 12 Pro: „Einsetzen 3253
+        // bis ?, Tafel gezeigt nein“, weil das erste Stadt-Bild mitten im Einsetzen kam)
+        if (seite.Tafel is not null && (!seite.BetretenGeschrieben
+            || Regex.IsMatch(seite.Flaeche.BetretenZeile, @"Einsetzen [0-9?]+ bis \?|Tafel gezeigt nein|Einsetzen \?")))
+        {
+            fund("Zeile \"Spiel betreten in Teilen\" unvollstaendig: " + seite.Flaeche.BetretenZeile);
+        }
         Messwerte.Notiere("Spiel betreten nach Spielstand: " + ms.ToString("0", inv) + " ms (alte Regel, erstes Bild auch Himmel: "
             + (seite.ErstesBildIrgendeinMs?.ToString("0", inv) ?? "?") + " ms), Spielstand " + (seite.SpielDaMs?.ToString("0", inv) ?? "?")
             + " ms (nur Angabe, Grenze gilt fuer den Messpunkt)");
@@ -46,7 +53,8 @@ public static partial class AutoMessung
         var stuecke = seite.Waechter.Stuecke;
         Messwerte.Notiere("INFO Oberflaechen-Faden beim Betreten: groesstes Stueck " + seite.Waechter.GroesstesMs.ToString("0.0", inv)
             + " ms, " + stuecke.Count + " Stuecke ab " + Spiel.FadenWaechter.ListeAbMs.ToString("0", inv) + " ms"
-            + (stuecke.Count > 0 ? ": " + string.Join(", ", stuecke.Select(s => s.Ms.ToString("0", inv) + " ab " + seite.AbGebautMs(s.Ab).ToString("0", inv))) : ""));
+            + (stuecke.Count > 0 ? ": " + string.Join(", ", stuecke.Select((s, i) => s.Ms.ToString("0", inv) + " ab " + seite.AbGebautMs(s.Ab).ToString("0", inv)
+                + (i < seite.Waechter.StueckeIn.Count && seite.Waechter.StueckeIn[i] is { } wo ? " in " + wo : ""))) : ""));
     }
 
     private static async Task<int> P11W3MesspunkteAsync(MainView ansicht)

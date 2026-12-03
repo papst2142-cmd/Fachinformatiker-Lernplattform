@@ -1,5 +1,17 @@
 # Änderungen
 
+## A 1.48.0
+Das Spiel läuft gleichmäßiger, wenn ein Gerät an seine Grenze kommt, und einige Tipps antworten schneller.
+
+- Die Anpassung an Wärme und Last prüft jetzt je 2 Sekunden: Kommt mehr als jedes zehnte Bild zu spät oder braucht die Grafikkarte fast den ganzen Takt, zeichnet die Stadt mit 75 % Auflösung. Reicht das 5 Sekunden lang nicht, kommt zusätzlich nur jedes zweite Bild. Ist die Last vorbei, geht es in Stufen zurück.
+- Am Mac zeichnet die Stadt bei den Grafikstufen „Niedrig“ und „Mittel“ jetzt mit der halben Auflösung des Retina-Bildschirms (zum Beispiel 1440 x 900 statt 2880 x 1800) und streckt das Bild auf den Bildschirm. Das entlastet die Grafikkarte deutlich; schräge Kanten wirken dafür etwas stufiger. Wer die volle Schärfe möchte, wählt „Hoch“. Andere Geräte zeichnen wie bisher.
+- Die Ladezeit beim Betreten der Stadt zählt dabei nicht mit. So schaltet ein Gerät nicht mehr nur wegen des Ladens auf die kleinere Auflösung.
+- Der Knopf „Karte“ im Spiel-Handy öffnet schneller: die Zeiten zu Fuß und mit dem Bus werden schon beim Öffnen des Handys nebenbei gerechnet.
+- Das erste Antippen eines Ziels in der Stadt antwortet schneller: die erste Wegsuche läuft schon beim Betreten nebenbei.
+- Auf Handys mit 120 Hz entstehen keine zusätzlichen Bilder mehr zwischen zwei Takten des Bildschirms.
+- Der Messbericht nennt beim Betreten auch die Teilzeiten für das Laden des Spielstands und benennt, welcher Schritt ein Bild aufgehalten hat. Die Messung wartet, bis auch die Spiel-Tafel fertig ist.
+- Am Bild ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.47.0
 Fährt die Spielfigur mit dem Zug in eine andere Stadt, gibt das Spiel die alte Stadt jetzt ganz frei. So bleibt der Speicher auch nach vielen Fahrten gleich, und später passen mehrere Städte sicher aufs Handy.
 

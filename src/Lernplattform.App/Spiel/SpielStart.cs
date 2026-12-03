@@ -34,30 +34,55 @@ public static class SpielStart
 
     public static SpielSitzung Laden()
     {
+        // Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 10): Teilzeiten fuer den Bericht (Mac 1666 ms, A9+ 1315 ms, PC 246 ms)
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        double Ms() => uhr.Elapsed.TotalMilliseconds;
+        double grafikMs = 0;
         // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Grafik (modelle.bin, Katalog) haengt nicht vom Inhalt ab und laedt auf einem
         // zweiten Kern neben dem Inhalt (vorher nacheinander, lokal 120 bis 130 ms laenger); gleiche Daten, gleiche Fehlerbehandlung
-        var grafikAufgabe = Task.Run(GrafikLaden);
+        var grafikAufgabe = Task.Run(() =>
+        {
+            var g = System.Diagnostics.Stopwatch.StartNew();
+            var grafik = GrafikLaden();
+            grafikMs = g.Elapsed.TotalMilliseconds;
+            return grafik;
+        });
         var (inhalt, lernen) = InhaltLaden();
+        var inhaltMs = Ms();
         // Phase 13 Welle 1 (Weisung P12-16): Stadt und Innenraeume aus der geltenden Stadt-Fassung (aktiv.json);
         // die Karte (orte) hat schon InhaltLaden aus derselben Fassung genommen
         var fassung = Fassung();
         var stadt = fassung.StadtFuer(inhalt);
         var innenraeume = fassung.Innenraeume;
+        var stadtMs = Ms();
         var suche = Programm.Zustand.Suchtext.GetAwaiter().GetResult();
+        var sucheMs = Ms();
         // Geraet im Spielprotokoll wie fg.Game(app.db, device="PC"/"Handy") (fisi_game_gui 2863, spiel.py 1801)
         var geraet = Pc ? "PC" : "Handy";
         var geschaefte = Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt;
         var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
-        var sitzung = new SpielSitzung(stadt, grafikAufgabe.GetAwaiter().GetResult(), innenraeume, lernen, suche, Programm.Zustand.Schreiber, geraet, geschaefte, feste);
+        var grafik = grafikAufgabe.GetAwaiter().GetResult();
+        var grafikWarten = Ms();
+        var sitzung = new SpielSitzung(stadt, grafik, innenraeume, lernen, suche, Programm.Zustand.Schreiber, geraet, geschaefte, feste);
+        var sitzungMs = Ms();
         // Welle A 0.88.0: Staedte aus Paketen (Datenordner) und der Fahrplan am Bahnhof; Spielstand und Stadt passen sich an
         sitzung.PaketStaedte = () => Programm.PaketDienst.Verwaltung.Staedte();
         sitzung.Fahrplan = () => SpielZug.Fahrplan(sitzung);
         // Welle A 1.31.0 (Entwurf 485 Bild 4): fehlt das Paket der Fachrichtung, der Hinweis ueber der Uebersicht
         sitzung.PaketFehlt = fr => Programm.Zustand.Aktuell.Fehlt(fr);
         sitzung.Abgleichen();
+        var ende = Ms();
+        LadenTeile = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Spielstand laden in Teilen (ms): Inhalt {inhaltMs:0}, Stadt-Fassung {stadtMs - inhaltMs:0}, Suchtext {sucheMs - stadtMs:0}, Grafik {grafikMs:0} (daneben, Warten {grafikWarten - sucheMs:0}), Sitzung {sitzungMs - grafikWarten:0}, Abgleich {ende - sitzungMs:0}, zusammen {ende:0}");
         Aktiv = sitzung;
         return sitzung;
     }
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 10): Teilzeiten des letzten <see cref="Laden"/> (Kopf von spiel_bilder.log, Start-Test),
+    /// leer vor dem ersten Laden. Nur Zeiten, keine Inhalte.
+    /// </summary>
+    public static string LadenTeile { get; private set; } = "";
 
     /// <summary>
     /// Phase 11 W1 (Sammelliste 180): die zuletzt geladene Sitzung der Spielseite (null, solange das Spiel nicht

@@ -68,6 +68,12 @@ public static class Messpunkte
         public double ErstesBild { get; init; }
         public double? GroesstesStueckMs { get; init; }
         public double? GroesstesStueckAb { get; init; }
+
+        /// <summary>
+        /// Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 1/8): Abschnitt des Ablaufs, der beim groessten Stueck lief (z. B.
+        /// „Ortsliste“), null = keiner markiert (Zeichnen, Anordnen oder Arbeit des Systems).
+        /// </summary>
+        public string? GroesstesStueckIn { get; init; }
         public string? Systemwerte { get; init; }
 
         /// <summary>Seite vor dem ersten Stadt-Bild verlassen (ms ab Seite gebaut): dann gilt der Wert nicht als Messpunkt.</summary>
@@ -94,6 +100,10 @@ public static class Messpunkte
             .Append(", Vorladen ").Append(W(z.VorladenBeginn)).Append(" bis ").Append(W(z.VorladenFertig))
             .Append(", erstes Stadt-Bild ").Append(W(z.ErstesBild))
             .Append("; groesstes Stueck im Oberflaechen-Faden ").Append(W(z.GroesstesStueckMs)).Append(" ms ab ").Append(W(z.GroesstesStueckAb));
+        if (z.GroesstesStueckMs is > 0)
+        {
+            text.Append(" (").Append(z.GroesstesStueckIn is { Length: > 0 } abschnitt ? "in " + abschnitt : "ohne Abschnitt").Append(')');
+        }
         if (z.Verlassen is { } verlassen)
         {
             text.Append("; Seite vor dem Stadt-Bild verlassen bei ").Append(W(verlassen)).Append(" (kein Messpunkt)");

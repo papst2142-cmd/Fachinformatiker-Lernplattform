@@ -58,6 +58,26 @@ public sealed partial class StadtFlaeche
     /// <summary>So lange darf ein Bild noetige Kacheln im Bild selbst bauen (danach fern, das naechste Bild baut weiter).</summary>
     public const double SofortBisMs = 120;
 
+    /// <summary>Welle Ruckeln 2 (Frage 3a): wie oft ein Bild eine fehlende noetige Kachel selbst gebaut hat (seit dem Start).</summary>
+    public int SofortBauZahl { get; private set; }
+
+    private int _sofortBildZahl;
+    private double _sofortBildMs;
+
+    /// <summary>Text fuer die Zeile eines langsamen Bilds: selbst gebaute Kacheln seit dem Bild davor, null = keine.</summary>
+    private string? SofortBauText()
+    {
+        if (_sofortBildZahl == 0)
+        {
+            return null;
+        }
+        var text = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Sofort-Bau {_sofortBildZahl} Kacheln {_sofortBildMs:0} ms (seit Start {SofortBauZahl})");
+        _sofortBildZahl = 0;
+        _sofortBildMs = 0;
+        return text;
+    }
+
     /// <summary>Hochladen von Kacheln im letzten Bild in ms (Teil von „Kachel nachladen“).</summary>
     public double KachelHochladenMs { get; private set; }
 
@@ -266,7 +286,16 @@ public sealed partial class StadtFlaeche
             if (!_kachelGl.ContainsKey(k) && KachelKugel(k) is var kugel && FestUebergang.ImSichtkegel(sichtProj, kugel.Mitte, kugel.Halb)
                 && (lader.Bereit.ContainsKey(k) || MsSeit(sofort) < SofortBisMs))
             {
+                // Welle Ruckeln 2 (Weisung P12-586 Frage 3a): zaehlen, wie oft das Bild eine fehlende Kachel selbst baut
+                var selbst = !lader.Bereit.ContainsKey(k);
+                var ab = Stopwatch.GetTimestamp();
                 KachelHochladen(gl, lader.JetztBauen(k));
+                if (selbst)
+                {
+                    SofortBauZahl++;
+                    _sofortBildZahl++;
+                    _sofortBildMs += MsSeit(ab);
+                }
             }
         }
         var beginn = Stopwatch.GetTimestamp();

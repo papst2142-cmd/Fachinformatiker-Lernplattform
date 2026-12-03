@@ -499,6 +499,26 @@ public sealed partial class StadtSpiel
         _vorWeg = (szene, x, z, zx, zz, Task.Run(() => szene.LaufWeg((x, z), (zx, zz))));
     }
 
+    private StadtSzene? _angewaermt;
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 5): die erste Wegsuche einer Szene kostete im Oberflaechen-Faden 64 ms (PC, erstes
+    /// Antippen nach dem Start; Tab A9+ mehr): sie wartete auf das Laufraster, das neben der Grundlage entsteht, und die Wegsuche
+    /// lief zum ersten Mal (danach rund 1 ms). Darum je Szene einmal eine Wegsuche im Hintergrund (zwischen zwei Orten, Ergebnis
+    /// verworfen, nichts im Spiel aendert sich); die Wegsuche sperrt sich selbst. Gibt die Aufgabe zurueck (Tests), sonst null.
+    /// </summary>
+    public Task? WegsucheAnwaermen()
+    {
+        var szene = Szene;
+        if (ReferenceEquals(_angewaermt, szene) || szene.Orte.Count < 2)
+        {
+            return null;
+        }
+        _angewaermt = szene;
+        var (a, b) = (szene.Orte[0], szene.Orte[^1]);
+        return Task.Run(() => szene.LaufWeg((a.StehX, a.StehZ), (b.StehX, b.StehZ)));
+    }
+
     private static readonly AsyncLocal<bool> KarteVorabAlt = new();
 
     /// <summary>Nur Gegenprobe (Patch A 1.20.4): ohne Vorab-Weg beim Druecken auf die Karte (wie bis A 1.20.3).</summary>

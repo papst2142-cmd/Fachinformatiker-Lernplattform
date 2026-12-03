@@ -613,9 +613,27 @@ public abstract class GlFlaeche : Control
         {
             st.Ausstehend = false;
             _angefordert = false;
-            RingUpdate();
+            NachgeholteBilder++;
+            if (AusstehendSofortFuerTests)
+            {
+                RingUpdate();
+                return;
+            }
+            // Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 9): das nachgeholte Bild wartet auf den naechsten Takt des Bildschirms.
+            // Bis A 1.47.0 begann es sofort (mitten im Takt); danach kam beim Takt gleich das naechste, so entstanden mehr Bilder, als
+            // der Bildschirm zeigt (S24: 163 bis 167 je s bei 120 Hz, Abstand in der Mitte 6,2 ms statt 8,3 ms)
+            RequestNextFrameRendering();
         }
     }
+
+    /// <summary>Welle Ruckeln 2: Bilder, die die Oberflaeche anforderte, waehrend der Strang noch zeichnete (nachgeholt).</summary>
+    public long NachgeholteBilder { get; private set; }
+
+    /// <summary>
+    /// Welle Ruckeln 2, nur Start-Test (Gegenprobe): das nachgeholte Bild beginnt sofort wie bis A 1.47.0. Gilt nur fuer diese
+    /// Flaeche (kein Schalter fuer den ganzen Prozess).
+    /// </summary>
+    public bool AusstehendSofortFuerTests { get; set; }
 
     /// <summary>
     /// Welle Grafik G2b (A 1.45.0, Weisung P12-567): der eigene Zeichen-Strang einer Flaeche. Er zeichnet jedes Bild, dessen Lage die

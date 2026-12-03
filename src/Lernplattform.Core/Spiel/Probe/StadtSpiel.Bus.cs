@@ -91,26 +91,101 @@ public sealed partial class StadtSpiel
     /// Jetzt merkt sich <see cref="BusMerker"/> diese Wege wie die Karte „Laufzeiten“ des Werkzeugs; die Wegsuche ist fest, das
     /// Ergebnis bleibt gleich (SpielBusfahrtTests vergleicht es an vielen Stellen mit der Rechnung ohne Merker).
     /// </remarks>
-    public (long ZuFuss, long Bus)? BusLohnt(string ziel)
+    public (long ZuFuss, long Bus)? BusLohnt(string ziel) => BusLohntAus(BusLageJetzt(), ziel);
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 4): alles, was <see cref="BusLohnt"/> vom Spiel liest, auf einmal (im Oberflaechen-
+    /// Faden genommen). Damit rechnet <see cref="BusLohntAus"/> dasselbe auch im Hintergrund: Szene, Laufraster (sperrt sich
+    /// selbst), Stadt-Wege und Merker (sperrt sich selbst) aendern sich dabei nicht.
+    /// </summary>
+    private sealed record BusLage(StadtSzene Szene, Buslinie.Linie? Linie, bool Frei, float X, float Z, string Ort, long Uhr, Busfahrt.Merker? Merker);
+
+    private BusLage BusLageJetzt()
     {
-        if (!(ImFreien && !ImInnenraum))
+        var frei = ImFreien && !ImInnenraum;
+        var linie = Linie;
+        Busfahrt.Merker? merker = null;
+        if (linie is not null)
+        {
+            if (frei)
+            {
+                merker = BusMerker((FigurX, FigurZ));
+            }
+            else if (Szene.Ort(Jetzt.Ort) is { } hier)
+            {
+                merker = BusMerker((hier.StehX, hier.StehZ));
+            }
+        }
+        return new BusLage(Szene, linie, frei, FigurX, FigurZ, Jetzt.Ort, Jetzt.Uhr, merker);
+    }
+
+    private (long ZuFuss, long Bus)? BusLohntAus(BusLage lage, string ziel)
+    {
+        if (!lage.Frei)
         {
             // an einem Ort (vor der Tuer oder drinnen): dieselbe Rechnung, die das Werkzeug fuer jeden Weg nutzt
-            return Linie is null || Szene.Ort(Jetzt.Ort) is not { } hier ? null
-                : BusLohntVon(Jetzt.Ort, ziel, Jetzt.Uhr, BusMerker((hier.StehX, hier.StehZ)));
+            return lage.Linie is null || lage.Szene.Ort(lage.Ort) is null ? null : BusLohntVon(lage.Szene, lage.Linie, lage.Ort, ziel, lage.Uhr, lage.Merker);
         }
-        if (Linie is not { } linie || MinutenZuFuss(ziel) is not { } fuss || Szene.Ort(ziel) is not { } o)
+        if (lage.Linie is not { } linie || lage.Szene.Ort(ziel) is not { } o)
         {
             return null;
         }
+        // wie MinutenZuFuss(ziel) draussen
+        var start = ((double)lage.X, (double)lage.Z);
+        var weg = lage.Szene.LaufWeg(start, (o.StehX, o.StehZ));
+        if (weg.Count == 0)
+        {
+            return null;
+        }
+        var fuss = (long)Math.Ceiling((Wegsuche.Laenge(start, weg) / Stadt.Zelle) - 1e-9) * Stadt.MinutenJeSchritt;
         // wie BusPlan(ziel), nur mit gemerkten Wegen zu Fuss
-        var start = ((double)FigurX, (double)FigurZ);
-        if (Busfahrt.Planen(linie, Szene.Haltestellen, Szene.Laufraster, start, (o.StehX, o.StehZ), Stadt.Zelle,
-            Stadt.MinutenJeSchritt, Jetzt.Uhr, Stadt.Beginn, BusMerker(start)) is not { } plan || plan.Minuten >= fuss)
+        if (Busfahrt.Planen(linie, lage.Szene.Haltestellen, lage.Szene.Laufraster, start, (o.StehX, o.StehZ), Stadt.Zelle,
+            Stadt.MinutenJeSchritt, lage.Uhr, Stadt.Beginn, lage.Merker) is not { } plan || plan.Minuten >= fuss)
         {
             return null;
         }
         return (fuss, plan.Minuten);
+    }
+
+    private (BusLage Lage, Task<Dictionary<string, (long ZuFuss, long Bus)?>> Zeiten)? _busVorab;
+
+    /// <summary>Nur Gegenprobe (Ruckeln 2): ohne Zeiten im Voraus (wie bis A 1.47.0, alles beim Antippen von „Karte“).</summary>
+    public static bool BusVorabAltFuerTests { get => BusVorabAlt.Value; set => BusVorabAlt.Value = value; }
+    private static readonly AsyncLocal<bool> BusVorabAlt = new();
+
+    /// <summary>Wurden die Zeiten zuletzt aus der Rechnung im Voraus genommen? (Tests)</summary>
+    internal int BusVorabGenommen { get; private set; }
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 4): beim Oeffnen des Spiel-Handys die Zeiten „zu Fuss / mit dem Bus“ fuer alle Orte
+    /// schon im Hintergrund rechnen (dieselbe Rechnung wie <see cref="BusLohnt"/>, gleiche Eingaben, gleiches Ergebnis). Am Tab A9+
+    /// kostete der Knopf „Karte“ 91 ms im Oberflaechen-Faden, fast alles fuer diese Wege. Steht die Figur noch so da, nimmt
+    /// <see cref="BusLohntVorab"/> das Ergebnis.
+    /// </summary>
+    public void BusZeitenVorbereiten()
+    {
+        if (BusVorabAlt.Value || Linie is null || Geht)
+        {
+            return;
+        }
+        var lage = BusLageJetzt();
+        if (_busVorab is { } v && v.Lage == lage)
+        {
+            return;
+        }
+        var ziele = Szene.Orte.Select(o => o.Id).ToList();
+        _busVorab = (lage, Task.Run(() => ziele.Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => BusLohntAus(lage, id), StringComparer.Ordinal)));
+    }
+
+    /// <summary>Wie <see cref="BusLohnt"/>; liegt die Rechnung im Voraus fuer genau diese Lage vor, aus ihr (wartet hoechstens auf ihren Rest).</summary>
+    public (long ZuFuss, long Bus)? BusLohntVorab(string ziel)
+    {
+        if (_busVorab is { } v && v.Lage == BusLageJetzt() && v.Zeiten.GetAwaiter().GetResult().TryGetValue(ziel, out var zeit))
+        {
+            BusVorabGenommen++;
+            return zeit;
+        }
+        return BusLohnt(ziel);
     }
 
     /// <summary>So viele verschiedene Startpunkte merkt sich <see cref="BusMerker"/>, danach beginnt er neu (Speicher bleibt klein).</summary>
@@ -157,10 +232,13 @@ public sealed partial class StadtSpiel
     /// Welle A 0.83.0: <paramref name="merker"/> (nur die Karte „Laufzeiten“ des Werkzeugs, je Spiel einer) merkt sich die
     /// Wege zu Fuss zwischen Tuer und Haltestelle; das Ergebnis bleibt gleich.
     /// </remarks>
-    public (long ZuFuss, long Bus)? BusLohntVon(string von, string ziel, long uhr, Busfahrt.Merker? merker = null)
+    public (long ZuFuss, long Bus)? BusLohntVon(string von, string ziel, long uhr, Busfahrt.Merker? merker = null) =>
+        Linie is { } linie ? BusLohntVon(Szene, linie, von, ziel, uhr, merker) : null;
+
+    private (long ZuFuss, long Bus)? BusLohntVon(StadtSzene szene, Buslinie.Linie linie, string von, string ziel, long uhr, Busfahrt.Merker? merker)
     {
-        if (Linie is not { } linie || MinutenVon(von, ziel) is not { } fuss || Szene.Ort(von) is not { } a || Szene.Ort(ziel) is not { } b
-            || Busfahrt.Planen(linie, Szene.Haltestellen, Szene.Laufraster, (a.StehX, a.StehZ), (b.StehX, b.StehZ), Stadt.Zelle,
+        if (MinutenVon(von, ziel) is not { } fuss || szene.Ort(von) is not { } a || szene.Ort(ziel) is not { } b
+            || Busfahrt.Planen(linie, szene.Haltestellen, szene.Laufraster, (a.StehX, a.StehZ), (b.StehX, b.StehZ), Stadt.Zelle,
                 Stadt.MinutenJeSchritt, uhr, Stadt.Beginn, merker) is not { } plan || plan.Minuten >= fuss)
         {
             return null;

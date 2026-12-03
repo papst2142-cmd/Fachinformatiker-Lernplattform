@@ -152,6 +152,8 @@ public sealed partial class SpielSeite
             return;
         }
         var offen = Questlog.Offen(spiel);
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 4): die Zeiten der Karte (zu Fuss, mit dem Bus) schon jetzt im Hintergrund rechnen
+        spiel.BusZeitenVorbereiten();
         // Patch A 1.20.4 (Weisung P12-457 Punkt 5): die erledigten Eintraege erst bauen, wenn der Reiter gewaehlt wird (am Reiter
         // steht nur ihre Zahl); das sparte beim Oeffnen den groessten Teil der Zeit
         List<Questlog.Eintrag>? fertigListe = null;

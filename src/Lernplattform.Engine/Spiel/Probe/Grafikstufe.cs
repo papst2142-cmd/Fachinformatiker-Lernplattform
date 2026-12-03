@@ -148,6 +148,17 @@ public static class Grafikstufen
             Ganz("bilder", BilderWahl, Mittel.BilderHoechstens));
     }
 
+    /// <summary>
+    /// Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 6, Nico P12-585/P12-586 Antwort 1a): am Mac zeichnen Niedrig und Mittel
+    /// die Stadt nur in logischen Bildpunkten (MacBook 2880x1800 bei Skalierung 2: 1440x900, gestreckt); Hoch und Eigene bleiben
+    /// in voller Aufloesung. Gilt NUR fuer den Mac (Chat E2): andere Geraete mit Skalierung ueber 100 % (S24 262 %, A9+ 150 %)
+    /// bleiben unveraendert. Rueckgabe: hoechste Aufloesung in Prozent (100 = keine Grenze). Wird nach G6 neu beurteilt.
+    /// </summary>
+    public static int MacHoechstens(Grafikstufe stufe, double skalierung, bool mac) =>
+        mac && (stufe is Grafikstufe.Niedrig or Grafikstufe.Mittel) && skalierung > 1.001
+            ? Math.Clamp((int)Math.Floor((100 / skalierung) + 1e-9), 1, 100)
+            : 100;
+
     /// <summary>Werte der gemerkten Stufe (ohne Merker: Mittel; der erste Start setzt ihn vorher).</summary>
     public static Grafikwerte Aktuell(JsonObject werte) => Werte(Lesen(werte) ?? Grafikstufe.Mittel, EigeneLesen(werte));
 
