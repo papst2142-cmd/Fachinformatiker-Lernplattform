@@ -169,7 +169,10 @@ public static unsafe class VulkanProbe
             string? geladen = null;
             foreach (var name in Bibliotheken())
             {
-                if (NativeLibrary.TryLoad(name, out _bib))
+                // A 1.50.0 (Weisung P12-590 Punkt 3): MoltenVK liegt neben dem Programm bzw. unter runtimes/osx/native; nur die
+                // Suche ueber die Baugruppe findet es dort (die einfache Suche fragt am Mac nur die System-Pfade)
+                if (NativeLibrary.TryLoad(name, out _bib)
+                    || (name == MoltenVk && NativeLibrary.TryLoad(name, typeof(VulkanProbe).Assembly, null, out _bib)))
                 {
                     geladen = name;
                     break;

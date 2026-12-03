@@ -26,7 +26,7 @@
     <AndroidAsset Include="$(TexturenAus)texturen_klein.fltx" Link="texturen\texturen_klein.fltx" Visible="false" />
   </ItemGroup>
   <Target Name="TexturenPackerBauen" Condition="'$(TexturenGeraet)' != ''">
-    <MSBuild Projects="$(TexturenPacker)" Targets="Restore;Build" Properties="Configuration=Release;RuntimeIdentifier=;TargetFramework=net10.0" />
+    <MSBuild Projects="$(TexturenPacker)" Targets="Restore;Build" Properties="Configuration=Release;RuntimeIdentifier=;SelfContained=false;PublishReadyToRun=false;TargetFramework=net10.0" />
   </Target>
   <Target Name="TexturenPC" BeforeTargets="BeforeBuild" DependsOnTargets="TexturenPackerBauen" Condition="'$(TexturenGeraet)' == 'pc'"
           Inputs="@(TexturQuelle)" Outputs="$(TexturenAus)texturen_pc.fltx">

@@ -31,6 +31,13 @@
     <PackageReference Include="Velopack" />
   </ItemGroup>
 
+  <!-- A 1.50.0 (Weisung P12-590 Punkt 3, Nico b): MoltenVK (libMoltenVK.dylib, Vulkan auf Metal) nur am Mac, nur fuer die
+       Messung der Vulkan-Probe (VulkanProbe.cs); gezeichnet wird am Mac weiter mit OpenGL. Pakete osx-arm64/osx-x64 und der
+       Bau am Mac ohne Ziel-RID (Start-Test der CI). -->
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('osx')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX')))">
+    <PackageReference Include="Silk.NET.MoltenVK.Native" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Lernplattform.App\Lernplattform.App.csproj" />
   </ItemGroup>

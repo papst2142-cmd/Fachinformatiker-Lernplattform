@@ -1,7 +1,7 @@
 # Sollwerte Stand C# A 0.41.1 (main 71de14c), Welle Sammelliste 217 (Weisung P12-14)
 # Aendern nur mit Nicos Freigabe: neuer Abschnitt in AENDERUNGEN_SOLLWERTE.md, dann
 # python3 -I werkzeuge/vergleich/sollwerte.py schreiben <n> (nie von Hand)
-# Aenderung: 35
+# Aenderung: 36
 403c51cbd4e86c41f86456f4f0a74ecf54b7a39ebd46db9b245326eaafdc075e  inhalte/fachgespraech.json
 f26e665baf88f4c2d7c4bb834cf90ffaf6d7ff4fd6f9188c8a38d3fdd5735645  inhalte/karteikarten.json
 446598838cc3acdd956ef284fa11bdd210e64cf5868d97a00a3d7871423d5658  inhalte/projektarbeiten.json

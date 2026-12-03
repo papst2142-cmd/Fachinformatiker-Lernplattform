@@ -145,6 +145,7 @@
     "Tmds.DBus.Protocol": "TmdsDBus_MIT.txt",
     "Microsoft.Data.Sqlite": "DotNet_MIT.txt",
     "SQLitePCLRaw": "SQLitePCLRaw_Apache-2.0.txt",
+    "Silk.NET.MoltenVK.Native": "MoltenVK_Apache-2.0.txt",
     "Velopack": "Velopack_MIT.txt"
   }
 }

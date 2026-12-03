@@ -201,3 +201,12 @@ Regeln:
   - Fassung 0, 1 und 2 bleiben unveraendert liegen.
 - Grund: Weisung P12-597 Punkt 1 (Nico 03.12.2026 16:25 MEZ, Antwort 1a zu Meldung P12-365): das Licht wird beim Speichern im Werkzeug gerechnet und steht in der Stadt-Datei; Stadt 1 bekommt dafuer eine neue Fassung 3. Erzeugt nur ueber `StadtbauFassung3Tests.Schreiben_NurMitSchalter` (`LERNPLATTFORM_FASSUNG3_SCHREIBEN=1`, `StadtFassung.MitLichtDatei`), nie von Hand.
 - Freigabe: Weisung P12-597 (Sollwert-Aenderung Nr. 35 ausdruecklich genannt, von Nico freigegeben). Test: `SollwerteTests`, `StadtbauFassung3Tests` (Datei = Fassung 2 bis auf Kopf und Licht, Licht = Rechnung des Spiels, Schreiben bitgleich), Werkzeug `LichtExportTests`.
+
+## Nr. 36
+- Was: Darstellung der Tannen (Graveyard Kit `gy-pine`, `gy-pine-crooked` und ihre Herbstformen `gy-pine-fall`, `gy-pine-fall-crooked`), A 1.50.0.
+  - `inhalte_csharp/grafik/modelle.bin`: vier reparierte Modelle `<Name>-r` hinten angehaengt (Erzeuger `wandle_modelle.py`, Regel `reparieren_tanne`), die alten bleiben bytegleich in der Datei; gewaehlt wird nur ueber die Tabelle `Tannenmodelle`.
+  - je Tanne vorher 672 Dreiecke (das Netz steht in der Original-Datei zweimal, die braune Unterseite jeder Nadelschicht liegt genau in der Ebene der gruenen Oberseite), nachher 336 Dreiecke (Netz einmal, Unterseite 0,02 Modell-Einheiten unter der Oberseite). Kasten und Farben gleich.
+  - feste Szenen-Werte: nur das nahe Paket-Netz wird kleiner, je Tanne 334 gezeichnete Dreiecke weniger (Stadt 1, Sommer: 11 Tannen, 3 674 Dreiecke weniger); Stadt-, Haus- und Gruen-Netze bleiben gleich. Die bisherigen festen Werte gelten weiter mit der Gegenprobe `Tannenmodelle.AltFuerTests`.
+  - Keine Datei unter `tests/Vergleich/` und unter `inhalte/` aendert sich; Fingerabdruecke unveraendert (nur Darstellung).
+- Grund: Fund von Chat „Gittermuster an den braunen Unterseiten des Nadelbaums“ (Weisung P12-597), Ursache 2 in Meldung P12-366 Frage 4. Korrektur: in P12-366 stand als Modell `wd-tree_4_a`; die Messung der deckungsgleichen Flaechen zeigt, dass das flackernde Modell die Tanne `gy-pine` (und ihre drei Geschwister) ist, `wd-tree_4_a` hat keine solchen Flaechen.
+- Freigabe: Weisung P12-606 Punkt 4 (Nico 03.12.2026 18:48 MEZ, Karte a „reparieren“, Sollwert-Aenderung Nr. 36 ausdruecklich genannt). Test: `SollwerteTests`, `TannenReparaturTests` (keine Flaechen uebereinander, Gegenprobe alt; halb so viele Dreiecke, gleicher Kasten und gleiche Farben; Szene zeichnet die reparierte Tanne in Sommer und Herbst), `SpielGrafikTests.ModelleNurAngehaengt`.

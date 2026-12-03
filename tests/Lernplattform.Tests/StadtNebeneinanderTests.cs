@@ -87,6 +87,8 @@ public sealed class StadtNebeneinanderTests
         // Welle G5b (A 1.50.0): ebenso ohne die neuen Uferraender (Uferrand b, Weisung P12-597); sie kommen nur im Netz der Stadt dazu
         StadtSzene.ZugImFestnetzFuerTests = true;
         StadtSzene.UferrandAusFuerTests = true;
+        // A 1.50.0 (Sollwert-Aenderung Nr. 36): ebenso mit den alten Tannen (TannenReparaturTests prueft die reparierten)
+        Tannenmodelle.AltFuerTests = true;
         try
         {
             var altReihe = Bauen(name, nacheinander: true);
@@ -98,6 +100,7 @@ public sealed class StadtNebeneinanderTests
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.UferrandAusFuerTests = false;
+            Tannenmodelle.AltFuerTests = false;
         }
         Assert.NotEqual(Fest[name], reihe.Zaehlung);
     }

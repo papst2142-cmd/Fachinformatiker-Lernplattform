@@ -3,6 +3,16 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.77.0
+
+Häuser und Räume bekommen echte Oberflächen wie im Spiel der Lernplattform, und das Werkzeug rechnet beim Export das Licht der Stadt.
+
+- Für jedes Haus lassen sich Wand und Dach eine Oberfläche zuweisen (zum Beispiel Putz, Backstein, Ziegel), für jeden Raum der Boden (Teppich, Fliesen, Holz, Beton). Die 3D-Ansicht zeigt sie genau so wie das Spiel.
+- Beim Export rechnet das Werkzeug das Licht der Stadt (weiche Schatten der Häuser, dunklere Wandfüße) und legt es in die Export-Datei. Das Spiel zeichnet dann genau dieses Licht.
+- Wege zu neu gesetzten Türen liegen am Boden und schweben nicht mehr über dem Sockel des Hauses.
+- An Teichen und am Fluss liegt wie im Spiel ein heller Kiesrand, die Tannen flackern nicht mehr.
+- Projekte und Export-Dateien haben ein neues Format mit der Wahl der Oberflächen. Ältere Projekte und Dateien öffnen sich weiter und bleiben unverändert, bis sie neu gespeichert werden.
+
 ## S 0.76.0
 
 Die 3D-Ansicht nutzt dieselbe Zeichenfläche wie das Spiel der Lernplattform; diese wurde für gleichmäßigere Bilder angepasst.

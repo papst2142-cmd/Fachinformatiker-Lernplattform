@@ -171,6 +171,8 @@ public class SpielGrafikTests
             .Append(Buslinie.Modell)
             // seit A 0.62.0 (Weisung P12-174) die gesparten Autos (die alten bleiben in der Datei, Namen der Strecken)
             .Concat(Fahrzeugmodelle.Gespart.Select(Fahrzeugmodelle.Zeichnen))
+            // seit A 1.50.0 (Weisung P12-606 Punkt 4) die reparierten Tannen (die alten bleiben in der Datei, Namen der Szene)
+            .Concat(Tannenmodelle.Repariert.Select(Tannenmodelle.Zeichnen))
             // seit A 0.68.0 (Weisung P12-206) zeichnet der begehbare Schrank Entwurf B ohne Kleiderstaender; das Modell bleibt angehaengt
             .Append(Begehbar.Modell)
             // seit A 1.38.0 (Sammelliste 494) die Fest-Deko aus dem Moebelhaus (geschaefte.json moebel_neu, Typ festdeko)

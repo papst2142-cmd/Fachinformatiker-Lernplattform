@@ -126,7 +126,7 @@ public static partial class AussenBearbeitung
             return 0;
         }
         var (fx, fz) = ((float)x, (float)y);
-        if (StadtSzene.Tanne(fx, fz) is { } tanne && grafik.Modell(tanne) is { } t)
+        if (StadtSzene.Tanne(fx, fz) is { } tanne && grafik.Modell(Tannenmodelle.Zeichnen(tanne)) is { } t)
         {
             return t.Dreiecke;
         }

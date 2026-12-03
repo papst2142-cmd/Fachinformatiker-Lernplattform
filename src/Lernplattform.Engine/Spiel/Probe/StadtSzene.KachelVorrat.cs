@@ -401,7 +401,7 @@ public sealed partial class StadtSzene
         {
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(TanneIn(Stuecke[i].Name, Jahreszeit)) is not { } m)
+                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m)
                 {
                     continue;
                 }
