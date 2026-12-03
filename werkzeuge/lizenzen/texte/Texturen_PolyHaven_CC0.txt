@@ -90,3 +90,9 @@ Roof 09 (ph_roof_09)
   Urheber: Rob Tuytel
   SHA-256 Original 2K Farbe: 09c72186e2787dc4b77c21386eb2e2bf0349354af4747c6343c5aa344451601d
   SHA-256 Original 2K Normal-Map (OpenGL): 5096bb0bf99f2b9bac9ad0b1939435b4b99178017e3d70fac15969133d0cc44d
+
+Concrete Floor Worn 001 (ph_concrete_floor_worn_001)
+  Seite: https://polyhaven.com/a/concrete_floor_worn_001
+  Urheber: Dimitrios Savva, Rico Cilliers
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: aa485933c0385d4b5f31d66b93aa1b34c8865afe66b149ae9366b86255ff9596
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): 383943ecabbf473915ed1c34c8994a4a99bd510c3a4db7ab3b65a90a101340a9

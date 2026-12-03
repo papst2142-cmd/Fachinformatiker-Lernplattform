@@ -170,17 +170,19 @@ public sealed class StadtbauFassungTests
     /// Fassung 0 bleibt daneben liegen. Im Ordner liegen nur aktiv.json und Fassungen.
     /// </summary>
     [Fact]
-    public void AktivNenntFassung2_Fassung0Und1BleibenDaneben()
+    public void AktivNenntFassung3_Fassung0Bis2BleibenDaneben()
     {
-        // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 gilt; Fassung 0 und 1 bleiben unveraendert liegen
+        // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
+        // gilt Fassung 3 (Fassung 2 plus Licht); Fassung 0, 1 und 2 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
-        Assert.Equal(2, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
-        Assert.Equal(2, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(3, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
+        Assert.Equal(3, AktiveFassung.Laden(Lesen).Nummer);
         Assert.Equal(0, Fassung0.Value.Nummer);
         Assert.Equal(1, AktiveFassung.LadenNummer(Lesen, 1).Nummer);
+        Assert.Equal(2, AktiveFassung.LadenNummer(Lesen, 2).Nummer);
         Assert.Equal(["_hinweis", AktiveFassung.FormatFeld, "stadt1"], aktiv.Select(p => p.Key));   // Format seit A 0.62.1 (Sollwert-Aenderung Nr. 15)
         var dateien = Directory.GetFiles(Ordner).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt"], dateien);
+        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt"], dateien);
     }
 
     /// <summary>Gelesen und wieder geschrieben ist die Datei bytegleich (kein Wert aendert beim Lesen seine Art oder Stelle).</summary>
@@ -297,7 +299,17 @@ public sealed class StadtbauFassungTests
     {
         foreach (var fern in new[] { false, true })
         {
-            var (_, mit) = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern);
+            // Welle G5b: ohne die Uferraender (neue Ecken mit zweiter Marke, eigener Test UferrandNurImNetzDerStadt)
+            StadtSzene.UferrandAusFuerTests = true;
+            List<(string Netz, int Werte, double Summe, double Betraege)> mit;
+            try
+            {
+                mit = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern).Summen;
+            }
+            finally
+            {
+                StadtSzene.UferrandAusFuerTests = false;
+            }
             StadtSzene.TexturenAusFuerTests = true;
             List<(string Netz, int Werte, double Summe, double Betraege)> ohne;
             try

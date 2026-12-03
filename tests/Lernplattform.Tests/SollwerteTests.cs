@@ -44,8 +44,8 @@ public class SollwerteTests
         // alle G-Dateien und Testdaten (59) plus quiz_python.json, 24 Dateien unter inhalte/, 6 einzelne,
         // seit Sollwert-Aenderung Nr. 13 die 2 Dateien der Stadt-Fassung 0 (inhalte_csharp/spiel/stadtbau/), seit Nr. 16
         // (W4b) dazu die Datei der Fassung 1, seit Nr. 17 (Patch A 0.75.2) die Datei der Fassung 2; seit Nr. 28 (L0, A 1.18.0)
-        // ohne inhalte/umbenennungen.json (23 Dateien unter inhalte/)
-        Assert.Equal(93, zeilen.Count);
+        // ohne inhalte/umbenennungen.json (23 Dateien unter inhalte/); seit Nr. 35 (G5b, A 1.50.0) die Datei der Fassung 3 (mit Licht)
+        Assert.Equal(94, zeilen.Count);
     }
 
     [Fact]

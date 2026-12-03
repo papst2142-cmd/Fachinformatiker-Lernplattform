@@ -84,7 +84,9 @@ public sealed class StadtNebeneinanderTests
         Assert.Equal(reihe.Zaehlung, neben.Zaehlung);
         // feste Zaehlwerte (siehe Fest); bei Abweichung die Einzelwerte je Kachel und Netz in der Meldung (Vergleich zwischen Rechnern).
         // Welle A 1.22.0: sie gelten mit dem Zug im festen Netz wie bis A 1.21.1; ohne ihn (heute) ist die Zaehlung eine andere
+        // Welle G5b (A 1.50.0): ebenso ohne die neuen Uferraender (Uferrand b, Weisung P12-597); sie kommen nur im Netz der Stadt dazu
         StadtSzene.ZugImFestnetzFuerTests = true;
+        StadtSzene.UferrandAusFuerTests = true;
         try
         {
             var altReihe = Bauen(name, nacheinander: true);
@@ -95,6 +97,7 @@ public sealed class StadtNebeneinanderTests
         finally
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.UferrandAusFuerTests = false;
         }
         Assert.NotEqual(Fest[name], reihe.Zaehlung);
     }

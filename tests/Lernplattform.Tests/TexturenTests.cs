@@ -21,6 +21,7 @@ public class TexturenTests
             "acg_Grass004", "ph_laminate_floor_02", "acg_WoodFloor051", "ph_floor_tiles_04", "ph_tiled_floor_001", "acg_Tiles107",
             "acg_RoofingTiles006", "acg_RoofingTiles008", "ph_clay_roof_tiles_02", "ph_clay_roof_tiles_03", "ph_grey_roof_tiles_02",
             "ph_roof_09", "acg_Carpet012", "acg_Carpet006", "acg_Carpet014", "ph_concrete_floor_worn_001",
+            "acg_Gravel022",
         ];
         Assert.Equal(soll, Texturen.Alle.Select(t => t.Kennung));
         Assert.True(Texturen.Alle.Count < Texturen.Grenze, "Schichten reichen bis an die Sondermarken (Glas)");

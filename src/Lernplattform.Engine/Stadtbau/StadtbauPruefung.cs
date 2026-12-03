@@ -33,7 +33,7 @@ public static partial class StadtbauPruefung
         }
         foreach (var (k, _) in d)
         {
-            if (!StadtFassung.Felder.Contains(k))
+            if (!StadtFassung.Felder.Contains(k) && !StadtFassung.FelderWahl.Contains(k))
             {
                 funde.Add($"Unbekanntes Feld „{k}“.");
             }
@@ -65,11 +65,11 @@ public static partial class StadtbauPruefung
         {
             funde.Add("Feld „formatversion“ ist kleiner als 1.");
         }
-        else if (d["stadtdaten"] is PyObjekt sdFormat && Py.Int(d["formatversion"]) != StadtFassung.FormatFuer(sdFormat, d["karte"] as PyObjekt, d["innenraeume"]))
+        else if (d["stadtdaten"] is PyObjekt sdFormat && Py.Int(d["formatversion"]) != StadtFassung.FormatFuer(sdFormat, d["karte"] as PyObjekt, d["innenraeume"], d.Any(p => p.Key == "licht")))
         {
             // Welle E4: Formatnummer 2 genau dann, wenn eine Quest einen Arbeitsort hat (sonst laese ein aelteres Programm
             // den Arbeitsort still nicht oder lehnte eine Datei ohne Arbeitsort ab)
-            funde.Add(string.Create(CultureInfo.InvariantCulture, $"Feld „formatversion“ ist {Py.Int(d["formatversion"])}, passt aber nicht zum Inhalt (Texturwahl 6, sonst geänderte Räume des Spiels 5, sonst Paket-Stadt 4, sonst Karte groesser als 64 oder mit Stadtteil-Namen 3, sonst mit Arbeitsort einer Quest 2, sonst 1)."));
+            funde.Add(string.Create(CultureInfo.InvariantCulture, $"Feld „formatversion“ ist {Py.Int(d["formatversion"])}, passt aber nicht zum Inhalt (Texturwahl oder Licht 6, sonst geänderte Räume des Spiels 5, sonst Paket-Stadt 4, sonst Karte groesser als 64 oder mit Stadtteil-Namen 3, sonst mit Arbeitsort einer Quest 2, sonst 1)."));
         }
         if (d["stadt"] is not PyObjekt stadt)
         {
@@ -142,6 +142,11 @@ public static partial class StadtbauPruefung
         }
         Punkte(d["laternen"], "laternen", 3, funde);
         Punkte(d["beete"], "beete", 2, funde);
+        // Welle G5b (Weisung P12-597): gebackenes Licht, wenn vorhanden, muss sich ganz lesen lassen
+        if (d.Any(p => p.Key == "licht") && Lichtkarte.Lesen(d["licht"]).Fund is { } lichtFund)
+        {
+            funde.Add(lichtFund);
+        }
         if (d["pruefsumme"] is not string summe || !PruefsummeMuster().IsMatch(summe))
         {
             funde.Add("Feld „pruefsumme“ fehlt oder hat nicht die Form sha256:<64 Zeichen>.");

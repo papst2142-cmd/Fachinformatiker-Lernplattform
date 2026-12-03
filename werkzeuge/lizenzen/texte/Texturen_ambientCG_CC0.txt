@@ -66,3 +66,28 @@ Roofing Tiles 008 (acg_RoofingTiles008)
   Urheber: ambientCG (laut Seite ohne einzelnen Namen)
   SHA-256 Original 2K Farbe: 2a967815e9605612cf22984b7e026572349376d28079a149dc9fd3e0dc78cad7
   SHA-256 Original 2K Normal-Map (OpenGL): 7179a4276ac6134ae387b799e1e34af677fae9e1648c7db878280443d402e806
+
+Carpet 012 (acg_Carpet012)
+  Seite: https://ambientcg.com/view?id=Carpet012
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 75f48bcf31010b2eb4868f93abd404c7ca336ba5f78db7800151048285f0ee67
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): a63fbb1b1bcb8eb89688086c0d4d818596e8c5c662d84d294bf404469da774fa
+
+Carpet 006 (acg_Carpet006)
+  Seite: https://ambientcg.com/view?id=Carpet006
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 870181ddbb400f999ed9cfbb76e46dfaff6f24e40fab1c133c105aeac349c454
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): 3cb978d6120b7f5798972744146d87d486a32fdffdfa6ef32ad03b806dcba116
+
+Carpet 014 (acg_Carpet014)
+  Seite: https://ambientcg.com/view?id=Carpet014
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 0023a88738f34bea6542f4674445765bb42a19456ad37662c5f7a4de59ffc9fd
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): be493383f4a1dfef8ca8adf18b45c92ba1668f2c2c0bfb520d25788c021d24c2
+
+Gravel 022 (acg_Gravel022)
+  Seite: https://ambientcg.com/view?id=Gravel022
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-597, Uferrand b)
+  SHA-256 Original 2K Farbe: cba985739b556b31ce0798361068a2d009f7dc0bd32fadfcc126e5a6f2b4e1e8
+  SHA-256 Original 2K Normal-Map (OpenGL): 82de568fe838a280eb7d3d51f2341d4e7b261d4755339a1a964a14549a55c084

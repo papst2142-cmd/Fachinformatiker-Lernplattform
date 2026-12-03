@@ -54,6 +54,8 @@ public static partial class Texturen
         new("acg_Carpet006", "teppich", 1.0f, "ambientCG"),
         new("acg_Carpet014", "teppich", 0.5f, "ambientCG"),
         new("ph_concrete_floor_worn_001", "beton", 3.0f, "Poly Haven"),
+        // Weisung P12-597 (Nico 2b): heller Kies als Uferrand an Teichen und Fluss
+        new("acg_Gravel022", "ufer", 1.0f, "ambientCG"),
     ];
 
     /// <summary>
@@ -64,6 +66,8 @@ public static partial class Texturen
     {
         ["acg_Tiles107"] = new(0.62f),
         ["acg_Grass004"] = new(1.8036f),
+        // Uferrand b (P12-597): Kies heller (Mittelwert des Bilds rund 120 auf rund 160, wie das helle Ufer #B9A77A heute)
+        ["acg_Gravel022"] = new(1.35f),
     };
 
     /// <summary>Marke Glas (kein Bild, Spiegelung und Toenung im Shader).</summary>
@@ -71,6 +75,21 @@ public static partial class Texturen
 
     /// <summary>Hoechste Schicht + 1, die der Shader als Textur nimmt (darueber Sondermarken wie Glas).</summary>
     public const int Grenze = 40;
+
+    /// <summary>
+    /// Welle G5b (Weisung P12-597 Punkt 4): Modelle, die nie eine Textur bekommen, auch nicht am Haus: Baeume, Pflanzen,
+    /// Steine, Fest-Deko (Halloween, Weihnachten, Ostern, Graveyard), Figuren und Fahrzeuge.
+    /// </summary>
+    public static bool OhneTextur(string modell) =>
+        modell.Contains("tree", StringComparison.Ordinal) || modell.Contains("plant", StringComparison.OrdinalIgnoreCase)
+        || modell.Contains("bush", StringComparison.Ordinal) || modell.Contains("flower", StringComparison.Ordinal)
+        || modell.Contains("rock", StringComparison.Ordinal) || modell.Contains("car_kit", StringComparison.Ordinal)
+        || modell.Contains("nature", StringComparison.Ordinal) || modell == "bus" || modell == "bench"
+        || modell.StartsWith("wd-", StringComparison.Ordinal) || modell.StartsWith("xm-", StringComparison.Ordinal)
+        || modell.StartsWith("hw-", StringComparison.Ordinal) || modell.StartsWith("gy-", StringComparison.Ordinal)
+        || modell.StartsWith("nk-", StringComparison.Ordinal) || modell.StartsWith("fest-", StringComparison.Ordinal)
+        || modell.StartsWith("figur", StringComparison.Ordinal) || modell.StartsWith("car-", StringComparison.Ordinal)
+        || modell.StartsWith("train-", StringComparison.Ordinal);
 
     /// <summary>Schicht einer Textur nach Kennung (-1 = unbekannt).</summary>
     public static int Schicht(string kennung)

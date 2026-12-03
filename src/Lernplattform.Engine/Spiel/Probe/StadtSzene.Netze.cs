@@ -53,6 +53,7 @@ public sealed partial class StadtSzene
                     netz.Hinzu(flaeche);
                 }
             }
+            RaenderHinzu(netz, auswahl);
             // Welle A 0.66.0: das Gelaende im selben Netz (kein neuer Zeichenaufruf; aus der Ferne Raster 1,0)
             if (auswahl is null || auswahl.NurBoden)
             {
@@ -120,6 +121,7 @@ public sealed partial class StadtSzene
                 gefaerbt.Hinzu(eis && flaeche.Farbe == Farben.Wasser ? flaeche with { Farbe = EisFarbe } : flaeche);
             }
         }
+        RaenderHinzu(gefaerbt, auswahl);
         if (auswahl is null || auswahl.NurBoden)
         {
             Gelaende?.Hinzu(gefaerbt, Breite, Tiefe, fern);
@@ -334,6 +336,7 @@ public sealed partial class StadtSzene
     /// </summary>
     public Netz HausNetz(StadtHaus haus, bool fern = false)
     {
+        var ohne = new List<(int Von, int Bis)>();
         if (Jahreszeit == Jahreszeit.Sommer)
         {
             var netz = new Netz { UnterseiteBis = Unterseiten };
@@ -347,12 +350,14 @@ public sealed partial class StadtSzene
                 {
                     var modell = fern ? Fernform.Von(original) : original;
                     var von = netz.Indizes.Count;
+                    var ecken = netz.AnzahlEcken;
                     var flaechen = new List<Vector3>();
                     netz.Hinzu(modell, Stuecke[i].Lage, null, flaechen);
+                    OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
-            TexturenMarkieren(netz, haus);
+            TexturenMarkieren(netz, haus, ohne);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -370,15 +375,40 @@ public sealed partial class StadtSzene
                 var modell = fern ? Fernform.Von(original) : original;
                 var art = Stuecke[i].Name.Contains("tree", StringComparison.Ordinal) ? Faerbeart.Stadt : Faerbeart.Haus;
                 var von = gefaerbt.Indizes.Count;
+                var ecken = gefaerbt.AnzahlEcken;
                 var flaechen = new List<Vector3>();
                 gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbung(modell, Stuecke[i].Lage, art), flaechen);
+                OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
-        TexturenMarkieren(gefaerbt, haus);
+        TexturenMarkieren(gefaerbt, haus, ohne);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
+
+    /// <summary>
+    /// Welle G5b (Uferrand b, Weisung P12-597): weicher Rand vom Ufer zur Wiese im Netz der Stadt, nur mit Texturen (ohne Texturen
+    /// wie bis A 1.49.0); je Jahreszeit dieselben Ecken (gefaerbt wie die Flaechen).
+    /// </summary>
+    private void RaenderHinzu(Netz netz, Auswahl? auswahl)
+    {
+        if (TexturenAus.Value || UferrandAus.Value)
+        {
+            return;
+        }
+        foreach (var rand in Uferraender)
+        {
+            if (Nimmt(auswahl, new Bodenflaeche(rand.Aussen, Hoehe.Ufer, Farben.Ufer)))
+            {
+                netz.HinzuRand(rand, Hoehe.Ufer, Farben.Ufer, Farben.Boden);
+            }
+        }
+    }
+
+    /// <summary>Gegenprobe Welle G5b: Netze mit Texturen, aber ohne die Uferraender (nur Tests, je Ablauf).</summary>
+    public static bool UferrandAusFuerTests { get => UferrandAus.Value; set => UferrandAus.Value = value; }
+    private static readonly AsyncLocal<bool> UferrandAus = new();
 
     /// <summary>Gegenprobe Welle G5a: Netze ohne Materialmarken wie bis A 1.49.0 (nur Tests, je Ablauf).</summary>
     public static bool TexturenAusFuerTests { get => TexturenAus.Value; set => TexturenAus.Value = value; }
@@ -388,14 +418,27 @@ public sealed partial class StadtSzene
     public IReadOnlyDictionary<string, (int? Wand, int Ziegel)> TexturWahl { get; private init; } = new Dictionary<string, (int?, int)>();
 
     /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.</summary>
-    private void TexturenMarkieren(Netz netz, StadtHaus haus)
+    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne)
     {
         if (!TexturenAus.Value)
         {
             var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, haus.Id);
-            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel);
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
         }
     }
+
+    /// <summary>Welle G5b (Weisung P12-597 Punkt 4): Ecken eines Modells ohne Textur (Baum, Deko am Haus) fuer die Marken sperren.</summary>
+    private static void OhneTexturMerken(List<(int Von, int Bis)> ohne, string name, int von, int bis)
+    {
+        if (bis > von && Texturen.OhneTextur(name))
+        {
+            ohne.Add((von, bis));
+        }
+    }
+
+    /// <summary>Gegenprobe Welle G5b: Marken am Haus wie vor dem Fund (auch auf Baeumen und Deko), nur Tests, je Ablauf.</summary>
+    public static bool TexturAlteMarkenFuerTests { get => TexturAlteMarken.Value; set => TexturAlteMarken.Value = value; }
+    private static readonly AsyncLocal<bool> TexturAlteMarken = new();
 
     /// <summary>Welle G5a: Bodenfarben der Stadt und ihre Texturen (Strasse, Weg/Gehweg, Gras, Park).</summary>
     public static readonly IReadOnlyList<(Vector3 Farbe, int Schicht)> BodenTexturen =
@@ -404,7 +447,26 @@ public sealed partial class StadtSzene
         (Mischen(Farben.Strasse, Weiss, 0.45f), Texturen.Schicht("acg_PavingStones081")),
         (Farben.Boden, Texturen.Schicht("acg_Grass004")),
         (Farben.Park, Texturen.Schicht("acg_Grass004")),
+        // Welle G5b (Uferrand b, Weisung P12-597): heller Kies am Ufer der Teiche und des Flusses
+        (Farben.Ufer, Texturen.Schicht("acg_Gravel022")),
     ];
+
+    /// <summary>Welle G5b (Uferrand b): die zwei Raender des Flusses (links und rechts aussen am Ufer, <paramref name="halb"/> von der Mitte).</summary>
+    private static IEnumerable<Uferrand> FlussRaender(IReadOnlyList<Vector2> linie, float halb)
+    {
+        var n = Kurve.Normalen(linie);
+        foreach (var seite in new[] { 1f, -1f })
+        {
+            var innen = new List<Vector2>();
+            var aussen = new List<Vector2>();
+            for (var i = 0; i < linie.Count; i++)
+            {
+                innen.Add(linie[i] + (n[i].Quer * (seite * halb * n[i].Faktor)));
+                aussen.Add(linie[i] + (n[i].Quer * (seite * (halb + Wasser.UferRand) * n[i].Faktor)));
+            }
+            yield return new Uferrand(innen, aussen, false);
+        }
+    }
 
     /// <summary>Welle Q2: die Questgeber draussen, die zu diesem Haus gehoeren, nah als Figur, fern als Kaesten.</summary>
     private void QuestgeberAmHaus(Netz netz, StadtHaus haus, bool fern)

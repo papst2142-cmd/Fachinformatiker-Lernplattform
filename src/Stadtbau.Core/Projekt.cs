@@ -1171,10 +1171,23 @@ public sealed partial class Projekt
         {
             throw new StadtbauFehler([.. eigene.Select(e => OrtName(StadtOrt) + ": " + Texte.EigenesGebaeudeNochNicht(e.Name))]);
         }
-        var datei = Stand(zeit.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)).Schreiben();
+        var stand = Stand(zeit.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture));
+        // Welle G5b (Weisung P12-597, Nico 1a): das Licht wird beim Speichern gerechnet und steht in der Datei
+        var datei = stand.MitLicht(LichtFuer(stand, Daten)).Schreiben();
         var gelesen = StadtFassung.Lesen(datei);
         var funde = StadtbauPruefung.Inhalt(gelesen, Daten.Inhalt);
         return funde.Count > 0 ? throw new StadtbauFehler(funde) : datei;
+    }
+
+    /// <summary>
+    /// Welle G5b: das gebackene Licht einer Fassung, aus derselben Szene wie das Spiel nach dem Einbau (Katalogstuecke und
+    /// eigene Gebaeude wie die 3D-Ansicht, Spielstand neu); null ohne Haeuser.
+    /// </summary>
+    public static Lichtkarte? LichtFuer(StadtFassung stand, Spieldaten daten)
+    {
+        var stadt = stand.StadtFuer(stand.MitKarte(daten.Inhalt));
+        var grafik = Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(daten.Grafik, stand) ?? daten.Grafik, stand);
+        return Lichtkarte.Rechnen(StadtSzene.Bauen(stadt, null, grafik, null, daten.Feste));
     }
 
     /// <summary>Dateiname eines Exports: stadt1_&lt;Projekt&gt;_&lt;JJJJ-MM-TT_HHMM&gt;.fistadt (ASCII, Leerzeichen als _).</summary>

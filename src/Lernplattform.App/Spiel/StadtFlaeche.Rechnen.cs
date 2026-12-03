@@ -50,6 +50,7 @@ public sealed partial class StadtFlaeche
         public GlNetz? Ampel;
         public double AmpelZeit;
         public bool Draussen;
+        public Lichtkarte? Lichtkarte;
         public bool FernBild;
 
         /// <summary>Welle Grafik G3a: Tiefenbild der Verdeckung (null = ohne Verdeckung zeichnen).</summary>
@@ -220,6 +221,7 @@ public sealed partial class StadtFlaeche
         l.Nachladen = nachladen;
         l.Abstand = kam.Abstand;
         l.Draussen = !spiel.ImInnenraum;
+        l.Lichtkarte = l.Draussen ? spiel.Szene.LichtFuerBild() : null;
         // Welle A 1.1.0 (Weisung P12-328): Blickfeld der Ich-Sicht aus dem Regler in der Karte „Steuerung“
         kam.IchBlickfeld = Lernplattform.Core.Spiel.Blickfeldbedienung.Grad;
         var sichtProj = kam.Sicht * kam.Projektion(l.Breite, l.Hoehe);

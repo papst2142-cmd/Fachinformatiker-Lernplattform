@@ -37,20 +37,82 @@ public sealed partial class Netz
     /// </summary>
     public void BodenMarkieren(IReadOnlyList<(Vector3 Farbe, int Schicht)> tabelle)
     {
-        for (var e = 0; e < AnzahlEcken; e++)
+        var imRand = new bool[AnzahlEcken];
+        foreach (var (von, bis) in _raender)
+        {
+            Array.Fill(imRand, true, von, Math.Min(bis, AnzahlEcken) - von);
+        }
+        int SchichtVon(int e)
         {
             var i = e * Zahlen;
             if (_ecken[i + 4] < 0.7f || _ecken[i + 6] >= 1.5f || _ecken[i + 7] >= 1.5f)
             {
-                continue;
+                return -1;
             }
             var f = new Vector3(_ecken[i + 6], _ecken[i + 7], _ecken[i + 8]);
             foreach (var (farbe, schicht) in tabelle)
             {
                 if (Vector3.Distance(farbe, f) < 0.004f)
                 {
-                    _ecken[i + 7] += Texturen.Marke(schicht);
-                    break;
+                    return schicht;
+                }
+            }
+            return -1;
+        }
+        for (var e = 0; e < AnzahlEcken; e++)
+        {
+            if (!imRand[e] && SchichtVon(e) is >= 0 and var schicht)
+            {
+                _ecken[(e * Zahlen) + 7] += Texturen.Marke(schicht);
+            }
+        }
+        if (_raender.Count > 0)
+        {
+            RaenderMarkieren(SchichtVon, imRand);
+        }
+    }
+
+    /// <summary>
+    /// Welle G5b (Uferrand b, Weisung P12-597): je Dreieck eines Uferrands zwei Marken auf allen drei Ecken: Gruen = Textur
+    /// innen (Kies), Blau = Textur aussen (Wiese) + 8 * Anteil aussen (0 innen, 1 aussen; der Shader liest den verlaufenden
+    /// Anteil und mischt weich). Nur wenn alle drei Ecken eine Textur haben (Schnee, Leuchten: Dreieck ohne Marke, die Farbe
+    /// verlaeuft). Ohne Texturen nimmt der Shader Blau = 0,72 * Gruen (Kies und Wiese liegen beide nahe daran).
+    /// </summary>
+    private void RaenderMarkieren(Func<int, int> schichtVon, bool[] imRand)
+    {
+        var drin = new HashSet<uint>();
+        {
+            for (var d = 0; d + 2 < _indizes.Count; d += 3)
+            {
+                uint a = _indizes[d], b = _indizes[d + 1], c = _indizes[d + 2];
+                if (!imRand[a] || drin.Contains(a))
+                {
+                    continue;
+                }
+                var ecken = (ReadOnlySpan<uint>)[a, b, c];
+                int innen = -1, aussen = -1;
+                var gut = true;
+                foreach (var e in ecken)
+                {
+                    var s = schichtVon((int)e);
+                    gut &= s >= 0 && (_randAussen.Contains((int)e) ? (aussen < 0 || aussen == s) : (innen < 0 || innen == s));
+                    if (_randAussen.Contains((int)e)) { aussen = s; } else { innen = s; }
+                }
+                foreach (var e in ecken)
+                {
+                    drin.Add(e);
+                }
+                if (!gut)
+                {
+                    continue;
+                }
+                innen = innen < 0 ? aussen : innen;
+                aussen = aussen < 0 ? innen : aussen;
+                foreach (var e in ecken)
+                {
+                    var i = (int)e * Zahlen;
+                    _ecken[i + 7] += Texturen.Marke(innen);
+                    _ecken[i + 8] = Texturen.Marke(aussen) + (_randAussen.Contains((int)e) ? 8f : 0f);
                 }
             }
         }
@@ -65,18 +127,29 @@ public sealed partial class Netz
     /// unmarkierte Ecken). Rahmen, Tueren, Deko, Pflanzen behalten ihre Farbe. <paramref name="ziegel"/> (Wahl im Werkzeug,
     /// Weisung P12-575): schraege Dachflaechen (Normale nach oben zwischen 0,3 und 0,95) ab 30 % der Haushoehe, gleiche Breite;
     /// -1 = ohne Textur wie bisher. <paramref name="wand"/> -1 = Waende ohne Textur (Wahl „Farbe“).
+    /// Welle G5b (Weisung P12-597 Punkt 4): Ecken in <paramref name="ohne"/> (Baeume, Deko, Figuren, Fahrzeuge am Haus,
+    /// <see cref="Texturen.OhneTextur"/>) bekommen nie eine Marke und zaehlen nicht zur Fassade (Fund: im Winter bekam ein
+    /// Nadelbaum am Haus Dach- und Wandmarken).
     /// </summary>
-    public void HausMarkieren(int wand, int dach, int ziegel = -1)
+    public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null)
     {
         var n = AnzahlEcken;
         if (n == 0)
         {
             return;
         }
+        var gesperrt = new bool[n];
+        foreach (var (von, bis) in ohne ?? [])
+        {
+            for (var e = Math.Max(0, von); e < Math.Min(n, bis); e++)
+            {
+                gesperrt[e] = true;
+            }
+        }
         var maxY = float.MinValue;
         for (var e = 0; e < n; e++)
         {
-            maxY = MathF.Max(maxY, _ecken[(e * Zahlen) + 1]);
+            maxY = gesperrt[e] ? maxY : MathF.Max(maxY, _ecken[(e * Zahlen) + 1]);
         }
         Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
         Vector3 F(int e) => new(_ecken[(e * Zahlen) + 6], _ecken[(e * Zahlen) + 7], _ecken[(e * Zahlen) + 8]);
@@ -86,7 +159,7 @@ public sealed partial class Netz
         {
             var e = (int)_indizes[d];
             var f = F(e);
-            if (f.X >= 1.5f || f.Y >= 1.5f || Hell(f) < 0.1f || MathF.Abs(_ecken[(e * Zahlen) + 4]) >= 0.3f)
+            if (gesperrt[e] || f.X >= 1.5f || f.Y >= 1.5f || Hell(f) < 0.1f || MathF.Abs(_ecken[(e * Zahlen) + 4]) >= 0.3f)
             {
                 continue;
             }
@@ -117,7 +190,7 @@ public sealed partial class Netz
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
         {
             int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
-            if (markiert[e0] && markiert[e1] && markiert[e2])
+            if ((markiert[e0] && markiert[e1] && markiert[e2]) || gesperrt[e0] || gesperrt[e1] || gesperrt[e2])
             {
                 continue;
             }
@@ -143,7 +216,7 @@ public sealed partial class Netz
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
         {
             int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
-            if (markiert[e0] && markiert[e1] && markiert[e2])
+            if ((markiert[e0] && markiert[e1] && markiert[e2]) || gesperrt[e0] || gesperrt[e1] || gesperrt[e2])
             {
                 continue;
             }

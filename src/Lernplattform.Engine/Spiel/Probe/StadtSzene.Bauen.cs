@@ -34,6 +34,7 @@ public sealed partial class StadtSzene
         var hindernisse = new List<(double, double, double, double)>();
         var wasser = new List<List<Vector2>>();
         var parkFlaechen = new List<(float X1, float Z1, float X2, float Z2)>();
+        var uferraender = new List<Uferrand>();
         var gleise = new List<List<Vector2>>();
         var gleisWerkzeug = new List<bool>();
         var andreaskreuze = new List<Bahnuebergang.Kreuz>();
@@ -108,6 +109,7 @@ public sealed partial class StadtSzene
                         // glatter Bogen, gleich breit, mit Ufer (Nachtrag 1, Wunsch 2); Welle K1: Radius je Eckpunkt
                         var glatt = flussLinie;
                         streifen.Add(new Streifen(glatt, FlussBreite + 0.3f, Hoehe.Ufer, Hoehe.Ufer, Farben.Ufer));
+                        uferraender.AddRange(FlussRaender(glatt, (FlussBreite + 0.3f) / 2));
                         streifen.Add(new Streifen(glatt, FlussBreite, Hoehe.Wasser, Hoehe.Wasser, Farben.Wasser));
                         wasser.Add(glatt);
                         break;
@@ -206,6 +208,7 @@ public sealed partial class StadtSzene
         foreach (var teich in teiche)
         {
             flaechen.Add(new Bodenflaeche(teich.MitUfer, Hoehe.Ufer, Farben.Ufer));
+            uferraender.Add(teich.Rand);
             flaechen.Add(new Bodenflaeche(teich.Rund, Hoehe.Wasser, Farben.Wasser));
         }
         foreach (var steg in stege)
@@ -935,12 +938,14 @@ public sealed partial class StadtSzene
             OrtBloecke = ortBloecke,
             Umgefaerbt = umgefaerbt,
             TexturWahl = Texturen.HausWahl(stadt.Daten),
+            GebackenesLicht = stadt.Fassung?.Licht,
             Parks = parkFlaechen,
             Fluesse = [.. wasser],
             StadtteilNamen = Stadtbau.Stadtteile.Bereiche(stadt.Daten),
             Teiche = teiche,
             Stege = stege,
             Flaechen = flaechen,
+            Uferraender = uferraender,
             Eis = Wasser.EisAn(stadt.Daten),
             Zebras = zebras,
             Ampeln = ampeln,

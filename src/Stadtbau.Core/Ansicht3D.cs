@@ -68,6 +68,9 @@ public static class Ansicht3D
             {
                 spiel.Szene.Vorbereiten();
             }
+            // Welle G5b (Weisung P12-597): das Licht rechnet die Ansicht selbst, genau wie der Export es in die Datei schreibt
+            // (gleiche Rechnung; die Szene der Ansicht hat den Probe-Spielstand, die des Exports keinen)
+            spiel.Szene.LichtSelbstRechnen(() => Projekt.LichtFuer(stand, daten));
             return spiel;
         }
     }

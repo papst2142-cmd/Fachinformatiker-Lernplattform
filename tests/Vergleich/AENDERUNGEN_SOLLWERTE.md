@@ -193,3 +193,11 @@ Regeln:
   - `logo`, `texte`, `unten`, `symbole` gleich; `lernen.mehr` (Sammelseite „Mehr“ am Handy, fünf Karten) gleich. Die Karten von „Mehr“ mit Seitenleiste (nur Testprojekte und Mein Projekt, `Pruefungsteile.MehrFuer`) und der neue Pfad stehen in keiner Sollwert-Datei, darum ändert sich dafür keine Prüfsumme.
 - Grund: Weisung P12-480 Abschnitt 2 (Nico 30.11.2026 05:38 MEZ: Entwurf P12-302 zu Wunsch 479 freigegeben mit 1a und 2a, Bilder 02/03 ohne die Zeile in der Seitenleiste).
 - Freigabe: Nico 30.11.2026 07:34 MEZ im Thread (Karte „Ja, Nr. 34 für die Leiste“); gemergt erst nach Nicos Bild-OK (Meldung P12-306). Test: `SollwerteTests`, `BeschriftungenTests.SeitenleisteUndKopfleistePcWiePython`, `PruefungsteileTests.NamenWieDasDeckblatt`, `Wunsch479Tests`.
+
+## Nr. 35
+- Was: Stadt 1 bekommt **Fassung 3** mit gebackenem Licht (Welle G5b, A 1.50.0).
+  - `inhalte_csharp/spiel/stadtbau/aktiv.json`: vorher `"stadt1": 2`, nachher `"stadt1": 3`.
+  - neu `inhalte_csharp/spiel/stadtbau/stadt1_fassung3.fistadt` = `stadt1_fassung2.fistadt` Zeile fuer Zeile gleich, nur anders: `"formatversion"` vorher 1, nachher 6 (Format mit Licht); `"fassung"` vorher 2, nachher 3; die Pruefsumme; dazu genau eine neue Zeile `"licht"` vor der Pruefsumme (Schatten der Haeuser und Saum am Hausfuss, Zelle 0,04, Lauflaenge, Base64; rund 330 KB).
+  - Fassung 0, 1 und 2 bleiben unveraendert liegen.
+- Grund: Weisung P12-597 Punkt 1 (Nico 03.12.2026 16:25 MEZ, Antwort 1a zu Meldung P12-365): das Licht wird beim Speichern im Werkzeug gerechnet und steht in der Stadt-Datei; Stadt 1 bekommt dafuer eine neue Fassung 3. Erzeugt nur ueber `StadtbauFassung3Tests.Schreiben_NurMitSchalter` (`LERNPLATTFORM_FASSUNG3_SCHREIBEN=1`, `StadtFassung.MitLichtDatei`), nie von Hand.
+- Freigabe: Weisung P12-597 (Sollwert-Aenderung Nr. 35 ausdruecklich genannt, von Nico freigegeben). Test: `SollwerteTests`, `StadtbauFassung3Tests` (Datei = Fassung 2 bis auf Kopf und Licht, Licht = Rechnung des Spiels, Schreiben bitgleich), Werkzeug `LichtExportTests`.

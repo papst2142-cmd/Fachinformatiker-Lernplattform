@@ -216,6 +216,9 @@ public sealed partial class StadtSzene
     /// <summary>S 0.8.0: Flaechen am Boden (Ufer und Wasser der Teiche) im Netz der Stadt.</summary>
     public IReadOnlyList<Bodenflaeche> Flaechen { get; private init; } = [];
 
+    /// <summary>Welle G5b (Uferrand b, Weisung P12-597): weiche Raender vom Ufer zur Wiese (Teiche rundum, Fluss beidseits).</summary>
+    public IReadOnlyList<Uferrand> Uferraender { get; private init; } = [];
+
     /// <summary>S 0.8.0 (Frage 6 = a): Schalter <c>stadtdaten.wasser.eis</c>; nur im Winter friert das Wasser zu.</summary>
     public bool Eis { get; private init; }
 

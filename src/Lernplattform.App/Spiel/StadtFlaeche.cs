@@ -422,7 +422,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     /// Welle G5a (A 1.50.0): dazu die Zeile der Texturen (Datei, Format, Ladezeit oder Grund ohne Texturen).
     public static string? ZuletztGrafik
     {
-        get => _zuletztGrafik is null ? null : _zuletztGrafik + " · " + TexturenZeile;
+        get => _zuletztGrafik is null ? null : _zuletztGrafik + " · " + TexturenZeile + " · " + LichtZeile;
         private set => _zuletztGrafik = value;
     }
     private static string? _zuletztGrafik;
@@ -667,6 +667,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             GrafikEinrichten(gl, es, v);
             // Welle G5a: Texturen im Hintergrund lesen, hochgeladen wird beim ersten Bild, sobald sie da sind
             TexturenVergessen();
+            LichtVergessen();
             TexturenVorladen();
             _genauigkeitGemeldet = false;
             GenauigkeitZeilen = "";
@@ -726,6 +727,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _autoProgramm = 0;
         _instanzProgramm = 0;
         TexturenVergessen();
+        LichtVergessen();
         _instanzen.Clear();
         _gruen = null;
         _autoNetze.Clear();

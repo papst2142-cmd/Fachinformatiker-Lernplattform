@@ -101,6 +101,9 @@ public sealed partial class StadtFlaeche
             uniform float uTexAn;
             uniform float uTiefeAn;
             uniform highp float uMeter;
+            uniform mediump sampler2D uSchatten;
+            uniform highp vec4 uSchattenRahmen;
+            uniform float uSchattenAn;
             //KACHELN
             out vec4 fFarbe;
             void main() {
@@ -114,14 +117,31 @@ public sealed partial class StadtFlaeche
                 vec3 roh = vFarbe;
                 int mat = -1;
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
+                // Welle G5b (Uferrand b): zweite Marke auf Blau = Textur aussen + 8 * Anteil (verlaeuft ueber das Dreieck);
+                // ohne Texturen Blau = 0,72 * Gruen (Kies und Wiese)
+                int matAussen = -1;
+                float anteil = 0.0;
+                if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2) / 8.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
                 if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
                     highp vec2 uv = an.y > 0.7 ? vWelt.xz : (an.x > an.z ? vec2(vWelt.z, -vWelt.y) : vec2(vWelt.x, -vWelt.y));
                     highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
-                    roh = texture(uTexFarbe, st).rgb + (roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0)));
+                    vec3 tex = texture(uTexFarbe, st).rgb;
+                    float misch = 0.0;
+                    highp vec3 st2 = st;
+                    if (matAussen >= 0 && matAussen < uSchichten) {
+                        // weicher Rand: Mischung nach dem Anteil, aufgeraut mit der Helligkeit des Kieses (einzelne Steine
+                        // reichen in die Wiese hinein)
+                        st2 = vec3(uv / (uKachel[matAussen] * uMeter), float(matAussen));
+                        vec3 tex2 = texture(uTexFarbe, st2).rgb;
+                        float stein = dot(tex, vec3(0.333));
+                        misch = clamp((anteil - 0.5) * 2.4 + 0.5 - (stein - 0.45) * 1.6, 0.0, 1.0);
+                        tex = mix(tex, tex2, misch);
+                    }
+                    roh = tex + (roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0)));
                     if (uTiefeAn > 0.5) {
-                        vec2 t2 = texture(uTexTiefe, st).rg * 2.0 - 1.0;
+                        vec2 t2 = mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0;
                         vec3 tx = an.y > 0.7 ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
                         vec3 ty = an.y > 0.7 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
@@ -155,6 +175,11 @@ public sealed partial class StadtFlaeche
                 if (farbe.r > 1.5) {
                     farbe -= vec3(2.0);
                     hell = uTag;
+                }
+                // Welle G5b: gebackenes Licht (Lichtkarte) nur auf dem Boden: R Sonnenschatten (nachts aus), G Saum am Hausfuss
+                if (uSchattenAn > 0.5 && normalize(vNormale).y > 0.7 && vWelt.y < 0.09) {
+                    vec2 sh = texture(uSchatten, (vWelt.xz - uSchattenRahmen.xy) / uSchattenRahmen.zw).rg;
+                    farbe *= mix(1.0, sh.r, 1.0 - uNacht) * sh.g;
                 }
                 vec3 ton = vec3(uTonR, uTonG, uTonB);
                 vec3 normal = farbe * (0.48 + 0.52 * d) * hell * ton;

@@ -300,7 +300,9 @@ public class SpielRaeumeAendernTests
         var p = Neu("Export Raum");
         p.Aendern(Apartment, "Wand ziehen", WerkzeugGleichSpielTests.WandZiehen);
         var datei = p.Exportieren(Zeit);
-        Assert.Equal(5, Nummer(datei));
+        // seit S 0.77.0 (Weisung P12-597) traegt jeder Export das Licht (Format 6); ohne Licht bleibt es Format 5
+        Assert.Equal(6, Nummer(datei));
+        Assert.Equal(5, Nummer(StadtFassung.Lesen(datei).MitLicht(null).Schreiben()));
         var f = StadtFassung.Lesen(datei);
         Assert.Equal(datei, f.Schreiben());
         Assert.Equal(["zuhause:apartment"], SpielRaumErsatz.Lesen(f.Stadtdaten).Select(s => s.Raum));

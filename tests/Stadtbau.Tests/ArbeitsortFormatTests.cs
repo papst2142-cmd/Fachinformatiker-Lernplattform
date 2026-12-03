@@ -74,9 +74,13 @@ public class ArbeitsortFormatTests
         if (Environment.GetEnvironmentVariable("STADTBAU_TESTDATEI_SCHREIBEN") == "1")
         {
             File.WriteAllBytes(Path.Combine(Daten.Wurzel, TestdateiTests.Ordner + NeuProjekt), projekt);
-            File.WriteAllBytes(Path.Combine(Daten.Wurzel, TestdateiTests.Ordner + NeuStadt), stadt);
+            File.WriteAllBytes(Path.Combine(Daten.Wurzel, TestdateiTests.Ordner + NeuStadt), StadtFassung.Lesen(stadt).MitLicht(null).Schreiben());   // Datei von S 0.53.0 ohne Licht
         }
         Assert.Contains("\"formatversion\": 4,", Encoding.UTF8.GetString(projekt), StringComparison.Ordinal);
+        // seit S 0.77.0 (Weisung P12-597) schreibt der Export das Licht mit (Format 6); ohne Licht ist es die Datei von S 0.53.0
+        Assert.Contains("\"formatversion\": 6,", Encoding.UTF8.GetString(stadt), StringComparison.Ordinal);
+        Assert.NotNull(StadtFassung.Lesen(stadt).Licht);
+        stadt = StadtFassung.Lesen(stadt).MitLicht(null).Schreiben();
         Assert.Contains("\"formatversion\": 2,", Encoding.UTF8.GetString(stadt), StringComparison.Ordinal);
         // die Projektdatei traegt die Kennzeile des Werkzeugs (Version), darum nur bis auf diese Zeile gleich
         Assert.Equal(OhneWerkzeug(Testdatei(NeuProjekt)), OhneWerkzeug(projekt));

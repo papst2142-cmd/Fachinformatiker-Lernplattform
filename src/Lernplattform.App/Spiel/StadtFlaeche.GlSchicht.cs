@@ -48,6 +48,8 @@ public sealed partial class StadtFlaeche
             gl.Uniform1f(f._ortDurch, 0f);
         }
 
+        public void LichtBinden(Lichtkarte? karte) => f.LichtkarteBinden(Gl, karte);
+
         public void KachelnNachladen((float X, float Z)? ziel, float mitteX, float mitteZ, Matrix4x4 sichtProj)
         {
             f.NachladenTakt(Gl, ziel, mitteX, mitteZ, sichtProj);
