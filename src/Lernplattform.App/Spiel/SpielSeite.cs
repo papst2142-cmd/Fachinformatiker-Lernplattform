@@ -447,16 +447,12 @@ public sealed partial class SpielSeite : Grid
             if (ErstesBildMs is null && _spielDa != 0 && !Flaeche.LaedtVor)
             {
                 ErstesBildMs = Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds;
-                Waechter.Beenden();
                 if (_betretenVerlassen == 0)
                 {
                     Programm.Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.SpielBetreten, ErstesBildMs.Value);
                 }
-                // Sammelliste 491: Teilzeiten in den Kopf von spiel_bilder.log (nur Angabe, nichts anderes aendert sich)
-                var teile = Core.Diagnose.Messpunkte.BetretenTeile(BetretenZeitenJetzt());
-                Flaeche.BetretenZeile = teile;
-                Flaeche.Zeiten.Kopf = Flaeche.Zeiten.Kopf.Length > 0 ? Flaeche.Zeiten.Kopf + "\n" + teile : teile;
             }
+            BetretenAbschliessen(false);
             OeffnenMs ??= Stopwatch.GetElapsedTime(_angehaengt).TotalMilliseconds;
             // Patch A 1.22.1 (Weisung P12-472): mit dem ersten Spielbild kommt die Ebene
             if (!_spielbildDa && Spiel is not null)
@@ -498,11 +494,16 @@ public sealed partial class SpielSeite : Grid
         _takt = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) =>
         {
             var beginn = Stopwatch.GetTimestamp();
+            // Welle Ruckeln 2 (Weisung P12-582 Punkt 1): Abschnitte benennen (A9+ 1:34: Auftraege 208 ms ohne Angabe)
             Beschriften();
-            ZeitenSchreiben(false);
+            using (FadenWaechter.Abschnitt("Takt: Messzeilen"))
+            {
+                ZeitenSchreiben(false);
+            }
             if (Spiel is { ImInnenraum: true } drin)
             {
                 // Weisung P8-55 (W12): neues Fest oder neue Jahreszeit: Szene und Festgestalten schon im Haus vorbereiten
+                using var _ = FadenWaechter.Abschnitt("Takt: Szene vorbereiten");
                 drin.SzeneVorbereiten();
                 Flaeche.Vorausbauen();
             }
@@ -757,6 +758,8 @@ public sealed partial class SpielSeite : Grid
 
     private async Task<StadtSpiel> SitzungLadenAsync(Func<SpielSitzung> laden, Tafel.SpielWege? wege)
     {
+        _mitTafel = true;
+        Flaeche.Startphase = true;
         var sitzung = await LadenOderEbeneAsync(laden);
         _geladen = Stopwatch.GetTimestamp();
         // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Flaeche bekommt das Spiel sofort, damit das Vorladen der Stadt (Kacheln,
@@ -769,7 +772,11 @@ public sealed partial class SpielSeite : Grid
         // der Oberflaechen-Faden zeichnen (vorher ein Stueck von 95 ms am PC, am Tablet mehrere Sekunden ohne Bild). Die Tafel
         // bleibt bis zum Ende unsichtbar und nicht antippbar, damit kein halb gebauter Zustand zu sehen ist.
         await AtmenAsync();
-        var tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege) { Opacity = 0, IsHitTestVisible = false };
+        Tafel.SpielTafel tafel;
+        using (FadenWaechter.Abschnitt("Tafel bauen"))
+        {
+            tafel = new Tafel.SpielTafel(sitzung, _verlassen, wege) { Opacity = 0, IsHitTestVisible = false };
+        }
         _tafelGebaut = Stopwatch.GetTimestamp();
         await AtmenAsync();
         EventHandler? erstAnordnung = null;
@@ -811,26 +818,37 @@ public sealed partial class SpielSeite : Grid
             }
         };
         await AtmenAsync();
-        EinsetzenAnfang(sitzung.Spiel);
+        using (FadenWaechter.Abschnitt("Einsetzen"))
+        {
+            EinsetzenAnfang(sitzung.Spiel);
+        }
         await AtmenAsync();
         // jeweils das Spiel, das gerade eingesetzt ist (wechselt es in einer Pause, gilt das neue)
         if (Spiel is { } fuerListe)
         {
+            using var _ = FadenWaechter.Abschnitt("Ortsliste");
             OrtslisteBauen(fuerListe);
         }
         await AtmenAsync();
         if (Spiel is { } fuerSchilder)
         {
+            FadenWaechter.Marke schilder = FadenWaechter.Abschnitt("Schilder");
             await SchilderBauenInStueckenAsync(fuerSchilder);
+            schilder.Dispose();
         }
         await AtmenAsync();
-        EinsetzenEnde();
+        using (FadenWaechter.Abschnitt("Beschriften"))
+        {
+            EinsetzenEnde();
+        }
         await AtmenAsync();
         // Patch A 1.42.0 (Weisung P12-557 Punkt 2): das Zeigen der Tafel in Schritten, solange sie noch unsichtbar ist; sichtbar und
         // antippbar wird sie wie bisher im selben Schritt wie ihr letztes Zeichnen (kein halb gezeichneter Zustand zu sehen)
         if (IsAttachedToVisualTree())
         {
+            FadenWaechter.Marke zeigen = FadenWaechter.Abschnitt("Tafel zeigen");
             await tafel.GezeigtAsync(AtmenAsync);
+            zeigen.Dispose();
         }
         else
         {
@@ -839,6 +857,7 @@ public sealed partial class SpielSeite : Grid
         tafel.Opacity = 1;
         tafel.IsHitTestVisible = true;
         _gezeigt = Stopwatch.GetTimestamp();
+        BetretenAbschliessen(true);
         return sitzung.Spiel;
     }
 
@@ -942,6 +961,8 @@ public sealed partial class SpielSeite : Grid
         spiel.GehAnsage += GehAnsage;
         spiel.Geaendert += Beschriften;
         spiel.SzeneGeaendert += ListeBauen;
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 5): erste Wegsuche der Szene im Hintergrund statt beim ersten Antippen
+        spiel.WegsucheAnwaermen();
         // Patch A 1.22.1 (Sammelliste 478): mit dem Spiel kommt die Ebene, solange die Spielansichten sie nicht verdecken
         EbeneSetzen();
     }
@@ -955,6 +976,52 @@ public sealed partial class SpielSeite : Grid
             _eingesetzt = Stopwatch.GetTimestamp();
         }
     }
+
+    /// <summary>
+    /// Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 8): so lange nach dem ersten Stadt-Bild wartet die Zeile „Spiel betreten in
+    /// Teilen“ hoechstens auf das Ende von Einsetzen und Tafel; danach steht fuer das Fehlende ehrlich „?“ bzw. „nein“.
+    /// </summary>
+    public const double BetretenWartenMs = 15000;
+
+    private bool _betretenGeschrieben;
+
+    /// <summary>Die Zeile „Spiel betreten in Teilen“ steht im Kopf von spiel_bilder.log (Start-Test).</summary>
+    public bool BetretenGeschrieben => _betretenGeschrieben;
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 8): die Zeile „Spiel betreten in Teilen“ erst schreiben (und den Waechter erst
+    /// beenden), wenn nach dem ersten Stadt-Bild auch Einsetzen und Tafel fertig sind. Bis A 1.47.0 stand sie schon beim ersten
+    /// Stadt-Bild; kam das mitten im Einsetzen (Tab 12 Pro: Bild bei 3274 ms, Einsetzen ab 3253 ms), fehlten „bis“ und „Tafel
+    /// gezeigt“, und Stuecke nach dem Bild zaehlten nicht mit. Ohne Tafel (Probe ohne Spielstand) gilt das erste Stadt-Bild.
+    /// <paramref name="ende"/> = Aufruf am Ende des Ladens (Tafel gezeigt).
+    /// </summary>
+    private void BetretenAbschliessen(bool ende)
+    {
+        if (_betretenGeschrieben || ErstesBildMs is not { } bild)
+        {
+            return;
+        }
+        var fertig = !_mitTafel || _gezeigt != 0 || ende;
+        if (!fertig && Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds - bild < BetretenWartenMs)
+        {
+            return;
+        }
+        _betretenGeschrieben = true;
+        Flaeche.Startphase = false;
+        Waechter.Beenden();
+        // Sammelliste 491: Teilzeiten in den Kopf von spiel_bilder.log (nur Angabe, nichts anderes aendert sich)
+        var teile = Core.Diagnose.Messpunkte.BetretenTeile(BetretenZeitenJetzt());
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 10): dazu die Teilzeiten des Spielstand-Ladens (nur mit Spielstand)
+        if (_mitTafel && SpielStart.LadenTeile.Length > 0)
+        {
+            teile += "\n" + SpielStart.LadenTeile;
+        }
+        Flaeche.BetretenZeile = teile;
+        Flaeche.Zeiten.Kopf = Flaeche.Zeiten.Kopf.Length > 0 ? Flaeche.Zeiten.Kopf + "\n" + teile : teile;
+    }
+
+    /// <summary>Welle Ruckeln 2: die Seite laedt einen Spielstand mit Tafel (dann wartet die Betreten-Zeile auf sie).</summary>
+    private bool _mitTafel;
 
     /// <summary>Welle A 1.41.0 (Weisung P12-548 Punkt 1): die Teilzeiten von "Spiel betreten" in ms ab Seite gebaut.</summary>
     private Core.Diagnose.Messpunkte.BetretenZeiten BetretenZeitenJetzt()
@@ -977,6 +1044,7 @@ public sealed partial class SpielSeite : Grid
             ErstesBild = ErstesBildMs ?? Stopwatch.GetElapsedTime(_gebaut).TotalMilliseconds,
             GroesstesStueckMs = Waechter.GroesstesMs > 0 ? Waechter.GroesstesMs : null,
             GroesstesStueckAb = AbGebaut(Waechter.GroesstesAb),
+            GroesstesStueckIn = Waechter.GroesstesIn,
             Systemwerte = Systemwerte.Seit?.Invoke(_gebaut),
             Verlassen = AbGebaut(_betretenVerlassen),
         };
@@ -1412,6 +1480,9 @@ public sealed partial class SpielSeite : Grid
         {
             return;
         }
+        // neue Szene (Fest, Jahreszeit): auch ihre erste Wegsuche im Hintergrund
+        using var _ = FadenWaechter.Abschnitt("neue Szene: Ortsliste und Schilder");
+        spiel.WegsucheAnwaermen();
         OrtslisteBauen(spiel);
         SchilderBauen(spiel);
     }
@@ -1628,6 +1699,8 @@ public sealed partial class SpielSeite : Grid
     internal void GrafikAnwenden()
     {
         Flaeche.GrafikWerte = Core.Spiel.Probe.Grafikstufen.Aktuell(Programm.Zustand.Werte);
+        // Welle Ruckeln 2 (Punkt 6, Nico 1a): Stufe fuer die Aufloesung am Mac (nur Niedrig und Mittel in logischen Bildpunkten)
+        Flaeche.MacStufe = Core.Spiel.Probe.Grafikstufen.Lesen(Programm.Zustand.Werte) ?? Core.Spiel.Probe.Grafikstufe.Mittel;
         // Welle G1 A 1.43.0 (Nico 1a 2a): Anpassung an Waerme und Last nach dem Schalter in den Optionen (Vorgabe an)
         Flaeche.Anpassung.An = !StadtFlaeche.AnpassungGesperrt && Core.Spiel.Probe.Lastanpassung.Lesen(Programm.Zustand.Werte);
         StadtFlaeche.AnpassungImSpiel = Flaeche.Anpassung;
@@ -1729,6 +1802,7 @@ public sealed partial class SpielSeite : Grid
 
     internal void Beschriften()
     {
+        using var _ = FadenWaechter.Abschnitt("Beschriften");
         _teilBeginn = Stopwatch.GetTimestamp();
         var inv = CultureInfo.InvariantCulture;
         var teile = new List<string>();

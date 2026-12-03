@@ -533,8 +533,12 @@ public sealed partial class StadtFlaeche
     private string? ZusatzText()
     {
         var zahl = GlNetz.HochgeladenZahl - _hochZahlVorher;
-        return zahl <= 0 ? null : string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        var hoch = zahl <= 0 ? null : string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"hochgeladen {zahl} Netze, {(GlNetz.HochgeladenBytes - _hochBytesVorher) / 1024} KB");
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 1): welcher Schritt im Oberflaechen-Faden das Bild aufgehalten hat
+        var lang = FadenWaechter.LangeSeit(_endeVorherStempel);
+        var teile = new[] { hoch, SofortBauText(), lang }.Where(t => t is not null).ToList();
+        return teile.Count == 0 ? null : string.Join("; ", teile);
     }
 
     /// <summary>Wie viele Haeuser im letzten Bild halb durchsichtig waren (Start-Test, Fotos).</summary>

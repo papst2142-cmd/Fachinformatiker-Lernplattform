@@ -62,6 +62,7 @@ public sealed partial class SpielSeite
     /// <summary>Inhalt des Reiters Karte in <paramref name="liste"/> bauen.</summary>
     private void KarteFuellen(StadtSpiel spiel, StackPanel liste, IReadOnlyList<Questlog.Eintrag> offen, Action<string> hin, Action<string> mitBus)
     {
+        using var _ = FadenWaechter.Abschnitt("Karte");
         var aufgaben = offen.Where(e => !e.Erledigt && e.Ziel is not null).Select(e => e.Ziel!).ToHashSet(StringComparer.Ordinal);
         var karte = new StadtKarte(spiel.Szene, aufgaben);
         var bild = new StadtKarteBild { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -107,7 +108,7 @@ public sealed partial class SpielSeite
                 teil.Children.Add(Schrift.Text(KarteTexte.HierBistDu, "Klein", farbe: "Pinsel.muted"));
             }
             // wie die Ortsliste seit A 0.67.0 (Nico 5a): Zeiten und „Mit dem Bus“ nur, wenn der Bus schneller ist
-            if (spiel.Linie is not null && !spiel.Geht && spiel.BusLohnt(id) is { } l)
+            if (spiel.Linie is not null && !spiel.Geht && spiel.BusLohntVorab(id) is { } l)
             {
                 var zeit = Schrift.Text(string.Format(CultureInfo.InvariantCulture, SpielProbeTexte.BusZeiten, l.ZuFuss, l.Bus), "Klein");
                 zeit.TextWrapping = TextWrapping.Wrap;

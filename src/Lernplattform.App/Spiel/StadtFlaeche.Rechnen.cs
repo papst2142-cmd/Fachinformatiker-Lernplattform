@@ -179,6 +179,7 @@ public sealed partial class StadtFlaeche
                 : Tonplan.Stadt(tonSpiel.Szene, kamera.ZielX, kamera.ZielZ, TonVerkehr(), _verkehr?.Laeuft(jetzt, VerkehrNurNachBedienen) == true && (_gestalten is null || _uebergang is not null)));
         }
         var skalierung = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        _aufloesungHoechstens = AufloesungHoechstens(skalierung);
         l.Breite = (int)Math.Max(1, Bounds.Width * skalierung);
         l.Hoehe = (int)Math.Max(1, Bounds.Height * skalierung);
         var himmel = Himmel();

@@ -37,6 +37,23 @@ public sealed partial class StadtFlaeche
     /// <summary>Werte des laufenden Bilds (zu Beginn jedes Bilds aus <see cref="GrafikWerte"/> uebernommen).</summary>
     private Grafikwerte _gw = Grafikstufen.Mittel;
 
+    /// <summary>
+    /// Welle Ruckeln 2 (Punkt 6, Nico 1a): Stufe fuer die Grenze der Aufloesung am Mac (<see cref="Grafikstufen.MacHoechstens"/>);
+    /// null = keine Grenze (Werkzeug, Tests). Setzt die Spielseite mit der Grafikstufe.
+    /// </summary>
+    public Grafikstufe? MacStufe { get; set; }
+
+    /// <summary>Nur Tests: so tun, als liefe das Programm am Mac (je Ablauf).</summary>
+    public static bool MacFuerTests { get => MacTest.Value; set => MacTest.Value = value; }
+    private static readonly AsyncLocal<bool> MacTest = new();
+
+    /// <summary>Hoechste Aufloesung in Prozent fuer das naechste Bild (vorn gerechnet, 100 = keine Grenze).</summary>
+    private volatile int _aufloesungHoechstens = 100;
+
+    /// <summary>Hoechste Aufloesung in Prozent aus Stufe und Skalierung (vorn, Oberflaeche); Start-Test und Tests lesen sie.</summary>
+    public int AufloesungHoechstens(double skalierung) =>
+        MacStufe is { } stufe ? Grafikstufen.MacHoechstens(stufe, skalierung, OperatingSystem.IsMacOS() || MacFuerTests) : 100;
+
     /// <summary>Werte der Grafikstufe; ohne Angabe Mittel (Werkzeug, Tests). Wirkt ab dem naechsten Bild.</summary>
     public Grafikwerte GrafikWerte
     {
@@ -85,11 +102,35 @@ public sealed partial class StadtFlaeche
         {
             return;
         }
-        var bilder = _grafikWunsch.BilderHoechstens;
+        // Welle Ruckeln 2 (Weisung P12-585): der Takt, mit dem das letzte Bild gezeichnet wurde (mit Bremse der Anpassung, sonst
+        // zaehlte beim halben Takt jedes Bild als zu spaet)
+        var bilder = _gw.BilderHoechstens;
         var hz = Systemwerte.Bildwiederholrate > 0 ? Systemwerte.Bildwiederholrate : 60;
         var sollMs = 1000.0 / (bilder > 0 ? Math.Min(bilder, hz) : hz);
-        Anpassung.Bild(jetzt, abstandMs, sollMs);
+        // Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 2): Vorladen, Hochladen seit dem letzten Bild und das Einsetzen des
+        // Spielstands sind Laden, keine Last (das lange Bild kommt nach dem Bild, in dem geladen wurde)
+        var hoch = GlNetz.HochgeladenZahl;
+        var laden = _laedtVor || _ladenVorher || hoch != _hochBeiMeldung || Startphase;
+        _ladenVorher = _laedtVor;
+        _hochBeiMeldung = hoch;
+        Anpassung.Bild(jetzt, abstandMs, sollMs, laden);
+        while (_gpuFuerAnpassung.TryDequeue(out var gpu))
+        {
+            Anpassung.Gpu(jetzt, gpu, laden);
+        }
     }
+
+    /// <summary>Welle Ruckeln 2: GPU-Zeiten aus dem Zeichen-Strang fuer die Anpassung (die Oberflaeche holt sie ab).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentQueue<double> _gpuFuerAnpassung = new();
+
+    private long _hochBeiMeldung = -1;
+    private bool _ladenVorher;
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 2): die Spielseite setzt den Spielstand ein (vom Bau der Seite bis die Tafel steht);
+    /// so lange zaehlt kein Bild als Last.
+    /// </summary>
+    public bool Startphase { get; set; }
 
     /// <summary>Messung der Belastung (Mittel der letzten Sekunden; <see cref="Belastung.Letzte"/> fuer die Optionen-Karte).</summary>
     public Belastung Belastung { get; } = new();
@@ -243,7 +284,8 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private unsafe (int Breite, int Hoehe) GrafikBildBeginnen(GlInterface gl, int breite, int hoehe)
     {
-        var prozent = _gw.Aufloesung;
+        // Welle Ruckeln 2 (Punkt 6): am Mac bei Niedrig und Mittel hoechstens die logischen Bildpunkte
+        var prozent = Math.Min(_gw.Aufloesung, _aufloesungHoechstens);
         _bildFbAktiv = false;
         // Welle A 0.92.0 (Weisung P12-301 Punkt 5): in der Ich-Sicht liegt die nahe Ebene sehr nah; hat das Bild nur 16 Bit Tiefe
         // (Handy), zeichnet die Flaeche in den eigenen Bildspeicher mit 24 Bit (sonst flimmern ferne Flaechen)
@@ -423,6 +465,10 @@ public sealed partial class StadtFlaeche
             if (!gestoert)
             {
                 Belastung.GpuZeit(ns / 1_000_000.0);
+                if (Anpassung.An && _gpuFuerAnpassung.Count < 512)
+                {
+                    _gpuFuerAnpassung.Enqueue(ns / 1_000_000.0);
+                }
                 Zeiten.Nachtragen(_abfrageZeit[i], gpuMs: ns / 1_000_000.0, gpuWarteMs: warteMs);
             }
         }

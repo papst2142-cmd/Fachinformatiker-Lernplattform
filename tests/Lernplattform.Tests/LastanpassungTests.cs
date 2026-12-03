@@ -37,6 +37,161 @@ public sealed class LastanpassungTests
         Assert.Equal(Grafikstufen.Mittel.BilderHoechstens, a.Anwenden(Grafikstufen.Mittel).BilderHoechstens);
     }
 
+    /// <summary>
+    /// Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 2): Ablauf des Tab A9+ (90 Hz) beim Betreten: viele lange Bilder beim
+    /// Vorladen und Hochladen (bis 1028 ms). Als Ladebilder gemeldet schalten sie nicht um; Gegenprobe: dieselben Bilder ohne
+    /// Merker schalten wie in A 1.46.0 (5,6 s) auf 75 %. Danach echte Dauerlast wie am Mac ab 35 s schaltet weiter um.
+    /// </summary>
+    [Fact]
+    public void Laden_ZaehltNichtAlsLast_DauerlastDanachSchon()
+    {
+        const double takt90 = 1000.0 / 90;
+        double[] beimLaden = [30, 45, 548, 60, 1028, 97, 109, 176, 70, 40, 34, 33, 36, 45, 50, 28, 29, 31];
+        foreach (var gemeldet in new[] { true, false })
+        {
+            var a = new Lastanpassung();
+            var t = 4.0;
+            foreach (var ms in beimLaden)
+            {
+                t += ms / 1000;
+                a.Bild(t, ms, takt90, gemeldet);
+            }
+            Assert.Equal(!gemeldet, a.Last);
+            Assert.Equal(gemeldet ? beimLaden.Length : 0, a.LadenAusgenommen);
+            Assert.Equal(gemeldet ? 0 : beimLaden.Length, a.Takttreue.Bilder);
+        }
+        // Mac (60 Hz): nach dem Laden lange puenktlich, ab 35 s Dauerlast (je Bild 2 Takte): schaltet weiter um
+        var mac = new Lastanpassung();
+        var z = 0.0;
+        for (var i = 0; i < 30; i++)
+        {
+            z += 0.1;
+            mac.Bild(z, 500, Takt, true);
+        }
+        z = Bilder(mac, z, 1800, Takt);
+        Assert.False(mac.Last);
+        Bilder(mac, z, Lastanpassung.LastBilder, Takt * 2);
+        Assert.True(mac.Last);
+        Assert.Contains("(dazu 30 Bilder mit Laden, zählen nicht)", mac.Text(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Ablauf mit festem Takt: je Bild Abstand aus <paramref name="abstand"/>(i), GPU-Zeit aus <paramref name="gpu"/>(i) (NaN = keine).
+    /// Rueckgabe: Zeit danach.
+    /// </summary>
+    private static double Ablauf(Lastanpassung a, double ab, double sekunden, double taktMs, Func<int, double> abstand, Func<int, double> gpu)
+    {
+        var t = ab;
+        for (var i = 0; t < ab + sekunden; i++)
+        {
+            var ms = abstand(i);
+            t += ms / 1000;
+            var soll = a.HalberTakt ? 1000.0 / a.HalbBilder : taktMs;
+            a.Bild(t, ms, soll);
+            if (!double.IsNaN(gpu(i)))
+            {
+                a.Gpu(t, gpu(i));
+            }
+        }
+        return t;
+    }
+
+    /// <summary>
+    /// Welle Ruckeln 2 (Weisung P12-585, Nico 2a): Tab A9+ (90 Hz) aus dem Bericht: jedes 7. Bild zu spaet (14 %, nie 10 am Stueck),
+    /// GPU 95 % 10,5 ms bei 11,1 ms Takt. Die alte Regel schaltete nie; die neue nach dem ersten vollen Fenster auf 75 %.
+    /// </summary>
+    [Fact]
+    public void Fenster_A9Plus_SchaltetAuf75()
+    {
+        const double takt = 1000.0 / 90;
+        var a = new Lastanpassung();
+        Ablauf(a, 0, 3, takt, i => i % 7 == 0 ? takt * 2.5 : takt, _ => 9);
+        Assert.True(a.Last);
+        Assert.False(a.HalberTakt, string.Join("; ", a.Wechsel));
+        Assert.Contains("Bildern in 2 s zu spät): Auflösung 75 %", a.Text(), StringComparison.Ordinal);
+        // nur die GPU (kein Bild zu spaet): 95 % ueber 90 % des Takts schaltet ebenso
+        var g = new Lastanpassung();
+        Ablauf(g, 0, 3, takt, _ => takt, i => i % 10 == 0 ? 9.5 : 10.4);
+        Assert.True(g.Last);
+        Assert.Contains("GPU 95 % 10,4 ms".Replace(',', '.'), g.Text(), StringComparison.Ordinal);
+        // Gegenprobe: knapp unter der Grenze (jedes 12. Bild zu spaet, GPU genau 90 %) nicht
+        var grenze = new Lastanpassung();
+        Ablauf(grenze, 0, 10, takt, i => i % 12 == 0 ? takt * 2.5 : takt, _ => takt * Lastanpassung.GpuAnteil);
+        Assert.False(grenze.Last);
+    }
+
+    [Fact]
+    public void Fenster_Mac_NachFuenfSekundenHalberTakt_ZurueckInStufen()
+    {
+        // Mac (60 Hz): 35 % der Bilder zu spaet, GPU 95 % 18 ms bei 16,7 ms Takt, auch mit 75 % (GPU-Last bleibt)
+        var a = new Lastanpassung();
+        var t = Ablauf(a, 0, 2.5, Takt, i => i % 3 == 0 ? Takt * 2 : Takt, _ => 18);
+        Assert.True(a.Last);
+        Assert.False(a.HalberTakt);
+        // bis knapp nach dem Wechsel auf den halben Takt (danach zaehlen Bilder mit 2 Takten nicht mehr als zu spaet)
+        for (var n = 0; n < 1000 && !a.HalberTakt; n++)
+        {
+            t = Ablauf(a, t, 0.01, Takt, i => (n + i) % 3 == 0 ? Takt * 2 : Takt, _ => 18);
+        }
+        Assert.True(a.HalberTakt, string.Join("; ", a.Wechsel));
+        Assert.Equal(30, a.HalbBilder);
+        Assert.Equal(30, a.Anwenden(Grafikstufen.Mittel).BilderHoechstens);
+        Assert.Equal(75, a.Anwenden(Grafikstufen.Hoch).Aufloesung);
+        // mit halbem Takt ruhig (GPU 18 ms bei 33,3 ms): erst nach der Ruhezeit der volle Takt, die Aufloesung erst danach
+        t = Ablauf(a, t, Lastanpassung.RuheSekunden - 0.5, 1000.0 / 30, _ => 1000.0 / 30, _ => 18);
+        Assert.True(a.HalberTakt, string.Join("; ", a.Wechsel) + " t=" + t);
+        // die Bremse laesst wieder den vollen Takt zu (GPU nach dem Wechsel 8 ms)
+        t = Ablauf(a, t, 1, Takt, _ => Takt, _ => 8);
+        Assert.False(a.HalberTakt);
+        Assert.True(a.Last);
+        // voller Takt, ruhig (GPU 8 ms): nach der Ruhezeit wieder die Stufe
+        t = Ablauf(a, t, Lastanpassung.RuheSekunden + 1, Takt, _ => Takt, _ => 8);
+        Assert.False(a.Last, string.Join("; ", a.Wechsel) + " t=" + t);
+        Assert.Contains("Last geringer: wieder voller Takt", string.Join("; ", a.Wechsel), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Fenster_OhneLast_SchaltetNie()
+    {
+        // S24 (120 Hz, GPU 2 bis 4 ms, Abstand 95 % 9,4 ms) und PC (144 Hz, GPU 0,3 ms) laufen eine Minute: nie ein Wechsel
+        var s24 = new Lastanpassung();
+        Ablauf(s24, 0, 60, 1000.0 / 120, i => i % 50 == 0 ? 11.5 : 8.3, i => 2 + (i % 3));
+        Assert.Empty(s24.Wechsel);
+        var pc = new Lastanpassung();
+        Ablauf(pc, 0, 60, 1000.0 / 144, i => i % 100 == 0 ? 9.5 : 6.9, _ => 0.3);
+        Assert.Empty(pc.Wechsel);
+        // Tab 12 Pro ohne Zeitabfrage der GPU: nur der Anteil zu spaeter Bilder zaehlt (4 von 1190 je 10 s): nie
+        var tab = new Lastanpassung();
+        Ablauf(tab, 0, 60, 1000.0 / 120, i => i % 300 == 0 ? 25 : 8.3, _ => double.NaN);
+        Assert.Empty(tab.Wechsel);
+        // Ladebilder mit hoher GPU-Zeit zaehlen nicht (Gegenprobe Punkt 2)
+        var laden = new Lastanpassung();
+        for (var i = 0; i < 300; i++)
+        {
+            laden.Bild(i / 60.0, 40, Takt, true);
+            laden.Gpu(i / 60.0, 30, true);
+        }
+        Ablauf(laden, 5, 3, Takt, _ => Takt, _ => 5);
+        Assert.Empty(laden.Wechsel);
+    }
+
+    [Fact]
+    public void Laden_UnterbrichtDieReiheNicht()
+    {
+        // ein Ladebild mitten in der Reihe zu spaeter Bilder ist weder puenktlich noch zu spaet: die Reihe zaehlt weiter
+        var a = new Lastanpassung();
+        var t = Bilder(a, 0, Lastanpassung.LastBilder - 1, Takt * 2);
+        a.Bild(t + 0.01, Takt, Takt, true);
+        Bilder(a, t + 0.01, 1, Takt * 2);
+        Assert.True(a.Last);
+        // Gegenprobe: ein puenktliches Bild ohne Laden setzt sie zurueck
+        var b = new Lastanpassung();
+        t = Bilder(b, 0, Lastanpassung.LastBilder - 1, Takt * 2);
+        b.Bild(t + 0.01, Takt, Takt, false);
+        Bilder(b, t + 0.01, 1, Takt * 2);
+        Assert.False(b.Last);
+    }
+
     [Fact]
     public void Last_GrenzeEinhalbTakte()
     {

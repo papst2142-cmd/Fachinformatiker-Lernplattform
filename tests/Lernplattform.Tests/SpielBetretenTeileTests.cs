@@ -33,9 +33,20 @@ public class SpielBetretenTeileTests
     {
         Assert.Equal("Spiel betreten in Teilen (ms ab Seite gebaut): am Fenster 12, OpenGL-Start 40 bis 261 (Shader und Grundnetze 221), "
             + "Spielstand geladen 900, Tafel gebaut 930, Einsetzen 930 bis 970, Tafel gezeigt 990, erste Anordnung 1010, Vorladen 970 bis 1300, "
-            + "erstes Stadt-Bild 1320; groesstes Stueck im Oberflaechen-Faden 45 ms ab 950",
+            + "erstes Stadt-Bild 1320; groesstes Stueck im Oberflaechen-Faden 45 ms ab 950 (ohne Abschnitt)",
             Messpunkte.BetretenTeile(Voll));
         Assert.EndsWith("; ausgelassene Takte 3 seit 1320 ms", Messpunkte.BetretenTeile(Voll with { Systemwerte = "ausgelassene Takte 3 seit 1320 ms" }), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Zeile_NenntAbschnittDesGroesstenStuecks()
+    {
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 1/8): das groesste Stueck sagt, in welchem Schritt es lag (A9+: 1017 ms ohne Angabe)
+        Assert.EndsWith("groesstes Stueck im Oberflaechen-Faden 45 ms ab 950 (in Ortsliste)",
+            Messpunkte.BetretenTeile(Voll with { GroesstesStueckIn = "Ortsliste" }), StringComparison.Ordinal);
+        // ohne Stueck kein Zusatz (keine erfundene Angabe)
+        Assert.EndsWith("groesstes Stueck im Oberflaechen-Faden ? ms ab ?",
+            Messpunkte.BetretenTeile(Voll with { GroesstesStueckMs = null, GroesstesStueckAb = null, GroesstesStueckIn = "Ortsliste" }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -92,12 +103,23 @@ public class SpielBetretenTeileTests
     }
 
     [Fact]
-    public void Spielseite_SchreibtDieZeileBeimErstenStadtBild()
+    public void Spielseite_SchreibtDieZeileNachStadtBildUndTafel()
     {
-        var seite = Quelle("src", "Lernplattform.App", "Spiel", "SpielSeite.cs");
+        var seite = Quelle("src", "Lernplattform.App", "Spiel", "SpielSeite.cs").ReplaceLineEndings("\n");
         var messpunkt = seite.IndexOf("Punkt.SpielBetreten, ErstesBildMs.Value);", StringComparison.Ordinal);
+        // Welle Ruckeln 2 (Weisung P12-582 Punkt 8): nach dem Messpunkt wird nur versucht abzuschliessen; geschrieben wird die Zeile
+        // erst, wenn auch die Tafel steht (Tab 12 Pro: das erste Stadt-Bild kam mitten im Einsetzen, „bis ?“ und „Tafel gezeigt
+        // nein“). Gegenprobe: die Zeile steht nicht mehr direkt am Messpunkt
+        var abschliessen = seite.IndexOf("BetretenAbschliessen(false);", StringComparison.Ordinal);
+        Assert.True(messpunkt > 0 && abschliessen > messpunkt && abschliessen - messpunkt < 200, "Abschliessen direkt nach dem Messpunkt");
+        var methode = seite.IndexOf("private void BetretenAbschliessen(bool ende)", StringComparison.Ordinal);
         var teile = seite.IndexOf("Messpunkte.BetretenTeile(", StringComparison.Ordinal);
-        Assert.True(messpunkt > 0 && teile > messpunkt && teile - messpunkt < 600, "Teilzeiten direkt nach dem Messpunkt");
+        var warten = seite.IndexOf("var fertig = !_mitTafel || _gezeigt != 0 || ende;", StringComparison.Ordinal);
+        Assert.True(methode > 0 && warten > methode && teile > warten && teile - methode < 1500, "Zeile erst nach dem Warten auf die Tafel");
+        Assert.True(teile - messpunkt > 600, "Gegenprobe: Zeile nicht mehr direkt am Messpunkt");
+        var gezeigt = seite.IndexOf("_gezeigt = Stopwatch.GetTimestamp();\n        BetretenAbschliessen(true);", StringComparison.Ordinal);
+        Assert.True(gezeigt > 0, "am Ende des Ladens abschliessen");
+        Assert.Contains("public const double BetretenWartenMs = 15000;", seite, StringComparison.Ordinal);
         Assert.Contains("_spielDa = Stopwatch.GetTimestamp();", seite, StringComparison.Ordinal);
         // P12-548 Punkt 1: erst das Bild nach dem Spielstand und nicht das Himmel-Bild des Vorladens (Gegenprobe: die alte Bedingung
         // "if (ErstesBildMs is null)" allein zaehlte das Himmel-Bild, das an S24, PC und Mac vor dem Spielstand kam)
