@@ -33,7 +33,7 @@ public static partial class AutoMessung
     /// <summary>Teil nur fuer V5 (lokal: LERNPLATTFORM_MESSUNG_TEIL=v5).</summary>
     public const string TeilV5 = "v5";
 
-    /// <summary>S1: Speicher zurueck in Stadt 1 hoechstens so weit (Anteil) von vorher entfernt.</summary>
+    /// <summary>S1: Speicher zurueck in Stadt 1 hoechstens um diesen Anteil ueber vorher.</summary>
     private const double V5Spanne = 0.10;
 
     private static async Task<int> SpeicherV5Async(MainView ansicht)
@@ -143,11 +143,12 @@ public static partial class AutoMessung
             }
             foreach (var (s, i) in zurueck.Select((s, i) => (s, i)))
             {
-                // verwaltet und Grafikkarte: hoechstens 10 % weg von vorher; Arbeitsspeicher: hoechstens 10 % mehr (weniger ist gut)
+                // S1 „kein Wachsen“: je Speicherart hoechstens 10 % mehr als vorher; weniger ist kein Fund (an der Bahnhofs-Stelle
+                // liegen nach der Rueckfahrt weniger Kacheln auf der Grafikkarte als nach dem Gang dorthin), die Abweichung steht mit Vorzeichen da
                 var abw = vorher.Verwaltet == 0 ? 0 : (s.Verwaltet - vorher.Verwaltet) / (double)vorher.Verwaltet;
                 var abwGl = vorher.GlBytes == 0 ? 0 : (s.GlBytes - vorher.GlBytes) / (double)vorher.GlBytes;
                 var abwP = vorher.Prozess == 0 ? 0 : (s.Prozess - vorher.Prozess) / (double)vorher.Prozess;
-                Pruefe($"S1 Fahrt {i + 1} Speicher wie vorher", Math.Abs(abw) <= V5Spanne && Math.Abs(abwGl) <= V5Spanne && abwP <= V5Spanne,
+                Pruefe($"S1 Fahrt {i + 1} Speicher wie vorher", abw <= V5Spanne && abwGl <= V5Spanne && abwP <= V5Spanne,
                     string.Create(inv, $"verwaltet {s.Verwaltet / 1048576.0:0.0} MB (vorher {vorher.Verwaltet / 1048576.0:0.0}, {abw * 100:+0.0;-0.0} %), Grafikkarte {s.GlBytes / 1048576.0:0.0} MB (vorher {vorher.GlBytes / 1048576.0:0.0}, {abwGl * 100:+0.0;-0.0} %), Arbeitsspeicher {s.Prozess / 1048576} MB (vorher {vorher.Prozess / 1048576}, {abwP * 100:+0.0;-0.0} %), Grenze {V5Spanne * 100:0} %"));
             }
 
