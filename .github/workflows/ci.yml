@@ -793,6 +793,9 @@ jobs:
           python-version: "3.12"
       - name: Android-Workload
         run: dotnet workload install android
+      # Welle G5a (A 1.50.0): der Bau packt die Texturen fuers Handy mit astcenc (ASTC 6x6, werkzeuge/texturen/Texturen.targets)
+      - name: astcenc
+        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       - name: APK bauen
         id: apkbau
         if: env.CI_STUFE != 'werkzeug'

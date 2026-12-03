@@ -149,7 +149,10 @@ public sealed class SpielTageslichtTests
                 {
                     markiert++;
                     // ohne Marke eine gewoehnliche Farbe (am Tag wie vorher), nie zusaetzlich Schnee
-                    var ohne = f - new Vector3(Nachtlicht.Marke);
+                    // Welle G5a: Glas traegt zusaetzlich die Materialmarke Glas auf dem Gruenanteil (keine andere Marke)
+                    var (schicht, farbe) = Texturen.Lesen(f);
+                    Assert.True(schicht is -1 or Texturen.Glas, $"{haus.Id}: Marke {schicht}");
+                    var ohne = farbe - new Vector3(Nachtlicht.Marke);
                     Assert.True(ohne.X is >= 0f and <= 1f && ohne.Y is >= 0f and <= 1f && ohne.Z is >= 0f and <= 1f, $"{haus.Id}: {f}");
                 }
             }

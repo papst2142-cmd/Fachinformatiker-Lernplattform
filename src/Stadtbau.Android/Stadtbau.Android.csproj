@@ -36,6 +36,7 @@
     <Compile Include="..\Lernplattform.Android\Dichte.cs" Link="Dichte.cs" />
     <Compile Include="..\Lernplattform.Android\KonfigProbe.cs" Link="KonfigProbe.cs" />
     <Compile Include="..\Lernplattform.Android\GeraetZusatz.cs" Link="GeraetZusatz.cs" />
+    <Compile Include="..\Lernplattform.Android\HandyTexturen.cs" Link="HandyTexturen.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,4 +53,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Stadtbau.App\Stadtbau.App.csproj" />
   </ItemGroup>
+  <!-- Welle G5a (A 1.50.0): Texturen beim Bau packen und mitliefern -->
+  <PropertyGroup>
+    <TexturenGeraet>handy</TexturenGeraet>
+  </PropertyGroup>
+  <Import Project="../../werkzeuge/texturen/Texturen.targets" />
 </Project>

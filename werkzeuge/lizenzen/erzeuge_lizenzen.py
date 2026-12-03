@@ -259,6 +259,8 @@ def sammeln_android(assets, apk, aus):
                     karte.setdefault(datei, name)
     sdk = next((n for n in laufzeit if n.lower() == "microsoft.android.sdk.linux"), None)
     dateien, ohne = {}, ["Paket fehlt: " + n for n in fehlend]
+    # Welle G5a (A 1.50.0): Zusaetze mit eigenen Dateien in den Assets der APK (Texturen)
+    fremd = {d: z["id"] for z in zusaetze(bestand, "android-arm64") for d in z["dateien"]}
     with zipfile.ZipFile(apk) as z:
         namen = [n for n in z.namelist() if not n.endswith("/")]
     for pfad in sorted(namen):
@@ -267,6 +269,8 @@ def sammeln_android(assets, apk, aus):
             dateien[pfad] = "eigen"
         elif sdk and ANDROID_BAU.match(pfad):
             dateien[pfad] = sdk
+        elif pfad.startswith("assets/") and name in fremd:
+            dateien[pfad] = fremd[name]
         elif kotlin_paket(pfad, pakete):
             dateien[pfad] = kotlin_paket(pfad, pakete)
         elif pfad in pfade:

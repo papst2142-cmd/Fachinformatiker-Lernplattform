@@ -1,0 +1,92 @@
+Quelle: https://polyhaven.com/license (abgerufen 02.12.2026)
+
+Asset License All assets ( HDRIs , textures and 3D models ) on this site are the original work of Poly Haven staff, or artists who willingly and directly donate/sell their work to Poly Haven. Our assets are all licensed as CC0 , which is effectively Public Domain even in jurisdictions that do not support the Public Domain. Here's an excerpt from the CC0 FAQ page to clarify: Once the creator or a subsequent owner of a work applies CC0 to a work, the work is no longer his or hers in any meaningful sense under copyright law. Anyone can then use the work in any way and for any purpose, including commercial purposes [...] Think of CC0 as the "no rights reserved" option. CC0 is a useful tool for clarifying that you do not claim copyright in a work anywhere in the world. In other words: You can use our assets for any purpose , including commercial work. You do not need to give credit or attribution when using them (although it is appreciated). You can redistribute them , share them around, include them when sharing your own work, or even in a product you sell. More info: CC0 summary , CC0 wiki , CC0 FAQ .
+
+Lizenz: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Gepackt beim Bau von werkzeuge/texturen/Packer (2K/1K, verkleinert und neu kodiert) in texturen_pc.fltx, texturen_handy.fltx und texturen_klein.fltx. Quellbilder im Repo unter inhalte_csharp/texturen/quelle (2K, JPG neu gespeichert). Belege je Textur auch in Fi-Austausch bilder/A1.45.0_G5_Texturmuster/lizenz.
+
+Texturen von Poly Haven (https://polyhaven.com), abgerufen 02.12.2026:
+
+Beige Wall 001 (ph_beige_wall_001)
+  Seite: https://polyhaven.com/a/beige_wall_001
+  Urheber: Dimitrios Savva, Rico Cilliers
+  SHA-256 Original 2K Farbe: 222d4d2e7d5c425c97e5a66790852388cec7706714d773f769fba6bfe08cea4e
+  SHA-256 Original 2K Normal-Map (OpenGL): 7f5cbecd6766f44034f3b78b4addb1559e12bdd5a77501bd418a736609e7cedc
+
+Plastered Wall (ph_plastered_wall)
+  Seite: https://polyhaven.com/a/plastered_wall
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: c9f3235d6b28b249dd3c7e6346483f1f6ae11e62b4a81d0397936ff756dfcb1f
+  SHA-256 Original 2K Normal-Map (OpenGL): de20f536b1ec428c6de32267b317bbf538ecfa5c42398743f1b702a0f8434071
+
+Red Brick (ph_red_brick)
+  Seite: https://polyhaven.com/a/red_brick
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: a1ae5ba7e63026971ceaf68ebbcf8982d9c2dadde1c99996c49b8ac1160af995
+  SHA-256 Original 2K Normal-Map (OpenGL): dd2ce5b5c42f04f02fce555d53eae42503733a0a42e76ae9a18bfb9d0680da5b
+
+Red Brick 03 (ph_red_brick_03)
+  Seite: https://polyhaven.com/a/red_brick_03
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: c37ef11bb94a533d1c758c5c7d7199264e90f19b23946766c7c59aa189c11ff6
+  SHA-256 Original 2K Normal-Map (OpenGL): 3bcb8714c450369915a9608a9e5318433a5e5df932184519bdbfd993dec16a9f
+
+Concrete Wall 008 (ph_concrete_wall_008)
+  Seite: https://polyhaven.com/a/concrete_wall_008
+  Urheber: Dario Barresi, Charlotte Baglioni
+  SHA-256 Original 2K Farbe: a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846
+  SHA-256 Original 2K Normal-Map (OpenGL): 58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052
+
+Bitumen (ph_bitumen)
+  Seite: https://polyhaven.com/a/bitumen
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 709bf2bd8753197f90c0ea1fc3a735c1e06ffd7cb4aabdb9bd9401f9df607e31
+  SHA-256 Original 2K Normal-Map (OpenGL): 9b7c1c1f5d1b99eadc652b4b1553305cff3285f4621aab23de3dff7357b7ecb6
+
+Clean Asphalt (ph_clean_asphalt)
+  Seite: https://polyhaven.com/a/clean_asphalt
+  Urheber: Dimitrios Savva
+  SHA-256 Original 2K Farbe: 9d58f263b695c268e391aa39ea2f6b30ab9f36d279715cc78593a4d43368039c
+  SHA-256 Original 2K Normal-Map (OpenGL): ee6e217a75851a73ab0ce54501e787b63707e0cf8dfd7293989adf7d3e325162
+
+Laminate Floor 02 (ph_laminate_floor_02)
+  Seite: https://polyhaven.com/a/laminate_floor_02
+  Urheber: Dario Barresi, Charlotte Baglioni
+  SHA-256 Original 2K Farbe: 2a1e6519309b369f749f06aaf241ac67ea762c686b6a848c1a79331b18a30521
+  SHA-256 Original 2K Normal-Map (OpenGL): 49aa58c34c6770d209e63f9bdb4d16326f5dab24474cfeb18433e63fc54456de
+
+Floor Tiles 04 (ph_floor_tiles_04)
+  Seite: https://polyhaven.com/a/floor_tiles_04
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 600591dc78b9afdf72f0970f8fd451a84da54f9846cf808dd3c992db7f1e5986
+  SHA-256 Original 2K Normal-Map (OpenGL): 3ddf10a1b828ee854777ceefcb071f10e4c15182d10ae521d618e7c7a01be789
+
+Tiled Floor 001 (ph_tiled_floor_001)
+  Seite: https://polyhaven.com/a/tiled_floor_001
+  Urheber: Rob Tuytel, Dimitrios Savva
+  SHA-256 Original 2K Farbe: 7894d75e30480ec6770dfc00e2710c4c6acbb594922799f31712a4020698dee0
+  SHA-256 Original 2K Normal-Map (OpenGL): 08fa921e453a168765231e8a9b3487fc9b9ec6620375d1bdfb0fa94b0f8c0e1b
+
+Clay Roof Tiles 02 (ph_clay_roof_tiles_02)
+  Seite: https://polyhaven.com/a/clay_roof_tiles_02
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: 570e1878985993bf81433d785b4fa2d4ab9f6d32447706193089b11ff0851731
+  SHA-256 Original 2K Normal-Map (OpenGL): 762e2f18ba063fe3c587955be9f8a0a6e8e75cee4057e188970d1ec70a880194
+
+Clay Roof Tiles 03 (ph_clay_roof_tiles_03)
+  Seite: https://polyhaven.com/a/clay_roof_tiles_03
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: 9b9543b06de984f8b55a986978e7bd5ae40964ac3c0c592710381e1c3ce8bf12
+  SHA-256 Original 2K Normal-Map (OpenGL): e8d868b9a4fc98fc5b04bdcf13839990f42a15aaf8f251a172b1d3b6ea4a0abb
+
+Grey Roof Tiles 02 (ph_grey_roof_tiles_02)
+  Seite: https://polyhaven.com/a/grey_roof_tiles_02
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 6a95a3d95a8d8b96f02caf9639f5ceaa814d0faae96f351d1e594b4d4feeb6d7
+  SHA-256 Original 2K Normal-Map (OpenGL): 95136d3c44c314838f3b62961986b64cdacfb54b6646302b1dab671eaefa5cca
+
+Roof 09 (ph_roof_09)
+  Seite: https://polyhaven.com/a/roof_09
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 09c72186e2787dc4b77c21386eb2e2bf0349354af4747c6343c5aa344451601d
+  SHA-256 Original 2K Normal-Map (OpenGL): 5096bb0bf99f2b9bac9ad0b1939435b4b99178017e3d70fac15969133d0cc44d

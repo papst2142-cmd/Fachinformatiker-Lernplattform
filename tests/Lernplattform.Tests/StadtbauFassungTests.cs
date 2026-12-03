@@ -232,6 +232,9 @@ public sealed class StadtbauFassungTests
         // Welle A 1.22.0: die festen Werte gelten mit dem Zug im festen Netz wie bis A 1.21.1 (ohne ihn siehe
         // SzeneOhneZug_NurDasNetzDerStadtWirdKleiner)
         StadtSzene.ZugImFestnetzFuerTests = true;
+        // Welle G5a (A 1.50.0): die festen Werte gelten ohne Materialmarken (Gegenprobe); was die Marken aendern, prueft
+        // SzeneMitTexturen_NurMarkenAufDemGruenanteil
+        StadtSzene.TexturenAusFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
@@ -309,6 +312,7 @@ public sealed class StadtbauFassungTests
     {
         // Welle A 1.22.0: wie SzeneRechnerunabhaengig_FesterWert mit dem Zug im festen Netz
         StadtSzene.ZugImFestnetzFuerTests = true;
+        StadtSzene.TexturenAusFuerTests = true;
         try
         {
             SzeneFernAlt();

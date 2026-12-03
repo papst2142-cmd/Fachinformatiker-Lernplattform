@@ -12,6 +12,7 @@ alle Workflows, Lizenzliste, Unit-Tests zu Mac, Haenger, Update, Paketen, Releas
   src/Lernplattform.Core/Spiel/Ton/**, src/Lernplattform.Core/Update/**, src/Lernplattform.Core/Diagnose/**,
   src/Lernplattform.*/*.csproj und *.props (Projektaufbau, auch Grundlagen.props), werkzeuge/starttest/**, werkzeuge/pakete/**, werkzeuge/release/**,
   werkzeuge/lizenzen/**, werkzeuge/ci/**, .github/**, Directory.*, global.json, nuget.config,
+  werkzeuge/texturen/** und inhalte_csharp/texturen/** (Welle G5a: Texturen werden beim Bau in die Pakete gepackt),
   tests/Lernplattform.Tests/** mit Mac, Haenger, Update, Paket, Release, Vollbild oder Ton im Dateinamen.
 Jede solche Datei macht die Stufe sofort rot mit der Zeile "Mac-Teile noetig: <Datei>".
 
@@ -36,7 +37,8 @@ MAC_NOETIG = (
     re.compile(r"^src/Lernplattform\.Core/Update/"),
     re.compile(r"^src/Lernplattform\.Core/Diagnose/"),
     re.compile(r"^src/Lernplattform\.[^/]+/[^/]+\.(csproj|props)$"),
-    re.compile(r"^werkzeuge/(starttest|pakete|release|lizenzen|ci)/"),
+    re.compile(r"^werkzeuge/(starttest|pakete|release|lizenzen|ci|texturen)/"),
+    re.compile(r"^inhalte_csharp/texturen/"),
     re.compile(r"^\.github/"),
     re.compile(r"^Directory\.[^/]+$"),
     re.compile(r"^global\.json$"),
@@ -106,6 +108,8 @@ FAELLE = [
     ("Gegenprobe Pakete", ["werkzeuge/pakete/pkg_nur_benutzer.sh"], True),
     ("Gegenprobe Release-Werkzeug", ["werkzeuge/release/release.py"], True),
     ("Gegenprobe Lizenzliste", ["werkzeuge/lizenzen/bestandteile.json"], True),
+    ("Gegenprobe Texturen-Packer", ["werkzeuge/texturen/Texturen.targets"], True),
+    ("Gegenprobe Texturen-Quelle", ["inhalte_csharp/texturen/quelle/ph_bitumen_diff.jpg"], True),
     ("Gegenprobe CI-Werkzeug", ["werkzeuge/ci/ohne_mac.py"], True),
     ("Gegenprobe ci.yml", [".github/workflows/ci.yml"], True),
     ("Gegenprobe release.yml", [".github/workflows/release.yml"], True),

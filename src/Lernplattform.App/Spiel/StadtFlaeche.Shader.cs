@@ -76,10 +76,10 @@ public sealed partial class StadtFlaeche
                 vFarbe = aFarbe;
             }
             """;
-        const string pixel = """
+        var pixel = """
             in vec3 vFarbe;
             in vec3 vNormale;
-            in vec3 vWelt;
+            in highp vec3 vWelt;
             uniform float uHell;
             uniform float uDurch;
             uniform float uTag;
@@ -96,6 +96,12 @@ public sealed partial class StadtFlaeche
             uniform float uDunstR;
             uniform float uDunstG;
             uniform float uDunstB;
+            uniform mediump sampler2DArray uTexFarbe;
+            uniform mediump sampler2DArray uTexTiefe;
+            uniform float uTexAn;
+            uniform float uTiefeAn;
+            uniform highp float uMeter;
+            //KACHELN
             out vec4 fFarbe;
             void main() {
                 // halb durchsichtig ohne Mischen: jedes zweite Pixel faellt weg (Schachbrett)
@@ -103,10 +109,38 @@ public sealed partial class StadtFlaeche
                     discard;
                 }
                 vec3 licht = normalize(vec3(0.35, 0.85, 0.45));
-                float d = abs(dot(normalize(vNormale), licht));
+                vec3 nn = normalize(vNormale);
+                // Welle G5a: Materialmarke +16 * (Schicht + 1) auf Gruen (Texturen.Marke) zuerst abziehen, auch ohne Texturen
+                vec3 roh = vFarbe;
+                int mat = -1;
+                if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
+                if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
+                    // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
+                    vec3 an = abs(nn);
+                    highp vec2 uv = an.y > 0.7 ? vWelt.xz : (an.x > an.z ? vec2(vWelt.z, -vWelt.y) : vec2(vWelt.x, -vWelt.y));
+                    highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
+                    roh = texture(uTexFarbe, st).rgb + (roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0)));
+                    if (uTiefeAn > 0.5) {
+                        vec2 t2 = texture(uTexTiefe, st).rg * 2.0 - 1.0;
+                        vec3 tx = an.y > 0.7 ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
+                        vec3 ty = an.y > 0.7 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
+                        nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
+                    }
+                }
+                if (mat == 40) {
+                    // Glas: Toenung und Spiegelung des Himmels, nachts wie bisher (das Lampenlicht kommt weiter unten dazu)
+                    vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
+                    vec3 rr = reflect(-bl, nn);
+                    float fr = 0.25 + 0.55 * pow(1.0 - abs(dot(nn, bl)), 3.0);
+                    vec3 himmel = mix(vec3(0.62, 0.66, 0.70), vec3(0.78, 0.88, 0.98), clamp(rr.y * 0.5 + 0.5, 0.0, 1.0));
+                    vec3 marke = roh.r > 3.5 ? vec3(4.0) : vec3(0.0);
+                    vec3 glas = roh - marke;
+                    roh = mix(glas * vec3(0.80, 0.90, 0.95), himmel, fr * (1.0 - uNacht)) + marke;
+                }
+                float d = abs(dot(nn, licht));
                 // Phase 8 W9 (Nico 5b): Schnee traegt die Marke +2 (Jahreszeitfarben.SchneeMarke) und wird im dunklen
                 // Design nicht abgedunkelt
-                vec3 farbe = vFarbe;
+                vec3 farbe = roh;
                 float hell = uHell;
                 // Phase 8 W10 (Nico 3b): Marke +4 = leuchtet nachts (Fenster, Laternen; beim Netzbau gesetzt,
                 // Nachtlicht.Marke); am Tag sieht die Flaeche aus wie vorher
@@ -143,8 +177,15 @@ public sealed partial class StadtFlaeche
                 fFarbe = vec4(aus, 1.0);
             }
             """;
+        pixel = pixel.Replace("//KACHELN", KachelnQuelle, StringComparison.Ordinal);
         return (Kopf(es, v, ecke: true) + ecke, Kopf(es, v, ecke: false) + pixel);
     }
+
+    /// <summary>Welle G5a: Kachelgroessen aller Texturen als feste Tabelle im Shader (Meter je Kachel, Reihenfolge = Schicht).</summary>
+    internal static readonly string KachelnQuelle = "const int uSchichten = " + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
+        + "const float uKachel[" + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "] = float["
+        + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]("
+        + string.Join(", ", Texturen.Alle.Select(t => t.KachelMeter.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))) + ");";
 
     private static int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
     {

@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Welle G5a (A 1.50.0): packt die Texturen beim Bau (Werkzeug werkzeuge/texturen/Packer) und legt sie neben das Programm.
+    TexturenGeraet = pc (Desktop: BC1/BC5 2K) oder handy (Android: ASTC 6x6 1K und Rueckfall 512 ungepackt).
+    Gepackt wird nur, wenn sich eine Quelle oder die Liste (Texturen.cs) geaendert hat (Inputs/Outputs).
+  -->
+  <PropertyGroup>
+    <TexturenWurzel>$(MSBuildThisFileDirectory)..\..\</TexturenWurzel>
+    <TexturenQuelle>$(TexturenWurzel)inhalte_csharp\texturen\quelle</TexturenQuelle>
+    <TexturenPacker>$(MSBuildThisFileDirectory)Packer\Packer.csproj</TexturenPacker>
+    <TexturenPackerDll>$(MSBuildThisFileDirectory)Packer\bin\Release\net10.0\Packer.dll</TexturenPackerDll>
+    <TexturenAus>$(MSBuildThisFileDirectory)..\..\artifacts\texturen\</TexturenAus>
+    <TexturenAstcenc Condition="'$(TexturenAstcenc)' == ''">astcenc</TexturenAstcenc>
+    <!-- gepackte Texturen ungepackt in der APK ablegen (schneller lesen, ASTC laesst sich kaum weiter packen) -->
+    <AndroidStoreUncompressedFileExtensions Condition="'$(TexturenGeraet)' == 'handy'">$(AndroidStoreUncompressedFileExtensions);.fltx</AndroidStoreUncompressedFileExtensions>
+  </PropertyGroup>
+  <ItemGroup>
+    <TexturQuelle Include="$(TexturenQuelle)\*.jpg" />
+    <TexturQuelle Include="$(TexturenWurzel)src\Lernplattform.Engine\Spiel\Probe\Texturen.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TexturenGeraet)' == 'pc'">
+    <None Include="$(TexturenAus)texturen_pc.fltx" Link="texturen\texturen_pc.fltx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TexturenGeraet)' == 'handy'">
+    <AndroidAsset Include="$(TexturenAus)texturen_handy.fltx" Link="texturen\texturen_handy.fltx" Visible="false" />
+    <AndroidAsset Include="$(TexturenAus)texturen_klein.fltx" Link="texturen\texturen_klein.fltx" Visible="false" />
+  </ItemGroup>
+  <Target Name="TexturenPackerBauen" Condition="'$(TexturenGeraet)' != ''">
+    <MSBuild Projects="$(TexturenPacker)" Targets="Restore;Build" Properties="Configuration=Release;RuntimeIdentifier=;TargetFramework=net10.0" />
+  </Target>
+  <Target Name="TexturenPC" BeforeTargets="BeforeBuild" DependsOnTargets="TexturenPackerBauen" Condition="'$(TexturenGeraet)' == 'pc'"
+          Inputs="@(TexturQuelle)" Outputs="$(TexturenAus)texturen_pc.fltx">
+    <MakeDir Directories="$(TexturenAus)" />
+    <Exec Command="dotnet &quot;$(TexturenPackerDll)&quot; pc &quot;$(TexturenQuelle)&quot; &quot;$(TexturenAus)texturen_pc.fltx&quot;" StandardOutputImportance="low" />
+  </Target>
+  <Target Name="TexturenHandy" BeforeTargets="BeforeBuild" DependsOnTargets="TexturenPackerBauen" Condition="'$(TexturenGeraet)' == 'handy'"
+          Inputs="@(TexturQuelle)" Outputs="$(TexturenAus)texturen_handy.fltx;$(TexturenAus)texturen_klein.fltx">
+    <MakeDir Directories="$(TexturenAus)" />
+    <Exec Command="dotnet &quot;$(TexturenPackerDll)&quot; handy &quot;$(TexturenQuelle)&quot; &quot;$(TexturenAus)texturen_handy.fltx&quot; &quot;$(TexturenAstcenc)&quot;" StandardOutputImportance="low" />
+    <Exec Command="dotnet &quot;$(TexturenPackerDll)&quot; klein &quot;$(TexturenQuelle)&quot; &quot;$(TexturenAus)texturen_klein.fltx&quot;" StandardOutputImportance="low" />
+  </Target>
+</Project>

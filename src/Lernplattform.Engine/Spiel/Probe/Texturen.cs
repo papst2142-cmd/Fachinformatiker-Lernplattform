@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Lernplattform.Core.Spiel.Probe;
 
@@ -48,6 +50,16 @@ public static class Texturen
         new("ph_grey_roof_tiles_02", "ziegel", 2.0f, "Poly Haven"),
         new("ph_roof_09", "ziegel", 2.0f, "Poly Haven"),
     ];
+
+    /// <summary>
+    /// Farbfaktor beim Packen (Entwurf P12-363 und Nico 1c P12-591): Tiles107 dunkler (0,62); die Wiese Grass004 auf die
+    /// Helligkeit von heute (Mittelwert des Bilds wie der Boden #9CC48A heute, Faktor 1,80, Struktur bleibt).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, Vector3> Faktoren = new Dictionary<string, Vector3>
+    {
+        ["acg_Tiles107"] = new(0.62f),
+        ["acg_Grass004"] = new(1.8036f),
+    };
 
     /// <summary>Marke Glas (kein Bild, Spiegelung und Toenung im Shader).</summary>
     public const int Glas = 40;
@@ -127,6 +139,9 @@ public static class Texturen
             _ => -1,
         };
     }
+
+    /// <summary>SHA-256 der Kennungen (eine je Zeile); Packer und Programm vergleichen damit die Datei mit der Liste.</summary>
+    public static byte[] ListenPruefsumme() => SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Alle.Select(t => t.Kennung))));
 
     /// <summary>Feste Zahl aus einem Namen (FNV-1a), damit dasselbe Haus immer dieselbe Textur bekommt.</summary>
     public static uint NamensZahl(string s)
