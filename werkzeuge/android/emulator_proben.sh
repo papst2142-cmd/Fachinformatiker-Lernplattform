@@ -5,7 +5,8 @@
 # Welle A 0.98.0 (Weisung P12-315, Sammelliste 391): nach der Update-Probe der Lernplattform die Touch-Probe der Sticks mit
 # der dort installierten Probe-APK n+2 (werkzeuge/android/touch_probe.sh); ihr Ergebnis steht am Ende von emulator_probe_update.txt.
 # Seit A 0.99.0 Pflicht: rot macht den Job rot. Seit A 1.3.1 danach die Konfig-Probe (werkzeuge/android/konfig_probe.sh, Sammelliste 426),
-# seit A 1.3.2 / S 0.61.1 mit Skalierung je Schritt und auch fuer das Werkzeug (Sammelliste 434/435).
+# seit A 1.3.2 / S 0.61.1 mit Skalierung je Schritt und auch fuer das Werkzeug (Sammelliste 434/435). Seit A 1.49.0 danach die
+# Vulkan-Probe (werkzeuge/android/vulkan_probe.sh, nur Messung).
 # Aufruf: emulator_proben.sh <ergebnis lernplattform-bau> <ergebnis werkzeug-bau> (je "success" oder anderes)
 set -u
 rc=0
@@ -18,6 +19,8 @@ if [ "${1:-}" = success ]; then
   # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 426): Konfig-Probe (Dichte und Groesse aendern, keine neue Activity)
   bash werkzeuge/android/konfig_probe.sh emulator_probe_update.txt \
     || { echo "FEHLER: Konfig-Probe rot, Einzelheiten in emulator_probe_update.txt" | tee -a emulator_probe_update.txt; rc=1; }
+  # Welle Grafik G4a (A 1.49.0): Vulkan-Probe im Emulator, nur Messung (nie rot), Zeilen am Ende von emulator_probe_update.txt
+  bash werkzeuge/android/vulkan_probe.sh emulator_probe_update.txt
 fi
 if [ "${2:-}" = success ]; then
   adb uninstall io.github.papst2142cmd.lernplattform > /dev/null 2>&1 || true

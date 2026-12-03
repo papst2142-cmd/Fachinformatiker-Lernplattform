@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.49.0
+Die Spielfigur geht an Zebrastreifen und Ampeln ohne Haken, und das Programm prüft einmal still, ob das Gerät die Grafik-Schnittstelle Vulkan kann.
+
+- Am Zebrastreifen und an der Ampel lief die Figur oft erst ein Stück am Bordstein vorbei und dann zurück zum Übergang. Jetzt nimmt sie den direkten Weg zum Bordstein, wo der Gehweg dafür frei ist. Über die Straße geht sie wie bisher genau in der Mitte des Übergangs und quer zur Fahrbahn; die Fahrbahn betritt sie nie.
+- Nach einem Update misst das Programm einmal kurz im Hintergrund, ob das Gerät Vulkan beherrscht und wie schnell es damit zeichnet. Dabei erscheint nichts auf dem Bildschirm; am PC läuft die Messung in einem eigenen kleinen Vorgang, damit das Programm auch bei einem Fehler im Grafiktreiber weiterläuft. Das Ergebnis steht im Problembericht und hilft bei der Entscheidung, ob das Spiel später mit Vulkan schneller zeichnen soll.
+- Weil der Weg dadurch etwas kürzer wird, braucht die Figur, wenn sie draußen frei unterwegs ist (nach einem Tipp in die Stadt oder von dort zu einem Ort), manchmal einen Schritt weniger und damit etwas weniger Spielzeit. Steht sie an einem Ort und geht über die Ortsliste zu einem anderen, dauert der Weg genau so lange wie bisher.
+- Das Bild der Stadt und die Bedienung bleiben gleich. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.48.0
 Das Spiel läuft gleichmäßiger, wenn ein Gerät an seine Grenze kommt, und einige Tipps antworten schneller.
 

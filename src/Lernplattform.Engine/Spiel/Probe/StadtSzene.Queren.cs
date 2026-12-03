@@ -228,6 +228,7 @@ public sealed partial class StadtSzene
         punkte.AddRange(weg.Select(p => new Vector2((float)p.X, (float)p.Y)));
         var neu = new List<(double X, double Y)>(weg.Count + 4);
         var halb = (StrassenBreite / 2) + QuerRand;
+        var bordstein = new HashSet<int>();
         var i = 0;
         while (i + 1 < punkte.Count)
         {
@@ -250,22 +251,94 @@ public sealed partial class StadtSzene
             if (reinDraussen)
             {
                 var a = q.Mitte + (q.Quer * (MathF.Sign(rein) * halb));
+                bordstein.Add(neu.Count);
                 neu.Add((a.X, a.Y));
             }
             if (rausDraussen && (!reinDraussen || MathF.Sign(rein) != MathF.Sign(raus)))
             {
                 var b = q.Mitte + (q.Quer * (MathF.Sign(raus) * halb));
+                bordstein.Add(neu.Count);
                 neu.Add((b.X, b.Y));
             }
             else if (reinDraussen && rausDraussen)
             {
                 // nur an den Uebergang heran und auf derselben Seite zurueck: nicht auf die Fahrbahn
                 neu.RemoveAt(neu.Count - 1);
+                bordstein.Remove(neu.Count);
             }
             neu.Add((punkte[k].X, punkte[k].Y));
             i = k;
         }
-        return neu;
+        return HakenAus.Value ? neu : HakenWeg(start, neu, bordstein);
+    }
+
+    /// <summary>Gegenprobe Patch A 1.49.0: Wege ohne das Glaetten der spitzen Ecken am Bordstein (wie bis A 1.48.0).</summary>
+    public static bool HakenAusFuerTests { get => HakenAus.Value; set => HakenAus.Value = value; }
+
+    private static readonly AsyncLocal<bool> HakenAus = new();
+
+    /// <summary>
+    /// Patch A 1.49.0 (Nico, Bild-OK Weisung P12-587 Frage 1a): an einem Bordstein-Punkt eines Uebergangs machte der Weg oft einen
+    /// Haken (spitze Ecke: erst am Bordstein vorbei, dann zurueck). Ist die Ecke spitz, faellt der naechste Punkt auf der
+    /// Gehweg-Seite weg, wenn die Strecke ohne ihn frei ist und die Ecke dann nicht mehr spitz ist. Nie faellt ein Bordstein-Punkt,
+    /// der Start oder das Ziel weg: die Querung bleibt genau ueber die Mitte, quer zur Strasse (Regel 342).
+    /// </summary>
+    private List<(double X, double Y)> HakenWeg((double X, double Y) start, List<(double X, double Y)> neu, HashSet<int> bordstein)
+    {
+        if (bordstein.Count == 0)
+        {
+            return neu;
+        }
+        // Liste mit Start vorn: Bordstein-Punkt e in neu steht hier an e + 1
+        var p = new List<(double X, double Y)>(neu.Count + 1) { start };
+        p.AddRange(neu);
+        var ende = new HashSet<int>(bordstein.Select(e => e + 1));
+        static double Dot((double X, double Y) a, (double X, double Y) b, (double X, double Y) c) =>
+            ((b.X - a.X) * (c.X - b.X)) + ((b.Y - a.Y) * (c.Y - b.Y));
+        var geaendert = true;
+        var runden = 0;
+        while (geaendert && runden++ < 64)
+        {
+            geaendert = false;
+            foreach (var e in ende.Order().ToList())
+            {
+                if (e <= 0 || e >= p.Count - 1 || Dot(p[e - 1], p[e], p[e + 1]) >= 0)
+                {
+                    continue;
+                }
+                foreach (var n in new[] { e + 1, e - 1 })
+                {
+                    var weiter = n > e ? n + 1 : n - 1;
+                    if (ende.Contains(n) || n <= 0 || n >= p.Count - 1 || weiter < 0 || weiter >= p.Count)
+                    {
+                        continue;
+                    }
+                    var (dx, dy) = (p[weiter].X - p[e].X, p[weiter].Y - p[e].Y);
+                    var lang = Math.Sqrt((dx * dx) + (dy * dy));
+                    if (lang < 0.2)
+                    {
+                        continue;
+                    }
+                    // die Strecke beginnt 0,15 neben dem Bordstein-Punkt (der Punkt selbst liegt dicht an der Fahrbahn)
+                    var von = (p[e].X + (dx / lang * 0.15), p[e].Y + (dy / lang * 0.15));
+                    var neuDot = n > e ? Dot(p[e - 1], p[e], p[weiter]) : Dot(p[weiter], p[e], p[e + 1]);
+                    if (neuDot < 0 || !Laufraster.StreckeFrei(von, p[weiter]))
+                    {
+                        continue;
+                    }
+                    p.RemoveAt(n);
+                    ende = new HashSet<int>(ende.Select(x => x > n ? x - 1 : x));
+                    geaendert = true;
+                    break;
+                }
+                if (geaendert)
+                {
+                    break;
+                }
+            }
+        }
+        p.RemoveAt(0);
+        return p;
     }
 
     /// <summary>Der Uebergang, dessen Fahrbahn die Strecke betritt (null = keiner).</summary>
