@@ -907,6 +907,10 @@ def selbsttest():
     rot |= hilfsjob_zaehlt_nicht(".github/workflows/stadtbau_release.yml")
     rot |= hilfsjob_gegenprobe()
     rot |= urteil_github.selbsttest()
+    # Weisung P12-574: Mac-Job ohne Rechner nach 11 Minuten abbrechen (Warte-Befehl von CC, werkzeuge/ci/mac_wartezeit.py)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
+    import mac_wartezeit  # noqa: E402
+    rot |= mac_wartezeit.selbsttest()
     # Weisung P12-324 (Nico 1a 2a 3a 4c): Zeitlimits aus werkzeuge/ci/zeitlimits.json gleich ci.yml, Vorschlagsregel und
     # Reserve-Tabelle (je mit Gegenproben); beide aendern kein Urteil
     # Welle „Ablauf stabil“ C (P12-338/P12-340): tor_gleich.py beweist vor dem Merge „ein Lauf reicht“ (Baum gleich, 18/18)

@@ -182,6 +182,7 @@ public sealed partial class StadtFlaeche
         _haeuser.Clear();
         _haeuserFern.Clear();
         _hausKugel.Clear();
+        _hausHuelle.Clear();
         _paket.Clear();
         _gruen = null;
         var lader = new Nachlader(spiel.Szene, _gw.Gruen(SpielKamera.AbstandMax));
@@ -209,6 +210,7 @@ public sealed partial class StadtFlaeche
         {
             _haeuser[haus] = GlNetz.Laden(gl, netz);
             _hausKugel[haus] = netz.Kugel();
+            HuelleSetzen(haus, Huelle.Fuer(netz));
             haeuser.Add(haus);
         }
         _kachelGl[p.Kachel] = (fest, haeuser);
@@ -233,6 +235,7 @@ public sealed partial class StadtFlaeche
                 netz.Freigeben(gl);
             }
             _hausKugel.Remove(haus);
+            _hausHuelle.Remove(haus);
         }
     }
 

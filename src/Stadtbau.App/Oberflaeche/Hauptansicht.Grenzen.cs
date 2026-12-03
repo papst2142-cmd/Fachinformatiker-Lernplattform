@@ -419,6 +419,36 @@ public sealed partial class Hauptansicht
         return (bilder, abweichungen);
     }
 
+    /// <summary>
+    /// Welle S 0.75.0 (Weisung P12-578, G3a): Verdeckung in der 3D-Ansicht des Werkzeugs (Szene der Grenzen, Stufe Mittel) wie im
+    /// Spiel: Bild mit und ohne Verdeckung gleich, Zaehlung mit Verdeckung = gezeichnet, Gegenprobe, Rechenzeit. null = ohne
+    /// OpenGL oder grosse Karte (dort zaehlt die Pruefung mit Nachladen).
+    /// </summary>
+    internal async Task<List<string>?> VerdeckungVergleichenAsync()
+    {
+        if (_projekt is null || !_drei)
+        {
+            return null;
+        }
+        var vorher = _einstellung;
+        EinstellungSetzen(Ansicht3D.Einstellung.Grenzen);
+        await DreiFertig;
+        try
+        {
+            if (!Drei.GlBereit || !Drei.InstancingDa || Drei.AktuelleKamera is null || Drei.Spiel is not { } spiel
+                || GrenzenLive.MitNachladenFuer(spiel.Szene.Breite, spiel.Szene.Tiefe))
+            {
+                return null;
+            }
+            return await AutoMessung.VerdeckungPruefenAsync(Drei, spiel, Grafikstufen.Mittel, "Werkzeug: Verdeckung", ich: false, nacht: true,
+                gegenprobe: true, zeiten: true, je: AutoMessung.VerdeckungBlickeMittel);
+        }
+        finally
+        {
+            EinstellungSetzen(vorher);
+        }
+    }
+
     /// <summary>Start-Test: eine Taste wie vom Fenster (ohne Fokus in einem Textfeld).</summary>
     internal void TasteFuerTests(Avalonia.Input.Key taste) =>
         TasteGedrueckt(this, new Avalonia.Input.KeyEventArgs { Key = taste, KeyModifiers = Avalonia.Input.KeyModifiers.None, RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent });

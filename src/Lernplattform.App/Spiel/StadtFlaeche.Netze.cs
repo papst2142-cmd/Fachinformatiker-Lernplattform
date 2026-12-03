@@ -468,7 +468,12 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private unsafe void ZeichnenFestImBild(GlInterface gl, GlNetz netz, Matrix4x4 sichtProj)
     {
-        Netz.Laeufe(netz.Zellen, netz.Anzahl, sichtProj, OhneSparenFuerTests, _laeufe);
+        // Welle Grafik G3a: verdeckte Zellen an den Enden der Laeufe fallen weg (nie mehr Aufrufe)
+        var (wegDreiecke, wegAufrufe) = Netz.LaeufeVerdeckt(netz.Zellen, netz.Anzahl, new Sichtkegel(sichtProj), OhneSparenFuerTests, _zeichenTiefe, _laeufe);
+        if (wegDreiecke > 0 || wegAufrufe > 0)
+        {
+            VerdecktZaehlen(wegDreiecke, wegAufrufe);
+        }
         if (_laeufe.Count == 0)
         {
             return;

@@ -64,6 +64,39 @@ public sealed class InstanzSatz
         }
         return n;
     }
+
+    /// <summary>
+    /// Welle Grafik G3a (Weisung P12-578): wie <see cref="ImBild(in Sichtkegel, Matrix4x4[], bool)"/>, dazu faellt jedes Stueck weg,
+    /// das im Tiefenbild <paramref name="tiefe"/> sicher verdeckt ist (<paramref name="verdeckt"/> = so viele). Reihenfolge der
+    /// uebrigen wie ohne Verdeckung; <paramref name="tiefe"/> = null oder <paramref name="alle"/>: genau wie ohne.
+    /// </summary>
+    public int ImBild(in Sichtkegel kegel, Matrix4x4[]? ziel, Tiefenbild? tiefe, out int verdeckt, bool alle = false)
+    {
+        verdeckt = 0;
+        if (tiefe is null || alle)
+        {
+            return ImBild(kegel, ziel, alle);
+        }
+        var n = 0;
+        for (var i = 0; i < Lagen.Length; i++)
+        {
+            if (!kegel.Enthaelt(Kugeln[i].Mitte, Kugeln[i].Halb))
+            {
+                continue;
+            }
+            if (tiefe.Verdeckt(Kugeln[i].Mitte, Kugeln[i].Halb))
+            {
+                verdeckt++;
+                continue;
+            }
+            if (ziel is not null)
+            {
+                ziel[n] = Lagen[i];
+            }
+            n++;
+        }
+        return n;
+    }
 }
 
 /// <summary>Welle D2: welche Stuecke der Stadt mit Instancing gezeichnet werden (die Netze der Stadt bauen sie dann nicht ein).</summary>

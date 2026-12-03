@@ -80,6 +80,18 @@ public static partial class StadtbauMessung
         {
             Messwerte.Notiere("Grenzen live: Zaehlung nicht mit dem Bild verglichen (kein OpenGL oder kein Instancing auf diesem Rechner)");
         }
+        // Welle S 0.75.0 (Weisung P12-578, G3a): Verdeckung im Werkzeug (Bild gleich, Zaehlung, Gegenprobe, Rechenzeit)
+        if (await a.VerdeckungVergleichenAsync() is { } verdeckung)
+        {
+            foreach (var z in verdeckung)
+            {
+                Fund(z);
+            }
+        }
+        else
+        {
+            Messwerte.Notiere("Werkzeug: Verdeckung nicht verglichen (kein OpenGL oder kein Instancing auf diesem Rechner)");
+        }
         // Gegenprobe der Zaehlung: ohne Sichtkegel liegt die teuerste Nahansicht hoeher
         GrenzenLive.OhneSparenFuerTests = true;
         try
