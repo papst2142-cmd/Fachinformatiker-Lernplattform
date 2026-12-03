@@ -45,7 +45,11 @@ public sealed partial class StadtFlaeche
     {
         lock (TexturenSperre)
         {
-            _texturenLesen ??= Task.Run(() => TexturenLesen(0));
+            // ohne Grafikkarte (einmal erkannt) nicht bei jedem Oeffnen des Spiels die Datei neu lesen
+            if (!_ohneKarteErkannt)
+            {
+                _texturenLesen ??= Task.Run(() => TexturenLesen(0));
+            }
         }
     }
 
@@ -124,7 +128,19 @@ public sealed partial class StadtFlaeche
     private unsafe void TexturenBinden(GlInterface gl, bool draussen)
     {
         var aktiv = (delegate* unmanaged[Stdcall]<int, void>)GlFunktion(gl, "glActiveTexture");
-        if (!_texturenDa && _texInArbeit is null && _texturenLesen is { IsCompletedSuccessfully: true } aufgabe && aufgabe.Result is { } datei
+        if (!_texOhneKarte && !_texturenDa && !Grafikstufen.TexturenErlaubt(GlRenderer, out var grund))
+        {
+            // A 1.50.0 (Nico, Option 0): ohne Grafikkarte zeichnet der Prozessor jedes Texturbild selbst (llvmpipe rund 45 %
+            // langsamer); dann bleiben die Farben wie bis A 1.49.0, die gelesene Datei wird frei
+            _texOhneKarte = true;
+            TexturenZeile = grund;
+            lock (TexturenSperre)
+            {
+                _ohneKarteErkannt = true;
+                _texturenLesen = null;
+            }
+        }
+        if (!_texOhneKarte && !_texturenDa && _texInArbeit is null && _texturenLesen is { IsCompletedSuccessfully: true } aufgabe && aufgabe.Result is { } datei
             && _texVersuchtDatei != Array.IndexOf(TexturenDateien, datei.Name))
         {
             _texVersuchtDatei = Array.IndexOf(TexturenDateien, datei.Name);
@@ -201,10 +217,15 @@ public sealed partial class StadtFlaeche
     /// Welle G5a: solange die Texturen gelesen oder schichtweise hochgeladen werden, zeichnet die Flaeche weiter (auch wenn die
     /// Szene sonst ruht), damit das Hochladen nicht bis zur naechsten Bewegung stehen bleibt.
     /// </summary>
-    private bool TexturenWarten => _texInArbeit is not null || (!_texturenDa && _texturenLesen is { } t
-        && (!t.IsCompleted || (t.IsCompletedSuccessfully && t.Result is { } d && _texVersuchtDatei != Array.IndexOf(TexturenDateien, d.Name))));
+    private bool TexturenWarten => !_texOhneKarte && (_texInArbeit is not null || (!_texturenDa && _texturenLesen is { } t
+        && (!t.IsCompleted || (t.IsCompletedSuccessfully && t.Result is { } d && _texVersuchtDatei != Array.IndexOf(TexturenDateien, d.Name)))));
 
     private TexturDatei? _texInArbeit;
+
+    /// <summary>True, wenn diese Flaeche ohne Grafikkarte zeichnet und darum keine Texturen nimmt.</summary>
+    private bool _texOhneKarte;
+    private static bool _ohneKarteErkannt;
+
     private int _texSchicht;
     private double _texHochMs, _texHochMax;
 

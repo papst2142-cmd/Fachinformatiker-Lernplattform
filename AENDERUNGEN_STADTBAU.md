@@ -9,6 +9,7 @@ Häuser und Räume bekommen echte Oberflächen wie im Spiel der Lernplattform, u
 
 - Für jedes Haus lässt sich der Wand eine Oberfläche zuweisen (zum Beispiel Putz oder Backstein) und einem schrägen Dach Ziegel, für jeden Raum der Boden (Teppich, Fliesen, Holz, Beton). Dächer ohne gewählte Ziegel behalten ihre Farbe. Die 3D-Ansicht zeigt alles genau so wie das Spiel.
 - Beim Export rechnet das Werkzeug das Licht der Stadt (weiche Schatten der Häuser, dunklere Wandfüße) und legt es in die Export-Datei. Das Spiel zeichnet dann genau dieses Licht.
+- Auf Rechnern ohne eigenen Grafikchip zeigt die 3D-Ansicht wie das Spiel die glatten Farben, damit sie flüssig bleibt. Die gewählten Oberflächen bleiben im Projekt gespeichert.
 - Wege zu neu gesetzten Türen liegen am Boden und schweben nicht mehr über dem Sockel des Hauses.
 - An Teichen und am Fluss liegt wie im Spiel ein heller Kiesrand, die Tannen flackern nicht mehr.
 - Projekte und Export-Dateien haben ein neues Format mit der Wahl der Oberflächen. Ältere Projekte und Dateien öffnen sich weiter und bleiben unverändert, bis sie neu gespeichert werden.

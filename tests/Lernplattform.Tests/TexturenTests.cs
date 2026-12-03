@@ -146,4 +146,35 @@ public class TexturenTests
         Assert.False(Texturen.HatWahl(new Lernplattform.Core.Daten.PyObjekt(), new Lernplattform.Core.Daten.PyObjekt { { "x", new List<object?> { new Lernplattform.Core.Daten.PyObjekt { { "boden", "fliesen" } } } } }));
         Assert.True(Texturen.HatWahl(null, new Lernplattform.Core.Daten.PyObjekt { { "x", new List<object?> { new Lernplattform.Core.Daten.PyObjekt { { Texturen.BodenFeld, "acg_Tiles107" } } } } }));
     }
+
+    /// <summary>
+    /// A 1.50.0 (Nico, Option 0 zum langsamen Ubuntu-Bild): ohne Grafikkarte keine Texturen, Farben wie bis A 1.49.0. Gegenprobe:
+    /// echte Grafikkarten an PC, Mac und Handy behalten die Texturen.
+    /// </summary>
+    [Theory]
+    [InlineData("llvmpipe (LLVM 15.0.7, 256 bits)", false)]
+    [InlineData("softpipe", false)]
+    [InlineData("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", false)]
+    [InlineData("ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)", false)]
+    [InlineData("GDI Generic Software", false)]
+    [InlineData("ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)", true)]
+    [InlineData("AMD Radeon RX 6600 (radeonsi, navi23, LLVM 15.0.7, DRM 3.49)", true)]
+    [InlineData("Mesa Intel(R) UHD Graphics 620 (KBL GT2)", true)]
+    [InlineData("Apple M1", true)]
+    [InlineData("Apple Paravirtual device", true)]
+    [InlineData("Adreno (TM) 740", true)]
+    [InlineData("Mali-G715-Immortalis MC11", true)]
+    public void Texturen_NurMitGrafikkarte(string renderer, bool erlaubt)
+    {
+        Assert.Equal(erlaubt, Grafikstufen.TexturenErlaubt(renderer, out var grund));
+        Assert.Equal(erlaubt, grund.Length == 0);
+        Assert.Equal(!erlaubt, Grafikstufen.OhneGrafikkarte(renderer));
+        if (!erlaubt)
+        {
+            Assert.StartsWith("Texturen: aus: kein Grafikchip (", grund, StringComparison.Ordinal);
+            Assert.Contains(renderer, grund, StringComparison.Ordinal);
+            // gleiche Regel wie Zeile 1 der automatischen Grafikwahl
+            Assert.Equal(Grafikstufe.Niedrig, Grafikstufen.Automatisch(new Grafikstufen.Geraet(true, 32L << 30, 16, renderer)).Stufe);
+        }
+    }
 }
