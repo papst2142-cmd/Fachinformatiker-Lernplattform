@@ -7,7 +7,9 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// auf Gehrung: die Kanten bleiben ueberall gleich weit von der Mittellinie (Phase 7, Weisung P7-10
 /// Nachtrag 1). <see cref="Unten"/> = <see cref="Oben"/>: nur die flache Oberseite.
 /// </summary>
-public sealed record Streifen(IReadOnlyList<Vector2> Punkte, float Breite, float Unten, float Oben, Vector3 Farbe);
+/// <remarks>Welle A 1.50.0 (Weisung P12-592/594): <c>Hoehen</c> = eigene Hoehe der Oberseite je Punkt (Weg an der Tuer am Boden,
+/// zum Gehweg ansteigend); dann nur die Oberseite, ohne Seiten.</remarks>
+public sealed record Streifen(IReadOnlyList<Vector2> Punkte, float Breite, float Unten, float Oben, Vector3 Farbe, IReadOnlyList<float>? Hoehen = null);
 
 /// <summary>
 /// Phase 7, Weisung P7-10 Nachtrag 1 (Wunsch Nico nach der S24-Probe): glatte Kurven fuer Schienen

@@ -49,6 +49,11 @@ public static class Texturen
         new("ph_clay_roof_tiles_03", "ziegel", 2.0f, "Poly Haven"),
         new("ph_grey_roof_tiles_02", "ziegel", 2.0f, "Poly Haven"),
         new("ph_roof_09", "ziegel", 2.0f, "Poly Haven"),
+        // Weisung P12-594 (Nico 2 und 3): Teppich je Gebaeude, Beton Muster 1
+        new("acg_Carpet012", "teppich", 1.0f, "ambientCG"),
+        new("acg_Carpet006", "teppich", 1.0f, "ambientCG"),
+        new("acg_Carpet014", "teppich", 0.5f, "ambientCG"),
+        new("ph_concrete_floor_worn_001", "beton", 3.0f, "Poly Haven"),
     ];
 
     /// <summary>
@@ -128,15 +133,52 @@ public static class Texturen
         ["amt"] = ("ph_tiled_floor_001", "ph_laminate_floor_02"),
     };
 
-    /// <summary>Textur eines Innenbodens (-1 = keine, Boden wie bisher). Teppich und Beton erst nach Nicos Wahl (P12-591 Frage 3).</summary>
-    public static int InnenSchicht(string ort, string? boden)
+    /// <summary>
+    /// Teppich je Gebaeude (Weisung P12-594, Nico 2a): Amt Carpet012 (dunkelgrau), Bitweiche Carpet006 (blau gemustert),
+    /// Zuhause Carpet014 (hellgrau). Andere Gebaeude bekommen <see cref="TeppichSonst"/>, bis Nico entscheidet (Fertig-Meldung).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> TeppichVorgabe = new Dictionary<string, string>
     {
+        ["amt"] = "acg_Carpet012",
+        ["bitweiche"] = "acg_Carpet006",
+        ["zuhause"] = "acg_Carpet014",
+    };
+
+    /// <summary>Teppich in Gebaeuden ohne Eintrag in <see cref="TeppichVorgabe"/> (Weisung P12-594: bis zu Nicos Wahl Carpet012).</summary>
+    public const string TeppichSonst = "acg_Carpet012";
+
+    /// <summary>Beton in allen Gebaeuden (Weisung P12-594, Nico 3: Muster 1).</summary>
+    public const string BetonAlle = "ph_concrete_floor_worn_001";
+
+    /// <summary>
+    /// Textur eines Innenbodens (-1 = keine, Boden wie bisher). <paramref name="wahl"/> = Textur aus dem Werkzeug (Feld
+    /// <c>bodentextur</c> eines Raums, Kennung); sie gilt, wenn sie zur Bodenart passt (Teppich nur Teppich usw.).
+    /// </summary>
+    public static int InnenSchicht(string ort, string? boden, string? wahl = null)
+    {
+        var art = boden switch
+        {
+            "fliesen" => "fliesen",
+            "parkett" => "holz",
+            "teppichboden" => "teppich",
+            "beton" => "beton",
+            _ => null,
+        };
+        if (art is null)
+        {
+            return -1;
+        }
+        if (wahl is not null && Schicht(wahl) is var w and >= 0 && Alle[w].Art == art)
+        {
+            return w;
+        }
         var (fliesen, holz) = InnenVorgabe.TryGetValue(ort, out var v) ? v : ("ph_floor_tiles_04", "ph_laminate_floor_02");
-        return boden switch
+        return art switch
         {
             "fliesen" => Schicht(fliesen),
-            "parkett" => Schicht(holz),
-            _ => -1,
+            "holz" => Schicht(holz),
+            "teppich" => Schicht(TeppichVorgabe.GetValueOrDefault(ort, TeppichSonst)),
+            _ => Schicht(BetonAlle),
         };
     }
 

@@ -267,10 +267,10 @@ public sealed partial class StadtSzene
             // Sammelliste 280 (A 0.59.1): ein Weg mit Feld radien als ein Band mit runden Ecken (ohne Feld wie bisher)
             if (StadtTuerweg.Gezeichnet(zugang, WegBreite) is { } rund)
             {
-                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
                 continue;
             }
-            Linie(teile, Punkte(Objekt(zugang)["weg"]), Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+            WegOhneRadien(teile, streifen, Punkte(Objekt(zugang)["weg"]), Mischen(Farben.Strasse, Weiss, 0.45f));
         }
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
@@ -372,7 +372,7 @@ public sealed partial class StadtSzene
                 StadtTueren.Windfang(teile, wand - (aussen * (tief + 0.02f)), vorn, aussen, hoehe, Gebaeudefarben.Tuer(stadt.Daten, ort));
                 if (gehweg && Vector2.Distance(vorn, anfang) > 0.02f && Vector2.Dot(anfang - vorn, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 return new StadtTuer(ort, vorn, aussen, anfang, false, hoehe, 0f) { Windfang = true, AnWand = wand };
             }
@@ -387,7 +387,7 @@ public sealed partial class StadtSzene
                 var mitteE = wand + (querE * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe);
                 if (gehweg && Vector2.Distance(mitteE, anfang) > 0.02f && Vector2.Dot(anfang - mitteE, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 // Sammelliste 267: die Glastuer eines Gebaeudes aus dem Editor wird als Tuer erkennbar (Tuerblatt und Klinke)
                 if (StadtTueren.MitGlasTuer(stuecke[eigene.Stueck].Name))
@@ -408,7 +408,7 @@ public sealed partial class StadtSzene
             var mitte = wand - (aussen * tiefe);
             if (gehweg && Vector2.Distance(mitte, anfang) > 0.02f && Vector2.Dot(anfang - mitte, aussen) > 0)
             {
-                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (modellTuer)
             {
@@ -447,11 +447,11 @@ public sealed partial class StadtSzene
             var weg = Vektoren(zier["weg"]);
             if (StadtTuerweg.Gezeichnet(zier, WegBreite) is { } rund)
             {
-                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
             }
             else
             {
-                Linie(teile, [.. weg.Select(v => (v.X, v.Y))], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                WegOhneRadien(teile, streifen, [.. weg.Select(v => (v.X, v.Y))], Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (haeuser.FirstOrDefault(h => h.Id.StartsWith(Py.Str(zier["modell"]) + "#", StringComparison.Ordinal)) is not { } haus)
             {

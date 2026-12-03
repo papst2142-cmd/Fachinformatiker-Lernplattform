@@ -235,6 +235,8 @@ public sealed class StadtbauFassungTests
         // Welle G5a (A 1.50.0): die festen Werte gelten ohne Materialmarken (Gegenprobe); was die Marken aendern, prueft
         // SzeneMitTexturen_NurMarkenAufDemGruenanteil
         StadtSzene.TexturenAusFuerTests = true;
+        // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
+        StadtSzene.WegHochAltFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
@@ -242,6 +244,8 @@ public sealed class StadtbauFassungTests
         finally
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.TexturenAusFuerTests = false;
+            StadtSzene.WegHochAltFuerTests = false;
         }
     }
 
@@ -283,6 +287,48 @@ public sealed class StadtbauFassungTests
         }
     }
 
+    /// <summary>
+    /// Welle G5a (A 1.50.0): die Materialmarken aendern nur den Gruenanteil der Eckfarben, um ganze Vielfache von 16. Jedes Netz
+    /// hat gleich viele Werte wie ohne Marken; die Summe waechst um ein Vielfaches von 16 (Toleranz je Wert); das Netz der Stadt
+    /// (Boden) und die meisten Haeuser tragen Marken (nah und fern).
+    /// </summary>
+    [Fact]
+    public void SzeneMitTexturen_NurMarkenAufDemGruenanteil()
+    {
+        foreach (var fern in new[] { false, true })
+        {
+            var (_, mit) = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern);
+            StadtSzene.TexturenAusFuerTests = true;
+            List<(string Netz, int Werte, double Summe, double Betraege)> ohne;
+            try
+            {
+                ohne = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern).Summen;
+            }
+            finally
+            {
+                StadtSzene.TexturenAusFuerTests = false;
+            }
+            Assert.Equal(ohne.Count, mit.Count);
+            var mitMarke = 0;
+            for (var i = 0; i < mit.Count; i++)
+            {
+                Assert.Equal(ohne[i].Netz, mit[i].Netz);
+                Assert.Equal(ohne[i].Werte, mit[i].Werte);
+                // Eckfarben sind float: die Marke (bis 41 * 16) kostet je Wert hoechstens eine halbe Stelle (3e-5), darum die
+                // Toleranz je Wert des Netzes
+                var d = (mit[i].Summe - ohne[i].Summe) / 16;
+                var toleranz = Math.Max(1e-3, mit[i].Werte * 4e-5 / 16);
+                Assert.True(d >= -toleranz && Math.Abs(d - Math.Round(d)) < toleranz, $"{mit[i].Netz}: {d} (Toleranz {toleranz})");
+                mitMarke += d > 0.5 ? 1 : 0;
+                if (mit[i].Netz.StartsWith("stadt", StringComparison.Ordinal))
+                {
+                    Assert.True(d > 0.5, $"{mit[i].Netz} ohne Marke (fern {fern})");
+                }
+            }
+            Assert.True(mitMarke > mit.Count / 2, $"nur {mitMarke} von {mit.Count} Netzen mit Marke (fern {fern})");
+        }
+    }
+
     private static void SzeneRechnerunabhaengigAlt()
     {
         // Stand A 0.43.6 (Farbverlauf je Ecke): Geometrie und Ganzzahliges gleich (gleicher Hash), die Farbsummen neu;
@@ -313,6 +359,8 @@ public sealed class StadtbauFassungTests
         // Welle A 1.22.0: wie SzeneRechnerunabhaengig_FesterWert mit dem Zug im festen Netz
         StadtSzene.ZugImFestnetzFuerTests = true;
         StadtSzene.TexturenAusFuerTests = true;
+        // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
+        StadtSzene.WegHochAltFuerTests = true;
         try
         {
             SzeneFernAlt();
@@ -320,6 +368,8 @@ public sealed class StadtbauFassungTests
         finally
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.TexturenAusFuerTests = false;
+            StadtSzene.WegHochAltFuerTests = false;
         }
     }
 

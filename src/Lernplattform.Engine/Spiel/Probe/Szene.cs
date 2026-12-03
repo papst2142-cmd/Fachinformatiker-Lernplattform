@@ -269,6 +269,21 @@ public sealed partial class Netz
             links.Add(s.Punkte[i] + q);
             rechts.Add(s.Punkte[i] - q);
         }
+        if (s.Hoehen is { } hh)
+        {
+            // Welle A 1.50.0: geneigte Oberseite (Weg an der Tuer); Normale aus der Neigung, nach oben gerichtet
+            for (var i = 0; i + 1 < s.Punkte.Count; i++)
+            {
+                var a = new Vector3(rechts[i].X, hh[i], rechts[i].Y);
+                var b = new Vector3(links[i].X, hh[i], links[i].Y);
+                var c = new Vector3(links[i + 1].X, hh[i + 1], links[i + 1].Y);
+                var d = new Vector3(rechts[i + 1].X, hh[i + 1], rechts[i + 1].Y);
+                var nn = Vector3.Cross(c - b, a - b);
+                nn = nn.LengthSquared() > 1e-12f ? Vector3.Normalize(nn) : Vector3.UnitY;
+                Flaeche(a, b, c, d, s.Farbe, nn.Y < 0 ? -nn : nn);
+            }
+            return;
+        }
         var hoch = s.Oben - s.Unten > 1e-5f;
         Vector3 O(Vector2 p) => new(p.X, s.Oben, p.Y);
         Vector3 U(Vector2 p) => new(p.X, s.Unten, p.Y);

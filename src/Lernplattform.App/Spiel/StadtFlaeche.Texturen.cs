@@ -121,7 +121,7 @@ public sealed partial class StadtFlaeche
     /// wenn alle Schichten da sind, schaltet der Shader die Texturen ein. Lehnt der Treiber das Format ab (GL-Fehler), wird die
     /// naechste Datei versucht.
     /// </summary>
-    private unsafe void TexturenBinden(GlInterface gl)
+    private unsafe void TexturenBinden(GlInterface gl, bool draussen)
     {
         var aktiv = (delegate* unmanaged[Stdcall]<int, void>)GlFunktion(gl, "glActiveTexture");
         if (!_texturenDa && _texInArbeit is null && _texturenLesen is { IsCompletedSuccessfully: true } aufgabe && aufgabe.Result is { } datei
@@ -178,7 +178,7 @@ public sealed partial class StadtFlaeche
             gl.UseProgram(p);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uTexAn"), an);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uTiefeAn"), _texturenDa && _texTiefe != 0 ? 1f : 0f);
-            gl.Uniform1f(gl.GetUniformLocationString(p, "uMeter"), _spiel?.ImInnenraum == true ? Innenraum.Meter : StadtSzene.Meter);
+            gl.Uniform1f(gl.GetUniformLocationString(p, "uMeter"), draussen ? StadtSzene.Meter : Innenraum.Meter);
         }
         gl.UseProgram(_programm);
         if (_texturenDa)

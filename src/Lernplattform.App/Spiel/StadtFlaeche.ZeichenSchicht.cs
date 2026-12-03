@@ -21,7 +21,7 @@ public sealed partial class StadtFlaeche
         void ZeitabfrageBeginnen();
 
         /// <summary>Programm der Szene mit Helligkeit, Licht, Dunst; nichts durchsichtig.</summary>
-        void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge);
+        void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen);
 
         /// <summary>Kacheln freigeben und hochladen (Nachladen), danach wieder das Programm der Szene.</summary>
         void KachelnNachladen((float X, float Z)? ziel, float mitteX, float mitteZ, Matrix4x4 sichtProj);

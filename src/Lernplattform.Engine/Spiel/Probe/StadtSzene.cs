@@ -110,6 +110,11 @@ public sealed partial class StadtSzene
         public const float Wasser = 0.034f;
         public const float Gleisbett = 0.034f;
         public const float Weg = 0.046f;
+        /// <summary>
+        /// Welle A 1.50.0 (Weisung P12-592/593/594, Nico 4a): Weg an der Tuer knapp ueber dem Boden (an der Unterkante des Sockels),
+        /// steigt bis zum Gehweg auf <see cref="Weg"/>.
+        /// </summary>
+        public const float WegTuer = 0.004f;
         /// <summary>Phase 13 Welle 4a: Gehweg neben der Strasse (unter der Strasse, ueber dem Fussweg zur Tuer).</summary>
         public const float Gehweg = 0.052f;
         public const float Strasse = 0.058f;
