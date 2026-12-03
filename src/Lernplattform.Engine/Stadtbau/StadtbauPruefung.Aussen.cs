@@ -98,6 +98,8 @@ public static partial class StadtbauPruefung
             GelaendeDaten(fassung, breite, hoehe, funde);
             // Sammelliste 264: Farben der Gebaeude (die Szene laesst ungueltige Werte weg, Rot sperrt den Export)
             FarbenDaten(fassung, welt, funde);
+            // Welle G5a: Texturwahl der Gebaeude und Boeden (die Szene nimmt ungueltige Werte nicht, Rot sperrt den Export)
+            TexturenDaten(fassung, welt, funde);
             if (!DatenPruefen(fassung, welt, breite, hoehe, funde) || !kurvenHeil || !fusswegeHeil)
             {
                 // ohne Fussweg baut das Spiel die Stadt nicht: erst diese Funde loesen

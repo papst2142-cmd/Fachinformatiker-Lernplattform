@@ -934,6 +934,7 @@ public sealed partial class StadtSzene
             Tueren = tueren,
             OrtBloecke = ortBloecke,
             Umgefaerbt = umgefaerbt,
+            TexturWahl = Texturen.HausWahl(stadt.Daten),
             Parks = parkFlaechen,
             Fluesse = [.. wasser],
             StadtteilNamen = Stadtbau.Stadtteile.Bereiche(stadt.Daten),

@@ -1689,6 +1689,8 @@ public sealed partial class Hauptansicht : UserControl
         }
         // S 0.31.0 (Sammelliste 264): Farbe von Fassade, Dach, Rahmen und Tuer
         FarbeTeil(s);
+        // S 0.77.0 (Welle G5a): Textur von Wand und schraegem Dach
+        TexturTeil(s);
         if (s.Art is AussenArt.Haus or AussenArt.Gebaeude)
         {
             // Phase 13 Welle 4c (Weisung P12-32): das Gebaeude als Vorlage unter eigenem Namen
@@ -2716,16 +2718,43 @@ public sealed partial class Hauptansicht : UserControl
             {
                 boden.Items.Add(new ComboBoxItem { Content = name, Tag = kennung });
             }
-            boden.SelectedItem = boden.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag! == (b["boden"] as string ?? ""));
+            // S 0.77.0: ein alter Boden „teppich“ (bis S 0.76.0) steht in der Liste als Teppich
+            boden.SelectedItem = boden.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag! == (Bearbeitung.BodenKennung(SpielDaten.Get(b, "boden") as string) ?? ""));
             boden.SelectionChanged += (_, _) =>
             {
-                if (boden.SelectedItem is ComboBoxItem { Tag: string k } && k != (Bearbeitung.Bereich(_projekt.Grundriss(ort), bereich)["boden"] as string))
+                if (boden.SelectedItem is ComboBoxItem { Tag: string k } && k != Bearbeitung.BodenKennung(Bearbeitung.Bereich(_projekt.Grundriss(ort), bereich)["boden"] as string))
                 {
                     _projekt.Aendern(ort, "Boden", gg => Bearbeitung.Boden(gg, bereich, k));
                     Melden("Boden geändert");
+                    Zeigen(bereich);
                 }
             };
             felder.Children.Add(Zeilen((Texte.Boden, boden)));
+            // S 0.77.0 (Welle G5a, Weisung P12-594 Nico 2): Muster des Bodens je Raum (Teppich, Holz, Fliesen, Estrich), 1:1 mit dem Spiel
+            var muster = Bearbeitung.BodenTexturen(SpielDaten.Get(b, "boden") as string);
+            if (muster.Count > 0)
+            {
+                var ortKennung = Projekt.InnenOrt(ort);
+                var wahl = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Vorlese(Texte.BodenMuster).Mit(Texte.BodenMusterTipp);
+                var vorgabe = Texturen.InnenSchicht(ortKennung, SpielDaten.Get(b, "boden") as string);
+                wahl.Items.Add(new ComboBoxItem { Content = Texte.TexturVorgabe(Texturen.Name(Texturen.Alle[vorgabe].Kennung)), Tag = "" });
+                foreach (var (kennung, name) in muster)
+                {
+                    wahl.Items.Add(new ComboBoxItem { Content = name, Tag = kennung });
+                }
+                var jetzt = SpielDaten.Get(b, Texturen.BodenFeld) as string ?? "";
+                wahl.SelectedItem = wahl.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag! == jetzt) ?? wahl.Items[0];
+                wahl.SelectionChanged += (_, _) =>
+                {
+                    if (wahl.SelectedItem is ComboBoxItem { Tag: string k }
+                        && k != (SpielDaten.Get(Bearbeitung.Bereich(_projekt.Grundriss(ort), bereich), Texturen.BodenFeld) as string ?? ""))
+                    {
+                        _projekt.Aendern(ort, Texte.BodenMuster, gg => Bearbeitung.Bodentextur(gg, bereich, k.Length == 0 ? null : k));
+                        Melden("Muster geändert");
+                    }
+                };
+                felder.Children.Add(Zeilen((Texte.BodenMuster, wahl)));
+            }
             if (bereich == "flur")
             {
                 return;

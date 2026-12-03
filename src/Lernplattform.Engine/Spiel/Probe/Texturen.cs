@@ -14,7 +14,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// Farbe wie bisher. Kein Byte mehr je Ecke, kein neuer Zeichenaufruf, Dreiecke gleich.
 /// </para>
 /// </summary>
-public static class Texturen
+public static partial class Texturen
 {
     /// <summary>Eine Textur: Kennung (Dateiname ohne Endung), Art, Kantenlaenge einer Kachel in Metern, Quelle.</summary>
     public sealed record Eintrag(string Kennung, string Art, float KachelMeter, string Quelle);
@@ -156,14 +156,7 @@ public static class Texturen
     /// </summary>
     public static int InnenSchicht(string ort, string? boden, string? wahl = null)
     {
-        var art = boden switch
-        {
-            "fliesen" => "fliesen",
-            "parkett" => "holz",
-            "teppichboden" => "teppich",
-            "beton" => "beton",
-            _ => null,
-        };
+        var art = BodenArt(boden);
         if (art is null)
         {
             return -1;

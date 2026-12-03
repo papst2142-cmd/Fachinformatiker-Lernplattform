@@ -37,9 +37,10 @@ public sealed partial class Projekt
     /// seit S 0.55.0 (Weisung P12-282) auch eine Datei mit Stadtteil-Namen (im Stand oder im Verlauf). 6 seit Inhaltspakete W3
     /// (S 0.57.0, Weisung P12-297): nur eine Paket-Stadt (Teil "stadtdaten/paket", <see cref="StadtPaket"/>). 7 seit S 0.64.0
     /// (Weisung P12-381): nur eine Datei mit einem geaenderten Raum des Spiels (Schluessel „spiel:…“ in den Grundrissen oder im
-    /// Verlauf); jede andere bleibt bitgleich.
+    /// Verlauf); jede andere bleibt bitgleich. 8 seit S 0.77.0 (Welle G5a, Weisungen P12-576 c und P12-594): nur eine Datei mit
+    /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf).
     /// </summary>
-    public const long FormatVersion = 7;
+    public const long FormatVersion = 8;
 
     /// <summary>
     /// Formatnummer beim Schreiben: 5 fuer eine leere Stadt groesser als 64 je Seite oder mit dem Teil "stadtdaten/stadtteile"
@@ -47,14 +48,22 @@ public sealed partial class Projekt
     /// enthaelt, sonst 3. Ein Schluessel steht im JSON-Text als <c>"arbeitsort": </c>; derselbe Wortlaut in einem Text (Titel,
     /// Frage) steht dort maskiert (<c>\"arbeitsort\": </c>) und zaehlt darum nicht.
     /// </summary>
-    internal static long FormatFuer(string aussenText, string verlaufText, (double Breite, double Hoehe)? leer = null, bool spielRaeume = false) =>
-        spielRaeume || verlaufText.Contains(SpielOrtSchluessel, StringComparison.Ordinal) ? 7
+    internal static long FormatFuer(string aussenText, string verlaufText, (double Breite, double Hoehe)? leer = null, bool spielRaeume = false, bool texturen = false) =>
+        texturen || aussenText.Contains(TexturSchluessel, StringComparison.Ordinal) || verlaufText.Contains(TexturSchluessel, StringComparison.Ordinal)
+            || verlaufText.Contains(BodenTexturSchluessel, StringComparison.Ordinal) ? 8
+        : spielRaeume || verlaufText.Contains(SpielOrtSchluessel, StringComparison.Ordinal) ? 7
         : aussenText.Contains(PaketSchluessel, StringComparison.Ordinal) || verlaufText.Contains(PaketSchluessel, StringComparison.Ordinal) ? 6
         : (leer is { } l && (l.Breite > Stadtteile.AltesFormatBis || l.Hoehe > Stadtteile.AltesFormatBis))
             // S 0.56.0 (Sammelliste 362): eine vergroesserte Karte ueber 64 (im Stand oder im Verlauf)
             || GrosseKarteImText(aussenText) || GrosseKarteImText(verlaufText)
             || aussenText.Contains(NamenSchluessel, StringComparison.Ordinal) || verlaufText.Contains(NamenSchluessel, StringComparison.Ordinal) ? 5
         : aussenText.Contains(ArbeitsortSchluessel, StringComparison.Ordinal) || verlaufText.Contains(ArbeitsortSchluessel, StringComparison.Ordinal) ? 4 : 3;
+
+    /// <summary>Teil der Texturwahl der Haeuser in "aussen" und im Verlauf (S 0.77.0).</summary>
+    private const string TexturSchluessel = "\"stadtdaten/" + Texturen.Schluessel + "\": ";
+
+    /// <summary>Feld einer Bodentextur als Schluessel im Verlauf (S 0.77.0).</summary>
+    private const string BodenTexturSchluessel = "\"" + Texturen.BodenFeld + "\": ";
 
     /// <summary>Schritt an einem Raum des Spiels im Verlauf (S 0.64.0).</summary>
     private const string SpielOrtSchluessel = "{\"ort\": \"" + SpielRaeume.Praefix;
@@ -344,6 +353,8 @@ public sealed partial class Projekt
         }
         // S 0.31.0 (Sammelliste 264): Farben eines geloeschten Gebaeudes fallen im selben Schritt weg
         AussenBearbeitung.FarbenAufraeumen(a);
+        // S 0.77.0 (Welle G5a): ebenso die Texturwahl
+        AussenBearbeitung.TexturenAufraeumen(a);
         var nachher = Aussen.TeileText(a);
         var pfade = vorher.Keys.Union(nachher.Keys).Where(k => !vorher.TryGetValue(k, out var v) || !nachher.TryGetValue(k, out var n) || v != n).Order(StringComparer.Ordinal).ToList();
         if (pfade.Count > 0)
@@ -715,7 +726,7 @@ public sealed partial class Projekt
         var verlaufText = verlauf.Append(']').ToString();
         var objekt = new List<(string, string)>
         {
-            ("format", PythonJson.Standard(Format)), ("formatversion", PythonJson.Standard(FormatFuer(aussenText, verlaufText, Leer is { } lg ? (lg.Breite, lg.Hoehe) : null, spielRaeume.Count > 0))), ("werkzeug", PythonJson.Standard(Werkzeug.Kennzeile)),
+            ("format", PythonJson.Standard(Format)), ("formatversion", PythonJson.Standard(FormatFuer(aussenText, verlaufText, Leer is { } lg ? (lg.Breite, lg.Hoehe) : null, spielRaeume.Count > 0, Texturen.HatBodenFeld(grundrisse)))), ("werkzeug", PythonJson.Standard(Werkzeug.Kennzeile)),
             ("name", PythonJson.Standard(Name)), ("stadt", PythonJson.Standard(Basis.StadtId)), ("basis", PythonJson.Standard(Leer is null ? Basis.Nummer : null)),
             ("leer", PythonJson.Standard(leer)), ("ort", PythonJson.Standard(Ort)), ("nachricht", PythonJson.Standard(Nachricht)), ("grundrisse", PythonJson.Standard(grundrisse)),
             ("aussen", aussenText), ("verlauf", verlaufText), ("zeiger", PythonJson.Standard((long)Math.Max(0, _zeiger - start))),
@@ -979,6 +990,26 @@ public sealed partial class Projekt
             innen = InnenGrundriss.MitGrundriss(innen, ort, _grundrisse[ort]);
         }
         return innen;
+    }
+
+    /// <summary>
+    /// S 0.77.0 (Welle G5a): Ort, den das Spiel einem Innenraum gibt (<see cref="Lernplattform.Core.Spiel.Probe.Innenraum.Ort"/>), auch
+    /// fuer Raeume des Spiels („spiel:…“); danach richtet sich die Vorgabe der Bodentexturen (<see cref="Texturen.InnenSchicht"/>).
+    /// </summary>
+    public static string InnenOrt(string ort)
+    {
+        string ansicht;
+        if (SpielRaeume.Ist(ort))
+        {
+            var rest = ort[SpielRaeume.Praefix.Length..];
+            ansicht = rest.StartsWith("zuhause:", StringComparison.Ordinal) ? "zuhause" : rest.StartsWith("buero:", StringComparison.Ordinal) ? "buero"
+                : rest.StartsWith("filiale", StringComparison.Ordinal) ? "filiale" : rest;
+        }
+        else
+        {
+            ansicht = StadtbauPruefung.Ansicht(Etagen.Teilen(ort).Ort, Etagen.Teilen(ort).Etage);
+        }
+        return Lernplattform.Core.Spiel.Probe.Innenraum.OrtFuer(ansicht) ?? ansicht;
     }
 
     public Innenraum Innenraum(string ort) => Lernplattform.Core.Spiel.Probe.Innenraum.AusGrundrissMitPersonen(

@@ -71,9 +71,10 @@ public sealed partial class StadtSzene
         StadtHaus? Haus, StadtOrt Ort, string Signatur);
 
     /// <summary>Eingaben eines Hausnetzes (siehe <see cref="HausNetz"/>).</summary>
-    internal sealed record HausEingang(string Id, int StueckeVon, Jahreszeit Jahreszeit, Teil[] Teile, bool[] Licht, ModellStueck[] Stuecke, GrafikModell?[] Modelle, string Questgeber)
+    internal sealed record HausEingang(string Id, int StueckeVon, Jahreszeit Jahreszeit, Teil[] Teile, bool[] Licht, ModellStueck[] Stuecke, GrafikModell?[] Modelle, string Questgeber,
+        (int Wand, int Ziegel) Textur)
     {
-        public bool GleichWie(HausEingang b) => Id == b.Id && StueckeVon == b.StueckeVon && Jahreszeit == b.Jahreszeit && Questgeber == b.Questgeber
+        public bool GleichWie(HausEingang b) => Id == b.Id && StueckeVon == b.StueckeVon && Jahreszeit == b.Jahreszeit && Questgeber == b.Questgeber && Textur == b.Textur
             && TeileGleich(Teile, b.Teile) && Licht.AsSpan().SequenceEqual(b.Licht) && StueckeGleich(Stuecke, b.Stuecke) && ModelleGleich(Modelle, b.Modelle);
     }
 
@@ -216,7 +217,7 @@ public sealed partial class StadtSzene
             [.. Teile.Skip(haus.TeileVon).Take(haus.TeileBis - haus.TeileVon)],
             [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(LichtTeile.Contains)],
             [.. Stuecke.Skip(haus.StueckeVon).Take(n)], modelle,
-            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "");
+            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", Texturen.FuerHaus(TexturWahl, haus.Id));
     }
 
     /// <summary>Welle Q2: Eingabe der Questgeber draussen (Kennung, Aussehen, Platz, Blick) fuer den Vergleich im Vorrat.</summary>

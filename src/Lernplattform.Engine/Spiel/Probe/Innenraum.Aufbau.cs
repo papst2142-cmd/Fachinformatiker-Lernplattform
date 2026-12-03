@@ -97,7 +97,8 @@ public sealed partial class Innenraum
         var farbe = boden switch
         {
             "parkett" => Farben.Parkett,
-            "teppichboden" => raumFarbe is { } r ? Mischen(Farben.Teppich, r, 0.35f) : Farben.Teppich,
+            // „teppich“ schrieb das Werkzeug bis S 0.76.0 (Welle G5a: Teppich auch dort Teppich, Werkzeug = Spiel)
+            "teppichboden" or "teppich" => raumFarbe is { } r ? Mischen(Farben.Teppich, r, 0.35f) : Farben.Teppich,
             "fliesen" => Farben.Fliesen,
             "beton" => Farben.Beton,
             _ => raumFarbe is { } r2 ? Mischen(Farben.Boden, r2, 0.18f) : Farben.Boden,

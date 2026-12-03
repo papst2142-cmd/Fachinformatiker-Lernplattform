@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.Core.Stadtbau;
 
@@ -33,15 +34,18 @@ public sealed class StadtFassung
     /// S 0.54.0, Weisung P12-280): nur eine Karte groesser als 64 oder mit Stadtteil-Namen (<see cref="Stadtteile"/>). 4 seit
     /// Inhaltspakete W3 (A 0.89.0 / S 0.57.0, Weisung P12-297): nur eine Paket-Stadt (Abschnitt <see cref="StadtPaket.Abschnitt"/>).
     /// 5 seit Welle A 1.10.0 / S 0.64.0 (Weisungen P12-380 bis P12-382): nur eine Stadt mit geaenderten Raeumen des Spiels
-    /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich.
+    /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich. 6 seit Welle G5a (A 1.50.0 /
+    /// S 0.77.0, Weisungen P12-576 c und P12-594): nur eine Stadt mit Texturwahl aus dem Werkzeug (<c>stadtdaten.texturen</c>
+    /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>).
     /// </summary>
-    public const long FormatVersion = 5;
+    public const long FormatVersion = 6;
 
     /// <summary>
-    /// Formatnummer, die eine Datei bekommt: 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
+    /// Formatnummer, die eine Datei bekommt: 6 mit Texturwahl, sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
     /// Stadtteil-Namen, sonst 2 mit Arbeitsort, sonst 1 (bitgleich wie vorher).
     /// </summary>
-    public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte) => SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
+    public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte, object? innenraeume = null) =>
+        Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
         Stadtteile.GrosseKarte(karte) || Stadtteile.HatNamen(stadtdaten) ? 3 : Questebene.HatArbeitsort(stadtdaten) ? 2 : 1;
 
     /// <summary>Dateiendung der Fassungen und Exporte.</summary>
@@ -101,7 +105,7 @@ public sealed class StadtFassung
     private PyObjekt OhnePruefsumme() => new()
     {
         { "format", Format },
-        { "formatversion", FormatFuer(Stadtdaten, Karte) },
+        { "formatversion", FormatFuer(Stadtdaten, Karte, Innenraeume) },
         { "stadt", new PyObjekt { { "id", StadtId }, { "fassung", Nummer }, { "basis", Basis } } },
         { "werkzeug", Werkzeug },
         { "erstellt", Erstellt },

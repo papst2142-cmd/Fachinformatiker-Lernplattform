@@ -81,4 +81,68 @@ public class TexturenTests
         }
         Assert.Equal((-1, farbe), Texturen.Lesen(farbe));
     }
+
+    /// <summary>
+    /// Welle G5a (Weisung P12-575: Dachziegel fuer schraege Daecher): ein Haus aus Wand und schraeger Dachflaeche. Mit Ziegelwahl
+    /// tragen genau die schraegen Dreiecke den Ziegel, die Wand ihre Wandtextur; ohne Wahl (Gegenprobe) bleibt das schraege Dach
+    /// ohne Marke wie bisher. Wand -1 (Wahl „Farbe“): die Wand ohne Marke.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HausMarkieren_SchraegesDach_NurMitZiegelwahl(bool mitWand)
+    {
+        var ziegel = Texturen.Schicht("ph_roof_09");
+        var wandSchicht = mitWand ? Texturen.Schicht("ph_red_brick") : -1;
+        Dictionary<int, int> Zaehlen(int z)
+        {
+            var netz = new Netz();
+            var w = new System.Numerics.Vector3(0.75f, 0.63f, 0.5f);
+            var d = new System.Numerics.Vector3(0.63f, 0.25f, 0.19f);
+            var n = System.Numerics.Vector3.Normalize(new(0, 1, 1));
+            netz.HinzuGitter([new(0, 0, 0), new(2, 0, 0), new(2, 3, 0), new(0, 3, 0)], [.. Enumerable.Repeat(new System.Numerics.Vector3(0, 0, 1), 4)], w, [0, 1, 2, 0, 2, 3]);
+            netz.HinzuGitter([new(0, 3, 0), new(2, 3, 0), new(2, 4, -1), new(0, 4, -1)], [.. Enumerable.Repeat(n, 4)], d, [0, 1, 2, 0, 2, 3]);
+            netz.HausMarkieren(wandSchicht, Texturen.Bitumen, z);
+            var zahl = new Dictionary<int, int>();
+            for (var e = 0; e < netz.AnzahlEcken; e++)
+            {
+                var s = Texturen.Lesen(netz.FarbeAn(e)).Schicht;
+                zahl[s] = zahl.GetValueOrDefault(s) + 1;
+            }
+            return zahl;
+        }
+        var mit = Zaehlen(ziegel);
+        Assert.Equal(4, mit[ziegel]);
+        // Wand: mit Wahl 4 Ecken mit der Wandtextur, ohne (Wahl „Farbe“) 4 Ecken ohne Marke
+        Assert.Equal(4, mit[wandSchicht]);
+        Assert.DoesNotContain(mit.Keys, k => k >= 0 && Texturen.Alle[k].Art == "wand" && k != wandSchicht);
+        var ohne = Zaehlen(-1);
+        Assert.False(ohne.ContainsKey(ziegel));
+        Assert.Equal(mitWand ? 4 : 8, ohne[-1]);
+    }
+
+    /// <summary>Wahl aus <c>stadtdaten.texturen</c>: gueltige Werte zaehlen, ungueltige nicht, ohne Eintrag die Vorgabe.</summary>
+    [Fact]
+    public void HausWahl_Lesen_VorgabeUndUngueltig()
+    {
+        var sd = new Lernplattform.Core.Daten.PyObjekt
+        {
+            {
+                Texturen.Schluessel, new Lernplattform.Core.Daten.PyObjekt
+                {
+                    { "bank", new Lernplattform.Core.Daten.PyObjekt { { "wand", "farbe" }, { "dach", "acg_RoofingTiles006" } } },
+                    { "kaufhaus", new Lernplattform.Core.Daten.PyObjekt { { "wand", "acg_RoofingTiles006" } } },
+                    { "eigen", new Lernplattform.Core.Daten.PyObjekt { { "wand", "ph_red_brick" } } },
+                }
+            },
+        };
+        var wahl = Texturen.HausWahl(sd);
+        Assert.Equal((-1, Texturen.Schicht("acg_RoofingTiles006")), Texturen.FuerHaus(wahl, "bank"));
+        Assert.Equal((Texturen.WandSchicht("kaufhaus"), -1), Texturen.FuerHaus(wahl, "kaufhaus"));
+        Assert.Equal((Texturen.Schicht("ph_red_brick"), -1), Texturen.FuerHaus(wahl, "eigen#3"));
+        Assert.Equal((Texturen.WandSchicht("amt"), -1), Texturen.FuerHaus(wahl, "amt"));
+        Assert.True(Texturen.HatWahl(sd, null));
+        Assert.False(Texturen.HatWahl(new Lernplattform.Core.Daten.PyObjekt(), new Lernplattform.Core.Daten.PyObjekt { { "x", new List<object?> { new Lernplattform.Core.Daten.PyObjekt { { "boden", "fliesen" } } } } }));
+        Assert.True(Texturen.HatWahl(null, new Lernplattform.Core.Daten.PyObjekt { { "x", new List<object?> { new Lernplattform.Core.Daten.PyObjekt { { Texturen.BodenFeld, "acg_Tiles107" } } } } }));
+    }
 }

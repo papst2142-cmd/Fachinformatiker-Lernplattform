@@ -384,12 +384,16 @@ public sealed partial class StadtSzene
     public static bool TexturenAusFuerTests { get => TexturenAus.Value; set => TexturenAus.Value = value; }
     private static readonly AsyncLocal<bool> TexturenAus = new();
 
-    /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>).</summary>
-    private static void TexturenMarkieren(Netz netz, StadtHaus haus)
+    /// <summary>Welle G5a: Texturwahl je Haus aus dem Werkzeug (<c>stadtdaten.texturen</c>, <see cref="Texturen.HausWahl"/>).</summary>
+    public IReadOnlyDictionary<string, (int? Wand, int Ziegel)> TexturWahl { get; private init; } = new Dictionary<string, (int?, int)>();
+
+    /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.</summary>
+    private void TexturenMarkieren(Netz netz, StadtHaus haus)
     {
         if (!TexturenAus.Value)
         {
-            netz.HausMarkieren(Texturen.WandSchicht(haus.Id.Split('#')[0]), Texturen.Bitumen);
+            var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, haus.Id);
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel);
         }
     }
 

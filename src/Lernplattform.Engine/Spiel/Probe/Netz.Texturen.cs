@@ -62,9 +62,11 @@ public sealed partial class Netz
     /// <paramref name="wand"/>. Dach = nach oben zeigende Dreiecke ab 30 % der Haushoehe, mindestens
     /// <see cref="DachMindestbreite"/> breit, bekommen <paramref name="dach"/>. Glas (Leuchtmarke mit Glasfarbe) bekommt
     /// <see cref="Texturen.Glas"/>. Je Dreieck entschieden, alle drei Ecken gleich (sonst mischt der Shader markierte und
-    /// unmarkierte Ecken). Rahmen, Tueren, Deko, Pflanzen behalten ihre Farbe.
+    /// unmarkierte Ecken). Rahmen, Tueren, Deko, Pflanzen behalten ihre Farbe. <paramref name="ziegel"/> (Wahl im Werkzeug,
+    /// Weisung P12-575): schraege Dachflaechen (Normale nach oben zwischen 0,3 und 0,95) ab 30 % der Haushoehe, gleiche Breite;
+    /// -1 = ohne Textur wie bisher. <paramref name="wand"/> -1 = Waende ohne Textur (Wahl „Farbe“).
     /// </summary>
-    public void HausMarkieren(int wand, int dach)
+    public void HausMarkieren(int wand, int dach, int ziegel = -1)
     {
         var n = AnzahlEcken;
         if (n == 0)
@@ -134,7 +136,7 @@ public sealed partial class Netz
                 Setzen(e0, e1, e2, wand);
             }
         }
-        if (dach < 0)
+        if (dach < 0 && ziegel < 0)
         {
             return;
         }
@@ -146,7 +148,9 @@ public sealed partial class Netz
                 continue;
             }
             var (a, b, c) = (P(_indizes[d]), P(_indizes[d + 1]), P(_indizes[d + 2]));
-            if (_ecken[(e0 * Zahlen) + 4] <= 0.95f || a.Y < maxY * 0.3f)
+            var ny = _ecken[(e0 * Zahlen) + 4];
+            var schicht = ny > 0.95f ? dach : ny > 0.3f ? ziegel : -1;
+            if (schicht < 0 || a.Y < maxY * 0.3f)
             {
                 continue;
             }
@@ -155,7 +159,7 @@ public sealed partial class Netz
             var fm = (Ohne(e0) + Ohne(e1) + Ohne(e2)) / 3f;
             if (bx >= DachMindestbreite && bz >= DachMindestbreite && fm.X < 1.5f && fm.Y < 1.5f && Hell(fm) >= 0.1f)
             {
-                Setzen(e0, e1, e2, dach);
+                Setzen(e0, e1, e2, schicht);
             }
         }
     }

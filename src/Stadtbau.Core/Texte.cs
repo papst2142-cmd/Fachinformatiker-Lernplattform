@@ -1355,6 +1355,25 @@ public static partial class Texte
     /// <summary>Name des Schritts im Verlauf.</summary>
     public static string FarbeSchritt(string teil) => "Farbe " + teil;
 
+    // ---- S 0.77.0: Texturen (Welle G5a, Weisung P12-576 c und P12-594) ----
+
+    public const string TexturKnopf = "Textur";
+    public const string TexturKnopfTipp = "Textur der Wände und der schrägen Dachflächen wählen. Im Spiel sieht das Haus genauso aus. Jede Wahl ist ein Schritt, Rückgängig geht.";
+    public const string TexturZu = "Textur schließen";
+    public const string TexturWand = "Wand";
+    public const string TexturDach = "Dach (schräge Flächen)";
+    public const string TexturFarbe = "Keine Textur (Farbe des Hauses)";
+    public const string TexturDachKeine = "Vorgabe: keine Textur";
+    public const string TexturHinweis = "Flachdächer bekommen immer Bitumenbahnen. Fenster, Türen, Rahmen und Pflanzen behalten ihre Farbe.";
+    public const string BodenMuster = "Muster";
+    public const string BodenMusterTipp = "Textur des Bodens in diesem Bereich. Im Spiel liegt genau dieses Muster.";
+
+    /// <summary>Erster Eintrag einer Texturliste: die Vorgabe des Spiels mit ihrem Namen.</summary>
+    public static string TexturVorgabe(string name) => "Vorgabe: " + name;
+
+    /// <summary>Name des Schritts im Verlauf.</summary>
+    public static string TexturSchritt(string teil) => "Textur " + teil;
+
     /// <summary>Aktuelle Wahl eines Teils.</summary>
     public static string FarbeJetzt(string teil, string? name) => teil + ": " + (name ?? "wie vorher");
 
