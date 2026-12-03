@@ -117,15 +117,16 @@ public sealed partial class StadtFlaeche
                 vec3 roh = vFarbe;
                 int mat = -1;
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
-                // Welle G5b (Uferrand b): zweite Marke auf Blau = Textur aussen + 8 * Anteil (verlaeuft ueber das Dreieck);
+                // Welle G5b (Uferrand b): zweite Marke auf Blau = Textur aussen + 0,5 + 7 * Anteil (verlaeuft ueber das Dreieck);
                 // ohne Texturen Blau = 0,72 * Gruen (Kies und Wiese)
                 int matAussen = -1;
                 float anteil = 0.0;
-                if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2) / 8.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
+                if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2 - 0.5) / 7.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
                 if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
-                    highp vec2 uv = an.y > 0.7 ? vWelt.xz : (an.x > an.z ? vec2(vWelt.z, -vWelt.y) : vec2(vWelt.x, -vWelt.y));
+                    bool oben = an.y > 0.7 || mat == uBodenGras || mat == uBodenKies;
+                    highp vec2 uv = oben ? vWelt.xz : (an.x > an.z ? vec2(vWelt.z, -vWelt.y) : vec2(vWelt.x, -vWelt.y));
                     highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
                     vec3 tex = texture(uTexFarbe, st).rgb;
                     float misch = 0.0;
@@ -142,8 +143,8 @@ public sealed partial class StadtFlaeche
                     roh = tex + (roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0)));
                     if (uTiefeAn > 0.5) {
                         vec2 t2 = mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0;
-                        vec3 tx = an.y > 0.7 ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
-                        vec3 ty = an.y > 0.7 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
+                        vec3 tx = oben ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
+                        vec3 ty = oben ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
                     }
                 }
@@ -208,6 +209,9 @@ public sealed partial class StadtFlaeche
 
     /// <summary>Welle G5a: Kachelgroessen aller Texturen als feste Tabelle im Shader (Meter je Kachel, Reihenfolge = Schicht).</summary>
     internal static readonly string KachelnQuelle = "const int uSchichten = " + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
+        // Welle G5b: Wiese und Kies (auch steiles Gelaende) immer von oben auf die Welt gelegt, nie laengs einer Wand
+        + "const int uBodenGras = " + Texturen.Schicht("acg_Grass004").ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
+        + "const int uBodenKies = " + Texturen.Schicht("acg_Gravel022").ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
         + "const float uKachel[" + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "] = float["
         + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]("
         + string.Join(", ", Texturen.Alle.Select(t => t.KachelMeter.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))) + ");";

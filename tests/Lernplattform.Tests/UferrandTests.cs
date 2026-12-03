@@ -106,4 +106,33 @@ public sealed class UferrandTests
             }
         }
     }
+
+    /// <summary>
+    /// Selbst gefunden (Prototyp-Bilder G5c): ein Dreieck, dessen Ecken verschiedene Marken tragen, zeigt im Shader Streifen aus
+    /// beliebigen Texturen (die Marke verlaeuft ueber das Dreieck). Im Netz der Stadt traegt jedes Dreieck darum auf allen drei
+    /// Ecken dieselbe Textur-Marke (Gruen, Schicht) und dieselbe zweite Marke (Blau, Schicht), je Jahreszeit.
+    /// </summary>
+    [Theory]
+    [InlineData(Jahreszeit.Sommer)]
+    [InlineData(Jahreszeit.Winter)]
+    public void JedesDreieck_EineMarke(Jahreszeit j)
+    {
+        var n = Szene(j).NetzBauen();
+        var e = n.EckenFeld;
+        var ix = n.IndizesFeld;
+        static int M(float v) => v > 15.5f ? (int)MathF.Floor(v / 16f) : 0;
+        var funde = new List<string>();
+        for (var d = 0; d + 2 < ix.Length; d += 3)
+        {
+            int a = (int)ix[d] * Netz.Zahlen, b = (int)ix[d + 1] * Netz.Zahlen, c = (int)ix[d + 2] * Netz.Zahlen;
+            foreach (var k in new[] { 7, 8 })
+            {
+                if (M(e[a + k]) != M(e[b + k]) || M(e[a + k]) != M(e[c + k]))
+                {
+                    funde.Add($"Dreieck {d / 3} Kanal {k}: {e[a + k]} {e[b + k]} {e[c + k]} bei ({e[a]:F2}, {e[a + 1]:F2}, {e[a + 2]:F2})");
+                }
+            }
+        }
+        Assert.True(funde.Count == 0, funde.Count + " Dreiecke mit gemischten Marken, erste:\n" + string.Join("\n", funde.Take(5)));
+    }
 }

@@ -42,10 +42,11 @@ public sealed partial class Netz
         {
             Array.Fill(imRand, true, von, Math.Min(bis, AnzahlEcken) - von);
         }
-        int SchichtVon(int e)
+        int SchichtVon(int e) => SchichtMit(e, steil: false);
+        int SchichtMit(int e, bool steil)
         {
             var i = e * Zahlen;
-            if (_ecken[i + 4] < 0.7f || _ecken[i + 6] >= 1.5f || _ecken[i + 7] >= 1.5f)
+            if ((!steil && _ecken[i + 4] < 0.7f) || _ecken[i + 6] >= 1.5f || _ecken[i + 7] >= 1.5f)
             {
                 return -1;
             }
@@ -66,6 +67,7 @@ public sealed partial class Netz
                 _ecken[(e * Zahlen) + 7] += Texturen.Marke(schicht);
             }
         }
+        SteileEckenNachziehen(SchichtMit, imRand);
         if (_raender.Count > 0)
         {
             RaenderMarkieren(SchichtVon, imRand);
@@ -73,8 +75,44 @@ public sealed partial class Netz
     }
 
     /// <summary>
+    /// Welle G5b, selbst gefunden (Prototyp-Bilder G5c, Test <c>UferrandTests.JedesDreieck_EineMarke</c>): im Gitter des Gelaendes
+    /// teilen sich Dreiecke ihre Ecken; an steilen Stellen (Normale unter 0,7) blieb eine Ecke ohne Marke, ihr Nachbar hatte eine.
+    /// Die Marke verlaeuft dann ueber das Dreieck und der Shader zeigt Streifen aus beliebigen Texturen. Jede Ecke ohne Marke in
+    /// einem Dreieck mit Marke bekommt darum dieselbe Marke, wenn ihre Farbe zur selben Textur gehoert (auch steil), bis sich
+    /// nichts mehr aendert.
+    /// </summary>
+    private void SteileEckenNachziehen(Func<int, bool, int> schichtMit, bool[] imRand)
+    {
+        int MarkeVon(int e) => _ecken[(e * Zahlen) + 7] > 15.5f ? (int)MathF.Floor(_ecken[(e * Zahlen) + 7] / 16f) : 0;
+        var neu = true;
+        while (neu)
+        {
+            neu = false;
+            for (var d = 0; d + 2 < _indizes.Count; d += 3)
+            {
+                int a = (int)_indizes[d], b = (int)_indizes[d + 1], c = (int)_indizes[d + 2];
+                int ma = MarkeVon(a), mb = MarkeVon(b), mc = MarkeVon(c);
+                if (ma == mb && mb == mc)
+                {
+                    continue;
+                }
+                var ziel = Math.Max(ma, Math.Max(mb, mc));
+                foreach (var e in (ReadOnlySpan<int>)[a, b, c])
+                {
+                    if (MarkeVon(e) == 0 && !imRand[e] && schichtMit(e, true) is >= 0 and var s && s + 1 == ziel)
+                    {
+                        _ecken[(e * Zahlen) + 7] += Texturen.Marke(s);
+                        neu = true;
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Welle G5b (Uferrand b, Weisung P12-597): je Dreieck eines Uferrands zwei Marken auf allen drei Ecken: Gruen = Textur
-    /// innen (Kies), Blau = Textur aussen (Wiese) + 8 * Anteil aussen (0 innen, 1 aussen; der Shader liest den verlaufenden
+    /// innen (Kies), Blau = Textur aussen (Wiese) + 0,5 + 7 * Anteil aussen (0 innen, 1 aussen; der halbe Abstand zur
+    /// Grenze der Marke haelt die Rechnung des Shaders sicher bei der richtigen Textur; der Shader liest den verlaufenden
     /// Anteil und mischt weich). Nur wenn alle drei Ecken eine Textur haben (Schnee, Leuchten: Dreieck ohne Marke, die Farbe
     /// verlaeuft). Ohne Texturen nimmt der Shader Blau = 0,72 * Gruen (Kies und Wiese liegen beide nahe daran).
     /// </summary>
@@ -112,7 +150,7 @@ public sealed partial class Netz
                 {
                     var i = (int)e * Zahlen;
                     _ecken[i + 7] += Texturen.Marke(innen);
-                    _ecken[i + 8] = Texturen.Marke(aussen) + (_randAussen.Contains((int)e) ? 8f : 0f);
+                    _ecken[i + 8] = Texturen.Marke(aussen) + (_randAussen.Contains((int)e) ? 7.5f : 0.5f);
                 }
             }
         }
