@@ -278,6 +278,13 @@ Ersetzt „kein Streaming“ (Nico 11.11.2026; Nachladen fest vor der Beta seit 
 - **Spiel:** das Spiel rechnet nichts mit dem Abschnitt; die App lehnt ein Paket ab, dessen Stadt den Abschnitt eines anderen
   Pakets trägt (`PaketTexte.StadtAnderesPaket`). Pakete im Repo unter `pakete/<kennung>/`, geprüft wie Stadt 1 (beide
   Fundlisten 0 rot, Grenzen je Kachel, jeder Ort erreichbar; `Stadtbau.Tests/PaketeImRepoTests`).
+- **Speicher mehrerer Städte** (Welle Grafik G3b, A 1.47.0, Weisung P12-581, Kurzplan P12-350 S1–S4, Nico P12-573 4a 5a):
+  im Speicher ist immer nur die Stadt der Figur (Stadt 1 bleibt als Grundlage jeder Paket-Stadt da); die Zielstadt einer
+  Zugfahrt entsteht wie bisher im Hintergrund (kurz zwei Städte), danach gibt `SpielSitzung.StaedteFreigeben` jede andere
+  Paket-Stadt frei, und nach dem ersten Bild der Zielstadt räumt `SpielSitzung.NachBild`/`Aufraeumen` einmal ganz auf
+  (Bereinigung mit Verdichten, freier Speicher geht ans System). Der Fahrplan hält keine Paket-Stadt (`PaketStadtGut`: je
+  Kennung und Stand einmal zur Probe gebaut, nur das Ergebnis gemerkt). Netze auf der Grafikkarte zählt
+  `StadtFlaeche.NetzeAufGrafikkarte`. Prüfung: Start-Test `AutoMessung.V5.cs` (vier Fahrten, Gegenproben).
 
 ## 11. Teil-Dateien und Größe je Datei (A 1.16.0, Weisung P12-395 Punkt 1, Nico 3a in P12-399)
 

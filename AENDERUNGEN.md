@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.47.0
+Fährt die Spielfigur mit dem Zug in eine andere Stadt, gibt das Spiel die alte Stadt jetzt ganz frei. So bleibt der Speicher auch nach vielen Fahrten gleich, und später passen mehrere Städte sicher aufs Handy.
+
+- Im Speicher ist immer nur die Stadt, in der die Figur gerade ist. Die Zielstadt entsteht wie bisher schon während der Einfahrt des Zugs, damit es nach dem Umsteigen schnell weitergeht; danach wird die alte Stadt ganz entfernt.
+- Gleich nach dem ersten Bild der neuen Stadt räumt das Spiel einmal auf und gibt den frei gewordenen Speicher an das Gerät zurück. Am PC waren das bei einer Stadt in der Größe der heutigen Stadt rund 250 bis 350 MB.
+- Der Fahrplan am Bahnhof hält keine Stadt aus einem Paket mehr im Speicher; er prüft je Paket nur einmal, ob die Stadt geladen werden kann.
+- Am Bild und an der Bedienung ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.46.0
 Die 3D-Stadt lässt beim Zeichnen weg, was ganz hinter einem Haus liegt und darum ohnehin nicht zu sehen ist. Das Bild bleibt dabei genau gleich.
 

@@ -258,17 +258,83 @@ public sealed class SpielSitzung
         {
             return (fertig.Stadt, fertig.Innenraeume);
         }
+        if (PaketStadtBauen(kennung, eintrag) is not { } neu)
+        {
+            return null;
+        }
+        _paketStaedte[kennung] = (eintrag.Kopf.Stand, neu.Stadt, neu.Innenraeume);
+        return neu;
+    }
+
+    /// <summary>
+    /// Welle Grafik G3b (V5, Weisung P12-581): Kennungen der Paket-Staedte, die gerade im Speicher gehalten werden. Gehalten wird
+    /// nur die Stadt, in der die Figur ist, und waehrend der Szene am Bahnhof das Ziel der Fahrt (Start-Test S2/S3).
+    /// </summary>
+    public IReadOnlyCollection<string> GehalteneStaedte => _paketStaedte.Keys;
+
+    // Welle Grafik G3b (V5): fuer den Fahrplan je Kennung und Stand nur das Ergebnis „laedt“ (die Stadt selbst wird nicht gehalten)
+    private readonly Dictionary<string, (long Stand, bool Gut)> _paketGeprueft = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Welle Grafik G3b (V5): laedt die Paket-Stadt <paramref name="kennung"/>? Fuer den Fahrplan: wie <see cref="PaketStadt"/>,
+    /// aber eine noch nicht gehaltene Stadt wird nur einmal je Stand zur Probe gebaut und gleich wieder freigegeben.
+    /// </summary>
+    public bool PaketStadtGut(string kennung)
+    {
+        if (_paketStaedte.ContainsKey(kennung) || FahrplanHaeltAltFuerTests)
+        {
+            return PaketStadt(kennung) is not null;
+        }
+        if (PaketStaedte?.Invoke().FirstOrDefault(p => p.Kopf.Kennung == kennung) is not { Kopf: not null } eintrag)
+        {
+            return false;
+        }
+        if (_paketGeprueft.TryGetValue(kennung, out var gemerkt) && gemerkt.Stand == eintrag.Kopf.Stand)
+        {
+            return gemerkt.Gut;
+        }
+        return PaketStadtBauen(kennung, eintrag) is not null;
+    }
+
+    private static readonly AsyncLocal<bool> _fahrplanHaeltAlt = new();
+
+    /// <summary>Welle Grafik G3b: Gegenprobe S3 (wie bis A 1.46.0: der Fahrplan baut und haelt jede geladene Paket-Stadt).</summary>
+    public static bool FahrplanHaeltAltFuerTests
+    {
+        get => _fahrplanHaeltAlt.Value;
+        set => _fahrplanHaeltAlt.Value = value;
+    }
+
+    /// <summary>
+    /// Welle Grafik G3b (V5): gibt jede gehaltene Paket-Stadt frei ausser der, in der die Figur jetzt ist (nach dem Umsteigen
+    /// und nach einer abgebrochenen Fahrt). Die alte Stadt ist danach ganz frei (Stadt, Innenraeume; Szene und Netze gehen mit dem Spiel).
+    /// </summary>
+    internal void StaedteFreigebenFuerTests() => StaedteFreigeben();
+
+    private void StaedteFreigeben()
+    {
+        var bleibt = Spiel.Stadt.Kennung;
+        foreach (var k in _paketStaedte.Keys.Where(k => k != bleibt).ToList())
+        {
+            _paketStaedte.Remove(k);
+        }
+    }
+
+    /// <summary>Baut die Paket-Stadt aus der Datei (ohne sie zu halten) und merkt das Ergebnis je Stand; null = laedt nicht (Grund in <see cref="PaketFehler"/>).</summary>
+    private (Stadt Stadt, PyObjekt Innenraeume)? PaketStadtBauen(string kennung, (Core.Pakete.PaketKopf Kopf, string Datei) eintrag)
+    {
         try
         {
             var (stadt, innen) = SpielStart.AusPaketDatei(File.ReadAllBytes(eintrag.Datei));
             stadt.AlsPaket(kennung, eintrag.Kopf.Name, Stadt);
-            _paketStaedte[kennung] = (eintrag.Kopf.Stand, stadt, innen);
             _paketFehler.Remove(kennung);
+            _paketGeprueft[kennung] = (eintrag.Kopf.Stand, true);
             return (stadt, innen);
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException or InvalidDataException or StadtbauFehler or SpielFehler or KeyNotFoundException or InvalidCastException)
         {
             _paketFehler[kennung] = fehler.Message;
+            _paketGeprueft[kennung] = (eintrag.Kopf.Stand, false);
             Core.Diagnose.Fehlerprotokoll.Schreiben("Spiel: Paket-Stadt " + kennung + " laedt nicht: " + fehler.GetType().Name,
                 Path.Combine(Path.GetDirectoryName(_schreiber.Lernstand.Pfad)!, Core.Diagnose.Fehlerprotokoll.DateiName));
             return null;
@@ -371,6 +437,7 @@ public sealed class SpielSitzung
         if (grund != StadtGrund.Ok)
         {
             _zielVorrat = null;
+            StaedteFreigeben();
             spiel.ZugAbgebrochen(spiel.Zeile);
             return;
         }
@@ -379,6 +446,46 @@ public sealed class SpielSitzung
         Abgleichen();
         _zielVorrat = null;
         _ankunft = null;
+        // Welle Grafik G3b (V5, Nico P12-573 5a): nach dem ersten Bild der Zielstadt die alte ganz zurueckgeben
+        _aufraeumen = true;
+    }
+
+    private bool _aufraeumen;
+
+    /// <summary>
+    /// Welle Grafik G3b (V5): nach jedem gezeichneten Bild der Stadt <paramref name="spiel"/>. Ist es das erste Bild nach dem
+    /// Umsteigen, raeumt das Programm gleich danach einmal ganz auf (<see cref="Aufraeumen"/>): die alte Stadt ist dann nicht mehr
+    /// erreichbar, ihr Speicher geht an das System zurueck (sonst bliebe er als freier Platz im Programm stehen).
+    /// </summary>
+    public void NachBild(StadtSpiel? spiel)
+    {
+        if (!_aufraeumen || !ReferenceEquals(spiel, Spiel))
+        {
+            return;
+        }
+        _aufraeumen = false;
+        Avalonia.Threading.Dispatcher.UIThread.Post(Aufraeumen, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>Welle Grafik G3b: das letzte Aufraeumen nach dem Umsteigen (Dauer, Arbeitsspeicher vorher und nachher in Bytes), fuer Start-Test und Bericht.</summary>
+    public static (double Ms, long Vorher, long Nachher)? LetztesAufraeumen { get; internal set; }
+
+    /// <summary>Volle Bereinigung mit Verdichten (auch grosse Felder); freier Speicher geht ans System zurueck.</summary>
+    private static void Aufraeumen()
+    {
+        var vorher = Environment.WorkingSet;
+        var t = System.Diagnostics.Stopwatch.GetTimestamp();
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        try
+        {
+            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        }
+        catch (ArgumentException)
+        {
+            // eine Laufzeit ohne die Art „Aggressive“ (aeltere Mono-Stande): volle Bereinigung mit Verdichten wie bisher
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        }
+        LetztesAufraeumen = (System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds, vorher, Environment.WorkingSet);
     }
 
     private (string Kennung, string Name, long Minuten)? _ankunft;
@@ -425,6 +532,7 @@ public sealed class SpielSitzung
             return false;
         }
         Spiel = Neu();
+        StaedteFreigeben();
         SpielGewechselt?.Invoke();
         return true;
     }

@@ -1,22 +1,21 @@
-Die 3D-Stadt lässt beim Zeichnen weg, was ganz hinter einem Haus liegt und darum ohnehin nicht zu sehen ist. Das Bild bleibt dabei genau gleich.
+Fährt die Spielfigur mit dem Zug in eine andere Stadt, gibt das Spiel die alte Stadt jetzt ganz frei. So bleibt der Speicher auch nach vielen Fahrten gleich, und später passen mehrere Städte sicher aufs Handy.
 
-- Vor jedem Bild draußen rechnet das Spiel ein kleines Tiefenbild aus dem geschlossenen Inneren der Häuser. Ein Haus, ein Stück Stadtausstattung oder eine Gruppe gleicher Dinge, die in jedem Bildpunkt sicher dahinter liegt, wird nicht gezeichnet.
-- Das spart vor allem in dichten Straßen, in denen viele Häuser hintereinander stehen. In der heutigen Stadt mit ihren offenen Plätzen spart es nur wenig; es ist ein Baustein für spätere, dichtere Städte.
-- Halb durchsichtige Häuser vor der Spielfigur verdecken nichts. Innenräume, das Fernbild und die Zwischenbilder bleiben wie bisher.
-- Die Grenzen für Dreiecke und Aufrufe gelten weiter so, als würde alles gezeichnet. Es kann also nichts mehr in eine Stadt passen als vorher.
-- Die Bilder sind genau gleich wie vorher, bei Tag und Nacht. Lernstand und Spielstände bleiben erhalten.
+- Im Speicher ist immer nur die Stadt, in der die Figur gerade ist. Die Zielstadt entsteht wie bisher schon während der Einfahrt des Zugs, damit es nach dem Umsteigen schnell weitergeht; danach wird die alte Stadt ganz entfernt.
+- Gleich nach dem ersten Bild der neuen Stadt räumt das Spiel einmal auf und gibt den frei gewordenen Speicher an das Gerät zurück. Am PC waren das bei einer Stadt in der Größe der heutigen Stadt rund 250 bis 350 MB.
+- Der Fahrplan am Bahnhof hält keine Stadt aus einem Paket mehr im Speicher; er prüft je Paket nur einmal, ob die Stadt geladen werden kann.
+- Am Bild und an der Bedienung ändert sich nichts. Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.46.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.47.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.46.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.46.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.46.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.46.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.47.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.47.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.47.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.47.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
