@@ -106,6 +106,13 @@ public sealed partial class Innenraum
         {
             farbe = Mischen(farbe, akzent, 0.3f);
         }
+        // Welle G5a (A 1.50.0): Fliesen und Parkett mit Textur (die Textur hat eigene Fugen, die gezeichneten Linien entfallen);
+        // eine eigene Farbe aus dem Werkzeug oder ein Akzent bleibt wie bisher
+        if (fest is null && wahl is null && !StadtSzene.TexturenAusFuerTests && Texturen.InnenSchicht(Ort, boden) is var schicht and >= 0)
+        {
+            _teile.Add(Quader(x, 0.02f, z, x + w, hoehe, z + t, farbe with { Y = farbe.Y + Texturen.Marke(schicht) }));
+            return farbe;
+        }
         _teile.Add(Quader(x, 0.02f, z, x + w, hoehe, z + t, farbe));
         if (boden == "fliesen")
         {

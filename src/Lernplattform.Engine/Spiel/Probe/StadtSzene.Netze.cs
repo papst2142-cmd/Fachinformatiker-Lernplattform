@@ -352,6 +352,7 @@ public sealed partial class StadtSzene
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
+            TexturenMarkieren(netz, haus);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -374,9 +375,32 @@ public sealed partial class StadtSzene
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
+        TexturenMarkieren(gefaerbt, haus);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
+
+    /// <summary>Gegenprobe Welle G5a: Netze ohne Materialmarken wie bis A 1.49.0 (nur Tests, je Ablauf).</summary>
+    public static bool TexturenAusFuerTests { get => TexturenAus.Value; set => TexturenAus.Value = value; }
+    private static readonly AsyncLocal<bool> TexturenAus = new();
+
+    /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>).</summary>
+    private static void TexturenMarkieren(Netz netz, StadtHaus haus)
+    {
+        if (!TexturenAus.Value)
+        {
+            netz.HausMarkieren(Texturen.WandSchicht(haus.Id.Split('#')[0]), Texturen.Bitumen);
+        }
+    }
+
+    /// <summary>Welle G5a: Bodenfarben der Stadt und ihre Texturen (Strasse, Weg/Gehweg, Gras, Park).</summary>
+    public static readonly IReadOnlyList<(Vector3 Farbe, int Schicht)> BodenTexturen =
+    [
+        (Farben.Strasse, Texturen.Schicht("ph_clean_asphalt")),
+        (Mischen(Farben.Strasse, Weiss, 0.45f), Texturen.Schicht("acg_PavingStones081")),
+        (Farben.Boden, Texturen.Schicht("acg_Grass004")),
+        (Farben.Park, Texturen.Schicht("acg_Grass004")),
+    ];
 
     /// <summary>Welle Q2: die Questgeber draussen, die zu diesem Haus gehoeren, nah als Figur, fern als Kaesten.</summary>
     private void QuestgeberAmHaus(Netz netz, StadtHaus haus, bool fern)
