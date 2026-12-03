@@ -56,6 +56,9 @@ public static unsafe class VulkanProbe
         + "AAUAAABBAAYAEgAAABMAAAANAAAADwAAABEAAAA9AAQABgAAABQAAAATAAAAUAAHAAcAAAAWAAAACgAAABQAAAAVAAAACgAAAD4AAwAJAAAAFg"
         + "AAAP0AAQA4AAEA";
 
+    /// <summary>Der Treiber gibt keinen Speicher (Ergebnis „nein“, keine Ausnahme der Probe).</summary>
+    private sealed class KeinSpeicherException(string text) : Exception(text);
+
     /// <summary>Die Probe; wirft nie. <paramref name="grenze"/> begrenzt die Messzeit (danach Abbruch mit den bis dahin gemessenen Stufen).</summary>
     public static VulkanErgebnis Messen(TimeSpan? grenze = null)
     {
@@ -64,6 +67,11 @@ public static unsafe class VulkanProbe
         {
             using var p = new Lauf(zeilen, grenze ?? TimeSpan.FromSeconds(20));
             return p.Los();
+        }
+        catch (KeinSpeicherException e)
+        {
+            zeilen.Add("Fehler: " + e.Message);
+            return new VulkanErgebnis(false, "kein Grafikspeicher (" + e.Message + ")", zeilen);
         }
         catch (Exception e)
         {
@@ -110,6 +118,12 @@ public static unsafe class VulkanProbe
                 return new TeilBild(e with { Ja = false }, 0, 0, null);
             }
             return new TeilBild(e, l.ExportHandle, l.ExportGroesse, l);
+        }
+        catch (KeinSpeicherException ex)
+        {
+            l?.Dispose();
+            zeilen.Add("Fehler: " + ex.Message);
+            return new TeilBild(new VulkanErgebnis(false, "kein Grafikspeicher (" + ex.Message + ")", zeilen), 0, 0, null);
         }
         catch (Exception ex)
         {
@@ -603,7 +617,15 @@ public static unsafe class VulkanProbe
                     SType = StMemoryAllocateInfo, PNext = teilBild != 0 ? (nint)export : 0, AllocationSize = anf.Size, MemoryTypeIndex = art,
                 };
                 ulong mem;
-                Pruefe(((delegate* unmanaged<nint, MemoryAllocateInfo*, nint, ulong*, int>)_l.F("vkAllocateMemory"))(_g, &mai, 0, &mem), "vkAllocateMemory");
+                var rc = ((delegate* unmanaged<nint, MemoryAllocateInfo*, nint, ulong*, int>)_l.F("vkAllocateMemory"))(_g, &mai, 0, &mem);
+                // A 1.50.0 (Lauf 1440, Intel-Mac mit MoltenVK, Apple Paravirtual device): der Treiber gibt keinen Speicher
+                // (VK_ERROR_OUT_OF_HOST_MEMORY -1, VK_ERROR_OUT_OF_DEVICE_MEMORY -2). Das Geraet kann die Probe dann nicht, wie
+                // ohne Treiber: Ergebnis „nein“ mit Grund, kein Programmfehler
+                if (rc is -1 or -2)
+                {
+                    throw new KeinSpeicherException("vkAllocateMemory = " + rc.ToString(CultureInfo.InvariantCulture));
+                }
+                Pruefe(rc, "vkAllocateMemory");
                 _weg.Add(("vkFreeMemory", mem));
                 return mem;
             }
