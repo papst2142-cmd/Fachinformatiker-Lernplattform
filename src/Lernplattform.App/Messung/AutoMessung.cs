@@ -357,6 +357,8 @@ public static partial class AutoMessung
             funde += await Ausgabe3DAsync(ansicht);            // Welle A 1.21.0: 3D ohne Kopie (Ring), Gegenproben alter Weg und Fehler
             Zeitplan("ZeichenStrangAsync");
             funde += await ZeichenStrangAsync(ansicht);        // Welle Grafik G2b: eigener Zeichen-Strang, 200-ms-Block, Rueckfall
+            Zeitplan("VulkanG4aAsync");
+            funde += await VulkanG4aAsync();                   // Welle Grafik G4a: Vulkan-Probe (nur Messung, Info)
             if (Teil is null)
             {
                 // lokal (ohne Teil) auch der Teil der Testkarte; die CI misst ihn als eigenen Schritt

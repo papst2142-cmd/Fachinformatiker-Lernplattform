@@ -24,6 +24,22 @@ sealed class Program
         {
             return BerichtProbe(lauf);
         }
+        // Welle Grafik G4a (A 1.49.0): Vulkan-Probe in einem eigenen Prozess ohne Fenster (VulkanMessung startet ihn), damit ein
+        // Treiberfehler nie das Programm beendet; schreibt die Zeilen in die genannte Datei
+        if (Environment.GetEnvironmentVariable(Lernplattform.Spiel.VulkanMessung.Schalter) is { Length: > 0 } vulkanDatei)
+        {
+            return Lernplattform.Spiel.VulkanMessung.KindLauf(vulkanDatei);
+        }
+        // Welle Grafik G4a: Fenster-Probe (nur Start-Test und lokal): Oberflaeche im Vulkan-Modus, Dreieck aus eigenem Vulkan-Bild
+        if (Environment.GetEnvironmentVariable(Lernplattform.Spiel.VulkanFensterProbe.Schalter) is { Length: > 0 })
+        {
+            return AppBuilder.Configure<Lernplattform.Spiel.VulkanFensterProbe>()
+                .UsePlatformDetect()
+                .With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Vulkan, X11RenderingMode.Glx, X11RenderingMode.Software] })
+                .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Vulkan, Win32RenderingMode.AngleEgl, Win32RenderingMode.Software] })
+                .LogToTrace()
+                .StartWithClassicDesktopLifetime(args);
+        }
         if (Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_AUTO") is { Length: > 0 } modus)
         {
             return Updater.Auto(modus);
