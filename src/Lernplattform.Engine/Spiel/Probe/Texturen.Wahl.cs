@@ -9,7 +9,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// <item>Haus: <c>stadtdaten.texturen</c> <c>{Kennung: {wand, dach}}</c>, Kennung wie bei <c>stadtdaten.farben</c> (Ort oder
 /// Modellname eines Gebaeudes ohne Ort). <c>wand</c> = Kennung einer Wandtextur oder <see cref="WandFarbe"/> (keine Textur, die
 /// Farbe des Hauses zaehlt); <c>dach</c> = Kennung eines Dachziegels fuer schraege Dachflaechen. Ohne Eintrag gilt die Vorgabe
-/// (<see cref="WandSchicht"/>, Flachdach Bitumen, schraege Daecher ohne Textur).</item>
+/// (<see cref="WandSchicht"/>, Daecher ohne Textur, seit A 1.50.0 auch Flachdaecher).</item>
 /// <item>Raum: Feld <c>bodentextur</c> eines Raums oder Flurs = Kennung einer Textur der Bodenart (<see cref="InnenSchicht"/>).</item>
 /// </list>
 /// Eine Datei mit einem dieser Felder bekommt die Formatnummer 6 (<c>.fistadt</c>) bzw. 8 (<c>.fisbau</c>); jede andere bleibt

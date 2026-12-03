@@ -148,4 +148,42 @@ public sealed class TexturMarkenNurHausTests
             Assert.False(Texturen.OhneTextur(n), n);
         }
     }
+    /// <summary>Bitumen-Schichten (Marke ueber den Gruenanteil, Texturen.Lesen) in allen Hausnetzen einer Szene.</summary>
+    private static int BitumenEcken(StadtSzene sz)
+    {
+        var f = sz.Vorbereiten();
+        var zahl = 0;
+        foreach (var haus in sz.Haeuser)
+        {
+            if (f.Haeuser[haus] is not { } netz)
+            {
+                continue;
+            }
+            var e = netz.EckenFeld;
+            for (var i = 0; i + Netz.Zahlen <= e.Length; i += Netz.Zahlen)
+            {
+                zahl += Texturen.Lesen(new Vector3(e[i + 6], e[i + 7], e[i + 8])).Schicht == Texturen.Bitumen ? 1 : 0;
+            }
+        }
+        return zahl;
+    }
+
+    /// <summary>
+    /// A 1.50.0 (Nico 03.12.2026 20:01 MEZ, Karte „Ohne Bitumen, Daecher wie heute“): kein Dach bekommt von selbst Bitumen; alle
+    /// Daecher richtet A 1.51.0 (Weisung P12-609). Gegenprobe: mit der alten Regel (BitumenFuerTests) gibt es Bitumen-Ecken.
+    /// </summary>
+    [Fact]
+    public void KeinBitumen_AufDaechern_GegenprobeAlteRegel()
+    {
+        Assert.Equal(0, BitumenEcken(Szene(null, Jahreszeit.Sommer)));
+        StadtSzene.BitumenFuerTests = true;
+        try
+        {
+            Assert.True(BitumenEcken(Szene(null, Jahreszeit.Sommer)) > 100);
+        }
+        finally
+        {
+            StadtSzene.BitumenFuerTests = false;
+        }
+    }
 }

@@ -423,7 +423,9 @@ public sealed partial class StadtSzene
         if (!TexturenAus.Value)
         {
             var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, haus.Id);
-            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
+            // A 1.50.0 (Nico 03.12.2026 20:01 MEZ, Karte „Ohne Bitumen, Daecher wie heute“): Flachdaecher ohne Bitumen, alle
+            // Daecher richtet A 1.51.0 mit der Dachliste (Weisung P12-609); schraege Daecher nur mit Wahl im Werkzeug (Ziegel)
+            netz.HausMarkieren(wand, BitumenFuerTests ? Texturen.Bitumen : -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
         }
     }
 
@@ -435,6 +437,10 @@ public sealed partial class StadtSzene
             ohne.Add((von, bis));
         }
     }
+
+    /// <summary>Gegenprobe A 1.50.0: Flachdaecher mit Bitumen wie im Stand vor Nicos Wahl (nur Tests, je Ablauf).</summary>
+    public static bool BitumenFuerTests { get => BitumenAn.Value; set => BitumenAn.Value = value; }
+    private static readonly AsyncLocal<bool> BitumenAn = new();
 
     /// <summary>Gegenprobe Welle G5b: Marken am Haus wie vor dem Fund (auch auf Baeumen und Deko), nur Tests, je Ablauf.</summary>
     public static bool TexturAlteMarkenFuerTests { get => TexturAlteMarken.Value; set => TexturAlteMarken.Value = value; }

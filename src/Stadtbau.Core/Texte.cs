@@ -1364,7 +1364,7 @@ public static partial class Texte
     public const string TexturDach = "Dach (schräge Flächen)";
     public const string TexturFarbe = "Keine Textur (Farbe des Hauses)";
     public const string TexturDachKeine = "Vorgabe: keine Textur";
-    public const string TexturHinweis = "Flachdächer bekommen immer Bitumenbahnen. Fenster, Türen, Rahmen und Pflanzen behalten ihre Farbe.";
+    public const string TexturHinweis = "Dächer ohne gewählte Ziegel behalten ihre Farbe. Fenster, Türen, Rahmen und Pflanzen behalten ihre Farbe.";
     public const string BodenMuster = "Muster";
     public const string BodenMusterTipp = "Textur des Bodens in diesem Bereich. Im Spiel liegt genau dieses Muster.";
 

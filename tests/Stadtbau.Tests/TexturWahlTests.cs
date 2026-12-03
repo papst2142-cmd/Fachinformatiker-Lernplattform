@@ -81,8 +81,8 @@ public class TexturWahlTests
         Assert.True(p.AussenAendern("Textur Wand", a => AussenBearbeitung.TexturSetzen(a, "bank", "wand", Texturen.WandFarbe)));
         var werkzeug = Schichten(Werkzeug(p), "bank");
         Assert.DoesNotContain(werkzeug.Keys, s => Texturen.Alle[s].Art == "wand");
-        // Flachdach und Glas bleiben
-        Assert.True(werkzeug.ContainsKey(Texturen.Bitumen));
+        // Flachdaecher ohne Bitumen (A 1.50.0, Nico: Daecher wie heute)
+        Assert.False(werkzeug.ContainsKey(Texturen.Bitumen));
         var f = StadtFassung.Lesen(p.Exportieren(Zeit));
         Assert.Equal(werkzeug, Schichten(Spiel(f), "bank"));
     }

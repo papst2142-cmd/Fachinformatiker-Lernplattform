@@ -7,7 +7,7 @@ Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft u
 
 Häuser und Räume bekommen echte Oberflächen wie im Spiel der Lernplattform, und das Werkzeug rechnet beim Export das Licht der Stadt.
 
-- Für jedes Haus lassen sich Wand und Dach eine Oberfläche zuweisen (zum Beispiel Putz, Backstein, Ziegel), für jeden Raum der Boden (Teppich, Fliesen, Holz, Beton). Die 3D-Ansicht zeigt sie genau so wie das Spiel.
+- Für jedes Haus lässt sich der Wand eine Oberfläche zuweisen (zum Beispiel Putz oder Backstein) und einem schrägen Dach Ziegel, für jeden Raum der Boden (Teppich, Fliesen, Holz, Beton). Dächer ohne gewählte Ziegel behalten ihre Farbe. Die 3D-Ansicht zeigt alles genau so wie das Spiel.
 - Beim Export rechnet das Werkzeug das Licht der Stadt (weiche Schatten der Häuser, dunklere Wandfüße) und legt es in die Export-Datei. Das Spiel zeichnet dann genau dieses Licht.
 - Wege zu neu gesetzten Türen liegen am Boden und schweben nicht mehr über dem Sockel des Hauses.
 - An Teichen und am Fluss liegt wie im Spiel ein heller Kiesrand, die Tannen flackern nicht mehr.

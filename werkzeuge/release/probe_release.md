@@ -1,6 +1,7 @@
-Die Stadt im Spiel bekommt echte Oberflächen: Wände, Dächer, Gehwege, Straßen, Wiesen und Böden zeigen jetzt Stein, Putz, Ziegel, Asphalt, Gras, Teppich und Beton statt glatter Farben. Dazu kommen weiches Licht mit Schatten und ein Kiesrand an Teichen und am Fluss.
+Die Stadt im Spiel bekommt echte Oberflächen: Wände, Gehwege, Straßen, Wiesen und Böden zeigen jetzt Stein, Putz, Backstein, Asphalt, Gras, Teppich und Beton statt glatter Farben. Dazu kommen weiches Licht mit Schatten und ein Kiesrand an Teichen und am Fluss.
 
 - Die Oberflächen stammen aus freien Bildsammlungen ohne Nutzungsbedingungen (Poly Haven und ambientCG, CC0). Am PC werden sie in hoher Auflösung gezeichnet, am Handy in einer kleineren, schnell ladbaren Form. Die Farben der Häuser bleiben erkennbar, die Oberfläche liegt darüber.
+- Die Dächer bleiben wie bisher; sie bekommen in einer späteren Version passende Ziegel und Flachdach-Oberflächen.
 - In den Räumen liegt je Gebäude ein eigener Teppich (zum Beispiel im Amt, in der Bitweiche und zu Hause), Werkstätten und Lager bekommen Beton.
 - Die Stadt hat jetzt ein fest gerechnetes Licht: Häuser werfen weiche Schatten auf Straßen und Wiesen, an Hauswänden wird es zum Boden hin etwas dunkler. Das Licht kostet beim Zeichnen keine Zeit, es wird beim Bau der Stadt im Stadtbau-Werkzeug einmal gerechnet und mit der Stadt gespeichert.
 - An Teichen und an beiden Ufern des Flusses liegt ein heller Kiesstreifen, der weich in die Wiese übergeht.
