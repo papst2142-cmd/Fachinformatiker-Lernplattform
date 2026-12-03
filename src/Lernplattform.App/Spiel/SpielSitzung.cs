@@ -372,6 +372,11 @@ public sealed class SpielSitzung
         {
             Abgleichen();
             Spiel.FahrplanNeu(Core.Texte.ZugTexte.Format(Core.Texte.ZugTexte.Angekommen, name));
+            // Welle Grafik G3b (V5): ohne Szene am Bahnhof (ohne 3D, Mac ohne OpenGL) gleich danach aufraeumen (kein Bild, auf das zu warten waere)
+            if (!IstProbe)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(Aufraeumen, Avalonia.Threading.DispatcherPriority.Background);
+            }
         }
         return grund;
     }
