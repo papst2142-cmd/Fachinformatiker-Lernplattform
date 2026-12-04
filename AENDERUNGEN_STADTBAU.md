@@ -12,6 +12,7 @@ Das Werkzeug baut neue Städte auf der Stadt auf, die das Spiel gerade zeigt, un
 - Eine Straße über einer Senke wird von selbst zur Brücke mit Platte, offenem Geländer und Bogen. Unter einer Straße darf gesenkt werden, gehoben wird dort weiterhin nicht.
 - Die Spielfigur geht über die Brücke und nie ins Wasser.
 - Die 3D-Ansicht zeigt die Jahreszeiten, das bewegte Wasser, Bitumen auf Flachdächern und die Fenster von Bank und Amt wie das Spiel.
+- Die 3D-Ansicht zeigt die Türen, Wege und Fensterkästen wie das Spiel: an jedem Haus nur die Tür zum Weg, die blauen Kästen der Betriebswerkstatt auf der Wand. Die Stadt-Datei bleibt dabei unverändert.
 - Projekte und Export-Dateien mit einer Senke haben ein neues Format. Alle anderen behalten ihr bisheriges Format und öffnen sich wie bisher.
 
 ## S 0.77.0

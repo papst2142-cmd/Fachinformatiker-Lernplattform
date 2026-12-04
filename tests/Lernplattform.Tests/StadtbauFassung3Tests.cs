@@ -38,16 +38,21 @@ public sealed class StadtbauFassung3Tests
     /// <summary>Das Licht von Fassung 2 aus der Szene des Spiels (Grundlage der Fassung 3).</summary>
     private static readonly Lazy<Lichtkarte> Licht2 = new(() => MitTuerenVorP12640(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!));
 
-    /// <summary>A 1.51.0: Rechnung mit den Tueren wie vor Weisung P12-640 (so entstand das Licht der Fassung 3).</summary>
+    /// <summary>
+    /// A 1.51.0: Rechnung mit den Tueren wie vor Weisung P12-640 (so entstand das Licht der Fassung 3), dazu die Kaesten an der Kante
+    /// des Hauskastens wie vor Weisung P12-648.
+    /// </summary>
     private static T MitTuerenVorP12640<T>(Func<T> rechnung)
     {
         Tuerfeld.AltFuerTests = true;
+        StadtSzene.TorAltFuerTests = true;
         try
         {
             return rechnung();
         }
         finally
         {
+            StadtSzene.TorAltFuerTests = false;
             Tuerfeld.AltFuerTests = false;
         }
     }

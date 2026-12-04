@@ -13,6 +13,8 @@ namespace Lernplattform.Tests;
 /// am Hausfuss der alten Tueren). Stadt 1 Fassung 4 = Fassung 2 bytegleich plus das Licht der Szene von heute; neu sind nur der
 /// Kopf ("formatversion" 6, "fassung" 4), die Zeile "licht" und die Pruefsumme. Nicos Stadt (Fassung 2) bleibt unveraendert.
 /// Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG4_SCHREIBEN=1</c> (nie von Hand).
+/// Seit Weisung P12-648 (Sollwert-Aenderung Nr. 38) gilt Fassung 5 (Licht mit den Kaesten auf der Wand); Fassung 4 bleibt unveraendert
+/// liegen, ihr Licht ist die Rechnung des Spiels mit den Kaesten an der Kante des Hauskastens (<see cref="StadtSzene.TorAltFuerTests"/>).
 /// </summary>
 public sealed class StadtbauFassung4Tests
 {
@@ -35,6 +37,20 @@ public sealed class StadtbauFassung4Tests
     private static StadtSzene Szene(StadtFassung f) =>
         StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, null, FestDekoTests.Daten.Value);
 
+    /// <summary>A 1.51.0: Rechnung mit den Kaesten wie vor Weisung P12-648 (so entstand das Licht der Fassung 4).</summary>
+    internal static T MitKaestenVorP12648<T>(Func<T> rechnung)
+    {
+        StadtSzene.TorAltFuerTests = true;
+        try
+        {
+            return rechnung();
+        }
+        finally
+        {
+            StadtSzene.TorAltFuerTests = false;
+        }
+    }
+
     [Fact]
     public void Schreiben_NurMitSchalter()
     {
@@ -42,15 +58,15 @@ public sealed class StadtbauFassung4Tests
         {
             return;
         }
-        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 4, Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!);
+        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 4, MitKaestenVorP12648(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!));
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Datei4), neu);
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Kopie), neu);
     }
 
     [Fact]
-    public void Aktiv_IstFassung4_FormatOhneFund()
+    public void Fassung4_FormatOhneFund()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        var f = Fassung4.Value;
         Assert.Equal(4, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         Assert.Empty(StadtbauPruefung.Format(Py.Lesen(Bytes(Datei4))));
@@ -78,15 +94,16 @@ public sealed class StadtbauFassung4Tests
     }
 
     /// <summary>
-    /// Datei = Spiel: das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 4 rechnet. Gegenprobe: das Licht der
-    /// Fassung 3 weicht davon ab (an den Tueren aus P12-640).
+    /// Datei = Spiel (bis Weisung P12-648): das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 4 mit den Kaesten
+    /// an der Kante des Hauskastens rechnet; mit den Kaesten von heute gilt Fassung 5 (<see cref="StadtbauFassung5Tests"/>).
+    /// Gegenprobe: das Licht der Fassung 3 weicht davon ab (an den Tueren aus P12-640).
     /// </summary>
     [Fact]
-    public void Licht_GleichDerRechnungDesSpiels_GegenprobeFassung3()
+    public void Licht_GleichDerRechnungDesSpiels_KaestenVorP12648_GegenprobeFassung3()
     {
-        var sz = Szene(Fassung4.Value);
+        var sz = MitKaestenVorP12648(() => Szene(Fassung4.Value));
         var datei = Fassung4.Value.Licht!;
-        var gerechnet = Lichtkarte.Rechnen(sz)!;
+        var gerechnet = MitKaestenVorP12648(() => Lichtkarte.Rechnen(Szene(Fassung4.Value))!);
         Assert.Equal((gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z), (datei.Breite, datei.Hoehe, datei.X, datei.Z));
         Assert.True(gerechnet.Rg.AsSpan().SequenceEqual(datei.Rg), "Licht der Datei weicht von der Rechnung des Spiels ab");
         Assert.Same(datei, sz.GebackenesLicht);

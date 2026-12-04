@@ -221,6 +221,64 @@ public sealed partial class StadtSzene
         }
     }
 
+    /// <summary>Gegenprobe Weisung P12-648: Kaesten (Tore, Fenster) an der Kante des Hauskastens wie bis P12-647 (nur Tests, je Ablauf).</summary>
+    public static bool TorAltFuerTests { get => TorAlt.Value; set => TorAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TorAlt = new();
+
+    /// <summary>
+    /// Weisung P12-648: Lage eines Kastens von <paramref name="x1"/> bis <paramref name="x2"/> und <paramref name="unten"/> bis
+    /// <paramref name="oben"/> auf der echten Wand eines Grafik-Modells. Je Hoehe die vorderste Stelle der Wand hinter dem Kasten
+    /// (Strahlen von vorn, 5 Spalten, alle 0,05 hoch; vorderste Stelle, damit er nirgends in der Wand steckt); wo die Tiefe springt
+    /// (Obergeschoss kragt aus), wird die Grenze auf 0,001 genau gesucht und der Kasten dort geteilt. Rueckgabe: Stuecke (unten, oben,
+    /// Karten-y der Vorderseite der Wand). Ohne Treffer in einer Hoehe gilt die Tiefe darunter, ganz ohne Treffer die Kante des Kastens.
+    /// </summary>
+    public static List<(float Unten, float Oben, float Z)> TorWand(IEnumerable<ModellStueck> stuecke, GrafikBibliothek grafik, float x1, float x2, float unten, float oben, float front)
+    {
+        var liste = stuecke.ToList();
+        float? Tiefe(float y)
+        {
+            float? best = null;
+            for (var i = 0; i < 5; i++)
+            {
+                var p = new Vector3(x1 + ((x2 - x1) * (0.1f + (0.2f * i))), y, front + 0.5f);
+                if (StadtTueren.Treffer(liste, grafik, p, new Vector3(0, 0, -1), 2.5f) is { } t)
+                {
+                    var z = MathF.Min(front, p.Z - t.T);
+                    best = best is { } b ? MathF.Max(b, z) : z;
+                }
+            }
+            return best;
+        }
+        var schritte = Math.Max(2, (int)MathF.Ceiling((oben - unten) / 0.05f));
+        var hoehen = Enumerable.Range(0, schritte + 1).Select(k => unten + ((oben - unten) * k / schritte)).ToList();
+        var tiefen = new List<float>();
+        foreach (var y in hoehen)
+        {
+            tiefen.Add(Tiefe(Math.Clamp(y, unten + 0.005f, oben - 0.005f)) ?? (tiefen.Count > 0 ? tiefen[^1] : front));
+        }
+        var stufen = new List<(float Unten, float Oben, float Z)>();
+        var von = unten;
+        for (var k = 1; k < hoehen.Count; k++)
+        {
+            if (MathF.Abs(tiefen[k] - tiefen[k - 1]) <= 0.01f)
+            {
+                continue;
+            }
+            // Grenze zwischen zwei Hoehen genau suchen (Halbieren)
+            float a = hoehen[k - 1], b = hoehen[k];
+            for (var n = 0; n < 7; n++)
+            {
+                var m = (a + b) / 2;
+                var t = Tiefe(m) ?? tiefen[k - 1];
+                (a, b) = MathF.Abs(t - tiefen[k - 1]) <= 0.01f ? (m, b) : (a, m);
+            }
+            stufen.Add((von, b, tiefen[k - 1]));
+            von = b;
+        }
+        stufen.Add((von, oben, tiefen[^1]));
+        return stufen;
+    }
+
     /// <summary>Ein Modell an (ox, oz) bauen; Rueckgabe: Kasten (ohne Baeume) fuer Tippen und Schild.</summary>
     private static (Vector3 Min, Vector3 Max) Modell(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, string modellName,
         List<(int Nr, PyObjekt Teil)> sichtbar, float ox, float oz, Vector3 ton, string seed, List<(double, double, double, double)> hindernisse,
@@ -404,7 +462,14 @@ public sealed partial class StadtSzene
                 {
                     float w = Zahl(teil, "w"), h = Zahl(teil, "h");
                     var (front, hoehe, _) = Fassade(x, x + w, y + h);
-                    teile.Add(Quader(x, hoehe, front, x + w, Math.Max(hoehe + 0.1f, front - y), front + 0.04f, Mischen(eigen, Schwarz, 0.35f)));
+                    var torOben = Math.Max(hoehe + 0.1f, front - y);
+                    // Weisung P12-648 (Nico a: „CC rueckt es im Spiel an die Wand“): der Kasten sitzt in jeder Hoehe auf der echten Wand
+                    // des Grafik-Modells, nicht an der Kante des Hauskastens (springt das Erdgeschoss zurueck, sitzt sein unterer Teil dort)
+                    var stufen = grafik is null || TorAlt.Value ? [(hoehe, torOben, front)] : TorWand(stuecke.Skip(drehSv), grafik, x, x + w, hoehe, torOben, front);
+                    foreach (var (u, o, z) in stufen)
+                    {
+                        teile.Add(Quader(x, u, z, x + w, o, z + 0.04f, Mischen(eigen, Schwarz, 0.35f)) with { Kasten = true });
+                    }
                     break;
                 }
                 case "kreis":
