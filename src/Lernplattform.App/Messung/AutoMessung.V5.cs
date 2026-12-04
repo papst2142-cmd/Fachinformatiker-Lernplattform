@@ -199,10 +199,19 @@ public static partial class AutoMessung
             $"verwaltet {Verwaltet / 1048576.0:0.0} MB, Arbeitsspeicher {Prozess / 1048576} MB, Grafikkarte {GlBytes / 1048576.0:0.0} MB in {GlZahl} Netzen");
     }
 
-    /// <summary>Bis die Stadt nichts mehr nachlaedt (hoechstens 5 s), dann noch zehn Bilder.</summary>
+    /// <summary>
+    /// Bis die Stadt nichts mehr nachlaedt (hoechstens 5 s) und ihre Bodenkarte fertig ist (A 1.51.0, im Hintergrund, hoechstens
+    /// weitere 30 s), dann noch zehn Bilder. Ohne das zweite Warten misst V5 die Zwischenfelder der laufenden Rechnung mit (bis zu
+    /// 80 MB, mal in „vorher“, mal in „zurueck“): kein Leck, aber Zufall in beide Richtungen (falsches Rot und falsches Gruen).
+    /// </summary>
     private static async Task V5RuhigAsync(MainView ansicht, SpielSeite seite)
     {
         for (var i = 0; i < 100 && seite.Flaeche.LaedtVor; i++)
+        {
+            await Task.Delay(50);
+            await ansicht.BildFertigAsync();
+        }
+        for (var i = 0; i < 600 && seite.Flaeche.BodenkarteAussteht; i++)
         {
             await Task.Delay(50);
             await ansicht.BildFertigAsync();

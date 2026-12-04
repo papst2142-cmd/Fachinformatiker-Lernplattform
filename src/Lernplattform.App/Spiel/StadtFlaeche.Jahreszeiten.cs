@@ -42,6 +42,13 @@ public sealed partial class StadtFlaeche
     /// <summary>True, sobald die Bodenkarte der aktuellen Szene hochgeladen ist (fuer Bilder und Messung).</summary>
     public bool BodenkarteDa => _bodenGeladen is not null && Ist(_bodenFuer, _spiel?.Szene);
 
+    /// <summary>
+    /// True, solange die Bodenkarte der aktuellen Szene noch aussteht (Rechnung laeuft oder ist noch nicht angestossen; nur fuer
+    /// den Start-Test). Speicher V5 wartet darauf: die Rechnung haelt zeitweise Zwischenfelder in der Groesse der Karte (Stadt 1
+    /// rund 100 MB, Testkarte mehr), die sonst zufaellig in „vorher“ oder „zurueck“ mitgemessen werden.
+    /// </summary>
+    public bool BodenkarteAussteht => _bodenRechnen is { IsCompleted: false } || (_spiel?.Szene is { } sz && !Ist(_bodenFuer, sz));
+
     private unsafe void JahreszeitBinden(GlInterface gl, bool draussen, StadtSzene? szene)
     {
         var aktiv = (delegate* unmanaged[Stdcall]<int, void>)GlFunktion(gl, "glActiveTexture");
@@ -71,6 +78,8 @@ public sealed partial class StadtFlaeche
         // Bodenkarte: je Szene einmal im Hintergrund rechnen, danach hochladen
         if (draussen && szene is not null && !Ist(_bodenFuer, szene))
         {
+            // die Karte der verlassenen Szene zeichnet niemand mehr (uKarteAn 0): gleich freigeben, nicht erst mit der neuen
+            _bodenGeladen = null;
             if (_bodenRechnen is null)
             {
                 var uhr = Stopwatch.StartNew();
