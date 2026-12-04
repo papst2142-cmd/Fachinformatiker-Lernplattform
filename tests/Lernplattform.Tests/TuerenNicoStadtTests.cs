@@ -629,6 +629,214 @@ public class TuerenNicoStadtTests
         return q >= qs.Min() - 0.01f && q <= qs.Max() + 0.01f && vorne >= -tiefe - 0.01f;
     }
 
+    /// <summary>
+    /// Weisung P12-645 Punkt 1 (Nico „Ja, genau eine Tuer“): an jedem Haus mit Tuer ist ausser der gezeichneten Tuer keine Tuer des
+    /// Modells zu sehen, vorn auf der ganzen Breite und an beiden Seiten (Rueckseite bleibt). Gesucht wie <see cref="StadtTueren.TuerenWeg"/>
+    /// (dunkles Rechteck am Boden, bis <see cref="StadtTueren.TuerenWegOben"/> hoch), vorn bis zur Hausmitte, seitlich ueber die ganze Tiefe.
+    /// </summary>
+    public static List<string> WeitereTuerFunde(StadtSzene sz, string stufe)
+    {
+        var funde = new List<string>();
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var t in sz.Tueren)
+        {
+            if (StadtTueren.HausVon(sz, t) is not { } h || h.StueckeBis <= h.StueckeVon || sz.Grafik is null)
+            {
+                continue;
+            }
+            var c = new Vector2((h.Min.X + h.Max.X) / 2, (h.Min.Z + h.Max.Z) / 2);
+            var halb = new Vector2((h.Max.X - h.Min.X) / 2, (h.Max.Z - h.Min.Z) / 2);
+            var tief = MathF.Abs(t.Aussen.X) > 0.5f ? halb.X : halb.Y;
+            var lang = MathF.Abs(t.Aussen.X) > 0.5f ? halb.Y : halb.X;
+            var quer = new Vector2(-t.Aussen.Y, t.Aussen.X);
+            var vorn = c + (t.Aussen * tief);
+            var tuerQ = Vector2.Dot(t.Mitte - vorn, quer);
+            var seiten = new List<(Vector2 Mitte, Vector2 Aussen, float Weite, float Tief, string Name)> { (vorn, t.Aussen, lang, tief, "vorn") };
+            seiten.AddRange(StadtTueren.SeitenWaende(t.Aussen, h.Min, h.Max).Select(n => (n.Mitte, n.Aussen, n.Weite, n.Tief, "seitlich")));
+            foreach (var (mitte, aussen, weite, tiefe, name) in seiten)
+            {
+                foreach (var m in StadtTueren.ModellTueren(sz.Stuecke, h.StueckeVon, h.StueckeBis, i => sz.ModellAn(i), mitte, aussen, weite: weite, tief: tiefe,
+                    oben: StadtTueren.TuerenWegOben).Where(m => m.A2 > -weite && m.A1 < weite))
+                {
+                    var halbTuer = (t.Modell ? MathF.Max(StadtTueren.HalbRahmen, StadtTueren.GlasTuerBreit / 2) : StadtTueren.HalbRahmen) + Grenze;
+                    if (name == "vorn" && m.A2 >= tuerQ - halbTuer && m.A1 <= tuerQ + halbTuer)
+                    {
+                        continue;
+                    }
+                    var p = mitte + (new Vector2(-aussen.Y, aussen.X) * m.Mitte) - (aussen * m.Tiefe);
+                    // Kanten der gezeichneten Tuer selbst (parallel zur Seitenwand) zaehlen nicht
+                    if (name == "seitlich" && MathF.Abs(Vector2.Dot(p - t.Mitte, quer)) <= StadtTueren.HalbRahmen + 0.12f && Vector2.Dot(t.Mitte - p, t.Aussen) is >= -0.6f and <= 1.0f)
+                    {
+                        continue;
+                    }
+                    if (StadtTueren.InWandfarbe(sz.ModellAn(m.Stueck)!, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen))
+                    {
+                        continue;
+                    }
+                    funde.Add(string.Create(inv, $"{stufe}: {t.Ort} weitere Tuer des Modells {name} sichtbar ({sz.Stuecke[m.Stueck].Name} bei {p.X:F2}/{p.Y:F2})"));
+                }
+            }
+        }
+        return funde;
+    }
+
+    /// <summary>
+    /// Weisung P12-645 Punkte 2 und 3: Mittellinie des Wegs an der Tuer (der Streifen, der mittig an der Tuer ansetzt), ab der Tuer nach
+    /// aussen, als Punkte (Vor, Seitlich) zur Tuer; null = kein Streifen setzt an der Tuer an.
+    /// </summary>
+    private static List<Vector2>? WegLinie(StadtSzene sz, StadtTuer t)
+    {
+        var quer = new Vector2(-t.Aussen.Y, t.Aussen.X);
+        foreach (var w in sz.Streifen.Where(w => w.Breite <= StadtSzene.WegBreite + 0.01f && w.Punkte.Count >= 2))
+        {
+            var p = w.Punkte.Select(q => new Vector2(Vector2.Dot(q - t.Mitte, t.Aussen), Vector2.Dot(q - t.Mitte, quer))).ToList();
+            if (p[^1].Length() < p[0].Length())
+            {
+                p.Reverse();
+            }
+            var start = p.FindIndex(q => q.X >= -0.03f);
+            if (start < 0 || MathF.Abs(p[start].Y) > Grenze || (start == 0 ? p[0].X > 0.03f : MathF.Abs(p[start - 1].Y) > Grenze))
+            {
+                continue;
+            }
+            return [new Vector2(0, 0), .. p.Skip(start).Where(q => q.X > 1e-4f || MathF.Abs(q.Y) > 1e-4f)];
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Weisung P12-645 Punkt 2 (Nico „Nein, gerades Stueck“): die Mittellinie laeuft von der Tuer gerade (hoechstens 0,02 seitlich)
+    /// bis <see cref="StadtSzene.WegVorTuer"/> hinaus, oder bis sie mindestens eine halbe Wegbreite vor der Tuer auf Nicos weiteren Weg
+    /// trifft (Abzweig: dort biegt sie um mindestens 60 Grad ab, ohne Bogen); kein Bogen, der vorher zur Seite zieht.
+    /// </summary>
+    public static IEnumerable<string> GeradeFunde(StadtSzene sz, StadtTuer t)
+    {
+        if (WegLinie(sz, t) is not { } p)
+        {
+            yield break;
+        }
+        for (var i = 1; i < p.Count; i++)
+        {
+            if (MathF.Abs(p[i].Y) <= Grenze)
+            {
+                if (p[i].X >= StadtSzene.WegVorTuer - Grenze)
+                {
+                    yield break;
+                }
+                continue;
+            }
+            // p[i - 1] ist der letzte Punkt auf der Achse: Abzweig nur mit scharfer Ecke dort
+            var vorher = p[i - 1];
+            var richtung = Vector2.Normalize(p[i] - vorher);
+            if (vorher.X >= (StadtSzene.WegVorTuer - (StadtSzene.WegBreite / 2)) - Grenze && richtung.X <= 0.5f)
+            {
+                yield break;
+            }
+            yield return string.Create(CultureInfo.InvariantCulture, $"{t.Ort}: Weg verlaesst die Achse vor der Tuer schon bei {vorher.X:F2} (kein gerades Stueck bis {StadtSzene.WegVorTuer:F2})");
+            yield break;
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-645 Punkt 3 (Nico „Wegecken glaetten“; Abnahmesatz: der Weg laeuft in einer glatten Linie mittig auf die Tuer zu,
+    /// ohne Stufen, Zacken oder Knicke im letzten Stueck): auf den ersten 2,0 der Mittellinie ab der Tuer knickt sie an keinem Punkt
+    /// um mehr als 20 Grad; erlaubt ist nur der Abzweig aus Punkt 2 (ab 60 Grad, am Ende des geraden Stuecks, 0,25 bis 0,75 vor der Tuer).
+    /// </summary>
+    public static IEnumerable<string> KnickFunde(StadtSzene sz, StadtTuer t)
+    {
+        if (WegLinie(sz, t) is not { } p)
+        {
+            yield break;
+        }
+        var laenge = 0f;
+        for (var i = 1; i + 1 < p.Count && laenge <= 2.0f; i++)
+        {
+            laenge += Vector2.Distance(p[i - 1], p[i]);
+            var (a, b) = (p[i] - p[i - 1], p[i + 1] - p[i]);
+            if (a.Length() < 1e-4f || b.Length() < 1e-4f)
+            {
+                continue;
+            }
+            var cos = Vector2.Dot(Vector2.Normalize(a), Vector2.Normalize(b));
+            var grad = MathF.Acos(Math.Clamp(cos, -1f, 1f)) * 180f / MathF.PI;
+            if (grad <= 20f)
+            {
+                continue;
+            }
+            var abzweig = grad >= 60f && MathF.Abs(p[i].Y) <= Grenze && p[i].X >= (StadtSzene.WegVorTuer - (StadtSzene.WegBreite / 2)) - Grenze
+                && p[i].X <= StadtSzene.WegVorTuer + (StadtSzene.WegBreite / 2);
+            if (!abzweig)
+            {
+                yield return string.Create(CultureInfo.InvariantCulture, $"{t.Ort}: Knick {grad:F0} Grad bei {p[i].X:F2}/{p[i].Y:F2} vor der Tuer");
+            }
+        }
+    }
+
+    private static List<string> WegFunde(Func<StadtSzene, StadtTuer, IEnumerable<string>> pruefen) =>
+        [.. Stufen.SelectMany(st =>
+        {
+            var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(st), SpielGrafikTests.Bibliothek.Value);
+            return sz.Tueren.SelectMany(t => pruefen(sz, t)).Select(f => st.Name + ": " + f).ToList();
+        })];
+
+    [Fact]
+    public void JedesHaus_GenauEineTuer_GegenprobeNebeneingaenge()
+    {
+        var stadt = NicoStadt.Value;
+        var funde = Stufen.SelectMany(st => WeitereTuerFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name)).ToList();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        StadtTueren.WeitereTuerenAltFuerTests = true;
+        try
+        {
+            var alt = Stufen.SelectMany(st => WeitereTuerFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name)).ToList();
+            Assert.Contains(alt, f => f.Contains("lindenau weitere Tuer", StringComparison.Ordinal));
+            Assert.Contains(alt, f => f.Contains("Firma Stufe 3: gewerbehof weitere Tuer", StringComparison.Ordinal));
+        }
+        finally
+        {
+            StadtTueren.WeitereTuerenAltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void VorJederTuer_GeradesStueck_GegenprobeBogenVorDerTuer()
+    {
+        var funde = WegFunde(GeradeFunde);
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        StadtTuerweg.AbzweigAltFuerTests = true;
+        try
+        {
+            var alt = WegFunde(GeradeFunde);
+            foreach (var ort in new[] { "talheim:", "betriebswerkstatt:", "birkenhain:" })
+            {
+                Assert.Contains(alt, f => f.Contains(ort, StringComparison.Ordinal));
+            }
+        }
+        finally
+        {
+            StadtTuerweg.AbzweigAltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void WegZurTuer_OhneKnick_GegenprobeHarteEcken()
+    {
+        var funde = WegFunde(KnickFunde);
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        StadtSzene.WegGlattAltFuerTests = true;
+        try
+        {
+            var alt = WegFunde(KnickFunde);
+            Assert.Contains(alt, f => f.Contains("kaufhaus:", StringComparison.Ordinal));
+            Assert.Contains(alt, f => f.Contains("zweizimmer: zuhause:", StringComparison.Ordinal));
+            Assert.Contains(alt, f => f.Contains("Filiale 2, Rechenzentrum, Bahnhof neu: filiale:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            StadtSzene.WegGlattAltFuerTests = false;
+        }
+    }
+
     [Fact]
     public void JedeTuer_SitztWoNicoSieGesetztHat_InAllenStufen()
     {
@@ -772,6 +980,8 @@ public class TuerenNicoStadtTests
     [Fact]
     public void Gegenprobe_WegKurveUmgeklappt_WieVorRunde4_WirdGefunden()
     {
+        // A 1.51.0 (P12-645): mit dem Bogen dicht vor der Tuer wie bis P12-640 (sonst biegt der Weg dort scharf ab, ohne Kurve)
+        StadtTuerweg.AbzweigAltFuerTests = true;
         Netz.WegKurveAltFuerTests = true;
         try
         {
@@ -781,6 +991,7 @@ public class TuerenNicoStadtTests
         }
         finally
         {
+            StadtTuerweg.AbzweigAltFuerTests = false;
             Netz.WegKurveAltFuerTests = false;
         }
     }

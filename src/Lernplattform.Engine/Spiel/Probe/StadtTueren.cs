@@ -960,6 +960,91 @@ public static class StadtTueren
         }
     }
 
+    /// <summary>Gegenprobe P12-645: weitere Tueren des Modells nur bis <see cref="NebenTuerWeite"/> neben der gezeichneten Tuer weg (nur Tests, je Ablauf).</summary>
+    public static bool WeitereTuerenAltFuerTests { get => WeitereTuerenAlt.Value; set => WeitereTuerenAlt.Value = value; }
+    private static readonly AsyncLocal<bool> WeitereTuerenAlt = new();
+
+    /// <summary>
+    /// Weisung P12-645 Punkt 1 (Nico „Ja, genau eine Tuer“): jede Tuer des Modells an der Vorderseite des Hauses (ganze Breite, bis zur
+    /// Hausmitte tief) ausser der Tuer an <paramref name="tuer"/> und jede an den beiden Seitenwaenden in Wandfarbe (wie
+    /// <see cref="TuerenWeg"/>); auch an Haeusern, deren Tuer die des Modells ist. Die Rueckseite bleibt.
+    /// </summary>
+    public static void WeitereTuerenWeg(List<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Dictionary<int, GrafikModell> umgefaerbt,
+        Vector2 tuer, Vector2 aussen, Vector3 min, Vector3 max, bool modell)
+    {
+        if (WeitereTuerenAlt.Value || Tuerfeld.IstAlt || bis <= von)
+        {
+            return;
+        }
+        GrafikModell? An(int i) => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name);
+        var c = new Vector2((min.X + max.X) / 2, (min.Z + max.Z) / 2);
+        var halb = new Vector2((max.X - min.X) / 2, (max.Z - min.Z) / 2);
+        var tief = MathF.Abs(aussen.X) > 0.5f ? halb.X : halb.Y;
+        var lang = MathF.Abs(aussen.X) > 0.5f ? halb.Y : halb.X;
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        var vorn = c + (aussen * tief);
+        var tuerQ = Vector2.Dot(tuer - vorn, quer);
+        // was die gezeichnete Tuer (samt Rahmen) oder die benutzte Tuer des Modells (bis zur breitesten Glastuer) ueberdeckt, bleibt
+        var halbTuer = (modell ? MathF.Max(HalbRahmen, GlasTuerBreit / 2) : HalbRahmen) + 0.02f;
+        foreach (var t in ModellTueren(stuecke, von, bis, An, vorn, aussen, weite: lang, tief: tief, oben: TuerenWegOben)
+            .Where(t => t.A2 > -lang && t.A1 < lang && (t.A2 < tuerQ - halbTuer || t.A1 > tuerQ + halbTuer)))
+        {
+            Faerben(t, vorn, aussen);
+        }
+        foreach (var n in SeitenWaende(aussen, min, max))
+        {
+            foreach (var t in ModellTueren(stuecke, von, bis, An, n.Mitte, n.Aussen, weite: n.Weite, tief: n.Tief, oben: TuerenWegOben)
+                .Where(t => t.A2 > -n.Weite && t.A1 < n.Weite && !AnDerTuer(t, n.Mitte, n.Aussen)))
+            {
+                Faerben(t, n.Mitte, n.Aussen);
+            }
+        }
+        // die Kanten der Tuer selbst (Laibung, Dicke des Tuerblatts) liegen parallel zu den Seitenwaenden und gehoeren zu ihr
+        bool AnDerTuer(ModellTuer t, Vector2 mitte, Vector2 richtung)
+        {
+            var p = mitte + (new Vector2(-richtung.Y, richtung.X) * t.Mitte) - (richtung * t.Tiefe);
+            return MathF.Abs(Vector2.Dot(p - tuer, quer)) <= halbTuer + 0.1f && Vector2.Dot(tuer - p, aussen) is >= -0.6f and <= 1.0f;
+        }
+        void Faerben(ModellTuer t, Vector2 mitte, Vector2 richtung)
+        {
+            var gm = An(t.Stueck)!;
+            var lage = stuecke[t.Stueck].Lage;
+            var farbe = Wandfarbe(gm, lage, t, mitte, richtung);
+            var farben = (byte[])gm.Farben.Clone();
+            foreach (var d in t.Dreiecke.Concat(TuerRahmen(gm, lage, t, mitte, richtung)))
+            {
+                farben[d * 3] = (byte)MathF.Round(farbe.X * 255);
+                farben[(d * 3) + 1] = (byte)MathF.Round(farbe.Y * 255);
+                farben[(d * 3) + 2] = (byte)MathF.Round(farbe.Z * 255);
+            }
+            if (!farben.AsSpan().SequenceEqual(gm.Farben))
+            {
+                umgefaerbt[t.Stueck] = Gemerkt(gm, farben);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Umgefaerbte Modelle je Ausgangsmodell und Farben: derselbe Bau gibt dasselbe Objekt zurueck (der Teilbau des Werkzeugs vergleicht
+    /// Modelle nach Objekt und baut sonst jedes Haus mit weiterer Tuer bei jedem Bau neu).
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GrafikModell, List<GrafikModell>> Umfaerbungen = new();
+
+    private static GrafikModell Gemerkt(GrafikModell gm, byte[] farben)
+    {
+        var liste = Umfaerbungen.GetValue(gm, _ => []);
+        lock (liste)
+        {
+            if (liste.FirstOrDefault(m => m.Farben.AsSpan().SequenceEqual(farben)) is { } da)
+            {
+                return da;
+            }
+            var neu = gm.MitFarben(farben);
+            liste.Add(neu);
+            return neu;
+        }
+    }
+
     /// <summary>
     /// Die beiden Seitenwaende eines Hauskastens quer zur Richtung <paramref name="aussen"/>: Mitte, Richtung nach aussen,
     /// halbe Laenge und Tiefe (ganzer Kasten, denn Seitenwaende der Modelle koennen weit hinter dem Kasten liegen, z. B.

@@ -785,6 +785,21 @@ public sealed partial class StadtSzene
                 }
             }
         }
+        // A 1.51.0 (Weisung P12-645 Punkt 1, Nico „Ja, genau eine Tuer“): an jedem Haus mit Tuer jede weitere Tuer des Modells vorn (ganze
+        // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs)
+        if (grafik is not null)
+        {
+            foreach (var t in tueren)
+            {
+                var h = haeuser.FirstOrDefault(x => x.Id == t.Ort)
+                    ?? haeuser.FirstOrDefault(x => x.Id.StartsWith(t.Ort + "#", StringComparison.Ordinal) && x.Min.X - 0.05f <= t.Mitte.X
+                        && t.Mitte.X <= x.Max.X + 0.05f && x.Min.Z - 0.05f <= t.Mitte.Y && t.Mitte.Y <= x.Max.Z + 0.05f);
+                if (h is not null && !h.Fein.Aktiv)
+                {
+                    StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell);
+                }
+            }
+        }
         Zugbahn? zugbahn = null;
         if (grafik is not null)
         {

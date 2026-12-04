@@ -88,6 +88,13 @@ public static class StadtTuerweg
         return (p, r);
     }
 
+    /// <summary>Gegenprobe P12-645 Punkt 2: erste Ecke dicht vor der Tuer mit Bogen wie bisher (nur Tests, je Ablauf).</summary>
+    public static bool AbzweigAltFuerTests { get => AbzweigAlt.Value; set => AbzweigAlt.Value = value; }
+    private static readonly AsyncLocal<bool> AbzweigAlt = new();
+
+    /// <summary>So lang ist das gerade Stueck vor der Tuer mindestens (gleich <c>StadtSzene.WegVorTuer</c>).</summary>
+    public const float AbzweigBis = 0.5f;
+
     private static float Kreuz(Vector2 a, Vector2 b) => (a.X * b.Y) - (a.Y * b.X);
 
     /// <summary>
@@ -114,6 +121,14 @@ public static class StadtTuerweg
             {
                 radien[i] = 0;
             }
+        }
+        // Weisung P12-645 Punkt 2 (Nico „Nein, gerades Stueck“, Talheim, Betriebswerkstatt, Birkenhain): biegt der Weg so dicht vor der
+        // Tuer stark ab (erstes Stueck kuerzer als 0,5 plus halbe Breite, Knick ab 60 Grad), dass sein Bogen vor 0,5 begaenne, ist die
+        // erste Ecke ohne Bogen: das gerade Stueck geht senkrecht hinaus bis auf den weiteren Weg (Abzweig, ein Band ohne Ueberlagerung)
+        if (!AbzweigAlt.Value && !Tuerfeld.IstAlt && p.Count >= 3 && Vector2.Distance(p[0], p[1]) < AbzweigBis + halb
+            && Vector2.Dot(Vector2.Normalize(p[1] - p[0]), Vector2.Normalize(p[2] - p[1])) <= 0.5f)
+        {
+            radien[1] = 0;
         }
         var glatt = Kurve.Glatt(p, radien, Radius);
         if (glatt.Count < 2)

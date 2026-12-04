@@ -293,6 +293,8 @@ public class WegeTuerenTests
     public void Gegenprobe_VersatzWieBisher_Ueberlappt()
     {
         StadtTuerweg.VersatzAltFuerTests = true;
+        // A 1.51.0 (P12-645): Anschluss an die Tuer wie bis P12-640 (der glatte Bogen ersetzt sonst das Stueck mit dem Versatz)
+        StadtSzene.WegGlattAltFuerTests = true;
         try
         {
             var funde = Funde(Szene());
@@ -304,6 +306,7 @@ public class WegeTuerenTests
         }
         finally
         {
+            StadtSzene.WegGlattAltFuerTests = false;
             StadtTuerweg.VersatzAltFuerTests = false;
         }
     }

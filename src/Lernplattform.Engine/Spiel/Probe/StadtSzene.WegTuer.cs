@@ -69,6 +69,13 @@ public sealed partial class StadtSzene
             }
         }
         var knick = tuer + (aussen * WegVorTuer);
+        // Weisung P12-645 Punkt 3 (Nico „Wegecken glaetten“: Kaufhaus Treppenkante, Zweizimmer Knick, Filiale Stufe 2 S-Kurve): nach dem
+        // geraden Stueck fuehrt ein glatter Bogen (Bezier, Richtung an beiden Enden wie der Weg) auf Nicos Weg, flach genug
+        // (Laenge mindestens 2 mal der seitliche Versatz, mindestens WegVorTuer); vorher zwei harte Knicke im 45-Grad-Kegel
+        if (!WegGlattAlt.Value && WegGlatt(punkte, tuer, aussen, knick) is { } glatt)
+        {
+            return glatt;
+        }
         // Abstand in den Kegel vor dem Knick (>= 0: der Punkt liegt hoechstens 45 Grad zur Seite)
         float Kegel(Vector2 q) => Vor(q) - WegVorTuer - Seit(q);
         for (var j = 0; j < punkte.Count; j++)
@@ -96,6 +103,73 @@ public sealed partial class StadtSzene
             return neu.Count >= 2 ? neu : null;
         }
         return null;
+    }
+
+    /// <summary>Gegenprobe P12-645: Anschluss an Nicos Weg mit zwei harten Knicken im 45-Grad-Kegel (nur Tests, je Ablauf).</summary>
+    public static bool WegGlattAltFuerTests { get => WegGlattAlt.Value; set => WegGlattAlt.Value = value; }
+    private static readonly AsyncLocal<bool> WegGlattAlt = new();
+
+    /// <summary>
+    /// Weisung P12-645 Punkt 3: Tuer, gerades Stueck bis <paramref name="knick"/>, dann ein glatter Bogen bis zur ersten Stelle J von
+    /// Nicos Weg, die mindestens max(WegVorTuer, 2 * seitlicher Abstand) hinter dem Knick liegt (Steigung des Bogens hoechstens etwa
+    /// 3 zu 4), dann Nicos Weg weiter. Null = keine solche Stelle (der Weg biegt vorher ab).
+    /// </summary>
+    private static List<Vector2>? WegGlatt(IReadOnlyList<Vector2> punkte, Vector2 tuer, Vector2 aussen, Vector2 knick)
+    {
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        // Durchgang 0: J auf einem Stueck, das nach aussen laeuft; Durchgang 1 (der Weg biegt vorher zur Seite, z. B. Gewerbehof Stufe 1):
+        // J auf dem seitlichen Stueck, so weit seitlich wie hinter dem Knick (Bogen wie ein Viertelkreis)
+        for (var durchgang = 0; durchgang < 2; durchgang++)
+        {
+            for (var i = 0; i + 1 < punkte.Count; i++)
+            {
+                var (a, b) = (punkte[i], punkte[i + 1]);
+                var laenge = Vector2.Distance(a, b);
+                if (laenge < 1e-5f)
+                {
+                    continue;
+                }
+                var richtung = Vector2.Normalize(b - a);
+                var seitlich = Vector2.Dot(richtung, aussen) <= 0.2f;
+                var schritte = Math.Max(1, (int)MathF.Ceiling(laenge / 0.01f));
+                for (var k = 1; k <= schritte; k++)
+                {
+                    var q = Vector2.Lerp(a, b, k / (float)schritte);
+                    var vor = Vector2.Dot(q - tuer, aussen) - WegVorTuer;
+                    var seit = MathF.Abs(Vector2.Dot(q - tuer, quer));
+                    var passt = durchgang == 0
+                        ? !seitlich && vor >= MathF.Max(WegVorTuer, 2 * seit)
+                        : seitlich && vor >= WegBreite / 2 && seit >= vor;
+                    if (passt)
+                    {
+                        return Bogen(punkte, i, q, richtung, tuer, aussen, knick);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Tuer, Knick, Bezier-Bogen vom Knick (Richtung aussen) bis q auf dem Stueck i von Nicos Weg (Richtung des Stuecks), Rest des Wegs.</summary>
+    private static List<Vector2> Bogen(IReadOnlyList<Vector2> punkte, int i, Vector2 q, Vector2 richtung, Vector2 tuer, Vector2 aussen, Vector2 knick)
+    {
+        var d = Vector2.Distance(knick, q);
+        var (p1, p2) = (knick + (aussen * (d / 3)), q - (richtung * (d / 3)));
+        List<Vector2> neu = [tuer, knick];
+        const int Teile = 16;
+        for (var n = 1; n < Teile; n++)
+        {
+            var t = n / (float)Teile;
+            var u = 1 - t;
+            neu.Add((u * u * u * knick) + (3 * u * u * t * p1) + (3 * u * t * t * p2) + (t * t * t * q));
+        }
+        neu.Add(q);
+        if (Vector2.Distance(q, punkte[i + 1]) > 0.02f)
+        {
+            neu.Add(punkte[i + 1]);
+        }
+        neu.AddRange(punkte.Skip(i + 2));
+        return neu;
     }
 
     /// <summary>Weisung P12-640: so lang ist das gerade Wegstueck vor jeder Tuer mindestens.</summary>
