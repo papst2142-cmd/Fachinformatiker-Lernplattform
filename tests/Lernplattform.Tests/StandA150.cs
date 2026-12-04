@@ -17,6 +17,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _versatz = StadtTuerweg.VersatzAltFuerTests;
     private readonly bool _steg = Fusswege.GezeichnetAltFuerTests;
     private readonly bool _tuerfeld = Tuerfeld.AltFuerTests;
+    private readonly bool _tannen = Tannenersatz.AusFuerTests;
 
     public StandA150()
     {
@@ -29,6 +30,8 @@ internal sealed class StandA150 : IDisposable
         Fusswege.GezeichnetAltFuerTests = true;
         // A 1.51.0 (P12-640): Tueren ohne Tuerfeld, Wege an den Tueren wie bisher (eigene Proben in TuerenNicoStadtTests)
         Tuerfeld.AltFuerTests = true;
+        // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
+        Tannenersatz.AusFuerTests = true;
     }
 
     public void Dispose()
@@ -40,5 +43,6 @@ internal sealed class StandA150 : IDisposable
         StadtTuerweg.VersatzAltFuerTests = _versatz;
         Fusswege.GezeichnetAltFuerTests = _steg;
         Tuerfeld.AltFuerTests = _tuerfeld;
+        Tannenersatz.AusFuerTests = _tannen;
     }
 }
