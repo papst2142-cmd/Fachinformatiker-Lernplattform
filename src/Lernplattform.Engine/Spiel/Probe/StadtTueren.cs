@@ -623,7 +623,12 @@ public static class StadtTueren
         }
         var stuecke = Enumerable.Range(haus.StueckeVon, haus.StueckeBis - haus.StueckeVon)
             .Select(i => szene.Stuecke[i]).ToList();
-        gruende.AddRange(Flaeche(stuecke, szene.Grafik, tuer.Mitte, tuer.Aussen, tuer.Hoehe));
+        // A 1.51.0 (Weisung P12-640): sitzt die Tuer auf der Platte des Tuerfelds, ist diese die Wand um sie (glatt, so gross wie Tuer
+        // und Rahmen); was dahinter liegt, deckt sie zu (TuerenNicoStadtTests prueft das Feld mit Strahlen auf die ganze Szene)
+        if (!tuer.Feld)
+        {
+            gruende.AddRange(Flaeche(stuecke, szene.Grafik, tuer.Mitte, tuer.Aussen, tuer.Hoehe));
+        }
         var halb = HalbRahmen;
         if (ModellTueren(szene.Stuecke, haus.StueckeVon, haus.StueckeBis, szene.ModellAn, tuer.Mitte, tuer.Aussen, weite: halb + GlasTuerBreit, glas: true)
             .Any(t => t.A1 < halb && t.A2 > -halb && !InWandfarbeSichtbar(szene, t, tuer)))

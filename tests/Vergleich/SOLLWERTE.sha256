@@ -1,7 +1,7 @@
 # Sollwerte Stand C# A 0.41.1 (main 71de14c), Welle Sammelliste 217 (Weisung P12-14)
 # Aendern nur mit Nicos Freigabe: neuer Abschnitt in AENDERUNGEN_SOLLWERTE.md, dann
 # python3 -I werkzeuge/vergleich/sollwerte.py schreiben <n> (nie von Hand)
-# Aenderung: 36
+# Aenderung: 37
 403c51cbd4e86c41f86456f4f0a74ecf54b7a39ebd46db9b245326eaafdc075e  inhalte/fachgespraech.json
 f26e665baf88f4c2d7c4bb834cf90ffaf6d7ff4fd6f9188c8a38d3fdd5735645  inhalte/karteikarten.json
 446598838cc3acdd956ef284fa11bdd210e64cf5868d97a00a3d7871423d5658  inhalte/projektarbeiten.json
@@ -26,11 +26,12 @@ e569b465e253e19508289431594f7804132275c197a9e8c1a39f2ddccb1ab564  inhalte/spiel/
 83d72f624c1ec3b3019f4086dbe9a092425bbfddd8472198d23867fca3b32444  inhalte/szenarien_ap2.json
 d57db651f81bb655c482cf3de036e752e18d202a51c7be1d2b69411a564871f1  inhalte/themen.json
 017550c8b2fbc422857b4931999e9fd22d461243bffbafba38756bd096a51c08  inhalte_csharp/lernen/einteilung_bisher.json
-99432802a3686b30a230bcfc7158cb3d846ac9c09e208baec5ab8021260930a3  inhalte_csharp/spiel/stadtbau/aktiv.json
+e368a50c36a51324329475f0bda753ae1cee7401522422cba55e88c20f3a4c2f  inhalte_csharp/spiel/stadtbau/aktiv.json
 9535eba44542bf5dfcc3cd0893d9f2440b37a3b372836495691673a95f204a06  inhalte_csharp/spiel/stadtbau/stadt1_fassung0.fistadt
 ac1e91c9b9868df0a557c8cedbe1213a6d83de6e0f2d02365d80f5acc77bef01  inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt
 daf424f9536bb411a8ec1852514b5d5793cbac48fb67cdd8aa621c3bf713f930  inhalte_csharp/spiel/stadtbau/stadt1_fassung2.fistadt
 97b7def2ac76900b84a350c440853617f095f222ac6080f44a4b41d062fabdb9  inhalte_csharp/spiel/stadtbau/stadt1_fassung3.fistadt
+137cf1b4ad4a79e612ff2a39268a9578b1d25c29d4ac81923943df25676751d3  inhalte_csharp/spiel/stadtbau/stadt1_fassung4.fistadt
 38083022ccdcb33542b917c2cd3223afa2910246f1eae5702788416804d1aec0  src/Lernplattform.Core/Projekt/PdfZeichen.Tabelle.cs
 9311d9188ba07bd7e5f59d7bb25512a12cd5ec79cf181c5887d4895bdf1e2967  src/Lernplattform.Core/Rechner/PythonZeichen.Tabelle.cs
 b27d3bdebc7a9e0eca261528828a72a0e6de33529a02dc337cd4920b0cc237c3  src/Lernplattform.Core/Spiel/PyTitel.Tabelle.cs

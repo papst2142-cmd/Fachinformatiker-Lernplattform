@@ -43,6 +43,15 @@ public sealed record StadtTuer(string Ort, Vector2 Mitte, Vector2 Aussen, Vector
 
     /// <summary>Mit <see cref="Windfang"/>: Punkt auf der Hauswand hinter dem Vorbau (dort beginnt der Weg, dort prueft die Stadt die Tuer).</summary>
     public Vector2 AnWand { get; init; }
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-640): so weit hat das Spiel die Tuer von Nicos Punkt quer zur Wand gerueckt (Tuerfeld: weg von Hausecke
+    /// und Pfeiler, oder auf die naechste Tuer des Modells); der Weg fuehrt dann selbst mittig an die Tuer (StadtSzene.WegAnTuer).
+    /// </summary>
+    public float Gerueckt { get; init; }
+
+    /// <summary>A 1.51.0 (Weisung P12-640): die Tuer sitzt vorn auf einer Platte in Wandfarbe (Tuerfeld), die die Fassade glaettet.</summary>
+    public bool Feld { get; init; }
 }
 
 public sealed record StadtHaus(string Id, int TeileVon, int TeileBis, int StueckeVon, int StueckeBis, Vector3 Min, Vector3 Max)

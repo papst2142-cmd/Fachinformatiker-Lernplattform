@@ -25,73 +25,77 @@ public sealed partial class StadtSzene
     public static bool WegZurTuerAltFuerTests { get => WegZurTuerAlt.Value; set => WegZurTuerAlt.Value = value; }
     private static readonly AsyncLocal<bool> WegZurTuerAlt = new();
 
+    /// <summary>Wege an den Tueren wie vor A 1.51.0 (eigenes Stueck vom Tuerpunkt zur Tuer statt verlaengertem Weg)?</summary>
+    private static bool WegAnschlussAlt => WegZurTuerAlt.Value || Tuerfeld.IstAlt || WegHochAlt.Value;
+
     /// <summary>
-    /// Stueck vom Tuerpunkt (Ende des Wegs aus der Stadt-Datei) bis zur gezeichneten Tuer. Liegt die Tuer seitlich neben dem
-    /// Tuerpunkt (A 1.51.0: Tuer ganz auf der Wand, Weisung P12-639 Punkt 4), biegt der Weg wie die anderen Wege (gleicher
-    /// Belag) und trifft die Tuer gerade und mittig; sonst wie bisher ein gerades Stueck. Weisung P12-640 (Chat-Fund Talheim,
-    /// Betriebswerkstatt: Tuer mit Stufe im Gras, der Weg fuehrt daran vorbei): vor jeder Tuer liegt ein gerades Stueck von
-    /// mindestens <see cref="WegVorTuer"/>, auch wenn der Tuerpunkt dicht an der Wand liegt.
+    /// Stueck vom Tuerpunkt (Ende des Wegs aus der Stadt-Datei) bis zur gezeichneten Tuer, wie bis A 1.50.0: ein gerades, einfarbiges
+    /// Band. Seit A 1.51.0 (Weisungen P12-639, P12-640) fuehrt stattdessen der Weg selbst bis an die Tuer (<see cref="WegAnTuer"/>):
+    /// ein eigenes Stueck laege auf gleicher Hoehe ueber dem Weg und flackerte (Abnahmesatz P12-627, zwei Flaechen an derselben Stelle).
     /// </summary>
-    private static void WegZurTuer(List<Teil> teile, List<Streifen> streifen, Vector2 anfang, Vector2 tuer, Vector2 aussen, Vector3 farbe)
+    private static void WegZurTuer(List<Teil> teile, Vector2 anfang, Vector2 tuer, Vector2 aussen, Vector3 farbe)
     {
-        var quer = new Vector2(-aussen.Y, aussen.X);
-        var vor = Vector2.Dot(anfang - tuer, aussen);
-        var seitlich = MathF.Abs(Vector2.Dot(anfang - tuer, quer));
-        if (Tuerfeld.IstAlt)
+        if (!WegAnschlussAlt || Vector2.Distance(tuer, anfang) <= 0.02f || Vector2.Dot(anfang - tuer, aussen) <= 0)
         {
-            // wie vor P12-640: nur, wenn der Tuerpunkt vor der Tuer liegt
-            if (Vector2.Distance(tuer, anfang) <= 0.02f || vor <= 0)
-            {
-                return;
-            }
-        }
-        else if (vor < WegVorTuer && !WegZurTuerAlt.Value)
-        {
-            // gerades Stueck vor der Tuer; liegt der Tuerpunkt daneben, fuehrt ein Stueck laengs der Wand zu ihm. Als Streifen wie der
-            // Weg selbst (Bildpruefung P12-640 Runde 3: das Band blieb ohne Pflaster-Textur und lag als hellgraue Platte vor der Stufe)
-            var gerade = tuer + (aussen * WegVorTuer);
-            // steigt von der Tuer bis zum Ende auf die Hoehe der Wege (sonst lag es auf leicht ansteigendem Gelaende unter dem Gras,
-            // Bildpruefung Runde 4: Talheim)
-            streifen.Add(new Streifen([tuer, gerade], WegBreite, WegTuerHoehe, WegTuerHoehe, farbe, WegHochAlt.Value ? null : [WegTuerHoehe + 0.003f, Hoehe.Weg + 0.003f]));
-            if (seitlich > 0.02f)
-            {
-                var an = tuer + (aussen * MathF.Max(vor, WegBreite / 2));
-                streifen.Add(new Streifen([an, anfang + (aussen * MathF.Max(0f, (WegBreite / 2) - vor))], WegBreite, WegTuerHoehe, WegTuerHoehe, farbe));
-            }
             return;
         }
-        if (WegZurTuerAlt.Value || seitlich <= 0.02f || vor <= 0.02f)
-        {
-            if (WegZurTuerAlt.Value || Tuerfeld.IstAlt)
-            {
-                Linie(teile, [(anfang.X, anfang.Y), (tuer.X, tuer.Y)], WegTuerHoehe, WegBreite, farbe);
-            }
-            else
-            {
-                streifen.Add(new Streifen([anfang, tuer], WegBreite, WegTuerHoehe, WegTuerHoehe, farbe));
-            }
-            return;
-        }
-        // P12-640: das gerade Stueck vor der Tuer ist mindestens WegVorTuer lang (vorher die Haelfte, ab 0,02)
-        var knick = tuer + (aussen * (WegZurTuerAlt.Value || Tuerfeld.IstAlt ? MathF.Min(vor * 0.5f, WegBreite) : MathF.Min(MathF.Max(vor * 0.5f, WegVorTuer), vor)));
-        streifen.Add(new Streifen([tuer, knick, anfang], WegBreite, WegTuerHoehe, WegTuerHoehe, farbe));
+        Linie(teile, [(anfang.X, anfang.Y), (tuer.X, tuer.Y)], WegTuerHoehe, WegBreite, farbe);
     }
 
     /// <summary>
-    /// Bildpruefung P12-640 Runde 3: Wegstuecke zur Tuer sind jetzt Streifen (gepflastert wie der Weg); die Tuer eines fein gedrehten
-    /// Hauses entsteht im Rahmen des Hauses, darum werden die neuen Streifen ab <paramref name="von"/> sofort in die Welt gedreht
-    /// (Teile dreht <see cref="FeinDrehen"/> spaeter; Fund Test: Birkenhain ohne Weg vor der Tuer).
+    /// Weisungen P12-639 Punkt 4 und P12-640 (Chat-Funde Talheim, Betriebswerkstatt, Gewerbehof Stufe 1, Filiale Stufe 2): der Weg aus der
+    /// Stadt-Datei fuehrt bis an die gezeichnete Tuer und trifft sie gerade und mittig. Er laeuft von der Tuer mindestens
+    /// <see cref="WegVorTuer"/> gerade hinaus (Knick K) und trifft dann seinen weiteren Verlauf an der ersten Stelle, die von K aus
+    /// hoechstens 45 Grad zur Seite liegt (Tuer seitlich neben Nicos Punkt, Weg biegt dicht vor der Tuer ab); was dazwischen lag,
+    /// faellt weg. Ein Band (keine zwei Flaechen uebereinander, Abnahmesatz P12-627); die Hoehen rechnet der Aufrufer neu
+    /// (<see cref="WegHoehen"/>). Null = der Weg bleibt, wie er ist: er laeuft schon gerade und mittig von der Tuer bis WegVorTuer
+    /// hinaus, oder sein Verlauf erlaubt keinen Anschluss.
     /// </summary>
-    private static void StreifenDrehen(List<Streifen> streifen, int von, Hausdrehung.Feinlage lage)
+    public static List<Vector2>? WegAnTuer(IReadOnlyList<Vector2> punkte, Vector2 tuer, Vector2 aussen)
     {
-        if (!lage.Aktiv)
+        if (punkte.Count < 2)
         {
-            return;
+            return null;
         }
-        for (var i = von; i < streifen.Count; i++)
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        float Vor(Vector2 q) => Vector2.Dot(q - tuer, aussen);
+        float Seit(Vector2 q) => MathF.Abs(Vector2.Dot(q - tuer, quer));
+        for (var i = 0; i + 1 < punkte.Count; i++)
         {
-            streifen[i] = streifen[i] with { Punkte = [.. streifen[i].Punkte.Select(lage.Punkt)] };
+            if (Seit(punkte[i]) <= 0.02f && Seit(punkte[i + 1]) <= 0.02f && MathF.Min(Vor(punkte[i]), Vor(punkte[i + 1])) <= 0.02f
+                && MathF.Max(Vor(punkte[i]), Vor(punkte[i + 1])) >= WegVorTuer)
+            {
+                return null;
+            }
         }
+        var knick = tuer + (aussen * WegVorTuer);
+        // Abstand in den Kegel vor dem Knick (>= 0: der Punkt liegt hoechstens 45 Grad zur Seite)
+        float Kegel(Vector2 q) => Vor(q) - WegVorTuer - Seit(q);
+        for (var j = 0; j < punkte.Count; j++)
+        {
+            var g1 = Kegel(punkte[j]);
+            if (g1 < 0)
+            {
+                continue;
+            }
+            List<Vector2> neu = [tuer, knick];
+            if (j > 0)
+            {
+                var g0 = Kegel(punkte[j - 1]);
+                var x = Vector2.Lerp(punkte[j - 1], punkte[j], -g0 / (g1 - g0));
+                if (Vector2.Distance(x, knick) > 0.02f && Vector2.Distance(x, punkte[j]) > 0.02f)
+                {
+                    neu.Add(x);
+                }
+            }
+            if (Vector2.Distance(punkte[j], knick) > 0.02f)
+            {
+                neu.Add(punkte[j]);
+            }
+            neu.AddRange(punkte.Skip(j + 1));
+            return neu.Count >= 2 ? neu : null;
+        }
+        return null;
     }
 
     /// <summary>Weisung P12-640: so lang ist das gerade Wegstueck vor jeder Tuer mindestens.</summary>

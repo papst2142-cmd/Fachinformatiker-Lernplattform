@@ -128,8 +128,9 @@ public class TestdateiTests
     {
         // seit W4b (Weisung P12-228) nennt die mitgelieferte aktiv.json Nicos Stadt 1 als Fassung 1; die Testdatei hier ist
         // eine andere Fassung 1 (Probe der Einbau-Technik aus W4a) und liegt nur im Testordner; seit Patch A 0.75.2 (Weisung
-        // P12-263) nennt aktiv.json Fassung 2, seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35) Fassung 3
-        Assert.Equal(3, AktiveFassung.Laden(Daten.Lesen).Nummer);
+        // P12-263) nennt aktiv.json Fassung 2, seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35) Fassung 3,
+        // seit A 1.51.0 (Weisung P12-640, Nr. 37) Fassung 4 (neues Licht)
+        Assert.Equal(4, AktiveFassung.Laden(Daten.Lesen).Nummer);
         Assert.NotEqual(Daten.Lesen("inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt"), LesenMitFassung1("inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt"));
         var f = AktiveFassung.Laden(LesenMitFassung1);
         Assert.Equal(1, f.Nummer);

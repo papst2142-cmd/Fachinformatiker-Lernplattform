@@ -16,6 +16,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _baum = Fernform.BaumAltFuerTests;
     private readonly bool _versatz = StadtTuerweg.VersatzAltFuerTests;
     private readonly bool _steg = Fusswege.GezeichnetAltFuerTests;
+    private readonly bool _tuerfeld = Tuerfeld.AltFuerTests;
 
     public StandA150()
     {
@@ -26,6 +27,8 @@ internal sealed class StandA150 : IDisposable
         // A 1.51.0 (P12-627): Wege mit Versatz und am Steg wie bis A 1.50.0 (eigene Proben in WegeTuerenTests)
         StadtTuerweg.VersatzAltFuerTests = true;
         Fusswege.GezeichnetAltFuerTests = true;
+        // A 1.51.0 (P12-640): Tueren ohne Tuerfeld, Wege an den Tueren wie bisher (eigene Proben in TuerenNicoStadtTests)
+        Tuerfeld.AltFuerTests = true;
     }
 
     public void Dispose()
@@ -36,5 +39,6 @@ internal sealed class StandA150 : IDisposable
         Fernform.BaumAltFuerTests = _baum;
         StadtTuerweg.VersatzAltFuerTests = _versatz;
         Fusswege.GezeichnetAltFuerTests = _steg;
+        Tuerfeld.AltFuerTests = _tuerfeld;
     }
 }

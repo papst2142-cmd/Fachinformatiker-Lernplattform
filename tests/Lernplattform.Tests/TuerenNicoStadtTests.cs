@@ -424,25 +424,37 @@ public class TuerenNicoStadtTests
     ];
 
     /// <summary>
-    /// Weisung P12-640 (Chat-Fund Talheim, Betriebswerkstatt: Stufe im Gras, Weg fuehrt vorbei): vor jeder Tuer beginnt mittig ein
-    /// gerades Wegstueck von mindestens <see cref="StadtSzene.WegVorTuer"/> quer zur Wand.
+    /// Weisung P12-640 (Chat-Fund Talheim, Betriebswerkstatt: Stufe im Gras, kein Weg vor der Tuer; Abnahmesatz „ein Weg fuehrt mittig auf
+    /// sie zu“): (1) ein Wegstueck setzt mittig an der Tuer an (beide Enden hoechstens 0,02 seitlich, eines hoechstens 0,03 vor der Tuer,
+    /// das andere weiter draussen); (2) die Achse vor der Tuer ist von der Tuer bis <see cref="StadtSzene.WegVorTuer"/> hinaus gepflastert
+    /// (jeder Punkt alle 0,05 liegt mindestens 0,02 innerhalb eines Wegs). Nicos Wege biegen an Talheim, Betriebswerkstatt und Birkenhain
+    /// 0,19 bis 0,36 vor der Tuer mit dem Radius der halben Wegbreite ab; die Kurve deckt die Achse weiter (ein gerades Stueck von 0,5
+    /// darueber laege als zweite Flaeche auf gleicher Hoehe und flackerte, Abnahmesatz P12-627).
     /// </summary>
     public static IEnumerable<string> WegDavorFunde(StadtSzene sz, StadtTuer t)
     {
         var quer = new Vector2(-t.Aussen.Y, t.Aussen.X);
-        foreach (var (a, b) in WegStuecke(sz))
+        var stuecke = WegStuecke(sz).ToList();
+        var mittig = stuecke.Any(s =>
         {
-            // die Strecke liegt mittig vor der Tuer (beide Enden hoechstens 0,02 seitlich), beginnt an der Tuer oder dahinter (Streifen
-            // werden zusammengefuehrt und am Ende um die halbe Breite verlaengert) und reicht mindestens WegVorTuer hinaus (Bildpruefung
-            // Runde 3: vor P12-640 lief der Weg an Talheim 0,36 vor der Tuer vorbei)
-            float va = Vector2.Dot(a - t.Mitte, t.Aussen), vb = Vector2.Dot(b - t.Mitte, t.Aussen);
-            if (MathF.Abs(Vector2.Dot(a - t.Mitte, quer)) <= Grenze && MathF.Abs(Vector2.Dot(b - t.Mitte, quer)) <= Grenze
-                && MathF.Min(va, vb) <= 0.03f && MathF.Max(va, vb) >= StadtSzene.WegVorTuer - Grenze)
+            float va = Vector2.Dot(s.A - t.Mitte, t.Aussen), vb = Vector2.Dot(s.B - t.Mitte, t.Aussen);
+            return MathF.Abs(Vector2.Dot(s.A - t.Mitte, quer)) <= Grenze && MathF.Abs(Vector2.Dot(s.B - t.Mitte, quer)) <= Grenze
+                && MathF.Min(va, vb) <= 0.03f && MathF.Max(va, vb) > Grenze;
+        });
+        if (!mittig)
+        {
+            yield return "Tuer ohne Weg davor (kein Wegstueck setzt mittig an der Tuer an)";
+            yield break;
+        }
+        for (var v = Grenze; v <= StadtSzene.WegVorTuer + 1e-4f; v += 0.05f)
+        {
+            var q = t.Mitte + (t.Aussen * v);
+            if (!stuecke.Any(s => Kurve.AbstandStrecke(q, s.A, s.B) <= (StadtSzene.WegBreite / 2) - Grenze))
             {
+                yield return string.Create(CultureInfo.InvariantCulture, $"Tuer ohne Weg davor ({v:F2} vor der Tuer kein Pflaster)");
                 yield break;
             }
         }
-        yield return "Tuer ohne Weg davor (kein gerades Stueck mittig vor der Tuer)";
     }
 
     /// <summary>
@@ -765,6 +777,7 @@ public class TuerenNicoStadtTests
         {
             var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(Stufen[0]), SpielGrafikTests.Bibliothek.Value);
             Assert.Contains(WegOhnePflaster(sz), f => f.StartsWith("talheim:", StringComparison.Ordinal));
+            Assert.Contains(WegOhnePflaster(sz), f => f.StartsWith("betriebswerkstatt:", StringComparison.Ordinal));
         }
         finally
         {
@@ -776,8 +789,9 @@ public class TuerenNicoStadtTests
     public void Gegenprobe_TuerOhneWeg_WieVorP12640_WirdGefunden()
     {
         var funde = FundeVorP12640();
-        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: talheim Tuer ohne Weg davor", StringComparison.Ordinal));
-        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: betriebswerkstatt Tuer ohne Weg davor", StringComparison.Ordinal));
+        // vor P12-640 kam der Weg am Gewerbehof Stufe 1 schraeg von Nicos Punkt (0,43 seitlich) an die Tuer. Talheim und
+        // Betriebswerkstatt (Chat-Fund 7) lagen mittig, aber ohne Pflaster: Gegenprobe_WegKurveUmgeklappt_WieVorRunde4_WirdGefunden
+        Assert.Contains(funde, f => f.StartsWith("Firma Stufe 1: gewerbehof Tuer ohne Weg davor", StringComparison.Ordinal));
     }
 
     [Fact]

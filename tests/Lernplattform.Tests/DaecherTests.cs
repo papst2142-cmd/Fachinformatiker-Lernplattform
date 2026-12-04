@@ -304,10 +304,11 @@ public sealed class DaecherTests
         return funde;
     }
 
+    /// <summary>Seit Nicos Freigabe (Weisung P12-639 Punkt 2) tragen alle Satteldaecher Ziegel, ohne Schalter; Flachdaecher Bitumen.</summary>
     [Fact]
-    public void AlleDaecher_HeuteZiegelAus_FlachBitumen()
+    public void AlleDaecher_HeuteZiegelAn_FlachBitumen()
     {
-        var funde = DachFunde(ziegel: false);
+        var funde = DachFunde(ziegel: true);
         Assert.True(funde.Count == 0, string.Join("\n", funde.Take(40)));
     }
 
