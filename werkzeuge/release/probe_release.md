@@ -11,6 +11,8 @@ Die Stadt zeigt jetzt die Jahreszeiten auf ihren Oberflächen: Frühlingswiese m
 - In der Ferne zeichnet das Spiel Bäume in einer einfacheren Form. Aus der Nähe sehen sie aus wie bisher. Das spart Zeichenarbeit.
 - Neu im Stadtbau-Werkzeug gebaute Städte können Senken mit Wasser haben. Führt eine Straße darüber, wird sie von selbst zur Brücke mit Geländer und Bogen, und die Figur geht über die Brücke. Die heutige Stadt hat keine Senke und bleibt, wie sie ist.
 - Die Laubbäume der Stadt sind neu: Linde, Ahorn, Hainbuche, Eiche, Birke und Kastanie mit Stamm, Ästen und einer vollen Krone aus Blättern. Im Frühling blühen acht von ihnen rosa oder weiß, im Sommer sind sie sattgrün, im Herbst hat jeder Baum seine eigene Farbe von Gelb bis Rot, im Winter sind sie kahl mit Schnee auf den Zweigen. Sie haben nicht mehr Dreiecke als die bisherigen Bäume.
+- Türen: an jedem Haus ist nur noch die eine Tür zu sehen, zu der der Weg führt. Weitere Türen der Hausmodelle haben die Farbe der Wand und liegen glatt in ihr, ohne Rahmen oder Kanten. Der Weg führt erst ein gerades Stück von der Tür weg und biegt dann ab; seine Ecken sind gerundet.
+- Die blauen Fenster der Betriebswerkstatt sitzen auf der Wand des Hauses, auch unter dem vorstehenden Obergeschoss.
 - Alles kommt aus dem Zeichnen der Grafikkarte und kostet keine zusätzlichen Dreiecke. Rechner ohne eigenen Grafikchip zeigen weiter die glatten Farben wie bisher.
 - Lernstand und Spielstände bleiben erhalten.
 

@@ -45,8 +45,8 @@ public class SollwerteTests
         // seit Sollwert-Aenderung Nr. 13 die 2 Dateien der Stadt-Fassung 0 (inhalte_csharp/spiel/stadtbau/), seit Nr. 16
         // (W4b) dazu die Datei der Fassung 1, seit Nr. 17 (Patch A 0.75.2) die Datei der Fassung 2; seit Nr. 28 (L0, A 1.18.0)
         // ohne inhalte/umbenennungen.json (23 Dateien unter inhalte/); seit Nr. 35 (G5b, A 1.50.0) die Datei der Fassung 3 (mit Licht),
-        // seit Nr. 37 (A 1.51.0) die Datei der Fassung 4 (neues Licht)
-        Assert.Equal(95, zeilen.Count);
+        // seit Nr. 37 (A 1.51.0) die Datei der Fassung 4 (neues Licht), seit Nr. 38 die Datei der Fassung 5
+        Assert.Equal(96, zeilen.Count);
     }
 
     [Fact]

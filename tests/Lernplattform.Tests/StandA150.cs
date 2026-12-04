@@ -19,6 +19,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _tuerfeld = Tuerfeld.AltFuerTests;
     private readonly bool _tannen = Tannenersatz.AusFuerTests;
     private readonly bool _laub = Laubersatz.AusFuerTests;
+    private readonly bool _tor = StadtSzene.TorAltFuerTests;
 
     public StandA150()
     {
@@ -35,6 +36,8 @@ internal sealed class StandA150 : IDisposable
         Tannenersatz.AusFuerTests = true;
         // A 1.51.0 (P12-646): die heutigen Laubbaeume (eigene Proben in LaubersatzTests)
         Laubersatz.AusFuerTests = true;
+        // A 1.51.0 (P12-648): Kaesten an der Kante des Hauskastens (eigene Probe in TuerenNicoStadtTests)
+        StadtSzene.TorAltFuerTests = true;
     }
 
     public void Dispose()
@@ -48,5 +51,6 @@ internal sealed class StandA150 : IDisposable
         Tuerfeld.AltFuerTests = _tuerfeld;
         Tannenersatz.AusFuerTests = _tannen;
         Laubersatz.AusFuerTests = _laub;
+        StadtSzene.TorAltFuerTests = _tor;
     }
 }

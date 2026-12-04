@@ -655,8 +655,9 @@ public class TuerenNicoStadtTests
             seiten.AddRange(StadtTueren.SeitenWaende(t.Aussen, h.Min, h.Max).Select(n => (n.Mitte, n.Aussen, n.Weite, n.Tief, "seitlich")));
             foreach (var (mitte, aussen, weite, tiefe, name) in seiten)
             {
-                foreach (var m in StadtTueren.ModellTueren(sz.Stuecke, h.StueckeVon, h.StueckeBis, i => sz.ModellAn(i), mitte, aussen, weite: weite, tief: tiefe,
-                    oben: StadtTueren.TuerenWegOben).Where(m => m.A2 > -weite && m.A1 < weite))
+                // Weisung P12-647 Fund 1: auch niedrige Tueren, deren dunkle Wand darueber sie bis TuerenWegOben mit den Nachbarn verbindet
+                foreach (var m in StadtTueren.WeitereObenAlle.SelectMany(oben => StadtTueren.ModellTueren(sz.Stuecke, h.StueckeVon, h.StueckeBis, i => sz.ModellAn(i), mitte,
+                    aussen, weite: weite, tief: tiefe, oben: oben)).Where(m => m.A2 > -weite && m.A1 < weite))
                 {
                     var halbTuer = (t.Modell ? MathF.Max(StadtTueren.HalbRahmen, StadtTueren.GlasTuerBreit / 2) : StadtTueren.HalbRahmen) + Grenze;
                     if (name == "vorn" && m.A2 >= tuerQ - halbTuer && m.A1 <= tuerQ + halbTuer)
@@ -670,15 +671,19 @@ public class TuerenNicoStadtTests
                         continue;
                     }
                     var gmT = sz.ModellAn(m.Stueck)!;
+                    var lageT = sz.Stuecke[m.Stueck].Lage;
+                    // Weisung P12-647 Fund 1: eine Oeffnung mit Glas und Griff ist immer eine Tuer, unabhaengig von der Regel des Programms
+                    // (ihr dunkler Rahmen hatte die Farbe des Wandbands darueber und galt darum als Wand)
+                    var griff = StadtTueren.TuerGlas(gmT, lageT, m, mitte, aussen).Any() && StadtTueren.HatGriff(gmT, lageT, m, mitte, aussen);
                     // auch kein Glas in der Tuer (Fenster im Tuerblatt)
                     // ein dunkles Stueck Wand (Ziegelpfeiler) ist keine Tuer
-                    if (!StadtTueren.IstWeitereTuer(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen)
-                        || StadtTueren.InWandfarbe(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen)
-                        && !StadtTueren.TuerGlas(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen).Any())
+                    if (!griff && (!StadtTueren.IstWeitereTuer(gmT, lageT, m, mitte, aussen)
+                        || StadtTueren.InWandfarbe(gmT, lageT, m, mitte, aussen)
+                        && !StadtTueren.TuerGlas(gmT, lageT, m, mitte, aussen).Any()))
                     {
                         continue;
                     }
-                    funde.Add(string.Create(inv, $"{stufe}: {t.Ort} weitere Tuer des Modells {name} sichtbar ({sz.Stuecke[m.Stueck].Name} bei {p.X:F2}/{p.Y:F2})"));
+                    funde.Add(string.Create(inv, $"{stufe}: {t.Ort} weitere Tuer des Modells {name} sichtbar ({sz.Stuecke[m.Stueck].Name} bei {p.X:F2}/{p.Y:F2}){(griff ? " mit Glas und Griff" : "")}"));
                 }
             }
         }
@@ -795,11 +800,30 @@ public class TuerenNicoStadtTests
         {
             var alt = Stufen.SelectMany(st => WeitereTuerFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name)).ToList();
             Assert.Contains(alt, f => f.Contains("lindenau weitere Tuer", StringComparison.Ordinal));
+            // beide Seiteneingaenge von Lindenau (links mit schmalem Glasstreifen bis fast zum Boden, rechts) muessen als Tuer gelten
+            // (Bildpruefung P12-647: der linke galt kurz als Schaufenster und blieb stehen)
+            Assert.True(alt.Where(f => f.StartsWith("vor der Firma, apartment: lindenau weitere Tuer", StringComparison.Ordinal)).Distinct().Count() >= 2,
+                string.Join("\n", alt));
             Assert.Contains(alt, f => f.Contains("Firma Stufe 3: gewerbehof weitere Tuer", StringComparison.Ordinal));
         }
         finally
         {
             StadtTueren.WeitereTuerenAltFuerTests = false;
+        }
+        // Gegenprobe Weisung P12-647 Fund 1: nur bis TuerenWegOben gesucht und weggefaerbt (Stand P12-386) bleibt die Tuer im weissen Teil
+        // des Gewerbehofs (building-h); die Suche des Tests findet sie
+        StadtTueren.WeitereObenAltFuerTests = true;
+        try
+        {
+            var alt = WeitereTuerFunde(StadtSzene.Bauen(stadt, Stand(Stufen.First(s => s.Name == "Firma Stufe 3")), SpielGrafikTests.Bibliothek.Value), "Firma Stufe 3");
+            // genau die Tuer aus Bild 19 (rechte Oeffnung im weissen Teil): Glas und Griff, ihr Rahmen hat die Farbe des dunklen Wandbands
+            // darueber und galt darum bisher als Wand
+            Assert.True(alt.Any(f => f.Contains("gewerbehof weitere Tuer des Modells vorn sichtbar (building-h", StringComparison.Ordinal)
+                && f.EndsWith("mit Glas und Griff", StringComparison.Ordinal)), string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtTueren.WeitereObenAltFuerTests = false;
         }
     }
 
@@ -811,6 +835,22 @@ public class TuerenNicoStadtTests
     {
         var stadt = NicoStadt.Value;
         var funde = new List<string>();
+        // Ecke fuer Ecke vergleichbar nur mit gleicher Form: die in die Wand gelegten Tueren (P12-647) verlieren Dreiecke ohne Flaeche
+        var flachAlt = StadtTueren.FlachAltFuerTests;
+        StadtTueren.FlachAltFuerTests = true;
+        try
+        {
+            TexturFundeIn(stadt, funde);
+        }
+        finally
+        {
+            StadtTueren.FlachAltFuerTests = flachAlt;
+        }
+        return funde;
+    }
+
+    private static void TexturFundeIn(Stadt stadt, List<string> funde)
+    {
         foreach (var st in Stufen)
         {
             var neu = StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value);
@@ -849,7 +889,6 @@ public class TuerenNicoStadtTests
                 }
             }
         }
-        return funde;
     }
 
     [Fact]
@@ -869,6 +908,160 @@ public class TuerenNicoStadtTests
         {
             StadtTueren.FassadeAltFuerTests = false;
             StadtTueren.WandDanebenAltFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-647 Fund 2 (Lindenau: Umriss und roter Strich, wo die Seitentuer war): jede weggefaerbte Flaeche (Dreieck mit Flaeche)
+    /// liegt buendig in einer Wand gleicher Farbe (gleiche Normale, Abstand zur Ebene hoechstens 0,01, bis 1,0 entfernt), sonst sieht man
+    /// eine Kante oder eine Flaeche ohne Wandtextur.
+    /// </summary>
+    private static List<string> KantenFunde()
+    {
+        var funde = new List<string>();
+        foreach (var st in Stufen)
+        {
+            var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(st), SpielGrafikTests.Bibliothek.Value);
+            foreach (var (i, vorher) in sz.WeitereVorher)
+            {
+                var alt = vorher ?? sz.Grafik!.Modell(sz.Stuecke[i].Name)!;
+                var neu = sz.ModellAn(i)!;
+                var lage = sz.Stuecke[i].Lage;
+                var wand = new List<(Vector3 N, Vector3 P, Vector3 F)>();
+                for (var d = 0; d < neu.Dreiecke; d++)
+                {
+                    var (a, b, c) = StadtTueren.Ecken(neu, d, lage);
+                    var n = Vector3.Cross(b - a, c - a);
+                    if (alt.Farbe(d) == neu.Farbe(d) && n.Length() > 1e-5f)
+                    {
+                        wand.Add((Vector3.Normalize(n), (a + b + c) / 3, neu.Farbe(d)));
+                    }
+                }
+                var anders = 0;
+                var beispiel = Vector3.Zero;
+                for (var d = 0; d < neu.Dreiecke; d++)
+                {
+                    if (alt.Farbe(d) == neu.Farbe(d))
+                    {
+                        continue;
+                    }
+                    var (a, b, c) = StadtTueren.Ecken(neu, d, lage);
+                    var n = Vector3.Cross(b - a, c - a);
+                    if (n.Length() / 2 < 1e-5f)
+                    {
+                        continue;
+                    }
+                    n = Vector3.Normalize(n);
+                    var m = (a + b + c) / 3;
+                    if (!wand.Any(w => Vector3.Dot(w.N, n) > 0.99f && MathF.Abs(Vector3.Dot(w.N, m - w.P)) <= 0.01f && Vector3.Distance(w.P, m) <= 1.0f
+                        && Vector3.Distance(w.F, neu.Farbe(d)) <= 0.01f))
+                    {
+                        anders++;
+                        beispiel = m;
+                    }
+                }
+                if (anders > 0)
+                {
+                    funde.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"{st.Name}: {sz.Stuecke[i].Name} {anders} weggefaerbte Flaechen nicht buendig in der Wand (z. B. bei {beispiel.X:F2}/{beispiel.Y:F2}/{beispiel.Z:F2})"));
+                }
+            }
+        }
+        return funde;
+    }
+
+    [Fact]
+    public void WeitereTueren_GlatteWand_GegenprobeUmriss()
+    {
+        var funde = KantenFunde();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        StadtTueren.FlachAltFuerTests = true;
+        try
+        {
+            var alt = KantenFunde();
+            Assert.True(alt.Any(f => f.Contains("lindenau", StringComparison.OrdinalIgnoreCase) || f.Contains("building", StringComparison.Ordinal)), string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtTueren.FlachAltFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-648 (Nico a: blaues Fenster der Betriebswerkstatt an die Wand): jeder Kasten aus Nicos Stadt-Datei (Teil „tor“,
+    /// <see cref="Teil.Kasten"/>) sitzt auf der echten Wand des Grafik-Modells: von der Mitte seiner Dicke aus trifft ein waagrechter Strahl
+    /// nach hinten die Wand in jeder von 9 Hoehen an mindestens einer von 5 Stellen der Breite hoechstens 0,02 hinter seiner Rueckseite
+    /// (Grenze wie bei den Tueren; liegt hinter einem Teil des Kastens ein Fenster des Modells, beruehrt er die Wand daneben).
+    /// Gezaehlt werden auch die geprueften Kaesten (damit der Test nicht leer gruen ist).
+    /// </summary>
+    public static (List<string> Funde, int Kaesten) KastenVorDerWandFunde(StadtSzene sz, string stufe)
+    {
+        var funde = new List<string>();
+        var zahl = 0;
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var h in sz.Haeuser.Where(h => h.StueckeBis > h.StueckeVon && sz.Grafik is not null))
+        {
+            var stuecke = sz.Stuecke.Skip(h.StueckeVon).Take(h.StueckeBis - h.StueckeVon).ToList();
+            for (var i = h.TeileVon; i < h.TeileBis; i++)
+            {
+                var t = sz.Teile[i];
+                if (!t.Kasten)
+                {
+                    continue;
+                }
+                zahl++;
+                var dickZ = t.Z2 - t.Z1 < t.X2 - t.X1;
+                var halb = dickZ ? (t.Z2 - t.Z1) / 2 : (t.X2 - t.X1) / 2;
+                var groesster = 0f;
+                for (var k = 1; k <= 9; k++)
+                {
+                    var zeile = float.PositiveInfinity;
+                    foreach (var a in (ReadOnlySpan<float>)[0.1f, 0.3f, 0.5f, 0.7f, 0.9f])
+                    {
+                        var y = t.Y1 + ((t.Y2 - t.Y1) * k / 10f);
+                        var mitte = new Vector3(dickZ ? t.X1 + ((t.X2 - t.X1) * a) : (t.X1 + t.X2) / 2, y, dickZ ? (t.Z1 + t.Z2) / 2 : t.Z1 + ((t.Z2 - t.Z1) * a));
+                        float? best = null;
+                        foreach (var richtung in (ReadOnlySpan<int>)[-1, 1])
+                        {
+                            var dir = dickZ ? new Vector3(0, 0, richtung) : new Vector3(richtung, 0, 0);
+                            if (StadtTueren.Treffer(stuecke, sz.Grafik!, mitte, dir, 2f) is { } tr && (best is null || tr.T < best))
+                            {
+                                best = tr.T;
+                            }
+                        }
+                        zeile = MathF.Min(zeile, (best ?? float.PositiveInfinity) - halb);
+                    }
+                    groesster = MathF.Max(groesster, zeile);
+                }
+                if (groesster > Grenze)
+                {
+                    funde.Add(string.Create(inv, $"{stufe}: {h.Id} Kasten {i} steht bis {groesster:F3} vor der Wand (bei {(t.X1 + t.X2) / 2:F2}/{(t.Z1 + t.Z2) / 2:F2}, Hoehe {t.Y1:F2} bis {t.Y2:F2})"));
+                }
+            }
+        }
+        return (funde, zahl);
+    }
+
+    [Fact]
+    public void Kaesten_SitzenAufDerWand_GegenprobeBetriebswerkstatt()
+    {
+        var stadt = NicoStadt.Value;
+        var ergebnisse = Stufen.Select(st => KastenVorDerWandFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name)).ToList();
+        var funde = ergebnisse.SelectMany(e => e.Funde).ToList();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        // alle 7 Kaesten der Stadt (Betriebswerkstatt 3, Lokschuppen 3, Bitweiche 1) werden geprueft; ein geteilter Kasten zaehlt je Stueck
+        Assert.True(ergebnisse.Min(e => e.Kaesten) >= 7, string.Join(", ", ergebnisse.Select(e => e.Kaesten)));
+        // Gegenprobe: an der Kante des Hauskastens (Stand bis P12-647) stehen die drei Fenster der Betriebswerkstatt vor der Wand
+        StadtSzene.TorAltFuerTests = true;
+        try
+        {
+            var st = Stufen[0];
+            var alt = KastenVorDerWandFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name).Funde;
+            Assert.True(alt.Count(f => f.Contains("betriebswerkstatt", StringComparison.Ordinal)) >= 3, string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtSzene.TorAltFuerTests = false;
         }
     }
 

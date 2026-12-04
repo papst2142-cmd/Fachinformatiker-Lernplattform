@@ -34,6 +34,15 @@ public readonly record struct Teil(TeilArt Art, float X1, float Y1, float Z1, fl
     /// ungedrehten Rahmen des Hauses. Ohne Wert (0) ist nichts gedreht, das Netz ist bitgleich wie vorher.
     /// </summary>
     public Vector3 Dreh { get; init; }
+
+    /// <summary>
+    /// Weisung P12-648: ein Kasten aus Nicos Stadt-Datei (Teil „tor“, Fenster und Tore), der auf der Wand eines Grafik-Modells sitzt
+    /// (fuer die Pruefung in Tests; Netz und Zeichnen beachten es nicht). Als ganze Zahl gespeichert: ein bool liesse im Teil
+    /// Fuellbytes mit zufaelligem Inhalt, und Vergleiche Byte fuer Byte (Teilbau gleich Vollbau) waeren nicht mehr gleich.
+    /// </summary>
+    public bool Kasten { get => kasten != 0; init => kasten = value ? 1 : 0; }
+
+    private readonly int kasten;
 }
 
 /// <summary>
