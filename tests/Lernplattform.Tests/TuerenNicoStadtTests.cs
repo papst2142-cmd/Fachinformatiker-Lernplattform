@@ -863,4 +863,36 @@ public class TuerenNicoStadtTests
         Assert.True(gerueckt > 0, "keine Tuer vom Spiel verbessert");
         Assert.True(abweichend > 0, "Gegenprobe: ohne Vorher weicht keine Tuer ab");
     }
+
+    /// <summary>
+    /// Bildpruefung P12-640 Runde 4 (Zuhause Loft): die Platte des Tuerfelds hat unten nur dann eine eigene Sockelfarbe, wenn die
+    /// Fassade links und rechts daneben einen Sockel dieser Farbe hat; der Pflanzkasten vor der Wand faerbte sie dunkel (zwei dunkle
+    /// Bloecke neben der Tuer). Geprueft: am Loft liegen untere und obere Platte (gleiche Grundflaeche, uebereinander) in derselben Farbe.
+    /// Gegenprobe <see cref="Tuerfeld.SockelAltFuerTests"/>: die untere Platte ist dunkler als die obere.
+    /// </summary>
+    [Fact]
+    public void Loft_TuerfeldOhneDunklenSockel_GegenprobePflanzkastenFarbe()
+    {
+        static List<(Teil Unten, Teil Oben)> Platten()
+        {
+            var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(Stufen[3]), SpielGrafikTests.Bibliothek.Value);
+            var t = sz.Tueren.First(x => x.Ort == "zuhause");
+            var nah = sz.Teile.Where(p => p.Art == TeilArt.Quader
+                && Vector2.Distance(new((p.X1 + p.X2) / 2, (p.Z1 + p.Z2) / 2), t.Mitte) <= 0.8f).ToList();
+            return [.. nah.Where(u => u.Y1 == 0f).SelectMany(u => nah.Where(o => o.Y1 == u.Y2 && o.Y2 > u.Y2 + 0.2f
+                && MathF.Abs(o.X1 - u.X1) <= 0.02f && MathF.Abs(o.X2 - u.X2) <= 0.02f && MathF.Abs(o.Z2 - u.Z2) <= 0.02f).Select(o => (u, o)))];
+        }
+        var neu = Platten();
+        Assert.NotEmpty(neu);
+        Assert.All(neu, p => Assert.True(Vector3.Distance(p.Unten.Farbe, p.Oben.Farbe) <= 0.001f, $"Sockel {p.Unten.Farbe}, Wand {p.Oben.Farbe}"));
+        Tuerfeld.SockelAltFuerTests = true;
+        try
+        {
+            Assert.Contains(Platten(), p => Vector3.Distance(p.Unten.Farbe, p.Oben.Farbe) > 0.1f);
+        }
+        finally
+        {
+            Tuerfeld.SockelAltFuerTests = false;
+        }
+    }
 }

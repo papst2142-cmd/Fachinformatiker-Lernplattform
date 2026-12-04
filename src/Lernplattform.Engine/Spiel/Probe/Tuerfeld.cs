@@ -28,6 +28,10 @@ public static class Tuerfeld
     /// <summary>Ragt etwas mehr als so weit vor die Fassade (Vordach, Pfeiler, Markise), gehoert es nicht zur Tuer und bleibt stehen.</summary>
     public const float WeitVor = 0.12f;
 
+    /// <summary>Gegenprobe Runde 4: Sockelfarbe auch von Teilen weit vor der Fassade (wie vorher; nur Tests, je Ablauf).</summary>
+    public static bool SockelAltFuerTests { get => SockelAlt.Value; set => SockelAlt.Value = value; }
+    private static readonly AsyncLocal<bool> SockelAlt = new();
+
     /// <summary>Glatte Fassade: Abstand zur Fassadenebene hoechstens so viel.</summary>
     public const float Glatt = 0.012f;
 
@@ -446,6 +450,8 @@ public static class Tuerfeld
         {
             var zaehler = new Dictionary<Vector3, int>();
             var sockelZaehler = new Dictionary<Vector3, int>();
+            var sockelLinks = new List<Vector3>();
+            var sockelRechts = new List<Vector3>();
             static Vector3 Runden(Vector3 f) => new(MathF.Round(f.X * 50) / 50, MathF.Round(f.Y * 50) / 50, MathF.Round(f.Z * 50) / 50);
             static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
             static bool Wandartig(Vector3 f) => f.X < 1.5f && f.Y < 1.5f && Hell(f) >= 0.1f && !StadtTueren.IstGlas(f);
@@ -466,6 +472,10 @@ public static class Tuerfeld
                     && Wandartig(s.Farbe))
                 {
                     sockelZaehler[Runden(s.Farbe)] = sockelZaehler.GetValueOrDefault(Runden(s.Farbe)) + 1;
+                    if (MathF.Abs(s.Tiefe - fassade) <= WeitVor)
+                    {
+                        (q < q1 ? sockelLinks : sockelRechts).Add(Runden(s.Farbe));
+                    }
                 }
             }
             // wie Netz.HausMarkieren: die Farbe mit den meisten Treffern bis 0,13 daneben (Farbverlauf eines Modells zaehlt zusammen)
@@ -473,7 +483,16 @@ public static class Tuerfeld
                 : z.Keys.OrderByDescending(k => z.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => h.Value))
                     .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
             var wandFarbe = Haeufigste(zaehler) ?? Wandfarbe ?? new Vector3(0.56f, 0.57f, 0.6f);
-            return (wandFarbe, Haeufigste(sockelZaehler) ?? wandFarbe);
+            // Bildpruefung P12-640 Runde 4 (Zuhause Loft: dunkle Sockelplatte neben der Tuer in der Farbe des Pflanzkastens davor): ein
+            // Sockel laeuft an der Fassade entlang; seine Farbe zaehlt nur, wenn man sie links und rechts neben dem Feld hoechstens
+            // WeitVor vor oder hinter der Fassade sieht
+            var sockelFarbe = Haeufigste(sockelZaehler);
+            if (!SockelAlt.Value && sockelFarbe is { } sf
+                && !(sockelLinks.Any(f => Vector3.Distance(f, sf) <= 0.13f) && sockelRechts.Any(f => Vector3.Distance(f, sf) <= 0.13f)))
+            {
+                sockelFarbe = null;
+            }
+            return (wandFarbe, sockelFarbe ?? wandFarbe);
         }
     }
 }
