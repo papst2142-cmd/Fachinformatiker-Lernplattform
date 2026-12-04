@@ -242,7 +242,8 @@ public sealed class DaecherTests
 
     /// <summary>
     /// Je Haus aller Staende: Satteldach (eigenes Satteldach der Datei oder Dachmaterial des Modells) = jede Dachflaeche Ziegel
-    /// (mit Ziegeln fuer alle) bzw. ohne Textur (heute, Ziegel AUS), nie Bitumen; Flachdach (eigener Block „flach“ oder Modell ohne
+    /// (mit Ziegeln fuer alle) bzw. die Dachmarke ohne Textur (heute, Ziegel AUS: Farbe bleibt, im Winter Schnee auf der ganzen
+    /// Flaeche, Weisung P12-610), nie Bitumen; Flachdach (eigener Block „flach“ oder Modell ohne
     /// Dachmaterial) = Bitumen. Rueckgabe: Funde.
     /// </summary>
     private static List<string> DachFunde(bool ziegel)
@@ -271,11 +272,11 @@ public sealed class DaecherTests
                     {
                         funde.Add($"{name}: {haus.Id} Satteldach ohne Dachflaechen");
                     }
-                    var falsch = sattel.Where(d => d.Schicht != (ziegel ? ziegelSchicht : -1)).ToList();
+                    var falsch = sattel.Where(d => d.Schicht != (ziegel ? ziegelSchicht : Texturen.Dach)).ToList();
                     if (falsch.Count > 0)
                     {
                         var d0 = falsch[0];
-                        funde.Add($"{name}: {haus.Id} {falsch.Count} von {sattel.Count} Satteldach-Flaechen nicht {(ziegel ? "Ziegel" : "ohne Textur")}"
+                        funde.Add($"{name}: {haus.Id} {falsch.Count} von {sattel.Count} Satteldach-Flaechen nicht {(ziegel ? "Ziegel" : "Dachmarke ohne Textur")}"
                             + $" (erste: Mitte {d0.Mitte}, Normale oben {d0.Ny:F2}, Farbe {d0.Farbe}, Schicht {d0.Schicht})");
                     }
                 }

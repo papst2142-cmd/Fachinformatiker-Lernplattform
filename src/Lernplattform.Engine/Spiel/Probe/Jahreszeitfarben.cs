@@ -79,6 +79,24 @@ public static class Jahreszeitfarben
         (Wasser * 0.85f, Wasser * 0.85f, F("#4A93BF") * 0.85f, F("#A9CBE0") * 0.85f),
     ];
 
+    /// <summary>A 1.51.0 (Texturen der Jahreszeiten): Farben der Wiese und des Parks im Fruehling.</summary>
+    public static IEnumerable<Vector3> WieseFruehling => [Bodenfarben[0].Fr, Bodenfarben[2].Fr];
+
+    /// <summary>A 1.51.0: Farben der Wiese und des Parks im Herbst.</summary>
+    public static IEnumerable<Vector3> WieseHerbst => [Bodenfarben[0].He, Bodenfarben[2].He];
+
+    /// <summary>A 1.51.0: Farben der Wiese und des Parks im Winter (ohne Schneemarke).</summary>
+    public static IEnumerable<Vector3> WieseWinter => [Bodenfarben[0].Wi, Bodenfarben[2].Wi];
+
+    /// <summary>
+    /// A 1.51.0: Farben des Wassers ausser Winter (heute, Fruehling, Herbst); Winter: <see cref="WasserWinter"/>. Im Winter friert der See zu
+    /// (Weisung P12-610), auch ohne den Schalter <c>eis</c> der Stadt-Datei: der Shader zeichnet das Wasser dann als Eis.
+    /// </summary>
+    public static IEnumerable<Vector3> WasserAlle => new[] { Bodenfarben[4].Von, Bodenfarben[4].He }.Distinct();
+
+    /// <summary>A 1.51.0: Farbe des Wassers im Winter (ohne Schneemarke; das Netz traegt sie mit Schneemarke).</summary>
+    public static Vector3 WasserWinter => Bodenfarben[4].Wi;
+
     /// <summary>Schneefarbe mit Marke, <paramref name="hell"/> = Schattierung 0..1.</summary>
     public static Vector3 Schnee(float hell) => (SchneeFarbe * hell) + new Vector3(SchneeMarke);
 

@@ -668,6 +668,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             // Welle G5a: Texturen im Hintergrund lesen, hochgeladen wird beim ersten Bild, sobald sie da sind
             TexturenVergessen();
             LichtVergessen();
+            BodenkarteVergessen();
             TexturenVorladen();
             _genauigkeitGemeldet = false;
             GenauigkeitZeilen = "";
@@ -728,6 +729,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _instanzProgramm = 0;
         TexturenVergessen();
         LichtVergessen();
+        BodenkarteVergessen();
         _instanzen.Clear();
         _gruen = null;
         _autoNetze.Clear();

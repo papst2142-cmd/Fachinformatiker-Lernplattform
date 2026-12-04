@@ -104,8 +104,26 @@ public sealed partial class StadtFlaeche
             uniform mediump sampler2D uSchatten;
             uniform highp vec4 uSchattenRahmen;
             uniform float uSchattenAn;
+            uniform float uJz;
+            uniform float uWasserAn;
+            uniform highp float uZeit;
+            uniform float uKarteAn;
+            uniform highp vec4 uKarteRahmen;
+            uniform mediump sampler2D uBodenKarte;
+            uniform highp vec4 uLampen[22];
             //KACHELN
             out vec4 fFarbe;
+            // A 1.51.0 Herbst V3 Bunt (Entwurf P12-603): einzelne Blaetter der Laub-Kachel zeigen, deren Rang (Gruen der Maske)
+            // unter der Dichte der Bodenkarte liegt; R der Maske = Deckung, B = Schattensaum
+            vec3 hlaub(vec3 tf, highp vec2 w, float dl) {
+                if (dl <= 0.003) { return tf; }
+                highp vec2 lu = w / (uKachel[cLaub] * uMeter);
+                vec3 m = texture(uTexFarbe, vec3(lu, float(cLaubMaske))).rgb;
+                float zeigen = smoothstep(m.g - 0.015, m.g + 0.015, dl);
+                float deck = clamp((m.r - 0.3) * 2.5, 0.0, 1.0) * zeigen;
+                tf *= 1.0 - 0.35 * m.b * zeigen * (1.0 - deck);
+                return mix(tf, texture(uTexFarbe, vec3(lu, float(cLaub))).rgb, deck);
+            }
             void main() {
                 // halb durchsichtig ohne Mischen: jedes zweite Pixel faellt weg (Schachbrett)
                 if (uDurch > 0.5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) {
@@ -117,6 +135,19 @@ public sealed partial class StadtFlaeche
                 vec3 roh = vFarbe;
                 int mat = -1;
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
+                // A 1.51.0 Jahreszeiten (nur mit Texturen; ohne Grafikkarte bleiben die Farben wie bisher): Wiese im Fruehling
+                // Grass008, im Winter Schnee; Daecher im Winter ganz Schnee (Weisung P12-610); Wasser mit Wellen, im Winter Eis
+                int jz = int(uJz + 0.5);
+                bool mitTex = uTexAn > 0.5;
+                float nass = 0.0;
+                bool eis = false;
+                bool wasser = false;
+                if (mat == cWasserMarke) { if (jz == 3 && mitTex) { mat = cEis; eis = true; } else { mat = -1; wasser = mitTex && uWasserAn > 0.5; } }
+                int basis = mat;
+                bool dach = basis == cBitumen || (basis >= cZiegelVon && basis <= cZiegelBis) || basis == cDachMarke;
+                if (mat == uBodenGras) { if (jz == 0) { mat = cWieseFruehling; } else if (jz == 3) { mat = cSchneeBoden; } }
+                if (mat == cDachMarke) { mat = -1; }
+                if (dach && jz == 3) { mat = cSchneeDach; }
                 // Welle G5b (Uferrand b): zweite Marke auf Blau = Textur aussen + 0,5 + 7 * Anteil (verlaeuft ueber das Dreieck);
                 // ohne Texturen Blau = 0,72 * Gruen (Kies und Wiese)
                 int matAussen = -1;
@@ -127,6 +158,8 @@ public sealed partial class StadtFlaeche
                     vec3 an = abs(nn);
                     bool oben = an.y > 0.7 || mat == uBodenGras || mat == uBodenKies;
                     highp vec2 uv = oben ? vWelt.xz : (an.x > an.z ? vec2(vWelt.z, -vWelt.y) : vec2(vWelt.x, -vWelt.y));
+                    // Schnee auf schraegen Daechern von oben (keine Naht am First)
+                    if (dach && jz == 3) { uv = vWelt.xz; oben = true; }
                     highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
                     vec3 tex = texture(uTexFarbe, st).rgb;
                     float misch = 0.0;
@@ -140,13 +173,61 @@ public sealed partial class StadtFlaeche
                         misch = clamp((anteil - 0.5) * 2.4 + 0.5 - (stein - 0.45) * 1.6, 0.0, 1.0);
                         tex = mix(tex, tex2, misch);
                     }
-                    roh = tex + (roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0)));
+                    vec3 zusatz = roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0));
+                    // Schnee aus der Textur wird wie Schnee nicht abgedunkelt
+                    if (mat != basis && jz == 3) { zusatz = vec3(2.0); }
+                    if (jz == 2) {
+                        // Herbst: Wiese etwas matter und gelblicher; Laub nach der Bodenkarte (Wiese, Gehweg, Rinnstein)
+                        if (basis == uBodenGras) { tex = mix(tex, tex * vec3(1.12, 1.0, 0.68), 0.18) * 0.982; }
+                        if (uKarteAn > 0.5 && (basis == uBodenGras || basis == cGehweg || basis == cStrasse)) {
+                            float dl = texture(uBodenKarte, (vWelt.xz - uKarteRahmen.xy) / uKarteRahmen.zw).r;
+                            tex = hlaub(tex, oben ? vWelt.xz : uv, dl);
+                        }
+                        // nasse Strasse und Gehweg: dunkler, glaenzt (unten), nachts mit dem Schein der Laternen
+                        if (basis == cGehweg || basis == cStrasse) { tex *= 0.62; nass = basis == cStrasse ? 1.0 : 0.6; }
+                    }
+                    if (jz == 0 && basis == uBodenGras) {
+                        // Fruehling: Blumen auf der Wiese (eigenes Bild, Maske in R)
+                        highp vec2 bu = uv / (uKachel[cBlumen] * uMeter);
+                        float mk = texture(uTexFarbe, vec3(bu, float(cBlumenMaske))).r;
+                        tex = mix(tex, texture(uTexFarbe, vec3(bu, float(cBlumen))).rgb, mk);
+                    }
+                    if (jz == 3 && (basis == cGehweg || basis == cStrasse)) {
+                        // Winter: Schnee auf dem Gehweg, auf der Strasse nur Reste am Rand (Matsch)
+                        vec3 sf = texture(uTexFarbe, vec3(uv / (uKachel[cSchneeBoden] * uMeter), float(cSchneeBoden))).rgb;
+                        float fleck = texture(uTexFarbe, vec3(uv / (uKachel[cSchneeBoden] * uMeter * 3.7), float(cSchneeBoden))).r;
+                        float cov = basis == cGehweg ? 0.8 + 0.15 * smoothstep(0.4, 0.7, fleck) : 0.3 * smoothstep(0.55, 0.8, fleck);
+                        tex = mix(tex, basis == cStrasse ? sf * vec3(0.78, 0.76, 0.74) : sf, cov);
+                    }
+                    if (eis) { tex = mix(vec3(0.70, 0.83, 0.90), tex * 1.25, 0.45); nass = 0.45; }
+                    roh = tex + zusatz;
                     if (uTiefeAn > 0.5) {
                         vec2 t2 = mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0;
                         vec3 tx = oben ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
                         vec3 ty = oben ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
                     }
+                }
+                vec3 wasserGlanz = vec3(0.0);
+                if (wasser) {
+                    // A 1.51.0 Wasser A (klar und ruhig, Nico 03.12.2026, Weisung P12-606): Wellen aus der eigenen Normal-Map
+                    // (zwei Lagen, langsam bewegt; bei „Niedrig“ steht die Zeit), Spiegelung des Himmels, zur Mitte tiefer
+                    highp vec2 wp = vWelt.xz / (uKachel[cWellen] * uMeter);
+                    vec2 g = vec2(0.0);
+                    if (uTiefeAn > 0.5) {
+                        g = (texture(uTexTiefe, vec3(wp + vec2(0.013, 0.007) * uZeit, float(cWellen))).rg
+                            + texture(uTexTiefe, vec3(wp * 1.7 + vec2(-0.009, 0.011) * uZeit, float(cWellen))).rg) - 1.0;
+                    }
+                    float tiefe = uKarteAn > 0.5 ? texture(uBodenKarte, (vWelt.xz - uKarteRahmen.xy) / uKarteRahmen.zw).g : 0.5;
+                    vec3 wn = normalize(vec3(g.x * 0.25, 1.0, -g.y * 0.25));
+                    vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
+                    vec3 rr = reflect(-bl, wn);
+                    float fr = clamp(0.08 + 0.92 * pow(1.0 - max(dot(wn, bl), 0.0), 4.0), 0.0, 1.0);
+                    vec3 himmel = mix(vec3(0.70, 0.80, 0.90), vec3(0.42, 0.62, 0.90), clamp(rr.y, 0.0, 1.0));
+                    vec3 grund = mix(roh * vec3(0.95, 1.05, 1.0), vec3(0.05, 0.20, 0.36), smoothstep(0.0, 1.0, tiefe) * 0.9);
+                    roh = mix(grund, himmel * (1.0 - 0.85 * uNacht), fr * (1.0 - 0.7 * uNacht));
+                    wasserGlanz = vec3(1.0, 0.97, 0.88) * 0.35 * pow(max(dot(rr, licht), 0.0), 60.0) * (1.0 - uNacht);
+                    nn = normalize(mix(vec3(0.0, 1.0, 0.0), wn, 0.35));
                 }
                 if (mat == 41) {
                     // A 1.51.0 Fenster b (Netz.FensterBild): Rahmen, Sprossen, Fensterbank und Glas aus u (Rot) und v (Blau)
@@ -210,6 +291,24 @@ public sealed partial class StadtFlaeche
                 else if (distance(farbe, vec3(0.95, 0.66, 0.08)) < 0.02) { leuchten = vec3(1.0, 0.78, 0.18); nacht = max(uNacht, 0.6); }
                 else if (distance(farbe, vec3(0.12, 0.80, 0.32)) < 0.02) { leuchten = vec3(0.30, 1.0, 0.50); nacht = max(uNacht, 0.6); }
                 vec3 aus = mix(normal, leuchten, glut * nacht);
+                aus += wasserGlanz;
+                if (nass > 0.0) {
+                    // A 1.51.0 nasse Strasse (Herbst) und Eis: Spiegelung des Himmels am Tag, Schein der Laternen in der Nacht
+                    vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
+                    float fr = 0.08 + 0.5 * pow(1.0 - max(dot(nn, bl), 0.0), 4.0);
+                    vec3 himmel = vec3(0.70, 0.76, 0.825) * hell;
+                    aus = mix(aus, himmel, min(1.0, fr * 1.6) * nass * (1.0 - uNacht));
+                    vec3 hh = normalize(licht + bl);
+                    aus += vec3(1.0, 0.97, 0.9) * pow(max(hh.y, 0.0), 90.0) * 0.45 * nass * (1.0 - uNacht);
+                    vec3 schein = vec3(0.0);
+                    for (int i = 0; i < 22; i++) {
+                        vec3 zl = uLampen[i].xyz - vWelt;
+                        float dl = length(zl);
+                        vec3 h2 = normalize(zl / dl + bl);
+                        schein += vec3(1.0, 0.82, 0.5) * pow(max(h2.y, 0.0), 24.0) * 0.9 / (1.0 + dl * dl * 1.5) * uLampen[i].w;
+                    }
+                    aus += schein * nass * uNacht;
+                }
                 // Welle Nachladen A 0.82.0 (Nico 3b): leichter Dunst am Rand der Sicht in der Farbe des Himmels (Dunst.cs);
                 // ohne Nachladen ist uDunst 0 und das Bild wie vorher; naeher als uDunstVon ist der Anteil 0 (dort nichts
                 // rechnen: das Bild bleibt gleich, die Rechnung je Bildpunkt entfaellt fast ueberall, P12-281 Punkt 3)
@@ -230,9 +329,36 @@ public sealed partial class StadtFlaeche
         // Welle G5b: Wiese und Kies (auch steiles Gelaende) immer von oben auf die Welt gelegt, nie laengs einer Wand
         + "const int uBodenGras = " + Texturen.Schicht("acg_Grass004").ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
         + "const int uBodenKies = " + Texturen.Schicht("acg_Gravel022").ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
+        + JahreszeitKonstanten()
         + "const float uKachel[" + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "] = float["
         + Texturen.Alle.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]("
         + string.Join(", ", Texturen.Alle.Select(t => t.KachelMeter.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))) + ");";
+
+    /// <summary>A 1.51.0: feste Schichten und Marken fuer Jahreszeiten und Wasser (Weisung P12-622), als GLSL-Konstanten.</summary>
+    private static string JahreszeitKonstanten()
+    {
+        var ziegel = Enumerable.Range(0, Texturen.Alle.Count).Where(i => Texturen.Alle[i].Art == "ziegel").ToList();
+        var werte = new (string, int)[]
+        {
+            ("cWasserMarke", Texturen.Wasser),
+            ("cDachMarke", Texturen.Dach),
+            ("cBitumen", Texturen.Bitumen),
+            ("cZiegelVon", ziegel.Count > 0 ? ziegel.Min() : -10),
+            ("cZiegelBis", ziegel.Count > 0 ? ziegel.Max() : -10),
+            ("cWieseFruehling", Texturen.Jahreszeitschichten.WieseFruehling),
+            ("cSchneeBoden", Texturen.Jahreszeitschichten.SchneeBoden),
+            ("cSchneeDach", Texturen.Jahreszeitschichten.SchneeDach),
+            ("cEis", Texturen.Jahreszeitschichten.Eis),
+            ("cGehweg", Texturen.Schicht("acg_PavingStones081")),
+            ("cStrasse", Texturen.Schicht("ph_clean_asphalt")),
+            ("cLaub", Texturen.Jahreszeitschichten.Laub),
+            ("cLaubMaske", Texturen.Jahreszeitschichten.LaubMaske),
+            ("cBlumen", Texturen.Jahreszeitschichten.Blumen),
+            ("cBlumenMaske", Texturen.Jahreszeitschichten.BlumenMaske),
+            ("cWellen", Texturen.Jahreszeitschichten.Wellen),
+        };
+        return string.Concat(werte.Select(w => "const int " + w.Item1 + " = " + w.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"));
+    }
 
     private static int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
     {

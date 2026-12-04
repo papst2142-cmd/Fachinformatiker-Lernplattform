@@ -515,7 +515,22 @@ public sealed partial class StadtSzene
         (Farben.Park, Texturen.Schicht("acg_Grass004")),
         // Welle G5b (Uferrand b, Weisung P12-597): heller Kies am Ufer der Teiche und des Flusses
         (Farben.Ufer, Texturen.Schicht("acg_Gravel022")),
+        // A 1.51.0 Jahreszeiten (Weisungen P12-609/P12-610, wie im Entwurf P12-367): die Wiese im Fruehling und Herbst behaelt
+        // die Marke der Wiese (der Shader nimmt im Fruehling Grass008 mit Blumen, im Herbst Gras mit Laub); Wasser in allen
+        // Jahreszeiten die Marke Wasser (Wellen, im Winter Eis)
+        .. JahreszeitBoden(Jahreszeitfarben.WieseFruehling.Concat(Jahreszeitfarben.WieseHerbst), Texturen.Schicht("acg_Grass004"), [1f, 0.88f, 0.9f]),
+        .. JahreszeitBoden(Jahreszeitfarben.WasserAlle, Texturen.Wasser, [1f, 0.85f]),
     ];
+
+    /// <summary>A 1.51.0: Boden mit Schnee (Farbe ohne Schneemarke): Schnee auf der Wiese = Marke der Wiese, Eis und Wasser im Winter (traegt Schnee) = Marke Wasser.</summary>
+    public static readonly IReadOnlyList<(Vector3 Farbe, int Schicht)> BodenTexturenSchnee =
+    [
+        .. JahreszeitBoden(Jahreszeitfarben.WieseWinter, Texturen.Schicht("acg_Grass004"), [1f, 0.88f, 0.9f]),
+        .. JahreszeitBoden([Wasser.Eis, Jahreszeitfarben.WasserWinter], Texturen.Wasser, [1f, 0.85f]),
+    ];
+
+    private static IEnumerable<(Vector3, int)> JahreszeitBoden(IEnumerable<Vector3> farben, int schicht, float[] faktoren) =>
+        farben.SelectMany(c => faktoren.Select(k => (c * k, schicht)));
 
     /// <summary>Welle G5b (Uferrand b): die zwei Raender des Flusses (links und rechts aussen am Ufer, <paramref name="halb"/> von der Mitte).</summary>
     private static IEnumerable<Uferrand> FlussRaender(IReadOnlyList<Vector2> linie, float halb)

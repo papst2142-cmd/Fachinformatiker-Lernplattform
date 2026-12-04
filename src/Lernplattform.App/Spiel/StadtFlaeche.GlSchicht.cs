@@ -41,6 +41,7 @@ public sealed partial class StadtFlaeche
         {
             var gl = Gl;
             f.TexturenBinden(gl, draussen);
+            f.JahreszeitBinden(gl, draussen);
             gl.UseProgram(f._programm);
             gl.Uniform1f(f._ortHell, hell);
             LichtSetzen(gl, f._lichtOrte, licht, auge);

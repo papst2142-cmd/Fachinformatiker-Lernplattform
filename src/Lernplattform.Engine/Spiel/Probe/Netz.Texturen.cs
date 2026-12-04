@@ -14,6 +14,9 @@ public sealed partial class Netz
     /// <summary>Mindestbreite eines Dachdreiecks in beide Richtungen (Simse und schmale Kanten bleiben ohne Bitumen).</summary>
     public const float DachMindestbreite = 0.15f;
 
+    /// <summary>A 1.51.0: Schnee bekommt die Bodenmarke nur bis zu dieser Hoehe ueber dem Boden (Gelaende).</summary>
+    public const float SchneeBodenBis = 0.12f;
+
     /// <summary>Zahl der Ecken mit Materialmarke (fuer Tests und den Problembericht).</summary>
     public int MitMarke
     {
@@ -35,7 +38,15 @@ public sealed partial class Netz
     /// Boden der Stadt: jede nach oben zeigende Ecke, deren Farbe (bis 0,004) in <paramref name="tabelle"/> steht, bekommt die
     /// Marke dieser Textur (Gehweg, Strasse, Gras). Ecken mit Schnee oder Leuchtmarke bleiben ohne Marke.
     /// </summary>
-    public void BodenMarkieren(IReadOnlyList<(Vector3 Farbe, int Schicht)> tabelle)
+    public void BodenMarkieren(IReadOnlyList<(Vector3 Farbe, int Schicht)> tabelle) => BodenMarkieren(tabelle, []);
+
+    /// <summary>
+    /// Wie <see cref="BodenMarkieren(IReadOnlyList{ValueTuple{Vector3, int}})"/>; A 1.51.0 (Jahreszeiten): Ecken mit Schnee
+    /// (Marke +2) bekommen die Marke aus <paramref name="schnee"/> (Farbe ohne Schneemarke). Die Uferraender nehmen keine
+    /// Sondermarke (Wasser), sie bleiben wie bis A 1.50.0.
+    /// </summary>
+    public void BodenMarkieren(IReadOnlyList<(Vector3 Farbe, int Schicht)> tabelle, IReadOnlyList<(Vector3 Farbe, int Schicht)> schnee,
+        Func<float, float, float>? boden = null)
     {
         var imRand = new bool[AnzahlEcken];
         foreach (var (von, bis) in _raender)
@@ -46,12 +57,19 @@ public sealed partial class Netz
         int SchichtMit(int e, bool steil)
         {
             var i = e * Zahlen;
-            if ((!steil && _ecken[i + 4] < 0.7f) || _ecken[i + 6] >= 1.5f || _ecken[i + 7] >= 1.5f)
+            float r = _ecken[i + 6], g = _ecken[i + 7];
+            var mitSchnee = r >= 1.5f && r < 3.5f && g >= 1.5f && g < 3.5f;
+            if ((!steil && _ecken[i + 4] < 0.7f) || ((r >= 1.5f || g >= 1.5f) && !mitSchnee))
             {
                 return -1;
             }
-            var f = new Vector3(_ecken[i + 6], _ecken[i + 7], _ecken[i + 8]);
-            foreach (var (farbe, schicht) in tabelle)
+            if (mitSchnee && boden is not null && _ecken[i + 1] - boden(_ecken[i], _ecken[i + 2]) > SchneeBodenBis)
+            {
+                // Schnee auf Stuecken und Teilen ueber dem Boden (Mauern, Haeuschen) bleibt ohne Marke
+                return -1;
+            }
+            var f = new Vector3(r, g, _ecken[i + 8]) - (mitSchnee ? new Vector3(Jahreszeitfarben.SchneeMarke) : Vector3.Zero);
+            foreach (var (farbe, schicht) in mitSchnee ? schnee : tabelle)
             {
                 if (Vector3.Distance(farbe, f) < 0.004f)
                 {
@@ -70,7 +88,7 @@ public sealed partial class Netz
         SteileEckenNachziehen(SchichtMit, imRand);
         if (_raender.Count > 0)
         {
-            RaenderMarkieren(SchichtVon, imRand);
+            RaenderMarkieren(e => SchichtVon(e) is var r && r < Texturen.Grenze ? r : -1, imRand);
         }
     }
 
@@ -313,16 +331,38 @@ public sealed partial class Netz
             var (a, b, c) = (P(_indizes[d]), P(_indizes[d + 1]), P(_indizes[d + 2]));
             var ny = _ecken[(e0 * Zahlen) + 4];
             var fm = (ohne(e0) + ohne(e1) + ohne(e2)) / 3f;
-            if (fm.X >= 1.5f || fm.Y >= 1.5f || Hell(fm) < 0.1f)
+            var unten = MathF.Min(a.Y, MathF.Min(b.Y, c.Y));
+            var teilSattel = sattel[e0] && sattel[e1] && sattel[e2];
+            if (fm.X >= 1.5f && fm.X < 3.5f && fm.Y >= 1.5f && fm.Y < 3.5f && fm.Z >= 1.5f)
             {
-                // Schnee, Leuchten, Glas: keine Dachtextur
+                // A 1.51.0 (Weisung P12-610): verschneite Dachflaeche (Winter) = Dach, damit der Schnee die ganze Flaeche deckt;
+                // flach und breit wie ein Flachdach: Bitumen, sonst die Dachmarke (Ziegel, wenn an)
+                if (ny <= Dachregeln.KanteBis || (!teilSattel && a.Y < maxY * 0.3f))
+                {
+                    continue;
+                }
+                var sx = MathF.Max(a.X, MathF.Max(b.X, c.X)) - MathF.Min(a.X, MathF.Min(b.X, c.X));
+                var sz = MathF.Max(a.Z, MathF.Max(b.Z, c.Z)) - MathF.Min(a.Z, MathF.Min(b.Z, c.Z));
+                var flach = ny > 0.95f && !teilSattel && sx >= DachMindestbreite && sz >= DachMindestbreite;
+                setzen(e0, e1, e2, flach && dach >= 0 ? dach : ziegel >= 0 ? ziegel : Texturen.Dach);
                 continue;
             }
-            var istSattel = (sattel[e0] && sattel[e1] && sattel[e2]) || Dachregeln.IstModellDach(fm, MathF.Min(a.Y, MathF.Min(b.Y, c.Y)));
+            if (fm.X >= 1.5f || fm.Y >= 1.5f || Hell(fm) < 0.1f)
+            {
+                // Leuchten, Glas: keine Dachtextur
+                continue;
+            }
+            var istSattel = teilSattel || Dachregeln.IstModellDach(fm, unten);
             if (istSattel)
             {
                 if (ziegel < 0)
                 {
+                    // A 1.51.0: Ziegel aus (bis Nicos Bild-OK): die Dachflaeche behaelt ihre Farbe und traegt die Dachmarke
+                    // (Schnee im Winter auf der ganzen Flaeche); Kanten bleiben ohne Marke
+                    if (ny > Dachregeln.KanteBis)
+                    {
+                        setzen(e0, e1, e2, Texturen.Dach);
+                    }
                     continue;
                 }
                 if (ny <= Dachregeln.KanteBis)

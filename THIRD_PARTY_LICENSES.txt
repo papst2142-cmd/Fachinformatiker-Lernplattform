@@ -9420,6 +9420,44 @@ Gravel 022 (acg_Gravel022)
   SHA-256 Original 2K Farbe: cba985739b556b31ce0798361068a2d009f7dc0bd32fadfcc126e5a6f2b4e1e8
   SHA-256 Original 2K Normal-Map (OpenGL): 82de568fe838a280eb7d3d51f2341d4e7b261d4755339a1a964a14549a55c084
 
+Grass 008 (acg_Grass008)
+  Seite: https://ambientcg.com/view?id=Grass008
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 04.12.2026 (A 1.51.0 Jahreszeiten, Weisungen P12-609/P12-610)
+  SHA-256 Original 2K Farbe: c32790dae242ebdbd0ee52a9111fd6bcce04148b2ff20c2207e51ba1e976834e
+  SHA-256 Original 2K Normal-Map (OpenGL): daac512a8aa305c4f54f76d4131e46731cd6b79175e1b9a3997cfe83607135e9
+
+Snow 001 (acg_Snow001)
+  Seite: https://ambientcg.com/view?id=Snow001
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 04.12.2026 (A 1.51.0 Jahreszeiten, Weisungen P12-609/P12-610)
+  SHA-256 Original 2K Farbe: 7265e2b4583130b3e1f828774e0c8516ee4327e93381afda600159ad6f565a5a
+  SHA-256 Original 2K Normal-Map (OpenGL): 0a6c99dfadabe45f9aae3c713a8b9d8124171d550c0d746b13b808bf3ffd22d8
+
+Snow 002 (acg_Snow002)
+  Seite: https://ambientcg.com/view?id=Snow002
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 04.12.2026 (A 1.51.0 Jahreszeiten, Weisungen P12-609/P12-610)
+  SHA-256 Original 2K Farbe: e078dc01cde9dc06cf3333ebb51dc07eed3bc2fdd7bce4f799d45f4f4567b6d4
+  SHA-256 Original 2K Normal-Map (OpenGL): 1a9b7e260953f9f9b8f4e7c24ac9753222989a3f5b4a5de67e8704d024b613fb
+
+Ice 002 (acg_Ice002)
+  Seite: https://ambientcg.com/view?id=Ice002
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 04.12.2026 (A 1.51.0 Jahreszeiten, Weisungen P12-609/P12-610)
+  SHA-256 Original 2K Farbe: 51c8739c243f91a62cdd03d239e7901ff9d6b71fa05f614822baf1905f94ddfe
+  SHA-256 Original 2K Normal-Map (OpenGL): f036a5f3b492c1223dd6b63d9ad5eb4bd27c18bd3016491f1e3c0ed1e272cc42
+
+Leaf Set 007, 011, 021, 027, 028 (Bestandteil von eigen_LaubBunt, eigen_LaubBuntm)
+  Seiten: https://ambientcg.com/view?id=LeafSet007, …LeafSet011, …LeafSet021, …LeafSet027, …LeafSet028
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Entwurf Herbst P12-603), 1K PNG (Farbe und Deckung)
+  Daraus erzeugt (eigenes Werk, einzelne Blaetter verstreut): werkzeuge/texturen/laub.py, Ergebnis byte-gleich
+  inhalte_csharp/texturen/quelle/eigen_LaubBunt_farbe.jpg und eigen_LaubBuntm_farbe.jpg
+
+Eigene Werke ohne fremde Quelle (A 1.51.0): eigen_Blumen und eigen_Blumenm (Blumen der Fruehlingswiese, selbst gezeichnet im
+Entwurf P12-367), eigen_Wellen (Normal-Map der Wellen, erzeugt mit werkzeuge/texturen/wellen.py, byte-gleich bei jedem Lauf).
+
 ##############################################################################
 Tmds.DBus.Protocol (0.94.1), Lizenz MIT
 Copyright laut Paket: Tom Deseyn

@@ -535,7 +535,7 @@ public sealed partial class StadtSzene
         var netzAuswahl = NetzBauenRoh(fern, plan, auswahl);
         if (!TexturenAusFuerTests)
         {
-            netzAuswahl.BodenMarkieren(BodenTexturen);
+            netzAuswahl.BodenMarkieren(BodenTexturen, BodenTexturenSchnee, BodenHoehe);
         }
         return auswahl is { Kachel: { } k } ? netzAuswahl.NurKachel(k, Breite, Tiefe) : netzAuswahl;
     }
