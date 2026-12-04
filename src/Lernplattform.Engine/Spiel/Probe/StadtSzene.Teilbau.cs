@@ -281,6 +281,16 @@ public sealed partial class StadtSzene
                 .Append(';').Append(Bits(l.Richtung)).Append(';').Append(Bits(l.Ziel)).Append('|');
         }
         var stellen = Enumerable.Range(0, Stuecke.Count).Where(i => ImPaket(Stuecke[i].Name)).ToList();
+        // A 1.51.0 (P12-644): die Wahl der Tannen haengt von den Nachbarn ab (auch ausserhalb des Pakets), darum gehoert sie zur Eingabe
+        kreuze.Append(Tannenersatz.An ? 'T' : 't');
+        foreach (var i in stellen)
+        {
+            if (Tannenersatz.An && Tannenersatz.IstTanne(Stuecke[i].Name) && TannenWahl.TryGetValue(Tannenersatz.Platz(Stuecke[i].Lage), out var w))
+            {
+                kreuze.Append(w.Art.ToString(CultureInfo.InvariantCulture)).Append(w.Mehr ? 'M' : 'm').Append(w.Schlank ? 'S' : 's');
+            }
+            kreuze.Append('|');
+        }
         return new PaketEingang(Jahreszeit, kreuze.ToString(), [.. stellen.Select(i => Stuecke[i])], [.. stellen.Select(i => i < FestStueckeVon)], laternen.ToString());
     }
 
