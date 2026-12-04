@@ -147,25 +147,369 @@ public class TuerenNicoStadtTests
                 var nicoAchse = MathF.Abs(t.Aussen.Y) > 0.9f ? nico.X - an.X : nico.Y - an.Y;
                 var nicoRand = MathF.Min(nicoAchse - wd.Von, wd.Bis - nicoAchse);
                 var erlaubt = nicoRand < soll ? MathF.Abs(soll - nicoRand) + Grenze : Grenze;
-                if (MathF.Abs(seitlich) > erlaubt)
+                if (MathF.Abs(seitlich) > erlaubt && !Versetzt.Any(v => v.Stufe == stufe && v.Ort == t.Ort && MathF.Abs(v.Seitlich - seitlich) <= Grenze))
                 {
-                    funde.Add(string.Create(inv, $"{stufe}: {t.Ort} seitlich {seitlich:F3} neben Nicos Tuer (erlaubt {erlaubt:F3}, Wand {wd.Von:F2}..{wd.Bis:F2})"));
+                    var ecke = Sicht.Fuer(sz, t) is { } si ? string.Create(inv, $", Fassade {-si.Ende(-1f):F2}..{si.Ende(1f):F2}") : "";
+                    funde.Add(string.Create(inv, $"{stufe}: {t.Ort} seitlich {seitlich:F3} neben Nicos Tuer (erlaubt {erlaubt:F3}, Wand {wd.Von:F2}..{wd.Bis:F2}{ecke})"));
                 }
             }
             // Weisung P12-639 Punkt 4: der Weg (Belag wie alle Wege) trifft die Tuer mittig
-            var ende = sz.Streifen.Where(w => w.Breite <= StadtSzene.WegBreite + 0.01f && w.Punkte.Count >= 2)
-                .SelectMany(w => new[] { w.Punkte[0], w.Punkte[^1] })
-                .Concat(sz.Teile.Where(p => p.Art == TeilArt.Band && p.Y2 <= StadtSzene.WegBreite + 0.01f).SelectMany(p => new[] { new Vector2(p.X1, p.Z1), new Vector2(p.X2, p.Z2) }))
+            var ende = WegStuecke(sz).SelectMany(w => new[] { w.A, w.B })
                 .Where(e => Vector2.Distance(e, t.Mitte) <= 1f)
                 .OrderBy(e => Vector2.Distance(e, t.Mitte)).Cast<Vector2?>().FirstOrDefault();
             if (ende is not { } en || MathF.Abs(Vector2.Dot(en - t.Mitte, quer)) > Grenze)
             {
                 funde.Add(string.Create(inv, $"{stufe}: {t.Ort} Weg trifft die Tuer nicht mittig ({(ende is { } e2 ? Vector2.Dot(e2 - t.Mitte, quer) : float.NaN):F3})"));
             }
+            funde.AddRange(TuerfeldFunde(sz, t).Select(f => $"{stufe}: {t.Ort} {f}"));
+            funde.AddRange(WegDavorFunde(sz, t).Select(f => $"{stufe}: {t.Ort} {f}"));
             funde.AddRange(ZweiteTuer(sz, t, an).Select(f => $"{stufe}: {t.Ort} {f}"));
             funde.AddRange(FensterImRahmen(sz, t, an).Select(f => $"{stufe}: {t.Ort} {f}"));
         }
         return funde;
+    }
+
+    /// <summary>Weisung P12-640: so weit steht der Rahmen jeder Tuer mindestens von der Hausecke.</summary>
+    public const float EckAbstand = 0.15f;
+
+    /// <summary>
+    /// Weisung P12-640 (Chat-Funde Filiale 1 und 2, Zuhause Zweizimmer und Loft): von vorn gesehen ist im Tuerfeld (Tuer samt Rahmen,
+    /// 0,15 daneben und darueber) nur die eigene Tuer, eine Platte oder glatte Fassade zu sehen; keine Teile einer Modell-Tuer
+    /// (Fluegel, Rahmen, Griff, Glas, Tuerloch, Oberlicht) und kein angeschnittener Fensterrahmen. In der Tuer selbst liegt nichts
+    /// vom Modell davor (Griff, Keile). Gilt fuer jede selbst gezeichnete Tuer (eine Modell-Tuer ist die Tuer des Modells).
+    /// Eigene Abtastung des Tests (nicht die des Spiels): Strahlen von vorn auf die Dreiecke des Hauses und alle Kaesten.
+    /// </summary>
+    public static IEnumerable<string> TuerfeldFunde(StadtSzene sz, StadtTuer t)
+    {
+        if (Sicht.Fuer(sz, t) is not { } sicht)
+        {
+            yield break;
+        }
+        var fassade = sicht.Fassade;
+        bool Glatt(float vor) => MathF.Abs(vor - fassade) <= 0.013f;
+        (float Vor, bool Kasten)? Blick(float q, float y) => sicht.Blick(q, y);
+        var inv = CultureInfo.InvariantCulture;
+        var (links, rechts) = (sicht.Ende(-1f), sicht.Ende(1f));
+        var halbR = StadtTueren.HalbRahmen;
+        if (MathF.Min(links, rechts) - halbR < EckAbstand - 0.015f && links + rechts >= 2 * (halbR + EckAbstand))
+        {
+            yield return string.Create(inv, $"Tuer an der Hausecke (Rahmen {MathF.Min(links, rechts) - halbR:F2} vom Ende der Fassade, Fassade {-links:F2}..{rechts:F2})");
+        }
+        if (t.Modell)
+        {
+            // Chat-Fund Filiale Stufe 1 (schwarze Keile, Griff ueber dem Tuerblatt): die benutzte Tuer des Modells ist mit dem Haus
+            // gedehnt (breiter als 0,4; Kenney-Tueren sonst 0,29 bis 0,34)
+            var h = StadtTueren.HausVon(sz, t)!;
+            var gedehnt = StadtTueren.ModellTueren(sz.Stuecke, h.StueckeVon, h.StueckeBis, i => sz.Grafik!.Modell(sz.Stuecke[i].Name), t.Mitte, t.Aussen, weite: 0.8f, tief: 0.6f)
+                .Where(m => MathF.Abs(m.Mitte) <= 0.05f && m.A2 - m.A1 > 0.4f).ToList();
+            if (gedehnt.Count > 0)
+            {
+                yield return string.Create(inv, $"gedehnte Modell-Tuer (Breite {gedehnt[0].A2 - gedehnt[0].A1:F2}, Keile neben dem Tuerblatt)");
+            }
+            yield break;
+        }
+        // Sockel: Band unten 1,2 neben der Tuer, das nicht auf der Fassade liegt
+        var sockel = 0f;
+        foreach (var q in new[] { -1.2f, 1.2f })
+        {
+            if (Blick(q, 0.01f) is { } u && !Glatt(u.Vor))
+            {
+                for (var y = 0.03f; y <= 0.3f; y += 0.01f)
+                {
+                    if (Blick(q, y) is { } b && Glatt(b.Vor))
+                    {
+                        sockel = MathF.Max(sockel, y);
+                        break;
+                    }
+                }
+            }
+        }
+        var halb = StadtTueren.HalbRahmen;
+        // Gesims oder Traufe ueber der Tuer: ein Band in gleicher Tiefe ueber die ganze Fassade (gehoert zum Haus, nicht zu einer Tuer)
+        bool Gesims(float y, float vor)
+        {
+            for (var q = -links + 0.01f; q <= rechts - 0.01f; q += 0.05f)
+            {
+                if (Blick(q, y) is not { } g || MathF.Abs(g.Vor - vor) > 0.013f)
+                {
+                    return false;
+                }
+            }
+            return y > t.Hoehe;
+        }
+        string? fund = null;
+        for (var y = MathF.Max(sockel + 0.02f, 0.04f); y <= t.Hoehe + 0.05f + 0.15f && fund is null; y += 0.02f)
+        {
+            for (var q = -halb - 0.15f; q <= halb + 0.15f + 0.0001f && fund is null; q += 0.02f)
+            {
+                // jenseits der Hausecke ist nichts mehr von diesem Haus (die Ecke selbst prueft "Tuer an der Hausecke")
+                if (q <= -links + 0.005f || q >= rechts - 0.005f)
+                {
+                    continue;
+                }
+                var inTuer = MathF.Abs(q) < halb - 0.005f && y < t.Hoehe + 0.045f;
+                var b = Blick(q, y);
+                if (inTuer)
+                {
+                    if (b is not { Kasten: true })
+                    {
+                        fund = string.Create(inv, $"Teil des Modells vor der Tuer (Griff, Fluegel) bei {q:F2}/{y:F2}");
+                    }
+                }
+                else if (MathF.Abs(q) > halb + 0.005f || y > t.Hoehe + 0.055f)
+                {
+                    // daneben: eigener Kasten, glatte Fassade oder etwas weit davor (Pfeiler, Vordach)
+                    // ueber der Tuer ohne Treffer: Himmel an der Traufe oder Ecke des Hauses; mehr als EndeTiefe hinter der Fassade: ein
+                    // anderes Haus dahinter (kein Teil einer Tuer; ein Tuerloch liegt hoechstens 0,48 tief)
+                    if (b is not { } bb ? y <= t.Hoehe
+                        : !bb.Kasten && !Glatt(bb.Vor) && bb.Vor < fassade + Tuerfeld.WeitVor && bb.Vor > fassade - Tuerfeld.EndeTiefe && !Gesims(y, bb.Vor))
+                    {
+                        fund = string.Create(inv, $"Teil einer Modell-Tuer neben der Tuer sichtbar (Rahmen, Loch, Glas) bei {q:F2}/{y:F2}");
+                    }
+                }
+            }
+        }
+        if (fund is not null)
+        {
+            yield return fund;
+        }
+    }
+
+    /// <summary>Eigene Abtastung des Tests: Strahlen von vorn auf die Dreiecke des Hauses (wie gezeichnet) und alle Kaesten nahe der Tuer.</summary>
+    internal sealed class Sicht
+    {
+        private readonly StadtTuer _t;
+        private readonly List<(Vector3 A, Vector3 B, Vector3 C)> _dreiecke = [];
+        private readonly List<Teil> _kaesten;
+
+        public float Fassade { get; private set; }
+
+        /// <summary>Haeufigste Tiefe nur des Modells (ohne Platten) auf Tuerhoehe.</summary>
+        public float ModellFassade { get; private set; }
+
+        private Sicht(StadtSzene sz, StadtTuer t, StadtHaus h)
+        {
+            _t = t;
+            for (var i = h.StueckeVon; i < h.StueckeBis; i++)
+            {
+                if (sz.ModellAn(i) is not { } gm)
+                {
+                    continue;
+                }
+                for (var d = 0; d < gm.Dreiecke; d++)
+                {
+                    var (a, b, c) = StadtTueren.Ecken(gm, d, sz.Stuecke[i].Lage);
+                    var m = (a + b + c) / 3;
+                    if (Vector2.Distance(new Vector2(m.X, m.Z), t.Mitte) < 4f)
+                    {
+                        _dreiecke.Add((a, b, c));
+                    }
+                }
+            }
+            _kaesten = [.. sz.Teile.Where(p => p.Art == TeilArt.Quader && MathF.Abs(((p.X1 + p.X2) / 2) - t.Mitte.X) < 3f && MathF.Abs(((p.Z1 + p.Z2) / 2) - t.Mitte.Y) < 3f)];
+        }
+
+        /// <summary>Abtastung um eine Tuer (nicht Windfang), null ohne Haus oder ohne Fassade.</summary>
+        public static Sicht? Fuer(StadtSzene sz, StadtTuer t)
+        {
+            if (t.Windfang || sz.Grafik is null || StadtTueren.HausVon(sz, t) is not { } h)
+            {
+                return null;
+            }
+            var s = new Sicht(sz, t, h);
+            // Fassade: haeufigste Tiefe auf Tuerhoehe 1,5 zu beiden Seiten (Modell oder Platte des Tuerfelds)
+            var tiefen = new Dictionary<int, int>();
+            for (var q = -1.5f; q <= 1.5f; q += 0.05f)
+            {
+                if (s.Blick(q, t.Hoehe * 0.6f) is { } b)
+                {
+                    tiefen[(int)MathF.Round(b.Vor * 100)] = tiefen.GetValueOrDefault((int)MathF.Round(b.Vor * 100)) + 1;
+                }
+            }
+            if (tiefen.Count == 0)
+            {
+                return null;
+            }
+            s.Fassade = tiefen.OrderByDescending(k => k.Value).ThenBy(k => k.Key).First().Key / 100f;
+            var modell = new Dictionary<int, int>();
+            for (var q = -1.5f; q <= 1.5f; q += 0.05f)
+            {
+                if (s.Blick(q, t.Hoehe * 0.6f, mitKaesten: false) is { } b)
+                {
+                    modell[(int)MathF.Round(b.Vor * 100)] = modell.GetValueOrDefault((int)MathF.Round(b.Vor * 100)) + 1;
+                }
+            }
+            s.ModellFassade = modell.Count > 0 ? modell.OrderByDescending(k => k.Value).ThenByDescending(k => k.Key).First().Key / 100f : s.Fassade;
+            return s;
+        }
+
+        /// <summary>Erster Treffer von vorn an (q, y): wie weit vor der Tuer (positiv = davor) und ob ein eigener Kasten (Tuer, Platte).</summary>
+        public (float Vor, bool Kasten)? Blick(float q, float y) => Blick(q, y, true);
+
+        public (float Vor, bool Kasten)? Blick(float q, float y, bool mitKaesten)
+        {
+            var quer = new Vector2(-_t.Aussen.Y, _t.Aussen.X);
+            var start = new Vector3(_t.Mitte.X + (quer.X * q) + (_t.Aussen.X * 2f), y, _t.Mitte.Y + (quer.Y * q) + (_t.Aussen.Y * 2f));
+            var r = new Vector3(-_t.Aussen.X, 0, -_t.Aussen.Y);
+            (float, bool)? best = null;
+            foreach (var (a, b, c) in _dreiecke)
+            {
+                if (Strahl(start, r, a, b, c) is { } tt && tt <= 4f && (best is null || tt < best.Value.Item1))
+                {
+                    best = (tt, false);
+                }
+            }
+            foreach (var p in mitKaesten ? _kaesten : [])
+            {
+                if (Kasten(start, r, p) is { } tt && tt <= 4f && (best is null || tt < best.Value.Item1 - 0.0005f))
+                {
+                    best = (tt, true);
+                }
+            }
+            return best is { } bb ? (2f - bb.Item1, bb.Item2) : null;
+        }
+
+        /// <summary>Ende der sichtbaren Fassade zur Seite r (+1/-1): auf 0,3 und 0,6 der Tuerhoehe nichts mehr bis 0,6 vor oder hinter ihr.</summary>
+        public float Ende(float r)
+        {
+            // nur das Modell: Ende, wo nichts bis 0,6 hinter seiner Fassade liegt oder etwas mehr als WeitVor davor steht (Pfeiler)
+            bool AnFassade(float q, float y) => Blick(q, y, mitKaesten: false) is { } e && e.Vor >= ModellFassade - 0.6f && e.Vor <= ModellFassade + Tuerfeld.WeitVor;
+            for (var s = 0f; s <= 3f; s += 0.01f)
+            {
+                if (!AnFassade(r * s, _t.Hoehe * 0.3f) && !AnFassade(r * s, _t.Hoehe * 0.6f))
+                {
+                    return s;
+                }
+            }
+            return 3f;
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-640: Tueren, die von Nicos Punkt weggerueckt sind, weil dort keine glatte Wand ist (Schaufenster, Saeule,
+    /// Fensterrahmen, Hausecke; <see cref="Tuerfeld.Stelle"/>), oder die auf eine Tuer des Modells daneben gerueckt sind. Feste Tabelle
+    /// (Stufe, Ort, seitlich zu Nicos Punkt): jede Aenderung faellt auf.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Stufe, string Ort, float Seitlich)> Versetzt =
+    [
+        // Talheim Nord: Tuer des Modells 0,07 an der Hausecke, eigene Tuer 0,1 davon weg; Kaufhaus: Hausecke (Chat-Fund);
+        // Zuhause Zweizimmer: Saeule vor der Tuer (Chat-Fund); Gewerbehof Stufe 1: kleineres Haus, Ecke (Chat-Fund, P12-639);
+        // Filiale Stufe 2: Glas-Doppeltuer des Modells (Chat-Fund)
+        ("vor der Firma, apartment", "talheim_nord", -0.10f),
+        ("vor der Firma, apartment", "kaufhaus", 0.06f),
+        ("vor der Firma, zweizimmer", "talheim_nord", -0.10f),
+        ("vor der Firma, zweizimmer", "zuhause", 0.24f),
+        ("vor der Firma, zweizimmer", "kaufhaus", 0.06f),
+        ("vor der Firma, altbau", "talheim_nord", -0.10f),
+        ("vor der Firma, altbau", "kaufhaus", 0.06f),
+        ("vor der Firma, loft", "talheim_nord", -0.10f),
+        ("vor der Firma, loft", "kaufhaus", 0.06f),
+        ("Firma Stufe 1", "gewerbehof", -0.43f),
+        ("Firma Stufe 1", "talheim_nord", -0.10f),
+        ("Firma Stufe 1", "kaufhaus", 0.06f),
+        ("Firma Stufe 2", "talheim_nord", -0.10f),
+        ("Firma Stufe 2", "kaufhaus", 0.06f),
+        ("Firma Stufe 3", "talheim_nord", -0.10f),
+        ("Firma Stufe 3", "kaufhaus", 0.06f),
+        ("Firma Stufe 4", "talheim_nord", -0.10f),
+        ("Firma Stufe 4", "kaufhaus", 0.06f),
+        ("Firma Stufe 5", "talheim_nord", -0.10f),
+        ("Firma Stufe 5", "kaufhaus", 0.06f),
+        ("Filiale 1", "talheim_nord", -0.10f),
+        ("Filiale 1", "kaufhaus", 0.06f),
+        ("Filiale 2, Rechenzentrum, Bahnhof neu", "talheim_nord", -0.10f),
+        ("Filiale 2, Rechenzentrum, Bahnhof neu", "kaufhaus", 0.06f),
+        // Filiale Stufe 2: Nicos Punkt liegt im Schaufenster (Glasfront, keine Wand); die Glas-Doppeltuer des Modells ist die Tuer
+        ("Filiale 2, Rechenzentrum, Bahnhof neu", "filiale", -0.75f),
+    ];
+
+    /// <summary>
+    /// Weisung P12-640 (Chat-Fund Talheim, Betriebswerkstatt: Stufe im Gras, Weg fuehrt vorbei): vor jeder Tuer beginnt mittig ein
+    /// gerades Wegstueck von mindestens <see cref="StadtSzene.WegVorTuer"/> quer zur Wand.
+    /// </summary>
+    public static IEnumerable<string> WegDavorFunde(StadtSzene sz, StadtTuer t)
+    {
+        var quer = new Vector2(-t.Aussen.Y, t.Aussen.X);
+        foreach (var (a, b) in WegStuecke(sz))
+        {
+            // die Strecke liegt mittig vor der Tuer (beide Enden hoechstens 0,02 seitlich), beginnt an der Tuer oder dahinter (Streifen
+            // werden zusammengefuehrt und am Ende um die halbe Breite verlaengert) und reicht mindestens WegVorTuer hinaus (Bildpruefung
+            // Runde 3: vor P12-640 lief der Weg an Talheim 0,36 vor der Tuer vorbei)
+            float va = Vector2.Dot(a - t.Mitte, t.Aussen), vb = Vector2.Dot(b - t.Mitte, t.Aussen);
+            if (MathF.Abs(Vector2.Dot(a - t.Mitte, quer)) <= Grenze && MathF.Abs(Vector2.Dot(b - t.Mitte, quer)) <= Grenze
+                && MathF.Min(va, vb) <= 0.03f && MathF.Max(va, vb) >= StadtSzene.WegVorTuer - Grenze)
+            {
+                yield break;
+            }
+        }
+        yield return "Tuer ohne Weg davor (kein gerades Stueck mittig vor der Tuer)";
+    }
+
+    /// <summary>
+    /// Mittellinien der Wegstuecke (Breite bis zur Wegbreite): Baender (an beiden Enden um die halbe Breite verlaengert, Linie,
+    /// darum zurueckgerechnet) und jede Strecke jedes Streifens.
+    /// </summary>
+    private static IEnumerable<(Vector2 A, Vector2 B)> WegStuecke(StadtSzene sz) =>
+        sz.Teile.Where(p => p.Art == TeilArt.Band && p.Y2 <= StadtSzene.WegBreite + 0.01f)
+            .Select(p => (A: new Vector2(p.X1, p.Z1), B: new Vector2(p.X2, p.Z2), H: p.Y2 / 2))
+            .Where(p => Vector2.Distance(p.A, p.B) > 2 * p.H)
+            .Select(p => (p.A + (Vector2.Normalize(p.B - p.A) * p.H), p.B - (Vector2.Normalize(p.B - p.A) * p.H)))
+            .Concat(sz.Streifen.Where(w => w.Breite <= StadtSzene.WegBreite + 0.01f && w.Punkte.Count >= 2)
+                .SelectMany(w => w.Punkte.Zip(w.Punkte.Skip(1))));
+
+    private static float? Strahl(Vector3 s, Vector3 r, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var k1 = b - a;
+        var k2 = c - a;
+        var pv = Vector3.Cross(r, k2);
+        var det = Vector3.Dot(k1, pv);
+        if (MathF.Abs(det) < 1e-9f)
+        {
+            return null;
+        }
+        var tv = s - a;
+        var u = Vector3.Dot(tv, pv) / det;
+        if (u < 0 || u > 1)
+        {
+            return null;
+        }
+        var qv = Vector3.Cross(tv, k1);
+        var v = Vector3.Dot(r, qv) / det;
+        if (v < 0 || u + v > 1)
+        {
+            return null;
+        }
+        var t = Vector3.Dot(k2, qv) / det;
+        return t >= 0 ? t : null;
+    }
+
+    private static float? Kasten(Vector3 s, Vector3 r, Teil p)
+    {
+        float t1 = 0, t2 = float.MaxValue;
+        foreach (var (o, d, lo, hi) in new[] { (s.X, r.X, p.X1, p.X2), (s.Y, r.Y, p.Y1, p.Y2), (s.Z, r.Z, p.Z1, p.Z2) })
+        {
+            if (MathF.Abs(d) < 1e-9f)
+            {
+                if (o < lo || o > hi)
+                {
+                    return null;
+                }
+                continue;
+            }
+            var a = (lo - o) / d;
+            var b = (hi - o) / d;
+            if (a > b)
+            {
+                (a, b) = (b, a);
+            }
+            t1 = MathF.Max(t1, a);
+            t2 = MathF.Min(t2, b);
+            if (t1 > t2)
+            {
+                return null;
+            }
+        }
+        return t1;
     }
 
     /// <summary>Modell-Tueren und Fenster im Rahmen neben der gezeichneten Tuer, die man von vorn sieht (nicht in Wandfarbe, nicht abgedeckt).</summary>
@@ -316,12 +660,124 @@ public class TuerenNicoStadtTests
         {
             var sz = StadtSzene.Bauen(stadt, Stand(Stufen[4]), SpielGrafikTests.Bibliothek.Value);
             var funde = Funde(stadt, sz, Stufen[4].Name, out _);
-            Assert.Contains(funde, f => f.Contains("gewerbehof Weg trifft die Tuer nicht mittig", StringComparison.Ordinal));
+            // wie bis A 1.51.0 vor P12-639: der Weg kommt schraeg von der alten Stelle (nicht gerade und mittig vor die Tuer)
+            Assert.Contains(funde, f => f.Contains("gewerbehof", StringComparison.Ordinal)
+                && (f.Contains("Weg trifft die Tuer nicht mittig", StringComparison.Ordinal) || f.Contains("ohne Weg davor", StringComparison.Ordinal)));
         }
         finally
         {
             StadtSzene.WegZurTuerAltFuerTests = false;
         }
+    }
+
+    /// <summary>Gegenprobe P12-640: Stand vor P12-640 (kein Tuerfeld, keine Stelle, Weg wie bisher, gedehnte Modell-Tuer).</summary>
+    private static List<string> FundeVorP12640()
+    {
+        var stadt = NicoStadt.Value;
+        Tuerfeld.AltFuerTests = true;
+        try
+        {
+            return [.. Stufen.SelectMany(st => Funde(stadt, StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name, out _))];
+        }
+        finally
+        {
+            Tuerfeld.AltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void Gegenprobe_ModellTuerTeileAnDerTuer_WieVorP12640_WerdenGefunden()
+    {
+        var funde = FundeVorP12640();
+        // Chat-Funde: Zuhause Zweizimmer und Loft (Saeule, Tuerloch, Oberlicht, Griff), Filiale Stufe 1 und 2 (Keile, Glasfront)
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, loft: zuhause Teil", StringComparison.Ordinal));
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, zweizimmer: zuhause Teil", StringComparison.Ordinal));
+        Assert.Contains(funde, f => f.StartsWith("Filiale 2, Rechenzentrum, Bahnhof neu: filiale Teil", StringComparison.Ordinal));
+        Assert.Contains(funde, f => f.StartsWith("Filiale 1: filiale Tuer an der Hausecke", StringComparison.Ordinal)
+            || f.StartsWith("Filiale 1: filiale Teil", StringComparison.Ordinal) || f.StartsWith("Filiale 1: filiale gedehnte", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Gegenprobe_TuerAnDerHausecke_WieVorP12640_WirdGefunden()
+    {
+        var funde = FundeVorP12640();
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: kaufhaus Tuer an der Hausecke", StringComparison.Ordinal));
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: talheim_nord Tuer an der Hausecke", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-640 Runde 4 (Chat-Fund Talheim und Betriebswerkstatt: vor der Tuer kein Weg zu sehen): im Boden-Netz liegt
+    /// vor jeder Tuer (bis 0,6 davor, 0,4 zur Seite) jedes Dreieck in der Farbe der Wege flach und mit der Pflaster-Marke; vorher
+    /// klappten die Vierecke enger Wegkurven um (fast senkrechte Normale) und zeigten sich als heller Faecher ohne Pflaster.
+    /// </summary>
+    private static List<string> WegOhnePflaster(StadtSzene sz)
+    {
+        var n = sz.NetzBauen();
+        var e = n.Ecken;
+        var weg = StadtSzene.BodenTexturen[1].Farbe;
+        var funde = new List<string>();
+        foreach (var t in sz.Tueren)
+        {
+            var quer = new Vector2(-t.Aussen.Y, t.Aussen.X);
+            var schlecht = 0;
+            for (var d = 0; d + 2 < n.Indizes.Count; d += 3)
+            {
+                var m = Vector3.Zero;
+                for (var k = 0; k < 3; k++)
+                {
+                    var j = (int)n.Indizes[d + k] * Netz.Zahlen;
+                    m += new Vector3(e[j], e[j + 1], e[j + 2]) / 3;
+                }
+                var r = new Vector2(m.X, m.Z) - t.Mitte;
+                var v = Vector2.Dot(r, t.Aussen);
+                if (m.Y > 0.07f || v < 0f || v > 0.6f || MathF.Abs(Vector2.Dot(r, quer)) > 0.4f)
+                {
+                    continue;
+                }
+                var j0 = (int)n.Indizes[d] * Netz.Zahlen;
+                var farbe = new Vector3(e[j0 + 6], e[j0 + 7] % 16f, e[j0 + 8]);
+                if (Vector3.Distance(farbe, weg) < 0.004f && (e[j0 + 7] < 15.5f || e[j0 + 4] < 0.9f))
+                {
+                    schlecht++;
+                }
+            }
+            if (schlecht > 0)
+            {
+                funde.Add($"{t.Ort}: {schlecht} Dreiecke Weg ohne Pflaster vor der Tuer");
+            }
+        }
+        return funde;
+    }
+
+    [Fact]
+    public void VorJederTuer_WegMitPflaster()
+    {
+        var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(Stufen[0]), SpielGrafikTests.Bibliothek.Value);
+        var funde = WegOhnePflaster(sz);
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+    }
+
+    [Fact]
+    public void Gegenprobe_WegKurveUmgeklappt_WieVorRunde4_WirdGefunden()
+    {
+        Netz.WegKurveAltFuerTests = true;
+        try
+        {
+            var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(Stufen[0]), SpielGrafikTests.Bibliothek.Value);
+            Assert.Contains(WegOhnePflaster(sz), f => f.StartsWith("talheim:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Netz.WegKurveAltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void Gegenprobe_TuerOhneWeg_WieVorP12640_WirdGefunden()
+    {
+        var funde = FundeVorP12640();
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: talheim Tuer ohne Weg davor", StringComparison.Ordinal));
+        Assert.Contains(funde, f => f.StartsWith("vor der Firma, apartment: betriebswerkstatt Tuer ohne Weg davor", StringComparison.Ordinal));
     }
 
     [Fact]

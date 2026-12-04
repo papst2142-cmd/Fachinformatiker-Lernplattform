@@ -32,7 +32,10 @@ public sealed class TuerenNicoStadtTests
         return new Vector2(Convert.ToSingle(p[0], CultureInfo.InvariantCulture), Convert.ToSingle(p[1], CultureInfo.InvariantCulture));
     }
 
-    private static List<string> Vergleich(StadtSzene werkzeug, StadtSzene spiel, Stadt stadt, Func<string, Vector2, Vector2>? spielVerschieben = null)
+    /// <summary>Weisung P12-640: im Probestand des Werkzeugs (Firma 5, Filiale 1) von Nicos Punkt weggerueckte Tueren (Hausecke).</summary>
+    private static readonly (string Ort, float Seitlich)[] Versetzt = [("talheim_nord", -0.10f), ("kaufhaus", 0.06f)];
+
+    private static List<string> Vergleich(StadtSzene werkzeug, StadtSzene spiel, Stadt stadt, Func<string, Vector2, Vector2>? spielVerschieben = null, bool alleStufen = false)
     {
         var funde = new List<string>();
         var inv = CultureInfo.InvariantCulture;
@@ -55,7 +58,10 @@ public sealed class TuerenNicoStadtTests
             }
             var an = t.Windfang ? t.AnWand : t.Mitte;
             var seitlich = Vector2.Dot(nico - an, new Vector2(-t.Aussen.Y, t.Aussen.X));
-            if (MathF.Abs(seitlich) > Grenze)
+            // Weisung P12-640: an diesen Orten rueckt die Tuer von Nicos Punkt weg (Hausecke, Saeule; feste Tabelle des Spiels
+            // Lernplattform.Tests.TuerenNicoStadtTests.Versetzt, je Stufe dort geprueft)
+            var erlaubt = Versetzt.Where(v => v.Ort == t.Ort).Select(v => (float?)v.Seitlich).FirstOrDefault();
+            if (MathF.Abs(seitlich - (erlaubt ?? 0f)) > Grenze && !(alleStufen && MathF.Abs(seitlich) > Grenze))
             {
                 funde.Add(string.Create(inv, $"{t.Ort}: seitlich {seitlich:F3} neben Nicos Tuer"));
             }
@@ -150,8 +156,8 @@ public sealed class TuerenNicoStadtTests
             var w = StadtSzene.Bauen(stadt, st, werkzeugGrafik);
             var g = StadtSzene.Bauen(stadt, Stand(stadt.Inhalt, s.Wohnung, s.Stufe, s.Filiale, s.Farm, s.Abnahme), d.Grafik);
             zahl += w.Tueren.Count(t => NicoPunkt(stadt, t.Ort) is not null);
-            funde.AddRange(Vergleich(w, g, stadt).Where(f => !(s.Stufe == 1 && f.StartsWith("gewerbehof: seitlich -0.300", StringComparison.Ordinal)))
-                .Select(f => s.Name + ": " + f));
+            // die Lage zu Nicos Punkt je Stufe prueft das Spiel (feste Tabelle); hier zaehlt: Werkzeug zeichnet jede Tuer wie das Spiel
+            funde.AddRange(Vergleich(w, g, stadt, alleStufen: true).Select(f => s.Name + ": " + f));
         }
         Assert.Equal(142, zahl);
         Assert.True(funde.Count == 0, string.Join("\n", funde));

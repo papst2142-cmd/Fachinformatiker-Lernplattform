@@ -1,0 +1,479 @@
+using System.Numerics;
+
+namespace Lernplattform.Core.Spiel.Probe;
+
+/// <summary>
+/// Welle A 1.51.0 (Weisung P12-640, Nico/Chat-Funde Filiale 1 und 2, Zuhause Zweizimmer und Loft): um eine selbst gezeichnete Tuer
+/// ist nur Wand zu sehen. Bis dahin blieben Teile einer Modell-Tuer an derselben Stelle stehen (Tuerloch, Oberlicht, Rahmen, Griff,
+/// Glas eines Schaufensters, angeschnittene Fensterrahmen), weil nur Tueren daneben und Glas weggenommen wurden. Jetzt wird das
+/// Tuerfeld (Tuer samt Rahmen plus <see cref="Rand"/> zu jeder Seite und darueber) von vorn abgetastet: ist dort etwas anderes zu
+/// sehen als die glatte Fassade, waechst das Feld, bis es an jeder Seite auf glatte Fassade trifft (hoechstens
+/// <see cref="Wachsen"/>), und eine Platte in Wand- und Sockelfarbe deckt es ab. Die Tuer sitzt dann vorn auf dieser Platte.
+/// Nur Darstellung.
+/// </summary>
+public static class Tuerfeld
+{
+    /// <summary>So weit reicht das Tuerfeld seitlich und oben ueber Tuer und Rahmen hinaus (Weisung P12-640: "oder daneben").</summary>
+    public const float Rand = 0.15f;
+
+    /// <summary>
+    /// So weit darf das Feld zu jeder Seite und nach oben wachsen, bis es auf glatte Fassade trifft (ein angeschnittener Rahmen, ein
+    /// Tuerloch samt Oberlicht). Reicht das nicht (Schaufenster, Fensterband), sucht <see cref="Stelle"/> eine Stelle daneben.
+    /// </summary>
+    public const float Wachsen = 0.25f;
+
+    /// <summary>So weit darf die Tuer hoechstens von Nicos Punkt wegruecken, um auf glatter Wand zu sitzen (sonst bleibt sie dort).</summary>
+    public const float MaxVersatz = 0.8f;
+
+    /// <summary>Ragt etwas mehr als so weit vor die Fassade (Vordach, Pfeiler, Markise), gehoert es nicht zur Tuer und bleibt stehen.</summary>
+    public const float WeitVor = 0.12f;
+
+    /// <summary>Glatte Fassade: Abstand zur Fassadenebene hoechstens so viel.</summary>
+    public const float Glatt = 0.012f;
+
+    private const float Schritt = 0.025f;
+
+    /// <summary>Ende der Fassade: dort liegt das, was man von vorn sieht, mehr als so weit vor oder hinter ihr (Tuerloch 0,48 zaehlt noch).</summary>
+    public const float EndeTiefe = 0.6f;
+
+    /// <summary>Ende der sichtbaren Fassade zu beiden Seiten des Wandpunkts (wie <see cref="Abtaster.Ende"/>), null ohne Fassade.</summary>
+    public static (float Links, float Rechts)? Enden(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+    {
+        if (bis <= von)
+        {
+            return null;
+        }
+        var abtaster = new Abtaster(stuecke, von, bis, grafik, i => null, wand, aussen, hoehe);
+        return abtaster.Fassade is { } fassade ? (abtaster.Ende(fassade, -1f, hoehe), abtaster.Ende(fassade, 1f, hoehe)) : null;
+    }
+
+    /// <summary>
+    /// Weisung P12-640 (Chat-Fund Kaufhaus: Tuer an der Hausecke ohne Wandstueck daneben; Talheim Nord): Verschiebung laengs der Wand,
+    /// damit der Rahmen mindestens <see cref="Rand"/> vom Ende der sichtbaren Fassade (auch einem Pfeiler davor) bleibt. 0, wenn er das
+    /// schon tut oder die Fassade dafuer zu schmal ist.
+    /// </summary>
+    public static float EckVersatz(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+    {
+        if (Alt.Value || Enden(stuecke, von, bis, grafik, wand, aussen, hoehe) is not { } e)
+        {
+            return 0f;
+        }
+        var min = StadtTueren.HalbRahmen + Rand;
+        return e.Links + e.Rechts < 2 * min ? 0f : Math.Clamp(0f, min - e.Links, e.Rechts - min);
+    }
+
+    /// <summary>Gegenprobe P12-640: kein Tuerfeld (wie A 1.51.0 vor P12-640; nur Tests, je Ablauf).</summary>
+    public static bool AltFuerTests { get => Alt.Value; set => Alt.Value = value; }
+    private static readonly AsyncLocal<bool> Alt = new();
+
+    /// <summary>Ist die Gegenprobe P12-640 an (fuer die anderen Teile der Welle: Eckrand, Weg vor der Tuer, gedehnte Modell-Tuer)?</summary>
+    public static bool IstAlt => Alt.Value;
+
+    /// <summary>Ergebnis: Tiefe der Plattenvorderseite hinter dem Wandpunkt und das abgedeckte Feld (seitlich, Hoehe).</summary>
+    public readonly record struct Feld(float Vorn, float Q1, float Q2, float Oben, float Fassade);
+
+    /// <summary>
+    /// Tastet das Tuerfeld an <paramref name="wand"/> (Punkt auf der Kastenwand, Richtung <paramref name="aussen"/>) ab und legt, wenn noetig,
+    /// die Platten an. Zurueck: das Feld, oder null, wenn um die Tuer schon nur glatte Fassade zu sehen ist (dann bleibt alles wie bisher).
+    /// </summary>
+    public static Feld? Bauen(List<Teil> teile, IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik,
+        Func<int, GrafikModell?> gezeichnet, Vector2 wand, Vector2 aussen, float hoehe)
+    {
+        if (Alt.Value || bis <= von)
+        {
+            return null;
+        }
+        var abtaster = new Abtaster(stuecke, von, bis, grafik, gezeichnet, wand, aussen, hoehe);
+        if (abtaster.Fassade is not { } fassade)
+        {
+            return null;
+        }
+        var sockel = abtaster.SockelOben(fassade, hoehe);
+        var enden = (abtaster.Ende(fassade, -1f, hoehe), abtaster.Ende(fassade, 1f, hoehe));
+        var (sauber, _, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
+        if (sauber)
+        {
+            return null;
+        }
+        // vorderste Stelle im Feld (ohne Vordach, Pfeiler u. a. weit davor): dort liegt die Platte
+        var vornWand = fassade;
+        var vornSockel = fassade;
+        for (var y = 0.02f; y <= oben; y += Schritt)
+        {
+            for (var q = q1; q <= q2 + 0.0001f; q += Schritt)
+            {
+                if (abtaster.Blick(q, y) is { } b && b.Tiefe >= fassade - WeitVor && !b.Dach)
+                {
+                    if (y >= sockel + 0.01f)
+                    {
+                        vornWand = MathF.Min(vornWand, b.Tiefe);
+                    }
+                    vornSockel = MathF.Min(vornSockel, b.Tiefe);
+                }
+            }
+        }
+        vornWand -= 0.006f;
+        vornSockel = MathF.Min(vornSockel - 0.006f, vornWand);
+        // Bildpruefung P12-640 Runde 3: Farbe der glatten Fassade neben dem Feld (Farbverlauf der Modelle als eine Farbe gezaehlt);
+        // sieht man daneben keine glatte Fassade (Gewerbehof Stufe 1: das ganze kleine Haus ist Feld), die Farbe der Waende des Hauses
+        var (wandFarbe, sockelFarbe) = abtaster.Farben(q1, q2, fassade, sockel, hoehe);
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        void Platte(float y1, float y2, float vorn, Vector3 farbe)
+        {
+            // von vorn bis in die Wand (hinter die Fassade), quer ueber das ganze Feld
+            var p1 = wand + (quer * q1) - (aussen * vorn);
+            var p2 = wand + (quer * q2) - (aussen * (fassade + 0.03f));
+            teile.Add(new Teil(TeilArt.Quader, MathF.Min(p1.X, p2.X), y1, MathF.Min(p1.Y, p2.Y), MathF.Max(p1.X, p2.X), y2, MathF.Max(p1.Y, p2.Y), farbe));
+        }
+        if (sockel > 0.005f)
+        {
+            Platte(0f, sockel, vornSockel, sockelFarbe);
+        }
+        Platte(sockel, oben, vornWand, wandFarbe);
+        return new Feld(vornWand, q1, q2, oben, fassade);
+    }
+
+    /// <summary>
+    /// Feld um eine Tuer bei <paramref name="versatz"/> (quer zum Wandpunkt des Abtasters): schon sauber (nur glatte Fassade), mit einer
+    /// Platte sauber zu bekommen (das Feld trifft nach hoechstens <see cref="Wachsen"/> an jeder Seite und oben auf glatte Fassade), und
+    /// das Feld selbst (seitlich relativ zur Tuer, Oberkante).
+    /// </summary>
+    private static (bool Sauber, bool Ok, float Q1, float Q2, float Oben) Auswerten(Abtaster abtaster, float fassade, float sockel, float versatz, float hoehe,
+        (float Links, float Rechts) enden)
+    {
+        var halb = StadtTueren.HalbRahmen + Rand;
+        // Bildpruefung P12-640 Runde 2 (Kaufhaus, Gewerbehof Stufe 1): das Feld endet an der Hausecke, nie daneben in der Luft
+        var links = -enden.Links - versatz;
+        var rechts = enden.Rechts - versatz;
+        var q1 = MathF.Max(-halb, links);
+        var q2 = MathF.Min(halb, rechts);
+        var oben0 = hoehe + 0.05f + Rand;
+        var oben = oben0;
+        var unten = MathF.Max(sockel + 0.02f, 0.04f);
+        // glatt: Fassade, weit davor (Vordach, Pfeiler) oder schon das Ende der Wand (Ecke, ueber der Traufe nichts, Dach; Bildpruefung
+        // Runde 3, Gewerbehof Stufe 1: die Platte ragte ueber die Traufe ins Dach)
+        bool Glatt(float q, float y) => q <= links || q >= rechts || abtaster.Blick(versatz + q, y) is not { } b
+            || MathF.Abs(b.Tiefe - fassade) <= Tuerfeld.Glatt || b.Tiefe < fassade - WeitVor || b.Tiefe > fassade + EndeTiefe || (b.Dach && y > hoehe);
+        bool Spalte(float q)
+        {
+            for (var y = unten; y <= oben; y += Schritt)
+            {
+                if (!Glatt(q, y))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        bool Zeile(float y)
+        {
+            for (var q = q1; q <= q2 + 0.0001f; q += Schritt)
+            {
+                if (!Glatt(q, y))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        // ist im Feld etwas anderes als glatte Fassade zu sehen (auch vor der Tuer: Griff, Fluegel)?
+        var sauber = true;
+        for (var y = unten; y <= oben && sauber; y += Schritt)
+        {
+            for (var q = q1; q <= q2 + 0.0001f && sauber; q += Schritt)
+            {
+                sauber = Glatt(q, y);
+            }
+        }
+        if (sauber)
+        {
+            return (true, true, q1, q2, oben);
+        }
+        for (var runde = 0; runde < 3; runde++)
+        {
+            var vorher = (q1, q2, oben);
+            while (q1 > MathF.Max(-halb - Wachsen, links) && !Spalte(q1 - 0.01f))
+            {
+                q1 = MathF.Max(q1 - 0.02f, links);
+            }
+            while (q2 < MathF.Min(halb + Wachsen, rechts) && !Spalte(q2 + 0.01f))
+            {
+                q2 = MathF.Min(q2 + 0.02f, rechts);
+            }
+            while (oben < oben0 + Wachsen && !Zeile(oben + 0.01f))
+            {
+                oben += 0.02f;
+            }
+            if (vorher == (q1, q2, oben))
+            {
+                break;
+            }
+        }
+        // kein schmaler Streifen zwischen Feld und Hausecke (Bildpruefung Runde 2, Talheim Nord: Reste eines Fensterrahmens)
+        if (q1 - links < Rand && !Spalte(q1 - 0.01f))
+        {
+            q1 = links;
+        }
+        if (rechts - q2 < Rand && !Spalte(q2 + 0.01f))
+        {
+            q2 = rechts;
+        }
+        var ok = Spalte(q1 - 0.01f) && Spalte(q2 + 0.01f) && Zeile(oben + 0.01f);
+        return (false, ok, q1, q2, oben);
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-640 Runde 2 (Filiale Stufe 2): ist um eine Tuer an <paramref name="wand"/> nur glatte Fassade zu sehen, oder
+    /// deckt eine Platte das Feld so ab, dass sie an jeder Seite auf glatte Fassade oder die Hausecke trifft? Ohne Fassade true.
+    /// </summary>
+    public static bool Abdeckbar(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+    {
+        if (Alt.Value || bis <= von)
+        {
+            return true;
+        }
+        var abtaster = new Abtaster(stuecke, von, bis, grafik, i => null, wand, aussen, hoehe);
+        if (abtaster.Fassade is not { } fassade)
+        {
+            return true;
+        }
+        var enden = (abtaster.Ende(fassade, -1f, hoehe), abtaster.Ende(fassade, 1f, hoehe));
+        return Auswerten(abtaster, fassade, abtaster.SockelOben(fassade, hoehe), 0f, hoehe, enden).Ok;
+    }
+
+    /// <summary>
+    /// Weisung P12-640: Verschiebung laengs der Wand fuer eine selbst gezeichnete Tuer. 0, wenn an Nicos Punkt das Tuerfeld sauber ist
+    /// oder mit einer Platte sauber wird und der Rahmen mindestens <see cref="Rand"/> von Ecke und Pfeiler bleibt. Sonst die naechste
+    /// Stelle (bis <see cref="MaxVersatz"/>), an der beides gilt (Chat-Funde Filiale Stufe 2 und Zuhause Zweizimmer: Tuer im
+    /// Schaufenster bzw. zwischen Saeule und Fensterrahmen). Gibt es keine, nur so weit, dass sie von der Ecke wegkommt.
+    /// </summary>
+    public static float Stelle(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+    {
+        if (Alt.Value || bis <= von)
+        {
+            return 0f;
+        }
+        var abtaster = new Abtaster(stuecke, von, bis, grafik, i => null, wand, aussen, hoehe);
+        if (abtaster.Fassade is not { } fassade)
+        {
+            return 0f;
+        }
+        var links = abtaster.Ende(fassade, -1f, hoehe);
+        var rechts = abtaster.Ende(fassade, 1f, hoehe);
+        var min = StadtTueren.HalbRahmen + Rand;
+        if (links + rechts < 2 * min)
+        {
+            return 0f;
+        }
+        var ecke = Math.Clamp(0f, min - links, rechts - min);
+        var sockel = abtaster.SockelOben(fassade, hoehe);
+        for (var i = 0; i <= (int)MathF.Round(MaxVersatz / 0.02f) * 2; i++)
+        {
+            // 0, +0,02, -0,02, +0,04, ... (gleich weit: zuerst zur Seite der Ecken-Verschiebung)
+            var schritt = ((i + 1) / 2) * 0.02f;
+            var s = i == 0 ? ecke : ecke + ((i % 2 == 1) == (ecke >= 0f) ? schritt : -schritt);
+            if (s < min - links - 0.0001f || s > rechts - min + 0.0001f || MathF.Abs(s) > MaxVersatz + 0.0001f)
+            {
+                continue;
+            }
+            if (Auswerten(abtaster, fassade, sockel, s, hoehe, (links, rechts)).Ok)
+            {
+                return s;
+            }
+        }
+        return ecke;
+    }
+
+    /// <summary>Tastet die Fassade eines Hauses von vorn ab (Strahlen quer zur Wand); seitlich q, Hoehe y, Tiefe hinter dem Wandpunkt.</summary>
+    public sealed class Abtaster
+    {
+        private readonly List<(Vector2 A, Vector2 B, Vector2 C, float Da, float Db, float Dc, Vector3 Farbe, bool Dach)> _dreiecke = [];
+
+        /// <summary>Haeufigste Tiefe der Fassade (Mitte der Tuerhoehe, 1,4 zu jeder Seite), null ohne Treffer.</summary>
+        public float? Fassade { get; }
+
+        /// <summary>
+        /// Farbe der Waende des Hauses: wie <see cref="Netz.HausMarkieren"/> die Fassade fuer die Wandtextur bestimmt (Flaeche je Farbe,
+        /// auf 1/50 gerundet, mit allen Farben bis 0,13 daneben), ohne Glas und Leuchten; null ohne Wand.
+        /// </summary>
+        public Vector3? Wandfarbe { get; }
+
+        public Abtaster(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Func<int, GrafikModell?> gezeichnet,
+            Vector2 wand, Vector2 aussen, float hoehe)
+        {
+            var quer = new Vector2(-aussen.Y, aussen.X);
+            var histogramm = new Dictionary<Vector3, float>();
+            static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
+            for (var i = von; i < bis; i++)
+            {
+                if (grafik.Modell(stuecke[i].Name) is not { } gm)
+                {
+                    continue;
+                }
+                var farben = gezeichnet(i) ?? gm;
+                for (var d = 0; d < gm.Dreiecke; d++)
+                {
+                    var (a, b, c) = StadtTueren.Ecken(gm, d, stuecke[i].Lage);
+                    var n = Vector3.Cross(b - a, c - a);
+                    var f = farben.Farbe(d);
+                    if (n.Length() > 1e-9f && MathF.Abs(n.Y / n.Length()) < 0.3f && f.X < 1.5f && f.Y < 1.5f && Hell(f) >= 0.1f && !StadtTueren.IstGlas(f))
+                    {
+                        var k = new Vector3(MathF.Round(f.X * 50) / 50, MathF.Round(f.Y * 50) / 50, MathF.Round(f.Z * 50) / 50);
+                        histogramm[k] = histogramm.GetValueOrDefault(k) + (n.Length() / 2);
+                    }
+                    (Vector2 P, float D) L(Vector3 p)
+                    {
+                        var r = new Vector2(p.X, p.Z) - wand;
+                        return (new Vector2(Vector2.Dot(r, quer), p.Y), -Vector2.Dot(r, aussen));
+                    }
+                    var (la, da) = L(a);
+                    var (lb, db) = L(b);
+                    var (lc, dc) = L(c);
+                    var qMin = MathF.Min(la.X, MathF.Min(lb.X, lc.X));
+                    var qMax = MathF.Max(la.X, MathF.Max(lb.X, lc.X));
+                    var yMin = MathF.Min(la.Y, MathF.Min(lb.Y, lc.Y));
+                    var dMin = MathF.Min(da, MathF.Min(db, dc));
+                    var dMax = MathF.Max(da, MathF.Max(db, dc));
+                    if (qMax < -2.2f || qMin > 2.2f || yMin > hoehe + 1.4f || dMax < -1.5f || dMin > 1.5f)
+                    {
+                        continue;
+                    }
+                    // schraeg oder liegend (Dach, Traufe): gehoert nicht zur Fassade
+                    _dreiecke.Add((la, lb, lc, da, db, dc, farben.Farbe(d), n.Length() > 1e-9f && MathF.Abs(n.Y / n.Length()) >= 0.3f));
+                }
+            }
+            var tiefen = new Dictionary<int, int>();
+            for (var q = -1.4f; q <= 1.4f; q += 0.05f)
+            {
+                if (Blick(q, hoehe * 0.6f) is { } b)
+                {
+                    var k = (int)MathF.Round(b.Tiefe * 100);
+                    tiefen[k] = tiefen.GetValueOrDefault(k) + 1;
+                }
+            }
+            Fassade = tiefen.Count > 0 ? tiefen.OrderByDescending(k => k.Value).ThenBy(k => k.Key).First().Key / 100f : null;
+            Wandfarbe = histogramm.Count == 0 ? null
+                : histogramm.Keys.OrderByDescending(k => histogramm.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => (double)h.Value))
+                    .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
+        }
+
+        /// <summary>Erster Treffer von vorn an (q, y): Tiefe hinter dem Wandpunkt und Farbe, wie gezeichnet.</summary>
+        public (float Tiefe, Vector3 Farbe, bool Dach)? Blick(float q, float y)
+        {
+            (float, Vector3, bool)? best = null;
+            var p = new Vector2(q, y);
+            foreach (var (a, b, c, da, db, dc, farbe, dach) in _dreiecke)
+            {
+                var v0 = b - a;
+                var v1 = c - a;
+                var v2 = p - a;
+                var den = (v0.X * v1.Y) - (v1.X * v0.Y);
+                if (MathF.Abs(den) < 1e-10f)
+                {
+                    continue;
+                }
+                var u = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
+                var w = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
+                if (u < -1e-5f || w < -1e-5f || u + w > 1.00001f)
+                {
+                    continue;
+                }
+                var d = da + (u * (db - da)) + (w * (dc - da));
+                if (d >= -1.5f && (best is null || d < best.Value.Item1))
+                {
+                    best = (d, farbe, dach);
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Abstand vom Wandpunkt laengs der Fassade bis zu ihrem Ende in Richtung <paramref name="richtung"/> (+1 oder -1 quer): dort
+        /// trifft der Blick von vorn auf 0,3 und 0,6 der Tuerhoehe nichts mehr oder nur etwas weit hinter der Fassade (Hausecke) oder
+        /// mehr als <see cref="WeitVor"/> vor ihr (Vorbau, Pfeiler, Saeule). Hoechstens <paramref name="weit"/>.
+        /// </summary>
+        public float Ende(float fassade, float richtung, float hoehe, float weit = 3f)
+        {
+            // Ende auch, wo etwas weit vor der Fassade steht (Pfeiler, Saeule; Chat-Fund Zuhause Zweizimmer: Tuer klebt an der Saeule)
+            bool Fassadenteil(float q, float y) => Blick(q, y) is { } b && b.Tiefe <= fassade + EndeTiefe && b.Tiefe >= fassade - WeitVor;
+            for (var s = 0f; s <= weit; s += 0.01f)
+            {
+                if (!Fassadenteil(richtung * s, hoehe * 0.3f) && !Fassadenteil(richtung * s, hoehe * 0.6f))
+                {
+                    return s;
+                }
+            }
+            return weit;
+        }
+
+        /// <summary>
+        /// Oberkante des Sockels (Band unten, das nicht auf der Fassade liegt): je Spalte der Fassade bis 1,5 neben der Tuer, die auf
+        /// halber Hoehe glatt ist, die Hoehe, ab der sie von unten an glatt ist; der Mittelwert dieser Spalten (Median). 0 ohne Sockel.
+        /// </summary>
+        public float SockelOben(float fassade, float hoehe)
+        {
+            var werte = new List<float>();
+            for (var q = -1.5f; q <= 1.5f; q += 0.1f)
+            {
+                if (MathF.Abs(q) < StadtTueren.HalbRahmen + Rand || Blick(q, hoehe * 0.6f) is not { } m || MathF.Abs(m.Tiefe - fassade) > Glatt)
+                {
+                    continue;
+                }
+                var y = 0.01f;
+                while (y <= 0.35f && !(Blick(q, y) is { } b && MathF.Abs(b.Tiefe - fassade) <= Glatt))
+                {
+                    y += 0.01f;
+                }
+                if (y <= 0.35f)
+                {
+                    werte.Add(y - 0.01f);
+                }
+            }
+            if (werte.Count == 0)
+            {
+                return 0f;
+            }
+            werte.Sort();
+            var mitte = werte[werte.Count / 2];
+            return mitte < 0.015f ? 0f : mitte;
+        }
+
+        /// <summary>
+        /// Farbe der glatten Fassade (haeufigste Farbe aller glatten Stellen bis 1,5 neben dem Feld, ueber dem Sockel) und des Sockels
+        /// (haeufigste Farbe unten an denselben Spalten).
+        /// </summary>
+        public (Vector3 Wand, Vector3 Sockel) Farben(float q1, float q2, float fassade, float sockel, float hoehe)
+        {
+            var zaehler = new Dictionary<Vector3, int>();
+            var sockelZaehler = new Dictionary<Vector3, int>();
+            static Vector3 Runden(Vector3 f) => new(MathF.Round(f.X * 50) / 50, MathF.Round(f.Y * 50) / 50, MathF.Round(f.Z * 50) / 50);
+            static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
+            static bool Wandartig(Vector3 f) => f.X < 1.5f && f.Y < 1.5f && Hell(f) >= 0.1f && !StadtTueren.IstGlas(f);
+            for (var q = q1 - 1.5f; q <= q2 + 1.5f; q += 0.05f)
+            {
+                if (q > q1 - 0.02f && q < q2 + 0.02f)
+                {
+                    continue;
+                }
+                for (var y = sockel + 0.03f; y <= hoehe + 0.2f; y += 0.04f)
+                {
+                    if (Blick(q, y) is { } b && MathF.Abs(b.Tiefe - fassade) <= Glatt && Wandartig(b.Farbe))
+                    {
+                        zaehler[Runden(b.Farbe)] = zaehler.GetValueOrDefault(Runden(b.Farbe)) + 1;
+                    }
+                }
+                if (sockel > 0.005f && Blick(q, sockel / 2) is { } s && Blick(q, sockel + 0.03f) is { } o && MathF.Abs(o.Tiefe - fassade) <= Glatt
+                    && Wandartig(s.Farbe))
+                {
+                    sockelZaehler[Runden(s.Farbe)] = sockelZaehler.GetValueOrDefault(Runden(s.Farbe)) + 1;
+                }
+            }
+            // wie Netz.HausMarkieren: die Farbe mit den meisten Treffern bis 0,13 daneben (Farbverlauf eines Modells zaehlt zusammen)
+            static Vector3? Haeufigste(Dictionary<Vector3, int> z) => z.Count == 0 ? null
+                : z.Keys.OrderByDescending(k => z.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => h.Value))
+                    .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
+            var wandFarbe = Haeufigste(zaehler) ?? Wandfarbe ?? new Vector3(0.56f, 0.57f, 0.6f);
+            return (wandFarbe, Haeufigste(sockelZaehler) ?? wandFarbe);
+        }
+    }
+}

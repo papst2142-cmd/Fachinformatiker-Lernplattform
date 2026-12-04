@@ -378,6 +378,13 @@ public static class StadtTueren
     /// </summary>
     public const float EigeneTuerFang = 0.02f;
 
+    /// <summary>
+    /// Weisung P12-640 (Chat-Fund Filiale Stufe 1: schwarze Keile, Griff ueber dem Tuerblatt): eine dunkle Tuer eines Stadt-Modells,
+    /// die breiter ist als dies, ist mit dem Haus gedehnt (Kenney-Tueren sonst 0,29 bis 0,34; Filiale 0,47) und wird nicht als Tuer
+    /// benutzt; dort zeichnet das Spiel eine eigene Tuer mit glattem Tuerfeld (<see cref="Tuerfeld"/>).
+    /// </summary>
+    public const float GedehntAb = 0.4f;
+
     /// <summary>Fund 262: so weit (zur Wand hin) darf die Wand unter einer gezeichneten Tuer von ihrer Flaeche abweichen.</summary>
     public const float BuendigGrenze = 0.01f;
 
@@ -406,7 +413,7 @@ public static class StadtTueren
         }
         var fang = glas ? HalbRahmen : EigeneTuerFang;
         var gefunden = ModellTueren(stuecke, von, bis, modell, wand, aussen, weite: fang + GlasTuerBreit, glas: glas)
-            .Where(t => glas ? t.A1 < fang && t.A2 > -fang : MathF.Abs(t.Mitte) <= fang)
+            .Where(t => glas ? t.A1 < fang && t.A2 > -fang : MathF.Abs(t.Mitte) <= fang && (Tuerfeld.IstAlt || t.A2 - t.A1 <= GedehntAb))
             // S 0.31.0: Mitte auf 0,01 gerundet, sonst gewinnt bei einem Tuerblatt mit Vorder- und Rueckseite (Halle) die Seite,
             // deren Mitte im Rechnen zufaellig naeher an 0 liegt; gleich weit = die vordere Flaeche
             .OrderBy(t => glas && !GlasOderBlatt(t) ? 1 : 0).ThenBy(t => MathF.Round(MathF.Abs(t.Mitte) * 100)).ThenBy(t => t.Tiefe).FirstOrDefault();
@@ -475,6 +482,30 @@ public static class StadtTueren
             ergebnis.Add((d, false));
         }
         return [.. ergebnis.OrderBy(e => e.Item1.Mitte)];
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-640 Runde 2 (Chat-Fund Filiale Stufe 2: "Glas-Doppeltuer des Modells"): zwei Glasfluegel bis zum Boden
+    /// nebeneinander (je 0,12 bis 0,3 breit, Spalt hoechstens 0,06, gleiche Tiefe) ohne dunklen Rahmen; <see cref="Tuergruppen"/>
+    /// zaehlt Glas ohne Rahmen nicht als Tuer (Schaufenster). Spanne quer zu <paramref name="mitte"/>, beide Fluegel als eine Tuer.
+    /// </summary>
+    public static List<ModellTuer> GlasDoppeltueren(IReadOnlyList<ModellStueck> stuecke, int von, int bis, Func<int, GrafikModell?> modell,
+        Vector2 mitte, Vector2 aussen, float weite)
+    {
+        var glas = ModellTueren(stuecke, von, bis, modell, mitte, aussen, weite: weite, tief: 0.6f, glas: true)
+            .Where(t => modell(t.Stueck) is { } m && t.Dreiecke.Count > 0 && IstGlas(m.Farbe(t.Dreiecke[0])) && t.A2 - t.A1 is >= 0.12f and <= 0.3f)
+            .OrderBy(t => t.A1).ToList();
+        var ergebnis = new List<ModellTuer>();
+        for (var i = 0; i + 1 < glas.Count; i++)
+        {
+            var (a, b) = (glas[i], glas[i + 1]);
+            if (a.Stueck == b.Stueck && b.A1 - a.A2 is >= 0f and <= 0.06f && MathF.Abs(a.Tiefe - b.Tiefe) <= 0.01f)
+            {
+                ergebnis.Add(new ModellTuer(a.Stueck, [.. a.Dreiecke, .. b.Dreiecke], a.A1, b.A2, a.Tiefe, MathF.Max(a.Oben, b.Oben)));
+                i++;
+            }
+        }
+        return ergebnis;
     }
 
     /// <summary>
@@ -701,7 +732,7 @@ public static class StadtTueren
     /// das die Tuer (samt Rahmen) seitlich schneidet. Zurueck: Anzahl der Platten-Stellen.
     /// </summary>
     public static int Abdecken(List<Teil> teile, List<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 mitte, Vector2 aussen,
-        float hoehe, float weite = NebenTuerWeite)
+        float hoehe, float weite = NebenTuerWeite, Tuerfeld.Feld? feld = null)
     {
         if (AbdeckenAlt.Value || bis <= von)
         {
@@ -773,6 +804,11 @@ public static class StadtTueren
         var anzahl = 0;
         foreach (var (a1, a2, oben) in stellen)
         {
+            // P12-640: was ganz im Tuerfeld liegt, deckt schon dessen Platte ab (keine zweite Platte in anderer Tiefe darueber)
+            if (feld is { } fd && a1 >= fd.Q1 - 0.01f && a2 <= fd.Q2 + 0.01f && oben <= fd.Oben + 0.01f)
+            {
+                continue;
+            }
             // Fassade, Wand- und Sockelfarbe neben der Stelle (dort, wo kein Fenster und keine Tuer ist)
             (float Vor, Vector3 Farbe)? Probe(float a, float y) =>
                 Treffer(stuecke.GetRange(von, bis - von), grafik, new Vector3(mitte.X + (quer.X * a) + aussen.X, y, mitte.Y + (quer.Y * a) + aussen.Y),
@@ -1060,6 +1096,8 @@ public static class StadtTueren
     /// Welle A 1.51.0 (Weisung P12-633, Nico-Fund Bild 6 Gewerbehof vor Stufe 2): so weit bleibt die Mitte einer Tuer mindestens von
     /// der Ecke ihrer Wand (halbe Tuerbreite 0,18 plus Rand; gleicher Wert wie das Eckmass des Werkzeugs beim Setzen).
     /// </summary>
+    /// <remarks>Weisung P12-640: den Abstand des Rahmens zum Ende der sichtbaren Fassade (0,15) sichern <see cref="Tuerfeld.EckVersatz"/> und <see cref="Tuerfeld.Stelle"/>
+    /// am Modell selbst; hier bleibt der Kasten-Rand von P12-633.</remarks>
     public const float EckRand = 0.3f;
 
     /// <summary>Gegenprobe P12-633: Tuer darf wie bis A 1.50.0 auf der Ecke sitzen (nur Tests, je Ablauf).</summary>
