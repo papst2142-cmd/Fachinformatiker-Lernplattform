@@ -186,7 +186,7 @@ public static class LaubEntwurf
     private static Form FormVon(int variante) => variante switch
     {
         // Linde: runde, volle Krone, feine Bueschel
-        1 => new(1.0f, 0.24f, 6, 0.74f, 1.20f, 0.10f, 0.10f, 4, 0.040f, 0, 1, 1.0f, 0.80f, 0.10f, 0.45f),
+        1 => new(0.94f, 0.24f, 6, 0.74f, 1.20f, 0.10f, 0.10f, 4, 0.040f, 0, 1, 1.0f, 0.80f, 0.10f, 0.45f),
         // Ahorn: runde Krone aus wenigen grossen, tief gezackten Bueschel-Lagen (klumpig, unregelmaessig)
         2 => new(1.0f, 0.24f, 10, 0.52f, 1.30f, 0.12f, 0.20f, 4, 0.042f, 0, 1, 1.0f, 0.75f, 0.0f, 0.45f),
         // Hainbuche: hochovale, schmalere Krone, unten am breitesten
@@ -202,7 +202,8 @@ public static class LaubEntwurf
     private static GrafikModell Bauen(GrafikModell o, int variante)
     {
         var f = FormVon(variante);
-        var budget = o.Dreiecke;
+        // L1: ein Bueschel Abstand zum Original (Messung 04.12.: sonst Nahansicht +30 ueber heute)
+        var budget = o.Dreiecke - (variante == 1 ? 12 : 0);
         var hoehe = o.Max.Y;
         var radius = ((o.Max.X - o.Min.X) + (o.Max.Z - o.Min.Z)) / 4f * f.Breite;
         var b = new Bau();

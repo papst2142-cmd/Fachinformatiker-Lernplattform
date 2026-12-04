@@ -220,15 +220,22 @@ public sealed partial class StadtFlaeche
                             // zum Rand des Bueschels hin faellt immer mehr weg (blattartiger Umriss statt gerader Kante)
                             float rand = smoothstep(0.42, 1.0, la) * (lg == 2 ? 1.25 : 1.1);
                             if (jz != 3 && la > 0.1 && (deck < 0.42 || grob < rand)) { discard; }
-                            // Winter: kahl, nur die Zweige der Maske
-                            if (jz == 3 && zweig < 0.62) { discard; }
+                            // Winter: kahl, nur die Zweige der Maske (zweifach groesser, damit die Zweige lang und fein wirken; zum Rand
+                            // des Bueschels weniger)
+                            if (jz == 3) {
+                                highp vec3 wz = w / 2.0;
+                                zweig = texture(uTexFarbe, vec3(vec2(wz.z, -wz.y), float(cBlattwerkM))).r * bw.x
+                                    + texture(uTexFarbe, vec3(vec2(wz.x, wz.z), float(cBlattwerkM))).r * bw.y
+                                    + texture(uTexFarbe, vec3(vec2(wz.x, -wz.y), float(cBlattwerkM))).r * bw.z;
+                                if (zweig < 0.5 + 0.3 * smoothstep(0.6, 1.0, la)) { discard; }
+                            }
                         }
                         vec3 tief0 = vec3(0.10, 0.20, 0.05);
                         vec3 mittel = vec3(0.33, 0.58, 0.14);
                         vec3 licht0 = vec3(0.56, 0.78, 0.24);
                         float tv = (float(lton) - 3.5) / 3.5;
                         mittel *= vec3(1.0 + 0.06 * tv, 1.0 + 0.03 * tv, 1.0 - 0.05 * tv);
-                        if (jz == 0) { mittel = vec3(0.30, 0.55, 0.12); licht0 = vec3(0.52, 0.76, 0.24); tief0 = vec3(0.07, 0.17, 0.04); }
+                        if (jz == 0) { mittel = vec3(0.40, 0.66, 0.14); licht0 = vec3(0.66, 0.86, 0.30); tief0 = vec3(0.12, 0.24, 0.05); }
                         if (jz == 2) {
                             vec3 hb = lton == 0 ? vec3(0.86, 0.68, 0.12) : lton == 1 ? vec3(0.88, 0.44, 0.08) : lton == 2 ? vec3(0.72, 0.15, 0.07)
                                 : lton == 3 ? vec3(0.82, 0.58, 0.10) : lton == 4 ? vec3(0.84, 0.30, 0.07) : lton == 5 ? vec3(0.64, 0.62, 0.16)
@@ -240,14 +247,15 @@ public sealed partial class StadtFlaeche
                         // Unterseite der Krone dunkler, einzelne Blaetter etwas verschieden (nur leicht: keine Flecken)
                         tf *= mix(0.62, 1.0, smoothstep(-0.6, 0.3, glatt.y));
                         tf *= hell * (0.92 + 0.16 * bw2);
-                        if (jz == 0 && (lton == 0 || lton == 4) && bw2 > 0.3) {
-                            vec3 bluete = lton == 0 ? vec3(0.97, 0.66, 0.80) : vec3(0.96, 0.95, 0.91);
-                            tf = mix(tf, bluete * (0.75 + 0.25 * hell), 0.85 * smoothstep(0.2, 0.8, la));
+                        if (jz == 0 && (lton == 0 || lton == 4) && bw2 > 0.28) {
+                            // Bluetenbaum: ganze Bluetenblaetter in einer Farbe (rosa oder cremeweiss), dazwischen frisches Gruen
+                            vec3 bluete = lton == 0 ? vec3(0.98, 0.70, 0.82) : vec3(0.98, 0.96, 0.88);
+                            tf = mix(tf, bluete * (0.88 + 0.12 * clamp(hell, 0.0, 1.0)), 0.92 * smoothstep(0.1, 0.5, la));
                         }
                         if (jz == 3) {
                             // kahle Zweige graubraun, Schnee oben auf
-                            tf = vec3(0.30, 0.26, 0.21) * (0.8 + 0.2 * hell);
-                            float sch = smoothstep(0.45, 0.85, fn.y * 0.7 + glatt.y * 0.5);
+                            tf = vec3(0.27, 0.23, 0.19) * (0.85 + 0.15 * hell);
+                            float sch = smoothstep(0.35, 0.75, fn.y * 0.6 + glatt.y * 0.5);
                             if (sch > 0.02) { tf = mix(tf, vec3(0.90, 0.93, 0.97), sch * 0.9); if (sch > 0.5) { zus = vec3(2.0); } }
                             nk = normalize(mix(glatt, vec3(0.0, 1.0, 0.0), 0.3));
                         }
