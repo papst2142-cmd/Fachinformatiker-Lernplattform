@@ -25,15 +25,30 @@ public static class TannenEntwurf
     /// <summary>0 = heute; 11..13 = A1..A3, 21..23 = B1..B3.</summary>
     public static int Variante { get; set; } = Lesen(Environment.GetEnvironmentVariable("LERNPLATTFORM_TANNEN"));
 
-    /// <summary>"A1".."B3" -> 11..23, sonst 0.</summary>
+    /// <summary>Mischung der vier gewaehlten Arten in der Stadt (Weisung P12-642, Nico: A1, A2, B1, B2).</summary>
+    public const int Mischung = 99;
+
+    /// <summary>Die vier Arten der Mischung (Nico 04.12.2026 11:55 MEZ).</summary>
+    public static readonly int[] Arten = [11, 12, 21, 22];
+
+    /// <summary>"A1".."B3" -> 11..23, "MIX" -> <see cref="Mischung"/>, sonst 0.</summary>
     public static int Lesen(string? wert) =>
-        wert is { Length: 2 } v && (v[0] == 'A' || v[0] == 'B') && v[1] >= '1' && v[1] <= '3' ? ((v[0] == 'A' ? 10 : 20) + (v[1] - '0')) : 0;
+        wert == "MIX" ? Mischung : wert is { Length: 2 } v && (v[0] == 'A' || v[0] == 'B') && v[1] >= '1' && v[1] <= '3' ? ((v[0] == 'A' ? 10 : 20) + (v[1] - '0')) : 0;
 
     /// <summary>Name der Variante fuer Bilder und Meldung.</summary>
-    public static string Name(int variante) => variante == 0 ? "heute" : (variante / 10 == 1 ? "A" : "B") + (variante % 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public static string Name(int variante) => variante == 0 ? "heute" : variante == Mischung ? "Mischung" : (variante / 10 == 1 ? "A" : "B") + (variante % 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Nadelbaum-Modelle der Stadt 1 (Weisung P12-626 und P12-614).</summary>
-    public static bool IstTanne(string name) =>
+    public static bool IstTanne(string name) => IstTanneOhneZusatz(Grundname(name));
+
+    /// <summary>Name ohne Zusatz der Art ("gy-pine#12" -> "gy-pine").</summary>
+    public static string Grundname(string name) => name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i ? name[..i] : name;
+
+    /// <summary>Art aus dem Zusatz am Namen (0 = keiner).</summary>
+    public static int ArtAmNamen(string name) =>
+        name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i && int.TryParse(name.AsSpan(i + 1), out var v) ? v : 0;
+
+    private static bool IstTanneOhneZusatz(string name) =>
         name.StartsWith("gy-pine", StringComparison.Ordinal) || name.StartsWith("wd-tree_4_a", StringComparison.Ordinal)
         || name == "tree_large" || name == "tree_small";
 
@@ -43,21 +58,94 @@ public static class TannenEntwurf
     private static readonly Dictionary<(string, int), GrafikModell> Vorrat = [];
     private static readonly HashSet<GrafikModell> Eigen = [];
     private static readonly Dictionary<GrafikModell, GrafikModell> Original = [];
+    private static readonly Dictionary<GrafikModell, int> ArtVon = [];
+
+    /// <summary>
+    /// Mischung (P12-642 Punkt 2): jeder Tanne der Stadt fest eine der vier Arten zuteilen, als Zusatz am Namen ("#12").
+    /// Fest nach der Lage (gleicher Baum = immer gleiche Art, Spiel und Werkzeug gleich, nie zufaellig je Start): der Reihe nach
+    /// (nach x, dann z) bekommt jeder Baum die Art, die unter seinen schon zugeteilten Nachbarn (Abstand bis 4) am seltensten und
+    /// am weitesten weg ist; bei Gleichstand entscheidet ein fester Wert aus der Lage. Grosse Gruppen gleicher Modelle (Instancing)
+    /// behalten eine gemeinsame Art.
+    /// </summary>
+    public static void Verteilen(List<ModellStueck> stuecke, List<ModellStueck>? baeume)
+    {
+        var alle = new List<(List<ModellStueck> Liste, int Nr, Vector2 Ort)>();
+        foreach (var liste in new[] { stuecke, baeume })
+        {
+            for (var i = 0; liste is not null && i < liste.Count; i++)
+            {
+                if (IstTanne(liste[i].Name) && ArtAmNamen(liste[i].Name) == 0)
+                {
+                    alle.Add((liste, i, new Vector2(liste[i].Lage.M41, liste[i].Lage.M43)));
+                }
+            }
+        }
+        alle.Sort((a, b) => a.Ort.X != b.Ort.X ? a.Ort.X.CompareTo(b.Ort.X) : a.Ort.Y.CompareTo(b.Ort.Y));
+        // Gruppen, die heute gemeinsam gezeichnet werden (ab Instanzen.MindestLagen gleiche Modelle), bleiben EINE Art: sonst
+        // zerfallen sie in kleine Gruppen ohne Instancing (Messung P12-642: +3 750 Dreiecke im Nahbild). Feste Art der Reihe
+        // nach (Name sortiert) A1, B2, A2, B1; alle anderen Tannen je Baum verschieden von ihren Nachbarn
+        var gross = alle.GroupBy(x => Grundname(x.Liste[x.Nr].Name)).Where(g => g.Count() >= Instanzen.MindestLagen)
+            .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        int[] reihe = [11, 22, 12, 21];
+        var gesetzt = new List<(Vector2 Ort, int Art)>();
+        var frei = new List<(List<ModellStueck> Liste, int Nr, Vector2 Ort)>();
+        foreach (var (liste, nr, ort) in alle)
+        {
+            var g = gross.IndexOf(Grundname(liste[nr].Name));
+            if (g < 0)
+            {
+                frei.Add((liste, nr, ort));
+                continue;
+            }
+            var fest = reihe[g % reihe.Length];
+            gesetzt.Add((ort, fest));
+            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + fest.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        }
+        foreach (var (liste, nr, ort) in frei)
+        {
+            var beste = Arten[0];
+            var besteWert = float.MaxValue;
+            for (var k = 0; k < Arten.Length; k++)
+            {
+                var wert = 0f;
+                foreach (var (o2, a2) in gesetzt)
+                {
+                    var d = Vector2.Distance(ort, o2);
+                    if (d < 4f && a2 == Arten[k])
+                    {
+                        wert += 4f - d;
+                    }
+                }
+                wert += 0.01f * Hash((int)MathF.Round(ort.X * 100), ((int)MathF.Round(ort.Y * 100) * 4) + k);
+                if (wert < besteWert)
+                {
+                    besteWert = wert;
+                    beste = Arten[k];
+                }
+            }
+            gesetzt.Add((ort, beste));
+            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + beste.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        }
+    }
 
     /// <summary>Ersatz fuer <paramref name="original"/> in der Variante (gleiche Grenzen wie das Original, damit Lage und Groesse bleiben).</summary>
-    public static GrafikModell Ersatz(GrafikModell original)
+    public static GrafikModell Ersatz(GrafikModell original) => Ersatz(original, Variante == Mischung ? Arten[0] : Variante);
+
+    /// <summary>Ersatz in einer bestimmten Art (Mischung: je Baum fest zugeteilt, <see cref="Verteilen"/>).</summary>
+    public static GrafikModell Ersatz(GrafikModell original, int art)
     {
         lock (Vorrat)
         {
-            if (!Vorrat.TryGetValue((original.Name, Variante), out var m))
+            if (!Vorrat.TryGetValue((original.Name, art), out var m))
             {
-                m = Bauen(original, Variante);
+                m = Bauen(original, art);
                 if (m.Dreiecke > original.Dreiecke)
                 {
-                    throw new InvalidOperationException($"Tannen-Entwurf {Name(Variante)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
+                    throw new InvalidOperationException($"Tannen-Entwurf {Name(art)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
                 }
-                Vorrat[(original.Name, Variante)] = m;
+                Vorrat[(original.Name, art)] = m;
                 Eigen.Add(m);
+                ArtVon[m] = art;
                 Original[m] = original;
             }
             return m;
@@ -95,7 +183,12 @@ public static class TannenEntwurf
             var stamm = eigen ? f[1] < 100 : m.Name.StartsWith("gy-pine", StringComparison.Ordinal) ? f[0] == 234 && f[1] == 145 : f[1] <= f[0];
             art[d] = (byte)(stamm ? 0 : 1);
         }
-        var marke = Texturen.Marke(Nadel + (Variante % 10 == 3 ? 1 : 0) + (SchneeMehr ? 2 : 0)) + 0.5f;
+        int artM;
+        lock (Vorrat)
+        {
+            artM = ArtVon.GetValueOrDefault(m, Variante);
+        }
+        var marke = Texturen.Marke(Nadel + (artM % 10 == 3 ? 1 : 0) + (SchneeMehr ? 2 : 0)) + 0.5f;
         return (d, grund, oben, hoehe) => art[d] switch
         {
             1 => eigen ? new Vector3(grund.X, marke + (12f * Math.Clamp(((grund.Y * 255f) - 100f) / 100f, 0f, 1f)), grund.Z) : new Vector3(0.5f, marke + 7f, 0.5f),
