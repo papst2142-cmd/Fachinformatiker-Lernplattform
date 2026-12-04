@@ -11,6 +11,13 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </summary>
 public sealed partial class StadtSzene
 {
+    /// <summary>
+    /// Form eines Stuecks im Fernbild: Baeume (<see cref="Fernform.IstBaum"/>) die grobe Fernform (A 1.51.0 Baeume B), sonst
+    /// die Fernform nur fuer die Fest-Deko (<paramref name="fest"/>, seit D1) und das Original fuer alles andere.
+    /// </summary>
+    private static GrafikModell FernStueck(GrafikModell original, bool fest) =>
+        Fernform.IstBaum(original.Name) ? Fernform.BaumVon(original, fest) : fest ? Fernform.Von(original) : original;
+
     private Netz NetzBauenRoh(bool fern, Instanzplan? plan, Auswahl? auswahl)
     {
         var ohneStueck = plan?.Stuecke ?? Instanzplan.Leer.Stuecke;
@@ -65,7 +72,7 @@ public sealed partial class StadtSzene
                 if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
                 {
                     var von = netz.AnzahlEcken;
-                    var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
+                    var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
                     netz.Hinzu(modell, Stuecke[i].Lage, i < FestStueckeVon ? null : FestLicht(modell));
                     if (Katalogstueck.IstEffekt(modell.Name))
                     {
@@ -80,7 +87,7 @@ public sealed partial class StadtSzene
                 nb++;
                 if (!ohneBaum.Contains(nb) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
                 {
-                    netz.Hinzu(modell, baum.Lage);
+                    netz.Hinzu(fern ? FernStueck(modell, false) : modell, baum.Lage);
                 }
             }
             return netz;
@@ -132,7 +139,7 @@ public sealed partial class StadtSzene
         {
             if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
             {
-                var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
+                var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
                 if (Katalogstueck.IstEffekt(modell.Name))
                 {
                     // Phase 13 Welle 4a: ein Effekt behaelt seine Farbe (kein Schnee) und leuchtet nachts
@@ -150,7 +157,9 @@ public sealed partial class StadtSzene
             nbf++;
             if (!ohneBaum.Contains(nbf) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
             {
-                gefaerbt.Hinzu(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt));
+                // A 1.51.0 Baeume B: im Fernbild die grobe Fernform (nah der heutige Baum)
+                var form = fern ? FernStueck(modell, false) : modell;
+                gefaerbt.Hinzu(form, baum.Lage, ModellFaerbung(form, baum.Lage, Faerbeart.Stadt));
             }
         }
         return gefaerbt;
@@ -252,7 +261,7 @@ public sealed partial class StadtSzene
                     return;
                 }
                 var lage = Stuecke[i].Lage;
-                var fernModell = Fernform.Von(original);
+                var fernModell = Fernform.IstBaum(original.Name) ? Fernform.BaumVon(original, true) : Fernform.Von(original);
                 var nah = Lokal(original, lage, i < FestStueckeVon ? ModellFaerbung(original, lage, Faerbeart.Stadt) : FestLicht(original), Unterseiten);
                 var fern = Lokal(fernModell, lage, i < FestStueckeVon ? ModellFaerbung(fernModell, lage, Faerbeart.Stadt) : FestLicht(fernModell), Unterseiten);
                 if (nah.AnzahlEcken > 0)
@@ -268,7 +277,7 @@ public sealed partial class StadtSzene
                 {
                     return;
                 }
-                var fernModell = Fernform.Von(modell);
+                var fernModell = Fernform.IstBaum(modell.Name) ? Fernform.BaumVon(modell, true) : Fernform.Von(modell);
                 var nah = Lokal(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt), Unterseiten);
                 var fern = Lokal(fernModell, baum.Lage, ModellFaerbung(fernModell, baum.Lage, Faerbeart.Stadt), Unterseiten);
                 if (nah.AnzahlEcken > 0)
