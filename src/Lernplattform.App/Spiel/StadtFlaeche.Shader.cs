@@ -148,6 +148,24 @@ public sealed partial class StadtFlaeche
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
                     }
                 }
+                if (mat == 41) {
+                    // A 1.51.0 Fenster b (Netz.FensterBild): Rahmen, Sprossen, Fensterbank und Glas aus u (Rot) und v (Blau)
+                    float lit = roh.r > 3.5 ? 4.0 : 0.0;
+                    float u = clamp((roh.r - lit - 0.02) / 0.96, 0.0, 1.0);
+                    float v = clamp(roh.b, 0.0, 1.0);
+                    float rbu = 0.075;
+                    float rbv = 0.06;
+                    if (v < 0.07) { roh = vec3(0.80, 0.79, 0.76); nn = normalize(nn * 0.6 + vec3(0.0, 0.8, 0.0)); }
+                    else if (u < rbu || u > 1.0 - rbu || v < 0.07 + rbv || v > 1.0 - rbv || abs(u - 0.5) < 0.02 || abs(v - 0.64) < 0.02) {
+                        roh = vec3(0.94, 0.94, 0.92);
+                        float kante = min(min(u, 1.0 - u) / rbu, min(v - 0.07, 1.0 - v) / rbv);
+                        if (kante > 0.75 && kante < 1.0) { roh *= 0.86; }
+                    } else {
+                        float tief = smoothstep(0.0, 0.05, min(u - rbu, v - 0.07 - rbv));
+                        roh = vec3(0.36, 0.45, 0.53) * mix(0.72, 1.0, tief) + vec3(lit);
+                        mat = 40;
+                    }
+                }
                 if (mat == 40) {
                     // Glas: Toenung und Spiegelung des Himmels, nachts wie bisher (das Lampenlicht kommt weiter unten dazu)
                     vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);

@@ -439,8 +439,17 @@ public sealed partial class StadtSzene
                 return;
             }
             netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel);
+            // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2): Bank und Amt mit Fensterbild, nachts 2 Fenster an
+            if (!FensterAlt.Value && Netz.FensterHaeuser.Contains(haus.Id.Split('#')[0]))
+            {
+                netz.FensterBild();
+            }
         }
     }
+
+    /// <summary>Gegenprobe Fenster b: Bank und Amt mit den gelben Lichtflaechen wie bis A 1.50.0 (nur Tests, je Ablauf).</summary>
+    public static bool FensterAltFuerTests { get => FensterAlt.Value; set => FensterAlt.Value = value; }
+    private static readonly AsyncLocal<bool> FensterAlt = new();
 
     /// <summary>
     /// A 1.51.0: Ziegel auf allen Satteldaechern (Entwurf P12-371). AUS, bis Nico die Bilder freigibt (Weisung P12-622); die Wahl

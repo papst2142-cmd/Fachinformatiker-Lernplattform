@@ -73,6 +73,12 @@ public static partial class Texturen
     /// <summary>Marke Glas (kein Bild, Spiegelung und Toenung im Shader).</summary>
     public const int Glas = 40;
 
+    /// <summary>
+    /// A 1.51.0 (Fenster b, Nico 03.12.2026 19:24 MEZ, Weisung P12-609 Punkt 2): Marke Fensterbild (kein Bild; Rahmen, Sprossen,
+    /// Fensterbank und Glas zeichnet der Shader aus u im Rot und v im Blau der Ecke, <see cref="Netz.FensterBild"/>).
+    /// </summary>
+    public const int Fenster = 41;
+
     /// <summary>Hoechste Schicht + 1, die der Shader als Textur nimmt (darueber Sondermarken wie Glas).</summary>
     public const int Grenze = 40;
 
