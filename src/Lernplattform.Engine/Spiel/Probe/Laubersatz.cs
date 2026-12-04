@@ -8,7 +8,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// Lage (Spiel und Werkzeug gleich).
 /// <list type="bullet">
 /// <item>Jeder Baum hat einen Stamm mit Aesten und eine unregelmaessige, volle Krone aus vielen Blattbuescheln (je Bueschel ein
-/// gewoelbter Faecher mit gezacktem Rand, kein Kugel-Netz), dazu ein dunkler Kern gegen Durchblick. Die Ecken tragen die
+/// gewoelbter Faecher mit gezacktem Rand, kein Kugel-Netz), dazu ein Kern gegen Durchblick. Die Ecken tragen die
 /// Normale der ganzen Krone (glatt, keine eckigen Faecherkanten, P12-646 Punkt 2).</item>
 /// <item>Jeder Ersatz hat hoechstens so viele Dreiecke wie das heutige Modell (Nico "Nie mehr!"): die Zahl der Bueschel folgt
 /// aus den Dreiecken des Originals, mehr wirft einen Fehler.</item>
@@ -307,7 +307,7 @@ public static class Laubersatz
             var ziel = lp.Mitte + new Vector3(MathF.Cos(w) * lp.A * 0.62f, lp.B * (0.10f + (0.25f * Hash(a, 9))), MathF.Sin(w) * lp.A * 0.62f);
             Rohr(b, Achse(y0), ziel, rs * 0.55f, rs * 0.12f, 4, f.Rinde);
         }
-        // Kern gegen Durchblick (dunkel innen): flacher Achtflaechner je Lappen
+        // Kern gegen Durchblick: flacher Achtflaechner je Lappen (Blattfarbe der Mitte, P12-649)
         foreach (var lp in lappen)
         {
             Kern(b, lp.Mitte, lp.A * 0.55f, lp.B * 0.55f);
@@ -418,7 +418,7 @@ public static class Laubersatz
         }
     }
 
-    /// <summary>Kern: flacher Achtflaechner (8 Dreiecke), dunkel.</summary>
+    /// <summary>Kern: flacher Achtflaechner (8 Dreiecke), Blattfarbe der Mitte (P12-649: kein dunkler Kasten, wo Blattwerk wegfaellt).</summary>
     private static void Kern(Bau b, Vector3 m, float a, float h)
     {
         Vector3[] ring = [m + new Vector3(a, 0, 0), m + new Vector3(0, 0, a), m + new Vector3(-a, 0, 0), m + new Vector3(0, 0, -a)];
@@ -428,8 +428,8 @@ public static class Laubersatz
         {
             var p0 = ring[i];
             var p1 = ring[(i + 1) % 4];
-            b.Dreieck(p0, oben, p1, B(p0 - m with { Y = 0.01f }, 0f), B(Vector3.UnitY, 0f), B(p1 - m with { Y = 0.01f }, 0f));
-            b.Dreieck(p1, unten, p0, B(p1 - m with { Y = 0.01f }, 0f), B(Vector3.UnitY, 0f), B(p0 - m with { Y = 0.01f }, 0f));
+            b.Dreieck(p0, oben, p1, B(p0 - m with { Y = 0.01f }, 0.3f), B(Vector3.UnitY, 0.3f), B(p1 - m with { Y = 0.01f }, 0.3f));
+            b.Dreieck(p1, unten, p0, B(p1 - m with { Y = 0.01f }, 0.3f), B(Vector3.UnitY, 0.3f), B(p0 - m with { Y = 0.01f }, 0.3f));
         }
     }
 

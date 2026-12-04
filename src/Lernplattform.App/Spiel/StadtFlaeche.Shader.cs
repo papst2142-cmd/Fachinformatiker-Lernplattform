@@ -275,12 +275,26 @@ public sealed partial class StadtFlaeche
                             // weicher Rand: Luecken zwischen den Blaettern fallen weg (aussen mehr, mit Fransen noch mehr)
                             // grob (dreifach groesser) fuer einen blattartigen Umriss der Bueschel, fein fuer kleine Luecken
                             highp vec3 wg = w / 3.0;
-                            float grob = texture(uTexFarbe, vec3(vec2(wg.z, -wg.y), float(cBlattwerkM))).g * bw.x
-                                + texture(uTexFarbe, vec3(vec2(wg.x, wg.z), float(cBlattwerkM))).g * bw.y
-                                + texture(uTexFarbe, vec3(vec2(wg.x, -wg.y), float(cBlattwerkM))).g * bw.z;
+                            vec2 grobM = texture(uTexFarbe, vec3(vec2(wg.z, -wg.y), float(cBlattwerkM))).gb * bw.x
+                                + texture(uTexFarbe, vec3(vec2(wg.x, wg.z), float(cBlattwerkM))).gb * bw.y
+                                + texture(uTexFarbe, vec3(vec2(wg.x, -wg.y), float(cBlattwerkM))).gb * bw.z;
+                            float grob = grobM.x;
                             // zum Rand des Bueschels hin faellt immer mehr weg (blattartiger Umriss statt gerader Kante)
-                            float rand = smoothstep(0.34, 1.0, la) * (lg == 2 ? 1.3 : 1.18);
-                            if (jz != 3 && la > 0.1 && (deck < 0.42 || grob < rand)) { discard; }
+                            // P12-649: grosse Lappen (Wert je Blatt der Maske, zehnfach groesser) verschieben die Grenze, so folgt der Umriss
+                            // keiner geraden Faecherkante
+                            highp vec3 wl = w / 10.0;
+                            float lappen = texture(uTexFarbe, vec3(vec2(wl.z, -wl.y), float(cBlattwerkM))).b * bw.x
+                                + texture(uTexFarbe, vec3(vec2(wl.x, wl.z), float(cBlattwerkM))).b * bw.y
+                                + texture(uTexFarbe, vec3(vec2(wl.x, -wl.y), float(cBlattwerkM))).b * bw.z;
+                            float la2 = la + (lappen - 0.5) * 0.55;
+                            float rand = smoothstep(0.30, 1.0, la2) * (lg == 2 ? 1.15 : 1.05);
+                            // P12-649: auch am Umriss der ganzen Krone (glatte Normale quer zum Blick) und an Faechern, die man von der
+                            // Kante sieht, faellt Blattwerk weg: der Umriss wird blattartig rund statt einer geraden Kante oder flachen Platte
+                            float sil = 1.0 - abs(dot(glatt, bl0));
+                            float flach = 1.0 - abs(dot(nn, bl0));
+                            rand = max(rand, max(smoothstep(0.62, 1.0, sil) * 1.15, smoothstep(0.55, 0.95, flach) * 1.2));
+                            // P12-649: zum Rand fallen ganze grosse Blaetter einzeln weg (Wert je Blatt, Blau der Maske), nicht entlang einer Linie
+                            if (jz != 3 && la > 0.1 && (deck < 0.42 || (grob < 0.5 && rand > 0.12) || grobM.y < rand)) { discard; }
                             // Winter: kahl, nur die Zweige der Maske (zweifach groesser, damit die Zweige lang und fein wirken; zum Rand
                             // des Bueschels weniger)
                             if (jz == 3) {
@@ -306,7 +320,7 @@ public sealed partial class StadtFlaeche
                         vec3 tf = mix(tief0, mittel, smoothstep(0.0, 0.3, la));
                         tf = mix(tf, licht0, smoothstep(0.55, 1.0, la) * 0.55);
                         // Unterseite der Krone dunkler, einzelne Blaetter etwas verschieden (nur leicht: keine Flecken)
-                        tf *= mix(0.62, 1.0, smoothstep(-0.6, 0.3, glatt.y));
+                        tf *= mix(0.78, 1.0, smoothstep(-0.6, 0.3, glatt.y));
                         tf *= hell * (0.92 + 0.16 * bw2);
                         if (jz == 0 && lbl > 0 && bw2 > 0.28) {
                             // Bluetenbaum: ganze Bluetenblaetter in einer Farbe (rosa oder cremeweiss), dazwischen frisches Gruen
