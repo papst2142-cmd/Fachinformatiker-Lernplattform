@@ -24,7 +24,7 @@ public class TexturenTests
             "acg_Gravel022",
             // A 1.51.0 Jahreszeiten und Wasser
             "acg_Grass008", "eigen_Blumen", "eigen_Blumenm", "eigen_LaubBunt", "eigen_LaubBuntm", "acg_Snow001", "acg_Snow002",
-            "acg_Ice002", "eigen_Wellen",
+            "acg_Ice002", "eigen_Wellen", "eigen_Nadeln",
         ];
         Assert.Equal(soll, Texturen.Alle.Select(t => t.Kennung));
         Assert.True(Texturen.Alle.Count < Texturen.Grenze, "Schichten reichen bis an die Sondermarken (Glas)");

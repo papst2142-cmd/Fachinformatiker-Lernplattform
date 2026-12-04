@@ -9457,6 +9457,8 @@ Leaf Set 007, 011, 021, 027, 028 (Bestandteil von eigen_LaubBunt, eigen_LaubBunt
 
 Eigene Werke ohne fremde Quelle (A 1.51.0): eigen_Blumen und eigen_Blumenm (Blumen der Fruehlingswiese, selbst gezeichnet im
 Entwurf P12-367), eigen_Wellen (Normal-Map der Wellen, erzeugt mit werkzeuge/texturen/wellen.py, byte-gleich bei jedem Lauf).
+eigen_Nadeln (Nadelkleid der Tannen mit Normal-Map, selbst gezeichnet mit festem Samen in werkzeuge/texturen/nadeln.py,
+keine fremden Bilder; Nicos Foto einer Korea-Tanne war nur Vorbild fuer Form und Farbe, nie Teil der Textur).
 
 ##############################################################################
 Tmds.DBus.Protocol (0.94.1), Lizenz MIT

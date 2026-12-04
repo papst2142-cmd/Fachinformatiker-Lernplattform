@@ -251,12 +251,15 @@ public sealed class StadtbauFassungTests
         Tannenmodelle.AltFuerTests = true;
         // A 1.51.0 (P12-640): Tueren ohne Tuerfeld, Wege an den Tueren wie bisher (eigene Proben in TuerenNicoStadtTests)
         Tuerfeld.AltFuerTests = true;
+        // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
+        Tannenersatz.AusFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
         }
         finally
         {
+            Tannenersatz.AusFuerTests = false;
             Tuerfeld.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.TexturenAusFuerTests = false;
@@ -395,12 +398,15 @@ public sealed class StadtbauFassungTests
         Tannenmodelle.AltFuerTests = true;
         // A 1.51.0: feste Werte mit der Darstellung bis A 1.50.0 (Fenster b, Baeume B, Daecher haben eigene Proben)
         using var stand = new StandA150();
+        // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
+        Tannenersatz.AusFuerTests = true;
         try
         {
             SzeneFernAlt();
         }
         finally
         {
+            Tannenersatz.AusFuerTests = false;
             Tannenmodelle.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.TexturenAusFuerTests = false;

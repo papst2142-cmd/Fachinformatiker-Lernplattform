@@ -106,6 +106,20 @@ public sealed class TannenReparaturTests
     [Fact]
     public void Szene_ZeichnetDieReparierteTanne_InJederJahreszeit()
     {
+        // die heutigen Tannen (seit A 1.51.0 zeichnet das Spiel eigene, Tannenersatz; die Reparatur gilt fuer die Gegenprobe)
+        Tannenersatz.AusFuerTests = true;
+        try
+        {
+            ZeichnetDieReparierteTanne();
+        }
+        finally
+        {
+            Tannenersatz.AusFuerTests = false;
+        }
+    }
+
+    private static void ZeichnetDieReparierteTanne()
+    {
         foreach (var j in new[] { Jahreszeit.Sommer, Jahreszeit.Herbst })
         {
             var szene = StadtSzene.Bauen(new Stadt(SpielInhaltTests.Inhalt, SpielStadtTests.Daten.Value), null, Grafik, null, FestDekoTests.Daten.Value, j);

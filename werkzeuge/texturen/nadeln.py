@@ -1,4 +1,4 @@
-# Entwurf Tannen (Weisungen P12-626, P12-638): Nadel-Textur als eigenes Werk, nur mit festem Samen gezeichnet (keine fremden Bilder).
+# A 1.51.0 Tannen (Weisungen P12-626 bis P12-644): Nadel-Textur als eigenes Werk, nur mit festem Samen gezeichnet (keine fremden Bilder).
 # Aufruf: python3 -I werkzeuge/texturen/nadeln.py <ausgabeordner>
 # Ausgabe:
 #   eigen_Nadeln_farbe.jpg / _normal.jpg   dichtes Nadelkleid, nahtlos kachelbar (Flaechen der Tanne)

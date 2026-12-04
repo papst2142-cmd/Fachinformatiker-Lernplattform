@@ -153,13 +153,12 @@ public sealed partial class StadtFlaeche
                 int matAussen = -1;
                 float anteil = 0.0;
                 if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2 - 0.5) / 7.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
-                // ENTWURF P12-638/P12-641: Tannen nach Nicos Vorbild. Gruen nach der Marke = 0,5 + 12 u (u = 0 tief innen .. 1 Spitze
-                // des Bueschels), Rot/Blau = Richtung nach aussen: glatte Normale wie ein Kegel (keine flachen Dreiecksflaechen),
-                // darauf Nadel-Textur und ihre Normal-Map (viele kleine Bueschel). Marke +1 Fransen (weicher Rand), +2 mehr Schnee.
+                // A 1.51.0 (P12-638 bis P12-644): Tannen nach Nicos Vorbild. Gruen nach der Marke = 0,5 + 12 u (u = 0 tief innen .. 1
+                // Spitze des Bueschels), Rot/Blau = Richtung nach aussen: glatte Normale wie ein Kegel (keine flachen Dreiecksflaechen),
+                // darauf Nadel-Textur und ihre Normal-Map (viele kleine Bueschel); ohne Texturen dieselben Farben. Marke +2 mehr Schnee.
                 // Schnee als Auflage oben auf jeder Lage, Spitzen und Unterseiten gruen, Flecken nur von oben (keine Streifen)
                 if (mat >= cTanneNadel && mat <= cTanneNadel + 3) {
                     int tv = mat - cTanneNadel;
-                    bool fransen = tv == 1 || tv == 3;
                     bool mehrSchnee = tv >= 2;
                     float tu = clamp((roh.g - 0.5) / 12.0, 0.0, 1.0);
                     vec2 rad = vec2(roh.r, roh.b) * 2.0 - 1.0;
@@ -180,7 +179,6 @@ public sealed partial class StadtFlaeche
                             + texture(uTexFarbe, vec3(pb, float(cNadeln))).rgb * bw.y
                             + texture(uTexFarbe, vec3(pc, float(cNadeln))).rgb * bw.z;
                         hell = dot(tx, vec3(0.299, 0.587, 0.114)) / 0.31;
-                        if (fransen && tu > 0.72 && hell < (tu - 0.72) * 3.2 + 0.25) { discard; }
                         hell = clamp(pow(hell, 1.25), 0.35, 1.7);
                         // Schnee-Flecken nur aus der Sicht von oben (grosse, weiche Flecken; keine senkrechten Streifen)
                         fleck = texture(uTexFarbe, vec3(vWelt.xz / (uKachel[cNadeln] * uMeter * 9.0), float(cNadeln))).g / 0.37 * 0.5;
@@ -213,7 +211,7 @@ public sealed partial class StadtFlaeche
                     roh = tf + zus;
                     mat = -1;
                 }
-                if (mat >= 0 && mat < uSchichten && mat < 40 && uTexAn > 0.5) {
+                if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
                     bool oben = an.y > 0.7 || mat == uBodenGras || mat == uBodenKies;
@@ -421,7 +419,7 @@ public sealed partial class StadtFlaeche
             ("cBlumenMaske", Texturen.Jahreszeitschichten.BlumenMaske),
             ("cWellen", Texturen.Jahreszeitschichten.Wellen),
             ("cNadeln", Texturen.Schicht("eigen_Nadeln")),
-            ("cTanneNadel", TannenEntwurf.Nadel),
+            ("cTanneNadel", Tannenersatz.Nadel),
         };
         return string.Concat(werte.Select(w => "const int " + w.Item1 + " = " + w.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"));
     }
