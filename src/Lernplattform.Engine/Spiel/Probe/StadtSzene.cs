@@ -574,7 +574,16 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Phase 8 W9: Faerbung eines Modells an seiner Lage (Samen und Nadelbaum je Modell); null im Sommer.</summary>
-    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
+    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art)
+    {
+        var heute = ModellFaerbungHeute(modell, lage, art);
+        // ENTWURF P12-626: Tannen mit Nadel-Textur
+        return TannenEntwurf.Variante > 0 && TannenEntwurf.IstTanne(modell.Name)
+            ? TannenEntwurf.Faerbung(modell, heute, Jahreszeitfarben.Samen(lage.Translation))
+            : heute;
+    }
+
+    private Modellfaerbung? ModellFaerbungHeute(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
         Jahreszeitfarben.FuerModell(Jahreszeit, art, modell, Jahreszeitfarben.Samen(lage.Translation), Jahreszeitfarben.Nadel(modell));
 
     /// <summary>

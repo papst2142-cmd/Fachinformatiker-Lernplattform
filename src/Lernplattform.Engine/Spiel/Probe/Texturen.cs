@@ -68,6 +68,10 @@ public static partial class Texturen
         new("acg_Snow002", "schnee", 2.0f, "ambientCG"),
         new("acg_Ice002", "eis", 8.0f, "ambientCG"),
         new("eigen_Wellen", "wasser", 4.0f, "eigenes Werk"),
+        // ENTWURF P12-626 (Tannen mit Textur): Nadelkleid und Tannenzweig mit Maske (eigenes Werk, werkzeuge/texturen/nadeln.py)
+        new("eigen_Nadeln", "nadel", 1.2f, "eigenes Werk"),
+        new("eigen_Zweig", "zweig", 1.0f, "eigenes Werk"),
+        new("eigen_Zweigm", "maske", 1.0f, "eigenes Werk"),
     ];
 
     /// <summary>
