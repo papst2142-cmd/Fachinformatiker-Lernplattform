@@ -79,7 +79,18 @@ public sealed partial class StadtFlaeche
         if (draussen && szene is not null && !Ist(_bodenFuer, szene))
         {
             // die Karte der verlassenen Szene zeichnet niemand mehr (uKarteAn 0): gleich freigeben, nicht erst mit der neuen
-            _bodenGeladen = null;
+            if (_bodenGeladen is not null)
+            {
+                _bodenGeladen = null;
+                aktiv(TexEinheit0 + EinheitBoden);
+                gl.BindTexture(GlTexture2D, _bodenTex);
+                var leer1 = new byte[] { 0, 0 };
+                ((delegate* unmanaged[Stdcall]<int, int, void>)GlFunktion(gl, "glPixelStorei"))(0x0CF5, 1);
+                fixed (byte* w1 = leer1)
+                {
+                    gl.TexImage2D(GlTexture2D, 0, GlRg8, 1, 1, 0, GlRg, TexUnsignedByte, (IntPtr)w1);
+                }
+            }
             if (_bodenRechnen is null)
             {
                 var uhr = Stopwatch.StartNew();
