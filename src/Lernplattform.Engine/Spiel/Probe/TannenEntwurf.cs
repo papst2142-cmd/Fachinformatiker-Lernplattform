@@ -3,37 +3,42 @@ using System.Numerics;
 namespace Lernplattform.Core.Spiel.Probe;
 
 /// <summary>
-/// ENTWURF (Weisung P12-626, Meldung P12-377), nur fuer die Bilder, nicht im Spiel: Tannen mit Nadel-Textur. Ohne Schalter
-/// (<c>LERNPLATTFORM_TANNEN</c> leer) ist alles wie heute.
+/// ENTWURF (Weisung P12-638 mit Nachtrag), nur fuer die Bilder, nicht im Spiel: Tannen nach Nicos Vorbild (Korea-Tanne:
+/// dichter, breiter, geschlossener Kegel, weicher Umriss aus vielen kleinen Lagen, kurze gerade Spitze, sattes Mittelgruen).
+/// Ohne Schalter (<c>LERNPLATTFORM_TANNEN</c> leer) ist alles wie heute.
 /// <list type="bullet">
-/// <item>V1: heutiges Netz (gy-pine-r usw.), alle Nadelflaechen einfarbig mit der Nadel-Textur (Marke <see cref="Nadel"/>),
-/// weiches Licht, keine einzeln gefaerbten Dreiecke.</item>
-/// <item>V2: neues Netz aus Zweig-Etagen: je Etage Zweig-Karten mit dem Bild eines Tannenzweigs (Alpha-Kante, Marke
-/// <see cref="Zweig"/>, u/v im Rot/Blau der Ecke), dazu ein schlanker Kern mit Nadel-Textur.</item>
-/// <item>V3: neues Netz aus feinen Kegel-Etagen mit Nadel-Textur, an jedem Etagenrand ein Kranz kurzer Zweig-Karten
-/// (gezackter Rand).</item>
+/// <item>A1 bis A3: Zweige bis zum Boden, kein Stamm sichtbar. B1 bis B3: gleiche Krone, unten ein kurzes Stueck Stamm.</item>
+/// <item>1 "fein": viele flache Lagen (12 Zacken), kleine Bueschel. 2 "Bueschel": weniger Lagen mit 16 tiefen Zacken.
+/// 3 "Fransen": wie 1, dazu im Shader ein weicher Rand (Nadeln am Rand jeder Lage durchsichtig, kein Dreieck mehr).</item>
+/// <item>Jede Tanne hat hoechstens so viele Dreiecke wie das heutige Modell (Nico "Nie mehr!"): die Zahl der Lagen folgt aus
+/// den Dreiecken des Originals.</item>
 /// </list>
-/// Faerbung je Jahreszeit macht der Shader (Herbst gleichmaessig waermer, Winter Schnee ueber der Textur).
+/// Farbe: Marke <see cref="Nadel"/> mit u (0 tief innen, 1 Spitze des Bueschels) im Rot und Fransen-Schalter im Blau; den Ton
+/// (sattes Mittelgruen, helle Spitzen, dunkle Tiefe) und die Jahreszeit macht der Shader. Gleiche Farbe fuer jede Tanne eines
+/// Modells, damit das gemeinsame Zeichnen (Instancing) bleibt (Fund P12-377: ein Ton je Baum trennte die Saetze, +4 300).
 /// </summary>
 public static class TannenEntwurf
 {
     /// <summary>Marke Nadelflaeche (Textur nach der Lage in der Welt).</summary>
     public const int Nadel = 44;
 
-    /// <summary>Marke Zweig-Karte (u im Rot, v im Blau).</summary>
-    public const int Zweig = 45;
+    /// <summary>0 = heute; 11..13 = A1..A3, 21..23 = B1..B3.</summary>
+    public static int Variante { get; set; } = Lesen(Environment.GetEnvironmentVariable("LERNPLATTFORM_TANNEN"));
 
-    /// <summary>0 = heute, 1..3 = Entwurf.</summary>
-    public static int Variante { get; set; } = Environment.GetEnvironmentVariable("LERNPLATTFORM_TANNEN") is { Length: 2 } v && v[0] == 'V' ? v[1] - '0' : 0;
+    /// <summary>"A1".."B3" -> 11..23, sonst 0.</summary>
+    public static int Lesen(string? wert) =>
+        wert is { Length: 2 } v && (v[0] == 'A' || v[0] == 'B') && v[1] >= '1' && v[1] <= '3' ? ((v[0] == 'A' ? 10 : 20) + (v[1] - '0')) : 0;
+
+    /// <summary>Name der Variante fuer Bilder und Meldung.</summary>
+    public static string Name(int variante) => variante == 0 ? "heute" : (variante / 10 == 1 ? "A" : "B") + (variante % 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Nadelbaum-Modelle der Stadt 1 (Weisung P12-626 und P12-614).</summary>
     public static bool IstTanne(string name) =>
         name.StartsWith("gy-pine", StringComparison.Ordinal) || name.StartsWith("wd-tree_4_a", StringComparison.Ordinal)
         || name == "tree_large" || name == "tree_small";
 
-    /// <summary>Wird das Modell im Entwurf ersetzt (V2, V3)?</summary>
-    public static bool Ersetzt(string name) =>
-        Variante >= 2 && (name.StartsWith("gy-pine", StringComparison.Ordinal) || name == "wd-tree_4_a");
+    /// <summary>Wird das Modell im Entwurf ersetzt?</summary>
+    public static bool Ersetzt(string name) => Variante > 0 && IstTanne(name);
 
     private static readonly Dictionary<(string, int), GrafikModell> Vorrat = [];
     private static readonly HashSet<GrafikModell> Eigen = [];
@@ -47,6 +52,10 @@ public static class TannenEntwurf
             if (!Vorrat.TryGetValue((original.Name, Variante), out var m))
             {
                 m = Bauen(original, Variante);
+                if (m.Dreiecke > original.Dreiecke)
+                {
+                    throw new InvalidOperationException($"Tannen-Entwurf {Name(Variante)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
+                }
                 Vorrat[(original.Name, Variante)] = m;
                 Eigen.Add(m);
                 Original[m] = original;
@@ -55,7 +64,7 @@ public static class TannenEntwurf
         }
     }
 
-    /// <summary>Fernform-Quelle: fuer ein Ersatzmodell das Original (gleiche Grenzen), sonst das Modell selbst.</summary>
+    /// <summary>Fernform-Quelle: fuer ein Ersatzmodell das Original (gleiche Grenzen, Fernform wie heute), sonst das Modell selbst.</summary>
     public static GrafikModell FuerFernform(GrafikModell m)
     {
         lock (Vorrat)
@@ -65,13 +74,11 @@ public static class TannenEntwurf
     }
 
     /// <summary>
-    /// Faerbung einer Tanne (alle Jahreszeiten): Nadelflaechen und Zweig-Karten bekommen ihre Marke, der Stamm die Faerbung
-    /// von heute (<paramref name="heute"/>, null im Sommer).
+    /// Faerbung einer Tanne (alle Jahreszeiten): Nadeln bekommen ihre Marke (u und Fransen aus der Eckfarbe), der Stamm des
+    /// Entwurfs seine Farbe, ein heutiges Modell die Faerbung von heute (<paramref name="heute"/>). Nie je Baum verschieden.
     /// </summary>
-    public static Modellfaerbung Faerbung(GrafikModell m, Modellfaerbung? heute, int samen)
+    public static Modellfaerbung Faerbung(GrafikModell m, Modellfaerbung? heute)
     {
-        // je Baum etwas heller oder dunkler (fest nach der Lage), ueber den ganzen Baum gleich
-        var ton = 0.46f + (0.08f * ((samen % 1000) / 1000f));
         bool eigen;
         lock (Vorrat)
         {
@@ -81,27 +88,17 @@ public static class TannenEntwurf
         for (var d = 0; d < m.Dreiecke; d++)
         {
             var f = m.Farben.AsSpan(d * 3, 3);
-            if (eigen)
-            {
-                art[d] = f[1] switch { 200 => 2, 100 => 1, _ => 0 };
-            }
-            else
-            {
-                // heutige Modelle: gruen = Nadeln; die braunen Unterseiten der Tannen-Stufen auch (P12-614: im Sommer gruen),
-                // nur der Stamm bleibt braun
-                var stamm = m.Name.StartsWith("gy-pine", StringComparison.Ordinal) ? f[0] == 234 && f[1] == 145 : f[1] <= f[0];
-                art[d] = (byte)(stamm ? 0 : 1);
-            }
+            var stamm = eigen ? f[1] != 100 : m.Name.StartsWith("gy-pine", StringComparison.Ordinal) ? f[0] == 234 && f[1] == 145 : f[1] <= f[0];
+            art[d] = (byte)(stamm ? 0 : 1);
         }
         return (d, grund, oben, hoehe) => art[d] switch
         {
-            1 => new Vector3(ton, Texturen.Marke(Nadel) + 0.5f, ton),
-            2 => new Vector3(grund.X, Texturen.Marke(Zweig) + 0.5f, grund.Z),
-            _ => heute is null ? grund : heute(d, grund, oben, hoehe),
+            1 => eigen ? new Vector3(grund.X, Texturen.Marke(Nadel) + 0.5f, grund.Z) : new Vector3(0.6f, Texturen.Marke(Nadel) + 0.5f, 0f),
+            _ => eigen || heute is null ? grund : heute(d, grund, oben, hoehe),
         };
     }
 
-    // ---------------- Netze V2 und V3 ----------------
+    // ---------------- Netz ----------------
 
     private sealed class Bau
     {
@@ -121,172 +118,130 @@ public static class TannenEntwurf
             EckFarben.AddRange([fa.R, fa.G, fa.B, fb.R, fb.G, fb.B, fc.R, fc.G, fc.B]);
         }
 
-        public void Viereck(Vector3 a, Vector3 b, Vector3 c, Vector3 d, (byte, byte, byte) fa, (byte, byte, byte) fb, (byte, byte, byte) fc, (byte, byte, byte) fd)
-        {
-            Dreieck(a, b, c, fa, fb, fc);
-            Dreieck(a, c, d, fa, fc, fd);
-        }
-
         public GrafikModell Fertig(string name) => new(name, [.. Ecken], [.. Farben], [.. EckFarben]);
     }
 
-    private static readonly (byte, byte, byte) Stammfarbe = (120, 84, 56);
-    private static readonly (byte, byte, byte) Flaeche = (60, 100, 60);
+    private static readonly (byte, byte, byte) Stammfarbe = (96, 66, 44);
 
-    private static (byte, byte, byte) Uv(float u, float v) => ((byte)Math.Clamp(MathF.Round(u * 255), 0, 255), 200, (byte)Math.Clamp(MathF.Round(v * 255), 0, 255));
+    private static (byte, byte, byte) N(float u, bool fransen) => ((byte)Math.Clamp(MathF.Round(u * 255), 0, 255), 100, (byte)(fransen ? 255 : 0));
 
     private static GrafikModell Bauen(GrafikModell o, int variante)
     {
+        var art = variante % 10;
+        var stamm = variante / 10 == 2;
+        var fransen = art == 3;
         var mitte = new Vector3((o.Min.X + o.Max.X) / 2, o.Min.Y, (o.Min.Z + o.Max.Z) / 2);
-        var hoehe = o.Max.Y - o.Min.Y;
-        var radius = MathF.Max(o.Max.X - o.Min.X, o.Max.Z - o.Min.Z) / 2;
+        // Vorbild: Breite unten etwa 0,62 der Hoehe. Breite bis 15 % ueber das heutige Modell, sonst die Hoehe kuerzen
+        var radius = MathF.Max(o.Max.X - o.Min.X, o.Max.Z - o.Min.Z) / 2 * 1.15f;
+        var hoehe = MathF.Min(o.Max.Y - o.Min.Y, 2 * radius / 0.62f);
         var krumm = o.Name.Contains("crooked", StringComparison.Ordinal);
-        var nadelbaum = o.Name.StartsWith("wd-", StringComparison.Ordinal);
-        var b = new Bau();
-        // Stamm (6 Seiten), unten im Boden beginnend wie das Original
-        var stammOben = hoehe * (nadelbaum ? 0.45f : 0.3f);
-        var sr = radius * (nadelbaum ? 0.07f : 0.09f);
-        Zylinder(b, mitte, sr, sr * 0.55f, stammOben, 6, Stammfarbe);
-        var von = hoehe * (nadelbaum ? 0.3f : 0.2f);
-        var bis = hoehe;
-        // krumme Tanne: Spitze etwas seitlich
-        Vector3 Achse(float y) => mitte + new Vector3(krumm ? radius * 0.18f * MathF.Pow(y / hoehe, 2) : 0, y, 0);
-        float R(float t) => radius * MathF.Pow(1 - t, 0.95f) * 0.98f;
-        if (variante == 2)
+        var budget = o.Dreiecke;
+        var klein = budget < 100;
+        // Zacken am Rand jeder Lage (innen halb so viele Ecken): je Lage 1,5 x Zacken Dreiecke
+        var zacken = klein ? 8 : art == 2 ? 16 : 12;
+        var tief = art == 2 ? 0.70f : 0.86f;
+        var jeLage = zacken + (zacken / 2);
+        var stammSeiten = klein ? 3 : 5;
+        var stammDreiecke = stamm ? stammSeiten * 2 : 0;
+        // Spitze: ein schlanker Kegel ueber der obersten Lage (halb so viele Seiten)
+        var spitzeDreiecke = zacken / 2;
+        var lagen = Math.Max(2, (budget - stammDreiecke - spitzeDreiecke) / jeLage);
+        if (stamm)
         {
-            // Kern: schlanker Kegel mit Nadel-Textur (8 Seiten, 3 Ringe), damit man nicht durch den Baum sieht
-            Kegel(b, Achse, von, bis, t => R(t) * 0.42f, 8, 3);
-            // Zweig-Etagen
-            var etagen = nadelbaum ? 10 : 12;
-            var gold = 2.39996f;
-            var winkel = 0f;
-            for (var i = 0; i < etagen; i++)
+            // Gesamtansicht mit Stamm sonst etwas ueber heute (P12-638 Messungen 1 und 2): eine Lage weniger
+            lagen--;
+        }
+        if (art == 2 && !klein)
+        {
+            lagen = Math.Min(lagen, 11);
+        }
+        var b = new Bau();
+        var kroneUnten = stamm ? hoehe * 0.13f : hoehe * 0.015f;
+        var kroneOben = hoehe * 0.90f;
+        Vector3 Achse(float y) => mitte + new Vector3(krumm ? radius * 0.16f * MathF.Pow(y / hoehe, 2) : 0, y, 0);
+        // Umriss: breit unten, gerade Kegelseiten, kurze Spitze
+        float R(float y) => radius * MathF.Pow(Math.Clamp(1 - ((y - kroneUnten) / (hoehe - kroneUnten)), 0, 1), 0.78f);
+        if (stamm)
+        {
+            var sr = radius * (klein ? 0.12f : 0.085f);
+            var top = kroneUnten + (hoehe * 0.12f);
+            for (var s = 0; s < stammSeiten; s++)
             {
-                var t = (i + 0.15f) / etagen;
-                var y = von + ((bis - von) * t * 0.93f);
-                var r = R(t) * 1.08f;
-                var zahl = Math.Max(5, (int)MathF.Round(9 - (4 * t)));
-                for (var k = 0; k < zahl; k++)
-                {
-                    var a = winkel + (k * MathF.Tau / zahl);
-                    var streu = 0.85f + (0.3f * Hash(i, k));
-                    Karte(b, Achse(y), a, r * streu, r * streu * 1.05f, -0.12f - (0.3f * t) - (0.15f * Hash(k, i)), 0.2f);
-                }
-                winkel += gold;
-            }
-            // Spitze: zwei gekreuzte Karten nach oben
-            var spitze = Achse(bis);
-            var unten = Achse(bis - (hoehe * 0.16f));
-            for (var k = 0; k < 2; k++)
-            {
-                var q = new Vector3(MathF.Cos(k * MathF.PI / 2), 0, MathF.Sin(k * MathF.PI / 2)) * (hoehe * 0.07f);
-                b.Viereck(unten - q, spitze - q, spitze + q, unten + q, Uv(0, 0), Uv(1, 0), Uv(1, 1), Uv(0, 1));
+                var a0 = s * MathF.Tau / stammSeiten;
+                var a1 = (s + 1) * MathF.Tau / stammSeiten;
+                Vector3 P(float a, float r, float y) => mitte + new Vector3(MathF.Cos(a) * r, y, MathF.Sin(a) * r);
+                var u0 = P(a0, sr, -0.05f);
+                var u1 = P(a1, sr, -0.05f);
+                var o0 = P(a0, sr * 0.7f, top);
+                var o1 = P(a1, sr * 0.7f, top);
+                b.Dreieck(u0, u1, o1, Stammfarbe, Stammfarbe, Stammfarbe);
+                b.Dreieck(u0, o1, o0, Stammfarbe, Stammfarbe, Stammfarbe);
             }
         }
-        else
+        var abstand = (kroneOben - kroneUnten) / lagen;
+        var gold = 2.39996f;
+        for (var i = 0; i < lagen; i++)
         {
-            // V3: feine Kegel-Etagen (14 Seiten) mit Nadel-Textur, am unteren Rand jeder Etage ein Kranz kurzer Zweig-Karten
-            var etagen = nadelbaum ? 5 : 6;
-            var seiten = 14;
-            for (var i = 0; i < etagen; i++)
+            var yRand = kroneUnten + (abstand * i);
+            // Lage reicht weit nach oben in die naechste hinein (geschlossen, keine Luecken)
+            var yOben = MathF.Min(kroneOben + (abstand * 0.6f), yRand + (abstand * (art == 2 ? 2.4f : 2.8f)));
+            var rRand = R(yRand) * 1.04f;
+            var rOben = R(yOben) * 0.45f;
+            var drehen = i * gold;
+            var rand = new Vector3[zacken];
+            var u = new float[zacken];
+            for (var k = 0; k < zacken; k++)
             {
-                var t0 = (float)i / etagen;
-                var t1 = (float)(i + 1.35f) / etagen;
-                var y0 = von + ((bis - von) * t0);
-                var y1 = MathF.Min(bis, von + ((bis - von) * t1));
-                var r0 = R(t0) * 0.95f;
-                var r1 = i == etagen - 1 ? 0 : R(t1) * 0.35f;
-                var drehen = i * 0.37f;
-                for (var s = 0; s < seiten; s++)
-                {
-                    var a0 = drehen + (s * MathF.Tau / seiten);
-                    var a1 = drehen + ((s + 1) * MathF.Tau / seiten);
-                    Vector3 P(float a, float r, float y) => Achse(y) + new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r);
-                    // Mantel
-                    var u0 = P(a0, r1, y1);
-                    var u1 = P(a1, r1, y1);
-                    var l0 = P(a0, r0, y0);
-                    var l1 = P(a1, r0, y0);
-                    if (r1 > 0)
-                    {
-                        b.Viereck(l0, l1, u1, u0, Flaeche, Flaeche, Flaeche, Flaeche);
-                    }
-                    else
-                    {
-                        b.Dreieck(l0, l1, u1, Flaeche, Flaeche, Flaeche);
-                    }
-                    // Unterseite (flacher Kegel zum Stamm)
-                    b.Dreieck(l1, l0, Achse(y0 + (hoehe * 0.04f)), Flaeche, Flaeche, Flaeche);
-                    // Zweig-Karten am Rand, nach aussen und unten, ungleich lang (gezackter Umriss)
-                    var am = (a0 + a1) / 2 + ((Hash(i, s) - 0.5f) * 0.3f);
-                    var lang = r0 * (1.15f + (0.35f * Hash(s, i)));
-                    Karte(b, Achse(y0 + (hoehe * (0.03f + (0.03f * Hash(i + 7, s))))), am, lang, r0 * 0.75f, -0.45f - (0.3f * Hash(s + 3, i)), r0 * 0.5f / lang);
-                }
+                var spitz = k % 2 == 0;
+                var h1 = Hash(i, k);
+                var h2 = Hash(k + 17, i + 5);
+                var a = drehen + ((k + ((h1 - 0.5f) * 0.35f)) * MathF.Tau / zacken);
+                var r = rRand * (spitz ? 1.0f : tief) * (0.92f + (0.14f * h2));
+                // Bueschel haengen etwas: Spitzen tiefer, Kerben hoeher; unterste Lage bis zum Boden
+                var y = yRand + (abstand * (spitz ? -0.35f - (0.25f * h1) : 0.15f));
+                y = MathF.Max(y, i == 0 && !stamm ? -0.02f : kroneUnten - (abstand * 0.6f));
+                rand[k] = Achse(y) + new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r);
+                u[k] = spitz ? 1.0f : 0.7f;
+            }
+            var innen = zacken / 2;
+            var oben = new Vector3[innen];
+            for (var j = 0; j < innen; j++)
+            {
+                var a = drehen + (((2 * j) + 0.5f) * MathF.Tau / zacken);
+                oben[j] = Achse(yOben) + new Vector3(MathF.Cos(a) * rOben, 0, MathF.Sin(a) * rOben);
+            }
+            for (var j = 0; j < innen; j++)
+            {
+                var k0 = 2 * j;
+                var k1 = k0 + 1;
+                var k2 = (k0 + 2) % zacken;
+                var j1 = (j + 1) % innen;
+                b.Dreieck(rand[k0], rand[k1], oben[j], N(u[k0], fransen), N(u[k1], fransen), N(0, fransen));
+                b.Dreieck(rand[k1], rand[k2], oben[j1], N(u[k1], fransen), N(u[k2], fransen), N(0, fransen));
+                b.Dreieck(rand[k1], oben[j1], oben[j], N(u[k1], fransen), N(0, fransen), N(0, fransen));
+            }
+        }
+        // Spitze: schlank, gerade, kurz
+        {
+            var seiten = zacken / 2;
+            var y0 = kroneOben - (abstand * 0.4f);
+            var r0 = R(y0) * 0.75f;
+            var spitze = Achse(hoehe);
+            for (var s = 0; s < seiten; s++)
+            {
+                var a0 = s * MathF.Tau / seiten;
+                var a1 = (s + 1) * MathF.Tau / seiten;
+                var p0 = Achse(y0) + new Vector3(MathF.Cos(a0) * r0, 0, MathF.Sin(a0) * r0);
+                var p1 = Achse(y0) + new Vector3(MathF.Cos(a1) * r0, 0, MathF.Sin(a1) * r0);
+                b.Dreieck(p0, p1, spitze, N(0.6f, false), N(0.6f, false), N(1, false));
             }
         }
         return b.Fertig(o.Name);
-    }
-
-    /// <summary>Zweig-Karte: vom Punkt <paramref name="fuss"/> in Richtung <paramref name="winkel"/>, Laenge, Breite, Neigung (y je Laenge), Anfang ab Anteil.</summary>
-    private static void Karte(Bau b, Vector3 fuss, float winkel, float laenge, float breite, float neigung, float ab)
-    {
-        var d = new Vector3(MathF.Cos(winkel), 0, MathF.Sin(winkel));
-        var p = new Vector3(-d.Z, 0, d.X) * (breite / 2);
-        // zwei Abschnitte, aussen staerker geneigt (haengender Zweig)
-        Vector3 Punkt(float u) => fuss + (d * laenge * u) + new Vector3(0, laenge * ((neigung * u) - (0.35f * u * u * MathF.Abs(neigung + 0.2f))), 0);
-        var u0 = ab * 0.6f;
-        var stellen = new[] { u0, 0.55f, 1f };
-        for (var s = 0; s < 2; s++)
-        {
-            var ua = stellen[s];
-            var ub = stellen[s + 1];
-            // Rolle: die Karte ist laengs leicht gewoelbt (Mitte hoeher), sieht von der Seite nicht wie ein Strich aus
-            var a = Punkt(ua);
-            var c = Punkt(ub);
-            b.Viereck(a - p, c - p, c + p, a + p, Uv(ua, 0), Uv(ub, 0), Uv(ub, 1), Uv(ua, 1));
-        }
     }
 
     private static float Hash(int a, int b)
     {
         var h = (uint)((a * 73856093) ^ (b * 19349663)) * 2654435761u;
         return ((h >> 8) & 0xFFFF) / 65535f;
-    }
-
-    private static void Kegel(Bau b, Func<float, Vector3> achse, float von, float bis, Func<float, float> r, int seiten, int ringe)
-    {
-        for (var i = 0; i < ringe; i++)
-        {
-            var t0 = (float)i / ringe;
-            var t1 = (float)(i + 1) / ringe;
-            var y0 = von + ((bis - von) * t0);
-            var y1 = von + ((bis - von) * t1);
-            for (var s = 0; s < seiten; s++)
-            {
-                var a0 = s * MathF.Tau / seiten;
-                var a1 = (s + 1) * MathF.Tau / seiten;
-                Vector3 P(float a, float rr, float y) => achse(y) + new Vector3(MathF.Cos(a) * rr, 0, MathF.Sin(a) * rr);
-                if (i == ringe - 1)
-                {
-                    b.Dreieck(P(a0, r(t0), y0), P(a1, r(t0), y0), achse(y1), Flaeche, Flaeche, Flaeche);
-                }
-                else
-                {
-                    b.Viereck(P(a0, r(t0), y0), P(a1, r(t0), y0), P(a1, r(t1), y1), P(a0, r(t1), y1), Flaeche, Flaeche, Flaeche, Flaeche);
-                }
-            }
-        }
-    }
-
-    private static void Zylinder(Bau b, Vector3 fuss, float r0, float r1, float hoehe, int seiten, (byte, byte, byte) farbe)
-    {
-        var unten = fuss - new Vector3(0, 0.05f, 0);
-        for (var s = 0; s < seiten; s++)
-        {
-            var a0 = s * MathF.Tau / seiten;
-            var a1 = (s + 1) * MathF.Tau / seiten;
-            Vector3 P(float a, float r, float y) => unten + new Vector3(MathF.Cos(a) * r, y, MathF.Sin(a) * r);
-            b.Viereck(P(a0, r0, 0), P(a1, r0, 0), P(a1, r1, hoehe), P(a0, r1, hoehe), farbe, farbe, farbe, farbe);
-        }
     }
 }
