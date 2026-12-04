@@ -127,7 +127,7 @@ public sealed class GrafikBibliothek
         // ENTWURF P12-638/P12-642: Tannen ersetzt; mit Zusatz der Art am Namen ("gy-pine#12") die Art dieses Baums
         if (TannenEntwurf.ArtAmNamen(name) is > 0 and var art)
         {
-            return _modelle.GetValueOrDefault(Tannenmodelle.Zeichnen(TannenEntwurf.Grundname(name))) is { } o ? TannenEntwurf.Ersatz(o, art) : null;
+            return _modelle.GetValueOrDefault(Tannenmodelle.Zeichnen(TannenEntwurf.Grundname(name))) is { } o ? TannenEntwurf.Ersatz(o, art, TannenEntwurf.MehrAmNamen(name), TannenEntwurf.SchlankAmNamen(name), TannenEntwurf.WahlImShader(name)) : null;
         }
         return _modelle.GetValueOrDefault(name) is { } m && TannenEntwurf.Ersetzt(name) ? TannenEntwurf.Ersatz(m) : _modelle.GetValueOrDefault(name);
     }

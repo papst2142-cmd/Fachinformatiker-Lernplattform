@@ -25,6 +25,7 @@ public sealed partial class StadtFlaeche
     private int _instanzOrtSichtProj;
     private int _instanzOrtHell;
     private int _instanzOrtDurch;
+    private int[] _instanzTanneOrte = [];
     private int[] _instanzLichtOrte = [];
     private int[] _instanzDunstOrte = [];
     private IntPtr _glTeiler;
@@ -45,15 +46,32 @@ public sealed partial class StadtFlaeche
         in vec4 aLage2;
         in vec4 aLage3;
         uniform mat4 uSichtProj;
+        uniform float uTanneAn;
+        uniform float uTanneSaat;
+        uniform float uTanneB;
+        uniform float uTanneH;
+        uniform float uTanneFuss;
         out vec3 vFarbe;
         out vec3 vNormale;
         out vec3 vWelt;
         void main() {
             mat4 lage = mat4(aLage0, aLage1, aLage2, aLage3);
-            vWelt = (lage * vec4(aOrt, 1.0)).xyz;
+            vec3 ort = aOrt;
+            vec3 farbe = aFarbe;
+            // ENTWURF P12-642 Nachtrag: Tannen-Satz (W-Modell) waehlt je Baum nach der Lage Schnee und Form, gleich wie
+            // TannenEntwurf.LageHash (ganze Achtel, Bit 12 mehr Schnee, Bit 13 Hoehe wie heute); ein Netz fuer alle Baeume
+            if (uTanneAn > 0.5) {
+                ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
+                h = (h + uint(uTanneSaat + 0.5)) * 2654435761u;
+                float m = floor(farbe.g / 16.0);
+                if (((h >> 12u) & 1u) == 1u && m >= 45.0 && m <= 46.0) { farbe.g += 32.0; }
+                if (((h >> 13u) & 1u) == 1u) { ort = vec3(ort.x * uTanneB, uTanneFuss + (ort.y - uTanneFuss) * uTanneH, ort.z * uTanneB); }
+            }
+            vWelt = (lage * vec4(ort, 1.0)).xyz;
             gl_Position = uSichtProj * vec4(vWelt, 1.0);
             vNormale = (lage * vec4(aNormale, 0.0)).xyz;
-            vFarbe = aFarbe;
+            vFarbe = farbe;
         }
         """;
 
@@ -86,6 +104,7 @@ public sealed partial class StadtFlaeche
         _instanzOrtDurch = gl.GetUniformLocationString(_instanzProgramm, "uDurch");
         _instanzLichtOrte = [.. new[] { "uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
         _instanzDunstOrte = DunstOrte(gl, _instanzProgramm);
+        _instanzTanneOrte = [.. new[] { "uTanneAn", "uTanneSaat", "uTanneB", "uTanneH", "uTanneFuss" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
     }
 
     /// <summary>Saetze hochladen (alte vorher frei).</summary>
@@ -251,6 +270,13 @@ public sealed partial class StadtFlaeche
                     gl.Uniform1f(_instanzOrtDurch, 0f);
                     mitProgramm = true;
                 }
+                // ENTWURF P12-642 Nachtrag: Tannen-Satz mit Wahl je Baum (Fernform: nur Schnee, Groesse wie das Original)
+                var streck = TannenEntwurf.Streckung(s.Satz.Modell);
+                gl.Uniform1f(_instanzTanneOrte[0], streck is null ? 0f : 1f);
+                gl.Uniform1f(_instanzTanneOrte[1], TannenEntwurf.Saat);
+                gl.Uniform1f(_instanzTanneOrte[2], streck is { } sb && !fern ? sb.X : 1f);
+                gl.Uniform1f(_instanzTanneOrte[3], streck is { } sh && !fern ? sh.Y : 1f);
+                gl.Uniform1f(_instanzTanneOrte[4], streck?.Z ?? 0f);
                 netz.Binden(gl);
                 gl.BindBuffer(GL_ARRAY_BUFFER, puffer);
                 fixed (Matrix4x4* lagen = _instanzLagen)
