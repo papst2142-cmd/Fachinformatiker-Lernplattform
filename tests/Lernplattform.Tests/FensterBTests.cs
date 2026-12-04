@@ -198,7 +198,7 @@ public sealed class FensterBTests
 
     /// <summary>
     /// Chat-Fund P12-624 Punkt 7 (helle Striche am Amt, im Winter mit Schnee): ein Fenster, das eine Tuer zudeckt, bleibt nicht als
-    /// duenner Kasten vor der Wand stehen. Gegenprobe: bis A 1.50.0 stehen am Amt solche Kaesten (in Wandfarbe).
+    /// duenner Kasten vor der Wand stehen (er bleibt in den Teilen, wird aber nicht gezeichnet). Gegenprobe: bis A 1.50.0 stehen am Amt solche Kaesten (in Wandfarbe).
     /// </summary>
     [Fact]
     public void ZugedeckteFenster_KeinKastenVorDerWand_Gegenprobe()
@@ -213,11 +213,15 @@ public sealed class FensterBTests
                 var (dx, dy, dz) = (f.X2 - f.X1, f.Y2 - f.Y1, f.Z2 - f.Z1);
                 var duenn = MathF.Min(MathF.Abs(dx), MathF.Abs(dz)) is > 0.001f and < 0.035f;
                 // Kasten in der Wandfarbe des Hauses (erster Block)
-                n += duenn && MathF.Abs(dy) > 0.001f && f.Farbe == sz.Teile[haus.TeileVon].Farbe ? 1 : 0;
+                // gezeichnet wird ein Teil nur, wenn er nicht zugedeckt ist (StadtSzene.TeilHinzu)
+                n += duenn && MathF.Abs(dy) > 0.001f && f.Farbe == sz.Teile[haus.TeileVon].Farbe && !sz.ZugedeckteFenster.Contains(i) ? 1 : 0;
             }
             return n;
         }
-        Assert.Equal(0, Kaesten(Szene()));
+        var neu = Szene();
+        Assert.Equal(0, Kaesten(neu));
+        var amt = neu.Haeuser.Single(h => h.Id == "amt");
+        Assert.Contains(neu.ZugedeckteFenster, i => i >= amt.TeileVon && i < amt.TeileBis);
         StadtSzene.FensterAltFuerTests = true;
         try
         {

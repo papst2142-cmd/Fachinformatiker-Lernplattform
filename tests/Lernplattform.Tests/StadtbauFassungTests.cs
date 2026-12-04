@@ -239,6 +239,11 @@ public sealed class StadtbauFassungTests
         StadtSzene.TexturenAusFuerTests = true;
         // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
         StadtSzene.WegHochAltFuerTests = true;
+        // A 1.51.0 (P12-627): Wege mit Versatz und am Steg wie bisher (eigene Proben in WegeTuerenTests)
+        StadtTuerweg.VersatzAltFuerTests = true;
+        Fusswege.GezeichnetAltFuerTests = true;
+        // A 1.51.0 (P12-624 Punkt 7): zugedeckte Fenster gezeichnet wie bisher (Probe in FensterBTests)
+        StadtSzene.FensterAltFuerTests = true;
         // A 1.50.0 (Sollwert-Aenderung Nr. 36): die alten Tannen; was die reparierten aendern (nur das Paket-Netz, je Tanne
         // 334 Dreiecke weniger), prueft TannenReparaturTests.Szene_ZeichnetDieReparierteTanne_InJederJahreszeit
         Tannenmodelle.AltFuerTests = true;
@@ -251,6 +256,9 @@ public sealed class StadtbauFassungTests
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.TexturenAusFuerTests = false;
             StadtSzene.WegHochAltFuerTests = false;
+            StadtTuerweg.VersatzAltFuerTests = false;
+            Fusswege.GezeichnetAltFuerTests = false;
+            StadtSzene.FensterAltFuerTests = false;
             Tannenmodelle.AltFuerTests = false;
         }
     }

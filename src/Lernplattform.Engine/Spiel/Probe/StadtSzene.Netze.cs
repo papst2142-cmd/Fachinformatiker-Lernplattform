@@ -583,6 +583,10 @@ public sealed partial class StadtSzene
     /// </summary>
     private void TeilHinzu(Netz netz, int i)
     {
+        if (ZugedeckteFenster.Contains(i))
+        {
+            return;
+        }
         var von = netz.AnzahlEcken;
         var t = Teile[i];
         netz.Hinzu(t);

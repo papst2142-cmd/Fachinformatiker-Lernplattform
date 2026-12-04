@@ -446,9 +446,9 @@ public sealed partial class StadtSzene
                 // Kasten: die zwei Ecken decken quer, Hoehe und Tiefe ganz ab (Waende laufen in x oder z)
                 if (StadtTueren.AufTuerFlaeche(new(f.X1, f.Y1, f.Z1), new(f.X2, f.Y2, f.Z2), new(f.X1, f.Y1, f.Z1), mitte, aussen, hoehe, hinten))
                 {
-                    // A 1.51.0 (Chat-Fund P12-624 Punkt 7): das zugedeckte Fenster bleibt nicht als Kasten vor der Wand stehen (seine
-                    // Oberkante zeigte sich als heller Strich, im Winter mit Schnee); bis A 1.50.0 nur in Wandfarbe
-                    teile[nr] = FensterAlt.Value ? f with { Farbe = wandFarbe } : f with { Farbe = wandFarbe, X2 = f.X1, Y2 = f.Y1, Z2 = f.Z1 };
+                    // in Wandfarbe; seit A 1.51.0 (Chat-Fund P12-624 Punkt 7) wird es nicht mehr gezeichnet (ZugedeckteFenster): seine
+                    // Oberkante zeigte sich als heller Strich vor der Wand, im Winter mit Schnee
+                    teile[nr] = f with { Farbe = wandFarbe };
                 }
             }
             return new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten);
@@ -942,6 +942,7 @@ public sealed partial class StadtSzene
             LichtTeile = alleFenster.Where(f => teile[f.Teil].Farbe != Farben.Fenster && teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil)
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
+            ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,
             OrtBloecke = ortBloecke,

@@ -90,6 +90,13 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlySet<int> FensterTeile { get; private init; } = new HashSet<int>();
 
+    /// <summary>
+    /// A 1.51.0 (Chat-Fund P12-624 Punkt 7): Fenster-Kaesten, die eine Tuer zudeckt (in Wandfarbe). Sie bleiben in
+    /// <see cref="Teile"/> (Lage unveraendert), werden aber nicht gezeichnet: ihr Kasten stand vor der Wand und zeigte seine Oberkante
+    /// als hellen Strich (im Winter mit Schnee). Leer mit <c>FensterAltFuerTests</c> (Gegenprobe, Zeichnen wie bis A 1.50.0).
+    /// </summary>
+    public IReadOnlySet<int> ZugedeckteFenster { get; private init; } = new HashSet<int>();
+
     /// <summary>Phase 8 W11 (Nico P8-45): die 21 Strassenlaternen nach Nicos Skizze (<see cref="Nachtlicht.Plaetze"/>), einmal je Szene.</summary>
     public IReadOnlyList<Nachtlicht.Laterne> Laternen => _laternen ??= Nachtlicht.Plaetze(this);
 

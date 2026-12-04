@@ -14,6 +14,8 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _dach = StadtSzene.DachAltFuerTests;
     private readonly bool _umfaerben = Jahreszeitfarben.DachUmfaerbenAltFuerTests;
     private readonly bool _baum = Fernform.BaumAltFuerTests;
+    private readonly bool _versatz = StadtTuerweg.VersatzAltFuerTests;
+    private readonly bool _steg = Fusswege.GezeichnetAltFuerTests;
 
     public StandA150()
     {
@@ -21,6 +23,9 @@ internal sealed class StandA150 : IDisposable
         StadtSzene.DachAltFuerTests = true;
         Jahreszeitfarben.DachUmfaerbenAltFuerTests = true;
         Fernform.BaumAltFuerTests = true;
+        // A 1.51.0 (P12-627): Wege mit Versatz und am Steg wie bis A 1.50.0 (eigene Proben in WegeTuerenTests)
+        StadtTuerweg.VersatzAltFuerTests = true;
+        Fusswege.GezeichnetAltFuerTests = true;
     }
 
     public void Dispose()
@@ -29,5 +34,7 @@ internal sealed class StandA150 : IDisposable
         StadtSzene.DachAltFuerTests = _dach;
         Jahreszeitfarben.DachUmfaerbenAltFuerTests = _umfaerben;
         Fernform.BaumAltFuerTests = _baum;
+        StadtTuerweg.VersatzAltFuerTests = _versatz;
+        Fusswege.GezeichnetAltFuerTests = _steg;
     }
 }
