@@ -46,7 +46,50 @@ public static class TannenEntwurf
 
     /// <summary>Art aus dem Zusatz am Namen (0 = keiner).</summary>
     public static int ArtAmNamen(string name) =>
-        name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i && int.TryParse(name.AsSpan(i + 1), out var v) ? v : 0;
+        name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i && name.Length >= i + 3 && int.TryParse(name.AsSpan(i + 1, 2), out var v) ? v : 0;
+
+    /// <summary>
+    /// Zusatz am Namen (P12-642 mit Nachtrag "Alles auch abwechselnd"): "#" + Art, dann L/M (Schnee leicht/mehr) und V/H (Form
+    /// wie Vorbild / Hoehe wie heute), oder W (Schnee und Form waehlt der Shader je Baum nach der Lage, fuer grosse Gruppen mit
+    /// Instancing: gleiches Netz fuer alle, sonst zerfiele der Satz).
+    /// </summary>
+    public static string Zusatz(int art, bool mehr, bool schlank) =>
+        "#" + art.ToString(System.Globalization.CultureInfo.InvariantCulture) + (mehr ? "M" : "L") + (schlank ? "H" : "V");
+
+    private static string ZusatzAm(string name) => name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i ? name[(i + 1)..] : "";
+
+    /// <summary>Mehr Schnee laut Zusatz.</summary>
+    public static bool MehrAmNamen(string name) => ZusatzAm(name).Contains('M', StringComparison.Ordinal);
+
+    /// <summary>Hoehe wie heute (schlanker) laut Zusatz.</summary>
+    public static bool SchlankAmNamen(string name) => ZusatzAm(name).Contains('H', StringComparison.Ordinal);
+
+    /// <summary>Schnee und Form waehlt der Shader je Baum (Zusatz W).</summary>
+    public static bool WahlImShader(string name) => ZusatzAm(name).Contains('W', StringComparison.Ordinal);
+
+    /// <summary>
+    /// Wahl je Baum nach der Lage, gleich im Shader (<c>StadtFlaeche.Instanzen</c>, uTanneWahl/uTanneSaat): ganze Achtel der
+    /// Lage, Bit 12 = mehr Schnee, Bit 13 = Hoehe wie heute. Ganzzahlig, damit Rechner und Grafikkarte gleich rechnen.
+    /// </summary>
+    public static uint LageHash(float x, float z, uint saat)
+    {
+        var qx = (int)MathF.Floor((x * 8f) + 0.5f);
+        var qz = (int)MathF.Floor((z * 8f) + 0.5f);
+        var h = unchecked(((uint)qx * 73856093u) ^ ((uint)qz * 19349663u));
+        return unchecked((h + saat) * 2654435761u);
+    }
+
+    /// <summary>Saat der Wahl im Shader (fest aus der Lage der Baeume gesucht, <see cref="Verteilen"/>).</summary>
+    public static uint Saat { get; private set; }
+
+    /// <summary>Streckung (Breite, Hoehe, Fuss) eines W-Modells fuer "Hoehe wie heute"; null fuer alle anderen Modelle.</summary>
+    public static Vector3? Streckung(string modell)
+    {
+        lock (Vorrat)
+        {
+            return StreckungVon.TryGetValue(modell, out var s) ? s : null;
+        }
+    }
 
     private static bool IstTanneOhneZusatz(string name) =>
         name.StartsWith("gy-pine", StringComparison.Ordinal) || name.StartsWith("wd-tree_4_a", StringComparison.Ordinal)
@@ -59,6 +102,8 @@ public static class TannenEntwurf
     private static readonly HashSet<GrafikModell> Eigen = [];
     private static readonly Dictionary<GrafikModell, GrafikModell> Original = [];
     private static readonly Dictionary<GrafikModell, int> ArtVon = [];
+    private static readonly HashSet<GrafikModell> MehrVon = [];
+    private static readonly Dictionary<string, Vector3> StreckungVon = [];
 
     /// <summary>
     /// Mischung (P12-642 Punkt 2): jeder Tanne der Stadt fest eine der vier Arten zuteilen, als Zusatz am Namen ("#12").
@@ -87,7 +132,34 @@ public static class TannenEntwurf
         var gross = alle.GroupBy(x => Grundname(x.Liste[x.Nr].Name)).Where(g => g.Count() >= Instanzen.MindestLagen)
             .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
         int[] reihe = [11, 22, 12, 21];
-        var gesetzt = new List<(Vector2 Ort, int Art)>();
+        // Saat der Wahl im Shader: unter 256 festen Werten die, bei der in den grossen Gruppen die meisten naechsten Nachbarn
+        // in Schnee und Form verschieden sind (gleich viele beider Arten bevorzugt); fest aus der Lage, Spiel und Werkzeug gleich
+        var grossOrte = alle.Where(x => gross.Contains(Grundname(x.Liste[x.Nr].Name))).Select(x => x.Ort).ToList();
+        var besteSaat = 0u;
+        var besteGuete = int.MinValue;
+        for (var saat = 0u; saat < 256u && grossOrte.Count > 1; saat++)
+        {
+            var guete = 0;
+            var mehrZahl = 0;
+            var schlankZahl = 0;
+            foreach (var o in grossOrte)
+            {
+                var h = LageHash(o.X, o.Y, saat);
+                mehrZahl += (int)((h >> 12) & 1);
+                schlankZahl += (int)((h >> 13) & 1);
+                var n = grossOrte.Where(p => p != o).MinBy(p => Vector2.DistanceSquared(p, o));
+                var hn = LageHash(n.X, n.Y, saat);
+                guete += (int)((((h ^ hn) >> 12) & 1) + (((h ^ hn) >> 13) & 1));
+            }
+            guete -= Math.Abs((2 * mehrZahl) - grossOrte.Count) + Math.Abs((2 * schlankZahl) - grossOrte.Count);
+            if (guete > besteGuete)
+            {
+                besteGuete = guete;
+                besteSaat = saat;
+            }
+        }
+        Saat = besteSaat;
+        var gesetzt = new List<(Vector2 Ort, int Art, bool Mehr, bool Schlank)>();
         var frei = new List<(List<ModellStueck> Liste, int Nr, Vector2 Ort)>();
         foreach (var (liste, nr, ort) in alle)
         {
@@ -98,33 +170,37 @@ public static class TannenEntwurf
                 continue;
             }
             var fest = reihe[g % reihe.Length];
-            gesetzt.Add((ort, fest));
-            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + fest.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            var h = LageHash(ort.X, ort.Y, Saat);
+            gesetzt.Add((ort, fest, ((h >> 12) & 1) == 1, ((h >> 13) & 1) == 1));
+            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + fest.ToString(System.Globalization.CultureInfo.InvariantCulture) + "W" };
         }
         foreach (var (liste, nr, ort) in frei)
         {
-            var beste = Arten[0];
+            // Art, Schnee und Form je Baum: am wenigsten gleich mit den schon zugeteilten Nachbarn (Abstand bis 4, naeher
+            // zaehlt mehr; gleiche Art 1, gleicher Schnee und gleiche Form je 0,5)
+            (int Art, bool Mehr, bool Schlank) beste = (Arten[0], false, false);
             var besteWert = float.MaxValue;
-            for (var k = 0; k < Arten.Length; k++)
+            for (var k = 0; k < Arten.Length * 4; k++)
             {
+                var wahl = (Art: Arten[k / 4], Mehr: (k & 1) == 1, Schlank: (k & 2) == 2);
                 var wert = 0f;
-                foreach (var (o2, a2) in gesetzt)
+                foreach (var (o2, a2, m2, s2) in gesetzt)
                 {
                     var d = Vector2.Distance(ort, o2);
-                    if (d < 4f && a2 == Arten[k])
+                    if (d < 4f)
                     {
-                        wert += 4f - d;
+                        wert += (4f - d) * ((a2 == wahl.Art ? 1f : 0f) + (m2 == wahl.Mehr ? 0.5f : 0f) + (s2 == wahl.Schlank ? 0.5f : 0f));
                     }
                 }
-                wert += 0.01f * Hash((int)MathF.Round(ort.X * 100), ((int)MathF.Round(ort.Y * 100) * 4) + k);
+                wert += 0.01f * Hash((int)MathF.Round(ort.X * 100), ((int)MathF.Round(ort.Y * 100) * 16) + k);
                 if (wert < besteWert)
                 {
                     besteWert = wert;
-                    beste = Arten[k];
+                    beste = wahl;
                 }
             }
-            gesetzt.Add((ort, beste));
-            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + beste.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            gesetzt.Add((ort, beste.Art, beste.Mehr, beste.Schlank));
+            liste[nr] = liste[nr] with { Name = liste[nr].Name + Zusatz(beste.Art, beste.Mehr, beste.Schlank) };
         }
     }
 
@@ -132,18 +208,32 @@ public static class TannenEntwurf
     public static GrafikModell Ersatz(GrafikModell original) => Ersatz(original, Variante == Mischung ? Arten[0] : Variante);
 
     /// <summary>Ersatz in einer bestimmten Art (Mischung: je Baum fest zugeteilt, <see cref="Verteilen"/>).</summary>
-    public static GrafikModell Ersatz(GrafikModell original, int art)
+    public static GrafikModell Ersatz(GrafikModell original, int art) => Ersatz(original, art, false, false, false);
+
+    /// <summary>Ersatz mit Schnee (leicht/mehr) und Form (Vorbild/Hoehe wie heute); <paramref name="wahl"/> = W-Modell.</summary>
+    public static GrafikModell Ersatz(GrafikModell original, int art, bool mehr, bool schlank, bool wahl)
     {
+        var code = (art * 8) + (mehr ? 1 : 0) + (schlank ? 2 : 0) + (wahl ? 4 : 0);
         lock (Vorrat)
         {
-            if (!Vorrat.TryGetValue((original.Name, art), out var m))
+            if (!Vorrat.TryGetValue((original.Name, code), out var m))
             {
-                m = Bauen(original, art);
+                m = Bauen(original, art, schlank && !wahl, wahl ? "#W" : "");
                 if (m.Dreiecke > original.Dreiecke)
                 {
                     throw new InvalidOperationException($"Tannen-Entwurf {Name(art)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
                 }
-                Vorrat[(original.Name, art)] = m;
+                Vorrat[(original.Name, code)] = m;
+                if (mehr && !wahl)
+                {
+                    MehrVon.Add(m);
+                }
+                if (wahl)
+                {
+                    var schlankM = Bauen(original, art, true, "");
+                    var w = (m.Max.X - m.Min.X) > 1e-6f ? (schlankM.Max.X - schlankM.Min.X) / (m.Max.X - m.Min.X) : 1f;
+                    StreckungVon[m.Name] = new Vector3(w, (schlankM.Max.Y - schlankM.Min.Y) / (m.Max.Y - m.Min.Y), m.Min.Y);
+                }
                 Eigen.Add(m);
                 ArtVon[m] = art;
                 Original[m] = original;
@@ -184,11 +274,13 @@ public static class TannenEntwurf
             art[d] = (byte)(stamm ? 0 : 1);
         }
         int artM;
+        bool mehrM;
         lock (Vorrat)
         {
             artM = ArtVon.GetValueOrDefault(m, Variante);
+            mehrM = MehrVon.Contains(m);
         }
-        var marke = Texturen.Marke(Nadel + (artM % 10 == 3 ? 1 : 0) + (SchneeMehr ? 2 : 0)) + 0.5f;
+        var marke = Texturen.Marke(Nadel + (artM % 10 == 3 ? 1 : 0) + (SchneeMehr || mehrM ? 2 : 0)) + 0.5f;
         return (d, grund, oben, hoehe) => art[d] switch
         {
             1 => eigen ? new Vector3(grund.X, marke + (12f * Math.Clamp(((grund.Y * 255f) - 100f) / 100f, 0f, 1f)), grund.Z) : new Vector3(0.5f, marke + 7f, 0.5f),
@@ -226,7 +318,7 @@ public static class TannenEntwurf
         ((byte)Math.Clamp(MathF.Round((aussen.X * 0.5f + 0.5f) * 255), 0, 255), (byte)(100 + Math.Clamp(MathF.Round(u * 100), 0, 100)),
          (byte)Math.Clamp(MathF.Round((aussen.Y * 0.5f + 0.5f) * 255), 0, 255));
 
-    private static GrafikModell Bauen(GrafikModell o, int variante)
+    private static GrafikModell Bauen(GrafikModell o, int variante, bool schlank, string namenszusatz)
     {
         var art = variante % 10;
         var stamm = variante / 10 == 2;
@@ -243,8 +335,8 @@ public static class TannenEntwurf
         else
         {
             // Vorbild: Breite unten etwa 0,62 der Hoehe. Breite bis 15 % ueber das heutige Modell, sonst die Hoehe kuerzen
-            radius = MathF.Max(o.Max.X - o.Min.X, o.Max.Z - o.Min.Z) / 2 * 1.15f;
-            hoehe = MathF.Min(o.Max.Y - o.Min.Y, 2 * radius / 0.62f);
+            radius = MathF.Max(o.Max.X - o.Min.X, o.Max.Z - o.Min.Z) / 2 * (schlank ? 1f : 1.15f);
+            hoehe = schlank ? o.Max.Y - o.Min.Y : MathF.Min(o.Max.Y - o.Min.Y, 2 * radius / 0.62f);
         }
         var krumm = o.Name.Contains("crooked", StringComparison.Ordinal);
         var klein = budget < 100;
@@ -367,7 +459,7 @@ public static class TannenEntwurf
                 b.Dreieck(p0, p1, spitze, N(0.6f, Aussen(p0, y0)), N(0.6f, Aussen(p1, y0)), N(1, Vector2.Zero));
             }
         }
-        return b.Fertig(o.Name);
+        return b.Fertig(o.Name + namenszusatz);
     }
 
     private static float Hash(int a, int b)
