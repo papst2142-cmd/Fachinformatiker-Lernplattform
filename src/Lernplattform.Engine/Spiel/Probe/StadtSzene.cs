@@ -577,9 +577,9 @@ public sealed partial class StadtSzene
     private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art)
     {
         var heute = ModellFaerbungHeute(modell, lage, art);
-        // ENTWURF P12-638: Tannen nach Nicos Vorbild (gleiche Farbe fuer jede Tanne eines Modells, Instancing bleibt)
-        return TannenEntwurf.Variante > 0 && TannenEntwurf.IstTanne(modell.Name)
-            ? TannenEntwurf.Faerbung(modell, heute)
+        // A 1.51.0: Tannen nach Nicos Vorbild (gleiche Farbe fuer jede Tanne eines Ersatzmodells, Instancing bleibt)
+        return Tannenersatz.An && Tannenersatz.IstTanne(modell.Name)
+            ? Tannenersatz.Faerbung(modell, heute)
             : heute;
     }
 

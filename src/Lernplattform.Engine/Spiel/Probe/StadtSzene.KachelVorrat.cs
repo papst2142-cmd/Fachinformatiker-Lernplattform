@@ -330,7 +330,7 @@ public sealed partial class StadtSzene
         var ohneStueck = plan?.Stuecke ?? Instanzplan.Leer.Stuecke;
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (stueckeHaus[i] || ohneStueck.Contains(i) || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original)
+            if (stueckeHaus[i] || ohneStueck.Contains(i) || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ZeichenAn(i) is not { } original)
             {
                 continue;
             }
@@ -349,7 +349,7 @@ public sealed partial class StadtSzene
         foreach (var baum in GruenKlein?.Baeume ?? [])
         {
             nb++;
-            if (ohneBaum.Contains(nb) || Grafik?.Modell(baum.Name) is not { } modell)
+            if (ohneBaum.Contains(nb) || BaumZeichen(baum) is not { } modell)
             {
                 continue;
             }
@@ -416,7 +416,7 @@ public sealed partial class StadtSzene
         {
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m)
+                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m0 || Zeichenmodell(Stuecke[i].Name, m0, Stuecke[i].Lage) is not { } m)
                 {
                     continue;
                 }

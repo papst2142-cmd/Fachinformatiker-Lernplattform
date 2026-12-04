@@ -58,8 +58,8 @@ public sealed partial class StadtFlaeche
             mat4 lage = mat4(aLage0, aLage1, aLage2, aLage3);
             vec3 ort = aOrt;
             vec3 farbe = aFarbe;
-            // ENTWURF P12-642 Nachtrag: Tannen-Satz (W-Modell) waehlt je Baum nach der Lage Schnee und Form, gleich wie
-            // TannenEntwurf.LageHash (ganze Achtel, Bit 12 mehr Schnee, Bit 13 Hoehe wie heute); ein Netz fuer alle Baeume
+            // A 1.51.0 (P12-642 Nachtrag, P12-644): Tannen-Satz (W-Modell) waehlt je Baum nach der Lage Schnee und Form, gleich wie
+            // Tannenersatz.LageHash (ganze Achtel, Bit 12 mehr Schnee, Bit 13 Hoehe wie heute); ein Netz fuer alle Baeume
             if (uTanneAn > 0.5) {
                 ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
                 uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
@@ -270,10 +270,10 @@ public sealed partial class StadtFlaeche
                     gl.Uniform1f(_instanzOrtDurch, 0f);
                     mitProgramm = true;
                 }
-                // ENTWURF P12-642 Nachtrag: Tannen-Satz mit Wahl je Baum (Fernform: nur Schnee, Groesse wie das Original)
-                var streck = TannenEntwurf.Streckung(s.Satz.Modell);
+                // A 1.51.0 (P12-642 Nachtrag, P12-644): Tannen-Satz mit Wahl je Baum (Fernform: nur Schnee, Groesse wie das Original)
+                var streck = Tannenersatz.Streckung(s.Satz.Modell);
                 gl.Uniform1f(_instanzTanneOrte[0], streck is null ? 0f : 1f);
-                gl.Uniform1f(_instanzTanneOrte[1], TannenEntwurf.Saat);
+                gl.Uniform1f(_instanzTanneOrte[1], Tannenersatz.Saat);
                 gl.Uniform1f(_instanzTanneOrte[2], streck is { } sb && !fern ? sb.X : 1f);
                 gl.Uniform1f(_instanzTanneOrte[3], streck is { } sh && !fern ? sh.Y : 1f);
                 gl.Uniform1f(_instanzTanneOrte[4], streck?.Z ?? 0f);

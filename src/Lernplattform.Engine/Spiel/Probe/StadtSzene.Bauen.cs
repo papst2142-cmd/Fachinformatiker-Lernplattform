@@ -1071,14 +1071,12 @@ public sealed partial class StadtSzene
         // Engine-Welle A 1.4.0: das Laufraster entsteht neben der Grundlage weiter (die Eingaben stehen jetzt fest, keine wird
         // danach geaendert); wer Laufraster liest, wartet darauf (der Reihe nach: sofort hier wie bisher)
         var laufraster = LaufrasterSpaeter(breite, tiefe, hindernisse, wasser, gleise, strassen, zugangswege, orte, gehwege, teiche, stege, inseln, [.. zebras, .. furten], gelaende);
-        // ENTWURF P12-642: Mischung der Tannen-Arten, je Baum fest zugeteilt (nur mit Schalter LERNPLATTFORM_TANNEN=MIX)
-        if (TannenEntwurf.Variante == TannenEntwurf.Mischung)
-        {
-            TannenEntwurf.Verteilen(stuecke, gruen?.Baeume);
-        }
+        // A 1.51.0 (Weisungen P12-642/P12-644): Art, Schnee und Form jeder Tanne fest nach ihrem Platz zuteilen
+        var tannen = Tannenersatz.Verteilen(stuecke, gruen?.Baeume);
         return new StadtSzene(teile, streifen, stuecke, grafik, orte, string.Join(";", signatur), breite, tiefe, laufraster, haeuser)
         {
             _vorrat = vorrat,
+            TannenWahl = tannen,
             GehWege = zugangswege,
             Bruecken = bruecken,
             BrueckenKaesten = brueckenKaesten,

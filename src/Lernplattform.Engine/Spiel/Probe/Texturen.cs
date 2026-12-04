@@ -68,7 +68,7 @@ public static partial class Texturen
         new("acg_Snow002", "schnee", 2.0f, "ambientCG"),
         new("acg_Ice002", "eis", 8.0f, "ambientCG"),
         new("eigen_Wellen", "wasser", 4.0f, "eigenes Werk"),
-        // ENTWURF P12-638 (Tannen nach Nicos Vorbild): Nadelkleid (eigenes Werk, werkzeuge/texturen/nadeln.py)
+        // A 1.51.0 (Tannen nach Nicos Vorbild, P12-638 bis P12-644): Nadelkleid (eigenes Werk, werkzeuge/texturen/nadeln.py)
         new("eigen_Nadeln", "nadel", 1.2f, "eigenes Werk"),
     ];
 
@@ -107,6 +107,13 @@ public static partial class Texturen
     /// der Normal-Map <c>eigen_Wellen</c>, Spiegelung des Himmels und Tiefe; im Winter Eis (<see cref="Jahreszeitschichten.Eis"/>).
     /// </summary>
     public const int Wasser = 43;
+
+    /// <summary>
+    /// A 1.51.0 (Tannen nach Nicos Vorbild, Weisungen P12-638 bis P12-644): Marke der Nadeln einer Tanne (<see cref="Tannenersatz"/>),
+    /// +2 = mehr Schnee (bis <see cref="Tanne"/> + 3 fuer den Shader reserviert). Kein Bild, der Shader legt das Nadelkleid
+    /// <c>eigen_Nadeln</c> nach der Lage in der Welt auf und faerbt nach der Jahreszeit.
+    /// </summary>
+    public const int Tanne = 44;
 
     /// <summary>A 1.51.0: Schichten der Jahreszeiten fuer den Shader (Kennungen fest in <see cref="Alle"/>).</summary>
     public static class Jahreszeitschichten

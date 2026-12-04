@@ -3,73 +3,49 @@ using System.Numerics;
 namespace Lernplattform.Core.Spiel.Probe;
 
 /// <summary>
-/// ENTWURF (Weisung P12-638 mit Nachtrag), nur fuer die Bilder, nicht im Spiel: Tannen nach Nicos Vorbild (Korea-Tanne:
-/// dichter, breiter, geschlossener Kegel, weicher Umriss aus vielen kleinen Lagen, kurze gerade Spitze, sattes Mittelgruen).
-/// Ohne Schalter (<c>LERNPLATTFORM_TANNEN</c> leer) ist alles wie heute.
+/// A 1.51.0 (Weisungen P12-638 bis P12-644, Nico 04.12.2026: "A1 + A2 und B1 + B2 nehmen wir", "Alles auch abwechselnd",
+/// Verteilung P12-382 "a) Ja, so wie im Bild"): eigene Tannen nach Nicos Vorbild (Korea-Tanne: dichter, breiter, geschlossener
+/// Kegel aus vielen kleinen Lagen mit gezacktem Rand, kurze gerade Spitze, sattes Mittelgruen) statt der Nadelbaum-Modelle.
 /// <list type="bullet">
-/// <item>A1 bis A3: Zweige bis zum Boden, kein Stamm sichtbar. B1 bis B3: gleiche Krone, unten ein kurzes Stueck Stamm.</item>
-/// <item>1 "fein": viele flache Lagen (12 Zacken), kleine Bueschel. 2 "Bueschel": weniger Lagen mit 16 tiefen Zacken.
-/// 3 "Fransen": wie 1, dazu im Shader ein weicher Rand (Nadeln am Rand jeder Lage durchsichtig, kein Dreieck mehr).</item>
-/// <item>Jede Tanne hat hoechstens so viele Dreiecke wie das heutige Modell (Nico "Nie mehr!"): die Zahl der Lagen folgt aus
-/// den Dreiecken des Originals.</item>
+/// <item>Arten: A1 "fein" (viele flache Lagen, 12 Zacken) und A2 "Bueschel" (weniger Lagen, 16 tiefe Zacken), Zweige bis zum
+/// Boden; B1 und B2 gleich mit einem kurzen Stueck Stamm. Dazu je Baum Schnee leicht oder mehr und Form wie das Vorbild
+/// (breiter, niedriger) oder Hoehe wie heute (schlanker). Saeulenbaeume (tree_large, tree_small) bleiben schmale Saeulen.</item>
+/// <item>"Nie mehr!": jedes Ersatzmodell hat hoechstens so viele Dreiecke wie das Original (die Zahl der Lagen folgt daraus,
+/// mehr wirft einen Fehler); die Summe und jede Stufe pruefen Tests.</item>
+/// <item>Zuteilung fest nach dem Platz des Baums (<see cref="Verteilen"/>), Spiel und Werkzeug gleich, nie zufaellig.</item>
 /// </list>
-/// Farbe: Marke <see cref="Nadel"/> mit u (0 tief innen, 1 Spitze des Bueschels) im Rot und Fransen-Schalter im Blau; den Ton
-/// (sattes Mittelgruen, helle Spitzen, dunkle Tiefe) und die Jahreszeit macht der Shader. Gleiche Farbe fuer jede Tanne eines
-/// Modells, damit das gemeinsame Zeichnen (Instancing) bleibt (Fund P12-377: ein Ton je Baum trennte die Saetze, +4 300).
+/// Farbe: Marke <see cref="Nadel"/> (+2 mehr Schnee), im Gruen nach der Marke u (0 tief innen, 1 Spitze des Bueschels), Rot/Blau
+/// die Richtung nach aussen (glatte Normale im Shader); Ton, Nadel-Textur und Jahreszeit macht der Shader. Ohne Texturen (ohne
+/// Grafikchip) zeichnet er dieselben Farben ohne Nadelbild. Gleiche Farbe fuer jede Tanne eines Ersatzmodells (Instancing).
 /// </summary>
-public static class TannenEntwurf
+public static class Tannenersatz
 {
-    /// <summary>Marke Nadelflaeche (Textur nach der Lage in der Welt).</summary>
-    public const int Nadel = 44;
+    /// <summary>Marke Nadelflaeche (gleich <see cref="Texturen.Tanne"/>).</summary>
+    public const int Nadel = Texturen.Tanne;
 
-    /// <summary>0 = heute; 11..13 = A1..A3, 21..23 = B1..B3.</summary>
-    public static int Variante { get; set; } = Lesen(Environment.GetEnvironmentVariable("LERNPLATTFORM_TANNEN"));
-
-    /// <summary>Mischung der vier gewaehlten Arten in der Stadt (Weisung P12-642, Nico: A1, A2, B1, B2).</summary>
-    public const int Mischung = 99;
-
-    /// <summary>Die vier Arten der Mischung (Nico 04.12.2026 11:55 MEZ).</summary>
+    /// <summary>Die vier Arten (Nico 04.12.2026 11:55 MEZ): 11 = A1, 12 = A2, 21 = B1, 22 = B2.</summary>
     public static readonly int[] Arten = [11, 12, 21, 22];
 
-    /// <summary>"A1".."B3" -> 11..23, "MIX" -> <see cref="Mischung"/>, sonst 0.</summary>
-    public static int Lesen(string? wert) =>
-        wert == "MIX" ? Mischung : wert is { Length: 2 } v && (v[0] == 'A' || v[0] == 'B') && v[1] >= '1' && v[1] <= '3' ? ((v[0] == 'A' ? 10 : 20) + (v[1] - '0')) : 0;
+    /// <summary>Gegenprobe: Tannen wie bis A 1.50.0 (nur Tests und Vergleichsbilder, je Ablauf).</summary>
+    public static bool AusFuerTests { get => Aus.Value; set => Aus.Value = value; }
 
-    /// <summary>Name der Variante fuer Bilder und Meldung.</summary>
-    public static string Name(int variante) => variante == 0 ? "heute" : variante == Mischung ? "Mischung" : (variante / 10 == 1 ? "A" : "B") + (variante % 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private static readonly AsyncLocal<bool> Aus = new();
+
+    /// <summary>Werden Tannen ersetzt (immer, ausser in der Gegenprobe)?</summary>
+    public static bool An => !Aus.Value;
+
+    /// <summary>Name der Art fuer Bilder und Pruefungen ("A1", "B2").</summary>
+    public static string Name(int art) => (art / 10 == 1 ? "A" : "B") + (art % 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Nadelbaum-Modelle der Stadt 1 (Weisung P12-626 und P12-614).</summary>
     public static bool IstTanne(string name) => IstTanneOhneZusatz(Grundname(name));
 
-    /// <summary>Name ohne Zusatz der Art ("gy-pine#12" -> "gy-pine").</summary>
+    /// <summary>Name ohne Zusatz ("wd-tree_4_a#W", das gemeinsame Netz einer Art, -> "wd-tree_4_a").</summary>
     public static string Grundname(string name) => name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i ? name[..i] : name;
 
-    /// <summary>Art aus dem Zusatz am Namen (0 = keiner).</summary>
-    public static int ArtAmNamen(string name) =>
-        name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i && name.Length >= i + 3 && int.TryParse(name.AsSpan(i + 1, 2), out var v) ? v : 0;
-
     /// <summary>
-    /// Zusatz am Namen (P12-642 mit Nachtrag "Alles auch abwechselnd"): "#" + Art, dann L/M (Schnee leicht/mehr) und V/H (Form
-    /// wie Vorbild / Hoehe wie heute), oder W (Schnee und Form waehlt der Shader je Baum nach der Lage, fuer grosse Gruppen mit
-    /// Instancing: gleiches Netz fuer alle, sonst zerfiele der Satz).
-    /// </summary>
-    public static string Zusatz(int art, bool mehr, bool schlank) =>
-        "#" + art.ToString(System.Globalization.CultureInfo.InvariantCulture) + (mehr ? "M" : "L") + (schlank ? "H" : "V");
-
-    private static string ZusatzAm(string name) => name.IndexOf('#', StringComparison.Ordinal) is >= 0 and var i ? name[(i + 1)..] : "";
-
-    /// <summary>Mehr Schnee laut Zusatz.</summary>
-    public static bool MehrAmNamen(string name) => ZusatzAm(name).Contains('M', StringComparison.Ordinal);
-
-    /// <summary>Hoehe wie heute (schlanker) laut Zusatz.</summary>
-    public static bool SchlankAmNamen(string name) => ZusatzAm(name).Contains('H', StringComparison.Ordinal);
-
-    /// <summary>Schnee und Form waehlt der Shader je Baum (Zusatz W).</summary>
-    public static bool WahlImShader(string name) => ZusatzAm(name).Contains('W', StringComparison.Ordinal);
-
-    /// <summary>
-    /// Wahl je Baum nach der Lage, gleich im Shader (<c>StadtFlaeche.Instanzen</c>, uTanneWahl/uTanneSaat): ganze Achtel der
-    /// Lage, Bit 12 = mehr Schnee, Bit 13 = Hoehe wie heute. Ganzzahlig, damit Rechner und Grafikkarte gleich rechnen.
+    /// Wahl je Baum nach der Lage, gleich im Shader (<c>StadtFlaeche.Instanzen</c>, uTanne*): ganze Achtel der Lage, Bit 12 =
+    /// mehr Schnee, Bit 13 = Hoehe wie heute. Ganzzahlig, damit Rechner und Grafikkarte gleich rechnen.
     /// </summary>
     public static uint LageHash(float x, float z, uint saat)
     {
@@ -79,10 +55,23 @@ public static class TannenEntwurf
         return unchecked((h + saat) * 2654435761u);
     }
 
-    /// <summary>Saat der Wahl im Shader (fest aus der Lage der Baeume gesucht, <see cref="Verteilen"/>).</summary>
-    public static uint Saat { get; private set; }
+    /// <summary>
+    /// Feste Saat von <see cref="LageHash"/>: unter 0..255 die, bei der in Stadt 1 die meisten naechsten Nachbarn der grossen
+    /// Gruppen in Schnee und Form verschieden sind (gesucht fuer Meldung P12-382, von Nico so freigegeben, P12-644).
+    /// </summary>
+    public const uint Saat = 45;
 
-    /// <summary>Streckung (Breite, Hoehe, Fuss) eines W-Modells fuer "Hoehe wie heute"; null fuer alle anderen Modelle.</summary>
+    /// <summary>Mehr Schnee (Bit 12) und Hoehe wie heute (Bit 13) nach der Lage.</summary>
+    public static (bool Mehr, bool Schlank) NachLage(float x, float z)
+    {
+        var h = LageHash(x, z, Saat);
+        return (((h >> 12) & 1) == 1, ((h >> 13) & 1) == 1);
+    }
+
+    /// <summary>
+    /// Streckung (Breite, Hoehe, Fuss) des gemeinsamen Netzes einer Art fuer "Hoehe wie heute" (<see cref="FuerSatz"/>); null
+    /// fuer alle anderen Modelle (die Grafikkarte waehlt dann nichts).
+    /// </summary>
     public static Vector3? Streckung(string modell)
     {
         lock (Vorrat)
@@ -95,31 +84,32 @@ public static class TannenEntwurf
         name.StartsWith("gy-pine", StringComparison.Ordinal) || name.StartsWith("wd-tree_4_a", StringComparison.Ordinal)
         || name == "tree_large" || name == "tree_small";
 
-    /// <summary>Wird das Modell im Entwurf ersetzt?</summary>
-    public static bool Ersetzt(string name) => Variante > 0 && IstTanne(name);
-
     private static readonly Dictionary<(string, int), GrafikModell> Vorrat = [];
     private static readonly HashSet<GrafikModell> Eigen = [];
     private static readonly Dictionary<GrafikModell, GrafikModell> Original = [];
     private static readonly Dictionary<GrafikModell, int> ArtVon = [];
     private static readonly HashSet<GrafikModell> MehrVon = [];
+    private static readonly HashSet<GrafikModell> SchlankVon = [];
     private static readonly Dictionary<string, Vector3> StreckungVon = [];
 
     /// <summary>
-    /// Mischung (P12-642 Punkt 2): jeder Tanne der Stadt fest eine der vier Arten zuteilen, als Zusatz am Namen ("#12").
-    /// Fest nach der Lage (gleicher Baum = immer gleiche Art, Spiel und Werkzeug gleich, nie zufaellig je Start): der Reihe nach
-    /// (nach x, dann z) bekommt jeder Baum die Art, die unter seinen schon zugeteilten Nachbarn (Abstand bis 4) am seltensten und
-    /// am weitesten weg ist; bei Gleichstand entscheidet ein fester Wert aus der Lage. Grosse Gruppen gleicher Modelle (Instancing)
-    /// behalten eine gemeinsame Art.
+    /// Feste Wahl jeder Tanne der Stadt (P12-642 Punkt 2 mit Nachtrag, freigegeben P12-644), nach ihrem Platz: der Reihe nach
+    /// (nach x, dann z) bekommt jeder Baum Art, Schnee und Form, die mit seinen schon zugeteilten Nachbarn (Abstand bis 4, naeher
+    /// zaehlt mehr) am wenigsten uebereinstimmen; bei Gleichstand entscheidet ein fester Wert aus der Lage. Grosse Gruppen gleicher
+    /// Modelle (ab <see cref="Instanzen.MindestLagen"/>) behalten eine Art (sonst zerfiele ihr gemeinsames Zeichnen, Messung P12-642:
+    /// +3 750 Dreiecke), Schnee und Form dort nach <see cref="NachLage"/>. Gleiche Stadt = gleiche Wahl, Spiel und Werkzeug gleich.
+    /// Die Namen der Stuecke bleiben (Pruefungen, Laternen, Licht und Tueren sehen die heutigen Modelle); nur das Zeichnen nimmt
+    /// den Ersatz (<see cref="StadtSzene.Zeichenmodell"/>).
     /// </summary>
-    public static void Verteilen(List<ModellStueck> stuecke, List<ModellStueck>? baeume)
+    public static Dictionary<Vector2, Wahl> Verteilen(IReadOnlyList<ModellStueck> stuecke, IReadOnlyList<ModellStueck>? baeume)
     {
-        var alle = new List<(List<ModellStueck> Liste, int Nr, Vector2 Ort)>();
-        foreach (var liste in new[] { stuecke, baeume })
+        var ergebnis = new Dictionary<Vector2, Wahl>();
+        var alle = new List<(IReadOnlyList<ModellStueck> Liste, int Nr, Vector2 Ort)>();
+        foreach (var liste in new IReadOnlyList<ModellStueck>?[] { stuecke, baeume })
         {
             for (var i = 0; liste is not null && i < liste.Count; i++)
             {
-                if (IstTanne(liste[i].Name) && ArtAmNamen(liste[i].Name) == 0)
+                if (IstTanne(liste[i].Name))
                 {
                     alle.Add((liste, i, new Vector2(liste[i].Lage.M41, liste[i].Lage.M43)));
                 }
@@ -132,35 +122,8 @@ public static class TannenEntwurf
         var gross = alle.GroupBy(x => Grundname(x.Liste[x.Nr].Name)).Where(g => g.Count() >= Instanzen.MindestLagen)
             .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
         int[] reihe = [11, 22, 12, 21];
-        // Saat der Wahl im Shader: unter 256 festen Werten die, bei der in den grossen Gruppen die meisten naechsten Nachbarn
-        // in Schnee und Form verschieden sind (gleich viele beider Arten bevorzugt); fest aus der Lage, Spiel und Werkzeug gleich
-        var grossOrte = alle.Where(x => gross.Contains(Grundname(x.Liste[x.Nr].Name))).Select(x => x.Ort).ToList();
-        var besteSaat = 0u;
-        var besteGuete = int.MinValue;
-        for (var saat = 0u; saat < 256u && grossOrte.Count > 1; saat++)
-        {
-            var guete = 0;
-            var mehrZahl = 0;
-            var schlankZahl = 0;
-            foreach (var o in grossOrte)
-            {
-                var h = LageHash(o.X, o.Y, saat);
-                mehrZahl += (int)((h >> 12) & 1);
-                schlankZahl += (int)((h >> 13) & 1);
-                var n = grossOrte.Where(p => p != o).MinBy(p => Vector2.DistanceSquared(p, o));
-                var hn = LageHash(n.X, n.Y, saat);
-                guete += (int)((((h ^ hn) >> 12) & 1) + (((h ^ hn) >> 13) & 1));
-            }
-            guete -= Math.Abs((2 * mehrZahl) - grossOrte.Count) + Math.Abs((2 * schlankZahl) - grossOrte.Count);
-            if (guete > besteGuete)
-            {
-                besteGuete = guete;
-                besteSaat = saat;
-            }
-        }
-        Saat = besteSaat;
         var gesetzt = new List<(Vector2 Ort, int Art, bool Mehr, bool Schlank)>();
-        var frei = new List<(List<ModellStueck> Liste, int Nr, Vector2 Ort)>();
+        var frei = new List<(IReadOnlyList<ModellStueck> Liste, int Nr, Vector2 Ort)>();
         foreach (var (liste, nr, ort) in alle)
         {
             var g = gross.IndexOf(Grundname(liste[nr].Name));
@@ -169,10 +132,11 @@ public static class TannenEntwurf
                 frei.Add((liste, nr, ort));
                 continue;
             }
+            // grosse Gruppe: eine Art, Schnee und Form nach der Lage (wie die Grafikkarte im gemeinsamen Netz)
             var fest = reihe[g % reihe.Length];
-            var h = LageHash(ort.X, ort.Y, Saat);
-            gesetzt.Add((ort, fest, ((h >> 12) & 1) == 1, ((h >> 13) & 1) == 1));
-            liste[nr] = liste[nr] with { Name = liste[nr].Name + "#" + fest.ToString(System.Globalization.CultureInfo.InvariantCulture) + "W" };
+            var (mehr, schlank) = NachLage(ort.X, ort.Y);
+            gesetzt.Add((ort, fest, mehr, schlank));
+            ergebnis[ort] = new Wahl(fest, mehr, schlank);
         }
         foreach (var (liste, nr, ort) in frei)
         {
@@ -200,12 +164,23 @@ public static class TannenEntwurf
                 }
             }
             gesetzt.Add((ort, beste.Art, beste.Mehr, beste.Schlank));
-            liste[nr] = liste[nr] with { Name = liste[nr].Name + Zusatz(beste.Art, beste.Mehr, beste.Schlank) };
+            ergebnis[ort] = new Wahl(beste.Art, beste.Mehr, beste.Schlank);
         }
+        return ergebnis;
     }
 
-    /// <summary>Ersatz fuer <paramref name="original"/> in der Variante (gleiche Grenzen wie das Original, damit Lage und Groesse bleiben).</summary>
-    public static GrafikModell Ersatz(GrafikModell original) => Ersatz(original, Variante == Mischung ? Arten[0] : Variante);
+    /// <summary>Feste Wahl einer Tanne: Art (11, 12, 21, 22), mehr Schnee, Hoehe wie heute.</summary>
+    public readonly record struct Wahl(int Art, bool Mehr, bool Schlank)
+    {
+        /// <summary>Kurzform fuer Bilder und Pruefungen ("A1 L V").</summary>
+        public override string ToString() => Name(Art) + (Mehr ? " M" : " L") + (Schlank ? " H" : " V");
+    }
+
+    /// <summary>Schluessel einer Tanne in der Wahl: ihr Platz (x, z).</summary>
+    public static Vector2 Platz(System.Numerics.Matrix4x4 lage) => new(lage.M41, lage.M43);
+
+    /// <summary>Ersatz fuer <paramref name="original"/> ohne Zuteilung (Baum ausserhalb einer Stadt): A1, leichter Schnee, Form wie Vorbild.</summary>
+    public static GrafikModell Ersatz(GrafikModell original) => Ersatz(original, Arten[0]);
 
     /// <summary>Ersatz in einer bestimmten Art (Mischung: je Baum fest zugeteilt, <see cref="Verteilen"/>).</summary>
     public static GrafikModell Ersatz(GrafikModell original, int art) => Ersatz(original, art, false, false, false);
@@ -221,12 +196,16 @@ public static class TannenEntwurf
                 m = Bauen(original, art, schlank && !wahl, wahl ? "#W" : "");
                 if (m.Dreiecke > original.Dreiecke)
                 {
-                    throw new InvalidOperationException($"Tannen-Entwurf {Name(art)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
+                    throw new InvalidOperationException($"Tannenersatz {Name(art)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
                 }
                 Vorrat[(original.Name, code)] = m;
                 if (mehr && !wahl)
                 {
                     MehrVon.Add(m);
+                }
+                if (schlank && !wahl)
+                {
+                    SchlankVon.Add(m);
                 }
                 if (wahl)
                 {
@@ -242,6 +221,28 @@ public static class TannenEntwurf
         }
     }
 
+    /// <summary>
+    /// Netz fuer das gemeinsame Zeichnen (Instancing) eines Baums an <paramref name="lage"/>: entspricht Schnee und Form seines
+    /// Modells der Wahl nach der Lage (<see cref="NachLage"/>, so bei den grossen Gruppen), das gemeinsame Netz seiner Art
+    /// (Form wie Vorbild, leichter Schnee; Schnee und Form waehlt die Grafikkarte); sonst das Modell selbst.
+    /// </summary>
+    public static GrafikModell FuerSatz(GrafikModell m, System.Numerics.Matrix4x4 lage)
+    {
+        GrafikModell? original;
+        int art;
+        bool mehr, schlank;
+        lock (Vorrat)
+        {
+            if (!Original.TryGetValue(m, out original) || !ArtVon.TryGetValue(m, out art) || StreckungVon.ContainsKey(m.Name))
+            {
+                return m;
+            }
+            mehr = MehrVon.Contains(m);
+            schlank = SchlankVon.Contains(m);
+        }
+        return NachLage(lage.M41, lage.M43) == (mehr, schlank) ? Ersatz(original, art, false, false, true) : m;
+    }
+
     /// <summary>Fernform-Quelle: fuer ein Ersatzmodell das Original (gleiche Grenzen, Fernform wie heute), sonst das Modell selbst.</summary>
     public static GrafikModell FuerFernform(GrafikModell m)
     {
@@ -251,11 +252,8 @@ public static class TannenEntwurf
         }
     }
 
-    /// <summary>Winter: mehr Schnee (Baum ueberwiegend weiss) statt leicht (Weisung P12-641 Punkt 3, zwei Stufen).</summary>
-    public static bool SchneeMehr { get; set; } = Environment.GetEnvironmentVariable("LERNPLATTFORM_TANNEN_SCHNEE") == "mehr";
-
     /// <summary>
-    /// Faerbung einer Tanne (alle Jahreszeiten). Nadeln: Marke <see cref="Nadel"/> (+1 Fransen, +2 mehr Schnee), im Gruen nach
+    /// Faerbung einer Tanne (alle Jahreszeiten). Nadeln: Marke <see cref="Nadel"/> (+2 mehr Schnee), im Gruen nach
     /// der Marke 0,5 + 12 u (u = 0 tief innen .. 1 Spitze des Bueschels), Rot/Blau = Richtung vom Stamm nach aussen (cos/sin,
     /// fuer eine glatte Normale im Shader). Stamm: seine Farbe. Nie je Baum verschieden (Instancing).
     /// </summary>
@@ -273,14 +271,12 @@ public static class TannenEntwurf
             var stamm = eigen ? f[1] < 100 : m.Name.StartsWith("gy-pine", StringComparison.Ordinal) ? f[0] == 234 && f[1] == 145 : f[1] <= f[0];
             art[d] = (byte)(stamm ? 0 : 1);
         }
-        int artM;
         bool mehrM;
         lock (Vorrat)
         {
-            artM = ArtVon.GetValueOrDefault(m, Variante);
             mehrM = MehrVon.Contains(m);
         }
-        var marke = Texturen.Marke(Nadel + (artM % 10 == 3 ? 1 : 0) + (SchneeMehr || mehrM ? 2 : 0)) + 0.5f;
+        var marke = Texturen.Marke(Nadel + (mehrM ? 2 : 0)) + 0.5f;
         return (d, grund, oben, hoehe) => art[d] switch
         {
             1 => eigen ? new Vector3(grund.X, marke + (12f * Math.Clamp(((grund.Y * 255f) - 100f) / 100f, 0f, 1f)), grund.Z) : new Vector3(0.5f, marke + 7f, 0.5f),

@@ -16,7 +16,7 @@ public sealed partial class StadtSzene
     /// die Fernform nur fuer die Fest-Deko (<paramref name="fest"/>, seit D1) und das Original fuer alles andere.
     /// </summary>
     private static GrafikModell FernStueck(GrafikModell original, bool fest) =>
-        Fernform.IstBaum(original.Name) ? Fernform.BaumVon(TannenEntwurf.FuerFernform(original), fest) : fest ? Fernform.Von(original) : original;
+        Fernform.IstBaum(original.Name) ? Fernform.BaumVon(Tannenersatz.FuerFernform(original), fest) : fest ? Fernform.Von(original) : original;
 
     private Netz NetzBauenRoh(bool fern, Instanzplan? plan, Auswahl? auswahl)
     {
@@ -69,11 +69,11 @@ public sealed partial class StadtSzene
             netz.UnterseiteBis = Unterseiten;
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ZeichenAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
                 {
                     var von = netz.AnzahlEcken;
                     var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
-                    netz.Hinzu(modell, Stuecke[i].Lage, i < FestStueckeVon ? (TannenEntwurf.Variante > 0 && TannenEntwurf.IstTanne(modell.Name) ? ModellFaerbung(modell, Stuecke[i].Lage, Faerbeart.Stadt) : null) : FestLicht(modell));
+                    netz.Hinzu(modell, Stuecke[i].Lage, i < FestStueckeVon ? (Tannenersatz.An && Tannenersatz.IstTanne(modell.Name) ? ModellFaerbung(modell, Stuecke[i].Lage, Faerbeart.Stadt) : null) : FestLicht(modell));
                     if (Katalogstueck.IstEffekt(modell.Name))
                     {
                         // Phase 13 Welle 4a: ein Effekt leuchtet nachts wie die Laternen
@@ -85,10 +85,10 @@ public sealed partial class StadtSzene
             foreach (var baum in GruenKlein?.Baeume ?? [])
             {
                 nb++;
-                if (!ohneBaum.Contains(nb) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
+                if (!ohneBaum.Contains(nb) && BaumZeichen(baum) is { } modell && Nimmt(auswahl, baum.Lage, modell))
                 {
                     var form0 = fern ? FernStueck(modell, false) : modell;
-                    netz.Hinzu(form0, baum.Lage, TannenEntwurf.Variante > 0 && TannenEntwurf.IstTanne(form0.Name) ? ModellFaerbung(form0, baum.Lage, Faerbeart.Stadt) : null);
+                    netz.Hinzu(form0, baum.Lage, Tannenersatz.An && Tannenersatz.IstTanne(form0.Name) ? ModellFaerbung(form0, baum.Lage, Faerbeart.Stadt) : null);
                 }
             }
             return netz;
@@ -138,7 +138,7 @@ public sealed partial class StadtSzene
         gefaerbt.UnterseiteBis = Unterseiten;
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ZeichenAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
             {
                 var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
                 if (Katalogstueck.IstEffekt(modell.Name))
@@ -156,7 +156,7 @@ public sealed partial class StadtSzene
         foreach (var baum in GruenKlein?.Baeume ?? [])
         {
             nbf++;
-            if (!ohneBaum.Contains(nbf) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
+            if (!ohneBaum.Contains(nbf) && BaumZeichen(baum) is { } modell && Nimmt(auswahl, baum.Lage, modell))
             {
                 // A 1.51.0 Baeume B: im Fernbild die grobe Fernform (nah der heutige Baum)
                 var form = fern ? FernStueck(modell, false) : modell;
@@ -256,13 +256,15 @@ public sealed partial class StadtSzene
             if (nr < Stuecke.Count)
             {
                 var i = nr;
-                if (stueckeHaus[i] || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original || Katalogstueck.IstEffekt(original.Name)
+                if (stueckeHaus[i] || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ZeichenAn(i) is not { } original0 || Katalogstueck.IstEffekt(original0.Name)
                     || !Instanzen.Geeignet(Stuecke[i].Lage))
                 {
                     return;
                 }
                 var lage = Stuecke[i].Lage;
-                var fernModell = Fernform.IstBaum(original.Name) ? Fernform.BaumVon(TannenEntwurf.FuerFernform(original), true) : Fernform.Von(original);
+                // A 1.51.0: Tannen der grossen Gruppen im gemeinsamen Netz ihrer Art (Schnee und Form waehlt die Grafikkarte)
+                var original = Tannenersatz.FuerSatz(original0, lage);
+                var fernModell = Fernform.IstBaum(original.Name) ? Fernform.BaumVon(Tannenersatz.FuerFernform(original), true) : Fernform.Von(original);
                 var nah = Lokal(original, lage, i < FestStueckeVon ? ModellFaerbung(original, lage, Faerbeart.Stadt) : FestLicht(original), Unterseiten);
                 var fern = Lokal(fernModell, lage, i < FestStueckeVon ? ModellFaerbung(fernModell, lage, Faerbeart.Stadt) : FestLicht(fernModell), Unterseiten);
                 if (nah.AnzahlEcken > 0)
@@ -274,11 +276,12 @@ public sealed partial class StadtSzene
             {
                 var b = nr - Stuecke.Count;
                 var baum = baeume[b];
-                if (Grafik.Modell(baum.Name) is not { } modell || !Instanzen.Geeignet(baum.Lage))
+                if (BaumZeichen(baum) is not { } modell0 || !Instanzen.Geeignet(baum.Lage))
                 {
                     return;
                 }
-                var fernModell = Fernform.IstBaum(modell.Name) ? Fernform.BaumVon(TannenEntwurf.FuerFernform(modell), true) : Fernform.Von(modell);
+                var modell = Tannenersatz.FuerSatz(modell0, baum.Lage);
+                var fernModell = Fernform.IstBaum(modell.Name) ? Fernform.BaumVon(Tannenersatz.FuerFernform(modell), true) : Fernform.Von(modell);
                 var nah = Lokal(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt), Unterseiten);
                 var fern = Lokal(fernModell, baum.Lage, ModellFaerbung(fernModell, baum.Lage, Faerbeart.Stadt), Unterseiten);
                 if (nah.AnzahlEcken > 0)
@@ -700,7 +703,7 @@ public sealed partial class StadtSzene
         }
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m || !Nimmt(auswahl, Stuecke[i].Lage, m))
+            if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m0 || Zeichenmodell(Stuecke[i].Name, m0, Stuecke[i].Lage) is not { } m || !Nimmt(auswahl, Stuecke[i].Lage, m))
             {
                 continue;
             }
@@ -708,7 +711,7 @@ public sealed partial class StadtSzene
             var faerbung = i < FestStueckeVon ? ModellFaerbung(m, lage, Faerbeart.Stadt) : null;
             if (fern)
             {
-                var mf = TannenEntwurf.FuerFernform(m);
+                var mf = Tannenersatz.FuerFernform(m);
                 FernKaesten(netz, mf, lage, i < FestStueckeVon ? ModellFaerbungHeute(mf, lage, Faerbeart.Stadt) : null);
             }
             else

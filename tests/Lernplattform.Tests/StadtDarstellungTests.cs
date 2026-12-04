@@ -556,9 +556,19 @@ public sealed class StadtDarstellungTests
         var szene = Szene(Festzeit.Halloween, Jahreszeit.Herbst);
         var tannen = szene.Stuecke.Where(s => s.Name.StartsWith("gy-pine", StringComparison.Ordinal)).ToList();
         Assert.NotEmpty(tannen);
-        // im Herbst die Herbstform (beim Netzbau gewaehlt), die es im Paket gibt
-        Assert.All(tannen, s => Assert.NotNull(Grafik.Modell(StadtSzene.TanneIn(s.Name, Jahreszeit.Herbst))));
-        Assert.All(tannen, s => Assert.StartsWith("gy-pine-fall", StadtSzene.TanneIn(s.Name, Jahreszeit.Herbst)));
+        // seit A 1.51.0 (Weisung P12-644) bleiben die eigenen Tannen im Herbst gruen; die Herbstform nur in der Gegenprobe
+        Assert.All(tannen, s => Assert.Equal(s.Name, StadtSzene.TanneIn(s.Name, Jahreszeit.Herbst)));
+        Tannenersatz.AusFuerTests = true;
+        try
+        {
+            // Gegenprobe wie bis A 1.50.0: im Herbst die Herbstform (beim Netzbau gewaehlt), die es im Paket gibt
+            Assert.All(tannen, s => Assert.NotNull(Grafik.Modell(StadtSzene.TanneIn(s.Name, Jahreszeit.Herbst))));
+            Assert.All(tannen, s => Assert.StartsWith("gy-pine-fall", StadtSzene.TanneIn(s.Name, Jahreszeit.Herbst)));
+        }
+        finally
+        {
+            Tannenersatz.AusFuerTests = false;
+        }
         Assert.All(tannen, s => Assert.Equal(s.Name, StadtSzene.TanneIn(s.Name, Jahreszeit.Sommer)));
         foreach (var s in tannen)
         {

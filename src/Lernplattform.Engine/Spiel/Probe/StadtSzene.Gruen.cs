@@ -81,6 +81,27 @@ public sealed partial class StadtSzene
     /// <summary>Phase 8 W7: Kleingruen (Buesche, Graeser, Steine, Beete; eigenes Netz), null ohne Grafik.</summary>
     public Gruen.Ergebnis? GruenKlein { get; private init; }
 
+    /// <summary>A 1.51.0: feste Wahl jeder Tanne nach ihrem Platz (<see cref="Tannenersatz.Verteilen"/>).</summary>
+    public IReadOnlyDictionary<System.Numerics.Vector2, Tannenersatz.Wahl> TannenWahl { get; private init; } = new Dictionary<System.Numerics.Vector2, Tannenersatz.Wahl>();
+
+    /// <summary>
+    /// A 1.51.0 (Weisungen P12-638 bis P12-644): Modell, das fuer das Stueck <paramref name="name"/> an <paramref name="lage"/>
+    /// gezeichnet wird. Tannen: der Ersatz nach ihrer festen Wahl, gebaut aus dem heute gezeichneten Modell (gleiche Grenzen,
+    /// hoechstens so viele Dreiecke); alles andere bleibt <paramref name="heute"/>. Nur zum Zeichnen: Pruefungen, Laternen, Licht
+    /// und Tueren sehen weiter die heutigen Modelle.
+    /// </summary>
+    public GrafikModell? ZeichenAn(int i) => ModellAn(i) is { } m ? Zeichenmodell(Stuecke[i].Name, m, Stuecke[i].Lage) : null;
+
+    /// <summary>Wie <see cref="Zeichenmodell"/> fuer einen Baum des Gruens.</summary>
+    public GrafikModell? BaumZeichen(ModellStueck baum) => Grafik?.Modell(baum.Name) is { } m ? Zeichenmodell(baum.Name, m, baum.Lage) : null;
+
+    /// <summary>Wie <see cref="Zeichenmodell"/> fuer das Stueck Nummer <paramref name="i"/> (null ohne Modell).</summary>
+    public GrafikModell Zeichenmodell(string name, GrafikModell heute, System.Numerics.Matrix4x4 lage) =>
+        Tannenersatz.An && Tannenersatz.IstTanne(name) && TannenWahl.TryGetValue(Tannenersatz.Platz(lage), out var w)
+        && Grafik?.Modell(Tannenmodelle.Zeichnen(Tannenersatz.Grundname(name))) is { } original
+            ? Tannenersatz.Ersatz(original, w.Art, w.Mehr, w.Schlank, false)
+            : heute;
+
     /// <summary>Phase 8 W10 (Nico 3b): Nummern der eigenen Fenster in <see cref="Teile"/>, die nachts leuchten.</summary>
     public IReadOnlySet<int> LichtTeile { get; private init; } = new HashSet<int>();
 
@@ -237,9 +258,10 @@ public sealed partial class StadtSzene
         ((((int)MathF.Round((x * 5) + (z * 11)) % 3) + 3) % 3) != 0 ? null
         : ((int)MathF.Round((x * 3) + (z * 7)) & 1) == 1 ? "gy-pine-crooked" : "gy-pine";
 
-    /// <summary>Phase 8 W11: Name der Tanne in der Jahreszeit (im Herbst das orange Modell).</summary>
+    /// <summary>Phase 8 W11: Name der Tanne in der Jahreszeit (im Herbst das orange Modell; seit A 1.51.0 nur in der Gegenprobe
+    /// <see cref="Tannenersatz.AusFuerTests"/>: die eigenen Tannen bleiben im Herbst gruen, Weisung P12-644).</summary>
     public static string TanneIn(string name, Jahreszeit j) =>
-        TannenEntwurf.Variante == 0 && j == Jahreszeit.Herbst && name.StartsWith("gy-pine", StringComparison.Ordinal) ? name.Replace("gy-pine", "gy-pine-fall", StringComparison.Ordinal) : name;
+        !Tannenersatz.An && j == Jahreszeit.Herbst && name.StartsWith("gy-pine", StringComparison.Ordinal) ? name.Replace("gy-pine", "gy-pine-fall", StringComparison.Ordinal) : name;
 
     private static void Baum(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, BaumPlaner planer, float x, float z, float r)
     {
