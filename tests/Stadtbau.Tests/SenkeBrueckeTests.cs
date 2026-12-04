@@ -121,6 +121,27 @@ public class SenkeBrueckeTests
             }
         }
         Assert.True(marke >= 4, "Wasser der Senke ohne Marke: " + marke);
+        // Boeschung: jedes Dreieck mit der zweiten Marke (Kies, Blau) traegt sie auf allen drei Ecken gleich, sonst zeigt der
+        // Shader Streifen aus allen Texturen (selbst gefunden an den Bildern der Senke in Stadt 1)
+        var ef = e.ToArray();
+        int Zweite(uint ecke) => ef[(ecke * Netz.Zahlen) + 8] > 15.5f ? (int)MathF.Floor(ef[(ecke * Netz.Zahlen) + 8] / 16f) : 0;
+        var kies = 0;
+        var streifen = new List<string>();
+        for (var d = 0; d + 2 < netz.Indizes.Count; d += 3)
+        {
+            var (a, b2, c) = (Zweite(netz.Indizes[d]), Zweite(netz.Indizes[d + 1]), Zweite(netz.Indizes[d + 2]));
+            if (a + b2 + c == 0)
+            {
+                continue;
+            }
+            kies++;
+            if ((a != b2 || b2 != c) && streifen.Count < 5)
+            {
+                streifen.Add($"Dreieck {d / 3}: {a} {b2} {c}");
+            }
+        }
+        Assert.True(kies > 100, "Boeschung ohne Kies: " + kies);
+        Assert.True(streifen.Count == 0, string.Join("\n", streifen));
         // Gegenprobe: ohne Senke keine Bruecke, kein Bogen, Boden ganz
         var ohne = Szene(MitStrasse("ohne"));
         Assert.Null(ohne.Gelaende?.Senke);

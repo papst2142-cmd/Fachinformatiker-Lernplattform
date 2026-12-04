@@ -502,13 +502,15 @@ public sealed class Gelaende
         if (Senke is not null && kies)
         {
             // Boeschung: Wiese oben, Kies zum Wasser hin (ab 0,32 ueber dem Wasser, ganz Kies ab 0,08), weich im Shader gemischt;
-            // Schnee (Winter) bleibt Schnee
+            // Schnee (Winter) bleibt Schnee. Jede Ecke des Gelaendes bekommt beide Marken (oben Anteil Kies 0): sonst verlaeuft
+            // Blau ueber ein Dreieck von der Farbe zur Marke und der Shader zeigt Streifen aus allen Texturen (selbst gefunden
+            // an den Bildern der Senke in Stadt 1, Test SenkeBrueckeTests)
             var gras = Texturen.Marke(Texturen.Schicht("acg_Grass004"));
             var kiesMarke = Texturen.Marke(Texturen.Schicht("acg_Gravel022"));
             netz.Faerbung = (f, ny, y) =>
             {
                 var g = alt is null ? f : alt(f, ny, y);
-                if (g.X >= 1.5f || y - Ueber >= Wasserspiegel + 0.32f)
+                if (g.X >= 1.5f || g.Y >= 15.5f)
                 {
                     return g;
                 }

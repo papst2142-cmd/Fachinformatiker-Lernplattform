@@ -33,6 +33,9 @@ public sealed partial class StadtSzene
     /// <summary>Zahl der Bodenquader am Anfang von <see cref="Teile"/> (2; mit Senke mehr: der Boden hat dort ein Loch).</summary>
     public int BodenTeile { get; private init; } = 2;
 
+    /// <summary>So weit reicht der Boden der Stadt unter das Gelaende einer Senke (keine Fuge am Rand).</summary>
+    public const float LochUeberlappung = 0.05f;
+
     /// <summary>
     /// Boden der Stadt mit einem Loch ueber dem Rechteck der Senken: die zwei Bodenquader werden zu je vier Stuecken um das
     /// Rechteck (das Netz des Gelaendes deckt es ganz). Ohne Senke bleibt alles wie vorher.
@@ -43,6 +46,9 @@ public sealed partial class StadtSzene
         {
             return 2;
         }
+        // der Boden reicht 0,05 unter das Gelaende der Senke: das Gelaende liegt Gelaende.Ueber hoeher, ohne Ueberlappung bliebe
+        // am Rand eine Fuge (dunkle Linie, selbst gefunden an den Bildern der Senke in Stadt 1)
+        loch = (loch.X1 + LochUeberlappung, loch.Z1 + LochUeberlappung, loch.X2 - LochUeberlappung, loch.Z2 - LochUeberlappung);
         var zusatz = new List<Teil>();
         for (var b = 0; b < 2; b++)
         {
