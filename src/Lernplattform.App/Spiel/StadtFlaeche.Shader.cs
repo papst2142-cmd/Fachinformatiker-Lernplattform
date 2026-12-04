@@ -153,42 +153,63 @@ public sealed partial class StadtFlaeche
                 int matAussen = -1;
                 float anteil = 0.0;
                 if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2 - 0.5) / 7.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
-                // ENTWURF P12-638: Tannen nach Nicos Vorbild. u (roh.r) = 0 tief innen .. 1 Spitze des Bueschels: dunkle Tiefe,
-                // sattes Mittelgruen, helle frische Spitzen; Nadel-Textur nach der Lage (drei Richtungen). Fransen (roh.b):
-                // am Rand der Lage zwischen den Nadeln durchsichtig (weicher Umriss ohne Dreiecke). Herbst gleichmaessig, Winter Schnee
-                if (mat == cTanneNadel) {
-                    float tu = clamp(roh.r, 0.0, 1.0);
+                // ENTWURF P12-638/P12-641: Tannen nach Nicos Vorbild. Gruen nach der Marke = 0,5 + 12 u (u = 0 tief innen .. 1 Spitze
+                // des Bueschels), Rot/Blau = Richtung nach aussen: glatte Normale wie ein Kegel (keine flachen Dreiecksflaechen),
+                // darauf Nadel-Textur und ihre Normal-Map (viele kleine Bueschel). Marke +1 Fransen (weicher Rand), +2 mehr Schnee.
+                // Schnee als Auflage oben auf jeder Lage, Spitzen und Unterseiten gruen, Flecken nur von oben (keine Streifen)
+                if (mat >= cTanneNadel && mat <= cTanneNadel + 3) {
+                    int tv = mat - cTanneNadel;
+                    bool fransen = tv == 1 || tv == 3;
+                    bool mehrSchnee = tv >= 2;
+                    float tu = clamp((roh.g - 0.5) / 12.0, 0.0, 1.0);
+                    vec2 rad = vec2(roh.r, roh.b) * 2.0 - 1.0;
                     vec3 bl0 = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
                     vec3 fn = dot(nn, bl0) < 0.0 ? -nn : nn;
+                    vec3 glatt = normalize(vec3(rad.x * 0.8, 0.6, rad.y * 0.8));
                     float hell = 1.0;
                     float fleck = 0.5;
+                    vec3 nk = glatt;
                     if (mitTex) {
                         highp vec3 w = vWelt / (uKachel[cNadeln] * uMeter);
-                        vec3 bw = pow(abs(fn), vec3(4.0));
+                        vec3 bw = pow(abs(glatt), vec3(6.0));
                         bw /= (bw.x + bw.y + bw.z);
-                        vec3 tx = texture(uTexFarbe, vec3(w.z, -w.y, float(cNadeln))).rgb * bw.x
-                            + texture(uTexFarbe, vec3(w.x, w.z, float(cNadeln))).rgb * bw.y
-                            + texture(uTexFarbe, vec3(w.x, -w.y, float(cNadeln))).rgb * bw.z;
+                        highp vec2 pa = vec2(w.z, -w.y);
+                        highp vec2 pb = vec2(w.x, w.z);
+                        highp vec2 pc = vec2(w.x, -w.y);
+                        vec3 tx = texture(uTexFarbe, vec3(pa, float(cNadeln))).rgb * bw.x
+                            + texture(uTexFarbe, vec3(pb, float(cNadeln))).rgb * bw.y
+                            + texture(uTexFarbe, vec3(pc, float(cNadeln))).rgb * bw.z;
                         hell = dot(tx, vec3(0.299, 0.587, 0.114)) / 0.31;
-                        if (roh.b > 0.5 && tu > 0.72 && hell < (tu - 0.72) * 3.2 + 0.25) { discard; }
-                        hell = clamp(hell, 0.45, 1.6);
-                        fleck = texture(uTexFarbe, vec3(w.x * 0.23, w.z * 0.23, float(cNadeln))).g / 0.37 * 0.5;
+                        if (fransen && tu > 0.72 && hell < (tu - 0.72) * 3.2 + 0.25) { discard; }
+                        hell = clamp(pow(hell, 1.25), 0.35, 1.7);
+                        // Schnee-Flecken nur aus der Sicht von oben (grosse, weiche Flecken; keine senkrechten Streifen)
+                        fleck = texture(uTexFarbe, vec3(vWelt.xz / (uKachel[cNadeln] * uMeter * 9.0), float(cNadeln))).g / 0.37 * 0.5;
+                        if (uTiefeAn > 0.5) {
+                            vec2 ta = texture(uTexTiefe, vec3(pa, float(cNadeln))).rg * 2.0 - 1.0;
+                            vec2 tb = texture(uTexTiefe, vec3(pb, float(cNadeln))).rg * 2.0 - 1.0;
+                            vec2 tc = texture(uTexTiefe, vec3(pc, float(cNadeln))).rg * 2.0 - 1.0;
+                            vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
+                            nk = normalize(glatt + st * 1.4);
+                        }
                     }
-                    vec3 tief = vec3(0.045, 0.13, 0.04);
-                    vec3 mittel = vec3(0.15, 0.38, 0.08);
-                    vec3 spitze = vec3(0.34, 0.58, 0.14);
-                    vec3 tf = tu < 0.6 ? mix(tief, mittel, tu / 0.6) : mix(mittel, spitze, (tu - 0.6) / 0.4);
+                    vec3 tief = vec3(0.05, 0.14, 0.04);
+                    vec3 mittel = vec3(0.17, 0.42, 0.09);
+                    vec3 spitze = vec3(0.30, 0.56, 0.12);
+                    vec3 tf = mix(tief, mittel, smoothstep(0.2, 0.85, tu));
+                    tf = mix(tf, spitze, smoothstep(0.8, 1.0, tu) * 0.5);
                     tf *= hell;
                     if (jz == 2) { tf *= vec3(1.04, 0.95, 0.80) * 0.93; }
-                    if (jz == 0) { tf = mix(tf, tf * vec3(1.1, 1.12, 0.9), tu); }
+                    if (jz == 0) { tf = mix(tf, tf * vec3(1.1, 1.12, 0.9), smoothstep(0.7, 1.0, tu)); }
                     vec3 zus = vec3(0.0);
                     if (jz == 3) {
-                        // Schnee liegt oben auf jeder Lage (innen, u klein); die haengenden Spitzen der Bueschel bleiben gruen
-                        float s = smoothstep(0.38, 0.62, fn.y * 0.6 + (0.75 - tu) * 0.55 + (fleck - 0.5) * 0.8 + (hell - 1.0) * 0.12);
-                        tf = mix(tf, vec3(0.90, 0.93, 0.97), s * 0.88);
-                        if (s > 0.5) { zus = vec3(2.0); }
+                        // Auflage: oben auf der Lage (u klein bis mittel, Flaeche schaut nach oben), Spitzen (u nahe 1) gruen
+                        float auf = (1.0 - tu) * 0.7 + fn.y * 0.45 + (fleck - 0.5) * 0.6 + (hell - 1.0) * 0.06;
+                        float s = mehrSchnee ? smoothstep(0.25, 0.45, auf) : smoothstep(0.5, 0.66, auf);
+                        s *= smoothstep(0.15, 0.35, fn.y);
+                        tf = mix(tf, vec3(0.90, 0.93, 0.97) * (0.92 + 0.08 * hell), s * 0.92);
+                        if (s > 0.5) { zus = vec3(2.0); nk = normalize(mix(nk, vec3(0.0, 1.0, 0.0), 0.5)); }
                     }
-                    nn = normalize(mix(fn, vec3(0.0, 1.0, 0.0), 0.4));
+                    nn = nk;
                     roh = tf + zus;
                     mat = -1;
                 }
