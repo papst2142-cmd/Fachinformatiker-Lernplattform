@@ -53,7 +53,17 @@ public sealed partial class StadtFlaeche
             vWelt = (lage * vec4(aOrt, 1.0)).xyz;
             gl_Position = uSichtProj * vec4(vWelt, 1.0);
             vNormale = (lage * vec4(aNormale, 0.0)).xyz;
-            vFarbe = aFarbe;
+            vec3 farbe = aFarbe;
+            // ENTWURF P12-643: Laubbaum im Instancing (Ton 0 im Netz) bekommt seinen Ton je Baum aus der Lage, gleich wie
+            // LaubEntwurf.Ton (ganze Achtel, Bits 16-18); Marken 48, 56, 64 (Blatt, Rinde, Blatt mit Fransen)
+            float lm = floor(farbe.g / 16.0) - 1.0;
+            if (lm >= 47.5 && lm <= 71.5 && mod(lm - 48.0, 8.0) < 0.5) {
+                ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
+                h = (h + 643u) * 2654435761u;
+                farbe.g += 16.0 * float((h >> 16u) & 7u);
+            }
+            vFarbe = farbe;
         }
         """;
 

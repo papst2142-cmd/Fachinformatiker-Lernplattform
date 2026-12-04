@@ -68,6 +68,10 @@ public static partial class Texturen
         new("acg_Snow002", "schnee", 2.0f, "ambientCG"),
         new("acg_Ice002", "eis", 8.0f, "ambientCG"),
         new("eigen_Wellen", "wasser", 4.0f, "eigenes Werk"),
+        // ENTWURF P12-643 (Laubbaeume): Blattwerk und Maske (Zweige, Deckung, Wert je Blatt), eigenes Werk
+        // (werkzeuge/texturen/laubblaetter.py)
+        new("eigen_Blattwerk", "blatt", 1.5f, "eigenes Werk"),
+        new("eigen_Blattwerkm", "maske", 1.5f, "eigenes Werk"),
     ];
 
     /// <summary>

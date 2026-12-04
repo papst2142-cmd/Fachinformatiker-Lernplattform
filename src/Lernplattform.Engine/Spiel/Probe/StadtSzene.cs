@@ -549,7 +549,11 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Phase 8 W9: Faerbung eines Modells an seiner Lage (Samen und Nadelbaum je Modell); null im Sommer.</summary>
-    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
+    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art, bool instanz = false) =>
+        // ENTWURF P12-643: Laubbaeume (Ton je Baum fest aus der Lage; im Instancing setzt ihn der Shader)
+        LaubEntwurf.Variante > 0 && LaubEntwurf.IstLaub(modell.Name) ? LaubEntwurf.Faerbung(modell, lage, instanz) : ModellFaerbungHeute(modell, lage, art);
+
+    private Modellfaerbung? ModellFaerbungHeute(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
         Jahreszeitfarben.FuerModell(Jahreszeit, art, modell, Jahreszeitfarben.Samen(lage.Translation), Jahreszeitfarben.Nadel(modell));
 
     /// <summary>
