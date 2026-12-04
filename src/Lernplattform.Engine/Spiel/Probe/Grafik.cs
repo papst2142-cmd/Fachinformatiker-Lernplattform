@@ -122,7 +122,8 @@ public sealed class GrafikBibliothek
     /// <summary>"modell:teilnr" (Teilnummer wie in orte.json, ab 0) -> Name der Grafik fuer diesen Block.</summary>
     public IReadOnlyDictionary<string, string> Bloecke { get; }
 
-    public GrafikModell? Modell(string name) => _modelle.GetValueOrDefault(name);
+    public GrafikModell? Modell(string name) =>
+        _modelle.GetValueOrDefault(name) is { } m && TannenEntwurf.Ersetzt(name) ? TannenEntwurf.Ersatz(m) : _modelle.GetValueOrDefault(name);
 
     /// <summary>Liest modelle.bin, prueft die SHA-256 aus modelle.json und liest die Zuordnung.</summary>
     public static GrafikBibliothek Laden(byte[] bin, string indexJson, string zuordnungJson)
