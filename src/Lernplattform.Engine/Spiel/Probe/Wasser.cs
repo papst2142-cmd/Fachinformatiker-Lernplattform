@@ -12,7 +12,17 @@ public sealed record Teich(IReadOnlyList<Vector2> Punkte)
 
     /// <summary>Wasser samt Ufer (<see cref="Wasser.UferBreite"/> rundum).</summary>
     public IReadOnlyList<Vector2> MitUfer { get; } = Wasser.Erweitert(Wasser.Rund(Punkte), Wasser.UferBreite);
+
+    /// <summary>Welle G5b (Uferrand b, Weisung P12-597): weicher Uebergang vom Ufer zur Wiese rundum (<see cref="Wasser.UferRand"/>).</summary>
+    public Uferrand Rand => new(MitUfer, Wasser.Erweitert(Rund, Wasser.UferBreite + Wasser.UferRand), true);
 }
+
+/// <summary>
+/// Welle G5b (Uferrand b, Weisung P12-597, Nico): ein Band vom Ufer (<paramref name="Innen"/>, Kies) zur Wiese
+/// (<paramref name="Aussen"/>), gleich viele Punkte, Punkt i innen gehoert zu Punkt i aussen. Der Shader mischt die zwei
+/// Texturen weich (zwei Marken je Ecke); ohne Texturen verlaeuft die Farbe.
+/// </summary>
+public sealed record Uferrand(IReadOnlyList<Vector2> Innen, IReadOnlyList<Vector2> Aussen, bool Geschlossen);
 
 /// <summary>
 /// Ein Steg aus <c>stadtdaten.wasser.stege</c>: Mitte (x, y der Karte), Laenge <see cref="W"/> und Breite <see cref="T"/>
@@ -51,6 +61,9 @@ public static class Wasser
 
     /// <summary>Ufer rundum um einen Teich (Plan Abschnitt 10).</summary>
     public const float UferBreite = 0.15f;
+
+    /// <summary>Welle G5b (Uferrand b): Breite des weichen Uebergangs vom Ufer zur Wiese (aussen am Ufer).</summary>
+    public const float UferRand = 0.12f;
 
     /// <summary>Wunschradius der gerundeten Ecken; kleiner, wo die Kanten kurz sind.</summary>
     public const float EckRadius = 0.5f;

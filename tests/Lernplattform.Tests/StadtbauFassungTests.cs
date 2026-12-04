@@ -170,17 +170,19 @@ public sealed class StadtbauFassungTests
     /// Fassung 0 bleibt daneben liegen. Im Ordner liegen nur aktiv.json und Fassungen.
     /// </summary>
     [Fact]
-    public void AktivNenntFassung2_Fassung0Und1BleibenDaneben()
+    public void AktivNenntFassung3_Fassung0Bis2BleibenDaneben()
     {
-        // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 gilt; Fassung 0 und 1 bleiben unveraendert liegen
+        // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
+        // gilt Fassung 3 (Fassung 2 plus Licht); Fassung 0, 1 und 2 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
-        Assert.Equal(2, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
-        Assert.Equal(2, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(3, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
+        Assert.Equal(3, AktiveFassung.Laden(Lesen).Nummer);
         Assert.Equal(0, Fassung0.Value.Nummer);
         Assert.Equal(1, AktiveFassung.LadenNummer(Lesen, 1).Nummer);
+        Assert.Equal(2, AktiveFassung.LadenNummer(Lesen, 2).Nummer);
         Assert.Equal(["_hinweis", AktiveFassung.FormatFeld, "stadt1"], aktiv.Select(p => p.Key));   // Format seit A 0.62.1 (Sollwert-Aenderung Nr. 15)
         var dateien = Directory.GetFiles(Ordner).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt"], dateien);
+        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt"], dateien);
     }
 
     /// <summary>Gelesen und wieder geschrieben ist die Datei bytegleich (kein Wert aendert beim Lesen seine Art oder Stelle).</summary>
@@ -232,6 +234,14 @@ public sealed class StadtbauFassungTests
         // Welle A 1.22.0: die festen Werte gelten mit dem Zug im festen Netz wie bis A 1.21.1 (ohne ihn siehe
         // SzeneOhneZug_NurDasNetzDerStadtWirdKleiner)
         StadtSzene.ZugImFestnetzFuerTests = true;
+        // Welle G5a (A 1.50.0): die festen Werte gelten ohne Materialmarken (Gegenprobe); was die Marken aendern, prueft
+        // SzeneMitTexturen_NurMarkenAufDemGruenanteil
+        StadtSzene.TexturenAusFuerTests = true;
+        // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
+        StadtSzene.WegHochAltFuerTests = true;
+        // A 1.50.0 (Sollwert-Aenderung Nr. 36): die alten Tannen; was die reparierten aendern (nur das Paket-Netz, je Tanne
+        // 334 Dreiecke weniger), prueft TannenReparaturTests.Szene_ZeichnetDieReparierteTanne_InJederJahreszeit
+        Tannenmodelle.AltFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
@@ -239,6 +249,9 @@ public sealed class StadtbauFassungTests
         finally
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.TexturenAusFuerTests = false;
+            StadtSzene.WegHochAltFuerTests = false;
+            Tannenmodelle.AltFuerTests = false;
         }
     }
 
@@ -280,6 +293,58 @@ public sealed class StadtbauFassungTests
         }
     }
 
+    /// <summary>
+    /// Welle G5a (A 1.50.0): die Materialmarken aendern nur den Gruenanteil der Eckfarben, um ganze Vielfache von 16. Jedes Netz
+    /// hat gleich viele Werte wie ohne Marken; die Summe waechst um ein Vielfaches von 16 (Toleranz je Wert); das Netz der Stadt
+    /// (Boden) und die meisten Haeuser tragen Marken (nah und fern).
+    /// </summary>
+    [Fact]
+    public void SzeneMitTexturen_NurMarkenAufDemGruenanteil()
+    {
+        foreach (var fern in new[] { false, true })
+        {
+            // Welle G5b: ohne die Uferraender (neue Ecken mit zweiter Marke, eigener Test UferrandNurImNetzDerStadt)
+            StadtSzene.UferrandAusFuerTests = true;
+            List<(string Netz, int Werte, double Summe, double Betraege)> mit;
+            try
+            {
+                mit = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern).Summen;
+            }
+            finally
+            {
+                StadtSzene.UferrandAusFuerTests = false;
+            }
+            StadtSzene.TexturenAusFuerTests = true;
+            List<(string Netz, int Werte, double Summe, double Betraege)> ohne;
+            try
+            {
+                ohne = StadtSzeneHash.StadtRechnerfest(SzeneAusFassung(null, Jahreszeit.Sommer), fern).Summen;
+            }
+            finally
+            {
+                StadtSzene.TexturenAusFuerTests = false;
+            }
+            Assert.Equal(ohne.Count, mit.Count);
+            var mitMarke = 0;
+            for (var i = 0; i < mit.Count; i++)
+            {
+                Assert.Equal(ohne[i].Netz, mit[i].Netz);
+                Assert.Equal(ohne[i].Werte, mit[i].Werte);
+                // Eckfarben sind float: die Marke (bis 41 * 16) kostet je Wert hoechstens eine halbe Stelle (3e-5), darum die
+                // Toleranz je Wert des Netzes
+                var d = (mit[i].Summe - ohne[i].Summe) / 16;
+                var toleranz = Math.Max(1e-3, mit[i].Werte * 4e-5 / 16);
+                Assert.True(d >= -toleranz && Math.Abs(d - Math.Round(d)) < toleranz, $"{mit[i].Netz}: {d} (Toleranz {toleranz})");
+                mitMarke += d > 0.5 ? 1 : 0;
+                if (mit[i].Netz.StartsWith("stadt", StringComparison.Ordinal))
+                {
+                    Assert.True(d > 0.5, $"{mit[i].Netz} ohne Marke (fern {fern})");
+                }
+            }
+            Assert.True(mitMarke > mit.Count / 2, $"nur {mitMarke} von {mit.Count} Netzen mit Marke (fern {fern})");
+        }
+    }
+
     private static void SzeneRechnerunabhaengigAlt()
     {
         // Stand A 0.43.6 (Farbverlauf je Ecke): Geometrie und Ganzzahliges gleich (gleicher Hash), die Farbsummen neu;
@@ -309,13 +374,20 @@ public sealed class StadtbauFassungTests
     {
         // Welle A 1.22.0: wie SzeneRechnerunabhaengig_FesterWert mit dem Zug im festen Netz
         StadtSzene.ZugImFestnetzFuerTests = true;
+        StadtSzene.TexturenAusFuerTests = true;
+        // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
+        StadtSzene.WegHochAltFuerTests = true;
+        Tannenmodelle.AltFuerTests = true;
         try
         {
             SzeneFernAlt();
         }
         finally
         {
+            Tannenmodelle.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.TexturenAusFuerTests = false;
+            StadtSzene.WegHochAltFuerTests = false;
         }
     }
 

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.Core.Stadtbau;
 
@@ -33,15 +34,18 @@ public sealed class StadtFassung
     /// S 0.54.0, Weisung P12-280): nur eine Karte groesser als 64 oder mit Stadtteil-Namen (<see cref="Stadtteile"/>). 4 seit
     /// Inhaltspakete W3 (A 0.89.0 / S 0.57.0, Weisung P12-297): nur eine Paket-Stadt (Abschnitt <see cref="StadtPaket.Abschnitt"/>).
     /// 5 seit Welle A 1.10.0 / S 0.64.0 (Weisungen P12-380 bis P12-382): nur eine Stadt mit geaenderten Raeumen des Spiels
-    /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich.
+    /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich. 6 seit Welle G5a (A 1.50.0 /
+    /// S 0.77.0, Weisungen P12-576 c und P12-594): nur eine Stadt mit Texturwahl aus dem Werkzeug (<c>stadtdaten.texturen</c>
+    /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>).
     /// </summary>
-    public const long FormatVersion = 5;
+    public const long FormatVersion = 6;
 
     /// <summary>
-    /// Formatnummer, die eine Datei bekommt: 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
+    /// Formatnummer, die eine Datei bekommt: 6 mit Texturwahl oder gebackenem Licht (Abschnitt "licht", G5b), sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
     /// Stadtteil-Namen, sonst 2 mit Arbeitsort, sonst 1 (bitgleich wie vorher).
     /// </summary>
-    public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte) => SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
+    public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte, object? innenraeume = null, bool licht = false) =>
+        licht || Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
         Stadtteile.GrosseKarte(karte) || Stadtteile.HatNamen(stadtdaten) ? 3 : Questebene.HatArbeitsort(stadtdaten) ? 2 : 1;
 
     /// <summary>Dateiendung der Fassungen und Exporte.</summary>
@@ -50,6 +54,9 @@ public sealed class StadtFassung
     /// <summary>Die Felder der Datei in ihrer festen Reihenfolge (jedes andere Feld ist ein Fehler).</summary>
     public static readonly string[] Felder =
         ["format", "formatversion", "stadt", "werkzeug", "erstellt", "nachricht", "karte", "stadtdaten", "innenraeume", "laternen", "beete", "pruefsumme"];
+
+    /// <summary>Welle G5b (Weisung P12-597, Nico 1a): Felder, die fehlen duerfen (gebackenes Licht, nur ab Format 6, vor der Pruefsumme).</summary>
+    public static readonly string[] FelderWahl = ["licht"];
 
     /// <summary>Felder des Abschnitts "stadt".</summary>
     public static readonly string[] StadtFelder = ["id", "fassung", "basis"];
@@ -79,6 +86,26 @@ public sealed class StadtFassung
 
     public required IReadOnlyList<Vector2> Beete { get; init; }
 
+    /// <summary>Welle G5b: gebackenes Licht der Stadt (beim Export im Werkzeug gerechnet); null = ohne Licht.</summary>
+    public Lichtkarte? Licht { get; init; }
+
+    /// <summary>Dieselbe Fassung mit <paramref name="licht"/> (Export: das Werkzeug rechnet das Licht zuletzt).</summary>
+    public StadtFassung MitLicht(Lichtkarte? licht) => new()
+    {
+        StadtId = StadtId,
+        Nummer = Nummer,
+        Basis = Basis,
+        Werkzeug = Werkzeug,
+        Erstellt = Erstellt,
+        Nachricht = Nachricht,
+        Karte = Karte,
+        Stadtdaten = Stadtdaten,
+        Innenraeume = Innenraeume,
+        Laternen = Laternen,
+        Beete = Beete,
+        Licht = licht,
+    };
+
     /// <summary>Dateiname einer Fassung im Ordner <c>inhalte_csharp/spiel/stadtbau/</c>.</summary>
     public static string Dateiname(string stadtId, long nummer) =>
         string.Create(CultureInfo.InvariantCulture, $"{stadtId}_fassung{nummer}{Endung}");
@@ -98,10 +125,12 @@ public sealed class StadtFassung
     }
 
     /// <summary>Die Fassung als Objekt ohne Pruefsumme (Reihenfolge der Felder fest).</summary>
-    private PyObjekt OhnePruefsumme() => new()
+    private PyObjekt OhnePruefsumme()
     {
+        var o = new PyObjekt
+        {
         { "format", Format },
-        { "formatversion", FormatFuer(Stadtdaten, Karte) },
+        { "formatversion", FormatFuer(Stadtdaten, Karte, Innenraeume, Licht is not null) },
         { "stadt", new PyObjekt { { "id", StadtId }, { "fassung", Nummer }, { "basis", Basis } } },
         { "werkzeug", Werkzeug },
         { "erstellt", Erstellt },
@@ -111,7 +140,13 @@ public sealed class StadtFassung
         { "innenraeume", Innenraeume },
         { "laternen", Laternen.Select(l => (object?)new List<object?> { Zahl(l.X), Zahl(l.Z), l.Doppelt }).ToList() },
         { "beete", Beete.Select(b => (object?)new List<object?> { Zahl(b.X), Zahl(b.Y) }).ToList() },
-    };
+        };
+        if (Licht is not null)
+        {
+            o.Add("licht", Licht.AlsDaten());
+        }
+        return o;
+    }
 
     /// <summary>float als kuerzeste Dezimalzahl (0.65f wird 0.65, nicht 0.6499999761581421), ganze Werte als x.0 wie Python.</summary>
     private static double Zahl(float f) => double.Parse(f.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
@@ -139,6 +174,38 @@ public sealed class StadtFassung
         }
         text.Append("}\n");
         return PythonJson.Utf8(text.ToString());
+    }
+
+    /// <summary>
+    /// Welle G5b (Weisung P12-597, Nico 1a): neue Fassung <paramref name="nummer"/> aus der Datei <paramref name="alt"/> mit
+    /// gebackenem Licht. Alle Bytes der alten Datei bleiben, nur der Kopf ("formatversion" 6, "fassung") und die Pruefsumme
+    /// sind neu, und die Zeile "licht" steht vor der Pruefsumme (wie <see cref="Schreiben"/> sie schreibt).
+    /// </summary>
+    public static byte[] MitLichtDatei(byte[] alt, long nummer, Lichtkarte licht)
+    {
+        var text = Encoding.UTF8.GetString(alt);
+        var gelesen = Lesen(alt);
+        string Ersetzen(string t, string von, string nach)
+        {
+            var i = t.IndexOf(von, StringComparison.Ordinal);
+            return i < 0 || t.IndexOf(von, i + 1, StringComparison.Ordinal) >= 0 ? throw new StadtbauFehler(["Kopf nicht eindeutig: " + von]) : t[..i] + nach + t[(i + von.Length)..];
+        }
+        var formatAlt = FormatFuer(gelesen.Stadtdaten, gelesen.Karte, gelesen.Innenraeume);
+        text = Ersetzen(text, "\n \"formatversion\": " + formatAlt.ToString(CultureInfo.InvariantCulture) + ",\n", "\n \"formatversion\": 6,\n");
+        text = Ersetzen(text, "\"fassung\": " + gelesen.Nummer.ToString(CultureInfo.InvariantCulture) + ",", "\"fassung\": " + nummer.ToString(CultureInfo.InvariantCulture) + ",");
+        var stelle = text.LastIndexOf("\n \"pruefsumme\": ", StringComparison.Ordinal);
+        text = text[..(stelle + 1)] + " \"licht\": " + PythonJson.Standard(licht.AlsDaten()) + ",\n" + text[(stelle + 1)..];
+        var roh = (PyObjekt)Py.Lesen(Encoding.UTF8.GetBytes(text))!;
+        var ohne = new PyObjekt();
+        foreach (var (k, v) in roh)
+        {
+            if (k != "pruefsumme")
+            {
+                ohne.Add(k, v);
+            }
+        }
+        text = Ersetzen(text, (string)roh["pruefsumme"]!, Pruefsumme(ohne));
+        return Encoding.UTF8.GetBytes(text);
     }
 
     /// <summary>Liest eine Datei; jeder Fund der Formatpruefung ist ein Fehler (<see cref="StadtbauFehler"/> mit allen Funden).</summary>
@@ -173,6 +240,7 @@ public sealed class StadtFassung
             Innenraeume = (PyObjekt)d["innenraeume"]!,
             Laternen = [.. ((List<object?>)d["laternen"]!).Select(l => (List<object?>)l!).Select(l => ((float)Py.F(l[0]), (float)Py.F(l[1]), (bool)l[2]!))],
             Beete = [.. ((List<object?>)d["beete"]!).Select(b => (List<object?>)b!).Select(b => new Vector2((float)Py.F(b[0]), (float)Py.F(b[1])))],
+            Licht = d.Any(p => p.Key == "licht") ? Lichtkarte.Lesen(d["licht"]).Karte : null,
         };
     }
 }

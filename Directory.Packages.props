@@ -22,6 +22,8 @@
     <!-- Phase 8 W8 (Weisungen P8-16/P8-17, E2 Chat): Abspiel-Bibliothek (MIT, enthaelt miniaudio PD/MIT-0) und OGG lesen (MIT) -->
     <PackageVersion Include="SoundFlow" Version="1.4.1" />
     <PackageVersion Include="NVorbis" Version="0.10.5" />
+    <!-- A 1.50.0 (Weisung P12-590 Punkt 3, Nico b): MoltenVK (Vulkan auf Metal, Apache 2.0) nur fuer die Mac-Messung der Vulkan-Probe -->
+    <PackageVersion Include="Silk.NET.MoltenVK.Native" Version="2.23.0" />
     <!-- Nur Tests, wird nicht ausgeliefert -->
     <PackageVersion Include="xunit.v3" Version="4.0.2" />
   </ItemGroup>

@@ -90,6 +90,7 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Symbole der Oberflaeche (Teilschrift fisi_symbole.otf mit 37 Zeichen aus MaterialIcons-Regular.otf, erzeugt von werkzeuge/symbole/erzeuge_symbole.py), eingebettet in Lernplattform.App.dll
 - Schrift Roboto (2.138) | Apache-2.0 | https://github.com/googlefonts/roboto (Release v2.138, roboto-unhinted.zip) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll
+- Silk.NET.MoltenVK.Native (2.23.0) | Apache-2.0 | https://github.com/KhronosGroup/MoltenVK | osx-arm64, osx-x64
 - SkiaSharp (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SkiaSharp.NativeAssets.Android (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
 - SkiaSharp.NativeAssets.Linux (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64
@@ -104,6 +105,8 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - SQLitePCLRaw.lib.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | linux-x64, osx-arm64, osx-x64, win-x64
 - SQLitePCLRaw.lib.e_sqlite3.android (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64
 - SQLitePCLRaw.provider.e_sqlite3 (2.1.13) | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+- Texturen Poly Haven und ambientCG (Stand 02.12.2026) | CC0-1.0 | https://polyhaven.com/license und https://ambientcg.com | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Oberflaechen der Stadt im Spiel (Waende, Daecher, Gehweg, Strasse, Wiese, Boeden innen, Kies am Ufer; 15 Texturen von Poly Haven, 14 von ambientCG), beim Bau gepackt von werkzeuge/texturen/Packer aus inhalte_csharp/texturen/quelle, Datei texturen/texturen_pc.fltx neben dem Programm bzw. in der APK texturen_handy.fltx und texturen_klein.fltx
 - Tmds.DBus.Protocol (0.94.1) | MIT | https://github.com/tmds/Tmds.DBus.git | linux-x64, osx-arm64, osx-x64, win-x64
 - Toene Bird chirping sounds (syncopika) (OpenGameArt) | CC0-1.0 | https://opengameart.org/content/bird-chirping-sounds (syncopika) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Einzelne Vogelrufe in Parks im Spiel, umgewandelt von werkzeuge/toene/erzeuge_toene.py nach Assets/Toene, eingebettet in Lernplattform.App.dll

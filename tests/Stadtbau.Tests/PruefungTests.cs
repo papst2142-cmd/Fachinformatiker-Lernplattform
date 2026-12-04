@@ -197,6 +197,50 @@ public class PruefungTests
     [Fact]
     public void Grenzen_Fassung0_FesteWerte()
     {
+        // Welle G5a (A 1.50.0): die festen Werte gelten ohne Texturen (Gegenprobe, Fugen von Fliesen und Parkett als Dreiecke);
+        // mit Texturen siehe Grenzen_Fassung0_MitTexturen
+        StadtSzene.TexturenAusFuerTests = true;
+        try
+        {
+            GrenzenOhneTexturen();
+        }
+        finally
+        {
+            StadtSzene.TexturenAusFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Welle G5a (A 1.50.0): mit Texturen liegen Fliesen und Parkett als Bild auf dem Boden, die gezeichneten Fugen entfallen
+    /// (Moebelhaus und Elektromarkt weniger Dreiecke, die anderen Orte unveraendert); Aufrufe gleich, nie mehr Dreiecke als ohne.
+    /// </summary>
+    [Fact]
+    public void Grenzen_Fassung0_MitTexturen()
+    {
+        var soll = new Dictionary<string, (long, int)>
+        {
+            ["moebelhaus"] = (8969, 12),
+            ["elektromarkt"] = (14154, 12),
+            ["bank"] = (7540, 12),
+            ["amt"] = (9811, 12),
+            ["kaufhaus"] = (18216, 12),
+        };
+        var ohneTexturen = new Dictionary<string, (long, int)>
+        {
+            ["moebelhaus"] = (9965, 12),
+            ["elektromarkt"] = (15354, 12),
+            ["bank"] = (7540, 12),
+            ["amt"] = (9811, 12),
+            ["kaufhaus"] = (18216, 12),
+        };
+        var ist = D.Orte.ToDictionary(o => o, o => StadtbauGrenzen.Innen(Innenraum.AusGrundrissMitPersonen(StadtbauPruefung.Ansicht(o), Grundriss(o),
+            InnenGrundriss.Personen(D.Fassung.Innenraeume, o), D.Grafik)));
+        Assert.True(D.Orte.All(o => soll[o] == ist[o]), string.Join(", ", D.Orte.Select(o => $"{o} {ist[o]}")));
+        Assert.All(D.Orte, o => Assert.True(ist[o].Item1 <= ohneTexturen[o].Item1 && ist[o].Item2 == ohneTexturen[o].Item2, o));
+    }
+
+    private static void GrenzenOhneTexturen()
+    {
         var soll = new Dictionary<string, (long, int)>
         {
             // A 0.68.0 (Weisung P12-206): der begehbare Schrank in der Auslage ist jetzt Entwurf B (vorher 10160); A 0.80.0

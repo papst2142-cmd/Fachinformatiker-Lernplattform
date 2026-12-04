@@ -1,21 +1,28 @@
-Die Spielfigur geht an Zebrastreifen und Ampeln ohne Haken, und das Programm prüft einmal still, ob das Gerät die Grafik-Schnittstelle Vulkan kann.
+Die Stadt im Spiel bekommt echte Oberflächen: Wände, Gehwege, Straßen, Wiesen und Böden zeigen jetzt Stein, Putz, Backstein, Asphalt, Gras, Teppich und Beton statt glatter Farben. Dazu kommen weiches Licht mit Schatten und ein Kiesrand an Teichen und am Fluss.
 
-- Am Zebrastreifen und an der Ampel lief die Figur oft erst ein Stück am Bordstein vorbei und dann zurück zum Übergang. Jetzt nimmt sie den direkten Weg zum Bordstein, wo der Gehweg dafür frei ist. Über die Straße geht sie wie bisher genau in der Mitte des Übergangs und quer zur Fahrbahn; die Fahrbahn betritt sie nie.
-- Nach einem Update misst das Programm einmal kurz im Hintergrund, ob das Gerät Vulkan beherrscht und wie schnell es damit zeichnet. Dabei erscheint nichts auf dem Bildschirm; am PC läuft die Messung in einem eigenen kleinen Vorgang, damit das Programm auch bei einem Fehler im Grafiktreiber weiterläuft. Das Ergebnis steht im Problembericht und hilft bei der Entscheidung, ob das Spiel später mit Vulkan schneller zeichnen soll.
-- Weil der Weg dadurch etwas kürzer wird, braucht die Figur, wenn sie draußen frei unterwegs ist (nach einem Tipp in die Stadt oder von dort zu einem Ort), manchmal einen Schritt weniger und damit etwas weniger Spielzeit. Steht sie an einem Ort und geht über die Ortsliste zu einem anderen, dauert der Weg genau so lange wie bisher.
-- Das Bild der Stadt und die Bedienung bleiben gleich. Lernstand und Spielstände bleiben erhalten.
+- Die Oberflächen stammen aus freien Bildsammlungen ohne Nutzungsbedingungen (Poly Haven und ambientCG, CC0). Am PC werden sie in hoher Auflösung gezeichnet, am Handy in einer kleineren, schnell ladbaren Form. Die Farben der Häuser bleiben erkennbar, die Oberfläche liegt darüber.
+- Rechner ohne eigenen Grafikchip, die das Bild nur mit dem Prozessor zeichnen, zeigen weiter die glatten Farben wie bisher. Die Oberflächen würden dort das Spiel spürbar langsamer machen. Im Problembericht steht dann „Texturen: aus: kein Grafikchip“.
+- Die Dächer bleiben wie bisher; sie bekommen in einer späteren Version passende Ziegel und Flachdach-Oberflächen.
+- In den Räumen liegt je Gebäude ein eigener Teppich (zum Beispiel im Amt, in der Bitweiche und zu Hause), Werkstätten und Lager bekommen Beton.
+- Die Stadt hat jetzt ein fest gerechnetes Licht: Häuser werfen weiche Schatten auf Straßen und Wiesen, an Hauswänden wird es zum Boden hin etwas dunkler. Das Licht kostet beim Zeichnen keine Zeit, es wird beim Bau der Stadt im Stadtbau-Werkzeug einmal gerechnet und mit der Stadt gespeichert.
+- An Teichen und an beiden Ufern des Flusses liegt ein heller Kiesstreifen, der weich in die Wiese übergeht.
+- Die Wege von der Straße zur Haustür lagen an manchen Häusern etwas zu hoch und schienen über dem Sockel zu schweben. Jetzt liegen sie an jeder Tür am Boden, auch an Orten, die erst später im Spiel freigeschaltet werden.
+- Bäume, Figuren, Fahrzeuge und Deko bekommen nie eine Oberfläche aus Stein oder Putz. Vorher konnte ein Nadelbaum dicht an einem Haus im Winter die Wand-Oberfläche des Hauses zeigen.
+- Die Tannen flackerten an der Unterseite ihrer Nadelschichten mit einem Gittermuster. Grüne Oberseite und braune Unterseite lagen genau in derselben Ebene. Jetzt liegt die Unterseite knapp darunter. Außerdem war jede Tanne zweimal im Modell enthalten. Jetzt ist sie nur noch einmal enthalten, das spart Zeichenarbeit.
+- Am Mac misst das Programm nach einem Update jetzt auch einmal still, wie schnell das Gerät mit Vulkan zeichnen würde. Dafür liegt die freie Bibliothek MoltenVK (Apache 2.0) im Mac-Paket. Gezeichnet wird am Mac weiter wie bisher.
+- Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.49.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.50.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.49.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.49.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.49.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.49.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.50.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.50.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.50.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.50.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

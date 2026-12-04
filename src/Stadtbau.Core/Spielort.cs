@@ -182,6 +182,13 @@ public static class Spielort
             farben.RemoveAll(p => p.Key == modell);
             Py.Setzen(farben, id, f);
         }
+        // S 0.77.0 (Welle G5a): ebenso die Texturwahl
+        if (Get(sd, Texturen.Schluessel) is PyObjekt texturen && Get(texturen, modell) is { } tx
+            && !land.OfType<PyObjekt>().Any(t => !ReferenceEquals(t, g) && Py.Gleich(t["typ"], "gebaeude") && Py.Gleich(t["modell"], modell)))
+        {
+            texturen.RemoveAll(p => p.Key == modell);
+            Py.Setzen(texturen, id, tx);
+        }
 
         // Gebaeude ohne Ort und sein Zierweg fallen weg (jetzt ist es der Ort)
         if (Get(darstellung, "zierwege") is List<object?> zw)

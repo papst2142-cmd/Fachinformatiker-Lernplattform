@@ -269,6 +269,21 @@ public sealed partial class Netz
             links.Add(s.Punkte[i] + q);
             rechts.Add(s.Punkte[i] - q);
         }
+        if (s.Hoehen is { } hh)
+        {
+            // Welle A 1.50.0: geneigte Oberseite (Weg an der Tuer); Normale aus der Neigung, nach oben gerichtet
+            for (var i = 0; i + 1 < s.Punkte.Count; i++)
+            {
+                var a = new Vector3(rechts[i].X, hh[i], rechts[i].Y);
+                var b = new Vector3(links[i].X, hh[i], links[i].Y);
+                var c = new Vector3(links[i + 1].X, hh[i + 1], links[i + 1].Y);
+                var d = new Vector3(rechts[i + 1].X, hh[i + 1], rechts[i + 1].Y);
+                var nn = Vector3.Cross(c - b, a - b);
+                nn = nn.LengthSquared() > 1e-12f ? Vector3.Normalize(nn) : Vector3.UnitY;
+                Flaeche(a, b, c, d, s.Farbe, nn.Y < 0 ? -nn : nn);
+            }
+            return;
+        }
         var hoch = s.Oben - s.Unten > 1e-5f;
         Vector3 O(Vector2 p) => new(p.X, s.Oben, p.Y);
         Vector3 U(Vector2 p) => new(p.X, s.Unten, p.Y);
@@ -503,6 +518,57 @@ public sealed partial class Netz
             _ecken[e + 3] = (float)((nx * cos) - (nz * sin));
             _ecken[e + 5] = (float)((nx * sin) + (nz * cos));
         }
+    }
+
+    /// <summary>Welle G5b (Uferrand b): Ecken der Uferraender (Bereiche) und welche davon aussen (Wiese) liegen.</summary>
+    private readonly List<(int Von, int Bis)> _raender = [];
+    private readonly HashSet<int> _randAussen = [];
+
+    /// <summary>
+    /// Welle G5b (Uferrand b, Weisung P12-597): ein flaches Band auf <paramref name="hoehe"/> von <paramref name="r"/>.Innen
+    /// (Farbe <paramref name="innen"/>) nach aussen (Farbe <paramref name="aussen"/>), Farbe je Ecke (Faerbung wie bei den
+    /// Flaechen). Die Marken setzt <see cref="BodenMarkieren"/> (zwei je Ecke, Mischung im Shader).
+    /// </summary>
+    public void HinzuRand(Uferrand r, float hoehe, Vector3 innen, Vector3 aussen)
+    {
+        var n = Math.Min(r.Innen.Count, r.Aussen.Count);
+        if (n < 2)
+        {
+            return;
+        }
+        var fi = Faerbung is { } f1 ? f1(innen, 1f, hoehe) : innen;
+        var fa = Faerbung is { } f2 ? f2(aussen, 1f, hoehe) : aussen;
+        var von = AnzahlEcken;
+        Vector3 I(int i) => new(r.Innen[i % n].X, hoehe, r.Innen[i % n].Y);
+        Vector3 A(int i) => new(r.Aussen[i % n].X, hoehe, r.Aussen[i % n].Y);
+        for (var i = 0; i < (r.Geschlossen ? n : n - 1); i++)
+        {
+            // je Viereck zwei Dreiecke, Normale nach oben (Reihenfolge je nach Umlaufsinn)
+            foreach (var (p, aus) in (ReadOnlySpan<(Vector3, bool)>)[(I(i), false), (A(i), true), (A(i + 1), true), (I(i), false), (A(i + 1), true), (I(i + 1), false)])
+            {
+                if (aus)
+                {
+                    _randAussen.Add(AnzahlEcken);
+                }
+                Ecke(p, Vector3.UnitY, aus ? fa : fi);
+            }
+            var b = (uint)AnzahlEcken - 6;
+            _indizes.AddRange((ReadOnlySpan<uint>)[b, b + 1, b + 2, b + 3, b + 4, b + 5]);
+            for (var k = 0; k < 2; k++)
+            {
+                var j = (int)b + (k * 3);
+                var q0 = new Vector3(_ecken[j * Zahlen], 0, _ecken[(j * Zahlen) + 2]);
+                var q1 = new Vector3(_ecken[(j + 1) * Zahlen], 0, _ecken[((j + 1) * Zahlen) + 2]);
+                var q2 = new Vector3(_ecken[(j + 2) * Zahlen], 0, _ecken[((j + 2) * Zahlen) + 2]);
+                if (Vector3.Cross(q1 - q0, q2 - q0).Y < 0)
+                {
+                    // Umlauf drehen: zweite und dritte Ecke tauschen (Index), damit die Flaeche nach oben zeigt
+                    (_indizes[_indizes.Count - 6 + (k * 3) + 1], _indizes[_indizes.Count - 6 + (k * 3) + 2]) =
+                        (_indizes[_indizes.Count - 6 + (k * 3) + 2], _indizes[_indizes.Count - 6 + (k * 3) + 1]);
+                }
+            }
+        }
+        _raender.Add((von, AnzahlEcken));
     }
 
     private void Ecke(Vector3 p, Vector3 n, Vector3 farbe)

@@ -8700,6 +8700,215 @@ Copyright 2011 Google Inc. All Rights Reserved. Roboto is a trademark of Google.
    limitations under the License.
 
 ##############################################################################
+Silk.NET.MoltenVK.Native (2.23.0), Lizenz Apache-2.0
+
+--- MoltenVK_Apache-2.0.txt ---
+Quelle: https://github.com/KhronosGroup/MoltenVK/blob/v1.4.1/LICENSE (abgerufen 2026-12-03); MoltenVK 1.4.1 ist im Paket Silk.NET.MoltenVK.Native 2.23.0 als libMoltenVK.dylib enthalten (Copyright (c) 2015-2025 The Brenwill Workshop Ltd.)
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+##############################################################################
 SkiaSharp (3.119.4), Lizenz MIT
 Copyright laut Paket: © Microsoft Corporation. All rights reserved.
 
@@ -9012,6 +9221,204 @@ SQLitePCLRaw.provider.e_sqlite3 (2.1.13), Lizenz Apache-2.0
 Copyright laut Paket: Copyright 2014-2024 SourceGear, LLC
 
 [SQLitePCLRaw_Apache-2.0.txt: gleicher Text wie bei SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw_Apache-2.0.txt]
+
+##############################################################################
+Texturen Poly Haven und ambientCG (Stand 02.12.2026), Lizenz CC0-1.0
+
+--- Texturen_PolyHaven_CC0.txt ---
+Quelle: https://polyhaven.com/license (abgerufen 02.12.2026)
+
+Asset License All assets ( HDRIs , textures and 3D models ) on this site are the original work of Poly Haven staff, or artists who willingly and directly donate/sell their work to Poly Haven. Our assets are all licensed as CC0 , which is effectively Public Domain even in jurisdictions that do not support the Public Domain. Here's an excerpt from the CC0 FAQ page to clarify: Once the creator or a subsequent owner of a work applies CC0 to a work, the work is no longer his or hers in any meaningful sense under copyright law. Anyone can then use the work in any way and for any purpose, including commercial purposes [...] Think of CC0 as the "no rights reserved" option. CC0 is a useful tool for clarifying that you do not claim copyright in a work anywhere in the world. In other words: You can use our assets for any purpose , including commercial work. You do not need to give credit or attribution when using them (although it is appreciated). You can redistribute them , share them around, include them when sharing your own work, or even in a product you sell. More info: CC0 summary , CC0 wiki , CC0 FAQ .
+
+Lizenz: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Gepackt beim Bau von werkzeuge/texturen/Packer (2K/1K, verkleinert und neu kodiert) in texturen_pc.fltx, texturen_handy.fltx und texturen_klein.fltx. Quellbilder im Repo unter inhalte_csharp/texturen/quelle (2K, JPG neu gespeichert). Belege je Textur auch in Fi-Austausch bilder/A1.45.0_G5_Texturmuster/lizenz.
+
+Texturen von Poly Haven (https://polyhaven.com), abgerufen 02.12.2026:
+
+Beige Wall 001 (ph_beige_wall_001)
+  Seite: https://polyhaven.com/a/beige_wall_001
+  Urheber: Dimitrios Savva, Rico Cilliers
+  SHA-256 Original 2K Farbe: 222d4d2e7d5c425c97e5a66790852388cec7706714d773f769fba6bfe08cea4e
+  SHA-256 Original 2K Normal-Map (OpenGL): 7f5cbecd6766f44034f3b78b4addb1559e12bdd5a77501bd418a736609e7cedc
+
+Plastered Wall (ph_plastered_wall)
+  Seite: https://polyhaven.com/a/plastered_wall
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: c9f3235d6b28b249dd3c7e6346483f1f6ae11e62b4a81d0397936ff756dfcb1f
+  SHA-256 Original 2K Normal-Map (OpenGL): de20f536b1ec428c6de32267b317bbf538ecfa5c42398743f1b702a0f8434071
+
+Red Brick (ph_red_brick)
+  Seite: https://polyhaven.com/a/red_brick
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: a1ae5ba7e63026971ceaf68ebbcf8982d9c2dadde1c99996c49b8ac1160af995
+  SHA-256 Original 2K Normal-Map (OpenGL): dd2ce5b5c42f04f02fce555d53eae42503733a0a42e76ae9a18bfb9d0680da5b
+
+Red Brick 03 (ph_red_brick_03)
+  Seite: https://polyhaven.com/a/red_brick_03
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: c37ef11bb94a533d1c758c5c7d7199264e90f19b23946766c7c59aa189c11ff6
+  SHA-256 Original 2K Normal-Map (OpenGL): 3bcb8714c450369915a9608a9e5318433a5e5df932184519bdbfd993dec16a9f
+
+Concrete Wall 008 (ph_concrete_wall_008)
+  Seite: https://polyhaven.com/a/concrete_wall_008
+  Urheber: Dario Barresi, Charlotte Baglioni
+  SHA-256 Original 2K Farbe: a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846
+  SHA-256 Original 2K Normal-Map (OpenGL): 58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052
+
+Bitumen (ph_bitumen)
+  Seite: https://polyhaven.com/a/bitumen
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 709bf2bd8753197f90c0ea1fc3a735c1e06ffd7cb4aabdb9bd9401f9df607e31
+  SHA-256 Original 2K Normal-Map (OpenGL): 9b7c1c1f5d1b99eadc652b4b1553305cff3285f4621aab23de3dff7357b7ecb6
+
+Clean Asphalt (ph_clean_asphalt)
+  Seite: https://polyhaven.com/a/clean_asphalt
+  Urheber: Dimitrios Savva
+  SHA-256 Original 2K Farbe: 9d58f263b695c268e391aa39ea2f6b30ab9f36d279715cc78593a4d43368039c
+  SHA-256 Original 2K Normal-Map (OpenGL): ee6e217a75851a73ab0ce54501e787b63707e0cf8dfd7293989adf7d3e325162
+
+Laminate Floor 02 (ph_laminate_floor_02)
+  Seite: https://polyhaven.com/a/laminate_floor_02
+  Urheber: Dario Barresi, Charlotte Baglioni
+  SHA-256 Original 2K Farbe: 2a1e6519309b369f749f06aaf241ac67ea762c686b6a848c1a79331b18a30521
+  SHA-256 Original 2K Normal-Map (OpenGL): 49aa58c34c6770d209e63f9bdb4d16326f5dab24474cfeb18433e63fc54456de
+
+Floor Tiles 04 (ph_floor_tiles_04)
+  Seite: https://polyhaven.com/a/floor_tiles_04
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 600591dc78b9afdf72f0970f8fd451a84da54f9846cf808dd3c992db7f1e5986
+  SHA-256 Original 2K Normal-Map (OpenGL): 3ddf10a1b828ee854777ceefcb071f10e4c15182d10ae521d618e7c7a01be789
+
+Tiled Floor 001 (ph_tiled_floor_001)
+  Seite: https://polyhaven.com/a/tiled_floor_001
+  Urheber: Rob Tuytel, Dimitrios Savva
+  SHA-256 Original 2K Farbe: 7894d75e30480ec6770dfc00e2710c4c6acbb594922799f31712a4020698dee0
+  SHA-256 Original 2K Normal-Map (OpenGL): 08fa921e453a168765231e8a9b3487fc9b9ec6620375d1bdfb0fa94b0f8c0e1b
+
+Clay Roof Tiles 02 (ph_clay_roof_tiles_02)
+  Seite: https://polyhaven.com/a/clay_roof_tiles_02
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: 570e1878985993bf81433d785b4fa2d4ab9f6d32447706193089b11ff0851731
+  SHA-256 Original 2K Normal-Map (OpenGL): 762e2f18ba063fe3c587955be9f8a0a6e8e75cee4057e188970d1ec70a880194
+
+Clay Roof Tiles 03 (ph_clay_roof_tiles_03)
+  Seite: https://polyhaven.com/a/clay_roof_tiles_03
+  Urheber: Amal Kumar
+  SHA-256 Original 2K Farbe: 9b9543b06de984f8b55a986978e7bd5ae40964ac3c0c592710381e1c3ce8bf12
+  SHA-256 Original 2K Normal-Map (OpenGL): e8d868b9a4fc98fc5b04bdcf13839990f42a15aaf8f251a172b1d3b6ea4a0abb
+
+Grey Roof Tiles 02 (ph_grey_roof_tiles_02)
+  Seite: https://polyhaven.com/a/grey_roof_tiles_02
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 6a95a3d95a8d8b96f02caf9639f5ceaa814d0faae96f351d1e594b4d4feeb6d7
+  SHA-256 Original 2K Normal-Map (OpenGL): 95136d3c44c314838f3b62961986b64cdacfb54b6646302b1dab671eaefa5cca
+
+Roof 09 (ph_roof_09)
+  Seite: https://polyhaven.com/a/roof_09
+  Urheber: Rob Tuytel
+  SHA-256 Original 2K Farbe: 09c72186e2787dc4b77c21386eb2e2bf0349354af4747c6343c5aa344451601d
+  SHA-256 Original 2K Normal-Map (OpenGL): 5096bb0bf99f2b9bac9ad0b1939435b4b99178017e3d70fac15969133d0cc44d
+
+Concrete Floor Worn 001 (ph_concrete_floor_worn_001)
+  Seite: https://polyhaven.com/a/concrete_floor_worn_001
+  Urheber: Dimitrios Savva, Rico Cilliers
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: aa485933c0385d4b5f31d66b93aa1b34c8865afe66b149ae9366b86255ff9596
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): 383943ecabbf473915ed1c34c8994a4a99bd510c3a4db7ab3b65a90a101340a9
+
+--- Texturen_ambientCG_CC0.txt ---
+Quelle: https://ambientcg.com (Seite jeder Textur, abgerufen 02.12.2026)
+
+CC0 (Assetseite: "All assets are released under the Creative Commons CC0 license, making them free to use without attribution - even in commercial circumstances.")
+
+Lizenz: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Gepackt beim Bau von werkzeuge/texturen/Packer (2K/1K, verkleinert und neu kodiert) in texturen_pc.fltx, texturen_handy.fltx und texturen_klein.fltx. Quellbilder im Repo unter inhalte_csharp/texturen/quelle (2K, JPG neu gespeichert). Belege je Textur auch in Fi-Austausch bilder/A1.45.0_G5_Texturmuster/lizenz.
+
+Texturen von ambientCG (https://ambientcg.com), abgerufen 02.12.2026:
+
+Plaster 001 (acg_Plaster001)
+  Seite: https://ambientcg.com/view?id=Plaster001
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: 8cac8b7439bdd8d4695c64302c8f1f57af5ecff57c4754d0f04601bd0eb80ce5
+  SHA-256 Original 2K Normal-Map (OpenGL): 3474c779968a42112240695fd4da5281d646b3bbf1e15c29e37df1476a58f598
+
+Bricks 060 (acg_Bricks060)
+  Seite: https://ambientcg.com/view?id=Bricks060
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: 9aadc6e4e80093506fa13aadf3656ecfc47cf2243447147e60111b681a0c4057
+  SHA-256 Original 2K Normal-Map (OpenGL): 558a17328b1149d6d7d244ad3a27603c209be3d150136ba726f9051d42ca6b4b
+
+Concrete 034 (acg_Concrete034)
+  Seite: https://ambientcg.com/view?id=Concrete034
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: fa27982687596d7aa080db1e9b88c30f48a3c32eb3e50b27a2ea27c431e4cde9
+  SHA-256 Original 2K Normal-Map (OpenGL): b077dfe6b3b8fbe794d82b9014d030fa01984a25ab67d2e21310995e6ea5b881
+
+Concrete 031 (acg_Concrete031)
+  Seite: https://ambientcg.com/view?id=Concrete031
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: 520f3591c0b3255b92cfe4ff842be081315c297df3e400c5860ebdbae932dd51
+  SHA-256 Original 2K Normal-Map (OpenGL): b0b94816a388cf5a9b1765517c4aa6856ed5782cdb39ee4ceecc6957965029d2
+
+Paving Stones 081 (acg_PavingStones081)
+  Seite: https://ambientcg.com/view?id=PavingStones081
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: c4868f9c927d06a70c7c1cf620f3b83c2154cce0b7d3e7d7bdf69a53c0002929
+  SHA-256 Original 2K Normal-Map (OpenGL): d47c16408fdd48af6e1e1b0e3f50b6a14493ede5d71deafaacc27966021272c9
+
+Grass 004 (acg_Grass004)
+  Seite: https://ambientcg.com/view?id=Grass004
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: 735b141c8f1972e70a45879424f1238fea9f887324173097785f4ac36e67e9a3
+  SHA-256 Original 2K Normal-Map (OpenGL): 15ccad231764049d6581a52076d02bb6b627df77895cb0508e4017d8a4877fef
+
+Wood Floor 051 (acg_WoodFloor051)
+  Seite: https://ambientcg.com/view?id=WoodFloor051
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: cd20f4039f62ca2b2430b8a4521774572a31ee586babac058a3afe178ed9ef5f
+  SHA-256 Original 2K Normal-Map (OpenGL): 4c49e6dad811b850ddf496cbab5c247292d4df61f25ba3108ba43d83aa242780
+
+Tiles 107 (acg_Tiles107)
+  Seite: https://ambientcg.com/view?id=Tiles107
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: a74664ca3721976b9407d5b1bba65534f616eb2519ae16d76b4ec5f426530bdb
+  SHA-256 Original 2K Normal-Map (OpenGL): 063e5e1ad15fadcf7453a2b6be8cb80d5d88da8aa79068f894a39f1414fef4db
+
+Roofing Tiles 006 (acg_RoofingTiles006)
+  Seite: https://ambientcg.com/view?id=RoofingTiles006
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: b0e04e0dba4b9d9b2e2307e425a0e6ecf4a34361cfdbffecf2516aef705ab263
+  SHA-256 Original 2K Normal-Map (OpenGL): 38fc141dee86d672588221b3b275ea541ad58099f783beabb879cf7137d30134
+
+Roofing Tiles 008 (acg_RoofingTiles008)
+  Seite: https://ambientcg.com/view?id=RoofingTiles008
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: 2a967815e9605612cf22984b7e026572349376d28079a149dc9fd3e0dc78cad7
+  SHA-256 Original 2K Normal-Map (OpenGL): 7179a4276ac6134ae387b799e1e34af677fae9e1648c7db878280443d402e806
+
+Carpet 012 (acg_Carpet012)
+  Seite: https://ambientcg.com/view?id=Carpet012
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 75f48bcf31010b2eb4868f93abd404c7ca336ba5f78db7800151048285f0ee67
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): a63fbb1b1bcb8eb89688086c0d4d818596e8c5c662d84d294bf404469da774fa
+
+Carpet 006 (acg_Carpet006)
+  Seite: https://ambientcg.com/view?id=Carpet006
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 870181ddbb400f999ed9cfbb76e46dfaff6f24e40fab1c133c105aeac349c454
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): 3cb978d6120b7f5798972744146d87d486a32fdffdfa6ef32ad03b806dcba116
+
+Carpet 014 (acg_Carpet014)
+  Seite: https://ambientcg.com/view?id=Carpet014
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-594); SHA-256 Quellbild im Repo Farbe: 0023a88738f34bea6542f4674445765bb42a19456ad37662c5f7a4de59ffc9fd
+  SHA-256 Quellbild im Repo Normal-Map (OpenGL): be493383f4a1dfef8ca8adf18b45c92ba1668f2c2c0bfb520d25788c021d24c2
+
+Gravel 022 (acg_Gravel022)
+  Seite: https://ambientcg.com/view?id=Gravel022
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  Abgerufen 03.12.2026 (Weisung P12-597, Uferrand b)
+  SHA-256 Original 2K Farbe: cba985739b556b31ce0798361068a2d009f7dc0bd32fadfcc126e5a6f2b4e1e8
+  SHA-256 Original 2K Normal-Map (OpenGL): 82de568fe838a280eb7d3d51f2341d4e7b261d4755339a1a964a14549a55c084
 
 ##############################################################################
 Tmds.DBus.Protocol (0.94.1), Lizenz MIT

@@ -408,7 +408,10 @@ public class WerkzeugGleichSpielTests
         Assert.Equal(geaendert, p.GeaenderteSpielRaeume);
         var datei = p.Exportieren(new DateTimeOffset(2026, 11, 25, 17, 0, 0, TimeSpan.FromHours(1)));
         var f = StadtFassung.Lesen(datei);
-        Assert.Contains("\"formatversion\": 5,", System.Text.Encoding.UTF8.GetString(datei), StringComparison.Ordinal);
+        // Format 5 (geaenderte Raeume), seit S 0.77.0 mit dem Licht des Exports Format 6 (Weisung P12-597); ohne Licht 5
+        Assert.Contains("\"formatversion\": 6,", System.Text.Encoding.UTF8.GetString(datei), StringComparison.Ordinal);
+        Assert.NotNull(f.Licht);
+        Assert.Contains("\"formatversion\": 5,", System.Text.Encoding.UTF8.GetString(f.MitLicht(null).Schreiben()), StringComparison.Ordinal);
         var stuecke = SpielRaumErsatz.Lesen(f.Stadtdaten);
         Assert.Equal(geaendert.Select(Projekt.SpielRaumKennung), stuecke.Select(s => s.Raum));
         Assert.Empty(StadtbauPruefung.Inhalt(f, D.Inhalt));

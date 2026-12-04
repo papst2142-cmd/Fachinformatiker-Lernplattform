@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Welle G5a (A 1.50.0): packt die Texturen beim Bau (PC BC1/BC5 2K, Handy ASTC 6x6 1K + Rueckfall). Nur Bauwerkzeug, wird nicht ausgeliefert. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Skia" />
+    <ProjectReference Include="..\..\..\src\Lernplattform.Engine\Lernplattform.Engine.csproj" />
+  </ItemGroup>
+</Project>

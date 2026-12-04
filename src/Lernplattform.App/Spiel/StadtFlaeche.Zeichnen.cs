@@ -338,7 +338,7 @@ public sealed partial class StadtFlaeche
         {
             Belastung.Bild(jetzt, LetzteZeichenzeitMs);
         }
-        if (b.Geht || b.Springt || b.IchBewegt || Dauerlauf || jetzt < _nachlaufBis || jetzt < _weiterBis || (_verkehr is not null && _spiel is { ImInnenraum: false } && _verkehr.Laeuft(jetzt, VerkehrNurNachBedienen)))
+        if (b.Geht || b.Springt || b.IchBewegt || Dauerlauf || TexturenWarten || jetzt < _nachlaufBis || jetzt < _weiterBis || (_verkehr is not null && _spiel is { ImInnenraum: false } && _verkehr.Laeuft(jetzt, VerkehrNurNachBedienen)))
         {
             // Welle Grafik G1: mit Bildbremse (Niedrig) erst nach 1 / Bilder Sekunden, sonst sofort wie vorher
             NaechstesBildAnfordern(jetzt);

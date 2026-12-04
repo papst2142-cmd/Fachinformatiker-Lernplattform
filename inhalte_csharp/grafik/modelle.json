@@ -86,8 +86,8 @@
    "lizenz": "CC0 1.0"
   }
  },
- "sha256": "840dafa08119f6fbec2f90d658e67dfa2a9ada5aae481ec53c75b3b82855f591",
- "bytes": 12787588,
+ "sha256": "7f39f19bff693d104f5526d838dd413c5db0160f71ccd6cc0082c7decca6be12",
+ "bytes": 12857562,
  "modelle": [
   {
    "name": "building-e",
@@ -3521,6 +3521,74 @@
     0.4562,
     0.26,
     0.0312
+   ]
+  },
+  {
+   "name": "gy-pine-r",
+   "paket": "graveyard",
+   "datei": "Models/OBJ format/pine.obj",
+   "atlas": null,
+   "dreiecke": 336,
+   "min": [
+    -0.589,
+    -0.1,
+    -0.6673
+   ],
+   "max": [
+    0.589,
+    2.2025,
+    0.6673
+   ]
+  },
+  {
+   "name": "gy-pine-crooked-r",
+   "paket": "graveyard",
+   "datei": "Models/OBJ format/pine-crooked.obj",
+   "atlas": null,
+   "dreiecke": 336,
+   "min": [
+    -0.5711,
+    -0.1,
+    -0.6673
+   ],
+   "max": [
+    0.6069,
+    2.0081,
+    0.6673
+   ]
+  },
+  {
+   "name": "gy-pine-fall-r",
+   "paket": "graveyard",
+   "datei": "Models/OBJ format/pine-fall.obj",
+   "atlas": null,
+   "dreiecke": 336,
+   "min": [
+    -0.589,
+    -0.1,
+    -0.6673
+   ],
+   "max": [
+    0.589,
+    2.2025,
+    0.6673
+   ]
+  },
+  {
+   "name": "gy-pine-fall-crooked-r",
+   "paket": "graveyard",
+   "datei": "Models/OBJ format/pine-fall-crooked.obj",
+   "atlas": null,
+   "dreiecke": 336,
+   "min": [
+    -0.5711,
+    -0.1,
+    -0.6673
+   ],
+   "max": [
+    0.6069,
+    2.0081,
+    0.6673
    ]
   }
  ]

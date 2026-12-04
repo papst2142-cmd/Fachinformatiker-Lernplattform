@@ -37,12 +37,18 @@ public class EngineFormateTests
     /// echte Datei der Nummer 2 (S 0.53.0) lesbar. Seit S 0.57.0 (Weisung P12-297) Format 4 nur fuer eine Paket-Stadt; die echte
     /// Datei der Nummer 3 (S 0.55.0) bleibt lesbar. Seit S 0.64.0 (Weisung P12-381) Format 5 nur mit geaenderten Raeumen des
     /// Spiels; die echte Datei der Nummer 4 (Paket-Stadt, mit dem Code von S 0.63.0, main 5913abc, geschrieben) bleibt lesbar,
-    /// Format 6 ist ein Fehler.
+    /// Format 7 ist ein Fehler (seit S 0.77.0 Format 6 mit Texturwahl, echte Datei der Nummer 5 aus S 0.76.0).
     /// </summary>
     [Fact]
     public void Fistadt_NeuereNummerFehler_EchteDateienLesbar()
     {
-        Assert.Equal(5, StadtFassung.FormatVersion);
+        Assert.Equal(6, StadtFassung.FormatVersion);
+        // S 0.77.0 (Welle G5a): echte Datei der Nummer 5 (geaenderter Raum des Spiels, S 0.76.0) liest sich und bleibt bitgleich
+        var fuenf = Testdatei("stadt_S0.76.0_raum.fistadt");
+        Assert.Contains("\"formatversion\": 5,", Encoding.UTF8.GetString(fuenf), StringComparison.Ordinal);
+        Assert.Contains("Fachinformatiker Stadtbau S 0.76.0", Encoding.UTF8.GetString(fuenf), StringComparison.Ordinal);
+        Assert.Equal(5, StadtFassung.FormatFuer(StadtFassung.Lesen(fuenf).Stadtdaten, StadtFassung.Lesen(fuenf).Karte, StadtFassung.Lesen(fuenf).Innenraeume));
+        Assert.Equal(fuenf, StadtFassung.Lesen(fuenf).Schreiben());
         var vier = Testdatei("stadt_S0.63.0_paket.fistadt");
         Assert.Contains("\"formatversion\": 4,", Encoding.UTF8.GetString(vier), StringComparison.Ordinal);
         Assert.Contains("Fachinformatiker Stadtbau S 0.63.0", Encoding.UTF8.GetString(vier), StringComparison.Ordinal);
@@ -60,7 +66,7 @@ public class EngineFormateTests
         var zwei = Testdatei("stadt_S0.53.0_arbeitsort.fistadt");
         Assert.Contains("\"formatversion\": 2,", Encoding.UTF8.GetString(zwei), StringComparison.Ordinal);
         Assert.Equal(2, StadtFassung.FormatFuer(StadtFassung.Lesen(zwei).Stadtdaten, StadtFassung.Lesen(zwei).Karte));
-        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 6,");
+        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 7,");
         var fehler = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neuer)));
         Assert.Contains(fehler.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
     }
@@ -74,7 +80,7 @@ public class EngineFormateTests
     [Fact]
     public void Fisbau_NeuereNummerNurLesen_EchteDateienLesbar()
     {
-        Assert.Equal(7, Projekt.FormatVersion);
+        Assert.Equal(8, Projekt.FormatVersion);
         var ablage = Daten.NeueAblage();
         Directory.CreateDirectory(ablage.Projekte);
         Projekt Oeffnen(string name, byte[] daten)
@@ -117,6 +123,14 @@ public class EngineFormateTests
         Assert.False(p6.NurLesen);
         Assert.Equal(("lindenau", "Lindenau am See"), p6.Paket);
 
+        // S 0.77.0 (Welle G5a): echte Datei der Nummer 7 (geaenderter Raum des Spiels, S 0.76.0) oeffnet sich zum Bearbeiten
+        var v7 = Testdatei("projekt_S0.76.0_raum.fisbau");
+        Assert.Contains("\"formatversion\": 7,", Encoding.UTF8.GetString(v7), StringComparison.Ordinal);
+        Assert.Contains("Fachinformatiker Stadtbau S 0.76.0", Encoding.UTF8.GetString(v7), StringComparison.Ordinal);
+        var p7 = Oeffnen("Raum Testdatei", v7);
+        Assert.False(p7.NurLesen);
+        Assert.Equal(["spiel:zuhause:apartment"], p7.GeaenderteSpielRaeume);
+
         var neuText = Ersetzt(Encoding.UTF8.GetString(v1), "\"formatversion\": 1,", "\"formatversion\": " + (Projekt.FormatVersion + 1) + ",");
         var neu = Encoding.UTF8.GetBytes(neuText);
         var pn = Oeffnen("Neuer", neu);
@@ -157,7 +171,7 @@ public class EngineFormateTests
     [Fact]
     public void Fisblueprint_NeuereNummerFehler_EchteDateienLesbar()
     {
-        Assert.Equal(3, Blueprint.FormatVersion);
+        Assert.Equal(4, Blueprint.FormatVersion);
         var v1 = Testdatei("blueprint_S0.8.0.fisblueprint");
         var v2 = Testdatei("blueprint_S0.18.0.fisblueprint");
         Assert.Contains("\"formatversion\": 1,", Encoding.UTF8.GetString(v1), StringComparison.Ordinal);
@@ -258,7 +272,7 @@ public class EngineFormateTests
     {
         var aktiv = (PyObjekt)Py.Lesen(Daten.Lesen(AktiveFassung.Ordner + AktiveFassung.Datei)!)!;
         Assert.Equal(1, AktiveFassung.FormatVon(aktiv));
-        Assert.Equal(2, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));   // seit Patch A 0.75.2 (Sollwert-Aenderung Nr. 17) Nicos Stadt 1 Fassung 2
+        Assert.Equal(3, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));   // seit Patch A 0.75.2 (Sollwert-Aenderung Nr. 17) Nicos Stadt 1 Fassung 2, seit A 1.50.0 (Nr. 35) Fassung 3 mit Licht
         var alt = Testdatei("aktiv_A0.62.0.json");
         Assert.DoesNotContain("\"format\"", Encoding.UTF8.GetString(alt), StringComparison.Ordinal);
         Assert.Equal(1, AktiveFassung.FormatVon((PyObjekt)Py.Lesen(alt)!));

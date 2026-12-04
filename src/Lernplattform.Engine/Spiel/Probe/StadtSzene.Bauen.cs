@@ -34,6 +34,7 @@ public sealed partial class StadtSzene
         var hindernisse = new List<(double, double, double, double)>();
         var wasser = new List<List<Vector2>>();
         var parkFlaechen = new List<(float X1, float Z1, float X2, float Z2)>();
+        var uferraender = new List<Uferrand>();
         var gleise = new List<List<Vector2>>();
         var gleisWerkzeug = new List<bool>();
         var andreaskreuze = new List<Bahnuebergang.Kreuz>();
@@ -108,6 +109,7 @@ public sealed partial class StadtSzene
                         // glatter Bogen, gleich breit, mit Ufer (Nachtrag 1, Wunsch 2); Welle K1: Radius je Eckpunkt
                         var glatt = flussLinie;
                         streifen.Add(new Streifen(glatt, FlussBreite + 0.3f, Hoehe.Ufer, Hoehe.Ufer, Farben.Ufer));
+                        uferraender.AddRange(FlussRaender(glatt, (FlussBreite + 0.3f) / 2));
                         streifen.Add(new Streifen(glatt, FlussBreite, Hoehe.Wasser, Hoehe.Wasser, Farben.Wasser));
                         wasser.Add(glatt);
                         break;
@@ -206,6 +208,7 @@ public sealed partial class StadtSzene
         foreach (var teich in teiche)
         {
             flaechen.Add(new Bodenflaeche(teich.MitUfer, Hoehe.Ufer, Farben.Ufer));
+            uferraender.Add(teich.Rand);
             flaechen.Add(new Bodenflaeche(teich.Rund, Hoehe.Wasser, Farben.Wasser));
         }
         foreach (var steg in stege)
@@ -267,10 +270,10 @@ public sealed partial class StadtSzene
             // Sammelliste 280 (A 0.59.1): ein Weg mit Feld radien als ein Band mit runden Ecken (ohne Feld wie bisher)
             if (StadtTuerweg.Gezeichnet(zugang, WegBreite) is { } rund)
             {
-                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
                 continue;
             }
-            Linie(teile, Punkte(Objekt(zugang)["weg"]), Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+            WegOhneRadien(teile, streifen, Punkte(Objekt(zugang)["weg"]), Mischen(Farben.Strasse, Weiss, 0.45f));
         }
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
@@ -372,7 +375,7 @@ public sealed partial class StadtSzene
                 StadtTueren.Windfang(teile, wand - (aussen * (tief + 0.02f)), vorn, aussen, hoehe, Gebaeudefarben.Tuer(stadt.Daten, ort));
                 if (gehweg && Vector2.Distance(vorn, anfang) > 0.02f && Vector2.Dot(anfang - vorn, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 return new StadtTuer(ort, vorn, aussen, anfang, false, hoehe, 0f) { Windfang = true, AnWand = wand };
             }
@@ -387,7 +390,7 @@ public sealed partial class StadtSzene
                 var mitteE = wand + (querE * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe);
                 if (gehweg && Vector2.Distance(mitteE, anfang) > 0.02f && Vector2.Dot(anfang - mitteE, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 // Sammelliste 267: die Glastuer eines Gebaeudes aus dem Editor wird als Tuer erkennbar (Tuerblatt und Klinke)
                 if (StadtTueren.MitGlasTuer(stuecke[eigene.Stueck].Name))
@@ -408,7 +411,7 @@ public sealed partial class StadtSzene
             var mitte = wand - (aussen * tiefe);
             if (gehweg && Vector2.Distance(mitte, anfang) > 0.02f && Vector2.Dot(anfang - mitte, aussen) > 0)
             {
-                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (modellTuer)
             {
@@ -447,11 +450,11 @@ public sealed partial class StadtSzene
             var weg = Vektoren(zier["weg"]);
             if (StadtTuerweg.Gezeichnet(zier, WegBreite) is { } rund)
             {
-                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+                streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
             }
             else
             {
-                Linie(teile, [.. weg.Select(v => (v.X, v.Y))], Hoehe.Weg, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                WegOhneRadien(teile, streifen, [.. weg.Select(v => (v.X, v.Y))], Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (haeuser.FirstOrDefault(h => h.Id.StartsWith(Py.Str(zier["modell"]) + "#", StringComparison.Ordinal)) is not { } haus)
             {
@@ -934,12 +937,15 @@ public sealed partial class StadtSzene
             Tueren = tueren,
             OrtBloecke = ortBloecke,
             Umgefaerbt = umgefaerbt,
+            TexturWahl = Texturen.HausWahl(stadt.Daten),
+            GebackenesLicht = stadt.Fassung?.Licht,
             Parks = parkFlaechen,
             Fluesse = [.. wasser],
             StadtteilNamen = Stadtbau.Stadtteile.Bereiche(stadt.Daten),
             Teiche = teiche,
             Stege = stege,
             Flaechen = flaechen,
+            Uferraender = uferraender,
             Eis = Wasser.EisAn(stadt.Daten),
             Zebras = zebras,
             Ampeln = ampeln,

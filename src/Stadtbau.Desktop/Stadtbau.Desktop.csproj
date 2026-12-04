@@ -38,4 +38,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Stadtbau.App\Stadtbau.App.csproj" />
   </ItemGroup>
+  <!-- Welle G5a (A 1.50.0): Texturen beim Bau packen und mitliefern -->
+  <PropertyGroup>
+    <TexturenGeraet>pc</TexturenGeraet>
+  </PropertyGroup>
+  <Import Project="../../werkzeuge/texturen/Texturen.targets" />
 </Project>

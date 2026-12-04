@@ -38,9 +38,10 @@ public sealed class StadtbauFassung2Tests
     }
 
     [Fact]
-    public void Aktiv_IstFassung2_MitKopfStadt1Grundlage0()
+    public void Fassung2_MitKopfStadt1Grundlage0()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        // seit A 1.50.0 (Sollwert-Aenderung Nr. 35) ist Fassung 3 aktiv (Fassung 2 plus Licht); Fassung 2 bleibt unveraendert liegen
+        var f = AktiveFassung.LadenNummer(Lesen, 2);
         Assert.Equal(2, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         Assert.Empty(StadtbauPruefung.Format(Py.Lesen(File.ReadAllBytes(Path.Combine(Pfade.Wurzel, AktiveFassung.Ordner + "stadt1_fassung2.fistadt")))));

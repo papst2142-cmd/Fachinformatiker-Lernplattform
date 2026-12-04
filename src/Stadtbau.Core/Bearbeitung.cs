@@ -1,6 +1,7 @@
 using System.Globalization;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using static Lernplattform.Core.Spiel.SpielDaten;
 
@@ -278,9 +279,41 @@ public static class Bearbeitung
     /// <summary>Boden eines Bereichs (parkett, teppich, fliesen, beton, ...).</summary>
     public static void Boden(PyObjekt gebaeude, string bereich, string boden) => Py.Setzen(Bereich(gebaeude, bereich), "boden", boden);
 
-    /// <summary>Boeden, die das Spiel zeichnet.</summary>
+    /// <summary>
+    /// Boeden, die das Spiel zeichnet. Welle G5a (S 0.77.0): Teppich mit der Kennung des Spiels „teppichboden“ (bis S 0.76.0
+    /// schrieb das Werkzeug „teppich“, das Spiel zeichnet beides als Teppich, <see cref="Texturen.BodenArt"/>).
+    /// </summary>
     public static readonly IReadOnlyList<(string Kennung, string Name)> Boeden =
-        [("parkett", "Parkett"), ("teppich", "Teppich"), ("fliesen", "Fliesen"), ("beton", "Beton")];
+        [("parkett", "Parkett"), ("teppichboden", "Teppich"), ("fliesen", "Fliesen"), ("beton", "Beton")];
+
+    /// <summary>Kennung der Liste <see cref="Boeden"/> fuer einen gespeicherten Boden (alt „teppich“ = „teppichboden“).</summary>
+    public static string? BodenKennung(string? boden) => boden == "teppich" ? "teppichboden" : boden;
+
+    /// <summary>
+    /// Welle G5a (Weisung P12-594, Nico 2: Teppich-Variante je Raum waehlbar, 1:1 mit dem Spiel): Textur eines Bereichs
+    /// (Feld <c>bodentextur</c>); null = Vorgabe des Gebaeudes (Feld faellt weg). Ungueltige Kennung = nichts, false.
+    /// </summary>
+    public static bool Bodentextur(PyObjekt gebaeude, string bereich, string? kennung)
+    {
+        if (kennung is not null && !Texturen.BodenWertGueltig(kennung))
+        {
+            return false;
+        }
+        var b = Bereich(gebaeude, bereich);
+        if (kennung is null)
+        {
+            b.RemoveAll(p => p.Key == Texturen.BodenFeld);
+        }
+        else
+        {
+            Py.Setzen(b, Texturen.BodenFeld, kennung);
+        }
+        return true;
+    }
+
+    /// <summary>Texturen, die zum Boden eines Bereichs passen (Kennung, Name); leer = keine Wahl (z. B. Doppelboden).</summary>
+    public static IReadOnlyList<(string Kennung, string Name)> BodenTexturen(string? boden) =>
+        Texturen.BodenArt(boden) is { } art ? [.. Texturen.VonArt(art).Select(k => (k, Texturen.Name(k)))] : [];
 
     /// <summary>Kurztext eines Stuecks fuer Anzeige und Screenreader.</summary>
     public static string Beschreibung(PyObjekt d) =>

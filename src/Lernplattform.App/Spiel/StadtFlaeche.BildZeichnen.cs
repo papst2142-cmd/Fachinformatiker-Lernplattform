@@ -24,7 +24,8 @@ public sealed partial class StadtFlaeche
     private static void SzeneZeichnen(IZeichenSchicht s, BildLage l)
     {
         var sichtProj = l.SichtProj;
-        s.SzeneBeginnen(l.Hell, l.Licht, l.Auge);
+        s.SzeneBeginnen(l.Hell, l.Licht, l.Auge, l.Draussen);
+        s.LichtBinden(l.Lichtkarte);
         if (l.Nachladen)
         {
             // Welle Nachladen: freigeben, hochladen, noetige Kacheln im Bild sofort (vor dem Zeichnen)

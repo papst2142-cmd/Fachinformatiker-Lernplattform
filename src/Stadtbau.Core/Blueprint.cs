@@ -23,14 +23,19 @@ public sealed class Blueprint
 
     /// <summary>S 0.9.0 (Weisung P12-48): Format 2 mit den Feldern <c>bauteile</c> und <c>eingang</c> (Gebaeude aus dem
     /// Editor); Format 1 (bis S 0.8.0) bleibt lesbar. S 0.31.0 (Sammelliste 264): Format 3 mit dem Feld <c>farben</c>
-    /// (Fassade, Dach, Rahmen wie <c>stadtdaten.farben</c>, null = wie das Modell); Format 1 und 2 bleiben lesbar.</summary>
-    public const long FormatVersion = 3;
+    /// (Fassade, Dach, Rahmen wie <c>stadtdaten.farben</c>, null = wie das Modell); Format 1 und 2 bleiben lesbar. S 0.77.0
+    /// (Welle G5a): Format 4 mit dem Feld <c>texturen</c> (Wand, Dach wie <c>stadtdaten.texturen</c>), nur wenn das Gebaeude eine
+    /// Texturwahl hat; jeder andere Blueprint bleibt Format 3 und bitgleich.</summary>
+    public const long FormatVersion = 4;
 
     public const string Endung = ".fisblueprint";
 
     public static readonly string[] Felder = ["format", "formatversion", "werkzeug", "name", "herkunft", "modell", "teile", "tuer", "weg", "schild", "innenraum", "personen", "bauteile", "eingang", "farben", "pruefsumme"];
 
     /// <summary>Felder von Format 2 (S 0.9.0 bis S 0.30.0).</summary>
+    /// <summary>Felder des Formats 4 (S 0.77.0, mit Texturwahl).</summary>
+    public static readonly string[] Felder4 = ["format", "formatversion", "werkzeug", "name", "herkunft", "modell", "teile", "tuer", "weg", "schild", "innenraum", "personen", "bauteile", "eingang", "farben", "texturen", "pruefsumme"];
+
     public static readonly string[] Felder2 = ["format", "formatversion", "werkzeug", "name", "herkunft", "modell", "teile", "tuer", "weg", "schild", "innenraum", "personen", "bauteile", "eingang", "pruefsumme"];
 
     /// <summary>Felder von Format 1 (bis S 0.8.0).</summary>
@@ -74,6 +79,9 @@ public sealed class Blueprint
 
     /// <summary>S 0.31.0 (Sammelliste 264): Farben des Gebaeudes <c>{fassade, dach, rahmen}</c>, null = wie das Modell.</summary>
     public PyObjekt? Farben { get; init; }
+
+    /// <summary>S 0.77.0 (Welle G5a): Texturwahl des Gebaeudes <c>{wand, dach}</c>, null = Vorgabe des Spiels.</summary>
+    public PyObjekt? HausTexturen { get; init; }
 
     /// <summary>Datei, aus der er gelesen wurde (null = noch nicht gespeichert).</summary>
     public string? Datei { get; private set; }
@@ -198,6 +206,7 @@ public sealed class Blueprint
             Bauteile = gebaut is null ? null : (List<object?>)Py.Kopie(gebaut["teile"])!,
             Eingang = gebaut is null ? null : (List<object?>)Py.Kopie(gebaut["eingang"])!,
             Farben = Get(Get(Aussen.Stadtdaten(a), Gebaeudefarben.Schluessel) as PyObjekt ?? [], s.Art == AussenArt.Haus ? ort : modell) is PyObjekt fb ? (PyObjekt)Py.Kopie(fb)! : null,
+            HausTexturen = Get(Get(Aussen.Stadtdaten(a), Texturen.Schluessel) as PyObjekt ?? [], s.Art == AussenArt.Haus ? ort : modell) is PyObjekt tx ? (PyObjekt)Py.Kopie(tx)! : null,
         };
     }
 
@@ -216,6 +225,7 @@ public sealed class Blueprint
         Bauteile = Bauteile,
         Eingang = Eingang,
         Farben = Farben,
+        HausTexturen = HausTexturen,
     };
 
     /// <summary>Der erste Zierweg (Tuer und Fussweg eines Gebaeudes ohne Ort) zu einem Modell.</summary>
@@ -292,6 +302,14 @@ public sealed class Blueprint
             foreach (var (teil, wert) in Farben)
             {
                 AussenBearbeitung.FarbeSetzen(aussen, Modell, teil, wert as string);
+            }
+        }
+        // S 0.77.0 (Welle G5a): ebenso die Texturwahl
+        if (HausTexturen is { Count: > 0 })
+        {
+            foreach (var (teil, wert) in HausTexturen)
+            {
+                AussenBearbeitung.TexturSetzen(aussen, Modell, teil, wert as string);
             }
         }
         // S 0.22.1 (Weisung P12-94, selbst gefunden): ein Gebaeude der Landschaft sucht die Ladepruefung des Spiels
@@ -508,7 +526,7 @@ public sealed class Blueprint
     private PyObjekt OhnePruefsumme() => new()
     {
         { "format", Format },
-        { "formatversion", FormatVersion },
+        { "formatversion", HausTexturen is { Count: > 0 } ? 4L : 3L },
         { "werkzeug", Werkzeug.Kennzeile },
         { "name", Name },
         { "herkunft", Herkunft },
@@ -524,10 +542,20 @@ public sealed class Blueprint
         { "farben", Farben },
     };
 
+    private PyObjekt OhnePruefsummeMitTexturen()
+    {
+        var o = OhnePruefsumme();
+        if (HausTexturen is { Count: > 0 })
+        {
+            o.Add("texturen", HausTexturen);
+        }
+        return o;
+    }
+
     /// <summary>Inhalt der Datei: je Feld eine Zeile (json.dumps), Pruefsumme sha256 wie bei der Fassung.</summary>
     public byte[] Schreiben()
     {
-        var objekt = OhnePruefsumme();
+        var objekt = OhnePruefsummeMitTexturen();
         objekt.Add("pruefsumme", StadtFassung.Pruefsumme(objekt));
         var text = new StringBuilder("{\n");
         for (var i = 0; i < objekt.Count; i++)
@@ -569,7 +597,7 @@ public sealed class Blueprint
         {
             throw new StadtbauFehler([Texte.BlueprintKaputt]);
         }
-        var felder = Py.Int(d["formatversion"]) switch { 1 => Felder1, 2 => Felder2, _ => Felder };
+        var felder = Py.Int(d["formatversion"]) switch { 1 => Felder1, 2 => Felder2, 3 => Felder, _ => Felder4 };
         var funde = new List<string>();
         funde.AddRange(felder.Where(f => !Py.Hat(d, f)).Select(f => $"Feld „{f}“ fehlt."));
         funde.AddRange(d.Select(p => p.Key).Where(k => !felder.Contains(k)).Select(k => $"Feld „{k}“ ist unbekannt."));
@@ -602,6 +630,11 @@ public sealed class Blueprint
         {
             throw new StadtbauFehler([Texte.BlueprintKaputt]);
         }
+        var texturen = Get(d, "texturen");
+        if (texturen is not null and not PyObjekt || (texturen is PyObjekt to && (to.Count == 0 || to.Any(t => !Texturen.HausWertGueltig(t.Key, t.Value)))))
+        {
+            throw new StadtbauFehler([Texte.BlueprintKaputt]);
+        }
         if (bauteile is not null)
         {
             try
@@ -628,13 +661,14 @@ public sealed class Blueprint
             Bauteile = bauteile as List<object?>,
             Eingang = eingang as List<object?>,
             Farben = farben as PyObjekt,
+            HausTexturen = texturen as PyObjekt,
         };
     }
 
     /// <summary>Gleiches Gebaeude (alles ausser Name, Herkunft und Datei)?</summary>
     public bool GleichesGebaeude(Blueprint b) =>
-        Modell == b.Modell && PythonJson.Standard(new List<object?> { Teile, Tuer, Weg, Schild, Innenraum, Personen, Bauteile, Eingang, Farben })
-            == PythonJson.Standard(new List<object?> { b.Teile, b.Tuer, b.Weg, b.Schild, b.Innenraum, b.Personen, b.Bauteile, b.Eingang, b.Farben });
+        Modell == b.Modell && PythonJson.Standard(new List<object?> { Teile, Tuer, Weg, Schild, Innenraum, Personen, Bauteile, Eingang, Farben, HausTexturen })
+            == PythonJson.Standard(new List<object?> { b.Teile, b.Tuer, b.Weg, b.Schild, b.Innenraum, b.Personen, b.Bauteile, b.Eingang, b.Farben, b.HausTexturen });
 
     /// <summary>Mitte der Grundflaeche relativ zur Ecke (fuer Tests und Anzeige).</summary>
     public Vector2 Mitte()
@@ -742,6 +776,7 @@ public sealed class Blueprint
             Bauteile = alt.Bauteile,
             Eingang = alt.Eingang,
             Farben = alt.Farben,
+            HausTexturen = alt.HausTexturen,
         };
         var ziel = Path.Combine(ablage.Blueprints, DateiName(neuerName));
         // nur Gross-/Kleinschreibung anders: unter Windows dieselbe Datei, unter Linux und Android eine andere

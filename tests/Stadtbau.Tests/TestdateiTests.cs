@@ -70,12 +70,18 @@ public class TestdateiTests
         var neu = Erzeugen();
         if (Environment.GetEnvironmentVariable("STADTBAU_TESTDATEI_SCHREIBEN") == "1")
         {
-            File.WriteAllBytes(Path.Combine(Daten.Wurzel, Datei), neu);
+            File.WriteAllBytes(Path.Combine(Daten.Wurzel, Datei), StadtFassung.Lesen(neu).MitLicht(null).Schreiben());   // alte Datei ohne Licht
         }
         var alt = Daten.Lesen(Datei) ?? throw new FileNotFoundException(Datei);
         // die Versionsnummer des Werkzeugs (und damit die Pruefsumme) darf sich aendern, alles andere nicht; seit S 0.59.0
         // (Weisung P12-334) schreibt der Export die breiten Grundrisse, die das Spiel in die alte Datei einsetzt (Werkzeug = Spiel)
-        Assert.Equal(PythonJson.Text(OhneWerkzeug(neu), true), PythonJson.Text(OhneWerkzeug(MitBreit(alt)), true));
+        // seit S 0.77.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35) rechnet der Export das Licht und schreibt es mit (Format 6):
+        // das Licht der neuen Datei ist genau die Rechnung des Werkzeugs zur alten Datei, sonst ist alles gleich
+        var breit = StadtFassung.Lesen(MitBreit(alt));
+        var licht = Projekt.LichtFuer(breit, D)!;
+        Assert.True(licht.Rg.AsSpan().SequenceEqual(StadtFassung.Lesen(neu).Licht!.Rg));
+        Assert.Equal(PythonJson.Text(OhneWerkzeug(neu), true), PythonJson.Text(OhneWerkzeug(breit.MitLicht(licht).Schreiben()), true));
+        Assert.NotEqual(PythonJson.Text(OhneWerkzeug(neu), true), PythonJson.Text(OhneWerkzeug(MitBreit(alt)), true));   // Gegenprobe ohne Licht
         Assert.NotEqual(PythonJson.Text(OhneWerkzeug(neu), true), PythonJson.Text(OhneWerkzeug(alt), true));   // Gegenprobe
     }
 
@@ -122,8 +128,8 @@ public class TestdateiTests
     {
         // seit W4b (Weisung P12-228) nennt die mitgelieferte aktiv.json Nicos Stadt 1 als Fassung 1; die Testdatei hier ist
         // eine andere Fassung 1 (Probe der Einbau-Technik aus W4a) und liegt nur im Testordner; seit Patch A 0.75.2 (Weisung
-        // P12-263) nennt aktiv.json Fassung 2
-        Assert.Equal(2, AktiveFassung.Laden(Daten.Lesen).Nummer);
+        // P12-263) nennt aktiv.json Fassung 2, seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35) Fassung 3
+        Assert.Equal(3, AktiveFassung.Laden(Daten.Lesen).Nummer);
         Assert.NotEqual(Daten.Lesen("inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt"), LesenMitFassung1("inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt"));
         var f = AktiveFassung.Laden(LesenMitFassung1);
         Assert.Equal(1, f.Nummer);

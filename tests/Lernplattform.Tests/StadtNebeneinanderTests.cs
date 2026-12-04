@@ -84,7 +84,11 @@ public sealed class StadtNebeneinanderTests
         Assert.Equal(reihe.Zaehlung, neben.Zaehlung);
         // feste Zaehlwerte (siehe Fest); bei Abweichung die Einzelwerte je Kachel und Netz in der Meldung (Vergleich zwischen Rechnern).
         // Welle A 1.22.0: sie gelten mit dem Zug im festen Netz wie bis A 1.21.1; ohne ihn (heute) ist die Zaehlung eine andere
+        // Welle G5b (A 1.50.0): ebenso ohne die neuen Uferraender (Uferrand b, Weisung P12-597); sie kommen nur im Netz der Stadt dazu
         StadtSzene.ZugImFestnetzFuerTests = true;
+        StadtSzene.UferrandAusFuerTests = true;
+        // A 1.50.0 (Sollwert-Aenderung Nr. 36): ebenso mit den alten Tannen (TannenReparaturTests prueft die reparierten)
+        Tannenmodelle.AltFuerTests = true;
         try
         {
             var altReihe = Bauen(name, nacheinander: true);
@@ -95,6 +99,8 @@ public sealed class StadtNebeneinanderTests
         finally
         {
             StadtSzene.ZugImFestnetzFuerTests = false;
+            StadtSzene.UferrandAusFuerTests = false;
+            Tannenmodelle.AltFuerTests = false;
         }
         Assert.NotEqual(Fest[name], reihe.Zaehlung);
     }
@@ -142,7 +148,9 @@ public sealed class StadtNebeneinanderTests
         ["stadt1"] = "teile 855, streifen 902, stuecke 58, haeuser 9, frei 58199, laternen 74, saetze 4, kacheln 16, ecken 3087072, indizes 362748, gruen 216864/27084",
         ["stadt1-winter"] = "teile 855, streifen 902, stuecke 58, haeuser 9, frei 58199, laternen 74, saetze 4, kacheln 16, ecken 3087072, indizes 362748, gruen 216864/27084",
         ["testkarte"] = "teile 12444, streifen 14312, stuecke 928, haeuser 174, frei 925469, laternen 1184, saetze 8, kacheln 256, ecken 40459050, indizes 4777782, gruen 2191572/301200",
-        ["paket"] = "teile 302, streifen 258, stuecke 32, haeuser 7, frei 10393, laternen 22, saetze 8, kacheln 4, ecken 1615887, indizes 186471, gruen 136512/18072",
+        // Welle A 1.50.0 (Weisung P12-595): die Wege ohne runde Ecken der Paket-Stadt (7 Tueren) sind Streifen mit Rampe statt
+        // flacher Baender (vorher teile 302, streifen 258)
+        ["paket"] = "teile 293, streifen 265, stuecke 32, haeuser 7, frei 10393, laternen 22, saetze 8, kacheln 4, ecken 1615887, indizes 186471, gruen 136512/18072",
     };
 }
 

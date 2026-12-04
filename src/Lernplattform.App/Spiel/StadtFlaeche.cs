@@ -419,7 +419,13 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     public string GlText { get; private set; } = "";
 
     /// <summary>Weisung P12-499: Grafik-Zeile (OpenGL, Renderer, Treiber, Hersteller) der zuletzt gestarteten Flaeche; null = noch keine.</summary>
-    public static string? ZuletztGrafik { get; private set; }
+    /// Welle G5a (A 1.50.0): dazu die Zeile der Texturen (Datei, Format, Ladezeit oder Grund ohne Texturen).
+    public static string? ZuletztGrafik
+    {
+        get => _zuletztGrafik is null ? null : _zuletztGrafik + " · " + TexturenZeile + " · " + LichtZeile;
+        private set => _zuletztGrafik = value;
+    }
+    private static string? _zuletztGrafik;
 
     /// <summary>Weisung P12-499: Bildzeiten der zuletzt gestarteten Flaeche; null = noch keine.</summary>
     public static BildZeiten? ZuletztZeiten { get; private set; }
@@ -659,6 +665,10 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             _autoDunstOrte = DunstOrte(gl, _autoProgramm);
             InstanzenEinrichten(gl, es, v);
             GrafikEinrichten(gl, es, v);
+            // Welle G5a: Texturen im Hintergrund lesen, hochgeladen wird beim ersten Bild, sobald sie da sind
+            TexturenVergessen();
+            LichtVergessen();
+            TexturenVorladen();
             _genauigkeitGemeldet = false;
             GenauigkeitZeilen = "";
             _marke = GlNetz.Laden(gl, ProbeWelt.Zielmarke());
@@ -716,6 +726,8 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _programm = 0;
         _autoProgramm = 0;
         _instanzProgramm = 0;
+        TexturenVergessen();
+        LichtVergessen();
         _instanzen.Clear();
         _gruen = null;
         _autoNetze.Clear();

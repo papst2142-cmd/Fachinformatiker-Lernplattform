@@ -283,7 +283,10 @@ internal static unsafe class VulkanRoh
         public uint SType; public nint PNext; public uint Flags;
     }
 
-    /// <summary>Name der Vulkan-Bibliothek je System (Mac: nur mit MoltenVK, das wir nicht mitliefern).</summary>
+    /// <summary>MoltenVK (Vulkan auf Metal), seit A 1.50.0 in den Mac-Paketen mitgeliefert, nur fuer die Messung der Probe.</summary>
+    public const string MoltenVk = "libMoltenVK.dylib";
+
+    /// <summary>Name der Vulkan-Bibliothek je System (Mac: ein installiertes Vulkan, sonst das mitgelieferte MoltenVK).</summary>
     public static string[] Bibliotheken()
     {
         if (OperatingSystem.IsWindows())
@@ -296,7 +299,7 @@ internal static unsafe class VulkanRoh
         }
         if (OperatingSystem.IsMacOS() || OperatingSystem.IsMacCatalyst())
         {
-            return ["libvulkan.1.dylib", "libMoltenVK.dylib"];
+            return ["libvulkan.1.dylib", MoltenVk];
         }
         return ["libvulkan.so.1", "libvulkan.so"];
     }

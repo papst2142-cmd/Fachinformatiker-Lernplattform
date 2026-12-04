@@ -110,6 +110,11 @@ public sealed partial class StadtSzene
         public const float Wasser = 0.034f;
         public const float Gleisbett = 0.034f;
         public const float Weg = 0.046f;
+        /// <summary>
+        /// Welle A 1.50.0 (Weisung P12-592/593/594, Nico 4a): Weg an der Tuer knapp ueber dem Boden (an der Unterkante des Sockels),
+        /// steigt bis zum Gehweg auf <see cref="Weg"/>.
+        /// </summary>
+        public const float WegTuer = 0.004f;
         /// <summary>Phase 13 Welle 4a: Gehweg neben der Strasse (unter der Strasse, ueber dem Fussweg zur Tuer).</summary>
         public const float Gehweg = 0.052f;
         public const float Strasse = 0.058f;
@@ -210,6 +215,9 @@ public sealed partial class StadtSzene
 
     /// <summary>S 0.8.0: Flaechen am Boden (Ufer und Wasser der Teiche) im Netz der Stadt.</summary>
     public IReadOnlyList<Bodenflaeche> Flaechen { get; private init; } = [];
+
+    /// <summary>Welle G5b (Uferrand b, Weisung P12-597): weiche Raender vom Ufer zur Wiese (Teiche rundum, Fluss beidseits).</summary>
+    public IReadOnlyList<Uferrand> Uferraender { get; private init; } = [];
 
     /// <summary>S 0.8.0 (Frage 6 = a): Schalter <c>stadtdaten.wasser.eis</c>; nur im Winter friert das Wasser zu.</summary>
     public bool Eis { get; private init; }
@@ -525,6 +533,10 @@ public sealed partial class StadtSzene
     private Netz NetzBauen(bool fern, Instanzplan? plan, Auswahl? auswahl)
     {
         var netzAuswahl = NetzBauenRoh(fern, plan, auswahl);
+        if (!TexturenAusFuerTests)
+        {
+            netzAuswahl.BodenMarkieren(BodenTexturen);
+        }
         return auswahl is { Kachel: { } k } ? netzAuswahl.NurKachel(k, Breite, Tiefe) : netzAuswahl;
     }
 

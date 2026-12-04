@@ -37,15 +37,18 @@ public sealed partial class StadtFlaeche
 
         public void ZeitabfrageBeginnen() => f.ZeitabfrageBeginnen();
 
-        public void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge)
+        public void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen)
         {
             var gl = Gl;
+            f.TexturenBinden(gl, draussen);
             gl.UseProgram(f._programm);
             gl.Uniform1f(f._ortHell, hell);
             LichtSetzen(gl, f._lichtOrte, licht, auge);
             f.DunstSetzen(gl, f._dunstOrte);
             gl.Uniform1f(f._ortDurch, 0f);
         }
+
+        public void LichtBinden(Lichtkarte? karte) => f.LichtkarteBinden(Gl, karte);
 
         public void KachelnNachladen((float X, float Z)? ziel, float mitteX, float mitteZ, Matrix4x4 sichtProj)
         {

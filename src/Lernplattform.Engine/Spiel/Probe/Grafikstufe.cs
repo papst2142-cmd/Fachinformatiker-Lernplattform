@@ -336,6 +336,34 @@ public static class Grafikstufen
     private const long Gb = 1024L * 1024 * 1024;
 
     /// <summary>
+    /// A 1.50.0 (Nico, Option 0 zum langsamen Ubuntu-Bild): Texturen nur mit Grafikkarte. Zeichnet der Renderer nur mit dem
+    /// Prozessor (<see cref="OhneGrafikkarte"/>), bleiben die Farben wie bis A 1.49.0; <paramref name="grund"/> ist dann die
+    /// Zeile fuer den Problembericht, sonst leer.
+    /// </summary>
+    public static bool TexturenErlaubt(string? renderer, out string grund)
+    {
+        if (OhneGrafikkarte(renderer))
+        {
+            grund = "Texturen: aus: kein Grafikchip (" + renderer + "), Farben wie bisher";
+            return false;
+        }
+        grund = "";
+        return true;
+    }
+
+    /// <summary>
+    /// Zeichnet der Renderer ohne Grafikkarte (nur mit dem Prozessor: llvmpipe, softpipe, SwiftShader, Microsoft Basic Render,
+    /// „Software“)? Gilt fuer Zeile 1 der automatischen Wahl und seit A 1.50.0 fuer die Texturen (ohne Grafikkarte keine).
+    /// </summary>
+    public static bool OhneGrafikkarte(string? renderer)
+    {
+        var r = (renderer ?? "").ToUpperInvariant();
+        return r.Contains("LLVMPIPE", StringComparison.Ordinal) || r.Contains("SOFTPIPE", StringComparison.Ordinal)
+            || r.Contains("SWIFTSHADER", StringComparison.Ordinal) || r.Contains("BASIC RENDER", StringComparison.Ordinal)
+            || r.Contains("SOFTWARE", StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Nico 4 = b: automatische Wahl nach Geraet, nur einmal beim ersten Start (Merker fehlt), danach nie von allein.
     /// Feste Tabelle (erste passende Zeile gilt; seit A 1.43.0 davor Zeile 0 = <see cref="Geraeteliste"/>):
     /// <list type="number">
@@ -355,9 +383,7 @@ public static class Grafikstufen
             return new(liste.Stufe, "0 Geraeteliste " + liste.Name);
         }
         var r = (g.Renderer ?? "").ToUpperInvariant();
-        if (r.Contains("LLVMPIPE", StringComparison.Ordinal) || r.Contains("SOFTPIPE", StringComparison.Ordinal)
-            || r.Contains("SWIFTSHADER", StringComparison.Ordinal) || r.Contains("BASIC RENDER", StringComparison.Ordinal)
-            || r.Contains("SOFTWARE", StringComparison.Ordinal))
+        if (OhneGrafikkarte(g.Renderer))
         {
             return new(Grafikstufe.Niedrig, "1 Zeichnung ohne Grafikkarte");
         }

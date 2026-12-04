@@ -37,6 +37,8 @@ public class MainActivity : AvaloniaMainActivity
         // Energie fuer die Textdatei „Gerät und Hardware“ bei „An CC senden“ (wie die Lernplattform; nie Seriennummer,
         // Geraete- oder Werbe-ID)
         Lernplattform.Android.GeraetZusatz.Einrichten(this);
+        // Welle G5a (A 1.50.0): Texturen aus den Assets der APK
+        Lernplattform.Android.HandyTexturen.Einrichten(this);
 #if UPDATEPROBE
         Lernplattform.Android.KonfigProbe.OnCreate(this, Intent);
 #endif

@@ -21,7 +21,8 @@ public sealed partial class Innenraum
         _teile.Add(Quader(-20, -0.08f, -20, Breite + 20, -0.02f, Tiefe + 20, Mischen(Farben.Wiese, Vector3.Zero, 0.1f)));
         var flur = Objekt(Gebaeude["flur"]);
         _teile.Add(Quader(0, -0.02f, 0, Breite, 0.02f, Tiefe, Farben.Boden));
-        _bodenFarben["flur"] = Flaeche(0, (float)Py.F(flur["y"]), Breite, (float)Py.F(flur["h"]), Get(flur, "boden") as string, null, null, 0.03f, Hex(flur, "bodenfarbe"));
+        _bodenFarben["flur"] = Flaeche(0, (float)Py.F(flur["y"]), Breite, (float)Py.F(flur["h"]), Get(flur, "boden") as string, null, null, 0.03f, Hex(flur, "bodenfarbe"),
+            Get(flur, "bodentextur") as string);
         foreach (var raum in Liste(Gebaeude["raeume"]).Select(Objekt))
         {
             var boden = Get(raum, "boden") as string;
@@ -31,7 +32,8 @@ public sealed partial class Innenraum
             {
                 wahl = BodenAkzent(eintrag[1]);
             }
-            _bodenFarben[Py.Str(raum["id"])] = Flaeche((float)Py.F(raum["x"]), (float)Py.F(raum["y"]), (float)Py.F(raum["w"]), (float)Py.F(raum["h"]), boden, akzent, wahl, 0.035f, Hex(raum, "bodenfarbe"));
+            _bodenFarben[Py.Str(raum["id"])] = Flaeche((float)Py.F(raum["x"]), (float)Py.F(raum["y"]), (float)Py.F(raum["w"]), (float)Py.F(raum["h"]), boden, akzent, wahl, 0.035f, Hex(raum, "bodenfarbe"),
+                Get(raum, "bodentextur") as string);
         }
         // Innenwaende wie fisi_game._segments (ohne die vier Aussenwaende am Ende)
         var stuecke = Wege.Wandstuecke(Gebaeude);
@@ -86,14 +88,17 @@ public sealed partial class Innenraum
 
     /// <summary>
     /// Boden einer Flaeche: Art (parkett, teppichboden, fliesen, beton), Raumfarbe als Hauch, Fliesen mit
-    /// Fugen; <paramref name="fest"/> (bodenfarbe) ersetzt die Farbe der Art. Gibt die Bodenfarbe zurueck.
+    /// Fugen; <paramref name="fest"/> (bodenfarbe) ersetzt die Farbe der Art. <paramref name="textur"/> (bodentextur, Welle G5a)
+    /// waehlt die Textur der Bodenart. Gibt die Bodenfarbe zurueck.
     /// </summary>
-    private Vector3 Flaeche(float x, float z, float w, float t, string? boden, Vector3? raumFarbe, Vector3? wahl, float hoehe, Vector3? fest = null)
+    private Vector3 Flaeche(float x, float z, float w, float t, string? boden, Vector3? raumFarbe, Vector3? wahl, float hoehe, Vector3? fest = null,
+        string? textur = null)
     {
         var farbe = boden switch
         {
             "parkett" => Farben.Parkett,
-            "teppichboden" => raumFarbe is { } r ? Mischen(Farben.Teppich, r, 0.35f) : Farben.Teppich,
+            // „teppich“ schrieb das Werkzeug bis S 0.76.0 (Welle G5a: Teppich auch dort Teppich, Werkzeug = Spiel)
+            "teppichboden" or "teppich" => raumFarbe is { } r ? Mischen(Farben.Teppich, r, 0.35f) : Farben.Teppich,
             "fliesen" => Farben.Fliesen,
             "beton" => Farben.Beton,
             _ => raumFarbe is { } r2 ? Mischen(Farben.Boden, r2, 0.18f) : Farben.Boden,
@@ -105,6 +110,13 @@ public sealed partial class Innenraum
         if (wahl is { } akzent)
         {
             farbe = Mischen(farbe, akzent, 0.3f);
+        }
+        // Welle G5a (A 1.50.0): Fliesen, Parkett, Teppich und Beton mit Textur (die Textur hat eigene Fugen, die gezeichneten
+        // Linien entfallen); eine eigene Farbe aus dem Werkzeug oder ein Akzent bleibt wie bisher
+        if (fest is null && wahl is null && !StadtSzene.TexturenAusFuerTests && Texturen.InnenSchicht(Ort, boden, textur) is var schicht and >= 0)
+        {
+            _teile.Add(Quader(x, 0.02f, z, x + w, hoehe, z + t, farbe with { Y = farbe.Y + Texturen.Marke(schicht) }));
+            return farbe;
         }
         _teile.Add(Quader(x, 0.02f, z, x + w, hoehe, z + t, farbe));
         if (boden == "fliesen")

@@ -36,6 +36,14 @@ gleiche Ringe, gleiche Farben), (2) Flaechen nach unten (Normale y < -0,9) ganz 
 Wagenboden) fallen weg, (3) Dreiecke ohne Flaeche (zwei gleiche Ecken oder Kreuzprodukt unter 2e-7, mit Abstand ueber der Grenze 1e-7,
 unter der das Spiel beim Zeichnen ein Dreieck ohnehin weglaesst, Netz.Hinzu) fallen weg.
 
+Reparierte Tannen (A 1.50.0, Weisung P12-606 Punkt 4, Sollwert-Aenderung Nr. 36): ein Eintrag mit "sparen":
+"tanne" liest dieselbe Original-Datei und legt sie als NEUES Modell (Name mit Zusatz "-r") hinten an; die alten Tannen
+bleiben bytegleich. Regel (reparieren_tanne): (1) Dreiecke, die schon einmal gleich in der Datei stehen (die OBJ-Dateien
+pine*.obj des Graveyard Kit enthalten das ganze Netz zweimal), fallen weg; (2) jede Flaeche, die genau auf einer
+anderen Flaeche mit Gegen-Normale liegt (Unterseite einer Nadelschicht: oben gruen, unten braun in derselben Ebene,
+flackert im Bild als Gittermuster; im Herbst-Modell auch bei gleicher Farbe, das Licht ist oben und unten verschieden), wandert um TANNE_ABSTAND entlang ihrer eigenen Normale nach aussen,
+wenn ihre Normale nach unten zeigt. Farben und Umriss bleiben.
+
 Eigene Formen der Fest-Deko (A 1.38.0): ein Eintrag mit "erzeugt": "fest" und "paket": "eigen" baut das Modell aus
 fest_formen.py (kein ZIP, eigenes Werk, keine Fremdlizenz) und haengt es hinten an.
 
@@ -1060,6 +1068,40 @@ def sparen_raeder12(z, pfad):
     return aus
 
 
+TANNE_ABSTAND = 0.02  # Modell-Einheiten (Tanne 2,3 hoch): Unterseite so weit unter die gruene Flaeche
+
+
+def _normale(ecken):
+    a, b, c = ecken
+    u = [b[i] - a[i] for i in range(3)]
+    w = [c[i] - a[i] for i in range(3)]
+    n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+    laenge = math.sqrt(sum(x * x for x in n))
+    return tuple(x / laenge for x in n) if laenge > 0 else (0.0, 0.0, 0.0)
+
+
+def reparieren_tanne(z, pfad):
+    """Reparierte Tanne (Regel oben im Kopf): doppelte Dreiecke weg, Unterseiten unter die Oberseite schieben."""
+    gesehen, dreiecke = set(), []
+    for d in obj_wandeln(z, pfad):
+        if d in gesehen:
+            continue
+        gesehen.add(d)
+        dreiecke.append(d)
+    ebene = {}
+    for i, d in enumerate(dreiecke):
+        ebene.setdefault(frozenset(tuple(round(k, 5) for k in p) for p in d[0]), []).append(i)
+    aus = []
+    for i, d in enumerate(dreiecke):
+        n = _normale(d[0])
+        gegen = [j for j in ebene[frozenset(tuple(round(k, 5) for k in p) for p in d[0])]
+                 if j != i and sum(a * b for a, b in zip(n, _normale(dreiecke[j][0]))) < -0.99]
+        if gegen and n[1] < 0:
+            d = (tuple(tuple(p[k] + n[k] * TANNE_ABSTAND for k in range(3)) for p in d[0]),) + tuple(d[1:])
+        aus.append(d)
+    return aus
+
+
 def gedreht(dreiecke, grad):
     """Um die Hochachse drehen (nur 180: x und z spiegeln, Umlaufsinn bleibt)."""
     if grad % 360 == 0:
@@ -1113,6 +1155,8 @@ def main():
             continue
         elif eintrag.get("sparen") == "raeder12":
             dreiecke = sparen_raeder12(z, eintrag["datei"])
+        elif eintrag.get("sparen") == "tanne":
+            dreiecke = reparieren_tanne(z, eintrag["datei"])
         elif eintrag["datei"].endswith(".fbx"):
             dreiecke = fbx_figur(z, eintrag["datei"], eintrag["haut"], eintrag.get("arme", 0))
         else:

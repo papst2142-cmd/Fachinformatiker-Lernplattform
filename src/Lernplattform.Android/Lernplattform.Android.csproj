@@ -73,4 +73,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Lernplattform.App\Lernplattform.App.csproj" />
   </ItemGroup>
+  <!-- Welle G5a (A 1.50.0): Texturen beim Bau packen und mitliefern -->
+  <PropertyGroup>
+    <TexturenGeraet>handy</TexturenGeraet>
+  </PropertyGroup>
+  <Import Project="../../werkzeuge/texturen/Texturen.targets" />
 </Project>
