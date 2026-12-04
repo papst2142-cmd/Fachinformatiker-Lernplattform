@@ -149,6 +149,55 @@ public class SenkeBrueckeTests
         Assert.Equal(2, ohne.BodenTeile);
     }
 
+    /// <summary>
+    /// Chat-Fund P12-624 Punkt 2: das Netz des Gelaendes deckt das ganze Loch im Boden (Rechteck der Senke mit
+    /// <see cref="Gelaende.RandRaster"/>), sonst bleibt am Rand ein Spalt (Himmel, Seite des Wassers). Gegenprobe: mit dem Bereich
+    /// nur um die gemalten Punkte (ein Raster Rand) fehlen Zellen im aeusseren Ring.
+    /// </summary>
+    [Fact]
+    public void Gelaende_NetzDecktGanzesLoch_Gegenprobe()
+    {
+        var g = Szene(MitSenke()).Gelaende!;
+        var (x1, z1, x2, z2) = g.Senke!.Value;
+        const float r = Gelaende.Raster;
+        var zellen = g.Zellen(r, 1000, 1000).ToHashSet();
+        var fehlt = new List<string>();
+        var alt = 0;
+        float ax1 = float.MaxValue, az1 = float.MaxValue, ax2 = float.MinValue, az2 = float.MinValue;
+        foreach (var ((i, j), _) in g.Gemalt)
+        {
+            (ax1, az1, ax2, az2) = (MathF.Min(ax1, (i - 1) * r), MathF.Min(az1, (j - 1) * r), MathF.Max(ax2, (i + 1) * r), MathF.Max(az2, (j + 1) * r));
+        }
+        for (var s = (int)MathF.Round(x1 / r); s < (int)MathF.Round(x2 / r); s++)
+        {
+            for (var z = (int)MathF.Round(z1 / r); z < (int)MathF.Round(z2 / r); z++)
+            {
+                if (!zellen.Contains((s, z)) && fehlt.Count < 5)
+                {
+                    fehlt.Add($"Zelle {s}/{z} fehlt");
+                }
+                alt += s * r < ax1 - 0.001f || (s + 1) * r > ax2 + 0.001f || z * r < az1 - 0.001f || (z + 1) * r > az2 + 0.001f ? 1 : 0;
+            }
+        }
+        Assert.True(fehlt.Count == 0, string.Join("\n", fehlt));
+        Assert.True(alt > 0, "Gegenprobe: der alte Bereich deckte schon alles");
+        // fern (Raster 1,0): jeder Punkt des Rechtecks liegt in einer Zelle des fernen Netzes
+        const float rf = Gelaende.RasterFern;
+        var fern = g.Zellen(rf, 1000, 1000).ToHashSet();
+        var fehltFern = new List<string>();
+        for (var x = x1 + 0.01f; x < x2; x += 0.25f)
+        {
+            for (var z = z1 + 0.01f; z < z2; z += 0.25f)
+            {
+                if (!fern.Contains(((int)MathF.Floor(x / rf), (int)MathF.Floor(z / rf))) && fehltFern.Count < 5)
+                {
+                    fehltFern.Add($"fern: {x:F2}/{z:F2} ohne Zelle");
+                }
+            }
+        }
+        Assert.True(fehltFern.Count == 0, string.Join("\n", fehltFern));
+    }
+
     [Fact]
     public void Formate_NurMitSenke_Fistadt7_Fisbau9()
     {

@@ -47,7 +47,7 @@ public sealed class FensterBTests
     public void BankUndAmt_FensterbildStattGelb_ZweiLeuchten_Fest()
     {
         var sz = Szene();
-        foreach (var id in Netz.FensterHaeuser)
+        foreach (var id in new[] { "bank", "amt" })
         {
             var haus = sz.Haeuser.Single(h => h.Id == id);
             var netz = sz.HausNetz(haus);
@@ -85,16 +85,120 @@ public sealed class FensterBTests
         StadtSzene.FensterAltFuerTests = true;
         try
         {
-            Assert.Contains(Netz.FensterHaeuser, id => GelbeEcken(sz.HausNetz(sz.Haeuser.Single(h => h.Id == id))) > 0);
+            Assert.Contains(new[] { "bank", "amt" }, id => GelbeEcken(sz.HausNetz(sz.Haeuser.Single(h => h.Id == id))) > 0);
         }
         finally
         {
             StadtSzene.FensterAltFuerTests = false;
         }
-        foreach (var haus in sz.Haeuser.Where(h => !Netz.FensterHaeuser.Contains(h.Id.Split('#')[0])))
+        foreach (var haus in sz.Haeuser.Where(h => !sz.HatEigeneFenster(h)))
         {
             var netz = sz.HausNetz(haus);
             Assert.DoesNotContain(Enumerable.Range(0, netz.AnzahlEcken), e => Texturen.Lesen(netz.FarbeAn(e)).Schicht == Texturen.Fenster);
+        }
+    }
+
+    /// <summary>Senkrechte Dreiecke eines Netzes in einer Fensterfarbe (gelb, dunkelblau, tuerkis; auch mit Leuchtmarke) ohne Fensterbild.</summary>
+    private static int Vierecke(Netz netz)
+    {
+        var farben = new[] { Gelb, Netz.Farbe("#5B6B8C"), Netz.Farbe("#22D3EE") };
+        var n = 0;
+        for (var t = 0; t < netz.Indizes.Count / 3; t++)
+        {
+            var e = (int)netz.Indizes[t * 3];
+            if (MathF.Abs(netz.Normale(e).Y) >= 0.3f)
+            {
+                continue;
+            }
+            var (schicht, f) = Texturen.Lesen(netz.FarbeAn(e));
+            f = f.X >= 3.5f ? f - new Vector3(Nachtlicht.Marke) : f;
+            n += schicht != Texturen.Fenster && f.X < 1.5f && farben.Any(g => Vector3.Distance(f, g) < 0.03f) ? 1 : 0;
+        }
+        return n;
+    }
+
+    /// <summary>
+    /// Weisung P12-625 Punkt 2 (Nico woertlich: alle Fenster, die nur Vierecke waren, bei Eigenmodellen gegen die neuen Fenster
+    /// tauschen): ueber alle Orte, Freischaltungen und Stufen der aktiven Stadt (<see cref="DaecherTests.Staende"/>) hat kein Haus
+    /// ein einfarbiges Fensterviereck mehr; jedes Haus mit eigenen Fenstern hat Fensterbild und nachts genau 2 leuchtende Fenster.
+    /// Gegenprobe: mit der Darstellung bis A 1.50.0 haben die eigenen Modelle Vierecke. Schreibt die Liste je Haus.
+    /// </summary>
+    [Fact]
+    public void AlleEigenenModelle_KeinViereck_ZweiLeuchten_Gegenprobe()
+    {
+        var stadt = AktiveFassung.Laden(Lesen);
+        var aktiv = stadt.StadtFuer(stadt.MitKarte(SpielInhaltTests.Inhalt));
+        var liste = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var mitFenster = 0;
+        foreach (var (name, stand) in DaecherTests.Staende())
+        {
+            var sz = StadtSzene.Bauen(aktiv, stand, SpielGrafikTests.Bibliothek.Value);
+            foreach (var haus in sz.Haeuser)
+            {
+                var netz = sz.HausNetz(haus);
+                Assert.True(Vierecke(netz) == 0, $"{name} {haus.Id}: {Vierecke(netz)} Fensterdreiecke ohne Fensterbild, eigen {sz.HatEigeneFenster(haus)}, Scheiben {netz.FensterScheiben}, Ecken {netz.AnzahlEcken}, Teile {haus.TeileBis - haus.TeileVon}, Stuecke {haus.StueckeBis - haus.StueckeVon}");
+                int vorher;
+                StadtSzene.FensterAltFuerTests = true;
+                try
+                {
+                    vorher = Vierecke(sz.HausNetz(haus));
+                }
+                finally
+                {
+                    StadtSzene.FensterAltFuerTests = false;
+                }
+                if (sz.HatEigeneFenster(haus))
+                {
+                    mitFenster++;
+                    Assert.True(vorher > 0, $"{name} {haus.Id}: Gegenprobe ohne Vierecke");
+                    Assert.True(netz.FensterScheiben > 0, $"{name} {haus.Id}: keine Scheibe");
+                    Assert.Equal(Netz.LeuchtJeHaus, netz.LeuchtFenster.Count);
+                }
+                var id = haus.Id.Split('#')[0];
+                var zeile = $"{id}\tScheiben {netz.FensterScheiben}\tvorher Viereck {(vorher > 0 ? "ja" : "nein")}\tjetzt Rahmen {(netz.FensterScheiben > 0 ? "ja" : "nein")}";
+                if (!liste.TryGetValue(id, out var alt) || !alt.Contains(zeile, StringComparison.Ordinal))
+                {
+                    liste[id] = alt is null ? zeile : alt + " | " + name + ": " + zeile;
+                }
+            }
+        }
+        Assert.True(mitFenster > 10, "zu wenige Haeuser mit eigenen Fenstern: " + mitFenster);
+        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_FENSTERLISTE") is { Length: > 0 } ziel)
+        {
+            File.WriteAllLines(ziel, liste.Values);
+        }
+    }
+
+    /// <summary>
+    /// Chat-Fund P12-624 Punkt 7 (helle Striche am Amt, im Winter mit Schnee): ein Fenster, das eine Tuer zudeckt, bleibt nicht als
+    /// duenner Kasten vor der Wand stehen. Gegenprobe: bis A 1.50.0 stehen am Amt solche Kaesten (in Wandfarbe).
+    /// </summary>
+    [Fact]
+    public void ZugedeckteFenster_KeinKastenVorDerWand_Gegenprobe()
+    {
+        static int Kaesten(StadtSzene sz)
+        {
+            var haus = sz.Haeuser.Single(h => h.Id == "amt");
+            var n = 0;
+            for (var i = haus.TeileVon; i < haus.TeileBis; i++)
+            {
+                var f = sz.Teile[i];
+                var (dx, dy, dz) = (f.X2 - f.X1, f.Y2 - f.Y1, f.Z2 - f.Z1);
+                var duenn = MathF.Min(MathF.Abs(dx), MathF.Abs(dz)) is > 0.001f and < 0.035f;
+                // Kasten in der Wandfarbe des Hauses (erster Block)
+                n += duenn && MathF.Abs(dy) > 0.001f && f.Farbe == sz.Teile[haus.TeileVon].Farbe ? 1 : 0;
+            }
+            return n;
+        }
+        Assert.Equal(0, Kaesten(Szene()));
+        StadtSzene.FensterAltFuerTests = true;
+        try
+        {
+            Assert.True(Kaesten(Szene()) > 0, "Gegenprobe: bis A 1.50.0 keine zugedeckten Kaesten am Amt");
+        }
+        finally
+        {
+            StadtSzene.FensterAltFuerTests = false;
         }
     }
 }

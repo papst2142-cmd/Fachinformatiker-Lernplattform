@@ -102,6 +102,9 @@ public sealed class Gelaende
     /// <summary>Gemalte Hoehen je Rasterpunkt (i, j) in Feldern (nicht Hundertsteln).</summary>
     public IReadOnlyDictionary<(int I, int J), float> Gemalt => _gemalt;
 
+    /// <summary>Rand des Rechtecks einer Senke in Rasterpunkten um die tiefen Punkte (A 1.51.0, P12-624: 2).</summary>
+    public const int RandRaster = 2;
+
     public Gelaende(IReadOnlyList<Huegel> huegel, Dictionary<(int I, int J), float> gemalt)
     {
         Huegel = huegel;
@@ -111,7 +114,10 @@ public sealed class Gelaende
         {
             if (h < 0)
             {
-                (x1, z1, x2, z2) = (MathF.Min(x1, (i - 1) * Raster), MathF.Min(z1, (j - 1) * Raster), MathF.Max(x2, (i + 1) * Raster), MathF.Max(z2, (j + 1) * Raster));
+                // zwei Raster Rand: der aeussere Ring liegt ganz auf 0 und deckt die Kante des Bodens (sonst sah man ueber der
+                // Boeschung die Seitenflaeche des Bodens als dunkle Linie, Chat-Fund P12-624 Punkt 2)
+                (x1, z1, x2, z2) = (MathF.Min(x1, (i - RandRaster) * Raster), MathF.Min(z1, (j - RandRaster) * Raster),
+                    MathF.Max(x2, (i + RandRaster) * Raster), MathF.Max(z2, (j + RandRaster) * Raster));
             }
         }
         Senke = x1 > x2 ? null : (x1, z1, x2, z2);
@@ -125,7 +131,7 @@ public sealed class Gelaende
     /// <summary>Wasserspiegel in Senken (eine Hoehe fuer alle Senken, 0,45 unter dem Boden): tieferes Gelaende steht unter Wasser.</summary>
     public const float Wasserspiegel = -0.45f;
 
-    /// <summary>Rechteck um alle Senken (gemalte Hoehe unter 0) mit einem Rasterpunkt Rand; null ohne Senke (dann aendert sich nichts).</summary>
+    /// <summary>Rechteck um alle Senken (gemalte Hoehe unter 0) mit <see cref="RandRaster"/> Rasterpunkten Rand; null ohne Senke (dann aendert sich nichts).</summary>
     public (float X1, float Z1, float X2, float Z2)? Senke { get; }
 
     /// <summary>Bruecken der Szene (Mittellinie A-B, halbe Breite mit Gehweg): dort geht die Figur auf Hoehe 0 ueber das Wasser.</summary>
@@ -423,6 +429,12 @@ public sealed class Gelaende
         {
             (x1, z1, x2, z2) = (MathF.Min(x1, (i - 1) * Raster), MathF.Min(z1, (j - 1) * Raster), MathF.Max(x2, (i + 1) * Raster), MathF.Max(z2, (j + 1) * Raster));
         }
+        // A 1.51.0 (P12-624): das ganze Rechteck der Senke (Rand RandRaster) gehoert zum Netz, sonst blieb im aeusseren Ring ein
+        // Spalt zum Loch im Boden (Himmel und Seite des Wassers sichtbar)
+        if (Senke is { } sk)
+        {
+            (x1, z1, x2, z2) = (MathF.Min(x1, sk.X1), MathF.Min(z1, sk.Z1), MathF.Max(x2, sk.X2), MathF.Max(z2, sk.Z2));
+        }
         return x1 > x2 ? null : (x1, z1, x2, z2);
     }
 
@@ -444,8 +456,10 @@ public sealed class Gelaende
                 // A 1.51.0 (G5c): auch Senken, und das ganze Rechteck der Senken (dort hat der Boden der Stadt ein Loch)
                 if (Hoehe(s * raster, z * raster) != 0f || Hoehe((s + 1) * raster, z * raster) != 0f
                     || Hoehe(s * raster, (z + 1) * raster) != 0f || Hoehe((s + 1) * raster, (z + 1) * raster) != 0f
-                    || (Senke is { } sk && s * raster >= sk.X1 - 0.001f && (s + 1) * raster <= sk.X2 + 0.001f && z * raster >= sk.Z1 - 0.001f
-                        && (z + 1) * raster <= sk.Z2 + 0.001f))
+                    // P12-624: jede Zelle, die das Rechteck schneidet (fern mit Raster 1,0 liegt der Rand der Senke mitten in einer Zelle;
+                    // nur ganz innen liegende Zellen liessen dort einen Spalt von 0,5 zum Loch im Boden)
+                    || (Senke is { } sk && (s + 1) * raster > sk.X1 + 0.001f && s * raster < sk.X2 - 0.001f && (z + 1) * raster > sk.Z1 + 0.001f
+                        && z * raster < sk.Z2 - 0.001f))
                 {
                     yield return (s, z);
                 }

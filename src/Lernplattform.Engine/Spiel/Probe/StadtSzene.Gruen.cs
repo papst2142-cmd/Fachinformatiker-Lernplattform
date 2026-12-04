@@ -84,6 +84,12 @@ public sealed partial class StadtSzene
     /// <summary>Phase 8 W10 (Nico 3b): Nummern der eigenen Fenster in <see cref="Teile"/>, die nachts leuchten.</summary>
     public IReadOnlySet<int> LichtTeile { get; private init; } = new HashSet<int>();
 
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-625): alle Fenster-Kaesten der eigenen Modelle (Bloecke mit Fensterraster), hell oder dunkel, ohne die an
+    /// einer Tuer in Wandfarbe. Ein Haus mit solchen Kaesten bekommt das Fensterbild (<see cref="Netz.FensterBild"/>).
+    /// </summary>
+    public IReadOnlySet<int> FensterTeile { get; private init; } = new HashSet<int>();
+
     /// <summary>Phase 8 W11 (Nico P8-45): die 21 Strassenlaternen nach Nicos Skizze (<see cref="Nachtlicht.Plaetze"/>), einmal je Szene.</summary>
     public IReadOnlyList<Nachtlicht.Laterne> Laternen => _laternen ??= Nachtlicht.Plaetze(this);
 

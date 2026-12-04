@@ -1,11 +1,13 @@
-Die Stadt zeigt jetzt die Jahreszeiten auf ihren Oberflächen: Frühlingswiese mit Blumen, buntes Herbstlaub mit nassen Straßen, Schnee auf allen Dächern und ein zugefrorener See im Winter. Das Wasser bewegt sich, Flachdächer bekommen eine Bitumen-Oberfläche, und Bank und Amt haben echte Fenster.
+Die Stadt zeigt jetzt die Jahreszeiten auf ihren Oberflächen: Frühlingswiese mit Blumen, buntes Herbstlaub mit nassen Straßen, Schnee auf allen Dächern und ein zugefrorener See im Winter. Das Wasser bewegt sich, Flachdächer bekommen eine Bitumen-Oberfläche, und Bank, Amt und Lokschuppen haben echte Fenster.
 
 - Frühling: die Wiese ist frischer grün, dazwischen stehen kleine Blumen.
 - Herbst: auf Wiesen und Wegen liegt buntes Laub, unter Bäumen dichter als auf freien Flächen. Die Straßen sind nass und glänzen; nachts spiegelt sich der Schein der Laternen darin.
 - Winter: Boden und Wege liegen unter Schnee, auf jedem Dach liegt Schnee auf der ganzen Fläche. Der See und der Fluss frieren zu. Die Spielfigur geht nicht auf das Eis, sie bleibt am Ufer.
 - Das Wasser hat eine eigene Wellen-Oberfläche, die sich langsam bewegt; am Ufer ist es heller und flach, zur Mitte hin tiefer. Bei der Grafikstufe „Niedrig“ steht das Wasser still.
 - Alle Flachdächer zeigen eine Bitumen-Oberfläche, der Wasserturm ist grau. Dächer ändern ihre Farbe im Jahr nur noch durch Schnee.
-- Bank und Amt haben Fenster mit Rahmen, Sprossen und Fensterbank statt gelber Flächen. Nachts leuchten je Haus genau zwei Fenster.
+- Bank, Amt und Lokschuppen haben Fenster mit Rahmen, Sprossen und Fensterbank statt gelber Flächen. Nachts leuchten je Haus genau zwei Fenster.
+- Wege zu den Türen: der Weg zum Möbelhaus hat keine runde Ausbuchtung mehr vor der Tür, sondern biegt mit einem schrägen Stück ab. Der Weg zum Steg am See schließt jetzt sauber an den Steg an. An den Türen flackert der Weg nicht mehr (er liegt ein kleines Stück höher über dem Boden).
+- Am Mac erscheint keine Meldung „Lernplattform wurde unerwartet beendet“ mehr. Eine Messung im Hintergrund, die prüft, ob das Gerät die neuere Grafikschnittstelle Vulkan kann, läuft am Mac nicht mehr und auf den anderen Geräten nie, während das Spiel offen ist. So kostet sie im Spiel keine Bilder.
 - In der Ferne zeichnet das Spiel Bäume in einer einfacheren Form. Aus der Nähe sehen sie aus wie bisher. Das spart Zeichenarbeit.
 - Neu im Stadtbau-Werkzeug gebaute Städte können Senken mit Wasser haben. Führt eine Straße darüber, wird sie von selbst zur Brücke mit Geländer und Bogen, und die Figur geht über die Brücke. Die heutige Stadt hat keine Senke und bleibt, wie sie ist.
 - Alles kommt aus dem Zeichnen der Grafikkarte und kostet keine zusätzlichen Dreiecke. Rechner ohne eigenen Grafikchip zeigen weiter die glatten Farben wie bisher.

@@ -284,7 +284,7 @@ public sealed partial class StadtSzene
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
         {
-            streifen.Add(new Streifen(f.Glatt, Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
         }
         // Nachtrag 1 zu P7-13 (Wunsch 1): Baeume weichen Strassen, Fusswegen, Gleisen und dem Fluss aus
         var baeume = new BaumPlaner([
@@ -446,7 +446,9 @@ public sealed partial class StadtSzene
                 // Kasten: die zwei Ecken decken quer, Hoehe und Tiefe ganz ab (Waende laufen in x oder z)
                 if (StadtTueren.AufTuerFlaeche(new(f.X1, f.Y1, f.Z1), new(f.X2, f.Y2, f.Z2), new(f.X1, f.Y1, f.Z1), mitte, aussen, hoehe, hinten))
                 {
-                    teile[nr] = f with { Farbe = wandFarbe };
+                    // A 1.51.0 (Chat-Fund P12-624 Punkt 7): das zugedeckte Fenster bleibt nicht als Kasten vor der Wand stehen (seine
+                    // Oberkante zeigte sich als heller Strich, im Winter mit Schnee); bis A 1.50.0 nur in Wandfarbe
+                    teile[nr] = FensterAlt.Value ? f with { Farbe = wandFarbe } : f with { Farbe = wandFarbe, X2 = f.X1, Y2 = f.Y1, Z2 = f.Z1 };
                 }
             }
             return new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten);
@@ -939,6 +941,7 @@ public sealed partial class StadtSzene
             // W11: dazu das Zifferblatt der Bahnhofsuhr
             LichtTeile = alleFenster.Where(f => teile[f.Teil].Farbe != Farben.Fenster && teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil)
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
+            FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,
             OrtBloecke = ortBloecke,

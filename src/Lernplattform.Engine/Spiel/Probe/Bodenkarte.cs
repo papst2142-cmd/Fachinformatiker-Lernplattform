@@ -155,9 +155,49 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
             }
             return d;
         }
+        // A 1.51.0 (Chat-Fund P12-624 Punkt 4): Abstand fuer die Wassertiefe mit acht Nachbarn (gerade 1, schraeg Wurzel 2); mit
+        // dem Abstand oben (vier Nachbarn) lief die Tiefe in Rauten und eckigen Flecken
+        float[] AbstandRund(Func<int, bool> ziel)
+        {
+            const float s2 = 1.41421356f;
+            var d = new float[b * h];
+            for (var i = 0; i < d.Length; i++)
+            {
+                d[i] = ziel(i) ? 0f : 1e9f;
+            }
+            for (var z = 0; z < h; z++)
+            {
+                for (var x = 0; x < b; x++)
+                {
+                    var i = (z * b) + x;
+                    if (x > 0) { d[i] = MathF.Min(d[i], d[i - 1] + 1f); }
+                    if (z > 0)
+                    {
+                        d[i] = MathF.Min(d[i], d[i - b] + 1f);
+                        if (x > 0) { d[i] = MathF.Min(d[i], d[i - b - 1] + s2); }
+                        if (x < b - 1) { d[i] = MathF.Min(d[i], d[i - b + 1] + s2); }
+                    }
+                }
+            }
+            for (var z = h - 1; z >= 0; z--)
+            {
+                for (var x = b - 1; x >= 0; x--)
+                {
+                    var i = (z * b) + x;
+                    if (x < b - 1) { d[i] = MathF.Min(d[i], d[i + 1] + 1f); }
+                    if (z < h - 1)
+                    {
+                        d[i] = MathF.Min(d[i], d[i + b] + 1f);
+                        if (x < b - 1) { d[i] = MathF.Min(d[i], d[i + b + 1] + s2); }
+                        if (x > 0) { d[i] = MathF.Min(d[i], d[i + b - 1] + s2); }
+                    }
+                }
+            }
+            return d;
+        }
         var rg = new byte[b * h * 2];
         // Wassertiefe: Abstand zum naechsten Nicht-Wasser
-        var zumUfer = Abstand(i => art[i] != 4);
+        var zumUfer = AbstandRund(i => art[i] != 4);
         var voll = TiefeVoll / zelle;
         for (var i = 0; i < b * h; i++)
         {

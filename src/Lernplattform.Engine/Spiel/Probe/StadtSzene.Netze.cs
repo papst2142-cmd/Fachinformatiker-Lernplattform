@@ -356,6 +356,7 @@ public sealed partial class StadtSzene
                 TeilHinzu(netz, i);
                 SatteldachMerken(sattel, i, start, netz.AnzahlEcken);
             }
+            var eigeneBis = netz.AnzahlEcken;
             for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
             {
                 if (!ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original)
@@ -369,7 +370,7 @@ public sealed partial class StadtSzene
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
-            TexturenMarkieren(netz, haus, ohne, sattel);
+            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -381,6 +382,7 @@ public sealed partial class StadtSzene
             TeilHinzu(gefaerbt, i);
             SatteldachMerken(sattel, i, start, gefaerbt.AnzahlEcken);
         }
+        var eigeneBis2 = gefaerbt.AnzahlEcken;
         gefaerbt.Faerbung = null;
         for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
         {
@@ -396,7 +398,7 @@ public sealed partial class StadtSzene
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
-        TexturenMarkieren(gefaerbt, haus, ohne, sattel);
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -438,7 +440,8 @@ public sealed partial class StadtSzene
     /// Flachdaechern; Ziegel auf Satteldaechern nur mit Wahl im Werkzeug, fuer alle erst nach Nicos Bild-OK
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
-    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel)
+    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
+        int eigeneBis)
     {
         if (!TexturenAus.Value)
         {
@@ -449,12 +452,26 @@ public sealed partial class StadtSzene
                 return;
             }
             netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel);
-            // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2): Bank und Amt mit Fensterbild, nachts 2 Fenster an
-            if (!FensterAlt.Value && Netz.FensterHaeuser.Contains(haus.Id.Split('#')[0]))
+            // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
+            // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
+            if (!FensterAlt.Value && HatEigeneFenster(haus))
             {
-                netz.FensterBild();
+                netz.FensterBild(eigeneBis);
             }
         }
+    }
+
+    /// <summary>A 1.51.0 (Weisung P12-625): hat das Haus Fenster-Kaesten eines eigenen Modells (<see cref="FensterTeile"/>)?</summary>
+    public bool HatEigeneFenster(StadtHaus haus)
+    {
+        for (var i = haus.TeileVon; i < haus.TeileBis; i++)
+        {
+            if (FensterTeile.Contains(i))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Gegenprobe Fenster b: Bank und Amt mit den gelben Lichtflaechen wie bis A 1.50.0 (nur Tests, je Ablauf).</summary>

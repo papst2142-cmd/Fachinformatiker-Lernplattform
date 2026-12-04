@@ -112,9 +112,17 @@ public sealed partial class StadtSzene
         public const float Weg = 0.046f;
         /// <summary>
         /// Welle A 1.50.0 (Weisung P12-592/593/594, Nico 4a): Weg an der Tuer knapp ueber dem Boden (an der Unterkante des Sockels),
-        /// steigt bis zum Gehweg auf <see cref="Weg"/>.
+        /// steigt bis zum Gehweg auf <see cref="Weg"/>. Welle A 1.51.0 (Weisung P12-627, Nico Bild 2: Streifen und Flackern an der
+        /// Tuer im Winter): vorher 0,004, nur 0,003 ueber dem Boden (Oberkante 0,001); mit 16 Bit Tiefenpuffer (Handy und ANGLE am PC)
+        /// kaempften Weg und Boden um dieselben Bildpunkte. Jetzt genau eine Schicht (<see cref="Schicht"/>) ueber dem Boden.
         /// </summary>
-        public const float WegTuer = 0.004f;
+        public const float WegTuer = Boden + Schicht;
+
+        /// <summary>Oberkante des Bodens der Stadt.</summary>
+        public const float Boden = 0.001f;
+
+        /// <summary>Kleinster Abstand zweier flacher Schichten, die sich ueberdecken (sonst Flackern im Tiefenpuffer mit 16 Bit).</summary>
+        public const float Schicht = 0.012f;
         /// <summary>Phase 13 Welle 4a: Gehweg neben der Strasse (unter der Strasse, ueber dem Fussweg zur Tuer).</summary>
         public const float Gehweg = 0.052f;
         public const float Strasse = 0.058f;

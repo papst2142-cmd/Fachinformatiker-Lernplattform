@@ -8,12 +8,11 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// (Rahmen, Sprossen, Fensterbank, Glas), und nachts leuchten je Haus genau <see cref="LeuchtJeHaus"/> Fenster an beliebiger
 /// Seite: nur aussen sichtbare Scheiben (je Richtung die aeusserste Ebene), Unterkante ab <see cref="UnterkanteAb"/> (keine
 /// Tuerscheiben), fest gewaehlt nach einem Wert aus ihrer Lage (bei jedem Start gleich, kein Flackern). Keine Dreiecke dazu.
+/// Seit Weisung P12-625 an jedem Haus mit eigenen Fenster-Kaesten (<see cref="StadtSzene.HatEigeneFenster"/>), nur auf den eigenen
+/// Teilen (Ecken vor <c>eckenBis</c>), nie auf Grafik-Modellen.
 /// </summary>
 public sealed partial class Netz
 {
-    /// <summary>Haeuser mit Fenster b.</summary>
-    public static readonly IReadOnlyList<string> FensterHaeuser = ["bank", "amt"];
-
     /// <summary>Nachts leuchtende Fenster je Haus.</summary>
     public const int LeuchtJeHaus = 2;
 
@@ -31,7 +30,7 @@ public sealed partial class Netz
     /// Richtung) eigene Ecken mit u (0,02 bis 0,98, +4 wenn sie nachts leuchtet) im Rot und v im Blau, Marke
     /// <see cref="Texturen.Fenster"/>. Die Dreiecke bleiben, nur die Ecken der Scheiben werden eigene; die schmalen Kanten der Lichtkaesten bekommen die Rahmenfarbe.
     /// </summary>
-    public void FensterBild()
+    public void FensterBild(int eckenBis = int.MaxValue)
     {
         var n = _indizes.Count / 3;
         Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
@@ -42,6 +41,10 @@ public sealed partial class Netz
         bool Glas(int t)
         {
             var e = _indizes[t * 3];
+            if (e >= eckenBis)
+            {
+                return false;
+            }
             if (MathF.Abs(Nn(e).Y) > 0.3f)
             {
                 return false;
@@ -174,19 +177,25 @@ public sealed partial class Netz
                 }
             }
         }
-        // Kanten der Lichtkaesten (oben, unten, schmale Seiten): Rahmenfarbe ohne Leuchten, keine gelbe Flaeche bleibt
+        // Kanten der Lichtkaesten (oben, unten, schmale Seiten): Rahmenfarbe ohne Leuchten, keine gelbe Flaeche bleibt; seit P12-625
+        // auch die Kanten der dunklen und tuerkisen Fensterkaesten (kein einfarbiges Viereck bleibt)
+        var dunkel = Farbe("#5B6B8C");
         var rahmen = new Vector3(0.94f, 0.94f, 0.92f);
         for (var t = 0; t < n; t++)
         {
             for (var j = 0; j < 3; j++)
             {
                 var e = (int)_indizes[(t * 3) + j];
+                if (e >= eckenBis)
+                {
+                    continue;
+                }
                 var g = F((uint)e);
                 if (g.X >= 3.5f)
                 {
                     g -= new Vector3(Nachtlicht.Marke);
                 }
-                if (g.X < 1.5f && Vector3.Distance(g, licht) < 0.03f)
+                if (g.X < 1.5f && (Vector3.Distance(g, licht) < 0.03f || Vector3.Distance(g, dunkel) < 0.03f || Vector3.Distance(g, tuerkis) < 0.03f))
                 {
                     _ecken[(e * Zahlen) + 6] = rahmen.X;
                     _ecken[(e * Zahlen) + 7] = rahmen.Y;
