@@ -136,10 +136,19 @@ public sealed class LaubersatzTests
         // gezeichnet wird die zugeteilte Form
         var g = SpielGrafikTests.Bibliothek.Value;
         Assert.All(Laub(a), s => Assert.Equal(a.LaubWahl[Platz(s)], Laubersatz.FormVon(a.Zeichenmodell(s.Name, g.Modell(s.Name)!, s.Lage))));
-        // alle sechs Formen kommen vor; die grosse Gruppe der Rundkronen (gemeinsam gezeichnet) hat eine Form
+        // P12-650 (Nico a): alle 15 gemischt, auch die 10 Rundkronen der grossen Gruppe; jede Form hoechstens 4 Mal, alle sechs
+        // kommen vor, auch in der Gruppe selbst; nahe Nachbarn (unter 4 m) haben verschiedene Formen
+        static int HoechstensGleich(IEnumerable<int> formen) => formen.GroupBy(x => x).Max(x => x.Count());
         Assert.Equal([1, 2, 3, 4, 5, 6], wahlA.Select(w => w.Form).Distinct().Order());
-        Assert.All(wahlA.Where(w => w.Name == "wd-tree_1_a"), w => Assert.Equal(Laubersatz.Grossform["wd-tree_1_a"], w.Form));
-        Assert.Equal(5, wahlA.Where(w => w.Name == "wd-tree_3_a").Select(w => w.Form).Distinct().Count());
+        Assert.True(HoechstensGleich(wahlA.Select(w => w.Form)) <= 4, string.Join(",", wahlA.Select(w => w.Form)));
+        Assert.Equal([1, 2, 3, 4, 5, 6], wahlA.Where(w => w.Name == "wd-tree_1_a").Select(w => w.Form).Distinct().Order());
+        Assert.All(wahlA, w => Assert.Equal(Laubersatz.Variante(w.Platz.X, w.Platz.Y), w.Form));
+        foreach (var p in wahlA)
+        {
+            Assert.DoesNotContain(wahlA, q => q != p && Vector2.Distance(p.Platz, q.Platz) < 4f && q.Form == p.Form);
+        }
+        // Gegenprobe Stand 808e878: dort behielt die grosse Gruppe der Rundkronen eine Form (10 x L2), das waere hier rot
+        Assert.True(HoechstensGleich(wahlA.Select(w => w.Name == "wd-tree_1_a" ? 2 : w.Form)) > 4);
         // Bluete: genau 8 von 15, 4 rosa, 4 weiss, mehr als 6 m auseinander
         var bluete = wahlA.Select(w => (w.Platz, B: Laubersatz.Bluete(w.Platz.X, w.Platz.Y))).Where(w => w.B > 0).ToList();
         Assert.Equal(8, bluete.Count);
@@ -185,6 +194,42 @@ public sealed class LaubersatzTests
                 Assert.Equal(0, Laubecken(neu.HausNetz(h)));
             }
         }
+    }
+
+    /// <summary>
+    /// P12-650: im gemeinsamen Netz der grossen Gruppe waehlt die Grafikkarte die Form je Baum wie <see cref="Laubersatz.Variante"/>
+    /// und verformt die Krone mit den Werten der Form (Tabelle aus <see cref="Laubersatz.Verformung"/>); das Netz des Satzes ist
+    /// die <see cref="Laubersatz.Satzform"/> (gleiche Dreiecke wie bisher).
+    /// </summary>
+    [Fact]
+    public void Satz_WaehltFormJeBaumWieDasProgramm()
+    {
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Instanzen.cs"));
+        foreach (var teil in new[]
+        {
+            "hf = (hf + " + Laubersatz.Saat + "u) * 2654435761u;",
+            "int lf = int(((hf >> 20u) & 15u) % 6u);",
+            "private static readonly string InstanzEcke = LaubFormenQuelle() + ",
+            "gl.Uniform1f(_instanzTanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);",
+        })
+        {
+            Assert.Contains(teil, quelle, StringComparison.Ordinal);
+        }
+        var g = SpielGrafikTests.Bibliothek.Value;
+        foreach (var o in Modelle)
+        {
+            var original = g.Modell(o)!;
+            for (var v = 1; v <= 6; v++)
+            {
+                Assert.Same(Laubersatz.Ersatz(original, Laubersatz.Satzform), Laubersatz.FuerSatz(Laubersatz.Ersatz(original, v)));
+            }
+            Assert.Equal(original.Max.Y, Laubersatz.SatzHoehe(o));
+        }
+        Assert.Null(Laubersatz.SatzHoehe("gy-pine"));
+        // Tabelle = Werte der Formen (Breite, Ansatz, Oben, Unten; Ei, Lappen, Fransen L5/L6)
+        var f = Enumerable.Range(1, 6).Select(Laubersatz.Verformung).ToList();
+        Assert.Equal(6, f.Select(x => (x.Breite, x.KroneUnten, x.Oben, x.Unten, x.Ei, x.Lappen)).Distinct().Count());
+        Assert.Equal([false, false, false, false, true, true], f.Select(x => x.Fransen));
     }
 
     [Fact]

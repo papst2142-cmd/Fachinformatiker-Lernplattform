@@ -79,44 +79,78 @@ public static class Laubersatz
     }
 
     /// <summary>
-    /// Form der grossen Gruppen: Laubbaeume eines Modells, von denen eine Stadt mindestens <see cref="Instanzen.MindestLagen"/>
-    /// hat, zeichnet die Grafikkarte heute gemeinsam (Instancing); sie behalten darum EINE Form (sonst zerfiele das gemeinsame
-    /// Zeichnen, Messung P12-646: Nahansicht +5 182 Dreiecke ueber heute). Ton, Herbstfarbe und Bluete bleiben je Baum
-    /// verschieden (der Shader setzt sie aus der Lage). Rundkrone: L2 Ahorn (in Stadt 1 haben die Schirmkronen die anderen
-    /// fuenf Formen, so kommen alle sechs vor).
+    /// Netz der grossen Gruppen (Weisung P12-650, Nico a): Laubbaeume eines Modells, von denen eine Stadt mindestens
+    /// <see cref="Instanzen.MindestLagen"/> hat, zeichnet die Grafikkarte gemeinsam (Instancing) aus EINEM Netz (sonst zerfiele
+    /// das gemeinsame Zeichnen, Messung P12-646: Nahansicht +5 182 Dreiecke ueber heute). Dieses Netz ist die Form L2; jeder Baum
+    /// bekommt trotzdem seine Form <see cref="Variante"/>: die Grafikkarte verformt die Krone je Baum nach der Lage (Breite, Hoehe
+    /// und Ansatz der Krone, Ei-Form, drei Lappen der Kastanie) und setzt Rinde und Ausfransen der Form (wie die Tannen, P12-644).
+    /// Ton, Herbstfarbe und Bluete setzt sie ebenso je Baum.
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, int> Grossform = new Dictionary<string, int>(StringComparer.Ordinal)
-    {
-        ["wd-tree_1_a"] = 2,
-        ["wd-tree_3_a"] = 4,
-    };
+    public const int Satzform = 2;
 
     /// <summary>
-    /// Feste Form jedes Laubbaums der Stadt nach seinem Platz: Baeume grosser Gruppen (<see cref="Grossform"/>) die Form ihrer
-    /// Gruppe, alle anderen <see cref="Variante"/>. Gleiche Stadt = gleiche Wahl, Spiel und Werkzeug gleich.
+    /// Verformung der Krone je Form fuer das gemeinsame Netz (<see cref="Satzform"/>), gleich im Shader
+    /// (<c>StadtFlaeche.Instanzen</c>): Breite, Ansatz der Krone (Anteil der Hoehe), Oben, Unten, Ei, Lappen, Rinde, Fransen.
+    /// Die Werte sind die der Form (<see cref="FormVon(int)"/>).
+    /// </summary>
+    public static (float Breite, float KroneUnten, float Oben, float Unten, float Ei, int Lappen, Vector3 Rinde, bool Fransen) Verformung(int variante)
+    {
+        var f = FormVon(variante);
+        return (f.Breite, f.KroneUnten, f.Oben, f.Unten, f.Ei, f.Lappen, Rindenfarben[f.Rinde], variante is 5 or 6);
+    }
+
+    /// <summary>
+    /// Feste Form jedes Laubbaums der Stadt nach seinem Platz (<see cref="Variante"/>), auch in den grossen Gruppen (P12-650).
+    /// Gleiche Stadt = gleiche Wahl, Spiel und Werkzeug gleich.
     /// </summary>
     public static Dictionary<Vector2, int> Verteilen(IReadOnlyList<ModellStueck> stuecke, IReadOnlyList<ModellStueck>? baeume)
     {
-        var alle = new List<ModellStueck>();
+        var ergebnis = new Dictionary<Vector2, int>();
         foreach (var liste in new IReadOnlyList<ModellStueck>?[] { stuecke, baeume })
         {
             for (var i = 0; liste is not null && i < liste.Count; i++)
             {
                 if (IstLaub(liste[i].Name))
                 {
-                    alle.Add(liste[i]);
+                    var ort = new Vector2(liste[i].Lage.M41, liste[i].Lage.M43);
+                    ergebnis[ort] = Variante(ort.X, ort.Y);
                 }
             }
         }
-        var gross = alle.Where(s => Instanzen.Geeignet(s.Lage)).GroupBy(s => s.Name).Where(g => g.Count() >= Instanzen.MindestLagen)
-            .Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var ergebnis = new Dictionary<Vector2, int>();
-        foreach (var s in alle)
-        {
-            var ort = new Vector2(s.Lage.M41, s.Lage.M43);
-            ergebnis[ort] = gross.Contains(s.Name) && Instanzen.Geeignet(s.Lage) ? Grossform[s.Name] : Variante(ort.X, ort.Y);
-        }
         return ergebnis;
+    }
+
+    /// <summary>
+    /// Netz fuer das gemeinsame Zeichnen (Instancing): fuer ein Ersatzmodell die <see cref="Satzform"/> desselben Originals (die
+    /// Form je Baum macht die Grafikkarte), sonst das Modell selbst.
+    /// </summary>
+    public static GrafikModell FuerSatz(GrafikModell m)
+    {
+        GrafikModell? original;
+        lock (Vorrat)
+        {
+            if (!Original.TryGetValue(m, out original))
+            {
+                return m;
+            }
+        }
+        return Ersatz(original, Satzform);
+    }
+
+    /// <summary>
+    /// Fuer einen Laub-Satz (Modellname eines Laubbaums, Ersatz an): Hoehe des Originals (fuer die Verformung der Krone im Shader);
+    /// sonst null.
+    /// </summary>
+    public static float? SatzHoehe(string modell)
+    {
+        if (!An || !IstLaub(modell))
+        {
+            return null;
+        }
+        lock (Vorrat)
+        {
+            return Vorrat.TryGetValue((modell, Satzform), out var m) && Original.TryGetValue(m, out var o) ? o.Max.Y : null;
+        }
     }
 
     private static readonly Dictionary<(string, int), GrafikModell> Vorrat = [];

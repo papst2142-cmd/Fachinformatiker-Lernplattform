@@ -262,8 +262,9 @@ public sealed partial class StadtSzene
                     return;
                 }
                 var lage = Stuecke[i].Lage;
-                // A 1.51.0: Tannen der grossen Gruppen im gemeinsamen Netz ihrer Art (Schnee und Form waehlt die Grafikkarte)
-                var original = Tannenersatz.FuerSatz(original0, lage);
+                // A 1.51.0: Tannen der grossen Gruppen im gemeinsamen Netz ihrer Art (Schnee und Form waehlt die Grafikkarte), ebenso
+                // die Laubbaeume (P12-650: Form je Baum waehlt die Grafikkarte)
+                var original = Laubersatz.FuerSatz(Tannenersatz.FuerSatz(original0, lage));
                 var fernModell = Fernform.IstBaum(original.Name) ? Fernform.BaumVon(Laubersatz.FuerFernform(Tannenersatz.FuerFernform(original)), true) : Fernform.Von(original);
                 var nah = Lokal(original, lage, i < FestStueckeVon ? ModellFaerbung(original, lage, Faerbeart.Stadt, true) : FestLicht(original), Unterseiten);
                 var fern = Lokal(fernModell, lage, i < FestStueckeVon ? ModellFaerbung(fernModell, lage, Faerbeart.Stadt, true) : FestLicht(fernModell), Unterseiten);
@@ -280,7 +281,7 @@ public sealed partial class StadtSzene
                 {
                     return;
                 }
-                var modell = Tannenersatz.FuerSatz(modell0, baum.Lage);
+                var modell = Laubersatz.FuerSatz(Tannenersatz.FuerSatz(modell0, baum.Lage));
                 var fernModell = Fernform.IstBaum(modell.Name) ? Fernform.BaumVon(Laubersatz.FuerFernform(Tannenersatz.FuerFernform(modell)), true) : Fernform.Von(modell);
                 var nah = Lokal(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt, true), Unterseiten);
                 var fern = Lokal(fernModell, baum.Lage, ModellFaerbung(fernModell, baum.Lage, Faerbeart.Stadt, true), Unterseiten);
