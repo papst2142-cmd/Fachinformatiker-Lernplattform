@@ -168,6 +168,11 @@ public static class TannenEntwurf
             // Gesamtansicht mit Stamm sonst etwas ueber heute (P12-638 Messungen 1 und 2): eine Lage weniger
             lagen--;
         }
+        if (saeule)
+        {
+            // Saeule in Originalgroesse: hoechstens 2 Lagen, sonst Gesamtansicht ueber heute (P12-641 Messung 1: A1 +102)
+            lagen = Math.Min(lagen, 2);
+        }
         if (art == 2 && !klein)
         {
             lagen = Math.Min(lagen, 11);
