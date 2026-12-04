@@ -16,6 +16,9 @@ public sealed partial class Netz
     /// <summary>Nachts leuchtende Fenster je Haus.</summary>
     public const int LeuchtJeHaus = 2;
 
+    /// <summary>Zusatz im Blau (v) einer Scheibe aus einem tuerkisen Kasten: der Shader zeichnet Glas und Licht tuerkis (Rechenzentrum).</summary>
+    public const float TuerkisZusatz = 2f;
+
     /// <summary>Unterkante eines Fensters (darunter: Tuerscheibe).</summary>
     public const float UnterkanteAb = 0.28f;
 
@@ -159,6 +162,12 @@ public sealed partial class Netz
             }
             float bw = u1 - u0, bh = v1 - v0;
             var an = leuchten.Contains(sch.Key);
+            // A 1.51.0 (Fund P12-376): tuerkise Kaesten (Rechenzentrum im Lokschuppen) behalten ihr tuerkises Glas und Licht: v + 2
+            var tk = sch.Any(t =>
+            {
+                var g = Texturen.Lesen(F(_indizes[t * 3])).Farbe;
+                return Vector3.Distance(g.X >= 3.5f ? g - new Vector3(Nachtlicht.Marke) : g, tuerkis) < 0.03f;
+            }) ? TuerkisZusatz : 0f;
             if (an)
             {
                 mitten.Add(summe / k);
@@ -173,7 +182,7 @@ public sealed partial class Netz
                     var u = (Vector3.Dot(p, h) - u0) / bw;
                     var v = (p.Y - v0) / bh;
                     _indizes[(t * 3) + j] = (uint)AnzahlEcken;
-                    _ecken.AddRange([p.X, p.Y, p.Z, nn.X, nn.Y, nn.Z, (an ? Nachtlicht.Marke : 0f) + 0.02f + (0.96f * u), 0.5f + Texturen.Marke(Texturen.Fenster), v]);
+                    _ecken.AddRange([p.X, p.Y, p.Z, nn.X, nn.Y, nn.Z, (an ? Nachtlicht.Marke : 0f) + 0.02f + (0.96f * u), 0.5f + Texturen.Marke(Texturen.Fenster), v + tk]);
                 }
             }
         }

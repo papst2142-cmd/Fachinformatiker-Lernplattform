@@ -170,6 +170,33 @@ public sealed class FensterBTests
     }
 
     /// <summary>
+    /// Fund P12-376 (Bilder P12-625): die tuerkisen Fenster des Rechenzentrums im Lokschuppen bleiben mit Fensterbild tuerkis (Scheiben mit
+    /// <see cref="Netz.TuerkisZusatz"/> im Blau, der Shader zeichnet Glas und Licht tuerkis). Gegenprobe: Bank und Amt haben keine
+    /// tuerkise Scheibe, und ohne Rechenzentrum hat auch der Lokschuppen keine.
+    /// </summary>
+    [Fact]
+    public void Rechenzentrum_BleibtTuerkis_Gegenprobe()
+    {
+        var stadt = AktiveFassung.Laden(Lesen);
+        var aktiv = stadt.StadtFuer(stadt.MitKarte(SpielInhaltTests.Inhalt));
+        var tuerkis = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (name, stand) in DaecherTests.Staende())
+        {
+            var sz = StadtSzene.Bauen(aktiv, stand, SpielGrafikTests.Bibliothek.Value);
+            foreach (var haus in sz.Haeuser.Where(sz.HatEigeneFenster))
+            {
+                var netz = sz.HausNetz(haus);
+                var zahl = Gezeichnet(netz).Count(e => Texturen.Lesen(netz.FarbeAn(e)).Schicht == Texturen.Fenster && netz.FarbeAn(e).Z > 1.5f);
+                var id = name + " " + haus.Id.Split('#')[0];
+                tuerkis[id] = tuerkis.GetValueOrDefault(id) + zahl;
+            }
+        }
+        Assert.Contains(tuerkis, t => t.Key.EndsWith(" lokschuppen", StringComparison.Ordinal) && t.Value > 0);
+        Assert.Contains(tuerkis, t => t.Key.EndsWith(" lokschuppen", StringComparison.Ordinal) && t.Value == 0);
+        Assert.All(tuerkis.Where(t => !t.Key.EndsWith(" lokschuppen", StringComparison.Ordinal)), t => Assert.Equal(0, t.Value));
+    }
+
+    /// <summary>
     /// Chat-Fund P12-624 Punkt 7 (helle Striche am Amt, im Winter mit Schnee): ein Fenster, das eine Tuer zudeckt, bleibt nicht als
     /// duenner Kasten vor der Wand stehen. Gegenprobe: bis A 1.50.0 stehen am Amt solche Kaesten (in Wandfarbe).
     /// </summary>

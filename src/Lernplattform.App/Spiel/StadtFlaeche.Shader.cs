@@ -209,6 +209,7 @@ public sealed partial class StadtFlaeche
                     }
                 }
                 vec3 wasserGlanz = vec3(0.0);
+                float tuerkisLicht = 0.0;
                 if (wasser) {
                     // A 1.51.0 Wasser A (klar und ruhig, Nico 03.12.2026, Weisung P12-606): Wellen aus der eigenen Normal-Map
                     // (zwei Lagen, langsam bewegt; bei „Niedrig“ steht die Zeit), Spiegelung des Himmels, zur Mitte tiefer
@@ -233,6 +234,8 @@ public sealed partial class StadtFlaeche
                     // A 1.51.0 Fenster b (Netz.FensterBild): Rahmen, Sprossen, Fensterbank und Glas aus u (Rot) und v (Blau)
                     float lit = roh.r > 3.5 ? 4.0 : 0.0;
                     float u = clamp((roh.r - lit - 0.02) / 0.96, 0.0, 1.0);
+                    // Blau ab 1,5: Scheibe eines tuerkisen Kastens (Rechenzentrum, Netz.TuerkisZusatz), Glas und Licht tuerkis
+                    if (roh.b > 1.5) { tuerkisLicht = 1.0; roh.b -= 2.0; }
                     float v = clamp(roh.b, 0.0, 1.0);
                     float rbu = 0.075;
                     float rbv = 0.06;
@@ -243,7 +246,7 @@ public sealed partial class StadtFlaeche
                         if (kante > 0.75 && kante < 1.0) { roh *= 0.86; }
                     } else {
                         float tief = smoothstep(0.0, 0.05, min(u - rbu, v - 0.07 - rbv));
-                        roh = vec3(0.36, 0.45, 0.53) * mix(0.72, 1.0, tief) + vec3(lit);
+                        roh = mix(vec3(0.36, 0.45, 0.53), vec3(0.13, 0.62, 0.70), tuerkisLicht) * mix(0.72, 1.0, tief) + vec3(lit);
                         mat = 40;
                     }
                 }
@@ -285,6 +288,7 @@ public sealed partial class StadtFlaeche
                 vec3 normal = farbe * (0.48 + 0.52 * d) * hell * ton;
                 // P8-49: die Lichter am Bahnuebergang (Bahnuebergang.Licht, dunkelrot) leuchten nachts rot, alles andere im Lampenlicht
                 vec3 leuchten = distance(farbe, vec3(0.55, 0.07, 0.06)) < 0.02 ? vec3(1.0, 0.12, 0.08) : vec3(0.99, 0.86, 0.55);
+                if (tuerkisLicht > 0.5) { leuchten = vec3(0.20, 0.85, 0.95); }
                 // Welle A 0.60.0: Lampen der Ampeln (Ampeln.LichtRot, LichtGelb, LichtGruen) leuchten in ihrer Farbe, auch am Tag
                 float nacht = uNacht;
                 if (distance(farbe, vec3(0.92, 0.10, 0.08)) < 0.02) { leuchten = vec3(1.0, 0.16, 0.10); nacht = max(uNacht, 0.6); }
