@@ -153,7 +153,53 @@ public sealed partial class StadtFlaeche
                 int matAussen = -1;
                 float anteil = 0.0;
                 if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2 - 0.5) / 7.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
-                if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
+                // ENTWURF P12-626: Tannen mit Nadel-Textur (Flaeche: Textur nach der Lage, drei Richtungen gemischt; Zweig-Karte:
+                // Bild des Zweigs aus u/v der Ecke, ausserhalb der Maske durchsichtig). Herbst gleichmaessig waermer, Winter Schnee
+                if (mat == cTanneNadel || mat == cTanneZweig) {
+                    bool zw = mat == cTanneZweig;
+                    vec3 bl0 = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
+                    vec3 fn = dot(nn, bl0) < 0.0 && zw ? -nn : nn;
+                    vec3 tf;
+                    float sb = 0.5;
+                    if (mitTex) {
+                        if (zw) {
+                            vec2 zuv = vec2(roh.r, roh.b);
+                            vec2 mk = texture(uTexFarbe, vec3(zuv, float(cZweigMaske))).rg;
+                            if (mk.r < 0.5) { discard; }
+                            tf = texture(uTexFarbe, vec3(zuv, float(cZweig))).rgb * 1.2;
+                            sb = mk.g;
+                        } else {
+                            highp vec3 w = vWelt / (uKachel[cNadeln] * uMeter);
+                            vec3 bw = pow(abs(nn), vec3(4.0));
+                            bw /= (bw.x + bw.y + bw.z);
+                            tf = texture(uTexFarbe, vec3(w.z, -w.y, float(cNadeln))).rgb * bw.x
+                                + texture(uTexFarbe, vec3(w.x, w.z, float(cNadeln))).rgb * bw.y
+                                + texture(uTexFarbe, vec3(w.x, -w.y, float(cNadeln))).rgb * bw.z;
+                            tf *= roh.r * 2.5;
+                            sb = texture(uTexFarbe, vec3(w.x * 0.31, w.z * 0.31, float(cZweigMaske))).g;
+                        }
+                    } else {
+                        if (zw) {
+                            float v2 = abs(roh.b - 0.5) * 2.0;
+                            if (v2 > 2.6 * sqrt(max(roh.r, 0.0)) * (1.0 - roh.r)) { discard; }
+                        }
+                        tf = vec3(0.19, 0.36, 0.19);
+                    }
+                    if (jz == 2) { tf *= vec3(1.04, 0.95, 0.80) * 0.93; }
+                    if (jz == 0) { tf *= vec3(1.0, 1.05, 0.95); }
+                    vec3 zus = vec3(0.0);
+                    if (jz == 3) {
+                        float lum = dot(tf, vec3(0.333));
+                        float s = zw ? smoothstep(0.38, 0.55, sb) * smoothstep(0.05, 0.45, fn.y) * smoothstep(0.12, 0.3, lum)
+                            : smoothstep(0.3, 0.65, fn.y * 0.8 + (lum - 0.25) * 1.6 + (sb - 0.5) * 0.5);
+                        tf = mix(tf, vec3(0.90, 0.93, 0.97), s * 0.92);
+                        if (s > 0.5) { zus = vec3(2.0); }
+                    }
+                    nn = normalize(mix(fn, vec3(0.0, 1.0, 0.0), zw ? 0.55 : 0.4));
+                    roh = tf + zus;
+                    mat = -1;
+                }
+                if (mat >= 0 && mat < uSchichten && mat < 40 && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
                     bool oben = an.y > 0.7 || mat == uBodenGras || mat == uBodenKies;
@@ -360,6 +406,11 @@ public sealed partial class StadtFlaeche
             ("cBlumen", Texturen.Jahreszeitschichten.Blumen),
             ("cBlumenMaske", Texturen.Jahreszeitschichten.BlumenMaske),
             ("cWellen", Texturen.Jahreszeitschichten.Wellen),
+            ("cNadeln", Texturen.Schicht("eigen_Nadeln")),
+            ("cZweig", Texturen.Schicht("eigen_Zweig")),
+            ("cZweigMaske", Texturen.Schicht("eigen_Zweigm")),
+            ("cTanneNadel", TannenEntwurf.Nadel),
+            ("cTanneZweig", TannenEntwurf.Zweig),
         };
         return string.Concat(werte.Select(w => "const int " + w.Item1 + " = " + w.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"));
     }
