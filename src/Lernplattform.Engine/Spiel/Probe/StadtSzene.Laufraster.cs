@@ -221,6 +221,20 @@ public sealed partial class StadtSzene
                 }
             }
         }
-        return new Wegsuche(frei, LaufSchritt, MitWasserSperre(FeinSperre(breite, tiefe, gehwege, zebras, gleise, strassen, wege), teiche, stege), FeinProbe);
+        return new Wegsuche(frei, LaufSchritt, MitSenkeSperre(MitWasserSperre(FeinSperre(breite, tiefe, gehwege, zebras, gleise, strassen, wege), teiche, stege), gelaende), FeinProbe);
+    }
+
+    /// <summary>
+    /// A 1.51.0 (G5c): im Wasser einer gemalten Senke steht die Figur nie, ausser auf dem Deck einer Bruecke. Ohne Senke bleibt
+    /// die feine Sperre unveraendert (Stadt 1 bitgleich).
+    /// </summary>
+    private static Func<double, double, bool>? MitSenkeSperre(Func<double, double, bool>? fein, Gelaende? gelaende)
+    {
+        if (gelaende?.Senke is null)
+        {
+            return fein;
+        }
+        return (x, z) => (fein?.Invoke(x, z) ?? false)
+            || (!gelaende.AufDeck((float)x, (float)z) && gelaende.Hoehe((float)x, (float)z) < Gelaende.Wasserspiegel + 0.05f);
     }
 }

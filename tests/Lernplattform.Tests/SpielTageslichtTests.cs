@@ -151,7 +151,13 @@ public sealed class SpielTageslichtTests
                     // ohne Marke eine gewoehnliche Farbe (am Tag wie vorher), nie zusaetzlich Schnee
                     // Welle G5a: Glas traegt zusaetzlich die Materialmarke Glas auf dem Gruenanteil (keine andere Marke)
                     var (schicht, farbe) = Texturen.Lesen(f);
-                    Assert.True(schicht is -1 or Texturen.Glas, $"{haus.Id}: Marke {schicht}");
+                    // A 1.51.0 (Fenster b, Weisung P12-622): die leuchtenden Fenster von Bank und Amt tragen die Marke Fenster
+                    Assert.True(schicht is -1 or Texturen.Glas || (schicht == Texturen.Fenster && Netz.FensterHaeuser.Contains(haus.Id.Split('#')[0])), $"{haus.Id}: Marke {schicht}");
+                    if (schicht == Texturen.Fenster)
+                    {
+                        // Fenster b: Rot und Blau tragen die Lage im Fenster fuer den Shader (FensterBTests prueft sie)
+                        continue;
+                    }
                     var ohne = farbe - new Vector3(Nachtlicht.Marke);
                     Assert.True(ohne.X is >= 0f and <= 1f && ohne.Y is >= 0f and <= 1f && ohne.Z is >= 0f and <= 1f, $"{haus.Id}: {f}");
                 }

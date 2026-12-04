@@ -301,6 +301,8 @@ public sealed class StadtbauFassungTests
     [Fact]
     public void SzeneMitTexturen_NurMarkenAufDemGruenanteil()
     {
+        // A 1.51.0: Fenster b gibt es nur mit Texturen (ohne bleiben die Lichtflaechen); hier gilt der Stand A 1.50.0
+        using var stand = new StandA150();
         foreach (var fern in new[] { false, true })
         {
             // Welle G5b: ohne die Uferraender (neue Ecken mit zweiter Marke, eigener Test UferrandNurImNetzDerStadt)
@@ -378,6 +380,8 @@ public sealed class StadtbauFassungTests
         // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
         StadtSzene.WegHochAltFuerTests = true;
         Tannenmodelle.AltFuerTests = true;
+        // A 1.51.0: feste Werte mit der Darstellung bis A 1.50.0 (Fenster b, Baeume B, Daecher haben eigene Proben)
+        using var stand = new StandA150();
         try
         {
             SzeneFernAlt();

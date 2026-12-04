@@ -38,9 +38,10 @@ public sealed partial class Projekt
     /// (S 0.57.0, Weisung P12-297): nur eine Paket-Stadt (Teil "stadtdaten/paket", <see cref="StadtPaket"/>). 7 seit S 0.64.0
     /// (Weisung P12-381): nur eine Datei mit einem geaenderten Raum des Spiels (Schluessel „spiel:…“ in den Grundrissen oder im
     /// Verlauf); jede andere bleibt bitgleich. 8 seit S 0.77.0 (Welle G5a, Weisungen P12-576 c und P12-594): nur eine Datei mit
-    /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf).
+    /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf). 9 seit S 0.78.0 (Welle G5c,
+    /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf).
     /// </summary>
-    public const long FormatVersion = 8;
+    public const long FormatVersion = 9;
 
     /// <summary>
     /// Formatnummer beim Schreiben: 5 fuer eine leere Stadt groesser als 64 je Seite oder mit dem Teil "stadtdaten/stadtteile"
@@ -49,7 +50,8 @@ public sealed partial class Projekt
     /// Frage) steht dort maskiert (<c>\"arbeitsort\": </c>) und zaehlt darum nicht.
     /// </summary>
     internal static long FormatFuer(string aussenText, string verlaufText, (double Breite, double Hoehe)? leer = null, bool spielRaeume = false, bool texturen = false) =>
-        texturen || aussenText.Contains(TexturSchluessel, StringComparison.Ordinal) || verlaufText.Contains(TexturSchluessel, StringComparison.Ordinal)
+        SenkeImText(aussenText) || SenkeImText(verlaufText) ? 9
+        : texturen || aussenText.Contains(TexturSchluessel, StringComparison.Ordinal) || verlaufText.Contains(TexturSchluessel, StringComparison.Ordinal)
             || verlaufText.Contains(BodenTexturSchluessel, StringComparison.Ordinal) ? 8
         : spielRaeume || verlaufText.Contains(SpielOrtSchluessel, StringComparison.Ordinal) ? 7
         : aussenText.Contains(PaketSchluessel, StringComparison.Ordinal) || verlaufText.Contains(PaketSchluessel, StringComparison.Ordinal) ? 6
@@ -58,6 +60,15 @@ public sealed partial class Projekt
             || GrosseKarteImText(aussenText) || GrosseKarteImText(verlaufText)
             || aussenText.Contains(NamenSchluessel, StringComparison.Ordinal) || verlaufText.Contains(NamenSchluessel, StringComparison.Ordinal) ? 5
         : aussenText.Contains(ArbeitsortSchluessel, StringComparison.Ordinal) || verlaufText.Contains(ArbeitsortSchluessel, StringComparison.Ordinal) ? 4 : 3;
+
+    /// <summary>
+    /// S 0.78.0 (G5c): eine gemalte Hoehe unter 0 (Senke) im Text, als Dreier [i, j, -h] wie <c>json.dumps</c> ihn schreibt
+    /// (andere Teile der Stadt haben keine Dreier aus ganzen Zahlen mit negativer dritter Zahl).
+    /// </summary>
+    private static bool SenkeImText(string text) => text.Contains(", -", StringComparison.Ordinal) && SenkeMuster().IsMatch(text);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\[\d+, \d+, -\d+\]")]
+    private static partial System.Text.RegularExpressions.Regex SenkeMuster();
 
     /// <summary>Teil der Texturwahl der Haeuser in "aussen" und im Verlauf (S 0.77.0).</summary>
     private const string TexturSchluessel = "\"stadtdaten/" + Texturen.Schluessel + "\": ";

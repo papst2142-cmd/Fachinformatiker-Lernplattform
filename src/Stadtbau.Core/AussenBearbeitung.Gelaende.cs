@@ -224,14 +224,16 @@ public static partial class AussenBearbeitung
     /// <summary>
     /// Ein Pinselzug: an jedem Punkt des Zugs (Abstand hoechstens ein halbes Raster, sonst wird nachgefuellt) die Rasterpunkte
     /// bis <paramref name="groesse"/> heben, senken oder glaetten (am Rand weniger). Hoehen bleiben zwischen 0 und 1,5 auf
-    /// 0,01; ausserhalb der Karte nichts. Ergebnis: Zahl der geaenderten Rasterpunkte (0 = nichts geaendert).
+    /// 0,01; ausserhalb der Karte nichts. Ergebnis: Zahl der geaenderten Rasterpunkte (0 = nichts geaendert). Seit S 0.78.0
+    /// (G5c, Weisung P12-619 Punkt 3) malt „Senken“ auch unter 0 bis -<see cref="Gelaende.TiefeMax"/> (Senke, fuellt sich mit
+    /// Wasser); fuer Punkte unter 0 gilt <paramref name="malbarSenke"/> (null = wie <paramref name="malbar"/>).
     /// </summary>
     /// <remarks>
     /// Weisung P12-254: <paramref name="malbar"/> (Rasterpunkt i, j) sperrt Punkte nahe Haus, Strasse, Wasser usw.; sie bleiben,
     /// wie sie sind (auch eine dort schon gemalte Hoehe, nichts wird still geloescht). null = keine Sperre.
     /// </remarks>
     public static int Pinselzug(PyObjekt aussen, PinselArt art, IReadOnlyList<Vector2> zug, float groesse, float staerke = PinselStaerke,
-        Func<int, int, bool>? malbar = null)
+        Func<int, int, bool>? malbar = null, Func<int, int, bool>? malbarSenke = null)
     {
         if (zug.Count == 0)
         {
@@ -274,7 +276,7 @@ public static partial class AussenBearbeitung
                         continue;
                     }
                     var d = Vector2.Distance(p, new Vector2(i * Gelaende.Raster, j * Gelaende.Raster));
-                    if (d > groesse || (malbar is not null && !malbar(i, j)))
+                    if (d > groesse)
                     {
                         continue;
                     }
@@ -284,9 +286,16 @@ public static partial class AussenBearbeitung
             }
         }
         var max = (int)MathF.Round(Gelaende.HoeheMax * 100);
+        var min = -(int)MathF.Round(Gelaende.TiefeMax * 100);
         foreach (var ((i, j), w) in getroffen)
         {
             var alt = vorher.GetValueOrDefault((i, j));
+            // Sperre (P12-254): ueber 0 wie bisher; ein Punkt, der unter 0 liegt oder dorthin kommt, nach der Regel der Senke
+            var unten = alt < 0 || (art == PinselArt.Senken && alt == 0);
+            if ((unten ? malbarSenke ?? malbar : malbar) is { } regel && !regel(i, j))
+            {
+                continue;
+            }
             int neu;
             if (art == PinselArt.Glaetten)
             {
@@ -304,7 +313,8 @@ public static partial class AussenBearbeitung
             {
                 neu = alt + (int)MathF.Round((art == PinselArt.Heben ? 1 : -1) * staerke * 100 * w);
             }
-            neu = Math.Clamp(neu, 0, max);
+            // Uebergang ueber 0 nur in einem Schritt bis 0 (aus einem Huegel wird nicht im selben Zug eine Senke und umgekehrt)
+            neu = alt > 0 ? Math.Clamp(neu, 0, max) : alt < 0 ? Math.Clamp(neu, min, 0) : Math.Clamp(neu, min, max);
             if (neu == 0)
             {
                 gemalt.Remove((i, j));

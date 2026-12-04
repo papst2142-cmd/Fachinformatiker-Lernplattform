@@ -36,16 +36,17 @@ public sealed class StadtFassung
     /// 5 seit Welle A 1.10.0 / S 0.64.0 (Weisungen P12-380 bis P12-382): nur eine Stadt mit geaenderten Raeumen des Spiels
     /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich. 6 seit Welle G5a (A 1.50.0 /
     /// S 0.77.0, Weisungen P12-576 c und P12-594): nur eine Stadt mit Texturwahl aus dem Werkzeug (<c>stadtdaten.texturen</c>
-    /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>).
+    /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>). 7 seit Welle G5c (A 1.51.0 / S 0.78.0, Weisung P12-619
+    /// Punkt 3): nur eine Stadt mit einer Senke im Gelaende (gemalte Hoehe unter 0, <see cref="Gelaende.HatSenke"/>).
     /// </summary>
-    public const long FormatVersion = 6;
+    public const long FormatVersion = 7;
 
     /// <summary>
-    /// Formatnummer, die eine Datei bekommt: 6 mit Texturwahl oder gebackenem Licht (Abschnitt "licht", G5b), sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
+    /// Formatnummer, die eine Datei bekommt: 7 mit einer Senke, sonst 6 mit Texturwahl oder gebackenem Licht (Abschnitt "licht", G5b), sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
     /// Stadtteil-Namen, sonst 2 mit Arbeitsort, sonst 1 (bitgleich wie vorher).
     /// </summary>
     public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte, object? innenraeume = null, bool licht = false) =>
-        licht || Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
+        Gelaende.HatSenke(stadtdaten) ? 7 : licht || Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
         Stadtteile.GrosseKarte(karte) || Stadtteile.HatNamen(stadtdaten) ? 3 : Questebene.HatArbeitsort(stadtdaten) ? 2 : 1;
 
     /// <summary>Dateiendung der Fassungen und Exporte.</summary>

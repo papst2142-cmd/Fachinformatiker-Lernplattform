@@ -30,6 +30,9 @@ public sealed partial class StadtSzene
             Quader(-30, -0.06f, -30, breite + 30, 0f, tiefe + 30, Mischen(Farben.Boden, Schwarz, 0.12f)),
             Quader(0, -0.05f, 0, breite, 0.001f, tiefe, Farben.Boden),
         };
+        // A 1.51.0 (G5c): ueber den Senken hat der Boden ein Loch (ohne Senke wie bisher zwei Quader)
+        var bodenTeile = BodenMitLoch(gelaende, teile);
+        var brueckenStrassen = new List<(List<Vector2> Linie, float Halb)>();
         var streifen = new List<Streifen>();
         var hindernisse = new List<(double, double, double, double)>();
         var wasser = new List<List<Vector2>>();
@@ -123,6 +126,7 @@ public sealed partial class StadtSzene
                             // je Ende neu (gleiche Werte, die Daten aendern sich waehrend des Baus nicht)
                             var alleStr = alleStrassen ??= landschaft.Where(t => Py.Gleich(t["typ"], "strasse")).Select(t => Vektoren(t["punkte"])).ToList();
                             var eigeneLinie = Vektoren(item["punkte"]);
+                            brueckenStrassen.Add((eigeneLinie, (StrassenBreite / 2) + GehwegBreite(item)));
                             float Ende(Vector2 e)
                             {
                                 var amRand = e.X <= 0.01f || e.Y <= 0.01f || e.X >= breite - 0.01f || e.Y >= tiefe - 0.01f;
@@ -201,6 +205,8 @@ public sealed partial class StadtSzene
                 }
             }
         }
+        // A 1.51.0 (G5c): Bruecken ueber den Senken (ohne Senke nichts)
+        var boegen = BrueckenBauen(gelaende, brueckenStrassen, teile, streifen);
         // S 0.8.0 (Weisung P12-47): Teiche (Ufer und Wasser als Flaechen im Netz der Stadt) und Stege (Holzkaesten)
         var teiche = Wasser.Teiche(stadt.Daten);
         var stege = Wasser.Stege(stadt.Daten);
@@ -954,6 +960,8 @@ public sealed partial class StadtSzene
             Parkplaetze = parkplaetze,
             MitGehweg = gehwege.Count > 0,
             Gelaende = gelaende,
+            BodenTeile = bodenTeile,
+            Boegen = boegen,
             LaternenOhnePlatzAuslassen = Stadtbau.Nachsicht.An,
         };
     }

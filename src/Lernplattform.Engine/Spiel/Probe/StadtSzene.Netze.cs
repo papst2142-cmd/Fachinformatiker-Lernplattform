@@ -31,11 +31,11 @@ public sealed partial class StadtSzene
         }
         if (Jahreszeit == Jahreszeit.Sommer)
         {
-            var netz = Netz.Aus(Teile.Where((t, i) => !teileHaus[i] && i < FestTeileVon && Nimmt(auswahl, i, t)));
+            var netz = Netz.Aus(Teile.Where((t, i) => !teileHaus[i] && i < FestTeileVon && Nimmt(auswahl, i, t, BodenTeile)));
             // Weisung P8-56: die Fest-Teile danach, das Licht der eigenen Laternen leuchtet nachts
             for (var i = FestTeileVon; i < Teile.Count; i++)
             {
-                if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i]))
+                if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i], BodenTeile))
                 {
                     var von = netz.AnzahlEcken;
                     netz.Hinzu(Teile[i]);
@@ -64,7 +64,7 @@ public sealed partial class StadtSzene
             // Welle A 0.66.0: das Gelaende im selben Netz (kein neuer Zeichenaufruf; aus der Ferne Raster 1,0)
             if (auswahl is null || auswahl.NurBoden)
             {
-                Gelaende?.Hinzu(netz, Breite, Tiefe, fern);
+                Gelaende?.Hinzu(netz, Breite, Tiefe, fern, !TexturenAus.Value);
             }
             netz.UnterseiteBis = Unterseiten;
             for (var i = 0; i < Stuecke.Count; i++)
@@ -96,7 +96,7 @@ public sealed partial class StadtSzene
         var gefaerbt = new Netz();
         for (var i = 0; i < Teile.Count; i++)
         {
-            if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i]))
+            if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i], BodenTeile))
             {
                 var t = Teile[i];
                 gefaerbt.Faerbung = i < FestTeileVon
@@ -131,7 +131,7 @@ public sealed partial class StadtSzene
         RaenderHinzu(gefaerbt, auswahl);
         if (auswahl is null || auswahl.NurBoden)
         {
-            Gelaende?.Hinzu(gefaerbt, Breite, Tiefe, fern);
+            Gelaende?.Hinzu(gefaerbt, Breite, Tiefe, fern, !TexturenAus.Value);
         }
         gefaerbt.Faerbung = null;
         gefaerbt.UnterseiteBis = Unterseiten;
@@ -407,6 +407,7 @@ public sealed partial class StadtSzene
     /// </summary>
     private void RaenderHinzu(Netz netz, Auswahl? auswahl)
     {
+        BoegenHinzu(netz, auswahl);
         if (TexturenAus.Value || UferrandAus.Value)
         {
             return;

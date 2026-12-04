@@ -1,5 +1,19 @@
 # Änderungen
 
+## A 1.51.0
+Die Stadt zeigt jetzt die Jahreszeiten auf ihren Oberflächen: Frühlingswiese mit Blumen, buntes Herbstlaub mit nassen Straßen, Schnee auf allen Dächern und ein zugefrorener See im Winter. Das Wasser bewegt sich, Flachdächer bekommen eine Bitumen-Oberfläche, und Bank und Amt haben echte Fenster.
+
+- Frühling: die Wiese ist frischer grün, dazwischen stehen kleine Blumen.
+- Herbst: auf Wiesen und Wegen liegt buntes Laub, unter Bäumen dichter als auf freien Flächen. Die Straßen sind nass und glänzen; nachts spiegelt sich der Schein der Laternen darin.
+- Winter: Boden und Wege liegen unter Schnee, auf jedem Dach liegt Schnee auf der ganzen Fläche. Der See und der Fluss frieren zu. Die Spielfigur geht nicht auf das Eis, sie bleibt am Ufer.
+- Das Wasser hat eine eigene Wellen-Oberfläche, die sich langsam bewegt; am Ufer ist es heller und flach, zur Mitte hin tiefer. Bei der Grafikstufe „Niedrig“ steht das Wasser still.
+- Alle Flachdächer zeigen eine Bitumen-Oberfläche, der Wasserturm ist grau. Dächer ändern ihre Farbe im Jahr nur noch durch Schnee.
+- Bank und Amt haben Fenster mit Rahmen, Sprossen und Fensterbank statt gelber Flächen. Nachts leuchten je Haus genau zwei Fenster.
+- In der Ferne zeichnet das Spiel Bäume in einer einfacheren Form. Aus der Nähe sehen sie aus wie bisher. Das spart Zeichenarbeit.
+- Neu im Stadtbau-Werkzeug gebaute Städte können Senken mit Wasser haben. Führt eine Straße darüber, wird sie von selbst zur Brücke mit Geländer und Bogen, und die Figur geht über die Brücke. Die heutige Stadt hat keine Senke und bleibt, wie sie ist.
+- Alles kommt aus dem Zeichnen der Grafikkarte und kostet keine zusätzlichen Dreiecke. Rechner ohne eigenen Grafikchip zeigen weiter die glatten Farben wie bisher.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.50.0
 Die Stadt im Spiel bekommt echte Oberflächen: Wände, Gehwege, Straßen, Wiesen und Böden zeigen jetzt Stein, Putz, Backstein, Asphalt, Gras, Teppich und Beton statt glatter Farben. Dazu kommen weiches Licht mit Schatten und ein Kiesrand an Teichen und am Fluss.
 

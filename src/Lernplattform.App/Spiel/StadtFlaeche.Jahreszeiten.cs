@@ -40,9 +40,8 @@ public sealed partial class StadtFlaeche
     /// <summary>True, sobald die Bodenkarte der aktuellen Szene hochgeladen ist (fuer Bilder und Messung).</summary>
     public bool BodenkarteDa => _bodenGeladen is not null && ReferenceEquals(_bodenFuer, _spiel?.Szene);
 
-    private unsafe void JahreszeitBinden(GlInterface gl, bool draussen)
+    private unsafe void JahreszeitBinden(GlInterface gl, bool draussen, StadtSzene? szene)
     {
-        var szene = _spiel?.Szene;
         var aktiv = (delegate* unmanaged[Stdcall]<int, void>)GlFunktion(gl, "glActiveTexture");
         if (_bodenTex == 0)
         {
@@ -119,7 +118,7 @@ public sealed partial class StadtFlaeche
             Jahreszeit.Winter => 3f,
             _ => 1f,
         };
-        var karte = draussen && BodenkarteDa && !JahreszeitenAusFuerFotos ? _bodenGeladen : null;
+        var karte = draussen && szene is not null && ReferenceEquals(_bodenFuer, szene) && !JahreszeitenAusFuerFotos ? _bodenGeladen : null;
         if (draussen && szene is not null && !ReferenceEquals(szene, _lampenFuer))
         {
             Array.Fill(_lampen, new Vector4(0f, -100f, 0f, 0f));

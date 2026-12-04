@@ -43,7 +43,8 @@ public class WasserTests
     {
         for (var e = 0; e < n.AnzahlEcken; e++)
         {
-            if (Vector3.DistanceSquared(n.FarbeAn(e), farbe) < 1e-6f)
+            // A 1.51.0 (Wasser A): Eis traegt die Materialmarke Wasser auf dem Gruenanteil, verglichen wird die Farbe ohne Marke
+            if (Vector3.DistanceSquared(Texturen.Lesen(n.FarbeAn(e)).Farbe, farbe) < 1e-6f)
             {
                 return true;
             }
@@ -118,7 +119,10 @@ public class WasserTests
     [Fact]
     public void Eis_NurImWinter_NurMitSchalter()
     {
-        Assert.True(HatFarbe(Szene(MitTeich(eis: true), Jahreszeit.Winter).NetzBauen(), StadtSzene.EisFarbe));
+        var winter = Szene(MitTeich(eis: true), Jahreszeit.Winter).NetzBauen();
+        Assert.True(HatFarbe(winter, StadtSzene.EisFarbe));
+        // A 1.51.0: das Eis traegt die Marke Wasser (im Winter Eis im Shader)
+        Assert.Contains(Enumerable.Range(0, winter.AnzahlEcken), e => Texturen.Lesen(winter.FarbeAn(e)) is (Texturen.Wasser, var f) && Vector3.DistanceSquared(f, StadtSzene.EisFarbe) < 1e-6f);
         // Gegenproben: Winter ohne Schalter, Sommer mit Schalter, Fassung 0 im Winter
         Assert.False(HatFarbe(Szene(MitTeich(), Jahreszeit.Winter).NetzBauen(), StadtSzene.EisFarbe));
         Assert.False(HatFarbe(Szene(MitTeich(eis: true)).NetzBauen(), StadtSzene.EisFarbe));

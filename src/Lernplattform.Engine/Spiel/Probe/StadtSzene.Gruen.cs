@@ -194,7 +194,7 @@ public sealed partial class StadtSzene
         var netz = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Klein) };
         foreach (var t in g.Teile)
         {
-            if (auswahl is null || Nimmt(auswahl, 2, t))
+            if (auswahl is null || Nimmt(auswahl, BodenTeile, t, BodenTeile))
             {
                 netz.Hinzu(t);
             }

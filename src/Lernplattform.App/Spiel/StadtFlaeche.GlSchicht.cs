@@ -37,11 +37,11 @@ public sealed partial class StadtFlaeche
 
         public void ZeitabfrageBeginnen() => f.ZeitabfrageBeginnen();
 
-        public void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen)
+        public void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen, StadtSzene? szene)
         {
             var gl = Gl;
             f.TexturenBinden(gl, draussen);
-            f.JahreszeitBinden(gl, draussen);
+            f.JahreszeitBinden(gl, draussen, szene);
             gl.UseProgram(f._programm);
             gl.Uniform1f(f._ortHell, hell);
             LichtSetzen(gl, f._lichtOrte, licht, auge);

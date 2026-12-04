@@ -220,7 +220,8 @@ public sealed partial class KartenFlaeche
         var groesse = PinselGroesse;
         var staerke = PinselStaerke;
         var malbar = _projekt.PinselMalbar();
-        var geaendert = _projekt.AussenAendern(Texte.PinselZug, a => AussenBearbeitung.Pinselzug(a, art, zug, groesse, staerke, malbar) > 0);
+        var malbarSenke = _projekt.PinselMalbar(senke: true);
+        var geaendert = _projekt.AussenAendern(Texte.PinselZug, a => AussenBearbeitung.Pinselzug(a, art, zug, groesse, staerke, malbar, malbarSenke) > 0);
         Gemeldet?.Invoke(geaendert ? Texte.PinselZug : Texte.PinselNichts);
         return geaendert;
     }

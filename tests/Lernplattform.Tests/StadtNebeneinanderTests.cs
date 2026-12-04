@@ -89,6 +89,8 @@ public sealed class StadtNebeneinanderTests
         StadtSzene.UferrandAusFuerTests = true;
         // A 1.50.0 (Sollwert-Aenderung Nr. 36): ebenso mit den alten Tannen (TannenReparaturTests prueft die reparierten)
         Tannenmodelle.AltFuerTests = true;
+        // A 1.51.0: ebenso mit der Darstellung bis A 1.50.0 (Fenster b, Baeume B, Daecher haben eigene Proben)
+        using var stand = new StandA150();
         try
         {
             var altReihe = Bauen(name, nacheinander: true);

@@ -171,12 +171,23 @@ public class GelaendeTests
         var b = Grundlage(huegel: false);
         AussenBearbeitung.Pinselzug(b, PinselArt.Heben, [new(11, 12), new(11.5f, 12), new(11, 12)], 1);
         Assert.Equal(AussenBearbeitung.PinselStaerke, AussenBearbeitung.GelaendeVon(b)!.Hoehe(11, 12), 3);
-        // Senken bis 0 nimmt den Abschnitt wieder weg
-        for (var i = 0; i < 20; i++)
+        // Senken bis 0 nimmt den Abschnitt wieder weg (ein Zug: aus dem Huegel wird nie im selben Zug eine Senke)
+        AussenBearbeitung.Pinselzug(a, PinselArt.Senken, zug, 1);
+        Assert.False(Py.Hat(Aussen.Stadtdaten(a), Gelaende.Abschnitt));
+        // S 0.78.0 (G5c): der naechste Zug malt unter 0 (Senke), hoechstens bis -1,6
+        Assert.True(AussenBearbeitung.Pinselzug(a, PinselArt.Senken, zug, 2) > 0);
+        Assert.Equal(-AussenBearbeitung.PinselStaerke, AussenBearbeitung.GelaendeVon(a)!.Hoehe(11, 12), 3);
+        for (var i = 0; i < 40; i++)
         {
             AussenBearbeitung.Pinselzug(a, PinselArt.Senken, zug, 2);
         }
-        Assert.False(Py.Hat(Aussen.Stadtdaten(a), Gelaende.Abschnitt));
+        Assert.Equal(-Gelaende.TiefeMax, AussenBearbeitung.GelaendeVon(a)!.Hoehe(11, 12), 3);
+        // Heben fuellt die Senke wieder bis 0 auf, dann ist der Abschnitt weg
+        for (var i = 0; i < 40; i++)
+        {
+            AussenBearbeitung.Pinselzug(a, PinselArt.Heben, zug, 2);
+        }
+        Assert.True(AussenBearbeitung.GelaendeVon(a)!.Hoehe(11, 12) > 0);
         // Glaetten nimmt die Spitze
         var c = Grundlage(huegel: false);
         for (var i = 0; i < 8; i++)
