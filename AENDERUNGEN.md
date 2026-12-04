@@ -16,6 +16,8 @@ Die Stadt zeigt jetzt die Jahreszeiten auf ihren Oberflächen: Frühlingswiese m
 - Die Laubbäume der Stadt sind neu: Linde, Ahorn, Hainbuche, Eiche, Birke und Kastanie mit Stamm, Ästen und einer vollen Krone aus Blättern. Im Frühling blühen acht von ihnen rosa oder weiß, im Sommer sind sie sattgrün, im Herbst hat jeder Baum seine eigene Farbe von Gelb bis Rot, im Winter sind sie kahl mit Schnee auf den Zweigen. Sie haben nicht mehr Dreiecke als die bisherigen Bäume.
 - Türen: an jedem Haus ist nur noch die eine Tür zu sehen, zu der der Weg führt. Weitere Türen der Hausmodelle haben die Farbe der Wand und liegen glatt in ihr, ohne Rahmen oder Kanten. Der Weg führt erst ein gerades Stück von der Tür weg und biegt dann ab; seine Ecken sind gerundet.
 - Die blauen Fenster der Betriebswerkstatt sitzen auf der Wand des Hauses, auch unter dem vorstehenden Obergeschoss.
+- Wo an einem Haus früher eine weitere Tür war, läuft der Sockel der Wand jetzt gerade und in gleicher Höhe durch. Zwischen den blauen Fenstern der Betriebswerkstatt ist kein heller Strich mehr zu sehen.
+- Die Stadt wird schneller gebaut, und auf Rechnern ohne eigenen Grafikchip öffnet sich die Spielseite wieder so schnell wie bisher.
 - Alles kommt aus dem Zeichnen der Grafikkarte und kostet keine zusätzlichen Dreiecke. Rechner ohne eigenen Grafikchip zeigen weiter die glatten Farben wie bisher.
 - Lernstand und Spielstände bleiben erhalten.
 

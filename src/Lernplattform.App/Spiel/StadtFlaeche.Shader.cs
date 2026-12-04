@@ -57,8 +57,13 @@ public sealed partial class StadtFlaeche
         }
         """;
 
-    /// <summary>Patch A 0.75.1: ganze Quelltexte (Kopf plus Rumpf) von Ecken- und Pixel-Shader, wie sie der Treiber bekommt (Tests pruefen den Kopf je Art).</summary>
-    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false)
+    /// <summary>
+    /// Patch A 0.75.1: ganze Quelltexte (Kopf plus Rumpf) von Ecken- und Pixel-Shader, wie sie der Treiber bekommt (Tests pruefen
+    /// den Kopf je Art). A 1.51.0 (Lauf 1447): <paramref name="ohneTex"/> = Zeichnung ohne Grafikkarte (dort nie Texturen,
+    /// <see cref="Grafikstufen.TexturenErlaubt"/>): die Texturteile fallen schon beim Uebersetzen weg (<c>OHNE_TEX</c>), das Bild ist
+    /// gleich, weil sie dort nie laufen; ANGLE am PC ohne Grafikkarte brauchte fuer den vollen Shader 1218 statt 149 ms je Oeffnen.
+    /// </summary>
+    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false)
     {
         var ecke = autos ? AutoEcke : instanzen ? InstanzEcke : """
             in vec3 aOrt;
@@ -115,6 +120,7 @@ public sealed partial class StadtFlaeche
             out vec4 fFarbe;
             // A 1.51.0 Herbst V3 Bunt (Entwurf P12-603): einzelne Blaetter der Laub-Kachel zeigen, deren Rang (Gruen der Maske)
             // unter der Dichte der Bodenkarte liegt; R der Maske = Deckung, B = Schattensaum
+            #ifndef OHNE_TEX
             vec3 hlaub(vec3 tf, highp vec2 w, float dl) {
                 if (dl <= 0.003) { return tf; }
                 highp vec2 lu = w / (uKachel[cLaub] * uMeter);
@@ -124,6 +130,7 @@ public sealed partial class StadtFlaeche
                 tf *= 1.0 - 0.35 * m.b * zeigen * (1.0 - deck);
                 return mix(tf, texture(uTexFarbe, vec3(lu, float(cLaub))).rgb, deck);
             }
+            #endif
             void main() {
                 // halb durchsichtig ohne Mischen: jedes zweite Pixel faellt weg (Schachbrett)
                 if (uDurch > 0.5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) {
@@ -138,7 +145,11 @@ public sealed partial class StadtFlaeche
                 // A 1.51.0 Jahreszeiten (nur mit Texturen; ohne Grafikkarte bleiben die Farben wie bisher): Wiese im Fruehling
                 // Grass008, im Winter Schnee; Daecher im Winter ganz Schnee (Weisung P12-610); Wasser mit Wellen, im Winter Eis
                 int jz = int(uJz + 0.5);
+                #ifdef OHNE_TEX
+                bool mitTex = false;
+                #else
                 bool mitTex = uTexAn > 0.5;
+                #endif
                 float nass = 0.0;
                 bool eis = false;
                 bool wasser = false;
@@ -168,6 +179,7 @@ public sealed partial class StadtFlaeche
                     float hell = 1.0;
                     float fleck = 0.5;
                     vec3 nk = glatt;
+                    #ifndef OHNE_TEX
                     if (mitTex) {
                         highp vec3 w = vWelt / (uKachel[cNadeln] * uMeter);
                         vec3 bw = pow(abs(glatt), vec3(6.0));
@@ -190,6 +202,7 @@ public sealed partial class StadtFlaeche
                             nk = normalize(glatt + st * 1.4);
                         }
                     }
+                    #endif
                     vec3 tief = vec3(0.05, 0.14, 0.04);
                     vec3 mittel = vec3(0.17, 0.42, 0.09);
                     vec3 spitze = vec3(0.30, 0.56, 0.12);
@@ -248,6 +261,7 @@ public sealed partial class StadtFlaeche
                         float zweig = 1.0;
                         float bw2 = 0.5;
                         vec3 nk = glatt;
+                        #ifndef OHNE_TEX
                         if (mitTex) {
                             highp vec3 w = vWelt / (cBlattwerkMeter * uMeter);
                             vec3 bw = pow(abs(nn), vec3(6.0));
@@ -305,6 +319,7 @@ public sealed partial class StadtFlaeche
                                 if (zweig < 0.5 + 0.3 * smoothstep(0.6, 1.0, la)) { discard; }
                             }
                         }
+                        #endif
                         vec3 tief0 = vec3(0.10, 0.20, 0.05);
                         vec3 mittel = vec3(0.33, 0.58, 0.14);
                         vec3 licht0 = vec3(0.56, 0.78, 0.24);
@@ -339,6 +354,7 @@ public sealed partial class StadtFlaeche
                     }
                     mat = -1;
                 }
+                #ifndef OHNE_TEX
                 if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
@@ -394,8 +410,10 @@ public sealed partial class StadtFlaeche
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
                     }
                 }
+                #endif
                 vec3 wasserGlanz = vec3(0.0);
                 float tuerkisLicht = 0.0;
+                #ifndef OHNE_TEX
                 if (wasser) {
                     // A 1.51.0 Wasser A (klar und ruhig, Nico 03.12.2026, Weisung P12-606): Wellen aus der eigenen Normal-Map
                     // (zwei Lagen, langsam bewegt; bei „Niedrig“ steht die Zeit), Spiegelung des Himmels, zur Mitte tiefer
@@ -416,6 +434,7 @@ public sealed partial class StadtFlaeche
                     wasserGlanz = vec3(1.0, 0.97, 0.88) * 0.35 * pow(max(dot(rr, licht), 0.0), 60.0) * (1.0 - uNacht);
                     nn = normalize(mix(vec3(0.0, 1.0, 0.0), wn, 0.35));
                 }
+                #endif
                 if (mat == 41) {
                     // A 1.51.0 Fenster b (Netz.FensterBild): Rahmen, Sprossen, Fensterbank und Glas aus u (Rot) und v (Blau)
                     float lit = roh.r > 3.5 ? 4.0 : 0.0;
@@ -510,7 +529,7 @@ public sealed partial class StadtFlaeche
                 fFarbe = vec4(aus, 1.0);
             }
             """;
-        pixel = pixel.Replace("//KACHELN", KachelnQuelle, StringComparison.Ordinal);
+        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + KachelnQuelle, StringComparison.Ordinal);
         return (Kopf(es, v, ecke: true) + ecke, Kopf(es, v, ecke: false) + pixel);
     }
 
@@ -559,9 +578,16 @@ public sealed partial class StadtFlaeche
             + "const float cBlattwerkMeter = " + Texturen.Zusatz[0].KachelMeter.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture) + ";\n";
     }
 
-    private static int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
+    /// <summary>A 1.51.0 (Lauf 1447): true = diese Flaeche zeichnet ohne Grafikkarte, die Shader ohne Texturteile (<see cref="Quellen"/>).</summary>
+    public bool ShaderOhneTex { get; private set; }
+
+    /// <summary>Gegenprobe Lauf 1447: auch ohne Grafikkarte den vollen Shader uebersetzen (Stand fd726a5; nur Tests und Start-Test).</summary>
+    public static bool ShaderVollFuerTests { get => ShaderVoll.Value; set => ShaderVoll.Value = value; }
+    private static readonly AsyncLocal<bool> ShaderVoll = new();
+
+    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
     {
-        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen);
+        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex);
         var vs = gl.CreateShader(GL_VERTEX_SHADER);
         var fehler = gl.CompileShaderAndGetError(vs, eckeQuelle);
         if (fehler is not null)

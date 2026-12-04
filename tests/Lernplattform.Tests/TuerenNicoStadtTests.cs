@@ -932,7 +932,7 @@ public class TuerenNicoStadtTests
                 {
                     var (a, b, c) = StadtTueren.Ecken(neu, d, lage);
                     var n = Vector3.Cross(b - a, c - a);
-                    if (alt.Farbe(d) == neu.Farbe(d) && n.Length() > 1e-5f)
+                    if (d < alt.Dreiecke && alt.Farbe(d) == neu.Farbe(d) && n.Length() > 1e-5f)
                     {
                         wand.Add((Vector3.Normalize(n), (a + b + c) / 3, neu.Farbe(d)));
                     }
@@ -941,7 +941,7 @@ public class TuerenNicoStadtTests
                 var beispiel = Vector3.Zero;
                 for (var d = 0; d < neu.Dreiecke; d++)
                 {
-                    if (alt.Farbe(d) == neu.Farbe(d))
+                    if (d < alt.Dreiecke && alt.Farbe(d) == neu.Farbe(d))
                     {
                         continue;
                     }
@@ -968,6 +968,119 @@ public class TuerenNicoStadtTests
             }
         }
         return funde;
+    }
+
+    /// <summary>
+    /// Weisung P12-651 Fund 1 (Gewerbehof: Putz bis zum Boden, Ziegelband in Keilen): an jeder weggefaerbten Tuer mit Sockel daneben
+    /// (Wand links oder rechts bis 0,6 daneben, in derselben Ebene, vom Boden bis hoechstens zur halben Hoehe der weggefaerbten Flaeche,
+    /// andere Farbe) liegt jede weggefaerbte Flaeche ganz unter oder ganz ueber der Oberkante des Sockels; was darunter liegt, hat
+    /// die Farbe des Sockels, was darueber liegt, nicht. Gezaehlt werden die geprueften Tueren mit Sockel.
+    /// </summary>
+    private static (List<string> Funde, int Geprueft) SockelFunde()
+    {
+        var funde = new List<string>();
+        var geprueft = 0;
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var st in Stufen)
+        {
+            var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(st), SpielGrafikTests.Bibliothek.Value);
+            foreach (var (i, vorher) in sz.WeitereVorher)
+            {
+                var alt = vorher ?? sz.Grafik!.Modell(sz.Stuecke[i].Name)!;
+                var neu = sz.ModellAn(i)!;
+                var lage = sz.Stuecke[i].Lage;
+                var flaechen = new List<(Vector3 N, Vector3 A, Vector3 B, Vector3 C, Vector3 F, bool Weg)>();
+                for (var d = 0; d < neu.Dreiecke; d++)
+                {
+                    var (a, b, c) = StadtTueren.Ecken(neu, d, lage);
+                    var n = Vector3.Cross(b - a, c - a);
+                    if (n.Length() / 2 < 1e-6f || MathF.Abs(Vector3.Normalize(n).Y) > 0.1f)
+                    {
+                        continue;
+                    }
+                    var weg = d >= alt.Dreiecke || alt.Farbe(d) != neu.Farbe(d) || !alt.Ecken.AsSpan(d * 9, 9).SequenceEqual(neu.Ecken.AsSpan(d * 9, 9));
+                    flaechen.Add((Vector3.Normalize(n), a, b, c, neu.Farbe(d), weg));
+                }
+                // weggefaerbte Flaechen je Wand (gleiche Normale, gleiche Ebene, nah beieinander)
+                var offen = flaechen.Where(f => f.Weg).ToList();
+                while (offen.Count > 0)
+                {
+                    var gruppe = new List<(Vector3 N, Vector3 A, Vector3 B, Vector3 C, Vector3 F, bool Weg)> { offen[0] };
+                    offen.RemoveAt(0);
+                    for (var k = 0; k < gruppe.Count; k++)
+                    {
+                        var g = gruppe[k];
+                        var dazu = offen.Where(o => Vector3.Dot(o.N, g.N) > 0.99f && Vector3.Distance((o.A + o.B + o.C) / 3, (g.A + g.B + g.C) / 3) < 0.4f
+                            && MathF.Abs(Vector3.Dot(g.N, o.A - g.A)) < 0.03f).ToList();
+                        gruppe.AddRange(dazu);
+                        offen.RemoveAll(dazu.Contains);
+                    }
+                    var nrm = gruppe[0].N;
+                    var quer = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, nrm));
+                    var punkte = gruppe.SelectMany(g => new[] { g.A, g.B, g.C }).ToList();
+                    var boden = punkte.Min(p => p.Y);
+                    var oben = punkte.Max(p => p.Y);
+                    var (q1, q2) = (punkte.Min(p => Vector3.Dot(p, quer)), punkte.Max(p => Vector3.Dot(p, quer)));
+                    var ebene = Vector3.Dot(gruppe[0].A, nrm);
+                    var band = flaechen.Where(f => !f.Weg && Vector3.Dot(f.N, nrm) > 0.99f && MathF.Abs(Vector3.Dot(f.A, nrm) - ebene) < 0.05f
+                        && new[] { f.A, f.B, f.C }.Min(p => p.Y) <= boden + 0.01f && new[] { f.A, f.B, f.C }.Max(p => p.Y) is var o && o > boden + 0.01f
+                        && o <= boden + ((oben - boden) / 2) && new[] { f.A, f.B, f.C }.Select(p => Vector3.Dot(p, quer)).ToList() is var qs
+                        && (qs.Max() <= q1 + 0.05f || qs.Min() >= q2 - 0.05f) && qs.Max() > q1 - 0.6f && qs.Min() < q2 + 0.6f).ToList();
+                    if (band.Count == 0)
+                    {
+                        continue;
+                    }
+                    var sockel = band.GroupBy(f => MathF.Round(new[] { f.A, f.B, f.C }.Max(p => p.Y) * 1000))
+                        .MaxBy(g => g.Sum(f => Vector3.Cross(f.B - f.A, f.C - f.A).Length()))!;
+                    var hoehe = sockel.Key / 1000f;
+                    var farbe = sockel.First().F;
+                    if (gruppe.All(g => Vector3.Distance(g.F, farbe) <= 0.01f))
+                    {
+                        continue;
+                    }
+                    geprueft++;
+                    var fehler = 0;
+                    foreach (var g in gruppe)
+                    {
+                        var (u, ob) = (new[] { g.A, g.B, g.C }.Min(p => p.Y), new[] { g.A, g.B, g.C }.Max(p => p.Y));
+                        var gleich = Vector3.Distance(g.F, farbe) <= 0.01f;
+                        // ein Streifen ohne Hoehe auf der Kante selbst (unter 4 mm) ist keine sichtbare Flaeche
+                        if (ob - u < 0.004f && MathF.Abs(((g.A.Y + g.B.Y + g.C.Y) / 3) - hoehe) <= 0.002f)
+                        {
+                            continue;
+                        }
+                        if ((u < hoehe - 0.002f && ob > hoehe + 0.002f) || (ob <= hoehe + 0.002f && !gleich) || (u >= hoehe - 0.002f && gleich))
+                        {
+                            fehler++;
+                        }
+                    }
+                    if (fehler > 0)
+                    {
+                        var m = gruppe.Aggregate(Vector3.Zero, (s2, g) => s2 + g.A) / gruppe.Count;
+                        funde.Add(string.Create(inv, $"{st.Name}: {sz.Stuecke[i].Name} bei {m.X:F2}/{m.Z:F2}: {fehler} weggefaerbte Flaechen nicht sauber am Sockel (Oberkante {hoehe:F3})"));
+                    }
+                }
+            }
+        }
+        return (funde, geprueft);
+    }
+
+    [Fact]
+    public void WeitereTueren_SockelLaeuftDurch_GegenprobeKeile()
+    {
+        var (funde, geprueft) = SockelFunde();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        Assert.True(geprueft >= 1, "keine weggefaerbte Tuer mit Sockel geprueft");
+        StadtTueren.SockelAltFuerTests = true;
+        try
+        {
+            var alt = SockelFunde().Funde;
+            Assert.True(alt.Any(f => f.Contains("building", StringComparison.Ordinal)), string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtTueren.SockelAltFuerTests = false;
+        }
     }
 
     [Fact]
@@ -1062,6 +1175,107 @@ public class TuerenNicoStadtTests
         finally
         {
             StadtSzene.TorAltFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Weisung P12-651 Fund 2: an jeder Stufe eines geteilten Kastens sieht man von vorn (von unten, wo der obere Teil vorspringt,
+    /// von oben, wo der untere vorspringt) auf die Fuge zwischen den Stuecken. Der erste Treffer muss ein Kasten sein, nicht die Wand
+    /// (Unter- oder Oberseite des Wandvorsprungs = heller Strich). Rueckgabe: Funde und Zahl der geprueften Stufen.
+    /// </summary>
+    public static (List<string> Funde, int Stufen) KastenFugenFunde(StadtSzene sz, string stufe)
+    {
+        var funde = new List<string>();
+        var zahl = 0;
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var h in sz.Haeuser.Where(h => h.StueckeBis > h.StueckeVon && sz.Grafik is not null))
+        {
+            var stuecke = sz.Stuecke.Skip(h.StueckeVon).Take(h.StueckeBis - h.StueckeVon).ToList();
+            var kaesten = Enumerable.Range(h.TeileVon, h.TeileBis - h.TeileVon).Where(i => sz.Teile[i].Kasten).Select(i => sz.Teile[i]).ToList();
+            // Stuecke eines Kastens: gleiche Breite, verschiedene Tiefe, der eine endet, wo der andere beginnt (Leisten zaehlen nicht)
+            foreach (var g in kaesten.Where(t => t.Y2 - t.Y1 > 0.02f).GroupBy(t => t.Z2 - t.Z1 < t.X2 - t.X1 ? (0, t.X1, t.X2) : (1, t.Z1, t.Z2)))
+            {
+                var liste = g.OrderBy(t => t.Y1).ToList();
+                for (var k = 0; k + 1 < liste.Count; k++)
+                {
+                    var (a, b) = (liste[k], liste[k + 1]);
+                    var dickZ = a.Z2 - a.Z1 < a.X2 - a.X1;
+                    float Mitte(Teil t) => dickZ ? (t.Z1 + t.Z2) / 2 : (t.X1 + t.X2) / 2;
+                    if (MathF.Abs(Mitte(a) - Mitte(b)) < 0.05f)
+                    {
+                        continue;
+                    }
+                    zahl++;
+                    // aussen = Seite ohne Wand, vom unteren Stueck aus gesucht
+                    var achse = dickZ ? Vector3.UnitZ : Vector3.UnitX;
+                    var probe = dickZ ? new Vector3((a.X1 + a.X2) / 2, (a.Y1 + a.Y2) / 2, Mitte(a)) : new Vector3(Mitte(a), (a.Y1 + a.Y2) / 2, (a.Z1 + a.Z2) / 2);
+                    var plus = StadtTueren.Treffer(stuecke, sz.Grafik!, probe, achse, 2f)?.T ?? float.PositiveInfinity;
+                    var minus = StadtTueren.Treffer(stuecke, sz.Grafik!, probe, -achse, 2f)?.T ?? float.PositiveInfinity;
+                    var aussen = plus < minus ? -achse : achse;
+                    float Vorn(Teil t) => Vector3.Dot(aussen, achse) * Mitte(t);
+                    var fuge = a.Y2 < b.Y1 + 0.001f ? a.Y2 : b.Y1;
+                    var hoehe = (Vorn(b) > Vorn(a) ? -0.5f : 0.5f);
+                    foreach (var anteil in (ReadOnlySpan<float>)[0.1f, 0.3f, 0.5f, 0.7f, 0.9f])
+                    {
+                        var ziel = dickZ ? new Vector3(a.X1 + ((a.X2 - a.X1) * anteil), fuge, (Mitte(a) + Mitte(b)) / 2) : new Vector3((Mitte(a) + Mitte(b)) / 2, fuge, a.Z1 + ((a.Z2 - a.Z1) * anteil));
+                        var auge = ziel + (aussen * 1.2f) + new Vector3(0, hoehe, 0);
+                        var weg = ziel - auge;
+                        var laenge = weg.Length();
+                        var dir = weg / laenge;
+                        var wand = StadtTueren.Treffer(stuecke, sz.Grafik!, auge, dir, laenge + 0.5f)?.T ?? float.PositiveInfinity;
+                        var kasten = kaesten.Select(t => Schnitt(t, auge, dir)).Where(x => x is not null).Select(x => x!.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
+                        if (!(kasten <= wand + 0.001f))
+                        {
+                            funde.Add(string.Create(inv, $"{stufe}: {h.Id} Fuge bei {ziel.X:F2}/{ziel.Z:F2} Hoehe {fuge:F3}: Wand bei {wand:F3}, Kasten bei {kasten:F3}"));
+                        }
+                    }
+                }
+            }
+        }
+        return (funde, zahl);
+    }
+
+    /// <summary>Abstand vom Auge bis zum Quader eines Teils entlang dir (Slab-Verfahren), null ohne Treffer.</summary>
+    private static float? Schnitt(Teil t, Vector3 auge, Vector3 dir)
+    {
+        float lo = 0, hi = float.PositiveInfinity;
+        foreach (var (o, d, min, max) in new[] { (auge.X, dir.X, t.X1, t.X2), (auge.Y, dir.Y, t.Y1, t.Y2), (auge.Z, dir.Z, t.Z1, t.Z2) })
+        {
+            if (MathF.Abs(d) < 1e-7f)
+            {
+                if (o < MathF.Min(min, max) || o > MathF.Max(min, max))
+                {
+                    return null;
+                }
+                continue;
+            }
+            var (t1, t2) = ((MathF.Min(min, max) - o) / d, (MathF.Max(min, max) - o) / d);
+            lo = MathF.Max(lo, MathF.Min(t1, t2));
+            hi = MathF.Min(hi, MathF.Max(t1, t2));
+        }
+        return lo <= hi ? lo : null;
+    }
+
+    [Fact]
+    public void Kaesten_FugeAnDerStufeGeschlossen_GegenprobeOhneLeiste()
+    {
+        var stadt = NicoStadt.Value;
+        var ergebnisse = Stufen.Select(st => KastenFugenFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name)).ToList();
+        var funde = ergebnisse.SelectMany(e => e.Funde).ToList();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        // Betriebswerkstatt: drei Kaesten, vier Stufen (der mittlere Kasten hat zwei)
+        Assert.True(ergebnisse.Min(e => e.Stufen) >= 4, string.Join(", ", ergebnisse.Select(e => e.Stufen)));
+        // Gegenprobe: ohne Leiste (Stand c435d75) sieht man an den Stufen der Betriebswerkstatt die Wand
+        StadtSzene.FugeAltFuerTests = true;
+        try
+        {
+            var st = Stufen[0];
+            var alt = KastenFugenFunde(StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value), st.Name).Funde;
+            Assert.True(alt.Count(f => f.Contains("betriebswerkstatt", StringComparison.Ordinal)) >= 4, string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtSzene.FugeAltFuerTests = false;
         }
     }
 

@@ -13,6 +13,55 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </summary>
 public static class Tuerfeld
 {
+    /// <summary>
+    /// Ergebnisse von <see cref="Stelle"/>, <see cref="Enden"/>, <see cref="EckVersatz"/> und <see cref="Abdeckbar"/> je Grafik und Eingabe
+    /// (Modelle samt Lage des Hauses, Wandpunkt, Richtung, Hoehe, Schalter der Gegenproben): sie haengen nur davon ab, und jeder Bau der
+    /// Stadt (Stufe, Jahreszeit, Rueckkehr) fragt dieselben Tueren wieder (A 1.51.0, Lauf 1447: Abtasten = 3/4 der Bauzeit). Hoechstens
+    /// <see cref="MerkerGrenze"/> Eintraege je Grafik, dann von vorn (das Werkzeug aendert Haeuser laufend).
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GrafikBibliothek, System.Collections.Concurrent.ConcurrentDictionary<string, object?>> Merker = new();
+
+    private const int MerkerGrenze = 4096;
+
+    /// <summary>Nur fuer Tests: ohne Merker rechnen (Gegenprobe: gemerkt = gerechnet).</summary>
+    public static bool MerkerAusFuerTests { get => MerkerAus.Value; set => MerkerAus.Value = value; }
+    private static readonly AsyncLocal<bool> MerkerAus = new();
+
+    private static T Gemerkt<T>(string art, IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen,
+        float hoehe, Func<T> rechnen)
+    {
+        if (MerkerAus.Value)
+        {
+            return rechnen();
+        }
+        var sb = new System.Text.StringBuilder(art.Length + 64 + ((bis - von) * 96));
+        sb.Append(art).Append(Alt.Value ? '1' : '0').Append(SockelAlt.Value ? '1' : '0');
+        void Zahl(float f) => sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
+        Zahl(wand.X); Zahl(wand.Y); Zahl(aussen.X); Zahl(aussen.Y); Zahl(hoehe);
+        for (var i = von; i < bis; i++)
+        {
+            var (name, l) = (stuecke[i].Name, stuecke[i].Lage);
+            sb.Append('#').Append(name);
+            foreach (var f in (ReadOnlySpan<float>)[l.M11, l.M12, l.M13, l.M14, l.M21, l.M22, l.M23, l.M24, l.M31, l.M32, l.M33, l.M34, l.M41, l.M42, l.M43, l.M44])
+            {
+                Zahl(f);
+            }
+        }
+        var merker = Merker.GetValue(grafik, _ => new());
+        var schluessel = sb.ToString();
+        if (merker.TryGetValue(schluessel, out var da))
+        {
+            return (T)da!;
+        }
+        var wert = rechnen();
+        if (merker.Count >= MerkerGrenze)
+        {
+            merker.Clear();
+        }
+        merker[schluessel] = wert;
+        return wert;
+    }
+
     /// <summary>So weit reicht das Tuerfeld seitlich und oben ueber Tuer und Rahmen hinaus (Weisung P12-640: "oder daneben").</summary>
     public const float Rand = 0.15f;
 
@@ -42,6 +91,9 @@ public static class Tuerfeld
 
     /// <summary>Ende der sichtbaren Fassade zu beiden Seiten des Wandpunkts (wie <see cref="Abtaster.Ende"/>), null ohne Fassade.</summary>
     public static (float Links, float Rechts)? Enden(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+        => Gemerkt("Enden", stuecke, von, bis, grafik, wand, aussen, hoehe, () => EndenRechnen(stuecke, von, bis, grafik, wand, aussen, hoehe));
+
+    private static (float Links, float Rechts)? EndenRechnen(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
     {
         if (bis <= von)
         {
@@ -57,6 +109,9 @@ public static class Tuerfeld
     /// schon tut oder die Fassade dafuer zu schmal ist.
     /// </summary>
     public static float EckVersatz(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+        => Gemerkt("EckVersatz", stuecke, von, bis, grafik, wand, aussen, hoehe, () => EckVersatzRechnen(stuecke, von, bis, grafik, wand, aussen, hoehe));
+
+    private static float EckVersatzRechnen(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
     {
         if (Alt.Value || Enden(stuecke, von, bis, grafik, wand, aussen, hoehe) is not { } e)
         {
@@ -231,6 +286,9 @@ public static class Tuerfeld
     /// deckt eine Platte das Feld so ab, dass sie an jeder Seite auf glatte Fassade oder die Hausecke trifft? Ohne Fassade true.
     /// </summary>
     public static bool Abdeckbar(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+        => Gemerkt("Abdeckbar", stuecke, von, bis, grafik, wand, aussen, hoehe, () => AbdeckbarRechnen(stuecke, von, bis, grafik, wand, aussen, hoehe));
+
+    private static bool AbdeckbarRechnen(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
     {
         if (Alt.Value || bis <= von)
         {
@@ -252,6 +310,9 @@ public static class Tuerfeld
     /// Schaufenster bzw. zwischen Saeule und Fensterrahmen). Gibt es keine, nur so weit, dass sie von der Ecke wegkommt.
     /// </summary>
     public static float Stelle(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
+        => Gemerkt("Stelle", stuecke, von, bis, grafik, wand, aussen, hoehe, () => StelleRechnen(stuecke, von, bis, grafik, wand, aussen, hoehe));
+
+    private static float StelleRechnen(IReadOnlyList<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Vector2 wand, Vector2 aussen, float hoehe)
     {
         if (Alt.Value || bis <= von)
         {

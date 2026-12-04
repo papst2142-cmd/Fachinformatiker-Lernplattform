@@ -1061,7 +1061,14 @@ public static partial class StadtTueren
             {
                 vorher?.TryAdd(t.Stueck, umgefaerbt.GetValueOrDefault(t.Stueck));
                 var ecken = FlachAlt.Value ? gm.Ecken : Flach(gm, lage, weg, mitte, richtung, WandTiefe(gm, lage, t, mitte, richtung, farbe));
-                umgefaerbt[t.Stueck] = Gemerkt(gm, farben, ecken, FlachAlt.Value || !putz ? null : Verlauf(gm, lage, t, weg, mitte, richtung, farbe, farben));
+                var eckFarben = FlachAlt.Value || !putz ? null : Verlauf(gm, lage, t, weg, mitte, richtung, farbe, farben);
+                // Weisung P12-651 Fund 1: der Sockel der Wand daneben laeuft unter der weggefaerbten Tuer gerade durch
+                if (!FlachAlt.Value && !SockelAlt.Value && SockelNeben(gm, lage, t, weg, mitte, richtung, farbe) is { } sockel)
+                {
+                    (ecken, farben, eckFarben) = SockelSchneiden(lage, ecken, farben, eckFarben ?? (gm.EckFarben is null ? null : gm.MitFarben(farben).EckFarben),
+                        weg, richtung, sockel);
+                }
+                umgefaerbt[t.Stueck] = Gemerkt(gm, farben, ecken, eckFarben);
             }
         }
     }

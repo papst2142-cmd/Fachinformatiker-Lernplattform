@@ -44,6 +44,19 @@ public static partial class AutoMessung
             var alt = "#version 300 es\nprecision mediump float;\n" + ecke[ecke.IndexOf('\n', ecke.IndexOf('\n') + 1)..].TrimStart('\n');
             var altFehler = StadtFlaeche.EckenKopfFehler(alt);
             Pruefe("Gegenprobe Kopf bis A 0.75.0 " + name, altFehler is not null, altFehler ?? "NICHT erkannt");
+            // A 1.51.0 (Lauf 1447): ohne Grafikkarte fallen alle Texturteile schon beim Uebersetzen weg; mit Grafikkarte ist der
+            // Rumpf nach dem Vorverarbeiten Zeile fuer Zeile der volle Shader (nur die OHNE_TEX-Zeilen kommen hinzu)
+            var (_, ohne) = StadtFlaeche.Quellen(true, es, autos, instanzen, ohneTex: true);
+            var ohneTex = OhneTexVorverarbeiten(ohne, definiert: true);
+            var ohneOk = ohne.Contains("#define OHNE_TEX", StringComparison.Ordinal) && !ohneTex.Contains("texture(uTexFarbe", StringComparison.Ordinal)
+                && !ohneTex.Contains("texture(uTexTiefe", StringComparison.Ordinal) && ohneTex.Contains("bool mitTex = false;", StringComparison.Ordinal);
+            Pruefe("Shader ohne Texturteile " + name, ohneOk, ohneOk ? "keine Textur-Lesung, mitTex fest aus" : "Texturteile bleiben");
+            var vollTex = OhneTexVorverarbeiten(pixel, definiert: false);
+            var vollOk = !pixel.Contains("#define OHNE_TEX", StringComparison.Ordinal) && vollTex.Contains("texture(uTexFarbe", StringComparison.Ordinal)
+                && vollTex.Contains("bool mitTex = uTexAn > 0.5;", StringComparison.Ordinal) && !vollTex.Contains("bool mitTex = false;", StringComparison.Ordinal)
+                && vollTex == string.Join('\n', pixel.Split('\n').Where(z => !z.TrimStart().StartsWith('#') || z.StartsWith("#version", StringComparison.Ordinal))
+                    .Where(z => z.Trim() != "bool mitTex = false;"));
+            Pruefe("Shader mit Texturen voll " + name, vollOk, vollOk ? "alle Texturteile da" : "Texturteile fehlen");
         }
         var seite = await SpielSeiteAsync(ansicht);
         if (seite?.Spiel is null)
@@ -66,6 +79,30 @@ public static partial class AutoMessung
         var tiefeOk = treffer.Success && int.Parse(treffer.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) >= 16
             && seite.Flaeche.Zeiten.Text().Contains(zeilen, StringComparison.Ordinal);
         Pruefe("spiel_bilder.log", tiefeOk, "\"" + zeilen.Replace("\n", " | ", StringComparison.Ordinal) + "\"");
+        var ohneKarte = !Core.Spiel.Probe.Grafikstufen.TexturenErlaubt(seite.Flaeche.GlRenderer, out _);
+        Pruefe("Shader dieser Flaeche", seite.Flaeche.ShaderOhneTex == ohneKarte,
+            (seite.Flaeche.ShaderOhneTex ? "ohne Texturteile" : "voll") + " (Renderer \"" + seite.Flaeche.GlRenderer + "\", ohne Grafikkarte " + (ohneKarte ? "ja" : "nein") + ")");
         return funde;
+    }
+
+    /// <summary>
+    /// A 1.51.0: die OHNE_TEX-Zeilen des Pixel-Shaders wie der Treiber vorverarbeiten (#ifdef/#ifndef/#else/#endif, ohne
+    /// Verschachtelung; #version bleibt, #define faellt weg).
+    /// </summary>
+    private static string OhneTexVorverarbeiten(string quelle, bool definiert)
+    {
+        var aus = new List<string>();
+        bool? zeigen = null;
+        foreach (var z in quelle.Split('\n'))
+        {
+            var t = z.Trim();
+            if (t == "#ifdef OHNE_TEX") { zeigen = definiert; continue; }
+            if (t == "#ifndef OHNE_TEX") { zeigen = !definiert; continue; }
+            if (t == "#else" && zeigen is { } w) { zeigen = !w; continue; }
+            if (t == "#endif") { zeigen = null; continue; }
+            if (t.StartsWith("#define OHNE_TEX", StringComparison.Ordinal)) { continue; }
+            if (zeigen != false) { aus.Add(z); }
+        }
+        return string.Join('\n', aus);
     }
 }

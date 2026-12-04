@@ -45,9 +45,11 @@ public sealed partial class StadtFlaeche
     /// <summary>
     /// True, solange die Bodenkarte der aktuellen Szene noch aussteht (Rechnung laeuft oder ist noch nicht angestossen; nur fuer
     /// den Start-Test). Speicher V5 wartet darauf: die Rechnung haelt zeitweise Zwischenfelder in der Groesse der Karte (Stadt 1
-    /// rund 100 MB, Testkarte mehr), die sonst zufaellig in „vorher“ oder „zurueck“ mitgemessen werden.
+    /// rund 100 MB, Testkarte mehr), die sonst zufaellig in „vorher“ oder „zurueck“ mitgemessen werden. Ohne OpenGL (Mac im
+    /// Start-Test: „ohne 3D, Ortsliste sichtbar“) wird keine Bodenkarte angestossen, dann steht auch keine aus (Lauf 1447: V5
+    /// wartete dort 600 Mal auf ein Bild, Intel-Mac 968 s statt 61 s, beide Mac-Jobs liefen in den Wachhund).
     /// </summary>
-    public bool BodenkarteAussteht => _bodenRechnen is { IsCompleted: false } || (_spiel?.Szene is { } sz && !Ist(_bodenFuer, sz));
+    public bool BodenkarteAussteht => _bodenRechnen is { IsCompleted: false } || (GlBereit && _spiel?.Szene is { } sz && !Ist(_bodenFuer, sz));
 
     private unsafe void JahreszeitBinden(GlInterface gl, bool draussen, StadtSzene? szene)
     {

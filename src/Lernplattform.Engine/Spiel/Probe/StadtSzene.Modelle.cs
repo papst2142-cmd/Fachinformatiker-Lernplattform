@@ -232,9 +232,49 @@ public sealed partial class StadtSzene
     /// (Obergeschoss kragt aus), wird die Grenze auf 0,001 genau gesucht und der Kasten dort geteilt. Rueckgabe: Stuecke (unten, oben,
     /// Karten-y der Vorderseite der Wand). Ohne Treffer in einer Hoehe gilt die Tiefe darunter, ganz ohne Treffer die Kante des Kastens.
     /// </summary>
+    /// <summary>Nur fuer Tests: Stufen der Kaesten ohne Ueberlappung (Stand bis P12-650, Gegenprobe P12-651).</summary>
+    public static bool FugeAltFuerTests { get => FugeAlt.Value; set => FugeAlt.Value = value; }
+
+    private static readonly AsyncLocal<bool> FugeAlt = new();
+
     public static List<(float Unten, float Oben, float Z)> TorWand(IEnumerable<ModellStueck> stuecke, GrafikBibliothek grafik, float x1, float x2, float unten, float oben, float front)
     {
+        // haengt nur von Modellen, Lage und Kasten ab: je Grafik gemerkt (jeder Bau der Stadt fragt dieselben Kaesten wieder)
         var liste = stuecke.ToList();
+        var sb = new System.Text.StringBuilder();
+        foreach (var f in (ReadOnlySpan<float>)[x1, x2, unten, oben, front])
+        {
+            sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
+        }
+        foreach (var st in liste)
+        {
+            sb.Append('#').Append(st.Name);
+            var l = st.Lage;
+            foreach (var f in (ReadOnlySpan<float>)[l.M11, l.M12, l.M13, l.M14, l.M21, l.M22, l.M23, l.M24, l.M31, l.M32, l.M33, l.M34, l.M41, l.M42, l.M43, l.M44])
+            {
+                sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
+            }
+        }
+        var merker = TorMerker.GetValue(grafik, _ => new());
+        var schluessel = sb.ToString();
+        if (merker.TryGetValue(schluessel, out var da))
+        {
+            return [.. da];
+        }
+        var wert = TorWandRechnen(liste, grafik, x1, x2, unten, oben, front);
+        if (merker.Count >= 1024)
+        {
+            merker.Clear();
+        }
+        merker[schluessel] = [.. wert];
+        return wert;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GrafikBibliothek,
+        System.Collections.Concurrent.ConcurrentDictionary<string, (float Unten, float Oben, float Z)[]>> TorMerker = new();
+
+    private static List<(float Unten, float Oben, float Z)> TorWandRechnen(List<ModellStueck> liste, GrafikBibliothek grafik, float x1, float x2, float unten, float oben, float front)
+    {
         float? Tiefe(float y)
         {
             float? best = null;
@@ -466,9 +506,20 @@ public sealed partial class StadtSzene
                     // Weisung P12-648 (Nico a: „CC rueckt es im Spiel an die Wand“): der Kasten sitzt in jeder Hoehe auf der echten Wand
                     // des Grafik-Modells, nicht an der Kante des Hauskastens (springt das Erdgeschoss zurueck, sitzt sein unterer Teil dort)
                     var stufen = grafik is null || TorAlt.Value ? [(hoehe, torOben, front)] : TorWand(stuecke.Skip(drehSv), grafik, x, x + w, hoehe, torOben, front);
-                    foreach (var (u, o, z) in stufen)
+                    for (var k = 0; k < stufen.Count; k++)
                     {
+                        var (u, o, z) = stufen[k];
                         teile.Add(Quader(x, u, z, x + w, o, z + 0.04f, Mischen(eigen, Schwarz, 0.35f)) with { Kasten = true });
+                        // Weisung P12-651 Fund 2: an einer Stufe der Wand schliesst eine 1 cm starke Leiste in Kastenfarbe die Fuge
+                        // zwischen den Stuecken (sonst sieht man dort die Unter- oder Oberseite des Wandvorsprungs als hellen Strich).
+                        // Die Leiste liegt hinten an der zurueckliegenden Wand und unter bzw. auf dem Vorsprung. Gegenprobe FugeAltFuerTests
+                        if (k + 1 < stufen.Count && !FugeAlt.Value)
+                        {
+                            var z2 = stufen[k + 1].Z;
+                            var (hinten, vorn) = (MathF.Min(z, z2), MathF.Max(z, z2) + 0.04f);
+                            var (lu, lo) = z < z2 ? (o - 0.01f, o) : (o, o + 0.01f);
+                            teile.Add(Quader(x, lu, hinten, x + w, lo, vorn, Mischen(eigen, Schwarz, 0.35f)) with { Kasten = true });
+                        }
                     }
                     break;
                 }
