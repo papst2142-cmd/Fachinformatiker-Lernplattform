@@ -479,13 +479,13 @@ public sealed partial class StadtSzene
     private static readonly AsyncLocal<bool> FensterAlt = new();
 
     /// <summary>
-    /// A 1.51.0: Ziegel auf allen Satteldaechern (Entwurf P12-371). AUS, bis Nico die Bilder freigibt (Weisung P12-622); die Wahl
-    /// je Haus im Werkzeug wirkt weiter.
+    /// A 1.51.0: Ziegel auf allen Satteldaechern (Entwurf P12-371), von Nico freigegeben (04.12.2026 08:29 MEZ, Weisung P12-639
+    /// Punkt 2); die Wahl je Haus im Werkzeug wirkt weiter.
     /// </summary>
     public static bool ZiegelFuerAlle => ZiegelAn.Value || ZiegelFreigegeben;
 
-    /// <summary>Nicos Freigabe der Ziegel fuer alle Satteldaecher (Weisung P12-622: bis dahin aus).</summary>
-    public const bool ZiegelFreigegeben = false;
+    /// <summary>Nicos Freigabe der Ziegel fuer alle Satteldaecher (Weisung P12-639 Punkt 2).</summary>
+    public const bool ZiegelFreigegeben = true;
 
     /// <summary>Probe: Ziegel fuer alle Satteldaecher an (nur Tests und Foto-Werkzeug, je Ablauf).</summary>
     public static bool ZiegelFuerTests { get => ZiegelAn.Value; set => ZiegelAn.Value = value; }

@@ -21,6 +21,28 @@ public sealed partial class StadtSzene
     /// </summary>
     public const float WegFlach = WegBreite;
 
+    /// <summary>Gegenprobe P12-639: Stueck vom Tuerpunkt zur Tuer wie bis A 1.50.0 (gerade, einfarbig), nur Tests, je Ablauf.</summary>
+    public static bool WegZurTuerAltFuerTests { get => WegZurTuerAlt.Value; set => WegZurTuerAlt.Value = value; }
+    private static readonly AsyncLocal<bool> WegZurTuerAlt = new();
+
+    /// <summary>
+    /// Stueck vom Tuerpunkt (Ende des Wegs aus der Stadt-Datei) bis zur gezeichneten Tuer. Liegt die Tuer seitlich neben dem
+    /// Tuerpunkt (A 1.51.0: Tuer ganz auf der Wand, Weisung P12-639 Punkt 4), biegt der Weg wie die anderen Wege (gleicher
+    /// Belag) und trifft die Tuer gerade und mittig; sonst wie bisher ein gerades Stueck.
+    /// </summary>
+    private static void WegZurTuer(List<Teil> teile, List<Streifen> streifen, Vector2 anfang, Vector2 tuer, Vector2 aussen, Vector3 farbe)
+    {
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        var vor = Vector2.Dot(anfang - tuer, aussen);
+        if (WegZurTuerAlt.Value || MathF.Abs(Vector2.Dot(anfang - tuer, quer)) <= 0.02f || vor <= 0.02f)
+        {
+            Linie(teile, [(anfang.X, anfang.Y), (tuer.X, tuer.Y)], WegTuerHoehe, WegBreite, farbe);
+            return;
+        }
+        var knick = tuer + (aussen * MathF.Min(vor * 0.5f, WegBreite));
+        streifen.Add(new Streifen([tuer, knick, anfang], WegBreite, WegTuerHoehe, WegTuerHoehe, farbe));
+    }
+
     /// <summary>Hoehe des Wegstuecks zwischen Tuerpunkt und Tuer (liegt unter dem Sockel).</summary>
     private static float WegTuerHoehe => WegHochAlt.Value ? Hoehe.Weg : Hoehe.WegTuer;
 

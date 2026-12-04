@@ -152,6 +152,16 @@ public class TuerenNicoStadtTests
                     funde.Add(string.Create(inv, $"{stufe}: {t.Ort} seitlich {seitlich:F3} neben Nicos Tuer (erlaubt {erlaubt:F3}, Wand {wd.Von:F2}..{wd.Bis:F2})"));
                 }
             }
+            // Weisung P12-639 Punkt 4: der Weg (Belag wie alle Wege) trifft die Tuer mittig
+            var ende = sz.Streifen.Where(w => w.Breite <= StadtSzene.WegBreite + 0.01f && w.Punkte.Count >= 2)
+                .SelectMany(w => new[] { w.Punkte[0], w.Punkte[^1] })
+                .Concat(sz.Teile.Where(p => p.Art == TeilArt.Band && p.Y2 <= StadtSzene.WegBreite + 0.01f).SelectMany(p => new[] { new Vector2(p.X1, p.Z1), new Vector2(p.X2, p.Z2) }))
+                .Where(e => Vector2.Distance(e, t.Mitte) <= 1f)
+                .OrderBy(e => Vector2.Distance(e, t.Mitte)).Cast<Vector2?>().FirstOrDefault();
+            if (ende is not { } en || MathF.Abs(Vector2.Dot(en - t.Mitte, quer)) > Grenze)
+            {
+                funde.Add(string.Create(inv, $"{stufe}: {t.Ort} Weg trifft die Tuer nicht mittig ({(ende is { } e2 ? Vector2.Dot(e2 - t.Mitte, quer) : float.NaN):F3})"));
+            }
             funde.AddRange(ZweiteTuer(sz, t, an).Select(f => $"{stufe}: {t.Ort} {f}"));
             funde.AddRange(FensterImRahmen(sz, t, an).Select(f => $"{stufe}: {t.Ort} {f}"));
         }
@@ -294,6 +304,23 @@ public class TuerenNicoStadtTests
         finally
         {
             StadtTueren.AufWandAltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void Gegenprobe_WegNebenDerTuer_WieBisA150_WirdGefunden()
+    {
+        var stadt = NicoStadt.Value;
+        StadtSzene.WegZurTuerAltFuerTests = true;
+        try
+        {
+            var sz = StadtSzene.Bauen(stadt, Stand(Stufen[4]), SpielGrafikTests.Bibliothek.Value);
+            var funde = Funde(stadt, sz, Stufen[4].Name, out _);
+            Assert.Contains(funde, f => f.Contains("gewerbehof Weg trifft die Tuer nicht mittig", StringComparison.Ordinal));
+        }
+        finally
+        {
+            StadtSzene.WegZurTuerAltFuerTests = false;
         }
     }
 

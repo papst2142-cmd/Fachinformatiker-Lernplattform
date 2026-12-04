@@ -381,7 +381,7 @@ public sealed partial class StadtSzene
                 StadtTueren.Windfang(teile, wand - (aussen * (tief + 0.02f)), vorn, aussen, hoehe, Gebaeudefarben.Tuer(stadt.Daten, ort));
                 if (gehweg && Vector2.Distance(vorn, anfang) > 0.02f && Vector2.Dot(anfang - vorn, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    WegZurTuer(teile, streifen, anfang, vorn, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 return new StadtTuer(ort, vorn, aussen, anfang, false, hoehe, 0f) { Windfang = true, AnWand = wand };
             }
@@ -396,7 +396,7 @@ public sealed partial class StadtSzene
                 var mitteE = wand + (querE * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe);
                 if (gehweg && Vector2.Distance(mitteE, anfang) > 0.02f && Vector2.Dot(anfang - mitteE, aussen) > 0)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    WegZurTuer(teile, streifen, anfang, mitteE, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 // Sammelliste 267: die Glastuer eines Gebaeudes aus dem Editor wird als Tuer erkennbar (Tuerblatt und Klinke)
                 if (StadtTueren.MitGlasTuer(stuecke[eigene.Stueck].Name))
@@ -417,7 +417,7 @@ public sealed partial class StadtSzene
             var mitte = wand - (aussen * tiefe);
             if (gehweg && Vector2.Distance(mitte, anfang) > 0.02f && Vector2.Dot(anfang - mitte, aussen) > 0)
             {
-                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                WegZurTuer(teile, streifen, anfang, mitte, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (modellTuer)
             {

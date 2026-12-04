@@ -88,6 +88,75 @@ public sealed class TuerenNicoStadtTests
         Assert.True(funde.Count == 0, string.Join("\n", funde));
     }
 
+    /// <summary>Spielstand einer Stufe wie in <c>Lernplattform.Tests.TuerenNicoStadtTests</c> (alle Aufgaben geloest).</summary>
+    internal static Spielstand Stand(PyObjekt inhalt, string wohnung, long stufe, long filiale, bool farm, bool abnahme)
+    {
+        var ablauf = new Spielablauf(inhalt);
+        ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+        var st = ablauf.Stand;
+        st.TageFertig = 200;
+        st.Wohnung = wohnung;
+        if (stufe > 0)
+        {
+            st.Firma = new PyObjekt { { "stufe", stufe }, { "name", "Probe" }, { "tag", 1L } };
+            if (filiale > 0)
+            {
+                st.Zweigstelle = new PyObjekt { { "stufe", filiale } };
+            }
+            if (farm)
+            {
+                st.FarmFrei = 1L;
+                st.Farm = new PyObjekt { { "fertig", true } };
+            }
+        }
+        if (abnahme)
+        {
+            st.Geloest.Add("abnahme-talheim-nord");
+        }
+        foreach (var x in SpielDaten.Liste(st.Inhalt["aufgaben"]))
+        {
+            st.Geloest.Add(SpielDaten.Objekt(x)["id"]);
+        }
+        return st;
+    }
+
+    internal static readonly (string Name, string Wohnung, long Stufe, long Filiale, bool Farm, bool Abnahme)[] Stufen =
+    [
+        ("vor der Firma, apartment", "apartment", 0, 0, false, false), ("vor der Firma, zweizimmer", "zweizimmer", 0, 0, false, false),
+        ("vor der Firma, altbau", "altbau", 0, 0, false, false), ("vor der Firma, loft", "loft", 0, 0, false, false),
+        ("Firma Stufe 1", "apartment", 1, 0, false, false), ("Firma Stufe 2", "apartment", 2, 0, false, false),
+        ("Firma Stufe 3", "apartment", 3, 0, false, false), ("Firma Stufe 4", "apartment", 4, 0, false, false),
+        ("Firma Stufe 5", "apartment", 5, 0, false, false), ("Filiale 1", "apartment", 5, 1, false, false),
+        ("Filiale 2, Rechenzentrum, Bahnhof neu", "apartment", 5, 2, true, true),
+    ];
+
+    /// <summary>
+    /// Weisung P12-639 Punkt 5: jede Stufe mit der Grafik des Werkzeugs (Katalog-Stuecke, eigene Gebaeude) gegen das Spiel und
+    /// gegen Nicos Punkt (Gewerbehof Stufe 1: Tuer ganz auf der Wand, 0,30 neben Nicos Punkt an der Ecke des kleinen Hauses).
+    /// </summary>
+    [Fact]
+    public void Werkzeug_JedeStufe_WieDasSpiel()
+    {
+        var d = Aktiv.Value;
+        var p = Projekt.Neu("Stadt 1", d, Daten.NeueAblage());
+        var stand = p.Stand();
+        var stadt = d.Fassung.StadtFuer(d.Fassung.MitKarte(d.Inhalt));
+        var werkzeugGrafik = Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(d.Grafik, stand) ?? d.Grafik, stand);
+        var funde = new List<string>();
+        var zahl = 0;
+        foreach (var s in Stufen)
+        {
+            var st = Stand(stadt.Inhalt, s.Wohnung, s.Stufe, s.Filiale, s.Farm, s.Abnahme);
+            var w = StadtSzene.Bauen(stadt, st, werkzeugGrafik);
+            var g = StadtSzene.Bauen(stadt, Stand(stadt.Inhalt, s.Wohnung, s.Stufe, s.Filiale, s.Farm, s.Abnahme), d.Grafik);
+            zahl += w.Tueren.Count(t => NicoPunkt(stadt, t.Ort) is not null);
+            funde.AddRange(Vergleich(w, g, stadt).Where(f => !(s.Stufe == 1 && f.StartsWith("gewerbehof: seitlich -0.300", StringComparison.Ordinal)))
+                .Select(f => s.Name + ": " + f));
+        }
+        Assert.Equal(142, zahl);
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+    }
+
     [Fact]
     public void Gegenprobe_VerschobeneTuer_WirdGefunden()
     {
