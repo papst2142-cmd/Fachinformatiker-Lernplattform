@@ -965,12 +965,23 @@ public static class StadtTueren
     private static readonly AsyncLocal<bool> WeitereTuerenAlt = new();
 
     /// <summary>
+    /// Gegenprobe Bildpruefung P12-645: Wandtextur der Haeuser mit weggefaerbten Tueren nach der Fassade mit diesen Tueren (wie vor der
+    /// Bildpruefung; <see cref="StadtSzene.WeitereVorher"/> wirkt nicht; nur Tests, je Ablauf).
+    /// </summary>
+    public static bool FassadeAltFuerTests { get => FassadeAlt.Value; set => FassadeAlt.Value = value; }
+    private static readonly AsyncLocal<bool> FassadeAlt = new();
+
+    /// <summary>Gegenprobe Bildpruefung P12-645: weitere Tuer auch ohne Wand links und rechts (Fenster im Erker des Moebelhauses; nur Tests, je Ablauf).</summary>
+    public static bool WandDanebenAltFuerTests { get => WandDanebenAlt.Value; set => WandDanebenAlt.Value = value; }
+    private static readonly AsyncLocal<bool> WandDanebenAlt = new();
+
+    /// <summary>
     /// Weisung P12-645 Punkt 1 (Nico „Ja, genau eine Tuer“): jede Tuer des Modells an der Vorderseite des Hauses (ganze Breite, bis zur
     /// Hausmitte tief) ausser der Tuer an <paramref name="tuer"/> und jede an den beiden Seitenwaenden in Wandfarbe (wie
     /// <see cref="TuerenWeg"/>); auch an Haeusern, deren Tuer die des Modells ist. Die Rueckseite bleibt.
     /// </summary>
     public static void WeitereTuerenWeg(List<ModellStueck> stuecke, int von, int bis, GrafikBibliothek grafik, Dictionary<int, GrafikModell> umgefaerbt,
-        Vector2 tuer, Vector2 aussen, Vector3 min, Vector3 max, bool modell)
+        Vector2 tuer, Vector2 aussen, Vector3 min, Vector3 max, bool modell, Dictionary<int, GrafikModell?>? vorher = null)
     {
         if (WeitereTuerenAlt.Value || Tuerfeld.IstAlt || bis <= von)
         {
@@ -1009,9 +1020,13 @@ public static class StadtTueren
         {
             var gm = An(t.Stueck)!;
             var lage = stuecke[t.Stueck].Lage;
+            if (!IstWeitereTuer(gm, lage, t, mitte, richtung))
+            {
+                return;
+            }
             var farbe = Wandfarbe(gm, lage, t, mitte, richtung);
             var farben = (byte[])gm.Farben.Clone();
-            foreach (var d in t.Dreiecke.Concat(TuerRahmen(gm, lage, t, mitte, richtung)))
+            foreach (var d in t.Dreiecke.Concat(TuerRahmen(gm, lage, t, mitte, richtung)).Concat(TuerGlas(gm, lage, t, mitte, richtung)))
             {
                 farben[d * 3] = (byte)MathF.Round(farbe.X * 255);
                 farben[(d * 3) + 1] = (byte)MathF.Round(farbe.Y * 255);
@@ -1019,6 +1034,7 @@ public static class StadtTueren
             }
             if (!farben.AsSpan().SequenceEqual(gm.Farben))
             {
+                vorher?.TryAdd(t.Stueck, umgefaerbt.GetValueOrDefault(t.Stueck));
                 umgefaerbt[t.Stueck] = Gemerkt(gm, farben);
             }
         }
@@ -1063,6 +1079,35 @@ public static class StadtTueren
     }
 
     /// <summary>
+    /// Weisung P12-645: Glas in einer Modell-Tuer (Fenster im Tuerblatt, Glastuer im Rahmen): Glas-Dreiecke ganz innerhalb der Tuer
+    /// (seitlich bis 0,02 mehr, bis zur Oberkante, 0,12 davor und dahinter). Ohne sie bliebe in der Wandfarbe ein Glasstreifen stehen.
+    /// </summary>
+    public static IEnumerable<int> TuerGlas(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    {
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        for (var d = 0; d < gm.Dreiecke; d++)
+        {
+            if (!IstGlas(gm.Farbe(d)))
+            {
+                continue;
+            }
+            var (a, b, c) = Ecken(gm, d, lage);
+            var drin = true;
+            foreach (var p in (ReadOnlySpan<Vector3>)[a, b, c])
+            {
+                var r = new Vector2(p.X, p.Z) - mitte;
+                var q = Vector2.Dot(r, quer);
+                var t = -Vector2.Dot(r, aussen);
+                drin &= q >= tuer.A1 - 0.02f && q <= tuer.A2 + 0.02f && p.Y >= -0.01f && p.Y <= tuer.Oben + 0.02f && t >= tuer.Tiefe - 0.12f && t <= tuer.Tiefe + 0.12f;
+            }
+            if (drin)
+            {
+                yield return d;
+            }
+        }
+    }
+
+    /// <summary>
     /// Rahmen einer Modell-Tuer: Dreiecke (kein Glas, jede Farbe), die ganz im Kasten um die Tuer liegen (seitlich 0,1 mehr,
     /// bis 0,1 ueber die Tuer, 0,12 davor und dahinter, weil eine Seitenwand auch von der anderen Seite her erkannt wird).
     /// </summary>
@@ -1093,7 +1138,70 @@ public static class StadtTueren
     }
 
     /// <summary>Farbe der Wand um eine Modell-Tuer: groesste Flaeche gleicher Farbe in ihrer Ebene (ohne Tuer, ohne Glas), sonst Grau.</summary>
-    private static Vector3 Wandfarbe(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    private static Vector3 Wandfarbe(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen) =>
+        WandfarbeGefunden(gm, lage, tuer, mitte, aussen) ?? new Vector3(0.56f, 0.57f, 0.6f);
+
+    /// <summary>
+    /// Weisung P12-645: ist dieses dunkle Rechteck eine weitere Tuer, die in Wandfarbe soll? Nur, wenn daneben in seiner Ebene eine Wand
+    /// mit eigener Farbe liegt und das Rechteck nicht selbst diese Farbe hat (sonst ist es ein Stueck dunkle Wand, z. B. ein
+    /// Ziegelpfeiler zwischen zwei Boegen, Gewerbehof).
+    /// </summary>
+    public static bool IstWeitereTuer(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    {
+        if (WandfarbeGefunden(gm, lage, tuer, mitte, aussen) is not { } wand)
+        {
+            return false;
+        }
+        var flaechen = new Dictionary<Vector3, float>();
+        foreach (var d in tuer.Dreiecke)
+        {
+            var (a, b, c) = Ecken(gm, d, lage);
+            flaechen[gm.Farbe(d)] = flaechen.GetValueOrDefault(gm.Farbe(d)) + (Vector3.Cross(b - a, c - a).Length() / 2);
+        }
+        return flaechen.Count > 0 && Vector3.Distance(flaechen.MaxBy(w => w.Value).Key, wand) > 0.05f && WandDaneben(gm, lage, tuer, mitte, aussen);
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-645 (Moebelhaus: Fenster im Erker verschwand): eine Tuer sitzt in einer Wand, links und rechts von ihr liegt in
+    /// ihrer Ebene bis 0,3 daneben Wand (zwischen 0,1 ueber dem Boden und ihrer Oberkante). Fuellen Fensterrahmen und Sockel eine schmale
+    /// Wandflaeche (Erker) von Kante zu Kante, ist das keine Tuer.
+    /// </summary>
+    private static bool WandDaneben(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    {
+        if (WandDanebenAlt.Value)
+        {
+            return true;
+        }
+        var quer = new Vector2(-aussen.Y, aussen.X);
+        var drin = tuer.Dreiecke.ToHashSet();
+        bool links = false, rechts = false;
+        for (var d = 0; d < gm.Dreiecke && !(links && rechts); d++)
+        {
+            if (drin.Contains(d) || IstGlas(gm.Farbe(d)))
+            {
+                continue;
+            }
+            var (a, b, c) = Ecken(gm, d, lage);
+            float qmin = float.MaxValue, qmax = float.MinValue, dmin = float.MaxValue, dmax = float.MinValue;
+            foreach (var p in (ReadOnlySpan<Vector3>)[a, b, c])
+            {
+                var r = new Vector2(p.X, p.Z) - mitte;
+                (qmin, qmax) = (MathF.Min(qmin, Vector2.Dot(r, quer)), MathF.Max(qmax, Vector2.Dot(r, quer)));
+                (dmin, dmax) = (MathF.Min(dmin, -Vector2.Dot(r, aussen)), MathF.Max(dmax, -Vector2.Dot(r, aussen)));
+            }
+            var y1 = MathF.Min(a.Y, MathF.Min(b.Y, c.Y));
+            var y2 = MathF.Max(a.Y, MathF.Max(b.Y, c.Y));
+            if (dmax - dmin > 0.02f || MathF.Abs(((dmin + dmax) / 2) - tuer.Tiefe) > 0.05f || y2 < 0.1f || y1 > tuer.Oben)
+            {
+                continue;
+            }
+            links |= qmin < tuer.A1 - 0.01f && qmax > tuer.A1 - 0.3f;
+            rechts |= qmax > tuer.A2 + 0.01f && qmin < tuer.A2 + 0.3f;
+        }
+        return links && rechts;
+    }
+
+    private static Vector3? WandfarbeGefunden(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
     {
         var quer = new Vector2(-aussen.Y, aussen.X);
         var drin = tuer.Dreiecke.ToHashSet();
@@ -1120,7 +1228,7 @@ public static class StadtTueren
             }
             flaechen[f] = flaechen.GetValueOrDefault(f) + (Vector3.Cross(b - a, c - a).Length() / 2);
         }
-        return flaechen.Count > 0 ? flaechen.MaxBy(w => w.Value).Key : new Vector3(0.56f, 0.57f, 0.6f);
+        return flaechen.Count > 0 ? flaechen.MaxBy(w => w.Value).Key : null;
     }
 
     /// <summary>Die drei Ecken eines Dreiecks in der Welt.</summary>

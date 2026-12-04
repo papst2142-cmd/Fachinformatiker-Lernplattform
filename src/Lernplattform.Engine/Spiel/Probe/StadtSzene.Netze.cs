@@ -343,7 +343,24 @@ public sealed partial class StadtSzene
     /// Das Netz eines Hauses (eigene Teile und CC0-Modelle). Welle D1: ohne Unterseiten am Boden; <paramref name="fern"/> =
     /// die CC0-Modelle in ihrer <see cref="Fernform"/> (Teil B), die eigenen Teile bleiben.
     /// </summary>
-    public Netz HausNetz(StadtHaus haus, bool fern = false)
+    public Netz HausNetz(StadtHaus haus, bool fern = false) => HausNetz(haus, fern, ModellAn, mitTexturen: true);
+
+    /// <summary>
+    /// Bildpruefung P12-645 (Gewerbehof Stufe 3: graue Rahmen statt Ziegel): Fassade des Hauses mit den Modellen vor dem Wegfaerben
+    /// weiterer Tueren (<see cref="WeitereVorher"/>); null, wenn am Haus keine weggefaerbt wurde.
+    /// </summary>
+    private Vector3? FassadeVorher(StadtHaus haus, bool fern, IReadOnlyList<(int Von, int Bis)> ohne)
+    {
+        if (StadtTueren.FassadeAltFuerTests || TexturenAus.Value || !WeitereVorher.Keys.Any(i => i >= haus.StueckeVon && i < haus.StueckeBis))
+        {
+            return null;
+        }
+        var vorher = HausNetz(haus, fern, i => WeitereVorher.TryGetValue(i, out var m) ? m ?? Grafik?.Modell(Stuecke[i].Name) : ModellAn(i),
+            mitTexturen: false);
+        return vorher.Fassade(TexturAlteMarkenFuerTests ? null : ohne);
+    }
+
+    private Netz HausNetz(StadtHaus haus, bool fern, Func<int, GrafikModell?> modellAn, bool mitTexturen)
     {
         var ohne = new List<(int Von, int Bis)>();
         var sattel = new List<(int Von, int Bis)>();
@@ -359,7 +376,7 @@ public sealed partial class StadtSzene
             var eigeneBis = netz.AnzahlEcken;
             for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
             {
-                if (!ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original)
+                if (!ImPaket(Stuecke[i].Name) && modellAn(i) is { } original)
                 {
                     var modell = fern ? Fernform.Von(original) : original;
                     var von = netz.Indizes.Count;
@@ -370,7 +387,11 @@ public sealed partial class StadtSzene
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
-            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis);
+            if (!mitTexturen)
+            {
+                return netz;
+            }
+            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne));
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -386,7 +407,7 @@ public sealed partial class StadtSzene
         gefaerbt.Faerbung = null;
         for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
         {
-            if (!ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original)
+            if (!ImPaket(Stuecke[i].Name) && modellAn(i) is { } original)
             {
                 var modell = fern ? Fernform.Von(original) : original;
                 var art = Stuecke[i].Name.Contains("tree", StringComparison.Ordinal) ? Faerbeart.Stadt : Faerbeart.Haus;
@@ -398,7 +419,11 @@ public sealed partial class StadtSzene
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
-        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2);
+        if (!mitTexturen)
+        {
+            return gefaerbt;
+        }
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne));
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -441,17 +466,17 @@ public sealed partial class StadtSzene
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
     private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
-        int eigeneBis)
+        int eigeneBis, Vector3? fassade)
     {
         if (!TexturenAus.Value)
         {
             var (wand, ziegel) = TexturFuer(haus.Id);
             if (DachAltFuerTests)
             {
-                netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
+                netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne, fassadeVorgabe: fassade);
                 return;
             }
-            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel);
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade);
             // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
             // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
             if (!FensterAlt.Value && HatEigeneFenster(haus))

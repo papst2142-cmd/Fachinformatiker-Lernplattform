@@ -194,22 +194,19 @@ public sealed partial class Netz
     /// ab 30 % der Haushoehe <paramref name="dach"/> (Bitumen), ausser Vordaecher und Bahnsteigdaecher
     /// (<see cref="Dachregeln.IstVordach"/>). Ohne <paramref name="satteldach"/> die Regel nach der Neigung wie in A 1.50.0.
     /// </remarks>
+    /// <remarks>
+    /// Bildpruefung P12-645 (Gewerbehof Stufe 3): mit <paramref name="fassadeVorgabe"/> gilt diese Fassade statt der eigenen
+    /// (<see cref="Fassade"/> des Netzes vor dem Wegfaerben weiterer Tueren), damit die Flaeche einer weggefaerbten Tuer die Wahl nicht kippt.
+    /// </remarks>
     public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null,
-        IReadOnlyList<(int Von, int Bis)>? satteldach = null)
+        IReadOnlyList<(int Von, int Bis)>? satteldach = null, Vector3? fassadeVorgabe = null)
     {
         var n = AnzahlEcken;
         if (n == 0)
         {
             return;
         }
-        var gesperrt = new bool[n];
-        foreach (var (von, bis) in ohne ?? [])
-        {
-            for (var e = Math.Max(0, von); e < Math.Min(n, bis); e++)
-            {
-                gesperrt[e] = true;
-            }
-        }
+        var gesperrt = Gesperrt(ohne);
         var maxY = float.MinValue;
         for (var e = 0; e < n; e++)
         {
@@ -218,22 +215,7 @@ public sealed partial class Netz
         Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
         Vector3 F(int e) => new(_ecken[(e * Zahlen) + 6], _ecken[(e * Zahlen) + 7], _ecken[(e * Zahlen) + 8]);
         static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
-        var histogramm = new Dictionary<Vector3, float>();
-        for (var d = 0; d + 2 < _indizes.Count; d += 3)
-        {
-            var e = (int)_indizes[d];
-            var f = F(e);
-            if (gesperrt[e] || f.X >= 1.5f || f.Y >= 1.5f || Hell(f) < 0.1f || MathF.Abs(_ecken[(e * Zahlen) + 4]) >= 0.3f)
-            {
-                continue;
-            }
-            var flaeche = Vector3.Cross(P(_indizes[d + 1]) - P(_indizes[d]), P(_indizes[d + 2]) - P(_indizes[d])).Length() / 2;
-            var q = new Vector3(MathF.Round(f.X * 50) / 50, MathF.Round(f.Y * 50) / 50, MathF.Round(f.Z * 50) / 50);
-            histogramm[q] = histogramm.GetValueOrDefault(q) + flaeche;
-        }
-        Vector3? fassade = histogramm.Count == 0 ? null
-            : histogramm.Keys.OrderByDescending(k => histogramm.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => (double)h.Value))
-                .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
+        var fassade = fassadeVorgabe ?? Fassade(gesperrt);
         var markiert = new bool[n];
         Vector3 Ohne(int e)
         {
@@ -304,6 +286,49 @@ public sealed partial class Netz
                 Setzen(e0, e1, e2, schicht);
             }
         }
+    }
+
+    /// <summary>
+    /// Fassade eines Hausnetzes wie in <see cref="HausMarkieren"/>: groesste Familie der Wandfarben nach Flaeche (auf 1/50 gerundet,
+    /// mit allen Farben bis 0,13 daneben), ohne Ecken in <paramref name="ohne"/>; null ohne Wand.
+    /// </summary>
+    public Vector3? Fassade(IReadOnlyList<(int Von, int Bis)>? ohne) => AnzahlEcken == 0 ? null : Fassade(Gesperrt(ohne));
+
+    private bool[] Gesperrt(IReadOnlyList<(int Von, int Bis)>? ohne)
+    {
+        var n = AnzahlEcken;
+        var gesperrt = new bool[n];
+        foreach (var (von, bis) in ohne ?? [])
+        {
+            for (var e = Math.Max(0, von); e < Math.Min(n, bis); e++)
+            {
+                gesperrt[e] = true;
+            }
+        }
+        return gesperrt;
+    }
+
+    private Vector3? Fassade(bool[] gesperrt)
+    {
+        Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
+        Vector3 F(int e) => new(_ecken[(e * Zahlen) + 6], _ecken[(e * Zahlen) + 7], _ecken[(e * Zahlen) + 8]);
+        static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
+        var histogramm = new Dictionary<Vector3, float>();
+        for (var d = 0; d + 2 < _indizes.Count; d += 3)
+        {
+            var e = (int)_indizes[d];
+            var f = F(e);
+            if (gesperrt[e] || f.X >= 1.5f || f.Y >= 1.5f || Hell(f) < 0.1f || MathF.Abs(_ecken[(e * Zahlen) + 4]) >= 0.3f)
+            {
+                continue;
+            }
+            var flaeche = Vector3.Cross(P(_indizes[d + 1]) - P(_indizes[d]), P(_indizes[d + 2]) - P(_indizes[d])).Length() / 2;
+            var q = new Vector3(MathF.Round(f.X * 50) / 50, MathF.Round(f.Y * 50) / 50, MathF.Round(f.Z * 50) / 50);
+            histogramm[q] = histogramm.GetValueOrDefault(q) + flaeche;
+        }
+        return histogramm.Count == 0 ? null
+            : histogramm.Keys.OrderByDescending(k => histogramm.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => (double)h.Value))
+                .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
     }
 
     /// <summary>A 1.51.0: Dachflaechen nach der Quelle (<see cref="Dachregeln"/>), siehe <see cref="HausMarkieren"/>.</summary>

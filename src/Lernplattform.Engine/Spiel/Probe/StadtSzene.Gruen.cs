@@ -118,6 +118,12 @@ public sealed partial class StadtSzene
     public IReadOnlyDictionary<int, GrafikModell> Umgefaerbt { get; private init; } = new Dictionary<int, GrafikModell>();
 
     /// <summary>
+    /// Bildpruefung P12-645: Modelle der Stuecke vor dem Wegfaerben weiterer Tueren (<see cref="StadtTueren.WeitereTuerenWeg"/>; null =
+    /// das Modell der Bibliothek); die Wandtextur dieser Haeuser richtet sich nach der Fassade von vorher.
+    /// </summary>
+    public IReadOnlyDictionary<int, GrafikModell?> WeitereVorher { get; private init; } = new Dictionary<int, GrafikModell?>();
+
+    /// <summary>
     /// Sammelliste 264: Haeuser mit Eintrag in <c>stadtdaten.farben</c> (Kennung = Ort oder Modellname eines Gebaeudes ohne
     /// Ort) bekommen ihre Farben; nur die Eckfarben aendern sich (<see cref="Gebaeudefarben"/>).
     /// </summary>

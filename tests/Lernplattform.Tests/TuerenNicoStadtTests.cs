@@ -669,7 +669,12 @@ public class TuerenNicoStadtTests
                     {
                         continue;
                     }
-                    if (StadtTueren.InWandfarbe(sz.ModellAn(m.Stueck)!, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen))
+                    var gmT = sz.ModellAn(m.Stueck)!;
+                    // auch kein Glas in der Tuer (Fenster im Tuerblatt)
+                    // ein dunkles Stueck Wand (Ziegelpfeiler) ist keine Tuer
+                    if (!StadtTueren.IstWeitereTuer(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen)
+                        || StadtTueren.InWandfarbe(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen)
+                        && !StadtTueren.TuerGlas(gmT, sz.Stuecke[m.Stueck].Lage, m, mitte, aussen).Any())
                     {
                         continue;
                     }
@@ -795,6 +800,112 @@ public class TuerenNicoStadtTests
         finally
         {
             StadtTueren.WeitereTuerenAltFuerTests = false;
+        }
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-645 (Gewerbehof Stufe 3: graue Rahmen statt Ziegel): die weggefaerbten Tueren aendern die Wandtextur sonst
+    /// nirgends; jede Ecke eines Hausnetzes, deren Farbe gleich bleibt, behaelt ihre Marke (verglichen mit dem Bau ohne P12-645).
+    /// </summary>
+    private static List<string> TexturFunde()
+    {
+        var stadt = NicoStadt.Value;
+        var funde = new List<string>();
+        foreach (var st in Stufen)
+        {
+            var neu = StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value);
+            StadtTueren.WeitereTuerenAltFuerTests = true;
+            StadtSzene alt;
+            try
+            {
+                alt = StadtSzene.Bauen(stadt, Stand(st), SpielGrafikTests.Bibliothek.Value);
+            }
+            finally
+            {
+                StadtTueren.WeitereTuerenAltFuerTests = false;
+            }
+            foreach (var h in neu.Haeuser)
+            {
+                var nn = neu.HausNetz(h);
+                var na = alt.HausNetz(alt.Haeuser.First(x => x.Id == h.Id));
+                if (nn.AnzahlEcken != na.AnzahlEcken)
+                {
+                    funde.Add($"{st.Name}: {h.Id} Ecken {na.AnzahlEcken} -> {nn.AnzahlEcken}");
+                    continue;
+                }
+                var anders = 0;
+                for (var e = 0; e < nn.AnzahlEcken; e++)
+                {
+                    var la = Texturen.Lesen(new Vector3(na.Ecken[(e * Netz.Zahlen) + 6], na.Ecken[(e * Netz.Zahlen) + 7], na.Ecken[(e * Netz.Zahlen) + 8]));
+                    var ln = Texturen.Lesen(new Vector3(nn.Ecken[(e * Netz.Zahlen) + 6], nn.Ecken[(e * Netz.Zahlen) + 7], nn.Ecken[(e * Netz.Zahlen) + 8]));
+                    if (Vector3.Distance(la.Farbe, ln.Farbe) < 0.004f && la.Schicht != ln.Schicht)
+                    {
+                        anders++;
+                    }
+                }
+                if (anders > 0)
+                {
+                    funde.Add($"{st.Name}: {h.Id} Textur anders an {anders} Ecken gleicher Farbe");
+                }
+            }
+        }
+        return funde;
+    }
+
+    [Fact]
+    public void WeitereTueren_WandtexturBleibt_GegenprobeFassadeKippt()
+    {
+        var funde = TexturFunde();
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        // Gegenprobe: ohne Fassade von vorher und mit dem Fenster des Erkers als Tuer kippt am Gewerbehof Stufe 3 die Wandtextur
+        StadtTueren.FassadeAltFuerTests = true;
+        StadtTueren.WandDanebenAltFuerTests = true;
+        try
+        {
+            var alt = TexturFunde();
+            Assert.True(alt.Any(f => f.Contains("Firma Stufe 3: gewerbehof Textur anders", StringComparison.Ordinal)), string.Join("\n", alt));
+        }
+        finally
+        {
+            StadtTueren.FassadeAltFuerTests = false;
+            StadtTueren.WandDanebenAltFuerTests = false;
+        }
+    }
+
+    /// <summary>Glas-Dreiecke des Moebelhauses, die das Wegfaerben weiterer Tueren veraendert hat.</summary>
+    private static int MoebelhausGlasWeg()
+    {
+        var sz = StadtSzene.Bauen(NicoStadt.Value, Stand(Stufen[0]), SpielGrafikTests.Bibliothek.Value);
+        var h = sz.Haeuser.First(x => x.Id == "moebelhaus");
+        var zahl = 0;
+        foreach (var (i, vorher) in sz.WeitereVorher.Where(w => w.Key >= h.StueckeVon && w.Key < h.StueckeBis))
+        {
+            var alt = vorher ?? sz.Grafik!.Modell(sz.Stuecke[i].Name)!;
+            var neu = sz.ModellAn(i)!;
+            for (var d = 0; d < alt.Dreiecke; d++)
+            {
+                zahl += StadtTueren.IstGlas(alt.Farbe(d)) && alt.Farbe(d) != neu.Farbe(d) ? 1 : 0;
+            }
+        }
+        return zahl;
+    }
+
+    /// <summary>
+    /// Bildpruefung P12-645 (Moebelhaus: das Fenster im Erker verschwand, Rahmen und Sockel fuellten die schmale Wand wie eine Tuer):
+    /// Fenster bleiben, nur Tueren gehen weg.
+    /// </summary>
+    [Fact]
+    public void WeitereTueren_FensterImErkerBleibt_GegenprobeOhneWandDaneben()
+    {
+        Assert.Equal(0, MoebelhausGlasWeg());
+        StadtTueren.WandDanebenAltFuerTests = true;
+        try
+        {
+            Assert.True(MoebelhausGlasWeg() > 0);
+        }
+        finally
+        {
+            StadtTueren.WandDanebenAltFuerTests = false;
         }
     }
 
