@@ -169,7 +169,15 @@ public sealed partial class Netz
     /// <see cref="Texturen.OhneTextur"/>) bekommen nie eine Marke und zaehlen nicht zur Fassade (Fund: im Winter bekam ein
     /// Nadelbaum am Haus Dach- und Wandmarken).
     /// </summary>
-    public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null)
+    /// <remarks>
+    /// A 1.51.0 (<see cref="Dachregeln"/>): mit <paramref name="satteldach"/> (Eckbereiche der eigenen Satteldaecher; auch leer)
+    /// kommt die Dachart aus der Quelle: eigene Satteldaecher und das Dachmaterial der Modelle bekommen <paramref name="ziegel"/>
+    /// (auch fast flache Teile; -1 = Farbe wie bisher), ihre Kanten dann die Ziegelkante; jede andere waagerechte Dachflaeche
+    /// ab 30 % der Haushoehe <paramref name="dach"/> (Bitumen), ausser Vordaecher und Bahnsteigdaecher
+    /// (<see cref="Dachregeln.IstVordach"/>). Ohne <paramref name="satteldach"/> die Regel nach der Neigung wie in A 1.50.0.
+    /// </remarks>
+    public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null,
+        IReadOnlyList<(int Von, int Bis)>? satteldach = null)
     {
         var n = AnzahlEcken;
         if (n == 0)
@@ -251,6 +259,11 @@ public sealed partial class Netz
         {
             return;
         }
+        if (satteldach is not null)
+        {
+            DachNachQuelle(dach, ziegel, satteldach, gesperrt, markiert, maxY, Ohne, Setzen);
+            return;
+        }
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
         {
             int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
@@ -271,6 +284,73 @@ public sealed partial class Netz
             if (bx >= DachMindestbreite && bz >= DachMindestbreite && fm.X < 1.5f && fm.Y < 1.5f && Hell(fm) >= 0.1f)
             {
                 Setzen(e0, e1, e2, schicht);
+            }
+        }
+    }
+
+    /// <summary>A 1.51.0: Dachflaechen nach der Quelle (<see cref="Dachregeln"/>), siehe <see cref="HausMarkieren"/>.</summary>
+    private void DachNachQuelle(int dach, int ziegel, IReadOnlyList<(int Von, int Bis)> satteldach, bool[] gesperrt, bool[] markiert, float maxY,
+        Func<int, Vector3> ohne, Action<int, int, int, int> setzen)
+    {
+        var n = AnzahlEcken;
+        var sattel = new bool[n];
+        foreach (var (von, bis) in satteldach)
+        {
+            for (var e = Math.Max(0, von); e < Math.Min(n, bis); e++)
+            {
+                sattel[e] = true;
+            }
+        }
+        Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
+        static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
+        for (var d = 0; d + 2 < _indizes.Count; d += 3)
+        {
+            int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
+            if ((markiert[e0] && markiert[e1] && markiert[e2]) || gesperrt[e0] || gesperrt[e1] || gesperrt[e2])
+            {
+                continue;
+            }
+            var (a, b, c) = (P(_indizes[d]), P(_indizes[d + 1]), P(_indizes[d + 2]));
+            var ny = _ecken[(e0 * Zahlen) + 4];
+            var fm = (ohne(e0) + ohne(e1) + ohne(e2)) / 3f;
+            if (fm.X >= 1.5f || fm.Y >= 1.5f || Hell(fm) < 0.1f)
+            {
+                // Schnee, Leuchten, Glas: keine Dachtextur
+                continue;
+            }
+            var istSattel = (sattel[e0] && sattel[e1] && sattel[e2]) || Dachregeln.IstModellDach(fm, MathF.Min(a.Y, MathF.Min(b.Y, c.Y)));
+            if (istSattel)
+            {
+                if (ziegel < 0)
+                {
+                    continue;
+                }
+                if (ny <= Dachregeln.KanteBis)
+                {
+                    foreach (var e in (ReadOnlySpan<int>)[e0, e1, e2])
+                    {
+                        if (!markiert[e])
+                        {
+                            _ecken[(e * Zahlen) + 6] = Dachregeln.Kante.X;
+                            _ecken[(e * Zahlen) + 7] = Dachregeln.Kante.Y;
+                            _ecken[(e * Zahlen) + 8] = Dachregeln.Kante.Z;
+                            markiert[e] = true;
+                        }
+                    }
+                    continue;
+                }
+                setzen(e0, e1, e2, ziegel);
+                continue;
+            }
+            if (dach < 0 || ny <= 0.95f || a.Y < maxY * 0.3f || Dachregeln.IstVordach(fm))
+            {
+                continue;
+            }
+            var bx = MathF.Max(a.X, MathF.Max(b.X, c.X)) - MathF.Min(a.X, MathF.Min(b.X, c.X));
+            var bz = MathF.Max(a.Z, MathF.Max(b.Z, c.Z)) - MathF.Min(a.Z, MathF.Min(b.Z, c.Z));
+            if (bx >= DachMindestbreite && bz >= DachMindestbreite)
+            {
+                setzen(e0, e1, e2, dach);
             }
         }
     }

@@ -217,7 +217,7 @@ public sealed partial class StadtSzene
             [.. Teile.Skip(haus.TeileVon).Take(haus.TeileBis - haus.TeileVon)],
             [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(LichtTeile.Contains)],
             [.. Stuecke.Skip(haus.StueckeVon).Take(n)], modelle,
-            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", Texturen.FuerHaus(TexturWahl, haus.Id));
+            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", TexturFuer(haus.Id));
     }
 
     /// <summary>Welle Q2: Eingabe der Questgeber draussen (Kennung, Aussehen, Platz, Blick) fuer den Vergleich im Vorrat.</summary>

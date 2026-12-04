@@ -337,12 +337,15 @@ public sealed partial class StadtSzene
     public Netz HausNetz(StadtHaus haus, bool fern = false)
     {
         var ohne = new List<(int Von, int Bis)>();
+        var sattel = new List<(int Von, int Bis)>();
         if (Jahreszeit == Jahreszeit.Sommer)
         {
             var netz = new Netz { UnterseiteBis = Unterseiten };
             for (var i = haus.TeileVon; i < haus.TeileBis; i++)
             {
+                var start = netz.AnzahlEcken;
                 TeilHinzu(netz, i);
+                SatteldachMerken(sattel, i, start, netz.AnzahlEcken);
             }
             for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
             {
@@ -357,7 +360,7 @@ public sealed partial class StadtSzene
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
-            TexturenMarkieren(netz, haus, ohne);
+            TexturenMarkieren(netz, haus, ohne, sattel);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -365,7 +368,9 @@ public sealed partial class StadtSzene
         var gefaerbt = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Haus), UnterseiteBis = Unterseiten };
         for (var i = haus.TeileVon; i < haus.TeileBis; i++)
         {
+            var start = gefaerbt.AnzahlEcken;
             TeilHinzu(gefaerbt, i);
+            SatteldachMerken(sattel, i, start, gefaerbt.AnzahlEcken);
         }
         gefaerbt.Faerbung = null;
         for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
@@ -382,7 +387,7 @@ public sealed partial class StadtSzene
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
-        TexturenMarkieren(gefaerbt, haus, ohne);
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -417,15 +422,56 @@ public sealed partial class StadtSzene
     /// <summary>Welle G5a: Texturwahl je Haus aus dem Werkzeug (<c>stadtdaten.texturen</c>, <see cref="Texturen.HausWahl"/>).</summary>
     public IReadOnlyDictionary<string, (int? Wand, int Ziegel)> TexturWahl { get; private init; } = new Dictionary<string, (int?, int)>();
 
-    /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.</summary>
-    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne)
+    /// <summary>
+    /// Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.
+    /// A 1.51.0 (Weisungen P12-611, P12-616, P12-622): Dachart aus der Quelle (<see cref="Dachregeln"/>), Bitumen auf allen
+    /// Flachdaechern; Ziegel auf Satteldaechern nur mit Wahl im Werkzeug, fuer alle erst nach Nicos Bild-OK
+    /// (<see cref="ZiegelFuerAlle"/>).
+    /// </summary>
+    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel)
     {
         if (!TexturenAus.Value)
         {
-            var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, haus.Id);
-            // A 1.50.0 (Nico 03.12.2026 20:01 MEZ, Karte „Ohne Bitumen, Daecher wie heute“): Flachdaecher ohne Bitumen, alle
-            // Daecher richtet A 1.51.0 mit der Dachliste (Weisung P12-609); schraege Daecher nur mit Wahl im Werkzeug (Ziegel)
-            netz.HausMarkieren(wand, BitumenFuerTests ? Texturen.Bitumen : -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
+            var (wand, ziegel) = TexturFuer(haus.Id);
+            if (DachAltFuerTests)
+            {
+                netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
+                return;
+            }
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel);
+        }
+    }
+
+    /// <summary>
+    /// A 1.51.0: Ziegel auf allen Satteldaechern (Entwurf P12-371). AUS, bis Nico die Bilder freigibt (Weisung P12-622); die Wahl
+    /// je Haus im Werkzeug wirkt weiter.
+    /// </summary>
+    public static bool ZiegelFuerAlle => ZiegelAn.Value || ZiegelFreigegeben;
+
+    /// <summary>Nicos Freigabe der Ziegel fuer alle Satteldaecher (Weisung P12-622: bis dahin aus).</summary>
+    public const bool ZiegelFreigegeben = false;
+
+    /// <summary>Probe: Ziegel fuer alle Satteldaecher an (nur Tests und Foto-Werkzeug, je Ablauf).</summary>
+    public static bool ZiegelFuerTests { get => ZiegelAn.Value; set => ZiegelAn.Value = value; }
+    private static readonly AsyncLocal<bool> ZiegelAn = new();
+
+    /// <summary>Gegenprobe A 1.51.0: Daecher wie A 1.50.0 (kein Bitumen, Dachart nach der Neigung), nur Tests, je Ablauf.</summary>
+    public static bool DachAltFuerTests { get => DachAlt.Value; set => DachAlt.Value = value; }
+    private static readonly AsyncLocal<bool> DachAlt = new();
+
+    /// <summary>Wand und Ziegel eines Hauses: Wahl im Werkzeug, ohne Ziegelwahl mit <see cref="ZiegelFuerAlle"/> die Ziegel aller Satteldaecher.</summary>
+    internal (int Wand, int Ziegel) TexturFuer(string hausId)
+    {
+        var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, hausId);
+        return (wand, ziegel < 0 && ZiegelFuerAlle ? Dachregeln.Ziegel : ziegel);
+    }
+
+    /// <summary>A 1.51.0: Eckbereich eines eigenen Satteldachs (auch Sheddach aus Satteldaechern) merken.</summary>
+    private void SatteldachMerken(List<(int Von, int Bis)> sattel, int teil, int von, int bis)
+    {
+        if (Teile[teil].Art == TeilArt.Satteldach && bis > von)
+        {
+            sattel.Add((von, bis));
         }
     }
 
@@ -437,10 +483,6 @@ public sealed partial class StadtSzene
             ohne.Add((von, bis));
         }
     }
-
-    /// <summary>Gegenprobe A 1.50.0: Flachdaecher mit Bitumen wie im Stand vor Nicos Wahl (nur Tests, je Ablauf).</summary>
-    public static bool BitumenFuerTests { get => BitumenAn.Value; set => BitumenAn.Value = value; }
-    private static readonly AsyncLocal<bool> BitumenAn = new();
 
     /// <summary>Gegenprobe Welle G5b: Marken am Haus wie vor dem Fund (auch auf Baeumen und Deko), nur Tests, je Ablauf.</summary>
     public static bool TexturAlteMarkenFuerTests { get => TexturAlteMarken.Value; set => TexturAlteMarken.Value = value; }

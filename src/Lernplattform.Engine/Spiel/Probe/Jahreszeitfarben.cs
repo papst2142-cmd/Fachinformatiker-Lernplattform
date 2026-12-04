@@ -48,6 +48,10 @@ public static class Jahreszeitfarben
 
     public const float PflanzeAmHausBis = 0.9f;
 
+    /// <summary>Gegenprobe A 1.51.0: Daecher werden wie bis A 1.50.0 als Pflanzen umgefaerbt (nur Tests, je Ablauf).</summary>
+    public static bool DachUmfaerbenAltFuerTests { get => DachAlt.Value; set => DachAlt.Value = value; }
+    private static readonly AsyncLocal<bool> DachAlt = new();
+
     private static Vector3 F(string hex) => Netz.Farbe(hex);
 
     /// <summary>Bodenfarben der Stadt (wie <c>StadtSzene.Farben</c>).</summary>
@@ -137,6 +141,12 @@ public static class Jahreszeitfarben
             if (j == Jahreszeit.Winter && oben > SchneeDach && hoehe > DachAb)
             {
                 return Schnee(0.93f + (0.07f * oben));
+            }
+            // A 1.51.0 (Weisungen P12-609, P12-620): Daecher aendern ihre Farbe nur durch Schnee. Nach oben gerichtete Flaechen ueber
+            // DachAb und jede Flaeche in einer Dachfarbe der Modelle (auch Traufe, Ortgang und First unter 90 % der Hoehe) bleiben
+            if (!DachAlt.Value && ((oben > 0.3f && hoehe > DachAb) || Dachregeln.IstDachfarbe(c, hoehe)))
+            {
+                return c;
             }
             // Hecken und Baeume unten am Haus, nie Daecher oder Waende
             if (hoehe >= PflanzeAmHausBis || !pflanze)
