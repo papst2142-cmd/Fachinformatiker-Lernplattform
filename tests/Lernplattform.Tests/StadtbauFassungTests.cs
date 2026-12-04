@@ -253,12 +253,15 @@ public sealed class StadtbauFassungTests
         Tuerfeld.AltFuerTests = true;
         // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
         Tannenersatz.AusFuerTests = true;
+        // A 1.51.0 (P12-646): die heutigen Laubbaeume (eigene Proben in LaubersatzTests)
+        Laubersatz.AusFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
         }
         finally
         {
+            Laubersatz.AusFuerTests = false;
             Tannenersatz.AusFuerTests = false;
             Tuerfeld.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
