@@ -60,6 +60,15 @@ public static class AktiveFassung
             ? Py.Int(aktiv[stadtId])
             : throw new StadtbauFehler([$"aktiv.json nennt keine Fassung für „{stadtId}“."]);
 
+    /// <summary>S 0.78.0 (Weisung P12-612): Nummer der geltenden Fassung einer Stadt laut aktiv.json, ohne die Fassung zu laden.</summary>
+    public static long AktiveNummer(Func<string, byte[]?> lesen, string stadtId = Stadt1)
+    {
+        var aktiv = Py.Lesen(lesen(Ordner + Datei) ?? throw new StadtbauFehler(["aktiv.json fehlt."])) as PyObjekt
+            ?? throw new StadtbauFehler(["aktiv.json ist kein Objekt."]);
+        FormatVon(aktiv);
+        return Nummer(aktiv, stadtId);
+    }
+
     /// <summary>
     /// Liest die geltende Fassung einer Stadt ueber <paramref name="lesen"/> (Pfad relativ zum Repo bzw. Name der
     /// eingebetteten Datei, null = fehlt) und prueft ihren Aufbau; Kennung und Nummer muessen zum Dateinamen passen.

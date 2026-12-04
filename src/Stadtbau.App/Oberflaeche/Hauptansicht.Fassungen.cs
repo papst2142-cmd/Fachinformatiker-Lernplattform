@@ -130,7 +130,7 @@ public sealed partial class Hauptansicht
         try
         {
             var neu = Projekt.NameAusSicherung(name, zeit, _ordner);
-            var p = Projekt.AusSicherung(datei, _daten, _ordner, neu);
+            var p = Projekt.AusSicherung(datei, _vorrat?.FuerProjekt(File.ReadAllBytes(datei)) ?? _daten, _ordner, neu);
             ProjektSetzen(p, p.Orte.FirstOrDefault(), innen: false);
             Melden(Texte.FassungGeoeffnet(neu));
             return true;

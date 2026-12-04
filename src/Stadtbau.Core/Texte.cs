@@ -1240,6 +1240,16 @@ public static partial class Texte
     public static string GeschichteKastenName(string ort, int zahl, long? freiAb) => ort + ", " + (zahl == 1 ? "1 Aufgabe" : zahl + " Aufgaben")
         + (freiAb is { } t ? ", frei ab Tag " + t : "");
 
+    /// <summary>S 0.78.0 (Weisung P12-612, Nico 03.12.2026 Antwort a): Hinweis beim Oeffnen eines Projekts auf aelterer Basis.</summary>
+    public const string AeltereBasisTitel = "Ältere Fassung von Stadt 1";
+
+    public static string AeltereBasis(long basis, long spiel) => string.Create(CultureInfo.InvariantCulture,
+        $"Dieses Projekt baut auf Fassung {basis} auf, das Spiel zeigt Fassung {spiel}. Das Projekt bleibt unverändert. Für Änderungen an der Stadt, wie das Spiel sie heute zeigt, ein neues Projekt aus Fassung {spiel} anlegen.");
+
+    public static string NeuAusFassung(long spiel) => string.Create(CultureInfo.InvariantCulture, $"Neues Projekt aus Fassung {spiel}");
+
+    public const string MitProjektWeiter = "Mit diesem Projekt weiter";
+
     /// <summary>Art der Aufgabe (Feld typ) fuer Tipp und Screenreader.</summary>
     public static string AufgabenArt(string typ) => typ switch
     {

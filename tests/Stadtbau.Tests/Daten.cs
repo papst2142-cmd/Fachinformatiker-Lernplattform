@@ -26,7 +26,11 @@ internal static class Daten
         return File.Exists(datei) ? File.ReadAllBytes(datei) : null;
     }
 
-    private static readonly Lazy<Spieldaten> Geladen = new(() => Spieldaten.Laden(Lesen));
+    /// <summary>
+    /// Die Tests des Werkzeugs bauen auf Fassung 0 (<see cref="Spieldaten.FruehereBasis"/>, feste Zaehlwerte); seit S 0.78.0 baut
+    /// das Werkzeug selbst auf der Fassung des Spiels auf (<c>WerkzeugAktiveFassungTests</c>).
+    /// </summary>
+    private static readonly Lazy<Spieldaten> Geladen = new(() => Spieldaten.Laden(Lesen, Spieldaten.FruehereBasis));
 
     /// <summary>Einmal geladen (nur lesen; Projekte arbeiten auf Kopien der Grundrisse).</summary>
     public static Spieldaten Spiel => Geladen.Value;

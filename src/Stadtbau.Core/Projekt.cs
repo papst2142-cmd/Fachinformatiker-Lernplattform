@@ -741,6 +741,23 @@ public sealed partial class Projekt
     }
 
     /// <summary>
+    /// S 0.78.0 (Weisung P12-612): Basis-Fassung einer Projektdatei (Stadt 1), ohne sie zu oeffnen; null bei einer leeren Stadt,
+    /// einer anderen Stadt oder einer unlesbaren Datei (dann meldet <see cref="Oeffnen"/> den Grund).
+    /// </summary>
+    public static long? BasisVon(byte[] projektDatei)
+    {
+        try
+        {
+            return Py.Lesen(projektDatei) is PyObjekt d && Py.Gleich(d["format"], Format) && !(Py.Hat(d, "leer") && d["leer"] is PyObjekt)
+                && Py.Gleich(d["stadt"], AktiveFassung.Stadt1) && Py.IstNurInt(d["basis"]) ? Py.Int(d["basis"]) : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Projekt oeffnen. Fehlt ein Feld oder ist die Datei kaputt: <see cref="StadtbauFehler"/> mit Grund. Neuere
     /// Formatnummer: nur lesen. Andere Stadt oder Basis als die eingebaute Fassung: Fehler (nichts wird umgeschrieben).
     /// </summary>
