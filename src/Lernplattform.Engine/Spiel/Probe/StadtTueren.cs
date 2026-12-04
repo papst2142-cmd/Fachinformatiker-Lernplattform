@@ -405,7 +405,9 @@ public static class StadtTueren
     /// jede Glastuer am Boden, die eine gezeichnete Tuer samt Rahmen ueberdecken wuerde (die naechste). Dann zeichnet das
     /// Spiel keine zweite Tuer darueber.
     /// </summary>
-    public static ModellTuer? EigeneTuer(IReadOnlyList<ModellStueck> stuecke, int von, int bis, Func<int, GrafikModell?> modell, Vector2 wand, Vector2 aussen, bool glas)
+    /// <param name="gedehnt">auch eine gedehnte Tuer des Modells (wie vor Weisung P12-640; fuer <see cref="StadtTuer.Vorher"/>)</param>
+    public static ModellTuer? EigeneTuer(IReadOnlyList<ModellStueck> stuecke, int von, int bis, Func<int, GrafikModell?> modell, Vector2 wand, Vector2 aussen, bool glas,
+        bool gedehnt = false)
     {
         if (EigeneAlt.Value)
         {
@@ -413,7 +415,7 @@ public static class StadtTueren
         }
         var fang = glas ? HalbRahmen : EigeneTuerFang;
         var gefunden = ModellTueren(stuecke, von, bis, modell, wand, aussen, weite: fang + GlasTuerBreit, glas: glas)
-            .Where(t => glas ? t.A1 < fang && t.A2 > -fang : MathF.Abs(t.Mitte) <= fang && (Tuerfeld.IstAlt || t.A2 - t.A1 <= GedehntAb))
+            .Where(t => glas ? t.A1 < fang && t.A2 > -fang : MathF.Abs(t.Mitte) <= fang && (Tuerfeld.IstAlt || gedehnt || t.A2 - t.A1 <= GedehntAb))
             // S 0.31.0: Mitte auf 0,01 gerundet, sonst gewinnt bei einem Tuerblatt mit Vorder- und Rueckseite (Halle) die Seite,
             // deren Mitte im Rechnen zufaellig naeher an 0 liegt; gleich weit = die vordere Flaeche
             .OrderBy(t => glas && !GlasOderBlatt(t) ? 1 : 0).ThenBy(t => MathF.Round(MathF.Abs(t.Mitte) * 100)).ThenBy(t => t.Tiefe).FirstOrDefault();
@@ -617,21 +619,19 @@ public static class StadtTueren
     {
         var gruende = new List<string>();
         // Haus aus Kaesten (ohne CC0-Stuecke): die Tuer sitzt genau auf der Kastenwand; Windfang: der Vorbau ist buendig gebaut
-        if (tuer.Modell || tuer.Windfang || szene.Grafik is null || HausVon(szene, tuer) is not { } haus || haus.StueckeBis == haus.StueckeVon)
+        if (tuer.NicoModell || tuer.Windfang || szene.Grafik is null || HausVon(szene, tuer) is not { } haus || haus.StueckeBis == haus.StueckeVon)
         {
             return gruende;
         }
         var stuecke = Enumerable.Range(haus.StueckeVon, haus.StueckeBis - haus.StueckeVon)
             .Select(i => szene.Stuecke[i]).ToList();
-        // A 1.51.0 (Weisung P12-640): sitzt die Tuer auf der Platte des Tuerfelds, ist diese die Wand um sie (glatt, so gross wie Tuer
-        // und Rahmen); was dahinter liegt, deckt sie zu (TuerenNicoStadtTests prueft das Feld mit Strahlen auf die ganze Szene)
-        if (!tuer.Feld)
-        {
-            gruende.AddRange(Flaeche(stuecke, szene.Grafik, tuer.Mitte, tuer.Aussen, tuer.Hoehe));
-        }
+        // A 1.51.0 (Weisung P12-640): geprueft wird Nicos Punkt wie vorher (StadtTuer.Vorher), nicht die Tuer, die das Spiel daraus macht
+        // (gerueckt, auf der Platte des Tuerfelds oder auf der Tuer des Modells): Nico sieht im Werkzeug weiter, wo eine Tuer nicht passt
+        var mitte = tuer.NicoMitte;
+        gruende.AddRange(Flaeche(stuecke, szene.Grafik, mitte, tuer.Aussen, tuer.Hoehe));
         var halb = HalbRahmen;
-        if (ModellTueren(szene.Stuecke, haus.StueckeVon, haus.StueckeBis, szene.ModellAn, tuer.Mitte, tuer.Aussen, weite: halb + GlasTuerBreit, glas: true)
-            .Any(t => t.A1 < halb && t.A2 > -halb && !InWandfarbeSichtbar(szene, t, tuer)))
+        if (ModellTueren(szene.Stuecke, haus.StueckeVon, haus.StueckeBis, szene.ModellAn, mitte, tuer.Aussen, weite: halb + GlasTuerBreit, glas: true)
+            .Any(t => t.A1 < halb && t.A2 > -halb && !InWandfarbeSichtbar(szene, t, mitte, tuer.Aussen)))
         {
             gruende.Add("tuer");
         }
@@ -693,8 +693,8 @@ public static class StadtTueren
         ?? szene.Haeuser.FirstOrDefault(h => h.Id.StartsWith(tuer.Ort + "#", StringComparison.Ordinal)
             && h.Min.X - 0.05f <= tuer.Mitte.X && tuer.Mitte.X <= h.Max.X + 0.05f && h.Min.Z - 0.05f <= tuer.Mitte.Y && tuer.Mitte.Y <= h.Max.Z + 0.05f);
 
-    private static bool InWandfarbeSichtbar(StadtSzene szene, ModellTuer t, StadtTuer tuer) =>
-        InWandfarbe(szene.ModellAn(t.Stueck)!, szene.Stuecke[t.Stueck].Lage, t, tuer.Mitte, tuer.Aussen);
+    private static bool InWandfarbeSichtbar(StadtSzene szene, ModellTuer t, Vector2 mitte, Vector2 aussen) =>
+        InWandfarbe(szene.ModellAn(t.Stueck)!, szene.Stuecke[t.Stueck].Lage, t, mitte, aussen);
 
     /// <summary>
     /// Weisung P8-30 (Nico: "bei einigen Tueren sind dann versetzt noch die Hintergrundtuer zu sehen"): Tueren der

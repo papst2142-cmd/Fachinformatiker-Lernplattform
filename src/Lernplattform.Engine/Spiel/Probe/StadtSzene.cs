@@ -52,6 +52,22 @@ public sealed record StadtTuer(string Ort, Vector2 Mitte, Vector2 Aussen, Vector
 
     /// <summary>A 1.51.0 (Weisung P12-640): die Tuer sitzt vorn auf einer Platte in Wandfarbe (Tuerfeld), die die Fassade glaettet.</summary>
     public bool Feld { get; init; }
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-640): Mitte der Tuer so, wie sie an Nicos Punkt ohne Tuerfeld laege (wie vor P12-640), wenn das Spiel sie
+    /// gerueckt, auf eine Platte gesetzt oder auf eine Tuer des Modells gelegt hat; sonst null. Das Werkzeug prueft damit Nicos Eingabe
+    /// wie bisher (Fund 262: Tuer auf Fenster, Nische oder Glas bleibt rot), das Spiel zeichnet die verbesserte Tuer.
+    /// </summary>
+    public Vector2? Vorher { get; init; }
+
+    /// <summary>A 1.51.0: war die Tuer vor P12-640 die des Modells (nur wenn <see cref="Vorher"/> gesetzt ist)?</summary>
+    public bool VorherModell { get; init; }
+
+    /// <summary>Mitte der Tuer an Nicos Punkt wie vor P12-640 (fuer die Pruefungen des Werkzeugs).</summary>
+    public Vector2 NicoMitte => Vorher ?? Mitte;
+
+    /// <summary>War die Tuer an Nicos Punkt wie vor P12-640 die des Modells (fuer die Pruefungen des Werkzeugs)?</summary>
+    public bool NicoModell => Vorher is null ? Modell : VorherModell;
 }
 
 public sealed record StadtHaus(string Id, int TeileVon, int TeileBis, int StueckeVon, int StueckeBis, Vector3 Min, Vector3 Max)

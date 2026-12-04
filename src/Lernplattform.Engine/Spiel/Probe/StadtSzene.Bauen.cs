@@ -397,6 +397,7 @@ public sealed partial class StadtSzene
             // Weisung P12-640 (Chat-Funde Kaufhaus, Talheim Nord): der Rahmen jeder Tuer bleibt mindestens 0,15 vom Ende der sichtbaren
             // Fassade. Steht die Tuer eines Modells naeher an der Ecke, zeichnet das Spiel eine eigene Tuer (Stelle siehe unten)
             var mitModell = grafik is not null && stueckeBis > stueckeVon;
+            var modell0 = modellTuer;
             var eckWeg = mitModell ? Tuerfeld.EckVersatz(stuecke, stueckeVon, stueckeBis, grafik!, wand, aussen, hoehe) : 0f;
             if (eckWeg != 0f)
             {
@@ -404,6 +405,26 @@ public sealed partial class StadtSzene
             }
             var glasModell = mitModell && Enumerable.Range(stueckeVon, stueckeBis - stueckeVon).Any(i => StadtTueren.MitGlasTuer(stuecke[i].Name));
             GrafikModell? Gezeichnet(int i) => umgefaerbt.GetValueOrDefault(i) ?? grafik!.Modell(stuecke[i].Name);
+            var wand0 = wand;
+            // vor P12-640 nahm das Spiel hier die Tuer des Modells (auch an der Ecke und gedehnt); vor dem Umfaerben gemessen
+            var eigene0 = !modell0 && mitModell && !Tuerfeld.IstAlt
+                ? StadtTueren.EigeneTuer(stuecke, stueckeVon, stueckeBis, Gezeichnet, wand0, aussen, glasModell, gedehnt: true) : null;
+            // A 1.51.0 (Weisung P12-640): hat das Spiel die Tuer gerueckt, auf eine Platte oder auf eine Tuer des Modells gelegt, merkt
+            // sie sich die Tuer an Nicos Punkt wie vorher; das Werkzeug prueft damit Nicos Eingabe wie bisher (Fund 262)
+            StadtTuer MitVorher(StadtTuer t, bool geaendert)
+            {
+                if (!geaendert || !mitModell || Tuerfeld.IstAlt)
+                {
+                    return t;
+                }
+                if (eigene0 is { } e0)
+                {
+                    var q0 = new Vector2(-aussen.Y, aussen.X);
+                    return t with { Vorher = wand0 + (q0 * Math.Clamp(0f, e0.A1, e0.A2)) - (aussen * e0.Tiefe), VorherModell = true };
+                }
+                var tiefe0 = StadtTueren.Wandtiefe(stuecke.GetRange(stueckeVon, stueckeBis - stueckeVon), grafik!, wand0, aussen, hoehe) is { } wt ? wt.Item1 : 0f;
+                return t with { Vorher = wand0 - (aussen * tiefe0), VorherModell = modell0 };
+            }
             StadtTuer ModellTuerNutzen(StadtTueren.ModellTuer eigene, Vector2 an)
             {
                 var querE = new Vector2(-aussen.Y, aussen.X);
@@ -424,7 +445,8 @@ public sealed partial class StadtSzene
                     StadtTueren.ModellTuerFaerben(stuecke, Gezeichnet, umgefaerbt, eigene, tuerFarbe);
                 }
                 // Weisung P12-640: an die naechste Tuer des Modells gerueckt (an != wand), das Werkzeug misst den Weg dann dort
-                return new StadtTuer(ort, mitteE, aussen, anfang, true, hoehe, 0f) { Gerueckt = Vector2.Dot(an - wand, querE) };
+                return MitVorher(new StadtTuer(ort, mitteE, aussen, anfang, true, hoehe, 0f) { Gerueckt = Vector2.Dot(an - wand0, querE) },
+                    Vector2.Distance(an, wand0) > 1e-4f);
             }
             // Fund 262 (Weisung P12-122): hat das Modell an dieser Stelle selbst eine Tuer (Stadt-Modell: genau dort, Gebaeude
             // aus dem Editor: jede Glastuer, die die gezeichnete Tuer ueberdecken wuerde), ist sie die Tuer; keine zweite darueber
@@ -524,7 +546,8 @@ public sealed partial class StadtSzene
                     teile[nr] = f with { Farbe = wandFarbe };
                 }
             }
-            return new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null };
+            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null },
+                eckWeg != 0f || gerueckt != 0f || feld is not null);
         }
         var zierWege = new List<(int Tuer, int Band)>();
         foreach (var zier in StadtTueren.Zierwege(stadt))

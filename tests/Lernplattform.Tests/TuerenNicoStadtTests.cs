@@ -811,4 +811,56 @@ public class TuerenNicoStadtTests
             StadtTueren.TuerenWegAltFuerTests = false;
         }
     }
+
+    /// <summary>
+    /// Weisung P12-640 (kein Lockern): das Werkzeug prueft weiter Nicos Punkt wie vor P12-640 (Fund 262: Tuer auf Fenster, Nische, Glas
+    /// ist rot), auch wenn das Spiel die Tuer jetzt rueckt, auf eine Platte setzt oder auf eine Tuer des Modells legt. Je Stufe und Tuer:
+    /// NicoMitte/NicoModell und die Gruende von <see cref="StadtTueren.NichtBuendig"/> sind gleich denen der Szene vor P12-640.
+    /// Gegenprobe: mit der Mitte der gezeichneten Tuer (ohne Vorher) weichen Lage oder Gruende an mindestens einer Tuer ab.
+    /// </summary>
+    [Fact]
+    public void WerkzeugPrueftNicosPunkt_WieVorP12640_GegenprobeGezeichneteTuerWeichtAb()
+    {
+        var stadt = NicoStadt.Value;
+        var bib = SpielGrafikTests.Bibliothek.Value;
+        var abweichend = 0;
+        var gerueckt = 0;
+        foreach (var st in Stufen)
+        {
+            var neu = StadtSzene.Bauen(stadt, Stand(st), bib);
+            StadtSzene alt;
+            Tuerfeld.AltFuerTests = true;
+            try
+            {
+                alt = StadtSzene.Bauen(stadt, Stand(st), bib);
+            }
+            finally
+            {
+                Tuerfeld.AltFuerTests = false;
+            }
+            Assert.Equal(alt.Tueren.Count, neu.Tueren.Count);
+            for (var i = 0; i < neu.Tueren.Count; i++)
+            {
+                var (n, a) = (neu.Tueren[i], alt.Tueren[i]);
+                Assert.Equal(a.Ort, n.Ort);
+                Assert.Null(a.Vorher);
+                var wo = $"{st.Name}: {n.Ort}";
+                Assert.True(Vector2.Distance(n.NicoMitte, a.Mitte) <= 0.001f, $"{wo} NicoMitte {n.NicoMitte} statt {a.Mitte}");
+                Assert.True(n.NicoModell == a.Modell, $"{wo} NicoModell {n.NicoModell} statt {a.Modell}");
+                Assert.Equal(string.Join(",", StadtTueren.NichtBuendig(alt, a)), string.Join(",", StadtTueren.NichtBuendig(neu, n)));
+                if (n.Vorher is not null)
+                {
+                    gerueckt++;
+                    var ohne = n with { Vorher = null };
+                    if (Vector2.Distance(ohne.NicoMitte, a.Mitte) > 0.001f || ohne.NicoModell != a.Modell
+                        || string.Join(",", StadtTueren.NichtBuendig(neu, ohne)) != string.Join(",", StadtTueren.NichtBuendig(alt, a)))
+                    {
+                        abweichend++;
+                    }
+                }
+            }
+        }
+        Assert.True(gerueckt > 0, "keine Tuer vom Spiel verbessert");
+        Assert.True(abweichend > 0, "Gegenprobe: ohne Vorher weicht keine Tuer ab");
+    }
 }

@@ -390,7 +390,11 @@ public sealed class TuerFassade
     /// <summary>Wie das Spiel die Tuer an dieser Stelle zeichnet und ob sie dort buendig ist.</summary>
     private static Probe Pruefen(float t, List<ModellStueck> stuecke, Func<int, GrafikModell?> an, GrafikBibliothek bib, Vector2 w, Vector2 aussen, float hoehe, bool glas)
     {
-        if (StadtTueren.EigeneTuer(stuecke, 0, stuecke.Count, an, w, aussen, glas) is { } eigene)
+        // A 1.51.0 (Weisung P12-640): an der Hausecke (Rahmen naeher als Tuerfeld.Rand am Ende der Fassade) nimmt das Spiel die Tuer des
+        // Modells nicht, sondern zeichnet eine eigene Tuer weiter innen; dort ist sie darum kein Ziel (gemessen an ihrer Mitte, dorthin
+        // legt das Werkzeug die Tuer auf einer Tuer des Modells)
+        if (StadtTueren.EigeneTuer(stuecke, 0, stuecke.Count, an, w, aussen, glas) is { } eigene
+            && Tuerfeld.EckVersatz(stuecke, 0, stuecke.Count, bib, w + (new Vector2(-aussen.Y, aussen.X) * eigene.Mitte), aussen, hoehe) == 0f)
         {
             var quer = new Vector2(-aussen.Y, aussen.X);
             return new Probe(t, Stelle.Modelltuer, w + (quer * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe), null);
