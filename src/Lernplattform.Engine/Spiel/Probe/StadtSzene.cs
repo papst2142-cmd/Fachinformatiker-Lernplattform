@@ -574,8 +574,15 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Phase 8 W9: Faerbung eines Modells an seiner Lage (Samen und Nadelbaum je Modell); null im Sommer.</summary>
-    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art)
+    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art, bool instanz = false)
     {
+        // A 1.51.0 (P12-643/P12-646): Laubbaeume (Ton und Bluete je Baum fest aus der Lage; im Instancing setzt sie der Shader)
+        if (Laubersatz.An && Laubersatz.IstLaub(modell.Name))
+        {
+            // im Instancing nur, wo heute alle Laubbaeume gleich gefaerbt sind (Sommer, Winter): im Fruehling und Herbst hat heute
+            // jeder Baum seine Farbe und keiner wird gemeinsam gezeichnet; so bleiben die Saetze und Aufrufe wie heute
+            return Laubersatz.Faerbung(modell, lage, instanz && Jahreszeit is Jahreszeit.Sommer or Jahreszeit.Winter);
+        }
         var heute = ModellFaerbungHeute(modell, lage, art);
         // A 1.51.0: Tannen nach Nicos Vorbild (gleiche Farbe fuer jede Tanne eines Ersatzmodells, Instancing bleibt)
         return Tannenersatz.An && Tannenersatz.IstTanne(modell.Name)

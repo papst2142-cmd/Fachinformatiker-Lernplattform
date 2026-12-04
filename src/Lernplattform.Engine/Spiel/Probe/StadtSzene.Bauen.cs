@@ -1073,10 +1073,13 @@ public sealed partial class StadtSzene
         var laufraster = LaufrasterSpaeter(breite, tiefe, hindernisse, wasser, gleise, strassen, zugangswege, orte, gehwege, teiche, stege, inseln, [.. zebras, .. furten], gelaende);
         // A 1.51.0 (Weisungen P12-642/P12-644): Art, Schnee und Form jeder Tanne fest nach ihrem Platz zuteilen
         var tannen = Tannenersatz.Verteilen(stuecke, gruen?.Baeume);
+        // A 1.51.0 (Weisung P12-646): Form jedes Laubbaums fest nach seinem Platz (grosse Gruppen eine Form)
+        var laub = Laubersatz.Verteilen(stuecke, gruen?.Baeume);
         return new StadtSzene(teile, streifen, stuecke, grafik, orte, string.Join(";", signatur), breite, tiefe, laufraster, haeuser)
         {
             _vorrat = vorrat,
             TannenWahl = tannen,
+            LaubWahl = laub,
             GehWege = zugangswege,
             Bruecken = bruecken,
             BrueckenKaesten = brueckenKaesten,

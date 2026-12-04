@@ -211,6 +211,120 @@ public sealed partial class StadtFlaeche
                     roh = tf + zus;
                     mat = -1;
                 }
+                // A 1.51.0 (Weisungen P12-643/P12-646): Laubbaeume (Laubersatz). Marke Blatt/Fransen + Ton (je Baum fest): Rot/Blau = glatte
+                // Kronen-Normale x/z (Blau + 2 = Bueschel zeigt nach unten), Gruen nach der Marke 0,5 + 12 a, a = 0 Mitte/Kern .. 1 Rand.
+                // Blattwerk-Textur (Helligkeit, Normal-Map) und Maske (R Zweige, G Deckung, B Wert je Blatt); Jahreszeit: Fruehling
+                // hellgruen (8 von 15 bluehen rosa oder weiss, Blau + 4/+ 8), Sommer sattgruen, Herbst eine Farbe je Baum, Winter kahl (nur die
+                // Zweige der Maske) mit Schnee oben. Marke Rinde + Ton: Farbe direkt, Birke (hell) mit dunklen Flecken
+                if (mat >= cLaubBlatt && mat <= cLaubFransen + 7) {
+                    int lg = (mat - cLaubBlatt) / 8;
+                    int lton = (mat - cLaubBlatt) - 8 * lg;
+                    vec3 bl0 = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
+                    vec3 fn = dot(nn, bl0) < 0.0 ? -nn : nn;
+                    vec3 zus = vec3(0.0);
+                    if (lg == 1) {
+                        vec3 rf = roh;
+                        if (rf.r > 0.7) {
+                            // Birke: dunkle quer liegende Flecken
+                            float fl = fract(vWelt.y * 6.3 + sin(vWelt.x * 9.1 + vWelt.z * 7.7) * 0.35);
+                            float fl2 = fract(vWelt.y * 2.1 + 0.37);
+                            if (fl < 0.10 && fl2 < 0.6) { rf *= 0.22; }
+                        } else {
+                            rf *= 0.88 + 0.12 * fract(sin(dot(floor(vWelt.xz * 40.0), vec2(12.9898, 78.233))) * 43758.5453);
+                        }
+                        if (jz == 3 && fn.y > 0.45) { rf = mix(rf, vec3(0.92, 0.94, 0.97), smoothstep(0.45, 0.75, fn.y) * 0.9); zus = vec3(2.0); }
+                        roh = rf + zus;
+                    } else {
+                        // Blau: + 8 Bluete weiss, + 4 Bluete rosa, + 2 Bueschel nach unten (je Baum bzw. Bueschel fest)
+                        int lbl = roh.b > 7.5 ? 2 : roh.b > 3.5 ? 1 : 0;
+                        roh.b -= 4.0 * float(lbl);
+                        bool unten = roh.b > 1.5;
+                        float la = clamp((roh.g - 0.5) / 12.0, 0.0, 1.0);
+                        vec2 rad = vec2(roh.r, roh.b - (unten ? 2.0 : 0.0)) * 2.0 - 1.0;
+                        float ny = sqrt(max(0.04, 1.0 - dot(rad, rad))) * (unten ? -1.0 : 1.0);
+                        vec3 glatt = normalize(vec3(rad.x, ny, rad.y));
+                        float hell = 1.0;
+                        float deck = 1.0;
+                        float zweig = 1.0;
+                        float bw2 = 0.5;
+                        vec3 nk = glatt;
+                        if (mitTex) {
+                            highp vec3 w = vWelt / (cBlattwerkMeter * uMeter);
+                            vec3 bw = pow(abs(nn), vec3(6.0));
+                            bw /= (bw.x + bw.y + bw.z);
+                            highp vec2 pa = vec2(w.z, -w.y);
+                            highp vec2 pb = vec2(w.x, w.z);
+                            highp vec2 pc = vec2(w.x, -w.y);
+                            vec3 tx = texture(uTexFarbe, vec3(pa, float(cBlattwerk))).rgb * bw.x
+                                + texture(uTexFarbe, vec3(pb, float(cBlattwerk))).rgb * bw.y
+                                + texture(uTexFarbe, vec3(pc, float(cBlattwerk))).rgb * bw.z;
+                            vec3 mk = texture(uTexFarbe, vec3(pa, float(cBlattwerkM))).rgb * bw.x
+                                + texture(uTexFarbe, vec3(pb, float(cBlattwerkM))).rgb * bw.y
+                                + texture(uTexFarbe, vec3(pc, float(cBlattwerkM))).rgb * bw.z;
+                            hell = clamp(dot(tx, vec3(0.299, 0.587, 0.114)) / 0.49, 0.15, 1.5);
+                            zweig = mk.r;
+                            deck = mk.g;
+                            bw2 = mk.b;
+                            if (uTiefeAn > 0.5) {
+                                vec2 ta = texture(uTexTiefe, vec3(pa, float(cBlattwerk))).rg * 2.0 - 1.0;
+                                vec2 tb = texture(uTexTiefe, vec3(pb, float(cBlattwerk))).rg * 2.0 - 1.0;
+                                vec2 tc = texture(uTexTiefe, vec3(pc, float(cBlattwerk))).rg * 2.0 - 1.0;
+                                vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
+                                nk = normalize(glatt + st * 1.4);
+                            }
+                            // weicher Rand: Luecken zwischen den Blaettern fallen weg (aussen mehr, mit Fransen noch mehr)
+                            // grob (dreifach groesser) fuer einen blattartigen Umriss der Bueschel, fein fuer kleine Luecken
+                            highp vec3 wg = w / 3.0;
+                            float grob = texture(uTexFarbe, vec3(vec2(wg.z, -wg.y), float(cBlattwerkM))).g * bw.x
+                                + texture(uTexFarbe, vec3(vec2(wg.x, wg.z), float(cBlattwerkM))).g * bw.y
+                                + texture(uTexFarbe, vec3(vec2(wg.x, -wg.y), float(cBlattwerkM))).g * bw.z;
+                            // zum Rand des Bueschels hin faellt immer mehr weg (blattartiger Umriss statt gerader Kante)
+                            float rand = smoothstep(0.34, 1.0, la) * (lg == 2 ? 1.3 : 1.18);
+                            if (jz != 3 && la > 0.1 && (deck < 0.42 || grob < rand)) { discard; }
+                            // Winter: kahl, nur die Zweige der Maske (zweifach groesser, damit die Zweige lang und fein wirken; zum Rand
+                            // des Bueschels weniger)
+                            if (jz == 3) {
+                                highp vec3 wz = w / 2.0;
+                                zweig = texture(uTexFarbe, vec3(vec2(wz.z, -wz.y), float(cBlattwerkM))).r * bw.x
+                                    + texture(uTexFarbe, vec3(vec2(wz.x, wz.z), float(cBlattwerkM))).r * bw.y
+                                    + texture(uTexFarbe, vec3(vec2(wz.x, -wz.y), float(cBlattwerkM))).r * bw.z;
+                                if (zweig < 0.5 + 0.3 * smoothstep(0.6, 1.0, la)) { discard; }
+                            }
+                        }
+                        vec3 tief0 = vec3(0.10, 0.20, 0.05);
+                        vec3 mittel = vec3(0.33, 0.58, 0.14);
+                        vec3 licht0 = vec3(0.56, 0.78, 0.24);
+                        float tv = (float(lton) - 3.5) / 3.5;
+                        mittel *= vec3(1.0 + 0.06 * tv, 1.0 + 0.03 * tv, 1.0 - 0.05 * tv);
+                        if (jz == 0) { mittel = vec3(0.40, 0.66, 0.14); licht0 = vec3(0.66, 0.86, 0.30); tief0 = vec3(0.12, 0.24, 0.05); }
+                        if (jz == 2) {
+                            vec3 hb = lton == 0 ? vec3(0.86, 0.68, 0.12) : lton == 1 ? vec3(0.88, 0.44, 0.08) : lton == 2 ? vec3(0.72, 0.15, 0.07)
+                                : lton == 3 ? vec3(0.82, 0.58, 0.10) : lton == 4 ? vec3(0.84, 0.30, 0.07) : lton == 5 ? vec3(0.64, 0.62, 0.16)
+                                : lton == 6 ? vec3(0.62, 0.36, 0.12) : vec3(0.56, 0.11, 0.10);
+                            mittel = hb * 0.78; licht0 = hb * 1.08; tief0 = hb * 0.22;
+                        }
+                        vec3 tf = mix(tief0, mittel, smoothstep(0.0, 0.3, la));
+                        tf = mix(tf, licht0, smoothstep(0.55, 1.0, la) * 0.55);
+                        // Unterseite der Krone dunkler, einzelne Blaetter etwas verschieden (nur leicht: keine Flecken)
+                        tf *= mix(0.62, 1.0, smoothstep(-0.6, 0.3, glatt.y));
+                        tf *= hell * (0.92 + 0.16 * bw2);
+                        if (jz == 0 && lbl > 0 && bw2 > 0.28) {
+                            // Bluetenbaum: ganze Bluetenblaetter in einer Farbe (rosa oder cremeweiss), dazwischen frisches Gruen
+                            vec3 bluete = lbl == 1 ? vec3(0.98, 0.70, 0.82) : vec3(0.98, 0.96, 0.88);
+                            tf = mix(tf, bluete * (0.88 + 0.12 * clamp(hell, 0.0, 1.0)), 0.92 * smoothstep(0.1, 0.5, la));
+                        }
+                        if (jz == 3) {
+                            // kahle Zweige graubraun, Schnee oben auf
+                            tf = vec3(0.27, 0.23, 0.19) * (0.85 + 0.15 * hell);
+                            float sch = smoothstep(0.35, 0.75, fn.y * 0.6 + glatt.y * 0.5);
+                            if (sch > 0.02) { tf = mix(tf, vec3(0.90, 0.93, 0.97), sch * 0.9); if (sch > 0.5) { zus = vec3(2.0); } }
+                            nk = normalize(mix(glatt, vec3(0.0, 1.0, 0.0), 0.3));
+                        }
+                        nn = nk;
+                        roh = tf + zus;
+                    }
+                    mat = -1;
+                }
                 if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
                     vec3 an = abs(nn);
@@ -420,8 +534,15 @@ public sealed partial class StadtFlaeche
             ("cWellen", Texturen.Jahreszeitschichten.Wellen),
             ("cNadeln", Texturen.Schicht("eigen_Nadeln")),
             ("cTanneNadel", Tannenersatz.Nadel),
+            ("cBlattwerk", Texturen.ZusatzSchicht("eigen_Blattwerk")),
+            ("cBlattwerkM", Texturen.ZusatzSchicht("eigen_Blattwerkm")),
+            ("cLaubBlatt", Laubersatz.Blatt),
+            ("cLaubRinde", Laubersatz.Rinde),
+            ("cLaubFransen", Laubersatz.BlattFransen),
         };
-        return string.Concat(werte.Select(w => "const int " + w.Item1 + " = " + w.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"));
+        return string.Concat(werte.Select(w => "const int " + w.Item1 + " = " + w.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"))
+            // A 1.51.0 (P12-646): Kachelgroesse des Blattwerks (Zusatz-Schicht, nicht in uKachel)
+            + "const float cBlattwerkMeter = " + Texturen.Zusatz[0].KachelMeter.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture) + ";\n";
     }
 
     private static int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)

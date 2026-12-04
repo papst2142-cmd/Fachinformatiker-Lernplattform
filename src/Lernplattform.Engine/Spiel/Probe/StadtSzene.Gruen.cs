@@ -84,6 +84,9 @@ public sealed partial class StadtSzene
     /// <summary>A 1.51.0: feste Wahl jeder Tanne nach ihrem Platz (<see cref="Tannenersatz.Verteilen"/>).</summary>
     public IReadOnlyDictionary<System.Numerics.Vector2, Tannenersatz.Wahl> TannenWahl { get; private init; } = new Dictionary<System.Numerics.Vector2, Tannenersatz.Wahl>();
 
+    /// <summary>A 1.51.0 (P12-646): feste Form jedes Laubbaums nach seinem Platz (<see cref="Laubersatz.Verteilen"/>).</summary>
+    public IReadOnlyDictionary<System.Numerics.Vector2, int> LaubWahl { get; private init; } = new Dictionary<System.Numerics.Vector2, int>();
+
     /// <summary>
     /// A 1.51.0 (Weisungen P12-638 bis P12-644): Modell, das fuer das Stueck <paramref name="name"/> an <paramref name="lage"/>
     /// gezeichnet wird. Tannen: der Ersatz nach ihrer festen Wahl, gebaut aus dem heute gezeichneten Modell (gleiche Grenzen,
@@ -100,6 +103,8 @@ public sealed partial class StadtSzene
         Tannenersatz.An && Tannenersatz.IstTanne(name) && TannenWahl.TryGetValue(Tannenersatz.Platz(lage), out var w)
         && Grafik?.Modell(Tannenmodelle.Zeichnen(Tannenersatz.Grundname(name))) is { } original
             ? Tannenersatz.Ersatz(original, w.Art, w.Mehr, w.Schlank, false)
+            // A 1.51.0 (Weisungen P12-643/P12-646): Laubbaeume, Form fest aus der Lage (alle sechs gemischt)
+            : Laubersatz.An && Laubersatz.IstLaub(name) ? Laubersatz.Ersatz(heute, LaubWahl.TryGetValue(Tannenersatz.Platz(lage), out var lf) ? lf : Laubersatz.Variante(lage.M41, lage.M43))
             : heute;
 
     /// <summary>Phase 8 W10 (Nico 3b): Nummern der eigenen Fenster in <see cref="Teile"/>, die nachts leuchten.</summary>

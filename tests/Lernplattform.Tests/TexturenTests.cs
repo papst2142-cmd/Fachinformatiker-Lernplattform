@@ -32,6 +32,12 @@ public class TexturenTests
         Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle == "Poly Haven", t.Kennung.StartsWith("ph_", StringComparison.Ordinal)));
         Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle == "ambientCG", t.Kennung.StartsWith("acg_", StringComparison.Ordinal)));
         Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle.StartsWith("eigenes Werk", StringComparison.Ordinal), t.Kennung.StartsWith("eigen_", StringComparison.Ordinal)));
+        // A 1.51.0 (Laubbaeume P12-646): Zusatz-Schichten nur ueber den Namen, in der Datei nach Alle; eigene Werke
+        Assert.Equal(["eigen_Blattwerk", "eigen_Blattwerkm"], Texturen.Zusatz.Select(t => t.Kennung));
+        Assert.Equal(Texturen.Alle.Count, Texturen.ZusatzSchicht("eigen_Blattwerk"));
+        Assert.Equal(Texturen.Alle.Count + 1, Texturen.ZusatzSchicht("eigen_Blattwerkm"));
+        Assert.All(Texturen.Zusatz, t => Assert.True(t.KachelMeter > 0 && t.Quelle == "eigenes Werk" && t.Kennung.StartsWith("eigen_", StringComparison.Ordinal), t.Kennung));
+        Assert.All(Texturen.Zusatz, t => Assert.Equal(-1, Texturen.Schicht(t.Kennung)));
         // Sondermarken liegen ueber allen Schichten
         Assert.True(Texturen.Alle.Count <= Texturen.Glas && Texturen.Glas < Texturen.Fenster && Texturen.Fenster < Texturen.Dach && Texturen.Dach < Texturen.Wasser);
     }
@@ -40,7 +46,7 @@ public class TexturenTests
     [Fact]
     public void Quellen_JeTexturFarbeUndNormal_KeineUebrig()
     {
-        var soll = Texturen.Alle.SelectMany(t => new[] { t.Kennung + "_farbe.jpg", t.Kennung + "_normal.jpg" }).Order(StringComparer.Ordinal);
+        var soll = Texturen.Gepackt.SelectMany(t => new[] { t.Kennung + "_farbe.jpg", t.Kennung + "_normal.jpg" }).Order(StringComparer.Ordinal);
         var ist = Directory.GetFiles(Quelle).Select(Path.GetFileName).Order(StringComparer.Ordinal);
         Assert.Equal(soll, ist);
     }

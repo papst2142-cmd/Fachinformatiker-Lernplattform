@@ -18,6 +18,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _steg = Fusswege.GezeichnetAltFuerTests;
     private readonly bool _tuerfeld = Tuerfeld.AltFuerTests;
     private readonly bool _tannen = Tannenersatz.AusFuerTests;
+    private readonly bool _laub = Laubersatz.AusFuerTests;
 
     public StandA150()
     {
@@ -32,6 +33,8 @@ internal sealed class StandA150 : IDisposable
         Tuerfeld.AltFuerTests = true;
         // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
         Tannenersatz.AusFuerTests = true;
+        // A 1.51.0 (P12-646): die heutigen Laubbaeume (eigene Proben in LaubersatzTests)
+        Laubersatz.AusFuerTests = true;
     }
 
     public void Dispose()
@@ -44,5 +47,6 @@ internal sealed class StandA150 : IDisposable
         Fusswege.GezeichnetAltFuerTests = _steg;
         Tuerfeld.AltFuerTests = _tuerfeld;
         Tannenersatz.AusFuerTests = _tannen;
+        Laubersatz.AusFuerTests = _laub;
     }
 }

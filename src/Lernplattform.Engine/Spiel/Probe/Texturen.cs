@@ -133,6 +133,35 @@ public static partial class Texturen
     public const int Grenze = 40;
 
     /// <summary>
+    /// A 1.51.0 (Laubbaeume, Weisungen P12-643/P12-646): Schichten, die keine Marke einer Ecke treffen kann, sondern nur der Shader
+    /// mit ihrem Namen liest. Sie liegen in der Datei nach <see cref="Alle"/> (Schicht <see cref="Alle"/>.Count + i), darum
+    /// bleiben alle Marken einer Ecke unter <see cref="Grenze"/> (die Sondermarken Glas bis Tanne unveraendert).
+    /// </summary>
+    public static readonly IReadOnlyList<Eintrag> Zusatz =
+    [
+        // Blattwerk der Laubbaeume (Helligkeit und Normal-Map) und seine Maske (Rot Zweige, Gruen Deckung, Blau Wert je Blatt),
+        // eigenes Werk mit festem Samen (werkzeuge/texturen/laubblaetter.py)
+        new("eigen_Blattwerk", "blatt", 1.5f, "eigenes Werk"),
+        new("eigen_Blattwerkm", "maske", 1.5f, "eigenes Werk"),
+    ];
+
+    /// <summary>Alle Schichten der Datei in ihrer Reihenfolge: <see cref="Alle"/>, dann <see cref="Zusatz"/>.</summary>
+    public static IReadOnlyList<Eintrag> Gepackt { get; } = [.. Alle, .. Zusatz];
+
+    /// <summary>Schicht einer Zusatz-Textur in der Datei (-1 = unbekannt).</summary>
+    public static int ZusatzSchicht(string kennung)
+    {
+        for (var i = 0; i < Zusatz.Count; i++)
+        {
+            if (Zusatz[i].Kennung == kennung)
+            {
+                return Alle.Count + i;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>
     /// Welle G5b (Weisung P12-597 Punkt 4): Modelle, die nie eine Textur bekommen, auch nicht am Haus: Baeume, Pflanzen,
     /// Steine, Fest-Deko (Halloween, Weihnachten, Ostern, Graveyard), Figuren und Fahrzeuge.
     /// </summary>
@@ -251,7 +280,7 @@ public static partial class Texturen
     }
 
     /// <summary>SHA-256 der Kennungen (eine je Zeile); Packer und Programm vergleichen damit die Datei mit der Liste.</summary>
-    public static byte[] ListenPruefsumme() => SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Alle.Select(t => t.Kennung))));
+    public static byte[] ListenPruefsumme() => SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Gepackt.Select(t => t.Kennung))));
 
     /// <summary>Feste Zahl aus einem Namen (FNV-1a), damit dasselbe Haus immer dieselbe Textur bekommt.</summary>
     public static uint NamensZahl(string s)

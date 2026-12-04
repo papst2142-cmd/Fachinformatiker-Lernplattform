@@ -71,6 +71,19 @@ public sealed partial class StadtFlaeche
             vWelt = (lage * vec4(ort, 1.0)).xyz;
             gl_Position = uSichtProj * vec4(vWelt, 1.0);
             vNormale = (lage * vec4(aNormale, 0.0)).xyz;
+            // A 1.51.0 (P12-643/P12-646): Laubbaum im Instancing (Ton 0, keine Bluete im Netz) bekommt Ton und Bluete je Baum aus
+            // der Lage, gleich wie Laubersatz.LageHash (ganze Achtel, Saat 77): Ton Bits 16-18; Bluete Bit 24, rosa Bit 25
+            // (Blau + 4 rosa, + 8 weiss, nur Blaetter); Marken 48, 56, 64 (Blatt, Rinde, Blatt mit Fransen)
+            float lm = floor(farbe.g / 16.0) - 1.0;
+            if (lm >= 47.5 && lm <= 71.5 && mod(lm - 48.0, 8.0) < 0.5) {
+                ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
+                h = (h + 77u) * 2654435761u;
+                farbe.g += 16.0 * float((h >> 16u) & 7u);
+                if (lm < 55.5 || lm > 63.5) {
+                    if (((h >> 24u) & 1u) == 1u) { farbe.b += ((h >> 25u) & 1u) == 1u ? 4.0 : 8.0; }
+                }
+            }
             vFarbe = farbe;
         }
         """;
