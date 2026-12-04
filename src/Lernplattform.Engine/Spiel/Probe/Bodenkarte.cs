@@ -13,8 +13,15 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </list>
 /// Gerechnet aus den Marken des Bodennetzes (<see cref="Texturen"/>), fest (kein Zufall ohne Samen), auf jedem Geraet gleich.
 /// </summary>
-public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float Z)
+public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float Z, float Groesse = Bodenkarte.Zelle)
 {
+    /// <summary>
+    /// Hoechstens so viele Zellen je Seite (eine Textur, auf jedem Geraet ladbar). Groessere Karten (Testkarte 256) bekommen
+    /// groebere Zellen <see cref="Groesse"/>; Stadt 1 (3 101 Zellen) bleibt bei <see cref="Zelle"/>. Selbst gefunden im
+    /// Start-Test (Speicher V5: die Karte der Testkarte hatte 7 900 x 7 900 Zellen, 125 MB).
+    /// </summary>
+    public const int SeiteHoechstens = 4096;
+
     /// <summary>Zellengroesse (0,04 = 20 cm, wie im Entwurf).</summary>
     public const float Zelle = 0.04f;
 
@@ -39,8 +46,8 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
     /// <summary>Wert an einer Stelle (R, G je 0..1); ausserhalb 0.</summary>
     public (float Laub, float Tiefe) An(float x, float z)
     {
-        var i = (int)MathF.Floor((x - X) / Zelle);
-        var j = (int)MathF.Floor((z - Z) / Zelle);
+        var i = (int)MathF.Floor((x - X) / Groesse);
+        var j = (int)MathF.Floor((z - Z) / Groesse);
         if (i < 0 || j < 0 || i >= Breite || j >= Hoehe)
         {
             return (0f, 0f);
@@ -68,8 +75,9 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
             min = Vector2.Min(min, new(e[i], e[i + 2]));
             max = Vector2.Max(max, new(e[i], e[i + 2]));
         }
-        var b = (int)((max.X - min.X) / Zelle) + 1;
-        var h = (int)((max.Y - min.Y) / Zelle) + 1;
+        var zelle = MathF.Max(Zelle, MathF.Max(max.X - min.X, max.Y - min.Y) / (SeiteHoechstens - 1));
+        var b = (int)((max.X - min.X) / zelle) + 1;
+        var h = (int)((max.Y - min.Y) / zelle) + 1;
         // Art je Zelle: 0 nichts, 1 Gehweg, 2 Strasse, 3 Gras, 4 Wasser (oben liegende Flaeche mit Marke)
         var art = new byte[b * h];
         int gehweg = Texturen.Schicht("acg_PavingStones081"), strasse = Texturen.Schicht("ph_clean_asphalt"), gras = Texturen.Schicht("acg_Grass004");
@@ -100,15 +108,15 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
             {
                 continue;
             }
-            var x0 = Math.Max(0, (int)((MathF.Min(pa.X, MathF.Min(pb.X, pc.X)) - min.X) / Zelle));
-            var x1 = Math.Min(b - 1, (int)((MathF.Max(pa.X, MathF.Max(pb.X, pc.X)) - min.X) / Zelle) + 1);
-            var z0 = Math.Max(0, (int)((MathF.Min(pa.Y, MathF.Min(pb.Y, pc.Y)) - min.Y) / Zelle));
-            var z1 = Math.Min(h - 1, (int)((MathF.Max(pa.Y, MathF.Max(pb.Y, pc.Y)) - min.Y) / Zelle) + 1);
+            var x0 = Math.Max(0, (int)((MathF.Min(pa.X, MathF.Min(pb.X, pc.X)) - min.X) / zelle));
+            var x1 = Math.Min(b - 1, (int)((MathF.Max(pa.X, MathF.Max(pb.X, pc.X)) - min.X) / zelle) + 1);
+            var z0 = Math.Max(0, (int)((MathF.Min(pa.Y, MathF.Min(pb.Y, pc.Y)) - min.Y) / zelle));
+            var z1 = Math.Min(h - 1, (int)((MathF.Max(pa.Y, MathF.Max(pb.Y, pc.Y)) - min.Y) / zelle) + 1);
             for (var z = z0; z <= z1; z++)
             {
                 for (var x = x0; x <= x1; x++)
                 {
-                    var p = min + new Vector2((x + 0.5f) * Zelle, (z + 0.5f) * Zelle);
+                    var p = min + new Vector2((x + 0.5f) * zelle, (z + 0.5f) * zelle);
                     var w0 = K(pb, pc, p) / fl;
                     var w1 = K(pc, pa, p) / fl;
                     var w2 = K(pa, pb, p) / fl;
@@ -150,7 +158,7 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
         var rg = new byte[b * h * 2];
         // Wassertiefe: Abstand zum naechsten Nicht-Wasser
         var zumUfer = Abstand(i => art[i] != 4);
-        var voll = TiefeVoll / Zelle;
+        var voll = TiefeVoll / zelle;
         for (var i = 0; i < b * h; i++)
         {
             if (art[i] == 4)
@@ -160,9 +168,9 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
         }
         if (laub)
         {
-            LaubRechnen(sz, art, b, h, min, rg, Abstand);
+            LaubRechnen(sz, art, b, h, min, rg, Abstand, zelle);
         }
-        return new Bodenkarte(rg, b, h, min.X, min.Y);
+        return new Bodenkarte(rg, b, h, min.X, min.Y, zelle);
     }
 
     /// <summary>Laubbaeume der Szene (Mitte, Kronenhalbmesser): Stuecke der Stadt (nicht am Haus) und grosses Gruen mit Modell <c>wd-tree…</c>.</summary>
@@ -180,7 +188,7 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
         return orte.Select(p => (p, sz.Baeume.Count == 0 ? 0.25f : sz.Baeume.MinBy(q => Vector2.Distance(q.Mitte, p)).R)).ToList();
     }
 
-    private static void LaubRechnen(StadtSzene sz, byte[] art, int b, int h, Vector2 min, byte[] rg, Func<Func<int, bool>, int[]> abstand)
+    private static void LaubRechnen(StadtSzene sz, byte[] art, int b, int h, Vector2 min, byte[] rg, Func<Func<int, bool>, int[]> abstand, float zelle)
     {
         var baeume = Laubbaeume(sz);
         var zuWeg = abstand(i => art[i] == 1);
@@ -231,7 +239,7 @@ public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float
                 {
                     continue;
                 }
-                var p = min + new Vector2((x + 0.5f) * Zelle, (z + 0.5f) * Zelle);
+                var p = min + new Vector2((x + 0.5f) * zelle, (z + 0.5f) * zelle);
                 float baum = 0;
                 if (naehe.TryGetValue(((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y)), out var nahe))
                 {

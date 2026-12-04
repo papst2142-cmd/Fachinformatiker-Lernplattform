@@ -88,6 +88,26 @@ public sealed class JahreszeitenWasserTests
     }
 
     /// <summary>
+    /// Selbst gefunden im Start-Test (Speicher V5 S1, Fahrt zur Testkarte: Arbeitsspeicher +10,4 %): die Bodenkarte der Testkarte
+    /// hatte 7 900 x 7 900 Zellen (125 MB, als Textur auf vielen Geraeten zu gross). Jetzt hoechstens
+    /// <see cref="Bodenkarte.SeiteHoechstens"/> je Seite mit groeberen Zellen; Gegenprobe: Stadt 1 bleibt bei 0,04 (3 101 Zellen).
+    /// </summary>
+    [Fact]
+    public void Bodenkarte_HoechstensSeite_Stadt1Unveraendert()
+    {
+        var stadt1 = Szene(Jahreszeit.Herbst).BodenkarteRechnen()!;
+        Assert.Equal(Bodenkarte.Zelle, stadt1.Groesse);
+        Assert.Equal(3101, stadt1.Breite);
+        var t = SpielTestkarteTests.Testkarte.Value;
+        var gross = StadtSzene.Bauen(t.Stadt, t.Ablauf.Stand, t.Grafik!, null, t.Feste, Jahreszeit.Herbst).BodenkarteRechnen()!;
+        Assert.True(gross.Breite <= Bodenkarte.SeiteHoechstens && gross.Hoehe <= Bodenkarte.SeiteHoechstens, $"{gross.Breite} x {gross.Hoehe}");
+        Assert.True(gross.Groesse > Bodenkarte.Zelle, "Zelle " + gross.Groesse);
+        // die Karte deckt weiter den ganzen Boden: Wasser und Laub sind da
+        var (laub, wasser) = gross.Zaehlen();
+        Assert.True(laub > 1000 && wasser > 1000, $"Laub {laub}, Wasser {wasser}");
+    }
+
+    /// <summary>
     /// Weisung P12-610 „Figur nicht aufs Eis“: im Winter ist der See zugefroren (Marke Wasser, Eis im Shader), die Figur bleibt
     /// trotzdem am Ufer. Jede Stelle eines Teichs (Raster 0,02, ohne Steg) ist im Winter fuer die Figur gesperrt, genau wie im Sommer.
     /// Gegenprobe: es gibt viele solche Stellen (der Test prueft wirklich Wasser).

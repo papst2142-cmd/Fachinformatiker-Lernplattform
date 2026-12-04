@@ -145,7 +145,7 @@ public sealed partial class StadtFlaeche
             gl.Uniform1f(gl.GetUniformLocationString(p, "uKarteAn"), karte is null ? 0f : 1f);
             if (karte is not null)
             {
-                u4f(gl.GetUniformLocationString(p, "uKarteRahmen"), karte.X, karte.Z, karte.Breite * Bodenkarte.Zelle, karte.Hoehe * Bodenkarte.Zelle);
+                u4f(gl.GetUniformLocationString(p, "uKarteRahmen"), karte.X, karte.Z, karte.Breite * karte.Groesse, karte.Hoehe * karte.Groesse);
             }
             fixed (Vector4* l = _lampen)
             {
