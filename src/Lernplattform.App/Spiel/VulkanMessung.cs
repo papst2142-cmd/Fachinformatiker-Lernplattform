@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.Spiel;
@@ -10,7 +11,7 @@ namespace Lernplattform.Spiel;
 /// wann und wo die <see cref="VulkanProbe"/> laeuft.
 /// <list type="bullet">
 /// <item>Im Programm einmal je Version und Geraet, fruehestens 20 s nach dem Start im Hintergrund, nie bei offenem Spiel (A 1.51.0,
-/// Weisung P12-628: <see cref="SpielBetreten"/>, <see cref="SpielVerlassen"/>); am Mac gar nicht (<see cref="VulkanRegeln.AmMacAus"/>). Am PC in einem eigenen Prozess ohne
+/// Weisung P12-628: <see cref="SpielBetreten"/>, <see cref="SpielVerlassen"/>); am Mac auch (Nico 04.12.2026), ein Treiberabsturz endet dort ohne Systemmeldung (<see cref="AbsturzFang"/>). Am PC in einem eigenen Prozess ohne
 /// Fenster (dasselbe Programm mit dem Schalter <see cref="Schalter"/>), damit ein Treiberfehler nie das Programm beendet; am
 /// Handy im Programm, mit Merker davor: stuerzte die Probe ab, laeuft sie fuer diese Version nie wieder und der Bericht nennt
 /// das (auch das ist ein Ergebnis fuer G4b).</item>
@@ -44,7 +45,11 @@ public static class VulkanMessung
     /// <summary>Kind-Prozess: Probe messen, Ergebnis in <paramref name="datei"/> schreiben. Rueckgabe immer 0 (Ergebnis steht in der Datei).</summary>
     public static int KindLauf(string datei)
     {
-        var e = VulkanProbe.Messen();
+        // A 1.51.0 (Nico 04.12.2026 07:12 MEZ, MacBook A 1.50.0 Rueckgabe 134 mit macOS-Meldung): ein Absturz im Treiber beendet
+        // diesen Prozess ohne Systemmeldung (Rueckgabe AbsturzFang.Rueckgabe); jeder Schritt steht vorher in datei + SchrittEndung,
+        // so nennt der Bericht, wo die Probe abstuerzte
+        AbsturzFang.Einrichten();
+        var e = VulkanProbe.Messen(schritt: s => SchrittMerken(datei + SchrittEndung, s));
         var text = Text(e);
         Console.Write(text);
         try
@@ -60,6 +65,25 @@ public static class VulkanMessung
             return 1;
         }
         return 0;
+    }
+
+    /// <summary>Endung der Datei mit dem zuletzt begonnenen Schritt der Probe (neben der Ergebnisdatei).</summary>
+    public const string SchrittEndung = ".schritt";
+
+    private static void SchrittMerken(string datei, string schritt)
+    {
+        try
+        {
+            File.WriteAllText(datei, schritt, new UTF8Encoding(false));
+        }
+        catch (IOException)
+        {
+            // ohne Schritt weiter
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // ohne Schritt weiter
+        }
     }
 
     /// <summary>Das Ergebnis als Text: erste Zeile „Vulkan-Probe: ja/nein (Grund)“, dann die Zeilen eingerueckt.</summary>
@@ -92,7 +116,7 @@ public static class VulkanMessung
             return Text(VulkanProbe.Messen());
         }
         var text = "";
-        foreach (var kind in VulkanRegeln.Plan(OperatingSystem.IsMacOS(), OperatingSystem.IsWindows() || OperatingSystem.IsLinux()))
+        foreach (var kind in VulkanRegeln.Plan(OperatingSystem.IsWindows() || OperatingSystem.IsLinux()))
         {
             var teil = kind == "Vulkan-Probe"
                 ? Kind(kind, new Dictionary<string, string> { [Schalter] = "" })
@@ -102,8 +126,21 @@ public static class VulkanMessung
                 return null;
             }
             text += teil;
+            // A 1.51.0 (Weisung P12-632): stuerzte die Probe am Mac ab, zweiter Versuch mit schonenden MoltenVK-Einstellungen
+            if (kind == "Vulkan-Probe" && VulkanRegeln.ZweiterVersuch(OperatingSystem.IsMacOS(), teil))
+            {
+                var umgebung = new Dictionary<string, string>(VulkanRegeln.Schonend) { [Schalter] = "" };
+                var zweiter = Kind(VulkanRegeln.SchonendTitel, umgebung);
+                if (zweiter is null)
+                {
+                    return null;
+                }
+                text += zweiter.StartsWith("Vulkan-Probe: ", StringComparison.Ordinal)
+                    ? VulkanRegeln.SchonendTitel + ": " + zweiter["Vulkan-Probe: ".Length..]
+                    : zweiter;
+            }
         }
-        return text.Length == 0 ? VulkanRegeln.AmMacAus : text;
+        return text;
     }
 
     // ---- Welle A 1.51.0 (Weisung P12-628 Punkt 2): nie waehrend des Spiels ----------------------------------------------------
@@ -188,7 +225,7 @@ public static class VulkanMessung
                 return titel + ": nein (eigener Prozess startet nicht)\n";
             }
             _ = p.StandardOutput.ReadToEndAsync();
-            _ = p.StandardError.ReadToEndAsync();
+            var fehlerAusgabe = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(KindGrenze))
             {
                 try
@@ -211,7 +248,10 @@ public static class VulkanMessung
             }
             if (!File.Exists(datei))
             {
-                return VulkanRegeln.OhneErgebnis(titel, p.ExitCode);
+                // A 1.51.0: letzter erreichter Schritt der Probe und die letzten Fehlerzeilen (z. B. von MoltenVK) in den Bericht
+                var schritt = File.Exists(datei + SchrittEndung) ? File.ReadAllText(datei + SchrittEndung).Trim() : "";
+                var fehlertext = fehlerAusgabe.Wait(TimeSpan.FromSeconds(2)) ? VulkanRegeln.Fehlertext(fehlerAusgabe.Result) : "";
+                return VulkanRegeln.OhneErgebnis(titel, p.ExitCode, schritt, fehlertext);
             }
             return File.ReadAllText(datei);
         }
@@ -224,6 +264,7 @@ public static class VulkanMessung
             try
             {
                 File.Delete(datei);
+                File.Delete(datei + SchrittEndung);
             }
             catch (IOException)
             {
