@@ -418,7 +418,8 @@ public sealed partial class StadtSzene
                 var von = gefaerbt.Indizes.Count;
                 var ecken = gefaerbt.AnzahlEcken;
                 var flaechen = new List<Vector3>();
-                gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbung(modell, Stuecke[i].Lage, art), flaechen);
+                // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
+                gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
                 OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
