@@ -436,6 +436,8 @@ public sealed partial class StadtSzene
                 Gebaeudefarben.Tuer(stadt.Daten, ort));
             if (grafik is not null)
             {
+                // A 1.51.0 (P12-633): Platten ueber Laibung und Rahmen weggenommener Tueren und Fenster (kein zweiter Umriss)
+                StadtTueren.Abdecken(teile, stuecke, stueckeVon, stueckeBis, grafik, mitte, aussen, hoehe);
                 StadtTueren.FensterWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, mitte, aussen, hoehe, hinten);
                 StadtTueren.TuerenWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, mitte, aussen);
                 StadtTueren.SeitenTuerenWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, aussen, hausMin, hausMax);
@@ -592,7 +594,17 @@ public sealed partial class StadtSzene
                 {
                     var block = bloecke.MinBy(bk => Kurve.Abstand(anfang, [new((float)bk.Item1, (float)bk.Item2), new((float)bk.Item3, (float)bk.Item2),
                         new((float)bk.Item3, (float)bk.Item4), new((float)bk.Item1, (float)bk.Item4), new((float)bk.Item1, (float)bk.Item2)]));
-                    var (wand, aussen) = StadtTueren.Wand(new Vector3((float)block.Item1, 0, (float)block.Item2), new Vector3((float)block.Item3, max.Y, (float)block.Item4), anfang);
+                    var (bMin, bMax) = (new Vector3((float)block.Item1, 0, (float)block.Item2), new Vector3((float)block.Item3, max.Y, (float)block.Item4));
+                    var (wand, aussen) = StadtTueren.Wand(bMin, bMax, anfang);
+                    // A 1.51.0 (P12-633): die ganze Tuer auf der Wand, nie auf der Ecke (Haus einer Stufe kleiner als bei Nicos Tuer)
+                    // eine Tuer des Modells genau an Nicos Punkt bleibt die Tuer, auch nahe der Ecke (Werkzeug: Tuer eingerastet)
+                    var aufWand = StadtTueren.AufWand(bMin, bMax, wand, aussen);
+                    if (aufWand != wand && !(modellTuer is not null && mitGrafik) && !(grafik is not null && stuecke.Count > vorher
+                        && StadtTueren.EigeneTuer(stuecke, vorher, stuecke.Count, i => grafik.Modell(stuecke[i].Name), wand, aussen,
+                            Enumerable.Range(vorher, stuecke.Count - vorher).Any(i => StadtTueren.MitGlasTuer(stuecke[i].Name))) is not null))
+                    {
+                        wand = aufWand;
+                    }
                     // niedrige Haeuser (Kiosk, Bahnhof) bekommen eine niedrigere Tuer
                     var hBlock = sichtbar.Where(t => Py.Gleich(t.Teil["art"], "block")).Select(t => Zahl(t.Teil, "h")).DefaultIfEmpty(1f).Max();
                     tueren.Add(TuerSetzen(id, wand, aussen, anfang, MathF.Min(TuerHoehe, hBlock * 0.7f), modellTuer is not null && mitGrafik,

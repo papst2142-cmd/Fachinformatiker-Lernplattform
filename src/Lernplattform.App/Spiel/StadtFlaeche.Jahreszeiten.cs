@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Numerics;
 using Avalonia.OpenGL;
 using Lernplattform.Core.Spiel;
@@ -29,16 +30,17 @@ public sealed partial class StadtFlaeche
 
     private int _bodenTex;
     private Bodenkarte? _bodenGeladen;
-    private StadtSzene? _bodenFuer;
+    // nur schwach gehalten: die Flaeche darf eine verlassene Stadt nicht festhalten (Start-Test Speicher V5 „alte Stadt frei“)
+    private WeakReference<StadtSzene>? _bodenFuer;
     private Task<Bodenkarte?>? _bodenRechnen;
     private readonly Vector4[] _lampen = new Vector4[LampenHoechstens];
-    private StadtSzene? _lampenFuer;
+    private WeakReference<StadtSzene>? _lampenFuer;
 
     /// <summary>Zeile fuer Problembericht und Messung: Bodenkarte (Zellen, Laub, Wasser, Rechenzeit).</summary>
     public static string BodenkarteZeile { get; private set; } = "";
 
     /// <summary>True, sobald die Bodenkarte der aktuellen Szene hochgeladen ist (fuer Bilder und Messung).</summary>
-    public bool BodenkarteDa => _bodenGeladen is not null && ReferenceEquals(_bodenFuer, _spiel?.Szene);
+    public bool BodenkarteDa => _bodenGeladen is not null && Ist(_bodenFuer, _spiel?.Szene);
 
     private unsafe void JahreszeitBinden(GlInterface gl, bool draussen, StadtSzene? szene)
     {
@@ -67,14 +69,17 @@ public sealed partial class StadtFlaeche
             gl.UseProgram(_programm);
         }
         // Bodenkarte: je Szene einmal im Hintergrund rechnen, danach hochladen
-        if (draussen && szene is not null && !ReferenceEquals(szene, _bodenFuer))
+        if (draussen && szene is not null && !Ist(_bodenFuer, szene))
         {
             if (_bodenRechnen is null)
             {
                 var uhr = Stopwatch.StartNew();
+                var halter = new StrongBox<StadtSzene?>(szene);
                 _bodenRechnen = Task.Run(() =>
                 {
-                    var k = szene.BodenkarteRechnen();
+                    var s = halter.Value!;
+                    halter.Value = null;
+                    var k = s.BodenkarteRechnen();
                     if (k is not null)
                     {
                         var (l, w) = k.Zaehlen();
@@ -83,16 +88,16 @@ public sealed partial class StadtFlaeche
                     }
                     return k;
                 });
-                _bodenRechnenFuer = szene;
+                _bodenRechnenFuer = new WeakReference<StadtSzene>(szene);
             }
             else if (_bodenRechnen.IsCompleted)
             {
                 var fertig = _bodenRechnen.IsCompletedSuccessfully ? _bodenRechnen.Result : null;
                 var fuer = _bodenRechnenFuer;
                 _bodenRechnen = null;
-                if (ReferenceEquals(fuer, szene))
+                if (Ist(fuer, szene))
                 {
-                    _bodenFuer = szene;
+                    _bodenFuer = new WeakReference<StadtSzene>(szene);
                     _bodenGeladen = fertig;
                     if (fertig is not null)
                     {
@@ -118,8 +123,8 @@ public sealed partial class StadtFlaeche
             Jahreszeit.Winter => 3f,
             _ => 1f,
         };
-        var karte = draussen && szene is not null && ReferenceEquals(_bodenFuer, szene) && !JahreszeitenAusFuerFotos ? _bodenGeladen : null;
-        if (draussen && szene is not null && !ReferenceEquals(szene, _lampenFuer))
+        var karte = draussen && szene is not null && Ist(_bodenFuer, szene) && !JahreszeitenAusFuerFotos ? _bodenGeladen : null;
+        if (draussen && szene is not null && !Ist(_lampenFuer, szene))
         {
             Array.Fill(_lampen, new Vector4(0f, -100f, 0f, 0f));
             var ls = szene.Laternen;
@@ -127,7 +132,7 @@ public sealed partial class StadtFlaeche
             {
                 _lampen[i] = new Vector4(ls[i].Ort.X + (ls[i].Richtung.X * 0.15f), 0.75f, ls[i].Ort.Y + (ls[i].Richtung.Y * 0.15f), 1f);
             }
-            _lampenFuer = szene;
+            _lampenFuer = new WeakReference<StadtSzene>(szene);
         }
         var zeit = _gw == Grafikstufen.Niedrig ? 0f : WellenZeitFuerFotos ?? (float)(WellenUhr.Elapsed.TotalSeconds % 3600.0);
         var u4f = (delegate* unmanaged[Stdcall]<int, float, float, float, float, void>)GlFunktion(gl, "glUniform4f");
@@ -155,7 +160,10 @@ public sealed partial class StadtFlaeche
         gl.UseProgram(_programm);
     }
 
-    private StadtSzene? _bodenRechnenFuer;
+    private WeakReference<StadtSzene>? _bodenRechnenFuer;
+
+    private static bool Ist(WeakReference<StadtSzene>? merker, StadtSzene? szene) =>
+        merker is not null && szene is not null && merker.TryGetTarget(out var s) && ReferenceEquals(s, szene);
 
     /// <summary>Beim Verlust des GL-Kontexts: Textur der Bodenkarte vergessen (beim naechsten Bild neu hochladen).</summary>
     private void BodenkarteVergessen()
