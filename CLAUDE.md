@@ -32,6 +32,7 @@ Hier nur Routinen, der heutige Stand und bleibende Regeln. Die ausfuehrliche Ges
 - Vor jeder Meldung selbst aus der Nähe prüfen: Nahaufnahmen vorher und nachher aus 4 Blickwinkeln, Tag und Nacht, wo etwas leuchtet (Nico P8-30).
 - Vor jeder Meldung alle Bilder, die Verschiedenes zeigen sollen, auf Pixelgleichheit vergleichen; gleiche Bilder kommen nicht in die Meldung (Weisung P12-45 Punkt 2d; Lehre S 0.6.0: Park-Bilder 4 und 5 waren gleich, weil das Foto-Werkzeug den Kameraabstand falsch setzte und nicht auf ein neues Bild wartete). Im Foto-Werkzeug den Abstand mit `Kamera.Zoomen(k.Abstand / ziel)` setzen und vor der Aufnahme auf `BildGezeichnet` warten. Pixelvergleich nur auf der Bildfläche ohne Bedienelemente (Lehre P12-237: Tag/Nacht innen unterschieden sich nur im Häkchen); wirkt eine Einstellung nicht, kommen keine Bilder in die Meldung, sondern ein Satz mit dem Grund. Foto-Werkzeuge nur lokal unter `/mnt/project-files/phase*_csharp/**/nur_lokal_*` (nie einchecken).
 - Optik-Entwürfe (Dauerregel P12-674, Nico 05.12.2026): Chat prüft jedes Bild; Funde behebt CC; Bilder und Fragen an Nico erst, wenn Chat keine Funde mehr hat.
+- Jeder Optik-Fix mit Prüfung seiner Fehlerart über alle Gebäude plus Gegenprobe (Dauerregel P12-678): REGELN „Engine: Grafik, Grenzen und Nachladen“.
 - Bilder nach `Fi-Austausch/bilder/<Version>_<Thema>/<Nr>_<Ansicht>/<Gerät>_<Größe>_<Modus>.png` mit `LIESMICH.md`; Aufräumen in Fi-Austausch macht Chat.
 - In der Meldung immer Lauf und Artefakt-Nummer von `lernplattform-probe-3d-android` (Probe-APK) nennen.
 
@@ -50,11 +51,11 @@ Hier nur Routinen, der heutige Stand und bleibende Regeln. Die ausfuehrliche Ges
 ## Aktueller Stand (nur heute, bei jeder Welle ERSETZEN, nicht anhängen)
 - **Phasen 0–13 abgenommen** (Phase 13 Stadtbau-Werkzeug: Bericht `Fi-Austausch/anlagen/P13-Bericht_Phase13.md`, abgenommen von Nico 14.11.2026, Antworten 1b 2a 3a, Weisung P12-246). Stadt 1 von Nico ist seit A 0.71.0 im Spiel (Fassung 1), seit A 0.75.2 als Fassung 2 (`aktiv.json` = 2, gemalte Hügel, beide Fundlisten 0 rot).
 - Auf `main`: **A 1.51.0 / S 0.78.0** (main **28e9190**, Jahreszeiten u. a., PR #302). Release macht Chat.
-- **Jetzt:** Entwurf Türplatte, Keile, Busch, Kurzplan 517 nach Chat-Prüfung P12-673 (Meldung P12-398), Bilder an Nico erst ohne Funde (P12-674); danach Spielbarkeits-Patch (Vulkan G4b, GPU-Fix F1-F4, 512, 514/515). Mindestgerät 2026: Lenovo TB311FU (P12-671). Ohne Grafikchip keine Texturen (P12-618).
+- **Jetzt:** Entwurf 3 Türplatte, Keile, Busch, Ränder plus Bauprüfung je Gebäude (Weisungen P12-676/677, Meldung P12-399, Code nur lokal), Bilder an Nico erst ohne Funde (P12-674); danach Spielbarkeits-Patch (Vulkan G4b, GPU-Fix F1-F4, 512, 514/515). Mindestgerät 2026: Lenovo TB311FU (P12-671). Ohne Grafikchip keine Texturen (P12-618).
 - Lehre A 1.3.2: Start-Test lokal braucht `LERNPLATTFORM_TESTKARTE=<repo>/tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt` (wie `ci.yml`); Android baut im Container nicht, neue Android-Dateien vorab gegen Mono.Android-Referenzen übersetzen.
 - Lehre A 0.80.0: nach jeder Engine-Änderung auch `tests/Stadtbau.Tests` lokal laufen lassen (feste Zählwerte; PR-Lauf 990 war deshalb rot).
-- **Geltende Weisungen:** `weisungen/README.md` nennt sie. Stand 05.12.2026: P12-674, nächste P12-675.
-- Nächste Nummern: Meldung **P12-398**, Weisung P12-675, Sollwert-Änderung **Nr. 39**, Sammelliste **518** (frühere: `docs/WELLEN_GESCHICHTE.md`).
+- **Geltende Weisungen:** `weisungen/README.md` nennt sie. Stand 05.12.2026: P12-676 (Entwurf 3), P12-677 (Bauprüfung je Gebäude), P12-678 (Regel Fehlerart).
+- Nächste Nummern: Meldung **P12-400**, Weisung P12-679, Sollwert-Änderung **Nr. 39**, Sammelliste **518** (frühere: `docs/WELLEN_GESCHICHTE.md`).
 - Offene Sammelliste-Punkte (Einzelheiten nur in `Fi-Austausch/SAMMELLISTE_NEU.md`, alle nur nach Weisung, nie lockern): 485 Teil 2, 486; 473/477/491/500 Ruckeln (bis Nicos Test); 476; 475, 472 (Aufräumen); 457–463 und 451 Wackelfehler (beobachten); 366, 360, 369; 338, 326, 319, 308, 268, 270, 232, 227, 221 (beobachten); 265 feste Ausnahme `TuerSetzenTests`; 239, 215 (Nico); 224; 372; 502; 211, 122/123; 214 bis 1.0; neu 516 (Pflanzen-Texturen), 517 (Bauteile je Textur).
 
 ## Nicos Wünsche treu umsetzen (Lehre 13.11.2026)
