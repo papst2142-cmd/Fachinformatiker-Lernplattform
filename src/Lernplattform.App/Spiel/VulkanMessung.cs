@@ -42,6 +42,17 @@ public static class VulkanMessung
     /// <summary>Zeilen fuer spiel_bilder.log (leer, solange es kein Ergebnis gibt).</summary>
     public static IReadOnlyList<string> Zeilen => _zeilen;
 
+    /// <summary>
+    /// Weisung P12-679: der Grafikweg dieses Geraets nach dem Ergebnis der Probe (<see cref="Zeilen"/>; Regeln in
+    /// <see cref="Core.Spiel.Probe.Grafikweg"/>). Der Vergleich Vulkan/OpenGL am Mac kommt mit dem Zeichnen ueber Vulkan (G4b).
+    /// </summary>
+    public static GrafikwegWahl Grafikweg() => Core.Spiel.Probe.Grafikweg.Waehlen(
+        OperatingSystem.IsMacOS(),
+        Environment.GetEnvironmentVariable(Core.Spiel.Probe.Grafikweg.MacNotschalter) == "1",
+        Core.Spiel.Probe.Grafikweg.ZeichnenEingebaut,
+        Zeilen,
+        vergleich: null);
+
     /// <summary>Kind-Prozess: Probe messen, Ergebnis in <paramref name="datei"/> schreiben. Rueckgabe immer 0 (Ergebnis steht in der Datei).</summary>
     public static int KindLauf(string datei)
     {
