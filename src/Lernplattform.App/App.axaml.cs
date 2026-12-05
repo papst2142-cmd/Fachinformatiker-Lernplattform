@@ -48,7 +48,8 @@ public partial class App : Application
         Spiel.Vollbild.DauerhaftSetzen(Core.Spiel.Ton.VollbildWahl.Lesen(Programm.Zustand.Werte));
         // Welle Grafik G4a (A 1.49.0): Vulkan-Probe einmal je Version im Hintergrund (nur Messung, nichts zu sehen); das
         // Ergebnis steht in spiel_bilder.log. Im Start-Test misst der Start-Test selbst.
-        Core.Spiel.Probe.BildZeiten.Zusatz = () => Spiel.VulkanMessung.Zeilen;
+        // Weisung P12-679: davor auf allen Geraeten die Zeile „Grafikweg: … (Grund: …)“ (gewaehlter Weg und Grund)
+        Core.Spiel.Probe.BildZeiten.Zusatz = () => [Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];
         if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") != "1" && !Avalonia.Controls.Design.IsDesignMode)
         {
             Spiel.VulkanMessung.ImHintergrund(Core.Daten.Ablage.Datenordner(), Aktualisierung.Aktualisierung.Anzeige);
