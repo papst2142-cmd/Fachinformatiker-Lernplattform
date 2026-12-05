@@ -42,6 +42,9 @@ public static partial class StadtbauMessung
         StadtbauApp.Ordner = new Werkzeugordner(Path.GetFullPath(ordner));
         Hauptansicht.Automatisch = true;
         Hauptansicht.HandyRegelImmer = true;
+        // Lauf 1448 (selbst gefunden): seit S 0.78.0 baut das Werkzeug auf der Fassung des Spiels auf; die Erwartungen dieses
+        // Start-Tests (Fund 216 im Elektromarkt, Laterne 20, leere Stadt ohne Funde) gelten fuer Fassung 0 wie in den Unit-Tests
+        Hauptansicht.BasisFuerStartTest = Spieldaten.FruehereBasis;
         // Nachbesserung S 0.5.1 (Weisung P12-42): Testquelle fuer "Nach Updates suchen" (beim Start still, weil aktuell)
         Aktualisierung.Pruefen = () => Task.FromResult(UpdateTestErgebnis);
         StadtbauApp.NachStart = (ansicht, fenster) => Dispatcher.UIThread.Post(() => _ = AusfuehrenAsync(ansicht, fenster));

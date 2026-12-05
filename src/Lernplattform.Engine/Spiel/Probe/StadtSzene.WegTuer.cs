@@ -131,7 +131,10 @@ public sealed partial class StadtSzene
                 }
                 var richtung = Vector2.Normalize(b - a);
                 var seitlich = Vector2.Dot(richtung, aussen) <= 0.2f;
-                var schritte = Math.Max(1, (int)MathF.Ceiling(laenge / 0.01f));
+                // Lauf 1448 (Start-Test Werkzeug, Tuer am Kaufhaus vor das Schaufenster gesetzt): ein Weg mit Kehre bekam beim Runden
+                // der Ecken einen Punkt bei z = 11 Mio.; 0,01-Schritte darauf dauerten 34 s je Pruefung. Hoechstens 100 000 Schritte
+                // je Stueck (Abstand 0,01 bis 1 km Laenge, also fuer jeden echten Weg wie bisher)
+                var schritte = (int)Math.Clamp(MathF.Ceiling(laenge / 0.01f), 1, 100_000);
                 for (var k = 1; k <= schritte; k++)
                 {
                     var q = Vector2.Lerp(a, b, k / (float)schritte);

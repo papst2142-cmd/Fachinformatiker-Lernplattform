@@ -559,6 +559,12 @@ public sealed class Gelaende
         var s1 = Math.Min((int)(breite / r), (int)MathF.Ceiling(b.X2 / r));
         var z0 = Math.Max(0, (int)MathF.Floor(b.Z1 / r));
         var z1 = Math.Min((int)(tiefe / r), (int)MathF.Ceiling(b.Z2 / r));
+        // Lauf 1447/1448 (Werkzeug Windows, Absturz OverflowException): liegt der Bereich ganz ausserhalb der Karte (z. B. eine
+        // Senke jenseits des Rands), ist das Feld leer statt negativ gross; dann gibt es keine Linien
+        if (s1 < s0 || z1 < z0)
+        {
+            return linien;
+        }
         var h = new float[s1 - s0 + 1, z1 - z0 + 1];
         for (var s = s0; s <= s1; s++)
         {

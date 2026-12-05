@@ -82,4 +82,21 @@ public sealed class WerkzeugAktiveFassungTests
         Assert.StartsWith("Dieses Projekt baut auf Fassung 0 auf, das Spiel zeigt Fassung 3.", Texte.AeltereBasis(0, 3), StringComparison.Ordinal);
         Assert.Equal("Neues Projekt aus Fassung 3", Texte.NeuAusFassung(3));
     }
+    /// <summary>
+    /// Lauf 1448 (Start-Test Werkzeug, selbst gefunden): eine leere Stadt aus der Fassung des Spiels hat dieselben Teile wie eine
+    /// aus Fassung 0 und keine Funde (vorher kamen Fusswege, Gelaende, Haltestellen, Teich, Steg und Zebrastreifen von Stadt 1 mit:
+    /// 34 Funde „ausserhalb der Karte“). Gegenprobe: die Vorlage selbst hat diese Teile.
+    /// </summary>
+    [Fact]
+    public void LeereStadt_AusAktiverFassung_OhneInhaltDerStadt1_GegenprobeVorlage()
+    {
+        var ablage = Daten.NeueAblage();
+        var leer = Projekt.Neu("Leer aktuell", Aktiv.Value, ablage, leer: (16, 12));
+        var leer0 = Projekt.Neu("Leer frueher", Daten.Spiel, ablage, leer: (16, 12));
+        static List<string> Teile(Projekt p) => [.. Aussen.Stadtdaten(p.AussenStand).Select(x => x.Key).Order(StringComparer.Ordinal)];
+        Assert.Equal(Teile(leer0), Teile(leer));
+        Assert.Equal(leer0.PruefenAussen().Select(f => f.Text), leer.PruefenAussen().Select(f => f.Text));
+        Assert.DoesNotContain(leer.PruefenAussen(), f => f.Rot);
+        Assert.All(Aussen.NichtInLeererStadt, k => Assert.True(Py.Hat(Aktiv.Value.Fassung.Stadtdaten, k), k));
+    }
 }

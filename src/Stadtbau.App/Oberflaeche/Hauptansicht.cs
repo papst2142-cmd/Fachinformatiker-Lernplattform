@@ -439,7 +439,7 @@ public sealed partial class Hauptansicht : UserControl
         var uhr = Stopwatch.StartNew();
         try
         {
-            var vorrat = new Spieldatenvorrat(Lesen);
+            var vorrat = new Spieldatenvorrat(Lesen) { AktivFuerStartTest = BasisFuerStartTest };
             _daten = await Task.Run(() => vorrat.Aktiv);
             _vorrat = vorrat;
             Messwerte.Reihe("Spieldaten laden (Angabe)", uhr.Elapsed.TotalMilliseconds);
@@ -777,6 +777,9 @@ public sealed partial class Hauptansicht : UserControl
             await NeuAsync();
         }
     }
+
+    /// <summary>Nur Start-Test: Basis-Fassung von Stadt 1 statt der Fassung des Spiels (<see cref="Spieldatenvorrat.AktivFuerStartTest"/>).</summary>
+    internal static long? BasisFuerStartTest { get; set; }
 
     /// <summary>Zuletzt gezeigter Hinweis auf eine aeltere Basis (Basis, Fassung des Spiels), fuer den Start-Test.</summary>
     internal (long Basis, long Spiel)? AeltereBasisGezeigt { get; private set; }

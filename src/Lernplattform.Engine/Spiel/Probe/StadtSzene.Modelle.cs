@@ -255,7 +255,7 @@ public sealed partial class StadtSzene
                 sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
             }
         }
-        var merker = TorMerker.GetValue(grafik, _ => new());
+        var merker = TorMerker.GetValue(grafik.MerkerTraeger(liste.Select(st => st.Name)), _ => new());
         var schluessel = sb.ToString();
         if (merker.TryGetValue(schluessel, out var da))
         {

@@ -47,7 +47,12 @@ public static class Tuerfeld
                 Zahl(f);
             }
         }
-        var merker = Merker.GetValue(grafik, _ => new());
+        var namen = new List<string>(bis - von);
+        for (var i = von; i < bis; i++)
+        {
+            namen.Add(stuecke[i].Name);
+        }
+        var merker = Merker.GetValue(grafik.MerkerTraeger(namen), _ => new());
         var schluessel = sb.ToString();
         if (merker.TryGetValue(schluessel, out var da))
         {

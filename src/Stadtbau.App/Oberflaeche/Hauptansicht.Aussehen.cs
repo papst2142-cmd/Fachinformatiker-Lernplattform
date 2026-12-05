@@ -25,6 +25,9 @@ public sealed partial class Hauptansicht
     private int _aussehenWahl = -1;
     private int _aussehenNr;
     private int _aussehenStand = -1;
+
+    /// <summary>Pruefung des Stands vor dem Tausch (Zaehler der Aenderungen draussen, Funde), fuer alle Vorlagen dieses Stands.</summary>
+    private (int Stand, Task<List<StadtbauFund>> Funde)? _aussehenVorher;
     private (string? Grund, StadtbauFund? Rot, List<string> Hinweise, bool Fertig)? _aussehenErgebnis;
     private TaskCompletionSource _aussehenFertig = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -210,7 +213,21 @@ public sealed partial class Hauptansicht
         var daten = _projekt.Daten;
         var fertig = _aussehenFertig;
         var laternen = _projekt.LaternenFuerVorschau();
-        _ = Hintergrund(Task.Run(() => Bauen3D.NeuRot(Bauen3D.Pruefen(vorherStand, fassung, innen, daten), Bauen3D.Pruefen(laternen(kopie), fassung, innen, daten))))
+        // die Funde vor dem Tausch haengen nur vom Stand ab: je Stand einmal gerechnet (jede weitere Vorlage rechnet nur „nachher“)
+        if (_aussehenVorher is not { } gemerkt || gemerkt.Stand != _aussenStand || gemerkt.Funde.IsFaulted || gemerkt.Funde.IsCanceled)
+        {
+            gemerkt = (_aussenStand, Task.Run(() => Bauen3D.Pruefen(vorherStand, fassung, innen, daten)));
+            _aussehenVorher = gemerkt;
+        }
+        var vorher = gemerkt.Funde;
+        // A 1.51.0 (Lauf 1448, Start-Test 410 bis 520 ms statt rund 180): die Stadt ist mit Texturen, Laub, Fenstern und Tueren
+        // teurer geworden; beide Pruefungen (vorher, nachher) laufen darum nebeneinander statt nacheinander, „vorher“ einmal je Stand
+        // (gleiches Ergebnis)
+        _ = Hintergrund(Task.Run(async () =>
+        {
+            var nachherFunde = Bauen3D.Pruefen(laternen(kopie), fassung, innen, daten);
+            return Bauen3D.NeuRot(await vorher.ConfigureAwait(false), nachherFunde);
+        }))
             .ContinueWith(t => Dispatcher.UIThread.Post(() =>
             {
                 if (nr != _aussehenNr)

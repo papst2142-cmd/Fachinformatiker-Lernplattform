@@ -16,7 +16,13 @@ public sealed class Spieldatenvorrat(Func<string, byte[]?> lesen)
     private readonly ConcurrentDictionary<long, Lazy<Spieldaten>> _je = new();
 
     /// <summary>Die Spieldaten der Fassung, die das Spiel zeigt (aktiv.json).</summary>
-    public Spieldaten Aktiv => _aktiv ??= Fuer(AktiveFassung.AktiveNummer(lesen));
+    public Spieldaten Aktiv => _aktiv ??= Fuer(AktivFuerStartTest ?? AktiveFassung.AktiveNummer(lesen));
+
+    /// <summary>
+    /// Nur Start-Test des Werkzeugs (Lauf 1448): er baut wie die Tests des Werkzeugs auf <see cref="Spieldaten.FruehereBasis"/>
+    /// (feste Erwartungen: Fund 216 im Elektromarkt, Laterne 20); null = die Fassung des Spiels (aktiv.json).
+    /// </summary>
+    public long? AktivFuerStartTest { get; init; }
     private Spieldaten? _aktiv;
 
     /// <summary>Nummer der Fassung, die das Spiel zeigt.</summary>
