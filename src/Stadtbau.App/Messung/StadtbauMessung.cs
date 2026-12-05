@@ -565,6 +565,11 @@ public static partial class StadtbauMessung
         {
             Messwerte.Notiere("3D-Ansicht: kein OpenGL auf diesem Rechner, Hinweis gezeigt (keine Messung der Grenzen)");
         }
+        else
+        {
+            // Weisung P12-657: Renderer dieses Laufs (urteil.py: befristete Ausnahme Windows ohne Grafikkarte, Sammelliste 512)
+            Messwerte.Notiere("Werkzeug 3D-Renderer: " + a.Drei.GlRenderer + ", ohne Grafikkarte " + (a.Drei.ShaderOhneTex ? "ja" : "nein"));
+        }
         var werte = new List<double>();
         for (var i = 0; i < 3; i++)
         {

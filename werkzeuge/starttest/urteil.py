@@ -32,6 +32,12 @@ Einzelmessungen als INFO-Zeile in der Ausgabe. Layout-, Kontrast- und alle ander
 Absturz bleiben rot. Messzeit = FEHLER-Zeile mit "<n> ms ueber [Grenze] <n> ms" (Messwiederholung,
 Farbreglerregel) oder "(Grenze Median <n> ms" (Spiel Zeit je Bild).
 
+Befristete Ausnahme Windows ohne Grafikkarte (Weisung P12-657, Chat mit Nachtvollmacht Nico 04.12.2026; entfaellt mit
+Sammelliste 512): nur wenn RUNNER_OS "Windows" ist (GitHub setzt das), nur fuer die drei einmaligen Werkzeug-Messpunkte
+OHNE_GRAFIK_PUNKTE und nur wenn die Messdatei DESSELBEN Laufs die Zeile "Werkzeug 3D-Renderer: ..." mit "Microsoft Basic
+Render Driver" hat, zaehlt eine Messzeit ueber der Grenze nicht als Rot, solange Wert und alle Einzelmessungen hoechstens
+1 000 ms sind (darueber rot). Sie steht als "INFO Windows ohne Grafikkarte"-Zeile in der Ausgabe. Alles andere bleibt streng.
+
 2. Lauf am Intel-Mac (Weisung P11-38, Nico 04.11.2026): hat der 1. Lauf dort NUR solche Messzeiten (jede andere
 Zeile, z. B. Layout, Kontrast, Grenzen Dreiecke/Aufrufe, Rueckgabe 3 ohne erkannte Fehlerzeile, ist ein Fund),
 folgt kein 2. Lauf: diese Messzeiten koennen den Lauf nicht rot machen, der 2. Lauf aenderte am Urteil nichts.
@@ -65,6 +71,30 @@ HAENGER = 4
 WACHHUND = re.compile(r"STARTTEST_WACHHUND_MINUTEN: (?:\$\{\{ matrix\.os == 'macos-15-intel' && (\d+) \|\| (\d+) \}\}|(\d+))")
 ZEITLIMIT = re.compile(r"timeout-minutes: (?:\$\{\{ matrix\.os == 'macos-15-intel' && (\d+) \|\| (\d+) \}\}|(\d+))")
 MESSZEIT = re.compile(r"[0-9][0-9.,]* ms ueber (?:Grenze )?[0-9][0-9.,]* ms|\(Grenze Median [0-9][0-9.,]* ms")
+
+
+# Weisung P12-657: befristete Ausnahme Windows ohne Grafikkarte (entfaellt mit Sammelliste 512)
+OHNE_GRAFIK_PUNKTE = ("3D-Ansicht oeffnen (bis zum Bild)", "Gebaeude entwerfen oeffnen", "Innenraum 3D oeffnen (bis zum Bild)")
+OHNE_GRAFIK_RENDERER = "Microsoft Basic Render Driver"
+RENDERER_ZEILE = "Werkzeug 3D-Renderer: "
+OHNE_GRAFIK_HOECHST = 1000.0
+OHNE_GRAFIK_WERTE = re.compile(r"FEHLER: [^:]*: ([0-9][0-9.]*) ms ueber Grenze [0-9][0-9.]* ms; Einzelmessungen ([0-9][0-9., ]*) ms")
+
+
+def ohne_grafik(punkt, zeile, zeilen):
+    """Weisung P12-657: Messzeit eines der drei Werkzeug-Punkte auf Windows ohne Grafikkarte, hoechstens 1 000 ms?"""
+    if os.environ.get("RUNNER_OS", "") != "Windows" or punkt not in OHNE_GRAFIK_PUNKTE:
+        return False
+    if not any(z.strip().startswith(RENDERER_ZEILE) and OHNE_GRAFIK_RENDERER in z for z in zeilen):
+        return False
+    treffer = OHNE_GRAFIK_WERTE.search(zeile)
+    if not treffer:
+        return False
+    try:
+        werte = [float(treffer.group(1))] + [float(w) for w in treffer.group(2).replace(" ", "").split(",") if w]
+    except ValueError:
+        return False
+    return all(w <= OHNE_GRAFIK_HOECHST for w in werte)
 
 
 def zeiten_nur_info():
@@ -168,6 +198,8 @@ def lauf1(rc, datei):
     for punkt, zeile in punkte(zeilen).items():
         if zeiten_nur_info() and messzeit(zeile):
             print("  INFO Intel-Mac (Ausnahme P11-19, zaehlt nicht): " + zeile)
+        elif ohne_grafik(punkt, zeile, zeilen):
+            print("  INFO Windows ohne Grafikkarte (Ausnahme P12-657, zaehlt nicht, Grenze bis 1000 ms): " + zeile)
         else:
             print("  1. Lauf rot: " + zeile)
     ausgabe_setzen("zweiter_lauf", "ja")
@@ -180,7 +212,8 @@ def lauf2(rc, datei1, datei2):
     if grund:
         print("Start-Test ROT: " + grund)
         return 1
-    erste = punkte(lesen(datei1) or []) or {OHNE_ZEILE: OHNE_ZEILE}
+    zeilen1 = lesen(datei1) or []
+    erste = punkte(zeilen1) or {OHNE_ZEILE: OHNE_ZEILE}
     zweite = punkte(zeilen2)
     if rc == 3 and not zweite:
         zweite = {OHNE_ZEILE: OHNE_ZEILE}
@@ -192,6 +225,12 @@ def lauf2(rc, datei1, datei2):
             print("    1. Lauf: " + erste[punkt])
             print("    2. Lauf: " + zweite[punkt])
             beide.remove(punkt)
+    # Weisung P12-657: Windows ohne Grafikkarte, drei Werkzeug-Punkte bis 1 000 ms nur als Information (befristet, Sammelliste 512)
+    for punkt in [p for p in beide if ohne_grafik(p, erste[p], zeilen1) and ohne_grafik(p, zweite[p], zeilen2)]:
+        print("INFO Windows ohne Grafikkarte (Ausnahme P12-657, zaehlt nicht, Grenze bis 1000 ms): in beiden Laeufen ueber der Grenze: %s" % punkt)
+        print("    1. Lauf: " + erste[punkt])
+        print("    2. Lauf: " + zweite[punkt])
+        beide.remove(punkt)
     for punkt in erste:
         if punkt not in zweite:
             print("im 1. Lauf rot, im 2. Lauf gruen: %s, Einzelwerte: %s" % (punkt, erste[punkt]))
@@ -880,6 +919,45 @@ def selbsttest():
                 rot = 1
             else:
                 print("Selbsttest Spiel-Messpunkt Fall %d (Sammelliste 401/T4c): Rueckgabe %d wie erwartet" % (nr, ist))
+        # Weisung P12-657: Windows ohne Grafikkarte (Zeilen wie Lauf 1449), mit Gegenproben
+        renderer = "Werkzeug 3D-Renderer: ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0), ohne Grafikkarte ja"
+        mit_karte = "Werkzeug 3D-Renderer: ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0), ohne Grafikkarte nein"
+        oeffnen = "  FEHLER: 3D-Ansicht oeffnen (bis zum Bild): 573 ms ueber Grenze 400 ms; Einzelmessungen 573 ms (einmaliger Messpunkt, nicht wiederholt)"
+        entwurf = "  FEHLER: Gebaeude entwerfen oeffnen: 753 ms ueber Grenze 400 ms; Einzelmessungen 753 ms (einmaliger Messpunkt, nicht wiederholt)"
+        innen = "  FEHLER: Innenraum 3D oeffnen (bis zum Bild): 762 ms ueber Grenze 400 ms; Einzelmessungen 762 ms (einmaliger Messpunkt, nicht wiederholt)"
+        zu_lang = "  FEHLER: Innenraum 3D oeffnen (bis zum Bild): 1001 ms ueber Grenze 400 ms; Einzelmessungen 1001 ms (einmaliger Messpunkt, nicht wiederholt)"
+        anderer = "  FEHLER: Projekt anlegen (Elektromarkt): 765 ms ueber Grenze 400 ms; Einzelmessungen 765 ms (einmaliger Messpunkt, nicht wiederholt)"
+        grafik_faelle = [  # (RUNNER_OS, Zeilen beider Laeufe, erwartet)
+            ("Windows", [renderer, oeffnen, entwurf, innen], 0),
+            ("Windows", [oeffnen, entwurf, innen], 3),
+            ("Windows", [mit_karte, oeffnen], 3),
+            ("Windows", [renderer, anderer], 3),
+            ("Windows", [renderer, zu_lang], 3),
+            ("Windows", [renderer, oeffnen] + layout, 3),
+            ("Linux", [renderer, oeffnen], 3),
+            ("", [renderer, oeffnen], 3),
+        ]
+        runner_alt = os.environ.get("RUNNER_OS")
+        os.environ["LERNPLATTFORM_ZEITEN_NUR_INFO"] = ""
+        for nr, (runner, zeilen, soll) in enumerate(grafik_faelle, 1):
+            os.environ["RUNNER_OS"] = runner
+            dateien = []
+            for lauf in (1, 2):
+                pfad = os.path.join(ordner, "grafik%d_lauf%d.txt" % (nr, lauf))
+                with open(pfad, "w", encoding="utf-8") as d:
+                    d.write("\n".join(zeilen + ["URTEIL: rot (%d Funde)" % len(zeilen)]) + "\n")
+                dateien.append(pfad)
+            ist, text = still(lauf2, 3, dateien[0], dateien[1])
+            if ist != soll:
+                print(text, end="")
+                print("FEHLER: Selbsttest Windows ohne Grafikkarte Fall %d (RUNNER_OS '%s'): Rueckgabe %d statt %d" % (nr, runner, ist, soll))
+                rot = 1
+            else:
+                print("Selbsttest Windows ohne Grafikkarte Fall %d (RUNNER_OS '%s', P12-657): Rueckgabe %d wie erwartet" % (nr, runner, ist))
+        if runner_alt is None:
+            os.environ.pop("RUNNER_OS", None)
+        else:
+            os.environ["RUNNER_OS"] = runner_alt
         # Sammelliste 199: Rueckgabe 4 (Wachhund) ist in beiden Laeufen sofort rot, auch mit gueltiger Messdatei
         pfad = os.path.join(ordner, "haenger.txt")
         with open(pfad, "w", encoding="utf-8") as d:
