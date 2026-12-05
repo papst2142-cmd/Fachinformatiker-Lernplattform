@@ -11,6 +11,13 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </summary>
 public sealed partial class StadtSzene
 {
+    /// <summary>
+    /// Form eines Stuecks im Fernbild: Baeume (<see cref="Fernform.IstBaum"/>) die grobe Fernform (A 1.51.0 Baeume B), sonst
+    /// die Fernform nur fuer die Fest-Deko (<paramref name="fest"/>, seit D1) und das Original fuer alles andere.
+    /// </summary>
+    private static GrafikModell FernStueck(GrafikModell original, bool fest) =>
+        Fernform.IstBaum(original.Name) ? Fernform.BaumVon(Laubersatz.FuerFernform(Tannenersatz.FuerFernform(original)), fest) : fest ? Fernform.Von(original) : original;
+
     private Netz NetzBauenRoh(bool fern, Instanzplan? plan, Auswahl? auswahl)
     {
         var ohneStueck = plan?.Stuecke ?? Instanzplan.Leer.Stuecke;
@@ -24,11 +31,11 @@ public sealed partial class StadtSzene
         }
         if (Jahreszeit == Jahreszeit.Sommer)
         {
-            var netz = Netz.Aus(Teile.Where((t, i) => !teileHaus[i] && i < FestTeileVon && Nimmt(auswahl, i, t)));
+            var netz = Netz.Aus(Teile.Where((t, i) => !teileHaus[i] && i < FestTeileVon && Nimmt(auswahl, i, t, BodenTeile)));
             // Weisung P8-56: die Fest-Teile danach, das Licht der eigenen Laternen leuchtet nachts
             for (var i = FestTeileVon; i < Teile.Count; i++)
             {
-                if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i]))
+                if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i], BodenTeile))
                 {
                     var von = netz.AnzahlEcken;
                     netz.Hinzu(Teile[i]);
@@ -57,16 +64,16 @@ public sealed partial class StadtSzene
             // Welle A 0.66.0: das Gelaende im selben Netz (kein neuer Zeichenaufruf; aus der Ferne Raster 1,0)
             if (auswahl is null || auswahl.NurBoden)
             {
-                Gelaende?.Hinzu(netz, Breite, Tiefe, fern);
+                Gelaende?.Hinzu(netz, Breite, Tiefe, fern, !TexturenAus.Value);
             }
             netz.UnterseiteBis = Unterseiten;
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+                if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ZeichenAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
                 {
                     var von = netz.AnzahlEcken;
-                    var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
-                    netz.Hinzu(modell, Stuecke[i].Lage, i < FestStueckeVon ? null : FestLicht(modell));
+                    var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
+                    netz.Hinzu(modell, Stuecke[i].Lage, i < FestStueckeVon ? ((Tannenersatz.An && Tannenersatz.IstTanne(modell.Name)) || (Laubersatz.An && Laubersatz.IstLaub(modell.Name)) ? ModellFaerbung(modell, Stuecke[i].Lage, Faerbeart.Stadt) : null) : FestLicht(modell));
                     if (Katalogstueck.IstEffekt(modell.Name))
                     {
                         // Phase 13 Welle 4a: ein Effekt leuchtet nachts wie die Laternen
@@ -78,9 +85,10 @@ public sealed partial class StadtSzene
             foreach (var baum in GruenKlein?.Baeume ?? [])
             {
                 nb++;
-                if (!ohneBaum.Contains(nb) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
+                if (!ohneBaum.Contains(nb) && BaumZeichen(baum) is { } modell && Nimmt(auswahl, baum.Lage, modell))
                 {
-                    netz.Hinzu(modell, baum.Lage);
+                    var form0 = fern ? FernStueck(modell, false) : modell;
+                    netz.Hinzu(form0, baum.Lage, (Tannenersatz.An && Tannenersatz.IstTanne(form0.Name)) || (Laubersatz.An && Laubersatz.IstLaub(form0.Name)) ? ModellFaerbung(form0, baum.Lage, Faerbeart.Stadt) : null);
                 }
             }
             return netz;
@@ -89,7 +97,7 @@ public sealed partial class StadtSzene
         var gefaerbt = new Netz();
         for (var i = 0; i < Teile.Count; i++)
         {
-            if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i]))
+            if (!teileHaus[i] && Nimmt(auswahl, i, Teile[i], BodenTeile))
             {
                 var t = Teile[i];
                 gefaerbt.Faerbung = i < FestTeileVon
@@ -124,15 +132,15 @@ public sealed partial class StadtSzene
         RaenderHinzu(gefaerbt, auswahl);
         if (auswahl is null || auswahl.NurBoden)
         {
-            Gelaende?.Hinzu(gefaerbt, Breite, Tiefe, fern);
+            Gelaende?.Hinzu(gefaerbt, Breite, Tiefe, fern, !TexturenAus.Value);
         }
         gefaerbt.Faerbung = null;
         gefaerbt.UnterseiteBis = Unterseiten;
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
+            if (!stueckeHaus[i] && !ohneStueck.Contains(i) && !ZugAusFestnetz(i) && !ImPaket(Stuecke[i].Name) && ZeichenAn(i) is { } original && Nimmt(auswahl, Stuecke[i].Lage, original))
             {
-                var modell = fern && i >= FestStueckeVon ? Fernform.Von(original) : original;
+                var modell = fern ? FernStueck(original, i >= FestStueckeVon) : original;
                 if (Katalogstueck.IstEffekt(modell.Name))
                 {
                     // Phase 13 Welle 4a: ein Effekt behaelt seine Farbe (kein Schnee) und leuchtet nachts
@@ -148,9 +156,11 @@ public sealed partial class StadtSzene
         foreach (var baum in GruenKlein?.Baeume ?? [])
         {
             nbf++;
-            if (!ohneBaum.Contains(nbf) && Grafik?.Modell(baum.Name) is { } modell && Nimmt(auswahl, baum.Lage, modell))
+            if (!ohneBaum.Contains(nbf) && BaumZeichen(baum) is { } modell && Nimmt(auswahl, baum.Lage, modell))
             {
-                gefaerbt.Hinzu(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt));
+                // A 1.51.0 Baeume B: im Fernbild die grobe Fernform (nah der heutige Baum)
+                var form = fern ? FernStueck(modell, false) : modell;
+                gefaerbt.Hinzu(form, baum.Lage, ModellFaerbung(form, baum.Lage, Faerbeart.Stadt));
             }
         }
         return gefaerbt;
@@ -246,15 +256,18 @@ public sealed partial class StadtSzene
             if (nr < Stuecke.Count)
             {
                 var i = nr;
-                if (stueckeHaus[i] || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original || Katalogstueck.IstEffekt(original.Name)
+                if (stueckeHaus[i] || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ZeichenAn(i) is not { } original0 || Katalogstueck.IstEffekt(original0.Name)
                     || !Instanzen.Geeignet(Stuecke[i].Lage))
                 {
                     return;
                 }
                 var lage = Stuecke[i].Lage;
-                var fernModell = Fernform.Von(original);
-                var nah = Lokal(original, lage, i < FestStueckeVon ? ModellFaerbung(original, lage, Faerbeart.Stadt) : FestLicht(original), Unterseiten);
-                var fern = Lokal(fernModell, lage, i < FestStueckeVon ? ModellFaerbung(fernModell, lage, Faerbeart.Stadt) : FestLicht(fernModell), Unterseiten);
+                // A 1.51.0: Tannen der grossen Gruppen im gemeinsamen Netz ihrer Art (Schnee und Form waehlt die Grafikkarte), ebenso
+                // die Laubbaeume (P12-650: Form je Baum waehlt die Grafikkarte)
+                var original = Laubersatz.FuerSatz(Tannenersatz.FuerSatz(original0, lage));
+                var fernModell = Fernform.IstBaum(original.Name) ? Fernform.BaumVon(Laubersatz.FuerFernform(Tannenersatz.FuerFernform(original)), true) : Fernform.Von(original);
+                var nah = Lokal(original, lage, i < FestStueckeVon ? ModellFaerbung(original, lage, Faerbeart.Stadt, true) : FestLicht(original), Unterseiten);
+                var fern = Lokal(fernModell, lage, i < FestStueckeVon ? ModellFaerbung(fernModell, lage, Faerbeart.Stadt, true) : FestLicht(fernModell), Unterseiten);
                 if (nah.AnzahlEcken > 0)
                 {
                     k = new(Instanzen.Stadt, 's', i, original.Name, lage, nah, fern);
@@ -264,13 +277,14 @@ public sealed partial class StadtSzene
             {
                 var b = nr - Stuecke.Count;
                 var baum = baeume[b];
-                if (Grafik.Modell(baum.Name) is not { } modell || !Instanzen.Geeignet(baum.Lage))
+                if (BaumZeichen(baum) is not { } modell0 || !Instanzen.Geeignet(baum.Lage))
                 {
                     return;
                 }
-                var fernModell = Fernform.Von(modell);
-                var nah = Lokal(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt), Unterseiten);
-                var fern = Lokal(fernModell, baum.Lage, ModellFaerbung(fernModell, baum.Lage, Faerbeart.Stadt), Unterseiten);
+                var modell = Laubersatz.FuerSatz(Tannenersatz.FuerSatz(modell0, baum.Lage));
+                var fernModell = Fernform.IstBaum(modell.Name) ? Fernform.BaumVon(Laubersatz.FuerFernform(Tannenersatz.FuerFernform(modell)), true) : Fernform.Von(modell);
+                var nah = Lokal(modell, baum.Lage, ModellFaerbung(modell, baum.Lage, Faerbeart.Stadt, true), Unterseiten);
+                var fern = Lokal(fernModell, baum.Lage, ModellFaerbung(fernModell, baum.Lage, Faerbeart.Stadt, true), Unterseiten);
                 if (nah.AnzahlEcken > 0)
                 {
                     k = new(Instanzen.Stadt, 'b', b, modell.Name, baum.Lage, nah, fern);
@@ -334,19 +348,40 @@ public sealed partial class StadtSzene
     /// Das Netz eines Hauses (eigene Teile und CC0-Modelle). Welle D1: ohne Unterseiten am Boden; <paramref name="fern"/> =
     /// die CC0-Modelle in ihrer <see cref="Fernform"/> (Teil B), die eigenen Teile bleiben.
     /// </summary>
-    public Netz HausNetz(StadtHaus haus, bool fern = false)
+    public Netz HausNetz(StadtHaus haus, bool fern = false) => HausNetz(haus, fern, ModellAn, mitTexturen: true);
+
+    /// <summary>
+    /// Bildpruefung P12-645 (Gewerbehof Stufe 3: graue Rahmen statt Ziegel): Fassade des Hauses mit den Modellen vor dem Wegfaerben
+    /// weiterer Tueren (<see cref="WeitereVorher"/>); null, wenn am Haus keine weggefaerbt wurde.
+    /// </summary>
+    private Vector3? FassadeVorher(StadtHaus haus, bool fern, IReadOnlyList<(int Von, int Bis)> ohne)
+    {
+        if (StadtTueren.FassadeAltFuerTests || TexturenAus.Value || !WeitereVorher.Keys.Any(i => i >= haus.StueckeVon && i < haus.StueckeBis))
+        {
+            return null;
+        }
+        var vorher = HausNetz(haus, fern, i => WeitereVorher.TryGetValue(i, out var m) ? m ?? Grafik?.Modell(Stuecke[i].Name) : ModellAn(i),
+            mitTexturen: false);
+        return vorher.Fassade(TexturAlteMarkenFuerTests ? null : ohne);
+    }
+
+    private Netz HausNetz(StadtHaus haus, bool fern, Func<int, GrafikModell?> modellAn, bool mitTexturen)
     {
         var ohne = new List<(int Von, int Bis)>();
+        var sattel = new List<(int Von, int Bis)>();
         if (Jahreszeit == Jahreszeit.Sommer)
         {
             var netz = new Netz { UnterseiteBis = Unterseiten };
             for (var i = haus.TeileVon; i < haus.TeileBis; i++)
             {
+                var start = netz.AnzahlEcken;
                 TeilHinzu(netz, i);
+                SatteldachMerken(sattel, i, start, netz.AnzahlEcken);
             }
+            var eigeneBis = netz.AnzahlEcken;
             for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
             {
-                if (!ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original)
+                if (!ImPaket(Stuecke[i].Name) && modellAn(i) is { } original)
                 {
                     var modell = fern ? Fernform.Von(original) : original;
                     var von = netz.Indizes.Count;
@@ -357,7 +392,11 @@ public sealed partial class StadtSzene
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
                 }
             }
-            TexturenMarkieren(netz, haus, ohne);
+            if (!mitTexturen)
+            {
+                return netz;
+            }
+            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne));
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -365,24 +404,32 @@ public sealed partial class StadtSzene
         var gefaerbt = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Haus), UnterseiteBis = Unterseiten };
         for (var i = haus.TeileVon; i < haus.TeileBis; i++)
         {
+            var start = gefaerbt.AnzahlEcken;
             TeilHinzu(gefaerbt, i);
+            SatteldachMerken(sattel, i, start, gefaerbt.AnzahlEcken);
         }
+        var eigeneBis2 = gefaerbt.AnzahlEcken;
         gefaerbt.Faerbung = null;
         for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
         {
-            if (!ImPaket(Stuecke[i].Name) && ModellAn(i) is { } original)
+            if (!ImPaket(Stuecke[i].Name) && modellAn(i) is { } original)
             {
                 var modell = fern ? Fernform.Von(original) : original;
                 var art = Stuecke[i].Name.Contains("tree", StringComparison.Ordinal) ? Faerbeart.Stadt : Faerbeart.Haus;
                 var von = gefaerbt.Indizes.Count;
                 var ecken = gefaerbt.AnzahlEcken;
                 var flaechen = new List<Vector3>();
-                gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbung(modell, Stuecke[i].Lage, art), flaechen);
+                // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
+                gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
                 OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
             }
         }
-        TexturenMarkieren(gefaerbt, haus, ohne);
+        if (!mitTexturen)
+        {
+            return gefaerbt;
+        }
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne));
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -393,6 +440,7 @@ public sealed partial class StadtSzene
     /// </summary>
     private void RaenderHinzu(Netz netz, Auswahl? auswahl)
     {
+        BoegenHinzu(netz, auswahl);
         if (TexturenAus.Value || UferrandAus.Value)
         {
             return;
@@ -417,15 +465,80 @@ public sealed partial class StadtSzene
     /// <summary>Welle G5a: Texturwahl je Haus aus dem Werkzeug (<c>stadtdaten.texturen</c>, <see cref="Texturen.HausWahl"/>).</summary>
     public IReadOnlyDictionary<string, (int? Wand, int Ziegel)> TexturWahl { get; private init; } = new Dictionary<string, (int?, int)>();
 
-    /// <summary>Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.</summary>
-    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne)
+    /// <summary>
+    /// Welle G5a: Wand-, Dach- und Glasmarken eines Hauses (<see cref="Netz.HausMarkieren"/>), mit der Wahl aus dem Werkzeug.
+    /// A 1.51.0 (Weisungen P12-611, P12-616, P12-622): Dachart aus der Quelle (<see cref="Dachregeln"/>), Bitumen auf allen
+    /// Flachdaechern; Ziegel auf Satteldaechern nur mit Wahl im Werkzeug, fuer alle erst nach Nicos Bild-OK
+    /// (<see cref="ZiegelFuerAlle"/>).
+    /// </summary>
+    private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
+        int eigeneBis, Vector3? fassade)
     {
         if (!TexturenAus.Value)
         {
-            var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, haus.Id);
-            // A 1.50.0 (Nico 03.12.2026 20:01 MEZ, Karte „Ohne Bitumen, Daecher wie heute“): Flachdaecher ohne Bitumen, alle
-            // Daecher richtet A 1.51.0 mit der Dachliste (Weisung P12-609); schraege Daecher nur mit Wahl im Werkzeug (Ziegel)
-            netz.HausMarkieren(wand, BitumenFuerTests ? Texturen.Bitumen : -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne);
+            var (wand, ziegel) = TexturFuer(haus.Id);
+            if (DachAltFuerTests)
+            {
+                netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne, fassadeVorgabe: fassade);
+                return;
+            }
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade);
+            // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
+            // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
+            if (!FensterAlt.Value && HatEigeneFenster(haus))
+            {
+                netz.FensterBild(eigeneBis);
+            }
+        }
+    }
+
+    /// <summary>A 1.51.0 (Weisung P12-625): hat das Haus Fenster-Kaesten eines eigenen Modells (<see cref="FensterTeile"/>)?</summary>
+    public bool HatEigeneFenster(StadtHaus haus)
+    {
+        for (var i = haus.TeileVon; i < haus.TeileBis; i++)
+        {
+            if (FensterTeile.Contains(i))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Gegenprobe Fenster b: Bank und Amt mit den gelben Lichtflaechen wie bis A 1.50.0 (nur Tests, je Ablauf).</summary>
+    public static bool FensterAltFuerTests { get => FensterAlt.Value; set => FensterAlt.Value = value; }
+    private static readonly AsyncLocal<bool> FensterAlt = new();
+
+    /// <summary>
+    /// A 1.51.0: Ziegel auf allen Satteldaechern (Entwurf P12-371), von Nico freigegeben (04.12.2026 08:29 MEZ, Weisung P12-639
+    /// Punkt 2); die Wahl je Haus im Werkzeug wirkt weiter.
+    /// </summary>
+    public static bool ZiegelFuerAlle => ZiegelAn.Value || ZiegelFreigegeben;
+
+    /// <summary>Nicos Freigabe der Ziegel fuer alle Satteldaecher (Weisung P12-639 Punkt 2).</summary>
+    public const bool ZiegelFreigegeben = true;
+
+    /// <summary>Probe: Ziegel fuer alle Satteldaecher an (nur Tests und Foto-Werkzeug, je Ablauf).</summary>
+    public static bool ZiegelFuerTests { get => ZiegelAn.Value; set => ZiegelAn.Value = value; }
+    private static readonly AsyncLocal<bool> ZiegelAn = new();
+
+    /// <summary>Gegenprobe A 1.51.0: Daecher wie A 1.50.0 (kein Bitumen, Dachart nach der Neigung), nur Tests, je Ablauf.</summary>
+    public static bool DachAltFuerTests { get => DachAlt.Value; set => DachAlt.Value = value; }
+    private static readonly AsyncLocal<bool> DachAlt = new();
+
+    /// <summary>Wand und Ziegel eines Hauses: Wahl im Werkzeug, ohne Ziegelwahl mit <see cref="ZiegelFuerAlle"/> die Ziegel aller Satteldaecher.</summary>
+    internal (int Wand, int Ziegel) TexturFuer(string hausId)
+    {
+        var (wand, ziegel) = Texturen.FuerHaus(TexturWahl, hausId);
+        return (wand, ziegel < 0 && ZiegelFuerAlle ? Dachregeln.Ziegel : ziegel);
+    }
+
+    /// <summary>A 1.51.0: Eckbereich eines eigenen Satteldachs (auch Sheddach aus Satteldaechern) merken.</summary>
+    private void SatteldachMerken(List<(int Von, int Bis)> sattel, int teil, int von, int bis)
+    {
+        if (Teile[teil].Art == TeilArt.Satteldach && bis > von)
+        {
+            sattel.Add((von, bis));
         }
     }
 
@@ -437,10 +550,6 @@ public sealed partial class StadtSzene
             ohne.Add((von, bis));
         }
     }
-
-    /// <summary>Gegenprobe A 1.50.0: Flachdaecher mit Bitumen wie im Stand vor Nicos Wahl (nur Tests, je Ablauf).</summary>
-    public static bool BitumenFuerTests { get => BitumenAn.Value; set => BitumenAn.Value = value; }
-    private static readonly AsyncLocal<bool> BitumenAn = new();
 
     /// <summary>Gegenprobe Welle G5b: Marken am Haus wie vor dem Fund (auch auf Baeumen und Deko), nur Tests, je Ablauf.</summary>
     public static bool TexturAlteMarkenFuerTests { get => TexturAlteMarken.Value; set => TexturAlteMarken.Value = value; }
@@ -455,7 +564,22 @@ public sealed partial class StadtSzene
         (Farben.Park, Texturen.Schicht("acg_Grass004")),
         // Welle G5b (Uferrand b, Weisung P12-597): heller Kies am Ufer der Teiche und des Flusses
         (Farben.Ufer, Texturen.Schicht("acg_Gravel022")),
+        // A 1.51.0 Jahreszeiten (Weisungen P12-609/P12-610, wie im Entwurf P12-367): die Wiese im Fruehling und Herbst behaelt
+        // die Marke der Wiese (der Shader nimmt im Fruehling Grass008 mit Blumen, im Herbst Gras mit Laub); Wasser in allen
+        // Jahreszeiten die Marke Wasser (Wellen, im Winter Eis)
+        .. JahreszeitBoden(Jahreszeitfarben.WieseFruehling.Concat(Jahreszeitfarben.WieseHerbst), Texturen.Schicht("acg_Grass004"), [1f, 0.88f, 0.9f]),
+        .. JahreszeitBoden(Jahreszeitfarben.WasserAlle, Texturen.Wasser, [1f, 0.85f]),
     ];
+
+    /// <summary>A 1.51.0: Boden mit Schnee (Farbe ohne Schneemarke): Schnee auf der Wiese = Marke der Wiese, Eis und Wasser im Winter (traegt Schnee) = Marke Wasser.</summary>
+    public static readonly IReadOnlyList<(Vector3 Farbe, int Schicht)> BodenTexturenSchnee =
+    [
+        .. JahreszeitBoden(Jahreszeitfarben.WieseWinter, Texturen.Schicht("acg_Grass004"), [1f, 0.88f, 0.9f]),
+        .. JahreszeitBoden([Wasser.Eis, Jahreszeitfarben.WasserWinter], Texturen.Wasser, [1f, 0.85f]),
+    ];
+
+    private static IEnumerable<(Vector3, int)> JahreszeitBoden(IEnumerable<Vector3> farben, int schicht, float[] faktoren) =>
+        farben.SelectMany(c => faktoren.Select(k => (c * k, schicht)));
 
     /// <summary>Welle G5b (Uferrand b): die zwei Raender des Flusses (links und rechts aussen am Ufer, <paramref name="halb"/> von der Mitte).</summary>
     private static IEnumerable<Uferrand> FlussRaender(IReadOnlyList<Vector2> linie, float halb)
@@ -490,6 +614,10 @@ public sealed partial class StadtSzene
     /// </summary>
     private void TeilHinzu(Netz netz, int i)
     {
+        if (ZugedeckteFenster.Contains(i))
+        {
+            return;
+        }
         var von = netz.AnzahlEcken;
         var t = Teile[i];
         netz.Hinzu(t);
@@ -577,7 +705,7 @@ public sealed partial class StadtSzene
         }
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m || !Nimmt(auswahl, Stuecke[i].Lage, m))
+            if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m0 || Zeichenmodell(Stuecke[i].Name, m0, Stuecke[i].Lage) is not { } m || !Nimmt(auswahl, Stuecke[i].Lage, m))
             {
                 continue;
             }
@@ -585,7 +713,8 @@ public sealed partial class StadtSzene
             var faerbung = i < FestStueckeVon ? ModellFaerbung(m, lage, Faerbeart.Stadt) : null;
             if (fern)
             {
-                FernKaesten(netz, m, lage, faerbung);
+                var mf = Tannenersatz.FuerFernform(m);
+                FernKaesten(netz, mf, lage, i < FestStueckeVon ? ModellFaerbungHeute(mf, lage, Faerbeart.Stadt) : null);
             }
             else
             {

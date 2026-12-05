@@ -27,17 +27,21 @@ public sealed class Spieldaten
     public IReadOnlyList<string> Orte => InnenGrundriss.Orte(Fassung.Innenraeume);
 
     /// <summary>
-    /// W4b (Weisung P12-228, Plan P12-20 Abschnitt 5): das Werkzeug baut weiter auf Fassung 0 von Stadt 1 auf, auch wenn das
-    /// Spiel schon eine neuere Fassung zeigt (aktiv.json). So bleiben alle Projekte „Stadt 1 überarbeiten“ lesbar (sie merken
-    /// sich ihre Basis-Nummer); ein Wechsel der Basis kommt nur mit einer eigenen Werkzeug-Version.
+    /// Grundlage bis S 0.77.0 (W4b, Weisung P12-228): Fassung 0 von Stadt 1. Projekte darauf bleiben lesbar (sie merken sich ihre
+    /// Basis-Nummer, <see cref="Spieldatenvorrat"/>); die Tests des Werkzeugs bauen weiter darauf (feste Zaehlwerte).
     /// </summary>
-    public const long BasisFassung = 0;
+    public const long FruehereBasis = 0;
 
-    public static Spieldaten Laden(Func<string, byte[]?> lesen)
+    /// <summary>
+    /// Spieldaten ueber <paramref name="lesen"/>. S 0.78.0 (Nico 03.12.2026 19:56 MEZ, Weisung P12-612: „sie soll immer die
+    /// aktuellste Fassung zum bearbeiten drinnen haben“): ohne <paramref name="basis"/> baut das Werkzeug auf der Fassung von
+    /// Stadt 1 auf, die das Spiel zeigt (aktiv.json); mit <paramref name="basis"/> genau auf dieser Fassung (aeltere Projekte).
+    /// </summary>
+    public static Spieldaten Laden(Func<string, byte[]?> lesen, long? basis = null)
     {
         // Welle A 1.2.0 (Weisung P12-333/334): das Werkzeug liest dieselben breiten Grundrisse wie das Spiel (Werkzeug = Spiel)
         var breit = GrundrisseBreit.Lesen(lesen(GrundrisseBreit.Datei));
-        var fassung = GrundrisseBreit.Fassung(AktiveFassung.LadenNummer(lesen, BasisFassung), breit);
+        var fassung = GrundrisseBreit.Fassung(AktiveFassung.LadenNummer(lesen, basis ?? AktiveFassung.AktiveNummer(lesen)), breit);
         var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
         var daten = Py.Lesen(lesen("inhalte_csharp/spiel/geschaefte.json") ?? throw new FileNotFoundException("geschaefte.json")) as PyObjekt
             ?? throw new InvalidDataException("geschaefte.json ist kein Objekt");

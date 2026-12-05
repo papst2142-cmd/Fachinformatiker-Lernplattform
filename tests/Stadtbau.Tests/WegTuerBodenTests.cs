@@ -15,7 +15,12 @@ namespace Stadtbau.Tests;
 /// </summary>
 public class WegTuerBodenTests
 {
-    private const float UeberBodenHoechstens = 0.01f;
+    /// <summary>
+    /// Abnahmesatz P12-364 (Weg an der Tuer am Boden): bis A 1.50.0 hoechstens 0,01 bei einem Weg 0,003 ueber dem Boden. Weisung P12-627
+    /// (kein Flackern): der Weg liegt jetzt eine Schicht (0,012) ueber dem Boden, also 0,009 hoeher; die Grenze steigt um genau diese
+    /// 0,009, der Anstieg im letzten Stueck vor der Tuer darf nicht groesser werden als vorher.
+    /// </summary>
+    private const float UeberBodenHoechstens = 0.01f + (StadtSzene.Hoehe.WegTuer - 0.004f);
     private const float Boden = 0.001f;
     private const float Naehe = (StadtSzene.WegBreite / 2) + 0.01f;
 

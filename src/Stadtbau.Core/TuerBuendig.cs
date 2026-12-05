@@ -57,8 +57,10 @@ public static class TuerBuendig
     /// <c>darstellung.modell_tuer</c> ohne Versatz, z. B. das helle Rolltor der Betriebswerkstatt; Sammelliste 312).
     /// </summary>
     private static List<(string, string, Vector2, Vector2, bool)> Tueren(StadtSzene szene, IStadtSicht stadt) =>
-        [.. szene.Tueren.Where(t => !t.Modell || StadtTueren.ModellVersatz(stadt, t.Ort) == 0f).Select(t => (t, h: HausVon(szene, t))).Where(x => x.h is not null)
-            .Select(x => (x.t.Ort, Modell(szene, x.h!), x.t.Mitte - new Vector2(x.h!.Min.X, x.h.Min.Z), x.t.Aussen, x.t.Modell))];
+        // A 1.51.0 (Weisung P12-640): Nicos Punkt wie vorher (NicoMitte), auch wo das Spiel die Tuer rueckt oder auf eine Platte setzt:
+        // dieselbe Eingabe wie in der Ausgangsstadt gibt im Spiel dieselbe Tuer
+        [.. szene.Tueren.Where(t => !t.NicoModell || StadtTueren.ModellVersatz(stadt, t.Ort) == 0f).Select(t => (t, h: HausVon(szene, t))).Where(x => x.h is not null)
+            .Select(x => (x.t.Ort, Modell(szene, x.h!), x.t.NicoMitte - new Vector2(x.h!.Min.X, x.h.Min.Z), x.t.Aussen, x.t.NicoModell))];
 
     private static List<(string Ort, string Modell, Vector2 Lage, Vector2 Aussen, bool Eigene)> AusgangVon(StadtFassung basis, Spieldaten daten) =>
         Ausgang.GetValue(basis, b =>
@@ -127,13 +129,14 @@ public static class TuerBuendig
         // dasselbe Modell mit der Tuer an derselben Stelle wie in der Ausgangsstadt sieht genau so aus wie dort, auch an
         // einem anderen Ort (Aussehen tauschen) oder in einer anderen Stadt
         var ausgang = !AuchAusgangFuerTests.Value ? AusgangVon(daten.Fassung, daten).Where(a => !a.Eigene).ToList() : [];
-        foreach (var t in szene.Tueren.Where(t => !t.Modell))
+        // A 1.51.0 (Weisung P12-640): Nicos Punkt wie vorher (StadtTuer.NicoMitte), auch wenn das Spiel die Tuer verbessert
+        foreach (var t in szene.Tueren.Where(t => !t.NicoModell))
         {
             if (HausVon(szene, t) is not { } h)
             {
                 continue;
             }
-            var lage = t.Mitte - new Vector2(h.Min.X, h.Min.Z);
+            var lage = t.NicoMitte - new Vector2(h.Min.X, h.Min.Z);
             var modell = Modell(szene, h);
             if (ausgang.Any(a => a.Modell == modell && Vector2.Distance(a.Lage, lage) <= Gleich && Vector2.Distance(a.Aussen, t.Aussen) <= 0.01f))
             {
@@ -144,7 +147,7 @@ public static class TuerBuendig
             {
                 // Sammelliste 274: der Name aus der Karte (im Probestand der Pruefung heisst ein Ort der Firma wie die Firma)
                 var name = Name(stand, szene, t.Ort);
-                yield return new StadtbauFund(Texte.TuerNichtBuendig(name, gruende), Texte.TuerNichtBuendigTipp, true, t.Mitte.X, t.Mitte.Y);
+                yield return new StadtbauFund(Texte.TuerNichtBuendig(name, gruende), Texte.TuerNichtBuendigTipp, true, t.NicoMitte.X, t.NicoMitte.Y);
             }
         }
     }

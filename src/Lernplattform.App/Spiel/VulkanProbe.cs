@@ -59,13 +59,17 @@ public static unsafe class VulkanProbe
     /// <summary>Der Treiber gibt keinen Speicher (Ergebnis „nein“, keine Ausnahme der Probe).</summary>
     private sealed class KeinSpeicherException(string text) : Exception(text);
 
-    /// <summary>Die Probe; wirft nie. <paramref name="grenze"/> begrenzt die Messzeit (danach Abbruch mit den bis dahin gemessenen Stufen).</summary>
-    public static VulkanErgebnis Messen(TimeSpan? grenze = null)
+    /// <summary>
+    /// Die Probe; wirft nie. <paramref name="grenze"/> begrenzt die Messzeit (danach Abbruch mit den bis dahin gemessenen Stufen).
+    /// <paramref name="schritt"/> bekommt vor jedem Schritt dessen Namen (A 1.51.0: stuerzt der Treiber ab, nennt der Bericht den
+    /// letzten Schritt).
+    /// </summary>
+    public static VulkanErgebnis Messen(TimeSpan? grenze = null, Action<string>? schritt = null)
     {
         var zeilen = new List<string>();
         try
         {
-            using var p = new Lauf(zeilen, grenze ?? TimeSpan.FromSeconds(20));
+            using var p = new Lauf(zeilen, grenze ?? TimeSpan.FromSeconds(20)) { Schritt = schritt };
             return p.Los();
         }
         catch (KeinSpeicherException e)
@@ -144,6 +148,11 @@ public static unsafe class VulkanProbe
         private nint _geraet;
         private Zeichner? _z;
 
+        /// <summary>Meldet den Namen jedes Schritts, bevor er beginnt (null = niemand).</summary>
+        public Action<string>? Schritt { get; init; }
+
+        internal void Melde(string name) => Schritt?.Invoke(name);
+
         /// <summary>Kennung des gewuenschten Geraets (null = bestes).</summary>
         public byte[]? Uuid { get; init; }
 
@@ -180,6 +189,7 @@ public static unsafe class VulkanProbe
         {
             var uhr = Stopwatch.StartNew();
             // 1) Bibliothek
+            Melde("Bibliothek laden");
             string? geladen = null;
             foreach (var name in Bibliotheken())
             {
@@ -205,6 +215,7 @@ public static unsafe class VulkanProbe
             zeilen.Add("Bibliothek: " + geladen);
 
             // 2) Instanz (wenigstens 1.1, wie G4b es braucht)
+            Melde("Instanz anlegen");
             uint version = MachVersion(1, 0);
             var aufzaehlen = AdresseOhneInstanz("vkEnumerateInstanceVersion");
             if (aufzaehlen != 0)
@@ -232,6 +243,7 @@ public static unsafe class VulkanProbe
             }
 
             // 3) Geraete
+            Melde("Geraete abfragen");
             uint anzahl = 0;
             var geraete = (delegate* unmanaged<nint, uint*, nint*, int>)F("vkEnumeratePhysicalDevices");
             Pruefe(geraete(_instanz, &anzahl, null), "vkEnumeratePhysicalDevices");
@@ -288,6 +300,7 @@ public static unsafe class VulkanProbe
             }
 
             // 4) Erweiterungen fuer das Teilen ohne Kopie
+            Melde("Erweiterungen abfragen");
             var erweiterungen = Erweiterungen(wahl);
             string[] wichtig =
             [
@@ -297,6 +310,7 @@ public static unsafe class VulkanProbe
             zeilen.Add("Teilen ohne Kopie: " + string.Join(", ", wichtig.Select(w => w.Replace("VK_", "", StringComparison.Ordinal) + "=" + (erweiterungen.Contains(w) ? "ja" : "nein"))));
 
             // 5) Geraet mit einer Grafik-Warteschlange
+            Melde("Geraet anlegen");
             uint familien = 0;
             var familienAbfrage = (delegate* unmanaged<nint, uint*, QueueFamilyProperties*, void>)F("vkGetPhysicalDeviceQueueFamilyProperties");
             familienAbfrage(wahl, &familien, null);
@@ -339,6 +353,7 @@ public static unsafe class VulkanProbe
 
             // 6) Dreieck zeichnen, zurueck lesen, messen
             var z = _z = new Zeichner(this, wahl, (uint)familie, Export);
+            Melde("Dreieck zeichnen und zuruecklesen");
             var (rot, gruen, blau, rand) = z.Dreieck();
             var richtig = rot == 255 && gruen is >= 126 and <= 129 && blau == 0 && rand == 0;
             zeilen.Add($"Dreieck: Mitte {rot},{gruen},{blau}, Ecke {rand} -> {(richtig ? "richtig" : "FALSCH")}");
@@ -360,11 +375,13 @@ public static unsafe class VulkanProbe
                     zeilen.Add("Messung abgebrochen (Zeitgrenze " + grenze.TotalSeconds.ToString(CultureInfo.InvariantCulture) + " s)");
                     break;
                 }
+                Melde($"Messung {aufrufe} Aufrufe x {dreiecke} Dreiecke");
                 var (aufzeichnen, ganz) = z.Messen(aufrufe, dreiecke);
                 zeilen.Add($"Messung {aufrufe} Aufrufe x {dreiecke} Dreiecke: Prozessor je Bild Mitte {Ms(aufzeichnen.Mitte)} ms (95 % {Ms(aufzeichnen.P95)}), "
                     + $"je Aufruf {Ms(aufzeichnen.Mitte * 1000 / aufrufe)} us; ganzes Bild mit Grafikkarte Mitte {Ms(ganz.Mitte)} ms");
             }
             zeilen.Add("Dauer der Probe: " + Ms(uhr.Elapsed.TotalMilliseconds) + " ms");
+            Melde("Aufraeumen");
             var api11 = wahlApi >= MachVersion(1, 1);
             return new VulkanErgebnis(api11, api11 ? "Vulkan " + Version(wahlApi) + " zeichnet richtig" : "nur Vulkan " + Version(wahlApi) + " (G4b braucht 1.1)", zeilen);
         }
@@ -472,6 +489,7 @@ public static unsafe class VulkanProbe
                 }
 
                 // Bild 256 x 256 RGBA8 mit Speicher der Grafikkarte
+                l.Melde("Bild und Speicher anlegen");
                 var extern1 = stackalloc uint[6] { 1000072001, 0, 0, 0, 0, 0 };
                 *(uint*)((byte*)extern1 + 16) = export == 2 ? 0x2u : 0x1u;
                 var ici = new ImageCreateInfo
@@ -495,6 +513,7 @@ public static unsafe class VulkanProbe
                 Bild = bild;
 
                 // Render-Pass: loeschen, speichern, danach Quelle fuer die Kopie
+                l.Melde("Render-Pass anlegen");
                 var anh = new AttachmentDescription { Format = 37, Samples = 1, LoadOp = 1, StoreOp = 0, StencilLoadOp = 2, StencilStoreOp = 1, InitialLayout = 0, FinalLayout = 6 };
                 var bezug = new AttachmentReference { Attachment = 0, Layout = 2 };
                 var sub = new SubpassDescription { PipelineBindPoint = 0, ColorAttachmentCount = 1, PColorAttachments = &bezug };
@@ -510,6 +529,7 @@ public static unsafe class VulkanProbe
                 _framebuffer = fb;
 
                 // Pipeline
+                l.Melde("Shader und Pipeline anlegen");
                 var vs = Modul(VertexSpirv);
                 var fs = Modul(FragmentSpirv);
                 var pcr = new PushConstantRange { StageFlags = 0x1 | 0x10, Offset = 0, Size = 16 };
@@ -551,6 +571,7 @@ public static unsafe class VulkanProbe
                     _pipeline = pipe;
                 }
 
+                l.Melde("Puffer anlegen");
                 // Ecken: 3 fuer das grosse Dreieck, dahinter ein Netz aus 4 000 kleinen Dreiecken
                 const int netz = 4000;
                 var ecken = new float[(3 + (netz * 3)) * 2];

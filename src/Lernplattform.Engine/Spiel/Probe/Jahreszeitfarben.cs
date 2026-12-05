@@ -48,6 +48,10 @@ public static class Jahreszeitfarben
 
     public const float PflanzeAmHausBis = 0.9f;
 
+    /// <summary>Gegenprobe A 1.51.0: Daecher werden wie bis A 1.50.0 als Pflanzen umgefaerbt (nur Tests, je Ablauf).</summary>
+    public static bool DachUmfaerbenAltFuerTests { get => DachAlt.Value; set => DachAlt.Value = value; }
+    private static readonly AsyncLocal<bool> DachAlt = new();
+
     private static Vector3 F(string hex) => Netz.Farbe(hex);
 
     /// <summary>Bodenfarben der Stadt (wie <c>StadtSzene.Farben</c>).</summary>
@@ -74,6 +78,24 @@ public static class Jahreszeitfarben
         (Wasser, Wasser, F("#4A93BF"), F("#A9CBE0")),
         (Wasser * 0.85f, Wasser * 0.85f, F("#4A93BF") * 0.85f, F("#A9CBE0") * 0.85f),
     ];
+
+    /// <summary>A 1.51.0 (Texturen der Jahreszeiten): Farben der Wiese und des Parks im Fruehling.</summary>
+    public static IEnumerable<Vector3> WieseFruehling => [Bodenfarben[0].Fr, Bodenfarben[2].Fr];
+
+    /// <summary>A 1.51.0: Farben der Wiese und des Parks im Herbst.</summary>
+    public static IEnumerable<Vector3> WieseHerbst => [Bodenfarben[0].He, Bodenfarben[2].He];
+
+    /// <summary>A 1.51.0: Farben der Wiese und des Parks im Winter (ohne Schneemarke).</summary>
+    public static IEnumerable<Vector3> WieseWinter => [Bodenfarben[0].Wi, Bodenfarben[2].Wi];
+
+    /// <summary>
+    /// A 1.51.0: Farben des Wassers ausser Winter (heute, Fruehling, Herbst); Winter: <see cref="WasserWinter"/>. Im Winter friert der See zu
+    /// (Weisung P12-610), auch ohne den Schalter <c>eis</c> der Stadt-Datei: der Shader zeichnet das Wasser dann als Eis.
+    /// </summary>
+    public static IEnumerable<Vector3> WasserAlle => new[] { Bodenfarben[4].Von, Bodenfarben[4].He }.Distinct();
+
+    /// <summary>A 1.51.0: Farbe des Wassers im Winter (ohne Schneemarke; das Netz traegt sie mit Schneemarke).</summary>
+    public static Vector3 WasserWinter => Bodenfarben[4].Wi;
 
     /// <summary>Schneefarbe mit Marke, <paramref name="hell"/> = Schattierung 0..1.</summary>
     public static Vector3 Schnee(float hell) => (SchneeFarbe * hell) + new Vector3(SchneeMarke);
@@ -137,6 +159,12 @@ public static class Jahreszeitfarben
             if (j == Jahreszeit.Winter && oben > SchneeDach && hoehe > DachAb)
             {
                 return Schnee(0.93f + (0.07f * oben));
+            }
+            // A 1.51.0 (Weisungen P12-609, P12-620): Daecher aendern ihre Farbe nur durch Schnee. Nach oben gerichtete Flaechen ueber
+            // DachAb und jede Flaeche in einer Dachfarbe der Modelle (auch Traufe, Ortgang und First unter 90 % der Hoehe) bleiben
+            if (!DachAlt.Value && ((oben > 0.3f && hoehe > DachAb) || Dachregeln.IstDachfarbe(c, hoehe)))
+            {
+                return c;
             }
             // Hecken und Baeume unten am Haus, nie Daecher oder Waende
             if (hoehe >= PflanzeAmHausBis || !pflanze)

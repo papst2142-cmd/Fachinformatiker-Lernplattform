@@ -367,13 +367,18 @@ public static class Aussen
         }
     }
 
+    /// <summary>Teile der Stadtdaten mit Inhalt der Vorlage-Stadt, die eine leere Stadt nicht uebernimmt (Fassung 0 hat sie nicht).</summary>
+    internal static readonly HashSet<string> NichtInLeererStadt = ["fusswege", "gelaende", "haltestellen", "wasser", "zebrastreifen"];
+
     public static StadtFassung Leer(StadtFassung vorlage, string stadtId, double breite, double hoehe, bool frei = false)
     {
         var sd = (PyObjekt)Py.Kopie(vorlage.Stadtdaten)!;
         var rest = new PyObjekt();
         foreach (var (k, v) in sd)
         {
-            if (k.StartsWith('_'))
+            // Lauf 1448 (selbst gefunden): seit S 0.78.0 ist die Vorlage die Fassung des Spiels; deren Inhalt der Stadt
+            // (Fusswege, Gelaende, Haltestellen, Wasser, Zebrastreifen, ab Fassung 2) gehoert nicht in eine leere Stadt
+            if (k.StartsWith('_') || NichtInLeererStadt.Contains(k))
             {
                 continue;
             }

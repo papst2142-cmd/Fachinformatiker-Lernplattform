@@ -217,7 +217,7 @@ public sealed partial class StadtSzene
             [.. Teile.Skip(haus.TeileVon).Take(haus.TeileBis - haus.TeileVon)],
             [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(LichtTeile.Contains)],
             [.. Stuecke.Skip(haus.StueckeVon).Take(n)], modelle,
-            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", Texturen.FuerHaus(TexturWahl, haus.Id));
+            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", TexturFuer(haus.Id));
     }
 
     /// <summary>Welle Q2: Eingabe der Questgeber draussen (Kennung, Aussehen, Platz, Blick) fuer den Vergleich im Vorrat.</summary>
@@ -281,6 +281,16 @@ public sealed partial class StadtSzene
                 .Append(';').Append(Bits(l.Richtung)).Append(';').Append(Bits(l.Ziel)).Append('|');
         }
         var stellen = Enumerable.Range(0, Stuecke.Count).Where(i => ImPaket(Stuecke[i].Name)).ToList();
+        // A 1.51.0 (P12-644): die Wahl der Tannen haengt von den Nachbarn ab (auch ausserhalb des Pakets), darum gehoert sie zur Eingabe
+        kreuze.Append(Tannenersatz.An ? 'T' : 't');
+        foreach (var i in stellen)
+        {
+            if (Tannenersatz.An && Tannenersatz.IstTanne(Stuecke[i].Name) && TannenWahl.TryGetValue(Tannenersatz.Platz(Stuecke[i].Lage), out var w))
+            {
+                kreuze.Append(w.Art.ToString(CultureInfo.InvariantCulture)).Append(w.Mehr ? 'M' : 'm').Append(w.Schlank ? 'S' : 's');
+            }
+            kreuze.Append('|');
+        }
         return new PaketEingang(Jahreszeit, kreuze.ToString(), [.. stellen.Select(i => Stuecke[i])], [.. stellen.Select(i => i < FestStueckeVon)], laternen.ToString());
     }
 

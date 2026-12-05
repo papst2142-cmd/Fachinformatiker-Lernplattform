@@ -197,7 +197,7 @@ public class WerkzeugGleichSpielTests
         Assert.Empty(funde);
 
         // Gegenprobe: das Werkzeug ohne die breiten Grundrisse (Stand bis S 0.58.0) zeigt Buero und Wohnung anders als das Spiel
-        var alt = Spieldaten.Laden(pfad => pfad == GrundrisseBreit.Datei ? null : Daten.Lesen(pfad));
+        var alt = Spieldaten.Laden(pfad => pfad == GrundrisseBreit.Datei ? null : Daten.Lesen(pfad), Spieldaten.FruehereBasis);
         var altFunde = new List<string>();
         Vergleichen("buero 2D", Innenraum.ArbeitsGrundriss(SpielDaten.OrtBuero, 0, alt.Inhalt, alt.Fassung.Innenraeume),
             Innenraum.ArbeitsGrundriss(SpielDaten.OrtBuero, 0, spielInhalt, spielInnen), altFunde);
@@ -235,7 +235,7 @@ public class WerkzeugGleichSpielTests
             }
         }
         // die alte Fassung (ohne Werkzeug) wird im Spiel genau einmal breit: Serverfarm vorher schmaler, danach wie im Werkzeug
-        var alt = AktiveFassung.LadenNummer(Daten.Lesen, Spieldaten.BasisFassung);
+        var alt = AktiveFassung.LadenNummer(Daten.Lesen, Spieldaten.FruehereBasis);
         var farmAlt = SpielDaten.Objekt(SpielDaten.Objekt(SpielDaten.Objekt(alt.Innenraeume[Innenraum.Serverfarm])["gebaeude"])["flur"]);
         var farmNeu = SpielDaten.Objekt(SpielDaten.Objekt(SpielDaten.Objekt(D.Fassung.Innenraeume[Innenraum.Serverfarm])["gebaeude"])["flur"]);
         Assert.True(Py.F(farmNeu["h"]) > Py.F(farmAlt["h"]) + 0.5);
@@ -324,7 +324,7 @@ public class WerkzeugGleichSpielTests
         }
 
         // Gegenprobe: das Werkzeug ohne die breiten Grundrisse (Stand bis S 0.58.0) zeigt diese Raeume anders als das Spiel
-        var alt = Spieldaten.Laden(pfad => pfad == GrundrisseBreit.Datei ? null : Daten.Lesen(pfad));
+        var alt = Spieldaten.Laden(pfad => pfad == GrundrisseBreit.Datei ? null : Daten.Lesen(pfad), Spieldaten.FruehereBasis);
         var pAlt = Projekt.Neu("Spiel-Raeume alt", alt, Daten.NeueAblage(), "moebelhaus");
         foreach (var s in new[] { "spiel:zuhause:" + wohnungen[0], "spiel:buero:bitweiche", "spiel:buero:firma5", "spiel:filiale1", "spiel:serverfarm" })
         {

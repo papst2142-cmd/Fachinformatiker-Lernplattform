@@ -24,7 +24,7 @@ public sealed partial class StadtFlaeche
     private static void SzeneZeichnen(IZeichenSchicht s, BildLage l)
     {
         var sichtProj = l.SichtProj;
-        s.SzeneBeginnen(l.Hell, l.Licht, l.Auge, l.Draussen);
+        s.SzeneBeginnen(l.Hell, l.Licht, l.Auge, l.Draussen, l.JahreszeitSzene);
         s.LichtBinden(l.Lichtkarte);
         if (l.Nachladen)
         {

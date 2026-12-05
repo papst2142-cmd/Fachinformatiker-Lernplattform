@@ -102,11 +102,61 @@ public sealed class Gelaende
     /// <summary>Gemalte Hoehen je Rasterpunkt (i, j) in Feldern (nicht Hundertsteln).</summary>
     public IReadOnlyDictionary<(int I, int J), float> Gemalt => _gemalt;
 
+    /// <summary>Rand des Rechtecks einer Senke in Rasterpunkten um die tiefen Punkte (A 1.51.0, P12-624: 2).</summary>
+    public const int RandRaster = 2;
+
     public Gelaende(IReadOnlyList<Huegel> huegel, Dictionary<(int I, int J), float> gemalt)
     {
         Huegel = huegel;
         _gemalt = gemalt;
+        float x1 = float.MaxValue, z1 = float.MaxValue, x2 = float.MinValue, z2 = float.MinValue;
+        foreach (var ((i, j), h) in gemalt)
+        {
+            if (h < 0)
+            {
+                // zwei Raster Rand: der aeussere Ring liegt ganz auf 0 und deckt die Kante des Bodens (sonst sah man ueber der
+                // Boeschung die Seitenflaeche des Bodens als dunkle Linie, Chat-Fund P12-624 Punkt 2)
+                (x1, z1, x2, z2) = (MathF.Min(x1, (i - RandRaster) * Raster), MathF.Min(z1, (j - RandRaster) * Raster),
+                    MathF.Max(x2, (i + RandRaster) * Raster), MathF.Max(z2, (j + RandRaster) * Raster));
+            }
+        }
+        Senke = x1 > x2 ? null : (x1, z1, x2, z2);
     }
+
+    // ---- A 1.51.0 / S 0.78.0 (Welle G5c, Weisungen P12-597 3b, P12-606, P12-619 Punkt 3): Senken mit Wasser ----
+
+    /// <summary>Tiefste gemalte Hoehe einer Senke (1,6 = 8 m unter dem Boden).</summary>
+    public const float TiefeMax = 1.6f;
+
+    /// <summary>Wasserspiegel in Senken (eine Hoehe fuer alle Senken, 0,45 unter dem Boden): tieferes Gelaende steht unter Wasser.</summary>
+    public const float Wasserspiegel = -0.45f;
+
+    /// <summary>Rechteck um alle Senken (gemalte Hoehe unter 0) mit <see cref="RandRaster"/> Rasterpunkten Rand; null ohne Senke (dann aendert sich nichts).</summary>
+    public (float X1, float Z1, float X2, float Z2)? Senke { get; }
+
+    /// <summary>Bruecken der Szene (Mittellinie A-B, halbe Breite mit Gehweg): dort geht die Figur auf Hoehe 0 ueber das Wasser.</summary>
+    public List<(Vector2 A, Vector2 B, float Halb)> Decks { get; } = [];
+
+    /// <summary>Liegt (x, z) auf einer Bruecke?</summary>
+    public bool AufDeck(float x, float z)
+    {
+        var p = new Vector2(x, z);
+        foreach (var (a, b, halb) in Decks)
+        {
+            var d = b - a;
+            var t = d.LengthSquared() < 1e-9f ? 0f : Math.Clamp(Vector2.Dot(p - a, d) / d.LengthSquared(), 0f, 1f);
+            if (Vector2.Distance(p, a + (d * t)) <= halb)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Gemalt mit einer Senke (Hoehe unter 0)? Dann bekommt die Datei eine neue Formatnummer.</summary>
+    public static bool HatSenke(PyObjekt? stadtDaten) =>
+        stadtDaten is not null && Py.Hat(stadtDaten, Abschnitt) && stadtDaten[Abschnitt] is PyObjekt g && Py.Hat(g, "gemalt")
+        && g["gemalt"] is List<object?> punkte && punkte.Any(p => p is List<object?> { Count: 3 } q && q[2] is long h && h < 0);
 
     /// <summary>
     /// Das Gelaende einer Stadt (null ohne Abschnitt). Falsch gespeicherte Eintraege fehlen hier; die Pruefung
@@ -178,8 +228,10 @@ public sealed class Gelaende
             {
                 foreach (var p in punkte)
                 {
+                    // A 1.51.0 (G5c): auch unter 0 (Senke) bis -TiefeMax; 0 wird nie gespeichert
                     if (p is List<object?> { Count: 3 } q && q[0] is long i && q[1] is long j && q[2] is long h && i >= 0 && j >= 0
-                        && h >= 1 && h <= (long)MathF.Round(HoeheMax * 100) && i < 100000 && j < 100000 && !gemalt.ContainsKey(((int)i, (int)j)))
+                        && h != 0 && h >= -(long)MathF.Round(TiefeMax * 100) && h <= (long)MathF.Round(HoeheMax * 100) && i < 100000 && j < 100000
+                        && !gemalt.ContainsKey(((int)i, (int)j)))
                     {
                         gemalt[((int)i, (int)j)] = h / 100f;
                     }
@@ -263,7 +315,10 @@ public sealed class Gelaende
         return new Huegel(nr, (float)Py.F(d["x"]), (float)Py.F(d["y"]), r, h, laenglich, laenge, dreh);
     }
 
-    /// <summary>Hoehe des Gelaendes an (x, z): Groesstes aus Huegeln und Gemaltem, hoechstens <see cref="HoeheMax"/>.</summary>
+    /// <summary>
+    /// Hoehe des Gelaendes an (x, z): Groesstes aus Huegeln und Gemaltem, hoechstens <see cref="HoeheMax"/>. Seit A 1.51.0 (G5c)
+    /// auch unter 0, wo gemalt eine Senke ist und kein Huegel steht (bis <see cref="TiefeMax"/>).
+    /// </summary>
     public float Hoehe(float x, float z)
     {
         var p = new Vector2(x, z);
@@ -274,9 +329,10 @@ public sealed class Gelaende
         }
         if (_gemalt.Count > 0)
         {
-            h = MathF.Max(h, GemaltAn(x, z));
+            var g = GemaltAn(x, z);
+            h = Senke is null || h > 0f ? MathF.Max(h, g) : g;
         }
-        return MathF.Min(h, HoeheMax);
+        return Math.Clamp(h, -TiefeMax, HoeheMax);
     }
 
     /// <summary>Gemalte Hoehe an (x, z): linear zwischen den vier Rasterpunkten (fehlender Punkt = 0).</summary>
@@ -296,6 +352,11 @@ public sealed class Gelaende
     public float Boden(float x, float z)
     {
         var h = Hoehe(x, z);
+        if (h < 0f)
+        {
+            // Senke: auf der Bruecke die Hoehe der Strasse, sonst nie tiefer als der Wasserspiegel
+            return AufDeck(x, z) ? 0f : MathF.Max(h, Wasserspiegel) + Ueber;
+        }
         return h > 0f ? h + Ueber : 0f;
     }
 
@@ -308,6 +369,11 @@ public sealed class Gelaende
         if (FlachAlt.Value)
         {
             return true;
+        }
+        if (Senke is not null && Hoehe(x, z) < 0f)
+        {
+            // A 1.51.0 (G5c): in einer Senke (Boeschung und Wasser) waechst kein Kleingruen
+            return false;
         }
         var mitte = Boden(x, z);
         for (var k = 0; k < 8; k++)
@@ -330,8 +396,12 @@ public sealed class Gelaende
         return MathF.Sqrt((gx * gx) + (gz * gz));
     }
 
-    /// <summary>Steiler als 45 Grad: fuer die Figur gesperrt.</summary>
-    public bool ZuSteil(float x, float z) => Steigung(x, z) > SteilAb;
+    /// <summary>
+    /// Steiler als 45 Grad: fuer die Figur gesperrt. Seit A 1.51.0 (G5c) auch das Wasser einer Senke (und das Ufer bis 0,05 ueber
+    /// dem Wasserspiegel), ausser auf einer Bruecke: die Figur geht nie ins Wasser.
+    /// </summary>
+    public bool ZuSteil(float x, float z) =>
+        Senke is null ? Steigung(x, z) > SteilAb : !AufDeck(x, z) && (Steigung(x, z) > SteilAb || Hoehe(x, z) < Wasserspiegel + 0.05f);
 
     /// <summary>Normale der Flaeche an (x, z).</summary>
     public Vector3 Normale(float x, float z)
@@ -359,6 +429,12 @@ public sealed class Gelaende
         {
             (x1, z1, x2, z2) = (MathF.Min(x1, (i - 1) * Raster), MathF.Min(z1, (j - 1) * Raster), MathF.Max(x2, (i + 1) * Raster), MathF.Max(z2, (j + 1) * Raster));
         }
+        // A 1.51.0 (P12-624): das ganze Rechteck der Senke (Rand RandRaster) gehoert zum Netz, sonst blieb im aeusseren Ring ein
+        // Spalt zum Loch im Boden (Himmel und Seite des Wassers sichtbar)
+        if (Senke is { } sk)
+        {
+            (x1, z1, x2, z2) = (MathF.Min(x1, sk.X1), MathF.Min(z1, sk.Z1), MathF.Max(x2, sk.X2), MathF.Max(z2, sk.Z2));
+        }
         return x1 > x2 ? null : (x1, z1, x2, z2);
     }
 
@@ -377,8 +453,13 @@ public sealed class Gelaende
         {
             for (var z = z0; z <= z1; z++)
             {
-                if (Hoehe(s * raster, z * raster) > 0f || Hoehe((s + 1) * raster, z * raster) > 0f
-                    || Hoehe(s * raster, (z + 1) * raster) > 0f || Hoehe((s + 1) * raster, (z + 1) * raster) > 0f)
+                // A 1.51.0 (G5c): auch Senken, und das ganze Rechteck der Senken (dort hat der Boden der Stadt ein Loch)
+                if (Hoehe(s * raster, z * raster) != 0f || Hoehe((s + 1) * raster, z * raster) != 0f
+                    || Hoehe(s * raster, (z + 1) * raster) != 0f || Hoehe((s + 1) * raster, (z + 1) * raster) != 0f
+                    // P12-624: jede Zelle, die das Rechteck schneidet (fern mit Raster 1,0 liegt der Rand der Senke mitten in einer Zelle;
+                    // nur ganz innen liegende Zellen liessen dort einen Spalt von 0,5 zum Loch im Boden)
+                    || (Senke is { } sk && (s + 1) * raster > sk.X1 + 0.001f && s * raster < sk.X2 - 0.001f && (z + 1) * raster > sk.Z1 + 0.001f
+                        && z * raster < sk.Z2 - 0.001f))
                 {
                     yield return (s, z);
                 }
@@ -393,7 +474,15 @@ public sealed class Gelaende
     /// Das Netz des Gelaendes in <paramref name="netz"/> (nah Raster 0,5, fern 1,0): je Zelle zwei Dreiecke, Hoehe +
     /// <see cref="Ueber"/>, Normale aus dem Gefaelle, Faerbung des Netzes je Ecke (Winter: Schnee wie die Wiese).
     /// </summary>
-    public void Hinzu(Netz netz, float breite, float tiefe, bool fern)
+    public void Hinzu(Netz netz, float breite, float tiefe, bool fern) => Hinzu(netz, breite, tiefe, fern, false);
+
+    /// <summary>
+    /// Wie <see cref="Hinzu(Netz, float, float, bool)"/>; A 1.51.0 (G5c): mit einer Senke liegt das Wasser als Flaeche auf dem
+    /// <see cref="Wasserspiegel"/> ueber dem Rechteck der Senke (das hoehere Gelaende deckt es ausserhalb), und mit
+    /// <paramref name="kies"/> geht die Wiese an der Boeschung zum Wasser hin weich in den Kies des Ufers ueber (zweite Marke wie
+    /// der Uferrand der Teiche, Welle G5b).
+    /// </summary>
+    public void Hinzu(Netz netz, float breite, float tiefe, bool fern, bool kies)
     {
         var raster = fern ? RasterFern : Raster;
         var spalten = (int)MathF.Ceiling(breite / raster);
@@ -423,8 +512,36 @@ public sealed class Gelaende
             var d = Ecke(s + 1, z + 1);
             indizes.AddRange([a, c, b, b, c, d]);
         }
+        var alt = netz.Faerbung;
+        if (Senke is not null && kies)
+        {
+            // Boeschung: Wiese oben, Kies zum Wasser hin (ab 0,32 ueber dem Wasser, ganz Kies ab 0,08), weich im Shader gemischt;
+            // Schnee (Winter) bleibt Schnee. Jede Ecke des Gelaendes bekommt beide Marken (oben Anteil Kies 0): sonst verlaeuft
+            // Blau ueber ein Dreieck von der Farbe zur Marke und der Shader zeigt Streifen aus allen Texturen (selbst gefunden
+            // an den Bildern der Senke in Stadt 1, Test SenkeBrueckeTests)
+            var gras = Texturen.Marke(Texturen.Schicht("acg_Grass004"));
+            var kiesMarke = Texturen.Marke(Texturen.Schicht("acg_Gravel022"));
+            netz.Faerbung = (f, ny, y) =>
+            {
+                var g = alt is null ? f : alt(f, ny, y);
+                if (g.X >= 1.5f || g.Y >= 15.5f)
+                {
+                    return g;
+                }
+                var w = Math.Clamp((Wasserspiegel + 0.32f - (y - Ueber)) / 0.24f, 0f, 1f);
+                return new Vector3(g.X, g.Y + gras, kiesMarke + 0.5f + (7f * w));
+            };
+        }
         netz.HinzuGitter(punkte, normalen, Farbe, indizes);
+        netz.Faerbung = alt;
+        if (Senke is { } sk)
+        {
+            netz.Hinzu(new Teil(TeilArt.Quader, sk.X1, Wasserspiegel - 0.01f, sk.Z1, sk.X2, Wasserspiegel + Ueber, sk.Z2, WasserFarbe));
+        }
     }
+
+    /// <summary>Farbe des Wassers einer Senke (wie Teiche und Fluss).</summary>
+    public static readonly Vector3 WasserFarbe = Netz.Farbe("#4FA8D8");
 
     /// <summary>
     /// Hoehenlinien (Draufsicht des Werkzeugs) auf den Stufen <paramref name="stufe"/>, 2·stufe, … als Strecken; Raster
@@ -442,6 +559,12 @@ public sealed class Gelaende
         var s1 = Math.Min((int)(breite / r), (int)MathF.Ceiling(b.X2 / r));
         var z0 = Math.Max(0, (int)MathF.Floor(b.Z1 / r));
         var z1 = Math.Min((int)(tiefe / r), (int)MathF.Ceiling(b.Z2 / r));
+        // Lauf 1447/1448 (Werkzeug Windows, Absturz OverflowException): liegt der Bereich ganz ausserhalb der Karte (z. B. eine
+        // Senke jenseits des Rands), ist das Feld leer statt negativ gross; dann gibt es keine Linien
+        if (s1 < s0 || z1 < z0)
+        {
+            return linien;
+        }
         var h = new float[s1 - s0 + 1, z1 - z0 + 1];
         for (var s = s0; s <= s1; s++)
         {
@@ -450,7 +573,17 @@ public sealed class Gelaende
                 h[s - s0, z - z0] = Hoehe(s * r, z * r);
             }
         }
+        // A 1.51.0 (G5c): mit einer Senke auch die Linien unter 0 (ohne Senke wie bisher nur ueber 0)
+        var stufen = new List<float>();
         for (var stufeH = stufe; stufeH <= HoeheMax + 0.001f; stufeH += stufe)
+        {
+            stufen.Add(stufeH);
+        }
+        for (var stufeH = -stufe; Senke is not null && stufeH >= -TiefeMax - 0.001f; stufeH -= stufe)
+        {
+            stufen.Add(stufeH);
+        }
+        foreach (var stufeH in stufen)
         {
             for (var s = s0; s < s1; s++)
             {

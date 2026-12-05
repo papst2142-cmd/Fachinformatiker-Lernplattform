@@ -56,6 +56,20 @@ public static partial class Texturen
         new("ph_concrete_floor_worn_001", "beton", 3.0f, "Poly Haven"),
         // Weisung P12-597 (Nico 2b): heller Kies als Uferrand an Teichen und Fluss
         new("acg_Gravel022", "ufer", 1.0f, "ambientCG"),
+        // A 1.51.0 Jahreszeiten (Nico 03.12.2026, Weisungen P12-609/P12-610, Entwurf P12-367/P12-368): Wiese im Fruehling,
+        // Blumen (eigenes Bild mit Maske), Laub im Herbst (eigene Kachel aus Blaettern von ambientCG mit Maske), Schnee auf
+        // Boden und Weg, Schnee auf Daechern, Eis; dazu die Wellen des Wassers (eigene Normal-Map, werkzeuge/texturen/wellen.py)
+        new("acg_Grass008", "gras", 1.4f, "ambientCG"),
+        new("eigen_Blumen", "blumen", 3.0f, "eigenes Werk"),
+        new("eigen_Blumenm", "maske", 3.0f, "eigenes Werk"),
+        new("eigen_LaubBunt", "laub", 2.4f, "eigenes Werk aus ambientCG"),
+        new("eigen_LaubBuntm", "maske", 2.4f, "eigenes Werk aus ambientCG"),
+        new("acg_Snow001", "schnee", 2.0f, "ambientCG"),
+        new("acg_Snow002", "schnee", 2.0f, "ambientCG"),
+        new("acg_Ice002", "eis", 8.0f, "ambientCG"),
+        new("eigen_Wellen", "wasser", 4.0f, "eigenes Werk"),
+        // A 1.51.0 (Tannen nach Nicos Vorbild, P12-638 bis P12-644): Nadelkleid (eigenes Werk, werkzeuge/texturen/nadeln.py)
+        new("eigen_Nadeln", "nadel", 1.2f, "eigenes Werk"),
     ];
 
     /// <summary>
@@ -68,13 +82,84 @@ public static partial class Texturen
         ["acg_Grass004"] = new(1.8036f),
         // Uferrand b (P12-597): Kies heller (Mittelwert des Bilds rund 120 auf rund 160, wie das helle Ufer #B9A77A heute)
         ["acg_Gravel022"] = new(1.35f),
+        // A 1.51.0: Fruehlingswiese auf die Helligkeit der Wiese (wie Grass004, Entwurf P12-367)
+        ["acg_Grass008"] = new(1.546f),
     };
 
     /// <summary>Marke Glas (kein Bild, Spiegelung und Toenung im Shader).</summary>
     public const int Glas = 40;
 
+    /// <summary>
+    /// A 1.51.0 (Fenster b, Nico 03.12.2026 19:24 MEZ, Weisung P12-609 Punkt 2): Marke Fensterbild (kein Bild; Rahmen, Sprossen,
+    /// Fensterbank und Glas zeichnet der Shader aus u im Rot und v im Blau der Ecke, <see cref="Netz.FensterBild"/>).
+    /// </summary>
+    public const int Fenster = 41;
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-610: Schnee auf der ganzen Flaeche von Sattel- und Flachdaechern): Marke einer Dachflaeche ohne
+    /// Textur (Satteldach, solange die Ziegel aus sind; verschneite Dachflaechen). Ausser im Winter zeichnet der Shader die
+    /// Farbe wie bisher, im Winter Schnee (<see cref="Jahreszeitschichten.SchneeDach"/>).
+    /// </summary>
+    public const int Dach = 42;
+
+    /// <summary>
+    /// A 1.51.0 (Wasser A, Weisung P12-606 Punkt 2/3): Marke der Wasserflaeche (Teiche, Fluss). Der Shader zeichnet Wellen aus
+    /// der Normal-Map <c>eigen_Wellen</c>, Spiegelung des Himmels und Tiefe; im Winter Eis (<see cref="Jahreszeitschichten.Eis"/>).
+    /// </summary>
+    public const int Wasser = 43;
+
+    /// <summary>
+    /// A 1.51.0 (Tannen nach Nicos Vorbild, Weisungen P12-638 bis P12-644): Marke der Nadeln einer Tanne (<see cref="Tannenersatz"/>),
+    /// +2 = mehr Schnee (bis <see cref="Tanne"/> + 3 fuer den Shader reserviert). Kein Bild, der Shader legt das Nadelkleid
+    /// <c>eigen_Nadeln</c> nach der Lage in der Welt auf und faerbt nach der Jahreszeit.
+    /// </summary>
+    public const int Tanne = 44;
+
+    /// <summary>A 1.51.0: Schichten der Jahreszeiten fuer den Shader (Kennungen fest in <see cref="Alle"/>).</summary>
+    public static class Jahreszeitschichten
+    {
+        public static int WieseFruehling => Schicht("acg_Grass008");
+        public static int Blumen => Schicht("eigen_Blumen");
+        public static int BlumenMaske => Schicht("eigen_Blumenm");
+        public static int Laub => Schicht("eigen_LaubBunt");
+        public static int LaubMaske => Schicht("eigen_LaubBuntm");
+        public static int SchneeBoden => Schicht("acg_Snow001");
+        public static int SchneeDach => Schicht("acg_Snow002");
+        public static int Eis => Schicht("acg_Ice002");
+        public static int Wellen => Schicht("eigen_Wellen");
+    }
+
     /// <summary>Hoechste Schicht + 1, die der Shader als Textur nimmt (darueber Sondermarken wie Glas).</summary>
     public const int Grenze = 40;
+
+    /// <summary>
+    /// A 1.51.0 (Laubbaeume, Weisungen P12-643/P12-646): Schichten, die keine Marke einer Ecke treffen kann, sondern nur der Shader
+    /// mit ihrem Namen liest. Sie liegen in der Datei nach <see cref="Alle"/> (Schicht <see cref="Alle"/>.Count + i), darum
+    /// bleiben alle Marken einer Ecke unter <see cref="Grenze"/> (die Sondermarken Glas bis Tanne unveraendert).
+    /// </summary>
+    public static readonly IReadOnlyList<Eintrag> Zusatz =
+    [
+        // Blattwerk der Laubbaeume (Helligkeit und Normal-Map) und seine Maske (Rot Zweige, Gruen Deckung, Blau Wert je Blatt),
+        // eigenes Werk mit festem Samen (werkzeuge/texturen/laubblaetter.py)
+        new("eigen_Blattwerk", "blatt", 1.5f, "eigenes Werk"),
+        new("eigen_Blattwerkm", "maske", 1.5f, "eigenes Werk"),
+    ];
+
+    /// <summary>Alle Schichten der Datei in ihrer Reihenfolge: <see cref="Alle"/>, dann <see cref="Zusatz"/>.</summary>
+    public static IReadOnlyList<Eintrag> Gepackt { get; } = [.. Alle, .. Zusatz];
+
+    /// <summary>Schicht einer Zusatz-Textur in der Datei (-1 = unbekannt).</summary>
+    public static int ZusatzSchicht(string kennung)
+    {
+        for (var i = 0; i < Zusatz.Count; i++)
+        {
+            if (Zusatz[i].Kennung == kennung)
+            {
+                return Alle.Count + i;
+            }
+        }
+        return -1;
+    }
 
     /// <summary>
     /// Welle G5b (Weisung P12-597 Punkt 4): Modelle, die nie eine Textur bekommen, auch nicht am Haus: Baeume, Pflanzen,
@@ -195,7 +280,7 @@ public static partial class Texturen
     }
 
     /// <summary>SHA-256 der Kennungen (eine je Zeile); Packer und Programm vergleichen damit die Datei mit der Liste.</summary>
-    public static byte[] ListenPruefsumme() => SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Alle.Select(t => t.Kennung))));
+    public static byte[] ListenPruefsumme() => SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Gepackt.Select(t => t.Kennung))));
 
     /// <summary>Feste Zahl aus einem Namen (FNV-1a), damit dasselbe Haus immer dieselbe Textur bekommt.</summary>
     public static uint NamensZahl(string s)

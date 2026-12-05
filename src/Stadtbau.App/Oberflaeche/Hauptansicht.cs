@@ -46,6 +46,9 @@ public sealed partial class Hauptansicht : UserControl
 
     private readonly Werkzeugordner _ordner;
     private Spieldaten? _daten;
+
+    /// <summary>S 0.78.0 (Weisung P12-612): Spieldaten je Basis-Fassung; neue Projekte aus der Fassung des Spiels.</summary>
+    private Spieldatenvorrat? _vorrat;
     private Projekt? _projekt;
     private string? _ort;
     private bool _dunkel;
@@ -436,7 +439,9 @@ public sealed partial class Hauptansicht : UserControl
         var uhr = Stopwatch.StartNew();
         try
         {
-            _daten = await Task.Run(() => Spieldaten.Laden(Lesen));
+            var vorrat = new Spieldatenvorrat(Lesen) { AktivFuerStartTest = BasisFuerStartTest };
+            _daten = await Task.Run(() => vorrat.Aktiv);
+            _vorrat = vorrat;
             Messwerte.Reihe("Spieldaten laden (Angabe)", uhr.Elapsed.TotalMilliseconds);
             // Ansichten gleich bauen und die Pruefung einmal im Hintergrund vorwaermen: das erste Oeffnen eines
             // Innenraums bleibt so unter der Grenze von 400 ms (Start-Test, Messpunkt "Projekt anlegen")
@@ -682,6 +687,8 @@ public sealed partial class Hauptansicht : UserControl
         }
         _projekt = projekt;
         _projekt.Geaendert += ProjektGeaendert;
+        // S 0.78.0: alles, was zur Stadt gehoert, kommt aus der Basis dieses Projekts (aeltere Projekte: ihre Fassung)
+        _daten = projekt.Daten;
         // S 0.47.0 (Weisung P12-226): Einfuegen und Laternen-Vorschlag gehoeren zum vorigen Projekt
         EinfuegenEnde();
         // Sammelliste 375: die Wahl „Stadtteil einsetzen“ gehoert zum vorigen Projekt
@@ -742,9 +749,14 @@ public sealed partial class Hauptansicht : UserControl
         }
         try
         {
-            var p = Projekt.Oeffnen(datei, _daten, _ordner);
+            var daten = _vorrat?.FuerProjekt(File.ReadAllBytes(datei)) ?? _daten;
+            var p = Projekt.Oeffnen(datei, daten, _ordner);
             ProjektSetzen(p, p.Ort, innen: true);
             Melden("Projekt „" + p.Name + "“ geöffnet");
+            if (p.Leer is null && _vorrat is { } v && p.Basis.Nummer < v.AktiveNummer)
+            {
+                _ = AeltereBasisHinweisAsync(p.Basis.Nummer, v.AktiveNummer);
+            }
         }
         catch (Exception e) when (e is IOException or InvalidDataException or StadtbauFehler or UnauthorizedAccessException)
         {
@@ -752,6 +764,25 @@ public sealed partial class Hauptansicht : UserControl
             _ = Dialog.Zeigen(Texte.OeffnenTitel, "Die Datei lässt sich nicht öffnen: " + e.Message, Texte.Ok);
         }
     }
+
+    /// <summary>
+    /// S 0.78.0 (Weisung P12-612, Nico Antwort a auf Meldung P12-370 Frage 2): ein Projekt auf aelterer Basis bleibt unveraendert;
+    /// der Hinweis sagt, welche Fassung das Spiel zeigt, und bietet ein neues Projekt aus dieser Fassung an.
+    /// </summary>
+    private async Task AeltereBasisHinweisAsync(long basis, long spiel)
+    {
+        AeltereBasisGezeigt = (basis, spiel);
+        if (await Dialog.Zeigen(Texte.AeltereBasisTitel, Texte.AeltereBasis(basis, spiel), Texte.NeuAusFassung(spiel), Texte.MitProjektWeiter) == 0)
+        {
+            await NeuAsync();
+        }
+    }
+
+    /// <summary>Nur Start-Test: Basis-Fassung von Stadt 1 statt der Fassung des Spiels (<see cref="Spieldatenvorrat.AktivFuerStartTest"/>).</summary>
+    internal static long? BasisFuerStartTest { get; set; }
+
+    /// <summary>Zuletzt gezeigter Hinweis auf eine aeltere Basis (Basis, Fassung des Spiels), fuer den Start-Test.</summary>
+    internal (long Basis, long Spiel)? AeltereBasisGezeigt { get; private set; }
 
     private void ProjektGeaendert()
     {
@@ -3042,9 +3073,10 @@ public sealed partial class Hauptansicht : UserControl
         NeuKennungFeld = kennung;
         NeuPaketNameFeld = paketName;
         var ort = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = false };
-        foreach (var o in _daten.Orte)
+        var aktiv = _vorrat?.Aktiv ?? _daten;
+        foreach (var o in aktiv.Orte)
         {
-            ort.Items.Add(new ComboBoxItem { Content = _daten.OrtName(o), Tag = o });
+            ort.Items.Add(new ComboBoxItem { Content = aktiv.OrtName(o), Tag = o });
         }
         ort.SelectedIndex = 0;
         var breite = new TextBox { Text = "32", MaxLength = 5, IsEnabled = false };
@@ -3165,7 +3197,7 @@ public sealed partial class Hauptansicht : UserControl
     /// <summary>Neues Projekt anlegen und zeigen (Ort gesetzt: gleich im Innenraum, sonst Draufsicht).</summary>
     public void NeuAnlegen(string name, string? ort, (double Breite, double Hoehe)? leer = null, (string Kennung, string Name)? paket = null)
     {
-        var p = Projekt.Neu(name, _daten!, _ordner, ort, leer, paket);
+        var p = Projekt.Neu(name, _vorrat?.Aktiv ?? _daten!, _ordner, ort, leer, paket);
         ProjektSetzen(p, ort ?? p.Orte.FirstOrDefault(), innen: ort is not null);
         Melden("Projekt „" + name + "“ angelegt");
     }

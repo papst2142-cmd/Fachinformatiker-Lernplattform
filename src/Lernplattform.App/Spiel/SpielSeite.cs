@@ -134,6 +134,8 @@ public sealed partial class SpielSeite : Grid
 
     private SpielSeite(Action verlassen)
     {
+        // Welle A 1.51.0 (Weisung P12-628): die Vulkan-Probe laeuft nie bei offenem Spiel (Betreten, Hochladen, erstes Bild, Spiel)
+        VulkanMessung.SpielBetreten();
         // Welle A 0.95.0: vor dem Verlassen frei Gegangenes abschliessen (ein Ereignis), Gehtasten los
         _verlassen = () =>
         {
@@ -1386,6 +1388,7 @@ public sealed partial class SpielSeite : Grid
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        VulkanMessung.SpielVerlassen();
         if (_fokusFenster is Window fenster)
         {
             fenster.Deactivated -= FensterInaktiv;

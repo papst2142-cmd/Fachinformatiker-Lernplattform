@@ -34,6 +34,15 @@ public readonly record struct Teil(TeilArt Art, float X1, float Y1, float Z1, fl
     /// ungedrehten Rahmen des Hauses. Ohne Wert (0) ist nichts gedreht, das Netz ist bitgleich wie vorher.
     /// </summary>
     public Vector3 Dreh { get; init; }
+
+    /// <summary>
+    /// Weisung P12-648: ein Kasten aus Nicos Stadt-Datei (Teil „tor“, Fenster und Tore), der auf der Wand eines Grafik-Modells sitzt
+    /// (fuer die Pruefung in Tests; Netz und Zeichnen beachten es nicht). Als ganze Zahl gespeichert: ein bool liesse im Teil
+    /// Fuellbytes mit zufaelligem Inhalt, und Vergleiche Byte fuer Byte (Teilbau gleich Vollbau) waeren nicht mehr gleich.
+    /// </summary>
+    public bool Kasten { get => kasten != 0; init => kasten = value ? 1 : 0; }
+
+    private readonly int kasten;
 }
 
 /// <summary>
@@ -252,6 +261,10 @@ public sealed partial class Netz
         }
     }
 
+    /// <summary>Gegenprobe P12-640 Runde 4: umgeklappte Vierecke enger Wegkurven wie bis dahin (nur Tests, je Ablauf).</summary>
+    public static bool WegKurveAltFuerTests { get => WegKurveAlt.Value; set => WegKurveAlt.Value = value; }
+    private static readonly AsyncLocal<bool> WegKurveAlt = new();
+
     /// <summary>Ein Streifen: Oberseite (und bei Hoehe Seiten und Enden) entlang des Linienzugs, Ecken auf Gehrung.</summary>
     public void Hinzu(Streifen s)
     {
@@ -280,6 +293,13 @@ public sealed partial class Netz
                 var d = new Vector3(rechts[i + 1].X, hh[i + 1], rechts[i + 1].Y);
                 var nn = Vector3.Cross(c - b, a - b);
                 nn = nn.LengthSquared() > 1e-12f ? Vector3.Normalize(nn) : Vector3.UnitY;
+                // Bildpruefung P12-640 Runde 4 (Talheim, Betriebswerkstatt: heller Faecher statt Pflaster vor der Tuer): in einer engen
+                // Kurve (Radius unter der halben Breite) kreuzen sich die inneren Ecken, das Viereck klappt um und seine Normale liegt
+                // fast waagerecht; dann bekam es keine Pflaster-Marke und hellen Glanz. Der Weg steigt hoechstens wenige Grad: nach oben
+                if (MathF.Abs(nn.Y) < 0.9f && !WegKurveAlt.Value)
+                {
+                    nn = Vector3.UnitY;
+                }
                 Flaeche(a, b, c, d, s.Farbe, nn.Y < 0 ? -nn : nn);
             }
             return;

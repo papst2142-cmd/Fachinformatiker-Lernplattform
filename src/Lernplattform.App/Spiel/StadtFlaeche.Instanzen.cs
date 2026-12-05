@@ -25,6 +25,7 @@ public sealed partial class StadtFlaeche
     private int _instanzOrtSichtProj;
     private int _instanzOrtHell;
     private int _instanzOrtDurch;
+    private int[] _instanzTanneOrte = [];
     private int[] _instanzLichtOrte = [];
     private int[] _instanzDunstOrte = [];
     private IntPtr _glTeiler;
@@ -36,7 +37,7 @@ public sealed partial class StadtFlaeche
     /// <summary>Hat der Treiber Instancing (glVertexAttribDivisor und glDrawElementsInstanced, Vertex-Arrays)?</summary>
     public bool InstancingDa { get; private set; }
 
-    private const string InstanzEcke = """
+    private static readonly string InstanzEcke = LaubFormenQuelle() + """
         in vec3 aOrt;
         in vec3 aNormale;
         in vec3 aFarbe;
@@ -45,17 +46,93 @@ public sealed partial class StadtFlaeche
         in vec4 aLage2;
         in vec4 aLage3;
         uniform mat4 uSichtProj;
+        uniform float uTanneAn;
+        uniform float uTanneSaat;
+        uniform float uTanneB;
+        uniform float uTanneH;
+        uniform float uTanneFuss;
+        uniform float uLaubH;
         out vec3 vFarbe;
         out vec3 vNormale;
         out vec3 vWelt;
         void main() {
             mat4 lage = mat4(aLage0, aLage1, aLage2, aLage3);
-            vWelt = (lage * vec4(aOrt, 1.0)).xyz;
+            vec3 ort = aOrt;
+            vec3 farbe = aFarbe;
+            // A 1.51.0 (P12-642 Nachtrag, P12-644): Tannen-Satz (W-Modell) waehlt je Baum nach der Lage Schnee und Form, gleich wie
+            // Tannenersatz.LageHash (ganze Achtel, Bit 12 mehr Schnee, Bit 13 Hoehe wie heute); ein Netz fuer alle Baeume
+            if (uTanneAn > 0.5) {
+                ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
+                h = (h + uint(uTanneSaat + 0.5)) * 2654435761u;
+                float m = floor(farbe.g / 16.0);
+                if (((h >> 12u) & 1u) == 1u && m >= 45.0 && m <= 46.0) { farbe.g += 32.0; }
+                if (((h >> 13u) & 1u) == 1u) { ort = vec3(ort.x * uTanneB, uTanneFuss + (ort.y - uTanneFuss) * uTanneH, ort.z * uTanneB); }
+            }
+            // A 1.51.0 (P12-650, Nico a): Laub-Satz (ein Netz der Form L2 fuer alle Baeume der grossen Gruppe) bekommt je Baum
+            // seine Form L1-L6 aus der Lage (Bits 20-23, wie Laubersatz.Variante): Krone nach Breite, Ansatz, Oben/Unten, Ei-Form
+            // und Lappen der Form verformt, Rinde der Form, Blaetter mit Fransen (L5, L6); gleiche Dreiecke, ein Aufruf
+            if (uLaubH > 0.0) {
+                ivec2 qf = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint hf = ((uint(qf.x) * 73856093u) ^ (uint(qf.y) * 19349663u));
+                hf = (hf + 77u) * 2654435761u;
+                int lf = int(((hf >> 20u) & 15u) % 6u);
+                vec4 fa = cLaubFormA[lf];
+                vec4 fb = cLaubFormB[lf];
+                vec4 f0 = cLaubFormA[cLaubSatzform - 1];
+                vec4 g0 = cLaubFormB[cLaubSatzform - 1];
+                float yb0 = uLaubH * f0.y;
+                float ybk = uLaubH * fa.y;
+                float t = (ort.y - yb0) / (uLaubH - yb0);
+                float s = fa.x / f0.x;
+                if (t >= 0.0) {
+                    float d = 2.0 * t - 1.0;
+                    float d2 = d < 0.0 ? d * fa.w / f0.w : d * fa.z / f0.z;
+                    s *= (1.0 - fb.x * d2) / (1.0 - g0.x * d);
+                    ort.y = (ybk + uLaubH) * 0.5 + d2 * (uLaubH - ybk) * 0.5;
+                } else {
+                    ort.y = ort.y * ybk / yb0;
+                    s = mix(1.0, s, clamp(t / 0.3 + 1.0, 0.0, 1.0));
+                }
+                if (fb.y > 1.5) { s *= 1.0 + 0.14 * cos(3.0 * atan(ort.z, ort.x) - 0.4) * clamp(t * 3.0, 0.0, 1.0); }
+                ort.xz *= s;
+                float lm0 = floor(farbe.g / 16.0) - 1.0;
+                if (lm0 >= 55.5 && lm0 <= 63.5) { farbe = vec3(cLaubRindeF[lf].x, floor(farbe.g) + cLaubRindeF[lf].y, cLaubRindeF[lf].z); }
+                if (fb.z > 0.5 && lm0 >= 47.5 && lm0 <= 55.5) { farbe.g += 256.0; }
+            }
+            vWelt = (lage * vec4(ort, 1.0)).xyz;
             gl_Position = uSichtProj * vec4(vWelt, 1.0);
             vNormale = (lage * vec4(aNormale, 0.0)).xyz;
-            vFarbe = aFarbe;
+            // A 1.51.0 (P12-643/P12-646): Laubbaum im Instancing (Ton 0, keine Bluete im Netz) bekommt Ton und Bluete je Baum aus
+            // der Lage, gleich wie Laubersatz.LageHash (ganze Achtel, Saat 77): Ton Bits 16-18; Bluete Bit 24, rosa Bit 25
+            // (Blau + 4 rosa, + 8 weiss, nur Blaetter); Marken 48, 56, 64 (Blatt, Rinde, Blatt mit Fransen)
+            float lm = floor(farbe.g / 16.0) - 1.0;
+            if (lm >= 47.5 && lm <= 71.5 && mod(lm - 48.0, 8.0) < 0.5) {
+                ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));
+                uint h = ((uint(q.x) * 73856093u) ^ (uint(q.y) * 19349663u));
+                h = (h + 77u) * 2654435761u;
+                farbe.g += 16.0 * float((h >> 16u) & 7u);
+                if (lm < 55.5 || lm > 63.5) {
+                    if (((h >> 24u) & 1u) == 1u) { farbe.b += ((h >> 25u) & 1u) == 1u ? 4.0 : 8.0; }
+                }
+            }
+            vFarbe = farbe;
         }
         """;
+
+    /// <summary>
+    /// A 1.51.0 (P12-650): Formen L1-L6 der Laubbaeume als GLSL-Tabellen fuer die Verformung im Laub-Satz (aus
+    /// <see cref="Laubersatz.Verformung"/>): A = Breite, Ansatz, Oben, Unten; B = Ei, Lappen, Fransen; Rinde = Farbe.
+    /// </summary>
+    internal static string LaubFormenQuelle()
+    {
+        static string Z(float x) => x.ToString("0.0#####", System.Globalization.CultureInfo.InvariantCulture);
+        var f = Enumerable.Range(1, 6).Select(Laubersatz.Verformung).ToList();
+        return "const int cLaubSatzform = " + Laubersatz.Satzform.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";\n"
+            + "const vec4 cLaubFormA[6] = vec4[6](" + string.Join(", ", f.Select(v => $"vec4({Z(v.Breite)}, {Z(v.KroneUnten)}, {Z(v.Oben)}, {Z(v.Unten)})")) + ");\n"
+            + "const vec4 cLaubFormB[6] = vec4[6](" + string.Join(", ", f.Select(v => $"vec4({Z(v.Ei)}, {Z(v.Lappen)}, {(v.Fransen ? "1.0" : "0.0")}, 0.0)")) + ");\n"
+            + "const vec3 cLaubRindeF[6] = vec3[6](" + string.Join(", ", f.Select(v => $"vec3({Z(v.Rinde.X)}, {Z(v.Rinde.Y)}, {Z(v.Rinde.Z)})")) + ");\n";
+    }
 
     private static IntPtr GlFunktion(GlInterface gl, params string[] namen)
     {
@@ -86,6 +163,7 @@ public sealed partial class StadtFlaeche
         _instanzOrtDurch = gl.GetUniformLocationString(_instanzProgramm, "uDurch");
         _instanzLichtOrte = [.. new[] { "uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
         _instanzDunstOrte = DunstOrte(gl, _instanzProgramm);
+        _instanzTanneOrte = [.. new[] { "uTanneAn", "uTanneSaat", "uTanneB", "uTanneH", "uTanneFuss", "uLaubH" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
     }
 
     /// <summary>Saetze hochladen (alte vorher frei).</summary>
@@ -251,6 +329,15 @@ public sealed partial class StadtFlaeche
                     gl.Uniform1f(_instanzOrtDurch, 0f);
                     mitProgramm = true;
                 }
+                // A 1.51.0 (P12-642 Nachtrag, P12-644): Tannen-Satz mit Wahl je Baum (Fernform: nur Schnee, Groesse wie das Original)
+                var streck = Tannenersatz.Streckung(s.Satz.Modell);
+                gl.Uniform1f(_instanzTanneOrte[0], streck is null ? 0f : 1f);
+                gl.Uniform1f(_instanzTanneOrte[1], Tannenersatz.Saat);
+                gl.Uniform1f(_instanzTanneOrte[2], streck is { } sb && !fern ? sb.X : 1f);
+                gl.Uniform1f(_instanzTanneOrte[3], streck is { } sh && !fern ? sh.Y : 1f);
+                gl.Uniform1f(_instanzTanneOrte[4], streck?.Z ?? 0f);
+                // A 1.51.0 (P12-650): Laub-Satz mit Form je Baum (Fernform: das Original, nicht verformt)
+                gl.Uniform1f(_instanzTanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);
                 netz.Binden(gl);
                 gl.BindBuffer(GL_ARRAY_BUFFER, puffer);
                 fixed (Matrix4x4* lagen = _instanzLagen)

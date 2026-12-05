@@ -98,7 +98,7 @@ public sealed partial class StadtFlaeche
         }
         var (art, kante, schichten, stufen, mitTiefe) = (r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32() == 1);
         var liste = r.ReadBytes(32);
-        if (schichten != Texturen.Alle.Count || !liste.AsSpan().SequenceEqual(Texturen.ListenPruefsumme()))
+        if (schichten != Texturen.Gepackt.Count || !liste.AsSpan().SequenceEqual(Texturen.ListenPruefsumme()))
         {
             TexturenZeile = "Texturen: " + name + " passt nicht zur Liste im Programm, Farben wie bisher";
             return null;

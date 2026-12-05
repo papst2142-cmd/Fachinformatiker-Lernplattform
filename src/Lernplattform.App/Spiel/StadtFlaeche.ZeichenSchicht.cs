@@ -21,7 +21,7 @@ public sealed partial class StadtFlaeche
         void ZeitabfrageBeginnen();
 
         /// <summary>Programm der Szene mit Helligkeit, Licht, Dunst; nichts durchsichtig.</summary>
-        void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen);
+        void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen, StadtSzene? szene);
 
         /// <summary>Welle G5b: gebackenes Licht des Bodens binden (null = aus, innen und solange es gerechnet wird).</summary>
         void LichtBinden(Lichtkarte? karte);

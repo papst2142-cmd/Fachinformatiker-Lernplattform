@@ -50,6 +50,9 @@ public sealed partial class StadtFlaeche
         public GlNetz? Ampel;
         public double AmpelZeit;
         public bool Draussen;
+
+        /// <summary>A 1.51.0: Szene fuer Jahreszeit, Bodenkarte und Laternen im Shader, vorn gelesen (der Strang liest kein Spiel).</summary>
+        public StadtSzene? JahreszeitSzene;
         public Lichtkarte? Lichtkarte;
         public bool FernBild;
 
@@ -222,6 +225,7 @@ public sealed partial class StadtFlaeche
         l.Abstand = kam.Abstand;
         l.Draussen = !spiel.ImInnenraum;
         l.Lichtkarte = l.Draussen ? spiel.Szene.LichtFuerBild() : null;
+        l.JahreszeitSzene = spiel.Szene;
         // Welle A 1.1.0 (Weisung P12-328): Blickfeld der Ich-Sicht aus dem Regler in der Karte „Steuerung“
         kam.IchBlickfeld = Lernplattform.Core.Spiel.Blickfeldbedienung.Grad;
         var sichtProj = kam.Sicht * kam.Projektion(l.Breite, l.Hoehe);

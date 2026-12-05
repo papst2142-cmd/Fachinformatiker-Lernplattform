@@ -263,7 +263,7 @@ public sealed partial class StadtSzene
             Array.Fill(stueckeHaus, true, h.StueckeVon, h.StueckeBis - h.StueckeVon);
         }
         Trenner('T');
-        for (var i = 2; i < Teile.Count; i++)
+        for (var i = BodenTeile; i < Teile.Count; i++)
         {
             if (teileHaus[i])
             {
@@ -273,7 +273,7 @@ public sealed partial class StadtSzene
             var vorFest = i < FestTeileVon;
             var (minX, maxX, minZ, maxZ) = Rahmen(t);
             var nr = i;
-            Verteilen(minX, maxX, minZ, maxZ, 0.01f, au => Nimmt(au, nr, t), x =>
+            Verteilen(minX, maxX, minZ, maxZ, 0.01f, au => Nimmt(au, nr, t, BodenTeile), x =>
             {
                 x.Wahr(vorFest);
                 x.Roh(t);
@@ -311,11 +311,26 @@ public sealed partial class StadtSzene
                 x.Punkte(flaeche.Punkte);
             });
         }
+        // A 1.51.0 (G5c): Boegen der Bruecken (nur mit Senke, sonst bleibt der Abdruck wie vorher)
+        if (Boegen.Count > 0)
+        {
+            Trenner('W');
+            foreach (var v in Boegen)
+            {
+                var punkte = (IReadOnlyList<Vector2>)[v.Mitte, v.Mitte + new Vector2(0.01f, 0), v.Mitte + new Vector2(0, 0.01f)];
+                var (minX, maxX, minZ, maxZ) = RahmenPunkte(punkte);
+                Verteilen(minX, maxX, minZ, maxZ, 0.5f, au => Nimmt(au, new Bodenflaeche(punkte, 0f, BrueckeBeton)), x =>
+                {
+                    x.Punkte([new(v.A.X, v.A.Y), new(v.A.Z, v.B.X), new(v.B.Y, v.B.Z), new(v.C.X, v.C.Y), new(v.C.Z, v.D.X), new(v.D.Y, v.D.Z)]);
+                    x.Punkte([new(v.NA.X, v.NA.Y), new(v.NA.Z, v.NC.X), new(v.NC.Y, v.NC.Z)]);
+                });
+            }
+        }
         Trenner('M');
         var ohneStueck = plan?.Stuecke ?? Instanzplan.Leer.Stuecke;
         for (var i = 0; i < Stuecke.Count; i++)
         {
-            if (stueckeHaus[i] || ohneStueck.Contains(i) || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ModellAn(i) is not { } original)
+            if (stueckeHaus[i] || ohneStueck.Contains(i) || ZugAusFestnetz(i) || ImPaket(Stuecke[i].Name) || ZeichenAn(i) is not { } original)
             {
                 continue;
             }
@@ -334,7 +349,7 @@ public sealed partial class StadtSzene
         foreach (var baum in GruenKlein?.Baeume ?? [])
         {
             nb++;
-            if (ohneBaum.Contains(nb) || Grafik?.Modell(baum.Name) is not { } modell)
+            if (ohneBaum.Contains(nb) || BaumZeichen(baum) is not { } modell)
             {
                 continue;
             }
@@ -353,7 +368,7 @@ public sealed partial class StadtSzene
             foreach (var t in g.Teile)
             {
                 var (minX, maxX, minZ, maxZ) = Rahmen(t);
-                Verteilen(minX, maxX, minZ, maxZ, 0.01f, au => Nimmt(au, 2, t), x => x.Roh(t));
+                Verteilen(minX, maxX, minZ, maxZ, 0.01f, au => Nimmt(au, BodenTeile, t, BodenTeile), x => x.Roh(t));
             }
             Trenner('g');
             var ohne = plan?.Gruen ?? Instanzplan.Leer.Gruen;
@@ -401,7 +416,7 @@ public sealed partial class StadtSzene
         {
             for (var i = 0; i < Stuecke.Count; i++)
             {
-                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m)
+                if (!ImPaket(Stuecke[i].Name) || Grafik.Modell(Tannenmodelle.Zeichnen(TanneIn(Stuecke[i].Name, Jahreszeit))) is not { } m0 || Zeichenmodell(Stuecke[i].Name, m0, Stuecke[i].Lage) is not { } m)
                 {
                     continue;
                 }

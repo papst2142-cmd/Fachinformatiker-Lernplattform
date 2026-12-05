@@ -157,7 +157,8 @@ public class SpielGrafikTests
             .Concat(Verkehr.Strecken.Select(s => s.Modell)).Concat(Gruen.Modelle)
             // seit Phase 8 W11 die Laternen, Tannen (im Herbst gefaerbt) und Kuerbisse aus dem Graveyard Kit und die Gestalten der Festzeiten
             .Concat(Nachtlicht.Skizze.Select((l, i) => Nachtlicht.Modell(new Nachtlicht.Laterne(i + 1, default, l.Doppelt, default, default))))
-            .Concat(new[] { "gy-pine", "gy-pine-crooked" }.SelectMany(t => new[] { t, StadtSzene.TanneIn(t, Jahreszeit.Herbst) }))
+            // (seit A 1.51.0 zeichnet das Spiel eigene Tannen, die Herbst-Tannen bleiben angehaengt und nur fuer die Gegenprobe, P12-644)
+            .Concat(new[] { "gy-pine", "gy-pine-crooked" }.SelectMany(t => new[] { t, t.Replace("gy-pine", "gy-pine-fall", StringComparison.Ordinal) }))
             .Concat(FestDeko.Modelle(FestDekoTests.Daten.Value).Select(FestDeko.Kuerbis))
             // seit Phase 9 W1 (Weisung P9-3) das Sitzbild der Figur (Personen am Schreibtisch)
             .Append(Figur.BildName(Figur.Sitzen, 0))

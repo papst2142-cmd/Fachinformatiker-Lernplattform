@@ -149,7 +149,7 @@ public sealed partial class Hauptansicht
         {
             var stadt = Lernplattform.Core.Stadtbau.StadtFassung.Lesen(daten).StadtId;
             var name = Projekt.NameAusStadtDatei(dateiname, stadt, _ordner);
-            var p = Projekt.AusStadtDatei(daten, _daten, _ordner, name);
+            var p = Projekt.AusStadtDatei(daten, _vorrat?.FuerStadtDatei(daten) ?? _daten, _ordner, name);
             ProjektSetzen(p, p.Orte.FirstOrDefault(), innen: false);
             Melden(Texte.StadtDateiGeoeffnet(name));
             return true;

@@ -81,8 +81,47 @@ public sealed partial class StadtSzene
     /// <summary>Phase 8 W7: Kleingruen (Buesche, Graeser, Steine, Beete; eigenes Netz), null ohne Grafik.</summary>
     public Gruen.Ergebnis? GruenKlein { get; private init; }
 
+    /// <summary>A 1.51.0: feste Wahl jeder Tanne nach ihrem Platz (<see cref="Tannenersatz.Verteilen"/>).</summary>
+    public IReadOnlyDictionary<System.Numerics.Vector2, Tannenersatz.Wahl> TannenWahl { get; private init; } = new Dictionary<System.Numerics.Vector2, Tannenersatz.Wahl>();
+
+    /// <summary>A 1.51.0 (P12-646): feste Form jedes Laubbaums nach seinem Platz (<see cref="Laubersatz.Verteilen"/>).</summary>
+    public IReadOnlyDictionary<System.Numerics.Vector2, int> LaubWahl { get; private init; } = new Dictionary<System.Numerics.Vector2, int>();
+
+    /// <summary>
+    /// A 1.51.0 (Weisungen P12-638 bis P12-644): Modell, das fuer das Stueck <paramref name="name"/> an <paramref name="lage"/>
+    /// gezeichnet wird. Tannen: der Ersatz nach ihrer festen Wahl, gebaut aus dem heute gezeichneten Modell (gleiche Grenzen,
+    /// hoechstens so viele Dreiecke); alles andere bleibt <paramref name="heute"/>. Nur zum Zeichnen: Pruefungen, Laternen, Licht
+    /// und Tueren sehen weiter die heutigen Modelle.
+    /// </summary>
+    public GrafikModell? ZeichenAn(int i) => ModellAn(i) is { } m ? Zeichenmodell(Stuecke[i].Name, m, Stuecke[i].Lage) : null;
+
+    /// <summary>Wie <see cref="Zeichenmodell"/> fuer einen Baum des Gruens.</summary>
+    public GrafikModell? BaumZeichen(ModellStueck baum) => Grafik?.Modell(baum.Name) is { } m ? Zeichenmodell(baum.Name, m, baum.Lage) : null;
+
+    /// <summary>Wie <see cref="Zeichenmodell"/> fuer das Stueck Nummer <paramref name="i"/> (null ohne Modell).</summary>
+    public GrafikModell Zeichenmodell(string name, GrafikModell heute, System.Numerics.Matrix4x4 lage) =>
+        Tannenersatz.An && Tannenersatz.IstTanne(name) && TannenWahl.TryGetValue(Tannenersatz.Platz(lage), out var w)
+        && Grafik?.Modell(Tannenmodelle.Zeichnen(Tannenersatz.Grundname(name))) is { } original
+            ? Tannenersatz.Ersatz(original, w.Art, w.Mehr, w.Schlank, false)
+            // A 1.51.0 (Weisungen P12-643/P12-646): Laubbaeume, Form fest aus der Lage (alle sechs gemischt)
+            : Laubersatz.An && Laubersatz.IstLaub(name) ? Laubersatz.Ersatz(heute, LaubWahl.TryGetValue(Tannenersatz.Platz(lage), out var lf) ? lf : Laubersatz.Variante(lage.M41, lage.M43))
+            : heute;
+
     /// <summary>Phase 8 W10 (Nico 3b): Nummern der eigenen Fenster in <see cref="Teile"/>, die nachts leuchten.</summary>
     public IReadOnlySet<int> LichtTeile { get; private init; } = new HashSet<int>();
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-625): alle Fenster-Kaesten der eigenen Modelle (Bloecke mit Fensterraster), hell oder dunkel, ohne die an
+    /// einer Tuer in Wandfarbe. Ein Haus mit solchen Kaesten bekommt das Fensterbild (<see cref="Netz.FensterBild"/>).
+    /// </summary>
+    public IReadOnlySet<int> FensterTeile { get; private init; } = new HashSet<int>();
+
+    /// <summary>
+    /// A 1.51.0 (Chat-Fund P12-624 Punkt 7): Fenster-Kaesten, die eine Tuer zudeckt (in Wandfarbe). Sie bleiben in
+    /// <see cref="Teile"/> (Lage unveraendert), werden aber nicht gezeichnet: ihr Kasten stand vor der Wand und zeigte seine Oberkante
+    /// als hellen Strich (im Winter mit Schnee). Leer mit <c>FensterAltFuerTests</c> (Gegenprobe, Zeichnen wie bis A 1.50.0).
+    /// </summary>
+    public IReadOnlySet<int> ZugedeckteFenster { get; private init; } = new HashSet<int>();
 
     /// <summary>Phase 8 W11 (Nico P8-45): die 21 Strassenlaternen nach Nicos Skizze (<see cref="Nachtlicht.Plaetze"/>), einmal je Szene.</summary>
     public IReadOnlyList<Nachtlicht.Laterne> Laternen => _laternen ??= Nachtlicht.Plaetze(this);
@@ -103,6 +142,12 @@ public sealed partial class StadtSzene
 
     /// <summary>P8-28: Stuecke, deren Fenster an einer Tuer die Wandfarbe bekommen haben (Nummer in <see cref="Stuecke"/>).</summary>
     public IReadOnlyDictionary<int, GrafikModell> Umgefaerbt { get; private init; } = new Dictionary<int, GrafikModell>();
+
+    /// <summary>
+    /// Bildpruefung P12-645: Modelle der Stuecke vor dem Wegfaerben weiterer Tueren (<see cref="StadtTueren.WeitereTuerenWeg"/>; null =
+    /// das Modell der Bibliothek); die Wandtextur dieser Haeuser richtet sich nach der Fassade von vorher.
+    /// </summary>
+    public IReadOnlyDictionary<int, GrafikModell?> WeitereVorher { get; private init; } = new Dictionary<int, GrafikModell?>();
 
     /// <summary>
     /// Sammelliste 264: Haeuser mit Eintrag in <c>stadtdaten.farben</c> (Kennung = Ort oder Modellname eines Gebaeudes ohne
@@ -194,7 +239,7 @@ public sealed partial class StadtSzene
         var netz = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Klein) };
         foreach (var t in g.Teile)
         {
-            if (auswahl is null || Nimmt(auswahl, 2, t))
+            if (auswahl is null || Nimmt(auswahl, BodenTeile, t, BodenTeile))
             {
                 netz.Hinzu(t);
             }
@@ -218,9 +263,10 @@ public sealed partial class StadtSzene
         ((((int)MathF.Round((x * 5) + (z * 11)) % 3) + 3) % 3) != 0 ? null
         : ((int)MathF.Round((x * 3) + (z * 7)) & 1) == 1 ? "gy-pine-crooked" : "gy-pine";
 
-    /// <summary>Phase 8 W11: Name der Tanne in der Jahreszeit (im Herbst das orange Modell).</summary>
+    /// <summary>Phase 8 W11: Name der Tanne in der Jahreszeit (im Herbst das orange Modell; seit A 1.51.0 nur in der Gegenprobe
+    /// <see cref="Tannenersatz.AusFuerTests"/>: die eigenen Tannen bleiben im Herbst gruen, Weisung P12-644).</summary>
     public static string TanneIn(string name, Jahreszeit j) =>
-        j == Jahreszeit.Herbst && name.StartsWith("gy-pine", StringComparison.Ordinal) ? name.Replace("gy-pine", "gy-pine-fall", StringComparison.Ordinal) : name;
+        !Tannenersatz.An && j == Jahreszeit.Herbst && name.StartsWith("gy-pine", StringComparison.Ordinal) ? name.Replace("gy-pine", "gy-pine-fall", StringComparison.Ordinal) : name;
 
     private static void Baum(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, BaumPlaner planer, float x, float z, float r)
     {

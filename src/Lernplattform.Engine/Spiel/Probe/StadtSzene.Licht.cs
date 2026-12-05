@@ -48,4 +48,10 @@ public sealed partial class StadtSzene
         var t = LichtRechnen();
         return t.IsCompletedSuccessfully ? t.Result : null;
     }
+
+    /// <summary>
+    /// A 1.51.0: Bodenkarte dieser Szene (Laub im Herbst, Tiefe des Wassers), aus dem Bodennetz mit Marken. Dauert je nach Stadt
+    /// einige Zehntelsekunden; die Darstellung rechnet sie im Hintergrund und zeichnet bis dahin ohne.
+    /// </summary>
+    public Bodenkarte? BodenkarteRechnen() => Bodenkarte.Rechnen(this, NetzBauen(false, Instanzplan.Leer), Jahreszeit == Jahreszeit.Herbst);
 }

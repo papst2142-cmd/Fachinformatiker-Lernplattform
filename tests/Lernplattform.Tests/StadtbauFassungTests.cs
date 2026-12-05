@@ -170,19 +170,22 @@ public sealed class StadtbauFassungTests
     /// Fassung 0 bleibt daneben liegen. Im Ordner liegen nur aktiv.json und Fassungen.
     /// </summary>
     [Fact]
-    public void AktivNenntFassung3_Fassung0Bis2BleibenDaneben()
+    public void AktivNenntFassung5_Fassung0Bis4BleibenDaneben()
     {
         // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
-        // gilt Fassung 3 (Fassung 2 plus Licht); Fassung 0, 1 und 2 bleiben unveraendert liegen
+        // gilt Fassung 3 (Fassung 2 plus Licht), seit A 1.51.0 (Weisung P12-640, Nr. 37) Fassung 4 (Licht mit den neuen Tueren),
+        // seit Weisung P12-648 (Nr. 38) Fassung 5 (Licht mit den Kaesten auf der Wand); Fassung 0 bis 4 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
-        Assert.Equal(3, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
-        Assert.Equal(3, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(5, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
+        Assert.Equal(5, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(4, AktiveFassung.LadenNummer(Lesen, 4).Nummer);
+        Assert.Equal(3, AktiveFassung.LadenNummer(Lesen, 3).Nummer);
         Assert.Equal(0, Fassung0.Value.Nummer);
         Assert.Equal(1, AktiveFassung.LadenNummer(Lesen, 1).Nummer);
         Assert.Equal(2, AktiveFassung.LadenNummer(Lesen, 2).Nummer);
         Assert.Equal(["_hinweis", AktiveFassung.FormatFeld, "stadt1"], aktiv.Select(p => p.Key));   // Format seit A 0.62.1 (Sollwert-Aenderung Nr. 15)
         var dateien = Directory.GetFiles(Ordner).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt"], dateien);
+        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt", "stadt1_fassung4.fistadt", "stadt1_fassung5.fistadt"], dateien);
     }
 
     /// <summary>Gelesen und wieder geschrieben ist die Datei bytegleich (kein Wert aendert beim Lesen seine Art oder Stelle).</summary>
@@ -239,18 +242,38 @@ public sealed class StadtbauFassungTests
         StadtSzene.TexturenAusFuerTests = true;
         // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
         StadtSzene.WegHochAltFuerTests = true;
+        // A 1.51.0 (P12-627): Wege mit Versatz und am Steg wie bisher (eigene Proben in WegeTuerenTests)
+        StadtTuerweg.VersatzAltFuerTests = true;
+        Fusswege.GezeichnetAltFuerTests = true;
+        // A 1.51.0 (P12-624 Punkt 7): zugedeckte Fenster gezeichnet wie bisher (Probe in FensterBTests)
+        StadtSzene.FensterAltFuerTests = true;
         // A 1.50.0 (Sollwert-Aenderung Nr. 36): die alten Tannen; was die reparierten aendern (nur das Paket-Netz, je Tanne
         // 334 Dreiecke weniger), prueft TannenReparaturTests.Szene_ZeichnetDieReparierteTanne_InJederJahreszeit
         Tannenmodelle.AltFuerTests = true;
+        // A 1.51.0 (P12-640): Tueren ohne Tuerfeld, Wege an den Tueren wie bisher (eigene Proben in TuerenNicoStadtTests)
+        Tuerfeld.AltFuerTests = true;
+        // A 1.51.0 (P12-644): die heutigen Tannen (eigene Proben in TannenersatzTests)
+        Tannenersatz.AusFuerTests = true;
+        // A 1.51.0 (P12-646): die heutigen Laubbaeume (eigene Proben in LaubersatzTests)
+        Laubersatz.AusFuerTests = true;
+        // A 1.51.0 (P12-648): Kaesten an der Kante des Hauskastens (eigene Probe in TuerenNicoStadtTests)
+        StadtSzene.TorAltFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
         }
         finally
         {
+            StadtSzene.TorAltFuerTests = false;
+            Laubersatz.AusFuerTests = false;
+            Tannenersatz.AusFuerTests = false;
+            Tuerfeld.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.TexturenAusFuerTests = false;
             StadtSzene.WegHochAltFuerTests = false;
+            StadtTuerweg.VersatzAltFuerTests = false;
+            Fusswege.GezeichnetAltFuerTests = false;
+            StadtSzene.FensterAltFuerTests = false;
             Tannenmodelle.AltFuerTests = false;
         }
     }
@@ -301,6 +324,8 @@ public sealed class StadtbauFassungTests
     [Fact]
     public void SzeneMitTexturen_NurMarkenAufDemGruenanteil()
     {
+        // A 1.51.0: Fenster b gibt es nur mit Texturen (ohne bleiben die Lichtflaechen); hier gilt der Stand A 1.50.0
+        using var stand = new StandA150();
         foreach (var fern in new[] { false, true })
         {
             // Welle G5b: ohne die Uferraender (neue Ecken mit zweiter Marke, eigener Test UferrandNurImNetzDerStadt)
@@ -378,6 +403,8 @@ public sealed class StadtbauFassungTests
         // Welle A 1.50.0: Wege an den Tueren wie bisher (flach), Gegenprobe zu WegAnTuerTests
         StadtSzene.WegHochAltFuerTests = true;
         Tannenmodelle.AltFuerTests = true;
+        // A 1.51.0: feste Werte mit der Darstellung bis A 1.50.0 (Fenster b, Baeume B, Daecher haben eigene Proben)
+        using var stand = new StandA150();
         try
         {
             SzeneFernAlt();

@@ -43,6 +43,31 @@ public sealed record StadtTuer(string Ort, Vector2 Mitte, Vector2 Aussen, Vector
 
     /// <summary>Mit <see cref="Windfang"/>: Punkt auf der Hauswand hinter dem Vorbau (dort beginnt der Weg, dort prueft die Stadt die Tuer).</summary>
     public Vector2 AnWand { get; init; }
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-640): so weit hat das Spiel die Tuer von Nicos Punkt quer zur Wand gerueckt (Tuerfeld: weg von Hausecke
+    /// und Pfeiler, oder auf die naechste Tuer des Modells); der Weg fuehrt dann selbst mittig an die Tuer (StadtSzene.WegAnTuer).
+    /// </summary>
+    public float Gerueckt { get; init; }
+
+    /// <summary>A 1.51.0 (Weisung P12-640): die Tuer sitzt vorn auf einer Platte in Wandfarbe (Tuerfeld), die die Fassade glaettet.</summary>
+    public bool Feld { get; init; }
+
+    /// <summary>
+    /// A 1.51.0 (Weisung P12-640): Mitte der Tuer so, wie sie an Nicos Punkt ohne Tuerfeld laege (wie vor P12-640), wenn das Spiel sie
+    /// gerueckt, auf eine Platte gesetzt oder auf eine Tuer des Modells gelegt hat; sonst null. Das Werkzeug prueft damit Nicos Eingabe
+    /// wie bisher (Fund 262: Tuer auf Fenster, Nische oder Glas bleibt rot), das Spiel zeichnet die verbesserte Tuer.
+    /// </summary>
+    public Vector2? Vorher { get; init; }
+
+    /// <summary>A 1.51.0: war die Tuer vor P12-640 die des Modells (nur wenn <see cref="Vorher"/> gesetzt ist)?</summary>
+    public bool VorherModell { get; init; }
+
+    /// <summary>Mitte der Tuer an Nicos Punkt wie vor P12-640 (fuer die Pruefungen des Werkzeugs).</summary>
+    public Vector2 NicoMitte => Vorher ?? Mitte;
+
+    /// <summary>War die Tuer an Nicos Punkt wie vor P12-640 die des Modells (fuer die Pruefungen des Werkzeugs)?</summary>
+    public bool NicoModell => Vorher is null ? Modell : VorherModell;
 }
 
 public sealed record StadtHaus(string Id, int TeileVon, int TeileBis, int StueckeVon, int StueckeBis, Vector3 Min, Vector3 Max)
@@ -112,9 +137,17 @@ public sealed partial class StadtSzene
         public const float Weg = 0.046f;
         /// <summary>
         /// Welle A 1.50.0 (Weisung P12-592/593/594, Nico 4a): Weg an der Tuer knapp ueber dem Boden (an der Unterkante des Sockels),
-        /// steigt bis zum Gehweg auf <see cref="Weg"/>.
+        /// steigt bis zum Gehweg auf <see cref="Weg"/>. Welle A 1.51.0 (Weisung P12-627, Nico Bild 2: Streifen und Flackern an der
+        /// Tuer im Winter): vorher 0,004, nur 0,003 ueber dem Boden (Oberkante 0,001); mit 16 Bit Tiefenpuffer (Handy und ANGLE am PC)
+        /// kaempften Weg und Boden um dieselben Bildpunkte. Jetzt genau eine Schicht (<see cref="Schicht"/>) ueber dem Boden.
         /// </summary>
-        public const float WegTuer = 0.004f;
+        public const float WegTuer = Boden + Schicht;
+
+        /// <summary>Oberkante des Bodens der Stadt.</summary>
+        public const float Boden = 0.001f;
+
+        /// <summary>Kleinster Abstand zweier flacher Schichten, die sich ueberdecken (sonst Flackern im Tiefenpuffer mit 16 Bit).</summary>
+        public const float Schicht = 0.012f;
         /// <summary>Phase 13 Welle 4a: Gehweg neben der Strasse (unter der Strasse, ueber dem Fussweg zur Tuer).</summary>
         public const float Gehweg = 0.052f;
         public const float Strasse = 0.058f;
@@ -535,13 +568,29 @@ public sealed partial class StadtSzene
         var netzAuswahl = NetzBauenRoh(fern, plan, auswahl);
         if (!TexturenAusFuerTests)
         {
-            netzAuswahl.BodenMarkieren(BodenTexturen);
+            netzAuswahl.BodenMarkieren(BodenTexturen, BodenTexturenSchnee, BodenHoehe);
         }
         return auswahl is { Kachel: { } k } ? netzAuswahl.NurKachel(k, Breite, Tiefe) : netzAuswahl;
     }
 
     /// <summary>Phase 8 W9: Faerbung eines Modells an seiner Lage (Samen und Nadelbaum je Modell); null im Sommer.</summary>
-    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
+    private Modellfaerbung? ModellFaerbung(GrafikModell modell, Matrix4x4 lage, Faerbeart art, bool instanz = false)
+    {
+        // A 1.51.0 (P12-643/P12-646): Laubbaeume (Ton und Bluete je Baum fest aus der Lage; im Instancing setzt sie der Shader)
+        if (Laubersatz.An && Laubersatz.IstLaub(modell.Name))
+        {
+            // im Instancing nur, wo heute alle Laubbaeume gleich gefaerbt sind (Sommer, Winter): im Fruehling und Herbst hat heute
+            // jeder Baum seine Farbe und keiner wird gemeinsam gezeichnet; so bleiben die Saetze und Aufrufe wie heute
+            return Laubersatz.Faerbung(modell, lage, instanz && Jahreszeit is Jahreszeit.Sommer or Jahreszeit.Winter);
+        }
+        var heute = ModellFaerbungHeute(modell, lage, art);
+        // A 1.51.0: Tannen nach Nicos Vorbild (gleiche Farbe fuer jede Tanne eines Ersatzmodells, Instancing bleibt)
+        return Tannenersatz.An && Tannenersatz.IstTanne(modell.Name)
+            ? Tannenersatz.Faerbung(modell, heute)
+            : heute;
+    }
+
+    private Modellfaerbung? ModellFaerbungHeute(GrafikModell modell, Matrix4x4 lage, Faerbeart art) =>
         Jahreszeitfarben.FuerModell(Jahreszeit, art, modell, Jahreszeitfarben.Samen(lage.Translation), Jahreszeitfarben.Nadel(modell));
 
     /// <summary>

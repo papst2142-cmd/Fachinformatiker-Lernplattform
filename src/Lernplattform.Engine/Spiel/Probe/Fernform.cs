@@ -32,6 +32,30 @@ public static class Fernform
     /// <summary>Die Fernform von <paramref name="modell"/> (einmal je Modell gebaut und behalten).</summary>
     public static GrafikModell Von(GrafikModell modell) => Vorrat.GetValue(modell, Bauen);
 
+    /// <summary>
+    /// A 1.51.0 Baeume B (Nico 03.12.2026, Meldung P12-367 Frage 3, Weisung P12-619 Punkt 3): grobes Gitter der Fernform von
+    /// Baeumen (1/6 der groessten Seite, wie im Bild-Entwurf).
+    /// </summary>
+    public const int TeileBaum = 6;
+
+    private static readonly ConditionalWeakTable<GrafikModell, GrafikModell> VorratBaum = new();
+
+    /// <summary>
+    /// Fernform eines Baums im Fernbild der Stadt (grob, <see cref="TeileBaum"/>); nah bleibt der heutige Baum. Gegenprobe
+    /// <see cref="BaumAltFuerTests"/>: wie bis A 1.50.0 (festes Netz der volle Baum, Instancing <see cref="Von"/>).
+    /// </summary>
+    public static GrafikModell BaumVon(GrafikModell modell, bool instanz) =>
+        BaumAlt.Value ? (instanz ? Von(modell) : modell) : VorratBaum.GetValue(modell, m => Bauen(m, TeileBaum));
+
+    /// <summary>Baum nach dem Modellnamen (Laubbaeume <c>wd-tree…</c>, Tannen <c>gy-pine…</c>), auch als Stueck der Stadt.</summary>
+    public static bool IstBaum(string name) =>
+        name.StartsWith("wd-tree", StringComparison.Ordinal) || name.StartsWith("gy-pine", StringComparison.Ordinal);
+
+    /// <summary>Gegenprobe Baeume B: Fernform der Baeume wie bis A 1.50.0 (nur Tests, je Ablauf).</summary>
+    public static bool BaumAltFuerTests { get => BaumAlt.Value; set => BaumAlt.Value = value; }
+
+    private static readonly AsyncLocal<bool> BaumAlt = new();
+
     /// <summary>Die Fernform neu bauen (ohne Vorrat; Tests).</summary>
     public static GrafikModell Bauen(GrafikModell m) => Bauen(m, Teile);
 

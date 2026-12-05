@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Lernplattform.Core.Diagnose;
+using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.Spiel;
 
@@ -8,7 +10,8 @@ namespace Lernplattform.Spiel;
 /// Welle Grafik G4a (A 1.49.0, Weisungen P12-580/588/589: Vulkan-Probe, nur Messung, im Auslieferzustand nichts Sichtbares):
 /// wann und wo die <see cref="VulkanProbe"/> laeuft.
 /// <list type="bullet">
-/// <item>Im Programm einmal je Version und Geraet, 20 s nach dem Start im Hintergrund. Am PC in einem eigenen Prozess ohne
+/// <item>Im Programm einmal je Version und Geraet, fruehestens 20 s nach dem Start im Hintergrund, nie bei offenem Spiel (A 1.51.0,
+/// Weisung P12-628: <see cref="SpielBetreten"/>, <see cref="SpielVerlassen"/>); am Mac auch (Nico 04.12.2026), ein Treiberabsturz endet dort ohne Systemmeldung (<see cref="AbsturzFang"/>). Am PC in einem eigenen Prozess ohne
 /// Fenster (dasselbe Programm mit dem Schalter <see cref="Schalter"/>), damit ein Treiberfehler nie das Programm beendet; am
 /// Handy im Programm, mit Merker davor: stuerzte die Probe ab, laeuft sie fuer diese Version nie wieder und der Bericht nennt
 /// das (auch das ist ein Ergebnis fuer G4b).</item>
@@ -42,7 +45,11 @@ public static class VulkanMessung
     /// <summary>Kind-Prozess: Probe messen, Ergebnis in <paramref name="datei"/> schreiben. Rueckgabe immer 0 (Ergebnis steht in der Datei).</summary>
     public static int KindLauf(string datei)
     {
-        var e = VulkanProbe.Messen();
+        // A 1.51.0 (Nico 04.12.2026 07:12 MEZ, MacBook A 1.50.0 Rueckgabe 134 mit macOS-Meldung): ein Absturz im Treiber beendet
+        // diesen Prozess ohne Systemmeldung (Rueckgabe AbsturzFang.Rueckgabe); jeder Schritt steht vorher in datei + SchrittEndung,
+        // so nennt der Bericht, wo die Probe abstuerzte
+        AbsturzFang.Einrichten();
+        var e = VulkanProbe.Messen(schritt: s => SchrittMerken(datei + SchrittEndung, s));
         var text = Text(e);
         Console.Write(text);
         try
@@ -58,6 +65,25 @@ public static class VulkanMessung
             return 1;
         }
         return 0;
+    }
+
+    /// <summary>Endung der Datei mit dem zuletzt begonnenen Schritt der Probe (neben der Ergebnisdatei).</summary>
+    public const string SchrittEndung = ".schritt";
+
+    private static void SchrittMerken(string datei, string schritt)
+    {
+        try
+        {
+            File.WriteAllText(datei, schritt, new UTF8Encoding(false));
+        }
+        catch (IOException)
+        {
+            // ohne Schritt weiter
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // ohne Schritt weiter
+        }
     }
 
     /// <summary>Das Ergebnis als Text: erste Zeile „Vulkan-Probe: ja/nein (Grund)“, dann die Zeilen eingerueckt.</summary>
@@ -77,22 +103,96 @@ public static class VulkanMessung
     /// unter Windows und Linux die Fenster-Probe ausserhalb des Bildschirms, <see cref="VulkanFensterProbe"/>), am Handy im
     /// Programm. Gibt den Text (erste Zeile „Vulkan-Probe: …“).
     /// </summary>
-    public static string Messen()
+    public static string Messen() => MessenOderNull() ?? VulkanRegeln.Abgebrochen;
+
+    /// <summary>
+    /// Wie <see cref="Messen"/>, aber null, wenn ein eigener Prozess abgebrochen wurde, weil das Spiel betreten wurde
+    /// (<see cref="SpielBetreten"/>; dann folgt ein neuer Versuch, kein Ergebnis wird gemerkt).
+    /// </summary>
+    private static string? MessenOderNull()
     {
         if (OperatingSystem.IsAndroid())
         {
             return Text(VulkanProbe.Messen());
         }
-        var text = Kind("Vulkan-Probe", new Dictionary<string, string> { [Schalter] = "" });
-        if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+        var text = "";
+        foreach (var kind in VulkanRegeln.Plan(OperatingSystem.IsWindows() || OperatingSystem.IsLinux()))
         {
-            text += Kind("Vulkan-Fenster", new Dictionary<string, string> { [VulkanFensterProbe.Schalter] = "", [VulkanFensterProbe.Versteckt] = "1" });
+            var teil = kind == "Vulkan-Probe"
+                ? Kind(kind, new Dictionary<string, string> { [Schalter] = "" })
+                : Kind(kind, new Dictionary<string, string> { [VulkanFensterProbe.Schalter] = "", [VulkanFensterProbe.Versteckt] = "1" });
+            if (teil is null)
+            {
+                return null;
+            }
+            text += teil;
+            // A 1.51.0 (Weisung P12-632): stuerzte die Probe am Mac ab, zweiter Versuch mit schonenden MoltenVK-Einstellungen
+            if (kind == "Vulkan-Probe" && VulkanRegeln.ZweiterVersuch(OperatingSystem.IsMacOS(), teil))
+            {
+                var umgebung = new Dictionary<string, string>(VulkanRegeln.Schonend) { [Schalter] = "" };
+                var zweiter = Kind(VulkanRegeln.SchonendTitel, umgebung);
+                if (zweiter is null)
+                {
+                    return null;
+                }
+                text += zweiter.StartsWith("Vulkan-Probe: ", StringComparison.Ordinal)
+                    ? VulkanRegeln.SchonendTitel + ": " + zweiter["Vulkan-Probe: ".Length..]
+                    : zweiter;
+            }
         }
         return text;
     }
 
-    /// <summary>Ein Kind-Prozess; der Schalter mit leerem Wert bekommt die Datei fuer das Ergebnis.</summary>
-    private static string Kind(string titel, Dictionary<string, string> umgebung)
+    // ---- Welle A 1.51.0 (Weisung P12-628 Punkt 2): nie waehrend des Spiels ----------------------------------------------------
+
+    private static int _spielOffen;
+    private static long _ruhigAb;
+    private static readonly object KindSperre = new();
+    private static Process? _kind;
+    private static bool _abgebrochen;
+
+    /// <summary>
+    /// Das Spiel wird betreten (Spielseite gebaut): solange es offen ist, startet keine Probe; ein laufender eigener Prozess wird
+    /// sofort beendet (ohne Ergebnis, neuer Versuch spaeter). So kostet die Probe beim Betreten, beim Hochladen der Texturen, beim
+    /// ersten Bild und im Spiel keine Bilder (Mac A 1.50.0: Luecken bis 133 ms ab 12 s im Spiel, die Anpassung an Waerme und Last
+    /// stellte darauf bis 47,7 s auf 30 Bilder und 75 % Aufloesung).
+    /// </summary>
+    public static void SpielBetreten()
+    {
+        Interlocked.Exchange(ref _spielOffen, 1);
+        lock (KindSperre)
+        {
+            if (_kind is { } k)
+            {
+                _abgebrochen = true;
+                try
+                {
+                    k.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                    // schon beendet
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    // nicht beendbar: endet nach KindGrenze von selbst
+                }
+            }
+        }
+    }
+
+    /// <summary>Das Spiel wurde verlassen: die Probe darf nach <see cref="VulkanRegeln.Ruhe"/> wieder starten.</summary>
+    public static void SpielVerlassen()
+    {
+        Interlocked.Exchange(ref _ruhigAb, Stopwatch.GetTimestamp() + (long)(VulkanRegeln.Ruhe.TotalSeconds * Stopwatch.Frequency));
+        Interlocked.Exchange(ref _spielOffen, 0);
+    }
+
+    /// <summary>Darf die Probe jetzt starten (<see cref="VulkanRegeln.Darf"/>)?</summary>
+    public static bool Darf(long jetzt) => VulkanRegeln.Darf(Volatile.Read(ref _spielOffen) == 1, Volatile.Read(ref _ruhigAb), jetzt);
+
+    /// <summary>Ein Kind-Prozess; der Schalter mit leerem Wert bekommt die Datei fuer das Ergebnis. Null = abgebrochen (Spiel betreten).</summary>
+    private static string? Kind(string titel, Dictionary<string, string> umgebung)
     {
         var datei = Path.Combine(Path.GetTempPath(), "lernplattform_vulkan_" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture) + ".txt");
         try
@@ -108,13 +208,24 @@ public static class VulkanMessung
                 start.Environment[name] = wert.Length == 0 ? datei : wert;
             }
             start.Environment.Remove("LERNPLATTFORM_MESSUNG_AUTO");
-            using var p = Process.Start(start);
+            Process? p;
+            lock (KindSperre)
+            {
+                if (Volatile.Read(ref _spielOffen) == 1)
+                {
+                    return null;
+                }
+                _abgebrochen = false;
+                p = Process.Start(start);
+                _kind = p;
+            }
+            using var prozessFrei = p;
             if (p is null)
             {
                 return titel + ": nein (eigener Prozess startet nicht)\n";
             }
             _ = p.StandardOutput.ReadToEndAsync();
-            _ = p.StandardError.ReadToEndAsync();
+            var fehlerAusgabe = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(KindGrenze))
             {
                 try
@@ -127,10 +238,20 @@ public static class VulkanMessung
                 }
                 return titel + ": nein (eigener Prozess nach " + KindGrenze.TotalSeconds.ToString(CultureInfo.InvariantCulture) + " s abgebrochen)\n";
             }
+            lock (KindSperre)
+            {
+                _kind = null;
+                if (_abgebrochen)
+                {
+                    return null;
+                }
+            }
             if (!File.Exists(datei))
             {
-                return titel + ": nein (eigener Prozess ohne Ergebnis beendet, Rueckgabe " + p.ExitCode.ToString(CultureInfo.InvariantCulture)
-                    + "; vermutlich Absturz im Treiber)\n";
+                // A 1.51.0: letzter erreichter Schritt der Probe und die letzten Fehlerzeilen (z. B. von MoltenVK) in den Bericht
+                var schritt = File.Exists(datei + SchrittEndung) ? File.ReadAllText(datei + SchrittEndung).Trim() : "";
+                var fehlertext = fehlerAusgabe.Wait(TimeSpan.FromSeconds(2)) ? VulkanRegeln.Fehlertext(fehlerAusgabe.Result) : "";
+                return VulkanRegeln.OhneErgebnis(titel, p.ExitCode, schritt, fehlertext);
             }
             return File.ReadAllText(datei);
         }
@@ -143,6 +264,7 @@ public static class VulkanMessung
             try
             {
                 File.Delete(datei);
+                File.Delete(datei + SchrittEndung);
             }
             catch (IOException)
             {
@@ -206,11 +328,24 @@ public static class VulkanMessung
         var faden = new Thread(() =>
         {
             Thread.Sleep(Verzoegerung);
-            if (OperatingSystem.IsAndroid() && !Schreiben(datei, kopf + "\n" + Begonnen + "\n"))
+            string? text = null;
+            // Welle A 1.51.0 (P12-628): nur ausserhalb des Spiels; bricht das Betreten einen Versuch ab, folgt ein neuer (hoechstens 5)
+            for (var versuch = 0; versuch < 5 && text is null; versuch++)
+            {
+                while (!Darf(Stopwatch.GetTimestamp()))
+                {
+                    Thread.Sleep(1000);
+                }
+                if (OperatingSystem.IsAndroid() && !Schreiben(datei, kopf + "\n" + Begonnen + "\n"))
+                {
+                    return;
+                }
+                text = MessenOderNull();
+            }
+            if (text is null)
             {
                 return;
             }
-            var text = Messen();
             Setzen(text.TrimEnd('\n').Split('\n'));
             Schreiben(datei, kopf + "\n" + Fertig + "\n" + text);
         })

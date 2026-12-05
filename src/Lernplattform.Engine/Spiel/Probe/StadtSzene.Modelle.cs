@@ -221,6 +221,104 @@ public sealed partial class StadtSzene
         }
     }
 
+    /// <summary>Gegenprobe Weisung P12-648: Kaesten (Tore, Fenster) an der Kante des Hauskastens wie bis P12-647 (nur Tests, je Ablauf).</summary>
+    public static bool TorAltFuerTests { get => TorAlt.Value; set => TorAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TorAlt = new();
+
+    /// <summary>
+    /// Weisung P12-648: Lage eines Kastens von <paramref name="x1"/> bis <paramref name="x2"/> und <paramref name="unten"/> bis
+    /// <paramref name="oben"/> auf der echten Wand eines Grafik-Modells. Je Hoehe die vorderste Stelle der Wand hinter dem Kasten
+    /// (Strahlen von vorn, 5 Spalten, alle 0,05 hoch; vorderste Stelle, damit er nirgends in der Wand steckt); wo die Tiefe springt
+    /// (Obergeschoss kragt aus), wird die Grenze auf 0,001 genau gesucht und der Kasten dort geteilt. Rueckgabe: Stuecke (unten, oben,
+    /// Karten-y der Vorderseite der Wand). Ohne Treffer in einer Hoehe gilt die Tiefe darunter, ganz ohne Treffer die Kante des Kastens.
+    /// </summary>
+    /// <summary>Nur fuer Tests: Stufen der Kaesten ohne Ueberlappung (Stand bis P12-650, Gegenprobe P12-651).</summary>
+    public static bool FugeAltFuerTests { get => FugeAlt.Value; set => FugeAlt.Value = value; }
+
+    private static readonly AsyncLocal<bool> FugeAlt = new();
+
+    public static List<(float Unten, float Oben, float Z)> TorWand(IEnumerable<ModellStueck> stuecke, GrafikBibliothek grafik, float x1, float x2, float unten, float oben, float front)
+    {
+        // haengt nur von Modellen, Lage und Kasten ab: je Grafik gemerkt (jeder Bau der Stadt fragt dieselben Kaesten wieder)
+        var liste = stuecke.ToList();
+        var sb = new System.Text.StringBuilder();
+        foreach (var f in (ReadOnlySpan<float>)[x1, x2, unten, oben, front])
+        {
+            sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
+        }
+        foreach (var st in liste)
+        {
+            sb.Append('#').Append(st.Name);
+            var l = st.Lage;
+            foreach (var f in (ReadOnlySpan<float>)[l.M11, l.M12, l.M13, l.M14, l.M21, l.M22, l.M23, l.M24, l.M31, l.M32, l.M33, l.M34, l.M41, l.M42, l.M43, l.M44])
+            {
+                sb.Append('|').Append(BitConverter.SingleToInt32Bits(f));
+            }
+        }
+        var merker = TorMerker.GetValue(grafik.MerkerTraeger(liste.Select(st => st.Name)), _ => new());
+        var schluessel = sb.ToString();
+        if (merker.TryGetValue(schluessel, out var da))
+        {
+            return [.. da];
+        }
+        var wert = TorWandRechnen(liste, grafik, x1, x2, unten, oben, front);
+        if (merker.Count >= 1024)
+        {
+            merker.Clear();
+        }
+        merker[schluessel] = [.. wert];
+        return wert;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GrafikBibliothek,
+        System.Collections.Concurrent.ConcurrentDictionary<string, (float Unten, float Oben, float Z)[]>> TorMerker = new();
+
+    private static List<(float Unten, float Oben, float Z)> TorWandRechnen(List<ModellStueck> liste, GrafikBibliothek grafik, float x1, float x2, float unten, float oben, float front)
+    {
+        float? Tiefe(float y)
+        {
+            float? best = null;
+            for (var i = 0; i < 5; i++)
+            {
+                var p = new Vector3(x1 + ((x2 - x1) * (0.1f + (0.2f * i))), y, front + 0.5f);
+                if (StadtTueren.Treffer(liste, grafik, p, new Vector3(0, 0, -1), 2.5f) is { } t)
+                {
+                    var z = MathF.Min(front, p.Z - t.T);
+                    best = best is { } b ? MathF.Max(b, z) : z;
+                }
+            }
+            return best;
+        }
+        var schritte = Math.Max(2, (int)MathF.Ceiling((oben - unten) / 0.05f));
+        var hoehen = Enumerable.Range(0, schritte + 1).Select(k => unten + ((oben - unten) * k / schritte)).ToList();
+        var tiefen = new List<float>();
+        foreach (var y in hoehen)
+        {
+            tiefen.Add(Tiefe(Math.Clamp(y, unten + 0.005f, oben - 0.005f)) ?? (tiefen.Count > 0 ? tiefen[^1] : front));
+        }
+        var stufen = new List<(float Unten, float Oben, float Z)>();
+        var von = unten;
+        for (var k = 1; k < hoehen.Count; k++)
+        {
+            if (MathF.Abs(tiefen[k] - tiefen[k - 1]) <= 0.01f)
+            {
+                continue;
+            }
+            // Grenze zwischen zwei Hoehen genau suchen (Halbieren)
+            float a = hoehen[k - 1], b = hoehen[k];
+            for (var n = 0; n < 7; n++)
+            {
+                var m = (a + b) / 2;
+                var t = Tiefe(m) ?? tiefen[k - 1];
+                (a, b) = MathF.Abs(t - tiefen[k - 1]) <= 0.01f ? (m, b) : (a, m);
+            }
+            stufen.Add((von, b, tiefen[k - 1]));
+            von = b;
+        }
+        stufen.Add((von, oben, tiefen[^1]));
+        return stufen;
+    }
+
     /// <summary>Ein Modell an (ox, oz) bauen; Rueckgabe: Kasten (ohne Baeume) fuer Tippen und Schild.</summary>
     private static (Vector3 Min, Vector3 Max) Modell(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, string modellName,
         List<(int Nr, PyObjekt Teil)> sichtbar, float ox, float oz, Vector3 ton, string seed, List<(double, double, double, double)> hindernisse,
@@ -404,7 +502,25 @@ public sealed partial class StadtSzene
                 {
                     float w = Zahl(teil, "w"), h = Zahl(teil, "h");
                     var (front, hoehe, _) = Fassade(x, x + w, y + h);
-                    teile.Add(Quader(x, hoehe, front, x + w, Math.Max(hoehe + 0.1f, front - y), front + 0.04f, Mischen(eigen, Schwarz, 0.35f)));
+                    var torOben = Math.Max(hoehe + 0.1f, front - y);
+                    // Weisung P12-648 (Nico a: „CC rueckt es im Spiel an die Wand“): der Kasten sitzt in jeder Hoehe auf der echten Wand
+                    // des Grafik-Modells, nicht an der Kante des Hauskastens (springt das Erdgeschoss zurueck, sitzt sein unterer Teil dort)
+                    var stufen = grafik is null || TorAlt.Value ? [(hoehe, torOben, front)] : TorWand(stuecke.Skip(drehSv), grafik, x, x + w, hoehe, torOben, front);
+                    for (var k = 0; k < stufen.Count; k++)
+                    {
+                        var (u, o, z) = stufen[k];
+                        teile.Add(Quader(x, u, z, x + w, o, z + 0.04f, Mischen(eigen, Schwarz, 0.35f)) with { Kasten = true });
+                        // Weisung P12-651 Fund 2: an einer Stufe der Wand schliesst eine 1 cm starke Leiste in Kastenfarbe die Fuge
+                        // zwischen den Stuecken (sonst sieht man dort die Unter- oder Oberseite des Wandvorsprungs als hellen Strich).
+                        // Die Leiste liegt hinten an der zurueckliegenden Wand und unter bzw. auf dem Vorsprung. Gegenprobe FugeAltFuerTests
+                        if (k + 1 < stufen.Count && !FugeAlt.Value)
+                        {
+                            var z2 = stufen[k + 1].Z;
+                            var (hinten, vorn) = (MathF.Min(z, z2), MathF.Max(z, z2) + 0.04f);
+                            var (lu, lo) = z < z2 ? (o - 0.01f, o) : (o, o + 0.01f);
+                            teile.Add(Quader(x, lu, hinten, x + w, lo, vorn, Mischen(eigen, Schwarz, 0.35f)) with { Kasten = true });
+                        }
+                    }
                     break;
                 }
                 case "kreis":

@@ -33,6 +33,70 @@ public static class Fusswege
     /// <summary>Erlaubte Radien je Eckpunkt (wie die Kurven der Strassen).</summary>
     public static readonly IReadOnlyList<double> Radien = [1, 2, 3];
 
+    /// <summary>So nah (Karteneinheiten) muss ein Ende eines Fusswegs am Ende eines Stegs liegen, damit es an ihn anschliesst.</summary>
+    public const float StegNaehe = 0.3f;
+
+    /// <summary>Gegenprobe A 1.51.0 (Weisung P12-627): Fusswege gezeichnet wie bis A 1.50.0 (nur Tests, je Ablauf).</summary>
+    public static bool GezeichnetAltFuerTests { get => GezeichnetAlt.Value; set => GezeichnetAlt.Value = value; }
+    private static readonly AsyncLocal<bool> GezeichnetAlt = new();
+
+    /// <summary>
+    /// Welle A 1.51.0 (Weisung P12-627, Nico Bild 1: Weg zum Steg nicht angeschlossen): die gezeichnete Linie eines Fusswegs.
+    /// Endet er an einem Steg (Ende hoechstens <see cref="StegNaehe"/> vom Ende des Stegs), laeuft das letzte Stueck (eine
+    /// Wegbreite lang) in der Achse des Stegs und reicht eine halbe Wegbreite unter die Bretter: vorher endete das Band schraeg
+    /// zur Steg-Kante (eine Ecke vor dem Steg, Luecke bis 0,09). Ein kurzer Versatz wird wie bei den Wegen zu den Tueren zu einer
+    /// Ecke (<see cref="StadtTuerweg.VersatzGlaetten"/>). Nur Darstellung: Laufraster, Baeume und Stadt-Daten nutzen weiter
+    /// <see cref="Fussweg.Glatt"/>.
+    /// </summary>
+    public static List<Vector2> Gezeichnet(Fussweg weg, IReadOnlyList<Steg> stege)
+    {
+        if (GezeichnetAlt.Value)
+        {
+            return weg.Glatt;
+        }
+        var (p, r) = StadtTuerweg.VersatzGlaetten(weg.Punkte, weg.Radien ?? [.. weg.Punkte.Select(_ => Radius)], Breite);
+        if (p.Count < 2)
+        {
+            return weg.Glatt;
+        }
+        foreach (var amEnde in (bool[])[false, true])
+        {
+            var ende = amEnde ? p[^1] : p[0];
+            var treffer = stege.SelectMany(s => (Vector2[])[s.Enden.A, s.Enden.B], (s, e) => (Steg: s, E: e))
+                .Where(t => Vector2.Distance(t.E, ende) <= StegNaehe)
+                .OrderBy(t => Vector2.Distance(t.E, ende)).ToList();
+            if (treffer.Count == 0)
+            {
+                continue;
+            }
+            var (steg, stegEnde) = treffer[0];
+            var raus = Vector2.Normalize(stegEnde - new Vector2(steg.X, steg.Z));
+            var unter = stegEnde - (raus * (Breite / 2));
+            var vor = stegEnde + (raus * Breite);
+            if (amEnde)
+            {
+                p[^1] = unter;
+                r[^1] = Radius;
+                if (Vector2.Distance(p[^2], vor) > 0.05f && Vector2.Dot(Vector2.Normalize(unter - p[^2]), -raus) < 0.9999f)
+                {
+                    p.Insert(p.Count - 1, vor);
+                    r.Insert(r.Count - 1, Radius);
+                }
+            }
+            else
+            {
+                p[0] = unter;
+                r[0] = Radius;
+                if (Vector2.Distance(p[1], vor) > 0.05f && Vector2.Dot(Vector2.Normalize(unter - p[1]), -raus) < 0.9999f)
+                {
+                    p.Insert(1, vor);
+                    r.Insert(1, Radius);
+                }
+            }
+        }
+        return Kurve.Glatt(p, r, Radius);
+    }
+
     /// <summary>
     /// Alle Fusswege der Stadtdaten. Nur gueltige Eintraege (die Pruefung des Werkzeugs meldet jeden anderen als roten
     /// Fund und sperrt damit den Export; ins Spiel kommt nur eine Fassung ohne Rot).

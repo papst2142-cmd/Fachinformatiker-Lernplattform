@@ -30,6 +30,9 @@ public sealed partial class StadtSzene
             Quader(-30, -0.06f, -30, breite + 30, 0f, tiefe + 30, Mischen(Farben.Boden, Schwarz, 0.12f)),
             Quader(0, -0.05f, 0, breite, 0.001f, tiefe, Farben.Boden),
         };
+        // A 1.51.0 (G5c): ueber den Senken hat der Boden ein Loch (ohne Senke wie bisher zwei Quader)
+        var bodenTeile = BodenMitLoch(gelaende, teile);
+        var brueckenStrassen = new List<(List<Vector2> Linie, float Halb)>();
         var streifen = new List<Streifen>();
         var hindernisse = new List<(double, double, double, double)>();
         var wasser = new List<List<Vector2>>();
@@ -123,6 +126,7 @@ public sealed partial class StadtSzene
                             // je Ende neu (gleiche Werte, die Daten aendern sich waehrend des Baus nicht)
                             var alleStr = alleStrassen ??= landschaft.Where(t => Py.Gleich(t["typ"], "strasse")).Select(t => Vektoren(t["punkte"])).ToList();
                             var eigeneLinie = Vektoren(item["punkte"]);
+                            brueckenStrassen.Add((eigeneLinie, (StrassenBreite / 2) + GehwegBreite(item)));
                             float Ende(Vector2 e)
                             {
                                 var amRand = e.X <= 0.01f || e.Y <= 0.01f || e.X >= breite - 0.01f || e.Y >= tiefe - 0.01f;
@@ -201,6 +205,8 @@ public sealed partial class StadtSzene
                 }
             }
         }
+        // A 1.51.0 (G5c): Bruecken ueber den Senken (ohne Senke nichts)
+        var boegen = BrueckenBauen(gelaende, brueckenStrassen, teile, streifen);
         // S 0.8.0 (Weisung P12-47): Teiche (Ufer und Wasser als Flaechen im Netz der Stadt) und Stege (Holzkaesten)
         var teiche = Wasser.Teiche(stadt.Daten);
         var stege = Wasser.Stege(stadt.Daten);
@@ -265,20 +271,29 @@ public sealed partial class StadtSzene
                 teile.Add(Band(a.X, a.Y, b.X, b.Y, Probe.Parkplaetze.LinieHoehe, 0.025f, Weiss));
             }
         }
-        foreach (var (_, zugang) in stadt.Zugaenge.Where(z => sichtbareOrte.Contains(z.Key)))
+        // A 1.51.0 (P12-640): Band des Wegs je Ort, damit der Weg nach dem Setzen der Tuer bis an sie reicht (WegAnTuer)
+        var wegBand = new Dictionary<string, int>();
+        foreach (var (wegOrt, zugang) in stadt.Zugaenge.Where(z => sichtbareOrte.Contains(z.Key)))
         {
+            var wegNr = streifen.Count;
             // Sammelliste 280 (A 0.59.1): ein Weg mit Feld radien als ein Band mit runden Ecken (ohne Feld wie bisher)
             if (StadtTuerweg.Gezeichnet(zugang, WegBreite) is { } rund)
             {
                 streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
-                continue;
             }
-            WegOhneRadien(teile, streifen, Punkte(Objekt(zugang)["weg"]), Mischen(Farben.Strasse, Weiss, 0.45f));
+            else
+            {
+                WegOhneRadien(teile, streifen, Punkte(Objekt(zugang)["weg"]), Mischen(Farben.Strasse, Weiss, 0.45f));
+            }
+            if (streifen.Count > wegNr)
+            {
+                wegBand[wegOrt] = wegNr;
+            }
         }
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
         {
-            streifen.Add(new Streifen(f.Glatt, Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
         }
         // Nachtrag 1 zu P7-13 (Wunsch 1): Baeume weichen Strassen, Fusswegen, Gleisen und dem Fluss aus
         var baeume = new BaumPlaner([
@@ -373,45 +388,129 @@ public sealed partial class StadtSzene
                     : (0f, 0f);
                 var vorn = wand + (aussen * (MathF.Max(0f, -vor) + StadtTueren.WindfangVor));
                 StadtTueren.Windfang(teile, wand - (aussen * (tief + 0.02f)), vorn, aussen, hoehe, Gebaeudefarben.Tuer(stadt.Daten, ort));
-                if (gehweg && Vector2.Distance(vorn, anfang) > 0.02f && Vector2.Dot(anfang - vorn, aussen) > 0)
+                if (gehweg)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (vorn.X, vorn.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    WegZurTuer(teile, anfang, vorn, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 return new StadtTuer(ort, vorn, aussen, anfang, false, hoehe, 0f) { Windfang = true, AnWand = wand };
             }
-            // Fund 262 (Weisung P12-122): hat das Modell an dieser Stelle selbst eine Tuer (Stadt-Modell: genau dort, Gebaeude
-            // aus dem Editor: jede Glastuer, die die gezeichnete Tuer ueberdecken wuerde), ist sie die Tuer; keine zweite darueber
-            if (!modellTuer && grafik is not null && stueckeBis > stueckeVon
-                && StadtTueren.EigeneTuer(stuecke, stueckeVon, stueckeBis, i => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name), wand, aussen,
-                    Enumerable.Range(stueckeVon, stueckeBis - stueckeVon).Any(i => StadtTueren.MitGlasTuer(stuecke[i].Name))) is { } eigene)
+            // Weisung P12-640 (Chat-Funde Kaufhaus, Talheim Nord): der Rahmen jeder Tuer bleibt mindestens 0,15 vom Ende der sichtbaren
+            // Fassade. Steht die Tuer eines Modells naeher an der Ecke, zeichnet das Spiel eine eigene Tuer (Stelle siehe unten)
+            var mitModell = grafik is not null && stueckeBis > stueckeVon;
+            var modell0 = modellTuer;
+            var eckWeg = mitModell ? Tuerfeld.EckVersatz(stuecke, stueckeVon, stueckeBis, grafik!, wand, aussen, hoehe) : 0f;
+            if (eckWeg != 0f)
+            {
+                modellTuer = false;
+            }
+            var glasModell = mitModell && Enumerable.Range(stueckeVon, stueckeBis - stueckeVon).Any(i => StadtTueren.MitGlasTuer(stuecke[i].Name));
+            GrafikModell? Gezeichnet(int i) => umgefaerbt.GetValueOrDefault(i) ?? grafik!.Modell(stuecke[i].Name);
+            var wand0 = wand;
+            // vor P12-640 nahm das Spiel hier die Tuer des Modells (auch an der Ecke und gedehnt); vor dem Umfaerben gemessen
+            var eigene0 = !modell0 && mitModell && !Tuerfeld.IstAlt
+                ? StadtTueren.EigeneTuer(stuecke, stueckeVon, stueckeBis, Gezeichnet, wand0, aussen, glasModell, gedehnt: true) : null;
+            // A 1.51.0 (Weisung P12-640): hat das Spiel die Tuer gerueckt, auf eine Platte oder auf eine Tuer des Modells gelegt, merkt
+            // sie sich die Tuer an Nicos Punkt wie vorher; das Werkzeug prueft damit Nicos Eingabe wie bisher (Fund 262)
+            StadtTuer MitVorher(StadtTuer t, bool geaendert)
+            {
+                if (!geaendert || !mitModell || Tuerfeld.IstAlt)
+                {
+                    return t;
+                }
+                if (eigene0 is { } e0)
+                {
+                    var q0 = new Vector2(-aussen.Y, aussen.X);
+                    return t with { Vorher = wand0 + (q0 * Math.Clamp(0f, e0.A1, e0.A2)) - (aussen * e0.Tiefe), VorherModell = true };
+                }
+                var tiefe0 = StadtTueren.Wandtiefe(stuecke.GetRange(stueckeVon, stueckeBis - stueckeVon), grafik!, wand0, aussen, hoehe) is { } wt ? wt.Item1 : 0f;
+                return t with { Vorher = wand0 - (aussen * tiefe0), VorherModell = modell0 };
+            }
+            StadtTuer ModellTuerNutzen(StadtTueren.ModellTuer eigene, Vector2 an)
             {
                 var querE = new Vector2(-aussen.Y, aussen.X);
                 // liegt der Tuerpunkt auf der Tuer, bleibt er (Weg gerade auf die Tuer), sonst an ihren naechsten Rand
-                var mitteE = wand + (querE * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe);
-                if (gehweg && Vector2.Distance(mitteE, anfang) > 0.02f && Vector2.Dot(anfang - mitteE, aussen) > 0)
+                var mitteE = an + (querE * Math.Clamp(0f, eigene.A1, eigene.A2)) - (aussen * eigene.Tiefe);
+                if (gehweg)
                 {
-                    Linie(teile, [(anfang.X, anfang.Y), (mitteE.X, mitteE.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                    WegZurTuer(teile, anfang, mitteE, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
                 }
                 // Sammelliste 267: die Glastuer eines Gebaeudes aus dem Editor wird als Tuer erkennbar (Tuerblatt und Klinke)
                 if (StadtTueren.MitGlasTuer(stuecke[eigene.Stueck].Name))
                 {
-                    StadtTueren.TuerblattSetzen(teile, stuecke, i => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name), umgefaerbt, eigene, wand, aussen,
-                        Gebaeudefarben.Tuer(stadt.Daten, ort));
+                    StadtTueren.TuerblattSetzen(teile, stuecke, Gezeichnet, umgefaerbt, eigene, an, aussen, Gebaeudefarben.Tuer(stadt.Daten, ort));
                 }
                 // Sammelliste 292 (Nico 4a): eine gewaehlte Tuer-Farbe faerbt auch die Tuer eines Stadt-Modells (nur das Tuerblatt)
                 else if (Gebaeudefarben.Tuer(stadt.Daten, ort) is { } tuerFarbe)
                 {
-                    StadtTueren.ModellTuerFaerben(stuecke, i => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name), umgefaerbt, eigene, tuerFarbe);
+                    StadtTueren.ModellTuerFaerben(stuecke, Gezeichnet, umgefaerbt, eigene, tuerFarbe);
                 }
-                return new StadtTuer(ort, mitteE, aussen, anfang, true, hoehe, 0f);
+                // Weisung P12-640: an die naechste Tuer des Modells gerueckt (an != wand), das Werkzeug misst den Weg dann dort
+                return MitVorher(new StadtTuer(ort, mitteE, aussen, anfang, true, hoehe, 0f) { Gerueckt = Vector2.Dot(an - wand0, querE) },
+                    Vector2.Distance(an, wand0) > 1e-4f);
+            }
+            // Fund 262 (Weisung P12-122): hat das Modell an dieser Stelle selbst eine Tuer (Stadt-Modell: genau dort, Gebaeude
+            // aus dem Editor: jede Glastuer, die die gezeichnete Tuer ueberdecken wuerde), ist sie die Tuer; keine zweite darueber
+            if (!modellTuer && eckWeg == 0f && mitModell
+                && StadtTueren.EigeneTuer(stuecke, stueckeVon, stueckeBis, Gezeichnet, wand, aussen, glasModell) is { } eigene)
+            {
+                return ModellTuerNutzen(eigene, wand);
+            }
+            var gerueckt = 0f;
+            if (!modellTuer && mitModell)
+            {
+                // Weisung P12-640 (Chat-Funde Filiale Stufe 2, Zuhause Zweizimmer, Kaufhaus, Gewerbehof Stufe 1): die eigene Tuer sitzt auf
+                // glatter Wand, mindestens 0,15 von Ecke und Pfeiler. Geht das an Nicos Punkt nicht, rueckt sie zur naechsten Stelle, wo es
+                // geht; liegt eine Tuer des Modells naeher, ist diese die Tuer (eine Tuer je Haus). Der Weg biegt zur Tuer (P12-639).
+                var querS = new Vector2(-aussen.Y, aussen.X);
+                var versatz = Tuerfeld.Stelle(stuecke, stueckeVon, stueckeBis, grafik!, wand, aussen, hoehe);
+                // Bildpruefung P12-640 Runde 2 (Filiale Stufe 2: Tuer im Schaufenster, Glas-Doppeltuer des Modells daneben): laesst sich
+                // die Stelle nicht sauber abdecken (Glasfront), ist die naechste Tuer des Modells die Tuer (bis MaxVersatz, nicht an der
+                // Ecke, vom Modell als Tuer erkannt, auch eine Glas-Doppeltuer ohne Rahmen); sonst bliebe sie als zweite Tuer stehen
+                if (!Tuerfeld.IstAlt && !Tuerfeld.Abdeckbar(stuecke, stueckeVon, stueckeBis, grafik!, wand + (querS * versatz), aussen, hoehe)
+                    && Tuerfeld.Enden(stuecke, stueckeVon, stueckeBis, grafik!, wand, aussen, hoehe) is { } enden)
+                {
+                    var min = StadtTueren.HalbRahmen + Tuerfeld.Rand;
+                    var naechste = StadtTueren.Tuergruppen(stuecke, stueckeVon, stueckeBis, Gezeichnet, wand, aussen, weite: Tuerfeld.MaxVersatz + 0.5f, glas: glasModell)
+                        .Select(g => g.Tuer).Concat(StadtTueren.GlasDoppeltueren(stuecke, stueckeVon, stueckeBis, Gezeichnet, wand, aussen, Tuerfeld.MaxVersatz + 0.5f))
+                        .MinBy(m => MathF.Abs(m.Mitte));
+                    if (naechste is not null && naechste.A2 - naechste.A1 <= StadtTueren.GlasTuerBreit && MathF.Abs(naechste.Mitte) <= Tuerfeld.MaxVersatz
+                        && naechste.Mitte >= min - enden.Links && naechste.Mitte <= enden.Rechts - min)
+                    {
+                        var anTuer = wand + (querS * naechste.Mitte);
+                        if (StadtTueren.EigeneTuer(stuecke, stueckeVon, stueckeBis, Gezeichnet, anTuer, aussen, glasModell) is { } modellNah)
+                        {
+                            return ModellTuerNutzen(modellNah, anTuer);
+                        }
+                        if (StadtTueren.GlasDoppeltueren(stuecke, stueckeVon, stueckeBis, Gezeichnet, anTuer, aussen, StadtTueren.HalbRahmen)
+                            .FirstOrDefault(d => MathF.Abs(d.Mitte) <= 0.02f) is { } doppel)
+                        {
+                            return ModellTuerNutzen(doppel, anTuer);
+                        }
+                    }
+                }
+                wand += querS * versatz;
+                gerueckt = versatz;
             }
             var (tiefe, hinten) = grafik is not null && stueckeBis > stueckeVon
                 ? StadtTueren.Wandtiefe(stuecke.GetRange(stueckeVon, stueckeBis - stueckeVon), grafik, wand, aussen, hoehe) ?? (0f, 0f)
                 : (0f, 0f);
-            var mitte = wand - (aussen * tiefe);
-            if (gehweg && Vector2.Distance(mitte, anfang) > 0.02f && Vector2.Dot(anfang - mitte, aussen) > 0)
+            // Weisung P12-640: um eine selbst gezeichnete Tuer nur glatte Wand (Platte ueber Resten einer Modell-Tuer an dieser Stelle);
+            // die Tuer sitzt dann vorn auf der Platte
+            Tuerfeld.Feld? feld = null;
+            if (!modellTuer && grafik is not null && stueckeBis > stueckeVon)
             {
-                Linie(teile, [(anfang.X, anfang.Y), (mitte.X, mitte.Y)], WegTuerHoehe, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f));
+                feld = Tuerfeld.Bauen(teile, stuecke, stueckeVon, stueckeBis, grafik, i => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name),
+                    wand, aussen, hoehe);
+                if (feld is { } fd)
+                {
+                    hinten = MathF.Max(0f, tiefe + hinten - fd.Vorn);
+                    tiefe = fd.Vorn;
+                }
+            }
+            var mitte = wand - (aussen * tiefe);
+            if (gehweg)
+            {
+                WegZurTuer(teile, anfang, mitte, aussen, Mischen(Farben.Strasse, Weiss, 0.45f));
             }
             if (modellTuer)
             {
@@ -430,6 +529,8 @@ public sealed partial class StadtSzene
                 Gebaeudefarben.Tuer(stadt.Daten, ort));
             if (grafik is not null)
             {
+                // A 1.51.0 (P12-633): Platten ueber Laibung und Rahmen weggenommener Tueren und Fenster (kein zweiter Umriss)
+                StadtTueren.Abdecken(teile, stuecke, stueckeVon, stueckeBis, grafik, mitte, aussen, hoehe, feld: feld);
                 StadtTueren.FensterWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, mitte, aussen, hoehe, hinten);
                 StadtTueren.TuerenWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, mitte, aussen);
                 StadtTueren.SeitenTuerenWeg(stuecke, stueckeVon, stueckeBis, grafik, umgefaerbt, aussen, hausMin, hausMax);
@@ -440,14 +541,19 @@ public sealed partial class StadtSzene
                 // Kasten: die zwei Ecken decken quer, Hoehe und Tiefe ganz ab (Waende laufen in x oder z)
                 if (StadtTueren.AufTuerFlaeche(new(f.X1, f.Y1, f.Z1), new(f.X2, f.Y2, f.Z2), new(f.X1, f.Y1, f.Z1), mitte, aussen, hoehe, hinten))
                 {
+                    // in Wandfarbe; seit A 1.51.0 (Chat-Fund P12-624 Punkt 7) wird es nicht mehr gezeichnet (ZugedeckteFenster): seine
+                    // Oberkante zeigte sich als heller Strich vor der Wand, im Winter mit Schnee
                     teile[nr] = f with { Farbe = wandFarbe };
                 }
             }
-            return new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten);
+            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null },
+                eckWeg != 0f || gerueckt != 0f || feld is not null);
         }
+        var zierWege = new List<(int Tuer, int Band)>();
         foreach (var zier in StadtTueren.Zierwege(stadt))
         {
             var weg = Vektoren(zier["weg"]);
+            var zierBand = streifen.Count;
             if (StadtTuerweg.Gezeichnet(zier, WegBreite) is { } rund)
             {
                 streifen.Add(new Streifen(rund, WegBreite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f), WegHoehen(rund)));
@@ -482,6 +588,10 @@ public sealed partial class StadtSzene
             var zierModellTuer = !ZierModellTuerAlt.Value && Py.Wahr(zier["modell_tuer"]) && haus.StueckeBis > haus.StueckeVon;
             tueren.Add(TuerSetzen(Py.Str(zier["modell"]), wand, aussen, zierAnfang, MathF.Min(TuerHoehe, haus.Max.Y * 0.7f), zierModellTuer, true,
                 haus.StueckeVon, haus.StueckeBis, fensterJeHaus.GetValueOrDefault(haus.Id) ?? [], haus.Min, haus.Max, Py.Wahr(zier["windfang"])));
+            if (streifen.Count > zierBand)
+            {
+                zierWege.Add((tueren.Count - 1, zierBand));
+            }
             if (grafik is not null)
             {
                 // Phase 8 W11 (Sammelliste 156): die Tuer des Modells auf der Rueckseite (ohne Gehweg) samt Glas und
@@ -584,7 +694,17 @@ public sealed partial class StadtSzene
                 {
                     var block = bloecke.MinBy(bk => Kurve.Abstand(anfang, [new((float)bk.Item1, (float)bk.Item2), new((float)bk.Item3, (float)bk.Item2),
                         new((float)bk.Item3, (float)bk.Item4), new((float)bk.Item1, (float)bk.Item4), new((float)bk.Item1, (float)bk.Item2)]));
-                    var (wand, aussen) = StadtTueren.Wand(new Vector3((float)block.Item1, 0, (float)block.Item2), new Vector3((float)block.Item3, max.Y, (float)block.Item4), anfang);
+                    var (bMin, bMax) = (new Vector3((float)block.Item1, 0, (float)block.Item2), new Vector3((float)block.Item3, max.Y, (float)block.Item4));
+                    var (wand, aussen) = StadtTueren.Wand(bMin, bMax, anfang);
+                    // A 1.51.0 (P12-633): die ganze Tuer auf der Wand, nie auf der Ecke (Haus einer Stufe kleiner als bei Nicos Tuer)
+                    // eine Tuer des Modells genau an Nicos Punkt bleibt die Tuer, auch nahe der Ecke (Werkzeug: Tuer eingerastet)
+                    var aufWand = StadtTueren.AufWand(bMin, bMax, wand, aussen);
+                    if (aufWand != wand && !(modellTuer is not null && mitGrafik) && !(grafik is not null && stuecke.Count > vorher
+                        && StadtTueren.EigeneTuer(stuecke, vorher, stuecke.Count, i => grafik.Modell(stuecke[i].Name), wand, aussen,
+                            Enumerable.Range(vorher, stuecke.Count - vorher).Any(i => StadtTueren.MitGlasTuer(stuecke[i].Name))) is not null))
+                    {
+                        wand = aufWand;
+                    }
                     // niedrige Haeuser (Kiosk, Bahnhof) bekommen eine niedrigere Tuer
                     var hBlock = sichtbar.Where(t => Py.Gleich(t.Teil["art"], "block")).Select(t => Zahl(t.Teil, "h")).DefaultIfEmpty(1f).Max();
                     tueren.Add(TuerSetzen(id, wand, aussen, anfang, MathF.Min(TuerHoehe, hBlock * 0.7f), modellTuer is not null && mitGrafik,
@@ -637,6 +757,33 @@ public sealed partial class StadtSzene
         if (vorrat is not null)
         {
             vorrat.Orte = orteNeu;
+        }
+        // A 1.51.0 (Weisungen P12-639, P12-640): jeder Weg reicht bis an seine Tuer (alle Tueren stehen jetzt in der Welt, auch die der
+        // fein gedrehten Haeuser und die aus dem Vorrat des Werkzeugs)
+        if (!WegAnschlussAlt)
+        {
+            var anschluesse = new List<(int Tuer, int Band)>(zierWege);
+            var zierTueren = zierWege.Select(z => z.Tuer).ToHashSet();
+            foreach (var (wegOrt, band) in wegBand)
+            {
+                var nr = tueren.FindIndex(t => t.Ort == wegOrt);
+                while (nr >= 0 && zierTueren.Contains(nr))
+                {
+                    nr = tueren.FindIndex(nr + 1, t => t.Ort == wegOrt);
+                }
+                if (nr >= 0)
+                {
+                    anschluesse.Add((nr, band));
+                }
+            }
+            foreach (var (nr, band) in anschluesse)
+            {
+                var w = streifen[band];
+                if (w.Hoehen is not null && WegAnTuer(w.Punkte, tueren[nr].Mitte, tueren[nr].Aussen) is { } bisTuer)
+                {
+                    streifen[band] = w with { Punkte = bisTuer, Hoehen = WegHoehen(bisTuer) };
+                }
+            }
         }
         Zugbahn? zugbahn = null;
         if (grafik is not null)
@@ -903,12 +1050,36 @@ public sealed partial class StadtSzene
         {
             FarbenAnwenden(stadt.Daten, grafik, stuecke, haeuser, umgefaerbt);
         }
+        // A 1.51.0 (Weisung P12-645 Punkt 1, Nico „Ja, genau eine Tuer“): an jedem Haus mit Tuer jede weitere Tuer des Modells vorn (ganze
+        // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs); nach dem Faerben der
+        // Gebaeude (sonst aendert die neue Wandfarbe den Hauptton, nach dem sie das ganze Modell umfaerben)
+        var weitereVorher = new Dictionary<int, GrafikModell?>();
+        if (grafik is not null)
+        {
+            foreach (var t in tueren)
+            {
+                var h = haeuser.FirstOrDefault(x => x.Id == t.Ort)
+                    ?? haeuser.FirstOrDefault(x => x.Id.StartsWith(t.Ort + "#", StringComparison.Ordinal) && x.Min.X - 0.05f <= t.Mitte.X
+                        && t.Mitte.X <= x.Max.X + 0.05f && x.Min.Z - 0.05f <= t.Mitte.Y && t.Mitte.Y <= x.Max.Z + 0.05f);
+                if (h is not null && !h.Fein.Aktiv)
+                {
+                    StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
+                        weitereVorher);
+                }
+            }
+        }
         // Engine-Welle A 1.4.0: das Laufraster entsteht neben der Grundlage weiter (die Eingaben stehen jetzt fest, keine wird
         // danach geaendert); wer Laufraster liest, wartet darauf (der Reihe nach: sofort hier wie bisher)
         var laufraster = LaufrasterSpaeter(breite, tiefe, hindernisse, wasser, gleise, strassen, zugangswege, orte, gehwege, teiche, stege, inseln, [.. zebras, .. furten], gelaende);
+        // A 1.51.0 (Weisungen P12-642/P12-644): Art, Schnee und Form jeder Tanne fest nach ihrem Platz zuteilen
+        var tannen = Tannenersatz.Verteilen(stuecke, gruen?.Baeume);
+        // A 1.51.0 (Weisung P12-646): Form jedes Laubbaums fest nach seinem Platz (grosse Gruppen eine Form)
+        var laub = Laubersatz.Verteilen(stuecke, gruen?.Baeume);
         return new StadtSzene(teile, streifen, stuecke, grafik, orte, string.Join(";", signatur), breite, tiefe, laufraster, haeuser)
         {
             _vorrat = vorrat,
+            TannenWahl = tannen,
+            LaubWahl = laub,
             GehWege = zugangswege,
             Bruecken = bruecken,
             BrueckenKaesten = brueckenKaesten,
@@ -933,10 +1104,13 @@ public sealed partial class StadtSzene
             // W11: dazu das Zifferblatt der Bahnhofsuhr
             LichtTeile = alleFenster.Where(f => teile[f.Teil].Farbe != Farben.Fenster && teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil)
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
+            FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
+            ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,
             OrtBloecke = ortBloecke,
             Umgefaerbt = umgefaerbt,
+            WeitereVorher = weitereVorher,
             TexturWahl = Texturen.HausWahl(stadt.Daten),
             GebackenesLicht = stadt.Fassung?.Licht,
             Parks = parkFlaechen,
@@ -954,6 +1128,8 @@ public sealed partial class StadtSzene
             Parkplaetze = parkplaetze,
             MitGehweg = gehwege.Count > 0,
             Gelaende = gelaende,
+            BodenTeile = bodenTeile,
+            Boegen = boegen,
             LaternenOhnePlatzAuslassen = Stadtbau.Nachsicht.An,
         };
     }

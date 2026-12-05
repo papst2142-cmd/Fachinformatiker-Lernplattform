@@ -570,8 +570,10 @@ public static partial class StadtbauPruefung
     }
 
     /// <summary>Abstand quer zur Tuer zwischen Tuermitte und Anfang des Fusswegs (Gehwegmitte = Tuermitte).</summary>
+    /// <remarks>A 1.51.0 (Weisung P12-640): gemessen an der Stelle vor dem Ruecken durch das Spiel (<see cref="StadtTuer.Gerueckt"/>);
+    /// dort fuehrt der Weg selbst mittig an die gerueckte Tuer.</remarks>
     internal static float TuerVersatz(StadtTuer tuer) =>
-        MathF.Abs(Vector2.Dot(tuer.WegAnfang - tuer.Mitte, new Vector2(-tuer.Aussen.Y, tuer.Aussen.X)));
+        MathF.Abs(Vector2.Dot(tuer.WegAnfang - tuer.Mitte, new Vector2(-tuer.Aussen.Y, tuer.Aussen.X)) + tuer.Gerueckt);
 
     /// <summary>Abstand eines Punkts zur naechsten Wand eines Blocks (innerhalb ihrer Spanne, sonst gross).</summary>
     internal static float AufWand(float x, float z, float w, float t, Vector2 p)

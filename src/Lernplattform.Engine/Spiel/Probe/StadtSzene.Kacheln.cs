@@ -134,8 +134,11 @@ public sealed partial class StadtSzene
         return (netz, bereiche, hoehen);
     }
 
-    /// <summary>Welle Nachladen: nimmt die Auswahl dieses Teil (Index <paramref name="i"/>; 0 und 1 sind die Bodenquader)?</summary>
-    private static bool Nimmt(Auswahl? auswahl, int i, Teil t)
+    /// <summary>
+    /// Welle Nachladen: nimmt die Auswahl dieses Teil (Index <paramref name="i"/>; die ersten <paramref name="bodenTeile"/> sind
+    /// die Bodenquader, 2, mit einer Senke mehr, <see cref="BodenTeile"/>)?
+    /// </summary>
+    private static bool Nimmt(Auswahl? auswahl, int i, Teil t, int bodenTeile)
     {
         if (auswahl is null)
         {
@@ -143,9 +146,9 @@ public sealed partial class StadtSzene
         }
         if (auswahl.NurBoden)
         {
-            return i < 2;
+            return i < bodenTeile;
         }
-        if (i < 2 || auswahl.Kachel is not { } k)
+        if (i < bodenTeile || auswahl.Kachel is not { } k)
         {
             return false;
         }

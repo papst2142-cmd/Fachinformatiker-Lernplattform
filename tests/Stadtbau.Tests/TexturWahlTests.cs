@@ -80,9 +80,10 @@ public class TexturWahlTests
         p.AussenAendern("Laterne 20", Daten.Laterne20Frei);
         Assert.True(p.AussenAendern("Textur Wand", a => AussenBearbeitung.TexturSetzen(a, "bank", "wand", Texturen.WandFarbe)));
         var werkzeug = Schichten(Werkzeug(p), "bank");
-        Assert.DoesNotContain(werkzeug.Keys, s => Texturen.Alle[s].Art == "wand");
-        // Flachdaecher ohne Bitumen (A 1.50.0, Nico: Daecher wie heute)
-        Assert.False(werkzeug.ContainsKey(Texturen.Bitumen));
+        // Sondermarken (Glas, Fenster b an der Bank, Dach, Wasser) sind keine Schichten aus Texturen.Alle
+        Assert.DoesNotContain(werkzeug.Keys, s => s < Texturen.Alle.Count && Texturen.Alle[s].Art == "wand");
+        // A 1.51.0 (Weisung P12-622): Bitumen auf allen Flachdaechern (bis A 1.50.0 ohne, Gegenprobe DaecherTests)
+        Assert.True(werkzeug.ContainsKey(Texturen.Bitumen));
         var f = StadtFassung.Lesen(p.Exportieren(Zeit));
         Assert.Equal(werkzeug, Schichten(Spiel(f), "bank"));
     }

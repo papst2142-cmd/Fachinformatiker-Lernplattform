@@ -115,6 +115,34 @@ public sealed class GrafikBibliothek
     {
         _modelle = modelle;
         Bloecke = bloecke;
+        Stamm = this;
+    }
+
+    /// <summary>
+    /// Die Bibliothek, aus der diese mit <see cref="Mit(IEnumerable{GrafikModell})"/> entstand (sonst sie selbst). Ein Modell mit
+    /// demselben Objekt wie im Stamm ist dasselbe Modell: Merker der Tueren gelten dann fuer alle Bibliotheken eines Stamms
+    /// (Lauf 1448: das Werkzeug baut je Pruefung eine neue Bibliothek mit den eigenen Gebaeuden, die Merker waren immer leer).
+    /// </summary>
+    public GrafikBibliothek Stamm { get; private init; }
+
+    /// <summary>
+    /// Traeger fuer Merker: der <see cref="Stamm"/>, wenn jedes Modell <paramref name="namen"/> hier dasselbe Objekt ist wie im
+    /// Stamm (auch: fehlt in beiden); sonst diese Bibliothek selbst (ein eigenes Gebaeude gleichen Namens kann anders aussehen).
+    /// </summary>
+    public GrafikBibliothek MerkerTraeger(IEnumerable<string> namen)
+    {
+        if (ReferenceEquals(Stamm, this))
+        {
+            return this;
+        }
+        foreach (var n in namen)
+        {
+            if (!ReferenceEquals(Modell(n), Stamm.Modell(n)))
+            {
+                return this;
+            }
+        }
+        return Stamm;
     }
 
     public IReadOnlyCollection<GrafikModell> Modelle => _modelle.Values;
@@ -168,7 +196,7 @@ public sealed class GrafikBibliothek
                 throw new InvalidDataException("Grafik " + m.Name + " gibt es schon");
             }
         }
-        return new GrafikBibliothek(alle, new Dictionary<string, string>(Bloecke));
+        return new GrafikBibliothek(alle, new Dictionary<string, string>(Bloecke)) { Stamm = Stamm };
     }
 
     /// <summary>
@@ -187,7 +215,7 @@ public sealed class GrafikBibliothek
                 throw new InvalidDataException("Zuordnung " + k + " gibt es schon oder Grafik " + v + " fehlt");
             }
         }
-        return new GrafikBibliothek(mit._modelle, alle);
+        return new GrafikBibliothek(mit._modelle, alle) { Stamm = Stamm };
     }
 
     /// <summary>

@@ -649,6 +649,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
                 + (Systemwerte.Kopf?.Invoke() is { Length: > 0 } system ? "\n" + system : "")
                 // Welle A 1.41.0 (Weisung P12-548 Punkt 1): die Zeile "Spiel betreten in Teilen" ueberlebt ein neues OpenGL
                 + (BetretenZeile.Length > 0 ? "\n" + BetretenZeile : "");
+            ShaderOhneTex = !ShaderVoll.Value && !Grafikstufen.TexturenErlaubt(gl.Renderer, out _);
             _programm = Programm(gl, es, v);
             _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");
             _ortModell = gl.GetUniformLocationString(_programm, "uModell");
@@ -668,6 +669,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
             // Welle G5a: Texturen im Hintergrund lesen, hochgeladen wird beim ersten Bild, sobald sie da sind
             TexturenVergessen();
             LichtVergessen();
+            BodenkarteVergessen();
             TexturenVorladen();
             _genauigkeitGemeldet = false;
             GenauigkeitZeilen = "";
@@ -728,6 +730,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _instanzProgramm = 0;
         TexturenVergessen();
         LichtVergessen();
+        BodenkarteVergessen();
         _instanzen.Clear();
         _gruen = null;
         _autoNetze.Clear();

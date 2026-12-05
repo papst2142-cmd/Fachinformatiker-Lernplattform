@@ -41,6 +41,9 @@ public sealed class StadtTuerenTests
     /// <summary>Grenze fuer den Versatz zwischen Mitte des Gehwegs und Mitte der sichtbaren Tuer (Weisung P8-30: 0,02).</summary>
     internal const float MittigGrenze = 0.02f;
 
+    /// <summary>Weisung P12-640: in der alten Stadt (mit Grafik) von Nicos Punkt weggerueckte Tueren (seitlich, wie gemessen).</summary>
+    private static readonly (string Ort, float Seitlich)[] VersetztAlteStadt = [("lindenau", -0.05f)];
+
     public static TheoryData<bool> MitGrafik => [true, false];
 
     [Theory]
@@ -89,14 +92,24 @@ public sealed class StadtTuerenTests
             // Mitte der Tuer und Anfang (Tuer-Ende) des Fusswegs hoechstens 0,02 auseinander, quer zur Wand gemessen
             // (P8-30: vorher 0,05; die Mitte der Modell-Tueren prueft ModellTuerMittig)
             var quer = new Vector2(-tuer.Aussen.Y, tuer.Aussen.X);
-            var versatz = MathF.Abs(Vector2.Dot(tuer.WegAnfang - tuer.Mitte, quer));
-            Assert.True(versatz <= MittigGrenze, tuer.Ort + ": Gehweg nicht mittig (" + versatz + ")");
+            var versatz = Vector2.Dot(tuer.WegAnfang - tuer.Mitte, quer);
+            // A 1.51.0 (Weisung P12-640): an Lindenau (alte Stadt) rueckt die eigene Tuer 0,05 von Nicos Punkt weg auf glatte Wand
+            // (Tuerfeld); feste Tabelle, dort fuehrt der Weg selbst mittig an die Tuer (TuerenNicoStadtTests.WegDavorFunde)
+            var erlaubt = mitGrafik ? VersetztAlteStadt.Where(v => v.Ort == tuer.Ort).Select(v => (float?)v.Seitlich).FirstOrDefault() : null;
+            Assert.True(MathF.Abs(versatz - (erlaubt ?? 0f)) <= MittigGrenze, tuer.Ort + ": Gehweg nicht mittig (" + versatz + ")");
+            if (erlaubt is not null)
+            {
+                Assert.Empty(TuerenNicoStadtTests.WegDavorFunde(szene, tuer));
+            }
             // der Gehweg reicht bis an die Wand: liegt sein Anfang vor der Wand, fuehrt ein Stueck Gehweg bis zur Tuer
             var luecke = Vector2.Dot(tuer.WegAnfang - tuer.Mitte, tuer.Aussen);
             Assert.True(luecke >= -0.05f, tuer.Ort + ": Gehweg beginnt im Haus (" + luecke + ")");
             if (luecke > 0.02f)
             {
-                Assert.Contains(szene.Teile, t => t.Y2 <= 0.05f && Drin(t, tuer.Mitte + (tuer.Aussen * 0.01f)) && Drin(t, tuer.WegAnfang));
+                // bis A 1.50.0 ein eigenes Band; seit A 1.51.0 reicht der Weg selbst bis an die Tuer (StadtSzene.WegAnTuer)
+                Assert.True(szene.Teile.Any(t => t.Y2 <= 0.05f && Drin(t, tuer.Mitte + (tuer.Aussen * 0.01f)) && Drin(t, tuer.WegAnfang))
+                    || szene.Streifen.Any(w => w.Breite <= StadtSzene.WegBreite + 0.01f && Kurve.Abstand(tuer.Mitte + (tuer.Aussen * 0.01f), w.Punkte) <= w.Breite / 2
+                        && Kurve.Abstand(tuer.WegAnfang, w.Punkte) <= w.Breite / 2), tuer.Ort + ": kein Gehweg bis zur Tuer");
             }
         }
         // Stellwerk (Nico 3a): Gehweg zur Strasse, Tuer, Schild; nicht betretbar (kein Ort)

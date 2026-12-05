@@ -14,9 +14,14 @@ namespace Stadtbau.Core;
 public sealed partial class Projekt
 {
     private (string Schluessel, Func<Vector2, bool>? Regel, Dictionary<(int I, int J), bool> Gemerkt)? _malbar;
+    private (string Schluessel, Func<Vector2, bool>? Regel, Dictionary<(int I, int J), bool> Gemerkt)? _malbarSenke;
 
-    /// <summary>Darf der Pinsel den Rasterpunkt (i, j) aendern? null = keine Sperre (Gegenprobe oder Stadt laesst sich nicht bauen).</summary>
-    public Func<int, int, bool>? PinselMalbar()
+    /// <summary>
+    /// Darf der Pinsel den Rasterpunkt (i, j) aendern? null = keine Sperre (Gegenprobe oder Stadt laesst sich nicht bauen).
+    /// S 0.78.0 (G5c): mit <paramref name="senke"/> die Regel fuer Hoehen unter 0 (eine Senke darf unter einer Strasse liegen,
+    /// dort setzt das Programm die Bruecke; sonst dieselben Hindernisse).
+    /// </summary>
+    public Func<int, int, bool>? PinselMalbar(bool senke = false)
     {
         if (AussenBearbeitung.PinselOhneSperreFuerTests)
         {
@@ -26,17 +31,24 @@ public sealed partial class Projekt
         var teil = "stadtdaten/" + Gelaende.Abschnitt;
         var schluessel = string.Join("\n", Aussen.TeileText(a).Where(e => e.Key != teil).OrderBy(e => e.Key, StringComparer.Ordinal)
             .Select(e => e.Key + "=" + e.Value));
-        if (_malbar is not { } m || m.Schluessel != schluessel)
+        if ((senke ? _malbarSenke : _malbar) is not { } m || m.Schluessel != schluessel)
         {
             Func<Vector2, bool>? regel = null;
             if (SzeneOhneLaternen(a, true) is { } szene)
             {
                 using var nachsicht = Nachsicht.Werkzeugansicht();
                 var fassung = Aussen.Fassung(a, Basis, Innenraeume(), 1, null, Werkzeug.Kennzeile, "", "");
-                regel = StadtbauPruefung.GelaendeMalbar(szene, fassung);
+                regel = StadtbauPruefung.GelaendeMalbar(szene, fassung, senke);
             }
             m = (schluessel, regel, []);
-            _malbar = m;
+            if (senke)
+            {
+                _malbarSenke = m;
+            }
+            else
+            {
+                _malbar = m;
+            }
         }
         if (m.Regel is not { } r)
         {

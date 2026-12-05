@@ -3,6 +3,18 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.78.0
+
+Das Werkzeug baut neue Städte auf der Stadt auf, die das Spiel gerade zeigt, und der Pinsel kann jetzt auch Senken mit Wasser malen.
+
+- Ein neues Projekt aus Stadt 1 beginnt jetzt mit genau der Stadt, die im Spiel zu sehen ist (mit den gemalten Hügeln). Ältere Projekte öffnen sich weiter mit ihrer eigenen Stadt und werden dabei nicht umgeschrieben. Ein Hinweis nennt das und bietet einen Knopf, um ein neues Projekt aus der Stadt des Spiels anzulegen.
+- Der Pinsel „Senken“ gräbt jetzt auch unter die Wiese. Eine Senke füllt sich bis zu einem festen Wasserstand mit Wasser, am Rand liegt Kies.
+- Eine Straße über einer Senke wird von selbst zur Brücke mit Platte, offenem Geländer und Bogen. Unter einer Straße darf gesenkt werden, gehoben wird dort weiterhin nicht.
+- Die Spielfigur geht über die Brücke und nie ins Wasser.
+- Die 3D-Ansicht zeigt die Jahreszeiten, das bewegte Wasser, Bitumen auf Flachdächern und die Fenster von Bank und Amt wie das Spiel.
+- Die 3D-Ansicht zeigt die Türen, Wege und Fensterkästen wie das Spiel: an jedem Haus nur die Tür zum Weg, die blauen Kästen der Betriebswerkstatt auf der Wand. Die Stadt-Datei bleibt dabei unverändert.
+- Projekte und Export-Dateien mit einer Senke haben ein neues Format. Alle anderen behalten ihr bisheriges Format und öffnen sich wie bisher.
+
 ## S 0.77.0
 
 Häuser und Räume bekommen echte Oberflächen wie im Spiel der Lernplattform, und das Werkzeug rechnet beim Export das Licht der Stadt.

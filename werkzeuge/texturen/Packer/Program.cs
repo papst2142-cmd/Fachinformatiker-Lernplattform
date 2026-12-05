@@ -44,7 +44,7 @@ public static class Programm
             "klein" => (3, 512, false),
             _ => throw new ArgumentException(a[0]),
         };
-        var alle = Lernplattform.Core.Spiel.Probe.Texturen.Alle;
+        var alle = Lernplattform.Core.Spiel.Probe.Texturen.Gepackt;
         var stufen = (int)Math.Log2(groesse) + 1;
         var farbe = new List<byte>[stufen];
         var tiefe = new List<byte>[stufen];

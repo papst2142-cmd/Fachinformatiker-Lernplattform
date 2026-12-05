@@ -70,8 +70,14 @@ public static partial class StadtbauPruefung
         }
     }
 
-    /// <summary>Ein Kern des Gelaendes: Strecke (A, B) mit Radius; Huegel = Ruecken, gemalte Hoehe = Punkt mit Radius Raster.</summary>
-    private sealed record GelaendeKern(string Name, Vector2 A, Vector2 B, float R);
+    /// <summary>
+    /// Ein Kern des Gelaendes: Strecke (A, B) mit Radius; Huegel = Ruecken, gemalte Hoehe = Punkt mit Radius Raster. Seit A 1.51.0
+    /// (G5c) mit <paramref name="Senke"/> = gemalte Hoehe unter 0 (darf unter einer Strasse liegen).
+    /// </summary>
+    private sealed record GelaendeKern(string Name, Vector2 A, Vector2 B, float R, bool Senke = false);
+
+    /// <summary>Art „Strasse“ der Hindernisse (eine Senke darf darunter liegen).</summary>
+    private const string StrasseArt = "einer Straße";
 
     private static List<GelaendeKern> Kerne(Gelaende g)
     {
@@ -80,10 +86,10 @@ public static partial class StadtbauPruefung
             var m = new Vector2(h.X, h.Z);
             return new GelaendeKern($"Hügel Nr. {h.Nr}", m - (h.Richtung * h.Ruecken), m + (h.Richtung * h.Ruecken), h.Radius);
         }).ToList();
-        foreach (var ((i, j), _) in g.Gemalt)
+        foreach (var ((i, j), h) in g.Gemalt)
         {
             var p = new Vector2(i * Gelaende.Raster, j * Gelaende.Raster);
-            kerne.Add(new GelaendeKern("Gemaltes Gelände", p, p, Gelaende.Raster));
+            kerne.Add(new GelaendeKern("Gemaltes Gelände", p, p, Gelaende.Raster, h < 0));
         }
         return kerne;
     }
@@ -126,7 +132,7 @@ public static partial class StadtbauPruefung
             if (linie.Count >= 2)
             {
                 var halb = (StadtSzene.StrassenBreite / 2) + StadtSzene.GehwegBreite(l);
-                hindernisse.Add(("einer Straße", p => Kurve.Abstand(p, linie) - halb));
+                hindernisse.Add((StrasseArt, p => Kurve.Abstand(p, linie) - halb));
             }
         }
         foreach (var (linie, halb) in szene.BaumSperren)
@@ -179,9 +185,10 @@ public static partial class StadtbauPruefung
     /// <see cref="Gelaende.Saum"/> zu Haus, Strasse, Fussweg, Gleis, Wasser, Platz, Parkplatz, Haltestelle, Zebrastreifen,
     /// Ampel); was der Pinsel malt, meldet die Pruefung darum nie rot. Das Ergebnis haelt die Hindernisse fest (fuer viele Punkte).
     /// </summary>
-    public static Func<Vector2, bool> GelaendeMalbar(StadtSzene szene, StadtFassung fassung)
+    public static Func<Vector2, bool> GelaendeMalbar(StadtSzene szene, StadtFassung fassung, bool senke = false)
     {
-        var hindernisse = GelaendeHindernisse(szene, fassung);
+        // A 1.51.0 / S 0.78.0 (G5c): eine Senke (Hoehe unter 0) darf unter einer Strasse liegen (Bruecke von selbst)
+        var hindernisse = GelaendeHindernisse(szene, fassung).Where(h => !senke || h.Art != StrasseArt).ToList();
         return p =>
         {
             var k = new GelaendeKern("Gemaltes Gelände", p, p, Gelaende.Raster);
@@ -239,7 +246,7 @@ public static partial class StadtbauPruefung
             }
             var art = "";
             var abstand = float.MaxValue;
-            foreach (var h in hindernisse)
+            foreach (var h in hindernisse.Where(h => !k.Senke || h.Art != StrasseArt))
             {
                 var a = KernAbstand(k, h.Abstand);
                 if (a < abstand)

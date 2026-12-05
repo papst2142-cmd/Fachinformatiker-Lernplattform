@@ -22,18 +22,31 @@ public class TexturenTests
             "acg_RoofingTiles006", "acg_RoofingTiles008", "ph_clay_roof_tiles_02", "ph_clay_roof_tiles_03", "ph_grey_roof_tiles_02",
             "ph_roof_09", "acg_Carpet012", "acg_Carpet006", "acg_Carpet014", "ph_concrete_floor_worn_001",
             "acg_Gravel022",
+            // A 1.51.0 Jahreszeiten und Wasser
+            "acg_Grass008", "eigen_Blumen", "eigen_Blumenm", "eigen_LaubBunt", "eigen_LaubBuntm", "acg_Snow001", "acg_Snow002",
+            "acg_Ice002", "eigen_Wellen", "eigen_Nadeln",
         ];
         Assert.Equal(soll, Texturen.Alle.Select(t => t.Kennung));
         Assert.True(Texturen.Alle.Count < Texturen.Grenze, "Schichten reichen bis an die Sondermarken (Glas)");
-        Assert.All(Texturen.Alle, t => Assert.True(t.KachelMeter > 0 && t.Quelle is "Poly Haven" or "ambientCG", t.Kennung));
+        Assert.All(Texturen.Alle, t => Assert.True(t.KachelMeter > 0 && t.Quelle is "Poly Haven" or "ambientCG" or "eigenes Werk" or "eigenes Werk aus ambientCG", t.Kennung));
         Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle == "Poly Haven", t.Kennung.StartsWith("ph_", StringComparison.Ordinal)));
+        Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle == "ambientCG", t.Kennung.StartsWith("acg_", StringComparison.Ordinal)));
+        Assert.All(Texturen.Alle, t => Assert.Equal(t.Quelle.StartsWith("eigenes Werk", StringComparison.Ordinal), t.Kennung.StartsWith("eigen_", StringComparison.Ordinal)));
+        // A 1.51.0 (Laubbaeume P12-646): Zusatz-Schichten nur ueber den Namen, in der Datei nach Alle; eigene Werke
+        Assert.Equal(["eigen_Blattwerk", "eigen_Blattwerkm"], Texturen.Zusatz.Select(t => t.Kennung));
+        Assert.Equal(Texturen.Alle.Count, Texturen.ZusatzSchicht("eigen_Blattwerk"));
+        Assert.Equal(Texturen.Alle.Count + 1, Texturen.ZusatzSchicht("eigen_Blattwerkm"));
+        Assert.All(Texturen.Zusatz, t => Assert.True(t.KachelMeter > 0 && t.Quelle == "eigenes Werk" && t.Kennung.StartsWith("eigen_", StringComparison.Ordinal), t.Kennung));
+        Assert.All(Texturen.Zusatz, t => Assert.Equal(-1, Texturen.Schicht(t.Kennung)));
+        // Sondermarken liegen ueber allen Schichten
+        Assert.True(Texturen.Alle.Count <= Texturen.Glas && Texturen.Glas < Texturen.Fenster && Texturen.Fenster < Texturen.Dach && Texturen.Dach < Texturen.Wasser);
     }
 
     /// <summary>Jede Textur hat Farbbild und Normal-Map als Quelle im Repo (der Bau packt daraus), keine Datei ohne Eintrag.</summary>
     [Fact]
     public void Quellen_JeTexturFarbeUndNormal_KeineUebrig()
     {
-        var soll = Texturen.Alle.SelectMany(t => new[] { t.Kennung + "_farbe.jpg", t.Kennung + "_normal.jpg" }).Order(StringComparer.Ordinal);
+        var soll = Texturen.Gepackt.SelectMany(t => new[] { t.Kennung + "_farbe.jpg", t.Kennung + "_normal.jpg" }).Order(StringComparer.Ordinal);
         var ist = Directory.GetFiles(Quelle).Select(Path.GetFileName).Order(StringComparer.Ordinal);
         Assert.Equal(soll, ist);
     }
@@ -74,7 +87,7 @@ public class TexturenTests
     public void Marke_Lesen_Umkehrbar()
     {
         var farbe = new System.Numerics.Vector3(0.3f, 0.6f, 0.9f);
-        foreach (var s in Enumerable.Range(0, Texturen.Alle.Count).Append(Texturen.Glas))
+        foreach (var s in Enumerable.Range(0, Texturen.Alle.Count).Append(Texturen.Glas).Append(Texturen.Fenster).Append(Texturen.Dach).Append(Texturen.Wasser))
         {
             var (schicht, ohne) = Texturen.Lesen(farbe with { Y = farbe.Y + Texturen.Marke(s) });
             Assert.Equal(s, schicht);

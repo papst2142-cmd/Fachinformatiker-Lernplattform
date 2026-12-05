@@ -28,7 +28,11 @@ public sealed class TexturMarkenNurHausTests
         return StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, fest, FestDekoTests.Daten.Value, j);
     }
 
-    /// <summary>Ecken mit Materialmarke (Gruenanteil ab 15,5) eines Netzes, mit Ort.</summary>
+    /// <summary>
+    /// Ecken mit Materialmarke (Gruenanteil ab 15,5) eines Netzes, mit Ort. Ausser der Marke der Tannen-Nadeln (A 1.51.0,
+    /// P12-644): sie steht gewollt auf den Tannen im Gruen und im Paket-Netz, TannenersatzTests.Marke_NurAnTannen prueft sie. Ebenso die
+    /// Marken der Laubbaeume (A 1.51.0, P12-646: Blatt, Rinde, Blatt mit Fransen), LaubersatzTests.Marke_NurAnLaubbaeumen prueft sie.
+    /// </summary>
     private static List<Vector3> Markiert(Netz? netz)
     {
         var aus = new List<Vector3>();
@@ -39,7 +43,8 @@ public sealed class TexturMarkenNurHausTests
         var e = netz.EckenFeld;
         for (var i = 0; i + Netz.Zahlen <= e.Length; i += Netz.Zahlen)
         {
-            if (e[i + 7] > 15.5f)
+            if (e[i + 7] > 15.5f && !(e[i + 7] >= Texturen.Marke(Texturen.Tanne) && e[i + 7] < Texturen.Marke(Texturen.Tanne + 4))
+                && !(e[i + 7] >= Texturen.Marke(Laubersatz.Blatt) && e[i + 7] < Texturen.Marke(Laubersatz.BlattFransen + 8)))
             {
                 aus.Add(new Vector3(e[i], e[i + 1], e[i + 2]));
             }
@@ -166,24 +171,5 @@ public sealed class TexturMarkenNurHausTests
             }
         }
         return zahl;
-    }
-
-    /// <summary>
-    /// A 1.50.0 (Nico 03.12.2026 20:01 MEZ, Karte „Ohne Bitumen, Daecher wie heute“): kein Dach bekommt von selbst Bitumen; alle
-    /// Daecher richtet A 1.51.0 (Weisung P12-609). Gegenprobe: mit der alten Regel (BitumenFuerTests) gibt es Bitumen-Ecken.
-    /// </summary>
-    [Fact]
-    public void KeinBitumen_AufDaechern_GegenprobeAlteRegel()
-    {
-        Assert.Equal(0, BitumenEcken(Szene(null, Jahreszeit.Sommer)));
-        StadtSzene.BitumenFuerTests = true;
-        try
-        {
-            Assert.True(BitumenEcken(Szene(null, Jahreszeit.Sommer)) > 100);
-        }
-        finally
-        {
-            StadtSzene.BitumenFuerTests = false;
-        }
     }
 }

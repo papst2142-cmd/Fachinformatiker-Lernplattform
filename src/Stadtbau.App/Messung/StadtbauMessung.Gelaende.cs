@@ -13,7 +13,7 @@ namespace Stadtbau.Messung;
 /// in „Natur und Licht“ setzen bis zum Bild (Messpunkt „Huegel setzen (bis zum Bild)“, wiederholbar): ohne roten Fund, die
 /// Draufsicht zeichnet Hoehenlinien mit Beschriftung (Ebene „Gelände“ aus: keine, Gegenprobe). Ein Hügel an der Strasse ist
 /// rot (Gegenprobe Rand 1,5). Pinsel „Heben“ mit einem Finger ueber die Wiese (Messpunkt „Pinselzug (bis zum Bild)“,
-/// wiederholbar): ein Schritt im Verlauf; ein Zug „Senken“ auf flacher Wiese aendert nichts und ist kein Schritt (Gegenprobe).
+/// wiederholbar): ein Schritt im Verlauf; ein Zug „Senken“ auf flacher Wiese malt seit S 0.78.0 eine Senke (ein Schritt, danach zurueck).
 /// In 3D mit einem Tipp des Fingers (Messpunkt „3D Huegel setzen (bis zum Bild)“). Layout PC und Tablet, hell und dunkel.
 /// </summary>
 public static partial class StadtbauMessung
@@ -139,13 +139,20 @@ public static partial class StadtbauMessung
         {
             a.Rueckgaengig();
         }
-        // ein Zug, der bleibt (fuer das Layout), dann Gegenprobe „Senken“ auf flacher Wiese: nichts, kein Schritt
+        // ein Zug, der bleibt (fuer das Layout). Seit S 0.78.0 (G5c, Weisung P12-619 Punkt 3) malt „Senken“ auf flacher Wiese
+        // eine Senke unter 0: genau ein Schritt, danach zurueck (bis S 0.77.0 aenderte der Zug dort nichts; Lauf 1448)
         k.PinselZugAnwenden([new(6, 12), new(10, 12)]);
         a.PinselWaehlen(PinselArt.Senken);
         var vorher = p.SchritteZurueck;
-        if (k.PinselZugAnwenden([new(25, 15), new(27, 15)]) || p.SchritteZurueck != vorher)
+        var senke = k.PinselZugAnwenden([new(25, 15), new(27, 15)]);
+        var tief = AussenBearbeitung.GemaltListe(p.AussenStand).Count(x => x is List<object?> { Count: 3 } q && q[2] is long h && h < 0);
+        if (!senke || p.SchritteZurueck != vorher + 1 || tief == 0)
         {
-            Fund("Pinsel: „Senken“ auf flacher Wiese hat einen Schritt gemacht (Gegenprobe)");
+            Fund(string.Create(Inv, $"Pinsel: „Senken“ auf flacher Wiese gab keine Senke (Zug {senke}, Schritte +{p.SchritteZurueck - vorher}, Punkte unter 0: {tief})"));
+        }
+        if (senke)
+        {
+            a.Rueckgaengig();
         }
         a.PinselWaehlen(PinselArt.Heben);
         await AlleGroessenAsync(a, f, "Pinsel");

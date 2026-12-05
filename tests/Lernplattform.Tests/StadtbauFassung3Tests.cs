@@ -12,6 +12,8 @@ namespace Lernplattform.Tests;
 /// gebackenes Licht (Zeile "licht" vor der Pruefsumme); neu sind nur der Kopf ("formatversion" 6, "fassung" 3) und die
 /// Pruefsumme. Das Licht der Datei ist genau das Licht, das die Szene des Spiels aus ihren Haeusern rechnet (Datei = Spiel);
 /// eine Datei ohne Licht zeichnet ohne Licht. Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG3_SCHREIBEN=1</c> (nie von Hand).
+/// Seit A 1.51.0 (Weisung P12-640, Sollwert-Aenderung Nr. 37) gilt Fassung 4 (Licht mit den Tueren aus P12-640); Fassung 3 bleibt
+/// unveraendert liegen, ihr Licht ist die Rechnung des Spiels mit den Tueren wie vor P12-640 (<see cref="Tuerfeld.AltFuerTests"/>).
 /// </summary>
 public sealed class StadtbauFassung3Tests
 {
@@ -34,7 +36,26 @@ public sealed class StadtbauFassung3Tests
         StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, null, FestDekoTests.Daten.Value);
 
     /// <summary>Das Licht von Fassung 2 aus der Szene des Spiels (Grundlage der Fassung 3).</summary>
-    private static readonly Lazy<Lichtkarte> Licht2 = new(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!);
+    private static readonly Lazy<Lichtkarte> Licht2 = new(() => MitTuerenVorP12640(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!));
+
+    /// <summary>
+    /// A 1.51.0: Rechnung mit den Tueren wie vor Weisung P12-640 (so entstand das Licht der Fassung 3), dazu die Kaesten an der Kante
+    /// des Hauskastens wie vor Weisung P12-648.
+    /// </summary>
+    private static T MitTuerenVorP12640<T>(Func<T> rechnung)
+    {
+        Tuerfeld.AltFuerTests = true;
+        StadtSzene.TorAltFuerTests = true;
+        try
+        {
+            return rechnung();
+        }
+        finally
+        {
+            StadtSzene.TorAltFuerTests = false;
+            Tuerfeld.AltFuerTests = false;
+        }
+    }
 
     [Fact]
     public void Schreiben_NurMitSchalter()
@@ -49,9 +70,9 @@ public sealed class StadtbauFassung3Tests
     }
 
     [Fact]
-    public void Aktiv_IstFassung3_FormatOhneFund()
+    public void Fassung3_FormatOhneFund()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        var f = Fassung3.Value;
         Assert.Equal(3, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         Assert.Empty(StadtbauPruefung.Format(Py.Lesen(Bytes(Datei3))));
@@ -83,13 +104,16 @@ public sealed class StadtbauFassung3Tests
         Assert.Null(f2.Licht);
     }
 
-    /// <summary>Datei = Spiel: das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 3 rechnet.</summary>
+    /// <summary>
+    /// Datei = Spiel (bis A 1.51.0): das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 3 mit den Tueren wie vor
+    /// P12-640 rechnet; mit den Tueren von heute gilt Fassung 4 (<see cref="StadtbauFassung4Tests"/>).
+    /// </summary>
     [Fact]
-    public void Licht_GleichDerRechnungDesSpiels()
+    public void Licht_GleichDerRechnungDesSpiels_TuerenVorP12640()
     {
         var sz = Szene(Fassung3.Value);
         var datei = Fassung3.Value.Licht!;
-        var gerechnet = Lichtkarte.Rechnen(sz)!;
+        var gerechnet = MitTuerenVorP12640(() => Lichtkarte.Rechnen(Szene(Fassung3.Value))!);
         Assert.Equal((gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z), (datei.Breite, datei.Hoehe, datei.X, datei.Z));
         Assert.True(gerechnet.Rg.AsSpan().SequenceEqual(datei.Rg), "Licht der Datei weicht von der Rechnung des Spiels ab");
         // die Szene nimmt das Licht aus der Datei
