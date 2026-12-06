@@ -237,48 +237,59 @@ public sealed class SpielQuestTests
     [Fact]
     public void QuestgeberDraussen_ImNetzDesHausesIhresOrts_GegenprobeImPaket()
     {
-        var stadt = Fassung0.StadtFuer(MitKarte);
-        var stadtQ = new Stadt(Angewendet.Value, Stadtdaten()) { Fassung = Fassung0 };
-        var grafik = SpielGrafikTests.Bibliothek.Value;
-        StadtSzene Bauen(Stadt s) => StadtSzene.Bauen(s, null, grafik, null, FestDekoTests.Daten.Value, Jahreszeit.Sommer);
-        var ohne = Bauen(stadt);
-        var mit = Bauen(stadtQ);
-        Assert.Equal(["petra", NeuQg], mit.Questgeber.Select(q => q.Id));
-        Assert.Equal(13.0, mit.Questgeber[0].X);
-        Assert.Equal(10.5, mit.Questgeber[0].Z);
-        long D(Netz? n) => (n?.Indizes.Count ?? 0) / 3;
-        long Summe(IReadOnlyDictionary<StadtHaus, Netz>? h) => h?.Values.Sum(D) ?? 0;
-        var figur = D(StadtSzene.QuestgeberNetz(grafik, Aussehen(), fern: false));
-        var kasten = D(StadtSzene.QuestgeberNetz(grafik, Aussehen(), fern: true));
-        Assert.True(figur > kasten && kasten > 0);
-        var a = ohne.Vorbereiten();
-        var b = mit.Vorbereiten();
-        // jeder Questgeber steht im Haus seines Orts (Sichtkegel und Fernform des Hauses, Welle D1)
-        foreach (var q in mit.Questgeber)
-        {
-            var haus = mit.Haeuser.Single(h => h.Id == mit.QuestgeberOrt(q));
-            var hausOhne = ohne.Haeuser.Single(h => h.Id == haus.Id);
-            Assert.Contains(q, mit.QuestgeberJeHaus[haus.Id]);
-            var zahl = mit.QuestgeberJeHaus[haus.Id].Count;
-            Assert.Equal(D(a.Haeuser[hausOhne]) + (zahl * figur), D(b.Haeuser[haus]));
-            Assert.Equal(D(a.HaeuserFern![hausOhne]) + (zahl * kasten), D(b.HaeuserFern![haus]));
-        }
-        Assert.Equal(Summe(a.Haeuser) + (2 * figur), Summe(b.Haeuser));
-        // kein neuer Zeichenaufruf: Stadt und Paket-Netz unveraendert
-        Assert.Equal(D(a.Stadt), D(b.Stadt));
-        Assert.Equal(D(a.PaketNah), D(b.PaketNah));
-        Assert.Equal(D(a.PaketFern), D(b.PaketFern));
-        // Gegenprobe (Stand vor der Regel je Haus): alle im Paket-Netz, die Haeuser ohne Questgeber
-        StadtSzene.QuestgeberImPaketFuerTests = true;
+        // A 1.52.0 (P12-684): die Zahl der Dreiecke gilt fuer den Bau ohne das Schliessen offener Stufen nach dem Questgeber (P684T,
+        // eigener Test Stadtbau.Tests.Baupruefung684Tests); dieses schliesst Stufen zwischen Figur und Haus mit eigenen Streifen
+        var gegenprobe = Gegenprobe.OhneFuerTests;
+        Gegenprobe.OhneFuerTests = (gegenprobe is null ? "" : gegenprobe + ",") + "P684T";
         try
         {
-            var alt = Bauen(stadtQ).Vorbereiten();
-            Assert.Equal(D(a.PaketNah) + (2 * figur), D(alt.PaketNah));
-            Assert.Equal(Summe(a.Haeuser), Summe(alt.Haeuser));
+            var stadt = Fassung0.StadtFuer(MitKarte);
+            var stadtQ = new Stadt(Angewendet.Value, Stadtdaten()) { Fassung = Fassung0 };
+            var grafik = SpielGrafikTests.Bibliothek.Value;
+            StadtSzene Bauen(Stadt s) => StadtSzene.Bauen(s, null, grafik, null, FestDekoTests.Daten.Value, Jahreszeit.Sommer);
+            var ohne = Bauen(stadt);
+            var mit = Bauen(stadtQ);
+            Assert.Equal(["petra", NeuQg], mit.Questgeber.Select(q => q.Id));
+            Assert.Equal(13.0, mit.Questgeber[0].X);
+            Assert.Equal(10.5, mit.Questgeber[0].Z);
+            long D(Netz? n) => (n?.Indizes.Count ?? 0) / 3;
+            long Summe(IReadOnlyDictionary<StadtHaus, Netz>? h) => h?.Values.Sum(D) ?? 0;
+            var figur = D(StadtSzene.QuestgeberNetz(grafik, Aussehen(), fern: false));
+            var kasten = D(StadtSzene.QuestgeberNetz(grafik, Aussehen(), fern: true));
+            Assert.True(figur > kasten && kasten > 0);
+            var a = ohne.Vorbereiten();
+            var b = mit.Vorbereiten();
+            // jeder Questgeber steht im Haus seines Orts (Sichtkegel und Fernform des Hauses, Welle D1)
+            foreach (var q in mit.Questgeber)
+            {
+                var haus = mit.Haeuser.Single(h => h.Id == mit.QuestgeberOrt(q));
+                var hausOhne = ohne.Haeuser.Single(h => h.Id == haus.Id);
+                Assert.Contains(q, mit.QuestgeberJeHaus[haus.Id]);
+                var zahl = mit.QuestgeberJeHaus[haus.Id].Count;
+                Assert.Equal(D(a.Haeuser[hausOhne]) + (zahl * figur), D(b.Haeuser[haus]));
+                Assert.Equal(D(a.HaeuserFern![hausOhne]) + (zahl * kasten), D(b.HaeuserFern![haus]));
+            }
+            Assert.Equal(Summe(a.Haeuser) + (2 * figur), Summe(b.Haeuser));
+            // kein neuer Zeichenaufruf: Stadt und Paket-Netz unveraendert
+            Assert.Equal(D(a.Stadt), D(b.Stadt));
+            Assert.Equal(D(a.PaketNah), D(b.PaketNah));
+            Assert.Equal(D(a.PaketFern), D(b.PaketFern));
+            // Gegenprobe (Stand vor der Regel je Haus): alle im Paket-Netz, die Haeuser ohne Questgeber
+            StadtSzene.QuestgeberImPaketFuerTests = true;
+            try
+            {
+                var alt = Bauen(stadtQ).Vorbereiten();
+                Assert.Equal(D(a.PaketNah) + (2 * figur), D(alt.PaketNah));
+                Assert.Equal(Summe(a.Haeuser), Summe(alt.Haeuser));
+            }
+            finally
+            {
+                StadtSzene.QuestgeberImPaketFuerTests = false;
+            }
         }
         finally
         {
-            StadtSzene.QuestgeberImPaketFuerTests = false;
+            Gegenprobe.OhneFuerTests = gegenprobe;
         }
     }
 
