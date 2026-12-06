@@ -35,6 +35,12 @@ public static partial class Baupruefung
             var u = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, n));
             var pts = rahmen.SelectMany(t => Enumerable.Range(0, 3).Select(j => P(t.D, j))).ToList();
             var (u1, u2, y1, y2) = (pts.Min(p => Vector3.Dot(p - p0, u)), pts.Max(p => Vector3.Dot(p - p0, u)), pts.Min(p => p.Y), pts.Max(p => p.Y));
+            // P12-684 (Kachel-Bau): zu breite Leisten vor der teuren Suche nach der Tuerscheibe auslassen (dieselbe Bedingung wie unten;
+            // alter Weg hinter SucheAltFuerTests)
+            if (!SucheAltFuerTests && u2 - u1 > TuerLeisteBreit)
+            {
+                continue;
+            }
             // Tuerscheibe (unten am Boden) gleicher Richtung, bis 5 cm vor oder hinter der Leiste, die seitlich an die Leiste stoesst
             var neben = scheiben.Where(s => Vector3.Dot(s.N, n) > 0.999f && MathF.Abs(Vector3.Dot(s.Mitte - p0, n)) <= 0.05f).GroupBy(s => s.Gruppe)
                 .Select(sg => sg.SelectMany(t => Enumerable.Range(0, 3).Select(j => P(t.D, j))).ToList())
