@@ -624,6 +624,9 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
     /// </summary>
     public string BetretenZeile { get; set; } = "";
 
+    /// <summary>Welle Grafik G4b (A 1.52.0): die 3D-Stadt (Spiel und Werkzeug) darf ueber Vulkan zeichnen (Wahl: Zeichenweg).</summary>
+    protected override bool VulkanErlaubt => true;
+
     protected override void OnOpenGlInit(GlInterface gl)
     {
         var initBeginn = Stopwatch.GetTimestamp();

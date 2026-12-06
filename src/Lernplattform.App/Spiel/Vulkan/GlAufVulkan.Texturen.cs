@@ -564,4 +564,27 @@ internal sealed unsafe partial class GlAufVulkan
         _ringTiefeGroesse = (b, h);
         return id;
     }
+
+    /// <summary>Ring: ein fremd angelegtes Bild (geteilt mit der Oberflaeche) als Farbziel; Sicht legt die Schicht an.</summary>
+    public Anhang Fremd(ulong bild, uint format, int b, int h)
+    {
+        lock (_sperre)
+        {
+            var sicht = G.Sicht(bild, format, 1, AspectColor, 1, 1);
+            return new Anhang { Bild = bild, Sicht = sicht, Format = format, B = b, H = h, Lage = LayoutUndefined, Erzeugung = NeueId() };
+        }
+    }
+
+    /// <summary>Ring: fremdes Bild freigeben, wenn die Grafikkarte damit fertig ist (danach <paramref name="danach"/>).</summary>
+    public void FremdWeg(Anhang a, ulong speicher, Action? danach = null)
+    {
+        lock (_sperre)
+        {
+            G.BildWeg(a.Bild, a.Sicht, null, speicher);
+            if (danach is not null)
+            {
+                G.Spaeter(danach);
+            }
+        }
+    }
 }

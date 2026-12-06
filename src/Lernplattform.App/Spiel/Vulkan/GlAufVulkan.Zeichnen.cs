@@ -575,7 +575,7 @@ internal sealed unsafe partial class GlAufVulkan
     /// Ring: Bild fertig. Loeschen nachholen, Durchgang schliessen, Bild an die Oberflaeche abgeben (Lage <paramref name="lage"/>,
     /// Besitz an <paramref name="familie"/>), alles abschicken. Rueckgabe: Nummer des Abschnitts (darauf wartet der Ring).
     /// </summary>
-    public ulong Abgeben(int fb, uint lage, uint familie)
+    public ulong Abgeben(int fb, uint lage, uint familie, ulong kopiePuffer = 0, ulong kopieVersatz = 0)
     {
         lock (_sperre)
         {
@@ -592,7 +592,19 @@ internal sealed unsafe partial class GlAufVulkan
                 PassEnde();
                 var nummer = G.Abschicken(cb =>
                 {
-                    if (_bildspeicher.GetValueOrDefault(fb) is { } f2 && FarbeVon(f2) is { } a)
+                    var a = _bildspeicher.GetValueOrDefault(fb) is { } f2 ? FarbeVon(f2) : null;
+                    if (a is not null && kopiePuffer != 0)
+                    {
+                        // Kopie-Weg: Bild in den sichtbaren Puffer des Rings kopieren (die Oberflaeche laedt es in ihre Textur)
+                        Uebergang(cb, a, LayoutTransferSrc, AspectColor);
+                        var kopie = new BufferImageCopy { BufferOffset = kopieVersatz, AspectMask = AspectColor, LayerCount = 1, W = (uint)a.B, H = (uint)a.H, D = 1 };
+                        ((delegate* unmanaged<nint, ulong, uint, ulong, uint, BufferImageCopy*, void>)G.F("vkCmdCopyImageToBuffer"))(cb, a.Bild, LayoutTransferSrc, kopiePuffer, 1, &kopie);
+                        var mb = new MemoryBarrier { SType = StMemoryBarrier, SrcAccessMask = AccTransferWrite, DstAccessMask = AccHostRead };
+                        ((delegate* unmanaged<nint, uint, uint, uint, uint, MemoryBarrier*, uint, nint, uint, nint, void>)G.F("vkCmdPipelineBarrier"))(
+                            cb, StufeTransfer, StufeHost, 0, 1, &mb, 0, 0, 0, 0);
+                        a.Lage = LayoutUndefined;
+                    }
+                    else if (a is not null)
                     {
                         var bar = new ImageMemoryBarrier
                         {

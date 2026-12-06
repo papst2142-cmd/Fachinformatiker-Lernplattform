@@ -92,16 +92,18 @@ public class GrafikwegTests
     }
 
     /// <summary>
-    /// Solange das Zeichnen ueber Vulkan (G4b) nicht eingebaut ist, nimmt jedes Geraet OpenGL, auch bei Probe ja, und sagt warum;
-    /// Gegenprobe oben (zeichnenEingebaut = true).
+    /// Seit G4b (A 1.52.0) ist das Zeichnen ueber Vulkan eingebaut: Probe ja = Vulkan (PC, Handy), am Mac erst mit Vergleich;
+    /// Gegenprobe: mit zeichnenEingebaut = false bliebe es bei OpenGL und dem Grund „noch nicht eingebaut“.
     /// </summary>
     [Fact]
-    public void VorG4b_ImmerOpenGl()
+    public void SeitG4b_VulkanBeiProbeJa()
     {
-        Assert.False(Grafikweg.ZeichnenEingebaut);
+        Assert.True(Grafikweg.ZeichnenEingebaut);
         var wahl = Grafikweg.Waehlen(mac: false, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, null);
-        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, Zeichnen ueber Vulkan ist noch nicht eingebaut)", wahl.Zeile);
-        Assert.Equal(GrafikwegArt.OpenGl, Grafikweg.Waehlen(mac: true, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, (1, 2)).Weg);
+        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja)", wahl.Zeile);
+        Assert.Equal(GrafikwegArt.OpenGl, Grafikweg.Waehlen(mac: true, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, null).Weg);
+        var ohne = Grafikweg.Waehlen(mac: false, notschalter: false, zeichnenEingebaut: false, Ja, null);
+        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, Zeichnen ueber Vulkan ist noch nicht eingebaut)", ohne.Zeile);
     }
 
     /// <summary>
@@ -112,7 +114,7 @@ public class GrafikwegTests
     public void Bericht_ZeigtGrafikweg()
     {
         var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "App.axaml.cs"));
-        Assert.Contains("BildZeiten.Zusatz = () => [Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];", app, StringComparison.Ordinal);
+        Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];", app, StringComparison.Ordinal);
         var messung = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "VulkanMessung.cs"));
         Assert.Contains("OperatingSystem.IsMacOS(),", messung, StringComparison.Ordinal);
         Assert.Contains("Environment.GetEnvironmentVariable(Core.Spiel.Probe.Grafikweg.MacNotschalter) == \"1\",", messung, StringComparison.Ordinal);

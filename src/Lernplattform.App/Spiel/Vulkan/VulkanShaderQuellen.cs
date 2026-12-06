@@ -49,4 +49,13 @@ public static class VulkanShaderQuellen
         }
         return 0;
     }
+
+    /// <summary>Test und Start-Test: fehlt zu einer Quelle das eingebaute SPIR-V? Grund oder null (alles passt).</summary>
+    public static string? SpirvFehlt() => VulkanProgramme.Fehlt();
+
+    /// <summary>Test (Gegenprobe): gibt es eingebautes SPIR-V genau zu diesen Quellen?</summary>
+    public static bool SpirvDa(string ecke, string pixel) => VulkanProgramme.Finden(ecke, pixel) is not null;
+
+    /// <summary>Test: Zahl der eingebauten Programme.</summary>
+    public static int SpirvZahl => VulkanProgramme.Zahl;
 }
