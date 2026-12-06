@@ -234,6 +234,13 @@ public sealed partial class Netz
                 {
                     continue;
                 }
+                // A 1.52.0 (Weisung P12-688, Fund Werkzeug-Start-Test "Tuer schraeg"): ein im Modell ganz flaches Dreieck (Flaeche genau 0)
+                // bleibt weg, auch wenn die Drehung der Lage (Haus um 30 Grad, ungleiche Groesse) ihm aus Rundung eine winzige Flaeche gibt;
+                // sonst lag es als Splitter ohne Schnee mitten in einer weissen Fensterbank (Baupruefung c). Gegenprobe P688S
+                if (Vector3.Cross(lb - la, lc - la).LengthSquared() == 0f && !Gegenprobe.Ohne("P688S"))
+                {
+                    continue;
+                }
             }
             if (UnterseiteBis is { } bis && MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) <= bis
                 && kreuz.Y < -UnterseiteNeigung * MathF.Sqrt(laengeQuadrat))
