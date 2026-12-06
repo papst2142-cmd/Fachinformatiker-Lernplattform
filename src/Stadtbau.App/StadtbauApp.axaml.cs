@@ -41,6 +41,14 @@ public partial class StadtbauApp : Application
         };
         // Welle Fehlerpruefung Teil 2 (Sammelliste 430): Fehler beim Bau einer Kachel nach fehler.log des Werkzeugs
         Lernplattform.Core.Spiel.Probe.Nachlader.Fehlerziel = text => Ordner.Fehler(text);
+        // Welle Grafik G4b (Weisung P12-636 3a): Zeichenweg wie in der Lernplattform (Automatik ueber die Vulkan-Probe des
+        // Werkzeugs, Absturz-Merker im Datenordner des Werkzeugs; ohne Optionen = Automatisch)
+        Lernplattform.Spiel.Vulkan.ZeichenwegJetzt.Ordner = Ordner.Wurzel;
+        Lernplattform.Spiel.Vulkan.ZeichenwegJetzt.Version = Werkzeug.Anzeige;
+        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") != "1" && !Avalonia.Controls.Design.IsDesignMode)
+        {
+            Lernplattform.Spiel.VulkanMessung.ImHintergrund(Ordner.Wurzel, Werkzeug.Anzeige);
+        }
         AvaloniaXamlLoader.Load(this);
         Lernplattform.Views.Vorlesen.Einrichten();
         Lernplattform.Views.Fokusrahmen.Einrichten(this);

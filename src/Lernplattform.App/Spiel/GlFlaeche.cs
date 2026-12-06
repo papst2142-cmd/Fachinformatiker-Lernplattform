@@ -183,7 +183,52 @@ public abstract class GlFlaeche : Control
     public event Action? WegGewechselt;
 
     /// <summary>OpenGL-Version des Kontexts, in dem die Flaeche zeichnet.</summary>
-    protected GlVersion GlVersion => Weg == Ausgabe.Ring ? _ring?.Kontext.Version ?? default : _kopie?.Version ?? default;
+    protected GlVersion GlVersion => Weg == Ausgabe.Ring
+        ? (_ring?.Vk is not null ? Vulkan.VulkanShaderQuellen.Version : _ring?.Kontext.Version ?? default)
+        : _kopie?.Version ?? default;
+
+    /// <summary>Welle Grafik G4b: darf diese Flaeche ueber Vulkan zeichnen (3D-Stadt in Spiel und Werkzeug)?</summary>
+    protected virtual bool VulkanErlaubt => false;
+
+    /// <summary>Welle Grafik G4b: zeichnet die Flaeche gerade ueber Vulkan?</summary>
+    public bool ZeichnetMitVulkan => _ring?.Vk is not null || _kopie?.MitVulkan == true;
+
+    /// <summary>
+    /// Welle Grafik G4b: Vulkan-Fehler (Anlegen, Geraet verloren, Zeitueberschreitung, Probe des ersten Bilds): fuer die Sitzung
+    /// OpenGL. Der Ring wird abgebaut und ohne Vulkan neu eingerichtet (der 3D-Teil bekommt Ende-Schritt und neuen Anfang).
+    /// </summary>
+    private void VulkanAus(string grund)
+    {
+        if (_ring?.Vk is null)
+        {
+            return;
+        }
+        Vulkan.ZeichenwegJetzt.Fehler(grund);
+        RingAbbauen(true);
+        RequestNextFrameRendering();
+    }
+
+    /// <summary>Welle Grafik G4b, nur Start-Test: Ausgabe neu einrichten (neue Wahl des Zeichenwegs wie beim naechsten Betreten).</summary>
+    internal void ZeichenwegNeuFuerTests()
+    {
+        if (Weg == Ausgabe.Ring)
+        {
+            RingAbbauen(true);
+        }
+        else if (_kopie is not null)
+        {
+            VisualChildren.Remove(_kopie);
+            _kopie = null;
+            KopieAnlegen();
+        }
+        RequestNextFrameRendering();
+    }
+
+    /// <summary>Welle Grafik G4b: Fehler beim Zeichnen ein Vulkan-Fehler?</summary>
+    private static bool VulkanSchuld(RingTeile teile, Exception ex) =>
+        teile.Vk is { } vk && (ex is Vulkan.VulkanFehler || vk.Schicht.Fehler is not null);
+
+    private static string VulkanGrund(RingTeile teile, Exception ex) => teile.Vk?.Schicht.Fehler ?? ex.Message;
 
     /// <summary>Wie <see cref="OpenGlControlBase"/>: einmal nach dem Anlegen des Kontexts.</summary>
     protected virtual void OnOpenGlInit(GlInterface gl)
@@ -397,7 +442,14 @@ public abstract class GlFlaeche : Control
                 }
                 catch (Exception ex)
                 {
-                    AufKopieWechseln("Fehler beim Zeichnen: " + ex.Message);
+                    if (_ring is { } t && VulkanSchuld(t, ex))
+                    {
+                        VulkanAus(VulkanGrund(t, ex));
+                    }
+                    else
+                    {
+                        AufKopieWechseln("Fehler beim Zeichnen: " + ex.Message);
+                    }
                 }
                 return;
             }
@@ -448,7 +500,7 @@ public abstract class GlFlaeche : Control
                 return false;
             }
             teile = new RingTeile(kontext);
-            if (teile.Einrichten() is { } fehlt)
+            if (teile.Einrichten(VulkanErlaubt ? Vulkan.ZeichenwegJetzt.Wahl() : null) is { } fehlt)
             {
                 teile.Abbauen(true);
                 AufKopieWechseln(fehlt);
@@ -467,7 +519,7 @@ public abstract class GlFlaeche : Control
         ElementComposition.SetElementChildVisual(this, _visual);
         using (teile.Kontext.MakeCurrent())
         {
-            OnOpenGlInit(teile.Kontext.GlInterface);
+            OnOpenGlInit(teile.ZeichenGl);
         }
         if (_strangAusGrund is null)
         {
@@ -513,8 +565,12 @@ public abstract class GlFlaeche : Control
         {
             using (teile.Kontext.EnsureCurrent())
             {
-                zeichnen = OnBildVorne(teile.Kontext.GlInterface);
+                zeichnen = OnBildVorne(teile.ZeichenGl);
                 teile.Kontext.GlInterface.Flush();
+                if (teile.Vk?.Schicht.Fehler is { } vkFehler)
+                {
+                    throw new Vulkan.VulkanFehler(vkFehler);
+                }
             }
             LetzteVorneMs = Stopwatch.GetElapsedTime(vorne).TotalMilliseconds;
         }
@@ -546,7 +602,7 @@ public abstract class GlFlaeche : Control
             }
             var fb = teile.Vorbereiten(platz, warten, b, h, out var neu);
             TexturenAngelegt += neu;
-            OnOpenGlRender(teile.Kontext.GlInterface, fb);
+            OnOpenGlRender(teile.ZeichenGl, fb);
             teile.Abschicken(platz);
         }
         RingBilder++;
@@ -581,7 +637,7 @@ public abstract class GlFlaeche : Control
             {
                 using (teile.Kontext.EnsureCurrent())
                 {
-                    OnOpenGlDeinit(teile.Kontext.GlInterface);
+                    OnOpenGlDeinit(teile.ZeichenGl);
                 }
             }
             catch (Exception ex)
@@ -779,10 +835,14 @@ public abstract class GlFlaeche : Control
                     }
                     var fb = _teile.Vorbereiten(platz, warten, _breite, _hoehe, out var neu);
                     Interlocked.Add(ref _f._texturenAngelegt, neu);
-                    _f.OnBildHinten(_teile.Kontext.GlInterface, fb);
+                    _f.OnBildHinten(_teile.ZeichenGl, fb);
                     _teile.Abschicken(platz);
                 }
                 _f.LetzteHintenMs = Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
+                if (_f.VulkanErlaubt)
+                {
+                    Vulkan.ZeichenwegJetzt.BildZeit(_f.LetzteHintenMs, _teile.Vk is not null);
+                }
                 _f.ZeichenFaden = Environment.CurrentManagedThreadId;
                 Interlocked.Increment(ref _f._ringBilder);
                 Interlocked.Increment(ref _f._strangBilder);
@@ -799,6 +859,11 @@ public abstract class GlFlaeche : Control
             }
             catch (Exception ex)
             {
+                if (VulkanSchuld(_teile, ex))
+                {
+                    VulkanFehlerMelden(VulkanGrund(_teile, ex));
+                    return;
+                }
                 Ausschalten("Fehler im Zeichen-Strang: " + ex.Message);
             }
         }
@@ -834,7 +899,7 @@ public abstract class GlFlaeche : Control
                         }
                         var fb = _teile.Vorbereiten(platz, warten, _breite, _hoehe, out var neu);
                         Interlocked.Add(ref _f._texturenAngelegt, neu);
-                        _f.OnZwischenbild(_teile.Kontext.GlInterface, fb);
+                        _f.OnZwischenbild(_teile.ZeichenGl, fb);
                         _teile.Abschicken(platz);
                     }
                     Interlocked.Increment(ref _f._zwischenBilder);
@@ -849,8 +914,27 @@ public abstract class GlFlaeche : Control
             }
             catch (Exception ex)
             {
+                if (VulkanSchuld(_teile, ex))
+                {
+                    VulkanFehlerMelden(VulkanGrund(_teile, ex));
+                    return;
+                }
                 Ausschalten("Fehler im Zwischenbild: " + ex.Message);
             }
+        }
+
+        /// <summary>Welle Grafik G4b: Vulkan-Fehler im Strang: Platz frei, die Oberflaeche richtet den Ring mit OpenGL neu ein.</summary>
+        private void VulkanFehlerMelden(string grund)
+        {
+            _ende = true;
+            Platz.Zuruecksetzen();
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(_f._strang, this))
+                {
+                    _f.VulkanAus(grund);
+                }
+            }, DispatcherPriority.Send);
         }
 
         /// <summary>Fehler im Strang: Platz frei, Oberflaeche schaltet fuer die Sitzung auf den Weg ohne Strang.</summary>
@@ -870,20 +954,114 @@ public abstract class GlFlaeche : Control
     }
 
     /// <summary>Alter Weg: Avalonias <see cref="OpenGlControlBase"/> unveraendert, leitet alle Schritte an die Flaeche weiter.</summary>
-    private sealed class KopieKind(GlFlaeche flaeche) : OpenGlControlBase
+    private sealed unsafe class KopieKind(GlFlaeche flaeche) : OpenGlControlBase
     {
-        public GlVersion Version => GlVersion;
+        private Vulkan.VulkanRing? _vk;
 
-        protected override void OnOpenGlInit(GlInterface gl) => flaeche.OnOpenGlInit(gl);
+        public GlVersion Version => _vk is not null ? Vulkan.VulkanShaderQuellen.Version : GlVersion;
 
-        protected override void OnOpenGlDeinit(GlInterface gl) => flaeche.OnOpenGlDeinit(gl);
+        /// <summary>Welle Grafik G4b: zeichnet der alte Weg gerade ueber Vulkan (Windows mit ANGLE, Mac)?</summary>
+        public bool MitVulkan => _vk is not null;
 
-        protected override void OnOpenGlLost() => flaeche.OnOpenGlLost();
+        protected override void OnOpenGlInit(GlInterface gl)
+        {
+            // Welle Grafik G4b: auch der alte Weg (Windows mit ANGLE, Mac) zeichnet ueber Vulkan; das Bild kommt als Kopie
+            if (flaeche.VulkanErlaubt && Vulkan.ZeichenwegJetzt.Wahl() is { Vulkan: true } wahl)
+            {
+                Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt (alter Weg) " + DateTime.UtcNow.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
+                try
+                {
+                    var vk = Vulkan.VulkanRing.Anlegen(gl, 1);
+                    if (vk.G.OhneGrafikkarte && !wahl.Prozessor)
+                    {
+                        var name = vk.G.Name;
+                        vk.Dispose();
+                        Vulkan.ZeichenwegJetzt.MerkerWeg();
+                        Vulkan.ZeichenwegJetzt.OpenGlGrund("Vulkan nur auf dem Prozessor (" + name + ")");
+                    }
+                    else
+                    {
+                        _vk = vk;
+                        Messwerte.Notiere("Zeichenweg: Vulkan angelegt (" + vk.Text + ", alter Weg)");
+                    }
+                }
+                catch (Exception ex) when (ex is Vulkan.VulkanFehler or DllNotFoundException or EntryPointNotFoundException or InvalidOperationException)
+                {
+                    Vulkan.ZeichenwegJetzt.Fehler(ex.Message);
+                }
+                gl.GetError();
+            }
+            flaeche.OnOpenGlInit(_vk?.Schicht.Gl ?? gl);
+        }
+
+        protected override void OnOpenGlDeinit(GlInterface gl)
+        {
+            flaeche.OnOpenGlDeinit(_vk?.Schicht.Gl ?? gl);
+            if (_vk is { } vk)
+            {
+                _vk = null;
+                vk.Abbauen(true);
+            }
+        }
+
+        protected override void OnOpenGlLost()
+        {
+            if (_vk is { } vk)
+            {
+                _vk = null;
+                vk.Abbauen(false);
+            }
+            flaeche.OnOpenGlLost();
+        }
+
+        private int _vkBilder;
 
         protected override void OnOpenGlRender(GlInterface gl, int fb)
         {
             flaeche.KopieBilder++;
-            flaeche.OnOpenGlRender(gl, fb);
+            if (_vk is not { } vk)
+            {
+                flaeche.OnOpenGlRender(gl, fb);
+                return;
+            }
+            try
+            {
+                var groesse = PixelSize.FromSize(Bounds.Size, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
+                var (b, h) = (Math.Max(1, groesse.Width), Math.Max(1, groesse.Height));
+                var vfb = vk.Vorbereiten(0, b, h, out var neu);
+                flaeche._texturenAngelegt += neu;
+                flaeche.OnOpenGlRender(vk.Schicht.Gl, vfb);
+                vk.Abschicken(0);
+                // Bild aus der Textur in den Bildspeicher von Avalonia (gleiche Groesse, ohne Spiegeln)
+                var lesen = gl.GenFramebuffer();
+                gl.BindFramebuffer(0x8CA8, lesen);
+                gl.FramebufferTexture2D(0x8CA8, 0x8CE0, 0x0DE1, vk.Textur(0), 0);
+                gl.BindFramebuffer(0x8CA9, fb);
+                ((delegate* unmanaged[Stdcall]<int, int, int, int, int, int, int, int, int, int, void>)gl.GetProcAddress("glBlitFramebuffer"))(
+                    0, 0, b, h, 0, 0, b, h, 0x4000, 0x2600);
+                gl.BindFramebuffer(0x8D40, fb);
+                gl.DeleteFramebuffer(lesen);
+                if (++_vkBilder == 1)
+                {
+                    Vulkan.ZeichenwegJetzt.VulkanLaeuft(vk.Text + ", alter Weg");
+                }
+                else if (_vkBilder == Zeichenweg.BilderBisSicher)
+                {
+                    Vulkan.ZeichenwegJetzt.MerkerWeg();
+                }
+            }
+            catch (Exception ex) when (ex is Vulkan.VulkanFehler || vk.Schicht.Fehler is not null)
+            {
+                // Vulkan-Fehler: fuer die Sitzung OpenGL; der 3D-Teil faengt im selben Bild neu an
+                Vulkan.ZeichenwegJetzt.Fehler(vk.Schicht.Fehler ?? ex.Message);
+                flaeche.OnOpenGlDeinit(vk.Schicht.Gl);
+                _vk = null;
+                vk.Abbauen(true);
+                gl.BindFramebuffer(0x8D40, fb);
+                gl.GetError();
+                flaeche.OnOpenGlInit(gl);
+                flaeche.OnOpenGlRender(gl, fb);
+            }
         }
     }
 
@@ -914,6 +1092,15 @@ public abstract class GlFlaeche : Control
         private nint _delete;
 
         public IGlContext Kontext { get; } = kontext;
+
+        /// <summary>Welle Grafik G4b: Bilder kommen aus Vulkan (null = OpenGL).</summary>
+        public Vulkan.VulkanRing? Vk { get; private set; }
+
+        /// <summary>Welle Grafik G4b: OpenGL-Schnittstelle fuer den 3D-Teil (unter Vulkan die Schicht <see cref="Vulkan.GlAufVulkan"/>).</summary>
+        public GlInterface ZeichenGl => Vk?.Schicht.Gl ?? Kontext.GlInterface;
+
+        private nint _clientWait;
+        private int _vkBilder;
 
         public Bildring Zustand { get; } = new();
 
@@ -957,8 +1144,11 @@ public abstract class GlFlaeche : Control
             }
         }
 
-        /// <summary>Fehlt etwas fuer den Ring, Rueckgabe des Grunds (dann alter Weg).</summary>
-        public string? Einrichten()
+        /// <summary>
+        /// Fehlt etwas fuer den Ring, Rueckgabe des Grunds (dann alter Weg). Welle Grafik G4b: mit <paramref name="wahl"/> = Vulkan
+        /// kommen die Bilder aus Vulkan; scheitert das Anlegen, zeichnet der Ring mit OpenGL (Grund im Bericht).
+        /// </summary>
+        public string? Einrichten(ZeichenwegWahl? wahl)
         {
             using (Kontext.MakeCurrent())
             {
@@ -978,7 +1168,46 @@ public abstract class GlFlaeche : Control
                 {
                     _fb[i] = gl.GenFramebuffer();
                 }
+                if (wahl is { Vulkan: true })
+                {
+                    VulkanAnlegen(gl, wahl);
+                }
                 return null;
+            }
+        }
+
+        /// <summary>Welle Grafik G4b: Vulkan-Ring anlegen (Kontext gilt); Fehler = OpenGL fuer die Sitzung.</summary>
+        private void VulkanAnlegen(GlInterface gl, ZeichenwegWahl wahl)
+        {
+            _clientWait = gl.GetProcAddress("glClientWaitSync");
+            if (_clientWait == 0)
+            {
+                Vulkan.ZeichenwegJetzt.Fehler("OpenGL ohne glClientWaitSync");
+                return;
+            }
+            Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt " + DateTime.UtcNow.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
+            try
+            {
+                var vk = Vulkan.VulkanRing.Anlegen(gl, Bildring.Zahl);
+                if (vk.G.OhneGrafikkarte && !wahl.Prozessor)
+                {
+                    // Vulkan nur auf dem Prozessor (lavapipe, SwiftShader): wie OpenGL ohne Grafikchip, kein Gewinn
+                    var name = vk.G.Name;
+                    vk.Dispose();
+                    Vulkan.ZeichenwegJetzt.MerkerWeg();
+                    Vulkan.ZeichenwegJetzt.OpenGlGrund("Vulkan nur auf dem Prozessor (" + name + ")");
+                    return;
+                }
+                Vk = vk;
+                Messwerte.Notiere("Zeichenweg: Vulkan angelegt (" + vk.Text + ")");
+            }
+            catch (Exception ex) when (ex is Vulkan.VulkanFehler or DllNotFoundException or EntryPointNotFoundException or InvalidOperationException)
+            {
+                Vulkan.ZeichenwegJetzt.Fehler(ex.Message);
+            }
+            finally
+            {
+                gl.GetError();
             }
         }
 
@@ -991,6 +1220,10 @@ public abstract class GlFlaeche : Control
         /// </summary>
         public bool AlleInGroesse(int b, int h)
         {
+            if (Vk is { } vk)
+            {
+                return vk.AlleInGroesse(b, h);
+            }
             if (_tiefe == 0 || _tiefeGroesse != (b, h))
             {
                 return false;
@@ -1010,6 +1243,20 @@ public abstract class GlFlaeche : Control
         {
             var gl = Kontext.GlInterface;
             neu = 0;
+            if (Vk is { } vk)
+            {
+                if (warten != 0)
+                {
+                    // Vulkan schreibt gleich: erst muss der Bildschirm das Bild sicher fertig gelesen haben (Prozessor wartet)
+                    var rc = ((delegate* unmanaged[Stdcall]<nint, uint, ulong, uint>)_clientWait)(warten, 1, 3_000_000_000UL);
+                    ((delegate* unmanaged[Stdcall]<nint, void>)_delete)(warten);
+                    if (rc is 0x911B or 0x911D)
+                    {
+                        throw new Vulkan.VulkanFehler("Bildschirm gibt das Bild nicht frei (glClientWaitSync " + rc + ")");
+                    }
+                }
+                return vk.Vorbereiten(platz, b, h, out neu);
+            }
             if (warten != 0)
             {
                 ((delegate* unmanaged[Stdcall]<nint, uint, ulong, void>)_wait)(warten, 0, GlTimeoutIgnored);
@@ -1083,6 +1330,23 @@ public abstract class GlFlaeche : Control
         /// <summary>Nach dem Zeichnen: Zaun „fertig“ setzen, an die Grafikkarte geben, Bild schicken.</summary>
         public void Abschicken(int platz)
         {
+            if (Vk is { } vk)
+            {
+                vk.Abschicken(platz);
+                var z = ((delegate* unmanaged[Stdcall]<uint, uint, nint>)_fence)(GlSyncGpuCommandsComplete, 0);
+                Kontext.GlInterface.Flush();
+                var (vb, vh) = vk.Groesse(platz);
+                Zustand.Senden(new Bildring.Bild(platz, vk.Textur(platz), vb, vh, vk.Erzeugung(platz), z));
+                if (++_vkBilder == 1)
+                {
+                    Vulkan.ZeichenwegJetzt.VulkanLaeuft(vk.Text);
+                }
+                else if (_vkBilder == Zeichenweg.BilderBisSicher)
+                {
+                    Vulkan.ZeichenwegJetzt.MerkerWeg();
+                }
+                return;
+            }
             var zaun = ((delegate* unmanaged[Stdcall]<uint, uint, nint>)_fence)(GlSyncGpuCommandsComplete, 0);
             Kontext.GlInterface.Flush();
             Zustand.Senden(new Bildring.Bild(platz, _textur[platz], _groesse[platz].B, _groesse[platz].H, _erzeugung[platz], zaun));
@@ -1092,12 +1356,22 @@ public abstract class GlFlaeche : Control
         public void Abbauen(bool mitGl)
         {
             var zaeune = Zustand.AlleZaeune();
+            if (!mitGl && Vk is { } vkOhne)
+            {
+                Vk = null;
+                vkOhne.Abbauen(false);
+            }
             if (mitGl)
             {
                 try
                 {
                     using (Kontext.EnsureCurrent())
                     {
+                        if (Vk is { } vk)
+                        {
+                            Vk = null;
+                            vk.Abbauen(true);
+                        }
                         var gl = Kontext.GlInterface;
                         if (_delete != 0)
                         {
@@ -1126,6 +1400,11 @@ public abstract class GlFlaeche : Control
                 catch
                 {
                 }
+            }
+            if (Vk is { } rest)
+            {
+                Vk = null;
+                rest.Abbauen(false);
             }
             Array.Clear(_fb);
             Array.Clear(_textur);

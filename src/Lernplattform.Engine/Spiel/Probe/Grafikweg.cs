@@ -35,10 +35,11 @@ public static class Grafikweg
     public const string MacNotschalter = "LERNPLATTFORM_MAC_OPENGL";
 
     /// <summary>
-    /// Ist das Zeichnen der Stadt ueber Vulkan schon eingebaut? Bis zum Bau von G4b nein: dann waehlt jedes Geraet OpenGL und
-    /// der Bericht nennt den Grund. Der Bau von G4b setzt diesen Wert (ein Test haelt die Wahl bis dahin bei OpenGL).
+    /// Ist das Zeichnen der Stadt ueber Vulkan eingebaut? Seit G4b (A 1.52.0) ja: die Automatik waehlt Vulkan, wenn die Probe es
+    /// erlaubt (am Mac zusaetzlich der Vergleich). Der Zeichenweg (<see cref="Zeichenweg"/>) prueft danach Optionen, Notschalter,
+    /// Fehler und Absturz-Merker.
     /// </summary>
-    public static bool ZeichnenEingebaut => false;
+    public static bool ZeichnenEingebaut => true;
 
     /// <summary>Anfang der Ergebniszeile der Vulkan-Probe (<c>VulkanMessung.Text</c>).</summary>
     private const string ProbeKopf = "Vulkan-Probe: ";

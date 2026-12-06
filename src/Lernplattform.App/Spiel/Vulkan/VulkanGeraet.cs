@@ -21,6 +21,9 @@ internal enum VulkanTeilen
 
     /// <summary>Mac: IOSurface (MoltenVK), in OpenGL als Rechteck-Textur.</summary>
     IoSurface,
+
+    /// <summary>Ohne Teilen: das Bild geht ueber einen sichtbaren Puffer als Kopie in die Textur der Oberflaeche.</summary>
+    Kopie,
 }
 
 /// <summary>
@@ -180,7 +183,8 @@ internal sealed unsafe partial class VulkanGeraet : IDisposable
         VulkanTeilen.AndroidPuffer => ["VK_KHR_external_memory", "VK_ANDROID_external_memory_android_hardware_buffer", "VK_EXT_queue_family_foreign",
             "VK_KHR_sampler_ycbcr_conversion", "VK_KHR_dedicated_allocation"],
         VulkanTeilen.D3d11 => ["VK_KHR_external_memory", "VK_KHR_external_memory_win32", "VK_KHR_dedicated_allocation"],
-        _ => ["VK_EXT_metal_objects"],
+        VulkanTeilen.IoSurface => ["VK_EXT_metal_objects"],
+        _ => [],
     };
 
     private void Anlegen()
