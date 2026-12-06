@@ -27,5 +27,5 @@ public static class Gegenprobe
     public const string BisA151 = "A151";
 
     /// <summary>Gegenproben, die nichts abschalten, sondern einen Fehler erzeugen (unter <see cref="BisA151"/> nie an).</summary>
-    private static readonly HashSet<string> Erzeugend = new(StringComparer.Ordinal) { "SPLITTER", "P676ALT" };
+    private static readonly HashSet<string> Erzeugend = new(StringComparer.Ordinal) { "SPLITTER", "P676ALT", "P684H" };
 }

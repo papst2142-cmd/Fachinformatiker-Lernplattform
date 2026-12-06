@@ -156,7 +156,7 @@ public static partial class Baupruefung
         }
         if (!aus.Contains('y'))
         {
-            foreach (var (flaeche, vorn) in LeistenOben(netz, Teile(netz)))
+            foreach (var (flaeche, vorn) in LeistenOben(netz, Teile(netz), pruefung: true))
             {
                 var t = flaeche[0];
                 funde.Add(new BauFund('y', haus, $"Leiste oder Schwelle in der Wand ({flaeche.Sum(x => x.Flaeche):0.000} m², {t.Mitte.Y:0.00} m hoch) im Aussehen ihrer Vorderseite ({Name(vorn.Schicht)} {Fa(vorn.Farbe)}), aber von oben beleuchtet: heller als ihre Vorderseite, helle Linie.",

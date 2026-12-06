@@ -256,8 +256,7 @@ public sealed partial class Netz
         var liste = Baupruefung.SockelStufen(this, teile);
         if (!Gegenprobe.Ohne("P683M1"))
         {
-            // Gegenprobe P684H (nur Tests): Fix nur bis 0,3 m wie im Zwischenstand ed69a77 (die Zuhause-Schwelle 0,65 m bliebe hell)
-            liste.AddRange(Baupruefung.LeistenOben(this, teile).Where(x => !Gegenprobe.Ohne("P684H") || x.Flaeche.Max(t => t.Mitte.Y) <= Jahreszeitfarben.DachAb));
+            liste.AddRange(Baupruefung.LeistenOben(this, teile));
         }
         foreach (var (flaeche, vorn) in liste)
         {
@@ -279,7 +278,31 @@ public sealed partial class Netz
 
     private void DeckungenAngleichen()
     {
-        foreach (var (klein, gross) in Baupruefung.Deckungen(this, Baupruefung.Teile(this), auchGleich: !Gegenprobe.Ohne("P682D")))
+        var teile = Baupruefung.Teile(this);
+        var paare = Baupruefung.Deckungen(this, teile, auchGleich: !Gegenprobe.Ohne("P682D"));
+        if (!Gegenprobe.Ohne("P684K"))
+        {
+            // P12-684 (Baupruefung k, Gewerbehof Stufe 4, Sockelleiste 8 cm hoch): liegt nur ein Teil einer kleinen Flaeche des Modells
+            // auf einem groesseren Teil, bekam nur dieser Teil dessen Aussehen und die Flaeche hatte zwei. Ist die ganze Flaeche nicht
+            // groesser als die Flaeche des deckenden Teils, nimmt sie ganz dessen Aussehen (eine Flaeche, ein Aussehen); groessere Flaechen wie bisher.
+            // Gegenprobe P684K
+            var flaecheJe = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => (Summe: g.Sum(t => t.Flaeche), Teile: g.ToList()));
+            var ganz = new Dictionary<int, Baupruefung.Teil>();
+            foreach (var g in paare.GroupBy(x => x.Klein.Gruppe))
+            {
+                var gross = g.OrderByDescending(x => x.Gross.Flaeche).First().Gross;
+                if (flaecheJe[g.Key].Summe <= flaecheJe[gross.Gruppe].Summe)
+                {
+                    ganz[g.Key] = gross;
+                }
+            }
+            paare.RemoveAll(x => ganz.ContainsKey(x.Klein.Gruppe));
+            foreach (var (gruppe, gross) in ganz)
+            {
+                paare.AddRange(flaecheJe[gruppe].Teile.Where(t => t.D != gross.D).Select(t => (t, gross)));
+            }
+        }
+        foreach (var (klein, gross) in paare)
         {
             var quelle = (int)_indizes[gross.D * 3];
             for (var k = 0; k < 3; k++)

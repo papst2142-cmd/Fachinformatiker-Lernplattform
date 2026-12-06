@@ -23,20 +23,19 @@ public sealed class Baupruefung683Tests
     public void Gegenprobe_x_M4_DachfensterUnterSchnee() =>
         Assert.Contains(Ohne("P683M4"), f => f.Fund.Art == 'x' && f.Fund.Haus == "gewerbehof" && !f.Fund.Modell);
 
-    [Fact]
-    public void Gegenprobe_y_M1_SchwelleHellerAlsVorderseite() =>
-        Assert.Contains(Ohne("P683M1"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause" && !f.Fund.Modell);
-
     /// <summary>
-    /// M1 (P12-684): der Fix gilt fuer Leisten in jeder Hoehe und in jeder Jahreszeit gleich (Aussehen vor der Jahreszeit). Gegenprobe
-    /// P684H = Fix nur bis 0,3 m (Zwischenstand): die Zuhause-Schwelle (0,65 m hoch) ist dann wieder heller als ihre Vorderseite.
+    /// M1 ist in A 1.52.0 NICHT behoben (Sammelliste 518): die Schwelle der Zuhause-Nische liegt 0,65 m hoch. Leisten ueber 0,3 m tragen
+    /// im Winter Schnee; ein Glaetten nur ohne Schnee aendert die Ecken je Jahreszeit (SpielJahreszeitFarbenTests.NurFarbenAnders,
+    /// DaecherTests), ein Glaetten auch unter Schnee gaebe Schnee mit Wand-Normale (WaendeUndStrassenBleiben). Darum prueft und glaettet
+    /// y nur bis 0,3 m. Dieser Test haelt den offenen Fund fest: ohne die Grenze (P684H) findet die Pruefung ihn. Nach dem Fix in A 1.53.0
+    /// wird er zur Pruefung "kein y in jeder Hoehe".
     /// </summary>
     [Fact]
-    public void Gegenprobe_P684H_FixNurBis30cm_SchwelleZuhauseBleibt() =>
-        Assert.Contains(Ohne("P684H"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause" && f.Fund.Ort.Y > Jahreszeitfarben.DachAb);
+    public void OffenerFund_M1_SchwelleZuhause_Sammelliste518() =>
+        Assert.Contains(Ohne("P684H"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause" && !f.Fund.Modell && f.Fund.Ort.Y > Jahreszeitfarben.DachAb);
 
     /// <summary>M1: Ursache ist der Fix l (Leisten im Aussehen der Vorderseite); ohne ihn bleibt die Schwelle dunkel wie im Entwurf 4.</summary>
     [Fact]
     public void Gegenprobe_M1_OhneFixL_KeinY() =>
-        Assert.DoesNotContain(Ohne("P683M1,P682L"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause");
+        Assert.DoesNotContain(Ohne("P683M1,P682L,P684H"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause");
 }
