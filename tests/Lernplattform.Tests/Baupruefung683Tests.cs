@@ -27,6 +27,14 @@ public sealed class Baupruefung683Tests
     public void Gegenprobe_y_M1_SchwelleHellerAlsVorderseite() =>
         Assert.Contains(Ohne("P683M1"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause" && !f.Fund.Modell);
 
+    /// <summary>
+    /// M1 (P12-684): der Fix gilt fuer Leisten in jeder Hoehe und in jeder Jahreszeit gleich (Aussehen vor der Jahreszeit). Gegenprobe
+    /// P684H = Fix nur bis 0,3 m (Zwischenstand): die Zuhause-Schwelle (0,65 m hoch) ist dann wieder heller als ihre Vorderseite.
+    /// </summary>
+    [Fact]
+    public void Gegenprobe_P684H_FixNurBis30cm_SchwelleZuhauseBleibt() =>
+        Assert.Contains(Ohne("P684H"), f => f.Fund.Art == 'y' && f.Fund.Haus == "zuhause" && f.Fund.Ort.Y > Jahreszeitfarben.DachAb);
+
     /// <summary>M1: Ursache ist der Fix l (Leisten im Aussehen der Vorderseite); ohne ihn bleibt die Schwelle dunkel wie im Entwurf 4.</summary>
     [Fact]
     public void Gegenprobe_M1_OhneFixL_KeinY() =>

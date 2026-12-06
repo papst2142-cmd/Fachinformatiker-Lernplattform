@@ -1387,6 +1387,9 @@ public static partial class StadtbauMessung
 
     private static int Ende()
     {
+        // Sammelliste 512 (A 1.52.0): Beleg, dass weitere 3D-Flaechen die Shader-Programme laden statt neu zu uebersetzen
+        Messwerte.Notiere("Shader-Programme: uebersetzt " + Lernplattform.Spiel.StadtFlaeche.ProgrammeUebersetzt.ToString(Inv) + ", aus dem Speicher geladen "
+            + Lernplattform.Spiel.StadtFlaeche.ProgrammeGeladen.ToString(Inv));
         Messwerte.Notiere(Funde.Count == 0 ? "URTEIL: gruen" : "URTEIL: rot (" + Funde.Count.ToString(Inv) + " Funde)");
         return Funde.Count == 0 ? 0 : 3;
     }

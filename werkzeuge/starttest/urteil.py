@@ -33,8 +33,9 @@ Absturz bleiben rot. Messzeit = FEHLER-Zeile mit "<n> ms ueber [Grenze] <n> ms" 
 Farbreglerregel) oder "(Grenze Median <n> ms" (Spiel Zeit je Bild).
 
 Befristete Ausnahme Windows ohne Grafikkarte (Weisung P12-657, Chat mit Nachtvollmacht Nico 04.12.2026; entfaellt mit
-Sammelliste 512): nur wenn RUNNER_OS "Windows" ist (GitHub setzt das), nur fuer die drei einmaligen Werkzeug-Messpunkte
-OHNE_GRAFIK_PUNKTE und nur wenn die Messdatei DESSELBEN Laufs die Zeile "Werkzeug 3D-Renderer: ..." mit "Microsoft Basic
+Sammelliste 512): nur wenn RUNNER_OS "Windows" ist (GitHub setzt das), nur fuer den einmaligen Werkzeug-Messpunkt
+OHNE_GRAFIK_PUNKTE (seit A 1.52.0 / Sammelliste 512 nur noch "3D-Ansicht oeffnen": jedes weitere 3D-Fenster laedt die schon
+uebersetzten Shader-Programme, "Gebaeude entwerfen" und "Innenraum 3D" sind wieder streng) und nur wenn die Messdatei DESSELBEN Laufs die Zeile "Werkzeug 3D-Renderer: ..." mit "Microsoft Basic
 Render Driver" hat, zaehlt eine Messzeit ueber der Grenze nicht als Rot, solange Wert und alle Einzelmessungen hoechstens
 1 000 ms sind (darueber rot). Sie steht als "INFO Windows ohne Grafikkarte"-Zeile in der Ausgabe. Alles andere bleibt streng.
 
@@ -73,8 +74,9 @@ ZEITLIMIT = re.compile(r"timeout-minutes: (?:\$\{\{ matrix\.os == 'macos-15-inte
 MESSZEIT = re.compile(r"[0-9][0-9.,]* ms ueber (?:Grenze )?[0-9][0-9.,]* ms|\(Grenze Median [0-9][0-9.,]* ms")
 
 
-# Weisung P12-657: befristete Ausnahme Windows ohne Grafikkarte (entfaellt mit Sammelliste 512)
-OHNE_GRAFIK_PUNKTE = ("3D-Ansicht oeffnen (bis zum Bild)", "Gebaeude entwerfen oeffnen", "Innenraum 3D oeffnen (bis zum Bild)")
+# Weisung P12-657: befristete Ausnahme Windows ohne Grafikkarte; seit Sammelliste 512 (A 1.52.0) nur noch das erste Oeffnen,
+# das die Shader-Programme einmal uebersetzt
+OHNE_GRAFIK_PUNKTE = ("3D-Ansicht oeffnen (bis zum Bild)",)
 OHNE_GRAFIK_RENDERER = "Microsoft Basic Render Driver"
 RENDERER_ZEILE = "Werkzeug 3D-Renderer: "
 OHNE_GRAFIK_HOECHST = 1000.0
@@ -82,7 +84,7 @@ OHNE_GRAFIK_WERTE = re.compile(r"FEHLER: [^:]*: ([0-9][0-9.]*) ms ueber Grenze [
 
 
 def ohne_grafik(punkt, zeile, zeilen):
-    """Weisung P12-657: Messzeit eines der drei Werkzeug-Punkte auf Windows ohne Grafikkarte, hoechstens 1 000 ms?"""
+    """Weisung P12-657 / Sammelliste 512: Messzeit des ersten Werkzeug-3D-Oeffnens auf Windows ohne Grafikkarte, hoechstens 1 000 ms?"""
     if os.environ.get("RUNNER_OS", "") != "Windows" or punkt not in OHNE_GRAFIK_PUNKTE:
         return False
     if not any(z.strip().startswith(RENDERER_ZEILE) and OHNE_GRAFIK_RENDERER in z for z in zeilen):
@@ -925,10 +927,14 @@ def selbsttest():
         oeffnen = "  FEHLER: 3D-Ansicht oeffnen (bis zum Bild): 573 ms ueber Grenze 400 ms; Einzelmessungen 573 ms (einmaliger Messpunkt, nicht wiederholt)"
         entwurf = "  FEHLER: Gebaeude entwerfen oeffnen: 753 ms ueber Grenze 400 ms; Einzelmessungen 753 ms (einmaliger Messpunkt, nicht wiederholt)"
         innen = "  FEHLER: Innenraum 3D oeffnen (bis zum Bild): 762 ms ueber Grenze 400 ms; Einzelmessungen 762 ms (einmaliger Messpunkt, nicht wiederholt)"
-        zu_lang = "  FEHLER: Innenraum 3D oeffnen (bis zum Bild): 1001 ms ueber Grenze 400 ms; Einzelmessungen 1001 ms (einmaliger Messpunkt, nicht wiederholt)"
+        zu_lang = "  FEHLER: 3D-Ansicht oeffnen (bis zum Bild): 1001 ms ueber Grenze 400 ms; Einzelmessungen 1001 ms (einmaliger Messpunkt, nicht wiederholt)"
         anderer = "  FEHLER: Projekt anlegen (Elektromarkt): 765 ms ueber Grenze 400 ms; Einzelmessungen 765 ms (einmaliger Messpunkt, nicht wiederholt)"
         grafik_faelle = [  # (RUNNER_OS, Zeilen beider Laeufe, erwartet)
-            ("Windows", [renderer, oeffnen, entwurf, innen], 0),
+            ("Windows", [renderer, oeffnen], 0),
+            # Sammelliste 512: Gebaeude entwerfen und Innenraum 3D laden die Programme und sind wieder streng
+            ("Windows", [renderer, oeffnen, entwurf, innen], 3),
+            ("Windows", [renderer, entwurf], 3),
+            ("Windows", [renderer, innen], 3),
             ("Windows", [oeffnen, entwurf, innen], 3),
             ("Windows", [mit_karte, oeffnen], 3),
             ("Windows", [renderer, anderer], 3),
