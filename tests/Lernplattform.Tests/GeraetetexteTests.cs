@@ -237,6 +237,7 @@ public partial class GeraetetexteTests
         ("Views/EinspielenTeil.cs", "private static readonly bool Android = OperatingSystem.IsAndroid();", "Schalter (Phase 5 BE3; nur als Argument fuer Geraetetexte)"),
         ("Views/RuecksicherungTeil.cs", "private static readonly bool Android = OperatingSystem.IsAndroid();", "Schalter"),
         ("Views/RuecksicherungTeil.cs", "if (!Android && pfad is not null)", "Technik: Speicherweg (Android ueber Datenstrom)"),
+        ("Spiel/Vulkan/VulkanRing.cs", "var weg = WegFuerTests ?? (OperatingSystem.IsAndroid() ? Art.AndroidPuffer", "Technik: Vulkan-Bild am Handy als AHardwareBuffer an die Oberflaeche (G4b A 1.52.0, keine Anzeige)"),
         ("Spiel/VulkanMessung.cs", "if (OperatingSystem.IsAndroid())", "Technik: Vulkan-Probe am Handy im Programm, am PC im eigenen Prozess (A 1.49.0, nur Messung, keine Anzeige)"),
         ("Spiel/VulkanMessung.cs", "if (OperatingSystem.IsAndroid() && !Schreiben(datei, kopf + \"\\n\" + Begonnen + \"\\n\"))", "Technik: Absturz-Merker der Vulkan-Probe nur am Handy (A 1.49.0, keine Anzeige)"),
         ("Spiel/VulkanRoh.cs", "if (OperatingSystem.IsAndroid())", "Technik: Name der Vulkan-Bibliothek je System (A 1.49.0, keine Anzeige)"),

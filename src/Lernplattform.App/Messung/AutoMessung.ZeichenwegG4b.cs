@@ -116,7 +116,7 @@ public static partial class AutoMessung
             () => Environment.SetEnvironmentVariable(Zeichenweg.Notschalter, "an"));
         if (merker is not null)
         {
-            await Gegenprobe("Absturz-Merker", () => File.WriteAllText(merker, "Gegenprobe Start-Test"), "Absturz beim letzten Start", true,
+            await Gegenprobe("Absturz-Merker", () => { File.WriteAllText(merker, "Gegenprobe Start-Test"); ZeichenwegJetzt.MerkerWieNeuerStartFuerTests(); }, "Absturz beim letzten Start", true,
                 () => File.Delete(merker));
         }
         return funde;
