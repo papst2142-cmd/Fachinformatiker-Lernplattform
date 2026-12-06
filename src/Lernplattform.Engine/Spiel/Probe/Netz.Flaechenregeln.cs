@@ -27,17 +27,20 @@ public sealed partial class Netz
         {
             gruppeVon[t.D] = t.Gruppe;
         }
-        // welche Gruppen nutzen eine Ecke (Index)
+        // welche Gruppen nutzen eine Ecke (Index); P12-684: als Feld (alter Weg mit Mengen hinter SucheAltFuerTests)
+        var alt = Baupruefung.SucheAltFuerTests;
         var nutzer = new Dictionary<int, HashSet<int>>();
-        for (var d = 0; d < _indizes.Count / 3; d++)
+        int G1(int d) => gruppeVon.TryGetValue(d, out var x) ? x : -1 - d;
+        for (var d = 0; alt && d < _indizes.Count / 3; d++)
         {
-            var g = gruppeVon.TryGetValue(d, out var x) ? x : -1 - d;
+            var g = G1(d);
             for (var k = 0; k < 3; k++)
             {
                 var e = (int)_indizes[(d * 3) + k];
                 (nutzer.TryGetValue(e, out var l) ? l : nutzer[e] = []).Add(g);
             }
         }
+        var mehrere = alt ? null : MehrereGruppenJeEcke(_indizes.Count / 3, G1);
         var geaendert = 0;
         foreach (var g in teile.GroupBy(t => t.Gruppe).Where(g => g.Count() > 1))
         {
@@ -62,7 +65,7 @@ public sealed partial class Netz
                 for (var k = 0; k < 3; k++)
                 {
                     var e = (int)_indizes[(t.D * 3) + k];
-                    if (nutzer[e].Count > 1)
+                    if (mehrere?[e] ?? nutzer[e].Count > 1)
                     {
                         if (!kopien.TryGetValue(e, out var neu))
                         {
@@ -173,8 +176,10 @@ public sealed partial class Netz
                 summe[gruppe[d]] = (f + (farbe[d] * flaeche[d]), a + flaeche[d]);
             }
         }
+        // P12-684: als Feld (alter Weg mit Mengen hinter SucheAltFuerTests)
+        var alt = Baupruefung.SucheAltFuerTests;
         var nutzer = new Dictionary<int, HashSet<int>>();
-        for (var d = 0; d < dn; d++)
+        for (var d = 0; alt && d < dn; d++)
         {
             for (var k = 0; k < 3; k++)
             {
@@ -182,6 +187,7 @@ public sealed partial class Netz
                 (nutzer.TryGetValue(e, out var l) ? l : nutzer[e] = []).Add(gruppe[d]);
             }
         }
+        var mehrere = alt ? null : MehrereGruppenJeEcke(dn, d => gruppe[d]);
         var kopien = new Dictionary<(int, int), int>();
         for (var d = 0; d < dn; d++)
         {
@@ -193,7 +199,7 @@ public sealed partial class Netz
             for (var k = 0; k < 3; k++)
             {
                 var e = (int)_indizes[(d * 3) + k];
-                if (nutzer[e].Count > 1)
+                if (mehrere?[e] ?? nutzer[e].Count > 1)
                 {
                     if (!kopien.TryGetValue((e, gruppe[d]), out var neu))
                     {
@@ -328,8 +334,10 @@ public sealed partial class Netz
         {
             return;
         }
+        // P12-684: als Feld (alter Weg mit Mengen hinter SucheAltFuerTests)
+        var alt = Baupruefung.SucheAltFuerTests;
         var nutzer = new Dictionary<int, HashSet<int>>();
-        for (var d = 0; d < _indizes.Count / 3; d++)
+        for (var d = 0; alt && d < _indizes.Count / 3; d++)
         {
             for (var k = 0; k < 3; k++)
             {
@@ -337,6 +345,7 @@ public sealed partial class Netz
                 (nutzer.TryGetValue(e, out var l) ? l : nutzer[e] = []).Add(d);
             }
         }
+        var jeEcke = alt ? null : new DreieckeJeEcke(this);
         foreach (var (rest, gross) in ganz)
         {
             var quelle = (int)_indizes[gross.D * 3];
@@ -346,7 +355,7 @@ public sealed partial class Netz
                 for (var k = 0; k < 3; k++)
                 {
                     var e = (int)_indizes[(t.D * 3) + k];
-                    if (!nutzer[e].IsSubsetOf(menge))
+                    if (!(jeEcke?.AlleIn(e, menge) ?? nutzer[e].IsSubsetOf(menge)))
                     {
                         continue;
                     }
@@ -367,8 +376,10 @@ public sealed partial class Netz
         {
             return;
         }
+        // P12-684: als Feld (alter Weg mit Mengen hinter SucheAltFuerTests)
+        var alt = Baupruefung.SucheAltFuerTests;
         var nutzer = new Dictionary<int, HashSet<int>>();
-        for (var d = 0; d < _indizes.Count / 3; d++)
+        for (var d = 0; alt && d < _indizes.Count / 3; d++)
         {
             for (var k = 0; k < 3; k++)
             {
@@ -376,6 +387,7 @@ public sealed partial class Netz
                 (nutzer.TryGetValue(e, out var l) ? l : nutzer[e] = []).Add(d);
             }
         }
+        var jeEcke = alt ? null : new DreieckeJeEcke(this);
         foreach (var (rand, seiten) in raender)
         {
             // je Flaeche des Modells ihre Modellfarbe (Mittel nach Flaeche) ohne Schnee; jede Ecke behaelt ihren eigenen Schnee
@@ -394,7 +406,7 @@ public sealed partial class Netz
                 for (var k = 0; k < 3; k++)
                 {
                     var e = (int)_indizes[(d * 3) + k];
-                    if (!nutzer[e].IsSubsetOf(menge))
+                    if (!(jeEcke?.AlleIn(e, menge) ?? nutzer[e].IsSubsetOf(menge)))
                     {
                         if (!kopien.TryGetValue(e, out var neu))
                         {
