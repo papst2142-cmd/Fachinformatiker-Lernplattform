@@ -345,6 +345,15 @@ public static partial class Baupruefung
         var dn = Math.Min(ur.Length, ix.Count / 3);
         var baeume = Baeume.TryGetValue(netz, out var bl) ? bl : null;
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
+        // A 1.52.0 (Hausbau schneller): Baum je Dreieck einmal aus den Bereichen (statt je Dreieck alle Bereiche durchsuchen)
+        var baum = new bool[dn];
+        foreach (var (von, bis) in baeume ?? [])
+        {
+            for (var d = Math.Max(0, (von + 2) / 3); d < dn && d * 3 < bis; d++)
+            {
+                baum[d] = true;
+            }
+        }
         var n = new Vector3[dn];
         var schicht = new int[dn];
         var farbe = new Vector3[dn];
@@ -353,7 +362,7 @@ public static partial class Baupruefung
         for (var d = 0; d < dn; d++)
         {
             var k = Vector3.Cross(P(d, 1) - P(d, 0), P(d, 2) - P(d, 0));
-            if (k.LengthSquared() < 1e-14f || baeume?.Any(x => d * 3 >= x.Von && d * 3 < x.Bis) == true)
+            if (k.LengthSquared() < 1e-14f || (SucheAltFuerTests ? baeume?.Any(x => d * 3 >= x.Von && d * 3 < x.Bis) == true : baum[d]))
             {
                 continue;
             }

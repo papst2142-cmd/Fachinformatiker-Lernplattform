@@ -69,13 +69,23 @@ public static partial class Baupruefung
         var ix = netz.Indizes;
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
         ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
-        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
-        foreach (var t in teile)
+        // A 1.52.0 (Hausbau schneller): Kanten erst bauen, wenn ein Rand sie braucht (die meisten Haeuser haben keinen)
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante()
         {
-            for (var j = 0; j < 3; j++)
+            if (jeKanteFertig is { } fertig)
             {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+                return fertig;
             }
+            var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
+            foreach (var t in teile)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+                }
+            }
+            return jeKanteFertig = jeKante;
         }
         var gruppen = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.ToList());
         var platten = PlattenOben.TryGetValue(netz, out var po) ? po : null;
@@ -127,6 +137,7 @@ public static partial class Baupruefung
                 return (ps.Min(p => p.X), ps.Max(p => p.X), ps.Min(p => p.Z), ps.Max(p => p.Z));
             }
             var mitte = rand.Aggregate(Vector3.Zero, (a, t) => a + (t.Mitte * t.Flaeche)) / flaeche;
+            var jeKante = JeKante();
             var seitenGruppen = rand.SelectMany(t => Enumerable.Range(0, 3).SelectMany(j => jeKante[K(t.D, j)]))
                 .Where(s => MathF.Abs(s.N.Y) < 0.3f && s.Mitte.Y < y && Vector3.Dot(s.N with { Y = 0 }, (mitte - s.Mitte) with { Y = 0 }) > 0f)
                 .Select(s => s.Gruppe).ToHashSet();
@@ -277,6 +288,7 @@ public static partial class Baupruefung
         (int, int, int) Z(Vector3 p) => ((int)MathF.Floor(p.X / zelle), (int)MathF.Floor(p.Y / zelle), (int)MathF.Floor(p.Z / zelle));
         // Zelle (als eine Zahl, <see cref="Zahl"/>) -> je Fach die Eintraege (Ecke, Normale, Ort, laufende Nummer in der Zelle) und die Zahl der Eintraege
         var gitter = new Dictionary<long, (List<(int I, Vector3 N, Vector3 P, int Nr)>?[] Faecher, int Zahl)>();
+        var einmal = new HashSet<(int, int, int, int)>();
         var n = new Vector3[dn];
         var gut = new bool[dn];
         for (var d = 0; d < dn; d++)
@@ -293,6 +305,12 @@ public static partial class Baupruefung
             for (var j = 0; j < 3; j++)
             {
                 var i = (int)ix[(d * 3) + j];
+                // A 1.52.0 (Hausbau schneller, Thread B): dieselbe Ecke mit derselben Normale (Faecher eines Vielecks) nur einmal; ein
+                // spaeterer gleicher Eintrag ergaebe nie einen Treffer (gleiche Pruefung, die Stelle ist dann schon vergeben)
+                if (!einmal.Add((i, BitConverter.SingleToInt32Bits(n[d].X), BitConverter.SingleToInt32Bits(n[d].Y), BitConverter.SingleToInt32Bits(n[d].Z))))
+                {
+                    continue;
+                }
                 var p = P(i);
                 ref var f = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(gitter, Zahl(Z(p)), out _);
                 f.Faecher ??= new List<(int, Vector3, Vector3, int)>?[6];

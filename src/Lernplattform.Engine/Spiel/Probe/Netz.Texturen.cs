@@ -415,7 +415,81 @@ public sealed partial class Netz
         }
         // zwei Dreiecke, die zusammen genau ein Rechteck fuellen (gemeinsame Kante = Diagonale): eine Flaeche des Modells (Scheibe,
         // Leiste), auch wenn die Eckfarben sie verschieden faerben (Fund Filiale: Scheibe halb Wand, halb dunkel)
+        // A 1.52.0 (Hausbau schneller, Thread B): Rechteckpaar haengt nur an Lage und Normale (aendern sich hier nie): je Paar einmal
+        // rechnen, ohne Listen (gleiche Rechnung in gleicher Reihenfolge); alter Weg mit Baupruefung.SucheAltFuerTests
+        var paare = new Dictionary<long, bool>();
         bool Rechteckpaar(int a, int b)
+        {
+            if (Baupruefung.SucheAltFuerTests)
+            {
+                return RechteckpaarAlt(a, b);
+            }
+            var schl = ((long)a * dn) + b;
+            if (!paare.TryGetValue(schl, out var ja))
+            {
+                paare[schl] = ja = RechteckpaarOhneListen(a, b);
+            }
+            return ja;
+        }
+        bool RechteckpaarOhneListen(int a, int b)
+        {
+            Span<Vector3> pa = [P((int)_indizes[a * 3]), P((int)_indizes[(a * 3) + 1]), P((int)_indizes[(a * 3) + 2])];
+            Span<Vector3> pb = [P((int)_indizes[b * 3]), P((int)_indizes[(b * 3) + 1]), P((int)_indizes[(b * 3) + 2])];
+            Span<Vector3> gemeinsam = stackalloc Vector3[3];
+            var g = 0;
+            foreach (var x in pa)
+            {
+                foreach (var y in pb)
+                {
+                    if (Vector3.DistanceSquared(x, y) < 1e-6f)
+                    {
+                        gemeinsam[g++] = x;
+                        break;
+                    }
+                }
+            }
+            if (g != 2)
+            {
+                return false;
+            }
+            Span<Vector3> alle = stackalloc Vector3[6];
+            var z = 0;
+            foreach (var x in pa)
+            {
+                alle[z++] = x;
+            }
+            foreach (var y in pb)
+            {
+                if (!(Vector3.DistanceSquared(gemeinsam[0], y) < 1e-6f || Vector3.DistanceSquared(gemeinsam[1], y) < 1e-6f))
+                {
+                    alle[z++] = y;
+                }
+            }
+            if (z != 4)
+            {
+                return false;
+            }
+            var nrm = Vector3.Normalize(N((int)_indizes[a * 3]));
+            var ax = Vector3.Normalize(MathF.Abs(nrm.Y) < 0.9f ? Vector3.Cross(nrm, Vector3.UnitY) : Vector3.Cross(nrm, Vector3.UnitX));
+            var ay = Vector3.Cross(nrm, ax);
+            // wie Enumerable.Min/Max: der erste Wert, dann nur echt kleiner/groesser
+            float x1 = Vector3.Dot(alle[0], ax), x2 = x1, y1 = Vector3.Dot(alle[0], ay), y2 = y1;
+            for (var i = 1; i < 4; i++)
+            {
+                var (vx, vy) = (Vector3.Dot(alle[i], ax), Vector3.Dot(alle[i], ay));
+                if (vx < x1) { x1 = vx; }
+                if (vx > x2) { x2 = vx; }
+                if (vy < y1) { y1 = vy; }
+                if (vy > y2) { y2 = vy; }
+            }
+            var fa = Vector3.Cross(pa[1] - pa[0], pa[2] - pa[0]).Length() / 2;
+            var fb = Vector3.Cross(pb[1] - pb[0], pb[2] - pb[0]).Length() / 2;
+            var kasten = (x2 - x1) * (y2 - y1);
+            return kasten > 1e-6f && MathF.Abs(kasten - fa - fb) < 0.02f * kasten
+                && MathF.Abs(MathF.Abs(Vector3.Dot(gemeinsam[0], ax) - Vector3.Dot(gemeinsam[1], ax)) - (x2 - x1)) < 1e-3f
+                && MathF.Abs(MathF.Abs(Vector3.Dot(gemeinsam[0], ay) - Vector3.Dot(gemeinsam[1], ay)) - (y2 - y1)) < 1e-3f;
+        }
+        bool RechteckpaarAlt(int a, int b)
         {
             var pa = new[] { P((int)_indizes[a * 3]), P((int)_indizes[(a * 3) + 1]), P((int)_indizes[(a * 3) + 2]) };
             var pb = new[] { P((int)_indizes[b * 3]), P((int)_indizes[(b * 3) + 1]), P((int)_indizes[(b * 3) + 2]) };
@@ -442,6 +516,7 @@ public sealed partial class Netz
                 && MathF.Abs(MathF.Abs(Y(gemeinsam[0]) - Y(gemeinsam[1])) - (y2 - y1)) < 1e-3f;
         }
         Vector3 Mittel(int d) => (urFarben[_indizes[d * 3]] + urFarben[_indizes[(d * 3) + 1]] + urFarben[_indizes[(d * 3) + 2]]) / 3f;
+        var schnell = !Baupruefung.SucheAltFuerTests;
         Vector3 Nach(int d) => (fe[d * 3] + fe[(d * 3) + 1] + fe[(d * 3) + 2]) / 3f;
         foreach (var l in jeEcke.Values)
         {
@@ -449,6 +524,12 @@ public sealed partial class Netz
             for (var j = 0; j < i; j++)
             {
                 var (a, b) = (l[j], l[i]);
+                // A 1.52.0 (Hausbau schneller): schon in derselben Flaeche, dann aendert die Pruefung nichts (nur die Einteilung zaehlt,
+                // nicht welche Wurzel sie traegt); alter Weg mit Baupruefung.SucheAltFuerTests
+                if (schnell && Wurzel(a) == Wurzel(b))
+                {
+                    continue;
+                }
                 if (Vector3.Dot(N((int)_indizes[a * 3]), N((int)_indizes[b * 3])) > 0.99f
                     && (Vector3.Distance(Mittel(a), Mittel(b)) < 0.03f || (MathF.Abs(N((int)_indizes[a * 3]).Y) < 0.3f && Rechteckpaar(a, b))))
                 {
