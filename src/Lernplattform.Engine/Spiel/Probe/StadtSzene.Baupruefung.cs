@@ -110,8 +110,12 @@ public sealed partial class StadtSzene
     private static readonly Dictionary<(string Id, Jahreszeit Jz, string Sonst), List<(HausEingang Ein, GrafikModell?[] Vorher, GrafikBibliothek? Grafik, (string[], bool[]) Fragen, Netz Netz)>> PruefNetze = [];
     private static readonly Dictionary<(string Id, Jahreszeit Jz, ulong Abdruck, string Aus), List<((string[], bool[]) Fragen, List<BauFund> Funde)>> PruefFunde = [];
 
-    /// <summary>Nur Tests: das Netz, das <see cref="Baupruefen"/> fuer dieses Haus nimmt (mit Vorrat, wenn eingeschaltet).</summary>
-    internal Netz PruefNetzFuerTests(StadtHaus haus) => PruefNetz(haus, [.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
+    /// <summary>
+    /// Das Netz, das <see cref="Baupruefen"/> fuer dieses Haus nimmt (aus dem Vorrat der Tests, wenn eingeschaltet, sonst
+    /// <see cref="HausNetz(StadtHaus, bool)"/>); nur lesen, nie aendern (es steckt im Vorrat). Auch fuer das Licht (<see cref="Lichtkarte.Rechnen(StadtSzene)"/>).
+    /// </summary>
+    internal Netz PruefNetzFuerTests(StadtHaus haus) =>
+        HausNetzVorratAn.Value ? PruefNetz(haus, [.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]) : HausNetz(haus);
 
     private Netz PruefNetz(StadtHaus haus, List<StadtTuer> tueren)
     {
