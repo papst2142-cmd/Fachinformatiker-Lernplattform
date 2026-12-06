@@ -103,10 +103,12 @@ public class TuerSetzenTests
         // laengs der Wand an der getippten Stelle (0,4 neben der Mitte)
         Assert.True(Vector2.Distance(tuer, mitte + (n * (float)((n.X != 0 ? r.W : r.H) / 2)) + (new Vector2(-n.Y, n.X) * 0.4f)) <= 0.02f, $"Tuer {tuer}");
         Assert.True(AmEndeStrasse(p, s), "Weg erreicht die Strasse nicht");
-        // kein neuer roter Fund durch die Tuer; einzige bekannte Ausnahme (Sammelliste 265): der Baum des Modells „wohnung“
-        // weicht im Spiel dem neuen Fussweg aus und landet im Haus (BaumPlaner), die Pruefung zeigt das rot
+        // kein neuer roter Fund durch die Tuer. Bis A 1.52.0 erlaubte der Test eine feste Ausnahme (Sammelliste 265: der Baum
+        // des Modells „wohnung“ wich bei Seite 2 / Drehung 3 dem neuen Fussweg aus und landete im Haus). Weisung B-02: auf
+        // main A 1.51.0 steht in keinem der 16 Faelle ein Baum im Haus (die Tuerwege laufen seit den Tuer-Wellen anders);
+        // die Ausnahme ist weg, jeder Baum im Haus macht den Test rot
         var neuRot = p.PruefenAussen().Where(f => f.Rot).Select(f => f.Text).Except(rotVorher).ToList();
-        Assert.True(neuRot.Count == 0 || (seite, dreh) == (2, 3) && neuRot.SequenceEqual(["Ein Baum steht im Haus „wohnung“."]), string.Join("; ", neuRot));
+        Assert.True(neuRot.Count == 0, string.Join("; ", neuRot));
         var t = Szene(p).Tueren.Where(t => Vector2.Distance(t.WegAnfang, tuer) <= 0.05f).ToList();
         Assert.True(t.Count == 1, $"Spiel zeichnet {t.Count} Tueren bei {tuer}");
         Assert.True(Vector2.Dot(t[0].Aussen, n) > 0.99f, $"Spiel-Tuer zeigt nach {t[0].Aussen}");
