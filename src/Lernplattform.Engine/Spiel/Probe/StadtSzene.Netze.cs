@@ -674,6 +674,13 @@ public sealed partial class StadtSzene
         if (QuestgeberJeHaus.TryGetValue(haus.Id, out var liste))
         {
             QuestgeberHinzu(netz, fern, liste);
+            // A 1.52.0 (P12-684, Fehlerart t, Moebelhaus der Paket-Stadt probe_quests): die Figur kommt nach dem Schliessen der Stufen
+            // ins Hausnetz und bringt eigene offene Stufen mit; auch sie bekommen Schutzstreifen (die schon geschlossenen bleiben
+            // bedeckt und bekommen keinen zweiten). Gegenprobe "P684T"
+            if (!Gegenprobe.Ohne("P682T") && !Gegenprobe.Ohne("P684T"))
+            {
+                netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var os) ? os : null);
+            }
         }
     }
 

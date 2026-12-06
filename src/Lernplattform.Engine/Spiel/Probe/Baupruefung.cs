@@ -324,7 +324,7 @@ public static partial class Baupruefung
     /// <summary>Schnee an einer Ecke (Rotanteil ohne Nachtmarke; Weisung P12-683 M4: leuchtendes Glas ist kein Schnee).</summary>
     private static bool Schnee(float x) => Jahreszeitfarben.IstSchnee(new Vector3(x >= 3.5f ? x - Nachtlicht.Marke : x, 0f, 0f));
 
-    private static float OhneMarken(float x)
+    internal static float OhneMarken(float x)
     {
         x = x >= 3.5f ? x - Nachtlicht.Marke : x;
         return x >= 1.5f ? x - Jahreszeitfarben.SchneeMarke : x;
