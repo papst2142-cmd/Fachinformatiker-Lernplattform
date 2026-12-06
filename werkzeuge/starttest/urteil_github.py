@@ -254,6 +254,10 @@ def _lesen_direkt(repo, job_id, hinweise):
 # unlesbar, bleibt es echt rot (nie ein falsches Gruen).
 PROTOKOLL_VERSUCHE = 4
 PROTOKOLL_WARTEN = 20
+# hoechstens so viele Sekunden Warten im ganzen Urteil (der Job hat 10 Minuten Zeitgrenze, viele rote Jobs duerfen sie nie
+# reissen); danach je Job nur noch ein Versuch
+PROTOKOLL_WARTEN_GESAMT = 180
+_gewartet = [0]
 
 
 def protokoll(repo, job_id, hinweise, wege=None, warten=None):
@@ -269,8 +273,11 @@ def protokoll(repo, job_id, hinweise, wege=None, warten=None):
                 if versuch > 1:
                     hinweise.append("HINWEIS Protokoll %s: gelesen im %d. Versuch" % (job_id, versuch))
                 return text
-        if versuch < PROTOKOLL_VERSUCHE:
+        if versuch < PROTOKOLL_VERSUCHE and _gewartet[0] + PROTOKOLL_WARTEN <= PROTOKOLL_WARTEN_GESAMT:
             warten(PROTOKOLL_WARTEN)
+            _gewartet[0] += PROTOKOLL_WARTEN
+        else:
+            break
     return None
 
 
@@ -463,10 +470,10 @@ def _selbsttest_protokoll():
         global PROTOKOLL_VERSUCHE
         alt, PROTOKOLL_VERSUCHE = PROTOKOLL_VERSUCHE, versuche
         try:
-            hinweise = []
+            hinweise, _gewartet[0] = [], 0
             log = protokoll("o/r", 51, hinweise, wege=(weg, lambda r, j, h: None), warten=lambda s: None)
         finally:
-            PROTOKOLL_VERSUCHE = alt
+            PROTOKOLL_VERSUCHE, _gewartet[0] = alt, 0
         return urteilen(jobs, {51: log}, erwartet)[0]
     for name, ab, versuche, soll in [("spaet lesbar, 4 Versuche", 3, 4, "nur GitHub"),
                                      ("Gegenprobe spaet lesbar, 1 Versuch", 3, 1, "echt rot"),
