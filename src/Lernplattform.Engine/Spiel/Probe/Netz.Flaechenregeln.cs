@@ -256,7 +256,8 @@ public sealed partial class Netz
         var liste = Baupruefung.SockelStufen(this, teile);
         if (!Gegenprobe.Ohne("P683M1"))
         {
-            liste.AddRange(Baupruefung.LeistenOben(this, teile));
+            // Gegenprobe P684H (nur Tests): Fix nur bis 0,3 m wie im Zwischenstand ed69a77 (die Zuhause-Schwelle 0,65 m bliebe hell)
+            liste.AddRange(Baupruefung.LeistenOben(this, teile).Where(x => !Gegenprobe.Ohne("P684H") || x.Flaeche.Max(t => t.Mitte.Y) <= Jahreszeitfarben.DachAb));
         }
         foreach (var (flaeche, vorn) in liste)
         {

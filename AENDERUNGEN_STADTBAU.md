@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.79.0
+
+Das Werkzeug zeigt die Häuser mit denselben Verbesserungen wie das Spiel und öffnet seine 3D-Ansichten schneller.
+
+- Jede Hauswand zeigt eine Struktur in ihrer eigenen Farbe; Türplatten, Rahmen, Büsche und Schnee an Dachfenstern sehen aus wie im Spiel.
+- Die Zeichenprogramme für die Grafikkarte werden nur einmal je Start übersetzt. „Gebäude entwerfen“ und „Innenraum 3D“ öffnen sich nach der ersten 3D-Ansicht schneller.
+- Die Filterung der Oberflächen richtet sich nach der Grafikstufe, die feine Tiefenstruktur zeichnet das Werkzeug nur in der Nähe.
+
 ## S 0.78.0
 
 Das Werkzeug baut neue Städte auf der Stadt auf, die das Spiel gerade zeigt, und der Pinsel kann jetzt auch Senken mit Wasser malen.

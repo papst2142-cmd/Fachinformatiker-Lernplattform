@@ -253,6 +253,12 @@ public static partial class Baupruefung
             var werte = flaeche.SelectMany(t => Enumerable.Range(0, 3).Select(j => Vector3.Dot(P(t.D, j), nh))).ToList();
             return werte.Max() - werte.Min();
         }
+        // A 1.52.0 (P12-684, M1 Zuhause-Schwelle 0,65 m): Leisten in jeder Hoehe nach dem Aussehen VOR der Jahreszeit (Ur-Farbe mit
+        // ihrer Textur), Schnee zaehlt nicht. So glaettet der Bau in jeder Jahreszeit dieselben Leisten (gleiche Eckenzahl,
+        // SpielJahreszeitFarbenTests.NurFarbenAnders); im Winter liegt der Schnee darauf und ist beleuchtet wie die Vorderseite.
+        var jahresfest = jedeHoehe;
+        int Schicht(Teil t) => jahresfest ? Texturen.Lesen(t.Ur).Schicht : t.Schicht;
+        Vector3 Farbe(Teil t) => jahresfest ? Texturen.Lesen(t.Ur).Farbe : t.Farbe;
         var liste = new List<(List<Teil>, Teil)>();
         if (teile.Count == 0)
         {
@@ -276,11 +282,8 @@ public static partial class Baupruefung
         foreach (var g in teile.GroupBy(t => t.Gruppe))
         {
             var flaeche = g.ToList();
-            if (raender.Contains(g.Key) || !flaeche.All(t => t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)) || !Schmal(flaeche)
-                || (!jedeHoehe && flaeche.Max(t => t.Mitte.Y) - boden > SockelBis)
-                // P12-684: Leisten nur bis zur Schneegrenze der Haeuser (darueber liegt im Winter Schnee; sonst haengt die Zahl der
-                // Ecken von der Jahreszeit ab, SpielJahreszeitFarbenTests.NurFarbenAnders); hoehere Leisten: Sammelliste 518
-                || (jedeHoehe && flaeche.Max(t => t.Mitte.Y) > Jahreszeitfarben.DachAb))
+            if (raender.Contains(g.Key) || !flaeche.All(t => t.N.Y >= 0.95f && (jahresfest || !t.Schnee) && IstWand(Schicht(t))) || !Schmal(flaeche)
+                || (!jedeHoehe && flaeche.Max(t => t.Mitte.Y) - boden > SockelBis))
             {
                 continue;
             }
@@ -292,8 +295,8 @@ public static partial class Baupruefung
                 {
                     var km = (P(t.D, j) + P(t.D, (j + 1) % 3)) / 2f;
                     var weg = new Vector3(km.X - mitte.X, 0f, km.Z - mitte.Z);
-                    vorn = jeKante[K(t.D, j)].FirstOrDefault(w => w.Gruppe != g.Key && MathF.Abs(w.N.Y) < 0.3f && w.Schicht == t.Schicht
-                        && Vector3.Distance(w.Farbe, t.Farbe) <= AussehenAnders && w.Mitte.Y < km.Y
+                    vorn = jeKante[K(t.D, j)].FirstOrDefault(w => w.Gruppe != g.Key && MathF.Abs(w.N.Y) < 0.3f && Schicht(w) == Schicht(t)
+                        && Vector3.Distance(Farbe(w), Farbe(t)) <= AussehenAnders && w.Mitte.Y < km.Y
                         && weg.LengthSquared() > 1e-8f && Vector3.Dot(w.N, Vector3.Normalize(weg)) > 0.5f);
                 }
                 if (vorn is not null)
