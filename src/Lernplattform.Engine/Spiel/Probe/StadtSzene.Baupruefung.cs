@@ -63,7 +63,9 @@ public sealed partial class StadtSzene
     /// <summary>Werkzeug: unveraenderte Haeuser (gleiches Netz, gleiche Tueren) nicht noch einmal pruefen.</summary>
     private static List<BauFund> Gemerkt(StadtHaus haus, Jahreszeit jz, Netz netz, Netz? sommer, List<StadtTuer> tueren, ref int treffer)
     {
-        var schluessel = (haus.Id, jz, Fingerabdruck(netz, sommer, tueren));
+        // P12-684 (selbst gefunden): die Gegenproben gehoeren zum Schluessel; eine Gegenprobe, die nur die Pruefung aendert (nicht das
+        // Netz), bekam sonst das gemerkte Ergebnis ohne sie (falsches Ergebnis im Test; im Programm immer leer)
+        var schluessel = (haus.Id + "|" + Gegenprobe.OhneFuerTests, jz, Fingerabdruck(netz, sommer, tueren));
         lock (BauVorrat)
         {
             if (BauVorrat.TryGetValue(schluessel, out var alt))

@@ -126,8 +126,18 @@ public sealed class Baupruefung677Tests
     [Fact]
     public void Stadt1_Gegenprobe_i_TraufeImWinterGruen()
     {
-        // Rueckfall Entwurf 3 (Bildpruefung): die Pflanzen-Regel B3 auch fuer Unterseiten (i) faerbt Traufen am Gewerbehof im Winter gruen
-        Assert.Contains(Ohne("i", Stadt1), f => f.Fund.Art == 'i' && f.Fund.Haus == "gewerbehof");
+        // Rueckfall Entwurf 3 (Bildpruefung): die Pflanzen-Regel B3 auch fuer Unterseiten (i) faerbt Traufen am Gewerbehof im Winter gruen.
+        // P12-684: die Traufe hat eine Dachfarbe der Modelle; seit P684D (Dachfarbe nie Pflanze unten) deckt diese Regel den Fall mit,
+        // darum beide aus (seit dem Bauvorrat-Schluessel mit Gegenproben rechnet die Gegenprobe wirklich neu)
+        Assert.Contains(Ohne("i,P684D", Stadt1), f => f.Fund.Art == 'i' && f.Fund.Haus == "gewerbehof");
+    }
+
+    [Fact]
+    public void Stadt1_Gegenprobe_P684K_SockelleisteHalbGedeckt()
+    {
+        // P12-684 (Regel P12-678): ohne "ganze kleine Flaeche nimmt das Aussehen des deckenden Teils" hat die Sockelleiste am
+        // Gewerbehof (Stufe 4, 8 cm hoch) zwei Aussehen (Putz und ohne Textur)
+        Assert.Contains(Ohne("P684K", Stadt1), f => f.Fund.Art == 'k' && f.Fund.Haus == "gewerbehof" && f.Fund.Ort.Y < 0.3f);
     }
 
     [Fact]
