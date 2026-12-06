@@ -280,28 +280,6 @@ public sealed partial class Netz
     {
         var teile = Baupruefung.Teile(this);
         var paare = Baupruefung.Deckungen(this, teile, auchGleich: !Gegenprobe.Ohne("P682D"));
-        if (!Gegenprobe.Ohne("P684K"))
-        {
-            // P12-684 (Baupruefung k, Gewerbehof Stufe 4, Sockelleiste 8 cm hoch): liegt nur ein Teil einer kleinen Flaeche des Modells
-            // auf einem groesseren Teil, bekam nur dieser Teil dessen Aussehen und die Flaeche hatte zwei. Ist die ganze Flaeche nicht
-            // groesser als die Flaeche des deckenden Teils, nimmt sie ganz dessen Aussehen (eine Flaeche, ein Aussehen); groessere Flaechen wie bisher.
-            // Gegenprobe P684K
-            var flaecheJe = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => (Summe: g.Sum(t => t.Flaeche), Teile: g.ToList()));
-            var ganz = new Dictionary<int, Baupruefung.Teil>();
-            foreach (var g in paare.GroupBy(x => x.Klein.Gruppe))
-            {
-                var gross = g.OrderByDescending(x => x.Gross.Flaeche).First().Gross;
-                if (flaecheJe[g.Key].Summe <= flaecheJe[gross.Gruppe].Summe)
-                {
-                    ganz[g.Key] = gross;
-                }
-            }
-            paare.RemoveAll(x => ganz.ContainsKey(x.Klein.Gruppe));
-            foreach (var (gruppe, gross) in ganz)
-            {
-                paare.AddRange(flaecheJe[gruppe].Teile.Where(t => t.D != gross.D).Select(t => (t, gross)));
-            }
-        }
         foreach (var (klein, gross) in paare)
         {
             var quelle = (int)_indizes[gross.D * 3];
@@ -314,6 +292,69 @@ public sealed partial class Netz
                     _ecken.Add(z < 6 ? _ecken[(e * Zahlen) + z] : _ecken[(quelle * Zahlen) + z]);
                 }
                 _indizes[(klein.D * 3) + k] = (uint)neu;
+            }
+        }
+        if (!Gegenprobe.Ohne("P684K"))
+        {
+            FlaecheGanzWieDeckung(teile, paare);
+        }
+    }
+
+    /// <summary>
+    /// P12-684 (Baupruefung k, Gewerbehof Stufe 4, Sockelleiste 8 cm hoch): liegt nur ein Teil einer Flaeche des Modells auf einem
+    /// groesseren Teil einer anderen Flaeche, bekam nur dieser Teil dessen Aussehen, die Flaeche hatte zwei. Ist die Flaeche nicht
+    /// groesser als die deckende Flaeche, nehmen ihre uebrigen Dreiecke dasselbe Aussehen an. Nur die Farbe ihrer eigenen Ecken
+    /// aendert sich (keine neuen Ecken: die Zahl der Ecken haengt so nie am Farbverlauf, SpielFarbverlaufTests); Ecken, die auch
+    /// ein Dreieck ausserhalb der Flaeche nutzt, bleiben. Gegenprobe P684K.
+    /// </summary>
+    private void FlaecheGanzWieDeckung(List<Baupruefung.Teil> teile, List<(Baupruefung.Teil Klein, Baupruefung.Teil Gross)> paare)
+    {
+        var flaecheJe = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => (Summe: g.Sum(t => t.Flaeche), Teile: g.ToList()));
+        var gedeckt = paare.Select(x => x.Klein.D).ToHashSet();
+        var ganz = new List<(List<Baupruefung.Teil> Uebrig, Baupruefung.Teil Gross)>();
+        foreach (var g in paare.GroupBy(x => x.Klein.Gruppe))
+        {
+            var gross = g.OrderByDescending(x => x.Gross.Flaeche).First().Gross;
+            if (gross.Gruppe != g.Key && flaecheJe[g.Key].Summe <= flaecheJe[gross.Gruppe].Summe)
+            {
+                var rest = flaecheJe[g.Key].Teile.Where(t => !gedeckt.Contains(t.D)).ToList();
+                if (rest.Count > 0)
+                {
+                    ganz.Add((rest, gross));
+                }
+            }
+        }
+        if (ganz.Count == 0)
+        {
+            return;
+        }
+        var nutzer = new Dictionary<int, HashSet<int>>();
+        for (var d = 0; d < _indizes.Count / 3; d++)
+        {
+            for (var k = 0; k < 3; k++)
+            {
+                var e = (int)_indizes[(d * 3) + k];
+                (nutzer.TryGetValue(e, out var l) ? l : nutzer[e] = []).Add(d);
+            }
+        }
+        foreach (var (rest, gross) in ganz)
+        {
+            var quelle = (int)_indizes[gross.D * 3];
+            var menge = rest.Select(t => t.D).ToHashSet();
+            foreach (var t in rest)
+            {
+                for (var k = 0; k < 3; k++)
+                {
+                    var e = (int)_indizes[(t.D * 3) + k];
+                    if (!nutzer[e].IsSubsetOf(menge))
+                    {
+                        continue;
+                    }
+                    for (var z = 6; z < Zahlen; z++)
+                    {
+                        _ecken[(e * Zahlen) + z] = _ecken[(quelle * Zahlen) + z];
+                    }
+                }
             }
         }
     }

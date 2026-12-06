@@ -157,7 +157,9 @@ public static class Tuerfeld
         var (sauber, ok, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
         // A 1.52.0 (P12-665): nur wenn das Feld nie glatte Fassade findet (Kaufhaus), endet es am Deckel; sonst bleibt alles wie heute
         // (Zweizimmer: der Sturz der alten Modelltuer ist kein Deckel, sonst bliebe ihr Rest ueber der Platte sichtbar)
-        if (!sauber && !ok && !Gegenprobe.Ohne("P665D"))
+        // P12-684 (Nico, Entscheidung zum Release A 1.52.0): aus bis A 1.53.0 (Sammelliste 519): am Kaufhaus blieb ueber der Platte
+        // seitlich ein Rest der Modelltuer sichtbar (TuerenNicoStadtTests, 7 Stufen); die Platte deckt wieder wie in A 1.51.0
+        if (DeckelAn && !sauber && !ok && !Gegenprobe.Ohne("P665D"))
         {
             ImBauen = true;
             (sauber, _, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
@@ -215,6 +217,9 @@ public static class Tuerfeld
 
     /// <summary>A 1.52.0 (P12-665 Fund 1): Auswerten beim Bau der Platte endet am Deckel ueber der Tuer (Kaufhaus).</summary>
     [ThreadStatic] private static bool ImBauen;
+
+    /// <summary>P12-665 Platte endet am Deckel (Kaufhaus): aus bis A 1.53.0 (Sammelliste 519, Weisung P12-684).</summary>
+    public const bool DeckelAn = false;
 
     /// <summary>Hoechstens so dick ist ein Band ueber der Tuer, das die Platte ganz zudeckt (Weisung P12-682 N4).</summary>
     public const float BandBis = 0.1f;
