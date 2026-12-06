@@ -42,8 +42,8 @@ public sealed partial class StadtSzene
                     }
                 }
             }
-            var sommer = sommerSz.HausNetz(haus);
-            var winter = winterSz.HausNetz(haus);
+            var sommer = sommerSz.PruefNetz(haus, tueren);
+            var winter = winterSz.PruefNetz(haus, tueren);
             ergebnis[i] = (Gemerkt(haus, Jahreszeit.Sommer, sommer, null, tueren, ref treffer),
                 Gemerkt(haus, Jahreszeit.Winter, winter, sommer, tueren, ref treffer));
         });
@@ -95,9 +95,99 @@ public sealed partial class StadtSzene
     public static Vector2? ProbehausFuerTests { get => Probehaus.Value; set => Probehaus.Value = value; }
     private static readonly AsyncLocal<Vector2?> Probehaus = new();
 
+    /// <summary>
+    /// A 1.52.0 (Weisung P12-688, Tests schneller): Vorrat der Bauprüfung über Szenen und Testklassen hinweg, nur in Tests und nur, wo
+    /// ein Test ihn einschaltet (AsyncLocal; die Prüfung aller Stände von Stadt 1 baut und prüft sonst je Stand jedes Haus neu, obwohl
+    /// sich fast nur die Wohnung ändert, und jede Gegenprobe baut die ganze Stadt neu). Ein Hausnetz wird nur bei genau gleichen
+    /// Eingaben übernommen: die Eingaben des Teilbaus (<see cref="HausEingang"/>: Teile, Licht, Stücke und Modelle als dieselben Objekte,
+    /// Questgeber, Textur, Jahreszeit), dazu die Türen des Hauses, die vorher weggefärbten Modelle (<see cref="WeitereVorher"/>) und die
+    /// Grafik. Die Gegenproben gehören zum Schlüssel, und zwar genau die Fixe, die der Bau (bzw. die Prüfung) abgefragt hat
+    /// (<see cref="Gegenprobe.Mitschneiden"/>): ein Fix, den der Bau nie abfragt, kann ihn nicht ändern. Gleich wie ohne Vorrat (Test
+    /// <c>Baupruefung677Tests.Stadt1_Vorrat_BytegleichOhneVorrat</c> mit Gegenprobe). Programm und Werkzeug bauen wie bisher.
+    /// </summary>
+    public static bool HausNetzVorratFuerTests { get => HausNetzVorratAn.Value; set => HausNetzVorratAn.Value = value; }
+    private static readonly AsyncLocal<bool> HausNetzVorratAn = new();
+    private static readonly Dictionary<(string Id, Jahreszeit Jz, string Sonst), List<(HausEingang Ein, GrafikModell?[] Vorher, GrafikBibliothek? Grafik, (string[], bool[]) Fragen, Netz Netz)>> PruefNetze = [];
+    private static readonly Dictionary<(string Id, Jahreszeit Jz, ulong Abdruck, string Aus), List<((string[], bool[]) Fragen, List<BauFund> Funde)>> PruefFunde = [];
+
+    /// <summary>Nur Tests: das Netz, das <see cref="Baupruefen"/> fuer dieses Haus nimmt (mit Vorrat, wenn eingeschaltet).</summary>
+    internal Netz PruefNetzFuerTests(StadtHaus haus) => PruefNetz(haus, [.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
+
+    private Netz PruefNetz(StadtHaus haus, List<StadtTuer> tueren)
+    {
+        if (!HausNetzVorratAn.Value)
+        {
+            return HausNetz(haus);
+        }
+        var ein = HausEingangFuer(haus);
+        var vorherKeys = WeitereVorher.Keys.Where(i => i >= haus.StueckeVon && i < haus.StueckeBis).Order().ToList();
+        var sonst = string.Join(";", tueren.Select(t => t.ToString())) + "|" + string.Join(",", vorherKeys);
+        var vorher = vorherKeys.Select(i => WeitereVorher[i]).ToArray();
+        var schluessel = (haus.Id, Jahreszeit, sonst);
+        lock (PruefNetze)
+        {
+            foreach (var e in PruefNetze.TryGetValue(schluessel, out var liste) ? liste : [])
+            {
+                if (ReferenceEquals(e.Grafik, Grafik) && e.Vorher.Length == vorher.Length
+                    && e.Vorher.Zip(vorher).All(p => ReferenceEquals(p.First, p.Second)) && e.Ein.GleichWie(ein) && Gegenprobe.GleicheAntworten(e.Fragen))
+                {
+                    return e.Netz;
+                }
+            }
+        }
+        var netz = Gegenprobe.Mitschneiden(() => HausNetz(haus), out var fragen);
+        lock (PruefNetze)
+        {
+            if (PruefNetze.Count > 3000)
+            {
+                PruefNetze.Clear();
+            }
+            (PruefNetze.TryGetValue(schluessel, out var liste) ? liste : PruefNetze[schluessel] = []).Add((ein, vorher, Grafik, fragen, netz));
+        }
+        return netz;
+    }
+
+    /// <summary>Nur Tests (<see cref="HausNetzVorratFuerTests"/>): Funde je Netz, Schluessel mit den abgefragten Fixen.</summary>
+    private static List<BauFund> GemerktFuerTests(StadtHaus haus, Jahreszeit jz, Netz netz, Netz? sommer, List<StadtTuer> tueren, ref int treffer)
+    {
+        // abgeschaltete Pruefregeln (Baupruefung.AusFuerTests) gehoeren zum Schluessel
+        var schluessel = (haus.Id, jz, Fingerabdruck(netz, sommer, tueren), Baupruefung.AusFuerTests);
+        lock (PruefFunde)
+        {
+            foreach (var e in PruefFunde.TryGetValue(schluessel, out var liste) ? liste : [])
+            {
+                if (Gegenprobe.GleicheAntworten(e.Fragen))
+                {
+                    treffer++;
+                    return e.Funde;
+                }
+            }
+        }
+        // ein Netz aus dem Vorrat kann in zwei Pruefungen zugleich stecken: nacheinander pruefen
+        List<BauFund> neu;
+        (string[], bool[]) fragen;
+        lock (netz)
+        {
+            neu = Gegenprobe.Mitschneiden(() => Baupruefung.Pruefen(haus.Id, netz, jz, tueren, null, sommer), out fragen);
+        }
+        lock (PruefFunde)
+        {
+            if (PruefFunde.Count > 4000)
+            {
+                PruefFunde.Clear();
+            }
+            (PruefFunde.TryGetValue(schluessel, out var liste) ? liste : PruefFunde[schluessel] = []).Add((fragen, neu));
+        }
+        return neu;
+    }
+
     /// <summary>Werkzeug: unveraenderte Haeuser (gleiches Netz, gleiche Tueren) nicht noch einmal pruefen.</summary>
     private static List<BauFund> Gemerkt(StadtHaus haus, Jahreszeit jz, Netz netz, Netz? sommer, List<StadtTuer> tueren, ref int treffer)
     {
+        if (HausNetzVorratAn.Value)
+        {
+            return GemerktFuerTests(haus, jz, netz, sommer, tueren, ref treffer);
+        }
         // P12-684 (selbst gefunden): die Gegenproben gehoeren zum Schluessel; eine Gegenprobe, die nur die Pruefung aendert (nicht das
         // Netz), bekam sonst das gemerkte Ergebnis ohne sie (falsches Ergebnis im Test; im Programm immer leer)
         var schluessel = (haus.Id + "|" + Gegenprobe.OhneFuerTests, jz, Fingerabdruck(netz, sommer, tueren));
@@ -148,7 +238,7 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Dieselbe Szene in einer anderen Jahreszeit (flache Kopie; die Netze faerbt erst HausNetz).</summary>
-    private StadtSzene MitJahreszeit(Jahreszeit jahreszeit)
+    internal StadtSzene MitJahreszeit(Jahreszeit jahreszeit)
     {
         var k = (StadtSzene)MemberwiseClone();
         k.Jahreszeit = jahreszeit;

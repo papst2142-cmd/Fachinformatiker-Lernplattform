@@ -154,24 +154,112 @@ public sealed class Baupruefung677Tests
 
     internal static List<(string Stand, BauFund Fund)> Stadt1()
     {
-        var bib = SpielGrafikTests.Bibliothek.Value;
-        var f0 = AktiveFassung.Laden(Lesen);
-        var stadt = f0.StadtFuer(f0.MitKarte(SpielInhaltTests.Inhalt));
         var alle = new List<(string, BauFund)>();
         var schon = new HashSet<(char, string, int, int)>();
-        // alle Orte: die Staende der Wohnungen und Stufen und der Probestand des Werkzeugs (zeigt jeden Ort, auch das Stellwerk)
-        foreach (var (name, stand) in DaecherTests.Staende().Select(x => (x.Name, (ISpielSicht)x.Stand))
-            .Append(("Probestand (alle Orte)", SpielKern.Regeln.Probestand(stadt.Inhalt))))
+        // A 1.52.0 (Weisung P12-688): die Hausnetze aller Staende aus einem gemeinsamen Vorrat (Schluessel mit den Gegenproben),
+        // gleich wie ohne Vorrat (Test Stadt1_Vorrat_BytegleichOhneVorrat)
+        var alt = StadtSzene.HausNetzVorratFuerTests;
+        StadtSzene.HausNetzVorratFuerTests = true;
+        try
         {
-            var sz = StadtSzene.Bauen(stadt, stand, bib, null, null);
-            foreach (var f in sz.Baupruefen())
+            foreach (var (name, sz) in Stadt1Szenen())
             {
-                if (schon.Add((f.Art, f.Haus, (int)MathF.Round(f.Ort.X * 20), (int)MathF.Round(f.Ort.Z * 20))))
+                foreach (var f in sz.Baupruefen())
                 {
-                    alle.Add((name, f));
+                    if (schon.Add((f.Art, f.Haus, (int)MathF.Round(f.Ort.X * 20), (int)MathF.Round(f.Ort.Z * 20))))
+                    {
+                        alle.Add((name, f));
+                    }
                 }
             }
         }
+        finally
+        {
+            StadtSzene.HausNetzVorratFuerTests = alt;
+        }
         return alle;
+    }
+
+    /// <summary>
+    /// Alle Orte von Stadt 1: die Staende der Wohnungen und Stufen und der Probestand des Werkzeugs (zeigt jeden Ort, auch das
+    /// Stellwerk), je Stand die Szene (Sommer).
+    /// </summary>
+    private static IEnumerable<(string Name, StadtSzene Szene)> Stadt1Szenen()
+    {
+        var bib = SpielGrafikTests.Bibliothek.Value;
+        var f0 = AktiveFassung.Laden(Lesen);
+        var stadt = f0.StadtFuer(f0.MitKarte(SpielInhaltTests.Inhalt));
+        foreach (var (name, stand) in DaecherTests.Staende().Select(x => (x.Name, (ISpielSicht)x.Stand))
+            .Append(("Probestand (alle Orte)", SpielKern.Regeln.Probestand(stadt.Inhalt))))
+        {
+            yield return (name, StadtSzene.Bauen(stadt, stand, bib, null, null));
+        }
+    }
+
+    /// <summary>
+    /// A 1.52.0 (Weisung P12-688): der Vorrat der Hausnetze aendert nichts. Je Stand von Stadt 1, Sommer und Winter, jedes Haus: das
+    /// Netz aus dem Vorrat ist bytegleich zum frisch gebauten (Ecken und Indizes). Gegenprobe: mit abgeschaltetem Fix (P682T, offene
+    /// Stufen) gibt der Vorrat nicht das Netz mit Fix zurueck (die Gegenproben gehoeren zum Schluessel).
+    /// </summary>
+    [Fact]
+    public void Stadt1_Vorrat_BytegleichOhneVorrat()
+    {
+        var alt = StadtSzene.HausNetzVorratFuerTests;
+        StadtSzene.HausNetzVorratFuerTests = true;
+        try
+        {
+            var netze = 0;
+            var uebernommen = 0;
+            var gesehen = new HashSet<Netz>(ReferenceEqualityComparer.Instance);
+            StadtSzene? erste = null;
+            StadtSzene? letzte = null;
+            foreach (var (name, sommer) in Stadt1Szenen())
+            {
+                erste ??= sommer;
+                letzte = sommer;
+                foreach (var sz in (StadtSzene[])[sommer, sommer.MitJahreszeit(Jahreszeit.Winter)])
+                {
+                    foreach (var haus in sz.Haeuser)
+                    {
+                        var ausVorrat = sz.PruefNetzFuerTests(haus);
+                        uebernommen += gesehen.Add(ausVorrat) ? 0 : 1;
+                        NetzGleich(sz.HausNetz(haus), ausVorrat, $"{name}, {sz.Jahreszeit}, {haus.Id}");
+                        netze++;
+                    }
+                }
+            }
+            Assert.True(netze > 100 && uebernommen > netze / 2, $"{netze} Netze, {uebernommen} aus dem Vorrat");
+            // Gegenprobe: ohne Fix P682T ein anderes Netz (nicht das gemerkte mit Fix), gleich dem frisch gebauten ohne Fix
+            var anders = 0;
+            foreach (var haus in erste!.Haeuser)
+            {
+                var mit = erste.PruefNetzFuerTests(haus);
+                var ohne = Ohne("P682T", () => erste.PruefNetzFuerTests(haus));
+                Ohne("P682T", () => { NetzGleich(erste.HausNetz(haus), ohne, "ohne P682T, " + haus.Id); return 0; });
+                anders += mit.EckenFeld.SequenceEqual(ohne.EckenFeld) && mit.IndizesFeld.SequenceEqual(ohne.IndizesFeld) ? 0 : 1;
+            }
+            Assert.True(anders > 0, "ohne P682T kein Haus anders: der Vorrat gaebe das Netz mit Fix zurueck");
+            // Funde (Probestand, alle Orte): mit Vorrat (schon gefuellt) gleich wie ohne, auch mit abgeschalteten Fixen
+            static string Text(List<BauFund> f) => string.Join("\n", f.Select(x => x.ToString()));
+            foreach (var ohne in (string?[])[null, "P680K", "P682T"])
+            {
+                var mitVorrat = Ohne(ohne ?? "", () => Text(letzte!.Baupruefen()));
+                StadtSzene.HausNetzVorratFuerTests = false;
+                var ohneVorrat = Ohne(ohne ?? "", () => Text(letzte!.Baupruefen()));
+                StadtSzene.HausNetzVorratFuerTests = true;
+                Assert.Equal(ohneVorrat, mitVorrat);
+            }
+            Assert.NotEqual(Text(letzte!.Baupruefen()), Ohne("P680K", () => Text(letzte!.Baupruefen())));
+        }
+        finally
+        {
+            StadtSzene.HausNetzVorratFuerTests = alt;
+        }
+    }
+
+    private static void NetzGleich(Netz a, Netz b, string fall)
+    {
+        Assert.True(System.Runtime.InteropServices.MemoryMarshal.AsBytes(a.EckenFeld).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.AsBytes(b.EckenFeld)), fall + ": Ecken");
+        Assert.True(System.Runtime.InteropServices.MemoryMarshal.AsBytes(a.IndizesFeld).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.AsBytes(b.IndizesFeld)), fall + ": Indizes");
     }
 }
