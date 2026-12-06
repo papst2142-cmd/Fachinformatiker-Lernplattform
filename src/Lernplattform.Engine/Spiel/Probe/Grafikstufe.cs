@@ -68,6 +68,13 @@ public static class Grafikstufen
     /// <summary>Fernform nie (der groesste Kameraabstand ist <see cref="Kamera.AbstandMax"/>), Kleingruen bis 30.</summary>
     public static readonly Grafikwerte Hoch = new(Kamera.AbstandMax, GruenBisHoch, false, 100, 0);
 
+    /// <summary>
+    /// A 1.52.0 GPU-Fix F2 (Weisung P12-660/684): Stufe der anisotropen Filterung der Texturen nach der Stufe (bis A 1.51.0
+    /// immer 8). Hoch 8, Niedrig 1 (aus), sonst (Mittel, Eigene) 2. Gemessen unter llvmpipe kostete 8x allein rund 40 % der
+    /// GPU-Zeit im Winter.
+    /// </summary>
+    public static int Anisotropie(Grafikwerte w) => w.FernAb >= Kamera.AbstandMax ? 8 : w.FernAb <= FernAbNiedrig ? 1 : 2;
+
     /// <summary>Waehlbare Werte der Stufe „Eigene“ (je Wert genau diese, sonst gilt der Wert von Mittel).</summary>
     public static readonly IReadOnlyList<float> FernAbWahl = [FernAbNiedrig, StadtSzene.FernAb, Kamera.AbstandMax];
 
