@@ -173,7 +173,7 @@ public sealed class Kamera
     public const float IchBlickfeldVorgabe = 75f;
 
     /// <summary>
-    /// Welle A 1.1.0 (Weisung P12-328): Blickfeld der Ich-Sicht waagrecht in Grad (60 bis 110, Vorgabe 90). Die normale Kamera
+    /// Welle A 1.1.0 (Weisung P12-328): Blickfeld der Ich-Sicht waagrecht in Grad (60 bis 110, Vorgabe <see cref="IchBlickfeldVorgabe"/>). Die normale Kamera
     /// bleibt bei <see cref="Sichtfeld"/> (40 Grad senkrecht); beim Uebergang gleitet das Blickfeld mit dem Anteil der Ich-Sicht.
     /// </summary>
     public float IchBlickfeld
