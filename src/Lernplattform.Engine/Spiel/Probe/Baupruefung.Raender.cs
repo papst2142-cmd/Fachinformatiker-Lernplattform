@@ -937,6 +937,7 @@ public static partial class Baupruefung
         var n = new Vector3[dn];
         var gut = new bool[dn];
         Dictionary<(int, int, int), List<int>>? gitter = null;
+        var sperre = new object();
         // Kanten nach der Mitte ihrer Projektion entlang der Normale (Raster 1 mm, Nachbarzellen mit): Endpunkte bis StufeNah gleich
         var kanten = new Dictionary<Z3, List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>>();
         Z3 Km(Vector3 p) => new((int)MathF.Floor(p.X * 1000f), (int)MathF.Floor(p.Y * 1000f), (int)MathF.Floor(p.Z * 1000f));
@@ -959,49 +960,64 @@ public static partial class Baupruefung
                 (kanten.TryGetValue(schl, out var l) ? l : kanten[schl] = []).Add((d, j, tiefe, pp, pq));
             }
         }
-        var nachbarn = new List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>?[27];
-        foreach (var (schl, liste) in kanten)
+        // A 1.52.0 (P12-684, Kachel-Bau): die Zellen in Stuecken auf mehreren Kernen, Treffer je Stueck, danach in der Reihenfolge der
+        // Zellen zusammen (wie nacheinander); Raster und Felder werden nur gelesen, das Gitter fuer Bedeckt einmal angelegt.
+        var zellenListe = kanten.ToArray();
+        var stuecke = Math.Max(1, Math.Min(zellenListe.Length / 256, Environment.ProcessorCount * 4));
+        var ergebnis = new List<(int, int, int)>[stuecke];
+        Parallel.For(0, stuecke, s =>
         {
-            for (var m = 0; m < 27; m++)
+            var nachbarn = new List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>?[27];
+            var stueck = new List<(int, int, int)>();
+            for (var zi = (int)((long)zellenListe.Length * s / stuecke); zi < (int)((long)zellenListe.Length * (s + 1) / stuecke); zi++)
             {
-                nachbarn[m] = kanten.TryGetValue(new Z3(schl.X + (m / 9) - 1, schl.Y + ((m / 3) % 3) - 1, schl.Z + (m % 3) - 1), out var l) ? l : null;
-            }
-            foreach (var h in liste)
-            {
-                for (var m = 0; m < 27; m++)
-                {
-                    if (nachbarn[m] is not { } andere)
+                var (schl, liste) = (zellenListe[zi].Key, zellenListe[zi].Value);
+                    for (var m = 0; m < 27; m++)
                     {
-                        continue;
+                        nachbarn[m] = kanten.TryGetValue(new Z3(schl.X + (m / 9) - 1, schl.Y + ((m / 3) % 3) - 1, schl.Z + (m % 3) - 1), out var l) ? l : null;
                     }
-                    foreach (var v in andere)
+                    foreach (var h in liste)
                     {
-                        var stufe = v.Tiefe - h.Tiefe;
-                        if (v.D == h.D || stufe <= 2e-4f || stufe > StufeBis || Vector3.Dot(n[v.D], n[h.D]) < 0.999f
-                            || !((Vector3.Distance(h.A, v.A) < StufeNah && Vector3.Distance(h.B, v.B) < StufeNah)
-                                || (Vector3.Distance(h.A, v.B) < StufeNah && Vector3.Distance(h.B, v.A) < StufeNah)))
+                        for (var m = 0; m < 27; m++)
                         {
-                            continue;
-                        }
-                        var (a, b) = (P((int)ix[(h.D * 3) + h.K]), P((int)ix[(h.D * 3) + ((h.K + 1) % 3)]));
-                        var dritteH = P((int)ix[(h.D * 3) + ((h.K + 2) % 3)]);
-                        var dritteV = P((int)ix[(v.D * 3) + ((v.K + 2) % 3)]);
-                        var quer = Vector3.Cross(n[h.D], b - a);
-                        if (Vector3.Dot(dritteH - a, quer) * Vector3.Dot(dritteV - a, quer) >= 0f)
-                        {
-                            continue;
-                        }
-                        // geschlossen, wenn die Seitenflaeche der Stufe da ist oder 1 mm hinter der Kante (Seite der vorderen Flaeche)
-                        // in der hinteren Ebene etwas liegt (Schutzstreifen)
-                        var (va, vb) = (P((int)ix[(v.D * 3) + v.K]), P((int)ix[(v.D * 3) + ((v.K + 1) % 3)]));
-                        var seite = Vector3.Normalize(quer) * MathF.Sign(Vector3.Dot(dritteV - a, quer)) * 1e-3f;
-                        if (!Bedeckt(((a + b) / 2f + ((va + vb) / 2f)) / 2f, h.D) && !Bedeckt(((a + b) / 2f) + seite, h.D))
-                        {
-                            aus.Add((h.D, h.K, v.D));
+                            if (nachbarn[m] is not { } andere)
+                            {
+                                continue;
+                            }
+                            foreach (var v in andere)
+                            {
+                                var stufe = v.Tiefe - h.Tiefe;
+                                if (v.D == h.D || stufe <= 2e-4f || stufe > StufeBis || Vector3.Dot(n[v.D], n[h.D]) < 0.999f
+                                    || !((Vector3.Distance(h.A, v.A) < StufeNah && Vector3.Distance(h.B, v.B) < StufeNah)
+                                        || (Vector3.Distance(h.A, v.B) < StufeNah && Vector3.Distance(h.B, v.A) < StufeNah)))
+                                {
+                                    continue;
+                                }
+                                var (a, b) = (P((int)ix[(h.D * 3) + h.K]), P((int)ix[(h.D * 3) + ((h.K + 1) % 3)]));
+                                var dritteH = P((int)ix[(h.D * 3) + ((h.K + 2) % 3)]);
+                                var dritteV = P((int)ix[(v.D * 3) + ((v.K + 2) % 3)]);
+                                var quer = Vector3.Cross(n[h.D], b - a);
+                                if (Vector3.Dot(dritteH - a, quer) * Vector3.Dot(dritteV - a, quer) >= 0f)
+                                {
+                                    continue;
+                                }
+                                // geschlossen, wenn die Seitenflaeche der Stufe da ist oder 1 mm hinter der Kante (Seite der vorderen Flaeche)
+                                // in der hinteren Ebene etwas liegt (Schutzstreifen)
+                                var (va, vb) = (P((int)ix[(v.D * 3) + v.K]), P((int)ix[(v.D * 3) + ((v.K + 1) % 3)]));
+                                var seite = Vector3.Normalize(quer) * MathF.Sign(Vector3.Dot(dritteV - a, quer)) * 1e-3f;
+                                if (!Bedeckt(((a + b) / 2f + ((va + vb) / 2f)) / 2f, h.D) && !Bedeckt(((a + b) / 2f) + seite, h.D))
+                                {
+                                    stueck.Add((h.D, h.K, v.D));
+                                }
+                            }
                         }
                     }
-                }
             }
+            ergebnis[s] = stueck;
+        });
+        foreach (var stueck in ergebnis)
+        {
+            aus.AddRange(stueck);
         }
         return aus;
 
@@ -1027,20 +1043,33 @@ public static partial class Baupruefung
 
         IEnumerable<int> Naehe(Vector3 p)
         {
-            if (gitter is null)
+            // mehrere Kerne: das Gitter nur einmal anlegen (unter Sperre), danach nur lesen
+            if (Volatile.Read(ref gitter) is null)
             {
-                gitter = [];
-                for (var d = 0; d < dn; d++)
+                lock (sperre)
                 {
-                    if (!gut[d]) { continue; }
-                    var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
-                    var (z0, z1) = (Zelle(Vector3.Min(Vector3.Min(a, b), c)), Zelle(Vector3.Max(Vector3.Max(a, b), c)));
-                    if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) > 20000) { continue; }
-                    for (var x = z0.Item1; x <= z1.Item1; x++) for (var y = z0.Item2; y <= z1.Item2; y++) for (var z = z0.Item3; z <= z1.Item3; z++)
-                    { (gitter.TryGetValue((x, y, z), out var l) ? l : gitter[(x, y, z)] = []).Add(d); }
+                    if (gitter is null)
+                    {
+                        Volatile.Write(ref gitter, GitterBauen());
+                    }
                 }
             }
-            return gitter.TryGetValue(Zelle(p), out var r) ? r : [];
+            return gitter!.TryGetValue(Zelle(p), out var r) ? r : [];
+        }
+
+        Dictionary<(int, int, int), List<int>> GitterBauen()
+        {
+            var neu = new Dictionary<(int, int, int), List<int>>();
+            for (var d = 0; d < dn; d++)
+            {
+                if (!gut[d]) { continue; }
+                var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
+                var (z0, z1) = (Zelle(Vector3.Min(Vector3.Min(a, b), c)), Zelle(Vector3.Max(Vector3.Max(a, b), c)));
+                if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) > 20000) { continue; }
+                for (var x = z0.Item1; x <= z1.Item1; x++) for (var y = z0.Item2; y <= z1.Item2; y++) for (var z = z0.Item3; z <= z1.Item3; z++)
+                { (neu.TryGetValue((x, y, z), out var l) ? l : neu[(x, y, z)] = []).Add(d); }
+            }
+            return neu;
         }
 
         (int, int, int) Zelle(Vector3 p) => ((int)MathF.Floor(p.X / 0.1f), (int)MathF.Floor(p.Y / 0.1f), (int)MathF.Floor(p.Z / 0.1f));
