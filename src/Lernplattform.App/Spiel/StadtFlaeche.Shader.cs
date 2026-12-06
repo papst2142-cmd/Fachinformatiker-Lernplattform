@@ -121,6 +121,13 @@ public sealed partial class StadtFlaeche
             // A 1.51.0 Herbst V3 Bunt (Entwurf P12-603): einzelne Blaetter der Laub-Kachel zeigen, deren Rang (Gruen der Maske)
             // unter der Dichte der Bodenkarte liegt; R der Maske = Deckung, B = Schattensaum
             #ifndef OHNE_TEX
+            // A 1.52.0 GPU-Fix F1 (Weisung P12-660/684): Normal-Maps nur in der Naehe; ab 30 m weich ausblenden, ab 40 m gar nicht
+            // mehr lesen (spart je Pixel bis zu drei Textur-Abrufe; aus der Ferne ist die Feinstruktur ohnehin nicht zu sehen)
+            float tiefeGewicht() {
+                if (uTiefeAn < 0.5) { return 0.0; }
+                highp float d = distance(vec3(uAugeX, uAugeY, uAugeZ), vWelt) / uMeter;
+                return 1.0 - smoothstep(30.0, 40.0, d);
+            }
             vec3 hlaub(vec3 tf, highp vec2 w, float dl) {
                 if (dl <= 0.003) { return tf; }
                 highp vec2 lu = w / (uKachel[cLaub] * uMeter);
@@ -194,12 +201,13 @@ public sealed partial class StadtFlaeche
                         hell = clamp(pow(hell, 1.25), 0.35, 1.7);
                         // Schnee-Flecken nur aus der Sicht von oben (grosse, weiche Flecken; keine senkrechten Streifen)
                         fleck = texture(uTexFarbe, vec3(vWelt.xz / (uKachel[cNadeln] * uMeter * 9.0), float(cNadeln))).g / 0.37 * 0.5;
-                        if (uTiefeAn > 0.5) {
+                        float tg = tiefeGewicht();
+                        if (tg > 0.0) {
                             vec2 ta = texture(uTexTiefe, vec3(pa, float(cNadeln))).rg * 2.0 - 1.0;
                             vec2 tb = texture(uTexTiefe, vec3(pb, float(cNadeln))).rg * 2.0 - 1.0;
                             vec2 tc = texture(uTexTiefe, vec3(pc, float(cNadeln))).rg * 2.0 - 1.0;
                             vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
-                            nk = normalize(glatt + st * 1.4);
+                            nk = normalize(glatt + st * (1.4 * tg));
                         }
                     }
                     #endif
@@ -279,12 +287,13 @@ public sealed partial class StadtFlaeche
                             zweig = mk.r;
                             deck = mk.g;
                             bw2 = mk.b;
-                            if (uTiefeAn > 0.5) {
+                            float tg = tiefeGewicht();
+                            if (tg > 0.0) {
                                 vec2 ta = texture(uTexTiefe, vec3(pa, float(cBlattwerk))).rg * 2.0 - 1.0;
                                 vec2 tb = texture(uTexTiefe, vec3(pb, float(cBlattwerk))).rg * 2.0 - 1.0;
                                 vec2 tc = texture(uTexTiefe, vec3(pc, float(cBlattwerk))).rg * 2.0 - 1.0;
                                 vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
-                                nk = normalize(glatt + st * 1.4);
+                                nk = normalize(glatt + st * (1.4 * tg));
                             }
                             // weicher Rand: Luecken zwischen den Blaettern fallen weg (aussen mehr, mit Fransen noch mehr)
                             // grob (dreifach groesser) fuer einen blattartigen Umriss der Bueschel, fein fuer kleine Luecken
@@ -403,8 +412,9 @@ public sealed partial class StadtFlaeche
                     }
                     if (eis) { tex = mix(vec3(0.70, 0.83, 0.90), tex * 1.25, 0.45); nass = 0.45; }
                     roh = tex + zusatz;
-                    if (uTiefeAn > 0.5) {
-                        vec2 t2 = mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0;
+                    float tg = tiefeGewicht();
+                    if (tg > 0.0) {
+                        vec2 t2 = (mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0) * tg;
                         vec3 tx = oben ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
                         vec3 ty = oben ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
@@ -588,6 +598,12 @@ public sealed partial class StadtFlaeche
     private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
     {
         var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex);
+        // Sammelliste 512: schon einmal in diesem Programmlauf uebersetzt -> fertiges Programm laden
+        var schluessel = ProgrammSchluessel(gl, eckeQuelle, pixelQuelle, autos, instanzen);
+        if (ProgrammAusSpeicher(gl, schluessel) is var gespeichert and not 0)
+        {
+            return gespeichert;
+        }
         var vs = gl.CreateShader(GL_VERTEX_SHADER);
         var fehler = gl.CompileShaderAndGetError(vs, eckeQuelle);
         if (fehler is not null)
@@ -617,6 +633,7 @@ public sealed partial class StadtFlaeche
                 gl.BindAttribLocationString(p, 4 + k, "aLage" + k);
             }
         }
+        ProgrammAufhebenBitten(gl, p);
         fehler = gl.LinkProgramAndGetError(p);
         gl.DeleteShader(vs);
         gl.DeleteShader(fs);
@@ -624,6 +641,7 @@ public sealed partial class StadtFlaeche
         {
             throw new InvalidOperationException("Programm: " + fehler);
         }
+        ProgrammMerken(gl, p, schluessel);
         return p;
     }
 }
