@@ -24,6 +24,11 @@ sealed class Program
         {
             return BerichtProbe(lauf);
         }
+        // Welle Grafik G4b: Quelltexte der Shader fuer das SPIR-V-Werkzeug (werkzeuge/shader/spirv.py) schreiben
+        if (Environment.GetEnvironmentVariable(Lernplattform.Spiel.Vulkan.VulkanShaderQuellen.Schalter) is { Length: > 0 } spirvOrdner)
+        {
+            return Lernplattform.Spiel.Vulkan.VulkanShaderQuellen.Schreiben(spirvOrdner);
+        }
         // Welle Grafik G4a (A 1.49.0): Vulkan-Probe in einem eigenen Prozess ohne Fenster (VulkanMessung startet ihn), damit ein
         // Treiberfehler nie das Programm beendet; schreibt die Zeilen in die genannte Datei
         if (Environment.GetEnvironmentVariable(Lernplattform.Spiel.VulkanMessung.Schalter) is { Length: > 0 } vulkanDatei)

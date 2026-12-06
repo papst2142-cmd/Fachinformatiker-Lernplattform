@@ -1,0 +1,1562 @@
+{
+ "glslang": "Glslang Version: 11:15.1.0",
+ "optionen": "-V -R --aml --amb --stb 2 --ssb 2 --sdub Standard 0 0 -l -q",
+ "programme": {
+  "65460ba24ac34023_3508b97ed9f0cde6": {
+   "block": {
+    "binding": 0,
+    "groesse": 624
+   },
+   "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
+   "frag": {
+    "datei": "65460ba24ac34023_3508b97ed9f0cde6.frag.spv",
+    "sha256": "aac8ac7eb5de3fe900dc2d439feffb0929beb43c616f51466ab9af1220d638d8"
+   },
+   "pixel": "3508b97ed9f0cde6e45161e6f9f0df7f4fbea659331f5b92f59b7a39f6ae96b4",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 156,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 160,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 164,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uBodenKarte": {
+     "anzahl": 1,
+     "binding": 5,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 168,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 188,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 176,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 184,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 180,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 172,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 228,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 240,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 256,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 272,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uMeter": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 200,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uModell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uMvp": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 152,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 4,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 224,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 208,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTexAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 192,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTexFarbe": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTexTiefe": {
+     "anzahl": 1,
+     "binding": 3,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTiefeAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 196,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 232,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uZeit": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 236,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "65460ba24ac34023_3508b97ed9f0cde6.vert.spv",
+    "sha256": "8ab67667091a89b1e3abd089d87fa6dc1d3366a1f7ed01eb594fbe563ddd9778"
+   }
+  },
+  "65460ba24ac34023_f0aa859e8523e9cf": {
+   "block": {
+    "binding": 0,
+    "groesse": 624
+   },
+   "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
+   "frag": {
+    "datei": "65460ba24ac34023_f0aa859e8523e9cf.frag.spv",
+    "sha256": "c88c8cd2eb9a4cba3ea9e4dbc738607e2c95c4ab7fa042329fe049fa176fe42c"
+   },
+   "pixel": "f0aa859e8523e9cf35e297ef267acd1a00f5e97b06cec9341628a56a9aad3f91",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 156,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 160,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 164,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 168,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 188,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 176,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 184,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 180,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 172,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 228,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 272,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uModell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uMvp": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 152,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 224,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 208,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 232,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "65460ba24ac34023_f0aa859e8523e9cf.vert.spv",
+    "sha256": "8ab67667091a89b1e3abd089d87fa6dc1d3366a1f7ed01eb594fbe563ddd9778"
+   }
+  },
+  "94852caa2557372c_3508b97ed9f0cde6": {
+   "block": {
+    "binding": 0,
+    "groesse": 1584
+   },
+   "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
+   "frag": {
+    "datei": "94852caa2557372c_3508b97ed9f0cde6.frag.spv",
+    "sha256": "f1c0b51e222b07dc822bd4710d9c9fa3baa5d942821d52d52bb79e12eb10a3de"
+   },
+   "pixel": "3508b97ed9f0cde6e45161e6f9f0df7f4fbea659331f5b92f59b7a39f6ae96b4",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1116,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1120,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1124,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAutos": {
+     "anzahl": 16,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 64,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uBodenKarte": {
+     "anzahl": 1,
+     "binding": 5,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1092,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1088,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1188,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1200,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1216,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 1232,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uMeter": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1160,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1112,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 4,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1184,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1168,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uSichtProj": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1096,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTexAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1152,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTexFarbe": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTexTiefe": {
+     "anzahl": 1,
+     "binding": 3,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTiefeAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1156,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1108,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1104,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1100,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1192,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uZeit": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1196,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "94852caa2557372c_3508b97ed9f0cde6.vert.spv",
+    "sha256": "9f8e99f2f9a6196b0ea8abd16c60f4a49b342bd93ad6b22d7d66cbfc059c7fe2"
+   }
+  },
+  "94852caa2557372c_f0aa859e8523e9cf": {
+   "block": {
+    "binding": 0,
+    "groesse": 1584
+   },
+   "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
+   "frag": {
+    "datei": "94852caa2557372c_f0aa859e8523e9cf.frag.spv",
+    "sha256": "8c0a3f2211b95e6b43439d0e637aff0e7e448f9c199469ec03a890810b62b850"
+   },
+   "pixel": "f0aa859e8523e9cf35e297ef267acd1a00f5e97b06cec9341628a56a9aad3f91",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1116,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1120,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1124,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAutos": {
+     "anzahl": 16,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 64,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1092,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1088,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1188,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 1232,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1112,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1184,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1168,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uSichtProj": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1096,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1108,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1104,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1100,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 1192,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "94852caa2557372c_f0aa859e8523e9cf.vert.spv",
+    "sha256": "9f8e99f2f9a6196b0ea8abd16c60f4a49b342bd93ad6b22d7d66cbfc059c7fe2"
+   }
+  },
+  "b56370d59ce74e36_3508b97ed9f0cde6": {
+   "block": {
+    "binding": 0,
+    "groesse": 592
+   },
+   "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
+   "frag": {
+    "datei": "b56370d59ce74e36_3508b97ed9f0cde6.frag.spv",
+    "sha256": "bd5e398d58fe7153d92fff0b7c10fb1b046f5784423ccec5be1c5b403a079bfb"
+   },
+   "pixel": "3508b97ed9f0cde6e45161e6f9f0df7f4fbea659331f5b92f59b7a39f6ae96b4",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 116,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 120,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 124,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uBodenKarte": {
+     "anzahl": 1,
+     "binding": 5,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 92,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 88,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 196,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 208,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uKarteRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 224,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 240,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uLaubH": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 84,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uMeter": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 160,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 112,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 4,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 192,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 176,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uSichtProj": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 96,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTanneAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 72,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneFuss": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 80,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneH": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 76,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneSaat": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 68,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTexAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 152,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTexFarbe": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTexTiefe": {
+     "anzahl": 1,
+     "binding": 3,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2DArray"
+    },
+    "uTiefeAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 156,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 108,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 104,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 100,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 200,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uZeit": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 204,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "b56370d59ce74e36_3508b97ed9f0cde6.vert.spv",
+    "sha256": "535605d9f83cdeb51480215889902d31f2e37bc697cc0a32a1dcfdf4b6850fe8"
+   }
+  },
+  "b56370d59ce74e36_f0aa859e8523e9cf": {
+   "block": {
+    "binding": 0,
+    "groesse": 592
+   },
+   "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
+   "frag": {
+    "datei": "b56370d59ce74e36_f0aa859e8523e9cf.frag.spv",
+    "sha256": "c552385388253910fde02d24c00b3a0954e2f0898f092ed6aebe56c6d0c836f8"
+   },
+   "pixel": "f0aa859e8523e9cf35e297ef267acd1a00f5e97b06cec9341628a56a9aad3f91",
+   "uniforms": {
+    "uAugeX": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 116,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeY": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 120,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uAugeZ": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 124,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunst": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 128,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 148,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstBis": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 136,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 144,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 140,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDunstVon": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 132,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uDurch": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 92,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uHell": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 88,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uJz": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 196,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uLampen": {
+     "anzahl": 22,
+     "binding": -1,
+     "offset": 240,
+     "schritt": 16,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uLaubH": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 84,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uNacht": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 112,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchatten": {
+     "anzahl": 1,
+     "binding": 2,
+     "offset": -1,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "sampler2D"
+    },
+    "uSchattenAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 192,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uSchattenRahmen": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 176,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "vec4"
+    },
+    "uSichtProj": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 0,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "mat4"
+    },
+    "uTag": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 96,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTanneAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 64,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 72,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneFuss": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 80,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneH": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 76,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTanneSaat": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 68,
+     "schritt": 0,
+     "stufen": 17,
+     "typ": "float"
+    },
+    "uTonB": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 108,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonG": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 104,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uTonR": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 100,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    },
+    "uWasserAn": {
+     "anzahl": 1,
+     "binding": -1,
+     "offset": 200,
+     "schritt": 0,
+     "stufen": 16,
+     "typ": "float"
+    }
+   },
+   "vert": {
+    "datei": "b56370d59ce74e36_f0aa859e8523e9cf.vert.spv",
+    "sha256": "535605d9f83cdeb51480215889902d31f2e37bc697cc0a32a1dcfdf4b6850fe8"
+   }
+  }
+ }
+}

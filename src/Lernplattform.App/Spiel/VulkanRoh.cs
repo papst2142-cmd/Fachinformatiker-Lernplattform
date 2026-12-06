@@ -10,7 +10,7 @@ namespace Lernplattform.Spiel;
 /// Alle Funktionen kommen ueber vkGetInstanceProcAddr/vkGetDeviceProcAddr (gleich auf Windows, Linux, Android, Mac).
 /// Aufbau der Strukturen wie in vulkan_core.h (64 Bit; Handles ohne Zuteilung als ulong).
 /// </summary>
-internal static unsafe class VulkanRoh
+internal static unsafe partial class VulkanRoh
 {
     public const int Erfolg = 0;
 
