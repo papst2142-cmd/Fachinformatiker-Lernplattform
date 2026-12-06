@@ -86,8 +86,11 @@ public static partial class Baupruefung
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
         int Schicht(int d) { var o = (int)ix[d * 3] * Netz.Zahlen; return Texturen.Lesen(new Vector3(OhneMarken(e[o + 6]), e[o + 7], e[o + 8])).Schicht; }
         Vector3 Farbe(int d) { var o = (int)ix[d * 3] * Netz.Zahlen; return Texturen.Lesen(new Vector3(OhneMarken(e[o + 6]), e[o + 7], e[o + 8])).Farbe; }
-        // Glas des Modells: markiert oder (ohne Marke, z. B. am Probestand der Bitweiche) in Glasfarbe
-        bool IstScheibe(int d) => Schicht(d) == Texturen.Glas || (Schicht(d) < 0 && StadtTueren.IstGlas(Farbe(d)));
+        // Glas des Modells: markiert oder (ohne Marke, z. B. am Probestand der Bitweiche) in Glasfarbe; A 1.52.0 (P12-684): je Dreieck
+        // einmal gerechnet (die Ecken aendern sich hier nicht)
+        var scheibeJe = new sbyte[dn];
+        bool IstScheibe(int d) => scheibeJe[d] != 0 ? scheibeJe[d] > 0
+            : (scheibeJe[d] = (sbyte)(Schicht(d) == Texturen.Glas || (Schicht(d) < 0 && StadtTueren.IstGlas(Farbe(d))) ? 1 : -1)) > 0;
         var n = new Vector3[dn];
         var a = new float[dn];
         for (var d = 0; d < dn; d++)
@@ -178,6 +181,9 @@ public static partial class Baupruefung
                 }
             }
         }
+        // A 1.52.0 (P12-684): Punkte und Umriss je Kasten einmal (vorher je Scheibe neu)
+        var punkte = teile.Select(t => t.SelectMany(d => Enumerable.Range(0, 3).Select(j => P(d, j))).ToList()).ToList();
+        var umriss = punkte.Select(tp => (tp.Aggregate(Vector3.Min), tp.Aggregate(Vector3.Max))).ToList();
         foreach (var sch in scheiben)
         {
             var ng = n[sch[0]];
@@ -187,9 +193,30 @@ public static partial class Baupruefung
             var pts = sch.SelectMany(d => Enumerable.Range(0, 3).Select(j => P(d, j))).ToList();
             var (u1, u2, v1, v2) = (pts.Min(p => Vector3.Dot(p - p0, u)), pts.Max(p => Vector3.Dot(p - p0, u)), pts.Min(p => Vector3.Dot(p - p0, v)), pts.Max(p => Vector3.Dot(p - p0, v)));
             var flaeche = sch.Sum(d => a[d]);
-            foreach (var t in teile)
+            // A 1.52.0 (P12-684): Raum, in dem ein Kasten vor dieser Scheibe liegen muss, als Kasten in Weltlage (mit 0,1 mm Zugabe); liegt
+            // der Umriss eines Kastens nicht ganz darin, liegt ein Punkt ausserhalb, und die Pruefung unten verwirft ihn ohnehin
+            var (rlo, rhi) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
+            foreach (var cu in new[] { u1 - 0.001f, u2 + 0.001f })
             {
-                var tp = t.SelectMany(d => Enumerable.Range(0, 3).Select(j => P(d, j))).ToList();
+                foreach (var cv in new[] { v1 - 0.001f, v2 + 0.001f })
+                {
+                    foreach (var cn in new[] { -0.0005f, KastenTiefe })
+                    {
+                        var w = p0 + (u * cu) + (v * cv) + (ng * cn);
+                        (rlo, rhi) = (Vector3.Min(rlo, w), Vector3.Max(rhi, w));
+                    }
+                }
+            }
+            (rlo, rhi) = (rlo - new Vector3(1e-4f), rhi + new Vector3(1e-4f));
+            for (var ti = 0; ti < teile.Count; ti++)
+            {
+                var t = teile[ti];
+                if (!SucheAltFuerTests && umriss[ti] is var (tlo, thi)
+                    && (tlo.X < rlo.X || tlo.Y < rlo.Y || tlo.Z < rlo.Z || thi.X > rhi.X || thi.Y > rhi.Y || thi.Z > rhi.Z))
+                {
+                    continue;
+                }
+                var tp = punkte[ti];
                 if (tp.Any(p => Vector3.Dot(p - p0, ng) is < -0.0005f or > KastenTiefe
                     || Vector3.Dot(p - p0, u) < u1 - 0.001f || Vector3.Dot(p - p0, u) > u2 + 0.001f
                     || Vector3.Dot(p - p0, v) < v1 - 0.001f || Vector3.Dot(p - p0, v) > v2 + 0.001f))

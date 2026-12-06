@@ -167,6 +167,10 @@ public static partial class Baupruefung
     /// </summary>
     public static List<(int D, int K, List<int> Ecken)> TStoesse(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne = null, int bis = int.MaxValue, int von = 0)
     {
+        if (!SucheAltFuerTests && ImRaster(netz))
+        {
+            return TStoesseSchnell(netz, ohne, bis, von);
+        }
         var aus = new List<(int, int, List<int>)>();
         var e = netz.Ecken;
         var ix = netz.Indizes;
@@ -252,6 +256,234 @@ public static partial class Baupruefung
         }
         return aus;
     }
+
+    /// <summary>
+    /// A 1.52.0 (P12-684, schneller Hausbau): <see cref="TStoesse"/> mit demselben Ergebnis, aber weniger Arbeit. (1) Die Ecken einer Zelle
+    /// liegen zusaetzlich nach der Hauptrichtung ihrer Normale getrennt (6 Faecher, +-x, +-y, +-z); eine Kante sieht nur die Faecher, in
+    /// denen eine Normale bis 0,999 gleich ihrer eigenen liegen kann (Komponenten weichen dann hoechstens 0,045 ab). Die Eintraege der
+    /// gesehenen Faecher kommen in der alten Reihenfolge der Zelle (laufende Nummer). (2) Lange schraege Kanten suchen nur im Schlauch
+    /// um die Kante (<see cref="SchlauchZellen"/>) statt im ganzen Kasten; die Zellen kommen in derselben Reihenfolge (x, y, z).
+    /// Gleichheit mit dem alten Weg: Test HausBauSchnellTests (Schalter <see cref="SucheAltFuerTests"/>).
+    /// </summary>
+    private static List<(int D, int K, List<int> Ecken)> TStoesseSchnell(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne, int bis, int von)
+    {
+        var aus = new List<(int, int, List<int>)>();
+        var e = netz.Ecken;
+        var ix = netz.Indizes;
+        var dn = Math.Min(ix.Count / 3, bis);
+        Vector3 P(int i) => new(e[i * Netz.Zahlen], e[(i * Netz.Zahlen) + 1], e[(i * Netz.Zahlen) + 2]);
+        bool Ohne(int d) => d < von || ohne?.Any(x => d * 3 >= x.Von && d * 3 < x.Bis) == true;
+        const float zelle = 0.05f;
+        (int, int, int) Z(Vector3 p) => ((int)MathF.Floor(p.X / zelle), (int)MathF.Floor(p.Y / zelle), (int)MathF.Floor(p.Z / zelle));
+        // Zelle (als eine Zahl, <see cref="Zahl"/>) -> je Fach die Eintraege (Ecke, Normale, Ort, laufende Nummer in der Zelle) und die Zahl der Eintraege
+        var gitter = new Dictionary<long, (List<(int I, Vector3 N, Vector3 P, int Nr)>?[] Faecher, int Zahl)>();
+        var n = new Vector3[dn];
+        var gut = new bool[dn];
+        for (var d = 0; d < dn; d++)
+        {
+            var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
+            var k = Vector3.Cross(b - a, c - a);
+            if (k.LengthSquared() < 1e-14f || Ohne(d))
+            {
+                continue;
+            }
+            gut[d] = Gegenprobe.Ohne("P682G") || !Nachtlicht.Leuchtet(netz.FarbeAn((int)ix[d * 3]));
+            n[d] = Vector3.Normalize(k);
+            var fach = Fach(n[d]);
+            for (var j = 0; j < 3; j++)
+            {
+                var i = (int)ix[(d * 3) + j];
+                var p = P(i);
+                ref var f = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(gitter, Zahl(Z(p)), out _);
+                f.Faecher ??= new List<(int, Vector3, Vector3, int)>?[6];
+                (f.Faecher[fach] ??= []).Add((i, n[d], p, f.Zahl));
+                f.Zahl++;
+            }
+        }
+        var faecher = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>>(6);
+        var gemischt = new List<(int I, Vector3 N, Vector3 P, int Nr)>();
+        var zellen = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>?[]>();
+        for (var d = 0; d < dn; d++)
+        {
+            if (!gut[d])
+            {
+                continue;
+            }
+            var nd = n[d];
+            // Faecher, in denen eine Normale mit Dot >= 0,999 liegen kann
+            var gross = MathF.Max(MathF.Abs(nd.X), MathF.Max(MathF.Abs(nd.Y), MathF.Abs(nd.Z))) - 0.1f;
+            Span<bool> sehen = [nd.X >= gross, -nd.X >= gross, nd.Y >= gross, -nd.Y >= gross, nd.Z >= gross, -nd.Z >= gross];
+            for (var k = 0; k < 3; k++)
+            {
+                var (ia, ib) = ((int)ix[(d * 3) + k], (int)ix[(d * 3) + ((k + 1) % 3)]);
+                var (a, b) = (P(ia), P(ib));
+                var ab = b - a;
+                var lang = ab.Length();
+                if (lang < 4 * StossNah)
+                {
+                    continue;
+                }
+                var richtung = ab / lang;
+                var (z0, z1) = (Z(Vector3.Min(a, b) - new Vector3(StossNah)), Z(Vector3.Max(a, b) + new Vector3(StossNah)));
+                zellen.Clear();
+                // Schlauch nur, wenn er weniger Zellen ansieht als der Kasten (je Probe bis 8 Zellen, Proben alle zelle/2)
+                if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) <= SchlauchAb + (16 * (long)MathF.Ceiling(lang / (zelle / 2f))))
+                {
+                    for (var x = z0.Item1; x <= z1.Item1; x++)
+                    {
+                        for (var y = z0.Item2; y <= z1.Item2; y++)
+                        {
+                            for (var z = z0.Item3; z <= z1.Item3; z++)
+                            {
+                                if (gitter.TryGetValue(Zahl((x, y, z)), out var g))
+                                {
+                                    zellen.Add(g.Faecher);
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var c in SchlauchZellen(a, b, lang, zelle, StossNah, gitter))
+                    {
+                        zellen.Add(gitter[c].Faecher);
+                    }
+                }
+                List<(int I, float T)>? treffer = null;
+                HashSet<(long, long, long)>? schon = null;
+                foreach (var f in zellen)
+                {
+                    faecher.Clear();
+                    for (var m = 0; m < 6; m++)
+                    {
+                        if (sehen[m] && f[m] is { } l)
+                        {
+                            faecher.Add(l);
+                        }
+                    }
+                    if (faecher.Count == 0)
+                    {
+                        continue;
+                    }
+                    var liste = faecher[0];
+                    if (faecher.Count > 1)
+                    {
+                        gemischt.Clear();
+                        foreach (var l in faecher)
+                        {
+                            gemischt.AddRange(l);
+                        }
+                        gemischt.Sort((u, v) => u.Nr.CompareTo(v.Nr));
+                        liste = gemischt;
+                    }
+                    foreach (ref readonly var eintrag in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(liste))
+                    {
+                        if (Vector3.Dot(eintrag.N, nd) < 0.999f || MathF.Abs(Vector3.Dot(eintrag.P - a, nd)) > StossNah)
+                        {
+                            continue;
+                        }
+                        var (i, p) = (eintrag.I, eintrag.P);
+                        var t = Vector3.Dot(p - a, richtung);
+                        if (t <= 2 * StossNah || t >= lang - (2 * StossNah) || (a + (richtung * t) - p).Length() > StossNah || !(schon ??= []).Add(R(p)))
+                        {
+                            continue;
+                        }
+                        (treffer ??= []).Add((i, t));
+                    }
+                }
+                if (treffer is not null)
+                {
+                    aus.Add((d, k, treffer.OrderBy(x => x.T).Select(x => x.I).ToList()));
+                }
+            }
+        }
+        return aus;
+    }
+
+    /// <summary>A 1.52.0 (P12-684): liegen alle Ecken im Raster von <see cref="Zahl"/> (mit 2 Zellen Rand)? Sonst sucht TStoesse wie bisher.</summary>
+    private static bool ImRaster(Netz netz)
+    {
+        var e = netz.Ecken;
+        var grenze = ((1 << 20) - 2) * 0.05f;
+        for (var i = 0; i + 2 < e.Count; i += Netz.Zahlen)
+        {
+            if (!(MathF.Abs(e[i]) < grenze && MathF.Abs(e[i + 1]) < grenze && MathF.Abs(e[i + 2]) < grenze))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Fach einer Normale nach ihrer groessten Komponente: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.</summary>
+    private static int Fach(Vector3 v)
+    {
+        var (ax, ay, az) = (MathF.Abs(v.X), MathF.Abs(v.Y), MathF.Abs(v.Z));
+        return ax >= ay && ax >= az ? (v.X >= 0 ? 0 : 1) : ay >= az ? (v.Y >= 0 ? 2 : 3) : (v.Z >= 0 ? 4 : 5);
+    }
+
+    /// <summary>A 1.52.0 (P12-684): ab so vielen Zellen im Kasten einer Kante sucht <see cref="TStoesseSchnell"/> nur im Schlauch um die Kante.</summary>
+    private const long SchlauchAb = 27;
+
+    /// <summary>
+    /// A 1.52.0 (P12-684): die belegten Zellen (Kantenlaenge <paramref name="zelle"/>), in denen ein Punkt hoechstens <paramref name="radius"/>
+    /// neben der Strecke a-b liegen kann, sortiert wie die Schleife ueber den Kasten (x, dann y, dann z). Proben entlang der Strecke im
+    /// Abstand hoechstens h = zelle/2: jeder Punkt im Schlauch liegt je Achse hoechstens h/2 + radius neben einer Probe.
+    /// </summary>
+    private static List<long> SchlauchZellen<T>(Vector3 a, Vector3 b, float lang, float zelle, float radius, Dictionary<long, T> gitter)
+    {
+        var h = zelle / 2f;
+        var rand = new Vector3((h / 2f) + radius + 1e-4f);
+        var schritte = Math.Max(1, (int)MathF.Ceiling(lang / h));
+        var zellen = new HashSet<long>();
+        for (var s = 0; s <= schritte; s++)
+        {
+            var q = Vector3.Lerp(a, b, (float)s / schritte);
+            var (lo, hi) = (q - rand, q + rand);
+            var (x0, y0, z0) = ((int)MathF.Floor(lo.X / zelle), (int)MathF.Floor(lo.Y / zelle), (int)MathF.Floor(lo.Z / zelle));
+            var (x1, y1, z1) = ((int)MathF.Floor(hi.X / zelle), (int)MathF.Floor(hi.Y / zelle), (int)MathF.Floor(hi.Z / zelle));
+            for (var x = x0; x <= x1; x++)
+            {
+                for (var y = y0; y <= y1; y++)
+                {
+                    for (var z = z0; z <= z1; z++)
+                    {
+                        var k = Zahl((x, y, z));
+                        if (gitter.ContainsKey(k))
+                        {
+                            zellen.Add(k);
+                        }
+                    }
+                }
+            }
+        }
+        var liste = zellen.ToList();
+        // Zahl ist in x, dann y, dann z geordnet wie die Schleife ueber den Kasten
+        liste.Sort();
+        return liste;
+    }
+
+    /// <summary>
+    /// A 1.52.0 (P12-684): Zelle als eine Zahl, geordnet wie (x, y, z) (je 21 Bit, verschoben um 2^20: bis +-1 Mio. Zellen, bei 5 cm
+    /// +-52 km). Ausserhalb gilt der alte Weg nicht mehr gleich: dann Fehler statt still falsch.
+    /// </summary>
+    private static long Zahl((int X, int Y, int Z) c)
+    {
+        const int halb = 1 << 20;
+        if ((uint)(c.X + halb) >= (1u << 21) || (uint)(c.Y + halb) >= (1u << 21) || (uint)(c.Z + halb) >= (1u << 21))
+        {
+            throw new InvalidOperationException("Zelle ausserhalb des Rasters der T-Stoss-Suche: " + c);
+        }
+        return ((long)(c.X + halb) << 42) | ((long)(c.Y + halb) << 21) | (long)(c.Z + halb);
+    }
+
+    /// <summary>
+    /// Nur Tests (AsyncLocal, Sammelliste 307): die Suchen des Hausbaus (T-Stoesse, Kaesten vor Scheiben, offene Stufen) wie vor
+    /// P12-684 ohne Abkuerzungen; der Test HausBauSchnellTests vergleicht beide Wege bytegleich.
+    /// </summary>
+    public static bool SucheAltFuerTests { get => SucheAlt.Value; set => SucheAlt.Value = value; }
+    private static readonly AsyncLocal<bool> SucheAlt = new();
 
     /// <summary>t (P12-682 N2): T-Stoss in einer Flaeche (Ritze, durch die man hinter das Haus sieht).</summary>
     private static void Durchblick(string haus, Netz netz, List<BauFund> funde)
@@ -373,6 +605,10 @@ public static partial class Baupruefung
     /// </summary>
     public static List<(int Hinten, int K, int Vorn)> OffeneStufen(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne = null)
     {
+        if (!SucheAltFuerTests)
+        {
+            return OffeneStufenSchnell(netz, ohne);
+        }
         var aus = new List<(int, int, int)>();
         var e = netz.Ecken;
         var ix = netz.Indizes;
@@ -486,5 +722,138 @@ public static partial class Baupruefung
         }
 
         (int, int, int) Zelle(Vector3 p) => ((int)MathF.Floor(p.X / 0.1f), (int)MathF.Floor(p.Y / 0.1f), (int)MathF.Floor(p.Z / 0.1f));
+    }
+
+    /// <summary>
+    /// A 1.52.0 (P12-684, schneller Hausbau): <see cref="OffeneStufen"/> mit demselben Ergebnis: Raster-Schluessel als eigener Typ mit
+    /// schneller Streuung (<see cref="Z3"/>), und die 27 Nachbarzellen je Zelle einmal statt je Kante nachgeschlagen (gleiche Reihenfolge).
+    /// Gleichheit mit dem alten Weg: Test HausBauSchnellTests (Schalter <see cref="SucheAltFuerTests"/>).
+    /// </summary>
+    private static List<(int Hinten, int K, int Vorn)> OffeneStufenSchnell(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne)
+    {
+        var aus = new List<(int, int, int)>();
+        var e = netz.Ecken;
+        var ix = netz.Indizes;
+        var dn = ix.Count / 3;
+        Vector3 P(int i) => new(e[i * Netz.Zahlen], e[(i * Netz.Zahlen) + 1], e[(i * Netz.Zahlen) + 2]);
+        bool Ohne(int d) => ohne?.Any(x => d * 3 >= x.Von && d * 3 < x.Bis) == true;
+        var n = new Vector3[dn];
+        var gut = new bool[dn];
+        Dictionary<(int, int, int), List<int>>? gitter = null;
+        // Kanten nach der Mitte ihrer Projektion entlang der Normale (Raster 1 mm, Nachbarzellen mit): Endpunkte bis StufeNah gleich
+        var kanten = new Dictionary<Z3, List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>>();
+        Z3 Km(Vector3 p) => new((int)MathF.Floor(p.X * 1000f), (int)MathF.Floor(p.Y * 1000f), (int)MathF.Floor(p.Z * 1000f));
+        for (var d = 0; d < dn; d++)
+        {
+            var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
+            var k = Vector3.Cross(b - a, c - a);
+            if (k.LengthSquared() < 1e-14f || Ohne(d))
+            {
+                continue;
+            }
+            gut[d] = true;
+            n[d] = Vector3.Normalize(k);
+            var tiefe = Vector3.Dot(a, n[d]);
+            for (var j = 0; j < 3; j++)
+            {
+                var (p, q) = (P((int)ix[(d * 3) + j]), P((int)ix[(d * 3) + ((j + 1) % 3)]));
+                var (pp, pq) = (p - (n[d] * Vector3.Dot(p, n[d])), q - (n[d] * Vector3.Dot(q, n[d])));
+                var schl = Km((pp + pq) / 2f);
+                (kanten.TryGetValue(schl, out var l) ? l : kanten[schl] = []).Add((d, j, tiefe, pp, pq));
+            }
+        }
+        var nachbarn = new List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>?[27];
+        foreach (var (schl, liste) in kanten)
+        {
+            for (var m = 0; m < 27; m++)
+            {
+                nachbarn[m] = kanten.TryGetValue(new Z3(schl.X + (m / 9) - 1, schl.Y + ((m / 3) % 3) - 1, schl.Z + (m % 3) - 1), out var l) ? l : null;
+            }
+            foreach (var h in liste)
+            {
+                for (var m = 0; m < 27; m++)
+                {
+                    if (nachbarn[m] is not { } andere)
+                    {
+                        continue;
+                    }
+                    foreach (var v in andere)
+                    {
+                        var stufe = v.Tiefe - h.Tiefe;
+                        if (v.D == h.D || stufe <= 2e-4f || stufe > StufeBis || Vector3.Dot(n[v.D], n[h.D]) < 0.999f
+                            || !((Vector3.Distance(h.A, v.A) < StufeNah && Vector3.Distance(h.B, v.B) < StufeNah)
+                                || (Vector3.Distance(h.A, v.B) < StufeNah && Vector3.Distance(h.B, v.A) < StufeNah)))
+                        {
+                            continue;
+                        }
+                        var (a, b) = (P((int)ix[(h.D * 3) + h.K]), P((int)ix[(h.D * 3) + ((h.K + 1) % 3)]));
+                        var dritteH = P((int)ix[(h.D * 3) + ((h.K + 2) % 3)]);
+                        var dritteV = P((int)ix[(v.D * 3) + ((v.K + 2) % 3)]);
+                        var quer = Vector3.Cross(n[h.D], b - a);
+                        if (Vector3.Dot(dritteH - a, quer) * Vector3.Dot(dritteV - a, quer) >= 0f)
+                        {
+                            continue;
+                        }
+                        // geschlossen, wenn die Seitenflaeche der Stufe da ist oder 1 mm hinter der Kante (Seite der vorderen Flaeche)
+                        // in der hinteren Ebene etwas liegt (Schutzstreifen)
+                        var (va, vb) = (P((int)ix[(v.D * 3) + v.K]), P((int)ix[(v.D * 3) + ((v.K + 1) % 3)]));
+                        var seite = Vector3.Normalize(quer) * MathF.Sign(Vector3.Dot(dritteV - a, quer)) * 1e-3f;
+                        if (!Bedeckt(((a + b) / 2f + ((va + vb) / 2f)) / 2f, h.D) && !Bedeckt(((a + b) / 2f) + seite, h.D))
+                        {
+                            aus.Add((h.D, h.K, v.D));
+                        }
+                    }
+                }
+            }
+        }
+        return aus;
+
+        bool Bedeckt(Vector3 p, int ohneD)
+        {
+            foreach (var d in Naehe(p))
+            {
+                if (d == ohneD) { continue; }
+                var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
+                if (MathF.Abs(Vector3.Dot(p - a, n[d])) > 2e-4f)
+                {
+                    continue;
+                }
+                var k = n[d];
+                const float eps = -1e-7f;
+                if (Vector3.Dot(Vector3.Cross(b - a, p - a), k) >= eps && Vector3.Dot(Vector3.Cross(c - b, p - b), k) >= eps && Vector3.Dot(Vector3.Cross(a - c, p - c), k) >= eps)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        IEnumerable<int> Naehe(Vector3 p)
+        {
+            if (gitter is null)
+            {
+                gitter = [];
+                for (var d = 0; d < dn; d++)
+                {
+                    if (!gut[d]) { continue; }
+                    var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
+                    var (z0, z1) = (Zelle(Vector3.Min(Vector3.Min(a, b), c)), Zelle(Vector3.Max(Vector3.Max(a, b), c)));
+                    if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) > 20000) { continue; }
+                    for (var x = z0.Item1; x <= z1.Item1; x++) for (var y = z0.Item2; y <= z1.Item2; y++) for (var z = z0.Item3; z <= z1.Item3; z++)
+                    { (gitter.TryGetValue((x, y, z), out var l) ? l : gitter[(x, y, z)] = []).Add(d); }
+                }
+            }
+            return gitter.TryGetValue(Zelle(p), out var r) ? r : [];
+        }
+
+        (int, int, int) Zelle(Vector3 p) => ((int)MathF.Floor(p.X / 0.1f), (int)MathF.Floor(p.Y / 0.1f), (int)MathF.Floor(p.Z / 0.1f));
+    }
+
+    /// <summary>A 1.52.0 (P12-684): Rasterzelle als Schluessel mit schneller Streuung (statt Dreier-Tupel).</summary>
+    private readonly record struct Z3(int X, int Y, int Z)
+    {
+        public bool Equals(Z3 o) => X == o.X && Y == o.Y && Z == o.Z;
+
+        public override int GetHashCode() => (X * 73856093) ^ (Y * 19349663) ^ (Z * 83492791);
     }
 }
