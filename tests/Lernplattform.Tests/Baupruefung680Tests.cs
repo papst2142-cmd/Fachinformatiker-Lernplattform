@@ -63,7 +63,8 @@ public sealed class Baupruefung680Tests
     [Fact]
     public void Gegenprobe_r_Entwurf4_RandDerRundenTafelZweifarbig()
     {
-        var funde = Ohne("P680R");
+        // P12-684: der Saum-Fix P684R (Rundbogen-Laibung) faerbt denselben Rand mit; fuer den Rueckfall Entwurf 4 beide aus
+        var funde = Ohne("P680R,P684R");
         Assert.Contains(funde, f => f.Fund.Art == 'r' && f.Fund.Haus == "bitweiche");
         Assert.Contains(funde, f => f.Fund.Art == 'r' && f.Fund.Haus == "filiale");
     }
