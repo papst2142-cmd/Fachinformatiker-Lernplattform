@@ -968,7 +968,7 @@ public abstract class GlFlaeche : Control
             // Welle Grafik G4b: auch der alte Weg (Windows mit ANGLE, Mac) zeichnet ueber Vulkan; das Bild kommt als Kopie
             if (flaeche.VulkanErlaubt && Vulkan.ZeichenwegJetzt.Wahl() is { Vulkan: true } wahl)
             {
-                Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt (alter Weg) " + DateTime.UtcNow.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
+                Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt (alter Weg)");
                 try
                 {
                     var vk = Vulkan.VulkanRing.Anlegen(gl, 1);
@@ -1186,7 +1186,7 @@ public abstract class GlFlaeche : Control
                 Vulkan.ZeichenwegJetzt.Fehler("OpenGL ohne glClientWaitSync");
                 return;
             }
-            Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt " + DateTime.UtcNow.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
+            Vulkan.ZeichenwegJetzt.MerkerSetzen("Vulkan angelegt (Ring)");
             try
             {
                 var vk = Vulkan.VulkanRing.Anlegen(gl, Bildring.Zahl);

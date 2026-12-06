@@ -224,6 +224,8 @@ internal sealed unsafe class VulkanRing : IDisposable
         {
             throw new VulkanFehler(f);
         }
+        // wie der OpenGL-Ring: der Bildspeicher des Platzes ist gebunden, wenn der 3D-Teil zu zeichnen beginnt
+        Schicht.Gl.BindFramebuffer(0x8D40, p.Fb);
         return p.Fb;
     }
 

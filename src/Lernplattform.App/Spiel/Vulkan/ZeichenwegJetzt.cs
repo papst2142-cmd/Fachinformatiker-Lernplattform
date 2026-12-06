@@ -71,7 +71,10 @@ public static class ZeichenwegJetzt
         try
         {
             var absturz = Datei(AbsturzDatei);
-            if (Datei(Zeichenweg.MerkerDatei) is { } d && File.Exists(d) && absturz is not null)
+            // nur ein Merker vom letzten Programmstart zaehlt (der eigene dieser Sitzung steht bis zum 120. Bild)
+            var ersterBlick = !_merkerGeprueft;
+            _merkerGeprueft = true;
+            if (ersterBlick && Datei(Zeichenweg.MerkerDatei) is { } d && File.Exists(d) && absturz is not null)
             {
                 File.WriteAllText(absturz, "Version " + Version + "\n" + File.ReadAllText(d).Trim());
                 File.Delete(d);
@@ -101,6 +104,7 @@ public static class ZeichenwegJetzt
 
     private static volatile string? _nurProzessor;
     private static bool _ende;
+    private static bool _merkerGeprueft;
 
     private static ZeichenwegWahl Berechnen()
     {
@@ -196,6 +200,9 @@ public static class ZeichenwegJetzt
         {
         }
     }
+
+    /// <summary>Nur Start-Test (Gegenprobe): der Merker gilt wieder als vom letzten Programmstart.</summary>
+    internal static void MerkerWieNeuerStartFuerTests() => _merkerGeprueft = false;
 
     /// <summary>Test-Schalter: Merker und Sitzungsfehler zuruecksetzen.</summary>
     internal static void ZuruecksetzenFuerTests()
