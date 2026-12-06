@@ -441,11 +441,38 @@ public sealed partial class Netz
         {
             paare.AddRange(Baupruefung.Leisten(this, teile).Select(x => (x.Flaeche, x.Wand, Ganz: true)));
         }
-        foreach (var (flaeche, wand, ganz) in paare)
+        // A 1.52.0 (P12-684, Fehlerart r, Rundbogen-Tuer building-window-door-window-round): ein Deckel kann Teil eines umlaufenden
+        // Saums sein (Laibung eines Bogens: oben fast waagrechte Facetten, seitlich steilere). Nimmt nur der Deckel die Endfarbe der
+        // Wand, ist der Saum zweifarbig. Darum nehmen die Facetten, die ohne Marke und in gleicher Modellfarbe ueber eine Kante mit
+        // Knick bis 60 Grad anschliessen und sichtbar anders aussehen (wie die Pruefung r), dieselbe Farbe; nur Farben, keine neuen
+        // Ecken. Gegenprobe "P684R"
+        var saum = !Gegenprobe.Ohne("P684R") && paare.Any(x => !x.Ganz) ? SaumNachbarn(teile) : null;
+        var vergeben = new HashSet<int>(paare.SelectMany(x => x.Flaeche).Select(t => t.D));
+        foreach (var (deckel, wand, ganz) in paare)
         {
             var q = (int)_indizes[wand.D * 3];
             var roh = new Vector3(_ecken[(q * Zahlen) + 6], _ecken[(q * Zahlen) + 7], _ecken[(q * Zahlen) + 8]);
             var ziel = ganz ? roh : Texturen.Lesen(roh).Farbe;
+            var flaeche = deckel;
+            if (saum is not null && !ganz)
+            {
+                var offen = new Stack<Baupruefung.Teil>(flaeche);
+                var dazu = new List<Baupruefung.Teil>();
+                while (offen.Count > 0)
+                {
+                    var x = offen.Pop();
+                    // nur, wo der Saum sonst sichtbar zweifarbig waere (wie die Pruefung r: Farbabstand ueber AussehenAnders)
+                    foreach (var y in saum(x).Where(y => Vector3.Distance(y.Farbe, ziel) > Baupruefung.AussehenAnders))
+                    {
+                        if (vergeben.Add(y.D))
+                        {
+                            dazu.Add(y);
+                            offen.Push(y);
+                        }
+                    }
+                }
+                flaeche = [.. flaeche, .. dazu];
+            }
             foreach (var t in flaeche)
             {
                 for (var k = 0; k < 3; k++)
@@ -455,6 +482,28 @@ public sealed partial class Netz
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// A 1.52.0 (P12-684, Fehlerart r): Nachbarn eines Teils im selben Saum: gemeinsame Kante (Enden auf 0,5 mm), ohne Marke und ohne
+    /// Schnee, gleiche Modellfarbe (bis <see cref="Baupruefung.UrGleich"/>), Knick bis 60 Grad (Normalen-Dot ab 0,5).
+    /// </summary>
+    private Func<Baupruefung.Teil, IEnumerable<Baupruefung.Teil>> SaumNachbarn(List<Baupruefung.Teil> teile)
+    {
+        Vector3 P(int d, int j) { var o = (int)_indizes[(d * 3) + j] * Zahlen; return new(_ecken[o], _ecken[o + 1], _ecken[o + 2]); }
+        static (long, long, long) R(Vector3 p) => ((long)MathF.Round(p.X * 2000), (long)MathF.Round(p.Y * 2000), (long)MathF.Round(p.Z * 2000));
+        ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
+        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Baupruefung.Teil>>();
+        foreach (var t in teile.Where(t => t.Schicht < 0 && !t.Schnee))
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+            }
+        }
+        return x => Enumerable.Range(0, 3).SelectMany(j => jeKante.TryGetValue(K(x.D, j), out var l) ? l : [])
+            .Where(y => y.D != x.D && Vector3.Dot(x.N, y.N) >= 0.5f
+                && Vector3.Distance(Texturen.Lesen(x.Ur).Farbe, Texturen.Lesen(y.Ur).Farbe) <= Baupruefung.UrGleich);
     }
 
     /// <summary>
