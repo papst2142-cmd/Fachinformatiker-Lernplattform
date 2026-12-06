@@ -250,14 +250,15 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --paginate --jq '.[].name' | sort > alt.txt
             ls stadtbau/entwurf | sort > neu.txt
             if comm -23 alt.txt neu.txt | grep .; then echo "FEHLER: diese Dateien im Entwurf hat der neue Bau nicht"; exit 1; fi
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -f target_commitish="$GITHUB_SHA" -f name="$TITEL" -F body=@stadtbau/release.md >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="$TITEL" -F body=@stadtbau/release.md >/dev/null
             gh release upload "$TAG" stadtbau/entwurf/* --clobber
           fi
       - name: Hochgeladene Dateien pruefen (Digest)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          bash werkzeuge/release/pruefe_entwuerfe.sh entwurf "${{ needs.pruefen.outputs.tag }}" "$GITHUB_SHA"
+          # Sammelliste 483 (Weisung B-02): wartet, bis der frische Entwurf in der Liste steht (sonst id leer, 404)
+          bash werkzeuge/release/pruefe_entwuerfe.sh nach-hochladen "${{ needs.pruefen.outputs.tag }}" "$GITHUB_SHA"
           id="$(cat entwurf_id.txt)"
           gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --paginate --slurp > seiten.json
           python -I -c "import json; json.dump([a for s in json.load(open('seiten.json')) for a in s], open('assets.json', 'w'))"
