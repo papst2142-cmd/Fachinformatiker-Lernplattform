@@ -18,15 +18,50 @@ public sealed partial class StadtSzene
         var haeuser = Haeuser.Where(h => nur is null || nur.Contains(h.Id) || nur.Contains(h.Id.Split('#')[0])).ToList();
         // je Haus Sommer und Winter (Netze bauen und pruefen) nebeneinander; die Funde kommen danach in fester Reihenfolge
         var ergebnis = new (List<BauFund> Sommer, List<BauFund> Winter)[haeuser.Count];
+        // A 1.52.0 (Weisung P12-688, Werkzeug schneller): im Werkzeug (Bau mit Vorrat) bei gleichen Eingaben das gemerkte Ergebnis, ohne die
+        // beiden Hausnetze neu zu bauen; Gegenprobe P688V (immer neu bauen und pruefen)
+        var vorrat = _vorrat is { } vr && !Gegenprobe.Ohne("P688V") ? vr : null;
+        var gegen = Gegenprobe.OhneFuerTests ?? "";
+        var eingaenge = new (HausEingang Ein, StadtTuer[] Tueren)?[haeuser.Count];
+        var aus = new bool[haeuser.Count];
         Parallel.For(0, haeuser.Count, i =>
         {
             var haus = haeuser[i];
             var tueren = Tueren.Where(t => StadtTueren.HausVon(this, t) == haus).ToList();
+            if (vorrat is not null)
+            {
+                var ein = sommerSz.HausEingangFuer(haus);
+                eingaenge[i] = (ein, [.. tueren]);
+                lock (vorrat.Sperre)
+                {
+                    if (vorrat.Pruefung.TryGetValue(haus.Id, out var alt) && alt.Gegen == gegen && alt.Ein.GleichWie(ein) && alt.Tueren.AsSpan().SequenceEqual([.. tueren]))
+                    {
+                        ergebnis[i] = (alt.Sommer, alt.Winter);
+                        aus[i] = true;
+                        return;
+                    }
+                }
+            }
             var sommer = sommerSz.HausNetz(haus);
             var winter = winterSz.HausNetz(haus);
             ergebnis[i] = (Gemerkt(haus, Jahreszeit.Sommer, sommer, null, tueren, ref treffer),
                 Gemerkt(haus, Jahreszeit.Winter, winter, sommer, tueren, ref treffer));
         });
+        if (vorrat is not null)
+        {
+            lock (vorrat.Sperre)
+            {
+                for (var i = 0; i < haeuser.Count; i++)
+                {
+                    if (eingaenge[i] is { } e)
+                    {
+                        vorrat.Pruefung[haeuser[i].Id] = (e.Ein, e.Tueren, gegen, ergebnis[i].Sommer, ergebnis[i].Winter);
+                    }
+                }
+                vorrat.PruefungUebernommen = aus.Count(x => x);
+                vorrat.PruefungNeu = haeuser.Count - vorrat.PruefungUebernommen;
+            }
+        }
         foreach (var jz in (Jahreszeit[])[Jahreszeit.Sommer, Jahreszeit.Winter])
         {
             foreach (var e in ergebnis)

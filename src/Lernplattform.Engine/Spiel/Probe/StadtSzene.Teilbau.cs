@@ -33,6 +33,18 @@ public sealed partial class StadtSzene
         /// <summary>V3b: je Kachel Abdruck und feste Netze (mit, ohne Kleingruen) aus dem letzten Grenzen live (<see cref="KachelnPacken"/>).</summary>
         internal Dictionary<Lernplattform.Core.Stadtbau.Stadtteile.Kachel, (KachelAbdruck Ein, Netz Mit, Netz Ohne)> Kacheln = [];
 
+        /// <summary>
+        /// A 1.52.0 (Weisung P12-688): Ergebnis der Bauprüfung je Haus (Sommer, Winter) mit seinen Eingaben (<see cref="HausEingang"/> im
+        /// Sommer, Tueren des Hauses, Gegenproben). Gleiche Eingaben = gleiche Hausnetze in jeder Jahreszeit (wie beim Teilbau) = gleiche
+        /// Prüfung; dann baut die Prüfung die beiden Netze nicht noch einmal (<see cref="Baupruefen"/>).
+        /// </summary>
+        internal Dictionary<string, (HausEingang Ein, StadtTuer[] Tueren, string Gegen, List<BauFund> Sommer, List<BauFund> Winter)> Pruefung = [];
+
+        /// <summary>Zaehlung der letzten Bauprüfung: Haeuser aus dem Vorrat, neu geprueft.</summary>
+        public int PruefungUebernommen { get; internal set; }
+
+        public int PruefungNeu { get; internal set; }
+
         /// <summary>V3b: Hausnetze der Kacheln aus dem letzten Grenzen live (nach Kennung, mit ihren Eingaben).</summary>
         internal Dictionary<string, (HausEingang Ein, Netz Netz)> KachelHaeuser = [];
 
@@ -58,6 +70,7 @@ public sealed partial class StadtSzene
                 Paket = null;
                 Kacheln = [];
                 KachelHaeuser = [];
+                Pruefung = [];
                 Grafik = grafik;
             }
             Uebernommen = 0;

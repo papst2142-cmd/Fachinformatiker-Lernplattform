@@ -30,6 +30,22 @@ namespace Lernplattform.Core.Stadtbau;
 /// </summary>
 public static partial class StadtbauPruefung
 {
+    /// <summary>
+    /// A 1.52.0 (Weisung P12-688, Werkzeug schneller): Vorrat der Pruefung draussen. Das Werkzeug prueft nach jeder Aenderung die ganze
+    /// Stadt; mit dem Vorrat uebernimmt die Szene der Pruefung unveraenderte Hausnetze (Teilbau, gleiche Eingaben = gleiches Netz) und die
+    /// Bauprüfung unveraenderter Haeuser. An nur im Werkzeug (<see cref="PruefVorratAn"/> beim Start der Oberflaeche) und in Tests, die es
+    /// ausdruecklich wollen (<see cref="MitPruefVorratFuerTests"/>); sonst baut die Pruefung wie bisher alles neu.
+    /// </summary>
+    public static void PruefVorratAn() => Interlocked.CompareExchange(ref _pruefVorrat, new StadtSzene.Vorrat(), null);
+
+    private static StadtSzene.Vorrat? _pruefVorrat;
+
+    /// <summary>Nur Tests (je Ablauf): die Pruefung nutzt diesen Vorrat (Vergleich mit und ohne).</summary>
+    public static StadtSzene.Vorrat? MitPruefVorratFuerTests { get => MitPruefVorrat.Value; set => MitPruefVorrat.Value = value; }
+    private static readonly AsyncLocal<StadtSzene.Vorrat?> MitPruefVorrat = new();
+
+    private static StadtSzene.Vorrat? PruefVorratJetzt() => MitPruefVorrat.Value ?? _pruefVorrat;
+
     /// <summary>Gehwegmitte = Tuermitte (Weisung P8-30, wie <c>StadtTuerenTests.MittigGrenze</c>).</summary>
     public const float MittigGrenze = 0.02f;
 
@@ -135,7 +151,7 @@ public static partial class StadtbauPruefung
         StadtSzene szene;
         try
         {
-            szene = StadtSzene.Bauen(stadt, stand, grafik, null, feste);
+            szene = StadtSzene.Bauen(stadt, stand, grafik, null, feste, vorrat: PruefVorratJetzt());
             // Engine-Welle A 1.4.0: ein Fehler im Laufraster (entsteht nebenher) bleibt ein Fund wie bisher
             szene.FertigWarten();
         }

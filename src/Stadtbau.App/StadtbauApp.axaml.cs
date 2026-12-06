@@ -65,6 +65,8 @@ public partial class StadtbauApp : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // A 1.52.0 (Weisung P12-688): die Pruefung draussen uebernimmt unveraenderte Haeuser aus dem letzten Lauf
+        Lernplattform.Core.Stadtbau.StadtbauPruefung.PruefVorratAn();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var ansicht = new Hauptansicht(Ordner);
