@@ -730,38 +730,51 @@ public static partial class Baupruefung
                 }
             }
         }
-        foreach (var t in teile)
+        // P12-684 (Kachel-Bau): die Teile in Stuecken auf mehreren Kernen, je Stueck in Teile-Reihenfolge, danach zusammen (wie nacheinander)
+        var stuecke = Math.Max(1, Math.Min(teile.Count / 1024, Environment.ProcessorCount * 4));
+        var ergebnis = new List<(Teil, Teil)>[stuecke];
+        Parallel.For(0, stuecke, s =>
         {
-            if (t.Schicht == Texturen.Fenster || t.Schicht == Texturen.Glas || (!auchGleich && t.Schnee))
+            var stueck = new List<(Teil, Teil)>();
+            for (var ti = (int)((long)teile.Count * s / stuecke); ti < (int)((long)teile.Count * (s + 1) / stuecke); ti++)
             {
-                continue;
-            }
-            var m = Z(t.Mitte);
-            if (!gitter.TryGetValue(GZ(G(m.X), G(m.Y), G(m.Z)), out var kandidaten))
-            {
-                continue;
-            }
-            var (td, tf, tn, tm) = (t.D, t.Flaeche, t.N, t.Mitte);
-            foreach (var j in kandidaten)
-            {
-                if (fl[j] <= tf || dd[j] == td)
+                var t = teile[ti];
+                if (t.Schicht == Texturen.Fenster || t.Schicht == Texturen.Glas || (!auchGleich && t.Schnee))
                 {
                     continue;
                 }
-                var (l, h) = (lo[j], hi[j]);
-                if (m.X < l.X || m.X > h.X || m.Y < l.Y || m.Y > h.Y || m.Z < l.Z || m.Z > h.Z
-                    || Vector3.Dot(nn[j], tn) < 0.999f || MathF.Abs(Vector3.Dot(tm - mm[j], nn[j])) > DeckNah)
+                var m = Z(t.Mitte);
+                if (!gitter.TryGetValue(GZ(G(m.X), G(m.Y), G(m.Z)), out var kandidaten))
                 {
                     continue;
                 }
-                var u = teile[j];
-                if (Vector3.Distance(u.Ur, t.Ur) > UrGleich * 2f || (!auchGleich && GleichesAussehen(u, t)) || !Innen(t.Mitte, u))
+                var (td, tf, tn, tm) = (t.D, t.Flaeche, t.N, t.Mitte);
+                foreach (var j in kandidaten)
                 {
-                    continue;
+                    if (fl[j] <= tf || dd[j] == td)
+                    {
+                        continue;
+                    }
+                    var (l, h) = (lo[j], hi[j]);
+                    if (m.X < l.X || m.X > h.X || m.Y < l.Y || m.Y > h.Y || m.Z < l.Z || m.Z > h.Z
+                        || Vector3.Dot(nn[j], tn) < 0.999f || MathF.Abs(Vector3.Dot(tm - mm[j], nn[j])) > DeckNah)
+                    {
+                        continue;
+                    }
+                    var u = teile[j];
+                    if (Vector3.Distance(u.Ur, t.Ur) > UrGleich * 2f || (!auchGleich && GleichesAussehen(u, t)) || !Innen(t.Mitte, u))
+                    {
+                        continue;
+                    }
+                    stueck.Add((t, u));
+                    break;
                 }
-                aus.Add((t, u));
-                break;
             }
+            ergebnis[s] = stueck;
+        });
+        foreach (var stueck in ergebnis)
+        {
+            aus.AddRange(stueck);
         }
         return aus;
 
