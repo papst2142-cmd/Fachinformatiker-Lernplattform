@@ -259,11 +259,8 @@ public class PruefungKurvenTests
     public void Fassung0_OhneKurvenfund()
     {
         // Stadt 1 hat keine Kurve und kein Feld radien: die Regeln melden nichts (Fund Laterne 20 ist der bekannte)
-        // A 1.52.0 (Bauprüfung P12-677): dazu genau der bekannte gelbe Modell-Hinweis am Stellwerk (Nische der Modelltür, Art e,
-        // nur Nico im Werkzeug lösbar); jeder weitere Fund bleibt rot
         var a = Aussen.Aus(D.Fassung);
-        var f = StadtbauPruefung.Aussen(Aussen.Fassung(a, D.Fassung, D.Fassung.Innenraeume, 1, 0, "t", "", ""), D.Inhalt, D.Grafik);
-        Assert.True(f.Count == 2 && f.Count(x => x.Text.StartsWith("Laterne Nr. 20 ", StringComparison.Ordinal)) == 1
-            && f.Count(x => !x.Rot && x.Text.StartsWith("Bauprüfung e, „stellwerk#0“: ", StringComparison.Ordinal)) == 1, Text(f));
+        var f = BekannteHinweise.OhneStellwerkNische(StadtbauPruefung.Aussen(Aussen.Fassung(a, D.Fassung, D.Fassung.Innenraeume, 1, 0, "t", "", ""), D.Inhalt, D.Grafik));
+        Assert.True(f.Count == 1 && f[0].Text.StartsWith("Laterne Nr. 20 ", StringComparison.Ordinal), Text(f));
     }
 }

@@ -225,12 +225,14 @@ public class TuerenNicoStadtTests
             }
         }
         var halb = StadtTueren.HalbRahmen;
-        // Gesims oder Traufe ueber der Tuer: ein Band in gleicher Tiefe ueber die ganze Fassade (gehoert zum Haus, nicht zu einer Tuer)
+        // Gesims oder Traufe ueber der Tuer: ein Band in gleicher Tiefe ueber die ganze Fassade (gehoert zum Haus, nicht zu einer Tuer).
+        // A 1.52.0 (P12-665 Kaufhaus, Nico 06.12.2026 Karte „Ja, Test so anpassen“): ein eigener Kasten davor (Vordach ueber der Tuer)
+        // verdeckt das Band, er unterbricht es nicht
         bool Gesims(float y, float vor)
         {
             for (var q = -links + 0.01f; q <= rechts - 0.01f; q += 0.05f)
             {
-                if (Blick(q, y) is not { } g || MathF.Abs(g.Vor - vor) > 0.013f)
+                if (Blick(q, y) is not { } g || (!g.Kasten && MathF.Abs(g.Vor - vor) > 0.013f))
                 {
                     return false;
                 }
