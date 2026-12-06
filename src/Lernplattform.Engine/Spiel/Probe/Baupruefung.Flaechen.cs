@@ -121,7 +121,7 @@ public static partial class Baupruefung
             }
             for (var j = 0; j < 3; j++)
             {
-                (jeKante.TryGetValue(K(d, j), out var l) ? l : jeKante[K(d, j)] = []).Add(d);
+                Netz.KanteDazu(jeKante, K(d, j), d);
             }
         }
         List<List<int>> Gruppen(IEnumerable<int> menge, Func<int, int, bool> passt)

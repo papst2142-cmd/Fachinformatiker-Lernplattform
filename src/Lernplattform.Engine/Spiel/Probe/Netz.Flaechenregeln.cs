@@ -510,7 +510,7 @@ public sealed partial class Netz
         {
             for (var j = 0; j < 3; j++)
             {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+                KanteDazu(jeKante, K(t.D, j), t);
             }
         }
         return x => Enumerable.Range(0, 3).SelectMany(j => jeKante.TryGetValue(K(x.D, j), out var l) ? l : [])
@@ -540,7 +540,7 @@ public sealed partial class Netz
             {
                 var (a, b) = (S(P((int)_indizes[(d * 3) + k])), S(P((int)_indizes[(d * 3) + ((k + 1) % 3)])));
                 var key = a.CompareTo(b) < 0 ? (a, b) : (b, a);
-                (jeKante.TryGetValue(key, out var l) ? l : jeKante[key] = []).Add(d);
+                KanteDazu(jeKante, key, d);
             }
         }
         for (var d = 0; d < dn; d++)

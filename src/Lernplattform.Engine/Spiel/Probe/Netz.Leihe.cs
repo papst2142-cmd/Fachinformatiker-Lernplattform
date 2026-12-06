@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Runtime.InteropServices;
 
 namespace Lernplattform.Core.Spiel.Probe;
 
@@ -28,5 +29,14 @@ public sealed partial class Netz
             }
             _zurueck.Clear();
         }
+    }
+    /// <summary>
+    /// A 1.52.0 (Hausbau schneller, gleiches Ergebnis): Wert an die Liste einer Kante haengen, mit einer Suche im Woerterbuch statt
+    /// zwei, die neue Liste gleich fuer zwei Werte (fast jede Kante gehoert zu zwei Dreiecken). Reihenfolge wie vorher.
+    /// </summary>
+    internal static void KanteDazu<TK, T>(Dictionary<TK, List<T>> jeKante, TK kante, T wert) where TK : notnull
+    {
+        ref var liste = ref CollectionsMarshal.GetValueRefOrAddDefault(jeKante, kante, out _);
+        (liste ??= new List<T>(2)).Add(wert);
     }
 }

@@ -20,7 +20,7 @@ public static partial class Baupruefung
         {
             for (var j = 0; j < 3; j++)
             {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+                Netz.KanteDazu(jeKante, K(t.D, j), t);
             }
         }
         var gemeldet = new HashSet<(int, int)>();
@@ -105,14 +105,14 @@ public static partial class Baupruefung
         var e = netz.Ecken;
         var ix = netz.Indizes;
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
-        ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
-        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
+        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>((teile.Count * 3 / 2) + 1);
         foreach (var t in teile)
         {
-            for (var j = 0; j < 3; j++)
-            {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
-            }
+            // Jede Ecke einmal runden (vorher je Kante beide Enden, und das zweimal); Kanten in der Reihenfolge j = 0, 1, 2 wie K(d, j).
+            var (p0, p1, p2) = (R(P(t.D, 0)), R(P(t.D, 1)), R(P(t.D, 2)));
+            Netz.KanteDazu(jeKante, p0.CompareTo(p1) < 0 ? (p0, p1) : (p1, p0), t);
+            Netz.KanteDazu(jeKante, p1.CompareTo(p2) < 0 ? (p1, p2) : (p2, p1), t);
+            Netz.KanteDazu(jeKante, p2.CompareTo(p0) < 0 ? (p2, p0) : (p0, p2), t);
         }
         if (vorrat is not null)
         {
