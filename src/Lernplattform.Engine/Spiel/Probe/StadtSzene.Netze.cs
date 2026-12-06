@@ -615,8 +615,12 @@ public sealed partial class StadtSzene
         {
             // neue Ecken koennen selbst auf einer fremden Kante liegen: hoechstens drei Runden
             var von = netz.AnzahlEcken;
-            for (var runde = 0; runde < 3 && netz.StoesseSchliessen(0, Baupruefung.OhneStoss.TryGetValue(netz, out var l) ? l : null, von) > 0; runde++)
+            // A 1.52.0 (P12-684): ab der zweiten Runde nur die Kanten der geaenderten Dreiecke ganz, die anderen nur gegen deren Ecken
+            // (gleiches Ergebnis, HausBauSchnellTests)
+            HashSet<int>? geaendert = null;
+            for (var runde = 0; runde < 3 && netz.StoesseSchliessen(0, Baupruefung.OhneStoss.TryGetValue(netz, out var l) ? l : null, von, geaendert) > 0; runde++)
             {
+                geaendert = netz.StossGeaendert;
             }
         }
     }

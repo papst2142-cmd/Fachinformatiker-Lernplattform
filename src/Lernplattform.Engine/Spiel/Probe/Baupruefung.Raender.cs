@@ -176,11 +176,15 @@ public static partial class Baupruefung
     /// Dreiecke in <paramref name="ohne"/> (Baeume, Deko) zaehlen nicht, leuchtende Scheiben (Nachtmarke) auch nicht: geteilt
     /// entstuenden schmale leuchtende Splitter (<see cref="Nachtlicht.GlasMindestens"/>, Zuhause-Tuer).
     /// </summary>
-    public static List<(int D, int K, List<int> Ecken)> TStoesse(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne = null, int bis = int.MaxValue, int von = 0)
+    /// <param name="geaendert">A 1.52.0 (P12-684): nur in der Runde nach <see cref="Netz.StoesseSchliessen"/>: die dort geaenderten und
+    /// angehaengten Dreiecke. Alle anderen Kanten hatten in jener Runde keinen Stoss; sie werden nur gegen die Ecken der geaenderten Dreiecke
+    /// geprueft (gleiches Ergebnis). Der alte Weg (<see cref="SucheAltFuerTests"/>) prueft immer alles.</param>
+    public static List<(int D, int K, List<int> Ecken)> TStoesse(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne = null, int bis = int.MaxValue, int von = 0,
+        IReadOnlySet<int>? geaendert = null)
     {
         if (!SucheAltFuerTests && ImRaster(netz))
         {
-            return TStoesseSchnell(netz, ohne, bis, von);
+            return TStoesseSchnell(netz, ohne, bis, von, geaendert);
         }
         var aus = new List<(int, int, List<int>)>();
         var e = netz.Ecken;
@@ -276,7 +280,8 @@ public static partial class Baupruefung
     /// um die Kante (<see cref="SchlauchZellen"/>) statt im ganzen Kasten; die Zellen kommen in derselben Reihenfolge (x, y, z).
     /// Gleichheit mit dem alten Weg: Test HausBauSchnellTests (Schalter <see cref="SucheAltFuerTests"/>).
     /// </summary>
-    private static List<(int D, int K, List<int> Ecken)> TStoesseSchnell(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne, int bis, int von)
+    private static List<(int D, int K, List<int> Ecken)> TStoesseSchnell(Netz netz, IReadOnlyList<(int Von, int Bis)>? ohne, int bis, int von,
+        IReadOnlySet<int>? geaendert)
     {
         var aus = new List<(int, int, List<int>)>();
         var e = netz.Ecken;
@@ -288,6 +293,8 @@ public static partial class Baupruefung
         (int, int, int) Z(Vector3 p) => ((int)MathF.Floor(p.X / zelle), (int)MathF.Floor(p.Y / zelle), (int)MathF.Floor(p.Z / zelle));
         // Zelle (als eine Zahl, <see cref="Zahl"/>) -> je Fach die Eintraege (Ecke, Normale, Ort, laufende Nummer in der Zelle) und die Zahl der Eintraege
         var gitter = new Dictionary<long, (List<(int I, Vector3 N, Vector3 P, int Nr)>?[] Faecher, int Zahl)>();
+        // nur die Eintraege der geaenderten Dreiecke (gleiche laufende Nummer wie im ganzen Gitter), fuer die Kanten der anderen
+        var gitterNeu = geaendert is null ? null : new Dictionary<long, (List<(int I, Vector3 N, Vector3 P, int Nr)>?[] Faecher, int Zahl)>();
         var einmal = new HashSet<(int, int, int, int)>();
         var n = new Vector3[dn];
         var gut = new bool[dn];
@@ -312,9 +319,16 @@ public static partial class Baupruefung
                     continue;
                 }
                 var p = P(i);
-                ref var f = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(gitter, Zahl(Z(p)), out _);
+                var zahl = Zahl(Z(p));
+                ref var f = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(gitter, zahl, out _);
                 f.Faecher ??= new List<(int, Vector3, Vector3, int)>?[6];
                 (f.Faecher[fach] ??= []).Add((i, n[d], p, f.Zahl));
+                if (gitterNeu is not null && geaendert!.Contains(d))
+                {
+                    ref var g = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(gitterNeu, zahl, out _);
+                    g.Faecher ??= new List<(int, Vector3, Vector3, int)>?[6];
+                    (g.Faecher[fach] ??= []).Add((i, n[d], p, f.Zahl));
+                }
                 f.Zahl++;
             }
         }
@@ -328,6 +342,11 @@ public static partial class Baupruefung
                 continue;
             }
             var nd = n[d];
+            var such = gitterNeu is null || geaendert!.Contains(d) ? gitter : gitterNeu;
+            if (such.Count == 0)
+            {
+                continue;
+            }
             // Faecher, in denen eine Normale mit Dot >= 0,999 liegen kann
             var gross = MathF.Max(MathF.Abs(nd.X), MathF.Max(MathF.Abs(nd.Y), MathF.Abs(nd.Z))) - 0.1f;
             Span<bool> sehen = [nd.X >= gross, -nd.X >= gross, nd.Y >= gross, -nd.Y >= gross, nd.Z >= gross, -nd.Z >= gross];
@@ -353,7 +372,7 @@ public static partial class Baupruefung
                         {
                             for (var z = z0.Item3; z <= z1.Item3; z++)
                             {
-                                if (gitter.TryGetValue(Zahl((x, y, z)), out var g))
+                                if (such.TryGetValue(Zahl((x, y, z)), out var g))
                                 {
                                     zellen.Add(g.Faecher);
                                 }
@@ -363,9 +382,9 @@ public static partial class Baupruefung
                 }
                 else
                 {
-                    foreach (var c in SchlauchZellen(a, b, lang, zelle, StossNah, gitter))
+                    foreach (var c in SchlauchZellen(a, b, lang, zelle, StossNah, such))
                     {
-                        zellen.Add(gitter[c].Faecher);
+                        zellen.Add(such[c].Faecher);
                     }
                 }
                 List<(int I, float T)>? treffer = null;

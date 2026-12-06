@@ -18,6 +18,13 @@ public sealed partial class Netz
     /// </summary>
     internal Dictionary<int, (Vector3 A, Vector3 B, Vector3 C)>? StossGanz { get; private set; }
 
+    /// <summary>
+    /// A 1.52.0 (P12-684, schneller Hausbau): Dreiecke, die der letzte Aufruf von <see cref="StoesseSchliessen"/> geaendert oder angehaengt
+    /// hat. Die naechste Runde muss nur ihre Kanten ganz pruefen; die Kanten aller anderen Dreiecke hatten in dieser Runde keinen Stoss und
+    /// koennen nur an Ecken der geaenderten Dreiecke einen bekommen (<see cref="Baupruefung.TStoesse"/> mit geaendert).
+    /// </summary>
+    internal HashSet<int>? StossGeaendert { get; private set; }
+
 
     /// <summary>
     /// A 1.52.0 (Weisung P12-682 N2, Fehlerart t der Baupruefung): T-Stoesse schliessen. Liegt eine Ecke eines Dreiecks mitten auf
@@ -29,9 +36,12 @@ public sealed partial class Netz
     /// weiteren und die neuen Ecken kommen ans Ende (Bereiche davor bleiben gueltig). Dreiecke in <paramref name="ohne"/> (Indexbereiche:
     /// Baeume und Deko ohne Textur) bleiben. Ergebnis: Zahl der neuen Dreiecke.
     /// </summary>
-    public int StoesseSchliessen(int vonDreieck = 0, IReadOnlyList<(int Von, int Bis)>? ohne = null, int eckenVon = -1)
+    public int StoesseSchliessen(int vonDreieck = 0, IReadOnlyList<(int Von, int Bis)>? ohne = null, int eckenVon = -1,
+        IReadOnlySet<int>? nurGeaendert = null)
     {
-        var stoesse = Baupruefung.TStoesse(this, ohne, von: vonDreieck);
+        var stoesse = Baupruefung.TStoesse(this, ohne, von: vonDreieck, geaendert: nurGeaendert);
+        var geaendert = new HashSet<int>();
+        StossGeaendert = geaendert;
         if (stoesse.Count == 0)
         {
             return 0;
@@ -95,6 +105,7 @@ public sealed partial class Netz
                 dreiecke[i] = alt.Contains(a0) ? (a0, b0, c0) : alt.Contains(b0) ? (b0, c0, a0) : alt.Contains(c0) ? (c0, a0, b0) : (a0, b0, c0);
             }
             (_indizes[d * 3], _indizes[(d * 3) + 1], _indizes[(d * 3) + 2]) = ((uint)dreiecke[0].Item1, (uint)dreiecke[0].Item2, (uint)dreiecke[0].Item3);
+            geaendert.Add(d);
             foreach (var (a, b, c) in dreiecke.Skip(1))
             {
                 _indizes.Add((uint)a);
@@ -102,6 +113,7 @@ public sealed partial class Netz
                 _indizes.Add((uint)c);
                 ur?.Add(ur[d]);
                 StossGanz[(_indizes.Count / 3) - 1] = ganz;
+                geaendert.Add((_indizes.Count / 3) - 1);
                 neu++;
             }
         }
