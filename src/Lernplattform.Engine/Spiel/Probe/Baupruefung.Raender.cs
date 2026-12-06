@@ -332,108 +332,122 @@ public static partial class Baupruefung
                 f.Zahl++;
             }
         }
-        var faecher = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>>(6);
-        var gemischt = new List<(int I, Vector3 N, Vector3 P, int Nr)>();
-        var zellen = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>?[]>();
-        for (var d = 0; d < dn; d++)
+        // A 1.52.0 (P12-684, Kachel-Bau): die Kanten in Stuecken auf mehreren Kernen; jedes Stueck sammelt seine Treffer selbst, die
+        // Stuecke kommen danach in der Reihenfolge der Dreiecke zusammen (Ergebnis wie nacheinander). Gitter und Felder werden nur gelesen.
+        var stuecke = Math.Max(1, Math.Min(dn / 512, Environment.ProcessorCount * 4));
+        var ergebnis = new List<(int, int, List<int>)>[stuecke];
+        Parallel.For(0, stuecke, s =>
         {
-            if (!gut[d])
+            var faecher = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>>(6);
+            var gemischt = new List<(int I, Vector3 N, Vector3 P, int Nr)>();
+            var zellen = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>?[]>();
+            var stueck = new List<(int, int, List<int>)>();
+            var (dVon, dBis) = ((int)((long)dn * s / stuecke), (int)((long)dn * (s + 1) / stuecke));
+            for (var d = dVon; d < dBis; d++)
             {
-                continue;
-            }
-            var nd = n[d];
-            var such = gitterNeu is null || geaendert!.Contains(d) ? gitter : gitterNeu;
-            if (such.Count == 0)
-            {
-                continue;
-            }
-            // Faecher, in denen eine Normale mit Dot >= 0,999 liegen kann
-            var gross = MathF.Max(MathF.Abs(nd.X), MathF.Max(MathF.Abs(nd.Y), MathF.Abs(nd.Z))) - 0.1f;
-            Span<bool> sehen = [nd.X >= gross, -nd.X >= gross, nd.Y >= gross, -nd.Y >= gross, nd.Z >= gross, -nd.Z >= gross];
-            for (var k = 0; k < 3; k++)
-            {
-                var (ia, ib) = ((int)ix[(d * 3) + k], (int)ix[(d * 3) + ((k + 1) % 3)]);
-                var (a, b) = (P(ia), P(ib));
-                var ab = b - a;
-                var lang = ab.Length();
-                if (lang < 4 * StossNah)
-                {
-                    continue;
-                }
-                var richtung = ab / lang;
-                var (z0, z1) = (Z(Vector3.Min(a, b) - new Vector3(StossNah)), Z(Vector3.Max(a, b) + new Vector3(StossNah)));
-                zellen.Clear();
-                // Schlauch nur, wenn er weniger Zellen ansieht als der Kasten (je Probe bis 8 Zellen, Proben alle zelle/2)
-                if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) <= SchlauchAb + (16 * (long)MathF.Ceiling(lang / (zelle / 2f))))
-                {
-                    for (var x = z0.Item1; x <= z1.Item1; x++)
-                    {
-                        for (var y = z0.Item2; y <= z1.Item2; y++)
-                        {
-                            for (var z = z0.Item3; z <= z1.Item3; z++)
-                            {
-                                if (such.TryGetValue(Zahl((x, y, z)), out var g))
-                                {
-                                    zellen.Add(g.Faecher);
-                                }
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var c in SchlauchZellen(a, b, lang, zelle, StossNah, such))
-                    {
-                        zellen.Add(such[c].Faecher);
-                    }
-                }
-                List<(int I, float T)>? treffer = null;
-                HashSet<(long, long, long)>? schon = null;
-                foreach (var f in zellen)
-                {
-                    faecher.Clear();
-                    for (var m = 0; m < 6; m++)
-                    {
-                        if (sehen[m] && f[m] is { } l)
-                        {
-                            faecher.Add(l);
-                        }
-                    }
-                    if (faecher.Count == 0)
+                    if (!gut[d])
                     {
                         continue;
                     }
-                    var liste = faecher[0];
-                    if (faecher.Count > 1)
+                    var nd = n[d];
+                    var such = gitterNeu is null || geaendert!.Contains(d) ? gitter : gitterNeu;
+                    if (such.Count == 0)
                     {
-                        gemischt.Clear();
-                        foreach (var l in faecher)
-                        {
-                            gemischt.AddRange(l);
-                        }
-                        gemischt.Sort((u, v) => u.Nr.CompareTo(v.Nr));
-                        liste = gemischt;
+                        continue;
                     }
-                    foreach (ref readonly var eintrag in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(liste))
+                    // Faecher, in denen eine Normale mit Dot >= 0,999 liegen kann
+                    var gross = MathF.Max(MathF.Abs(nd.X), MathF.Max(MathF.Abs(nd.Y), MathF.Abs(nd.Z))) - 0.1f;
+                    Span<bool> sehen = [nd.X >= gross, -nd.X >= gross, nd.Y >= gross, -nd.Y >= gross, nd.Z >= gross, -nd.Z >= gross];
+                    for (var k = 0; k < 3; k++)
                     {
-                        if (Vector3.Dot(eintrag.N, nd) < 0.999f || MathF.Abs(Vector3.Dot(eintrag.P - a, nd)) > StossNah)
+                        var (ia, ib) = ((int)ix[(d * 3) + k], (int)ix[(d * 3) + ((k + 1) % 3)]);
+                        var (a, b) = (P(ia), P(ib));
+                        var ab = b - a;
+                        var lang = ab.Length();
+                        if (lang < 4 * StossNah)
                         {
                             continue;
                         }
-                        var (i, p) = (eintrag.I, eintrag.P);
-                        var t = Vector3.Dot(p - a, richtung);
-                        if (t <= 2 * StossNah || t >= lang - (2 * StossNah) || (a + (richtung * t) - p).Length() > StossNah || !(schon ??= []).Add(R(p)))
+                        var richtung = ab / lang;
+                        var (z0, z1) = (Z(Vector3.Min(a, b) - new Vector3(StossNah)), Z(Vector3.Max(a, b) + new Vector3(StossNah)));
+                        zellen.Clear();
+                        // Schlauch nur, wenn er weniger Zellen ansieht als der Kasten (je Probe bis 8 Zellen, Proben alle zelle/2)
+                        if ((long)(z1.Item1 - z0.Item1 + 1) * (z1.Item2 - z0.Item2 + 1) * (z1.Item3 - z0.Item3 + 1) <= SchlauchAb + (16 * (long)MathF.Ceiling(lang / (zelle / 2f))))
                         {
-                            continue;
+                            for (var x = z0.Item1; x <= z1.Item1; x++)
+                            {
+                                for (var y = z0.Item2; y <= z1.Item2; y++)
+                                {
+                                    for (var z = z0.Item3; z <= z1.Item3; z++)
+                                    {
+                                        if (such.TryGetValue(Zahl((x, y, z)), out var g))
+                                        {
+                                            zellen.Add(g.Faecher);
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        (treffer ??= []).Add((i, t));
+                        else
+                        {
+                            foreach (var c in SchlauchZellen(a, b, lang, zelle, StossNah, such))
+                            {
+                                zellen.Add(such[c].Faecher);
+                            }
+                        }
+                        List<(int I, float T)>? treffer = null;
+                        HashSet<(long, long, long)>? schon = null;
+                        foreach (var f in zellen)
+                        {
+                            faecher.Clear();
+                            for (var m = 0; m < 6; m++)
+                            {
+                                if (sehen[m] && f[m] is { } l)
+                                {
+                                    faecher.Add(l);
+                                }
+                            }
+                            if (faecher.Count == 0)
+                            {
+                                continue;
+                            }
+                            var liste = faecher[0];
+                            if (faecher.Count > 1)
+                            {
+                                gemischt.Clear();
+                                foreach (var l in faecher)
+                                {
+                                    gemischt.AddRange(l);
+                                }
+                                gemischt.Sort((u, v) => u.Nr.CompareTo(v.Nr));
+                                liste = gemischt;
+                            }
+                            foreach (ref readonly var eintrag in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(liste))
+                            {
+                                if (Vector3.Dot(eintrag.N, nd) < 0.999f || MathF.Abs(Vector3.Dot(eintrag.P - a, nd)) > StossNah)
+                                {
+                                    continue;
+                                }
+                                var (i, p) = (eintrag.I, eintrag.P);
+                                var t = Vector3.Dot(p - a, richtung);
+                                if (t <= 2 * StossNah || t >= lang - (2 * StossNah) || (a + (richtung * t) - p).Length() > StossNah || !(schon ??= []).Add(R(p)))
+                                {
+                                    continue;
+                                }
+                                (treffer ??= []).Add((i, t));
+                            }
+                        }
+                    if (treffer is not null)
+                    {
+                        stueck.Add((d, k, treffer.OrderBy(x => x.T).Select(x => x.I).ToList()));
                     }
-                }
-                if (treffer is not null)
-                {
-                    aus.Add((d, k, treffer.OrderBy(x => x.T).Select(x => x.I).ToList()));
                 }
             }
+            ergebnis[s] = stueck;
+        });
+        foreach (var stueck in ergebnis)
+        {
+            aus.AddRange(stueck);
         }
         return aus;
     }
