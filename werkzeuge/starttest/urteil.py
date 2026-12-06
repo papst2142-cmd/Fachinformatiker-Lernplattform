@@ -765,12 +765,61 @@ PAKET_REGELN = [
     ("pruefe_tag.sh fehlt", "Tag gibt es noch nicht"),
     ("gh release create \"$TAG\" paket/entwurf/* --draft --latest=false", "Entwurf, nie latest"),
     ("pruefe_entwuerfe.sh entwurf", "hoechstens ein Paket-Entwurf"),
+    ("pruefe_entwuerfe.sh nach-hochladen", "nach dem Hochladen auf den Entwurf in der Liste warten (Sammelliste 483)"),
+    ('-f tag_name="$TAG" -f target_commitish', "Ersetzen behaelt den Tag, nie untagged (Sammelliste 483)"),
     ("release.py digest paket/entwurf assets.json", "Pruefsummen gegen den digest von GitHub"),
     ("release.py digest-text assets.json release.md", "vor dem Veroeffentlichen Pruefsummen-Tabelle"),
     ("-F draft=false -F prerelease=false -f make_latest=false", "veroeffentlicht nie als latest oder Vorab"),
     ('case "$latest_nachher" in vP*)', "latest danach kein Paket"),
     ("pruefe_tag.sh zeigt-auf", "Tag zeigt auf den Commit"),
 ]
+
+
+def entwurf_liste_selbsttest():
+    """Sammelliste 483 (Weisung B-02): pruefe_entwuerfe.sh nach-hochladen wartet, bis der frische Entwurf in der Liste
+    steht, und schreibt seine id. Echtes Skript mit einem nachgestellten gh (Liste erst ab der 3. Abfrage). Gegenproben:
+    "entwurf" (ein Blick, wie bis A 1.52.0) liefert dort eine leere id; steht der Entwurf nie in der Liste, ist es rot.
+    Dazu: release.yml und stadtbau_release.yml nutzen dieselben zwei Regeln wie paket_release.yml."""
+    import shutil
+    import subprocess
+    import tempfile
+    bash = shutil.which("bash")
+    if not bash:
+        print("FEHLER: Selbsttest Entwurf-Liste (483): bash fehlt")
+        return 1
+    skript = os.path.abspath(os.path.join("werkzeuge", "release", "pruefe_entwuerfe.sh"))
+    rot = 0
+    entwurf = '[[{"id": 77, "tag_name": "vPlernen_ae.7", "draft": true, "target_commitish": "abc"}]]'
+    for name, art, ab, soll_rc, soll_id in [("spaet in der Liste", "nach-hochladen", 3, 0, "77"),
+                                            ("Gegenprobe ein Blick (alt)", "entwurf", 3, 0, ""),
+                                            ("Gegenprobe nie in der Liste", "nach-hochladen", 99, 1, None)]:
+        with tempfile.TemporaryDirectory() as ordner:
+            with open(os.path.join(ordner, "gh"), "w", encoding="utf-8", newline="\n") as f:
+                f.write('#!/usr/bin/env bash\nn=$(cat "%s/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "%s/n"\n'
+                        'if [ "$n" -ge %d ]; then echo \'%s\'; else echo \'[[]]\'; fi\n'
+                        % (ordner.replace("\\", "/"), ordner.replace("\\", "/"), ab, entwurf))
+            os.chmod(os.path.join(ordner, "gh"), 0o755)
+            umgebung = dict(os.environ, PATH=ordner + os.pathsep + os.environ.get("PATH", ""), GITHUB_REPOSITORY="o/r",
+                            PRUEFE_ENTWUERFE_WARTEN="0", PRUEFE_ENTWUERFE_VERSUCHE="4")
+            erg = subprocess.run([bash, skript, art, "vPlernen_ae.7", "abc"], cwd=ordner, env=umgebung,
+                                 capture_output=True, text=True)
+            pfad = os.path.join(ordner, "entwurf_id.txt")
+            ist_id = open(pfad, encoding="utf-8").read() if os.path.exists(pfad) else None
+            if erg.returncode != soll_rc or (soll_id is not None and ist_id != soll_id):
+                print(erg.stdout + erg.stderr)
+                print("FEHLER: Selbsttest Entwurf-Liste (483) Fall '%s': Rueckgabe %d, id %r (soll %d, %r)"
+                      % (name, erg.returncode, ist_id, soll_rc, soll_id))
+                rot = 1
+    for pfad in (".github/workflows/release.yml", ".github/workflows/stadtbau_release.yml", PAKET_RELEASE):
+        with open(pfad, encoding="utf-8") as f:
+            text = f.read()
+        for noetig in ("pruefe_entwuerfe.sh nach-hochladen", '-f tag_name="$TAG" -f target_commitish'):
+            if noetig not in text:
+                print("FEHLER: Selbsttest Entwurf-Liste (483): %s fehlt in %s" % (noetig, pfad))
+                rot = 1
+    if not rot:
+        print("Selbsttest Entwurf-Liste (483): 3 Faelle (2 Gegenproben), drei Release-Workflows, gruen")
+    return rot
 
 
 def paket_release_regeln(text=None, pfad=PAKET_RELEASE):
@@ -985,6 +1034,7 @@ def selbsttest():
     rot |= hilfsjob_zaehlt_nicht(".github/workflows/stadtbau_release.yml")
     rot |= hilfsjob_gegenprobe()
     rot |= urteil_github.selbsttest()
+    rot |= entwurf_liste_selbsttest()  # Sammelliste 483 (Weisung B-02)
     # Weisung P12-574: Mac-Job ohne Rechner nach 11 Minuten abbrechen (Warte-Befehl von CC, werkzeuge/ci/mac_wartezeit.py)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
     import mac_wartezeit  # noqa: E402
