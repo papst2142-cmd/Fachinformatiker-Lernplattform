@@ -768,7 +768,6 @@ public sealed partial class SpielSeite : Grid
         // Autos, Figur, Innenraeume) neben den Schritten der Tafel laeuft und nicht erst nach ihnen beginnt (S24: 240 ms spaeter).
         // Bis zum Ende des Vorladens zeichnet die Flaeche nur den Himmel wie bisher; EinsetzenAnfang setzt dasselbe Spiel nicht
         // noch einmal (sonst begaenne alles neu: Kamera, Nachladen)
-        _flaecheFrueh = sitzung.Spiel;
         Flaeche.Spiel = sitzung.Spiel;
         // Welle A 1.41.0 (Weisung P12-548 Punkt 2): der Block nach dem Laden laeuft in Schritten; zwischen zwei Schritten darf
         // der Oberflaechen-Faden zeichnen (vorher ein Stueck von 95 ms am PC, am Tablet mehrere Sekunden ohne Bild). Die Tafel
@@ -863,9 +862,6 @@ public sealed partial class SpielSeite : Grid
         return sitzung.Spiel;
     }
 
-    /// <summary>Patch A 1.42.0: das Spiel, das die Flaeche schon vor dem Einsetzen bekam (einmal, beim Betreten).</summary>
-    private StadtSpiel? _flaecheFrueh;
-
     /// <summary>Die Spielansichten ueber der Stadt (null ohne Spielstand, nur Probe).</summary>
     public Tafel.SpielTafel? Tafel { get; private set; }
 
@@ -950,11 +946,13 @@ public sealed partial class SpielSeite : Grid
             alt.FreiHalt();
         }
         Spiel = spiel;
-        if (!ReferenceEquals(_flaecheFrueh, spiel) || !ReferenceEquals(Flaeche.Spiel, spiel))
+        // A 1.52.0 (Ursache Kaufhaus Sortiment): dasselbe Spiel wird der Flaeche nie noch einmal gesetzt, auch ausserhalb von
+        // SitzungLadenAsync (TafelZeigen nach Geschaeft/Kaufhaus). Sonst begann alles neu (Kamera, Nachladen) und die Flaeche lud im
+        // naechsten Bild die Stadt mit allen noetigen Kacheln samt Hausnetzen neu (seit dem sauberen Fassadenbau ueber 1 s ohne Bild)
+        if (!ReferenceEquals(Flaeche.Spiel, spiel))
         {
             Flaeche.Spiel = spiel;
         }
-        _flaecheFrueh = null;
         if (TuerenSelbstFuerTests)
         {
             spiel.TuerenOeffnenSelbst = true;
