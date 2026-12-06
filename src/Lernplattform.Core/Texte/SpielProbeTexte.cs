@@ -260,7 +260,11 @@ public static class SpielProbeTexte
 
     public const string BlickfeldGrad = "{0}°";
 
-    public const string BlickfeldSatz = "Wie weit du in der Ich-Sicht zur Seite siehst, von 60 bis 110 Grad (Vorgabe 90). Größer wirkt weiter und Räume geräumiger, kleiner wirkt näher. Die normale Kamera bleibt gleich.";
+    /// <summary>
+    /// Sammelliste 449 (Weisung B-01): die Vorgabe im Satz ist die echte Vorgabe <c>Kamera.IchBlickfeldVorgabe</c> (seit A 1.2.0 75,
+    /// vorher stand hier noch 90); Test <c>BlickfeldSatz449Tests</c> haelt Satz und Kamera gleich.
+    /// </summary>
+    public const string BlickfeldSatz = "Wie weit du in der Ich-Sicht zur Seite siehst, von 60 bis 110 Grad (Vorgabe 75). Größer wirkt weiter und Räume geräumiger, kleiner wirkt näher. Die normale Kamera bleibt gleich.";
 
     // ---- Welle A 1.6.0 (Sammelliste 444, Weisungen P12-359/P12-360): Handlung statt Dreieck-Menue ----
 
