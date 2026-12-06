@@ -775,6 +775,28 @@ PAKET_REGELN = [
 ]
 
 
+# nur die Werkzeug-Linie S: die Artefakte der Lernplattform tragen ihre Version mit Absicht (Versionssprung zieht ci.yml mit)
+ARTEFAKT_MIT_VERSION = re.compile(r"^\s*name:\s*\S*-S-\d+\.\d+\.\d+\s*$", re.M)
+
+
+def artefaktnamen_ohne_version(text=None, pfad=".github/workflows/ci.yml"):
+    """Sammelliste 224 (Weisung B-02): kein Werkzeug-Artefaktname mit fester Version in ci.yml (vorher stadtbau-android-S-0.4.0, jede
+    Werkzeug-Version haette sonst ci.yml und einen vollen Lauf gebraucht). Gegenprobe: der alte Name faellt durch."""
+    if text is None:
+        with open(pfad, encoding="utf-8") as f:
+            text = f.read()
+    rot = 0
+    for treffer in ARTEFAKT_MIT_VERSION.findall(text):
+        print("FEHLER: Selbsttest Artefaktnamen (224): feste Version im Namen: " + treffer.strip())
+        rot = 1
+    if not ARTEFAKT_MIT_VERSION.search("      - uses: actions/upload-artifact@v7\n        with:\n          name: stadtbau-android-S-0.4.0\n"):
+        print("FEHLER: Selbsttest Artefaktnamen (224): Gegenprobe alter Name nicht erkannt")
+        rot = 1
+    if not rot:
+        print("Selbsttest Artefaktnamen (224): ohne feste Version in %s, Gegenprobe rot" % os.path.basename(pfad))
+    return rot
+
+
 def entwurf_liste_selbsttest():
     """Sammelliste 483 (Weisung B-02): pruefe_entwuerfe.sh nach-hochladen wartet, bis der frische Entwurf in der Liste
     steht, und schreibt seine id. Echtes Skript mit einem nachgestellten gh (Liste erst ab der 3. Abfrage). Gegenproben:
@@ -1035,6 +1057,7 @@ def selbsttest():
     rot |= hilfsjob_gegenprobe()
     rot |= urteil_github.selbsttest()
     rot |= entwurf_liste_selbsttest()  # Sammelliste 483 (Weisung B-02)
+    rot |= artefaktnamen_ohne_version()  # Sammelliste 224 (Weisung B-02)
     # Weisung P12-574: Mac-Job ohne Rechner nach 11 Minuten abbrechen (Warte-Befehl von CC, werkzeuge/ci/mac_wartezeit.py)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
     import mac_wartezeit  # noqa: E402
