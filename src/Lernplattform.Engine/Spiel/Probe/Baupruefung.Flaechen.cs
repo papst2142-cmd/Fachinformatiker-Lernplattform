@@ -325,9 +325,9 @@ public static partial class Baupruefung
             _ = JeKante();
             _ = RaenderGruppen();
         }
-        foreach (var g in teile.GroupBy(t => t.Gruppe))
+        foreach (var g in Gruppen(teile))
         {
-            var flaeche = g.ToList();
+            var flaeche = new List<Teil>(g.Teile);
             if ((SucheAltFuerTests && RaenderGruppen().Contains(g.Key)) || !flaeche.All(t => t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)) || !Schmal(flaeche)
                 || (!jedeHoehe && flaeche.Max(t => t.Mitte.Y) - boden > SockelBis)
                 // P12-684: Leisten nur bis zur Schneegrenze der Haeuser (darueber liegt im Winter Schnee; sonst haengt die Zahl der

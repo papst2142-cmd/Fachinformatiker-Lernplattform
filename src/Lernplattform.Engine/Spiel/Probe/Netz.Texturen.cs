@@ -353,21 +353,23 @@ public sealed partial class Netz
     {
         var n = AnzahlEcken;
         var dn = _indizes.Count / 3;
+        // A 1.52.0 (Hausbau schneller): Hilfsfelder aus dem gemeinsamen Vorrat (gleiche Rechnung, geleert wie neu)
+        using var leihe = new Leihe();
         Vector3 P(int e) => new(_ecken[e * Zahlen], _ecken[(e * Zahlen) + 1], _ecken[(e * Zahlen) + 2]);
         Vector3 N(int e) => new(_ecken[(e * Zahlen) + 3], _ecken[(e * Zahlen) + 4], _ecken[(e * Zahlen) + 5]);
-        var marke = new int[n];
-        var basis = new Vector3[n];
+        var marke = leihe.Neu<int>(n);
+        var basis = leihe.Neu<Vector3>(n);
         for (var e = 0; e < n; e++)
         {
             var (sch, f) = Texturen.Lesen(new Vector3(_ecken[(e * Zahlen) + 6], _ecken[(e * Zahlen) + 7], _ecken[(e * Zahlen) + 8]));
             marke[e] = sch;
             basis[e] = f;
         }
-        var wahl = new int[dn];
+        var wahl = leihe.Neu<int>(dn);
         // Farbe je Dreiecksecke (P12-673 Fund 8): eine Aenderung faerbt nur das Dreieck, nie eine geteilte Ecke des Nachbarn
-        var fe = new Vector3[dn * 3];
+        var fe = leihe.Neu<Vector3>(dn * 3);
         for (var i = 0; i < dn * 3; i++) { fe[i] = basis[_indizes[i]]; }
-        var offen = new bool[dn];
+        var offen = leihe.Neu<bool>(dn);
         for (var d = 0; d < dn; d++)
         {
             int e0 = (int)_indizes[d * 3], e1 = (int)_indizes[(d * 3) + 1], e2 = (int)_indizes[(d * 3) + 2];
@@ -398,7 +400,11 @@ public sealed partial class Netz
             }
         }
         // Flaechen: Dreiecke mit gemeinsamer Ecke, gleicher Normale und fast gleicher Farbe
-        var eltern = Enumerable.Range(0, dn).ToArray();
+        var eltern = leihe.Neu<int>(dn);
+        for (var i = 0; i < dn; i++)
+        {
+            eltern[i] = i;
+        }
         int Wurzel(int x) { while (eltern[x] != x) { eltern[x] = eltern[eltern[x]]; x = eltern[x]; } return x; }
         // Ecken nach Lage (die Flaechen haben eigene Ecken je Dreieck): gleiche Stelle auf 1 mm = gemeinsame Ecke
         var jeEcke = new Dictionary<(int, int, int), List<int>>();
@@ -755,7 +761,11 @@ public sealed partial class Netz
             }
         }
         // P12-673 Fund 12: kleine Teile fuer sich (Tuergriff, Knauf: alle Ecken in einem Kasten unter 0,1) tragen nie Wandtextur
-        var teilEltern = Enumerable.Range(0, dn).ToArray();
+        var teilEltern = leihe.Neu<int>(dn);
+        for (var i = 0; i < dn; i++)
+        {
+            teilEltern[i] = i;
+        }
         int TW(int x) { while (teilEltern[x] != x) { teilEltern[x] = teilEltern[teilEltern[x]]; x = teilEltern[x]; } return x; }
         foreach (var l in jeEcke.Values)
         {
@@ -790,7 +800,7 @@ public sealed partial class Netz
         // A 1.52.0 (P12-682 N2): die Teile eines an T-Stoessen geteilten Dreiecks (StossGanz) sind EIN Dreieck des Modells: eine Wahl
         // (die des ersten Teils, das den Platz des ganzen Dreiecks behaelt) und gemeinsame Ecken ohne Kopie. Sonst entschieden die Regeln
         // je Teil verschieden, und die Zahl der Ecken hing an der Jahreszeit (Winter: Schnee ohne Marke, Kaufhaus-Vordach)
-        var stossErster = new int[dn];
+        var stossErster = leihe.Neu<int>(dn);
         for (var d = 0; d < dn; d++)
         {
             stossErster[d] = -1;
@@ -821,13 +831,13 @@ public sealed partial class Netz
             }
         }
         // Ecken: erste Wahl (Marke und Farbe) behaelt die Ecke, jede andere bekommt eine Kopie (Teile desselben Dreiecks teilen sie)
-        var besitzer = new int[n];
-        var besitz = new (int, int, int, int)?[n];
+        var besitzer = leihe.Neu<int>(n);
+        var besitz = leihe.Neu<(int, int, int, int)?>(n);
         var kopien = new Dictionary<(int, (int, int, int, int)), int>();
         (int, int, int, int) Schluessel(int s, Vector3 f) => (s, (int)MathF.Round(f.X * 1000), (int)MathF.Round(f.Y * 1000), (int)MathF.Round(f.Z * 1000));
         // A 1.52.0: das Leuchten nachts bleibt, wie Nachtlicht.GlasMarkieren es je Scheibe entschieden hat (eine Farbe vom Nachbarn
         // bringt nie dessen Leuchten mit; Zuhause-Tuer: schmaler Glasstreifen)
-        var leuchtete = new bool[n];
+        var leuchtete = leihe.Neu<bool>(n);
         for (var e = 0; e < n; e++)
         {
             leuchtete[e] = _ecken[(e * Zahlen) + 6] >= Nachtlicht.Marke - 0.5f;

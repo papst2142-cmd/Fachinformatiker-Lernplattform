@@ -67,6 +67,27 @@ public static partial class Baupruefung
         public Dictionary<((long, long, long), (long, long, long)), List<Teil>>? JeKante;
         public List<(List<Teil> Rand, List<Teil> Seiten)>? Raender;
         public readonly Dictionary<(bool, bool), List<(List<Teil> Flaeche, Teil Vorn)>> Stufen = [];
+        public List<(int Key, List<Teil> Teile)>? Gruppen;
+        public Dictionary<int, float>? GruppenFlaeche;
+    }
+
+    /// <summary>
+    /// Die Teile je Flaeche (Gruppe) in der Reihenfolge von GroupBy (erstes Auftreten, Teile in Listenreihenfolge); mit Vorrat einmal
+    /// je Liste. Die inneren Listen nie aendern (Aufrufer kopieren sie, wo sie sie weitergeben).
+    /// </summary>
+    private static List<(int Key, List<Teil> Teile)> Gruppen(List<Teil> teile)
+    {
+        var vorrat = VorratFuer(teile);
+        return vorrat?.Gruppen ?? (vorrat is null ? Rechnen() : vorrat.Gruppen = Rechnen());
+        List<(int, List<Teil>)> Rechnen() => [.. teile.GroupBy(t => t.Gruppe).Select(g => (g.Key, g.ToList()))];
+    }
+
+    /// <summary>Flaeche je Gruppe (Summe in Listenreihenfolge wie GroupBy/Sum); mit Vorrat einmal je Liste.</summary>
+    private static Dictionary<int, float> GruppenFlaecheJe(List<Teil> teile)
+    {
+        var vorrat = VorratFuer(teile);
+        return vorrat?.GruppenFlaeche ?? (vorrat is null ? Rechnen() : vorrat.GruppenFlaeche = Rechnen());
+        Dictionary<int, float> Rechnen() => Gruppen(teile).ToDictionary(g => g.Key, g => g.Teile.Sum(t => t.Flaeche));
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<Teil>, TeileVorrat> TeileVorraete = [];
@@ -131,7 +152,7 @@ public static partial class Baupruefung
         // A 1.52.0 (Hausbau schneller): Kanten erst bauen, wenn ein Rand sie braucht (die meisten Haeuser haben keinen)
         Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
         Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
-        var gruppen = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.ToList());
+        var gruppen = Gruppen(teile).ToDictionary(g => g.Key, g => new List<Teil>(g.Teile));
         var platten = PlattenOben.TryGetValue(netz, out var po) ? po : null;
         foreach (var (gnr, rand) in gruppen)
         {

@@ -340,13 +340,41 @@ public static partial class Baupruefung
         {
             return [];
         }
+        var dn = Math.Min(ur.Length, netz.Indizes.Count / 3);
+        var baeume = Baeume.TryGetValue(netz, out var bl) ? bl : null;
+        // A 1.52.0 (Hausbau schneller): die Hilfsfelder kommen aus dem gemeinsamen Vorrat (ArrayPool) statt jedes Mal neu (grosse Felder
+        // liegen sonst im Large Object Heap und loesen mitten im Bau volle Speicherbereinigungen aus); gleiche Rechnung
+        var pool = System.Buffers.ArrayPool<Vector3>.Shared;
+        var baum = System.Buffers.ArrayPool<bool>.Shared.Rent(dn);
+        var ok = System.Buffers.ArrayPool<bool>.Shared.Rent(dn);
+        var schicht = System.Buffers.ArrayPool<int>.Shared.Rent(dn);
+        var n = pool.Rent(dn);
+        var farbe = pool.Rent(dn);
+        var urF = pool.Rent(dn);
+        try
+        {
+            Array.Clear(baum, 0, dn);
+            Array.Clear(ok, 0, dn);
+            return TeileRechnen(netz, ur, dn, baeume, baum, ok, schicht, n, farbe, urF);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<bool>.Shared.Return(baum);
+            System.Buffers.ArrayPool<bool>.Shared.Return(ok);
+            System.Buffers.ArrayPool<int>.Shared.Return(schicht);
+            pool.Return(n);
+            pool.Return(farbe);
+            pool.Return(urF);
+        }
+    }
+
+    private static List<Teil> TeileRechnen(Netz netz, Vector3[] ur, int dn, List<(int Von, int Bis)>? baeume, bool[] baum, bool[] ok, int[] schicht,
+        Vector3[] n, Vector3[] farbe, Vector3[] urF)
+    {
         var e = netz.Ecken;
         var ix = netz.Indizes;
-        var dn = Math.Min(ur.Length, ix.Count / 3);
-        var baeume = Baeume.TryGetValue(netz, out var bl) ? bl : null;
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
         // A 1.52.0 (Hausbau schneller): Baum je Dreieck einmal aus den Bereichen (statt je Dreieck alle Bereiche durchsuchen)
-        var baum = new bool[dn];
         foreach (var (von, bis) in baeume ?? [])
         {
             for (var d = Math.Max(0, (von + 2) / 3); d < dn && d * 3 < bis; d++)
@@ -354,11 +382,6 @@ public static partial class Baupruefung
                 baum[d] = true;
             }
         }
-        var n = new Vector3[dn];
-        var schicht = new int[dn];
-        var farbe = new Vector3[dn];
-        var urF = new Vector3[dn];
-        var ok = new bool[dn];
         for (var d = 0; d < dn; d++)
         {
             var k = Vector3.Cross(P(d, 1) - P(d, 0), P(d, 2) - P(d, 0));
@@ -409,7 +432,7 @@ public static partial class Baupruefung
         float[]? lage = null;
         if (vorrat is not null)
         {
-            lage = new float[dn * 9];
+            lage = vorrat.Puffer.Length == dn * 9 ? vorrat.Puffer : new float[dn * 9];
             for (var d = 0; d < dn; d++)
             {
                 for (var j = 0; j < 3; j++)
@@ -421,12 +444,16 @@ public static partial class Baupruefung
             // bitgleich (auch -0 und NaN unterschieden)
             if (vorrat.Gruppe is { } g && System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(vorrat.Lage.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(lage.AsSpan()))
                 && System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(vorrat.Ur.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(ur.AsSpan(0, dn)))
-                && vorrat.Ok.AsSpan().SequenceEqual(ok))
+                && vorrat.Ok.AsSpan().SequenceEqual(ok.AsSpan(0, dn)))
             {
                 return TeileListe(g);
             }
         }
-        var eltern = Enumerable.Range(0, dn).ToArray();
+        var eltern = System.Buffers.ArrayPool<int>.Shared.Rent(dn);
+        for (var d = 0; d < dn; d++)
+        {
+            eltern[d] = d;
+        }
         int W(int a) { while (eltern[a] != a) { eltern[a] = eltern[eltern[a]]; a = eltern[a]; } return a; }
         var kanten = new Dictionary<((long, long, long), (long, long, long)), int>();
         for (var d = 0; d < dn; d++)
@@ -456,14 +483,25 @@ public static partial class Baupruefung
         {
             wurzel[d] = ok[d] ? W(d) : -1;
         }
+        System.Buffers.ArrayPool<int>.Shared.Return(eltern);
         if (vorrat is not null)
         {
-            (vorrat.Lage, vorrat.Ur, vorrat.Ok, vorrat.Gruppe) = (lage!, ur[..dn], ok, wurzel);
+            // der alte Stand wird der naechste Vergleichspuffer (kein neues grosses Feld je Aufruf)
+            (vorrat.Puffer, vorrat.Lage) = (vorrat.Lage, lage!);
+            vorrat.Ur = ur[..dn];
+            vorrat.Ok = ok[..dn];
+            vorrat.Gruppe = wurzel;
         }
         return TeileListe(wurzel);
         List<Teil> TeileListe(int[] wurzeln)
         {
-            var teile = new List<Teil>();
+            // A 1.52.0 (Hausbau schneller): Liste gleich in voller Groesse (sonst waechst sie in Stufen, jede Stufe ein neues Feld)
+            var anzahl = 0;
+            for (var d = 0; d < dn; d++)
+            {
+                anzahl += ok[d] ? 1 : 0;
+            }
+            var teile = new List<Teil>(anzahl);
             for (var d = 0; d < dn; d++)
             {
                 if (ok[d])
@@ -480,6 +518,7 @@ public static partial class Baupruefung
     private sealed class GruppenVorrat
     {
         public float[] Lage = [];
+        public float[] Puffer = [];
         public Vector3[] Ur = [];
         public bool[] Ok = [];
         public int[]? Gruppe;
@@ -561,7 +600,7 @@ public static partial class Baupruefung
         Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
         Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
         Dictionary<int, float>? gruppenFlaecheFertig = null;
-        Dictionary<int, float> GruppenFlaeche() => gruppenFlaecheFertig ??= teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.Sum(t => t.Flaeche));
+        Dictionary<int, float> GruppenFlaeche() => gruppenFlaecheFertig ??= GruppenFlaecheJe(teile);
         // l: Dachraender und ihre Innenseiten behalten in Variante b ihre eigene Farbe (Fehlerart j)
         HashSet<int>? raenderFertig = null;
         HashSet<int> RaenderGruppen() => raenderFertig ??= leisten ? Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet() : [];
@@ -571,13 +610,13 @@ public static partial class Baupruefung
             _ = GruppenFlaeche();
             _ = RaenderGruppen();
         }
-        foreach (var g in teile.GroupBy(t => t.Gruppe))
+        foreach (var g in Gruppen(teile))
         {
             if (SucheAltFuerTests && RaenderGruppen().Contains(g.Key))
             {
                 continue;
             }
-            var flaeche = g.ToList();
+            var flaeche = new List<Teil>(g.Teile);
             if (!flaeche.All(t => MathF.Abs(t.N.Y) >= 0.5f && t.Schicht < 0 && !t.Schnee) || flaeche.Sum(t => t.Flaeche) > 0.2f)
             {
                 continue;
