@@ -192,10 +192,13 @@ public sealed partial class Netz
         var rahmen = new Vector3(0.94f, 0.94f, 0.92f);
         for (var t = 0; t < n; t++)
         {
+            // A 1.52.0 (P12-682 N2): Teile eines an T-Stoessen geteilten eigenen Dreiecks haben neue Ecken hinter eckenBis; das Dreieck
+            // gehoert zum eigenen Haus, wenn eine seiner Ecken dazu gehoert (sonst blieb eine Kante des Fensterkastens mit Wandmarke, Fehlerart w)
+            var eigen = Gegenprobe.Ohne("P683W") ? -1 : Enumerable.Range(0, 3).Count(j => _indizes[(t * 3) + j] < eckenBis);
             for (var j = 0; j < 3; j++)
             {
                 var e = (int)_indizes[(t * 3) + j];
-                if (e >= eckenBis)
+                if (e >= eckenBis && eigen <= 0)
                 {
                     continue;
                 }
@@ -203,6 +206,12 @@ public sealed partial class Netz
                 if (g.X >= 3.5f)
                 {
                     g -= new Vector3(Nachtlicht.Marke);
+                }
+                // A 1.52.0, P12-676 B10: mit v6 tragen die Kanten der Fensterkaesten eine Wandmarke; ohne Marke vergleichen
+                // (Rahmenfarbe ohne Textur wie A 1.51.0, Lokschuppen-Tor)
+                if (!Gegenprobe.Ohne("w") && g.X < 1.5f && g.Y >= 15.5f)
+                {
+                    g = Texturen.Lesen(g).Farbe;
                 }
                 if (g.X < 1.5f && (Vector3.Distance(g, licht) < 0.03f || Vector3.Distance(g, dunkel) < 0.03f || Vector3.Distance(g, tuerkis) < 0.03f))
                 {

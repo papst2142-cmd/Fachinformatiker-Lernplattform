@@ -156,6 +156,8 @@ public static partial class StadtbauPruefung
         var haltNebenher = !nebeneinander ? null : Nebenher.Starten(() => HaltRegeln(szene, fassung, haltFunde));
         Fusswege(stadt, szene, funde);
         Tueren(stadt, stand, szene, funde);
+        // A 1.52.0 (Weisungen P12-677, P12-682): Bauprüfung jedes Hauses (Spiel und Werkzeug dieselbe Funktion); Modellfehler gelb mit Text
+        funde.AddRange(szene.Baupruefen().Select(f => new StadtbauFund($"Bauprüfung {f.Art}, „{f.Haus}“: {f.Text}", f.Tipp, !f.Modell, f.Ort.X, f.Ort.Z)));
         // Laternen wie der Test des Spiels mit einem neuen Spielstand (LaternenJeJahresUndFestzeit)
         StadtSzene? neu = null;
         try

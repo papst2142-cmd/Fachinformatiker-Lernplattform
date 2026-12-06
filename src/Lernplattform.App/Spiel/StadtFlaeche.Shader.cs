@@ -364,6 +364,14 @@ public sealed partial class StadtFlaeche
                     if (dach && jz == 3) { uv = vWelt.xz; oben = true; }
                     highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
                     vec3 tex = texture(uTexFarbe, st).rgb;
+                    // A 1.52.0 (Fassaden v6, P12-662 "tint"): Wandtexturen (Schichten 0 bis 8) zeigen die Farbe der Ecke, die Textur
+                    // gibt nur die Struktur (Bild geteilt durch seine mittlere Farbe; Schicht 0 = Rauputz Plaster003)
+                    if (mat <= 8) {
+                        const vec3 cMittel[9] = vec3[9](vec3(0.843, 0.830, 0.817), vec3(0.691, 0.659, 0.615), vec3(0.842, 0.826, 0.814),
+                            vec3(0.558, 0.403, 0.316), vec3(0.416, 0.327, 0.295), vec3(0.865, 0.842, 0.827), vec3(0.553, 0.522, 0.439),
+                            vec3(0.723, 0.723, 0.723), vec3(0.391, 0.378, 0.360));
+                        tex = clamp(roh * tex / cMittel[mat], 0.0, 1.0);
+                    }
                     float misch = 0.0;
                     highp vec3 st2 = st;
                     if (matAussen >= 0 && matAussen < uSchichten) {

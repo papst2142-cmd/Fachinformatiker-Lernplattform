@@ -75,6 +75,12 @@ public sealed partial class Netz
     public Func<Vector3, float, float, Vector3>? Faerbung { get; set; }
 
     /// <summary>
+    /// A 1.52.0: Kleingruen (Steine, Kuebel, Bueschel) traegt Schnee wie in A 1.51.0, ohne die Schnee-Splitter der Haeuser
+    /// (<see cref="Schneeflaechen"/>: kleine Schraegen und schmale Kanten ohne Schnee, gedacht fuer Fensterrahmen).
+    /// </summary>
+    public bool OhneSchneeSplitter { get; init; }
+
+    /// <summary>
     /// Welle D1 (Weisung P12-143, Teil D): Unterseiten am Boden weglassen. Ist ein Wert gesetzt, kommt ein Dreieck eines
     /// CC0-Modells nicht ins Netz, wenn es nach unten zeigt (Normale nach unten steiler als <see cref="UnterseiteNeigung"/>)
     /// und alle drei Ecken hoechstens auf dieser Hoehe liegen. Die Kamera ist nie so tief (kleinster Abstand 2, flachste
@@ -235,12 +241,29 @@ public sealed partial class Netz
                 UnterseitenWeg++;
                 continue;
             }
+            if (Gegenprobe.Ohne("SPLITTER"))
+            {
+                var lg = MathF.Max(Vector3.Distance(a, b), MathF.Max(Vector3.Distance(b, c), Vector3.Distance(a, c)));
+                if (lg > 0.1f && MathF.Sqrt(laengeQuadrat) / lg < 0.01f) { continue; }
+            }
             var grund = modell.Farbe(d);
             float oben = 0, hoehe = 0;
             if (faerbung is not null)
             {
-                oben = MathF.Abs(kreuz.Y) / MathF.Sqrt(laengeQuadrat);
+                // A 1.52.0 (P12-673 Fund 4): mit Vorzeichen (nach unten negativ); die Faerbung nimmt den Betrag, nur Pflanzen am Haus
+                // im Winter das Vorzeichen (Unterseiten eines Busches tragen keinen Schnee)
+                oben = kreuz.Y / MathF.Sqrt(laengeQuadrat);
                 hoehe = (a.Y + b.Y + c.Y) / 3;
+                // Entwurf P12-673 Fund 5: schmale Kanten (unter 4 cm breit, laenger als 10 cm) und kleine Schraegen (Fase am Fensterrahmen, alle
+                // Kanten unter 12 cm) tragen keinen Schnee
+                // Entwurf P12-676 A6/A7: je ganzer Flaeche (nie Teilstreifen), Pflanzen nie
+                var lang = MathF.Max(Vector3.Distance(a, b), MathF.Max(Vector3.Distance(b, c), Vector3.Distance(a, c)));
+                if (!OhneSchneeSplitter && !Gegenprobe.Ohne("P673S") && (Gegenprobe.Ohne("P676ALT")
+                    ? (lang > 0.1f && MathF.Sqrt(laengeQuadrat) * (hochachse ? hochQuadrat : 1f) / lang < 0.04f) || (lang < 0.12f && oben < 0.99f)
+                    : Schneeflaechen.Splitter(modell, d, new Vector3(lage.M11, lage.M12, lage.M13).Length(), oben)))
+                {
+                    oben = MathF.Min(oben, 0f);
+                }
             }
             Vector3 Farbe(Vector3 f) => faerbung is null ? f : faerbung(d, f, oben, hoehe);
             dreiecksfarben?.Add(Farbe(grund));
@@ -252,11 +275,13 @@ public sealed partial class Netz
             }
             if (modell.EckFarben is null)
             {
-                Dreieck(a, b, c, Farbe(grund));
+                var g = Farbe(grund);
+                Dreieck(a, b, c, g, g, g, grund, grund, grund);
             }
             else
             {
-                Dreieck(a, b, c, Farbe(modell.EckFarbe(d, 0)), Farbe(modell.EckFarbe(d, 1)), Farbe(modell.EckFarbe(d, 2)));
+                var (g0, g1, g2) = (modell.EckFarbe(d, 0), modell.EckFarbe(d, 1), modell.EckFarbe(d, 2));
+                Dreieck(a, b, c, Farbe(g0), Farbe(g1), Farbe(g2), g0, g1, g2);
             }
         }
     }
@@ -340,9 +365,9 @@ public sealed partial class Netz
         {
             // gegen den Uhrzeigersinn in (x, z) zeigt das Kreuzprodukt nach unten: b und c tauschen (Normale nach oben)
             var basis = (uint)AnzahlEcken;
-            Ecke(new Vector3(p[ia].X, f.Hoehe, p[ia].Y), Vector3.UnitY, farbe);
-            Ecke(new Vector3(p[ic].X, f.Hoehe, p[ic].Y), Vector3.UnitY, farbe);
-            Ecke(new Vector3(p[ib].X, f.Hoehe, p[ib].Y), Vector3.UnitY, farbe);
+            Ecke(new Vector3(p[ia].X, f.Hoehe, p[ia].Y), Vector3.UnitY, farbe, f.Farbe);
+            Ecke(new Vector3(p[ic].X, f.Hoehe, p[ic].Y), Vector3.UnitY, farbe, f.Farbe);
+            Ecke(new Vector3(p[ib].X, f.Hoehe, p[ib].Y), Vector3.UnitY, farbe, f.Farbe);
             _indizes.AddRange((ReadOnlySpan<uint>)[basis, basis + 1, basis + 2]);
         }
     }
@@ -357,7 +382,7 @@ public sealed partial class Netz
         for (var i = 0; i < punkte.Count; i++)
         {
             var n = normalen[i];
-            Ecke(punkte[i], n, Faerbung is { } f ? f(farbe, MathF.Abs(n.Y), punkte[i].Y) : farbe);
+            Ecke(punkte[i], n, Faerbung is { } f ? f(farbe, n.Y, punkte[i].Y) : farbe, farbe);
         }
         foreach (var i in indizes)
         {
@@ -378,14 +403,15 @@ public sealed partial class Netz
             }
         }
         var n = normale ?? Vector3.Normalize(kreuz);
+        var sommer = farbe;
         if (Faerbung is { } f)
         {
-            farbe = f(farbe, MathF.Abs(n.Y), (a.Y + b.Y + c.Y + d.Y) / 4);
+            farbe = f(farbe, n.Y, (a.Y + b.Y + c.Y + d.Y) / 4);
         }
         var basis = (uint)AnzahlEcken;
         foreach (var p in (Vector3[])[a, b, c, d])
         {
-            Ecke(p, n, farbe);
+            Ecke(p, n, farbe, sommer);
         }
         _indizes.AddRange((ReadOnlySpan<uint>)[basis, basis + 1, basis + 2, basis, basis + 2, basis + 3]);
     }
@@ -440,14 +466,15 @@ public sealed partial class Netz
     private void Viereck(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 farbe)
     {
         var n = Vector3.Normalize(Vector3.Cross(b - a, c - a));
+        var sommer = farbe;
         if (Faerbung is { } f)
         {
-            farbe = f(farbe, MathF.Abs(n.Y), (a.Y + b.Y + c.Y + d.Y) / 4);
+            farbe = f(farbe, n.Y, (a.Y + b.Y + c.Y + d.Y) / 4);
         }
         var basis = (uint)AnzahlEcken;
         foreach (var p in (Vector3[])[a, b, c, d])
         {
-            Ecke(p, n, farbe);
+            Ecke(p, n, farbe, sommer);
         }
         _indizes.AddRange((ReadOnlySpan<uint>)[basis, basis + 1, basis + 2, basis, basis + 2, basis + 3]);
     }
@@ -504,7 +531,8 @@ public sealed partial class Netz
         {
             var p = Vector3.Transform(new Vector3(e[i], e[i + 1], e[i + 2]), lage);
             var n = Vector3.Normalize(Vector3.TransformNormal(new Vector3(e[i + 3], e[i + 4], e[i + 5]), lage));
-            Ecke(p, n, new Vector3(e[i + 6], e[i + 7], e[i + 8]));
+            var f = new Vector3(e[i + 6], e[i + 7], e[i + 8]);
+            Ecke(p, n, f, andere._sommer is { } so && i / Zahlen < so.Count ? so[i / Zahlen] : f);
         }
         foreach (var j in andere._indizes)
         {
@@ -515,13 +543,16 @@ public sealed partial class Netz
     private void Dreieck(Vector3 a, Vector3 b, Vector3 c, Vector3 farbe) => Dreieck(a, b, c, farbe, farbe, farbe);
 
     /// <summary>Weisung P12-50: ein Dreieck mit einer Farbe je Ecke (die Grafikkarte verlaeuft dazwischen).</summary>
-    private void Dreieck(Vector3 a, Vector3 b, Vector3 c, Vector3 fa, Vector3 fb, Vector3 fc)
+    private void Dreieck(Vector3 a, Vector3 b, Vector3 c, Vector3 fa, Vector3 fb, Vector3 fc) => Dreieck(a, b, c, fa, fb, fc, fa, fb, fc);
+
+    /// <summary>Wie oben, mit der Sommerfarbe je Ecke (<see cref="Sommerfarben"/>).</summary>
+    private void Dreieck(Vector3 a, Vector3 b, Vector3 c, Vector3 fa, Vector3 fb, Vector3 fc, Vector3 sa, Vector3 sb, Vector3 sc)
     {
         var n = Vector3.Normalize(Vector3.Cross(b - a, c - a));
         var basis = (uint)AnzahlEcken;
-        Ecke(a, n, fa);
-        Ecke(b, n, fb);
-        Ecke(c, n, fc);
+        Ecke(a, n, fa, sa);
+        Ecke(b, n, fb, sb);
+        Ecke(c, n, fc, sc);
         _indizes.AddRange((ReadOnlySpan<uint>)[basis, basis + 1, basis + 2]);
     }
 
@@ -570,7 +601,7 @@ public sealed partial class Netz
                 {
                     _randAussen.Add(AnzahlEcken);
                 }
-                Ecke(p, Vector3.UnitY, aus ? fa : fi);
+                Ecke(p, Vector3.UnitY, aus ? fa : fi, aus ? aussen : innen);
             }
             var b = (uint)AnzahlEcken - 6;
             _indizes.AddRange((ReadOnlySpan<uint>)[b, b + 1, b + 2, b + 3, b + 4, b + 5]);
@@ -591,10 +622,36 @@ public sealed partial class Netz
         _raender.Add((von, AnzahlEcken));
     }
 
-    private void Ecke(Vector3 p, Vector3 n, Vector3 farbe)
+    private void Ecke(Vector3 p, Vector3 n, Vector3 farbe) => Ecke(p, n, farbe, farbe);
+
+    private void Ecke(Vector3 p, Vector3 n, Vector3 farbe, Vector3 sommer)
     {
         _ecken.AddRange((ReadOnlySpan<float>)[p.X, p.Y, p.Z, n.X, n.Y, n.Z, farbe.X, farbe.Y, farbe.Z]);
+        _sommer?.Add(sommer);
     }
+
+    /// <summary>
+    /// A 1.52.0 (P12-682): Farbe jeder Ecke wie im Sommer (vor Schnee und Laub der Jahreszeit, mit der Nachtmarke), nur waehrend ein
+    /// Hausnetz gebaut wird (<see cref="SommerfarbenMerken"/> bis <see cref="SommerfarbenVergessen"/>). Die Modellfarbe je Dreieck der
+    /// Baupruefung (<see cref="Baupruefung.UrMerken"/>) kommt daraus: dieselben Flaechen, Kaesten und Deckungen in jeder Jahreszeit.
+    /// </summary>
+    private List<Vector3>? _sommer;
+
+    /// <summary>Ab jetzt die Sommerfarbe jeder neuen Ecke mitfuehren (nur auf einem leeren Netz).</summary>
+    public void SommerfarbenMerken()
+    {
+        if (AnzahlEcken != 0)
+        {
+            throw new InvalidOperationException("Sommerfarben nur auf einem leeren Netz");
+        }
+        _sommer = [];
+    }
+
+    /// <summary>Sommerfarben nicht mehr mitfuehren (nach <see cref="Baupruefung.UrMerken"/>).</summary>
+    public void SommerfarbenVergessen() => _sommer = null;
+
+    /// <summary>Die Sommerfarben je Ecke, null ohne <see cref="SommerfarbenMerken"/>.</summary>
+    internal IReadOnlyList<Vector3>? Sommerfarben => _sommer;
 
     /// <summary>
     /// Phase 8 W10 (Nico 3b): Marke "leuchtet nachts" auf die Farbe der Ecken von <paramref name="von"/> bis vor
@@ -606,6 +663,11 @@ public sealed partial class Netz
         for (var e = von; e < bis; e++)
         {
             var i = (e * Zahlen) + 6;
+            if (_sommer is { } so && e < so.Count)
+            {
+                // im Sommer leuchtet jede Scheibe (ohne Schnee)
+                so[e] += new Vector3(Nachtlicht.Marke);
+            }
             if (_ecken[i] >= Jahreszeitfarben.SchneeMarke - 0.5f)
             {
                 continue;   // Schnee auf dem Fensterbrett leuchtet nicht

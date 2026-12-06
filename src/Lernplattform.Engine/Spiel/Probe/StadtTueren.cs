@@ -714,7 +714,7 @@ public static partial class StadtTueren
             var lage = stuecke[t.Stueck].Lage;
             var farbe = Wandfarbe(gm, lage, t, mitte, aussen);
             var farben = (byte[])gm.Farben.Clone();
-            foreach (var d in t.Dreiecke.Concat(TuerRahmen(gm, lage, t, mitte, aussen)))
+            foreach (var d in t.Dreiecke.Concat(TuerRahmen(gm, lage, t, mitte, aussen)).Concat(TuerReste(gm, lage, t, mitte, aussen)))
             {
                 farben[d * 3] = (byte)MathF.Round(farbe.X * 255);
                 farben[(d * 3) + 1] = (byte)MathF.Round(farbe.Y * 255);
@@ -1147,7 +1147,7 @@ public static partial class StadtTueren
     /// Rahmen einer Modell-Tuer: Dreiecke (kein Glas, jede Farbe), die ganz im Kasten um die Tuer liegen (seitlich 0,1 mehr,
     /// bis 0,1 ueber die Tuer, 0,12 davor und dahinter, weil eine Seitenwand auch von der anderen Seite her erkannt wird).
     /// </summary>
-    private static IEnumerable<int> TuerRahmen(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    private static IEnumerable<int> TuerRahmen(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen, float seite = 0.1f, float ueber = 0.1f)
     {
         var quer = new Vector2(-aussen.Y, aussen.X);
         for (var d = 0; d < gm.Dreiecke; d++)
@@ -1164,13 +1164,63 @@ public static partial class StadtTueren
                 var r = new Vector2(p.X, p.Z) - mitte;
                 var q = Vector2.Dot(r, quer);
                 var t = -Vector2.Dot(r, aussen);
-                drin &= q >= tuer.A1 - 0.1f && q <= tuer.A2 + 0.1f && p.Y >= -0.01f && p.Y <= tuer.Oben + 0.1f && t >= tuer.Tiefe - 0.12f && t <= tuer.Tiefe + 0.12f;
+                drin &= q >= tuer.A1 - seite && q <= tuer.A2 + seite && p.Y >= -0.01f && p.Y <= tuer.Oben + ueber && t >= tuer.Tiefe - 0.12f && t <= tuer.Tiefe + 0.12f;
             }
             if (drin)
             {
                 yield return d;
             }
         }
+    }
+
+    /// <summary>
+    /// Entwurf P12-676 A5 (Loft: orange Linie ueber der Tuer, Streifen am Sockel): Teile des Tuerrahmens, die ueber den Kasten von
+    /// <see cref="TuerRahmen"/> hinausreichen (Laibung oben, Stufe seitlich). Ausgehend vom Rahmen werden zusammenhaengende Dreiecke
+    /// derselben Modellfarbe (gemeinsame Ecke) mitgenommen, solange sie im erweiterten Kasten liegen (seitlich 0,5, oben 0,2, Tiefe wie
+    /// der Rahmen). Die Wand selbst hat eine andere Farbe und bleibt.
+    /// </summary>
+    private static IEnumerable<int> TuerReste(GrafikModell gm, Matrix4x4 lage, ModellTuer tuer, Vector2 mitte, Vector2 aussen)
+    {
+        if (Gegenprobe.Ohne("r"))
+        {
+            return [];
+        }
+        var start = TuerRahmen(gm, lage, tuer, mitte, aussen).ToHashSet();
+        var gross = TuerRahmen(gm, lage, tuer, mitte, aussen, seite: 0.5f, ueber: 0.2f).Where(d => !start.Contains(d)).ToHashSet();
+        if (start.Count == 0 || gross.Count == 0)
+        {
+            return [];
+        }
+        (int, int, int) Schl(Vector3 p) => ((int)MathF.Round(p.X * 1000), (int)MathF.Round(p.Y * 1000), (int)MathF.Round(p.Z * 1000));
+        Vector3 F(int d) => new(gm.Farben[d * 3], gm.Farben[(d * 3) + 1], gm.Farben[(d * 3) + 2]);
+        var jeEcke = new Dictionary<(int, int, int), List<int>>();
+        foreach (var d in start.Concat(gross))
+        {
+            var (a, b, c) = Ecken(gm, d, lage);
+            foreach (var p in (Vector3[])[a, b, c])
+            {
+                (jeEcke.TryGetValue(Schl(p), out var l) ? l : jeEcke[Schl(p)] = []).Add(d);
+            }
+        }
+        var dazu = new HashSet<int>();
+        var offen = new Queue<int>(start);
+        while (offen.Count > 0)
+        {
+            var d = offen.Dequeue();
+            var (a, b, c) = Ecken(gm, d, lage);
+            foreach (var p in (Vector3[])[a, b, c])
+            {
+                foreach (var t in jeEcke[Schl(p)])
+                {
+                    if (gross.Contains(t) && !dazu.Contains(t) && F(t) == F(d))
+                    {
+                        dazu.Add(t);
+                        offen.Enqueue(t);
+                    }
+                }
+            }
+        }
+        return dazu;
     }
 
     /// <summary>Die drei Ecken eines Dreiecks in der Welt.</summary>

@@ -205,6 +205,28 @@ public sealed class SpielFarbverlaufTests
         Assert.True(verlauf > 0, "kein Farbverlauf");
     }
 
+    /// <summary>Gegenprobe P12-684 (P684S): ohne die Regel bekommt der Schnee auf dem Dachrand der Bitweiche das Mittel der Sommerfarben (mit Farbverlauf anders als je Dreieck).</summary>
+    [Fact]
+    public void Gegenprobe_P684S_SchneeAmDachrand()
+    {
+        Gegenprobe.OhneFuerTests = "P684S";
+        try
+        {
+            var stadt = new Stadt(SpielInhaltTests.Inhalt, SpielStadtTests.Daten.Value);
+            var stand = SpaeterStand();
+            var neu = StadtSzene.Bauen(stadt, stand, Grafik, null, jahreszeit: Jahreszeit.Winter).Vorbereiten();
+            var alt = StadtSzene.Bauen(stadt, stand, Grafik.JeDreieck(), null, jahreszeit: Jahreszeit.Winter).Vorbereiten();
+            var a = neu.Haeuser.Single(h => h.Key.Id == "bitweiche").Value;
+            var b = alt.Haeuser.Single(h => h.Key.Id == "bitweiche").Value;
+            Assert.Equal(a.AnzahlEcken, b.AnzahlEcken);
+            Assert.Contains(Enumerable.Range(0, a.AnzahlEcken), e => Marke(a.FarbeAn(e)) == 1 && a.FarbeAn(e) != b.FarbeAn(e));
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = null;
+        }
+    }
+
     /// <summary>0 = ohne Marke, 1 = Schnee (+2), 2 = leuchtet nachts (+4).</summary>
     private static int Marke(Vector3 f) => Nachtlicht.Leuchtet(f) ? 2 : f.X >= Jahreszeitfarben.SchneeMarke - 0.5f ? 1 : 0;
 

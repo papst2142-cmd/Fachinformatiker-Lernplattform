@@ -237,9 +237,9 @@ public sealed partial class StadtSzene
             Array.Fill(stueckeHaus, true, h.StueckeVon, h.StueckeBis - h.StueckeVon);
         }
         // Welle Nachladen A 0.82.0: jedes Stueck fuer sich (auf allen Kernen), Reihenfolge wie bisher (Stuecke, Baeume, Kleingruen)
-        Netz Lokal(GrafikModell m, Matrix4x4 lage, Modellfaerbung? f, float? unterseite)
+        Netz Lokal(GrafikModell m, Matrix4x4 lage, Modellfaerbung? f, float? unterseite, bool klein = false)
         {
-            var n = new Netz { UnterseiteBis = unterseite };
+            var n = new Netz { UnterseiteBis = unterseite, OhneSchneeSplitter = klein };
             n.HinzuLokal(m, lage, f);
             return n;
         }
@@ -298,7 +298,7 @@ public sealed partial class StadtSzene
                 {
                     return;
                 }
-                var nah = Lokal(m, st.Lage, ModellFaerbung(m, st.Lage, Faerbeart.Klein), null);
+                var nah = Lokal(m, st.Lage, ModellFaerbung(m, st.Lage, Faerbeart.Klein), null, klein: true);
                 if (nah.AnzahlEcken > 0)
                 {
                     k = new(Instanzen.Gruen, 'g', g, m.Name, st.Lage, nah, null);
@@ -369,6 +369,7 @@ public sealed partial class StadtSzene
     {
         var ohne = new List<(int Von, int Bis)>();
         var sattel = new List<(int Von, int Bis)>();
+        var stueckListe = new List<(int Von, int Bis, string Name)>();
         if (Jahreszeit == Jahreszeit.Sommer)
         {
             var netz = new Netz { UnterseiteBis = Unterseiten };
@@ -388,20 +389,39 @@ public sealed partial class StadtSzene
                     var ecken = netz.AnzahlEcken;
                     var flaechen = new List<Vector3>();
                     netz.Hinzu(modell, Stuecke[i].Lage, null, flaechen);
-                    OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
                     Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                    OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
+                    OhneStossMerken(netz, Stuecke[i].Name, von);
+                    stueckListe.Add((ecken, netz.AnzahlEcken, Stuecke[i].Name));
                 }
             }
             if (!mitTexturen)
             {
                 return netz;
             }
+            stueckListe.Insert(0, (0, eigeneBis, "teile"));
+            Fassadenregeln.Stuecke = stueckListe;
+            // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+            StoesseSchliessen(netz);
             TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne));
+            Fassadenregeln.Stuecke = null;
+            // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
+            if (!Gegenprobe.Ohne("P682T")) { netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var osn) ? osn : null); }
+            // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
+            if (!Gegenprobe.Ohne("P683M2"))
+            {
+                netz.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
+            }
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
         // Phase 8 W9: am Haus Schnee nur auf dem Dach; Baeume am Haus (Modellname mit "tree") wie die Baeume der Stadt
         var gefaerbt = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Haus), UnterseiteBis = Unterseiten };
+        // A 1.52.0 (P12-682): Sommerfarben fuer die Baupruefung und die Marken-Regeln (gleiche Flaechen in jeder Jahreszeit)
+        if (mitTexturen)
+        {
+            gefaerbt.SommerfarbenMerken();
+        }
         for (var i = haus.TeileVon; i < haus.TeileBis; i++)
         {
             var start = gefaerbt.AnzahlEcken;
@@ -421,15 +441,34 @@ public sealed partial class StadtSzene
                 var flaechen = new List<Vector3>();
                 // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
                 gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
-                OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
                 Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                if (art == Faerbeart.Stadt)
+                {
+                    // A 1.52.0, P12-677: Baeume fuer die Baupruefung merken (Bereich der Indizes)
+                    Baupruefung.Baeume.GetOrCreateValue(gefaerbt).Add((von, gefaerbt.Indizes.Count));
+                }
+                OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
+                OhneStossMerken(gefaerbt, Stuecke[i].Name, von);
+                stueckListe.Add((ecken, gefaerbt.AnzahlEcken, Stuecke[i].Name));
             }
         }
         if (!mitTexturen)
         {
             return gefaerbt;
         }
+        stueckListe.Insert(0, (0, eigeneBis2, "teile"));
+        Fassadenregeln.Stuecke = stueckListe;
+        // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+        StoesseSchliessen(gefaerbt);
         TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne));
+        Fassadenregeln.Stuecke = null;
+        // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
+        if (!Gegenprobe.Ohne("P682T")) { gefaerbt.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(gefaerbt, out var osg) ? osg : null); }
+        // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
+        if (!Gegenprobe.Ohne("P683M2"))
+        {
+            gefaerbt.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
+        }
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -487,7 +526,13 @@ public sealed partial class StadtSzene
             // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
             if (!FensterAlt.Value && HatEigeneFenster(haus))
             {
+                Baupruefung.EigeneEcken.AddOrUpdate(netz, new(eigeneBis));
                 netz.FensterBild(eigeneBis);
+            }
+            // A 1.52.0 (Weisung P12-682, Entscheid F01): dunkle Kaesten vor Glasscheiben der Modelle verschwinden (Fehlerart o)
+            if (!Gegenprobe.Ohne("P682O"))
+            {
+                netz.KaestenVorScheibenEntfernen();
             }
         }
     }
@@ -548,6 +593,31 @@ public sealed partial class StadtSzene
         if (bis > von && Texturen.OhneTextur(name))
         {
             ohne.Add((von, bis));
+        }
+    }
+
+    /// <summary>A 1.52.0 (P12-682 N2): Indexbereich eines Modells ohne Textur (Baum, Deko) fuer T-Stoesse und Baupruefung merken.</summary>
+    private static void OhneStossMerken(Netz netz, string name, int von)
+    {
+        if (netz.Indizes.Count > von && Texturen.OhneTextur(name))
+        {
+            Baupruefung.OhneStoss.GetOrCreateValue(netz).Add((von, netz.Indizes.Count));
+        }
+    }
+
+    /// <summary>
+    /// A 1.52.0 (P12-682 N2, Fehlerart t): T-Stoesse im Hausnetz vor allen Marken schliessen (<see cref="Netz.StoesseSchliessen"/>);
+    /// die Marken-Regeln sehen danach die geschlossenen Flaechen (eine Flaeche, ein Aussehen).
+    /// </summary>
+    private static void StoesseSchliessen(Netz netz)
+    {
+        if (!Gegenprobe.Ohne("P682T"))
+        {
+            // neue Ecken koennen selbst auf einer fremden Kante liegen: hoechstens drei Runden
+            var von = netz.AnzahlEcken;
+            for (var runde = 0; runde < 3 && netz.StoesseSchliessen(0, Baupruefung.OhneStoss.TryGetValue(netz, out var l) ? l : null, von) > 0; runde++)
+            {
+            }
         }
     }
 

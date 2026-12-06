@@ -84,9 +84,10 @@ public sealed class StadtbauFassung5Tests
     [Fact]
     public void Licht_GleichDerRechnungDesSpiels_GegenprobeFassung4()
     {
-        var sz = Szene(Fassung5.Value);
+        var sz = StadtbauFassung4Tests.BisA151(() => Szene(Fassung5.Value));
         var datei = Fassung5.Value.Licht!;
-        var gerechnet = Lichtkarte.Rechnen(sz)!;
+        // A 1.52.0: mit den Fassaden bis A 1.51.0 (siehe StadtbauFassung4Tests.BisA151)
+        var gerechnet = StadtbauFassung4Tests.BisA151(() => Lichtkarte.Rechnen(sz)!);
         Assert.Equal((gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z), (datei.Breite, datei.Hoehe, datei.X, datei.Z));
         Assert.True(gerechnet.Rg.AsSpan().SequenceEqual(datei.Rg), "Licht der Datei weicht von der Rechnung des Spiels ab");
         Assert.Same(datei, sz.GebackenesLicht);

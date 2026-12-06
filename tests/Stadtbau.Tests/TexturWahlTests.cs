@@ -34,6 +34,8 @@ public class TexturWahlTests
         return zahl;
     }
 
+    private static bool Wand(int schicht) => schicht < Texturen.Gepackt.Count && Texturen.Gepackt[schicht].Art == "wand";
+
     private static StadtSzene Werkzeug(Projekt p) => Ansicht3D.Bauen(p.Stand(), D, Ansicht3D.Einstellung.Standard).Szene;
 
     /// <summary>Die Stadt aus der exportierten Datei, wie das Spiel sie baut.</summary>
@@ -45,7 +47,8 @@ public class TexturWahlTests
         var p = Projekt.Neu("Textur Wand", D, Daten.NeueAblage(), "moebelhaus");
         // der bekannte rote Fund von Stadt 1 (Fassung 0, wie AussenTests): sonst geht kein Export mit Aenderung draussen
         p.AussenAendern("Laterne 20", Daten.Laterne20Frei);
-        var vorgabe = Texturen.WandSchicht("bank");
+        // A 1.52.0 (Fassaden v6, P12-662/682): glatte Vorgaben (Beton, Putz) zeigen am Haus den Rauputz Plaster003 in eigener Farbe
+        var vorgabe = Fassadenregeln.WandErsatz(Texturen.WandSchicht("bank"));
         var rot = Texturen.Schicht("ph_red_brick");
         Assert.NotEqual(vorgabe, rot);
         // Gegenprobe: ohne Wahl traegt die Bank ihre Vorgabe
@@ -56,8 +59,9 @@ public class TexturWahlTests
         Assert.True(p.AussenAendern("Textur Wand", a => AussenBearbeitung.TexturSetzen(a, "bank", "wand", "ph_red_brick")));
         Assert.Equal("ph_red_brick", AussenBearbeitung.TexturVon(p.AussenStand, "bank", "wand"));
         var werkzeug = Schichten(Werkzeug(p), "bank");
-        Assert.False(werkzeug.ContainsKey(vorgabe));
-        Assert.Equal(vorher[vorgabe], werkzeug[rot]);
+        // v6: die Hauptwand traegt die Wahl; Rahmen und kleine Familien bleiben Rauputz (Ziegelhaus wie Nicos Ziegelmauern)
+        Assert.True(werkzeug.GetValueOrDefault(vorgabe) < vorher[vorgabe], "Wahl ersetzt die Vorgabe nicht");
+        Assert.Equal(vorher.Where(x => Wand(x.Key)).Sum(x => x.Value), werkzeug.Where(x => Wand(x.Key)).Sum(x => x.Value));
 
         var datei = p.Exportieren(Zeit);
         Assert.Contains("\"formatversion\": 6,", Encoding.UTF8.GetString(datei), StringComparison.Ordinal);

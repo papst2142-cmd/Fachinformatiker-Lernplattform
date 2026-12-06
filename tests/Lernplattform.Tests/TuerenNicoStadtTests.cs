@@ -838,6 +838,10 @@ public class TuerenNicoStadtTests
         // Ecke fuer Ecke vergleichbar nur mit gleicher Form: die in die Wand gelegten Tueren (P12-647) verlieren Dreiecke ohne Flaeche
         var flachAlt = StadtTueren.FlachAltFuerTests;
         StadtTueren.FlachAltFuerTests = true;
+        // A 1.52.0: ebenso mit den Fassaden bis A 1.51.0 (T-Stoesse, verdoppelte Ecken je Flaeche haengen an den weiteren Tueren);
+        // die neuen Fassaden pruefen Baupruefung677Tests bis Baupruefung683Tests mit Gegenprobe
+        var gegenprobe = Gegenprobe.OhneFuerTests;
+        Gegenprobe.OhneFuerTests = (gegenprobe is null ? "" : gegenprobe + ",") + Gegenprobe.BisA151;
         try
         {
             TexturFundeIn(stadt, funde);
@@ -845,6 +849,7 @@ public class TuerenNicoStadtTests
         finally
         {
             StadtTueren.FlachAltFuerTests = flachAlt;
+            Gegenprobe.OhneFuerTests = gegenprobe;
         }
         return funde;
     }

@@ -9235,7 +9235,7 @@ Gepackt beim Bau von werkzeuge/texturen/Packer (2K/1K, verkleinert und neu kodie
 
 Texturen von Poly Haven (https://polyhaven.com), abgerufen 02.12.2026:
 
-Beige Wall 001 (ph_beige_wall_001)
+Beige Wall 001 (ph_beige_wall_001), seit A 1.52.0 nicht mehr ausgeliefert (Platz 0 traegt acg_Plaster003), Quellbilder in inhalte_csharp/texturen/nicht_gepackt
   Seite: https://polyhaven.com/a/beige_wall_001
   Urheber: Dimitrios Savva, Rico Cilliers
   SHA-256 Original 2K Farbe: 222d4d2e7d5c425c97e5a66790852388cec7706714d773f769fba6bfe08cea4e
@@ -9340,6 +9340,12 @@ Plaster 001 (acg_Plaster001)
   Urheber: ambientCG (laut Seite ohne einzelnen Namen)
   SHA-256 Original 2K Farbe: 8cac8b7439bdd8d4695c64302c8f1f57af5ecff57c4754d0f04601bd0eb80ce5
   SHA-256 Original 2K Normal-Map (OpenGL): 3474c779968a42112240695fd4da5281d646b3bbf1e15c29e37df1476a58f598
+
+Plaster 003 (acg_Plaster003), abgerufen 06.12.2026 (A 1.52.0, Rauputz der Fassaden; Quellbilder im Repo unveraendert wie geladen)
+  Seite: https://ambientcg.com/view?id=Plaster003
+  Urheber: ambientCG (laut Seite ohne einzelnen Namen)
+  SHA-256 Original 2K Farbe: ba3ff81703ce5f8631f3ff51f42f8ccab7efb65243238450e3036064b2f1cba0
+  SHA-256 Original 2K Normal-Map (OpenGL): ed917e5551c1b7f45c03a63bf4740ffadae054456d1cc3535b880b9c378b8329
 
 Bricks 060 (acg_Bricks060)
   Seite: https://ambientcg.com/view?id=Bricks060
