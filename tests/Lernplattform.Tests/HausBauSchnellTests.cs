@@ -7,9 +7,9 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// A 1.52.0 (Weisung P12-684, schneller Hausbau): die Suchen T-Stoesse (<see cref="Baupruefung.TStoesse"/>), Kaesten vor Scheiben
-/// (<see cref="Baupruefung.KaestenVorScheiben"/>) und offene Stufen (<see cref="Baupruefung.OffeneStufen"/>) rechnen schneller, mit
+/// (<see cref="Baupruefung.KaestenVorScheiben"/>), Deckungen (<see cref="Baupruefung.Deckungen"/>) und offene Stufen (<see cref="Baupruefung.OffeneStufen"/>) rechnen schneller, mit
 /// demselben Ergebnis wie vorher (<see cref="Baupruefung.SucheAltFuerTests"/>): jedes Hausnetz nah und fern ist bytegleich (Ecken und
-/// Indizes), und die drei Suchen liefern auf jedem fertigen Hausnetz dieselben Listen (Pruefung). Stadt 1 in allen Staenden (Sommer,
+/// Indizes), und die Suchen liefern auf jedem fertigen Hausnetz dieselben Listen (Pruefung). Stadt 1 in allen Staenden (Sommer,
 /// Winter mit Weihnachten), die anderen Feste in ihrer Jahreszeit, dazu die Testkarte.
 /// </summary>
 public sealed class HausBauSchnellTests
@@ -77,7 +77,8 @@ public sealed class HausBauSchnellTests
         var sz = SpielInstanzenTests.Szene(Jahreszeit.Sommer, null);
         var stoesse = 0;
         var stufen = 0;
-        Gegenprobe.OhneFuerTests = "P682T";
+        var deckungen = 0;
+        Gegenprobe.OhneFuerTests = "P682T,P682Z";
         try
         {
             foreach (var h in sz.Haeuser.Take(40))
@@ -89,6 +90,9 @@ public sealed class HausBauSchnellTests
                 var (sa, sn) = Beide(() => Baupruefung.OffeneStufen(netz));
                 Assert.Equal(sa, sn);
                 stufen += sa.Count;
+                var (da, dn) = Beide(() => DeckungenListe(netz, true));
+                Assert.Equal(da, dn);
+                deckungen += da.Count;
             }
         }
         finally
@@ -97,6 +101,7 @@ public sealed class HausBauSchnellTests
         }
         Assert.True(stoesse > 0, "keine T-Stoesse gefunden");
         Assert.True(stufen > 0, "keine offenen Stufen gefunden");
+        Assert.True(deckungen > 0, "keine Deckungen gefunden");
         var haus = sz.Haeuser.First(h => sz.HausNetz(h).AnzahlEcken > 0);
         var a = sz.HausNetz(haus);
         var b = sz.HausNetz(haus);
@@ -139,9 +144,17 @@ public sealed class HausBauSchnellTests
                 Assert.True(sa.SequenceEqual(sn), was + ": offene Stufen verschieden");
                 var (ka, kn) = Beide(() => Baupruefung.KaestenVorScheiben(n).Select(k => string.Join(",", k)).ToList());
                 Assert.True(ka.SequenceEqual(kn), was + ": Kaesten verschieden");
+                foreach (var gleich in (bool[])[false, true])
+                {
+                    var (da, dn) = Beide(() => DeckungenListe(n, gleich));
+                    Assert.True(da.SequenceEqual(dn), was + ": Deckungen verschieden");
+                }
             }
         }
     }
+
+    private static List<(int Klein, int Gross)> DeckungenListe(Netz netz, bool auchGleich) =>
+        Baupruefung.Deckungen(netz, Baupruefung.Teile(netz), auchGleich).Select(x => (x.Klein.D, x.Gross.D)).ToList();
 
     private static (T Alt, T Neu) Beide<T>(Func<T> rechnen)
     {

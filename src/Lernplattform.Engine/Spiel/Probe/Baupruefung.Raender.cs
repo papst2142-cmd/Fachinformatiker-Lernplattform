@@ -555,6 +555,10 @@ public static partial class Baupruefung
     /// Ecken nur an Lage und Modellfarbe, nie am Farbverlauf oder an der Jahreszeit); die Pruefung meldet nur verschieden aussehende.</param>
     public static List<(Teil Klein, Teil Gross)> Deckungen(Netz netz, List<Teil> teile, bool auchGleich = false)
     {
+        if (!SucheAltFuerTests)
+        {
+            return DeckungenSchnell(netz, teile, auchGleich);
+        }
         var aus = new List<(Teil, Teil)>();
         var e = netz.Ecken;
         var ix = netz.Indizes;
@@ -596,6 +600,104 @@ public static partial class Baupruefung
                 if (u.D == t.D || u.Flaeche <= t.Flaeche || (!auchGleich && u.Schnee) || u.Schicht == Texturen.Fenster || u.Schicht == Texturen.Glas
                     || Vector3.Dot(u.N, t.N) < 0.999f || MathF.Abs(Vector3.Dot(t.Mitte - u.Mitte, u.N)) > DeckNah
                     || Vector3.Distance(u.Ur, t.Ur) > UrGleich * 2f || (!auchGleich && GleichesAussehen(u, t)) || !Innen(t.Mitte, u))
+                {
+                    continue;
+                }
+                aus.Add((t, u));
+                break;
+            }
+        }
+        return aus;
+
+        bool Innen(Vector3 p, Teil u)
+        {
+            var (a, b, c) = (P(u.D, 0), P(u.D, 1), P(u.D, 2));
+            var n = Vector3.Cross(b - a, c - a);
+            return Vector3.Dot(Vector3.Cross(b - a, p - a), n) >= 0f && Vector3.Dot(Vector3.Cross(c - b, p - b), n) >= 0f
+                && Vector3.Dot(Vector3.Cross(a - c, p - c), n) >= 0f;
+        }
+    }
+
+    /// <summary>
+    /// Wie <see cref="Deckungen"/>, nur schneller (P12-684, Kachel-Bau): statt jedes Teil in alle 0,1-m-Zellen seines Umrisses
+    /// (bis 4000) einzutragen, kommt es in grobe 0,2-m-Zellen, die Werte der Kandidaten liegen in Feldern; beim Suchen zaehlt nur
+    /// ein Teil, dessen feiner Zellumriss die Zelle der Mitte enthaelt. Reihenfolge der Kandidaten wie beim alten Weg (Eintrag in Teile-Reihenfolge), Ergebnis gleich
+    /// (HausBauSchnellTests mit <see cref="SucheAltFuerTests"/>).
+    /// </summary>
+    private static List<(Teil Klein, Teil Gross)> DeckungenSchnell(Netz netz, List<Teil> teile, bool auchGleich)
+    {
+        var aus = new List<(Teil, Teil)>();
+        var e = netz.Ecken;
+        var ix = netz.Indizes;
+        Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
+        const float zelle = 0.1f;
+        const int grob = 2; // 0,2 m: gemessen am schnellsten (Testkarte, 1 m und 0,1 m deutlich langsamer)
+        (int X, int Y, int Z) Z(Vector3 p) => ((int)MathF.Floor(p.X / zelle), (int)MathF.Floor(p.Y / zelle), (int)MathF.Floor(p.Z / zelle));
+        static int G(int f) => f >= 0 ? f / grob : ((f + 1) / grob) - 1;
+        // Schluessel der groben Zelle; gleiche Schluessel verschiedener Zellen schaden nicht, der feine Umriss wird unten geprueft
+        static long GZ(int x, int y, int z) => unchecked(((long)x * 73856093L) ^ ((long)y * 19349663L) ^ ((long)z * 83492791L));
+        var lo = new (int X, int Y, int Z)[teile.Count];
+        var hi = new (int X, int Y, int Z)[teile.Count];
+        // Werte der Kandidaten in Feldern (schneller als ueber die Teil-Objekte); dieselben Vergleiche wie beim alten Weg
+        var dd = new int[teile.Count];
+        var fl = new float[teile.Count];
+        var nn = new Vector3[teile.Count];
+        var mm = new Vector3[teile.Count];
+        var gitter = new Dictionary<long, List<int>>();
+        for (var i = 0; i < teile.Count; i++)
+        {
+            var t = teile[i];
+            (dd[i], fl[i], nn[i], mm[i]) = (t.D, t.Flaeche, t.N, t.Mitte);
+            if ((!auchGleich && t.Schnee) || t.Schicht == Texturen.Fenster || t.Schicht == Texturen.Glas)
+            {
+                // nie ein deckendes Teil (Bedingung unten beim alten Weg): gar nicht erst eintragen
+                continue;
+            }
+            var (a, b, c) = (P(t.D, 0), P(t.D, 1), P(t.D, 2));
+            var (z0, z1) = (Z(Vector3.Min(Vector3.Min(a, b), c)), Z(Vector3.Max(Vector3.Max(a, b), c)));
+            if ((long)(z1.X - z0.X + 1) * (z1.Y - z0.Y + 1) * (z1.Z - z0.Z + 1) > 4000)
+            {
+                continue;
+            }
+            (lo[i], hi[i]) = (z0, z1);
+            for (var x = G(z0.X); x <= G(z1.X); x++)
+            {
+                for (var y = G(z0.Y); y <= G(z1.Y); y++)
+                {
+                    for (var z = G(z0.Z); z <= G(z1.Z); z++)
+                    {
+                        var k = GZ(x, y, z);
+                        (gitter.TryGetValue(k, out var l) ? l : gitter[k] = []).Add(i);
+                    }
+                }
+            }
+        }
+        foreach (var t in teile)
+        {
+            if (t.Schicht == Texturen.Fenster || t.Schicht == Texturen.Glas || (!auchGleich && t.Schnee))
+            {
+                continue;
+            }
+            var m = Z(t.Mitte);
+            if (!gitter.TryGetValue(GZ(G(m.X), G(m.Y), G(m.Z)), out var kandidaten))
+            {
+                continue;
+            }
+            var (td, tf, tn, tm) = (t.D, t.Flaeche, t.N, t.Mitte);
+            foreach (var j in kandidaten)
+            {
+                if (fl[j] <= tf || dd[j] == td)
+                {
+                    continue;
+                }
+                var (l, h) = (lo[j], hi[j]);
+                if (m.X < l.X || m.X > h.X || m.Y < l.Y || m.Y > h.Y || m.Z < l.Z || m.Z > h.Z
+                    || Vector3.Dot(nn[j], tn) < 0.999f || MathF.Abs(Vector3.Dot(tm - mm[j], nn[j])) > DeckNah)
+                {
+                    continue;
+                }
+                var u = teile[j];
+                if (Vector3.Distance(u.Ur, t.Ur) > UrGleich * 2f || (!auchGleich && GleichesAussehen(u, t)) || !Innen(t.Mitte, u))
                 {
                     continue;
                 }
