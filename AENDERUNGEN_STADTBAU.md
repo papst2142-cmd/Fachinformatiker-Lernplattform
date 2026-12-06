@@ -10,6 +10,7 @@ Das Werkzeug zeigt die Häuser mit denselben Verbesserungen wie das Spiel und ö
 - Jede Hauswand zeigt eine Struktur in ihrer eigenen Farbe; Türplatten, Rahmen, Büsche und Schnee an Dachfenstern sehen aus wie im Spiel.
 - Die Zeichenprogramme für die Grafikkarte werden nur einmal je Start übersetzt. „Gebäude entwerfen“ und „Innenraum 3D“ öffnen sich nach der ersten 3D-Ansicht schneller.
 - Die Filterung der Oberflächen richtet sich nach der Grafikstufe, die feine Tiefenstruktur zeichnet das Werkzeug nur in der Nähe.
+- Auf Geräten, die Vulkan sicher beherrschen, zeichnet das Werkzeug seine 3D-Ansichten über Vulkan; bei einem Fehler zeichnet es mit OpenGL weiter.
 
 ## S 0.78.0
 
