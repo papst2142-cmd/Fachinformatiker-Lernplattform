@@ -1001,6 +1001,7 @@ public abstract class GlFlaeche : Control
             {
                 _vk = null;
                 vk.Abbauen(true);
+                Vulkan.ZeichenwegJetzt.MerkerWeg();
             }
         }
 
@@ -1371,6 +1372,8 @@ public abstract class GlFlaeche : Control
                         {
                             Vk = null;
                             vk.Abbauen(true);
+                            // sauberes Ende: kein Absturz
+                            Vulkan.ZeichenwegJetzt.MerkerWeg();
                         }
                         var gl = Kontext.GlInterface;
                         if (_delete != 0)

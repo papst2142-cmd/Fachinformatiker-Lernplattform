@@ -58,11 +58,29 @@ public static class ZeichenwegJetzt
 
     private static string? Datei(string name) => Ordner is { } o ? Path.Combine(o, name) : null;
 
+    /// <summary>Datei im Datenordner: Absturz mit Vulkan in dieser Version (dann OpenGL bis zur naechsten Version).</summary>
+    public const string AbsturzDatei = "vulkan_absturz.txt";
+
+    /// <summary>
+    /// Absturz-Merker: steht der Merker beim Betreten noch da, endete der letzte Start mit Vulkan ohne sauberes Ende (Absturz).
+    /// Dann gilt fuer diese Version OpenGL (Datei <see cref="AbsturzDatei"/>, wie die Vulkan-Probe „nicht wiederholt“); erst die
+    /// naechste Version versucht Vulkan wieder.
+    /// </summary>
     private static string? MerkerLesen()
     {
         try
         {
-            return Datei(Zeichenweg.MerkerDatei) is { } d && File.Exists(d) ? File.ReadAllText(d) : null;
+            var absturz = Datei(AbsturzDatei);
+            if (Datei(Zeichenweg.MerkerDatei) is { } d && File.Exists(d) && absturz is not null)
+            {
+                File.WriteAllText(absturz, "Version " + Version + "\n" + File.ReadAllText(d).Trim());
+                File.Delete(d);
+            }
+            if (absturz is not null && File.Exists(absturz) && File.ReadAllLines(absturz) is { Length: >= 2 } z && z[0] == "Version " + Version)
+            {
+                return z[1];
+            }
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -82,6 +100,7 @@ public static class ZeichenwegJetzt
     }
 
     private static volatile string? _nurProzessor;
+    private static bool _ende;
 
     private static ZeichenwegWahl Berechnen()
     {
@@ -145,6 +164,12 @@ public static class ZeichenwegJetzt
     /// <summary>Vor dem Anlegen von Vulkan: Merker setzen (stuerzt das Programm ab, waehlt der naechste Start OpenGL).</summary>
     public static void MerkerSetzen(string text)
     {
+        if (!_ende)
+        {
+            // sauberes Programmende ist kein Absturz
+            _ende = true;
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => MerkerWeg();
+        }
         try
         {
             if (Datei(Zeichenweg.MerkerDatei) is { } d)
@@ -178,6 +203,10 @@ public static class ZeichenwegJetzt
         lock (Sperre)
         {
             _sitzungsFehler = null;
+            if (Datei(AbsturzDatei) is { } a && File.Exists(a))
+            {
+                File.Delete(a);
+            }
             _zeile = Zeichenweg.Zeile(false, "3D noch nicht gezeichnet");
             Zeiten.Clear();
             _gemessen = false;
