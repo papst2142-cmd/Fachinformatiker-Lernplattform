@@ -403,6 +403,29 @@ public static partial class Baupruefung
                 }
             }
         }
+        // A 1.52.0 (Hausbau schneller, gleiches Ergebnis): die Einteilung in Flaechen haengt nur von Lage, Modellfarbe (ur) und Baeumen
+        // ab; die Regeln aendern zwischen zwei Aufrufen meist nur Farben. Gleiche Eingaben (bitgleich verglichen) = gleiche Gruppen
+        var vorrat = SucheAltFuerTests ? null : GruppenVorraete.GetOrCreateValue(netz);
+        float[]? lage = null;
+        if (vorrat is not null)
+        {
+            lage = new float[dn * 9];
+            for (var d = 0; d < dn; d++)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    var o = (int)ix[(d * 3) + j] * Netz.Zahlen;
+                    (lage[(d * 9) + (j * 3)], lage[(d * 9) + (j * 3) + 1], lage[(d * 9) + (j * 3) + 2]) = (e[o], e[o + 1], e[o + 2]);
+                }
+            }
+            // bitgleich (auch -0 und NaN unterschieden)
+            if (vorrat.Gruppe is { } g && System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(vorrat.Lage.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(lage.AsSpan()))
+                && System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(vorrat.Ur.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(ur.AsSpan(0, dn)))
+                && vorrat.Ok.AsSpan().SequenceEqual(ok))
+            {
+                return TeileListe(g);
+            }
+        }
         var eltern = Enumerable.Range(0, dn).ToArray();
         int W(int a) { while (eltern[a] != a) { eltern[a] = eltern[eltern[a]]; a = eltern[a]; } return a; }
         var kanten = new Dictionary<((long, long, long), (long, long, long)), int>();
@@ -428,17 +451,41 @@ public static partial class Baupruefung
                 }
             }
         }
-        var teile = new List<Teil>();
+        var wurzel = new int[dn];
         for (var d = 0; d < dn; d++)
         {
-            if (ok[d])
-            {
-                teile.Add(new Teil(d, W(d), schicht[d], farbe[d], Vector3.Cross(P(d, 1) - P(d, 0), P(d, 2) - P(d, 0)).Length() / 2f, (P(d, 0) + P(d, 1) + P(d, 2)) / 3f, n[d],
-                    urF[d], Schnee(e[((int)ix[d * 3] * Netz.Zahlen) + 6])));
-            }
+            wurzel[d] = ok[d] ? W(d) : -1;
         }
-        return teile;
+        if (vorrat is not null)
+        {
+            (vorrat.Lage, vorrat.Ur, vorrat.Ok, vorrat.Gruppe) = (lage!, ur[..dn], ok, wurzel);
+        }
+        return TeileListe(wurzel);
+        List<Teil> TeileListe(int[] wurzeln)
+        {
+            var teile = new List<Teil>();
+            for (var d = 0; d < dn; d++)
+            {
+                if (ok[d])
+                {
+                    teile.Add(new Teil(d, wurzeln[d], schicht[d], farbe[d], Vector3.Cross(P(d, 1) - P(d, 0), P(d, 2) - P(d, 0)).Length() / 2f, (P(d, 0) + P(d, 1) + P(d, 2)) / 3f, n[d],
+                        urF[d], Schnee(e[((int)ix[d * 3] * Netz.Zahlen) + 6])));
+                }
+            }
+            return teile;
+        }
     }
+
+    /// <summary>A 1.52.0 (Hausbau schneller): die letzte Einteilung in Flaechen je Netz mit ihren Eingaben (<see cref="Teile"/>).</summary>
+    private sealed class GruppenVorrat
+    {
+        public float[] Lage = [];
+        public Vector3[] Ur = [];
+        public bool[] Ok = [];
+        public int[]? Gruppe;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Netz, GruppenVorrat> GruppenVorraete = [];
 
     /// <summary>Gleich aussehend (Fensterbild: die Farbe traegt die Lage im Fensterraster, dort zaehlt nur die Textur).</summary>
     public static bool GleichesAussehen(Teil a, Teil b) =>
@@ -509,20 +556,24 @@ public static partial class Baupruefung
         var ix = netz.Indizes;
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
         ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
-        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
-        foreach (var t in teile)
-        {
-            for (var j = 0; j < 3; j++)
-            {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
-            }
-        }
-        var gruppenFlaeche = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.Sum(t => t.Flaeche));
+        // A 1.52.0 (Hausbau schneller, gleiches Ergebnis): Kanten, Gruppenflaechen und Dachraender erst, wenn eine Flaeche die
+        // einfachen Bedingungen erfuellt (die meisten Haeuser haben keine); der alte Weg (SucheAltFuerTests) rechnet sie immer vorab
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
+        Dictionary<int, float>? gruppenFlaecheFertig = null;
+        Dictionary<int, float> GruppenFlaeche() => gruppenFlaecheFertig ??= teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.Sum(t => t.Flaeche));
         // l: Dachraender und ihre Innenseiten behalten in Variante b ihre eigene Farbe (Fehlerart j)
-        var raender = leisten ? Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet() : [];
+        HashSet<int>? raenderFertig = null;
+        HashSet<int> RaenderGruppen() => raenderFertig ??= leisten ? Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet() : [];
+        if (SucheAltFuerTests)
+        {
+            _ = JeKante();
+            _ = GruppenFlaeche();
+            _ = RaenderGruppen();
+        }
         foreach (var g in teile.GroupBy(t => t.Gruppe))
         {
-            if (raender.Contains(g.Key))
+            if (SucheAltFuerTests && RaenderGruppen().Contains(g.Key))
             {
                 continue;
             }
@@ -531,6 +582,12 @@ public static partial class Baupruefung
             {
                 continue;
             }
+            if (!SucheAltFuerTests && RaenderGruppen().Contains(g.Key))
+            {
+                continue;
+            }
+            var jeKante = JeKante();
+            var gruppenFlaeche = GruppenFlaeche();
             var ur = Texturen.Lesen(flaeche[0].Ur).Farbe;
             // l: nur ganz waagrechte Leisten ohne schraege Fortsetzung gleicher Farbe (Saum der runden Tafel, Fensterbank: Fehlerart r)
             if (leisten && (!Schmal(flaeche) || flaeche.Any(t => MathF.Abs(t.N.Y) < 0.95f)

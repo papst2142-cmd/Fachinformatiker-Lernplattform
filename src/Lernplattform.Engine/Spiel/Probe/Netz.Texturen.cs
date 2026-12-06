@@ -543,15 +543,29 @@ public sealed partial class Netz
         var gruppen = Enumerable.Range(0, dn).GroupBy(Wurzel).Where(g => g.Select(Zustand).Distinct().Count() > 1).ToList();
         // Kanten nach Lage: Nachbarflaechen ueber eine gemeinsame Kante (P12-673 Fund 1: Kasten vor der Wand, seine Seiten ohne Marke)
         (int, int, int) Schl(Vector3 p) => ((int)MathF.Round(p.X * 1000f), (int)MathF.Round(p.Y * 1000f), (int)MathF.Round(p.Z * 1000f));
-        var jeKante = new Dictionary<((int, int, int), (int, int, int)), List<int>>();
-        for (var d = 0; d < dn; d++)
+        // A 1.52.0 (Hausbau schneller, gleiches Ergebnis): Kanten erst, wenn eine gemischte Flaeche oder ein Keil sie braucht
+        // (alter Weg mit Baupruefung.SucheAltFuerTests: immer)
+        Dictionary<((int, int, int), (int, int, int)), List<int>>? jeKanteFertig = null;
+        Dictionary<((int, int, int), (int, int, int)), List<int>> JeKante()
         {
-            for (var k = 0; k < 3; k++)
+            if (jeKanteFertig is null)
             {
-                var (a, b) = (Schl(P((int)_indizes[(d * 3) + k])), Schl(P((int)_indizes[(d * 3) + ((k + 1) % 3)])));
-                var key = a.CompareTo(b) < 0 ? (a, b) : (b, a);
-                (jeKante.TryGetValue(key, out var kl) ? kl : jeKante[key] = []).Add(d);
+                jeKanteFertig = [];
+                for (var d = 0; d < dn; d++)
+                {
+                    for (var k = 0; k < 3; k++)
+                    {
+                        var (a, b) = (Schl(P((int)_indizes[(d * 3) + k])), Schl(P((int)_indizes[(d * 3) + ((k + 1) % 3)])));
+                        var key = a.CompareTo(b) < 0 ? (a, b) : (b, a);
+                        (jeKanteFertig.TryGetValue(key, out var kl) ? kl : jeKanteFertig[key] = []).Add(d);
+                    }
+                }
             }
+            return jeKanteFertig;
+        }
+        if (!schnell)
+        {
+            _ = JeKante();
         }
         bool Wandartig(int sch) => sch >= 0 && sch < Texturen.Gepackt.Count && Texturen.Gepackt[sch].Art == "wand";
         float Flaeche(int d) { var (p0, p1, p2) = (P((int)_indizes[d * 3]), P((int)_indizes[(d * 3) + 1]), P((int)_indizes[(d * 3) + 2])); return Vector3.Cross(p1 - p0, p2 - p0).Length() / 2; }
@@ -595,7 +609,7 @@ public sealed partial class Netz
                     for (var k = 0; k < 3; k++)
                     {
                         var (a, b) = (Schl(P((int)_indizes[(d * 3) + k])), Schl(P((int)_indizes[(d * 3) + ((k + 1) % 3)])));
-                        if (!jeKante.TryGetValue(a.CompareTo(b) < 0 ? (a, b) : (b, a), out var kl)) { continue; }
+                        if (!JeKante().TryGetValue(a.CompareTo(b) < 0 ? (a, b) : (b, a), out var kl)) { continue; }
                         foreach (var t in kl)
                         {
                             if (inG.Contains(t) || MathF.Abs(Vector3.Dot(N((int)_indizes[t * 3]), nrm)) > 0.3f
@@ -702,7 +716,7 @@ public sealed partial class Netz
             for (var k = 0; k < 3; k++)
             {
                 var (a, b) = (Schl(P((int)_indizes[(d * 3) + k])), Schl(P((int)_indizes[(d * 3) + ((k + 1) % 3)])));
-                if (!jeKante.TryGetValue(a.CompareTo(b) < 0 ? (a, b) : (b, a), out var kl)) { continue; }
+                if (!JeKante().TryGetValue(a.CompareTo(b) < 0 ? (a, b) : (b, a), out var kl)) { continue; }
                 if (kl.Any(t => t != d && Wandartig(wahl[t]) && Vector3.Dot(N((int)_indizes[t * 3]), nd) > 0.99f && Vector3.Distance(Mittel(t), md) < 0.08f)) { return true; }
             }
             return false;

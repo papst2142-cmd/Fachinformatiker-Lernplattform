@@ -268,6 +268,22 @@ public static partial class Baupruefung
 
     private static List<(List<Teil> Flaeche, Teil Vorn)> SockelStufen(Netz netz, List<Teil> teile, bool jedeHoehe, bool ohneGrenze = false)
     {
+        // A 1.52.0 (Hausbau schneller): einmal je Teile-Liste (SockelStufenGlaetten fragt dieselben Stufen zweimal, LeistenOben)
+        var vorrat = VorratFuer(teile);
+        if (vorrat is not null && vorrat.Stufen.TryGetValue((jedeHoehe, ohneGrenze), out var fertig))
+        {
+            return [.. fertig];
+        }
+        var ergebnis = SockelStufenRechnen(netz, teile, jedeHoehe, ohneGrenze);
+        if (vorrat is not null)
+        {
+            vorrat.Stufen[(jedeHoehe, ohneGrenze)] = [.. ergebnis];
+        }
+        return ergebnis;
+    }
+
+    private static List<(List<Teil> Flaeche, Teil Vorn)> SockelStufenRechnen(Netz netz, List<Teil> teile, bool jedeHoehe, bool ohneGrenze)
+    {
         // Weisung P12-683 Frage 1 = b: nur schmale Stufen (Tiefe von der Vorderkante nach hinten hoechstens StufeTiefBis, Loft);
         // breite Tuerstufen behalten ihr natuerliches Licht (oben heller, Talheim Nord)
         float Tiefe(List<Teil> flaeche, Teil vorn)
@@ -291,28 +307,32 @@ public static partial class Baupruefung
         Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
         float NY(int d, int j) => e[((int)ix[(d * 3) + j] * Netz.Zahlen) + 4];
         ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
-        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
-        foreach (var t in teile)
-        {
-            for (var j = 0; j < 3; j++)
-            {
-                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
-            }
-        }
+        // A 1.52.0 (Hausbau schneller, gleiches Ergebnis): Kanten und Dachraender erst, wenn eine Flaeche die einfachen Bedingungen
+        // erfuellt; der alte Weg (SucheAltFuerTests) rechnet sie immer vorab
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
+        HashSet<int>? raenderFertig = null;
+        HashSet<int> RaenderGruppen() => raenderFertig ??= Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet();
         var boden = teile.Min(t => Enumerable.Range(0, 3).Min(j => P(t.D, j).Y));
-        var raender = Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet();
+        if (SucheAltFuerTests)
+        {
+            _ = JeKante();
+            _ = RaenderGruppen();
+        }
         foreach (var g in teile.GroupBy(t => t.Gruppe))
         {
             var flaeche = g.ToList();
-            if (raender.Contains(g.Key) || !flaeche.All(t => t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)) || !Schmal(flaeche)
+            if ((SucheAltFuerTests && RaenderGruppen().Contains(g.Key)) || !flaeche.All(t => t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)) || !Schmal(flaeche)
                 || (!jedeHoehe && flaeche.Max(t => t.Mitte.Y) - boden > SockelBis)
                 // P12-684: Leisten nur bis zur Schneegrenze der Haeuser (darueber liegt im Winter Schnee; sonst haengt die Zahl der
                 // Ecken von der Jahreszeit ab, SpielJahreszeitFarbenTests.NurFarbenAnders); hoehere Leisten: Sammelliste 518
                 // Gegenprobe P684H (nur Tests): Pruefung ohne diese Grenze; zeigt den offenen Fund M1 (Zuhause-Schwelle 0,65 m, Sammelliste 518)
-                || (jedeHoehe && !ohneGrenze && flaeche.Max(t => t.Mitte.Y) > Jahreszeitfarben.DachAb))
+                || (jedeHoehe && !ohneGrenze && flaeche.Max(t => t.Mitte.Y) > Jahreszeitfarben.DachAb)
+                || (!SucheAltFuerTests && RaenderGruppen().Contains(g.Key)))
             {
                 continue;
             }
+            var jeKante = JeKante();
             var mitte = flaeche.Aggregate(Vector3.Zero, (a, t) => a + t.Mitte) / flaeche.Count;
             Teil? vorn = null;
             foreach (var t in flaeche)

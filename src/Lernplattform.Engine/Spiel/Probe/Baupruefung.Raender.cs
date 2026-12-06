@@ -56,7 +56,66 @@ public static partial class Baupruefung
     /// (Attika, umlaufender Rand), ueber einer Dachflaeche mit Dachbelag, mit ihren Innenseiten (senkrecht, unter der Oberseite,
     /// gemeinsame Kante, zur Mitte des Rands gewandt). Variante b: Oberseite und Innenseiten behalten ringsum die Farbe des Rands.
     /// </summary>
+    /// <summary>
+    /// A 1.52.0 (Hausbau schneller, gleiches Ergebnis): was mehrere Regeln aus derselben Teile-Liste rechnen (Kanten, Dachraender,
+    /// Sockelstufen), einmal je Liste. Eine Liste aus <see cref="Teile"/> ist ein fester Stand des Netzes: die Regeln rechnen alle
+    /// Funde, bevor sie das Netz aendern, und jede Regel holt sich danach neue Teile. Der alte Weg (<see cref="SucheAltFuerTests"/>)
+    /// rechnet alles bei jedem Aufruf neu.
+    /// </summary>
+    private sealed class TeileVorrat
+    {
+        public Dictionary<((long, long, long), (long, long, long)), List<Teil>>? JeKante;
+        public List<(List<Teil> Rand, List<Teil> Seiten)>? Raender;
+        public readonly Dictionary<(bool, bool), List<(List<Teil> Flaeche, Teil Vorn)>> Stufen = [];
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<Teil>, TeileVorrat> TeileVorraete = [];
+
+    private static TeileVorrat? VorratFuer(List<Teil> teile) => SucheAltFuerTests ? null : TeileVorraete.GetOrCreateValue(teile);
+
+    /// <summary>Teile je Kante (Enden gerundet wie <see cref="R"/>), in der Reihenfolge der Liste; mit Vorrat einmal je Liste.</summary>
+    private static Dictionary<((long, long, long), (long, long, long)), List<Teil>> KantenTeile(Netz netz, List<Teil> teile)
+    {
+        var vorrat = VorratFuer(teile);
+        if (vorrat?.JeKante is { } fertig)
+        {
+            return fertig;
+        }
+        var e = netz.Ecken;
+        var ix = netz.Indizes;
+        Vector3 P(int d, int j) { var o = (int)ix[(d * 3) + j] * Netz.Zahlen; return new(e[o], e[o + 1], e[o + 2]); }
+        ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
+        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
+        foreach (var t in teile)
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
+            }
+        }
+        if (vorrat is not null)
+        {
+            vorrat.JeKante = jeKante;
+        }
+        return jeKante;
+    }
+
     public static List<(List<Teil> Rand, List<Teil> Seiten)> Raender(Netz netz, List<Teil> teile)
+    {
+        var vorrat = VorratFuer(teile);
+        if (vorrat?.Raender is { } fertig)
+        {
+            return [.. fertig];
+        }
+        var ergebnis = RaenderRechnen(netz, teile);
+        if (vorrat is not null)
+        {
+            vorrat.Raender = [.. ergebnis];
+        }
+        return ergebnis;
+    }
+
+    private static List<(List<Teil> Rand, List<Teil> Seiten)> RaenderRechnen(Netz netz, List<Teil> teile)
     {
         var liste = new List<(List<Teil>, List<Teil>)>();
         // nur flache Daecher mit Bitumen (Variante b); Ziegeldaecher und ihre Aufbauten bleiben, wie sie sind
@@ -71,22 +130,7 @@ public static partial class Baupruefung
         ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
         // A 1.52.0 (Hausbau schneller): Kanten erst bauen, wenn ein Rand sie braucht (die meisten Haeuser haben keinen)
         Dictionary<((long, long, long), (long, long, long)), List<Teil>>? jeKanteFertig = null;
-        Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante()
-        {
-            if (jeKanteFertig is { } fertig)
-            {
-                return fertig;
-            }
-            var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<Teil>>();
-            foreach (var t in teile)
-            {
-                for (var j = 0; j < 3; j++)
-                {
-                    (jeKante.TryGetValue(K(t.D, j), out var l) ? l : jeKante[K(t.D, j)] = []).Add(t);
-                }
-            }
-            return jeKanteFertig = jeKante;
-        }
+        Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
         var gruppen = teile.GroupBy(t => t.Gruppe).ToDictionary(g => g.Key, g => g.ToList());
         var platten = PlattenOben.TryGetValue(netz, out var po) ? po : null;
         foreach (var (gnr, rand) in gruppen)
