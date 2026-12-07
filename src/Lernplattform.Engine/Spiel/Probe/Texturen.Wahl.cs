@@ -48,7 +48,7 @@ public static partial class Texturen
 
     /// <summary>Gueltiger Wert eines Hausteils?</summary>
     public static bool HausWertGueltig(string teil, object? wert) =>
-        wert is string s && HausTeile.Contains(teil) && ((teil == "wand" && s == WandFarbe) || VonArt(ArtVon(teil)).Contains(s));
+        wert is string s && HausTeile.Contains(teil) && ((teil == "wand" && s == WandFarbe) || VonArt(ArtVon(teil)).Contains(AlteNamen.GetValueOrDefault(s, s)));
 
     /// <summary>Gueltige Bodentextur (irgendeine Textur einer Bodenart innen)?</summary>
     public static bool BodenWertGueltig(object? wert) =>
@@ -106,7 +106,7 @@ public static partial class Texturen
     /// <summary>Anzeigenamen fuer das Werkzeug (Kennung bleibt in Klammern sichtbar, damit Nico sie im Entwurf wiederfindet).</summary>
     private static readonly Dictionary<string, string> Namen = new(StringComparer.Ordinal)
     {
-        ["ph_beige_wall_001"] = "Putz beige",
+        ["acg_Plaster003"] = "Rauputz",
         ["ph_plastered_wall"] = "Putz hell",
         ["acg_Plaster001"] = "Putz weiß",
         ["ph_red_brick"] = "Ziegel rot",

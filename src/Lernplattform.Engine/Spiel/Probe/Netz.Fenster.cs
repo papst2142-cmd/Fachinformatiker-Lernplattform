@@ -190,12 +190,26 @@ public sealed partial class Netz
         // auch die Kanten der dunklen und tuerkisen Fensterkaesten (kein einfarbiges Viereck bleibt)
         var dunkel = Farbe("#5B6B8C");
         var rahmen = new Vector3(0.94f, 0.94f, 0.92f);
+        // A 1.52.0 (P12-684, Fehlerart w, Lokschuppen der Teststadt): traegt eine Kante des Kastens schon die getoente Wandfarbe der
+        // Fassade (Wahl im Werkzeug), zeigt ihre Farbe die Modellfarbe nicht mehr; dann entscheidet die Modellfarbe vor dem Markieren
+        // (Baupruefung.Ur, wie die Pruefung w). Nur Farben, keine neuen Ecken. Gegenprobe "P684W"
+        var urFarben = !Gegenprobe.Ohne("P684W") && Baupruefung.Ur.TryGetValue(this, out var uf) ? uf : null;
         for (var t = 0; t < n; t++)
         {
+            Vector3? urRahmen = null;
+            if (urFarben is not null && t < urFarben.Length)
+            {
+                var u = urFarben[t];
+                var mf = Texturen.Lesen(u with { X = Baupruefung.OhneMarken(u.X) }).Farbe;
+                urRahmen = Vector3.Distance(mf, licht) < 0.03f || Vector3.Distance(mf, dunkel) < 0.03f || Vector3.Distance(mf, tuerkis) < 0.03f ? mf : null;
+            }
+            // A 1.52.0 (P12-682 N2): Teile eines an T-Stoessen geteilten eigenen Dreiecks haben neue Ecken hinter eckenBis; das Dreieck
+            // gehoert zum eigenen Haus, wenn eine seiner Ecken dazu gehoert (sonst blieb eine Kante des Fensterkastens mit Wandmarke, Fehlerart w)
+            var eigen = Gegenprobe.Ohne("P683W") ? -1 : Enumerable.Range(0, 3).Count(j => _indizes[(t * 3) + j] < eckenBis);
             for (var j = 0; j < 3; j++)
             {
                 var e = (int)_indizes[(t * 3) + j];
-                if (e >= eckenBis)
+                if (e >= eckenBis && eigen <= 0)
                 {
                     continue;
                 }
@@ -203,6 +217,13 @@ public sealed partial class Netz
                 if (g.X >= 3.5f)
                 {
                     g -= new Vector3(Nachtlicht.Marke);
+                }
+                // A 1.52.0, P12-676 B10: mit v6 tragen die Kanten der Fensterkaesten eine Wandmarke; ohne Marke vergleichen
+                // (Rahmenfarbe ohne Textur wie A 1.51.0, Lokschuppen-Tor)
+                // seit P12-684: mit getoenter Wandfarbe zaehlt die Modellfarbe vor dem Markieren (urRahmen)
+                if (!Gegenprobe.Ohne("w") && g.X < 1.5f && g.Y >= 15.5f)
+                {
+                    g = urRahmen ?? Texturen.Lesen(g).Farbe;
                 }
                 if (g.X < 1.5f && (Vector3.Distance(g, licht) < 0.03f || Vector3.Distance(g, dunkel) < 0.03f || Vector3.Distance(g, tuerkis) < 0.03f))
                 {

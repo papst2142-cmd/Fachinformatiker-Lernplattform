@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.53.0
+Alle Hauswände zeigen jetzt eine sichtbare Struktur in ihrer eigenen Farbe, und einige kleine Fehler an Türen, Fenstern und Dächern sind behoben.
+
+- Jede Hauswand zeigt jetzt eine Struktur (Putz, Ziegel, Stein) in ihrer eigenen Farbe, auch beige, braune und graue Wände.
+- Die Türplatte am Kaufhaus ragt nicht mehr in das Fenster darüber. Fenster- und Türrahmen haben gerade Oberkanten. Büsche zeigen keine Dachziegel mehr.
+- Im Winter: Dachfenster liegen nicht mehr unter Schnee, und Schnee am Dachrand hat dieselbe Farbe wie auf dem Dach. Grünblaue Dächer werden im Herbst nicht mehr wie Pflanzen gefärbt. Fensterbänke an schräg stehenden Häusern sind ganz verschneit.
+- Kleine Leisten und Stufen an den Wänden (zum Beispiel neben der Tür des eigenen Zuhauses) sind nicht mehr heller als die Wand darunter.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.52.0
 Das Spiel kann jetzt über Vulkan zeichnen und läuft auf Tablets wieder flüssig: die Grafikkarte hat deutlich weniger Arbeit mit den Oberflächen.
 
