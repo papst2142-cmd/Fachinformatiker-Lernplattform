@@ -1,0 +1,1068 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b2_22",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Straßenbahn Uferlinie GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Straßenbahn Uferlinie GmbH betreibt in einer Großstadt drei Straßenbahnlinien mit 85 Haltestellen. An jeder Haltestelle steht ein Schaltschrank mit einem Switch; daran hängen eine Fahrgastanzeige, zwei Kameras und ein WLAN-Access-Point, alle mit Strom über das Netzkabel (PoE). Die Haltestellen sind über Glasfaser mit der Leitstelle verbunden.",
+    "Die Leitstelle überwacht alle Geräte mit SNMP. Die Linie 3 wird um sechs Haltestellen verlängert.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Abteilung Fahrgastinformation und Netze.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Fahrgastanzeigen",
+    "2. Stromversorgung über PoE",
+    "3. Überwachung mit SNMP",
+    "4. Verlängerung der Linie 3"
+   ],
+   "themen": [
+    "Fahrgastanzeigen",
+    "PoE an Haltestellen",
+    "SNMP-Überwachung",
+    "Verlängerung Linie 3"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Pseudocode der Anzeige für die Minuten bis zur Abfahrt mit Lücken (1) bis (3)",
+     "zeilen": [
+      " 1  funktion anzeigeText(abfahrt, jetzt)",
+      " 2    // abfahrt und jetzt in Sekunden seit Mitternacht",
+      " 3    sekunden ← ______(1)______",
+      " 4    minuten ← ganzzahl(sekunden / 60)",
+      " 5    wenn ______(2)______ dann",
+      " 6      rückgabe \"sofort\"",
+      " 7    ende wenn",
+      " 8    rückgabe ______(3)______",
+      " 9  ende funktion",
+      "",
+      "Regel: Unter einer Minute zeigt die Anzeige „sofort“, sonst die Minuten mit „ min“ dahinter, z. B. „4 min“. ganzzahl() schneidet die Nachkommastellen ab; Texte werden mit + verbunden."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "PoE-Standards (Leistung am Switch-Port und höchste Leistung am Gerät)",
+     "spalten": [
+      "Standard",
+      "am Port",
+      "am Gerät"
+     ],
+     "zeilen": [
+      [
+       "IEEE 802.3af",
+       "15,4 W",
+       "12,95 W"
+      ],
+      [
+       "IEEE 802.3at",
+       "30 W",
+       "25,5 W"
+      ],
+      [
+       "IEEE 802.3bt Typ 3",
+       "60 W",
+       "51 W"
+      ],
+      [
+       "IEEE 802.3bt Typ 4",
+       "90 W",
+       "71,3 W"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Excerpt from the monitoring guideline of the IT department",
+     "zeilen": [
+      "Traps are sent by the agent without any confirmation. Informs are acknowledged by the manager and repeated by the agent if no acknowledgement arrives.",
+      "All devices outside the data centre must use SNMPv3 with authentication and encryption (security level authPriv).",
+      "Community strings of SNMPv1 and SNMPv2c must be removed from these devices."
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Ausgewählte Objekte der MIB-2",
+     "spalten": [
+      "Name",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "sysName",
+       "Name des Geräts"
+      ],
+      [
+       "sysUpTime",
+       "Zeit seit dem letzten Start"
+      ],
+      [
+       "ifOperStatus",
+       "Zustand einer Schnittstelle (up, down)"
+      ],
+      [
+       "ifInErrors",
+       "fehlerhafte empfangene Pakete einer Schnittstelle"
+      ],
+      [
+       "ifHCInOctets",
+       "empfangene Byte einer Schnittstelle"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Fahrgastanzeigen",
+     "punkte": 25,
+     "einleitung": [
+      "Die Haltestellen erhalten neue Anzeigen mit 55 Zoll Bilddiagonale, Seitenverhältnis 16:9 und 1 920 × 1 080 Pixeln."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Würde die Leitstelle ein Bild mit 24 Bit Farbtiefe 25-mal je Sekunde unkomprimiert senden, berechnen Sie die Datenrate in Mbit/s (1 Mbit = 10^6 Bit)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Mbit/s",
+        "ergebnis": 1244.16,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "1 920 · 1 080 · 3 Byte = 6 220 800 Byte je Bild",
+        "· 8 · 25 = 1 244 160 000 Bit/s = 1 244,16 Mbit/s"
+       ],
+       "hinweise": [
+        {
+         "text": "Byte je Bild",
+         "punkte": 1
+        },
+        {
+         "text": "Bit und Bilder je Sekunde",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Mit Kompression sinkt die Datenrate auf ein Zweihundertstel. Berechnen Sie die Datenrate in Mbit/s, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Mbit/s",
+        "ergebnis": 6.22,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 6
+       },
+       "ersatzwert": {
+        "bezug": "1a",
+        "text": "Falls Sie Aufgabe 1a nicht lösen konnten, rechnen Sie mit 1 200 Mbit/s."
+       },
+       "loesung": [
+        "1 244,16 Mbit/s / 200 = 6,22 Mbit/s"
+       ],
+       "hinweise": [
+        {
+         "text": "durch 200 geteilt",
+         "punkte": 1
+        },
+        {
+         "text": "Einheit beibehalten",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Pixeldichte der Anzeige in Pixel je Zoll (ppi), gerundet auf eine ganze Zahl. Die Breite ergibt sich aus Diagonale · 16 / √(16² + 9²)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "ppi",
+        "ergebnis": 40,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "√(256 + 81) = 18,36",
+        "Breite = 55 · 16 / 18,36 = 47,94 Zoll",
+        "1 920 / 47,94 = 40 ppi"
+       ],
+       "hinweise": [
+        {
+         "text": "Breite in Zoll",
+         "punkte": 1
+        },
+        {
+         "text": "Pixel durch Breite",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Leitstelle den Anzeigen nur die Daten (Linie, Ziel, Abfahrtszeit) statt fertiger Bilder sendet."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Daten sind nur wenige Byte groß; die Anzeige erzeugt das Bild selbst. Das spart Bandbreite gegenüber Bildern oder Video und funktioniert auch bei langsamer Verbindung; die Darstellung kann je Anzeige angepasst werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Daten sehr klein",
+         "punkte": 1
+        },
+        {
+         "text": "Anzeige erzeugt Bild selbst",
+         "punkte": 1
+        },
+        {
+         "text": "Bandbreite gespart/robust",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die eine Anzeige für jede Abfahrt außer der Linie braucht."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Ziel",
+        "Abfahrtszeit bzw. Minuten",
+        "Verspätung",
+        "Gleis/Bahnsteig",
+        "Hinweis auf Störung",
+        "Barrierefreiheit (Niederflur)"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) bis (3) im Pseudocode der Anlage 1."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "abfahrt - jetzt",
+           "abfahrt − jetzt"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "minuten < 1",
+           "minuten = 0",
+           "sekunden < 60",
+           "minuten == 0"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(3)",
+          "art": "text",
+          "loesung": [
+           "minuten + \" min\"",
+           "text(minuten) + \" min\"",
+           "minuten + ' min'"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "(1) abfahrt − jetzt",
+        "(2) minuten < 1 (gleichwertig: sekunden < 60)",
+        "(3) minuten + \" min\""
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Stromversorgung über PoE",
+     "punkte": 26,
+     "einleitung": [
+      "Alle Geräte einer Haltestelle werden über den Switch im Schaltschrank mit Strom versorgt (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 2 den kleinsten PoE-Standard, der das Gerät versorgt. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Gerät (Leistung am Gerät)",
+         "PoE-Standard"
+        ],
+        "zeilen": [
+         [
+          "Kamera ohne Heizung (11 W)",
+          "802.3af"
+         ],
+         [
+          "Fahrgastanzeige (45 W)",
+          {
+           "loesung": [
+            "802.3bt Typ 3",
+            "bt Typ 3",
+            "IEEE 802.3bt Typ 3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "WLAN-Access-Point (22 W)",
+          {
+           "loesung": [
+            "802.3at",
+            "IEEE 802.3at",
+            "PoE+"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kamera mit Heizung für den Winter (65 W)",
+          {
+           "loesung": [
+            "802.3bt Typ 4",
+            "bt Typ 4",
+            "IEEE 802.3bt Typ 4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Notrufsäule (9 W)",
+          {
+           "loesung": [
+            "802.3af",
+            "IEEE 802.3af",
+            "PoE"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Anzeige 45 W: 802.3bt Typ 3 (bis 51 W)",
+        "Access Point 22 W: 802.3at (bis 25,5 W)",
+        "Kamera mit Heizung 65 W: 802.3bt Typ 4",
+        "Notrufsäule 9 W: 802.3af"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie mit Anlage 2 für 802.3at den Anteil der Leistung, der auf dem Kabel verloren geht, in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 15,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Verlust: 30 W − 25,5 W = 4,5 W",
+        "4,5 W / 30 W = 0,15 = 15 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Verlust in Watt",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "An einer Haltestelle hängen eine Anzeige (51 W), zwei Kameras (je 12,95 W) und ein Access Point (25,5 W). Das PoE-Budget des Switches beträgt 120 W. Berechnen Sie die verbleibende Reserve in Watt."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 17.6,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "51 W + 2 · 12,95 W + 25,5 W = 102,4 W",
+        "120 W − 102,4 W = 17,6 W"
+       ],
+       "hinweise": [
+        {
+         "text": "Summe der Geräte",
+         "punkte": 1
+        },
+        {
+         "text": "Reserve gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum an den Haltestellen PoE statt einer eigenen Steckdose je Gerät verwendet wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Je Gerät reicht ein Kabel für Daten und Strom; es muss keine 230-V-Leitung zu Anzeige oder Kamera gelegt werden. Alle Geräte hängen am Switch; eine USV im Schaltschrank sichert sie gemeinsam, und der Switch kann ein hängendes Gerät aus der Ferne neu starten."
+       ],
+       "hinweise": [
+        {
+         "text": "ein Kabel für Daten und Strom",
+         "punkte": 1
+        },
+        {
+         "text": "zentrale Absicherung (USV)",
+         "punkte": 1
+        },
+        {
+         "text": "Neustart aus der Ferne",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie der Switch erkennt, ob ein angeschlossenes Gerät PoE verträgt und wie viel Leistung es braucht."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Vor dem Einschalten legt der Switch eine kleine Spannung an und misst einen bestimmten Widerstand (Erkennung). Nur wenn das Gerät ihn zeigt, folgt die Einteilung in eine Klasse (Klassifizierung); danach schaltet der Switch die volle Spannung mit der Leistung dieser Klasse zu."
+       ],
+       "hinweise": [
+        {
+         "text": "Erkennung mit kleiner Spannung",
+         "punkte": 1
+        },
+        {
+         "text": "Klassifizierung der Leistung",
+         "punkte": 1
+        },
+        {
+         "text": "erst dann volle Versorgung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Anforderungen an einen Switch im Schaltschrank einer Haltestelle."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "erweiterter Temperaturbereich (Frost, Hitze)",
+        "ausreichendes PoE-Budget",
+        "Montage auf Hutschiene",
+        "verwaltbar (VLAN, SNMP)",
+        "Glasfaser-Anschluss (SFP)",
+        "Überspannungsschutz"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie Glasfaser und Kupferkabel für die Verbindung der Haltestellen zur Leitstelle anhand der Reichweite und der Störfestigkeit."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Reichweite: Kupfer (Twisted Pair) bis 100 m; Glasfaser mehrere Kilometer ohne Zwischenverstärker.",
+        "Störfestigkeit: Kupfer kann durch die Fahrleitung und Motoren der Bahn gestört werden und leitet Überspannung weiter; Glasfaser ist unempfindlich gegen elektrische Störungen und trennt die Potenziale."
+       ],
+       "hinweise": [
+        {
+         "text": "Reichweite verglichen",
+         "punkte": 2
+        },
+        {
+         "text": "Störfestigkeit verglichen",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Überwachung mit SNMP",
+     "punkte": 24,
+     "einleitung": [
+      "Die Leitstelle fragt alle Switches und Anzeigen regelmäßig per SNMP ab und erhält Meldungen bei Störungen (Anlagen 3 und 4)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Wege, auf denen die Leitstelle per SNMP von einer Störung erfährt."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Abfrage (Polling): Der Manager fragt die Agenten in festen Abständen nach Werten (GET) und erkennt Abweichungen, z. B. Schnittstelle „down“.",
+        "Meldung des Agenten (Trap/Inform): Das Gerät schickt bei einem Ereignis von selbst eine Nachricht an den Manager, ohne auf die nächste Abfrage zu warten."
+       ],
+       "hinweise": [
+        {
+         "text": "Polling erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "Trap/Inform erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 4 das Objekt, das die Leitstelle abfragt. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Frage der Leitstelle",
+         "Objekt"
+        ],
+        "zeilen": [
+         [
+          "Wie heißt das Gerät?",
+          "sysName"
+         ],
+         [
+          "Wurde der Switch in der Nacht neu gestartet?",
+          {
+           "loesung": [
+            "sysUpTime"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ist der Port zur Anzeige verbunden?",
+          {
+           "loesung": [
+            "ifOperStatus"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ist das Kabel zur Kamera beschädigt (fehlerhafte Pakete)?",
+          {
+           "loesung": [
+            "ifInErrors"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Wie viele Daten hat die Kamera gesendet?",
+          {
+           "loesung": [
+            "ifHCInOctets"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Neustart: sysUpTime",
+        "Port verbunden: ifOperStatus",
+        "fehlerhafte Pakete: ifInErrors",
+        "Datenmenge: ifHCInOctets (beim Switch-Port empfangen)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Die Leitstelle fragt an jeder der 85 Haltestellen drei Geräte mit je 20 Werten einmal pro Minute ab; jede Abfrage mit Antwort umfasst 120 Byte. Berechnen Sie die Datenmenge je Tag in MB (1 MB = 10^6 Byte)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "MB",
+        "ergebnis": 881.28,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "85 · 3 · 20 = 5 100 Werte je Minute",
+        "· 1 440 Minuten · 120 Byte = 881 280 000 Byte = 881,28 MB"
+       ],
+       "hinweise": [
+        {
+         "text": "Werte je Minute",
+         "punkte": 1
+        },
+        {
+         "text": "Minuten je Tag und Byte",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die Aussage, die zutrifft."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Ein Trap wird wiederholt, bis der Manager ihn bestätigt.",
+         "Ein Inform wird vom Manager bestätigt und sonst wiederholt.",
+         "Geräte an den Haltestellen dürfen SNMPv2c weiter nutzen.",
+         "authPriv bedeutet Anmeldung ohne Verschlüsselung."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Laut Anlage 3 werden Informs bestätigt und wiederholt (acknowledged … repeated); Traps nicht. Außerhalb des Rechenzentrums ist SNMPv3 mit authPriv (Anmeldung und Verschlüsselung) Pflicht."
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3, was an den Switches der Haltestellen geändert werden muss."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Auf SNMPv3 mit Anmeldung und Verschlüsselung (authPriv) umstellen, Benutzer mit Schlüsseln anlegen und die Community-Strings von SNMPv1/v2c entfernen."
+       ],
+       "hinweise": [
+        {
+         "text": "SNMPv3 einrichten",
+         "punkte": 1
+        },
+        {
+         "text": "authPriv: Anmeldung und Verschlüsselung",
+         "punkte": 1
+        },
+        {
+         "text": "Community-Strings entfernen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Community-Strings an den Haltestellen ein Risiko sind."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Community wird bei SNMPv1/v2c im Klartext übertragen. Wer an einer Haltestelle Zugang zum Netz bekommt, kann sie mitlesen und damit Geräte abfragen oder bei Schreibrechten Einstellungen ändern."
+       ],
+       "hinweise": [
+        {
+         "text": "Klartext",
+         "punkte": 1
+        },
+        {
+         "text": "Haltestellen öffentlich zugänglich",
+         "punkte": 1
+        },
+        {
+         "text": "Abfragen/Ändern möglich",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Werte, bei denen die Leitstelle einen Alarm erhalten soll."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Port einer Anzeige down",
+        "PoE-Reserve unter Grenzwert",
+        "steigende Fehlerzähler (ifInErrors)",
+        "Neustart eines Switches",
+        "Temperatur im Schaltschrank zu hoch",
+        "Glasfaserverbindung down"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Verlängerung der Linie 3",
+     "punkte": 25,
+     "einleitung": [
+      "Für die neuen Haltestellen ist der Bereich 10.70.8.0/22 vorgesehen. Jede Haltestelle erhält ein eigenes Netz mit der Maske /26; die Netze werden der Reihe nach ab 10.70.8.0 vergeben."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Zahl der /26-Netze im Bereich und die Zahl der nutzbaren Adressen je Netz."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Zahl der Netze",
+          "art": "zahl",
+          "loesung": [
+           "16"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "nutzbare Adressen je Netz",
+          "art": "zahl",
+          "loesung": [
+           "62"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "26 − 22 = 4 Bit: 2^4 = 16 Netze",
+        "32 − 26 = 6 Bit: 2^6 − 2 = 62 Adressen"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie für die sechste neue Haltestelle die Netzadresse und die letzte nutzbare Adresse."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netzadresse",
+          "art": "ip",
+          "loesung": [
+           "10.70.9.64"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "letzte nutzbare Adresse",
+          "art": "ip",
+          "loesung": [
+           "10.70.9.126"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "sechste Haltestelle = fünf Netze weiter: 5 · 64 = 320 = 256 + 64 → 10.70.9.64",
+        "Broadcast 10.70.9.127, letzte nutzbare 10.70.9.126"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Anzeige erhält je Abfahrt eine Nachricht. Ergänzen Sie den kleinsten passenden Datentyp (bool, byte 0 bis 255, short −32 768 bis 32 767, int, String). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Wert",
+         "Datentyp"
+        ],
+        "zeilen": [
+         [
+          "Linie (1 bis 99)",
+          "byte"
+         ],
+         [
+          "Ziel (z. B. „Ostbahnhof“)",
+          {
+           "loesung": [
+            "String",
+            "string",
+            "Zeichenkette"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Minuten bis zur Abfahrt (0 bis 120)",
+          {
+           "loesung": [
+            "byte"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Verspätung in Sekunden (−600 bis 3 600)",
+          {
+           "loesung": [
+            "short"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Fahrzeug ist ein Niederflurwagen (ja/nein)",
+          {
+           "loesung": [
+            "bool",
+            "boolean"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Ziel: String",
+        "Minuten 0 bis 120: byte",
+        "Verspätung mit Vorzeichen bis 3 600: short",
+        "Niederflur: bool"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum jede Haltestelle ein eigenes Netz erhält statt eines gemeinsamen großen Netzes."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Broadcasts und Störungen (z. B. ein fehlerhaftes Gerät, eine Schleife) bleiben in einer Haltestelle. Zwischen den Netzen kann die Leitstelle filtern; eine übernommene Kamera erreicht nicht die Geräte anderer Haltestellen."
+       ],
+       "hinweise": [
+        {
+         "text": "kleinere Broadcast-Domäne",
+         "punkte": 1
+        },
+        {
+         "text": "Störungen bleiben lokal",
+         "punkte": 1
+        },
+        {
+         "text": "Filtern/Absichern zwischen Haltestellen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Schritte der Inbetriebnahme einer neuen Haltestelle vor der Freigabe."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Switch nach Vorlage einrichten (Adressen, VLAN, SNMPv3, PoE-Prioritäten) und in die Überwachung der Leitstelle aufnehmen.",
+        "Alle Geräte prüfen: Anzeige zeigt Testabfahrten, Kameras liefern Bild, Access Point sendet; Ergebnisse dokumentieren."
+       ],
+       "hinweise": [
+        {
+         "text": "Konfiguration und Aufnahme in die Überwachung",
+         "punkte": 2
+        },
+        {
+         "text": "Funktionsprüfung und Dokumentation",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum der Bereich 10.70.8.0/22 für sechs Haltestellen gewählt wird, obwohl er 16 Netze enthält."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Linie kann später weiter verlängert werden; neue Haltestellen erhalten dann Netze aus demselben Bereich. Die Regeln in Firewall und Routing für 10.70.8.0/22 müssen dafür nicht geändert werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Reserve für spätere Erweiterung",
+         "punkte": 1
+        },
+        {
+         "text": "Netze bleiben zusammenhängend",
+         "punkte": 1
+        },
+        {
+         "text": "Regeln müssen nicht geändert werden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die für jede neue Haltestelle dokumentiert werden."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Netz und Adressen der Geräte",
+        "Standort und Schaltschrank",
+        "Gerätetypen mit Seriennummern",
+        "Port-Belegung des Switches",
+        "Glasfaser-Verbindung",
+        "Datum der Inbetriebnahme"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
