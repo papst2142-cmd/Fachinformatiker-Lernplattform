@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.81.0
+
+Gleiche Bedienung wie S 0.80.3; Häuser werden schneller gebaut und genauer geprüft.
+
+- Die gemeinsame Zeichentechnik zeigt Hauswände in ihrer eigenen Farbe mit der Struktur der Oberfläche.
+- Gleiche Häuser baut das Werkzeug nur einmal; die Prüfung der Stadt und das Licht übernehmen unveränderte Häuser, statt sie neu zu rechnen.
+- Die Bauprüfung findet weitere kleine Fehler (Türplatte am Vordach, schiefe Rahmen, Schnee an dünnen Kanten schräger Häuser), und das Werkzeug behebt sie beim Bauen.
+
 ## S 0.80.3
 
 Gleiche Bedienung wie S 0.80.2; die gemeinsame Zeichentechnik mit der Lernplattform ist auf dem neuen Stand.

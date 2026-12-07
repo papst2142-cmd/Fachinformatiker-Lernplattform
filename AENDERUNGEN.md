@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.54.0
+Hauswände sehen echter aus, und die Stadt wird schneller gebaut.
+
+- Hauswände zeigen jetzt ihre eigene Farbe mit der Struktur der Oberfläche (zum Beispiel Rauputz oder Ziegel). Bisher überdeckte das Bild der Oberfläche die Farbe der Wand.
+- Kleine Baufehler an Häusern sind behoben: Die Türplatte am Kaufhaus sitzt wieder richtig am Vordach, Rahmen um Fenster stehen nicht mehr schief über die Wand hinaus, und Schnee liegt auch an schräg gestellten Häusern nicht mehr auf zu dünnen Kanten. Eine eingebaute Bauprüfung kontrolliert jedes Haus beim Bauen auf solche Fehler.
+- Die Häuser der Stadt werden deutlich schneller gebaut. Gleiche Häuser baut das Spiel nur einmal und setzt sie dann an ihre Stelle; das Licht in der Nacht wird erst danach berechnet. Das verkürzt das Betreten der Stadt.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.3
 Das Spiel gibt schwächeren Grafikchips weniger Arbeit. Das Bild bleibt gleich.
 
