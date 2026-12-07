@@ -1,0 +1,1210 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b2_24",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Speichenwerk Fahrradmanufaktur GmbH",
+   "themen": [
+    "Telefonie und PoE",
+    "Split-DNS",
+    "ARP-Verdacht",
+    "Montagehalle"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Speichenwerk GmbH baut Fahrräder in Handarbeit und verkauft sie über einen eigenen Webshop. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der IT der Speichenwerk GmbH.",
+    "Die Telefonanlage wird durch Telefone im Netz ersetzt, der Webshop soll intern und extern unter demselben Namen erreichbar sein, ein Verdacht auf einen Angriff im Büronetz ist zu prüfen und eine neue Montagehalle wird angebunden.",
+    "VLANs: 10 Büro und Montage-PCs, 30 Telefonie, 40 Kameras, 50 DMZ, 99 Verwaltung der Netzgeräte.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Telefonie und PoE",
+    "2. Namensauflösung für den Webshop",
+    "3. Verdacht im Büronetz",
+    "4. Neue Montagehalle anbinden"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "englisch",
+     "titel": "Switch GS-24P data sheet (excerpt)",
+     "zeilen": [
+      "24 × 1 GbE ports with PoE+ (IEEE 802.3at), up to 30 W per port.",
+      "Total PoE budget: 370 W.",
+      "4 × 10 GbE SFP+ uplink ports.",
+      "LLDP-MED for automatic voice VLAN assignment to IP phones.",
+      "QoS: 8 queues per port, strict priority and weighted round robin."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "ausgabe",
+     "titel": "Abfrage an einem PC im Büro",
+     "zeilen": [
+      "C:\\> nslookup shop.speichenwerk.example",
+      "Server:  dns1.speichenwerk.intern",
+      "Address:  10.40.20.5",
+      "",
+      "Nicht autorisierende Antwort:",
+      "Name:    shop.speichenwerk.example",
+      "Address:  203.0.113.50"
+     ],
+     "eingaben": [
+      1
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "ausgabe",
+     "titel": "Mitschnitt im Büronetz (VLAN 10), nur ARP",
+     "zeilen": [
+      "Nr.  Zeit   Quelle             Ziel               Info",
+      "1    0,000  00:24:e8:3a:11:02  ff:ff:ff:ff:ff:ff  Who has 10.40.10.1? Tell 10.40.10.57",
+      "2    0,001  00:1b:54:7f:00:01  00:24:e8:3a:11:02  10.40.10.1 is at 00:1b:54:7f:00:01",
+      "3    2,310  02:00:5e:be:ef:01  ff:ff:ff:ff:ff:ff  10.40.10.1 is at 02:00:5e:be:ef:01",
+      "4    2,812  02:00:5e:be:ef:01  ff:ff:ff:ff:ff:ff  10.40.10.1 is at 02:00:5e:be:ef:01",
+      "5    3,314  02:00:5e:be:ef:01  ff:ff:ff:ff:ff:ff  10.40.10.1 is at 02:00:5e:be:ef:01"
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "ausgabe",
+     "titel": "ARP-Tabelle des PCs 10.40.10.57 nach dem Mitschnitt",
+     "zeilen": [
+      "C:\\> arp -a",
+      "Schnittstelle: 10.40.10.57",
+      "  Internetadresse    Physische Adresse    Typ",
+      "  10.40.10.1         02-00-5e-be-ef-01    dynamisch",
+      "  10.40.10.20        00-24-e8-51-07-9c    dynamisch"
+     ],
+     "eingaben": [
+      1
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "netzplan",
+     "titel": "Anbindung der neuen Montagehalle (Planung)",
+     "knoten": [
+      {
+       "id": "core",
+       "typ": "switch",
+       "name": "Core-Switch (Verwaltung)",
+       "x": 1,
+       "y": 1
+      },
+      {
+       "id": "h1",
+       "typ": "switch",
+       "name": "Switch Halle SW-H1",
+       "x": 5,
+       "y": 1,
+       "info": [
+        "Typ GS-24P (Anlage 1)"
+       ]
+      },
+      {
+       "id": "ap",
+       "typ": "wlan",
+       "name": "Zugangspunkt Halle",
+       "x": 7,
+       "y": 3,
+       "info": [
+        "Personal-WLAN VLAN 10, Verwaltung VLAN 99"
+       ]
+      },
+      {
+       "id": "pc",
+       "typ": "pc",
+       "name": "Montage-PC",
+       "x": 5,
+       "y": 4
+      },
+      {
+       "id": "cam",
+       "typ": "pc",
+       "name": "Kamera Rolltor",
+       "x": 3,
+       "y": 4,
+       "info": [
+        "Kamera, VLAN 40"
+       ]
+      }
+     ],
+     "kanten": [
+      {
+       "von": "core",
+       "nach": "h1",
+       "text": "180 m, Medium offen (Aufgabe 4)"
+      },
+      {
+       "von": "h1",
+       "nach": "ap",
+       "text": ""
+      },
+      {
+       "von": "h1",
+       "nach": "pc",
+       "text": ""
+      },
+      {
+       "von": "h1",
+       "nach": "cam",
+       "text": ""
+      }
+     ],
+     "zeilen": [
+      "Netzgeräte werden über VLAN 99 verwaltet; auf Trunks läuft VLAN 99 ungetaggt (Native VLAN)."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Telefonie und PoE",
+     "punkte": 25,
+     "einleitung": [
+      "Im Bürogebäude werden 16 Telefone (je 7 W), 4 Zugangspunkte (je 18 W) und 3 Kameras (je 12 W) über einen Switch nach Anlage 1 mit Strom versorgt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 1 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Je Port sind bis zu 30 W möglich.",
+         "Alle Ports zusammen liefern höchstens 370 W.",
+         "Die Uplinks sind Kupferports mit 1 Gbit/s.",
+         "Der Switch kann den Telefonen das Sprach-VLAN automatisch mitteilen."
+        ],
+        "richtig": [
+         0,
+         1,
+         3
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: 30 W je Port; 370 W gesamt; Sprach-VLAN per LLDP-MED. Die Uplinks sind 10-GbE-SFP+."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Leistungsbedarf aller Geräte über PoE in Watt."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 220,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "16 × 7 W = 112 W",
+        "4 × 18 W = 72 W",
+        "3 × 12 W = 36 W",
+        "Summe: 220 W"
+       ],
+       "hinweise": [
+        {
+         "text": "Leistung je Gerätegruppe",
+         "punkte": 1
+        },
+        {
+         "text": "addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, wie viel Prozent des PoE-Budgets aus Anlage 1 noch frei sind. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 40.54,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 32.43,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "ersatzwert": {
+        "bezug": "1b",
+        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 250 W."
+       },
+       "loesung": [
+        "370 W − 220 W = 150 W",
+        "150 W ÷ 370 W × 100 ≈ 40,54 %",
+        "Mit dem Ersatzwert: 120 W ÷ 370 W × 100 ≈ 32,43 %"
+       ],
+       "hinweise": [
+        {
+         "text": "freie Leistung auf das Budget bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "An den Telefonen hängt jeweils ein PC. Erläutern Sie, wie Telefon und PC an einem Switchport in verschiedenen VLANs arbeiten."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Der Switchport ist für VLAN 10 ohne Tag und für das Sprach-VLAN 30 mit Tag eingerichtet.",
+        "Das Telefon sendet seine Sprache getaggt in VLAN 30 (VLAN per LLDP-MED erfahren).",
+        "Der PC am eingebauten Switch des Telefons sendet ungetaggt und landet in VLAN 10."
+       ],
+       "hinweise": [
+        {
+         "text": "Port mit zwei VLANs",
+         "punkte": 1
+        },
+        {
+         "text": "Telefon getaggt",
+         "punkte": 1
+        },
+        {
+         "text": "PC ungetaggt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie QoS die Sprachqualität sichert, wenn gleichzeitig große Dateien übertragen werden."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Sprachpakete werden markiert (z. B. DSCP EF).",
+        "Der Switch legt sie in eine Warteschlange mit strikter Priorität.",
+        "Sie werden zuerst gesendet, Verzögerung und Schwankung bleiben klein."
+       ],
+       "hinweise": [
+        {
+         "text": "Markierung",
+         "punkte": 1
+        },
+        {
+         "text": "Warteschlange mit Vorrang",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkung auf Verzögerung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "berechnen",
+       "text": [
+        "Ein Gespräch mit G.711 braucht je Richtung 87,2 kbit/s. Berechnen Sie die Datenrate je Richtung für 12 gleichzeitige Gespräche in kbit/s."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "kbit/s",
+        "ergebnis": 1046.4,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "12 × 87,2 kbit/s = 1 046,4 kbit/s"
+       ],
+       "hinweise": [
+        {
+         "text": "mit der Zahl der Gespräche multipliziert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Netzwerte, die für eine gute Sprachqualität klein bleiben müssen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Verzögerung (Latenz)",
+        "Schwankung der Laufzeit (Jitter)",
+        "Paketverlust",
+        "Echo"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Vorteile, die Geräte über PoE mit Strom zu versorgen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "keine Steckdose am Gerät nötig",
+        "zentrale USV am Switch versorgt alle Geräte",
+        "Geräte lassen sich per Switch neu starten",
+        "weniger Kabel und Netzteile"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Namensauflösung für den Webshop",
+     "punkte": 24,
+     "einleitung": [
+      "Der Webshop shop.speichenwerk.example steht in der DMZ mit der Adresse 10.40.50.20. Aus dem Internet ist er über 203.0.113.50 erreichbar (NAT). Der Mailserver hat 10.40.50.25. Der interne DNS-Server ist 10.40.20.5."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie das Prinzip Split-DNS für den Webshop."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Für denselben Namen gibt es zwei DNS-Zonen: eine interne und eine öffentliche.",
+        "Der interne DNS-Server antwortet mit 10.40.50.20, der öffentliche mit 203.0.113.50.",
+        "So erreichen alle den Shop unter demselben Namen auf dem passenden Weg."
+       ],
+       "hinweise": [
+        {
+         "text": "zwei Zonen für denselben Namen",
+         "punkte": 1
+        },
+        {
+         "text": "verschiedene Antworten innen und außen",
+         "punkte": 1
+        },
+        {
+         "text": "Nutzen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die interne Zone speichenwerk.example. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Name",
+         "Typ",
+         "Wert"
+        ],
+        "zeilen": [
+         [
+          "shop.speichenwerk.example",
+          "A",
+          "10.40.50.20"
+         ],
+         [
+          "www.speichenwerk.example",
+          {
+           "loesung": [
+            "CNAME"
+           ],
+           "punkte": 1
+          },
+          "shop.speichenwerk.example"
+         ],
+         [
+          "speichenwerk.example",
+          {
+           "loesung": [
+            "MX"
+           ],
+           "punkte": 1
+          },
+          "10 mail.speichenwerk.example"
+         ],
+         [
+          "mail.speichenwerk.example",
+          "A",
+          {
+           "loesung": [
+            "10.40.50.25"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "shop.speichenwerk.example",
+          {
+           "loesung": [
+            "AAAA"
+           ],
+           "punkte": 1
+          },
+          "2001:db8:77:50::20"
+         ]
+        ]
+       },
+       "loesung": [
+        "www: CNAME (Alias auf shop)",
+        "Domäne: MX (Mailserver)",
+        "mail: A 10.40.50.25",
+        "IPv6-Adresse: AAAA"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Adresse, die ein Kunde im Internet für shop.speichenwerk.example bekommt."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Adresse",
+          "art": "ip",
+          "loesung": [
+           "203.0.113.50"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "öffentliche Zone: 203.0.113.50"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Ein PC fragt den internen DNS-Server nach www.radverband.example. Beschreiben Sie zwei Wege, auf denen der Server die Antwort beschafft."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Weiterleitung: der Server fragt einen festgelegten DNS-Server (z. B. des Anbieters) und gibt dessen Antwort zurück.",
+        "Rekursive Auflösung: der Server fragt selbst nacheinander einen Root-Server, den Server für .example und den zuständigen Server für radverband.example."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Weg beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Weg beschrieben",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Bedeutung der TTL eines DNS-Eintrags, wenn der Webshop umziehen soll."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die TTL gibt an, wie lange andere Server und PCs die Antwort zwischenspeichern.",
+        "Vor dem Umzug wird sie verkürzt (z. B. 300 s).",
+        "Dann gilt die neue Adresse schnell überall."
+       ],
+       "hinweise": [
+        {
+         "text": "Bedeutung der TTL",
+         "punkte": 1
+        },
+        {
+         "text": "vor dem Umzug verkürzen",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkung beim Umzug",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 2, was bei der Namensauflösung im Büro falsch läuft, und nennen Sie die Abhilfe."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Der interne DNS-Server liefert die öffentliche Adresse 203.0.113.50 („nicht autorisierend“).",
+        "In der internen Zone fehlt der Eintrag für shop, der Server holt die Antwort von außen.",
+        "Abhilfe: A-Eintrag shop → 10.40.50.20 in der internen Zone anlegen."
+       ],
+       "hinweise": [
+        {
+         "text": "falsche Adresse erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "fehlender interner Eintrag",
+         "punkte": 1
+        },
+        {
+         "text": "Abhilfe",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die PCs im Büro den Shop über die interne Adresse erreichen sollen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Mit der öffentlichen Adresse müssten die Pakete über die Firewall hinaus und wieder hinein (NAT-Umweg), das klappt oft nicht.",
+        "Der Internetanschluss wird unnötig belastet.",
+        "Interne Regeln und Protokolle der Firewall greifen dann sauber."
+       ],
+       "hinweise": [
+        {
+         "text": "NAT-Umweg",
+         "punkte": 1
+        },
+        {
+         "text": "Last am Anschluss",
+         "punkte": 1
+        },
+        {
+         "text": "weiterer Grund",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Maßnahmen, die den DNS-Dienst absichern."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zonentransfer nur an bekannte Server erlauben",
+        "rekursive Auflösung nur für interne Clients",
+        "DNSSEC für die öffentliche Zone",
+        "Updates und Protokollierung"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Verdacht im Büronetz",
+     "punkte": 24,
+     "einleitung": [
+      "Ein Kollege meldet, dass das Internet im Büro immer wieder hängt. Sie schneiden im VLAN 10 mit (Anlage 3) und lassen sich die ARP-Tabelle eines PCs zeigen (Anlage 4). Das Gateway 10.40.10.1 hat die MAC-Adresse 00:1b:54:7f:00:01."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Aufgabe von ARP."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "ARP ermittelt zu einer IP-Adresse im eigenen Netz die MAC-Adresse.",
+        "Der PC fragt per Broadcast, das Gerät mit der Adresse antwortet.",
+        "Die Zuordnung wird in der ARP-Tabelle zwischengespeichert."
+       ],
+       "hinweise": [
+        {
+         "text": "IP-Adresse zu MAC-Adresse",
+         "punkte": 1
+        },
+        {
+         "text": "Anfrage per Broadcast",
+         "punkte": 1
+        },
+        {
+         "text": "Zwischenspeicher",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Ziel-MAC-Adresse von Paket 1."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Ziel-MAC",
+          "art": "text",
+          "loesung": [
+           "ff:ff:ff:ff:ff:ff",
+           "ff-ff-ff-ff-ff-ff",
+           "FF:FF:FF:FF:FF:FF"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "ff:ff:ff:ff:ff:ff (Broadcast)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 3 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Paket 2 ist die Antwort des Gateways.",
+         "Die Pakete 3 bis 5 wurden ohne vorherige Anfrage gesendet.",
+         "Paket 1 wird nur an das Gateway gesendet.",
+         "ARP arbeitet auf der Anwendungsschicht."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Zutreffend: Paket 2 vom Gateway; 3 bis 5 ohne Anfrage."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, was hier vermutlich geschieht und welche Folge das hat."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "anlagen": [
+        "3",
+        "4"
+       ],
+       "loesung": [
+        "Ein fremdes Gerät (02:00:5e:be:ef:01) gibt sich mit ungefragten ARP-Antworten als Gateway aus (ARP-Spoofing).",
+        "Die PCs schicken ihren Verkehr an dieses Gerät; es kann mitlesen oder verändern (Man in the Middle), oder der Verkehr bricht ab, wie gemeldet."
+       ],
+       "hinweise": [
+        {
+         "text": "ARP-Spoofing erkannt",
+         "punkte": 2
+        },
+        {
+         "text": "Folge erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die MAC-Adresse, die der PC jetzt für das Gateway gespeichert hat."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "MAC-Adresse",
+          "art": "text",
+          "loesung": [
+           "02-00-5e-be-ef-01",
+           "02:00:5e:be:ef:01"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "02-00-5e-be-ef-01 (falsch, richtig wäre 00-1b-54-7f-00-01)"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen gegen solche Angriffe."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Dynamic ARP Inspection am Switch",
+        "DHCP Snooping als Grundlage",
+        "Anmeldung am Port mit IEEE 802.1X",
+        "Port Security",
+        "feste ARP-Einträge für das Gateway auf wichtigen Geräten"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Die ersten drei Byte einer MAC-Adresse nennen den Hersteller. Ermitteln Sie diesen Teil für das echte Gateway."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Herstellerteil",
+          "art": "text",
+          "loesung": [
+           "00:1b:54",
+           "00-1b-54",
+           "001b54"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "00:1b:54"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie IPv6 die Aufgabe von ARP löst."
+       ],
+       "punkte": 2,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "loesung": [
+        "IPv6 nutzt dafür das Neighbor Discovery Protocol (Neighbor Solicitation und Advertisement über ICMPv6).",
+        "Statt Broadcast wird Multicast verwendet."
+       ],
+       "hinweise": [
+        {
+         "text": "NDP genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Multicast statt Broadcast",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "berechnen",
+       "text": [
+        "Das fremde Gerät sendet 50 ARP-Rahmen zu je 64 Byte je Sekunde. Berechnen Sie die Datenmenge in 10 Minuten in MB (1 MB = 10^6 Byte)."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "MB",
+        "ergebnis": 1.92,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "50 × 64 Byte = 3 200 Byte je Sekunde",
+        "3 200 Byte × 600 s = 1 920 000 Byte = 1,92 MB"
+       ],
+       "hinweise": [
+        {
+         "text": "Sekunden für 10 Minuten",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Neue Montagehalle anbinden",
+     "punkte": 27,
+     "einleitung": [
+      "Die Montagehalle steht 180 m vom Verwaltungsgebäude entfernt. Die Planung zeigt Anlage 5, den Switch der Halle Anlage 1."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Verbindungen für die Strecke zwischen Core-Switch und Switch der Halle geeignet sind."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Cat 7, Kupfer (bis 100 m)",
+         "OM4 Multimode-Glasfaser mit 10GBASE-SR (bis 400 m)",
+         "Cat 6A mit 10GBASE-T (bis 100 m)",
+         "OS2 Singlemode-Glasfaser mit 10GBASE-LR (bis 10 km)"
+        ],
+        "richtig": [
+         1,
+         3
+        ]
+       },
+       "anlagen": [
+        "1",
+        "5"
+       ],
+       "loesung": [
+        "Kupfer reicht nur bis 100 m; beide Glasfaser-Lösungen schaffen 180 m und passen zu den SFP+-Ports."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Einstellungen der Ports am Switch SW-H1. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Gerät am Port",
+         "Port-Art (Access oder Trunk)",
+         "VLAN ohne Tag"
+        ],
+        "zeilen": [
+         [
+          "Uplink zum Core-Switch",
+          "Trunk",
+          "99"
+         ],
+         [
+          "Zugangspunkt Halle",
+          {
+           "loesung": [
+            "Trunk"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "99"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Montage-PC",
+          {
+           "loesung": [
+            "Access"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "10"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kamera Rolltor",
+          {
+           "loesung": [
+            "Access"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "40"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Zugangspunkt: Trunk (VLAN 10 getaggt), Native VLAN 99",
+        "Montage-PC: Access VLAN 10",
+        "Kamera: Access VLAN 40"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Die OM4-Faser dämpft 3,0 dB je km, jede der zwei Steckverbindungen 0,5 dB. Berechnen Sie die Dämpfung der Strecke in dB."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "dB",
+        "ergebnis": 1.54,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Faser: 0,18 km × 3,0 dB/km = 0,54 dB",
+        "Stecker: 2 × 0,5 dB = 1,0 dB",
+        "Summe: 1,54 dB"
+       ],
+       "hinweise": [
+        {
+         "text": "Länge in km umgerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Die Module erlauben eine Dämpfung von höchstens 2,6 dB. Begründen Sie, ob die Strecke geeignet ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "1,54 dB ist kleiner als 2,6 dB.",
+        "Es bleibt eine Reserve von über 1 dB für Alterung, Verschmutzung oder eine Spleißstelle.",
+        "Die Strecke ist geeignet."
+       ],
+       "hinweise": [
+        {
+         "text": "Vergleich der Werte",
+         "punkte": 1
+        },
+        {
+         "text": "Reserve bedacht",
+         "punkte": 1
+        },
+        {
+         "text": "Entscheidung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Halle soll nicht von einer einzigen Leitung abhängen. Erläutern Sie zwei Möglichkeiten für eine zweite Verbindung."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Zwei Fasern bündeln (Link Aggregation, LACP): beide Leitungen arbeiten zusammen, fällt eine aus, läuft die andere weiter.",
+        "Zweite Strecke auf anderem Weg zu einem zweiten Core-Switch; Spanning Tree oder Routing schaltet bei Ausfall um."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Möglichkeit erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Möglichkeit erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum bei zwei Verbindungen ohne Bündelung das Spanning Tree Protocol nötig ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Zwei Wege zwischen Switches bilden eine Schleife.",
+        "Broadcasts kreisen dann ohne Ende und legen das Netz lahm.",
+        "STP sperrt einen Weg und gibt ihn erst bei Ausfall des anderen frei."
+       ],
+       "hinweise": [
+        {
+         "text": "Schleife erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge Broadcast-Sturm",
+         "punkte": 1
+        },
+        {
+         "text": "Arbeitsweise von STP",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die in die Dokumentation der neuen Verbindung gehören."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Kabelnummer und Faserart",
+        "Ports an beiden Enden",
+        "Messprotokoll der Dämpfung",
+        "VLANs auf dem Trunk",
+        "Lage der Trasse"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "In der Halle steht ein Schrank mit 12 Höheneinheiten (HE). Eingebaut werden Switch (1 HE), zwei Patchfelder (je 1 HE), eine Spleißbox (1 HE) und eine USV (2 HE). Ermitteln Sie die freien Höheneinheiten."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "freie HE",
+          "art": "zahl",
+          "loesung": [
+           "6"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "belegt: 1 + 2 + 1 + 2 = 6 HE, frei: 12 − 6 = 6 HE"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
