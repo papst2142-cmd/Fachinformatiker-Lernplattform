@@ -287,8 +287,11 @@ jobs:
             local var=$1 rid=$2 extra=$3
             rm -rf src/*/obj src/*/bin
             local s=$(date +%s)
+            # Lauf 11: -p:RuntimeIdentifiers galt auch fuer die Bibliotheken (MSB3030). -r setzt nur die App (die SDK
+            # nimmt RuntimeIdentifier fuer Projektverweise heraus); arm64 ist die Vorgabe der App, dann ohne Angabe.
+            local ridarg=""; [ "$rid" = "android-arm64" ] || ridarg="-r $rid"
             dotnet publish src/Lernplattform.Android -c Release -p:Probe=true \
-              -p:ApplicationId=io.github.papst2142cmd.godothuelle -p:RuntimeIdentifiers=$rid -p:TreatWarningsAsErrors=false \
+              -p:ApplicationId=io.github.papst2142cmd.godothuelle $ridarg -p:TreatWarningsAsErrors=false \
               -p:CustomAfterMicrosoftCommonTargets=$PWD/probe_godot/huelle/Huelle.targets -p:GodotHuelleAar=$aar \
               -p:GodotHuelleVariante=$var $extra -o huelle_bau_${var}_${rid} > huelle_aus/bau_${var}_${rid}.log 2>&1 \
               || { grep -E "error|Fehler" huelle_aus/bau_${var}_${rid}.log | sort -u | head -40; return 1; }
