@@ -59,8 +59,9 @@ public partial class Haupt
 
     /// <summary>GP-10 Punkt 4: welche Stufe der Lernplattform dieselbe Arbeit erlaubt (Grenzen der Engine:
     /// Niedrig 125 000 / 32, Mittel 160 000 / 40, Hoch 200 000 / 48).</summary>
-    public static string WieStufe(long dreiecke, long aufrufe) =>
-        dreiecke <= 125_000 && aufrufe <= 32 ? "Niedrig (bis 125 000 / 32)"
+    public static string WieStufe(long dreiecke, long aufrufe) => aufrufe <= 0
+        ? (dreiecke <= 125_000 ? "Niedrig" : dreiecke <= 160_000 ? "Mittel" : dreiecke <= 200_000 ? "Hoch" : "ueber Hoch") + " (nur nach Dreiecken, Aufrufe nicht messbar)"
+        : dreiecke <= 125_000 && aufrufe <= 32 ? "Niedrig (bis 125 000 / 32)"
         : dreiecke <= 160_000 && aufrufe <= 40 ? "Mittel (bis 160 000 / 40)"
         : dreiecke <= 200_000 && aufrufe <= 48 ? "Hoch (bis 200 000 / 48)"
         : "ueber Hoch (mehr als 200 000 / 48)";
@@ -73,7 +74,7 @@ public partial class Haupt
         var d = alle.Max(e => e.Dreiecke);
         var a = alle.Max(e => e.Aufrufe);
         return string.Create(CultureInfo.InvariantCulture,
-            $"{_laufStart:HH:mm:ss} | {Renderer()} | {Grafik.VariantenNamen[_g.Variante].Split(' ')[0]} {Grafik.StufenNamen[_g.Stufe]} | {(_kostenlauf ? "Kosten" : _messOrt.StartsWith("Kaufhaus", StringComparison.Ordinal) ? "Messlauf Kaufhaus" : "Messlauf")}{(Arg("--kurz") ? " (kurz)" : "")} | {alle.Min(e => e.BilderJeS):0.0} | {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0} | {alle.Max(e => e.Hoechst):0.0} ms | {alle.Sum(e => e.Halbtakt)} | {gpu} | {d} / {a} | {WieStufe(d, a)} | {(_offenGesehen.Count == 0 ? "keine" : string.Join(", ", _offenGesehen))}");
+            $"{_laufStart:HH:mm:ss} | {Renderer()} | {Grafik.VariantenNamen[_g.Variante].Split(' ')[0]} {Grafik.StufenNamen[_g.Stufe]} | {(_kostenlauf ? "Kosten" : _messOrt.StartsWith("Kaufhaus", StringComparison.Ordinal) ? "Messlauf Kaufhaus" : "Messlauf")}{(Arg("--kurz") ? " (kurz)" : "")} | {alle.Min(e => e.BilderJeS):0.0} | {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0} | {alle.Max(e => e.Hoechst):0.0} ms | {alle.Sum(e => e.Halbtakt)} | {gpu} | {d} / {(a > 0 ? a.ToString(CultureInfo.InvariantCulture) : "nicht messbar")} | {WieStufe(d, a)} | {(_offenGesehen.Count == 0 ? "keine" : string.Join(", ", _offenGesehen))}");
     }
 
     /// <summary>Speichert den Lauf als eigene Datei: erste Zeile "TABELLE\t" + Kurzzeile, danach der volle Text.</summary>

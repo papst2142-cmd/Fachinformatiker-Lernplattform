@@ -255,6 +255,6 @@ public partial class Haupt
     }
 
     private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => e.GpuMitte <= 0
-        ? string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: {Messung.Gpu(e)}, 3D Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}")
-        : string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms), 3D Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}");
+        ? string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: {Messung.Gpu(e)}, 3D Dreiecke {e.Dreiecke}, {Messung.AufrufeText(e.Aufrufe)}")
+        : string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms), 3D Dreiecke {e.Dreiecke}, {Messung.AufrufeText(e.Aufrufe)}");
 }
