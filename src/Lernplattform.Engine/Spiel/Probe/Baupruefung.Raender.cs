@@ -407,6 +407,10 @@ public static partial class Baupruefung
             var gemischt = new List<(int I, Vector3 N, Vector3 P, int Nr)>();
             var zellen = new List<List<(int I, Vector3 N, Vector3 P, int Nr)>?[]>();
             var stueck = new List<(int, int, List<int>)>();
+            // B-07 (B2): Hilfslisten je Stueck wiederverwenden statt je Kante neu anlegen (weniger Speicher, gleiches Ergebnis)
+            var treffer = new List<(int I, float T)>();
+            var schon = new HashSet<(long, long, long)>();
+            var stelle = new int[6];
             var (dVon, dBis) = ((int)((long)dn * s / stuecke), (int)((long)dn * (s + 1) / stuecke));
             for (var d = dVon; d < dBis; d++)
             {
@@ -460,8 +464,11 @@ public static partial class Baupruefung
                                 zellen.Add(such[c].Faecher);
                             }
                         }
-                        List<(int I, float T)>? treffer = null;
-                        HashSet<(long, long, long)>? schon = null;
+                        treffer.Clear();
+                        if (schon.Count > 0)
+                        {
+                            schon.Clear();
+                        }
                         foreach (var f in zellen)
                         {
                             faecher.Clear();
@@ -479,12 +486,29 @@ public static partial class Baupruefung
                             var liste = faecher[0];
                             if (faecher.Count > 1)
                             {
+                                // B-07 (B2): jedes Fach ist schon nach Nr geordnet (Nr je Zelle eindeutig) -> zusammenfuehren statt sortieren
                                 gemischt.Clear();
-                                foreach (var l in faecher)
+                                for (var m = 0; m < faecher.Count; m++)
                                 {
-                                    gemischt.AddRange(l);
+                                    stelle[m] = 0;
                                 }
-                                gemischt.Sort((u, v) => u.Nr.CompareTo(v.Nr));
+                                while (true)
+                                {
+                                    var best = -1;
+                                    var bestNr = int.MaxValue;
+                                    for (var m = 0; m < faecher.Count; m++)
+                                    {
+                                        if (stelle[m] < faecher[m].Count && faecher[m][stelle[m]].Nr < bestNr)
+                                        {
+                                            (best, bestNr) = (m, faecher[m][stelle[m]].Nr);
+                                        }
+                                    }
+                                    if (best < 0)
+                                    {
+                                        break;
+                                    }
+                                    gemischt.Add(faecher[best][stelle[best]++]);
+                                }
                                 liste = gemischt;
                             }
                             foreach (ref readonly var eintrag in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(liste))
@@ -495,16 +519,34 @@ public static partial class Baupruefung
                                 }
                                 var (i, p) = (eintrag.I, eintrag.P);
                                 var t = Vector3.Dot(p - a, richtung);
-                                if (t <= 2 * StossNah || t >= lang - (2 * StossNah) || (a + (richtung * t) - p).Length() > StossNah || !(schon ??= []).Add(R(p)))
+                                if (t <= 2 * StossNah || t >= lang - (2 * StossNah) || (a + (richtung * t) - p).Length() > StossNah || !schon.Add(R(p)))
                                 {
                                     continue;
                                 }
-                                (treffer ??= []).Add((i, t));
+                                treffer.Add((i, t));
                             }
                         }
-                    if (treffer is not null)
+                    if (treffer.Count > 0)
                     {
-                        stueck.Add((d, k, treffer.OrderBy(x => x.T).Select(x => x.I).ToList()));
+                        // B-07 (B2): stabil nach T ordnen wie OrderBy (Einfuegen, gleiche T behalten ihre Reihenfolge)
+                        var tr = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(treffer);
+                        for (var u = 1; u < tr.Length; u++)
+                        {
+                            var x = tr[u];
+                            var v = u - 1;
+                            while (v >= 0 && tr[v].T > x.T)
+                            {
+                                tr[v + 1] = tr[v];
+                                v--;
+                            }
+                            tr[v + 1] = x;
+                        }
+                        var ecken = new List<int>(tr.Length);
+                        foreach (var x in tr)
+                        {
+                            ecken.Add(x.I);
+                        }
+                        stueck.Add((d, k, ecken));
                     }
                 }
             }
@@ -973,7 +1015,11 @@ public static partial class Baupruefung
         Dictionary<(int, int, int), List<int>>? gitter = null;
         var sperre = new object();
         // Kanten nach der Mitte ihrer Projektion entlang der Normale (Raster 1 mm, Nachbarzellen mit): Endpunkte bis StufeNah gleich
-        var kanten = new Dictionary<Z3, List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>>();
+        // B-07 (B2): Zelle -> Nummer (Reihenfolge des ersten Auftretens wie die alte Liste je Zelle); die Kanten flach je Zelle in
+        // zwei Durchgaengen (zaehlen, dann einordnen) statt einer Liste je Zelle; Reihenfolge je Zelle wie vorher
+        var kanten = new Dictionary<Z3, int>((dn * 3 / 2) + 1);
+        var kZelle = new int[dn * 3];
+        var kn = 0;
         Z3 Km(Vector3 p) => new((int)MathF.Floor(p.X * 1000f), (int)MathF.Floor(p.Y * 1000f), (int)MathF.Floor(p.Z * 1000f));
         for (var d = 0; d < dn; d++)
         {
@@ -985,41 +1031,75 @@ public static partial class Baupruefung
             }
             gut[d] = true;
             n[d] = Vector3.Normalize(k);
-            var tiefe = Vector3.Dot(a, n[d]);
             for (var j = 0; j < 3; j++)
             {
-                var (p, q) = (P((int)ix[(d * 3) + j]), P((int)ix[(d * 3) + ((j + 1) % 3)]));
-                var (pp, pq) = (p - (n[d] * Vector3.Dot(p, n[d])), q - (n[d] * Vector3.Dot(q, n[d])));
-                var schl = Km((pp + pq) / 2f);
-                (kanten.TryGetValue(schl, out var l) ? l : kanten[schl] = []).Add((d, j, tiefe, pp, pq));
+                var (pp, pq) = Projektion(d, j);
+                ref var zi = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(kanten, Km((pp + pq) / 2f), out var da);
+                if (!da)
+                {
+                    zi = kanten.Count - 1;
+                }
+                kZelle[kn++] = zi;
             }
+        }
+        var zn = kanten.Count;
+        var beginn = new int[zn + 1];
+        for (var w = 0; w < kn; w++)
+        {
+            beginn[kZelle[w] + 1]++;
+        }
+        for (var w = 1; w <= zn; w++)
+        {
+            beginn[w] += beginn[w - 1];
+        }
+        var platz = beginn.AsSpan(0, zn).ToArray();
+        var flach = new (int D, int K, float Tiefe, Vector3 A, Vector3 B)[kn];
+        kn = 0;
+        for (var d = 0; d < dn; d++)
+        {
+            if (!gut[d])
+            {
+                continue;
+            }
+            var tiefe = Vector3.Dot(P((int)ix[d * 3]), n[d]);
+            for (var j = 0; j < 3; j++)
+            {
+                var (pp, pq) = Projektion(d, j);
+                flach[platz[kZelle[kn++]]++] = (d, j, tiefe, pp, pq);
+            }
+        }
+        var schluessel = new Z3[zn];
+        foreach (var (k, zi) in kanten)
+        {
+            schluessel[zi] = k;
         }
         // A 1.52.0 (P12-684, Kachel-Bau): die Zellen in Stuecken auf mehreren Kernen, Treffer je Stueck, danach in der Reihenfolge der
         // Zellen zusammen (wie nacheinander); Raster und Felder werden nur gelesen, das Gitter fuer Bedeckt einmal angelegt.
-        var zellenListe = kanten.ToArray();
-        var stuecke = Math.Max(1, Math.Min(zellenListe.Length / 256, Environment.ProcessorCount * 4));
+        var stuecke = Math.Max(1, Math.Min(zn / 256, Environment.ProcessorCount * 4));
         var ergebnis = new List<(int, int, int)>[stuecke];
         Parallel.For(0, stuecke, s =>
         {
-            var nachbarn = new List<(int D, int K, float Tiefe, Vector3 A, Vector3 B)>?[27];
+            var nachbarn = new int[27];
             var stueck = new List<(int, int, int)>();
-            for (var zi = (int)((long)zellenListe.Length * s / stuecke); zi < (int)((long)zellenListe.Length * (s + 1) / stuecke); zi++)
+            for (var zi = (int)((long)zn * s / stuecke); zi < (int)((long)zn * (s + 1) / stuecke); zi++)
             {
-                var (schl, liste) = (zellenListe[zi].Key, zellenListe[zi].Value);
+                var schl = schluessel[zi];
                     for (var m = 0; m < 27; m++)
                     {
-                        nachbarn[m] = kanten.TryGetValue(new Z3(schl.X + (m / 9) - 1, schl.Y + ((m / 3) % 3) - 1, schl.Z + (m % 3) - 1), out var l) ? l : null;
+                        nachbarn[m] = kanten.TryGetValue(new Z3(schl.X + (m / 9) - 1, schl.Y + ((m / 3) % 3) - 1, schl.Z + (m % 3) - 1), out var l) ? l : -1;
                     }
-                    foreach (var h in liste)
+                    for (var hw = beginn[zi]; hw < beginn[zi + 1]; hw++)
                     {
+                        var h = flach[hw];
                         for (var m = 0; m < 27; m++)
                         {
-                            if (nachbarn[m] is not { } andere)
+                            if (nachbarn[m] < 0)
                             {
                                 continue;
                             }
-                            foreach (var v in andere)
+                            for (var vw = beginn[nachbarn[m]]; vw < beginn[nachbarn[m] + 1]; vw++)
                             {
+                                var v = flach[vw];
                                 var stufe = v.Tiefe - h.Tiefe;
                                 if (v.D == h.D || stufe <= 2e-4f || stufe > StufeBis || Vector3.Dot(n[v.D], n[h.D]) < 0.999f
                                     || !((Vector3.Distance(h.A, v.A) < StufeNah && Vector3.Distance(h.B, v.B) < StufeNah)
@@ -1054,6 +1134,12 @@ public static partial class Baupruefung
             aus.AddRange(stueck);
         }
         return aus;
+
+        (Vector3, Vector3) Projektion(int d, int j)
+        {
+            var (p, q) = (P((int)ix[(d * 3) + j]), P((int)ix[(d * 3) + ((j + 1) % 3)]));
+            return (p - (n[d] * Vector3.Dot(p, n[d])), q - (n[d] * Vector3.Dot(q, n[d])));
+        }
 
         bool Bedeckt(Vector3 p, int ohneD)
         {
