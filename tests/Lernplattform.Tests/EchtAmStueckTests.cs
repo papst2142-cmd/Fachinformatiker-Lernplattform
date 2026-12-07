@@ -97,4 +97,21 @@ public sealed class EchtAmStueckTests
         Assert.Equal("k2", Json.Text(EchtAmStueck.NaechsteBewertung(stand)!["kennung"]));
         Assert.Null(EchtAmStueck.NaechsteBewertung(stand));
     }
+
+    /// <summary>
+    /// Weisung L-13 (Fund L06-1): die Note kommt auf jeder Ansicht aus einer Stelle (<see cref="Core.Lernen.Trainer.Note"/>, IHK-Schluessel).
+    /// Grenzen 80/81, 66/67, 49/50, 29/30 mit Gegenprobe; das Ergebnis „am Stück“ (K4) nimmt sie von dort, nie als festen Text.
+    /// </summary>
+    [Theory]
+    [InlineData(80.0, "3 (Befriedigend)", 81.0, "2 (Gut)")]
+    [InlineData(66.0, "4 (Ausreichend)", 67.0, "3 (Befriedigend)")]
+    [InlineData(49.0, "5 (Mangelhaft)", 50.0, "4 (Ausreichend)")]
+    [InlineData(29.0, "6 (Ungenügend)", 30.0, "5 (Mangelhaft)")]
+    public void Note_IhkGrenzen_GleichePunkteGleicheNote(double unter, string noteUnter, double ueber, string noteUeber)
+    {
+        Assert.Equal(noteUnter, Core.Lernen.Trainer.Note(unter));
+        Assert.Equal(noteUeber, Core.Lernen.Trainer.Note(ueber));
+        // Gegenprobe: die beiden Seiten der Grenze bekommen nie dieselbe Note
+        Assert.NotEqual(Core.Lernen.Trainer.Note(unter), Core.Lernen.Trainer.Note(ueber));
+    }
 }
