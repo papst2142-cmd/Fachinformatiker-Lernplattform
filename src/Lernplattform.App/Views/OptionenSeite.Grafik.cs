@@ -20,6 +20,11 @@ namespace Lernplattform.Views;
 public sealed partial class OptionenSeite
 {
     private readonly List<RadioButton> _grafikStufen = [];
+    private readonly List<RadioButton> _zeichenwege = [];
+    private LernText? _zeichenwegZurzeit;
+
+    /// <summary>Welle Grafik G4b: Zeile „Zurzeit: …“ des Zeichenwegs (Start-Test, Bilder).</summary>
+    internal LernText? ZeichenwegZurzeit => _zeichenwegZurzeit;
     private StackPanel? _grafikEigene;
     private Grid? _belastungTabelle;
     private TextBlock? _belastungLeer;
@@ -125,6 +130,46 @@ public sealed partial class OptionenSeite
         _grafikAnpassen = anpassen;
         panel.Children.Add(anpassen);
 
+        // Welle Grafik G4b (A 1.52.0, Weisung P12-636 2a, Texte P12-637): Zeichenweg Automatisch (Vulkan, wenn sicher) oder OpenGL
+        var zwTitel = Abschnitt(Zeichenweg.Titel);
+        zwTitel.Margin = new Thickness(0, 8, 0, 0);
+        panel.Children.Add(zwTitel);
+        panel.Children.Add(new LernText(Zeichenweg.Einleitung, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        RadioButton ZeichenwegWahl(string name, string erklaerung, ZeichenwegOption option)
+        {
+            var w = new RadioButton
+            {
+                Content = new StackPanel
+                {
+                    Spacing = 2,
+                    Children = { Schrift.Text(name, "Normal", FontWeight.SemiBold), new LernText(erklaerung, "Klein", FontWeight.Normal, "Pinsel.muted") },
+                },
+                GroupName = "zeichenweg",
+                IsChecked = Zeichenweg.OptionLesen(Zustand.Werte) == option,
+                Tag = option,
+                Margin = new Thickness(0, 0, 0, 4),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            w.Farbe(RadioButton.ForegroundProperty, "Pinsel.text");
+            Avalonia.Automation.AutomationProperties.SetName(w, name + ". " + erklaerung);
+            w.IsCheckedChanged += (_, _) =>
+            {
+                if (_setzen || w.IsChecked != true)
+                {
+                    return;
+                }
+                Ergebnis(Zustand.Aendere(werte => Zeichenweg.OptionWert(werte, option)));
+                GrafikNeu();
+            };
+            _zeichenwege.Add(w);
+            panel.Children.Add(w);
+            return w;
+        }
+        ZeichenwegWahl(Zeichenweg.NameAutomatisch, Zeichenweg.TextAutomatisch, ZeichenwegOption.Automatisch);
+        ZeichenwegWahl(Zeichenweg.NameOpenGl, Zeichenweg.TextOpenGl, ZeichenwegOption.OpenGl);
+        _zeichenwegZurzeit = new LernText(Spiel.Vulkan.ZeichenwegJetzt.Zurzeit(), "Normal", FontWeight.Normal, "Pinsel.text_dim");
+        panel.Children.Add(_zeichenwegZurzeit);
+
         var belastungTitel = Abschnitt(GrafikTexte.BelastungTitel);
         belastungTitel.Margin = new Thickness(0, 8, 0, 0);
         panel.Children.Add(belastungTitel);
@@ -229,6 +274,15 @@ public sealed partial class OptionenSeite
         if (_grafikAnpassen is not null)
         {
             _grafikAnpassen.IsChecked = Lastanpassung.Lesen(Zustand.Werte);
+        }
+        var zeichenweg = Zeichenweg.OptionLesen(Zustand.Werte);
+        foreach (var w in _zeichenwege)
+        {
+            w.IsChecked = (ZeichenwegOption?)w.Tag == zeichenweg;
+        }
+        if (_zeichenwegZurzeit is not null)
+        {
+            _zeichenwegZurzeit.Text = Spiel.Vulkan.ZeichenwegJetzt.Zurzeit();
         }
         _setzen = false;
         BelastungNeu();

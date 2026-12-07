@@ -3,6 +3,14 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.79.0
+
+Das Werkzeug kann über Vulkan zeichnen und öffnet seine 3D-Ansichten schneller.
+
+- Auf Geräten, die Vulkan sicher beherrschen, zeichnet das Werkzeug seine 3D-Ansichten über Vulkan; bei einem Fehler zeichnet es mit OpenGL weiter.
+- Die Zeichenprogramme für die Grafikkarte werden nur einmal je Start übersetzt. „Gebäude entwerfen“ und „Innenraum 3D“ öffnen sich nach der ersten 3D-Ansicht schneller.
+- Die Filterung der Oberflächen richtet sich nach der Grafikstufe, die feine Tiefenstruktur zeichnet das Werkzeug nur in der Nähe.
+
 ## S 0.78.0
 
 Das Werkzeug baut neue Städte auf der Stadt auf, die das Spiel gerade zeigt, und der Pinsel kann jetzt auch Senken mit Wasser malen.

@@ -37,6 +37,9 @@ public sealed partial class StadtFlaeche
     private static Task<TexturDatei?>? _texturenLesen;
     private static readonly object TexturenSperre = new();
     private int _texFarbe, _texTiefe;
+
+    /// <summary>F2: zuletzt gesetzte Stufe der anisotropen Filterung (<see cref="Grafikstufen.Anisotropie"/>).</summary>
+    private int _texAniso;
     private bool _texturenDa;
     private int _texVersuchtDatei = -1;
 
@@ -199,10 +202,26 @@ public sealed partial class StadtFlaeche
         gl.UseProgram(_programm);
         if (_texturenDa)
         {
+            // F2: wechselt die Stufe, die Filterung beider Felder nachziehen (der Fehler ohne Erweiterung wird verworfen)
+            var aniso = Grafikstufen.Anisotropie(_grafikWunsch);
+            var neuAniso = aniso != _texAniso;
+            _texAniso = aniso;
             aktiv(TexEinheit0 + EinheitFarbe);
             gl.BindTexture(GlTexture2DArray, _texFarbe);
+            if (neuAniso)
+            {
+                gl.TexParameteri(GlTexture2DArray, 0x84FE, aniso);
+            }
             aktiv(TexEinheit0 + EinheitTiefe);
             gl.BindTexture(GlTexture2DArray, _texTiefe);
+            if (neuAniso && _texTiefe != 0)
+            {
+                gl.TexParameteri(GlTexture2DArray, 0x84FE, aniso);
+            }
+            if (neuAniso)
+            {
+                gl.GetError();
+            }
             aktiv(TexEinheit0);
         }
     }
@@ -284,7 +303,8 @@ public sealed partial class StadtFlaeche
             gl.TexParameteri(GlTexture2DArray, 0x2802, 0x2901); // GL_TEXTURE_WRAP_S = GL_REPEAT
             gl.TexParameteri(GlTexture2DArray, 0x2803, 0x2901); // GL_TEXTURE_WRAP_T = GL_REPEAT
             gl.TexParameteri(GlTexture2DArray, 0x813D, d.Stufen - 1); // GL_TEXTURE_MAX_LEVEL
-            gl.TexParameteri(GlTexture2DArray, 0x84FE, 8); // GL_TEXTURE_MAX_ANISOTROPY (ohne Erweiterung ein Fehler, der unten gelesen wird)
+            _texAniso = Grafikstufen.Anisotropie(_grafikWunsch);
+            gl.TexParameteri(GlTexture2DArray, 0x84FE, _texAniso); // GL_TEXTURE_MAX_ANISOTROPY (ohne Erweiterung ein Fehler, der unten gelesen wird)
             return tex;
         }
         var (formatFarbe, formatTiefe) = Formate(d.Art);

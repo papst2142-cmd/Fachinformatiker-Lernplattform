@@ -30,6 +30,8 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\lernen\*.json" Exclude="..\..\inhalte_csharp\lernen\karteikarten.json;..\..\inhalte_csharp\lernen\quizfragen.json;..\..\inhalte_csharp\lernen\szenarien_ap2.json;..\..\inhalte_csharp\lernen\projektarbeiten.json;..\..\inhalte_csharp\lernen\fachgespraech.json;..\..\inhalte_csharp\lernen\pruefungssaetze.json" LogicalName="inhalte_csharp/lernen/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
     <!-- Fuer "Über das Programm": Lizenz und Hinweise zu Fremdbestandteilen -->
+    <!-- Welle Grafik G4b (A 1.52.0): SPIR-V der Shader fuer den Vulkan-Weg (erzeugt mit werkzeuge/shader/spirv.py) -->
+    <EmbeddedResource Include="Spiel\Vulkan\spirv\*.*" LogicalName="vulkan/spirv/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\LICENSE.txt;..\..\THIRD_PARTY_NOTICES.txt;..\..\THIRD_PARTY_LICENSES.txt" LogicalName="texte/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 

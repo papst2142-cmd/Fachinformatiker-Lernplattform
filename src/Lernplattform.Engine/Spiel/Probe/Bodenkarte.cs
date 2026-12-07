@@ -16,6 +16,13 @@ namespace Lernplattform.Core.Spiel.Probe;
 public sealed record Bodenkarte(byte[] Rg, int Breite, int Hoehe, float X, float Z, float Groesse = Bodenkarte.Zelle)
 {
     /// <summary>
+    /// Sammelliste 515 A (A 1.52.0, Weisung P12-660 Frage 1 a): Karte nur fuer Flaechen draussen, deren Shader die Texturteile
+    /// hat (nur dieser liest <c>uBodenKarte</c>; ohne Grafikkarte = OHNE_TEX spart das je Szene bis 0,9 s Rechenzeit, das Bild
+    /// bleibt gleich). Gegenprobe <c>P515A</c> (nur Tests): Rechnung wie bis A 1.51.0 auch ohne Texturteile.
+    /// </summary>
+    public static bool Noetig(bool draussen, bool ohneTex) => draussen && (!ohneTex || Gegenprobe.Ohne("P515A"));
+
+    /// <summary>
     /// Hoechstens so viele Zellen je Seite (eine Textur, auf jedem Geraet ladbar). Groessere Karten (Testkarte 256) bekommen
     /// groebere Zellen <see cref="Groesse"/>; Stadt 1 (3 101 Zellen) bleibt bei <see cref="Zelle"/>. Selbst gefunden im
     /// Start-Test (Speicher V5: die Karte der Testkarte hatte 7 900 x 7 900 Zellen, 125 MB).

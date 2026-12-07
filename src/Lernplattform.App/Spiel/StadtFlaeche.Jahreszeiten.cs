@@ -49,7 +49,7 @@ public sealed partial class StadtFlaeche
     /// Start-Test: „ohne 3D, Ortsliste sichtbar“) wird keine Bodenkarte angestossen, dann steht auch keine aus (Lauf 1447: V5
     /// wartete dort 600 Mal auf ein Bild, Intel-Mac 968 s statt 61 s, beide Mac-Jobs liefen in den Wachhund).
     /// </summary>
-    public bool BodenkarteAussteht => _bodenRechnen is { IsCompleted: false } || (GlBereit && _spiel?.Szene is { } sz && !Ist(_bodenFuer, sz));
+    public bool BodenkarteAussteht => _bodenRechnen is { IsCompleted: false } || (GlBereit && Bodenkarte.Noetig(true, ShaderOhneTex) && _spiel?.Szene is { } sz && !Ist(_bodenFuer, sz));
 
     private unsafe void JahreszeitBinden(GlInterface gl, bool draussen, StadtSzene? szene)
     {
@@ -78,7 +78,8 @@ public sealed partial class StadtFlaeche
             gl.UseProgram(_programm);
         }
         // Bodenkarte: je Szene einmal im Hintergrund rechnen, danach hochladen
-        if (draussen && szene is not null && !Ist(_bodenFuer, szene))
+        // Sammelliste 515 A: nur mit Texturteilen im Shader (Bodenkarte.Noetig)
+        if (Bodenkarte.Noetig(draussen, ShaderOhneTex) && szene is not null && !Ist(_bodenFuer, szene))
         {
             // die Karte der verlassenen Szene zeichnet niemand mehr (uKarteAn 0): gleich freigeben, nicht erst mit der neuen
             if (_bodenGeladen is not null)

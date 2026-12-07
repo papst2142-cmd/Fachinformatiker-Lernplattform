@@ -21,7 +21,8 @@ Hier nur Routinen, der heutige Stand und bleibende Regeln. Die ausfuehrliche Ges
 **Meldung**
 - Höchstens 8 KB, höchstens 5 Fragen (je Frage Optionen + Empfehlung). Zeile 1 `AN: …`, Zeile 2 `ENTSCHEIDUNG NÖTIG: …`. Letzte Zeile der Datei `Meldung <Nr> liegt auf Fi-Austausch, Commit siehe origin/main`; die echte sha nur in der Zeile an Nico.
 - Nennt Kopf, vollen Lauf (Nummer, Ergebnis), Testzahl, Start-Test. Ist ein CI-Teil rot: Messpunkt, Wert, Grenze und alle Einzelmessungen (Artefakt `messung-<OS>-<Teil>-<Versuch>`, Zeilen `FEHLER:`).
-- Im Thread (Regel 9): Betrifft es Nico nicht, nur Hinweiszeile („Weisung/Meldung <Nr> liegt auf Fi-Austausch, Commit <sha>“) plus Kurzzeile mit Uhrzeit. Betrifft es Nico (Entscheidung, Merge-OK, Test oder Handlung, Optik/Fotos, Risiko): voll ausschreiben mit „Was du tun musst:“ und Auswahl, dazu Ping aufs Handy (höchstens 200 Zeichen, kein Ping für Routine). Ohne Ping-Werkzeug „ENTSCHEIDUNG NÖTIG: Nico“ in die Meldung, Chat pingt.
+- **Dauerregeln P12-686/687 (gelten vor der nächsten Zeile):** CC schreibt für Nico nichts in Threads (keine Karten, Fragen, Pings, Status); alles nur als Meldung auf Fi-Austausch an Chat, Chat legt Nico vor. Einzelheiten REGELN „Ablauf einer Welle“ Punkt F.
+- (Bis P12-686) Im Thread (Regel 9): Betrifft es Nico nicht, nur Hinweiszeile („Weisung/Meldung <Nr> liegt auf Fi-Austausch, Commit <sha>“) plus Kurzzeile mit Uhrzeit. Betrifft es Nico (Entscheidung, Merge-OK, Test oder Handlung, Optik/Fotos, Risiko): voll ausschreiben mit „Was du tun musst:“ und Auswahl, dazu Ping aufs Handy (höchstens 200 Zeichen, kein Ping für Routine). Ohne Ping-Werkzeug „ENTSCHEIDUNG NÖTIG: Nico“ in die Meldung, Chat pingt.
 
 **Prüfen vor jeder Abgabe**
 - Alle Tests lokal als Benutzer `claude` in einer Kopie, ganzer Start-Test lokal (Befehle unter „Technik“). Tests nie kürzen, lockern oder überspringen.
