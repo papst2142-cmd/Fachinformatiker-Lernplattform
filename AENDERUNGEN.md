@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.53.2
+Mit Vulkan läuft das Spiel jetzt so flüssig wie mit OpenGL, und die Optionen sagen, warum gerade OpenGL zeichnet.
+
+- Mit Vulkan wartete das Spiel nach jedem Bild, bis die Grafikkarte ganz fertig war, bevor es das nächste begann. Auf manchen Handys kamen dadurch nur halb so viele Bilder je Sekunde wie mit OpenGL. Jetzt arbeitet die Grafikkarte schon am nächsten Bild, während das vorige noch angezeigt wird.
+- Zeichnet das Spiel mit OpenGL, weil Vulkan auf dem Gerät gemessen langsamer war, steht in den Optionen unter „Zeichenweg“ jetzt „Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.“ Der bisherige Satz bleibt für Geräte, auf denen Vulkan nicht sicher funktioniert.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.1
 Das Spiel wählt Vulkan nur noch, wo es wirklich schneller ist, und gibt der Grafikkarte weniger Arbeit. Das Bild bleibt genau gleich.
 
