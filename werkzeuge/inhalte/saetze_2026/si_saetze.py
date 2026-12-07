@@ -48,6 +48,20 @@ def form_ok(t):
         return not t.get("hinweise") and len(a["richtig"]) >= 1
     if f == "schreibtischtest":
         return True  # Punkte prueft der Lader (offene Zellen)
+    # Neue Formen Format 7 (Format-Blatt L-A-01 Abschnitt 6)
+    if f == "zeichnen":
+        return t["operator"] in ("zeichnen", "erstellen", "skizzieren") and hinweise == t["punkte"]
+    if f in ("skizze", "relational"):
+        return hinweise == t["punkte"]
+    if f == "achsen":
+        return 1 <= a["punkte_werte"] <= t["punkte"] and hinweise == t["punkte"] - a["punkte_werte"]
+    if f == "netzplan":
+        pfeile = a.get("punkte_pfeile", 0)
+        if (a["modus"] == "werte") != (pfeile == 0):
+            return False
+        return not t.get("hinweise") and pfeile + a["punkte_werte"] + a.get("punkte_pfad", 0) == t["punkte"]
+    if f == "sql":
+        return 1 <= a["punkte_ergebnis"] <= t["punkte"] and hinweise == t["punkte"] - a["punkte_ergebnis"]
     return False
 
 

@@ -992,32 +992,37 @@
       },
       {
        "nr": "h",
-       "operator": "begruenden",
+       "operator": "skizzieren",
        "text": [
-        "Begründen Sie, warum jedes Lager ein ganzes /24-Netz bekommt, obwohl es weniger Adressen braucht."
+        "Skizzieren Sie das Netz des Lagers Ost: Router mit Tunnel zur Zentrale, Switch und die fünf Netze aus b) und c), jeweils mit Netzadresse und Präfix."
        ],
        "punkte": 3,
-       "angaben": 1,
        "antwort": {
-        "form": "zeilen",
-        "zeilen": 4
+        "form": "skizze",
+        "hintergrund": "kaestchen",
+        "vorlage": null,
+        "muster": [
+         "Router des Lagers Ost mit VPN-Tunnel über das Internet zur Zentrale",
+         "dahinter ein Switch (VLANs) für alle Netze",
+         "Büro 10.31.4.0/26, Handscanner 10.31.4.64/26, Kameras 10.31.4.128/27, Drucker 10.31.4.160/28, Netzgeräte 10.31.4.176/29"
+        ]
        },
        "loesung": [
-        "Reserve für mehr Geräte im Lager, ohne neu zu planen.",
-        "Einheitliches Schema: drittes Oktett = Lager, das erleichtert Routing, Firewall-Regeln und Fehlersuche.",
-        "Im Bereich 10.31.0.0/16 sind genug Netze für 256 Lager."
+        "Router Lager Ost – VPN-Tunnel – Zentrale",
+        "Switch mit den VLANs",
+        "fünf Netze mit Netzadresse und Präfix"
        ],
        "hinweise": [
         {
-         "text": "Reserve genannt",
+         "text": "Router mit Tunnel zur Zentrale",
          "punkte": 1
         },
         {
-         "text": "einheitliches Schema",
+         "text": "Switch für die Netze",
          "punkte": 1
         },
         {
-         "text": "Adressraum reicht",
+         "text": "alle fünf Netze mit Adresse und Präfix",
          "punkte": 1
         }
        ]

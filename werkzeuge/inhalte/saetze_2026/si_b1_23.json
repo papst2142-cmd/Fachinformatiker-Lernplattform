@@ -1054,34 +1054,93 @@
       },
       {
        "nr": "g",
-       "operator": "erlaeutern",
+       "operator": "ergaenzen",
        "text": [
-        "Erläutern Sie, wie eine Geräteverwaltung (Mobile Device Management) die Arbeit mit den 24 Notebooks erleichtert."
+        "Die Einrichtung des Raums planen Sie als kleines Projekt (Vorgänge und Dauer in Tagen zeigt die Tabelle). Ergänzen Sie im Netzplan die fehlenden Werte und kennzeichnen Sie den kritischen Pfad."
        ],
        "punkte": 3,
-       "angaben": 1,
        "antwort": {
-        "form": "zeilen",
-        "zeilen": 4
+        "form": "netzplan",
+        "einheit": "Tage",
+        "modus": "werte",
+        "vorgaenge": [
+         {
+          "id": "A",
+          "name": "Bedarf mit der Leitung klären",
+          "dauer": 2,
+          "vor": []
+         },
+         {
+          "id": "B",
+          "name": "Notebooks bestellen und liefern lassen",
+          "dauer": 5,
+          "vor": [
+           "A"
+          ]
+         },
+         {
+          "id": "C",
+          "name": "Strom und Netzwerk verlegen",
+          "dauer": 3,
+          "vor": [
+           "A"
+          ]
+         },
+         {
+          "id": "D",
+          "name": "Image für die Notebooks erstellen",
+          "dauer": 3,
+          "vor": [
+           "B"
+          ]
+         },
+         {
+          "id": "E",
+          "name": "Beamer an der Decke montieren",
+          "dauer": 1,
+          "vor": [
+           "C"
+          ]
+         },
+         {
+          "id": "F",
+          "name": "Notebooks einrichten",
+          "dauer": 2,
+          "vor": [
+           "D"
+          ]
+         },
+         {
+          "id": "G",
+          "name": "Raum testen und übergeben",
+          "dauer": 1,
+          "vor": [
+           "E",
+           "F"
+          ]
+         }
+        ],
+        "felder": [
+         "faz",
+         "fez",
+         "saz",
+         "sez",
+         "gp",
+         "fp"
+        ],
+        "vorgegeben": [
+         "A.faz",
+         "A.fez"
+        ],
+        "punkte_pfeile": 0,
+        "punkte_werte": 2,
+        "punkte_pfad": 1
        },
        "loesung": [
-        "Einstellungen, Programme und Updates werden zentral an alle Geräte verteilt.",
-        "Der Zustand aller Geräte ist an einer Stelle sichtbar.",
-        "Verlorene Geräte lassen sich sperren oder löschen."
-       ],
-       "hinweise": [
-        {
-         "text": "zentrale Verteilung",
-         "punkte": 1
-        },
-        {
-         "text": "Überblick",
-         "punkte": 1
-        },
-        {
-         "text": "Sperren oder Löschen",
-         "punkte": 1
-        }
+        "FAZ/FEZ: A 0/2, B 2/7, C 2/5, D 7/10, E 5/6, F 10/12, G 12/13",
+        "SAZ/SEZ: A 0/2, B 2/7, C 8/11, D 7/10, E 11/12, F 10/12, G 12/13",
+        "Puffer: C und E je GP 6, FP C 0, FP E 6; alle anderen 0",
+        "kritischer Pfad: A – B – D – F – G (13 Tage)"
        ]
       },
       {

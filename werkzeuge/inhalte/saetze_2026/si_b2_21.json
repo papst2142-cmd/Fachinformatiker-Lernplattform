@@ -763,82 +763,147 @@
      "teile": [
       {
        "nr": "a",
-       "operator": "ergaenzen",
+       "operator": "zeichnen",
        "text": [
-        "Ergänzen Sie den Ablauf, mit dem ein Handscanner eine Adresse bekommt. Die erste Zeile ist ein Beispiel."
+        "Zeichnen Sie ein Sequenzdiagramm, wie ein Handscanner im VLAN 20 über das DHCP-Relay auf SW-CORE eine Adresse vom DHCP-Server bekommt. Die erste Nachricht ist vorgegeben."
        ],
        "punkte": 6,
        "antwort": {
-        "form": "tabelle",
-        "spalten": [
-         "Schritt",
-         "Nachricht",
-         "Absender"
-        ],
-        "zeilen": [
-         [
-          "1",
-          "DHCPDISCOVER",
-          "Client"
-         ],
-         [
-          "2",
+        "form": "zeichnen",
+        "diagramm": "sequenz",
+        "muster": {
+         "art": "sequenz",
+         "teilnehmer": [
           {
-           "loesung": [
-            "DHCPOFFER",
-            "Offer"
-           ],
-           "punkte": 1
+           "id": "h",
+           "typ": "objekt",
+           "text": ":Handscanner"
           },
           {
-           "loesung": [
-            "Server",
-            "DHCP-Server"
-           ],
-           "punkte": 1
+           "id": "r",
+           "typ": "objekt",
+           "text": ":SW-CORE (Relay)"
+          },
+          {
+           "id": "d",
+           "typ": "objekt",
+           "text": ":DHCP-Server"
           }
          ],
-         [
-          "3",
+         "nachrichten": [
           {
-           "loesung": [
-            "DHCPREQUEST",
-            "Request"
-           ],
-           "punkte": 1
+           "von": "h",
+           "nach": "r",
+           "text": "DHCPDISCOVER (Broadcast)",
+           "typ": "asynchron"
           },
           {
-           "loesung": [
-            "Client",
-            "Handscanner"
-           ],
-           "punkte": 1
-          }
-         ],
-         [
-          "4",
-          {
-           "loesung": [
-            "DHCPACK",
-            "Ack",
-            "Acknowledge"
-           ],
-           "punkte": 1
+           "von": "r",
+           "nach": "d",
+           "text": "DHCPDISCOVER (Unicast)",
+           "typ": "asynchron"
           },
           {
-           "loesung": [
-            "Server",
-            "DHCP-Server"
-           ],
-           "punkte": 1
+           "von": "d",
+           "nach": "r",
+           "text": "DHCPOFFER",
+           "typ": "asynchron"
+          },
+          {
+           "von": "r",
+           "nach": "h",
+           "text": "DHCPOFFER",
+           "typ": "asynchron"
+          },
+          {
+           "von": "h",
+           "nach": "r",
+           "text": "DHCPREQUEST (Broadcast)",
+           "typ": "asynchron"
+          },
+          {
+           "von": "r",
+           "nach": "d",
+           "text": "DHCPREQUEST (Unicast)",
+           "typ": "asynchron"
+          },
+          {
+           "von": "d",
+           "nach": "r",
+           "text": "DHCPACK",
+           "typ": "asynchron"
+          },
+          {
+           "von": "r",
+           "nach": "h",
+           "text": "DHCPACK",
+           "typ": "asynchron"
           }
          ]
-        ]
+        },
+        "vorgabe": {
+         "art": "sequenz",
+         "teilnehmer": [
+          {
+           "id": "h",
+           "typ": "objekt",
+           "text": ":Handscanner"
+          },
+          {
+           "id": "r",
+           "typ": "objekt",
+           "text": ":SW-CORE (Relay)"
+          },
+          {
+           "id": "d",
+           "typ": "objekt",
+           "text": ":DHCP-Server"
+          }
+         ],
+         "nachrichten": [
+          {
+           "von": "h",
+           "nach": "r",
+           "text": "DHCPDISCOVER (Broadcast)",
+           "typ": "asynchron"
+          }
+         ]
+        }
        },
+       "anlagen": [
+        "1"
+       ],
        "loesung": [
-        "2 DHCPOFFER vom Server",
-        "3 DHCPREQUEST vom Client",
-        "4 DHCPACK vom Server"
+        "Relay leitet DISCOVER als Unicast an den Server 10.40.30.5",
+        "Server antwortet mit OFFER über das Relay an den Handscanner",
+        "Handscanner sendet REQUEST, Relay leitet weiter",
+        "Server bestätigt mit ACK über das Relay"
+       ],
+       "hinweise": [
+        {
+         "text": "DISCOVER vom Relay an den Server weitergeleitet",
+         "punkte": 1
+        },
+        {
+         "text": "OFFER",
+         "punkte": 1
+        },
+        {
+         "text": "REQUEST",
+         "punkte": 1
+        },
+        {
+         "text": "ACK",
+         "punkte": 1
+        },
+        {
+         "text": "jede Nachricht läuft über das Relay",
+         "punkte": 1
+        },
+        {
+         "text": "Reihenfolge und Richtungen richtig",
+         "punkte": 1
+        }
        ]
       },
       {

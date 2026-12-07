@@ -229,28 +229,55 @@
       },
       {
        "nr": "e",
-       "operator": "berechnen",
+       "operator": "erstellen",
        "text": [
-        "Die Datenmenge wächst jedes Jahr um 25 %. Berechnen Sie die Datenmenge nach drei Jahren in TB. Runden Sie auf zwei Nachkommastellen."
+        "Die Datenmenge von heute 48 TB wächst jedes Jahr um 25 %. Erstellen Sie ein Diagramm der Datenmenge für heute und die nächsten drei Jahre (Werte auf zwei Nachkommastellen)."
        ],
        "punkte": 4,
        "antwort": {
-        "form": "rechnen",
-        "einheit": "TB",
-        "ergebnis": 93.75,
-        "toleranz": 0.005,
-        "punkte_ergebnis": 2
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "saeulen",
+         "x_titel": "Zeitpunkt",
+         "y_titel": "Datenmenge",
+         "einheit": "TB",
+         "kategorien": [
+          "heute",
+          "nach 1 Jahr",
+          "nach 2 Jahren",
+          "nach 3 Jahren"
+         ],
+         "reihen": [
+          {
+           "name": "Datenmenge",
+           "werte": [
+            48,
+            60,
+            75,
+            93.75
+           ]
+          }
+         ]
+        },
+        "toleranz": 0.01,
+        "punkte_werte": 2
        },
        "loesung": [
-        "48 TB × 1,25³ = 48 TB × 1,953125 = 93,75 TB"
+        "Werte: 48 TB; 48 × 1,25 = 60 TB; 60 × 1,25 = 75 TB; 75 × 1,25 = 93,75 TB",
+        "Säulendiagramm (Linie ebenfalls richtig), Achse Datenmenge in TB, Achse Zeitpunkt"
        ],
        "hinweise": [
         {
-         "text": "Wachstum je Jahr als Faktor 1,25",
+         "text": "passende Diagrammart (Säulen oder Linie)",
          "punkte": 1
         },
         {
-         "text": "dreimal angewendet (hoch 3)",
+         "text": "Achsen beschriftet, Einheit TB",
          "punkte": 1
         }
        ]
