@@ -139,6 +139,9 @@ jobs:
             | grep -E "E: (activity|activity-alias|provider|service)|A: android:(name|process|exported)" | head -40 || true
           grep -h -m3 -E "net10|TargetFramework|Microsoft.NETCore.App.Runtime" ../ausgabe/android_export*.log || true
           test -f ../ausgabe/android/GodotProbe.apk
+          # GP-04: Groesse und SHA-256 fuer LIESMICH und Meldung (Artefakt-Download sperrt der Proxy, Protokoll lesbar)
+          echo "PRUEFSUMMEN:"; sha256sum ../ausgabe/android/*.apk ../ausgabe/emulator/*.apk ../ausgabe/windows/* || true
+          stat -c "GROESSE %n %s" ../ausgabe/android/*.apk ../ausgabe/windows/* || true
       - name: Lauf-Infos
         if: always()
         run: |

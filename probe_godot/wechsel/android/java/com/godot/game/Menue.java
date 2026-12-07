@@ -36,11 +36,15 @@ public class Menue extends Activity {
     private static final String TAG = "GPWECHSEL";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
-    private long klickMs = -1;
-    private int auto, runde;
-    private final List<String> zeilen = new ArrayList<>();
-    /** Lauf 7: das Menue entstand im Emulator zweimal; die automatische Probe laeuft nur einmal je Prozess. */
+    /**
+     * Lauf 7/9: das Menue entsteht im Emulator manchmal zweimal (neue Activity im selben Prozess). Darum liegt der Stand der
+     * automatischen Probe im Prozess (static) und verzoegerte Schritte gehen an das jeweils aktuelle Menue.
+     */
+    private static long klickMs = -1;
+    private static int auto, runde;
+    private static final List<String> zeilen = new ArrayList<>();
     private static boolean autoGestartet;
+    private static Menue aktuell;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,13 +69,15 @@ public class Menue extends Activity {
         status.setTextSize(14);
         l.addView(status);
         setContentView(l);
-        auto = autoGestartet ? 0 : getIntent().getIntExtra("auto", 0);
-        if (auto > 0) {
+        aktuell = this;
+        boolean neuAuto = !autoGestartet && getIntent().getIntExtra("auto", 0) > 0;
+        if (neuAuto) {
+            auto = getIntent().getIntExtra("auto", 0);
             autoGestartet = true;
         }
-        Log.i(TAG, String.format(Locale.ROOT, "menue_start pid=%d prozess=%s auto=%d", Process.myPid(), prozessname(), auto));
-        if (auto > 0) {
-            handler.postDelayed(this::spielStarten, 3000);
+        Log.i(TAG, String.format(Locale.ROOT, "menue_start pid=%d prozess=%s auto=%d", Process.myPid(), prozessname(), neuAuto ? auto : 0));
+        if (neuAuto) {
+            handler.postDelayed(() -> aktuell.spielStarten(), 3000);
         }
     }
 
@@ -117,6 +123,7 @@ public class Menue extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        aktuell = this;
         if (klickMs < 0) {
             return;
         }
@@ -131,7 +138,7 @@ public class Menue extends Activity {
         klickMs = -1;
         runde++;
         if (auto > 0 && runde < auto) {
-            handler.postDelayed(this::spielStarten, 2000);
+            handler.postDelayed(() -> aktuell.spielStarten(), 2000);
         } else if (auto > 0) {
             Log.i(TAG, "menue_fertig runden=" + runde);
         }

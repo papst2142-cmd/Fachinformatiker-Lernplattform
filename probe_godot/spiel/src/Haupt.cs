@@ -548,8 +548,8 @@ public partial class Haupt : Node3D
             ("5_nacht_blick1", Nacht, 0f, Abstand, NeigungStart, null), ("6_nacht_blick2", Nacht, 90f, Abstand, NeigungStart, null),
             ("7_nacht_blick3", Nacht, 180f, Abstand, NeigungStart, null), ("8_nacht_blick4", Nacht, 270f, Abstand, NeigungStart, null),
             // GP_NAH_FASSADE / GP_NAH_GEHWEG = "dx,dz,abstand,neigung,drehung" (nur zum Einrichten der Nahaufnahmen)
-            ("9_nah_fassade_tag", Tag, Wert("GP_NAH_FASSADE", 4, 0f), Wert("GP_NAH_FASSADE", 2, 3.5f), Wert("GP_NAH_FASSADE", 3, 35f),
-                Boden(s.X + Wert("GP_NAH_FASSADE", 0, -1.6f), s.Z + Wert("GP_NAH_FASSADE", 1, 1.2f))),
+            ("9_nah_fassade_tag", Tag, Wert("GP_NAH_FASSADE", 4, 0f), Wert("GP_NAH_FASSADE", 2, 4f), Wert("GP_NAH_FASSADE", 3, 35f),
+                Boden(s.X + Wert("GP_NAH_FASSADE", 0, -1.6f), s.Z + Wert("GP_NAH_FASSADE", 1, 2.3f))),
             ("10_nah_gehweg_tag", Tag, Wert("GP_NAH_GEHWEG", 4, 0f), Wert("GP_NAH_GEHWEG", 2, 3f), Wert("GP_NAH_GEHWEG", 3, 52f),
                 Boden(s.X + Wert("GP_NAH_GEHWEG", 0, 1.2f), s.Z + Wert("GP_NAH_GEHWEG", 1, 0f))),
             ("11_nah_laterne_nacht", Nacht, 0f, 3.5f, 35f, Boden(lampe.X, lampe.Z)),
@@ -587,6 +587,9 @@ public partial class Haupt : Node3D
             _abstand = a.Abstand;
             _neigung = a.Neigung;
             _kamZiel = a.Ziel;
+            // Fassade: Figur vor die Fassade stellen (sonst steht das Haus zwischen Kamera und Figur und das Spiel macht es
+            // durchsichtig); sonst Figur am Start
+            _ort = a.Name.Contains("fassade", StringComparison.Ordinal) && a.Ziel is { } fz ? fz : new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
             LichtSetzen();
             if (a.Ziel is { } z)
             {
