@@ -31,6 +31,18 @@ public sealed record EchtAnlage(string Nr, string Titel, string Art, IReadOnlyLi
 
     /// <summary>A 1.20.0: Felder einer CSV-Anlage je Zeile (Zeile 0 = Kopf), sonst leer.</summary>
     public IReadOnlyList<IReadOnlyList<string>> Felder { get; init; } = [];
+
+    /// <summary>Format 7: Datenbank einer Anlage der Art "datenbank" (Tabellenmodell mit Daten fuer SQL), sonst null.</summary>
+    public EchtDatenbank? Datenbank { get; init; }
+
+    /// <summary>Format 7: Notation eines Sinnbildblatts (Art "sinnbilder": epk, uml, er), sonst leer.</summary>
+    public string Notation { get; init; } = "";
+
+    /// <summary>Format 7: vorgegebenes Diagramm einer Anlage der Art "diagramm" (gezeichnet, nie Foto), sonst null.</summary>
+    public EchtDiagramm? Diagramm { get; init; }
+
+    /// <summary>Format 7: vorgegebenes Sequenzdiagramm einer Anlage der Art "diagramm", sonst null.</summary>
+    public EchtSequenz? Sequenz { get; init; }
 }
 
 /// <summary>Bewertungshinweis zum Selbstbewerten (ein Haekchen mit Punkten).</summary>
@@ -80,6 +92,30 @@ public sealed record EchtAntwort(string Form)
 
     /// <summary>A 1.20.0 (Nico 2a): "leer = unveraendert" gilt (leere Zellen ohne Kaestchen erlaubt).</summary>
     public bool LeerUnveraendert { get; init; }
+
+    /// <summary>Format 7: SQL-Aufgabe (Form "sql"), sonst null.</summary>
+    public EchtSqlAufgabe? Sql { get; init; }
+
+    /// <summary>Format 7: Netzplan der Projektplanung (Form "netzplan"), sonst null.</summary>
+    public EchtProjektnetz? Projektnetz { get; init; }
+
+    /// <summary>Format 7: relationales Modell, Musterloesung (Form "relational"), sonst leer.</summary>
+    public IReadOnlyList<EchtRelTabelle> Relational { get; init; } = [];
+
+    /// <summary>Format 7: relationales Modell, vorgegebener Anfang (leer = keiner).</summary>
+    public IReadOnlyList<EchtRelTabelle> RelationalVorgabe { get; init; } = [];
+
+    /// <summary>Format 7: Achsen-Diagramm (Form "achsen"), sonst null.</summary>
+    public EchtAchsen? Achsen { get; init; }
+
+    /// <summary>Format 7: Skizzenflaeche (Form "skizze"), sonst null.</summary>
+    public EchtSkizze? Skizze { get; init; }
+
+    /// <summary>Format 7: Sequenzdiagramm (Form "zeichnen", Diagramm "sequenz"): Musterloesung, sonst null.</summary>
+    public EchtSequenz? Sequenz { get; init; }
+
+    /// <summary>Format 7: Sequenzdiagramm, vorgegebener Anfang, sonst null.</summary>
+    public EchtSequenz? SequenzVorgabe { get; init; }
 }
 
 /// <summary>Eine Teilaufgabe (a, b, ba, bb ...).</summary>
@@ -105,6 +141,9 @@ public sealed record EchtTeil(string Nr, string Operator, IReadOnlyList<string> 
     {
         EchtSaetze.FormZeilen or EchtSaetze.FormAngaben or EchtSaetze.FormZeichnen => Punkte,
         EchtSaetze.FormRechnen => Punkte - Antwort.PunkteErgebnis,
+        EchtSaetze.FormRelational or EchtSaetze.FormSkizze => Punkte,
+        EchtSaetze.FormSql => Punkte - (Antwort.Sql?.PunkteErgebnis ?? 0),
+        EchtSaetze.FormAchsen => Punkte - (Antwort.Achsen?.PunkteWerte ?? 0),
         _ => 0,
     };
 }
@@ -273,6 +312,18 @@ public static class EchtSaetze
     /// <summary>Format 7 (Format-Blatt L-A-01 Abschnitt 6.5): SQL schreiben und ausfuehren.</summary>
     public const string FormSql = "sql";
 
+    /// <summary>Format 7 (Abschnitt 6.2): Netzplan der Projektplanung.</summary>
+    public const string FormNetzplan = EchtProjektnetzRechnung.Form;
+
+    /// <summary>Format 7 (Abschnitt 6.3): relationales Modell.</summary>
+    public const string FormRelational = EchtFormen2026.Relational;
+
+    /// <summary>Format 7 (Abschnitt 6.4): Diagramm mit Achsen skizzieren.</summary>
+    public const string FormAchsen = EchtFormen2026.Achsen;
+
+    /// <summary>Format 7 (Abschnitt 6.7): Skizzenflaeche.</summary>
+    public const string FormSkizze = EchtFormen2026.Skizze;
+
     /// <summary>Antwortformen der Welle 1 (Format 1).</summary>
     public static readonly IReadOnlyList<string> Formen = [FormZeilen, FormAngaben, FormRechnen, FormTabelle, FormLuecke, FormAuswahl];
 
@@ -281,6 +332,9 @@ public static class EchtSaetze
 
     /// <summary>Antwortformen ab Format 6 (A 1.20.0): dazu der Schreibtischtest.</summary>
     public static readonly IReadOnlyList<string> Formen6 = [.. Formen2, FormSchreibtischtest];
+
+    /// <summary>Antwortformen ab Format 7 (Pruefung 2026): SQL, Netzplan, relationales Modell, Achsen-Diagramm, Skizze.</summary>
+    public static readonly IReadOnlyList<string> Formen7 = [.. Formen6, FormSql, FormNetzplan, FormRelational, FormAchsen, FormSkizze];
 
     /// <summary>Arten der Lueckenfelder.</summary>
     public static readonly IReadOnlyList<string> FeldArten = ["ip", "maske", "zahl", "text"];
@@ -293,6 +347,12 @@ public static class EchtSaetze
 
     /// <summary>Arten der Anlagen ab Format 6 (A 1.20.0): dazu Ausgabe und Datenauszug (CSV oder JSON).</summary>
     public static readonly IReadOnlyList<string> AnlagenArten6 = [.. AnlagenArten2, EchtDaten.Ausgabe, EchtDaten.Daten];
+
+    /// <summary>Arten der Anlagen ab Format 7: Datenbank (fuer SQL), Sinnbildblatt, vorgegebenes Diagramm.</summary>
+    public static readonly IReadOnlyList<string> AnlagenArten7 = [.. AnlagenArten6, EchtSql.Art, "sinnbilder", "diagramm"];
+
+    /// <summary>Notationen eines Sinnbildblatts (Format 7).</summary>
+    public static readonly IReadOnlyList<string> Notationen = [EchtZeichnung.Epk, EchtZeichnung.Uml, EchtZeichnung.Er];
 
     /// <summary>
     /// Operatoren mit erlaubten Punkten (Strukturblatt Abschnitt 3): Nennen 1 je Angabe (2 bis 3 Angaben),
@@ -765,12 +825,37 @@ public static class EchtSaetze
     {
         var nr = Pflicht(a, "nr");
         var art = Pflicht(a, "art");
-        if (!(format >= 6 ? AnlagenArten6 : format >= 2 ? AnlagenArten2 : AnlagenArten).Contains(art))
+        if (!(format >= 7 ? AnlagenArten7 : format >= 6 ? AnlagenArten6 : format >= 2 ? AnlagenArten2 : AnlagenArten).Contains(art))
         {
             throw new EchtLadefehler("Anlage " + nr + ": unbekannte Art \"" + art + "\""
-                + (AnlagenArten2.Contains(art) ? " (erst ab Format 2)" : AnlagenArten6.Contains(art) ? " (erst ab Format 6)" : ""));
+                + (AnlagenArten2.Contains(art) ? " (erst ab Format 2)" : AnlagenArten6.Contains(art) ? " (erst ab Format 6)"
+                    : AnlagenArten7.Contains(art) ? " (erst ab Format 7)" : ""));
         }
         var titel = Pflicht(a, "titel");
+        if (art == EchtSql.Art)
+        {
+            return new EchtAnlage(nr, titel, art, [], [], []) { Datenbank = EchtSql.Datenbank(a, "Anlage " + nr) };
+        }
+        if (art == "sinnbilder")
+        {
+            var notation = Text(a["notation"]) ?? "";
+            return Notationen.Contains(notation) ? new EchtAnlage(nr, titel, art, [], [], []) { Notation = notation }
+                : throw new EchtLadefehler("Anlage " + nr + ": \"notation\" ist epk, uml oder er");
+        }
+        if (art == "diagramm")
+        {
+            var d = a["diagramm"] as JsonObject ?? throw new EchtLadefehler("Anlage " + nr + ": \"diagramm\" fehlt");
+            var dart = Text(d["art"]) ?? "";
+            if (dart == EchtFormen2026.Sequenz)
+            {
+                return new EchtAnlage(nr, titel, art, [], [], []) { Sequenz = EchtFormen2026.SequenzLesen(d, "Anlage " + nr) };
+            }
+            if (!EchtZeichnung.Bausteine.ContainsKey(dart))
+            {
+                throw new EchtLadefehler("Anlage " + nr + ": Diagramm muss uml, er, klasse, usecase, epk oder sequenz sein");
+            }
+            return new EchtAnlage(nr, titel, art, [], [], []) { Diagramm = EchtZeichnung.Diagramm(d, dart, vollstaendig: true, "Anlage " + nr) };
+        }
         if (art is EchtDaten.Ausgabe or EchtDaten.Daten)
         {
             // A 1.20.0 (W2): Ausgabe mit Eingabezeilen, Datenauszug CSV oder JSON (strenge Ladepruefung in EchtDaten)
@@ -891,7 +976,7 @@ public static class EchtSaetze
                 throw new EchtLadefehler(wo + ": \"gebiet\" gibt es nur im Satzpaar (diagramm, pseudocode, sql)");
             }
         }
-        var antwort = Antwort(t["antwort"] as JsonObject ?? throw new EchtLadefehler(wo + ": \"antwort\" fehlt"), wo, format);
+        var antwort = Antwort(t["antwort"] as JsonObject ?? throw new EchtLadefehler(wo + ": \"antwort\" fehlt"), wo, format, anlagen, punkte);
         var verweise = t["anlagen"] is null ? [] : Zeilen(t["anlagen"], wo + " anlagen");
         if (verweise.FirstOrDefault(v => anlagen.All(a => a.Nr != v)) is { } fehlt)
         {
@@ -936,6 +1021,15 @@ public static class EchtSaetze
             EchtSchreibtisch.Pruefen(wo, teil, anlagen);
         }
         EchtDaten.ZeilenPruefen(wo, teil, anlagen);
+        if (antwort.Sql is { } sql)
+        {
+            // Format 7: die Datenbank ist eine Anlage dieses Teils; Muster und Gegenproben laufen gegen sie
+            if (!verweise.Contains(sql.Datenbank) || anlagen.First(x => x.Nr == sql.Datenbank).Datenbank is not { } db)
+            {
+                throw new EchtLadefehler(wo + ": die Datenbank " + sql.Datenbank + " ist keine Datenbank-Anlage dieses Teils (\"anlagen\")");
+            }
+            EchtSql.Pruefen(wo, sql, db);
+        }
         return teil;
     }
 
@@ -1018,16 +1112,29 @@ public static class EchtSaetze
         }
     }
 
-    private static EchtAntwort Antwort(JsonObject a, string wo, int format)
+    private static EchtAntwort Antwort(JsonObject a, string wo, int format, List<EchtAnlage> anlagen, int punkte)
     {
         var form = Pflicht(a, "form");
-        if (!(format >= 6 ? Formen6 : format >= 2 ? Formen2 : Formen).Contains(form))
+        if (!(format >= 7 ? Formen7 : format >= 6 ? Formen6 : format >= 2 ? Formen2 : Formen).Contains(form))
         {
             throw new EchtLadefehler(wo + ": unbekannte Antwortform \"" + form + "\"" + (Formen2.Contains(form) ? " (erst ab Format 2)"
-                : Formen6.Contains(form) ? " (erst ab Format 6)" : ""));
+                : Formen6.Contains(form) ? " (erst ab Format 6)" : Formen7.Contains(form) ? " (erst ab Format 7)" : ""));
         }
         switch (form)
         {
+            case FormSql:
+                return new EchtAntwort(form) { Sql = EchtSql.Aufgabe(a, wo) };
+            case FormNetzplan:
+                return new EchtAntwort(form) { Projektnetz = EchtProjektnetzRechnung.Lesen(a, wo) };
+            case FormRelational:
+                var rel = EchtFormen2026.Tabellen(a["muster"], wo + " Musterlösung", vollstaendig: true);
+                var relVor = a["vorgabe"] is null ? [] : EchtFormen2026.Tabellen(a["vorgabe"], wo + " Vorgabe", vollstaendig: false);
+                EchtFormen2026.VorgabeTeilVomMuster(relVor, rel, wo);
+                return new EchtAntwort(form) { Relational = rel, RelationalVorgabe = relVor };
+            case FormAchsen:
+                return new EchtAntwort(form) { Achsen = EchtFormen2026.AchsenLesen(a, wo, punkte) };
+            case FormSkizze:
+                return new EchtAntwort(form) { Skizze = EchtFormen2026.SkizzeLesen(a, wo, anlagen) };
             case FormZeilen:
                 var zeilen = Ganz(a["zeilen"]) ?? 4;
                 if (zeilen is < 1 or > 20)
@@ -1085,6 +1192,25 @@ public static class EchtSaetze
                 return new EchtAntwort(form) { Optionen = optionen, Richtig = richtig };
             case FormZeichnen:
                 var art = Pflicht(a, "diagramm");
+                if (art == EchtFormen2026.Sequenz)
+                {
+                    // Format 7: Sequenzdiagramm (Teilnehmer, Nachrichten, Fragmente), Vorgabe = Anfang des Musters
+                    if (format < 7)
+                    {
+                        throw new EchtLadefehler(wo + ": Diagramm \"" + art + "\" erst ab Format 7");
+                    }
+                    var seq = EchtFormen2026.SequenzLesen(a["muster"], wo + " Musterbild");
+                    var seqVor = a["vorgabe"] is null ? null : EchtFormen2026.SequenzLesen(a["vorgabe"], wo + " Vorgabe");
+                    if (seqVor is not null)
+                    {
+                        EchtFormen2026.SequenzVorgabe(seqVor, seq, wo);
+                    }
+                    return new EchtAntwort(form) { Diagramm = art, Sequenz = seq, SequenzVorgabe = seqVor };
+                }
+                if (EchtZeichnung.ArtenFormat7.Contains(art) && format < 7)
+                {
+                    throw new EchtLadefehler(wo + ": Diagramm \"" + art + "\" erst ab Format 7");
+                }
                 if (art == EchtStruktogramm.Art)
                 {
                     // A 1.12.0 (Weisung P12-390): Struktogramm als Baum, keine Vorgabe
@@ -1104,7 +1230,7 @@ public static class EchtSaetze
                 }
                 if (!EchtZeichnung.Bausteine.ContainsKey(art))
                 {
-                    throw new EchtLadefehler(wo + ": Diagramm muss \"uml\" oder \"er\" sein");
+                    throw new EchtLadefehler(wo + ": Diagramm muss \"uml\" oder \"er\" sein (ab Format 4 auch klasse, usecase, struktogramm; ab Format 7 epk, sequenz)");
                 }
                 if (EchtZeichnung.ArtenFormat4.Contains(art) && format < 4)
                 {
@@ -1165,6 +1291,12 @@ public static class EchtSaetze
                 ? null : "Tabelle: die offenen Zellen ergeben nicht die Punkte",
             FormLuecke => a.Felder.Sum(f => f.Punkte) == t.Punkte && t.Hinweise.Count == 0 ? null : "Lücken: die Felder ergeben nicht die Punkte",
             FormAuswahl => t.Hinweise.Count == 0 ? null : "Auswahl hat keine Hinweise",
+            FormSql => a.Sql!.PunkteErgebnis >= 1 && a.Sql.PunkteErgebnis <= t.Punkte && hinweise == t.Punkte - a.Sql.PunkteErgebnis ? null
+                : "SQL: Punkte des Ergebnisses plus Hinweise ergeben nicht die Punkte",
+            FormNetzplan => t.Hinweise.Count == 0 && a.Projektnetz!.Punkte == t.Punkte ? null
+                : "Netzplan: Punkte für Pfeile, Werte und kritischen Pfad ergeben nicht die Punkte (Hinweise gibt es hier nicht)",
+            FormRelational or FormSkizze => hinweise == t.Punkte ? null : "die Hinweise zur Musterlösung ergeben nicht die Punkte der Teilaufgabe",
+            FormAchsen => hinweise == t.Punkte - a.Achsen!.PunkteWerte ? null : "Achsen: Punkte der Werte plus Hinweise ergeben nicht die Punkte",
             FormSchreibtischtest => t.Hinweise.Count == 0 && EchtSchreibtisch.Punkte(a) == t.Punkte ? null
                 : "Schreibtischtest: die offenen Zellen (oder Schritte mit Punkten) ergeben nicht die Punkte",
             FormZeichnen => t.Operator is not ("zeichnen" or "erstellen" or "skizzieren") ? "eine Zeichenaufgabe hat den Operator Zeichnen oder Erstellen (im Aufbau 2026 auch Skizzieren)"

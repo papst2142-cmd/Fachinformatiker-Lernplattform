@@ -490,10 +490,15 @@ def echt_partner(k):
 def echt_selbst(t):
     """Punkte, die man selbst mit Haekchen vergibt (Rest bewertet das Programm), wie Plan P12-152 Abschnitt 4."""
     form = t["antwort"]["form"]
-    if form in ("zeilen", "angaben", "zeichnen"):
+    if form in ("zeilen", "angaben", "zeichnen", "relational", "skizze"):
         return t["punkte"]
     if form == "rechnen":
         return t["punkte"] - t["antwort"]["punkte_ergebnis"]
+    # Format 7 (Format-Blatt L-A-01 Abschnitt 6, Weisung L-09 4a): SQL-Ergebnis und Achsen-Werte bewertet das Programm
+    if form == "sql":
+        return t["punkte"] - t["antwort"]["punkte_ergebnis"]
+    if form == "achsen":
+        return t["punkte"] - t["antwort"]["punkte_werte"]
     return 0
 
 
