@@ -12,6 +12,8 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android'">
     <GodotHuelleVariante Condition="'$(GodotHuelleVariante)' == ''">A</GodotHuelleVariante>
     <DefineConstants>$(DefineConstants);GODOT_HUELLE</DefineConstants>
+    <!-- Lauf 12: Godots Bibliothek verlangt Android 7 (API 24), die Lernplattform erlaubt ab 23 -->
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android'">
     <AndroidLibrary Include="$(GodotHuelleAar)" Bind="false" />
