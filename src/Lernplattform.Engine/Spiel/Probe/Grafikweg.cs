@@ -13,7 +13,7 @@ public enum GrafikwegArt
 }
 
 /// <summary>Gewaehlter Grafikweg und der Grund dafuer (steht im Bericht).</summary>
-public sealed record GrafikwegWahl(GrafikwegArt Weg, string Grund)
+public sealed record GrafikwegWahl(GrafikwegArt Weg, string Grund, bool VulkanLangsamer = false)
 {
     /// <summary>Name des Wegs fuer den Bericht.</summary>
     public string Name => Weg == GrafikwegArt.Vulkan ? "Vulkan" : "OpenGL";
@@ -78,7 +78,7 @@ public static class Grafikweg
         }
         var zahlen = Ms(v.VulkanMs) + " gegen OpenGL " + Ms(v.OpenGlMs);
         return v.VulkanMs > v.OpenGlMs
-            ? new(GrafikwegArt.OpenGl, "Vulkan-Probe ja, aber Vulkan langsamer (Vulkan " + zahlen + ")")
+            ? new(GrafikwegArt.OpenGl, "Vulkan-Probe ja, aber Vulkan langsamer (Vulkan " + zahlen + ")", VulkanLangsamer: true)
             : new(GrafikwegArt.Vulkan, "Vulkan-Probe ja und nicht langsamer (Vulkan " + zahlen + ")");
     }
 

@@ -92,6 +92,33 @@ public class ZeichenwegTests
         Assert.Equal(ZeichenwegOption.Automatisch, Zeichenweg.OptionLesen(new JsonObject { ["zeichenweg"] = "unbekannt" }));
     }
 
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-704 Punkt 2, Nico 07.12.2026): OpenGL, weil Vulkan gemessen langsamer ist, hat einen eigenen Text;
+    /// Probe nein (und jede andere Wahl von OpenGL durch die Automatik) bleibt bei „nicht sicher“ (Gegenprobe).
+    /// </summary>
+    [Fact]
+    public void Automatik_VulkanLangsamer_EigenerText_Gegenprobe()
+    {
+        Assert.Equal("Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.", Zeichenweg.ZurzeitOpenGlLangsamer);
+        Assert.Equal("Zurzeit: OpenGL, weil Vulkan auf diesem Gerät nicht sicher ist. Der Problembericht nennt den Grund.", Zeichenweg.ZurzeitOpenGlAutomatik);
+        string[] ja = ["Vulkan-Probe: ja (Dreieck gezeichnet und zurueckgelesen)"];
+        var langsam = W(auto: Grafikweg.Waehlen(false, false, true, ja, (16.7, 8.3)));
+        Assert.False(langsam.Vulkan);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlLangsamer, langsam.Zurzeit);
+        Assert.StartsWith("Vulkan-Probe ja, aber Vulkan langsamer", langsam.Grund, StringComparison.Ordinal);
+        // Gegenproben: Probe nein, Probe falsch, noch ohne Ergebnis und Vergleich noch nicht gemessen = „nicht sicher“
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ["Vulkan-Probe: nein (kein Vulkan-Treiber)"], (6.0, 8.3))).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ["Vulkan-Probe: nein (Dreieck falsch)"], null)).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, [], null)).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ja, null)).Zurzeit);
+        // gleich schnell oder schneller: Vulkan
+        Assert.Equal(Zeichenweg.ZurzeitVulkan, W(auto: Grafikweg.Waehlen(false, false, true, ja, (8.3, 8.3))).Zurzeit);
+        // Optionen und Fehler gehen vor (auch wenn Vulkan langsamer waere)
+        var langsamWahl = Grafikweg.Waehlen(false, false, true, ja, (16.7, 8.3));
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlGewaehlt, W(ZeichenwegOption.OpenGl, auto: langsamWahl).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlFehler, W(fehler: "x", auto: langsamWahl).Zurzeit);
+    }
+
     [Fact]
     public void Texte_WieWeisungP12_637()
     {

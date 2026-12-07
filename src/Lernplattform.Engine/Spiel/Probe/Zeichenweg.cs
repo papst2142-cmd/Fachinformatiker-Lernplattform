@@ -89,7 +89,7 @@ public static class Zeichenweg
         }
         return automatik.Weg == GrafikwegArt.Vulkan
             ? new(true, automatik.Grund, ZurzeitVulkan)
-            : new(false, automatik.Grund, ZurzeitOpenGlAutomatik);
+            : new(false, automatik.Grund, automatik.VulkanLangsamer ? ZurzeitOpenGlLangsamer : ZurzeitOpenGlAutomatik);
     }
 
     /// <summary>Zeile im Bericht: „Zeichenweg: Vulkan (Geraet)“ oder „Zeichenweg: OpenGL (Grund)“.</summary>
@@ -117,8 +117,14 @@ public static class Zeichenweg
 
     public const string ZurzeitOpenGlFehler = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät einen Fehler hatte. Der Problembericht nennt den Grund.";
 
-    /// <summary>Automatik waehlt OpenGL (Probe nein oder noch ohne Ergebnis, Mac langsamer): kein Fehler, Grund im Bericht.</summary>
+    /// <summary>Automatik waehlt OpenGL (Probe nein, falsch oder noch ohne Ergebnis, Vergleich noch nicht gemessen): kein Fehler, Grund im Bericht.</summary>
     public const string ZurzeitOpenGlAutomatik = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät nicht sicher ist. Der Problembericht nennt den Grund.";
+
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-704 Punkt 2, Nico 07.12.2026 10:40 MEZ): Automatik waehlt OpenGL, weil Vulkan gemessen langsamer ist
+    /// (Vergleich Vulkan/OpenGL). Kein Fehler; „nicht sicher“ bleibt fuer Probe nein, falsch oder noch ohne Ergebnis.
+    /// </summary>
+    public const string ZurzeitOpenGlLangsamer = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.";
 
     // ---- Vergleich Vulkan/OpenGL (Weisung P12-679 am Mac, seit A 1.53.1 Weisung P12-702 auf allen Geraeten) ------------------
 
