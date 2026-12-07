@@ -131,7 +131,7 @@ public sealed class EchtSchreibtischTests
         // Gegenprobe: als Format 6 laden beide
         Assert.Empty(Fehler(Satz()));
         Assert.Empty(EchtSaetze.Laden(EchtProbesatz.Datei(File.ReadAllBytes(EchtTestDatei.Datei))).Fehler);
-        Assert.Equal(6, EchtSaetze.Format);
+        Assert.Equal(7, EchtSaetze.Format); // seit Pruefung 2026 (Teil-Thread L-A) Format 7
     }
 
     // ---- (1)/(2) Ladepruefung des Schreibtischtests --------------------------------------------------------------------------------
