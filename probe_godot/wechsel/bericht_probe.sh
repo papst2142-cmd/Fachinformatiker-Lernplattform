@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Emulator-Probe GP-09 Punkt 3: zwei kurze Messlaeufe mit Renderer-Wechsel dazwischen (Spiel-Prozess startet neu),
+# danach muss EIN Gesamtbericht beide Laeufe enthalten (Kurztabelle mit beiden Renderern). Das Menue startet das Spiel
+# zweimal mit eigenen Startzeilen; das Spiel schreibt den Gesamtbericht als Datei (ohne Senden) und ins Protokoll.
+# Aufruf: bericht_probe.sh <ausgabeordner>  (APK ist schon installiert, z. B. von emulator.sh)
+set -uo pipefail
+aus=$1
+paket=io.github.papst2142cmd.godotprobe
+mkdir -p "$aus"
+adb shell am force-stop "$paket" || true
+adb logcat -c
+adb shell am start -n "$paket/com.godot.game.Menue" --ei auto 2 \
+  --es spiel_args "--messlauf,--kurz,--renderer-danach,--ende-datei\|--messlauf,--kurz,--bericht-datei,--ende-datei"
+ende=$(( $(date +%s) + 900 ))
+while [ "$(date +%s)" -lt "$ende" ]; do
+  if adb logcat -d -s GPWECHSEL:I | grep -q "menue_fertig"; then
+    break
+  fi
+  sleep 3
+done
+adb logcat -d -v epoch > "$aus/logcat_voll.txt"
+grep -E "GPWECHSEL|GPBERICHT" "$aus/logcat_voll.txt" > "$aus/bericht_probe.txt" || true
+cat "$aus/bericht_probe.txt"
+python3 - "$aus/bericht_probe.txt" <<'P' | tee "$aus/auswertung.txt"
+import sys
+z = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+gespeichert = [l.split("renderer=")[-1].strip() for l in z if "GPBERICHT lauf_gespeichert" in l]
+bericht = [l for l in z if "GPBERICHT bericht laeufe=" in l]
+tabelle = [l for l in z if "GPBERICHT zeile" in l and " | Messlauf" in l]
+print("Laeufe gespeichert (Renderer):", gespeichert)
+print("Gesamtbericht:", bericht[-1].split("GPBERICHT ")[-1] if bericht else "FEHLT")
+for t in tabelle:
+    print("Tabellenzeile:", t.split("GPBERICHT zeile ")[-1])
+renderer = {("Compatibility" if "Compatibility" in t else "Mobile" if "Mobile" in t else "?") for t in tabelle}
+gut = len(gespeichert) == 2 and len(set(gespeichert)) == 2 and bericht and "laeufe=2" in bericht[-1] and len(tabelle) == 2 and len(renderer) == 2
+print("ERGEBNIS:", "gruen" if gut else "rot")
+P
+grep -q "ERGEBNIS: gruen" "$aus/auswertung.txt"

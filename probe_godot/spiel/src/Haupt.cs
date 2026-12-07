@@ -17,7 +17,6 @@ public partial class Haupt : Node3D
 
     private Stadtdaten? _d;
     private readonly List<ShaderMaterial> _materialien = [];
-    private MeshInstance3D? _gruen;
     private Camera3D _kamera = null!;
     private MeshInstance3D _figur = null!;
     private WorldEnvironment _umgebung = null!;
@@ -50,14 +49,14 @@ public partial class Haupt : Node3D
         AddChild(_umgebung);
         _kamera = new Camera3D { Fov = Sichtfeld, Near = Math.Max(0.3f, Abstand * 0.3f), Far = 200f, Current = true };
         AddChild(_kamera);
-        _g.Laden(OS.GetCmdlineUserArgs());
+        _g.Laden(OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray());
         SonneBauen();
         OberflaecheBauen();
         Wechsel.Bereit();
         Laden();
-        if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
+        if (Arg("--messlauf"))
         {
-            MesslaufStarten(OS.GetCmdlineUserArgs().Contains("--kosten"));
+            MesslaufStarten(Arg("--kosten"));
         }
     }
 
@@ -113,21 +112,21 @@ public partial class Haupt : Node3D
         }
         var stadtMaterial = Material(stadtShader);
         var meshes = new ArrayMesh?[d.Netze.Count];
+        _netzKnoten = new MeshInstance3D?[d.Netze.Count];
         long dreiecke = 0;
         for (var i = 0; i < d.Netze.Count; i++)
         {
             var n = d.Netze[i];
             meshes[i] = Netz(n);
             dreiecke += n.Indizes.Length / 3;
-            if (n.Art != 5 && meshes[i] is { } mesh)
+            // GP-10: Boden (10) und Ampellichter (4) immer; Stadtteil-Netze (12 mit, 13 ohne Kleingruen, 1 Haus) schaltet
+            // KachelnAnwenden wie das Nachladen des Spiels; Fernkaesten (11) als ein Netz der nicht geladenen Stadtteile
+            if (n.Art is not (5 or 11) && meshes[i] is { } mesh)
             {
-                var mi = new MeshInstance3D { Mesh = mesh, MaterialOverride = stadtMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                var mi = new MeshInstance3D { Mesh = mesh, MaterialOverride = stadtMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
                 AddChild(mi);
                 _koerper.Add(mi);
-                if (n.Art == 2)
-                {
-                    _gruen = mi;
-                }
+                _netzKnoten[i] = mi;
             }
         }
         var instanzen = 0;
@@ -135,6 +134,7 @@ public partial class Haupt : Node3D
         {
             if (meshes[s.Netz] is not { } mesh)
             {
+                _saetzeKnoten.Add((null, false));
                 continue;
             }
             var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = s.Lagen.Length / 16 };
@@ -155,6 +155,7 @@ public partial class Haupt : Node3D
             var mmi = new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             AddChild(mmi);
             _koerper.Add(mmi);
+            _saetzeKnoten.Add((mmi, d.SatzGruen.Count > _saetzeKnoten.Count && d.SatzGruen[_saetzeKnoten.Count]));
         }
         // Figur: einfache Kapsel (1,8 m = 0,36 Einheiten), wie die Weisung erlaubt
         var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
@@ -166,8 +167,9 @@ public partial class Haupt : Node3D
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _ladeZeilen = string.Create(CultureInfo.InvariantCulture,
             $"Laden (ms): Datei {lesenMs:0}, Netze lesen + Pruefsummen {pruefMs:0}, Texturen + Shader {texMs:0}, Szene bauen {gesamt - lesenMs - pruefMs - texMs:0}, zusammen {gesamt:0}\n"
-            + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke {dreiecke}, Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}");
+            + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}");
         GD.Print(_ladeZeilen);
+        FernVorbereiten(stadtMaterial);
         GrafikAnwenden();
     }
 
@@ -215,11 +217,17 @@ public partial class Haupt : Node3D
         _zeit += delta;
         Bewegen((float)delta);
         KameraSetzen();
+        KachelnAnwenden(false);
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
         var cpu = RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu();
-        var dreiecke = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
-        var aufrufe = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+        // GP-10/11: Dreiecke und Aufrufe nur der 3D-Szene (Hauptdurchgang); die Monitore "RenderTotal..." zaehlen die
+        // 2D-Bedienelemente mit (eine grosse Textanzeige gab bis zu 904 Aufrufe)
+        var sicht = RenderingServer.ViewportRenderInfoType.Visible;
+        var dreiecke = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);
+        var aufrufe = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+        var schattenAufrufe = RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+        var aufrufeGesamt = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
         foreach (var m in _materialien)
         {
             m.SetShaderParameter("uAugeX", _kamera.GlobalPosition.X);
@@ -229,7 +237,7 @@ public partial class Haupt : Node3D
         }
         if (abstand > 0)
         {
-            _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe);
+            _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
         FotoSchritt();
         if (_d is not null && Wechsel.Bild(jetzt))
@@ -353,13 +361,14 @@ public partial class Haupt : Node3D
         ebene.Visible = !OS.GetCmdlineUserArgs().Contains("--foto");
         var kasten = new VBoxContainer { Position = new Vector2(12, 12) };
         ebene.AddChild(kasten);
-        _anzeige = new Label { Text = "Godot-Probe: lädt …" };
+        _anzeige = new Label { Text = "Godot-Probe: lädt …", Visible = !Arg("--anzeige-aus") };
         _anzeige.AddThemeColorOverride("font_color", Colors.White);
         _anzeige.AddThemeColorOverride("font_outline_color", Colors.Black);
         _anzeige.AddThemeConstantOverride("outline_size", 6);
         kasten.AddChild(_anzeige);
         var reihe = new HBoxContainer();
         kasten.AddChild(reihe);
+        Knopf(reihe, "Anzeige ein/aus", AnzeigeUmschalten);
         Knopf(reihe, "Tag/Nacht", () => { _minute = _minute >= Nacht ? Tag : Nacht; LichtSetzen(); });
         Knopf(reihe, "Grafik", () => _menue.Visible = !_menue.Visible);
         Knopf(reihe, "Renderer wechseln", RendererWechseln);
@@ -384,12 +393,7 @@ public partial class Haupt : Node3D
     /// <summary>Renderer fuer den naechsten Start in user://renderer.cfg (project_settings_override), dann Neustart.</summary>
     private void RendererWechseln()
     {
-        var jetzt = RenderingServer.GetCurrentRenderingMethod();
-        var neu = jetzt == "mobile" ? "gl_compatibility" : "mobile";
-        var cfg = new ConfigFile();
-        cfg.SetValue("rendering", "renderer/rendering_method", neu);
-        cfg.SetValue("rendering", "renderer/rendering_method.mobile", neu);
-        cfg.Save("user://renderer.cfg");
+        var neu = RendererFuerNaechstenStart();
         _status.Text = "Renderer beim nächsten Start: " + (neu == "mobile" ? "Mobile (Vulkan)" : "Compatibility (OpenGL)") + ". Startet neu …";
         OS.SetRestartOnExit(true, OS.GetCmdlineArgs());
         GetTree().Quit();
@@ -430,14 +434,29 @@ public partial class Haupt : Node3D
         _ort = new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
         _kamZiel = null;
         _abstand = Abstand;
+        // wie ein frischer Start im Spiel: geladen genau die Stadtteile im Kreis Nah um den Start
+        _geladen.Clear();
+        KachelnAnwenden(true);
+        // GP-11: waehrend der Messung keine wechselnde Anzeige; nur ein fester Hinweis mit Restzeit (einmal je Sekunde)
+        _anzeigeVorMessung = _anzeige.Visible;
+        _anzeige.Visible = Arg("--gegenprobe-anzeige");
+        if (_anzeige.Visible)
+        {
+            // Gegenprobe GP-11: Zustand wie bis b27d4aa nach einem Messlauf (ganzer Bericht als grosse Anzeige)
+            _anzeige.Text = Godot.FileAccess.FileExists("user://bericht_godotprobe.md") ? Godot.FileAccess.GetFileAsString("user://bericht_godotprobe.md") : BerichtText();
+        }
         _menue.Visible = false;
-        _status.Text = kosten ? "Kostenmessung läuft (je Merkmal 5 s) …" : "Messlauf läuft (60 s) …";
+        _status.Visible = true;
+        _offenGesehen.Clear();
+        _restSek = -1;
+        _laufStart = DateTime.Now;
+        HinweisSetzen(_abschnittAb);
     }
 
     private void MesslaufSchritt(double jetzt)
     {
         var anzahl = _kostenlauf ? KostenFaelle.Length : 8;
-        var dauer = _kostenlauf ? KostenMs : AbschnittMs;
+        var dauer = Dauer;
         var seit = jetzt - _abschnittAb;
         if (_abschnitt < 0 ? seit >= EinschwingenMs : seit >= dauer)
         {
@@ -463,7 +482,6 @@ public partial class Haupt : Node3D
                 _neigung = 35f;
                 _drehung = 0f;
                 LichtSetzen();
-                _status.Text = "Kosten: " + KostenFaelle[_abschnitt].Name;
             }
             else
             {
@@ -471,16 +489,21 @@ public partial class Haupt : Node3D
                 _minute = a.Minute;
                 _neigung = a.Neigung;
                 LichtSetzen();
-                _status.Text = "Messlauf: " + a.Name;
             }
             _laufend = new Messung();
             _bilderSeitWechsel = 0;
         }
         _bilderSeitWechsel++;
+        HinweisSetzen(jetzt);
+        if (_abschnitt >= 0)
+        {
+            if (_anzeige.Visible) { _offenGesehen.Add("Messwerte-Anzeige"); }
+            if (_menue.Visible) { _offenGesehen.Add("Grafik-Menue"); }
+        }
         if (!_kostenlauf)
         {
             var i = Math.Max(0, _abschnitt);
-            _drehung = _abschnitt < 0 ? 0f : (90f * (i % 4)) + (float)(90.0 * Math.Min(seit, AbschnittMs) / AbschnittMs);
+            _drehung = _abschnitt < 0 ? 0f : (90f * (i % 4)) + (float)(90.0 * Math.Min(seit, Dauer) / Dauer);
             if (_abschnitt < 0)
             {
                 _minute = Tag;
@@ -489,7 +512,7 @@ public partial class Haupt : Node3D
         }
         // Einschwingen: in der ersten Sekunde und den ersten 15 Bildern eines Kostenfalls nicht messen (Godot baut beim
         // Umschalten Shader-Pipelines, z. B. MSAA 4x: ein Bild von 5,8 s unter Software-Grafik)
-        if (_abschnitt < 0 || (_kostenlauf && (seit < 1000 || _bilderSeitWechsel < 15)))
+        if (_abschnitt < 0 || (_kostenlauf && (seit < Math.Min(1000, Dauer / 5) || _bilderSeitWechsel < 15)))
         {
             _laufend = new Messung();
         }
@@ -511,18 +534,11 @@ public partial class Haupt : Node3D
             MenueZeigen();
         }
         _letzterBericht = BerichtText();
-        var pfad = "user://bericht_godotprobe.md";
-        using (var f = Godot.FileAccess.Open(pfad, Godot.FileAccess.ModeFlags.Write))
-        {
-            f.StoreString(_letzterBericht);
-        }
-        _status.Text = (_kostenlauf ? "Kostenmessung" : "Messlauf") + " fertig. Bericht gespeichert: " + ProjectSettings.GlobalizePath(pfad) + " - jetzt \"Bericht senden\".";
-        _anzeige.Text = _letzterBericht;
-        GD.Print(_letzterBericht);
-        if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
-        {
-            GetTree().Quit();
-        }
+        _anzeige.Visible = _anzeigeVorMessung;
+        var datei = LaufSpeichern(_letzterBericht);
+        _status.Text = (_kostenlauf ? "Kostenmessung" : "Messlauf") + " fertig und gespeichert (" + LaeufeOffen().Count + " Läufe für den nächsten Bericht) - jetzt \"Bericht senden\".";
+        GD.Print("GPBERICHT lauf_gespeichert " + datei + " renderer=" + RenderingServer.GetCurrentRenderingMethod());
+        MesslaufBeendetAusStartzeile();
     }
 
     // ---------- Fotos fuer die Vergleichsbilder: --foto <ordner> [--nur <nr>] ----------
@@ -558,7 +574,7 @@ public partial class Haupt : Node3D
 
     private void FotoSchritt()
     {
-        var args = OS.GetCmdlineUserArgs();
+        var args = OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
         var i = Array.IndexOf(args, "--foto");
         if (i < 0 || i + 1 >= args.Length || _d is null)
         {
@@ -616,8 +632,8 @@ public partial class Haupt : Node3D
     private string BerichtText()
     {
         var s = new StringBuilder();
-        s.Append("Godot-Probe Stadt 1 (Weisungen GP-01..07) - Bericht\n");
-        s.Append("Zeit: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append('\n');
+        s.Append("Godot-Probe Stadt 1 (Weisungen GP-01..11) - ").Append(_kostenlauf ? "Kostenmessung" : "Messlauf").Append(Arg("--kurz") ? " (kurz, Emulator-Probe)" : "").Append('\n');
+        s.Append("Zeit: ").Append(_laufStart.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append('\n');
         s.Append("Godot: ").Append(Engine.GetVersionInfo()["string"]).Append(", .NET ").Append(System.Environment.Version).Append('\n');
         s.Append("Geraet: ").Append(OS.GetModelName()).Append(", ").Append(OS.GetName()).Append(' ').Append(OS.GetVersion()).Append('\n');
         s.Append("Grafikchip: ").Append(RenderingServer.GetVideoAdapterName()).Append(" (").Append(RenderingServer.GetVideoAdapterVendor()).Append("), API ").Append(RenderingServer.GetVideoAdapterApiVersion()).Append('\n');
@@ -625,10 +641,11 @@ public partial class Haupt : Node3D
         var g = GetViewport().GetVisibleRect().Size;
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Bildflaeche: {g.X:0}x{g.Y:0}, 3D gezeichnet in {g.X * _g.Aufloesung / 100f:0}x{g.Y * _g.Aufloesung / 100f:0} ({_g.Aufloesung} %), Bildschirm {DisplayServer.ScreenGetSize()}, Bildwiederholrate {DisplayServer.ScreenGetRefreshRate():0.#} Hz, VSync {DisplayServer.WindowGetVsyncMode()}\n"));
         s.Append("Einstellungen: ").Append(_g.Zeile()).Append('\n');
+        s.Append("Anzeigen waehrend der Messung: ").Append(AnzeigeText()).Append('\n');
         s.Append(Grafik.KoennenText()).Append('\n');
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Start bis erstes Stadtbild: {_ersteBildMs:0} ms (ab Start der Engine)\n"));
         s.Append(_ladeZeilen).Append('\n');
-        if (_ergebnisse.Count > 0)
+        if (!_kostenlauf && _ergebnisse.Count > 0)
         {
             s.Append("Messlauf: feste Kamerarunde 60 s um den Startpunkt (Abstand 8, Sichtfeld 40 Grad), 1 s Einschwingen, 8 Abschnitte je 7,5 s, Kamera dreht 90 Grad je Abschnitt\n");
             foreach (var e in _ergebnisse)
@@ -637,9 +654,9 @@ public partial class Haupt : Node3D
             }
             var alle = _ergebnisse;
             s.Append(string.Create(CultureInfo.InvariantCulture,
-                $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}\n"));
+                $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}; 3D hoechstens {alle.Max(e => e.Dreiecke)} Dreiecke / {alle.Max(e => e.Aufrufe)} Aufrufe = wie Stufe {WieStufe(alle.Max(e => e.Dreiecke), alle.Max(e => e.Aufrufe))} der Lernplattform\n"));
         }
-        if (_kosten.Count > 0)
+        if (_kostenlauf && _kosten.Count > 0)
         {
             s.Append("Kosten je Merkmal (V3, fester Blick Tag, Neigung 35, je 1 s Einschwingen + 4 s Messen; Differenz zur Grundlage):\n");
             foreach (var e in _kosten)
@@ -652,13 +669,21 @@ public partial class Haupt : Node3D
 
     private void BerichtSenden()
     {
-        var text = _letzterBericht.Length > 0 ? _letzterBericht : BerichtText();
+        var (text, neuester) = BerichtAlle();
+        _status.Visible = true;
         _status.Text = "Bericht wird gesendet …";
         var geraet = OS.GetModelName();
         Task.Run(async () =>
         {
             var antwort = await Bericht.Senden(text, geraet).ConfigureAwait(false);
-            Callable.From(() => _status.Text = antwort).CallDeferred();
+            Callable.From(() =>
+            {
+                if (antwort.StartsWith("Bericht gesendet", StringComparison.Ordinal))
+                {
+                    GesendetMerken(neuester);
+                }
+                _status.Text = antwort;
+            }).CallDeferred();
         });
     }
 }

@@ -66,36 +66,54 @@ public static class Programm
             KachelVergleich.Zeigen(szene, fertig);
             return 0;
         }
-        var netze = new List<(string Name, int Art, Netz Netz)> { ("stadt", 0, fertig.Stadt) };
-        foreach (var (haus, netz) in fertig.Haeuser.OrderBy(h => h.Key.Id, StringComparer.Ordinal))
+        // GP-10: wie das Spiel MIT Nachladen (StadtFlaeche.NachladenZeichnen): Boden, Fernkaesten, je Stadtteil (Kachel) das feste
+        // Netz mit und ohne Kleingruen (wie die Grafikstufe beim Laden) und die Hausnetze, Ampellichter, Instancing der Grundlage.
+        // Gleiche Netze (gleiche Bytes) nur einmal.
+        var grundlage = szene.GrundlageVorbereiten();
+        var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
+        var (mitPakete, ohnePakete) = szene.KachelnPacken(kacheln);
+        var netze = new List<(string Name, int Art, Netz Netz)>();
+        var nachSha = new Dictionary<string, int>(StringComparer.Ordinal);
+        int Netz(string name, int art, Netz n)
         {
-            netze.Add(("haus:" + haus.Id, 1, netz));
+            var sha = Convert.ToHexString(SHA256.HashData([.. MemoryMarshalBytes(n.EckenFeld), .. MemoryMarshalBytes(n.IndizesFeld)]));
+            if (nachSha.TryGetValue(sha + art, out var schon))
+            {
+                return schon;
+            }
+            nachSha[sha + art] = netze.Count;
+            netze.Add((name, art, n));
+            return netze.Count - 1;
         }
-        if (fertig.Gruen is { } gruen)
+        Netz("boden", 10, grundlage.Boden);
+        Netz("fernkaesten", 11, grundlage.FernKaesten);
+        var kachelInfo = new List<(Stadtteile.Kachel K, int Mit, int Ohne, List<int> HausMit, List<int> HausOhne)>();
+        foreach (var k in kacheln)
         {
-            netze.Add(("gruen", 2, gruen));
+            var pm = mitPakete.First(p => p.Kachel == k);
+            var po = ohnePakete.First(p => p.Kachel == k);
+            var name = $"kachel:{k.Spalte},{k.Reihe}";
+            kachelInfo.Add((k, Netz(name + ":mit", 12, pm.Fest), Netz(name + ":ohne", 13, po.Fest),
+                [.. pm.Haeuser.Select(h => Netz(name + ":haus:" + h.Haus.Id, 1, h.Netz))],
+                [.. po.Haeuser.Select(h => Netz(name + ":haus_ohne:" + h.Haus.Id, 1, h.Netz))]));
         }
-        if (fertig.PaketNah is { } paket)
+        for (var i = 0; i < grundlage.AmpelLichter.Count; i++)
         {
-            netze.Add(("paket", 3, paket));
+            Netz("ampel:" + i, 4, grundlage.AmpelLichter[i]);
         }
-        for (var i = 0; i < (fertig.AmpelLichter?.Count ?? 0); i++)
-        {
-            netze.Add(("ampel:" + i, 4, fertig.AmpelLichter![i]));
-        }
-        var saetze = fertig.Instanzen?.Saetze ?? [];
+        var saetze = grundlage.Instanzen?.Saetze ?? [];
         var satzNetz = new List<int>();
         foreach (var s in saetze)
         {
-            satzNetz.Add(netze.Count);
-            netze.Add(("instanz:" + s.Modell + "@" + s.Ziel, 5, s.Nah));
+            satzNetz.Add(Netz("instanz:" + s.Modell + "@" + s.Ziel, 5, s.Nah));
         }
-
+        Console.WriteLine($"Kacheln {kacheln.Count}, Netze {netze.Count} (Boden {grundlage.Boden.Indizes.Count / 3} Dreiecke, Fernkaesten {grundlage.FernKaesten.Indizes.Count / 3})");
+        float startX = 0, startZ = 0;
         var datei = Path.Combine(ziel, "stadt1.gpn");
         using (var aus = new BinaryWriter(File.Create(datei)))
         {
             aus.Write("GPN1"u8);
-            aus.Write(1);
+            aus.Write(2);
             Text(aus, $"Stadt 1, Fassung {fassung.Nummer}, Winter, Fest weihnachten, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}");
             aus.Write(szene.Breite);
             aus.Write(szene.Tiefe);
@@ -211,6 +229,7 @@ public static class Programm
             Console.WriteLine(System.FormattableString.Invariant($"Start {startOrt?.Id ?? "Mitte"} {sx} {sz}"));
             aus.Write(sx);
             aus.Write(sz);
+            (startX, startZ) = (sx, sz);
             // Tageslicht im Winter je 10 Spielminuten (Hell, Ton, Nacht, Himmel) wie Tageslicht.Fuer
             aus.Write(144);
             for (var m = 0; m < 1440; m += 10)
@@ -219,10 +238,32 @@ public static class Programm
                 aus.Write(t.Hell); aus.Write(t.Ton.X); aus.Write(t.Ton.Y); aus.Write(t.Ton.Z); aus.Write(t.Nacht);
                 aus.Write(t.Himmel.X); aus.Write(t.Himmel.Y); aus.Write(t.Himmel.Z);
             }
+            // Format 2 (GP-10): Stadtteile und Ziel je Satz
+            aus.Write(kachelInfo.Count);
+            foreach (var (k, mit, ohne, hm, ho) in kachelInfo)
+            {
+                var (kugelMitte, halb) = Nachlader.Kugel(grundlage, k);
+                var fb = grundlage.FernBereiche.TryGetValue(k, out var b) ? b : (0, 0);
+                aus.Write(k.Spalte); aus.Write(k.Reihe);
+                aus.Write(k.Min.X); aus.Write(k.Min.Y); aus.Write(k.Max.X); aus.Write(k.Max.Y);
+                aus.Write(kugelMitte.X); aus.Write(kugelMitte.Y); aus.Write(kugelMitte.Z); aus.Write(halb);
+                aus.Write(fb.Item1); aus.Write(fb.Item2);
+                aus.Write(mit); aus.Write(ohne);
+                aus.Write(hm.Count); hm.ForEach(aus.Write);
+                aus.Write(ho.Count); ho.ForEach(aus.Write);
+            }
+            aus.Write(saetze.Count);
+            foreach (var s in saetze)
+            {
+                aus.Write(s.Ziel == Instanzen.Gruen ? 1 : 0);
+            }
+            aus.Write(Ladeplan.Nah);
+            aus.Write(Ladeplan.NahWeg);
             Console.WriteLine($"Netze {netze.Count}, Ecken {ecken}, Dreiecke {dreiecke}, Instanz-Saetze {saetze.Count}, Laternen {ls.Count}, Laufraster {spalten}x{zeilen}");
             File.WriteAllText(Path.Combine(ziel, "stadt1_pruefsummen.txt"), pruef.ToString());
         }
         Console.WriteLine($"FERTIG {datei} {new FileInfo(datei).Length} Byte");
+        Gegenprobe.Zeigen(szene, grundlage, mitPakete, ohnePakete, startX, startZ, Path.Combine(ziel, "gegenprobe_engine.txt"));
 
         // Pixel-Shader des Spiels (OpenGL ES, Winter) ueber die App, wenn vorhanden (Godot-Probe setzt ihn um)
         ShaderSchreiben(ziel);

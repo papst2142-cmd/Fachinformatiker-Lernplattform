@@ -14,6 +14,12 @@
     <DefineConstants>$(DefineConstants);GODOT_HUELLE</DefineConstants>
     <!-- Lauf 12: Godots Bibliothek verlangt Android 7 (API 24), die Lernplattform erlaubt ab 23 -->
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <!-- Lauf 14: "-r android-x64" allein gab eine APK mit lib/arm64-v8a (die App legt RuntimeIdentifiers fest); hier nur fuer die App -->
+    <RuntimeIdentifiers Condition="'$(GodotHuelleRid)' != ''">$(GodotHuelleRid)</RuntimeIdentifiers>
+  </PropertyGroup>
+  <!-- Variante B: Spiel im Haupt-Manifest. Lauf 14: AndroidManifest muss relativ zum Projektordner stehen (XA1018) -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'B'">
+    <AndroidManifest>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/', '$(MSBuildThisFileDirectory)AndroidManifest.ProzessB.xml'))</AndroidManifest>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android'">
     <AndroidLibrary Include="$(GodotHuelleAar)" Bind="false" />

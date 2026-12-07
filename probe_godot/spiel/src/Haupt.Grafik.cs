@@ -57,10 +57,7 @@ public partial class Haupt
         vp.ScreenSpaceAA = _g.Kanten switch { 1 => Viewport.ScreenSpaceAAEnum.Fxaa, 2 => Viewport.ScreenSpaceAAEnum.Smaa, _ => Viewport.ScreenSpaceAAEnum.Disabled };
         vp.AnisotropicFilteringLevel = (Viewport.AnisotropicFiltering)Math.Clamp(_g.Filter, 0, 4);
         _kamera.Far = _g.Sicht;
-        if (_gruen is not null)
-        {
-            _gruen.Visible = _g.Gruen;
-        }
+        KachelnAnwenden(true);
         var v3 = _g.Variante == 3;
         if (_stadtShader is not null && _instanzShader is not null)
         {

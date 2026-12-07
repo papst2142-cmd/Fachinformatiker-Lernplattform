@@ -14,6 +14,24 @@ public sealed class Stadtdaten
 
     public sealed record Satz(int Netz, float TanneAn, float TanneSaat, float TanneB, float TanneH, float TanneFuss, float LaubH, float[] Lagen);
 
+    /// <summary>Stadtteil wie Stadtteile.Kachel der Engine (GP-10): Rechteck, Kugel fuer den Sichtkegel, Bereich in den
+    /// Fernkaesten, festes Netz mit/ohne Kleingruen und Hausnetze (Nummern in <see cref="Netze"/>).</summary>
+    public sealed record Kachel(int Spalte, int Reihe, float MinX, float MinZ, float MaxX, float MaxZ, float KugelX, float KugelY, float KugelZ, float Halb,
+        int FernStart, int FernAnzahl, int FestMit, int FestOhne, int[] HausMit, int[] HausOhne)
+    {
+        /// <summary>Abstand eines Punkts zum Rechteck (wie Stadtteile.Kachel.Abstand).</summary>
+        public float Abstand(float x, float z)
+        {
+            var dx = MathF.Max(MathF.Max(MinX - x, 0f), x - MaxX);
+            var dz = MathF.Max(MathF.Max(MinZ - z, 0f), z - MaxZ);
+            return MathF.Sqrt((dx * dx) + (dz * dz));
+        }
+    }
+
+    public int Format;
+    public readonly List<Kachel> Kacheln = [];
+    public readonly List<bool> SatzGruen = [];
+    public float Nah = 24f, NahWeg = 28f;
     public string Titel = "";
     public float Breite, Tiefe, Meter;
     public readonly List<NetzDaten> Netze = [];
@@ -35,9 +53,14 @@ public sealed class Stadtdaten
     {
         var d = new Stadtdaten();
         using var r = new BinaryReader(new MemoryStream(alles));
-        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GPN1" || r.ReadInt32() != 1)
+        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GPN1")
         {
             throw new InvalidDataException("stadt1.gpn: falsches Format");
+        }
+        d.Format = r.ReadInt32();
+        if (d.Format != 2)
+        {
+            throw new InvalidDataException("stadt1.gpn: Format " + d.Format + " (erwartet 2, Ausleser neu laufen lassen)");
         }
         d.Titel = Text(r);
         d.Breite = r.ReadSingle();
@@ -109,6 +132,33 @@ public sealed class Stadtdaten
             }
             d.Tageslicht.Add(w);
         }
+        var kacheln = r.ReadInt32();
+        for (var i = 0; i < kacheln; i++)
+        {
+            var sp = r.ReadInt32();
+            var re = r.ReadInt32();
+            var f = new float[8];
+            for (var k = 0; k < 8; k++)
+            {
+                f[k] = r.ReadSingle();
+            }
+            var fs = r.ReadInt32();
+            var fa = r.ReadInt32();
+            var mit = r.ReadInt32();
+            var ohne = r.ReadInt32();
+            var hm = new int[r.ReadInt32()];
+            for (var k = 0; k < hm.Length; k++) { hm[k] = r.ReadInt32(); }
+            var ho = new int[r.ReadInt32()];
+            for (var k = 0; k < ho.Length; k++) { ho[k] = r.ReadInt32(); }
+            d.Kacheln.Add(new Kachel(sp, re, f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], fs, fa, mit, ohne, hm, ho));
+        }
+        var sg = r.ReadInt32();
+        for (var i = 0; i < sg; i++)
+        {
+            d.SatzGruen.Add(r.ReadInt32() == 1);
+        }
+        d.Nah = r.ReadSingle();
+        d.NahWeg = r.ReadSingle();
         return d;
     }
 

@@ -32,6 +32,8 @@ public class Spiel extends GodotApp {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // altes ende.txt einer frueheren Runde nie als Ende dieser Runde lesen (das Menue loescht es auch vor dem Start)
+        new File(getFilesDir(), "ende.txt").delete();
         super.onCreate(savedInstanceState);
         handler.postDelayed(pruefen, 100);
     }

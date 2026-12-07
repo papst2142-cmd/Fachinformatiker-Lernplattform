@@ -181,7 +181,7 @@ jobs:
     name: wechsel (Android-Emulator)
     needs: probe
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -193,8 +193,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Wechselprobe im Emulator
-        timeout-minutes: 30
+      - name: Wechselprobe und Bericht-Probe im Emulator
+        timeout-minutes: 50
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -202,7 +202,8 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash probe_godot/wechsel/emulator.sh emu/emulator/GodotProbe_x86_64.apk wechsel_android 3
+          # GP-09 Punkt 3: danach zwei kurze Messlaeufe mit Renderer-Wechsel, ein Gesamtbericht mit beiden
+          script: bash probe_godot/wechsel/emulator.sh emu/emulator/GodotProbe_x86_64.apk wechsel_android 3; w=$?; bash probe_godot/wechsel/bericht_probe.sh wechsel_android/bericht_probe; b=$?; echo "Wechsel $w Bericht $b"; exit $((w | b))
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -289,18 +290,18 @@ jobs:
             local s=$(date +%s)
             # Lauf 11: -p:RuntimeIdentifiers galt auch fuer die Bibliotheken (MSB3030). -r setzt nur die App (die SDK
             # nimmt RuntimeIdentifier fuer Projektverweise heraus); arm64 ist die Vorgabe der App, dann ohne Angabe.
-            local ridarg=""; [ "$rid" = "android-arm64" ] || ridarg="-r $rid"
+            local ridarg=""; [ "$rid" = "android-arm64" ] || ridarg="-r $rid -p:GodotHuelleRid=$rid"
             dotnet publish src/Lernplattform.Android -c Release -p:Probe=true \
               -p:ApplicationId=io.github.papst2142cmd.godothuelle $ridarg -p:TreatWarningsAsErrors=false \
               -p:CustomAfterMicrosoftCommonTargets=$PWD/probe_godot/huelle/Huelle.targets -p:GodotHuelleAar=$aar \
               -p:GodotHuelleVariante=$var $extra -o huelle_bau_${var}_${rid} > huelle_aus/bau_${var}_${rid}.log 2>&1 \
               || { grep -E "error|Fehler" huelle_aus/bau_${var}_${rid}.log | sort -u | head -40; return 1; }
-            echo "Bau $var $rid: $(( $(date +%s) - s )) s"
+            echo "Bau $var $rid: $(( $(date +%s) - s )) s, lib-Ordner: $(unzip -l huelle_bau_${var}_${rid}/*-Signed.apk | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
             grep -cE "warning" huelle_aus/bau_${var}_${rid}.log || true
           }
           bauen A android-x64 ""
           bash probe_godot/huelle/einbauen.sh huelle_bau_A_android-x64/*-Signed.apk godot_x64/emulator/GodotProbe_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_A_x86_64.apk
-          bauen B android-x64 "-p:AndroidManifest=$PWD/probe_godot/huelle/AndroidManifest.ProzessB.xml"
+          bauen B android-x64 ""
           bash probe_godot/huelle/einbauen.sh huelle_bau_B_android-x64/*-Signed.apk godot_x64/emulator/GodotProbe_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_B_x86_64.apk
           bauen A android-arm64 ""
           bash probe_godot/huelle/einbauen.sh huelle_bau_A_android-arm64/*-Signed.apk godot_arm64/android/GodotProbe.apk arm64-v8a ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_A_arm64.apk

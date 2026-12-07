@@ -44,6 +44,7 @@ public class Menue extends Activity {
     private static int auto, runde;
     private static final List<String> zeilen = new ArrayList<>();
     private static boolean autoGestartet;
+    private static String[] spielArgs;
     private static Menue aktuell;
 
     @Override
@@ -73,6 +74,8 @@ public class Menue extends Activity {
         boolean neuAuto = !autoGestartet && getIntent().getIntExtra("auto", 0) > 0;
         if (neuAuto) {
             auto = getIntent().getIntExtra("auto", 0);
+            String a = getIntent().getStringExtra("spiel_args");
+            spielArgs = a == null ? null : a.split("\\|");
             autoGestartet = true;
         }
         Log.i(TAG, String.format(Locale.ROOT, "menue_start pid=%d prozess=%s auto=%d", Process.myPid(), prozessname(), neuAuto ? auto : 0));
@@ -113,7 +116,11 @@ public class Menue extends Activity {
         }
         Intent i = new Intent(this, Spiel.class);
         if (auto > 0) {
-            i.putExtra(GodotActivity.getEXTRA_COMMAND_LINE_PARAMS(), new String[] {"--wechselprobe"});
+            // GP-09: Emulator-Probe des Berichts gibt je Runde eigene Startzeilen mit ("a,b|c,d"), sonst Wechselprobe
+            String[] p = spielArgs == null ? new String[] {"--wechselprobe"}
+                : spielArgs[Math.min(runde, spielArgs.length - 1)].split(",");
+            Log.i(TAG, "menue_spiel_args " + String.join(" ", p));
+            i.putExtra(GodotActivity.getEXTRA_COMMAND_LINE_PARAMS(), p);
         }
         klickMs = System.currentTimeMillis();
         Log.i(TAG, "menue_klick ms=" + klickMs);
