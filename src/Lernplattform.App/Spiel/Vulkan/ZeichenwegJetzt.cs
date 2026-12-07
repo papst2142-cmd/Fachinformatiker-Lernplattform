@@ -15,15 +15,16 @@ public static class ZeichenwegJetzt
     private static string _zeile = Zeichenweg.Zeile(false, "3D noch nicht gezeichnet");
     private static readonly List<double> Zeiten = [];
     private static bool _zeitenVulkan;
-    private static bool _gemessen;
+    private static bool _gemessenVulkan;
+    private static bool _gemessenOpenGl;
 
     /// <summary>Einstellungen (Lernplattform: Programm.Zustand.Werte; Werkzeug: keine, dann Automatisch).</summary>
     public static Func<JsonObject>? Werte { get; set; }
 
-    /// <summary>Datenordner (Merker, Mac-Vergleich); null = keine Dateien (Werkzeug-Tests).</summary>
+    /// <summary>Datenordner (Merker, Vergleich); null = keine Dateien (Werkzeug-Tests).</summary>
     public static string? Ordner { get; set; }
 
-    /// <summary>Version fuer den Mac-Vergleich.</summary>
+    /// <summary>Version fuer den Vergleich (je Version neu gemessen).</summary>
     public static string Version { get; set; } = "";
 
     /// <summary>Test-Schalter: Absturz-Merker und Vergleichsdatei nicht im Datenordner (Gegenproben).</summary>
@@ -91,7 +92,7 @@ public static class ZeichenwegJetzt
         }
     }
 
-    /// <summary>Wahl fuer dieses Betreten (Automatik ueber die Vulkan-Probe, am Mac mit Vergleich); setzt die Zeile bei OpenGL.</summary>
+    /// <summary>Wahl fuer dieses Betreten (Automatik ueber die Vulkan-Probe und den Vergleich mit OpenGL); setzt die Zeile bei OpenGL.</summary>
     public static ZeichenwegWahl Wahl()
     {
         var wahl = Berechnen();
@@ -106,20 +107,30 @@ public static class ZeichenwegJetzt
     private static bool _ende;
     private static bool _merkerGeprueft;
 
-    private static ZeichenwegWahl Berechnen()
+    private static ZeichenwegWahl Berechnen() =>
+        Zeichenweg.Waehlen(Option, Environment.GetEnvironmentVariable(Zeichenweg.Notschalter), SitzungsFehler,
+            MerkerFuerTests ?? MerkerLesen(), Automatik());
+
+    /// <summary>
+    /// Wahl der Automatik (Vulkan-Probe und Vergleich mit OpenGL), auch fuer die Zeile „Grafikweg: …“ im Bericht. A 1.53.1 (Weisung
+    /// P12-702 Punkt 2/3): der Vergleich gilt auf allen Geraeten (vorher nur am Mac); der Grund nennt beide Zeiten, soweit gemessen.
+    /// </summary>
+    public static GrafikwegWahl Automatik()
     {
-        var mac = OperatingSystem.IsMacOS();
-        var (vergleich, macMessen) = mac ? Zeichenweg.MacVergleich(VergleichLesen()) : (null, false);
-        var automatik = Grafikweg.Waehlen(mac, Environment.GetEnvironmentVariable(Grafikweg.MacNotschalter) == "1", Grafikweg.ZeichnenEingebaut,
-            VulkanMessung.Zeilen, vergleich);
-        if (mac && macMessen && automatik.Weg == GrafikwegArt.OpenGl && automatik.Grund.Contains("noch nicht gemessen", StringComparison.Ordinal)
-            && VulkanMessung.Zeilen.FirstOrDefault()?.StartsWith("Vulkan-Probe: ja", StringComparison.Ordinal) == true)
+        var gelesen = VergleichLesen();
+        var (vergleich, vulkanMessen) = Zeichenweg.Vergleich(gelesen);
+        var automatik = Grafikweg.Waehlen(OperatingSystem.IsMacOS(), Environment.GetEnvironmentVariable(Grafikweg.MacNotschalter) == "1",
+            Grafikweg.ZeichnenEingebaut, VulkanMessung.Zeilen, vergleich);
+        if (automatik.Weg == GrafikwegArt.OpenGl && automatik.Grund.Contains("noch nicht gemessen", StringComparison.Ordinal))
         {
-            // Mac: OpenGL ist gemessen, Vulkan noch nicht: einmal mit Vulkan zeichnen und messen (Weisung P12-679)
-            automatik = new(GrafikwegArt.Vulkan, "Mac: Vulkan-Probe ja, Vergleich: Vulkan wird jetzt gemessen");
+            if (vulkanMessen && VulkanMessung.Zeilen.FirstOrDefault()?.StartsWith("Vulkan-Probe: ja", StringComparison.Ordinal) == true)
+            {
+                // OpenGL ist gemessen, Vulkan noch nicht: einmal mit Vulkan zeichnen und messen (Weisung P12-679/702)
+                return new(GrafikwegArt.Vulkan, "Vulkan-Probe ja, Vergleich: Vulkan wird jetzt gemessen (" + Zeichenweg.VergleichStand(gelesen) + ")");
+            }
+            return automatik with { Grund = automatik.Grund + " (" + Zeichenweg.VergleichStand(gelesen) + ")" };
         }
-        return Zeichenweg.Waehlen(Option, Environment.GetEnvironmentVariable(Zeichenweg.Notschalter), SitzungsFehler,
-            MerkerFuerTests ?? MerkerLesen(), automatik);
+        return automatik;
     }
 
     /// <summary>Zeile „Zurzeit: …“ fuer die Optionen (Wahl fuer das naechste Betreten, ohne Wirkung auf den Bericht).</summary>
@@ -216,11 +227,12 @@ public static class ZeichenwegJetzt
             }
             _zeile = Zeichenweg.Zeile(false, "3D noch nicht gezeichnet");
             Zeiten.Clear();
-            _gemessen = false;
+            _gemessenVulkan = false;
+            _gemessenOpenGl = false;
         }
     }
 
-    // ---- Mac: Vergleich ----------------------------------------------------------------------------------------------------
+    // ---- Vergleich Vulkan/OpenGL (alle Geraete seit A 1.53.1) ----------------------------------------------------------------------------------------------------
 
     private static (double? VulkanMs, double? OpenGlMs) VergleichLesen()
     {
@@ -236,17 +248,17 @@ public static class ZeichenwegJetzt
         }
     }
 
-    /// <summary>Mac: Zeit eines gezeichneten Spielbilds (ms) sammeln; nach <see cref="Zeichenweg.VergleichBilder"/> Bildern speichern.</summary>
+    /// <summary>
+    /// Abstand eines gezeichneten Spielbilds draussen (ms) sammeln; nach <see cref="Zeichenweg.VergleichBilder"/> Bildern je Weg einmal
+    /// je Sitzung speichern. A 1.53.1 (Weisung P12-702 Punkt 2): auf allen Geraeten (vorher nur am Mac), gemessen wird der Abstand
+    /// der Bilder (das, was man sieht: Nicos S24 mit Vulkan 16-17 ms statt 8,3 ms mit OpenGL), nicht nur die Zeit des Zeichnens.
+    /// </summary>
     public static void BildZeit(double ms, bool vulkan)
     {
-        if (!OperatingSystem.IsMacOS())
-        {
-            return;
-        }
         double? wert;
         lock (Sperre)
         {
-            if (_gemessen)
+            if (vulkan ? _gemessenVulkan : _gemessenOpenGl)
             {
                 return;
             }
@@ -261,7 +273,15 @@ public static class ZeichenwegJetzt
             {
                 return;
             }
-            _gemessen = true;
+            Zeiten.Clear();
+            if (vulkan)
+            {
+                _gemessenVulkan = true;
+            }
+            else
+            {
+                _gemessenOpenGl = true;
+            }
         }
         var (v, o) = VergleichLesen();
         var zeilen = vulkan ? Zeichenweg.VergleichSchreiben(Version, wert, o) : Zeichenweg.VergleichSchreiben(Version, v, wert);

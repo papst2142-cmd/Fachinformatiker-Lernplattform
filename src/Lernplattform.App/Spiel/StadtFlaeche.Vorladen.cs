@@ -514,6 +514,11 @@ public sealed partial class StadtFlaeche
         _endeVorher = ende;
         _endeVorherStempel = Stopwatch.GetTimestamp();
         Mitschnitt?.Add(bild);
+        // A 1.53.1 (Weisung P12-702 Punkt 2): Abstand der Bilder draussen fuer den Vergleich Vulkan/OpenGL (alle Geraete)
+        if (aufnehmen && !ruhte && !bild.Innen && abstandMs > 0)
+        {
+            Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan);
+        }
         if (aufnehmen)
         {
             // die Messung selbst (alle 10 s eine Zeile) zaehlt als Auftrag vor dem naechsten Bild

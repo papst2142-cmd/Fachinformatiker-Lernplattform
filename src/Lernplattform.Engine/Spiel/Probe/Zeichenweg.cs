@@ -120,7 +120,7 @@ public static class Zeichenweg
     /// <summary>Automatik waehlt OpenGL (Probe nein oder noch ohne Ergebnis, Mac langsamer): kein Fehler, Grund im Bericht.</summary>
     public const string ZurzeitOpenGlAutomatik = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät nicht sicher ist. Der Problembericht nennt den Grund.";
 
-    // ---- Mac: Vergleich Vulkan/OpenGL (Weisung P12-679) ---------------------------------------------------------------------
+    // ---- Vergleich Vulkan/OpenGL (Weisung P12-679 am Mac, seit A 1.53.1 Weisung P12-702 auf allen Geraeten) ------------------
 
     /// <summary>Datei im Datenordner mit den gemessenen Zeiten je Bild (je Version).</summary>
     public const string VergleichDatei = "zeichenweg_vergleich.txt";
@@ -170,7 +170,7 @@ public static class Zeichenweg
     }
 
     /// <summary>
-    /// Mac: Messwert aus den Zeiten je Bild (Mittel der mittleren Haelfte, robust gegen Ausreisser); null bei zu wenig Bildern.
+    /// Messwert aus den Zeiten je Bild (Mittel der mittleren Haelfte, robust gegen Ausreisser); null bei zu wenig Bildern.
     /// </summary>
     public static double? Messwert(IReadOnlyList<double> ms)
     {
@@ -189,14 +189,20 @@ public static class Zeichenweg
     }
 
     /// <summary>
-    /// Mac (Weisung P12-679): solange ein Messwert fehlt, misst das Spiel ihn (erst OpenGL, dann einmal Vulkan); danach entscheidet
-    /// der Vergleich. Rueckgabe: Wert fuer <see cref="Grafikweg.Waehlen"/> und ob diese Sitzung zum Messen mit Vulkan zeichnet.
+    /// Weisung P12-679 (Mac), seit A 1.53.1 (Weisung P12-702) auf allen Geraeten: solange ein Messwert fehlt, misst das Spiel ihn
+    /// (erst OpenGL, dann einmal Vulkan); danach entscheidet der Vergleich. Rueckgabe: Wert fuer <see cref="Grafikweg.Waehlen"/> und
+    /// ob dieses Betreten zum Messen mit Vulkan zeichnet.
     /// </summary>
-    public static ((double VulkanMs, double OpenGlMs)? Vergleich, bool VulkanMessen) MacVergleich((double? VulkanMs, double? OpenGlMs) gelesen) =>
+    public static ((double VulkanMs, double OpenGlMs)? Vergleich, bool VulkanMessen) Vergleich((double? VulkanMs, double? OpenGlMs) gelesen) =>
         gelesen switch
         {
             ({ } v, { } o) => ((v, o), false),
             (null, { }) => (null, true),
             _ => (null, false),
         };
+
+    /// <summary>Zusatz fuer den Bericht, solange der Vergleich unvollstaendig ist (beide Zeiten, soweit gemessen).</summary>
+    public static string VergleichStand((double? VulkanMs, double? OpenGlMs) gelesen) =>
+        "gemessen: Vulkan " + (gelesen.VulkanMs is { } v ? v.ToString("0.0", CultureInfo.InvariantCulture) + " ms" : "noch nicht")
+        + ", OpenGL " + (gelesen.OpenGlMs is { } o ? o.ToString("0.0", CultureInfo.InvariantCulture) + " ms" : "noch nicht");
 }

@@ -872,10 +872,7 @@ public abstract class GlFlaeche : Control
                     _teile.Abschicken(platz);
                 }
                 _f.LetzteHintenMs = Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
-                if (_f.VulkanErlaubt)
-                {
-                    Vulkan.ZeichenwegJetzt.BildZeit(_f.LetzteHintenMs, _teile.Vk is not null);
-                }
+                // A 1.53.1 (Weisung P12-702): der Vergleich Vulkan/OpenGL misst den Abstand der Bilder (StadtFlaeche.Messen), nicht hier
                 _f.ZeichenFaden = Environment.CurrentManagedThreadId;
                 Interlocked.Increment(ref _f._ringBilder);
                 Interlocked.Increment(ref _f._strangBilder);

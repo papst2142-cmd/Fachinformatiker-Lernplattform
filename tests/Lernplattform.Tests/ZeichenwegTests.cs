@@ -103,11 +103,11 @@ public class ZeichenwegTests
     }
 
     [Fact]
-    public void Mac_Vergleich_ErstOpenGlDannVulkanMessen_DannEntscheidet()
+    public void Vergleich_ErstOpenGlDannVulkanMessen_DannEntscheidet()
     {
-        Assert.Equal((null, false), Zeichenweg.MacVergleich((null, null)));
-        Assert.Equal((null, true), Zeichenweg.MacVergleich((null, 8.0)));
-        var (v, messen) = Zeichenweg.MacVergleich((6.0, 8.0));
+        Assert.Equal((null, false), Zeichenweg.Vergleich((null, null)));
+        Assert.Equal((null, true), Zeichenweg.Vergleich((null, 8.0)));
+        var (v, messen) = Zeichenweg.Vergleich((6.0, 8.0));
         Assert.Equal((6.0, 8.0), v);
         Assert.False(messen);
         var zeilen = Zeichenweg.VergleichSchreiben("A 1.52.0", 6.25, 8.5);
@@ -115,10 +115,13 @@ public class ZeichenwegTests
         Assert.Equal((6.25, 8.5), Zeichenweg.VergleichLesen(zeilen, "A 1.52.0"));
         // Gegenprobe: andere Version zaehlt nicht
         Assert.Equal((null, null), Zeichenweg.VergleichLesen(zeilen, "A 1.52.1"));
+        // A 1.53.1 (P12-702 Punkt 3): der Bericht nennt beide Zeiten, soweit gemessen
+        Assert.Equal("gemessen: Vulkan noch nicht, OpenGL 8.3 ms", Zeichenweg.VergleichStand((null, 8.33)));
+        Assert.Equal("gemessen: Vulkan 16.7 ms, OpenGL 8.3 ms", Zeichenweg.VergleichStand((16.7, 8.33)));
     }
 
     [Fact]
-    public void Mac_Messwert_MittlereHaelfte_ErstAbGenugBildern()
+    public void Messwert_MittlereHaelfte_ErstAbGenugBildern()
     {
         var wenig = Enumerable.Repeat(5.0, Zeichenweg.VergleichBilder - 1).ToList();
         Assert.Null(Zeichenweg.Messwert(wenig));
