@@ -1211,7 +1211,9 @@ public sealed partial class Projekt
     /// Welle G5b: das gebackene Licht einer Fassung, aus derselben Szene wie das Spiel nach dem Einbau (Katalogstuecke und
     /// eigene Gebaeude wie die 3D-Ansicht, Spielstand neu); null ohne Haeuser.
     /// </summary>
-    public static Lichtkarte? LichtFuer(StadtFassung stand, Spieldaten daten)
+    public static Lichtkarte? LichtFuer(StadtFassung stand, Spieldaten daten) => LichtMitVorrat(stand, daten, () => LichtNeu(stand, daten));
+
+    private static Lichtkarte? LichtNeu(StadtFassung stand, Spieldaten daten)
     {
         var stadt = stand.StadtFuer(stand.MitKarte(daten.Inhalt));
         var grafik = Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(daten.Grafik, stand) ?? daten.Grafik, stand);
