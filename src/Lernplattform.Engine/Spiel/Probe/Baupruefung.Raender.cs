@@ -79,7 +79,23 @@ public static partial class Baupruefung
     {
         var vorrat = VorratFuer(teile);
         return vorrat?.Gruppen ?? (vorrat is null ? Rechnen() : vorrat.Gruppen = Rechnen());
-        List<(int, List<Teil>)> Rechnen() => [.. teile.GroupBy(t => t.Gruppe).Select(g => (g.Key, g.ToList()))];
+        // B-07 (B2): ein Durchgang ohne GroupBy (Gruppen in der Reihenfolge des ersten Auftretens, Teile in Listenreihenfolge, wie GroupBy)
+        List<(int, List<Teil>)> Rechnen()
+        {
+            var aus = new List<(int, List<Teil>)>();
+            var nr = new Dictionary<int, int>();
+            foreach (var t in teile)
+            {
+                ref var gi = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(nr, t.Gruppe, out var da);
+                if (!da)
+                {
+                    gi = aus.Count;
+                    aus.Add((t.Gruppe, []));
+                }
+                aus[gi].Item2.Add(t);
+            }
+            return aus;
+        }
     }
 
     /// <summary>Flaeche je Gruppe (Summe in Listenreihenfolge wie GroupBy/Sum); mit Vorrat einmal je Liste.</summary>

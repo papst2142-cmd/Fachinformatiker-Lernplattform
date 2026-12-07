@@ -112,7 +112,10 @@ public static partial class Baupruefung
         }
         // Kanten (beide Enden auf 0,5 mm) je Dreieck
         ((long, long, long), (long, long, long)) K(int d, int j) { var (u, v) = (R(P(d, j)), R(P(d, (j + 1) % 3))); return u.CompareTo(v) < 0 ? (u, v) : (v, u); }
-        var jeKante = new Dictionary<((long, long, long), (long, long, long)), List<int>>();
+        // B-07 (B2): Kante je (Dreieck, j) einmal nummeriert, die Dreiecke je Kante flach (in der Reihenfolge d, j wie vorher die
+        // Liste je Kante); Nachbarn() liest sie ohne neues Runden und ohne Woerterbuch
+        var kanteNr = new int[dn * 3];
+        var kanten = new Dictionary<((long, long, long), (long, long, long)), int>((dn * 3 / 2) + 1);
         for (var d = 0; d < dn; d++)
         {
             if (a[d] <= 1e-9f)
@@ -121,8 +124,45 @@ public static partial class Baupruefung
             }
             for (var j = 0; j < 3; j++)
             {
-                Netz.KanteDazu(jeKante, K(d, j), d);
+                ref var ki = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(kanten, K(d, j), out var da);
+                if (!da)
+                {
+                    ki = kanten.Count - 1;
+                }
+                kanteNr[(d * 3) + j] = ki;
             }
+        }
+        var kantenBeginn = new int[kanten.Count + 1];
+        for (var d = 0; d < dn; d++)
+        {
+            if (a[d] > 1e-9f)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    kantenBeginn[kanteNr[(d * 3) + j] + 1]++;
+                }
+            }
+        }
+        for (var k = 1; k < kantenBeginn.Length; k++)
+        {
+            kantenBeginn[k] += kantenBeginn[k - 1];
+        }
+        var kantenPlatz = kantenBeginn.AsSpan(0, kanten.Count).ToArray();
+        var kantenDreiecke = new int[kantenBeginn[^1]];
+        for (var d = 0; d < dn; d++)
+        {
+            if (a[d] > 1e-9f)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    kantenDreiecke[kantenPlatz[kanteNr[(d * 3) + j]]++] = d;
+                }
+            }
+        }
+        ReadOnlySpan<int> Nachbarn(int d, int j)
+        {
+            var k = kanteNr[(d * 3) + j];
+            return kantenDreiecke.AsSpan(kantenBeginn[k], kantenBeginn[k + 1] - kantenBeginn[k]);
         }
         List<List<int>> Gruppen(IEnumerable<int> menge, Func<int, int, bool> passt)
         {
@@ -143,7 +183,7 @@ public static partial class Baupruefung
                     g.Add(x);
                     for (var j = 0; j < 3; j++)
                     {
-                        foreach (var y in jeKante[K(x, j)])
+                        foreach (var y in Nachbarn(x, j))
                         {
                             if (drin.Contains(y) && passt(x, y) && gesehen.Add(y))
                             {
@@ -175,7 +215,7 @@ public static partial class Baupruefung
             {
                 for (var j = 0; j < 3; j++)
                 {
-                    foreach (var y in jeKante[K(t[i], j)])
+                    foreach (var y in Nachbarn(t[i], j))
                     {
                         if (!drin.Contains(y) && Oben(y) && !IstScheibe(y)
                             && Enumerable.Range(0, 3).All(m => P(y, m) is var q && q.X >= lo.X && q.Y >= lo.Y && q.Z >= lo.Z && q.X <= hi.X && q.Y <= hi.Y && q.Z <= hi.Z))
