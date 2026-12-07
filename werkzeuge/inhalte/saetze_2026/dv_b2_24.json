@@ -1,0 +1,1057 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b2_24",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Freizeitbad Perlwasser GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Freizeitbad Perlwasser GmbH betreibt ein Hallen- und Freibad mit Saunabereich; an Sommertagen kommen bis zu 3 000 Gäste. Lüftung, Heizung und Wasseraufbereitung steuert eine Gebäudeautomation über BACnet/IP. Drehkreuze am Eingang zählen die Gäste; Spinde öffnen sich mit dem RFID-Armband.",
+    "Gäste können ein WLAN nutzen; die Kassen arbeiten im selben Gebäude in einem eigenen Netz.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung bei der Haustechnik des Freizeitbads.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Gebäudeautomation und Messwerte",
+    "2. Besucherzählung",
+    "3. Gäste-WLAN",
+    "4. Spinde mit RFID-Armband"
+   ],
+   "themen": [
+    "Gebäudeautomation",
+    "Besucherzählung",
+    "Gäste-WLAN",
+    "Spinde mit RFID"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Pseudocode der Besucherzählung mit Lücken (1) und (2)",
+     "zeilen": [
+      " 1  funktion belegung(ereignisse)",
+      " 2    personen ← 0",
+      " 3    für jedes e in ereignisse",
+      " 4      wenn e = \"rein\" dann",
+      " 5        personen ← ______(1)______",
+      " 6      sonst",
+      " 7        personen ← personen - 1",
+      " 8      ende wenn",
+      " 9      wenn ______(2)______ dann",
+      "10        meldeWarnung(personen)",
+      "11      ende wenn",
+      "12    ende für",
+      "13    rückgabe personen",
+      "14  ende funktion",
+      "",
+      "Regel: Die Halle ist für 800 Personen zugelassen. Ab 95 % davon (760 Personen) wird bei jedem weiteren Ereignis gewarnt."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Excerpt from the manual of the WLAN controller",
+     "zeilen": [
+      "With client isolation enabled, devices connected to the same SSID cannot communicate with each other; they can only reach the gateway.",
+      "A captive portal redirects new clients to a web page where they must accept the terms of use before they get internet access.",
+      "Bandwidth limits can be set per client and per SSID."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "code",
+     "titel": "Klassen der Spindverwaltung (UML-Kurzform)",
+     "zeilen": [
+      "Spind",
+      "  − nummer: Ganzzahl",
+      "  − belegt: Wahrheitswert",
+      "  − armbandId: Text",
+      "  + oeffnen(id: Text): Wahrheitswert",
+      "  # protokolliere(text: Text)",
+      "",
+      "Wertfachspind erbt von Spind",
+      "  − pin: Text",
+      "  + oeffnen(id: Text): Wahrheitswert   (verlangt zusätzlich die PIN)"
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "code",
+     "titel": "Pseudocode der Methode oeffnen der Klasse Spind mit Lücken (1) und (2)",
+     "zeilen": [
+      "1  methode oeffnen(id)",
+      "2    wenn belegt = falsch oder ______(1)______ dann",
+      "3      protokolliere(\"abgewiesen \" + id)",
+      "4      rückgabe falsch",
+      "5    ende wenn",
+      "6    belegt ← ______(2)______",
+      "7    protokolliere(\"geöffnet \" + id)",
+      "8    rückgabe wahr",
+      "9  ende methode",
+      "",
+      "Ein belegter Spind öffnet nur mit dem Armband, mit dem er verschlossen wurde; nach dem Öffnen ist er wieder frei."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Gebäudeautomation und Messwerte",
+     "punkte": 25,
+     "einleitung": [
+      "Die Wasseraufbereitung misst laufend freies Chlor und Wassertemperatur. Der Sollbereich für freies Chlor im Becken liegt bei 0,3 bis 0,6 mg/l (Grenzen gehören dazu)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Ebenen der Gebäudeautomation am Beispiel der Wasseraufbereitung."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Feldebene: Sensoren und Aktoren an der Anlage, z. B. Chlorsensor, Temperaturfühler, Dosierpumpe.",
+        "Automationsebene: Steuerungen regeln mit den Messwerten, z. B. Dosierpumpe nach Chlorwert.",
+        "Managementebene: Leitrechner zeigt alle Anlagen, speichert Verläufe und meldet Alarme."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Ebene mit Beispiel",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Ebene mit Beispiel",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, ob der gemessene Chlorwert im Sollbereich liegt (ja oder nein). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Messwert in mg/l",
+         "im Sollbereich"
+        ],
+        "zeilen": [
+         [
+          "0,28",
+          "nein"
+         ],
+         [
+          "0,45",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "0,61",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "0,30",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "0,60",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "0,45: ja",
+        "0,61: nein (über 0,6)",
+        "0,30: ja (Grenze gehört dazu)",
+        "0,60: ja (Grenze gehört dazu)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Der Temperaturfühler hat die Toleranz ±(0,3 °C + 0,005 · |t|), dabei ist t die gemessene Temperatur in °C. Berechnen Sie die größte Abweichung bei 28 °C."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "°C",
+        "ergebnis": 0.44,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "0,3 °C + 0,005 · 28 °C = 0,3 °C + 0,14 °C = 0,44 °C"
+       ],
+       "hinweise": [
+        {
+         "text": "Formel eingesetzt",
+         "punkte": 1
+        },
+        {
+         "text": "Summe gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie den Bereich, in dem die wahre Temperatur bei einer Anzeige von 28,00 °C liegt."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "untere Grenze in °C",
+          "art": "zahl",
+          "loesung": [
+           "27,56",
+           "27.56"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "obere Grenze in °C",
+          "art": "zahl",
+          "loesung": [
+           "28,44",
+           "28.44"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "28,00 − 0,44 = 27,56 °C",
+        "28,00 + 0,44 = 28,44 °C"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum der Chlorwert mit zwei Sensoren gemessen wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Zu wenig Chlor gefährdet die Gesundheit der Gäste (Keime), zu viel reizt Haut und Augen. Fällt ein Sensor aus oder misst falsch, fällt das beim Vergleich der beiden Werte auf, und die Dosierung arbeitet nicht mit einem falschen Wert."
+       ],
+       "hinweise": [
+        {
+         "text": "Gesundheit der Gäste",
+         "punkte": 1
+        },
+        {
+         "text": "Ausfall/Fehlmessung erkennbar",
+         "punkte": 1
+        },
+        {
+         "text": "keine Dosierung nach falschem Wert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Ereignisse der Wasseraufbereitung, die sofort als Alarm an die Haustechnik gehen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Chlorwert außerhalb des Sollbereichs",
+        "Sensoren weichen stark voneinander ab",
+        "Ausfall der Umwälzpumpe",
+        "Dosierbehälter leer",
+        "pH-Wert außerhalb des Bereichs",
+        "Verbindung zur Steuerung unterbrochen"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Aussage, die auf BACnet/IP zutrifft."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "BACnet/IP ist ein Funkstandard für Sensoren.",
+         "BACnet/IP überträgt Daten der Gebäudeautomation über IP-Netze, standardmäßig über UDP-Port 47808.",
+         "BACnet/IP verschlüsselt alle Daten von selbst.",
+         "BACnet/IP ersetzt die Steuerungen."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "loesung": [
+        "BACnet ist ein Protokoll der Gebäudeautomation; BACnet/IP nutzt UDP (Port 47808). Ohne Erweiterungen ist es nicht verschlüsselt; darum gehört es in ein eigenes, geschütztes Netz."
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Besucherzählung",
+     "punkte": 24,
+     "einleitung": [
+      "Die Drehkreuze melden jedes Betreten mit „rein“ und jedes Verlassen mit „raus“. Das Programm berechnet daraus die Belegung der Halle (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) und (2) im Pseudocode der Anlage 1."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "personen + 1",
+           "1 + personen"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "personen >= 760",
+           "personen ≥ 760",
+           "personen > 759",
+           "760 <= personen"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "(1) personen + 1",
+        "(2) personen >= 760"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie für die Ereignisse rein, rein, raus, rein, rein, raus, raus den Rückgabewert und den höchsten Stand von personen während des Durchlaufs."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Rückgabewert",
+          "art": "zahl",
+          "loesung": [
+           "1"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "höchster Stand",
+          "art": "zahl",
+          "loesung": [
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Verlauf: 1, 2, 1, 2, 3, 2, 1",
+        "Rückgabe 1, höchster Stand 3"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die gezählte Belegung mit der Zeit von der wirklichen abweichen kann."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nicht jeder Weg führt durch ein Drehkreuz, z. B. Notausgang, Personal- oder Rettungseingang, oder zwei Personen gehen gemeinsam durch. Diese Fehler addieren sich über den Tag; die Zahl muss darum regelmäßig (z. B. nachts auf 0) abgeglichen werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Wege ohne Drehkreuz/Doppelte",
+         "punkte": 1
+        },
+        {
+         "text": "Fehler summieren sich",
+         "punkte": 1
+        },
+        {
+         "text": "regelmäßiger Abgleich",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Um 15 Uhr sind 680 Personen in der Halle. Berechnen Sie die Auslastung in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 85,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "680 / 800 = 0,85 = 85 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Anteil an 800",
+         "punkte": 1
+        },
+        {
+         "text": "in Prozent",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Anzeige im Eingang erhält die Werte als Hexadezimalzahl. Ergänzen Sie die Tabelle. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Dezimal",
+         "Hexadezimal",
+         "Binär"
+        ],
+        "zeilen": [
+         [
+          "255",
+          "FF",
+          "11111111"
+         ],
+         [
+          "760",
+          {
+           "loesung": [
+            "2F8",
+            "0x2F8",
+            "2f8"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "1011111000"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "800",
+          {
+           "loesung": [
+            "320",
+            "0x320"
+           ],
+           "punkte": 1
+          },
+          "1100100000"
+         ],
+         [
+          "64",
+          "40",
+          {
+           "loesung": [
+            "1000000"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "760 = 2F8 = 1011111000",
+        "800 = 320",
+        "64 = 1000000"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Programm den Zählerstand bei jeder Änderung dauerhaft speichert."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nach einem Stromausfall oder Neustart würde der Zähler sonst bei 0 beginnen, obwohl Gäste in der Halle sind. Die Belegung wäre zu niedrig, die Warnung bei 760 käme zu spät; die zulässige Zahl könnte überschritten werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Neustart setzt sonst auf 0",
+         "punkte": 1
+        },
+        {
+         "text": "Belegung zu niedrig",
+         "punkte": 1
+        },
+        {
+         "text": "Gefahr der Überbelegung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Maßnahmen, wenn die Warnung ausgelöst wird."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Kasse stoppt den Verkauf",
+        "Anzeige am Eingang „Halle voll“",
+        "Durchsage/Information des Personals",
+        "Drehkreuze nur noch für Ausgang"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Gäste-WLAN",
+     "punkte": 26,
+     "einleitung": [
+      "Das Gäste-WLAN wird erneuert. Der Internetanschluss hat 250 Mbit/s, davon sind 30 Mbit/s fest für Kassen und Verwaltung reserviert (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 2 die zwei zutreffenden Aussagen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Mit Client Isolation können sich Smartphones der Gäste nicht gegenseitig erreichen.",
+         "Ein Captive Portal verschlüsselt das WLAN.",
+         "Gäste müssen vor dem Internetzugang die Nutzungsbedingungen annehmen.",
+         "Bandbreitengrenzen gelten nur für das ganze WLAN, nicht je Gerät."
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Richtig: Client Isolation trennt Geräte in derselben SSID; das Captive Portal verlangt das Annehmen der Nutzungsbedingungen (accept the terms of use).",
+        "Falsch: Das Portal verschlüsselt nicht; Grenzen gibt es je Gerät und je SSID (per client and per SSID)."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 2, welchen Schutz die Client Isolation den Gästen bietet."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Geräte im Gäste-WLAN erreichen nur das Gateway, nicht die Geräte anderer Gäste. Ein Gast kann so nicht auf Freigaben oder offene Dienste fremder Smartphones zugreifen oder sie angreifen."
+       ],
+       "hinweise": [
+        {
+         "text": "nur Gateway erreichbar",
+         "punkte": 1
+        },
+        {
+         "text": "keine Verbindung zu anderen Gästen",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz vor Zugriff/Angriff",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "An einem Sommertag sind 300 Gäste im WLAN, davon übertragen im Mittel 20 % gleichzeitig mit je 2 Mbit/s. Berechnen Sie die benötigte Datenrate in Mbit/s."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Mbit/s",
+        "ergebnis": 120,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "300 · 0,2 = 60 aktive Gäste",
+        "60 · 2 Mbit/s = 120 Mbit/s"
+       ],
+       "hinweise": [
+        {
+         "text": "aktive Gäste",
+         "punkte": 1
+        },
+        {
+         "text": "Datenrate",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, wie viele Gäste gleichzeitig mit je 2 Mbit/s übertragen können, ohne die Reserve für Kassen und Verwaltung anzutasten."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Gäste",
+        "ergebnis": 110,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "250 Mbit/s − 30 Mbit/s = 220 Mbit/s",
+        "220 Mbit/s / 2 Mbit/s = 110 Gäste"
+       ],
+       "hinweise": [
+        {
+         "text": "Reserve abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "durch 2 Mbit/s",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe für das Captive Portal im Gäste-WLAN."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Gäste stimmen den Nutzungsbedingungen zu (z. B. kein Missbrauch, Haftung); das Bad kann sich bei Rechtsverletzungen darauf berufen.",
+        "Das Portal kann den Zugang zeitlich begrenzen oder an das Eintrittsarmband binden, damit nur Gäste das WLAN nutzen."
+       ],
+       "hinweise": [
+        {
+         "text": "Nutzungsbedingungen/Haftung erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "Begrenzung des Zugangs erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie fünf Maßnahmen, die die Kassen vor dem Gäste-WLAN schützen."
+       ],
+       "punkte": 5,
+       "angaben": 5,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "eigenes VLAN für die Kassen",
+        "Firewall zwischen Gäste-WLAN und Kassennetz",
+        "eigene SSID für Gäste",
+        "Client Isolation",
+        "Kassen nicht per WLAN, sondern per Kabel",
+        "Bandbreitenreserve für Kassen",
+        "Zugriffe protokollieren"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum je Gast eine Bandbreitengrenze gesetzt wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ohne Grenze kann ein einzelnes Gerät (z. B. großer Download) den Anschluss fast allein belegen. Mit Grenze erhält jeder einen fairen Anteil, und das WLAN bleibt für alle nutzbar."
+       ],
+       "hinweise": [
+        {
+         "text": "ein Gerät belegt sonst alles",
+         "punkte": 1
+        },
+        {
+         "text": "fairer Anteil",
+         "punkte": 1
+        },
+        {
+         "text": "WLAN für alle nutzbar",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Spinde mit RFID-Armband",
+     "punkte": 25,
+     "einleitung": [
+      "Die 1 200 Spinde öffnen sich mit dem RFID-Armband, das jeder Gast an der Kasse erhält (Anlagen 3 und 4)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Jeder Spind wird im Mittel 20-mal am Tag geöffnet oder geschlossen; jeder Eintrag im Protokoll braucht 32 Byte. Berechnen Sie den Speicher für 90 Tage in MiB, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "MiB",
+        "ergebnis": 65.92,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "1 200 · 20 · 90 = 2 160 000 Einträge",
+        "· 32 Byte = 69 120 000 Byte",
+        "/ 1 048 576 = 65,92 MiB"
+       ],
+       "hinweise": [
+        {
+         "text": "Zahl der Einträge",
+         "punkte": 1
+        },
+        {
+         "text": "Byte gesamt",
+         "punkte": 1
+        },
+        {
+         "text": "Umrechnung mit 2^20",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Bedeutung der Zeichen vor den Attributen und Methoden in Anlage 3. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Zeichen",
+         "Sichtbarkeit"
+        ],
+        "zeilen": [
+         [
+          "+",
+          "public"
+         ],
+         [
+          "−",
+          {
+           "loesung": [
+            "private",
+            "privat"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "#",
+          {
+           "loesung": [
+            "protected",
+            "geschützt"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "~",
+          {
+           "loesung": [
+            "package",
+            "Paket"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "−: private (nur in der Klasse)",
+        "#: protected (Klasse und Unterklassen)",
+        "~: package (im selben Paket)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie mit Anlage 3 die Polymorphie am Beispiel der Methode oeffnen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Wertfachspind überschreibt oeffnen. Das Programm ruft für jeden Spind dieselbe Methode oeffnen auf; zur Laufzeit wird je nach tatsächlicher Klasse die passende Fassung ausgeführt, beim Wertfachspind die mit PIN-Prüfung."
+       ],
+       "hinweise": [
+        {
+         "text": "Überschreiben in der Unterklasse",
+         "punkte": 1
+        },
+        {
+         "text": "gleicher Aufruf für alle Spinde",
+         "punkte": 1
+        },
+        {
+         "text": "passende Fassung zur Laufzeit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) und (2) in Anlage 4."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "id <> armbandId",
+           "id != armbandId",
+           "id ≠ armbandId",
+           "armbandId <> id",
+           "nicht id = armbandId"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "(1) id <> armbandId (falsches Armband)",
+        "(2) falsch (Spind ist wieder frei)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum im Protokoll der Spinde nur die Nummer des Armbands und nicht der Name des Gastes steht."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Für den Betrieb reicht die Armband-Nummer (Datensparsamkeit). Der Name wäre ein personenbezogenes Datum, das geschützt, begründet und gelöscht werden müsste. Im Streitfall lässt sich das Armband über die Kasse einem Besuch zuordnen."
+       ],
+       "hinweise": [
+        {
+         "text": "Datensparsamkeit",
+         "punkte": 1
+        },
+        {
+         "text": "Name wäre personenbezogen",
+         "punkte": 1
+        },
+        {
+         "text": "Zuordnung bei Bedarf über die Kasse",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Risiken beim Einsatz von RFID-Armbändern für die Spinde."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Kopieren der Armband-Nummer (Klonen)",
+        "Armband verloren oder vertauscht",
+        "Lesen aus der Nähe ohne Wissen des Gastes",
+        "Ausfall des Lesers am Spind",
+        "Batterie/Elektronik des Schlosses fällt aus"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die Aussage, die zutrifft."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Ein Wertfachspind hat die Attribute nummer, belegt, armbandId und pin.",
+         "Andere Klassen können belegt direkt ändern.",
+         "Wertfachspind kann protokolliere nicht benutzen.",
+         "Spind hat ein Attribut pin."
+        ],
+        "richtig": [
+         0
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Wertfachspind erbt nummer, belegt und armbandId und hat dazu pin. belegt ist privat; protokolliere ist protected und in Unterklassen nutzbar; pin gibt es nur im Wertfachspind."
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
