@@ -400,20 +400,7 @@ public sealed partial class StadtSzene
                 return netz;
             }
             stueckListe.Insert(0, (0, eigeneBis, "teile"));
-            Fassadenregeln.Stuecke = stueckListe;
-            // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
-            StoesseSchliessen(netz);
-            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne));
-            Fassadenregeln.Stuecke = null;
-            // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
-            if (!Gegenprobe.Ohne("P682T")) { netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var osn) ? osn : null); }
-            // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
-            if (!Gegenprobe.Ohne("P683M2"))
-            {
-                netz.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
-            }
-            QuestgeberAmHaus(netz, haus, fern);
-            return netz;
+            return HausFertig(netz, haus, fern, ohne, sattel, stueckListe, eigeneBis);
         }
         // Phase 8 W9: am Haus Schnee nur auf dem Dach; Baeume am Haus (Modellname mit "tree") wie die Baeume der Stadt
         var gefaerbt = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Haus), UnterseiteBis = Unterseiten };
@@ -457,20 +444,7 @@ public sealed partial class StadtSzene
             return gefaerbt;
         }
         stueckListe.Insert(0, (0, eigeneBis2, "teile"));
-        Fassadenregeln.Stuecke = stueckListe;
-        // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
-        StoesseSchliessen(gefaerbt);
-        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne));
-        Fassadenregeln.Stuecke = null;
-        // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
-        if (!Gegenprobe.Ohne("P682T")) { gefaerbt.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(gefaerbt, out var osg) ? osg : null); }
-        // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
-        if (!Gegenprobe.Ohne("P683M2"))
-        {
-            gefaerbt.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
-        }
-        QuestgeberAmHaus(gefaerbt, haus, fern);
-        return gefaerbt;
+        return HausFertig(gefaerbt, haus, fern, ohne, sattel, stueckListe, eigeneBis2);
     }
 
     /// <summary>
@@ -594,6 +568,43 @@ public sealed partial class StadtSzene
         {
             ohne.Add((von, bis));
         }
+    }
+
+    /// <summary>
+    /// Die Schritte nach dem Einsetzen der Teile und Modelle (beide Jahreszeit-Wege gleich): T-Stoesse, Marken, Stufen, Tuerplatten,
+    /// Questgeber. A 1.54.0 (P12-693 Abschnitt 3): mit eingeschaltetem <see cref="HausVorrat"/> kommt ein Netz mit gleichem
+    /// Schluessel (<see cref="HausSchluessel"/>: der ganze Stand des Netzes bis hier und jede weitere Eingabe dieser Schritte) aus
+    /// dem Vorrat statt neu gerechnet; es ist dem frisch gebauten gleich (Test <c>HausVorratTests</c>). Die Fassade vor dem
+    /// Wegfaerben weiterer Tueren wird dafuer vor den T-Stoessen bestimmt (sie baut ein eigenes Netz, gleiches Ergebnis).
+    /// </summary>
+    private Netz HausFertig(Netz netz, StadtHaus haus, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
+        List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis)
+    {
+        Fassadenregeln.Stuecke = stueckListe;
+        var fassade = FassadeVorher(haus, fern, ohne);
+        var schluessel = HausVorrat.Aktiv ? HausSchluessel(netz, haus, fern, ohne, sattel, stueckListe, eigeneBis, fassade) : null;
+        if (schluessel is not null && HausVorrat.Holen(schluessel) is { } fertig)
+        {
+            Fassadenregeln.Stuecke = null;
+            return fertig;
+        }
+        // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+        StoesseSchliessen(netz);
+        TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, fassade);
+        Fassadenregeln.Stuecke = null;
+        // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
+        if (!Gegenprobe.Ohne("P682T")) { netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var os) ? os : null); }
+        // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
+        if (!Gegenprobe.Ohne("P683M2"))
+        {
+            netz.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
+        }
+        QuestgeberAmHaus(netz, haus, fern);
+        if (schluessel is not null)
+        {
+            HausVorrat.Merken(schluessel, netz);
+        }
+        return netz;
     }
 
     /// <summary>A 1.52.0 (P12-682 N2): Indexbereich eines Modells ohne Textur (Baum, Deko) fuer T-Stoesse und Baupruefung merken.</summary>
