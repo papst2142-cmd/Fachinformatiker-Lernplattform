@@ -1,0 +1,1089 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b1_25",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Rautenberg Rechtsanwälte PartG mbB",
+   "themen": [
+    "E-Mail verschlüsseln",
+    "Langsamer Server",
+    "Notebooks absichern",
+    "Lizenzen"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Rautenberg Rechtsanwälte ist eine Kanzlei mit 32 Beschäftigten. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration bei der IT-Service Hollweg GmbH, die die Kanzlei betreut.",
+    "Die Kanzlei will E-Mails verschlüsselt verschicken, klagt über einen langsamen Server, bekommt neue Notebooks und muss die Lizenzen ihrer Kanzleisoftware neu ordnen.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. E-Mails verschlüsseln",
+    "2. Langsamer Server",
+    "3. Notebooks absichern",
+    "4. Lizenzen der Kanzleisoftware"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "monitor",
+     "titel": "Server DMS-01 der Kanzlei an einem Montagvormittag",
+     "achse": "Uhrzeit",
+     "marken": [
+      "07:00",
+      "07:30",
+      "08:00",
+      "08:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30",
+      "12:00"
+     ],
+     "reihen": [
+      {
+       "name": "Prozessor",
+       "einheit": "%",
+       "max": 100,
+       "werte": [
+        10,
+        14,
+        22,
+        30,
+        38,
+        41,
+        40,
+        39,
+        36,
+        30,
+        24
+       ]
+      },
+      {
+       "name": "Arbeitsspeicher belegt",
+       "einheit": "%",
+       "max": 100,
+       "werte": [
+        58,
+        64,
+        78,
+        90,
+        97,
+        98,
+        98,
+        99,
+        98,
+        96,
+        92
+       ]
+      },
+      {
+       "name": "Datenträger aktive Zeit",
+       "einheit": "%",
+       "max": 100,
+       "werte": [
+        12,
+        18,
+        35,
+        60,
+        92,
+        97,
+        98,
+        98,
+        96,
+        90,
+        70
+       ]
+      },
+      {
+       "name": "Netzwerk",
+       "einheit": "Mbit/s",
+       "max": 1000,
+       "werte": [
+        30,
+        60,
+        140,
+        180,
+        190,
+        185,
+        180,
+        175,
+        170,
+        150,
+        110
+       ]
+      }
+     ],
+     "zeilen": [
+      "DMS-01 hat 4 Prozessorkerne, 16 GB Arbeitsspeicher, SSDs und einen Netzwerkanschluss mit 1 Gbit/s. Auf ihm läuft das Dokumentenmanagement (DMS) der Kanzlei.",
+      "Ab 08:30 arbeiten alle Beschäftigten im DMS. Um 09:00 startet der Volltextindex neuer Dokumente."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Notebook ProBook X14 (data sheet excerpt)",
+     "zeilen": [
+      "Processor: 12 cores, up to 4.8 GHz. Memory: 32 GB, soldered (not upgradeable).",
+      "Security: TPM 2.0, fingerprint reader, privacy shutter for the webcam, lock slot.",
+      "Battery: 57 Wh. Rapid charge: 80 % in 60 minutes.",
+      "Ports: 2 × USB-C (Thunderbolt 4, power delivery), 1 × USB-A, HDMI 2.1.",
+      "Warranty: 3 years on-site service; battery 1 year."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Lizenzmodelle der Kanzleisoftware",
+     "spalten": [
+      "Modell",
+      "Preis"
+     ],
+     "zeilen": [
+      [
+       "Named User (je benannte Person)",
+       "420 € einmalig je Lizenz, Wartung jährlich 20 % des Lizenzpreises"
+      ],
+      [
+       "Concurrent User (je gleichzeitige Anmeldung)",
+       "980 € einmalig je Lizenz, Wartung jährlich 20 % des Lizenzpreises"
+      ],
+      [
+       "Abonnement (je benannte Person)",
+       "29 € je Person und Monat, Wartung enthalten"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "E-Mails verschlüsseln",
+     "punkte": 25,
+     "einleitung": [
+      "Die Kanzlei will E-Mails an Mandantinnen und Mandanten mit S/MIME verschlüsseln und signieren. Beide Seiten haben ein Schlüsselpaar mit Zertifikat."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen symmetrischer und asymmetrischer Verschlüsselung."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Symmetrisch: derselbe geheime Schlüssel ver- und entschlüsselt; er muss sicher ausgetauscht werden, das Verfahren ist schnell.",
+        "Asymmetrisch: ein Schlüsselpaar; was mit dem öffentlichen Schlüssel verschlüsselt ist, entschlüsselt nur der private; kein geheimer Austausch nötig, aber langsamer."
+       ],
+       "hinweise": [
+        {
+         "text": "symmetrisch erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "asymmetrisch erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, welcher Schlüssel („öffentlich“ oder „privat“) von wem („Kanzlei“ oder „Mandant“) benutzt wird. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Vorgang",
+         "Schlüssel",
+         "von"
+        ],
+        "zeilen": [
+         [
+          "Kanzlei verschlüsselt eine E-Mail an den Mandanten",
+          "öffentlich",
+          "Mandant"
+         ],
+         [
+          "Mandant entschlüsselt die E-Mail",
+          {
+           "loesung": [
+            "privat"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Mandant"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kanzlei signiert eine E-Mail",
+          {
+           "loesung": [
+            "privat"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Kanzlei"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Mandant prüft die Signatur",
+          {
+           "loesung": [
+            "öffentlich"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Kanzlei"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Entschlüsseln: privater Schlüssel des Mandanten",
+        "Signieren: privater Schlüssel der Kanzlei",
+        "Signatur prüfen: öffentlicher Schlüssel der Kanzlei"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "S/MIME arbeitet hybrid. Beschreiben Sie das Verfahren."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die E-Mail wird mit einem zufälligen symmetrischen Sitzungsschlüssel verschlüsselt (schnell).",
+        "Der Sitzungsschlüssel wird mit dem öffentlichen Schlüssel des Empfängers verschlüsselt und mitgeschickt.",
+        "Der Empfänger entschlüsselt erst den Sitzungsschlüssel mit seinem privaten Schlüssel, dann die E-Mail."
+       ],
+       "hinweise": [
+        {
+         "text": "symmetrischer Sitzungsschlüssel für die Nachricht",
+         "punkte": 1
+        },
+        {
+         "text": "Sitzungsschlüssel asymmetrisch geschützt",
+         "punkte": 1
+        },
+        {
+         "text": "Ablauf beim Empfänger",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie die digitale Signatur Integrität und Echtheit des Absenders sichert."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Integrität: vom Text wird ein Hashwert gebildet und signiert; der Empfänger bildet den Hashwert neu und vergleicht, jede Änderung fällt auf.",
+        "Echtheit: nur die Kanzlei hat den privaten Schlüssel; passt die Signatur zum öffentlichen Schlüssel aus ihrem Zertifikat, stammt die E-Mail von ihr."
+       ],
+       "hinweise": [
+        {
+         "text": "Integrität über Hashwert erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Echtheit über privaten Schlüssel und Zertifikat erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen zu Hashwerten wie SHA-256 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Aus dem Hashwert lässt sich die Nachricht nicht zurückrechnen.",
+         "Ändert sich ein Zeichen der Nachricht, ändert sich der Hashwert deutlich.",
+         "SHA-256 liefert je nach Länge der E-Mail verschieden lange Werte.",
+         "Ein Hashwert verschlüsselt die E-Mail."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "loesung": [
+        "Zutreffend: nicht umkehrbar; kleine Änderung ändert den Hashwert stark. SHA-256 liefert immer 256 Bit."
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum gerade eine Kanzlei E-Mails an Mandanten verschlüsseln sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Anwälte unterliegen der Schweigepflicht (Berufsgeheimnis).",
+        "Die E-Mails enthalten oft besonders schützenswerte personenbezogene Daten (DSGVO).",
+        "Unverschlüsselte E-Mails können auf dem Weg mitgelesen werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Schweigepflicht genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Datenschutz genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Gefahr ohne Verschlüsselung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Ein Mandant hat kein Zertifikat. Nennen Sie zwei andere Wege, ihm ein Dokument vertraulich zu schicken."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Mandantenportal mit Anmeldung über HTTPS",
+        "verschlüsseltes Archiv, Kennwort auf anderem Weg (Telefon)",
+        "Ende-zu-Ende-verschlüsselter Dienst für Dateien",
+        "Briefpost"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Langsamer Server",
+     "punkte": 26,
+     "einleitung": [
+      "Die Beschäftigten klagen, dass das Dokumentenmanagement ab 9 Uhr sehr langsam ist. Die Überwachung liefert die Werte aus Anlage 1."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 1 zutreffen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der Prozessor ist der Engpass.",
+         "Ab 09:00 ist der Arbeitsspeicher fast voll.",
+         "Die Netzwerkverbindung ist zu mehr als der Hälfte ausgelastet.",
+         "Die hohe aktive Zeit des Datenträgers fällt mit dem vollen Arbeitsspeicher zusammen."
+        ],
+        "richtig": [
+         1,
+         3
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Zutreffend: Arbeitsspeicher ab 09:00 bei 97 bis 99 %; Datenträger zur selben Zeit bei über 90 %. Prozessor höchstens 41 %, Netzwerk höchstens 19 %."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die wahrscheinliche Ursache für die hohe aktive Zeit des Datenträgers."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Der Arbeitsspeicher reicht nicht für DMS und Volltextindex.",
+        "Das Betriebssystem lagert Teile des Arbeitsspeichers auf den Datenträger aus (Auslagerungsdatei).",
+        "Der Datenträger ist dadurch dauernd beschäftigt, alles wird langsam."
+       ],
+       "hinweise": [
+        {
+         "text": "Arbeitsspeicher zu klein",
+         "punkte": 1
+        },
+        {
+         "text": "Auslagern erklärt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Geschwindigkeit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die höchste Auslastung der Netzwerkverbindung in Prozent."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Auslastung in %",
+          "art": "zahl",
+          "loesung": [
+           "19"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "190 Mbit/s ÷ 1 000 Mbit/s = 19 %"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, die das Problem beheben oder lindern."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Arbeitsspeicher erweitern",
+        "Volltextindex nachts laufen lassen",
+        "Index auf einen eigenen Server verlegen",
+        "der virtuellen Maschine mehr Arbeitsspeicher zuweisen",
+        "unnötige Dienste beenden"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Belegt sind 99 % von 16 GB, dazu lagert das System 6 GB aus. Auf den Bedarf sollen 30 % Reserve kommen. Berechnen Sie den nötigen Arbeitsspeicher in GB. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "GB",
+        "ergebnis": 28.39,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "0,99 × 16 GB = 15,84 GB",
+        "15,84 GB + 6 GB = 21,84 GB",
+        "21,84 GB × 1,3 ≈ 28,39 GB"
+       ],
+       "hinweise": [
+        {
+         "text": "Bedarf aus belegt und ausgelagert",
+         "punkte": 1
+        },
+        {
+         "text": "Reserve aufgeschlagen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Der Server nimmt Module von 8 GB oder 16 GB auf und hat 4 Steckplätze, davon sind 2 mit je 8 GB belegt. Begründen Sie, welche Bestückung Sie vorschlagen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bedarf rund 28,4 GB, also mindestens 32 GB.",
+        "Möglich: zwei Module zu 8 GB dazu = 32 GB, alle Steckplätze voll, keine Reserve für später.",
+        "Besser: 2 × 16 GB dazu = 48 GB, oder 4 × 16 GB = 64 GB; gleiche Module je Kanal beachten."
+       ],
+       "hinweise": [
+        {
+         "text": "Bedarf mit 32 GB verglichen",
+         "punkte": 1
+        },
+        {
+         "text": "Bestückung schlüssig",
+         "punkte": 1
+        },
+        {
+         "text": "Erweiterbarkeit oder Kanäle bedacht",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Überwachung soll künftig warnen, bevor die Beschäftigten etwas merken. Erläutern Sie zwei Schwellwerte für den Arbeitsspeicher."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Warnung, z. B. ab 85 % über 15 Minuten: die IT prüft in Ruhe.",
+        "Kritisch, z. B. ab 95 % über 5 Minuten: sofortige Meldung per E-Mail oder Telefon an die Bereitschaft."
+       ],
+       "hinweise": [
+        {
+         "text": "Warnschwelle mit Wert und Folge",
+         "punkte": 2
+        },
+        {
+         "text": "kritische Schwelle mit Wert und Folge",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei weitere Werte, die die Überwachung für den Server erfassen sollte."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "freier Speicherplatz",
+        "Zustand der Datenträger (SMART)",
+        "laufende Dienste",
+        "Antwortzeit des DMS",
+        "Temperatur",
+        "Fehler im Ereignisprotokoll",
+        "Ergebnis der Sicherung"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Notebooks absichern",
+     "punkte": 24,
+     "einleitung": [
+      "Die Anwältinnen und Anwälte bekommen das Notebook aus Anlage 2 und nehmen Akten mit zu Gericht."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 2 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der Arbeitsspeicher kann später erweitert werden.",
+         "Die Kamera lässt sich mechanisch abdecken.",
+         "Auf den Akku gibt es drei Jahre Garantie.",
+         "Das Notebook hat einen Chip zum sicheren Speichern von Schlüsseln."
+        ],
+        "richtig": [
+         1,
+         3
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: Abdeckung der Kamera (privacy shutter); TPM 2.0."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie die Verschlüsselung der Festplatte mit dem TPM die Akten bei einem Diebstahl schützt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Die ganze Festplatte wird verschlüsselt (z. B. BitLocker).",
+        "Der Schlüssel liegt geschützt im TPM und wird nur freigegeben, wenn das Notebook unverändert startet.",
+        "Baut ein Dieb die Platte aus, kann er nichts lesen."
+       ],
+       "hinweise": [
+        {
+         "text": "ganze Platte verschlüsselt",
+         "punkte": 1
+        },
+        {
+         "text": "Schlüssel im TPM",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz bei ausgebauter Platte",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum beim Start zusätzlich eine PIN abgefragt werden soll."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ohne PIN startet ein gestohlenes Notebook bis zur Anmeldung von selbst, der Schlüssel ist dann schon im Speicher.",
+        "Angriffe auf den laufenden Rechner oder die Anmeldung werden so möglich.",
+        "Mit PIN gibt das TPM den Schlüssel erst nach Eingabe frei (zwei Faktoren: Besitz und Wissen)."
+       ],
+       "hinweise": [
+        {
+         "text": "Schwäche ohne PIN",
+         "punkte": 1
+        },
+        {
+         "text": "mögliche Angriffe",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkung der PIN",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie mit den Angaben aus Anlage 2 die mittlere Ladeleistung beim Schnellladen in Watt. Runden Sie auf eine Nachkommastelle."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 45.6,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "80 % von 57 Wh = 45,6 Wh",
+        "45,6 Wh in 1 h = 45,6 W"
+       ],
+       "hinweise": [
+        {
+         "text": "80 % der Akkukapazität",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Bei der Arbeit mit Akten braucht das Notebook im Mittel 7,5 W. Berechnen Sie die Laufzeit mit vollem Akku in Stunden. Runden Sie auf eine Nachkommastelle."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 7.6,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "57 Wh ÷ 7,5 W = 7,6 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Kapazität durch Leistung geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Ein Notebook wird im Zug gestohlen. Nennen Sie drei Schritte, die Kanzlei und IT jetzt unternehmen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Konto und Zugänge der Person sperren oder Kennwörter ändern",
+        "Gerät über die Geräteverwaltung sperren oder löschen",
+        "Datenschutzverstoß prüfen und innerhalb von 72 Stunden melden",
+        "Anzeige bei der Polizei",
+        "Zertifikate des Geräts widerrufen"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wo und warum der Wiederherstellungsschlüssel der Festplattenverschlüsselung aufbewahrt wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Er wird zentral gespeichert, z. B. im Verzeichnisdienst oder einem Tresor der IT, nie beim Notebook.",
+        "Er wird gebraucht, wenn das TPM den Schlüssel nicht freigibt (z. B. nach Tausch der Hauptplatine oder vergessener PIN).",
+        "Ohne ihn wären die Akten auf dem Notebook verloren."
+       ],
+       "hinweise": [
+        {
+         "text": "sicherer, zentraler Ort",
+         "punkte": 1
+        },
+        {
+         "text": "Anlass für den Einsatz",
+         "punkte": 1
+        },
+        {
+         "text": "Folge ohne Schlüssel",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Regeln für die Arbeit mit dem Notebook unterwegs."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Blickschutzfilter verwenden",
+        "Bildschirm beim Verlassen sperren",
+        "nur über VPN arbeiten, kein offenes WLAN ohne VPN",
+        "Notebook nie unbeaufsichtigt lassen",
+        "keine fremden USB-Sticks anschließen"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Lizenzen der Kanzleisoftware",
+     "punkte": 25,
+     "einleitung": [
+      "Alle 32 Beschäftigten arbeiten mit der Kanzleisoftware, gleichzeitig angemeldet sind höchstens 14. Die Lizenzmodelle zeigt Anlage 3. Verglichen werden fünf Jahre."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einer Named-User-Lizenz und einer Concurrent-User-Lizenz."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Named User: die Lizenz gehört einer bestimmten Person, egal wie oft sie arbeitet.",
+        "Concurrent User: die Lizenzen zählen die gleichzeitigen Anmeldungen; jeder darf arbeiten, solange eine Lizenz frei ist."
+       ],
+       "hinweise": [
+        {
+         "text": "Named User erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Concurrent User erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten mit Named-User-Lizenzen für fünf Jahre in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 26880,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "32 × 420 € = 13 440 €",
+        "Wartung: 13 440 € × 0,2 × 5 = 13 440 €",
+        "Summe: 26 880 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Lizenzen für 32 Personen",
+         "punkte": 1
+        },
+        {
+         "text": "Wartung für fünf Jahre",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten mit Concurrent-User-Lizenzen für fünf Jahre in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 27440,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "14 × 980 € = 13 720 €",
+        "Wartung: 13 720 € × 0,2 × 5 = 13 720 €",
+        "Summe: 27 440 €"
+       ],
+       "hinweise": [
+        {
+         "text": "14 gleichzeitige Lizenzen",
+         "punkte": 1
+        },
+        {
+         "text": "Wartung für fünf Jahre",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten des Abonnements für fünf Jahre in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 55680,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "32 × 29 € × 12 × 5 = 55 680 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Personen und Monatspreis",
+         "punkte": 1
+        },
+        {
+         "text": "60 Monate angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, welches Modell Sie der Kanzlei empfehlen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Named User ist am günstigsten (26 880 €), Concurrent kaum teurer (27 440 €), das Abonnement mehr als doppelt so teuer.",
+        "Concurrent passt, wenn die Kanzlei wächst oder viele Teilzeitkräfte hat, weil nur gleichzeitige Anmeldungen zählen.",
+        "Empfehlung mit schlüssiger Begründung (z. B. Named User wegen der Kosten)."
+       ],
+       "hinweise": [
+        {
+         "text": "Kosten verglichen",
+         "punkte": 1
+        },
+        {
+         "text": "Nutzungsweise bedacht",
+         "punkte": 1
+        },
+        {
+         "text": "schlüssige Empfehlung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Aufgaben des Lizenzmanagements in der Kanzlei."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Lizenzen und Nachweise (Rechnungen, Verträge) erfassen und aufbewahren",
+        "Zahl der Nutzer mit den Lizenzen abgleichen (Unterlizenzierung vermeiden)",
+        "Laufzeiten und Kündigungsfristen überwachen",
+        "nicht genutzte Lizenzen zurückgeben",
+        "auf Prüfungen des Herstellers vorbereitet sein"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Für ein kleines Hilfsprogramm schlägt ein Kollege freie Software unter der GPL vor. Erläutern Sie, was die GPL erlaubt und was sie verlangt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Erlaubt: das Programm frei nutzen, untersuchen, ändern und weitergeben, auch in der Firma.",
+        "Verlangt (Copyleft): wer das Programm geändert weitergibt, muss es wieder unter der GPL mit Quelltext weitergeben.",
+        "Reine Nutzung in der Kanzlei ohne Weitergabe löst keine Pflichten aus."
+       ],
+       "hinweise": [
+        {
+         "text": "Rechte genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Copyleft bei Weitergabe",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Kanzlei",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
