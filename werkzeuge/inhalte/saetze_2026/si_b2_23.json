@@ -1,0 +1,1314 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b2_23",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Getränkegroßhandel Perlquelle GmbH",
+   "themen": [
+    "Standort-VPN",
+    "Routing",
+    "Adressplan",
+    "Störung Lager Süd"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Perlquelle GmbH ist ein Getränkegroßhandel mit einer Zentrale und zwei Außenlagern (Nord und Süd). Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der IT der Zentrale.",
+    "Die Lager sind über VPN-Tunnel mit der Zentrale verbunden (Anlage 1). Ein drittes Lager ist geplant.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. VPN zu den Lagern",
+    "2. Routing in der Zentrale",
+    "3. Adressen für das neue Lager",
+    "4. Störung im Lager Süd"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "netzplan",
+     "titel": "Netzplan der Perlquelle GmbH (Auszug)",
+     "knoten": [
+      {
+       "id": "fw",
+       "typ": "firewall",
+       "name": "Firewall FW-Z (Zentrale)",
+       "x": 3,
+       "y": 4,
+       "info": [
+        "WAN: 203.0.113.34/29, Gateway 203.0.113.33",
+        "LAN: 10.30.0.1/23"
+       ]
+      },
+      {
+       "id": "inet",
+       "typ": "internet",
+       "name": "Internet",
+       "x": 3,
+       "y": 1
+      },
+      {
+       "id": "rn",
+       "typ": "router",
+       "name": "Router R-NORD",
+       "x": 0,
+       "y": 1,
+       "info": [
+        "WAN: 198.51.100.66",
+        "LAN: 10.31.1.1/24"
+       ]
+      },
+      {
+       "id": "rs",
+       "typ": "router",
+       "name": "Router R-SUED",
+       "x": 6,
+       "y": 1,
+       "info": [
+        "WAN: 192.0.2.130/30, Gateway 192.0.2.129",
+        "LAN: 10.31.2.1/24"
+       ]
+      },
+      {
+       "id": "srv",
+       "typ": "server",
+       "name": "Warenwirtschaft",
+       "x": 1,
+       "y": 6,
+       "info": [
+        "10.30.0.10"
+       ]
+      },
+      {
+       "id": "rlab",
+       "typ": "router",
+       "name": "Router R-LAB",
+       "x": 5,
+       "y": 6,
+       "info": [
+        "10.30.0.254 (LAN Zentrale)",
+        "Labor: 10.30.8.0/24"
+       ]
+      },
+      {
+       "id": "pcs",
+       "typ": "pc",
+       "name": "PCs Lager Süd",
+       "x": 6,
+       "y": 3,
+       "info": [
+        "10.31.2.0/24"
+       ]
+      }
+     ],
+     "kanten": [
+      {
+       "von": "fw",
+       "nach": "inet",
+       "text": "Glasfaser"
+      },
+      {
+       "von": "rn",
+       "nach": "inet",
+       "text": "DSL"
+      },
+      {
+       "von": "rs",
+       "nach": "inet",
+       "text": "DSL"
+      },
+      {
+       "von": "fw",
+       "nach": "srv",
+       "text": "LAN"
+      },
+      {
+       "von": "fw",
+       "nach": "rlab",
+       "text": "LAN"
+      },
+      {
+       "von": "rs",
+       "nach": "pcs",
+       "text": "LAN"
+      }
+     ],
+     "zeilen": [
+      "VPN1: IPsec-Tunnel FW-Z ↔ R-NORD, VPN2: IPsec-Tunnel FW-Z ↔ R-SUED (beide IKEv2)."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Router R-NORD and R-SUED, configuration guide (excerpt)",
+     "zeilen": [
+      "IKEv2 is supported with AES-256-GCM and SHA-384.",
+      "Dead Peer Detection (DPD) sends a probe every 30 seconds. After 3 missing replies the tunnel is closed and rebuilt.",
+      "If the WAN address changes (dynamic IP), use the DynDNS name as local identifier.",
+      "NAT traversal encapsulates ESP in UDP port 4500."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "ausgabe",
+     "titel": "Routing-Tabelle der Firewall FW-Z",
+     "zeilen": [
+      "Ziel            Next Hop        Schnittstelle",
+      "0.0.0.0/0       203.0.113.33    WAN",
+      "10.30.0.0/23    direkt          LAN",
+      "10.30.8.0/24    10.30.0.254     LAN",
+      "10.31.1.0/24    Tunnel Nord     VPN1",
+      "10.31.2.0/24    Tunnel Süd      VPN2"
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "ausgabe",
+     "titel": "Ausgaben am PC 10.31.2.25 im Lager Süd",
+     "zeilen": [
+      "C:\\> ping 10.30.0.10",
+      "Zeitüberschreitung der Anforderung. (4 ×)",
+      "Pakete: Gesendet = 4, Empfangen = 0, Verloren = 4 (100% Verlust)",
+      "C:\\> tracert -d 10.30.0.10",
+      "  1    <1 ms    <1 ms    <1 ms  10.31.2.1",
+      "  2     8 ms     7 ms     8 ms  192.0.2.129",
+      "  3    15 ms    14 ms    16 ms  198.18.7.1",
+      "  4     *        *        *     Zeitüberschreitung der Anforderung.",
+      "  5     *        *        *     Zeitüberschreitung der Anforderung."
+     ],
+     "eingaben": [
+      1,
+      4
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "ausgabe",
+     "titel": "Protokoll des Routers R-SUED",
+     "zeilen": [
+      "2026-05-12 07:41:02 IKEv2 SA_INIT to 203.0.113.34 sent",
+      "2026-05-12 07:41:02 IKEv2 SA_INIT response received",
+      "2026-05-12 07:41:03 IKEv2 AUTH failed: authentication data mismatch (pre-shared key)",
+      "2026-05-12 07:41:03 tunnel VPN2 down, retry in 30 s"
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "VPN zu den Lagern",
+     "punkte": 25,
+     "einleitung": [
+      "Die Lager sind mit IPsec-Tunneln an die Zentrale angebunden (Anlagen 1 und 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einem Site-to-Site-VPN und einem Client-to-Site-VPN."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Site-to-Site: zwei Router oder Firewalls verbinden ganze Netze dauerhaft; die Geräte im Lager merken davon nichts.",
+        "Client-to-Site: ein einzelnes Gerät (Notebook) baut mit einer VPN-Software einen Tunnel ins Firmennetz auf, z. B. im Homeoffice."
+       ],
+       "hinweise": [
+        {
+         "text": "Site-to-Site erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Client-to-Site erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Einstellungen des Tunnels VPN1 auf beiden Seiten. Die erste Zelle ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Einstellung",
+         "FW-Z",
+         "R-NORD"
+        ],
+        "zeilen": [
+         [
+          "eigene öffentliche Adresse",
+          "203.0.113.34",
+          {
+           "loesung": [
+            "198.51.100.66"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Gegenstelle",
+          {
+           "loesung": [
+            "198.51.100.66"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "203.0.113.34"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "lokales Netz",
+          "10.30.0.0/23",
+          {
+           "loesung": [
+            "10.31.1.0/24"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "entferntes Netz",
+          {
+           "loesung": [
+            "10.31.1.0/24"
+           ],
+           "punkte": 1
+          },
+          "10.30.0.0/23"
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "R-NORD: eigene Adresse 198.51.100.66, Gegenstelle 203.0.113.34, lokales Netz 10.31.1.0/24",
+        "FW-Z: Gegenstelle 198.51.100.66, entferntes Netz 10.31.1.0/24"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Protokolle, aus denen IPsec besteht."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "IKE (Schlüsselaustausch)",
+        "ESP (Verschlüsselung und Integrität)",
+        "AH (nur Integrität)"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum für die Lager der Tunnelmodus und nicht der Transportmodus verwendet wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Im Tunnelmodus wird das ganze IP-Paket verschlüsselt und in ein neues Paket zwischen den Routern verpackt.",
+        "Die privaten Adressen der Lager sind so im Internet nicht sichtbar und werden transportiert.",
+        "Der Transportmodus schützt nur die Nutzdaten zwischen zwei Endgeräten."
+       ],
+       "hinweise": [
+        {
+         "text": "Tunnelmodus verpackt das ganze Paket",
+         "punkte": 1
+        },
+        {
+         "text": "Netze hinter den Routern",
+         "punkte": 1
+        },
+        {
+         "text": "Abgrenzung Transportmodus",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Der Tunnel fügt jedem Paket bis zu 73 Byte hinzu. Die Leitungen haben eine MTU von 1 500 Byte. Berechnen Sie die größte MTU für Pakete im Tunnel in Byte."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Byte",
+        "ergebnis": 1427,
+        "toleranz": 0,
+        "punkte_ergebnis": 1
+       },
+       "loesung": [
+        "1 500 Byte − 73 Byte = 1 427 Byte"
+       ],
+       "hinweise": [
+        {
+         "text": "Zuschlag abgezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Heute nutzen die Tunnel einen gemeinsamen Schlüssel (Pre-Shared Key). Begründen Sie, warum für das neue Lager Zertifikate besser sind."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein gemeinsamer Schlüssel muss auf allen Geräten gleich und geheim sein; wird er bekannt, sind alle Tunnel gefährdet.",
+        "Zertifikate gelten je Gerät und lassen sich einzeln widerrufen.",
+        "Mit mehr Lagern bleibt die Verwaltung übersichtlich."
+       ],
+       "hinweise": [
+        {
+         "text": "Schwäche des gemeinsamen Schlüssels",
+         "punkte": 1
+        },
+        {
+         "text": "Vorteil je Gerät und Widerruf",
+         "punkte": 1
+        },
+        {
+         "text": "Bezug zu mehr Standorten",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 2 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Antwortet die Gegenstelle nicht mehr, wird der Tunnel nach etwa 90 Sekunden neu aufgebaut.",
+         "Bei NAT auf dem Weg wird ESP in UDP-Port 4500 verpackt.",
+         "Die Router unterstützen nur IKEv1.",
+         "Ändert sich die WAN-Adresse, muss der Tunnel von Hand neu eingerichtet werden."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: 3 × 30 s ohne Antwort, dann Neuaufbau; NAT-Traversal über UDP 4500."
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Freigaben, die die Firewall FW-Z aus dem Internet für die Tunnel braucht."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "UDP 500 (IKE)",
+        "UDP 4500 (NAT-Traversal)",
+        "IP-Protokoll 50 (ESP)"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Routing in der Zentrale",
+     "punkte": 25,
+     "einleitung": [
+      "Die Firewall FW-Z ist Gateway der Zentrale. Ihre Routing-Tabelle zeigt Anlage 3."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ermitteln Sie für die Ziele die Schnittstelle und den Next Hop nach Anlage 3. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Ziel",
+         "Schnittstelle",
+         "Next Hop"
+        ],
+        "zeilen": [
+         [
+          "10.31.2.17",
+          "VPN2",
+          "Tunnel Süd"
+         ],
+         [
+          "10.30.1.200",
+          {
+           "loesung": [
+            "LAN"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "direkt"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "10.30.8.5",
+          {
+           "loesung": [
+            "LAN"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "10.30.0.254"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "9.9.9.9",
+          {
+           "loesung": [
+            "WAN"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "203.0.113.33"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "10.30.1.200 liegt in 10.30.0.0/23 (10.30.0.0 bis 10.30.1.255): LAN, direkt",
+        "10.30.8.5: LAN über R-LAB 10.30.0.254",
+        "9.9.9.9: nur die Standardroute passt: WAN über 203.0.113.33"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, nach welcher Regel der Router entscheidet, wenn mehrere Einträge zu einem Ziel passen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Es gilt der Eintrag mit dem längsten passenden Präfix (Longest Prefix Match).",
+        "Beispiel: für 10.31.2.17 passen 0.0.0.0/0 und 10.31.2.0/24; /24 ist länger.",
+        "Die Standardroute /0 gilt nur, wenn nichts anderes passt."
+       ],
+       "hinweise": [
+        {
+         "text": "längstes Präfix",
+         "punkte": 1
+        },
+        {
+         "text": "passendes Beispiel",
+         "punkte": 1
+        },
+        {
+         "text": "Rolle der Standardroute",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Aufgabe des Eintrags 0.0.0.0/0."
+       ],
+       "punkte": 2,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Standardroute: alle Ziele, für die es keinen genaueren Eintrag gibt,",
+        "gehen an den Router des Anbieters 203.0.113.33 ins Internet."
+       ],
+       "hinweise": [
+        {
+         "text": "passt auf alle übrigen Ziele",
+         "punkte": 1
+        },
+        {
+         "text": "Weg ins Internet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Für das neue Lager West wird ein Tunnel VPN3 eingerichtet. Ermitteln Sie den neuen Eintrag für das Netz 10.31.3.0/24."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Ziel",
+          "art": "text",
+          "loesung": [
+           "10.31.3.0/24"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Schnittstelle",
+          "art": "text",
+          "loesung": [
+           "VPN3"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "10.31.3.0/24 über Tunnel West, Schnittstelle VPN3"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "R-NORD soll die Zentrale (10.30.0.0/23) und alle Lager (10.31.0.0/22) mit einer einzigen Route über den Tunnel erreichen. Ermitteln Sie das kleinste Netz, das beide Bereiche umfasst."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Sammelroute",
+          "art": "text",
+          "loesung": [
+           "10.30.0.0/15"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "loesung": [
+        "10.30 = 0000 1010.0001 1110, 10.31 = 0000 1010.0001 1111",
+        "gemeinsam sind die ersten 15 Bit: 10.30.0.0/15 (10.30.0.0 bis 10.31.255.255)"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie statisches und dynamisches Routing für das Netz der Perlquelle GmbH."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Statisch: Einträge von Hand, einfach und vorhersehbar, bei wenigen Standorten passend; jede Änderung muss von Hand nachgezogen werden.",
+        "Dynamisch: Router tauschen ihre Wege mit einem Protokoll aus, passen sich bei Ausfällen selbst an, aber aufwendiger einzurichten."
+       ],
+       "hinweise": [
+        {
+         "text": "statisch mit Vor- und Nachteil",
+         "punkte": 2
+        },
+        {
+         "text": "dynamisch mit Vor- und Nachteil",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Protokolle für dynamisches Routing."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "OSPF",
+        "BGP",
+        "RIP",
+        "IS-IS"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum FW-Z den Eintrag für 10.30.8.0/24 braucht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1",
+        "3"
+       ],
+       "loesung": [
+        "Das Labornetz liegt hinter dem Router R-LAB und ist an FW-Z nicht direkt angeschlossen.",
+        "Ohne den Eintrag ginge der Verkehr über die Standardroute ins Internet.",
+        "Der Eintrag schickt ihn an 10.30.0.254 im LAN."
+       ],
+       "hinweise": [
+        {
+         "text": "Netz nicht direkt angeschlossen",
+         "punkte": 1
+        },
+        {
+         "text": "Folge ohne Eintrag",
+         "punkte": 1
+        },
+        {
+         "text": "Weg über R-LAB",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Adressen für das neue Lager",
+     "punkte": 23,
+     "einleitung": [
+      "Jedes Lager bekommt ein /24-Netz aus 10.31.0.0/16. Das neue Lager Ost erhält 10.31.4.0/24 und teilt es nach Bedarf auf, das größte Netz zuerst."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele Lager-Netze /24 in 10.31.0.0/16 passen."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netze",
+          "art": "zahl",
+          "loesung": [
+           "256"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^(24 − 16) = 256"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Aufteilung von 10.31.4.0/24. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Netz (Geräte)",
+         "Netzadresse/Präfix",
+         "Broadcastadresse"
+        ],
+        "zeilen": [
+         [
+          "Büro (50)",
+          "10.31.4.0/26",
+          "10.31.4.63"
+         ],
+         [
+          "Handscanner (40)",
+          {
+           "loesung": [
+            "10.31.4.64/26"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "10.31.4.127"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kameras (20)",
+          {
+           "loesung": [
+            "10.31.4.128/27"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "10.31.4.159"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Drucker (10)",
+          {
+           "loesung": [
+            "10.31.4.160/28"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "10.31.4.175"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Handscanner 10.31.4.64/26, Broadcast 10.31.4.127",
+        "Kameras 10.31.4.128/27, Broadcast 10.31.4.159",
+        "Drucker 10.31.4.160/28, Broadcast 10.31.4.175"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Für die 6 Netzgeräte folgt ein /29-Netz direkt hinter den Druckern. Ermitteln Sie Netzadresse und Broadcastadresse."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netzadresse",
+          "art": "ip",
+          "loesung": [
+           "10.31.4.176"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Broadcastadresse",
+          "art": "ip",
+          "loesung": [
+           "10.31.4.183"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "10.31.4.176/29, Broadcast 10.31.4.183"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, wie viele Adressen in 10.31.4.0/24 danach noch frei sind."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Adressen",
+        "ergebnis": 72,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "belegt: 64 + 64 + 32 + 16 + 8 = 184",
+        "frei: 256 − 184 = 72"
+       ],
+       "hinweise": [
+        {
+         "text": "Größen der Netze addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Zahl der nutzbaren Adressen in einem /29-Netz."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "nutzbare Adressen",
+          "art": "zahl",
+          "loesung": [
+           "6"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^3 − 2 = 6"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Lager private Adressen aus 10.0.0.0/8 nutzen und trotzdem ins Internet kommen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Private Adressen werden im Internet nicht geroutet und dürfen in jedem Firmennetz frei verwendet werden.",
+        "Es gibt genug davon für alle Standorte.",
+        "Der Router setzt sie beim Weg ins Internet per NAT auf seine öffentliche Adresse um."
+       ],
+       "hinweise": [
+        {
+         "text": "private Adressen nicht im Internet",
+         "punkte": 1
+        },
+        {
+         "text": "genug Adressen",
+         "punkte": 1
+        },
+        {
+         "text": "NAT am Router",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie für das Netz der Handscanner die Subnetzmaske und die Wildcard-Maske."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Subnetzmaske",
+          "art": "maske",
+          "loesung": [
+           "255.255.255.192"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Wildcard-Maske",
+          "art": "text",
+          "loesung": [
+           "0.0.0.63"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "/26 = 255.255.255.192",
+        "Wildcard = 0.0.0.63"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum jedes Lager ein ganzes /24-Netz bekommt, obwohl es weniger Adressen braucht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Reserve für mehr Geräte im Lager, ohne neu zu planen.",
+        "Einheitliches Schema: drittes Oktett = Lager, das erleichtert Routing, Firewall-Regeln und Fehlersuche.",
+        "Im Bereich 10.31.0.0/16 sind genug Netze für 256 Lager."
+       ],
+       "hinweise": [
+        {
+         "text": "Reserve genannt",
+         "punkte": 1
+        },
+        {
+         "text": "einheitliches Schema",
+         "punkte": 1
+        },
+        {
+         "text": "Adressraum reicht",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Störung im Lager Süd",
+     "punkte": 27,
+     "einleitung": [
+      "Am Morgen meldet das Lager Süd, dass die Warenwirtschaft nicht erreichbar ist. Sie lassen sich die Ausgaben aus Anlage 4 schicken und lesen das Protokoll des Routers (Anlage 5)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie der Befehl tracert die Stationen auf dem Weg ermittelt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "tracert sendet Pakete mit TTL 1, 2, 3 …",
+        "Jeder Router verringert die TTL um 1; bei 0 verwirft er das Paket und meldet sich mit ICMP „Time Exceeded“.",
+        "So antwortet jede Station nacheinander mit ihrer Adresse und der Laufzeit."
+       ],
+       "hinweise": [
+        {
+         "text": "steigende TTL",
+         "punkte": 1
+        },
+        {
+         "text": "Router meldet sich bei TTL 0",
+         "punkte": 1
+        },
+        {
+         "text": "Ergebnis je Station",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 4 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Pakete verlassen das Lager über die Internetleitung statt durch den Tunnel.",
+         "Das Gateway des PCs ist erreichbar.",
+         "Der Server 10.30.0.10 antwortet nur langsam.",
+         "Der PC hat keine IP-Adresse."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "1",
+        "4"
+       ],
+       "loesung": [
+        "Zutreffend: Station 2 ist der Anbieter (192.0.2.129), der Weg führt ins Internet; das Gateway 10.31.2.1 antwortet."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 5 die Ursache der Störung und begründen Sie Ihr Ergebnis."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "anlagen": [
+        "4",
+        "5"
+       ],
+       "loesung": [
+        "Der Tunnel VPN2 ist nicht aufgebaut (Zeile 4).",
+        "Die Verbindung zur Zentrale klappt (Antwort auf SA_INIT), die Anmeldung scheitert.",
+        "Ursache: der gemeinsame Schlüssel (Pre-Shared Key) ist auf beiden Seiten verschieden.",
+        "Ohne Tunnel nimmt der Router die Standardroute ins Internet."
+       ],
+       "hinweise": [
+        {
+         "text": "Tunnel ist down",
+         "punkte": 1
+        },
+        {
+         "text": "Gegenstelle erreichbar, Anmeldung scheitert",
+         "punkte": 1
+        },
+        {
+         "text": "falscher Pre-Shared Key",
+         "punkte": 1
+        },
+        {
+         "text": "Zusammenhang mit dem Weg ins Internet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Einstellungen, die auf beiden Seiten des Tunnels zusammenpassen müssen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "gemeinsamer Schlüssel oder Zertifikate",
+        "IKE-Version",
+        "Verschlüsselungs- und Hashverfahren",
+        "lokales und entferntes Netz (gespiegelt)",
+        "Lebensdauer der Schlüssel"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum der Ping auf 10.30.0.10 ohne Tunnel ins Leere läuft."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Ohne Tunnel gibt R-SUED das Paket über die Standardroute an den Anbieter.",
+        "10.30.0.10 ist eine private Adresse und wird im Internet nicht geroutet.",
+        "Der Anbieter verwirft das Paket, es kommt keine Antwort (ab Station 4 nur Sterne)."
+       ],
+       "hinweise": [
+        {
+         "text": "Standardroute ohne Tunnel",
+         "punkte": 1
+        },
+        {
+         "text": "private Adresse im Internet",
+         "punkte": 1
+        },
+        {
+         "text": "Bezug zu Anlage 4",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie eine Einstellung am Router R-SUED, die verhindert, dass Daten für die Zentrale bei einem Ausfall des Tunnels unverschlüsselt ins Internet gehen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Eine Route für 10.30.0.0/23 auf eine Null-Schnittstelle (Blackhole) mit schlechterem Wert als die Tunnelroute,",
+        "oder eine Firewall-Regel, die private Ziele auf der WAN-Schnittstelle sperrt.",
+        "Fällt der Tunnel aus, werden die Pakete verworfen statt ins Internet geschickt."
+       ],
+       "hinweise": [
+        {
+         "text": "Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkweise erklärt",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkung beim Ausfall",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die mittlere Antwortzeit der Station 2 in Anlage 4 in Millisekunden. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "ms",
+        "ergebnis": 7.67,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 1
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "(8 + 7 + 8) ms ÷ 3 ≈ 7,67 ms"
+       ],
+       "hinweise": [
+        {
+         "text": "Mittelwert der drei Messungen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele Stationen in Anlage 4 noch antworten."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Stationen",
+          "art": "zahl",
+          "loesung": [
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Stationen 1 bis 3 antworten, ab 4 nur Zeitüberschreitung"
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Maßnahmen, damit die IT einen Ausfall eines Tunnels künftig vor den Beschäftigten bemerkt."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Die Überwachung pingt regelmäßig eine Adresse am anderen Ende durch den Tunnel und alarmiert bei Ausfall.",
+        "Die Router schicken ihre Protokolle an einen zentralen Server (Syslog), der bei „tunnel down“ eine Meldung auslöst."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme beschrieben",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
