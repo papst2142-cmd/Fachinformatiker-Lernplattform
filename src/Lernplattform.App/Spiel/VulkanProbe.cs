@@ -21,6 +21,16 @@ public sealed record VulkanErgebnis(bool Ja, string Grund, IReadOnlyList<string>
 /// </summary>
 public static unsafe class VulkanProbe
 {
+    /// <summary>VK_SUBPASS_EXTERNAL.</summary>
+    private const uint UeberDenPassHinaus = 0xFFFFFFFFu;
+
+    /// <summary>VkSubpassDependency (A 1.53.0, Weisung P12-695).</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Teilabhaengigkeit
+    {
+        public uint Von; public uint Nach; public uint VonStufe; public uint NachStufe; public uint VonZugriff; public uint NachZugriff; public uint Merkmale;
+    }
+
     /// <summary>Groesse des unsichtbaren Bilds.</summary>
     public const int Seite = 256;
 
@@ -354,9 +364,11 @@ public static unsafe class VulkanProbe
             // 6) Dreieck zeichnen, zurueck lesen, messen
             var z = _z = new Zeichner(this, wahl, (uint)familie, Export);
             Melde("Dreieck zeichnen und zuruecklesen");
-            var (rot, gruen, blau, rand) = z.Dreieck();
+            var (rot, gruen, blau, rand, mitteA, randA) = z.Dreieck();
             var richtig = rot == 255 && gruen is >= 126 and <= 129 && blau == 0 && rand == 0;
             zeilen.Add($"Dreieck: Mitte {rot},{gruen},{blau}, Ecke {rand} -> {(richtig ? "richtig" : "FALSCH")}");
+            // A 1.53.0 (Weisung P12-695): Deckkraft und Speicherart, damit ein falsches Bild zeigt, ob gar nichts zurueckkam
+            zeilen.Add($"Dreieck gelesen: Deckkraft Mitte {mitteA}, Ecke {randA} ({Core.Spiel.Probe.VulkanRegeln.Gelesen(mitteA, randA)}), Lese-Puffer {z.ZielArt}");
             if (!richtig)
             {
                 return new VulkanErgebnis(false, "Dreieck falsch gezeichnet", zeilen);
@@ -457,6 +469,7 @@ public static unsafe class VulkanProbe
             private readonly nint _g;
             private readonly nint _schlange;
             private readonly uint[] _speicherArten;
+            private uint _letzteArt;
             private readonly List<(string Funktion, ulong Handle)> _weg = [];
             private readonly ulong _renderPass, _framebuffer, _pipeline, _layout, _ecken, _ziel, _fence;
             private readonly nint _befehle;
@@ -517,7 +530,19 @@ public static unsafe class VulkanProbe
                 var anh = new AttachmentDescription { Format = 37, Samples = 1, LoadOp = 1, StoreOp = 0, StencilLoadOp = 2, StencilStoreOp = 1, InitialLayout = 0, FinalLayout = 6 };
                 var bezug = new AttachmentReference { Attachment = 0, Layout = 2 };
                 var sub = new SubpassDescription { PipelineBindPoint = 0, ColorAttachmentCount = 1, PColorAttachments = &bezug };
-                var rpci = new RenderPassCreateInfo { SType = StRenderPassCreateInfo, AttachmentCount = 1, PAttachments = &anh, SubpassCount = 1, PSubpasses = &sub };
+                // A 1.53.0 (Weisung P12-695, Lenovo Mali-G52: Bild ganz schwarz): ausdrueckliche Abhaengigkeit vom Zeichnen zur Kopie
+                // (ohne sie gilt nur die stille Abhaengigkeit zum Ende der Pipeline ohne Lesezugriff; Kachel-Grafikchips wie Mali
+                // duerfen dann vor dem Zurueckschreiben der Kachel kopieren)
+                var abh = new Teilabhaengigkeit
+                {
+                    Von = 0, Nach = UeberDenPassHinaus, VonStufe = StufeColorOutput, NachStufe = StufeTransfer,
+                    VonZugriff = AccColorWrite, NachZugriff = AccTransferRead,
+                };
+                var rpci = new RenderPassCreateInfo
+                {
+                    SType = StRenderPassCreateInfo, AttachmentCount = 1, PAttachments = &anh, SubpassCount = 1, PSubpasses = &sub,
+                    DependencyCount = 1, PDependencies = (nint)(&abh),
+                };
                 ulong rp;
                 Pruefe(((delegate* unmanaged<nint, RenderPassCreateInfo*, nint, ulong*, int>)l.F("vkCreateRenderPass"))(_g, &rpci, 0, &rp), "vkCreateRenderPass");
                 _weg.Add(("vkDestroyRenderPass", rp));
@@ -588,6 +613,7 @@ public static unsafe class VulkanProbe
                 Marshal.Copy(ecken, 0, eckenDaten, ecken.Length);
                 (_ziel, var zielDaten) = Puffer(Seite * Seite * 4, 0x2);
                 _zielDaten = (byte*)zielDaten;
+                ZielArt = Core.Spiel.Probe.VulkanRegeln.SpeicherartText(_letzteArt, _speicherArten[_letzteArt]);
 
                 var cpci = new CommandPoolCreateInfo { SType = StCommandPoolCreateInfo, Flags = 0x2, QueueFamilyIndex = familie };
                 ulong pool;
@@ -630,6 +656,7 @@ public static unsafe class VulkanProbe
                 {
                     art = Art(anf.MemoryTypeBits, rueckfall);
                 }
+                _letzteArt = art;
                 // zum Teilen: VkExportMemoryAllocateInfo, dahinter VkMemoryDedicatedAllocateInfo (eigener Speicher nur fuer das Bild)
                 var eigen = stackalloc ulong[4] { 1000127001, 0, teilBild, 0 };
                 var export = stackalloc ulong[3] { 1000072002, (ulong)(nint)eigen, _export == 2 ? 0x2u : 0x1u };
@@ -711,6 +738,10 @@ public static unsafe class VulkanProbe
                 {
                     var bic = new BufferImageCopy { AspectMask = 1, LayerCount = 1, W = Seite, H = Seite, D = 1 };
                     ((delegate* unmanaged<nint, ulong, uint, ulong, uint, BufferImageCopy*, void>)_l.F("vkCmdCopyImageToBuffer"))(_befehle, Bild, 6, _ziel, 1, &bic);
+                    // A 1.53.0 (Weisung P12-695): die Kopie muss fuer den Prozessor sichtbar werden (wie der Ring in GlAufVulkan)
+                    var mb = new MemoryBarrier { SType = StMemoryBarrier, SrcAccessMask = AccTransferWrite, DstAccessMask = AccHostRead };
+                    ((delegate* unmanaged<nint, uint, uint, uint, uint, MemoryBarrier*, uint, nint, uint, nint, void>)_l.F("vkCmdPipelineBarrier"))(
+                        _befehle, StufeTransfer, StufeHost, 0, 1, &mb, 0, 0, 0, 0);
                 }
                 Pruefe(((delegate* unmanaged<nint, int>)_l.F("vkEndCommandBuffer"))(_befehle), "vkEndCommandBuffer");
                 var b = _befehle;
@@ -739,13 +770,21 @@ public static unsafe class VulkanProbe
                 return ((delegate* unmanaged<nint, void*, int*, int>)_l.F("vkGetMemoryFdKHR"))(_g, fdInfo, &fd) == Erfolg ? fd : 0;
             }
 
-            /// <summary>Grosses Dreieck zeichnen, Bild zurueck lesen: Farbe in der Mitte (R, G, B) und Rot in der Ecke oben links.</summary>
-            public (int R, int G, int B, int Rand) Dreieck()
+            /// <summary>
+            /// Grosses Dreieck zeichnen, Bild zurueck lesen: Farbe in der Mitte (R, G, B) und Rot in der Ecke oben links; dazu
+            /// (A 1.53.0, Weisung P12-695) Deckkraft in der Mitte und in der Ecke: 255 in der Ecke = das Loeschen kam an (dann
+            /// fehlt nur das Dreieck), 0 = gar nichts kam zurueck (Lesen oder Abhaengigkeit falsch).
+            /// </summary>
+            public (int R, int G, int B, int Rand, int MitteA, int RandA) Dreieck()
             {
                 EinBild(1, 3, 0, true, true);
                 var mitte = ((Seite / 2) * Seite * 4) + ((Seite / 2) * 4);
-                return (_zielDaten[mitte], _zielDaten[mitte + 1], _zielDaten[mitte + 2], _zielDaten[(2 * Seite * 4) + 8]);
+                var ecke = (2 * Seite * 4) + 8;
+                return (_zielDaten[mitte], _zielDaten[mitte + 1], _zielDaten[mitte + 2], _zielDaten[ecke], _zielDaten[mitte + 3], _zielDaten[ecke + 3]);
             }
+
+            /// <summary>Speicherart des Lese-Puffers als Text (Weisung P12-695: sichtbar/stimmig/zwischengespeichert).</summary>
+            public string ZielArt { get; private set; } = "";
 
             public ((double Mitte, double P95) Aufzeichnen, (double Mitte, double P95) Ganz) Messen(int aufrufe, int dreiecke)
             {
