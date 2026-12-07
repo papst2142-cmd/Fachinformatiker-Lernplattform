@@ -1,0 +1,994 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b2_23",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Wertstoffzentrum Kreislauf Ost GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Wertstoffzentrum Kreislauf Ost GmbH nimmt Altholz, Metall, Bauschutt und Grünschnitt von Betrieben und Privatleuten an. An der Einfahrt stehen zwei Fahrzeugwaagen, in der Annahmehalle zwei Plattformwaagen. Die Waagen liefern ihre Werte über Modbus/TCP an das Wiegeprogramm, das Wiegescheine und Rechnungen erstellt.",
+    "Zwölf Kameras überwachen Einfahrt, Halle und Lagerflächen; die Aufnahmen speichert ein Netzwerk-Videorekorder. In der Halle erfassen Mitarbeitende die Annahme mit WLAN-Handscannern.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Betriebstechnik des Wertstoffzentrums.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Waagen über Modbus/TCP",
+    "2. Videoüberwachung",
+    "3. Wiegeschein im Programm",
+    "4. Handscanner in der Halle"
+   ],
+   "themen": [
+    "Waagen über Modbus",
+    "Videoüberwachung",
+    "Wiegeschein",
+    "Handscanner"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Registerbelegung der Fahrzeugwaage (Holding-Register, je 16 Bit)",
+     "spalten": [
+      "Register",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "40001",
+       "Gewicht, obere 16 Bit (vorzeichenlos)"
+      ],
+      [
+       "40002",
+       "Gewicht, untere 16 Bit (vorzeichenlos)"
+      ],
+      [
+       "40003",
+       "Status: 0 = Waage in Ruhe, 1 = Waage schwankt"
+      ],
+      [
+       "",
+       "Das Gewicht wird in Schritten von 0,5 kg übertragen (Wert 1 = 0,5 kg)."
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Excerpt from the manual of the network video recorder",
+     "zeilen": [
+      "Recording on motion reduces the required storage by up to 70 % compared with continuous recording.",
+      "Recordings older than the configured retention time are deleted automatically.",
+      "Exported video files are protected by a checksum so that changes can be detected."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "code",
+     "titel": "Pseudocode für den Wiegeschein mit Lücken (1) bis (3)",
+     "zeilen": [
+      " 1  funktion wiegeschein(brutto, tara, preisJeTonne)",
+      " 2    netto ← ______(1)______",
+      " 3    wenn ______(2)______ dann",
+      " 4      rückgabe \"Fehler: Tara größer als Brutto\"",
+      " 5    ende wenn",
+      " 6    betrag ← ______(3)______",
+      " 7    rückgabe \"Netto \" + netto + \" kg, Betrag \" + runde(betrag, 2) + \" €\"",
+      " 8  ende funktion",
+      "",
+      "Brutto = Gewicht mit Ladung, Tara = Gewicht des leeren Fahrzeugs; Gewichte in kg (ganze Zahlen), Preis in € je Tonne."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Waagen über Modbus/TCP",
+     "punkte": 25,
+     "einleitung": [
+      "Das Wiegeprogramm fragt die Waagen über Modbus/TCP ab (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Merkmale der Kommunikation mit Modbus/TCP."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Client und Server: Das Wiegeprogramm (Client) fragt; die Waage (Server) antwortet nur auf Anfragen und sendet nichts von selbst.",
+        "Register und Adressen: Die Werte liegen in nummerierten Registern zu je 16 Bit; der Client liest sie über TCP-Port 502 mit Funktionscode, Startregister und Anzahl."
+       ],
+       "hinweise": [
+        {
+         "text": "Client/Server mit Anfrage und Antwort",
+         "punkte": 2
+        },
+        {
+         "text": "Register mit 16 Bit und Port 502",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Die Waage liefert in Register 40001 den Wert 0x0001 und in Register 40002 den Wert 0x2110. Ermitteln Sie mit Anlage 1 den Dezimalwert der 32 Bit und das Gewicht in Tonnen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Dezimalwert",
+          "art": "zahl",
+          "loesung": [
+           "74000"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Gewicht in t",
+          "art": "zahl",
+          "loesung": [
+           "37",
+           "37,0",
+           "37.0"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "0x0001 2110 = 1 · 65 536 + 0x2110 (8 464) = 74 000",
+        "74 000 · 0,5 kg = 37 000 kg = 37 t"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Die Fahrzeugwaage wiegt bis 60 t. Begründen Sie mit Anlage 1, warum das Gewicht zwei Register belegt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "60 000 kg in Schritten von 0,5 kg ergeben Werte bis 120 000. Ein Register mit 16 Bit fasst vorzeichenlos nur 0 bis 65 535; darum werden 32 Bit in zwei Registern gebraucht."
+       ],
+       "hinweise": [
+        {
+         "text": "Wertebereich bis 120 000",
+         "punkte": 1
+        },
+        {
+         "text": "16 Bit nur bis 65 535",
+         "punkte": 1
+        },
+        {
+         "text": "zwei Register = 32 Bit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Das Programm fragt die vier Waagen nacheinander ab; jede Abfrage mit Antwort dauert 25 ms. Berechnen Sie, wie oft je Sekunde jede Waage abgefragt werden kann."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "je Sekunde",
+        "ergebnis": 10,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "ein Durchlauf: 4 · 25 ms = 100 ms",
+        "1 000 ms / 100 ms = 10-mal je Sekunde"
+       ],
+       "hinweise": [
+        {
+         "text": "Dauer eines Durchlaufs",
+         "punkte": 1
+        },
+        {
+         "text": "Abfragen je Sekunde",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Modbus/TCP kennt weder Anmeldung noch Verschlüsselung. Nennen Sie drei Maßnahmen zum Schutz der Waagen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Waagen in eigenem VLAN",
+        "Firewall: Port 502 nur vom Wiegeprogramm",
+        "kein Zugang aus dem Internet",
+        "Schreibzugriffe sperren/nur Lesen erlauben",
+        "Zugriffe protokollieren"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "korrigieren",
+       "text": [
+        "Die neue Plattformwaage in der Halle antwortet nicht. Im Wiegeprogramm ist für sie eingetragen: Port 520, Unit-ID 0. Laut Handbuch hört die Waage auf dem Standard-Port und hat die Unit-ID 3.",
+        "Korrigieren Sie die beiden Einträge."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Port",
+          "art": "zahl",
+          "loesung": [
+           "502"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Unit-ID",
+          "art": "zahl",
+          "loesung": [
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "Port 502 (Standard für Modbus/TCP)",
+        "Unit-ID 3"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Das Programm druckt einen Wiegeschein nur, wenn Register 40003 den Wert 0 hat. Ermitteln Sie den Grund."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Bei Wert 0 ist die Waage ausgeschaltet.",
+         "Nur bei ruhender Waage ist das Gewicht gültig und eichrechtlich verwendbar.",
+         "Wert 0 bedeutet, dass das Fahrzeug leer ist.",
+         "Bei Wert 1 ist das Register defekt."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "0 = Waage in Ruhe. Schwankt die Waage (Fahrzeug rollt noch), ist der Wert nicht stabil und darf nicht abgerechnet werden."
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Videoüberwachung",
+     "punkte": 24,
+     "einleitung": [
+      "Die zwölf Kameras senden je 4 Mbit/s an den Videorekorder. Die Aufnahmen werden 72 Stunden aufbewahrt (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Speicherbedarf für 72 Stunden Daueraufnahme in TB, gerundet auf zwei Nachkommastellen (1 TB = 10^12 Byte)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TB",
+        "ergebnis": 1.56,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "12 · 4 Mbit/s = 48 Mbit/s = 6 MB/s",
+        "72 h = 259 200 s",
+        "6 MB/s · 259 200 s = 1 555 200 MB = 1,56 TB"
+       ],
+       "hinweise": [
+        {
+         "text": "Datenrate in MB/s",
+         "punkte": 1
+        },
+        {
+         "text": "Sekunden und Ergebnis",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Mit Aufnahme nur bei Bewegung sinkt der Speicherbedarf laut Anlage 2 im besten Fall. Berechnen Sie diesen Bedarf in TB, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TB",
+        "ergebnis": 0.47,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 0.48
+       },
+       "ersatzwert": {
+        "bezug": "2a",
+        "text": "Falls Sie Aufgabe 2a nicht lösen konnten, rechnen Sie mit 1,6 TB."
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Einsparung bis 70 % → 30 % bleiben",
+        "1,5552 TB · 0,3 = 0,47 TB"
+       ],
+       "hinweise": [
+        {
+         "text": "70 % aus Anlage 2",
+         "punkte": 1
+        },
+        {
+         "text": "verbleibender Anteil",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 2 die zutreffende Aussage."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Alte Aufnahmen müssen von Hand gelöscht werden.",
+         "Exportierte Videos sind mit einer Prüfsumme gegen unbemerkte Änderung geschützt.",
+         "Aufnahme bei Bewegung braucht mehr Speicher als Daueraufnahme.",
+         "Exportierte Videos sind verschlüsselt."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Laut Anlage 2 schützt eine Prüfsumme (checksum) exportierte Dateien, damit Änderungen erkannt werden; alte Aufnahmen löscht der Rekorder selbst; Verschlüsselung wird nicht genannt."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 2, was mit Aufnahmen nach Ablauf der 72 Stunden geschieht und welche Einstellung dafür nötig ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Der Rekorder löscht Aufnahmen, die älter als die eingestellte Aufbewahrungszeit sind, selbsttätig. Dafür muss die Aufbewahrungszeit (retention time) auf 72 Stunden eingestellt sein."
+       ],
+       "hinweise": [
+        {
+         "text": "automatisches Löschen",
+         "punkte": 1
+        },
+        {
+         "text": "älter als Aufbewahrungszeit",
+         "punkte": 1
+        },
+        {
+         "text": "Einstellung 72 h",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie zwei Gründe, warum die Aufnahmen nur 72 Stunden aufbewahrt werden."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Datenschutz: Auf den Aufnahmen sind Personen und Kennzeichen zu erkennen; sie dürfen nur so lange gespeichert werden, wie es für den Zweck (Diebstahl, Schaden aufklären) nötig ist.",
+        "Ein Vorfall fällt in der Regel innerhalb von drei Tagen (auch über ein Wochenende) auf; danach werden die Aufnahmen nicht mehr gebraucht, und der Speicher bleibt klein."
+       ],
+       "hinweise": [
+        {
+         "text": "personenbezogene Daten",
+         "punkte": 1
+        },
+        {
+         "text": "Speichern nur solange für den Zweck nötig",
+         "punkte": 2
+        },
+        {
+         "text": "Vorfälle fallen innerhalb von 72 h auf",
+         "punkte": 2
+        },
+        {
+         "text": "kleiner Speicherbedarf",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die auf dem Hinweisschild zur Videoüberwachung an der Einfahrt stehen."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Symbol Kamera/Hinweis auf Überwachung",
+        "Name und Kontakt des Verantwortlichen",
+        "Zweck der Überwachung",
+        "Speicherdauer",
+        "Kontakt des Datenschutzbeauftragten",
+        "Hinweis auf Rechte der Betroffenen"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Wiegeschein im Programm",
+     "punkte": 25,
+     "einleitung": [
+      "Das Wiegeprogramm berechnet aus Brutto- und Taragewicht den Wiegeschein (Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) bis (3) im Pseudocode der Anlage 3."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "brutto - tara",
+           "brutto − tara"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "netto < 0",
+           "tara > brutto",
+           "0 > netto",
+           "brutto < tara"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(3)",
+          "art": "text",
+          "loesung": [
+           "netto / 1000 * preisJeTonne",
+           "netto * preisJeTonne / 1000",
+           "preisJeTonne * netto / 1000",
+           "netto / 1000 · preisJeTonne",
+           "(netto / 1000) * preisJeTonne"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "(1) brutto − tara",
+        "(2) netto < 0",
+        "(3) netto / 1000 · preisJeTonne (kg in t umrechnen)"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ein Lkw wiegt beladen 18 460 kg und leer 11 920 kg; Altholz kostet 85 € je Tonne. Ermitteln Sie Netto und Betrag."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netto in kg",
+          "art": "zahl",
+          "loesung": [
+           "6540"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Betrag in €",
+          "art": "zahl",
+          "loesung": [
+           "555,90",
+           "555,9",
+           "555.9",
+           "555.90"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Netto: 18 460 kg − 11 920 kg = 6 540 kg",
+        "Betrag: 6,54 t · 85 €/t = 555,90 €"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den passenden Datentyp (bool, short −32 768 bis 32 767, int, decimal für Geldbeträge, String). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Wert",
+         "Datentyp"
+        ],
+        "zeilen": [
+         [
+          "Kennzeichen des Fahrzeugs",
+          "String"
+         ],
+         [
+          "Bruttogewicht in kg (bis 60 000)",
+          {
+           "loesung": [
+            "int"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Preis je Tonne in Euro mit Cent",
+          {
+           "loesung": [
+            "decimal"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ladung ist Gefahrgut (ja/nein)",
+          {
+           "loesung": [
+            "bool",
+            "boolean"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Nummer der Waage (1 bis 4)",
+          {
+           "loesung": [
+            "short",
+            "byte"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Bruttogewicht: int (short reicht nur bis 32 767)",
+        "Preis: decimal",
+        "Gefahrgut: bool",
+        "Waage 1 bis 4: short (kleinster der Auswahl)"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum Geldbeträge nicht als float gespeichert werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "float speichert Kommazahlen binär und kann viele Dezimalbrüche (z. B. 0,10) nicht genau darstellen. Beim Rechnen und Summieren entstehen kleine Rundungsfehler, die auf Rechnungen zu falschen Cent-Beträgen führen. decimal rechnet dezimal genau."
+       ],
+       "hinweise": [
+        {
+         "text": "binäre Darstellung ungenau",
+         "punkte": 1
+        },
+        {
+         "text": "Rundungsfehler bei Summen",
+         "punkte": 1
+        },
+        {
+         "text": "decimal genau",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Programm bei Tara größer als Brutto einen Fehler ausgibt statt einen Wiegeschein zu drucken."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein negatives Netto ist unmöglich und zeigt einen Fehler beim Wiegen (Fahrzeuge vertauscht, falsche Tara). Ein Wiegeschein damit würde zu einer falschen Rechnung oder Gutschrift führen."
+       ],
+       "hinweise": [
+        {
+         "text": "negatives Netto unmöglich",
+         "punkte": 1
+        },
+        {
+         "text": "Hinweis auf Wiegefehler",
+         "punkte": 1
+        },
+        {
+         "text": "falsche Rechnung vermieden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die auf einem Wiegeschein stehen müssen."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Datum und Uhrzeit",
+        "Kennzeichen",
+        "Brutto, Tara, Netto",
+        "Nummer der Waage",
+        "Art des Materials",
+        "laufende Nummer des Scheins"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Handscanner in der Halle",
+     "punkte": 26,
+     "einleitung": [
+      "In der Halle arbeiten 15 Handscanner im WLAN. Die Firmware wird regelmäßig über das WLAN aktualisiert."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Ein Update ist 48 MiB groß, die nutzbare Datenrate beträgt 20 Mbit/s (1 Mbit = 10^6 Bit). Berechnen Sie die Übertragungszeit für einen Scanner in Sekunden, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "s",
+        "ergebnis": 20.13,
+        "toleranz": 0.02,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "48 MiB = 48 · 1 048 576 Byte = 50 331 648 Byte = 402 653 184 Bit",
+        "402 653 184 Bit / 20 000 000 Bit/s = 20,13 s"
+       ],
+       "hinweise": [
+        {
+         "text": "MiB in Bit mit 2^20",
+         "punkte": 1
+        },
+        {
+         "text": "durch Datenrate geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Die Scanner werden nacheinander aktualisiert. Berechnen Sie die gesamte Übertragungszeit in Minuten, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 5.03,
+        "toleranz": 0.02,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 5
+       },
+       "ersatzwert": {
+        "bezug": "4a",
+        "text": "Falls Sie Aufgabe 4a nicht lösen konnten, rechnen Sie mit 20 s je Scanner."
+       },
+       "loesung": [
+        "15 · 20,13 s = 301,95 s",
+        "301,95 s / 60 = 5,03 min"
+       ],
+       "hinweise": [
+        {
+         "text": "mal 15 Scanner",
+         "punkte": 1
+        },
+        {
+         "text": "in Minuten",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Werte. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Angabe",
+         "Wert"
+        ],
+        "zeilen": [
+         [
+          "1 KiB in Byte",
+          "1024"
+         ],
+         [
+          "1 MiB in Byte",
+          {
+           "loesung": [
+            "1048576",
+            "1 048 576"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "1 GB in Byte",
+          {
+           "loesung": [
+            "1000000000",
+            "1 000 000 000"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "1 GiB in Byte",
+          {
+           "loesung": [
+            "1073741824",
+            "1 073 741 824"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "1 TB in GB",
+          {
+           "loesung": [
+            "1000",
+            "1 000"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "1 Byte in Bit",
+          {
+           "loesung": [
+            "8"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "1 MiB = 2^20 = 1 048 576 Byte",
+        "1 GB = 10^9 Byte",
+        "1 GiB = 2^30 = 1 073 741 824 Byte",
+        "1 TB = 1 000 GB",
+        "1 Byte = 8 Bit"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, was beim Roaming eines Scanners zwischen zwei Access Points in der Halle geschieht."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Scanner merkt, dass das Signal seines Access Points schwächer wird, sucht einen besseren Access Point mit derselben SSID und meldet sich dort an. Die Verbindung wechselt, ohne dass der Benutzer etwas tun muss; im besten Fall ohne Abbruch der laufenden Übertragung."
+       ],
+       "hinweise": [
+        {
+         "text": "schwächeres Signal erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "Anmeldung am besseren AP gleicher SSID",
+         "punkte": 1
+        },
+        {
+         "text": "Wechsel ohne Eingriff",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Updates nach Betriebsschluss und nicht alle gleichzeitig gestartet werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Während der Arbeit werden die Scanner gebraucht; ein Update würde die Annahme stören. Starten alle 15 gleichzeitig, teilen sie sich die Datenrate des WLAN; das Update dauert für jeden länger und das WLAN ist überlastet."
+       ],
+       "hinweise": [
+        {
+         "text": "Scanner im Betrieb gebraucht",
+         "punkte": 1
+        },
+        {
+         "text": "gemeinsame Datenrate",
+         "punkte": 1
+        },
+        {
+         "text": "Überlast vermieden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Anforderungen an Handscanner für die Arbeit in der Halle."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Schutz gegen Staub und Wasser (Schutzart)",
+        "Sturzfestigkeit",
+        "Akku für eine ganze Schicht",
+        "mit Handschuhen bedienbar",
+        "gut lesbares Display bei Licht und Staub"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Nach dem Update meldet ein Scanner „Checksum mismatch“ und startet die alte Firmware. Ermitteln Sie die Ursache."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Das WLAN ist zu langsam.",
+         "Die übertragene Datei weicht vom Original ab (Übertragungsfehler oder Manipulation).",
+         "Der Akku ist leer.",
+         "Die Firmware ist zu groß für den Scanner."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "loesung": [
+        "Die Prüfsumme der empfangenen Datei stimmt nicht mit der erwarteten überein; die Datei ist beschädigt oder verändert. Der Scanner verwirft sie und behält die alte Firmware."
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
