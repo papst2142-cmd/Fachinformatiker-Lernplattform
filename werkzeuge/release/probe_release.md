@@ -1,22 +1,22 @@
-Das Spiel wählt Vulkan nur noch, wo es wirklich schneller ist, und gibt der Grafikkarte weniger Arbeit. Das Bild bleibt genau gleich.
+Mit Vulkan läuft das Spiel jetzt so flüssig wie mit OpenGL, und die Optionen sagen, warum gerade OpenGL zeichnet.
 
-- Auf manchen Geräten war das Spiel mit Vulkan langsamer als mit OpenGL (zum Beispiel halb so viele Bilder je Sekunde). Jetzt misst das Spiel auf jedem Gerät, wie gleichmäßig die Bilder mit OpenGL und mit Vulkan kommen, und nimmt Vulkan nur, wenn es nicht langsamer ist. Dafür zeichnet es zuerst mit OpenGL und probiert Vulkan bei einem späteren Betreten einmal aus. Jede neue Version misst neu. Der Problembericht nennt beide Zeiten und die Wahl.
-- Die Zeichenprogramme der Grafikkarte enthalten jetzt nur noch die Teile der aktuellen Jahreszeit. Bisher rechnete die Grafikkarte für jeden Bildpunkt den Code aller vier Jahreszeiten mit; auf manchen Tablets kostete das viel Zeit.
-- Draußen zeichnet das Spiel die Häuser vor dem Boden. Was hinter einem Haus liegt, muss die Grafikkarte dadurch nicht mehr ausmalen.
-- Der Problembericht nennt die Variante der Zeichenprogramme und zeigt, wie gleichmäßig die Bilder beim Scrollen außerhalb des Spiels kommen (Lernteil, Fragen, Listen). So lässt sich ein Ruckeln beim Scrollen genau einordnen.
+- Mit Vulkan wartete das Spiel nach jedem Bild, bis die Grafikkarte ganz fertig war, bevor es das nächste begann. Auf manchen Handys kamen dadurch nur halb so viele Bilder je Sekunde wie mit OpenGL. Jetzt arbeitet die Grafikkarte schon am nächsten Bild, während das vorige noch angezeigt wird.
+- Die Automatik misst jetzt die ganze Bildzeit, auch die langen Bilder, also genau das, was man als Bilder je Sekunde sieht. Bisher zählten die langsamsten Bilder nicht mit, und Vulkan sah schneller aus, als es war. Ist Vulkan gemessen langsamer als OpenGL, wechselt das Spiel sofort auf OpenGL, ohne dass man die Stadt verlassen muss. War die Auflösung wegen der langsamen Bilder auf 75 % gesunken, steigt sie danach wieder auf die volle Größe.
+- Der Problembericht nennt zu beiden Wegen die gemessene Bildzeit mit den Bildern je Sekunde und die Wahl.
+- Zeichnet das Spiel mit OpenGL, weil Vulkan auf dem Gerät gemessen langsamer war, steht in den Optionen unter „Zeichenweg“ jetzt „Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.“ Der bisherige Satz bleibt für Geräte, auf denen Vulkan nicht sicher funktioniert.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.53.1**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.53.2**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.53.1-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.53.1-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.53.1-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.53.1-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.53.2-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.53.2-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.53.2-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.53.2-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
