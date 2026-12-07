@@ -29,4 +29,38 @@
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'A'">
     <AndroidManifestOverlay Include="$(MSBuildThisFileDirectory)AndroidManifest.Overlay.xml" />
   </ItemGroup>
+  <!-- Variante A, Lauf 18: Java-Klasse HuelleApp erzeugen, sobald die Java-Huellen der .NET-Typen da sind (Name der
+       Huelle der Application, crc64...Application, steht erst dann fest). -->
+  <Target Name="GodotHuelleAppErzeugen" AfterTargets="_GenerateJavaStubs"
+          Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'A'">
+    <ItemGroup>
+      <_HuelleStub Include="$(IntermediateOutputPath)android/src/crc64*/Application.java" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_HuelleStubPfad>@(_HuelleStub)</_HuelleStubPfad>
+      <_HuellePaket>$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('$(_HuelleStubPfad)'))))</_HuellePaket>
+      <_HuelleAppDatei>$(IntermediateOutputPath)huelle_java/com/godot/game/HuelleApp.java</_HuelleAppDatei>
+    </PropertyGroup>
+    <Error Condition="'@(_HuelleStub->Count())' != '1'" Text="GodotHuelle: Java-Huelle der Application nicht eindeutig gefunden: @(_HuelleStub)" />
+    <Message Importance="high" Text="GodotHuelle: HuelleApp erbt von $(_HuellePaket).Application" />
+    <MakeDir Directories="$(IntermediateOutputPath)huelle_java/com/godot/game" />
+    <WriteLinesToFile File="$(_HuelleAppDatei)" Overwrite="true" Lines="package com.godot.game%3B;
+public class HuelleApp extends $(_HuellePaket).Application {
+    static boolean imSpiel() {
+        try (java.io.FileInputStream f = new java.io.FileInputStream(&quot;/proc/self/cmdline&quot;)) {
+            byte[] b = new byte[256]%3B int n = f.read(b)%3B
+            String s = n > 0 ? new String(b, 0, n).trim() : &quot;&quot;%3B
+            int null0 = s.indexOf(0)%3B if (null0 >= 0) s = s.substring(0, null0)%3B
+            return s.endsWith(&quot;:spiel&quot;)%3B
+        } catch (Exception e) { return false%3B }
+    }
+    @Override public void onCreate() {
+        if (imSpiel()) { android.util.Log.i(&quot;GPWECHSEL&quot;, &quot;huelle_app_spiel_ohne_dotnet&quot;)%3B return%3B }
+        super.onCreate()%3B
+    }
+}" />
+    <ItemGroup>
+      <AndroidJavaSource Include="$(_HuelleAppDatei)" />
+    </ItemGroup>
+  </Target>
 </Project>

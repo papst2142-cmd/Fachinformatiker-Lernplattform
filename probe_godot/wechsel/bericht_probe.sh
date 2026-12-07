@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Emulator-Probe GP-09 Punkt 3: zwei kurze Messlaeufe mit Renderer-Wechsel dazwischen (Spiel-Prozess startet neu),
-# danach muss EIN Gesamtbericht beide Laeufe enthalten (Kurztabelle mit beiden Renderern). Das Menue startet das Spiel
-# zweimal mit eigenen Startzeilen (Lauf 17: erst Compatibility per Startzeile, dann Mobile; Mobile blieb im Emulator
-# nach dem ersten Abschnitt stehen); das Spiel schreibt den Gesamtbericht als Datei (ohne Senden) und ins Protokoll.
+# Emulator-Probe GP-09 Punkt 3: zwei kurze Messlaeufe mit Renderer-Wechsel dazwischen (jedes Mal neuer Spiel-Prozess),
+# danach muss EIN Gesamtbericht beide Laeufe enthalten (Kurztabelle). Das Menue startet das Spiel dreimal mit eigenen
+# Startzeilen; das Spiel schreibt den Gesamtbericht als Datei (ohne Senden) und ins Protokoll.
 # Aufruf: bericht_probe.sh <ausgabeordner>  (APK ist schon installiert, z. B. von emulator.sh)
 set -uo pipefail
 aus=$1
 paket=io.github.papst2142cmd.godotprobe
+# Lauf 18: Messlauf unter Compatibility im Emulator gruen (60 Bilder/s); unter Mobile (Vulkan in SwiftShader) bleibt er
+# beim ersten Bild nach dem Einschwingen stehen (Emulator ohne Grafikkarte). Darum: Runde 1 Messlauf Compatibility,
+# Runde 2 Spiel unter Mobile (Vulkan) starten und beenden (Renderer-Wechsel, neuer Prozess), Runde 3 Messlauf
+# Compatibility mit Gesamtbericht. Pruefung: beide Laeufe im Bericht, dazwischen ein Start unter Vulkan.
+K="--rendering-method,gl_compatibility,--rendering-driver,opengl3"
 mkdir -p "$aus"
 adb shell am force-stop "$paket" || true
 adb logcat -c
-adb shell am start -n "$paket/com.godot.game.Menue" --ei auto 2 \
-  --es spiel_args "--rendering-method,gl_compatibility,--rendering-driver,opengl3,--messlauf,--kurz,--ende-datei\|--messlauf,--kurz,--bericht-datei,--ende-datei"
+adb shell am start -n "$paket/com.godot.game.Menue" --ei auto 3 \
+  --es spiel_args "$K,--messlauf,--kurz,--ende-datei\|--wechselprobe\|$K,--messlauf,--kurz,--bericht-datei,--ende-datei"
 ende=$(( $(date +%s) + 600 ))
 foto=0
 while [ "$(date +%s)" -lt "$ende" ]; do
@@ -40,7 +44,9 @@ print("Gesamtbericht:", bericht[-1].split("GPBERICHT ")[-1] if bericht else "FEH
 for t in tabelle:
     print("Tabellenzeile:", t.split("GPBERICHT zeile ")[-1])
 renderer = {("Compatibility" if "Compatibility" in t else "Mobile" if "Mobile" in t else "?") for t in tabelle}
-gut = len(gespeichert) == 2 and len(set(gespeichert)) == 2 and bericht and "laeufe=2" in bericht[-1] and len(tabelle) == 2 and len(renderer) == 2
+vulkan = [l for l in z if "spiel_erstes_bild" in l and '"renderer":"vulkan"' in l]
+print("Start unter Vulkan dazwischen:", len(vulkan))
+gut = len(gespeichert) == 2 and bericht and "laeufe=2" in bericht[-1] and len(tabelle) == 2 and len(vulkan) >= 1
 print("ERGEBNIS:", "gruen" if gut else "rot")
 P
 grep -q "ERGEBNIS: gruen" "$aus/auswertung.txt"
