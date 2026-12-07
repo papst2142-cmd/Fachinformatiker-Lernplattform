@@ -45,6 +45,25 @@ public class Spiel extends GodotApp {
         handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
     }
 
+    // Lauf 16: Lebenslauf der Activity ins Protokoll (laeuft das Spiel im Vordergrund weiter?)
+    @Override
+    public void onResume() {
+        super.onResume();
+        Log.i("GPWECHSEL", "spiel_activity_resume ms=" + System.currentTimeMillis());
+    }
+
+    @Override
+    public void onPause() {
+        Log.i("GPWECHSEL", "spiel_activity_pause ms=" + System.currentTimeMillis());
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        Log.i("GPWECHSEL", "spiel_activity_stop ms=" + System.currentTimeMillis());
+        super.onStop();
+    }
+
     @Override
     public void onBackPressed() {
         schliessen("zurueck");

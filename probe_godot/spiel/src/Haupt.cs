@@ -414,6 +414,7 @@ public partial class Haupt : Node3D
 
     private const double AbschnittMs = 7500, EinschwingenMs = 1000, KostenMs = 5000;
     private bool _kostenlauf;
+    private int _bilderLauf;
     private int _bilderSeitWechsel;
     private Grafik? _vorKosten;
     private readonly List<Messung.Ergebnis> _kosten = [];
@@ -505,6 +506,11 @@ public partial class Haupt : Node3D
             }
             _laufend = new Messung();
             _bilderSeitWechsel = 0;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT abschnitt {_abschnitt} ms={jetzt:0}"));
+        }
+        if (++_bilderLauf % 30 == 0)
+        {
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT bilder {_bilderLauf} ms={jetzt:0}"));
         }
         _bilderSeitWechsel++;
         HinweisSetzen(jetzt);
