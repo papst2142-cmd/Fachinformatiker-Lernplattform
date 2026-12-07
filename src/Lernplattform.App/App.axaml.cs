@@ -58,10 +58,17 @@ public partial class App : Application
         Spiel.Vulkan.ZeichenwegJetzt.Ordner = Core.Daten.Ablage.Datenordner();
         Spiel.Vulkan.ZeichenwegJetzt.Version = Aktualisierung.Aktualisierung.Anzeige;
         Core.Spiel.Probe.BildZeiten.Zusatz = () =>
-            [Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];
+            [Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen,
+                // A 1.53.1 (Weisung P12-697 Punkt 4): mit welcher Shader-Variante gezeichnet wird
+                Spiel.StadtFlaeche.ShaderZeile];
         if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") != "1" && !Avalonia.Controls.Design.IsDesignMode)
         {
             Spiel.VulkanMessung.ImHintergrund(Core.Daten.Ablage.Datenordner(), Aktualisierung.Aktualisierung.Anzeige);
+        }
+        // A 1.53.1 (Weisung P12-696): Bildzeiten beim Scrollen fuer den Problembericht (lernteil_bilder.log)
+        if (!Avalonia.Controls.Design.IsDesignMode)
+        {
+            Programm.ScrollMessung.Einschalten();
         }
     }
 

@@ -31,6 +31,15 @@ public sealed partial class StadtFlaeche
             // Welle Nachladen: freigeben, hochladen, noetige Kacheln im Bild sofort (vor dem Zeichnen)
             s.KachelnNachladen(l.NachladenZiel, l.NachladenMitteX, l.NachladenMitteZ, sichtProj);
         }
+        // A 1.53.1 (Weisung P12-695/697, B2): draussen die Haeuser zuerst; der Tiefentest verwirft danach die Bildpunkte von Boden,
+        // Gruen und Kacheln hinter den Haeusern, bevor der teure Pixel-Shader fuer sie laeuft (vorher zuletzt: Boden gerechnet, dann
+        // ueberdeckt). Gegenprobe "P695B2" zeichnet wie vorher.
+        var haeuserZuerst = l.Innen is null && !Lernplattform.Core.Spiel.Probe.Gegenprobe.Ohne("P695B2");
+        if (haeuserZuerst)
+        {
+            s.Lieferpaket(sichtProj);
+            s.Haeuser(l.FernBild, sichtProj);
+        }
         for (var mal = 0; mal < l.Mehrfach; mal++)
         {
             if (l.Nachladen)
@@ -116,8 +125,11 @@ public sealed partial class StadtFlaeche
         }
         else
         {
-            s.Lieferpaket(sichtProj);
-            s.Haeuser(l.FernBild, sichtProj);
+            if (!haeuserZuerst)
+            {
+                s.Lieferpaket(sichtProj);
+                s.Haeuser(l.FernBild, sichtProj);
+            }
             if (l.RingZeigen)
             {
                 s.RingUndFigur(l.Aussehen, l.Ring, spieler, l.FigurLage, sichtProj);

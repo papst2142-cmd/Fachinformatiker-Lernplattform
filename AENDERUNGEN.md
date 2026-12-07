@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.53.1
+Das Spiel wählt Vulkan nur noch, wo es wirklich schneller ist, und gibt der Grafikkarte weniger Arbeit. Das Bild bleibt genau gleich.
+
+- Auf manchen Geräten war das Spiel mit Vulkan langsamer als mit OpenGL (zum Beispiel halb so viele Bilder je Sekunde). Jetzt misst das Spiel auf jedem Gerät, wie gleichmäßig die Bilder mit OpenGL und mit Vulkan kommen, und nimmt Vulkan nur, wenn es nicht langsamer ist. Dafür zeichnet es zuerst mit OpenGL und probiert Vulkan bei einem späteren Betreten einmal aus. Jede neue Version misst neu. Der Problembericht nennt beide Zeiten und die Wahl.
+- Die Zeichenprogramme der Grafikkarte enthalten jetzt nur noch die Teile der aktuellen Jahreszeit. Bisher rechnete die Grafikkarte für jeden Bildpunkt den Code aller vier Jahreszeiten mit; auf manchen Tablets kostete das viel Zeit.
+- Draußen zeichnet das Spiel die Häuser vor dem Boden. Was hinter einem Haus liegt, muss die Grafikkarte dadurch nicht mehr ausmalen.
+- Der Problembericht nennt die Variante der Zeichenprogramme und zeigt, wie gleichmäßig die Bilder beim Scrollen außerhalb des Spiels kommen (Lernteil, Fragen, Listen). So lässt sich ein Ruckeln beim Scrollen genau einordnen.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.0
 Das Spiel wählt Vulkan jetzt schon beim ersten Betreten, und die Prüfung, ob ein Gerät Vulkan kann, misst genauer.
 

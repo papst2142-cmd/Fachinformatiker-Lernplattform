@@ -9,7 +9,7 @@ namespace Lernplattform.Spiel;
 
 /// <summary>
 /// A 1.51.0 (Weisungen P12-606, P12-609, P12-610): Jahreszeiten und Wasser im Shader, nur Darstellung, keine Dreiecke und keine
-/// Aufrufe mehr. Je Bild: Jahreszeit (<c>uJz</c>: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter), nasse Strasse im Herbst mit dem
+/// Aufrufe mehr. Je Bild: Jahreszeit (seit A 1.53.1 fest im Programmsatz, <c>JZ</c>: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter), nasse Strasse im Herbst mit dem
 /// Schein der Laternen, Zeit der Wellen (bei „Niedrig“ steht das Wasser), dazu die <see cref="Bodenkarte"/> (Laub, Tiefe des
 /// Wassers) auf Einheit 5, im Hintergrund gerechnet. Innen gilt immer Sommer ohne Wasser (Innenraeume Tageslicht wie bisher).
 /// </summary>
@@ -139,13 +139,6 @@ public sealed partial class StadtFlaeche
         aktiv(TexEinheit0 + EinheitBoden);
         gl.BindTexture(GlTexture2D, _bodenTex);
         aktiv(TexEinheit0);
-        var jz = !draussen || szene is null || JahreszeitenAusFuerFotos ? 1f : szene.Jahreszeit switch
-        {
-            Jahreszeit.Fruehling => 0f,
-            Jahreszeit.Herbst => 2f,
-            Jahreszeit.Winter => 3f,
-            _ => 1f,
-        };
         var karte = draussen && szene is not null && Ist(_bodenFuer, szene) && !JahreszeitenAusFuerFotos ? _bodenGeladen : null;
         if (draussen && szene is not null && !Ist(_lampenFuer, szene))
         {
@@ -167,7 +160,6 @@ public sealed partial class StadtFlaeche
                 continue;
             }
             gl.UseProgram(p);
-            gl.Uniform1f(gl.GetUniformLocationString(p, "uJz"), jz);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uWasserAn"), draussen && !JahreszeitenAusFuerFotos ? 1f : 0f);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uZeit"), zeit);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uKarteAn"), karte is null ? 0f : 1f);

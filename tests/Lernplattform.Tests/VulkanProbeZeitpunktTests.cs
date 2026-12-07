@@ -18,8 +18,9 @@ public class VulkanProbeZeitpunktTests
 {
     private static string Quelle(string pfad) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", pfad));
 
+    // A 1.53.1 (Weisung P12-702): Vulkan nur mit Vergleich; hier gemessen nicht langsamer, damit der Zeitpunkt der Probe zaehlt
     private static GrafikwegWahl Wahl(IReadOnlyList<string> zeilen) =>
-        Grafikweg.Waehlen(false, false, Grafikweg.ZeichnenEingebaut, zeilen, null);
+        Grafikweg.Waehlen(false, false, Grafikweg.ZeichnenEingebaut, zeilen, (6.0, 8.0));
 
     [Fact]
     public async Task NicosWeg_SpielSofortBetreten_ZeichenwegNachProbe()

@@ -84,6 +84,14 @@ internal static class Updater
     public static int Auto(string modus)
     {
         var bericht = Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_BERICHT") is { Length: > 0 } b ? b : "update_bericht.txt";
+        // Sammelliste 520 (Lauf 1460 Versuch 1, Windows: "suchen" mit B 0.1.0 endete mit Rueckgabe 1 ohne FEHLER-Zeile, nur Diagnose):
+        // jedes Ende dieses Laufs (auch ein Fehler ausserhalb des Fehlerfangs) steht in update.log; fehlt die Zeile, wurde der Prozess
+        // von aussen beendet. Nicht im Bericht, dessen letzte Zeile das Paketskript prueft.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            Updateprotokoll.Schreiben("Auto " + modus + ": Fehler ausserhalb des Fehlerfangs: " + (e.ExceptionObject as Exception)?.GetType().Name + ": "
+                + (e.ExceptionObject as Exception)?.Message);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+            Updateprotokoll.Schreiben("Auto " + modus + ": Ende, Rueckgabe " + Environment.ExitCode.ToString(System.Globalization.CultureInfo.InvariantCulture));
         try
         {
             if (modus == "feed")
@@ -124,7 +132,9 @@ internal static class Updater
             // Weisung P8-53: Notizen des angebotenen Pakets so, wie das Update-Fenster sie zeigt (Pruefsumme, die Probe vergleicht)
             var notizen = UpdateNotizen.Lesbar(neu.Notizen);
             File.AppendAllText(bericht, $"suchen: Notizen {notizen.Length} Zeichen; sha256 {Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(notizen)))}{Environment.NewLine}");
+            Updateprotokoll.Schreiben("Auto suchen: lade " + neu.Version);
             Task.Run(() => UpdateAblauf.LadenAsync(quelle, neu)).GetAwaiter().GetResult();
+            Updateprotokoll.Schreiben("Auto suchen: geladen " + neu.Version + ", spiele ein");
             File.AppendAllText(bericht, $"suchen: spiele {neu.Version} ein{Environment.NewLine}");
             UpdateAblauf.Installieren(quelle, neu, einstellungen);
             return 0;
@@ -132,6 +142,7 @@ internal static class Updater
         catch (Exception fehler)
         {
             File.AppendAllText(bericht, $"{modus}: FEHLER {fehler.GetType().Name}: {fehler.Message}{Environment.NewLine}");
+            Updateprotokoll.Schreiben("Auto " + modus + ": FEHLER " + fehler.GetType().Name + ": " + fehler.Message);
             return 5;
         }
     }
