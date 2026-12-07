@@ -367,9 +367,9 @@ public sealed partial class StadtSzene
 
     private Netz HausNetz(StadtHaus haus, bool fern, Func<int, GrafikModell?> modellAn, bool mitTexturen)
     {
-        // A 1.54.0 (Weisung H-05, Weg a3): Scheiben, die leuchten koennen, werden nie geteilt und leuchten im Bau alle; der Wuerfel
-        // je Hausnummer schaltet sie erst nach dem Bau aus (ausEcken), die Fenster der eigenen Teile bekommen ihr Licht danach
-        // (FensterLichtSetzen): die Schritte des Baus haengen nicht am Lichtwuerfel
+        // A 1.54.0 (Weisung H-05, Weg a3): Scheiben, die leuchten koennen, werden nie geteilt und leuchten bis zu den T-Stoessen alle;
+        // der Wuerfel je Hausnummer schaltet sie danach aus (ausEcken, HausFertig), vor den Texturen und dem Fensterbild: die Form
+        // haengt nicht am Lichtwuerfel, die Texturen wie bisher schon (Weisung H-06)
         var unteilbar = new HashSet<int>();
         List<int>? ausEcken = LichtImBau.Value ? null : [];
         // A 1.54.0 (H-05, Weg a3 Schritt 2): gebaut wird in Hauskoordinaten (verschoben um r, nur waagerecht); gleiche Haeuser an
@@ -495,7 +495,7 @@ public sealed partial class StadtSzene
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
     private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
-        int eigeneBis, Vector3? fassade, bool lichtSpaeter, Vector3 r)
+        int eigeneBis, Vector3? fassade)
     {
         if (!TexturenAus.Value)
         {
@@ -511,7 +511,7 @@ public sealed partial class StadtSzene
             if (!FensterAlt.Value && HatEigeneFenster(haus))
             {
                 Baupruefung.EigeneEcken.AddOrUpdate(netz, new(eigeneBis));
-                netz.FensterBild(eigeneBis, lichtSpaeter, r);
+                netz.FensterBild(eigeneBis);
             }
             // A 1.52.0 (Weisung P12-682, Entscheid F01): dunkle Kaesten vor Glasscheiben der Modelle verschwinden (Fehlerart o)
             if (!Gegenprobe.Ohne("P682O"))
@@ -594,54 +594,53 @@ public sealed partial class StadtSzene
         var fassade = FassadeVorher(haus, fern, ohne);
         var tueren = TuerenIn(haus, r);
         var schluessel = HausVorrat.Aktiv ? HausSchluessel(netz, fern, ohne, sattel, stueckListe, eigeneBis, fassade, TexturFuer(haus.Id), HatEigeneFenster(haus), tueren) : null;
-        if (schluessel is not null && HausVorrat.Holen(schluessel) is { } fertig)
+        // Weisung H-06 (Nico 07.12.: die Abwechslung bleibt wie heute): der Vorrat haelt die Form des Hauses (bis zu den T-Stoessen,
+        // ohne Licht und ohne Texturen); Licht und Texturen kommen danach je Haus, darum bekommt genau das Glas, das leuchtet, die
+        // Glas-Textur, wie im Bau mit dem Wuerfel vorher
+        if (schluessel is not null && HausVorrat.Holen(schluessel) is { } form)
         {
-            Fassadenregeln.Stuecke = null;
-            LichtNachBau(fertig, ausEcken, r);
-            fertig.Verschieben(r);
-            QuestgeberAmHaus(fertig, haus, fern);
-            return fertig;
+            netz = form;
         }
-        // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+        else
+        {
+            // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+            if (ausEcken is not null)
+            {
+                netz.KopienMerken();
+            }
+            StoesseSchliessen(netz);
+            if (schluessel is not null)
+            {
+                HausVorrat.Merken(schluessel, netz);
+            }
+        }
+        // Weisung H-06 (Dachrand-Fund j): alles nach der Form rechnet in der Welt wie die Baupruefung; die Rundung auf 0,5 mm (Kanten
+        // gleicher Ecken) faellt sonst in Hauskoordinaten an manchen Orten anders aus als in der Welt
+        var spaeter = TexturenInHauskoordinaten.Value;
+        if (!spaeter)
+        {
+            netz.Verschieben(r);
+        }
         if (ausEcken is not null)
         {
-            netz.KopienMerken();
+            netz.Ausloeschen(ausEcken);
+            netz.KopienVergessen();
         }
-        StoesseSchliessen(netz);
-        TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, fassade, ausEcken is not null, r);
+        TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, fassade);
         Fassadenregeln.Stuecke = null;
         // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
         if (!Gegenprobe.Ohne("P682T")) { netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var os) ? os : null); }
         // A 1.52.0 (Weisung P12-683 M2): Oberseite der Tuerplatten wie ihre Vorderseite (von oben keine Linie ueber der Tuer)
         if (!Gegenprobe.Ohne("P683M2"))
         {
-            netz.PlattenDeckelGlaetten(tueren);
+            netz.PlattenDeckelGlaetten(spaeter ? tueren : TuerenIn(haus, Vector3.Zero));
         }
-        // der Vorrat haelt das Netz vor den Questgebern (sie wechseln mit dem Spielstand; ihr Schritt ist kurz)
-        if (schluessel is not null)
+        if (spaeter)
         {
-            HausVorrat.Merken(schluessel, netz);
+            netz.Verschieben(r);
         }
-        LichtNachBau(netz, ausEcken, r);
-        netz.Verschieben(r);
         QuestgeberAmHaus(netz, haus, fern);
         return netz;
-    }
-
-    /// <summary>
-    /// A 1.54.0 (Weisung H-05, Weg a3): das Licht eines Hauses nach dem Bau, gleich gewuerfelt wie bisher: die Scheiben der Modelle,
-    /// die der Wuerfel je Hausnummer und Scheibe ausschaltet (<paramref name="ausEcken"/>), verlieren ihre Leuchtmarke, und die eigenen
-    /// Fenster bekommen ihr Licht.
-    /// </summary>
-    private static void LichtNachBau(Netz netz, List<int>? ausEcken, Vector3 r)
-    {
-        if (ausEcken is null)
-        {
-            return;
-        }
-        netz.Ausloeschen(ausEcken);
-        netz.KopienVergessen();
-        netz.FensterLichtSetzen(r);
     }
 
     /// <summary>
@@ -687,6 +686,13 @@ public sealed partial class StadtSzene
             Vorher = t.Vorher is { } vo ? vo - v : null,
         })];
     }
+
+    /// <summary>
+    /// Gegenprobe A 1.54.0 (Weisung H-06, Dachrand-Fund j): Texturen und die Schritte danach in Hauskoordinaten wie in ad5f0f5 (erst am
+    /// Ende verschoben); nur Tests, je Ablauf. Test <c>HausKoordinatenTests.Baupruefung_WieWelt</c> wird damit rot.
+    /// </summary>
+    public static bool TexturenInHauskoordinatenFuerTests { get => TexturenInHauskoordinaten.Value; set => TexturenInHauskoordinaten.Value = value; }
+    private static readonly AsyncLocal<bool> TexturenInHauskoordinaten = new();
 
     /// <summary>Gegenprobe A 1.54.0 (H-05 Schritt 2): Hausnetze in Weltkoordinaten wie bis A 1.53.1 gebaut (nur Tests, je Ablauf).</summary>
     public static bool WeltKoordinatenFuerTests { get => WeltKoordinaten.Value; set => WeltKoordinaten.Value = value; }

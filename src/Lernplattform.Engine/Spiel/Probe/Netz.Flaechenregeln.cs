@@ -74,7 +74,6 @@ public sealed partial class Netz
                             {
                                 _ecken.Add(_ecken[(e * Zahlen) + z]);
                             }
-                            Kopie(neu, e);
                             kopien[e] = neu;
                         }
                         _indizes[(t.D * 3) + k] = (uint)neu;
@@ -209,7 +208,6 @@ public sealed partial class Netz
                         {
                             _ecken.Add(_ecken[(e * Zahlen) + z]);
                         }
-                        Kopie(neu, e);
                         kopien[(e, gruppe[d])] = neu;
                     }
                     _indizes[(d * 3) + k] = (uint)neu;
@@ -251,7 +249,6 @@ public sealed partial class Netz
                     {
                         _ecken.Add(z >= 6 ? farbe[z - 6] : _ecken[(e * Zahlen) + z]);
                     }
-                    Kopie(neu, e);
                     _indizes[(t.D * 3) + k] = (uint)neu;
                 }
             }
@@ -279,7 +276,6 @@ public sealed partial class Netz
                     {
                         _ecken.Add(z is >= 3 and < 6 ? vorn.N[z - 3] : _ecken[(e * Zahlen) + z]);
                     }
-                    Kopie(neu, e);
                     _indizes[(t.D * 3) + k] = (uint)neu;
                 }
             }
@@ -301,7 +297,6 @@ public sealed partial class Netz
                 {
                     _ecken.Add(z < 6 ? _ecken[(e * Zahlen) + z] : _ecken[(quelle * Zahlen) + z]);
                 }
-                Kopie(neu, e);
                 _indizes[(klein.D * 3) + k] = (uint)neu;
             }
         }
@@ -420,7 +415,6 @@ public sealed partial class Netz
                             {
                                 _ecken.Add(_ecken[(e * Zahlen) + z]);
                             }
-                            Kopie(neu, e);
                             kopien[e] = neu;
                         }
                         _indizes[(d * 3) + k] = (uint)neu;

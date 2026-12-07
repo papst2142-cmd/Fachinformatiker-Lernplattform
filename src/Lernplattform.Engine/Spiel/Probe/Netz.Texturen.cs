@@ -875,7 +875,6 @@ public sealed partial class Netz
                         {
                             _ecken.Add(_ecken[(e * Zahlen) + z]);
                         }
-                        Kopie(neu, e);
                         Farbe(neu, s, f, e);
                         kopien[(e, sl)] = neu;
                     }

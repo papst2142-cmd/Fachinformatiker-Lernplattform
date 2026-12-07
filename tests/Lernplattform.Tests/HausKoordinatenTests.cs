@@ -34,6 +34,81 @@ public sealed class HausKoordinatenTests
             FestDekoTests.Daten.Value, Enum.Parse<Jahreszeit>(teile[0]));
     }
 
+    /// <summary>
+    /// Weisung H-06 (Dachrand-Fund j im Werkzeug, Fassung 0 „zuhause“), Fehlerart nach P12-678: die Baupruefung findet an keinem
+    /// Gebaeude etwas anderes als beim Bau in Weltkoordinaten (alle Staende von Stadt 1 in der aktiven Fassung und in Fassung 0, die das
+    /// Werkzeug anlegt, Sommer und Winter; die Testkarte). Texturen und Schritte danach rechnen in der Welt, die Rundung der Kanten
+    /// (0,5 mm) faellt so wie in der Pruefung. Gegenprobe <see cref="Baupruefung_WieWelt_Gegenprobe"/>.
+    /// </summary>
+    [Fact]
+    public void Baupruefung_WieWelt()
+    {
+        var abweichungen = BaupruefungGegenWelt(out var gebaeude);
+        Assert.True(abweichungen.Count == 0, string.Join(" | ", abweichungen.Take(8)));
+        Assert.True(gebaeude > 500, gebaeude + " Gebaeude geprueft");
+        TestContext.Current.SendDiagnosticMessage($"Baupruefung wie Welt: {gebaeude} Gebaeude (Staende, Fassungen, Jahreszeiten), 0 Abweichungen");
+    }
+
+    /// <summary>Gegenprobe: mit den Texturen in Hauskoordinaten (wie ad5f0f5) kommt der Dachrand-Fund j bei „zuhause“ (Fassung 0) wieder.</summary>
+    [Fact]
+    public void Baupruefung_WieWelt_Gegenprobe()
+    {
+        StadtSzene.TexturenInHauskoordinatenFuerTests = true;
+        try
+        {
+            var abweichungen = BaupruefungGegenWelt(out _, nurFassung0: true);
+            Assert.Contains(abweichungen, a => a.Contains("zuhause") && a.Contains(" j "));
+        }
+        finally
+        {
+            StadtSzene.TexturenInHauskoordinatenFuerTests = false;
+        }
+    }
+
+    private static List<string> BaupruefungGegenWelt(out int gebaeude, bool nurFassung0 = false)
+    {
+        byte[]? Lesen(string n) => File.Exists(Path.Combine(Pfade.Wurzel, n)) ? File.ReadAllBytes(Path.Combine(Pfade.Wurzel, n)) : null;
+        var szenen = new List<(string Name, Func<StadtSzene> Bauen)>();
+        foreach (var (name, f) in nurFassung0 ? [("Fassung 0", AktiveFassung.LadenNummer(Lesen, 0))] : new[] { ("aktiv", AktiveFassung.Laden(Lesen)), ("Fassung 0", AktiveFassung.LadenNummer(Lesen, 0)) })
+        {
+            var stadt = f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt));
+            foreach (var st in TuerenNicoStadtTests.Stufen)
+            {
+                foreach (var jz in nurFassung0 ? [Jahreszeit.Sommer] : (Jahreszeit[])[Jahreszeit.Sommer, Jahreszeit.Winter])
+                {
+                    szenen.Add(($"{name}, {st.Name}, {jz}", () => StadtSzene.Bauen(stadt, TuerenNicoStadtTests.Stand(st), SpielGrafikTests.Bibliothek.Value, null, null, jz)));
+                }
+            }
+        }
+        if (!nurFassung0)
+        {
+            var spiel = SpielTestkarteTests.Testkarte.Value;
+            szenen.Add(("Testkarte", () => StadtSzene.Bauen(spiel.Stadt, spiel.Ablauf.Stand, SpielGrafikTests.Bibliothek.Value, null, null, Jahreszeit.Sommer)));
+        }
+        var abweichungen = new List<string>();
+        gebaeude = 0;
+        foreach (var (name, bauen) in szenen)
+        {
+            static string Zeile(BauFund f) => $"{f.Haus} {f.Art} {f.Text}";
+            var haus = bauen().Baupruefen().Select(Zeile).Order().ToList();
+            List<string> welt;
+            StadtSzene.WeltKoordinatenFuerTests = true;
+            try
+            {
+                var sz = bauen();
+                gebaeude += sz.Haeuser.Count;
+                welt = sz.Baupruefen().Select(Zeile).Order().ToList();
+            }
+            finally
+            {
+                StadtSzene.WeltKoordinatenFuerTests = false;
+            }
+            abweichungen.AddRange(haus.Except(welt).Select(z => $"{name}: neu {z}"));
+            abweichungen.AddRange(welt.Except(haus).Select(z => $"{name}: weg {z}"));
+        }
+        return abweichungen;
+    }
+
     [Theory]
     [MemberData(nameof(Faelle))]
     public void Hauskoordinaten_WieWelt(string fall)

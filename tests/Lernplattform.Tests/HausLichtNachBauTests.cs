@@ -8,8 +8,9 @@ namespace Lernplattform.Tests;
 /// A 1.54.0 (Weisung H-05, Weg a3): das Licht eines Hauses kommt erst nach dem Bau (leuchtende Scheiben der Modelle nach dem Wuerfel je
 /// Hausnummer, leuchtende Fenster der eigenen Teile nach ihrer Lage). Das fertige Hausnetz hat dieselbe Form und nachts dasselbe Licht
 /// wie der Bau mit dem Licht vor den Schritten (Gegenprobe <see cref="StadtSzene.LichtImBauFuerTests"/>): Stadt 1 in jeder Jahreszeit
-/// mit den Festen und die Testkarte, jedes Haus nah und fern. Anders darf nur die Farbe der Scheiben sein, die leuchten koennen: im Bau
-/// leuchten sie alle und bekommen alle die Glasmarke (bisher nur die leuchtenden). Dazu: es leuchtet wirklich etwas.
+/// mit den Festen und die Testkarte, jedes Haus nah und fern. Im Bau leuchten alle Scheiben, die leuchten koennen, und bekommen die
+/// Glasmarke; der Wuerfel schaltet danach aus und nimmt die Glasmarke wieder weg (Weisung H-06, Nico: die Abwechslung bleibt wie
+/// heute), darum ist auch die Farbe gleich bis auf Rundung. Dazu: es leuchtet wirklich etwas.
 /// </summary>
 [Collection("Hausvorrat")]
 public sealed class HausLichtNachBauTests
@@ -78,7 +79,7 @@ public sealed class HausLichtNachBauTests
 
     /// <summary>
     /// Was weicht ab (null = nichts): Orte, Normalen und Indizes bitgleich, jede Ecke leuchtet nachts genau wie im Bau mit Licht,
-    /// gleiche Fenster mit Licht; von der Farbe darf nur die Texturmarke (Gruen) abweichen (Glasmarke, siehe Klasse).
+    /// gleiche Fenster mit Licht; die Farbe samt Texturmarke gleich bis auf Rundung.
     /// </summary>
     private static string? Abweichung(Netz a, Netz b)
     {
@@ -97,11 +98,10 @@ public sealed class HausLichtNachBauTests
             for (var k = 0; k < Netz.Zahlen; k++)
             {
                 var i = (e * Netz.Zahlen) + k;
-                // Ort und Normale bitgleich; Rot und Blau der Farbe bis auf Rundung (Leuchtmarke ab und wieder dazu); das Gruen traegt
-                // die Texturmarke, sie darf an den Scheiben, die leuchten koennen, und an Flaechen, die ihr Aussehen von ihnen
-                // uebernehmen, anders sein
+                // Ort und Normale bitgleich; die Farbe (im Gruen mit der Texturmarke) bis auf Rundung (Marken ab und wieder dazu; bei Gruen
+                // um 656 ist ein Float-Schritt 6e-5, weit unter einer Farbstufe 1/255)
                 var anders = BitConverter.SingleToInt32Bits(ea[i]) != BitConverter.SingleToInt32Bits(eb[i]);
-                if (anders && (k < 6 || (k != 7 && MathF.Abs(ea[i] - eb[i]) > 1e-5f)))
+                if (anders && (k < 6 || MathF.Abs(ea[i] - eb[i]) > 1e-4f))
                 {
                     return $"Ecke {e} Stelle {k}: {ea[i]} / {eb[i]}";
                 }

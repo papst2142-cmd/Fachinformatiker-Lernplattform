@@ -29,53 +29,11 @@ public sealed partial class Netz
     public int FensterScheiben { get; private set; }
 
     /// <summary>
-    /// A 1.54.0 (Weisung H-05, Weg a3): die Scheiben, die nachts leuchten koennen, nach <see cref="FensterBild"/> mit
-    /// <c>lichtSpaeter</c> (Reihe in der Liste aller Scheiben, Ort fuer den Wert der Wahl, Mitte, Ecken von bis); das Licht setzt
-    /// danach <see cref="FensterLichtSetzen"/> je Haus.
-    /// </summary>
-    internal IReadOnlyList<FensterKandidat> FensterKandidaten { get; private set; } = [];
-
-    /// <summary>A 1.54.0 (H-05): eine Scheibe, die nachts leuchten kann (<see cref="FensterKandidaten"/>).</summary>
-    internal readonly record struct FensterKandidat(int Reihe, Vector3 WertOrt, Vector3 Mitte, int Von, int Bis);
-
-    /// <summary>Wert einer Scheibe fuer die Wahl der leuchtenden (aus dem Ort ihrer ersten Ecke).</summary>
-    private static int FensterWert(Vector3 p) =>
-        (((int)MathF.Round(p.X * 97) * 73856093) ^ ((int)MathF.Round(p.Y * 97) * 19349663) ^ ((int)MathF.Round(p.Z * 97) * 83492791)) & 0x7fffffff;
-
-    /// <summary>
-    /// A 1.54.0 (Weisung H-05, Weg a3): Licht der Fenster nach dem Bau setzen: dieselbe Wahl wie <see cref="FensterBild"/> (je Haus
-    /// <see cref="LeuchtJeHaus"/> Scheiben nach dem Wert ihrer Lage in der Welt, <paramref name="versatz"/> = Verschiebung des Netzes
-    /// gegen die Welt), die Marke kommt auf das Rot ihrer Ecken. Danach sind keine Kandidaten mehr gemerkt.
-    /// </summary>
-    internal void FensterLichtSetzen(Vector3 versatz)
-    {
-        var an = FensterKandidaten.OrderBy(k => FensterWert(k.WertOrt + versatz)).Take(LeuchtJeHaus).OrderBy(k => k.Reihe).ToList();
-        var mitten = new List<Vector3>();
-        foreach (var k in an)
-        {
-            for (var e = k.Von; e < k.Bis; e++)
-            {
-                _ecken[(e * Zahlen) + 6] += Nachtlicht.Marke;
-            }
-            mitten.Add(k.Mitte + versatz);
-        }
-        LeuchtFenster = mitten;
-        FensterKandidaten = [];
-    }
-
-    /// <summary>
     /// Fensterbild auf allen Glas- und Lichtflaechen dieses Netzes (senkrecht): je Scheibe (zusammenhaengende Dreiecke gleicher
     /// Richtung) eigene Ecken mit u (0,02 bis 0,98, +4 wenn sie nachts leuchtet) im Rot und v im Blau, Marke
     /// <see cref="Texturen.Fenster"/>. Die Dreiecke bleiben, nur die Ecken der Scheiben werden eigene; die schmalen Kanten der Lichtkaesten bekommen die Rahmenfarbe.
     /// </summary>
-    public void FensterBild(int eckenBis = int.MaxValue) => FensterBild(eckenBis, lichtSpaeter: false, Vector3.Zero);
-
-    /// <summary>
-    /// A 1.54.0 (H-05): wie oben; mit <paramref name="lichtSpaeter"/> leuchtet keine Scheibe, die Kandidaten bleiben gemerkt
-    /// (<see cref="FensterLichtSetzen"/>). <paramref name="versatz"/>: das Netz liegt um -versatz verschoben (Hauskoordinaten); die Wahl
-    /// nimmt die Lage in der Welt.
-    /// </summary>
-    internal void FensterBild(int eckenBis, bool lichtSpaeter, Vector3 versatz)
+    public void FensterBild(int eckenBis = int.MaxValue)
     {
         var n = _indizes.Count / 3;
         Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
@@ -175,15 +133,15 @@ public sealed partial class Netz
         var sichtbar = scheiben.Where(s => Unten(s) >= UnterkanteAb).ToList();
         var aeusserste = sichtbar.GroupBy(Seite).ToDictionary(g => g.Key, g => g.Max(Aussen));
         var kandidaten = sichtbar.Where(s => Aussen(s) > aeusserste[Seite(s)] - 0.05f).ToList();
-        int Wert(IGrouping<int, int> s) => FensterWert(P(_indizes[s.First() * 3]) + versatz);
-        var leuchten = lichtSpaeter ? [] : kandidaten.OrderBy(Wert).Take(LeuchtJeHaus).Select(s => s.Key).ToHashSet();
-        var istKandidat = kandidaten.Select(s => s.Key).ToHashSet();
-        var gemerkt = new List<FensterKandidat>();
-        var mitten = new List<Vector3>();
-        for (var reihe = 0; reihe < scheiben.Count; reihe++)
+        int Wert(IGrouping<int, int> s)
         {
-            var sch = scheiben[reihe];
-            var erste = AnzahlEcken;
+            var p = P(_indizes[s.First() * 3]);
+            return (((int)MathF.Round(p.X * 97) * 73856093) ^ ((int)MathF.Round(p.Y * 97) * 19349663) ^ ((int)MathF.Round(p.Z * 97) * 83492791)) & 0x7fffffff;
+        }
+        var leuchten = kandidaten.OrderBy(Wert).Take(LeuchtJeHaus).Select(s => s.Key).ToHashSet();
+        var mitten = new List<Vector3>();
+        foreach (var sch in scheiben)
+        {
             var nr = Richtung(sch);
             var h = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, nr));
             float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
@@ -212,7 +170,7 @@ public sealed partial class Netz
             }) ? TuerkisZusatz : 0f;
             if (an)
             {
-                mitten.Add((summe / k) + versatz);
+                mitten.Add(summe / k);
             }
             foreach (var t in sch)
             {
@@ -224,14 +182,8 @@ public sealed partial class Netz
                     var u = (Vector3.Dot(p, h) - u0) / bw;
                     var v = (p.Y - v0) / bh;
                     _indizes[(t * 3) + j] = (uint)AnzahlEcken;
-                    // A 1.54.0 (H-05): die Marke kommt zuletzt dazu (gleiche Zahl wie nach FensterLichtSetzen)
-                    var rot = 0.02f + (0.96f * u);
-                    _ecken.AddRange([p.X, p.Y, p.Z, nn.X, nn.Y, nn.Z, an ? rot + Nachtlicht.Marke : rot, 0.5f + Texturen.Marke(Texturen.Fenster), v + tk]);
+                    _ecken.AddRange([p.X, p.Y, p.Z, nn.X, nn.Y, nn.Z, (an ? Nachtlicht.Marke : 0f) + 0.02f + (0.96f * u), 0.5f + Texturen.Marke(Texturen.Fenster), v + tk]);
                 }
-            }
-            if (lichtSpaeter && istKandidat.Contains(sch.Key))
-            {
-                gemerkt.Add(new FensterKandidat(reihe, P(_indizes[sch.First() * 3]), summe / k, erste, AnzahlEcken));
             }
         }
         // Kanten der Lichtkaesten (oben, unten, schmale Seiten): Rahmenfarbe ohne Leuchten, keine gelbe Flaeche bleibt; seit P12-625
@@ -283,6 +235,5 @@ public sealed partial class Netz
         }
         FensterScheiben = scheiben.Count;
         LeuchtFenster = mitten;
-        FensterKandidaten = gemerkt;
     }
 }

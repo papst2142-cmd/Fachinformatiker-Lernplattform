@@ -144,7 +144,7 @@ public sealed partial class StadtSzene
     {
         using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         // A 1.54.0 (H-05 Schritt 2): ohne Hausnummer; das Netz steht in Hauskoordinaten, das Licht kommt nach dem Vorrat
-        Text(h, "HausVorrat 2");
+        Text(h, "HausVorrat 3");
         Netz.Zahl(h, fern ? 1 : 0);
         Netz.Zahl(h, (int)Jahreszeit);
         var (wand, ziegel) = textur;

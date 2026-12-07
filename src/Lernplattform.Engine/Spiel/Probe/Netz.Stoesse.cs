@@ -205,7 +205,6 @@ public sealed partial class Netz
                 {
                     _ecken.Add(_ecken[(quelle * Zahlen) + z] + (z < 3 ? verschoben[z] : 0f));
                 }
-                Kopie(AnzahlEcken - 1, quelle);
             }
             // Umlauf wie das hintere Dreieck (Normale n)
             var gleich = Vector3.Dot(Vector3.Cross(b - a, (b + sb) - a), n) > 0f;
