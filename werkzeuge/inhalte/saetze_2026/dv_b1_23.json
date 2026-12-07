@@ -1,0 +1,1159 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b1_23",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Fernwärme Glutbach GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Fernwärme Glutbach GmbH versorgt rund 9 000 Wohnungen und mehrere Schulen über ein Fernwärmenetz. Das Heizwerk speist heißes Wasser ein; in 120 Gebäuden geben Übergabestationen die Wärme an die Hausanlage ab.",
+    "Jede Übergabestation hat eine Steuerung mit LTE-Router. Sie meldet Temperaturen und Störungen über einen VPN-Tunnel an die Leitstelle im Heizwerk und erhält von dort Sollwerte. Die Leitstelle ist rund um die Uhr besetzt.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Abteilung Leittechnik der Fernwärme Glutbach GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Übergabestationen nicht erreichbar",
+    "2. Verfügbarkeit der Pumpen",
+    "3. Informationssicherheit",
+    "4. Netz der Fernwirktechnik"
+   ],
+   "themen": [
+    "VPN der Stationen",
+    "Verfügbarkeit Pumpen",
+    "Informationssicherheit",
+    "Fernwirknetz"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Protokoll des VPN-Gateways der Leitstelle am 2. März (Auszug)",
+     "spalten": [
+      "Zeit",
+      "Gegenstelle",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "00:00:14",
+       "UES-017",
+       "IKE_AUTH fehlgeschlagen: Zertifikat der Gegenstelle abgelaufen (gültig bis 01.03. 23:59)"
+      ],
+      [
+       "00:00:15",
+       "UES-052",
+       "IKE_AUTH fehlgeschlagen: Zertifikat der Gegenstelle abgelaufen (gültig bis 01.03. 23:59)"
+      ],
+      [
+       "00:00:21",
+       "UES-088",
+       "Tunnel aufgebaut (Zertifikat gültig bis 14.09.)"
+      ],
+      [
+       "00:00:30",
+       "UES-017",
+       "IKE_AUTH fehlgeschlagen: Zertifikat der Gegenstelle abgelaufen (gültig bis 01.03. 23:59)"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Excerpt from the security guideline of the district heating association",
+     "zeilen": [
+      "Operators shall keep an up-to-date inventory of all remote stations and their software versions.",
+      "Changes to control software must be tested in a separate environment before they are installed in the network.",
+      "Security incidents have to be reported to the authority within 24 hours."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Risikobewertung der Leitstelle (Eintritt und Schaden je von 1 = gering bis 4 = sehr hoch)",
+     "spalten": [
+      "Gefährdung",
+      "Eintritt",
+      "Schaden"
+     ],
+     "zeilen": [
+      [
+       "Schadsoftware verschlüsselt die Server der Leitstelle",
+       "3",
+       "4"
+      ],
+      [
+       "LTE-Verbindung einer Übergabestation fällt aus",
+       "4",
+       "1"
+      ],
+      [
+       "Notebook der Rufbereitschaft wird gestohlen",
+       "2",
+       "3"
+      ],
+      [
+       "Brand im Serverraum",
+       "1",
+       "4"
+      ],
+      [
+       "Mitarbeiter öffnet Anhang einer gefälschten E-Mail",
+       "4",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Übergabestationen nicht erreichbar",
+     "punkte": 26,
+     "einleitung": [
+      "Seit Mitternacht zeigt die Leitstelle für 46 Übergabestationen keine Werte mehr an; die übrigen melden normal. Die Hausanlagen laufen mit den letzten Sollwerten weiter (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1 die Ursache."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der LTE-Empfang der Stationen ist gestört.",
+         "Die Zertifikate der betroffenen Stationen sind abgelaufen.",
+         "Das Zertifikat des VPN-Gateways ist abgelaufen.",
+         "Die Stationen haben eine falsche IP-Adresse."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Die Stationen erreichen das VPN-Gateway, die Anmeldung (IKE_AUTH) scheitert aber, weil ihre Zertifikate am 01.03. um 23:59 abgelaufen sind. UES-088 mit gültigem Zertifikat baut den Tunnel auf; das Gateway selbst ist in Ordnung."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Aufgaben der Zertifikate beim Aufbau des VPN-Tunnels."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Authentifizierung: Station und Gateway weisen mit ihrem Zertifikat (von der eigenen Zertifizierungsstelle signiert) nach, wer sie sind; fremde Geräte kommen nicht in den Tunnel.",
+        "Schlüsselaustausch: Mit den Schlüsseln aus den Zertifikaten wird der Austausch der Sitzungsschlüssel abgesichert, sodass niemand dazwischen mitlesen oder sich einschleusen kann."
+       ],
+       "hinweise": [
+        {
+         "text": "Authentifizierung der Gegenstelle",
+         "punkte": 2
+        },
+        {
+         "text": "Bezug auf Signatur der Zertifizierungsstelle",
+         "punkte": 1
+        },
+        {
+         "text": "Absicherung des Schlüsselaustauschs",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, in welchem Feld eines X.509-Zertifikats die Angabe steht. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Angabe",
+         "Feld im Zertifikat"
+        ],
+        "zeilen": [
+         [
+          "öffentlicher Schlüssel der Station",
+          "Public Key (Schlüssel des Inhabers)"
+         ],
+         [
+          "Ende der Gültigkeit",
+          {
+           "loesung": [
+            "Gültig bis",
+            "gültig bis",
+            "Not After",
+            "notAfter",
+            "Gültigkeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Name der Station UES-017",
+          {
+           "loesung": [
+            "Inhaber",
+            "Antragsteller",
+            "Subject",
+            "Betreff"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zertifizierungsstelle der Fernwärme Glutbach",
+          {
+           "loesung": [
+            "Aussteller",
+            "Issuer"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Prüfwert der Zertifizierungsstelle über alle Angaben",
+          {
+           "loesung": [
+            "Signatur",
+            "Signature",
+            "digitale Signatur"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "eindeutige Nummer des Zertifikats",
+          {
+           "loesung": [
+            "Seriennummer",
+            "Serial Number",
+            "Serial"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Gültig bis (Not After)",
+        "Inhaber (Subject)",
+        "Aussteller (Issuer)",
+        "Signatur",
+        "Seriennummer"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, damit Zertifikate der Stationen nicht wieder unbemerkt ablaufen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Ablaufdaten aller Zertifikate überwachen",
+        "Warnung einige Wochen vor Ablauf",
+        "Zertifikate automatisch erneuern lassen",
+        "Ablaufdaten über das Jahr verteilen statt alle am selben Tag",
+        "Verzeichnis aller Stationen mit Zertifikatsdaten führen"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Jede Station sendet jede Minute eine Meldung mit 2 KB. Berechnen Sie die Datenmenge je Station für einen Monat mit 30 Tagen in MB (1 MB = 1 000 KB)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "MB",
+        "ergebnis": 86.4,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Meldungen: 60 · 24 · 30 = 43 200",
+        "43 200 · 2 KB = 86 400 KB = 86,4 MB"
+       ],
+       "hinweise": [
+        {
+         "text": "Zahl der Meldungen im Monat",
+         "punkte": 1
+        },
+        {
+         "text": "Umrechnung in MB",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Ein Kollege schlägt vor, statt des VPN an jedem LTE-Router eine Portweiterleitung zur Steuerung einzurichten. Begründen Sie, warum das abgelehnt wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Steuerung wäre dann direkt aus dem Internet erreichbar; jeder könnte Anmeldeversuche und Angriffe starten. Das Fernwirkprotokoll ist nicht verschlüsselt, Werte und Schaltbefehle könnten mitgelesen oder gefälscht werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Steuerung aus dem Internet erreichbar",
+         "punkte": 1
+        },
+        {
+         "text": "Angriffe möglich",
+         "punkte": 1
+        },
+        {
+         "text": "keine Verschlüsselung/Fälschung möglich",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, wie Sie nach dem Einspielen eines neuen Zertifikats prüfen, ob eine Station wieder richtig arbeitet."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Im Protokoll des VPN-Gateways prüfen, dass der Tunnel zur Station aufgebaut ist; in der Leitstelle prüfen, dass wieder aktuelle Werte (Temperaturen, Zeitstempel) ankommen und ein Sollwert an die Station übertragen wird."
+       ],
+       "hinweise": [
+        {
+         "text": "Tunnel im Protokoll geprüft",
+         "punkte": 1
+        },
+        {
+         "text": "aktuelle Werte in der Leitstelle",
+         "punkte": 1
+        },
+        {
+         "text": "Sollwert in Gegenrichtung geprüft",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Verfügbarkeit der Pumpen",
+     "punkte": 24,
+     "einleitung": [
+      "Im Heizwerk drücken vier gleiche Netzpumpen das Wasser durch das Netz. Rechnen Sie ein Jahr mit 365 Tagen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Die vier Pumpen liefen im letzten Jahr ohne Pause und fielen zusammen dreimal aus. Berechnen Sie die mittlere Betriebszeit bis zum Ausfall (MTTF) in Stunden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 11680,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "4 · 8 760 h = 35 040 h",
+        "35 040 h / 3 = 11 680 h"
+       ],
+       "hinweise": [
+        {
+         "text": "gesamte Betriebszeit",
+         "punkte": 1
+        },
+        {
+         "text": "durch Zahl der Ausfälle geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Eine Reparatur dauert im Mittel 20 Stunden. Berechnen Sie die Verfügbarkeit einer Pumpe in Prozent, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 99.83,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 99.8
+       },
+       "ersatzwert": {
+        "bezug": "2a",
+        "text": "Falls Sie Aufgabe 2a nicht lösen konnten, rechnen Sie mit einer MTTF von 10 000 h."
+       },
+       "loesung": [
+        "11 680 h / (11 680 h + 20 h) = 0,99829 → 99,83 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Formel MTTF / (MTTF + MTTR)",
+         "punkte": 1
+        },
+        {
+         "text": "Werte eingesetzt und gerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie mit dem gerundeten Ergebnis aus 2b die mittlere Ausfallzeit einer Pumpe im Jahr in Stunden, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 14.89,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 17.52
+       },
+       "ersatzwert": {
+        "bezug": "2b",
+        "text": "Falls Sie Aufgabe 2b nicht lösen konnten, rechnen Sie mit einer Verfügbarkeit von 99,80 %."
+       },
+       "loesung": [
+        "8 760 h · (100 % − 99,83 %) = 8 760 h · 0,0017 = 14,89 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Ausfallanteil gebildet",
+         "punkte": 1
+        },
+        {
+         "text": "mit Jahresstunden multipliziert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Für den Betrieb reichen drei der vier Pumpen. Erläutern Sie diese Art der Redundanz (n+1)."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "n Pumpen werden für die volle Leistung gebraucht, eine weitere steht bereit. Fällt eine beliebige Pumpe aus, übernimmt die zusätzliche; die Versorgung läuft ohne Einschränkung weiter. Erst bei zwei gleichzeitigen Ausfällen fehlt Leistung."
+       ],
+       "hinweise": [
+        {
+         "text": "n für die Leistung nötig, eine zusätzlich",
+         "punkte": 1
+        },
+        {
+         "text": "Ausfall einer Pumpe ohne Einschränkung",
+         "punkte": 1
+        },
+        {
+         "text": "Grenze: zwei gleichzeitige Ausfälle",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, ob die Zeit bei der Berechnung der Verfügbarkeit als ungeplante Ausfallzeit zählt (ja oder nein). Laut Vertrag zählen angekündigte Wartungen nicht. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Ereignis",
+         "ungeplante Ausfallzeit"
+        ],
+        "zeilen": [
+         [
+          "Lager einer Pumpe defekt, Tausch dauert 9 Stunden",
+          "ja"
+         ],
+         [
+          "angekündigte Wartung im Juli, 6 Stunden",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Motorschutzschalter löst aus, Pumpe steht 2 Stunden",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Update der Pumpensteuerung im vereinbarten Wartungsfenster",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Pumpe läuft nach Stromausfall nicht von selbst wieder an, 1 Stunde",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Wartung angekündigt: nein",
+        "Motorschutz: ja",
+        "Update im Wartungsfenster: nein",
+        "Stromausfall ohne Wiederanlauf: ja"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Wartungen an den Pumpen im Sommer geplant werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Im Sommer wird nur Warmwasser gebraucht, der Wärmebedarf ist klein. Fällt während der Wartung eine weitere Pumpe aus, reichen die übrigen noch; im Winter wären die Folgen für die Wohnungen viel größer."
+       ],
+       "hinweise": [
+        {
+         "text": "geringer Wärmebedarf im Sommer",
+         "punkte": 1
+        },
+        {
+         "text": "Reserve bleibt auch bei weiterem Ausfall",
+         "punkte": 1
+        },
+        {
+         "text": "im Winter größere Folgen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Messwerte, an denen ein bevorstehender Ausfall einer Pumpe früh erkannt werden kann."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Schwingungen am Lager",
+        "Temperatur von Lager oder Motor",
+        "Stromaufnahme des Motors",
+        "Förderdruck/Durchfluss bei gleicher Drehzahl",
+        "Geräusche"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Informationssicherheit",
+     "punkte": 25,
+     "einleitung": [
+      "Der Branchenverband hat Vorgaben zur Sicherheit veröffentlicht (Anlage 2). Die Leitstelle bewertet ihre Risiken als Produkt aus Eintritt und Schaden (Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 2 die zwei Aussagen, die der Vorgabe entsprechen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Sicherheitsvorfälle werden der Behörde innerhalb von 24 Stunden gemeldet.",
+         "Neue Steuerungssoftware wird direkt im Netz getestet.",
+         "Änderungen an der Steuerungssoftware werden vorher in einer getrennten Umgebung getestet.",
+         "Das Verzeichnis der Stationen wird einmal im Jahr erstellt.",
+         "Software-Versionen der Stationen müssen nicht erfasst werden."
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Richtig: Meldung innerhalb von 24 Stunden (within 24 hours) und Test in einer getrennten Umgebung (separate environment).",
+        "Falsch: Test direkt im Netz; das Verzeichnis muss aktuell sein (up-to-date) und die Software-Versionen enthalten."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 2, welchen Nutzen das geforderte Verzeichnis der Stationen bei einer neuen Sicherheitslücke hat."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Wird eine Lücke in einer bestimmten Software-Version bekannt, zeigt das Verzeichnis sofort, welche Stationen diese Version haben. Nur diese müssen aktualisiert oder geschützt werden; keine Station wird vergessen."
+       ],
+       "hinweise": [
+        {
+         "text": "Verzeichnis mit Software-Versionen",
+         "punkte": 1
+        },
+        {
+         "text": "betroffene Stationen schnell gefunden",
+         "punkte": 1
+        },
+        {
+         "text": "gezielt aktualisieren, keine vergessen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 3 den Risikowert (Eintritt · Schaden). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Gefährdung",
+         "Risikowert"
+        ],
+        "zeilen": [
+         [
+          "Schadsoftware verschlüsselt die Server der Leitstelle",
+          "12"
+         ],
+         [
+          "LTE-Verbindung einer Übergabestation fällt aus",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Notebook der Rufbereitschaft wird gestohlen",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Brand im Serverraum",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Mitarbeiter öffnet Anhang einer gefälschten E-Mail",
+          {
+           "loesung": [
+            "12"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "LTE: 4 · 1 = 4",
+        "Notebook: 2 · 3 = 6",
+        "Brand: 1 · 4 = 4",
+        "gefälschte E-Mail: 4 · 3 = 12"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, ob die Maßnahme technisch oder organisatorisch ist. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Maßnahme",
+         "Art"
+        ],
+        "zeilen": [
+         [
+          "Firewall zwischen Büronetz und Leitstelle",
+          "technisch"
+         ],
+         [
+          "Vier-Augen-Prinzip bei Schaltbefehlen ins Netz",
+          {
+           "loesung": [
+            "organisatorisch"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "verschlüsselte Festplatte im Notebook der Rufbereitschaft",
+          {
+           "loesung": [
+            "technisch"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Liste der Personen mit Zutritt zum Serverraum",
+          {
+           "loesung": [
+            "organisatorisch"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Schulung der Mitarbeitenden zu gefälschten E-Mails",
+          {
+           "loesung": [
+            "organisatorisch",
+            "personell"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Vier-Augen-Prinzip: organisatorisch",
+        "Festplattenverschlüsselung: technisch",
+        "Zutrittsliste: organisatorisch",
+        "Schulung: organisatorisch (auch personell)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Inhalte eines Notfallplans für den Fall, dass Schadsoftware die Server der Leitstelle verschlüsselt."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Sofortmaßnahmen: betroffene Server vom Netz trennen, Verbindungen zu den Stationen kontrolliert halten, Hausanlagen laufen mit den letzten Sollwerten weiter; wer zu informieren ist (Leitung, Behörde innerhalb 24 h).",
+        "Wiederanlauf: Reihenfolge und Weg der Wiederherstellung aus der getrennten Sicherung, Ersatzbetrieb (z. B. Vor-Ort-Kontrolle der Stationen) bis die Leitstelle wieder läuft."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Inhalt genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Inhalt erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Inhalt genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Inhalt erläutert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die eine Meldung über einen Sicherheitsvorfall an die Behörde enthalten sollte."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zeitpunkt der Entdeckung",
+        "betroffene Systeme",
+        "Art des Vorfalls",
+        "Auswirkung auf die Versorgung",
+        "getroffene Maßnahmen",
+        "Ansprechpartner"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie mit Anlage 3, warum die Leitstelle die Gefährdung durch gefälschte E-Mails vor dem Brand im Serverraum behandelt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Der Risikowert der gefälschten E-Mails ist mit 12 dreimal so hoch wie der des Brandes mit 4. Der Brand hat zwar einen sehr hohen Schaden, tritt aber selten ein; gefälschte E-Mails kommen sehr oft vor."
+       ],
+       "hinweise": [
+        {
+         "text": "Risikowerte verglichen (12 und 4)",
+         "punkte": 1
+        },
+        {
+         "text": "Brand selten trotz hohem Schaden",
+         "punkte": 1
+        },
+        {
+         "text": "E-Mails sehr häufig",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Netz der Fernwirktechnik",
+     "punkte": 25,
+     "einleitung": [
+      "Die Stationen sprechen mit der Leitstelle über das Fernwirkprotokoll IEC 60870-5-104 (TCP-Port 2404). Jede Station erhält im VPN ein eigenes Netz aus dem Bereich 10.60.0.0/16."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Regeln der Firewall zwischen VPN und Leitstelle. Erlaubt sein soll nur das Fernwirkprotokoll von den Stationen zum Fernwirkserver 10.50.1.20 und der Zeitabgleich der Stationen am Zeitserver 10.50.1.5. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Quelle",
+         "Ziel",
+         "Protokoll/Port",
+         "Aktion"
+        ],
+        "zeilen": [
+         [
+          "10.60.0.0/16",
+          "10.50.1.20",
+          "TCP 2404",
+          "erlauben"
+         ],
+         [
+          "10.60.0.0/16",
+          {
+           "loesung": [
+            "10.50.1.5"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "UDP 123",
+            "123"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "erlauben"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          {
+           "loesung": [
+            "10.50.0.0/16",
+            "Leitstelle"
+           ],
+           "punkte": 1
+          },
+          "10.60.0.0/16",
+          "TCP 2404",
+          {
+           "loesung": [
+            "sperren",
+            "verweigern"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "10.60.0.0/16",
+          "10.50.1.20",
+          "TCP 22",
+          {
+           "loesung": [
+            "sperren",
+            "verweigern"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "beliebig",
+          "beliebig",
+          "beliebig",
+          {
+           "loesung": [
+            "sperren",
+            "verweigern"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Zeitabgleich: 10.60.0.0/16 → 10.50.1.5, UDP 123, erlauben",
+        "Verbindungen von der Leitstelle zu den Stationen werden nicht neu aufgebaut (die Stationen bauen auf): sperren",
+        "SSH von den Stationen: sperren",
+        "letzte Regel: alles Übrige sperren"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Der Bereich 10.60.0.0/16 wird in gleich große Netze mit der Maske /28 geteilt. Ermitteln Sie die Zahl dieser Netze und die Zahl der nutzbaren Adressen je Netz."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Zahl der Netze",
+          "art": "zahl",
+          "loesung": [
+           "4096"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "nutzbare Adressen je Netz",
+          "art": "zahl",
+          "loesung": [
+           "14"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "28 − 16 = 12 Bit für Netze: 2^12 = 4 096 Netze",
+        "32 − 28 = 4 Bit für Adressen: 2^4 − 2 = 14 nutzbare Adressen"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Die Netze werden der Reihe nach vergeben; die Station Nummer 0 erhält 10.60.0.0/28. Ermitteln Sie Netzadresse und Broadcast-Adresse der Station Nummer 37."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netzadresse",
+          "art": "ip",
+          "loesung": [
+           "10.60.2.80"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Broadcast-Adresse",
+          "art": "ip",
+          "loesung": [
+           "10.60.2.95"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "37 · 16 = 592 = 2 · 256 + 80 → 10.60.2.80",
+        "Broadcast: 80 + 15 = 95 → 10.60.2.95"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Stationen die Verbindung zur Leitstelle selbst aufbauen und nicht die Leitstelle zu den Stationen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die LTE-Router erhalten vom Mobilfunkanbieter meist keine feste, von außen erreichbare Adresse (Adressumsetzung beim Anbieter). Eine Verbindung von außen kommt darum nicht an. Baut die Station selbst auf, besteht die Verbindung, und die Leitstelle kann über sie Sollwerte senden."
+       ],
+       "hinweise": [
+        {
+         "text": "keine von außen erreichbare Adresse bei LTE",
+         "punkte": 1
+        },
+        {
+         "text": "Verbindung von außen kommt nicht an",
+         "punkte": 1
+        },
+        {
+         "text": "Leitstelle nutzt die aufgebaute Verbindung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Fernwirkprotokoll nur innerhalb des VPN-Tunnels übertragen wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Protokoll selbst verschlüsselt und authentifiziert nicht. Ohne Tunnel könnten Messwerte mitgelesen und Schaltbefehle gefälscht werden; der Tunnel schützt Vertraulichkeit und Integrität und lässt nur angemeldete Stationen zu."
+       ],
+       "hinweise": [
+        {
+         "text": "Protokoll ohne Verschlüsselung/Authentifizierung",
+         "punkte": 1
+        },
+        {
+         "text": "Gefahr: Mitlesen und Fälschen",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz durch den Tunnel",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die eine Übergabestation an die Leitstelle meldet."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Vorlauftemperatur",
+        "Rücklauftemperatur",
+        "Durchfluss",
+        "Wärmemenge (Zählerstand)",
+        "Stellung des Regelventils",
+        "Störmeldungen"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
