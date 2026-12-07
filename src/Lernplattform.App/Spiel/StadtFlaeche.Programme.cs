@@ -24,6 +24,14 @@ public sealed partial class StadtFlaeche
     /// <summary>Messung und Tests: so viele Programmsaetze (je Jahreszeit einer) gibt es gerade.</summary>
     public int ProgrammSaetze => _programmeJz.Count(s => s.Haupt != 0);
 
+    /// <summary>
+    /// Problembericht (Weisung P12-697 Punkt 4): Zeile mit der Shader-Variante, mit der zuletzt gezeichnet wurde (Jahreszeit fest im
+    /// Programm, Zahl der uebersetzten Saetze, mit oder ohne Texturteile); die Grafikstufe nennt die Zeile "Einstellungen".
+    /// </summary>
+    public static string ShaderZeile { get; private set; } = "Shader-Variante: noch keine (3D noch nicht gezeichnet)";
+
+    private static readonly string[] JahreszeitNamen = ["Frühling", "Sommer", "Herbst", "Winter"];
+
     /// <summary>Nummer der Jahreszeit im Shader (0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter); innen und ohne Szene Sommer.</summary>
     internal static int Jahreszeitnummer(bool draussen, StadtSzene? szene) =>
         !draussen || szene is null || JahreszeitenAusFuerFotos ? 1 : szene.Jahreszeit switch
@@ -77,6 +85,9 @@ public sealed partial class StadtFlaeche
             _instanzTanneOrte = [.. new[] { "uTanneAn", "uTanneSaat", "uTanneB", "uTanneH", "uTanneFuss", "uLaubH" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
         }
         gl.UseProgram(_programm);
+        ShaderZeile = "Shader-Variante: Jahreszeit " + JahreszeitNamen[jz] + " fest im Programm (je Jahreszeit ein Satz, "
+            + ProgrammSaetze.ToString(System.Globalization.CultureInfo.InvariantCulture) + " von 4 übersetzt), "
+            + (ShaderOhneTex ? "ohne Texturteile (kein Grafikchip)" : "mit Texturteilen");
     }
 
     private static readonly string[] LichtNamen = ["uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ"];
