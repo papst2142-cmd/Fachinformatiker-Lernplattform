@@ -20,6 +20,11 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Welle Grafik G4b (Weisung P12-636 3a): Vulkan-Probe des Werkzeugs im eigenen Prozess ohne Fenster (wie die Lernplattform)
+        if (Environment.GetEnvironmentVariable(Lernplattform.Spiel.VulkanMessung.Schalter) is { Length: > 0 } vulkanDatei)
+        {
+            return Lernplattform.Spiel.VulkanMessung.KindLauf(vulkanDatei);
+        }
         var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1"
             && Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_TEIL") == "stadtbau";
         // S 0.25.1 (Sammelliste 249/250): Datenordner anlegen, damit das Velopack-Protokoll in update.log ankommt
