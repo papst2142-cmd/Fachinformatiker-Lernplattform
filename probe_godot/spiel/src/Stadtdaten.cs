@@ -181,6 +181,38 @@ public sealed class Stadtdaten
         return (Frei[i / 8] & (1 << (i % 8))) != 0;
     }
 
+    /// <summary>Naechste Stelle, an der die Figur stehen darf (Mitte einer freien Zelle), Suche in Ringen.</summary>
+    public (float X, float Z) NaechsteFrei(float x, float z)
+    {
+        for (var r = 0; r < 200; r++)
+        {
+            (float X, float Z)? best = null;
+            var bestD = float.MaxValue;
+            for (var dz = -r; dz <= r; dz++)
+            {
+                for (var dx = -r; dx <= r; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != r)
+                    {
+                        continue;
+                    }
+                    var px = (float)((((int)(x / Schritt)) + dx + 0.5) * Schritt);
+                    var pz = (float)((((int)(z / Schritt)) + dz + 0.5) * Schritt);
+                    var d = ((px - x) * (px - x)) + ((pz - z) * (pz - z));
+                    if (KannStehen(px, pz) && d < bestD)
+                    {
+                        (best, bestD) = ((px, pz), d);
+                    }
+                }
+            }
+            if (best is { } b)
+            {
+                return b;
+            }
+        }
+        return (x, z);
+    }
+
     /// <summary>Bodenhoehe (Gelaende) an der Zelle.</summary>
     public float BodenAn(float x, float z)
     {

@@ -32,6 +32,10 @@ public sealed class Grafik
     public bool Nebel;
     public bool Gruen = true;
 
+    /// <summary>Teilprobe (GP-10, nur in der Kostenmessung, nie gespeichert): 0 alles, 1 nur Boden, 2 Boden + Stadtteile,
+    /// 3 Boden + Stadtteile + Haeuser (ohne Instancing).</summary>
+    public int Teil;
+
     /// <summary>Was der laufende Renderer kann (Godot-Doku "Overview of renderers" 4.5/4.6, ehrlich, ohne Forward+).</summary>
     public static bool KannBildschirmKanten => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
 

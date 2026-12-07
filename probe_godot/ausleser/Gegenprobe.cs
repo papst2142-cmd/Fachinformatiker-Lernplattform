@@ -75,8 +75,13 @@ internal static class Gegenprobe
             {
                 continue;
             }
-            d += (long)st.Lagen.Length * st.DreieckeNah;
-            a++;
+            // GP-10: Godot-Probe waehlt je Bild die Stuecke im Bild selbst aus (wie die Engine), ein Aufruf je Satz
+            var zahl = st.ImBild(kegel, null);
+            if (zahl > 0)
+            {
+                d += (long)zahl * st.DreieckeNah;
+                a++;
+            }
         }
         return (d, a);
     }

@@ -240,6 +240,11 @@ public partial class Haupt
         ("Texturfilter anisotrop 16x", g => g.Filter = 4),
         ("Aufloesung 75 % bilinear", g => g.Aufloesung = 75),
         ("Aufloesung 75 % FSR 1", g => { g.Aufloesung = 75; g.Fsr = true; }),
+        // GP-10 Teilprobe: gleiche Netze wie das Spiel in V1 (Shader des Spiels), Stueck fuer Stueck dazu
+        ("Teil V1: nur Boden", g => { g.Variante = 1; g.Teil = 1; }),
+        ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; }),
+        ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; }),
+        ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
@@ -249,6 +254,7 @@ public partial class Haupt
         return k;
     }
 
-    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => string.Create(CultureInfo.InvariantCulture,
-        $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms)");
+    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => e.GpuMitte <= 0
+        ? string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: {Messung.Gpu(e)}, 3D Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}")
+        : string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms), 3D Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}");
 }

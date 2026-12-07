@@ -41,7 +41,9 @@ public static class Programm
         var lernen = Lernplattform.Core.Inhalte.Lerninhalte.Laden(Path.Combine(wurzel, "inhalte"));
         SpielThemen.Standard ??= new SpielThemen(lernen);
         var breit = GrundrisseBreit.Lesen(Lesen(GrundrisseBreit.Datei));
-        var fassung = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(AktiveFassung.Laden(Lesen), breit));
+        // GP-10: mit "karte=<datei.fistadt>" eine andere Karte (Testkarte des Start-Tests) statt Stadt 1
+        var kartePfad = a.FirstOrDefault(x => x.StartsWith("karte=", StringComparison.Ordinal))?["karte=".Length..];
+        var fassung = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(kartePfad is null ? AktiveFassung.Laden(Lesen) : StadtFassung.Lesen(File.ReadAllBytes(kartePfad)), breit));
         var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
         var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : Lesen("inhalte/spiel/" + name + ".json"), null);
         var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
@@ -106,6 +108,10 @@ public static class Programm
         foreach (var s in saetze)
         {
             satzNetz.Add(Netz("instanz:" + s.Modell + "@" + s.Ziel, 5, s.Nah));
+        }
+        foreach (var h in szene.Haeuser)
+        {
+            Console.WriteLine(System.FormattableString.Invariant($"HAUS {h.Id} {h.Min.X:0.0},{h.Min.Z:0.0} .. {h.Max.X:0.0},{h.Max.Z:0.0}"));
         }
         Console.WriteLine($"Kacheln {kacheln.Count}, Netze {netze.Count} (Boden {grundlage.Boden.Indizes.Count / 3} Dreiecke, Fernkaesten {grundlage.FernKaesten.Indizes.Count / 3})");
         float startX = 0, startZ = 0;
@@ -264,6 +270,12 @@ public static class Programm
         }
         Console.WriteLine($"FERTIG {datei} {new FileInfo(datei).Length} Byte");
         Gegenprobe.Zeigen(szene, grundlage, mitPakete, ohnePakete, startX, startZ, Path.Combine(ziel, "gegenprobe_engine.txt"));
+        if (kartePfad is null)
+        {
+            // Nico 07.12.: teuerste Stelle (Kaufhaus, Elektromarkt, Moebelhaus); gleiche Suche wie die Probe (naechste freie Zelle)
+            var (kx, kz) = szene.Laufraster.Mitte(szene.Laufraster.NaechsteFreie(15.0, 7.8) ?? (0, 0));
+            Gegenprobe.Zeigen(szene, grundlage, mitPakete, ohnePakete, (float)kx, (float)kz, Path.Combine(ziel, "gegenprobe_engine_kaufhaus.txt"));
+        }
 
         // Pixel-Shader des Spiels (OpenGL ES, Winter) ueber die App, wenn vorhanden (Godot-Probe setzt ihn um)
         ShaderSchreiben(ziel);

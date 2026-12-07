@@ -11,16 +11,23 @@ adb shell am force-stop "$paket" || true
 adb logcat -c
 adb shell am start -n "$paket/com.godot.game.Menue" --ei auto 2 \
   --es spiel_args "--messlauf,--kurz,--renderer-danach,--ende-datei\|--messlauf,--kurz,--bericht-datei,--ende-datei"
-ende=$(( $(date +%s) + 900 ))
+ende=$(( $(date +%s) + 420 ))
+foto=0
 while [ "$(date +%s)" -lt "$ende" ]; do
   if adb logcat -d -s GPWECHSEL:I | grep -q "menue_fertig"; then
     break
+  fi
+  if [ "$foto" = 0 ] && adb shell ps -A | grep -q "godotprobe:spiel"; then
+    sleep 20; adb exec-out screencap -p > "$aus/spiel_20s.png" || true; foto=1
   fi
   sleep 3
 done
 adb logcat -d -v epoch > "$aus/logcat_voll.txt"
 grep -E "GPWECHSEL|GPBERICHT" "$aus/logcat_voll.txt" > "$aus/bericht_probe.txt" || true
 cat "$aus/bericht_probe.txt"
+echo "== Prozesse"; adb shell ps -A -o PID,NAME | grep godotprobe || true
+echo "== Godot-Protokoll (Auszug)"
+grep -E " godot|AndroidRuntime|FATAL|DEBUG  :" "$aus/logcat_voll.txt" | grep -vE "GPWECHSEL" | tail -60 | cut -c1-300
 python3 - "$aus/bericht_probe.txt" <<'P' | tee "$aus/auswertung.txt"
 import sys
 z = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()

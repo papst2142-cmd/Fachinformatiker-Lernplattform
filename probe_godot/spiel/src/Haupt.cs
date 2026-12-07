@@ -54,9 +54,10 @@ public partial class Haupt : Node3D
         OberflaecheBauen();
         Wechsel.Bereit();
         Laden();
+        GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
         if (Arg("--messlauf"))
         {
-            MesslaufStarten(Arg("--kosten"));
+            MesslaufStarten(Arg("--kosten"), Arg("--kaufhaus"));
         }
     }
 
@@ -156,6 +157,7 @@ public partial class Haupt : Node3D
             AddChild(mmi);
             _koerper.Add(mmi);
             _saetzeKnoten.Add((mmi, d.SatzGruen.Count > _saetzeKnoten.Count && d.SatzGruen[_saetzeKnoten.Count]));
+            SatzMerken(mm, mesh);
         }
         // Figur: einfache Kapsel (1,8 m = 0,36 Einheiten), wie die Weisung erlaubt
         var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
@@ -218,6 +220,7 @@ public partial class Haupt : Node3D
         Bewegen((float)delta);
         KameraSetzen();
         KachelnAnwenden(false);
+        InstanzenAuswaehlen();
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
         var cpu = RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu();
@@ -372,8 +375,9 @@ public partial class Haupt : Node3D
         Knopf(reihe, "Tag/Nacht", () => { _minute = _minute >= Nacht ? Tag : Nacht; LichtSetzen(); });
         Knopf(reihe, "Grafik", () => _menue.Visible = !_menue.Visible);
         Knopf(reihe, "Renderer wechseln", RendererWechseln);
-        Knopf(reihe, "Messlauf", () => MesslaufStarten(false));
-        Knopf(reihe, "Kosten messen", () => MesslaufStarten(true));
+        Knopf(reihe, "Messlauf", () => MesslaufStarten(false, false));
+        Knopf(reihe, "Messlauf Kaufhaus", () => MesslaufStarten(false, true));
+        Knopf(reihe, "Kosten messen", () => MesslaufStarten(true, false));
         Knopf(reihe, "Bericht senden", BerichtSenden);
         _status = new Label { Text = "" };
         _status.AddThemeColorOverride("font_color", Colors.Yellow);
@@ -403,6 +407,11 @@ public partial class Haupt : Node3D
     // 1 s Einschwingen, dann 8 Abschnitte je 7,5 s: Tag (4) und Nacht (4), die Kamera dreht sich je Abschnitt um 90 Grad
     // (zwei Abschnitte Neigung 52 wie beim Start, zwei Neigung 35 mit weiterem Blick). Die Lage haengt nur von der Zeit ab.
 
+    /// <summary>Mitte zwischen Kaufhaus (11..12,8 / 9,3..12,5), Elektromarkt (12,1..13,9 / 2,9..5,9) und Moebelhaus
+    /// (17,2..19,2 / 7,3..10,7) in Stadt 1.</summary>
+    private const float KaufhausX = 15.0f, KaufhausZ = 7.8f;
+    private string _messOrt = "Start (vor Zuhause)";
+
     private const double AbschnittMs = 7500, EinschwingenMs = 1000, KostenMs = 5000;
     private bool _kostenlauf;
     private int _bilderSeitWechsel;
@@ -412,7 +421,7 @@ public partial class Haupt : Node3D
     private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) =>
         ((i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})", i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
 
-    private void MesslaufStarten(bool kosten)
+    private void MesslaufStarten(bool kosten, bool kaufhaus)
     {
         if (_d is null || _messlauf)
         {
@@ -431,7 +440,10 @@ public partial class Haupt : Node3D
         _messlauf = true;
         _abschnitt = -1;
         _abschnittAb = _uhr.Elapsed.TotalMilliseconds;
-        _ort = new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
+        // Nico 07.12.: zweiter Messort an der teuersten Stelle (Kaufhaus, Elektromarkt, Moebelhaus dicht beieinander)
+        var (mx, mz) = kaufhaus ? _d.NaechsteFrei(KaufhausX, KaufhausZ) : (_d.StartX, _d.StartZ);
+        _messOrt = kaufhaus ? string.Create(CultureInfo.InvariantCulture, $"Kaufhaus-Ecke (zwischen Kaufhaus, Elektromarkt und Moebelhaus) bei {mx:0.0} / {mz:0.0}") : "Start (vor Zuhause)";
+        _ort = new Vector3(mx, _d.BodenAn(mx, mz), mz);
         _kamZiel = null;
         _abstand = Abstand;
         // wie ein frischer Start im Spiel: geladen genau die Stadtteile im Kreis Nah um den Start
@@ -451,6 +463,7 @@ public partial class Haupt : Node3D
         _restSek = -1;
         _laufStart = DateTime.Now;
         HinweisSetzen(_abschnittAb);
+        GD.Print("GPBERICHT messlauf_start kosten=" + kosten + " kaufhaus=" + kaufhaus + " renderer=" + RenderingServer.GetCurrentRenderingMethod());
     }
 
     private void MesslaufSchritt(double jetzt)
@@ -521,7 +534,7 @@ public partial class Haupt : Node3D
     private void GrafikUebernehmen(Grafik g)
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
-        _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen;
+        _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
         GrafikAnwenden();
     }
 
@@ -642,12 +655,19 @@ public partial class Haupt : Node3D
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Bildflaeche: {g.X:0}x{g.Y:0}, 3D gezeichnet in {g.X * _g.Aufloesung / 100f:0}x{g.Y * _g.Aufloesung / 100f:0} ({_g.Aufloesung} %), Bildschirm {DisplayServer.ScreenGetSize()}, Bildwiederholrate {DisplayServer.ScreenGetRefreshRate():0.#} Hz, VSync {DisplayServer.WindowGetVsyncMode()}\n"));
         s.Append("Einstellungen: ").Append(_g.Zeile()).Append('\n');
         s.Append("Anzeigen waehrend der Messung: ").Append(AnzeigeText()).Append('\n');
+        if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" && _g.Variante == 3 && _g.Schatten > 0)
+        {
+            // gemessen (GP-10): Compatibility zaehlt die Schattenkarte in den 3D-Aufrufen mit und zeichnet die Sonne mit Schatten
+            // als eigenen Durchgang je Netz; Mobile zaehlt die Schattenkarte getrennt
+            s.Append("Hinweis: unter Compatibility enthalten die 3D-Aufrufe mit Schatten auch Schattenkarte und Licht-Durchgang der Sonne (Mobile zaehlt die Schattenkarte getrennt)\n");
+        }
         s.Append(Grafik.KoennenText()).Append('\n');
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Start bis erstes Stadtbild: {_ersteBildMs:0} ms (ab Start der Engine)\n"));
         s.Append(_ladeZeilen).Append('\n');
         if (!_kostenlauf && _ergebnisse.Count > 0)
         {
-            s.Append("Messlauf: feste Kamerarunde 60 s um den Startpunkt (Abstand 8, Sichtfeld 40 Grad), 1 s Einschwingen, 8 Abschnitte je 7,5 s, Kamera dreht 90 Grad je Abschnitt\n");
+            s.Append("Messort: ").Append(_messOrt).Append('\n');
+            s.Append("Messlauf: feste Kamerarunde 60 s um den Messort (Abstand 8, Sichtfeld 40 Grad), 1 s Einschwingen, 8 Abschnitte je 7,5 s, Kamera dreht 90 Grad je Abschnitt\n");
             foreach (var e in _ergebnisse)
             {
                 s.Append(Messung.Zeile(e)).Append('\n');
