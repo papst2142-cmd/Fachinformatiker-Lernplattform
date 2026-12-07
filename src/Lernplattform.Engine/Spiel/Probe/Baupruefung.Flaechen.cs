@@ -319,7 +319,23 @@ public static partial class Baupruefung
         Dictionary<((long, long, long), (long, long, long)), List<Teil>> JeKante() => jeKanteFertig ??= KantenTeile(netz, teile);
         HashSet<int>? raenderFertig = null;
         HashSet<int> RaenderGruppen() => raenderFertig ??= Raender(netz, teile).SelectMany(r => r.Rand.Concat(r.Seiten)).Select(t => t.Gruppe).ToHashSet();
-        var boden = teile.Min(t => Enumerable.Range(0, 3).Min(j => P(t.D, j).Y));
+        // B-07 (B2): ohne Enumeratoren, gleiche Regel wie Min (ein NaN bleibt NaN)
+        var boden = float.MaxValue;
+        foreach (var t in teile)
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                var y = P(t.D, j).Y;
+                if (y < boden || float.IsNaN(y))
+                {
+                    boden = y;
+                }
+            }
+            if (float.IsNaN(boden))
+            {
+                break;
+            }
+        }
         if (SucheAltFuerTests)
         {
             _ = JeKante();
@@ -327,8 +343,9 @@ public static partial class Baupruefung
         }
         foreach (var g in Gruppen(teile))
         {
-            var flaeche = new List<Teil>(g.Teile);
-            if ((SucheAltFuerTests && RaenderGruppen().Contains(g.Key)) || !flaeche.All(t => t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)) || !Schmal(flaeche)
+            // B-07 (B2): erst pruefen, dann kopieren (die Liste der Gruppe wird nie geaendert; kopiert wird nur, was ins Ergebnis kommt)
+            var flaeche = g.Teile;
+            if ((SucheAltFuerTests && RaenderGruppen().Contains(g.Key)) || !AlleWaagrechtWand(flaeche) || !Schmal(flaeche)
                 || (!jedeHoehe && flaeche.Max(t => t.Mitte.Y) - boden > SockelBis)
                 // P12-684: Leisten nur bis zur Schneegrenze der Haeuser (darueber liegt im Winter Schnee; sonst haengt die Zahl der
                 // Ecken von der Jahreszeit ab, SpielJahreszeitFarbenTests.NurFarbenAnders); hoehere Leisten: Sammelliste 518
@@ -358,10 +375,23 @@ public static partial class Baupruefung
             }
             if (vorn is not null && flaeche.Any(t => Enumerable.Range(0, 3).Any(j => NY(t.D, j) > 0.5f)) && Tiefe(flaeche, vorn) <= StufeTiefBis)
             {
-                liste.Add((flaeche, vorn));
+                liste.Add((new List<Teil>(flaeche), vorn));
             }
         }
         return liste;
+    }
+
+    /// <summary>B-07 (B2): alle Teile ganz waagrecht nach oben, ohne Schnee, Wandtextur (wie All, ohne Enumerator).</summary>
+    private static bool AlleWaagrechtWand(List<Teil> flaeche)
+    {
+        foreach (var t in flaeche)
+        {
+            if (!(t.N.Y >= 0.95f && !t.Schnee && IstWand(t.Schicht)))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>l: Flaeche so schmal wie eine Leiste (zweimal Flaeche durch Umfang unter <see cref="LeisteBis"/>, doppelte Dreiecke einmal).</summary>
