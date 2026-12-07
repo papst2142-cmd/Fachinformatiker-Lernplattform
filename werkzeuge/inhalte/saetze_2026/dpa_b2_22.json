@@ -324,14 +324,14 @@
         "id": "gi",
         "typ": "beziehung",
         "text": "gibt",
-        "x": 6,
+        "x": 5,
         "y": 1
        },
        {
         "id": "lk",
         "typ": "entitaet",
         "text": "Lehrkraft",
-        "x": 8,
+        "x": 7,
         "y": 1
        },
        {
@@ -375,7 +375,7 @@
         "id": "a6",
         "typ": "attribut",
         "text": "LehrerNr",
-        "x": 8,
+        "x": 7,
         "y": 0,
         "schluessel": true
        },
@@ -383,7 +383,7 @@
         "id": "a7",
         "typ": "attribut",
         "text": "Instrument",
-        "x": 8,
+        "x": 7,
         "y": 2
        }
       ],

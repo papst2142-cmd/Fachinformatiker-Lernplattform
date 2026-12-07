@@ -233,7 +233,7 @@
      "teile": [
       {
        "nr": "a",
-       "operator": "ergaenzen",
+       "operator": "erstellen",
        "text": [
         "Ergänzen Sie die eEPK ab dem Ereignis „Angebot ist versendet“ mit Organisationseinheiten und Informationsobjekten. Nutzen Sie das Sinnbildblatt (Anlage 1)."
        ],

@@ -304,14 +304,14 @@
         "id": "zu",
         "typ": "beziehung",
         "text": "betrifft",
-        "x": 6,
+        "x": 5,
         "y": 1
        },
        {
         "id": "re",
         "typ": "entitaet",
         "text": "Reklamation",
-        "x": 8,
+        "x": 7,
         "y": 1
        },
        {
@@ -348,7 +348,7 @@
         "id": "a5",
         "typ": "attribut",
         "text": "RekNr",
-        "x": 8,
+        "x": 7,
         "y": 0,
         "schluessel": true
        },
@@ -356,7 +356,7 @@
         "id": "a6",
         "typ": "attribut",
         "text": "Gutschrift",
-        "x": 8,
+        "x": 7,
         "y": 2
        }
       ],

@@ -1,0 +1,1227 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b2_24",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Ferienhotel Dünenlicht GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Das Ferienhotel Dünenlicht GmbH an der Ostsee hat 84 Zimmer. Buchungen kommen über die eigene Internetseite, über Buchungsportale und über ein Reisebüro in den Niederlanden; alle landen in der Datenbank des Hotelprogramms.",
+    "Doppelte und fehlerhafte Buchungen haben im Sommer zu Überbuchungen geführt. Die Direktion will die Datenqualität sichern und die Auslastung besser auswerten.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Dünenlicht GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Buchungsdaten prüfen",
+    "2. Buchungen mit SQL auswerten",
+    "3. Auslastung und Preise darstellen",
+    "4. Gästelisten des Reisebüros"
+   ],
+   "themen": [
+    "Buchungsdaten prüfen",
+    "SQL Buchungen",
+    "Auslastung, Preise",
+    "Gästelisten Reisebüro"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "daten",
+     "titel": "Auszug aus dem Buchungsexport der Portale (CSV, Trennzeichen Semikolon)",
+     "format": "csv",
+     "zeilen": [
+      "BuchungNr;Gast;Land;Anreise;Abreise;Personen",
+      "7731;Familie Haas;DE;2026-08-02;2026-08-09;4",
+      "7732;Frau Olsen;Dänemark;2026-08-04;2026-08-07;2",
+      "7733;Herr Kühn;DE;2026-08-10;2026-08-06;1",
+      "7734;Frau Nowak;PL;2026-08-11;2026-08-14;",
+      "7735;Familie Haas;DE;2026-08-02;2026-08-09;4"
+     ],
+     "trennzeichen": ";"
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank des Hotelprogramms (Auszug)",
+     "heute": "2026-08-10",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "Zimmer",
+       "spalten": [
+        {
+         "name": "ZimmerNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Kategorie",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Preis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         "Standard",
+         98.0
+        ],
+        [
+         102,
+         "Standard",
+         98.0
+        ],
+        [
+         201,
+         "Meerblick",
+         139.0
+        ],
+        [
+         202,
+         "Meerblick",
+         139.0
+        ],
+        [
+         301,
+         "Suite",
+         210.0
+        ]
+       ]
+      },
+      {
+       "name": "Gast",
+       "spalten": [
+        {
+         "name": "GastNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Land",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Familie Brink",
+         "NL"
+        ],
+        [
+         2,
+         "Herr Sommer",
+         "DE"
+        ],
+        [
+         3,
+         "Frau Lund",
+         "DK"
+        ],
+        [
+         4,
+         "Familie Petersen",
+         "DE"
+        ],
+        [
+         5,
+         "Herr de Vries",
+         "NL"
+        ],
+        [
+         6,
+         "Frau Kowalski",
+         "PL"
+        ]
+       ]
+      },
+      {
+       "name": "Buchung",
+       "spalten": [
+        {
+         "name": "BuchungNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "GastNr",
+         "typ": "INTEGER",
+         "fk": "Gast.GastNr"
+        },
+        {
+         "name": "ZimmerNr",
+         "typ": "INTEGER",
+         "fk": "Zimmer.ZimmerNr"
+        },
+        {
+         "name": "Anreise",
+         "typ": "DATE"
+        },
+        {
+         "name": "Naechte",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         9001,
+         1,
+         201,
+         "2026-08-01",
+         7
+        ],
+        [
+         9002,
+         2,
+         101,
+         "2026-08-03",
+         4
+        ],
+        [
+         9003,
+         3,
+         202,
+         "2025-08-10",
+         5
+        ],
+        [
+         9004,
+         4,
+         301,
+         "2026-08-08",
+         3
+        ],
+        [
+         9005,
+         5,
+         202,
+         "2026-07-20",
+         6
+        ],
+        [
+         9006,
+         2,
+         102,
+         "2026-06-12",
+         2
+        ],
+        [
+         9007,
+         1,
+         202,
+         "2026-08-14",
+         4
+        ],
+        [
+         9008,
+         4,
+         101,
+         "2026-08-15",
+         7
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "diagramm",
+     "titel": "ER-Modell der Buchungen",
+     "diagramm": {
+      "art": "er",
+      "elemente": [
+       {
+        "id": "ga",
+        "typ": "entitaet",
+        "text": "Gast",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "ta",
+        "typ": "beziehung",
+        "text": "tätigt",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "bu",
+        "typ": "entitaet",
+        "text": "Buchung",
+        "x": 4,
+        "y": 1
+       },
+       {
+        "id": "fu",
+        "typ": "beziehung",
+        "text": "für",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "id": "zi",
+        "typ": "entitaet",
+        "text": "Zimmer",
+        "x": 7,
+        "y": 1
+       },
+       {
+        "id": "a1",
+        "typ": "attribut",
+        "text": "GastNr",
+        "x": 0,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a2",
+        "typ": "attribut",
+        "text": "Land",
+        "x": 0,
+        "y": 2
+       },
+       {
+        "id": "a3",
+        "typ": "attribut",
+        "text": "BuchungNr",
+        "x": 4,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a4",
+        "typ": "attribut",
+        "text": "Anreise",
+        "x": 3,
+        "y": 2
+       },
+       {
+        "id": "a5",
+        "typ": "attribut",
+        "text": "Naechte",
+        "x": 4,
+        "y": 2
+       },
+       {
+        "id": "a6",
+        "typ": "attribut",
+        "text": "ZimmerNr",
+        "x": 7,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a7",
+        "typ": "attribut",
+        "text": "Preis",
+        "x": 7,
+        "y": 2
+       }
+      ],
+      "verbindungen": [
+       {
+        "von": "ga",
+        "nach": "a1"
+       },
+       {
+        "von": "ga",
+        "nach": "a2"
+       },
+       {
+        "von": "bu",
+        "nach": "a3"
+       },
+       {
+        "von": "bu",
+        "nach": "a4"
+       },
+       {
+        "von": "bu",
+        "nach": "a5"
+       },
+       {
+        "von": "zi",
+        "nach": "a6"
+       },
+       {
+        "von": "zi",
+        "nach": "a7"
+       },
+       {
+        "von": "ta",
+        "nach": "ga",
+        "kard": "1"
+       },
+       {
+        "von": "ta",
+        "nach": "bu",
+        "kard": "n"
+       },
+       {
+        "von": "fu",
+        "nach": "bu",
+        "kard": "n"
+       },
+       {
+        "von": "fu",
+        "nach": "zi",
+        "kard": "1"
+       }
+      ]
+     }
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Zimmerauslastung je Monat",
+     "spalten": [
+      "Monat",
+      "Auslastung (%)"
+     ],
+     "zeilen": [
+      [
+       "Mai",
+       "62"
+      ],
+      [
+       "Juni",
+       "78"
+      ],
+      [
+       "Juli",
+       "94"
+      ],
+      [
+       "August",
+       "97"
+      ],
+      [
+       "September",
+       "81"
+      ],
+      [
+       "Oktober",
+       "58"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "englisch",
+     "titel": "Agreement with the travel agency Zeewind Reizen (excerpt)",
+     "zeilen": [
+      "Every morning at 06:00 CET we send you a guest list for all arrivals of the next three days.",
+      "The file is CSV in UTF-8 with a semicolon as separator. Dates are written as DD-MM-YYYY.",
+      "Each line contains booking number, guest name, number of persons, arrival date and number of nights.",
+      "Changes to a booking are sent again with the same booking number; the latest line always replaces older ones.",
+      "Personal data must be deleted by the hotel 30 days after departure unless the law requires longer storage."
+     ]
+    },
+    {
+     "nr": "6",
+     "art": "daten",
+     "titel": "Nachricht des Reisebüros als JSON (fehlerhaft)",
+     "format": "json",
+     "zeilen": [
+      "{",
+      " \"booking\": 5512,",
+      " \"guest\": \"Familie Jansen\"",
+      " \"persons\": 3,",
+      " \"arrival\": \"2026-08-21\",",
+      " \"nights\": 5,",
+      "}"
+     ],
+     "fehlerhaft": true
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Buchungsdaten prüfen",
+     "punkte": 25,
+     "einleitung": [
+      "Der Export der Portale (Anlage 1) soll künftig automatisch in das Hotelprogramm übernommen werden. Zeile 1 ist die Kopfzeile."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie jeder Auffälligkeit das verletzte Merkmal der Datenqualität zu. Wählen Sie aus: Einheitlichkeit, Plausibilität, Vollständigkeit, Eindeutigkeit."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Auffälligkeit",
+         "Merkmal der Datenqualität"
+        ],
+        "zeilen": [
+         [
+          "Buchung 7732: Land „Dänemark“",
+          {
+           "loesung": [
+            "Einheitlichkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Buchung 7733: Abreise vor Anreise",
+          {
+           "loesung": [
+            "Plausibilität"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Buchung 7734: Personen fehlt",
+          {
+           "loesung": [
+            "Vollständigkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Buchung 7731 und 7735: gleiche Buchung zweimal",
+          {
+           "loesung": [
+            "Eindeutigkeit"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Einheitlichkeit, Plausibilität, Vollständigkeit, Eindeutigkeit"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "korrigieren",
+       "text": [
+        "Die Nachricht in Anlage 6 lässt sich nicht einlesen. Korrigieren Sie die beiden Syntaxfehler."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "anlagen": [
+        "6"
+       ],
+       "loesung": [
+        "Nach \"Familie Jansen\" fehlt ein Komma.",
+        "Nach \"nights\": 5 steht ein Komma zu viel vor der schließenden Klammer."
+       ],
+       "hinweise": [
+        {
+         "text": "fehlendes Komma nach guest",
+         "punkte": 2
+        },
+        {
+         "text": "überzähliges Komma nach nights",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Folgen, die doppelte Buchungen wie 7731 und 7735 für das Hotel haben."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Ein Zimmer wird zweimal belegt; ein anderes Zimmer fehlt, Überbuchung möglich.",
+        "Auslastung und Umsatz werden zu hoch ausgewiesen; Planung von Personal und Einkauf stimmt nicht.",
+        "Dem Gast wird womöglich doppelt abgebucht."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Folge genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Folge erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Folge genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Folge erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Land als zweistelliger Ländercode und nicht als Name gespeichert werden sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Code (ISO 3166, z. B. DK) ist eindeutig und sprachunabhängig. Namen gibt es in vielen Schreibweisen und Sprachen (Dänemark, Denmark, Danmark); Auswertungen nach Land würden falsch."
+       ],
+       "hinweise": [
+        {
+         "text": "eindeutig, sprachunabhängig",
+         "punkte": 2
+        },
+        {
+         "text": "Auswertungen sonst falsch",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Prüfregeln für den automatischen Import der Buchungen."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Abreise nach Anreise",
+        "Personen ist Pflichtfeld und größer 0",
+        "Land als zweistelliger Code aus fester Liste",
+        "Buchungsnummer eindeutig",
+        "Datum im Format JJJJ-MM-TT",
+        "Zimmer an den Tagen frei"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Buchungen mit SQL auswerten",
+     "punkte": 26,
+     "einleitung": [
+      "Die Datenbank ist in Anlage 2 beschrieben, das ER-Modell in Anlage 3. Heute ist der 10.08.2026."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die Name des Gastes, ZimmerNr und Anreise aller Buchungen in Zimmern der Kategorie Meerblick ausgibt, deren Anreise im August des laufenden Jahres liegt. Das Jahr darf nicht fest in der Abfrage stehen."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT g.Name, b.ZimmerNr, b.Anreise FROM Buchung b JOIN Gast g ON b.GastNr = g.GastNr JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr WHERE z.Kategorie = 'Meerblick' AND MONTH(b.Anreise) = 8 AND YEAR(b.Anreise) = YEAR(CURRENT_DATE)",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT g.Name, b.ZimmerNr, b.Anreise FROM Buchung b JOIN Gast g ON b.GastNr = g.GastNr JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr WHERE z.Kategorie = 'Meerblick' AND MONTH(b.Anreise) = 8",
+         "SELECT g.Name, b.ZimmerNr, b.Anreise FROM Buchung b JOIN Gast g ON b.GastNr = g.GastNr JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr WHERE z.Kategorie = 'Meerblick' AND YEAR(b.Anreise) = YEAR(CURRENT_DATE)"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT g.Name, b.ZimmerNr, b.Anreise",
+        "FROM Buchung b JOIN Gast g ON b.GastNr = g.GastNr JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr",
+        "WHERE z.Kategorie = 'Meerblick' AND MONTH(b.Anreise) = 8",
+        "  AND YEAR(b.Anreise) = YEAR(CURRENT_DATE);"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbund über beide Fremdschlüssel",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die je Kategorie den Umsatz (Preis mal Nächte, über alle Buchungen) ausgibt, aber nur Kategorien mit mehr als 1 500 € Umsatz."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT z.Kategorie, SUM(z.Preis * b.Naechte) AS Umsatz FROM Buchung b JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr GROUP BY z.Kategorie HAVING SUM(z.Preis * b.Naechte) > 1500",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "SELECT z.Kategorie, SUM(z.Preis) AS Umsatz FROM Buchung b JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr GROUP BY z.Kategorie HAVING SUM(z.Preis) > 1500",
+         "SELECT z.Kategorie, SUM(z.Preis * b.Naechte) AS Umsatz FROM Buchung b JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr GROUP BY z.Kategorie"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT z.Kategorie, SUM(z.Preis * b.Naechte) AS Umsatz",
+        "FROM Buchung b JOIN Zimmer z ON b.ZimmerNr = z.ZimmerNr",
+        "GROUP BY z.Kategorie HAVING SUM(z.Preis * b.Naechte) > 1500;"
+       ],
+       "hinweise": [
+        {
+         "text": "Umsatz als Preis mal Nächte",
+         "punkte": 1
+        },
+        {
+         "text": "Bedingung mit HAVING",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die die Namen aller Gäste ausgibt, die keine Buchung haben."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT g.Name FROM Gast g LEFT JOIN Buchung b ON g.GastNr = b.GastNr WHERE b.BuchungNr IS NULL",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT g.Name FROM Gast g JOIN Buchung b ON g.GastNr = b.GastNr WHERE b.BuchungNr IS NOT NULL",
+         "SELECT g.Name FROM Gast g LEFT JOIN Buchung b ON g.GastNr = b.GastNr"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT g.Name FROM Gast g",
+        "LEFT JOIN Buchung b ON g.GastNr = b.GastNr",
+        "WHERE b.BuchungNr IS NULL;"
+       ],
+       "hinweise": [
+        {
+         "text": "äußerer Verbund oder NOT IN/NOT EXISTS",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erstellen",
+       "text": [
+        "Ab sofort steigt der Preis aller Zimmer der Kategorie Meerblick um 5 %. Erstellen Sie die SQL-Anweisung; runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "UPDATE Zimmer SET Preis = ROUND(Preis * 1.05, 2) WHERE Kategorie = 'Meerblick'",
+        "reihenfolge": false,
+        "pruefe": [
+         "Zimmer"
+        ],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "UPDATE Zimmer SET Preis = ROUND(Preis * 1.05, 2)",
+         "UPDATE Zimmer SET Preis = ROUND(Preis + 5, 2) WHERE Kategorie = 'Meerblick'"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "UPDATE Zimmer SET Preis = ROUND(Preis * 1.05, 2)",
+        "WHERE Kategorie = 'Meerblick';"
+       ],
+       "hinweise": [
+        {
+         "text": "WHERE begrenzt auf Meerblick",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Auslastung und Preise darstellen",
+     "punkte": 25,
+     "einleitung": [
+      "Für die Planung der nächsten Saison sollen Sie die Auslastung aus Anlage 4 darstellen. Im Juli (31 Tage) wurden 2 448 Zimmernächte verkauft; der Logis-Umsatz betrug 342 720 €."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "skizzieren",
+       "text": [
+        "Skizzieren Sie mit Anlage 4 ein Säulendiagramm der Auslastung je Monat."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "saeulen",
+         "x_titel": "Monat",
+         "y_titel": "Auslastung",
+         "einheit": "%",
+         "kategorien": [
+          "Mai",
+          "Juni",
+          "Juli",
+          "August",
+          "September",
+          "Oktober"
+         ],
+         "reihen": [
+          {
+           "name": "Auslastung",
+           "werte": [
+            62,
+            78,
+            94,
+            97,
+            81,
+            58
+           ]
+          }
+         ]
+        },
+        "toleranz": 0,
+        "punkte_werte": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Säulendiagramm, x-Achse Monat, y-Achse Auslastung in %, Skala 0 bis 100 % in gleichen Schritten"
+       ],
+       "hinweise": [
+        {
+         "text": "Diagrammart Säulen",
+         "punkte": 1
+        },
+        {
+         "text": "Achsentitel mit Einheit %",
+         "punkte": 2
+        },
+        {
+         "text": "Skala 0 bis 100 % gleichmäßig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Auslastung im Juli in Prozent, gerundet auf eine Nachkommastelle."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 94.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "84 Zimmer · 31 Tage = 2 604 Zimmernächte",
+        "2 448 / 2 604 · 100 = 94,0 %"
+       ],
+       "hinweise": [
+        {
+         "text": "mögliche Zimmernächte",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den durchschnittlichen Preis je verkaufter Zimmernacht im Juli."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 140.0,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "342 720 € / 2 448 = 140,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Umsatz durch verkaufte Nächte",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie den Verlauf der Auslastung und eine Folgerung für die Preise."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Die Auslastung steigt von Mai (62 %) bis August (97 %) und fällt bis Oktober (58 %). In Juli und August kann das Hotel höhere Preise verlangen, in Mai und Oktober Angebote machen, um die Auslastung zu heben."
+       ],
+       "hinweise": [
+        {
+         "text": "Anstieg bis August, Abfall danach",
+         "punkte": 2
+        },
+        {
+         "text": "Folgerung für Preise",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 die Beziehung zwischen Gast und Buchung einschließlich der Kardinalität."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ein Gast kann mehrere Buchungen tätigen; jede Buchung gehört zu genau einem Gast (1:n)."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Richtungen",
+         "punkte": 2
+        },
+        {
+         "text": "Kardinalität 1:n",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Nach der Preiserhöhung aus Aufgabe 2d stimmen die Umsätze früherer Buchungen nicht mehr. Erläutern Sie die Ursache und eine Lösung im Datenmodell."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Der Umsatz wird aus dem aktuellen Preis der Tabelle Zimmer berechnet; frühere Buchungen hatten den alten Preis. Lösung: den vereinbarten Preis je Nacht bei der Buchung in der Tabelle Buchung speichern."
+       ],
+       "hinweise": [
+        {
+         "text": "Ursache: Preis nur in Zimmer",
+         "punkte": 2
+        },
+        {
+         "text": "Preis in Buchung speichern",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Gästelisten des Reisebüros",
+     "punkte": 24,
+     "einleitung": [
+      "Das Reisebüro Zeewind Reizen schickt Gästelisten nach der Vereinbarung in Anlage 5. Ein Programm soll sie jeden Morgen einlesen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie drei Vorgaben aus Anlage 5, die das Einleseprogramm beachten muss."
+       ],
+       "punkte": 6,
+       "angaben": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Liste kommt täglich um 06:00 Uhr mit den Anreisen der nächsten drei Tage",
+        "CSV, UTF-8, Semikolon; Datum als TT-MM-JJJJ (umwandeln)",
+        "Änderungen kommen mit gleicher Buchungsnummer, die neueste Zeile ersetzt die alte",
+        "personenbezogene Daten 30 Tage nach Abreise löschen, wenn kein Gesetz längere Speicherung verlangt"
+       ],
+       "hinweise": [
+        {
+         "text": "erste Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "dritte Vorgabe",
+         "punkte": 2
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "b",
+       "operator": "korrigieren",
+       "text": [
+        "In der Liste steht als Anreise 21-08-2026. Geben Sie das Datum so an, wie es in der Datenbank (Anlage 2) gespeichert wird."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Anreise",
+          "art": "text",
+          "loesung": [
+           "2026-08-21"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "5",
+        "2"
+       ],
+       "loesung": [
+        "2026-08-21 (JJJJ-MM-TT)"
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Programm eine Buchung mit bekannter Buchungsnummer nicht als neue Buchung anlegen darf."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Nach Anlage 5 ist eine Zeile mit gleicher Buchungsnummer eine Änderung, die die alte ersetzt. Würde sie neu angelegt, entstünde eine Doppelbuchung."
+       ],
+       "hinweise": [
+        {
+         "text": "gleiche Nummer = Änderung",
+         "punkte": 2
+        },
+        {
+         "text": "sonst Doppelbuchung",
+         "punkte": 1
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Bringen Sie die Schritte des morgendlichen Einlesens in die richtige Reihenfolge (1 bis 7). Das Datum wird umgewandelt, bevor Zeilen verglichen werden; gelöscht wird erst nach dem Speichern."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Position"
+        ],
+        "zeilen": [
+         [
+          "Zeilen mit bekannter Buchungsnummer als Änderung übernehmen",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Datei vom Reisebüro abholen",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Daten von Gästen löschen, die vor mehr als 30 Tagen abgereist sind",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Datum von TT-MM-JJJJ in JJJJ-MM-TT umwandeln",
+          {
+           "loesung": [
+            "3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Protokoll an die Rezeption senden",
+          {
+           "loesung": [
+            "7"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Datei als UTF-8 mit Trennzeichen Semikolon lesen",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Buchungen speichern",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "abholen (1), lesen (2), Datum umwandeln (3), Änderungen erkennen (4), speichern (5), alte Daten löschen (6), Protokoll (7)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum die Löschung nach 30 Tagen automatisch und nicht von Hand erfolgen sollte."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Von Hand wird die Löschung leicht vergessen; die Vereinbarung und die DSGVO (Speicherbegrenzung) würden verletzt.",
+        "Automatisch ist die Löschung nachweisbar und gleichmäßig; Ausnahmen (gesetzliche Fristen, z. B. Meldeschein) lassen sich als Regel hinterlegen.",
+        "Spart Arbeitszeit an der Rezeption."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Grund erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Grund erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
