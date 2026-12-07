@@ -8,7 +8,8 @@ namespace GodotProbe;
 /// Kleingruen, wenn die Stufe Kleingruen hat, sonst ohne) und ihren Haeusern, die uebrigen nur als Fernkaesten; Saetze des
 /// Instancing: Stadt immer, Kleingruen nur mit Kleingruen. Unterschied zur Engine (Godot kann es nicht anders): Godot
 /// verwirft nur ganze Netze ausserhalb des Bilds (je Stadtteil, je Haus; die Engine je Zelle von 8 m); die Fernkaesten aller
-/// nicht geladenen Stadtteile sind ein Netz. Die Stuecke des Instancing waehlt die Probe je Bild selbst aus wie die Engine
+/// nicht geladenen Stadtteile sind ein Netz, das nur die Stadtteile im Sichtkegel enthaelt (GP-12, je Kamera neu, wie die
+/// Engine nur sichtbare Fernkaesten zeichnet). Die Stuecke des Instancing waehlt die Probe je Bild selbst aus wie die Engine
 /// (Kugel im Sichtkegel, ein Aufruf je Satz), weil Godot ein MultiMesh sonst immer mit allen Stuecken zeichnet.
 /// </summary>
 public partial class Haupt
@@ -25,6 +26,8 @@ public partial class Haupt
     private int _teilAngewandt = -1;
     private readonly List<(MultiMesh Mm, Transform3D[] Alle, Vector3 Mitte, float Halb)> _satzDaten = [];
     private Transform3D _letzteKamera;
+    private readonly HashSet<int> _fernSichtbar = [];
+    private readonly HashSet<int> _fernNeu = [];
 
     private void SatzMerken(MultiMesh mm, Mesh mesh)
     {
@@ -48,6 +51,7 @@ public partial class Haupt
         _letzteKamera = kam;
         _instanzenNeu = false;
         var ebenen = _kamera.GetFrustum();
+        FernAuswaehlen(ebenen);
         foreach (var (mm, alle, mitte, halb) in _satzDaten)
         {
             var n = 0;
@@ -74,6 +78,44 @@ public partial class Haupt
     }
 
     private bool _instanzenNeu = true;
+
+    /// <summary>GP-12: nicht geladene Stadtteile, deren Kugel im Sichtkegel liegt; aendert sich die Menge, Fernnetz neu.</summary>
+    private void FernAuswaehlen(Godot.Collections.Array<Plane> ebenen)
+    {
+        if (_d is null || _fern is null)
+        {
+            return;
+        }
+        _fernNeu.Clear();
+        for (var i = 0; i < _d.Kacheln.Count; i++)
+        {
+            var k = _d.Kacheln[i];
+            if (_geladen.Contains(i) || k.FernAnzahl == 0)
+            {
+                continue;
+            }
+            var m = new Vector3(k.KugelX, k.KugelY, k.KugelZ);
+            var drin = true;
+            foreach (var e in ebenen)
+            {
+                if (e.DistanceTo(m) > k.Halb)
+                {
+                    drin = false;
+                    break;
+                }
+            }
+            if (drin)
+            {
+                _fernNeu.Add(i);
+            }
+        }
+        if (!_fernNeu.SetEquals(_fernSichtbar))
+        {
+            _fernSichtbar.Clear();
+            _fernSichtbar.UnionWith(_fernNeu);
+            FernBauen();
+        }
+    }
 
     private void FernVorbereiten(ShaderMaterial material)
     {
@@ -172,6 +214,7 @@ public partial class Haupt
             }
         }
         FernBauen();
+        _instanzenNeu = true;
         if (_fern is not null)
         {
             _fern.Visible = teil != 1;
@@ -189,7 +232,7 @@ public partial class Haupt
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
             var k = _d.Kacheln[i];
-            if (!_geladen.Contains(i) && k.FernAnzahl > 0)
+            if (!_geladen.Contains(i) && k.FernAnzahl > 0 && _fernSichtbar.Contains(i))
             {
                 ix.AddRange(_fernIndizes.AsSpan(k.FernStart, k.FernAnzahl).ToArray());
             }

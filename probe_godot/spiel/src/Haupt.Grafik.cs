@@ -240,11 +240,12 @@ public partial class Haupt
         ("Texturfilter anisotrop 16x", g => g.Filter = 4),
         ("Aufloesung 75 % bilinear", g => g.Aufloesung = 75),
         ("Aufloesung 75 % FSR 1", g => { g.Aufloesung = 75; g.Fsr = true; }),
-        // GP-10 Teilprobe: gleiche Netze wie das Spiel in V1 (Shader des Spiels), Stueck fuer Stueck dazu
-        ("Teil V1: nur Boden", g => { g.Variante = 1; g.Teil = 1; }),
-        ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; }),
-        ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; }),
-        ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; }),
+        // GP-10 Teilprobe: gleiche Netze wie das Spiel in V1 (Shader des Spiels), Stueck fuer Stueck dazu.
+        // GP-12: wie Stufe Niedrig der Lernplattform (Netze ohne Kleingruen), aber 100 % wie die Engine-Gegenprobe von B3
+        ("Teil V1: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; }),
+        ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; g.Stufe = 0; g.Gruen = false; }),
+        ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; g.Stufe = 0; g.Gruen = false; }),
+        ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
