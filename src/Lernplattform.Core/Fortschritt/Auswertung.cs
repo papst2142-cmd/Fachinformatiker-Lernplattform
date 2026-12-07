@@ -114,6 +114,13 @@ public sealed class Auswertung
         {
             var art = PyText.Str(z[1]);
             var bekannt = PruefungName(z[1]);
+            if (bekannt is { } bk && !Lernplattform.Core.Pruefung.Echt.EchtArten.IstEcht(art))
+            {
+                // Pruefung 2026 (Weisung L-18, Entwurf L-07): Probeklausur vor dem Format 2026 heisst „alte Form“ (offen beim Update:
+                // „alte Form – abgebrochen“); sie bleibt in der Liste, zaehlt aber nicht mehr ins Gesamtergebnis
+                var abgebrochen = Json(z[5]) is JsonObject daten && daten["abgebrochen"] is not null;
+                bekannt = (bk.Name + (abgebrochen ? EchtTexte.FortschrittAbgebrochen : EchtTexte.FortschrittAlteForm), bk.Kurz + EchtTexte.FortschrittAltKurz);
+            }
             pruefungen.Add(new PruefungZeile(PyText.Str(z[0]),
                 bekannt?.Name ?? art, bekannt?.Kurz,
                 PythonRunden.PunkteText(PyText.Zahl(z[2])), z[3] is null ? "" : PyText.Str(z[3]), Dauer(PyText.Zahl(z[4]))));

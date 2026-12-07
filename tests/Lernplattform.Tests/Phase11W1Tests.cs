@@ -66,9 +66,10 @@ public class Phase11W1Tests
         }
         var a = Auswertung.Lesen(pfad);
         // neueste zuerst
-        Assert.Equal(["AP2 · Planen eines Softwareproduktes", "gibtsnicht", "AP2 · Konzeption und Administration von IT-Systemen"],
+        // Pruefung 2026 (Weisung L-18): Probeklausuren vor dem Format 2026 heissen „alte Form“
+        Assert.Equal(["AP2 · Planen eines Softwareproduktes (alte Form)", "gibtsnicht", "AP2 · Konzeption und Administration von IT-Systemen (alte Form)"],
             a.Pruefungen.Select(p => p.Name));
-        Assert.Equal(["Softwareprodukt", null, "Konzeption"], a.Pruefungen.Select(p => p.Kurz));
+        Assert.Equal(["Softwareprodukt (alt)", null, "Konzeption (alt)"], a.Pruefungen.Select(p => p.Kurz));
         Assert.Equal("Üben (letzte Prüfung: Softwareprodukt, 02.11.2026)", a.Schwaeche!.Titel);
     }
 

@@ -53,6 +53,7 @@ public sealed partial class EchtFormatTeil
         {
             return;
         }
+        _amStueckFertig = null;
         await WisoNeuAsync(satz, amStueck: false);
     }
 
@@ -179,7 +180,13 @@ public sealed partial class EchtFormatTeil
             if (Wiso2026Ablauf.AmStueck(stand))
             {
                 _wisoTeil = null;
-                await AmStueckTeilAbgegebenAsync(new JsonObject { ["art"] = WisoLader.Art, ["satz"] = satz.Kennung });
+                AmStueckWisoMerken(satz, stand, DateTimeOffset.Now);      // K4: Ergebnis fuer die Karte
+                await AmStueckTeilAbgegebenAsync(new JsonObject
+                {
+                    ["art"] = WisoLader.Art,
+                    ["satz"] = satz.Kennung,
+                    ["dauer"] = Math.Min(WisoLader.Minuten * 60L, Wiso2026Ablauf.Vergangen(stand, DateTimeOffset.Now)),
+                });
                 return;
             }
             // einzeln: Auswertung des Loesungsbogens (vom Programm), darunter zurueck

@@ -226,3 +226,11 @@ Regeln:
   - Fassung 0 bis 4 bleiben unveraendert liegen.
 - Grund: Weisung P12-648 (Kaesten aus Nicos Stadt-Datei, die blauen Fenster der Betriebswerkstatt, sitzen auf der echten Wand). Das Licht der Fassung 4 wurde mit den Kaesten an der Kante des Hauskastens gerechnet; am Fuss der Betriebswerkstatt passte der Saum nicht mehr (Stadt 1: 186 von 1 908 312 Werten anders, groesste Abweichung 60). Erzeugt nur ueber `StadtbauFassung5Tests.Schreiben_NurMitSchalter` (`LERNPLATTFORM_FASSUNG5_SCHREIBEN=1`, `StadtFassung.MitLichtDatei`), nie von Hand.
 - Freigabe: Nico 04.12.2026 19:45 MEZ im CC-Thread, Karte „Fassung 5 der Stadt 1 mit neu gerechnetem Licht anlegen“, Antwort a („Fassung 5 mit neuem Licht“), Meldung P12-387. Test: `SollwerteTests`, `StadtbauFassung5Tests` (Datei = Fassung 4 bis auf Nummer, Licht und Pruefsumme; Licht = Rechnung des Spiels, Gegenprobe Fassung 4; Schreiben bitgleich), `StadtbauFassung4Tests` (Licht der Fassung 4 = Rechnung mit den Kaesten vor P12-648), Werkzeug `LichtExportTests`.
+
+## Nr. 39
+- Was: Update „Pruefung 2026“ (A 1.55.0 vorlaeufig, Thread L). Teil 1 (K4, Fortschritt): `tests/Vergleich/auswertung.json` (G18), Liste `pruefungen` der Faelle: Pruefungen der alten Form (Probeklausur vor dem Format 2026) heissen jetzt mit Zusatz.
+  - Name: vorher z. B. `"AP2 · Analyse und Entwicklung von Netzwerken"`, nachher `"AP2 · Analyse und Entwicklung von Netzwerken (alte Form)"` (beim Update offen und als abgebrochen gebucht: `" (alte Form – abgebrochen)"`).
+  - Kurzname: vorher z. B. `"Netzwerke"`, nachher `"Netzwerke (alt)"`.
+  - 30 Zeilen in den Faellen (AP1, Konzeption, Netzwerke, WiSo); unbekannte Arten (`altform`, Pruefwerte) bleiben wie Python (rohe Kennung).
+- Grund: Weisung L-18 (Entwurf L-07): die alte Form bleibt im Verlauf sichtbar, zaehlt aber nicht mehr ins Gesamtergebnis; Pruefungen im Format 2026 stehen ohne Zusatz.
+- Freigabe: Nico 07.12.2026 20:12 MEZ (Karte, „So bauen, alte WiSo zaehlt nicht“), Weisung L-18 Punkt 3. Test: `SollwerteTests`, `FortschrittTests.AuswertungWiePython`.

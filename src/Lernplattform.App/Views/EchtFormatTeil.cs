@@ -195,7 +195,8 @@ public sealed partial class EchtFormatTeil
                 }
                 if (!_a.Probe && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
                 {
-                    // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig)
+                    // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig); K4: Ergebnis merken
+                    AmStueckBereichMerken(stand, _a.ErgebnisArt!, _a.Ergebnis!);
                     await AmStueckWeiterAsync(stand);
                     return;
                 }
@@ -330,6 +331,7 @@ public sealed partial class EchtFormatTeil
         {
             return;
         }
+        _amStueckFertig = null;
         var stand = EchtAmStueck.Neu(fachrichtung, paar.B1, paar.B2, DateTimeOffset.Now);
         if (!_amStueck.Speichern(stand))
         {
@@ -378,7 +380,7 @@ public sealed partial class EchtFormatTeil
             await SchrittAsync(_a.Zeigen());
             return;
         }
-        _amStueck.Loeschen();
+        AmStueckAbschliessen(stand);       // K4: Ergebnis-Karte oben in der Uebersicht
         _zurAuswahl();
     }
 
@@ -413,6 +415,7 @@ public sealed partial class EchtFormatTeil
         {
             return;
         }
+        _amStueckFertig = null;
         await SchrittAsync(_a.Starten(satz, art));
     }
 

@@ -91,6 +91,34 @@ public static class EchtAmStueck
     public static long Dauer(JsonObject stand) => ((JsonArray)stand["abgegeben"]!).OfType<JsonObject>()
         .Sum(z => (long)(Json.Zahl(z["dauer"]) ?? 0));
 
+    /// <summary>K4: Ergebnisse der Teile im Stand (Feld „ergebnisse“ je Teil).</summary>
+    public const string ErgebnisseSchluessel = "ergebnisse";
+
+    /// <summary>
+    /// K4 (Weisung L-18): Ergebnis eines Teils merken (Bereich nach der Bewertung, WiSo nach der Abgabe): Punkte, Note, Dauer, Satz und
+    /// die Einzelheiten fuer „ansehen“ (Bereich: Aufgaben als [Titel, erreicht, hoechst]; WiSo: richtige Aufgaben und Bogen).
+    /// </summary>
+    public static void ErgebnisMerken(JsonObject stand, string teil, double punkte, string note, long dauer, string satz, JsonObject details)
+    {
+        if (stand[ErgebnisseSchluessel] is not JsonObject alle)
+        {
+            alle = new JsonObject();
+            stand[ErgebnisseSchluessel] = alle;
+        }
+        var e = (JsonObject)details.DeepClone();
+        e["punkte"] = punkte;
+        e["note"] = note;
+        e["dauer"] = dauer;
+        e["satz"] = satz;
+        alle[teil] = e;
+    }
+
+    public static JsonObject? ErgebnisVon(JsonObject stand, string teil) => stand[ErgebnisseSchluessel] is JsonObject alle ? alle[teil] as JsonObject : null;
+
+    /// <summary>Gesamtdauer der Teile mit Ergebnis (Feld „dauer“ je Ergebnis).</summary>
+    public static long ErgebnisDauer(JsonObject stand) => Teile.Select(t => ErgebnisVon(stand, t)).OfType<JsonObject>()
+        .Sum(e => (long)(Json.Zahl(e["dauer"]) ?? 0));
+
     /// <summary>„3:41 Std.“ aus Sekunden (Minuten abgerundet).</summary>
     public static string DauerText(long sekunden) => string.Create(CultureInfo.InvariantCulture, $"{sekunden / 3600}:{sekunden % 3600 / 60:00} Std.");
 

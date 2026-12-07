@@ -212,6 +212,7 @@ public sealed class TrainerSeite : UserControl
             _art.Waehle(TrainerTexte.Pruefung);
             ArtZeigen(TrainerTexte.Pruefung);
         }
+        _klausur!.ZurPruefen = ohneStart;      // K4: „Zurück zu Prüfen“ in der Uebersicht nach einer Pruefung
         _ = StartenAsync();
 
         async Task StartenAsync()

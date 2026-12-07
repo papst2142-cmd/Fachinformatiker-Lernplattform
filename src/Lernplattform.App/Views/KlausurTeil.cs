@@ -160,31 +160,41 @@ public sealed class KlausurTeil
 
     // -- Auswahl ------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Pruefung 2026, K4 (Weisung L-18, Entwurf L-07 woertlich): Uebersicht nach einer Pruefung: oben das Ergebnis „Ganze AP2 am
+    /// Stück“ (falls eben abgeschlossen), dann „Letzte Prüfungen“ (alle, alte Form markiert), das Gesamtergebnis nur aus dem Format
+    /// 2026 und „Zurück zu Prüfen“. Gestartet wird nur noch im Pruefungsteil (AP1/AP2, Reiter „Prüfen“).
+    /// </summary>
     /// <param name="probe">Nur Start ohne Bedienung: Fachrichtung, Verlauf und Projektnote statt der gespeicherten.</param>
     private void AuswahlZeigen((Fachrichtung Fachrichtung, List<KlausurEintrag> Verlauf, double? Projekt)? probe = null)
     {
         Leeren();
         var fachrichtung = probe?.Fachrichtung ?? Fachrichtung;
-        var intro = new StackPanel { Spacing = 6 };
-        intro.Children.Add(new LernText(Beschriftungen.Einsetzen(PruefungTexte.Einleitung, TrainerTexte.NoteLang), "Klein",
-            FontWeight.Normal, "Pinsel.text_soft"));
-        intro.Children.Add(Schrift.Text(TrainerTexte.HinweisKurz, "Klein", FontWeight.Normal, "Pinsel.muted"));
-        foreach (var bereich in fachrichtung.Bereiche.Where(b => b.Rolle != "projekt"))
+        if (probe is null && _echt.AmStueckErgebnisKarte() is { } amStueck)
         {
-            intro.Children.Add(Startzeile(bereich));
+            _koerper.Children.Add(amStueck);
         }
-        _koerper.Children.Add(Karte(PruefungTexte.AuswahlTitel, PruefungTexte.AuswahlUntertitel, intro));
+        foreach (var fehler in _echt.FehlerKarten(fachrichtung))
+        {
+            _koerper.Children.Add(fehler);
+        }
         var verlauf = probe?.Verlauf ?? Gesamtstand.Verlauf(Zustand.Lernstand);
-        // A 0.76.0 (Antwort 2a): Pruefung im echten Format mit eigener Ergebnisliste; die heutigen Karten ohne sie
-        foreach (var karte in _echt.AuswahlKarten(fachrichtung, verlauf))
-        {
-            _koerper.Children.Add(karte);
-        }
         _koerper.Children.Add(VerlaufKarte(verlauf));
         var projekt = probe is { } p ? p.Projekt
             : Gesamtstand.Projektschaetzung(Zustand.Schreiber.ProjektFelder(), Json.Text(Zustand.Werte[Gesamtstand.AktivSchluessel]));
         _koerper.Children.Add(GesamtKarte(fachrichtung, verlauf, projekt));
+        if (ZurPruefen is { } zurueck)
+        {
+            var knopf = LernTeile.Knopf(EchtTexte.WisoZurueck, false);
+            knopf.HorizontalAlignment = HorizontalAlignment.Left;
+            knopf.Margin = new Thickness(0, 4);
+            knopf.Click += (_, _) => zurueck();
+            _koerper.Children.Add(knopf);
+        }
     }
+
+    /// <summary>K4: „Zurück zu Prüfen“ (eingebettet im Pruefungsteil, gesetzt von <see cref="TrainerSeite"/>); null = ohne Knopf.</summary>
+    internal Action? ZurPruefen { get; set; }
 
     private Border Startzeile(Pruefungsbereich bereich)
     {
@@ -215,35 +225,43 @@ public sealed class KlausurTeil
         return Zeile(text, "Pinsel.card_alt", new Thickness(14, 10));
     }
 
+    /// <summary>K4 (Entwurf L-07): alle Pruefungen, neueste oben, alte Form gedimmt und markiert, darunter die Erklaerung.</summary>
     private static Border VerlaufKarte(List<KlausurEintrag> alle)
     {
-        var heute = EchtArten.Ohne(alle);     // A 0.76.0: Pruefungen im echten Format stehen in ihrer eigenen Liste
-        var inhalt = new StackPanel { Spacing = 2 };
-        if (heute.Count == 0)
+        var inhalt = new StackPanel { Spacing = 4 };
+        if (alle.Count == 0)
         {
             inhalt.Children.Add(Schrift.Text(PruefungTexte.KeinePruefung, "Klein", FontWeight.Normal, "Pinsel.muted"));
         }
-        foreach (var zeile in Gesamtstand.Letzte(heute))
+        foreach (var e in alle.OrderByDescending(e => e.Zeit, StringComparer.Ordinal).Take(10))
         {
-            var note = Schrift.Text(zeile.Note, "Klein", FontWeight.Bold, LernTeile.Pinsel(Gesamtstand.Notenfarbe(zeile.Wert)));
+            var punkte = e.Punkte ?? 0;
+            var alt = EchtArten.AlteForm(e);
+            var kurz = Core.Fortschritt.Auswertung.PruefungName(e.Art)?.Kurz ?? e.Art ?? "";
+            var name = alt ? kurz + (EchtArten.Abgebrochen(e) ? EchtTexte.AlteFormAbgebrochen : EchtTexte.AlteForm) : kurz;
             inhalt.Children.Add(new WrapPanel
             {
                 Children =
                 {
-                    Schrift.Text(zeile.Datum, "Klein", FontWeight.Normal, "Pinsel.muted").Breite(150),
-                    Schrift.Text(zeile.Name, "Klein", FontWeight.Bold).Breite(110),
-                    Schrift.Text(zeile.Punkte, "Klein", FontWeight.Normal, "Pinsel.text_soft").Breite(110),
-                    note,
+                    Schrift.Text(Gesamtstand.Datum(e.Zeit), "Klein", FontWeight.Normal, "Pinsel.muted").Breite(150),
+                    Schrift.Text(name, "Klein", FontWeight.Bold, alt ? "Pinsel.text_dim" : "Pinsel.text").Breite(260),
+                    Schrift.Text(Beschriftungen.Einsetzen(EchtTexte.AmStueckPunkte, Core.Mathe.PythonRunden.PunkteText(punkte)), "Klein",
+                        FontWeight.Normal, "Pinsel.text_soft").Breite(100),
+                    Schrift.Text(e.Note ?? "", "Klein", FontWeight.Bold, LernTeile.Pinsel(Gesamtstand.Notenfarbe(punkte))),
                 },
             });
         }
-        return Karte(PruefungTexte.LetztePruefungen, Beschriftungen.Einsetzen(PruefungTexte.Insgesamt, heute.Count), inhalt);
+        if (alle.Any(EchtArten.AlteForm))
+        {
+            inhalt.Children.Add(new LernText(EchtTexte.AlteFormHinweis, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        }
+        return Karte(PruefungTexte.LetztePruefungen.ToUpperInvariant(), Beschriftungen.Einsetzen(EchtTexte.VerlaufInsgesamt, alle.Count), inhalt);
     }
 
     /// <summary>overall_card: letzte Pruefung je Bereich plus Projektnote des aktiven Projekts.</summary>
     private static Border GesamtKarte(Fachrichtung fachrichtung, List<KlausurEintrag> verlauf, double? projekt)
     {
-        var kachel = Gesamtstand.Kachel(fachrichtung, EchtArten.Ohne(verlauf), projekt);     // A 0.76.0: zaehlt nie mit (2a)
+        var kachel = Gesamtstand.Kachel(fachrichtung, EchtArten.Gesamt(verlauf), projekt);     // Pruefung 2026 (L-18 Frage 2 = a): nur Format 2026
         var inhalt = new StackPanel { Spacing = 2 };
         inhalt.Children.Add(Schrift.Text(string.Join("\n", kachel.Zeilen), "Klein", FontWeight.Normal, "Pinsel.text_soft"));
         if (kachel.Hinweis is { } hinweis)

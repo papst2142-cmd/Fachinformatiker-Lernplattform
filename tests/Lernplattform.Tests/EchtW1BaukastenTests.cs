@@ -424,7 +424,7 @@ public class EchtW1BaukastenTests
         {
             var satz = App.Satz(kennung)!;
             var name = EchtArten.Namen(EchtArten.Art(ae, satz.Bereich))!.Value.Name;
-            Assert.Equal("AP2 · Planen eines Softwareproduktes" + EchtTexte.NameZusatz, name);
+            Assert.Equal("AP2 · Planen eines Softwareproduktes", name);      // Pruefung 2026: ohne Zusatz
         }
         // Gegenprobe: die FISI-Art nennt den FISI-Bereich, nie den FIAE-Bereich
         var si = Fachrichtung.Alle.Single(f => f.Id == "si");

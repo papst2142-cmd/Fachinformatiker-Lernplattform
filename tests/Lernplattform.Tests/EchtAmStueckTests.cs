@@ -114,4 +114,25 @@ public sealed class EchtAmStueckTests
         // Gegenprobe: die beiden Seiten der Grenze bekommen nie dieselbe Note
         Assert.NotEqual(Core.Lernen.Trainer.Note(unter), Core.Lernen.Trainer.Note(ueber));
     }
+
+    /// <summary>K4 (Weisung L-18): Ergebnis je Teil im Stand, Dauer = Summe der Teile, Note aus dem Notenschluessel.</summary>
+    [Fact]
+    public void Ergebnis_JeTeilGemerkt_DauerSumme()
+    {
+        var stand = new JsonObject();
+        Assert.Null(EchtAmStueck.ErgebnisVon(stand, EchtSaetze.B1));
+        EchtAmStueck.ErgebnisMerken(stand, EchtSaetze.B1, 71, Core.Lernen.Trainer.Note(71), 5000, "si_b1_22", new JsonObject { ["art"] = "echt_konzeption" });
+        EchtAmStueck.ErgebnisMerken(stand, EchtSaetze.B2, 58, Core.Lernen.Trainer.Note(58), 5100, "si_b2_21", new JsonObject());
+        EchtAmStueck.ErgebnisMerken(stand, EchtAmStueck.Wiso, 80, Core.Lernen.Trainer.Note(80), 3160, "wiso_01", new JsonObject { ["richtig"] = 24 });
+        Assert.Equal(13260, EchtAmStueck.ErgebnisDauer(stand));
+        Assert.Equal("3:41 Std.", EchtAmStueck.DauerText(EchtAmStueck.ErgebnisDauer(stand)));
+        var wiso = EchtAmStueck.ErgebnisVon(stand, EchtAmStueck.Wiso)!;
+        Assert.Equal("3 (Befriedigend)", Json.Text(wiso["note"]));
+        Assert.Equal(24, Json.Zahl(wiso["richtig"]));
+        Assert.Equal("echt_konzeption", Json.Text(EchtAmStueck.ErgebnisVon(stand, EchtSaetze.B1)!["art"]));
+        // zweimal derselbe Teil: das juengere zaehlt, nie doppelt
+        EchtAmStueck.ErgebnisMerken(stand, EchtSaetze.B2, 60, Core.Lernen.Trainer.Note(60), 5100, "si_b2_21", new JsonObject());
+        Assert.Equal(13260, EchtAmStueck.ErgebnisDauer(stand));
+        Assert.Equal(60, Json.Zahl(EchtAmStueck.ErgebnisVon(stand, EchtSaetze.B2)!["punkte"]));
+    }
 }

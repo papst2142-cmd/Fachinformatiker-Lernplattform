@@ -42,6 +42,25 @@ public static class EchtTexte
     public const string WisoOhneSatz = "Für Wirtschafts- und Sozialkunde im Format 2026 gibt es in dieser Fassung noch keinen Satz.";
     public const string WisoZurueck = "Zurück zu Prüfen";
     public const string WisoZeitUm = "Die Zeit ist um. Der Lösungsbogen wurde abgegeben und vom Programm ausgewertet.";
+    // K4 (Weisung L-18, Entwurf L-07 woertlich)
+    public const string AmStueckErgebnisTitel = "GANZE AP2 AM STÜCK · ERGEBNIS";
+    public const string AmStueckAbgeschlossen = "Ganze AP2 am Stück abgeschlossen · %s · Dauer %s";
+    public const string AmStueckBereich = "Bereich %d · %s";
+    public const string AmStueckRichtig = "%d von %d richtig";
+    public const string AmStueckPunkte = "%s Punkte";
+    public const string AmStueckNote = "Note %s";
+    public const string AmStueckErgebnisHinweis = "Alle drei Ergebnisse stehen einzeln im Verlauf und zählen ab jetzt ins Gesamtergebnis "
+        + "(jüngstes je Bereich). Jede Aufgabe kannst du über „Ansehen“ im Bereich nachlesen.";
+    public const string AmStueckAnsehen = "%s ansehen";
+    public const string AmStueckBereichKurz = "Bereich %d";
+    public const string AmStueckWisoKurz = "WiSo";
+    public const string AlteForm = " · alte Form";
+    public const string AlteFormAbgebrochen = " · alte Form, abgebrochen";
+    public const string FortschrittAlteForm = " (alte Form)";
+    public const string FortschrittAbgebrochen = " (alte Form – abgebrochen)";
+    public const string FortschrittAltKurz = " (alt)";
+    public const string VerlaufInsgesamt = "Insgesamt %d";
+    public const string AlteFormHinweis = "„Alte Form“ = Probeklausur vor dem Format 2026. Sie bleibt im Verlauf, zählt aber nicht mehr ins Gesamtergebnis.";
     public const string AmStueckWisoFehlt = "WiSo im Format 2026 ist in dieser Fassung noch nicht eingebaut; der dritte Teil entfällt.";
     public const string SatzFehlt = "Der Prüfungssatz der gespeicherten Prüfung im echten Format fehlt in diesem Programm. "
         + "Sie bleibt gespeichert, bis das Programm den Satz wieder kennt.";
