@@ -340,6 +340,19 @@ public static class EchtZeichnung
     /// nicht), nach einem Ereignis keine ODER/XOR-Verzweigung, je Konnektorart so viele Zusammenfuehrungen wie Verzweigungen,
     /// jede Funktion und jedes Ereignis haengt am Fluss.
     /// </summary>
+    /// <summary>Liegt die Stelle von <paramref name="e"/> im Raster genau auf der Strecke zwischen <paramref name="a"/> und <paramref name="b"/>?</summary>
+    private static bool AufStrecke(EchtElement a, EchtElement b, EchtElement e)
+    {
+        var (dx, dy) = (b.X - a.X, b.Y - a.Y);
+        var (ex, ey) = (e.X - a.X, e.Y - a.Y);
+        if (dx * ey - dy * ex != 0)
+        {
+            return false;
+        }
+        var skalar = ex * dx + ey * dy;
+        return skalar > 0 && skalar < dx * dx + dy * dy;
+    }
+
     private static IEnumerable<string> EpkVerstoesse(EchtDiagramm d, bool vollstaendig, Func<EchtElement, string> name)
     {
         static bool Fluss(string typ) => typ is "ereignis" or "funktion" or "und" or "oder" or "xor" or "wegweiser";
@@ -382,6 +395,11 @@ public static class EchtZeichnung
             else
             {
                 yield return paar + ": Art muss Kontrollfluss oder Zuordnung sein";
+            }
+            // Chat-Fund F-A1 (Weisung L-15): eine gerade Linie durch einen anderen Baustein saehe aus, als hinge sie an ihm
+            if (d.Elemente.FirstOrDefault(e => e.Id != a.Id && e.Id != b.Id && AufStrecke(a, b, e)) is { } mitten)
+            {
+                yield return paar + ": die Linie läuft durch " + name(mitten) + "; Bausteine so setzen, dass nichts dazwischen liegt";
             }
         }
         if (!vollstaendig)

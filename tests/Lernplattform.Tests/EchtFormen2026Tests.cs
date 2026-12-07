@@ -198,7 +198,7 @@ public class EchtFormen2026Tests
           {"id": "e1", "typ": "ereignis", "text": "Bestellung eingegangen", "x": 0, "y": 0},
           {"id": "f1", "typ": "funktion", "text": "Bestellung prüfen", "x": 0, "y": 1},
           {"id": "o1", "typ": "org", "text": "Vertrieb", "x": 1, "y": 1},
-          {"id": "i1", "typ": "info", "text": "Bestellung", "x": 2, "y": 1},
+          {"id": "i1", "typ": "info", "text": "Bestellung", "x": 1, "y": 0},
           {"id": "x1", "typ": "xor", "x": 0, "y": 2},
           {"id": "e2", "typ": "ereignis", "text": "Ware vorrätig", "x": 0, "y": 3},
           {"id": "e3", "typ": "ereignis", "text": "Ware fehlt", "x": 1, "y": 3},
@@ -250,6 +250,12 @@ public class EchtFormen2026Tests
             """), EchtZeichnung.Epk, true, "M")), StringComparison.Ordinal);
         // Organisationseinheit an einem Ereignis
         Assert.Contains("hängen nur an Funktionen", Fehler(() => Epk(d => V(d)[1]!["nach"] = "e1")), StringComparison.Ordinal);
+        // Informationsobjekt an der Organisationseinheit statt an der Funktion (Chat-Fund F-A1)
+        Assert.Contains("hängen nur an Funktionen", Fehler(() => Epk(d => V(d)[2]!["nach"] = "o1")), StringComparison.Ordinal);
+        // Linie durch einen anderen Baustein (F-A1): Info-Objekt rechts neben der Organisationseinheit, Linie zur Funktion laeuft durch sie
+        Assert.Contains("die Linie läuft durch", Fehler(() => Epk(d => { d["elemente"]![3]!["x"] = 2; d["elemente"]![3]!["y"] = 1; })), StringComparison.Ordinal);
+        // Gegenprobe: schraeg daneben (nicht auf der Strecke) ist erlaubt
+        Assert.NotNull(Epk(d => { d["elemente"]![3]!["x"] = 2; d["elemente"]![3]!["y"] = 0; }));
         // Informationsobjekt ohne Richtung
         Assert.Contains("Richtung ein oder aus", Fehler(() => Epk(d => V(d)[2]!.AsObject().Remove("richtung"))), StringComparison.Ordinal);
         // beginnt mit Funktion
