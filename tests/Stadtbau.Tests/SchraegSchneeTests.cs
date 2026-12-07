@@ -38,6 +38,9 @@ public class SchraegSchneeTests
     {
         var vorher = Gegenprobe.OhneFuerTests;
         Gegenprobe.OhneFuerTests = "P688S";
+        // A 1.54.0 (H-05 Weg a3): der Splitter entstand aus der Drehung am Ort in der Welt; in Hauskoordinaten (kleine Zahlen) bleibt
+        // das flache Dreieck oft flach. Die Gegenprobe baut darum wie bis A 1.53.1 in Weltkoordinaten.
+        StadtSzene.WeltKoordinatenFuerTests = true;
         try
         {
             var rot = RotNach(30);
@@ -46,6 +49,7 @@ public class SchraegSchneeTests
         finally
         {
             Gegenprobe.OhneFuerTests = vorher;
+            StadtSzene.WeltKoordinatenFuerTests = false;
         }
     }
 }
