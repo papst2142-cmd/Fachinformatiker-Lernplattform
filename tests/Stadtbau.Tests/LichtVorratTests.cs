@@ -10,6 +10,10 @@ namespace Stadtbau.Tests;
 /// gleichzeitigen Fragen; das Ergebnis ist bytegleich mit einer neuen Rechnung; ein anderer Stand rechnet neu.
 /// Gegenprobe P689L: jedes Mal neu gerechnet (anderes Objekt, gleiche Bytes).
 /// </summary>
+/// Eigene Sammlung ohne Nebenlauf: der Vorrat ist prozessweit und behaelt nur die letzten Staende; liefen andere Tests mit
+/// Lichtrechnungen nebenher, koennte ihr Stand den des Tests verdraengen (Lauf am 07.12.2026: 1 von 3 gleichzeitigen Fragen
+/// bekam eine neue Rechnung, gleiche Bytes).
+[Collection("Licht-Vorrat allein")]
 public sealed class LichtVorratTests
 {
     private static readonly Lazy<StadtFassung> Fassung5 = new(() => AktiveFassung.LadenNummer(Daten.Lesen, 5));
@@ -96,3 +100,6 @@ public sealed class LichtVorratTests
         }
     }
 }
+
+[CollectionDefinition("Licht-Vorrat allein", DisableParallelization = true)]
+public sealed class LichtVorratAllein;
