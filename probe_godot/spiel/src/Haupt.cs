@@ -508,6 +508,11 @@ public partial class Haupt : Node3D
             _bilderSeitWechsel = 0;
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT abschnitt {_abschnitt} ms={jetzt:0}"));
         }
+        if (_abschnitt == 0 && _bilderSeitWechsel <= 12)
+        {
+            // Lauf 17: im Emulator blieb Mobile nach Abschnitt 0 stehen; die ersten Bilder einzeln
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT bild {_bilderSeitWechsel} ms={jetzt:0} drehung={_drehung:0.0}"));
+        }
         if (++_bilderLauf % 30 == 0)
         {
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT bilder {_bilderLauf} ms={jetzt:0}"));

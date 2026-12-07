@@ -35,13 +35,13 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - name: Godot zwischenspeichern
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot
@@ -85,7 +85,7 @@ jobs:
           echo "Export Windows: $(( $(date +%s) - s )) s"
           du -sh ../ausgabe/windows/*
       - name: Probe-Schluessel (eigener, nur fuer die Probe-APK; bleibt im Zwischenspeicher, damit Updates passen)
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/probe-schluessel
           key: godotprobe-schluessel-v1
@@ -256,7 +256,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -265,7 +265,7 @@ jobs:
           dotnet workload install android
           sudo apt-get update -q && sudo apt-get install -y -q astcenc
       - name: Probe-Schluessel
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/probe-schluessel
           key: godotprobe-schluessel-v1

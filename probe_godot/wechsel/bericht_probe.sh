@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Emulator-Probe GP-09 Punkt 3: zwei kurze Messlaeufe mit Renderer-Wechsel dazwischen (Spiel-Prozess startet neu),
 # danach muss EIN Gesamtbericht beide Laeufe enthalten (Kurztabelle mit beiden Renderern). Das Menue startet das Spiel
-# zweimal mit eigenen Startzeilen; das Spiel schreibt den Gesamtbericht als Datei (ohne Senden) und ins Protokoll.
+# zweimal mit eigenen Startzeilen (Lauf 17: erst Compatibility per Startzeile, dann Mobile; Mobile blieb im Emulator
+# nach dem ersten Abschnitt stehen); das Spiel schreibt den Gesamtbericht als Datei (ohne Senden) und ins Protokoll.
 # Aufruf: bericht_probe.sh <ausgabeordner>  (APK ist schon installiert, z. B. von emulator.sh)
 set -uo pipefail
 aus=$1
@@ -10,8 +11,8 @@ mkdir -p "$aus"
 adb shell am force-stop "$paket" || true
 adb logcat -c
 adb shell am start -n "$paket/com.godot.game.Menue" --ei auto 2 \
-  --es spiel_args "--messlauf,--kurz,--renderer-danach,--ende-datei\|--messlauf,--kurz,--bericht-datei,--ende-datei"
-ende=$(( $(date +%s) + 420 ))
+  --es spiel_args "--rendering-method,gl_compatibility,--rendering-driver,opengl3,--messlauf,--kurz,--ende-datei\|--messlauf,--kurz,--bericht-datei,--ende-datei"
+ende=$(( $(date +%s) + 600 ))
 foto=0
 while [ "$(date +%s)" -lt "$ende" ]; do
   if adb logcat -d -s GPWECHSEL:I | grep -q "menue_fertig"; then
