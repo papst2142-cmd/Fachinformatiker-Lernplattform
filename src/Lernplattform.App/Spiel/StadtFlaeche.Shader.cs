@@ -63,8 +63,16 @@ public sealed partial class StadtFlaeche
     /// <see cref="Grafikstufen.TexturenErlaubt"/>): die Texturteile fallen schon beim Uebersetzen weg (<c>OHNE_TEX</c>), das Bild ist
     /// gleich, weil sie dort nie laufen; ANGLE am PC ohne Grafikkarte brauchte fuer den vollen Shader 1218 statt 149 ms je Oeffnen.
     /// </summary>
-    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false)
+    /// <remarks>
+    /// A 1.53.1 (Weisung P12-695, Lenovo GPU): <paramref name="jz"/> = Jahreszeit fest im Pixel-Shader (0 Fruehling, 1 Sommer, 2 Herbst,
+    /// 3 Winter, <see cref="Jahreszeitnummer"/>); vorher ein Uniform (uJz), dann blieb der Code aller Jahreszeiten im Programm.
+    /// </remarks>
+    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false, int jz = 1)
     {
+        if (jz is < 0 or > 3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(jz));
+        }
         var ecke = autos ? AutoEcke : instanzen ? InstanzEcke : """
             in vec3 aOrt;
             in vec3 aNormale;
@@ -109,7 +117,6 @@ public sealed partial class StadtFlaeche
             uniform mediump sampler2D uSchatten;
             uniform highp vec4 uSchattenRahmen;
             uniform float uSchattenAn;
-            uniform float uJz;
             uniform float uWasserAn;
             uniform highp float uZeit;
             uniform float uKarteAn;
@@ -151,7 +158,9 @@ public sealed partial class StadtFlaeche
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
                 // A 1.51.0 Jahreszeiten (nur mit Texturen; ohne Grafikkarte bleiben die Farben wie bisher): Wiese im Fruehling
                 // Grass008, im Winter Schnee; Daecher im Winter ganz Schnee (Weisung P12-610); Wasser mit Wellen, im Winter Eis
-                int jz = int(uJz + 0.5);
+                // A 1.53.1 (Weisung P12-695, Lenovo GPU): die Jahreszeit ist fest im Programm (je Jahreszeit ein Programm, JZ), der
+                // Uebersetzer laesst den Code der anderen Jahreszeiten weg; gleiche Rechnung, gleiches Bild
+                const int jz = JZ;
                 #ifdef OHNE_TEX
                 bool mitTex = false;
                 #else
@@ -539,7 +548,8 @@ public sealed partial class StadtFlaeche
                 fFarbe = vec4(aus, 1.0);
             }
             """;
-        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + KachelnQuelle, StringComparison.Ordinal);
+        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + "#define JZ " + jz.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n"
+            + KachelnQuelle, StringComparison.Ordinal);
         return (Kopf(es, v, ecke: true) + ecke, Kopf(es, v, ecke: false) + pixel);
     }
 
@@ -595,9 +605,29 @@ public sealed partial class StadtFlaeche
     public static bool ShaderVollFuerTests { get => ShaderVoll.Value; set => ShaderVoll.Value = value; }
     private static readonly AsyncLocal<bool> ShaderVoll = new();
 
-    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false)
+    /// <summary>
+    /// Ein Programm uebersetzen (oder aus dem Speicher laden) und seine Textur-Einheiten setzen. A 1.53.1 (Weisung P12-695): je
+    /// Jahreszeit ein eigenes Programm, das auch spaeter (beim ersten Bild einer anderen Jahreszeit) entstehen kann; darum stehen die
+    /// festen Einheiten gleich hier und nicht erst beim Anlegen der Texturen (dort werden sie weiter fuer alle gesetzt).
+    /// </summary>
+    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false, int jz = 1)
     {
-        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex);
+        var p = ProgrammBauen(gl, es, v, autos, instanzen, jz);
+        gl.UseProgram(p);
+        foreach (var (name, einheit) in (ReadOnlySpan<(string, int)>)[("uTexFarbe", EinheitFarbe), ("uTexTiefe", EinheitTiefe), ("uSchatten", EinheitLicht), ("uBodenKarte", EinheitBoden)])
+        {
+            var ort = gl.GetUniformLocationString(p, name);
+            if (ort >= 0)
+            {
+                gl.Uniform1i(ort, einheit);
+            }
+        }
+        return p;
+    }
+
+    private int ProgrammBauen(GlInterface gl, bool es, GlVersion v, bool autos, bool instanzen, int jz)
+    {
+        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex, jz);
         // Sammelliste 512: schon einmal in diesem Programmlauf uebersetzt -> fertiges Programm laden
         var schluessel = ProgrammSchluessel(gl, eckeQuelle, pixelQuelle, autos, instanzen);
         if (ProgrammAusSpeicher(gl, schluessel) is var gespeichert and not 0)

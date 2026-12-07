@@ -653,21 +653,11 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
                 // Welle A 1.41.0 (Weisung P12-548 Punkt 1): die Zeile "Spiel betreten in Teilen" ueberlebt ein neues OpenGL
                 + (BetretenZeile.Length > 0 ? "\n" + BetretenZeile : "");
             ShaderOhneTex = !ShaderVoll.Value && !Grafikstufen.TexturenErlaubt(gl.Renderer, out _);
-            _programm = Programm(gl, es, v);
-            _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");
-            _ortModell = gl.GetUniformLocationString(_programm, "uModell");
-            _ortHell = gl.GetUniformLocationString(_programm, "uHell");
-            _ortDurch = gl.GetUniformLocationString(_programm, "uDurch");
-            _lichtOrte = [.. new[] { "uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ" }.Select(n => gl.GetUniformLocationString(_programm, n))];
-            _dunstOrte = DunstOrte(gl, _programm);
-            _autoProgramm = Programm(gl, es, v, autos: true);
-            _autoOrtSichtProj = gl.GetUniformLocationString(_autoProgramm, "uSichtProj");
-            _autoOrtLagen = gl.GetUniformLocationString(_autoProgramm, "uAutos");
-            _autoOrtHell = gl.GetUniformLocationString(_autoProgramm, "uHell");
-            _autoOrtDurch = gl.GetUniformLocationString(_autoProgramm, "uDurch");
-            _autoLichtOrte = [.. new[] { "uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ" }.Select(n => gl.GetUniformLocationString(_autoProgramm, n))];
-            _autoDunstOrte = DunstOrte(gl, _autoProgramm);
-            InstanzenEinrichten(gl, es, v);
+            // A 1.53.1 (Weisung P12-695): je Jahreszeit ein Programmsatz; beim Einrichten der Sommer (auch jeder Innenraum)
+            (_glEsMerk, _glVMerk) = (es, v);
+            ProgrammeFrei(null);
+            InstanzenEinrichten(gl);
+            ProgrammeWaehlen(gl, 1);
             GrafikEinrichten(gl, es, v);
             // Welle G5a: Texturen im Hintergrund lesen, hochgeladen wird beim ersten Bild, sobald sie da sind
             TexturenVergessen();
@@ -728,9 +718,7 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _lieferpaketZahl = 0;
         _szeneNeu = true;
         _innenNeu = true;
-        _programm = 0;
-        _autoProgramm = 0;
-        _instanzProgramm = 0;
+        ProgrammeFrei(null);
         TexturenVergessen();
         LichtVergessen();
         BodenkarteVergessen();
@@ -771,17 +759,9 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         _autoNetze.Clear();
         _neuNetze.Clear();
         _paket.Clear();
-        if (_autoProgramm != 0)
-        {
-            gl.DeleteProgram(_autoProgramm);
-            _autoProgramm = 0;
-        }
         InstanzenFrei(gl);
-        if (_instanzProgramm != 0)
-        {
-            gl.DeleteProgram(_instanzProgramm);
-            _instanzProgramm = 0;
-        }
+        // A 1.53.1: alle Programmsaetze (je Jahreszeit einer)
+        ProgrammeFrei(gl);
         _flaechen.Clear();
         _haeuser.Clear();
         _haeuserFern.Clear();
@@ -800,11 +780,6 @@ public sealed partial class StadtFlaeche : GlFlaeche, ICustomHitTest
         // Phase 12 Welle 2: oben freigegeben, beim naechsten Start neu laden (sonst zeichnet er einen geloeschten Puffer)
         _lieferpaket = null;
         _lieferpaketZahl = 0;
-        if (_programm != 0)
-        {
-            gl.DeleteProgram(_programm);
-            _programm = 0;
-        }
         GlBereit = false;
     }
 
