@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.53.1
+Das Spiel gibt der Grafikkarte weniger Arbeit, damit es auf schwächeren Tablets flüssiger läuft. Das Bild bleibt genau gleich.
+
+- Die Zeichenprogramme der Grafikkarte enthalten jetzt nur noch die Teile der aktuellen Jahreszeit. Bisher rechnete die Grafikkarte für jeden Bildpunkt den Code aller vier Jahreszeiten mit; auf manchen Tablets kostete das viel Zeit.
+- Draußen zeichnet das Spiel die Häuser vor dem Boden. Was hinter einem Haus liegt, muss die Grafikkarte dadurch nicht mehr ausmalen.
+- Der Problembericht nennt die Variante der Zeichenprogramme und zeigt, wie gleichmäßig die Bilder beim Scrollen außerhalb des Spiels kommen (Lernteil, Fragen, Listen). So lässt sich ein Ruckeln beim Scrollen genau einordnen.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.0
 Das Spiel wählt Vulkan jetzt schon beim ersten Betreten, und die Prüfung, ob ein Gerät Vulkan kann, misst genauer.
 

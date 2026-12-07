@@ -7,6 +7,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 29,
+    "befehle": 1244,
+    "jahreszeit": 1,
+    "ohne_tex": false,
+    "verzweigungen": 53
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_0c01a120da96fb34.frag.spv",
@@ -281,6 +288,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 592,
+    "jahreszeit": 0,
+    "ohne_tex": true,
+    "verzweigungen": 31
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_58cb87182895b7ea.frag.spv",
@@ -483,6 +497,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 683,
+    "jahreszeit": 3,
+    "ohne_tex": true,
+    "verzweigungen": 37
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_7d45d1261cf989d3.frag.spv",
@@ -684,6 +705,13 @@
    "block": {
     "binding": 0,
     "groesse": 608
+   },
+   "budget": {
+    "abrufe": 31,
+    "befehle": 1279,
+    "jahreszeit": 0,
+    "ohne_tex": false,
+    "verzweigungen": 55
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
@@ -959,6 +987,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 23,
+    "befehle": 1378,
+    "jahreszeit": 3,
+    "ohne_tex": false,
+    "verzweigungen": 63
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_c5a87dd22e9d5dd1.frag.spv",
@@ -1232,6 +1267,13 @@
    "block": {
     "binding": 0,
     "groesse": 608
+   },
+   "budget": {
+    "abrufe": 32,
+    "befehle": 1468,
+    "jahreszeit": 2,
+    "ohne_tex": false,
+    "verzweigungen": 66
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
@@ -1507,6 +1549,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 581,
+    "jahreszeit": 1,
+    "ohne_tex": true,
+    "verzweigungen": 30
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_f5684732912b0502.frag.spv",
@@ -1709,6 +1758,13 @@
     "binding": 0,
     "groesse": 608
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 632,
+    "jahreszeit": 2,
+    "ohne_tex": true,
+    "verzweigungen": 36
+   },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
    "frag": {
     "datei": "65460ba24ac34023_fe514407c1115cf0.frag.spv",
@@ -1910,6 +1966,13 @@
    "block": {
     "binding": 0,
     "groesse": 1568
+   },
+   "budget": {
+    "abrufe": 29,
+    "befehle": 1244,
+    "jahreszeit": 1,
+    "ohne_tex": false,
+    "verzweigungen": 53
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
@@ -2185,6 +2248,13 @@
     "binding": 0,
     "groesse": 1568
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 592,
+    "jahreszeit": 0,
+    "ohne_tex": true,
+    "verzweigungen": 31
+   },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
     "datei": "94852caa2557372c_58cb87182895b7ea.frag.spv",
@@ -2387,6 +2457,13 @@
     "binding": 0,
     "groesse": 1568
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 683,
+    "jahreszeit": 3,
+    "ohne_tex": true,
+    "verzweigungen": 37
+   },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
     "datei": "94852caa2557372c_7d45d1261cf989d3.frag.spv",
@@ -2588,6 +2665,13 @@
    "block": {
     "binding": 0,
     "groesse": 1568
+   },
+   "budget": {
+    "abrufe": 31,
+    "befehle": 1279,
+    "jahreszeit": 0,
+    "ohne_tex": false,
+    "verzweigungen": 55
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
@@ -2863,6 +2947,13 @@
     "binding": 0,
     "groesse": 1568
    },
+   "budget": {
+    "abrufe": 23,
+    "befehle": 1378,
+    "jahreszeit": 3,
+    "ohne_tex": false,
+    "verzweigungen": 63
+   },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
     "datei": "94852caa2557372c_c5a87dd22e9d5dd1.frag.spv",
@@ -3136,6 +3227,13 @@
    "block": {
     "binding": 0,
     "groesse": 1568
+   },
+   "budget": {
+    "abrufe": 32,
+    "befehle": 1468,
+    "jahreszeit": 2,
+    "ohne_tex": false,
+    "verzweigungen": 66
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
@@ -3411,6 +3509,13 @@
     "binding": 0,
     "groesse": 1568
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 581,
+    "jahreszeit": 1,
+    "ohne_tex": true,
+    "verzweigungen": 30
+   },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
     "datei": "94852caa2557372c_f5684732912b0502.frag.spv",
@@ -3613,6 +3718,13 @@
     "binding": 0,
     "groesse": 1568
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 632,
+    "jahreszeit": 2,
+    "ohne_tex": true,
+    "verzweigungen": 36
+   },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
    "frag": {
     "datei": "94852caa2557372c_fe514407c1115cf0.frag.spv",
@@ -3814,6 +3926,13 @@
    "block": {
     "binding": 0,
     "groesse": 576
+   },
+   "budget": {
+    "abrufe": 29,
+    "befehle": 1244,
+    "jahreszeit": 1,
+    "ohne_tex": false,
+    "verzweigungen": 53
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
@@ -4129,6 +4248,13 @@
     "binding": 0,
     "groesse": 576
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 592,
+    "jahreszeit": 0,
+    "ohne_tex": true,
+    "verzweigungen": 31
+   },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
     "datei": "b56370d59ce74e36_58cb87182895b7ea.frag.spv",
@@ -4371,6 +4497,13 @@
     "binding": 0,
     "groesse": 576
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 683,
+    "jahreszeit": 3,
+    "ohne_tex": true,
+    "verzweigungen": 37
+   },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
     "datei": "b56370d59ce74e36_7d45d1261cf989d3.frag.spv",
@@ -4612,6 +4745,13 @@
    "block": {
     "binding": 0,
     "groesse": 576
+   },
+   "budget": {
+    "abrufe": 31,
+    "befehle": 1279,
+    "jahreszeit": 0,
+    "ohne_tex": false,
+    "verzweigungen": 55
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
@@ -4927,6 +5067,13 @@
     "binding": 0,
     "groesse": 576
    },
+   "budget": {
+    "abrufe": 23,
+    "befehle": 1378,
+    "jahreszeit": 3,
+    "ohne_tex": false,
+    "verzweigungen": 63
+   },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
     "datei": "b56370d59ce74e36_c5a87dd22e9d5dd1.frag.spv",
@@ -5240,6 +5387,13 @@
    "block": {
     "binding": 0,
     "groesse": 576
+   },
+   "budget": {
+    "abrufe": 32,
+    "befehle": 1468,
+    "jahreszeit": 2,
+    "ohne_tex": false,
+    "verzweigungen": 66
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
@@ -5555,6 +5709,13 @@
     "binding": 0,
     "groesse": 576
    },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 581,
+    "jahreszeit": 1,
+    "ohne_tex": true,
+    "verzweigungen": 30
+   },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
     "datei": "b56370d59ce74e36_f5684732912b0502.frag.spv",
@@ -5796,6 +5957,13 @@
    "block": {
     "binding": 0,
     "groesse": 576
+   },
+   "budget": {
+    "abrufe": 1,
+    "befehle": 632,
+    "jahreszeit": 2,
+    "ohne_tex": true,
+    "verzweigungen": 36
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
    "frag": {
