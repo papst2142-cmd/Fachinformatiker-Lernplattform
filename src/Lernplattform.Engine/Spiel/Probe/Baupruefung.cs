@@ -342,6 +342,103 @@ public static partial class Baupruefung
         }
         var dn = Math.Min(ur.Length, netz.Indizes.Count / 3);
         var baeume = Baeume.TryGetValue(netz, out var bl) ? bl : null;
+        // A 1.54.0 (Hausbau schneller, Weisung H-03): ist das Netz seit dem letzten Aufruf bitgleich (Ecken, Indizes, Modellfarben,
+        // Baeume, T-Stoesse, Gegenprobe), kommt dieselbe Liste zurueck. Eine Liste ist ein fester Stand (wird nie geaendert), darum
+        // gelten auch alle aus ihr gerechneten Vorraete (Kanten, Raender, Gruppen, Stufen) weiter; gleiches Ergebnis wie neu gerechnet
+        var letzte = SucheAltFuerTests ? null : LetzteTeile.GetOrCreateValue(netz);
+        if (letzte is not null && letzte.Gleich(netz, ur, baeume))
+        {
+            return letzte.Liste!;
+        }
+        var liste = TeileOhneLetzte(netz, ur, dn, baeume);
+        letzte?.Merken(netz, ur, baeume, liste);
+        return liste;
+    }
+
+    /// <summary>A 1.54.0 (Hausbau schneller, Weisung H-03): die letzte Teile-Liste je Netz mit allen Eingaben (bitgleich verglichen).</summary>
+    private sealed class TeileStand
+    {
+        private float[] _ecken = [];
+        private uint[] _indizes = [];
+        private Vector3[] _ur = [];
+        private (int, int)[] _baeume = [];
+        private bool _mitBaeumen;
+        private KeyValuePair<int, (Vector3 A, Vector3 B, Vector3 C)>[]? _ganz;
+        private string? _gegenprobe;
+        private int _eckenAnzahl = -1;
+        private int _indizesAnzahl = -1;
+        public List<Teil>? Liste;
+
+        public bool Gleich(Netz netz, Vector3[] ur, List<(int Von, int Bis)>? baeume)
+        {
+            if (Liste is null || netz.EckenFeld.Length != _eckenAnzahl || netz.IndizesFeld.Length != _indizesAnzahl || ur.Length != _ur.Length
+                || Gegenprobe.OhneFuerTests != _gegenprobe || (baeume is not null) != _mitBaeumen
+                || (baeume?.Count ?? 0) != _baeume.Length || (netz.StossGanz?.Count ?? -1) != (_ganz?.Length ?? -1))
+            {
+                return false;
+            }
+            if (!System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(netz.EckenFeld).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<float, int>(_ecken.AsSpan(0, _eckenAnzahl)))
+                || !netz.IndizesFeld.SequenceEqual(_indizes.AsSpan(0, _indizesAnzahl))
+                || !System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(ur.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.Cast<Vector3, int>(_ur.AsSpan())))
+            {
+                return false;
+            }
+            for (var i = 0; i < _baeume.Length; i++)
+            {
+                if (baeume![i] != _baeume[i])
+                {
+                    return false;
+                }
+            }
+            if (_ganz is not null)
+            {
+                var i = 0;
+                foreach (var kv in netz.StossGanz!)
+                {
+                    var (k, v) = (_ganz[i].Key, _ganz[i].Value);
+                    if (kv.Key != k || !Bitgleich(kv.Value.A, v.A) || !Bitgleich(kv.Value.B, v.B) || !Bitgleich(kv.Value.C, v.C))
+                    {
+                        return false;
+                    }
+                    i++;
+                }
+            }
+            return true;
+        }
+
+        private static bool Bitgleich(Vector3 a, Vector3 b) =>
+            BitConverter.SingleToInt32Bits(a.X) == BitConverter.SingleToInt32Bits(b.X) && BitConverter.SingleToInt32Bits(a.Y) == BitConverter.SingleToInt32Bits(b.Y)
+            && BitConverter.SingleToInt32Bits(a.Z) == BitConverter.SingleToInt32Bits(b.Z);
+
+        public void Merken(Netz netz, Vector3[] ur, List<(int Von, int Bis)>? baeume, List<Teil> liste)
+        {
+            var e = netz.EckenFeld;
+            if (_ecken.Length < e.Length)
+            {
+                _ecken = new float[e.Length];
+            }
+            e.CopyTo(_ecken);
+            _eckenAnzahl = e.Length;
+            var ix = netz.IndizesFeld;
+            if (_indizes.Length < ix.Length)
+            {
+                _indizes = new uint[ix.Length];
+            }
+            ix.CopyTo(_indizes);
+            _indizesAnzahl = ix.Length;
+            _ur = [.. ur];
+            _mitBaeumen = baeume is not null;
+            _baeume = baeume is null ? [] : [.. baeume.Select(b => (b.Von, b.Bis))];
+            _ganz = netz.StossGanz is { } g ? [.. g] : null;
+            _gegenprobe = Gegenprobe.OhneFuerTests;
+            Liste = liste;
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Netz, TeileStand> LetzteTeile = [];
+
+    private static List<Teil> TeileOhneLetzte(Netz netz, Vector3[] ur, int dn, List<(int Von, int Bis)>? baeume)
+    {
         // A 1.52.0 (Hausbau schneller): die Hilfsfelder kommen aus dem gemeinsamen Vorrat (ArrayPool) statt jedes Mal neu (grosse Felder
         // liegen sonst im Large Object Heap und loesen mitten im Bau volle Speicherbereinigungen aus); gleiche Rechnung
         var pool = System.Buffers.ArrayPool<Vector3>.Shared;
