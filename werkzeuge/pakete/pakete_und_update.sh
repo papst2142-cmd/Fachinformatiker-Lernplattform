@@ -172,7 +172,17 @@ warte_auf() { # Version, die erreicht sein muss (Update laeuft nach dem Beenden 
     if tail -n 1 "$LERNPLATTFORM_UPDATE_BERICHT" | grep -q "Version $1;"; then return 0; fi
     sleep 4
   done
-  echo "FEHLER: Version $1 nicht erreicht"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; return 1
+  echo "FEHLER: Version $1 nicht erreicht"; cat "$LERNPLATTFORM_UPDATE_BERICHT"; diagnose; return 1
+}
+
+diagnose() { # Sammelliste 520 (Lauf 1460 V1): wie endete der Lauf? update.log (Zeilen "Auto ...") und Velopack-Protokoll
+  echo "----- update.log (letzte 40 Zeilen) -----"
+  tail -n 40 "$LERNPLATTFORM_DATEN/update.log" 2>/dev/null || echo "(kein update.log)"
+  local vlog="${LOCALAPPDATA:-}/velopack/velopack.log"
+  if [ -n "${LOCALAPPDATA:-}" ] && [ -f "$vlog" ]; then
+    echo "----- velopack.log (letzte 60 Zeilen) -----"
+    tail -n 60 "$vlog"
+  fi
 }
 
 letzte() { # letzte Zeile des Berichts ohne \r (Windows schreibt CRLF; grep -x vergleicht die ganze Zeile)
