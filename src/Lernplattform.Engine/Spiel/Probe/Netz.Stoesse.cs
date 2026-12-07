@@ -137,6 +137,7 @@ public sealed partial class Netz
         {
             _ecken.Add(j < 3 ? pf[j] : _ecken[(a * Zahlen) + j] + ((_ecken[(b * Zahlen) + j] - _ecken[(a * Zahlen) + j]) * t));
         }
+        Kopie(neu, a);
         // Sommerfarbe gleich gerechnet (so gleicht sie im Sommer bitgenau der Farbe)
         if (_sommer is { } so)
         {
@@ -155,6 +156,7 @@ public sealed partial class Netz
             var v0 = _ecken[(ecke[0] * Zahlen) + j];
             _ecken.Add(v0 + ((_ecken[(ecke[1] * Zahlen) + j] - v0 + (_ecken[(ecke[2] * Zahlen) + j] - v0)) / 3f));
         }
+        Kopie(neu, ecke[0]);
         if (_sommer is { } so)
         {
             var s0 = so[ecke[0]];
@@ -203,6 +205,7 @@ public sealed partial class Netz
                 {
                     _ecken.Add(_ecken[(quelle * Zahlen) + z] + (z < 3 ? verschoben[z] : 0f));
                 }
+                Kopie(AnzahlEcken - 1, quelle);
             }
             // Umlauf wie das hintere Dreieck (Normale n)
             var gleich = Vector3.Dot(Vector3.Cross(b - a, (b + sb) - a), n) > 0f;

@@ -53,7 +53,17 @@ public static class Nachtlicht
     /// Matrix4x4, Modellfaerbung?, List{Vector3}?)"/>): Glas wird an der Farbe des Dreiecks erkannt, nicht an einer Ecke
     /// (Weisung P12-50: mit Farbverlauf kann die erste Ecke anders aussehen als die Flaeche); ohne Liste die erste Ecke.
     /// </summary>
-    public static int GlasMarkieren(Netz netz, int von, string seed, IReadOnlyList<Vector3>? dreiecksfarben = null)
+    public static int GlasMarkieren(Netz netz, int von, string seed, IReadOnlyList<Vector3>? dreiecksfarben = null) =>
+        GlasMarkieren(netz, von, seed, dreiecksfarben, null, null);
+
+    /// <summary>
+    /// A 1.54.0 (Weisung H-05, Weg a3): wie oben; <paramref name="unteilbar"/> bekommt die Ecken jeder Scheibe, die leuchten kann
+    /// (an oder aus: sie wird an T-Stoessen nie geteilt, so ist die Form des Hauses vom Wuerfel unabhaengig). Mit
+    /// <paramref name="ausEcken"/> leuchtet im Bau jede solche Scheibe (alle Schritte behandeln sie gleich), und die Ecken der
+    /// Scheiben, die der Wuerfel ausschaltet, kommen in die Liste (Licht aus nach dem Bau, <see cref="Netz.Ausloeschen"/>).
+    /// </summary>
+    public static int GlasMarkieren(Netz netz, int von, string seed, IReadOnlyList<Vector3>? dreiecksfarben, HashSet<int>? unteilbar,
+        List<int>? ausEcken)
     {
         var indizes = netz.IndizesFeld;
         var dreiecke = new List<int>();
@@ -118,6 +128,7 @@ public static class Nachtlicht
         }
         var an = 0;
         var ecken = new HashSet<int>();
+        var aus = new HashSet<int>();
         foreach (var (min, max, liste) in scheiben.Values)
         {
             var mass = max - min;
@@ -127,10 +138,31 @@ public static class Nachtlicht
             {
                 continue;
             }
+            if (unteilbar is not null)
+            {
+                foreach (var d in liste)
+                {
+                    for (var k = 0; k < 3; k++)
+                    {
+                        unteilbar.Add((int)indizes[d + k]);
+                    }
+                }
+            }
             var mitte = (min + max) / 2;
             var name = string.Create(CultureInfo.InvariantCulture, $"{seed}|{MathF.Round(mitte.X, 2)}|{MathF.Round(mitte.Y, 2)}|{MathF.Round(mitte.Z, 2)}");
             if (!StadtSzene.Licht(name, 0, GlasAnteil))
             {
+                if (ausEcken is not null)
+                {
+                    foreach (var d in liste)
+                    {
+                        for (var k = 0; k < 3; k++)
+                        {
+                            ecken.Add((int)indizes[d + k]);
+                            aus.Add((int)indizes[d + k]);
+                        }
+                    }
+                }
                 continue;
             }
             foreach (var d in liste)
@@ -142,6 +174,7 @@ public static class Nachtlicht
             }
             an++;
         }
+        ausEcken?.AddRange(aus.Order());
         foreach (var e in ecken)
         {
             netz.Leuchten(e, e + 1);

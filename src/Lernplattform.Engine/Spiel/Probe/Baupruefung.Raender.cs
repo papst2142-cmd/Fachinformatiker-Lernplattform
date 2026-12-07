@@ -263,6 +263,7 @@ public static partial class Baupruefung
         var gitter = new Dictionary<(int, int, int), List<(int I, Vector3 N)>>();
         var n = new Vector3[dn];
         var gut = new bool[dn];
+        var unteilbar = Unteilbar.TryGetValue(netz, out var ut) ? ut : null;
         for (var d = 0; d < dn; d++)
         {
             var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
@@ -272,7 +273,7 @@ public static partial class Baupruefung
                 continue;
             }
             // leuchtende Scheiben werden nie geteilt, ihre Ecken teilen aber die Nachbarn
-            gut[d] = Gegenprobe.Ohne("P682G") || !Nachtlicht.Leuchtet(netz.FarbeAn((int)ix[d * 3]));
+            gut[d] = Gegenprobe.Ohne("P682G") || (!Nachtlicht.Leuchtet(netz.FarbeAn((int)ix[d * 3])) && !Unteilbar3(unteilbar, ix, d));
             n[d] = Vector3.Normalize(k);
             for (var j = 0; j < 3; j++)
             {
@@ -363,6 +364,7 @@ public static partial class Baupruefung
         var einmal = new HashSet<(int, int, int, int)>();
         var n = new Vector3[dn];
         var gut = new bool[dn];
+        var unteilbar = Unteilbar.TryGetValue(netz, out var ut) ? ut : null;
         for (var d = 0; d < dn; d++)
         {
             var (a, b, c) = (P((int)ix[d * 3]), P((int)ix[(d * 3) + 1]), P((int)ix[(d * 3) + 2]));
@@ -371,7 +373,7 @@ public static partial class Baupruefung
             {
                 continue;
             }
-            gut[d] = Gegenprobe.Ohne("P682G") || !Nachtlicht.Leuchtet(netz.FarbeAn((int)ix[d * 3]));
+            gut[d] = Gegenprobe.Ohne("P682G") || (!Nachtlicht.Leuchtet(netz.FarbeAn((int)ix[d * 3])) && !Unteilbar3(unteilbar, ix, d));
             n[d] = Vector3.Normalize(k);
             var fach = Fach(n[d]);
             for (var j = 0; j < 3; j++)
@@ -575,6 +577,10 @@ public static partial class Baupruefung
     }
 
     /// <summary>Fach einer Normale nach ihrer groessten Komponente: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.</summary>
+    /// <summary>A 1.54.0 (H-05): alle drei Ecken des Dreiecks <paramref name="d"/> gehoeren zu einer Scheibe, die leuchten kann.</summary>
+    private static bool Unteilbar3(HashSet<int>? unteilbar, IReadOnlyList<uint> ix, int d) =>
+        unteilbar is not null && unteilbar.Contains((int)ix[d * 3]) && unteilbar.Contains((int)ix[(d * 3) + 1]) && unteilbar.Contains((int)ix[(d * 3) + 2]);
+
     private static int Fach(Vector3 v)
     {
         var (ax, ay, az) = (MathF.Abs(v.X), MathF.Abs(v.Y), MathF.Abs(v.Z));

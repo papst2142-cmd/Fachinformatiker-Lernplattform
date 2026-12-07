@@ -367,6 +367,11 @@ public sealed partial class StadtSzene
 
     private Netz HausNetz(StadtHaus haus, bool fern, Func<int, GrafikModell?> modellAn, bool mitTexturen)
     {
+        // A 1.54.0 (Weisung H-05, Weg a3): Scheiben, die leuchten koennen, werden nie geteilt und leuchten im Bau alle; der Wuerfel
+        // je Hausnummer schaltet sie erst nach dem Bau aus (ausEcken), die Fenster der eigenen Teile bekommen ihr Licht danach
+        // (FensterLichtSetzen): die Schritte des Baus haengen nicht am Lichtwuerfel
+        var unteilbar = new HashSet<int>();
+        List<int>? ausEcken = LichtImBau.Value ? null : [];
         var ohne = new List<(int Von, int Bis)>();
         var sattel = new List<(int Von, int Bis)>();
         var stueckListe = new List<(int Von, int Bis, string Name)>();
@@ -389,7 +394,7 @@ public sealed partial class StadtSzene
                     var ecken = netz.AnzahlEcken;
                     var flaechen = new List<Vector3>();
                     netz.Hinzu(modell, Stuecke[i].Lage, null, flaechen);
-                    Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                    Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen, unteilbar, ausEcken);
                     OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
                     OhneStossMerken(netz, Stuecke[i].Name, von);
                     stueckListe.Add((ecken, netz.AnzahlEcken, Stuecke[i].Name));
@@ -400,7 +405,8 @@ public sealed partial class StadtSzene
                 return netz;
             }
             stueckListe.Insert(0, (0, eigeneBis, "teile"));
-            return HausFertig(netz, haus, fern, ohne, sattel, stueckListe, eigeneBis);
+            Baupruefung.Unteilbar.AddOrUpdate(netz, unteilbar);
+            return HausFertig(netz, haus, fern, ohne, sattel, stueckListe, eigeneBis, ausEcken);
         }
         // Phase 8 W9: am Haus Schnee nur auf dem Dach; Baeume am Haus (Modellname mit "tree") wie die Baeume der Stadt
         var gefaerbt = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Haus), UnterseiteBis = Unterseiten };
@@ -428,7 +434,7 @@ public sealed partial class StadtSzene
                 var flaechen = new List<Vector3>();
                 // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
                 gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
-                Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen, unteilbar, ausEcken);
                 if (art == Faerbeart.Stadt)
                 {
                     // A 1.52.0, P12-677: Baeume fuer die Baupruefung merken (Bereich der Indizes)
@@ -444,7 +450,8 @@ public sealed partial class StadtSzene
             return gefaerbt;
         }
         stueckListe.Insert(0, (0, eigeneBis2, "teile"));
-        return HausFertig(gefaerbt, haus, fern, ohne, sattel, stueckListe, eigeneBis2);
+        Baupruefung.Unteilbar.AddOrUpdate(gefaerbt, unteilbar);
+        return HausFertig(gefaerbt, haus, fern, ohne, sattel, stueckListe, eigeneBis2, ausEcken);
     }
 
     /// <summary>
@@ -485,7 +492,7 @@ public sealed partial class StadtSzene
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
     private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
-        int eigeneBis, Vector3? fassade)
+        int eigeneBis, Vector3? fassade, bool lichtSpaeter)
     {
         if (!TexturenAus.Value)
         {
@@ -501,7 +508,7 @@ public sealed partial class StadtSzene
             if (!FensterAlt.Value && HatEigeneFenster(haus))
             {
                 Baupruefung.EigeneEcken.AddOrUpdate(netz, new(eigeneBis));
-                netz.FensterBild(eigeneBis);
+                netz.FensterBild(eigeneBis, lichtSpaeter);
             }
             // A 1.52.0 (Weisung P12-682, Entscheid F01): dunkle Kaesten vor Glasscheiben der Modelle verschwinden (Fehlerart o)
             if (!Gegenprobe.Ohne("P682O"))
@@ -578,7 +585,7 @@ public sealed partial class StadtSzene
     /// Wegfaerben weiterer Tueren wird dafuer vor den T-Stoessen bestimmt (sie baut ein eigenes Netz, gleiches Ergebnis).
     /// </summary>
     private Netz HausFertig(Netz netz, StadtHaus haus, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
-        List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis)
+        List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis, List<int>? ausEcken)
     {
         Fassadenregeln.Stuecke = stueckListe;
         var fassade = FassadeVorher(haus, fern, ohne);
@@ -586,12 +593,17 @@ public sealed partial class StadtSzene
         if (schluessel is not null && HausVorrat.Holen(schluessel) is { } fertig)
         {
             Fassadenregeln.Stuecke = null;
+            LichtNachBau(fertig, ausEcken);
             QuestgeberAmHaus(fertig, haus, fern);
             return fertig;
         }
         // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
+        if (ausEcken is not null)
+        {
+            netz.KopienMerken();
+        }
         StoesseSchliessen(netz);
-        TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, fassade);
+        TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, fassade, ausEcken is not null);
         Fassadenregeln.Stuecke = null;
         // A 1.52.0 (P12-682 N2): offene Stufen nach allen Marken mit Schutzstreifen schliessen (Baeume und Deko bleiben)
         if (!Gegenprobe.Ohne("P682T")) { netz.StufenSchliessen(Baupruefung.OhneStoss.TryGetValue(netz, out var os) ? os : null); }
@@ -605,9 +617,30 @@ public sealed partial class StadtSzene
         {
             HausVorrat.Merken(schluessel, netz);
         }
+        LichtNachBau(netz, ausEcken);
         QuestgeberAmHaus(netz, haus, fern);
         return netz;
     }
+
+    /// <summary>
+    /// A 1.54.0 (Weisung H-05, Weg a3): das Licht eines Hauses nach dem Bau, gleich gewuerfelt wie bisher: die Scheiben der Modelle,
+    /// die der Wuerfel je Hausnummer und Scheibe ausschaltet (<paramref name="ausEcken"/>), verlieren ihre Leuchtmarke, und die eigenen
+    /// Fenster bekommen ihr Licht.
+    /// </summary>
+    private static void LichtNachBau(Netz netz, List<int>? ausEcken)
+    {
+        if (ausEcken is null)
+        {
+            return;
+        }
+        netz.Ausloeschen(ausEcken);
+        netz.KopienVergessen();
+        netz.FensterLichtSetzen(Vector3.Zero);
+    }
+
+    /// <summary>Gegenprobe A 1.54.0 (H-05): das Licht im Bau wie bis A 1.53.1 (Wuerfel vor den Schritten), nur Tests, je Ablauf.</summary>
+    public static bool LichtImBauFuerTests { get => LichtImBau.Value; set => LichtImBau.Value = value; }
+    private static readonly AsyncLocal<bool> LichtImBau = new();
 
     /// <summary>A 1.52.0 (P12-682 N2): Indexbereich eines Modells ohne Textur (Baum, Deko) fuer T-Stoesse und Baupruefung merken.</summary>
     private static void OhneStossMerken(Netz netz, string name, int von)

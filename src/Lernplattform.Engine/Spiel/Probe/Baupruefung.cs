@@ -247,6 +247,13 @@ public static partial class Baupruefung
     /// <summary>A 1.52.0 (P12-682 N2): Indexbereiche der Modelle ohne Textur (Baeume, Deko) in einem Hausnetz, fuer T-Stoesse (Art t).</summary>
     public static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Netz, List<(int Von, int Bis)>> OhneStoss = [];
 
+    /// <summary>
+    /// A 1.54.0 (Weisung H-05, Weg a3): Ecken der Glasscheiben der Modelle, die nachts leuchten koennen (an oder aus,
+    /// <see cref="Nachtlicht.GlasMarkieren(Netz, int, string, IReadOnlyList{Vector3}?, HashSet{int}?, List{int}?)"/>); ein Dreieck mit
+    /// drei solchen Ecken wird an T-Stoessen nie geteilt (wie eine leuchtende Scheibe), so haengt die Form nicht am Lichtwuerfel.
+    /// </summary>
+    public static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Netz, HashSet<int>> Unteilbar = [];
+
     /// <summary>P12-680: Modellfarbe (roh, Mittel der drei Ecken) je Dreieck vor dem Markieren, gesetzt von Netz.HausMarkieren.</summary>
     public static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Netz, Vector3[]> Ur = [];
 

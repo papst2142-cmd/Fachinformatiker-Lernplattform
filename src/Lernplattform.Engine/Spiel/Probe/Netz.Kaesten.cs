@@ -61,6 +61,7 @@ public sealed partial class Netz
                             {
                                 _ecken.Add(_ecken[(e * Zahlen) + z]);
                             }
+                            Kopie(neu, e);
                             kopien[e] = neu;
                         }
                         _indizes[(d * 3) + k] = (uint)neu;

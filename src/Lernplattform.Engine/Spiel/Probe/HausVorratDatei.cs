@@ -17,7 +17,7 @@ public sealed class HausVorratDatei
     public const string Datei = "inhalte_csharp/spiel/hausvorrat/hausnetze.fihv";
 
     /// <summary>Formatnummer; eine neuere ist ein klarer Fehler.</summary>
-    public const int Format = 1;
+    public const int Format = 2;
 
     private static ReadOnlySpan<byte> Kopf => "FIHV"u8;
 
@@ -143,6 +143,23 @@ public sealed class HausVorratDatei
         Zahlen(w, a.PlattenOben);
         w.Write(a.EigeneEcken.HasValue);
         w.Write(a.EigeneEcken ?? 0);
+        // Format 2 (A 1.54.0, H-05): Scheiben, die leuchten koennen, und Fenster mit Licht nach dem Bau
+        Zahlen(w, a.Unteilbar);
+        w.Write(a.FensterKandidaten.Length);
+        foreach (var k in a.FensterKandidaten)
+        {
+            w.Write(k.Reihe);
+            Vektor(w, k.WertOrt);
+            Vektor(w, k.Mitte);
+            w.Write(k.Von);
+            w.Write(k.Bis);
+        }
+        w.Write(a.Kopien?.Length ?? -1);
+        foreach (var (neu, quelle) in a.Kopien ?? [])
+        {
+            w.Write(neu);
+            w.Write(quelle);
+        }
         w.Flush();
         return aus.ToArray();
     }
@@ -199,6 +216,22 @@ public sealed class HausVorratDatei
         var mitEigene = r.ReadBoolean();
         var eigene = r.ReadInt32();
         a.EigeneEcken = mitEigene ? eigene : null;
+        a.Unteilbar = ZahlenLesen(r);
+        var nk = r.ReadInt32();
+        a.FensterKandidaten = new Netz.FensterKandidat[nk];
+        for (var i = 0; i < nk; i++)
+        {
+            a.FensterKandidaten[i] = new Netz.FensterKandidat(r.ReadInt32(), VektorLesen(r), VektorLesen(r), r.ReadInt32(), r.ReadInt32());
+        }
+        var nkop = r.ReadInt32();
+        if (nkop >= 0)
+        {
+            a.Kopien = new (int, int)[nkop];
+            for (var i = 0; i < nkop; i++)
+            {
+                a.Kopien[i] = (r.ReadInt32(), r.ReadInt32());
+            }
+        }
         return r.BaseStream.Position == roh.Length ? a : throw new InvalidDataException("Hausnetz-Vorrat: Eintrag zu lang.");
     }
 

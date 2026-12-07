@@ -685,6 +685,70 @@ public sealed partial class Netz
         }
     }
 
+    /// <summary>
+    /// A 1.54.0 (Weisung H-05, Weg a3): die Leuchtmarke dieser Ecken wieder abziehen (Gegenstueck zu <see cref="Leuchten"/>, Ecken
+    /// ohne Marke bleiben), auch in den Sommerfarben und in der Modellfarbe der Baupruefung je Dreieck (<see cref="Baupruefung.Ur"/>)
+    /// der Dreiecke, deren drei Ecken dazu gehoeren.
+    /// </summary>
+    internal void Ausloeschen(IReadOnlyList<int> ecken)
+    {
+        if (ecken.Count == 0)
+        {
+            return;
+        }
+        var menge = new HashSet<int>(ecken);
+        // Ecken, die die Schritte des Baus aus einer ausgeschalteten kopiert haben (Kopien von Kopien in der Reihenfolge des Baus)
+        foreach (var (neu, quelle) in _kopien ?? [])
+        {
+            if (menge.Contains(quelle))
+            {
+                menge.Add(neu);
+            }
+        }
+        foreach (var e in menge)
+        {
+            var i = (e * Zahlen) + 6;
+            if (_sommer is { } so && e < so.Count && so[e].X >= Nachtlicht.Marke - 0.5f)
+            {
+                so[e] -= new Vector3(Nachtlicht.Marke);
+            }
+            if (_ecken[i] >= Nachtlicht.Marke - 0.5f)
+            {
+                _ecken[i] -= Nachtlicht.Marke;
+                _ecken[i + 1] -= Nachtlicht.Marke;
+                _ecken[i + 2] -= Nachtlicht.Marke;
+            }
+        }
+        if (Baupruefung.Ur.TryGetValue(this, out var ur))
+        {
+            for (var d = 0; d < ur.Length && (d * 3) + 2 < _indizes.Count; d++)
+            {
+                if (ur[d].X >= Nachtlicht.Marke - 0.5f && menge.Contains((int)_indizes[d * 3]) && menge.Contains((int)_indizes[(d * 3) + 1])
+                    && menge.Contains((int)_indizes[(d * 3) + 2]))
+                {
+                    ur[d] -= new Vector3(Nachtlicht.Marke);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A 1.54.0 (Weisung H-05, Weg a3): Kopien von Ecken (neue Ecke, Quelle) waehrend der Schritte eines Hausnetzes, damit
+    /// <see cref="Ausloeschen"/> auch die Kopien einer ausgeschalteten Scheibe findet; null = nicht gemerkt.
+    /// </summary>
+    private List<(int Neu, int Quelle)>? _kopien;
+
+    /// <summary>Ab jetzt jede Kopie einer Ecke merken (<see cref="Ausloeschen"/>).</summary>
+    internal void KopienMerken() => _kopien = [];
+
+    /// <summary>Gemerkte Kopien nicht mehr fuehren (nach dem Licht).</summary>
+    internal void KopienVergessen() => _kopien = null;
+
+    /// <summary>Die gemerkten Kopien (neue Ecke, Quelle), null ohne <see cref="KopienMerken"/>.</summary>
+    internal IReadOnlyList<(int Neu, int Quelle)>? Kopien => _kopien;
+
+    private void Kopie(int neu, int quelle) => _kopien?.Add((neu, quelle));
+
     /// <summary>Ort der Ecke Nummer <paramref name="e"/>.</summary>
     public Vector3 Ort(int e) => new(_ecken[e * Zahlen], _ecken[(e * Zahlen) + 1], _ecken[(e * Zahlen) + 2]);
 

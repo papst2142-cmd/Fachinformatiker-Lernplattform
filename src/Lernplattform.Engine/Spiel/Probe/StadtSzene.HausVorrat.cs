@@ -190,7 +190,7 @@ public sealed partial class StadtSzene
             StadtTueren.TuerenWegAltFuerTests, StadtTueren.WeitereTuerenAltFuerTests, StadtTueren.FassadeAltFuerTests,
             StadtTueren.WeitereObenAltFuerTests, StadtTueren.WandDanebenAltFuerTests, StadtTueren.AufWandAltFuerTests,
             Fernform.BaumAltFuerTests, Dachregeln.EntwurfFarbenFuerTests, Dachregeln.VordachAusFuerTests, Nachtlicht.OhneStrasseAltFuerTests,
-            StadtTueren.FlachAltFuerTests,
+            StadtTueren.FlachAltFuerTests, LichtImBauFuerTests,
         ];
         Netz.Zahl(h, schalter.Length);
         foreach (var x in schalter)

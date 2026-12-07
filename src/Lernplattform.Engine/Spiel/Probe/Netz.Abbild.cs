@@ -18,7 +18,7 @@ public sealed partial class Netz
         "<LeuchtFenster>k__BackingField", "<FensterScheiben>k__BackingField", "<Geteilt>k__BackingField", "<StossEcken>k__BackingField",
         "<StossGanz>k__BackingField", "<StossGeaendert>k__BackingField", "<Zellen>k__BackingField", "_ecken", "_indizes",
         "<Faerbung>k__BackingField", "<OhneSchneeSplitter>k__BackingField", "<UnterseiteBis>k__BackingField",
-        "<UnterseitenWeg>k__BackingField", "_raender", "_randAussen", "_sommer",
+        "<UnterseitenWeg>k__BackingField", "_raender", "_randAussen", "_sommer", "<FensterKandidaten>k__BackingField", "_kopien",
     ];
 
     /// <summary>Gemerkter Stand eines Netzes (alle Felder kopiert, nie geaendert).</summary>
@@ -46,6 +46,10 @@ public sealed partial class Netz
         public Vector3[]? Ur;
         public int[]? PlattenOben;
         public int? EigeneEcken;
+        // A 1.54.0 (H-05): Scheiben, die leuchten koennen (Glas der Modelle, Ecken), und Fenster mit Licht nach dem Bau
+        public int[]? Unteilbar;
+        public FensterKandidat[] FensterKandidaten = [];
+        public (int Neu, int Quelle)[]? Kopien;
 
         /// <summary>Speicher des Abbilds in Bytes (ungefaehr, fuer die Obergrenze des Vorrats).</summary>
         public long Bytes => (Ecken.Length * 4L) + (Indizes.Length * 4L) + ((Ur?.Length ?? 0) * 12L) + ((Sommer?.Length ?? 0) * 12L) + 512;
@@ -75,6 +79,9 @@ public sealed partial class Netz
         Ur = Baupruefung.Ur.TryGetValue(this, out var u) ? [.. u] : null,
         PlattenOben = Baupruefung.PlattenOben.TryGetValue(this, out var p) ? [.. p] : null,
         EigeneEcken = Baupruefung.EigeneEcken.TryGetValue(this, out var ee) ? ee.Value : null,
+        Unteilbar = Baupruefung.Unteilbar.TryGetValue(this, out var ut) ? [.. ut.Order()] : null,
+        FensterKandidaten = [.. FensterKandidaten],
+        Kopien = _kopien is null ? null : [.. _kopien],
     };
 
     /// <summary>Neues Netz aus einem Abbild (alle Felder neu kopiert, das Abbild bleibt unberuehrt).</summary>
@@ -99,6 +106,9 @@ public sealed partial class Netz
         if (a.Ur is not null) { Baupruefung.Ur.AddOrUpdate(n, [.. a.Ur]); }
         if (a.PlattenOben is not null) { Baupruefung.PlattenOben.AddOrUpdate(n, [.. a.PlattenOben]); }
         if (a.EigeneEcken is { } e) { Baupruefung.EigeneEcken.AddOrUpdate(n, new(e)); }
+        if (a.Unteilbar is not null) { Baupruefung.Unteilbar.AddOrUpdate(n, [.. a.Unteilbar]); }
+        n.FensterKandidaten = [.. a.FensterKandidaten];
+        n._kopien = a.Kopien is null ? null : [.. a.Kopien];
         return n;
     }
 
@@ -153,6 +163,23 @@ public sealed partial class Netz
         Zahl(h, Baupruefung.PlattenOben.TryGetValue(this, out var p0) ? p0.Count : -1);
         foreach (var d in (p0 ?? []).Order()) { Zahl(h, d); }
         Zahl(h, Baupruefung.EigeneEcken.TryGetValue(this, out var e0) ? e0.Value : -1);
+        Zahl(h, Baupruefung.Unteilbar.TryGetValue(this, out var ut0) ? ut0.Count : -1);
+        foreach (var d in (ut0 ?? []).Order()) { Zahl(h, d); }
+        Zahl(h, FensterKandidaten.Count);
+        foreach (var k in FensterKandidaten)
+        {
+            Zahl(h, k.Reihe);
+            Vektor(h, k.WertOrt);
+            Vektor(h, k.Mitte);
+            Zahl(h, k.Von);
+            Zahl(h, k.Bis);
+        }
+        Zahl(h, _kopien?.Count ?? -1);
+        foreach (var (neu, quelle) in _kopien ?? [])
+        {
+            Zahl(h, neu);
+            Zahl(h, quelle);
+        }
     }
 
     internal static void Zahl(IncrementalHash h, int x)
