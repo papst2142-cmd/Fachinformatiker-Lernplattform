@@ -3,6 +3,18 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.80.3
+
+Gleiche Bedienung wie S 0.80.2; die gemeinsame Zeichentechnik mit der Lernplattform ist auf dem neuen Stand.
+
+- Die Zeichentechnik, die Werkzeug und Lernplattform teilen, kennt jetzt kleinere Grafikprogramme für Boden, Häuser und Bäume. Im Werkzeug ändert sich dadurch nichts Sichtbares.
+
+## S 0.80.2
+
+Gleiche Bedienung wie S 0.80.1; die gemeinsame Zeichentechnik mit der Lernplattform ist auf dem neuen Stand.
+
+- Die Zeichentechnik, die Werkzeug und Lernplattform teilen, kennt jetzt mehrere Bilder gleichzeitig in Arbeit (für Vulkan). Im Werkzeug ändert sich dadurch nichts Sichtbares.
+
 ## S 0.80.1
 
 Die 3D-Ansichten geben der Grafikkarte weniger Arbeit; das Bild bleibt gleich.

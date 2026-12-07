@@ -115,9 +115,43 @@ public sealed partial class StadtFlaeche
         /// <summary>Welle 327: Zellen des Netzes (nur das Paket-Netz), null = immer ganz zeichnen.</summary>
         public IReadOnlyList<Netz.Zelle>? Zellen { get; private init; }
 
+        /// <summary>B-08 (B3): Teilprogramm dieses Netzes nach seinen Farbmarken (Netze mit Nummern: Autos, immer voll).</summary>
+        public ShaderTeil Teil { get; private init; }
+
+        /// <summary>B-08 (1a): ab diesem Index die Gruppe 1 der Zellen (nur Baeume) mit <see cref="TeilBaum"/>; int.MaxValue = keine.</summary>
+        public int GruppeAb { get; private init; } = int.MaxValue;
+
+        /// <summary>B-08 (1a): Teilprogramm der Gruppe 1 (ab <see cref="GruppeAb"/>).</summary>
+        public ShaderTeil TeilBaum { get; private init; }
+
+        /// <summary>Teilprogramm fuer einen Lauf ab Index <paramref name="start"/> (Laeufe gehen nie ueber die Gruppengrenze).</summary>
+        public ShaderTeil TeilAb(int start) => start >= GruppeAb ? TeilBaum : Teil;
+
+        private static (ShaderTeil Teil, int Ab, ShaderTeil Baum) TeileVon(Netz netz)
+        {
+            var e = netz.EckenFeld;
+            var i = netz.IndizesFeld;
+            var ab = int.MaxValue;
+            if (netz.Zellen is { } zellen)
+            {
+                foreach (var z in zellen)
+                {
+                    if (z.Gruppe == 1)
+                    {
+                        ab = z.Start;
+                        break;
+                    }
+                }
+            }
+            return ab == int.MaxValue
+                ? (ShaderTeile.Fuer(e, i, Netz.Zahlen), ab, ShaderTeil.Voll)
+                : (ShaderTeile.Fuer(e, i[..ab], Netz.Zahlen), ab, ShaderTeile.Fuer(e, i[ab..], Netz.Zahlen));
+        }
+
         public static unsafe GlNetz Laden(GlInterface gl, Netz netz)
         {
-            var g = new GlNetz { Anzahl = netz.Indizes.Count, Zellen = netz.Zellen };
+            var (teil, ab, baum) = TeileVon(netz);
+            var g = new GlNetz { Anzahl = netz.Indizes.Count, Zellen = netz.Zellen, Teil = teil, GruppeAb = ab, TeilBaum = baum };
             if (gl.IsGenVertexArraysAvailable)
             {
                 g._vao = gl.GenVertexArray();

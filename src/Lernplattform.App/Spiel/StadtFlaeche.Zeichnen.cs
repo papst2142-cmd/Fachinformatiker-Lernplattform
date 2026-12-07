@@ -116,6 +116,7 @@ public sealed partial class StadtFlaeche
         }
         _aufrufe = 0;
         _dreiecke = 0;
+        Array.Clear(_aufrufeTeil);
         _festAufrufe = 0;
         _festDreiecke = 0;
         _letztesBild = jetzt;
@@ -306,6 +307,8 @@ public sealed partial class StadtFlaeche
         LetzteVerdecktDreiecke = _verdecktDreiecke;
         LetzteVerdecktAufrufe = _verdecktAufrufe;
         LetzteZeichenaufrufe = _aufrufe;
+        _aufrufeTeil.CopyTo(LetzteAufrufeJeTeil, 0);
+        TeileZeileSetzen();
         LetzteDreiecke = _dreiecke;
         LetzteStadtAufrufe = _festAufrufe;
         LetzteStadtDreiecke = _festDreiecke;
@@ -314,6 +317,8 @@ public sealed partial class StadtFlaeche
         _schritte.BytesHinten = Environment.CurrentManagedThreadId == _vorneFaden ? 0 : GC.GetAllocatedBytesForCurrentThread() - bytesHinten;
         // Welle Grafik G3a: Leseauftrag der Messung zuletzt (alle Werte dieses Bilds stehen schon fest)
         LesenNachBild(gl, fb, _lage.Breite, _lage.Hoehe);
+        // B-08 / B-09 (2a): einmal je Version die GPU-Zeit je Teil (nach allen Zaehlern dieses Bilds)
+        TeilprobeNachBild(gl);
     }
 
     /// <summary>Abschluss eines Bilds auf der Oberflaeche: Zaehler, Bild gezeichnet, Messen, naechstes Bild anfordern.</summary>
