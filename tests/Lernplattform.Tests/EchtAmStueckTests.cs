@@ -1,0 +1,81 @@
+using System.Text.Json.Nodes;
+using Lernplattform.Core.Pruefung;
+using Lernplattform.Core.Pruefung.Echt;
+using Xunit;
+
+namespace Lernplattform.Tests;
+
+/// <summary>Pruefung 2026, K3 (Weisungen L-03, L-06): „Ganze AP2 am Stück“, Satzwahl mit Firma-Regel und Ablauf der drei Teile.</summary>
+public sealed class EchtAmStueckTests
+{
+    private static readonly string Datei = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", EchtSaetze.Datei);
+    private static readonly EchtBestand Bestand = EchtSaetze.Laden(File.ReadAllBytes(Datei));
+
+    private static KlausurEintrag Eintrag(string art, string satz) =>
+        new("2026-12-07 10:00:00", art, 50, "4", new JsonObject { ["satz"] = satz }, null);
+
+    [Theory]
+    [InlineData("ae")]
+    [InlineData("dpa")]
+    public void EineFirma_BeideBereicheGleicheFirma(string fr)
+    {
+        var f = Fachrichtung.Nach(fr);
+        var verlauf = new List<KlausurEintrag>();
+        // jeden Satz von Bereich 1 einmal ziehen: immer die gleiche Firma in Bereich 2, Partner mit gleicher Nummer zuerst
+        foreach (var _ in Bestand.Fuer(EchtSaetze.B1, fr))
+        {
+            if (EchtAmStueck.Saetze(f, Bestand, verlauf) is not { } paar)
+            {
+                // ohne Satz derselben Firma in Bereich 2 gibt es kein „am Stück“ (FIDP heute: jeder Satz eigene Firma)
+                Assert.DoesNotContain(Bestand.Fuer(EchtSaetze.B1, fr), s => Bestand.Fuer(EchtSaetze.B2, fr).Any(p => p.Firma == s.Firma));
+                return;
+            }
+            var (b1, b2) = paar;
+            Assert.Equal(b1.Firma, b2.Firma);
+            if (Bestand.Satz(EchtSaetze.Partner(b1.Kennung)) is { } partner && partner.Firma == b1.Firma)
+            {
+                Assert.Equal(partner.Kennung, b2.Kennung);
+            }
+            verlauf.Insert(0, Eintrag(EchtArten.Art(f, EchtSaetze.B1), b1.Kennung));
+        }
+    }
+
+    [Fact]
+    public void FidpHeute_JederSatzHatEigeneFirma_GegenprobeOhneRegel()
+    {
+        // Gegenprobe: ohne Firma-Regel (wie FISI) waere bei FIDP heute ein Paar mit zwei Firmen moeglich
+        var dpa = Bestand.Fuer(EchtSaetze.B1, "dpa");
+        var b2 = Bestand.Fuer(EchtSaetze.B2, "dpa");
+        Assert.Contains(dpa, s => b2.Any(p => p.Firma != s.Firma));
+    }
+
+    [Theory]
+    [InlineData("si")]
+    [InlineData("dv")]
+    public void ZweiFirmenErlaubt_NaechsterSatzJeBereich(string fr)
+    {
+        var f = Fachrichtung.Nach(fr);
+        var (b1, b2) = EchtAmStueck.Saetze(f, Bestand, [])!.Value;
+        Assert.Equal(Bestand.Fuer(EchtSaetze.B1, fr)[0].Kennung, b1.Kennung);
+        Assert.Equal(Bestand.Fuer(EchtSaetze.B2, fr)[0].Kennung, b2.Kennung);
+    }
+
+    [Fact]
+    public void Ablauf_DreiTeileNacheinander_JederTeilNurEinmal()
+    {
+        var f = Fachrichtung.Nach("si");
+        var (b1, b2) = EchtAmStueck.Saetze(f, Bestand, [])!.Value;
+        var stand = EchtAmStueck.Neu(f, b1, b2, new DateTimeOffset(2026, 12, 7, 9, 0, 0, TimeSpan.Zero));
+        Assert.Equal(EchtSaetze.B1, EchtAmStueck.Rolle(stand));
+        Assert.True(EchtAmStueck.Weiter(stand, new JsonObject { ["dauer"] = 5400 }));
+        Assert.Equal(EchtSaetze.B2, EchtAmStueck.Rolle(stand));
+        Assert.True(EchtAmStueck.Weiter(stand, new JsonObject { ["dauer"] = 4800 }));
+        Assert.Equal(EchtAmStueck.Wiso, EchtAmStueck.Rolle(stand));
+        Assert.True(EchtAmStueck.Weiter(stand, new JsonObject { ["dauer"] = 3060 }));
+        Assert.Null(EchtAmStueck.Rolle(stand));
+        Assert.False(EchtAmStueck.Weiter(stand, new JsonObject { ["dauer"] = 1 }));
+        Assert.Equal(13260, EchtAmStueck.Dauer(stand));
+        Assert.Equal("3:41 Std.", EchtAmStueck.DauerText(EchtAmStueck.Dauer(stand)));
+        Assert.Equal(b1.Kennung, EchtAmStueck.SatzKennung(stand, EchtSaetze.B1));
+    }
+}
