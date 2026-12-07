@@ -1211,11 +1211,16 @@ public sealed partial class Projekt
     /// Welle G5b: das gebackene Licht einer Fassung, aus derselben Szene wie das Spiel nach dem Einbau (Katalogstuecke und
     /// eigene Gebaeude wie die 3D-Ansicht, Spielstand neu); null ohne Haeuser.
     /// </summary>
-    public static Lichtkarte? LichtFuer(StadtFassung stand, Spieldaten daten)
+    public static Lichtkarte? LichtFuer(StadtFassung stand, Spieldaten daten) => LichtMitVorrat(stand, daten, () => LichtNeu(stand, daten));
+
+    private static Lichtkarte? LichtNeu(StadtFassung stand, Spieldaten daten)
     {
         var stadt = stand.StadtFuer(stand.MitKarte(daten.Inhalt));
         var grafik = Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(daten.Grafik, stand) ?? daten.Grafik, stand);
-        return Lichtkarte.Rechnen(StadtSzene.Bauen(stadt, null, grafik, null, daten.Feste));
+        // A 1.52.0 / S 0.79.0 (P12-689): unveraenderte Hausnetze aus dem letzten Licht-Bau (Vorrat, Gegenprobe P689L: ohne)
+        var szene = StadtSzene.Bauen(stadt, null, grafik, null, daten.Feste, vorrat: Gegenprobe.Ohne("P689L") ? null : LichtHausVorrat);
+        var netze = szene.HausNetzeNah();
+        return Lichtkarte.Rechnen([.. szene.Haeuser.Select((h, i) => (h.Min, h.Max, netze[i]))]);
     }
 
     /// <summary>Dateiname eines Exports: stadt1_&lt;Projekt&gt;_&lt;JJJJ-MM-TT_HHMM&gt;.fistadt (ASCII, Leerzeichen als _).</summary>

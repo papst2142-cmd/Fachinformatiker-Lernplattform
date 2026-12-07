@@ -154,10 +154,26 @@ public static class Tuerfeld
         }
         var sockel = abtaster.SockelOben(fassade, hoehe);
         var enden = (abtaster.Ende(fassade, -1f, hoehe), abtaster.Ende(fassade, 1f, hoehe));
-        var (sauber, _, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
+        var (sauber, ok, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
+        // A 1.52.0 (P12-665): nur wenn das Feld nie glatte Fassade findet (Kaufhaus), endet es am Deckel; sonst bleibt alles wie heute
+        // (Zweizimmer: der Sturz der alten Modelltuer ist kein Deckel, sonst bliebe ihr Rest ueber der Platte sichtbar)
+        if (!sauber && !ok && !Gegenprobe.Ohne("P665D"))
+        {
+            ImBauen = true;
+            (sauber, _, q1, q2, oben) = Auswerten(abtaster, fassade, sockel, 0f, hoehe, enden);
+            ImBauen = false;
+            // P12-673 Fund 3: die Platte reicht 0,01 in den Deckel hinein (sonst leuchtet ihre Oberseite als heller Strich)
+            oben += 0.01f;
+        }
         if (sauber)
         {
             return null;
+        }
+        // Weisung P12-682 N4 (Loft): ragt ein schmales Band (Sturz der Modelltuer) knapp ueber die Platte, reicht die Platte bis knapp
+        // ueber seine Oberkante; sonst bleiben Vorderkante und Oberseite des Sturzes als dunkle Linie ueber der Tuer sichtbar
+        if (!Gegenprobe.Ohne("P682N4") && BandOben(abtaster, fassade, q1, q2, oben) is { } band)
+        {
+            oben = band + 0.002f;
         }
         // vorderste Stelle im Feld (ohne Vordach, Pfeiler u. a. weit davor): dort liegt die Platte
         var vornWand = fassade;
@@ -197,6 +213,46 @@ public static class Tuerfeld
         return new Feld(vornWand, q1, q2, oben, fassade);
     }
 
+    /// <summary>A 1.52.0 (P12-665 Fund 1): Auswerten beim Bau der Platte endet am Deckel ueber der Tuer (Kaufhaus).</summary>
+    [ThreadStatic] private static bool ImBauen;
+
+    /// <summary>Hoechstens so dick ist ein Band ueber der Tuer, das die Platte ganz zudeckt (Weisung P12-682 N4).</summary>
+    public const float BandBis = 0.1f;
+
+    /// <summary>
+    /// Oberkante eines schmalen Bandes knapp vor der Fassade, das an <paramref name="oben"/> (Oberkante der Platte) beginnt: je Spalte
+    /// zwischen <paramref name="q1"/> und <paramref name="q2"/> bis wohin es reicht (hoechste Stelle), Spalten ueber <see cref="BandBis"/>
+    /// zaehlen nicht (Pfeiler, Obergeschoss); null ohne Band.
+    /// </summary>
+    private static float? BandOben(Abtaster abtaster, float fassade, float q1, float q2, float oben)
+    {
+        // je Spalte: steht unter der Oberkante etwas knapp vor der Fassade, wie weit reicht es nach oben? Spalten, in denen es weiter als
+        // BandBis reicht (Pfeiler, Obergeschoss), zaehlen nicht
+        bool Vorn(float q, float y) => abtaster.Blick(q, y) is { } bv && !bv.Dach && bv.Tiefe < fassade - Tuerfeld.Glatt && bv.Tiefe >= fassade - WeitVor;
+        float? hoechste = null;
+        for (var q = q1; q <= q2 + 0.0001f; q += Schritt)
+        {
+            if (!Vorn(q, oben - 0.003f) || !Vorn(q, oben + 0.001f))
+            {
+                continue;
+            }
+            float? ende = null;
+            for (var y = oben + 0.001f; y <= oben + BandBis; y += 0.001f)
+            {
+                if (!Vorn(q, y))
+                {
+                    ende = y;
+                    break;
+                }
+            }
+            if (ende is { } e && (hoechste is not { } h || e > h))
+            {
+                hoechste = e;
+            }
+        }
+        return hoechste;
+    }
+
     /// <summary>
     /// Feld um eine Tuer bei <paramref name="versatz"/> (quer zum Wandpunkt des Abtasters): schon sauber (nur glatte Fassade), mit einer
     /// Platte sauber zu bekommen (das Feld trifft nach hoechstens <see cref="Wachsen"/> an jeder Seite und oben auf glatte Fassade), und
@@ -212,11 +268,34 @@ public static class Tuerfeld
         var q1 = MathF.Max(-halb, links);
         var q2 = MathF.Min(halb, rechts);
         var oben0 = hoehe + 0.05f + Rand;
-        var oben = oben0;
         var unten = MathF.Max(sockel + 0.02f, 0.04f);
+        // A 1.52.0 (P12-665 Fund 1, Kaufhaus): steht ueber der Tuer ueber die ganze Feldbreite etwas knapp vor der Fassade (Unterkante
+        // des Obergeschosses, Sturz, Band), endet das Feld dort: die Platte bleibt im Erdgeschoss und deckt nie Fenster darueber
+        var deckel = float.MaxValue;
+        if (ImBauen)
+        {
+            for (var y = hoehe + 0.02f; y <= oben0 + Wachsen && deckel == float.MaxValue; y += 0.01f)
+            {
+                int alle = 0, vorn = 0;
+                for (var q = MathF.Max(-halb, links); q <= MathF.Min(halb, rechts) + 0.0001f; q += Schritt)
+                {
+                    alle++;
+                    if (abtaster.Blick(versatz + q, y) is { } bv && !bv.Dach && bv.Tiefe < fassade - Tuerfeld.Glatt && bv.Tiefe >= fassade - WeitVor)
+                    {
+                        vorn++;
+                    }
+                }
+                if (alle > 0 && vorn >= alle * 0.9f)
+                {
+                    deckel = y - 0.005f;
+                }
+            }
+            oben0 = MathF.Min(oben0, deckel);
+        }
+        var oben = oben0;
         // glatt: Fassade, weit davor (Vordach, Pfeiler) oder schon das Ende der Wand (Ecke, ueber der Traufe nichts, Dach; Bildpruefung
         // Runde 3, Gewerbehof Stufe 1: die Platte ragte ueber die Traufe ins Dach)
-        bool Glatt(float q, float y) => q <= links || q >= rechts || abtaster.Blick(versatz + q, y) is not { } b
+        bool Glatt(float q, float y) => q <= links || q >= rechts || y >= deckel || abtaster.Blick(versatz + q, y) is not { } b
             || MathF.Abs(b.Tiefe - fassade) <= Tuerfeld.Glatt || b.Tiefe < fassade - WeitVor || b.Tiefe > fassade + EndeTiefe || (b.Dach && y > hoehe);
         bool Spalte(float q)
         {
@@ -264,7 +343,7 @@ public static class Tuerfeld
             {
                 q2 = MathF.Min(q2 + 0.02f, rechts);
             }
-            while (oben < oben0 + Wachsen && !Zeile(oben + 0.01f))
+            while (oben < MathF.Min(oben0 + Wachsen, deckel) && !Zeile(oben + 0.01f))
             {
                 oben += 0.02f;
             }

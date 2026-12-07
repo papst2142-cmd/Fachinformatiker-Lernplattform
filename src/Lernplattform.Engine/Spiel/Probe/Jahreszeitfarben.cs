@@ -40,6 +40,9 @@ public static class Jahreszeitfarben
     /// <summary>Ab diesem Betrag der Normale nach oben liegt auf Pflanzen und Kleingruen Schnee.</summary>
     public const float SchneePflanze = 0.35f;
 
+    /// <summary>A 1.52.0 (P12-676 B3): Grenze fuer Pflanzen unten am Haus (Pflanzkasten).</summary>
+    public const float SchneePflanzeHaus = 0.25f;
+
     /// <summary>Ab diesem Betrag der Normale nach oben liegt auf Daechern Schnee (0,45: auch das steile Stellwerk-Dach).</summary>
     public const float SchneeDach = 0.45f;
 
@@ -148,21 +151,35 @@ public static class Jahreszeitfarben
         Faerben(j, art, c, BodenNummer(c), IstPflanze(c), oben, hoehe, samen, nadel);
 
     /// <summary>Wie oben mit vorab bestimmter Bodennummer und Pflanzen-Merkmal (je Modell gemerkt).</summary>
-    public static Vector3 Faerben(Jahreszeit j, Faerbeart art, Vector3 c, int boden, bool pflanze, float oben, float hoehe, int samen, bool nadel)
+    public static Vector3 Faerben(Jahreszeit j, Faerbeart art, Vector3 c, int boden, bool pflanze, float oben, float hoehe, int samen, bool nadel,
+        bool? glas = null, bool? dach = null)
     {
+        // A 1.52.0: Vorzeichen nur ab A 1.52.0 (bis A 1.51.0 immer der Betrag, Gegenprobe BisA151)
+        var obenSigniert = Gegenprobe.Ohne(Gegenprobe.BisA151) ? MathF.Abs(oben) : oben;
+        oben = MathF.Abs(oben);
         if (j == Jahreszeit.Sommer)
         {
             return c;
         }
         if (art == Faerbeart.Haus)
         {
-            if (j == Jahreszeit.Winter && oben > SchneeDach && hoehe > DachAb)
+            // A 1.52.0 (P12-673 Fund 5): nur nach oben gerichtete Flaechen tragen Schnee (Unterseiten und Schraegen nach unten nie)
+            // A 1.52.0 (Weisung P12-683 M4): Glas (Dachfenster) traegt keinen Schnee; sonst lag das Fenster unter Schnee und nur zwei
+            // Innenseiten des Rahmens blieben als dunkles L sichtbar (Gewerbehof); Gegenprobe P683M4
+            if (j == Jahreszeit.Winter && obenSigniert > SchneeDach && hoehe > DachAb && (Gegenprobe.Ohne("P683M4") || !(glas ?? StadtTueren.IstGlas(c))))
             {
                 return Schnee(0.93f + (0.07f * oben));
             }
             // A 1.51.0 (Weisungen P12-609, P12-620): Daecher aendern ihre Farbe nur durch Schnee. Nach oben gerichtete Flaechen ueber
             // DachAb und jede Flaeche in einer Dachfarbe der Modelle (auch Traufe, Ortgang und First unter 90 % der Hoehe) bleiben
-            if (!DachAlt.Value && ((oben > 0.3f && hoehe > DachAb) || Dachregeln.IstDachfarbe(c, hoehe)))
+            // A 1.52.0 (P12-676 B3): Pflanzen unten am Haus nie nach der Dachfarbe ihrer Ecken (sonst Verlauf weiss-gruen
+            // in einem Dreieck); nur nach oben gerichtete Seiten in Pflanzenfarbe (Gegenprobe "i": Unterseiten der Traufe wurden
+            // im Winter gruen, Baupruefung i); Gegenprobe B3 "p3"
+            // P12-684: ein Dreieck in einer Dachfarbe der Modelle (gruenblaue Daecher) ist nie Pflanze unten am Haus, auch unter 0,9
+            // (Daecher_AendernFarbeNurDurchSchnee, Herbst: Talheim, Zuhause, Gewerbehof); Gegenprobe P684D
+            var pflanzeUnten = pflanze && IstPflanze(c) && (obenSigniert > 0 || Gegenprobe.Ohne("i")) && hoehe < PflanzeAmHausBis && !Gegenprobe.Ohne("p3")
+                && (Gegenprobe.Ohne("P684D") || !(dach ?? Dachregeln.IstDachfarbe(c, 0f)));
+            if (!DachAlt.Value && ((oben > 0.3f && hoehe > DachAb && !pflanzeUnten) || (!pflanzeUnten && Dachregeln.IstDachfarbe(c, hoehe))))
             {
                 return c;
             }
@@ -172,8 +189,9 @@ public static class Jahreszeitfarben
                 return c;
             }
         }
-        else if (boden >= 0)
+        else if (boden >= 0 && !(obenSigniert < -0.3f))
         {
+            // A 1.52.0 (P12-673 Fund 5): Unterseiten in einer Bodenfarbe (Vordach von unten) werden nie Boden mit Schnee
             var b = Bodenfarben[boden];
             return j switch
             {
@@ -184,7 +202,8 @@ public static class Jahreszeitfarben
         }
         if (!pflanze)
         {
-            return art == Faerbeart.Klein && j == Jahreszeit.Winter && oben > SchneePflanze ? Schnee(0.9f + (0.1f * oben)) : c;
+            // P12-676: Deko des Kleingruens (Steine, Kuebel) wie in A 1.51.0 (Betrag der Normale)
+            return art == Faerbeart.Klein && j == Jahreszeit.Winter && (Gegenprobe.Ohne("s") ? obenSigniert : oben) > SchneePflanze ? Schnee(0.9f + (0.1f * oben)) : c;
         }
         var schatten = Math.Clamp(Hell(c) / 0.5f, 0.65f, 1.25f);
         var s = (uint)samen;
@@ -206,12 +225,14 @@ public static class Jahreszeitfarben
                 return Mischen(c, laub, s % HalbGruenJeder == 0 ? 0.5f : 0.85f);
             }
             default:
-                return oben > SchneePflanze ? Schnee(0.9f + (0.1f * oben)) : Mischen(c, Winterlaub, 0.55f);
+                // A 1.52.0 (P12-676 B3, P12-677 d): Pflanzen am Haus bekommen ab 0,25 Schnee (gleicher Busch, gleiche Optik); Gegenprobe "p3"
+                return (art == Faerbeart.Haus ? obenSigniert > (!Gegenprobe.Ohne("p3") ? SchneePflanzeHaus : SchneePflanze) : oben > SchneePflanze)
+                    ? Schnee(0.9f + (0.1f * oben)) : Mischen(c, Winterlaub, 0.55f);
         }
     }
 
     /// <summary>Bodennummer und Pflanzen-Merkmal je Dreieck eines Modells, einmal je Modell gerechnet.</summary>
-    private sealed record Merkmale(int[] Boden, bool[] Pflanze);
+    private sealed record Merkmale(int[] Boden, bool[] Pflanze, bool[] Glas, bool[] Dach);
 
     private static readonly ConditionalWeakTable<GrafikModell, Merkmale> Gemerkt = [];
 
@@ -219,14 +240,24 @@ public static class Jahreszeitfarben
     {
         var boden = new int[modell.Dreiecke];
         var pflanze = new bool[modell.Dreiecke];
+        var glas = new bool[modell.Dreiecke];
+        var dach = new bool[modell.Dreiecke];
         for (var d = 0; d < modell.Dreiecke; d++)
         {
             var c = Farbe(modell, d);
             boden[d] = BodenNummer(c);
-            pflanze[d] = IstPflanze(c);
+            pflanze[d] = PflanzeDreieck(modell, d);
+            // Weisung P12-683 M4: Glas je Dreieck (Farbe des Dreiecks), nie je Ecke: ein Verlauf am Dachfenster bekaeme sonst halb Schnee
+            glas[d] = StadtTueren.IstGlas(c);
+            // P12-684: Dachfarbe je Dreieck (Farbe des Dreiecks), nur die Dachfarben aller Hoehen (gruenblau); die Dachfarben nur
+            // oben (Dachregeln.ModellDachOben) sind unten am Haus Hecken und Buesche (P12-676 B3)
+            dach[d] = Dachregeln.IstDachfarbe(c, 0f);
         }
-        return new Merkmale(boden, pflanze);
+        return new Merkmale(boden, pflanze, glas, dach);
     });
+
+    /// <summary>Pflanze nach der Farbe des Dreiecks (wie A 1.51.0).</summary>
+    public static bool PflanzeDreieck(GrafikModell m, int d) => IstPflanze(Farbe(m, d));
 
     private static Vector3 Farbe(GrafikModell m, int d) => new Vector3(m.Farben[d * 3], m.Farben[(d * 3) + 1], m.Farben[(d * 3) + 2]) / 255f;
 
@@ -241,7 +272,7 @@ public static class Jahreszeitfarben
             return null;
         }
         var mm = MerkmaleVon(m);
-        return (d, grund, oben, hoehe) => Faerben(j, art, grund, mm.Boden[d], mm.Pflanze[d], oben, hoehe, samen, nadel);
+        return (d, grund, oben, hoehe) => Faerben(j, art, grund, mm.Boden[d], mm.Pflanze[d], oben, hoehe, samen, nadel, mm.Glas[d], mm.Dach[d]);
     }
 
     /// <summary>Faerbung eigener Teile (<see cref="Netz.Faerbung"/>); null im Sommer.</summary>

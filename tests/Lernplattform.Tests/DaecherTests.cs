@@ -495,7 +495,10 @@ public sealed class DaecherTests
                 var fb = b.FarbeAn(e);
                 var ek = a.EckenFeld;
                 var p = new Vector3(ek[e * Netz.Zahlen], ek[(e * Netz.Zahlen) + 1], ek[(e * Netz.Zahlen) + 2]);
-                if (fa.X < 1.5f && (Dachregeln.IstDachfarbe(fa, mittelY[e]) || sattel.Any(t => InTeil(t, p))) && !Jahreszeitfarben.IstSchnee(fb)
+                // A 1.52.0 (P12-676 B3, bestaetigt P12-684): Hecken und Buesche unten am Haus (unter 0,9) in der Farbe der Dachfarben
+                // "nur oben" (Dachregeln.ModellDachOben) faerben sich mit der Jahreszeit; die gruenblaue Dachfarbe aller Hoehen nie (P684D)
+                var busch = mittelY[e] < Jahreszeitfarben.PflanzeAmHausBis && Jahreszeitfarben.IstPflanze(fa) && !Dachregeln.IstDachfarbe(fa, 0f);
+                if (fa.X < 1.5f && ((Dachregeln.IstDachfarbe(fa, mittelY[e]) && !busch) || sattel.Any(t => InTeil(t, p))) && !Jahreszeitfarben.IstSchnee(fb)
                     && Vector3.Distance(Texturen.Lesen(fb).Farbe, fa) > 0.002f)
                 {
                     erste = n == 0 ? $"{p} {fa} -> {fb}" : erste;
@@ -537,6 +540,22 @@ public sealed class DaecherTests
         finally
         {
             Jahreszeitfarben.DachUmfaerbenAltFuerTests = false;
+        }
+    }
+
+    /// <summary>Gegenprobe P12-684 (P684D): ohne die Dachfarbe je Dreieck werden gruenblaue Daecher unter 0,9 im Herbst als Pflanze umgefaerbt.</summary>
+    [Fact]
+    public void Gegenprobe_P684D_GruenblaueDaecherImHerbst()
+    {
+        Gegenprobe.OhneFuerTests = "P684D";
+        try
+        {
+            var alt = AlleStaende.Value.Where((_, i) => i % 4 == 0).SelectMany(x => JahreszeitFunde(Jahreszeit.Herbst, x.Stand)).ToList();
+            Assert.True(alt.Any(f => f.StartsWith("Herbst: talheim ", StringComparison.Ordinal)), string.Join("\n", alt));
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = null;
         }
     }
 
@@ -585,12 +604,15 @@ public sealed class DaecherTests
             var funde = BaumFunde();
             Assert.True(funde.Count == 0, string.Join("\n", funde.Take(40)));
             StadtSzene.TexturAlteMarkenFuerTests = true;
+            // A 1.52.0: mit den Fassaden bis A 1.51.0 (die neuen Regeln sperren Baeume und Deko zusaetzlich, Baupruefung677Tests)
+            Gegenprobe.OhneFuerTests = Gegenprobe.BisA151;
             Assert.NotEmpty(BaumFunde());
         }
         finally
         {
             StadtSzene.ZiegelFuerTests = false;
             StadtSzene.TexturAlteMarkenFuerTests = false;
+            Gegenprobe.OhneFuerTests = null;
         }
     }
 }

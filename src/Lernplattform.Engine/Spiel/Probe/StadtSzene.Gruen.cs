@@ -207,7 +207,7 @@ public sealed partial class StadtSzene
     public IReadOnlyList<StadtZierhaus> Zierhaeuser { get; private init; } = [];
 
     /// <summary>Phase 8 W9: Jahreszeit der Farben (nur Darstellung, Sommer = Farben wie vorher).</summary>
-    public Jahreszeit Jahreszeit { get; private init; } = Jahreszeit.Sommer;
+    public Jahreszeit Jahreszeit { get; private set; } = Jahreszeit.Sommer;
 
     /// <summary>
     /// Welle A 0.51.0 (Weisung P12-84, Sammelliste 237): Spieltag fuer die Wege der automatischen Autostrecken
@@ -236,7 +236,7 @@ public sealed partial class StadtSzene
         }
         var auswahl = kachel is { } k ? new Auswahl(k, false, Breite, Tiefe) : null;
         // Phase 8 W9: Kleingruen nach der Jahreszeit, im Winter Schnee auf Bueschel, Steinen und Beeten
-        var netz = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Klein) };
+        var netz = new Netz { Faerbung = Jahreszeitfarben.FuerTeile(Jahreszeit, Faerbeart.Klein), OhneSchneeSplitter = true };
         foreach (var t in g.Teile)
         {
             if (auswahl is null || Nimmt(auswahl, BodenTeile, t, BodenTeile))

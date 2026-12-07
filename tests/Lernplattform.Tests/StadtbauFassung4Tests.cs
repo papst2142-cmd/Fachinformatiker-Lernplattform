@@ -51,6 +51,24 @@ public sealed class StadtbauFassung4Tests
         }
     }
 
+    /// <summary>
+    /// A 1.52.0: das Licht der festen Dateien gilt mit den Fassaden bis A 1.51.0 (das Tuerfeld unter dem Deckel, P12-665, wirft
+    /// einen anderen Schatten); die neuen Fassaden pruefen Baupruefung677Tests bis Baupruefung683Tests mit Gegenprobe.
+    /// </summary>
+    internal static T BisA151<T>(Func<T> rechnung)
+    {
+        var vorher = Gegenprobe.OhneFuerTests;
+        Gegenprobe.OhneFuerTests = (vorher is null ? "" : vorher + ",") + Gegenprobe.BisA151;
+        try
+        {
+            return rechnung();
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = vorher;
+        }
+    }
+
     [Fact]
     public void Schreiben_NurMitSchalter()
     {
@@ -103,7 +121,7 @@ public sealed class StadtbauFassung4Tests
     {
         var sz = MitKaestenVorP12648(() => Szene(Fassung4.Value));
         var datei = Fassung4.Value.Licht!;
-        var gerechnet = MitKaestenVorP12648(() => Lichtkarte.Rechnen(Szene(Fassung4.Value))!);
+        var gerechnet = BisA151(() => MitKaestenVorP12648(() => Lichtkarte.Rechnen(Szene(Fassung4.Value))!));
         Assert.Equal((gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z), (datei.Breite, datei.Hoehe, datei.X, datei.Z));
         Assert.True(gerechnet.Rg.AsSpan().SequenceEqual(datei.Rg), "Licht der Datei weicht von der Rechnung des Spiels ab");
         Assert.Same(datei, sz.GebackenesLicht);

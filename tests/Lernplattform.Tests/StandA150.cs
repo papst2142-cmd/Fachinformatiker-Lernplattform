@@ -20,6 +20,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _tannen = Tannenersatz.AusFuerTests;
     private readonly bool _laub = Laubersatz.AusFuerTests;
     private readonly bool _tor = StadtSzene.TorAltFuerTests;
+    private readonly string? _gegenprobe = Gegenprobe.OhneFuerTests;
 
     public StandA150()
     {
@@ -38,6 +39,9 @@ internal sealed class StandA150 : IDisposable
         Laubersatz.AusFuerTests = true;
         // A 1.51.0 (P12-648): Kaesten an der Kante des Hauskastens (eigene Probe in TuerenNicoStadtTests)
         StadtSzene.TorAltFuerTests = true;
+        // A 1.52.0 (Weisungen P12-677 bis P12-683): Fassaden ohne die neuen Regeln (eigene Proben mit Gegenprobe in Baupruefung677Tests
+        // bis Baupruefung683Tests)
+        Gegenprobe.OhneFuerTests = (_gegenprobe is null ? "" : _gegenprobe + ",") + Gegenprobe.BisA151;
     }
 
     public void Dispose()
@@ -52,5 +56,6 @@ internal sealed class StandA150 : IDisposable
         Tannenersatz.AusFuerTests = _tannen;
         Laubersatz.AusFuerTests = _laub;
         StadtSzene.TorAltFuerTests = _tor;
+        Gegenprobe.OhneFuerTests = _gegenprobe;
     }
 }

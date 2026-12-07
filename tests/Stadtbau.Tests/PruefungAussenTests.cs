@@ -211,11 +211,11 @@ public class PruefungAussenTests
     [Fact]
     public void Fassung0_DraussenNurLaterne20()
     {
-        var funde = Pruefen(_ => { });
+        var funde = BekannteHinweise.OhneStellwerkNische(Pruefen(_ => { }));
         Assert.True(funde.Count == 1 && funde[0].Rot && funde[0].Text == "Laterne Nr. 20 muss um 0,4 verschoben werden, sobald alle Orte zu sehen sind (erlaubt 0,2).",
             string.Join(" | ", funde.Select(f => f.Text)));
         // verschoben (wie Nico im Werkzeug): kein Fund mehr
-        var frei = Pruefen(Daten.Laterne20Frei);
+        var frei = BekannteHinweise.OhneStellwerkNische(Pruefen(Daten.Laterne20Frei));
         Assert.True(frei.Count == 0, string.Join(" | ", frei.Select(f => f.Text)));
     }
 
