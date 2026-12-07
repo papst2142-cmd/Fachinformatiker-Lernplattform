@@ -253,14 +253,18 @@ public static class ZeichenwegJetzt
     /// je Sitzung speichern. A 1.53.1 (Weisung P12-702 Punkt 2): auf allen Geraeten (vorher nur am Mac), gemessen wird der Abstand
     /// der Bilder (das, was man sieht: Nicos S24 mit Vulkan 16-17 ms statt 8,3 ms mit OpenGL), nicht nur die Zeit des Zeichnens.
     /// </summary>
-    public static void BildZeit(double ms, bool vulkan)
+    /// <remarks>
+    /// A 1.53.2 (Weisung P12-710): Rueckgabe true = Vulkan ist gerade fertig gemessen und langsamer als OpenGL; dann wechselt die
+    /// Flaeche sofort auf OpenGL (<see cref="Zeichenweg.SofortAufOpenGl"/>), nicht erst beim naechsten Betreten.
+    /// </remarks>
+    public static bool BildZeit(double ms, bool vulkan)
     {
         double? wert;
         lock (Sperre)
         {
             if (vulkan ? _gemessenVulkan : _gemessenOpenGl)
             {
-                return;
+                return false;
             }
             if (_zeitenVulkan != vulkan)
             {
@@ -271,7 +275,7 @@ public static class ZeichenwegJetzt
             wert = Zeichenweg.Messwert(Zeiten);
             if (wert is null)
             {
-                return;
+                return false;
             }
             Zeiten.Clear();
             if (vulkan)
@@ -295,5 +299,16 @@ public static class ZeichenwegJetzt
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
         }
+        Messwerte.Notiere("Zeichenweg-Vergleich: " + (vulkan ? "Vulkan" : "OpenGL") + " gemessen " + wert.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+            + " ms = " + Zeichenweg.BilderJeSekunde(wert.Value));
+        if (!Zeichenweg.SofortAufOpenGl(vulkan, wert, o))
+        {
+            return false;
+        }
+        Setzen(Zeichenweg.Zeile(false, "Vulkan langsamer gemessen: Vulkan " + wert.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+            + " ms = " + Zeichenweg.BilderJeSekunde(wert.Value) + " gegen OpenGL " + o!.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+            + " ms = " + Zeichenweg.BilderJeSekunde(o.Value) + ", sofort umgeschaltet"));
+        Messwerte.Notiere(Zeile);
+        return true;
     }
 }

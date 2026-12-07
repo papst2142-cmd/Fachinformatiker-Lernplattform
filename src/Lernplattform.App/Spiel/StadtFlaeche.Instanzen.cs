@@ -252,6 +252,8 @@ public sealed partial class StadtFlaeche
             return;
         }
         var mitProgramm = false;
+        var instanzTeilJetzt = 0;
+        var gesetzt = 0;
         foreach (var s in _instanzen)
         {
             if (s.Satz.Ziel == Instanzen.Gruen && !_gw.Gruen(abstand) && _ichFern is null)
@@ -297,6 +299,11 @@ public sealed partial class StadtFlaeche
                 }
                 var netz = fern ? s.Fern! : s.Nah;
                 var puffer = fern ? s.LagenFern : s.LagenNah;
+                if (TeilprobeWeg(netz.Teil))
+                {
+                    // Teilprobe (B-09 2a): Saetze dieses Teils weglassen
+                    continue;
+                }
                 if (puffer == 0)
                 {
                     // ohne Instancing: jedes Stueck ein Aufruf mit dem Programm der Szene
@@ -308,25 +315,35 @@ public sealed partial class StadtFlaeche
                     }
                     continue;
                 }
-                if (!mitProgramm)
+                // B-08 (B3): Programm des Teils dieses Netzes (Baeume: Baum-Programm); Werte des Bilds beim ersten Gebrauch je Teil
+                var teil = InstanzTeil(netz.Teil);
+                var io = _instanzTeile[teil];
+                var tanneOrte = io?.Tanne ?? _instanzTanneOrte;
+                if (!mitProgramm || teil != instanzTeilJetzt)
                 {
-                    gl.UseProgram(_instanzProgramm);
-                    gl.UniformMatrix4fv(_instanzOrtSichtProj, 1, false, &sichtProj);
-                    gl.Uniform1f(_instanzOrtHell, (_bildDunkel ? 0.72f : 1f) * licht.Hell);
-                    LichtSetzen(gl, _instanzLichtOrte, licht, auge);
-                    DunstSetzen(gl, _instanzDunstOrte);
-                    gl.Uniform1f(_instanzOrtDurch, 0f);
+                    gl.UseProgram(io?.Programm ?? _instanzProgramm);
+                    if ((gesetzt & (1 << teil)) == 0)
+                    {
+                        gl.UniformMatrix4fv(io?.SichtProj ?? _instanzOrtSichtProj, 1, false, &sichtProj);
+                        gl.Uniform1f(io?.Hell ?? _instanzOrtHell, (_bildDunkel ? 0.72f : 1f) * licht.Hell);
+                        LichtSetzen(gl, io?.Licht ?? _instanzLichtOrte, licht, auge);
+                        DunstSetzen(gl, io?.Dunst ?? _instanzDunstOrte);
+                        gl.Uniform1f(io?.Durch ?? _instanzOrtDurch, 0f);
+                        gesetzt |= 1 << teil;
+                    }
                     mitProgramm = true;
+                    instanzTeilJetzt = teil;
                 }
+                _aufrufeTeil[teil]++;
                 // A 1.51.0 (P12-642 Nachtrag, P12-644): Tannen-Satz mit Wahl je Baum (Fernform: nur Schnee, Groesse wie das Original)
                 var streck = Tannenersatz.Streckung(s.Satz.Modell);
-                gl.Uniform1f(_instanzTanneOrte[0], streck is null ? 0f : 1f);
-                gl.Uniform1f(_instanzTanneOrte[1], Tannenersatz.Saat);
-                gl.Uniform1f(_instanzTanneOrte[2], streck is { } sb && !fern ? sb.X : 1f);
-                gl.Uniform1f(_instanzTanneOrte[3], streck is { } sh && !fern ? sh.Y : 1f);
-                gl.Uniform1f(_instanzTanneOrte[4], streck?.Z ?? 0f);
+                gl.Uniform1f(tanneOrte[0], streck is null ? 0f : 1f);
+                gl.Uniform1f(tanneOrte[1], Tannenersatz.Saat);
+                gl.Uniform1f(tanneOrte[2], streck is { } sb && !fern ? sb.X : 1f);
+                gl.Uniform1f(tanneOrte[3], streck is { } sh && !fern ? sh.Y : 1f);
+                gl.Uniform1f(tanneOrte[4], streck?.Z ?? 0f);
                 // A 1.51.0 (P12-650): Laub-Satz mit Form je Baum (Fernform: das Original, nicht verformt)
-                gl.Uniform1f(_instanzTanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);
+                gl.Uniform1f(tanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);
                 netz.Binden(gl);
                 gl.BindBuffer(GL_ARRAY_BUFFER, puffer);
                 fixed (Matrix4x4* lagen = _instanzLagen)
@@ -342,7 +359,7 @@ public sealed partial class StadtFlaeche
         }
         if (mitProgramm)
         {
-            gl.UseProgram(_programm);
+            ProgrammNormal(gl);
         }
     }
 }

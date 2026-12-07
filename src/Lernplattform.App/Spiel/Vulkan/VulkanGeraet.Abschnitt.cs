@@ -246,6 +246,37 @@ internal sealed unsafe partial class VulkanGeraet
         }
     }
 
+    /// <summary>
+    /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): ist der Abschnitt <paramref name="nummer"/> schon fertig? Fragt den Zaun nur ab
+    /// (vkGetFenceStatus); mit <paramref name="hoechstensNs"/> &gt; 0 wartet der Prozessor hoechstens so lange (vkWaitForFences).
+    /// </summary>
+    public bool IstFertig(ulong nummer, ulong hoechstensNs = 0)
+    {
+        if (nummer <= _fertigBis)
+        {
+            return true;
+        }
+        foreach (var a in _abschnitte)
+        {
+            if (a.Unterwegs && a.Nummer == nummer)
+            {
+                var zaun = a.Zaun;
+                var rc = hoechstensNs == 0
+                    ? ((delegate* unmanaged<nint, ulong, int>)F("vkGetFenceStatus"))(Geraet, zaun)
+                    : ((delegate* unmanaged<nint, uint, ulong*, uint, ulong, int>)F("vkWaitForFences"))(Geraet, 1, &zaun, 1, hoechstensNs);
+                // VK_NOT_READY (1) bzw. VK_TIMEOUT (2): noch nicht fertig
+                if (rc is 1 or 2)
+                {
+                    return false;
+                }
+                P(rc, hoechstensNs == 0 ? "vkGetFenceStatus" : "vkWaitForFences");
+                _fertigBis = Math.Max(_fertigBis, nummer);
+                return true;
+            }
+        }
+        return true;
+    }
+
     /// <summary>Alles abschicken und warten (glFinish, Lesen).</summary>
     public void AllesFertig()
     {

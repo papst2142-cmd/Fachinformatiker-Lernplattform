@@ -82,6 +82,69 @@ internal sealed unsafe class VulkanRing : IDisposable
 
     private static bool Fehler(string art) => Interlocked.CompareExchange(ref FehlerFuerTests, null, art) == art;
 
+    /// <summary>
+    /// Weisung B-06 / P12-702 Punkt 1 (nur Messung, kein Verhalten): Zeit je Bild fuer das Abgeben (Aufzeichnung schliessen,
+    /// vkQueueSubmit), die Zeit vom Abgeben bis zum Abschluss (in ihr zeichnet die Grafikkarte, waehrend der Prozessor schon
+    /// weiterarbeitet) und das Warten des Prozessors auf die Grafikkarte (vkWaitForFences) im Ring.
+    /// </summary>
+    internal static readonly SchrittZeiten Schritte = new();
+
+    /// <summary>Letzte Zeiten je Bild (Ringpuffer), nur fuer Start-Test und Bericht.</summary>
+    internal sealed class SchrittZeiten
+    {
+        private const int Zahl = 512;
+        private readonly double[] _abgeben = new double[Zahl];
+        private readonly double[] _warten = new double[Zahl];
+        private readonly double[] _frei = new double[Zahl];
+        private int _n;
+
+        /// <summary>Bilder, die der Strang schickte, sobald die Grafikkarte fertig war (nicht erst mit dem naechsten Bild).</summary>
+        public int SofortGeschickt;
+
+        /// <summary>Stempel: Beginn Abgeben, Ende Abgeben, Beginn Abschluss, Ende Warten.</summary>
+        public void Merken(long t0, long t1, long t2, long t3)
+        {
+            lock (this)
+            {
+                var i = _n++ % Zahl;
+                _abgeben[i] = System.Diagnostics.Stopwatch.GetElapsedTime(t0, t1).TotalMilliseconds;
+                _frei[i] = System.Diagnostics.Stopwatch.GetElapsedTime(t1, t2).TotalMilliseconds;
+                _warten[i] = System.Diagnostics.Stopwatch.GetElapsedTime(t2, t3).TotalMilliseconds;
+            }
+        }
+
+        public int Anzahl { get { lock (this) { return _n; } } }
+
+        /// <summary>Mitte (Median) von Abgeben, Zeit bis zum Abschluss und Warten der Bilder ab Nummer <paramref name="ab"/>.</summary>
+        public (double Abgeben, double BisAbschluss, double Warten, int Bilder) Mitte(int ab)
+        {
+            lock (this)
+            {
+                var von = Math.Max(ab, _n - Zahl);
+                var a = new List<double>();
+                var f = new List<double>();
+                var w = new List<double>();
+                for (var k = von; k < _n; k++)
+                {
+                    a.Add(_abgeben[k % Zahl]);
+                    f.Add(_frei[k % Zahl]);
+                    w.Add(_warten[k % Zahl]);
+                }
+                return (MitteVon(a), MitteVon(f), MitteVon(w), a.Count);
+            }
+        }
+
+        private static double MitteVon(List<double> l)
+        {
+            if (l.Count == 0)
+            {
+                return double.NaN;
+            }
+            l.Sort();
+            return l[l.Count / 2];
+        }
+    }
+
     /// <summary>Test-Schalter: Weg vorgeben (Gegenprobe Kopie-Weg auf Linux).</summary>
     internal static Art? WegFuerTests { get; set; }
 
@@ -230,7 +293,20 @@ internal sealed unsafe class VulkanRing : IDisposable
     }
 
     /// <summary>Bild fertig: an die Oberflaeche geben und warten, bis Vulkan es gezeichnet hat (OpenGL-Kontext gilt).</summary>
-    public void Abschicken(int platz)
+    public void Abschicken(int platz) => Fertig(Abgeben(platz));
+
+    /// <summary>
+    /// Ein abgegebenes Bild, dessen Zeichnen die Grafikkarte noch ausfuehren kann: Platz des Rings, Nummer des Abschnitts
+    /// (darauf wartet <see cref="Fertig"/>), Bildpunkte der Probe des ersten Bilds (sonst null) und Zeitstempel von Beginn und
+    /// Ende des Abgebens (Messung).
+    /// </summary>
+    public sealed record Unterwegs(int Platz, ulong Nummer, byte[]? Probe, long Beginn, long Abgegeben);
+
+    /// <summary>
+    /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): Bild an die Grafikkarte geben, ohne zu warten (OpenGL-Kontext gilt). Bis
+    /// <see cref="Fertig"/> gerufen ist, darf die Oberflaeche den Platz nicht zeigen und der Ring ihn nicht neu beschreiben.
+    /// </summary>
+    public Unterwegs Abgeben(int platz)
     {
         var p = _plaetze[platz];
         byte[]? probe = null;
@@ -248,8 +324,27 @@ internal sealed unsafe class VulkanRing : IDisposable
         {
             throw new VulkanFehler("Test: Geraet verloren (VK_ERROR_DEVICE_LOST vorgetaeuscht)");
         }
+        var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         var nummer = Schicht.Abgeben(p.Fb, lage, familie, p.KopiePuffer, 0);
-        G.Warten(nummer);
+        return new Unterwegs(platz, nummer, probe, t0, System.Diagnostics.Stopwatch.GetTimestamp());
+    }
+
+    /// <summary>
+    /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): ist das abgegebene Bild schon gezeichnet? Wartet hoechstens
+    /// <paramref name="hoechstensNs"/> (0 = nur fragen).
+    /// </summary>
+    public bool IstFertig(Unterwegs u, ulong hoechstensNs = 0) => G.IstFertig(u.Nummer, hoechstensNs);
+
+    /// <summary>
+    /// Abgegebenes Bild abschliessen (OpenGL-Kontext gilt): warten, bis Vulkan es gezeichnet hat (ist es schon fertig, kostet das
+    /// nichts), im Kopie-Weg in die Textur laden, beim ersten Bild die Probe vergleichen.
+    /// </summary>
+    public void Fertig(Unterwegs u)
+    {
+        var p = _plaetze[u.Platz];
+        var t1 = System.Diagnostics.Stopwatch.GetTimestamp();
+        G.Warten(u.Nummer);
+        Schritte.Merken(u.Beginn, u.Abgegeben, t1, System.Diagnostics.Stopwatch.GetTimestamp());
         if (Weg == Art.Kopie)
         {
             _ogl.GetIntegerv(GlTextureBinding2D, out var alt);
@@ -261,7 +356,7 @@ internal sealed unsafe class VulkanRing : IDisposable
             PixelStore(GlUnpackAlignment, ausrAlt);
             _ogl.BindTexture(GlTexture2D, alt);
         }
-        if (probe is not null)
+        if (u.Probe is { } probe)
         {
             var gl = GlLesen(p);
             if (Fehler("probe") && gl.Length > 0)

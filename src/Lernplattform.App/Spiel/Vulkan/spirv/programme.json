@@ -12,6 +12,7 @@
     "befehle": 632,
     "jahreszeit": 2,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 36
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -221,6 +222,7 @@
     "befehle": 1392,
     "jahreszeit": 3,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 64
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -502,6 +504,7 @@
     "befehle": 1293,
     "jahreszeit": 0,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 56
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -783,6 +786,7 @@
     "befehle": 581,
     "jahreszeit": 1,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 30
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -992,6 +996,7 @@
     "befehle": 1258,
     "jahreszeit": 1,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 54
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -1273,6 +1278,7 @@
     "befehle": 1482,
     "jahreszeit": 2,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 67
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -1554,6 +1560,7 @@
     "befehle": 592,
     "jahreszeit": 0,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 31
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -1763,6 +1770,7 @@
     "befehle": 683,
     "jahreszeit": 3,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 37
    },
    "ecke": "65460ba24ac34023237043f35f8a8065f14339404cd53b80b69bed67d542b9fe",
@@ -1972,6 +1980,7 @@
     "befehle": 632,
     "jahreszeit": 2,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 36
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -2181,6 +2190,7 @@
     "befehle": 1392,
     "jahreszeit": 3,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 64
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -2462,6 +2472,7 @@
     "befehle": 1293,
     "jahreszeit": 0,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 56
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -2743,6 +2754,7 @@
     "befehle": 581,
     "jahreszeit": 1,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 30
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -2952,6 +2964,7 @@
     "befehle": 1258,
     "jahreszeit": 1,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 54
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -3233,6 +3246,7 @@
     "befehle": 1482,
     "jahreszeit": 2,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 67
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -3514,6 +3528,7 @@
     "befehle": 592,
     "jahreszeit": 0,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 31
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -3723,6 +3738,7 @@
     "befehle": 683,
     "jahreszeit": 3,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 37
    },
    "ecke": "94852caa2557372cd9c4a6d41eff008f6d4aa4a26c17356c1052cbbfff2a363e",
@@ -3932,6 +3948,7 @@
     "befehle": 632,
     "jahreszeit": 2,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 36
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -4181,6 +4198,7 @@
     "befehle": 1392,
     "jahreszeit": 3,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 64
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -4502,6 +4520,7 @@
     "befehle": 1293,
     "jahreszeit": 0,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 56
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -4823,6 +4842,7 @@
     "befehle": 581,
     "jahreszeit": 1,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 30
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -5072,6 +5092,7 @@
     "befehle": 1258,
     "jahreszeit": 1,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 54
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -5393,6 +5414,7 @@
     "befehle": 1482,
     "jahreszeit": 2,
     "ohne_tex": false,
+    "teil": "voll",
     "verzweigungen": 67
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -5714,6 +5736,7 @@
     "befehle": 592,
     "jahreszeit": 0,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 31
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
@@ -5963,6 +5986,7 @@
     "befehle": 683,
     "jahreszeit": 3,
     "ohne_tex": true,
+    "teil": "voll",
     "verzweigungen": 37
    },
    "ecke": "b56370d59ce74e368f6f4fb4682f8965c6fb914a2dfbe569d3eca4ab7b801eb2",
