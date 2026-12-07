@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.53.3
+Das Spiel gibt schwächeren Grafikchips weniger Arbeit. Das Bild bleibt gleich.
+
+- Boden, Häuser und Bäume zeichnet das Spiel jetzt mit eigenen, kleineren Grafikprogrammen, die nur rechnen, was der jeweilige Teil braucht. Straßenlaternen rechnet es nur noch nachts.
+- Der Problembericht zeigt, welcher Teil der Stadt wie viel Arbeit macht. Ist in den Optionen „OpenGL“ fest gewählt, sagt er jetzt deutlich, dass Vulkan darum nicht gemessen wird.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.2
 Mit Vulkan läuft das Spiel jetzt so flüssig wie mit OpenGL, und die Optionen sagen, warum gerade OpenGL zeichnet.
 
