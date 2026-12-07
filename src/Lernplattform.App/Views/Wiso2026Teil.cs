@@ -165,8 +165,8 @@ public sealed class Wiso2026Teil
         Malen();
     }
 
-    // Weisung L-13 (Fund L06-1): Note nur aus dem einen Notenschluessel des Programms
-    private static string Note(int p) => "Note " + Core.Lernen.Trainer.Note(p);
+    /// <summary>Weisung L-13 (Fund L06-1): die Note kommt nur aus einer Stelle (Trainer.Note, IHK-Schluessel).</summary>
+    private static string Note(int p) => "Note " + Lernplattform.Core.Lernen.Trainer.Note(p);
 
     private void Malen()
     {
