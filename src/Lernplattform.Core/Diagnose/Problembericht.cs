@@ -17,7 +17,8 @@ namespace Lernplattform.Core.Diagnose;
 /// und speichern denselben Text.
 /// Abweichung (Wortliste W2): Zeile "Python: …" heisst "Laufzeit: …" (.NET); eine nicht lesbare
 /// Datenbank nennt statt des Systemtexts nur die Fehlerart. Ab Nachtrag 1 zu P7-13 folgt, wenn vorhanden,
-/// spiel_bilder.log (Bildzeiten des Spiels). Ab Phase 11 W3 folgt, wenn vorhanden, messpunkte.log (<see cref="Messpunkte"/>).
+/// spiel_bilder.log (Bildzeiten des Spiels). Ab A 1.53.1 folgt, wenn vorhanden, lernteil_bilder.log (<see cref="ScrollBildZeiten"/>).
+/// Ab Phase 11 W3 folgt, wenn vorhanden, messpunkte.log (<see cref="Messpunkte"/>).
 /// </summary>
 public static class Problembericht
 {
@@ -257,6 +258,12 @@ public static class Problembericht
         if (bilder.Length > 0)
         {
             zeilen.AddRange(["", "--- " + Spiel.Probe.BildZeiten.DateiName + " ---", bilder]);
+        }
+        // A 1.53.1 (Weisung P12-696): Bildzeiten beim Scrollen ausserhalb des Spiels, nur wenn vorhanden
+        var scrollen = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, ScrollBildZeiten.DateiName), ScrollBildZeiten.DateiMax);
+        if (scrollen.Length > 0)
+        {
+            zeilen.AddRange(["", "--- " + ScrollBildZeiten.DateiName + " ---", scrollen]);
         }
         // Phase 11 W3 (Weisung P11-21, ohne Vorlage in Python): Messpunkte des Programms, nur wenn vorhanden
         var punkte = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, Messpunkte.DateiName), Messpunkte.DateiMax);

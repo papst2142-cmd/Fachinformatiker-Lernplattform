@@ -209,7 +209,7 @@ public sealed class DiagnoseTeil
         {
             Path.Combine(ordner, Fehlerprotokoll.DateiName), Path.Combine(ordner, Problembericht.UpdateName),
             Path.Combine(ordner, Problembericht.HaengerName), Path.Combine(ordner, Problembericht.InfoName),
-            Path.Combine(ordner, Core.Spiel.Probe.BildZeiten.DateiName), db, db + "-wal", db + "-journal",
+            Path.Combine(ordner, Core.Spiel.Probe.BildZeiten.DateiName), Path.Combine(ordner, ScrollBildZeiten.DateiName), db, db + "-wal", db + "-journal",
         })
         {
             try

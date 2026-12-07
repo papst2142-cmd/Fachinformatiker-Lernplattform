@@ -61,6 +61,11 @@ public partial class App : Application
         {
             Spiel.VulkanMessung.ImHintergrund(Core.Daten.Ablage.Datenordner(), Aktualisierung.Aktualisierung.Anzeige);
         }
+        // A 1.53.1 (Weisung P12-696): Bildzeiten beim Scrollen fuer den Problembericht (lernteil_bilder.log)
+        if (!Avalonia.Controls.Design.IsDesignMode)
+        {
+            Programm.ScrollMessung.Einschalten();
+        }
     }
 
     public override void OnFrameworkInitializationCompleted()

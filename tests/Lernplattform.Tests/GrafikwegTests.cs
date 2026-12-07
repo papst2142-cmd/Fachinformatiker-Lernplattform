@@ -114,7 +114,9 @@ public class GrafikwegTests
     public void Bericht_ZeigtGrafikweg()
     {
         var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "App.axaml.cs"));
-        Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];", app, StringComparison.Ordinal);
+        Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen,", app, StringComparison.Ordinal);
+        // A 1.53.1 (Weisung P12-697 Punkt 4): danach die Zeile „Shader-Variante: …“
+        Assert.Contains("Spiel.StadtFlaeche.ShaderZeile];", app, StringComparison.Ordinal);
         var messung = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "VulkanMessung.cs"));
         Assert.Contains("OperatingSystem.IsMacOS(),", messung, StringComparison.Ordinal);
         Assert.Contains("Environment.GetEnvironmentVariable(Core.Spiel.Probe.Grafikweg.MacNotschalter) == \"1\",", messung, StringComparison.Ordinal);
