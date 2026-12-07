@@ -596,9 +596,9 @@
       },
       {
        "nr": "c",
-       "operator": "ergaenzen",
+       "operator": "ermitteln",
        "text": [
-        "Die Verwaltung soll das Buchungsportal per SSH warten können. Ergänzen Sie die Angaben der neuen Regel. Sie steht vor Regel 5."
+        "Die Verwaltung soll das Buchungsportal per SSH warten können. Ermitteln Sie die Angaben der neuen Regel. Sie steht vor Regel 5."
        ],
        "punkte": 3,
        "antwort": {
@@ -798,9 +798,7 @@
           "name": "/64-Netze",
           "art": "zahl",
           "loesung": [
-           "65536",
-           "65 536",
-           "2^16"
+           "65536"
           ],
           "punkte": 2
          }
