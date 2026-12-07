@@ -1,0 +1,1310 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b1_23",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Druckerei Bogenfalz GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Druckerei Bogenfalz GmbH druckt Prospekte, Kataloge und Verpackungen im Offsetdruck für Agenturen und Händler. 45 Mitarbeitende arbeiten in Vertrieb, Druckvorstufe, Druckerei, Weiterverarbeitung und Lager. Im Jahr gehen rund 1 800 Aufträge ein.",
+    "Angebote dauern oft mehrere Tage, und fehlerhafte Druckdaten fallen häufig erst an der Maschine auf. Die Geschäftsführung will den Weg vom Auftrag bis zum Druck neu ordnen.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Stabsstelle Organisation der Bogenfalz GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ist-Ablauf der Auftragsannahme analysieren",
+    "2. Soll-Ablauf als eEPK ergänzen",
+    "3. Maschinen- und Fehlerkosten berechnen",
+    "4. Reklamationen deuten, Beteiligte einbinden"
+   ],
+   "themen": [
+    "Ist-Ablauf Annahme",
+    "eEPK mit Parallelität",
+    "Maschinenstundensatz",
+    "Reklamationen deuten"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "sinnbilder",
+     "notation": "epk",
+     "titel": "Sinnbildblatt eEPK (heraustrennbar)"
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Beobachtungen in der Auftragsannahme",
+     "zeilen": [
+      "Kunden schicken Anfragen und Druckdaten per E-Mail an verschiedene Adressen; manche Anfragen bleiben liegen.",
+      "Nur Herr Kranz kann Aufträge kalkulieren; er nutzt eine eigene Excel-Mappe. Ist er im Urlaub, warten Kunden auf ihr Angebot.",
+      "Das Angebot wird in Word geschrieben; Preise werden aus der Excel-Mappe abgeschrieben.",
+      "Die Druckdaten prüft die Druckvorstufe erst, wenn der Auftrag schon eingeplant ist. Fehler (zu geringe Bildauflösung, fehlender Beschnitt) fallen oft erst nach dem Belichten der Druckplatten auf.",
+      "Wie weit ein Auftrag ist, erfahren Kunden nur auf Nachfrage per Telefon."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Werte zum Liniendiagramm: Aufträge und Reklamationen je Monat",
+     "spalten": [
+      "Monat",
+      "Aufträge",
+      "Reklamationen"
+     ],
+     "zeilen": [
+      [
+       "Januar",
+       "120",
+       "6"
+      ],
+      [
+       "Februar",
+       "135",
+       "7"
+      ],
+      [
+       "März",
+       "160",
+       "8"
+      ],
+      [
+       "April",
+       "210",
+       "9"
+      ],
+      [
+       "Mai",
+       "240",
+       "10"
+      ],
+      [
+       "Juni",
+       "250",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ist-Ablauf der Auftragsannahme analysieren",
+     "punkte": 23,
+     "einleitung": [
+      "Sie haben die Auftragsannahme eine Woche lang begleitet (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 2 vier Schwachstellen des heutigen Ablaufs."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "kein zentraler Eingang für Anfragen",
+        "Kalkulation hängt an einer Person (Wissensmonopol)",
+        "Preise werden abgeschrieben (Medienbruch)",
+        "Druckdaten werden zu spät geprüft",
+        "kein Auftragsstatus für Kunden"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für jeden Ist-Schritt die passende Soll-Aktivität.",
+        "Ist 1: E-Mails an verschiedene Adressen · Ist 2: Kalkulation in privater Excel-Mappe · Ist 3: Angebot in Word abschreiben · Ist 4: Datenprüfung nach dem Einplanen · Ist 5: Status nur per Telefon"
+       ],
+       "punkte": 10,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "1: ein Anfrageformular / zentrales Postfach mit Ticket",
+        "2: Kalkulation im gemeinsamen Auftragsprogramm mit hinterlegten Preisen",
+        "3: Angebot wird aus der Kalkulation erzeugt",
+        "4: automatische Druckdatenprüfung (Preflight) direkt beim Eingang",
+        "5: Kundenportal mit Auftragsstatus"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll 1",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 2",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 3",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 4",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 5",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Folgen davon, dass nur Herr Kranz kalkulieren kann."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bei Urlaub oder Krankheit entstehen keine Angebote; Kunden springen ab.",
+        "Engpass: alle Anfragen warten auf eine Person, lange Durchlaufzeit.",
+        "Wissen ist nicht dokumentiert; geht Herr Kranz, ist es verloren."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Folge genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Folge erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Folge genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Folge erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Druckdaten schon beim Eingang des Auftrags geprüft werden sollten."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein Fehler, der vor dem Belichten der Platten erkannt wird, kostet nur eine Rückfrage. Danach müssen Platten neu belichtet und die Maschine neu eingerichtet werden, und der Termin verschiebt sich."
+       ],
+       "hinweise": [
+        {
+         "text": "früh erkannt = geringe Kosten",
+         "punkte": 1
+        },
+        {
+         "text": "spät erkannt = neue Platten, Einrichten, Terminverzug",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Soll-Ablauf als eEPK ergänzen",
+     "punkte": 25,
+     "einleitung": [
+      "Der neue Ablauf: Der Vertrieb kalkuliert den eingegangenen Auftrag mit der Preisliste, versendet das Angebot und wertet die Antwort des Kunden aus.",
+      "Nimmt der Kunde an, gibt die Arbeitsvorbereitung den Auftrag frei und legt die Auftragsdaten an. Dann belichtet die Druckvorstufe die Druckplatten, und gleichzeitig stellt das Lager das Papier bereit. Ist beides erledigt, druckt die Druckerei die Auflage.",
+      "Lehnt der Kunde ab, vermerkt der Vertrieb die Absage. In beiden Fällen aktualisiert der Vertrieb danach die Kundenakte."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die eEPK ab dem Ereignis „Angebot ist versendet“ mit Organisationseinheiten und Informationsobjekten. Nutzen Sie das Sinnbildblatt (Anlage 1)."
+       ],
+       "punkte": 16,
+       "antwort": {
+        "form": "zeichnen",
+        "diagramm": "epk",
+        "muster": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Druckauftrag ist eingegangen",
+           "x": 3,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Auftrag kalkulieren",
+           "x": 3,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Preisliste",
+           "x": 5,
+           "y": 1
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Angebot ist erstellt",
+           "x": 3,
+           "y": 2
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Angebot versenden",
+           "x": 3,
+           "y": 3
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 3
+          },
+          {
+           "id": "i2",
+           "typ": "info",
+           "text": "Angebot",
+           "x": 5,
+           "y": 3
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Angebot ist versendet",
+           "x": 3,
+           "y": 4
+          },
+          {
+           "id": "f3",
+           "typ": "funktion",
+           "text": "Antwort des Kunden auswerten",
+           "x": 3,
+           "y": 5
+          },
+          {
+           "id": "o3",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 5
+          },
+          {
+           "id": "x1",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 3,
+           "y": 6
+          },
+          {
+           "id": "e4",
+           "typ": "ereignis",
+           "text": "Kunde hat angenommen",
+           "x": 2,
+           "y": 7
+          },
+          {
+           "id": "e5",
+           "typ": "ereignis",
+           "text": "Kunde hat abgelehnt",
+           "x": 6,
+           "y": 7
+          },
+          {
+           "id": "f4",
+           "typ": "funktion",
+           "text": "Auftrag freigeben",
+           "x": 2,
+           "y": 8
+          },
+          {
+           "id": "o4",
+           "typ": "org",
+           "text": "Arbeitsvorbereitung",
+           "x": 0,
+           "y": 8
+          },
+          {
+           "id": "i4",
+           "typ": "info",
+           "text": "Auftragsdaten",
+           "x": 0,
+           "y": 9
+          },
+          {
+           "id": "u1",
+           "typ": "und",
+           "text": "UND",
+           "x": 2,
+           "y": 9
+          },
+          {
+           "id": "e6",
+           "typ": "ereignis",
+           "text": "Druckvorstufe ist beauftragt",
+           "x": 1,
+           "y": 10
+          },
+          {
+           "id": "e7",
+           "typ": "ereignis",
+           "text": "Lager ist beauftragt",
+           "x": 3,
+           "y": 10
+          },
+          {
+           "id": "f5",
+           "typ": "funktion",
+           "text": "Druckplatten belichten",
+           "x": 1,
+           "y": 11
+          },
+          {
+           "id": "o5",
+           "typ": "org",
+           "text": "Druckvorstufe",
+           "x": 0,
+           "y": 11
+          },
+          {
+           "id": "f6",
+           "typ": "funktion",
+           "text": "Papier bereitstellen",
+           "x": 3,
+           "y": 11
+          },
+          {
+           "id": "o6",
+           "typ": "org",
+           "text": "Lager",
+           "x": 4,
+           "y": 11
+          },
+          {
+           "id": "e8",
+           "typ": "ereignis",
+           "text": "Platten sind belichtet",
+           "x": 1,
+           "y": 12
+          },
+          {
+           "id": "e9",
+           "typ": "ereignis",
+           "text": "Papier ist bereitgestellt",
+           "x": 3,
+           "y": 12
+          },
+          {
+           "id": "u2",
+           "typ": "und",
+           "text": "UND",
+           "x": 2,
+           "y": 13
+          },
+          {
+           "id": "f7",
+           "typ": "funktion",
+           "text": "Auflage drucken",
+           "x": 2,
+           "y": 14
+          },
+          {
+           "id": "o7",
+           "typ": "org",
+           "text": "Druckerei",
+           "x": 0,
+           "y": 14
+          },
+          {
+           "id": "e10",
+           "typ": "ereignis",
+           "text": "Auflage ist gedruckt",
+           "x": 2,
+           "y": 15
+          },
+          {
+           "id": "f8",
+           "typ": "funktion",
+           "text": "Absage vermerken",
+           "x": 6,
+           "y": 8
+          },
+          {
+           "id": "o8",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 7,
+           "y": 8
+          },
+          {
+           "id": "e11",
+           "typ": "ereignis",
+           "text": "Absage ist vermerkt",
+           "x": 6,
+           "y": 9
+          },
+          {
+           "id": "x2",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 3,
+           "y": 16
+          },
+          {
+           "id": "f9",
+           "typ": "funktion",
+           "text": "Kundenakte aktualisieren",
+           "x": 3,
+           "y": 17
+          },
+          {
+           "id": "o9",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 17
+          },
+          {
+           "id": "i9",
+           "typ": "info",
+           "text": "Kundenakte",
+           "x": 5,
+           "y": 17
+          },
+          {
+           "id": "e12",
+           "typ": "ereignis",
+           "text": "Vorgang ist abgeschlossen",
+           "x": 3,
+           "y": 18
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "i2",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f2",
+           "nach": "e3",
+           "typ": "fluss"
+          },
+          {
+           "von": "e3",
+           "nach": "f3",
+           "typ": "fluss"
+          },
+          {
+           "von": "o3",
+           "nach": "f3",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f3",
+           "nach": "x1",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e4",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e5",
+           "typ": "fluss"
+          },
+          {
+           "von": "e4",
+           "nach": "f4",
+           "typ": "fluss"
+          },
+          {
+           "von": "o4",
+           "nach": "f4",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f4",
+           "nach": "i4",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f4",
+           "nach": "u1",
+           "typ": "fluss"
+          },
+          {
+           "von": "u1",
+           "nach": "e6",
+           "typ": "fluss"
+          },
+          {
+           "von": "u1",
+           "nach": "e7",
+           "typ": "fluss"
+          },
+          {
+           "von": "e6",
+           "nach": "f5",
+           "typ": "fluss"
+          },
+          {
+           "von": "o5",
+           "nach": "f5",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "e7",
+           "nach": "f6",
+           "typ": "fluss"
+          },
+          {
+           "von": "o6",
+           "nach": "f6",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f5",
+           "nach": "e8",
+           "typ": "fluss"
+          },
+          {
+           "von": "f6",
+           "nach": "e9",
+           "typ": "fluss"
+          },
+          {
+           "von": "e8",
+           "nach": "u2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e9",
+           "nach": "u2",
+           "typ": "fluss"
+          },
+          {
+           "von": "u2",
+           "nach": "f7",
+           "typ": "fluss"
+          },
+          {
+           "von": "o7",
+           "nach": "f7",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f7",
+           "nach": "e10",
+           "typ": "fluss"
+          },
+          {
+           "von": "e5",
+           "nach": "f8",
+           "typ": "fluss"
+          },
+          {
+           "von": "o8",
+           "nach": "f8",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f8",
+           "nach": "e11",
+           "typ": "fluss"
+          },
+          {
+           "von": "e10",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e11",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x2",
+           "nach": "f9",
+           "typ": "fluss"
+          },
+          {
+           "von": "o9",
+           "nach": "f9",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f9",
+           "nach": "i9",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f9",
+           "nach": "e12",
+           "typ": "fluss"
+          }
+         ]
+        },
+        "vorgabe": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Druckauftrag ist eingegangen",
+           "x": 3,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Auftrag kalkulieren",
+           "x": 3,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Preisliste",
+           "x": 5,
+           "y": 1
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Angebot ist erstellt",
+           "x": 3,
+           "y": 2
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Angebot versenden",
+           "x": 3,
+           "y": 3
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Vertrieb",
+           "x": 1,
+           "y": 3
+          },
+          {
+           "id": "i2",
+           "typ": "info",
+           "text": "Angebot",
+           "x": 5,
+           "y": 3
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Angebot ist versendet",
+           "x": 3,
+           "y": 4
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "i2",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f2",
+           "nach": "e3",
+           "typ": "fluss"
+          }
+         ]
+        }
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Angebot ist versendet → Antwort des Kunden auswerten (Vertrieb) → XOR",
+        "angenommen → Auftrag freigeben (Arbeitsvorbereitung; Auftragsdaten aus) → UND → Druckvorstufe ist beauftragt → Druckplatten belichten (Druckvorstufe) → Platten sind belichtet; Lager ist beauftragt → Papier bereitstellen (Lager) → Papier ist bereitgestellt → UND → Auflage drucken (Druckerei) → Auflage ist gedruckt",
+        "abgelehnt → Absage vermerken (Vertrieb) → Absage ist vermerkt",
+        "XOR-Zusammenführung → Kundenakte aktualisieren (Vertrieb; Kundenakte aus) → Vorgang ist abgeschlossen"
+       ],
+       "hinweise": [
+        {
+         "text": "Auswerten mit XOR-Verzweigung",
+         "punkte": 3
+        },
+        {
+         "text": "UND-Verzweigung und -Zusammenführung",
+         "punkte": 4
+        },
+        {
+         "text": "Absagezweig",
+         "punkte": 2
+        },
+        {
+         "text": "XOR-Zusammenführung und Endereignis",
+         "punkte": 2
+        },
+        {
+         "text": "Organisationseinheiten",
+         "punkte": 3
+        },
+        {
+         "text": "Informationsobjekte mit Richtung",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, was die UND-Zusammenführung vor „Auflage drucken“ für den Ablauf bedeutet."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Druckerei darf erst drucken, wenn beide Ereignisse eingetreten sind: Platten belichtet und Papier bereitgestellt. Der schnellere Zweig wartet auf den langsameren."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Ereignisse nötig",
+         "punkte": 2
+        },
+        {
+         "text": "Warten auf den langsameren Zweig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Unterschiede zwischen einem Ereignis und einer Funktion in der eEPK."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ereignis: Zustand, passiv, verbraucht keine Zeit; Funktion: Tätigkeit, aktiv, verbraucht Zeit und Mittel.",
+        "Nur Funktionen haben Organisationseinheiten und Informationsobjekte; nur Funktionen treffen Entscheidungen."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Unterschied",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Unterschied",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei weitere Informationsobjekte, die bei „Auflage drucken“ genutzt werden könnten."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Druckdaten",
+        "Maschinenbelegungsplan",
+        "Farbprofil/Proof",
+        "Laufzettel"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Maschinen- und Fehlerkosten berechnen",
+     "punkte": 25,
+     "einleitung": [
+      "Die Bogen-Offsetmaschine kostete 480 000 € und wird über 8 Jahre gleichmäßig abgeschrieben. Kalkulatorische Zinsen: 6 % vom halben Anschaffungswert. Im Jahr fallen außerdem 9 600 € Raumkosten, 21 000 € Energie und 15 000 € Wartung an. Die Maschine läuft 2 400 Stunden im Jahr. Der Stundensatz eines Druckers beträgt 38,40 €/h. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Maschinenstundensatz."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€/h",
+        "ergebnis": 50.0,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Abschreibung 480 000 € / 8 = 60 000 €",
+        "Zinsen 6 % von 240 000 € = 14 400 €",
+        "Summe 60 000 + 14 400 + 9 600 + 21 000 + 15 000 = 120 000 €",
+        "120 000 € / 2 400 h = 50,00 €/h"
+       ],
+       "hinweise": [
+        {
+         "text": "Abschreibung",
+         "punkte": 1
+        },
+        {
+         "text": "Zinsen vom halben Wert",
+         "punkte": 1
+        },
+        {
+         "text": "Summe der Kosten",
+         "punkte": 1
+        },
+        {
+         "text": "durch Laufstunden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Ein Auftrag braucht 1,5 Stunden zum Einrichten und 18 000 Bogen bei 7 500 Bogen je Stunde. Berechnen Sie die Maschinen- und Personalkosten des Auftrags."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 344.76,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 364.26
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 55,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "Druckzeit 18 000 / 7 500 = 2,4 h, gesamt 3,9 h",
+        "(50,00 + 38,40) €/h · 3,9 h = 344,76 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Druckzeit",
+         "punkte": 1
+        },
+        {
+         "text": "Einrichten addiert",
+         "punkte": 1
+        },
+        {
+         "text": "beide Stundensätze",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Fällt ein Datenfehler erst nach dem Belichten auf, kosten 4 neue Platten je 28 € und ein neues Einrichten (1,5 h Maschine und Drucker). Im letzten Jahr gab es 30 solche Fälle. Berechnen Sie die Fehlerkosten des Jahres."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 7338.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 7563.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 55,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "Platten 4 · 28 € = 112 €",
+        "Einrichten (50,00 + 38,40) · 1,5 = 132,60 €",
+        "(112 + 132,60) · 30 = 7 338,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Plattenkosten",
+         "punkte": 1
+        },
+        {
+         "text": "Einrichtkosten",
+         "punkte": 1
+        },
+        {
+         "text": "mal 30 Fälle",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Eine Preflight-Software kostet einmalig 4 900 € und 600 € je Jahr. Sie verhindert 80 % der Fälle. Ermitteln Sie, nach wie vielen vollen Monaten sie sich bezahlt gemacht hat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Monate",
+        "ergebnis": 12,
+        "toleranz": 0,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 12
+       },
+       "ersatzwert": {
+        "bezug": "3c",
+        "text": "Rechnen Sie mit 7 000 € Fehlerkosten, falls Sie c) nicht lösen konnten."
+       },
+       "loesung": [
+        "vermiedene Kosten 0,8 · 7 338 € = 5 870,40 €",
+        "netto 5 870,40 − 600 = 5 270,40 € je Jahr = 439,20 € je Monat",
+        "4 900 / 439,20 = 11,16 → nach 12 vollen Monaten"
+       ],
+       "hinweise": [
+        {
+         "text": "80 % der Fehlerkosten",
+         "punkte": 1
+        },
+        {
+         "text": "laufende Kosten abgezogen, je Monat",
+         "punkte": 1
+        },
+        {
+         "text": "aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Vorteile der früheren Datenprüfung, die sich nicht in Geld ausdrücken lassen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Termine werden eingehalten, die Maschinenplanung bleibt stabil.",
+        "Kunden erhalten früh Rückmeldung und sind zufriedener.",
+        "weniger Stress und Rückfragen in der Druckerei"
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Reklamationen deuten, Beteiligte einbinden",
+     "punkte": 27,
+     "einleitung": [
+      "Die Qualitätsleitung zeigt ein Liniendiagramm mit der Zahl der Reklamationen je Monat und sagt: „Die Qualität wird immer schlechter.“ Die Werte stehen in Anlage 3."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, um wie viele Prozentpunkte sich die Reklamationsquote (Reklamationen je Auftrag) von Januar bis Juni verändert hat."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Prozentpunkte",
+        "ergebnis": -1.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Januar 6 / 120 = 5,0 %",
+        "Juni 10 / 250 = 4,0 %",
+        "Veränderung −1,0 Prozentpunkte"
+       ],
+       "hinweise": [
+        {
+         "text": "Quote Januar",
+         "punkte": 1
+        },
+        {
+         "text": "Quote Juni",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie die Entwicklung von Aufträgen und Reklamationen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Die Aufträge steigen von 120 auf 250 (mehr als verdoppelt), die Reklamationen nur von 6 auf 10. Die Quote sinkt von 5,0 % auf 4,0 %."
+       ],
+       "hinweise": [
+        {
+         "text": "Aufträge",
+         "punkte": 1
+        },
+        {
+         "text": "Reklamationen",
+         "punkte": 1
+        },
+        {
+         "text": "Quote sinkt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Aussage der Qualitätsleitung nicht stimmt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Sie betrachtet nur die absolute Zahl der Reklamationen. Bezogen auf die Zahl der Aufträge ist die Quote gesunken; die Qualität ist also besser geworden."
+       ],
+       "hinweise": [
+        {
+         "text": "absolute statt relative Zahl",
+         "punkte": 2
+        },
+        {
+         "text": "Quote sinkt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für die Einführung von Kundenportal und Preflight eine Stakeholder-Tabelle mit je einer Befürchtung und einer passenden Maßnahme.",
+        "Gruppen: Druckvorstufe · Herr Kranz (Kalkulation) · Stammkunden (Agenturen)"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Druckvorstufe: Befürchtung Software ersetzt Fachwissen / Fehlalarme; Maßnahme Prüfprofile gemeinsam festlegen, letzte Entscheidung bleibt bei der Vorstufe",
+        "Herr Kranz: Befürchtung Verlust seiner Rolle; Maßnahme als Experte die Preislogik im Programm aufbauen lassen, Schulung anderer",
+        "Stammkunden: Befürchtung neues Portal macht Mehrarbeit, persönlicher Kontakt fehlt; Maßnahme Ansprechpartner bleibt, E-Mail weiter möglich, kurze Einweisung"
+       ],
+       "hinweise": [
+        {
+         "text": "Befürchtung Vorstufe",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Vorstufe",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Herr Kranz",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Herr Kranz",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Stammkunden",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Stammkunden",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie fünf Angaben, die eine Reklamation enthalten sollte, damit sie später ausgewertet werden kann."
+       ],
+       "punkte": 5,
+       "angaben": 5,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Auftragsnummer",
+        "Datum",
+        "Reklamationsgrund (aus fester Liste)",
+        "betroffene Menge",
+        "Maschine/Schicht",
+        "Kosten bzw. Gutschrift",
+        "Verursacher (intern/Kundendaten)"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
