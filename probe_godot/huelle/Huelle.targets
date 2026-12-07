@@ -32,7 +32,10 @@
   <!-- Variante A (Lauf 19): feste Java-Klasse HuelleApp; erbt von der Java-Huelle crc64272efab7de660d22.Application.
        Vor dem Java-Bau pruefen, dass es diese Huelle gibt (sonst klarer Baufehler statt Absturz im Emulator). -->
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'A'">
-    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/com/godot/game/HuelleApp.java" />
+    <!-- Lauf 22: AndroidJavaSource wird seit .NET 8 standardmaessig gebunden (Bind=true) und ohne die Java-Huellen
+         der .NET-Typen uebersetzt ("package crc64... does not exist"). Bind=false: Uebersetzung in _CompileJava
+         zusammen mit den Huellen. -->
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/com/godot/game/HuelleApp.java" Bind="false" />
   </ItemGroup>
   <Target Name="GodotHuelleAppPruefen" BeforeTargets="_CompileJava"
           Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'A'">
