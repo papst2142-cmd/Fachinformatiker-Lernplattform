@@ -50,11 +50,11 @@ public class GrafikwegTests
     {
         var langsamer = Mac(Ja, (8.4, 8.3));
         Assert.Equal(GrafikwegArt.OpenGl, langsamer.Weg);
-        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 8.4 ms gegen OpenGL 8.3 ms))", langsamer.Zeile);
+        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 8.4 ms = 119 Bilder/s gegen OpenGL 8.3 ms = 120 Bilder/s))", langsamer.Zeile);
         Assert.Equal(GrafikwegArt.Vulkan, Mac(Ja, (8.3, 8.3)).Weg);
         var schneller = Mac(Ja, (6.0, 8.3));
         Assert.Equal(GrafikwegArt.Vulkan, schneller.Weg);
-        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms gegen OpenGL 8.3 ms))", schneller.Zeile);
+        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms = 167 Bilder/s gegen OpenGL 8.3 ms = 120 Bilder/s))", schneller.Zeile);
     }
 
     /// <summary>Ohne gueltigen Vergleich -> OpenGL, seit A 1.53.1 auf allen Geraeten (vorher nur am Mac).</summary>
@@ -82,7 +82,7 @@ public class GrafikwegTests
         string[] s24 = ["Vulkan-Probe: ja (Vulkan 1.3.284 zeichnet richtig)", "  Geraet: Adreno (TM) 750"];
         var wahl = Pc(s24, (16.7, 8.3));
         Assert.Equal(GrafikwegArt.OpenGl, wahl.Weg);
-        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 16.7 ms gegen OpenGL 8.3 ms))", wahl.Zeile);
+        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 16.7 ms = 60 Bilder/s gegen OpenGL 8.3 ms = 120 Bilder/s))", wahl.Zeile);
         // Gegenprobe A 1.53.0: ausserhalb des Mac genuegte die Probe (so kam Nico zu Vulkan)
         Assert.Equal(GrafikwegArt.Vulkan, AlteRegelA1530(s24));
         // ein schnelleres Geraet behaelt Vulkan
@@ -92,7 +92,17 @@ public class GrafikwegTests
         Assert.DoesNotContain("IsMacOS())\n        {\n            return;", jetzt, StringComparison.Ordinal);
         Assert.Contains("var (vergleich, vulkanMessen) = Zeichenweg.Vergleich(gelesen);", jetzt, StringComparison.Ordinal);
         var messen = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Vorladen.cs"));
-        Assert.Contains("Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan);", messen, StringComparison.Ordinal);
+        Assert.Contains("Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan))", messen, StringComparison.Ordinal);
+        // A 1.53.2 (Weisung P12-710): ist Vulkan gerade gemessen langsamer, schaltet die Flaeche sofort um (nicht erst beim
+        // naechsten Betreten) und baut dazu den Ring neu (die Wahl liest dann den neuen Vergleich)
+        Assert.Contains("Dispatcher.UIThread.Post(VulkanLangsamAus,", messen, StringComparison.Ordinal);
+        var flaeche = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "GlFlaeche.cs"));
+        var aus = flaeche[flaeche.IndexOf("protected void VulkanLangsamAus()", StringComparison.Ordinal)..];
+        aus = aus[..aus.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("RingAbbauen(true);", aus, StringComparison.Ordinal);
+        Assert.Contains("RequestNextFrameRendering();", aus, StringComparison.Ordinal);
+        Assert.DoesNotContain("ZeichenwegJetzt.Fehler(", aus, StringComparison.Ordinal);
+        Assert.Contains("if (!Zeichenweg.SofortAufOpenGl(vulkan, wert, o))", jetzt, StringComparison.Ordinal);
     }
 
     /// <summary>Die Regel bis A 1.53.0 (nur zur Gegenprobe): ausserhalb des Mac waehlte die Probe allein.</summary>
@@ -134,7 +144,7 @@ public class GrafikwegTests
     {
         Assert.True(Grafikweg.ZeichnenEingebaut);
         var wahl = Grafikweg.Waehlen(mac: false, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, (6, 8));
-        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms gegen OpenGL 8.0 ms))", wahl.Zeile);
+        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms = 167 Bilder/s gegen OpenGL 8.0 ms = 125 Bilder/s))", wahl.Zeile);
         Assert.Equal(GrafikwegArt.OpenGl, Grafikweg.Waehlen(mac: true, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, null).Weg);
         var ohne = Grafikweg.Waehlen(mac: false, notschalter: false, zeichnenEingebaut: false, Ja, null);
         Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, Zeichnen ueber Vulkan ist noch nicht eingebaut)", ohne.Zeile);

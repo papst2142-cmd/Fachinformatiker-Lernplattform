@@ -208,6 +208,22 @@ public abstract class GlFlaeche : Control
         RequestNextFrameRendering();
     }
 
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-710): Vulkan ist gemessen langsamer als OpenGL. Wie bei einem Vulkan-Fehler wird der Ring abgebaut und
+    /// neu eingerichtet; die Wahl (<see cref="Vulkan.ZeichenwegJetzt.Wahl"/>) liest den neuen Vergleich und nimmt OpenGL. Kein Fehler:
+    /// die Optionen sagen "langsamer". Auf dem alten Weg (Kopie, Windows mit ANGLE und Mac) gilt die Wahl ab dem naechsten Betreten.
+    /// </summary>
+    protected void VulkanLangsamAus()
+    {
+        if (_ring?.Vk is null)
+        {
+            return;
+        }
+        Vulkan.ZeichenwegJetzt.MerkerWeg();
+        RingAbbauen(true);
+        RequestNextFrameRendering();
+    }
+
     /// <summary>Welle Grafik G4b, nur Start-Test: Ausgabe neu einrichten (neue Wahl des Zeichenwegs wie beim naechsten Betreten).</summary>
     internal void ZeichenwegNeuFuerTests()
     {

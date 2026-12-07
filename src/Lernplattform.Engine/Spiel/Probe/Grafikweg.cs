@@ -82,5 +82,6 @@ public static class Grafikweg
             : new(GrafikwegArt.Vulkan, "Vulkan-Probe ja und nicht langsamer (Vulkan " + zahlen + ")");
     }
 
-    private static string Ms(double ms) => ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms";
+    // A 1.53.2 (Weisung P12-710 Punkt 5): zu jeder Bildzeit die Bilder je Sekunde, damit der Bericht den Erfolg direkt zeigt
+    private static string Ms(double ms) => ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms = " + Zeichenweg.BilderJeSekunde(ms);
 }
