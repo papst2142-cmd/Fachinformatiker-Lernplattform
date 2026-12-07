@@ -480,12 +480,19 @@ public sealed partial class StadtFlaeche
         }
         var modell = Matrix4x4.Identity;
         var mvp = modell * sichtProj;
-        var o = TeilAktiv(gl, netz.Teil);
-        gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);
-        gl.UniformMatrix4fv(o?.Modell ?? _ortModell, 1, false, &modell);
         netz.Binden(gl);
+        var teilJetzt = (ShaderTeil)(-1);
         foreach (var (start, anzahl) in _laeufe)
         {
+            // B-08 (1a): die Baum-Gruppe einer Kachel mit ihrem eigenen Programm (Matrizen je Programm neu)
+            var teil = netz.TeilAb(start);
+            if (teil != teilJetzt)
+            {
+                var o = TeilAktiv(gl, teil);
+                gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);
+                gl.UniformMatrix4fv(o?.Modell ?? _ortModell, 1, false, &modell);
+                teilJetzt = teil;
+            }
             gl.DrawElements(GL_TRIANGLES, anzahl, GlUnsignedInt, new IntPtr((long)start * sizeof(uint)));
             _aufrufe++;
             _dreiecke += anzahl / 3;

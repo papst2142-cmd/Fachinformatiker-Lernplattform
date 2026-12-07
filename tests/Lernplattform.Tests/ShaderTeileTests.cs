@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
@@ -103,6 +104,42 @@ public sealed class ShaderTeileTests
         Assert.Equal(ShaderTeil.Boden, Teil([(Gruen(Ziegel), 16f * (Gras + 1) + 0.5f), (Gruen(Ziegel), 0.3f), (Gruen(Ziegel), 0.3f)]));
         // Gegenprobe: dieselben Ecken einzeln flach waeren Haus
         Assert.Equal(ShaderTeil.Haus, Teil(Flach(Ziegel), Flach(Texturen.Dach)));
+    }
+
+    /// <summary>
+    /// B-08 (1a, Weisung B-09): Kacheln teilen. Die Dreiecke, die nur Baum brauchen, kommen als eigene Gruppe hinter den Rest;
+    /// ein Lauf geht nie ueber die Grenze, so zeichnet die Gruppe mit dem Baum-Programm und der Rest mit dem kleineren Teil.
+    /// Gegenprobe: ohne Gruppe ist alles ein Lauf (wie bisher).
+    /// </summary>
+    [Fact]
+    public void Kachel_BaeumeEigeneGruppe()
+    {
+        Netz Bauen()
+        {
+            var n = new Netz();
+            void D(float x, int mat) => n.HinzuGitter([new(x, 0, 0), new(x + 1, 0, 0), new(x, 0, 1)], [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY],
+                new Vector3(0.4f, Gruen(mat), 0.3f), [0, 1, 2]);
+            D(0, Tannenersatz.Nadel);
+            D(0.2f, Gras);
+            D(20, Gras);
+            D(20.3f, Laubersatz.Rinde);
+            return n;
+        }
+        var laeufe = new List<(int Start, int Anzahl)>();
+        var geteilt = Bauen();
+        geteilt.NachZellenOrdnen(8f, ShaderTeile.BaumGruppe);
+        Assert.Equal([0, 0, 1, 1], geteilt.Zellen!.Select(z => z.Gruppe).ToArray());
+        Netz.Laeufe(geteilt.Zellen, geteilt.Indizes.Count, Matrix4x4.Identity, true, laeufe);
+        Assert.Equal([(0, 6), (6, 6)], laeufe);
+        var ab = geteilt.Zellen![2].Start;
+        Assert.Equal(ShaderTeil.Boden, ShaderTeile.Fuer(geteilt.EckenFeld, geteilt.IndizesFeld[..ab], Netz.Zahlen));
+        Assert.Equal(ShaderTeil.Baum, ShaderTeile.Fuer(geteilt.EckenFeld, geteilt.IndizesFeld[ab..], Netz.Zahlen));
+        // Gegenprobe: eine Gruppe, alle Zellen in einem Lauf, ganzes Netz voll
+        var ganz = Bauen();
+        ganz.NachZellenOrdnen(8f);
+        Netz.Laeufe(ganz.Zellen, ganz.Indizes.Count, Matrix4x4.Identity, true, laeufe);
+        Assert.Equal([(0, 12)], laeufe);
+        Assert.Equal(ShaderTeil.Voll, ShaderTeile.Fuer(ganz.EckenFeld, ganz.IndizesFeld, Netz.Zahlen));
     }
 
     /// <summary>

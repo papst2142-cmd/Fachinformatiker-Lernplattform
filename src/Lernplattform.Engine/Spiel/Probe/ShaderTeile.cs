@@ -152,27 +152,46 @@ public static class ShaderTeile
         const Merkmal alle = Merkmal.Baum | Merkmal.Boden | Merkmal.Fenster;
         for (var i = 0; i + 2 < indizes.Length && m != alle; i += 3)
         {
-            var g0 = ecken[((int)indizes[i] * schritt) + 7];
-            var g1 = ecken[((int)indizes[i + 1] * schritt) + 7];
-            var g2 = ecken[((int)indizes[i + 2] * schritt) + 7];
-            var b0 = ecken[((int)indizes[i] * schritt) + 8];
-            var b1 = ecken[((int)indizes[i + 1] * schritt) + 8];
-            var b2 = ecken[((int)indizes[i + 2] * schritt) + 8];
-            if (MathF.Max(b0, MathF.Max(b1, b2)) > 15.4f)
-            {
-                m |= Merkmal.Boden;
-            }
-            var von = MarkeVon(MathF.Min(g0, MathF.Min(g1, g2)) - 0.01f);
-            var bis = MarkeVon(MathF.Max(g0, MathF.Max(g1, g2)) + 0.01f);
-            for (var mat = von; mat <= bis && m != alle; mat++)
-            {
-                m |= MerkmalVon(mat);
-            }
-            if (float.IsNaN(g0) || float.IsNaN(g1) || float.IsNaN(g2))
-            {
-                m = alle;
-            }
+            m |= Dreieck(ecken, indizes[i], indizes[i + 1], indizes[i + 2], schritt);
         }
         return AusMerkmalen(m);
     }
+
+    /// <summary>Merkmale eines Dreiecks (Farbmarken der drei Ecken, mit dem Bereich dazwischen).</summary>
+    public static Merkmal Dreieck(ReadOnlySpan<float> ecken, uint i0, uint i1, uint i2, int schritt)
+    {
+        const Merkmal alle = Merkmal.Baum | Merkmal.Boden | Merkmal.Fenster;
+        var m = Merkmal.Keins;
+        var g0 = ecken[((int)i0 * schritt) + 7];
+        var g1 = ecken[((int)i1 * schritt) + 7];
+        var g2 = ecken[((int)i2 * schritt) + 7];
+        var b0 = ecken[((int)i0 * schritt) + 8];
+        var b1 = ecken[((int)i1 * schritt) + 8];
+        var b2 = ecken[((int)i2 * schritt) + 8];
+        if (float.IsNaN(g0) || float.IsNaN(g1) || float.IsNaN(g2))
+        {
+            return alle;
+        }
+        if (MathF.Max(b0, MathF.Max(b1, b2)) > 15.4f)
+        {
+            m |= Merkmal.Boden;
+        }
+        var von = MarkeVon(MathF.Min(g0, MathF.Min(g1, g2)) - 0.01f);
+        var bis = MarkeVon(MathF.Max(g0, MathF.Max(g1, g2)) + 0.01f);
+        for (var mat = von; mat <= bis && m != alle; mat++)
+        {
+            m |= MerkmalVon(mat);
+        }
+        return m;
+    }
+
+    /// <summary>
+    /// B-08 (1a, Kacheln teilen): Gruppe 1 = Dreieck braucht nur den Baum-Teil (Merkmal genau Baum), sonst 0. Fuer
+    /// <see cref="Netz.NachZellenOrdnen(float, Netz.Gruppenwahl?)"/> der Kachelnetze.
+    /// </summary>
+    public const string GegenprobeKacheln = "B08B3K";
+
+    /// <summary>Gruppe je Dreieck (siehe oben).</summary>
+    public static int BaumGruppe(ReadOnlySpan<float> ecken, uint a, uint b, uint c) =>
+        Dreieck(ecken, a, b, c, Netz.Zahlen) == Merkmal.Baum ? 1 : 0;
 }
