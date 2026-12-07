@@ -9,11 +9,15 @@ lp=$(realpath "$1"); go=$(realpath "$2"); abi=$3; ks=$(realpath "$4"); aus=$5
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
 arb=$(mktemp -d)
 mkdir -p "$arb/g" "$arb/l"
-(cd "$arb/g" && unzip -q "$go" 'assets/*' "lib/$abi/*" -x 'assets/dexopt/*')
-(cd "$arb/l" && unzip -q "$lp" "lib/$abi/*")
+echo "== lib-Ordner Godot-APK: $(unzip -l "$go" | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
+echo "== lib-Ordner Lernplattform-APK: $(unzip -l "$lp" | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
+(cd "$arb/g" && unzip -q "$go" 'assets/*' -x 'assets/dexopt/*' && { unzip -q "$go" "lib/$abi/*" || echo "WARNUNG: Godot-APK ohne lib/$abi"; })
+(cd "$arb/l" && { unzip -q "$lp" "lib/$abi/*" || echo "WARNUNG: Lernplattform-APK ohne lib/$abi"; })
+mkdir -p "$arb/g/lib/$abi" "$arb/l/lib/$abi"
 echo "== Bibliotheken der Godot-APK ($abi) gegen die Lernplattform-APK"
 neu=()
 for f in "$arb"/g/lib/$abi/*.so; do
+  [ -f "$f" ] || continue
   n=$(basename "$f")
   if [ -f "$arb/l/lib/$abi/$n" ]; then
     if cmp -s "$f" "$arb/l/lib/$abi/$n"; then echo "GLEICH      $n"; else echo "VERSCHIEDEN $n (Godot $(stat -c %s "$f") B, Lernplattform $(stat -c %s "$arb/l/lib/$abi/$n") B)"; fi

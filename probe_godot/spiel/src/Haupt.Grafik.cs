@@ -34,7 +34,9 @@ public partial class Haupt
     private void SonneBauen()
     {
         // Sonne von Suedwesten, 50 Grad hoch (nur V3; die Stadt-Datei von Stadt 1 hat kein eigenes Sonnenlicht)
-        _sonne = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, -135f, 0f), Visible = false, ShadowBias = 0.03f, ShadowNormalBias = 1.0f };
+        _sonne = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, -135f, 0f), Visible = false, ShadowBias = 0.05f, ShadowNormalBias = 3.0f, ShadowBlur = 1.5f };
+        // GP-08 Fund V3-1: die niedrige Kante des Gehwegs warf mit Normal-Bias 1 einen duennen Schatten, den die
+        // Schattenkarte als Saegezahn zeichnete; Normal-Bias 3 hebt so flache Stufen auf, Haeuser und Laternen bleiben
         AddChild(_sonne);
     }
 
@@ -82,7 +84,7 @@ public partial class Haupt
             _sonne.DirectionalShadowMode = hoch ? DirectionalLight3D.ShadowMode.Parallel2Splits : DirectionalLight3D.ShadowMode.Orthogonal;
             _sonne.DirectionalShadowMaxDistance = hoch ? 40f : 20f;
             RenderingServer.DirectionalShadowAtlasSetSize(hoch ? 4096 : 2048, true);
-            RenderingServer.DirectionalSoftShadowFilterSetQuality(hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.Hard);
+            RenderingServer.DirectionalSoftShadowFilterSetQuality(hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftVeryLow);
         }
         foreach (var k in _koerper)
         {
@@ -118,7 +120,9 @@ public partial class Haupt
         }
         var l = _d.LichtUm(_minute);
         var himmel = new Color(l[5], l[6], l[7]);
-        var v1 = _g.Variante == 1;
+        // GP-08 Fund V2/V3-2: V3 nimmt die Abdunklung je Flaeche von V1 (Gehweg erkennbar), nur Godot-Merkmale dazu
+        var v1 = _g.Variante != 2;
+        var dunst = _g.Variante == 1 || (_g.Variante == 3 && !_g.Nebel);
         // wie StadtFlaeche.Rechnen: Himmel nach Tagesanteil mit dem Hintergrund des Designs gemischt
         var tagAnteil = Math.Clamp((l[0] - 0.42f) / 0.58f, 0f, 1f);
         var hv = himmel.Lerp(DesignHintergrund, tagAnteil);
@@ -130,7 +134,7 @@ public partial class Haupt
             m.SetShaderParameter("uTonG", l[2]);
             m.SetShaderParameter("uTonB", l[3]);
             m.SetShaderParameter("uNacht", l[4]);
-            m.SetShaderParameter("uDunst", v1 ? DunstStaerke : 0f);
+            m.SetShaderParameter("uDunst", dunst ? DunstStaerke : 0f);
             m.SetShaderParameter("uDunstVon", DunstVon);
             m.SetShaderParameter("uDunstBis", DunstBis);
             m.SetShaderParameter("uDunstR", hv.R);
