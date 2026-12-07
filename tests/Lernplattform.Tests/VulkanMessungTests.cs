@@ -110,7 +110,8 @@ public class VulkanMessungTests
         var seite = Quelle("Spiel/SpielSeite.cs");
         Assert.Contains("VulkanMessung.SpielBetreten();", seite, StringComparison.Ordinal);
         Assert.Contains("VulkanMessung.SpielVerlassen();", seite, StringComparison.Ordinal);
-        Assert.Contains("while (!Darf(Stopwatch.GetTimestamp()))", Quelle("Spiel/VulkanMessung.cs"), StringComparison.Ordinal);
+        // A 1.53.0 (P12-694): ausser ein Betreten wartet auf die erste Probe dieser Version (VulkanProbeZeitpunktTests)
+        Assert.Contains("while (!SpielWartet && !Darf(Stopwatch.GetTimestamp()))", Quelle("Spiel/VulkanMessung.cs"), StringComparison.Ordinal);
     }
 }
 

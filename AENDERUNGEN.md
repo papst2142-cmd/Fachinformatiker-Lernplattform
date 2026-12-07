@@ -1,12 +1,11 @@
 # Änderungen
 
 ## A 1.53.0
-Alle Hauswände zeigen jetzt eine sichtbare Struktur in ihrer eigenen Farbe, und einige kleine Fehler an Türen, Fenstern und Dächern sind behoben.
+Das Spiel wählt Vulkan jetzt schon beim ersten Betreten, und die Prüfung, ob ein Gerät Vulkan kann, misst genauer.
 
-- Jede Hauswand zeigt jetzt eine Struktur (Putz, Ziegel, Stein) in ihrer eigenen Farbe, auch beige, braune und graue Wände.
-- Die Türplatte am Kaufhaus ragt nicht mehr in das Fenster darüber. Fenster- und Türrahmen haben gerade Oberkanten. Büsche zeigen keine Dachziegel mehr.
-- Im Winter: Dachfenster liegen nicht mehr unter Schnee, und Schnee am Dachrand hat dieselbe Farbe wie auf dem Dach. Grünblaue Dächer werden im Herbst nicht mehr wie Pflanzen gefärbt. Fensterbänke an schräg stehenden Häusern sind ganz verschneit.
-- Kleine Leisten und Stufen an den Wänden (zum Beispiel neben der Tür des eigenen Zuhauses) sind nicht mehr heller als die Wand darunter.
+- Bisher prüfte das Programm erst 20 Sekunden nach dem Start, ob das Gerät sicher über Vulkan zeichnen kann, und nie, solange das Spiel offen war. Wer gleich ins Spiel ging, zeichnete darum immer mit OpenGL. Jetzt prüft das Programm sofort beim Start. Geht man ins Spiel, bevor die Prüfung fertig ist, wartet das Spiel kurz auf ihr Ergebnis (höchstens 15 Sekunden) und zeichnet dann gleich auf dem richtigen Weg.
+- Die Prüfung liest ihr Probebild jetzt erst zurück, wenn die Grafikkarte sicher fertig gezeichnet hat. Auf manchen Tablets (zum Beispiel mit Mali-Grafik) kam bisher ein schwarzes Bild zurück, und Vulkan wurde dort fälschlich abgelehnt. Der Problembericht nennt dazu, ob überhaupt ein Bild zurückkam und welche Art Speicher die Prüfung nutzte.
+- In den Optionen nennt der Satz zum Blickfeld der Ich-Sicht die richtige Vorgabe (75 Grad).
 - Lernstand und Spielstände bleiben erhalten.
 
 ## A 1.52.0

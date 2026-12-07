@@ -5,11 +5,10 @@ Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft u
 
 ## S 0.80.0
 
-Das Werkzeug zeigt die Häuser mit denselben Verbesserungen wie das Spiel und prüft jedes Gebäude selbst.
+Das Werkzeug wählt Vulkan jetzt schon bei der ersten 3D-Ansicht nach dem Start.
 
-- Jede Hauswand zeigt eine Struktur in ihrer eigenen Farbe; Türplatten, Rahmen, Büsche und Schnee an Dachfenstern sehen aus wie im Spiel.
-- Die Prüfung schaut sich jedes Gebäude genau an (Türen, Fenster, Schnee, Flächen) und meldet Fehler mit der Stelle.
-- Nach einer Änderung prüft das Werkzeug nur die geänderten Gebäude neu und rechnet das Licht für denselben Stand nur einmal. Die 3D-Ansicht und die Prüfung sind dadurch schneller.
+- Die Prüfung, ob das Gerät sicher über Vulkan zeichnen kann, läuft sofort beim Start (bisher erst nach 20 Sekunden). Öffnet man vorher eine 3D-Ansicht, wartet sie kurz auf das Ergebnis (höchstens 15 Sekunden).
+- Die Prüfung liest ihr Probebild erst zurück, wenn die Grafikkarte sicher fertig gezeichnet hat; auf manchen Tablets wurde Vulkan bisher fälschlich abgelehnt.
 
 ## S 0.79.0
 

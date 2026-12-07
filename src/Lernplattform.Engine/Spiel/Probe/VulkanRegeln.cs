@@ -84,4 +84,36 @@ public static class VulkanRegeln
 
     /// <summary>Berichtszeile, wenn das Betreten des Spiels jeden Versuch abbrach (kein Ergebnis gemerkt).</summary>
     public const string Abgebrochen = "Vulkan-Probe: nein (abgebrochen, das Spiel wurde betreten)\n";
+
+    // ---- A 1.53.0 (Weisung P12-695, Lenovo Mali-G52 „Dreieck falsch“, Bild ganz schwarz): Zeile mit Deckkraft und Speicherart --
+
+    /// <summary>
+    /// Was die Deckkraft des zurueckgelesenen Probebilds sagt (geloescht wird mit Deckkraft 255): Ecke 255 = das Bild kam zurueck
+    /// (Loeschen ja; fehlt die Farbe in der Mitte, fehlt nur das Dreieck); Ecke 0 = nichts kam zurueck (Lesen oder Abhaengigkeit
+    /// zwischen Zeichnen, Kopie und Prozessor falsch, also ein Fehler der Probe und nicht des Zeichnens).
+    /// </summary>
+    public static string Gelesen(int mitteDeckkraft, int eckeDeckkraft) => (mitteDeckkraft, eckeDeckkraft) switch
+    {
+        (255, 255) => "Bild kam zurueck",
+        (_, 255) => "Bild kam zurueck, Mitte ohne Deckkraft",
+        (0, 0) => "nichts kam zurueck",
+        _ => "Bild nur teilweise zurueck",
+    };
+
+    /// <summary>
+    /// Speicherart als Text: Nummer und Merkmale (VkMemoryPropertyFlags: 0x1 Grafikkarte, 0x2 sichtbar, 0x4 stimmig,
+    /// 0x8 zwischengespeichert, 0x10 spaet angelegt).
+    /// </summary>
+    public static string SpeicherartText(uint nummer, uint merkmale)
+    {
+        var namen = new List<string>();
+        foreach (var (bit, name) in new[] { (0x1u, "Grafikkarte"), (0x2u, "sichtbar"), (0x4u, "stimmig"), (0x8u, "zwischengespeichert"), (0x10u, "spaet angelegt") })
+        {
+            if ((merkmale & bit) != 0)
+            {
+                namen.Add(name);
+            }
+        }
+        return "Art " + nummer.ToString(CultureInfo.InvariantCulture) + " (" + (namen.Count == 0 ? "ohne Merkmale" : string.Join(", ", namen)) + ")";
+    }
 }
