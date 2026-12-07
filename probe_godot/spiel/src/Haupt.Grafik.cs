@@ -221,7 +221,11 @@ public partial class Haupt
     // ---------- Kosten je Merkmal (GP-06: "Kosten je Merkmal in ms") ----------
 
     /// <summary>Faelle der Kostenmessung: Grundlage V3 ohne Merkmale, 100 %, ohne Filter und Kanten; je Fall ein Merkmal dazu.</summary>
-    private static readonly (string Name, Action<Grafik> Setzen)[] KostenFaelle =
+    private static (string Name, Action<Grafik> Setzen)[] KostenFaelle =>
+        [.. AlleKostenFaelle.Where(f => Grafik.KannBildschirmKanten || !(f.Name is "FXAA" or "SMAA" || f.Name.Contains("FSR", StringComparison.Ordinal)))];
+
+    /// <summary>Faelle; in Compatibility fallen FXAA, SMAA und FSR weg (kann der Renderer nicht).</summary>
+    private static readonly (string Name, Action<Grafik> Setzen)[] AlleKostenFaelle =
     [
         ("Grundlage (V3 ohne Merkmale, 100 %, Filter aus)", _ => { }),
         ("Schatten niedrig", g => g.Schatten = 1),

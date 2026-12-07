@@ -1,0 +1,32 @@
+#!/bin/bash
+# Huellen-Beweis (GP-04): Godot-Teile aus der Godot-APK in die gebaute Lernplattform-APK legen, ausrichten, neu signieren.
+#   einbauen.sh <lernplattform.apk> <godot.apk> <abi> <keystore> <ausgabe.apk>
+# Uebernommen werden assets/ der Godot-APK (Projekt, .NET-Baugruppen des Spiels unter assets/.godot/mono) und die
+# Native-Bibliotheken unter lib/<abi>/, die die Lernplattform-APK noch nicht hat. Gleichnamige Bibliotheken bleiben die der
+# Lernplattform; die Liste "GLEICH/VERSCHIEDEN" zeigt, ob beide Seiten dieselbe Datei haetten (wichtig: libmonosgen-2.0.so).
+set -euo pipefail
+lp=$(realpath "$1"); go=$(realpath "$2"); abi=$3; ks=$(realpath "$4"); aus=$5
+BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+arb=$(mktemp -d)
+mkdir -p "$arb/g" "$arb/l"
+(cd "$arb/g" && unzip -q "$go" 'assets/*' "lib/$abi/*" -x 'assets/dexopt/*')
+(cd "$arb/l" && unzip -q "$lp" "lib/$abi/*")
+echo "== Bibliotheken der Godot-APK ($abi) gegen die Lernplattform-APK"
+neu=()
+for f in "$arb"/g/lib/$abi/*.so; do
+  n=$(basename "$f")
+  if [ -f "$arb/l/lib/$abi/$n" ]; then
+    if cmp -s "$f" "$arb/l/lib/$abi/$n"; then echo "GLEICH      $n"; else echo "VERSCHIEDEN $n (Godot $(stat -c %s "$f") B, Lernplattform $(stat -c %s "$arb/l/lib/$abi/$n") B)"; fi
+  else
+    echo "NEU         $n"; neu+=("lib/$abi/$n")
+  fi
+done
+cp "$lp" "$arb/roh.apk"
+# alte Signatur entfernen, Godot-Teile ungepackt dazu (Bibliotheken muessen ungepackt und ausgerichtet sein)
+zip -q -d "$arb/roh.apk" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.MF' 'META-INF/*.EC' 2>/dev/null || true
+(cd "$arb/g" && zip -q -0 -r "$arb/roh.apk" assets && if [ ${#neu[@]} -gt 0 ]; then zip -q -0 "$arb/roh.apk" "${neu[@]}"; fi)
+"$BT/zipalign" -p -f 4 "$arb/roh.apk" "$arb/ausgerichtet.apk"
+"$BT/apksigner" sign --ks "$ks" --ks-pass pass:godotprobe --ks-key-alias godotprobe --out "$aus" "$arb/ausgerichtet.apk"
+"$BT/apksigner" verify "$aus"
+echo "== fertig: $aus $(stat -c %s "$aus") B, Assets $(cd "$arb/g" && find assets -type f | wc -l) Dateien"
+rm -rf "$arb"

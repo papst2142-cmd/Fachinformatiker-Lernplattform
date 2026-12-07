@@ -139,6 +139,8 @@ jobs:
             | grep -E "E: (activity|activity-alias|provider|service)|A: android:(name|process|exported)" | head -40 || true
           grep -h -m3 -E "net10|TargetFramework|Microsoft.NETCore.App.Runtime" ../ausgabe/android_export*.log || true
           test -f ../ausgabe/android/GodotProbe.apk
+          # GP-04 Huellen-Beweis: Godots Android-Bibliothek (aus dem Gradle-Bau) fuer den Job huelle
+          cp android/build/libs/release/godot-lib.template_release.aar ../ausgabe/android/ || true
           # GP-04: Groesse und SHA-256 fuer LIESMICH und Meldung (Artefakt-Download sperrt der Proxy, Protokoll lesbar)
           echo "PRUEFSUMMEN:"; sha256sum ../ausgabe/android/*.apk ../ausgabe/emulator/*.apk ../ausgabe/windows/* || true
           stat -c "GROESSE %n %s" ../ausgabe/android/*.apk ../ausgabe/windows/* || true
@@ -235,4 +237,116 @@ jobs:
         with:
           name: godotprobe-wechsel-windows
           path: wechsel_windows/
+          if-no-files-found: warn
+
+  huelle:
+    # GP-04 Frage 1 = c: die ECHTE Lernplattform-App (Avalonia, .NET Android) mit Godot als Activity im Prozess ":spiel".
+    # Keine Datei der Lernplattform wird geaendert: probe_godot/huelle/Huelle.targets wird beim Bau eingehaengt
+    # (Knopf "Spiel (Godot-Probe)", Godot-Bibliothek, Activity Spiel), danach legt einbauen.sh Projekt und .NET-Teile des
+    # Spiels aus der Godot-APK dazu und signiert mit dem Probe-Schluessel. Eigene Kennung io.github.papst2142cmd.godothuelle.
+    # Variante A: Spiel nur im Manifest-Overlay; Variante B: Spiel im Haupt-Manifest (.NET Android startet dann seine
+    # Laufzeit auch im Spiel-Prozess). Beide x86_64 fuer den Emulator, A zusaetzlich arm64 fuer Geraete.
+    name: huelle (Lernplattform + Godot bauen)
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android-Workload und astcenc
+        run: |
+          dotnet workload install android
+          sudo apt-get update -q && sudo apt-get install -y -q astcenc
+      - name: Probe-Schluessel
+        uses: actions/cache@v4
+        with:
+          path: ~/probe-schluessel
+          key: godotprobe-schluessel-v1
+      - uses: actions/download-artifact@v8
+        with:
+          name: godotprobe-android
+          path: godot_arm64
+      - uses: actions/download-artifact@v8
+        with:
+          name: godotprobe-emulator
+          path: godot_x64
+      - name: Huelle bauen (A x86_64, B x86_64, A arm64)
+        run: |
+          set -euo pipefail
+          mkdir -p huelle_aus
+          aar=$PWD/godot_arm64/android/godot-lib.template_release.aar
+          test -f "$aar" || aar=$(find godot_arm64 -name "godot-lib*.aar" | head -n 1)
+          ls -la "$aar"
+          bauen() {
+            local var=$1 rid=$2 extra=$3
+            rm -rf src/*/obj src/*/bin
+            local s=$(date +%s)
+            dotnet publish src/Lernplattform.Android -c Release -p:Probe=true \
+              -p:ApplicationId=io.github.papst2142cmd.godothuelle -p:RuntimeIdentifiers=$rid -p:TreatWarningsAsErrors=false \
+              -p:CustomAfterMicrosoftCommonTargets=$PWD/probe_godot/huelle/Huelle.targets -p:GodotHuelleAar=$aar \
+              -p:GodotHuelleVariante=$var $extra -o huelle_bau_${var}_${rid} > huelle_aus/bau_${var}_${rid}.log 2>&1 \
+              || { grep -E "error|Fehler" huelle_aus/bau_${var}_${rid}.log | sort -u | head -40; return 1; }
+            echo "Bau $var $rid: $(( $(date +%s) - s )) s"
+            grep -cE "warning" huelle_aus/bau_${var}_${rid}.log || true
+          }
+          bauen A android-x64 ""
+          bash probe_godot/huelle/einbauen.sh huelle_bau_A_android-x64/*-Signed.apk godot_x64/emulator/GodotProbe_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_A_x86_64.apk
+          bauen B android-x64 "-p:AndroidManifest=$PWD/probe_godot/huelle/AndroidManifest.ProzessB.xml"
+          bash probe_godot/huelle/einbauen.sh huelle_bau_B_android-x64/*-Signed.apk godot_x64/emulator/GodotProbe_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_B_x86_64.apk
+          bauen A android-arm64 ""
+          bash probe_godot/huelle/einbauen.sh huelle_bau_A_android-arm64/*-Signed.apk godot_arm64/android/GodotProbe.apk arm64-v8a ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_A_arm64.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          for a in huelle_aus/*.apk; do
+            echo "== $a"; "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$a" \
+              | grep -E "E: (activity|provider|application)|A: android:(name|process)" | head -30 || true
+          done
+          echo "PRUEFSUMMEN:"; sha256sum huelle_aus/*.apk; stat -c "GROESSE %n %s" huelle_aus/*.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godothuelle
+          path: huelle_aus/
+          if-no-files-found: warn
+
+  huelle-emulator:
+    # GP-04: Lernplattform starten, Knopf startet Godot im Prozess ":spiel" (2 Runden von selbst), zurueck in die Lernplattform
+    name: huelle (Emulator, beide Laufzeiten)
+    needs: huelle
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: godothuelle
+          path: huelle
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Huelle im Emulator (A, dann B)
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            bash probe_godot/huelle/emulator.sh huelle/GodotHuelle_A_x86_64.apk huelle_emulator 2 A; echo "A Rueckgabe $?" > huelle_emulator_A.txt; adb uninstall io.github.papst2142cmd.godothuelle || true
+            bash probe_godot/huelle/emulator.sh huelle/GodotHuelle_B_x86_64.apk huelle_emulator 2 B; echo "B Rueckgabe $?" > huelle_emulator_B.txt
+            cat huelle_emulator_A.txt huelle_emulator_B.txt; grep -q "Rueckgabe 0" huelle_emulator_A.txt || grep -q "Rueckgabe 0" huelle_emulator_B.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godothuelle-emulator
+          path: huelle_emulator/
           if-no-files-found: warn

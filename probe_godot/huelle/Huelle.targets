@@ -1,0 +1,24 @@
+<!--
+  Huellen-Beweis (Weisung GP-04 Frage 1 = c): die ECHTE Lernplattform-App (Avalonia, .NET Android) bekommt Godot als
+  eigene Activity "Spiel" im Prozess ":spiel". Nur fuer den Lauf godot_probe: wird beim Bau von src/Lernplattform.Android
+  ueber -p:CustomAfterMicrosoftCommonTargets=<diese Datei> eingehaengt. Keine Datei der Lernplattform wird geaendert.
+  Eigene Kennung (io.github.papst2142cmd.godothuelle) per -p:ApplicationId, eigener Probe-Schluessel beim Nachsignieren.
+  Variante A: Spiel nur ueber das Manifest-Overlay (kein .NET-Laufzeitstarter fuer :spiel).
+  Variante B: Spiel im Haupt-Manifest (-p:AndroidManifest=...ProzessB.xml): .NET Android legt fuer :spiel selbst einen
+  Laufzeitstarter an (dann laufen im Spiel-Prozess beide Laufzeiten).
+-->
+<Project>
+  <!-- Der Schalter gilt fuer alle Projekte des Baus; wirken soll er nur in der Android-App. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android'">
+    <GodotHuelleVariante Condition="'$(GodotHuelleVariante)' == ''">A</GodotHuelleVariante>
+    <DefineConstants>$(DefineConstants);GODOT_HUELLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android'">
+    <AndroidLibrary Include="$(GodotHuelleAar)" Bind="false" />
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/com/godot/game/Spiel.java" />
+    <Compile Include="$(MSBuildThisFileDirectory)GodotKnopf.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lernplattform.Android' And '$(GodotHuelleVariante)' == 'A'">
+    <AndroidManifestOverlay Include="$(MSBuildThisFileDirectory)AndroidManifest.Overlay.xml" />
+  </ItemGroup>
+</Project>

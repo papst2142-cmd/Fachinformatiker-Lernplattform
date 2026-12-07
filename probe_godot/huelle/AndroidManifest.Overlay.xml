@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huellen-Beweis Variante A: Godot-Spiel als eigene Activity im Prozess ":spiel" (nur ueber dieses Overlay). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+  <application>
+    <activity
+        android:name="com.godot.game.Spiel"
+        android:process=":spiel"
+        android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+        android:launchMode="singleTask"
+        android:exported="false"
+        android:screenOrientation="landscape"
+        android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
+        android:resizeableActivity="false" />
+  </application>
+</manifest>
