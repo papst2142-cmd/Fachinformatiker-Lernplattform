@@ -520,9 +520,10 @@ public sealed partial class StadtFlaeche
         _endeVorherStempel = Stopwatch.GetTimestamp();
         Mitschnitt?.Add(bild);
         // A 1.53.1 (Weisung P12-702 Punkt 2): Abstand der Bilder draussen fuer den Vergleich Vulkan/OpenGL (alle Geraete)
-        if (aufnehmen && !ruhte && !bild.Innen && abstandMs > 0)
+        if (aufnehmen && !ruhte && !bild.Innen && abstandMs > 0 && Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan))
         {
-            Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan);
+            // A 1.53.2 (Weisung P12-710): Vulkan gerade fertig gemessen und langsamer -> sofort OpenGL (nicht erst beim naechsten Betreten)
+            Avalonia.Threading.Dispatcher.UIThread.Post(VulkanLangsamAus, Avalonia.Threading.DispatcherPriority.Background);
         }
         if (aufnehmen)
         {

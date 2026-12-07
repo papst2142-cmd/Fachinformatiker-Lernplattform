@@ -89,7 +89,7 @@ public static class Zeichenweg
         }
         return automatik.Weg == GrafikwegArt.Vulkan
             ? new(true, automatik.Grund, ZurzeitVulkan)
-            : new(false, automatik.Grund, ZurzeitOpenGlAutomatik);
+            : new(false, automatik.Grund, automatik.VulkanLangsamer ? ZurzeitOpenGlLangsamer : ZurzeitOpenGlAutomatik);
     }
 
     /// <summary>Zeile im Bericht: „Zeichenweg: Vulkan (Geraet)“ oder „Zeichenweg: OpenGL (Grund)“.</summary>
@@ -117,8 +117,14 @@ public static class Zeichenweg
 
     public const string ZurzeitOpenGlFehler = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät einen Fehler hatte. Der Problembericht nennt den Grund.";
 
-    /// <summary>Automatik waehlt OpenGL (Probe nein oder noch ohne Ergebnis, Mac langsamer): kein Fehler, Grund im Bericht.</summary>
+    /// <summary>Automatik waehlt OpenGL (Probe nein, falsch oder noch ohne Ergebnis, Vergleich noch nicht gemessen): kein Fehler, Grund im Bericht.</summary>
     public const string ZurzeitOpenGlAutomatik = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät nicht sicher ist. Der Problembericht nennt den Grund.";
+
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-704 Punkt 2, Nico 07.12.2026 10:40 MEZ): Automatik waehlt OpenGL, weil Vulkan gemessen langsamer ist
+    /// (Vergleich Vulkan/OpenGL). Kein Fehler; „nicht sicher“ bleibt fuer Probe nein, falsch oder noch ohne Ergebnis.
+    /// </summary>
+    public const string ZurzeitOpenGlLangsamer = "Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.";
 
     // ---- Vergleich Vulkan/OpenGL (Weisung P12-679 am Mac, seit A 1.53.1 Weisung P12-702 auf allen Geraeten) ------------------
 
@@ -170,7 +176,10 @@ public static class Zeichenweg
     }
 
     /// <summary>
-    /// Messwert aus den Zeiten je Bild (Mittel der mittleren Haelfte, robust gegen Ausreisser); null bei zu wenig Bildern.
+    /// Messwert aus den Zeiten je Bild: Mittel ueber ALLE Bilder ohne das langsamste Hundertstel (einzelne Ausreisser wie Nachladen);
+    /// das ist die ganze Bildzeit, die man sieht (1000 / Messwert = Bilder je Sekunde). null bei zu wenig Bildern.
+    /// A 1.53.2 (Weisung P12-710, Nicos S24 mit A 1.53.1): bis A 1.53.1 das Mittel der mittleren Haelfte. Das liess das langsamste
+    /// Viertel weg und damit genau die langen Bilder des Vulkan-Zeichenwegs (gemessen 9,8 ms, gesehen 57-70 Bilder/s).
     /// </summary>
     public static double? Messwert(IReadOnlyList<double> ms)
     {
@@ -183,10 +192,22 @@ public static class Zeichenweg
         {
             return null;
         }
-        var von = s.Length / 4;
-        var bis = s.Length - von;
-        return s[von..bis].Average();
+        return s[..(s.Length - s.Length / AusreisserTeil)].Average();
     }
+
+    /// <summary>Das langsamste 1/AusreisserTeil der Bilder zaehlt nicht (Nachladen, Speicherbereinigung).</summary>
+    public const int AusreisserTeil = 100;
+
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-710): ist Vulkan gerade fertig gemessen und langsamer als OpenGL, wechselt die Flaeche sofort auf
+    /// OpenGL (nicht erst beim naechsten Betreten; Nicos S24 blieb in A 1.53.1 die ganze Sitzung auf dem langsamen Vulkan-Weg).
+    /// </summary>
+    public static bool SofortAufOpenGl(bool vulkanGemessen, double? vulkanMs, double? openGlMs) =>
+        vulkanGemessen && vulkanMs is { } v && openGlMs is { } o && v > o;
+
+    /// <summary>Bilder je Sekunde zu einer Bildzeit (fuer Bericht und Zeile, gerundet).</summary>
+    public static string BilderJeSekunde(double ms) =>
+        (ms > 0 ? Math.Round(1000 / ms) : 0).ToString("0", CultureInfo.InvariantCulture) + " Bilder/s";
 
     /// <summary>
     /// Weisung P12-679 (Mac), seit A 1.53.1 (Weisung P12-702) auf allen Geraeten: solange ein Messwert fehlt, misst das Spiel ihn
