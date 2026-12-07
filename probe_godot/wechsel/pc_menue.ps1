@@ -6,6 +6,9 @@ $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force -Path $Aus | Out-Null
 $austausch = Join-Path $Aus "austausch"
 New-Item -ItemType Directory -Force -Path $austausch | Out-Null
+# volle Pfade: das Spiel laeuft mit eigenem Arbeitsordner (Lauf 5: relativer Pfad nicht gefunden)
+$austausch = (Resolve-Path $austausch).Path
+$Aus = (Resolve-Path $Aus).Path
 $gut = 0
 for ($r = 1; $r -le $Runden; $r++) {
   Remove-Item -ErrorAction SilentlyContinue (Join-Path $austausch "rueckgabe.json"), (Join-Path $austausch "ende.txt")
