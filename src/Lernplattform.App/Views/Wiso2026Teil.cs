@@ -88,6 +88,27 @@ public sealed class Wiso2026Teil
 
     public bool Bewertet { get; set; }
 
+    /// <summary>Uebergabe an Thread L: Knopf „Abgeben“ (L wertet, speichert unter <see cref="WisoLader.Art"/> und zeigt die Auswertung).</summary>
+    public event Action<WisoBogen>? Abgegeben;
+
+    /// <summary>Knopf „Abbrechen“ (L fragt nach und beendet den Lauf).</summary>
+    public event Action? Abgebrochen;
+
+    /// <summary>Jede Aenderung am Bogen (L haelt den Laufzustand mit <see cref="WisoBogen.AlsJson"/> fest).</summary>
+    public event Action<WisoBogen>? Geaendert;
+
+    private TextBlock? _uhrText;
+
+    /// <summary>Restzeit anzeigen (L stellt die Uhr jede Sekunde), ohne neu zu zeichnen.</summary>
+    public void UhrZeigen(string text)
+    {
+        Uhr = text;
+        if (_uhrText is not null)
+        {
+            _uhrText.Text = text;
+        }
+    }
+
     public string Uhr { get; set; } = "60:00";
 
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= EchtFormatTeil.ZweiSpaltenAb * Schrift.Faktor;
@@ -97,7 +118,7 @@ public sealed class Wiso2026Teil
         _reiter = reiter;
         _aufgabe = aufgabe;
         _koerper.Children.Clear();
-        var uhr = Schrift.Text(Uhr, "Zahl", FontWeight.Bold, "Pinsel.accent");
+        var uhr = _uhrText = Schrift.Text(Uhr, "Zahl", FontWeight.Bold, "Pinsel.accent");
         var verbleibend = Schrift.Text(Wiso2026Texte.Verbleibend, "Klein", FontWeight.Normal, "Pinsel.muted");
         verbleibend.VerticalAlignment = VerticalAlignment.Bottom;
         verbleibend.Margin = new Thickness(10, 0, 0, 6);
@@ -116,8 +137,12 @@ public sealed class Wiso2026Teil
         }
         else
         {
+            var abgeben = LernTeile.Knopf(Wiso2026Texte.Abgeben, true);
+            abgeben.Click += (_, _) => Abgegeben?.Invoke(_bogen);
+            var abbrechen = LernTeile.Knopf(Wiso2026Texte.Abbrechen);
+            abbrechen.Click += (_, _) => Abgebrochen?.Invoke();
             kopf.Children.Add(new WrapPanel { Children = { new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 8),
-                Children = { uhr, verbleibend } }, LernTeile.Knopf(Wiso2026Texte.Abgeben, true), LernTeile.Knopf(Wiso2026Texte.Abbrechen) } });
+                Children = { uhr, verbleibend } }, abgeben, abbrechen } });
             kopf.Children.Add(_fortschritt);
         }
         _koerper.Children.Add(Schrift.KopfKarte(Wiso2026Texte.Titel, _satz.Firma, kopf));
@@ -387,6 +412,7 @@ public sealed class Wiso2026Teil
             rahmen.PointerReleased += (_, _) =>
             {
                 _bogen.Waehlen(a.Nummer, option);
+                Geaendert?.Invoke(_bogen);
                 Zeigen(ReiterAufgaben, a.Nummer);
             };
         }
@@ -563,6 +589,7 @@ public sealed class Wiso2026Teil
                 andere.Text = jetzt;
             }
             Fortschritt();
+            Geaendert?.Invoke(_bogen);
         };
         return feld;
     }
