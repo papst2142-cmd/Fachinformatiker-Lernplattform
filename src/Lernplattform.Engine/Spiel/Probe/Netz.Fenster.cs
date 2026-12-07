@@ -68,10 +68,14 @@ public sealed partial class Netz
     /// Richtung) eigene Ecken mit u (0,02 bis 0,98, +4 wenn sie nachts leuchtet) im Rot und v im Blau, Marke
     /// <see cref="Texturen.Fenster"/>. Die Dreiecke bleiben, nur die Ecken der Scheiben werden eigene; die schmalen Kanten der Lichtkaesten bekommen die Rahmenfarbe.
     /// </summary>
-    public void FensterBild(int eckenBis = int.MaxValue) => FensterBild(eckenBis, lichtSpaeter: false);
+    public void FensterBild(int eckenBis = int.MaxValue) => FensterBild(eckenBis, lichtSpaeter: false, Vector3.Zero);
 
-    /// <summary>A 1.54.0 (H-05): wie oben; mit <paramref name="lichtSpaeter"/> leuchtet keine Scheibe, die Kandidaten bleiben gemerkt (<see cref="FensterLichtSetzen"/>).</summary>
-    internal void FensterBild(int eckenBis, bool lichtSpaeter)
+    /// <summary>
+    /// A 1.54.0 (H-05): wie oben; mit <paramref name="lichtSpaeter"/> leuchtet keine Scheibe, die Kandidaten bleiben gemerkt
+    /// (<see cref="FensterLichtSetzen"/>). <paramref name="versatz"/>: das Netz liegt um -versatz verschoben (Hauskoordinaten); die Wahl
+    /// nimmt die Lage in der Welt.
+    /// </summary>
+    internal void FensterBild(int eckenBis, bool lichtSpaeter, Vector3 versatz)
     {
         var n = _indizes.Count / 3;
         Vector3 P(uint e) => new(_ecken[(int)e * Zahlen], _ecken[((int)e * Zahlen) + 1], _ecken[((int)e * Zahlen) + 2]);
@@ -171,7 +175,7 @@ public sealed partial class Netz
         var sichtbar = scheiben.Where(s => Unten(s) >= UnterkanteAb).ToList();
         var aeusserste = sichtbar.GroupBy(Seite).ToDictionary(g => g.Key, g => g.Max(Aussen));
         var kandidaten = sichtbar.Where(s => Aussen(s) > aeusserste[Seite(s)] - 0.05f).ToList();
-        int Wert(IGrouping<int, int> s) => FensterWert(P(_indizes[s.First() * 3]));
+        int Wert(IGrouping<int, int> s) => FensterWert(P(_indizes[s.First() * 3]) + versatz);
         var leuchten = lichtSpaeter ? [] : kandidaten.OrderBy(Wert).Take(LeuchtJeHaus).Select(s => s.Key).ToHashSet();
         var istKandidat = kandidaten.Select(s => s.Key).ToHashSet();
         var gemerkt = new List<FensterKandidat>();
@@ -208,7 +212,7 @@ public sealed partial class Netz
             }) ? TuerkisZusatz : 0f;
             if (an)
             {
-                mitten.Add(summe / k);
+                mitten.Add((summe / k) + versatz);
             }
             foreach (var t in sch)
             {

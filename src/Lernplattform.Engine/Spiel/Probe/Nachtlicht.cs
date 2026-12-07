@@ -54,16 +54,17 @@ public static class Nachtlicht
     /// (Weisung P12-50: mit Farbverlauf kann die erste Ecke anders aussehen als die Flaeche); ohne Liste die erste Ecke.
     /// </summary>
     public static int GlasMarkieren(Netz netz, int von, string seed, IReadOnlyList<Vector3>? dreiecksfarben = null) =>
-        GlasMarkieren(netz, von, seed, dreiecksfarben, null, null);
+        GlasMarkieren(netz, von, seed, dreiecksfarben, null, null, Vector3.Zero);
 
     /// <summary>
     /// A 1.54.0 (Weisung H-05, Weg a3): wie oben; <paramref name="unteilbar"/> bekommt die Ecken jeder Scheibe, die leuchten kann
     /// (an oder aus: sie wird an T-Stoessen nie geteilt, so ist die Form des Hauses vom Wuerfel unabhaengig). Mit
     /// <paramref name="ausEcken"/> leuchtet im Bau jede solche Scheibe (alle Schritte behandeln sie gleich), und die Ecken der
     /// Scheiben, die der Wuerfel ausschaltet, kommen in die Liste (Licht aus nach dem Bau, <see cref="Netz.Ausloeschen"/>).
+    /// <paramref name="versatz"/>: das Netz liegt um -versatz verschoben (Hauskoordinaten); der Wuerfel nimmt die Mitte in der Welt.
     /// </summary>
     public static int GlasMarkieren(Netz netz, int von, string seed, IReadOnlyList<Vector3>? dreiecksfarben, HashSet<int>? unteilbar,
-        List<int>? ausEcken)
+        List<int>? ausEcken, Vector3 versatz)
     {
         var indizes = netz.IndizesFeld;
         var dreiecke = new List<int>();
@@ -148,7 +149,7 @@ public static class Nachtlicht
                     }
                 }
             }
-            var mitte = (min + max) / 2;
+            var mitte = ((min + max) / 2) + versatz;
             var name = string.Create(CultureInfo.InvariantCulture, $"{seed}|{MathF.Round(mitte.X, 2)}|{MathF.Round(mitte.Y, 2)}|{MathF.Round(mitte.Z, 2)}");
             if (!StadtSzene.Licht(name, 0, GlasAnteil))
             {

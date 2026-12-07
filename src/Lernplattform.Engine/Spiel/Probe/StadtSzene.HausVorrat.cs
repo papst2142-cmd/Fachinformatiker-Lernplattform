@@ -138,19 +138,20 @@ public sealed partial class StadtSzene
     /// Leuchten) und jede weitere Eingabe der Schritte danach: Haus, nah/fern, Jahreszeit, Texturwahl, Fenster-Kaesten, Fassade vor
     /// dem Wegfaerben, Bereiche ohne Textur, Satteldaecher, Modellstuecke und Tueren am Haus (die Questgeber kommen nach dem Vorrat dazu).
     /// </summary>
-    private string HausSchluessel(Netz netz, StadtHaus haus, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
-        List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis, Vector3? fassade)
+    private string HausSchluessel(Netz netz, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
+        List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis, Vector3? fassade, (int Wand, int Ziegel) textur, bool eigeneFenster,
+        List<StadtTuer> tueren)
     {
         using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        Text(h, "HausVorrat 1");
-        Text(h, haus.Id);
+        // A 1.54.0 (H-05 Schritt 2): ohne Hausnummer; das Netz steht in Hauskoordinaten, das Licht kommt nach dem Vorrat
+        Text(h, "HausVorrat 2");
         Netz.Zahl(h, fern ? 1 : 0);
         Netz.Zahl(h, (int)Jahreszeit);
-        var (wand, ziegel) = TexturFuer(haus.Id);
+        var (wand, ziegel) = textur;
         Netz.Zahl(h, wand);
         Netz.Zahl(h, ziegel);
         Netz.Zahl(h, Texturen.Bitumen);
-        Netz.Zahl(h, HatEigeneFenster(haus) ? 1 : 0);
+        Netz.Zahl(h, eigeneFenster ? 1 : 0);
         Netz.Zahl(h, fassade is null ? 0 : 1);
         Netz.Vektor(h, fassade ?? Vector3.Zero);
         Netz.Zahl(h, eigeneBis);
@@ -163,7 +164,6 @@ public sealed partial class StadtSzene
             Netz.Zahl(h, bis);
             Text(h, name);
         }
-        var tueren = Tueren.Where(t => StadtTueren.HausVon(this, t) == haus).ToList();
         Netz.Zahl(h, tueren.Count);
         foreach (var t in tueren)
         {
@@ -190,7 +190,7 @@ public sealed partial class StadtSzene
             StadtTueren.TuerenWegAltFuerTests, StadtTueren.WeitereTuerenAltFuerTests, StadtTueren.FassadeAltFuerTests,
             StadtTueren.WeitereObenAltFuerTests, StadtTueren.WandDanebenAltFuerTests, StadtTueren.AufWandAltFuerTests,
             Fernform.BaumAltFuerTests, Dachregeln.EntwurfFarbenFuerTests, Dachregeln.VordachAusFuerTests, Nachtlicht.OhneStrasseAltFuerTests,
-            StadtTueren.FlachAltFuerTests, LichtImBauFuerTests,
+            StadtTueren.FlachAltFuerTests, LichtImBauFuerTests, WeltKoordinatenFuerTests,
         ];
         Netz.Zahl(h, schalter.Length);
         foreach (var x in schalter)

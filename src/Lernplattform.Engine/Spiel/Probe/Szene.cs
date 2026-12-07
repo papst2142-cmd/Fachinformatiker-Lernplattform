@@ -749,6 +749,38 @@ public sealed partial class Netz
 
     private void Kopie(int neu, int quelle) => _kopien?.Add((neu, quelle));
 
+    /// <summary>
+    /// A 1.54.0 (H-05 Schritt 2): das ganze Netz um <paramref name="r"/> verschieben (Ecken, Orte der geteilten Dreiecke, Zellen);
+    /// aus Hauskoordinaten an den Ort des Hauses. r = 0 aendert nichts.
+    /// </summary>
+    internal void Verschieben(Vector3 r)
+    {
+        if (r == Vector3.Zero)
+        {
+            return;
+        }
+        for (var i = 0; i < _ecken.Count; i += Zahlen)
+        {
+            // nur waagerecht (r.Y ist immer 0; y + 0 machte aus -0 eine +0)
+            _ecken[i] += r.X;
+            _ecken[i + 2] += r.Z;
+        }
+        if (StossGanz is { } ganz)
+        {
+            foreach (var k in ganz.Keys.ToList())
+            {
+                var (a, b, c) = ganz[k];
+                ganz[k] = (Waagerecht(a, r), Waagerecht(b, r), Waagerecht(c, r));
+            }
+        }
+        if (Zellen is { } zellen)
+        {
+            Zellen = [.. zellen.Select(z => z with { Mitte = Waagerecht(z.Mitte, r) })];
+        }
+    }
+
+    private static Vector3 Waagerecht(Vector3 p, Vector3 r) => new(p.X + r.X, p.Y, p.Z + r.Z);
+
     /// <summary>Ort der Ecke Nummer <paramref name="e"/>.</summary>
     public Vector3 Ort(int e) => new(_ecken[e * Zahlen], _ecken[(e * Zahlen) + 1], _ecken[(e * Zahlen) + 2]);
 
