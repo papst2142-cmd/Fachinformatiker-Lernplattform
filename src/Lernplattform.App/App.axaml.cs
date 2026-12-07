@@ -21,6 +21,8 @@ public partial class App : Application
         Core.Spiel.Probe.Nachlader.Fehlerziel = text => Fehlerprotokoll.Schreiben(text);
         // A 1.54.0 (Weisung P12-693 Abschnitt 3): fertige Hausnetze mit gleichen Eingaben nicht noch einmal rechnen
         Core.Spiel.Probe.HausVorrat.An = true;
+        // Weisung H-01: fertige Hausnetze von Stadt 1 aus der Vorrat-Datei (eingebettet, gelesen beim ersten Hausbau)
+        Core.Spiel.Probe.HausVorrat.DateiQuelle = () => Spiel.SpielStart.Lesen(Core.Stadtbau.AktiveFassung.Ordner + Core.Spiel.Probe.HausVorratDatei.Datei);
         // Wie Python (Tk report_callback_exception): Fehler einer Bedienung protokollieren, Programm laeuft weiter;
         // als behandelt markiert, damit derselbe Fehler nicht ein zweites Mal ueber AppDomain im Protokoll landet.
         Dispatcher.UIThread.UnhandledException += (_, e) =>

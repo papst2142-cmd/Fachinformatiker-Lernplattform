@@ -43,6 +43,8 @@ public partial class StadtbauApp : Application
         Lernplattform.Core.Spiel.Probe.Nachlader.Fehlerziel = text => Ordner.Fehler(text);
         // A 1.54.0 (Weisung P12-693 Abschnitt 3): fertige Hausnetze mit gleichen Eingaben nicht noch einmal rechnen
         Lernplattform.Core.Spiel.Probe.HausVorrat.An = true;
+        // Weisung H-01: fertige Hausnetze von Stadt 1 aus der Vorrat-Datei (eingebettet, gelesen beim ersten Hausbau)
+        Lernplattform.Core.Spiel.Probe.HausVorrat.DateiQuelle = () => Lernplattform.Spiel.SpielStart.Lesen(Lernplattform.Core.Stadtbau.AktiveFassung.Ordner + Lernplattform.Core.Spiel.Probe.HausVorratDatei.Datei);
         // Welle Grafik G4b (Weisung P12-636 3a): Zeichenweg wie in der Lernplattform (Automatik ueber die Vulkan-Probe des
         // Werkzeugs, Absturz-Merker im Datenordner des Werkzeugs; ohne Optionen = Automatisch)
         Lernplattform.Spiel.Vulkan.ZeichenwegJetzt.Ordner = Ordner.Wurzel;

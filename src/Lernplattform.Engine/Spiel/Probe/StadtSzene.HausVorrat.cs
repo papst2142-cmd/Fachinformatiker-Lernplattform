@@ -31,7 +31,7 @@ public static class HausVorrat
     public static bool AnFuerTests { get => AnTest.Value; set => AnTest.Value = value; }
 
     /// <summary>Vorrat benutzen? (eingeschaltet und keine Gegenprobe abgeschaltet)</summary>
-    internal static bool Aktiv => (An || AnTest.Value) && Gegenprobe.OhneFuerTests is null;
+    internal static bool Aktiv => (An || AnTest.Value || SammlerTest.Value is not null) && Gegenprobe.OhneFuerTests is null;
 
     /// <summary>Netze aus dem Vorrat seit dem Start (bzw. seit <see cref="Leeren"/>).</summary>
     public static int Treffer => _treffer;
@@ -49,13 +49,58 @@ public static class HausVorrat
         Interlocked.Exchange(ref _bytes, 0);
         Interlocked.Exchange(ref _treffer, 0);
         Interlocked.Exchange(ref _neu, 0);
+        Interlocked.Exchange(ref _ausDatei, 0);
     }
+
+    /// <summary>
+    /// Weisung H-01 Punkt 1a: Quelle der Vorrat-Datei (<see cref="HausVorratDatei"/>, fertige Hausnetze von Stadt 1), vom Programm
+    /// beim Start gesetzt; gelesen beim ersten Holen. null = ohne Datei.
+    /// </summary>
+    public static Func<byte[]?>? DateiQuelle
+    {
+        get => _dateiQuelle;
+        set
+        {
+            _dateiQuelle = value;
+            _datei = new Lazy<HausVorratDatei?>(() => value?.Invoke() is { } b ? HausVorratDatei.Lesen(b) : null);
+        }
+    }
+
+    private static Func<byte[]?>? _dateiQuelle;
+    private static Lazy<HausVorratDatei?> _datei = new(() => null);
+    private static readonly AsyncLocal<HausVorratDatei?> DateiTest = new();
+    private static readonly AsyncLocal<Dictionary<string, Netz.Abbild>?> SammlerTest = new();
+    private static int _ausDatei;
+
+    /// <summary>Nur Tests (AsyncLocal): diese Vorrat-Datei statt der des Programms.</summary>
+    public static HausVorratDatei? DateiFuerTests { get => DateiTest.Value; set => DateiTest.Value = value; }
+
+    /// <summary>
+    /// Nur Tests (AsyncLocal): jedes gebaute Hausnetz mit seinem Schluessel hierhin (zum Schreiben und Pruefen der Vorrat-Datei);
+    /// solange gesetzt, holt der Bau nichts aus dem Vorrat und merkt sich nichts im Programm-Vorrat.
+    /// </summary>
+    internal static Dictionary<string, Netz.Abbild>? SammlerFuerTests { get => SammlerTest.Value; set => SammlerTest.Value = value; }
+
+    /// <summary>Netze aus der Vorrat-Datei seit dem Start (bzw. seit <see cref="Leeren"/>).</summary>
+    public static int AusDatei => _ausDatei;
+
+    /// <summary>Die Vorrat-Datei des Programms (null ohne Quelle).</summary>
+    public static HausVorratDatei? DateiDesProgramms => _datei.Value;
 
     internal static Netz? Holen(string schluessel)
     {
-        if (!Netze.TryGetValue(schluessel, out var a))
+        if (SammlerTest.Value is not null)
         {
             return null;
+        }
+        if (!Netze.TryGetValue(schluessel, out var a))
+        {
+            if ((DateiTest.Value ?? _datei.Value)?.Holen(schluessel) is not { } ausDatei)
+            {
+                return null;
+            }
+            a = Netze.GetOrAdd(schluessel, ausDatei);
+            Interlocked.Increment(ref _ausDatei);
         }
         Interlocked.Increment(ref _treffer);
         return Netz.AusAbbild(a);
@@ -64,6 +109,14 @@ public static class HausVorrat
     internal static void Merken(string schluessel, Netz netz)
     {
         var a = netz.AbbildNehmen();
+        if (SammlerTest.Value is { } sammler)
+        {
+            lock (sammler)
+            {
+                sammler[schluessel] = a;
+            }
+            return;
+        }
         if (Interlocked.Read(ref _bytes) + a.Bytes > GrenzeBytes)
         {
             Netze.Clear();
@@ -83,7 +136,7 @@ public sealed partial class StadtSzene
     /// A 1.54.0: Schluessel eines Hausnetzes fuer den <see cref="HausVorrat"/> (SHA-256 als Text). Er enthaelt den ganzen Stand des
     /// Netzes nach dem Einsetzen der Teile und Modelle (darin stecken Teile, Modelle, Lage, Jahreszeitfarben, Fest-Deko, Glas und
     /// Leuchten) und jede weitere Eingabe der Schritte danach: Haus, nah/fern, Jahreszeit, Texturwahl, Fenster-Kaesten, Fassade vor
-    /// dem Wegfaerben, Bereiche ohne Textur, Satteldaecher, Modellstuecke, Tueren am Haus und Questgeber.
+    /// dem Wegfaerben, Bereiche ohne Textur, Satteldaecher, Modellstuecke und Tueren am Haus (die Questgeber kommen nach dem Vorrat dazu).
     /// </summary>
     private string HausSchluessel(Netz netz, StadtHaus haus, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
         List<(int Von, int Bis, string Name)> stueckListe, int eigeneBis, Vector3? fassade)
@@ -125,7 +178,6 @@ public sealed partial class StadtSzene
             Netz.Zahl(h, BitConverter.SingleToInt32Bits(t.Hinten));
             Netz.Zahl(h, BitConverter.SingleToInt32Bits(t.Gerueckt));
         }
-        Text(h, QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "");
         // die Schalter der Tests (je Ablauf); im Programm alle aus. Ein Test mit Schalter bekommt nie ein Netz ohne Schalter.
         bool[] schalter =
         [

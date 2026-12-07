@@ -13,6 +13,7 @@ namespace Lernplattform.Tests;
 /// anderen Feste und die Testkarte; dazu: jedes Feld des Netzes ist im Abbild, und mit Gegenprobe oder Test-Schalter gibt es nie
 /// ein Netz aus dem Vorrat, das ohne Schalter gebaut wurde.
 /// </summary>
+[Collection("Hausvorrat")]
 public sealed class HausVorratTests
 {
     private static readonly Lazy<Stadt> NicoStadt = new(() =>

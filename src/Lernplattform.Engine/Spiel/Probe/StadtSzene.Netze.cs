@@ -572,9 +572,9 @@ public sealed partial class StadtSzene
 
     /// <summary>
     /// Die Schritte nach dem Einsetzen der Teile und Modelle (beide Jahreszeit-Wege gleich): T-Stoesse, Marken, Stufen, Tuerplatten,
-    /// Questgeber. A 1.54.0 (P12-693 Abschnitt 3): mit eingeschaltetem <see cref="HausVorrat"/> kommt ein Netz mit gleichem
+    /// Questgeber. A 1.54.0 (P12-693 Abschnitt 3, Weisung H-01): mit eingeschaltetem <see cref="HausVorrat"/> kommt ein Netz mit gleichem
     /// Schluessel (<see cref="HausSchluessel"/>: der ganze Stand des Netzes bis hier und jede weitere Eingabe dieser Schritte) aus
-    /// dem Vorrat statt neu gerechnet; es ist dem frisch gebauten gleich (Test <c>HausVorratTests</c>). Die Fassade vor dem
+    /// dem Vorrat (im Programm oder aus der Vorrat-Datei) statt neu gerechnet, die Questgeber kommen danach dazu; es ist dem frisch gebauten gleich (Test <c>HausVorratTests</c>). Die Fassade vor dem
     /// Wegfaerben weiterer Tueren wird dafuer vor den T-Stoessen bestimmt (sie baut ein eigenes Netz, gleiches Ergebnis).
     /// </summary>
     private Netz HausFertig(Netz netz, StadtHaus haus, bool fern, List<(int Von, int Bis)> ohne, List<(int Von, int Bis)> sattel,
@@ -586,6 +586,7 @@ public sealed partial class StadtSzene
         if (schluessel is not null && HausVorrat.Holen(schluessel) is { } fertig)
         {
             Fassadenregeln.Stuecke = null;
+            QuestgeberAmHaus(fertig, haus, fern);
             return fertig;
         }
         // A 1.52.0 (P12-682 N2): T-Stoesse schliessen, vor allen Marken (Baeume und Deko bleiben)
@@ -599,11 +600,12 @@ public sealed partial class StadtSzene
         {
             netz.PlattenDeckelGlaetten([.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]);
         }
-        QuestgeberAmHaus(netz, haus, fern);
+        // der Vorrat haelt das Netz vor den Questgebern (sie wechseln mit dem Spielstand; ihr Schritt ist kurz)
         if (schluessel is not null)
         {
             HausVorrat.Merken(schluessel, netz);
         }
+        QuestgeberAmHaus(netz, haus, fern);
         return netz;
     }
 

@@ -113,6 +113,44 @@ public class TeilbauTests
         }
     }
 
+    /// <summary>
+    /// A 1.54.0 (Weisung H-01 Punkt 2): das Hausnetz haengt seit P12-683 M2 von den Tueren am Haus ab (Tuerplatten); eine an der
+    /// Wand verschobene Tuer baut ihr Haus neu (vorher blieb es aus dem Vorrat, falsches Gruen). Jede Tuer von Stadt 1 einzeln.
+    /// </summary>
+    [Fact]
+    public void Tuer_Verschieben_TeilbauGleichVollbau()
+    {
+        var p = Projekt.Neu("Teilbau Tuer", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Pruefen(p, e, vorrat);
+        var mitTuer = AussenBearbeitung.Alle(p.AussenStand).Select(x => x.Stelle)
+            .Where(s => s.Art == AussenArt.Haus && TuerSetzen.Tuer(p.AussenStand, s) is not null).ToList();
+        Assert.NotEmpty(mitTuer);
+        var verschoben = 0;
+        foreach (var s in mitTuer)
+        {
+            var tuer = TuerSetzen.Tuer(p.AussenStand, s)!.Value;
+            var n = AussenBearbeitung.HausTuerSeite(p.AussenStand, s);
+            var laengs = new System.Numerics.Vector2(-n.Y, n.X);
+            foreach (var weg in (float[])[0.6f, -0.6f])
+            {
+                if (p.AussenAendern("Tuer verschieben", a => TuerSetzen.Setzen(a, s, tuer + (n * 0.3f) + (laengs * weg))) is null
+                    && TuerSetzen.Tuer(p.AussenStand, s) is { } neu && System.Numerics.Vector2.Distance(neu, tuer) > 0.1f)
+                {
+                    Pruefen(p, e, vorrat);
+                    verschoben++;
+                    break;
+                }
+            }
+        }
+        Assert.True(verschoben > 0, "keine Tuer liess sich verschieben");
+        while (p.Rueckgaengig())
+        {
+            Pruefen(p, e, vorrat);
+        }
+    }
+
     [Fact]
     public void Baum_Schieben_BautNurWenigNeu()
     {
