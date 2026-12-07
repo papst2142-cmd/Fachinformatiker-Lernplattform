@@ -288,7 +288,7 @@ public class EngineFormateTests
     {
         var aktiv = (PyObjekt)Py.Lesen(Daten.Lesen(AktiveFassung.Ordner + AktiveFassung.Datei)!)!;
         Assert.Equal(1, AktiveFassung.FormatVon(aktiv));
-        Assert.Equal(5, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));   // seit Patch A 0.75.2 (Sollwert-Aenderung Nr. 17) Nicos Stadt 1 Fassung 2, seit A 1.50.0 (Nr. 35) Fassung 3 mit Licht, seit A 1.51.0 (Nr. 37) Fassung 4, seit P12-648 (Nr. 38) Fassung 5
+        Assert.Equal(6, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));   // seit Patch A 0.75.2 (Sollwert-Aenderung Nr. 17) Nicos Stadt 1 Fassung 2, seit A 1.50.0 (Nr. 35) Fassung 3 mit Licht, seit A 1.51.0 (Nr. 37) Fassung 4, seit P12-648 (Nr. 38) Fassung 5, seit P12-693 (Nr. 39) Fassung 6
         var alt = Testdatei("aktiv_A0.62.0.json");
         Assert.DoesNotContain("\"format\"", Encoding.UTF8.GetString(alt), StringComparison.Ordinal);
         Assert.Equal(1, AktiveFassung.FormatVon((PyObjekt)Py.Lesen(alt)!));

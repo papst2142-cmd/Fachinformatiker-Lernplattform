@@ -13,6 +13,8 @@ namespace Lernplattform.Tests;
 /// unter der alten Lage der Kaesten). Stadt 1 Fassung 5 = Fassung 2 bytegleich plus das Licht der Szene von heute; neu sind nur der
 /// Kopf ("formatversion" 6, "fassung" 5), die Zeile "licht" und die Pruefsumme. Nicos Stadt (Fassung 2) bleibt unveraendert.
 /// Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG5_SCHREIBEN=1</c> (nie von Hand).
+/// Seit Weisung P12-693 (Sollwert-Aenderung Nr. 39) gilt Fassung 6 (Licht mit dem Tuerplatten-Deckel P12-665); Fassung 5 bleibt
+/// unveraendert liegen, ihr Licht ist die Rechnung des Spiels mit den Fassaden bis A 1.51.0 (<see cref="StadtbauFassung4Tests.BisA151"/>).
 /// </summary>
 public sealed class StadtbauFassung5Tests
 {
@@ -42,15 +44,15 @@ public sealed class StadtbauFassung5Tests
         {
             return;
         }
-        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 5, Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!);
+        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 5, StadtbauFassung4Tests.BisA151(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!));
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Datei5), neu);
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Kopie), neu);
     }
 
     [Fact]
-    public void Aktiv_IstFassung5_FormatOhneFund()
+    public void Fassung5_FormatOhneFund()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        var f = Fassung5.Value;
         Assert.Equal(5, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         Assert.Empty(StadtbauPruefung.Format(Py.Lesen(Bytes(Datei5))));
