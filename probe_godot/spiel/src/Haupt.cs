@@ -51,6 +51,7 @@ public partial class Haupt : Node3D
         _kamera = new Camera3D { Fov = Sichtfeld, Near = Math.Max(0.3f, Abstand * 0.3f), Far = 200f, Current = true };
         AddChild(_kamera);
         OberflaecheBauen();
+        Wechsel.Bereit();
         Laden();
         if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
         {
@@ -257,6 +258,10 @@ public partial class Haupt : Node3D
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe);
         }
         FotoSchritt();
+        if (_d is not null && Wechsel.Bild(jetzt))
+        {
+            GetTree().Quit();
+        }
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);

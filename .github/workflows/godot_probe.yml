@@ -89,11 +89,11 @@ jobs:
         with:
           path: ~/probe-schluessel
           key: godotprobe-schluessel-v1
-      - name: Export Android (Gradle-Bau, net10.0)
+      - name: Export Android (Gradle-Bau, net10.0, mit Probe-Menue im Hauptprozess und Spiel im Prozess ":spiel")
         working-directory: probe_godot/spiel
         run: |
           set -euo pipefail
-          mkdir -p ~/probe-schluessel ../ausgabe/android
+          mkdir -p ~/probe-schluessel ../ausgabe/android ../ausgabe/emulator ~/.config/godot
           if [ ! -f ~/probe-schluessel/probe.keystore ]; then
             keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotprobe -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass godotprobe -keypass godotprobe -dname "CN=Godot-Probe, O=Nico H, C=DE" >/dev/null 2>&1
@@ -104,15 +104,40 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/probe-schluessel/probe.keystore
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=godotprobe
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=godotprobe
-          echo "ANDROID_HOME=$ANDROID_HOME JAVA_HOME=$JAVA_HOME"
+          # Editor-Einstellungen fuer den Kopflos-Export: Android-SDK und Java des Laeufers
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.6.tres
+          cat ~/.config/godot/editor_settings-4.6.tres
+          # Android-Bauvorlage wie "--install-android-build-template" (Inhalt android_source.zip + .gdignore + .build_version),
+          # dazu die Wechselprobe (GP-03): Menue-Activity und Manifest-Zusatz als Quellsatz "mono" (Gradle fuehrt zusammen)
+          rm -rf android && mkdir -p android/build
+          unzip -q ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/android_source.zip -d android/build
+          touch android/build/.gdignore
+          printf '%s' "${GODOT_VERSION}.stable.mono" > android/.build_version
+          mkdir -p android/build/src/mono
+          cp ../wechsel/android/AndroidManifest.xml android/build/src/mono/
+          cp -r ../wechsel/android/java android/build/src/mono/
+          find android/build/src/mono -type f
           s=$(date +%s)
-          timeout 600 "$GODOT" --headless --install-android-build-template --quit 2>&1 | tail -3 || true
-          ls android/build | head -5 || true
-          timeout 2400 "$GODOT" --headless --export-release "Android" ../ausgabe/android/GodotProbe.apk 2>&1 | tee ../ausgabe/android_export.log | grep -E "ERROR|error|FAIL|net9|net10|BUILD" | head -60 || true
-          echo "Export Android: $(( $(date +%s) - s )) s"
-          ls -la ../ausgabe/android || true
-          test -f ../ausgabe/android/GodotProbe.apk
-          unzip -l ../ausgabe/android/GodotProbe.apk | grep -E "lib/arm64|assemblies|\.dll|monosgen|\.pck" | head -30
+          set +e
+          timeout 2400 "$GODOT" --headless --export-release "Android" ../ausgabe/android/GodotProbe.apk > ../ausgabe/android_export.log 2>&1
+          rc=$?
+          set -e
+          echo "Export Android (arm64): $(( $(date +%s) - s )) s, Rueckgabe $rc"
+          grep -nE "ERROR|error:|FAIL|net9|net10|BUILD|What went wrong|Exception" ../ausgabe/android_export.log | head -80 || true
+          if [ ! -f ../ausgabe/android/GodotProbe.apk ]; then tail -120 ../ausgabe/android_export.log; exit 1; fi
+          s=$(date +%s)
+          set +e
+          timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../ausgabe/emulator/GodotProbe_x86_64.apk > ../ausgabe/emulator_export.log 2>&1
+          set -e
+          echo "Export Android x86_64 (nur Emulator): $(( $(date +%s) - s )) s"
+          grep -nE "ERROR|error:|What went wrong" ../ausgabe/emulator_export.log | head -40 || true
+          ls -la ../ausgabe/android ../ausgabe/emulator
+          unzip -l ../ausgabe/android/GodotProbe.apk | grep -E "lib/arm64|\.dll|monosgen|\.pck|assets/" | head -40
+          unzip -l ../ausgabe/android/GodotProbe.apk | tail -1
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump xmltree --file AndroidManifest.xml ../ausgabe/android/GodotProbe.apk \
+            | grep -E "E: (activity|activity-alias|provider|service)|A: android:(name|process|exported)" | head -40 || true
+          grep -m3 -E "net10|TargetFramework|Microsoft.NETCore.App.Runtime" ../ausgabe/android_export.log || true
       - name: Lauf-Infos
         if: always()
         run: |
@@ -135,4 +160,75 @@ jobs:
             probe_godot/ausgabe/android/
             probe_godot/ausgabe/android_export.log
             probe_godot/ausgabe/lauf.txt
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godotprobe-emulator
+          path: |
+            probe_godot/ausgabe/emulator/
+            probe_godot/ausgabe/emulator_export.log
+          if-no-files-found: warn
+
+  wechsel-android:
+    # GP-03: Menue (Hauptprozess) -> Spiel (Prozess ":spiel") -> Menue im Emulator (x86_64, Android 14), 3 Runden, Zeiten
+    name: wechsel (Android-Emulator)
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: godotprobe-emulator
+          path: emu
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Wechselprobe im Emulator
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash probe_godot/wechsel/emulator.sh emu/emulator/GodotProbe_x86_64.apk wechsel_android 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godotprobe-wechsel-android
+          path: wechsel_android/
+          if-no-files-found: warn
+
+  wechsel-windows:
+    # GP-03: Menue-Programm startet das Spiel als eigenes Programm im selben Paket und bekommt es zurueck, 3 Runden, Zeiten
+    name: wechsel (Windows)
+    needs: probe
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: godotprobe-windows
+          path: win
+      - name: Wechselprobe Windows (Grafik des Laeufers, sonst kopflos)
+        shell: pwsh
+        run: |
+          Get-ChildItem win | Format-Table Name, Length
+          & probe_godot/wechsel/pc_menue.ps1 -Exe (Resolve-Path win/GodotProbe.exe) -Aus wechsel_windows/grafik -Runden 3
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Mit Grafik ohne Rueckgabe; zweiter Versuch kopflos (nur Prozesswechsel, ohne Zeichnen)"
+            & probe_godot/wechsel/pc_menue.ps1 -Exe (Resolve-Path win/GodotProbe.exe) -Aus wechsel_windows/kopflos -Runden 3 -Zusatz "--headless"
+            exit $LASTEXITCODE
+          }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godotprobe-wechsel-windows
+          path: wechsel_windows/
           if-no-files-found: warn

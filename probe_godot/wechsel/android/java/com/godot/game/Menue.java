@@ -1,0 +1,154 @@
+package com.godot.game;
+
+import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Process;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.godotengine.godot.GodotActivity;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Wechselprobe (Weisung GP-03, Zielbild Nico: "ein Menue, mehrere Auswahlpunkte, die jeweils ein eigenes Spiel
+ * starten"). Steht fuer das Menue der Lernplattform (Hauptprozess). "Spiel" startet GodotApp im Prozess ":spiel".
+ * Uebergabe: das Menue schreibt uebergabe.json (Lernstand-Auszug), das Spiel schreibt rueckgabe.json und ende.txt.
+ * Ein Schreiber je Datei, nie gleichzeitig. Mit Intent-Zusatz "auto" (Zahl) laeuft der Wechsel n-mal von selbst
+ * (CI-Emulator), Zeitmarken im Log unter dem Tag GPWECHSEL.
+ */
+public class Menue extends Activity {
+    private static final String TAG = "GPWECHSEL";
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private TextView status;
+    private long klickMs = -1;
+    private int auto, runde;
+    private final List<String> zeilen = new ArrayList<>();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setGravity(Gravity.CENTER);
+        l.setPadding(48, 48, 48, 48);
+        TextView titel = new TextView(this);
+        titel.setText("Lernplattform (Probe-Menue)");
+        titel.setTextSize(26);
+        l.addView(titel);
+        Button lernen = new Button(this);
+        lernen.setText("Lernen");
+        lernen.setOnClickListener(v -> status.setText("Lernteil (nur Platzhalter in der Probe)"));
+        l.addView(lernen);
+        Button spiel = new Button(this);
+        spiel.setText("Spiel");
+        spiel.setOnClickListener(v -> spielStarten());
+        l.addView(spiel);
+        status = new TextView(this);
+        status.setTextSize(14);
+        l.addView(status);
+        setContentView(l);
+        auto = getIntent().getIntExtra("auto", 0);
+        Log.i(TAG, String.format(Locale.ROOT, "menue_start pid=%d prozess=%s auto=%d", Process.myPid(), prozessname(), auto));
+        if (auto > 0) {
+            handler.postDelayed(this::spielStarten, 3000);
+        }
+    }
+
+    private String prozessname() {
+        int pid = Process.myPid();
+        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        if (am != null && am.getRunningAppProcesses() != null) {
+            for (ActivityManager.RunningAppProcessInfo i : am.getRunningAppProcesses()) {
+                if (i.pid == pid) {
+                    return i.processName;
+                }
+            }
+        }
+        return "?";
+    }
+
+    private void spielStarten() {
+        try {
+            File u = new File(getFilesDir(), "uebergabe.json");
+            String text = String.format(Locale.ROOT,
+                "{\"lernstand\":{\"punkte\":%d,\"runde\":%d},\"menue_pid\":%d}", 1200 + runde, runde, Process.myPid());
+            File neu = new File(getFilesDir(), "uebergabe.json.neu");
+            try (FileOutputStream o = new FileOutputStream(neu)) {
+                o.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            if (!neu.renameTo(u)) {
+                Log.e(TAG, "uebergabe_umbenennen_fehlgeschlagen");
+            }
+            new File(getFilesDir(), "rueckgabe.json").delete();
+            new File(getFilesDir(), "ende.txt").delete();
+        } catch (Exception e) {
+            Log.e(TAG, "uebergabe_fehler " + e);
+        }
+        Intent i = new Intent(this, GodotApp.class);
+        if (auto > 0) {
+            i.putExtra(GodotActivity.getEXTRA_COMMAND_LINE_PARAMS(), new String[] {"--wechselprobe"});
+        }
+        klickMs = System.currentTimeMillis();
+        Log.i(TAG, "menue_klick ms=" + klickMs);
+        startActivity(i);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (klickMs < 0) {
+            return;
+        }
+        long zurueckMs = System.currentTimeMillis();
+        String rueck = lesen("rueckgabe.json");
+        String ende = lesen("ende.txt").trim();
+        String z = String.format(Locale.ROOT, "runde=%d klick_ms=%d zurueck_ms=%d ende_ms=%s rueckgabe=%s",
+            runde + 1, klickMs, zurueckMs, ende.isEmpty() ? "-" : ende, rueck.isEmpty() ? "-" : rueck);
+        Log.i(TAG, "menue_zurueck " + z);
+        zeilen.add(z);
+        status.setText("Zurueck im Menue, Runde " + (runde + 1) + "\n" + rueck);
+        klickMs = -1;
+        runde++;
+        if (auto > 0 && runde < auto) {
+            handler.postDelayed(this::spielStarten, 2000);
+        } else if (auto > 0) {
+            Log.i(TAG, "menue_fertig runden=" + runde);
+        }
+    }
+
+    private String lesen(String name) {
+        try {
+            File f = new File(getFilesDir(), name);
+            if (!f.exists()) {
+                return "";
+            }
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            try (InputStream in = new FileInputStream(f)) {
+                byte[] puffer = new byte[4096];
+                int n;
+                while ((n = in.read(puffer)) > 0) {
+                    b.write(puffer, 0, n);
+                }
+            }
+            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "FEHLER " + e;
+        }
+    }
+}
