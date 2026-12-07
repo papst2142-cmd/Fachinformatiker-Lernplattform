@@ -1,0 +1,1297 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b2_21",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Paketdienst Eilbote Nord GmbH",
+   "themen": [
+    "Adressplan",
+    "VLAN-Konfiguration",
+    "DHCP",
+    "Fehlersuche"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Eilbote Nord GmbH ist ein Paketdienst mit einer Zentrale und einem großen Umschlaglager am selben Standort. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration bei der Netzwerk Sörensen GmbH, die das Netz der Eilbote Nord betreut.",
+    "Das Netz wurde stückweise erweitert und soll jetzt neu geordnet werden. Den Aufbau zeigt der Netzplan in Anlage 1.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Adressplan",
+    "2. VLAN-Konfiguration",
+    "3. DHCP für alle Netze",
+    "4. Fehlersuche im Lager"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "netzplan",
+     "titel": "Netzplan der Eilbote Nord GmbH (Auszug)",
+     "knoten": [
+      {
+       "id": "inet",
+       "typ": "internet",
+       "name": "Internet",
+       "x": 3,
+       "y": 0
+      },
+      {
+       "id": "fw",
+       "typ": "firewall",
+       "name": "Firewall FW-1",
+       "x": 3,
+       "y": 2,
+       "info": [
+        "WAN: 203.0.113.18/29"
+       ]
+      },
+      {
+       "id": "core",
+       "typ": "switch",
+       "name": "Core-Switch SW-CORE",
+       "x": 3,
+       "y": 4,
+       "info": [
+        "Layer-3-Switch",
+        "Gateway jedes VLANs = erste nutzbare Adresse"
+       ]
+      },
+      {
+       "id": "srv",
+       "typ": "server",
+       "name": "Server",
+       "x": 6,
+       "y": 4,
+       "info": [
+        "VLAN 30, Netz 10.40.30.0/24",
+        "DHCP: 10.40.30.5",
+        "DNS: 10.40.30.6"
+       ]
+      },
+      {
+       "id": "swb",
+       "typ": "switch",
+       "name": "Switch Büro SW-BUE",
+       "x": 1,
+       "y": 6,
+       "info": [
+        "VLAN 10"
+       ]
+      },
+      {
+       "id": "swl",
+       "typ": "switch",
+       "name": "Switch Lager SW-LAG",
+       "x": 5,
+       "y": 6,
+       "info": [
+        "VLAN 20, 40 und 99"
+       ]
+      },
+      {
+       "id": "pc",
+       "typ": "pc",
+       "name": "PCs Büro",
+       "x": 1,
+       "y": 8
+      },
+      {
+       "id": "ap",
+       "typ": "wlan",
+       "name": "WLAN-Zugangspunkte Lager",
+       "x": 4,
+       "y": 8,
+       "info": [
+        "Verwaltung: VLAN 99",
+        "Scanner-WLAN: VLAN 20"
+       ]
+      },
+      {
+       "id": "dr",
+       "typ": "drucker",
+       "name": "Etikettendrucker",
+       "x": 6,
+       "y": 8,
+       "info": [
+        "VLAN 40"
+       ]
+      }
+     ],
+     "kanten": [
+      {
+       "von": "inet",
+       "nach": "fw",
+       "text": "Glasfaser"
+      },
+      {
+       "von": "fw",
+       "nach": "core",
+       "text": "Transfernetz"
+      },
+      {
+       "von": "core",
+       "nach": "srv",
+       "text": "VLAN 30"
+      },
+      {
+       "von": "core",
+       "nach": "swb",
+       "text": "Trunk"
+      },
+      {
+       "von": "core",
+       "nach": "swl",
+       "text": "Trunk Gi1/0/1"
+      },
+      {
+       "von": "swb",
+       "nach": "pc",
+       "text": "VLAN 10"
+      },
+      {
+       "von": "swl",
+       "nach": "ap",
+       "text": "Gi1/0/12, PoE"
+      },
+      {
+       "von": "swl",
+       "nach": "dr",
+       "text": "Gi1/0/20"
+      }
+     ],
+     "zeilen": [
+      "VLAN 10 Büro, VLAN 20 Lager (Handscanner), VLAN 30 Server, VLAN 40 Drucker, VLAN 99 Verwaltung der Zugangspunkte."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "ausgabe",
+     "titel": "Konfiguration des Switches SW-LAG (Auszug)",
+     "zeilen": [
+      "interface GigabitEthernet1/0/1",
+      " description Uplink zum Core-Switch",
+      " switchport mode trunk",
+      " switchport trunk allowed vlan 20,99",
+      "interface GigabitEthernet1/0/5",
+      " description Pruefplatz Lager",
+      " switchport mode access",
+      " switchport access vlan 20",
+      "interface GigabitEthernet1/0/12",
+      " description Zugangspunkt Halle 1",
+      " switchport mode trunk",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 20,99",
+      "interface GigabitEthernet1/0/20",
+      " description Etikettendrucker",
+      " switchport mode access",
+      " switchport access vlan 20"
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "ausgabe",
+     "titel": "Ausgaben am Prüfplatz-PC im Lager (vor der Störungsbehebung)",
+     "zeilen": [
+      "C:\\> ipconfig",
+      "Ethernet-Adapter Ethernet:",
+      "   Autokonfiguration IPv4-Adresse  . : 169.254.23.77",
+      "   Subnetzmaske  . . . . . . . . . . : 255.255.0.0",
+      "   Standardgateway . . . . . . . . . :",
+      "C:\\> ping 10.40.30.5",
+      "PING: Fehler bei der Übertragung. Allgemeiner Fehler."
+     ],
+     "eingaben": [
+      1,
+      6
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "englisch",
+     "titel": "Knowledge base article: automatic private addressing (excerpt)",
+     "zeilen": [
+      "If a Windows client cannot reach a DHCP server, it assigns itself an address from 169.254.0.0/16 (APIPA).",
+      "The client keeps trying to contact a DHCP server every five minutes.",
+      "Devices with APIPA addresses can only communicate with other devices in the same local segment that also use APIPA.",
+      "To request a new address manually, run ipconfig /release followed by ipconfig /renew."
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "ausgabe",
+     "titel": "Ausgaben an einem PC im Büro",
+     "zeilen": [
+      "C:\\> ping 9.9.9.9",
+      "Antwort von 9.9.9.9: Bytes=32 Zeit=14ms TTL=58",
+      "C:\\> ping www.eilbote-nord.example",
+      "Ping-Anforderung konnte Host \"www.eilbote-nord.example\" nicht finden.",
+      "C:\\> ipconfig /all",
+      "   IPv4-Adresse  . . . . . . . . . . : 172.20.64.57",
+      "   Standardgateway . . . . . . . . . : 172.20.64.1",
+      "   DHCP-Server . . . . . . . . . . . : 10.40.30.5",
+      "   DNS-Server  . . . . . . . . . . . : 10.40.30.16"
+     ],
+     "eingaben": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Adressplan",
+     "punkte": 24,
+     "einleitung": [
+      "Für Büro, Lager, Drucker und die Verwaltung der Zugangspunkte steht der Bereich 172.20.64.0/22 zur Verfügung. Die Netze sollen der Größe nach ab 172.20.64.0 vergeben werden, das größte zuerst, ohne Lücken.",
+      "Bedarf: Büro (VLAN 10) 200 Geräte, Lager (VLAN 20) 100 Geräte, Verwaltung der Zugangspunkte (VLAN 99) 20 Geräte, Drucker (VLAN 40) 12 Geräte."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Zahl der nutzbaren Adressen im Bereich 172.20.64.0/22."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "nutzbare Adressen",
+          "art": "zahl",
+          "loesung": [
+           "1022"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^(32 − 22) = 1 024 Adressen, ohne Netz- und Broadcastadresse 1 022"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Adressplan. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Netz",
+         "Netzadresse/Präfix",
+         "Broadcastadresse"
+        ],
+        "zeilen": [
+         [
+          "Büro (200)",
+          "172.20.64.0/24",
+          "172.20.64.255"
+         ],
+         [
+          "Lager (100)",
+          {
+           "loesung": [
+            "172.20.65.0/25"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "172.20.65.127"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Verwaltung Zugangspunkte (20)",
+          {
+           "loesung": [
+            "172.20.65.128/27"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "172.20.65.159"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Drucker (12)",
+          {
+           "loesung": [
+            "172.20.65.160/28"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "172.20.65.175"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Lager: 100 + 2 ≤ 128 → /25: 172.20.65.0/25, Broadcast 172.20.65.127",
+        "Verwaltung: 20 + 2 ≤ 32 → /27: 172.20.65.128/27, Broadcast 172.20.65.159",
+        "Drucker: 12 + 2 ≤ 16 → /28: 172.20.65.160/28, Broadcast 172.20.65.175"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Subnetzmasken der Netze Lager, Verwaltung und Drucker."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Lager",
+          "art": "maske",
+          "loesung": [
+           "255.255.255.128"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Verwaltung Zugangspunkte",
+          "art": "maske",
+          "loesung": [
+           "255.255.255.224"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Drucker",
+          "art": "maske",
+          "loesung": [
+           "255.255.255.240"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "/25 = 255.255.255.128",
+        "/27 = 255.255.255.224",
+        "/28 = 255.255.255.240"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie im Netz Lager das Gateway (Regel aus Anlage 1) und die letzte nutzbare Adresse."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Gateway Lager",
+          "art": "ip",
+          "loesung": [
+           "172.20.65.1"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "letzte nutzbare Adresse",
+          "art": "ip",
+          "loesung": [
+           "172.20.65.126"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Gateway 172.20.65.1",
+        "letzte nutzbare Adresse 172.20.65.126"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, wie viele Adressen des Bereichs 172.20.64.0/22 nach dem Adressplan noch frei sind."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Adressen",
+        "ergebnis": 592,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "belegt: 256 + 128 + 32 + 16 = 432 Adressen",
+        "frei: 1 024 − 432 = 592 Adressen"
+       ],
+       "hinweise": [
+        {
+         "text": "Größen der Netze addiert",
+         "punkte": 1
+        },
+        {
+         "text": "vom ganzen Bereich abgezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum bei der Aufteilung das größte Netz zuerst vergeben wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Jedes Netz muss an einer Grenze seiner eigenen Größe beginnen.",
+        "Beginnt man mit den großen Netzen, passen die kleinen lückenlos dahinter.",
+        "Andersherum entstehen Lücken, die Adressen gehen verloren."
+       ],
+       "hinweise": [
+        {
+         "text": "Netzgrenze nach der Größe genannt",
+         "punkte": 1
+        },
+        {
+         "text": "große zuerst ergibt lückenlose Folge",
+         "punkte": 1
+        },
+        {
+         "text": "Folge bei anderer Reihenfolge",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Gründe, die Geräte in getrennte VLANs aufzuteilen."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "kleinere Broadcast-Domänen, weniger Last",
+        "Sicherheit: Zugriffe zwischen den Netzen lassen sich regeln",
+        "Fehler bleiben auf ein Netz begrenzt",
+        "Ordnung und einfachere Verwaltung"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, in welchem der vier Netze die Adresse 172.20.65.170 liegt."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netz",
+          "art": "text",
+          "loesung": [
+           "Drucker",
+           "VLAN 40",
+           "Drucker (VLAN 40)"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "172.20.65.170 liegt zwischen 172.20.65.160 und 172.20.65.175: Netz Drucker"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "VLAN-Konfiguration",
+     "punkte": 24,
+     "einleitung": [
+      "Der Etikettendrucker im Lager druckt nicht. Ein Kollege gibt Ihnen die Konfiguration des Switches SW-LAG (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einem Access-Port und einem Trunk-Port."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Access-Port: gehört zu genau einem VLAN, die Rahmen gehen ohne VLAN-Tag zum Endgerät.",
+        "Trunk-Port: überträgt mehrere VLANs, die Rahmen tragen ein VLAN-Tag nach IEEE 802.1Q (außer dem Native VLAN)."
+       ],
+       "hinweise": [
+        {
+         "text": "Access-Port richtig erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Trunk-Port mit Tag erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 2 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Port Gi1/0/5 sendet die Rahmen ohne VLAN-Tag.",
+         "Am Port Gi1/0/12 gehen Rahmen aus VLAN 99 ohne Tag über die Leitung.",
+         "Port Gi1/0/1 überträgt Rahmen aus VLAN 40.",
+         "Port Gi1/0/20 gehört zum Server-VLAN."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Zutreffend: Gi1/0/5 ist Access-Port (ohne Tag); VLAN 99 ist Native VLAN an Gi1/0/12."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "korrigieren",
+       "text": [
+        "Der Drucker soll nach Anlage 1 im VLAN 40 arbeiten. Korrigieren Sie die Konfiguration in Anlage 2. Geben Sie die betroffenen Ports und die neuen Zeilen an."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1",
+        "2"
+       ],
+       "loesung": [
+        "Gi1/0/20: switchport access vlan 40",
+        "Gi1/0/1 (Uplink): switchport trunk allowed vlan 20,40,99"
+       ],
+       "hinweise": [
+        {
+         "text": "Drucker-Port auf VLAN 40",
+         "punkte": 2
+        },
+        {
+         "text": "VLAN 40 auf dem Uplink erlaubt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Angaben, die das VLAN-Tag nach IEEE 802.1Q enthält."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "VLAN-ID (12 Bit)",
+        "Priorität (PCP, 3 Bit)",
+        "Kennung 0x8100 (TPID)",
+        "DEI-Bit"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Die VLAN-ID hat 12 Bit. Die Werte 0 und 4095 sind reserviert. Ermitteln Sie die Zahl der nutzbaren VLAN-IDs."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "nutzbare VLAN-IDs",
+          "art": "zahl",
+          "loesung": [
+           "4094"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^12 = 4 096 Werte, ohne 0 und 4 095: 4 094"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, wie ein PC im VLAN 10 den Server im VLAN 30 erreicht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Der PC schickt das Paket an sein Gateway, die VLAN-Schnittstelle des Core-Switches.",
+        "Der Layer-3-Switch routet es zwischen den VLAN-Schnittstellen.",
+        "Er gibt es im VLAN 30 an den Server weiter."
+       ],
+       "hinweise": [
+        {
+         "text": "Gateway als erstes Ziel",
+         "punkte": 1
+        },
+        {
+         "text": "Routing im Layer-3-Switch",
+         "punkte": 1
+        },
+        {
+         "text": "Zustellung im Ziel-VLAN",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum am Port Gi1/0/12 als Native VLAN 99 und nicht das voreingestellte VLAN 1 verwendet wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "VLAN 1 ist auf allen Ports voreingestellt, ungenutzte Ports wären sonst im selben Netz.",
+        "Angriffe wie VLAN-Hopping über das Native VLAN werden erschwert.",
+        "Nur die Verwaltung der Zugangspunkte läuft ungetaggt, die übrigen Daten getaggt."
+       ],
+       "hinweise": [
+        {
+         "text": "Voreinstellung VLAN 1 als Gefahr",
+         "punkte": 1
+        },
+        {
+         "text": "Angriff oder Vermischung verhindert",
+         "punkte": 1
+        },
+        {
+         "text": "Zweck von VLAN 99 genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, mit denen die Ports im Lager gegen fremde Geräte geschützt werden."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "ungenutzte Ports abschalten",
+        "ungenutzte Ports in ein leeres VLAN legen",
+        "Port Security (erlaubte MAC-Adressen)",
+        "Anmeldung am Port mit IEEE 802.1X",
+        "DHCP Snooping"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "DHCP für alle Netze",
+     "punkte": 25,
+     "einleitung": [
+      "Alle Geräte außer den Servern bekommen ihre Adressen vom DHCP-Server 10.40.30.5 (Anlage 1). Er steht im VLAN 30."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Ablauf, mit dem ein Handscanner eine Adresse bekommt. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Nachricht",
+         "Absender"
+        ],
+        "zeilen": [
+         [
+          "1",
+          "DHCPDISCOVER",
+          "Client"
+         ],
+         [
+          "2",
+          {
+           "loesung": [
+            "DHCPOFFER",
+            "Offer"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Server",
+            "DHCP-Server"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "3",
+          {
+           "loesung": [
+            "DHCPREQUEST",
+            "Request"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Client",
+            "Handscanner"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "4",
+          {
+           "loesung": [
+            "DHCPACK",
+            "Ack",
+            "Acknowledge"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Server",
+            "DHCP-Server"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "2 DHCPOFFER vom Server",
+        "3 DHCPREQUEST vom Client",
+        "4 DHCPACK vom Server"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum für die Handscanner im VLAN 20 ein DHCP-Relay nötig ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Client sucht den Server mit einem Broadcast.",
+        "Broadcasts bleiben im eigenen VLAN, der Router leitet sie nicht weiter.",
+        "Das Relay auf dem Gateway nimmt den Broadcast an und schickt ihn als Unicast an 10.40.30.5."
+       ],
+       "hinweise": [
+        {
+         "text": "Suche per Broadcast",
+         "punkte": 1
+        },
+        {
+         "text": "Broadcast endet am Router",
+         "punkte": 1
+        },
+        {
+         "text": "Aufgabe des Relays",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Auf der VLAN-Schnittstelle 20 des Core-Switches wird das Relay eingerichtet. Ermitteln Sie die Adresse, die nach „ip helper-address“ steht."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "ip helper-address",
+          "art": "ip",
+          "loesung": [
+           "10.40.30.5"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "ip helper-address 10.40.30.5 (Adresse des DHCP-Servers)"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die der DHCP-Server neben der IP-Adresse verteilt."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Subnetzmaske",
+        "Standardgateway",
+        "DNS-Server",
+        "Gültigkeit (Lease-Zeit)",
+        "Domänenname",
+        "Zeitserver"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Der Bereich für das Lager reicht von 172.20.65.10 bis 172.20.65.120. Ermitteln Sie, wie viele Adressen er enthält."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Adressen im Bereich",
+          "art": "zahl",
+          "loesung": [
+           "111"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "120 − 10 + 1 = 111 Adressen"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Der Etikettendrucker soll immer dieselbe Adresse bekommen, aber trotzdem DHCP nutzen. Erläutern Sie, wie das geht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Im DHCP-Server wird eine Reservierung angelegt.",
+        "Sie verbindet die MAC-Adresse des Druckers mit einer festen IP-Adresse.",
+        "Der Drucker bekommt so immer dieselbe Adresse und die übrigen Angaben zentral."
+       ],
+       "hinweise": [
+        {
+         "text": "Reservierung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Bindung an die MAC-Adresse",
+         "punkte": 1
+        },
+        {
+         "text": "Vorteil der zentralen Verwaltung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Ein Mitarbeiter schließt einen privaten Router mit eigenem DHCP-Server im Lager an. Erläutern Sie die Gefahr und eine technische Gegenmaßnahme."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Gefahr: Geräte bekommen falsche Adressen, Gateway oder DNS-Server; sie erreichen nichts mehr oder der Verkehr läuft über fremde Geräte (Mitlesen).",
+        "Gegenmaßnahme: DHCP Snooping auf den Switches, nur der Uplink zum echten Server darf Antworten senden."
+       ],
+       "hinweise": [
+        {
+         "text": "Gefahr erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Gegenmaßnahme erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Die Lease-Zeit beträgt 8 Stunden. Ermitteln Sie, nach wie vielen Stunden ein Client die Verlängerung zum ersten Mal versucht (T1 = Hälfte der Lease-Zeit)."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Stunden",
+          "art": "zahl",
+          "loesung": [
+           "4"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "T1 = 50 % von 8 h = 4 h"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Fehlersuche im Lager",
+     "punkte": 27,
+     "einleitung": [
+      "Ein Prüfplatz-PC im Lager meldet, dass er den Server nicht erreicht. Sie lassen sich die Ausgaben aus Anlage 3 schicken."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 3 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der PC hat keine Antwort von einem DHCP-Server bekommen.",
+         "Der PC hat eine fest eingetragene Adresse.",
+         "Die Adresse stammt aus dem Bereich für automatische private Adressen.",
+         "Der DNS-Server ist falsch eingetragen."
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Zutreffend: keine Antwort vom DHCP-Server; Adresse aus 169.254.0.0/16 (APIPA)."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 4 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der PC versucht alle fünf Minuten erneut, einen DHCP-Server zu erreichen.",
+         "Mit der Adresse aus Anlage 3 erreicht der PC den Server im VLAN 30.",
+         "Der Befehl ipconfig /renew fordert eine neue Adresse an.",
+         "Die Adressen der automatischen Vergabe stammen aus 10.0.0.0/8."
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "anlagen": [
+        "3",
+        "4"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: neuer Versuch alle fünf Minuten; ipconfig /renew fordert eine neue Adresse an."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "nennen",
+       "text": [
+        "Der Prüfplatz-PC hängt an Port Gi1/0/5. Nennen Sie in sinnvoller Reihenfolge drei Prüfungen, mit denen Sie die Ursache eingrenzen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Kabel und Verbindungsanzeige am PC und Switch prüfen",
+        "VLAN des Ports prüfen (Anlage 2: VLAN 20)",
+        "Uplink: ist VLAN 20 auf dem Trunk erlaubt?",
+        "DHCP-Relay auf der VLAN-Schnittstelle 20 prüfen",
+        "freie Adressen im DHCP-Bereich prüfen"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Nach der Behebung soll der PC sofort eine neue Adresse anfordern. Ermitteln Sie den Befehl nach Anlage 4."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Befehl",
+          "art": "text",
+          "loesung": [
+           "ipconfig /renew",
+           "ipconfig /release und ipconfig /renew",
+           "ipconfig /release, ipconfig /renew"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "ipconfig /renew (vorher ipconfig /release)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ein PC im Büro meldet: „Das Internet geht nicht.“ Ermitteln Sie anhand von Anlage 5 die Ursache und begründen Sie Ihr Ergebnis."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "anlagen": [
+        "1",
+        "5"
+       ],
+       "loesung": [
+        "Der Ping auf 9.9.9.9 (IP-Adresse) geht, die Verbindung ins Internet besteht.",
+        "Der Name www.eilbote-nord.example wird nicht aufgelöst.",
+        "Als DNS-Server ist 10.40.30.16 eingetragen, der DNS-Server ist aber 10.40.30.6.",
+        "Ursache: falscher DNS-Server in der DHCP-Option."
+       ],
+       "hinweise": [
+        {
+         "text": "Ping auf IP-Adresse gedeutet",
+         "punkte": 1
+        },
+        {
+         "text": "fehlende Namensauflösung erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "falschen DNS-Server gefunden",
+         "punkte": 1
+        },
+        {
+         "text": "Ursache schlüssig benannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Befehle oder Werkzeuge, mit denen Sie die Namensauflösung am PC prüfen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "nslookup",
+        "Resolve-DnsName (PowerShell)",
+        "ipconfig /all (eingetragener DNS-Server)",
+        "ipconfig /flushdns",
+        "ping mit Namen"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "korrigieren",
+       "text": [
+        "Korrigieren Sie den Wert der DHCP-Option „DNS-Server“ für das Büro."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "DNS-Server",
+          "art": "ip",
+          "loesung": [
+           "10.40.30.6"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "1",
+        "5"
+       ],
+       "loesung": [
+        "DNS-Server 10.40.30.6 statt 10.40.30.16 (Anlage 1)"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum Sie die Störung und die Lösung im Ticketsystem dokumentieren."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bei einer gleichen Störung findet man die Lösung schnell wieder.",
+        "Kollegen sehen den Stand und die Ursache.",
+        "Häufungen werden sichtbar und können dauerhaft behoben werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Wiederverwendung der Lösung",
+         "punkte": 1
+        },
+        {
+         "text": "Information für andere",
+         "punkte": 1
+        },
+        {
+         "text": "Auswertung oder Nachweis",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die in das Ticket gehören."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "betroffenes Gerät und Standort",
+        "Zeitpunkt und Beschreibung der Störung",
+        "gefundene Ursache",
+        "durchgeführte Lösung",
+        "bearbeitende Person"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
