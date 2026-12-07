@@ -20,6 +20,8 @@
         <activity
             android:name="com.godot.game.Menue"
             android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
             android:label="Lernplattform (Probe)"
             android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden">

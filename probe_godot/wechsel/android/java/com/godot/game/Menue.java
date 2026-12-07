@@ -39,6 +39,8 @@ public class Menue extends Activity {
     private long klickMs = -1;
     private int auto, runde;
     private final List<String> zeilen = new ArrayList<>();
+    /** Lauf 7: das Menue entstand im Emulator zweimal; die automatische Probe laeuft nur einmal je Prozess. */
+    private static boolean autoGestartet;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +65,10 @@ public class Menue extends Activity {
         status.setTextSize(14);
         l.addView(status);
         setContentView(l);
-        auto = getIntent().getIntExtra("auto", 0);
+        auto = autoGestartet ? 0 : getIntent().getIntExtra("auto", 0);
+        if (auto > 0) {
+            autoGestartet = true;
+        }
         Log.i(TAG, String.format(Locale.ROOT, "menue_start pid=%d prozess=%s auto=%d", Process.myPid(), prozessname(), auto));
         if (auto > 0) {
             handler.postDelayed(this::spielStarten, 3000);

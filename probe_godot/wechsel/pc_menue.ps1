@@ -31,3 +31,4 @@ for ($r = 1; $r -le $Runden; $r++) {
 }
 Add-Content -Path (Join-Path $Aus "auswertung.txt") -Value "Runden mit Rueckgabe: $gut von $Runden"
 if ($gut -lt $Runden) { exit 1 }
+exit 0

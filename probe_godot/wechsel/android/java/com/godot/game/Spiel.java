@@ -1,25 +1,50 @@
 package com.godot.game;
 
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import org.godotengine.godot.Godot;
+import java.io.File;
 
 /**
  * Wechselprobe (Weisung GP-03): das Spiel als eigene Activity im Prozess ":spiel" (siehe AndroidManifest.xml der
  * Probe). Verhalten wie GodotApp der Godot-Vorlage, nur eigener Name, damit das von Godot erzeugte Manifest fuer
- * GodotApp unberuehrt bleibt. Beim Beenden des Spiels (Quit) nur diese Activity schliessen und den Spiel-Prozess
- * beenden: Godots eigenes Beenden schloss im CI-Emulator (Lauf 5) die ganze Aufgabe samt Menue.
+ * GodotApp unberuehrt bleibt. Rueckweg zum Menue: das Spiel schreibt beim Beenden ende.txt; diese Activity sieht die
+ * Datei, schliesst sich und beendet den Spiel-Prozess. (Lauf 5/7: Godots eigenes Beenden liess die Activity offen.)
  */
 public class Spiel extends GodotApp {
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean zu;
+
+    private final Runnable pruefen = new Runnable() {
+        @Override
+        public void run() {
+            if (!zu && new File(getFilesDir(), "ende.txt").exists()) {
+                schliessen("ende.txt");
+                return;
+            }
+            if (!zu) {
+                handler.postDelayed(this, 100);
+            }
+        }
+    };
+
     @Override
-    public void onGodotForceQuit(Godot instance) {
-        runOnUiThread(() -> {
-            Log.i("GPWECHSEL", "spiel_activity_ende");
-            finish();
-            new Handler(Looper.getMainLooper()).postDelayed(
-                () -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
-        });
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        handler.postDelayed(pruefen, 100);
+    }
+
+    private void schliessen(String grund) {
+        zu = true;
+        Log.i("GPWECHSEL", "spiel_activity_ende grund=" + grund + " ms=" + System.currentTimeMillis());
+        finish();
+        handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
+    }
+
+    @Override
+    public void onBackPressed() {
+        schliessen("zurueck");
     }
 }
