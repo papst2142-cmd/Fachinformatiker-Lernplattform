@@ -187,13 +187,23 @@ public static class Programm
                     aus.Write(szene.BodenHoehe((float)mx, (float)mz));
                 }
             }
-            // Mitte der Haeuser (dort ist Stadt, nicht freies Feld)
-            var mx0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.X + h.Max.X) / 2) : szene.Breite / 2;
-            var mz0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.Z + h.Max.Z) / 2) : szene.Tiefe / 2;
-            var start = weg.NaechsteFreie(mx0, mz0) ?? (0, 0);
-            var (sx, sz) = weg.Mitte(start);
-            aus.Write((float)sx);
-            aus.Write((float)sz);
+            // Startpunkt wie im Spiel: Stehplatz des Start-Orts (Spielstand), sonst Mitte der Haeuser
+            var startOrt = szene.Ort(((Lernplattform.Core.Spiel.Probe.IStadtSicht)stadt).StartOrt);
+            float sx, sz;
+            if (startOrt is not null)
+            {
+                (sx, sz) = (startOrt.StehX, startOrt.StehZ);
+            }
+            else
+            {
+                var mx0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.X + h.Max.X) / 2) : szene.Breite / 2;
+                var mz0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.Z + h.Max.Z) / 2) : szene.Tiefe / 2;
+                var (fx, fz) = weg.Mitte(weg.NaechsteFreie(mx0, mz0) ?? (0, 0));
+                (sx, sz) = ((float)fx, (float)fz);
+            }
+            Console.WriteLine(System.FormattableString.Invariant($"Start {startOrt?.Id ?? "Mitte"} {sx} {sz}"));
+            aus.Write(sx);
+            aus.Write(sz);
             // Tageslicht im Winter je 10 Spielminuten (Hell, Ton, Nacht, Himmel) wie Tageslicht.Fuer
             aus.Write(144);
             for (var m = 0; m < 1440; m += 10)

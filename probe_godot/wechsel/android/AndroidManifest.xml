@@ -5,10 +5,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- das Spiel: Unterklasse von GodotApp im eigenen Prozess (GodotApp selbst bleibt unbenutzt im Manifest) -->
         <activity
-            android:name="com.godot.game.GodotApp"
+            android:name="com.godot.game.Spiel"
             android:process=":spiel"
-            tools:node="merge" />
+            android:theme="@style/GodotAppSplashTheme"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
+            android:resizeableActivity="false" />
         <activity-alias
             android:name="com.godot.game.GodotAppLauncher"
             tools:node="remove" />

@@ -27,7 +27,7 @@ import java.util.Locale;
 
 /**
  * Wechselprobe (Weisung GP-03, Zielbild Nico: "ein Menue, mehrere Auswahlpunkte, die jeweils ein eigenes Spiel
- * starten"). Steht fuer das Menue der Lernplattform (Hauptprozess). "Spiel" startet GodotApp im Prozess ":spiel".
+ * starten"). Steht fuer das Menue der Lernplattform (Hauptprozess). "Spiel" startet die Activity Spiel (Unterklasse von GodotApp) im Prozess ":spiel".
  * Uebergabe: das Menue schreibt uebergabe.json (Lernstand-Auszug), das Spiel schreibt rueckgabe.json und ende.txt.
  * Ein Schreiber je Datei, nie gleichzeitig. Mit Intent-Zusatz "auto" (Zahl) laeuft der Wechsel n-mal von selbst
  * (CI-Emulator), Zeitmarken im Log unter dem Tag GPWECHSEL.
@@ -100,7 +100,7 @@ public class Menue extends Activity {
         } catch (Exception e) {
             Log.e(TAG, "uebergabe_fehler " + e);
         }
-        Intent i = new Intent(this, GodotApp.class);
+        Intent i = new Intent(this, Spiel.class);
         if (auto > 0) {
             i.putExtra(GodotActivity.getEXTRA_COMMAND_LINE_PARAMS(), new String[] {"--wechselprobe"});
         }

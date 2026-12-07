@@ -125,7 +125,11 @@ jobs:
           set -e
           echo "Export Android (arm64): $(( $(date +%s) - s )) s, Rueckgabe $rc"
           grep -nE "ERROR|error:|FAIL|net9|net10|BUILD|What went wrong|Exception" ../ausgabe/android_export.log | head -80 || true
-          if [ ! -f ../ausgabe/android/GodotProbe.apk ]; then tail -120 ../ausgabe/android_export.log; exit 1; fi
+          if [ ! -f ../ausgabe/android/GodotProbe.apk ]; then
+            tail -120 ../ausgabe/android_export.log
+            for f in $(find android/build/src -name AndroidManifest.xml); do echo "== $f"; grep -nE "activity|tools:" "$f" | head -20; done
+            exit 1
+          fi
           s=$(date +%s)
           set +e
           timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../ausgabe/emulator/GodotProbe_x86_64.apk > ../ausgabe/emulator_export.log 2>&1

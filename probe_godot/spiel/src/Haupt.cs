@@ -154,6 +154,7 @@ public partial class Haupt : Node3D
         _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.06f, Height = 0.36f }, MaterialOverride = figurMat };
         AddChild(_figur);
         _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _ladeZeilen = string.Create(CultureInfo.InvariantCulture,
             $"Laden (ms): Datei {lesenMs:0}, Netze lesen + Pruefsummen {pruefMs:0}, Texturen + Shader {texMs:0}, Szene bauen {gesamt - lesenMs - pruefMs - texMs:0}, zusammen {gesamt:0}\n"
@@ -373,6 +374,8 @@ public partial class Haupt : Node3D
     {
         var ebene = new CanvasLayer();
         AddChild(ebene);
+        // Vergleichsbilder ohne Bedienelemente (Pixelvergleich nur auf der Bildflaeche)
+        ebene.Visible = !OS.GetCmdlineUserArgs().Contains("--foto");
         var kasten = new VBoxContainer { Position = new Vector2(12, 12) };
         ebene.AddChild(kasten);
         _anzeige = new Label { Text = "Godot-Probe: lädt …" };
