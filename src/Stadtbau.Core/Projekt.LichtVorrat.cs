@@ -10,12 +10,16 @@ namespace Stadtbau.Core;
 /// oft mehrmals gleichzeitig fuer denselben Stand (Werkzeug-Start-Test: 21 Rechnungen in 30 s, 11 davon fuer denselben Stand);
 /// die Rechnungen nahmen den Kernen die Zeit fuer die gemessenen Schritte. Jetzt rechnet derselbe Stand (gleiche Datei-Bytes,
 /// gleiche Spieldaten, gleicher Katalog) das Licht genau einmal; wer zur selben Zeit fragt, wartet auf dieselbe Rechnung.
-/// Ergebnis gleich (dieselbe Rechnung derselben Eingaben). Gegenprobe P689L: jedes Mal neu rechnen.
+/// Ergebnis gleich (dieselbe Rechnung derselben Eingaben). Ein neuer Stand baut nur die geaenderten Haeuser neu (eigener
+/// Teilbau-Vorrat <see cref="LichtHausVorrat"/>, gleiche Eingaben wie die 3D-Ansicht). Gegenprobe P689L: jedes Mal alles neu rechnen.
 /// </summary>
 public sealed partial class Projekt
 {
     /// <summary>So viele zuletzt gerechnete Staende behaelt der Vorrat (Rueckgaengig und Wiederholen treffen sie).</summary>
     internal const int LichtVorratGroesse = 4;
+
+    /// <summary>Hausnetze des letzten Licht-Baus (nur fuer <see cref="LichtNeu"/>; eigener Vorrat, die Ansicht hat ihren).</summary>
+    private static readonly StadtSzene.Vorrat LichtHausVorrat = new();
 
     private static readonly object LichtSperre = new();
     private static readonly List<(Katalog? Katalog, Spieldaten Daten, string Schluessel, Lazy<Lichtkarte?> Karte)> LichtVorrat = [];

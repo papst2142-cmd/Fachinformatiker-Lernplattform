@@ -64,5 +64,35 @@ public sealed class LichtVorratTests
         var b = Projekt.LichtFuer(MitLaternen(f, [.. f.Laternen.Select((l, i) => i == 1 ? (l.X, l.Z + 0.75f, l.Doppelt) : l)]), Daten.Spiel);
         Assert.NotNull(a);
         Assert.NotSame(a, b);
+        // b kam mit Hausnetzen aus dem Licht-Vorrat (Bau von a davor): bytegleich mit einer Rechnung ganz ohne Vorrat
+        Gegenprobe.OhneFuerTests = "P689L";
+        try
+        {
+            var frisch = Projekt.LichtFuer(MitLaternen(f, [.. f.Laternen.Select((l, i) => i == 1 ? (l.X, l.Z + 0.75f, l.Doppelt) : l)]), Daten.Spiel)!;
+            Assert.Equal((frisch.Breite, frisch.Hoehe, frisch.X, frisch.Z), (b!.Breite, b.Hoehe, b.X, b.Z));
+            Assert.True(frisch.Rg.AsSpan().SequenceEqual(b.Rg), "Licht mit Hausnetzen aus dem Vorrat weicht ab");
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = null;
+        }
+    }
+
+    [Fact]
+    public void HausNetzeNah_MitVorrat_GleichOhne_ZweiterBauUebernimmt()
+    {
+        var f = Fassung5.Value;
+        var stadt = f.StadtFuer(f.MitKarte(Daten.Spiel.Inhalt));
+        var v = new StadtSzene.Vorrat();
+        var ohne = StadtSzene.Bauen(stadt, null, Daten.Spiel.Grafik, null, Daten.Spiel.Feste).HausNetzeNah();
+        _ = StadtSzene.Bauen(stadt, null, Daten.Spiel.Grafik, null, Daten.Spiel.Feste, vorrat: v).HausNetzeNah();
+        var mit = StadtSzene.Bauen(stadt, null, Daten.Spiel.Grafik, null, Daten.Spiel.Feste, vorrat: v).HausNetzeNah();
+        // hoechstens das Stellwerk (umgefaerbtes Modell, je Bau ein neues Objekt) wird neu gebaut
+        Assert.True(v.Uebernommen > 10 && v.NeuGebaut <= 1, $"uebernommen {v.Uebernommen}, neu gebaut {v.NeuGebaut}");
+        Assert.Equal(ohne.Count, mit.Count);
+        for (var i = 0; i < ohne.Count; i++)
+        {
+            Assert.True(ohne[i].EckenFeld.SequenceEqual(mit[i].EckenFeld) && ohne[i].IndizesFeld.SequenceEqual(mit[i].IndizesFeld), "Hausnetz " + i + " weicht ab");
+        }
     }
 }

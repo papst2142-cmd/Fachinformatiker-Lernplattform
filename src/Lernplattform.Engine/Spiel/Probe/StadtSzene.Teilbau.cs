@@ -245,6 +245,30 @@ public sealed partial class StadtSzene
         return text.ToString();
     }
 
+    /// <summary>
+    /// A 1.52.0 / S 0.79.0 (Weisung P12-689, Werkzeug schneller): nur die nahen Hausnetze (in der Reihenfolge von
+    /// <see cref="Haeuser"/>), fuer das gebackene Licht des Werkzeugs. Mit Vorrat wie <see cref="Vorbereiten"/>: unveraenderte
+    /// Haeuser kommen aus dem letzten Bau, der Vorrat haelt danach genau die Haeuser dieser Szene. Ohne Vorrat jedes Haus neu.
+    /// </summary>
+    public IReadOnlyList<Netz> HausNetzeNah()
+    {
+        if (_vorrat is not { } vorrat)
+        {
+            return [.. Haeuser.Select(h => HausNetz(h))];
+        }
+        lock (vorrat.Sperre)
+        {
+            var neu = new Dictionary<string, (HausEingang, Netz, Netz)>();
+            var netze = new List<Netz>(Haeuser.Count);
+            foreach (var haus in Haeuser)
+            {
+                netze.Add(HausNetzMitVorrat(haus, neu).Nah);
+            }
+            vorrat.Haeuser = neu;
+            return netze;
+        }
+    }
+
     /// <summary>Hausnetz aus dem Vorrat, wenn alle Eingaben gleich sind, sonst neu gebaut und gemerkt.</summary>
     private (Netz Nah, Netz Fern) HausNetzMitVorrat(StadtHaus haus, Dictionary<string, (HausEingang, Netz, Netz)> neu)
     {
