@@ -52,7 +52,8 @@ public static partial class AutoMessung
                 && !ohneTex.Contains("texture(uTexTiefe", StringComparison.Ordinal) && ohneTex.Contains("bool mitTex = false;", StringComparison.Ordinal);
             Pruefe("Shader ohne Texturteile " + name, ohneOk, ohneOk ? "keine Textur-Lesung, mitTex fest aus" : "Texturteile bleiben");
             var vollTex = OhneTexVorverarbeiten(pixel, definiert: false);
-            var vollOk = !pixel.Contains("#define OHNE_TEX", StringComparison.Ordinal) && vollTex.Contains("texture(uTexFarbe", StringComparison.Ordinal)
+            var vollOk = !pixel.Contains("#define OHNE_TEX", StringComparison.Ordinal) && pixel.Contains("\n#define JZ 1\n", StringComparison.Ordinal)
+                && !vollTex.Contains("#define", StringComparison.Ordinal) && vollTex.Contains("texture(uTexFarbe", StringComparison.Ordinal)
                 && vollTex.Contains("bool mitTex = uTexAn > 0.5;", StringComparison.Ordinal) && !vollTex.Contains("bool mitTex = false;", StringComparison.Ordinal)
                 && vollTex == string.Join('\n', pixel.Split('\n').Where(z => !z.TrimStart().StartsWith('#') || z.StartsWith("#version", StringComparison.Ordinal))
                     .Where(z => z.Trim() != "bool mitTex = false;"));
@@ -87,7 +88,7 @@ public static partial class AutoMessung
 
     /// <summary>
     /// A 1.51.0: die OHNE_TEX-Zeilen des Pixel-Shaders wie der Treiber vorverarbeiten (#ifdef/#ifndef/#else/#endif, ohne
-    /// Verschachtelung; #version bleibt, #define faellt weg).
+    /// Verschachtelung; #version bleibt, #define OHNE_TEX und #define JZ fallen weg).
     /// </summary>
     private static string OhneTexVorverarbeiten(string quelle, bool definiert)
     {
@@ -101,6 +102,9 @@ public static partial class AutoMessung
             if (t == "#else" && zeigen is { } w) { zeigen = !w; continue; }
             if (t == "#endif") { zeigen = null; continue; }
             if (t.StartsWith("#define OHNE_TEX", StringComparison.Ordinal)) { continue; }
+            // A 1.53.1 (Lauf 1462): die Jahreszeit steht seit B1 als "#define JZ <n>" im Pixel-Shader; auch sie faellt beim
+            // Vorverarbeiten weg (sonst fehlte der Vergleich unten, obwohl alle Texturteile da sind)
+            if (t.StartsWith("#define JZ ", StringComparison.Ordinal)) { continue; }
             if (zeigen != false) { aus.Add(z); }
         }
         return string.Join('\n', aus);
