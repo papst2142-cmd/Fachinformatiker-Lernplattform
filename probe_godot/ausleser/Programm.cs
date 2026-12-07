@@ -61,6 +61,11 @@ public static class Programm
         var bauMs = uhr.ElapsedMilliseconds - ladenMs;
         Console.WriteLine($"Stadt 1 Fassung {fassung.Nummer}: geladen {ladenMs} ms, gebaut {bauMs} ms, Haeuser {fertig.Haeuser.Count}");
 
+        if (a.Contains("vergleich-kacheln"))
+        {
+            KachelVergleich.Zeigen(szene, fertig);
+            return 0;
+        }
         var netze = new List<(string Name, int Art, Netz Netz)> { ("stadt", 0, fertig.Stadt) };
         foreach (var (haus, netz) in fertig.Haeuser.OrderBy(h => h.Key.Id, StringComparer.Ordinal))
         {

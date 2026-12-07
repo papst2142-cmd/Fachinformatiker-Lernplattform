@@ -1,0 +1,249 @@
+using System.Globalization;
+using Godot;
+
+namespace GodotProbe;
+
+/// <summary>
+/// Weisungen GP-05/06/07: Varianten V1/V2/V3 und Grafik-Menue.
+/// <list type="bullet">
+/// <item>V1 "gleich wie heute": Helligkeit wie das Spiel im dunklen Design (das Spiel dunkelt alle Flaechen ausser Schnee auf
+/// 72 %, <c>StadtFlaeche.Rechnen</c>: <c>uHell = (dunkel ? 0.72 : 1) * Hell</c>; Ursache der Funde F1 Gehweg und F2 Fassade),
+/// Dunst wie im Spiel (Staerke 0,6 ab 12 bis 28, Farbe = Himmel gemischt mit dem Hintergrund des Designs) und Hintergrund
+/// in dieser Himmelsfarbe.</item>
+/// <item>V2 "Godot wie gezeichnet": Stand GP-02 unveraendert (volle Helligkeit, kein Dunst).</item>
+/// <item>V3 "Godot kann mehr": V2 plus Godot-Merkmale, je einzeln schaltbar: Sonnenschatten (v3/sonne.gdshaderinc),
+/// Leuchten (Glow), Nebel; dazu fuer alle Varianten Kantenglaettung, Aufloesung, Texturfilter, Sichtweite.</item>
+/// </list>
+/// </summary>
+public partial class Haupt
+{
+    /// <summary>Hintergrund des Standard-Designs der Lernplattform (Farbwelt "violett", dunkel: bg #120A24).</summary>
+    private static readonly Color DesignHintergrund = Color.Color8(0x12, 0x0A, 0x24);
+
+    private const float DunkelFaktor = 0.72f, DunstStaerke = 0.6f, DunstVon = 12f, DunstBis = 28f;
+
+    private readonly Grafik _g = new();
+    private Shader? _stadtShader, _instanzShader, _stadtLicht, _instanzLicht;
+    private readonly HashSet<ShaderMaterial> _instanzMaterialien = [];
+    private readonly List<GeometryInstance3D> _koerper = [];
+    private DirectionalLight3D _sonne = null!;
+    private PanelContainer _menue = null!;
+    private readonly Dictionary<string, OptionButton> _wahl = [];
+    private bool _menueSetzen;
+
+    private void SonneBauen()
+    {
+        // Sonne von Suedwesten, 50 Grad hoch (nur V3; die Stadt-Datei von Stadt 1 hat kein eigenes Sonnenlicht)
+        _sonne = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, -135f, 0f), Visible = false, ShadowBias = 0.03f, ShadowNormalBias = 1.0f };
+        AddChild(_sonne);
+    }
+
+    private static Shader LichtShader(Shader s)
+    {
+        var code = s.Code.Replace("render_mode unshaded, cull_disabled, fog_disabled, depth_draw_opaque;",
+            "render_mode cull_disabled, depth_draw_opaque, ambient_light_disabled, specular_disabled;");
+        return new Shader { Code = code + "\n#include \"res://v3/sonne.gdshaderinc\"\n" };
+    }
+
+    /// <summary>Alle Einstellungen auf Viewport, Kamera, Shader, Sonne und Umgebung legen.</summary>
+    private void GrafikAnwenden()
+    {
+        var vp = GetViewport();
+        vp.Scaling3DScale = _g.Aufloesung / 100f;
+        vp.Scaling3DMode = _g.Fsr ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        vp.Msaa3D = _g.Kanten switch { 3 => Viewport.Msaa.Msaa2X, 4 => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Disabled };
+        vp.ScreenSpaceAA = _g.Kanten switch { 1 => Viewport.ScreenSpaceAAEnum.Fxaa, 2 => Viewport.ScreenSpaceAAEnum.Smaa, _ => Viewport.ScreenSpaceAAEnum.Disabled };
+        vp.AnisotropicFilteringLevel = (Viewport.AnisotropicFiltering)Math.Clamp(_g.Filter, 0, 4);
+        _kamera.Far = _g.Sicht;
+        if (_gruen is not null)
+        {
+            _gruen.Visible = _g.Gruen;
+        }
+        var v3 = _g.Variante == 3;
+        if (_stadtShader is not null && _instanzShader is not null)
+        {
+            _stadtLicht ??= LichtShader(_stadtShader);
+            _instanzLicht ??= LichtShader(_instanzShader);
+            foreach (var m in _materialien)
+            {
+                var soll = _instanzMaterialien.Contains(m) ? (v3 ? _instanzLicht : _instanzShader) : (v3 ? _stadtLicht : _stadtShader);
+                if (m.Shader != soll)
+                {
+                    m.Shader = soll;
+                }
+            }
+        }
+        _sonne.Visible = v3;
+        var schatten = v3 && _g.Schatten > 0;
+        _sonne.ShadowEnabled = schatten;
+        if (schatten)
+        {
+            var hoch = _g.Schatten == 2;
+            _sonne.DirectionalShadowMode = hoch ? DirectionalLight3D.ShadowMode.Parallel2Splits : DirectionalLight3D.ShadowMode.Orthogonal;
+            _sonne.DirectionalShadowMaxDistance = hoch ? 40f : 20f;
+            RenderingServer.DirectionalShadowAtlasSetSize(hoch ? 4096 : 2048, true);
+            RenderingServer.DirectionalSoftShadowFilterSetQuality(hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.Hard);
+        }
+        foreach (var k in _koerper)
+        {
+            k.CastShadow = schatten ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+        }
+        var env = _umgebung.Environment;
+        env.GlowIntensity = 1.5f;
+        env.GlowStrength = 1.0f;
+        env.GlowBloom = 0f;
+        env.GlowHdrThreshold = 0.5f;
+        env.GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Additive;
+        env.FogEnabled = v3 && _g.Nebel;
+        // Nebel nach Abstand (wie der Dunst des Spiels: nah nichts, ab 12 zunehmend, an der Sichtweite voll)
+        env.FogMode = Godot.Environment.FogModeEnum.Depth;
+        env.FogDensity = 1f;
+        env.FogDepthBegin = 12f;
+        env.FogDepthEnd = _g.Sicht;
+        env.FogDepthCurve = 1f;
+        env.FogSkyAffect = 0f;
+        env.FogAerialPerspective = 0f;
+        env.AmbientLightSource = Godot.Environment.AmbientSource.Disabled;
+        env.ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled;
+        LichtSetzen();
+        GD.Print("Grafik: " + _g.Zeile());
+    }
+
+    /// <summary>Licht je Variante (V1 wie das Spiel im dunklen Design, V2/V3 wie gezeichnet) und Sonnenstaerke in V3.</summary>
+    private void LichtSetzen()
+    {
+        if (_d is null)
+        {
+            return;
+        }
+        var l = _d.LichtUm(_minute);
+        var himmel = new Color(l[5], l[6], l[7]);
+        var v1 = _g.Variante == 1;
+        // wie StadtFlaeche.Rechnen: Himmel nach Tagesanteil mit dem Hintergrund des Designs gemischt
+        var tagAnteil = Math.Clamp((l[0] - 0.42f) / 0.58f, 0f, 1f);
+        var hv = himmel.Lerp(DesignHintergrund, tagAnteil);
+        foreach (var m in _materialien)
+        {
+            m.SetShaderParameter("uHell", (v1 ? DunkelFaktor : 1f) * l[0]);
+            m.SetShaderParameter("uTag", l[0]);
+            m.SetShaderParameter("uTonR", l[1]);
+            m.SetShaderParameter("uTonG", l[2]);
+            m.SetShaderParameter("uTonB", l[3]);
+            m.SetShaderParameter("uNacht", l[4]);
+            m.SetShaderParameter("uDunst", v1 ? DunstStaerke : 0f);
+            m.SetShaderParameter("uDunstVon", DunstVon);
+            m.SetShaderParameter("uDunstBis", DunstBis);
+            m.SetShaderParameter("uDunstR", hv.R);
+            m.SetShaderParameter("uDunstG", hv.G);
+            m.SetShaderParameter("uDunstB", hv.B);
+            m.SetShaderParameter("uSonneStaerke", 0.45f * tagAnteil);
+        }
+        // Leuchten nur nachts: am Tag ist der Schnee so hell wie eine Lampe (ohne HDR-Lampen wuerde alles leuchten)
+        _umgebung.Environment.GlowEnabled = _g.Variante == 3 && _g.Leuchten && l[4] > 0.5f;
+        var grund = v1 ? hv : himmel;
+        _umgebung.Environment.BackgroundColor = grund;
+        _umgebung.Environment.FogLightColor = grund;
+    }
+
+    // ---------- Menue "Grafik" ----------
+
+    private void MenueBauen(CanvasLayer ebene)
+    {
+        _menue = new PanelContainer { Position = new Vector2(12, 150), Visible = false };
+        ebene.AddChild(_menue);
+        var spalten = new VBoxContainer();
+        _menue.AddChild(spalten);
+        var raster = new GridContainer { Columns = 2 };
+        spalten.AddChild(raster);
+        void Zeile(string name, string titel, IEnumerable<string> werte, Action<int> wenn)
+        {
+            raster.AddChild(new Label { Text = titel });
+            var o = new OptionButton { CustomMinimumSize = new Vector2(330, 56), FocusMode = Control.FocusModeEnum.None };
+            foreach (var w in werte)
+            {
+                o.AddItem(w);
+            }
+            o.ItemSelected += i =>
+            {
+                if (_menueSetzen)
+                {
+                    return;
+                }
+                wenn((int)i);
+                _g.Bereinigen();
+                _g.Speichern();
+                GrafikAnwenden();
+                MenueZeigen();
+            };
+            raster.AddChild(o);
+            _wahl[name] = o;
+        }
+        Zeile("variante", "Variante", Grafik.VariantenNamen.Skip(1), i => { _g.Variante = i + 1; _g.Voreinstellung(_g.Stufe == 3 ? 1 : _g.Stufe); });
+        Zeile("stufe", "Voreinstellung", Grafik.StufenNamen, i => { if (i < 3) { _g.Voreinstellung(i); } });
+        Zeile("schatten", "Schatten (V3)", Grafik.SchattenNamen, i => { _g.Schatten = i; _g.Stufe = 3; });
+        Zeile("kanten", "Kantenglättung", Grafik.KantenNamen, i => { _g.Kanten = i; _g.Stufe = 3; });
+        Zeile("aufloesung", "Auflösung", Grafik.AufloesungWahl.Select(a => a + " %"), i => { _g.Aufloesung = Grafik.AufloesungWahl[i]; _g.Stufe = 3; });
+        Zeile("fsr", "Hochrechnen", ["bilinear", "FSR 1.0"], i => { _g.Fsr = i == 1; _g.Stufe = 3; });
+        Zeile("leuchten", "Leuchten/Glow (V3)", ["aus", "an"], i => { _g.Leuchten = i == 1; _g.Stufe = 3; });
+        Zeile("filter", "Texturfilter", Grafik.FilterNamen, i => { _g.Filter = i; _g.Stufe = 3; });
+        Zeile("sicht", "Sichtweite", Grafik.SichtWahl.Select(s => s + " m"), i => { _g.Sicht = Grafik.SichtWahl[i]; _g.Stufe = 3; });
+        Zeile("nebel", "Nebel (V3)", ["aus", "an"], i => { _g.Nebel = i == 1; _g.Stufe = 3; });
+        Zeile("gruen", "Kleingrün", ["aus", "an"], i => { _g.Gruen = i == 1; _g.Stufe = 3; });
+        var koennen = new Label { Text = Grafik.KoennenText() + "\nTAA, SSAO, SSIL, SSR, SDFGI gibt es nur im Renderer Forward+ (nicht für Handys).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
+        spalten.AddChild(koennen);
+        MenueZeigen();
+    }
+
+    private void MenueZeigen()
+    {
+        _menueSetzen = true;
+        _wahl["variante"].Selected = _g.Variante - 1;
+        _wahl["stufe"].Selected = _g.Stufe;
+        _wahl["schatten"].Selected = _g.Schatten;
+        _wahl["kanten"].Selected = _g.Kanten;
+        _wahl["aufloesung"].Selected = Math.Max(0, Array.IndexOf(Grafik.AufloesungWahl, _g.Aufloesung));
+        _wahl["fsr"].Selected = _g.Fsr ? 1 : 0;
+        _wahl["leuchten"].Selected = _g.Leuchten ? 1 : 0;
+        _wahl["filter"].Selected = _g.Filter;
+        _wahl["sicht"].Selected = Math.Max(0, Array.IndexOf(Grafik.SichtWahl, _g.Sicht));
+        _wahl["nebel"].Selected = _g.Nebel ? 1 : 0;
+        _wahl["gruen"].Selected = _g.Gruen ? 1 : 0;
+        var v3 = _g.Variante == 3;
+        _wahl["schatten"].Disabled = !v3;
+        _wahl["leuchten"].Disabled = !v3;
+        _wahl["nebel"].Disabled = !v3;
+        _wahl["kanten"].SetItemDisabled(1, !Grafik.KannBildschirmKanten);
+        _wahl["kanten"].SetItemDisabled(2, !Grafik.KannBildschirmKanten);
+        _wahl["fsr"].SetItemDisabled(1, !Grafik.KannFsr);
+        _menueSetzen = false;
+    }
+
+    // ---------- Kosten je Merkmal (GP-06: "Kosten je Merkmal in ms") ----------
+
+    /// <summary>Faelle der Kostenmessung: Grundlage V3 ohne Merkmale, 100 %, ohne Filter und Kanten; je Fall ein Merkmal dazu.</summary>
+    private static readonly (string Name, Action<Grafik> Setzen)[] KostenFaelle =
+    [
+        ("Grundlage (V3 ohne Merkmale, 100 %, Filter aus)", _ => { }),
+        ("Schatten niedrig", g => g.Schatten = 1),
+        ("Schatten hoch", g => g.Schatten = 2),
+        ("Leuchten (Glow)", g => g.Leuchten = true),
+        ("Nebel", g => g.Nebel = true),
+        ("FXAA", g => g.Kanten = 1),
+        ("SMAA", g => g.Kanten = 2),
+        ("MSAA 2x", g => g.Kanten = 3),
+        ("MSAA 4x", g => g.Kanten = 4),
+        ("Texturfilter anisotrop 16x", g => g.Filter = 4),
+        ("Aufloesung 75 % bilinear", g => g.Aufloesung = 75),
+        ("Aufloesung 75 % FSR 1", g => { g.Aufloesung = 75; g.Fsr = true; }),
+    ];
+
+    private static Grafik KostenGrundlage(Grafik g)
+    {
+        var k = g.Kopie();
+        k.Variante = 3; k.Stufe = 3; k.Schatten = 0; k.Kanten = 0; k.Aufloesung = 100; k.Fsr = false; k.Leuchten = false; k.Filter = 0; k.Nebel = false; k.Gruen = true; k.Sicht = 60;
+        return k;
+    }
+
+    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => string.Create(CultureInfo.InvariantCulture,
+        $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms)");
+}

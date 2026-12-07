@@ -50,5 +50,5 @@ public sealed class Messung
     private static double Q(List<double> s, double q) => s.Count == 0 ? 0 : s[Math.Clamp((int)Math.Ceiling(q * s.Count) - 1, 0, s.Count - 1)];
 
     public static string Zeile(Ergebnis e) => string.Create(CultureInfo.InvariantCulture,
-        $"{e.Name}: {e.BilderJeS:0.0} Bilder/s ({e.Bilder} Bilder), Bildabstand Mitte {e.Mitte:0.0} ms, 95 % {e.P95:0.0} ms, hoechster {e.Hoechst:0.0} ms, Halbtakt-Bilder {e.Halbtakt}; GPU je Bild Mitte {e.GpuMitte:0.00} ms, 95 % {e.GpuP95:0.00} ms; CPU je Bild Mitte {e.CpuMitte:0.00} ms; Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}");
+        $"{e.Name}: {e.BilderJeS:0.0} Bilder/s ({e.Bilder} Bilder; aus Mitte {(e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {(e.P95 > 0 ? 1000 / e.P95 : 0):0.0} Bilder/s), Bildabstand Mitte {e.Mitte:0.0} ms, 95 % {e.P95:0.0} ms, hoechster {e.Hoechst:0.0} ms, Halbtakt-Bilder {e.Halbtakt}; GPU je Bild Mitte {e.GpuMitte:0.00} ms, 95 % {e.GpuP95:0.00} ms; CPU je Bild Mitte {e.CpuMitte:0.00} ms; Dreiecke {e.Dreiecke}, Aufrufe {e.Aufrufe}");
 }

@@ -14,7 +14,6 @@ public partial class Haupt : Node3D
 {
     private const float Abstand = 8f, NeigungStart = 52f, Sichtfeld = 40f, Tempo = 1.0f;
     private const int Tag = 720, Nacht = 1260;
-    private static readonly string[] StufenNamen = ["niedrig", "mittel", "hoch"];
 
     private Stadtdaten? _d;
     private readonly List<ShaderMaterial> _materialien = [];
@@ -27,7 +26,8 @@ public partial class Haupt : Node3D
     private Vector3 _ort;
     private float _drehung, _neigung = NeigungStart;
     private int _minute = Tag;
-    private int _stufe = 1;
+    private float _abstand = Abstand;
+    private Vector3? _kamZiel;
     private double _zeit;
     private readonly Stopwatch _uhr = Stopwatch.StartNew();
     private double _letztes;
@@ -50,12 +50,14 @@ public partial class Haupt : Node3D
         AddChild(_umgebung);
         _kamera = new Camera3D { Fov = Sichtfeld, Near = Math.Max(0.3f, Abstand * 0.3f), Far = 200f, Current = true };
         AddChild(_kamera);
+        _g.Laden(OS.GetCmdlineUserArgs());
+        SonneBauen();
         OberflaecheBauen();
         Wechsel.Bereit();
         Laden();
         if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
         {
-            MesslaufStarten();
+            MesslaufStarten(OS.GetCmdlineUserArgs().Contains("--kosten"));
         }
     }
 
@@ -76,6 +78,8 @@ public partial class Haupt : Node3D
         var normal = GD.Load<TextureLayered>("res://daten/texturen_normal.png");
         var stadtShader = GD.Load<Shader>("res://daten/stadt.gdshader");
         var instanzShader = GD.Load<Shader>("res://daten/instanz.gdshader");
+        _stadtShader = stadtShader;
+        _instanzShader = instanzShader;
         var texMs = uhr.Elapsed.TotalMilliseconds - lesenMs - pruefMs;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -95,7 +99,6 @@ public partial class Haupt : Node3D
             m.SetShaderParameter("uTexAn", farbe is null ? 0f : 1f);
             m.SetShaderParameter("uMeter", d.Meter);
             m.SetShaderParameter("uDurch", 0f);
-            m.SetShaderParameter("uDunst", 0f);
             m.SetShaderParameter("uKarteAn", 0f);
             m.SetShaderParameter("uWasserAn", 1f);
             m.SetShaderParameter("uLampen", lampen);
@@ -120,6 +123,7 @@ public partial class Haupt : Node3D
             {
                 var mi = new MeshInstance3D { Mesh = mesh, MaterialOverride = stadtMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(mi);
+                _koerper.Add(mi);
                 if (n.Art == 2)
                 {
                     _gruen = mi;
@@ -141,18 +145,22 @@ public partial class Haupt : Node3D
             }
             instanzen += mm.InstanceCount;
             var mat = Material(instanzShader);
+            _instanzMaterialien.Add(mat);
             mat.SetShaderParameter("uTanneAn", s.TanneAn);
             mat.SetShaderParameter("uTanneSaat", s.TanneSaat);
             mat.SetShaderParameter("uTanneB", s.TanneB);
             mat.SetShaderParameter("uTanneH", s.TanneH);
             mat.SetShaderParameter("uTanneFuss", s.TanneFuss);
             mat.SetShaderParameter("uLaubH", s.LaubH);
-            AddChild(new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            var mmi = new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(mmi);
+            _koerper.Add(mmi);
         }
         // Figur: einfache Kapsel (1,8 m = 0,36 Einheiten), wie die Weisung erlaubt
         var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.06f, Height = 0.36f }, MaterialOverride = figurMat };
         AddChild(_figur);
+        _koerper.Add(_figur);
         _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
@@ -160,8 +168,7 @@ public partial class Haupt : Node3D
             $"Laden (ms): Datei {lesenMs:0}, Netze lesen + Pruefsummen {pruefMs:0}, Texturen + Shader {texMs:0}, Szene bauen {gesamt - lesenMs - pruefMs - texMs:0}, zusammen {gesamt:0}\n"
             + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke {dreiecke}, Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}");
         GD.Print(_ladeZeilen);
-        StufeSetzen(_stufe);
-        LichtSetzen();
+        GrafikAnwenden();
     }
 
     private static ArrayMesh? Netz(Stadtdaten.NetzDaten n)
@@ -196,40 +203,6 @@ public partial class Haupt : Node3D
         return mesh;
     }
 
-    private void StufeSetzen(int stufe)
-    {
-        _stufe = stufe;
-        // wie Grafikstufen der Engine: niedrig ohne Kleingruen, Anisotropie 1/2/8; Normal-Maps wie am Handy an
-        if (_gruen is not null)
-        {
-            _gruen.Visible = stufe > 0;
-        }
-        ProjectSettings.SetSetting("rendering/textures/default_filters/anisotropic_filtering_level", stufe switch { 0 => 0, 1 => 1, _ => 3 });
-        foreach (var m in _materialien)
-        {
-            m.SetShaderParameter("uTiefeAn", 1f);
-        }
-    }
-
-    private void LichtSetzen()
-    {
-        if (_d is null)
-        {
-            return;
-        }
-        var l = _d.LichtUm(_minute);
-        foreach (var m in _materialien)
-        {
-            m.SetShaderParameter("uHell", l[0]);
-            m.SetShaderParameter("uTag", l[0]);
-            m.SetShaderParameter("uTonR", l[1]);
-            m.SetShaderParameter("uTonG", l[2]);
-            m.SetShaderParameter("uTonB", l[3]);
-            m.SetShaderParameter("uNacht", l[4]);
-        }
-        _umgebung.Environment.BackgroundColor = new Color(l[5], l[6], l[7]);
-    }
-
     public override void _Process(double delta)
     {
         var jetzt = _uhr.Elapsed.TotalMilliseconds;
@@ -252,7 +225,7 @@ public partial class Haupt : Node3D
             m.SetShaderParameter("uAugeX", _kamera.GlobalPosition.X);
             m.SetShaderParameter("uAugeY", _kamera.GlobalPosition.Y);
             m.SetShaderParameter("uAugeZ", _kamera.GlobalPosition.Z);
-            m.SetShaderParameter("uZeit", _stufe == 0 ? 0f : (float)(_zeit % 3600.0));
+            m.SetShaderParameter("uZeit", _g.Stufe == 0 ? 0f : (float)(_zeit % 3600.0));
         }
         if (abstand > 0)
         {
@@ -276,7 +249,7 @@ public partial class Haupt : Node3D
     }
 
     private string Kopf() => string.Create(CultureInfo.InvariantCulture,
-        $"{Renderer()} | {RenderingServer.GetVideoAdapterName()} | {GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0} | Stufe {StufenNamen[_stufe]} | {(_minute >= Nacht ? "Nacht" : "Tag")}");
+        $"{Renderer()} | {RenderingServer.GetVideoAdapterName()} | {GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0} | {(_minute >= Nacht ? "Nacht" : "Tag")}\n{_g.Zeile()}");
 
     private static string Renderer() =>
         RenderingServer.GetCurrentRenderingMethod() switch { "mobile" => "Mobile (Vulkan)", "gl_compatibility" => "Compatibility (OpenGL)", var x => x }
@@ -328,13 +301,15 @@ public partial class Haupt : Node3D
             return;
         }
         _figur.Position = _ort + new Vector3(0, 0.18f, 0);
+        var ziel = _kamZiel ?? _ort;
         // wie Kamera.AugeNormal der Engine: Ziel + (sin d * w, Abstand * sin n, cos d * w), w = Abstand * cos n
         var n = Mathf.DegToRad(_neigung);
         var d = Mathf.DegToRad(_drehung);
-        var w = Abstand * Mathf.Cos(n);
-        var auge = _ort + new Vector3(Mathf.Sin(d) * w, Abstand * Mathf.Sin(n), Mathf.Cos(d) * w);
+        var w = _abstand * Mathf.Cos(n);
+        var auge = ziel + new Vector3(Mathf.Sin(d) * w, _abstand * Mathf.Sin(n), Mathf.Cos(d) * w);
         _kamera.Position = auge;
-        _kamera.LookAt(_ort, Vector3.Up);
+        _kamera.Near = Math.Max(0.3f, _abstand * 0.3f);
+        _kamera.LookAt(ziel, Vector3.Up);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -386,15 +361,17 @@ public partial class Haupt : Node3D
         var reihe = new HBoxContainer();
         kasten.AddChild(reihe);
         Knopf(reihe, "Tag/Nacht", () => { _minute = _minute >= Nacht ? Tag : Nacht; LichtSetzen(); });
-        Knopf(reihe, "Stufe", () => StufeSetzen((_stufe + 1) % 3));
+        Knopf(reihe, "Grafik", () => _menue.Visible = !_menue.Visible);
         Knopf(reihe, "Renderer wechseln", RendererWechseln);
-        Knopf(reihe, "Messlauf", MesslaufStarten);
+        Knopf(reihe, "Messlauf", () => MesslaufStarten(false));
+        Knopf(reihe, "Kosten messen", () => MesslaufStarten(true));
         Knopf(reihe, "Bericht senden", BerichtSenden);
         _status = new Label { Text = "" };
         _status.AddThemeColorOverride("font_color", Colors.Yellow);
         _status.AddThemeColorOverride("font_outline_color", Colors.Black);
         _status.AddThemeConstantOverride("outline_size", 6);
         kasten.AddChild(_status);
+        MenueBauen(ebene);
     }
 
     private static void Knopf(Container c, string text, Action wenn)
@@ -418,72 +395,166 @@ public partial class Haupt : Node3D
         GetTree().Quit();
     }
 
-    // ---------- Messlauf: 4 Blickwinkel x Tag/Nacht, je 1 s Einschwingen + 5 s Messen ----------
+    // ---------- Messlauf (GP-04): feste Kamerarunde 60 s um den Startpunkt, jedes Mal gleich ----------
+    // 1 s Einschwingen, dann 8 Abschnitte je 7,5 s: Tag (4) und Nacht (4), die Kamera dreht sich je Abschnitt um 90 Grad
+    // (zwei Abschnitte Neigung 52 wie beim Start, zwei Neigung 35 mit weiterem Blick). Die Lage haengt nur von der Zeit ab.
 
-    private static readonly (string Name, float Drehung, int Minute)[] Abschnitte =
-    [
-        ("Tag Blick 1", 0f, Tag), ("Tag Blick 2", 90f, Tag), ("Tag Blick 3", 180f, Tag), ("Tag Blick 4", 270f, Tag),
-        ("Nacht Blick 1", 0f, Nacht), ("Nacht Blick 2", 90f, Nacht), ("Nacht Blick 3", 180f, Nacht), ("Nacht Blick 4", 270f, Nacht),
-    ];
+    private const double AbschnittMs = 7500, EinschwingenMs = 1000, KostenMs = 5000;
+    private bool _kostenlauf;
+    private int _bilderSeitWechsel;
+    private Grafik? _vorKosten;
+    private readonly List<Messung.Ergebnis> _kosten = [];
 
-    private void MesslaufStarten()
+    private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) =>
+        ((i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})", i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
+
+    private void MesslaufStarten(bool kosten)
     {
-        if (_d is null)
+        if (_d is null || _messlauf)
         {
             return;
         }
-        _ergebnisse.Clear();
+        _kostenlauf = kosten;
+        if (kosten)
+        {
+            _kosten.Clear();
+            _vorKosten = _g.Kopie();
+        }
+        else
+        {
+            _ergebnisse.Clear();
+        }
         _messlauf = true;
         _abschnitt = -1;
-        _abschnittAb = 0;
-        _status.Text = "Messlauf läuft …";
+        _abschnittAb = _uhr.Elapsed.TotalMilliseconds;
+        _ort = new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
+        _kamZiel = null;
+        _abstand = Abstand;
+        _menue.Visible = false;
+        _status.Text = kosten ? "Kostenmessung läuft (je Merkmal 5 s) …" : "Messlauf läuft (60 s) …";
     }
 
     private void MesslaufSchritt(double jetzt)
     {
-        if (_abschnitt < 0 || jetzt - _abschnittAb >= 6000)
+        var anzahl = _kostenlauf ? KostenFaelle.Length : 8;
+        var dauer = _kostenlauf ? KostenMs : AbschnittMs;
+        var seit = jetzt - _abschnittAb;
+        if (_abschnitt < 0 ? seit >= EinschwingenMs : seit >= dauer)
         {
             if (_abschnitt >= 0)
             {
-                _ergebnisse.Add(_laufend.Fertig(Abschnitte[_abschnitt].Name));
+                (_kostenlauf ? _kosten : _ergebnisse).Add(_laufend.Fertig(_kostenlauf ? KostenFaelle[_abschnitt].Name : RundeAbschnitt(_abschnitt).Name));
             }
             _abschnitt++;
-            if (_abschnitt >= Abschnitte.Length)
+            _abschnittAb = jetzt;
+            seit = 0;
+            if (_abschnitt >= anzahl)
             {
-                _messlauf = false;
-                _letzterBericht = BerichtText();
-                var pfad = "user://bericht_godotprobe.md";
-                using (var f = Godot.FileAccess.Open(pfad, Godot.FileAccess.ModeFlags.Write))
-                {
-                    f.StoreString(_letzterBericht);
-                }
-                _status.Text = "Messlauf fertig. Bericht gespeichert: " + ProjectSettings.GlobalizePath(pfad);
-                _anzeige.Text = _letzterBericht;
-                GD.Print(_letzterBericht);
-                if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
-                {
-                    GetTree().Quit();
-                }
+                MesslaufEnde();
                 return;
             }
-            var a = Abschnitte[_abschnitt];
-            _drehung = a.Drehung;
-            _minute = a.Minute;
-            _ort = new Vector3(_d!.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
-            LichtSetzen();
-            _abschnittAb = jetzt;
+            if (_kostenlauf)
+            {
+                var g = KostenGrundlage(_vorKosten!);
+                KostenFaelle[_abschnitt].Setzen(g);
+                g.Bereinigen();
+                GrafikUebernehmen(g);
+                _minute = Tag;
+                _neigung = 35f;
+                _drehung = 0f;
+                LichtSetzen();
+                _status.Text = "Kosten: " + KostenFaelle[_abschnitt].Name;
+            }
+            else
+            {
+                var a = RundeAbschnitt(_abschnitt);
+                _minute = a.Minute;
+                _neigung = a.Neigung;
+                LichtSetzen();
+                _status.Text = "Messlauf: " + a.Name;
+            }
             _laufend = new Messung();
-            _status.Text = "Messlauf: " + a.Name;
+            _bilderSeitWechsel = 0;
         }
-        else if (jetzt - _abschnittAb < 1000)
+        _bilderSeitWechsel++;
+        if (!_kostenlauf)
+        {
+            var i = Math.Max(0, _abschnitt);
+            _drehung = _abschnitt < 0 ? 0f : (90f * (i % 4)) + (float)(90.0 * Math.Min(seit, AbschnittMs) / AbschnittMs);
+            if (_abschnitt < 0)
+            {
+                _minute = Tag;
+                _neigung = 52f;
+            }
+        }
+        // Einschwingen: in der ersten Sekunde und den ersten 15 Bildern eines Kostenfalls nicht messen (Godot baut beim
+        // Umschalten Shader-Pipelines, z. B. MSAA 4x: ein Bild von 5,8 s unter Software-Grafik)
+        if (_abschnitt < 0 || (_kostenlauf && (seit < 1000 || _bilderSeitWechsel < 15)))
         {
             _laufend = new Messung();
         }
     }
 
-    // ---------- Fotos fuer die Vergleichsbilder: --foto <ordner> nimmt 4 Blickwinkel x Tag/Nacht auf ----------
+    private void GrafikUebernehmen(Grafik g)
+    {
+        _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
+        _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen;
+        GrafikAnwenden();
+    }
+
+    private void MesslaufEnde()
+    {
+        _messlauf = false;
+        if (_kostenlauf && _vorKosten is not null)
+        {
+            GrafikUebernehmen(_vorKosten);
+            MenueZeigen();
+        }
+        _letzterBericht = BerichtText();
+        var pfad = "user://bericht_godotprobe.md";
+        using (var f = Godot.FileAccess.Open(pfad, Godot.FileAccess.ModeFlags.Write))
+        {
+            f.StoreString(_letzterBericht);
+        }
+        _status.Text = (_kostenlauf ? "Kostenmessung" : "Messlauf") + " fertig. Bericht gespeichert: " + ProjectSettings.GlobalizePath(pfad) + " - jetzt \"Bericht senden\".";
+        _anzeige.Text = _letzterBericht;
+        GD.Print(_letzterBericht);
+        if (OS.GetCmdlineUserArgs().Contains("--messlauf"))
+        {
+            GetTree().Quit();
+        }
+    }
+
+    // ---------- Fotos fuer die Vergleichsbilder: --foto <ordner> [--nur <nr>] ----------
+    // 8 Ansichten wie GP-02 (4 Blickwinkel x Tag/Nacht, Abstand 8, Neigung 52) plus 3 Nahaufnahmen (GP-06):
+    // Fassade links vom Start (Tag), Gehweg (Tag), naechste Laterne (Nacht). Ziel-Orte stehen im Protokoll (fuer das Spiel-Foto).
 
     private int _fotoNr = -1, _fotoWarten;
+
+    private (string Name, int Minute, float Drehung, float Abstand, float Neigung, Vector3? Ziel)[] FotoListe()
+    {
+        var s = new Vector3(_d!.StartX, 0, _d.StartZ);
+        var lampe = _d.Lampen.OrderBy(l => new Vector2(l.X - s.X, l.Z - s.Z).LengthSquared()).Select(l => new Vector3(l.X, l.Y, l.Z)).FirstOrDefault(s);
+        Vector3 Boden(float x, float z) => new(x, _d.BodenAn(x, z), z);
+        float Wert(string name, int k, float vorgabe)
+        {
+            var e = System.Environment.GetEnvironmentVariable(name);
+            return e is null ? vorgabe : float.Parse(e.Split(',')[k], CultureInfo.InvariantCulture);
+        }
+        return
+        [
+            ("1_tag_blick1", Tag, 0f, Abstand, NeigungStart, null), ("2_tag_blick2", Tag, 90f, Abstand, NeigungStart, null),
+            ("3_tag_blick3", Tag, 180f, Abstand, NeigungStart, null), ("4_tag_blick4", Tag, 270f, Abstand, NeigungStart, null),
+            ("5_nacht_blick1", Nacht, 0f, Abstand, NeigungStart, null), ("6_nacht_blick2", Nacht, 90f, Abstand, NeigungStart, null),
+            ("7_nacht_blick3", Nacht, 180f, Abstand, NeigungStart, null), ("8_nacht_blick4", Nacht, 270f, Abstand, NeigungStart, null),
+            // GP_NAH_FASSADE / GP_NAH_GEHWEG = "dx,dz,abstand,neigung,drehung" (nur zum Einrichten der Nahaufnahmen)
+            ("9_nah_fassade_tag", Tag, Wert("GP_NAH_FASSADE", 4, 0f), Wert("GP_NAH_FASSADE", 2, 3.5f), Wert("GP_NAH_FASSADE", 3, 35f),
+                Boden(s.X + Wert("GP_NAH_FASSADE", 0, -1.6f), s.Z + Wert("GP_NAH_FASSADE", 1, 1.2f))),
+            ("10_nah_gehweg_tag", Tag, Wert("GP_NAH_GEHWEG", 4, 0f), Wert("GP_NAH_GEHWEG", 2, 3f), Wert("GP_NAH_GEHWEG", 3, 52f),
+                Boden(s.X + Wert("GP_NAH_GEHWEG", 0, 1.2f), s.Z + Wert("GP_NAH_GEHWEG", 1, 0f))),
+            ("11_nah_laterne_nacht", Nacht, 0f, 3.5f, 35f, Boden(lampe.X, lampe.Z)),
+        ];
+    }
 
     private void FotoSchritt()
     {
@@ -493,34 +564,47 @@ public partial class Haupt : Node3D
         {
             return;
         }
+        var liste = FotoListe();
         if (_fotoNr < 0)
         {
             _fotoNr = 0;
             _fotoWarten = 0;
+            var j = Array.IndexOf(args, "--nur");
+            if (j >= 0 && j + 1 < args.Length)
+            {
+                _fotoNr = int.Parse(args[j + 1], CultureInfo.InvariantCulture) - 1;
+            }
         }
-        if (_fotoNr >= Abschnitte.Length)
+        if (_fotoNr >= liste.Length)
         {
             return;
         }
-        var a = Abschnitte[_fotoNr];
+        var a = liste[_fotoNr];
         if (_fotoWarten == 0)
         {
             _drehung = a.Drehung;
             _minute = a.Minute;
+            _abstand = a.Abstand;
+            _neigung = a.Neigung;
+            _kamZiel = a.Ziel;
             LichtSetzen();
+            if (a.Ziel is { } z)
+            {
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"Fotoziel {a.Name} {z.X:R} {z.Z:R} Abstand {a.Abstand} Neigung {a.Neigung} Drehung {a.Drehung}"));
+            }
         }
-        // nach dem Setzen einige Bilder warten (Shader, Texturen da), dann aufnehmen
-        if (++_fotoWarten < 30)
+        // nach dem Setzen einige Bilder warten (Shader, Texturen, Schatten da), dann aufnehmen
+        if (++_fotoWarten < 40)
         {
             return;
         }
         var bild = GetViewport().GetTexture().GetImage();
-        var name = string.Create(CultureInfo.InvariantCulture, $"{args[i + 1]}/{_fotoNr + 1}_{(a.Minute >= Nacht ? "nacht" : "tag")}_blick{(_fotoNr % 4) + 1}.png");
+        var name = $"{args[i + 1]}/{a.Name}.png";
         bild.SavePng(name);
         GD.Print("Foto " + name);
         _fotoNr++;
         _fotoWarten = 0;
-        if (_fotoNr >= Abschnitte.Length)
+        if (_fotoNr >= liste.Length || args.Contains("--nur"))
         {
             GetTree().Quit();
         }
@@ -529,26 +613,36 @@ public partial class Haupt : Node3D
     private string BerichtText()
     {
         var s = new StringBuilder();
-        s.Append("Godot-Probe Stadt 1 (Stufe 0, Weisung GP-01) - Bericht\n");
+        s.Append("Godot-Probe Stadt 1 (Weisungen GP-01..07) - Bericht\n");
         s.Append("Zeit: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append('\n');
         s.Append("Godot: ").Append(Engine.GetVersionInfo()["string"]).Append(", .NET ").Append(System.Environment.Version).Append('\n');
         s.Append("Geraet: ").Append(OS.GetModelName()).Append(", ").Append(OS.GetName()).Append(' ').Append(OS.GetVersion()).Append('\n');
         s.Append("Grafikchip: ").Append(RenderingServer.GetVideoAdapterName()).Append(" (").Append(RenderingServer.GetVideoAdapterVendor()).Append("), API ").Append(RenderingServer.GetVideoAdapterApiVersion()).Append('\n');
         s.Append("Renderer: ").Append(Renderer()).Append('\n');
         var g = GetViewport().GetVisibleRect().Size;
-        s.Append(string.Create(CultureInfo.InvariantCulture, $"Aufloesung: {g.X:0}x{g.Y:0} (volle Aufloesung, Skalierung 1,0), Bildschirm {DisplayServer.ScreenGetSize()}, Bildwiederholrate {DisplayServer.ScreenGetRefreshRate():0.#} Hz\n"));
-        s.Append("Grafikstufe: ").Append(StufenNamen[_stufe]).Append(", VSync ").Append(DisplayServer.WindowGetVsyncMode()).Append('\n');
+        s.Append(string.Create(CultureInfo.InvariantCulture, $"Bildflaeche: {g.X:0}x{g.Y:0}, 3D gezeichnet in {g.X * _g.Aufloesung / 100f:0}x{g.Y * _g.Aufloesung / 100f:0} ({_g.Aufloesung} %), Bildschirm {DisplayServer.ScreenGetSize()}, Bildwiederholrate {DisplayServer.ScreenGetRefreshRate():0.#} Hz, VSync {DisplayServer.WindowGetVsyncMode()}\n"));
+        s.Append("Einstellungen: ").Append(_g.Zeile()).Append('\n');
+        s.Append(Grafik.KoennenText()).Append('\n');
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Start bis erstes Stadtbild: {_ersteBildMs:0} ms (ab Start der Engine)\n"));
         s.Append(_ladeZeilen).Append('\n');
-        s.Append("Kamera: Abstand 8, Neigung 52 Grad, Sichtfeld 40 Grad, Startpunkt der Figur; je Abschnitt 1 s Einschwingen, 5 s Messen\n");
-        foreach (var e in _ergebnisse)
-        {
-            s.Append(Messung.Zeile(e)).Append('\n');
-        }
         if (_ergebnisse.Count > 0)
         {
+            s.Append("Messlauf: feste Kamerarunde 60 s um den Startpunkt (Abstand 8, Sichtfeld 40 Grad), 1 s Einschwingen, 8 Abschnitte je 7,5 s, Kamera dreht 90 Grad je Abschnitt\n");
+            foreach (var e in _ergebnisse)
+            {
+                s.Append(Messung.Zeile(e)).Append('\n');
+            }
+            var alle = _ergebnisse;
             s.Append(string.Create(CultureInfo.InvariantCulture,
-                $"Zusammen: schlechteste Bilder/s {_ergebnisse.Min(e => e.BilderJeS):0.0}, hoechste GPU-Mitte {_ergebnisse.Max(e => e.GpuMitte):0.00} ms, Halbtakt-Bilder {_ergebnisse.Sum(e => e.Halbtakt)}\n"));
+                $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}\n"));
+        }
+        if (_kosten.Count > 0)
+        {
+            s.Append("Kosten je Merkmal (V3, fester Blick Tag, Neigung 35, je 1 s Einschwingen + 4 s Messen; Differenz zur Grundlage):\n");
+            foreach (var e in _kosten)
+            {
+                s.Append(KostenZeile(e, _kosten[0])).Append('\n');
+            }
         }
         return s.ToString();
     }
