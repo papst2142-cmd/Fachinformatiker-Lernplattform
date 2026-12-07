@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.53.0
+Das Spiel wählt Vulkan jetzt schon beim ersten Betreten, und die Prüfung, ob ein Gerät Vulkan kann, misst genauer.
+
+- Bisher prüfte das Programm erst 20 Sekunden nach dem Start, ob das Gerät sicher über Vulkan zeichnen kann, und nie, solange das Spiel offen war. Wer gleich ins Spiel ging, zeichnete darum immer mit OpenGL. Jetzt prüft das Programm sofort beim Start. Geht man ins Spiel, bevor die Prüfung fertig ist, wartet das Spiel kurz auf ihr Ergebnis (höchstens 15 Sekunden) und zeichnet dann gleich auf dem richtigen Weg.
+- Die Prüfung liest ihr Probebild jetzt erst zurück, wenn die Grafikkarte sicher fertig gezeichnet hat. Auf manchen Tablets (zum Beispiel mit Mali-Grafik) kam bisher ein schwarzes Bild zurück, und Vulkan wurde dort fälschlich abgelehnt. Der Problembericht nennt dazu, ob überhaupt ein Bild zurückkam und welche Art Speicher die Prüfung nutzte.
+- In den Optionen nennt der Satz zum Blickfeld der Ich-Sicht die richtige Vorgabe (75 Grad).
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.52.0
 Das Spiel kann jetzt über Vulkan zeichnen und läuft auf Tablets wieder flüssig: die Grafikkarte hat deutlich weniger Arbeit mit den Oberflächen.
 

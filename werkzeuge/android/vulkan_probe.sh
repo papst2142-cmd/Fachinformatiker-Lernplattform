@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Welle Grafik G4a (A 1.49.0, Weisungen P12-580/588/589): Vulkan-Probe im Emulator, nur Messung. Laeuft nach der Konfig-Probe
-# im selben Emulator (emulator_proben.sh) mit der dort installierten Probe-APK. Die App misst 20 s nach dem Start einmal je
+# im selben Emulator (emulator_proben.sh) mit der dort installierten Probe-APK. Die App misst (seit A 1.53.0 sofort, vorher
+# 20 s) nach dem Start einmal je
 # Version (VulkanMessung.ImHintergrund) und schreibt jede Ergebniszeile mit "VULKANPROBE:" ins Systemprotokoll; lag schon ein
 # Ergebnis vor, schreibt sie es beim Start erneut. Diese Probe startet die App, wartet hoechstens 90 s auf die Zeile
 # "VULKANPROBE: Vulkan-Probe:" und haengt alle Zeilen an die Ergebnisdatei an. Nie rot (ob der Emulator Vulkan hat, ist ein

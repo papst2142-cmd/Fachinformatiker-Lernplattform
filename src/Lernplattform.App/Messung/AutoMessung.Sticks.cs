@@ -81,29 +81,40 @@ public static partial class AutoMessung
                 Punkte();
 
                 // a kurzer Tipp unten (auf ein fernes Haus, das unten im Bild steht): kein Stick, die Figur geht wie beim Antippen
-                var tippPunkt = (Point?)null;
-                var (vx, vz) = Steuerung.Richtung(1, 0, k.Drehung);
-                foreach (var ort in sz.Orte.OrderByDescending(o => MathF.Abs(o.StehX - spiel.FigurX) + MathF.Abs(o.StehZ - spiel.FigurZ)))
+                Point? HausUnten()
                 {
-                    foreach (var d in new[] { 1.5, 2.5, 3.5, 4.5 })
+                    var (vx, vz) = Steuerung.Richtung(1, 0, k.Drehung);
+                    foreach (var ort in sz.Orte.OrderByDescending(o => MathF.Abs(o.StehX - spiel.FigurX) + MathF.Abs(o.StehZ - spiel.FigurZ)))
                     {
-                        k.Setzen((float)(ort.StehX + (vx * d)), (float)(ort.StehZ + (vz * d)));
-                        if (k.Bildpunkt(new Vector3(ort.StehX, StadtSzene.Hoehe.Gehweg, ort.StehZ), (float)b.Breite, (float)b.Hoehe) is { } bp
-                            && Sticks.SeiteFuer(bp.X, bp.Y, b) is not null)
+                        // Sammelliste 480 (Weisung B-02): Handy quer ist der freie Bereich unten nur ein schmales Band; mit den
+                        // Abstaenden 1,5/2,5/3,5/4,5 sprang die Suche darueber, fand kein Haus und tippte auf den Boden unter der
+                        // Kamera des zuletzt versuchten Orts (Zufall, ob dort begehbar). Jetzt in Schritten von 0,25 bis 12
+                        for (var d = 1.0; d <= 12.0; d += 0.25)
                         {
-                            tippPunkt = new Point(bp.X, bp.Y);
-                            break;
+                            k.Setzen((float)(ort.StehX + (vx * d)), (float)(ort.StehZ + (vz * d)));
+                            if (k.Bildpunkt(new Vector3(ort.StehX, StadtSzene.Hoehe.Gehweg, ort.StehZ), (float)b.Breite, (float)b.Hoehe) is { } bp
+                                && Sticks.SeiteFuer(bp.X, bp.Y, b) is not null)
+                            {
+                                return new Point(bp.X, bp.Y);
+                            }
                         }
                     }
-                    if (tippPunkt is not null)
-                    {
-                        break;
-                    }
+                    return null;
                 }
+                var tippPunkt = HausUnten();
                 await fl.NaechstesBildAsync();
+                // Sammelliste 480: im fehlgeschlagenen Lauf lag der Tipp bei y 217 statt 294, der freie Bereich (Tafel) war nach dem
+                // Suchen noch nicht fertig. Aendert er sich bis zum Tipp, Punkte und Suche neu (hoechstens 10 Bilder)
+                for (var neu = 0; neu < 10 && fl.StickBereich != b; neu++)
+                {
+                    Punkte();
+                    tippPunkt = HausUnten();
+                    await fl.NaechstesBildAsync();
+                }
                 var zeilen = spiel.Ablauf.Stand.Verlauf.Count;
                 var id = ++finger;
                 var tp = tippPunkt ?? links;
+                var tippBei = tp; // Sammelliste 480: der Bericht nennt den echten Tipp-Punkt (tp kann die Gegenprobe neu setzen)
                 fl.FingerAuf(id, tp);
                 fl.FingerBewegt(id, tp + new Point(Sticks.AnfangAb / 2, 0));
                 var stickBeimTipp = fl.StickZustand.Aktiv;
@@ -130,9 +141,10 @@ public static partial class AutoMessung
                 var gezogenGeht = spiel.Geht || spiel.Ablauf.Stand.Verlauf.Count != zeilen;
                 spiel.FreiHalt();
                 await fl.NaechstesBildAsync();
-                pruefe("Tipp unten bleibt Antippen " + groesse, !stickBeimTipp && tippGeht && stickGezogen && !gezogenGeht
+                // Sammelliste 480: jede Groesse muss ein Haus unten im Bild finden (strenger als bisher: der Boden-Ersatz zaehlt rot)
+                pruefe("Tipp unten bleibt Antippen " + groesse, tippPunkt is not null && !stickBeimTipp && tippGeht && stickGezogen && !gezogenGeht
                     && seite.StickRing(Sticks.Seite.Links) is null && seite.StickRing(Sticks.Seite.Rechts) is null,
-                    string.Create(inv, $"Tipp bei {tp.X:F0},{tp.Y:F0} ({(tippPunkt is null ? "Boden" : "Haus")}): Stick {stickBeimTipp}, Figur geht {tippGeht}; gezogen (Gegenprobe): Stick {stickGezogen}, Figur geht {gezogenGeht}; danach Ring links {seite.StickRing(Sticks.Seite.Links) is not null}, rechts {seite.StickRing(Sticks.Seite.Rechts) is not null}"));
+                    string.Create(inv, $"Tipp bei {tippBei.X:F0},{tippBei.Y:F0} ({(tippPunkt is null ? "Boden" : "Haus")}): Stick {stickBeimTipp}, Figur geht {tippGeht}; gezogen (Gegenprobe): Stick {stickGezogen}, Figur geht {gezogenGeht}; danach Ring links {seite.StickRing(Sticks.Seite.Links) is not null}, rechts {seite.StickRing(Sticks.Seite.Rechts) is not null}"));
 
                 // b ziehen: Stick erscheint, die Figur geht nie auf eine Sperre; loslassen: Stick weg, genau ein Halt (frisches Spiel,
                 // die Figur steht wieder am Start und nicht am Haus des Tipps). Die Punkte erst nach dem frischen Spiel: die Tafel ist

@@ -367,7 +367,7 @@ public abstract class GlFlaeche : Control
         base.OnAttachedToVisualTree(e);
         if (Weg == Ausgabe.Kopie)
         {
-            KopieAnlegen();
+            KopieNachProbeAnlegen();
             return;
         }
         _compositor = ElementComposition.GetElementVisual(this)?.Compositor;
@@ -388,6 +388,29 @@ public abstract class GlFlaeche : Control
             RequestNextFrameRendering();
         }
         base.OnPropertyChanged(change);
+    }
+
+    /// <summary>
+    /// A 1.53.0 (Weisung P12-694): der alte Weg (Windows mit ANGLE, Mac) waehlt den Zeichenweg beim Anlegen; laeuft noch die erste
+    /// Vulkan-Probe dieser Version, erst nach ihrem Ergebnis anlegen (hoechstens <see cref="VulkanMessung.WarteGrenze"/>).
+    /// </summary>
+    private async void KopieNachProbeAnlegen()
+    {
+        try
+        {
+            if (VulkanErlaubt)
+            {
+                await VulkanMessung.ErgebnisAbwartenAsync();
+            }
+            if (Weg == Ausgabe.Kopie && this.IsAttachedToVisualTree())
+            {
+                KopieAnlegen();
+            }
+        }
+        catch (Exception ex)
+        {
+            Messwerte.Notiere("3D-Ausgabe: alter Weg nicht angelegt (" + ex.Message + ")");
+        }
     }
 
     private void KopieAnlegen()
@@ -478,6 +501,16 @@ public abstract class GlFlaeche : Control
         {
             AufKopieWechseln("kein Compositor");
             return false;
+        }
+        // A 1.53.0 (Weisung P12-694): vor der Wahl des Zeichenwegs auf die erste Vulkan-Probe dieser Version warten (hoechstens
+        // VulkanMessung.WarteGrenze), damit schon das erste Betreten nach Installation oder Update richtig waehlt
+        if (VulkanErlaubt)
+        {
+            await VulkanMessung.ErgebnisAbwartenAsync();
+            if (Weg != Ausgabe.Ring || !this.IsAttachedToVisualTree())
+            {
+                return false;
+            }
         }
         var teilen = await _compositor.TryGetRenderInterfaceFeature(typeof(IOpenGlTextureSharingRenderInterfaceContextFeature))
             as IOpenGlTextureSharingRenderInterfaceContextFeature;

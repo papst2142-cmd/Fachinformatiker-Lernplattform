@@ -10,8 +10,9 @@ namespace Lernplattform.Spiel;
 /// Welle Grafik G4a (A 1.49.0, Weisungen P12-580/588/589: Vulkan-Probe, nur Messung, im Auslieferzustand nichts Sichtbares):
 /// wann und wo die <see cref="VulkanProbe"/> laeuft.
 /// <list type="bullet">
-/// <item>Im Programm einmal je Version und Geraet, fruehestens 20 s nach dem Start im Hintergrund, nie bei offenem Spiel (A 1.51.0,
-/// Weisung P12-628: <see cref="SpielBetreten"/>, <see cref="SpielVerlassen"/>); am Mac auch (Nico 04.12.2026), ein Treiberabsturz endet dort ohne Systemmeldung (<see cref="AbsturzFang"/>). Am PC in einem eigenen Prozess ohne
+/// <item>Im Programm einmal je Version und Geraet, seit A 1.53.0 sofort nach dem Start im Hintergrund (Weisung P12-694, vorher
+/// 20 s); die 3D-Flaeche wartet vor der Wahl des Zeichenwegs auf die erste Probe (<see cref="ErgebnisAbwartenAsync"/>). Sonst nie bei
+/// offenem Spiel (A 1.51.0, Weisung P12-628: <see cref="SpielBetreten"/>, <see cref="SpielVerlassen"/>); am Mac auch (Nico 04.12.2026), ein Treiberabsturz endet dort ohne Systemmeldung (<see cref="AbsturzFang"/>). Am PC in einem eigenen Prozess ohne
 /// Fenster (dasselbe Programm mit dem Schalter <see cref="Schalter"/>), damit ein Treiberfehler nie das Programm beendet; am
 /// Handy im Programm, mit Merker davor: stuerzte die Probe ab, laeuft sie fuer diese Version nie wieder und der Bericht nennt
 /// das (auch das ist ein Ergebnis fuer G4b).</item>
@@ -28,8 +29,11 @@ public static class VulkanMessung
     /// <summary>Datei im Datenordner.</summary>
     public const string DateiName = "vulkan_probe.txt";
 
-    /// <summary>So lange nach dem Start wartet die Probe im Programm.</summary>
-    public static readonly TimeSpan Verzoegerung = TimeSpan.FromSeconds(20);
+    /// <summary>So lange nach dem Start wartet die Probe im Programm (A 1.53.0, Weisung P12-694: sofort; Regeln in <see cref="ProbeWarten"/>).</summary>
+    public static readonly TimeSpan Verzoegerung = ProbeWarten.Verzoegerung;
+
+    /// <summary>A 1.53.0 (Weisung P12-694): so lange wartet die 3D-Flaeche hoechstens auf die erste Probe dieser Version.</summary>
+    public static readonly TimeSpan WarteGrenze = ProbeWarten.Grenze;
 
     /// <summary>Hoechstens so lange darf der Kind-Prozess laufen.</summary>
     public static readonly TimeSpan KindGrenze = TimeSpan.FromSeconds(60);
@@ -158,6 +162,34 @@ public static class VulkanMessung
 
     private static int _spielOffen;
     private static long _ruhigAb;
+
+    // A 1.53.0 (Weisung P12-694): die erste Probe dieser Version laeuft; die 3D-Flaeche wartet auf sie, solange nicht aufgegeben
+    private static readonly ProbeWarten Erste = new();
+
+    /// <summary>Wartet gerade ein Betreten auf die erste Probe (dann bricht das Betreten sie nicht ab)?</summary>
+    private static bool SpielWartet => Erste.SpielWartet;
+
+    /// <summary>
+    /// A 1.53.0 (Weisung P12-694): vor der Wahl des Zeichenwegs (3D-Flaeche legt an). Laeuft die erste Probe dieser Version noch,
+    /// wartet dies hoechstens <see cref="WarteGrenze"/> auf ihr Ergebnis (die Oberflaeche bleibt bedienbar). Kommt es nicht
+    /// rechtzeitig, bricht das wie bisher die Probe ab (<see cref="SpielBetreten"/>), dieses Betreten zeichnet mit OpenGL.
+    /// Gibt true, wenn das Ergebnis da ist (oder keine Probe laeuft).
+    /// </summary>
+    public static async Task<bool> ErgebnisAbwartenAsync()
+    {
+        if (!SpielWartet)
+        {
+            return true;
+        }
+        var (fertig, ms) = await Erste.AbwartenAsync(WarteGrenze).ConfigureAwait(true);
+        Messung.Messwerte.Notiere("Vulkan-Probe: Spiel wartete " + ms.ToString(CultureInfo.InvariantCulture)
+            + " ms auf das Ergebnis" + (fertig ? "" : " (Grenze, ohne Ergebnis weiter mit OpenGL)"));
+        if (!fertig && Volatile.Read(ref _spielOffen) == 1)
+        {
+            Abbrechen();
+        }
+        return fertig;
+    }
     private static readonly object KindSperre = new();
     private static Process? _kind;
     private static bool _abgebrochen;
@@ -171,6 +203,16 @@ public static class VulkanMessung
     public static void SpielBetreten()
     {
         Interlocked.Exchange(ref _spielOffen, 1);
+        // A 1.53.0 (Weisung P12-694): die erste Probe dieser Version laeuft weiter, das Betreten wartet auf sie
+        if (Erste.BetretenBrichtAb)
+        {
+            Abbrechen();
+        }
+    }
+
+    /// <summary>Laufenden eigenen Prozess der Probe beenden (ohne Ergebnis, neuer Versuch nach dem Verlassen).</summary>
+    private static void Abbrechen()
+    {
         lock (KindSperre)
         {
             if (_kind is { } k)
@@ -222,7 +264,7 @@ public static class VulkanMessung
             Process? p;
             lock (KindSperre)
             {
-                if (Volatile.Read(ref _spielOffen) == 1)
+                if (Volatile.Read(ref _spielOffen) == 1 && !SpielWartet)
                 {
                     return null;
                 }
@@ -336,14 +378,30 @@ public static class VulkanMessung
                 : ["Vulkan-Probe: nein (beim letzten Start dieser Version nicht fertig geworden, vermutlich Absturz; nicht wiederholt)"]);
             return;
         }
+        Erste.Beginnen();
         var faden = new Thread(() =>
         {
-            Thread.Sleep(Verzoegerung);
+            try
+            {
+                Thread.Sleep(Verzoegerung);
+                Lauf();
+            }
+            finally
+            {
+                Erste.Fertig();
+            }
+        })
+        { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "Vulkan-Probe" };
+        faden.Start();
+
+        void Lauf()
+        {
             string? text = null;
-            // Welle A 1.51.0 (P12-628): nur ausserhalb des Spiels; bricht das Betreten einen Versuch ab, folgt ein neuer (hoechstens 5)
+            // Welle A 1.51.0 (P12-628): nur ausserhalb des Spiels; bricht das Betreten einen Versuch ab, folgt ein neuer (hoechstens 5).
+            // A 1.53.0 (P12-694): wartet ein Betreten auf die erste Probe, laeuft sie auch bei offenem Spiel
             for (var versuch = 0; versuch < 5 && text is null; versuch++)
             {
-                while (!Darf(Stopwatch.GetTimestamp()))
+                while (!SpielWartet && !Darf(Stopwatch.GetTimestamp()))
                 {
                     Thread.Sleep(1000);
                 }
@@ -359,9 +417,7 @@ public static class VulkanMessung
             }
             Setzen(text.TrimEnd('\n').Split('\n'));
             Schreiben(datei, kopf + "\n" + Fertig + "\n" + text);
-        })
-        { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "Vulkan-Probe" };
-        faden.Start();
+        }
     }
 
     /// <summary>Weitere Ausgabe jeder Ergebniszeile (Android: Systemprotokoll, setzt Lernplattform.Android); sonst null.</summary>

@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Phase 6 W1 (Weisung P6-2 Punkt 2): Regeln fuer Entwuerfe und Releases vor jedem Hochladen in release.yml.
 # Laeuft nur in den Jobs mit contents: write, weil GitHub Entwuerfe nur mit Schreibrecht auflistet.
-# Aufruf: pruefe_entwuerfe.sh <entwurf|veroeffentlichen> <tag> <commit> (Tag vS...: Entwuerfe nur des Stadtbau-Werkzeugs, vP...: nur der Inhaltspakete)
+# Aufruf: pruefe_entwuerfe.sh <entwurf|nach-hochladen|veroeffentlichen> <tag> <commit> (Tag vS...: Entwuerfe nur des Stadtbau-Werkzeugs, vP...: nur der Inhaltspakete)
 # Schreibt die id des Entwurfs (oder leer) nach entwurf_id.txt. Loescht und aendert nichts.
+# Sammelliste 486/483 (Weisung B-02): "nach-hochladen" prueft nach dem Hochladen wie "entwurf" und verlangt zusaetzlich den
+# Entwurf mit diesem Tag und Commit. Ein frisch angelegter Entwurf steht bei GitHub nicht sofort in der Liste (Paket-Release
+# Lauf 23: entwurf_id leer, danach 404): bis zu 6 Abfragen mit 10 s Pause, dann FEHLER.
 set -euo pipefail
 ART="$1"; TAG="$2"; SHA="$3"
+VERSUCHE=1
+if [ "$ART" = "nach-hochladen" ]; then VERSUCHE=${PRUEFE_ENTWUERFE_VERSUCHE:-6}; fi
+for versuch in $(seq 1 "$VERSUCHE"); do
 gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --slurp > releases_seiten.json
-python -I - "$ART" "$TAG" "$SHA" <<'PY'
+rc=0
+python -I - "$ART" "$TAG" "$SHA" <<'PY' || rc=$?
 import json, sys
 art, tag, sha = sys.argv[1:4]
 alle = [r for seite in json.load(open("releases_seiten.json", encoding="utf-8")) for r in seite]
@@ -28,7 +35,10 @@ if len(entwuerfe) > 1:
     stopp("mehr als ein Entwurf (hoechstens einer; Loeschen macht nur Nico)")
 if entwuerfe and entwuerfe[0]["tag_name"] != tag:
     stopp("es gibt schon einen Entwurf mit anderem Tag (%s)" % entwuerfe[0]["tag_name"])
-if art == "veroeffentlichen":
+if art == "nach-hochladen" and not entwuerfe:
+    print("NOCH NICHT: kein Entwurf %s in der Liste" % tag)
+    sys.exit(3)
+if art in ("veroeffentlichen", "nach-hochladen"):
     if not entwuerfe:
         stopp("kein Entwurf %s zum Veroeffentlichen" % tag)
     if entwuerfe[0]["target_commitish"] != sha:
@@ -36,3 +46,8 @@ if art == "veroeffentlichen":
 open("entwurf_id.txt", "w").write(str(entwuerfe[0]["id"]) if entwuerfe else "")
 print("Entwuerfe ok: %s" % ("Entwurf %s ersetzen" % tag if entwuerfe else "neuer Entwurf"))
 PY
+if [ "$rc" -ne 3 ]; then exit "$rc"; fi
+if [ "$versuch" -lt "$VERSUCHE" ]; then sleep "${PRUEFE_ENTWUERFE_WARTEN:-10}"; fi
+done
+echo "FEHLER: Entwurf $TAG nach $VERSUCHE Abfragen nicht in der Liste"
+exit 1

@@ -214,15 +214,19 @@ def gh(pfad):
                           errors="replace").stdout
 
 
-def protokoll(repo, job_id, hinweise):
-    """Protokoll eines Jobs. Erst gh api; scheitert das (Lauf 759: beide roten Jobs "nicht lesbar"), direkt ueber die API
-    mit dem Token und der Weiterleitung zum Speicher OHNE Anmeldung (dorthin gehoert kein Token). None = nicht lesbar,
-    der Grund steht in hinweise."""
-    pfad = "repos/%s/actions/jobs/%s/logs" % (repo, job_id)
+def _lesen_gh(repo, job_id, hinweise):
+    """Erster Weg: gh api. None = nicht gelesen (Grund in hinweise)."""
     try:
-        return gh(pfad)
+        return gh("repos/%s/actions/jobs/%s/logs" % (repo, job_id))
     except subprocess.CalledProcessError as e:
         hinweise.append("HINWEIS Protokoll %s: gh api Rueckgabe %d %s" % (job_id, e.returncode, (e.stderr or "").strip()[:200]))
+        return None
+
+
+def _lesen_direkt(repo, job_id, hinweise):
+    """Zweiter Weg: direkt ueber die API mit dem Token und der Weiterleitung zum Speicher OHNE Anmeldung (dorthin gehoert
+    kein Token). None = nicht gelesen (Grund in hinweise)."""
+    import http.client
     import urllib.error
     import urllib.request
 
@@ -233,15 +237,48 @@ def protokoll(repo, job_id, hinweise):
                 neu.remove_header("Authorization")
             return neu
 
-    anfrage = urllib.request.Request("https://api.github.com/" + pfad, headers={
+    anfrage = urllib.request.Request("https://api.github.com/repos/%s/actions/jobs/%s/logs" % (repo, job_id), headers={
         "Accept": "application/vnd.github+json", "User-Agent": "urteil-github",
         "Authorization": "Bearer " + os.environ.get("GH_TOKEN", "")})
     try:
         with urllib.request.build_opener(OhneAnmeldung).open(anfrage, timeout=60) as antwort:
             return antwort.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, OSError) as e:
-        hinweise.append("HINWEIS Protokoll %s: direkt %s" % (job_id, e))
+    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as e:
+        hinweise.append("HINWEIS Protokoll %s: direkt %s: %s" % (job_id, type(e).__name__, e))
         return None
+
+
+# Sammelliste 486 (Weisungen B-01/B-02): der Job "urteil (GitHub oder echt)" startet gleich nach dem letzten Job (needs, oft
+# release-entwurf). Dessen Protokoll ist bei GitHub dann manchmal noch nicht abrufbar; beide Wege scheiterten (Laeufe 1353,
+# 1354), "nicht lesbar" zaehlt als echt rot. Darum beide Wege bis zu VERSUCHE Mal mit WARTEN Sekunden dazwischen. Bleibt es
+# unlesbar, bleibt es echt rot (nie ein falsches Gruen).
+PROTOKOLL_VERSUCHE = 4
+PROTOKOLL_WARTEN = 20
+# hoechstens so viele Sekunden Warten im ganzen Urteil (der Job hat 10 Minuten Zeitgrenze, viele rote Jobs duerfen sie nie
+# reissen); danach je Job nur noch ein Versuch
+PROTOKOLL_WARTEN_GESAMT = 180
+_gewartet = [0]
+
+
+def protokoll(repo, job_id, hinweise, wege=None, warten=None):
+    """Protokoll eines Jobs (Lauf 759: erst gh api, dann direkt; Sammelliste 486: mehrere Versuche). None = nicht lesbar,
+    die Gruende stehen in hinweise. wege/warten nur fuer den Selbsttest."""
+    import time
+    wege = wege or (_lesen_gh, _lesen_direkt)
+    warten = warten or time.sleep
+    for versuch in range(1, PROTOKOLL_VERSUCHE + 1):
+        for weg in wege:
+            text = weg(repo, job_id, hinweise)
+            if text is not None:
+                if versuch > 1:
+                    hinweise.append("HINWEIS Protokoll %s: gelesen im %d. Versuch" % (job_id, versuch))
+                return text
+        if versuch < PROTOKOLL_VERSUCHE and _gewartet[0] + PROTOKOLL_WARTEN <= PROTOKOLL_WARTEN_GESAMT:
+            warten(PROTOKOLL_WARTEN)
+            _gewartet[0] += PROTOKOLL_WARTEN
+        else:
+            break
+    return None
 
 
 def aus_github(soll_liste):
@@ -416,8 +453,41 @@ FAELLE = [
 ]
 
 
-def selbsttest():
+def _selbsttest_protokoll():
+    """Sammelliste 486: ein Protokoll, das erst im 3. Versuch abrufbar ist, wird gelesen und der Folgefehler zaehlt als
+    GitHub. Gegenprobe: nur ein Versuch (wie bis A 1.52.0) = nicht lesbar = echt rot; nie lesbar = echt rot."""
     rot = 0
+    jobs = [_job(50, "pakete (osx-arm64)", [], "cancelled"),
+            _job(51, RELEASE, [OK, ("Release zusammenstellen und pruefen (T2, Lizenzliste)", "failure", T3, T3)])]
+    erwartet = ["pakete (osx-arm64)", RELEASE]
+
+    def faelle(ab_versuch, versuche):
+        zaehler = {"n": 0}
+
+        def weg(repo, job_id, hinweise):
+            zaehler["n"] += 1
+            return _log(*FOLGE_LOG) if zaehler["n"] >= ab_versuch else None
+        global PROTOKOLL_VERSUCHE
+        alt, PROTOKOLL_VERSUCHE = PROTOKOLL_VERSUCHE, versuche
+        try:
+            hinweise, _gewartet[0] = [], 0
+            log = protokoll("o/r", 51, hinweise, wege=(weg, lambda r, j, h: None), warten=lambda s: None)
+        finally:
+            PROTOKOLL_VERSUCHE, _gewartet[0] = alt, 0
+        return urteilen(jobs, {51: log}, erwartet)[0]
+    for name, ab, versuche, soll in [("spaet lesbar, 4 Versuche", 3, 4, "nur GitHub"),
+                                     ("Gegenprobe spaet lesbar, 1 Versuch", 3, 1, "echt rot"),
+                                     ("Gegenprobe nie lesbar", 99, 4, "echt rot")]:
+        ist = faelle(ab, versuche)
+        if ist != soll:
+            print("FEHLER: Selbsttest Protokoll (486) Fall '%s': %s statt %s" % (name, ist, soll))
+            rot = 1
+    print("Selbsttest Protokoll (486): 3 Faelle (davon 2 Gegenproben echt rot), %s" % ("rot" if rot else "gruen"))
+    return rot
+
+
+def selbsttest():
+    rot = _selbsttest_protokoll()
     for name, jobs, logs, erwartet, soll in FAELLE + FAELLE_389:
         ist, zeilen = urteilen(jobs, logs, erwartet)
         if ist != soll:
