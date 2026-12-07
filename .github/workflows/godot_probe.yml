@@ -133,7 +133,7 @@ jobs:
           export_android "Android Emulator" ../ausgabe/emulator/GodotProbe_x86_64.apk ../ausgabe/emulator_export.log ""
           ls -la ../ausgabe/android ../ausgabe/emulator
           apk=../ausgabe/android/GodotProbe.apk; [ -f $apk ] || apk=../ausgabe/android/GodotProbe_ohne_Menue.apk
-          unzip -l $apk | grep -E "lib/arm64|\.dll|monosgen|\.pck|assets/" | head -40
+          unzip -l $apk | grep -E "lib/arm64|\.dll|monosgen|\.pck|assets/" | head -40 || true
           unzip -l $apk | tail -1
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump xmltree --file AndroidManifest.xml $apk \
             | grep -E "E: (activity|activity-alias|provider|service)|A: android:(name|process|exported)" | head -40 || true
