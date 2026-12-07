@@ -298,6 +298,13 @@ jobs:
               || { grep -E "error|Fehler" huelle_aus/bau_${var}_${rid}.log | sort -u | head -40; return 1; }
             echo "Bau $var $rid: $(( $(date +%s) - s )) s, lib-Ordner: $(unzip -l huelle_bau_${var}_${rid}/*-Signed.apk | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
             grep -cE "warning" huelle_aus/bau_${var}_${rid}.log || true
+            grep -h "GodotHuelle:" huelle_aus/bau_${var}_${rid}.log | sort -u || true
+            # Lauf 19: HuelleApp fehlte in der APK (ClassNotFoundException im Emulator) -> hier schon pruefen
+            if [ "$var" = A ]; then
+              local apk=$(ls huelle_bau_${var}_${rid}/*-Signed.apk)
+              if unzip -p "$apk" 'classes*.dex' | grep -aq "Lcom/godot/game/HuelleApp;"; then echo "HuelleApp in classes.dex: ja"
+              else echo "FEHLER: HuelleApp fehlt in classes.dex ($apk)"; return 1; fi
+            fi
           }
           bauen A android-x64 ""
           bash probe_godot/huelle/einbauen.sh huelle_bau_A_android-x64/*-Signed.apk godot_x64/emulator/GodotProbe_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore huelle_aus/GodotHuelle_A_x86_64.apk
