@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Wechselprobe (Weisung GP-03): wird beim CI-Bau als src/mono/AndroidManifest.xml in den Godot-Gradle-Bau gelegt
      und von Gradle mit dem erzeugten Manifest zusammengefuehrt. Das Menue ist der Starter (Hauptprozess), das Spiel
-     (GodotApp) laeuft im eigenen Prozess ":spiel". Kein zweites Symbol: der Godot-Starter wird entfernt. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+     (Activity Spiel) laeuft im eigenen Prozess ":spiel". Kein zweites Symbol: der Godot-Starter erscheint nicht
+     (Export-Option package/show_in_app_library=false). Keine tools:node-Angaben (AGP 8.6 scheitert sonst am
+     mergeOnlyAttributes des Godot-Manifests, Laeufe 2-4). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- das Spiel: Unterklasse von GodotApp im eigenen Prozess (GodotApp selbst bleibt unbenutzt im Manifest) -->
         <activity
@@ -16,9 +17,6 @@
             android:windowSoftInputMode="adjustResize"
             android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
             android:resizeableActivity="false" />
-        <activity-alias
-            android:name="com.godot.game.GodotAppLauncher"
-            tools:node="remove" />
         <activity
             android:name="com.godot.game.Menue"
             android:exported="true"
