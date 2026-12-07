@@ -108,6 +108,8 @@ public sealed partial class StadtSzene
     public static bool HausNetzVorratFuerTests { get => HausNetzVorratAn.Value; set => HausNetzVorratAn.Value = value; }
     private static readonly AsyncLocal<bool> HausNetzVorratAn = new();
     private static readonly Dictionary<(string Id, Jahreszeit Jz, string Sonst), List<(HausEingang Ein, GrafikModell?[] Vorher, GrafikBibliothek? Grafik, (string[], bool[]) Fragen, Netz Netz)>> PruefNetze = [];
+    private static int _pruefNetzeAnzahl;
+    private static int _pruefFundeAnzahl;
     private static readonly Dictionary<(string Id, Jahreszeit Jz, ulong Abdruck, string Aus), List<((string[], bool[]) Fragen, List<BauFund> Funde)>> PruefFunde = [];
 
     /// <summary>
@@ -142,9 +144,11 @@ public sealed partial class StadtSzene
         var netz = Gegenprobe.Mitschneiden(() => HausNetz(haus), out var fragen);
         lock (PruefNetze)
         {
-            if (PruefNetze.Count > 3000)
+            // hoechstens 400 Netze (Speicher: die Belastungsproben aendern nach jedem Schritt Haeuser, sonst liefe der Vorrat voll)
+            if (++_pruefNetzeAnzahl > 400)
             {
                 PruefNetze.Clear();
+                _pruefNetzeAnzahl = 1;
             }
             (PruefNetze.TryGetValue(schluessel, out var liste) ? liste : PruefNetze[schluessel] = []).Add((ein, vorher, Grafik, fragen, netz));
         }
@@ -176,9 +180,10 @@ public sealed partial class StadtSzene
         }
         lock (PruefFunde)
         {
-            if (PruefFunde.Count > 4000)
+            if (++_pruefFundeAnzahl > 4000)
             {
                 PruefFunde.Clear();
+                _pruefFundeAnzahl = 1;
             }
             (PruefFunde.TryGetValue(schluessel, out var liste) ? liste : PruefFunde[schluessel] = []).Add((fragen, neu));
         }
