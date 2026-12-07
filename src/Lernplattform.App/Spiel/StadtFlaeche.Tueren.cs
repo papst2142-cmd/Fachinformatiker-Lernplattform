@@ -29,7 +29,7 @@ public sealed partial class StadtFlaeche
             t = (innen, schluessel, GlNetz.Laden(gl, innen.TuerBlattNetz(_lage.TuerOffen ?? AlleZu)));
             _tuerBlaetter = t;
         }
-        gl.Uniform1f(_ortDurch, 0f);
+        DurchSetzen(gl, 0f);
         Zeichnen(gl, t.Netz, ich ? Matrix4x4.CreateScale(1f, Innenraum.IchWandStreckung, 1f) : Matrix4x4.Identity, sichtProj);
     }
 

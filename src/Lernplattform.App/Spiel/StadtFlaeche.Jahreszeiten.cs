@@ -67,7 +67,7 @@ public sealed partial class StadtFlaeche
             }
             LichtFilter(gl);
             _bodenGeladen = null;
-            foreach (var p in (ReadOnlySpan<int>)[_instanzProgramm, _autoProgramm, _programm])
+            foreach (var p in AlleProgramme())
             {
                 if (p != 0)
                 {
@@ -75,7 +75,7 @@ public sealed partial class StadtFlaeche
                     gl.Uniform1i(gl.GetUniformLocationString(p, "uBodenKarte"), EinheitBoden);
                 }
             }
-            gl.UseProgram(_programm);
+            ProgrammNormal(gl);
         }
         // Bodenkarte: je Szene einmal im Hintergrund rechnen, danach hochladen
         // Sammelliste 515 A: nur mit Texturteilen im Shader (Bodenkarte.Noetig)
@@ -153,7 +153,7 @@ public sealed partial class StadtFlaeche
         var zeit = _gw == Grafikstufen.Niedrig ? 0f : WellenZeitFuerFotos ?? (float)(WellenUhr.Elapsed.TotalSeconds % 3600.0);
         var u4f = (delegate* unmanaged[Stdcall]<int, float, float, float, float, void>)GlFunktion(gl, "glUniform4f");
         var u4v = (delegate* unmanaged[Stdcall]<int, int, float*, void>)GlFunktion(gl, "glUniform4fv");
-        foreach (var p in (ReadOnlySpan<int>)[_instanzProgramm, _autoProgramm, _programm])
+        foreach (var p in AlleProgramme())
         {
             if (p == 0)
             {
@@ -172,7 +172,7 @@ public sealed partial class StadtFlaeche
                 u4v(gl.GetUniformLocationString(p, "uLampen"), LampenHoechstens, (float*)l);
             }
         }
-        gl.UseProgram(_programm);
+        ProgrammNormal(gl);
     }
 
     private WeakReference<StadtSzene>? _bodenRechnenFuer;

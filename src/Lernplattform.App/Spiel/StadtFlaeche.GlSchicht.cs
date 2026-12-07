@@ -44,11 +44,17 @@ public sealed partial class StadtFlaeche
             f.ProgrammeWaehlen(gl, Jahreszeitnummer(draussen, szene));
             f.TexturenBinden(gl, draussen);
             f.JahreszeitBinden(gl, draussen, szene);
-            gl.UseProgram(f._programm);
-            gl.Uniform1f(f._ortHell, hell);
-            LichtSetzen(gl, f._lichtOrte, licht, auge);
-            f.DunstSetzen(gl, f._dunstOrte);
-            gl.Uniform1f(f._ortDurch, 0f);
+            // B-08 (B3): dieselben Werte in jedes Stadt-Programm (voll und Teile), dann das volle benutzen
+            foreach (var o in f.HauptFamilie())
+            {
+                gl.UseProgram(o.Programm);
+                gl.Uniform1f(o.Hell, hell);
+                LichtSetzen(gl, o.Licht, licht, auge);
+                f.DunstSetzen(gl, o.Dunst);
+                gl.Uniform1f(o.Durch, 0f);
+            }
+            f._durchJetzt = 0f;
+            f.ProgrammNormal(gl);
         }
 
         public void LichtBinden(Lichtkarte? karte) => f.LichtkarteBinden(Gl, karte);
@@ -56,7 +62,7 @@ public sealed partial class StadtFlaeche
         public void KachelnNachladen((float X, float Z)? ziel, float mitteX, float mitteZ, Matrix4x4 sichtProj)
         {
             f.NachladenTakt(Gl, ziel, mitteX, mitteZ, sichtProj);
-            Gl.UseProgram(f._programm);
+            f.ProgrammNormal(Gl);
         }
 
         public void KachelnZeichnen(Matrix4x4 sichtProj) => f.NachladenZeichnen(Gl, sichtProj);
@@ -149,7 +155,7 @@ public sealed partial class StadtFlaeche
                 decke = (innen, GlNetz.Laden(gl, innen.IchHuelle()));
                 f._decke = decke;
             }
-            gl.Uniform1f(f._ortDurch, 0f);
+            f.DurchSetzen(gl, 0f);
             f.Zeichnen(gl, decke.Netz, Matrix4x4.Identity, sichtProj);
         }
 
@@ -157,20 +163,20 @@ public sealed partial class StadtFlaeche
         {
             foreach (var (wand, netz) in f._innenWaende)
             {
-                Gl.Uniform1f(f._ortDurch, f._durchsichtig.Contains(wand) ? 1f : 0f);
+                f.DurchSetzen(Gl, f._durchsichtig.Contains(wand) ? 1f : 0f);
                 f.Zeichnen(Gl, netz, Matrix4x4.Identity, sichtProj);
             }
         }
 
-        public void Durchsicht(bool an) => Gl.Uniform1f(f._ortDurch, an ? 1f : 0f);
+        public void Durchsicht(bool an) => f.DurchSetzen(Gl, an ? 1f : 0f);
 
         public void Markierung(Matrix4x4 sichtProj)
         {
             if (f.Markierung(Gl) is { } markierung)
             {
-                Gl.Uniform1f(f._ortDurch, 1f);
+                f.DurchSetzen(Gl, 1f);
                 f.Zeichnen(Gl, markierung, Matrix4x4.Identity, sichtProj);
-                Gl.Uniform1f(f._ortDurch, 0f);
+                f.DurchSetzen(Gl, 0f);
             }
         }
 
@@ -190,10 +196,10 @@ public sealed partial class StadtFlaeche
                 {
                     continue;
                 }
-                Gl.Uniform1f(f._ortDurch, f._verdeckt.Contains(haus) ? 1f : 0f);
+                f.DurchSetzen(Gl, f._verdeckt.Contains(haus) ? 1f : 0f);
                 f.ZeichnenFest(Gl, netz, sichtProj);
             }
-            Gl.Uniform1f(f._ortDurch, 0f);
+            f.DurchSetzen(Gl, 0f);
         }
 
         public void RingUndFigur(PyObjekt? aussehen, Matrix4x4 ring, GlNetz spieler, Matrix4x4 figurLage, Matrix4x4 sichtProj)

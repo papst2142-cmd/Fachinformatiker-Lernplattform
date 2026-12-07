@@ -50,7 +50,9 @@ public static class VulkanMessung
     /// Weisung P12-679: der Grafikweg dieses Geraets nach dem Ergebnis der Probe (<see cref="Zeilen"/>; Regeln in
     /// <see cref="Core.Spiel.Probe.Grafikweg"/>), seit A 1.53.1 mit dem Vergleich Vulkan/OpenGL auf allen Geraeten (<see cref="Vulkan.ZeichenwegJetzt.Automatik"/>).
     /// </summary>
-    public static GrafikwegWahl Grafikweg() => Vulkan.ZeichenwegJetzt.Automatik();
+    // B-08 Punkt 3: mit OpenGL in den Optionen ruht der Vergleich, das sagt die Zeile
+    public static GrafikwegWahl Grafikweg() =>
+        Core.Spiel.Probe.Grafikweg.MitOption(Vulkan.ZeichenwegJetzt.Automatik(), Vulkan.ZeichenwegJetzt.Option == ZeichenwegOption.OpenGl);
 
     /// <summary>Kind-Prozess: Probe messen, Ergebnis in <paramref name="datei"/> schreiben. Rueckgabe immer 0 (Ergebnis steht in der Datei).</summary>
     public static int KindLauf(string datei)

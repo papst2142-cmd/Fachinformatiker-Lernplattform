@@ -35,7 +35,7 @@ public class ShaderJahreszeitTests
         Assert.Equal(3, JahreszeitAlsUniform("uniform float uJz;\nint jz = int(uJz + 0.5);\ngl.Uniform1f(gl.GetUniformLocationString(p, \"uJz\"), jz);").Count);
     }
 
-    /// <summary>Vulkan: zu jeder Art (Stadt, Autos, Saetze; mit und ohne Texturen) je Jahreszeit ein eingebautes SPIR-V (24).</summary>
+    /// <summary>Vulkan: zu jeder Art (Stadt, Autos, Saetze; mit und ohne Texturen) je Jahreszeit ein eingebautes SPIR-V (24), dazu seit B3 je Jahreszeit die Teilprogramme Boden/Haus/Baum fuer Stadt und Saetze (24).</summary>
     [Fact]
     public void B1_SpirvJeJahreszeit()
     {
@@ -43,9 +43,10 @@ public class ShaderJahreszeitTests
         Assert.Contains("for (var jz = 0; jz < 4; jz++)", quellen, StringComparison.Ordinal);
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Spielordner, "Vulkan", "spirv", "programme.json")));
         var programme = json.RootElement.GetProperty("programme").EnumerateObject().ToList();
-        Assert.Equal(24, programme.Count);
-        // je Ecken-Shader (Stadt, Autos, Saetze) acht Pixel-Shader: vier Jahreszeiten mit und ohne Texturen
-        Assert.All(programme.GroupBy(p => p.Value.GetProperty("ecke").GetString()), g => Assert.Equal(8, g.Count()));
+        Assert.Equal(48, programme.Count);
+        // je Ecken-Shader acht Pixel-Shader (vier Jahreszeiten mit und ohne Texturen); Stadt und Saetze je Jahreszeit
+        // zusaetzlich die drei Teilprogramme (B3), Autos nicht
+        Assert.Equal([8, 20, 20], programme.GroupBy(p => p.Value.GetProperty("ecke").GetString()).Select(g => g.Count()).Order().ToArray());
         // Gegenprobe: ein Programm je Art wie bis A 1.52.0 waeren 6
         Assert.NotEqual(6, programme.Count);
     }

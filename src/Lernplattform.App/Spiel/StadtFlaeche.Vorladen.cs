@@ -377,9 +377,14 @@ public sealed partial class StadtFlaeche
         gl.Viewport(0, 0, 1, 1);
         gl.Enable(GL_DEPTH_TEST);
         gl.DepthFunc(GlLequal);
-        gl.UseProgram(_programm);
-        gl.Uniform1f(_ortHell, 1f);
-        LichtSetzen(gl, _lichtOrte, Tageslicht.Tag, default);
+        // B-08 (B3): jedes Stadt-Programm (voll und Teile) anwaermen
+        foreach (var o in HauptFamilie())
+        {
+            gl.UseProgram(o.Programm);
+            gl.Uniform1f(o.Hell, 1f);
+            LichtSetzen(gl, o.Licht, Tageslicht.Tag, default);
+        }
+        ProgrammNormal(gl);
         var netze = _flaechen.Values.Concat(_haeuser.Values).Concat(_haeuserFern.Values).Concat(_paket.Values).Concat(_figuren.Values)
             .Concat(_innenGl.Values.SelectMany(e => e.Waende.Values.Prepend(e.Netz))).Append(_gruen).Append(_marke).Append(_ausruf).Append(_ring)
             .Concat(_instanzen.SelectMany(i => new[] { i.Nah, i.Fern }));
@@ -389,12 +394,12 @@ public sealed partial class StadtFlaeche
             if (netz is not null)
             {
                 // halb durchsichtig (Schachbrett) und normal, beide Wege des Pixel-Shaders
-                gl.Uniform1f(_ortDurch, durch);
+                DurchSetzen(gl, durch);
                 durch = 1f - durch;
                 Zeichnen(gl, netz, Matrix4x4.Identity, Matrix4x4.Identity);
             }
         }
-        gl.Uniform1f(_ortDurch, 0f);
+        DurchSetzen(gl, 0f);
         foreach (var netz in _autoNetze.Values)
         {
             ZeichnenAutos(gl, netz, AutosHoechstens, Matrix4x4.Identity);
