@@ -67,11 +67,17 @@ public sealed partial class StadtFlaeche
     /// A 1.53.1 (Weisung P12-695, Lenovo GPU): <paramref name="jz"/> = Jahreszeit fest im Pixel-Shader (0 Fruehling, 1 Sommer, 2 Herbst,
     /// 3 Winter, <see cref="Jahreszeitnummer"/>); vorher ein Uniform (uJz), dann blieb der Code aller Jahreszeiten im Programm.
     /// </remarks>
-    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false, int jz = 1)
+    internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false, int jz = 1,
+        ShaderTeil teil = ShaderTeil.Voll)
     {
         if (jz is < 0 or > 3)
         {
             throw new ArgumentOutOfRangeException(nameof(jz));
+        }
+        if (teil != ShaderTeil.Voll && (autos || ohneTex))
+        {
+            // B-08 (B3): Teilprogramme gibt es nur fuer Stadt und Saetze mit Texturteilen
+            throw new ArgumentOutOfRangeException(nameof(teil));
         }
         var ecke = autos ? AutoEcke : instanzen ? InstanzEcke : """
             in vec3 aOrt;
@@ -169,21 +175,28 @@ public sealed partial class StadtFlaeche
                 float nass = 0.0;
                 bool eis = false;
                 bool wasser = false;
+                #ifndef OHNE_BODEN
                 if (mat == cWasserMarke) { if (jz == 3 && mitTex) { mat = cEis; eis = true; } else { mat = -1; wasser = mitTex && uWasserAn > 0.5; } }
+                #endif
                 int basis = mat;
                 bool dach = basis == cBitumen || (basis >= cZiegelVon && basis <= cZiegelBis) || basis == cDachMarke;
+                #ifndef OHNE_BODEN
                 if (mat == uBodenGras) { if (jz == 0) { mat = cWieseFruehling; } else if (jz == 3) { mat = cSchneeBoden; } }
+                #endif
                 if (mat == cDachMarke) { mat = -1; }
                 if (dach && jz == 3) { mat = cSchneeDach; }
                 // Welle G5b (Uferrand b): zweite Marke auf Blau = Textur aussen + 0,5 + 7 * Anteil (verlaeuft ueber das Dreieck);
                 // ohne Texturen Blau = 0,72 * Gruen (Kies und Wiese)
                 int matAussen = -1;
                 float anteil = 0.0;
+                #ifndef OHNE_BODEN
                 if (roh.b > 15.5) { float m2 = floor(roh.b / 16.0); anteil = clamp((roh.b - 16.0 * m2 - 0.5) / 7.0, 0.0, 1.0); matAussen = int(m2) - 1; roh.b = roh.g * 0.72; }
+                #endif
                 // A 1.51.0 (P12-638 bis P12-644): Tannen nach Nicos Vorbild. Gruen nach der Marke = 0,5 + 12 u (u = 0 tief innen .. 1
                 // Spitze des Bueschels), Rot/Blau = Richtung nach aussen: glatte Normale wie ein Kegel (keine flachen Dreiecksflaechen),
                 // darauf Nadel-Textur und ihre Normal-Map (viele kleine Bueschel); ohne Texturen dieselben Farben. Marke +2 mehr Schnee.
                 // Schnee als Auflage oben auf jeder Lage, Spitzen und Unterseiten gruen, Flecken nur von oben (keine Streifen)
+                #ifndef OHNE_BAUM
                 if (mat >= cTanneNadel && mat <= cTanneNadel + 3) {
                     int tv = mat - cTanneNadel;
                     bool mehrSchnee = tv >= 2;
@@ -241,11 +254,13 @@ public sealed partial class StadtFlaeche
                     roh = tf + zus;
                     mat = -1;
                 }
+                #endif
                 // A 1.51.0 (Weisungen P12-643/P12-646): Laubbaeume (Laubersatz). Marke Blatt/Fransen + Ton (je Baum fest): Rot/Blau = glatte
                 // Kronen-Normale x/z (Blau + 2 = Bueschel zeigt nach unten), Gruen nach der Marke 0,5 + 12 a, a = 0 Mitte/Kern .. 1 Rand.
                 // Blattwerk-Textur (Helligkeit, Normal-Map) und Maske (R Zweige, G Deckung, B Wert je Blatt); Jahreszeit: Fruehling
                 // hellgruen (8 von 15 bluehen rosa oder weiss, Blau + 4/+ 8), Sommer sattgruen, Herbst eine Farbe je Baum, Winter kahl (nur die
                 // Zweige der Maske) mit Schnee oben. Marke Rinde + Ton: Farbe direkt, Birke (hell) mit dunklen Flecken
+                #ifndef OHNE_BAUM
                 if (mat >= cLaubBlatt && mat <= cLaubFransen + 7) {
                     int lg = (mat - cLaubBlatt) / 8;
                     int lton = (mat - cLaubBlatt) - 8 * lg;
@@ -372,6 +387,7 @@ public sealed partial class StadtFlaeche
                     }
                     mat = -1;
                 }
+                #endif
                 #ifndef OHNE_TEX
                 if (mat >= 0 && mat < uSchichten && uTexAn > 0.5) {
                     // Textur nach der Lage in der Welt: Boden und Dach von oben, Wand laengs der Wand und senkrecht
@@ -384,6 +400,7 @@ public sealed partial class StadtFlaeche
                     vec3 tex = texture(uTexFarbe, st).rgb;
                     float misch = 0.0;
                     highp vec3 st2 = st;
+                    #ifndef OHNE_BODEN
                     if (matAussen >= 0 && matAussen < uSchichten) {
                         // weicher Rand: Mischung nach dem Anteil, aufgeraut mit der Helligkeit des Kieses (einzelne Steine
                         // reichen in die Wiese hinein)
@@ -393,9 +410,11 @@ public sealed partial class StadtFlaeche
                         misch = clamp((anteil - 0.5) * 2.4 + 0.5 - (stein - 0.45) * 1.6, 0.0, 1.0);
                         tex = mix(tex, tex2, misch);
                     }
+                    #endif
                     vec3 zusatz = roh.r > 3.5 ? vec3(4.0) : (roh.r > 1.5 ? vec3(2.0) : vec3(0.0));
                     // Schnee aus der Textur wird wie Schnee nicht abgedunkelt
                     if (mat != basis && jz == 3) { zusatz = vec3(2.0); }
+                    #ifndef OHNE_BODEN
                     if (jz == 2) {
                         // Herbst: Wiese etwas matter und gelblicher; Laub nach der Bodenkarte (Wiese, Gehweg, Rinnstein)
                         if (basis == uBodenGras) { tex = mix(tex, tex * vec3(1.12, 1.0, 0.68), 0.18) * 0.982; }
@@ -406,12 +425,16 @@ public sealed partial class StadtFlaeche
                         // nasse Strasse und Gehweg: dunkler, glaenzt (unten), nachts mit dem Schein der Laternen
                         if (basis == cGehweg || basis == cStrasse) { tex *= 0.62; nass = basis == cStrasse ? 1.0 : 0.6; }
                     }
+                    #endif
+                    #ifndef OHNE_BODEN
                     if (jz == 0 && basis == uBodenGras) {
                         // Fruehling: Blumen auf der Wiese (eigenes Bild, Maske in R)
                         highp vec2 bu = uv / (uKachel[cBlumen] * uMeter);
                         float mk = texture(uTexFarbe, vec3(bu, float(cBlumenMaske))).r;
                         tex = mix(tex, texture(uTexFarbe, vec3(bu, float(cBlumen))).rgb, mk);
                     }
+                    #endif
+                    #ifndef OHNE_BODEN
                     if (jz == 3 && (basis == cGehweg || basis == cStrasse)) {
                         // Winter: Schnee auf dem Gehweg, auf der Strasse nur Reste am Rand (Matsch)
                         vec3 sf = texture(uTexFarbe, vec3(uv / (uKachel[cSchneeBoden] * uMeter), float(cSchneeBoden))).rgb;
@@ -419,7 +442,10 @@ public sealed partial class StadtFlaeche
                         float cov = basis == cGehweg ? 0.8 + 0.15 * smoothstep(0.4, 0.7, fleck) : 0.3 * smoothstep(0.55, 0.8, fleck);
                         tex = mix(tex, basis == cStrasse ? sf * vec3(0.78, 0.76, 0.74) : sf, cov);
                     }
+                    #endif
+                    #ifndef OHNE_BODEN
                     if (eis) { tex = mix(vec3(0.70, 0.83, 0.90), tex * 1.25, 0.45); nass = 0.45; }
+                    #endif
                     roh = tex + zusatz;
                     float tg = tiefeGewicht();
                     if (tg > 0.0) {
@@ -433,6 +459,7 @@ public sealed partial class StadtFlaeche
                 vec3 wasserGlanz = vec3(0.0);
                 float tuerkisLicht = 0.0;
                 #ifndef OHNE_TEX
+                #ifndef OHNE_BODEN
                 if (wasser) {
                     // A 1.51.0 Wasser A (klar und ruhig, Nico 03.12.2026, Weisung P12-606): Wellen aus der eigenen Normal-Map
                     // (zwei Lagen, langsam bewegt; bei „Niedrig“ steht die Zeit), Spiegelung des Himmels, zur Mitte tiefer
@@ -454,6 +481,8 @@ public sealed partial class StadtFlaeche
                     nn = normalize(mix(vec3(0.0, 1.0, 0.0), wn, 0.35));
                 }
                 #endif
+                #endif
+                #ifndef OHNE_FENSTER
                 if (mat == 41) {
                     // A 1.51.0 Fenster b (Netz.FensterBild): Rahmen, Sprossen, Fensterbank und Glas aus u (Rot) und v (Blau)
                     float lit = roh.r > 3.5 ? 4.0 : 0.0;
@@ -474,6 +503,8 @@ public sealed partial class StadtFlaeche
                         mat = 40;
                     }
                 }
+                #endif
+                #ifndef OHNE_FENSTER
                 if (mat == 40) {
                     // Glas: Toenung und Spiegelung des Himmels, nachts wie bisher (das Lampenlicht kommt weiter unten dazu)
                     vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
@@ -484,6 +515,7 @@ public sealed partial class StadtFlaeche
                     vec3 glas = roh - marke;
                     roh = mix(glas * vec3(0.80, 0.90, 0.95), himmel, fr * (1.0 - uNacht)) + marke;
                 }
+                #endif
                 float d = abs(dot(nn, licht));
                 // Phase 8 W9 (Nico 5b): Schnee traegt die Marke +2 (Jahreszeitfarben.SchneeMarke) und wird im dunklen
                 // Design nicht abgedunkelt
@@ -520,6 +552,7 @@ public sealed partial class StadtFlaeche
                 else if (distance(farbe, vec3(0.12, 0.80, 0.32)) < 0.02) { leuchten = vec3(0.30, 1.0, 0.50); nacht = max(uNacht, 0.6); }
                 vec3 aus = mix(normal, leuchten, glut * nacht);
                 aus += wasserGlanz;
+                #ifndef OHNE_BODEN
                 if (nass > 0.0) {
                     // A 1.51.0 nasse Strasse (Herbst) und Eis: Spiegelung des Himmels am Tag, Schein der Laternen in der Nacht
                     vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
@@ -528,15 +561,19 @@ public sealed partial class StadtFlaeche
                     aus = mix(aus, himmel, min(1.0, fr * 1.6) * nass * (1.0 - uNacht));
                     vec3 hh = normalize(licht + bl);
                     aus += vec3(1.0, 0.97, 0.9) * pow(max(hh.y, 0.0), 90.0) * 0.45 * nass * (1.0 - uNacht);
-                    vec3 schein = vec3(0.0);
-                    for (int i = 0; i < 22; i++) {
-                        vec3 zl = uLampen[i].xyz - vWelt;
-                        float dl = length(zl);
-                        vec3 h2 = normalize(zl / dl + bl);
-                        schein += vec3(1.0, 0.82, 0.5) * pow(max(h2.y, 0.0), 24.0) * 0.9 / (1.0 + dl * dl * 1.5) * uLampen[i].w;
+                    // B-08 (B3): die Schleife ueber die Laternen nur nachts (am Tag ist uNacht 0, der Schein zaehlt nicht: gleiches Bild)
+                    if (uNacht > 0.0) {
+                        vec3 schein = vec3(0.0);
+                        for (int i = 0; i < 22; i++) {
+                            vec3 zl = uLampen[i].xyz - vWelt;
+                            float dl = length(zl);
+                            vec3 h2 = normalize(zl / dl + bl);
+                            schein += vec3(1.0, 0.82, 0.5) * pow(max(h2.y, 0.0), 24.0) * 0.9 / (1.0 + dl * dl * 1.5) * uLampen[i].w;
+                        }
+                        aus += schein * nass * uNacht;
                     }
-                    aus += schein * nass * uNacht;
                 }
+                #endif
                 // Welle Nachladen A 0.82.0 (Nico 3b): leichter Dunst am Rand der Sicht in der Farbe des Himmels (Dunst.cs);
                 // ohne Nachladen ist uDunst 0 und das Bild wie vorher; naeher als uDunstVon ist der Anteil 0 (dort nichts
                 // rechnen: das Bild bleibt gleich, die Rechnung je Bildpunkt entfaellt fast ueberall, P12-281 Punkt 3)
@@ -548,7 +585,7 @@ public sealed partial class StadtFlaeche
                 fFarbe = vec4(aus, 1.0);
             }
             """;
-        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + "#define JZ " + jz.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n"
+        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + ShaderTeile.Schalter(teil) + "#define JZ " + jz.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n"
             + KachelnQuelle, StringComparison.Ordinal);
         return (Kopf(es, v, ecke: true) + ecke, Kopf(es, v, ecke: false) + pixel);
     }
@@ -610,9 +647,9 @@ public sealed partial class StadtFlaeche
     /// Jahreszeit ein eigenes Programm, das auch spaeter (beim ersten Bild einer anderen Jahreszeit) entstehen kann; darum stehen die
     /// festen Einheiten gleich hier und nicht erst beim Anlegen der Texturen (dort werden sie weiter fuer alle gesetzt).
     /// </summary>
-    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false, int jz = 1)
+    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false, int jz = 1, ShaderTeil teil = ShaderTeil.Voll)
     {
-        var p = ProgrammBauen(gl, es, v, autos, instanzen, jz);
+        var p = ProgrammBauen(gl, es, v, autos, instanzen, jz, teil);
         gl.UseProgram(p);
         foreach (var (name, einheit) in (ReadOnlySpan<(string, int)>)[("uTexFarbe", EinheitFarbe), ("uTexTiefe", EinheitTiefe), ("uSchatten", EinheitLicht), ("uBodenKarte", EinheitBoden)])
         {
@@ -625,9 +662,9 @@ public sealed partial class StadtFlaeche
         return p;
     }
 
-    private int ProgrammBauen(GlInterface gl, bool es, GlVersion v, bool autos, bool instanzen, int jz)
+    private int ProgrammBauen(GlInterface gl, bool es, GlVersion v, bool autos, bool instanzen, int jz, ShaderTeil teil)
     {
-        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex, jz);
+        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex, jz, teil);
         // Sammelliste 512: schon einmal in diesem Programmlauf uebersetzt -> fertiges Programm laden
         var schluessel = ProgrammSchluessel(gl, eckeQuelle, pixelQuelle, autos, instanzen);
         if (ProgrammAusSpeicher(gl, schluessel) is var gespeichert and not 0)

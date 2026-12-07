@@ -375,8 +375,9 @@ public sealed partial class StadtFlaeche
             _fernLaeufe.Sort((a, b) => a.Start.CompareTo(b.Start));
             var modell = Matrix4x4.Identity;
             var mvp = modell * sichtProj;
-            gl.UniformMatrix4fv(_ortMvp, 1, false, &mvp);
-            gl.UniformMatrix4fv(_ortModell, 1, false, &modell);
+            var o = TeilAktiv(gl, fk.Teil);
+            gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);
+            gl.UniformMatrix4fv(o?.Modell ?? _ortModell, 1, false, &modell);
             fk.Binden(gl);
             var (start, anzahl) = _fernLaeufe[0];
             for (var i = 1; i <= _fernLaeufe.Count; i++)

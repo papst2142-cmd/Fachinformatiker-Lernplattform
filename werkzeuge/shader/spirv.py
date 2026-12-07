@@ -102,8 +102,15 @@ def budget(frag_spv, pixel):
     teil = text.split("OpFunction ", 1)[1]
     befehle = sum(1 for z in teil.splitlines() if "=" in z or z.strip().startswith("Op"))
     jz = re.search(r"^#define JZ (\d)$", pixel, re.M)
+    # B-08 (B3): Teilprogramm nach den Schaltern im Pixel-Shader (voll, boden, haus, baum)
+    ohne = set(re.findall(r"^#define OHNE_(BAUM|BODEN|FENSTER)\b", pixel, re.M))
+    teile = {frozenset(): "voll", frozenset({"BAUM", "FENSTER"}): "boden", frozenset({"BAUM", "BODEN"}): "haus",
+             frozenset({"BODEN", "FENSTER"}): "baum"}
+    if frozenset(ohne) not in teile:
+        sys.exit("FEHLER: unbekannte Schalter im Pixel-Shader: " + ", ".join(sorted(ohne)))
     return {"befehle": befehle, "abrufe": teil.count("OpImageSample"), "verzweigungen": teil.count("OpBranchConditional"),
-            "jahreszeit": int(jz.group(1)) if jz else -1, "ohne_tex": bool(re.search(r"^#define OHNE_TEX\b", pixel, re.M))}
+            "jahreszeit": int(jz.group(1)) if jz else -1, "ohne_tex": bool(re.search(r"^#define OHNE_TEX\b", pixel, re.M)),
+            "teil": teile[frozenset(ohne)]}
 
 
 def glslang_version():

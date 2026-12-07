@@ -36,6 +36,16 @@ public static class Grafikweg
     public const string MacNotschalter = "LERNPLATTFORM_MAC_OPENGL";
 
     /// <summary>
+    /// Weisung B-08 Punkt 3 (Lenovo-Bericht A 1.53.1, 07.12.2026): ist in den Optionen OpenGL gewaehlt, misst das Spiel Vulkan nie;
+    /// die Zeile „Grafikweg“ sagte trotzdem „Vulkan wird jetzt gemessen“. Seitdem steht der Grund dabei.
+    /// </summary>
+    public const string RuhtWeilOpenGl = "Automatik ruht: in den Optionen ist OpenGL gewählt, darum wird Vulkan nicht gemessen";
+
+    /// <summary>Wahl der Automatik fuer den Bericht; mit <paramref name="openGlGewaehlt"/> kommt <see cref="RuhtWeilOpenGl"/> an den Grund.</summary>
+    public static GrafikwegWahl MitOption(GrafikwegWahl automatik, bool openGlGewaehlt) =>
+        openGlGewaehlt ? automatik with { Grund = automatik.Grund + "; " + RuhtWeilOpenGl } : automatik;
+
+    /// <summary>
     /// Ist das Zeichnen der Stadt ueber Vulkan eingebaut? Seit G4b (A 1.52.0) ja: die Automatik waehlt Vulkan, wenn die Probe es
     /// erlaubt und der Vergleich mit OpenGL nicht langsamer ist (A 1.53.1). Der Zeichenweg (<see cref="Zeichenweg"/>) prueft danach Optionen, Notschalter,
     /// Fehler und Absturz-Merker.

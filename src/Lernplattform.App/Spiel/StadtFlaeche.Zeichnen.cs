@@ -116,6 +116,7 @@ public sealed partial class StadtFlaeche
         }
         _aufrufe = 0;
         _dreiecke = 0;
+        Array.Clear(_aufrufeTeil);
         _festAufrufe = 0;
         _festDreiecke = 0;
         _letztesBild = jetzt;
@@ -306,6 +307,8 @@ public sealed partial class StadtFlaeche
         LetzteVerdecktDreiecke = _verdecktDreiecke;
         LetzteVerdecktAufrufe = _verdecktAufrufe;
         LetzteZeichenaufrufe = _aufrufe;
+        _aufrufeTeil.CopyTo(LetzteAufrufeJeTeil, 0);
+        TeileZeileSetzen();
         LetzteDreiecke = _dreiecke;
         LetzteStadtAufrufe = _festAufrufe;
         LetzteStadtDreiecke = _festDreiecke;

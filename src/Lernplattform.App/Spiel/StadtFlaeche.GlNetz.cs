@@ -115,9 +115,12 @@ public sealed partial class StadtFlaeche
         /// <summary>Welle 327: Zellen des Netzes (nur das Paket-Netz), null = immer ganz zeichnen.</summary>
         public IReadOnlyList<Netz.Zelle>? Zellen { get; private init; }
 
+        /// <summary>B-08 (B3): Teilprogramm dieses Netzes nach seinen Farbmarken (Netze mit Nummern: Autos, immer voll).</summary>
+        public ShaderTeil Teil { get; private init; }
+
         public static unsafe GlNetz Laden(GlInterface gl, Netz netz)
         {
-            var g = new GlNetz { Anzahl = netz.Indizes.Count, Zellen = netz.Zellen };
+            var g = new GlNetz { Anzahl = netz.Indizes.Count, Zellen = netz.Zellen, Teil = ShaderTeile.Fuer(netz.EckenFeld, netz.IndizesFeld, Netz.Zahlen) };
             if (gl.IsGenVertexArraysAvailable)
             {
                 g._vao = gl.GenVertexArray();

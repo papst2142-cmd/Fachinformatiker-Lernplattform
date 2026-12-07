@@ -443,7 +443,7 @@ public sealed partial class StadtFlaeche
         gl.DrawElements(GL_TRIANGLES, netz.Anzahl, GlUnsignedInt, IntPtr.Zero);
         _aufrufe++;
         _dreiecke += netz.Anzahl / 3;
-        gl.UseProgram(_programm);
+        ProgrammNormal(gl);
     }
 
     /// <summary>
@@ -480,8 +480,9 @@ public sealed partial class StadtFlaeche
         }
         var modell = Matrix4x4.Identity;
         var mvp = modell * sichtProj;
-        gl.UniformMatrix4fv(_ortMvp, 1, false, &mvp);
-        gl.UniformMatrix4fv(_ortModell, 1, false, &modell);
+        var o = TeilAktiv(gl, netz.Teil);
+        gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);
+        gl.UniformMatrix4fv(o?.Modell ?? _ortModell, 1, false, &modell);
         netz.Binden(gl);
         foreach (var (start, anzahl) in _laeufe)
         {
@@ -507,8 +508,9 @@ public sealed partial class StadtFlaeche
     private unsafe void Zeichnen(GlInterface gl, GlNetz netz, Matrix4x4 modell, Matrix4x4 sichtProj)
     {
         var mvp = modell * sichtProj;
-        gl.UniformMatrix4fv(_ortMvp, 1, false, &mvp);
-        gl.UniformMatrix4fv(_ortModell, 1, false, &modell);
+        var o = TeilAktiv(gl, netz.Teil);
+        gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);
+        gl.UniformMatrix4fv(o?.Modell ?? _ortModell, 1, false, &modell);
         netz.Binden(gl);
         gl.DrawElements(GL_TRIANGLES, netz.Anzahl, GlUnsignedInt, IntPtr.Zero);
         _aufrufe++;
