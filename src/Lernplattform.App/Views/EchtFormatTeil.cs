@@ -185,7 +185,8 @@ public sealed class EchtFormatTeil
     /// <summary>Aufgabe und Anlagen nebeneinander: breiter Koerper und Schrift unter der Stufe "untereinander".</summary>
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= ZweiSpaltenAb * Schrift.Faktor;
 
-    private string BereichName => Bereich.Name + EchtTexte.NameZusatz;
+    /// <summary>Weisung L-06 (Entwurf L-02): unter „Prüfen“ gibt es nur noch das echte Format, darum ohne Zusatz „(echtes Format)“.</summary>
+    private string BereichName => Bereich.Name;
 
     // -- Auswahl (Karte in der Pruefungsauswahl) -------------------------------------------------
 
@@ -1244,7 +1245,7 @@ public sealed class EchtFormatTeil
             "Normal", FontWeight.Bold);
         note.VerticalAlignment = VerticalAlignment.Bottom;
         note.Margin = new Thickness(0, 0, 0, 6);
-        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name + EchtTexte.NameZusatz,
+        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name,
             new WrapPanel { Children = { punkte, note } }));
         var balken = new StackPanel { Spacing = 8 };
         for (var i = 0; i < ergebnis.Aufgaben.Count; i++)
