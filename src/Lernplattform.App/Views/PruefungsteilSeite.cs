@@ -277,10 +277,11 @@ public sealed class PruefungsteilSeite : UserControl
         var name = Pruefungsteile.BereichKurz(t);
         if (t == Pruefungsteile.Wiso)
         {
-            var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.KlausurStarten(t, bereich.Art), Pruefungsteile.WisoZeile + " " + name);
-            starten.IsEnabled = Klausur.Art(bereich.Art) is not null && bereich.Quelle != "keine";
+            // Pruefung 2026: WiSo im Format 2026 (Loesungsbogen, ein Bestand fuer alle Fachrichtungen) statt der alten Probeklausur
+            var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.EchtStarten(t, null), Pruefungsteile.WisoZeile + " " + name);
+            starten.IsEnabled = Zustand.WisoSaetze.Count > 0;
             zeilen.Add(UebenZeile(Pruefungsteile.WisoZeile,
-                Beschriftungen.Einsetzen(Pruefungsteile.WisoAngabe, bereich.Minuten, Pruefungsteile.Aufgaben(t)), starten));
+                Beschriftungen.Einsetzen(Pruefungsteile.WisoAngabe, Core.Pruefung.Wiso2026.WisoLader.Minuten, Core.Pruefung.Wiso2026.WisoLader.Aufgaben), starten));
         }
         var saetze = d.Saetze[t];
         if (saetze.Count > 0)

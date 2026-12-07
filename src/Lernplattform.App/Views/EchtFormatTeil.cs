@@ -24,7 +24,7 @@ namespace Lernplattform.Views;
 /// (<see cref="EchtBilder"/>), Zeichenaufgaben Stufe 1 (auf Papier, Vorgabe sichtbar, Musterbild mit Haekchen) und am
 /// breiten PC zwei Spalten im Lauf (links die Aufgabe, rechts ihre Anlagen; Umschalter nur, wenn es schmal ist).
 /// </summary>
-public sealed class EchtFormatTeil
+public sealed partial class EchtFormatTeil
 {
     private const string Ausgang = "ausgang";
     private const string Zeit = "zeit";
@@ -63,11 +63,6 @@ public sealed class EchtFormatTeil
     /// <summary>Pruefung 2026, K3: Stand „Ganze AP2 am Stück“ (Einstellungen, wie der Lauf).</summary>
     private readonly EchtAmStueckAblage _amStueck = new(() => Zustand.Einstellungen.Laden(), Zustand.Aendere);
 
-    /// <summary>
-    /// K3: Einstieg fuer den dritten Teil (WiSo 2026, Thread L-D): startet WiSo zum Stand und ruft nach der Abgabe
-    /// <see cref="AmStueckTeilAbgegebenAsync"/>. Solange null, entfaellt der dritte Teil mit Hinweis.
-    /// </summary>
-    internal static Func<EchtFormatTeil, JsonObject, Task>? WisoStarten { get; set; }
     private string _reiter = Ausgang;
     private bool _anlagen;
     private bool _abgeben;
@@ -104,7 +99,7 @@ public sealed class EchtFormatTeil
     }
 
     /// <summary>Gespeicherte Pruefung im echten Format (auch in der Bewertung)?</summary>
-    public bool Laeuft => _a.Laeuft;
+    public bool Laeuft => _a.Laeuft || WisoLaeuft;
 
     /// <summary>Wird gerade eine Pruefung im echten Format gezeigt (Lauf, Bewertung, Ergebnis)?</summary>
     public bool Aktiv { get; private set; }
@@ -128,12 +123,17 @@ public sealed class EchtFormatTeil
         _uhr = _fortschritt = _summe = null;
         _inhalt = null;
         _reiterPillen = _umschalter = null;
+        WisoGeleert();
     }
 
     /// <summary>Gespeicherte Pruefung fortsetzen; false = keine (die Auswahl zeigt KlausurTeil).</summary>
     public bool Zeigen()
     {
         _probeBestand = null;
+        if (WisoLaeuft)
+        {
+            return WisoZeigen();
+        }
         if (_amStueck.Laden() is { } stand)
         {
             // K3: nach einem Absturz zwischen „Teil gespeichert“ und „Lauf geloescht“ den schon abgegebenen Lauf nicht noch einmal zeigen
@@ -160,6 +160,7 @@ public sealed class EchtFormatTeil
         AnlageGross.Schliessen();
         Festhalten();
         _takt.Stop();
+        _wisoTakt.Stop();
     }
 
     private async Task SchrittAsync(EchtSchritt schritt)
@@ -292,6 +293,10 @@ public sealed class EchtFormatTeil
     /// </summary>
     internal Task SatzStartenAsync(Fachrichtung fachrichtung, string rolle, EchtSatz? satz)
     {
+        if (rolle == EchtAmStueck.Wiso)
+        {
+            return WisoEinzelnAsync();      // Pruefung 2026: WiSo im Format 2026 (ein Bestand fuer alle Fachrichtungen)
+        }
         var saetze = (_probeBestand ?? Zustand.EchtBestand).Fuer(rolle, fachrichtung.Id);
         return saetze.Count == 0 ? Task.CompletedTask : StartenAsync(saetze, EchtArten.Art(fachrichtung, rolle), fachrichtung.Bereich(rolle), satz);
     }
@@ -307,7 +312,7 @@ public sealed class EchtFormatTeil
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
             return;
         }
-        if (_a.Laeuft || _amStueck.Laden() is not null)
+        if (Laeuft || _amStueck.Laden() is not null)
         {
             Zeigen();
             return;
@@ -321,7 +326,7 @@ public sealed class EchtFormatTeil
         var b2 = fachrichtung.Bereich(EchtSaetze.B2);
         var frage = Beschriftungen.Einsetzen(EchtTexte.AmStueckFrage, b1.Name, paar.B1.Minuten, paar.B1.Firma, b2.Name, paar.B2.Minuten,
             paar.B2.Firma, fachrichtung.Bereich(EchtAmStueck.Wiso).Minuten);
-        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || _a.Laeuft)
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
         {
             return;
         }
@@ -357,9 +362,8 @@ public sealed class EchtFormatTeil
         }
         if (rolle == EchtAmStueck.Wiso)
         {
-            if (WisoStarten is { } wiso)
+            if (await WisoAmStueckAsync())
             {
-                await wiso(this, stand);
                 return;
             }
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AmStueckWisoFehlt, Dialog.Ok);
@@ -378,7 +382,7 @@ public sealed class EchtFormatTeil
         _zurAuswahl();
     }
 
-    /// <summary>K3: ein Teil „am Stück“ ist abgegeben (Bereich 1, 2 oder WiSo ueber <see cref="WisoStarten"/>): merken, weiter.</summary>
+    /// <summary>K3: ein Teil „am Stück“ ist abgegeben (Bereich 1, 2 oder WiSo ueber <see cref="WisoAmStueckAsync"/>): merken, weiter.</summary>
     internal async Task AmStueckTeilAbgegebenAsync(JsonObject abgegeben)
     {
         if (_amStueck.Laden() is { } stand && EchtAmStueck.Weiter(stand, abgegeben) && _amStueck.Speichern(stand))
@@ -398,14 +402,14 @@ public sealed class EchtFormatTeil
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
             return;
         }
-        if (_a.Laeuft)
+        if (Laeuft)
         {
             Zeigen();
             return;
         }
         var satz = gewaehlt ?? EchtAblauf.NaechsterSatz(saetze, art, Gesamtstand.Verlauf(Zustand.Lernstand))!;
         var frage = Beschriftungen.Einsetzen(EchtTexte.StartFrage, bereich.Name, satz.Firma, satz.Minuten);
-        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft())
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
         {
             return;
         }

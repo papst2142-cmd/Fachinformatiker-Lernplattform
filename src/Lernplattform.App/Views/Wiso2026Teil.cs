@@ -165,15 +165,8 @@ public sealed class Wiso2026Teil
         Malen();
     }
 
-    private static string Note(int p) => p switch
-    {
-        >= 92 => "Note 1 (sehr gut)",
-        >= 81 => "Note 2 (gut)",
-        >= 67 => "Note 3 (befriedigend)",
-        >= 50 => "Note 4 (ausreichend)",
-        >= 30 => "Note 5 (mangelhaft)",
-        _ => "Note 6 (ungenügend)",
-    };
+    // Weisung L-13 (Fund L06-1): Note nur aus dem einen Notenschluessel des Programms
+    private static string Note(int p) => "Note " + Core.Lernen.Trainer.Note(p);
 
     private void Malen()
     {

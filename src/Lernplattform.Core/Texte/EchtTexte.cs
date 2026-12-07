@@ -37,6 +37,11 @@ public static class EchtTexte
     public const string AmStueckOhneSatz = "Für „Ganze AP2 am Stück“ fehlt ein passender Satz. Bei FIAE und FIDP braucht Bereich 2 "
         + "einen Satz derselben Firma wie Bereich 1.";
     public const string AmStueckBewerten = "Alle Teile sind abgegeben. Jetzt bewertest du %s selbst mit der Musterlösung.";
+    public const string WisoFrage = "Wirtschafts- und Sozialkunde\n\nIm Format 2026: %s · 30 Aufgaben · 100 Punkte.\n\nDie Zeit (%d Minuten) läuft sofort "
+        + "und lässt sich nicht anhalten. Starten?";
+    public const string WisoOhneSatz = "Für Wirtschafts- und Sozialkunde im Format 2026 gibt es in dieser Fassung noch keinen Satz.";
+    public const string WisoZurueck = "Zurück zu Prüfen";
+    public const string WisoZeitUm = "Die Zeit ist um. Der Lösungsbogen wurde abgegeben und vom Programm ausgewertet.";
     public const string AmStueckWisoFehlt = "WiSo im Format 2026 ist in dieser Fassung noch nicht eingebaut; der dritte Teil entfällt.";
     public const string SatzFehlt = "Der Prüfungssatz der gespeicherten Prüfung im echten Format fehlt in diesem Programm. "
         + "Sie bleibt gespeichert, bis das Programm den Satz wieder kennt.";
