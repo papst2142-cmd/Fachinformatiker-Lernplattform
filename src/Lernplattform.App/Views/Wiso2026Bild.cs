@@ -11,7 +11,8 @@ namespace Lernplattform.Views;
 
 /// <summary>
 /// Teil-Thread L-D (Weisung L-10 Frage 5 a): das Bild eines WiSo-Satzes, nur aus Formen gezeichnet (keine fremde Grafik).
-/// Balken mit Werten und Gruppen, Organigramm mit Linien- und Stabsstellen, Sicherheitszeichen aus Form und Farbe.
+/// Balken mit Werten und Gruppen, Organigramm mit Linien- und Stabsstellen, Sicherheitszeichen aus Form und Farbe mit einem
+/// einfachen, selbst gezeichneten Bildzeichen aus Grundformen (Weisung L-17: kein ISO-7010-Piktogramm, keine fremde Grafik).
 /// </summary>
 public static class Wiso2026Bild
 {
@@ -219,27 +220,90 @@ public static class Wiso2026Bild
         var reihe = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var z in bild.Zeichen)
         {
-            var farbe = new SolidColorBrush(Zeichenfarben[z.Farbe]);
-            var weiss = Brushes.White;
-            Control form = z.Form switch
-            {
-                "kreis" => new Ellipse { Width = 80, Height = 80, Fill = farbe },
-                "kreis_balken" => new Canvas { Width = 80, Height = 80, Children =
-                {
-                    new Ellipse { Width = 80, Height = 80, Fill = weiss, Stroke = farbe, StrokeThickness = 9 },
-                    new Line { StartPoint = new Point(16, 16), EndPoint = new Point(64, 64), Stroke = farbe, StrokeThickness = 8 },
-                } },
-                "dreieck" => new Polygon { Points = [new Point(42, 2), new Point(82, 74), new Point(2, 74)], Fill = farbe, Stroke = Brushes.Black, StrokeThickness = 4,
-                    StrokeJoin = PenLineJoin.Round },
-                _ => new Rectangle { Width = 80, Height = 80, Fill = farbe, RadiusX = 4, RadiusY = 4 },
-            };
             reihe.Children.Add(new StackPanel { Spacing = 8, Margin = new Thickness(14, 6), Children =
             {
-                new Border { Width = 90, Height = 90, Child = form, HorizontalAlignment = HorizontalAlignment.Center },
+                new Border { Width = 90, Height = 90, Child = EinZeichen(z), HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = "Zeichen " + z.Marke, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = FontWeight.Bold }
                     .Groesse("Klein").Farbe(TextBlock.ForegroundProperty, "Pinsel.text"),
             } });
         }
         return reihe;
     }
+
+    /// <summary>Ein Zeichen auf 84 x 80: Grundform, Bildzeichen, beim Verbot Ring und Balken obenauf (der Balken liegt ueber dem Bildzeichen).</summary>
+    private static Canvas EinZeichen(WisoZeichen z)
+    {
+        var farbe = new SolidColorBrush(Zeichenfarben[z.Farbe]);
+        var weiss = Brushes.White;
+        var schwarz = Brushes.Black;
+        var c = new Canvas { Width = 84, Height = 80, ClipToBounds = false };
+        switch (z.Form)
+        {
+            case "kreis":
+                c.Children.Add(Bei(new Ellipse { Width = 80, Height = 80, Fill = farbe }, 2, 0));
+                break;
+            case "kreis_balken":
+                c.Children.Add(Bei(new Ellipse { Width = 80, Height = 80, Fill = weiss }, 2, 0));
+                break;
+            case "dreieck":
+                c.Children.Add(new Polygon { Points = [new Point(42, 2), new Point(82, 76), new Point(2, 76)], Fill = farbe, Stroke = schwarz,
+                    StrokeThickness = 4, StrokeJoin = PenLineJoin.Round });
+                break;
+            default:
+                c.Children.Add(Bei(new Rectangle { Width = 80, Height = 80, Fill = farbe, RadiusX = 4, RadiusY = 4 }, 2, 0));
+                break;
+        }
+        // Bildzeichen: nur Rechtecke, Kreise und einfache Pfade, Bezug 84 x 80 (Mitte 42, 40).
+        switch (z.Symbol)
+        {
+            case "handschuh":
+                foreach (var (x, oben) in new[] { (30.0, 22.0), (36.5, 17.0), (43.0, 16.0), (49.5, 20.0) })
+                {
+                    c.Children.Add(Bei(new Rectangle { Width = 5.5, Height = 46 - oben, Fill = weiss, RadiusX = 2.75, RadiusY = 2.75 }, x, oben));
+                }
+                c.Children.Add(Bei(new Rectangle { Width = 25, Height = 22, Fill = weiss, RadiusX = 5, RadiusY = 5 }, 30, 38));
+                c.Children.Add(Pfad("M 31,52 L 21,40 Q 19,36 23,35.5 Q 25,35.5 26.5,37.5 L 33,45 Z", weiss));
+                c.Children.Add(Bei(new Rectangle { Width = 23, Height = 6, Fill = weiss, RadiusX = 1.5, RadiusY = 1.5 }, 31, 61));
+                break;
+            case "zigarette":
+                c.Children.Add(Bei(new Rectangle { Width = 40, Height = 7, Fill = schwarz, RadiusX = 1, RadiusY = 1 }, 18, 45));
+                c.Children.Add(Pfad("M 55,41 Q 51,35 55,29 Q 59,23 55,17", null, schwarz, 2.5));
+                c.Children.Add(Pfad("M 49,41 Q 45,36 49,31 Q 53,26 49,21", null, schwarz, 2.5));
+                break;
+            case "ausrufezeichen":
+                c.Children.Add(Pfad("M 37.5,26 L 46.5,26 L 44,55 L 40,55 Z", schwarz));
+                c.Children.Add(Bei(new Ellipse { Width = 9, Height = 9, Fill = schwarz }, 37.5, 59));
+                break;
+            case "kreuz":
+                c.Children.Add(Bei(new Rectangle { Width = 16, Height = 52, Fill = weiss }, 34, 14));
+                c.Children.Add(Bei(new Rectangle { Width = 52, Height = 16, Fill = weiss }, 16, 32));
+                break;
+            case "feuerloescher":
+                c.Children.Add(Bei(new Rectangle { Width = 18, Height = 42, Fill = weiss, RadiusX = 6, RadiusY = 6 }, 31, 28));
+                c.Children.Add(Bei(new Rectangle { Width = 8, Height = 9, Fill = weiss }, 36, 20));
+                c.Children.Add(Pfad("M 37,22 L 27,17", null, weiss, 4.5));
+                c.Children.Add(Pfad("M 44,22 L 55,22 Q 61,23 60,30 L 58,52", null, weiss, 4.5));
+                c.Children.Add(Bei(new Rectangle { Width = 6, Height = 8, Fill = weiss, RadiusX = 1, RadiusY = 1 }, 55, 51));
+                break;
+        }
+        if (z.Form == "kreis_balken")
+        {
+            c.Children.Add(Bei(new Ellipse { Width = 80, Height = 80, Stroke = farbe, StrokeThickness = 9 }, 2, 0));
+            c.Children.Add(new Line { StartPoint = new Point(18, 16), EndPoint = new Point(66, 64), Stroke = farbe, StrokeThickness = 8 });
+        }
+        return c;
+    }
+
+    private static T Bei<T>(T k, double links, double oben) where T : Control
+    {
+        Canvas.SetLeft(k, links);
+        Canvas.SetTop(k, oben);
+        return k;
+    }
+
+    private static Avalonia.Controls.Shapes.Path Pfad(string daten, IBrush? fuellung, IBrush? strich = null, double dicke = 0) => new()
+    {
+        Data = Geometry.Parse(daten), Fill = fuellung, Stroke = strich, StrokeThickness = dicke,
+        StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
+    };
 }

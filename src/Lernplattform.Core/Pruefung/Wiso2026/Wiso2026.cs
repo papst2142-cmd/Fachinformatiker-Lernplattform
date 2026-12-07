@@ -78,8 +78,8 @@ public sealed record WisoBalken(string Name, IReadOnlyList<double> Werte);
 /// <summary>Kaestchen eines Organigramms; <see cref="Ueber"/> = Kennung der vorgesetzten Stelle, <see cref="Stab"/> = Stabsstelle.</summary>
 public sealed record WisoKnoten(string Kennung, string Text, string? Ueber, bool Stab);
 
-/// <summary>Sicherheitszeichen nur aus Form und Farbe.</summary>
-public sealed record WisoZeichen(string Marke, string Form, string Farbe);
+/// <summary>Sicherheitszeichen aus Form, Farbe und einem einfachen, selbst gezeichneten Bildzeichen (Weisung L-17, kein ISO-Piktogramm).</summary>
+public sealed record WisoZeichen(string Marke, string Form, string Farbe, string Symbol);
 
 /// <summary>
 /// Frage 5 a (Weisung L-10): ab Satz 2 je Satz ein Bild, nur aus Formen in der App gezeichnet, keine fremde Grafik.
@@ -93,6 +93,7 @@ public sealed record WisoBild(string Art, string Kennung, string Titel, string E
     public const string ArtZeichen = "zeichen";
     public static readonly IReadOnlyList<string> Formen = ["kreis", "kreis_balken", "dreieck", "quadrat"];
     public static readonly IReadOnlyList<string> Farben = ["blau", "rot", "gelb", "gruen"];
+    public static readonly IReadOnlyList<string> Symbole = ["handschuh", "zigarette", "ausrufezeichen", "kreuz", "feuerloescher"];
 }
 
 /// <summary>Ein WiSo-Satz (30 Aufgaben).</summary>
@@ -221,11 +222,13 @@ public static class WisoLader
             case WisoBild.ArtZeichen:
                 foreach (var z in b["zeichen"] as JsonArray ?? [])
                 {
-                    zeichen.Add(new WisoZeichen(z!["marke"]!.GetValue<string>(), z["form"]!.GetValue<string>(), z["farbe"]!.GetValue<string>()));
+                    zeichen.Add(new WisoZeichen(z!["marke"]!.GetValue<string>(), z["form"]!.GetValue<string>(), z["farbe"]!.GetValue<string>(),
+                        z["symbol"]?.GetValue<string>() ?? ""));
                 }
-                if (zeichen.Count is < 2 or > 6 || zeichen.Any(z => !WisoBild.Formen.Contains(z.Form) || !WisoBild.Farben.Contains(z.Farbe)))
+                if (zeichen.Count is < 2 or > 6 || zeichen.Any(z => !WisoBild.Formen.Contains(z.Form) || !WisoBild.Farben.Contains(z.Farbe)
+                    || !WisoBild.Symbole.Contains(z.Symbol)))
                 {
-                    throw new WisoLadefehler(wo + ": 2 bis 6 Zeichen mit bekannter Form und Farbe");
+                    throw new WisoLadefehler(wo + ": 2 bis 6 Zeichen mit bekannter Form und Farbe und bekanntem Symbol");
                 }
                 break;
             default:
