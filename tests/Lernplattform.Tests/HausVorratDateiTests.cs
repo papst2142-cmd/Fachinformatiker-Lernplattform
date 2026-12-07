@@ -5,7 +5,7 @@ using Lernplattform.Core.Stadtbau;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// A 1.54.0 (Weisung H-01 Punkt 1a): die Vorrat-Datei <c>inhalte_csharp/spiel/stadtbau/hausnetze.fihv</c> haelt die fertigen
+/// A 1.54.0 (Weisung H-01 Punkt 1a): die Vorrat-Datei <c>inhalte_csharp/spiel/hausvorrat/hausnetze.fihv</c> haelt die fertigen
 /// Hausnetze der aktiven Fassung von Stadt 1, nah und fern, fuer jede Stufe des Spielstands (andere Orte und Tueren) in jeder
 /// Jahreszeit und jedem Fest. Fester Test: die Datei hat genau die Netze, die der frische Bau heute ergibt, jedes Byte fuer Byte
 /// gleich; aendert jemand den Hausbau, ist er rot, bis die Datei neu geschrieben ist (werkzeuge/stadtbau/hausvorrat.sh, nie von
@@ -30,7 +30,7 @@ public sealed class HausVorratDateiTests
 
     private static byte[]? Lesen(string n) => File.Exists(Path.Combine(Pfade.Wurzel, n)) ? File.ReadAllBytes(Path.Combine(Pfade.Wurzel, n)) : null;
 
-    private static string Pfad => Path.Combine(Pfade.Wurzel, AktiveFassung.Ordner, HausVorratDatei.Datei);
+    private static string Pfad => Path.Combine(Pfade.Wurzel, HausVorratDatei.Datei);
 
     /// <summary>Alle Hausnetze (nah und fern) aller Stufen und Zeiten frisch bauen; Schluessel -> Abbild (vor den Questgebern).</summary>
     private static Dictionary<string, Netz.Abbild> AlleFrisch()

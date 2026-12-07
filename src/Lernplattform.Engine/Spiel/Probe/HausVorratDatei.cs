@@ -14,7 +14,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 public sealed class HausVorratDatei
 {
     /// <summary>Name der Datei (Ordner der Fassungen, im Programm eingebettet).</summary>
-    public const string Datei = "hausnetze.fihv";
+    public const string Datei = "inhalte_csharp/spiel/hausvorrat/hausnetze.fihv";
 
     /// <summary>Formatnummer; eine neuere ist ein klarer Fehler.</summary>
     public const int Format = 1;
