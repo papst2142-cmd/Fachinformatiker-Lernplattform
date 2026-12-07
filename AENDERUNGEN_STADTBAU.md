@@ -3,6 +3,13 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.80.0
+
+Das Werkzeug wählt Vulkan jetzt schon bei der ersten 3D-Ansicht nach dem Start.
+
+- Die Prüfung, ob das Gerät sicher über Vulkan zeichnen kann, läuft sofort beim Start (bisher erst nach 20 Sekunden). Öffnet man vorher eine 3D-Ansicht, wartet sie kurz auf das Ergebnis (höchstens 15 Sekunden).
+- Die Prüfung liest ihr Probebild erst zurück, wenn die Grafikkarte sicher fertig gezeichnet hat; auf manchen Tablets wurde Vulkan bisher fälschlich abgelehnt.
+
 ## S 0.79.0
 
 Das Werkzeug kann über Vulkan zeichnen und öffnet seine 3D-Ansichten schneller.
