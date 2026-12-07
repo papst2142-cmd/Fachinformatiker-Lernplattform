@@ -74,7 +74,8 @@ public sealed class HausVorratTests
         try
         {
             var normal = Stand(sz.HausNetz(haus));
-            Assert.Equal(1, HausVorrat.Anzahl);
+            // Weisung H-06: je Haus zwei Eintraege, die Form und das fertige Netz (zweite Stufe)
+            Assert.Equal(2, HausVorrat.Anzahl);
             Assert.Equal(normal, Stand(sz.HausNetz(haus)));
             Assert.Equal(1, HausVorrat.Treffer);
             // Gegenprobe an: kein Vorrat (weder holen noch merken)
@@ -84,7 +85,7 @@ public sealed class HausVorratTests
                 var ohneT = Stand(sz.HausNetz(haus));
                 Assert.NotEqual(normal, ohneT);
                 Assert.Equal(1, HausVorrat.Treffer);
-                Assert.Equal(1, HausVorrat.Anzahl);
+                Assert.Equal(2, HausVorrat.Anzahl);
             }
             finally
             {
@@ -104,7 +105,7 @@ public sealed class HausVorratTests
                 StadtSzene.TexturenAusFuerTests = false;
                 HausVorrat.AnFuerTests = true;
             }
-            Assert.Equal(2, HausVorrat.Anzahl);
+            Assert.Equal(4, HausVorrat.Anzahl);
             // der Vergleich findet ein anderes Haus
             Assert.NotEqual(normal, Stand(sz.HausNetz(sz.Haeuser.First(h => h.Id == "bank"))));
         }

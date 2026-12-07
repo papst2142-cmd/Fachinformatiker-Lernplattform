@@ -597,6 +597,14 @@ public sealed partial class StadtSzene
         // Weisung H-06 (Nico 07.12.: die Abwechslung bleibt wie heute): der Vorrat haelt die Form des Hauses (bis zu den T-Stoessen,
         // ohne Licht und ohne Texturen); Licht und Texturen kommen danach je Haus, darum bekommt genau das Glas, das leuchtet, die
         // Glas-Textur, wie im Bau mit dem Wuerfel vorher
+        // zweite Stufe: das fertige Netz desselben Hauses am selben Ort mit demselben Licht
+        var fertigSchluessel = schluessel is null ? null : FertigSchluessel(schluessel, r, ausEcken);
+        if (fertigSchluessel is not null && HausVorrat.Holen(fertigSchluessel) is { } fertig)
+        {
+            Fassadenregeln.Stuecke = null;
+            QuestgeberAmHaus(fertig, haus, fern);
+            return fertig;
+        }
         if (schluessel is not null && HausVorrat.Holen(schluessel) is { } form)
         {
             netz = form;
@@ -638,6 +646,10 @@ public sealed partial class StadtSzene
         if (spaeter)
         {
             netz.Verschieben(r);
+        }
+        if (fertigSchluessel is not null)
+        {
+            HausVorrat.Merken(fertigSchluessel, netz, fertig: true);
         }
         QuestgeberAmHaus(netz, haus, fern);
         return netz;

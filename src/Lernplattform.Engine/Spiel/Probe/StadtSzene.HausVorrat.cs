@@ -36,7 +36,7 @@ public static class HausVorrat
     /// <summary>Netze aus dem Vorrat seit dem Start (bzw. seit <see cref="Leeren"/>).</summary>
     public static int Treffer => _treffer;
 
-    /// <summary>Neu gerechnete und gemerkte Netze seit dem Start (bzw. seit <see cref="Leeren"/>).</summary>
+    /// <summary>Neu gerechnete und gemerkte Netze (Formen, ohne die fertigen Netze der zweiten Stufe) seit dem Start (bzw. seit <see cref="Leeren"/>).</summary>
     public static int Neu => _neu;
 
     /// <summary>Anzahl der gemerkten Netze.</summary>
@@ -106,7 +106,7 @@ public static class HausVorrat
         return Netz.AusAbbild(a);
     }
 
-    internal static void Merken(string schluessel, Netz netz)
+    internal static void Merken(string schluessel, Netz netz, bool fertig = false)
     {
         var a = netz.AbbildNehmen();
         if (SammlerTest.Value is { } sammler)
@@ -125,7 +125,10 @@ public static class HausVorrat
         if (Netze.TryAdd(schluessel, a))
         {
             Interlocked.Add(ref _bytes, a.Bytes);
-            Interlocked.Increment(ref _neu);
+            if (!fertig)
+            {
+                Interlocked.Increment(ref _neu);
+            }
         }
     }
 }
@@ -190,7 +193,7 @@ public sealed partial class StadtSzene
             StadtTueren.TuerenWegAltFuerTests, StadtTueren.WeitereTuerenAltFuerTests, StadtTueren.FassadeAltFuerTests,
             StadtTueren.WeitereObenAltFuerTests, StadtTueren.WandDanebenAltFuerTests, StadtTueren.AufWandAltFuerTests,
             Fernform.BaumAltFuerTests, Dachregeln.EntwurfFarbenFuerTests, Dachregeln.VordachAusFuerTests, Nachtlicht.OhneStrasseAltFuerTests,
-            StadtTueren.FlachAltFuerTests, LichtImBauFuerTests, WeltKoordinatenFuerTests,
+            StadtTueren.FlachAltFuerTests, LichtImBauFuerTests, WeltKoordinatenFuerTests, TexturenInHauskoordinatenFuerTests,
         ];
         Netz.Zahl(h, schalter.Length);
         foreach (var x in schalter)
@@ -198,6 +201,26 @@ public sealed partial class StadtSzene
             Netz.Zahl(h, x ? 1 : 0);
         }
         netz.InSchluessel(h);
+        return Convert.ToHexString(h.GetHashAndReset());
+    }
+
+    /// <summary>
+    /// Weisung H-06: Schluessel des fertigen Hausnetzes (zweite Stufe des Vorrats): der Schluessel der Form, dazu der Ort des Hauses
+    /// (r bitgenau; Texturen und Fensterbild rechnen in der Welt) und die Scheiben, die der Wuerfel ausschaltet. Gleich nur fuer
+    /// dasselbe Haus am selben Ort mit demselben Licht (Werkzeug: Neubau nach einer Aenderung daneben; Spiel: Vorrat-Datei).
+    /// </summary>
+    private static string FertigSchluessel(string form, Vector3 r, List<int>? ausEcken)
+    {
+        using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Text(h, "HausVorrat 3 fertig");
+        Text(h, form);
+        Netz.Zahl(h, BitConverter.SingleToInt32Bits(r.X));
+        Netz.Zahl(h, BitConverter.SingleToInt32Bits(r.Z));
+        Netz.Zahl(h, ausEcken?.Count ?? -1);
+        foreach (var e in (IEnumerable<int>?)ausEcken?.Order() ?? [])
+        {
+            Netz.Zahl(h, e);
+        }
         return Convert.ToHexString(h.GetHashAndReset());
     }
 
