@@ -147,23 +147,12 @@ public sealed partial class StadtFlaeche
         return IntPtr.Zero;
     }
 
-    /// <summary>Beim Einrichten: Programm fuer Saetze und die beiden Funktionen des Treibers.</summary>
-    private void InstanzenEinrichten(GlInterface gl, bool es, GlVersion v)
+    /// <summary>Beim Einrichten: die beiden Funktionen des Treibers (das Programm fuer Saetze kommt seit A 1.53.1 mit dem Programmsatz der Jahreszeit, <see cref="ProgrammeWaehlen"/>).</summary>
+    private void InstanzenEinrichten(GlInterface gl)
     {
         _glTeiler = GlFunktion(gl, "glVertexAttribDivisor", "glVertexAttribDivisorARB", "glVertexAttribDivisorEXT");
         _glInstanziert = GlFunktion(gl, "glDrawElementsInstanced", "glDrawElementsInstancedARB", "glDrawElementsInstancedEXT");
         InstancingDa = _glTeiler != IntPtr.Zero && _glInstanziert != IntPtr.Zero && gl.IsGenVertexArraysAvailable;
-        if (!InstancingDa)
-        {
-            return;
-        }
-        _instanzProgramm = Programm(gl, es, v, instanzen: true);
-        _instanzOrtSichtProj = gl.GetUniformLocationString(_instanzProgramm, "uSichtProj");
-        _instanzOrtHell = gl.GetUniformLocationString(_instanzProgramm, "uHell");
-        _instanzOrtDurch = gl.GetUniformLocationString(_instanzProgramm, "uDurch");
-        _instanzLichtOrte = [.. new[] { "uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
-        _instanzDunstOrte = DunstOrte(gl, _instanzProgramm);
-        _instanzTanneOrte = [.. new[] { "uTanneAn", "uTanneSaat", "uTanneB", "uTanneH", "uTanneFuss", "uLaubH" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
     }
 
     /// <summary>Saetze hochladen (alte vorher frei).</summary>

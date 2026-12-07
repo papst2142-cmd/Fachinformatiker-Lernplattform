@@ -26,7 +26,11 @@ public static class VulkanShaderQuellen
         {
             foreach (var (autos, instanzen) in new[] { (false, false), (true, false), (false, true) })
             {
-                yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex);
+                // A 1.53.1 (Weisung P12-695): je Jahreszeit ein Programm (Jahreszeit fest im Pixel-Shader)
+                for (var jz = 0; jz < 4; jz++)
+                {
+                    yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex, jz);
+                }
             }
         }
     }

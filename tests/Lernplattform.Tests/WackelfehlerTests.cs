@@ -54,6 +54,29 @@ public sealed class WackelfehlerTests : IDisposable
     }
 
     /// <summary>
+    /// A 1.53.1 (Lauf 1462, macos-15-intel Lernteil, Sammelliste 522): die Scroll-Messung schreibt lernteil_bilder.log in den
+    /// Datenordner, die Paket-Probe scrollt dabei selbst; der Abdruck war "ANDERS: lernteil_bilder.log". Nur diese
+    /// Diagnose-Datei im Wurzelordner zaehlt nicht; Gegenproben: alter Abdruck rot, dieselbe Datei im Unterordner und jede
+    /// andere Datei bleiben rot.
+    /// </summary>
+    [Fact]
+    public void Abdruck522_ScrollMessungZaehltNicht_AndereDateiSchon()
+    {
+        File.WriteAllText(Path.Combine(_tmp, "lernplattform.db"), "db");
+        Directory.CreateDirectory(Path.Combine(_tmp, "pakete"));
+        var vorher = OrdnerAbdruck.Abdruck(_tmp);
+        File.WriteAllText(Path.Combine(_tmp, ScrollBildZeiten.DateiName), "Scrollen 10 s: 600 Bilder");
+        Assert.Equal(vorher, OrdnerAbdruck.Abdruck(_tmp));
+        Assert.NotEqual(AlterAbdruck(_tmp, vorher), vorher);
+        File.WriteAllText(Path.Combine(_tmp, "pakete", ScrollBildZeiten.DateiName), "x");
+        Assert.NotEqual(vorher, OrdnerAbdruck.Abdruck(_tmp));
+        File.Delete(Path.Combine(_tmp, "pakete", ScrollBildZeiten.DateiName));
+        Assert.Equal(vorher, OrdnerAbdruck.Abdruck(_tmp));
+        File.WriteAllText(Path.Combine(_tmp, "lernplattform.db"), "db2");
+        Assert.NotEqual(vorher, OrdnerAbdruck.Abdruck(_tmp));
+    }
+
+    /// <summary>
     /// Sammelliste 423 (Lauf 1158, macos-15) und 425 (A 1.3.1): der Eintrag „Abruf (Signal USR1)“ aus Lauf 1158 entstand, weil
     /// die Laufzeit am Mac SIGUSR1 selbst nutzt. Seit A 1.3.1 hoert das Programm am Mac auf SIGINFO; ein Abruf-Eintrag ist in
     /// Start-Test-Proben darum wieder auf jedem System ein Fund (die Mac-Ausnahme aus A 1.3.0 ist entfallen, strenger).

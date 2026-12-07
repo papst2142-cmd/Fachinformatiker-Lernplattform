@@ -13,11 +13,16 @@ namespace Lernplattform.Core.Diagnose;
 /// </summary>
 public static class OrdnerAbdruck
 {
-    /// <summary>Alle Dateien und Ordner (relativ, sortiert) mit SHA-256, ohne haenger.log im Wurzelordner.</summary>
+    /// <summary>
+    /// Alle Dateien und Ordner (relativ, sortiert) mit SHA-256, ohne haenger.log und ohne lernteil_bilder.log im Wurzelordner.
+    /// A 1.53.1 (Lauf 1462, Intel-Mac): die Scroll-Messung (<see cref="ScrollBildZeiten.DateiName"/>, nur Diagnose fuer den
+    /// Problembericht) schreibt nach jedem Scrollen; die Paket-Probe scrollt selbst. Dieselbe Datei in einem Unterordner und
+    /// jede andere Datei zaehlen weiter.
+    /// </summary>
     public static string Abdruck(string ordner) => !Directory.Exists(ordner) ? "" : string.Join("\n",
         Directory.GetFileSystemEntries(ordner, "*", SearchOption.AllDirectories)
             .Select(p => (Pfad: p, Rel: Path.GetRelativePath(ordner, p)))
-            .Where(p => p.Rel != Haenger.LogName)
+            .Where(p => p.Rel != Haenger.LogName && p.Rel != ScrollBildZeiten.DateiName)
             .OrderBy(p => p.Rel, StringComparer.Ordinal)
             .Select(p => p.Rel + (File.Exists(p.Pfad) ? " " + Convert.ToHexStringLower(SHA256.HashData(Lesen(p.Pfad))) : "/")));
 

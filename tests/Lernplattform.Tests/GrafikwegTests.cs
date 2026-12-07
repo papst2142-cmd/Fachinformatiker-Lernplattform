@@ -5,8 +5,8 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Weisung P12-679 (Nico 05.12.2026 22:45 MEZ): automatische Wahl Vulkan/OpenGL auch am Mac. Abnahmesaetze:
-/// (1) die Probe entscheidet auf jedem System, Rueckfall OpenGL; (2) nur am Mac zusaetzlich: Vulkan nur, wenn Vulkan gemessen nicht
-/// langsamer ist als OpenGL; (3) Nicos MacBook (Probe nein, Absturz im Treiber abgefangen) nimmt OpenGL mit Grund; (4) der Bericht
+/// (1) die Probe entscheidet auf jedem System, Rueckfall OpenGL; (2) seit A 1.53.1 (Weisung P12-702/703, Nicos S24 Ultra) auf ALLEN
+/// Geraeten (vorher nur am Mac): Vulkan nur, wenn Vulkan gemessen nicht langsamer ist als OpenGL; (3) Nicos MacBook (Probe nein, Absturz im Treiber abgefangen) nimmt OpenGL mit Grund; (4) der Bericht
 /// zeigt auf allen Geraeten „Grafikweg: … (Grund: …)“; (5) der Notschalter LERNPLATTFORM_MAC_OPENGL=1 erzwingt am Mac OpenGL.
 /// Jede Regel hat ihre Gegenprobe.
 /// </summary>
@@ -17,8 +17,11 @@ public class GrafikwegTests
     private static GrafikwegWahl Mac(IReadOnlyList<string> probe, (double, double)? vergleich, bool notschalter = false) =>
         Grafikweg.Waehlen(mac: true, notschalter, zeichnenEingebaut: true, probe, vergleich);
 
-    private static GrafikwegWahl Pc(IReadOnlyList<string> probe) =>
-        Grafikweg.Waehlen(mac: false, notschalter: false, zeichnenEingebaut: true, probe, vergleich: null);
+    private static GrafikwegWahl Pc(IReadOnlyList<string> probe, (double, double)? vergleich = null) =>
+        Grafikweg.Waehlen(mac: false, notschalter: false, zeichnenEingebaut: true, probe, vergleich);
+
+    /// <summary>Gemessen: Vulkan schneller als OpenGL.</summary>
+    private static readonly (double, double) Schneller = (6.0, 8.3);
 
     /// <summary>Probe nein -> OpenGL, am Mac und anderswo; der Grund ist die Zeile der Probe.</summary>
     [Fact]
@@ -28,8 +31,8 @@ public class GrafikwegTests
         Assert.Equal(GrafikwegArt.OpenGl, Pc(nein).Weg);
         Assert.Equal(GrafikwegArt.OpenGl, Mac(nein, (1, 2)).Weg);
         Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe: nein (kein Vulkan-Treiber))", Pc(nein).Zeile);
-        // Gegenprobe: dieselbe Lage mit „ja“ waehlt Vulkan
-        Assert.Equal(GrafikwegArt.Vulkan, Pc(Ja).Weg);
+        // Gegenprobe: dieselbe Lage mit „ja“ (und gemessen nicht langsamer) waehlt Vulkan
+        Assert.Equal(GrafikwegArt.Vulkan, Pc(Ja, Schneller).Weg);
         Assert.Equal(GrafikwegArt.Vulkan, Mac(Ja, (1, 2)).Weg);
     }
 
@@ -47,23 +50,54 @@ public class GrafikwegTests
     {
         var langsamer = Mac(Ja, (8.4, 8.3));
         Assert.Equal(GrafikwegArt.OpenGl, langsamer.Weg);
-        Assert.Equal("Grafikweg: OpenGL (Grund: Mac: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 8.4 ms gegen OpenGL 8.3 ms))", langsamer.Zeile);
+        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 8.4 ms gegen OpenGL 8.3 ms))", langsamer.Zeile);
         Assert.Equal(GrafikwegArt.Vulkan, Mac(Ja, (8.3, 8.3)).Weg);
         var schneller = Mac(Ja, (6.0, 8.3));
         Assert.Equal(GrafikwegArt.Vulkan, schneller.Weg);
-        Assert.Equal("Grafikweg: Vulkan (Grund: Mac: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms gegen OpenGL 8.3 ms))", schneller.Zeile);
+        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms gegen OpenGL 8.3 ms))", schneller.Zeile);
     }
 
-    /// <summary>Mac ohne gueltigen Vergleich -> OpenGL; Gegenprobe: anderswo braucht es keinen Vergleich.</summary>
+    /// <summary>Ohne gueltigen Vergleich -> OpenGL, seit A 1.53.1 auf allen Geraeten (vorher nur am Mac).</summary>
     [Fact]
-    public void Mac_OhneVergleich_OpenGl()
+    public void OhneVergleich_OpenGl_AlleGeraete()
     {
         Assert.Equal(GrafikwegArt.OpenGl, Mac(Ja, null).Weg);
         Assert.Equal(GrafikwegArt.OpenGl, Mac(Ja, (double.NaN, 8)).Weg);
         Assert.Equal(GrafikwegArt.OpenGl, Mac(Ja, (0, 8)).Weg);
         Assert.Equal(GrafikwegArt.OpenGl, Mac(Ja, (6, double.PositiveInfinity)).Weg);
-        Assert.Equal(GrafikwegArt.Vulkan, Pc(Ja).Weg);
+        Assert.Equal(new GrafikwegWahl(GrafikwegArt.OpenGl, "Vulkan-Probe ja, Vergleich mit OpenGL noch nicht gemessen"), Pc(Ja));
+        Assert.Equal(GrafikwegArt.OpenGl, Pc(Ja, (double.NaN, 8)).Weg);
+        // Gegenprobe: mit gueltigem Vergleich (nicht langsamer) Vulkan
+        Assert.Equal(GrafikwegArt.Vulkan, Pc(Ja, Schneller).Weg);
     }
+
+    /// <summary>
+    /// Weisung P12-702/703 (Nicos S24 Ultra, Adreno 750, 120 Hz, A 1.53.0): Vulkan-Probe ja und Dreieck richtig, aber mit Vulkan
+    /// 57-66 Bilder/s (Abstand ~16,7 ms), mit OpenGL 107-120 (~8,3 ms). Der Fall muss OpenGL waehlen, Grund mit beiden Zeiten.
+    /// Gegenprobe Stand A 1.53.0: ohne Vergleich ausserhalb des Mac waere es Vulkan gewesen.
+    /// </summary>
+    [Fact]
+    public void S24_ProbeJaAberLangsamer_OpenGl()
+    {
+        string[] s24 = ["Vulkan-Probe: ja (Vulkan 1.3.284 zeichnet richtig)", "  Geraet: Adreno (TM) 750"];
+        var wahl = Pc(s24, (16.7, 8.3));
+        Assert.Equal(GrafikwegArt.OpenGl, wahl.Weg);
+        Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, aber Vulkan langsamer (Vulkan 16.7 ms gegen OpenGL 8.3 ms))", wahl.Zeile);
+        // Gegenprobe A 1.53.0: ausserhalb des Mac genuegte die Probe (so kam Nico zu Vulkan)
+        Assert.Equal(GrafikwegArt.Vulkan, AlteRegelA1530(s24));
+        // ein schnelleres Geraet behaelt Vulkan
+        Assert.Equal(GrafikwegArt.Vulkan, Pc(s24, (8.2, 8.3)).Weg);
+        // Quelltext: das Spiel misst auf allen Geraeten (nicht nur am Mac) und gibt den Vergleich in die Wahl
+        var jetzt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "Vulkan", "ZeichenwegJetzt.cs"));
+        Assert.DoesNotContain("IsMacOS())\n        {\n            return;", jetzt, StringComparison.Ordinal);
+        Assert.Contains("var (vergleich, vulkanMessen) = Zeichenweg.Vergleich(gelesen);", jetzt, StringComparison.Ordinal);
+        var messen = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Vorladen.cs"));
+        Assert.Contains("Vulkan.ZeichenwegJetzt.BildZeit(abstandMs, ZeichnetMitVulkan);", messen, StringComparison.Ordinal);
+    }
+
+    /// <summary>Die Regel bis A 1.53.0 (nur zur Gegenprobe): ausserhalb des Mac waehlte die Probe allein.</summary>
+    private static GrafikwegArt AlteRegelA1530(IReadOnlyList<string> probe) =>
+        probe.FirstOrDefault()?.StartsWith("Vulkan-Probe: ja", StringComparison.Ordinal) == true ? GrafikwegArt.Vulkan : GrafikwegArt.OpenGl;
 
     /// <summary>
     /// Nicos MacBook (Bericht A 1.51.0, fi-fehlerberichte 8c4179f): Probe nein, auch schonend nein, Absturz im Treiber abgefangen
@@ -88,19 +122,19 @@ public class GrafikwegTests
         var wahl = Mac(Ja, (6, 8), notschalter: true);
         Assert.Equal(new GrafikwegWahl(GrafikwegArt.OpenGl, "Notschalter LERNPLATTFORM_MAC_OPENGL=1"), wahl);
         Assert.Equal(GrafikwegArt.Vulkan, Mac(Ja, (6, 8)).Weg);
-        Assert.Equal(GrafikwegArt.Vulkan, Grafikweg.Waehlen(mac: false, notschalter: true, zeichnenEingebaut: true, Ja, null).Weg);
+        Assert.Equal(GrafikwegArt.Vulkan, Grafikweg.Waehlen(mac: false, notschalter: true, zeichnenEingebaut: true, Ja, (6, 8)).Weg);
     }
 
     /// <summary>
-    /// Seit G4b (A 1.52.0) ist das Zeichnen ueber Vulkan eingebaut: Probe ja = Vulkan (PC, Handy), am Mac erst mit Vergleich;
+    /// Seit G4b (A 1.52.0) ist das Zeichnen ueber Vulkan eingebaut: Probe ja (und seit A 1.53.1 gemessen nicht langsamer) = Vulkan;
     /// Gegenprobe: mit zeichnenEingebaut = false bliebe es bei OpenGL und dem Grund „noch nicht eingebaut“.
     /// </summary>
     [Fact]
     public void SeitG4b_VulkanBeiProbeJa()
     {
         Assert.True(Grafikweg.ZeichnenEingebaut);
-        var wahl = Grafikweg.Waehlen(mac: false, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, null);
-        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja)", wahl.Zeile);
+        var wahl = Grafikweg.Waehlen(mac: false, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, (6, 8));
+        Assert.Equal("Grafikweg: Vulkan (Grund: Vulkan-Probe ja und nicht langsamer (Vulkan 6.0 ms gegen OpenGL 8.0 ms))", wahl.Zeile);
         Assert.Equal(GrafikwegArt.OpenGl, Grafikweg.Waehlen(mac: true, notschalter: false, Grafikweg.ZeichnenEingebaut, Ja, null).Weg);
         var ohne = Grafikweg.Waehlen(mac: false, notschalter: false, zeichnenEingebaut: false, Ja, null);
         Assert.Equal("Grafikweg: OpenGL (Grund: Vulkan-Probe ja, Zeichnen ueber Vulkan ist noch nicht eingebaut)", ohne.Zeile);
@@ -114,10 +148,14 @@ public class GrafikwegTests
     public void Bericht_ZeigtGrafikweg()
     {
         var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "App.axaml.cs"));
-        Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen];", app, StringComparison.Ordinal);
+        Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen,", app, StringComparison.Ordinal);
+        // A 1.53.1 (Weisung P12-697 Punkt 4): danach die Zeile „Shader-Variante: …“
+        Assert.Contains("Spiel.StadtFlaeche.ShaderZeile];", app, StringComparison.Ordinal);
         var messung = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "VulkanMessung.cs"));
-        Assert.Contains("OperatingSystem.IsMacOS(),", messung, StringComparison.Ordinal);
-        Assert.Contains("Environment.GetEnvironmentVariable(Core.Spiel.Probe.Grafikweg.MacNotschalter) == \"1\",", messung, StringComparison.Ordinal);
+        // A 1.53.1 (Weisung P12-702): die Zeile im Bericht kommt aus derselben Automatik wie die Wahl (mit Vergleich, alle Geraete)
+        Assert.Contains("public static GrafikwegWahl Grafikweg() => Vulkan.ZeichenwegJetzt.Automatik();", messung, StringComparison.Ordinal);
+        var jetzt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "Vulkan", "ZeichenwegJetzt.cs"));
+        Assert.Contains("Grafikweg.Waehlen(OperatingSystem.IsMacOS(), Environment.GetEnvironmentVariable(Grafikweg.MacNotschalter) == \"1\",", jetzt, StringComparison.Ordinal);
         // Lehre P12-628: die Probe abzuschalten ist keine Loesung; die Wahl liest nur ihr Ergebnis
         Assert.Contains("VulkanRegeln.Plan(OperatingSystem.IsWindows() || OperatingSystem.IsLinux())", messung, StringComparison.Ordinal);
     }

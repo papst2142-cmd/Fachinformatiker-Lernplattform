@@ -40,6 +40,8 @@ public sealed partial class StadtFlaeche
         public void SzeneBeginnen(float hell, Tageslicht.Licht licht, Vector3 auge, bool draussen, StadtSzene? szene)
         {
             var gl = Gl;
+            // A 1.53.1 (Weisung P12-695): Programmsatz der Jahreszeit dieser Szene (fest im Shader)
+            f.ProgrammeWaehlen(gl, Jahreszeitnummer(draussen, szene));
             f.TexturenBinden(gl, draussen);
             f.JahreszeitBinden(gl, draussen, szene);
             gl.UseProgram(f._programm);

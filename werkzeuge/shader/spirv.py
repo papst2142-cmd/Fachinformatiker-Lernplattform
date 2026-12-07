@@ -5,6 +5,10 @@ Ablauf:
   python3 -I werkzeuge/shader/spirv.py schreiben   # nach jeder Aenderung an StadtFlaeche.Shader.cs (Desktop vorher bauen)
   python3 -I werkzeuge/shader/spirv.py pruefen     # passt das eingecheckte SPIR-V zur Quelle? (ohne glslang)
 
+A 1.53.1 (Weisung P12-698/701, Shader-Budget): "schreiben" zaehlt je Programm im Pixel-Shader nach `spirv-opt -O`
+Befehle, Texturabrufe (OpImageSample*) und Verzweigungen (OpBranchConditional) und legt sie als "budget" in programme.json
+ab; der Test ShaderBudgetTests prueft sie auf allen Systemen gegen die feste Tabelle (ohne glslang/spirv-tools).
+
 Das Programm schreibt mit dem Schalter LERNPLATTFORM_SPIRV_QUELLEN alle Quelltexte, die das Spiel unter Vulkan
 uebersetzen kann (es meldet dort OpenGL ES 3.0). Dieses Werkzeug passt sie fuer Vulkan an (nur zwei feste Schritte:
 '#version 300 es' -> '#version 310 es', Tiefe am Ende des Ecken-Shaders von OpenGL [-1, 1] auf Vulkan [0, 1]), uebersetzt
@@ -89,6 +93,19 @@ def reflexion(text):
     return uniforms, block
 
 
+def budget(frag_spv, pixel):
+    """Shader-Budget des Pixel-Shaders (wie Meldung P12-411): spirv-opt -O, dann im Text ab der ersten Funktion zaehlen."""
+    opt = frag_spv + ".opt"
+    subprocess.run(["spirv-opt", "-O", frag_spv, "-o", opt], check=True)
+    text = subprocess.run(["spirv-dis", opt], capture_output=True, text=True, check=True).stdout
+    os.remove(opt)
+    teil = text.split("OpFunction ", 1)[1]
+    befehle = sum(1 for z in teil.splitlines() if "=" in z or z.strip().startswith("Op"))
+    jz = re.search(r"^#define JZ (\d)$", pixel, re.M)
+    return {"befehle": befehle, "abrufe": teil.count("OpImageSample"), "verzweigungen": teil.count("OpBranchConditional"),
+            "jahreszeit": int(jz.group(1)) if jz else -1, "ohne_tex": bool(re.search(r"^#define OHNE_TEX\b", pixel, re.M))}
+
+
 def glslang_version():
     aus = subprocess.run(["glslangValidator", "--version"], capture_output=True, text=True, check=True).stdout
     return aus.splitlines()[0].strip()
@@ -97,6 +114,8 @@ def glslang_version():
 def schreiben():
     if shutil.which("glslangValidator") is None:
         sys.exit("FEHLER: glslangValidator fehlt (apt-get install glslang-tools)")
+    if shutil.which("spirv-opt") is None or shutil.which("spirv-dis") is None:
+        sys.exit("FEHLER: spirv-opt/spirv-dis fehlen (apt-get install spirv-tools)")
     with tempfile.TemporaryDirectory() as tmp:
         programme = quellen(os.path.join(tmp, "quellen"))
         neu = {}
@@ -120,6 +139,7 @@ def schreiben():
                 datei = name + "." + stufe + ".spv"
                 dateien[datei] = daten
                 eintrag[stufe] = {"datei": datei, "sha256": hashlib.sha256(daten).hexdigest()}
+            eintrag["budget"] = budget(os.path.join(arbeit, "frag.spv"), pixel)
             neu[name] = eintrag
         os.makedirs(ZIEL, exist_ok=True)
         for alt in os.listdir(ZIEL):
@@ -148,6 +168,8 @@ def pruefen():
             continue
         if e["ecke"] != summe(ecke) or e["pixel"] != summe(pixel):
             fehler.append(name + ": Pruefsumme der Quelle passt nicht")
+        if not isinstance(e.get("budget"), dict):
+            fehler.append(name + ": ohne Shader-Budget ('spirv.py schreiben' laufen lassen)")
         for stufe in ("vert", "frag"):
             with open(os.path.join(ZIEL, e[stufe]["datei"]), "rb") as d:
                 if hashlib.sha256(d.read()).hexdigest() != e[stufe]["sha256"]:
