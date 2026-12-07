@@ -8,6 +8,8 @@ on:
   push:
     branches: ["claude/project-thread-duggzq"]
     paths: ["probe_godot/**", ".github/workflows/godot_probe.yml"]
+  # 07.12.2026: nach der GitHub-Stoerung hingen Laeufe; Neustart ohne Push (Knopf "Run workflow")
+  workflow_dispatch:
 
 permissions:
   contents: read
