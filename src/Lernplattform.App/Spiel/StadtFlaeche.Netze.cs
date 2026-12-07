@@ -486,6 +486,10 @@ public sealed partial class StadtFlaeche
         {
             // B-08 (1a): die Baum-Gruppe einer Kachel mit ihrem eigenen Programm (Matrizen je Programm neu)
             var teil = netz.TeilAb(start);
+            if (TeilprobeWeg(teil))
+            {
+                continue;
+            }
             if (teil != teilJetzt)
             {
                 var o = TeilAktiv(gl, teil);
@@ -514,6 +518,10 @@ public sealed partial class StadtFlaeche
 
     private unsafe void Zeichnen(GlInterface gl, GlNetz netz, Matrix4x4 modell, Matrix4x4 sichtProj)
     {
+        if (TeilprobeWeg(netz.Teil))
+        {
+            return;
+        }
         var mvp = modell * sichtProj;
         var o = TeilAktiv(gl, netz.Teil);
         gl.UniformMatrix4fv(o?.Mvp ?? _ortMvp, 1, false, &mvp);

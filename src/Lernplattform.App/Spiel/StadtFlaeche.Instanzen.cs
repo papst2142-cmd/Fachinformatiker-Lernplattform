@@ -299,6 +299,11 @@ public sealed partial class StadtFlaeche
                 }
                 var netz = fern ? s.Fern! : s.Nah;
                 var puffer = fern ? s.LagenFern : s.LagenNah;
+                if (TeilprobeWeg(netz.Teil))
+                {
+                    // Teilprobe (B-09 2a): Saetze dieses Teils weglassen
+                    continue;
+                }
                 if (puffer == 0)
                 {
                     // ohne Instancing: jedes Stueck ein Aufruf mit dem Programm der Szene

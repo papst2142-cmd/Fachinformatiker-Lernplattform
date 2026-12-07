@@ -160,8 +160,8 @@ public class GrafikwegTests
         var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "App.axaml.cs"));
         Assert.Contains("[Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen,", app, StringComparison.Ordinal);
         // A 1.53.1 (Weisung P12-697 Punkt 4): danach die Zeile „Shader-Variante: …“
-        // B-08: danach die Zeile „Netze je Shader-Teil: …“
-        Assert.Contains("Spiel.StadtFlaeche.ShaderZeile, Spiel.StadtFlaeche.TeileZeile];", app, StringComparison.Ordinal);
+        // B-08: danach die Zeilen „Netze je Shader-Teil: …“ und „Teilprobe …“
+        Assert.Contains("Spiel.StadtFlaeche.ShaderZeile, Spiel.StadtFlaeche.TeileZeile, Spiel.StadtFlaeche.TeilprobeZeile];", app, StringComparison.Ordinal);
         var messung = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "VulkanMessung.cs"));
         // A 1.53.1 (Weisung P12-702): die Zeile im Bericht kommt aus derselben Automatik wie die Wahl (mit Vergleich, alle Geraete)
         // B-08 Punkt 3: mit OpenGL in den Optionen haengt die Zeile an, dass der Vergleich ruht (GrafikwegOptionTests)

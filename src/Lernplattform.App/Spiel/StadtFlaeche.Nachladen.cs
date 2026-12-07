@@ -370,7 +370,7 @@ public sealed partial class StadtFlaeche
                 _fernLaeufe.Add(b);
             }
         }
-        if (_fernLaeufe.Count > 0 && _fernKaesten is { } fk)
+        if (_fernLaeufe.Count > 0 && _fernKaesten is { } fk && !TeilprobeWeg(fk.Teil))
         {
             _fernLaeufe.Sort((a, b) => a.Start.CompareTo(b.Start));
             var modell = Matrix4x4.Identity;
