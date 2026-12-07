@@ -745,6 +745,16 @@ public abstract class GlFlaeche : Control
         private int _nachherOffen;
         private bool _ausgeschaltet;
 
+        /// <summary>
+        /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): Vulkan-Bild, das die Grafikkarte noch zeichnet und das noch nicht an die
+        /// Oberflaeche geschickt ist (null = keins). Waehrenddessen rechnet die Oberflaeche schon das naechste Bild, und der Strang
+        /// zeichnet es auf, sobald es da ist (zwei Bilder ueberlappend, wie OpenGL). Nur der Strang liest und schreibt es.
+        /// </summary>
+        private Vulkan.VulkanRing.Unterwegs? _offen;
+
+        /// <summary>So lange wartet der Strang je Runde auf ein offenes Vulkan-Bild, bevor er wieder nach einem neuen Bild schaut.</summary>
+        internal const ulong OffenWarteNs = 1_000_000;
+
         public Strang(GlFlaeche f, RingTeile teile)
         {
             _f = f;
@@ -799,6 +809,11 @@ public abstract class GlFlaeche : Control
         {
             while (!_ende)
             {
+                if (_offen is not null)
+                {
+                    OffenPruefen();
+                    continue;
+                }
                 _wecker.WaitOne(Wartezeit());
                 if (_ende)
                 {
@@ -849,8 +864,54 @@ public abstract class GlFlaeche : Control
             Dispatcher.UIThread.Post(() => _pulsOffen = false, DispatcherPriority.Send);
         }
 
+        /// <summary>
+        /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): ein Vulkan-Bild ist noch offen. Liegt schon das naechste Bild bereit, wird es
+        /// zuerst aufgezeichnet (die Grafikkarte zeichnet das offene derweil fertig); sonst kurz auf die Grafikkarte warten und das
+        /// offene Bild schicken, sobald es fertig ist.
+        /// </summary>
+        private void OffenPruefen()
+        {
+            if (Platz.Jetzt == Zeichenplatz.Wer.Hinten)
+            {
+                Hinten();
+                return;
+            }
+            try
+            {
+                if (_teile.IstFertig(_offen!, OffenWarteNs))
+                {
+                    using (_teile.Kontext.MakeCurrent())
+                    {
+                        OffenSchicken();
+                    }
+                    Interlocked.Increment(ref Vulkan.VulkanRing.Schritte.SofortGeschickt);
+                }
+            }
+            catch (Exception ex)
+            {
+                _offen = null;
+                if (VulkanSchuld(_teile, ex))
+                {
+                    VulkanFehlerMelden(VulkanGrund(_teile, ex));
+                    return;
+                }
+                Ausschalten("Fehler im Zeichen-Strang: " + ex.Message);
+            }
+        }
+
+        /// <summary>Offenes Vulkan-Bild abschliessen und schicken (Kontext gilt).</summary>
+        private void OffenSchicken()
+        {
+            if (_offen is { } u)
+            {
+                _offen = null;
+                _teile.Fertig(u);
+            }
+        }
+
         private void Hinten()
         {
+            Vulkan.VulkanRing.Unterwegs? vorher = null;
             try
             {
                 var beginn = Stopwatch.GetTimestamp();
@@ -861,7 +922,18 @@ public abstract class GlFlaeche : Control
                         FehlerFuerTests = null;
                         throw new InvalidOperationException(fehler);
                     }
-                    var (platz, warten) = _teile.Zustand.Waehlen();
+                    // A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): ist das offene Bild schon gezeichnet, gleich schicken (nichts wartet)
+                    if (_offen is { } o && _teile.IstFertig(o))
+                    {
+                        OffenSchicken();
+                    }
+                    var (platz, warten) = _teile.Zustand.Waehlen(_offen?.Platz ?? -1);
+                    if (platz < 0 && _offen is not null)
+                    {
+                        // kein Platz frei: erst das offene Bild schicken (gibt ein nie gezeigtes Bild frei)
+                        OffenSchicken();
+                        (platz, warten) = _teile.Zustand.Waehlen();
+                    }
                     if (platz < 0)
                     {
                         throw new InvalidOperationException("kein freies Bild im Ring");
@@ -869,7 +941,8 @@ public abstract class GlFlaeche : Control
                     var fb = _teile.Vorbereiten(platz, warten, _breite, _hoehe, out var neu);
                     Interlocked.Add(ref _f._texturenAngelegt, neu);
                     _f.OnBildHinten(_teile.ZeichenGl, fb);
-                    _teile.Abschicken(platz);
+                    vorher = _offen;
+                    _offen = _teile.Abgeben(platz);
                 }
                 _f.LetzteHintenMs = Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
                 // A 1.53.1 (Weisung P12-702): der Vergleich Vulkan/OpenGL misst den Abstand der Bilder (StadtFlaeche.Messen), nicht hier
@@ -886,9 +959,20 @@ public abstract class GlFlaeche : Control
                     _pulsOffen = false;
                     _f.NachherAufUi(this);
                 }, DispatcherPriority.Send);
+                if (vorher is not null)
+                {
+                    // A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): das Bild davor erst jetzt abschliessen und schicken; die Oberflaeche
+                    // rechnet derweil schon das naechste Bild (meist ist es ohnehin fertig: die Grafikkarte zeichnete es, waehrend
+                    // dieses aufgezeichnet wurde)
+                    using (_teile.Kontext.MakeCurrent())
+                    {
+                        _teile.Fertig(vorher);
+                    }
+                }
             }
             catch (Exception ex)
             {
+                _offen = null;
                 if (VulkanSchuld(_teile, ex))
                 {
                     VulkanFehlerMelden(VulkanGrund(_teile, ex));
@@ -1361,26 +1445,53 @@ public abstract class GlFlaeche : Control
         /// <summary>Nach dem Zeichnen: Zaun „fertig“ setzen, an die Grafikkarte geben, Bild schicken.</summary>
         public void Abschicken(int platz)
         {
+            if (Abgeben(platz) is { } u)
+            {
+                Fertig(u);
+            }
+        }
+
+        /// <summary>
+        /// A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): Bild abgeben, ohne auf die Grafikkarte zu warten. OpenGL: wie bisher
+        /// geschickt (Zaun, die Oberflaeche wartet auf der Grafikkarte), Rueckgabe null. Vulkan: an die Grafikkarte gegeben, noch
+        /// nicht geschickt; <see cref="Fertig"/> schickt es, sobald es gezeichnet ist (vorher wartete der Prozessor hier auf jedes
+        /// Bild, am S24 6 bis 11 ms je Bild, „Danach“ im Bericht).
+        /// </summary>
+        public Vulkan.VulkanRing.Unterwegs? Abgeben(int platz)
+        {
             if (Vk is { } vk)
             {
-                vk.Abschicken(platz);
-                var z = ((delegate* unmanaged[Stdcall]<uint, uint, nint>)_fence)(GlSyncGpuCommandsComplete, 0);
-                Kontext.GlInterface.Flush();
-                var (vb, vh) = vk.Groesse(platz);
-                Zustand.Senden(new Bildring.Bild(platz, vk.Textur(platz), vb, vh, vk.Erzeugung(platz), z));
-                if (++_vkBilder == 1)
-                {
-                    Vulkan.ZeichenwegJetzt.VulkanLaeuft(vk.Text);
-                }
-                else if (_vkBilder == Zeichenweg.BilderBisSicher)
-                {
-                    Vulkan.ZeichenwegJetzt.MerkerWeg();
-                }
-                return;
+                return vk.Abgeben(platz);
             }
             var zaun = ((delegate* unmanaged[Stdcall]<uint, uint, nint>)_fence)(GlSyncGpuCommandsComplete, 0);
             Kontext.GlInterface.Flush();
             Zustand.Senden(new Bildring.Bild(platz, _textur[platz], _groesse[platz].B, _groesse[platz].H, _erzeugung[platz], zaun));
+            return null;
+        }
+
+        /// <summary>Vulkan: ist das abgegebene Bild schon gezeichnet (hoechstens <paramref name="hoechstensNs"/> warten, 0 = nur fragen)?</summary>
+        public bool IstFertig(Vulkan.VulkanRing.Unterwegs u, ulong hoechstensNs = 0) => Vk is not { } vk || vk.IstFertig(u, hoechstensNs);
+
+        /// <summary>Vulkan: abgegebenes Bild abschliessen (warten, falls noch noetig) und an die Oberflaeche schicken (Kontext gilt).</summary>
+        public void Fertig(Vulkan.VulkanRing.Unterwegs u)
+        {
+            if (Vk is not { } vk)
+            {
+                return;
+            }
+            vk.Fertig(u);
+            var z = ((delegate* unmanaged[Stdcall]<uint, uint, nint>)_fence)(GlSyncGpuCommandsComplete, 0);
+            Kontext.GlInterface.Flush();
+            var (vb, vh) = vk.Groesse(u.Platz);
+            Zustand.Senden(new Bildring.Bild(u.Platz, vk.Textur(u.Platz), vb, vh, vk.Erzeugung(u.Platz), z));
+            if (++_vkBilder == 1)
+            {
+                Vulkan.ZeichenwegJetzt.VulkanLaeuft(vk.Text);
+            }
+            else if (_vkBilder == Zeichenweg.BilderBisSicher)
+            {
+                Vulkan.ZeichenwegJetzt.MerkerWeg();
+            }
         }
 
         /// <summary>Alles freigeben; <paramref name="mitGl"/> nur, wenn der Kontext noch gilt.</summary>

@@ -85,12 +85,37 @@ public static partial class AutoMessung
         Pruefe("Absturz-Merker nach genug Bildern weg", lief && (merker is null || !File.Exists(merker)),
             string.Create(inv, $"Bilder +{f.RingBilder + f.KopieBilder - b0}, Merker da {merker is not null && File.Exists(merker)}"));
 
+        // Weisung B-06 / P12-702 Punkt 1: wo wartet der Vulkan-Weg je Bild? (Info, kein Fund)
+        async Task Schrittmessung(string weg)
+        {
+            var liste = new List<BildZeiten.Bild>();
+            var alt = StadtFlaeche.Mitschnitt;
+            var ab = VulkanRing.Schritte.Anzahl;
+            var sofort = VulkanRing.Schritte.SofortGeschickt;
+            StadtFlaeche.Mitschnitt = liste;
+            await Bilder(120);
+            StadtFlaeche.Mitschnitt = alt;
+            double M(Func<BildZeiten.Bild, double> w)
+            {
+                var l = liste.Skip(20).Select(w).Order().ToList();
+                return l.Count == 0 ? double.NaN : l[l.Count / 2];
+            }
+            var (abg, frei, wart, n) = VulkanRing.Schritte.Mitte(ab + 20);
+            Messwerte.Notiere(string.Create(inv,
+                $"Zeichenweg Schritte {weg}: {liste.Count} Bilder, Mitte Zeichnen {M(b => b.ZeichnenMs):F2} ms, Danach {M(b => b.DanachMs):F2} ms, Abstand {M(b => b.AbstandMs):F2} ms; Ring {n} Bilder: Abgeben {abg:F2} ms, danach frei bis zum Abschluss {frei:F2} ms, Warten auf die Grafikkarte {wart:F2} ms, sofort geschickt {VulkanRing.Schritte.SofortGeschickt - sofort} (Info)"));
+        }
+        await Schrittmessung(f.ZeichnetMitVulkan ? "Vulkan" : "OpenGL");
+
         // Gegenproben: je ein Fehler; danach zeichnet die Flaeche mit OpenGL weiter (Grund im Bericht), dann wieder Vulkan
-        async Task Gegenprobe(string name, Action ausloesen, string erwartet, bool neuEinrichten, Action? danach = null)
+        async Task Gegenprobe(string name, Action ausloesen, string erwartet, bool neuEinrichten, Action? danach = null, Func<Task>? messen = null)
         {
             ausloesen();
             var weiter = neuEinrichten ? await Neu() : await Bilder(5);
             weiter = weiter && await Bereit() && await Bilder(30);
+            if (messen is not null)
+            {
+                await messen();
+            }
             Pruefe("Gegenprobe " + name, weiter && !f.ZeichnetMitVulkan && ZeichenwegJetzt.Zeile.StartsWith("Zeichenweg: OpenGL (", StringComparison.Ordinal)
                 && ZeichenwegJetzt.Zeile.Contains(erwartet, StringComparison.Ordinal), ZeichenwegJetzt.Zeile + ", Bilder liefen " + weiter);
             VulkanRing.FehlerFuerTests = null;
@@ -113,7 +138,7 @@ public static partial class AutoMessung
         await Gegenprobe("Erweiterung fehlt", () => VulkanRing.FehlerFuerTests = "anlegen", "Erweiterung fehlt", true);
         await Gegenprobe("Probe des ersten Bilds", () => VulkanRing.FehlerFuerTests = "probe", "Probe des ersten Bilds", true);
         await Gegenprobe("Notschalter aus", () => Environment.SetEnvironmentVariable(Zeichenweg.Notschalter, "aus"), "Notschalter", true,
-            () => Environment.SetEnvironmentVariable(Zeichenweg.Notschalter, "an"));
+            () => Environment.SetEnvironmentVariable(Zeichenweg.Notschalter, "an"), () => Schrittmessung("OpenGL"));
         if (merker is not null)
         {
             await Gegenprobe("Absturz-Merker", () => { File.WriteAllText(merker, "Gegenprobe Start-Test"); ZeichenwegJetzt.MerkerWieNeuerStartFuerTests(); }, "Absturz beim letzten Start", true,
