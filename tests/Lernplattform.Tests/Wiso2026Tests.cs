@@ -136,11 +136,25 @@ public class Wiso2026Tests
         Assert.Equal("echt_wiso", WisoLader.Art);
     }
 
+    /// <summary>Weisung L-17 (Nico 20:11 MEZ): jedes Sicherheitszeichen hat ein eigenes einfaches Bildzeichen; kein Text spricht mehr von "nur Form und Farbe"; Loesungen bleiben A3 B1 C2 D4 E5.</summary>
+    [Fact]
+    public void Sicherheitszeichen_MitEigenemSymbol()
+    {
+        var satz = WisoLader.Laden(Datei()).Single(s => s.Bild?.Art == WisoBild.ArtZeichen);
+        var bild = satz.Bild!;
+        Assert.Equal(["handschuh", "zigarette", "ausrufezeichen", "kreuz", "feuerloescher"], bild.Zeichen.Select(z => z.Symbol));
+        Assert.DoesNotContain("Form und Farbe", Datei(), StringComparison.Ordinal);
+        var zuordnung = satz.Aufgaben.Single(a => a.Form == WisoForm.Zuordnung && a.Faelle.Any(f => f.StartsWith("Zeichen A", StringComparison.Ordinal)));
+        Assert.Equal([3, 1, 2, 4, 5], zuordnung.Loesung);
+    }
+
     [Theory]
     [InlineData("art", "unbekannte Art")]
     [InlineData("werte", "Werte passen nicht")]
     [InlineData("knoten", "genau eine Spitze")]
     [InlineData("zeichen", "bekannter Form und Farbe")]
+    [InlineData("symbol", "bekanntem Symbol")]
+    [InlineData("ohne_symbol", "bekanntem Symbol")]
     public void Bild_Gegenprobe(string fall, string erwartet)
     {
         var wurzel = JsonNode.Parse(Datei())!.AsObject();
@@ -151,6 +165,8 @@ public class Wiso2026Tests
             case "art": Bild("balken")["art"] = "torte"; break;
             case "werte": Bild("balken")["werte"]![0]!.AsArray().Add(5); break;
             case "knoten": Bild("organigramm")["knoten"]![1]!["ueber"] = "gibt_es_nicht"; break;
+            case "symbol": Bild("zeichen")["zeichen"]![0]!["symbol"] = "totenkopf"; break;
+            case "ohne_symbol": Bild("zeichen")["zeichen"]![1]!.AsObject().Remove("symbol"); break;
             default: Bild("zeichen")["zeichen"]![0]!["farbe"] = "lila"; break;
         }
         var f = Assert.Throws<WisoLadefehler>(() => WisoLader.Laden(wurzel.ToJsonString()));

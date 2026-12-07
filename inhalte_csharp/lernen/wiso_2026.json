@@ -2226,7 +2226,7 @@
         "s_lager": {
           "titel": "Situation zu den Aufgaben 1 bis 4",
           "text": [
-            "Im Lager und in der Werkstatt hängen Sicherheitszeichen. Das Bild in den Anlagen zeigt fünf Zeichen A bis E nur mit Form und Farbe. Nutzen Sie auch den Auszug aus dem Arbeitszeitgesetz in den Anlagen."
+            "Im Lager und in der Werkstatt hängen Sicherheitszeichen. Das Bild in den Anlagen zeigt fünf Zeichen A bis E mit einfachen Bildzeichen. Nutzen Sie auch den Auszug aus dem Arbeitszeitgesetz in den Anlagen."
           ]
         },
         "s_netto": {
@@ -2257,32 +2257,37 @@
       "bild": {
         "art": "zeichen",
         "kennung": "zeichen",
-        "titel": "Sicherheitszeichen im Lager (nur Form und Farbe)",
+        "titel": "Sicherheitszeichen im Lager",
         "zeichen": [
           {
             "marke": "A",
             "form": "kreis",
-            "farbe": "blau"
+            "farbe": "blau",
+            "symbol": "handschuh"
           },
           {
             "marke": "B",
             "form": "kreis_balken",
-            "farbe": "rot"
+            "farbe": "rot",
+            "symbol": "zigarette"
           },
           {
             "marke": "C",
             "form": "dreieck",
-            "farbe": "gelb"
+            "farbe": "gelb",
+            "symbol": "ausrufezeichen"
           },
           {
             "marke": "D",
             "form": "quadrat",
-            "farbe": "gruen"
+            "farbe": "gruen",
+            "symbol": "kreuz"
           },
           {
             "marke": "E",
             "form": "quadrat",
-            "farbe": "rot"
+            "farbe": "rot",
+            "symbol": "feuerloescher"
           }
         ]
       },
@@ -2299,11 +2304,11 @@
             "Brandschutzzeichen"
           ],
           "faelle": [
-            "Zeichen A (blauer Kreis)",
-            "Zeichen B (roter Kreis mit Querbalken)",
-            "Zeichen C (gelbes Dreieck)",
-            "Zeichen D (grünes Quadrat)",
-            "Zeichen E (rotes Quadrat)"
+            "Zeichen A (blauer Kreis mit Handschuh)",
+            "Zeichen B (roter Kreis mit Querbalken über einer Zigarette)",
+            "Zeichen C (gelbes Dreieck mit Ausrufezeichen)",
+            "Zeichen D (grünes Quadrat mit weißem Kreuz)",
+            "Zeichen E (rotes Quadrat mit Feuerlöscher)"
           ],
           "loesung": [
             3,
