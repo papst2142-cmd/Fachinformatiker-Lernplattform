@@ -230,7 +230,7 @@ Regeln:
 ## Nr. 39
 - Was: Update „Pruefung 2026“ (A 1.55.0 vorlaeufig, Thread L). Teil 1 (K4, Fortschritt): `tests/Vergleich/auswertung.json` (G18), Liste `pruefungen` der Faelle: Pruefungen der alten Form (Probeklausur vor dem Format 2026) heissen jetzt mit Zusatz.
   - Name: vorher z. B. `"AP2 · Analyse und Entwicklung von Netzwerken"`, nachher `"AP2 · Analyse und Entwicklung von Netzwerken (alte Form)"` (beim Update offen und als abgebrochen gebucht: `" (alte Form – abgebrochen)"`).
-  - Kurzname: vorher z. B. `"Netzwerke"`, nachher `"Netzwerke (alt)"`.
+  - Kurzname: vorher z. B. `"Netzwerke"`, nachher `"Netzwerke · alte Form"` (abgebrochen: `" · alte Form, abgebrochen"`), gleich wie in „Letzte Prüfungen“ (Weisung L-23, F-K4-2).
   - 30 Zeilen in den Faellen (AP1, Konzeption, Netzwerke, WiSo); unbekannte Arten (`altform`, Pruefwerte) bleiben wie Python (rohe Kennung).
 - Grund: Weisung L-18 (Entwurf L-07): die alte Form bleibt im Verlauf sichtbar, zaehlt aber nicht mehr ins Gesamtergebnis; Pruefungen im Format 2026 stehen ohne Zusatz.
 - Freigabe: Nico 07.12.2026 20:12 MEZ (Karte, „So bauen, alte WiSo zaehlt nicht“), Weisung L-18 Punkt 3. Test: `SollwerteTests`, `FortschrittTests.AuswertungWiePython`.

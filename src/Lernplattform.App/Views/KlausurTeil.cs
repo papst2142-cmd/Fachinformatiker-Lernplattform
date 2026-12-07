@@ -239,14 +239,15 @@ public sealed class KlausurTeil
             var alt = EchtArten.AlteForm(e);
             var kurz = Core.Fortschritt.Auswertung.PruefungName(e.Art)?.Kurz ?? e.Art ?? "";
             var name = alt ? kurz + (EchtArten.Abgebrochen(e) ? EchtTexte.AlteFormAbgebrochen : EchtTexte.AlteForm) : kurz;
-            inhalt.Children.Add(new WrapPanel
+            // F-K4-1 (L-23): Spalten nie breiter als die Zeile, lange Namen brechen um (Handy, Schrift 200 %)
+            inhalt.Children.Add(new SpaltenZeile(150, 260, 100, 0)
             {
                 Children =
                 {
-                    Schrift.Text(Gesamtstand.Datum(e.Zeit), "Klein", FontWeight.Normal, "Pinsel.muted").Breite(150),
-                    Schrift.Text(name, "Klein", FontWeight.Bold, alt ? "Pinsel.text_dim" : "Pinsel.text").Breite(260),
+                    Schrift.Text(Gesamtstand.Datum(e.Zeit), "Klein", FontWeight.Normal, "Pinsel.muted"),
+                    Schrift.Text(name, "Klein", FontWeight.Bold, alt ? "Pinsel.text_dim" : "Pinsel.text"),
                     Schrift.Text(Beschriftungen.Einsetzen(EchtTexte.AmStueckPunkte, Core.Mathe.PythonRunden.PunkteText(punkte)), "Klein",
-                        FontWeight.Normal, "Pinsel.text_soft").Breite(100),
+                        FontWeight.Normal, "Pinsel.text_soft"),
                     Schrift.Text(e.Note ?? "", "Klein", FontWeight.Bold, LernTeile.Pinsel(Gesamtstand.Notenfarbe(punkte))),
                 },
             });
@@ -1041,6 +1042,60 @@ internal sealed class NebenOderUnter(double mindestens, double abstand = 10) : P
         var oben = Children[0].DesiredSize.Height;
         Children[0].Arrange(new Rect(0, 0, endgroesse.Width, oben));
         Children[1].Arrange(new Rect(0, oben + 8, Math.Min(endgroesse.Width, Children[1].DesiredSize.Width), Children[1].DesiredSize.Height));
+        return endgroesse;
+    }
+}
+
+/// <summary>
+/// Pruefung 2026 (Weisung L-23, Fund F-K4-1): Zeile mit Spalten fester Grundbreite (x Schriftfaktor) wie ein WrapPanel mit
+/// <c>Breite</c>, aber keine Spalte wird breiter als die Zeile: ein langer Text bricht in seiner Spalte um, statt ueber den
+/// Kasten hinauszuragen. Passt die naechste Spalte nicht mehr daneben, beginnt sie eine neue Zeile.
+/// </summary>
+internal sealed class SpaltenZeile(params double[] breiten) : Panel
+{
+    private readonly List<Rect> _plaetze = [];
+
+    private bool Fest(int i) => i < breiten.Length && breiten[i] > 0;
+
+    /// <summary>Breite der Spalte: feste Grundbreite x Schriftfaktor, hoechstens die verfuegbare Breite (ohne feste Breite: die verfuegbare).</summary>
+    private double Spalte(int i, double verfuegbar) => Fest(i) ? Math.Min(breiten[i] * Schrift.Faktor, verfuegbar) : verfuegbar;
+
+    private Size Legen(double breite)
+    {
+        _plaetze.Clear();
+        double x = 0, y = 0, zeile = 0, groesste = 0;
+        for (var i = 0; i < Children.Count; i++)
+        {
+            var kind = Children[i];
+            var w = Spalte(i, breite);
+            kind.Measure(new Size(w, double.PositiveInfinity));
+            var platz = Fest(i) && !double.IsInfinity(w) ? w : kind.DesiredSize.Width;
+            if (x > 0 && x + platz > breite + 0.5)
+            {
+                y += zeile;
+                x = 0;
+                zeile = 0;
+                w = Spalte(i, breite);
+                kind.Measure(new Size(w, double.PositiveInfinity));
+                platz = Fest(i) && !double.IsInfinity(w) ? w : kind.DesiredSize.Width;
+            }
+            _plaetze.Add(new Rect(x, y, Math.Min(platz, breite), kind.DesiredSize.Height));
+            x += platz;
+            zeile = Math.Max(zeile, kind.DesiredSize.Height);
+            groesste = Math.Max(groesste, x);
+        }
+        return new Size(double.IsInfinity(breite) ? groesste : Math.Min(groesste, breite), y + zeile);
+    }
+
+    protected override Size MeasureOverride(Size verfuegbar) => Legen(verfuegbar.Width);
+
+    protected override Size ArrangeOverride(Size endgroesse)
+    {
+        Legen(endgroesse.Width);
+        for (var i = 0; i < Children.Count; i++)
+        {
+            Children[i].Arrange(_plaetze[i]);
+        }
         return endgroesse;
     }
 }

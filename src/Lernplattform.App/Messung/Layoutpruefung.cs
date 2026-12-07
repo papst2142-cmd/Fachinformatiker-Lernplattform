@@ -25,6 +25,7 @@ namespace Lernplattform.Messung;
 /// (<see cref="Namenspruefung"/>).
 /// Welle A 0.81.0 (Weisung P12-273): (13) „Zurück“ jeder offenen Spiel-Tafel steht fest oben (<c>SpielTafel.ZurueckFund</c>);
 /// seit A 0.90.0 (Sammelliste 381) auch das Geld jeder Seite mit Einkauf daneben (<c>SpielTafel.GeldFund</c>).
+/// Pruefung 2026 (Weisung L-23): (14) kein Text ragt links aus dem Fenster oder aus seinem Kasten.
 /// </summary>
 public static class Layoutpruefung
 {
@@ -65,6 +66,13 @@ public static class Layoutpruefung
                 && rechts.X > breite + Toleranz && !InWaagrechtVerschiebbar(element, wurzel))
             {
                 funde.Add($"ragt ueber den Rand: {Name(element)} ({rechts.X:F0} > {breite:F0})");
+            }
+            // Pruefung 2026 (Weisung L-23, Fund F-K4-1): (14) kein Text ragt links aus dem Fenster oder aus seinem Kasten (Border
+            // mit Hintergrund: Karte, Zeile); bisher prueften (3)/(4) nur den rechten Rand, ein zu breiter Text in einer
+            // zentrierten Spalte rutschte unbemerkt nach links hinaus
+            if (element is TextBlock aus && !InWaagrechtVerschiebbar(element, wurzel) && AusDemKasten(aus, wurzel, breite) is { } kasten)
+            {
+                funde.Add($"ragt aus dem Kasten: {Name(element)} ({kasten})");
             }
         }
         // Phase 11 W2 (Weisung P11-20): (11) jedes bedienbare Element hat einen Namen fuer den Screenreader
@@ -325,6 +333,34 @@ public static class Layoutpruefung
             funde.Add($"Feld ragt aus der Karte: {Name(feld)} {Kurz(Avalonia.Automation.AutomationProperties.GetName(feld) ?? "")} "
                 + $"({links.X:F0}..{rechts:F0} von {innenLinks:F0}..{innenRechts:F0})");
         }
+    }
+
+    /// <summary>
+    /// (14) Text links ausserhalb des Fensters oder links/rechts ausserhalb des naechsten Kastens (Border mit Hintergrund); null = passt.
+    /// Ein Kasten, der selbst geclippt oder verschiebbar ist, zaehlt wie das Fenster.
+    /// </summary>
+    private static string? AusDemKasten(TextBlock text, Control wurzel, double breite)
+    {
+        if (text.TranslatePoint(new Point(0, 0), wurzel) is not { } links)
+        {
+            return null;
+        }
+        if (links.X < -Toleranz)
+        {
+            return $"{links.X:F0} < 0";
+        }
+        var kasten = text.GetVisualAncestors().TakeWhile(a => a != wurzel).OfType<Border>()
+            .FirstOrDefault(b => b.Background is not null && b.Bounds.Width > 0);
+        if (kasten is null || kasten.TranslatePoint(new Point(0, 0), wurzel) is not { } k)
+        {
+            return null;
+        }
+        var rechts = links.X + text.Bounds.Width;
+        if (links.X < k.X - Toleranz || rechts > k.X + kasten.Bounds.Width + Toleranz)
+        {
+            return $"{links.X:F0}..{rechts:F0} ausserhalb {k.X:F0}..{k.X + kasten.Bounds.Width:F0}";
+        }
+        return null;
     }
 
     private static bool InWaagrechtVerschiebbar(Control element, Control wurzel) =>

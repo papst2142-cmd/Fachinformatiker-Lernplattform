@@ -58,7 +58,6 @@ public static class EchtTexte
     public const string AlteFormAbgebrochen = " · alte Form, abgebrochen";
     public const string FortschrittAlteForm = " (alte Form)";
     public const string FortschrittAbgebrochen = " (alte Form – abgebrochen)";
-    public const string FortschrittAltKurz = " (alt)";
     public const string VerlaufInsgesamt = "Insgesamt %d";
     public const string AlteFormHinweis = "„Alte Form“ = Probeklausur vor dem Format 2026. Sie bleibt im Verlauf, zählt aber nicht mehr ins Gesamtergebnis.";
     public const string AmStueckWisoFehlt = "WiSo im Format 2026 ist in dieser Fassung noch nicht eingebaut; der dritte Teil entfällt.";
