@@ -165,15 +165,8 @@ public sealed class Wiso2026Teil
         Malen();
     }
 
-    private static string Note(int p) => p switch
-    {
-        >= 92 => "Note 1 (sehr gut)",
-        >= 81 => "Note 2 (gut)",
-        >= 67 => "Note 3 (befriedigend)",
-        >= 50 => "Note 4 (ausreichend)",
-        >= 30 => "Note 5 (mangelhaft)",
-        _ => "Note 6 (ungenügend)",
-    };
+    /// <summary>Weisung L-13 (Fund L06-1): die Note kommt nur aus einer Stelle (Trainer.Note, IHK-Schluessel).</summary>
+    private static string Note(int p) => "Note " + Lernplattform.Core.Lernen.Trainer.Note(p);
 
     private void Malen()
     {
