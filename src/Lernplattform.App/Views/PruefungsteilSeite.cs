@@ -18,7 +18,8 @@ public sealed record PruefungsteilWege(
     Action<string, string, IReadOnlyList<Lerninhalt>> SzenarienUeben,
     Action<string, string> KlausurStarten,
     Action<string, EchtSatz?> EchtStarten,
-    Action<string, string?> Oeffnen);
+    Action<string, string?> Oeffnen,
+    Action AmStueckStarten);
 
 /// <summary>
 /// Seiten AP1 und AP2 der Pruefung.
@@ -181,6 +182,10 @@ public sealed class PruefungsteilSeite : UserControl
     private void Ap2Karten(PruefungsteilDaten.Daten d)
     {
         var fr = d.Fachrichtung;
+        if (_reiter == Pruefungsteile.Pruefen && d.Saetze[Pruefungsteile.B1].Count > 0)
+        {
+            AmStueckKarte(fr);
+        }
         foreach (var b in Bereiche)
         {
             var titel = Beschriftungen.Einsetzen(Pruefungsteile.KarteBereich, Pruefungsteile.BereichKurz(b), fr.Bereich(b).Gewicht);
@@ -198,6 +203,32 @@ public sealed class PruefungsteilSeite : UserControl
         var projekt = fr.Bereich("projekt");
         _inhalt.Children.Add(Schrift.KopfKarte(Beschriftungen.Einsetzen(Pruefungsteile.KarteBereich, Pruefungsteile.Projekt, projekt.Gewicht), null,
             new LernText(Pruefungsteile.ProjektName, "Mittel", FontWeight.Bold, "Pinsel.text"), "Pinsel.green"));
+    }
+
+    /// <summary>
+    /// K3 (Weisung L-01/L-03, Entwurf L-02 Bild-OK): Karte „Ganze AP2 am Stück“ oben im Reiter „Prüfen“: Bereich 1, Bereich 2 und
+    /// WiSo nacheinander, jede Uhr fuer sich, weiter von selbst.
+    /// </summary>
+    private void AmStueckKarte(Fachrichtung fr)
+    {
+        var teile = EchtAmStueck.Teile.Select(t => fr.Bereich(t)).ToList();
+        var minuten = teile.Sum(b => b.Minuten);
+        var am = new StackPanel { Spacing = 8 };
+        am.Children.Add(new LernText(EchtTexte.AmStueckText, "Mittel", FontWeight.Bold, "Pinsel.text"));
+        for (var i = 0; i < teile.Count; i++)
+        {
+            var name = EchtAmStueck.Teile[i] == EchtAmStueck.Wiso ? EchtTexte.AmStueckWisoName : Pruefungsteile.Deckblattname(fr, EchtAmStueck.Teile[i]);
+            am.Children.Add(new LernText(Beschriftungen.Einsetzen(EchtTexte.AmStueckTeil, i + 1, name, teile[i].Minuten), "Klein", FontWeight.Normal,
+                "Pinsel.text_soft"));
+        }
+        var stunden = (minuten / 60.0).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        am.Children.Add(new LernText(Beschriftungen.Einsetzen(EchtTexte.AmStueckHinweis, stunden), "Klein", FontWeight.Normal, "Pinsel.muted"));
+        var los = Knopf(Pruefungsteile.Starten, true, () => _wege.AmStueckStarten(), EchtTexte.AmStueckKnopf);
+        los.HorizontalAlignment = HorizontalAlignment.Left;
+        am.Children.Add(los);
+        var karte = Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.AmStueckTitel, teile.Sum(b => b.Gewicht)), null, am, "Pinsel.pink");
+        _bereichKarten[EchtAmStueck.Schluessel] = karte;
+        _inhalt.Children.Add(karte);
     }
 
     /// <summary>Zeilen „Üben“ eines Teils: Prüfungsfragen, Szenarien (falls es welche gibt), einzelne Aufgabe (falls es Saetze gibt).</summary>

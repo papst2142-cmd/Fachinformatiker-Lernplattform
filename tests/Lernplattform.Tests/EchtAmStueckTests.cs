@@ -78,4 +78,23 @@ public sealed class EchtAmStueckTests
         Assert.Equal("3:41 Std.", EchtAmStueck.DauerText(EchtAmStueck.Dauer(stand)));
         Assert.Equal(b1.Kennung, EchtAmStueck.SatzKennung(stand, EchtSaetze.B1));
     }
+
+    [Fact]
+    public void Bewertung_NachWiso_ErstBereich1DannBereich2_JederEinmal_WisoNie()
+    {
+        var f = Fachrichtung.Nach("si");
+        var (b1, b2) = EchtAmStueck.Saetze(f, Bestand, [])!.Value;
+        var stand = EchtAmStueck.Neu(f, b1, b2, DateTimeOffset.UnixEpoch);
+        JsonObject Teil(string art, string k) => new() { ["art"] = art, ["kennung"] = k, ["phase"] = Klausur.Bewertung, ["dauer"] = 60 };
+        EchtAmStueck.Weiter(stand, Teil("echt_konzeption", "k1"));
+        // Gegenprobe Absturz: der gespeicherte Lauf von Bereich 1 ist schon abgegeben und wird nicht noch einmal gezeigt
+        Assert.True(EchtAmStueck.SchonAbgegeben(stand, Teil("echt_konzeption", "k1")));
+        Assert.False(EchtAmStueck.SchonAbgegeben(stand, Teil("echt_netzwerke", "k2")));
+        EchtAmStueck.Weiter(stand, Teil("echt_netzwerke", "k2"));
+        EchtAmStueck.Weiter(stand, Teil("echt_wiso", "k3"));
+        Assert.Equal("k1", Json.Text(EchtAmStueck.NaechsteBewertung(stand)!["kennung"]));
+        Assert.False(EchtAmStueck.SchonAbgegeben(stand, Teil("echt_konzeption", "k1")));     // jetzt in der Bewertung: zeigen
+        Assert.Equal("k2", Json.Text(EchtAmStueck.NaechsteBewertung(stand)!["kennung"]));
+        Assert.Null(EchtAmStueck.NaechsteBewertung(stand));
+    }
 }

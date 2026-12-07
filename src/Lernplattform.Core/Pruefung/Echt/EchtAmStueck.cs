@@ -93,4 +93,49 @@ public static class EchtAmStueck
 
     /// <summary>„3:41 Std.“ aus Sekunden (Minuten abgerundet).</summary>
     public static string DauerText(long sekunden) => string.Create(CultureInfo.InvariantCulture, $"{sekunden / 3600}:{sekunden % 3600 / 60:00} Std.");
+
+    /// <summary>
+    /// Nach einem Absturz zwischen „Teil gespeichert“ und „Lauf geloescht“: der gespeicherte Lauf ist schon als abgegebener Teil
+    /// im Stand (gleiche Kennung) und wird nicht noch einmal gezeigt.
+    /// </summary>
+    public static bool SchonAbgegeben(JsonObject stand, JsonObject zustand) =>
+        Json.Text(zustand[EchtAblage.KennungSchluessel]) is { Length: > 0 } kennung
+        && ((JsonArray)stand["abgegeben"]!).OfType<JsonObject>().Any(z => Json.Text(z[EchtAblage.KennungSchluessel]) == kennung)
+        && Json.Text(zustand["phase"]) != Klausur.Laeuft
+        && !Bewertung(stand).Contains(kennung);
+
+    /// <summary>Kennungen der Teile, deren Bewertung schon begonnen hat (Bereich 1 und 2 werden nach WiSo bewertet).</summary>
+    public static List<string> Bewertung(JsonObject stand) => stand["bewertung"] is JsonArray a ? [.. a.Select(Json.Text).OfType<string>()] : [];
+
+    /// <summary>
+    /// Naechster abgegebene Bereich (1, dann 2; WiSo wertet das Programm selbst), dessen Bewertung noch nicht begonnen hat; vermerkt ihn.
+    /// Null, wenn alle bewertet sind.
+    /// </summary>
+    public static JsonObject? NaechsteBewertung(JsonObject stand)
+    {
+        var schon = Bewertung(stand);
+        var naechster = ((JsonArray)stand["abgegeben"]!).OfType<JsonObject>()
+            .FirstOrDefault(z => EchtArten.Bereich(Json.Text(z["art"])) is not null && Json.Text(z[EchtAblage.KennungSchluessel]) is { } k && !schon.Contains(k));
+        if (naechster is null)
+        {
+            return null;
+        }
+        schon.Add(Json.Text(naechster[EchtAblage.KennungSchluessel])!);
+        stand["bewertung"] = new JsonArray([.. schon.Select(s => (JsonNode)JsonValue.Create(s)!)]);
+        return naechster.DeepClone().AsObject();
+    }
+}
+
+/// <summary>Ablage des Stands „am Stück“ in den Einstellungen (wie <see cref="EchtAblage"/>).</summary>
+public sealed class EchtAmStueckAblage(Func<JsonObject> laden, Func<Action<JsonObject>, bool> aendern)
+{
+    public JsonObject? Laden() => laden()[EchtAmStueck.Schluessel] is JsonObject gespeichert ? gespeichert.DeepClone().AsObject() : null;
+
+    public bool Speichern(JsonObject stand)
+    {
+        var kopie = stand.DeepClone();
+        return aendern(werte => werte[EchtAmStueck.Schluessel] = kopie);
+    }
+
+    public bool Loeschen() => aendern(werte => werte.Remove(EchtAmStueck.Schluessel));
 }

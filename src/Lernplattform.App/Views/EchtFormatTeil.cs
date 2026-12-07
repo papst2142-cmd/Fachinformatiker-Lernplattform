@@ -60,6 +60,14 @@ public sealed class EchtFormatTeil
     private readonly Dictionary<string, string?> _bauGewaehlt = new(StringComparer.Ordinal);
     private JsonObject? _bauZustand;
     private EchtBestand? _probeBestand;
+    /// <summary>Pruefung 2026, K3: Stand „Ganze AP2 am Stück“ (Einstellungen, wie der Lauf).</summary>
+    private readonly EchtAmStueckAblage _amStueck = new(() => Zustand.Einstellungen.Laden(), Zustand.Aendere);
+
+    /// <summary>
+    /// K3: Einstieg fuer den dritten Teil (WiSo 2026, Thread L-D): startet WiSo zum Stand und ruft nach der Abgabe
+    /// <see cref="AmStueckTeilAbgegebenAsync"/>. Solange null, entfaellt der dritte Teil mit Hinweis.
+    /// </summary>
+    internal static Func<EchtFormatTeil, JsonObject, Task>? WisoStarten { get; set; }
     private string _reiter = Ausgang;
     private bool _anlagen;
     private bool _abgeben;
@@ -126,6 +134,19 @@ public sealed class EchtFormatTeil
     public bool Zeigen()
     {
         _probeBestand = null;
+        if (_amStueck.Laden() is { } stand)
+        {
+            // K3: nach einem Absturz zwischen „Teil gespeichert“ und „Lauf geloescht“ den schon abgegebenen Lauf nicht noch einmal zeigen
+            if (Zustand.Einstellungen.Laden()[EchtAblage.Schluessel] is JsonObject offen && EchtAmStueck.SchonAbgegeben(stand, offen))
+            {
+                new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere).Loeschen();
+            }
+            if (!_a.Laeuft)
+            {
+                _ = AmStueckWeiterAsync(stand);
+                return true;
+            }
+        }
         if (!_a.Laeuft)
         {
             return false;
@@ -170,6 +191,12 @@ public sealed class EchtFormatTeil
                 if (!_a.Probe)
                 {
                     AbgleichDienst.NachDemLernen();
+                }
+                if (!_a.Probe && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
+                {
+                    // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig)
+                    await AmStueckWeiterAsync(stand);
+                    return;
                 }
                 ErgebnisZeigen(_a.ErgebnisArt!, _a.Ergebnis!);
                 break;
@@ -269,6 +296,101 @@ public sealed class EchtFormatTeil
         return saetze.Count == 0 ? Task.CompletedTask : StartenAsync(saetze, EchtArten.Art(fachrichtung, rolle), fachrichtung.Bereich(rolle), satz);
     }
 
+    /// <summary>
+    /// K3 „Ganze AP2 am Stück“: Saetze fuer Bereich 1 und 2 waehlen (Firma-Regel), eine Rueckfrage fuer alle drei Teile, dann
+    /// Bereich 1 starten. Laeuft schon etwas, wird es gezeigt.
+    /// </summary>
+    internal async Task AmStueckStartenAsync(Fachrichtung fachrichtung)
+    {
+        if (_andereLaeuft())
+        {
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
+            return;
+        }
+        if (_a.Laeuft || _amStueck.Laden() is not null)
+        {
+            Zeigen();
+            return;
+        }
+        if (EchtAmStueck.Saetze(fachrichtung, _probeBestand ?? Zustand.EchtBestand, Gesamtstand.Verlauf(Zustand.Lernstand)) is not { } paar)
+        {
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AmStueckOhneSatz, Dialog.Ok);
+            return;
+        }
+        var b1 = fachrichtung.Bereich(EchtSaetze.B1);
+        var b2 = fachrichtung.Bereich(EchtSaetze.B2);
+        var frage = Beschriftungen.Einsetzen(EchtTexte.AmStueckFrage, b1.Name, paar.B1.Minuten, paar.B1.Firma, b2.Name, paar.B2.Minuten,
+            paar.B2.Firma, fachrichtung.Bereich(EchtAmStueck.Wiso).Minuten);
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || _a.Laeuft)
+        {
+            return;
+        }
+        var stand = EchtAmStueck.Neu(fachrichtung, paar.B1, paar.B2, DateTimeOffset.Now);
+        if (!_amStueck.Speichern(stand))
+        {
+            await Dialog.Zeigen(Optionen.SpeichernFehlgeschlagenTitel, Optionen.SpeichernFehlgeschlagen, Dialog.Ok);
+            return;
+        }
+        await AmStueckWeiterAsync(stand);
+    }
+
+    /// <summary>
+    /// K3: naechster Schritt „am Stück“: offenen Teil starten (Bereich 1, 2, WiSo), danach Bereich 1 und 2 bewerten, zum Schluss
+    /// der Stand weg und zurueck (Ergebnis-Karte „am Stück“ nach Nicos Bild-OK, Meldung L-05).
+    /// </summary>
+    private async Task AmStueckWeiterAsync(JsonObject stand)
+    {
+        var fachrichtung = Fachrichtung.Nach(Json.Text(stand["fachrichtung"]) ?? Zustand.Sicht);
+        var rolle = EchtAmStueck.Rolle(stand);
+        if (rolle is EchtSaetze.B1 or EchtSaetze.B2)
+        {
+            var bestand = _probeBestand ?? Zustand.EchtBestand;
+            if (bestand.Satz(EchtAmStueck.SatzKennung(stand, rolle)) is not { } satz)
+            {
+                _amStueck.Loeschen();
+                await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.SatzEntfernt, Dialog.Ok);
+                _zurAuswahl();
+                return;
+            }
+            await SchrittAsync(_a.Starten(satz, EchtArten.Art(fachrichtung, rolle)));
+            return;
+        }
+        if (rolle == EchtAmStueck.Wiso)
+        {
+            if (WisoStarten is { } wiso)
+            {
+                await wiso(this, stand);
+                return;
+            }
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AmStueckWisoFehlt, Dialog.Ok);
+            EchtAmStueck.Weiter(stand, new JsonObject { ["art"] = EchtAmStueck.Wiso, ["entfallen"] = true });
+            _amStueck.Speichern(stand);
+        }
+        if (EchtAmStueck.NaechsteBewertung(stand) is { } teil && _amStueck.Speichern(stand)
+            && new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere).Speichern(teil))
+        {
+            var name = EchtArten.Bereich(Json.Text(teil["art"]))?.Name ?? "";
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, Beschriftungen.Einsetzen(EchtTexte.AmStueckBewerten, name), Dialog.Ok);
+            await SchrittAsync(_a.Zeigen());
+            return;
+        }
+        _amStueck.Loeschen();
+        _zurAuswahl();
+    }
+
+    /// <summary>K3: ein Teil „am Stück“ ist abgegeben (Bereich 1, 2 oder WiSo ueber <see cref="WisoStarten"/>): merken, weiter.</summary>
+    internal async Task AmStueckTeilAbgegebenAsync(JsonObject abgegeben)
+    {
+        if (_amStueck.Laden() is { } stand && EchtAmStueck.Weiter(stand, abgegeben) && _amStueck.Speichern(stand))
+        {
+            await AmStueckWeiterAsync(stand);
+        }
+    }
+
+    /// <summary>K3: gehoert der laufende Teil zum Stand „am Stück“ (gleiche Art wie der offene Teil)?</summary>
+    private JsonObject? AmStueckFuerLauf() => _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is EchtSaetze.B1 or EchtSaetze.B2
+        && _a.Art == EchtArten.Art(Fachrichtung.Nach(Json.Text(stand["fachrichtung"]) ?? Zustand.Sicht), EchtAmStueck.Rolle(stand)!) ? stand : null;
+
     private async Task StartenAsync(IReadOnlyList<EchtSatz> saetze, string art, Pruefungsbereich bereich, EchtSatz? gewaehlt = null)
     {
         if (_andereLaeuft())
@@ -316,6 +438,16 @@ public sealed class EchtFormatTeil
                 _fortschritt,
             },
         };
+        if (AmStueckFuerLauf() is { } amStueck)
+        {
+            var fr = Fachrichtung.Nach(Json.Text(amStueck["fachrichtung"]) ?? Zustand.Sicht);
+            var wiso = fr.Bereich(EchtAmStueck.Wiso).Minuten;
+            var banner = EchtAmStueck.Teil(amStueck) == 0
+                ? Beschriftungen.Einsetzen(EchtTexte.AmStueckBanner1, fr.Bereich(EchtSaetze.B2).Minuten, wiso)
+                : Beschriftungen.Einsetzen(EchtTexte.AmStueckBanner2, wiso);
+            kopf.Children.Insert(0, new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 0, 6),
+                Child = new LernText(banner, "Klein", FontWeight.Bold, "Pinsel.text") }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt"));
+        }
         _koerper.Children.Add(Schrift.KopfKarte(BereichName, satz.Firma, kopf));
         _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: true), _reiter, w =>
         {
@@ -920,6 +1052,10 @@ public sealed class EchtFormatTeil
             return;
         }
         _speichern.Stop();
+        if (AmStueckFuerLauf() is not null)
+        {
+            _amStueck.Loeschen();       // K3: Abbrechen beendet „am Stück“ ganz (wie ein einzelner Lauf: nichts gebucht)
+        }
         await SchrittAsync(_a.Abbrechen());
     }
 
@@ -944,7 +1080,22 @@ public sealed class EchtFormatTeil
             }
             Festhalten();
             _takt.Stop();
-            await SchrittAsync(_a.Abgeben(auto));
+            var schritt = _a.Abgeben(auto);
+            if (AmStueckFuerLauf() is { } stand && _a.Zustand is { } fertig)
+            {
+                // K3: Teil abgegeben (von Hand oder Zeit um): merken und von selbst weiter; bewertet wird nach dem letzten Teil
+                if (EchtAmStueck.Weiter(stand, fertig) && _amStueck.Speichern(stand))
+                {
+                    _a.Abbrechen();
+                    if (schritt.Hinweis is { } zeit)
+                    {
+                        await Dialog.Zeigen(schritt.HinweisTitel!, zeit, Dialog.Ok);
+                    }
+                    await AmStueckWeiterAsync(stand);
+                    return;
+                }
+            }
+            await SchrittAsync(schritt);
         }
         finally
         {

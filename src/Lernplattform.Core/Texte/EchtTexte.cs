@@ -21,6 +21,23 @@ public static class EchtTexte
     public const string KeinErgebnis = "Noch keine Prüfung im echten Format abgelegt.";
     public const string NameZusatz = " (echtes Format)";
     public const string KurzZusatz = " echt";
+
+    // -- Pruefung 2026, K3 „Ganze AP2 am Stück“ (Weisungen L-03, L-06; Entwurf Meldung L-02, Nico Bild-OK) -----------------
+    public const string AmStueckTitel = "GANZE AP2 AM STÜCK · %d %%";
+    public const string AmStueckText = "Die schriftliche AP2 wie am Prüfungstag, alle drei Teile nacheinander";
+    public const string AmStueckTeil = "%d. %s · %d min";
+    public const string AmStueckWisoName = "Wirtschafts- und Sozialkunde";
+    public const string AmStueckHinweis = "Jeder Teil hat seine eigene Uhr. Nach der Abgabe oder wenn die Zeit um ist, geht es von selbst "
+        + "mit dem nächsten Teil weiter. Zusammen %s Stunden.";
+    public const string AmStueckKnopf = "Ganze AP2 am Stück";
+    public const string AmStueckFrage = "Ganze AP2 am Stück\n\n1. %s · %d min (%s)\n2. %s · %d min (%s)\n3. Wirtschafts- und Sozialkunde · %d min"
+        + "\n\nJede Uhr läuft sofort und lässt sich nicht anhalten. Nach jeder Abgabe geht es von selbst weiter. Starten?";
+    public const string AmStueckBanner1 = "Ganze AP2 am Stück · Teil 1 von 3 · danach Bereich 2 (%d min) und WiSo (%d min)";
+    public const string AmStueckBanner2 = "Bereich 1 abgegeben · Ganze AP2 am Stück · Teil 2 von 3: Bereich 2 · danach WiSo (%d min)";
+    public const string AmStueckOhneSatz = "Für „Ganze AP2 am Stück“ fehlt ein passender Satz. Bei FIAE und FIDP braucht Bereich 2 "
+        + "einen Satz derselben Firma wie Bereich 1.";
+    public const string AmStueckBewerten = "Alle Teile sind abgegeben. Jetzt bewertest du %s selbst mit der Musterlösung.";
+    public const string AmStueckWisoFehlt = "WiSo im Format 2026 ist in dieser Fassung noch nicht eingebaut; der dritte Teil entfällt.";
     public const string SatzFehlt = "Der Prüfungssatz der gespeicherten Prüfung im echten Format fehlt in diesem Programm. "
         + "Sie bleibt gespeichert, bis das Programm den Satz wieder kennt.";
 
