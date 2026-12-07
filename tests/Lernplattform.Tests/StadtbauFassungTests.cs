@@ -453,21 +453,23 @@ public sealed class StadtbauFassungTests
         ("paket-fern", 27000, 81547.90074151754, 84668.8502959609),
     ];
 
-    /// <summary>Welle D1 (A 0.57.0): Fernformen, Weihnachten im Winter.</summary>
-    private const string RechnerfestHashFern = "9a22f55451213798d9b818dbeb67a8fa3dddcf5fc569bad03ba266637cd53829";
+    /// <summary>Welle D1 (A 0.57.0): Fernformen, Weihnachten im Winter. A 1.54.0 Hauskoordinaten, Rundung, Bilder H-07:
+    /// Hausnetze werden in Hauskoordinaten gebaut und danach verschoben (Rundung in den letzten Stellen), Kaufhaus fern
+    /// 27 Werte mehr (vorher Hash 9a22f554...3829, kaufhaus 23715/148063.72463231147/151390.4786570006).</summary>
+    private const string RechnerfestHashFern = "1db640a04007a912f70afe1237548cb9971a3c1869ade7e540d5f357e030a574";
 
     private static readonly (string Netz, int Werte, double Summe, double Betraege)[] RechnerfestSummenFern =
     [
-        ("stadt-fern", 974808, 3452401.9741354706, 3589919.2417269778),
-        ("haus-fern:stellwerk#0", 6021, 22171.420527684957, 23270.78395123757),
-        ("haus-fern:zuhause", 52011, 304808.67050107114, 312002.7794427464),
-        ("haus-fern:bitweiche", 40509, 172716.35782929734, 177889.9264522917),
-        ("haus-fern:talheim", 19665, 78151.20794950197, 80498.79137781147),
-        ("haus-fern:moebelhaus", 20799, 97551.52439749915, 100386.15064891796),
-        ("haus-fern:elektromarkt", 70803, 407211.1556845682, 416288.81094132655),
-        ("haus-fern:amt", 4446, 13764.696200981736, 14254.022277250886),
+        ("stadt-fern", 974808, 3452401.9748564484, 3589919.2424479555),
+        ("haus-fern:stellwerk#0", 6021, 22171.420666242455, 23270.784319788807),
+        ("haus-fern:zuhause", 52011, 304808.6687363314, 312002.77673231007),
+        ("haus-fern:bitweiche", 40509, 172716.35638589752, 177889.92745669585),
+        ("haus-fern:talheim", 19665, 78151.20677157432, 80498.79205595648),
+        ("haus-fern:moebelhaus", 20799, 97551.52395298632, 100386.15099743131),
+        ("haus-fern:elektromarkt", 70803, 407211.1530253505, 416288.82220218953),
+        ("haus-fern:amt", 4446, 13764.696196451783, 14254.022274151444),
         ("haus-fern:bank", 6264, 23493.961907044053, 24189.961907044053),
-        ("haus-fern:kaufhaus", 23715, 148063.72463231147, 151390.4786570006),
+        ("haus-fern:kaufhaus", 23742, 148249.51031881943, 151576.26500043384),
     ];
 
     private static void RechnerfestPruefen(StadtSzene szene, (string Netz, int Werte, double Summe, double Betraege)[] soll, string sollHash, bool fern = false)
