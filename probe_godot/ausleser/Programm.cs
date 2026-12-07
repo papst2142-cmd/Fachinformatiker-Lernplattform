@@ -145,8 +145,10 @@ public static class Programm
                 aus.Write(0.75f);
                 aus.Write(l.Ort.Y + (l.Richtung.Y * 0.15f));
             }
-            // Lichtkarte (R Schatten, G Saum) wie im Spiel
-            var licht = szene.GebackenesLicht ?? fassung.Licht ?? Lichtkarte.Rechnen(szene);
+            // Lichtkarte (R Schatten, G Saum) wie im Spiel: nur das gebackene Licht der Stadt-Datei (StadtSzene.LichtRechnen),
+            // nie selbst gerechnet (Stadt 1 Fassung 2 hat keins -> im Spiel und in der Probe ohne Schatten)
+            var licht = szene.LichtRechnen().Result;
+            Console.WriteLine("Lichtkarte: " + (licht is null ? "keine (wie im Spiel)" : $"{licht.Breite}x{licht.Hoehe}"));
             aus.Write(licht is null ? 0 : 1);
             if (licht is not null)
             {

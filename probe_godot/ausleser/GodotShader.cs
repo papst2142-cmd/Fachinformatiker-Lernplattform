@@ -57,7 +57,10 @@ public static class GodotShader
         var kopf = new StringBuilder();
         kopf.Append("// ERZEUGT vom Ausleser der Godot-Probe aus StadtFlaeche.Quellen (Winter). Nicht von Hand aendern.\n");
         kopf.Append("shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled, depth_draw_opaque;\n");
-        kopf.Append("vec3 farbeLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\n");
+        // Mobile/Forward+ rechnen linear und wandeln am Ende nach sRGB; Compatibility (OpenGL) gibt ALBEDO ohne
+        // Umwandlung aus (Messung 07.12.: Schnee Tag 156/170/189 statt 204/213/221) -> dort unveraendert lassen
+        kopf.Append("#if CURRENT_RENDERER == RENDERER_COMPATIBILITY\nvec3 farbeLinear(vec3 c) { return max(c, vec3(0.0)); }\n#else\n");
+        kopf.Append("vec3 farbeLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\n#endif\n");
         return kopf + s + "\n//ECKE\n";
     }
 

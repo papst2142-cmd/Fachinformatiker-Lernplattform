@@ -108,40 +108,37 @@ jobs:
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
             "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.6.tres
           cat ~/.config/godot/editor_settings-4.6.tres
-          # Android-Bauvorlage wie "--install-android-build-template" (Inhalt android_source.zip + .gdignore + .build_version),
-          # dazu die Wechselprobe (GP-03): Menue-Activity und Manifest-Zusatz als Quellsatz "mono" (Gradle fuehrt zusammen)
-          rm -rf android && mkdir -p android/build
-          unzip -q ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/android_source.zip -d android/build
-          touch android/build/.gdignore
-          printf '%s' "${GODOT_VERSION}.stable.mono" > android/.build_version
+          export_android() { # $1 Vorlage, $2 Ziel, $3 Log, $4 Zusatz
+            local s=$(date +%s) rc
+            set +e
+            timeout 2400 "$GODOT" --headless $4 --export-release "$1" "$2" > "$3" 2>&1
+            rc=$?
+            set -e
+            echo "Export $1 -> $2: $(( $(date +%s) - s )) s, Rueckgabe $rc, APK da: $(test -f "$2" && echo ja || echo nein)"
+            grep -nE "ERROR|error:|What went wrong|No enum|Exception" "$3" | grep -v "project icon\|EditorSettings not" | head -30 || true
+            ls android/build/src 2>/dev/null | tr '\n' ' '; echo
+          }
+          # 1) Godot-Standard: Bauvorlage durch Godot selbst, ohne Probe-Menue (Beleg, dass der Gradle-Bau mit net10 geht)
+          rm -rf android
+          export_android "Android" ../ausgabe/android/GodotProbe_ohne_Menue.apk ../ausgabe/android_export_standard.log --install-android-build-template
+          # 2) Wechselprobe (GP-03): Menue-Activity und Manifest-Zusatz als Quellsatz "mono" (Gradle fuehrt zusammen)
           mkdir -p android/build/src/mono
           cp ../wechsel/android/AndroidManifest.xml android/build/src/mono/
           cp -r ../wechsel/android/java android/build/src/mono/
-          find android/build/src/mono -type f
-          s=$(date +%s)
-          set +e
-          timeout 2400 "$GODOT" --headless --export-release "Android" ../ausgabe/android/GodotProbe.apk > ../ausgabe/android_export.log 2>&1
-          rc=$?
-          set -e
-          echo "Export Android (arm64): $(( $(date +%s) - s )) s, Rueckgabe $rc"
-          grep -nE "ERROR|error:|FAIL|net9|net10|BUILD|What went wrong|Exception" ../ausgabe/android_export.log | head -80 || true
+          export_android "Android" ../ausgabe/android/GodotProbe.apk ../ausgabe/android_export.log ""
           if [ ! -f ../ausgabe/android/GodotProbe.apk ]; then
-            tail -120 ../ausgabe/android_export.log
             for f in $(find android/build/src -name AndroidManifest.xml); do echo "== $f"; grep -nE "activity|tools:" "$f" | head -20; done
-            exit 1
+            tail -40 ../ausgabe/android_export.log
           fi
-          s=$(date +%s)
-          set +e
-          timeout 2400 "$GODOT" --headless --export-release "Android Emulator" ../ausgabe/emulator/GodotProbe_x86_64.apk > ../ausgabe/emulator_export.log 2>&1
-          set -e
-          echo "Export Android x86_64 (nur Emulator): $(( $(date +%s) - s )) s"
-          grep -nE "ERROR|error:|What went wrong" ../ausgabe/emulator_export.log | head -40 || true
+          export_android "Android Emulator" ../ausgabe/emulator/GodotProbe_x86_64.apk ../ausgabe/emulator_export.log ""
           ls -la ../ausgabe/android ../ausgabe/emulator
-          unzip -l ../ausgabe/android/GodotProbe.apk | grep -E "lib/arm64|\.dll|monosgen|\.pck|assets/" | head -40
-          unzip -l ../ausgabe/android/GodotProbe.apk | tail -1
-          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump xmltree --file AndroidManifest.xml ../ausgabe/android/GodotProbe.apk \
+          apk=../ausgabe/android/GodotProbe.apk; [ -f $apk ] || apk=../ausgabe/android/GodotProbe_ohne_Menue.apk
+          unzip -l $apk | grep -E "lib/arm64|\.dll|monosgen|\.pck|assets/" | head -40
+          unzip -l $apk | tail -1
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump xmltree --file AndroidManifest.xml $apk \
             | grep -E "E: (activity|activity-alias|provider|service)|A: android:(name|process|exported)" | head -40 || true
-          grep -m3 -E "net10|TargetFramework|Microsoft.NETCore.App.Runtime" ../ausgabe/android_export.log || true
+          grep -h -m3 -E "net10|TargetFramework|Microsoft.NETCore.App.Runtime" ../ausgabe/android_export*.log || true
+          test -f ../ausgabe/android/GodotProbe.apk
       - name: Lauf-Infos
         if: always()
         run: |
@@ -162,7 +159,7 @@ jobs:
           name: godotprobe-android
           path: |
             probe_godot/ausgabe/android/
-            probe_godot/ausgabe/android_export.log
+            probe_godot/ausgabe/android_export*.log
             probe_godot/ausgabe/lauf.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
