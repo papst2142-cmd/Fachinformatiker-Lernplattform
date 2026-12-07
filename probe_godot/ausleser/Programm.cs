@@ -1,0 +1,302 @@
+// Godot-Probe Stufe 0 (Weisung GP-01): Ausleser.
+// Baut Stadt 1 (geltende Fassung, aktiv.json) mit unserer Engine GENAU wie das Spiel (StadtSzene.Bauen + Vorbereiten,
+// Winter, Fest wie im Start-Test) und schreibt die fertigen Netze in eine Datei fuer Godot. Je Netz steht eine SHA-256 der
+// Ecken- und Indexbytes dabei; die Godot-Probe rechnet sie beim Laden nach (Beleg: bytegleich zu unseren Netzen).
+// Dazu: Texturen als zwei Bildgitter (Farbe, Normal-Map) fuer Godots Texture2DArray-Import, Lichtkarte (Schatten/Saum),
+// Laternen, Laufraster, Startpunkt, Tageslicht-Tabelle und der Pixel-Shader des Spiels (als GLSL, Godot-Probe setzt ihn um).
+// Aendert keine Datei der Lernplattform.
+using System.Numerics;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Stadtbau;
+using SkiaSharp;
+
+namespace GodotProbe.Ausleser;
+
+public static class Programm
+{
+    public static int Main(string[] a)
+    {
+        if (a.Length < 2)
+        {
+            Console.Error.WriteLine("Aufruf: Ausleser <repo-wurzel> <ziel-ordner> [ohne-texturen]");
+            return 2;
+        }
+        var wurzel = Path.GetFullPath(a[0]);
+        var ziel = Path.GetFullPath(a[1]);
+        Directory.CreateDirectory(ziel);
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        byte[]? Lesen(string pfad)
+        {
+            var p = Path.Combine(wurzel, pfad.Replace('/', Path.DirectorySeparatorChar));
+            return File.Exists(p) ? File.ReadAllBytes(p) : null;
+        }
+        byte[] Muss(string pfad) => Lesen(pfad) ?? throw new FileNotFoundException(pfad);
+
+        // wie SpielStart (App): Fassung, breite Grundrisse, geaenderte Raeume, Inhalt mit Moebeln
+        var lernen = Lernplattform.Core.Inhalte.Lerninhalte.Laden(Path.Combine(wurzel, "inhalte"));
+        SpielThemen.Standard ??= new SpielThemen(lernen);
+        var breit = GrundrisseBreit.Lesen(Lesen(GrundrisseBreit.Datei));
+        var fassung = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(AktiveFassung.Laden(Lesen), breit));
+        var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
+        var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : Lesen("inhalte/spiel/" + name + ".json"), null);
+        var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
+        var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), fassung);
+        var stadt = fassung.StadtFuer(inhalt);
+        var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
+        var grafik = GrafikBibliothek.Laden(Muss("inhalte_csharp/grafik/modelle.bin"),
+                Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/modelle.json")),
+                Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/zuordnung.json")))
+            .Mit(GrafikBibliothek.KatalogLaden(Muss("inhalte_csharp/grafik/katalog_verbaut.bin"),
+                Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/katalog_verbaut.json"))));
+        var ablauf = new Spielablauf(stadt.Inhalt);
+        ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+        var ladenMs = uhr.ElapsedMilliseconds;
+        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, Festzeit.Weihnachten, feste, Jahreszeit.Winter);
+        var fertig = szene.Vorbereiten();
+        var bauMs = uhr.ElapsedMilliseconds - ladenMs;
+        Console.WriteLine($"Stadt 1 Fassung {fassung.Nummer}: geladen {ladenMs} ms, gebaut {bauMs} ms, Haeuser {fertig.Haeuser.Count}");
+
+        var netze = new List<(string Name, int Art, Netz Netz)> { ("stadt", 0, fertig.Stadt) };
+        foreach (var (haus, netz) in fertig.Haeuser.OrderBy(h => h.Key.Id, StringComparer.Ordinal))
+        {
+            netze.Add(("haus:" + haus.Id, 1, netz));
+        }
+        if (fertig.Gruen is { } gruen)
+        {
+            netze.Add(("gruen", 2, gruen));
+        }
+        if (fertig.PaketNah is { } paket)
+        {
+            netze.Add(("paket", 3, paket));
+        }
+        for (var i = 0; i < (fertig.AmpelLichter?.Count ?? 0); i++)
+        {
+            netze.Add(("ampel:" + i, 4, fertig.AmpelLichter![i]));
+        }
+        var saetze = fertig.Instanzen?.Saetze ?? [];
+        var satzNetz = new List<int>();
+        foreach (var s in saetze)
+        {
+            satzNetz.Add(netze.Count);
+            netze.Add(("instanz:" + s.Modell + "@" + s.Ziel, 5, s.Nah));
+        }
+
+        var datei = Path.Combine(ziel, "stadt1.gpn");
+        using (var aus = new BinaryWriter(File.Create(datei)))
+        {
+            aus.Write("GPN1"u8);
+            aus.Write(1);
+            Text(aus, $"Stadt 1, Fassung {fassung.Nummer}, Winter, Fest weihnachten, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}");
+            aus.Write(szene.Breite);
+            aus.Write(szene.Tiefe);
+            aus.Write(StadtSzene.Meter);
+            aus.Write(netze.Count);
+            long ecken = 0, dreiecke = 0;
+            var pruef = new StringBuilder();
+            foreach (var (name, art, netz) in netze)
+            {
+                Text(aus, name);
+                aus.Write(art);
+                var e = MemoryMarshalBytes(netz.EckenFeld);
+                var ix = MemoryMarshalBytes(netz.IndizesFeld);
+                aus.Write(netz.AnzahlEcken);
+                aus.Write(e);
+                aus.Write(netz.IndizesFeld.Length);
+                aus.Write(ix);
+                var sha = SHA256.HashData([.. e, .. ix]);
+                aus.Write(sha);
+                ecken += netz.AnzahlEcken;
+                dreiecke += netz.IndizesFeld.Length / 3;
+                pruef.Append(Convert.ToHexString(sha)).Append(' ').Append(name).Append('\n');
+            }
+            // Instancing: je Satz das Netz (Nummer in der Liste oben) und die Lagen (Matrix4x4, Zeilen wie System.Numerics)
+            aus.Write(saetze.Count);
+            for (var i = 0; i < saetze.Count; i++)
+            {
+                aus.Write(satzNetz[i]);
+                // Werte des Instanz-Shaders je Satz wie StadtFlaeche.Instanzen (nahe Form): Tanne an, Saat, Breite, Hoehe, Fuss, Laub-Hoehe
+                var streck = Tannenersatz.Streckung(saetze[i].Modell);
+                aus.Write(streck is null ? 0f : 1f);
+                aus.Write((float)Tannenersatz.Saat);
+                aus.Write(streck?.X ?? 1f);
+                aus.Write(streck?.Y ?? 1f);
+                aus.Write(streck?.Z ?? 0f);
+                aus.Write(Laubersatz.SatzHoehe(saetze[i].Modell) ?? 0f);
+                aus.Write(saetze[i].Lagen.Length);
+                foreach (var m in saetze[i].Lagen)
+                {
+                    foreach (var f in new[] { m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44 })
+                    {
+                        aus.Write(f);
+                    }
+                }
+            }
+            // Laternen wie StadtFlaeche.Jahreszeiten (Lampenlicht im Shader, hoechstens 22)
+            var ls = szene.Laternen;
+            aus.Write(ls.Count);
+            foreach (var l in ls)
+            {
+                aus.Write(l.Ort.X + (l.Richtung.X * 0.15f));
+                aus.Write(0.75f);
+                aus.Write(l.Ort.Y + (l.Richtung.Y * 0.15f));
+            }
+            // Lichtkarte (R Schatten, G Saum) wie im Spiel
+            var licht = szene.GebackenesLicht ?? fassung.Licht ?? Lichtkarte.Rechnen(szene);
+            aus.Write(licht is null ? 0 : 1);
+            if (licht is not null)
+            {
+                aus.Write(licht.Breite);
+                aus.Write(licht.Hoehe);
+                aus.Write(licht.X);
+                aus.Write(licht.Z);
+                aus.Write(Lichtkarte.Zelle);
+                aus.Write(licht.Rg.Length);
+                aus.Write(licht.Rg);
+            }
+            // Laufraster (Zellen frei/gesperrt) und Startpunkt (naechste freie Zelle zur Mitte des Stadtplatzes)
+            var weg = szene.Laufraster;
+            var spalten = (int)Math.Ceiling(szene.Breite / weg.Schritt);
+            var zeilen = (int)Math.Ceiling(szene.Tiefe / weg.Schritt);
+            aus.Write(weg.Schritt);
+            aus.Write(spalten);
+            aus.Write(zeilen);
+            var bits = new byte[((spalten * zeilen) + 7) / 8];
+            for (var z = 0; z < zeilen; z++)
+            {
+                for (var x = 0; x < spalten; x++)
+                {
+                    if (weg.IstFrei((x, z)))
+                    {
+                        var i = (z * spalten) + x;
+                        bits[i / 8] |= (byte)(1 << (i % 8));
+                    }
+                }
+            }
+            aus.Write(bits);
+            // Bodenhoehe je Zelle (Mitte) fuer die Figur (Gelaende, gemalte Huegel)
+            for (var z = 0; z < zeilen; z++)
+            {
+                for (var x = 0; x < spalten; x++)
+                {
+                    var (mx, mz) = weg.Mitte((x, z));
+                    aus.Write(szene.BodenHoehe((float)mx, (float)mz));
+                }
+            }
+            // Mitte der Haeuser (dort ist Stadt, nicht freies Feld)
+            var mx0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.X + h.Max.X) / 2) : szene.Breite / 2;
+            var mz0 = szene.Haeuser.Count > 0 ? szene.Haeuser.Average(h => (h.Min.Z + h.Max.Z) / 2) : szene.Tiefe / 2;
+            var start = weg.NaechsteFreie(mx0, mz0) ?? (0, 0);
+            var (sx, sz) = weg.Mitte(start);
+            aus.Write((float)sx);
+            aus.Write((float)sz);
+            // Tageslicht im Winter je 10 Spielminuten (Hell, Ton, Nacht, Himmel) wie Tageslicht.Fuer
+            aus.Write(144);
+            for (var m = 0; m < 1440; m += 10)
+            {
+                var t = Tageslicht.Fuer(m, Jahreszeit.Winter);
+                aus.Write(t.Hell); aus.Write(t.Ton.X); aus.Write(t.Ton.Y); aus.Write(t.Ton.Z); aus.Write(t.Nacht);
+                aus.Write(t.Himmel.X); aus.Write(t.Himmel.Y); aus.Write(t.Himmel.Z);
+            }
+            Console.WriteLine($"Netze {netze.Count}, Ecken {ecken}, Dreiecke {dreiecke}, Instanz-Saetze {saetze.Count}, Laternen {ls.Count}, Laufraster {spalten}x{zeilen}");
+            File.WriteAllText(Path.Combine(ziel, "stadt1_pruefsummen.txt"), pruef.ToString());
+        }
+        Console.WriteLine($"FERTIG {datei} {new FileInfo(datei).Length} Byte");
+
+        // Pixel-Shader des Spiels (OpenGL ES, Winter) ueber die App, wenn vorhanden (Godot-Probe setzt ihn um)
+        ShaderSchreiben(ziel);
+
+        if (!a.Contains("ohne-texturen"))
+        {
+            TexturenSchreiben(Path.Combine(wurzel, "inhalte_csharp", "texturen", "quelle"), ziel);
+        }
+        Console.WriteLine($"ENDE {uhr.ElapsedMilliseconds} ms");
+        return 0;
+    }
+
+    private static byte[] MemoryMarshalBytes<T>(ReadOnlySpan<T> feld) where T : struct =>
+        System.Runtime.InteropServices.MemoryMarshal.AsBytes(feld).ToArray();
+
+    private static void Text(BinaryWriter aus, string s)
+    {
+        var b = Encoding.UTF8.GetBytes(s);
+        aus.Write(b.Length);
+        aus.Write(b);
+    }
+
+    /// <summary>Holt die Shader-Quelle des Spiels (StadtFlaeche.Quellen, intern) per Reflexion aus Lernplattform.App.</summary>
+    private static void ShaderSchreiben(string ziel)
+    {
+        var app = Assembly.Load("Lernplattform.App");
+        var typ = app.GetType("Lernplattform.Spiel.StadtFlaeche", throwOnError: true)!;
+        var quellen = typ.GetMethod("Quellen", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var version = new Avalonia.OpenGL.GlVersion(Avalonia.OpenGL.GlProfileType.OpenGLES, 3, 0);
+        foreach (var (name, instanzen) in new[] { ("stadt", false), ("instanz", true) })
+        {
+            var t = quellen.Invoke(null, [true, version, false, instanzen, false, 3])!;
+            var ecke = (string)t.GetType().GetField("Item1")!.GetValue(t)!;
+            var pixel = (string)t.GetType().GetField("Item2")!.GetValue(t)!;
+            File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_ecke.glsl.txt"), ecke);
+            File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_pixel.glsl.txt"), pixel);
+            var godot = GodotShader.Pixel(pixel).Replace("//ECKE", instanzen ? GodotShader.EckeInstanz(ecke) : GodotShader.EckeStadt);
+            File.WriteAllText(Path.Combine(ziel, name + ".gdshader"), godot);
+        }
+        Console.WriteLine("Shader des Spiels geschrieben");
+    }
+
+    /// <summary>
+    /// Texturen wie der Packer des Spiels (gleiche Liste Texturen.Gepackt, gleiche Faktoren, Mitchell), 1024er Kante wie am Handy,
+    /// als Gitter mit 8 Spalten (Godot: Import "Texture2DArray", Schichten = Reihenfolge der Liste).
+    /// </summary>
+    private static void TexturenSchreiben(string quelle, string ziel)
+    {
+        const int kante = 1024, spalten = 8;
+        var alle = Texturen.Gepackt;
+        var zeilen = (alle.Count + spalten - 1) / spalten;
+        foreach (var art in new[] { "farbe", "normal" })
+        {
+            using var gitter = new SKBitmap(new SKImageInfo(kante * spalten, kante * zeilen, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+            using (var leinwand = new SKCanvas(gitter))
+            {
+                leinwand.Clear(art == "normal" ? new SKColor(128, 128, 255) : SKColors.Black);
+            }
+            for (var i = 0; i < alle.Count; i++)
+            {
+                var t = alle[i];
+                var faktor = art == "farbe" ? Texturen.Faktoren.GetValueOrDefault(t.Kennung, Vector3.One) : Vector3.One;
+                using var roh = SKBitmap.Decode(Path.Combine(quelle, t.Kennung + "_" + art + ".jpg")) ?? throw new FileNotFoundException(t.Kennung);
+                using var q = roh.Resize(new SKImageInfo(kante, kante, SKColorType.Rgba8888, SKAlphaType.Unpremul), new SKSamplingOptions(SKCubicResampler.Mitchell))!;
+                var px = q.Bytes;
+                if (faktor != Vector3.One)
+                {
+                    for (var p = 0; p < px.Length; p += 4)
+                    {
+                        px[p] = (byte)Math.Clamp(MathF.Round(px[p] * faktor.X), 0, 255);
+                        px[p + 1] = (byte)Math.Clamp(MathF.Round(px[p + 1] * faktor.Y), 0, 255);
+                        px[p + 2] = (byte)Math.Clamp(MathF.Round(px[p + 2] * faktor.Z), 0, 255);
+                    }
+                }
+                for (var p = 3; p < px.Length; p += 4)
+                {
+                    px[p] = 255;
+                }
+                var x0 = (i % spalten) * kante;
+                var y0 = (i / spalten) * kante;
+                for (var y = 0; y < kante; y++)
+                {
+                    System.Runtime.InteropServices.Marshal.Copy(px, y * kante * 4, gitter.GetPixels() + ((((y0 + y) * kante * spalten) + x0) * 4), kante * 4);
+                }
+            }
+            using var bild = SKImage.FromBitmap(gitter);
+            using var png = bild.Encode(SKEncodedImageFormat.Png, 90);
+            using var f = File.Create(Path.Combine(ziel, "texturen_" + art + ".png"));
+            png.SaveTo(f);
+            Console.WriteLine($"texturen_{art}.png {alle.Count} Schichten, {spalten}x{zeilen}");
+        }
+        File.WriteAllText(Path.Combine(ziel, "texturen.txt"), $"{alle.Count} {spalten} {zeilen}\n" + string.Join("\n", alle.Select(t => t.Kennung)) + "\n");
+    }
+}

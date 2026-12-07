@@ -1,0 +1,15 @@
+# erzeugt vom Ausleser (CI und lokal), nie einchecken
+daten/stadt1.gpn
+daten/*.png
+daten/*.gdshader
+daten/*.glsl
+daten/*.txt
+.godot/
+android/
+.mono/
+bin/
+obj/
+*.apk
+*.exe
+*.csproj.old
+daten/*.gdshader.uid

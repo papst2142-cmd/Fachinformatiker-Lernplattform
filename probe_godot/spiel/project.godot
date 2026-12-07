@@ -1,0 +1,36 @@
+; Godot-Probe Stufe 0 (Weisung GP-01): Stadt 1 aus unserer Engine in Godot 4.6.3, mit Messung.
+config_version=5
+
+[application]
+
+config/name="Godot-Probe Stadt 1"
+config/description="Probe fuer Tor 1: Stadt 1 der Fachinformatiker Lernplattform in Godot, mit Messung"
+run/main_scene="res://Haupt.tscn"
+config/features=PackedStringArray("4.6", "C#", "Mobile")
+config/project_settings_override="user://renderer.cfg"
+boot_splash/bg_color=Color(0.86, 0.92, 0.98, 1)
+config/version="0.1.0"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
+
+[dotnet]
+
+project/assembly_name="GodotProbe"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+anti_aliasing/quality/msaa_3d=0

@@ -1,0 +1,12 @@
+<Project>
+  <!-- Godot-Probe Stufe 0 (Weisung GP-01): eigener Ordner, erbt NICHT die Einstellungen der Lernplattform
+       (Version, Analyse); die verwiesenen Projekte der Lernplattform bauen weiter mit ihren eigenen Einstellungen. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>Nico H</Company>
+    <Authors>Nico H</Authors>
+    <Copyright>Copyright (c) 2026 Nico H</Copyright>
+  </PropertyGroup>
+</Project>

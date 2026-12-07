@@ -1,0 +1,4 @@
+<Project>
+  <!-- wie die Lernplattform: keine Bau-Statistik an Avalonia senden -->
+  <Target Name="AvaloniaStats" />
+</Project>

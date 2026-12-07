@@ -1,0 +1,138 @@
+# Godot-Probe Stufe 0 (Weisungen GP-01/GP-02, Chat Frage 1 = a): eigener Lauf NUR auf dem GP-Zweig, nur bei Aenderungen
+# unter probe_godot/. Baut den Ausleser (Stadt 1 mit unserer Engine), exportiert die Godot-Probe fuer Windows und Android
+# (arm64, eigene Kennung io.github.papst2142cmd.godotprobe, eigener Probe-Schluessel, nie Nicos Release-Schluessel).
+# ci.yml, release.yml, stadtbau_release.yml und die Sollwerte bleiben unberuehrt. Kein PR nach main.
+name: godot_probe
+
+on:
+  push:
+    branches: ["claude/project-thread-duggzq"]
+    paths: ["probe_godot/**", ".github/workflows/godot_probe.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-probe
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.6.3"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  probe:
+    name: godot-probe (Windows und Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      # derselbe befristete Schluessel wie "Bericht senden" der Lernplattform (GP-02: kein anderes Geheimnis)
+      FEHLERBERICHT_TOKEN: ${{ secrets.FEHLERBERICHT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-v1
+      - name: Godot und Vorlagen laden
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot ~/.local/share/godot/export_templates
+          cd ~/godot
+          curl -sSfL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          unzip -q g.zip && rm g.zip
+          curl -sSfL -o t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          unzip -q t.tpz && rm t.tpz
+          mv templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Ausleser (Stadt 1 mit unserer Engine, Netze mit Pruefsummen, Texturen, Shader)
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          dotnet run --project probe_godot/ausleser -c Release -- . probe_godot/spiel/daten
+          echo "Ausleser: $(( $(date +%s) - s )) s"
+          cat probe_godot/spiel/daten/stadt1_pruefsummen.txt
+      - name: Godot-Import
+        working-directory: probe_godot/spiel
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" || true
+          echo "Import: $(( $(date +%s) - s )) s"
+      - name: Export Windows
+        working-directory: probe_godot/spiel
+        run: |
+          set -euo pipefail
+          mkdir -p ../ausgabe/windows
+          s=$(date +%s)
+          timeout 1800 "$GODOT" --headless --export-release "Windows" ../ausgabe/windows/GodotProbe.exe 2>&1 | grep -E "ERROR|WARNING" | grep -v "include_filter\|exclude_filter\|EditorSettings not" || true
+          test -f ../ausgabe/windows/GodotProbe.exe
+          echo "Export Windows: $(( $(date +%s) - s )) s"
+          du -sh ../ausgabe/windows/*
+      - name: Probe-Schluessel (eigener, nur fuer die Probe-APK; bleibt im Zwischenspeicher, damit Updates passen)
+        uses: actions/cache@v4
+        with:
+          path: ~/probe-schluessel
+          key: godotprobe-schluessel-v1
+      - name: Export Android (Gradle-Bau, net10.0)
+        working-directory: probe_godot/spiel
+        run: |
+          set -euo pipefail
+          mkdir -p ~/probe-schluessel ../ausgabe/android
+          if [ ! -f ~/probe-schluessel/probe.keystore ]; then
+            keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotprobe -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass godotprobe -keypass godotprobe -dname "CN=Godot-Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          fi
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$HOME/probe-schluessel/probe.keystore
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=godotprobe
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=godotprobe
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/probe-schluessel/probe.keystore
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=godotprobe
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=godotprobe
+          echo "ANDROID_HOME=$ANDROID_HOME JAVA_HOME=$JAVA_HOME"
+          s=$(date +%s)
+          timeout 600 "$GODOT" --headless --install-android-build-template --quit 2>&1 | tail -3 || true
+          ls android/build | head -5 || true
+          timeout 2400 "$GODOT" --headless --export-release "Android" ../ausgabe/android/GodotProbe.apk 2>&1 | tee ../ausgabe/android_export.log | grep -E "ERROR|error|FAIL|net9|net10|BUILD" | head -60 || true
+          echo "Export Android: $(( $(date +%s) - s )) s"
+          ls -la ../ausgabe/android || true
+          test -f ../ausgabe/android/GodotProbe.apk
+          unzip -l ../ausgabe/android/GodotProbe.apk | grep -E "lib/arm64|assemblies|\.dll|monosgen|\.pck" | head -30
+      - name: Lauf-Infos
+        if: always()
+        run: |
+          {
+            echo "Lauf ${GITHUB_RUN_NUMBER}, Kopf ${GITHUB_SHA}"
+            echo "Godot ${GODOT_VERSION} mono"
+            du -sh probe_godot/ausgabe/* 2>/dev/null || true
+          } > probe_godot/ausgabe/lauf.txt || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godotprobe-windows
+          path: probe_godot/ausgabe/windows/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godotprobe-android
+          path: |
+            probe_godot/ausgabe/android/
+            probe_godot/ausgabe/android_export.log
+            probe_godot/ausgabe/lauf.txt
+          if-no-files-found: warn

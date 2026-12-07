@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Godot-Probe (GP-01): liest Stadt 1 mit unserer Engine wie das Spiel und schreibt die fertigen Netze fuer Godot.
+       Nur Bauwerkzeug, wird nicht ausgeliefert. Aendert keine Datei der Lernplattform. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Lernplattform.Core\Lernplattform.Core.csproj" />
+    <!-- nur fuer die Shader-Quelle des Spiels (StadtFlaeche.Quellen) -->
+    <ProjectReference Include="..\..\src\Lernplattform.App\Lernplattform.App.csproj" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Godot-Probe: Paketversionen direkt im Projekt (Godot.NET.Sdk bringt GodotSharp selbst mit). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
