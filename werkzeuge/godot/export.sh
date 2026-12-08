@@ -81,7 +81,7 @@ case "$WAS" in
   android)
     schl=$(mktemp -d)
     keytool -genkeypair -keystore "$schl/spender.keystore" -alias spender -keyalg RSA -keysize 2048 -validity 1000 \
-      -storepass spender -keypass spender -dname "CN=Godot-Spender (nur Bau, nie ausgeliefert)" >/dev/null 2>&1
+      -storepass spender -keypass spender -dname "CN=Godot-Spender nur Bau" > /dev/null
     export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$schl/spender.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=spender GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=spender
     mkdir -p "$HOME/.config/godot"
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \

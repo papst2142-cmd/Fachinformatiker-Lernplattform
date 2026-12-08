@@ -283,7 +283,7 @@ jobs:
           s=$SECONDS
           bash werkzeuge/release/baue_release.sh win-x64 release
           echo "Bauteil win-x64: $((SECONDS - s)) s"; ls -la release/release-win-x64/
-          python -I -c "import json,collections;d=json.load(open('release/release-win-x64/lizenzen-win-x64.json'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
+          python -I -c "import json,collections;d=json.load(open('release/release-win-x64/lizenzen-win-x64.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
 
   release-android:
     name: release (android mit Godot-Teil, wie ci.yml)
