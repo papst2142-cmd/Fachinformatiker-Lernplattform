@@ -22,7 +22,7 @@ namespace Lernplattform.Messung;
 public static partial class AutoMessung
 {
     /// <summary>Anzahl der Ansichten der Welle W8 je Groesse und Stufe (fuer den Bericht).</summary>
-    public const int P8W8AnsichtenAnzahl = 3;
+    public const int P8W8AnsichtenAnzahl = 4;
 
     /// <summary>Name des Sinustons, den der Start-Test als eigenes Lied in den Ordner musik legt (und wieder entfernt).</summary>
     private const string ProbeLied = "Probe Sinus.wav";
@@ -414,7 +414,8 @@ public static partial class AutoMessung
         return funde;
     }
 
-    /// <summary>Ansichten: "Musik und Geräusche" mit einem eigenen Lied, "Vollbild", "Tastenbelegung" mit Meldung (ohne Speichern).</summary>
+    /// <summary>Ansichten: "Musik und Geräusche" mit einem eigenen Lied, "Vollbild", "Tastenbelegung" mit Meldung (ohne Speichern),
+    /// seit Phase 1 (GP-38) "Grafik" mit dem Abschnitt "Spiel: neue Darstellung (Test)".</summary>
     private static async IAsyncEnumerable<string> P8W8Ansichten(MainView ansicht)
     {
         await ansicht.ZeigeAsync(Seiten.Optionen);
@@ -467,6 +468,12 @@ public static partial class AutoMessung
         await ObenAsync(Optionen.Tasten);
         yield return "optionen/tastenbelegung";
         optionen.TastenStandard();
+        // Phase 1 (GP-38): Grafik mit dem Abschnitt „Spiel: neue Darstellung (Test)“ unter „Zeichenweg“ im Blick
+        Nur(Optionen.Grafik);
+        await ansicht.BildFertigAsync();
+        ((Control?)optionen.GodotZeile ?? optionen.SpielwegKnoepfe.LastOrDefault())?.BringIntoView();
+        await ansicht.BildFertigAsync();
+        yield return "optionen/grafik-neue-darstellung";
         Nur("");
         await ansicht.BildFertigAsync();
     }
