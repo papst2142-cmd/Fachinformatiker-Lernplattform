@@ -965,27 +965,18 @@ public static class EchtBilder2026
     /// </summary>
     public static StackPanel SinnbilderEpk(bool alsText)
     {
-        var liste = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12, RowSpacing = 6 };
-        var sinnbilder = new (string Typ, string Text, string Name)[]
+        var liste = new SinnbildListe();
+        foreach (var (typ, text, name) in new (string Typ, string Text, string Name)[]
         {
             ("ereignis", "Ereignis", "Ereignis"), ("funktion", "Funktion", "Funktion"), ("org", "Org.-Einheit", "Organisationseinheit"),
             ("info", "Informations­objekt", "Informationsobjekt"), ("wegweiser", "Prozess­wegweiser", "Prozesswegweiser"),
             ("und", "", "UND-Konnektor (∧)"), ("oder", "", "ODER-Konnektor (∨)"), ("xor", "", "XOR-Konnektor (exklusives ODER)"),
-        };
-        for (var i = 0; i < sinnbilder.Length; i++)
+        })
         {
-            var (typ, text, name) = sinnbilder[i];
-            liste.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var bild = new DiagrammBild(new EchtDiagramm(EchtZeichnung.Epk, [new EchtElement("s", typ, text, 0, 0, false)], []));
             Avalonia.Automation.AutomationProperties.SetName(bild, "Sinnbild " + name);
-            bild.HorizontalAlignment = HorizontalAlignment.Left;
-            var links = new Border { Child = bild };
-            var rechts = new LernText(name, "Normal", FontWeight.Normal, "Pinsel.text") { VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetRow(links, i);
-            Grid.SetRow(rechts, i);
-            Grid.SetColumn(rechts, 1);
-            liste.Children.Add(links);
-            liste.Children.Add(rechts);
+            liste.Children.Add(bild);
+            liste.Children.Add(new LernText(name, "Normal", FontWeight.Normal, "Pinsel.text"));
         }
         return EchtBilder.MitText(liste, [],
             ["Ereignis: Sechseck", "Funktion: Rechteck mit runden Ecken", "Organisationseinheit: Ellipse mit Strich", "Informationsobjekt: Rechteck",
@@ -993,4 +984,73 @@ public static class EchtBilder2026
             ["Kontrollfluss: Pfeil. Zuordnung: Linie (zum Informationsobjekt mit Pfeil in Richtung der Daten)."],
             alsText);
     }
+}
+
+/// <summary>
+/// Sinnbilder der eEPK (Nico L-24 Frage 4 b): Kinder paarweise (Sinnbild, Name). Untereinander, der Name rechts neben dem Sinnbild,
+/// alle Namen buendig; reicht die Breite dafuer nicht (Handy mit grosser Schrift), steht der Name unter seinem Sinnbild, damit kein
+/// Wort getrennt wird. Nie seitlich wischen.
+/// </summary>
+public sealed class SinnbildListe : Panel
+{
+    private const double Luecke = 12;
+    private const double Zeilenabstand = 6;
+    private bool _nebeneinander;
+    private double _links;
+
+    protected override Size MeasureOverride(Size verfuegbar)
+    {
+        var paare = Children.Chunk(2).Where(p => p.Length == 2).ToList();
+        foreach (var c in Children)
+        {
+            c.Measure(Size.Infinity);
+        }
+        _links = paare.Select(p => p[0].DesiredSize.Width).DefaultIfEmpty(0).Max();
+        var namen = paare.Select(p => p[1].DesiredSize.Width).DefaultIfEmpty(0).Max();
+        _nebeneinander = double.IsInfinity(verfuegbar.Width) || _links + Luecke + namen <= verfuegbar.Width;
+        var breite = 0.0;
+        var hoehe = 0.0;
+        foreach (var p in paare)
+        {
+            if (_nebeneinander)
+            {
+                breite = Math.Max(breite, _links + Luecke + p[1].DesiredSize.Width);
+                hoehe += Math.Max(p[0].DesiredSize.Height, p[1].DesiredSize.Height) + Zeilenabstand;
+            }
+            else
+            {
+                p[1].Measure(new Size(verfuegbar.Width, double.PositiveInfinity));
+                breite = Math.Max(breite, Math.Max(p[0].DesiredSize.Width, p[1].DesiredSize.Width));
+                hoehe += p[0].DesiredSize.Height + p[1].DesiredSize.Height + 2 * Zeilenabstand;
+            }
+        }
+        return new Size(breite, Math.Max(0, hoehe - Zeilenabstand));
+    }
+
+    protected override Size ArrangeOverride(Size endgroesse)
+    {
+        var y = 0.0;
+        foreach (var p in Children.Chunk(2).Where(p => p.Length == 2))
+        {
+            var (bild, name) = (p[0], p[1]);
+            if (_nebeneinander)
+            {
+                var h = Math.Max(bild.DesiredSize.Height, name.DesiredSize.Height);
+                bild.Arrange(new Rect(0, y + ((h - bild.DesiredSize.Height) / 2), bild.DesiredSize.Width, bild.DesiredSize.Height));
+                name.Arrange(new Rect(_links + Luecke, y + ((h - name.DesiredSize.Height) / 2), Math.Max(0, endgroesse.Width - _links - Luecke), name.DesiredSize.Height));
+                y += h + Zeilenabstand;
+            }
+            else
+            {
+                bild.Arrange(new Rect(0, y, bild.DesiredSize.Width, bild.DesiredSize.Height));
+                y += bild.DesiredSize.Height + Zeilenabstand;
+                name.Arrange(new Rect(0, y, endgroesse.Width, name.DesiredSize.Height));
+                y += name.DesiredSize.Height + 2 * Zeilenabstand;
+            }
+        }
+        return endgroesse;
+    }
+
+    /// <summary>Fuer den Start-Test: steht der Name neben dem Sinnbild (sonst darunter)?</summary>
+    public bool Nebeneinander => _nebeneinander;
 }

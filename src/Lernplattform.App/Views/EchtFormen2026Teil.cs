@@ -658,15 +658,19 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
         {
             var t = tabellen[ti];
             var nr = ti;
-            var name = Eingabe2026.Feld(t.Name, "Tabelle " + (ti + 1).ToString(CultureInfo.InvariantCulture) + " Name", _bearbeitbar, Neu, 200);
+            // Breite nach Platz (hoechstens 320): bei grosser Schrift am Handy ragte ein festes, mitwachsendes Feld aus der Karte
+            var name = Eingabe2026.Feld(t.Name, "Tabelle " + (ti + 1).ToString(CultureInfo.InvariantCulture) + " Name", _bearbeitbar, Neu);
+            name.MaxWidth = 320;
+            name.HorizontalAlignment = HorizontalAlignment.Stretch;
             name.PlaceholderText = "Tabellenname";
             name.LostFocus += (_, _) => Zielnamen();
             name.VerticalAlignment = VerticalAlignment.Center;
             var felder = new TabellenFelder(name, []);
             _tabellen.Add(felder);
             var inhalt = new StackPanel { Spacing = 6 };
-            var kopf = new WrapPanel { Orientation = Orientation.Horizontal };
+            var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
             kopf.Children.Add(new LernText("Tabelle", "Normal", FontWeight.Bold, "Pinsel.accent") { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            Grid.SetColumn(name, 1);
             kopf.Children.Add(name);
             inhalt.Children.Add(kopf);
             for (var ai = 0; ai < t.Attribute.Count; ai++)
@@ -1464,12 +1468,14 @@ public sealed class EchtSkizzeTeil : StackPanel, IEchtEingabe2026
         Children.Add(new Bildkasten(_flaeche));
         if (bearbeitbar)
         {
-            Children.Add(new StackPanel
+            // nebeneinander, bei grosser Schrift am Handy untereinander (Layoutpruefung: "Alles löschen" ragte ueber den Rand)
+            var leiste = new WrapPanel { Orientation = Orientation.Horizontal };
+            foreach (var k in new[] { Eingabe2026.Knopf("Rückgängig", _flaeche.Rueckgaengig), Eingabe2026.Knopf("Alles löschen", _flaeche.Leeren) })
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                Children = { Eingabe2026.Knopf("Rückgängig", _flaeche.Rueckgaengig), Eingabe2026.Knopf("Alles löschen", _flaeche.Leeren) },
-            });
+                k.Margin = new Thickness(0, 0, 8, 8);
+                leiste.Children.Add(k);
+            }
+            Children.Add(leiste);
         }
     }
 
