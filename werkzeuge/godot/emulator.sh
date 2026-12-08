@@ -28,6 +28,7 @@ adb logcat -d > "$aus/logcat.txt" 2>/dev/null
 adb shell run-as $pkg sh -c 'cat files/.local/share/Fachinformatiker-Lernplattform/godot/grafikweg.json' > "$aus/grafikweg.json" 2>/dev/null || true
 echo "== ps danach"; adb shell ps -A -o PID,NAME | grep $pkg
 echo "== LPSPIEL/GRAFIKWEG"; grep -E "LPSPIEL|GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|STADT_FEHLER" "$aus/logcat.txt" | cut -c1-500
+echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|Freezer|CachedAppOptimizer|lowmemorykiller).*($pkg|Spiel)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|Assertion" "$aus/logcat.txt" | head -40
 python3 -I - "$aus/logcat.txt" "$n" <<'PY'
 import re, sys

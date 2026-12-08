@@ -35,7 +35,7 @@ public class Spiel extends GodotActivity {
     }
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean zu;
+    private volatile boolean zu;
     private File ende;
     private File ordner;
 
@@ -124,6 +124,16 @@ public class Spiel extends GodotActivity {
                 String grund = "Haenger: " + name + " kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)";
                 schreiben(new File(ordner, "waechter.txt"), grund);
                 Log.e(TAG, "waechter_java weg=" + weg + " grund=" + grund);
+                // Wie das normale Ende (ende.txt): Activity schliessen, dann Prozess beenden. So kommt Android sicher zur App
+                // zurueck (Lauf 11: nach blossem killProcess kam die App nicht mehr nach vorn und wurde spaeter beendet).
+                // Der Haupt-Faden haengt nicht mit (Godot zeichnet in einem eigenen Faden); tut er es doch, nach 3 s hart.
+                handler.post(() -> schliessen("waechter"));
+                try {
+                    Thread.sleep(3000);
+                } catch (InterruptedException e) {
+                    // weiter zum harten Ende
+                }
+                Log.e(TAG, "waechter_java_hart");
                 Process.killProcess(Process.myPid());
                 return;
             }
@@ -169,6 +179,9 @@ public class Spiel extends GodotActivity {
     }
 
     private void schliessen(String grund) {
+        if (zu) {
+            return;
+        }
         zu = true;
         Log.i(TAG, "spiel_ende grund=" + grund + " ms=" + System.currentTimeMillis());
         finish();
