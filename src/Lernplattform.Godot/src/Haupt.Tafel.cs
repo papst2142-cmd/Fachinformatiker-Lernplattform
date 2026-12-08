@@ -19,7 +19,7 @@ public partial class Haupt
     private CanvasLayer? _tafelEbene;
     private PanelContainer _tafel = null!;
     private Label _tafelSchritt = null!;
-    private ProgressBar _tafelBalken = null!;
+    private Ring _tafelRing = null!;
     private Label _tafelTitelText = null!, _tafelHinweisText = null!;
     private float _tafelHoehe = -1;
     private readonly System.Diagnostics.Stopwatch _tafelUhr = System.Diagnostics.Stopwatch.StartNew();
@@ -34,16 +34,16 @@ public partial class Haupt
         AddChild(_tafelEbene);
         _tafel = new PanelContainer();
         _tafelEbene.AddChild(_tafel);
-        var spalte = new VBoxContainer();
-        _tafel.AddChild(spalte);
+        // GP-41: links der farbig fuellende Ring der App mit Prozent in der Mitte, rechts Titel, Schritt und Hinweis
+        var reihe = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Begin };
+        _tafel.AddChild(reihe);
+        _tafelRing = new Ring { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Prozent = 0 };
+        reihe.AddChild(_tafelRing);
+        var spalte = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        reihe.AddChild(spalte);
         _tafelTitelText = TafelLabel(spalte, TafelTitel, new Color(0.96f, 0.95f, 0.99f));
+        _tafelTitelText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _tafelSchritt = TafelLabel(spalte, "", new Color(0.86f, 0.84f, 0.92f));
-        _tafelBalken = new ProgressBar { MinValue = 0, MaxValue = 100, Value = 0, ShowPercentage = true };
-        _tafelBalken.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Color.Color8(68, 60, 81) });
-        _tafelBalken.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Color.Color8(140, 106, 242) });
-        _tafelBalken.AddThemeColorOverride("font_color", new Color(0.96f, 0.95f, 0.99f));
-        _tafelBalken.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0));
-        spalte.AddChild(_tafelBalken);
         _tafelHinweisText = TafelLabel(spalte, TafelHinweis, new Color(0.80f, 0.78f, 0.87f));
         _tafelHinweisText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     }
@@ -67,20 +67,22 @@ public partial class Haupt
         _tafelHoehe = groesse.Y;
         var s = groesse.Y / 1080f;
         int P(float v) => Math.Max(1, (int)MathF.Round(v * s));
-        var breite = Math.Min(1026f * s, groesse.X - (2 * P(32)));
+        var breite = Math.Min(1120f * s, groesse.X - (2 * P(32)));   // GP-41: Platz fuer den Ring links (vorher 1026)
         _tafel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
             BgColor = new Color(0.07f, 0.04f, 0.14f, 0.88f),
             CornerRadiusTopLeft = P(14), CornerRadiusTopRight = P(14), CornerRadiusBottomLeft = P(14), CornerRadiusBottomRight = P(14),
             ContentMarginLeft = P(32), ContentMarginRight = P(32), ContentMarginTop = P(26), ContentMarginBottom = P(26),
         });
-        _tafel.GetChild<VBoxContainer>(0).AddThemeConstantOverride("separation", P(14));
+        var reihe = _tafel.GetChild<HBoxContainer>(0);
+        reihe.AddThemeConstantOverride("separation", P(30));
+        reihe.GetChild<VBoxContainer>(1).AddThemeConstantOverride("separation", P(12));
+        _tafelRing.CustomMinimumSize = new Vector2(P(150), P(150));
         _tafelTitelText.AddThemeFontSizeOverride("font_size", P(32));
         _tafelSchritt.AddThemeFontSizeOverride("font_size", P(28));
         _tafelHinweisText.AddThemeFontSizeOverride("font_size", P(23));
-        _tafelHinweisText.CustomMinimumSize = new Vector2(breite - (2 * P(32)), 0);
-        _tafelBalken.AddThemeFontSizeOverride("font_size", P(20));
-        _tafelBalken.CustomMinimumSize = new Vector2(0, P(36));
+        _tafelHinweisText.CustomMinimumSize = new Vector2(breite - (2 * P(32)) - P(150) - P(30), 0);
+        _tafelTitelText.CustomMinimumSize = _tafelHinweisText.CustomMinimumSize;
         // unten mittig, waechst nach oben (Hoehe aus dem Inhalt)
         _tafel.AnchorLeft = 0.5f;
         _tafel.AnchorRight = 0.5f;
@@ -126,7 +128,8 @@ public partial class Haupt
     /// </summary>
     private void StartbildSchritt()
     {
-        if (_d is not null || Arg("--foto"))
+        var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
+        if (!fotoStartbild && (_d is not null || Arg("--foto")))
         {
             if (_startbild is not null)
             {
@@ -150,6 +153,9 @@ public partial class Haupt
                 TextureFilter = CanvasItem.TextureFilterEnum.Linear,
             };
             _startbild.AddChild(_startbildBild);
+            // GP-42: derselbe fuellende Ring wie die Tafel, genau ueber dem leeren Ring des Startbilds
+            _startbildRing = new Ring { Prozent = 0 };
+            _startbild.AddChild(_startbildRing);
             _startbildHoehe = -1;
         }
         // wie im Entwurf mit der Hoehe des Bildes wachsen (Entwurf 1280x800: Bild in eigener Groesse)
@@ -160,7 +166,28 @@ public partial class Haupt
             var t = _startbildBild!.Texture.GetSize() * (groesse.Y / 800f);
             _startbildBild.Size = t;
             _startbildBild.Position = (groesse - t) / 2f;
+            var k = groesse.Y / 800f;
+            _startbildRing!.Size = new Vector2(StartbildRingD, StartbildRingD) * k;
+            _startbildRing.Position = _startbildBild.Position + ((StartbildRingMitte - new Vector2(StartbildRingD / 2f, StartbildRingD / 2f)) * k);
         }
+        // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
+        // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
+        var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
+        _startbildRing!.Prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
+            ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
+            : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+    }
+
+    /// <summary>Lage des Rings im Startbild (bilder/startbild.png, 560x330): Mitte und Durchmesser.</summary>
+    private static readonly Vector2 StartbildRingMitte = new(280, 125);
+    private const float StartbildRingD = 200;
+    private Ring? _startbildRing;
+
+    private double FotoZahl(string schalter)
+    {
+        var a = AlleArgs();
+        var j = Array.IndexOf(a, schalter);
+        return j >= 0 && j + 1 < a.Length ? double.Parse(a[j + 1], CultureInfo.InvariantCulture) : 0;
     }
 
     private TextureRect? _startbildBild;
@@ -182,7 +209,8 @@ public partial class Haupt
             }
             TafelBauen();
         }
-        _tafelEbene!.Visible = weg is not null;
+        // GP-42: solange das Startbild steht (Stadt wird gerechnet), zeigt sein Ring den Fortschritt; nie zwei Ringe
+        _tafelEbene!.Visible = weg is not null && _startbild is null;
         if (weg is null)
         {
             return;
@@ -197,7 +225,7 @@ public partial class Haupt
         if (prozent != _tafelZuletzt)
         {
             _tafelZuletzt = prozent;
-            _tafelBalken.Value = prozent;
+            _tafelRing.Prozent = prozent;
         }
     }
 
