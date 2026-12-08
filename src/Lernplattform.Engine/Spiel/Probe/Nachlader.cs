@@ -145,7 +145,8 @@ public sealed class Nachlader
         {
             fest.Anhaengen(g);
         }
-        fest.NachZellenOrdnen(StadtSzene.PaketZelle);
+        // B-08 (1a): Baeume als eigene Gruppe (eigenes Shader-Programm, Rest ohne Baum-Teil); Gegenprobe "B08B3K" = eine Gruppe
+        fest.NachZellenOrdnen(StadtSzene.PaketZelle, Gegenprobe.Ohne(ShaderTeile.GegenprobeKacheln) ? null : ShaderTeile.BaumGruppe);
         var bytes = StadtLast.Bytes(fest) + n.Haeuser.Sum(h => StadtLast.Bytes(h.Netz));
         return new Paket(k, fest, n.Haeuser, bytes, uhr.Elapsed.TotalMilliseconds);
     }

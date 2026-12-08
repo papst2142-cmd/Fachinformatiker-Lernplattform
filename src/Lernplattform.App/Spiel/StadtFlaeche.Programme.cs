@@ -13,7 +13,18 @@ namespace Lernplattform.Spiel;
 /// </summary>
 public sealed partial class StadtFlaeche
 {
-    private (int Haupt, int Auto, int Instanz)[] _programmeJz = new (int, int, int)[4];
+    /// <summary>
+    /// Programmsatz einer Jahreszeit. B-08 (B3): je Art (Stadt, Saetze) ein Programm je Teil (<see cref="ShaderTeil"/>); Index 0 = voll
+    /// (wie bisher), 1 bis 3 = Boden, Haus, Baum (0 = nicht uebersetzt, dann zeichnet das volle).
+    /// </summary>
+    private sealed class ProgrammSatz
+    {
+        public int[] Haupt { get; } = new int[ShaderTeile.Zahl];
+        public int Auto { get; set; }
+        public int[] Instanz { get; } = new int[ShaderTeile.Zahl];
+    }
+
+    private ProgrammSatz?[] _programmeJz = new ProgrammSatz?[4];
     private int _jzAktiv = -1;
     private bool _glEsMerk;
     private GlVersion _glVMerk;
@@ -22,7 +33,7 @@ public sealed partial class StadtFlaeche
     public int ProgrammJahreszeit => _jzAktiv;
 
     /// <summary>Messung und Tests: so viele Programmsaetze (je Jahreszeit einer) gibt es gerade.</summary>
-    public int ProgrammSaetze => _programmeJz.Count(s => s.Haupt != 0);
+    public int ProgrammSaetze => _programmeJz.Count(s => s is not null);
 
     /// <summary>
     /// Problembericht (Weisung P12-697 Punkt 4): Zeile mit der Shader-Variante, mit der zuletzt gezeichnet wurde (Jahreszeit fest im
@@ -53,14 +64,26 @@ public sealed partial class StadtFlaeche
             return;
         }
         var satz = _programmeJz[jz];
-        if (satz.Haupt == 0)
+        if (satz is null)
         {
             var (es, v) = (_glEsMerk, _glVMerk);
-            satz = (Programm(gl, es, v, jz: jz), Programm(gl, es, v, autos: true, jz: jz), InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz) : 0);
+            satz = new ProgrammSatz();
+            satz.Haupt[0] = Programm(gl, es, v, jz: jz);
+            satz.Auto = Programm(gl, es, v, autos: true, jz: jz);
+            satz.Instanz[0] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz) : 0;
+            // B-08 (B3): Teilprogramme nur mit Texturteilen (ohne Grafikchip bleibt alles beim vollen Programm)
+            if (TeileErlaubt)
+            {
+                for (var t = 1; t < ShaderTeile.Zahl; t++)
+                {
+                    satz.Haupt[t] = Programm(gl, es, v, jz: jz, teil: (ShaderTeil)t);
+                    satz.Instanz[t] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz, teil: (ShaderTeil)t) : 0;
+                }
+            }
             _programmeJz[jz] = satz;
         }
         _jzAktiv = jz;
-        _programm = satz.Haupt;
+        _programm = satz.Haupt[0];
         _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");
         _ortModell = gl.GetUniformLocationString(_programm, "uModell");
         _ortHell = gl.GetUniformLocationString(_programm, "uHell");
@@ -74,20 +97,19 @@ public sealed partial class StadtFlaeche
         _autoOrtDurch = gl.GetUniformLocationString(_autoProgramm, "uDurch");
         _autoLichtOrte = [.. LichtNamen.Select(n => gl.GetUniformLocationString(_autoProgramm, n))];
         _autoDunstOrte = DunstOrte(gl, _autoProgramm);
-        _instanzProgramm = satz.Instanz;
+        _instanzProgramm = satz.Instanz[0];
+        TeileOrteHolen(gl, satz);
         if (_instanzProgramm != 0)
         {
-            _instanzOrtSichtProj = gl.GetUniformLocationString(_instanzProgramm, "uSichtProj");
-            _instanzOrtHell = gl.GetUniformLocationString(_instanzProgramm, "uHell");
-            _instanzOrtDurch = gl.GetUniformLocationString(_instanzProgramm, "uDurch");
-            _instanzLichtOrte = [.. LichtNamen.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
-            _instanzDunstOrte = DunstOrte(gl, _instanzProgramm);
-            _instanzTanneOrte = [.. new[] { "uTanneAn", "uTanneSaat", "uTanneB", "uTanneH", "uTanneFuss", "uLaubH" }.Select(n => gl.GetUniformLocationString(_instanzProgramm, n))];
+            var io = _instanzTeile[0]!;
+            (_instanzOrtSichtProj, _instanzOrtHell, _instanzOrtDurch, _instanzLichtOrte, _instanzDunstOrte, _instanzTanneOrte) =
+                (io.SichtProj, io.Hell, io.Durch, io.Licht, io.Dunst, io.Tanne);
         }
-        gl.UseProgram(_programm);
+        ProgrammNormal(gl);
         ShaderZeile = "Shader-Variante: Jahreszeit " + JahreszeitNamen[jz] + " fest im Programm (je Jahreszeit ein Satz, "
             + ProgrammSaetze.ToString(System.Globalization.CultureInfo.InvariantCulture) + " von 4 übersetzt), "
-            + (ShaderOhneTex ? "ohne Texturteile (kein Grafikchip)" : "mit Texturteilen");
+            + (ShaderOhneTex ? "ohne Texturteile (kein Grafikchip)" : "mit Texturteilen")
+            + (satz.Haupt[1] != 0 ? ", Teilprogramme Boden/Haus/Baum" : ", ohne Teilprogramme");
     }
 
     private static readonly string[] LichtNamen = ["uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ"];
@@ -97,9 +119,13 @@ public sealed partial class StadtFlaeche
     {
         if (gl is not null)
         {
-            foreach (var (haupt, auto, instanz) in _programmeJz)
+            foreach (var satz in _programmeJz)
             {
-                foreach (var p in (ReadOnlySpan<int>)[haupt, auto, instanz])
+                if (satz is null)
+                {
+                    continue;
+                }
+                foreach (var p in satz.Haupt.Append(satz.Auto).Concat(satz.Instanz))
                 {
                     if (p != 0)
                     {
@@ -108,7 +134,8 @@ public sealed partial class StadtFlaeche
                 }
             }
         }
-        _programmeJz = new (int, int, int)[4];
+        _programmeJz = new ProgrammSatz?[4];
+        TeileVergessen();
         _jzAktiv = -1;
         _programm = 0;
         _autoProgramm = 0;

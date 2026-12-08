@@ -210,7 +210,7 @@ public sealed class LaubersatzTests
             "hf = (hf + " + Laubersatz.Saat + "u) * 2654435761u;",
             "int lf = int(((hf >> 20u) & 15u) % 6u);",
             "private static readonly string InstanzEcke = LaubFormenQuelle() + ",
-            "gl.Uniform1f(_instanzTanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);",
+            "gl.Uniform1f(tanneOrte[5], !fern && Laubersatz.SatzHoehe(s.Satz.Modell) is { } lh ? lh : 0f);",
         })
         {
             Assert.Contains(teil, quelle, StringComparison.Ordinal);
