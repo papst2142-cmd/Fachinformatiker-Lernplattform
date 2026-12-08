@@ -673,7 +673,9 @@ public sealed partial class EchtRelationalTeil : StackPanel, IEchtEingabe2026
             {
                 var a = t.Attribute[ai];
                 var anr = ai;
-                var wo = name.Text + " Attribut " + (ai + 1).ToString(CultureInfo.InvariantCulture);
+                // Name fuer Screenreader und Start-Test: Tabellenname, bei neuer Tabelle ohne Namen "Tabelle <Nr>"
+                var wo = (t.Name.Trim().Length > 0 ? t.Name.Trim() : "Tabelle " + (ti + 1).ToString(CultureInfo.InvariantCulture))
+                    + " Attribut " + (ai + 1).ToString(CultureInfo.InvariantCulture);
                 var feld = Eingabe2026.Feld(a.Name, wo, _bearbeitbar, Neu, 130);
                 feld.PlaceholderText = "Attribut";
                 var pk = Kaestchen("PK", wo + " Primärschlüssel", a.Pk);
@@ -876,6 +878,7 @@ public sealed class EchtAchsenTeil : StackPanel, IEchtEingabe2026
             Children.Add(zeile);
         }
         _bild = new AchsenBild("saeulen", "", "", a.Muster.Kategorien, []);
+        Avalonia.Automation.AutomationProperties.SetName(_bild, "Ihr Diagramm");
         Children.Add(LernTeile.Label("So sieht Ihr Diagramm aus"));
         Children.Add(new Bildkasten(_bild));
         Zeichnen();
@@ -1455,6 +1458,7 @@ public sealed class EchtSkizzeTeil : StackPanel, IEchtEingabe2026
     {
         Spacing = 8;
         _flaeche = new SkizzenFlaeche(s.Hintergrund == "kaestchen", SkizzenFlaeche.Lesen(json), bearbeitbar);
+        Avalonia.Automation.AutomationProperties.SetName(_flaeche, "Ihre Skizze");
         _flaeche.Geaendert += geaendert;
         Children.Add(Eingabe2026.Hinweis("Skizzieren Sie mit Maus, Stift oder Finger. Beschriftungen dürfen Sie auch darunter schreiben."));
         Children.Add(new Bildkasten(_flaeche));
