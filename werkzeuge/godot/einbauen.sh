@@ -2,7 +2,7 @@
 # Phase 1 (GP-31 B, Plan GP-14 Schritt 6; aus der Huelle der Godot-Probe GP-04): Godot-Teile aus dem Godot-Export in die
 # gebaute Lernplattform-APK (Bau mit -p:GodotAar, Activity "Spiel") legen, ausrichten, neu signieren.
 #   einbauen.sh <lernplattform.apk> <godot.apk> <abi> <keystore> <ausgabe.apk>
-# Schluessel-Alias und Passwort aus EINBAU_ALIAS / EINBAU_PASSWORT (nie im Repo; CI setzt sie).
+# Schluessel-Alias und Passwort aus EINBAU_ALIAS / EINBAU_PASSWORT (+ EINBAU_KEY_PASSWORT) (nie im Repo; CI setzt sie).
 # Uebernommen werden assets/ der Godot-APK (Projekt, .NET-Baugruppen des Spiels unter assets/.godot/mono) und die
 # Native-Bibliotheken unter lib/<abi>/, die die Lernplattform-APK noch nicht hat. Gleichnamige Bibliotheken bleiben die der
 # Lernplattform; die Liste "GLEICH/VERSCHIEDEN" zeigt, ob beide Seiten dieselbe Datei haetten (wichtig: libmonosgen-2.0.so).
@@ -32,7 +32,9 @@ cp "$lp" "$arb/roh.apk"
 zip -q -d "$arb/roh.apk" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.MF' 'META-INF/*.EC' 2>/dev/null || true
 (cd "$arb/g" && zip -q -0 -r "$arb/roh.apk" assets && if [ ${#neu[@]} -gt 0 ]; then zip -q -0 "$arb/roh.apk" "${neu[@]}"; fi)
 "$BT/zipalign" -p -f 4 "$arb/roh.apk" "$arb/ausgerichtet.apk"
-"$BT/apksigner" sign --ks "$ks" --ks-pass env:EINBAU_PASSWORT --ks-key-alias "${EINBAU_ALIAS:?EINBAU_ALIAS fehlt}" --out "$aus" "$arb/ausgerichtet.apk"
+# Release-Schluessel: eigenes Passwort fuer den Schluessel (EINBAU_KEY_PASSWORT); ohne Angabe gilt das der Schluesseldatei
+schluessel_pw=(); [ -n "${EINBAU_KEY_PASSWORT:-}" ] && schluessel_pw=(--key-pass env:EINBAU_KEY_PASSWORT)
+"$BT/apksigner" sign --ks "$ks" --ks-pass env:EINBAU_PASSWORT --ks-key-alias "${EINBAU_ALIAS:?EINBAU_ALIAS fehlt}" ${schluessel_pw[@]+"${schluessel_pw[@]}"} --out "$aus" "$arb/ausgerichtet.apk"
 "$BT/apksigner" verify "$aus"
 echo "== fertig: $aus $(stat -c %s "$aus") B, Assets $(cd "$arb/g" && find assets -type f | wc -l) Dateien"
 rm -rf "$arb"

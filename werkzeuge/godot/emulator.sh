@@ -29,6 +29,9 @@ adb shell run-as $pkg sh -c 'cat files/.local/share/Fachinformatiker-Lernplattfo
 echo "== ps danach"; adb shell ps -A -o PID,NAME | grep $pkg
 echo "== LPSPIEL/GRAFIKWEG"; grep -E "LPSPIEL|GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|STADT_FEHLER" "$aus/logcat.txt" | cut -c1-500
 echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|Freezer|CachedAppOptimizer|lowmemorykiller).*($pkg|Spiel)" "$aus/logcat.txt" | cut -c1-300 | tail -40
+# Lauf 48163463339: erster Start endete mit "!_start_success" ohne weitere Zeilen; darum alle Zeilen des ersten Spielprozesses
+erst=$(grep -m1 -oE "spiel_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]+$" || true)
+if [ -n "$erst" ]; then echo "== erster Spielprozess $erst (alle Zeilen, hoechstens 150)"; grep -E "^[0-9-]+ [0-9:.]+ +$erst " "$aus/logcat.txt" | cut -c1-300 | head -150; fi
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|Assertion" "$aus/logcat.txt" | head -40
 python3 -I - "$aus/logcat.txt" "$n" <<'PY'
 import re, sys

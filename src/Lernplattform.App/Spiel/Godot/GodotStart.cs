@@ -10,7 +10,7 @@ namespace Lernplattform.Spiel.Godot;
 /// (Grafikstufe, Datum aus <see cref="Festzeit"/>, Geraet, App-Version) nach <c>&lt;Datenordner&gt;/godot/</c>, loescht die
 /// Rueckgabe der vorigen Runde und startet den Godot-Teil ueber <see cref="Starter"/> (je System: Windows Prozess
 /// <c>spiel/Spiel.exe</c>, Android Activity "Spiel" im Prozess ":spiel"). Phase 1 schreibt nichts in lernplattform.db.
-/// Der Schalter in den Optionen und der Abzweig am Spiel-Knopf kommen erst nach Nicos Bild-OK (GP-16, REGELN A).
+/// Schalter in den Optionen: <c>OptionenSeite.Grafik.cs</c> (Nico Bild-OK GP-38); Abzweig am Spiel-Knopf: <c>MainView.Godot.cs</c>.
 /// </summary>
 public static class GodotStart
 {
@@ -24,6 +24,9 @@ public static class GodotStart
     public static bool Verfuegbar => Starter is not null;
 
     public static bool Gewaehlt(JsonObject werte) => werte[Schluessel] is JsonValue v && v.TryGetValue<string>(out var s) && s == "godot";
+
+    /// <summary>Abzweig am Spiel-Knopf: true = der Godot-Teil startet statt der bisherigen Spielseite (gewaehlt und vorhanden).</summary>
+    public static bool StattSpielseite(JsonObject werte) => Verfuegbar && Gewaehlt(werte);
 
     public static void Waehlen(JsonObject werte, bool godot)
     {

@@ -8,7 +8,7 @@ name: godot_spiel
 on:
   push:
     branches: ["claude/project-thread-6wfp4y"]
-    paths: ["src/**", "werkzeuge/godot/**", "inhalte_csharp/**", ".github/workflows/godot_spiel.yml"]
+    paths: ["src/**", "werkzeuge/godot/**", "werkzeuge/release/**", "werkzeuge/lizenzen/**", "inhalte_csharp/**", ".github/workflows/godot_spiel.yml"]
   workflow_dispatch:
 
 permissions:
@@ -257,3 +257,61 @@ jobs:
           name: godot-emulator
           path: emulator/
           if-no-files-found: warn
+
+  # Weisung GP-47 (Phase 1 fertigstellen): Probe der echten Release-Bauteile mit Godot-Teil ueber baue_release.sh, genau wie
+  # ci.yml (pakete win-x64 "Release-Dateien bauen", android "Release-APK bauen") und release.yml; vor dem Diff an Chat
+  release-windows:
+    name: release (win-x64 mit Godot-Teil, wie ci.yml)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Werkzeuge
+        shell: bash
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Release-Dateien bauen (ohne Hochladen)
+        shell: bash
+        env:
+          PYTHON: python
+        run: |
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh win-x64 release
+          echo "Bauteil win-x64: $((SECONDS - s)) s"; ls -la release/release-win-x64/
+          python -I -c "import json,collections;d=json.load(open('release/release-win-x64/lizenzen-win-x64.json'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
+
+  release-android:
+    name: release (android mit Godot-Teil, wie ci.yml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Android-Workload
+        run: dotnet workload install android
+      - name: astcenc
+        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
+      - name: Release-APK bauen (Testschluessel)
+        env:
+          PYTHON: python
+        run: |
+          s=$SECONDS
+          set +e
+          bash werkzeuge/release/baue_release.sh android release; rc=$?
+          echo "Bauteil android: $((SECONDS - s)) s, Rueckgabe $rc"
+          for a in release/release-android/*-android-arm64.apk release/arbeit-android/mit_godot.apk; do
+            [ -f "$a" ] || continue
+            echo "== $a"; unzip -l "$a" | awk '{print $4}' | grep -vE "^lib/arm64-v8a/libaot-|^res/|^assets/(texturen|inhalte)" | sed -E 's#/[^/]+$#/#' | sort | uniq -c | sort -rn | head -60
+            unzip -l "$a" | awk '{print $4}' | grep -E "^lib/|^assets/[^/]*$|^assets/\.godot/mono" | grep -v libaot- | head -120
+          done
+          exit $rc

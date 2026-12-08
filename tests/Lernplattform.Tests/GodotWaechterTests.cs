@@ -121,6 +121,33 @@ public sealed class GodotWaechterTests
     /// Der Starter ruft den Waechter wie die echten Starter (Android/Windows) mit fortlaufender Uhr; schlaegt er an, "beendet"
     /// er den Godot-Teil. Die Runde startet genau einmal neu; der Godot-Teil plant mit waechter.txt und spielt mit OpenGL.
     /// </summary>
+    /// <summary>
+    /// Abzweig am Spiel-Knopf (Plan GP-14 Schritt 4): nur mit "Godot (Test)" UND vorhandenem Godot-Teil startet Godot statt der
+    /// bisherigen Spielseite; Vorgabe (kein Merker) und Linux/Mac (kein Starter) bleiben bei der bisherigen Spielseite.
+    /// </summary>
+    [Fact]
+    public void SpielKnopf_ZweigtNurMitWahlUndGodotTeilAb()
+    {
+        var alt = GodotStart.Starter;
+        try
+        {
+            var werte = new System.Text.Json.Nodes.JsonObject();
+            GodotStart.Starter = null;
+            Assert.False(GodotStart.StattSpielseite(werte));
+            GodotStart.Waehlen(werte, true);
+            Assert.False(GodotStart.StattSpielseite(werte));
+            GodotStart.Starter = _ => Task.CompletedTask;
+            Assert.True(GodotStart.StattSpielseite(werte));
+            GodotStart.Waehlen(werte, false);
+            Assert.False(GodotStart.StattSpielseite(werte));
+            Assert.Empty(werte);
+        }
+        finally
+        {
+            GodotStart.Starter = alt;
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
