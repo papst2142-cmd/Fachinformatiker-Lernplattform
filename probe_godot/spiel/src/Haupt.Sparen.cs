@@ -92,6 +92,7 @@ public partial class Haupt
     private readonly Shader[][] _stadtFest = [new Shader[4], new Shader[4]], _instanzFest = [new Shader[4], new Shader[4]];
     private int _festGefunden = -1;
     private string _festWerte = "";
+    private bool _durchWeg;
 
     private Shader FestShader(Shader s, bool texAn, bool schattenAn, bool tiefeAn, bool zaehlen)
     {
@@ -111,6 +112,17 @@ public partial class Haupt
                 n++;
             }
         }
+        // GP-23: mit uDurch = 0 faellt der Schachbrett-Block samt discard ganz aus dem Text (ein Programm mit discard kann
+        // die Tiefenpruefung vor dem Shader verlieren; so haengt es nicht am Wegfalten des Treibers)
+        const string Durch = "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 0.5) {\n        discard;\n    }\n";
+        if (code.Contains("const float uDurch = 0.0;", StringComparison.Ordinal) && code.Contains(Durch, StringComparison.Ordinal))
+        {
+            code = code.Replace(Durch, "", StringComparison.Ordinal);
+            if (zaehlen)
+            {
+                _durchWeg = true;
+            }
+        }
         if (zaehlen)
         {
             _festGefunden = n;
@@ -119,7 +131,7 @@ public partial class Haupt
         return n == 0 ? s : new Shader { Code = code };
     }
 
-    private string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0)"
+    private string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0){(_durchWeg ? "; Schachbrett-discard entfernt" : "; Schachbrett-discard NICHT entfernt")}"
         + (_festGefunden == 6 ? "" : " (FEHLT: nicht alle gefunden)");
 
     /// <summary>Shader fuer ein Material nach den Gegenproben-Schaltern und der Stufe.</summary>
