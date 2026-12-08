@@ -109,7 +109,7 @@ jobs:
           aus "Android" ../../ausgabe/godot/android/Spiel.apk ../../ausgabe/godot/android_export.log --install-android-build-template
           aus "Android Emulator" ../../ausgabe/godot/emulator/Spiel_x86_64.apk ../../ausgabe/godot/emulator_export.log ""
           cp android/build/libs/release/godot-lib.template_release.aar ../../ausgabe/godot/android/
-          echo "PRUEFSUMMEN:"; sha256sum ../../ausgabe/godot/android/* ../../ausgabe/godot/emulator/*.apk ../../ausgabe/godot/windows/*
+          echo "PRUEFSUMMEN:"; sha256sum ../../ausgabe/godot/android/* ../../ausgabe/godot/emulator/*.apk ../../ausgabe/godot/windows/*.exe; ls ../../ausgabe/godot/windows/data_*/ | head -5
       - uses: actions/upload-artifact@v7
         if: always()
         with:
