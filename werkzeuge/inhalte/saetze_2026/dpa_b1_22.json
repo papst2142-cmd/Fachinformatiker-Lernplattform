@@ -1,0 +1,1071 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b1_22",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Musikschule Notenbogen gGmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Musikschule Notenbogen gGmbH unterrichtet rund 900 Kinder, Jugendliche und Erwachsene in 14 Instrumenten. 38 Lehrkräfte arbeiten überwiegend auf Honorarbasis in zwei Häusern mit zusammen 6 Unterrichtsräumen. Im Jahr gehen etwa 960 Anmeldungen ein.",
+    "Die Anmeldung läuft heute über Papierformulare und E-Mails. Eltern beschweren sich über lange Wartezeiten bis zur ersten Stunde; die Leitung will den Ablauf neu gestalten.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Notenbogen gGmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ist-Ablauf der Anmeldung analysieren",
+    "2. Soll-Ablauf als eEPK modellieren",
+    "3. Kosten eines Anmeldeportals berechnen",
+    "4. Kennzahlen deuten und Beteiligte einbinden"
+   ],
+   "themen": [
+    "Ist-Ablauf Anmeldung",
+    "eEPK mit Schleife",
+    "Kosten Anmeldeportal",
+    "Kennzahlen, Stakeholder"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "sinnbilder",
+     "notation": "epk",
+     "titel": "Sinnbildblatt eEPK (heraustrennbar)"
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Notizen aus dem Gespräch mit dem Sekretariat",
+     "zeilen": [
+      "Eltern geben ein Papierformular ab oder schreiben eine E-Mail. Das Sekretariat tippt die Angaben in eine Tabelle; fehlt etwas, ruft es zurück, oft mehrmals.",
+      "Freie Plätze erfragt das Sekretariat bei jeder Lehrkraft einzeln per Telefon, weil es keinen gemeinsamen Stundenplan gibt.",
+      "Ist ein Platz gefunden, schreibt das Sekretariat den Vertrag in Word und schickt ihn mit einem SEPA-Lastschriftmandat per Post. Erst wenn beides unterschrieben zurück ist, darf die Lehrkraft den ersten Termin vereinbaren.",
+      "Das Formular fragt auch Beruf der Eltern und Religionszugehörigkeit ab, „weil das schon immer so war“.",
+      "Die Lehrkräfte erfahren von neuen Schülerinnen und Schülern oft erst, wenn diese vor der Tür stehen."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Werte zum Liniendiagramm: Anmeldungen und mittlere Wartezeit bis zur ersten Stunde",
+     "spalten": [
+      "Monat",
+      "Anmeldungen",
+      "Wartezeit (Tage)"
+     ],
+     "zeilen": [
+      [
+       "August",
+       "140",
+       "12"
+      ],
+      [
+       "September",
+       "210",
+       "24"
+      ],
+      [
+       "Oktober",
+       "95",
+       "19"
+      ],
+      [
+       "November",
+       "60",
+       "11"
+      ],
+      [
+       "Dezember",
+       "35",
+       "8"
+      ],
+      [
+       "Januar",
+       "80",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ist-Ablauf der Anmeldung analysieren",
+     "punkte": 25,
+     "einleitung": [
+      "Sie haben die Abläufe im Sekretariat aufgenommen (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 2 vier Schwachstellen des heutigen Ablaufs."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "doppelte Erfassung (Formular abtippen)",
+        "unvollständige Angaben führen zu mehrfachen Rückrufen",
+        "kein gemeinsamer Stundenplan, freie Plätze per Telefon",
+        "Vertrag und Mandat auf dem Postweg",
+        "Lehrkräfte werden nicht informiert",
+        "nicht erforderliche Daten werden erhoben"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Leitung plant ein Anmeldeportal mit gemeinsamem Stundenplan. Ergänzen Sie für jeden Ist-Schritt die passende Soll-Aktivität.",
+        "Ist 1: Formular abtippen · Ist 2: Rückruf bei fehlenden Angaben · Ist 3: freie Plätze per Telefon erfragen · Ist 4: Vertrag per Post · Ist 5: Lehrkraft erfährt es spät"
+       ],
+       "punkte": 10,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "1: Eltern erfassen die Daten selbst im Portal",
+        "2: Pflichtfelder und Prüfungen im Portal, unvollständige Anmeldung nicht absendbar",
+        "3: Portal zeigt freie Plätze aus dem gemeinsamen Stundenplan",
+        "4: Vertrag und SEPA-Mandat digital bestätigen (elektronische Zustimmung)",
+        "5: Lehrkraft wird automatisch per Nachricht informiert"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll 1",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 2",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 3",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 4",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 5",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie den Ist- und den Soll-Ablauf anhand der Kriterien Durchlaufzeit und Fehleranfälligkeit."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Durchlaufzeit: Ist mehrere Tage bis Wochen (Rückrufe, Post, Telefon); Soll wenige Minuten bis Tage, weil Daten, Platzwahl und Vertrag sofort vorliegen.",
+        "Fehleranfälligkeit: Ist hoch durch Abtippen und mündliche Absprachen; Soll gering durch Pflichtfelder, Prüfregeln und einen gemeinsamen Stundenplan."
+       ],
+       "hinweise": [
+        {
+         "text": "Durchlaufzeit Ist",
+         "punkte": 1
+        },
+        {
+         "text": "Durchlaufzeit Soll",
+         "punkte": 2
+        },
+        {
+         "text": "Fehleranfälligkeit Ist",
+         "punkte": 1
+        },
+        {
+         "text": "Fehleranfälligkeit Soll",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Beruf der Eltern und Religionszugehörigkeit im neuen Portal nicht mehr abgefragt werden dürfen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nach dem Grundsatz der Datenminimierung dürfen nur Daten erhoben werden, die für den Zweck (Unterrichtsvertrag) nötig sind. Beide Angaben sind dafür nicht nötig; die Religionszugehörigkeit ist zudem ein besonders geschütztes Datum."
+       ],
+       "hinweise": [
+        {
+         "text": "Datenminimierung/Zweckbindung",
+         "punkte": 2
+        },
+        {
+         "text": "für den Vertrag nicht nötig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Angaben, die für die Anmeldung eines Kindes zwingend nötig sind."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Name und Geburtsdatum des Kindes",
+        "Name und Anschrift der Erziehungsberechtigten",
+        "gewünschtes Instrument",
+        "Bankverbindung für die Lastschrift",
+        "Kontaktdaten (E-Mail/Telefon)"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Soll-Ablauf als eEPK modellieren",
+     "punkte": 24,
+     "einleitung": [
+      "Der neue Ablauf: Ist eine Anmeldung eingegangen, prüft das Sekretariat sie mit den Anmeldedaten. Fehlen Angaben, fordert das Sekretariat sie nach; sind sie nachgereicht, wird erneut geprüft.",
+      "Ist die Anmeldung vollständig, teilt die Fachbereichsleitung einen Unterrichtsplatz zu und trägt ihn in den Stundenplan ein. Danach laufen zwei Dinge gleichzeitig: Die Fachbereichsleitung informiert die Lehrkraft, und die Verwaltung versendet Vertrag und SEPA-Mandat. Sind beide erledigt, wird die Probestunde bestätigt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie für den neuen Ablauf eine eEPK mit Organisationseinheiten und Informationsobjekten. Nutzen Sie das Sinnbildblatt (Anlage 1)."
+       ],
+       "punkte": 14,
+       "antwort": {
+        "form": "zeichnen",
+        "diagramm": "epk",
+        "muster": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Anmeldung ist eingegangen",
+           "x": 2,
+           "y": 0
+          },
+          {
+           "id": "xj",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 1
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Anmeldung prüfen",
+           "x": 2,
+           "y": 2
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Sekretariat",
+           "x": 0,
+           "y": 2
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Anmeldedaten",
+           "x": 4,
+           "y": 2
+          },
+          {
+           "id": "x1",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 3
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Anmeldung ist vollständig",
+           "x": 2,
+           "y": 4
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Angaben fehlen",
+           "x": 4,
+           "y": 4
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Angaben nachfordern",
+           "x": 4,
+           "y": 5
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Sekretariat",
+           "x": 5,
+           "y": 5
+          },
+          {
+           "id": "e4",
+           "typ": "ereignis",
+           "text": "Angaben sind nachgereicht",
+           "x": 4,
+           "y": 6
+          },
+          {
+           "id": "f3",
+           "typ": "funktion",
+           "text": "Unterrichtsplatz zuteilen",
+           "x": 2,
+           "y": 5
+          },
+          {
+           "id": "o3",
+           "typ": "org",
+           "text": "Fachbereichsleitung",
+           "x": 0,
+           "y": 5
+          },
+          {
+           "id": "i3",
+           "typ": "info",
+           "text": "Stundenplan",
+           "x": 0,
+           "y": 6
+          },
+          {
+           "id": "u1",
+           "typ": "und",
+           "text": "UND",
+           "x": 2,
+           "y": 7
+          },
+          {
+           "id": "e5",
+           "typ": "ereignis",
+           "text": "Platz ist zugeteilt",
+           "x": 1,
+           "y": 8
+          },
+          {
+           "id": "e6",
+           "typ": "ereignis",
+           "text": "Vertragsdaten liegen vor",
+           "x": 3,
+           "y": 8
+          },
+          {
+           "id": "f4",
+           "typ": "funktion",
+           "text": "Lehrkraft informieren",
+           "x": 1,
+           "y": 9
+          },
+          {
+           "id": "o4",
+           "typ": "org",
+           "text": "Fachbereichsleitung",
+           "x": 0,
+           "y": 9
+          },
+          {
+           "id": "f5",
+           "typ": "funktion",
+           "text": "Vertrag und SEPA-Mandat versenden",
+           "x": 3,
+           "y": 9
+          },
+          {
+           "id": "o5",
+           "typ": "org",
+           "text": "Verwaltung",
+           "x": 4,
+           "y": 9
+          },
+          {
+           "id": "i5",
+           "typ": "info",
+           "text": "Vertrag",
+           "x": 4,
+           "y": 10
+          },
+          {
+           "id": "e7",
+           "typ": "ereignis",
+           "text": "Lehrkraft ist informiert",
+           "x": 1,
+           "y": 10
+          },
+          {
+           "id": "e8",
+           "typ": "ereignis",
+           "text": "Vertrag ist versendet",
+           "x": 3,
+           "y": 10
+          },
+          {
+           "id": "u2",
+           "typ": "und",
+           "text": "UND",
+           "x": 2,
+           "y": 11
+          },
+          {
+           "id": "f6",
+           "typ": "funktion",
+           "text": "Probestunde bestätigen",
+           "x": 2,
+           "y": 12
+          },
+          {
+           "id": "e9",
+           "typ": "ereignis",
+           "text": "Anmeldung ist abgeschlossen",
+           "x": 2,
+           "y": 13
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "xj",
+           "typ": "fluss"
+          },
+          {
+           "von": "xj",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "x1",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e3",
+           "typ": "fluss"
+          },
+          {
+           "von": "e3",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "e4",
+           "typ": "fluss"
+          },
+          {
+           "von": "e4",
+           "nach": "xj",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "f3",
+           "typ": "fluss"
+          },
+          {
+           "von": "o3",
+           "nach": "f3",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f3",
+           "nach": "i3",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f3",
+           "nach": "u1",
+           "typ": "fluss"
+          },
+          {
+           "von": "u1",
+           "nach": "e5",
+           "typ": "fluss"
+          },
+          {
+           "von": "u1",
+           "nach": "e6",
+           "typ": "fluss"
+          },
+          {
+           "von": "e5",
+           "nach": "f4",
+           "typ": "fluss"
+          },
+          {
+           "von": "o4",
+           "nach": "f4",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "e6",
+           "nach": "f5",
+           "typ": "fluss"
+          },
+          {
+           "von": "o5",
+           "nach": "f5",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f5",
+           "nach": "i5",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f4",
+           "nach": "e7",
+           "typ": "fluss"
+          },
+          {
+           "von": "f5",
+           "nach": "e8",
+           "typ": "fluss"
+          },
+          {
+           "von": "e7",
+           "nach": "u2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e8",
+           "nach": "u2",
+           "typ": "fluss"
+          },
+          {
+           "von": "u2",
+           "nach": "f6",
+           "typ": "fluss"
+          },
+          {
+           "von": "f6",
+           "nach": "e9",
+           "typ": "fluss"
+          }
+         ]
+        }
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Anmeldung ist eingegangen → XOR (Zusammenführung der Schleife) → Anmeldung prüfen (Sekretariat; Anmeldedaten ein) → XOR",
+        "Angaben fehlen → Angaben nachfordern (Sekretariat) → Angaben sind nachgereicht → zurück zur XOR-Zusammenführung vor „Anmeldung prüfen“",
+        "Anmeldung ist vollständig → Unterrichtsplatz zuteilen (Fachbereichsleitung; Stundenplan aus) → UND",
+        "Platz ist zugeteilt → Lehrkraft informieren (Fachbereichsleitung) → Lehrkraft ist informiert; Vertragsdaten liegen vor → Vertrag und SEPA-Mandat versenden (Verwaltung; Vertrag aus) → Vertrag ist versendet",
+        "UND-Zusammenführung → Probestunde bestätigen → Anmeldung ist abgeschlossen"
+       ],
+       "hinweise": [
+        {
+         "text": "Schleife über XOR zurück vor die Prüfung",
+         "punkte": 3
+        },
+        {
+         "text": "XOR-Verzweigung nach „Anmeldung prüfen“",
+         "punkte": 2
+        },
+        {
+         "text": "UND-Verzweigung und -Zusammenführung",
+         "punkte": 3
+        },
+        {
+         "text": "Wechsel Ereignis/Funktion, Start- und Endereignis",
+         "punkte": 2
+        },
+        {
+         "text": "Organisationseinheiten",
+         "punkte": 2
+        },
+        {
+         "text": "Informationsobjekte mit Richtung",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, woran in Ihrer eEPK die Schleife zu erkennen ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Vom Ereignis „Angaben sind nachgereicht“ führt ein Pfeil zurück zu einem XOR-Konnektor vor der Funktion „Anmeldung prüfen“; dieser führt den Rücksprung und den Start zusammen."
+       ],
+       "hinweise": [
+        {
+         "text": "Rückpfeil zu früherer Stelle",
+         "punkte": 2
+        },
+        {
+         "text": "XOR-Zusammenführung vor der Funktion",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie den XOR- und den ODER-Konnektor als Verzweigung nach einer Funktion."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "XOR: genau einer der Zweige wird durchlaufen (entweder – oder).",
+        "ODER: mindestens einer, es können auch mehrere Zweige gleichzeitig durchlaufen werden."
+       ],
+       "hinweise": [
+        {
+         "text": "XOR genau ein Zweig",
+         "punkte": 2
+        },
+        {
+         "text": "ODER einer oder mehrere",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Informationsobjekte, die im neuen Ablauf außerdem genutzt werden könnten."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Lastschriftmandat",
+        "Raumplan",
+        "Gebührenordnung",
+        "Warteliste",
+        "Lehrkraft-Verfügbarkeit",
+        "Schülerakte"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kosten eines Anmeldeportals berechnen",
+     "punkte": 25,
+     "einleitung": [
+      "Eine Kraft im Sekretariat hat ein Bruttojahresgehalt von 38 400 €; die Lohnnebenkosten betragen 20 % davon. Sie arbeitet 1 440 produktive Stunden im Jahr. Heute braucht das Sekretariat 35 Minuten je Anmeldung, mit dem Portal noch 12 Minuten. Es gibt 960 Anmeldungen im Jahr. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Stundensatz der Kraft im Sekretariat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€/h",
+        "ergebnis": 32.0,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "38 400 € · 1,20 = 46 080 €",
+        "46 080 € / 1 440 h = 32,00 €/h"
+       ],
+       "hinweise": [
+        {
+         "text": "Lohnnebenkosten zugeschlagen",
+         "punkte": 2
+        },
+        {
+         "text": "durch produktive Stunden geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die heutigen Personalkosten für die Anmeldungen eines Jahres."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 17920.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 16800.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 30,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "960 · 35 min = 33 600 min = 560 h",
+        "560 h · 32,00 €/h = 17 920,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Zeit in Stunden",
+         "punkte": 1
+        },
+        {
+         "text": "mit Stundensatz multipliziert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die jährliche Ersparnis an Personalkosten durch das Portal."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 11776.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 11040.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 30,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "Ersparnis je Anmeldung 35 − 12 = 23 min",
+        "960 · 23 min = 22 080 min = 368 h",
+        "368 h · 32,00 €/h = 11 776,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Zeitersparnis je Anmeldung",
+         "punkte": 1
+        },
+        {
+         "text": "in Stunden je Jahr",
+         "punkte": 1
+        },
+        {
+         "text": "in Euro",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Das Portal kostet einmalig 14 000 € und jährlich 2 400 € Lizenz. Ermitteln Sie, nach wie vielen vollen Monaten sich das Portal bezahlt gemacht hat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Monate",
+        "ergebnis": 18,
+        "toleranz": 0,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 20
+       },
+       "ersatzwert": {
+        "bezug": "3c",
+        "text": "Rechnen Sie mit 11 000 € Ersparnis je Jahr, falls Sie c) nicht lösen konnten."
+       },
+       "loesung": [
+        "Nettoersparnis je Jahr 11 776 € − 2 400 € = 9 376 €, je Monat 781,33 €",
+        "14 000 € / 781,33 € = 17,92 → nach 18 vollen Monaten"
+       ],
+       "hinweise": [
+        {
+         "text": "Lizenz abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "auf Monate umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Risiken, die bei der Einführung des Portals bedacht werden müssen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Eltern ohne Internetzugang oder Erfahrung werden ausgeschlossen; eine Anmeldung im Sekretariat muss möglich bleiben.",
+        "Datenschutz: Kinderdaten im Netz brauchen Schutz (Verschlüsselung, Auftragsverarbeitung mit dem Anbieter).",
+        "Abhängigkeit vom Anbieter: Ausfall oder Preiserhöhung trifft die Schule direkt."
+       ],
+       "hinweise": [
+        {
+         "text": "erstes Risiko genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erstes Risiko erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweites Risiko genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweites Risiko erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kennzahlen deuten und Beteiligte einbinden",
+     "punkte": 26,
+     "einleitung": [
+      "Die Leitung zeigt ein Liniendiagramm mit zwei Linien: Anmeldungen je Monat und mittlere Wartezeit bis zur ersten Stunde (Werte in Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 den Zusammenhang der beiden Linien."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Beide Linien verlaufen ähnlich: Im September sind Anmeldungen (210) und Wartezeit (24 Tage) am höchsten, im Dezember beide am niedrigsten (35 / 8 Tage). Die Wartezeit sinkt nach dem September langsamer als die Zahl der Anmeldungen."
+       ],
+       "hinweise": [
+        {
+         "text": "gleichläufiger Verlauf",
+         "punkte": 1
+        },
+        {
+         "text": "Höchst- und Tiefstwerte",
+         "punkte": 1
+        },
+        {
+         "text": "Wartezeit sinkt verzögert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum aus dem Diagramm allein nicht folgt, dass die vielen Anmeldungen die Ursache der Wartezeit sind."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ein gleichläufiger Verlauf zeigt nur einen Zusammenhang (Korrelation), keine Ursache. Auch etwas anderes kann im September wirken, z. B. Urlaub der Lehrkräfte oder fehlende Räume zu Schuljahresbeginn."
+       ],
+       "hinweise": [
+        {
+         "text": "Korrelation ist keine Kausalität",
+         "punkte": 2
+        },
+        {
+         "text": "andere mögliche Ursache",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für die Einführung des Portals eine Stakeholder-Tabelle mit je einer Befürchtung und einer passenden Maßnahme.",
+        "Gruppen: Lehrkräfte (Honorarkräfte) · Eltern · Sekretariat"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Lehrkräfte: Befürchtung Pflege eines Online-Stundenplans kostet unbezahlte Zeit; Maßnahme Pflege einfach am Handy, Zeit vergüten",
+        "Eltern: Befürchtung Umgang mit Kinderdaten / Technik zu schwierig; Maßnahme Datenschutzhinweise klar, Hilfe im Sekretariat, Papierweg bleibt",
+        "Sekretariat: Befürchtung Arbeitsplatzabbau / neue Software; Maßnahme frühe Einbindung, Schulung, neue Aufgaben (Beratung)"
+       ],
+       "hinweise": [
+        {
+         "text": "Befürchtung Lehrkräfte",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Lehrkräfte",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Eltern",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Eltern",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Sekretariat",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Sekretariat",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Kennzahlen, an denen die Leitung den Erfolg des Portals messen kann."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Wartezeit bis zur ersten Stunde",
+        "Anteil Online-Anmeldungen",
+        "Anzahl Rückfragen je Anmeldung",
+        "Bearbeitungszeit im Sekretariat",
+        "Abbrüche während der Anmeldung",
+        "Zufriedenheit der Eltern"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Maßnahmen, die die Wartezeit im September senken, auch ohne Portal."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Anmeldungen schon ab Juni annehmen und Plätze vorab vergeben.",
+        "Für September zusätzliche Lehrkraftstunden/Räume einplanen.",
+        "Gruppen-Schnupperstunden statt Einzel-Probestunden."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

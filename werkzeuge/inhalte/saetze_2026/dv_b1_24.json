@@ -1,0 +1,1027 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b1_24",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Containerterminal Kaiblick GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Containerterminal Kaiblick GmbH schlägt im Binnenhafen Container zwischen Schiff, Bahn und Lkw um. Vier Portalkrane und zwölf Containerfahrzeuge arbeiten auf einer Fläche von rund 600 m × 400 m. Ein Terminal-Betriebssystem in der Zentrale vergibt die Aufträge an Krane und Fahrzeuge über WLAN.",
+    "Die Steuerungen (SPS) der Krane liegen in einem eigenen Netz der Betriebstechnik (OT). Das Büronetz mit Abrechnung und E-Mail ist davon getrennt.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der IT- und Technikabteilung des Terminals.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. WLAN auf dem Terminal",
+    "2. Anmeldung mit WPA3-Enterprise",
+    "3. Industrielle DMZ",
+    "4. Verfügbarkeit der Krane"
+   ],
+   "themen": [
+    "WLAN auf dem Terminal",
+    "WPA3-Enterprise",
+    "Industrielle DMZ",
+    "Verfügbarkeit Krane"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "WLAN-Messung am Kran K3 im 2,4-GHz-Band (eigene Netze: SSID KAI-OT)",
+     "spalten": [
+      "SSID",
+      "Kanal",
+      "Signal"
+     ],
+     "zeilen": [
+      [
+       "KAI-OT",
+       "1",
+       "−58 dBm"
+      ],
+      [
+       "KAI-OT",
+       "6",
+       "−61 dBm"
+      ],
+      [
+       "KAI-OT",
+       "11",
+       "−66 dBm"
+      ],
+      [
+       "Nachbar-Logistik",
+       "3",
+       "−55 dBm"
+      ],
+      [
+       "Nachbar-Logistik",
+       "9",
+       "−60 dBm"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Protokoll des RADIUS-Servers (Auszug)",
+     "spalten": [
+      "Zeit",
+      "Gerät",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "10:02:11",
+       "CF-04 (Containerfahrzeug)",
+       "Access-Accept, EAP-TLS, VLAN 40"
+      ],
+      [
+       "10:02:58",
+       "CF-09 (Containerfahrzeug)",
+       "Access-Reject: Zertifikat des Geräts gesperrt (auf der Sperrliste)"
+      ],
+      [
+       "10:03:40",
+       "K2 (Kran)",
+       "Access-Accept, EAP-TLS, VLAN 40"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Quotation from an industrial security standard",
+     "zeilen": [
+      "„Traffic between the enterprise network and the control network shall pass through a demilitarized zone. Direct connections from the enterprise network into the control network are not permitted.“"
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "WLAN auf dem Terminal",
+     "punkte": 24,
+     "einleitung": [
+      "Die Fahrer melden, dass das Bedienterminal am Kran K3 immer wieder die Verbindung verliert und Aufträge verspätet ankommen. Ein Nachbarbetrieb hat vor kurzem eigene Access Points aufgestellt (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1 die wahrscheinliche Ursache."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die eigenen Access Points senden zu schwach.",
+         "Die Netze des Nachbarn auf den Kanälen 3 und 9 überlappen die eigenen Kanäle 1, 6 und 11.",
+         "Die eigenen Netze auf 1, 6 und 11 stören sich gegenseitig.",
+         "Die SSID KAI-OT ist doppelt vergeben."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Im 2,4-GHz-Band überlappen sich nur die Kanäle 1, 6 und 11 nicht. Der Nachbar sendet auf 3 und 9 mit starkem Signal (−55 und −60 dBm); das überlappt mit 1 und 6 bzw. 6 und 11 und stört die eigenen Netze."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum ein überlappender Kanal mehr stört als ein fremdes Netz auf genau demselben Kanal."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Auf demselben Kanal erkennen sich die Geräte und teilen sich das Medium nach dem Zugriffsverfahren (CSMA/CA): sie warten, bis frei ist. Ein überlappender Kanal wird nicht als WLAN erkannt, sondern nur als Rauschen; die Geräte senden gleichzeitig, Rahmen werden zerstört und müssen wiederholt werden."
+       ],
+       "hinweise": [
+        {
+         "text": "gleicher Kanal: Geräte erkennen sich und teilen das Medium",
+         "punkte": 1
+        },
+        {
+         "text": "überlappend: nur Störung/Rauschen",
+         "punkte": 1
+        },
+        {
+         "text": "Folge: Kollisionen und Wiederholungen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, auf welches Band die Aussage zutrifft (2,4 GHz oder 5 GHz). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Aussage",
+         "Band"
+        ],
+        "zeilen": [
+         [
+          "nur drei Kanäle überlappen sich nicht",
+          "2,4 GHz"
+         ],
+         [
+          "größere Reichweite bei gleicher Sendeleistung",
+          {
+           "loesung": [
+            "2,4 GHz",
+            "2,4",
+            "2.4 GHz"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "deutlich mehr Kanäle ohne Überlappung",
+          {
+           "loesung": [
+            "5 GHz",
+            "5"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Access Points müssen auf manchen Kanälen Radar erkennen und ausweichen (DFS)",
+          {
+           "loesung": [
+            "5 GHz",
+            "5"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "wird auch von Bluetooth und vielen Funkgeräten genutzt",
+          {
+           "loesung": [
+            "2,4 GHz",
+            "2,4",
+            "2.4 GHz"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Reichweite: 2,4 GHz",
+        "mehr Kanäle: 5 GHz",
+        "DFS: 5 GHz",
+        "Bluetooth: 2,4 GHz"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Für eine Richtfunkstrecke im 5-GHz-Band zwischen Zentrale und Kran K4 (Abstand 400 m, Frequenz 5 500 MHz) gilt für die Freiraumdämpfung:",
+        "Dämpfung in dB = 20 · log10(Abstand in km) + 20 · log10(Frequenz in MHz) + 32,44",
+        "Berechnen Sie die Freiraumdämpfung, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "dB",
+        "ergebnis": 99.29,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "20 · log10(0,4) = −7,96",
+        "20 · log10(5 500) = 74,81",
+        "−7,96 + 74,81 + 32,44 = 99,29 dB"
+       ],
+       "hinweise": [
+        {
+         "text": "Abstand in km eingesetzt",
+         "punkte": 1
+        },
+        {
+         "text": "drei Summanden richtig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Der Sender hat 20 dBm, beide Richtantennen haben je 12 dBi Gewinn. Berechnen Sie den Empfangspegel am Kran in dBm."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "dBm",
+        "ergebnis": -55.29,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": -56
+       },
+       "ersatzwert": {
+        "bezug": "1d",
+        "text": "Falls Sie Aufgabe 1d nicht lösen konnten, rechnen Sie mit 100 dB."
+       },
+       "loesung": [
+        "Empfangspegel = 20 dBm + 12 dBi + 12 dBi − 99,29 dB = −55,29 dBm"
+       ],
+       "hinweise": [
+        {
+         "text": "Antennengewinne addiert",
+         "punkte": 1
+        },
+        {
+         "text": "Dämpfung abgezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen gegen die Störung durch das WLAN des Nachbarn."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "eigene Netze in das 5-GHz-Band verlegen",
+        "mit dem Nachbarn die Kanäle 1, 6, 11 abstimmen",
+        "Richtantennen an den Kranen",
+        "Sendeleistung und Standorte der Access Points anpassen",
+        "Richtfunk statt WLAN für feste Strecken"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum für die festen Strecken zu den Kranen Richtantennen statt Rundstrahlantennen verwendet werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Eine Richtantenne bündelt die Leistung in eine Richtung: größere Reichweite und stärkeres Signal am Kran. Sie empfängt Störungen aus anderen Richtungen (z. B. vom Nachbarn) schwächer und strahlt selbst weniger in fremde Bereiche."
+       ],
+       "hinweise": [
+        {
+         "text": "Bündelung, höherer Pegel/Reichweite",
+         "punkte": 1
+        },
+        {
+         "text": "weniger Störungen aus anderen Richtungen",
+         "punkte": 1
+        },
+        {
+         "text": "weniger Abstrahlung nach außen",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Anmeldung mit WPA3-Enterprise",
+     "punkte": 26,
+     "einleitung": [
+      "Krane und Fahrzeuge melden sich mit WPA3-Enterprise nach IEEE 802.1X mit Zertifikaten (EAP-TLS) am WLAN an. Ein RADIUS-Server prüft die Anmeldung (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Rolle nach IEEE 802.1X. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Gerät",
+         "Rolle"
+        ],
+        "zeilen": [
+         [
+          "Benutzer an einem Notebook in der Werkstatt",
+          "Supplicant"
+         ],
+         [
+          "Bedienterminal am Kran K2",
+          {
+           "loesung": [
+            "Supplicant",
+            "Antragsteller",
+            "Client"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Access Point bzw. WLAN-Controller",
+          {
+           "loesung": [
+            "Authenticator",
+            "Authentifikator"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "RADIUS-Server",
+          {
+           "loesung": [
+            "Authentication Server",
+            "Authentifizierungsserver",
+            "Authentifizierungs-Server"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Kran-Terminal: Supplicant",
+        "Access Point/Controller: Authenticator",
+        "RADIUS-Server: Authentication Server"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Schritte der Anmeldung eines Fahrzeugs mit EAP-TLS."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 7
+       },
+       "loesung": [
+        "Das Fahrzeug verbindet sich mit dem Access Point; der Access Point lässt zunächst nur 802.1X-Nachrichten durch und leitet sie per RADIUS an den Server weiter.",
+        "Fahrzeug und RADIUS-Server zeigen einander ihre Zertifikate und prüfen sie (Aussteller, Gültigkeit, Sperrliste). Bei Erfolg sendet der Server Access-Accept mit dem VLAN; Access Point und Fahrzeug leiten daraus die Schlüssel für die Verschlüsselung ab und der Port wird geöffnet."
+       ],
+       "hinweise": [
+        {
+         "text": "Weiterleitung durch den Access Point an den Server",
+         "punkte": 2
+        },
+        {
+         "text": "gegenseitige Prüfung der Zertifikate",
+         "punkte": 2
+        },
+        {
+         "text": "Accept mit VLAN, Schlüssel, Freigabe",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie einen Vorteil von EAP-TLS gegenüber einem gemeinsamen WLAN-Kennwort (WPA3-Personal)."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Jedes Gerät hat ein eigenes Zertifikat. Geht ein Gerät verloren, wird nur dessen Zertifikat gesperrt; alle anderen arbeiten weiter. Bei einem gemeinsamen Kennwort müsste es auf allen Geräten geändert werden."
+       ],
+       "hinweise": [
+        {
+         "text": "eigenes Zertifikat je Gerät",
+         "punkte": 1
+        },
+        {
+         "text": "einzelnes Gerät sperrbar",
+         "punkte": 1
+        },
+        {
+         "text": "gemeinsames Kennwort müsste überall geändert werden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 2, warum das Fahrzeug CF-09 nicht ins WLAN kommt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Das WLAN ist überlastet.",
+         "Das Zertifikat von CF-09 steht auf der Sperrliste.",
+         "CF-09 ist dem falschen VLAN zugeordnet.",
+         "Der RADIUS-Server ist nicht erreichbar."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Der Server antwortet (Access-Reject), lehnt aber ab, weil das Zertifikat von CF-09 gesperrt ist; CF-04 und K2 werden angenommen."
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie WPA3-Personal und WPA3-Enterprise hinsichtlich der Anmeldung und der Zuordnung zu einem VLAN."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Anmeldung: Personal mit einem gemeinsamen Kennwort für alle; Enterprise je Gerät oder Benutzer mit Zertifikat oder Kennwort, geprüft durch einen RADIUS-Server.",
+        "VLAN: bei Personal je SSID fest; bei Enterprise kann der RADIUS-Server jedem Gerät sein VLAN zuweisen (z. B. VLAN 40 für Krane)."
+       ],
+       "hinweise": [
+        {
+         "text": "Anmeldung Personal",
+         "punkte": 1
+        },
+        {
+         "text": "Anmeldung Enterprise mit RADIUS",
+         "punkte": 2
+        },
+        {
+         "text": "VLAN fest gegen dynamisch zugewiesen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die der RADIUS-Server bei jeder Anmeldung protokollieren soll."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zeit",
+        "Gerät/Benutzer (Zertifikat)",
+        "Access Point bzw. Standort",
+        "Ergebnis (Accept/Reject)",
+        "Grund der Ablehnung",
+        "zugewiesenes VLAN"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Lkw-Fahrer sollen am Terminal ein Gäste-WLAN nutzen. Begründen Sie, warum es eine eigene SSID und ein eigenes VLAN erhält."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Geräte der Fahrer sind fremd und nicht geprüft. Im eigenen VLAN mit nur Internetzugang können sie die Krane, Fahrzeuge und Server nicht erreichen; Störungen und Angriffe bleiben vom Betriebsnetz fern."
+       ],
+       "hinweise": [
+        {
+         "text": "fremde, ungeprüfte Geräte",
+         "punkte": 1
+        },
+        {
+         "text": "Trennung vom Betriebsnetz",
+         "punkte": 1
+        },
+        {
+         "text": "nur Internetzugang",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Industrielle DMZ",
+     "punkte": 23,
+     "einleitung": [
+      "Die Abrechnung im Büronetz braucht die Umschlagzahlen der Krane. Bisher holt sie diese direkt aus den Steuerungen. Eine Prüfung empfiehlt eine industrielle DMZ nach einer Norm für industrielle Sicherheit (Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3, wie der Datenaustausch zwischen Büronetz und Netz der Steuerungen künftig aufgebaut sein muss."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zwischen Büronetz und Steuerungsnetz liegt eine DMZ. Jeder Austausch läuft über Systeme in der DMZ; direkte Verbindungen aus dem Büronetz in das Steuerungsnetz sind verboten."
+       ],
+       "hinweise": [
+        {
+         "text": "DMZ zwischen den Netzen",
+         "punkte": 1
+        },
+        {
+         "text": "Austausch nur über die DMZ",
+         "punkte": 1
+        },
+        {
+         "text": "keine direkten Verbindungen Büro → Steuerung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die Verbindung, die erlaubt bleiben darf."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Abrechnung (Büro) liest die Zähler direkt aus der SPS des Krans.",
+         "Ein Server in der DMZ holt die Zähler aus der SPS; die Abrechnung liest sie vom DMZ-Server.",
+         "Ein Notebook im Büronetz verbindet sich per Fernzugriff mit dem Bedienpanel des Krans.",
+         "Die SPS sendet ihre Daten direkt an den Mailserver im Büro."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Nur der Weg über den Server in der DMZ hält die Vorgabe ein; alle anderen sind direkte Verbindungen zwischen Büronetz und Steuerungsnetz."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, in welche Zone (Büro, DMZ, OT) das System gehört. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "System",
+         "Zone"
+        ],
+        "zeilen": [
+         [
+          "E-Mail-Server",
+          "Büro"
+         ],
+         [
+          "SPS des Krans K1",
+          {
+           "loesung": [
+            "OT"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Spiegel der Umschlagdaten für die Abrechnung",
+          {
+           "loesung": [
+            "DMZ"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Abrechnungsprogramm",
+          {
+           "loesung": [
+            "Büro"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Server, der Updates für die Bedienpanels bereitstellt",
+          {
+           "loesung": [
+            "DMZ"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Bedienpanel im Führerhaus des Krans",
+          {
+           "loesung": [
+            "OT"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Sprungserver für die Fernwartung der Kranhersteller",
+          {
+           "loesung": [
+            "DMZ"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "SPS: OT",
+        "Spiegel der Daten: DMZ",
+        "Abrechnung: Büro",
+        "Update-Server für OT: DMZ",
+        "Bedienpanel: OT",
+        "Sprungserver: DMZ"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum ein Angriff auf das Büronetz ohne DMZ die Krane gefährdet."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Büronetze sind über E-Mail und Internet viel leichter angreifbar. Gibt es direkte Verbindungen in das Steuerungsnetz, kann sich Schadsoftware von einem Büro-PC bis zu den SPS ausbreiten und den Umschlag stören oder Krane falsch steuern."
+       ],
+       "hinweise": [
+        {
+         "text": "Büronetz leichter angreifbar",
+         "punkte": 1
+        },
+        {
+         "text": "direkte Verbindung als Weg",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Krane",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie fünf Regeln für die Firewalls an den Übergängen der DMZ."
+       ],
+       "punkte": 5,
+       "angaben": 5,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "alles sperren, was nicht ausdrücklich erlaubt ist",
+        "nur festgelegte Server und Ports",
+        "Verbindungen nur aus OT in die DMZ aufbauen, nicht von außen nach OT",
+        "kein Durchgang vom Büro direkt nach OT",
+        "alle Verbindungen protokollieren",
+        "Fernwartung nur über den Sprungserver",
+        "Regeln regelmäßig prüfen"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Umschlagzahlen sollen nur lesend aus den Steuerungen geholt werden. Erläutern Sie, warum der Server in der DMZ keine Schreibrechte auf die SPS erhält."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Wird der DMZ-Server übernommen, kann ein Angreifer mit nur lesendem Zugriff Daten sehen, aber keine Werte oder Programme in den SPS ändern. Die Krane bleiben sicher steuerbar; der mögliche Schaden ist begrenzt."
+       ],
+       "hinweise": [
+        {
+         "text": "nur lesender Zugriff",
+         "punkte": 1
+        },
+        {
+         "text": "übernommener DMZ-Server kann nichts verändern",
+         "punkte": 1
+        },
+        {
+         "text": "Schaden begrenzt, Krane sicher",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Verfügbarkeit der Krane",
+     "punkte": 27,
+     "einleitung": [
+      "Für den Kran K1 liegen die Störungen des letzten Monats (720 Betriebsstunden) vor: drei Ausfälle mit 3,0 h, 1,5 h und 4,5 h Stillstand."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Verfügbarkeit des Krans K1 im letzten Monat in Prozent, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 98.75,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Stillstand: 3,0 h + 1,5 h + 4,5 h = 9 h",
+        "(720 h − 9 h) / 720 h = 0,9875 → 98,75 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Stillstand summiert",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil der Laufzeit gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die mittlere Reparaturzeit (MTTR) in Stunden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 3,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "MTTR = 9 h / 3 Ausfälle = 3 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Gesamtstillstand",
+         "punkte": 1
+        },
+        {
+         "text": "durch Zahl der Ausfälle",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Eine Stunde Stillstand eines Krans kostet 850 €. Berechnen Sie die Kosten im Jahr, wenn jeder Monat so verläuft wie der letzte."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 91800,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "9 h · 850 € = 7 650 € je Monat",
+        "7 650 € · 12 = 91 800 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Kosten je Monat",
+         "punkte": 1
+        },
+        {
+         "text": "auf das Jahr gerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum ein Ersatz-Antriebsregler für 14 000 € im Lager die Stillstandszeit senkt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bei einem Defekt muss der Regler nicht erst bestellt werden; der Tausch beginnt sofort. Die Lieferzeit fällt weg, die mittlere Reparaturzeit und damit der Stillstand sinken."
+       ],
+       "hinweise": [
+        {
+         "text": "keine Bestellung/Lieferzeit",
+         "punkte": 1
+        },
+        {
+         "text": "sofortiger Tausch",
+         "punkte": 1
+        },
+        {
+         "text": "MTTR und Stillstand sinken",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Mit dem Ersatzteil sinken die Stillstandskosten um 40 %. Berechnen Sie die Einsparung im Jahr in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 36720,
+        "toleranz": 1,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 36000
+       },
+       "ersatzwert": {
+        "bezug": "4c",
+        "text": "Falls Sie Aufgabe 4c nicht lösen konnten, rechnen Sie mit 90 000 €."
+       },
+       "loesung": [
+        "91 800 € · 0,4 = 36 720 €"
+       ],
+       "hinweise": [
+        {
+         "text": "40 % angesetzt",
+         "punkte": 1
+        },
+        {
+         "text": "auf die Jahreskosten bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die für jeden Ausfall eines Krans erfasst werden sollen, damit solche Auswertungen möglich sind."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Beginn und Ende des Stillstands",
+        "betroffenes Bauteil",
+        "Ursache",
+        "Maßnahme",
+        "Ersatzteile",
+        "Kosten"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Vorteile einer vorausschauenden Wartung, bei der Messwerte der Krane laufend ausgewertet werden."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Verschleiß (z. B. steigende Temperatur am Antrieb) wird erkannt, bevor ein Ausfall eintritt; die Reparatur wird geplant statt im Betrieb nötig.",
+        "Teile werden erst getauscht, wenn es nötig ist; das spart Kosten gegenüber festen Tauschzeiten."
+       ],
+       "hinweise": [
+        {
+         "text": "früh erkennen, geplante Reparatur",
+         "punkte": 2
+        },
+        {
+         "text": "Tausch nach Zustand spart Kosten",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

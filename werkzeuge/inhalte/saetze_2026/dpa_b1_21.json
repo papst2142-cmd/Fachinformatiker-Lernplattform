@@ -1,0 +1,1065 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b1_21",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Kühlhauslogistik Eisfjord GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Kühlhauslogistik Eisfjord GmbH lagert in einem Tiefkühllager mit 6 Kühlzellen Ware für Lebensmittelhändler. Täglich kommen im Mittel 19 Lkw mit Paletten an. Der Wareneingang läuft heute weitgehend auf Papier: Lieferschein abtippen, Temperatur von Hand messen und notieren, Lagerplatz suchen.",
+    "Die Geschäftsführung will den Wareneingang digitalisieren und schneller machen, ohne die Kühlkette zu gefährden.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Abteilung Prozessorganisation der Eisfjord GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ist-Ablauf des Wareneingangs analysieren",
+    "2. Soll-Ablauf als eEPK modellieren",
+    "3. Kosten und Nutzen berechnen",
+    "4. Kennzahlen deuten und Beteiligte einbinden"
+   ],
+   "themen": [
+    "Ist-Ablauf Wareneingang",
+    "eEPK Soll-Ablauf",
+    "Kosten und Nutzen",
+    "Kennzahlen, Stakeholder"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "sinnbilder",
+     "notation": "epk",
+     "titel": "Sinnbildblatt eEPK (heraustrennbar)"
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Gesprächsnotiz: so läuft der Wareneingang heute",
+     "zeilen": [
+      "Der Fahrer gibt den Lieferschein im Büro ab. Eine Kollegin tippt die Positionen von Hand in das Lagerprogramm; bei Andrang liegen die Lieferscheine oft eine Stunde.",
+      "Ein Lagerarbeiter misst an zwei Paletten je Lkw mit einem Einstechthermometer die Kerntemperatur und schreibt den Wert auf ein Formular. Das Formular wird abends abgeheftet.",
+      "Ist eine Palette zu warm, ruft der Lagerarbeiter die Schichtleitung; die entscheidet über Annahme oder Sperre. Die Schichtleitung ist nicht immer erreichbar.",
+      "Der Lagerarbeiter sucht dann einen freien Platz, indem er durch die Kühlzellen geht. Die Platznummer schreibt er auf den Lieferschein; das Büro trägt sie später nach.",
+      "Erst nach dem Nachtragen sieht der Vertrieb den Bestand; bis dahin gelten die Paletten als nicht vorhanden."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Zeitaufnahme Wareneingang (Mittelwerte je Lkw)",
+     "spalten": [
+      "Schritt",
+      "Ist (min)",
+      "Soll (min)"
+     ],
+     "zeilen": [
+      [
+       "Lieferschein erfassen",
+       "12",
+       "4"
+      ],
+      [
+       "Temperatur messen und dokumentieren",
+       "8",
+       "6"
+      ],
+      [
+       "Lagerplatz suchen",
+       "7",
+       "5"
+      ],
+      [
+       "Platz nachtragen bzw. per Scan bestätigen",
+       "5",
+       "1"
+      ],
+      [
+       "Paletten abladen und einlagern",
+       "10",
+       "10"
+      ],
+      [
+       "Summe",
+       "42",
+       "26"
+      ]
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Werte zum Liniendiagramm: mittlere Wartezeit der Lkw an der Rampe",
+     "spalten": [
+      "Monat",
+      "Wartezeit (min)",
+      "Lkw je Tag"
+     ],
+     "zeilen": [
+      [
+       "Januar",
+       "38",
+       "15"
+      ],
+      [
+       "Februar",
+       "41",
+       "16"
+      ],
+      [
+       "März",
+       "47",
+       "17"
+      ],
+      [
+       "April",
+       "52",
+       "18"
+      ],
+      [
+       "Mai",
+       "58",
+       "19"
+      ],
+      [
+       "Juni",
+       "63",
+       "21"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ist-Ablauf des Wareneingangs analysieren",
+     "punkte": 25,
+     "einleitung": [
+      "Sie haben mit den Beteiligten gesprochen und den heutigen Ablauf notiert (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 2 vier Schwachstellen des heutigen Ablaufs."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "doppelte Erfassung (Lieferschein abtippen, Platz nachtragen)",
+        "Temperaturwerte nur auf Papier, nicht auswertbar",
+        "Entscheidung bei zu warmer Ware hängt an der Erreichbarkeit der Schichtleitung",
+        "Lagerplatz wird durch Suchen gefunden",
+        "Bestand erst nach dem Nachtragen sichtbar",
+        "Wartezeiten bei Andrang im Büro"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Geschäftsführung plant Handscanner mit Anbindung an das Lagerprogramm und Funk-Thermometer. Ergänzen Sie für jeden Ist-Schritt die passende Soll-Aktivität.",
+        "Ist 1: Lieferschein abtippen · Ist 2: Temperatur auf Formular · Ist 3: Schichtleitung anrufen · Ist 4: Platz suchen · Ist 5: Platz nachtragen · Ist 6: Bestand erst später sichtbar"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "1: Lieferavis/Lieferschein-Code scannen, Positionen kommen elektronisch",
+        "2: Funk-Thermometer überträgt den Wert direkt in das Lagerprogramm",
+        "3: feste Grenzwerte im Programm, bei Überschreitung automatische Sperre und Meldung an die Qualitätssicherung",
+        "4: Programm schlägt einen freien Platz vor (Platzverwaltung)",
+        "5: Platz wird beim Einlagern gescannt (Platz-Etikett), kein Nachtragen",
+        "6: Bestand wird mit dem Scan sofort gebucht"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll 1 passend",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 2 passend",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 3 passend",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 4 passend",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 5 passend",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 6 passend",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Vorteile, wenn die Temperatur nicht mehr auf Papier, sondern digital erfasst wird."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nachweis der Kühlkette: Werte sind mit Zeit und Palette gespeichert und bei einer Kontrolle sofort vorzeigbar.",
+        "Auswertbarkeit: Häufungen je Lieferant oder Uhrzeit lassen sich erkennen und mit dem Lieferanten besprechen.",
+        "Weniger Fehler: kein Abschreiben, keine unleserlichen Werte; Grenzwerte werden automatisch geprüft."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Vorteil erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Vorteil erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Entscheidung über zu warme Ware nicht länger von der Erreichbarkeit einer Person abhängen sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Während gewartet wird, steht die Ware an der Rampe und erwärmt sich weiter; die Kühlkette ist gefährdet und der Lkw blockiert die Rampe. Eine feste Regel (Grenzwert, automatische Sperre) entscheidet sofort und immer gleich."
+       ],
+       "hinweise": [
+        {
+         "text": "Folge des Wartens (Erwärmung/Rampe blockiert)",
+         "punkte": 2
+        },
+        {
+         "text": "feste Regel als Lösung",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Soll-Ablauf als eEPK modellieren",
+     "punkte": 26,
+     "einleitung": [
+      "Der neue Ablauf: Nach der Ankunft des Lkw scannt der Wareneingang den Lieferschein; die Daten kommen aus dem Lieferavis. Dann misst ein Lagerarbeiter die Kerntemperatur, der Wert wird im Temperaturprotokoll gespeichert.",
+      "Ist die Temperatur in Ordnung, lagert ein Lagerarbeiter die Paletten ein. Ist sie zu hoch, sperrt die Qualitätssicherung die Lieferung und informiert den Lieferanten. In beiden Fällen wird danach der Wareneingang im Lagerprogramm abgeschlossen; dabei werden die Bestandsdaten geschrieben."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie für den neuen Ablauf eine eEPK mit Organisationseinheiten und Informationsobjekten. Der Anfang ist vorgegeben. Nutzen Sie das Sinnbildblatt (Anlage 1)."
+       ],
+       "punkte": 16,
+       "antwort": {
+        "form": "zeichnen",
+        "diagramm": "epk",
+        "muster": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Lkw ist angekommen",
+           "x": 2,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Lieferschein scannen",
+           "x": 2,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Wareneingang",
+           "x": 0,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Lieferavis",
+           "x": 4,
+           "y": 1
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Lieferung ist erfasst",
+           "x": 2,
+           "y": 2
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Kerntemperatur messen",
+           "x": 2,
+           "y": 3
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Lagerarbeiter",
+           "x": 0,
+           "y": 3
+          },
+          {
+           "id": "i2",
+           "typ": "info",
+           "text": "Temperaturprotokoll",
+           "x": 4,
+           "y": 3
+          },
+          {
+           "id": "x1",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 4
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Temperatur ist in Ordnung",
+           "x": 1,
+           "y": 5
+          },
+          {
+           "id": "e4",
+           "typ": "ereignis",
+           "text": "Temperatur ist zu hoch",
+           "x": 3,
+           "y": 5
+          },
+          {
+           "id": "f3",
+           "typ": "funktion",
+           "text": "Paletten einlagern",
+           "x": 1,
+           "y": 6
+          },
+          {
+           "id": "o3",
+           "typ": "org",
+           "text": "Lagerarbeiter",
+           "x": 0,
+           "y": 6
+          },
+          {
+           "id": "f4",
+           "typ": "funktion",
+           "text": "Lieferung sperren und Lieferanten informieren",
+           "x": 3,
+           "y": 6
+          },
+          {
+           "id": "o4",
+           "typ": "org",
+           "text": "Qualitätssicherung",
+           "x": 4,
+           "y": 6
+          },
+          {
+           "id": "e5",
+           "typ": "ereignis",
+           "text": "Ware ist eingelagert",
+           "x": 1,
+           "y": 7
+          },
+          {
+           "id": "e6",
+           "typ": "ereignis",
+           "text": "Lieferung ist gesperrt",
+           "x": 3,
+           "y": 7
+          },
+          {
+           "id": "x2",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 8
+          },
+          {
+           "id": "f5",
+           "typ": "funktion",
+           "text": "Wareneingang im Lagerprogramm abschließen",
+           "x": 2,
+           "y": 9
+          },
+          {
+           "id": "i5",
+           "typ": "info",
+           "text": "Bestandsdaten",
+           "x": 4,
+           "y": 9
+          },
+          {
+           "id": "e7",
+           "typ": "ereignis",
+           "text": "Wareneingang ist abgeschlossen",
+           "x": 2,
+           "y": 10
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "i2",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f2",
+           "nach": "x1",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e3",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e4",
+           "typ": "fluss"
+          },
+          {
+           "von": "e3",
+           "nach": "f3",
+           "typ": "fluss"
+          },
+          {
+           "von": "o3",
+           "nach": "f3",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "e4",
+           "nach": "f4",
+           "typ": "fluss"
+          },
+          {
+           "von": "o4",
+           "nach": "f4",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f3",
+           "nach": "e5",
+           "typ": "fluss"
+          },
+          {
+           "von": "f4",
+           "nach": "e6",
+           "typ": "fluss"
+          },
+          {
+           "von": "e5",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e6",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x2",
+           "nach": "f5",
+           "typ": "fluss"
+          },
+          {
+           "von": "f5",
+           "nach": "i5",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f5",
+           "nach": "e7",
+           "typ": "fluss"
+          }
+         ]
+        },
+        "vorgabe": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Lkw ist angekommen",
+           "x": 2,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Lieferschein scannen",
+           "x": 2,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Wareneingang",
+           "x": 0,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Lieferavis",
+           "x": 4,
+           "y": 1
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Lieferung ist erfasst",
+           "x": 2,
+           "y": 2
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "e2",
+           "typ": "fluss"
+          }
+         ]
+        }
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Lkw ist angekommen → Lieferschein scannen (Wareneingang; Lieferavis ein) → Lieferung ist erfasst → Kerntemperatur messen (Lagerarbeiter; Temperaturprotokoll aus) → XOR",
+        "Zweig 1: Temperatur ist in Ordnung → Paletten einlagern (Lagerarbeiter) → Ware ist eingelagert",
+        "Zweig 2: Temperatur ist zu hoch → Lieferung sperren und Lieferanten informieren (Qualitätssicherung) → Lieferung ist gesperrt",
+        "XOR-Zusammenführung → Wareneingang im Lagerprogramm abschließen (Bestandsdaten aus) → Wareneingang ist abgeschlossen"
+       ],
+       "hinweise": [
+        {
+         "text": "Funktionen in richtiger Reihenfolge, Wechsel Ereignis/Funktion",
+         "punkte": 4
+        },
+        {
+         "text": "XOR-Verzweigung nach der Funktion mit zwei Ereignissen",
+         "punkte": 3
+        },
+        {
+         "text": "XOR-Zusammenführung vor dem Abschluss",
+         "punkte": 2
+        },
+        {
+         "text": "Organisationseinheiten richtig zugeordnet",
+         "punkte": 3
+        },
+        {
+         "text": "Informationsobjekte mit richtiger Richtung",
+         "punkte": 2
+        },
+        {
+         "text": "Endereignis",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, was ein UND-Konnektor bedeutet, der nach einer Funktion zwei Ereignisse verbindet."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nach der Funktion treten beide Ereignisse ein (beide Zweige laufen, auch gleichzeitig/parallel). Später müssen beide Zweige an einem UND-Konnektor wieder zusammengeführt werden."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Ereignisse treten ein",
+         "punkte": 2
+        },
+        {
+         "text": "Zusammenführung mit UND",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum nach einem Ereignis kein XOR-Verzweig folgen darf."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein Ereignis ist ein passiver Zustand und kann nichts entscheiden. Eine Entscheidung trifft nur eine Funktion; darum steht vor einem XOR- oder ODER-Verzweig immer eine Funktion."
+       ],
+       "hinweise": [
+        {
+         "text": "Ereignis ist passiv, entscheidet nicht",
+         "punkte": 2
+        },
+        {
+         "text": "Entscheidung durch eine Funktion",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Kennzahlen, mit denen Eisfjord nach der Einführung prüfen kann, ob der neue Ablauf besser ist."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Durchlaufzeit je Lkw",
+        "Wartezeit an der Rampe",
+        "Anteil gesperrter Lieferungen",
+        "Fehlerquote bei Bestandsbuchungen",
+        "Zeit bis zur Bestandsbuchung",
+        "Personalstunden je Palette"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kosten und Nutzen berechnen",
+     "punkte": 24,
+     "einleitung": [
+      "Für den Wareneingang arbeiten Mitarbeitende mit einem Bruttojahresgehalt von 41 600 €; die Lohnnebenkosten des Arbeitgebers betragen 21 % davon. Eine Vollzeitkraft arbeitet 1 520 produktive Stunden im Jahr. Im Monat kommen 380 Lkw an. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Stundensatz einer Mitarbeiterin oder eines Mitarbeiters im Wareneingang."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€/h",
+        "ergebnis": 33.12,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "41 600 € · 1,21 = 50 336 €",
+        "50 336 € / 1 520 h = 33,12 €/h"
+       ],
+       "hinweise": [
+        {
+         "text": "Lohnnebenkosten zugeschlagen",
+         "punkte": 2
+        },
+        {
+         "text": "durch produktive Stunden geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Laut Anlage 3 dauert der Wareneingang heute 42 Minuten Personalzeit je Lkw. Berechnen Sie die Personalkosten des Wareneingangs je Monat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 8809.92,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 8778.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 33,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "380 · 42 min = 15 960 min = 266 h",
+        "266 h · 33,12 €/h = 8 809,92 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Minuten je Monat in Stunden",
+         "punkte": 2
+        },
+        {
+         "text": "mit Stundensatz multipliziert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie mit Anlage 3, wie viel Personalkosten der Soll-Ablauf je Monat spart."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 3356.16,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 3344.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 33,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ist 42 min, Soll 26 min, Ersparnis 16 min je Lkw",
+        "380 · 16 min = 6 080 min = 101,33 h",
+        "6 080 / 60 · 33,12 €/h = 3 356,16 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll-Zeit aus Anlage 3 summiert",
+         "punkte": 1
+        },
+        {
+         "text": "Ersparnis je Monat in Stunden",
+         "punkte": 1
+        },
+        {
+         "text": "in Euro umgerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Scanner, Funk-Thermometer und Software kosten einmalig 28 500 €; laufend kommen 450 € je Monat dazu. Ermitteln Sie, nach wie vielen vollen Monaten sich die Anschaffung bezahlt gemacht hat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Monate",
+        "ergebnis": 10,
+        "toleranz": 0,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 10
+       },
+       "ersatzwert": {
+        "bezug": "3c",
+        "text": "Rechnen Sie mit 3 300,00 € Ersparnis je Monat, falls Sie c) nicht lösen konnten."
+       },
+       "loesung": [
+        "monatliche Ersparnis netto: 3 356,16 € − 450 € = 2 906,16 €",
+        "28 500 € / 2 906,16 € = 9,81 Monate → nach 10 vollen Monaten"
+       ],
+       "hinweise": [
+        {
+         "text": "laufende Kosten abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "Investition durch Nettoersparnis geteilt",
+         "punkte": 1
+        },
+        {
+         "text": "auf volle Monate aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Vorteile des neuen Ablaufs, die sich nicht in Geld ausdrücken lassen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Kühlkette lückenlos nachweisbar (Prüfungen durch Behörden und Kunden).",
+        "Bestand ist sofort aktuell, der Vertrieb kann früher verkaufen/zusagen.",
+        "Weniger Stress und Fehler für die Mitarbeitenden im Büro."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kennzahlen deuten und Beteiligte einbinden",
+     "punkte": 25,
+     "einleitung": [
+      "Die Lagerleitung legt Ihnen ein Liniendiagramm der mittleren Wartezeit an der Rampe vor. Die Werte stehen in Anlage 4. Die y-Achse des Diagramms beginnt bei 35 Minuten."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 4 die Entwicklung der Wartezeit."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Die Wartezeit steigt von Januar (38 min) bis Juni (63 min) jeden Monat, insgesamt um 25 min (rund 66 %). Gleichzeitig steigt die Zahl der Lkw je Tag von 15 auf 21."
+       ],
+       "hinweise": [
+        {
+         "text": "steigender Verlauf",
+         "punkte": 1
+        },
+        {
+         "text": "Werte/Zunahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Zusammenhang mit mehr Lkw",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum das Diagramm allein nicht ausreicht, um den heutigen Wareneingang zu beurteilen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Die y-Achse beginnt bei 35 min; der Anstieg wirkt dadurch stärker, als er ist.",
+        "Es zeigt nur Mittelwerte; einzelne sehr lange Wartezeiten (Spitzen zu bestimmten Uhrzeiten) bleiben verborgen.",
+        "Die Wartezeit hängt auch von der Zahl der Lkw ab; ohne Wartezeit je Lkw oder Auslastung der Rampe ist nicht zu erkennen, ob der Ablauf schlechter wurde."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Grund erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Grund erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für die Einführung des neuen Ablaufs eine Stakeholder-Tabelle mit je einer Befürchtung und einer passenden Maßnahme.",
+        "Gruppen: Lagerarbeiter · Büro (Erfassung) · Betriebsrat"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Lagerarbeiter: Befürchtung Kontrolle der Leistung durch Scans / zu schwierige Technik; Maßnahme Schulung am Gerät, Testlauf, keine Leistungsauswertung je Person",
+        "Büro: Befürchtung Wegfall der Stelle; Maßnahme frühzeitig neue Aufgaben (Klärung von Abweichungen, Lieferantenkontakt) zusagen",
+        "Betriebsrat: Befürchtung Verhaltens- und Leistungskontrolle; Maßnahme früh beteiligen, Betriebsvereinbarung zu Auswertungen"
+       ],
+       "hinweise": [
+        {
+         "text": "Befürchtung Lagerarbeiter",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Lagerarbeiter",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Büro",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Büro",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Betriebsrat",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Betriebsrat",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Maßnahmen, mit denen die Wartezeit an der Rampe zusätzlich gesenkt werden kann."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zeitfenster für Anlieferungen (Slot-Buchung)",
+        "Lieferavis vorab elektronisch",
+        "weitere Rampe/Schicht zu Spitzenzeiten",
+        "Ankunft per Kennzeichen erfassen und Rampe zuweisen",
+        "Spitzen nach Uhrzeit auswerten und Personal anpassen"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

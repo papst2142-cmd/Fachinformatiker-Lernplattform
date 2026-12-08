@@ -1,0 +1,1049 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b1_25",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Seniorenzentrum Abendsonne gGmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Das Seniorenzentrum Abendsonne gGmbH betreut in vier Wohnbereichen 120 Bewohnerinnen und Bewohner. In jedem Zimmer gibt es einen Rufknopf; die Rufe kommen auf schnurlosen DECT-Telefonen der Pflegekräfte an. Neu sollen Sturzsensoren mit Bluetooth Low Energy (BLE) einen Sturz von selbst melden.",
+    "Rufanlage, Telefone, Kameras an den Eingängen und WLAN hängen an Switches mit Stromversorgung über das Netzkabel (PoE). Für Stromausfälle gibt es eine USV und ein Notstromaggregat.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung bei der Haustechnik des Seniorenzentrums.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Rufe aus Wohnbereich B fehlen",
+    "2. Sturzsensoren mit Bluetooth",
+    "3. Stromausfall und Notstrom",
+    "4. Servicevertrag und Verfügbarkeit"
+   ],
+   "themen": [
+    "Rufanlage Bereich B",
+    "Sturzsensoren",
+    "Notstrom und USV",
+    "Servicevertrag"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Meldungen des Switches SW-B im Wohnbereich B am 9. Juni (Auszug)",
+     "spalten": [
+      "Zeit",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "14:05:10",
+       "Port 23: PoE-Gerät erkannt (Klasse 4, Kamera Eingang Ost)"
+      ],
+      [
+       "14:05:12",
+       "PoE-Budget überschritten: benötigt 390,7 W, verfügbar 370 W"
+      ],
+      [
+       "14:05:12",
+       "PoE abgeschaltet an Port 17, 18, 19, 20 (niedrigste Priorität, höchste Portnummer zuerst)"
+      ],
+      [
+       "14:05:14",
+       "Port 17–20: Link down (Rufterminals Zimmer B13–B16)"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "PoE-Geräte am Switch SW-B",
+     "spalten": [
+      "Geräte",
+      "Anzahl",
+      "Leistung je Gerät"
+     ],
+     "zeilen": [
+      [
+       "Rufterminals in den Zimmern",
+       "16",
+       "6,5 W"
+      ],
+      [
+       "DECT-Basisstationen",
+       "8",
+       "7,0 W"
+      ],
+      [
+       "Kameras (bisher)",
+       "6",
+       "12,95 W"
+      ],
+      [
+       "WLAN-Access-Points",
+       "4",
+       "25,5 W"
+      ],
+      [
+       "Kameras an den Eingängen (neu)",
+       "2",
+       "25,5 W"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Excerpt from the manual of the uninterruptible power supply (UPS)",
+     "zeilen": [
+      "The batteries should be replaced every four years or earlier if the self-test reports a fault.",
+      "A self-test is started automatically every 14 days.",
+      "Do not connect laser printers or heaters to the protected outlets."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Rufe aus Wohnbereich B fehlen",
+     "punkte": 25,
+     "einleitung": [
+      "Am Nachmittag fällt auf, dass Rufe aus den Zimmern B13 bis B16 nicht mehr auf den Telefonen ankommen. Am Mittag hat ein Elektriker zwei neue Kameras an den Eingängen angeschlossen (Anlagen 1 und 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1 die Ursache."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Rufterminals in B13 bis B16 sind defekt.",
+         "Der Switch hat die Stromversorgung der Rufterminals abgeschaltet, weil die PoE-Leistung nicht reicht.",
+         "Die neuen Kameras stören das DECT-Funknetz.",
+         "Die Kabel zu den Zimmern wurden beim Anschluss der Kameras beschädigt."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Mit der zweiten neuen Kamera braucht der Switch 390,7 W, kann aber nur 370 W liefern. Er schaltet nach seiner Regel PoE an Port 17 bis 20 ab; dort hängen die Rufterminals B13 bis B16."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie mit Anlage 2 die PoE-Leistung, die alle Geräte zusammen benötigen, in Watt."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 390.7,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "16 · 6,5 W = 104 W",
+        "8 · 7,0 W = 56 W",
+        "6 · 12,95 W = 77,7 W",
+        "4 · 25,5 W = 102 W",
+        "2 · 25,5 W = 51 W",
+        "Summe: 390,7 W"
+       ],
+       "hinweise": [
+        {
+         "text": "Leistung je Gerätegruppe",
+         "punkte": 2
+        },
+        {
+         "text": "Summe gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele Watt dem Switch fehlen."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 20.7,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 1,
+        "ersatz_ergebnis": 25
+       },
+       "ersatzwert": {
+        "bezug": "1b",
+        "text": "Falls Sie Aufgabe 1b nicht lösen konnten, rechnen Sie mit 395 W."
+       },
+       "loesung": [
+        "390,7 W − 370 W = 20,7 W"
+       ],
+       "hinweise": [
+        {
+         "text": "Differenz gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Lösungen, damit die Rufterminals sicher versorgt sind."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "PoE-Prioritäten setzen: Ports der Rufterminals und DECT-Basen auf „kritisch“; bei Knappheit schaltet der Switch dann zuerst Kameras oder Access Points ab.",
+        "Leistung erhöhen: zweites Netzteil im Switch oder einen weiteren PoE-Switch für die Kameras einsetzen, sodass das Budget für alle reicht."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Lösung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Lösung beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Lösung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Lösung beschrieben",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Rufterminals eine höhere PoE-Priorität als die Kameras erhalten müssen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Über die Rufanlage holen Bewohner Hilfe; fällt sie aus, kann ein Notfall unbemerkt bleiben (Gefahr für Leben und Gesundheit). Eine fehlende Kamera ist ärgerlich, gefährdet aber niemanden unmittelbar."
+       ],
+       "hinweise": [
+        {
+         "text": "Rufanlage für Notfälle der Bewohner",
+         "punkte": 1
+        },
+        {
+         "text": "Ausfall gefährdet Menschen",
+         "punkte": 1
+        },
+        {
+         "text": "Kamera weniger kritisch",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Prüfungen nach der Behebung, bevor Sie die Störung abschließen."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Probe-Ruf aus jedem betroffenen Zimmer",
+        "Ruf kommt auf allen zuständigen Telefonen an",
+        "Meldungen des Switches ohne Budget-Warnung",
+        "Kameras laufen weiter",
+        "verbleibende PoE-Reserve prüfen",
+        "Pflegekräfte über das Ende der Störung informieren"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Störung sofort mit höchster Priorität bearbeitet und bis zur Behebung eine Ersatzlösung eingerichtet wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bewohner in B13 bis B16 können keine Hilfe rufen; Auswirkung und Dringlichkeit sind sehr hoch. Bis zur Behebung müssen die Zimmer z. B. durch häufigere Rundgänge oder Handsender überwacht werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Bewohner können keine Hilfe rufen",
+         "punkte": 1
+        },
+        {
+         "text": "Auswirkung und Dringlichkeit hoch",
+         "punkte": 1
+        },
+        {
+         "text": "Ersatzlösung bis zur Behebung",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Sturzsensoren mit Bluetooth",
+     "punkte": 24,
+     "einleitung": [
+      "In jedem Zimmer erkennt ein Sensor an der Decke einen Sturz und meldet ihn über BLE an ein Gateway im Flur. Das Gateway gibt den Ruf an die Rufanlage weiter."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum für die Sensoren BLE statt WLAN gewählt wurde."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Sehr geringer Strombedarf: Die Sensoren schlafen fast immer und senden nur kurz; eine Batterie hält Jahre, es muss kein Strom an die Decke gelegt werden.",
+        "Einfache Anbindung: Die Sensoren brauchen keine Anmeldung im WLAN mit Adresse und Kennwort; wenige Gateways im Flur sammeln die Meldungen."
+       ],
+       "hinweise": [
+        {
+         "text": "geringer Energiebedarf erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "einfache Anbindung/keine WLAN-Konfiguration erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Jeder Flur ist 84 m lang. Ein Gateway erreicht im Gebäude nach beiden Seiten 15 m. Berechnen Sie, wie viele Gateways die vier Wohnbereiche (je ein Flur) mindestens brauchen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Gateways",
+        "ergebnis": 12,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "ein Gateway deckt 2 · 15 m = 30 m ab",
+        "84 m / 30 m = 2,8 → aufgerundet 3 je Flur",
+        "3 · 4 = 12 Gateways"
+       ],
+       "hinweise": [
+        {
+         "text": "Abdeckung je Gateway und Aufrunden",
+         "punkte": 1
+        },
+        {
+         "text": "mal vier Flure",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, ob die Angabe ein Gesundheitsdatum und damit besonders schutzbedürftig ist (ja oder nein). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Angabe",
+         "Gesundheitsdatum"
+        ],
+        "zeilen": [
+         [
+          "Sturz von Frau K. in Zimmer B14 um 03:12 Uhr",
+          "ja"
+         ],
+         [
+          "Batteriestand des Sensors in Zimmer B14",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Liste der Bewohner mit Pflegegrad",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Temperatur im Flur des Wohnbereichs B",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Häufigkeit der nächtlichen Rufe je Bewohner mit Namen",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Batteriestand: nein (kein Personenbezug)",
+        "Pflegegrad: ja",
+        "Flurtemperatur: nein",
+        "nächtliche Rufe mit Namen: ja (Rückschluss auf Gesundheit)"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Meldungen der Sensoren verschlüsselt übertragen werden müssen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Meldungen enthalten Gesundheitsdaten mit Bezug zum Zimmer und damit zur Person. Ohne Verschlüsselung könnte jeder in Funkreichweite sie mitlesen oder falsche Meldungen einspielen."
+       ],
+       "hinweise": [
+        {
+         "text": "Gesundheitsdaten mit Personenbezug",
+         "punkte": 1
+        },
+        {
+         "text": "Mitlesen in Funkreichweite",
+         "punkte": 1
+        },
+        {
+         "text": "Fälschen von Meldungen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen zum Datenschutz beim Betrieb der Sturzsensoren."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Einwilligung der Bewohner bzw. Betreuer",
+        "nur nötige Daten speichern",
+        "Löschfristen festlegen",
+        "Zugriff nur für Pflegekräfte des Bereichs",
+        "verschlüsselte Übertragung",
+        "keine Kamera, nur Sensor"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, wie die Funktion eines neu montierten Sturzsensors geprüft wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Mit dem Prüfmodus des Herstellers einen Sturz auslösen (oder Testknopf), dann prüfen, dass der Ruf mit der richtigen Zimmernummer am Telefon der zuständigen Pflegekraft ankommt, und den Test im Protokoll festhalten."
+       ],
+       "hinweise": [
+        {
+         "text": "Sturz/Test auslösen",
+         "punkte": 1
+        },
+        {
+         "text": "Ruf mit richtigem Zimmer am Telefon prüfen",
+         "punkte": 1
+        },
+        {
+         "text": "Test dokumentiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Gründe, warum ein Sensor sein Gateway nicht erreicht."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Batterie leer",
+        "zu großer Abstand zum Gateway",
+        "Dämpfung durch Wände/Brandschutztüren",
+        "Gateway ausgefallen",
+        "Störung durch andere Funkgeräte im 2,4-GHz-Band"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Stromausfall und Notstrom",
+     "punkte": 26,
+     "einleitung": [
+      "Bei Stromausfall überbrückt eine USV die Server und Switches der Rufanlage, bis das Notstromaggregat läuft. Das Aggregat versorgt danach ausgewählte Verbraucher."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Die an die USV angeschlossenen Geräte nehmen zusammen 1 800 W auf, der Leistungsfaktor beträgt 0,9. Berechnen Sie die Scheinleistung, die die USV mindestens liefern muss, in VA."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "VA",
+        "ergebnis": 2000,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "S = P / cos φ = 1 800 W / 0,9 = 2 000 VA"
+       ],
+       "hinweise": [
+        {
+         "text": "Formel S = P / cos φ",
+         "punkte": 1
+        },
+        {
+         "text": "Werte eingesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Die Batterien der USV speichern nutzbar 2,4 kWh; der Wirkungsgrad der USV beträgt 90 %. Berechnen Sie die Überbrückungszeit bei 1 800 W in Minuten."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 72,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "abgegebene Energie: 2,4 kWh · 0,9 = 2,16 kWh",
+        "2,16 kWh / 1,8 kW = 1,2 h = 72 min"
+       ],
+       "hinweise": [
+        {
+         "text": "Wirkungsgrad berücksichtigt",
+         "punkte": 1
+        },
+        {
+         "text": "Zeit berechnet und umgerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum trotz Notstromaggregat eine USV für die Rufanlage nötig ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Aggregat braucht nach dem Stromausfall einige Sekunden bis Minuten zum Anlaufen und Umschalten. Ohne USV würden Server und Switches in dieser Zeit ausfallen und neu starten; die Rufanlage wäre minutenlang tot. Die USV überbrückt diese Lücke ohne Unterbrechung."
+       ],
+       "hinweise": [
+        {
+         "text": "Anlaufzeit des Aggregats",
+         "punkte": 1
+        },
+        {
+         "text": "Ausfall/Neustart ohne USV",
+         "punkte": 1
+        },
+        {
+         "text": "USV überbrückt lückenlos",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die zwei Aussagen, die dem Handbuch entsprechen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Batterien werden spätestens nach vier Jahren getauscht.",
+         "Der Selbsttest muss jede Woche von Hand gestartet werden.",
+         "Ein Heizlüfter darf an die geschützten Steckdosen.",
+         "Meldet der Selbsttest einen Fehler, werden die Batterien früher getauscht.",
+         "Laserdrucker sind an den geschützten Steckdosen erlaubt."
+        ],
+        "richtig": [
+         0,
+         3
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Richtig: Tausch alle vier Jahre (every four years), früher bei Fehler im Selbsttest (earlier if the self-test reports a fault).",
+        "Falsch: Selbsttest läuft automatisch alle 14 Tage; Laserdrucker und Heizgeräte sind verboten."
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie mit Anlage 3, warum keine Laserdrucker an den geschützten Steckdosen der USV hängen dürfen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Laserdrucker ziehen beim Aufheizen kurz sehr hohe Ströme. Das kann die USV überlasten, sodass sie abschaltet oder die Batterie schnell leert; dann fallen auch die Server der Rufanlage aus."
+       ],
+       "hinweise": [
+        {
+         "text": "hoher Strom beim Aufheizen",
+         "punkte": 1
+        },
+        {
+         "text": "Überlast der USV",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Rufanlage",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, wie der Verbraucher bei Stromausfall versorgt wird: „USV und Notstrom“, „nur Notstrom“ oder „keine“. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Verbraucher",
+         "Versorgung"
+        ],
+        "zeilen": [
+         [
+          "Server der Rufanlage",
+          "USV und Notstrom"
+         ],
+         [
+          "Switches mit den Rufterminals",
+          {
+           "loesung": [
+            "USV und Notstrom"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kühlschränke für Medikamente",
+          {
+           "loesung": [
+            "nur Notstrom"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Waschmaschinen der Wäscherei",
+          {
+           "loesung": [
+            "keine"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Aufzug",
+          {
+           "loesung": [
+            "nur Notstrom"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "DECT-Basisstationen",
+          {
+           "loesung": [
+            "USV und Notstrom"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kaffeeautomat im Foyer",
+          {
+           "loesung": [
+            "keine"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Switches der Rufanlage: USV und Notstrom (keine Unterbrechung)",
+        "Medikamentenkühlschränke: nur Notstrom (kurze Unterbrechung unkritisch)",
+        "Waschmaschinen: keine",
+        "Aufzug: nur Notstrom",
+        "DECT-Basen: USV und Notstrom",
+        "Kaffeeautomat: keine"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Notstromaggregat regelmäßig unter Last getestet wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nur unter Last zeigt sich, ob das Aggregat anspringt, umschaltet und die Leistung wirklich halten kann (Kraftstoff, Batterie des Starters, Regelung). Ein Fehler wird so vor dem echten Stromausfall gefunden."
+       ],
+       "hinweise": [
+        {
+         "text": "Anspringen und Umschalten geprüft",
+         "punkte": 1
+        },
+        {
+         "text": "Leistung unter Last",
+         "punkte": 1
+        },
+        {
+         "text": "Fehler vor dem Ernstfall finden",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Servicevertrag und Verfügbarkeit",
+     "punkte": 25,
+     "einleitung": [
+      "Ein Dienstleister betreut die Rufanlage. Laut Servicevertrag (SLA) ist sie in jedem Monat zu 99,9 % verfügbar. Rechnen Sie einen Monat mit 30 Tagen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die höchste zulässige Ausfallzeit im Monat in Minuten."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 43.2,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "30 · 24 · 60 min = 43 200 min",
+        "43 200 min · 0,001 = 43,2 min"
+       ],
+       "hinweise": [
+        {
+         "text": "Minuten im Monat",
+         "punkte": 1
+        },
+        {
+         "text": "0,1 % angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Im Juni fiel die Rufanlage zweimal aus, für 25 und für 38 Minuten. Berechnen Sie die Verfügbarkeit im Juni in Prozent, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 99.85,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Ausfall: 63 min",
+        "(43 200 − 63) / 43 200 = 0,99854 → 99,85 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Ausfallzeit summiert",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil gebildet und gerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie mit Ihren Ergebnissen, ob der Dienstleister den Vertrag im Juni eingehalten hat."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nicht eingehalten: Mit 63 Minuten lag die Ausfallzeit über den erlaubten 43,2 Minuten; die Verfügbarkeit von 99,85 % liegt unter den vereinbarten 99,9 %."
+       ],
+       "hinweise": [
+        {
+         "text": "Ergebnis: nicht eingehalten",
+         "punkte": 1
+        },
+        {
+         "text": "Vergleich der Ausfallzeiten",
+         "punkte": 1
+        },
+        {
+         "text": "Vergleich der Prozentwerte",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Begriff aus dem Servicevertrag (Reaktionszeit, Wiederherstellungszeit, Servicezeit, Eskalation). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Beschreibung",
+         "Begriff"
+        ],
+        "zeilen": [
+         [
+          "Zeitraum, in dem der Dienstleister Störungen annimmt und bearbeitet",
+          "Servicezeit"
+         ],
+         [
+          "Zeit von der Meldung bis zum Beginn der Bearbeitung",
+          {
+           "loesung": [
+            "Reaktionszeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zeit von der Meldung bis die Anlage wieder läuft",
+          {
+           "loesung": [
+            "Wiederherstellungszeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Weitergabe an eine höhere Stelle, wenn eine Frist überschritten wird",
+          {
+           "loesung": [
+            "Eskalation"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Reaktionszeit",
+        "Wiederherstellungszeit",
+        "Eskalation"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei weitere Inhalte, die ein Servicevertrag für die Rufanlage regeln sollte."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Ansprechpartner und Meldeweg",
+        "Vertragsstrafe bei Verletzung",
+        "Wartungstermine",
+        "Bericht über Störungen",
+        "Ersatzteilhaltung",
+        "Datenschutz bei Fernzugriff"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Aufgaben des First-Level- und des Second-Level-Supports bei einer Störung der Rufanlage."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "First Level: nimmt die Meldung an, erfasst sie im Ticket, löst einfache Fälle selbst (z. B. Telefon neu anmelden) und leitet den Rest weiter.",
+        "Second Level: Fachleute für die Rufanlage untersuchen schwierige Fälle (z. B. Netz, Server), beheben die Ursache und geben die Lösung an den First Level zurück."
+       ],
+       "hinweise": [
+        {
+         "text": "First Level erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "Second Level erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "berechnen",
+       "text": [
+        "Von den 40 DECT-Telefonen fielen im letzten Jahr (8 760 h, Dauerbetrieb) acht aus. Berechnen Sie die MTTF eines Telefons in Stunden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 43800,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "40 · 8 760 h = 350 400 h",
+        "350 400 h / 8 = 43 800 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Betriebszeit aller Telefone",
+         "punkte": 1
+        },
+        {
+         "text": "durch Zahl der Ausfälle",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

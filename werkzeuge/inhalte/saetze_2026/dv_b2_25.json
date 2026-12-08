@@ -1,0 +1,1057 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b2_25",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Weingut Rebhang eG",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Weingut Rebhang eG ist eine Genossenschaft von 40 Winzerfamilien mit 180 Hektar Rebfläche an steilen Hängen. Funksensoren in den Weinbergen messen Bodenfeuchte und Temperatur und warnen vor Frost; sie senden über LoRaWAN an ein Gateway auf dem Kellereigebäude.",
+    "Jede Flasche erhält ein Etikett mit QR-Code, über den Kunden die Herkunft des Weins prüfen können. Die Nachweise werden in einer Blockchain eines Branchenverbands gespeichert.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der IT der Genossenschaft.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Funksensoren im Weinberg",
+    "2. Klassen der Sensorverwaltung",
+    "3. Herkunftsnachweis",
+    "4. Etiketten und Abfüllung"
+   ],
+   "themen": [
+    "Funksensoren LoRaWAN",
+    "Sensorklassen",
+    "Herkunftsnachweis",
+    "Etiketten, Abfüllung"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klassen der Sensorverwaltung (UML-Kurzform)",
+     "zeilen": [
+      "Weinlage  1 ——— 1..*  Sensor",
+      "",
+      "«abstrakt» Sensor",
+      "  − id: Text",
+      "  − batterie: Ganzzahl   (Ladung in Prozent)",
+      "  + getBatterie(): Ganzzahl",
+      "  + messen(): Kommazahl   «abstrakt»",
+      "",
+      "Bodensensor erbt von Sensor",
+      "  − tiefe: Ganzzahl",
+      "  + messen(): Kommazahl",
+      "",
+      "Wetterstation erbt von Sensor",
+      "  + messen(): Kommazahl",
+      "  + windMessen(): Kommazahl"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Pseudocode zum Zählen schwacher Batterien mit Lücken (1) und (2)",
+     "zeilen": [
+      "1  funktion zaehleSchwache(sensoren)",
+      "2    anzahl ← 0",
+      "3    für jeden s in sensoren",
+      "4      wenn ______(1)______ dann",
+      "5        anzahl ← ______(2)______",
+      "6      ende wenn",
+      "7    ende für",
+      "8    rückgabe anzahl",
+      "9  ende funktion",
+      "",
+      "Als schwach gilt eine Batterie unter 20 %."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Excerpt from the guideline of the wine association for the origin register",
+     "zeilen": [
+      "Each entry contains the hash value of the previous entry; changing an old entry would change all following hash values.",
+      "Copies of the register are kept by all member wineries.",
+      "The register only proves that an entry has not been changed after it was written. Members remain responsible for the correctness of the data they enter."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Funksensoren im Weinberg",
+     "punkte": 26,
+     "einleitung": [
+      "Die Sensoren senden im 868-MHz-Band. Dort darf jedes Gerät höchstens 1 % der Zeit senden (Duty Cycle)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Eigenschaften von LoRaWAN, die es für die Sensoren im Weinberg geeignet machen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Große Reichweite von mehreren Kilometern: ein Gateway auf der Kellerei erreicht die Hänge, ohne dass Kabel oder Strom in die Weinberge gelegt werden.",
+        "Sehr geringer Energiebedarf bei kleiner Datenrate: Die Sensoren senden selten kurze Nachrichten und laufen jahrelang mit Batterie."
+       ],
+       "hinweise": [
+        {
+         "text": "Reichweite erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "Energiebedarf/kleine Datenrate erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Eine Nachricht dauert in der Luft 0,37 Sekunden. Berechnen Sie, wie viele Nachrichten ein Sensor je Stunde höchstens senden darf (ganze Zahl)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Nachrichten",
+        "ergebnis": 97,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "1 % von 3 600 s = 36 s",
+        "36 s / 0,37 s = 97,3 → 97 Nachrichten"
+       ],
+       "hinweise": [
+        {
+         "text": "erlaubte Sendezeit je Stunde",
+         "punkte": 1
+        },
+        {
+         "text": "abgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Ein Sensor sendet alle 15 Minuten 12 Byte Nutzdaten. Berechnen Sie die Nutzdaten je Tag in Byte."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Byte",
+        "ergebnis": 1152,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "24 · 4 = 96 Nachrichten",
+        "96 · 12 Byte = 1 152 Byte"
+       ],
+       "hinweise": [
+        {
+         "text": "Nachrichten je Tag",
+         "punkte": 1
+        },
+        {
+         "text": "mal 12 Byte",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Werte kommen als 16-Bit-Zahl in Hexadezimal an; die Temperatur als Zahl mit Vorzeichen (Zweierkomplement). Ergänzen Sie den Dezimalwert. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Wert",
+         "Hexadezimal",
+         "Dezimal"
+        ],
+        "zeilen": [
+         [
+          "Bodenfeuchte",
+          "0064",
+          "100"
+         ],
+         [
+          "Bodenfeuchte",
+          "00FA",
+          {
+           "loesung": [
+            "250"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Bodenfeuchte",
+          "0119",
+          {
+           "loesung": [
+            "281"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Temperatur (mit Vorzeichen)",
+          "FF9C",
+          {
+           "loesung": [
+            "-100",
+            "−100"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Batteriespannung in mV",
+          "0BB8",
+          {
+           "loesung": [
+            "3000"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "00FA = 250",
+        "0119 = 281",
+        "FF9C = 65 436 − 65 536 = −100",
+        "0BB8 = 3 000"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Gateway auf dem Dach des Kellereigebäudes und nicht im Keller montiert wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Funk im 868-MHz-Band braucht möglichst freie Sicht; Wände, Erde und die Hänge dämpfen das Signal. Auf dem Dach erreicht das Gateway die Sensoren an den Hängen auf größere Entfernung und sicherer."
+       ],
+       "hinweise": [
+        {
+         "text": "Dämpfung durch Gebäude/Gelände",
+         "punkte": 1
+        },
+        {
+         "text": "freie Sicht in der Höhe",
+         "punkte": 1
+        },
+        {
+         "text": "größere sichere Reichweite",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Messwerte, die für die Arbeit im Weinberg nützlich sind."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Bodenfeuchte",
+        "Lufttemperatur (Frost)",
+        "Luftfeuchte",
+        "Blattnässe (Pilzgefahr)",
+        "Niederschlag",
+        "Wind"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ein Temperaturfühler hat eine Toleranz von ±0,5 °C und zeigt 1,3 °C. Ermitteln Sie die zutreffende Aussage."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die wahre Temperatur liegt zwischen 0,8 °C und 1,8 °C; Frost ist ausgeschlossen.",
+         "Die wahre Temperatur liegt zwischen 1,3 °C und 1,8 °C.",
+         "Die wahre Temperatur kann unter 0 °C liegen.",
+         "Die Toleranz gilt nur für Werte über 10 °C."
+        ],
+        "richtig": [
+         0
+        ]
+       },
+       "loesung": [
+        "1,3 °C ± 0,5 °C ergibt 0,8 °C bis 1,8 °C; die untere Grenze liegt über 0 °C, Frost ist an dieser Stelle ausgeschlossen."
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Klassen der Sensorverwaltung",
+     "punkte": 25,
+     "einleitung": [
+      "Die Software zur Verwaltung der Sensoren ist objektorientiert aufgebaut (Anlagen 1 und 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Beantworten Sie die Fragen mit Anlage 1. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Frage",
+         "Antwort"
+        ],
+        "zeilen": [
+         [
+          "Von welcher Klasse erbt Bodensensor?",
+          "Sensor"
+         ],
+         [
+          "Kann ein Objekt der Klasse Sensor erzeugt werden (ja/nein)?",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Wie viele Sensoren hat eine Weinlage mindestens?",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Welches Attribut hat nur der Bodensensor?",
+          {
+           "loesung": [
+            "tiefe"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Welche Methode hat nur die Wetterstation?",
+          {
+           "loesung": [
+            "windMessen",
+            "windMessen()"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Sensor ist abstrakt: nein",
+        "Multiplizität 1..*: mindestens 1",
+        "nur Bodensensor: tiefe",
+        "nur Wetterstation: windMessen()"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie mit Anlage 1, warum Sensor als abstrakte Klasse mit abstrakter Methode messen() angelegt ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Jeder Sensor hat id und Batterie und kann messen, aber wie gemessen wird, hängt von der Art ab. Sensor legt fest, dass es messen() gibt; jede Unterklasse muss es selbst umsetzen. Ein „allgemeiner“ Sensor ohne Art soll nicht erzeugt werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Gemeinsames in der Oberklasse",
+         "punkte": 1
+        },
+        {
+         "text": "Unterklassen müssen messen() umsetzen",
+         "punkte": 1
+        },
+        {
+         "text": "kein Objekt der allgemeinen Klasse",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) und (2) in Anlage 2."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "s.getBatterie() < 20",
+           "s.getBatterie() <= 19",
+           "20 > s.getBatterie()"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "anzahl + 1",
+           "1 + anzahl"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "1",
+        "2"
+       ],
+       "loesung": [
+        "(1) s.getBatterie() < 20 (Zugriff über die Methode, da batterie privat ist)",
+        "(2) anzahl + 1"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Rückgabe von zaehleSchwache für fünf Sensoren mit den Batteriewerten 15, 80, 19, 20 und 5."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Rückgabe",
+          "art": "zahl",
+          "loesung": [
+           "3"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "15, 19 und 5 liegen unter 20; 20 nicht → 3"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum batterie privat ist und nur über getBatterie() gelesen werden kann."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Kein anderer Programmteil kann den Wert versehentlich oder absichtlich ändern; nur der Sensor selbst setzt ihn aus der Messung. Ändert sich die Speicherung (z. B. Spannung statt Prozent), bleibt getBatterie() für alle gleich."
+       ],
+       "hinweise": [
+        {
+         "text": "Schutz vor Änderung von außen",
+         "punkte": 1
+        },
+        {
+         "text": "nur der Sensor setzt den Wert",
+         "punkte": 1
+        },
+        {
+         "text": "innere Änderung ohne Folgen für andere",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Jeder Sensor hat eine 64 Bit lange Gerätekennung (DevEUI). Ermitteln Sie ihre Länge in Byte und die Zahl der Zeichen in Hexadezimalschreibweise."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Byte",
+          "art": "zahl",
+          "loesung": [
+           "8"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Hexadezimalzeichen",
+          "art": "zahl",
+          "loesung": [
+           "16"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "64 Bit / 8 = 8 Byte",
+        "je 4 Bit ein Zeichen: 64 / 4 = 16 Zeichen"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie mit Anlage 1 die Beziehung zwischen Weinlage und Sensor mit der zwischen Bodensensor und Sensor."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Weinlage – Sensor ist eine Assoziation: zwei eigenständige Klassen kennen sich; eine Weinlage hat einen oder mehrere Sensoren.",
+        "Bodensensor – Sensor ist eine Vererbung: Ein Bodensensor ist ein Sensor und übernimmt dessen Attribute und Methoden."
+       ],
+       "hinweise": [
+        {
+         "text": "Assoziation mit Multiplizität erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Vererbung als „ist ein“ erklärt",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Herkunftsnachweis",
+     "punkte": 24,
+     "einleitung": [
+      "Beim Abfüllen wird für jede Partie ein Eintrag mit Lage, Rebsorte, Lesedatum und Abfüllmenge in das Herkunftsregister des Verbands geschrieben (Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Merkmale einer Blockchain, die das Register vor Fälschung schützen."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Verkettung mit Hashwerten: Jeder Eintrag enthält den Hashwert des vorherigen. Wird ein alter Eintrag geändert, passen alle folgenden Hashwerte nicht mehr; die Fälschung fällt auf.",
+        "Verteilte Kopien: Alle Mitglieder halten eine Kopie. Ein Einzelner kann seine Kopie nicht unbemerkt ändern, weil sie dann nicht mehr mit den anderen übereinstimmt."
+       ],
+       "hinweise": [
+        {
+         "text": "Hash-Verkettung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge einer Änderung erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "verteilte Kopien genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Vergleich der Kopien erläutert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die zutreffende Aussage."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Das Register beweist, dass die Angaben der Winzer richtig sind.",
+         "Das Register beweist, dass ein Eintrag nach dem Schreiben nicht verändert wurde.",
+         "Nur der Verband hat eine Kopie des Registers.",
+         "Alte Einträge können ohne Folgen geändert werden."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Laut Anlage 3 beweist das Register nur, dass ein Eintrag nicht nachträglich geändert wurde (has not been changed after it was written). Für die Richtigkeit bleiben die Mitglieder verantwortlich; Kopien halten alle Mitglieder."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3, wofür die Genossenschaft trotz Register selbst verantwortlich bleibt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Für die Richtigkeit ihrer Einträge: Lage, Rebsorte, Lesedatum und Menge müssen beim Schreiben stimmen. Ein falscher Eintrag wird durch das Register nicht erkannt, sondern nur unveränderbar gespeichert."
+       ],
+       "hinweise": [
+        {
+         "text": "Richtigkeit der eigenen Einträge",
+         "punkte": 1
+        },
+        {
+         "text": "Beispiel der Angaben",
+         "punkte": 1
+        },
+        {
+         "text": "falscher Eintrag bleibt unerkannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, ob die Aussage auf eine kryptografische Hashfunktion zutrifft (ja oder nein). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Aussage",
+         "trifft zu"
+        ],
+        "zeilen": [
+         [
+          "Gleiche Eingabe ergibt immer denselben Hashwert.",
+          "ja"
+         ],
+         [
+          "Aus dem Hashwert lässt sich die Eingabe zurückrechnen.",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Eine kleine Änderung der Eingabe ändert den Hashwert völlig.",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Der Hashwert ist immer so lang wie die Eingabe.",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zwei verschiedene Eingaben mit gleichem Hashwert sind praktisch nicht zu finden.",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Zurückrechnen: nein (Einwegfunktion)",
+        "kleine Änderung: ja",
+        "Länge fest, nicht wie Eingabe: nein",
+        "Kollisionen praktisch nicht findbar: ja"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Für jede Flasche werden ein SHA-256-Hashwert (256 Bit) und 40 Byte weitere Angaben gespeichert. Berechnen Sie den Speicher für 18 000 Flaschen in KB (1 KB = 1 000 Byte)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "KB",
+        "ergebnis": 1296,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "256 Bit = 32 Byte",
+        "32 Byte + 40 Byte = 72 Byte",
+        "72 Byte · 18 000 = 1 296 000 Byte = 1 296 KB"
+       ],
+       "hinweise": [
+        {
+         "text": "Bit in Byte",
+         "punkte": 1
+        },
+        {
+         "text": "Gesamt und Einheit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Ein Kunde meint, mit dem Register sei der Wein „garantiert echt“. Begründen Sie, warum das nicht ganz stimmt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Register zeigt nur, dass ein Eintrag nicht nachträglich geändert wurde. Ob der Eintrag selbst stimmt oder ob das Etikett auf eine andere Flasche geklebt wurde, kann es nicht prüfen."
+       ],
+       "hinweise": [
+        {
+         "text": "nur Unveränderbarkeit belegt",
+         "punkte": 1
+        },
+        {
+         "text": "Richtigkeit des Eintrags nicht geprüft",
+         "punkte": 1
+        },
+        {
+         "text": "Etikett/Flasche kann vertauscht sein",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Angaben, die ein Kunde nach dem Scannen des QR-Codes sehen soll."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Lage",
+        "Rebsorte",
+        "Jahrgang/Lesedatum",
+        "Abfülldatum und Partie",
+        "Winzerfamilie"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Etiketten und Abfüllung",
+     "punkte": 25,
+     "einleitung": [
+      "Die Etiketten sind 100 mm × 60 mm groß und werden mit 254 dpi gedruckt (1 Zoll = 25,4 mm)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Zahl der Bildpunkte eines Etiketts."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Pixel",
+        "ergebnis": 600000,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "254 dpi = 10 Punkte je mm",
+        "1 000 · 600 = 600 000 Pixel"
+       ],
+       "hinweise": [
+        {
+         "text": "Punkte je mm",
+         "punkte": 1
+        },
+        {
+         "text": "Breite mal Höhe",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Der Drucker druckt schwarz-weiß mit 1 Bit je Pixel. Berechnen Sie den Speicher eines Etiketts in KiB, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "KiB",
+        "ergebnis": 73.24,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 61.04
+       },
+       "ersatzwert": {
+        "bezug": "4a",
+        "text": "Falls Sie Aufgabe 4a nicht lösen konnten, rechnen Sie mit 500 000 Pixeln."
+       },
+       "loesung": [
+        "600 000 Bit / 8 = 75 000 Byte",
+        "75 000 / 1 024 = 73,24 KiB"
+       ],
+       "hinweise": [
+        {
+         "text": "Bit in Byte",
+         "punkte": 1
+        },
+        {
+         "text": "durch 1 024",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Die Vorschau am Bildschirm speichert das Etikett mit 24 Bit je Pixel. Berechnen Sie den Speicher in MiB, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "MiB",
+        "ergebnis": 1.72,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 1.43
+       },
+       "ersatzwert": {
+        "bezug": "4a",
+        "text": "Falls Sie Aufgabe 4a nicht lösen konnten, rechnen Sie mit 500 000 Pixeln."
+       },
+       "loesung": [
+        "600 000 · 3 Byte = 1 800 000 Byte",
+        "/ 1 048 576 = 1,72 MiB"
+       ],
+       "hinweise": [
+        {
+         "text": "3 Byte je Pixel",
+         "punkte": 1
+        },
+        {
+         "text": "Umrechnung mit 2^20",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum das Logo der Genossenschaft als Vektorgrafik und nicht als Rastergrafik abgelegt wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Eine Vektorgrafik beschreibt Linien und Flächen mathematisch und lässt sich ohne Qualitätsverlust auf jede Größe und jede Druckauflösung bringen. Eine Rastergrafik besteht aus festen Pixeln und wird beim Vergrößern treppig oder unscharf."
+       ],
+       "hinweise": [
+        {
+         "text": "Vektor: mathematische Beschreibung",
+         "punkte": 1
+        },
+        {
+         "text": "verlustfrei skalierbar",
+         "punkte": 1
+        },
+        {
+         "text": "Raster wird beim Vergrößern unscharf",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Eine Flasche enthält laut Etikett 0,75 l. Die Abfüllanlage darf im Einzelfall höchstens 15 ml weniger abfüllen. Ermitteln Sie den Mindestinhalt in ml und die zulässige Abweichung in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Mindestinhalt in ml",
+          "art": "zahl",
+          "loesung": [
+           "735"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Abweichung in %",
+          "art": "zahl",
+          "loesung": [
+           "2",
+           "2,0",
+           "2.0"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "750 ml − 15 ml = 735 ml",
+        "15 ml / 750 ml = 0,02 = 2 %"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die die Abfüllanlage für jede Partie an das IT-System meldet."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Partie-/Losnummer",
+        "Zahl der Flaschen",
+        "Abfülldatum und Uhrzeit",
+        "Abweichungen der Füllmenge",
+        "Störungen der Anlage"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum der QR-Code auf dem Etikett nur eine Internetadresse mit Kennung enthält und nicht alle Angaben zur Herkunft."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein QR-Code mit vielen Daten wird groß und schwer lesbar. Mit einer Adresse bleiben die Angaben im Register aktuell und prüfbar; ein gefälschter Code mit falschen Angaben fällt beim Abgleich mit dem Register auf."
+       ],
+       "hinweise": [
+        {
+         "text": "QR-Code bleibt klein/lesbar",
+         "punkte": 1
+        },
+        {
+         "text": "Angaben im Register aktuell",
+         "punkte": 1
+        },
+        {
+         "text": "Prüfung gegen das Register",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1246 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b2_25",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Laborpraxis Pipettenhof MVZ GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Laborpraxis Pipettenhof MVZ GmbH untersucht Proben für rund 60 Arztpraxen. Die Analysegeräte senden ihre Ergebnisse an das Laborprogramm; Aufträge, Praxen und Ergebnisse stehen in einer Datenbank.",
+    "Bei einer Prüfung der Qualitätssicherung sind fehlerhafte Ergebnisdaten aufgefallen. Da es sich um Gesundheitsdaten handelt, verlangt die Geschäftsführung eine sorgfältige Prüfung und saubere Auswertungen.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Pipettenhof MVZ GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ergebnisdaten prüfen",
+    "2. Aufträge und Ergebnisse mit SQL",
+    "3. Einsender und Geräte auswerten",
+    "4. Schnittstelle des Analysegeräts"
+   ],
+   "themen": [
+    "Ergebnisdaten prüfen",
+    "SQL Aufträge",
+    "Einsender, Geräte",
+    "Schnittstelle Gerät"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "daten",
+     "titel": "Auszug aus dem Ergebnisexport eines älteren Geräts (JSON)",
+     "format": "json",
+     "zeilen": [
+      "[",
+      " {\"auftrag\": 7101, \"test\": \"Glukose\", \"wert\": 5.8, \"einheit\": \"mmol/l\"},",
+      " {\"auftrag\": 7102, \"test\": \"Glukose\", \"wert\": 104, \"einheit\": \"mg/dl\"},",
+      " {\"auftrag\": 7103, \"test\": \"Kalium\", \"wert\": null, \"einheit\": \"mmol/l\"},",
+      " {\"auftrag\": 7999, \"test\": \"Kalium\", \"wert\": 4.4, \"einheit\": \"mmol/l\"},",
+      " {\"auftrag\": 7104, \"test\": \"Kalium\", \"wert\": 99.9, \"einheit\": \"mmol/l\"}",
+      "]"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank des Laborprogramms (Auszug)",
+     "heute": "2026-09-18",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "Praxis",
+       "spalten": [
+        {
+         "name": "PraxisNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Hausarztpraxis am Markt",
+         "Erfurt"
+        ],
+        [
+         2,
+         "Kinderarztpraxis Sonnenkind",
+         "Weimar"
+        ],
+        [
+         3,
+         "Internistische Praxis Dr. Saale",
+         "Erfurt"
+        ],
+        [
+         4,
+         "Frauenarztpraxis Lindenhof",
+         "Gotha"
+        ]
+       ]
+      },
+      {
+       "name": "Auftrag",
+       "spalten": [
+        {
+         "name": "AuftragNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "PraxisNr",
+         "typ": "INTEGER",
+         "fk": "Praxis.PraxisNr"
+        },
+        {
+         "name": "Eingang",
+         "typ": "DATE"
+        },
+        {
+         "name": "Prioritaet",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         801,
+         1,
+         "2026-08-28",
+         "normal"
+        ],
+        [
+         802,
+         3,
+         "2026-09-02",
+         "eilig"
+        ],
+        [
+         803,
+         1,
+         "2026-09-07",
+         "normal"
+        ],
+        [
+         804,
+         2,
+         "2026-09-10",
+         "eilig"
+        ],
+        [
+         805,
+         3,
+         "2026-09-14",
+         "normal"
+        ],
+        [
+         806,
+         1,
+         "2026-09-17",
+         "eilig"
+        ],
+        [
+         807,
+         4,
+         "2026-09-17",
+         "normal"
+        ],
+        [
+         808,
+         3,
+         "2026-09-18",
+         "eilig"
+        ]
+       ]
+      },
+      {
+       "name": "Ergebnis",
+       "spalten": [
+        {
+         "name": "ErgebnisNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "AuftragNr",
+         "typ": "INTEGER",
+         "fk": "Auftrag.AuftragNr"
+        },
+        {
+         "name": "Test",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Wert",
+         "typ": "REAL"
+        },
+        {
+         "name": "ObereGrenze",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         801,
+         "Kalium",
+         4.6,
+         5.1
+        ],
+        [
+         2,
+         802,
+         "Kalium",
+         6.4,
+         5.1
+        ],
+        [
+         3,
+         802,
+         "Glukose",
+         98.0,
+         100.0
+        ],
+        [
+         4,
+         803,
+         "Glukose",
+         131.0,
+         100.0
+        ],
+        [
+         5,
+         804,
+         "CRP",
+         22.0,
+         5.0
+        ],
+        [
+         6,
+         805,
+         "Kalium",
+         null,
+         5.1
+        ],
+        [
+         7,
+         806,
+         "Glukose",
+         104.0,
+         100.0
+        ],
+        [
+         8,
+         806,
+         "Kalium",
+         4.9,
+         5.1
+        ],
+        [
+         9,
+         807,
+         "CRP",
+         3.0,
+         5.0
+        ],
+        [
+         10,
+         808,
+         "Kalium",
+         5.6,
+         5.1
+        ],
+        [
+         11,
+         808,
+         "CRP",
+         null,
+         5.0
+        ],
+        [
+         12,
+         803,
+         "Kalium",
+         4.2,
+         5.1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "diagramm",
+     "titel": "ER-Modell Aufträge und Ergebnisse",
+     "diagramm": {
+      "art": "er",
+      "elemente": [
+       {
+        "id": "pr",
+        "typ": "entitaet",
+        "text": "Praxis",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "se",
+        "typ": "beziehung",
+        "text": "sendet",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "au",
+        "typ": "entitaet",
+        "text": "Auftrag",
+        "x": 3,
+        "y": 1
+       },
+       {
+        "id": "li",
+        "typ": "beziehung",
+        "text": "liefert",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "id": "eg",
+        "typ": "entitaet",
+        "text": "Ergebnis",
+        "x": 7,
+        "y": 1
+       },
+       {
+        "id": "a1",
+        "typ": "attribut",
+        "text": "PraxisNr",
+        "x": 0,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a2",
+        "typ": "attribut",
+        "text": "Ort",
+        "x": 0,
+        "y": 2
+       },
+       {
+        "id": "a3",
+        "typ": "attribut",
+        "text": "AuftragNr",
+        "x": 3,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a4",
+        "typ": "attribut",
+        "text": "Prioritaet",
+        "x": 3,
+        "y": 2
+       },
+       {
+        "id": "a5",
+        "typ": "attribut",
+        "text": "ErgebnisNr",
+        "x": 7,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a6",
+        "typ": "attribut",
+        "text": "Wert",
+        "x": 6,
+        "y": 2
+       },
+       {
+        "id": "a7",
+        "typ": "attribut",
+        "text": "Test",
+        "x": 7,
+        "y": 2
+       }
+      ],
+      "verbindungen": [
+       {
+        "von": "pr",
+        "nach": "a1"
+       },
+       {
+        "von": "pr",
+        "nach": "a2"
+       },
+       {
+        "von": "au",
+        "nach": "a3"
+       },
+       {
+        "von": "au",
+        "nach": "a4"
+       },
+       {
+        "von": "eg",
+        "nach": "a5"
+       },
+       {
+        "von": "eg",
+        "nach": "a6"
+       },
+       {
+        "von": "eg",
+        "nach": "a7"
+       },
+       {
+        "von": "se",
+        "nach": "pr",
+        "kard": "1"
+       },
+       {
+        "von": "se",
+        "nach": "au",
+        "kard": "n"
+       },
+       {
+        "von": "li",
+        "nach": "au",
+        "kard": "1"
+       },
+       {
+        "von": "li",
+        "nach": "eg",
+        "kard": "n"
+       }
+      ]
+     }
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Laboraufträge eines Tages nach Fachrichtung der Praxis",
+     "spalten": [
+      "Fachrichtung",
+      "Aufträge"
+     ],
+     "zeilen": [
+      [
+       "Allgemeinmedizin",
+       "210"
+      ],
+      [
+       "Innere Medizin",
+       "120"
+      ],
+      [
+       "Kinderheilkunde",
+       "45"
+      ],
+      [
+       "Frauenheilkunde",
+       "30"
+      ],
+      [
+       "Sonstige",
+       "15"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "englisch",
+     "titel": "Analyser AX-40: LIS interface (excerpt from the manual)",
+     "zeilen": [
+      "The analyser sends each result to the laboratory information system (LIS) as soon as it is measured.",
+      "Results above the reference range are flagged H, results below are flagged L. Critical results are flagged !! and must be confirmed by a physician.",
+      "If the connection to the LIS is lost, the analyser stores up to 2,000 results in its buffer. When the buffer is full, it stops measuring.",
+      "Quality control (QC) must be run every 8 hours. Results measured after a failed QC run are blocked until a new QC run has passed."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ergebnisdaten prüfen",
+     "punkte": 24,
+     "einleitung": [
+      "Ein älteres Gerät liefert seine Ergebnisse als JSON (Anlage 1). Die Auftragsnummern 7101 bis 7104 gibt es im Laborprogramm, 7999 nicht."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie jeder Auffälligkeit das verletzte Merkmal der Datenqualität zu. Wählen Sie aus: Einheitlichkeit, Vollständigkeit, Konsistenz, Plausibilität."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Auffälligkeit",
+         "Merkmal der Datenqualität"
+        ],
+        "zeilen": [
+         [
+          "Glukose einmal in mmol/l, einmal in mg/dl",
+          {
+           "loesung": [
+            "Einheitlichkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Auftrag 7103: Wert null",
+          {
+           "loesung": [
+            "Vollständigkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Auftrag 7999 gibt es nicht",
+          {
+           "loesung": [
+            "Konsistenz"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Auftrag 7104: Kalium 99,9 mmol/l",
+          {
+           "loesung": [
+            "Plausibilität"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Einheitlichkeit, Vollständigkeit, Konsistenz, Plausibilität"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Prüfungen, die das Laborprogramm beim Einlesen der Ergebnisse durchführen sollte."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Einheit je Test festlegen und umrechnen bzw. abweisen (Glukose nur mg/dl).",
+        "Auftragsnummer muss im Laborprogramm vorhanden sein, sonst Klärfall.",
+        "Wertebereich je Test (Kalium 1 bis 10 mmol/l), sonst als unplausibel markieren.",
+        "fehlender Wert wird nicht als Befund übernommen, sondern als Klärfall gemeldet."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Prüfung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Prüfung erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Prüfung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Prüfung erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die beiden Angaben, die Gesundheitsdaten sind. Kreuzen Sie an."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Blutzuckerwert einer Patientin",
+         "Name der einsendenden Praxis",
+         "Verdachtsdiagnose auf dem Laborauftrag",
+         "Uhrzeit der Kurierfahrt"
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "loesung": [
+        "Laborwert und Diagnose geben Auskunft über die Gesundheit einer Person; Praxisname und Kurierzeit nicht."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Ergebnisse für eine statistische Auswertung pseudonymisiert werden sollten."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Für die Statistik braucht man nicht die Person, nur die Werte. Ersetzt man Namen durch Kennzahlen, sinkt das Risiko für die Patienten, und nur wenige Berechtigte können die Zuordnung herstellen."
+       ],
+       "hinweise": [
+        {
+         "text": "Person für Statistik nicht nötig",
+         "punkte": 1
+        },
+        {
+         "text": "Risiko sinkt, Zuordnung nur für Berechtigte",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei technische oder organisatorische Maßnahmen zum Schutz der Ergebnisdaten."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Rollen- und Rechtekonzept",
+        "Verschlüsselung bei Übertragung und Speicherung",
+        "Protokollierung der Zugriffe",
+        "Schulung der Mitarbeitenden",
+        "Pseudonymisierung",
+        "Datensicherung",
+        "Zwei-Faktor-Anmeldung"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Aufträge und Ergebnisse mit SQL",
+     "punkte": 26,
+     "einleitung": [
+      "Die Datenbank ist in Anlage 2 beschrieben, das ER-Modell in Anlage 3. Heute ist der 18.09.2026."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die für eilige Aufträge alle Ergebnisse über der oberen Grenze mit Name der Praxis, Test und Wert ausgibt."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT p.Name, e.Test, e.Wert FROM Ergebnis e JOIN Auftrag a ON e.AuftragNr = a.AuftragNr JOIN Praxis p ON a.PraxisNr = p.PraxisNr WHERE a.Prioritaet = 'eilig' AND e.Wert > e.ObereGrenze",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT p.Name, e.Test, e.Wert FROM Ergebnis e JOIN Auftrag a ON e.AuftragNr = a.AuftragNr JOIN Praxis p ON a.PraxisNr = p.PraxisNr WHERE e.Wert > e.ObereGrenze",
+         "SELECT p.Name, e.Test, e.Wert FROM Ergebnis e JOIN Auftrag a ON e.AuftragNr = a.AuftragNr JOIN Praxis p ON a.PraxisNr = p.PraxisNr WHERE a.Prioritaet = 'eilig' AND e.Wert >= e.ObereGrenze - 1"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT p.Name, e.Test, e.Wert",
+        "FROM Ergebnis e JOIN Auftrag a ON e.AuftragNr = a.AuftragNr",
+        "JOIN Praxis p ON a.PraxisNr = p.PraxisNr",
+        "WHERE a.Prioritaet = 'eilig' AND e.Wert > e.ObereGrenze;"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbund über beide Fremdschlüssel",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die je Praxis den Namen und die Anzahl der Aufträge im laufenden Monat ausgibt, aber nur Praxen mit mindestens 2 solchen Aufträgen. Monat und Jahr dürfen nicht fest in der Abfrage stehen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT p.Name, COUNT(*) AS Anzahl FROM Auftrag a JOIN Praxis p ON a.PraxisNr = p.PraxisNr WHERE MONTH(a.Eingang) = MONTH(CURRENT_DATE) AND YEAR(a.Eingang) = YEAR(CURRENT_DATE) GROUP BY p.Name HAVING COUNT(*) >= 2",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "SELECT p.Name, COUNT(*) AS Anzahl FROM Auftrag a JOIN Praxis p ON a.PraxisNr = p.PraxisNr GROUP BY p.Name HAVING COUNT(*) >= 2",
+         "SELECT p.Name, COUNT(*) AS Anzahl FROM Auftrag a JOIN Praxis p ON a.PraxisNr = p.PraxisNr WHERE MONTH(a.Eingang) = MONTH(CURRENT_DATE) AND YEAR(a.Eingang) = YEAR(CURRENT_DATE) GROUP BY p.Name"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT p.Name, COUNT(*) AS Anzahl",
+        "FROM Auftrag a JOIN Praxis p ON a.PraxisNr = p.PraxisNr",
+        "WHERE MONTH(a.Eingang) = MONTH(CURRENT_DATE) AND YEAR(a.Eingang) = YEAR(CURRENT_DATE)",
+        "GROUP BY p.Name HAVING COUNT(*) >= 2;"
+       ],
+       "hinweise": [
+        {
+         "text": "Monat und Jahr über CURRENT_DATE",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die je Test den Mittelwert aller vorhandenen Werte ausgibt, mit ROUND auf eine Nachkommastelle gerundet."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT Test, ROUND(AVG(Wert), 1) AS Mittel FROM Ergebnis GROUP BY Test",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT Test, ROUND(MAX(Wert), 1) AS Mittel FROM Ergebnis GROUP BY Test",
+         "SELECT Test, ROUND(SUM(Wert) / COUNT(*), 1) AS Mittel FROM Ergebnis GROUP BY Test"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT Test, ROUND(AVG(Wert), 1) AS Mittel",
+        "FROM Ergebnis GROUP BY Test;"
+       ],
+       "hinweise": [
+        {
+         "text": "AVG lässt fehlende Werte (NULL) weg",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erstellen",
+       "text": [
+        "Ergebnisse ohne Wert sollen gelöscht und neu gemessen werden. Erstellen Sie die SQL-Anweisung, die diese Ergebnisse löscht."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "DELETE FROM Ergebnis WHERE Wert IS NULL",
+        "reihenfolge": false,
+        "pruefe": [
+         "Ergebnis"
+        ],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "DELETE FROM Ergebnis WHERE Wert = NULL",
+         "DELETE FROM Ergebnis WHERE Wert = 0"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "DELETE FROM Ergebnis WHERE Wert IS NULL;"
+       ],
+       "hinweise": [
+        {
+         "text": "IS NULL statt = NULL",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Einsender und Geräte auswerten",
+     "punkte": 25,
+     "einleitung": [
+      "Anlage 4 zeigt die Laboraufträge eines Tages nach Fachrichtung der einsendenden Praxis. Das Analysegerät AX-40 schafft 400 Tests je Stunde und läuft 16 Stunden am Tag; gestern hat es 5 120 Tests gemessen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "skizzieren",
+       "text": [
+        "Skizzieren Sie mit Anlage 4 ein Balkendiagramm der Aufträge nach Fachrichtung."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "balken",
+         "x_titel": "Fachrichtung",
+         "y_titel": "Aufträge",
+         "einheit": "Anzahl",
+         "kategorien": [
+          "Allgemeinmedizin",
+          "Innere Medizin",
+          "Kinderheilkunde",
+          "Frauenheilkunde",
+          "Sonstige"
+         ],
+         "reihen": [
+          {
+           "name": "Aufträge",
+           "werte": [
+            210,
+            120,
+            45,
+            30,
+            15
+           ]
+          }
+         ]
+        },
+        "toleranz": 0,
+        "punkte_werte": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Balkendiagramm (waagerechte Balken), Achsentitel Fachrichtung und Aufträge (Anzahl), Skala ab 0 in gleichen Schritten"
+       ],
+       "hinweise": [
+        {
+         "text": "Diagrammart Balken",
+         "punkte": 1
+        },
+        {
+         "text": "Achsentitel mit Einheit",
+         "punkte": 2
+        },
+        {
+         "text": "Skala ab 0 gleichmäßig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Anteil der Kinderheilkunde an allen Aufträgen in Prozent, gerundet auf eine Nachkommastelle."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 10.7,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "210 + 120 + 45 + 30 + 15 = 420",
+        "45 / 420 · 100 = 10,7 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Summe",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Auslastung des Analysegeräts gestern in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 80,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "400 · 16 = 6 400 Tests möglich",
+        "5 120 / 6 400 · 100 = 80 %"
+       ],
+       "hinweise": [
+        {
+         "text": "mögliche Tests",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, warum eine Auslastung von 100 % für das Analysegerät nicht das Ziel sein sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Bei voller Auslastung bleibt keine Reserve für eilige Proben, Wiederholungen und Qualitätskontrollen; Eilproben müssten warten."
+       ],
+       "hinweise": [
+        {
+         "text": "keine Reserve",
+         "punkte": 2
+        },
+        {
+         "text": "Folge für eilige Proben/Kontrollen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 die Beziehung zwischen Auftrag und Ergebnis einschließlich der Kardinalität."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ein Auftrag liefert ein oder mehrere Ergebnisse (je Test eins); jedes Ergebnis gehört zu genau einem Auftrag (1:n)."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Richtungen",
+         "punkte": 2
+        },
+        {
+         "text": "Kardinalität 1:n",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die obere Grenze in der Tabelle Ergebnis und nicht nur einmal je Test gespeichert ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Referenzbereiche können sich ändern (neues Gerät, neue Methode) oder hängen von Alter und Geschlecht ab. Gespeichert am Ergebnis bleibt nachvollziehbar, mit welcher Grenze ein Befund bewertet wurde."
+       ],
+       "hinweise": [
+        {
+         "text": "Grenze kann sich ändern/abhängen",
+         "punkte": 2
+        },
+        {
+         "text": "Nachvollziehbarkeit des Befunds",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Schnittstelle des Analysegeräts",
+     "punkte": 25,
+     "einleitung": [
+      "Das neue Analysegerät AX-40 sendet seine Ergebnisse direkt an das Laborprogramm (LIS). Auszüge aus dem Handbuch stehen in Anlage 5."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie drei Regeln aus Anlage 5, die das Laborprogramm beachten muss."
+       ],
+       "punkte": 6,
+       "angaben": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Ergebnisse über dem Referenzbereich sind mit H, darunter mit L markiert",
+        "kritische Ergebnisse (!!) muss ein Arzt bestätigen",
+        "bei Verbindungsabbruch puffert das Gerät bis 2 000 Ergebnisse, danach misst es nicht weiter",
+        "alle 8 Stunden Qualitätskontrolle; nach fehlgeschlagener Kontrolle sind Ergebnisse gesperrt"
+       ],
+       "hinweise": [
+        {
+         "text": "erste Regel",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Regel",
+         "punkte": 2
+        },
+        {
+         "text": "dritte Regel",
+         "punkte": 2
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Das Gerät misst 320 Ergebnisse je Stunde. Berechnen Sie, nach wie vielen Minuten ohne Verbindung zum LIS der Puffer voll ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Minuten",
+          "art": "zahl",
+          "loesung": [
+           "375"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "2 000 / 320 = 6,25 h",
+        "6,25 · 60 = 375 Minuten"
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Ergebnisse nach einer fehlgeschlagenen Qualitätskontrolle gesperrt werden."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Ist die Kontrolle fehlgeschlagen, misst das Gerät möglicherweise falsch. Falsche Werte könnten zu falscher Behandlung führen; darum dürfen sie erst nach bestandener Kontrolle (und neuer Messung) freigegeben werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Gerät misst evtl. falsch",
+         "punkte": 2
+        },
+        {
+         "text": "Gefahr falscher Behandlung",
+         "punkte": 1
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Bringen Sie die Schritte, mit denen das LIS ein Ergebnis des Geräts verarbeitet, in die richtige Reihenfolge (1 bis 7). Erst nach der Prüfung der Kontrolle wird markiert; freigegeben wird zuletzt vor dem Versand."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Position"
+        ],
+        "zeilen": [
+         [
+          "Befund an die Praxis senden",
+          {
+           "loesung": [
+            "7"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ergebnis vom Gerät empfangen",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kennzeichen H, L oder !! übernehmen",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ergebnis dem Auftrag zuordnen",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "prüfen, ob die letzte Qualitätskontrolle bestanden ist",
+          {
+           "loesung": [
+            "3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "kritische Werte dem Laborarzt zur Bestätigung vorlegen",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Befund freigeben",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "empfangen (1), zuordnen (2), Kontrolle prüfen (3), Kennzeichen (4), kritische Werte vorlegen (5), freigeben (6), senden (7)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Maßnahmen, damit ein Ausfall der Verbindung zum LIS nicht zum Stillstand des Geräts führt."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Verbindung überwachen und bei Abbruch sofort alarmieren, damit vor Ablauf von 375 Minuten reagiert wird.",
+        "redundante Netzanbindung (zweiter Switch-Port/Leitung).",
+        "Notfallablauf: Ergebnisse am Gerät ausdrucken bzw. exportieren und später nachtragen."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Maßnahme erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Maßnahme erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}
