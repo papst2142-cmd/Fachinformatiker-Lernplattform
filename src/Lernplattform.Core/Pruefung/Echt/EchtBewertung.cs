@@ -29,6 +29,9 @@ public static class EchtBewertung
 
     public const string Weg = "weg";
     public const string Ergebnis = "ergebnis";
+
+    /// <summary>Format 7: Feld einer neuen Antwortform (SQL-Text oder JSON der Eingabe).</summary>
+    public const string Neu = "neu";
     public const string Wahl = "wahl";
     public const string Text = "text";
 
@@ -235,6 +238,21 @@ public static class EchtBewertung
                     programm += ok ? a.Felder[f].Punkte : 0;
                 }
                 break;
+            case EchtSaetze.FormSql when a.Sql is { } sql && a.SqlDatenbank is { } db:
+                // Format 7 (Weisung L-09 Antwort 4a): Ergebnis gleich dem Muster = Punkte des Ergebnisses
+                var sqlRichtig = EchtSql.Richtig(sql, db, Antwort(zustand, Feld(aufgabe, teil.Nr, Neu)));
+                felder.Add(sqlRichtig);
+                programm = sqlRichtig ? sql.PunkteErgebnis : 0;
+                break;
+            case EchtSaetze.FormNetzplan when a.Projektnetz is { } netz:
+                var (werte, pfeile, kritisch) = NetzplanEingabe(Antwort(zustand, Feld(aufgabe, teil.Nr, Neu)));
+                programm = EchtProjektnetzRechnung.Bewerten(netz, werte, pfeile, kritisch);
+                felder.Add(programm == netz.Punkte);
+                break;
+            case EchtSaetze.FormAchsen when a.Achsen is { } achsen:
+                programm = EchtFormen2026.AchsenWerte(achsen, AchsenEingabe(Antwort(zustand, Feld(aufgabe, teil.Nr, Neu))));
+                felder.Add(programm == achsen.PunkteWerte);
+                break;
             case EchtSaetze.FormAuswahl:
                 var gewaehlt = Gewaehlt(zustand, aufgabe, teil.Nr);
                 var ganz = gewaehlt.Order().SequenceEqual(a.Richtig.Order());
@@ -254,6 +272,39 @@ public static class EchtBewertung
         selbst = Math.Min(selbst, teil.SelbstPunkte);
         return new EchtTeilwertung(programm + selbst, teil.Punkte, programm, felder);
     }
+
+    private static JsonObject Objekt(string json)
+    {
+        try
+        {
+            return json.Length > 0 && JsonNode.Parse(json) is JsonObject o ? o : [];
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return [];
+        }
+    }
+
+    private static string JsonText(JsonNode? k) => k is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+
+    /// <summary>Kennungen aus einer Eingabe wie "A, B" oder "A - B - D" (gross).</summary>
+    public static IReadOnlyList<string> Kennungen(string text) => text.Split([',', ';', ' ', '-', '–'], StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim().ToUpperInvariant()).ToList();
+
+    /// <summary>Format 7: Eingabe eines Netzplans (JSON {"werte": {"A.faz": "0"}, "vor": {"B": "A"}, "pfad": "A, B"}).</summary>
+    public static (IReadOnlyDictionary<string, string> Werte, IReadOnlyCollection<(string Von, string Nach)> Pfeile, IReadOnlyCollection<string> Kritisch)
+        NetzplanEingabe(string json)
+    {
+        var k = Objekt(json);
+        var werte = (k["werte"] as JsonObject ?? []).ToDictionary(x => x.Key, x => JsonText(x.Value).Trim(), StringComparer.Ordinal);
+        var pfeile = (k["vor"] as JsonObject ?? []).SelectMany(x => Kennungen(JsonText(x.Value)).Select(v => (v, x.Key))).ToList();
+        return (werte, pfeile, Kennungen(JsonText(k["pfad"])).ToHashSet(StringComparer.Ordinal));
+    }
+
+    /// <summary>Format 7: Werte eines Achsen-Diagramms (JSON {"werte": [["2", "0"]]}), leer oder keine Zahl = null.</summary>
+    public static IReadOnlyList<IReadOnlyList<double?>> AchsenEingabe(string json) => (Objekt(json)["werte"] as JsonArray ?? [])
+        .Select(r => (IReadOnlyList<double?>)(r as JsonArray ?? []).Select(x => double.TryParse(JsonText(x).Replace(',', '.'), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var w) ? w : (double?)null).ToList()).ToList();
 
     /// <summary>Gewaehlte Optionen einer Auswahl ("0,2").</summary>
     public static List<int> Gewaehlt(JsonObject zustand, int aufgabe, string nr) => Antwort(zustand, Feld(aufgabe, nr, Wahl))

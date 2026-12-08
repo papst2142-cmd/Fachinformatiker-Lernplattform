@@ -46,6 +46,8 @@ public sealed partial class EchtFormatTeil
     private readonly Dictionary<string, EchtBaukastenTeil> _baukaesten = new(StringComparer.Ordinal);
     // A 1.12.0 (Weisung P12-390): Struktogramm-Baukaesten im Lauf (gleiche Antwort <aufgabe>.<nr>/bau)
     private readonly Dictionary<string, EchtStruktogrammTeil> _struktogramme = new(StringComparer.Ordinal);
+    // Pruefung 2026 (Format 7): Eingaben der neuen Antwortformen (SQL, Netzplan, relational, Achsen, Sequenz, Skizze)
+    private readonly Dictionary<string, IEchtEingabe2026> _neu2026 = new(StringComparer.Ordinal);
     private readonly HashSet<string> _bauOffen = new(StringComparer.Ordinal);
     // A 1.20.0 (W2, Weisung P12-446): Schreibtischtests im Lauf, ihre Code-Anlagen (Markierung) und der CSV-Umschalter je Anlage
     private readonly Dictionary<string, EchtSchreibtischTeil> _schreibtische = new(StringComparer.Ordinal);
@@ -117,6 +119,7 @@ public sealed partial class EchtFormatTeil
         _felder.Clear();
         _baukaesten.Clear();
         _struktogramme.Clear();
+        _neu2026.Clear();
         _schreibtische.Clear();
         _codeBlaetter.Clear();
         AnlageGross.Schliessen();
@@ -508,6 +511,7 @@ public sealed partial class EchtFormatTeil
         _felder.Clear();
         _baukaesten.Clear();
         _struktogramme.Clear();
+        _neu2026.Clear();
         _schreibtische.Clear();
         _codeBlaetter.Clear();
         _zweiSpalten = ZweiSpalten;
@@ -697,6 +701,24 @@ public sealed partial class EchtFormatTeil
     private static Border AnlageKarte(EchtAnlage anlage, bool alsText, Action<EchtAnlage>? gross = null, Dictionary<string, bool>? alsTabelle = null)
     {
         var inhalt = new StackPanel { Spacing = 6 };
+        if (anlage.Datenbank is { } db)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, EchtBilder2026.Datenbank(db));
+        }
+        if (anlage.Notation == EchtZeichnung.Epk)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, EchtBilder2026.SinnbilderEpk(alsText));
+        }
+        if (anlage.Sequenz is { } seqAnlage)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null,
+                EchtBilder2026.Sequenz(seqAnlage, anlage.Titel, alsText));
+        }
+        if (anlage.Diagramm is { } diaAnlage)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null,
+                EchtBilder.Diagramm(diaAnlage, anlage.Titel, alsText));
+        }
         if (EchtBilder.Anlage(anlage, alsText) is { } bild)
         {
             return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, bild);
@@ -838,6 +860,16 @@ public sealed partial class EchtFormatTeil
                         FortschrittZeigen();
                     }, radio: false));
                 }
+                break;
+            case EchtSaetze.FormSql:
+            case EchtSaetze.FormNetzplan:
+            case EchtSaetze.FormRelational:
+            case EchtSaetze.FormAchsen:
+            case EchtSaetze.FormSkizze:
+                feld.Children.Add(Eingabe2026Bauen(n, teil, zustand));
+                break;
+            case EchtSaetze.FormZeichnen when a.SequenzVorgabe is not null || a.Sequenz is not null:
+                feld.Children.Add(Eingabe2026Bauen(n, teil, zustand));
                 break;
             case EchtSaetze.FormZeichnen:
                 feld.Children.Add(new LernText(EchtTexte.ZeichnenHinweis, "Klein", FontWeight.Normal, "Pinsel.muted"));
@@ -1044,7 +1076,7 @@ public sealed partial class EchtFormatTeil
     {
         _speichern.Stop();
         if (_a.Festhalten(_felder.Select(f => (f.Key, f.Value.Text)).Concat(_baukaesten.Select(b => (b.Key, (string?)b.Value.Json)))
-            .Concat(_struktogramme.Select(b => (b.Key, (string?)b.Value.Json)))))
+            .Concat(_struktogramme.Select(b => (b.Key, (string?)b.Value.Json))).Concat(_neu2026.Select(b => (b.Key, (string?)b.Value.Json)))))
         {
             FortschrittZeigen();
         }
@@ -1180,7 +1212,7 @@ public sealed partial class EchtFormatTeil
                 inhalt.Children.Add(spalten);
                 continue;
             }
-            inhalt.Children.Add(EigeneAntwort(n, teil, zustand, wertung));
+            inhalt.Children.Add(Neu2026(teil) ? Eigene2026(n, teil, zustand) : EigeneAntwort(n, teil, zustand, wertung));
             if (punkteZeile is not null)
             {
                 inhalt.Children.Add(punkteZeile);
@@ -1216,6 +1248,7 @@ public sealed partial class EchtFormatTeil
                 inhalt.Children.Add(Abstand(LernTeile.Label(EchtTexte.Musterbild), 8));
                 inhalt.Children.Add(EchtBilder.Diagramm(muster, EchtTexte.Musterbild + ": " + EchtZeichnung.Name(muster.Art), _alsText));
             }
+            Muster2026(inhalt, teil);
             if (EchtBewertung.HakenAnzahl(teil) > 0)
             {
                 var selbst = Schrift.Text("", "Klein", FontWeight.Bold, "Pinsel.text_soft");
@@ -1250,6 +1283,119 @@ public sealed partial class EchtFormatTeil
         _inhalt.Children.Add(Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.AufgabeTitel, n, aufgabe.Titel),
             EchtTexte.PunkteText(aufgabe.Punkte), inhalt));
         SummeZeigen();
+    }
+
+    // -- Pruefung 2026 (Format 7): neue Antwortformen ---------------------------------------------------
+
+    private static bool Neu2026(EchtTeil teil) => teil.Antwort.Form is EchtSaetze.FormSql or EchtSaetze.FormNetzplan or EchtSaetze.FormRelational
+        or EchtSaetze.FormAchsen or EchtSaetze.FormSkizze || teil.Antwort.Sequenz is not null;
+
+    private const string Feld2026 = EchtBewertung.Neu;
+
+    private static EchtDatenbank SqlDatenbank(EchtTeil teil) => teil.Antwort.SqlDatenbank!;
+
+    /// <summary>Eingabe einer neuen Form; <paramref name="bearbeitbar"/> = im Lauf, sonst nur zum Ansehen (Bewertung).</summary>
+    private Control Eingabe2026(int n, EchtTeil teil, JsonObject zustand, bool bearbeitbar)
+    {
+        var a = teil.Antwort;
+        var schluessel = EchtBewertung.Feld(n, teil.Nr, Feld2026);
+        var text = EchtBewertung.Antwort(zustand, schluessel);
+        void Geaendert()
+        {
+            _speichern.Stop();
+            _speichern.Start();
+        }
+        Control teilNeu = a.Form switch
+        {
+            EchtSaetze.FormSql => new EchtSqlTeil(SqlDatenbank(teil), text, bearbeitbar, Geaendert),
+            EchtSaetze.FormNetzplan => new EchtNetzplanTeil(a.Projektnetz!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormRelational => new EchtRelationalTeil(a.RelationalVorgabe, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormAchsen => new EchtAchsenTeil(a.Achsen!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormSkizze => new EchtSkizzeTeil(a.Skizze!, text, bearbeitbar, Geaendert),
+            _ => new EchtSequenzTeil(a.SequenzVorgabe ?? new EchtSequenz(a.Sequenz!.Teilnehmer, [], []), text, bearbeitbar, Geaendert),
+        };
+        if (bearbeitbar)
+        {
+            _neu2026[schluessel] = (IEchtEingabe2026)teilNeu;
+        }
+        return teilNeu;
+    }
+
+    private Control Eingabe2026Bauen(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var feld = new StackPanel { Spacing = 6 };
+        if (teil.Antwort.Form is EchtSaetze.FormSkizze or EchtSaetze.FormZeichnen)
+        {
+            var papier = EchtBewertung.Feld(n, teil.Nr, Papier);
+            feld.Children.Add(Option(teil.Antwort.Form == EchtSaetze.FormSkizze ? "Auf Papier skizziert" : EchtTexte.Gezeichnet, "",
+                EchtBewertung.Antwort(zustand, papier).Length > 0, an =>
+                {
+                    _a.Festhalten([(papier, an ? TrainerTexte.Ja : "")]);
+                    FortschrittZeigen();
+                }, radio: false));
+        }
+        feld.Children.Add(Eingabe2026(n, teil, zustand, _a.ImLauf));
+        return feld;
+    }
+
+    /// <summary>Eigene Antwort einer neuen Form auf der Bewertungsseite: das, was man gebaut hat, und was das Programm zaehlt.</summary>
+    private Control Eigene2026(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var a = teil.Antwort;
+        var liste = new StackPanel { Spacing = 6 };
+        var text = EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Feld2026));
+        if (EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Papier)).Length > 0)
+        {
+            liste.Children.Add(new LernText("Auf Papier gezeichnet.", "Normal", FontWeight.Normal, "Pinsel.text_soft"));
+        }
+        if (text.Length == 0)
+        {
+            liste.Children.Add(new LernText(PruefungTexte.KeineAntwort, "Normal", FontWeight.Normal, "Pinsel.text_soft"));
+        }
+        else if (a.Form == EchtSaetze.FormSql)
+        {
+            liste.Children.Add(new TabellenText(text, "Normal", FontWeight.Normal, "Pinsel.text"));
+            var richtig = EchtSql.Richtig(a.Sql!, SqlDatenbank(teil), text);
+            liste.Children.Add(new LernText(richtig ? "✓ Ergebnis gleich dem Muster" : "✗ Ergebnis anders als das Muster", "Normal", FontWeight.Bold,
+                richtig ? "Pinsel.green" : "Pinsel.red"));
+            var e = EchtSql.Ausfuehren(SqlDatenbank(teil), text);
+            if (e.Gelungen && e.Spalten.Count > 0)
+            {
+                liste.Children.Add(new Bildkasten(TabelleBild.Aus(e)));
+            }
+        }
+        else
+        {
+            var bild = Eingabe2026(n, teil, zustand, false);
+            liste.Children.Add(bild);
+        }
+        return new Border
+        {
+            Child = liste,
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(10, 8),
+            Margin = new Thickness(0, 4, 0, 4),
+        }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt").Farbe(Border.BorderBrushProperty, "Pinsel.border");
+    }
+
+    /// <summary>Musterbild der neuen Formen (unter der Loesung).</summary>
+    private void Muster2026(StackPanel inhalt, EchtTeil teil)
+    {
+        var a = teil.Antwort;
+        Control? muster = a.Form switch
+        {
+            EchtSaetze.FormSql when EchtSql.Ausfuehren(SqlDatenbank(teil), a.Sql!.Muster) is { Gelungen: true, Spalten.Count: > 0 } e => new Bildkasten(TabelleBild.Aus(e)),
+            EchtSaetze.FormNetzplan => EchtBilder2026.Projektnetz(a.Projektnetz!, EchtTexte.Musterbild, _alsText),
+            EchtSaetze.FormAchsen => EchtBilder2026.Achsen(a.Achsen!.Muster, EchtTexte.Musterbild, _alsText),
+            _ when a.Sequenz is { } s => EchtBilder2026.Sequenz(s, EchtTexte.Musterbild, _alsText),
+            _ => null,
+        };
+        if (muster is not null)
+        {
+            inhalt.Children.Add(Abstand(LernTeile.Label(a.Form == EchtSaetze.FormSql ? "Ergebnis des Musters" : EchtTexte.Musterbild), 8));
+            inhalt.Children.Add(muster);
+        }
     }
 
     /// <summary>Eigene Antwort; was das Programm bewertet, gruen oder rot mit dem erwarteten Wert.</summary>
