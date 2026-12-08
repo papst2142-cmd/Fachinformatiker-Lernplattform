@@ -21,12 +21,12 @@ namespace Lernplattform.Tests;
 /// </summary>
 public sealed class BisherSiPaketTests
 {
-    private const string App = "A 1.30.0";
+    private const string App = "A 1.54.0";
 
     private static readonly string Lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
     private static readonly string Echt = Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "pakete_echt");
 
-    private static readonly Dictionary<string, int> SiStand = new(StringComparer.Ordinal) { ["si"] = 1, ["ae"] = 6, ["dpa"] = 3, ["dv"] = 3 };
+    private static readonly Dictionary<string, int> SiStand = new(StringComparer.Ordinal) { ["si"] = 2, ["ae"] = 8, ["dpa"] = 5, ["dv"] = 5 };
 
     private static Func<string, byte[]?> RepoLernen => name =>
         Path.Combine(Lernen, name + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null;

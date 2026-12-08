@@ -347,6 +347,41 @@ ECHT_OPERATOREN_PAAR = {
 }
 
 
+# Pruefung 2026, Format 7 (Teil-Thread L-A, Format-Blatt L-A-01 Abschnitt 3, wie EchtSaetze.Spanne2026): Spannen je
+# Fachrichtung und Bereich (Punkte je Aufgabe, Teilaufgaben, hoechstens Eintraege, Punkte je Teilaufgabe, Englisch min/max,
+# hoechstens Teile zum Englischen)
+ECHT_SPANNEN_2026 = {
+    ("si", "b1"): (21, 28, 4, 8, 12, 12, 1, 1, 12),
+    ("si", "b2"): (21, 29, 5, 11, 12, 7, 1, 3, 12),
+    ("dpa", "b1"): (22, 28, 3, 6, 10, 18, 0, 0, 0),
+    ("dpa", "b2"): (21, 28, 3, 7, 10, 9, 1, 1, 12),
+    ("dv", "b1"): (23, 28, 4, 8, 12, 9, 1, 1, 12),
+    ("dv", "b2"): (20, 28, 5, 8, 12, 8, 1, 1, 2),
+}
+
+
+# Satzpaar FIAE: Bereich 1 wie bisher; ab Format 7 Bereich 2 mit 2 bis 6 Teilaufgaben und bis 20 Punkten (Weisung L-07)
+def echt_spanne_paar(bereich, format_):
+    return (20, 30, 2, 6, 10, 20) if format_ >= 7 and bereich == "b2" else (20, 30, 3, 6, 10, 14)
+
+
+# Format 7: Operatoren im Aufbau "2026" (wie EchtSaetze.Operator2026Pruefen); SQL je Abfrage 3 bis 8
+ECHT_OPERATOREN_2026 = {
+    "nennen": lambda p, n, f: 2 <= n <= 6 and p == n,
+    "beschreiben": lambda p, n, f: 1 <= n <= 3 and 2 * n <= p <= 3 * n,
+    "erlaeutern": lambda p, n, f: 1 <= n <= 3 and 2 * n <= p <= 3 * n,
+    "begruenden": lambda p, n, f: n in (1, 2) and p == 3 * n,
+    "ermitteln": lambda p, n, f: 2 <= p <= 6,
+    "berechnen": lambda p, n, f: 2 <= p <= 6,
+    "ergaenzen": lambda p, n, f: 3 <= p <= 18,
+    "erstellen": lambda p, n, f: 3 <= p <= (8 if f == "sql" else 20),
+    "zeichnen": lambda p, n, f: 3 <= p <= (8 if f == "sql" else 20),
+    "skizzieren": lambda p, n, f: 3 <= p <= (8 if f == "sql" else 20),
+    "korrigieren": lambda p, n, f: 2 <= p <= 8,
+    "vergleichen": lambda p, n, f: 4 <= p <= 8,
+}
+
+
 def echt_teilaufgaben(teile):
     """Satzpaar: Punkte je Teilaufgabe (Eintraege mit gleichem ersten Buchstaben); None, wenn b und ba zugleich da sind."""
     g = {}
@@ -358,12 +393,27 @@ def echt_teilaufgaben(teile):
     return g
 
 
-def echt_grundregeln(s):
+def echt_grundregeln(s, format_=6):
     """True, wenn ein Satz die Grundregeln aus Plan P12-152 Abschnitt 2 erfuellt (ohne Zeichnungen im Einzelnen);
-    ein Satz mit "aufbau": "paar" die Regeln des Satzpaars (Strukturblatt Abschnitt 7, ohne Partner)."""
-    paar = "aufbau" in s
+    ein Satz mit "aufbau": "paar" die Regeln des Satzpaars (Strukturblatt Abschnitt 7, ohne Partner); ab Format 7 ein Satz mit
+    "aufbau": "2026" die Spannen seines Bereichs (Format-Blatt L-A-01, ohne Firmen-Regel)."""
+    neu = s.get("aufbau") == "2026"
+    paar = "aufbau" in s and not neu
     if paar and (s["aufbau"] != "paar" or s.get("fachrichtung") != "ae" or s.get("bereich") not in ("b1", "b2")):
         return False
+    spanne = None
+    if neu:
+        spanne = ECHT_SPANNEN_2026.get((s.get("fachrichtung"), s.get("bereich")))
+        if format_ < 7 or spanne is None:
+            return False
+        th = s.get("themen")
+        if type(th) is not list or len(th) != 4 or len(set(th)) != 4 \
+                or any(type(x) is not str or not 1 <= len(x) <= 24 or x.strip() != x for x in th):
+            return False
+    elif "themen" in s:
+        return False
+    elif paar:
+        spanne = echt_spanne_paar(s.get("bereich"), format_)
     kennung = s.get("kennung", "")
     teile = kennung.split("_")
     if len(teile) != 3 or teile[0] not in ["alle"] + FACHRICHTUNGEN or teile[1] not in ("ap1", "b1", "b2"):
@@ -383,19 +433,27 @@ def echt_grundregeln(s):
         tl = a.get("teile") or []
         if sum(t.get("punkte", 0) for t in tl) != a.get("punkte"):
             return False
-        if paar:
+        if spanne is not None:
             g = echt_teilaufgaben(tl)
-            if not 20 <= a.get("punkte", 0) <= 30 or g is None or not 3 <= len(g) <= 6 or len(tl) > 10 \
-                    or any(not 2 <= x <= 14 for x in g.values()):
+            if not spanne[0] <= a.get("punkte", 0) <= spanne[1] or g is None or not spanne[2] <= len(g) <= spanne[3] \
+                    or len(tl) > spanne[4] or any(not 2 <= x <= spanne[5] for x in g.values()):
                 return False
             gross += sum(x >= 8 for x in g.values())
         elif not 24 <= a.get("punkte", 0) <= 26 or not 5 <= len(tl) <= 10:
             return False
         for t in tl:
             p, n = t.get("punkte", 0), t.get("angaben", 1)
-            regel = (ECHT_OPERATOREN_PAAR if paar else ECHT_OPERATOREN).get(t.get("operator"))
-            if not 2 <= p <= (14 if paar else 9) or regel is None or not regel(p, n) or not t.get("loesung"):
-                return False
+            if neu:
+                r26 = ECHT_OPERATOREN_2026.get(t.get("operator"))
+                form = (t.get("antwort") or {}).get("form")
+                if not 2 <= p <= spanne[5] or r26 is None or not r26(p, n, form) or not t.get("loesung"):
+                    return False
+            else:
+                regel = (ECHT_OPERATOREN_PAAR if paar else ECHT_OPERATOREN).get(t.get("operator"))
+                if paar and t.get("operator") in ("erstellen", "zeichnen"):
+                    regel = (lambda p, n, m=spanne[5]: 4 <= p <= m)
+                if not 2 <= p <= (spanne[5] if paar else 9) or regel is None or not regel(p, n) or not t.get("loesung"):
+                    return False
             if "gebiet" in t and (not paar or t["gebiet"] not in ("diagramm", "pseudocode", "sql")):
                 return False
             if any(v not in anlagen for v in t.get("anlagen", [])):
@@ -405,7 +463,15 @@ def echt_grundregeln(s):
     englisch = list(anlagen.values()).count("englisch")
     if set(anlagen) - benutzt:
         return False
-    if paar:
+    if neu:
+        alle = [t for a in aufgaben for t in a["teile"]]
+        et = [t for t in alle if t.get("englisch")]
+        if not spanne[6] <= englisch <= spanne[7] or len(et) > spanne[8] or sum(t["punkte"] for t in et) > 12:
+            return False
+        if any(a.get("art") == "englisch" and not any(a.get("nr") in t.get("anlagen", []) for t in et)
+               for a in s.get("anlagen") or []):
+            return False
+    elif paar:
         alle = [t for a in aufgaben for t in a["teile"]]
         if englisch > 1 or (englisch == 1) != englisch_teil or sum(t["punkte"] for t in alle if t.get("englisch")) > 12:
             return False
@@ -424,10 +490,15 @@ def echt_partner(k):
 def echt_selbst(t):
     """Punkte, die man selbst mit Haekchen vergibt (Rest bewertet das Programm), wie Plan P12-152 Abschnitt 4."""
     form = t["antwort"]["form"]
-    if form in ("zeilen", "angaben", "zeichnen"):
+    if form in ("zeilen", "angaben", "zeichnen", "relational", "skizze"):
         return t["punkte"]
     if form == "rechnen":
         return t["punkte"] - t["antwort"]["punkte_ergebnis"]
+    # Format 7 (Format-Blatt L-A-01 Abschnitt 6, Weisung L-09 4a): SQL-Ergebnis und Achsen-Werte bewertet das Programm
+    if form == "sql":
+        return t["punkte"] - t["antwort"]["punkte_ergebnis"]
+    if form == "achsen":
+        return t["punkte"] - t["antwort"]["punkte_werte"]
     return 0
 
 
@@ -447,7 +518,7 @@ def pruefungssaetze(repo):
             fehler.append(kennung)
             continue
         fassungen[kennung] = fassung
-        if not echt_grundregeln(s):
+        if not echt_grundregeln(s, daten["format"]):
             fehler.append(kennung)
             continue
         gueltig[kennung] = s
@@ -456,14 +527,33 @@ def pruefungssaetze(repo):
     while weiter:
         weiter = False
         for kennung, s in list(gueltig.items()):
-            if "aufbau" not in s:
+            if s.get("aufbau") != "paar":
                 continue
             p = gueltig.get(echt_partner(kennung))
-            if p is None or "aufbau" not in p or p.get("firma") != s.get("firma") \
+            if p is None or p.get("aufbau") != "paar" or p.get("firma") != s.get("firma") \
                     or sum(a.get("art") == "englisch" for x in (s, p) for a in x["anlagen"]) != 1:
                 del gueltig[kennung]
                 fehler.append(kennung)
                 weiter = True
+    # Format 7 (Format-Blatt L-A-01 Abschnitt 1): Firmen der Saetze mit Aufbau "2026": FIDP-Paar gleiche Firma (Partner
+    # gueltig), sonst die Firma in keinem anderen Satz; abgewiesen wird der spaetere (bei FIDP beide), bis nichts mehr faellt
+    weiter = True
+    while weiter:
+        weiter = False
+        liste = list(gueltig.items())
+        for i, (kennung, s) in enumerate(liste):
+            if s.get("aufbau") != "2026":
+                continue
+            p = gueltig.get(echt_partner(kennung)) if s["fachrichtung"] == "dpa" else None
+            schlecht = s["fachrichtung"] == "dpa" and (p is None or p.get("aufbau") != "2026" or p.get("firma") != s.get("firma"))
+            if not schlecht:
+                schlecht = any(x.get("firma") == s.get("firma") and x is not p for _, x in liste[:i]) \
+                    or any(x.get("firma") == s.get("firma") and x is not p and x.get("aufbau") != "2026" for _, x in liste[i + 1:])
+            if schlecht:
+                del gueltig[kennung]
+                fehler.append(kennung)
+                weiter = True
+                break
     for kennung, s in gueltig.items():
         alle_teile = [t for a in s["aufgaben"] for t in a["teile"]]
         formen, operatoren = {}, {}

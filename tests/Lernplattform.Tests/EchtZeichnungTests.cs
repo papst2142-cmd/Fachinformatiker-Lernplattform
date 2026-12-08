@@ -20,7 +20,7 @@ public class EchtZeichnungTests
 
     private static EchtBestand Laden(JsonObject wurzel) => EchtSaetze.Laden(Encoding.UTF8.GetBytes(wurzel.ToJsonString()));
 
-    private static EchtSatz B1 => EchtSaetze.Laden(File.ReadAllBytes(Datei)).Saetze.Single(s => s.Kennung == "si_b1_01");
+    private static EchtSatz B1 => EchtSaetze.Laden(EchtTestDatei.Vor2026).Saetze.Single(s => s.Kennung == "si_b1_01");
 
     private static JsonObject B1Knoten(JsonObject wurzel) =>
         wurzel["saetze"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["kennung"] == "si_b1_01");
@@ -82,7 +82,7 @@ public class EchtZeichnungTests
         Assert.Empty(bestand.Fehler);
         Assert.Equal("alle_ap1_01", Assert.Single(bestand.Saetze).Kennung);
         // der AP1-Probesatz ist in beiden Formaten gleich (nur angehaengt)
-        var heute = EchtSaetze.Laden(File.ReadAllBytes(Datei)).Saetze.Single(s => s.Kennung == "alle_ap1_01");
+        var heute = EchtSaetze.Laden(EchtTestDatei.Vor2026).Saetze.Single(s => s.Kennung == "alle_ap1_01");
         Assert.Equal(JsonNode.Parse(alt)!["saetze"]![0]!.ToJsonString(), Wurzel()["saetze"]![0]!.ToJsonString());
         Assert.Equal(heute.Aufgaben.Count, bestand.Saetze[0].Aufgaben.Count);
         // Format 1 mit gezeichneter Anlage oder Zeichenaufgabe: klare Meldung, nie still geladen

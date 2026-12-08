@@ -1,0 +1,1105 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b1_21",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Klärwerk Schilfaue GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Klärwerk Schilfaue GmbH reinigt das Abwasser von vier Gemeinden mit rund 60 000 Einwohnern. Die Anlage hat zwei Belebungsbecken, ein Nachklärbecken und eine Schlammbehandlung. Gebläse, Pumpen und Schieber werden von speicherprogrammierbaren Steuerungen (SPS) geregelt; Sauerstoff- und Füllstandssonden melden ihre Messwerte über das Netz an die Leitwarte.",
+    "Die Leitwarte ist rund um die Uhr besetzt. Werden die Grenzwerte im Ablauf überschritten, muss das Klärwerk die Wasserbehörde informieren.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Abteilung Mess- und Netztechnik des Klärwerks.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Störung der Belüftung in Becken 2",
+    "2. Verfügbarkeit der Prozessleittechnik",
+    "3. Fernwartung absichern",
+    "4. Störungsbearbeitung und Wiederanlauf"
+   ],
+   "themen": [
+    "Störung Belüftung",
+    "Verfügbarkeit",
+    "Fernwartung",
+    "Störungsbearbeitung"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ereignisprotokoll der Leitwarte vom 12. Mai (Auszug)",
+     "spalten": [
+      "Zeit",
+      "Gerät",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "06:12:04",
+       "Switch SW-B2",
+       "Port 7: Link down"
+      ],
+      [
+       "06:12:05",
+       "Sauerstoffsonde O2-B2",
+       "Verbindung zur Leitwarte verloren"
+      ],
+      [
+       "06:12:09",
+       "SPS Gebläse 2",
+       "Sollwert Sauerstoff fehlt, Notbetrieb mit fester Drehzahl"
+      ],
+      [
+       "06:13:30",
+       "Leitwarte",
+       "Alarm: Sauerstoffwert Becken 2 unbekannt"
+      ],
+      [
+       "06:20:41",
+       "Switch SW-B2",
+       "Port 7: Link up, 10 Mbit/s, Halbduplex"
+      ],
+      [
+       "06:20:43",
+       "Sauerstoffsonde O2-B2",
+       "erreichbar, Paketverlust 30 %"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Netze des Klärwerks (Auszug)",
+     "spalten": [
+      "VLAN",
+      "Bereich",
+      "Netz",
+      "Gateway"
+     ],
+     "zeilen": [
+      [
+       "10",
+       "Verwaltung",
+       "10.40.1.0/24",
+       "10.40.1.1"
+      ],
+      [
+       "20",
+       "Sonden in den Becken",
+       "10.40.2.0/26",
+       "10.40.2.1"
+      ],
+      [
+       "30",
+       "Steuerungen (SPS)",
+       "10.40.2.64/26",
+       "10.40.2.65"
+      ],
+      [
+       "40",
+       "Leitwarte",
+       "10.40.3.0/27",
+       "10.40.3.1"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Excerpt from the remote maintenance guideline of the control system manufacturer",
+     "zeilen": [
+      "Remote maintenance sessions must always be started by the plant operator, never by the service provider.",
+      "Every session uses multi-factor authentication and is closed automatically after 60 minutes without activity.",
+      "Accounts of the service provider are personal and must never be shared between technicians."
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Prioritätsmatrix der Störungsbearbeitung (1 = höchste Priorität)",
+     "spalten": [
+      "Auswirkung \\ Dringlichkeit",
+      "hoch",
+      "mittel",
+      "niedrig"
+     ],
+     "zeilen": [
+      [
+       "hoch",
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "mittel",
+       "2",
+       "3",
+       "4"
+      ],
+      [
+       "niedrig",
+       "3",
+       "4",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Störung der Belüftung in Becken 2",
+     "punkte": 24,
+     "einleitung": [
+      "Am Morgen des 12. Mai meldet die Leitwarte, dass der Sauerstoffwert von Becken 2 fehlt. Das Gebläse 2 läuft seitdem im Notbetrieb. Sie sollen die Störung eingrenzen (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Angaben, die Sie bei der Aufnahme der Störung von der Leitwarte erfragen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Beginn der Störung (Datum, Uhrzeit)",
+        "betroffene Anlage und Geräte (Becken 2, Sonde, Gebläse)",
+        "Meldungen und Alarme der Leitwarte",
+        "Auswirkung auf den Betrieb (Notbetrieb, Ablaufwerte)",
+        "Änderungen oder Arbeiten kurz vor der Störung"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1, an welcher Stelle die Störung ihren Anfang genommen hat."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "an der Sauerstoffsonde O2-B2 selbst",
+         "an der Verbindung von Port 7 des Switches SW-B2 zur Sonde",
+         "an der SPS des Gebläses 2",
+         "am Rechner der Leitwarte"
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Die erste Meldung um 06:12:04 ist „Port 7: Link down“ am Switch SW-B2. Alle weiteren Meldungen sind Folgen davon: Die Sonde verliert die Verbindung, die SPS erhält keinen Sollwert, die Leitwarte meldet den fehlenden Wert."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Für die weitere Fehlersuche sind die folgenden Prüfschritte geplant. Ergänzen Sie die Schicht des OSI-Modells (Nummer 1 bis 7), auf der jeder Prüfschritt ansetzt. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Prüfschritt",
+         "Schicht"
+        ],
+        "zeilen": [
+         [
+          "Messwert auf der Weboberfläche der Sonde ablesen",
+          "7"
+         ],
+         [
+          "Kabel zwischen Switch und Sonde mit einem Kabeltester prüfen",
+          {
+           "loesung": [
+            "1",
+            "Schicht 1",
+            "Bitübertragungsschicht"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "MAC-Adresstabelle des Switches nach der Sonde durchsuchen",
+          {
+           "loesung": [
+            "2",
+            "Schicht 2",
+            "Sicherungsschicht"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Fehlerzähler für beschädigte Rahmen (CRC) am Port 7 lesen",
+          {
+           "loesung": [
+            "2",
+            "Schicht 2",
+            "Sicherungsschicht"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "ping vom Gateway des VLAN 20 an die Sonde",
+          {
+           "loesung": [
+            "3",
+            "Schicht 3",
+            "Vermittlungsschicht"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Verbindung zum TCP-Port 502 (Modbus/TCP) der Sonde aufbauen",
+          {
+           "loesung": [
+            "4",
+            "Schicht 4",
+            "Transportschicht"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zertifikat der Weboberfläche der Sonde prüfen",
+          {
+           "loesung": [
+            "5",
+            "6",
+            "7",
+            "Schicht 5",
+            "Schicht 6",
+            "Schicht 7"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Kabeltester: Schicht 1",
+        "MAC-Adresstabelle: Schicht 2",
+        "CRC-Fehlerzähler: Schicht 2 (Rahmen)",
+        "ping: Schicht 3 (IP, ICMP)",
+        "TCP-Port 502: Schicht 4",
+        "Zertifikat: oberhalb der Transportschicht (TLS), Schicht 5 bis 7 gelten"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Nach 06:20:41 ist die Sonde wieder erreichbar. Begründen Sie mit Anlage 1, warum die Ursache trotzdem noch nicht behoben ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Der Port meldet nur 10 Mbit/s Halbduplex statt der üblichen 100 Mbit/s Vollduplex. Die Aushandlung ist auf den kleinsten Wert zurückgefallen, weil z. B. Adern des Kabels oder der Stecker beschädigt sind.",
+        "Der Paketverlust von 30 % zeigt, dass die Übertragung weiter gestört ist; der Fehler kann jederzeit wieder auftreten."
+       ],
+       "hinweise": [
+        {
+         "text": "geringe Geschwindigkeit/Halbduplex als Auffälligkeit erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "Ursache Kabel/Stecker oder Aushandlung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Paketverlust als Beleg für weiter gestörte Übertragung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "korrigieren",
+       "text": [
+        "Ein Techniker hat die Sonde vorsorglich getauscht und die neue Sonde so eingerichtet: IP-Adresse 10.40.2.37, Subnetzmaske 255.255.255.0, Standard-Gateway 10.40.3.1.",
+        "Die Sonde ist von anderen Sonden in Becken 2 aus erreichbar, von der Leitwarte aus nicht. Korrigieren Sie mit Anlage 2 die falschen Einträge."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Subnetzmaske",
+          "art": "maske",
+          "loesung": [
+           "255.255.255.192"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Standard-Gateway",
+          "art": "ip",
+          "loesung": [
+           "10.40.2.1"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Subnetzmaske: 255.255.255.192 (/26, VLAN 20)",
+        "Standard-Gateway: 10.40.2.1"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum die Leitwarte die Sonde mit den Einträgen des Technikers nicht erreicht."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Die Leitwarte liegt in einem anderen Netz (10.40.3.0/27). Antworten an sie schickt die Sonde an ihr Standard-Gateway. 10.40.3.1 liegt nicht im eigenen Netz der Sonde und ist darum nicht direkt erreichbar; die Antworten gehen verloren.",
+        "Mit der Maske /24 hält die Sonde auch 10.40.2.64 bis 10.40.2.255 für ihr eigenes Netz. Geräte dort (z. B. das Gateway der Steuerungen 10.40.2.65) sucht sie per ARP direkt im VLAN 20 und erreicht sie nicht."
+       ],
+       "hinweise": [
+        {
+         "text": "Gateway nicht im eigenen Netz erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge: Antworten an andere Netze gehen verloren",
+         "punkte": 2
+        },
+        {
+         "text": "zu große Maske: falsche Geräte als lokal angesehen, Folge erklärt",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Verfügbarkeit der Prozessleittechnik",
+     "punkte": 26,
+     "einleitung": [
+      "Die Prozessleittechnik besteht aus sechs gleichen SPS für Pumpen und Gebläse und zwei Servern der Leitwarte. Rechnen Sie ein Jahr mit 365 Tagen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Laut Vertrag ist die Leittechnik zu 99,5 % im Jahr verfügbar. Berechnen Sie die höchste zulässige Ausfallzeit im Jahr in Stunden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 43.8,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "365 · 24 h = 8 760 h",
+        "8 760 h · (100 % − 99,5 %) = 8 760 h · 0,005 = 43,8 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Stunden im Jahr",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil der Ausfallzeit 0,5 % angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Die sechs SPS liefen im letzten Jahr ohne Pause und fielen zusammen viermal aus. Berechnen Sie die mittlere Betriebszeit bis zum Ausfall (MTTF) in Stunden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 13140,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Betriebszeit: 6 · 8 760 h = 52 560 h",
+        "MTTF = 52 560 h / 4 Ausfälle = 13 140 h"
+       ],
+       "hinweise": [
+        {
+         "text": "gesamte Betriebszeit aller SPS",
+         "punkte": 1
+        },
+        {
+         "text": "durch die Zahl der Ausfälle geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Eine Reparatur dauert im Mittel 6 Stunden (MTTR). Berechnen Sie die Verfügbarkeit einer SPS in Prozent, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 99.95,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 99.94
+       },
+       "ersatzwert": {
+        "bezug": "2b",
+        "text": "Falls Sie Aufgabe 2b nicht lösen konnten, rechnen Sie mit einer MTTF von 10 000 h."
+       },
+       "loesung": [
+        "Verfügbarkeit = MTTF / (MTTF + MTTR) = 13 140 h / (13 140 h + 6 h)",
+        "= 0,99954 → 99,95 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Formel MTTF / (MTTF + MTTR)",
+         "punkte": 1
+        },
+        {
+         "text": "Werte eingesetzt und gerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Die beiden Server der Leitwarte arbeiten parallel; einer allein reicht für den Betrieb. Jeder Server ist zu 99,5 % verfügbar, die Ausfälle sind voneinander unabhängig. Berechnen Sie die Verfügbarkeit beider Server zusammen in Prozent, gerundet auf vier Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 99.9975,
+        "toleranz": 0.0001,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Beide fallen gleichzeitig aus mit 0,005 · 0,005 = 0,000025",
+        "Verfügbarkeit = 1 − 0,000025 = 0,999975 → 99,9975 %"
+       ],
+       "hinweise": [
+        {
+         "text": "gleichzeitiger Ausfall als Produkt der Ausfallanteile",
+         "punkte": 1
+        },
+        {
+         "text": "Gegenwahrscheinlichkeit gebildet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen MTTF und MTBF."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "MTTF ist die mittlere Betriebszeit bis zum Ausfall; sie wird vor allem für Teile benutzt, die nicht repariert, sondern ersetzt werden.",
+        "MTBF ist die mittlere Zeit zwischen zwei Ausfällen eines reparierbaren Geräts; sie schließt die Reparaturzeit mit ein (MTBF = MTTF + MTTR)."
+       ],
+       "hinweise": [
+        {
+         "text": "MTTF richtig erklärt",
+         "punkte": 1
+        },
+        {
+         "text": "MTBF richtig erklärt",
+         "punkte": 1
+        },
+        {
+         "text": "Unterschied (Reparatur/Reparaturzeit) herausgestellt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Beide Server stehen im selben Schrank und hängen an derselben Steckdosenleiste. Begründen Sie, warum die Rechnung aus 2d die Verfügbarkeit dann zu hoch angibt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Rechnung setzt voraus, dass die Server unabhängig voneinander ausfallen. Die gemeinsame Steckdosenleiste (und der gemeinsame Schrank) ist ein einzelner Fehlerpunkt: fällt sie aus, sind beide Server gleichzeitig weg. Die echte Verfügbarkeit ist darum niedriger."
+       ],
+       "hinweise": [
+        {
+         "text": "Annahme unabhängiger Ausfälle genannt",
+         "punkte": 1
+        },
+        {
+         "text": "gemeinsame Stromversorgung als einzelner Fehlerpunkt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge: beide fallen gleichzeitig aus",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Maßnahmen, mit denen das Klärwerk die mittlere Reparaturzeit (MTTR) der SPS verkürzen kann."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Ersatz-SPS vorrätig halten",
+        "Sicherung der Programme und Einstellungen aktuell halten",
+        "Wartungsvertrag mit kurzer Reaktionszeit",
+        "geschultes Personal in Bereitschaft",
+        "Fernzugriff für die Diagnose",
+        "Anleitung für den Tausch (Wiederanlaufplan)"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Fernwartung absichern",
+     "punkte": 23,
+     "einleitung": [
+      "Der Hersteller der Leittechnik soll künftig per Fernwartung auf die Server der Leitwarte zugreifen. Sie prüfen die Vorgaben des Herstellers (Anlage 3) und die Risiken für das Klärwerk."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die zwei Aussagen, die der Vorgabe des Herstellers entsprechen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der Dienstleister darf eine Sitzung jederzeit selbst beginnen.",
+         "Jede Sitzung braucht eine Anmeldung mit mehreren Faktoren.",
+         "Eine Sitzung endet nach 60 Minuten, auch wenn gearbeitet wird.",
+         "Mehrere Techniker dürfen ein gemeinsames Konto benutzen.",
+         "Eine Sitzung wird nach 60 Minuten ohne Tätigkeit geschlossen."
+        ],
+        "richtig": [
+         1,
+         4
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Richtig: Anmeldung mit mehreren Faktoren (multi-factor authentication) und Schließen nach 60 Minuten ohne Tätigkeit (without activity).",
+        "Falsch: Der Betreiber startet die Sitzung, nie der Dienstleister; Konten sind persönlich."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, welchen Nutzen die Vorgabe zu den Konten des Dienstleisters (Anlage 3, letzter Satz) für das Klärwerk hat."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Jedes Konto gehört genau einer Person. Im Protokoll ist darum nachvollziehbar, welcher Techniker was geändert hat.",
+        "Verlässt ein Techniker den Dienstleister, wird nur sein Konto gesperrt; ein gemeinsames Passwort müsste nicht bei allen geändert werden und kann nicht weitergegeben werden."
+       ],
+       "hinweise": [
+        {
+         "text": "persönliches Konto je Techniker erkannt",
+         "punkte": 1
+        },
+        {
+         "text": "Nachvollziehbarkeit im Protokoll",
+         "punkte": 1
+        },
+        {
+         "text": "gezieltes Sperren/kein Weitergeben eines Passworts",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Das Klärwerk behandelt die Risiken der Fernwartung nach seinem Informationssicherheits-Managementsystem (ISMS). Ergänzen Sie für jede Maßnahme die Art der Risikobehandlung (vermeiden, vermindern, übertragen, akzeptieren). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Maßnahme",
+         "Risikobehandlung"
+        ],
+        "zeilen": [
+         [
+          "Der alte Fernzugang über ein Modem wird abgebaut.",
+          "vermeiden"
+         ],
+         [
+          "Für Schäden durch Cyberangriffe wird eine Versicherung abgeschlossen.",
+          {
+           "loesung": [
+            "übertragen",
+            "uebertragen"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Der Fernzugang ist nur noch über einen Sprungserver mit Mehr-Faktor-Anmeldung möglich.",
+          {
+           "loesung": [
+            "vermindern"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Die Geschäftsführung nimmt das Restrisiko eines Ausfalls des Internetzugangs schriftlich hin.",
+          {
+           "loesung": [
+            "akzeptieren"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Der Dienstleister haftet laut Vertrag für Schäden, die seine Techniker verursachen.",
+          {
+           "loesung": [
+            "übertragen",
+            "uebertragen"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Eine alte Visualisierung ohne Sicherheitsupdates wird abgeschaltet und nicht mehr betrieben.",
+          {
+           "loesung": [
+            "vermeiden"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Versicherung: übertragen",
+        "Sprungserver mit Mehr-Faktor-Anmeldung: vermindern",
+        "Restrisiko hinnehmen: akzeptieren",
+        "Haftung des Dienstleisters: übertragen",
+        "Abschalten der alten Visualisierung: vermeiden"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei technische Maßnahmen, mit denen der Zugriff des Herstellers auf die Leittechnik begrenzt wird."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Sprungserver in einer eigenen Zone (DMZ): Der Hersteller kommt per VPN nur bis zu diesem Server; von dort ist nur der Zugriff auf die freigegebenen Server der Leitwarte erlaubt.",
+        "Firewall-Regeln am Übergang: nur die nötigen Ziele und Ports, nur in der freigeschalteten Zeit; alle übrigen Verbindungen werden gesperrt.",
+        "Freischalten nur auf Anforderung für eine begrenzte Zeit, Sitzungen werden aufgezeichnet."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Maßnahme beschrieben (wie sie begrenzt)",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Maßnahme beschrieben",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die für jede Fernwartungssitzung protokolliert werden sollen."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Name des Technikers (Konto)",
+        "Beginn und Ende der Sitzung",
+        "Zielsystem",
+        "Anlass/Ticketnummer",
+        "durchgeführte Änderungen",
+        "wer im Klärwerk freigeschaltet hat"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Sitzung vom Klärwerk und nicht vom Dienstleister gestartet werden soll."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "So weiß die Leitwarte immer, dass und wann jemand von außen zugreift, und kann den Betrieb darauf einstellen. Ein Angreifer mit gestohlenen Zugangsdaten des Dienstleisters kann ohne Freigabe durch das Klärwerk keine Sitzung öffnen."
+       ],
+       "hinweise": [
+        {
+         "text": "Klärwerk behält die Kontrolle/weiß vom Zugriff",
+         "punkte": 1
+        },
+        {
+         "text": "Betrieb kann sich darauf einstellen",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz bei gestohlenen Zugangsdaten",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Störungsbearbeitung und Wiederanlauf",
+     "punkte": 27,
+     "einleitung": [
+      "Nach der Störung in Becken 2 soll die Störungsbearbeitung im Klärwerk einheitlich geregelt werden. Die Priorität einer Meldung ergibt sich aus Auswirkung und Dringlichkeit (Anlage 4)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 4 die Priorität der Meldungen. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Meldung",
+         "Auswirkung",
+         "Dringlichkeit",
+         "Priorität"
+        ],
+        "zeilen": [
+         [
+          "Rechner im Büro des Labors startet nicht, Ersatzrechner steht bereit",
+          "niedrig",
+          "hoch",
+          "3"
+         ],
+         [
+          "Gebläse 2 im Notbetrieb, Ablaufwerte drohen in 2 Stunden über den Grenzwert zu steigen",
+          "hoch",
+          "hoch",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Drucker im Labor druckt nicht, ein anderer Drucker ist erreichbar",
+          "niedrig",
+          "mittel",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Einer von zwei Bildschirmen in der Leitwarte bleibt dunkel",
+          "mittel",
+          "hoch",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Wetterdaten für die Regenvorhersage fehlen seit gestern",
+          "mittel",
+          "niedrig",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Fernwartung des Herstellers nicht möglich, kein Termin geplant",
+          "niedrig",
+          "niedrig",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Gebläse: hoch/hoch = 1",
+        "Drucker: niedrig/mittel = 4",
+        "Bildschirm: mittel/hoch = 2",
+        "Wetterdaten: mittel/niedrig = 4",
+        "Fernwartung: niedrig/niedrig = 5"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie am Beispiel der Störung in Becken 2 den Unterschied zwischen der Bearbeitung einer Störung (Incident Management) und der Ursachenbearbeitung (Problem Management)."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 7
+       },
+       "loesung": [
+        "Incident Management stellt den Betrieb so schnell wie möglich wieder her, z. B. Sonde tauschen oder Port neu starten, damit der Sauerstoffwert wieder ankommt.",
+        "Problem Management sucht die eigentliche Ursache und verhindert, dass die Störung wiederkommt, z. B. beschädigtes Kabel finden und ersetzen, Kabelwege schützen, Überwachung der Port-Fehlerzähler einrichten."
+       ],
+       "hinweise": [
+        {
+         "text": "Ziel Incident Management: schnelle Wiederherstellung",
+         "punkte": 2
+        },
+        {
+         "text": "passendes Beispiel aus Becken 2",
+         "punkte": 1
+        },
+        {
+         "text": "Ziel Problem Management: Ursache beseitigen, Wiederholung verhindern",
+         "punkte": 2
+        },
+        {
+         "text": "passendes Beispiel",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Fällt ein Server der Leitwarte ganz aus, wird er aus der Sicherung wiederhergestellt. Die Sicherung ist 180 GB groß und wird über eine Verbindung mit 1 Gbit/s übertragen, von der im Mittel 60 % genutzt werden können. Danach braucht die Prüfung des Servers noch 15 Minuten. Es gilt 1 GB = 1 000 MB und 1 Gbit/s = 1 000 Mbit/s.",
+        "Berechnen Sie die Zeit bis zum Wiederanlauf in Minuten."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 55,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "180 GB = 180 000 MB = 1 440 000 Mbit",
+        "nutzbar: 1 000 Mbit/s · 0,6 = 600 Mbit/s",
+        "1 440 000 Mbit / 600 Mbit/s = 2 400 s = 40 min",
+        "40 min + 15 min = 55 min"
+       ],
+       "hinweise": [
+        {
+         "text": "Umrechnung in Megabit",
+         "punkte": 1
+        },
+        {
+         "text": "nutzbare Datenrate",
+         "punkte": 1
+        },
+        {
+         "text": "Übertragungszeit plus Prüfzeit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Schritte, mit denen eine Störung nach der Behebung abgeschlossen wird."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Gemeinsam mit der Leitwarte prüfen, ob die Anlage wieder richtig arbeitet (z. B. Sauerstoffwert kommt an, Gebläse wieder geregelt).",
+        "Ursache, Maßnahmen und Zeiten im Störungsticket dokumentieren und das Ticket erst danach schließen."
+       ],
+       "hinweise": [
+        {
+         "text": "Test/Bestätigung durch die Nutzer beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "Dokumentation und Schließen des Tickets beschrieben",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie vier Angaben, die in den Störungsbericht an die Betriebsleitung gehören."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Beginn und Ende der Störung",
+        "betroffene Anlagenteile",
+        "Ursache",
+        "Auswirkung (Notbetrieb, Ablaufwerte)",
+        "getroffene Maßnahmen",
+        "Vorschläge gegen Wiederholung"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Ein Update der SPS-Firmware soll in einem Wartungsfenster in der Nacht eingespielt werden, nachdem die Leitwarte zugestimmt hat. Begründen Sie dieses Vorgehen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nachts fließt weniger Abwasser zu; fällt eine SPS beim Update aus, sind die Folgen für die Reinigung kleiner. Die Leitwarte kann sich vorbereiten (z. B. Handbetrieb) und weiß, dass Meldungen in dieser Zeit vom Update kommen."
+       ],
+       "hinweise": [
+        {
+         "text": "geringe Belastung in der Nacht",
+         "punkte": 1
+        },
+        {
+         "text": "geringere Folgen eines Ausfalls",
+         "punkte": 1
+        },
+        {
+         "text": "Leitwarte vorbereitet/Meldungen richtig eingeordnet",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

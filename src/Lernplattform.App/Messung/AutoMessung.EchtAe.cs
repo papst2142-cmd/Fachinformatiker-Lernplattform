@@ -5,13 +5,14 @@ using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Pruefung;
 using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Texte;
+using Lernplattform.Programm;
 using Lernplattform.Views;
 
 namespace Lernplattform.Messung;
 
 /// <summary>
 /// A 0.84.0 (Weisung P12-285 Punkt 1 und 6): die Fachrichtung FIAE hat in beiden AP2-Bereichen eigene Saetze. Der Start-Test
-/// prueft die Auswahl (FIAE zeigt je Bereich eine Startzeile mit 5 Saetzen), misst Lauf und
+/// prueft die Auswahl (seit Pruefung 2026 K4 ohne Startknoepfe; Start im Reiter Pruefen), misst Lauf und
 /// Bewertung eines FIAE-Satzes je Bereich (Grenze 400 ms) und bedient sie mit Maus und Finger: Reiter, Anlagen, Haekchen.
 /// Die Ansichten selbst prueft die Layoutpruefung in jeder Groesse ueber <see cref="EchtFormatTeil.ProbeNamen"/> ab
 /// <see cref="EchtFormatTeil.AeAb"/>. A 0.85.0 (Weisung P12-291): dieselbe Pruefung fuer FIDP (Ansichten ab
@@ -88,9 +89,38 @@ public static partial class AutoMessung
         k.Probe(KlausurTeil.EchtAb);
         await ansicht.BildFertigAsync();
         var dvKnoepfe = Startknoepfe(Fachrichtung.Nach("dv"));
-        if (aeKnoepfe != 2 || dvKnoepfe != 0)
+        // Pruefung 2026 K4 (Weisung L-08/L-23): die Auswahl zeigt nur noch Verlauf, Gesamt und "Zurueck zu Pruefen"; gestartet
+        // wird jeder Satz im Reiter "Pruefen" des Pruefungsteils (PruefungsteilSeite, Layoutpruefung "teil2/pruefen"). Darum soll
+        // hier keine Fachrichtung mehr einen Startknopf b1/b2 zeigen (frueher: FIAE 2, FIDV ohne Saetze 0).
+        if (aeKnoepfe != 0 || dvKnoepfe != 0)
         {
-            Fund("Auswahl: " + kurz + " zeigt " + aeKnoepfe + " Startknoepfe fuer b1/b2 (soll 2), DV ohne Saetze (Probe) " + dvKnoepfe + " (soll 0)");
+            Fund("Auswahl: " + kurz + " zeigt " + aeKnoepfe + " Startknoepfe fuer b1/b2 (soll 0, Start nur im Reiter Pruefen), DV ohne Saetze (Probe) " + dvKnoepfe + " (soll 0)");
+        }
+        if (frId == "ae")
+        {
+            // Gegenstueck: der Reiter "Pruefen" von AP2 zeigt je Bereich mit Saetzen (Fachrichtung der Sicht) einen Knopf
+            // "Naechster Satz" und ohne Saetze keinen.
+            var sicht = Fachrichtung.Nach(Zustand.Sicht);
+            var soll = new[] { EchtSaetze.B1, EchtSaetze.B2 }.Count(r => Zustand.EchtBestand.Fuer(r, sicht.Id).Count > 0);
+            await ansicht.ZeigeTeilAsync(Pruefungsteile.Teil2, Pruefungsteile.Pruefen);
+            var seite = (PruefungsteilSeite)ansicht.GebauteSeiten[Pruefungsteile.Teil2];
+            await seite.Geladen;
+            seite.ReiterFuerTests(Pruefungsteile.Pruefen);
+            await ansicht.BildFertigAsync();
+            var naechster = seite.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible
+                && b.Content is TextBlock { Text: Pruefungsteile.NaechsterSatz });
+            if (naechster != soll)
+            {
+                Fund("Reiter Pruefen (" + sicht.Id + "): " + naechster + " Knoepfe \"" + Pruefungsteile.NaechsterSatz + "\" (soll " + soll + ")");
+            }
+            Messwerte.Notiere("Pruefung im echten Format: Reiter Pruefen (" + sicht.Id + ") mit " + naechster + " Knoepfen Naechster Satz");
+            // zurueck in den Pruefungstrainer (die folgenden Proben tippen dort Reiter und Haekchen an)
+            await ansicht.ZeigeAsync(Seiten.Trainer);
+            if (ansicht.GebauteSeiten[Seiten.Trainer] is TrainerSeite trainer)
+            {
+                trainer.ArtWaehlen(TrainerTexte.Pruefung);
+            }
+            await ansicht.BildFertigAsync();
         }
         Messwerte.Notiere("Pruefung im echten Format " + kurz + ": Auswahl mit " + aeKnoepfe + " Startknoepfen b1/b2, DV ohne Saetze (Probe) " + dvKnoepfe);
 

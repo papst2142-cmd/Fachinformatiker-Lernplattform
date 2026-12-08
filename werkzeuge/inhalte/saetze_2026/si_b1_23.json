@@ -1,0 +1,1189 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b1_23",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Volkshochschule Kreis Talgrund",
+   "themen": [
+    "Office aus der Cloud",
+    "Anmeldung mit MFA",
+    "Konten per Skript",
+    "Schulungsraum"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Volkshochschule Kreis Talgrund bietet Kurse an drei Orten an. Sie hat 18 Beschäftigte in der Verwaltung und rund 40 freie Kursleitende. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der IT-Abteilung der Kreisverwaltung, die die Volkshochschule mitbetreut.",
+    "Die Volkshochschule stellt auf Büroprogramme aus der Cloud um, führt eine Anmeldung mit mehreren Faktoren ein und richtet einen neuen Schulungsraum ein.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Büroprogramme aus der Cloud",
+    "2. Anmeldung mit mehreren Faktoren",
+    "3. Konten per Skript anlegen",
+    "4. Neuer Schulungsraum"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "englisch",
+     "titel": "Cloud Office plans (excerpt)",
+     "zeilen": [
+      "Plan Basic: web and mobile apps only, 1 TB cloud storage per user, EUR 4.90 per user and month.",
+      "Plan Standard: desktop apps on up to 5 devices per user, 1 TB cloud storage per user, EUR 10.50 per user and month.",
+      "Shared devices (for example in training rooms) need a device licence of EUR 3.20 per device and month.",
+      "All prices apply to a 12-month commitment. Monthly billing without commitment costs 20 % more.",
+      "Customer data at rest is stored in data centres in the EU region."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Pseudocode zum Anlegen der Konten",
+     "zeilen": [
+      " 1  FÜR JEDE person IN liste",
+      " 2      vorname ← person.vorname",
+      " 3      nachname ← person.nachname",
+      " 4      name ← KLEIN(LINKS(vorname, 1) + \".\" + nachname)",
+      " 5      nr ← 1",
+      " 6      SOLANGE EXISTIERT(name)",
+      " 7          nr ← nr + 1",
+      " 8          name ← KLEIN(LINKS(vorname, 1) + \".\" + nachname) + nr",
+      " 9      ENDE SOLANGE",
+      "10      ANLEGEN(name)",
+      "11      AUSGABE name",
+      "12  ENDE FÜR"
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Vorhandene Konten und neue Kursleitende",
+     "spalten": [
+      "vorhandene Konten",
+      "neue Kursleitende (Reihenfolge der Liste)"
+     ],
+     "zeilen": [
+      [
+       "a.berg",
+       "1. Anna Berg"
+      ],
+      [
+       "m.kunz",
+       "2. Max Kunz"
+      ],
+      [
+       "m.kunz2",
+       ""
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Büroprogramme aus der Cloud",
+     "punkte": 24,
+     "einleitung": [
+      "Die Volkshochschule vergleicht die Tarife eines Anbieters (Anlage 1). Die 18 Beschäftigten der Verwaltung sollen den Tarif Standard bekommen, die 40 Kursleitenden den Tarif Basic. Dazu kommen 24 Notebooks im Schulungsraum."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 1 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Mit dem Tarif Basic dürfen die Desktop-Programme installiert werden.",
+         "Ohne Laufzeit von 12 Monaten sind die Preise um 20 % höher.",
+         "Für die Notebooks im Schulungsraum gibt es eine Lizenz je Gerät.",
+         "Die Daten werden in Rechenzentren in den USA gespeichert."
+        ],
+        "richtig": [
+         1,
+         2
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: ohne 12-Monats-Bindung 20 % teurer; Geräte-Lizenz für gemeinsam genutzte Geräte."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die monatlichen Kosten bei einer Laufzeit von 12 Monaten in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 461.8,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Standard: 18 × 10,50 € = 189,00 €",
+        "Basic: 40 × 4,90 € = 196,00 €",
+        "Geräte: 24 × 3,20 € = 76,80 €",
+        "Summe: 461,80 € im Monat"
+       ],
+       "hinweise": [
+        {
+         "text": "drei Posten richtig berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Posten addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, wie viel Euro die Volkshochschule in einem Jahr spart, wenn sie die Laufzeit von 12 Monaten wählt statt monatlich ohne Bindung zu zahlen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 1108.32,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 1200.0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "ersatzwert": {
+        "bezug": "1b",
+        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 500,00 € im Monat."
+       },
+       "loesung": [
+        "mit Bindung: 461,80 € × 12 = 5 541,60 €",
+        "ohne Bindung 20 % mehr: 5 541,60 € × 0,2 = 1 108,32 € Ersparnis",
+        "Mit dem Ersatzwert: 500 € × 12 × 0,2 = 1 200,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Jahreskosten berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "20 % als Unterschied angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Bei Software as a Service betreibt der Anbieter die Programme. Erläutern Sie zwei Aufgaben, die trotzdem bei der Volkshochschule bleiben."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Benutzer, Lizenzen und Rechte verwalten: wer ausscheidet, muss sofort gesperrt werden.",
+        "Die eigenen Daten schützen: Freigaben prüfen, Anmeldung absichern, bei Bedarf zusätzlich sichern; die Endgeräte aktuell halten."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Aufgabe erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Aufgabe erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Punkte zum Datenschutz, die die Volkshochschule vor dem Vertrag klären muss."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Vertrag zur Auftragsverarbeitung",
+        "Speicherort der Daten (EU)",
+        "technische und organisatorische Maßnahmen des Anbieters",
+        "Löschung der Daten nach Vertragsende",
+        "Unterauftragnehmer des Anbieters"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum für die Kursleitenden der Tarif Basic reicht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Kursleitende arbeiten mit eigenen Geräten und brauchen nur E-Mail, Dateien und Bearbeitung im Browser.",
+        "Desktop-Programme auf mehreren Geräten werden nicht gebraucht.",
+        "Der Tarif ist weniger als halb so teuer (4,90 € statt 10,50 €)."
+       ],
+       "hinweise": [
+        {
+         "text": "Bedarf der Kursleitenden genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Unterschied der Tarife",
+         "punkte": 1
+        },
+        {
+         "text": "Kosten verglichen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Volkshochschule die Daten in der Cloud zusätzlich sichern sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Anbieter schützt vor dem Ausfall seiner Technik, nicht vor Fehlern der Kunden.",
+        "Gelöschte oder verschlüsselte Dateien werden sonst nach kurzer Zeit endgültig entfernt.",
+        "Eine eigene Sicherung hilft auch beim Wechsel des Anbieters."
+       ],
+       "hinweise": [
+        {
+         "text": "Verantwortung des Anbieters abgegrenzt",
+         "punkte": 1
+        },
+        {
+         "text": "Gefahr durch Löschen oder Schadsoftware",
+         "punkte": 1
+        },
+        {
+         "text": "weiterer Nutzen",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Anmeldung mit mehreren Faktoren",
+     "punkte": 24,
+     "einleitung": [
+      "Für die Cloud-Konten soll eine Anmeldung mit mehreren Faktoren (MFA) Pflicht werden."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie den Verfahren die Faktorart zu (Wissen, Besitz oder Biometrie). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Verfahren",
+         "Faktorart"
+        ],
+        "zeilen": [
+         [
+          "Kennwort",
+          "Wissen"
+         ],
+         [
+          "Code aus einer Authenticator-App",
+          {
+           "loesung": [
+            "Besitz"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Fingerabdruck am Notebook",
+          {
+           "loesung": [
+            "Biometrie",
+            "Inhärenz",
+            "Sein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "PIN",
+          {
+           "loesung": [
+            "Wissen"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "FIDO2-Sicherheitsschlüssel am Schlüsselbund",
+          {
+           "loesung": [
+            "Besitz"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Code aus der App: Besitz",
+        "Fingerabdruck: Biometrie",
+        "PIN: Wissen",
+        "Sicherheitsschlüssel: Besitz"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Kombinationen echte Anmeldungen mit zwei Faktoren sind."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Kennwort und PIN",
+         "Kennwort und Code aus einer Authenticator-App",
+         "Fingerabdruck und Sicherheitsschlüssel",
+         "Kennwort und Antwort auf eine Sicherheitsfrage"
+        ],
+        "richtig": [
+         1,
+         2
+        ]
+       },
+       "loesung": [
+        "Zwei Faktoren nur bei verschiedenen Faktorarten: Kennwort + App-Code, Fingerabdruck + Sicherheitsschlüssel."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum ein FIDO2-Sicherheitsschlüssel sicherer ist als ein Code per SMS."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Der Schlüssel prüft die Adresse der Webseite; auf einer gefälschten Seite (Phishing) meldet er sich nicht an.",
+        "SMS können abgefangen oder durch eine Übernahme der Rufnummer (SIM-Tausch) umgeleitet werden, der private Schlüssel verlässt den Sicherheitsschlüssel nie."
+       ],
+       "hinweise": [
+        {
+         "text": "Schutz vor Phishing erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "Schwäche der SMS erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Mit Single Sign-On melden sich die Beschäftigten einmal an und nutzen danach alle Dienste. Beschreiben Sie einen Vorteil und ein Risiko."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Vorteil: nur ein Kennwort, weniger Anmeldungen, Konten werden zentral gesperrt.",
+        "Risiko: wer die eine Anmeldung übernimmt, hat Zugriff auf alle Dienste; deshalb ist MFA dort besonders wichtig."
+       ],
+       "hinweise": [
+        {
+         "text": "Vorteil beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "Risiko beschrieben",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Ein Kennwort hat 8 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 Zeichen). Ein Angreifer probiert 10 Milliarden Kennwörter je Sekunde. Berechnen Sie, wie viele Stunden er höchstens braucht. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 6.07,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "62^8 ≈ 2,1834 × 10^14 Kennwörter",
+        "2,1834 × 10^14 ÷ 10^10 je s ≈ 21 834 s",
+        "21 834 s ÷ 3 600 ≈ 6,07 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Zahl der Kennwörter mit Potenz berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Sekunden in Stunden umgerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die neue Richtlinie lange Kennwörter verlangt, aber keinen regelmäßigen Wechsel mehr."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Jedes weitere Zeichen vervielfacht die Zahl der Möglichkeiten (Rechnung in e).",
+        "Erzwungener Wechsel führt zu einfachen Mustern wie Sommer2026!, Sommer2027!.",
+        "Gewechselt wird nur bei Verdacht auf Missbrauch; MFA schützt zusätzlich."
+       ],
+       "hinweise": [
+        {
+         "text": "Wirkung der Länge",
+         "punkte": 1
+        },
+        {
+         "text": "Nachteil des Wechselzwangs",
+         "punkte": 1
+        },
+        {
+         "text": "Wechsel bei Anlass",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Eine Mitarbeiterin hat ihr Diensthandy mit der Authenticator-App verloren. Nennen Sie zwei Schritte, die die IT sofort erledigt."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Anmeldeverfahren auf dem Handy entfernen oder sperren",
+        "alle angemeldeten Sitzungen beenden",
+        "Handy über die Geräteverwaltung sperren oder löschen",
+        "neues Verfahren nach Prüfung der Person einrichten"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Konten per Skript anlegen",
+     "punkte": 25,
+     "einleitung": [
+      "Für neue Kursleitende legt ein Skript die Konten an (Anlage 2). Die vorhandenen Konten und die neue Liste zeigt Anlage 3."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Führen Sie mit Anlage 3 einen Schreibtischtest des Pseudocodes aus Anlage 2 durch. Tragen Sie je Schritt nur die Werte ein, die in dieser Zeile zugewiesen oder ausgegeben werden. Die vorgegebenen Schritte sind schon ausgefüllt."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "schreibtischtest",
+        "code": "2",
+        "spalten": [
+         "vorname",
+         "name",
+         "nr",
+         "Ausgabe"
+        ],
+        "leer_unveraendert": true,
+        "schritte": [
+         {
+          "zeile": 2,
+          "werte": [
+           "Anna",
+           "",
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 4,
+          "werte": [
+           "",
+           "a.berg",
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 5,
+          "werte": [
+           "",
+           "",
+           "1",
+           ""
+          ]
+         },
+         {
+          "zeile": 7,
+          "werte": [
+           "",
+           "",
+           {
+            "loesung": [
+             "2"
+            ],
+            "punkte": 1
+           },
+           ""
+          ]
+         },
+         {
+          "zeile": 8,
+          "werte": [
+           "",
+           {
+            "loesung": [
+             "a.berg2"
+            ],
+            "punkte": 1
+           },
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 11,
+          "werte": [
+           "",
+           "",
+           "",
+           {
+            "loesung": [
+             "a.berg2"
+            ],
+            "punkte": 1
+           }
+          ]
+         },
+         {
+          "zeile": 2,
+          "werte": [
+           "Max",
+           "",
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 4,
+          "werte": [
+           "",
+           "m.kunz",
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 5,
+          "werte": [
+           "",
+           "",
+           "1",
+           ""
+          ]
+         },
+         {
+          "zeile": 7,
+          "werte": [
+           "",
+           "",
+           {
+            "loesung": [
+             "2"
+            ],
+            "punkte": 1
+           },
+           ""
+          ]
+         },
+         {
+          "zeile": 8,
+          "werte": [
+           "",
+           {
+            "loesung": [
+             "m.kunz2"
+            ],
+            "punkte": 1
+           },
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 7,
+          "werte": [
+           "",
+           "",
+           {
+            "loesung": [
+             "3"
+            ],
+            "punkte": 1
+           },
+           ""
+          ]
+         },
+         {
+          "zeile": 8,
+          "werte": [
+           "",
+           {
+            "loesung": [
+             "m.kunz3"
+            ],
+            "punkte": 1
+           },
+           "",
+           ""
+          ]
+         },
+         {
+          "zeile": 11,
+          "werte": [
+           "",
+           "",
+           "",
+           {
+            "loesung": [
+             "m.kunz3"
+            ],
+            "punkte": 1
+           }
+          ]
+         }
+        ]
+       },
+       "anlagen": [
+        "2",
+        "3"
+       ],
+       "loesung": [
+        "Anna: a.berg existiert → Zeile 7 nr = 2, Zeile 8 name = a.berg2, Ausgabe a.berg2",
+        "Max: m.kunz existiert → nr = 2, name = m.kunz2; existiert auch → nr = 3, name = m.kunz3, Ausgabe m.kunz3"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Für die Kursleiterin Jana Müller erzeugt das Skript den Namen „j.müller“. Erläutern Sie das Problem."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Umlaute und ß sind in Anmeldenamen und E-Mail-Adressen nicht überall erlaubt.",
+        "Ältere Programme oder Dienste können den Namen falsch darstellen oder ablehnen.",
+        "Die Anmeldung kann deshalb an manchen Stellen scheitern."
+       ],
+       "hinweise": [
+        {
+         "text": "Umlaut als Ursache",
+         "punkte": 1
+        },
+        {
+         "text": "Folge in Programmen oder E-Mail",
+         "punkte": 1
+        },
+        {
+         "text": "Auswirkung auf die Anmeldung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Pseudocode so, dass ä, ö, ü und ß durch ae, oe, ue und ss ersetzt werden. Nennen Sie die Stelle, an der Ihre Zeilen stehen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "nach Zeile 3 (vor Zeile 4):",
+        "nachname ← ERSETZE(nachname, \"ä\", \"ae\")",
+        "nachname ← ERSETZE(nachname, \"ö\", \"oe\")",
+        "nachname ← ERSETZE(nachname, \"ü\", \"ue\")",
+        "nachname ← ERSETZE(nachname, \"ß\", \"ss\")",
+        "(gleichwertig: dieselben Ersetzungen auch für vorname; andere Schreibweisen der Funktion zählen)"
+       ],
+       "hinweise": [
+        {
+         "text": "Stelle vor Zeile 4",
+         "punkte": 1
+        },
+        {
+         "text": "alle vier Ersetzungen",
+         "punkte": 2
+        },
+        {
+         "text": "auf nachname (und vorname) angewendet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Das Skript soll auch ein Startkennwort vergeben. Erläutern Sie zwei Anforderungen dafür."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Das Startkennwort wird für jedes Konto zufällig erzeugt, nie ein gleiches Kennwort für alle.",
+        "Es muss bei der ersten Anmeldung geändert werden und wird auf sicherem Weg übergeben (nicht zusammen mit dem Namen per E-Mail)."
+       ],
+       "hinweise": [
+        {
+         "text": "zufällig und je Konto verschieden",
+         "punkte": 2
+        },
+        {
+         "text": "Änderung bei der ersten Anmeldung oder sichere Übergabe",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Vorteile, die Konten per Skript statt von Hand anzulegen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "schneller bei vielen Konten",
+        "einheitliche Namen und Einstellungen",
+        "weniger Tippfehler",
+        "nachvollziehbar und wiederholbar",
+        "Gruppen und Lizenzen werden gleich mit vergeben"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Ausgabe des Skripts für die Kursleiterin Ida Ott, wenn die Konten i.ott und i.ott2 schon existieren."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Ausgabe",
+          "art": "text",
+          "loesung": [
+           "i.ott3"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "i.ott existiert → nr 2, i.ott2 existiert → nr 3, Ausgabe i.ott3"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Neuer Schulungsraum",
+     "punkte": 27,
+     "einleitung": [
+      "Im neuen Schulungsraum stehen ein Ladewagen mit 24 Notebooks, ein Beamer und ein PC für die Kursleitung."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Jedes Notebook-Netzteil gibt beim Laden 65 W ab und hat einen Wirkungsgrad von 88 %. Berechnen Sie die Leistung, die der Ladewagen mit allen 24 Netzteilen aus dem Stromnetz aufnimmt. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "W",
+        "ergebnis": 1772.73,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "abgegeben: 24 × 65 W = 1 560 W",
+        "aufgenommen: 1 560 W ÷ 0,88 ≈ 1 772,73 W"
+       ],
+       "hinweise": [
+        {
+         "text": "Leistung aller Netzteile",
+         "punkte": 1
+        },
+        {
+         "text": "durch den Wirkungsgrad geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Strom, den der Ladewagen bei 230 V aufnimmt. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "A",
+        "ergebnis": 7.71,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 7.83,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "4a",
+        "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 1 800 W."
+       },
+       "loesung": [
+        "I = P ÷ U = 1 772,73 W ÷ 230 V ≈ 7,71 A",
+        "Mit dem Ersatzwert: 1 800 W ÷ 230 V ≈ 7,83 A"
+       ],
+       "hinweise": [
+        {
+         "text": "Formel I = P ÷ U",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Beamer (350 W) und PC (250 W) sollen mit dem Ladewagen an einem Stromkreis hängen, der mit 16 A abgesichert ist. Begründen Sie, ob das geht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Gesamt: 1 772,73 W + 350 W + 250 W = 2 372,73 W",
+        "Strom: 2 372,73 W ÷ 230 V ≈ 10,32 A",
+        "10,32 A liegt unter 16 A, es geht (mit Reserve)."
+       ],
+       "hinweise": [
+        {
+         "text": "Leistungen addiert",
+         "punkte": 1
+        },
+        {
+         "text": "Strom berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Vergleich mit 16 A und Entscheidung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Merkmale, auf die Sie beim Kauf des Beamers achten."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Helligkeit in ANSI-Lumen für einen hellen Raum",
+        "Auflösung",
+        "Anschlüsse (HDMI, USB-C) oder drahtlose Übertragung",
+        "Projektionsabstand (Kurzdistanz)",
+        "Lautstärke des Lüfters",
+        "Lebensdauer der Lichtquelle"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Der Beamer hat ein Projektionsverhältnis von 0,5 : 1 (Abstand : Bildbreite). Das Bild soll 2,40 m breit sein. Berechnen Sie den Abstand zur Leinwand in Metern."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "m",
+        "ergebnis": 1.2,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Abstand = 0,5 × 2,40 m = 1,20 m"
+       ],
+       "hinweise": [
+        {
+         "text": "Verhältnis richtig angewendet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Notebooks sollen nach jedem Kurs wieder im selben Zustand sein. Erläutern Sie zwei Möglichkeiten."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Ein Abbild (Image) wird nach dem Kurs neu aufgespielt, z. B. über das Netz.",
+        "Ein Schutzprogramm verwirft beim Neustart alle Änderungen; Kursteilnehmende arbeiten mit einem Gastkonto ohne Verwaltungsrechte."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Möglichkeit erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Möglichkeit erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Einrichtung des Raums planen Sie als kleines Projekt (Vorgänge und Dauer in Tagen zeigt die Tabelle). Ergänzen Sie im Netzplan die fehlenden Werte und kennzeichnen Sie den kritischen Pfad."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "netzplan",
+        "einheit": "Tage",
+        "modus": "werte",
+        "vorgaenge": [
+         {
+          "id": "A",
+          "name": "Bedarf mit der Leitung klären",
+          "dauer": 2,
+          "vor": []
+         },
+         {
+          "id": "B",
+          "name": "Notebooks bestellen und liefern lassen",
+          "dauer": 5,
+          "vor": [
+           "A"
+          ]
+         },
+         {
+          "id": "C",
+          "name": "Strom und Netzwerk verlegen",
+          "dauer": 3,
+          "vor": [
+           "A"
+          ]
+         },
+         {
+          "id": "D",
+          "name": "Image für die Notebooks erstellen",
+          "dauer": 3,
+          "vor": [
+           "B"
+          ]
+         },
+         {
+          "id": "E",
+          "name": "Beamer an der Decke montieren",
+          "dauer": 1,
+          "vor": [
+           "C"
+          ]
+         },
+         {
+          "id": "F",
+          "name": "Notebooks einrichten",
+          "dauer": 2,
+          "vor": [
+           "D"
+          ]
+         },
+         {
+          "id": "G",
+          "name": "Raum testen und übergeben",
+          "dauer": 1,
+          "vor": [
+           "E",
+           "F"
+          ]
+         }
+        ],
+        "felder": [
+         "faz",
+         "fez",
+         "saz",
+         "sez",
+         "gp",
+         "fp"
+        ],
+        "vorgegeben": [
+         "A.faz",
+         "A.fez"
+        ],
+        "punkte_pfeile": 0,
+        "punkte_werte": 2,
+        "punkte_pfad": 1
+       },
+       "loesung": [
+        "FAZ/FEZ: A 0/2, B 2/7, C 2/5, D 7/10, E 5/6, F 10/12, G 12/13",
+        "SAZ/SEZ: A 0/2, B 2/7, C 8/11, D 7/10, E 11/12, F 10/12, G 12/13",
+        "Puffer: C und E je GP 6, FP C 0, FP E 6; alle anderen 0",
+        "kritischer Pfad: A – B – D – F – G (13 Tage)"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "berechnen",
+       "text": [
+        "Ein Notebook-Akku hat 54 Wh. Ein Kurs dauert 3,5 Stunden, das Notebook braucht dabei im Mittel 12 W. Berechnen Sie die Restladung nach dem Kurs in Prozent. Runden Sie auf eine Nachkommastelle."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 22.2,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Verbrauch: 12 W × 3,5 h = 42 Wh",
+        "Rest: 54 Wh − 42 Wh = 12 Wh",
+        "12 Wh ÷ 54 Wh × 100 ≈ 22,2 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbrauch in Wh",
+         "punkte": 1
+        },
+        {
+         "text": "Rest auf die Kapazität bezogen",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

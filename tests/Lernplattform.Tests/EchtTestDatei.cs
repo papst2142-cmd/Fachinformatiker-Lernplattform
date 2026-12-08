@@ -78,6 +78,35 @@ internal static class EchtTestDatei
     /// <summary>Bestand wie in der App bis A 1.17.0: Datei vor L0, die ausgeschlossenen nicht mehr angeboten.</summary>
     public static EchtBestand App() => EchtSaetze.Laden(Vorher, Ausgeschlossen());
 
+    /// <summary>
+    /// Pruefung 2026 (A 1.54.0, Weisung L-05/L-29): die Datei vor dem Update, bytegleich (Format 6, A 1.20.0 bis A 1.53.x) =
+    /// echte Testdatei <c>pruefungssaetze_format6.json</c>. Die Tests der Wellen davor (FISI/FIDP/FIDV-Saetze vor 2026,
+    /// Fassungen, Zeichnungen) rechnen weiter auf ihr; die heutige Datei ist sie ohne die Loeschung L-05 plus die Saetze 2026
+    /// (<see cref="EchtPruefung2026Tests"/>).
+    /// </summary>
+    public static readonly string Vor2026Pfad = Path.Combine(Pfade.Wurzel, "tests", "Lerninhalte", "echt", "pruefungssaetze_format6.json");
+
+    public static byte[] Vor2026 => File.ReadAllBytes(Vor2026Pfad);
+
+    /// <summary>Loeschliste wie bis A 1.53.x (ohne die Eintraege der Loeschung Pruefung 2026, Weisung L-05).</summary>
+    public static IReadOnlyList<(string Kennung, int Fassung)> GeloeschtVor2026()
+    {
+        var liste = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(Ordner, Lerninhalte.GeloeschtDatei + ".json")))!;
+        var eintraege = liste["eintraege"]!.AsArray();
+        foreach (var e in eintraege.Where(e => (string?)e!["weisung"] == Loeschung2026).ToList())
+        {
+            eintraege.Remove(e);
+        }
+        var roh = System.Text.Encoding.UTF8.GetBytes(liste.ToJsonString());
+        return new LernenOrdner(n => n == Lerninhalte.GeloeschtDatei ? roh : null).GeloeschteSaetze();
+    }
+
+    /// <summary>Weisung der Loeschung Pruefung 2026 in geloescht.json.</summary>
+    public const string Loeschung2026 = "L-05";
+
+    /// <summary>Bestand wie in der App bis A 1.53.x: Datei vor Pruefung 2026, Loeschliste ohne L-05.</summary>
+    public static EchtBestand AppVor2026() => EchtSaetze.Laden(Vor2026, [], GeloeschtVor2026());
+
     /// <summary>Bestand wie in der App seit A 1.18.0: heutige Datei, kein Ausschluss mehr, Loeschliste fuer offene Laeufe.</summary>
     public static EchtBestand AppHeute() => EchtSaetze.Laden(File.ReadAllBytes(Datei), [], Geloescht());
 }

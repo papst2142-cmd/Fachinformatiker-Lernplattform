@@ -1,0 +1,1082 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b1_24",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Kühlhaus Frostanker GmbH",
+   "themen": [
+    "Speichersystem",
+    "Sicherungskonzept",
+    "Schutzbedarf",
+    "Band oder Cloud"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Frostanker GmbH betreibt ein Kühlhaus mit 14 Kühlzellen und lagert Lebensmittel für Händler und Gastronomie. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration bei der Systemhaus Brückner GmbH, die die IT der Frostanker GmbH betreut.",
+    "Die Datenmenge wächst stark. Ein neues Speichersystem und ein neues Sicherungskonzept sind geplant. Vorher soll der Schutzbedarf der Anwendungen festgestellt werden.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Neues Speichersystem",
+    "2. Sicherungskonzept",
+    "3. Schutzbedarf feststellen",
+    "4. Sicherung: Band oder Cloud"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "englisch",
+     "titel": "Storage array SX-12 (excerpt)",
+     "zeilen": [
+      "12 drive bays for 3.5-inch SAS or SATA drives.",
+      "Supported RAID levels: 1, 5, 6 and 10.",
+      "Connectivity: 4 × 10 GbE (iSCSI), 2 × 1 GbE for management.",
+      "Dual redundant controllers and power supplies, all hot-swappable.",
+      "Drives in this offer: 12 TB SAS, 7,200 rpm (1 TB = 10^12 bytes)."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Anwendungen der Frostanker GmbH",
+     "spalten": [
+      "Anwendung",
+      "Schaden bei Ausfall eines Tages",
+      "personenbezogene Daten von Beschäftigten"
+     ],
+     "zeilen": [
+      [
+       "Lagerverwaltung",
+       "60 000 €",
+       "nein"
+      ],
+      [
+       "Temperaturüberwachung der Kühlzellen",
+       "400 000 € (verdorbene Ware)",
+       "nein"
+      ],
+      [
+       "Lohnbuchhaltung",
+       "2 000 €",
+       "ja"
+      ],
+      [
+       "Speiseplan der Kantine",
+       "kein Schaden",
+       "nein"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "text",
+     "titel": "Regeln der Frostanker GmbH für den Schutzbedarf",
+     "zeilen": [
+      "Verfügbarkeit: Schaden eines Tages unter 10 000 € = normal, 10 000 € bis 100 000 € = hoch, über 100 000 € = sehr hoch.",
+      "Vertraulichkeit: hoch, wenn personenbezogene Daten von Beschäftigten enthalten sind, sonst normal."
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Angebote für die Sicherung (Laufzeit 5 Jahre)",
+     "spalten": [
+      "Lösung",
+      "Kosten"
+     ],
+     "zeilen": [
+      [
+       "eigene Bandbibliothek",
+       "Anschaffung 18 500 €; 40 Bänder zu je 95 € (einmalig); Wartung 1 200 € im Jahr; Leistungsaufnahme 300 W rund um die Uhr"
+      ],
+      [
+       "Sicherung in die Cloud",
+       "Einrichtung 1 500 € (einmalig); 0,012 € je GB und Monat; gesichert werden 60 000 GB"
+      ],
+      [
+       "Strompreis",
+       "0,30 € je kWh"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Neues Speichersystem",
+     "punkte": 24,
+     "einleitung": [
+      "Für die Server soll das Speichersystem aus Anlage 1 mit 12 Platten beschafft werden. Heute liegen 48 TB Daten vor."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 1 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Defekte Platten können im laufenden Betrieb getauscht werden.",
+         "Das System hat zwei Controller.",
+         "RAID 0 wird unterstützt.",
+         "Die Server werden über Fibre Channel angebunden."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: Tausch im laufenden Betrieb (hot-swappable); zwei Controller."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die nutzbare Kapazität in TB, wenn alle 12 Platten in einem RAID 6 laufen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TB",
+        "ergebnis": 120,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "RAID 6: zwei Platten für Parität",
+        "(12 − 2) × 12 TB = 120 TB"
+       ],
+       "hinweise": [
+        {
+         "text": "zwei Platten für Parität abgezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Das Betriebssystem zeigt die Kapazität in TiB an. Rechnen Sie die Kapazität aus b) in TiB um. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TiB",
+        "ergebnis": 109.14,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 90.95,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "1b",
+        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 100 TB."
+       },
+       "loesung": [
+        "120 TB = 120 × 10^12 Byte",
+        "1 TiB = 2^40 Byte ≈ 1,0995 × 10^12 Byte",
+        "120 × 10^12 ÷ 2^40 ≈ 109,14 TiB",
+        "Mit dem Ersatzwert: 100 × 10^12 ÷ 2^40 ≈ 90,95 TiB"
+       ],
+       "hinweise": [
+        {
+         "text": "TB in Byte umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "durch 2^40 geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie RAID 6 und RAID 10 mit 12 Platten nach Kapazität und Schreibleistung."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Kapazität: RAID 6 nutzt 10 von 12 Platten (120 TB), RAID 10 nur die Hälfte (72 TB).",
+        "Schreibleistung: RAID 10 ist schneller, weil keine Parität berechnet wird; RAID 6 muss bei jedem Schreiben zwei Paritäten schreiben."
+       ],
+       "hinweise": [
+        {
+         "text": "Kapazität verglichen",
+         "punkte": 2
+        },
+        {
+         "text": "Schreibleistung verglichen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erstellen",
+       "text": [
+        "Die Datenmenge von heute 48 TB wächst jedes Jahr um 25 %. Erstellen Sie ein Diagramm der Datenmenge für heute und die nächsten drei Jahre (Werte auf zwei Nachkommastellen)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "saeulen",
+         "x_titel": "Zeitpunkt",
+         "y_titel": "Datenmenge",
+         "einheit": "TB",
+         "kategorien": [
+          "heute",
+          "nach 1 Jahr",
+          "nach 2 Jahren",
+          "nach 3 Jahren"
+         ],
+         "reihen": [
+          {
+           "name": "Datenmenge",
+           "werte": [
+            48,
+            60,
+            75,
+            93.75
+           ]
+          }
+         ]
+        },
+        "toleranz": 0.01,
+        "punkte_werte": 2
+       },
+       "loesung": [
+        "Werte: 48 TB; 48 × 1,25 = 60 TB; 60 × 1,25 = 75 TB; 75 × 1,25 = 93,75 TB",
+        "Säulendiagramm (Linie ebenfalls richtig), Achse Datenmenge in TB, Achse Zeitpunkt"
+       ],
+       "hinweise": [
+        {
+         "text": "passende Diagrammart (Säulen oder Linie)",
+         "punkte": 1
+        },
+        {
+         "text": "Achsen beschriftet, Einheit TB",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie mit einer Rechnung, ob das RAID 6 aus b) für fünf Jahre reicht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "nach fünf Jahren: 48 TB × 1,25⁵ ≈ 146,48 TB",
+        "146,48 TB ist mehr als 120 TB",
+        "es reicht nicht; Erweiterung (zweites Gehäuse) oder größere Platten einplanen"
+       ],
+       "hinweise": [
+        {
+         "text": "Datenmenge nach fünf Jahren berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "mit der Kapazität verglichen",
+         "punkte": 1
+        },
+        {
+         "text": "Folge genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Server greifen über iSCSI auf das Speichersystem zu. Erläutern Sie iSCSI."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "iSCSI überträgt SCSI-Befehle über ein IP-Netz (Ethernet).",
+        "Der Server sieht den Speicher als eigene Festplatte (Blockspeicher), nicht als Netzlaufwerk.",
+        "Dafür reicht ein eigenes, schnelles Speichernetz mit 10 GbE statt Fibre Channel."
+       ],
+       "hinweise": [
+        {
+         "text": "SCSI über IP",
+         "punkte": 1
+        },
+        {
+         "text": "Blockspeicher wie lokale Platte",
+         "punkte": 1
+        },
+        {
+         "text": "Netz oder Nutzen genannt",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Sicherungskonzept",
+     "punkte": 26,
+     "einleitung": [
+      "Jeden Freitag läuft eine Vollsicherung, montags bis donnerstags eine Teilsicherung. Die Sicherungen gehen auf zwei Bandlaufwerke, die zusammen 800 MB/s schreiben (1 MB = 10^6 Byte).",
+      "Medien nach dem Großvater-Vater-Sohn-Prinzip: Tagesbänder Mo bis Do je eins, nach einer Woche überschrieben; Wochenbänder freitags, 5 Stück im Wechsel; zusätzlich am Monatsende ein Monatsband, 12 Stück."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einer inkrementellen und einer differenziellen Sicherung."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Inkrementell: sichert nur, was sich seit der letzten Sicherung (gleich welcher Art) geändert hat.",
+        "Differenziell: sichert alles, was sich seit der letzten Vollsicherung geändert hat; sie wird jeden Tag größer."
+       ],
+       "hinweise": [
+        {
+         "text": "inkrementell richtig erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "differenziell richtig erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Am Donnerstagmorgen fällt der Server aus. Ermitteln Sie, wie viele Sicherungen zurückgespielt werden müssen, wenn die Teilsicherungen inkrementell oder differenziell laufen."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "inkrementell",
+          "art": "zahl",
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "differenziell",
+          "art": "zahl",
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "inkrementell: Vollsicherung Freitag + Mo + Di + Mi = 4",
+        "differenziell: Vollsicherung Freitag + Mi = 2"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Zahl der Bänder, die nach dem beschriebenen Prinzip gebraucht werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Bänder",
+          "art": "zahl",
+          "loesung": [
+           "21"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "loesung": [
+        "4 Tagesbänder + 5 Wochenbänder + 12 Monatsbänder = 21"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Dauer einer Vollsicherung von 48 TB in Stunden. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 16.67,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "48 × 10^12 Byte ÷ (800 × 10^6 Byte/s) = 60 000 s",
+        "60 000 s ÷ 3 600 ≈ 16,67 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Einheiten TB und MB richtig umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Sekunden in Stunden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Täglich ändern sich 2 % der Daten. Berechnen Sie die Dauer einer inkrementellen Sicherung in Minuten."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 20,
+        "toleranz": 0.05,
+        "ersatz_ergebnis": 24,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "2d",
+        "text": "Falls Sie d) nicht lösen konnten, rechnen Sie mit 20 Stunden für die Vollsicherung."
+       },
+       "loesung": [
+        "2 % von 48 TB = 0,96 TB",
+        "0,96 × 10^12 ÷ (800 × 10^6) = 1 200 s = 20 min",
+        "Mit dem Ersatzwert: 20 h × 0,02 = 0,4 h = 24 min"
+       ],
+       "hinweise": [
+        {
+         "text": "Anteil von 2 % angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Maßnahmen, damit Schadsoftware die Sicherungen nicht verschlüsseln kann."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Offline-Sicherung: Bänder werden nach der Sicherung aus der Bibliothek genommen und ausgelagert, sie sind nicht über das Netz erreichbar.",
+        "Unveränderbare Sicherung (Immutable, WORM): gespeicherte Sicherungen können für eine feste Zeit weder geändert noch gelöscht werden, auch nicht vom Administrator."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Begriffe RPO und RTO."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "RPO (Recovery Point Objective): wie viele Daten höchstens verloren gehen dürfen, gemessen als Zeit seit der letzten Sicherung.",
+        "RTO (Recovery Time Objective): wie lange die Wiederherstellung höchstens dauern darf, bis das System wieder läuft."
+       ],
+       "hinweise": [
+        {
+         "text": "RPO richtig erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "RTO richtig erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Die Sicherung läuft jede Nacht um 22:00 Uhr. Ermitteln Sie, wie viele Stunden Daten höchstens verloren gehen, wenn der Server am nächsten Tag um 17:00 Uhr ausfällt."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Stunden",
+          "art": "zahl",
+          "loesung": [
+           "19"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "22:00 Uhr bis 17:00 Uhr = 19 Stunden"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Schutzbedarf feststellen",
+     "punkte": 26,
+     "einleitung": [
+      "Vor der Neuplanung wird der Schutzbedarf der Anwendungen nach Anlage 2 und den Regeln in Anlage 3 festgestellt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Schutzbedarf (normal, hoch oder sehr hoch). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Anwendung",
+         "Verfügbarkeit",
+         "Vertraulichkeit"
+        ],
+        "zeilen": [
+         [
+          "Lagerverwaltung",
+          "hoch",
+          "normal"
+         ],
+         [
+          "Temperaturüberwachung",
+          {
+           "loesung": [
+            "sehr hoch"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "normal"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Lohnbuchhaltung",
+          {
+           "loesung": [
+            "normal"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "hoch"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Speiseplan der Kantine",
+          {
+           "loesung": [
+            "normal"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "normal"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "2",
+        "3"
+       ],
+       "loesung": [
+        "Temperaturüberwachung: 400 000 € > 100 000 € → sehr hoch; keine Beschäftigtendaten → normal",
+        "Lohnbuchhaltung: 2 000 € → normal; Beschäftigtendaten → hoch",
+        "Speiseplan: normal, normal"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Lagerverwaltung und Temperaturüberwachung laufen auf demselben Server. Erläutern Sie das Maximumprinzip an diesem Beispiel."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein System erbt den höchsten Schutzbedarf der Anwendungen, die darauf laufen.",
+        "Hier: hoch (Lagerverwaltung) und sehr hoch (Temperaturüberwachung).",
+        "Der Server hat deshalb bei der Verfügbarkeit den Schutzbedarf sehr hoch."
+       ],
+       "hinweise": [
+        {
+         "text": "Prinzip erklärt",
+         "punkte": 1
+        },
+        {
+         "text": "Werte der beiden Anwendungen",
+         "punkte": 1
+        },
+        {
+         "text": "Ergebnis für den Server",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie den Schutzbedarf des Servers aus b) bei der Vertraulichkeit."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Vertraulichkeit",
+          "art": "text",
+          "loesung": [
+           "normal"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "2",
+        "3"
+       ],
+       "loesung": [
+        "beide Anwendungen normal → Server normal"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen für die sehr hohe Verfügbarkeit der Temperaturüberwachung."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "zweiter Server oder Cluster mit automatischer Übernahme",
+        "USV und Notstromaggregat",
+        "Alarm auf zweitem Weg (Mobilfunk) bei Ausfall",
+        "Fühler speichern Werte selbst zwischen",
+        "Ersatzteile und Wartungsvertrag mit kurzer Reaktionszeit"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Der neue Server soll eine Verfügbarkeit von 99,95 % im Jahr erreichen. Berechnen Sie die höchste Ausfallzeit im Jahr in Stunden (365 Tage)."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 4.38,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "365 × 24 h = 8 760 h",
+        "0,05 % von 8 760 h = 4,38 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Stunden im Jahr berechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "berechnen",
+       "text": [
+        "Ein Ausfall der Temperaturüberwachung für einen Tag tritt mit einer Wahrscheinlichkeit von 2 % im Jahr ein. Berechnen Sie den erwarteten Schaden im Jahr in Euro."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 8000,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "0,02 × 400 000 € = 8 000 € im Jahr"
+       ],
+       "hinweise": [
+        {
+         "text": "Wahrscheinlichkeit mal Schaden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Ein zweiter Server für die Temperaturüberwachung kostet 6 000 € im Jahr. Begründen Sie, ob sich die Ausgabe lohnt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "erwarteter Schaden 8 000 € im Jahr ist höher als 6 000 € Kosten",
+        "der einzelne Schadensfall von 400 000 € kann den Betrieb gefährden",
+        "die Ausgabe lohnt sich"
+       ],
+       "hinweise": [
+        {
+         "text": "Vergleich der Beträge",
+         "punkte": 1
+        },
+        {
+         "text": "Höhe eines einzelnen Schadens bedacht",
+         "punkte": 1
+        },
+        {
+         "text": "Entscheidung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Inhalte eines Notfallhandbuchs für die Temperaturüberwachung."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Ansprechpartner und Telefonnummern",
+        "Meldewege und Alarmierung",
+        "Schritte zum Wiederanlauf",
+        "Ersatzverfahren (Temperatur von Hand prüfen)",
+        "Ort der Sicherungen und Zugangsdaten"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Sicherung: Band oder Cloud",
+     "punkte": 24,
+     "einleitung": [
+      "Die Geschäftsführung vergleicht eine eigene Bandbibliothek mit einer Sicherung in die Cloud (Anlage 4) über fünf Jahre."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Stromkosten der Bandbibliothek in einem Jahr (365 Tage) in Euro."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 788.4,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "0,3 kW × 8 760 h = 2 628 kWh",
+        "2 628 kWh × 0,30 €/kWh = 788,40 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Energie in kWh berechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten der Bandbibliothek für fünf Jahre in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 32242.0,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 32300.0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "ersatzwert": {
+        "bezug": "4a",
+        "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 800,00 € Stromkosten im Jahr."
+       },
+       "loesung": [
+        "18 500 € + 40 × 95 € = 22 300 €",
+        "5 × (1 200 € + 788,40 €) = 9 942 €",
+        "Summe: 32 242,00 €",
+        "Mit dem Ersatzwert: 22 300 € + 5 × (1 200 € + 800 €) = 32 300,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "einmalige Kosten addiert",
+         "punkte": 1
+        },
+        {
+         "text": "laufende Kosten für fünf Jahre",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten der Sicherung in die Cloud für fünf Jahre in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 44700.0,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "60 000 GB × 0,012 € = 720 € im Monat",
+        "720 € × 12 × 5 = 43 200 €",
+        "43 200 € + 1 500 € = 44 700,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Monatskosten berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Laufzeit und Einrichtung addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie beide Lösungen nach zwei Merkmalen außer den Kosten."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Wiederherstellung: vom Band im Haus schnell; aus der Cloud hängt sie an der Internetleitung und dauert lange (siehe e).",
+        "Auslagerung: die Cloud liegt automatisch außer Haus; Bänder müssen von Hand ausgelagert werden.",
+        "Aufwand: Bänder wechseln und lagern kostet Arbeitszeit; die Cloud läuft ohne Handgriffe."
+       ],
+       "hinweise": [
+        {
+         "text": "erstes Merkmal für beide Lösungen verglichen",
+         "punkte": 2
+        },
+        {
+         "text": "zweites Merkmal für beide Lösungen verglichen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Die Internetleitung hat 1 Gbit/s, davon sind 80 % nutzbar. Berechnen Sie die Dauer einer vollständigen Wiederherstellung von 48 TB aus der Cloud in Stunden. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 133.33,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "48 × 10^12 Byte × 8 = 3,84 × 10^14 bit",
+        "nutzbar 0,8 × 10^9 bit/s",
+        "3,84 × 10^14 ÷ 8 × 10^8 = 480 000 s ≈ 133,33 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Byte in Bit umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "nutzbare Datenrate angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, welche Lösung Sie der Frostanker GmbH empfehlen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Bandbibliothek ist über fünf Jahre rund 12 000 € günstiger.",
+        "Bei sehr hohem Schutzbedarf (Aufgabe 3) sind 133 Stunden für die Wiederherstellung zu lang.",
+        "Empfehlung: Bandbibliothek mit ausgelagerten Bändern (gleichwertig: Band plus Cloud als zusätzliche Kopie außer Haus)."
+       ],
+       "hinweise": [
+        {
+         "text": "Kosten einbezogen",
+         "punkte": 1
+        },
+        {
+         "text": "Wiederherstellungsdauer bewertet",
+         "punkte": 1
+        },
+        {
+         "text": "schlüssige Empfehlung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Anforderungen an einen Anbieter für Sicherungen in der Cloud."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Verschlüsselung vor der Übertragung mit eigenem Schlüssel",
+        "Rechenzentren in der EU",
+        "unveränderbare Aufbewahrung",
+        "Vertrag zur Auftragsverarbeitung",
+        "Lieferung der Daten auf Platte im Notfall"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

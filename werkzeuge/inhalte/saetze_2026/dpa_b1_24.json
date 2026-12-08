@@ -1,0 +1,1121 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b1_24",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Ferienhotel Dünenlicht GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Das Ferienhotel Dünenlicht GmbH an der Ostsee hat 84 Zimmer und ist im Sommer fast ausgebucht. Das Housekeeping reinigt die Zimmer nach Papierlisten; die Rezeption erfährt per Telefon, welches Zimmer bezugsfertig ist.",
+    "Gäste beschweren sich, dass ihr Zimmer bei der Anreise um 15 Uhr oft noch nicht fertig ist. Die Hoteldirektion will den Ablauf von der Abreise bis zur Freigabe des Zimmers verbessern.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Dünenlicht GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ist-Ablauf im Housekeeping analysieren",
+    "2. Soll-Ablauf als eEPK modellieren",
+    "3. Personalbedarf und Nutzen berechnen",
+    "4. Kennzahlen deuten und Beteiligte einbinden"
+   ],
+   "themen": [
+    "Ist-Ablauf Housekeeping",
+    "eEPK mit ODER",
+    "Personalbedarf, Nutzen",
+    "Kennzahlen, Stakeholder"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "sinnbilder",
+     "notation": "epk",
+     "titel": "Sinnbildblatt eEPK (heraustrennbar)"
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Beobachtungen an einem Samstag im Juli",
+     "zeilen": [
+      "Die Etagenleitung druckt morgens die Abreiseliste aus und verteilt die Zimmer auf die Reinigungskräfte. Späte Änderungen (Verlängerung, frühe Abreise) erfährt sie nicht.",
+      "Nach der Reinigung hakt die Reinigungskraft das Zimmer auf ihrer Liste ab. Die Etagenleitung geht danach jedes Zimmer ab und notiert Mängel auf einem Zettel.",
+      "Einen defekten Föhn oder eine tropfende Dusche meldet die Etagenleitung der Haustechnik mündlich, wenn sie sie trifft.",
+      "Die Rezeption ruft bis zu 40-mal am Tag auf der Etage an, um zu fragen, welche Zimmer fertig sind.",
+      "Minibar-Verbrauch wird auf Papier notiert und abends in das Hotelprogramm eingegeben; Nachbuchungen nach der Abreise sind häufig."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Werte zum Liniendiagramm: Anreisen und Anteil der um 15 Uhr bezugsfertigen Zimmer",
+     "spalten": [
+      "Woche",
+      "Anreisen",
+      "bezugsfertig um 15 Uhr (%)"
+     ],
+     "zeilen": [
+      [
+       "27",
+       "160",
+       "78"
+      ],
+      [
+       "28",
+       "175",
+       "74"
+      ],
+      [
+       "29",
+       "150",
+       "81"
+      ],
+      [
+       "30",
+       "210",
+       "69"
+      ],
+      [
+       "31",
+       "195",
+       "72"
+      ],
+      [
+       "32",
+       "205",
+       "70"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ist-Ablauf im Housekeeping analysieren",
+     "punkte": 25,
+     "einleitung": [
+      "Sie haben einen Tag lang im Housekeeping und an der Rezeption beobachtet (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 2 vier Schwachstellen des heutigen Ablaufs."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Abreiseliste auf Papier, späte Änderungen fehlen",
+        "Mängel auf Zetteln",
+        "Meldung an die Haustechnik nur mündlich",
+        "Rezeption muss telefonisch nachfragen",
+        "Minibar wird doppelt erfasst, Nachbuchungen nach der Abreise"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Direktion plant eine Housekeeping-App auf Tablets, verbunden mit dem Hotelprogramm. Ergänzen Sie für jeden Ist-Schritt die passende Soll-Aktivität.",
+        "Ist 1: Abreiseliste ausdrucken · Ist 2: Zimmer auf Papier abhaken · Ist 3: Mängel mündlich melden · Ist 4: Rezeption ruft an · Ist 5: Minibar auf Papier"
+       ],
+       "punkte": 10,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "1: App zeigt die aktuelle Abreiseliste mit Änderungen in Echtzeit",
+        "2: Zimmerstatus in der App setzen (gereinigt)",
+        "3: Mangel in der App mit Foto erfassen, Auftrag geht direkt an die Haustechnik",
+        "4: Rezeption sieht den Zimmerstatus im Hotelprogramm",
+        "5: Minibar-Verbrauch in der App erfassen, sofort auf der Zimmerrechnung"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll 1",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 2",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 3",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 4",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 5",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Auswirkungen der heutigen Schwachstellen auf die Gäste."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Gäste warten bei der Anreise, weil die Rezeption nicht weiß, welche Zimmer fertig sind.",
+        "Mängel werden spät behoben; der nächste Gast findet den defekten Föhn vor.",
+        "Nachbuchungen der Minibar nach der Abreise verärgern Gäste."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Auswirkung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Auswirkung erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Auswirkung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Auswirkung erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Mängel mit Foto in der App erfasst werden sollten."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Foto zeigt der Haustechnik vorab, was defekt ist; sie bringt gleich das richtige Material mit, und die Meldung geht nicht verloren."
+       ],
+       "hinweise": [
+        {
+         "text": "Haustechnik weiß vorab Bescheid",
+         "punkte": 2
+        },
+        {
+         "text": "Meldung bleibt nachweisbar",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Statuswerte, die ein Zimmer in der App haben sollte."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "belegt",
+        "Abreise, zu reinigen",
+        "gereinigt, nicht abgenommen",
+        "bezugsfertig",
+        "gesperrt (Mangel)"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Soll-Ablauf als eEPK modellieren",
+     "punkte": 26,
+     "einleitung": [
+      "Der neue Ablauf: Ist ein Gast abgereist, reinigt eine Reinigungskraft das Zimmer nach dem Reinigungsplan. Danach nimmt die Etagenleitung das Zimmer ab.",
+      "Werden Mängel festgestellt, erfasst die Etagenleitung sie als Mängelmeldung. Liegt ein technischer Mangel vor, behebt die Haustechnik den Defekt; liegt ein Reinigungsmangel vor, reinigt die Reinigungskraft nach. Beides kann auch zusammen vorkommen. Die Etagenleitung bestätigt danach die Nacharbeit.",
+      "Ist das Zimmer in Ordnung oder sind die Mängel behoben, gibt die Etagenleitung das Zimmer frei; dabei wird der Zimmerstatus geschrieben."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie für den neuen Ablauf eine eEPK mit Organisationseinheiten und Informationsobjekten. Nutzen Sie das Sinnbildblatt (Anlage 1)."
+       ],
+       "punkte": 16,
+       "antwort": {
+        "form": "zeichnen",
+        "diagramm": "epk",
+        "muster": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Gast ist abgereist",
+           "x": 2,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Zimmer reinigen",
+           "x": 2,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Reinigungskraft",
+           "x": 0,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Reinigungsplan",
+           "x": 4,
+           "y": 1
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Zimmer ist gereinigt",
+           "x": 2,
+           "y": 2
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Zimmer abnehmen",
+           "x": 2,
+           "y": 3
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Etagenleitung",
+           "x": 0,
+           "y": 3
+          },
+          {
+           "id": "x1",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 4
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Zimmer ist in Ordnung",
+           "x": 1,
+           "y": 5
+          },
+          {
+           "id": "e4",
+           "typ": "ereignis",
+           "text": "Mängel sind festgestellt",
+           "x": 4,
+           "y": 5
+          },
+          {
+           "id": "f3",
+           "typ": "funktion",
+           "text": "Mängel erfassen",
+           "x": 4,
+           "y": 6
+          },
+          {
+           "id": "o3",
+           "typ": "org",
+           "text": "Etagenleitung",
+           "x": 6,
+           "y": 6
+          },
+          {
+           "id": "i3",
+           "typ": "info",
+           "text": "Mängelmeldung",
+           "x": 6,
+           "y": 7
+          },
+          {
+           "id": "v1",
+           "typ": "oder",
+           "text": "ODER",
+           "x": 4,
+           "y": 7
+          },
+          {
+           "id": "e5",
+           "typ": "ereignis",
+           "text": "Technischer Mangel liegt vor",
+           "x": 3,
+           "y": 8
+          },
+          {
+           "id": "e6",
+           "typ": "ereignis",
+           "text": "Reinigungsmangel liegt vor",
+           "x": 5,
+           "y": 8
+          },
+          {
+           "id": "f4",
+           "typ": "funktion",
+           "text": "Defekt beheben",
+           "x": 3,
+           "y": 9
+          },
+          {
+           "id": "o4",
+           "typ": "org",
+           "text": "Haustechnik",
+           "x": 2,
+           "y": 9
+          },
+          {
+           "id": "f5",
+           "typ": "funktion",
+           "text": "Zimmer nachreinigen",
+           "x": 5,
+           "y": 9
+          },
+          {
+           "id": "o5",
+           "typ": "org",
+           "text": "Reinigungskraft",
+           "x": 6,
+           "y": 9
+          },
+          {
+           "id": "e7",
+           "typ": "ereignis",
+           "text": "Defekt ist behoben",
+           "x": 3,
+           "y": 10
+          },
+          {
+           "id": "e8",
+           "typ": "ereignis",
+           "text": "Nachreinigung ist erledigt",
+           "x": 5,
+           "y": 10
+          },
+          {
+           "id": "v2",
+           "typ": "oder",
+           "text": "ODER",
+           "x": 4,
+           "y": 11
+          },
+          {
+           "id": "f6",
+           "typ": "funktion",
+           "text": "Nacharbeit bestätigen",
+           "x": 4,
+           "y": 12
+          },
+          {
+           "id": "o6",
+           "typ": "org",
+           "text": "Etagenleitung",
+           "x": 6,
+           "y": 12
+          },
+          {
+           "id": "e9",
+           "typ": "ereignis",
+           "text": "Mängel sind behoben",
+           "x": 4,
+           "y": 13
+          },
+          {
+           "id": "x2",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 14
+          },
+          {
+           "id": "f7",
+           "typ": "funktion",
+           "text": "Zimmer freigeben",
+           "x": 2,
+           "y": 15
+          },
+          {
+           "id": "o7",
+           "typ": "org",
+           "text": "Etagenleitung",
+           "x": 0,
+           "y": 15
+          },
+          {
+           "id": "i7",
+           "typ": "info",
+           "text": "Zimmerstatus",
+           "x": 4,
+           "y": 15
+          },
+          {
+           "id": "e10",
+           "typ": "ereignis",
+           "text": "Zimmer ist bezugsfertig",
+           "x": 2,
+           "y": 16
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "x1",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e3",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e4",
+           "typ": "fluss"
+          },
+          {
+           "von": "e4",
+           "nach": "f3",
+           "typ": "fluss"
+          },
+          {
+           "von": "o3",
+           "nach": "f3",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f3",
+           "nach": "i3",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f3",
+           "nach": "v1",
+           "typ": "fluss"
+          },
+          {
+           "von": "v1",
+           "nach": "e5",
+           "typ": "fluss"
+          },
+          {
+           "von": "v1",
+           "nach": "e6",
+           "typ": "fluss"
+          },
+          {
+           "von": "e5",
+           "nach": "f4",
+           "typ": "fluss"
+          },
+          {
+           "von": "o4",
+           "nach": "f4",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "e6",
+           "nach": "f5",
+           "typ": "fluss"
+          },
+          {
+           "von": "o5",
+           "nach": "f5",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f4",
+           "nach": "e7",
+           "typ": "fluss"
+          },
+          {
+           "von": "f5",
+           "nach": "e8",
+           "typ": "fluss"
+          },
+          {
+           "von": "e7",
+           "nach": "v2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e8",
+           "nach": "v2",
+           "typ": "fluss"
+          },
+          {
+           "von": "v2",
+           "nach": "f6",
+           "typ": "fluss"
+          },
+          {
+           "von": "o6",
+           "nach": "f6",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f6",
+           "nach": "e9",
+           "typ": "fluss"
+          },
+          {
+           "von": "e3",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e9",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x2",
+           "nach": "f7",
+           "typ": "fluss"
+          },
+          {
+           "von": "o7",
+           "nach": "f7",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f7",
+           "nach": "i7",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f7",
+           "nach": "e10",
+           "typ": "fluss"
+          }
+         ]
+        }
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Gast ist abgereist → Zimmer reinigen (Reinigungskraft; Reinigungsplan ein) → Zimmer ist gereinigt → Zimmer abnehmen (Etagenleitung) → XOR",
+        "Mängel sind festgestellt → Mängel erfassen (Etagenleitung; Mängelmeldung aus) → ODER → Technischer Mangel liegt vor → Defekt beheben (Haustechnik) → Defekt ist behoben / Reinigungsmangel liegt vor → Zimmer nachreinigen (Reinigungskraft) → Nachreinigung ist erledigt → ODER → Nacharbeit bestätigen (Etagenleitung) → Mängel sind behoben",
+        "Zimmer ist in Ordnung bzw. Mängel sind behoben → XOR → Zimmer freigeben (Etagenleitung; Zimmerstatus aus) → Zimmer ist bezugsfertig"
+       ],
+       "hinweise": [
+        {
+         "text": "Ablauf bis zur Abnahme mit Wechsel Ereignis/Funktion",
+         "punkte": 3
+        },
+        {
+         "text": "XOR-Verzweigung nach der Abnahme und XOR-Zusammenführung",
+         "punkte": 3
+        },
+        {
+         "text": "ODER-Verzweigung nach „Mängel erfassen“",
+         "punkte": 2
+        },
+        {
+         "text": "ODER-Zusammenführung vor der Bestätigung",
+         "punkte": 2
+        },
+        {
+         "text": "Organisationseinheiten",
+         "punkte": 3
+        },
+        {
+         "text": "Informationsobjekte mit Richtung",
+         "punkte": 2
+        },
+        {
+         "text": "Endereignis",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie, was bei einem UND-Konnektor statt des ODER-Konnektors nach „Mängel erfassen“ geschehen würde."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Mit ODER laufen nur die Zweige, deren Ereignis eintritt (einer oder beide). Mit UND müssten immer beide Zweige laufen: Auch ohne Defekt käme die Haustechnik, auch ohne Reinigungsmangel würde nachgereinigt."
+       ],
+       "hinweise": [
+        {
+         "text": "ODER: einer oder beide Zweige",
+         "punkte": 2
+        },
+        {
+         "text": "UND: immer beide, unnötige Arbeit",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, wie die eEPK den Fall abbildet, dass ein Zimmer sowohl einen Defekt als auch einen Reinigungsmangel hat."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Nach dem ODER-Verzweig treten beide Ereignisse ein, beide Zweige laufen (auch gleichzeitig). Die ODER-Zusammenführung wartet, bis beide Zweige fertig sind, erst dann wird die Nacharbeit bestätigt."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Zweige laufen",
+         "punkte": 2
+        },
+        {
+         "text": "Zusammenführung wartet auf beide",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Informationsobjekte, die die Rezeption im neuen Ablauf nutzt."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zimmerstatus",
+        "Anreiseliste",
+        "Gästeprofil/Wünsche",
+        "Mängelmeldung (gesperrte Zimmer)",
+        "Zimmerrechnung"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Personalbedarf und Nutzen berechnen",
+     "punkte": 24,
+     "einleitung": [
+      "An einem Sommertag sind 63 der 84 Zimmer belegt: 27 Abreisezimmer (Reinigung 28 Minuten) und 36 Bleibezimmer (12 Minuten). Reinigungskräfte kosten 24,50 €/h, Rezeptionskräfte 28,00 €/h. Rechnen Sie mit 30 Tagen je Monat und runden Sie Geldbeträge auf zwei Nachkommastellen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Reinigungszeit je Tag in Stunden."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 19.8,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "27 · 28 min = 756 min",
+        "36 · 12 min = 432 min",
+        "1 188 min / 60 = 19,8 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Abreisezimmer",
+         "punkte": 1
+        },
+        {
+         "text": "Bleibezimmer",
+         "punkte": 1
+        },
+        {
+         "text": "in Stunden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Personalkosten der Zimmerreinigung je Monat."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 14553.0,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 14700.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 20 Stunden je Tag, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "19,8 h · 30 · 24,50 €/h = 14 553,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Stunden je Monat",
+         "punkte": 1
+        },
+        {
+         "text": "mit Stundensatz",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Mit der App spart das Housekeeping je Abreisezimmer 3 Minuten. Die Rezeption spart ihre 40 Anrufe zu je 2 Minuten am Tag. Berechnen Sie die Ersparnis an Personalkosten je Monat."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 2112.25,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Housekeeping 27 · 3 min · 30 = 2 430 min = 40,5 h · 24,50 € = 992,25 €",
+        "Rezeption 40 · 2 min · 30 = 2 400 min = 40 h · 28,00 € = 1 120,00 €",
+        "zusammen 2 112,25 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Ersparnis Housekeeping in Stunden",
+         "punkte": 1
+        },
+        {
+         "text": "in Euro",
+         "punkte": 1
+        },
+        {
+         "text": "Ersparnis Rezeption",
+         "punkte": 1
+        },
+        {
+         "text": "Summe",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Die App kostet einmalig 9 000 €, dazu 12 Tablets zu je 350 €; laufend fallen 390 € je Monat an. Ermitteln Sie, nach wie vielen vollen Monaten sich die Anschaffung bezahlt gemacht hat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Monate",
+        "ergebnis": 8,
+        "toleranz": 0,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 9
+       },
+       "ersatzwert": {
+        "bezug": "3c",
+        "text": "Rechnen Sie mit 2 000 € Ersparnis je Monat, falls Sie c) nicht lösen konnten."
+       },
+       "loesung": [
+        "Anschaffung 9 000 + 12 · 350 = 13 200 €",
+        "netto 2 112,25 − 390 = 1 722,25 € je Monat",
+        "13 200 / 1 722,25 = 7,66 → nach 8 vollen Monaten"
+       ],
+       "hinweise": [
+        {
+         "text": "Anschaffung gesamt",
+         "punkte": 1
+        },
+        {
+         "text": "laufende Kosten abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Vorteile der App, die sich nicht in Geld ausdrücken lassen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Gäste erhalten ihr Zimmer früher und zuverlässiger.",
+        "Die Rezeption kann Gästen sofort eine verlässliche Auskunft geben.",
+        "Mängel werden schneller und vollständig behoben."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kennzahlen deuten und Beteiligte einbinden",
+     "punkte": 25,
+     "einleitung": [
+      "Die Direktion zeigt ein Liniendiagramm mit dem Anteil der um 15 Uhr bezugsfertigen Zimmer je Woche (Anlage 3). Die y-Achse reicht von 65 % bis 85 %."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 den Zusammenhang zwischen Anreisen und Anteil bezugsfertiger Zimmer."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "In Wochen mit vielen Anreisen (Woche 30: 210) ist der Anteil am niedrigsten (69 %), in der Woche mit den wenigsten (Woche 29: 150) am höchsten (81 %). Mehr Anreisen gehen mit weniger fertigen Zimmern einher."
+       ],
+       "hinweise": [
+        {
+         "text": "gegenläufiger Verlauf",
+         "punkte": 1
+        },
+        {
+         "text": "Beispielwerte",
+         "punkte": 1
+        },
+        {
+         "text": "Folgerung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele Anreisende in Woche 30 um 15 Uhr kein fertiges Zimmer hatten."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Zimmer",
+        "ergebnis": 65,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "nicht fertig: 100 % − 69 % = 31 %",
+        "210 · 0,31 = 65,1 → rund 65 Zimmer"
+       ],
+       "hinweise": [
+        {
+         "text": "Anteil nicht fertig",
+         "punkte": 1
+        },
+        {
+         "text": "auf Anreisen bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Darstellung mit einer y-Achse von 65 % bis 85 % die Schwankungen größer wirken lässt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Der Ausschnitt der Achse ist schmal; eine Änderung um wenige Prozentpunkte füllt fast die ganze Höhe. Mit einer Achse ab 0 % wären die Unterschiede deutlich flacher."
+       ],
+       "hinweise": [
+        {
+         "text": "schmaler Achsenausschnitt",
+         "punkte": 2
+        },
+        {
+         "text": "Vergleich mit Achse ab 0",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für die Einführung der App eine Stakeholder-Tabelle mit je einer Befürchtung und einer passenden Maßnahme.",
+        "Gruppen: Reinigungskräfte (teils wenig Deutsch) · Etagenleitung · Haustechnik"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Reinigungskräfte: Befürchtung Überwachung der Reinigungszeit / Bedienung schwierig; Maßnahme App mit Symbolen und mehreren Sprachen, keine Zeitauswertung je Person, Schulung am Gerät",
+        "Etagenleitung: Befürchtung Kontrollverlust, zusätzliche Eingaben; Maßnahme früh einbinden, Abnahme mit wenigen Tipps, Liste bleibt als Ausfall-Lösung",
+        "Haustechnik: Befürchtung Flut an Kleinaufträgen; Maßnahme Dringlichkeit festlegen, Aufträge bündeln"
+       ],
+       "hinweise": [
+        {
+         "text": "Befürchtung Reinigungskräfte",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Reinigungskräfte",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Etagenleitung",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Etagenleitung",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Haustechnik",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Haustechnik",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Kennzahlen, mit denen die Direktion den Erfolg der App verfolgen kann."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Anteil bezugsfertiger Zimmer um 15 Uhr",
+        "Zeit von der Abreise bis zur Freigabe",
+        "Zeit bis zur Behebung eines Mangels",
+        "Anzahl Anrufe der Rezeption auf der Etage",
+        "Anzahl Minibar-Nachbuchungen",
+        "Beschwerden bei der Anreise"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

@@ -18,7 +18,7 @@ namespace Lernplattform.Tests;
 public class FiaeSpielaufgabenTests
 {
     private static readonly string Quelle = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "spiel_fr", "ae", "spiel.json");
-    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_ae_7.fipaket");
+    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_ae_8.fipaket");
 
     /// <summary>Lerninhalte wie in einem FIAE-Spielstand: inhalte/ plus die FIAE-Eintraege aus inhalte_csharp/lernen.</summary>
     private static readonly Lazy<Lerninhalte> LernenAe = new(() =>
@@ -94,7 +94,7 @@ public class FiaeSpielaufgabenTests
             s.CopyTo(m);
             return m.ToArray();
         });
-        var gelesen = FachrichtungsPaket.Lesen(dateien, "ae", 7);
+        var gelesen = FachrichtungsPaket.Lesen(dateien, "ae", 8);
         Assert.Null(gelesen.Grund);
         // Welle A 1.38.0 (Weisung P12-526): das gelesene Paket traegt den Abschnitt fuer das Spiel (dieselben Eintraege wie die Quelle)
         var quelle = Lesen(File.ReadAllBytes(Quelle));
@@ -107,7 +107,7 @@ public class FiaeSpielaufgabenTests
         Assert.Null(FachrichtungsPaket.Lesen(ohneSpiel, "ae", 7).Inhalt!.Spiel);
         // Gegenprobe: dasselbe Paket mit verdorbener spiel.json ist ungueltig
         dateien[FachrichtungsSpiel.Datei] = Encoding.UTF8.GetBytes("{kaputt");
-        Assert.NotNull(FachrichtungsPaket.Lesen(dateien, "ae", 7).Grund);
+        Assert.NotNull(FachrichtungsPaket.Lesen(dateien, "ae", 8).Grund);
     }
 
     [Fact]

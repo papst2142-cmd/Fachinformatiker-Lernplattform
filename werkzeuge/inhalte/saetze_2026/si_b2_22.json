@@ -1,0 +1,1417 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b2_22",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Tagungshotel Burg Falkenrode GmbH",
+   "themen": [
+    "WLAN",
+    "Firewall-Regeln",
+    "IPv6",
+    "Mitschnitt"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Burg Falkenrode GmbH betreibt ein Tagungshotel mit 140 Zimmern und Sälen für bis zu 300 Teilnehmende. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der IT des Hotels.",
+    "Für die Tagungsgäste wird das WLAN erneuert, die Firewall-Regeln werden überarbeitet und das Netz bekommt IPv6. Den Aufbau zeigt Anlage 1.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. WLAN für Gäste und Personal",
+    "2. Firewall-Regeln",
+    "3. IPv6 einführen",
+    "4. Mitschnitt auswerten"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "netzplan",
+     "titel": "Netzplan des Tagungshotels (Auszug)",
+     "knoten": [
+      {
+       "id": "inet",
+       "typ": "internet",
+       "name": "Internet",
+       "x": 3,
+       "y": 0
+      },
+      {
+       "id": "fw",
+       "typ": "firewall",
+       "name": "Firewall FW-BURG",
+       "x": 3,
+       "y": 2,
+       "info": [
+        "WAN: 203.0.113.81/28",
+        "Buchungsportal öffentlich: 203.0.113.82 (NAT auf 10.20.50.10)"
+       ]
+      },
+      {
+       "id": "dmz",
+       "typ": "server",
+       "name": "Buchungsportal",
+       "x": 6,
+       "y": 2,
+       "info": [
+        "DMZ, VLAN 50",
+        "10.20.50.10"
+       ]
+      },
+      {
+       "id": "core",
+       "typ": "switch",
+       "name": "Core-Switch",
+       "x": 3,
+       "y": 4,
+       "info": [
+        "Layer-3-Switch"
+       ]
+      },
+      {
+       "id": "srv",
+       "typ": "server",
+       "name": "Server",
+       "x": 6,
+       "y": 5,
+       "info": [
+        "VLAN 20, 10.20.20.0/24",
+        "DNS: 10.20.20.5",
+        "Hotelsoftware: 10.20.20.30",
+        "RADIUS: 10.20.20.8"
+       ]
+      },
+      {
+       "id": "pc",
+       "typ": "pc",
+       "name": "PCs Verwaltung",
+       "x": 0,
+       "y": 6,
+       "info": [
+        "VLAN 10, 10.20.10.0/24"
+       ]
+      },
+      {
+       "id": "ap",
+       "typ": "wlan",
+       "name": "Zugangspunkte Säle und Zimmer",
+       "x": 3,
+       "y": 7,
+       "info": [
+        "Personal: VLAN 10",
+        "Gäste: VLAN 80, 10.20.80.0/22"
+       ]
+      }
+     ],
+     "kanten": [
+      {
+       "von": "inet",
+       "nach": "fw",
+       "text": "Glasfaser"
+      },
+      {
+       "von": "fw",
+       "nach": "dmz",
+       "text": "DMZ"
+      },
+      {
+       "von": "fw",
+       "nach": "core",
+       "text": "Trunk"
+      },
+      {
+       "von": "core",
+       "nach": "srv",
+       "text": "VLAN 20"
+      },
+      {
+       "von": "core",
+       "nach": "pc",
+       "text": "VLAN 10"
+      },
+      {
+       "von": "core",
+       "nach": "ap",
+       "text": "Trunk, PoE+"
+      }
+     ],
+     "zeilen": [
+      "Die Firewall ist Gateway für alle VLANs (Zonen LAN = VLAN 10, Server = VLAN 20, DMZ = VLAN 50, Gäste = VLAN 80)."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "englisch",
+     "titel": "Data sheet access point AX-Dual 600 (excerpt)",
+     "zeilen": [
+      "Wi-Fi 6 (802.11ax) dual-band access point, 2.4 GHz and 5 GHz.",
+      "Up to 512 associated clients; for good performance we recommend no more than 40 active clients per access point.",
+      "Power: PoE+ (IEEE 802.3at), maximum power consumption 21 W.",
+      "Security: WPA3-Personal, WPA3-Enterprise (802.1X), client isolation for guest networks.",
+      "Mounting: ceiling or wall, indoor use only."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Regeln der Firewall FW-BURG (Prüfung von oben nach unten, die erste passende Regel gilt)",
+     "spalten": [
+      "Nr.",
+      "Quelle",
+      "Ziel",
+      "Dienst",
+      "Aktion"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Gäste (10.20.80.0/22)",
+       "WAN",
+       "TCP 80, 443",
+       "erlauben"
+      ],
+      [
+       "2",
+       "Gäste (10.20.80.0/22)",
+       "10.20.20.5",
+       "UDP 53",
+       "erlauben"
+      ],
+      [
+       "3",
+       "LAN (10.20.10.0/24)",
+       "Server (10.20.20.0/24)",
+       "alle",
+       "erlauben"
+      ],
+      [
+       "4",
+       "WAN",
+       "10.20.50.10",
+       "TCP 443",
+       "erlauben"
+      ],
+      [
+       "5",
+       "alle",
+       "alle",
+       "alle",
+       "verwerfen"
+      ]
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "ausgabe",
+     "titel": "Mitschnitt im Gäste-WLAN (Auszug)",
+     "zeilen": [
+      "Nr.  Zeit   Quelle             Ziel               Protokoll  Info",
+      "1    0,000  10.20.81.7         10.20.20.5         DNS        Standard query A buchung.burg-falkenrode.example",
+      "2    0,004  10.20.20.5         10.20.81.7         DNS        Standard query response A 203.0.113.82",
+      "3    0,010  10.20.81.7:51544   203.0.113.82:443   TCP        [SYN] Seq=0",
+      "4    0,031  203.0.113.82:443   10.20.81.7:51544   TCP        [SYN, ACK] Seq=0 Ack=1",
+      "5    0,032  10.20.81.7:51544   203.0.113.82:443   TCP        [ACK] Seq=1 Ack=1",
+      "6    0,035  10.20.81.7:51544   203.0.113.82:443   TLS        Client Hello (SNI=buchung.burg-falkenrode.example)"
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "WLAN für Gäste und Personal",
+     "punkte": 25,
+     "einleitung": [
+      "Das Personal meldet sich am WLAN mit WPA3-Enterprise (IEEE 802.1X) an, die Gäste nutzen ein eigenes Gäste-WLAN. Die neuen Zugangspunkte beschreibt Anlage 2."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie den Geräten ihre Rolle bei der Anmeldung nach IEEE 802.1X zu."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Gerät",
+         "Rolle"
+        ],
+        "zeilen": [
+         [
+          "Notebook einer Mitarbeiterin",
+          {
+           "loesung": [
+            "Supplicant",
+            "Antragsteller",
+            "Client"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zugangspunkt",
+          {
+           "loesung": [
+            "Authenticator",
+            "Authentifikator"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "RADIUS-Server 10.20.20.8",
+          {
+           "loesung": [
+            "Authentication Server",
+            "Authentifizierungsserver",
+            "Authentifizierungs-Server"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Notebook: Supplicant",
+        "Zugangspunkt: Authenticator",
+        "RADIUS-Server: Authentication Server"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie den Ablauf der Anmeldung nach IEEE 802.1X."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Notebook verbindet sich, der Zugangspunkt lässt zunächst nur Anmeldedaten (EAP) durch.",
+        "Der Zugangspunkt reicht die Anmeldedaten an den RADIUS-Server weiter, der sie gegen die Konten prüft.",
+        "Erst nach Zusage öffnet der Zugangspunkt den Zugang, oft mit Zuweisung des VLANs."
+       ],
+       "hinweise": [
+        {
+         "text": "Zugang zunächst gesperrt, nur EAP",
+         "punkte": 1
+        },
+        {
+         "text": "Prüfung durch den RADIUS-Server",
+         "punkte": 1
+        },
+        {
+         "text": "Freigabe nach Zusage",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum das Personal WPA3-Enterprise nutzt, die Gäste aber ein WLAN mit WPA3-Personal und Anmeldeseite."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Personal: jede Person meldet sich mit eigenem Konto an, beim Ausscheiden wird nur das Konto gesperrt, kein gemeinsames Kennwort.",
+        "Gäste: kein Konto im Verzeichnis nötig, ein Kennwort je Tagung und die Anmeldeseite (Nutzungsbedingungen) reichen."
+       ],
+       "hinweise": [
+        {
+         "text": "Personal mit eigenem Konto begründet",
+         "punkte": 2
+        },
+        {
+         "text": "Gäste-Lösung begründet",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Bei einer Tagung kommen 300 Teilnehmende mit je 2 Geräten, davon sind 60 % gleichzeitig aktiv. Berechnen Sie mit der Empfehlung aus Anlage 2, wie viele Zugangspunkte im Saal mindestens nötig sind."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Zugangspunkte",
+        "ergebnis": 9,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "300 × 2 = 600 Geräte",
+        "600 × 0,6 = 360 aktive Geräte",
+        "360 ÷ 40 = 9 Zugangspunkte"
+       ],
+       "hinweise": [
+        {
+         "text": "aktive Geräte berechnet und durch 40 geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Vorteile des 5-GHz-Bands gegenüber dem 2,4-GHz-Band."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "mehr Kanäle, die sich nicht überlappen",
+        "höhere Datenrate",
+        "weniger Störungen durch andere Geräte",
+        "geringere Reichweite trennt die Säle besser"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 2 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der Zugangspunkt kann über das Netzwerkkabel mit Strom versorgt werden.",
+         "Der Zugangspunkt darf im Innenhof der Burg montiert werden.",
+         "Geräte im Gäste-WLAN können voneinander getrennt werden.",
+         "Der Zugangspunkt funkt nur im 5-GHz-Band."
+        ],
+        "richtig": [
+         0,
+         2
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: Strom über PoE+; Trennung der Gäste-Geräte (client isolation)."
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, was die Trennung der Geräte im Gäste-WLAN (Client Isolation) bewirkt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Geräte im Gäste-WLAN können sich untereinander nicht erreichen.",
+        "Sie erreichen nur das Gateway und darüber das Internet.",
+        "Ein Gast kann so andere Gäste nicht angreifen oder ausspähen."
+       ],
+       "hinweise": [
+        {
+         "text": "keine Verbindung untereinander",
+         "punkte": 1
+        },
+        {
+         "text": "nur Gateway erreichbar",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz der Gäste",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum das Gäste-WLAN ein eigenes VLAN und eine eigene Zone in der Firewall hat."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Geräte der Gäste sind unbekannt und nicht vertrauenswürdig.",
+        "Ohne Trennung könnten sie die Hotelsoftware und die PCs der Verwaltung erreichen.",
+        "Mit eigener Zone regelt die Firewall genau, was Gäste dürfen (nur Internet und DNS)."
+       ],
+       "hinweise": [
+        {
+         "text": "Gäste-Geräte als Risiko",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz der internen Systeme",
+         "punkte": 1
+        },
+        {
+         "text": "Regelung über die Firewall",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Firewall-Regeln",
+     "punkte": 26,
+     "einleitung": [
+      "Die Firewall FW-BURG prüft alle Verbindungen zwischen den Zonen nach den Regeln in Anlage 3. Sie arbeitet zustandsorientiert (stateful)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ermitteln Sie für die Pakete, welche Regel aus Anlage 3 greift und was mit dem Paket geschieht. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Paket",
+         "Regel",
+         "Aktion"
+        ],
+        "zeilen": [
+         [
+          "Gast 10.20.81.7 an 10.20.20.5, UDP 53",
+          "2",
+          "erlauben"
+         ],
+         [
+          "Gast 10.20.81.7 an 10.20.20.30, TCP 443",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "verwerfen"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Internet 198.51.100.7 an 10.20.50.10, TCP 443",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "erlauben"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Internet 198.51.100.7 an 10.20.50.10, TCP 22",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "verwerfen"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Gast an Hotelsoftware: keine Regel 1 bis 4 passt (Ziel ist nicht WAN), Regel 5 verwerfen",
+        "Internet an Portal TCP 443: Regel 4 erlauben",
+        "Internet an Portal TCP 22: Regel 5 verwerfen"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die beiden Grundsätze, nach denen die Firewall die Regeln in Anlage 3 abarbeitet."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Die Regeln werden von oben nach unten geprüft, die erste passende Regel entscheidet, die folgenden werden nicht mehr betrachtet.",
+        "Die letzte Regel verwirft alles, was nicht ausdrücklich erlaubt ist (alles verboten, was nicht erlaubt ist)."
+       ],
+       "hinweise": [
+        {
+         "text": "erste passende Regel gilt",
+         "punkte": 2
+        },
+        {
+         "text": "Rest wird verworfen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Die Verwaltung soll das Buchungsportal per SSH warten können. Ermitteln Sie die Angaben der neuen Regel. Sie steht vor Regel 5."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Quelle",
+          "art": "text",
+          "loesung": [
+           "10.20.10.0/24",
+           "LAN",
+           "LAN (10.20.10.0/24)"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Ziel",
+          "art": "ip",
+          "loesung": [
+           "10.20.50.10"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Zielport (TCP)",
+          "art": "zahl",
+          "loesung": [
+           "22"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "anlagen": [
+        "1",
+        "3"
+       ],
+       "loesung": [
+        "Quelle LAN 10.20.10.0/24, Ziel 10.20.50.10, TCP 22, erlauben"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum für die Antworten des Buchungsportals an Gäste aus dem Internet keine eigene Regel nötig ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Firewall arbeitet zustandsorientiert und merkt sich jede erlaubte Verbindung.",
+        "Antwortpakete gehören zu dieser Verbindung (gleiche Adressen und Ports).",
+        "Sie werden deshalb ohne eigene Regel durchgelassen."
+       ],
+       "hinweise": [
+        {
+         "text": "Verbindung wird gemerkt",
+         "punkte": 1
+        },
+        {
+         "text": "Antwort gehört zur Verbindung",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Regeln",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Gründe, warum das Buchungsportal in einer DMZ steht."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "aus dem Internet erreichbar, ohne das LAN zu öffnen",
+        "wird es übernommen, ist das interne Netz weiter geschützt",
+        "Zugriffe in beide Richtungen sind getrennt regelbar"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, was die Firewall mit der Absenderadresse eines Gästepakets ins Internet macht (NAT)."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Die private Absenderadresse 10.20.81.7 wird durch die öffentliche Adresse der Firewall 203.0.113.81 ersetzt.",
+        "Die Firewall merkt sich die Zuordnung (mit Port).",
+        "Antworten werden zurückübersetzt und an das Gästegerät geschickt."
+       ],
+       "hinweise": [
+        {
+         "text": "Ersetzen durch öffentliche Adresse",
+         "punkte": 1
+        },
+        {
+         "text": "Tabelle der Zuordnungen",
+         "punkte": 1
+        },
+        {
+         "text": "Rückübersetzung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Angaben, die die Firewall zu jedem verworfenen Paket protokolliert."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zeit",
+        "Quelladresse und Quellport",
+        "Zieladresse und Zielport",
+        "Protokoll",
+        "Nummer der Regel"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Gäste weder die Hotelsoftware noch die PCs der Verwaltung erreichen dürfen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "In der Hotelsoftware stehen personenbezogene Daten der Gäste und Zahlungsdaten.",
+        "Gäste-Geräte können Schadsoftware enthalten.",
+        "Gäste brauchen für ihre Arbeit nur Internet und DNS."
+       ],
+       "hinweise": [
+        {
+         "text": "schützenswerte Daten genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Gefahr durch Gäste-Geräte",
+         "punkte": 1
+        },
+        {
+         "text": "Bedarf der Gäste",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "IPv6 einführen",
+     "punkte": 25,
+     "einleitung": [
+      "Der Anbieter weist dem Hotel das Präfix 2001:db8:4a2c::/48 zu. Jedes VLAN soll ein /64-Netz bekommen. Als Subnetz-ID wird die VLAN-Nummer verwendet."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele /64-Netze das Präfix enthält."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "/64-Netze",
+          "art": "zahl",
+          "loesung": [
+           "65536"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "64 − 48 = 16 Bit für Subnetze: 2^16 = 65 536 Netze"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die IPv6-Netze der VLANs. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "VLAN",
+         "IPv6-Netz"
+        ],
+        "zeilen": [
+         [
+          "10 LAN",
+          "2001:db8:4a2c:10::/64"
+         ],
+         [
+          "20 Server",
+          {
+           "loesung": [
+            "2001:db8:4a2c:20::/64"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "50 DMZ",
+          {
+           "loesung": [
+            "2001:db8:4a2c:50::/64"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "80 Gäste",
+          {
+           "loesung": [
+            "2001:db8:4a2c:80::/64"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "99 Verwaltung der Netzgeräte",
+          {
+           "loesung": [
+            "2001:db8:4a2c:99::/64"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "2001:db8:4a2c:20::/64, 2001:db8:4a2c:50::/64, 2001:db8:4a2c:80::/64, 2001:db8:4a2c:99::/64"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die kürzeste Schreibweise der Adresse 2001:0db8:4a2c:0050:0000:0000:0000:000a."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "kurz",
+          "art": "text",
+          "loesung": [
+           "2001:db8:4a2c:50::a"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "führende Nullen weglassen, längste Nullfolge durch :: ersetzen: 2001:db8:4a2c:50::a"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die vollständige Schreibweise der Adresse fe80::1."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "vollständig",
+          "art": "text",
+          "loesung": [
+           "fe80:0000:0000:0000:0000:0000:0000:0001"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "fe80:0000:0000:0000:0000:0000:0000:0001"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen SLAAC und DHCPv6 bei der Vergabe von Adressen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "SLAAC: das Gerät bildet seine Adresse selbst aus dem Präfix, das der Router ankündigt (Router Advertisement), und einer eigenen Schnittstellen-ID.",
+        "DHCPv6 (stateful): ein Server vergibt die Adressen und weiß, wer welche Adresse hat; er kann weitere Angaben wie DNS verteilen."
+       ],
+       "hinweise": [
+        {
+         "text": "SLAAC richtig erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "DHCPv6 richtig erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie den Adressen ihre Art zu (Link-Local, Global Unicast, Multicast, Unique Local)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Adresse",
+         "Art"
+        ],
+        "zeilen": [
+         [
+          "fe80::1a2b:3cff:fe4d:5e6f",
+          {
+           "loesung": [
+            "Link-Local",
+            "Link Local",
+            "verbindungslokal"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "2001:db8:4a2c:10::25",
+          {
+           "loesung": [
+            "Global Unicast",
+            "global",
+            "Global-Unicast"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "ff02::1",
+          {
+           "loesung": [
+            "Multicast"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "fd12:3456:789a::1",
+          {
+           "loesung": [
+            "Unique Local",
+            "ULA",
+            "Unique-Local"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "fe80::/10 Link-Local",
+        "2000::/3 Global Unicast",
+        "ff00::/8 Multicast",
+        "fc00::/7 (fd…) Unique Local"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "beschreiben",
+       "text": [
+        "Das Hotel betreibt IPv4 und IPv6 parallel (Dual-Stack). Beschreiben Sie, was das für die Geräte bedeutet."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Jedes Gerät hat eine IPv4- und eine IPv6-Adresse.",
+        "Es nutzt IPv6, wenn das Ziel es anbietet, sonst IPv4.",
+        "Firewall-Regeln und DNS-Einträge (A und AAAA) müssen für beide gepflegt werden."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Adressen je Gerät",
+         "punkte": 1
+        },
+        {
+         "text": "Wahl je Ziel",
+         "punkte": 1
+        },
+        {
+         "text": "doppelte Pflege genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wozu die Privacy Extensions bei IPv6 dienen."
+       ],
+       "punkte": 2,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "loesung": [
+        "Das Gerät bildet zusätzlich wechselnde, zufällige Adressen.",
+        "So kann man es im Internet nicht dauerhaft an einer festen Schnittstellen-ID (aus der MAC-Adresse) wiedererkennen."
+       ],
+       "hinweise": [
+        {
+         "text": "wechselnde zufällige Adressen",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz vor Wiedererkennen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Länge einer IPv6-Adresse in Bit."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Bit",
+          "art": "zahl",
+          "loesung": [
+           "128"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "128 Bit (8 Blöcke zu 16 Bit)"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Mitschnitt auswerten",
+     "punkte": 24,
+     "einleitung": [
+      "Ein Gast meldet, das Buchungsportal lade langsam. Sie schneiden im Gäste-WLAN mit (Anlage 4)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 4 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Pakete 3 bis 5 bilden den Drei-Wege-Handshake.",
+         "Paket 2 enthält die Adresse, unter der das Buchungsportal erreichbar ist.",
+         "Das Gerät des Gasts verwendet als Quellport 443.",
+         "Die Namensauflösung läuft über TCP."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Zutreffend: Pakete 3 bis 5 Handshake; Paket 2 liefert 203.0.113.82."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Tabelle zum Verbindungsaufbau. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Paket",
+         "gesetzte Flags",
+         "Absender"
+        ],
+        "zeilen": [
+         [
+          "3",
+          "SYN",
+          "Gast"
+         ],
+         [
+          "4",
+          {
+           "loesung": [
+            "SYN, ACK",
+            "SYN ACK",
+            "SYN+ACK",
+            "SYN/ACK"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Server",
+            "Buchungsportal"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "5",
+          {
+           "loesung": [
+            "ACK"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Gast",
+            "Client"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Paket 4: SYN, ACK vom Server",
+        "Paket 5: ACK vom Gast"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Zweck des Drei-Wege-Handshakes."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Beide Seiten bestätigen, dass sie erreichbar und bereit sind.",
+        "Sie tauschen ihre Startnummern (Sequenznummern) aus.",
+        "Erst danach werden Daten zuverlässig und in der richtigen Reihenfolge übertragen."
+       ],
+       "hinweise": [
+        {
+         "text": "Bereitschaft beider Seiten",
+         "punkte": 1
+        },
+        {
+         "text": "Sequenznummern ausgetauscht",
+         "punkte": 1
+        },
+        {
+         "text": "Grundlage für zuverlässige Übertragung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie Quellport und Zielport von Paket 3."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Quellport",
+          "art": "zahl",
+          "loesung": [
+           "51544"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Zielport",
+          "art": "zahl",
+          "loesung": [
+           "443"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Quellport 51544, Zielport 443"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum das Gerät des Gasts den Quellport 51544 verwendet."
+       ],
+       "punkte": 2,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Der Client wählt einen freien, dynamischen Port (ab 49152).",
+        "So kann er mehrere Verbindungen gleichzeitig unterscheiden."
+       ],
+       "hinweise": [
+        {
+         "text": "dynamischer Port des Clients",
+         "punkte": 1
+        },
+        {
+         "text": "Unterscheidung der Verbindungen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Die Verbindung ist mit TLS verschlüsselt. Beschreiben Sie, was ein Mitlesender im Gäste-WLAN trotzdem sieht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "den Namen des Servers aus dem Client Hello (SNI, Paket 6)",
+        "die IP-Adressen und Ports",
+        "Zeitpunkt und Menge der Daten"
+       ],
+       "hinweise": [
+        {
+         "text": "Servername (SNI)",
+         "punkte": 1
+        },
+        {
+         "text": "Adressen und Ports",
+         "punkte": 1
+        },
+        {
+         "text": "Zeit oder Datenmenge",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Zeit vom SYN bis zum SYN, ACK in Millisekunden."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "ms",
+        "ergebnis": 21,
+        "toleranz": 0,
+        "punkte_ergebnis": 1
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "0,031 s − 0,010 s = 0,021 s = 21 ms"
+       ],
+       "hinweise": [
+        {
+         "text": "Zeiten der Pakete 3 und 4 abgezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Werkzeuge oder Verfahren, mit denen Sie im Netz mitschneiden."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Wireshark",
+        "tcpdump",
+        "Spiegelport (Port Mirroring) am Switch",
+        "Mitschnitt auf der Firewall"
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Mitschnitte im Gäste-WLAN nur eingeschränkt erlaubt sind."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Mitgeschnitten werden Daten der Gäste, die das Fernmeldegeheimnis und die DSGVO schützen.",
+        "Erlaubt ist nur, was zur Störungsbehebung nötig ist, mit Zweck und kurzer Speicherung.",
+        "Ohne Regelung und Information drohen Bußgelder und Vertrauensverlust."
+       ],
+       "hinweise": [
+        {
+         "text": "geschützte Daten der Gäste",
+         "punkte": 1
+        },
+        {
+         "text": "Zweckbindung",
+         "punkte": 1
+        },
+        {
+         "text": "Folge eines Verstoßes",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

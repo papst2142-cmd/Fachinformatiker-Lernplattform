@@ -24,7 +24,7 @@ namespace Lernplattform.Views;
 /// (<see cref="EchtBilder"/>), Zeichenaufgaben Stufe 1 (auf Papier, Vorgabe sichtbar, Musterbild mit Haekchen) und am
 /// breiten PC zwei Spalten im Lauf (links die Aufgabe, rechts ihre Anlagen; Umschalter nur, wenn es schmal ist).
 /// </summary>
-public sealed class EchtFormatTeil
+public sealed partial class EchtFormatTeil
 {
     private const string Ausgang = "ausgang";
     private const string Zeit = "zeit";
@@ -46,6 +46,8 @@ public sealed class EchtFormatTeil
     private readonly Dictionary<string, EchtBaukastenTeil> _baukaesten = new(StringComparer.Ordinal);
     // A 1.12.0 (Weisung P12-390): Struktogramm-Baukaesten im Lauf (gleiche Antwort <aufgabe>.<nr>/bau)
     private readonly Dictionary<string, EchtStruktogrammTeil> _struktogramme = new(StringComparer.Ordinal);
+    // Pruefung 2026 (Format 7): Eingaben der neuen Antwortformen (SQL, Netzplan, relational, Achsen, Sequenz, Skizze)
+    private readonly Dictionary<string, IEchtEingabe2026> _neu2026 = new(StringComparer.Ordinal);
     private readonly HashSet<string> _bauOffen = new(StringComparer.Ordinal);
     // A 1.20.0 (W2, Weisung P12-446): Schreibtischtests im Lauf, ihre Code-Anlagen (Markierung) und der CSV-Umschalter je Anlage
     private readonly Dictionary<string, EchtSchreibtischTeil> _schreibtische = new(StringComparer.Ordinal);
@@ -60,6 +62,9 @@ public sealed class EchtFormatTeil
     private readonly Dictionary<string, string?> _bauGewaehlt = new(StringComparer.Ordinal);
     private JsonObject? _bauZustand;
     private EchtBestand? _probeBestand;
+    /// <summary>Pruefung 2026, K3: Stand „Ganze AP2 am Stück“ (Einstellungen, wie der Lauf).</summary>
+    private readonly EchtAmStueckAblage _amStueck = new(() => Zustand.Einstellungen.Laden(), Zustand.Aendere);
+
     private string _reiter = Ausgang;
     private bool _anlagen;
     private bool _abgeben;
@@ -96,7 +101,7 @@ public sealed class EchtFormatTeil
     }
 
     /// <summary>Gespeicherte Pruefung im echten Format (auch in der Bewertung)?</summary>
-    public bool Laeuft => _a.Laeuft;
+    public bool Laeuft => _a.Laeuft || WisoLaeuft;
 
     /// <summary>Wird gerade eine Pruefung im echten Format gezeigt (Lauf, Bewertung, Ergebnis)?</summary>
     public bool Aktiv { get; private set; }
@@ -114,18 +119,37 @@ public sealed class EchtFormatTeil
         _felder.Clear();
         _baukaesten.Clear();
         _struktogramme.Clear();
+        _neu2026.Clear();
         _schreibtische.Clear();
         _codeBlaetter.Clear();
         AnlageGross.Schliessen();
         _uhr = _fortschritt = _summe = null;
         _inhalt = null;
         _reiterPillen = _umschalter = null;
+        WisoGeleert();
     }
 
     /// <summary>Gespeicherte Pruefung fortsetzen; false = keine (die Auswahl zeigt KlausurTeil).</summary>
     public bool Zeigen()
     {
         _probeBestand = null;
+        if (WisoLaeuft)
+        {
+            return WisoZeigen();
+        }
+        if (_amStueck.Laden() is { } stand)
+        {
+            // K3: nach einem Absturz zwischen „Teil gespeichert“ und „Lauf geloescht“ den schon abgegebenen Lauf nicht noch einmal zeigen
+            if (Zustand.Einstellungen.Laden()[EchtAblage.Schluessel] is JsonObject offen && EchtAmStueck.SchonAbgegeben(stand, offen))
+            {
+                new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere).Loeschen();
+            }
+            if (!_a.Laeuft)
+            {
+                _ = AmStueckWeiterAsync(stand);
+                return true;
+            }
+        }
         if (!_a.Laeuft)
         {
             return false;
@@ -139,6 +163,7 @@ public sealed class EchtFormatTeil
         AnlageGross.Schliessen();
         Festhalten();
         _takt.Stop();
+        _wisoTakt.Stop();
     }
 
     private async Task SchrittAsync(EchtSchritt schritt)
@@ -171,6 +196,13 @@ public sealed class EchtFormatTeil
                 {
                     AbgleichDienst.NachDemLernen();
                 }
+                if (!_a.Probe && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
+                {
+                    // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig); K4: Ergebnis merken
+                    AmStueckBereichMerken(stand, _a.ErgebnisArt!, _a.Ergebnis!);
+                    await AmStueckWeiterAsync(stand);
+                    return;
+                }
                 ErgebnisZeigen(_a.ErgebnisArt!, _a.Ergebnis!);
                 break;
         }
@@ -185,7 +217,8 @@ public sealed class EchtFormatTeil
     /// <summary>Aufgabe und Anlagen nebeneinander: breiter Koerper und Schrift unter der Stufe "untereinander".</summary>
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= ZweiSpaltenAb * Schrift.Faktor;
 
-    private string BereichName => Bereich.Name + EchtTexte.NameZusatz;
+    /// <summary>Weisung L-06 (Entwurf L-02): unter „Prüfen“ gibt es nur noch das echte Format, darum ohne Zusatz „(echtes Format)“.</summary>
+    private string BereichName => Bereich.Name;
 
     // -- Auswahl (Karte in der Pruefungsauswahl) -------------------------------------------------
 
@@ -264,9 +297,108 @@ public sealed class EchtFormatTeil
     /// </summary>
     internal Task SatzStartenAsync(Fachrichtung fachrichtung, string rolle, EchtSatz? satz)
     {
+        if (rolle == EchtAmStueck.Wiso)
+        {
+            return WisoEinzelnAsync();      // Pruefung 2026: WiSo im Format 2026 (ein Bestand fuer alle Fachrichtungen)
+        }
         var saetze = (_probeBestand ?? Zustand.EchtBestand).Fuer(rolle, fachrichtung.Id);
         return saetze.Count == 0 ? Task.CompletedTask : StartenAsync(saetze, EchtArten.Art(fachrichtung, rolle), fachrichtung.Bereich(rolle), satz);
     }
+
+    /// <summary>
+    /// K3 „Ganze AP2 am Stück“: Saetze fuer Bereich 1 und 2 waehlen (Firma-Regel), eine Rueckfrage fuer alle drei Teile, dann
+    /// Bereich 1 starten. Laeuft schon etwas, wird es gezeigt.
+    /// </summary>
+    internal async Task AmStueckStartenAsync(Fachrichtung fachrichtung)
+    {
+        if (_andereLaeuft())
+        {
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
+            return;
+        }
+        if (Laeuft || _amStueck.Laden() is not null)
+        {
+            Zeigen();
+            return;
+        }
+        if (EchtAmStueck.Saetze(fachrichtung, _probeBestand ?? Zustand.EchtBestand, Gesamtstand.Verlauf(Zustand.Lernstand)) is not { } paar)
+        {
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AmStueckOhneSatz, Dialog.Ok);
+            return;
+        }
+        var b1 = fachrichtung.Bereich(EchtSaetze.B1);
+        var b2 = fachrichtung.Bereich(EchtSaetze.B2);
+        var frage = Beschriftungen.Einsetzen(EchtTexte.AmStueckFrage, b1.Name, paar.B1.Minuten, paar.B1.Firma, b2.Name, paar.B2.Minuten,
+            paar.B2.Firma, fachrichtung.Bereich(EchtAmStueck.Wiso).Minuten);
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
+        {
+            return;
+        }
+        _amStueckFertig = null;
+        var stand = EchtAmStueck.Neu(fachrichtung, paar.B1, paar.B2, DateTimeOffset.Now);
+        if (!_amStueck.Speichern(stand))
+        {
+            await Dialog.Zeigen(Optionen.SpeichernFehlgeschlagenTitel, Optionen.SpeichernFehlgeschlagen, Dialog.Ok);
+            return;
+        }
+        await AmStueckWeiterAsync(stand);
+    }
+
+    /// <summary>
+    /// K3: naechster Schritt „am Stück“: offenen Teil starten (Bereich 1, 2, WiSo), danach Bereich 1 und 2 bewerten, zum Schluss
+    /// der Stand weg und zurueck (Ergebnis-Karte „am Stück“ nach Nicos Bild-OK, Meldung L-05).
+    /// </summary>
+    private async Task AmStueckWeiterAsync(JsonObject stand)
+    {
+        var fachrichtung = Fachrichtung.Nach(Json.Text(stand["fachrichtung"]) ?? Zustand.Sicht);
+        var rolle = EchtAmStueck.Rolle(stand);
+        if (rolle is EchtSaetze.B1 or EchtSaetze.B2)
+        {
+            var bestand = _probeBestand ?? Zustand.EchtBestand;
+            if (bestand.Satz(EchtAmStueck.SatzKennung(stand, rolle)) is not { } satz)
+            {
+                _amStueck.Loeschen();
+                await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.SatzEntfernt, Dialog.Ok);
+                _zurAuswahl();
+                return;
+            }
+            await SchrittAsync(_a.Starten(satz, EchtArten.Art(fachrichtung, rolle)));
+            return;
+        }
+        if (rolle == EchtAmStueck.Wiso)
+        {
+            if (await WisoAmStueckAsync())
+            {
+                return;
+            }
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AmStueckWisoFehlt, Dialog.Ok);
+            EchtAmStueck.Weiter(stand, new JsonObject { ["art"] = EchtAmStueck.Wiso, ["entfallen"] = true });
+            _amStueck.Speichern(stand);
+        }
+        if (EchtAmStueck.NaechsteBewertung(stand) is { } teil && _amStueck.Speichern(stand)
+            && new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere).Speichern(teil))
+        {
+            var name = EchtArten.Bereich(Json.Text(teil["art"]))?.Name ?? "";
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, Beschriftungen.Einsetzen(EchtTexte.AmStueckBewerten, name), Dialog.Ok);
+            await SchrittAsync(_a.Zeigen());
+            return;
+        }
+        AmStueckAbschliessen(stand);       // K4: Ergebnis-Karte oben in der Uebersicht
+        _zurAuswahl();
+    }
+
+    /// <summary>K3: ein Teil „am Stück“ ist abgegeben (Bereich 1, 2 oder WiSo ueber <see cref="WisoAmStueckAsync"/>): merken, weiter.</summary>
+    internal async Task AmStueckTeilAbgegebenAsync(JsonObject abgegeben)
+    {
+        if (_amStueck.Laden() is { } stand && EchtAmStueck.Weiter(stand, abgegeben) && _amStueck.Speichern(stand))
+        {
+            await AmStueckWeiterAsync(stand);
+        }
+    }
+
+    /// <summary>K3: gehoert der laufende Teil zum Stand „am Stück“ (gleiche Art wie der offene Teil)?</summary>
+    private JsonObject? AmStueckFuerLauf() => _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is EchtSaetze.B1 or EchtSaetze.B2
+        && _a.Art == EchtArten.Art(Fachrichtung.Nach(Json.Text(stand["fachrichtung"]) ?? Zustand.Sicht), EchtAmStueck.Rolle(stand)!) ? stand : null;
 
     private async Task StartenAsync(IReadOnlyList<EchtSatz> saetze, string art, Pruefungsbereich bereich, EchtSatz? gewaehlt = null)
     {
@@ -275,17 +407,18 @@ public sealed class EchtFormatTeil
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
             return;
         }
-        if (_a.Laeuft)
+        if (Laeuft)
         {
             Zeigen();
             return;
         }
         var satz = gewaehlt ?? EchtAblauf.NaechsterSatz(saetze, art, Gesamtstand.Verlauf(Zustand.Lernstand))!;
         var frage = Beschriftungen.Einsetzen(EchtTexte.StartFrage, bereich.Name, satz.Firma, satz.Minuten);
-        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft())
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
         {
             return;
         }
+        _amStueckFertig = null;
         await SchrittAsync(_a.Starten(satz, art));
     }
 
@@ -315,6 +448,16 @@ public sealed class EchtFormatTeil
                 _fortschritt,
             },
         };
+        if (AmStueckFuerLauf() is { } amStueck)
+        {
+            var fr = Fachrichtung.Nach(Json.Text(amStueck["fachrichtung"]) ?? Zustand.Sicht);
+            var wiso = fr.Bereich(EchtAmStueck.Wiso).Minuten;
+            var banner = EchtAmStueck.Teil(amStueck) == 0
+                ? Beschriftungen.Einsetzen(EchtTexte.AmStueckBanner1, fr.Bereich(EchtSaetze.B2).Minuten, wiso)
+                : Beschriftungen.Einsetzen(EchtTexte.AmStueckBanner2, wiso);
+            kopf.Children.Insert(0, new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 0, 6),
+                Child = new LernText(banner, "Klein", FontWeight.Bold, "Pinsel.text") }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt"));
+        }
         _koerper.Children.Add(Schrift.KopfKarte(BereichName, satz.Firma, kopf));
         _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: true), _reiter, w =>
         {
@@ -368,6 +511,7 @@ public sealed class EchtFormatTeil
         _felder.Clear();
         _baukaesten.Clear();
         _struktogramme.Clear();
+        _neu2026.Clear();
         _schreibtische.Clear();
         _codeBlaetter.Clear();
         _zweiSpalten = ZweiSpalten;
@@ -557,6 +701,24 @@ public sealed class EchtFormatTeil
     private static Border AnlageKarte(EchtAnlage anlage, bool alsText, Action<EchtAnlage>? gross = null, Dictionary<string, bool>? alsTabelle = null)
     {
         var inhalt = new StackPanel { Spacing = 6 };
+        if (anlage.Datenbank is { } db)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, EchtBilder2026.Datenbank(db));
+        }
+        if (anlage.Notation == EchtZeichnung.Epk)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, EchtBilder2026.SinnbilderEpk(alsText));
+        }
+        if (anlage.Sequenz is { } seqAnlage)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null,
+                EchtBilder2026.Sequenz(seqAnlage, anlage.Titel, alsText));
+        }
+        if (anlage.Diagramm is { } diaAnlage)
+        {
+            return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null,
+                EchtBilder.Diagramm(diaAnlage, anlage.Titel, alsText));
+        }
         if (EchtBilder.Anlage(anlage, alsText) is { } bild)
         {
             return Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.Anlage, anlage.Nr, anlage.Titel), null, bild);
@@ -698,6 +860,16 @@ public sealed class EchtFormatTeil
                         FortschrittZeigen();
                     }, radio: false));
                 }
+                break;
+            case EchtSaetze.FormSql:
+            case EchtSaetze.FormNetzplan:
+            case EchtSaetze.FormRelational:
+            case EchtSaetze.FormAchsen:
+            case EchtSaetze.FormSkizze:
+                feld.Children.Add(Eingabe2026Bauen(n, teil, zustand));
+                break;
+            case EchtSaetze.FormZeichnen when a.SequenzVorgabe is not null || a.Sequenz is not null:
+                feld.Children.Add(Eingabe2026Bauen(n, teil, zustand));
                 break;
             case EchtSaetze.FormZeichnen:
                 feld.Children.Add(new LernText(EchtTexte.ZeichnenHinweis, "Klein", FontWeight.Normal, "Pinsel.muted"));
@@ -904,7 +1076,7 @@ public sealed class EchtFormatTeil
     {
         _speichern.Stop();
         if (_a.Festhalten(_felder.Select(f => (f.Key, f.Value.Text)).Concat(_baukaesten.Select(b => (b.Key, (string?)b.Value.Json)))
-            .Concat(_struktogramme.Select(b => (b.Key, (string?)b.Value.Json)))))
+            .Concat(_struktogramme.Select(b => (b.Key, (string?)b.Value.Json))).Concat(_neu2026.Select(b => (b.Key, (string?)b.Value.Json)))))
         {
             FortschrittZeigen();
         }
@@ -919,6 +1091,10 @@ public sealed class EchtFormatTeil
             return;
         }
         _speichern.Stop();
+        if (AmStueckFuerLauf() is not null)
+        {
+            _amStueck.Loeschen();       // K3: Abbrechen beendet „am Stück“ ganz (wie ein einzelner Lauf: nichts gebucht)
+        }
         await SchrittAsync(_a.Abbrechen());
     }
 
@@ -943,7 +1119,22 @@ public sealed class EchtFormatTeil
             }
             Festhalten();
             _takt.Stop();
-            await SchrittAsync(_a.Abgeben(auto));
+            var schritt = _a.Abgeben(auto);
+            if (AmStueckFuerLauf() is { } stand && _a.Zustand is { } fertig)
+            {
+                // K3: Teil abgegeben (von Hand oder Zeit um): merken und von selbst weiter; bewertet wird nach dem letzten Teil
+                if (EchtAmStueck.Weiter(stand, fertig) && _amStueck.Speichern(stand))
+                {
+                    _a.Abbrechen();
+                    if (schritt.Hinweis is { } zeit)
+                    {
+                        await Dialog.Zeigen(schritt.HinweisTitel!, zeit, Dialog.Ok);
+                    }
+                    await AmStueckWeiterAsync(stand);
+                    return;
+                }
+            }
+            await SchrittAsync(schritt);
         }
         finally
         {
@@ -1021,7 +1212,7 @@ public sealed class EchtFormatTeil
                 inhalt.Children.Add(spalten);
                 continue;
             }
-            inhalt.Children.Add(EigeneAntwort(n, teil, zustand, wertung));
+            inhalt.Children.Add(Neu2026(teil) ? Eigene2026(n, teil, zustand) : EigeneAntwort(n, teil, zustand, wertung));
             if (punkteZeile is not null)
             {
                 inhalt.Children.Add(punkteZeile);
@@ -1057,6 +1248,7 @@ public sealed class EchtFormatTeil
                 inhalt.Children.Add(Abstand(LernTeile.Label(EchtTexte.Musterbild), 8));
                 inhalt.Children.Add(EchtBilder.Diagramm(muster, EchtTexte.Musterbild + ": " + EchtZeichnung.Name(muster.Art), _alsText));
             }
+            Muster2026(inhalt, teil);
             if (EchtBewertung.HakenAnzahl(teil) > 0)
             {
                 var selbst = Schrift.Text("", "Klein", FontWeight.Bold, "Pinsel.text_soft");
@@ -1091,6 +1283,119 @@ public sealed class EchtFormatTeil
         _inhalt.Children.Add(Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.AufgabeTitel, n, aufgabe.Titel),
             EchtTexte.PunkteText(aufgabe.Punkte), inhalt));
         SummeZeigen();
+    }
+
+    // -- Pruefung 2026 (Format 7): neue Antwortformen ---------------------------------------------------
+
+    private static bool Neu2026(EchtTeil teil) => teil.Antwort.Form is EchtSaetze.FormSql or EchtSaetze.FormNetzplan or EchtSaetze.FormRelational
+        or EchtSaetze.FormAchsen or EchtSaetze.FormSkizze || teil.Antwort.Sequenz is not null;
+
+    private const string Feld2026 = EchtBewertung.Neu;
+
+    private static EchtDatenbank SqlDatenbank(EchtTeil teil) => teil.Antwort.SqlDatenbank!;
+
+    /// <summary>Eingabe einer neuen Form; <paramref name="bearbeitbar"/> = im Lauf, sonst nur zum Ansehen (Bewertung).</summary>
+    private Control Eingabe2026(int n, EchtTeil teil, JsonObject zustand, bool bearbeitbar)
+    {
+        var a = teil.Antwort;
+        var schluessel = EchtBewertung.Feld(n, teil.Nr, Feld2026);
+        var text = EchtBewertung.Antwort(zustand, schluessel);
+        void Geaendert()
+        {
+            _speichern.Stop();
+            _speichern.Start();
+        }
+        Control teilNeu = a.Form switch
+        {
+            EchtSaetze.FormSql => new EchtSqlTeil(SqlDatenbank(teil), text, bearbeitbar, Geaendert),
+            EchtSaetze.FormNetzplan => new EchtNetzplanTeil(a.Projektnetz!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormRelational => new EchtRelationalTeil(a.RelationalVorgabe, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormAchsen => new EchtAchsenTeil(a.Achsen!, text, bearbeitbar, Geaendert),
+            EchtSaetze.FormSkizze => new EchtSkizzeTeil(a.Skizze!, text, bearbeitbar, Geaendert),
+            _ => new EchtSequenzTeil(a.SequenzVorgabe ?? new EchtSequenz(a.Sequenz!.Teilnehmer, [], []), text, bearbeitbar, Geaendert),
+        };
+        if (bearbeitbar)
+        {
+            _neu2026[schluessel] = (IEchtEingabe2026)teilNeu;
+        }
+        return teilNeu;
+    }
+
+    private Control Eingabe2026Bauen(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var feld = new StackPanel { Spacing = 6 };
+        if (teil.Antwort.Form is EchtSaetze.FormSkizze or EchtSaetze.FormZeichnen)
+        {
+            var papier = EchtBewertung.Feld(n, teil.Nr, Papier);
+            feld.Children.Add(Option(teil.Antwort.Form == EchtSaetze.FormSkizze ? "Auf Papier skizziert" : EchtTexte.Gezeichnet, "",
+                EchtBewertung.Antwort(zustand, papier).Length > 0, an =>
+                {
+                    _a.Festhalten([(papier, an ? TrainerTexte.Ja : "")]);
+                    FortschrittZeigen();
+                }, radio: false));
+        }
+        feld.Children.Add(Eingabe2026(n, teil, zustand, _a.ImLauf));
+        return feld;
+    }
+
+    /// <summary>Eigene Antwort einer neuen Form auf der Bewertungsseite: das, was man gebaut hat, und was das Programm zaehlt.</summary>
+    private Control Eigene2026(int n, EchtTeil teil, JsonObject zustand)
+    {
+        var a = teil.Antwort;
+        var liste = new StackPanel { Spacing = 6 };
+        var text = EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Feld2026));
+        if (EchtBewertung.Antwort(zustand, EchtBewertung.Feld(n, teil.Nr, Papier)).Length > 0)
+        {
+            liste.Children.Add(new LernText("Auf Papier gezeichnet.", "Normal", FontWeight.Normal, "Pinsel.text_soft"));
+        }
+        if (text.Length == 0)
+        {
+            liste.Children.Add(new LernText(PruefungTexte.KeineAntwort, "Normal", FontWeight.Normal, "Pinsel.text_soft"));
+        }
+        else if (a.Form == EchtSaetze.FormSql)
+        {
+            liste.Children.Add(new TabellenText(text, "Normal", FontWeight.Normal, "Pinsel.text"));
+            var richtig = EchtSql.Richtig(a.Sql!, SqlDatenbank(teil), text);
+            liste.Children.Add(new LernText(richtig ? "✓ Ergebnis gleich dem Muster" : "✗ Ergebnis anders als das Muster", "Normal", FontWeight.Bold,
+                richtig ? "Pinsel.green" : "Pinsel.red"));
+            var e = EchtSql.Ausfuehren(SqlDatenbank(teil), text);
+            if (e.Gelungen && e.Spalten.Count > 0)
+            {
+                liste.Children.Add(new Bildkasten(TabelleBild.Aus(e)));
+            }
+        }
+        else
+        {
+            var bild = Eingabe2026(n, teil, zustand, false);
+            liste.Children.Add(bild);
+        }
+        return new Border
+        {
+            Child = liste,
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(10, 8),
+            Margin = new Thickness(0, 4, 0, 4),
+        }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt").Farbe(Border.BorderBrushProperty, "Pinsel.border");
+    }
+
+    /// <summary>Musterbild der neuen Formen (unter der Loesung).</summary>
+    private void Muster2026(StackPanel inhalt, EchtTeil teil)
+    {
+        var a = teil.Antwort;
+        Control? muster = a.Form switch
+        {
+            EchtSaetze.FormSql when EchtSql.Ausfuehren(SqlDatenbank(teil), a.Sql!.Muster) is { Gelungen: true, Spalten.Count: > 0 } e => new Bildkasten(TabelleBild.Aus(e)),
+            EchtSaetze.FormNetzplan => EchtBilder2026.Projektnetz(a.Projektnetz!, EchtTexte.Musterbild, _alsText),
+            EchtSaetze.FormAchsen => EchtBilder2026.Achsen(a.Achsen!.Muster, EchtTexte.Musterbild, _alsText),
+            _ when a.Sequenz is { } s => EchtBilder2026.Sequenz(s, EchtTexte.Musterbild, _alsText),
+            _ => null,
+        };
+        if (muster is not null)
+        {
+            inhalt.Children.Add(Abstand(LernTeile.Label(a.Form == EchtSaetze.FormSql ? "Ergebnis des Musters" : EchtTexte.Musterbild), 8));
+            inhalt.Children.Add(muster);
+        }
     }
 
     /// <summary>Eigene Antwort; was das Programm bewertet, gruen oder rot mit dem erwarteten Wert.</summary>
@@ -1244,7 +1549,7 @@ public sealed class EchtFormatTeil
             "Normal", FontWeight.Bold);
         note.VerticalAlignment = VerticalAlignment.Bottom;
         note.Margin = new Thickness(0, 0, 0, 6);
-        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name + EchtTexte.NameZusatz,
+        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name,
             new WrapPanel { Children = { punkte, note } }));
         var balken = new StackPanel { Spacing = 8 };
         for (var i = 0; i < ergebnis.Aufgaben.Count; i++)
@@ -1303,6 +1608,10 @@ public sealed class EchtFormatTeil
         // CSV wie im Beleg und als Tabelle, JSON, dazu "Groß öffnen" des CSV
         "pruefung/echt-schreibtisch-lauf", "pruefung/echt-schreibtisch-anlagen", "pruefung/echt-schreibtisch-bewertung",
         "pruefung/echt-ausgabe", "pruefung/echt-csv-beleg", "pruefung/echt-csv-tabelle", "pruefung/echt-json", "pruefung/echt-gross",
+        // Pruefung 2026 (L-A A4, Nico L-28): Probesatz 2026 mit den neuen Formen (Sequenz, Netzplan, Tabellen-Formular, Sinnbilder eEPK,
+        // SQL/Achsen, Bewertung des Netzplans mit Musterbild)
+        "pruefung/echt-2026-sequenz", "pruefung/echt-2026-netzplan", "pruefung/echt-2026-relational", "pruefung/echt-2026-sinnbilder",
+        "pruefung/echt-2026-sql", "pruefung/echt-2026-bewertung",
     ];
 
     /// <summary>Erste Nummer der Ansichten der Welle 2 in <see cref="ProbeNamen"/>.</summary>
@@ -1334,6 +1643,12 @@ public sealed class EchtFormatTeil
 
     /// <summary>Erste Nummer der Ansichten von A 1.20.0 (Schreibtischtest, Ausgabe, Datenauszug, Groß öffnen) in <see cref="ProbeNamen"/>.</summary>
     internal const int SchreibtischAb = 45;
+
+    /// <summary>
+    /// Erste Nummer der Ansichten der Pruefung 2026 (L-A A4) in <see cref="ProbeNamen"/>: Probesatz <see cref="EchtProbesatz2026"/>
+    /// im Lauf (Sequenz, Netzplan, Tabellen-Formular, Anlage Sinnbilder, SQL), dann bewertet (Achsen und Netzplan (Netzplan mit Musterbild).
+    /// </summary>
+    internal const int Neu2026Ab = 53;
 
     /// <summary>
     /// Probezustand: Probesatz des Bereichs (AP1 oder ab A 0.77.0 AP2 Konzeption der Fachrichtung FISI), 754 s gelaufen,
@@ -1466,8 +1781,8 @@ public sealed class EchtFormatTeil
                 ErgebnisZeigen(Json.Text(zustand["art"])!, ergebnis);
                 break;
             case Welle2Ab + 4:
-                _a.ProbeSetzen(ProbeZustand(bewertet: true, EchtSaetze.B1));
-                _reiter = "3";
+                _a.ProbeSetzen(ProbeZustand(bewertet: true, EchtSaetze.Ap1, "alle", ProbeW2Kennung));
+                _reiter = "4";
                 BewertungZeigen();
                 break;
             case Welle2Ab + 6:
@@ -1475,7 +1790,7 @@ public sealed class EchtFormatTeil
                 break;
             case BaukastenAb:
             case BaukastenAb + 2:
-                var probe = ProbeZustand(bewertet: art == BaukastenAb + 2, EchtSaetze.B1);
+                var probe = ProbeZustand(bewertet: art == BaukastenAb + 2, EchtSaetze.B1, "ae", ProbeErKennung);
                 var satzB1 = _a.Bestand.Satz(Json.Text(probe["satz"]))!;
                 var erTeil = satzB1.Aufgaben[2].Teile.First(t => t.Antwort.Form == EchtSaetze.FormZeichnen);
                 ((JsonObject)probe["antworten"]!)[EchtBewertung.Feld(3, erTeil.Nr, EchtBaukasten.Feld)] = ProbeEr(erTeil).Json();
@@ -1485,7 +1800,7 @@ public sealed class EchtFormatTeil
                 {
                     LaufZeigen();
                     var er = _baukaesten.Values.FirstOrDefault();
-                    er?.ProbeWaehlen(er.ProbeBau.Diagramm.Elemente.FirstOrDefault(e => e.Text == "besucht")?.Id);
+                    er?.ProbeWaehlen(er.ProbeBau.Diagramm.Elemente.FirstOrDefault(e => e.Text == "erhält")?.Id);
                 }
                 else
                 {
@@ -1494,6 +1809,9 @@ public sealed class EchtFormatTeil
                 break;
             case BaukastenAb + 1:
                 UmlBaukastenZeigen();
+                break;
+            case >= Neu2026Ab:
+                Neu2026Zeigen(art - Neu2026Ab);
                 break;
             case >= SchreibtischAb:
                 SchreibtischZeigen(art - SchreibtischAb);
@@ -1521,14 +1839,14 @@ public sealed class EchtFormatTeil
                 }
                 break;
             default:
-                _a.ProbeSetzen(ProbeZustand(bewertet: false, EchtSaetze.B1));
+                _a.ProbeSetzen(ProbeZustand(bewertet: false, EchtSaetze.Ap1, "alle", ProbeW2Kennung));
                 _alsText = art == Welle2Ab + 5;
                 (_reiter, _anlagen) = (art - Welle2Ab) switch
                 {
                     0 => ("2", false),
                     1 or 5 => ("2", true),
-                    2 => ("1", true),
-                    _ => ("3", false),
+                    2 => ("4", true),
+                    _ => ("4", false),
                 };
                 LaufZeigen();
                 _alsText = false;
@@ -1704,6 +2022,42 @@ public sealed class EchtFormatTeil
         }
     }
 
+    /// <summary>
+    /// Pruefung 2026 (L-A A4): Probesatz 2026 zeigen; 0 Sequenz (Aufgabe 3), 1 Netzplan (Aufgabe 2), 2 Tabellen-Formular (Aufgabe 4),
+    /// 3 Anlage Sinnbilder (Aufgabe 3 unter "Anlagen"), 4 SQL mit Datenbank-Anlage (Aufgabe 1), 5 bewertet (Aufgabe 2: Achsen und Netzplan).
+    /// Der Netzplan hat eine Probe-Antwort (Pfeile, Werte von B, kritischer Pfad A-B), damit Bild und Bewertung etwas zeigen.
+    /// </summary>
+    private void Neu2026Zeigen(int nr)
+    {
+        AnlageGross.Schliessen();
+        var bestand = EchtSaetze.Laden(EchtProbesatz2026.Datei());
+        var zustand = ProbeZustand(bewertet: nr == 5, EchtSaetze.B1, "si", EchtProbesatz2026.Kennung, bestand);
+        var (na, nt) = EchtProbesatz2026.Netzplan;
+        ((JsonObject)zustand["antworten"]!)[EchtBewertung.Feld(na, nt, EchtBewertung.Neu)] = ProbeNetzplan;
+        _a.ProbeSetzen(zustand);
+        (_reiter, _anlagen) = nr switch
+        {
+            0 => ("3", false),
+            1 => ("2", false),
+            2 => ("4", false),
+            3 => ("3", true),
+            4 => ("1", false),
+            _ => ("2", false),
+        };
+        if (nr == 5)
+        {
+            BewertungZeigen();
+            return;
+        }
+        LaufZeigen();
+    }
+
+    /// <summary>Probe-Antwort des Netzplans im Probesatz 2026: Pfeile A-B, A-C, B-D, Werte von B, kritischer Pfad A und B.</summary>
+    internal const string ProbeNetzplan = """{"werte":{"B.faz":"3","B.fez":"8","B.saz":"3","B.sez":"8","B.gp":"0","B.fp":"0"},"vor":{"B":"A","C":"A","D":"B"},"pfad":"A, B","lage":{}}""";
+
+    /// <summary>Probe: Eingaben der neuen Formen im Lauf (Schluessel wie im Lernstand).</summary>
+    internal IReadOnlyDictionary<string, IEchtEingabe2026> ProbeNeu2026 => _neu2026;
+
     /// <summary>Probe: Nummer der offenen Zelle, die <see cref="ProbeZustand"/> leer laesst.</summary>
     internal const int ProbeLeer = 3;
 
@@ -1849,26 +2203,41 @@ public sealed class EchtFormatTeil
 
     internal static EchtBaukasten ProbeEr(EchtTeil teil)
     {
+        // Pruefung 2026 (L-A, Bitte von Thread L): auf ae_b1_07 Aufgabe 3 a (Vorgabe Halter "besitzt" Tier); teils richtig
+        // (erhält 1 : n, Behandlung mit Schluessel), teils falsch (besitzt m statt n am Tier)
         var bau = EchtBaukasten.Neu(EchtZeichnung.Er, teil.Antwort.Vorgabe);
-        var besucht = bau.Setzen("beziehung", "tour")!;
-        bau.Verschieben(besucht, 5, 2);
-        bau.Beschriften(besucht, "besucht");
-        var pat = bau.Setzen("entitaet", besucht)!;
-        bau.Verschieben(pat, 5, 3);
-        bau.Beschriften(pat, "Patient");
-        var nr = bau.Setzen("attribut", pat)!;
-        bau.Verschieben(nr, 4, 4);
-        bau.Beschriften(nr, "Patientennummer");
+        var erhaelt = bau.Setzen("beziehung", "tier")!;
+        bau.Verschieben(erhaelt, 3, 5);
+        bau.Beschriften(erhaelt, "erhält");
+        var beh = bau.Setzen("entitaet", erhaelt)!;
+        bau.Verschieben(beh, 5, 5);
+        bau.Beschriften(beh, "Behandlung");
+        var nr = bau.Setzen("attribut", beh)!;
+        bau.Verschieben(nr, 6, 4);
+        bau.Beschriften(nr, "Behandlungsnummer");
         bau.Schluessel(nr, true);
-        bau.Verbinden(nr, pat);
-        bau.Verbinden(besucht, "tour");
-        bau.Verbinden(besucht, pat);
-        bau.Kardinalitaet(besucht, "tour", "n");
-        bau.Kardinalitaet(besucht, pat, "m");
-        bau.Kardinalitaet("faehrt", "pk", "1");
-        bau.Kardinalitaet("faehrt", "tour", "n");
+        bau.Verbinden(nr, beh);
+        bau.Verbinden(erhaelt, "tier");
+        bau.Verbinden(erhaelt, beh);
+        bau.Kardinalitaet(erhaelt, "tier", "1");
+        bau.Kardinalitaet(erhaelt, beh, "n");
+        bau.Kardinalitaet("besitzt", "halter", "1");
+        bau.Kardinalitaet("besitzt", "tier", "m");
         return bau;
     }
+
+    /// <summary>
+    /// Probesatz der Welle-2-Ansichten (Netzplan- und Monitor-Anlage, Zeichenaufgabe mit Vorgabe, Musterbild): bis zum Zusammenbau
+    /// Pruefung 2026 war es si_b1_01 (geloescht, Loeschliste S1), jetzt der bleibende Satz alle_ap1_06 (Netzplan Anlage 2 zu Aufgabe 2,
+    /// Monitor Anlage 4 zu Aufgabe 4, UML mit Vorgabe in Aufgabe 4).
+    /// </summary>
+    internal const string ProbeW2Kennung = "alle_ap1_06";
+
+    /// <summary>Probesatz des ER-Baukastens (vorher si_b1_01): ae_b1_07, Aufgabe 3 a ER mit Vorgabe (Entitaet "halter" fest).</summary>
+    internal const string ProbeErKennung = "ae_b1_07";
+
+    /// <summary>Feste Entitaet der Vorgabe im ER-Probesatz (Start-Test: muss fest sein, das Eigene nicht).</summary>
+    internal const string ProbeErFest = "halter";
 
     /// <summary>Kleines erfundenes UML-Aktivitaetsdiagramm (Stoerungsannahme) nur fuer den Start ohne Bedienung.</summary>
     internal const string ProbeUml = """

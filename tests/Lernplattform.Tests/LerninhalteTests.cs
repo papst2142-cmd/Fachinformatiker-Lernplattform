@@ -988,7 +988,7 @@ public class LerninhalteTests
             var echt = new KlausurInhalte(Echt().Fuer(fr));
             foreach (var art in arten)
             {
-                var zustand = Klausur.Neu(echt, art, [], new PythonZufall(11), new DateTimeOffset(2026, 10, 30, 8, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+                var zustand = KlausurTests.AlterLauf(echt, art);
                 var aufgaben = zustand["aufgaben"]!.AsArray();
                 Assert.Equal(4, aufgaben.Count);
                 Assert.All(aufgaben, a => Assert.Equal("ap2_" + fr, a!["quelle"]!.GetValue<string>()));
@@ -1005,7 +1005,7 @@ public class LerninhalteTests
         foreach (var art in new[] { "softwareprodukt", "algorithmen" })
         {
             Assert.True(probe.Spielbar(art), art);
-            var zustand = Klausur.Neu(probe, art, [], new PythonZufall(7), new DateTimeOffset(2026, 10, 29, 20, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+            var zustand = KlausurTests.AlterLauf(probe, art);
             var aufgaben = zustand["aufgaben"]!.AsArray();
             Assert.Equal(4, aufgaben.Count);
             Assert.All(aufgaben, a => Assert.Equal("ap2_ae", a!["quelle"]!.GetValue<string>()));
@@ -3662,13 +3662,14 @@ public class LerninhalteTests
     }
 
     /// <summary>Ein Eintrag der Loeschliste inhalte_csharp/lernen/geloescht.json (A 1.18.0, L0).</summary>
-    internal sealed record Geloescht(string Datei, int Stelle, string? Frage, string? Kennung, long? Fassung, string Hash16, string Grund);
+    internal sealed record Geloescht(string Datei, int Stelle, string? Frage, string? Kennung, long? Fassung, string Hash16, string Grund,
+        string Weisung = "");
 
     internal static IReadOnlyList<Geloescht> GeloeschtListe()
     {
         var daten = JsonNode.Parse(File.ReadAllBytes(Path.Combine(Lernen, Lerninhalte.GeloeschtDatei + ".json")))!;
         return [.. daten["eintraege"]!.AsArray().Select(e => new Geloescht((string)e!["datei"]!, (int)e["stelle"]!, (string?)e["q"],
-            (string?)e["kennung"], (long?)e["fassung"], (string)e["hash16"]!, (string)e["grund"]!))];
+            (string?)e["kennung"], (long?)e["fassung"], (string)e["hash16"]!, (string)e["grund"]!, (string)e["weisung"]!))];
     }
 
     /// <summary>
@@ -3688,15 +3689,20 @@ public class LerninhalteTests
             Assert.Matches("^[0-9a-f]{16}$", (string)o["hash16"]!);
             Assert.False(string.IsNullOrWhiteSpace((string?)o["grund"]));
             Assert.Matches(@"^\d{4}-\d{2}-\d{2}$", (string)o["datum"]!);
-            Assert.Matches("^P\\d+-\\d+$", (string)o["weisung"]!);
-            Assert.Contains((string)o["fachrichtung"]!, new[] { "si", "ae", "dpa", "dv" });
+            // Pruefung 2026 (A 1.54.0): Loeschungen des Lernbereichs tragen die Weisung L-nn
+            Assert.Matches("^(P\\d+|L)-\\d+$", (string)o["weisung"]!);
             var datei = (string)o["datei"]!;
+            // Pruefungssaetze fuer alle Fachrichtungen (AP1) tragen "alle" (Pruefung 2026: alte Fassungen alle_ap1_03/05)
+            Assert.Contains((string)o["fachrichtung"]!, datei == Core.Pruefung.Echt.EchtSaetze.DateiName
+                ? new[] { "si", "ae", "dpa", "dv", "alle" } : new[] { "si", "ae", "dpa", "dv" });
             Assert.True(datei == Core.Pruefung.Echt.EchtSaetze.DateiName
                 ? o["kennung"] is not null && o["fassung"] is not null && o["q"] is null
                 : Eingetragen.ContainsKey(datei) && datei != "themen" && o["q"] is not null && o["kennung"] is null, datei);
         }
         var liste = GeloeschtListe();
-        Assert.Equal(liste.Count, liste.Select(g => (g.Datei, g.Stelle)).Distinct().Count());
+        // Die Stelle gilt in der Datei VOR der jeweiligen Loeschung: je Loeschung (Weisung) eindeutig
+        var weisungen = eintraege.Select(e => (string)e!["weisung"]!).ToList();
+        Assert.Equal(liste.Count, liste.Select((g, i) => (g.Datei, g.Stelle, weisungen[i])).Distinct().Count());
         // Gegenprobe: um eine Stelle verschoben passt der Hash nicht mehr zur Tabelle (die Pruefung je Stelle greift)
         Assert.Contains(liste.Where(g => g.Datei != Core.Pruefung.Echt.EchtSaetze.DateiName), g => Eingetragen[g.Datei][g.Stelle + 1] != g.Hash16);
     }

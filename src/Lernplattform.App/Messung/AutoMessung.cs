@@ -992,7 +992,7 @@ public static partial class AutoMessung
             Messwerte.Notiere("  und 8 Ansichten der Welle W4b (Phase 3): Bild und Video mit Video-Ergebnis, Rechenweg und aktivem Uebernahme-Knopf; groesste Werte (100.000 x 100.000, 32 Bit, 1.000 fps, 10.000 Minuten); Fehler Dauer ohne Bildrate; Uebernahme-Ergebnis in Uebertragung (MiB und Byte); Trainer Bild und Video Schwer offen und geprueft, Eingabefehler");
             Messwerte.Notiere("  und 27 Ansichten der Welle W4c (Phase 3): WiSo-Rechner je Rechner mit Vorgaben und offenem Rechenweg (6), groesste Werte (Verkauf 999.999.999,99 mit 99,99 % in allen Prozentfeldern, Deckung 10.000.000 Stueck, Abschreibung 50 Jahre ab Dezember, Zinsen 600 Monate, Amortisation 20.000/6.000/500), Fehler zu viele Nachkommastellen (Geld und Prozent), Zinsen mit Pille Monate; Trainer WiSo je Art Schwer offen und geprueft (12), Eingabefehler");
             Messwerte.Notiere("  und 11 Ansichten der Welle W1 (Phase 4, ohne Speichern): AP1, AP2 und Testprojekt je laengste Aufgabe mit aufgedeckter Loesung und \"Wusstest du es?\" sowie letzte Seite der Liste; Notizblock Status Offen mit allen Musterantworten, Suche ohne Treffer, Suche \"netz\"");
-            Messwerte.Notiere(string.Create(inv, $"  und {KlausurTeil.ProbeNamen.Length + KlausurFenster.Length} Ansichten der Welle W2 (Phase 4, ohne Speichern): Pruefung Auswahl SI mit 9 Pruefungen und vollstaendigem Gesamtergebnis, Auswahl AE (gesperrt, noch offen), laufende Pruefung Aufgabe und WiSo, Bewertung, Ergebnis Aufgabe und WiSo mit \"Nach Themen\", WiSo nicht gespeichert; Rueckfragen Starten, Abbrechen, Abgeben, Zeit abgelaufen (2), Abschliessen, Pruefung laeuft; A 0.76.0 Pruefung im echten Format: Auswahl DV mit Meldungen der Ladepruefung, Lauf (Ausgangssituation, Aufgaben 1, 2, 4, Anlagen 1 und 4, Zeitfrage), Bewertung Aufgabe 1 und 2, Ergebnis; A 0.77.0 Probesatz AP2 Konzeption: Aufgabe 2 (am breiten PC mit Netzplan daneben), Anlagen 2 (Netzplan, Konfiguration) und 1 (Monitor-Bild), Aufgabe 3 mit vorgegebenem ER-Anfang, Bewertung Aufgabe 3 mit Musterbild, Anlagen 2 als Text, UML-Musterbild; A 0.78.0 Zeichen-Baukasten: ER im Lauf, UML, Bewertung mit Zaehlung"));
+            Messwerte.Notiere(string.Create(inv, $"  und {KlausurTeil.ProbeNamen.Length + KlausurFenster.Length} Ansichten der Welle W2 (Phase 4, ohne Speichern): Pruefung Auswahl SI mit 9 Pruefungen und vollstaendigem Gesamtergebnis, Auswahl AE; Hinweis Pruefung laeuft (Pruefung 2026: Ansichten und Rueckfragen der alten Probeklausur entfernt); A 0.76.0 Pruefung im echten Format: Auswahl DV mit Meldungen der Ladepruefung, Lauf (Ausgangssituation, Aufgaben 1, 2, 4, Anlagen 1 und 4, Zeitfrage), Bewertung Aufgabe 1 und 2, Ergebnis; A 0.77.0 Probesatz AP2 Konzeption: Aufgabe 2 (am breiten PC mit Netzplan daneben), Anlagen 2 (Netzplan, Konfiguration) und 1 (Monitor-Bild), Aufgabe 3 mit vorgegebenem ER-Anfang, Bewertung Aufgabe 3 mit Musterbild, Anlagen 2 als Text, UML-Musterbild; A 0.78.0 Zeichen-Baukasten: ER im Lauf, UML, Bewertung mit Zaehlung"));
             Messwerte.Notiere(string.Create(inv, $"  und {Abschlussprojekt.Reiter.Count + ProjektFenster.Length + 1} Ansichten der Welle W3 (Phase 4, ohne Speichern): Abschlussprojekt je Reiter (6), Fachgespraech mit Hinweis und \"Wusstest du es?\", Rueckfrage Loeschen mit langem Titel, Export misslingt, Kurzhinweis \"Gespeichert: …\""));
             Messwerte.Notiere(string.Create(inv, $"  und {W4AnsichtenAnzahl} Ansichten der Welle W4 (Phase 4, ohne Speichern): Hilfe eingeklappt und mit dem laengsten Abschnitt offen, Rundgang Seiten 1 bis 5 und Seite 5 mit Fehlerzeile, Ausbildungsfrage, Warnhinweis DPA, Optionen \"Rundgang und Hilfe\" und \"Lerninhalte\""));
             Messwerte.Notiere(string.Create(inv, $"  und {P5AnsichtenAnzahl} Ansichten der Welle W1 (Phase 5, ohne Speichern): Optionen \"Sicherung\", \"Löschen und zurücksetzen\", \"Datenbank\"; Vorschau der Sicherung, beide Rueckfragen zu \"Alles ersetzen\", Ersetzt, Zusammengefuehrt, Kopie gescheitert, Einspielen gescheitert, Rueckfrage Historie, Nichts geloescht, Geloescht mit Uhrhinweis, Bitte warten beim Ersetzen"));
@@ -1838,13 +1838,6 @@ public static partial class AutoMessung
     /// <summary>Rueckfragen und Hinweise der Klausursimulation (Wortliste W2 Abschnitt 4), laengster Bereichsname.</summary>
     private static readonly (string Name, Func<Task<int>> Zeigen)[] KlausurFenster =
     [
-        ("pruefung/frage-starten", () => Dialog.Zeigen(PruefungTexte.StartTitel, Beschriftungen.Einsetzen(Geraetetexte.PruefungStartFrage(true),
-            Core.Pruefung.Klausur.Arten.MaxBy(a => a.Name.Length)!.Name, 90), TrainerTexte.Ja, TrainerTexte.Nein)),
-        ("pruefung/frage-abbrechen", () => Dialog.Zeigen(PruefungTexte.AbbrechenTitel, PruefungTexte.AbbrechenFrage, TrainerTexte.Ja, TrainerTexte.Nein)),
-        ("pruefung/frage-abgeben", () => Dialog.Zeigen(PruefungTexte.AbgebenTitel, PruefungTexte.AbgebenFrage, TrainerTexte.Ja, TrainerTexte.Nein)),
-        ("pruefung/zeit-wiso", () => Dialog.Zeigen(PruefungTexte.ZeitTitel, PruefungTexte.ZeitWiso, Dialog.Ok)),
-        ("pruefung/zeit-aufgaben", () => Dialog.Zeigen(PruefungTexte.ZeitTitel, PruefungTexte.ZeitOffen, Dialog.Ok)),
-        ("pruefung/frage-abschliessen", () => Dialog.Zeigen(PruefungTexte.BewertungAbschliessen, PruefungTexte.AbschliessenFrage, TrainerTexte.Ja, TrainerTexte.Nein)),
         ("pruefung/laeuft", () => Dialog.Zeigen(PruefungTexte.LaeuftTitel, PruefungTexte.LaeuftText, Dialog.Ok)),
     ];
 
@@ -2006,10 +1999,9 @@ public static partial class AutoMessung
     }
 
     /// <summary>
-    /// Phase 4, W2 (Weisung P4-6, Messpunkte): Umschalter auf "Prüfung" (Auswahl mit Lernstand),
-    /// laufende Pruefung zeigen (Aufgaben, WiSo), Aufgabe wechseln, WiSo blaettern, Bewertung zeigen
-    /// und Aufgabe wechseln, Ergebnis zeigen, je bis zum Bild und ohne Speichern. Grenze 400 ms,
-    /// Fund ab 1 000 ms.
+    /// Phase 4, W2 (Weisung P4-6, Messpunkte): Umschalter auf "Prüfung" (Auswahl mit Lernstand) und Uebersicht mit
+    /// Gesamtergebnis, je bis zum Bild und ohne Speichern. Grenze 400 ms, Fund ab 1 000 ms. Pruefung 2026: die Messpunkte der
+    /// alten Probeklausur (Lauf, WiSo, Bewertung, Ergebnis) sind mit ihr entfernt; das echte Format misst AutoMessung.EchtFormat.
     /// </summary>
     private static async Task<int> KlausurMesspunkteAsync(MainView ansicht)
     {
@@ -2029,13 +2021,6 @@ public static partial class AutoMessung
         await Messpunkt("Pruefungstrainer Wechsel zu \"Prüfung\" (Auswahl mit Lernstand, bis zum Bild)", () => trainer.ArtWaehlen(TrainerTexte.Pruefung));
         var k = trainer.Klausur!;
         await Messpunkt("Pruefung Auswahl mit 9 Pruefungen und Gesamtergebnis (bis zum Bild)", () => k.Probe(0), wiederholbar: true);
-        await Messpunkt("Laufende Pruefung zeigen, Aufgaben mit den laengsten Texten (bis zum Bild)", () => k.Probe(2), wiederholbar: true);
-        await Messpunkt("Laufende Pruefung Aufgabe wechseln (bis zum Bild)", () => k.ProbeAufgabe(1), () => k.ProbeAufgabe(0));
-        await Messpunkt("Laufende Pruefung WiSo zeigen (bis zum Bild)", () => k.Probe(3), wiederholbar: true);
-        await Messpunkt("Laufende Pruefung WiSo blaettern (bis zum Bild)", k.ProbeBlaettern, () => k.Probe(3));
-        await Messpunkt("Bewertung zeigen (bis zum Bild)", () => k.Probe(4), wiederholbar: true);
-        await Messpunkt("Bewertung Aufgabe wechseln (bis zum Bild)", () => k.ProbeAufgabe(2), () => k.ProbeAufgabe(0));
-        await Messpunkt("Ergebnis mit \"Nach Themen\" zeigen (bis zum Bild)", () => k.Probe(5), wiederholbar: true);
         k.Probe(-1);
         trainer.ArtWaehlen(TrainerTexte.Uebung);
         await ansicht.BildFertigAsync();

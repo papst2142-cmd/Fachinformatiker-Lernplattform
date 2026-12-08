@@ -1,0 +1,1092 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b2_21",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Wetterdienst Wolkenkuppe GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Wetterdienst Wolkenkuppe GmbH betreibt 120 automatische Wetterstationen im Mittelgebirge und verkauft Vorhersagen an Skigebiete, Landwirte und Gemeinden. Jede Station misst Temperatur, Luftdruck, Wind und Niederschlag und sendet die Werte über Mobilfunk per MQTT an einen Broker im Rechenzentrum.",
+    "Die Daten werden auf einem Speichersystem abgelegt und an LED-Anzeigetafeln in den Skigebieten ausgegeben. Das Netz soll um weitere Stationen erweitert werden.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Abteilung Messnetz.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Messwerte über MQTT",
+    "2. Datentypen und Datenmenge",
+    "3. Speicher und RAID",
+    "4. Anzeigetafeln und Klassen"
+   ],
+   "themen": [
+    "Messwerte über MQTT",
+    "Datentypen",
+    "Speicher und RAID",
+    "Anzeigetafeln, Klassen"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "englisch",
+     "titel": "Excerpt from the documentation of the MQTT broker",
+     "zeilen": [
+      "When a client connects, it can register a last will message with a topic.",
+      "The broker publishes this message to the topic if the client disconnects unexpectedly, for example after a power failure or a lost network connection.",
+      "If the client disconnects properly, the last will message is discarded and not published."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Pseudocode zur Berechnung des Mittelwerts mit Lücken (1) bis (3)",
+     "zeilen": [
+      " 1  funktion mittelwert(werte)",
+      " 2    summe ← 0",
+      " 3    anzahl ← 0",
+      " 4    für jeden w in werte",
+      " 5      wenn ______(1)______ dann",
+      " 6        summe ← ______(2)______",
+      " 7        anzahl ← anzahl + 1",
+      " 8      ende wenn",
+      " 9    ende für",
+      "10    wenn anzahl = 0 dann",
+      "11      rückgabe -999",
+      "12    ende wenn",
+      "13    rückgabe ______(3)______",
+      "14  ende funktion",
+      "",
+      "Regel: Der Wert -999 steht für „kein Messwert“ und wird nicht mitgerechnet."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "code",
+     "titel": "Klassen der Stationsverwaltung (Pseudocode mit Zeilennummern)",
+     "zeilen": [
+      " 1  klasse Messstation",
+      " 2    privat kennung: String",
+      " 3    privat hoehe: Ganzzahl",
+      " 4    öffentlich Messstation(k: String, h: Ganzzahl)",
+      " 5    öffentlich getKennung(): String",
+      " 6    öffentlich sendeMesswerte(): Wahrheitswert",
+      " 7  ende klasse",
+      " 8  klasse Windstation erbt von Messstation",
+      " 9    privat masthoehe: Ganzzahl",
+      "10    öffentlich sendeMesswerte(): Wahrheitswert",
+      "11  ende klasse",
+      "12  brocken ← neu Windstation(\"BR-01\", 1141)"
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Messwerte über MQTT",
+     "punkte": 25,
+     "einleitung": [
+      "Jede Station veröffentlicht ihre Werte unter Topics wie „wetter/brocken/temperatur“. Der Broker verteilt sie an die Programme, die sich dafür angemeldet haben."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Merkmale des Verfahrens Publish/Subscribe bei MQTT."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Sender (Publisher) und Empfänger (Subscriber) kennen sich nicht; beide sprechen nur mit dem Broker. Neue Empfänger kommen dazu, ohne dass die Station etwas ändern muss.",
+        "Zugeordnet wird über Topics: Ein Empfänger abonniert ein Topic (auch mit Platzhaltern), der Broker schickt ihm jede Nachricht zu diesem Topic."
+       ],
+       "hinweise": [
+        {
+         "text": "Entkopplung über den Broker erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "Zuordnung über Topics/Abonnement erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Eine Station sendet eine Nachricht an das Topic „wetter/brocken/temperatur“. Ergänzen Sie, ob ein Abonnent mit dem angegebenen Abonnement sie erhält (ja oder nein). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Abonnement",
+         "erhält die Nachricht"
+        ],
+        "zeilen": [
+         [
+          "wetter/+/temperatur",
+          "ja"
+         ],
+         [
+          "wetter/#",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "wetter/brocken",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "+/brocken/+",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "wetter/+/wind",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "#",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "wetter/#: ja (# steht für alle folgenden Ebenen)",
+        "wetter/brocken: nein (nur genau dieses Topic)",
+        "+/brocken/+: ja (+ steht für genau eine Ebene)",
+        "wetter/+/wind: nein (letzte Ebene anders)",
+        "#: ja (alle Topics)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Stationen senden mit QoS 1. Erläutern Sie, was diese Stufe zusichert."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Nachricht kommt mindestens einmal beim Broker an: Der Broker bestätigt den Empfang (PUBACK); ohne Bestätigung sendet die Station erneut. Dadurch kann eine Nachricht auch doppelt ankommen."
+       ],
+       "hinweise": [
+        {
+         "text": "mindestens einmal",
+         "punkte": 1
+        },
+        {
+         "text": "Bestätigung und Wiederholung",
+         "punkte": 1
+        },
+        {
+         "text": "Doppelte möglich",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, mit denen der Broker vor unbefugten Zugriffen geschützt wird."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Verbindung verschlüsselt mit TLS (Port 8883)",
+        "Anmeldung mit Benutzer und Kennwort oder Zertifikat je Station",
+        "Rechte je Topic (Station darf nur ihre Topics schreiben)",
+        "Broker nur über VPN/Firewall erreichbar",
+        "anonyme Anmeldung abschalten"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Den Status jeder Station („online“/„offline“) sendet die Station als Nachricht mit gesetztem Retained-Kennzeichen. Begründen Sie das."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Broker speichert die letzte Retained-Nachricht eines Topics und schickt sie jedem neuen Abonnenten sofort. Ein Programm, das sich später anmeldet, kennt den Status damit gleich und muss nicht bis zur nächsten Meldung warten."
+       ],
+       "hinweise": [
+        {
+         "text": "Broker speichert letzte Nachricht",
+         "punkte": 1
+        },
+        {
+         "text": "neue Abonnenten erhalten sie sofort",
+         "punkte": 1
+        },
+        {
+         "text": "kein Warten auf nächste Meldung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 1, wann der Broker die Last-Will-Nachricht einer Station veröffentlicht."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Die Station meldet beim Verbindungsaufbau eine Nachricht mit Topic an. Bricht die Verbindung unerwartet ab (z. B. Stromausfall oder Funkloch), veröffentlicht der Broker diese Nachricht. Trennt sich die Station ordentlich, verwirft er sie."
+       ],
+       "hinweise": [
+        {
+         "text": "Anmeldung beim Verbindungsaufbau",
+         "punkte": 1
+        },
+        {
+         "text": "Veröffentlichung bei unerwartetem Abbruch",
+         "punkte": 1
+        },
+        {
+         "text": "bei ordentlicher Trennung verworfen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1 die beiden zutreffenden Aussagen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Last-Will-Nachricht wird bei jeder Trennung veröffentlicht.",
+         "Die Station legt die Last-Will-Nachricht beim Verbinden fest.",
+         "Nach einem Stromausfall der Station veröffentlicht der Broker die Nachricht.",
+         "Der Broker erzeugt die Nachricht selbst, ohne Vorgabe der Station."
+        ],
+        "richtig": [
+         1,
+         2
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Richtig: Die Station registriert die Nachricht beim Verbinden; bei unerwarteter Trennung (z. B. power failure) veröffentlicht der Broker sie.",
+        "Falsch: bei ordentlicher Trennung wird sie verworfen; der Broker erzeugt sie nicht selbst."
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Datentypen und Datenmenge",
+     "punkte": 26,
+     "einleitung": [
+      "Für die Übertragung stehen diese Datentypen zur Wahl: bool (1 Byte, wahr/falsch), byte (1 Byte, 0 bis 255), short (2 Byte, −32 768 bis 32 767), int (4 Byte, ganze Zahl bis etwa ±2,1 Milliarden), float (4 Byte, Kommazahl), double (8 Byte, Kommazahl)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den kleinsten passenden Datentyp. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Wert",
+         "Datentyp"
+        ],
+        "zeilen": [
+         [
+          "Zahl der Blitze in einer Stunde (0 bis 50 000)",
+          "int"
+         ],
+         [
+          "Nummer der Station (1 bis 200)",
+          {
+           "loesung": [
+            "byte"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Windrichtung in Grad (0 bis 359)",
+          {
+           "loesung": [
+            "short"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Niederschlag erkannt (ja/nein)",
+          {
+           "loesung": [
+            "bool",
+            "boolean"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Temperatur in Zehntelgrad als ganze Zahl (−400 bis 600)",
+          {
+           "loesung": [
+            "short"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Luftdruck in hPa mit zwei Nachkommastellen (300,00 bis 1 100,00)",
+          {
+           "loesung": [
+            "float"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Stationsnummer: byte",
+        "Windrichtung: short (über 255)",
+        "Niederschlag: bool",
+        "Temperatur in Zehntelgrad: short",
+        "Luftdruck mit Nachkommastellen: float"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Ein Datensatz enthält die fünf Werte aus 2a (ohne die Blitze) und einen Zeitstempel mit 8 Byte. Berechnen Sie die Größe eines Datensatzes in Byte."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Byte",
+        "ergebnis": 18,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "byte 1 + short 2 + bool 1 + short 2 + float 4 = 10 Byte",
+        "10 Byte + 8 Byte = 18 Byte"
+       ],
+       "hinweise": [
+        {
+         "text": "Byte je Datentyp",
+         "punkte": 1
+        },
+        {
+         "text": "Zeitstempel addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Jede der 120 Stationen sendet alle 10 Sekunden einen Datensatz. Berechnen Sie die Datenmenge eines Jahres (365 Tage) in GiB, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "GiB",
+        "ergebnis": 6.34,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 7.05
+       },
+       "ersatzwert": {
+        "bezug": "2b",
+        "text": "Falls Sie Aufgabe 2b nicht lösen konnten, rechnen Sie mit 20 Byte je Datensatz."
+       },
+       "loesung": [
+        "Datensätze je Station: 365 · 24 · 3 600 s / 10 s = 3 153 600",
+        "· 120 Stationen = 378 432 000",
+        "· 18 Byte = 6 811 776 000 Byte",
+        "/ 1 073 741 824 Byte je GiB = 6,34 GiB"
+       ],
+       "hinweise": [
+        {
+         "text": "Zahl der Datensätze",
+         "punkte": 1
+        },
+        {
+         "text": "Umrechnung mit 2^30",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen den Einheiten GB und GiB."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "GB ist eine Dezimaleinheit: 1 GB = 10^9 Byte = 1 000 000 000 Byte. GiB ist eine Binäreinheit: 1 GiB = 2^30 Byte = 1 073 741 824 Byte. Dieselbe Datenmenge ergibt darum in GiB eine kleinere Zahl."
+       ],
+       "hinweise": [
+        {
+         "text": "GB dezimal 10^9",
+         "punkte": 1
+        },
+        {
+         "text": "GiB binär 2^30",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für den Zahlenwert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Lücken (1) bis (3) im Pseudocode der Anlage 2."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "(1)",
+          "art": "text",
+          "loesung": [
+           "w <> -999",
+           "w != -999",
+           "w ≠ -999",
+           "nicht w = -999",
+           "nicht (w = -999)",
+           "w ungleich -999"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(2)",
+          "art": "text",
+          "loesung": [
+           "summe + w",
+           "w + summe"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "(3)",
+          "art": "text",
+          "loesung": [
+           "summe / anzahl"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "(1) w <> -999 (Fehlwerte überspringen)",
+        "(2) summe + w",
+        "(3) summe / anzahl"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Temperatur als ganze Zahl in Zehntelgrad (short) und nicht als float übertragen wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein short braucht nur 2 statt 4 Byte; bei Millionen Datensätzen spart das viel Übertragung und Speicher. Eine ganze Zahl ist exakt; die Genauigkeit des Sensors (0,1 °C) wird vollständig abgebildet."
+       ],
+       "hinweise": [
+        {
+         "text": "weniger Byte",
+         "punkte": 1
+        },
+        {
+         "text": "Einsparung bei vielen Datensätzen",
+         "punkte": 1
+        },
+        {
+         "text": "exakte Darstellung mit ausreichender Genauigkeit",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Speicher und RAID",
+     "punkte": 25,
+     "einleitung": [
+      "Für die Messdaten wird ein neues Speichersystem mit acht Festplatten zu je 12 TB beschafft."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Die Platten werden als RAID 6 betrieben. Berechnen Sie die nutzbare Kapazität in TB."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TB",
+        "ergebnis": 72,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "RAID 6: zwei Platten für Paritäten",
+        "(8 − 2) · 12 TB = 72 TB"
+       ],
+       "hinweise": [
+        {
+         "text": "zwei Platten abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "Kapazität berechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Das Betriebssystem zeigt die Kapazität in TiB an. Berechnen Sie den angezeigten Wert, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "TiB",
+        "ergebnis": 65.48,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 54.57
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Falls Sie Aufgabe 3a nicht lösen konnten, rechnen Sie mit 60 TB."
+       },
+       "loesung": [
+        "72 TB = 72 · 10^12 Byte",
+        "72 · 10^12 / 2^40 = 65,48 TiB"
+       ],
+       "hinweise": [
+        {
+         "text": "TB in Byte",
+         "punkte": 1
+        },
+        {
+         "text": "durch 2^40 geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie, wie viele Platten im ungünstigsten Fall ausfallen dürfen, ohne dass Daten verloren gehen. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "RAID",
+         "Platten dürfen ausfallen"
+        ],
+        "zeilen": [
+         [
+          "RAID 0 (4 Platten)",
+          "0"
+         ],
+         [
+          "RAID 1 (2 Platten)",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "RAID 5 (4 Platten)",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "RAID 6 (8 Platten)",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "RAID 10 (4 Platten)",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "RAID 1: 1",
+        "RAID 5: 1",
+        "RAID 6: 2",
+        "RAID 10: 1 im ungünstigsten Fall (beide Platten eines Spiegels)"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum ein RAID keine Datensicherung ersetzt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein RAID schützt nur vor dem Ausfall von Platten. Löscht jemand Daten, verschlüsselt Schadsoftware sie oder brennt das Gerät, sind die Daten auf allen Platten gleichzeitig weg. Eine Sicherung liegt getrennt und hält ältere Stände."
+       ],
+       "hinweise": [
+        {
+         "text": "RAID schützt nur gegen Plattenausfall",
+         "punkte": 1
+        },
+        {
+         "text": "Beispiele: Löschen, Schadsoftware, Brand",
+         "punkte": 1
+        },
+        {
+         "text": "Sicherung getrennt mit älteren Ständen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Nach dem Tausch einer Platte schreibt das System die neue Platte mit 150 MB/s voll. Berechnen Sie die Dauer des Wiederaufbaus in Stunden, gerundet auf zwei Nachkommastellen (1 TB = 1 000 000 MB)."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "h",
+        "ergebnis": 22.22,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "12 TB = 12 000 000 MB",
+        "12 000 000 MB / 150 MB/s = 80 000 s",
+        "80 000 s / 3 600 = 22,22 h"
+       ],
+       "hinweise": [
+        {
+         "text": "Kapazität in MB",
+         "punkte": 1
+        },
+        {
+         "text": "Sekunden in Stunden",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie mit Ihrem Ergebnis aus 3e, warum bei Platten dieser Größe RAID 6 statt RAID 5 gewählt wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Wiederaufbau dauert fast einen Tag. Fällt in dieser Zeit bei RAID 5 eine zweite Platte aus oder hat Lesefehler, sind die Daten verloren. RAID 6 verkraftet auch während des Wiederaufbaus noch einen weiteren Ausfall."
+       ],
+       "hinweise": [
+        {
+         "text": "lange Wiederaufbauzeit",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Ausfall bei RAID 5 = Verlust",
+         "punkte": 1
+        },
+        {
+         "text": "RAID 6 verkraftet zwei",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Werte, die am Speichersystem überwacht werden sollen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Zustand der Platten (SMART)",
+        "Status des RAID (degradiert, Wiederaufbau)",
+        "freie Kapazität",
+        "Temperatur",
+        "Fehler im Protokoll",
+        "Zustand der Netzteile/Lüfter"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Anzeigetafeln und Klassen",
+     "punkte": 24,
+     "einleitung": [
+      "In den Skigebieten zeigen LED-Tafeln Temperatur, Wind und Schneehöhe an. Die Software der Stationsverwaltung wird objektorientiert erweitert (Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Eine Tafel hat 192 × 96 Pixel, jedes Pixel braucht 24 Bit Farbtiefe. Berechnen Sie den Speicher für ein Bild in KiB."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "KiB",
+        "ergebnis": 54,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "192 · 96 = 18 432 Pixel",
+        "· 3 Byte = 55 296 Byte",
+        "/ 1 024 = 54 KiB"
+       ],
+       "hinweise": [
+        {
+         "text": "Pixel und Byte je Pixel",
+         "punkte": 1
+        },
+        {
+         "text": "Umrechnung in KiB",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Die Tafel ist 1,92 m breit. Ermitteln Sie den Abstand der Pixel in Millimetern."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "mm",
+        "ergebnis": 10,
+        "toleranz": 0,
+        "punkte_ergebnis": 1
+       },
+       "loesung": [
+        "1 920 mm / 192 Pixel = 10 mm"
+       ],
+       "hinweise": [
+        {
+         "text": "Breite in mm",
+         "punkte": 1
+        },
+        {
+         "text": "durch die Pixel geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 3 den Begriff der objektorientierten Programmierung, der zur Zeile passt (Klasse, Attribut, Konstruktor, Methode, Vererbung, Überschreiben, Objekt). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Zeile",
+         "Begriff"
+        ],
+        "zeilen": [
+         [
+          "1",
+          "Klasse"
+         ],
+         [
+          "2",
+          {
+           "loesung": [
+            "Attribut"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "4",
+          {
+           "loesung": [
+            "Konstruktor"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "5",
+          {
+           "loesung": [
+            "Methode"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "8",
+          {
+           "loesung": [
+            "Vererbung"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "10",
+          {
+           "loesung": [
+            "Überschreiben",
+            "Ueberschreiben",
+            "überschreiben"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "12",
+          {
+           "loesung": [
+            "Objekt",
+            "Instanz"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "2: Attribut",
+        "4: Konstruktor",
+        "5: Methode",
+        "8: Vererbung",
+        "10: Überschreiben",
+        "12: Objekt"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie mit Anlage 3 das Prinzip der Kapselung."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Die Attribute (kennung, hoehe) sind privat und von außen nicht direkt veränderbar. Zugriff gibt es nur über öffentliche Methoden wie getKennung(); so bleibt das Objekt in einem gültigen Zustand."
+       ],
+       "hinweise": [
+        {
+         "text": "private Attribute",
+         "punkte": 1
+        },
+        {
+         "text": "Zugriff über öffentliche Methoden",
+         "punkte": 1
+        },
+        {
+         "text": "Schutz des gültigen Zustands",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 alle Attribute, die das Objekt brocken besitzt."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "kennung",
+         "hoehe",
+         "masthoehe",
+         "windrichtung"
+        ],
+        "richtig": [
+         0,
+         1,
+         2
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "brocken ist eine Windstation. Sie erbt kennung und hoehe von Messstation und hat dazu masthoehe; windrichtung kommt nicht vor."
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Der Temperaturfühler einer Station hat eine Toleranz von ±0,3 °C. Er zeigt 12,4 °C. Ermitteln Sie den Bereich, in dem die wahre Temperatur liegt."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "untere Grenze in °C",
+          "art": "zahl",
+          "loesung": [
+           "12,1",
+           "12.1"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "obere Grenze in °C",
+          "art": "zahl",
+          "loesung": [
+           "12,7",
+           "12.7"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "12,4 − 0,3 = 12,1 °C",
+        "12,4 + 0,3 = 12,7 °C"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

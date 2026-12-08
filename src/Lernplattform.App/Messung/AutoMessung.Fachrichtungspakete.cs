@@ -286,13 +286,13 @@ public static partial class AutoMessung
     /// A 1.8.0 (Weisung P12-372): Stand der echten Testdatei je Fachrichtungs-Paket, gleich paket_bauen.LERNEN_TESTDATEIEN (seit A 1.20.0 FIAE Stand 5 mit dem Schreibtischtest, seit A 1.18.0 FIAE Stand 4, FIDP und FIDV Stand 2 nach dem Loeschen; FIAE Stand 3 seit A 1.12.0, Stand 2
     /// mit den neuen Fassungen der Pruefungssaetze, FIDP und FIDV Stand 1); Test A1_EchteTestdateien_JeFachrichtung_Gut prueft beides.
     /// </summary>
-    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben; seit A 1.30.0 (Sammelliste 484) FISI Stand 1; seit A 1.38.0 FIAE Stand 7 mit dem Abschnitt spiel (wie paket_bauen.LERNEN_TESTDATEIEN seit A 1.34.0); seit A 1.39.0 FIDP Stand 4 mit dem Abschnitt spiel (Weisung P12-537); seit A 1.40.0 FIDV Stand 4 mit dem Abschnitt spiel (Weisung P12-537).</remarks>
+    /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben; seit A 1.30.0 (Sammelliste 484) FISI Stand 1; seit A 1.38.0 FIAE Stand 7 mit dem Abschnitt spiel (wie paket_bauen.LERNEN_TESTDATEIEN seit A 1.34.0); seit A 1.39.0 FIDP Stand 4 mit dem Abschnitt spiel (Weisung P12-537); seit A 1.40.0 FIDV Stand 4 mit dem Abschnitt spiel (Weisung P12-537); seit A 1.54.0 (Pruefung 2026) FISI Stand 2, FIAE Stand 8, FIDP und FIDV Stand 5 (neue Saetze, Loeschung L-05).</remarks>
     internal static long EchtStand(string kennungOderFr) => kennungOderFr switch
     {
-        "ae" or "lernen_ae" => 7,
-        "dpa" or "lernen_dpa" => 4,
-        "dv" or "lernen_dv" => 4,
-        "si" or "lernen_si" => 1,
+        "ae" or "lernen_ae" => 8,
+        "dpa" or "lernen_dpa" => 5,
+        "dv" or "lernen_dv" => 5,
+        "si" or "lernen_si" => 2,
         _ => 2,
     };
 

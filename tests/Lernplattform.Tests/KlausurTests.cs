@@ -136,6 +136,29 @@ public class KlausurTests
         return werte[LaufendePruefung.Schluessel]!.DeepClone().AsObject();
     }
 
+    /// <summary>
+    /// Pruefung 2026: Lauf der entfernten alten Probeklausur, wie sie ihn gespeichert hat (je Thema die erste nutzbare Aufgabe,
+    /// Phase "bewertung"); fuer Tests der Auswertung alter Laeufe, seit das Zusammenstellen (new_exam) entfernt ist.
+    /// </summary>
+    internal static JsonObject AlterLauf(KlausurInhalte inhalte, string art)
+    {
+        var bereich = inhalte.Art(art)!;
+        var themen = bereich.Themen ?? [.. bereich.Pool!.Take(4).Select(t => (IReadOnlyList<string>)[t])];
+        var aufgaben = new JsonArray();
+        var genommen = new HashSet<int>();
+        foreach (var wahl in themen)
+        {
+            var index = inhalte.Nutzbar(bereich.Quelle, wahl[0]).First(i => genommen.Add(i));
+            aufgaben.Add(new JsonObject { ["quelle"] = bereich.Quelle, ["index"] = index });
+        }
+        return new JsonObject
+        {
+            ["art"] = art, ["start"] = "2026-11-02 09:00:00", ["start_utc"] = 1793606400, ["minuten"] = bereich.Minuten,
+            ["phase"] = Klausur.Bewertung, ["antworten"] = new JsonObject(), ["punkte"] = new JsonObject(), ["kriterien"] = new JsonObject(),
+            ["aufgaben"] = aufgaben, ["dauer"] = 600,
+        };
+    }
+
     internal static List<KlausurEintrag> VerlaufNachStart(JsonNode? liste) => Verlauf(AlteFragetexteTests.MitHeutigenTexten(liste));
 
     internal static List<KlausurEintrag> Verlauf(JsonNode? liste) => liste!.AsArray()
@@ -143,40 +166,6 @@ public class KlausurTests
 
     private static DateTime NaivBerlin(string iso) =>
         TimeZoneInfo.ConvertTime(DateTimeOffset.Parse(iso, CultureInfo.InvariantCulture), Berlin).DateTime;
-
-    [Fact]
-    public void NeuePruefung()
-    {
-        var neu = G32["neu"]!;
-        var verlaeufe = neu["verlaeufe"]!.AsObject();
-        var jetzt = (string)neu["jetzt"]!;
-        var anzahl = 0;
-        foreach (var fall in neu["faelle"]!.AsArray())
-        {
-            var art = (string)fall!["art"]!;
-            var verlauf = VerlaufNachStart(verlaeufe[art + "|" + (string)fall["verlauf"]!]);
-            var startwert = (long)fall["startwert"]!;
-            var ort = art + " " + (string)fall["verlauf"]! + " " + startwert;
-            var naiv = Klausur.NeuOrtszeit(Klausurinhalte, art, verlauf, new PythonZufall(startwert), NaivBerlin(jetzt), Berlin);
-            Assert.True(Py(fall["zustand"]) == Py(naiv), ort);
-            var echt = Klausur.Neu(Klausurinhalte, art, verlauf, new PythonZufall(startwert), DateTimeOffset.Parse(jetzt, CultureInfo.InvariantCulture), Berlin);
-            Assert.True(Py(fall["zustand"]) == Py(echt), ort);
-            Assert.Equal(Py(fall["benutzt"]), Py(Klausur.Gestellt(Klausurinhalte, verlauf, art).Sortiert().ToList<object?>()));
-            anzahl++;
-        }
-        Assert.Equal(90, anzahl);
-        // Zeitumstellung: Python mit naiver Ortszeit (fold=0) und mit echtem Augenblick
-        foreach (var m in neu["momente"]!.AsArray())
-        {
-            var moment = (string)m![0]!;
-            var naiv = Klausur.NeuOrtszeit(Klausurinhalte, Klausur.Wiso, [], new PythonZufall(7), NaivBerlin(moment), Berlin);
-            Assert.Equal((string)m[1]!, (string)naiv["start"]!);
-            Assert.Equal((long)m[2]!, (long)naiv["start_utc"]!);
-            var echt = Klausur.Neu(Klausurinhalte, Klausur.Wiso, [], new PythonZufall(7), DateTimeOffset.Parse(moment, CultureInfo.InvariantCulture), Berlin);
-            Assert.Equal((string)m[3]!, (string)echt["start"]!);
-            Assert.Equal((long)m[4]!, (long)echt["start_utc"]!);
-        }
-    }
 
     [Fact]
     public void Zeit()

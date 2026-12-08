@@ -16,9 +16,9 @@ namespace Lernplattform.Views;
 public sealed record PruefungsteilWege(
     Action<string, IReadOnlyList<string>> FragenUeben,
     Action<string, string, IReadOnlyList<Lerninhalt>> SzenarienUeben,
-    Action<string, string> KlausurStarten,
     Action<string, EchtSatz?> EchtStarten,
-    Action<string, string?> Oeffnen);
+    Action<string, string?> Oeffnen,
+    Action AmStueckStarten);
 
 /// <summary>
 /// Seiten AP1 und AP2 der Pruefung.
@@ -181,6 +181,10 @@ public sealed class PruefungsteilSeite : UserControl
     private void Ap2Karten(PruefungsteilDaten.Daten d)
     {
         var fr = d.Fachrichtung;
+        if (_reiter == Pruefungsteile.Pruefen && d.Saetze[Pruefungsteile.B1].Count > 0)
+        {
+            AmStueckKarte(fr);
+        }
         foreach (var b in Bereiche)
         {
             var titel = Beschriftungen.Einsetzen(Pruefungsteile.KarteBereich, Pruefungsteile.BereichKurz(b), fr.Bereich(b).Gewicht);
@@ -198,6 +202,32 @@ public sealed class PruefungsteilSeite : UserControl
         var projekt = fr.Bereich("projekt");
         _inhalt.Children.Add(Schrift.KopfKarte(Beschriftungen.Einsetzen(Pruefungsteile.KarteBereich, Pruefungsteile.Projekt, projekt.Gewicht), null,
             new LernText(Pruefungsteile.ProjektName, "Mittel", FontWeight.Bold, "Pinsel.text"), "Pinsel.green"));
+    }
+
+    /// <summary>
+    /// K3 (Weisung L-01/L-03, Entwurf L-02 Bild-OK): Karte „Ganze AP2 am Stück“ oben im Reiter „Prüfen“: Bereich 1, Bereich 2 und
+    /// WiSo nacheinander, jede Uhr fuer sich, weiter von selbst.
+    /// </summary>
+    private void AmStueckKarte(Fachrichtung fr)
+    {
+        var teile = EchtAmStueck.Teile.Select(t => fr.Bereich(t)).ToList();
+        var minuten = teile.Sum(b => b.Minuten);
+        var am = new StackPanel { Spacing = 8 };
+        am.Children.Add(new LernText(EchtTexte.AmStueckText, "Mittel", FontWeight.Bold, "Pinsel.text"));
+        for (var i = 0; i < teile.Count; i++)
+        {
+            var name = EchtAmStueck.Teile[i] == EchtAmStueck.Wiso ? EchtTexte.AmStueckWisoName : Pruefungsteile.Deckblattname(fr, EchtAmStueck.Teile[i]);
+            am.Children.Add(new LernText(Beschriftungen.Einsetzen(EchtTexte.AmStueckTeil, i + 1, name, teile[i].Minuten), "Klein", FontWeight.Normal,
+                "Pinsel.text_soft"));
+        }
+        var stunden = (minuten / 60.0).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        am.Children.Add(new LernText(Beschriftungen.Einsetzen(EchtTexte.AmStueckHinweis, stunden), "Klein", FontWeight.Normal, "Pinsel.muted"));
+        var los = Knopf(Pruefungsteile.Starten, true, () => _wege.AmStueckStarten(), EchtTexte.AmStueckKnopf);
+        los.HorizontalAlignment = HorizontalAlignment.Left;
+        am.Children.Add(los);
+        var karte = Schrift.KopfKarte(Beschriftungen.Einsetzen(EchtTexte.AmStueckTitel, teile.Sum(b => b.Gewicht)), null, am, "Pinsel.pink");
+        _bereichKarten[EchtAmStueck.Schluessel] = karte;
+        _inhalt.Children.Add(karte);
     }
 
     /// <summary>Zeilen „Üben“ eines Teils: Prüfungsfragen, Szenarien (falls es welche gibt), einzelne Aufgabe (falls es Saetze gibt).</summary>
@@ -235,24 +265,31 @@ public sealed class PruefungsteilSeite : UserControl
             + (stand.Szenarien > 0 ? Beschriftungen.Einsetzen(Pruefungsteile.StandSzenarien, stand.SzenarienBearbeitet, stand.Szenarien) : "");
     }
 
-    /// <summary>Zeilen „Prüfen“ eines Bereichs von AP2: Probeklausur, Echtes Format (falls es Saetze gibt).</summary>
+    /// <summary>
+    /// Zeilen „Prüfen“ eines Bereichs von AP2: nur die Prüfung im echten Format (Weisung L-06, Entwurf L-02); WiSo bis WiSo 2026
+    /// die Zeile „Prüfung“ (30 Aufgaben).
+    /// </summary>
     private List<Control> PruefenZeilen(PruefungsteilDaten.Daten d, string t)
     {
         var zeilen = new List<Control>();
         var bereich = d.Fachrichtung.Bereich(t);
         var name = Pruefungsteile.BereichKurz(t);
-        var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.KlausurStarten(t, bereich.Art), Pruefungsteile.ProbeklausurZeile + " " + name);
-        starten.IsEnabled = Klausur.Art(bereich.Art) is not null && bereich.Quelle != "keine";
-        zeilen.Add(UebenZeile(Pruefungsteile.ProbeklausurZeile,
-            Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe, bereich.Minuten, Pruefungsteile.Aufgaben(t)), starten));
+        if (t == Pruefungsteile.Wiso)
+        {
+            // Pruefung 2026: WiSo im Format 2026 (Loesungsbogen, ein Bestand fuer alle Fachrichtungen) statt der alten Probeklausur
+            var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.EchtStarten(t, null), Pruefungsteile.WisoZeile + " " + name);
+            starten.IsEnabled = Zustand.WisoSaetze.Count > 0;
+            zeilen.Add(UebenZeile(Pruefungsteile.WisoZeile,
+                Beschriftungen.Einsetzen(Pruefungsteile.WisoAngabe, Core.Pruefung.Wiso2026.WisoLader.Minuten, Core.Pruefung.Wiso2026.WisoLader.Aufgaben), starten));
+        }
         var saetze = d.Saetze[t];
         if (saetze.Count > 0)
         {
             var bearbeitet = PruefungsteilDaten.Bearbeitet(d.Fachrichtung, t, Gesamtstand.Verlauf(Zustand.Lernstand));
             var naechster = Knopf(Pruefungsteile.NaechsterSatz, true, () => _wege.EchtStarten(t, null), name);
             var waehlen = Knopf(Pruefungsteile.SatzWaehlen, false, () => Unter(t, () => SatzListe(d, einzeln: false)), name);
-            var text = ZeilenText(Pruefungsteile.EchtesFormatZeile,
-                Beschriftungen.Einsetzen(Pruefungsteile.EchtAngabe, saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))));
+            var text = ZeilenText(Pruefungsteile.PruefungZeile, Beschriftungen.Einsetzen(Pruefungsteile.PruefungAngabe, bereich.Minuten,
+                saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))));
             zeilen.Add(Breit ? Zeile(text, [naechster, waehlen]) : Untereinander(text, [naechster, waehlen]));
         }
         return zeilen;
@@ -339,19 +376,14 @@ public sealed class PruefungsteilSeite : UserControl
     {
         var rolle = Pruefungsteile.Rolle(_seite);
         var bereich = d.Fachrichtung.Bereich(rolle);
-        var art = Klausur.Art(bereich.Art);
-        var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.KlausurStarten(_seite, bereich.Art), Pruefungsteile.Probeklausur);
-        starten.IsEnabled = art is not null && bereich.Quelle != "keine";
-        _inhalt.Children.Add(PruefKarte(Pruefungsteile.Probeklausur, "Pinsel.pink",
-            Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe, bereich.Minuten, Pruefungsteile.Aufgaben(rolle)), starten));
         var saetze = d.Saetze[_seite];
         if (saetze.Count > 0)
         {
             var bearbeitet = PruefungsteilDaten.Bearbeitet(d.Fachrichtung, _seite, Gesamtstand.Verlauf(Zustand.Lernstand));
             var naechster = Knopf(Pruefungsteile.NaechsterSatz, true, () => _wege.EchtStarten(_seite, null));
             var waehlen = Knopf(Pruefungsteile.SatzWaehlen, false, () => Unter(_seite, () => SatzListe(d, einzeln: false)));
-            _inhalt.Children.Add(PruefKarte(Pruefungsteile.EchtesFormat, "Pinsel.pink",
-                Beschriftungen.Einsetzen(Pruefungsteile.EchtAngabe, saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))), naechster, waehlen));
+            _inhalt.Children.Add(PruefKarte(Pruefungsteile.PruefungKarte, "Pinsel.pink", Beschriftungen.Einsetzen(Pruefungsteile.PruefungAngabeAp1,
+                bereich.Minuten, saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))), naechster, waehlen));
         }
     }
 
@@ -443,7 +475,7 @@ public sealed class PruefungsteilSeite : UserControl
         for (var i = 0; i < saetze.Count; i++)
         {
             var satz = saetze[i];
-            var text = Beschriftungen.Einsetzen(Pruefungsteile.SatzZeile, i + 1, satz.Firma) + (bearbeitet.Contains(satz.Kennung) ? Pruefungsteile.SatzBearbeitet : "");
+            var text = Pruefungsteile.SatzName(i + 1, satz.Aufgaben.Select(a => a.Titel)) + (bearbeitet.Contains(satz.Kennung) ? Pruefungsteile.SatzBearbeitet : "");
             var knopf = Knopf(einzeln ? Pruefungsteile.AufgabeWaehlen : Pruefungsteile.Starten, !einzeln,
                 () =>
                 {

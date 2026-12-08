@@ -1,0 +1,1268 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b2_23",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Druckerei Bogenfalz GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Druckerei Bogenfalz GmbH druckt Prospekte, Kataloge und Verpackungen für Agenturen und Händler. Kunden, Aufträge und Reklamationen stehen in einer Datenbank; ältere Kundendaten kamen per CSV-Import aus einer Tabellenkalkulation.",
+    "Die Geschäftsführung will mit sauberen Daten die Reklamationen senken und die Maschinen besser auslasten.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Stabsstelle Organisation der Bogenfalz GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Kundendaten prüfen",
+    "2. Aufträge und Reklamationen mit SQL",
+    "3. Makulatur und Auslastung darstellen",
+    "4. Druckdaten-Vorgaben eines Partners"
+   ],
+   "themen": [
+    "Kundendaten prüfen",
+    "SQL Reklamationen",
+    "Makulatur, Auslastung",
+    "Druckdaten-Vorgaben"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "daten",
+     "titel": "Auszug aus dem CSV-Import der Kundendaten (Trennzeichen Komma)",
+     "format": "csv",
+     "zeilen": [
+      "KundenNr,Firma,PLZ,Ort,ErsterAuftrag,Standardauflage,EMail",
+      "12,Druckhaus Elster,04109,Leipzig,2019-04-02,5000,info@elster.example",
+      "13,Café Mohnblume,1067,Dresden,2020-09-14,500,kontakt@mohnblume.example",
+      "14,Sportverein Blau-Weiß,06108,Halle,03/14/2021,1200,vorstand@bw.example",
+      "15,Weinhandel Traube,06618,Naumburg,2021-07-01,-500,post@traube.example",
+      "16,Reisebüro Fernweh,39104,Magdeburg,2022-01-17,2000,"
+     ],
+     "trennzeichen": ","
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank Aufträge und Reklamationen",
+     "heute": "2026-06-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "Kunde",
+       "spalten": [
+        {
+         "name": "KundenNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Firma",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Agentur Lichtblick",
+         "Halle"
+        ],
+        [
+         2,
+         "Gartenmarkt Grünfink",
+         "Leipzig"
+        ],
+        [
+         3,
+         "Verlag Seitenwind",
+         "Halle"
+        ],
+        [
+         4,
+         "Bäckerei Krume",
+         "Merseburg"
+        ],
+        [
+         5,
+         "Möbelhaus Eichenzeit",
+         "Leipzig"
+        ]
+       ]
+      },
+      {
+       "name": "Auftrag",
+       "spalten": [
+        {
+         "name": "AuftragsNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "KundenNr",
+         "typ": "INTEGER",
+         "fk": "Kunde.KundenNr"
+        },
+        {
+         "name": "Datum",
+         "typ": "DATE"
+        },
+        {
+         "name": "Auflage",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "Papier",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         501,
+         1,
+         "2024-03-11",
+         8000,
+         "Bilderdruck 135 g"
+        ],
+        [
+         502,
+         2,
+         "2024-11-05",
+         25000,
+         "Recycling 90 g"
+        ],
+        [
+         503,
+         3,
+         "2025-02-17",
+         3000,
+         "Werkdruck 80 g"
+        ],
+        [
+         504,
+         1,
+         "2025-09-22",
+         12000,
+         "Bilderdruck 170 g"
+        ],
+        [
+         505,
+         5,
+         "2025-12-01",
+         40000,
+         "Bilderdruck 115 g"
+        ],
+        [
+         506,
+         3,
+         "2026-01-19",
+         5000,
+         "Werkdruck 80 g"
+        ],
+        [
+         507,
+         2,
+         "2026-03-03",
+         30000,
+         "Recycling 90 g"
+        ],
+        [
+         508,
+         1,
+         "2026-04-14",
+         2500,
+         "Karton 300 g"
+        ],
+        [
+         509,
+         2,
+         "2026-05-06",
+         45000,
+         "Bilderdruck 115 g"
+        ]
+       ]
+      },
+      {
+       "name": "Reklamation",
+       "spalten": [
+        {
+         "name": "RekNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "AuftragsNr",
+         "typ": "INTEGER",
+         "fk": "Auftrag.AuftragsNr"
+        },
+        {
+         "name": "Grund",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Gutschrift",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         502,
+         "Farbabweichung",
+         450.0
+        ],
+        [
+         2,
+         504,
+         "Falzfehler",
+         120.0
+        ],
+        [
+         3,
+         505,
+         "Farbabweichung",
+         980.0
+        ],
+        [
+         4,
+         505,
+         "Lieferverzug",
+         300.0
+        ],
+        [
+         5,
+         507,
+         "Falzfehler",
+         260.0
+        ],
+        [
+         6,
+         509,
+         "Farbabweichung",
+         150.0
+        ]
+       ]
+      },
+      {
+       "name": "Archiv",
+       "spalten": [
+        {
+         "name": "AuftragsNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "KundenNr",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "Datum",
+         "typ": "DATE"
+        }
+       ],
+       "zeilen": [
+        [
+         401,
+         4,
+         "2023-06-30"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "diagramm",
+     "titel": "ER-Modell Aufträge und Reklamationen",
+     "diagramm": {
+      "art": "er",
+      "elemente": [
+       {
+        "id": "ku",
+        "typ": "entitaet",
+        "text": "Kunde",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "er",
+        "typ": "beziehung",
+        "text": "erteilt",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "au",
+        "typ": "entitaet",
+        "text": "Auftrag",
+        "x": 4,
+        "y": 1
+       },
+       {
+        "id": "zu",
+        "typ": "beziehung",
+        "text": "betrifft",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "id": "re",
+        "typ": "entitaet",
+        "text": "Reklamation",
+        "x": 7,
+        "y": 1
+       },
+       {
+        "id": "a1",
+        "typ": "attribut",
+        "text": "KundenNr",
+        "x": 0,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a2",
+        "typ": "attribut",
+        "text": "Ort",
+        "x": 0,
+        "y": 2
+       },
+       {
+        "id": "a3",
+        "typ": "attribut",
+        "text": "AuftragsNr",
+        "x": 4,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a4",
+        "typ": "attribut",
+        "text": "Auflage",
+        "x": 4,
+        "y": 2
+       },
+       {
+        "id": "a5",
+        "typ": "attribut",
+        "text": "RekNr",
+        "x": 7,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a6",
+        "typ": "attribut",
+        "text": "Gutschrift",
+        "x": 7,
+        "y": 2
+       }
+      ],
+      "verbindungen": [
+       {
+        "von": "ku",
+        "nach": "a1"
+       },
+       {
+        "von": "ku",
+        "nach": "a2"
+       },
+       {
+        "von": "au",
+        "nach": "a3"
+       },
+       {
+        "von": "au",
+        "nach": "a4"
+       },
+       {
+        "von": "re",
+        "nach": "a5"
+       },
+       {
+        "von": "re",
+        "nach": "a6"
+       },
+       {
+        "von": "er",
+        "nach": "ku",
+        "kard": "1"
+       },
+       {
+        "von": "er",
+        "nach": "au",
+        "kard": "n"
+       },
+       {
+        "von": "zu",
+        "nach": "au",
+        "kard": "1"
+       },
+       {
+        "von": "zu",
+        "nach": "re",
+        "kard": "n"
+       }
+      ]
+     }
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Makulatur (Fehlbogen) je Monat",
+     "spalten": [
+      "Monat",
+      "Maschine A",
+      "Maschine B"
+     ],
+     "zeilen": [
+      [
+       "Januar",
+       "820",
+       "450"
+      ],
+      [
+       "Februar",
+       "760",
+       "470"
+      ],
+      [
+       "März",
+       "900",
+       "430"
+      ],
+      [
+       "April",
+       "640",
+       "520"
+      ],
+      [
+       "Mai",
+       "610",
+       "690"
+      ],
+      [
+       "Juni",
+       "580",
+       "740"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "englisch",
+     "titel": "Print-ready PDF requirements of the online print partner PaperPilot",
+     "zeilen": [
+      "Images must have a resolution of at least 300 ppi at their final printed size.",
+      "Add a bleed of 3 mm on every side; important text must keep a distance of at least 4 mm from the trim edge.",
+      "Embed all fonts. Files with missing fonts are rejected automatically.",
+      "Use the colour space CMYK with the profile FOGRA39; RGB images are converted automatically, which may change colours.",
+      "The maximum file size is 200 MB per order."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Kundendaten prüfen",
+     "punkte": 24,
+     "einleitung": [
+      "Beim Import der alten Kundendaten sind Fehler aufgefallen. Ein Auszug steht in Anlage 1; Zeile 1 ist die Kopfzeile."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie jeder Auffälligkeit das verletzte Merkmal der Datenqualität zu. Wählen Sie aus: Korrektheit, Einheitlichkeit, Plausibilität, Vollständigkeit."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Auffälligkeit",
+         "Merkmal der Datenqualität"
+        ],
+        "zeilen": [
+         [
+          "Kunde 13: PLZ 1067",
+          {
+           "loesung": [
+            "Korrektheit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Kunde 14: Datum 03/14/2021",
+          {
+           "loesung": [
+            "Einheitlichkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Kunde 15: Standardauflage −500",
+          {
+           "loesung": [
+            "Plausibilität"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Kunde 16: E-Mail fehlt",
+          {
+           "loesung": [
+            "Vollständigkeit"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Korrektheit, Einheitlichkeit, Plausibilität, Vollständigkeit"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Regeln, die beim nächsten Import diese Fehler abfangen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "PLZ als Text mit genau 5 Ziffern speichern und prüfen.",
+        "Datum nur im Format JJJJ-MM-TT annehmen, andere Formate umwandeln oder abweisen.",
+        "Auflage muss eine ganze Zahl größer 0 sein.",
+        "E-Mail ist Pflichtfeld und muss ein @ enthalten."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Regel genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Regel erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Regel genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Regel erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die beiden Angaben, die personenbezogene Daten sind. Kreuzen Sie an."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "E-Mail-Adresse anna.voss@lichtblick.example einer Ansprechpartnerin",
+         "Firmenname „Möbelhaus Eichenzeit“",
+         "Telefonnummer der Zentrale der Agentur",
+         "Druckdaten eines Katalogs mit Fotos der Mitarbeitenden"
+        ],
+        "richtig": [
+         0,
+         3
+        ]
+       },
+       "loesung": [
+        "Die persönliche E-Mail-Adresse und die Fotos beziehen sich auf bestimmte Personen; Firmenname und Zentrale nicht."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, wie die Postleitzahl 1067 bei Kunde 13 entstanden sein kann."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Die Tabellenkalkulation hat die PLZ 01067 als Zahl gelesen und die führende Null entfernt. PLZ sind Kennungen, keine Rechenwerte, und müssen als Text gespeichert werden."
+       ],
+       "hinweise": [
+        {
+         "text": "führende Null als Zahl entfernt",
+         "punkte": 2
+        },
+        {
+         "text": "PLZ als Text speichern",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei weitere Merkmale der Datenqualität."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Aktualität",
+        "Konsistenz",
+        "Eindeutigkeit",
+        "Genauigkeit",
+        "Relevanz",
+        "Verständlichkeit",
+        "Zugänglichkeit"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Aufträge und Reklamationen mit SQL",
+     "punkte": 26,
+     "einleitung": [
+      "Die Datenbank ist in Anlage 2 beschrieben, das ER-Modell in Anlage 3. Heute ist der 15.06.2026."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die AuftragsNr, Firma und Auflage aller Aufträge von Kunden aus Halle mit einer Auflage ab 5 000 ausgibt."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT a.AuftragsNr, k.Firma, a.Auflage FROM Auftrag a JOIN Kunde k ON a.KundenNr = k.KundenNr WHERE k.Ort = 'Halle' AND a.Auflage >= 5000",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 3,
+        "gegenproben": [
+         "SELECT a.AuftragsNr, k.Firma, a.Auflage FROM Auftrag a JOIN Kunde k ON a.KundenNr = k.KundenNr WHERE k.Ort = 'Halle' AND a.Auflage > 5000",
+         "SELECT a.AuftragsNr, k.Firma, a.Auflage FROM Auftrag a JOIN Kunde k ON a.KundenNr = k.KundenNr WHERE k.Ort = 'Halle' OR a.Auflage >= 5000"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT a.AuftragsNr, k.Firma, a.Auflage",
+        "FROM Auftrag a JOIN Kunde k ON a.KundenNr = k.KundenNr",
+        "WHERE k.Ort = 'Halle' AND a.Auflage >= 5000;"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbund über KundenNr",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die je Reklamationsgrund die Summe der Gutschriften ausgibt, absteigend nach der Summe sortiert."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT Grund, SUM(Gutschrift) AS Summe FROM Reklamation GROUP BY Grund ORDER BY Summe DESC",
+        "reihenfolge": true,
+        "pruefe": [],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "SELECT Grund, SUM(Gutschrift) AS Summe FROM Reklamation GROUP BY Grund ORDER BY Summe",
+         "SELECT Grund, COUNT(*) AS Summe FROM Reklamation GROUP BY Grund ORDER BY Summe DESC"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT Grund, SUM(Gutschrift) AS Summe",
+        "FROM Reklamation GROUP BY Grund",
+        "ORDER BY Summe DESC;"
+       ],
+       "hinweise": [
+        {
+         "text": "Gruppierung nach Grund",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die die Firmen aller Kunden ausgibt, die im laufenden Kalenderjahr noch keinen Auftrag erteilt haben. Das Jahr darf nicht fest in der Abfrage stehen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT Firma FROM Kunde WHERE KundenNr NOT IN (SELECT KundenNr FROM Auftrag WHERE YEAR(Datum) = YEAR(CURRENT_DATE))",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "SELECT Firma FROM Kunde WHERE KundenNr IN (SELECT KundenNr FROM Auftrag WHERE YEAR(Datum) = YEAR(CURRENT_DATE))",
+         "SELECT Firma FROM Kunde WHERE KundenNr NOT IN (SELECT KundenNr FROM Auftrag)"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT Firma FROM Kunde",
+        "WHERE KundenNr NOT IN (SELECT KundenNr FROM Auftrag",
+        "                       WHERE YEAR(Datum) = YEAR(CURRENT_DATE));"
+       ],
+       "hinweise": [
+        {
+         "text": "Unterabfrage mit NOT IN",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erstellen",
+       "text": [
+        "Alle Aufträge, die vor dem 1. Januar des Vorjahres erteilt wurden, sollen mit AuftragsNr, KundenNr und Datum in die Tabelle Archiv kopiert werden. Erstellen Sie die SQL-Anweisung ohne feste Jahreszahl."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "INSERT INTO Archiv (AuftragsNr, KundenNr, Datum) SELECT AuftragsNr, KundenNr, Datum FROM Auftrag WHERE YEAR(Datum) < YEAR(CURRENT_DATE) - 1",
+        "reihenfolge": false,
+        "pruefe": [
+         "Archiv"
+        ],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "INSERT INTO Archiv (AuftragsNr, KundenNr, Datum) SELECT AuftragsNr, KundenNr, Datum FROM Auftrag WHERE YEAR(Datum) < YEAR(CURRENT_DATE)",
+         "INSERT INTO Archiv (AuftragsNr, KundenNr, Datum) SELECT AuftragsNr, KundenNr, Datum FROM Auftrag WHERE YEAR(Datum) <= YEAR(CURRENT_DATE) - 1"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "INSERT INTO Archiv (AuftragsNr, KundenNr, Datum)",
+        "SELECT AuftragsNr, KundenNr, Datum FROM Auftrag",
+        "WHERE YEAR(Datum) < YEAR(CURRENT_DATE) - 1;"
+       ],
+       "hinweise": [
+        {
+         "text": "Einfügen aus einer Abfrage (INSERT … SELECT)",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Makulatur und Auslastung darstellen",
+     "punkte": 25,
+     "einleitung": [
+      "Die Fehlbogen (Makulatur) beider Druckmaschinen stehen in Anlage 4. Im Juni hat Maschine A 116 000 Bogen gedruckt. Maschine B stand im Juni 168 Stunden zur Verfügung und lief 151,2 Stunden."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "skizzieren",
+       "text": [
+        "Skizzieren Sie mit Anlage 4 ein Liniendiagramm der Makulatur beider Maschinen."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "linie",
+         "x_titel": "Monat",
+         "y_titel": "Makulatur",
+         "einheit": "Bogen",
+         "kategorien": [
+          "Januar",
+          "Februar",
+          "März",
+          "April",
+          "Mai",
+          "Juni"
+         ],
+         "reihen": [
+          {
+           "name": "Maschine A",
+           "werte": [
+            820,
+            760,
+            900,
+            640,
+            610,
+            580
+           ]
+          },
+          {
+           "name": "Maschine B",
+           "werte": [
+            450,
+            470,
+            430,
+            520,
+            690,
+            740
+           ]
+          }
+         ]
+        },
+        "toleranz": 0,
+        "punkte_werte": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Liniendiagramm mit zwei Linien (Maschine A, Maschine B), Legende, x-Achse Monat, y-Achse Makulatur in Bogen, Skala ab 0"
+       ],
+       "hinweise": [
+        {
+         "text": "Diagrammart Linie",
+         "punkte": 1
+        },
+        {
+         "text": "Legende für beide Maschinen",
+         "punkte": 2
+        },
+        {
+         "text": "Achsentitel mit Einheit",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Anteil der Makulatur an den gedruckten Bogen von Maschine A im Juni in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 0.5,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "580 / 116 000 · 100 = 0,5 %"
+       ],
+       "hinweise": [
+        {
+         "text": "richtige Werte",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil in Prozent",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Auslastung von Maschine B im Juni in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 90,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "151,2 h / 168 h · 100 = 90 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Laufzeit durch verfügbare Zeit",
+         "punkte": 1
+        },
+        {
+         "text": "mal 100",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, was der Verlauf von Maschine B nahelegt und was die Druckerei prüfen sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Bei Maschine B steigt die Makulatur seit April stark (430 → 740). Das deutet auf Verschleiß oder falsche Einstellung; Wartung, Farbwerk und Einstellungen sollten geprüft werden."
+       ],
+       "hinweise": [
+        {
+         "text": "Anstieg ab April",
+         "punkte": 1
+        },
+        {
+         "text": "mögliche Ursache",
+         "punkte": 1
+        },
+        {
+         "text": "Prüfung/Wartung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 die Beziehung zwischen Auftrag und Reklamation einschließlich der Kardinalität."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Zu einem Auftrag kann es keine, eine oder mehrere Reklamationen geben; jede Reklamation betrifft genau einen Auftrag (1:n)."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Richtungen",
+         "punkte": 2
+        },
+        {
+         "text": "Kardinalität 1:n",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum die Datenbank eine Reklamation mit der AuftragsNr 999 ablehnen sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "AuftragsNr ist in Reklamation ein Fremdschlüssel auf Auftrag. Einen Auftrag 999 gibt es nicht; die referenzielle Integrität verbietet einen Verweis ins Leere."
+       ],
+       "hinweise": [
+        {
+         "text": "Fremdschlüssel auf Auftrag",
+         "punkte": 1
+        },
+        {
+         "text": "referenzielle Integrität",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Druckdaten-Vorgaben eines Partners",
+     "punkte": 25,
+     "einleitung": [
+      "Für Spitzenzeiten gibt Bogenfalz Aufträge an die Online-Druckerei PaperPilot ab. Deren Vorgaben stehen in Anlage 5. Eingehende Druckdaten sollen künftig automatisch geprüft werden."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie drei Vorgaben aus Anlage 5, die eine Druck-PDF erfüllen muss."
+       ],
+       "punkte": 6,
+       "angaben": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Bilder mindestens 300 ppi in Druckgröße",
+        "3 mm Beschnitt an jeder Seite, Text mindestens 4 mm vom Rand",
+        "alle Schriften eingebettet",
+        "CMYK mit Profil FOGRA39",
+        "höchstens 200 MB je Auftrag"
+       ],
+       "hinweise": [
+        {
+         "text": "erste Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "dritte Vorgabe",
+         "punkte": 2
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Ein Foto ist 1 200 Pixel breit. Berechnen Sie, wie breit es nach Anlage 5 höchstens gedruckt werden darf (1 Zoll = 25,4 mm)."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Breite in mm",
+          "art": "zahl",
+          "loesung": [
+           "101,6",
+           "101.6"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "1 200 px / 300 ppi = 4 Zoll",
+        "4 · 25,4 mm = 101,6 mm"
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum PaperPilot 3 mm Beschnitt verlangt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Beim Schneiden gibt es kleine Toleranzen. Reicht das Motiv 3 mm über den Rand, entstehen keine weißen Blitzer an der Schnittkante."
+       ],
+       "hinweise": [
+        {
+         "text": "Schneidetoleranz",
+         "punkte": 2
+        },
+        {
+         "text": "keine weißen Ränder",
+         "punkte": 1
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Bringen Sie die Schritte der automatischen Druckdatenprüfung in die richtige Reihenfolge (1 bis 7). Zuerst wird die Datei angenommen, ganz am Ende der Kunde benachrichtigt; geprüft wird von der Datei als Ganzes hin zu den Bildern."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Position"
+        ],
+        "zeilen": [
+         [
+          "Prüfbericht erzeugen",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "PDF aus dem Upload übernehmen",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Bildauflösung je Bild prüfen",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Dateigröße prüfen (höchstens 200 MB)",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Kunden über das Ergebnis benachrichtigen",
+          {
+           "loesung": [
+            "7"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Seitenformat mit Beschnitt prüfen",
+          {
+           "loesung": [
+            "3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Schriften auf Einbettung prüfen",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Übernahme (1), Dateigröße (2), Format/Beschnitt (3), Schriften (4), Bildauflösung (5), Bericht (6), Benachrichtigung (7)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Vorteile, wenn die Prüfung schon beim Hochladen durch den Kunden läuft."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der Kunde erfährt sofort von Fehlern und kann korrigierte Daten nachliefern, bevor der Termin gefährdet ist.",
+        "Die Druckvorstufe wird entlastet, weil sie nur noch Grenzfälle prüft.",
+        "Fehler kommen nicht mehr bis an die Maschine; neue Platten entfallen."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Vorteil erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Vorteil erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1077 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dv_b1_22",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Parkhausbetrieb Ebenwerk GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Parkhausbetrieb Ebenwerk GmbH betreibt in der Innenstadt drei Parkhäuser mit zusammen 1 400 Stellplätzen. Ein- und Ausfahrten haben Schranken mit Kameras, die das Kennzeichen lesen; Dauerparker fahren ohne Ticket ein. In jedem Parkhaus stehen Kassenautomaten, und Funksensoren über den Stellplätzen melden die Belegung an eine Anzeige an der Straße und an eine App.",
+    "Die Server für Kennzeichenerkennung, Kassen und Belegung stehen in der Zentrale; die Parkhäuser sind über zwei Internetanschlüsse verschiedener Anbieter angebunden.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für digitale Vernetzung in der Technikabteilung der Ebenwerk GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Schranke an der Einfahrt Nord öffnet nicht",
+    "2. Ausfallsicheres Gateway",
+    "3. Kassenautomaten schützen",
+    "4. Belegungssensoren"
+   ],
+   "themen": [
+    "Schranke Einfahrt Nord",
+    "Gateway-Redundanz",
+    "Kassenautomaten",
+    "Belegungssensoren"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Protokoll des Servers für die Kennzeichenerkennung am 3. März (Auszug)",
+     "spalten": [
+      "Zeit (Server)",
+      "Quelle",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "07:58:12",
+       "Kamera Süd (10.12.20.11)",
+       "TLS-Verbindung aufgebaut, Kennzeichen übertragen"
+      ],
+      [
+       "07:58:40",
+       "Kamera Nord (10.12.20.12)",
+       "TLS-Verbindung abgelehnt: Zertifikat des Servers aus Sicht des Clients noch nicht gültig"
+      ],
+      [
+       "07:58:41",
+       "Kamera Nord (10.12.20.12)",
+       "Zeitstempel der Anfrage: 2. März 23:14:05"
+      ],
+      [
+       "07:59:02",
+       "Kamera Süd (10.12.20.11)",
+       "TLS-Verbindung aufgebaut, Kennzeichen übertragen"
+      ],
+      [
+       "07:59:30",
+       "Kamera Nord (10.12.20.12)",
+       "TLS-Verbindung abgelehnt: Zertifikat des Servers aus Sicht des Clients noch nicht gültig"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Gateway der Zentrale mit VRRP (virtuelle Adresse 10.12.0.1/24, Preempt eingeschaltet, Hello alle 1 s)",
+     "spalten": [
+      "Router",
+      "eigene Adresse",
+      "Priorität",
+      "Internetanschluss"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "10.12.0.2",
+       "120",
+       "Anbieter A"
+      ],
+      [
+       "R2",
+       "10.12.0.3",
+       "100",
+       "Anbieter B"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Excerpt from the security requirements of the payment provider",
+     "zeilen": [
+      "Payment terminals must be operated in a separate network segment.",
+      "Only connections from the terminals to the payment provider are allowed; all other traffic to and from this segment is blocked.",
+      "Remote administration of the terminals is disabled unless a maintenance window has been agreed."
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Belegungssensoren im Parkhaus Markt, Ebene 2 (Auszug)",
+     "spalten": [
+      "Sensor",
+      "Batterie",
+      "letzte Meldung"
+     ],
+     "zeilen": [
+      [
+       "S-2-014",
+       "71 %",
+       "heute 09:12"
+      ],
+      [
+       "S-2-015",
+       "8 %",
+       "heute 09:10"
+      ],
+      [
+       "S-2-016",
+       "64 %",
+       "vor 4 Tagen"
+      ],
+      [
+       "S-2-017",
+       "55 %",
+       "heute 09:14"
+      ],
+      [
+       "S-2-018",
+       "12 %",
+       "vor 2 Tagen"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Schranke an der Einfahrt Nord öffnet nicht",
+     "punkte": 25,
+     "einleitung": [
+      "Seit dem Morgen öffnet die Schranke an der Einfahrt Nord des Parkhauses Markt für Dauerparker nicht mehr. Die Einfahrt Süd arbeitet normal. Beide Kameras sind gleich eingerichtet und senden das Kennzeichen über eine TLS-Verbindung an den Server (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Vorgehensweisen, mit denen Sie den Fehler eingrenzen, ohne vor Ort zu sein."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Vergleich mit der funktionierenden Einfahrt Süd: Einstellungen und Meldungen der beiden Kameras gegenüberstellen; was abweicht, ist verdächtig.",
+        "Protokolle des Servers und der Kamera lesen und zeitlich ordnen; die erste Fehlermeldung zeigt den Ort des Fehlers.",
+        "Schrittweise von unten prüfen: Erreichbarkeit (ping), Port, dann Anmeldung und Anwendung."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Vorgehensweise beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Vorgehensweise beschrieben",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 1 die Ursache der Störung."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Das Netz zur Kamera Nord ist unterbrochen.",
+         "Die Uhr der Kamera Nord geht falsch; sie hält das Zertifikat des Servers für noch nicht gültig.",
+         "Das Zertifikat des Servers ist abgelaufen.",
+         "Die Kamera Nord liest das Kennzeichen nicht richtig."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Die Kamera Nord erreicht den Server (Meldungen kommen an), aber ihr Zeitstempel liegt am Vorabend. Sie hält das Zertifikat darum für noch nicht gültig. Kamera Süd baut mit demselben Zertifikat Verbindungen auf; das Zertifikat selbst ist in Ordnung."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum eine falsch gehende Uhr beim Client den Aufbau einer TLS-Verbindung verhindern kann."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein Zertifikat gilt nur in einem Zeitraum (gültig ab, gültig bis). Der Client prüft diesen Zeitraum mit seiner eigenen Uhr. Liegt seine Uhrzeit vor „gültig ab“ oder nach „gültig bis“, lehnt er das Zertifikat ab und bricht den Aufbau ab."
+       ],
+       "hinweise": [
+        {
+         "text": "Gültigkeitszeitraum des Zertifikats",
+         "punkte": 1
+        },
+        {
+         "text": "Prüfung mit der Uhr des Clients",
+         "punkte": 1
+        },
+        {
+         "text": "Folge: Abbruch des Verbindungsaufbaus",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, die verhindern, dass die Uhr einer Kamera wieder unbemerkt falsch geht."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "alle Kameras mit einem internen Zeitserver (NTP) abgleichen",
+        "Zeitabweichung überwachen und melden",
+        "Pufferbatterie der Uhr prüfen/tauschen",
+        "Meldung bei abgelehnten TLS-Verbindungen als Alarm einrichten"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Ohne Zeitabgleich geht die Uhr der Kamera um 2,4 Sekunden je Tag nach. Ab 5 Minuten Abweichung lehnt der Server die Anfragen der Kamera ab. Berechnen Sie, nach wie vielen Tagen das ohne Abgleich eintritt."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Tage",
+        "ergebnis": 125,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "5 min = 300 s",
+        "300 s / 2,4 s je Tag = 125 Tage"
+       ],
+       "hinweise": [
+        {
+         "text": "Minuten in Sekunden umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Abweichung durch Gang je Tag geteilt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "korrigieren",
+       "text": [
+        "In der Kamera Nord steht für den Zeitabgleich: NTP-Server 10.12.0.2, Port 321. Der Zeitserver der Zentrale ist über die virtuelle Adresse des Gateways erreichbar (Anlage 2) und arbeitet mit dem Standard-Port für NTP.",
+        "Korrigieren Sie die beiden Angaben."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "NTP-Server",
+          "art": "ip",
+          "loesung": [
+           "10.12.0.1"
+          ],
+          "punkte": 2
+         },
+         {
+          "name": "Port",
+          "art": "zahl",
+          "loesung": [
+           "123"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "NTP-Server: 10.12.0.1 (virtuelle Adresse; 10.12.0.2 ist nur R1 und fällt mit ihm aus)",
+        "Port: 123 (UDP)"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Kameras ihre Zeit vom Zeitserver der Zentrale und nicht direkt von einem Zeitserver im Internet holen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die Kameras brauchen dann keinen Zugang ins Internet; ihr Netz bleibt abgeschottet. Der Zeitserver der Zentrale gibt allen Geräten dieselbe Zeit und ist auch erreichbar, wenn ein Internetanschluss ausfällt."
+       ],
+       "hinweise": [
+        {
+         "text": "kein Internetzugang der Kameras nötig/Abschottung",
+         "punkte": 1
+        },
+        {
+         "text": "einheitliche Zeit für alle Geräte",
+         "punkte": 1
+        },
+        {
+         "text": "unabhängig von Internetausfall",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Ausfallsicheres Gateway",
+     "punkte": 27,
+     "einleitung": [
+      "Damit die Parkhäuser bei einem Ausfall eines Routers erreichbar bleiben, arbeiten in der Zentrale zwei Router mit dem Protokoll VRRP (Anlage 2). Rechnen Sie ein Jahr mit 365 Tagen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Merkmale, wie VRRP den Ausfall eines Routers für die Geräte im Netz verbirgt."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Beide Router teilen sich eine virtuelle IP-Adresse (mit virtueller MAC-Adresse). Die Geräte tragen nur diese Adresse als Standard-Gateway ein und müssen bei einem Ausfall nichts ändern.",
+        "Der Master mit der höchsten Priorität beantwortet die virtuelle Adresse und sendet regelmäßig Hello-Nachrichten. Bleiben sie aus, übernimmt der Backup-Router die virtuelle Adresse."
+       ],
+       "hinweise": [
+        {
+         "text": "virtuelle Adresse als gemeinsames Gateway",
+         "punkte": 2
+        },
+        {
+         "text": "Geräte müssen nichts ändern",
+         "punkte": 1
+        },
+        {
+         "text": "Master/Backup mit Hello-Nachrichten und Übernahme",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie mit Anlage 2 die Tabelle. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Angabe",
+         "Wert"
+        ],
+        "zeilen": [
+         [
+          "Subnetzmaske im Netz der Zentrale",
+          "255.255.255.0"
+         ],
+         [
+          "Standard-Gateway der Server in der Zentrale",
+          {
+           "loesung": [
+            "10.12.0.1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Master im Normalbetrieb",
+          {
+           "loesung": [
+            "R1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Master, wenn R1 ausfällt",
+          {
+           "loesung": [
+            "R2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Master, wenn R1 nach dem Ausfall wieder läuft",
+          {
+           "loesung": [
+            "R1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Internetanschluss, über den die Zentrale bei Ausfall von R1 ins Internet geht",
+          {
+           "loesung": [
+            "Anbieter B",
+            "B"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Gateway: virtuelle Adresse 10.12.0.1",
+        "Master: R1 (Priorität 120 > 100)",
+        "bei Ausfall von R1: R2",
+        "nach Rückkehr von R1: R1 (Preempt eingeschaltet)",
+        "Internet dann über Anbieter B (an R2)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Der Backup-Router erklärt den Master für ausgefallen, wenn er drei Hello-Abstände plus eine Wartezeit lang nichts gehört hat. Die Wartezeit beträgt (256 − eigene Priorität) / 256 Sekunden. Berechnen Sie diese Zeit für R2 in Sekunden, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "s",
+        "ergebnis": 3.61,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Wartezeit = (256 − 100) / 256 s = 0,609 s",
+        "3 · 1 s + 0,609 s = 3,61 s"
+       ],
+       "hinweise": [
+        {
+         "text": "Wartezeit mit Priorität 100",
+         "punkte": 1
+        },
+        {
+         "text": "drei Hello-Abstände addiert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Beide Router sind an denselben Switch angeschlossen. Begründen Sie, warum das Gateway damit noch nicht ausfallsicher ist."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Der gemeinsame Switch ist ein einzelner Fehlerpunkt. Fällt er aus, erreicht kein Gerät mehr einen der beiden Router, obwohl beide laufen. Für echte Ausfallsicherheit braucht auch der Switch eine Redundanz (zwei Switches, Geräte doppelt angebunden)."
+       ],
+       "hinweise": [
+        {
+         "text": "Switch als einzelner Fehlerpunkt",
+         "punkte": 1
+        },
+        {
+         "text": "Folge: beide Router nicht erreichbar",
+         "punkte": 1
+        },
+        {
+         "text": "Abhilfe redundanter Switch",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "berechnen",
+       "text": [
+        "Jeder der beiden Internetanschlüsse ist zu 99,7 % verfügbar; sie fallen unabhängig voneinander aus. Berechnen Sie, wie viele Minuten im Jahr die Zentrale im Mittel über keinen der beiden Anschlüsse erreichbar ist, gerundet auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 4.73,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "beide fallen aus mit 0,003 · 0,003 = 0,000009",
+        "365 · 24 · 60 min = 525 600 min",
+        "525 600 min · 0,000009 = 4,73 min"
+       ],
+       "hinweise": [
+        {
+         "text": "gleichzeitiger Ausfall als Produkt",
+         "punkte": 1
+        },
+        {
+         "text": "Minuten im Jahr und Ergebnis",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Folgen für den Betrieb der Parkhäuser, wenn die Zentrale nicht erreichbar ist."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Dauerparker werden an den Schranken nicht erkannt",
+        "keine Kartenzahlung an den Kassenautomaten",
+        "Belegungsanzeige und App zeigen keine freien Plätze",
+        "keine Störungsmeldungen in der Zentrale"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Aussage, die auf die Einrichtung in Anlage 2 zutrifft."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "R1 und R2 teilen sich die Last gleichmäßig.",
+         "Im Normalbetrieb arbeitet nur R1 als Gateway; R2 steht bereit.",
+         "Die Server müssen bei einem Ausfall von R1 ihr Gateway auf 10.12.0.3 ändern.",
+         "VRRP verbindet die beiden Internetanschlüsse zu einem schnelleren."
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "VRRP ist hier ein Bereitschaftsverfahren: Nur der Master (R1) arbeitet, R2 übernimmt bei Ausfall. Keine Lastverteilung, kein Ändern des Gateways, keine Bündelung der Anschlüsse."
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kassenautomaten schützen",
+     "punkte": 23,
+     "einleitung": [
+      "Der Zahlungsdienstleister verlangt für die Kassenautomaten mit Kartenzahlung die Vorgaben aus Anlage 3. Sie prüfen das Netz der Kassenautomaten."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3, wie das Netz der Kassenautomaten aufgebaut und gefiltert sein muss."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Die Kassenautomaten liegen in einem eigenen Netzsegment (z. B. eigenes VLAN). Erlaubt sind nur Verbindungen von den Automaten zum Zahlungsdienstleister; aller andere Verkehr in das Segment und aus ihm heraus wird gesperrt."
+       ],
+       "hinweise": [
+        {
+         "text": "eigenes Segment",
+         "punkte": 1
+        },
+        {
+         "text": "nur Verbindung Automat → Zahlungsdienstleister erlaubt",
+         "punkte": 1
+        },
+        {
+         "text": "alles andere gesperrt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie mit Anlage 3 die Firewall-Regel, die außerhalb eines Wartungsfensters gegen die Vorgaben verstößt."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Kassen-VLAN → Zahlungsdienstleister, TCP 443: erlauben",
+         "Büro-VLAN → Kassen-VLAN, TCP 22 (SSH): erlauben",
+         "Kassen-VLAN → Internet, alle Ports: sperren",
+         "Internet → Kassen-VLAN, alle Ports: sperren"
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "SSH vom Büro in das Kassen-VLAN ist Fernverwaltung und Verkehr in das Segment hinein; beides ist nur in einem vereinbarten Wartungsfenster erlaubt."
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für jede Bedrohung das Schutzziel (Vertraulichkeit, Integrität, Verfügbarkeit), das vor allem verletzt wird. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Bedrohung",
+         "Schutzziel"
+        ],
+        "zeilen": [
+         [
+          "Ein Angreifer liest Kartendaten auf dem Weg zum Zahlungsdienstleister mit.",
+          "Vertraulichkeit"
+         ],
+         [
+          "Ein Stromausfall legt alle Kassenautomaten eines Parkhauses still.",
+          {
+           "loesung": [
+            "Verfügbarkeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Jemand ändert im Automaten den Parkpreis von 2,50 € auf 0,25 € je Stunde.",
+          {
+           "loesung": [
+            "Integrität"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ein Aufsatz auf dem Kartenschlitz kopiert die Daten der Karten.",
+          {
+           "loesung": [
+            "Vertraulichkeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Eine Überlastung des Netzes verhindert die Prüfung der Zahlungen.",
+          {
+           "loesung": [
+            "Verfügbarkeit"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Schadsoftware fälscht die Quittungen der Automaten.",
+          {
+           "loesung": [
+            "Integrität"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Ein Mitarbeiter gibt die Umsatzlisten an einen Mitbewerber weiter.",
+          {
+           "loesung": [
+            "Vertraulichkeit"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Stromausfall: Verfügbarkeit",
+        "Parkpreis geändert: Integrität",
+        "Aufsatz Kartenschlitz: Vertraulichkeit",
+        "Überlastung: Verfügbarkeit",
+        "gefälschte Quittungen: Integrität",
+        "Umsatzlisten weitergegeben: Vertraulichkeit"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum die Kassenautomaten nicht im selben Netz wie die Kameras und Sensoren liegen sollen."
+       ],
+       "punkte": 5,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Kameras und Funk-Gateways sind leichter von außen zu erreichen (an der Einfahrt, im Parkhaus). Wer eines davon übernimmt, könnte im selben Netz direkt die Automaten angreifen.",
+        "Ein Fehler oder Überlast im Netz der Kameras (z. B. Videoströme) würde die Zahlungen stören; getrennte Netze halten die Kassen verfügbar und kleiner im Umfang der Prüfung."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Grund erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Grund erläutert",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen gegen Manipulationen am Kartenleser der Automaten."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "regelmäßige Sichtprüfung auf Aufsätze",
+        "Videoüberwachung der Automaten",
+        "Gehäuse mit Siegel/Schließung und Öffnungsalarm",
+        "Kartenleser mit Manipulationserkennung",
+        "kontaktloses Zahlen bevorzugen"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum die Fernverwaltung der Automaten nur in einem vereinbarten Wartungsfenster eingeschaltet wird."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Ein ständig offener Zugang ist ein Angriffsweg in das geschützte Segment. Ist er nur im Wartungsfenster offen, ist die Angriffszeit klein, und jeder Zugriff ist geplant und bekannt."
+       ],
+       "hinweise": [
+        {
+         "text": "dauerhafter Zugang als Angriffsweg",
+         "punkte": 1
+        },
+        {
+         "text": "Angriffszeit verkürzt",
+         "punkte": 1
+        },
+        {
+         "text": "Zugriffe geplant und nachvollziehbar",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Belegungssensoren",
+     "punkte": 25,
+     "einleitung": [
+      "Über jedem Stellplatz hängt ein Funksensor mit Batterie. Er meldet die Belegung an ein Funk-Gateway auf der Ebene; Anlage 4 zeigt einen Auszug aus der Überwachung."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ein Sensor wird getauscht, wenn seine Batterie unter 15 % liegt oder er seit mehr als einem Tag nichts gemeldet hat. Ergänzen Sie mit Anlage 4, ob der Sensor getauscht oder geprüft werden muss (ja oder nein). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Sensor",
+         "Tausch oder Prüfung nötig"
+        ],
+        "zeilen": [
+         [
+          "S-2-014",
+          "nein"
+         ],
+         [
+          "S-2-015",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "S-2-016",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "S-2-017",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "S-2-018",
+          {
+           "loesung": [
+            "ja"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "S-2-015: Batterie 8 % → ja",
+        "S-2-016: seit 4 Tagen keine Meldung → ja",
+        "S-2-017: 55 %, meldet → nein",
+        "S-2-018: 12 % und seit 2 Tagen still → ja"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Ein Sensor hat eine Batterie mit 3 600 mAh. Er braucht im Ruhezustand ständig 0,05 mA. Er sendet 120 Meldungen am Tag; jede Meldung dauert 2 Sekunden bei 40 mA.",
+        "Berechnen Sie, wie viele Tage die Batterie reicht. Runden Sie auf ganze Tage."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Tage",
+        "ergebnis": 931,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Ruhe: 0,05 mA · 24 h = 1,2 mAh je Tag",
+        "Senden: 120 · 2 s = 240 s = 0,0667 h; 0,0667 h · 40 mA = 2,67 mAh je Tag",
+        "zusammen 3,87 mAh je Tag",
+        "3 600 mAh / 3,87 mAh je Tag ≈ 931 Tage"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbrauch in Ruhe je Tag",
+         "punkte": 1
+        },
+        {
+         "text": "Verbrauch beim Senden je Tag",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Künftig meldet der Sensor nur noch, wenn sich die Belegung ändert; im Mittel sind das 30 Meldungen am Tag. Berechnen Sie die neue Laufzeit in ganzen Tagen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Tage",
+        "ergebnis": 1929,
+        "toleranz": 1,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "Senden: 30 · 2 s = 60 s = 0,0167 h; 0,0167 h · 40 mA = 0,67 mAh je Tag",
+        "zusammen 1,2 + 0,67 = 1,87 mAh je Tag",
+        "3 600 mAh / 1,87 mAh je Tag ≈ 1 929 Tage"
+       ],
+       "hinweise": [
+        {
+         "text": "Sendeverbrauch mit 30 Meldungen",
+         "punkte": 1
+        },
+        {
+         "text": "Laufzeit berechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Einstellungen der Überwachung, damit ein ausgefallener Sensor früh auffällt."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Alarm, wenn ein Sensor länger als eine festgelegte Zeit (z. B. 12 Stunden) nichts gemeldet hat; dazu ein regelmäßiges Lebenszeichen des Sensors auch ohne Änderung.",
+        "Warnung, wenn der gemeldete Batteriestand unter einen Grenzwert (z. B. 20 %) fällt, damit der Tausch geplant werden kann."
+       ],
+       "hinweise": [
+        {
+         "text": "Alarm bei fehlenden Meldungen/Lebenszeichen beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "Warnung bei niedrigem Batteriestand beschrieben",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum in den bestehenden Parkhäusern Funksensoren statt verkabelter Sensoren eingesetzt werden."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "In den fertigen Betondecken müssten für Kabel zu 1 400 Stellplätzen Leitungen verlegt werden; das ist teuer und sperrt Ebenen für längere Zeit. Funksensoren werden nur angeschraubt und lassen sich schnell tauschen."
+       ],
+       "hinweise": [
+        {
+         "text": "Aufwand der Verkabelung im Bestand",
+         "punkte": 1
+        },
+        {
+         "text": "Kosten/Sperrzeiten",
+         "punkte": 1
+        },
+        {
+         "text": "einfache Montage und Tausch der Funksensoren",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Ursachen, die im Parkhaus den Funkempfang der Sensoren stören können."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Betondecken und Wände dämpfen das Signal",
+        "Fahrzeuge (Metall) schirmen ab",
+        "andere Funknetze im gleichen Frequenzband",
+        "zu großer Abstand zum Gateway",
+        "schwache Batterie verringert die Sendeleistung"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Maßnahme, die bei schlechtem Empfang einer ganzen Ebene zuerst hilft."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "alle Sensoren der Ebene tauschen",
+         "ein weiteres Funk-Gateway auf der Ebene anbringen",
+         "die Meldungen der Sensoren verdoppeln",
+         "die Belegungsanzeige neu starten"
+        ],
+        "richtig": [
+         1
+        ]
+       },
+       "loesung": [
+        "Betrifft der schlechte Empfang eine ganze Ebene, liegt es an der Funkstrecke, nicht an einzelnen Sensoren. Ein zusätzliches Gateway verkürzt die Abstände und umgeht Hindernisse."
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

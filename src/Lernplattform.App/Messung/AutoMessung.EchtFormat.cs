@@ -34,6 +34,8 @@ public static partial class AutoMessung
         var uhr = Stopwatch.StartNew();
         var bestand = EchtSaetze.Laden(Zustand.Aktuell.Saetze(), Zustand.Aktuell.AusgeschlosseneSaetze(), Zustand.Aktuell.GeloeschteSaetze());
         funde += Ergebnis("Pruefungssaetze im echten Format laden und pruefen", Messwiederholung.Einmal(uhr.Elapsed.TotalMilliseconds, Abbruch));
+        // Pruefung 2026 (Weisung L-25): Gegenprobe der Layoutpruefung Regel 14 (alter Aufbau rot, SpaltenZeile gruen)
+        funde += Regel14Gegenprobe();
         Messwerte.Notiere("Pruefung im echten Format: " + bestand.Saetze.Count + " Saetze, " + bestand.Fehler.Count + " Meldungen der Ladepruefung");
         foreach (var fehler in bestand.Fehler)
         {
@@ -103,6 +105,7 @@ public static partial class AutoMessung
         funde += await EchtW1Async(ansicht, k, e, MesspunktW2);
         funde += await EchtW2Async(ansicht, k, e, MesspunktW2);    // A 1.12.0: Struktogramm im Baukasten (Weisung P12-390)
         funde += await EchtSchreibtischAsync(ansicht, k, e, MesspunktW2);    // A 1.20.0: Schreibtischtest, Ausgabe, Datenauszug (Weisung P12-446)
+        funde += await Echt2026Async(ansicht, k, e, MesspunktW2);    // Pruefung 2026 (L-A A4): neue Formen, Netzplan-Anlage auf Spaltenbreite
         funde += await Baukasten456Async(ansicht, k, e);     // A 1.11.0: Baukasten in voller Breite (Sammelliste 456)
         k.Probe(-1);
         trainer.ArtWaehlen(TrainerTexte.Uebung);

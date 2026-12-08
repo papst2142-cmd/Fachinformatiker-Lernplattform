@@ -1,0 +1,1283 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b2_25",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Gemeindewerke Rohrbachtal AöR",
+   "themen": [
+    "IPv6",
+    "WLAN Betriebshof",
+    "Statische Routen",
+    "Zugriffsregeln"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Gemeindewerke Rohrbachtal AöR versorgen die Gemeinde mit Wasser und betreiben das Klärwerk. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der IT der Gemeindeverwaltung, die auch das Netz der Gemeindewerke betreut.",
+    "Rathaus, Betriebshof und Klärwerk sind über Router verbunden (Anlage 2). Das Netz bekommt IPv6, der Betriebshof ein WLAN im Freien und das Klärwerk strengere Zugriffsregeln.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. IPv6 neben IPv4",
+    "2. WLAN im Betriebshof",
+    "3. Routen zwischen den Standorten",
+    "4. Zugriff auf das Klärwerk"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "englisch",
+     "titel": "Outdoor bridge AirLink 5-23 (data sheet excerpt)",
+     "zeilen": [
+      "Point-to-point bridge, 5 GHz, range up to 15 km with clear line of sight.",
+      "Throughput up to 450 Mbit/s (aggregate, both directions together).",
+      "Weatherproof housing IP67, operating temperature −30 °C to +60 °C.",
+      "Power: 24 V passive PoE, injector included.",
+      "Antenna gain 23 dBi, beam width 9°."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "netzplan",
+     "titel": "Netzplan der Gemeindewerke (Auszug)",
+     "knoten": [
+      {
+       "id": "inet",
+       "typ": "internet",
+       "name": "Internet",
+       "x": 1,
+       "y": 0
+      },
+      {
+       "id": "r1",
+       "typ": "router",
+       "name": "R1 Rathaus",
+       "x": 1,
+       "y": 2,
+       "info": [
+        "LAN: 172.16.10.1/24",
+        "zu R2: 192.168.100.1/30"
+       ]
+      },
+      {
+       "id": "r2",
+       "typ": "router",
+       "name": "R2 Betriebshof",
+       "x": 4,
+       "y": 2,
+       "info": [
+        "LAN: 172.16.40.1/24",
+        "zu R1: 192.168.100.2/30",
+        "zu R3: 192.168.100.5/30"
+       ]
+      },
+      {
+       "id": "r3",
+       "typ": "router",
+       "name": "R3 Klärwerk",
+       "x": 7,
+       "y": 2,
+       "info": [
+        "LAN: 172.16.60.1/24",
+        "zu R2: 192.168.100.6/30"
+       ]
+      },
+      {
+       "id": "pc1",
+       "typ": "pc",
+       "name": "PCs Rathaus",
+       "x": 1,
+       "y": 5,
+       "info": [
+        "IT-PC 172.16.10.50",
+        "Syslog-Server 172.16.10.20"
+       ]
+      },
+      {
+       "id": "pc2",
+       "typ": "pc",
+       "name": "Leitstand-PC Betriebshof",
+       "x": 4,
+       "y": 5,
+       "info": [
+        "172.16.40.15"
+       ]
+      },
+      {
+       "id": "srv3",
+       "typ": "server",
+       "name": "Prozessleitsystem Klärwerk",
+       "x": 7,
+       "y": 5,
+       "info": [
+        "172.16.60.10"
+       ]
+      }
+     ],
+     "kanten": [
+      {
+       "von": "inet",
+       "nach": "r1",
+       "text": "Glasfaser"
+      },
+      {
+       "von": "r1",
+       "nach": "r2",
+       "text": "Glasfaser 3 km"
+      },
+      {
+       "von": "r2",
+       "nach": "r3",
+       "text": "Richtfunk 2,4 km"
+      },
+      {
+       "von": "r1",
+       "nach": "pc1",
+       "text": "LAN"
+      },
+      {
+       "von": "r2",
+       "nach": "pc2",
+       "text": "LAN"
+      },
+      {
+       "von": "r3",
+       "nach": "srv3",
+       "text": "LAN"
+      }
+     ],
+     "zeilen": [
+      "R1 ist der Weg ins Internet für alle Standorte."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "ausgabe",
+     "titel": "Zugriffsliste auf R3 für Pakete aus Richtung R2 (Regelnummer vorne, Prüfung von oben nach unten)",
+     "zeilen": [
+      "10 permit tcp host 172.16.40.15 host 172.16.60.10 eq 443",
+      "20 permit tcp 172.16.10.0 0.0.0.255 host 172.16.60.10 eq 22",
+      "30 deny   ip any 172.16.60.0 0.0.0.255",
+      "40 permit ip any any"
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "IPv6 neben IPv4",
+     "punkte": 25,
+     "einleitung": [
+      "Die Gemeindewerke erhalten das Präfix 2001:db8:c0de::/48. Jeder Standort bekommt ein /64 mit der Nummer des dritten IPv4-Oktetts als Subnetz-ID (Betriebshof: 40)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie das IPv6-Netz des Betriebshofs."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "IPv6-Netz",
+          "art": "text",
+          "loesung": [
+           "2001:db8:c0de:40::/64"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2001:db8:c0de:40::/64"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ein Gerät mit der MAC-Adresse 00:1a:2b:3c:4d:5e bildet seine Schnittstellen-ID nach EUI-64. Ermitteln Sie die Schnittstellen-ID."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Schnittstellen-ID",
+          "art": "text",
+          "loesung": [
+           "021a:2bff:fe3c:4d5e",
+           "21a:2bff:fe3c:4d5e"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "loesung": [
+        "MAC teilen: 00:1a:2b | 3c:4d:5e, ff:fe einfügen: 001a:2bff:fe3c:4d5e",
+        "7. Bit des ersten Bytes umkehren: 00 → 02",
+        "Ergebnis: 021a:2bff:fe3c:4d5e"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie die Schritte, mit denen aus der MAC-Adresse die Schnittstellen-ID nach EUI-64 wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die 48 Bit der MAC-Adresse werden in der Mitte geteilt.",
+        "Dazwischen wird ff:fe eingefügt, so entstehen 64 Bit.",
+        "Das siebte Bit des ersten Bytes (Universal/Local) wird umgekehrt."
+       ],
+       "hinweise": [
+        {
+         "text": "Teilung in der Mitte",
+         "punkte": 1
+        },
+        {
+         "text": "ff:fe eingefügt",
+         "punkte": 1
+        },
+        {
+         "text": "U/L-Bit umgekehrt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie den Vergleich von IPv4 und IPv6. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Merkmal",
+         "IPv4",
+         "IPv6"
+        ],
+        "zeilen": [
+         [
+          "Länge der Adresse in Bit",
+          "32",
+          {
+           "loesung": [
+            "128"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Schreibweise",
+          "dezimal mit Punkten",
+          {
+           "loesung": [
+            "hexadezimal",
+            "hexadezimal mit Doppelpunkten",
+            "hex"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Broadcast",
+          "ja",
+          {
+           "loesung": [
+            "nein"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "MAC-Adresse zur IP-Adresse finden",
+          "ARP",
+          {
+           "loesung": [
+            "NDP",
+            "Neighbor Discovery",
+            "ICMPv6"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "128 Bit",
+        "hexadezimal mit Doppelpunkten",
+        "kein Broadcast (Multicast)",
+        "Neighbor Discovery (NDP)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, welche DNS-Einträge ein Server im Dual-Stack braucht."
+       ],
+       "punkte": 2,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 3
+       },
+       "loesung": [
+        "einen A-Eintrag mit der IPv4-Adresse",
+        "einen AAAA-Eintrag mit der IPv6-Adresse"
+       ],
+       "hinweise": [
+        {
+         "text": "A-Eintrag",
+         "punkte": 1
+        },
+        {
+         "text": "AAAA-Eintrag",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Gründe, IPv6 einzuführen."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "IPv4-Adressen sind knapp",
+        "manche Anbieter und Dienste arbeiten nur noch mit IPv6",
+        "kein NAT nötig, Ende-zu-Ende-Verbindungen",
+        "einfachere automatische Adressvergabe"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Punkte, die bei den Firewall-Regeln für IPv6 beachtet werden müssen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "IPv6 braucht eigene Regeln; Regeln für IPv4 gelten nicht automatisch, sonst ist IPv6 ganz offen oder ganz gesperrt.",
+        "ICMPv6 darf nicht ganz gesperrt werden, weil Neighbor Discovery und Path-MTU-Erkennung darauf beruhen."
+       ],
+       "hinweise": [
+        {
+         "text": "eigene Regeln für IPv6",
+         "punkte": 2
+        },
+        {
+         "text": "ICMPv6 nötig",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele /64-Netze ein /56-Präfix enthält."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Netze",
+          "art": "zahl",
+          "loesung": [
+           "256"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^(64 − 56) = 256"
+       ]
+      },
+      {
+       "nr": "i",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Link-Local-Adresse des Geräts aus b) in kurzer Schreibweise."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Link-Local-Adresse",
+          "art": "text",
+          "loesung": [
+           "fe80::21a:2bff:fe3c:4d5e"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "loesung": [
+        "fe80:: + Schnittstellen-ID: fe80::21a:2bff:fe3c:4d5e"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "WLAN im Betriebshof",
+     "punkte": 25,
+     "einleitung": [
+      "Auf dem Hof sollen Tablets in den Fahrzeugen WLAN haben. Das Klärwerk ist 2,4 km entfernt und über eine Richtfunkstrecke nach Anlage 1 angebunden."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 1 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Die Richtfunkgeräte dürfen im Freien montiert werden.",
+         "Zwischen beiden Antennen muss Sichtverbindung bestehen.",
+         "Je Richtung stehen 450 Mbit/s zur Verfügung.",
+         "Die Geräte werden mit PoE nach IEEE 802.3at versorgt."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: wetterfest IP67; Sichtverbindung nötig. 450 Mbit/s gelten für beide Richtungen zusammen, Versorgung mit 24 V passivem PoE."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Die Datenrate teilt sich gleich auf beide Richtungen auf, davon sind 60 % nutzbar. Berechnen Sie die nutzbare Datenrate je Richtung in Mbit/s."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Mbit/s",
+        "ergebnis": 135,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "450 Mbit/s ÷ 2 = 225 Mbit/s je Richtung",
+        "225 Mbit/s × 0,6 = 135 Mbit/s"
+       ],
+       "hinweise": [
+        {
+         "text": "auf zwei Richtungen geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Die Kameras im Klärwerk erzeugen 18 GB Aufnahmen je Nacht (1 GB = 10^9 Byte), die morgens zum Rathaus übertragen werden. Berechnen Sie die Dauer in Minuten. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "min",
+        "ergebnis": 17.78,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 24.0,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "2b",
+        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 100 Mbit/s."
+       },
+       "loesung": [
+        "18 × 10^9 Byte × 8 = 1,44 × 10^11 bit",
+        "1,44 × 10^11 bit ÷ 135 × 10^6 bit/s ≈ 1 066,67 s",
+        "1 066,67 s ÷ 60 ≈ 17,78 min",
+        "Mit dem Ersatzwert: 1,44 × 10^11 ÷ 10^8 = 1 440 s = 24,00 min"
+       ],
+       "hinweise": [
+        {
+         "text": "Byte in Bit umgerechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Sekunden in Minuten",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Zwischen den Antennen ist freie Sicht, aber ein Wald ragt nah an die Verbindungslinie heran. Erläutern Sie, warum das stören kann."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Funkwellen breiten sich in einem ellipsenförmigen Raum um die Sichtlinie aus (Fresnel-Zone).",
+        "Ragen Bäume in diesen Raum, wird das Signal gedämpft oder gestreut.",
+        "Die Datenrate sinkt oder die Verbindung bricht ab, besonders bei nassem Laub."
+       ],
+       "hinweise": [
+        {
+         "text": "Fresnel-Zone",
+         "punkte": 1
+        },
+        {
+         "text": "Hindernis in der Zone",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für die Verbindung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Anforderungen an die Zugangspunkte auf dem Hof."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "wetterfestes Gehäuse (Schutzklasse, z. B. IP67)",
+        "großer Temperaturbereich",
+        "Schutz vor Überspannung und Blitz",
+        "Antennen für den Außenbereich",
+        "Versorgung über PoE"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "beschreiben",
+       "text": [
+        "Ein Fahrzeug fährt über den Hof. Beschreiben Sie, was beim Wechsel des Tablets zwischen zwei Zugangspunkten geschieht und wie er schneller wird."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Tablet misst die Signalstärke und meldet sich beim stärkeren Zugangspunkt an (Roaming).",
+        "Ohne Hilfe dauert die neue Anmeldung (802.1X) spürbar lange.",
+        "Mit schnellem Roaming (IEEE 802.11r) werden die Schlüssel vorab verteilt, der Wechsel dauert nur Millisekunden."
+       ],
+       "hinweise": [
+        {
+         "text": "Wechsel zum stärkeren Zugangspunkt",
+         "punkte": 1
+        },
+        {
+         "text": "Dauer der Anmeldung",
+         "punkte": 1
+        },
+        {
+         "text": "Beschleunigung genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum benachbarte Zugangspunkte verschiedene Kanäle nutzen."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Auf demselben Kanal teilen sich die Zugangspunkte die Funkzeit.",
+        "Sie stören sich gegenseitig, die Datenrate sinkt.",
+        "Mit getrennten Kanälen arbeiten sie gleichzeitig."
+       ],
+       "hinweise": [
+        {
+         "text": "geteilte Funkzeit",
+         "punkte": 1
+        },
+        {
+         "text": "Störungen",
+         "punkte": 1
+        },
+        {
+         "text": "Wirkung getrennter Kanäle",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, die die Richtfunkstrecke gegen fremden Zugriff schützen."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Verschlüsselung mit AES und eigenem Schlüssel",
+        "nur die beiden bekannten Geräte zulassen",
+        "Verwaltung nur aus dem Verwaltungs-VLAN",
+        "Standardkennwörter ändern",
+        "Firmware aktuell halten"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Routen zwischen den Standorten",
+     "punkte": 23,
+     "einleitung": [
+      "Die Router arbeiten mit statischen Routen. Den Aufbau zeigt Anlage 2."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die fehlenden Next Hops. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Router",
+         "Ziel",
+         "Next Hop"
+        ],
+        "zeilen": [
+         [
+          "R1",
+          "172.16.40.0/24",
+          "192.168.100.2"
+         ],
+         [
+          "R1",
+          "172.16.60.0/24",
+          {
+           "loesung": [
+            "192.168.100.2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "R2",
+          "172.16.60.0/24",
+          {
+           "loesung": [
+            "192.168.100.6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "R2",
+          "0.0.0.0/0",
+          {
+           "loesung": [
+            "192.168.100.1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "R3",
+          "0.0.0.0/0",
+          {
+           "loesung": [
+            "192.168.100.5"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "R1 zum Klärwerk: über R2 (192.168.100.2)",
+        "R2 zum Klärwerk: R3 (192.168.100.6)",
+        "R2 Standardroute: R1 (192.168.100.1)",
+        "R3 Standardroute: R2 (192.168.100.5)"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Zahl der nutzbaren Adressen in einem /30-Netz."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Adressen",
+          "art": "zahl",
+          "loesung": [
+           "2"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "2^2 − 2 = 2"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum zwischen den Routern /30-Netze verwendet werden."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Zwischen zwei Routern werden genau zwei Adressen gebraucht.",
+        "Ein /30 hat genau zwei nutzbare Adressen.",
+        "So wird kein Adressraum verschwendet."
+       ],
+       "hinweise": [
+        {
+         "text": "zwei Adressen nötig",
+         "punkte": 1
+        },
+        {
+         "text": "/30 passt genau",
+         "punkte": 1
+        },
+        {
+         "text": "sparsam",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erlaeutern",
+       "text": [
+        "Auf R2 fehlt die Route zum Klärwerk. Erläutern Sie, was mit einem Paket vom Rathaus an 172.16.60.10 geschieht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "R1 schickt das Paket richtig an R2.",
+        "R2 kennt das Netz nicht und nimmt seine Standardroute zurück zu R1.",
+        "Das Paket pendelt zwischen R1 und R2, bis die TTL abgelaufen ist, und wird verworfen."
+       ],
+       "hinweise": [
+        {
+         "text": "R1 leitet an R2",
+         "punkte": 1
+        },
+        {
+         "text": "R2 nutzt die Standardroute",
+         "punkte": 1
+        },
+        {
+         "text": "Schleife bis TTL 0",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die kleinste Sammelroute, die 172.16.40.0/24 und 172.16.60.0/24 umfasst."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Sammelroute",
+          "art": "text",
+          "loesung": [
+           "172.16.32.0/19"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "loesung": [
+        "40 = 0010 1000, 60 = 0011 1100: gleich sind die ersten 3 Bit des dritten Oktetts",
+        "16 + 3 = 19 Bit: 172.16.32.0/19 (172.16.32.0 bis 172.16.63.255)"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Ein PC im Rathaus führt tracert zum Prozessleitsystem 172.16.60.10 aus. Ermitteln Sie die Adressen der ersten drei Stationen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Station 1",
+          "art": "ip",
+          "loesung": [
+           "172.16.10.1"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Station 2",
+          "art": "ip",
+          "loesung": [
+           "192.168.100.2"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Station 3",
+          "art": "ip",
+          "loesung": [
+           "192.168.100.6"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "1: Gateway R1 172.16.10.1",
+        "2: R2 auf der Seite zu R1 192.168.100.2",
+        "3: R3 auf der Seite zu R2 192.168.100.6"
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Für den Ausfall der Richtfunkstrecke gibt es einen LTE-Router am Klärwerk. Erläutern Sie, wie eine statische Ersatzroute (Floating Static Route) funktioniert."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Eine zweite Route zum selben Ziel bekommt einen schlechteren Wert (höhere administrative Distanz).",
+        "Solange die Hauptroute gilt, wird sie nicht benutzt.",
+        "Fällt die Richtfunkstrecke aus, rückt die Ersatzroute über LTE nach."
+       ],
+       "hinweise": [
+        {
+         "text": "schlechterer Wert",
+         "punkte": 1
+        },
+        {
+         "text": "ruht im Normalbetrieb",
+         "punkte": 1
+        },
+        {
+         "text": "übernimmt bei Ausfall",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Nachteile statischer Routen."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "jede Änderung von Hand an allen Routern",
+        "keine automatische Anpassung bei Ausfällen",
+        "Fehler durch Tippfehler",
+        "bei vielen Netzen unübersichtlich"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Zugriff auf das Klärwerk",
+     "punkte": 27,
+     "einleitung": [
+      "Das Prozessleitsystem 172.16.60.10 steuert das Klärwerk. Vorgaben: Nur der Leitstand-PC 172.16.40.15 darf die Weboberfläche (TCP 443) nutzen. Nur der IT-PC 172.16.10.50 darf sich per SSH (TCP 22) anmelden. Sonst ist kein Zugriff in das Netz des Klärwerks erlaubt.",
+      "R3 prüft Pakete aus Richtung R2 mit der Zugriffsliste in Anlage 3."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ermitteln Sie für die Pakete die zutreffende Regel der Liste und das Ergebnis. Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Paket",
+         "Regel",
+         "Ergebnis"
+        ],
+        "zeilen": [
+         [
+          "172.16.40.15 an 172.16.60.10, TCP 443",
+          "10",
+          "erlaubt"
+         ],
+         [
+          "172.16.40.16 an 172.16.60.10, TCP 443",
+          {
+           "loesung": [
+            "30"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "verweigert",
+            "abgelehnt",
+            "verboten"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "172.16.10.77 an 172.16.60.10, TCP 22",
+          {
+           "loesung": [
+            "20"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "erlaubt"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "172.16.10.50 an 172.16.60.10, TCP 3389",
+          {
+           "loesung": [
+            "30"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "verweigert",
+            "abgelehnt",
+            "verboten"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "172.16.40.16: nicht der Leitstand-PC, Regel 30 verweigert",
+        "172.16.10.77: Regel 20 erlaubt das ganze Netz 172.16.10.0/24 (Fehler der Liste)",
+        "TCP 3389: keine Erlaubnis, Regel 30 verweigert"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "korrigieren",
+       "text": [
+        "Regel 20 erlaubt mehr als vorgegeben. Korrigieren Sie die Quelle in Regel 20."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Quelle in Regel 20",
+          "art": "text",
+          "loesung": [
+           "host 172.16.10.50",
+           "172.16.10.50",
+           "172.16.10.50 0.0.0.0"
+          ],
+          "punkte": 3
+         }
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "20 permit tcp host 172.16.10.50 host 172.16.60.10 eq 22"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum das Prozessleitsystem besonders geschützt werden muss."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Das Klärwerk gehört zur Wasserwirtschaft, also zur kritischen Infrastruktur.",
+        "Ein Angriff kann Umwelt und Gesundheit schaden, nicht nur Daten.",
+        "Für solche Anlagen gelten strengere gesetzliche Vorgaben zur IT-Sicherheit."
+       ],
+       "hinweise": [
+        {
+         "text": "kritische Infrastruktur",
+         "punkte": 1
+        },
+        {
+         "text": "Folgen eines Angriffs",
+         "punkte": 1
+        },
+        {
+         "text": "gesetzliche Vorgaben",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Das Prozessleitsystem soll seine Meldungen an den Syslog-Server im Rathaus senden. Ermitteln Sie die Angaben für die nötige Freigabe auf R1."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Protokoll",
+          "art": "text",
+          "loesung": [
+           "UDP"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Zielport",
+          "art": "zahl",
+          "loesung": [
+           "514"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "Zieladresse",
+          "art": "ip",
+          "loesung": [
+           "172.16.10.20"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "UDP 514 an 172.16.10.20"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einer einfachen Zugriffsliste (Paketfilter) und einer zustandsorientierten Firewall."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Paketfilter: prüft jedes Paket einzeln nach Adressen und Ports; Antworten brauchen eigene Regeln.",
+        "Zustandsorientiert: merkt sich erlaubte Verbindungen, lässt nur passende Antworten durch und erkennt unpassende Pakete."
+       ],
+       "hinweise": [
+        {
+         "text": "Paketfilter erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zustandsorientiert erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum Regel 40 in der Liste steht und warum sie die Vorgaben nicht verletzt."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Am Ende jeder Liste wird sonst alles verweigert.",
+        "Regel 40 lässt den übrigen Verkehr (z. B. Antworten und Verkehr zum Router R3) durch.",
+        "Regel 30 hat vorher schon alles ins Netz des Klärwerks gesperrt, was nicht erlaubt ist."
+       ],
+       "hinweise": [
+        {
+         "text": "implizites Verweigern am Ende",
+         "punkte": 1
+        },
+        {
+         "text": "Zweck von Regel 40",
+         "punkte": 1
+        },
+        {
+         "text": "Regel 30 schützt das Klärwerk",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei weitere Maßnahmen zum Schutz des Prozessleitsystems."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "kein Zugang zum Internet",
+        "Fernwartung nur über VPN mit zwei Faktoren",
+        "Zugriffe protokollieren und auswerten",
+        "Sicherheitsupdates nach Freigabe des Herstellers",
+        "Notbetrieb von Hand vorbereiten"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die Wildcard-Maske für das Netz 172.16.40.0/24."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Wildcard-Maske",
+          "art": "text",
+          "loesung": [
+           "0.0.0.255"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "loesung": [
+        "255.255.255.255 − 255.255.255.0 = 0.0.0.255"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

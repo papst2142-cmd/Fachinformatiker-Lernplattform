@@ -227,7 +227,6 @@ public partial class GeraetetexteTests
         ("Views/DashboardSeite.cs", "if (Pc || w.Faellig.Wiederholen)", "Verhalten: \"Jetzt wiederholen\" am Handy nur mit Faelligem (R3, P2-6)"),
         ("Views/Navigationsleisten.cs", "var raster = new Grid { ColumnDefinitions = new ColumnDefinitions(string.Join(\",\", Enumerable.Repeat(\"*\", Texte.NavigationHandy.Count))) };", "Aufbau: untere Leiste (B1, B5)"),
         ("Views/Navigationsleisten.cs", "foreach (var punkt in Texte.NavigationHandy)", "Aufbau: untere Leiste (B1, B5)"),
-        ("Views/KlausurTeil.cs", "private static readonly bool Pc = !OperatingSystem.IsAndroid();", "Schalter (B12)"),
         ("Views/AbschlussprojektSeite.cs", "private static readonly bool Handy = OperatingSystem.IsAndroid();", "Schalter"),
         ("Views/AbschlussprojektSeite.cs", "var daten = _a.ExportDaten(endung, Handy, DateTime.Now);", "Technik: Textdatei PC CRLF mit BOM, Handy LF ohne BOM (app_gui 4736, main.py 2388), kein Anzeigetext"),
         ("Views/OptionenSeite.cs", "private static readonly bool Pc = !OperatingSystem.IsAndroid();", "Schalter"),

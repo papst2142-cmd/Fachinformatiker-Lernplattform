@@ -31,6 +31,18 @@ public sealed record EchtAnlage(string Nr, string Titel, string Art, IReadOnlyLi
 
     /// <summary>A 1.20.0: Felder einer CSV-Anlage je Zeile (Zeile 0 = Kopf), sonst leer.</summary>
     public IReadOnlyList<IReadOnlyList<string>> Felder { get; init; } = [];
+
+    /// <summary>Format 7: Datenbank einer Anlage der Art "datenbank" (Tabellenmodell mit Daten fuer SQL), sonst null.</summary>
+    public EchtDatenbank? Datenbank { get; init; }
+
+    /// <summary>Format 7: Notation eines Sinnbildblatts (Art "sinnbilder": epk, uml, er), sonst leer.</summary>
+    public string Notation { get; init; } = "";
+
+    /// <summary>Format 7: vorgegebenes Diagramm einer Anlage der Art "diagramm" (gezeichnet, nie Foto), sonst null.</summary>
+    public EchtDiagramm? Diagramm { get; init; }
+
+    /// <summary>Format 7: vorgegebenes Sequenzdiagramm einer Anlage der Art "diagramm", sonst null.</summary>
+    public EchtSequenz? Sequenz { get; init; }
 }
 
 /// <summary>Bewertungshinweis zum Selbstbewerten (ein Haekchen mit Punkten).</summary>
@@ -80,6 +92,33 @@ public sealed record EchtAntwort(string Form)
 
     /// <summary>A 1.20.0 (Nico 2a): "leer = unveraendert" gilt (leere Zellen ohne Kaestchen erlaubt).</summary>
     public bool LeerUnveraendert { get; init; }
+
+    /// <summary>Format 7: SQL-Aufgabe (Form "sql"), sonst null.</summary>
+    public EchtSqlAufgabe? Sql { get; init; }
+
+    /// <summary>Format 7: Datenbank der SQL-Aufgabe (aus der Anlage, beim Laden gesetzt), sonst null.</summary>
+    public EchtDatenbank? SqlDatenbank { get; init; }
+
+    /// <summary>Format 7: Netzplan der Projektplanung (Form "netzplan"), sonst null.</summary>
+    public EchtProjektnetz? Projektnetz { get; init; }
+
+    /// <summary>Format 7: relationales Modell, Musterloesung (Form "relational"), sonst leer.</summary>
+    public IReadOnlyList<EchtRelTabelle> Relational { get; init; } = [];
+
+    /// <summary>Format 7: relationales Modell, vorgegebener Anfang (leer = keiner).</summary>
+    public IReadOnlyList<EchtRelTabelle> RelationalVorgabe { get; init; } = [];
+
+    /// <summary>Format 7: Achsen-Diagramm (Form "achsen"), sonst null.</summary>
+    public EchtAchsen? Achsen { get; init; }
+
+    /// <summary>Format 7: Skizzenflaeche (Form "skizze"), sonst null.</summary>
+    public EchtSkizze? Skizze { get; init; }
+
+    /// <summary>Format 7: Sequenzdiagramm (Form "zeichnen", Diagramm "sequenz"): Musterloesung, sonst null.</summary>
+    public EchtSequenz? Sequenz { get; init; }
+
+    /// <summary>Format 7: Sequenzdiagramm, vorgegebener Anfang, sonst null.</summary>
+    public EchtSequenz? SequenzVorgabe { get; init; }
 }
 
 /// <summary>Eine Teilaufgabe (a, b, ba, bb ...).</summary>
@@ -105,6 +144,9 @@ public sealed record EchtTeil(string Nr, string Operator, IReadOnlyList<string> 
     {
         EchtSaetze.FormZeilen or EchtSaetze.FormAngaben or EchtSaetze.FormZeichnen => Punkte,
         EchtSaetze.FormRechnen => Punkte - Antwort.PunkteErgebnis,
+        EchtSaetze.FormRelational or EchtSaetze.FormSkizze => Punkte,
+        EchtSaetze.FormSql => Punkte - (Antwort.Sql?.PunkteErgebnis ?? 0),
+        EchtSaetze.FormAchsen => Punkte - (Antwort.Achsen?.PunkteWerte ?? 0),
         _ => 0,
     };
 }
@@ -129,6 +171,15 @@ public sealed record EchtSatz(string Kennung, string Fachrichtung, string Bereic
     public string? Aufbau { get; init; }
 
     public bool Paar => Aufbau == EchtSaetze.AufbauPaar;
+
+    /// <summary>
+    /// Pruefung 2026 (Format 7, Teil-Thread L-A, Weisungen L-06/L-08 Nico 4a): Aufbau "2026" = Satz nach dem Strukturblatt 2026
+    /// (FISI, FIDP, FIDV), Spannen je Fachrichtung und Bereich in <see cref="EchtSaetze.Spanne2026"/>.
+    /// </summary>
+    public bool Neu2026 => Aufbau == EchtSaetze.Aufbau2026;
+
+    /// <summary>Format 7: vier kurze Themen, eins je Aufgabe (Name in "Satz wählen"); leer bei aelteren Saetzen.</summary>
+    public IReadOnlyList<string> Themen { get; init; } = [];
 
     /// <summary>
     /// A 1.8.0 (Weisung P12-372): Fassung des Satzes (ohne Feld 1). Eine hoehere Fassung derselben Kennung steht weiter hinten
@@ -203,7 +254,44 @@ public static class EchtSaetze
     /// 5 = Struktogramm im Baukasten (Diagramm "struktogramm" mit Baum "bloecke", A 1.12.0, Weisung P12-390),
     /// 6 = Schreibtischtest, Ausgabe- und Datenauszug-Anlage (A 1.20.0, W2, Weisung P12-446).
     /// </summary>
-    public const int Format = 6;
+    public const int Format = 7;
+
+    /// <summary>Aufbau eines Satzes nach dem Strukturblatt 2026 (ab Format 7, FISI, FIDP, FIDV Bereich 1 und 2).</summary>
+    public const string Aufbau2026 = "2026";
+
+    /// <summary>Hoechstens so viele Zeichen je Thema (Feld "themen", Format 7).</summary>
+    public const int ThemaLaenge = 24;
+
+    /// <summary>
+    /// Spannen eines Bereichs: Punkte je Aufgabe, Teilaufgaben (gleicher erster Buchstabe) je Aufgabe, Eintraege je Aufgabe,
+    /// Punkte je Teilaufgabe und je Eintrag, Zahl der englischen Anlagen, Zahl der Teile zum Englischen.
+    /// </summary>
+    public sealed record Spanne(int AufgabeMin, int AufgabeMax, int TaMin, int TaMax, int EintraegeMax, int TaPunkteMax,
+        int EnglischMin, int EnglischMax, int EnglischTeileMax);
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 3, Strukturblatt 2026 Abschnitt 3): Spannen je Fachrichtung und Bereich der
+    /// Saetze mit Aufbau "2026"; null = fuer diese Fachrichtung und diesen Bereich gibt es den Aufbau nicht.
+    /// </summary>
+    public static Spanne? Spanne2026(string fachrichtung, string bereich) => (fachrichtung, bereich) switch
+    {
+        ("si", B1) => new(21, 28, 4, 8, 12, 12, 1, 1, 12),
+        ("si", B2) => new(21, 29, 5, 11, 12, 7, 1, 3, 12),
+        ("dpa", B1) => new(22, 28, 3, 6, 10, 18, 0, 0, 0),
+        ("dpa", B2) => new(21, 28, 3, 7, 10, 9, 1, 1, 12),
+        ("dv", B1) => new(23, 28, 4, 8, 12, 9, 1, 1, 12),
+        ("dv", B2) => new(20, 28, 5, 8, 12, 8, 1, 1, 2),
+        _ => null,
+    };
+
+    /// <summary>
+    /// Spannen der FIAE-Satzpaare (Strukturblatt Abschnitt 7); seit Format 7 in Bereich 2 nach dem Strukturblatt 2026 ab 2
+    /// Teilaufgaben und bis 20 Punkte je Teilaufgabe (Weisung L-07). Englisch regeln <see cref="PaarRegeln"/> und
+    /// <see cref="PaarePruefen"/>.
+    /// </summary>
+    public static Spanne SpannePaar(string bereich) => bereich == B2
+        ? new(20, 30, 2, 6, 10, 20, 0, 1, 12)
+        : new(20, 30, 3, 6, 10, 14, 0, 1, 12);
 
     /// <summary>Aufbau eines Satzes im FIAE-Satzpaar (Strukturblatt Abschnitt 7).</summary>
     public const string AufbauPaar = "paar";
@@ -224,6 +312,21 @@ public static class EchtSaetze
     public const string FormZeichnen = "zeichnen";
     public const string FormSchreibtischtest = "schreibtischtest";
 
+    /// <summary>Format 7 (Format-Blatt L-A-01 Abschnitt 6.5): SQL schreiben und ausfuehren.</summary>
+    public const string FormSql = "sql";
+
+    /// <summary>Format 7 (Abschnitt 6.2): Netzplan der Projektplanung.</summary>
+    public const string FormNetzplan = EchtProjektnetzRechnung.Form;
+
+    /// <summary>Format 7 (Abschnitt 6.3): relationales Modell.</summary>
+    public const string FormRelational = EchtFormen2026.Relational;
+
+    /// <summary>Format 7 (Abschnitt 6.4): Diagramm mit Achsen skizzieren.</summary>
+    public const string FormAchsen = EchtFormen2026.Achsen;
+
+    /// <summary>Format 7 (Abschnitt 6.7): Skizzenflaeche.</summary>
+    public const string FormSkizze = EchtFormen2026.Skizze;
+
     /// <summary>Antwortformen der Welle 1 (Format 1).</summary>
     public static readonly IReadOnlyList<string> Formen = [FormZeilen, FormAngaben, FormRechnen, FormTabelle, FormLuecke, FormAuswahl];
 
@@ -232,6 +335,9 @@ public static class EchtSaetze
 
     /// <summary>Antwortformen ab Format 6 (A 1.20.0): dazu der Schreibtischtest.</summary>
     public static readonly IReadOnlyList<string> Formen6 = [.. Formen2, FormSchreibtischtest];
+
+    /// <summary>Antwortformen ab Format 7 (Pruefung 2026): SQL, Netzplan, relationales Modell, Achsen-Diagramm, Skizze.</summary>
+    public static readonly IReadOnlyList<string> Formen7 = [.. Formen6, FormSql, FormNetzplan, FormRelational, FormAchsen, FormSkizze];
 
     /// <summary>Arten der Lueckenfelder.</summary>
     public static readonly IReadOnlyList<string> FeldArten = ["ip", "maske", "zahl", "text"];
@@ -244,6 +350,12 @@ public static class EchtSaetze
 
     /// <summary>Arten der Anlagen ab Format 6 (A 1.20.0): dazu Ausgabe und Datenauszug (CSV oder JSON).</summary>
     public static readonly IReadOnlyList<string> AnlagenArten6 = [.. AnlagenArten2, EchtDaten.Ausgabe, EchtDaten.Daten];
+
+    /// <summary>Arten der Anlagen ab Format 7: Datenbank (fuer SQL), Sinnbildblatt, vorgegebenes Diagramm.</summary>
+    public static readonly IReadOnlyList<string> AnlagenArten7 = [.. AnlagenArten6, EchtSql.Art, "sinnbilder", "diagramm"];
+
+    /// <summary>Notationen eines Sinnbildblatts (Format 7).</summary>
+    public static readonly IReadOnlyList<string> Notationen = [EchtZeichnung.Epk, EchtZeichnung.Uml, EchtZeichnung.Er];
 
     /// <summary>
     /// Operatoren mit erlaubten Punkten (Strukturblatt Abschnitt 3): Nennen 1 je Angabe (2 bis 3 Angaben),
@@ -263,7 +375,11 @@ public static class EchtSaetze
         ["zeichnen"] = "Zeichnen",
         ["korrigieren"] = "Korrigieren",
         ["vergleichen"] = "Vergleichen",
+        ["skizzieren"] = "Skizzieren",
     };
+
+    /// <summary>Operatoren, die es erst im Aufbau "2026" (Format 7) gibt.</summary>
+    public static readonly IReadOnlyList<string> Operatoren2026 = ["skizzieren"];
 
     private static readonly Regex KennungMuster = new("^(alle|si|ae|dpa|dv)_(ap1|b1|b2)_[0-9]{2}$", RegexOptions.CultureInvariant);
     private static readonly Regex NrMuster = new("^[a-j][a-j]?$", RegexOptions.CultureInvariant);
@@ -385,6 +501,7 @@ public static class EchtSaetze
             }
         }
         PaarePruefen(saetze, fehler);
+        Firmen2026Pruefen(saetze, fehler);
         return new(saetze, fehler);
     }
 
@@ -477,12 +594,27 @@ public static class EchtSaetze
             {
                 throw new EchtLadefehler("\"aufbau\" erst ab Format 3");
             }
-            if (aufbau != AufbauPaar || fachrichtung != "ae" || bereich == Ap1)
+            if (aufbau == Aufbau2026)
             {
-                throw new EchtLadefehler("\"aufbau\" kennt nur \"paar\" und gilt nur für FIAE Bereich 1 und 2");
+                if (format < 7)
+                {
+                    throw new EchtLadefehler("\"aufbau\": \"2026\" erst ab Format 7");
+                }
+                if (Spanne2026(fachrichtung, bereich) is null)
+                {
+                    throw new EchtLadefehler("\"aufbau\": \"2026\" gilt nur für FISI, FIDP und FIDV Bereich 1 und 2");
+                }
+            }
+            else if (aufbau != AufbauPaar || fachrichtung != "ae" || bereich == Ap1)
+            {
+                throw new EchtLadefehler("\"aufbau\" kennt nur \"paar\" (FIAE Bereich 1 und 2) und \"2026\" (FISI, FIDP, FIDV Bereich 1 und 2)");
             }
         }
         var paar = aufbau == AufbauPaar;
+        var neu = aufbau == Aufbau2026;
+        // Format 7: Spannen je Bereich (Satzpaar und 2026), null = bisheriger Aufbau (24 bis 26 Punkte)
+        var spanne = paar ? (format >= 7 ? SpannePaar(bereich) : SpannePaar(B1)) : neu ? Spanne2026(fachrichtung, bereich) : null;
+        var themen = Themen(s, format, neu);
         var ausgang = Zeilen(s["ausgangssituation"], "ausgangssituation");
         var anlagen = new List<EchtAnlage>();
         foreach (var a in Liste(s["anlagen"], "anlagen"))
@@ -493,7 +625,7 @@ public static class EchtSaetze
         {
             throw new EchtLadefehler("Anlagen-Nummer doppelt");
         }
-        var aufgaben = Liste(s["aufgaben"], "aufgaben").Select((a, n) => Aufgabe(a, n + 1, anlagen, format, paar)).ToList();
+        var aufgaben = Liste(s["aufgaben"], "aufgaben").Select((a, n) => Aufgabe(a, n + 1, anlagen, format, paar, neu, spanne)).ToList();
         if (aufgaben.Count != 4)
         {
             throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{aufgaben.Count} Aufgaben statt 4"));
@@ -528,6 +660,10 @@ public static class EchtSaetze
         {
             PaarRegeln(englisch, aufgaben, alleTeile);
         }
+        else if (neu)
+        {
+            Regeln2026(spanne!, anlagen, alleTeile);
+        }
         else
         {
             if (englisch != 1)
@@ -545,7 +681,108 @@ public static class EchtSaetze
         {
             throw new EchtLadefehler("die Zeitfrage braucht mindestens zwei Antworten");
         }
-        return new EchtSatz(kennung, fachrichtung, bereich, firma, minuten, ausgang, aufgaben, anlagen, zeitfrage) { Aufbau = aufbau };
+        return new EchtSatz(kennung, fachrichtung, bereich, firma, minuten, ausgang, aufgaben, anlagen, zeitfrage) { Aufbau = aufbau, Themen = themen };
+    }
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 2, Nico 4a): Feld "themen" = genau 4 kurze Themen (je 1 bis
+    /// <see cref="ThemaLaenge"/> Zeichen, ohne Leerraum am Rand, keine zwei gleich); Pflicht im Aufbau "2026", sonst nicht erlaubt.
+    /// </summary>
+    private static IReadOnlyList<string> Themen(JsonObject s, int format, bool neu)
+    {
+        if (s["themen"] is null)
+        {
+            return neu ? throw new EchtLadefehler("\"themen\" fehlt (4 kurze Themen, eins je Aufgabe)") : [];
+        }
+        if (!neu)
+        {
+            throw new EchtLadefehler(format < 7 ? "\"themen\" erst ab Format 7" : "\"themen\" gibt es nur im Aufbau \"2026\"");
+        }
+        var themen = Zeilen(s["themen"], "themen");
+        if (themen.Count != 4)
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{themen.Count} Themen statt 4 (eins je Aufgabe)"));
+        }
+        if (themen.FirstOrDefault(x => x.Length is 0 || x.Length > ThemaLaenge || x.Trim() != x) is { } lang)
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture,
+                $"Thema \"{lang}\" muss 1 bis {ThemaLaenge} Zeichen haben, ohne Leerzeichen am Rand"));
+        }
+        if (themen.Distinct(StringComparer.Ordinal).Count() != 4)
+        {
+            throw new EchtLadefehler("zwei Themen sind gleich");
+        }
+        return themen;
+    }
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 3): Englisch im Aufbau "2026": so viele englische Anlagen wie der Bereich erlaubt,
+    /// jede mit mindestens einem Teil zum Englischen, der auf sie verweist; die Teile zum Englischen zusammen hoechstens 12
+    /// Punkte und hoechstens so viele, wie der Bereich erlaubt.
+    /// </summary>
+    private static void Regeln2026(Spanne spanne, List<EchtAnlage> anlagen, List<EchtTeil> alleTeile)
+    {
+        var englisch = anlagen.Where(a => a.Art == "englisch").ToList();
+        if (englisch.Count < spanne.EnglischMin || englisch.Count > spanne.EnglischMax)
+        {
+            throw new EchtLadefehler(spanne.EnglischMin == spanne.EnglischMax
+                ? string.Create(CultureInfo.InvariantCulture, $"{englisch.Count} englische Texte, in diesem Bereich genau {spanne.EnglischMin}")
+                : string.Create(CultureInfo.InvariantCulture, $"{englisch.Count} englische Texte, in diesem Bereich {spanne.EnglischMin} bis {spanne.EnglischMax}"));
+        }
+        if (englisch.FirstOrDefault(a => !alleTeile.Any(t => t.Englisch && t.Anlagen.Contains(a.Nr))) is { } ohne)
+        {
+            throw new EchtLadefehler("keine Teilaufgabe zum englischen Text (Anlage " + ohne.Nr + ")");
+        }
+        var teile = alleTeile.Where(t => t.Englisch).ToList();
+        if (teile.Count > spanne.EnglischTeileMax)
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture,
+                $"{teile.Count} Teile zum englischen Text, in diesem Bereich höchstens {spanne.EnglischTeileMax}"));
+        }
+        var punkte = teile.Sum(t => t.Punkte);
+        if (punkte > 12)
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"die Teile zum englischen Text ergeben {punkte} Punkte, höchstens 12"));
+        }
+    }
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 1): Firmen der Saetze mit Aufbau "2026". FIDP: dpa_b1_nn und dpa_b2_nn bilden ein
+    /// Paar mit derselben Firma (beide muessen gueltig da sein); sonst kommt die Firma eines 2026-Satzes in keinem anderen Satz
+    /// vor. Abgewiesen wird jeweils der spaetere Satz (bei FIDP beide), bis nichts mehr faellt.
+    /// </summary>
+    private static void Firmen2026Pruefen(List<EchtSatz> saetze, List<EchtFehler> fehler)
+    {
+        bool weiter;
+        do
+        {
+            weiter = false;
+            foreach (var s in saetze.Where(s => s.Neu2026).ToList())
+            {
+                string? grund = null;
+                var partner = s.Fachrichtung == "dpa" ? saetze.FirstOrDefault(x => x.Kennung == Partner(s.Kennung)) : null;
+                if (s.Fachrichtung == "dpa")
+                {
+                    grund = partner is null || !partner.Neu2026 ? "der Partner " + Partner(s.Kennung) + " (FIDP, gleiche Firma) fehlt oder ist ungültig"
+                        : partner.Firma != s.Firma ? "der Partner " + partner.Kennung + " hat eine andere Firma (FIDP: eine Firma für Bereich 1 und 2)"
+                        : null;
+                }
+                if (grund is null)
+                {
+                    var stelle = saetze.IndexOf(s);
+                    var frueher = saetze.Take(stelle).FirstOrDefault(x => x.Firma == s.Firma && x != partner)
+                        ?? saetze.Skip(stelle + 1).FirstOrDefault(x => x.Firma == s.Firma && x != partner && !x.Neu2026);
+                    grund = frueher is null ? null : "die Firma " + s.Firma + " steht schon in " + frueher.Kennung;
+                }
+                if (grund is not null)
+                {
+                    saetze.Remove(s);
+                    fehler.Add(new(s.Kennung, grund));
+                    weiter = true;
+                }
+            }
+        }
+        while (weiter);
     }
 
     /// <summary>
@@ -591,12 +828,37 @@ public static class EchtSaetze
     {
         var nr = Pflicht(a, "nr");
         var art = Pflicht(a, "art");
-        if (!(format >= 6 ? AnlagenArten6 : format >= 2 ? AnlagenArten2 : AnlagenArten).Contains(art))
+        if (!(format >= 7 ? AnlagenArten7 : format >= 6 ? AnlagenArten6 : format >= 2 ? AnlagenArten2 : AnlagenArten).Contains(art))
         {
             throw new EchtLadefehler("Anlage " + nr + ": unbekannte Art \"" + art + "\""
-                + (AnlagenArten2.Contains(art) ? " (erst ab Format 2)" : AnlagenArten6.Contains(art) ? " (erst ab Format 6)" : ""));
+                + (AnlagenArten2.Contains(art) ? " (erst ab Format 2)" : AnlagenArten6.Contains(art) ? " (erst ab Format 6)"
+                    : AnlagenArten7.Contains(art) ? " (erst ab Format 7)" : ""));
         }
         var titel = Pflicht(a, "titel");
+        if (art == EchtSql.Art)
+        {
+            return new EchtAnlage(nr, titel, art, [], [], []) { Datenbank = EchtSql.Datenbank(a, "Anlage " + nr) };
+        }
+        if (art == "sinnbilder")
+        {
+            var notation = Text(a["notation"]) ?? "";
+            return Notationen.Contains(notation) ? new EchtAnlage(nr, titel, art, [], [], []) { Notation = notation }
+                : throw new EchtLadefehler("Anlage " + nr + ": \"notation\" ist epk, uml oder er");
+        }
+        if (art == "diagramm")
+        {
+            var d = a["diagramm"] as JsonObject ?? throw new EchtLadefehler("Anlage " + nr + ": \"diagramm\" fehlt");
+            var dart = Text(d["art"]) ?? "";
+            if (dart == EchtFormen2026.Sequenz)
+            {
+                return new EchtAnlage(nr, titel, art, [], [], []) { Sequenz = EchtFormen2026.SequenzLesen(d, "Anlage " + nr) };
+            }
+            if (!EchtZeichnung.Bausteine.ContainsKey(dart))
+            {
+                throw new EchtLadefehler("Anlage " + nr + ": Diagramm muss uml, er, klasse, usecase, epk oder sequenz sein");
+            }
+            return new EchtAnlage(nr, titel, art, [], [], []) { Diagramm = EchtZeichnung.Diagramm(d, dart, vollstaendig: true, "Anlage " + nr) };
+        }
         if (art is EchtDaten.Ausgabe or EchtDaten.Daten)
         {
             // A 1.20.0 (W2): Ausgabe mit Eingabezeilen, Datenauszug CSV oder JSON (strenge Ladepruefung in EchtDaten)
@@ -624,38 +886,39 @@ public static class EchtSaetze
         return new EchtAnlage(nr, titel, art, Zeilen(a["zeilen"], "Anlage " + nr + " zeilen"), [], []);
     }
 
-    private static EchtAufgabe Aufgabe(JsonObject a, int nummer, List<EchtAnlage> anlagen, int format, bool paar)
+    private static EchtAufgabe Aufgabe(JsonObject a, int nummer, List<EchtAnlage> anlagen, int format, bool paar, bool neu, Spanne? spanne)
     {
         var wo = string.Create(CultureInfo.InvariantCulture, $"Aufgabe {nummer}");
         var titel = Pflicht(a, "titel");
         var punkte = Ganz(a["punkte"]) ?? throw new EchtLadefehler(wo + ": \"punkte\" fehlt");
-        var (min, max) = paar ? (20, 30) : (24, 26);
+        var (min, max) = spanne is null ? (24, 26) : (spanne.AufgabeMin, spanne.AufgabeMax);
         if (punkte < min || punkte > max)
         {
             throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: {punkte} Punkte, erlaubt sind {min} bis {max}"));
         }
-        var teile = Liste(a["teile"], wo + " teile").Select(t => Teil(t, nummer, anlagen, format, paar)).ToList();
+        var teile = Liste(a["teile"], wo + " teile").Select(t => Teil(t, nummer, anlagen, format, paar, neu, spanne)).ToList();
         if (teile.Select(t => t.Nr).Distinct(StringComparer.Ordinal).Count() != teile.Count)
         {
             throw new EchtLadefehler(wo + ": Teilaufgabe doppelt");
         }
-        if (paar)
+        if (spanne is not null)
         {
-            // Strukturblatt Abschnitt 7: 3 bis 6 Teilaufgaben (auch mit Unterpunkten ba, bb), je 2 bis 14 Punkte
+            // Strukturblatt Abschnitt 7: 3 bis 6 Teilaufgaben (auch mit Unterpunkten ba, bb), je 2 bis 14 Punkte;
+            // Format 7: Spannen je Bereich (Satzpaar Bereich 2 und Aufbau "2026")
             var einzeln = teile.Where(t => t.Nr.Length == 1).Select(t => t.Nr[0]).ToHashSet();
             if (teile.Any(t => t.Nr.Length == 2 && einzeln.Contains(t.Nr[0])))
             {
                 throw new EchtLadefehler(wo + ": ein Buchstabe steht allein und mit Unterpunkten (z. B. b und ba)");
             }
             var gruppen = Teilaufgaben(teile);
-            if (gruppen.Count is < 3 or > 6 || teile.Count > 10)
+            if (gruppen.Count < spanne.TaMin || gruppen.Count > spanne.TaMax || teile.Count > spanne.EintraegeMax)
             {
                 throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture,
-                    $"{wo}: {gruppen.Count} Teilaufgaben mit {teile.Count} Einträgen, erlaubt sind 3 bis 6 (höchstens 10 Einträge)"));
+                    $"{wo}: {gruppen.Count} Teilaufgaben mit {teile.Count} Einträgen, erlaubt sind {spanne.TaMin} bis {spanne.TaMax} (höchstens {spanne.EintraegeMax} Einträge)"));
             }
-            if (gruppen.FirstOrDefault(g => g.Punkte is < 2 or > 14) is { Buchstabe: not '\0' } falsch)
+            if (gruppen.FirstOrDefault(g => g.Punkte < 2 || g.Punkte > spanne.TaPunkteMax) is { Buchstabe: not '\0' } falsch)
             {
-                throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: Teilaufgabe {falsch.Buchstabe} hat {falsch.Punkte} Punkte, erlaubt sind 2 bis 14"));
+                throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: Teilaufgabe {falsch.Buchstabe} hat {falsch.Punkte} Punkte, erlaubt sind 2 bis {spanne.TaPunkteMax}"));
             }
         }
         else if (teile.Count is < 5 or > 10)
@@ -670,7 +933,7 @@ public static class EchtSaetze
         return new EchtAufgabe(titel, punkte, a["einleitung"] is null ? [] : Zeilen(a["einleitung"], wo + " einleitung"), teile);
     }
 
-    private static EchtTeil Teil(JsonObject t, int aufgabe, List<EchtAnlage> anlagen, int format, bool paar)
+    private static EchtTeil Teil(JsonObject t, int aufgabe, List<EchtAnlage> anlagen, int format, bool paar, bool neu, Spanne? spanne)
     {
         var nr = Pflicht(t, "nr");
         var wo = Wo(aufgabe, nr);
@@ -685,15 +948,23 @@ public static class EchtSaetze
         }
         var text = Zeilen(t["text"], wo + " text");
         var punkte = Ganz(t["punkte"]) ?? throw new EchtLadefehler(wo + ": \"punkte\" fehlt");
-        var hoechstens = paar ? 14 : 9;
+        var hoechstens = spanne?.TaPunkteMax ?? 9;
         if (punkte < 2 || punkte > hoechstens)
         {
             throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: {punkte} Punkte, erlaubt sind 2 bis {hoechstens}"));
         }
         var angaben = Ganz(t["angaben"]) ?? 1;
-        if (paar)
+        if (Operatoren2026.Contains(op) && !neu)
         {
-            OperatorPaarPruefen(wo, op, punkte, angaben);
+            throw new EchtLadefehler(wo + ": Operator \"" + op + "\" gibt es nur im Aufbau \"2026\" (ab Format 7)");
+        }
+        if (neu)
+        {
+            Operator2026Pruefen(wo, op, punkte, angaben, t["antwort"] is JsonObject ant ? Text(ant["form"]) : null);
+        }
+        else if (paar)
+        {
+            OperatorPaarPruefen(wo, op, punkte, angaben, spanne!.TaPunkteMax);
         }
         else
         {
@@ -708,7 +979,7 @@ public static class EchtSaetze
                 throw new EchtLadefehler(wo + ": \"gebiet\" gibt es nur im Satzpaar (diagramm, pseudocode, sql)");
             }
         }
-        var antwort = Antwort(t["antwort"] as JsonObject ?? throw new EchtLadefehler(wo + ": \"antwort\" fehlt"), wo, format);
+        var antwort = Antwort(t["antwort"] as JsonObject ?? throw new EchtLadefehler(wo + ": \"antwort\" fehlt"), wo, format, anlagen, punkte);
         var verweise = t["anlagen"] is null ? [] : Zeilen(t["anlagen"], wo + " anlagen");
         if (verweise.FirstOrDefault(v => anlagen.All(a => a.Nr != v)) is { } fehlt)
         {
@@ -753,6 +1024,16 @@ public static class EchtSaetze
             EchtSchreibtisch.Pruefen(wo, teil, anlagen);
         }
         EchtDaten.ZeilenPruefen(wo, teil, anlagen);
+        if (antwort.Sql is { } sql)
+        {
+            // Format 7: die Datenbank ist eine Anlage dieses Teils; Muster und Gegenproben laufen gegen sie
+            if (!verweise.Contains(sql.Datenbank) || anlagen.First(x => x.Nr == sql.Datenbank).Datenbank is not { } db)
+            {
+                throw new EchtLadefehler(wo + ": die Datenbank " + sql.Datenbank + " ist keine Datenbank-Anlage dieses Teils (\"anlagen\")");
+            }
+            EchtSql.Pruefen(wo, sql, db);
+            return teil with { Antwort = teil.Antwort with { SqlDatenbank = db } };
+        }
         return teil;
     }
 
@@ -761,7 +1042,7 @@ public static class EchtSaetze
     /// Beschreiben/Erlaeutern 1 bis 3 Angaben mit 2 bis 3 je Angabe, Begruenden 3 je Angabe (1 bis 2), Ermitteln/Berechnen
     /// 2 bis 6, Ergaenzen 4 bis 12, Erstellen/Zeichnen 4 bis 14, Korrigieren 2 bis 8, Vergleichen 4 bis 8.
     /// </summary>
-    private static void OperatorPaarPruefen(string wo, string op, int punkte, int angaben)
+    private static void OperatorPaarPruefen(string wo, string op, int punkte, int angaben, int erstellenMax)
     {
         var (ok, regel) = op switch
         {
@@ -771,7 +1052,37 @@ public static class EchtSaetze
             "begruenden" => (angaben is 1 or 2 && punkte == 3 * angaben, "Begründen: 3 Punkte je Angabe, 1 bis 2 Angaben"),
             "ermitteln" or "berechnen" => (punkte is >= 2 and <= 6, "Ermitteln/Berechnen: 2 bis 6 Punkte"),
             "ergaenzen" => (punkte is >= 4 and <= 12, "Ergänzen: 4 bis 12 Punkte"),
-            "erstellen" or "zeichnen" => (punkte is >= 4 and <= 14, "Erstellen/Zeichnen: 4 bis 14 Punkte"),
+            "erstellen" or "zeichnen" => (punkte >= 4 && punkte <= erstellenMax,
+                string.Create(CultureInfo.InvariantCulture, $"Erstellen/Zeichnen: 4 bis {erstellenMax} Punkte")),
+            "korrigieren" => (punkte is >= 2 and <= 8, "Korrigieren: 2 bis 8 Punkte"),
+            "vergleichen" => (punkte is >= 4 and <= 8, "Vergleichen: 4 bis 8 Punkte"),
+            _ => (false, "unbekannter Operator"),
+        };
+        if (!ok)
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture,
+                $"{wo}: {punkte} Punkte bei {angaben} Angabe(n) passen nicht zur Regel ({regel})"));
+        }
+    }
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 4, Strukturblatt 2026 Abschnitt 2): Operatoren im Aufbau "2026": Nennen 1 je
+    /// Angabe (2 bis 6), Beschreiben/Erlaeutern 1 bis 3 Angaben mit 2 bis 3 je Angabe, Begruenden 3 je Angabe (1 bis 2),
+    /// Ermitteln/Berechnen 2 bis 6, Ergaenzen 3 bis 18, Erstellen/Zeichnen/Skizzieren 3 bis 20 (SQL 3 bis 8), Korrigieren 2 bis
+    /// 8, Vergleichen 4 bis 8; dazu immer die Punkte je Teilaufgabe des Bereichs.
+    /// </summary>
+    private static void Operator2026Pruefen(string wo, string op, int punkte, int angaben, string? form)
+    {
+        var (ok, regel) = op switch
+        {
+            "nennen" => (angaben is >= 2 and <= 6 && punkte == angaben, "Nennen: 2 bis 6 Angaben, 1 Punkt je Angabe"),
+            "beschreiben" or "erlaeutern" => (angaben is >= 1 and <= 3 && punkte >= 2 * angaben && punkte <= 3 * angaben,
+                "Beschreiben/Erläutern: 1 bis 3 Angaben, 2 bis 3 Punkte je Angabe"),
+            "begruenden" => (angaben is 1 or 2 && punkte == 3 * angaben, "Begründen: 3 Punkte je Angabe, 1 bis 2 Angaben"),
+            "ermitteln" or "berechnen" => (punkte is >= 2 and <= 6, "Ermitteln/Berechnen: 2 bis 6 Punkte"),
+            "ergaenzen" => (punkte is >= 3 and <= 18, "Ergänzen: 3 bis 18 Punkte"),
+            "erstellen" or "zeichnen" or "skizzieren" when form == FormSql => (punkte is >= 3 and <= 8, "SQL je Abfrage: 3 bis 8 Punkte"),
+            "erstellen" or "zeichnen" or "skizzieren" => (punkte is >= 3 and <= 20, "Erstellen/Zeichnen/Skizzieren: 3 bis 20 Punkte"),
             "korrigieren" => (punkte is >= 2 and <= 8, "Korrigieren: 2 bis 8 Punkte"),
             "vergleichen" => (punkte is >= 4 and <= 8, "Vergleichen: 4 bis 8 Punkte"),
             _ => (false, "unbekannter Operator"),
@@ -805,16 +1116,29 @@ public static class EchtSaetze
         }
     }
 
-    private static EchtAntwort Antwort(JsonObject a, string wo, int format)
+    private static EchtAntwort Antwort(JsonObject a, string wo, int format, List<EchtAnlage> anlagen, int punkte)
     {
         var form = Pflicht(a, "form");
-        if (!(format >= 6 ? Formen6 : format >= 2 ? Formen2 : Formen).Contains(form))
+        if (!(format >= 7 ? Formen7 : format >= 6 ? Formen6 : format >= 2 ? Formen2 : Formen).Contains(form))
         {
             throw new EchtLadefehler(wo + ": unbekannte Antwortform \"" + form + "\"" + (Formen2.Contains(form) ? " (erst ab Format 2)"
-                : Formen6.Contains(form) ? " (erst ab Format 6)" : ""));
+                : Formen6.Contains(form) ? " (erst ab Format 6)" : Formen7.Contains(form) ? " (erst ab Format 7)" : ""));
         }
         switch (form)
         {
+            case FormSql:
+                return new EchtAntwort(form) { Sql = EchtSql.Aufgabe(a, wo) };
+            case FormNetzplan:
+                return new EchtAntwort(form) { Projektnetz = EchtProjektnetzRechnung.Lesen(a, wo) };
+            case FormRelational:
+                var rel = EchtFormen2026.Tabellen(a["muster"], wo + " Musterlösung", vollstaendig: true);
+                var relVor = a["vorgabe"] is null ? [] : EchtFormen2026.Tabellen(a["vorgabe"], wo + " Vorgabe", vollstaendig: false);
+                EchtFormen2026.VorgabeTeilVomMuster(relVor, rel, wo);
+                return new EchtAntwort(form) { Relational = rel, RelationalVorgabe = relVor };
+            case FormAchsen:
+                return new EchtAntwort(form) { Achsen = EchtFormen2026.AchsenLesen(a, wo, punkte) };
+            case FormSkizze:
+                return new EchtAntwort(form) { Skizze = EchtFormen2026.SkizzeLesen(a, wo, anlagen) };
             case FormZeilen:
                 var zeilen = Ganz(a["zeilen"]) ?? 4;
                 if (zeilen is < 1 or > 20)
@@ -872,6 +1196,25 @@ public static class EchtSaetze
                 return new EchtAntwort(form) { Optionen = optionen, Richtig = richtig };
             case FormZeichnen:
                 var art = Pflicht(a, "diagramm");
+                if (art == EchtFormen2026.Sequenz)
+                {
+                    // Format 7: Sequenzdiagramm (Teilnehmer, Nachrichten, Fragmente), Vorgabe = Anfang des Musters
+                    if (format < 7)
+                    {
+                        throw new EchtLadefehler(wo + ": Diagramm \"" + art + "\" erst ab Format 7");
+                    }
+                    var seq = EchtFormen2026.SequenzLesen(a["muster"], wo + " Musterbild");
+                    var seqVor = a["vorgabe"] is null ? null : EchtFormen2026.SequenzLesen(a["vorgabe"], wo + " Vorgabe");
+                    if (seqVor is not null)
+                    {
+                        EchtFormen2026.SequenzVorgabe(seqVor, seq, wo);
+                    }
+                    return new EchtAntwort(form) { Diagramm = art, Sequenz = seq, SequenzVorgabe = seqVor };
+                }
+                if (EchtZeichnung.ArtenFormat7.Contains(art) && format < 7)
+                {
+                    throw new EchtLadefehler(wo + ": Diagramm \"" + art + "\" erst ab Format 7");
+                }
                 if (art == EchtStruktogramm.Art)
                 {
                     // A 1.12.0 (Weisung P12-390): Struktogramm als Baum, keine Vorgabe
@@ -891,7 +1234,7 @@ public static class EchtSaetze
                 }
                 if (!EchtZeichnung.Bausteine.ContainsKey(art))
                 {
-                    throw new EchtLadefehler(wo + ": Diagramm muss \"uml\" oder \"er\" sein");
+                    throw new EchtLadefehler(wo + ": Diagramm muss \"uml\" oder \"er\" sein (ab Format 4 auch klasse, usecase, struktogramm; ab Format 7 epk, sequenz)");
                 }
                 if (EchtZeichnung.ArtenFormat4.Contains(art) && format < 4)
                 {
@@ -952,9 +1295,15 @@ public static class EchtSaetze
                 ? null : "Tabelle: die offenen Zellen ergeben nicht die Punkte",
             FormLuecke => a.Felder.Sum(f => f.Punkte) == t.Punkte && t.Hinweise.Count == 0 ? null : "Lücken: die Felder ergeben nicht die Punkte",
             FormAuswahl => t.Hinweise.Count == 0 ? null : "Auswahl hat keine Hinweise",
+            FormSql => a.Sql!.PunkteErgebnis >= 1 && a.Sql.PunkteErgebnis <= t.Punkte && hinweise == t.Punkte - a.Sql.PunkteErgebnis ? null
+                : "SQL: Punkte des Ergebnisses plus Hinweise ergeben nicht die Punkte",
+            FormNetzplan => t.Hinweise.Count == 0 && a.Projektnetz!.Punkte == t.Punkte ? null
+                : "Netzplan: Punkte für Pfeile, Werte und kritischen Pfad ergeben nicht die Punkte (Hinweise gibt es hier nicht)",
+            FormRelational or FormSkizze => hinweise == t.Punkte ? null : "die Hinweise zur Musterlösung ergeben nicht die Punkte der Teilaufgabe",
+            FormAchsen => hinweise == t.Punkte - a.Achsen!.PunkteWerte ? null : "Achsen: Punkte der Werte plus Hinweise ergeben nicht die Punkte",
             FormSchreibtischtest => t.Hinweise.Count == 0 && EchtSchreibtisch.Punkte(a) == t.Punkte ? null
                 : "Schreibtischtest: die offenen Zellen (oder Schritte mit Punkten) ergeben nicht die Punkte",
-            FormZeichnen => t.Operator is not ("zeichnen" or "erstellen") ? "eine Zeichenaufgabe hat den Operator Zeichnen oder Erstellen"
+            FormZeichnen => t.Operator is not ("zeichnen" or "erstellen" or "skizzieren") ? "eine Zeichenaufgabe hat den Operator Zeichnen oder Erstellen (im Aufbau 2026 auch Skizzieren)"
                 : hinweise == t.Punkte ? null : "die Hinweise zum Musterbild ergeben nicht die Punkte der Teilaufgabe",
             _ => "unbekannte Antwortform",
         };
