@@ -546,6 +546,7 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
+        _g.ShaderProbe = g.ShaderProbe;
         GrafikAnwenden();
     }
 
@@ -693,6 +694,10 @@ public partial class Haupt : Node3D
             foreach (var e in _kosten)
             {
                 s.Append(KostenZeile(e, _kosten[0])).Append('\n');
+            }
+            if (_probeFehlt.Count > 0)
+            {
+                s.Append("Shader-Proben NICHT angewandt (Fall misst wie das Spiel): ").Append(string.Join(", ", _probeFehlt)).Append('\n');
             }
         }
         return s.ToString();

@@ -180,7 +180,7 @@ public partial class Haupt
         var sichtbar = new HashSet<int>();
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
-            if (!_geladen.Contains(i) || teil == 1)
+            if (!_geladen.Contains(i) || teil is 1 or 4)
             {
                 continue;
             }
@@ -205,6 +205,11 @@ public partial class Haupt
             {
                 am.Visible = teil == 0;
             }
+            else if (_netzKnoten[i] is { } boden && _d.Netze[i].Art == 10)
+            {
+                // GP-15 Untergrenze: Teil 4 = leere Szene (auch ohne Boden)
+                boden.Visible = teil != 4;
+            }
         }
         foreach (var (knoten, gruen) in _saetzeKnoten)
         {
@@ -217,7 +222,7 @@ public partial class Haupt
         _instanzenNeu = true;
         if (_fern is not null)
         {
-            _fern.Visible = teil != 1;
+            _fern.Visible = teil is not (1 or 4);
         }
     }
 

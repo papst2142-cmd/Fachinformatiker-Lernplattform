@@ -36,6 +36,11 @@ public sealed class Grafik
     /// 3 Boden + Stadtteile + Haeuser (ohne Instancing).</summary>
     public int Teil;
 
+    /// <summary>Shader-Probe (GP-15, nur in der Kostenmessung, nie gespeichert): 0 Shader wie im Spiel, 1 Einheitsfarbe
+    /// (Untergrenze Fuellrate), 2 ohne Texturen (OHNE_TEX), 3 ohne Normal-Map, 4 Winter-Teile aus (JZ 1), 5 ohne sRGB-Umrechnung
+    /// (wirkt nur unter Mobile; Compatibility rechnet ohnehin nicht um).</summary>
+    public int ShaderProbe;
+
     /// <summary>Was der laufende Renderer kann (Godot-Doku "Overview of renderers" 4.5/4.6, ehrlich, ohne Forward+).</summary>
     public static bool KannBildschirmKanten => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
 

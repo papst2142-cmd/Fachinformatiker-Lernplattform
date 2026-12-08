@@ -47,6 +47,44 @@ public partial class Haupt
         return new Shader { Code = code + "\n#include \"res://v3/sonne.gdshaderinc\"\n" };
     }
 
+    private readonly Dictionary<(Shader, int), Shader> _probeShader = [];
+
+    /// <summary>Shader-Proben, die nicht greifen (gesuchter Text fehlt im erzeugten Shader); der Bericht nennt sie, damit kein
+    /// Fall still wie die Grundlage misst.</summary>
+    private readonly SortedSet<string> _probeFehlt = new(StringComparer.Ordinal);
+
+    /// <summary>GP-15: Abwandlung des Spiel-Shaders nur fuer die Kostenmessung (Spielbild bleibt unveraendert). Jede Abwandlung
+    /// ersetzt einen festen Text; fehlt er, bleibt der Shader wie im Spiel und der Fall steht im Bericht als nicht angewandt.</summary>
+    private Shader ProbeShader(Shader basis, int probe)
+    {
+        if (_probeShader.TryGetValue((basis, probe), out var fertig))
+        {
+            return fertig;
+        }
+        var code = basis.Code;
+        const string Kopf = "render_mode unshaded, cull_disabled, fog_disabled, depth_draw_opaque;";
+        string? neu = probe switch
+        {
+            1 => "shader_type spatial;\n" + Kopf + "\nvoid fragment() { ALBEDO = vec3(0.45, 0.47, 0.5); }\n",
+            2 => Ersetzen(code, Kopf, Kopf + "\n#define OHNE_TEX"),
+            3 => Ersetzen(code, "float tg = tiefeGewicht(vWelt);", "float tg = 0.0;"),
+            4 => Ersetzen(code, "#define JZ 3", "#define JZ 1"),
+            5 => Ersetzen(code, "vec3 farbeLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(", "vec3 farbeLinear(vec3 c) { return max(c, vec3(0.0)); }\nvec3 farbeLinearAlt(vec3 c) { c = max(c, vec3(0.0)); return mix("),
+            _ => null,
+        };
+        if (neu is null || (probe == 1 && !code.Contains(Kopf, StringComparison.Ordinal)))
+        {
+            _probeFehlt.Add(probe + (basis == _instanzShader ? " (Instanz-Shader)" : " (Stadt-Shader)"));
+            neu = code;
+        }
+        var s = new Shader { Code = neu };
+        _probeShader[(basis, probe)] = s;
+        return s;
+    }
+
+    private static string? Ersetzen(string code, string alt, string neu) =>
+        code.Contains(alt, StringComparison.Ordinal) ? code.Replace(alt, neu, StringComparison.Ordinal) : null;
+
     /// <summary>Alle Einstellungen auf Viewport, Kamera, Shader, Sonne und Umgebung legen.</summary>
     private void GrafikAnwenden()
     {
@@ -66,6 +104,10 @@ public partial class Haupt
             foreach (var m in _materialien)
             {
                 var soll = _instanzMaterialien.Contains(m) ? (v3 ? _instanzLicht : _instanzShader) : (v3 ? _stadtLicht : _stadtShader);
+                if (!v3 && _g.ShaderProbe > 0)
+                {
+                    soll = ProbeShader(soll, _g.ShaderProbe);
+                }
                 if (m.Shader != soll)
                 {
                     m.Shader = soll;
@@ -246,6 +288,14 @@ public partial class Haupt
         ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; g.Stufe = 0; g.Gruen = false; }),
         ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; g.Stufe = 0; g.Gruen = false; }),
         ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; }),
+        // GP-15 (Nico Lenovo: nur Boden 60 ms = Fuellrate): Untergrenze und Zerlegung des Boden-Shaders am Geraet, je 100 %
+        ("Untergrenze: leere Szene (nur Himmel, keine Netze)", g => { g.Variante = 1; g.Teil = 4; g.Stufe = 0; g.Gruen = false; }),
+        ("Untergrenze: nur Boden, Einheitsfarbe (Fuellrate)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 1; }),
+        ("Boden-Shader: nur Boden ohne Texturen", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 2; }),
+        ("Boden-Shader: nur Boden ohne Normal-Map", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 3; }),
+        ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 4; }),
+        ("Boden-Shader: nur Boden ohne sRGB-Umrechnung (wirkt nur unter Mobile)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 5; }),
+        ("Boden-Shader: nur Boden 75 %", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.Aufloesung = 75; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
