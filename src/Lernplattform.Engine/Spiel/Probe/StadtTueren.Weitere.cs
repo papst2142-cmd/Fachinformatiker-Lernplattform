@@ -19,7 +19,8 @@ public static partial class StadtTueren
     /// </summary>
     private static float[] Flach(GrafikModell gm, Matrix4x4 lage, IReadOnlyList<int> dreiecke, Vector2 mitte, Vector2 aussen, float wand)
     {
-        if (!Matrix4x4.Invert(lage, out var zurueck))
+        // A 1.54.0 (H-11): rechnerfest, Matrix4x4.Invert rechnet auf ARM im letzten Bit anders
+        if (!MatrixUmkehr.Invertieren(lage, out var zurueck))
         {
             return gm.Ecken;
         }
