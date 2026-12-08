@@ -228,9 +228,13 @@ Regeln:
 - Freigabe: Nico 04.12.2026 19:45 MEZ im CC-Thread, Karte „Fassung 5 der Stadt 1 mit neu gerechnetem Licht anlegen“, Antwort a („Fassung 5 mit neuem Licht“), Meldung P12-387. Test: `SollwerteTests`, `StadtbauFassung5Tests` (Datei = Fassung 4 bis auf Nummer, Licht und Pruefsumme; Licht = Rechnung des Spiels, Gegenprobe Fassung 4; Schreiben bitgleich), `StadtbauFassung4Tests` (Licht der Fassung 4 = Rechnung mit den Kaesten vor P12-648), Werkzeug `LichtExportTests`.
 
 ## Nr. 39
-- Was: Update „Pruefung 2026“ (A 1.55.0 vorlaeufig, Thread L). Teil 1 (K4, Fortschritt): `tests/Vergleich/auswertung.json` (G18), Liste `pruefungen` der Faelle: Pruefungen der alten Form (Probeklausur vor dem Format 2026) heissen jetzt mit Zusatz.
+- Was: Update „Pruefung 2026“ (A 1.54.0, Thread L, Weisung L-29). Teil 1 (K4, Fortschritt): `tests/Vergleich/auswertung.json` (G18), Liste `pruefungen` der Faelle: Pruefungen der alten Form (Probeklausur vor dem Format 2026) heissen jetzt mit Zusatz.
   - Name: vorher z. B. `"AP2 · Analyse und Entwicklung von Netzwerken"`, nachher `"AP2 · Analyse und Entwicklung von Netzwerken (alte Form)"` (beim Update offen und als abgebrochen gebucht: `" (alte Form – abgebrochen)"`).
   - Kurzname: vorher z. B. `"Netzwerke"`, nachher `"Netzwerke · alte Form"` (abgebrochen: `" · alte Form, abgebrochen"`), gleich wie in „Letzte Prüfungen“ (Weisung L-23, F-K4-2).
   - 30 Zeilen in den Faellen (AP1, Konzeption, Netzwerke, WiSo); unbekannte Arten (`altform`, Pruefwerte) bleiben wie Python (rohe Kennung).
 - Grund: Weisung L-18 (Entwurf L-07): die alte Form bleibt im Verlauf sichtbar, zaehlt aber nicht mehr ins Gesamtergebnis; Pruefungen im Format 2026 stehen ohne Zusatz.
 - Freigabe: Nico 07.12.2026 20:12 MEZ (Karte, „So bauen, alte WiSo zaehlt nicht“), Weisung L-18 Punkt 3. Test: `SollwerteTests`, `FortschrittTests.AuswertungWiePython`.
+- Teil 2 (Zusammenbau, Weisung L-23/L-29): `tests/Vergleich/lerninhalte_pruefung.json` (G52), Abschnitt `pruefungssaetze` neu mit `python3.12 -I werkzeuge/vergleich/pruefe_lerninhalte.py . tests/Vergleich/lerninhalte_pruefung.json`.
+  - vorher: `format` 6, 47 Saetze; nachher: `format` 7, 46 Saetze. Weg 31 Kennungen (FISI `si_b1_01`–`06`, `si_b2_01`–`05`, FIDP `dpa_b1/b2_01`–`05`, FIDV `dv_b1/b2_01`–`05`; dazu die alten Fassungen von `alle_ap1_03`, `alle_ap1_05`, `ae_b2_09`, deren Kennung mit Fassung 2 bleibt), neu 30 Saetze 2026 (`si_`, `dpa_`, `dv_` je `b1`/`b2` `21`–`25`, Felder `aufbau` „2026“ und `gebiete`). Alle anderen Saetze und die Abschnitte `faelle`, `sichten`, `einteilung`, `echt`, `probe` unveraendert; `fehler` leer.
+  - Grund: Loeschliste L-05 (S1–S4) und neue Saetze L-B/L-C (Freigaben Nico L-14, Chat L-15/L-16), Format 7 von L-A (L-09).
+  - Freigabe: Nico (Saetze L-14, Aufgabenarten L-24/L-28, Loeschliste L-05/L-06), Weisung L-29. Test: `SollwerteTests`, `EchtInhalteW3Tests.G52_Pruefungssaetze_GleichDerUnabhaengigenPruefung`.
