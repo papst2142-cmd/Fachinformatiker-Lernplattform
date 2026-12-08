@@ -8,7 +8,11 @@ config/description="Die Stadt der Fachinformatiker Lernplattform in Godot (Test)
 run/main_scene="res://Haupt.tscn"
 config/features=PackedStringArray("4.6", "C#", "Mobile")
 config/project_settings_override="user://renderer.cfg"
-boot_splash/bg_color=Color(0.86, 0.92, 0.98, 1)
+; GP-38 Startbild (GP-16 Ordner 3): Hintergrund der Farbwelt, Logo der Lernplattform, "Die neue Darstellung startet …"
+boot_splash/bg_color=Color(0.0706, 0.0353, 0.1412, 1)
+boot_splash/image="res://bilder/startbild.png"
+boot_splash/stretch_mode=0
+boot_splash/use_filter=true
 config/version="1.54.0"
 
 [display]

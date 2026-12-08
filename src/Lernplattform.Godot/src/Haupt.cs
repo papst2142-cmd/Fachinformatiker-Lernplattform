@@ -348,6 +348,8 @@ public partial class Haupt : Node3D
     public override void _Process(double delta)
     {
         LebtSchritt();
+        StartbildSchritt();
+        TafelSchritt();
         if (NochAmRechnen())
         {
             return;
@@ -905,6 +907,16 @@ public partial class Haupt : Node3D
             // Fassade: Figur vor die Fassade stellen (sonst steht das Haus zwischen Kamera und Figur und das Spiel macht es
             // durchsichtig); sonst Figur am Start
             _ort = (a.Name.Contains("fassade", StringComparison.Ordinal) || a.Name.Contains("kaufhaus", StringComparison.Ordinal)) && a.Ziel is { } fz ? fz : new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
+            if (FotoTafelWeg() is not null)
+            {
+                // GP-38 Bau-Bilder der Mess-Tafel: Ort und Blick wie bei der Messung (Kaufhaus-Ecke, Haupt.Austausch.cs)
+                var (mx, mz) = _d.NaechsteFrei(KaufhausX, KaufhausZ);
+                _ort = new Vector3(mx, _d.BodenAn(mx, mz), mz);
+                _kamZiel = null;
+                _abstand = Abstand;
+                _neigung = NeigungStart;
+                _drehung = 0;
+            }
             LichtSetzen();
             if (a.Ziel is { } z)
             {

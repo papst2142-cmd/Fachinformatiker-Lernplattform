@@ -236,7 +236,7 @@ public partial class Haupt
             KachelnAnwenden(true);
             _messAb = jetzt;
             _messPhase = 1;
-            _status.Text = "Grafik wird für dieses Gerät eingerichtet (einmalig): " + GrafikwegStand.Name(AktuellerWeg()) + " wird gemessen …";
+            // GP-38: Titel, Schritt und Fortschritt stehen auf der Mess-Tafel (Haupt.Tafel.cs)
             return;
         }
         if (_messPhase == 1 && jetzt - _messAb >= MessEinschwingenMs)
