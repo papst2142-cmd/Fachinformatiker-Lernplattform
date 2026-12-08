@@ -1,0 +1,224 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+
+namespace Lernplattform.GodotTeil;
+
+/// <summary>Messwert eines Grafikwegs: mittlerer Bildabstand und 95 % (ms), Bilder je Sekunde. <c>null</c> im Stand =
+/// nicht gemessen; <see cref="NichtVerfuegbar"/> = der Weg lief nicht (Absturz, kein Vulkan, Godot fiel zurueck).</summary>
+public sealed record WegWert(double Mitte, double P95, double BilderJeS, string Treiber, bool NichtVerfuegbar = false)
+{
+    public static WegWert Fehlt(string grund) => new(0, 0, 0, grund, true);
+}
+
+/// <summary>
+/// Weisung GP-32 (Nico 3b, woertlich): Messung des Grafikwegs beim ersten Start schon in Phase 1. Beide Wege werden gemessen
+/// (OpenGL = Godot "Compatibility", Vulkan = Godot "Mobile"), der schnellere wird genommen. Das Ergebnis liegt in
+/// <c>&lt;Datenordner&gt;/godot/grafikweg.json</c> (nicht in lernplattform.db). Neu gemessen wird nach einem App-Update
+/// (andere App-Version), einem Treiber-Update oder auf einem anderen Grafikchip (anderer Treiberstand oder Chipname des laufenden
+/// Wegs, je Weg gespeichert) und
+/// nach dem Knopf "Grafikweg neu messen" der App (Marke <see cref="Austausch.NeuMessenDatei"/> mit neuem Inhalt).
+/// <para>Absturzfest: vor jeder Messung steht im Stand, welcher Weg gerade gemessen wird (<see cref="Laeuft"/>) und dass die
+/// Messung begonnen hat (<see cref="MessBeginn"/>). Findet ein Start das noch vor, ist die Messung abgebrochen (Absturz,
+/// Haenger) und der Weg gilt als nicht verfuegbar: nie zweimal haengen. Startet Godot zweimal nicht mit dem verlangten Weg
+/// (z. B. kein Vulkan, Godot faellt selbst auf OpenGL zurueck), gilt er ebenso als nicht verfuegbar.</para>
+/// Reine Logik ohne Godot (Tests in Lernplattform.Tests).
+/// </summary>
+public sealed record GrafikwegStand
+{
+    public const string OpenGl = "opengl", Vulkan = "vulkan";
+
+    /// <summary>Gewaehlter Weg ("" = noch nicht gemessen).</summary>
+    public string Weg { get; init; } = "";
+
+    /// <summary>Weg, der gerade gemessen wird ("" = keine Messung offen).</summary>
+    public string Laeuft { get; init; } = "";
+
+    public bool MessBeginn { get; init; }
+
+    public int Neustarts { get; init; }
+
+    public WegWert? WertOpenGl { get; init; }
+
+    public WegWert? WertVulkan { get; init; }
+
+    public string Datum { get; init; } = "";
+
+    public string AppVersion { get; init; } = "";
+
+    /// <summary>Inhalt der Marke "neu messen", die schon beruecksichtigt ist.</summary>
+    public string NeuMessenGesehen { get; init; } = "";
+
+    public WegWert? Wert(string weg) => weg == OpenGl ? WertOpenGl : WertVulkan;
+
+    public GrafikwegStand MitWert(string weg, WegWert? w) => weg == OpenGl ? this with { WertOpenGl = w } : this with { WertVulkan = w };
+
+    /// <summary>
+    /// Sieger: der Weg mit der kuerzeren mittleren Bildzeit; Vulkan nur, wenn er mehr als 5 % schneller ist (sonst OpenGL, das
+    /// auf allen Geraeten laeuft). Ist nur ein Weg verfuegbar, dieser; ist keiner verfuegbar, OpenGL.
+    /// </summary>
+    public static string Sieger(WegWert? openGl, WegWert? vulkan)
+    {
+        var gOk = openGl is { NichtVerfuegbar: false, Mitte: > 0 };
+        var vOk = vulkan is { NichtVerfuegbar: false, Mitte: > 0 };
+        if (gOk && vOk)
+        {
+            return vulkan!.Mitte < openGl!.Mitte * 0.95 ? Vulkan : OpenGl;
+        }
+        return vOk ? Vulkan : OpenGl;
+    }
+
+    public string Json() => Austausch.Text(new JsonObject
+    {
+        ["format"] = Austausch.Format,
+        ["weg"] = Weg,
+        ["laeuft"] = Laeuft,
+        ["mess_beginn"] = MessBeginn,
+        ["neustarts"] = Neustarts,
+        ["opengl"] = WertJson(WertOpenGl),
+        ["vulkan"] = WertJson(WertVulkan),
+        ["datum"] = Datum,
+        ["app_version"] = AppVersion,
+        ["neu_messen_gesehen"] = NeuMessenGesehen,
+    });
+
+    private static JsonNode? WertJson(WegWert? w) => w is null ? null : new JsonObject
+    {
+        ["mitte_ms"] = Math.Round(w.Mitte, 3),
+        ["p95_ms"] = Math.Round(w.P95, 3),
+        ["bilder_je_s"] = Math.Round(w.BilderJeS, 1),
+        ["treiber"] = w.Treiber,
+        ["nicht_verfuegbar"] = w.NichtVerfuegbar,
+    };
+
+    /// <summary>Liest den Stand; null bei fehlender oder unlesbarer Datei oder anderem Format (dann wird neu gemessen).</summary>
+    public static GrafikwegStand? Lesen(string? text)
+    {
+        var o = Austausch.Objekt(text);
+        if (o is null || Austausch.Zahl(o, "format") != Austausch.Format)
+        {
+            return null;
+        }
+        return new GrafikwegStand
+        {
+            Weg = Austausch.Txt(o, "weg"),
+            Laeuft = Austausch.Txt(o, "laeuft"),
+            MessBeginn = o["mess_beginn"] is JsonValue b && b.TryGetValue<bool>(out var mb) && mb,
+            Neustarts = Austausch.Zahl(o, "neustarts"),
+            WertOpenGl = WertLesen(o["opengl"] as JsonObject),
+            WertVulkan = WertLesen(o["vulkan"] as JsonObject),
+            Datum = Austausch.Txt(o, "datum"),
+            AppVersion = Austausch.Txt(o, "app_version"),
+            NeuMessenGesehen = Austausch.Txt(o, "neu_messen_gesehen"),
+        };
+    }
+
+    private static WegWert? WertLesen(JsonObject? o) => o is null ? null
+        : new WegWert(Austausch.Kommazahl(o, "mitte_ms"), Austausch.Kommazahl(o, "p95_ms"), Austausch.Kommazahl(o, "bilder_je_s"),
+            Austausch.Txt(o, "treiber"), o["nicht_verfuegbar"] is JsonValue v && v.TryGetValue<bool>(out var n) && n);
+
+    /// <summary>Zeile fuer Optionen und Bericht, z. B. "OpenGL, gemessen am 08.12.2026 (OpenGL 55,0, Vulkan 31,2 Bilder je Sekunde)".</summary>
+    public string Zeile()
+    {
+        if (Weg.Length == 0)
+        {
+            return "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
+        }
+        static string W(string name, WegWert? w) => w is null ? name + " nicht gemessen"
+            : w.NichtVerfuegbar ? name + ": nicht verfügbar"
+            : name + " " + w.BilderJeS.ToString("0.0", CultureInfo.GetCultureInfo("de-DE"));
+        return $"{Name(Weg)}, gemessen am {Datum} ({W("OpenGL", WertOpenGl)}, {W("Vulkan", WertVulkan)} Bilder je Sekunde)";
+    }
+
+    public static string Name(string weg) => weg == Vulkan ? "Vulkan" : "OpenGL";
+}
+
+/// <summary>Was der Godot-Teil beim Start tun soll.</summary>
+public enum GrafikwegTun
+{
+    /// <summary>Spielen mit dem laufenden Weg.</summary>
+    Spielen,
+
+    /// <summary>Den laufenden Weg jetzt messen (Stand vorher schreiben).</summary>
+    Messen,
+
+    /// <summary>Mit <see cref="GrafikwegPlan.Weg"/> neu starten (Stand vorher schreiben).</summary>
+    Neustart,
+}
+
+/// <summary>Plan fuer diesen Start: Tun, Weg und der Stand, der VOR dem Tun geschrieben wird.</summary>
+public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand Stand, string Grund)
+{
+    /// <summary>Hoechstens so viele Neustarts je Weg, bis Godot ihn wirklich nimmt; danach gilt er als nicht verfuegbar.</summary>
+    public const int NeustartsJeWeg = 2;
+
+    /// <summary>
+    /// Plan beim Start. <paramref name="aktuell"/> = Weg, mit dem Godot gerade laeuft; <paramref name="treiber"/> = sein
+    /// Treiberstand; <paramref name="marke"/> = Inhalt der Marke "neu messen" (null ohne Marke).
+    /// </summary>
+    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string? marke, string datum)
+    {
+        var s = stand ?? new GrafikwegStand();
+        if (s.Laeuft.Length == 0)
+        {
+            var grund = s.Weg.Length == 0 ? "noch nicht gemessen"
+                : s.AppVersion != appVersion ? "neue App-Version"
+                : s.Weg == aktuell && s.Wert(aktuell) is { NichtVerfuegbar: false } w && w.Treiber != treiber ? "neuer Treiber oder anderer Grafikchip"
+                : marke is not null && marke != s.NeuMessenGesehen ? "Knopf \"Grafikweg neu messen\""
+                : null;
+            if (grund is null)
+            {
+                return s.Weg == aktuell
+                    ? new GrafikwegPlan(GrafikwegTun.Spielen, aktuell, s, "gemessen")
+                    : new GrafikwegPlan(GrafikwegTun.Neustart, s.Weg, s, "gewaehlter Weg " + s.Weg);
+            }
+            s = new GrafikwegStand
+            {
+                Laeuft = GrafikwegStand.OpenGl,
+                AppVersion = appVersion,
+                NeuMessenGesehen = marke ?? s.NeuMessenGesehen,
+                Datum = datum,
+            };
+            return Phase(s, aktuell, treiber, datum, grund);
+        }
+        return Phase(s, aktuell, treiber, datum, "Messung " + s.Laeuft + " offen");
+    }
+
+    private static GrafikwegPlan Phase(GrafikwegStand s, string aktuell, string treiber, string datum, string grund)
+    {
+        while (s.Laeuft.Length > 0)
+        {
+            var weg = s.Laeuft;
+            WegWert? fehlt = s.MessBeginn ? WegWert.Fehlt("Messung abgebrochen (Absturz oder Haenger)")
+                : aktuell != weg && s.Neustarts >= NeustartsJeWeg ? WegWert.Fehlt("Godot startet nicht mit " + GrafikwegStand.Name(weg))
+                : null;
+            if (fehlt is null)
+            {
+                return aktuell == weg
+                    ? new GrafikwegPlan(GrafikwegTun.Messen, weg, s with { MessBeginn = true }, grund)
+                    : new GrafikwegPlan(GrafikwegTun.Neustart, weg, s with { Neustarts = s.Neustarts + 1 }, grund);
+            }
+            s = Weiter(s.MitWert(weg, fehlt), datum);
+        }
+        return s.Weg == aktuell
+            ? new GrafikwegPlan(GrafikwegTun.Spielen, aktuell, s, grund)
+            : new GrafikwegPlan(GrafikwegTun.Neustart, s.Weg, s, grund);
+    }
+
+    /// <summary>Nach einem Messwert (oder "nicht verfuegbar"): naechster Weg oder Wahl des Siegers.</summary>
+    public static GrafikwegStand Weiter(GrafikwegStand s, string datum) => s.Laeuft == GrafikwegStand.OpenGl
+        ? s with { Laeuft = GrafikwegStand.Vulkan, MessBeginn = false, Neustarts = 0 }
+        : s with { Laeuft = "", MessBeginn = false, Neustarts = 0, Weg = GrafikwegStand.Sieger(s.WertOpenGl, s.WertVulkan), Datum = datum };
+
+    /// <summary>Plan nach der Messung des laufenden Wegs (Stand mit dem Wert schreiben, dann ggf. neu starten).</summary>
+    public static GrafikwegPlan NachMessung(GrafikwegStand s, string aktuell, WegWert wert, string datum)
+    {
+        var neu = Weiter(s.MitWert(s.Laeuft, wert), datum);
+        if (neu.Laeuft.Length > 0)
+        {
+            return new GrafikwegPlan(GrafikwegTun.Neustart, neu.Laeuft, neu with { Neustarts = 1 }, "naechster Weg");
+        }
+        return neu.Weg == aktuell
+            ? new GrafikwegPlan(GrafikwegTun.Spielen, aktuell, neu, "Sieger " + neu.Weg)
+            : new GrafikwegPlan(GrafikwegTun.Neustart, neu.Weg, neu, "Sieger " + neu.Weg);
+    }
+}

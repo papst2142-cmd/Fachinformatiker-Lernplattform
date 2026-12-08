@@ -1,0 +1,243 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// Phase 1 (GP-31 B, GP-32): Start aus der App. Die App startet den Godot-Teil mit <c>--austausch &lt;Datenordner&gt;/godot</c>;
+/// ohne diesen Schalter laeuft er wie die Probe (Entwicklung, CI-Laeufe mit --messlauf/--foto). Mit Austausch:
+/// <list type="number">
+/// <item>Grafikweg (Nico 3b): Plan aus grafikweg.json (<see cref="GrafikwegPlan.Planen"/>); Neustart mit dem verlangten Weg
+/// (user://renderer.cfg wie die Probe) oder Messung 5 s an der Kaufhaus-Ecke (Tor-1-Blick) nach dem Vorwaermen.</item>
+/// <item>Uebergabe lesen (Grafikstufe der App), nur "Zurueck" als Knopf.</item>
+/// <item>Beim Beenden rueckgabe.json (Weg, Ladezeit, Bilder/s) und ende.txt schreiben (Android-Activity schliesst daran).</item>
+/// </list>
+/// </summary>
+public partial class Haupt
+{
+    private const double MessEinschwingenMs = 1000, MessDauerMs = 5000;
+
+    private static string? _austausch;
+    private static bool? _ausApp;
+
+    /// <summary>Ordner des Austauschs oder null (nicht aus der App gestartet).</summary>
+    private static string? AustauschOrdner()
+    {
+        if (_ausApp is null)
+        {
+            var a = AlleArgs();
+            var i = Array.IndexOf(a, Austausch.Schalter);
+            _austausch = i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+            _ausApp = _austausch is not null;
+        }
+        return _austausch;
+    }
+
+    private static bool AusApp => AustauschOrdner() is not null;
+
+    private Uebergabe? _uebergabe;
+    private GrafikwegStand? _grafikweg;
+    private int _messPhase = -1;
+    private double _messAb;
+    private Messung _wegMessung = new();
+    private string _grafikwegZeile = "";
+
+    private static string AktuellerWeg() =>
+        RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? GrafikwegStand.OpenGl : GrafikwegStand.Vulkan;
+
+    /// <summary>Treiberstand des laufenden Wegs mit Grafikchip (Name je Weg verschieden: OpenGL und Vulkan nennen den Chip
+    /// unterschiedlich, darum nur mit dem gespeicherten Wert desselben Wegs vergleichen).</summary>
+    private static string Treiber() => RenderingServer.GetCurrentRenderingDriverName() + " " + RenderingServer.GetVideoAdapterApiVersion()
+        + " | " + RenderingServer.GetVideoAdapterName();
+
+    private static string Chip() => RenderingServer.GetVideoAdapterVendor() + " " + RenderingServer.GetVideoAdapterName();
+
+    private static string Heute() => DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+    private static string AppVersion(Uebergabe? u) => u?.AppVersion is { Length: > 0 } v ? v : "unbekannt";
+
+    /// <summary>Beim Start vor dem Laden. true = Godot startet neu (nichts weiter tun).</summary>
+    private bool AustauschStart()
+    {
+        if (AustauschOrdner() is not { } ordner)
+        {
+            return false;
+        }
+        _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
+        GD.Print("AUSTAUSCH ordner=" + ordner + " uebergabe=" + (_uebergabe is null ? "fehlt oder ungueltig (Vorgaben)" : _uebergabe.ToString()));
+        // alte Ende-Marke einer frueheren Runde nie als Ende dieser Runde lesen (die App loescht sie auch vor dem Start)
+        try
+        {
+            File.Delete(Path.Combine(ordner, Austausch.EndeDatei));
+        }
+        catch (IOException e)
+        {
+            GD.PrintErr("AUSTAUSCH ende.txt nicht geloescht: " + e.Message);
+        }
+        var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)));
+        var marke = Austausch.Lesen(Path.Combine(ordner, Austausch.NeuMessenDatei));
+        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), marke, Heute());
+        GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}");
+        return PlanAusfuehren(ordner, plan);
+    }
+
+    /// <summary>Stand schreiben, dann neu starten, messen oder spielen. true = Neustart.</summary>
+    private bool PlanAusfuehren(string ordner, GrafikwegPlan plan)
+    {
+        Austausch.Schreiben(Path.Combine(ordner, Austausch.GrafikwegDatei), plan.Stand.Json());
+        _grafikweg = plan.Stand;
+        switch (plan.Tun)
+        {
+            case GrafikwegTun.Neustart:
+                WegFuerNaechstenStart(plan.Weg);
+                // Godot trennt Engine- und Benutzer-Argumente; beim Neustart beide weitergeben (sonst fehlt --austausch)
+                OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
+                GetTree().Quit();
+                return true;
+            case GrafikwegTun.Messen:
+                _messPhase = 0;
+                break;
+            default:
+                _grafikwegZeile = "Grafikweg: " + plan.Stand.Zeile();
+                break;
+        }
+        return false;
+    }
+
+    private static void WegFuerNaechstenStart(string weg)
+    {
+        var methode = weg == GrafikwegStand.OpenGl ? "gl_compatibility" : "mobile";
+        var cfg = new ConfigFile();
+        cfg.Load("user://renderer.cfg");
+        cfg.SetValue("rendering", "renderer/rendering_method", methode);
+        cfg.SetValue("rendering", "renderer/rendering_method.mobile", methode);
+        cfg.Save("user://renderer.cfg");
+    }
+
+    /// <summary>Grafikstufe der App (Uebergabe): Voreinstellung wie Tor 1 (V1, Aufloesung 100 %).</summary>
+    private void StufeAusUebergabe()
+    {
+        if (_uebergabe is null)
+        {
+            return;
+        }
+        _g.Variante = 1;
+        _g.Voreinstellung(Array.IndexOf(Uebergabe.Stufen, _uebergabe.Stufe));
+        _g.Aufloesung = 100;
+        _g.Bereinigen();
+    }
+
+    /// <summary>Je Bild: Messung des Grafikwegs (nach dem Vorwaermen 1 s einschwingen, 5 s messen, Kaufhaus-Ecke, Tag).</summary>
+    private void GrafikwegSchritt(double jetzt, double abstand)
+    {
+        EndeNachPruefen(jetzt);
+        if (_messPhase < 0 || _d is null || _vorwaermen >= 0 || _messlaufWartet is not null)
+        {
+            return;
+        }
+        if (_messPhase == 0)
+        {
+            var (mx, mz) = _d.NaechsteFrei(KaufhausX, KaufhausZ);
+            _ort = new Vector3(mx, _d.BodenAn(mx, mz), mz);
+            _kamZiel = null;
+            _abstand = Abstand;
+            _neigung = NeigungStart;
+            _drehung = 0;
+            _minute = Tag;
+            LichtSetzen();
+            _geladen.Clear();
+            KachelnAnwenden(true);
+            _messAb = jetzt;
+            _messPhase = 1;
+            _status.Text = "Grafik wird für dieses Gerät eingerichtet (einmalig): " + GrafikwegStand.Name(AktuellerWeg()) + " wird gemessen …";
+            return;
+        }
+        if (_messPhase == 1 && jetzt - _messAb >= MessEinschwingenMs)
+        {
+            _wegMessung = new Messung();
+            _messAb = jetzt;
+            _messPhase = 2;
+            return;
+        }
+        if (_messPhase == 2)
+        {
+            if (abstand > 0)
+            {
+                _wegMessung.Bild(abstand, 0, 0, 0, 0, 0, 0);
+            }
+            if (jetzt - _messAb < MessDauerMs)
+            {
+                return;
+            }
+            var e = _wegMessung.Fertig("Grafikweg " + AktuellerWeg());
+            GD.Print("GRAFIKWEG messung " + Messung.Zeile(e));
+            _messPhase = -1;
+            var plan = GrafikwegPlan.NachMessung(_grafikweg!, AktuellerWeg(), new WegWert(e.Mitte, e.P95, e.BilderJeS, Treiber()), Heute());
+            GD.Print($"GRAFIKWEG nach_messung={plan.Tun} weg={plan.Weg} grund={plan.Grund}");
+            if (!PlanAusfuehren(AustauschOrdner()!, plan))
+            {
+                // Sieger laeuft schon: zurueck zum Start, spielen
+                _ort = new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
+                _status.Text = "";
+            }
+        }
+    }
+
+    private double _endeNachMs = -2;
+
+    /// <summary>Tests (Start-Test, Emulator): <c>--ende-nach &lt;s&gt;</c> beendet die Runde s Sekunden nach dem Aufbau wie
+    /// "Zurueck" (nicht waehrend einer Grafikweg-Messung).</summary>
+    private void EndeNachPruefen(double jetzt)
+    {
+        if (_endeNachMs == -2)
+        {
+            var i = Array.IndexOf(AlleArgs(), "--ende-nach");
+            _endeNachMs = i >= 0 && i + 1 < AlleArgs().Length ? jetzt + (double.Parse(AlleArgs()[i + 1], CultureInfo.InvariantCulture) * 1000) : -1;
+        }
+        if (_endeNachMs > 0 && jetzt >= _endeNachMs && _messPhase < 0 && _vorwaermen < 0)
+        {
+            _endeNachMs = -1;
+            Zurueck();
+        }
+    }
+
+    /// <summary>"Zurueck": Rueckgabe und Ende schreiben, dann beenden.</summary>
+    private void Zurueck()
+    {
+        AustauschEnde("zurueck");
+        GetTree().Quit();
+    }
+
+    private bool _endeGeschrieben;
+
+    /// <summary>Rueckgabe (Weg, Ladezeit, Bilder/s der letzten Messung) und ende.txt schreiben; einmal je Runde.</summary>
+    private void AustauschEnde(string grund)
+    {
+        if (_endeGeschrieben || AustauschOrdner() is not { } ordner || _messPhase >= 0)
+        {
+            return;
+        }
+        _endeGeschrieben = true;
+        try
+        {
+            var e = _laufend.Anzahl > 0 ? _laufend.Fertig("ende") : null;
+            var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund);
+            Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
+            Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+            GD.Print("AUSTAUSCH ende grund=" + grund);
+        }
+        catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("AUSTAUSCH ende_fehler " + f.Message);
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest || what == NotificationWMGoBackRequest)
+        {
+            AustauschEnde(what == NotificationWMGoBackRequest ? "zurueck" : "fenster");
+        }
+    }
+}

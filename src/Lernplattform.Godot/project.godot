@@ -1,0 +1,38 @@
+; Phase 1 (Weisungen GP-31 B, GP-32): das Spiel der Fachinformatiker Lernplattform in Godot 4.6.3.
+config_version=5
+
+[application]
+
+config/name="Fachinformatiker Lernplattform Spiel"
+config/description="Die Stadt der Fachinformatiker Lernplattform in Godot (Test)"
+run/main_scene="res://Haupt.tscn"
+config/features=PackedStringArray("4.6", "C#", "Mobile")
+config/project_settings_override="user://renderer.cfg"
+boot_splash/bg_color=Color(0.86, 0.92, 0.98, 1)
+config/version="1.53.3"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
+
+[dotnet]
+
+project/assembly_name="Lernplattform.Godot"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+; Vulkan auch unter Windows (Godot nimmt sonst Direct3D 12); GP-32 misst OpenGL gegen Vulkan
+rendering_device/driver.windows="vulkan"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+anti_aliasing/quality/msaa_3d=0

@@ -20,6 +20,8 @@
     <Compile Include="..\..\src\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="StoerungsfesteQuelle.cs" />
     <!-- Welle A 0.97.0 (Weisung P12-312 Punkt 3, W2): derselbe Teiler wie beim Bauen der App (ohne die MSBuild-Aufgabe) -->
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
+    <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->
+    <Compile Include="..\..\src\Lernplattform.Godot\src\Logik\*.cs" LinkBase="GodotTeil" />
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);LERNEN_TEILE_OHNE_MSBUILD</DefineConstants>
