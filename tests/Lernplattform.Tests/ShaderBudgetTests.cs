@@ -83,8 +83,9 @@ public class ShaderBudgetTests
     public void AlleVarianten_ImBudget()
     {
         var liste = Ausgeliefert();
-        // 24 volle Programme plus je Jahreszeit drei Teilprogramme (B3) fuer Stadt und Saetze
-        Assert.Equal(48, liste.Count);
+        // 24 volle Programme plus je Jahreszeit drei Teilprogramme (B3) fuer Stadt und Saetze; dazu (B-13) fuer Niedrig je
+        // Jahreszeit 9 Programme ohne Normal-Maps (Stadt und Saetze voll und je Teil, Autos voll), gleiche Grenze wie mit Texturteilen
+        Assert.Equal(84, liste.Count);
         // jede Jahreszeit mit und ohne Texturteile ist ausgeliefert und gemessen (keine Variante faellt still heraus)
         Assert.Equal(Grenzen.Keys.OrderBy(k => k).ToList(), liste.Select(b => (b.Jahreszeit, b.OhneTex)).Distinct().OrderBy(k => k).ToList());
         var fehler = Pruefen(liste);

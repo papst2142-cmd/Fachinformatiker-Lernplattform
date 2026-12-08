@@ -66,10 +66,17 @@ public sealed partial class StadtFlaeche
     /// <remarks>
     /// A 1.53.1 (Weisung P12-695, Lenovo GPU): <paramref name="jz"/> = Jahreszeit fest im Pixel-Shader (0 Fruehling, 1 Sommer, 2 Herbst,
     /// 3 Winter, <see cref="Jahreszeitnummer"/>); vorher ein Uniform (uJz), dann blieb der Code aller Jahreszeiten im Programm.
+    /// B-13 (Nico: "Ja, Niedrig ohne Normal-Maps"): <paramref name="ohneNormalMaps"/> = Grafikstufe Niedrig; die Abrufe der
+    /// Normal-Maps fallen beim Uebersetzen weg (<c>OHNE_NORMALMAPS</c>), Mittel und Hoch behalten genau den Code von heute.
     /// </remarks>
     internal static (string Ecke, string Pixel) Quellen(bool es, GlVersion v, bool autos = false, bool instanzen = false, bool ohneTex = false, int jz = 1,
-        ShaderTeil teil = ShaderTeil.Voll)
+        ShaderTeil teil = ShaderTeil.Voll, bool ohneNormalMaps = false)
     {
+        if (ohneNormalMaps && ohneTex)
+        {
+            // ohne Texturteile gibt es ohnehin keine Normal-Maps (eine Variante, kein zweites Programm)
+            throw new ArgumentOutOfRangeException(nameof(ohneNormalMaps));
+        }
         if (jz is < 0 or > 3)
         {
             throw new ArgumentOutOfRangeException(nameof(jz));
@@ -223,6 +230,7 @@ public sealed partial class StadtFlaeche
                         hell = clamp(pow(hell, 1.25), 0.35, 1.7);
                         // Schnee-Flecken nur aus der Sicht von oben (grosse, weiche Flecken; keine senkrechten Streifen)
                         fleck = texture(uTexFarbe, vec3(vWelt.xz / (uKachel[cNadeln] * uMeter * 9.0), float(cNadeln))).g / 0.37 * 0.5;
+                        #ifndef OHNE_NORMALMAPS
                         float tg = tiefeGewicht();
                         if (tg > 0.0) {
                             vec2 ta = texture(uTexTiefe, vec3(pa, float(cNadeln))).rg * 2.0 - 1.0;
@@ -231,6 +239,7 @@ public sealed partial class StadtFlaeche
                             vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
                             nk = normalize(glatt + st * (1.4 * tg));
                         }
+                        #endif
                     }
                     #endif
                     vec3 tief = vec3(0.05, 0.14, 0.04);
@@ -311,6 +320,7 @@ public sealed partial class StadtFlaeche
                             zweig = mk.r;
                             deck = mk.g;
                             bw2 = mk.b;
+                            #ifndef OHNE_NORMALMAPS
                             float tg = tiefeGewicht();
                             if (tg > 0.0) {
                                 vec2 ta = texture(uTexTiefe, vec3(pa, float(cBlattwerk))).rg * 2.0 - 1.0;
@@ -319,6 +329,7 @@ public sealed partial class StadtFlaeche
                                 vec3 st = vec3(0.0, ta.y, ta.x) * bw.x + vec3(tb.x, 0.0, tb.y) * bw.y + vec3(tc.x, tc.y, 0.0) * bw.z;
                                 nk = normalize(glatt + st * (1.4 * tg));
                             }
+                            #endif
                             // weicher Rand: Luecken zwischen den Blaettern fallen weg (aussen mehr, mit Fransen noch mehr)
                             // grob (dreifach groesser) fuer einen blattartigen Umriss der Bueschel, fein fuer kleine Luecken
                             highp vec3 wg = w / 3.0;
@@ -440,6 +451,11 @@ public sealed partial class StadtFlaeche
                         vec3 sf = texture(uTexFarbe, vec3(uv / (uKachel[cSchneeBoden] * uMeter), float(cSchneeBoden))).rgb;
                         float fleck = texture(uTexFarbe, vec3(uv / (uKachel[cSchneeBoden] * uMeter * 3.7), float(cSchneeBoden))).r;
                         float cov = basis == cGehweg ? 0.8 + 0.15 * smoothstep(0.4, 0.7, fleck) : 0.3 * smoothstep(0.55, 0.8, fleck);
+                        #ifdef OHNE_NORMALMAPS
+                        // B-13 (Fund F1, P12-699): ohne Normal-Maps verschwand das Pflaster unter dem Schnee; hier laesst der Schnee
+                        // die dunklen Fugen frei (Helligkeit der Pflaster-Textur, kein weiterer Texturabruf)
+                        if (basis == cGehweg) { cov *= 0.55 * mix(0.3, 1.0, smoothstep(0.15, 0.45, dot(tex, vec3(0.333)))); }
+                        #endif
                         tex = mix(tex, basis == cStrasse ? sf * vec3(0.78, 0.76, 0.74) : sf, cov);
                     }
                     #endif
@@ -447,6 +463,7 @@ public sealed partial class StadtFlaeche
                     if (eis) { tex = mix(vec3(0.70, 0.83, 0.90), tex * 1.25, 0.45); nass = 0.45; }
                     #endif
                     roh = tex + zusatz;
+                    #ifndef OHNE_NORMALMAPS
                     float tg = tiefeGewicht();
                     if (tg > 0.0) {
                         vec2 t2 = (mix(texture(uTexTiefe, st).rg, texture(uTexTiefe, st2).rg, misch) * 2.0 - 1.0) * tg;
@@ -454,6 +471,7 @@ public sealed partial class StadtFlaeche
                         vec3 ty = oben ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
                         nn = normalize(tx * t2.x + ty * t2.y + nn * sqrt(max(0.0, 1.0 - dot(t2, t2))));
                     }
+                    #endif
                 }
                 #endif
                 vec3 wasserGlanz = vec3(0.0);
@@ -465,10 +483,12 @@ public sealed partial class StadtFlaeche
                     // (zwei Lagen, langsam bewegt; bei „Niedrig“ steht die Zeit), Spiegelung des Himmels, zur Mitte tiefer
                     highp vec2 wp = vWelt.xz / (uKachel[cWellen] * uMeter);
                     vec2 g = vec2(0.0);
+                    #ifndef OHNE_NORMALMAPS
                     if (uTiefeAn > 0.5) {
                         g = (texture(uTexTiefe, vec3(wp + vec2(0.013, 0.007) * uZeit, float(cWellen))).rg
                             + texture(uTexTiefe, vec3(wp * 1.7 + vec2(-0.009, 0.011) * uZeit, float(cWellen))).rg) - 1.0;
                     }
+                    #endif
                     float tiefe = uKarteAn > 0.5 ? texture(uBodenKarte, (vWelt.xz - uKarteRahmen.xy) / uKarteRahmen.zw).g : 0.5;
                     vec3 wn = normalize(vec3(g.x * 0.25, 1.0, -g.y * 0.25));
                     vec3 bl = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
@@ -585,7 +605,7 @@ public sealed partial class StadtFlaeche
                 fFarbe = vec4(aus, 1.0);
             }
             """;
-        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + ShaderTeile.Schalter(teil) + "#define JZ " + jz.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n"
+        pixel = pixel.Replace("//KACHELN", (ohneTex ? "#define OHNE_TEX 1\n" : "") + (ohneNormalMaps ? "#define OHNE_NORMALMAPS 1\n" : "") + ShaderTeile.Schalter(teil) + "#define JZ " + jz.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n"
             + KachelnQuelle, StringComparison.Ordinal);
         return (Kopf(es, v, ecke: true) + ecke, Kopf(es, v, ecke: false) + pixel);
     }
@@ -647,9 +667,10 @@ public sealed partial class StadtFlaeche
     /// Jahreszeit ein eigenes Programm, das auch spaeter (beim ersten Bild einer anderen Jahreszeit) entstehen kann; darum stehen die
     /// festen Einheiten gleich hier und nicht erst beim Anlegen der Texturen (dort werden sie weiter fuer alle gesetzt).
     /// </summary>
-    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false, int jz = 1, ShaderTeil teil = ShaderTeil.Voll)
+    private int Programm(GlInterface gl, bool es, GlVersion v, bool autos = false, bool instanzen = false, int jz = 1, ShaderTeil teil = ShaderTeil.Voll,
+        bool ohneNormalMaps = false)
     {
-        var p = ProgrammBauen(gl, es, v, autos, instanzen, jz, teil);
+        var p = ProgrammBauen(gl, es, v, autos, instanzen, jz, teil, ohneNormalMaps);
         gl.UseProgram(p);
         foreach (var (name, einheit) in (ReadOnlySpan<(string, int)>)[("uTexFarbe", EinheitFarbe), ("uTexTiefe", EinheitTiefe), ("uSchatten", EinheitLicht), ("uBodenKarte", EinheitBoden)])
         {
@@ -662,9 +683,9 @@ public sealed partial class StadtFlaeche
         return p;
     }
 
-    private int ProgrammBauen(GlInterface gl, bool es, GlVersion v, bool autos, bool instanzen, int jz, ShaderTeil teil)
+    private int ProgrammBauen(GlInterface gl, bool es, GlVersion v, bool autos, bool instanzen, int jz, ShaderTeil teil, bool ohneNormalMaps)
     {
-        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex, jz, teil);
+        var (eckeQuelle, pixelQuelle) = Quellen(es, v, autos, instanzen, ShaderOhneTex, jz, teil, ohneNormalMaps);
         // Sammelliste 512: schon einmal in diesem Programmlauf uebersetzt -> fertiges Programm laden
         var schluessel = ProgrammSchluessel(gl, eckeQuelle, pixelQuelle, autos, instanzen);
         if (ProgrammAusSpeicher(gl, schluessel) is var gespeichert and not 0)

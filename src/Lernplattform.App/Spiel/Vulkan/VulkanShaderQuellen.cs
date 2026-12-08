@@ -35,6 +35,11 @@ public static class VulkanShaderQuellen
                     {
                         yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex, jz, (Lernplattform.Core.Spiel.Probe.ShaderTeil)teil);
                     }
+                    // B-13: Grafikstufe Niedrig ohne Normal-Maps (nur mit Texturteilen), voll und je Teil
+                    for (var teil = 0; teil < 4 && !ohneTex && (teil == 0 || !autos); teil++)
+                    {
+                        yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex, jz, (Lernplattform.Core.Spiel.Probe.ShaderTeil)teil, ohneNormalMaps: true);
+                    }
                 }
             }
         }

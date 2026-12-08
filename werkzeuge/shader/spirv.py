@@ -110,7 +110,9 @@ def budget(frag_spv, pixel):
         sys.exit("FEHLER: unbekannte Schalter im Pixel-Shader: " + ", ".join(sorted(ohne)))
     return {"befehle": befehle, "abrufe": teil.count("OpImageSample"), "verzweigungen": teil.count("OpBranchConditional"),
             "jahreszeit": int(jz.group(1)) if jz else -1, "ohne_tex": bool(re.search(r"^#define OHNE_TEX\b", pixel, re.M)),
-            "teil": teile[frozenset(ohne)]}
+            "teil": teile[frozenset(ohne)],
+            # B-13: Grafikstufe Niedrig ohne Normal-Maps (gleiche Grenze wie die Jahreszeit mit Texturteilen, nur weniger Code)
+            "ohne_nm": bool(re.search(r"^#define OHNE_NORMALMAPS\b", pixel, re.M))}
 
 
 def glslang_version():

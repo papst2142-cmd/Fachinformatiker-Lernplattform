@@ -23,7 +23,6 @@ public sealed partial class StadtFlaeche
     private float _zwZielHoehe = float.NaN;
     private StadtSzene? _zwSzene;
     private double _zwLetzt;
-    private Vector3 _zwThemaHimmel;
     private bool _imZwischenbild;
 
     /// <summary>Welle Grafik G2b: im Zwischenbild schon gefahrene Zeit (das naechste Bild faehrt so viel weniger).</summary>
@@ -137,8 +136,7 @@ public sealed partial class StadtFlaeche
         }
         // Licht blendet weiter (nur die Mischung der Werte, die der vordere Teil festgelegt hat)
         var licht = LichtBei(jetzt);
-        var tagAnteil = (licht.Hell - 0.42f) / 0.58f;
-        var hv = Vector3.Lerp(licht.Himmel, _zwThemaHimmel, Math.Clamp(tagAnteil, 0f, 1f));
+        var hv = HimmelFarbe(licht);
         l.Himmel = hv;
         DunstFestlegen(true, hv);
         l.Licht = licht;

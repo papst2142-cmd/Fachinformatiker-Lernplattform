@@ -24,15 +24,28 @@ public sealed partial class StadtFlaeche
         public int[] Instanz { get; } = new int[ShaderTeile.Zahl];
     }
 
-    private ProgrammSatz?[] _programmeJz = new ProgrammSatz?[4];
+    /// <summary>
+    /// Saetze je Platz: 0 bis 3 = Jahreszeit mit Normal-Maps (Mittel, Hoch, Werkzeug), 4 bis 7 = Jahreszeit ohne Normal-Maps
+    /// (B-13: Grafikstufe Niedrig, <see cref="OhneNormalMaps"/>).
+    /// </summary>
+    private ProgrammSatz?[] _programmeJz = new ProgrammSatz?[8];
     private int _jzAktiv = -1;
     private bool _glEsMerk;
     private GlVersion _glVMerk;
 
     /// <summary>Messung und Tests: Jahreszeit (0 bis 3) des Programmsatzes, mit dem gerade gezeichnet wird; -1 = keiner.</summary>
-    public int ProgrammJahreszeit => _jzAktiv;
+    public int ProgrammJahreszeit => _jzAktiv < 0 ? -1 : _jzAktiv % 4;
 
-    /// <summary>Messung und Tests: so viele Programmsaetze (je Jahreszeit einer) gibt es gerade.</summary>
+    /// <summary>Messung und Tests: zeichnet der gewaehlte Programmsatz ohne Normal-Maps (Grafikstufe Niedrig)?</summary>
+    public bool ProgrammOhneNormalMaps => _jzAktiv >= 4;
+
+    /// <summary>
+    /// B-13 (Nico: "Ja, Niedrig ohne Normal-Maps"): die gewaehlte Grafikstufe ist Niedrig (Wunsch, nicht die Anpassung an
+    /// Waerme und Last, die nur Aufloesung und Bilder senkt); ohne Texturteile gibt es ohnehin keine Normal-Maps.
+    /// </summary>
+    private bool OhneNormalMaps => !ShaderOhneTex && _grafikWunsch == Grafikstufen.Niedrig;
+
+    /// <summary>Messung und Tests: so viele Programmsaetze (je Jahreszeit einer, mit und ohne Normal-Maps) gibt es gerade.</summary>
     public int ProgrammSaetze => _programmeJz.Count(s => s is not null);
 
     /// <summary>
@@ -59,30 +72,33 @@ public sealed partial class StadtFlaeche
     /// </summary>
     private void ProgrammeWaehlen(GlInterface gl, int jz)
     {
-        if (jz == _jzAktiv && _programm != 0)
+        // B-13: Niedrig zeichnet mit dem Satz ohne Normal-Maps (Platz 4 bis 7); ein Wechsel der Stufe wirkt ab der naechsten Szene
+        var ohneNm = OhneNormalMaps;
+        var platz = jz + (ohneNm ? 4 : 0);
+        if (platz == _jzAktiv && _programm != 0)
         {
             return;
         }
-        var satz = _programmeJz[jz];
+        var satz = _programmeJz[platz];
         if (satz is null)
         {
             var (es, v) = (_glEsMerk, _glVMerk);
             satz = new ProgrammSatz();
-            satz.Haupt[0] = Programm(gl, es, v, jz: jz);
-            satz.Auto = Programm(gl, es, v, autos: true, jz: jz);
-            satz.Instanz[0] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz) : 0;
+            satz.Haupt[0] = Programm(gl, es, v, jz: jz, ohneNormalMaps: ohneNm);
+            satz.Auto = Programm(gl, es, v, autos: true, jz: jz, ohneNormalMaps: ohneNm);
+            satz.Instanz[0] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz, ohneNormalMaps: ohneNm) : 0;
             // B-08 (B3): Teilprogramme nur mit Texturteilen (ohne Grafikchip bleibt alles beim vollen Programm)
             if (TeileErlaubt)
             {
                 for (var t = 1; t < ShaderTeile.Zahl; t++)
                 {
-                    satz.Haupt[t] = Programm(gl, es, v, jz: jz, teil: (ShaderTeil)t);
-                    satz.Instanz[t] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz, teil: (ShaderTeil)t) : 0;
+                    satz.Haupt[t] = Programm(gl, es, v, jz: jz, teil: (ShaderTeil)t, ohneNormalMaps: ohneNm);
+                    satz.Instanz[t] = InstancingDa ? Programm(gl, es, v, instanzen: true, jz: jz, teil: (ShaderTeil)t, ohneNormalMaps: ohneNm) : 0;
                 }
             }
-            _programmeJz[jz] = satz;
+            _programmeJz[platz] = satz;
         }
-        _jzAktiv = jz;
+        _jzAktiv = platz;
         _programm = satz.Haupt[0];
         _ortMvp = gl.GetUniformLocationString(_programm, "uMvp");
         _ortModell = gl.GetUniformLocationString(_programm, "uModell");
@@ -107,9 +123,10 @@ public sealed partial class StadtFlaeche
         }
         ProgrammNormal(gl);
         ShaderZeile = "Shader-Variante: Jahreszeit " + JahreszeitNamen[jz] + " fest im Programm (je Jahreszeit ein Satz, "
-            + ProgrammSaetze.ToString(System.Globalization.CultureInfo.InvariantCulture) + " von 4 übersetzt), "
+            + ProgrammSaetze.ToString(System.Globalization.CultureInfo.InvariantCulture) + " von 8 übersetzt), "
             + (ShaderOhneTex ? "ohne Texturteile (kein Grafikchip)" : "mit Texturteilen")
-            + (satz.Haupt[1] != 0 ? ", Teilprogramme Boden/Haus/Baum" : ", ohne Teilprogramme");
+            + (satz.Haupt[1] != 0 ? ", Teilprogramme Boden/Haus/Baum" : ", ohne Teilprogramme")
+            + (ohneNm ? ", ohne Normal-Maps (Niedrig)" : "");
     }
 
     private static readonly string[] LichtNamen = ["uTag", "uTonR", "uTonG", "uTonB", "uNacht", "uAugeX", "uAugeY", "uAugeZ"];
@@ -134,7 +151,7 @@ public sealed partial class StadtFlaeche
                 }
             }
         }
-        _programmeJz = new ProgrammSatz?[4];
+        _programmeJz = new ProgrammSatz?[8];
         TeileVergessen();
         _jzAktiv = -1;
         _programm = 0;

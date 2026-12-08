@@ -43,10 +43,11 @@ public class ShaderJahreszeitTests
         Assert.Contains("for (var jz = 0; jz < 4; jz++)", quellen, StringComparison.Ordinal);
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Spielordner, "Vulkan", "spirv", "programme.json")));
         var programme = json.RootElement.GetProperty("programme").EnumerateObject().ToList();
-        Assert.Equal(48, programme.Count);
+        Assert.Equal(84, programme.Count);
         // je Ecken-Shader acht Pixel-Shader (vier Jahreszeiten mit und ohne Texturen); Stadt und Saetze je Jahreszeit
-        // zusaetzlich die drei Teilprogramme (B3), Autos nicht
-        Assert.Equal([8, 20, 20], programme.GroupBy(p => p.Value.GetProperty("ecke").GetString()).Select(g => g.Count()).Order().ToArray());
+        // zusaetzlich die drei Teilprogramme (B3), Autos nicht; B-13: je Jahreszeit dieselben noch einmal ohne Normal-Maps
+        // (Niedrig, nur mit Texturteilen): Autos 8 + 4, Stadt und Saetze je 20 + 16
+        Assert.Equal([12, 36, 36], programme.GroupBy(p => p.Value.GetProperty("ecke").GetString()).Select(g => g.Count()).Order().ToArray());
         // Gegenprobe: ein Programm je Art wie bis A 1.52.0 waeren 6
         Assert.NotEqual(6, programme.Count);
     }

@@ -169,6 +169,17 @@ public sealed partial class StadtFlaeche
     }
 
     /// <summary>
+    /// B-12 (Nico 08.12.2026 05:29 MEZ: "b) immer hellblau"): Farbe des Himmels fuer Bild und Zwischenbild. Tags hellblau wie das
+    /// Tageslicht (<see cref="Tageslicht.Tag"/>), unabhaengig von der Farbwelt (bis A 1.53.3 die Hintergrundfarbe der Farbwelt,
+    /// im Standard violett); nachts der Nachthimmel; Morgen und Abend blenden weich wie bisher (gleicher Tag-Anteil).
+    /// </summary>
+    internal static Vector3 HimmelFarbe(Tageslicht.Licht licht)
+    {
+        var tagAnteil = (licht.Hell - 0.42f) / 0.58f;
+        return Vector3.Lerp(licht.Himmel, Tageslicht.Tag.Himmel, Math.Clamp(tagAnteil, 0f, 1f));
+    }
+
+    /// <summary>
     /// Teil 3 (Darstellung rechnen): Ton, Groesse, Licht und Himmel, Sichtkegel, Verkehr und Bus, Zug, Figur, Personen und was
     /// durchsichtig wird; alles in <paramref name="l"/>. Gibt die Zeit fuer „verdeckt/durchsichtig“ in Sekunden zurueck.
     /// </summary>
@@ -186,15 +197,12 @@ public sealed partial class StadtFlaeche
         _aufloesungHoechstens = AufloesungHoechstens(skalierung);
         l.Breite = (int)Math.Max(1, Bounds.Width * skalierung);
         l.Hoehe = (int)Math.Max(1, Bounds.Height * skalierung);
-        var himmel = Himmel();
-        // Welle Grafik G2b: Farbe des Themas und „dunkel“ fuer das Zeichnen und Zwischenbilder festhalten (nur die Oberflaeche fragt Avalonia)
-        _zwThemaHimmel = new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f);
+        // Welle Grafik G2b: „dunkel“ fuer das Zeichnen und Zwischenbilder festhalten (nur die Oberflaeche fragt Avalonia)
         _bildDunkel = IstDunkel();
         l.MitSpiel = _spiel is not null;
         l.IchTiefe = IchTiefeNoetig;
         var licht = AktuellesLicht();
-        var tagAnteil = (licht.Hell - 0.42f) / 0.58f;
-        var hv = Vector3.Lerp(licht.Himmel, new Vector3(himmel.R / 255f, himmel.G / 255f, himmel.B / 255f), Math.Clamp(tagAnteil, 0f, 1f));
+        var hv = HimmelFarbe(licht);
         l.Himmel = hv;
         DunstFestlegen(_spiel is { ImInnenraum: false }, hv);
         // Welle D1 (Teil C): ab dem Abstand der Fernformen (wie Autos und Laternen) die Stadt mit vereinfachter Fest-Deko

@@ -209,16 +209,20 @@ public sealed class ShaderTeileTests
         var budgets = json.RootElement.GetProperty("programme").EnumerateObject()
             .Select(p => p.Value.GetProperty("budget"))
             .Select(b => (Teil: b.GetProperty("teil").GetString()!, Jz: b.GetProperty("jahreszeit").GetInt32(), Ohne: b.GetProperty("ohne_tex").GetBoolean(),
-                Befehle: b.GetProperty("befehle").GetInt32()))
+                Befehle: b.GetProperty("befehle").GetInt32(), OhneNm: b.GetProperty("ohne_nm").GetBoolean()))
             .ToList();
-        for (var jz = 0; jz < 4; jz++)
+        // B-13: dieselbe Pruefung fuer die Programme ohne Normal-Maps (Niedrig), je gegen ihr eigenes volles Programm
+        foreach (var nm in new[] { false, true })
         {
-            var voll = budgets.Where(b => b.Jz == jz && !b.Ohne && b.Teil == "voll").Max(b => b.Befehle);
-            foreach (var t in new[] { "boden", "haus", "baum" })
+            for (var jz = 0; jz < 4; jz++)
             {
-                var teil = budgets.Where(b => b.Jz == jz && !b.Ohne && b.Teil == t).ToList();
-                Assert.Equal(2, teil.Count);
-                Assert.All(teil, b => Assert.True(b.Befehle < voll * 0.8, $"{t} Jahreszeit {jz}: {b.Befehle} nicht deutlich unter voll {voll}"));
+                var voll = budgets.Where(b => b.Jz == jz && !b.Ohne && b.OhneNm == nm && b.Teil == "voll").Max(b => b.Befehle);
+                foreach (var t in new[] { "boden", "haus", "baum" })
+                {
+                    var teil = budgets.Where(b => b.Jz == jz && !b.Ohne && b.OhneNm == nm && b.Teil == t).ToList();
+                    Assert.Equal(2, teil.Count);
+                    Assert.All(teil, b => Assert.True(b.Befehle < voll * 0.8, $"{t} Jahreszeit {jz} (ohne Normal-Maps {nm}): {b.Befehle} nicht deutlich unter voll {voll}"));
+                }
             }
         }
         // ohne Texturteile keine Teilprogramme
