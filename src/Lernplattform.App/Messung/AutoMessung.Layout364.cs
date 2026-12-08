@@ -125,16 +125,28 @@ public static partial class AutoMessung
         }
         var za = a.Split('\n');
         var zb = b.Split('\n');
+        string? erste = null;
+        var anders = 0;
+        var blaetter = new List<string>();
         for (var i = 0; i < Math.Max(za.Length, zb.Length); i++)
         {
             var x = i < za.Length ? za[i] : "-";
             var y = i < zb.Length ? zb[i] : "-";
             if (x != y)
             {
-                return ": Bild [" + x + "] Layout [" + y + "]";
+                anders++;
+                erste ??= ": Bild [" + x + "] Layout [" + y + "]";
+                // Sammelliste 364 (Weisung L-34 Punkt 5): die erste Zeile ist meist nur der aeussere Kasten; dazu die ersten
+                // Texte und Felder, die sich unterscheiden (dort steht die Ursache), und die Zahl der Zeilen
+                if (blaetter.Count < 3 && (x.StartsWith("TextBlock ", StringComparison.Ordinal) || x.StartsWith("TextBox ", StringComparison.Ordinal)
+                    || x.StartsWith("SelectableTextBlock ", StringComparison.Ordinal) || x.StartsWith("FUND ", StringComparison.Ordinal)))
+                {
+                    blaetter.Add("Bild [" + x + "] Layout [" + y + "]");
+                }
             }
         }
-        return "";
+        return erste is null ? "" : erste + "; " + anders.ToString(CultureInfo.InvariantCulture) + " Zeilen anders"
+            + (blaetter.Count > 0 ? "; erste Texte: " + string.Join(" | ", blaetter) : "");
     }
 
     /// <summary>Je Ansicht des Lernteils (gleiche Aufzaehlungen wie <see cref="LayoutAsync"/>) ein Abdruck.</summary>
