@@ -96,6 +96,9 @@ public sealed record EchtAntwort(string Form)
     /// <summary>Format 7: SQL-Aufgabe (Form "sql"), sonst null.</summary>
     public EchtSqlAufgabe? Sql { get; init; }
 
+    /// <summary>Format 7: Datenbank der SQL-Aufgabe (aus der Anlage, beim Laden gesetzt), sonst null.</summary>
+    public EchtDatenbank? SqlDatenbank { get; init; }
+
     /// <summary>Format 7: Netzplan der Projektplanung (Form "netzplan"), sonst null.</summary>
     public EchtProjektnetz? Projektnetz { get; init; }
 
@@ -1029,6 +1032,7 @@ public static class EchtSaetze
                 throw new EchtLadefehler(wo + ": die Datenbank " + sql.Datenbank + " ist keine Datenbank-Anlage dieses Teils (\"anlagen\")");
             }
             EchtSql.Pruefen(wo, sql, db);
+            return teil with { Antwort = teil.Antwort with { SqlDatenbank = db } };
         }
         return teil;
     }
