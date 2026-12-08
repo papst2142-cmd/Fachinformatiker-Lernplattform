@@ -47,4 +47,22 @@ public sealed class TeilprobeTests
         var zeichnen = File.ReadAllText(Path.Combine(spiel, "StadtFlaeche.Zeichnen.cs"));
         Assert.True(zeichnen.IndexOf("TeilprobeNachBild(gl);", StringComparison.Ordinal) > zeichnen.IndexOf("LetzteStadtAufrufe = _festAufrufe;", StringComparison.Ordinal));
     }
+
+    /// <summary>
+    /// Sammelliste 529 (Lenovo A 1.53.3: Anteile Boden/Haeuser/Baeume je 0.0 ms, Rest 158.6 ms): jede Messung zeichnet innerhalb
+    /// ihrer Zeitabfrage fertig (glFinish vor glEndQuery); Kachel-Grafikkarten zeichnen sonst erst beim Abschicken. Die echten
+    /// Anteile (llvmpipe mit Texturen, Foto-Werkzeug) stehen in Meldung B-16.
+    /// </summary>
+    [Fact]
+    public void JedeMessung_FertigInnerhalbDerAbfrage()
+    {
+        var probe = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Teilprobe.cs"));
+        var schleife = probe[probe.IndexOf("beginn(GlTimeElapsed,", StringComparison.Ordinal)..];
+        schleife = schleife[..(schleife.IndexOf("ende(GlTimeElapsed);", StringComparison.Ordinal) + 1)];
+        Assert.Contains("SzeneZeichnen(_glSchicht!, _lage);", schleife, StringComparison.Ordinal);
+        Assert.True(schleife.IndexOf("fertig();", StringComparison.Ordinal) > schleife.IndexOf("SzeneZeichnen(", StringComparison.Ordinal),
+            "glFinish muss zwischen Zeichnen und Ende der Zeitabfrage stehen");
+        // nur dort (A 1.53.3 rief glFinish einmal nach allen Abfragen; das ist entfallen)
+        Assert.Equal(1, probe.Split("fertig();").Length - 1);
+    }
 }

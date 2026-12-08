@@ -116,6 +116,13 @@ public sealed partial class StadtFlaeche
                     gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
                     beginn(GlTimeElapsed, _teilprobeAbfragen[(runde * 4) + art]);
                     SzeneZeichnen(_glSchicht!, _lage);
+                    // Sammelliste 529 (Lenovo A 1.53.3: Boden/Haeuser/Baeume je 0.0 ms, Rest 158.6 ms): Kachel-Grafikkarten (Mali) und
+                    // llvmpipe zeichnen erst beim Abschicken; ohne Warten lag die Arbeit ausserhalb der Zeitabfrage (und das naechste
+                    // Loeschen verwarf sie). Darum jede Messung innerhalb der Abfrage fertig zeichnen lassen.
+                    if (fertig is not null)
+                    {
+                        fertig();
+                    }
                     ende(GlTimeElapsed);
                 }
             }
@@ -125,10 +132,6 @@ public sealed partial class StadtFlaeche
             _teilprobeOhne = -1;
             gl.Disable(GL_DEPTH_TEST);
             binden(GlFramebuffer, _zielFb);
-        }
-        if (fertig is not null)
-        {
-            fertig();
         }
         Span<double> beste = [double.MaxValue, double.MaxValue, double.MaxValue, double.MaxValue];
         for (var i = 0; i < _teilprobeAbfragen.Length; i++)

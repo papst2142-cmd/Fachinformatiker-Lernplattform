@@ -55,7 +55,7 @@ public static partial class AutoMessung
             var vollOk = !pixel.Contains("#define OHNE_TEX", StringComparison.Ordinal) && pixel.Contains("\n#define JZ 1\n", StringComparison.Ordinal)
                 && !vollTex.Contains("#define", StringComparison.Ordinal) && vollTex.Contains("texture(uTexFarbe", StringComparison.Ordinal)
                 && vollTex.Contains("bool mitTex = uTexAn > 0.5;", StringComparison.Ordinal) && !vollTex.Contains("bool mitTex = false;", StringComparison.Ordinal)
-                && vollTex == string.Join('\n', pixel.Split('\n').Where(z => !z.TrimStart().StartsWith('#') || z.StartsWith("#version", StringComparison.Ordinal))
+                && vollTex == string.Join('\n', NurNiedrigWeg(pixel).Split('\n').Where(z => !z.TrimStart().StartsWith('#') || z.StartsWith("#version", StringComparison.Ordinal))
                     .Where(z => z.Trim() != "bool mitTex = false;"));
             Pruefe("Shader mit Texturen voll " + name, vollOk, vollOk ? "alle Texturteile da" : "Texturteile fehlen");
         }
@@ -85,6 +85,10 @@ public static partial class AutoMessung
             (seite.Flaeche.ShaderOhneTex ? "ohne Texturteile" : "voll") + " (Renderer \"" + seite.Flaeche.GlRenderer + "\", ohne Grafikkarte " + (ohneKarte ? "ja" : "nein") + ")");
         return funde;
     }
+
+    private static string NurNiedrigWeg(string pixel) =>
+        // B-13: der Block "#ifdef OHNE_NORMALMAPS" (Schnee-Fund F1) gehoert nur zur Grafikstufe Niedrig, nie zum vollen Shader
+        Regex.Replace(pixel, @"\n[ \t]*#ifdef OHNE_NORMALMAPS\n.*?\n[ \t]*#endif(?=\n)", "", RegexOptions.Singleline);
 
     /// <summary>
     /// A 1.51.0: die OHNE_TEX-Zeilen des Pixel-Shaders wie der Treiber vorverarbeiten (#ifdef/#ifndef/#else/#endif;
