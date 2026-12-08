@@ -34,6 +34,8 @@ public static partial class AutoMessung
         var uhr = Stopwatch.StartNew();
         var bestand = EchtSaetze.Laden(Zustand.Aktuell.Saetze(), Zustand.Aktuell.AusgeschlosseneSaetze(), Zustand.Aktuell.GeloeschteSaetze());
         funde += Ergebnis("Pruefungssaetze im echten Format laden und pruefen", Messwiederholung.Einmal(uhr.Elapsed.TotalMilliseconds, Abbruch));
+        // Pruefung 2026 (Weisung L-25): Gegenprobe der Layoutpruefung Regel 14 (alter Aufbau rot, SpaltenZeile gruen)
+        funde += Regel14Gegenprobe();
         Messwerte.Notiere("Pruefung im echten Format: " + bestand.Saetze.Count + " Saetze, " + bestand.Fehler.Count + " Meldungen der Ladepruefung");
         foreach (var fehler in bestand.Fehler)
         {
