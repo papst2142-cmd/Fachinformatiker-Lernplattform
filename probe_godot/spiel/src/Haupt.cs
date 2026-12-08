@@ -44,6 +44,10 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
+        if (MaliStandard())
+        {
+            return;
+        }
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         _umgebung = new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, TonemapMode = Godot.Environment.ToneMapper.Linear } };
         AddChild(_umgebung);
@@ -417,6 +421,42 @@ public partial class Haupt : Node3D
         var k = new Button { Text = text, CustomMinimumSize = new Vector2(150, 64), FocusMode = Control.FocusModeEnum.None };
         k.Pressed += wenn;
         c.AddChild(k);
+    }
+
+    /// <summary>
+    /// GP-17 Frage 1 = a: auf einem Mali-Grafikchip ist Compatibility (OpenGL) Standard (Lenovo: 1,6-1,9x schneller als Mobile).
+    /// Einmal je Geraet beim ersten Start dieser Fassung: laeuft dort noch Mobile, wechselt die Probe auf Compatibility und
+    /// startet neu; danach bleibt die Wahl beim Knopf "Renderer wechseln" (Marke in user://renderer.cfg). Nicht in Mess- und
+    /// Fotolaeufen aus der Befehlszeile (CI).
+    /// </summary>
+    private bool MaliStandard()
+    {
+        if (OS.GetName() != "Android" || Arg("--messlauf") || Arg("--foto") || Wechsel.An)
+        {
+            return false;
+        }
+        var cfg = new ConfigFile();
+        cfg.Load("user://renderer.cfg");
+        if ((bool)cfg.GetValue("gp", "mali_standard_gp17", false)
+            || !RenderingServer.GetVideoAdapterName().Contains("Mali", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        cfg.SetValue("gp", "mali_standard_gp17", true);
+        var wechseln = RenderingServer.GetCurrentRenderingMethod() == "mobile";
+        if (wechseln)
+        {
+            cfg.SetValue("rendering", "renderer/rendering_method", "gl_compatibility");
+            cfg.SetValue("rendering", "renderer/rendering_method.mobile", "gl_compatibility");
+        }
+        cfg.Save("user://renderer.cfg");
+        if (wechseln)
+        {
+            GD.Print("GP-17: Mali erkannt, Compatibility wird Standard, Neustart");
+            OS.SetRestartOnExit(true, OS.GetCmdlineArgs());
+            GetTree().Quit();
+        }
+        return wechseln;
     }
 
     /// <summary>Renderer fuer den naechsten Start in user://renderer.cfg (project_settings_override), dann Neustart.</summary>

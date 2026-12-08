@@ -77,13 +77,16 @@ public partial class Haupt
         string? neu = probe switch
         {
             1 => "shader_type spatial;\n" + Kopf + "\nvoid fragment() { ALBEDO = vec3(0.45, 0.47, 0.5); }\n",
+            // GP-15 1c: Einheitsfarbe plus EIN Abruf aus derselben Textur-Schicht wie der Boden (gleicher Filter, gleiche Kachelung)
+            6 => "shader_type spatial;\n" + Kopf + "\nuniform sampler2DArray uTexFarbe : filter_linear_mipmap_anisotropic, repeat_enable;\nvarying highp vec3 vWelt;\n"
+                + "void vertex() { vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() { ALBEDO = texture(uTexFarbe, vec3(vWelt.xz / 0.6, 0.0)).rgb; }\n",
             2 => Ersetzen(code, Kopf, Kopf + "\n#define OHNE_TEX"),
             3 => Ersetzen(code, "float tg = tiefeGewicht(vWelt);", "float tg = 0.0;"),
             4 => Ersetzen(code, "#define JZ 3", "#define JZ 1"),
             5 => Ersetzen(code, "vec3 farbeLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(", "vec3 farbeLinear(vec3 c) { return max(c, vec3(0.0)); }\nvec3 farbeLinearAlt(vec3 c) { c = max(c, vec3(0.0)); return mix("),
             _ => null,
         };
-        if (neu is null || (probe == 1 && !code.Contains(Kopf, StringComparison.Ordinal)))
+        if (neu is null || (probe is 1 or 6 && !code.Contains(Kopf, StringComparison.Ordinal)))
         {
             // Die Proben messen den Boden: nennen, wenn der Shader des Bodens (voll oder Teil Boden) nicht abgewandelt wurde
             if (basis == _stadtTeile[0] || basis == _stadtTeile[1])
@@ -310,6 +313,7 @@ public partial class Haupt
         // GP-15 (Nico Lenovo: nur Boden 60 ms = Fuellrate): Untergrenze und Zerlegung des Boden-Shaders am Geraet, je 100 %
         ("Untergrenze: leere Szene (nur Himmel, keine Netze)", g => { g.Variante = 1; g.Teil = 4; g.Stufe = 0; g.Gruen = false; }),
         ("Untergrenze: nur Boden, Einheitsfarbe (Fuellrate)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 1; }),
+        ("Untergrenze: nur Boden, eine Textur (ein Abruf je Bildpunkt)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 6; }),
         ("Boden-Shader: nur Boden ohne Texturen", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 2; }),
         ("Boden-Shader: nur Boden ohne Normal-Map", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 3; }),
         ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 4; }),

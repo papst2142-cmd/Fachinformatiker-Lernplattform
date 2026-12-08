@@ -155,6 +155,7 @@ public partial class Haupt
     {
         var neu = RenderingServer.GetCurrentRenderingMethod() == "mobile" ? "gl_compatibility" : "mobile";
         var cfg = new ConfigFile();
+        cfg.Load("user://renderer.cfg");
         cfg.SetValue("rendering", "renderer/rendering_method", neu);
         cfg.SetValue("rendering", "renderer/rendering_method.mobile", neu);
         cfg.Save("user://renderer.cfg");

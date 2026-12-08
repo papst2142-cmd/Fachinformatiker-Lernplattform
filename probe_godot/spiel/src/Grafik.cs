@@ -38,7 +38,7 @@ public sealed class Grafik
 
     /// <summary>Shader-Probe (GP-15, nur in der Kostenmessung, nie gespeichert): 0 Shader wie im Spiel, 1 Einheitsfarbe
     /// (Untergrenze Fuellrate), 2 ohne Texturen (OHNE_TEX), 3 ohne Normal-Map, 4 Winter-Teile aus (JZ 1), 5 ohne sRGB-Umrechnung
-    /// (wirkt nur unter Mobile; Compatibility rechnet ohnehin nicht um).</summary>
+    /// (wirkt nur unter Mobile; Compatibility rechnet ohnehin nicht um), 6 Einheitsfarbe mit einem Texturabruf.</summary>
     public int ShaderProbe;
 
     /// <summary>GP-16 Gegenprobe (nur Kostenmessung, nie gespeichert): alle Flaechen mit dem vollen Programm (Stand vor den Teilprogrammen).</summary>
