@@ -154,8 +154,12 @@ public partial class Haupt
             };
             _startbild.AddChild(_startbildBild);
             // GP-42: derselbe fuellende Ring wie die Tafel, genau ueber dem leeren Ring des Startbilds
-            _startbildRing = new Ring { Prozent = 0 };
+            // GP-45 (Nico 21:54): der Ring des App-Symbols IST die Ladeanzeige, er fuellt sich und dreht sich langsam
+            _startbildRing = new Ring { Prozent = 0, MitZahl = false, DickeAnteil = StartbildRingDicke, Grund = Color.FromHtml("#35205C") };
             _startbild.AddChild(_startbildRing);
+            _startbildZahl = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = StartbildMitZahl || Arg("--startbild-zahl") };
+            _startbildZahl.AddThemeColorOverride("font_color", Ring.Schrift);
+            _startbild.AddChild(_startbildZahl);
             _startbildHoehe = -1;
         }
         // wie im Entwurf mit der Hoehe des Bildes wachsen (Entwurf 1280x800: Bild in eigener Groesse)
@@ -169,18 +173,34 @@ public partial class Haupt
             var k = groesse.Y / 800f;
             _startbildRing!.Size = new Vector2(StartbildRingD, StartbildRingD) * k;
             _startbildRing.Position = _startbildBild.Position + ((StartbildRingMitte - new Vector2(StartbildRingD / 2f, StartbildRingD / 2f)) * k);
+            _startbildZahl!.AddThemeFontSizeOverride("font_size", Math.Max(8, (int)MathF.Round(22 * k)));
+            _startbildZahl.Size = new Vector2(t.X, 30 * k);
+            _startbildZahl.Position = _startbildBild.Position + new Vector2(0, 236 * k);
         }
+        // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
+        _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
+            : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
         // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
         // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
         var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        _startbildRing!.Prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
+        var prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
             ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
             : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+        if (prozent != _startbildRing!.Prozent)
+        {
+            _startbildRing.Prozent = prozent;
+            _startbildZahl!.Text = prozent + " %";
+        }
     }
 
     /// <summary>Lage des Rings im Startbild (bilder/startbild.png, 560x330): Mitte und Durchmesser.</summary>
-    private static readonly Vector2 StartbildRingMitte = new(280, 125);
-    private const float StartbildRingD = 200;
+    private static readonly Vector2 StartbildRingMitte = new(279.8f, 128.8f);
+    private const float StartbildRingD = 130.3f;
+    /// <summary>Dicke des Symbol-Rings: 50 von 337 Bildpunkten im App-Symbol (Assets/icon.png).</summary>
+    private const float StartbildRingDicke = 0.148f;
+    /// <summary>GP-45: Prozentzahl unter dem Symbol (Nico entscheidet nach Entwurf v3; Fotos: --startbild-zahl).</summary>
+    private const bool StartbildMitZahl = false;
+    private Label? _startbildZahl;
     private Ring? _startbildRing;
 
     private double FotoZahl(string schalter)

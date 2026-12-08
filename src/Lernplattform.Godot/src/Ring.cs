@@ -10,10 +10,36 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Ring : Control
 {
-    public static readonly Color Grund = Color.FromHtml("#2C1A4D");
-    public static readonly Color FarbeA = Color.FromHtml("#22D3EE");
-    public static readonly Color FarbeB = Color.FromHtml("#F472B6");
+    public static readonly Color StandardGrund = Color.FromHtml("#2C1A4D");
+    public static readonly Color StandardA = Color.FromHtml("#22D3EE");
+    public static readonly Color StandardB = Color.FromHtml("#F472B6");
     public static readonly Color Schrift = Color.FromHtml("#ECE6F8");
+
+    /// <summary>Farben (GP-44 Frage 1 = b: die Farbwelt der App; ohne Angabe die Standard-Farbwelt).</summary>
+    public Color Grund { get; set; } = StandardGrund;
+    public Color FarbeA { get; set; } = StandardA;
+    public Color FarbeB { get; set; } = StandardB;
+
+    private float _drehung;
+    // je Bild kein neuer Speicher (Mono auf Android, Lehre GP): Felder nur neu, wenn sich die Prozentzahl aendert
+    private Vector2[] _punkte = [];
+    private Color[] _farben = [];
+    private string _text = "";
+    private int _textZu = -1;
+
+    /// <summary>GP-45: Anfang des Bogens in Bogenmass ab 12 Uhr (im Uhrzeigersinn); waechst mit der Zeit = der Ring dreht sich.</summary>
+    public float Drehung
+    {
+        get => _drehung;
+        set
+        {
+            if (Math.Abs(value - _drehung) > 1e-4f)
+            {
+                _drehung = value;
+                QueueRedraw();
+            }
+        }
+    }
 
     private int _prozent = -1;
     private static FontVariation? _fett;
@@ -62,12 +88,17 @@ public partial class Ring : Control
         {
             var winkel = Math.Max(0.02f, anteil) * Mathf.Tau;
             var n = Math.Max(8, (int)(winkel / Mathf.Tau * 160));
-            var punkte = new Vector2[n + 1];
-            var farben = new Color[n + 1];
+            if (_punkte.Length != n + 1)
+            {
+                _punkte = new Vector2[n + 1];
+                _farben = new Color[n + 1];
+            }
+            var punkte = _punkte;
+            var farben = _farben;
             for (var i = 0; i <= n; i++)
             {
                 var f = (float)i / n;
-                var w = (f * winkel) - (Mathf.Pi / 2f);   // 0 = 12 Uhr, im Uhrzeigersinn
+                var w = _drehung + (f * winkel) - (Mathf.Pi / 2f);   // 0 = 12 Uhr, im Uhrzeigersinn
                 punkte[i] = mitte + (new Vector2(Mathf.Cos(w), Mathf.Sin(w)) * r);
                 farben[i] = FarbeA.Lerp(FarbeB, f);
             }
@@ -80,7 +111,12 @@ public partial class Ring : Control
         {
             var schrift = _fett ??= new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.6f };
             var groesse = Math.Max(8, (int)(d * 0.24f));
-            var text = _prozent + " %";
+            if (_textZu != _prozent)
+            {
+                _textZu = _prozent;
+                _text = _prozent + " %";
+            }
+            var text = _text;
             var breite = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X;
             var hoch = schrift.GetAscent(groesse) - schrift.GetDescent(groesse);
             DrawString(schrift, new Vector2(mitte.X - (breite / 2f), mitte.Y + (hoch / 2f)), text, HorizontalAlignment.Left, -1, groesse, Schrift);
