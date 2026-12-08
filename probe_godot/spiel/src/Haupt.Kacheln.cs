@@ -111,6 +111,30 @@ public partial class Haupt
 
     private bool _instanzenNeu = true;
 
+    private Dictionary<string, int> _ersatzNamen = [];
+
+    private void ErsatzNamenLaden()
+    {
+        if (_ersatzNamen.Count == 0 && _d is not null)
+        {
+            _ersatzNamen = _d.Netze.Select((n, k) => (n.Name, k)).Where(x => x.Name.EndsWith(":schere", StringComparison.Ordinal) || x.Name.EndsWith(":ohne_auflagen", StringComparison.Ordinal))
+                .ToDictionary(x => x.Name, x => x.k);
+        }
+    }
+
+    /// <summary>Index des Ersatz-Netzes (Name + ":schere" bzw. ":ohne_auflagen"), sonst das Netz selbst.</summary>
+    private int Ersatz(int i)
+    {
+        if (_d is null)
+        {
+            return i;
+        }
+        ErsatzNamenLaden();
+        var n = _d.Netze[i];
+        var endung = n.Art is 12 or 13 && _g.Schere ? ":schere" : n.Art == 1 && _g.OhneAuflagen ? ":ohne_auflagen" : null;
+        return endung is not null && _ersatzNamen.TryGetValue(n.Name + endung, out var e) ? e : i;
+    }
+
     // ---------- GP-27 Takt: Sichtkegel ohne neuen Speicher je Bild ----------
     // Camera3D.GetFrustum legt je Aufruf ein neues Godot-Feld an (~3 KB verwaltet je Bild). Die sechs Ebenen kommen hier aus
     // Projektion x Kamera (Gribb/Hartmann) in ein festes Feld. Alle 300 Bilder Vergleich mit GetFrustum; weicht es ab
@@ -288,9 +312,17 @@ public partial class Haupt
                 sichtbar.Add(h);
             }
         }
+        // GP-25/26 Entwurf: Ersatz-Netze aus dem Ausleser (Schere: Stadtteil 22/23 statt 12/13, Boden 20 statt 10; Haeuser ohne
+        // Auflagen 31 statt 1), nur wenn der Schalter an ist; sonst bleibt alles wie heute
+        if (_g.Schere || _g.OhneAuflagen)
+        {
+            var ersatz = sichtbar.Select(i => Ersatz(i)).ToList();
+            sichtbar.Clear();
+            sichtbar.UnionWith(ersatz);
+        }
         for (var i = 0; i < _netzKnoten.Length; i++)
         {
-            if (_netzKnoten[i] is { } n && _d.Netze[i].Art is 12 or 13 or 1)
+            if (_netzKnoten[i] is { } n && _d.Netze[i].Art is 12 or 13 or 1 or 22 or 23 or 31)
             {
                 n.Visible = sichtbar.Contains(i);
             }
@@ -298,10 +330,13 @@ public partial class Haupt
             {
                 am.Visible = teil == 0;
             }
-            else if (_netzKnoten[i] is { } boden && _d.Netze[i].Art == 10)
+            else if (_netzKnoten[i] is { } boden && _d.Netze[i].Art is 10 or 20)
             {
-                // GP-15 Untergrenze: Teil 4 = leere Szene (auch ohne Boden)
-                boden.Visible = teil != 4;
+                // GP-15 Untergrenze: Teil 4 = leere Szene (auch ohne Boden); GP-25: ausgeschnittener Boden (20) nur mit Schere
+                // (Namen hier selbst laden: bei "nur Boden" ist keine Kachel sichtbar, Ersatz() lief dann nie; Fund 08.12.)
+                ErsatzNamenLaden();
+                var schereDa = _ersatzNamen.ContainsKey("boden:schere");
+                boden.Visible = teil != 4 && (_d.Netze[i].Art == 20 ? _g.Schere : !(_g.Schere && schereDa));
             }
         }
         foreach (var (knoten, gruen) in _saetzeKnoten)

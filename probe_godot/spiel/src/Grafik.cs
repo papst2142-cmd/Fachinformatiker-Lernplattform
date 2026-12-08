@@ -70,6 +70,12 @@ public sealed class Grafik
     /// <summary>GP-27 Gegenprobe (Stand APK 31): Augenort und Zeit jedes Bild mit Text-Namen in alle Materialien schreiben.</summary>
     public bool TaktAltUniforms;
 
+    /// <summary>GP-25 Entwurf "Boden mit der Schere": ausgeschnittener Boden, Strassen/Wege/Gehweg flach (Netze aus dem Ausleser).</summary>
+    public bool Schere;
+
+    /// <summary>GP-26 Messung: Haeuser ohne Auflagen (Flaechen knapp vor einer Wand) - nur fuer den Kostenfall, Bild fehlt Fenster usw.</summary>
+    public bool OhneAuflagen;
+
     /// <summary>GP-27 Gegenprobe: keine Protokollzeile alle 30 Bilder und kein Restzeit-Text im Messlauf.</summary>
     public bool TaktOhneProtokoll;
 
@@ -162,6 +168,8 @@ public sealed class Grafik
         TaktFernSichtkegel = args.Contains("--takt-fern-sichtkegel") || args.Contains("--takt-alt");
         TaktInstanzenJedesBild = args.Contains("--takt-instanzen-jedes-bild") || args.Contains("--takt-alt");
         TaktAugeFest = args.Contains("--takt-auge-fest");
+        Schere = args.Contains("--schere");
+        OhneAuflagen = args.Contains("--ohne-auflagen");
         TaktAltUniforms = args.Contains("--takt-alt-uniforms") || args.Contains("--takt-alt");
         TaktOhneProtokoll = args.Contains("--takt-ohne-protokoll");
         i = Array.IndexOf(args, "--grafik");
@@ -228,7 +236,7 @@ public sealed class Grafik
     {
         var v3 = Variante == 3;
         return string.Create(CultureInfo.InvariantCulture,
-            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")}{(BodenZuerst ? " | Boden zuerst (Gegenprobe)" : "")}{(MitDurch ? " | mit Schachbrett-discard (Gegenprobe)" : "")}{(TaktFernSichtkegel ? " | Fernnetz je Sichtkegel neu (Gegenprobe)" : "")}{(TaktInstanzenJedesBild ? " | Instanz-Lagen jedes Bild (Gegenprobe)" : "")}{(TaktAugeFest ? " | Augenort fest (Gegenprobe)" : "")}{(TaktAltUniforms ? " | Uniforms je Bild alt (Gegenprobe)" : "")}{(TaktOhneProtokoll ? " | ohne Protokoll/Restzeit (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
+            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")}{(BodenZuerst ? " | Boden zuerst (Gegenprobe)" : "")}{(MitDurch ? " | mit Schachbrett-discard (Gegenprobe)" : "")}{(TaktFernSichtkegel ? " | Fernnetz je Sichtkegel neu (Gegenprobe)" : "")}{(TaktInstanzenJedesBild ? " | Instanz-Lagen jedes Bild (Gegenprobe)" : "")}{(TaktAugeFest ? " | Augenort fest (Gegenprobe)" : "")}{(Schere ? " | Boden ausgeschnitten (Entwurf GP-25)" : "")}{(OhneAuflagen ? " | Haeuser ohne Auflagen (Messung GP-26)" : "")}{(TaktAltUniforms ? " | Uniforms je Bild alt (Gegenprobe)" : "")}{(TaktOhneProtokoll ? " | ohne Protokoll/Restzeit (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
     }
 
     /// <summary>Ehrliche Liste: was Mobile und Compatibility koennen (Doku Godot 4.5/4.6 "Overview of renderers").</summary>

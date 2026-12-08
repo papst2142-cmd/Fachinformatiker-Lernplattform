@@ -12,6 +12,8 @@
     <!-- nur fuer die Shader-Quelle des Spiels (StadtFlaeche.Quellen) -->
     <ProjectReference Include="..\..\src\Lernplattform.App\Lernplattform.App.csproj" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <!-- GP-25: Flaechen ausschneiden (Schere.cs), nur im Bauwerkzeug, MIT-Lizenz -->
+    <PackageReference Include="LibTessDotNet" Version="1.1.15" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>
 </Project>

@@ -58,7 +58,9 @@ public static class Programm
         var ablauf = new Spielablauf(stadt.Inhalt);
         ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
         var ladenMs = uhr.ElapsedMilliseconds;
-        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, Festzeit.Weihnachten, feste, Jahreszeit.Winter);
+        // GP-25 (nur lokal fuer Fotos Sommer/Winter): GP_JAHRESZEIT=sommer baut die Stadt im Sommer; Standard Winter wie bisher
+        var jahreszeit = Environment.GetEnvironmentVariable("GP_JAHRESZEIT") == "sommer" ? Jahreszeit.Sommer : Jahreszeit.Winter;
+        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, Festzeit.Weihnachten, feste, jahreszeit);
         var fertig = szene.Vorbereiten();
         var bauMs = uhr.ElapsedMilliseconds - ladenMs;
         Console.WriteLine($"Stadt 1 Fassung {fassung.Nummer}: geladen {ladenMs} ms, gebaut {bauMs} ms, Haeuser {fertig.Haeuser.Count}");
@@ -114,6 +116,22 @@ public static class Programm
             Console.WriteLine(System.FormattableString.Invariant($"HAUS {h.Id} {h.Min.X:0.0},{h.Min.Z:0.0} .. {h.Max.X:0.0},{h.Max.Z:0.0}"));
         }
         Console.WriteLine($"Kacheln {kacheln.Count}, Netze {netze.Count} (Boden {grundlage.Boden.Indizes.Count / 3} Dreiecke, Fernkaesten {grundlage.FernKaesten.Indizes.Count / 3})");
+        // GP-25 Punkt 2 (Entwurf "Boden mit der Schere"): zusaetzliche Netze (Art + 10), der Boden bleibt unveraendert daneben.
+        var schere = Schere.Bauen(netze, Console.WriteLine);
+        var alle = new List<(string Name, int Art, float[] Ecken, uint[] Indizes)>();
+        foreach (var (name, art, netz) in netze)
+        {
+            alle.Add((name, art, netz.EckenFeld.ToArray(), netz.IndizesFeld.ToArray()));
+        }
+        foreach (var s in schere)
+        {
+            alle.Add((s.Name, s.Art, s.Ecken, s.Indizes));
+        }
+        // GP-26 Messung: Haeuser ohne Auflagen (Art 31), nur fuer den Kostenfall
+        foreach (var s in Auflagen.Bauen(netze, Console.WriteLine))
+        {
+            alle.Add((s.Name, s.Art, s.Ecken, s.Indizes));
+        }
         float startX = 0, startZ = 0;
         var datei = Path.Combine(ziel, "stadt1.gpn");
         using (var aus = new BinaryWriter(File.Create(datei)))
@@ -124,23 +142,23 @@ public static class Programm
             aus.Write(szene.Breite);
             aus.Write(szene.Tiefe);
             aus.Write(StadtSzene.Meter);
-            aus.Write(netze.Count);
+            aus.Write(alle.Count);
             long ecken = 0, dreiecke = 0;
             var pruef = new StringBuilder();
-            foreach (var (name, art, netz) in netze)
+            foreach (var (name, art, eckenFeld, indizesFeld) in alle)
             {
                 Text(aus, name);
                 aus.Write(art);
-                var e = MemoryMarshalBytes(netz.EckenFeld);
-                var ix = MemoryMarshalBytes(netz.IndizesFeld);
-                aus.Write(netz.AnzahlEcken);
+                var e = MemoryMarshalBytes<float>(eckenFeld);
+                var ix = MemoryMarshalBytes<uint>(indizesFeld);
+                aus.Write(eckenFeld.Length / 9);
                 aus.Write(e);
-                aus.Write(netz.IndizesFeld.Length);
+                aus.Write(indizesFeld.Length);
                 aus.Write(ix);
                 var sha = SHA256.HashData([.. e, .. ix]);
                 aus.Write(sha);
-                ecken += netz.AnzahlEcken;
-                dreiecke += netz.IndizesFeld.Length / 3;
+                ecken += eckenFeld.Length / 9;
+                dreiecke += indizesFeld.Length / 3;
                 pruef.Append(Convert.ToHexString(sha)).Append(' ').Append(name).Append('\n');
             }
             // Instancing: je Satz das Netz (Nummer in der Liste oben) und die Lagen (Matrix4x4, Zeilen wie System.Numerics)
@@ -240,7 +258,7 @@ public static class Programm
             aus.Write(144);
             for (var m = 0; m < 1440; m += 10)
             {
-                var t = Tageslicht.Fuer(m, Jahreszeit.Winter);
+                var t = Tageslicht.Fuer(m, jahreszeit);
                 aus.Write(t.Hell); aus.Write(t.Ton.X); aus.Write(t.Ton.Y); aus.Write(t.Ton.Z); aus.Write(t.Nacht);
                 aus.Write(t.Himmel.X); aus.Write(t.Himmel.Y); aus.Write(t.Himmel.Z);
             }

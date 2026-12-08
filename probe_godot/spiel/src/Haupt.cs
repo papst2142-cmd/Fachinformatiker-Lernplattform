@@ -191,7 +191,7 @@ public partial class Haupt : Node3D
                 var mi = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
                 for (var f = 0; f < flaechenTeile.Length; f++)
                 {
-                    mi.SetSurfaceOverrideMaterial(f, (n.Art == 10 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
+                    mi.SetSurfaceOverrideMaterial(f, (n.Art is 10 or 20 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
                     _teilZahl[flaechenTeile[f]]++;
                 }
                 AddChild(mi);
@@ -600,9 +600,18 @@ public partial class Haupt : Node3D
         }
         // GP-22 Punkt 3: vor jedem Messlauf (nicht Kosten) noch einmal vorwaermen; die Stufe kann seit dem Laden gewechselt sein
         // (Niedrig hat eigene Programme ohne Normal-Maps, ohne Kleingruen andere Netze)
-        if (!kosten && !_vorMesslaufGewaermt && !Arg("--ohne-vorwaermen"))
+        if (!_vorMesslaufGewaermt && !Arg("--ohne-vorwaermen"))
         {
             _vorMesslaufGewaermt = true;
+            if (kosten)
+            {
+                // GP-29 (Nico Lenovo: Grundlage 1049 ms = Uebersetzen der V3-Programme im ersten Fall): vor dem Kostenlauf mit
+                // der Grundlage vorwaermen; die uebrigen Faelle uebersetzen in ihrer Einschwingzeit, Ausreisser zeigt der Bericht
+                _vorKostenWaermen = _g.Kopie();
+                var grund = KostenGrundlage(_vorKostenWaermen);
+                grund.Bereinigen();
+                GrafikUebernehmen(grund);
+            }
             VorwaermenStarten();
             _messlaufWartet = (kosten, kaufhaus);
             return;
@@ -613,7 +622,8 @@ public partial class Haupt : Node3D
         if (kosten)
         {
             _kosten.Clear();
-            _vorKosten = _g.Kopie();
+            _vorKosten = _vorKostenWaermen ?? _g.Kopie();
+            _vorKostenWaermen = null;
         }
         else
         {
@@ -649,6 +659,7 @@ public partial class Haupt : Node3D
     }
 
     private bool _vorMesslaufGewaermt;
+    private Grafik? _vorKostenWaermen;
 
     private void MesslaufSchritt(double jetzt)
     {
@@ -739,7 +750,7 @@ public partial class Haupt : Node3D
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
         _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte; _g.NormalMapsAn = g.NormalMapsAn; _g.BodenZuerst = g.BodenZuerst; _g.MitDurch = g.MitDurch;
-        _g.TaktFernSichtkegel = g.TaktFernSichtkegel; _g.TaktInstanzenJedesBild = g.TaktInstanzenJedesBild; _g.TaktAugeFest = g.TaktAugeFest; _g.TaktAltUniforms = g.TaktAltUniforms; _g.TaktOhneProtokoll = g.TaktOhneProtokoll;
+        _g.TaktFernSichtkegel = g.TaktFernSichtkegel; _g.TaktInstanzenJedesBild = g.TaktInstanzenJedesBild; _g.TaktAugeFest = g.TaktAugeFest; _g.TaktAltUniforms = g.TaktAltUniforms; _g.Schere = g.Schere; _g.OhneAuflagen = g.OhneAuflagen; _g.TaktOhneProtokoll = g.TaktOhneProtokoll;
         GrafikAnwenden();
     }
 
@@ -802,6 +813,11 @@ public partial class Haupt : Node3D
             ("16_kaufhaus_tag_blick1", Tag, 0f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)), ("17_kaufhaus_tag_blick3", Tag, 180f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)),
             ("18_kaufhaus_nacht_blick1", Nacht, 0f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)), ("19_kaufhaus_nacht_blick3", Nacht, 180f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)),
             ("20_zuhause_nacht_blick1", Nacht, 0f, 6f, 30f, Boden(34.5f, 28.5f)), ("21_zuhause_nacht_blick3", Nacht, 180f, 6f, 30f, Boden(34.5f, 28.5f)),
+            // GP-25 Punkt 2 (Schere): Strasse nah von der Seite (flach), Tuerweg flach, Uebergang, Gehweg-Kante, je Tag und Nacht
+            ("22_strasse_seite_tag", Tag, 90f, 2.2f, 10f, Boden(40.5f, 27.5f)), ("23_strasse_seite_nacht", Nacht, 90f, 2.2f, 10f, Boden(40.5f, 27.5f)),
+            ("24_tuerweg_flach_tag", Tag, 0f, 2.5f, 14f, Boden(38.6f, 28.6f)), ("25_tuerweg_flach_nacht", Nacht, 0f, 2.5f, 14f, Boden(38.6f, 28.6f)),
+            ("26_uebergang_tag", Tag, 0f, 4f, 40f, Boden(40.5f, 30.3f)), ("27_uebergang_nacht", Nacht, 0f, 4f, 40f, Boden(40.5f, 30.3f)),
+            ("28_bordstein_nah_tag", Tag, 45f, 1.4f, 20f, Boden(39.9f, 28.0f)),
         ];
     }
 
@@ -846,7 +862,7 @@ public partial class Haupt : Node3D
             _kamZiel = a.Ziel;
             // Fassade: Figur vor die Fassade stellen (sonst steht das Haus zwischen Kamera und Figur und das Spiel macht es
             // durchsichtig); sonst Figur am Start
-            _ort = a.Name.Contains("fassade", StringComparison.Ordinal) && a.Ziel is { } fz ? fz : new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
+            _ort = (a.Name.Contains("fassade", StringComparison.Ordinal) || a.Name.Contains("kaufhaus", StringComparison.Ordinal)) && a.Ziel is { } fz ? fz : new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
             LichtSetzen();
             if (a.Ziel is { } z)
             {

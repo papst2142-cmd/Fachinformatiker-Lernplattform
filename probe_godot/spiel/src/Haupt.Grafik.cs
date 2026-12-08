@@ -299,8 +299,19 @@ public partial class Haupt
     // ---------- Kosten je Merkmal (GP-06: "Kosten je Merkmal in ms") ----------
 
     /// <summary>Faelle der Kostenmessung: Grundlage V3 ohne Merkmale, 100 %, ohne Filter und Kanten; je Fall ein Merkmal dazu.</summary>
-    private static (string Name, Action<Grafik> Setzen)[] KostenFaelle =>
-        [.. AlleKostenFaelle.Where(f => Grafik.KannBildschirmKanten || !(f.Name is "FXAA" or "SMAA" || f.Name.Contains("FSR", StringComparison.Ordinal)))];
+    private static (string Name, Action<Grafik> Setzen)[]? _kostenFaelle;
+
+    /// <summary>Nur zum Pruefen am Rechner: "--kosten-nur a|b" misst Grundlage plus die Faelle, deren Name einen Teiltext enthaelt.</summary>
+    private static (string Name, Action<Grafik> Setzen)[] KostenFaelle => _kostenFaelle ??= KostenFaelleBauen();
+
+    private static (string Name, Action<Grafik> Setzen)[] KostenFaelleBauen()
+    {
+        var args = AlleArgs();
+        var i = Array.IndexOf(args, "--kosten-nur");
+        var nur = i >= 0 && i + 1 < args.Length ? args[i + 1].Split('|') : null;
+        return [.. AlleKostenFaelle.Where((f, n) => (Grafik.KannBildschirmKanten || !(f.Name is "FXAA" or "SMAA" || f.Name.Contains("FSR", StringComparison.Ordinal)))
+            && (nur is null || n == 0 || nur.Any(t => f.Name.Contains(t, StringComparison.Ordinal))))];
+    }
 
     /// <summary>Faelle; in Compatibility fallen FXAA, SMAA und FSR weg (kann der Renderer nicht).</summary>
     private static readonly (string Name, Action<Grafik> Setzen)[] AlleKostenFaelle =
@@ -343,6 +354,11 @@ public partial class Haupt
         // GP-27: Sprung APK 29 -> 31 belegen (einzige Aenderung am Programm: Schachbrett-discard entfernt)
         ("Gegenprobe mit Schachbrett-discard (Stand APK 29): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.MitDurch = true; }),
         ("Gegenprobe mit Schachbrett-discard (Stand APK 29): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.MitDurch = true; }),
+        // GP-25/26 Entwurf (Netze aus dem Ausleser; ohne sie gleich wie Grundlage)
+        ("Boden ausgeschnitten (Schere, Entwurf GP-25): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.Schere = true; }),
+        ("Boden ausgeschnitten (Schere, Entwurf GP-25): nur Boden + Stadtteile", g => { g.Variante = 1; g.Teil = 2; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.Schere = true; }),
+        ("Boden ausgeschnitten (Schere, Entwurf GP-25): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.Schere = true; }),
+        ("Haeuser ohne Auflagen (Messung GP-26, Bild unvollstaendig): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneAuflagen = true; }),
         ("Gegenprobe Boden zuerst zeichnen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.BodenZuerst = true; }),
         ("Gegenprobe ohne Festwerte: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),
         ("Gegenprobe ohne Festwerte: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),
@@ -357,7 +373,14 @@ public partial class Haupt
         return k;
     }
 
-    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => e.GpuMitte <= 0
+    /// <summary>GP-29: ein Bild ueber 100 ms in einem Kostenfall (meist Shader-Uebersetzung) verfaelscht Mitte und Differenz.</summary>
+    private const double KostenAusreisserMs = 100;
+
+    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => KostenZeileOhneHinweis(e, grund)
+        + (e.Hoechst > KostenAusreisserMs ? string.Create(CultureInfo.InvariantCulture, $" - ACHTUNG Ausreisser: hoechster Bildabstand {e.Hoechst:0} ms (ueber {KostenAusreisserMs:0} ms, Wert unsicher)") : "")
+        + (grund.Hoechst > KostenAusreisserMs && !ReferenceEquals(e, grund) ? " - Grundlage hat Ausreisser, Differenz unsicher" : "");
+
+    private static string KostenZeileOhneHinweis(Messung.Ergebnis e, Messung.Ergebnis grund) => e.GpuMitte <= 0
         ? string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: {Messung.Gpu(e)}, 3D Dreiecke {e.Dreiecke}, {Messung.AufrufeText(e.Aufrufe)}")
         : string.Create(CultureInfo.InvariantCulture, $"Kosten {e.Name}: GPU Mitte {e.GpuMitte:0.00} ms ({(e.GpuMitte - grund.GpuMitte):+0.00;-0.00} ms), Bildabstand Mitte {e.Mitte:0.0} ms ({(e.Mitte - grund.Mitte):+0.0;-0.0} ms), 3D Dreiecke {e.Dreiecke}, {Messung.AufrufeText(e.Aufrufe)}");
 }
