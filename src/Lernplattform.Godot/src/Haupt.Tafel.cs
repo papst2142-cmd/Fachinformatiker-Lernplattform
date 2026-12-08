@@ -140,7 +140,8 @@ public partial class Haupt
     /// </summary>
     private void StartbildSchritt()
     {
-        if (_d is not null || Arg("--foto"))
+        var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
+        if (!fotoStartbild && (_d is not null || Arg("--foto")))
         {
             if (_startbild is not null)
             {
@@ -164,6 +165,15 @@ public partial class Haupt
                 TextureFilter = CanvasItem.TextureFilterEnum.Linear,
             };
             _startbild.AddChild(_startbildBild);
+            // GP-42: derselbe fuellende Ring wie die Tafel, genau ueber dem leeren Ring des Startbilds
+            // GP-45 (Nico 21:54): der Ring des App-Symbols IST die Ladeanzeige, er fuellt sich und dreht sich langsam
+            _startbildRing = new Ring { Prozent = 0, MitZahl = false, DickeAnteil = StartbildRingDicke };
+            RingFarben(_startbildRing);
+            _startbildRing.Grund = Color.FromHtml("#35205C");   // leere Spur wie im festen Startbild (bilder/startbild.png)
+            _startbild.AddChild(_startbildRing);
+            _startbildZahl = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = StartbildMitZahl || Arg("--startbild-zahl") };
+            _startbildZahl.AddThemeColorOverride("font_color", Ring.Schrift);
+            _startbild.AddChild(_startbildZahl);
             _startbildHoehe = -1;
         }
         // wie im Entwurf mit der Hoehe des Bildes wachsen (Entwurf 1280x800: Bild in eigener Groesse)
@@ -174,7 +184,44 @@ public partial class Haupt
             var t = _startbildBild!.Texture.GetSize() * (groesse.Y / 800f);
             _startbildBild.Size = t;
             _startbildBild.Position = (groesse - t) / 2f;
+            var k = groesse.Y / 800f;
+            _startbildRing!.Size = new Vector2(StartbildRingD, StartbildRingD) * k;
+            _startbildRing.Position = _startbildBild.Position + ((StartbildRingMitte - new Vector2(StartbildRingD / 2f, StartbildRingD / 2f)) * k);
+            _startbildZahl!.AddThemeFontSizeOverride("font_size", Math.Max(8, (int)MathF.Round(22 * k)));
+            _startbildZahl.Size = new Vector2(t.X, 30 * k);
+            _startbildZahl.Position = _startbildBild.Position + new Vector2(0, 236 * k);
         }
+        // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
+        _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
+            : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
+        // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
+        // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
+        var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
+        var prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
+            ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
+            : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+        if (prozent != _startbildRing!.Prozent)
+        {
+            _startbildRing.Prozent = prozent;
+            _startbildZahl!.Text = prozent + " %";
+        }
+    }
+
+    /// <summary>Lage des Rings im Startbild (bilder/startbild.png, 560x330): Mitte und Durchmesser.</summary>
+    private static readonly Vector2 StartbildRingMitte = new(279.8f, 128.8f);
+    private const float StartbildRingD = 130.3f;
+    /// <summary>Dicke des Symbol-Rings: 50 von 337 Bildpunkten im App-Symbol (Assets/icon.png).</summary>
+    private const float StartbildRingDicke = 0.148f;
+    /// <summary>GP-45/46: Prozentzahl unter dem Symbol (Nico 22:06 MEZ: mit Zahl).</summary>
+    private const bool StartbildMitZahl = true;   // GP-46: Nico Frage 1 = b
+    private Label? _startbildZahl;
+    private Ring? _startbildRing;
+
+    private double FotoZahl(string schalter)
+    {
+        var a = AlleArgs();
+        var j = Array.IndexOf(a, schalter);
+        return j >= 0 && j + 1 < a.Length ? double.Parse(a[j + 1], CultureInfo.InvariantCulture) : 0;
     }
 
     private TextureRect? _startbildBild;
@@ -196,7 +243,8 @@ public partial class Haupt
             }
             TafelBauen();
         }
-        _tafelEbene!.Visible = weg is not null;
+        // GP-42/46: solange das Startbild steht (Stadt wird gerechnet), zeigt sein Ring den Fortschritt; nie zwei Ringe
+        _tafelEbene!.Visible = weg is not null && _startbild is null;
         if (weg is null)
         {
             return;
