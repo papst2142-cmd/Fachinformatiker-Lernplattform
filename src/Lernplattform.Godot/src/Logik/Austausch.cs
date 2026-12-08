@@ -89,14 +89,33 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
 {
     public static readonly string[] Stufen = ["niedrig", "mittel", "hoch"];
 
-    public string Json() => Austausch.Text(new JsonObject
+    /// <summary>GP-44 Frage 1 = b: Farben des Fortschrittsrings aus der Farbwelt der App ("#RRGGBB": accent, accent2,
+    /// ring_bg). Leer = Standard-Farbwelt; dann stehen sie auch nicht in der Datei.</summary>
+    public string RingA { get; init; } = "";
+    public string RingB { get; init; } = "";
+    public string RingGrund { get; init; } = "";
+
+    public string Json()
     {
-        ["format"] = Austausch.Format,
-        ["stufe"] = Stufe,
-        ["datum"] = Datum,
-        ["geraet"] = Geraet,
-        ["app_version"] = AppVersion,
-    });
+        var o = new JsonObject
+        {
+            ["format"] = Austausch.Format,
+            ["stufe"] = Stufe,
+            ["datum"] = Datum,
+            ["geraet"] = Geraet,
+            ["app_version"] = AppVersion,
+        };
+        if (RingA.Length > 0 || RingB.Length > 0 || RingGrund.Length > 0)
+        {
+            o["ring_a"] = RingA;
+            o["ring_b"] = RingB;
+            o["ring_grund"] = RingGrund;
+        }
+        return Austausch.Text(o);
+    }
+
+    /// <summary>Gueltige Farbe "#RRGGBB" oder "" (nie still eine falsche Farbe).</summary>
+    public static string Farbe(string s) => s.Length == 7 && s[0] == '#' && s.Skip(1).All(Uri.IsHexDigit) ? s : "";
 
     /// <summary>Liest die Uebergabe; null bei fehlender Datei, anderem Format oder unbekannter Stufe (der Godot-Teil nimmt
     /// dann seine Vorgaben und sagt es im Protokoll, nie still).</summary>
@@ -109,7 +128,12 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
         }
         var stufe = Austausch.Txt(o, "stufe");
         return Array.IndexOf(Stufen, stufe) < 0 ? null
-            : new Uebergabe(stufe, Austausch.Txt(o, "datum"), Austausch.Txt(o, "geraet"), Austausch.Txt(o, "app_version"));
+            : new Uebergabe(stufe, Austausch.Txt(o, "datum"), Austausch.Txt(o, "geraet"), Austausch.Txt(o, "app_version"))
+            {
+                RingA = Farbe(Austausch.Txt(o, "ring_a")),
+                RingB = Farbe(Austausch.Txt(o, "ring_b")),
+                RingGrund = Farbe(Austausch.Txt(o, "ring_grund")),
+            };
     }
 }
 

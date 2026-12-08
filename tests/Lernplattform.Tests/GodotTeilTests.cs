@@ -139,6 +139,21 @@ public sealed class GodotTeilTests
         Assert.Null(Uebergabe.Lesen("{\"format\":1,\"stufe\":\"ultra\"}"));
     }
 
+    /// <summary>GP-44 Frage 1 = b: Ringfarben der App gehen mit; ohne Farben bleibt die Datei wie bisher; falsche Farbe = leer.</summary>
+    [Fact]
+    public void Uebergabe_RingFarben()
+    {
+        var ohne = new Uebergabe("niedrig", "2026-12-08", "Handy", App);
+        Assert.DoesNotContain("ring_", ohne.Json(), StringComparison.Ordinal);
+        var mit = ohne with { RingA = "#22D3EE", RingB = "#F472B6", RingGrund = "#2C1A4D" };
+        Assert.Equal(mit, Uebergabe.Lesen(mit.Json()));
+        var falsch = Uebergabe.Lesen(mit.Json().Replace("#22D3EE", "rot", StringComparison.Ordinal))!;
+        Assert.Equal("", falsch.RingA);
+        Assert.Equal("#F472B6", falsch.RingB);
+        Assert.Equal("", Uebergabe.Farbe("#12345G"));
+        Assert.Equal("#ABCDEF", Uebergabe.Farbe("#ABCDEF"));
+    }
+
     [Fact]
     public void Uebergabe_Rueckgabe_HinUndZurueck()
     {

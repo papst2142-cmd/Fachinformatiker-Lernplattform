@@ -50,7 +50,7 @@ internal static class GodotSpielStart
             for (var r = 1; r <= n; r++)
             {
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
-                var u = new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version);
+                var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version));
                 var rueck = await Lernplattform.Spiel.Godot.GodotStart.Runde(daten, u).ConfigureAwait(false);
                 // pid vorab: "::" in einer {}-Luecke liest C# als Formatangabe (Lauf 48078358280: CS0103 'global')
                 var pid = global::Android.OS.Process.MyPid();
