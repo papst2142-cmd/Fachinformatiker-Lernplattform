@@ -36,7 +36,7 @@ public static partial class AutoMessung
         // Lauf: der Baukasten ist offen (Zeichnung vorhanden), die Vorgabe steht fest darin
         k.Probe(ab);
         await ansicht.BildFertigAsync();
-        if (e.ProbeBaukasten is not { } er || !er.IsEffectivelyVisible || !er.ProbeBau.IstFest("pk") || er.ProbeBau.IstFest(er.ProbeGewaehlt ?? "pk"))
+        if (e.ProbeBaukasten is not { } er || !er.IsEffectivelyVisible || !er.ProbeBau.IstFest(EchtFormatTeil.ProbeErFest) || er.ProbeBau.IstFest(er.ProbeGewaehlt ?? EchtFormatTeil.ProbeErFest))
         {
             Fund("ER im Lauf: Baukasten nicht offen, Vorgabe nicht fest oder nichts Eigenes gewaehlt");
         }

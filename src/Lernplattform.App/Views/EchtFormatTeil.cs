@@ -1781,8 +1781,8 @@ public sealed partial class EchtFormatTeil
                 ErgebnisZeigen(Json.Text(zustand["art"])!, ergebnis);
                 break;
             case Welle2Ab + 4:
-                _a.ProbeSetzen(ProbeZustand(bewertet: true, EchtSaetze.B1));
-                _reiter = "3";
+                _a.ProbeSetzen(ProbeZustand(bewertet: true, EchtSaetze.Ap1, "alle", ProbeW2Kennung));
+                _reiter = "4";
                 BewertungZeigen();
                 break;
             case Welle2Ab + 6:
@@ -1790,7 +1790,7 @@ public sealed partial class EchtFormatTeil
                 break;
             case BaukastenAb:
             case BaukastenAb + 2:
-                var probe = ProbeZustand(bewertet: art == BaukastenAb + 2, EchtSaetze.B1);
+                var probe = ProbeZustand(bewertet: art == BaukastenAb + 2, EchtSaetze.B1, "ae", ProbeErKennung);
                 var satzB1 = _a.Bestand.Satz(Json.Text(probe["satz"]))!;
                 var erTeil = satzB1.Aufgaben[2].Teile.First(t => t.Antwort.Form == EchtSaetze.FormZeichnen);
                 ((JsonObject)probe["antworten"]!)[EchtBewertung.Feld(3, erTeil.Nr, EchtBaukasten.Feld)] = ProbeEr(erTeil).Json();
@@ -1800,7 +1800,7 @@ public sealed partial class EchtFormatTeil
                 {
                     LaufZeigen();
                     var er = _baukaesten.Values.FirstOrDefault();
-                    er?.ProbeWaehlen(er.ProbeBau.Diagramm.Elemente.FirstOrDefault(e => e.Text == "besucht")?.Id);
+                    er?.ProbeWaehlen(er.ProbeBau.Diagramm.Elemente.FirstOrDefault(e => e.Text == "erhält")?.Id);
                 }
                 else
                 {
@@ -1839,14 +1839,14 @@ public sealed partial class EchtFormatTeil
                 }
                 break;
             default:
-                _a.ProbeSetzen(ProbeZustand(bewertet: false, EchtSaetze.B1));
+                _a.ProbeSetzen(ProbeZustand(bewertet: false, EchtSaetze.Ap1, "alle", ProbeW2Kennung));
                 _alsText = art == Welle2Ab + 5;
                 (_reiter, _anlagen) = (art - Welle2Ab) switch
                 {
                     0 => ("2", false),
                     1 or 5 => ("2", true),
-                    2 => ("1", true),
-                    _ => ("3", false),
+                    2 => ("4", true),
+                    _ => ("4", false),
                 };
                 LaufZeigen();
                 _alsText = false;
@@ -2203,26 +2203,41 @@ public sealed partial class EchtFormatTeil
 
     internal static EchtBaukasten ProbeEr(EchtTeil teil)
     {
+        // Pruefung 2026 (L-A, Bitte von Thread L): auf ae_b1_07 Aufgabe 3 a (Vorgabe Halter "besitzt" Tier); teils richtig
+        // (erhält 1 : n, Behandlung mit Schluessel), teils falsch (besitzt m statt n am Tier)
         var bau = EchtBaukasten.Neu(EchtZeichnung.Er, teil.Antwort.Vorgabe);
-        var besucht = bau.Setzen("beziehung", "tour")!;
-        bau.Verschieben(besucht, 5, 2);
-        bau.Beschriften(besucht, "besucht");
-        var pat = bau.Setzen("entitaet", besucht)!;
-        bau.Verschieben(pat, 5, 3);
-        bau.Beschriften(pat, "Patient");
-        var nr = bau.Setzen("attribut", pat)!;
-        bau.Verschieben(nr, 4, 4);
-        bau.Beschriften(nr, "Patientennummer");
+        var erhaelt = bau.Setzen("beziehung", "tier")!;
+        bau.Verschieben(erhaelt, 3, 5);
+        bau.Beschriften(erhaelt, "erhält");
+        var beh = bau.Setzen("entitaet", erhaelt)!;
+        bau.Verschieben(beh, 5, 5);
+        bau.Beschriften(beh, "Behandlung");
+        var nr = bau.Setzen("attribut", beh)!;
+        bau.Verschieben(nr, 6, 4);
+        bau.Beschriften(nr, "Behandlungsnummer");
         bau.Schluessel(nr, true);
-        bau.Verbinden(nr, pat);
-        bau.Verbinden(besucht, "tour");
-        bau.Verbinden(besucht, pat);
-        bau.Kardinalitaet(besucht, "tour", "n");
-        bau.Kardinalitaet(besucht, pat, "m");
-        bau.Kardinalitaet("faehrt", "pk", "1");
-        bau.Kardinalitaet("faehrt", "tour", "n");
+        bau.Verbinden(nr, beh);
+        bau.Verbinden(erhaelt, "tier");
+        bau.Verbinden(erhaelt, beh);
+        bau.Kardinalitaet(erhaelt, "tier", "1");
+        bau.Kardinalitaet(erhaelt, beh, "n");
+        bau.Kardinalitaet("besitzt", "halter", "1");
+        bau.Kardinalitaet("besitzt", "tier", "m");
         return bau;
     }
+
+    /// <summary>
+    /// Probesatz der Welle-2-Ansichten (Netzplan- und Monitor-Anlage, Zeichenaufgabe mit Vorgabe, Musterbild): bis zum Zusammenbau
+    /// Pruefung 2026 war es si_b1_01 (geloescht, Loeschliste S1), jetzt der bleibende Satz alle_ap1_06 (Netzplan Anlage 2 zu Aufgabe 2,
+    /// Monitor Anlage 4 zu Aufgabe 4, UML mit Vorgabe in Aufgabe 4).
+    /// </summary>
+    internal const string ProbeW2Kennung = "alle_ap1_06";
+
+    /// <summary>Probesatz des ER-Baukastens (vorher si_b1_01): ae_b1_07, Aufgabe 3 a ER mit Vorgabe (Entitaet "halter" fest).</summary>
+    internal const string ProbeErKennung = "ae_b1_07";
+
+    /// <summary>Feste Entitaet der Vorgabe im ER-Probesatz (Start-Test: muss fest sein, das Eigene nicht).</summary>
+    internal const string ProbeErFest = "halter";
 
     /// <summary>Kleines erfundenes UML-Aktivitaetsdiagramm (Stoerungsannahme) nur fuer den Start ohne Bedienung.</summary>
     internal const string ProbeUml = """
