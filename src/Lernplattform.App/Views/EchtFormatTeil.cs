@@ -1449,6 +1449,10 @@ public sealed class EchtFormatTeil
         // CSV wie im Beleg und als Tabelle, JSON, dazu "Groß öffnen" des CSV
         "pruefung/echt-schreibtisch-lauf", "pruefung/echt-schreibtisch-anlagen", "pruefung/echt-schreibtisch-bewertung",
         "pruefung/echt-ausgabe", "pruefung/echt-csv-beleg", "pruefung/echt-csv-tabelle", "pruefung/echt-json", "pruefung/echt-gross",
+        // Pruefung 2026 (L-A A4, Nico L-28): Probesatz 2026 mit den neuen Formen (Sequenz, Netzplan, Tabellen-Formular, Sinnbilder eEPK,
+        // SQL/Achsen, Bewertung des Netzplans mit Musterbild)
+        "pruefung/echt-2026-sequenz", "pruefung/echt-2026-netzplan", "pruefung/echt-2026-relational", "pruefung/echt-2026-sinnbilder",
+        "pruefung/echt-2026-sql", "pruefung/echt-2026-bewertung",
     ];
 
     /// <summary>Erste Nummer der Ansichten der Welle 2 in <see cref="ProbeNamen"/>.</summary>
@@ -1480,6 +1484,12 @@ public sealed class EchtFormatTeil
 
     /// <summary>Erste Nummer der Ansichten von A 1.20.0 (Schreibtischtest, Ausgabe, Datenauszug, Groß öffnen) in <see cref="ProbeNamen"/>.</summary>
     internal const int SchreibtischAb = 45;
+
+    /// <summary>
+    /// Erste Nummer der Ansichten der Pruefung 2026 (L-A A4) in <see cref="ProbeNamen"/>: Probesatz <see cref="EchtProbesatz2026"/>
+    /// im Lauf (Sequenz, Netzplan, Tabellen-Formular, Anlage Sinnbilder, SQL), dann bewertet (Achsen und Netzplan (Netzplan mit Musterbild).
+    /// </summary>
+    internal const int Neu2026Ab = 53;
 
     /// <summary>
     /// Probezustand: Probesatz des Bereichs (AP1 oder ab A 0.77.0 AP2 Konzeption der Fachrichtung FISI), 754 s gelaufen,
@@ -1640,6 +1650,9 @@ public sealed class EchtFormatTeil
                 break;
             case BaukastenAb + 1:
                 UmlBaukastenZeigen();
+                break;
+            case >= Neu2026Ab:
+                Neu2026Zeigen(art - Neu2026Ab);
                 break;
             case >= SchreibtischAb:
                 SchreibtischZeigen(art - SchreibtischAb);
@@ -1849,6 +1862,42 @@ public sealed class EchtFormatTeil
             GrossOeffnen(_a.Satz!.Anlagen.First(x => x.Nr == anlage), aufgabe);
         }
     }
+
+    /// <summary>
+    /// Pruefung 2026 (L-A A4): Probesatz 2026 zeigen; 0 Sequenz (Aufgabe 3), 1 Netzplan (Aufgabe 2), 2 Tabellen-Formular (Aufgabe 4),
+    /// 3 Anlage Sinnbilder (Aufgabe 3 unter "Anlagen"), 4 SQL mit Datenbank-Anlage (Aufgabe 1), 5 bewertet (Aufgabe 2: Achsen und Netzplan).
+    /// Der Netzplan hat eine Probe-Antwort (Pfeile, Werte von B, kritischer Pfad A-B), damit Bild und Bewertung etwas zeigen.
+    /// </summary>
+    private void Neu2026Zeigen(int nr)
+    {
+        AnlageGross.Schliessen();
+        var bestand = EchtSaetze.Laden(EchtProbesatz2026.Datei());
+        var zustand = ProbeZustand(bewertet: nr == 5, EchtSaetze.B1, "si", EchtProbesatz2026.Kennung, bestand);
+        var (na, nt) = EchtProbesatz2026.Netzplan;
+        ((JsonObject)zustand["antworten"]!)[EchtBewertung.Feld(na, nt, EchtBewertung.Neu)] = ProbeNetzplan;
+        _a.ProbeSetzen(zustand);
+        (_reiter, _anlagen) = nr switch
+        {
+            0 => ("3", false),
+            1 => ("2", false),
+            2 => ("4", false),
+            3 => ("3", true),
+            4 => ("1", false),
+            _ => ("2", false),
+        };
+        if (nr == 5)
+        {
+            BewertungZeigen();
+            return;
+        }
+        LaufZeigen();
+    }
+
+    /// <summary>Probe-Antwort des Netzplans im Probesatz 2026: Pfeile A-B, A-C, B-D, Werte von B, kritischer Pfad A und B.</summary>
+    internal const string ProbeNetzplan = """{"werte":{"B.faz":"3","B.fez":"8","B.saz":"3","B.sez":"8","B.gp":"0","B.fp":"0"},"vor":{"B":"A","C":"A","D":"B"},"pfad":"A, B","lage":{}}""";
+
+    /// <summary>Probe: Eingaben der neuen Formen im Lauf (Schluessel wie im Lernstand).</summary>
+    internal IReadOnlyDictionary<string, IEchtEingabe2026> ProbeNeu2026 => _neu2026;
 
     /// <summary>Probe: Nummer der offenen Zelle, die <see cref="ProbeZustand"/> leer laesst.</summary>
     internal const int ProbeLeer = 3;

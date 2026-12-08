@@ -54,8 +54,14 @@ public abstract class EchtBild : Control
     /// <summary>Breite, unter der das Bild nicht mehr lesbar waere (darunter wird gewischt).</summary>
     public double Mindestbreite { get; private set; }
 
-    /// <summary>Schriftgroesse als Mass fuer alles (Abstaende, Symbole).</summary>
-    protected double F => Groesse;
+    /// <summary>Schriftgroesse als Mass fuer alles (Abstaende, Symbole), mal <see cref="Massstab"/>.</summary>
+    protected double F => Groesse * Massstab;
+
+    /// <summary>
+    /// Pruefung 2026 (L-10 Frage 2 a, L-A A4): Verkleinerung eines Bilds, das sich bis zur Spaltenbreite einpasst (heute nur die
+    /// Netzplan-Anlage); 1 = Schrift wie eingestellt. Nie kleiner als <see cref="NetzplanBild.KleinsterMassstab"/>, darunter wird gewischt.
+    /// </summary>
+    public double Massstab { get; protected set; } = 1;
 
     /// <summary>Plant das Bild fuer eine Breite; gibt die Groesse zurueck und merkt sich alles fuer <see cref="Render"/>.</summary>
     protected abstract Size Planen(double breite);
@@ -182,7 +188,33 @@ public sealed class NetzplanBild : EchtBild
     private double ZelleMin => Math.Max(7.5 * F, _plan.Knoten.Max(k => Math.Max(WortBreite(k.Name, 1, fett: true),
         k.Info.Select(i => WortBreite(i, 0.9)).DefaultIfEmpty(0).Max())) + 0.8 * F);
 
-    protected override (double Mindest, double Bequem) Breiten() => (_spalten * ZelleMin, _spalten * Math.Max(12 * F, ZelleMin));
+    /// <summary>
+    /// Kleinste Verkleinerung der Netzplan-Anlage (L-10 Frage 2 a): so passt ein Netzplan mit acht Spalten am PC 1280 in die Spalte
+    /// neben der Aufgabe. Reicht auch das nicht (Handy), bleibt die volle Schrift und es wird wie bisher gewischt (kleiner und
+    /// trotzdem wischen waere nur schlechter lesbar).
+    /// </summary>
+    public const double KleinsterMassstab = 0.75;
+
+    /// <summary>
+    /// Bequem 12 Schriftgroessen je Spalte. Ist der Platz (<see cref="EchtBild.Ziel"/>) schmaler als die kleinste lesbare Breite,
+    /// verkleinert sich das ganze Bild auf Spaltenbreite, wenn es dann ganz hineinpasst (hoechstens bis <see cref="KleinsterMassstab"/>;
+    /// Netzplan-Anlage auf Spaltenbreite, L-10 Frage 2 a: vorher wurde sofort gewischt, rechte Geraete nur per Querscrollen sichtbar).
+    /// </summary>
+    protected override (double Mindest, double Bequem) Breiten()
+    {
+        Massstab = 1;
+        var mindest = _spalten * ZelleMin;
+        if (!double.IsInfinity(Ziel) && mindest > Ziel && Ziel / mindest >= KleinsterMassstab)
+        {
+            // Schriftbreiten wachsen nicht genau linear mit der Groesse: nachmessen, damit das Bild sicher in die Spalte passt
+            for (var i = 0; i < 3 && mindest > Ziel && Massstab > KleinsterMassstab; i++)
+            {
+                Massstab = Math.Max(KleinsterMassstab, Massstab * (Ziel - 0.5) / mindest);
+                mindest = _spalten * ZelleMin;
+            }
+        }
+        return (mindest, _spalten * Math.Max(12 * F, ZelleMin));
+    }
 
     private (FormattedText Name, FormattedText? Info) Texte(EchtKnoten k)
     {
