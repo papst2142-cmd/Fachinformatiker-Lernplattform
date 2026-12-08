@@ -85,7 +85,8 @@ public partial class Haupt : Node3D
         _stadtShader = stadtShader;
         _instanzShader = instanzShader;
         TeileLaden(stadtShader, instanzShader);
-        SparenLaden();
+        SparenLaden(GodotObject.IsInstanceValid(farbe), d.LichtRg is not null);
+        TexturenMerken(farbe, normal);
         var texMs = uhr.Elapsed.TotalMilliseconds - lesenMs - pruefMs;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -502,6 +503,17 @@ public partial class Haupt : Node3D
             _messlaufWartet = (kosten, kaufhaus);
             return;
         }
+        // GP-22 Punkt 3: vor jedem Messlauf (nicht Kosten) noch einmal vorwaermen; die Stufe kann seit dem Laden gewechselt sein
+        // (Niedrig hat eigene Programme ohne Normal-Maps, ohne Kleingruen andere Netze)
+        if (!kosten && !_vorMesslaufGewaermt && !Arg("--ohne-vorwaermen"))
+        {
+            _vorMesslaufGewaermt = true;
+            VorwaermenStarten();
+            _messlaufWartet = (kosten, kaufhaus);
+            return;
+        }
+        _vorMesslaufGewaermt = false;
+        AusreisserNeuerLauf();
         _kostenlauf = kosten;
         if (kosten)
         {
@@ -540,6 +552,8 @@ public partial class Haupt : Node3D
         HinweisSetzen(_abschnittAb);
         GD.Print("GPBERICHT messlauf_start kosten=" + kosten + " kaufhaus=" + kaufhaus + " renderer=" + RenderingServer.GetCurrentRenderingMethod());
     }
+
+    private bool _vorMesslaufGewaermt;
 
     private void MesslaufSchritt(double jetzt)
     {
@@ -613,6 +627,11 @@ public partial class Haupt : Node3D
         if (_abschnitt < 0 || (_kostenlauf && (seit < Math.Min(1000, Dauer / 5) || _bilderSeitWechsel < 15)))
         {
             _laufend = new Messung();
+            _letztesBildMs = jetzt;
+        }
+        else if (!_kostenlauf)
+        {
+            AusreisserBild(jetzt, RundeAbschnitt(_abschnitt).Name, seit);
         }
     }
 
@@ -620,7 +639,7 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
-        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen;
+        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte;
         GrafikAnwenden();
     }
 
@@ -749,7 +768,7 @@ public partial class Haupt : Node3D
         }
         s.Append(Grafik.KoennenText()).Append('\n');
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Start bis erstes Stadtbild: {_ersteBildMs:0} ms (ab Start der Engine)\n"));
-        s.Append(_ladeZeilen).Append('\n').Append(VorwaermZeile()).Append('\n').Append(SparZeile()).Append('\n');
+        s.Append(_ladeZeilen).Append('\n').Append(VorwaermZeile()).Append('\n').Append(SparZeile()).Append('\n').Append(FestZeile()).Append('\n').Append(TexturZeile()).Append('\n');
         if (!_kostenlauf && _ergebnisse.Count > 0)
         {
             s.Append("Messort: ").Append(_messOrt).Append('\n');
@@ -758,6 +777,7 @@ public partial class Haupt : Node3D
             {
                 s.Append(Messung.Zeile(e)).Append('\n');
             }
+            s.Append(AusreisserText());
             var alle = _ergebnisse;
             s.Append(string.Create(CultureInfo.InvariantCulture,
                 $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}; 3D hoechstens {alle.Max(e => e.Dreiecke)} Dreiecke / {(alle.Max(e => e.Aufrufe) > 0 ? alle.Max(e => e.Aufrufe).ToString(CultureInfo.InvariantCulture) + " Aufrufe" : "Aufrufe nicht messbar (Renderer meldet 0), gesamt " + alle.Max(e => e.AufrufeGesamt).ToString(CultureInfo.InvariantCulture))} = wie Stufe {WieStufe(alle.Max(e => e.Dreiecke), alle.Max(e => e.Aufrufe))} der Lernplattform\n"));

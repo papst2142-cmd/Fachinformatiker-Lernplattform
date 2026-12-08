@@ -47,6 +47,14 @@ public sealed class Grafik
     /// <summary>GP-18 Gegenprobe (nur Kostenmessung und Fotos): Shader ohne die rechnerisch gleichen Abruf-Einsparungen.</summary>
     public bool OhneSparen;
 
+    /// <summary>GP-22 Gegenprobe (nur Kostenmessung und Fotos): Schalter-Uniforms (uTexAn, uTiefeAn, ...) bleiben Uniforms statt
+    /// fester Werte im Programm (gleiches Bild, nur der Uebersetzer kann weniger wegfalten).</summary>
+    public bool OhneFestwerte;
+
+    /// <summary>GP-22: Normal-Maps wie im Spiel: an in Mittel/Hoch/eigene (Spiel: uTiefeAn 1, sobald Texturen da sind), aus in Niedrig
+    /// (Nico B-13 "Niedrig ohne Normal-Maps", gilt auch fuer Godot-Niedrig).</summary>
+    public bool NormalMaps => Stufe != 0;
+
     /// <summary>Was der laufende Renderer kann (Godot-Doku "Overview of renderers" 4.5/4.6, ehrlich, ohne Forward+).</summary>
     public static bool KannBildschirmKanten => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
 
@@ -121,6 +129,7 @@ public sealed class Grafik
         // GP-16 Gegenprobe der Teilprogramme (Fotos vorher/nachher): alle Flaechen mit dem vollen Programm
         OhneTeile = args.Contains("--ohne-teile");
         OhneSparen = args.Contains("--ohne-sparen");
+        OhneFestwerte = args.Contains("--ohne-festwerte");
         i = Array.IndexOf(args, "--grafik");
         if (i >= 0 && i + 1 < args.Length)
         {
@@ -183,7 +192,7 @@ public sealed class Grafik
     {
         var v3 = Variante == 3;
         return string.Create(CultureInfo.InvariantCulture,
-            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
+            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
     }
 
     /// <summary>Ehrliche Liste: was Mobile und Compatibility koennen (Doku Godot 4.5/4.6 "Overview of renderers").</summary>

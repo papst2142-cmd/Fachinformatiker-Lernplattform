@@ -66,8 +66,8 @@ public partial class Haupt
         return n == 0 ? s : new Shader { Code = code };
     }
 
-    /// <summary>Nach TeileLaden: Originale merken, Teile durch die Spar-Fassung ersetzen.</summary>
-    private void SparenLaden()
+    /// <summary>Nach TeileLaden: Originale merken, Teile durch die Spar-Fassung ersetzen, dazu die Fest-Fassungen (GP-22).</summary>
+    private void SparenLaden(bool texAn, bool schattenAn)
     {
         for (var t = 0; t < 4; t++)
         {
@@ -75,9 +75,69 @@ public partial class Haupt
             _instanzOrig[t] = _instanzTeile[t];
             _stadtTeile[t] = SparShader(_stadtTeile[t], t == 0);
             _instanzTeile[t] = SparShader(_instanzTeile[t], false);
+            _stadtFest[1][t] = FestShader(_stadtTeile[t], texAn, schattenAn, true, t == 0);
+            _stadtFest[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false);
+            _instanzFest[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false);
+            _instanzFest[0][t] = FestShader(_instanzTeile[t], texAn, schattenAn, false, false);
         }
         GD.Print("GPBERICHT " + SparZeile());
+        GD.Print("GPBERICHT " + FestZeile());
     }
+
+    // ---------- GP-22: Schalter-Uniforms als feste Werte ----------
+    // Nicos Lenovo (Bericht 08:33): "nur Boden ohne Normal-Map" (tg = 0.0 fest) war 5,4 ms schneller, obwohl die Normal-Map in
+    // der Probe nie an war (uTiefeAn nie gesetzt = 0): der Mali-Uebersetzer faltet Code hinter einem Uniform-Schalter nicht weg.
+    // Darum werden die Schalter, die waehrend des Spiels fest bleiben, als Konstanten ins Programm geschrieben (gleicher Wert wie
+    // das Uniform = gleiches Bild). uTiefeAn folgt der Stufe wie im Spiel: Mittel/Hoch an, Niedrig aus (B-13).
+    private readonly Shader[][] _stadtFest = [new Shader[4], new Shader[4]], _instanzFest = [new Shader[4], new Shader[4]];
+    private int _festGefunden = -1;
+    private string _festWerte = "";
+
+    private Shader FestShader(Shader s, bool texAn, bool schattenAn, bool tiefeAn, bool zaehlen)
+    {
+        (string Name, float Wert)[] werte =
+        [
+            ("uTexAn", texAn ? 1f : 0f), ("uTiefeAn", tiefeAn ? 1f : 0f), ("uSchattenAn", schattenAn ? 1f : 0f),
+            ("uWasserAn", 1f), ("uKarteAn", 0f), ("uDurch", 0f),
+        ];
+        var code = s.Code.Replace("\r", "", StringComparison.Ordinal);
+        var n = 0;
+        foreach (var (name, wert) in werte)
+        {
+            var alt = "uniform float " + name + ";";
+            if (code.Contains(alt, StringComparison.Ordinal))
+            {
+                code = code.Replace(alt, "const float " + name + " = " + (wert > 0.5f ? "1.0" : "0.0") + ";", StringComparison.Ordinal);
+                n++;
+            }
+        }
+        if (zaehlen)
+        {
+            _festGefunden = n;
+            _festWerte = string.Join(", ", werte.Where(w => w.Name != "uTiefeAn").Select(w => w.Name + "=" + (w.Wert > 0.5f ? "1" : "0")));
+        }
+        return n == 0 ? s : new Shader { Code = code };
+    }
+
+    private string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0)"
+        + (_festGefunden == 6 ? "" : " (FEHLT: nicht alle gefunden)");
+
+    /// <summary>Shader fuer ein Material nach den Gegenproben-Schaltern und der Stufe.</summary>
+    private Shader ShaderFuer(bool instanz, int teil)
+    {
+        if (_g.OhneSparen)
+        {
+            return (instanz ? _instanzOrig : _stadtOrig)[teil];
+        }
+        if (_g.OhneFestwerte)
+        {
+            return (instanz ? _instanzTeile : _stadtTeile)[teil];
+        }
+        return (instanz ? _instanzFest : _stadtFest)[_g.NormalMaps ? 1 : 0][teil];
+    }
+
+    private bool IstBodenShader(Shader s) => s == _stadtTeile[0] || s == _stadtTeile[1] || s == _stadtOrig[0] || s == _stadtOrig[1]
+        || s == _stadtFest[0][0] || s == _stadtFest[0][1] || s == _stadtFest[1][0] || s == _stadtFest[1][1];
 
     private string SparZeile() => $"Abrufe sparen (GP-18, rechnerisch gleich): {_sparenGefunden} von {Sparen.Length} Stellen im Stadt-Shader ersetzt"
         + (_sparenGefunden == Sparen.Length ? "" : " (FEHLT: nicht alle gefunden)");

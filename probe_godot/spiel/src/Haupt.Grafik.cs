@@ -90,9 +90,9 @@ public partial class Haupt
         if (neu is null || (probe is 1 or 6 && !code.Contains(Kopf, StringComparison.Ordinal)))
         {
             // Die Proben messen den Boden: nennen, wenn der Shader des Bodens (voll oder Teil Boden) nicht abgewandelt wurde
-            if (basis == _stadtTeile[0] || basis == _stadtTeile[1] || basis == _stadtOrig[0] || basis == _stadtOrig[1])
+            if (IstBodenShader(basis))
             {
-                _probeFehlt.Add(probe + (basis == _stadtTeile[1] ? " (Stadt-Shader Teil Boden)" : " (Stadt-Shader voll)"));
+                _probeFehlt.Add(probe + (basis == _stadtTeile[1] || basis == _stadtOrig[1] || basis == _stadtFest[0][1] || basis == _stadtFest[1][1] ? " (Stadt-Shader Teil Boden)" : " (Stadt-Shader voll)"));
             }
             neu = code;
         }
@@ -122,12 +122,14 @@ public partial class Haupt
             foreach (var m in _materialien)
             {
                 var teil = _g.OhneTeile || !_matTeil.TryGetValue(m, out var t) ? 0 : t;
-                var basis = _instanzMaterialien.Contains(m) ? (_g.OhneSparen ? _instanzOrig : _instanzTeile)[teil] : (_g.OhneSparen ? _stadtOrig : _stadtTeile)[teil];
+                var basis = ShaderFuer(_instanzMaterialien.Contains(m), teil);
                 var soll = v3 ? Licht(basis) : basis;
                 if (!v3 && _g.ShaderProbe > 0)
                 {
                     soll = ProbeShader(soll, _g.ShaderProbe);
                 }
+                // GP-22: auch die Fassungen mit Uniform (Gegenproben) bekommen den Normal-Map-Schalter wie im Spiel
+                m.SetShaderParameter("uTiefeAn", _g.NormalMaps ? 1f : 0f);
                 if (m.Shader != soll)
                 {
                     m.Shader = soll;
@@ -135,7 +137,7 @@ public partial class Haupt
                 }
             }
             GD.Print(string.Create(CultureInfo.InvariantCulture,
-                $"Shader je Material: volles Programm {_materialien.Count(m => m.Shader == _stadtTeile[0] || m.Shader == _instanzTeile[0])} von {_materialien.Count}, gewechselt {gewechselt}"));
+                $"Shader je Material: volles Programm {_materialien.Count(m => m.Shader == ShaderFuer(false, 0) || m.Shader == ShaderFuer(true, 0))} von {_materialien.Count}, gewechselt {gewechselt}"));
         }
         _sonne.Visible = v3;
         var schatten = v3 && _g.Schatten > 0;
@@ -327,6 +329,11 @@ public partial class Haupt
         // GP-18 Gegenprobe Abrufe sparen (rechnerisch gleiches Bild)
         ("Gegenprobe ohne Abrufe sparen: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
         ("Gegenprobe ohne Abrufe sparen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
+        // GP-22: Schalter als feste Werte (gleiches Bild) und Normal-Maps wie Mittel im Spiel (nur die Stufe, sonst alles wie Niedrig)
+        ("Gegenprobe ohne Festwerte: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneFestwerte = true; }),
+        ("Gegenprobe ohne Festwerte: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneFestwerte = true; }),
+        ("Normal-Maps an (wie Mittel im Spiel): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 1; g.Gruen = false; }),
+        ("Normal-Maps an (wie Mittel im Spiel): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 1; g.Gruen = false; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
