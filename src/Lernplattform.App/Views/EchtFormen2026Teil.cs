@@ -119,6 +119,13 @@ public sealed class EchtSqlTeil : StackPanel, IEchtEingabe2026
 
     public string Json => _sql.Text ?? "";
 
+    /// <summary>Start-Test: eine sichere Abfrage auf die erste Tabelle der Anlage eintragen und ausfuehren (Ergebnis als Tabelle).</summary>
+    internal void ProbeAusfuehren()
+    {
+        _sql.Text = "SELECT * FROM " + _db.Tabellen[0].Name;
+        Ausfuehren();
+    }
+
     public void Ausfuehren()
     {
         _ergebnis.Children.Clear();

@@ -48,11 +48,11 @@ public static partial class AutoMessung
             if (art == ab + 4)
             {
                 var sql = e.ProbeInhalt?.GetVisualDescendants().OfType<EchtSqlTeil>().FirstOrDefault();
-                sql?.Ausfuehren();
+                sql?.ProbeAusfuehren();
                 await ansicht.BildFertigAsync();
                 if (sql is null || !sql.GetVisualDescendants().OfType<Bildkasten>().Any(x => x.Bild is TabelleBild && x.IsEffectivelyVisible))
                 {
-                    Fund(KlausurTeil.ProbeNamen[art] + ": nach \"Abfrage ausführen\" keine Ergebnistabelle");
+                    Fund(KlausurTeil.ProbeNamen[art] + ": nach \"Abfrage ausführen\" (SELECT * auf die erste Tabelle) keine Ergebnistabelle");
                 }
             }
             var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
