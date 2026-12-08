@@ -74,7 +74,7 @@ public partial class Haupt
         var d = alle.Max(e => e.Dreiecke);
         var a = alle.Max(e => e.Aufrufe);
         return string.Create(CultureInfo.InvariantCulture,
-            $"{_laufStart:HH:mm:ss} | {Renderer()} | {Grafik.VariantenNamen[_g.Variante].Split(' ')[0]} {Grafik.StufenNamen[_g.Stufe]} | {(_kostenlauf ? "Kosten" : _messOrt.StartsWith("Kaufhaus", StringComparison.Ordinal) ? "Messlauf Kaufhaus" : "Messlauf")}{(Arg("--kurz") ? " (kurz)" : "")} | {alle.Min(e => e.BilderJeS):0.0} | {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0} | {alle.Max(e => e.Hoechst):0.0} ms | {alle.Sum(e => e.Halbtakt)} | {gpu} | {d} / {(a > 0 ? a.ToString(CultureInfo.InvariantCulture) : "nicht messbar")} | {WieStufe(d, a)} | {(_offenGesehen.Count == 0 ? "keine" : string.Join(", ", _offenGesehen))}");
+            $"{_laufStart:HH:mm:ss} | {Renderer()} | {Grafik.VariantenNamen[_g.Variante].Split(' ')[0]} {Grafik.StufenNamen[_g.Stufe]} | {(_kostenlauf ? "Kosten" : _tor1Lauf ? "Messlauf Tor 1 (niedrig bei 100 %)" : _messOrt.StartsWith("Kaufhaus", StringComparison.Ordinal) ? "Messlauf Kaufhaus" : "Messlauf")}{(Arg("--kurz") ? " (kurz)" : "")} | {alle.Min(e => e.BilderJeS):0.0} | {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0} | {alle.Max(e => e.Hoechst):0.0} ms | {alle.Sum(e => e.Halbtakt)} | {gpu} | {d} / {(a > 0 ? a.ToString(CultureInfo.InvariantCulture) : "nicht messbar")} | {WieStufe(d, a)} | {(_offenGesehen.Count == 0 ? "keine" : string.Join(", ", _offenGesehen))}");
     }
 
     /// <summary>Speichert den Lauf als eigene Datei: erste Zeile "TABELLE\t" + Kurzzeile, danach der volle Text.</summary>

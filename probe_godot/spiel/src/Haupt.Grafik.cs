@@ -101,6 +101,12 @@ public partial class Haupt
         return s;
     }
 
+    private readonly HashSet<ShaderMaterial> _bodenMaterialien = [];
+
+    /// <summary>GP-23: Zeichenrang des grossen Bodens und der Fernkaesten (Godot: Material.RenderPriority wirkt auch auf
+    /// undurchsichtige Netze; 1 = nach den anderen). Am PC (lavapipe, Kosten "alles") 36,4 -> 31,9 ms; Gegenprobe --boden-zuerst.</summary>
+    private int BodenPrio => _g.BodenZuerst ? 0 : 1;
+
     private static string? Ersetzen(string code, string alt, string neu) =>
         code.Contains(alt, StringComparison.Ordinal) ? code.Replace(alt, neu, StringComparison.Ordinal) : null;
 
@@ -130,6 +136,7 @@ public partial class Haupt
                 }
                 // GP-22: auch die Fassungen mit Uniform (Gegenproben) bekommen den Normal-Map-Schalter wie im Spiel
                 m.SetShaderParameter("uTiefeAn", _g.NormalMaps ? 1f : 0f);
+                m.RenderPriority = _bodenMaterialien.Contains(m) ? BodenPrio : 0;
                 if (m.Shader != soll)
                 {
                     m.Shader = soll;
@@ -257,6 +264,7 @@ public partial class Haupt
         Zeile("sicht", "Sichtweite", Grafik.SichtWahl.Select(s => s + " m"), i => { _g.Sicht = Grafik.SichtWahl[i]; _g.Stufe = 3; });
         Zeile("nebel", "Nebel (V3)", ["aus", "an"], i => { _g.Nebel = i == 1; _g.Stufe = 3; });
         Zeile("gruen", "Kleingrün", ["aus", "an"], i => { _g.Gruen = i == 1; _g.Stufe = 3; });
+        Zeile("normalmaps", "Normal-Maps", ["aus", "an"], i => { _g.NormalMapsAn = i == 1; _g.Stufe = 3; });
         var koennen = new Label { Text = Grafik.KoennenText() + "\nTAA, SSAO, SSIL, SSR, SDFGI gibt es nur im Renderer Forward+ (nicht für Handys).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
         spalten.AddChild(koennen);
         MenueZeigen();
@@ -276,6 +284,7 @@ public partial class Haupt
         _wahl["sicht"].Selected = Math.Max(0, Array.IndexOf(Grafik.SichtWahl, _g.Sicht));
         _wahl["nebel"].Selected = _g.Nebel ? 1 : 0;
         _wahl["gruen"].Selected = _g.Gruen ? 1 : 0;
+        _wahl["normalmaps"].Selected = _g.NormalMapsAn ? 1 : 0;
         var v3 = _g.Variante == 3;
         _wahl["schatten"].Disabled = !v3;
         _wahl["leuchten"].Disabled = !v3;
@@ -309,37 +318,38 @@ public partial class Haupt
         ("Aufloesung 75 % FSR 1", g => { g.Aufloesung = 75; g.Fsr = true; }),
         // GP-10 Teilprobe: gleiche Netze wie das Spiel in V1 (Shader des Spiels), Stueck fuer Stueck dazu.
         // GP-12: wie Stufe Niedrig der Lernplattform (Netze ohne Kleingruen), aber 100 % wie die Engine-Gegenprobe von B3
-        ("Teil V1: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; }),
-        ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; g.Stufe = 0; g.Gruen = false; }),
-        ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; g.Stufe = 0; g.Gruen = false; }),
-        ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; }),
+        ("Teil V1: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; }),
+        ("Teil V1: Boden + Stadtteile (Strassen, Gelaende, Fernkaesten)", g => { g.Variante = 1; g.Teil = 2; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; }),
+        ("Teil V1: + Haeuser", g => { g.Variante = 1; g.Teil = 3; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; }),
+        ("Teil V1: alles (+ Baeume, Laternen, Instancing)", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; }),
         // GP-15 (Nico Lenovo: nur Boden 60 ms = Fuellrate): Untergrenze und Zerlegung des Boden-Shaders am Geraet, je 100 %
-        ("Untergrenze: leere Szene (nur Himmel, keine Netze)", g => { g.Variante = 1; g.Teil = 4; g.Stufe = 0; g.Gruen = false; }),
-        ("Untergrenze: nur Boden, Einheitsfarbe (Fuellrate)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 1; }),
-        ("Untergrenze: nur Boden, eine Textur (ein Abruf je Bildpunkt)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 6; }),
-        ("Boden-Shader: nur Boden ohne Texturen", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 2; }),
-        ("Boden-Shader: nur Boden ohne Normal-Map", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 3; }),
-        ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 4; }),
-        ("Boden-Shader: nur Boden ohne sRGB-Umrechnung (wirkt nur unter Mobile)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 5; }),
-        ("Boden-Shader: nur Boden ohne Lichtkarte (gebackene Schatten)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 7; }),
-        ("Boden-Shader: nur Boden 75 %", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.Aufloesung = 75; }),
+        ("Untergrenze: leere Szene (nur Himmel, keine Netze)", g => { g.Variante = 1; g.Teil = 4; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; }),
+        ("Untergrenze: nur Boden, Einheitsfarbe (Fuellrate)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 1; }),
+        ("Untergrenze: nur Boden, eine Textur (ein Abruf je Bildpunkt)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 6; }),
+        ("Boden-Shader: nur Boden ohne Texturen", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 2; }),
+        ("Boden-Shader: nur Boden ohne Normal-Map", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 3; }),
+        ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 4; }),
+        ("Boden-Shader: nur Boden ohne sRGB-Umrechnung (wirkt nur unter Mobile)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 5; }),
+        ("Boden-Shader: nur Boden ohne Lichtkarte (gebackene Schatten)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.ShaderProbe = 7; }),
+        ("Boden-Shader: nur Boden 75 %", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.Aufloesung = 75; }),
         // GP-16 Gegenprobe Teilprogramme: dieselben Faelle mit dem vollen Programm fuer alle Flaechen (Stand bis A 1.53.2)
-        ("Gegenprobe ohne Teilprogramme: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
-        ("Gegenprobe ohne Teilprogramme: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
+        ("Gegenprobe ohne Teilprogramme: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneTeile = true; }),
+        ("Gegenprobe ohne Teilprogramme: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneTeile = true; }),
         // GP-18 Gegenprobe Abrufe sparen (rechnerisch gleiches Bild)
-        ("Gegenprobe ohne Abrufe sparen: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
-        ("Gegenprobe ohne Abrufe sparen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
+        ("Gegenprobe ohne Abrufe sparen: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneSparen = true; }),
+        ("Gegenprobe ohne Abrufe sparen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneSparen = true; }),
         // GP-22: Schalter als feste Werte (gleiches Bild) und Normal-Maps wie Mittel im Spiel (nur die Stufe, sonst alles wie Niedrig)
-        ("Gegenprobe ohne Festwerte: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneFestwerte = true; }),
-        ("Gegenprobe ohne Festwerte: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneFestwerte = true; }),
-        ("Normal-Maps an (wie Mittel im Spiel): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 1; g.Gruen = false; }),
-        ("Normal-Maps an (wie Mittel im Spiel): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 1; g.Gruen = false; }),
+        ("Gegenprobe Boden zuerst zeichnen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.BodenZuerst = true; }),
+        ("Gegenprobe ohne Festwerte: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),
+        ("Gegenprobe ohne Festwerte: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),
+        ("Normal-Maps an (wie Mittel im Spiel): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 1; g.NormalMapsAn = true; g.Gruen = false; }),
+        ("Normal-Maps an (wie Mittel im Spiel): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 1; g.NormalMapsAn = true; g.Gruen = false; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
     {
         var k = g.Kopie();
-        k.Variante = 3; k.Stufe = 3; k.Schatten = 0; k.Kanten = 0; k.Aufloesung = 100; k.Fsr = false; k.Leuchten = false; k.Filter = 0; k.Nebel = false; k.Gruen = true; k.Sicht = 60;
+        k.Variante = 3; k.Stufe = 3; k.Schatten = 0; k.Kanten = 0; k.Aufloesung = 100; k.Fsr = false; k.Leuchten = false; k.Filter = 0; k.Nebel = false; k.Gruen = true; k.Sicht = 60; k.NormalMapsAn = false;
         return k;
     }
 

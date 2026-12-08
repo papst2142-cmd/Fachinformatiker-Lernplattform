@@ -59,10 +59,45 @@ public partial class Haupt : Node3D
         Wechsel.Bereit();
         Laden();
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
-        if (Arg("--messlauf"))
+        if (Arg("--messlauf") && Arg("--tor1"))
+        {
+            Tor1Starten();
+        }
+        else if (Arg("--messlauf"))
         {
             MesslaufStarten(Arg("--kosten"), Arg("--kaufhaus"));
         }
+    }
+
+    // ---------- GP-23: Messlauf Tor 1 = genau Voreinstellung niedrig (V1), nur Aufloesung 100 %, am Kaufhaus ----------
+    private Grafik? _vorTor1;
+    private bool _tor1Lauf;
+
+    private void Tor1Starten()
+    {
+        if (_d is null || _messlauf)
+        {
+            return;
+        }
+        _vorTor1 = _g.Kopie();
+        _g.Variante = 1;
+        _g.Voreinstellung(0);
+        _g.Aufloesung = 100;
+        _g.OhneTeile = false;
+        _g.OhneSparen = false;
+        _g.OhneFestwerte = false;
+        _g.ShaderProbe = 0;
+        _g.Bereinigen();
+        GrafikAnwenden();
+        _tor1Lauf = true;
+        MesslaufStarten(false, true);
+    }
+
+    private string Tor1Zeile(List<Messung.Ergebnis> alle)
+    {
+        var schlecht = alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Tor 1: niedrig bei 100 % (Voreinstellung niedrig: Netze und Kleingruen wie niedrig, Normal-Maps aus, Filter aus; nur Aufloesung 100 %), Kaufhaus-Ecke; Ziel 30 Bilder/s im schlechtesten Abschnitt (aus Mitte): {schlecht:0.0} -> {(schlecht >= 30 ? "ERREICHT" : "nicht erreicht")}\n");
     }
 
     private void Laden()
@@ -121,6 +156,10 @@ public partial class Haupt : Node3D
         }
         var stadtMaterial = Material(stadtShader);
         var stadtTeile = new[] { stadtMaterial, Material(_stadtTeile[1], 1), Material(_stadtTeile[2], 2), Material(_stadtTeile[3], 3) };
+        // GP-23: der grosse Boden (Art 10) bekommt eigene Materialien, damit er nach den Stadtteilen gezeichnet wird (was Haeuser,
+        // Strassen und Gelaende verdecken, rechnet die Grafik dann nicht mehr; gleiches Bild)
+        var bodenTeile = new[] { Material(stadtShader), Material(_stadtTeile[1], 1), Material(_stadtTeile[2], 2), Material(_stadtTeile[3], 3) };
+        _bodenMaterialien.UnionWith(bodenTeile);
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
         long dreiecke = 0;
@@ -137,7 +176,7 @@ public partial class Haupt : Node3D
                 var mi = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
                 for (var f = 0; f < flaechenTeile.Length; f++)
                 {
-                    mi.SetSurfaceOverrideMaterial(f, stadtTeile[flaechenTeile[f]]);
+                    mi.SetSurfaceOverrideMaterial(f, (n.Art == 10 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
                     _teilZahl[flaechenTeile[f]]++;
                 }
                 AddChild(mi);
@@ -195,7 +234,10 @@ public partial class Haupt : Node3D
             $"Laden (ms): Datei {lesenMs:0}, Netze lesen + Pruefsummen {pruefMs:0}, Texturen + Shader {texMs:0}, Szene bauen {gesamt - lesenMs - pruefMs - texMs:0}, zusammen {gesamt:0}\n"
             + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}") + "\n" + TeileZeile();
         GD.Print(_ladeZeilen);
-        FernVorbereiten(stadtMaterial);
+        // GP-23: Fernkaesten ebenfalls mit eigenem Material, das nach den nahen Netzen gezeichnet wird
+        var fernMaterial = Material(stadtShader);
+        _bodenMaterialien.Add(fernMaterial);
+        FernVorbereiten(fernMaterial);
         GrafikAnwenden();
         VorwaermenStarten();
     }
@@ -410,6 +452,7 @@ public partial class Haupt : Node3D
         Knopf(reihe, "Renderer wechseln", RendererWechseln);
         Knopf(reihe, "Messlauf", () => MesslaufStarten(false, false));
         Knopf(reihe, "Messlauf Kaufhaus", () => MesslaufStarten(false, true));
+        Knopf(reihe, "Messlauf Tor 1", Tor1Starten);
         Knopf(reihe, "Kosten messen", () => MesslaufStarten(true, false));
         Knopf(reihe, "Bericht senden", BerichtSenden);
         _status = new Label { Text = "" };
@@ -631,7 +674,7 @@ public partial class Haupt : Node3D
         }
         else if (!_kostenlauf)
         {
-            AusreisserBild(jetzt, RundeAbschnitt(_abschnitt).Name, seit);
+            AusreisserBild(jetzt, _abschnitt, RundeAbschnitt(_abschnitt).Name, seit);
         }
     }
 
@@ -639,7 +682,7 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
-        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte;
+        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte; _g.NormalMapsAn = g.NormalMapsAn; _g.BodenZuerst = g.BodenZuerst;
         GrafikAnwenden();
     }
 
@@ -654,6 +697,14 @@ public partial class Haupt : Node3D
         _letzterBericht = BerichtText();
         _anzeige.Visible = _anzeigeVorMessung;
         var datei = LaufSpeichern(_letzterBericht);
+        if (_tor1Lauf && _vorTor1 is not null)
+        {
+            // GP-23: nach dem Tor-1-Lauf wieder die Einstellungen von vorher
+            _tor1Lauf = false;
+            GrafikUebernehmen(_vorTor1);
+            _g.Speichern();
+            MenueZeigen();
+        }
         _status.Text = (_kostenlauf ? "Kostenmessung" : "Messlauf") + " fertig und gespeichert (" + LaeufeOffen().Count + " Läufe für den nächsten Bericht) - jetzt \"Bericht senden\".";
         GD.Print("GPBERICHT lauf_gespeichert " + datei + " renderer=" + RenderingServer.GetCurrentRenderingMethod());
         MesslaufBeendetAusStartzeile();
@@ -778,6 +829,10 @@ public partial class Haupt : Node3D
                 s.Append(Messung.Zeile(e)).Append('\n');
             }
             s.Append(AusreisserText());
+            if (_tor1Lauf)
+            {
+                s.Append(Tor1Zeile(_ergebnisse));
+            }
             var alle = _ergebnisse;
             s.Append(string.Create(CultureInfo.InvariantCulture,
                 $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}; 3D hoechstens {alle.Max(e => e.Dreiecke)} Dreiecke / {(alle.Max(e => e.Aufrufe) > 0 ? alle.Max(e => e.Aufrufe).ToString(CultureInfo.InvariantCulture) + " Aufrufe" : "Aufrufe nicht messbar (Renderer meldet 0), gesamt " + alle.Max(e => e.AufrufeGesamt).ToString(CultureInfo.InvariantCulture))} = wie Stufe {WieStufe(alle.Max(e => e.Dreiecke), alle.Max(e => e.Aufrufe))} der Lernplattform\n"));

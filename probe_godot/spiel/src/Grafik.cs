@@ -51,9 +51,15 @@ public sealed class Grafik
     /// fester Werte im Programm (gleiches Bild, nur der Uebersetzer kann weniger wegfalten).</summary>
     public bool OhneFestwerte;
 
+    /// <summary>GP-23 Gegenprobe: grosser Boden und Fernkaesten wieder im gleichen Rang wie alles andere (Stand vor GP-23).</summary>
+    public bool BodenZuerst;
+
     /// <summary>GP-22: Normal-Maps wie im Spiel: an in Mittel/Hoch/eigene (Spiel: uTiefeAn 1, sobald Texturen da sind), aus in Niedrig
     /// (Nico B-13 "Niedrig ohne Normal-Maps", gilt auch fuer Godot-Niedrig).</summary>
-    public bool NormalMaps => Stufe != 0;
+    public bool NormalMaps => NormalMapsAn;
+
+    /// <summary>GP-23: eigener Schalter (nicht an die Stufe gekoppelt; "eigene" behaelt den Wert der letzten Voreinstellung).</summary>
+    public bool NormalMapsAn = true;
 
     /// <summary>Was der laufende Renderer kann (Godot-Doku "Overview of renderers" 4.5/4.6, ehrlich, ohne Forward+).</summary>
     public static bool KannBildschirmKanten => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
@@ -65,6 +71,7 @@ public sealed class Grafik
     public void Voreinstellung(int stufe)
     {
         Stufe = stufe;
+        NormalMapsAn = stufe != 0;
         if (Variante < 3)
         {
             Schatten = 0;
@@ -110,6 +117,7 @@ public sealed class Grafik
             Sicht = (int)cfg.GetValue("g", "sicht", Sicht);
             Nebel = (bool)cfg.GetValue("g", "nebel", Nebel);
             Gruen = (bool)cfg.GetValue("g", "gruen", Gruen);
+            NormalMapsAn = (bool)cfg.GetValue("g", "normalmaps", Stufe != 0);
         }
         else
         {
@@ -130,6 +138,7 @@ public sealed class Grafik
         OhneTeile = args.Contains("--ohne-teile");
         OhneSparen = args.Contains("--ohne-sparen");
         OhneFestwerte = args.Contains("--ohne-festwerte");
+        BodenZuerst = args.Contains("--boden-zuerst");
         i = Array.IndexOf(args, "--grafik");
         if (i >= 0 && i + 1 < args.Length)
         {
@@ -148,6 +157,7 @@ public sealed class Grafik
                     case "sicht": Sicht = v; break;
                     case "nebel": Nebel = v != 0; break;
                     case "gruen": Gruen = v != 0; break;
+                    case "normalmaps": NormalMapsAn = v != 0; break;
                 }
                 Stufe = 3;
             }
@@ -182,6 +192,7 @@ public sealed class Grafik
         cfg.SetValue("g", "sicht", Sicht);
         cfg.SetValue("g", "nebel", Nebel);
         cfg.SetValue("g", "gruen", Gruen);
+        cfg.SetValue("g", "normalmaps", NormalMapsAn);
         cfg.Save("user://grafik.cfg");
     }
 
@@ -192,7 +203,7 @@ public sealed class Grafik
     {
         var v3 = Variante == 3;
         return string.Create(CultureInfo.InvariantCulture,
-            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
+            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")}{(BodenZuerst ? " | Boden zuerst (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
     }
 
     /// <summary>Ehrliche Liste: was Mobile und Compatibility koennen (Doku Godot 4.5/4.6 "Overview of renderers").</summary>
