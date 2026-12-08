@@ -132,6 +132,14 @@ public sealed class Tabellenkasten : StackPanel
         {
             _zeilen.FontSize = groesse;
         }
+        if (wischen && !double.IsInfinity(verfuegbar.Width))
+        {
+            // die Schaetzung je Zeichen ist vorsichtig: passt die Tabelle in der kleinsten Stufe nach Bildpunkt-Rundung doch
+            // ganz, kein Hinweis "wischen" (Layoutpruefung FW6: Hinweis genau wenn noetig; Fund Windows, Tabelle 661 / 661)
+            _zeilen.Measure(Size.Infinity);
+            var skala = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+            wischen = Math.Round(_zeilen.DesiredSize.Width * skala) > Math.Round(verfuegbar.Width * skala);
+        }
         if (_hinweis.IsVisible != wischen)
         {
             _hinweis.IsVisible = wischen;

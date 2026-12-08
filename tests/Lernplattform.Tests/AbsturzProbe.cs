@@ -25,7 +25,6 @@ internal static class AbsturzProbe
     public const string ArtAusbildung = "ausbildung";
     public const string ArtProjektLoeschen = "projekt_loeschen";
     public const string ArtProjektfelderViele = "projektfelder_viele";
-    public const string ArtKlausurFesthalten = "klausur_festhalten";
     public const string ArtEinrichten = "einrichten";
     public const string ArtErsetzen = "ersetzen";
     public const string Fertig = "FERTIG";
@@ -134,8 +133,8 @@ internal static class AbsturzProbe
                         }
                     }
                 case ArtVorLoeschen:
-                    // Abschluss bis vor clear_running: das Entfernen der laufenden Pruefung haelt an
-                    var ablage = KlausurAbsturzTests.DateiAblage(args[1], neu =>
+                    // Pruefung 2026: Abbruch eines offenen alten Laufs beim Start bis vor clear_running: das Entfernen haelt an
+                    KlausurAbsturzTests.Beenden(args[0], args[1], neu =>
                     {
                         if (!neu.ContainsKey(LaufendePruefung.Schluessel))
                         {
@@ -144,33 +143,9 @@ internal static class AbsturzProbe
                             Thread.Sleep(Timeout.Infinite);
                         }
                     });
-                    var ablauf = KlausurAbsturzTests.Ablauf(args[0], ablage);
-                    ablauf.Zeigen();
-                    if (ablauf.ImLauf)
-                    {
-                        ablauf.Abgeben(auto: false);    // WiSo: Abgabe gespeichert, dann gleich der Abschluss
-                    }
-                    else
-                    {
-                        ablauf.Abschliessen();
-                    }
                     Console.Out.WriteLine(Fertig);
                     Console.Out.Flush();
                     break;
-                case ArtKlausurFesthalten:
-                    // W4 (Sammelliste 51): offene Klausur-Antworten immer wieder festhalten wie bei Zustand.EingabenSpeichern
-                    var probe = KlausurAblaufTests.EchteAblage(args[1]);
-                    var klausur = KlausurAbsturzTests.Ablauf(args[0], probe);
-                    klausur.Starten(Klausur.Konzeption);
-                    while (true)
-                    {
-                        var nk = Guid.NewGuid().ToString("N");
-                        if (klausur.Festhalten([(Klausur.Schluessel(0, 0), "Antwort " + nk + new string('.', 3000))]))
-                        {
-                            Console.Out.WriteLine("gespeichert " + nk);
-                            Console.Out.Flush();
-                        }
-                    }
                 case ArtEinrichten:
                     // W4: Rundgang "Fertig" (Name, Termin, Merker) immer wieder in einem Schreibvorgang
                     var einrichten = new Einstellungen(args[0]);
@@ -288,7 +263,7 @@ internal static class AbsturzProbe
                     throw new InvalidOperationException("Absturzprobe: Kind ohne erwartete Meldung beendet ("
                         + Angaben(kind, art, argumente, zeile.IsCompleted, gemeldet.Count, uhr.Elapsed, fehlerText) + ")");
                 }
-                if (art != ArtSpeichern && art != ArtTrainer && art != ArtProjektfeld && art != ArtAbschluss && art != ArtAusbildung && art != ArtKlausurFesthalten && art != ArtEinrichten
+                if (art != ArtSpeichern && art != ArtTrainer && art != ArtProjektfeld && art != ArtAbschluss && art != ArtAusbildung && art != ArtEinrichten
                     && art != ArtProjektLoeschen && art != ArtProjektfelderViele
                     && (zeile.Result == Halt || zeile.Result == Fertig))
                 {

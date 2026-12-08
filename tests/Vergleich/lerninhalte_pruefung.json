@@ -260,7 +260,7 @@
   }
  },
  "pruefungssaetze": {
-  "format": 6,
+  "format": 7,
   "fehler": [],
   "saetze": {
    "alle_ap1_01": {
@@ -308,53 +308,6 @@
     "punkte_selbst": 63,
     "punkte_programm": 37
    },
-   "si_b1_01": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Lindgrün Pflegedienst GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     5,
-     7
-    ],
-    "anlagen": [
-     "monitor",
-     "netzplan",
-     "code",
-     "text",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 2,
-     "luecke": 2,
-     "rechnen": 4,
-     "tabelle": 2,
-     "zeichnen": 1,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 4,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 3,
-     "ermitteln": 3,
-     "erstellen": 1,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 69,
-    "punkte_programm": 31
-   },
    "alle_ap1_02": {
     "fachrichtung": "alle",
     "bereich": "ap1",
@@ -401,53 +354,6 @@
     },
     "punkte_selbst": 63,
     "punkte_programm": 37
-   },
-   "alle_ap1_03": {
-    "fachrichtung": "alle",
-    "bereich": "ap1",
-    "firma": "Bootswerft Elbkrümmung GmbH",
-    "punkte": [
-     24,
-     26,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "englisch",
-     "tabelle",
-     "text",
-     "tabelle",
-     "code"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 3,
-     "luecke": 1,
-     "rechnen": 6,
-     "schreibtischtest": 1,
-     "tabelle": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 6,
-     "beschreiben": 3,
-     "ergaenzen": 3,
-     "erlaeutern": 3,
-     "ermitteln": 4,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 60,
-    "punkte_programm": 40,
-    "fassung": 2
    },
    "alle_ap1_04": {
     "fachrichtung": "alle",
@@ -499,52 +405,6 @@
     "punkte_selbst": 72,
     "punkte_programm": 28
    },
-   "alle_ap1_05": {
-    "fachrichtung": "alle",
-    "bereich": "ap1",
-    "firma": "Backstube Mehlschwalbe GmbH",
-    "punkte": [
-     25,
-     26,
-     24,
-     25
-    ],
-    "teile": [
-     8,
-     8,
-     7,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "netzplan",
-     "tabelle",
-     "code",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 8,
-     "auswahl": 4,
-     "luecke": 2,
-     "rechnen": 6,
-     "schreibtischtest": 1,
-     "tabelle": 2,
-     "zeilen": 7
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 5,
-     "beschreiben": 2,
-     "ergaenzen": 4,
-     "erlaeutern": 4,
-     "ermitteln": 6,
-     "nennen": 5,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 57,
-    "punkte_programm": 43,
-    "fassung": 2
-   },
    "alle_ap1_06": {
     "fachrichtung": "alle",
     "bereich": "ap1",
@@ -591,1384 +451,6 @@
     },
     "punkte_selbst": 69,
     "punkte_programm": 31
-   },
-   "si_b1_02": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Ferienpark Kiefernbucht GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     6,
-     5,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "tabelle",
-     "netzplan",
-     "text",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 2,
-     "rechnen": 7,
-     "tabelle": 1,
-     "zeichnen": 1,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 7,
-     "beschreiben": 2,
-     "ergaenzen": 1,
-     "erlaeutern": 3,
-     "ermitteln": 2,
-     "erstellen": 1,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 74,
-    "punkte_programm": 26
-   },
-   "si_b1_03": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Krählinger Tragwerksplanung GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     8
-    ],
-    "anlagen": [
-     "monitor",
-     "tabelle",
-     "netzplan",
-     "tabelle",
-     "code",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 3,
-     "luecke": 2,
-     "rechnen": 5,
-     "tabelle": 1,
-     "zeilen": 12
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 3,
-     "beschreiben": 3,
-     "ergaenzen": 1,
-     "erlaeutern": 6,
-     "ermitteln": 6,
-     "korrigieren": 1,
-     "nennen": 3,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 71,
-    "punkte_programm": 29
-   },
-   "si_b1_04": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Bergsporthandel Firnkamm GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     6,
-     6,
-     8
-    ],
-    "anlagen": [
-     "monitor",
-     "tabelle",
-     "text",
-     "tabelle",
-     "englisch",
-     "code"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 2,
-     "luecke": 1,
-     "rechnen": 5,
-     "tabelle": 2,
-     "zeichnen": 1,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 5,
-     "beschreiben": 5,
-     "ergaenzen": 2,
-     "erlaeutern": 5,
-     "ermitteln": 3,
-     "erstellen": 1,
-     "nennen": 3,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 71,
-    "punkte_programm": 29
-   },
-   "si_b1_05": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Tierklinik Otterwiese GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     6,
-     7
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "text",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 3,
-     "luecke": 1,
-     "rechnen": 5,
-     "tabelle": 2,
-     "zeichnen": 1,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 5,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 4,
-     "ermitteln": 4,
-     "erstellen": 1,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 67,
-    "punkte_programm": 33
-   },
-   "si_b1_06": {
-    "fachrichtung": "si",
-    "bereich": "b1",
-    "firma": "Lichtgestöber Veranstaltungstechnik GmbH",
-    "punkte": [
-     25,
-     25,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "monitor",
-     "netzplan",
-     "tabelle",
-     "code",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 2,
-     "luecke": 3,
-     "rechnen": 6,
-     "tabelle": 1,
-     "zeilen": 10
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 6,
-     "beschreiben": 2,
-     "ergaenzen": 1,
-     "erlaeutern": 3,
-     "ermitteln": 5,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 67,
-    "punkte_programm": 33
-   },
-   "si_b2_01": {
-    "fachrichtung": "si",
-    "bereich": "b2",
-    "firma": "Messezentrum Sandhafen GmbH",
-    "punkte": [
-     26,
-     25,
-     25,
-     24
-    ],
-    "teile": [
-     7,
-     8,
-     7,
-     8
-    ],
-    "anlagen": [
-     "netzplan",
-     "tabelle",
-     "tabelle",
-     "text",
-     "code",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 3,
-     "luecke": 2,
-     "rechnen": 4,
-     "tabelle": 2,
-     "zeilen": 12
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 4,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 6,
-     "ermitteln": 5,
-     "nennen": 4,
-     "vergleichen": 4
-    },
-    "punkte_selbst": 66,
-    "punkte_programm": 34
-   },
-   "si_b2_02": {
-    "fachrichtung": "si",
-    "bereich": "b2",
-    "firma": "Reederei Inselsund GmbH",
-    "punkte": [
-     26,
-     24,
-     25,
-     25
-    ],
-    "teile": [
-     8,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "text",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 8,
-     "auswahl": 2,
-     "luecke": 3,
-     "rechnen": 5,
-     "tabelle": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 5,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 5,
-     "ermitteln": 5,
-     "nennen": 5,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 63,
-    "punkte_programm": 37
-   },
-   "si_b2_03": {
-    "fachrichtung": "si",
-    "bereich": "b2",
-    "firma": "Institut für Bodenkunde Lehmgrube e. V.",
-    "punkte": [
-     25,
-     26,
-     24,
-     25
-    ],
-    "teile": [
-     8,
-     7,
-     8,
-     8
-    ],
-    "anlagen": [
-     "text",
-     "netzplan",
-     "tabelle",
-     "code",
-     "monitor",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 2,
-     "luecke": 3,
-     "rechnen": 4,
-     "tabelle": 2,
-     "zeilen": 14
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 4,
-     "beschreiben": 4,
-     "ergaenzen": 3,
-     "erlaeutern": 5,
-     "ermitteln": 4,
-     "nennen": 5,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 66,
-    "punkte_programm": 34
-   },
-   "si_b2_04": {
-    "fachrichtung": "si",
-    "bereich": "b2",
-    "firma": "Filmtheater Leinwandglanz GmbH",
-    "punkte": [
-     25,
-     25,
-     24,
-     26
-    ],
-    "teile": [
-     8,
-     7,
-     7,
-     8
-    ],
-    "anlagen": [
-     "netzplan",
-     "text",
-     "code",
-     "code",
-     "tabelle",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 3,
-     "luecke": 4,
-     "rechnen": 5,
-     "tabelle": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 5,
-     "beschreiben": 3,
-     "ergaenzen": 2,
-     "erlaeutern": 4,
-     "ermitteln": 7,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 58,
-    "punkte_programm": 42
-   },
-   "si_b2_05": {
-    "fachrichtung": "si",
-    "bereich": "b2",
-    "firma": "Zweckverband Abwasser Mittleres Lautertal",
-    "punkte": [
-     24,
-     24,
-     26,
-     26
-    ],
-    "teile": [
-     7,
-     7,
-     8,
-     8
-    ],
-    "anlagen": [
-     "netzplan",
-     "code",
-     "text",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 2,
-     "luecke": 7,
-     "rechnen": 4,
-     "tabelle": 1,
-     "zeilen": 10
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 4,
-     "beschreiben": 3,
-     "ergaenzen": 1,
-     "erlaeutern": 5,
-     "ermitteln": 8,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 56,
-    "punkte_programm": 44
-   },
-   "dpa_b1_01": {
-    "fachrichtung": "dpa",
-    "bereich": "b1",
-    "firma": "Lastenradbau Kranichfurt GmbH",
-    "punkte": [
-     25,
-     24,
-     26,
-     25
-    ],
-    "teile": [
-     6,
-     7,
-     7,
-     8
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "tabelle",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 8,
-     "auswahl": 3,
-     "rechnen": 7,
-     "tabelle": 1,
-     "zeichnen": 1,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 7,
-     "beschreiben": 3,
-     "ergaenzen": 1,
-     "erlaeutern": 5,
-     "ermitteln": 3,
-     "erstellen": 1,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 72,
-    "punkte_programm": 28
-   },
-   "dpa_b1_02": {
-    "fachrichtung": "dpa",
-    "bereich": "b1",
-    "firma": "Großbäckerei Ährengold GmbH & Co. KG",
-    "punkte": [
-     26,
-     25,
-     24,
-     25
-    ],
-    "teile": [
-     8,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "tabelle",
-     "tabelle",
-     "text",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 8,
-     "auswahl": 1,
-     "luecke": 3,
-     "rechnen": 7,
-     "tabelle": 2,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 7,
-     "beschreiben": 4,
-     "ergaenzen": 2,
-     "erlaeutern": 3,
-     "ermitteln": 4,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 62,
-    "punkte_programm": 38
-   },
-   "dpa_b1_03": {
-    "fachrichtung": "dpa",
-    "bereich": "b1",
-    "firma": "Autohaus Mühlenkamp GmbH",
-    "punkte": [
-     26,
-     25,
-     25,
-     24
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "monitor",
-     "tabelle",
-     "englisch",
-     "code"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 1,
-     "luecke": 4,
-     "rechnen": 6,
-     "tabelle": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 6,
-     "beschreiben": 3,
-     "ergaenzen": 2,
-     "erlaeutern": 2,
-     "ermitteln": 5,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 62,
-    "punkte_programm": 38
-   },
-   "dpa_b1_04": {
-    "fachrichtung": "dpa",
-    "bereich": "b1",
-    "firma": "Versicherungsmakler Hanseblick GmbH",
-    "punkte": [
-     26,
-     25,
-     25,
-     24
-    ],
-    "teile": [
-     6,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 1,
-     "luecke": 1,
-     "rechnen": 7,
-     "tabelle": 2,
-     "zeichnen": 1,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 7,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 5,
-     "ermitteln": 2,
-     "erstellen": 1,
-     "nennen": 4
-    },
-    "punkte_selbst": 69,
-    "punkte_programm": 31
-   },
-   "dpa_b1_05": {
-    "fachrichtung": "dpa",
-    "bereich": "b1",
-    "firma": "Gebäudereinigung Kristallweiß GmbH",
-    "punkte": [
-     24,
-     26,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "text",
-     "tabelle",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 4,
-     "auswahl": 2,
-     "luecke": 2,
-     "rechnen": 7,
-     "tabelle": 3,
-     "zeilen": 10
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 7,
-     "beschreiben": 1,
-     "ergaenzen": 3,
-     "erlaeutern": 4,
-     "ermitteln": 4,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 59,
-    "punkte_programm": 41
-   },
-   "dpa_b2_01": {
-    "fachrichtung": "dpa",
-    "bereich": "b2",
-    "firma": "Hörakustik Ohrwerk GmbH",
-    "punkte": [
-     24,
-     25,
-     26,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "tabelle",
-     "code",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 4,
-     "auswahl": 2,
-     "luecke": 4,
-     "rechnen": 2,
-     "tabelle": 3,
-     "zeilen": 13
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 1,
-     "beschreiben": 2,
-     "ergaenzen": 5,
-     "erlaeutern": 3,
-     "ermitteln": 6,
-     "korrigieren": 2,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 58,
-    "punkte_programm": 42
-   },
-   "dpa_b2_02": {
-    "fachrichtung": "dpa",
-    "bereich": "b2",
-    "firma": "Bürgerwindpark Heidekamm GmbH & Co. KG",
-    "punkte": [
-     24,
-     26,
-     25,
-     25
-    ],
-    "teile": [
-     8,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "tabelle",
-     "tabelle",
-     "tabelle",
-     "code",
-     "text",
-     "englisch",
-     "monitor",
-     "text",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 4,
-     "auswahl": 1,
-     "luecke": 2,
-     "rechnen": 10,
-     "tabelle": 2,
-     "zeilen": 10
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 7,
-     "beschreiben": 1,
-     "ergaenzen": 2,
-     "erlaeutern": 2,
-     "ermitteln": 7,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 63,
-    "punkte_programm": 37
-   },
-   "dpa_b2_03": {
-    "fachrichtung": "dpa",
-    "bereich": "b2",
-    "firma": "Gartenversand Rosenbogen GmbH",
-    "punkte": [
-     24,
-     25,
-     26,
-     25
-    ],
-    "teile": [
-     7,
-     8,
-     8,
-     6
-    ],
-    "anlagen": [
-     "tabelle",
-     "tabelle",
-     "englisch",
-     "code",
-     "text"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 1,
-     "luecke": 4,
-     "rechnen": 5,
-     "tabelle": 1,
-     "zeichnen": 1,
-     "zeilen": 10
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 5,
-     "beschreiben": 4,
-     "ergaenzen": 1,
-     "erlaeutern": 4,
-     "ermitteln": 3,
-     "erstellen": 1,
-     "korrigieren": 2,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 72,
-    "punkte_programm": 28
-   },
-   "dpa_b2_04": {
-    "fachrichtung": "dpa",
-    "bereich": "b2",
-    "firma": "Fitnessstudio-Kette Kraftquelle GmbH",
-    "punkte": [
-     24,
-     26,
-     24,
-     26
-    ],
-    "teile": [
-     7,
-     7,
-     8,
-     8
-    ],
-    "anlagen": [
-     "tabelle",
-     "tabelle",
-     "tabelle",
-     "tabelle",
-     "englisch",
-     "text",
-     "text"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 1,
-     "luecke": 3,
-     "rechnen": 6,
-     "tabelle": 2,
-     "zeilen": 13
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 5,
-     "beschreiben": 4,
-     "ergaenzen": 3,
-     "erlaeutern": 5,
-     "ermitteln": 4,
-     "erstellen": 1,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 66,
-    "punkte_programm": 34
-   },
-   "dpa_b2_05": {
-    "fachrichtung": "dpa",
-    "bereich": "b2",
-    "firma": "Saatgut-Großhandel Keimling AG",
-    "punkte": [
-     26,
-     24,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     8,
-     8
-    ],
-    "anlagen": [
-     "text",
-     "englisch",
-     "code",
-     "tabelle",
-     "tabelle",
-     "tabelle",
-     "text"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 3,
-     "luecke": 3,
-     "rechnen": 7,
-     "tabelle": 4,
-     "zeilen": 8
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 7,
-     "beschreiben": 2,
-     "ergaenzen": 4,
-     "erlaeutern": 4,
-     "ermitteln": 5,
-     "korrigieren": 1,
-     "nennen": 4
-    },
-    "punkte_selbst": 51,
-    "punkte_programm": 49
-   },
-   "dv_b1_01": {
-    "fachrichtung": "dv",
-    "bereich": "b1",
-    "firma": "Molkerei Weidenhain eG",
-    "punkte": [
-     26,
-     25,
-     25,
-     24
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "text",
-     "code",
-     "code",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 2,
-     "luecke": 2,
-     "rechnen": 3,
-     "tabelle": 2,
-     "zeilen": 12
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 3,
-     "beschreiben": 4,
-     "ergaenzen": 2,
-     "erlaeutern": 5,
-     "ermitteln": 4,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 71,
-    "punkte_programm": 29
-   },
-   "dv_b1_02": {
-    "fachrichtung": "dv",
-    "bereich": "b1",
-    "firma": "Spritzgusswerk Kalkbrunnen GmbH",
-    "punkte": [
-     24,
-     25,
-     25,
-     26
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     8
-    ],
-    "anlagen": [
-     "netzplan",
-     "monitor",
-     "code",
-     "code",
-     "text",
-     "tabelle",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 4,
-     "luecke": 3,
-     "rechnen": 6,
-     "tabelle": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 6,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 5,
-     "ermitteln": 7,
-     "nennen": 2,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 55,
-    "punkte_programm": 45
-   },
-   "dv_b1_03": {
-    "fachrichtung": "dv",
-    "bereich": "b1",
-    "firma": "Logistikzentrum Ankerweide GmbH",
-    "punkte": [
-     25,
-     24,
-     26,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     6,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "code",
-     "code",
-     "tabelle",
-     "text",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 3,
-     "luecke": 2,
-     "rechnen": 6,
-     "tabelle": 2,
-     "zeichnen": 1,
-     "zeilen": 7
-    },
-    "operatoren": {
-     "begruenden": 3,
-     "berechnen": 6,
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 4,
-     "ermitteln": 4,
-     "erstellen": 1,
-     "korrigieren": 1,
-     "nennen": 3,
-     "vergleichen": 1
-    },
-    "punkte_selbst": 61,
-    "punkte_programm": 39
-   },
-   "dv_b1_04": {
-    "fachrichtung": "dv",
-    "bereich": "b1",
-    "firma": "Brauerei Malzquelle GmbH",
-    "punkte": [
-     25,
-     24,
-     26,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "code",
-     "code",
-     "tabelle",
-     "text",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 3,
-     "luecke": 3,
-     "rechnen": 2,
-     "tabelle": 2,
-     "zeilen": 13
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 2,
-     "beschreiben": 5,
-     "ergaenzen": 2,
-     "erlaeutern": 3,
-     "ermitteln": 5,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 64,
-    "punkte_programm": 36
-   },
-   "dv_b1_05": {
-    "fachrichtung": "dv",
-    "bereich": "b1",
-    "firma": "Gewächshausgärtnerei Glasgrund GmbH",
-    "punkte": [
-     24,
-     26,
-     24,
-     26
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "monitor",
-     "code",
-     "code",
-     "englisch",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 1,
-     "luecke": 3,
-     "rechnen": 6,
-     "tabelle": 1,
-     "zeilen": 11
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 6,
-     "beschreiben": 4,
-     "ergaenzen": 1,
-     "erlaeutern": 6,
-     "ermitteln": 3,
-     "korrigieren": 1,
-     "nennen": 3,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 68,
-    "punkte_programm": 32
-   },
-   "dv_b2_01": {
-    "fachrichtung": "dv",
-    "bereich": "b2",
-    "firma": "Möbelfabrik Eichenstamm GmbH",
-    "punkte": [
-     24,
-     26,
-     25,
-     25
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "code",
-     "text",
-     "englisch",
-     "tabelle",
-     "code"
-    ],
-    "formen": {
-     "angaben": 3,
-     "auswahl": 2,
-     "luecke": 3,
-     "rechnen": 3,
-     "tabelle": 3,
-     "zeilen": 14
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 3,
-     "beschreiben": 4,
-     "ergaenzen": 3,
-     "erlaeutern": 5,
-     "ermitteln": 4,
-     "korrigieren": 1,
-     "nennen": 3,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 63,
-    "punkte_programm": 37
-   },
-   "dv_b2_02": {
-    "fachrichtung": "dv",
-    "bereich": "b2",
-    "firma": "Zentralküche Löffelstiel GmbH",
-    "punkte": [
-     24,
-     25,
-     25,
-     26
-    ],
-    "teile": [
-     6,
-     7,
-     8,
-     8
-    ],
-    "anlagen": [
-     "netzplan",
-     "text",
-     "tabelle",
-     "code",
-     "englisch",
-     "monitor",
-     "tabelle",
-     "code"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 1,
-     "luecke": 4,
-     "rechnen": 4,
-     "tabelle": 1,
-     "zeichnen": 1,
-     "zeilen": 13
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 4,
-     "beschreiben": 3,
-     "ergaenzen": 1,
-     "erlaeutern": 5,
-     "ermitteln": 5,
-     "erstellen": 1,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 70,
-    "punkte_programm": 30
-   },
-   "dv_b2_03": {
-    "fachrichtung": "dv",
-    "bereich": "b2",
-    "firma": "Galvanik Silberglanz GmbH",
-    "punkte": [
-     26,
-     25,
-     25,
-     24
-    ],
-    "teile": [
-     7,
-     7,
-     7,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "monitor",
-     "text",
-     "code",
-     "tabelle",
-     "tabelle",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 6,
-     "auswahl": 3,
-     "luecke": 1,
-     "rechnen": 3,
-     "tabelle": 3,
-     "zeilen": 12
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 3,
-     "beschreiben": 2,
-     "ergaenzen": 3,
-     "erlaeutern": 5,
-     "ermitteln": 4,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 64,
-    "punkte_programm": 36
-   },
-   "dv_b2_04": {
-    "fachrichtung": "dv",
-    "bereich": "b2",
-    "firma": "Sägewerk Tannenrund GmbH",
-    "punkte": [
-     24,
-     25,
-     26,
-     25
-    ],
-    "teile": [
-     7,
-     8,
-     8,
-     7
-    ],
-    "anlagen": [
-     "netzplan",
-     "tabelle",
-     "tabelle",
-     "englisch",
-     "code",
-     "text"
-    ],
-    "formen": {
-     "angaben": 5,
-     "auswahl": 3,
-     "luecke": 3,
-     "rechnen": 5,
-     "tabelle": 1,
-     "zeilen": 13
-    },
-    "operatoren": {
-     "begruenden": 4,
-     "berechnen": 5,
-     "beschreiben": 2,
-     "ergaenzen": 1,
-     "erlaeutern": 5,
-     "ermitteln": 6,
-     "nennen": 4,
-     "vergleichen": 3
-    },
-    "punkte_selbst": 67,
-    "punkte_programm": 33
-   },
-   "dv_b2_05": {
-    "fachrichtung": "dv",
-    "bereich": "b2",
-    "firma": "Mineralbrunnen Quellstein GmbH",
-    "punkte": [
-     26,
-     24,
-     25,
-     25
-    ],
-    "teile": [
-     6,
-     7,
-     7,
-     6
-    ],
-    "anlagen": [
-     "netzplan",
-     "text",
-     "tabelle",
-     "tabelle",
-     "code",
-     "englisch"
-    ],
-    "formen": {
-     "angaben": 7,
-     "auswahl": 2,
-     "luecke": 3,
-     "rechnen": 5,
-     "tabelle": 1,
-     "zeichnen": 1,
-     "zeilen": 7
-    },
-    "operatoren": {
-     "begruenden": 2,
-     "berechnen": 5,
-     "beschreiben": 2,
-     "ergaenzen": 1,
-     "erlaeutern": 4,
-     "ermitteln": 4,
-     "erstellen": 1,
-     "korrigieren": 1,
-     "nennen": 4,
-     "vergleichen": 2
-    },
-    "punkte_selbst": 67,
-    "punkte_programm": 33
    },
    "ae_b2_06": {
     "fachrichtung": "ae",
@@ -2072,61 +554,6 @@
      "diagramm": 18,
      "pseudocode": 22,
      "sql": 21
-    }
-   },
-   "ae_b2_09": {
-    "fachrichtung": "ae",
-    "bereich": "b2",
-    "firma": "Bergbahnen Hohenfirst GmbH",
-    "punkte": [
-     24,
-     25,
-     26,
-     25
-    ],
-    "teile": [
-     5,
-     5,
-     4,
-     6
-    ],
-    "anlagen": [
-     "text",
-     "tabelle",
-     "code",
-     "tabelle",
-     "text",
-     "englisch",
-     "text",
-     "text",
-     "code",
-     "tabelle",
-     "tabelle"
-    ],
-    "formen": {
-     "angaben": 5,
-     "luecke": 3,
-     "schreibtischtest": 1,
-     "zeichnen": 2,
-     "zeilen": 9
-    },
-    "operatoren": {
-     "beschreiben": 2,
-     "ergaenzen": 2,
-     "erlaeutern": 3,
-     "ermitteln": 3,
-     "erstellen": 5,
-     "nennen": 3,
-     "zeichnen": 2
-    },
-    "punkte_selbst": 82,
-    "punkte_programm": 18,
-    "fassung": 2,
-    "aufbau": "paar",
-    "gebiete": {
-     "diagramm": 20,
-     "pseudocode": 20,
-     "sql": 16
     }
    },
    "ae_b2_10": {
@@ -2497,6 +924,1625 @@
      "pseudocode": 23,
      "sql": 24
     }
+   },
+   "alle_ap1_03": {
+    "fachrichtung": "alle",
+    "bereich": "ap1",
+    "firma": "Bootswerft Elbkrümmung GmbH",
+    "punkte": [
+     24,
+     26,
+     25,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "englisch",
+     "tabelle",
+     "text",
+     "tabelle",
+     "code"
+    ],
+    "formen": {
+     "angaben": 6,
+     "auswahl": 3,
+     "luecke": 1,
+     "rechnen": 6,
+     "schreibtischtest": 1,
+     "tabelle": 2,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 6,
+     "beschreiben": 3,
+     "ergaenzen": 3,
+     "erlaeutern": 3,
+     "ermitteln": 4,
+     "nennen": 4,
+     "vergleichen": 3
+    },
+    "punkte_selbst": 60,
+    "punkte_programm": 40,
+    "fassung": 2
+   },
+   "alle_ap1_05": {
+    "fachrichtung": "alle",
+    "bereich": "ap1",
+    "firma": "Backstube Mehlschwalbe GmbH",
+    "punkte": [
+     25,
+     26,
+     24,
+     25
+    ],
+    "teile": [
+     8,
+     8,
+     7,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "netzplan",
+     "tabelle",
+     "code",
+     "englisch"
+    ],
+    "formen": {
+     "angaben": 8,
+     "auswahl": 4,
+     "luecke": 2,
+     "rechnen": 6,
+     "schreibtischtest": 1,
+     "tabelle": 2,
+     "zeilen": 7
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 5,
+     "beschreiben": 2,
+     "ergaenzen": 4,
+     "erlaeutern": 4,
+     "ermitteln": 6,
+     "nennen": 5,
+     "vergleichen": 2
+    },
+    "punkte_selbst": 57,
+    "punkte_programm": 43,
+    "fassung": 2
+   },
+   "ae_b2_09": {
+    "fachrichtung": "ae",
+    "bereich": "b2",
+    "firma": "Bergbahnen Hohenfirst GmbH",
+    "punkte": [
+     24,
+     25,
+     26,
+     25
+    ],
+    "teile": [
+     5,
+     5,
+     4,
+     6
+    ],
+    "anlagen": [
+     "text",
+     "tabelle",
+     "code",
+     "tabelle",
+     "text",
+     "englisch",
+     "text",
+     "text",
+     "code",
+     "tabelle",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 5,
+     "luecke": 3,
+     "schreibtischtest": 1,
+     "zeichnen": 2,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "beschreiben": 2,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 3,
+     "erstellen": 5,
+     "nennen": 3,
+     "zeichnen": 2
+    },
+    "punkte_selbst": 82,
+    "punkte_programm": 18,
+    "fassung": 2,
+    "aufbau": "paar",
+    "gebiete": {
+     "diagramm": 20,
+     "pseudocode": 20,
+     "sql": 16
+    }
+   },
+   "si_b1_21": {
+    "fachrichtung": "si",
+    "bereich": "b1",
+    "firma": "Tierklinik Am Weidenhof GmbH",
+    "punkte": [
+     22,
+     24,
+     26,
+     28
+    ],
+    "teile": [
+     6,
+     6,
+     6,
+     7
+    ],
+    "anlagen": [
+     "englisch",
+     "tabelle",
+     "tabelle",
+     "code",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 1,
+     "rechnen": 6,
+     "schreibtischtest": 1,
+     "tabelle": 3,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 6,
+     "beschreiben": 1,
+     "ergaenzen": 5,
+     "erlaeutern": 5,
+     "ermitteln": 1,
+     "korrigieren": 1,
+     "nennen": 4
+    },
+    "punkte_selbst": 62,
+    "punkte_programm": 38,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b1_22": {
+    "fachrichtung": "si",
+    "bereich": "b1",
+    "firma": "Architekturbüro Zirkelschlag GmbH",
+    "punkte": [
+     22,
+     25,
+     25,
+     28
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     8
+    ],
+    "anlagen": [
+     "tabelle",
+     "text",
+     "englisch",
+     "tabelle",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 3,
+     "luecke": 1,
+     "rechnen": 8,
+     "tabelle": 2,
+     "zeilen": 11
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 8,
+     "beschreiben": 2,
+     "ergaenzen": 2,
+     "erlaeutern": 6,
+     "ermitteln": 4,
+     "nennen": 4,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 64,
+    "punkte_programm": 36,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b1_23": {
+    "fachrichtung": "si",
+    "bereich": "b1",
+    "firma": "Volkshochschule Kreis Talgrund",
+    "punkte": [
+     24,
+     24,
+     25,
+     27
+    ],
+    "teile": [
+     7,
+     7,
+     6,
+     8
+    ],
+    "anlagen": [
+     "englisch",
+     "code",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "luecke": 1,
+     "netzplan": 1,
+     "rechnen": 7,
+     "schreibtischtest": 1,
+     "tabelle": 1,
+     "zeilen": 11
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 7,
+     "beschreiben": 1,
+     "ergaenzen": 4,
+     "erlaeutern": 6,
+     "ermitteln": 3,
+     "nennen": 4
+    },
+    "punkte_selbst": 62,
+    "punkte_programm": 38,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b1_24": {
+    "fachrichtung": "si",
+    "bereich": "b1",
+    "firma": "Kühlhaus Frostanker GmbH",
+    "punkte": [
+     24,
+     26,
+     26,
+     24
+    ],
+    "teile": [
+     7,
+     8,
+     8,
+     7
+    ],
+    "anlagen": [
+     "englisch",
+     "tabelle",
+     "text",
+     "tabelle"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 3,
+     "auswahl": 1,
+     "luecke": 4,
+     "rechnen": 10,
+     "tabelle": 1,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 10,
+     "ergaenzen": 1,
+     "erlaeutern": 5,
+     "ermitteln": 5,
+     "erstellen": 1,
+     "nennen": 3,
+     "vergleichen": 2
+    },
+    "punkte_selbst": 60,
+    "punkte_programm": 40,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b1_25": {
+    "fachrichtung": "si",
+    "bereich": "b1",
+    "firma": "Rautenberg Rechtsanwälte PartG mbB",
+    "punkte": [
+     25,
+     26,
+     24,
+     25
+    ],
+    "teile": [
+     7,
+     8,
+     8,
+     7
+    ],
+    "anlagen": [
+     "monitor",
+     "englisch",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 6,
+     "auswahl": 3,
+     "luecke": 1,
+     "rechnen": 6,
+     "tabelle": 1,
+     "zeilen": 13
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 6,
+     "beschreiben": 1,
+     "ergaenzen": 1,
+     "erlaeutern": 8,
+     "ermitteln": 4,
+     "nennen": 6
+    },
+    "punkte_selbst": 70,
+    "punkte_programm": 30,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b2_21": {
+    "fachrichtung": "si",
+    "bereich": "b2",
+    "firma": "Paketdienst Eilbote Nord GmbH",
+    "punkte": [
+     24,
+     24,
+     25,
+     27
+    ],
+    "teile": [
+     8,
+     8,
+     8,
+     9
+    ],
+    "anlagen": [
+     "netzplan",
+     "ausgabe",
+     "ausgabe",
+     "englisch",
+     "ausgabe"
+    ],
+    "formen": {
+     "angaben": 7,
+     "auswahl": 3,
+     "luecke": 10,
+     "rechnen": 1,
+     "tabelle": 1,
+     "zeichnen": 1,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 1,
+     "beschreiben": 1,
+     "ergaenzen": 1,
+     "erlaeutern": 6,
+     "ermitteln": 13,
+     "korrigieren": 2,
+     "nennen": 7,
+     "zeichnen": 1
+    },
+    "punkte_selbst": 61,
+    "punkte_programm": 39,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b2_22": {
+    "fachrichtung": "si",
+    "bereich": "b2",
+    "firma": "Tagungshotel Burg Falkenrode GmbH",
+    "punkte": [
+     25,
+     26,
+     25,
+     24
+    ],
+    "teile": [
+     8,
+     8,
+     9,
+     9
+    ],
+    "anlagen": [
+     "netzplan",
+     "englisch",
+     "tabelle",
+     "ausgabe"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "luecke": 6,
+     "rechnen": 2,
+     "tabelle": 5,
+     "zeilen": 15
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 2,
+     "beschreiben": 4,
+     "ergaenzen": 5,
+     "erlaeutern": 8,
+     "ermitteln": 8,
+     "nennen": 4
+    },
+    "punkte_selbst": 56,
+    "punkte_programm": 44,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b2_23": {
+    "fachrichtung": "si",
+    "bereich": "b2",
+    "firma": "Getränkegroßhandel Perlquelle GmbH",
+    "punkte": [
+     25,
+     25,
+     23,
+     27
+    ],
+    "teile": [
+     8,
+     8,
+     8,
+     9
+    ],
+    "anlagen": [
+     "netzplan",
+     "englisch",
+     "ausgabe",
+     "ausgabe",
+     "ausgabe"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "luecke": 7,
+     "rechnen": 3,
+     "skizze": 1,
+     "tabelle": 3,
+     "zeilen": 13
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 3,
+     "beschreiben": 1,
+     "ergaenzen": 3,
+     "erlaeutern": 7,
+     "ermitteln": 10,
+     "nennen": 4,
+     "skizzieren": 1,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 58,
+    "punkte_programm": 42,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b2_24": {
+    "fachrichtung": "si",
+    "bereich": "b2",
+    "firma": "Speichenwerk Fahrradmanufaktur GmbH",
+    "punkte": [
+     25,
+     24,
+     24,
+     27
+    ],
+    "teile": [
+     8,
+     8,
+     9,
+     8
+    ],
+    "anlagen": [
+     "englisch",
+     "ausgabe",
+     "ausgabe",
+     "ausgabe",
+     "netzplan"
+    ],
+    "formen": {
+     "angaben": 5,
+     "auswahl": 3,
+     "luecke": 5,
+     "rechnen": 5,
+     "tabelle": 2,
+     "zeilen": 13
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 5,
+     "beschreiben": 1,
+     "ergaenzen": 2,
+     "erlaeutern": 9,
+     "ermitteln": 9,
+     "nennen": 5
+    },
+    "punkte_selbst": 61,
+    "punkte_programm": 39,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "si_b2_25": {
+    "fachrichtung": "si",
+    "bereich": "b2",
+    "firma": "Gemeindewerke Rohrbachtal AöR",
+    "punkte": [
+     25,
+     25,
+     23,
+     27
+    ],
+    "teile": [
+     9,
+     8,
+     8,
+     8
+    ],
+    "anlagen": [
+     "englisch",
+     "netzplan",
+     "ausgabe"
+    ],
+    "formen": {
+     "angaben": 5,
+     "auswahl": 1,
+     "luecke": 10,
+     "rechnen": 2,
+     "tabelle": 3,
+     "zeilen": 12
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 2,
+     "beschreiben": 2,
+     "ergaenzen": 3,
+     "erlaeutern": 7,
+     "ermitteln": 10,
+     "korrigieren": 1,
+     "nennen": 5
+    },
+    "punkte_selbst": 53,
+    "punkte_programm": 47,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b1_21": {
+    "fachrichtung": "dpa",
+    "bereich": "b1",
+    "firma": "Kühlhauslogistik Eisfjord GmbH",
+    "punkte": [
+     25,
+     26,
+     24,
+     25
+    ],
+    "teile": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "anlagen": [
+     "sinnbilder",
+     "text",
+     "tabelle",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 3,
+     "rechnen": 4,
+     "zeichnen": 1,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 1,
+     "erstellen": 1,
+     "nennen": 3
+    },
+    "punkte_selbst": 92,
+    "punkte_programm": 8,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b1_22": {
+    "fachrichtung": "dpa",
+    "bereich": "b1",
+    "firma": "Musikschule Notenbogen gGmbH",
+    "punkte": [
+     25,
+     24,
+     25,
+     26
+    ],
+    "teile": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "anlagen": [
+     "sinnbilder",
+     "text",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "rechnen": 4,
+     "zeichnen": 1,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 1,
+     "ermitteln": 1,
+     "erstellen": 1,
+     "nennen": 4,
+     "vergleichen": 2
+    },
+    "punkte_selbst": 92,
+    "punkte_programm": 8,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b1_23": {
+    "fachrichtung": "dpa",
+    "bereich": "b1",
+    "firma": "Druckerei Bogenfalz GmbH",
+    "punkte": [
+     23,
+     25,
+     25,
+     27
+    ],
+    "teile": [
+     4,
+     4,
+     5,
+     5
+    ],
+    "anlagen": [
+     "sinnbilder",
+     "text",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 3,
+     "rechnen": 5,
+     "zeichnen": 1,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 2,
+     "ermitteln": 2,
+     "erstellen": 1,
+     "nennen": 3
+    },
+    "punkte_selbst": 90,
+    "punkte_programm": 10,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b1_24": {
+    "fachrichtung": "dpa",
+    "bereich": "b1",
+    "firma": "Ferienhotel Dünenlicht GmbH",
+    "punkte": [
+     25,
+     26,
+     24,
+     25
+    ],
+    "teile": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "anlagen": [
+     "sinnbilder",
+     "text",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "rechnen": 5,
+     "zeichnen": 1,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 2,
+     "ermitteln": 2,
+     "erstellen": 1,
+     "nennen": 4,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 90,
+    "punkte_programm": 10,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b1_25": {
+    "fachrichtung": "dpa",
+    "bereich": "b1",
+    "firma": "Laborpraxis Pipettenhof MVZ GmbH",
+    "punkte": [
+     25,
+     25,
+     25,
+     25
+    ],
+    "teile": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "anlagen": [
+     "sinnbilder",
+     "text",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "rechnen": 5,
+     "zeichnen": 1,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 3,
+     "beschreiben": 2,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 2,
+     "erstellen": 1,
+     "nennen": 4,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 90,
+    "punkte_programm": 10,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b2_21": {
+    "fachrichtung": "dpa",
+    "bereich": "b2",
+    "firma": "Kühlhauslogistik Eisfjord GmbH",
+    "punkte": [
+     24,
+     26,
+     26,
+     24
+    ],
+    "teile": [
+     5,
+     4,
+     6,
+     5
+    ],
+    "anlagen": [
+     "daten",
+     "datenbank",
+     "diagramm",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 2,
+     "auswahl": 1,
+     "rechnen": 3,
+     "sql": 4,
+     "tabelle": 2,
+     "zeilen": 7
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 1,
+     "erstellen": 4,
+     "nennen": 2,
+     "skizzieren": 1
+    },
+    "punkte_selbst": 53,
+    "punkte_programm": 47,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b2_22": {
+    "fachrichtung": "dpa",
+    "bereich": "b2",
+    "firma": "Musikschule Notenbogen gGmbH",
+    "punkte": [
+     24,
+     26,
+     26,
+     24
+    ],
+    "teile": [
+     5,
+     4,
+     6,
+     5
+    ],
+    "anlagen": [
+     "daten",
+     "datenbank",
+     "diagramm",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 1,
+     "auswahl": 1,
+     "luecke": 1,
+     "rechnen": 3,
+     "sql": 4,
+     "tabelle": 2,
+     "zeilen": 7
+    },
+    "operatoren": {
+     "begruenden": 1,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 2,
+     "erstellen": 4,
+     "nennen": 1,
+     "skizzieren": 1
+    },
+    "punkte_selbst": 51,
+    "punkte_programm": 49,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b2_23": {
+    "fachrichtung": "dpa",
+    "bereich": "b2",
+    "firma": "Druckerei Bogenfalz GmbH",
+    "punkte": [
+     24,
+     26,
+     25,
+     25
+    ],
+    "teile": [
+     5,
+     4,
+     6,
+     5
+    ],
+    "anlagen": [
+     "daten",
+     "datenbank",
+     "diagramm",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 1,
+     "auswahl": 1,
+     "luecke": 1,
+     "rechnen": 2,
+     "sql": 4,
+     "tabelle": 2,
+     "zeilen": 8
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 1,
+     "erstellen": 4,
+     "nennen": 1,
+     "skizzieren": 1
+    },
+    "punkte_selbst": 52,
+    "punkte_programm": 48,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b2_24": {
+    "fachrichtung": "dpa",
+    "bereich": "b2",
+    "firma": "Ferienhotel Dünenlicht GmbH",
+    "punkte": [
+     25,
+     26,
+     25,
+     24
+    ],
+    "teile": [
+     5,
+     4,
+     6,
+     5
+    ],
+    "anlagen": [
+     "daten",
+     "datenbank",
+     "diagramm",
+     "tabelle",
+     "englisch",
+     "daten"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 1,
+     "luecke": 1,
+     "rechnen": 2,
+     "sql": 4,
+     "tabelle": 2,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 2,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "erstellen": 4,
+     "korrigieren": 2,
+     "nennen": 1,
+     "skizzieren": 1
+    },
+    "punkte_selbst": 57,
+    "punkte_programm": 43,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dpa_b2_25": {
+    "fachrichtung": "dpa",
+    "bereich": "b2",
+    "firma": "Laborpraxis Pipettenhof MVZ GmbH",
+    "punkte": [
+     24,
+     26,
+     25,
+     25
+    ],
+    "teile": [
+     5,
+     4,
+     6,
+     5
+    ],
+    "anlagen": [
+     "daten",
+     "datenbank",
+     "diagramm",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "achsen": 1,
+     "angaben": 1,
+     "auswahl": 1,
+     "luecke": 1,
+     "rechnen": 2,
+     "sql": 4,
+     "tabelle": 2,
+     "zeilen": 8
+    },
+    "operatoren": {
+     "begruenden": 2,
+     "berechnen": 3,
+     "beschreiben": 3,
+     "ergaenzen": 2,
+     "erlaeutern": 3,
+     "ermitteln": 1,
+     "erstellen": 4,
+     "nennen": 1,
+     "skizzieren": 1
+    },
+    "punkte_selbst": 52,
+    "punkte_programm": 48,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b1_21": {
+    "fachrichtung": "dv",
+    "bereich": "b1",
+    "firma": "Klärwerk Schilfaue GmbH",
+    "punkte": [
+     24,
+     26,
+     23,
+     27
+    ],
+    "teile": [
+     6,
+     7,
+     6,
+     6
+    ],
+    "anlagen": [
+     "tabelle",
+     "tabelle",
+     "englisch",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "luecke": 1,
+     "rechnen": 5,
+     "tabelle": 3,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 5,
+     "beschreiben": 2,
+     "ergaenzen": 3,
+     "erlaeutern": 4,
+     "ermitteln": 2,
+     "korrigieren": 1,
+     "nennen": 4
+    },
+    "punkte_selbst": 64,
+    "punkte_programm": 36,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b1_22": {
+    "fachrichtung": "dv",
+    "bereich": "b1",
+    "firma": "Parkhausbetrieb Ebenwerk GmbH",
+    "punkte": [
+     25,
+     27,
+     23,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     6,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "tabelle",
+     "englisch",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 4,
+     "luecke": 1,
+     "rechnen": 5,
+     "tabelle": 3,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 5,
+     "beschreiben": 3,
+     "ergaenzen": 3,
+     "erlaeutern": 3,
+     "ermitteln": 4,
+     "korrigieren": 1,
+     "nennen": 4
+    },
+    "punkte_selbst": 59,
+    "punkte_programm": 41,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b1_23": {
+    "fachrichtung": "dv",
+    "bereich": "b1",
+    "firma": "Fernwärme Glutbach GmbH",
+    "punkte": [
+     26,
+     24,
+     25,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     6
+    ],
+    "anlagen": [
+     "tabelle",
+     "englisch",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "luecke": 2,
+     "rechnen": 4,
+     "tabelle": 5,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 4,
+     "beschreiben": 2,
+     "ergaenzen": 5,
+     "erlaeutern": 4,
+     "ermitteln": 4,
+     "nennen": 4
+    },
+    "punkte_selbst": 54,
+    "punkte_programm": 46,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b1_24": {
+    "fachrichtung": "dv",
+    "bereich": "b1",
+    "firma": "Containerterminal Kaiblick GmbH",
+    "punkte": [
+     24,
+     26,
+     23,
+     27
+    ],
+    "teile": [
+     7,
+     7,
+     6,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 3,
+     "rechnen": 6,
+     "tabelle": 3,
+     "zeilen": 11
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 6,
+     "beschreiben": 2,
+     "ergaenzen": 3,
+     "erlaeutern": 4,
+     "ermitteln": 3,
+     "nennen": 4,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 66,
+    "punkte_programm": 34,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b1_25": {
+    "fachrichtung": "dv",
+    "bereich": "b1",
+    "firma": "Seniorenzentrum Abendsonne gGmbH",
+    "punkte": [
+     25,
+     24,
+     26,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "tabelle",
+     "englisch"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 2,
+     "rechnen": 8,
+     "tabelle": 3,
+     "zeilen": 11
+    },
+    "operatoren": {
+     "begruenden": 5,
+     "berechnen": 7,
+     "beschreiben": 2,
+     "ergaenzen": 3,
+     "erlaeutern": 4,
+     "ermitteln": 3,
+     "nennen": 4
+    },
+    "punkte_selbst": 66,
+    "punkte_programm": 34,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b2_21": {
+    "fachrichtung": "dv",
+    "bereich": "b2",
+    "firma": "Wetterdienst Wolkenkuppe GmbH",
+    "punkte": [
+     25,
+     26,
+     25,
+     24
+    ],
+    "teile": [
+     7,
+     6,
+     7,
+     6
+    ],
+    "anlagen": [
+     "englisch",
+     "code",
+     "code"
+    ],
+    "formen": {
+     "angaben": 2,
+     "auswahl": 2,
+     "luecke": 2,
+     "rechnen": 7,
+     "tabelle": 4,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 6,
+     "beschreiben": 1,
+     "ergaenzen": 5,
+     "erlaeutern": 5,
+     "ermitteln": 4,
+     "nennen": 2
+    },
+    "punkte_selbst": 48,
+    "punkte_programm": 52,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b2_22": {
+    "fachrichtung": "dv",
+    "bereich": "b2",
+    "firma": "Straßenbahn Uferlinie GmbH",
+    "punkte": [
+     25,
+     26,
+     24,
+     25
+    ],
+    "teile": [
+     6,
+     7,
+     7,
+     7
+    ],
+    "anlagen": [
+     "code",
+     "tabelle",
+     "englisch",
+     "tabelle"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 1,
+     "luecke": 3,
+     "rechnen": 6,
+     "tabelle": 3,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 3,
+     "berechnen": 6,
+     "beschreiben": 2,
+     "ergaenzen": 4,
+     "erlaeutern": 4,
+     "ermitteln": 3,
+     "nennen": 4,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 58,
+    "punkte_programm": 42,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b2_23": {
+    "fachrichtung": "dv",
+    "bereich": "b2",
+    "firma": "Wertstoffzentrum Kreislauf Ost GmbH",
+    "punkte": [
+     25,
+     24,
+     25,
+     26
+    ],
+    "teile": [
+     7,
+     6,
+     6,
+     7
+    ],
+    "anlagen": [
+     "tabelle",
+     "englisch",
+     "code"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 3,
+     "luecke": 4,
+     "rechnen": 5,
+     "tabelle": 2,
+     "zeilen": 8
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 5,
+     "beschreiben": 1,
+     "ergaenzen": 3,
+     "erlaeutern": 3,
+     "ermitteln": 5,
+     "korrigieren": 1,
+     "nennen": 4
+    },
+    "punkte_selbst": 52,
+    "punkte_programm": 48,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b2_24": {
+    "fachrichtung": "dv",
+    "bereich": "b2",
+    "firma": "Freizeitbad Perlwasser GmbH",
+    "punkte": [
+     25,
+     24,
+     26,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "anlagen": [
+     "code",
+     "englisch",
+     "code",
+     "code"
+    ],
+    "formen": {
+     "angaben": 4,
+     "auswahl": 3,
+     "luecke": 4,
+     "rechnen": 5,
+     "tabelle": 3,
+     "zeilen": 9
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 5,
+     "beschreiben": 1,
+     "ergaenzen": 5,
+     "erlaeutern": 4,
+     "ermitteln": 5,
+     "nennen": 4
+    },
+    "punkte_selbst": 53,
+    "punkte_programm": 47,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
+   },
+   "dv_b2_25": {
+    "fachrichtung": "dv",
+    "bereich": "b2",
+    "firma": "Weingut Rebhang eG",
+    "punkte": [
+     26,
+     25,
+     24,
+     25
+    ],
+    "teile": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "anlagen": [
+     "code",
+     "code",
+     "englisch"
+    ],
+    "formen": {
+     "angaben": 3,
+     "auswahl": 2,
+     "luecke": 4,
+     "rechnen": 6,
+     "tabelle": 3,
+     "zeilen": 10
+    },
+    "operatoren": {
+     "begruenden": 4,
+     "berechnen": 6,
+     "beschreiben": 1,
+     "ergaenzen": 4,
+     "erlaeutern": 4,
+     "ermitteln": 5,
+     "nennen": 3,
+     "vergleichen": 1
+    },
+    "punkte_selbst": 54,
+    "punkte_programm": 46,
+    "aufbau": "2026",
+    "gebiete": {
+     "diagramm": 0,
+     "pseudocode": 0,
+     "sql": 0
+    }
    }
   },
   "ausgeschlossen": [],
@@ -2511,19 +2557,18 @@
      "alle_ap1_06"
     ],
     "b1": [
-     "si_b1_01",
-     "si_b1_02",
-     "si_b1_03",
-     "si_b1_04",
-     "si_b1_05",
-     "si_b1_06"
+     "si_b1_21",
+     "si_b1_22",
+     "si_b1_23",
+     "si_b1_24",
+     "si_b1_25"
     ],
     "b2": [
-     "si_b2_01",
-     "si_b2_02",
-     "si_b2_03",
-     "si_b2_04",
-     "si_b2_05"
+     "si_b2_21",
+     "si_b2_22",
+     "si_b2_23",
+     "si_b2_24",
+     "si_b2_25"
     ]
    },
    "ae": {
@@ -2560,18 +2605,18 @@
      "alle_ap1_06"
     ],
     "b1": [
-     "dpa_b1_01",
-     "dpa_b1_02",
-     "dpa_b1_03",
-     "dpa_b1_04",
-     "dpa_b1_05"
+     "dpa_b1_21",
+     "dpa_b1_22",
+     "dpa_b1_23",
+     "dpa_b1_24",
+     "dpa_b1_25"
     ],
     "b2": [
-     "dpa_b2_01",
-     "dpa_b2_02",
-     "dpa_b2_03",
-     "dpa_b2_04",
-     "dpa_b2_05"
+     "dpa_b2_21",
+     "dpa_b2_22",
+     "dpa_b2_23",
+     "dpa_b2_24",
+     "dpa_b2_25"
     ]
    },
    "dv": {
@@ -2584,18 +2629,18 @@
      "alle_ap1_06"
     ],
     "b1": [
-     "dv_b1_01",
-     "dv_b1_02",
-     "dv_b1_03",
-     "dv_b1_04",
-     "dv_b1_05"
+     "dv_b1_21",
+     "dv_b1_22",
+     "dv_b1_23",
+     "dv_b1_24",
+     "dv_b1_25"
     ],
     "b2": [
-     "dv_b2_01",
-     "dv_b2_02",
-     "dv_b2_03",
-     "dv_b2_04",
-     "dv_b2_05"
+     "dv_b2_21",
+     "dv_b2_22",
+     "dv_b2_23",
+     "dv_b2_24",
+     "dv_b2_25"
     ]
    }
   }

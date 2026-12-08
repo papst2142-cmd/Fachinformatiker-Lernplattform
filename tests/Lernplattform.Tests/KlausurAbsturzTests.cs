@@ -5,28 +5,31 @@ using Lernplattform.Core.Pruefung;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Phase 4, W2 (Weisung P4-6, Testpflichten): Absturzproben der Klausur und der Fachrichtung.
+/// Phase 4, W2 (Weisung P4-6, Testpflichten): Absturzproben der Pruefungsbuchung und der Fachrichtung.
 /// Das Kind (AbsturzProbe) schreibt, der Test beendet es hart und prueft die Datei: ein Abschluss
 /// ist eine Buchung (Pruefung und alle Antworten oder nichts); haelt das Programm nach der Buchung,
-/// aber vor dem Entfernen der laufenden Pruefung (clear_running), bucht ein zweiter Abschluss
-/// nichts doppelt; das Waehlen der Fachrichtung laesst genau eine ganze Zeile zurueck.
+/// aber vor dem Entfernen des offenen alten Laufs (clear_running, seit Pruefung 2026 nur noch beim
+/// Abbruch beim Start), bucht ein zweiter Start nichts doppelt; das Waehlen der Fachrichtung laesst
+/// genau eine ganze Zeile zurueck.
 /// </summary>
 public class KlausurAbsturzTests
 {
-    /// <summary>Laufende Pruefung in einer Datei wie einstellungen.json; vorher sieht jede Aenderung.</summary>
-    internal static LaufendePruefung DateiAblage(string datei, Action<JsonObject>? vorher = null) => new(
-        () => File.Exists(datei) ? JsonNode.Parse(File.ReadAllText(datei))!.AsObject() : [],
-        aendern =>
-        {
-            var neu = File.Exists(datei) ? JsonNode.Parse(File.ReadAllText(datei))!.AsObject() : [];
-            aendern(neu);
-            vorher?.Invoke(neu);
-            File.WriteAllText(datei, neu.ToJsonString());
-            return true;
-        });
+    /// <summary>Einstellungen in einer Datei wie einstellungen.json; vorher sieht jede Aenderung.</summary>
+    internal static JsonObject DateiLaden(string datei) => File.Exists(datei) ? JsonNode.Parse(File.ReadAllText(datei))!.AsObject() : [];
 
-    internal static KlausurAblauf Ablauf(string db, LaufendePruefung ablage) => new(KlausurTests.Klausurinhalte, ablage,
-        () => new LernstandSchreiber(new Lernstand(db)), () => DateTimeOffset.Now, KlausurTests.Berlin);
+    internal static Func<Action<JsonObject>, bool> DateiAendern(string datei, Action<JsonObject>? vorher = null) => aendern =>
+    {
+        var neu = DateiLaden(datei);
+        aendern(neu);
+        vorher?.Invoke(neu);
+        File.WriteAllText(datei, neu.ToJsonString());
+        return true;
+    };
+
+    /// <summary>Pruefung 2026: offenen alten Lauf beim Start beenden (<see cref="AlteKlausur.Beenden"/>) mit dieser Datei.</summary>
+    internal static KlausurErgebnis? Beenden(string db, string datei, Action<JsonObject>? vorher = null) => AlteKlausur.Beenden(
+        KlausurTests.Klausurinhalte, new LernstandSchreiber(new Lernstand(db)), () => DateiLaden(datei), DateiAendern(datei, vorher),
+        DateTimeOffset.Now, KlausurTests.Berlin);
 
     /// <summary>Mitten im Abschluss hart beendet: je Pruefung genau 30 ganze Antworten, nie ein Teil.</summary>
     [Fact]
@@ -56,46 +59,35 @@ public class KlausurAbsturzTests
     }
 
     /// <summary>
-    /// Nach der Buchung, vor clear_running hart beendet (Aufgabe und WiSo): die Pruefung bleibt in
-    /// Phase "bewertung"; der zweite Abschluss nach dem Neustart ergibt genau eine Zeile und einen
-    /// Satz Antworten und entfernt dann die laufende Pruefung.
+    /// Pruefung 2026 (L-08 5 a): der Abbruch eines offenen alten Laufs beim Start wird nach der Buchung, vor dem Entfernen
+    /// (clear_running) hart beendet. Der Lauf bleibt stehen; der zweite Start ergibt genau eine Zeile (abgebrochen, ohne
+    /// Antwortzeilen) und entfernt ihn dann.
     /// </summary>
     [Theory]
-    [InlineData(Klausur.Konzeption, "scenario_events")]
-    [InlineData(Klausur.Ap1, "ap1_events")]
-    [InlineData(Klausur.Wiso, "quiz_answers")]
-    public void AbsturzVorDemEntfernen_ZweiterAbschlussBuchtEinmal(string art, string tabelle)
+    [InlineData(Klausur.Konzeption)]
+    [InlineData(Klausur.Ap1)]
+    [InlineData(Klausur.Wiso)]
+    public void AbsturzVorDemEntfernen_ZweiterStartBuchtEinmal(string art)
     {
         using var ordner = new TempOrdner();
         var pfad = Path.Combine(ordner.Pfad, Lernstand.DateiName);
         var datei = Path.Combine(ordner.Pfad, "einstellungen.json");
         var lernstand = new Lernstand(pfad);
-        var ablauf = Ablauf(pfad, DateiAblage(datei));
-        Assert.Equal(KlausurAnsicht.Lauf, ablauf.Starten(art).Ansicht);
-        if (art != Klausur.Wiso)
-        {
-            Assert.Equal(KlausurAnsicht.Bewertung, ablauf.Abgeben(auto: false).Ansicht);
-            ablauf.Haken(0, 0, 0, true);
-        }
+        var lauf = art == Klausur.Wiso
+            ? KlausurTests.LaufendeNachStart(KlausurTests.G32["abschluss"]!["aufrufe"]![0]!["zustand"]!)
+            : KlausurTests.AlterLauf(KlausurTests.Klausurinhalte, art);
+        Assert.Equal(art, Json.Text(lauf["art"]));
+        File.WriteAllText(datei, new JsonObject { [LaufendePruefung.Schluessel] = lauf }.ToJsonString());
         AbsturzProbe.Starten(AbsturzProbe.ArtVorLoeschen, [pfad, datei]);
         long Zeilen(string t) => (long)lernstand.Abfragen($"SELECT COUNT(*) FROM {t}")[0][0]!;
-        var antworten = Zeilen(tabelle);
         Assert.Equal(1, Zeilen("pruefungen"));
-        Assert.True(antworten > 0);
-        var stehen = DateiAblage(datei).Laden(KlausurTests.Klausurinhalte);
-        Assert.NotNull(stehen);                                         // clear_running kam nicht mehr
-        Assert.Equal(Klausur.Bewertung, Json.Text(stehen["phase"]));
+        Assert.True(AlteKlausur.Offen(DateiLaden(datei)));            // clear_running kam nicht mehr
 
-        var neu = Ablauf(pfad, DateiAblage(datei));
-        Assert.Equal(KlausurAnsicht.Bewertung, neu.Zeigen().Ansicht);
-        Assert.Equal(KlausurAnsicht.Ergebnis, neu.Abschliessen().Ansicht);
+        Assert.NotNull(Beenden(pfad, datei));
         Assert.Equal(1, Zeilen("pruefungen"));
-        Assert.Equal(antworten, Zeilen(tabelle));
-        Assert.Null(DateiAblage(datei).Laden(KlausurTests.Klausurinhalte));
-        if (art == Klausur.Wiso)
-        {
-            Assert.Equal(30, antworten);
-        }
+        Assert.Equal(0, Zeilen("quiz_answers") + Zeilen("ap1_events") + Zeilen("scenario_events"));
+        Assert.False(AlteKlausur.Offen(DateiLaden(datei)));
+        Assert.Contains("\"abgebrochen\": true", (string)lernstand.Abfragen("SELECT daten FROM pruefungen")[0][0]!, StringComparison.Ordinal);
     }
 
     /// <summary>Mitten im Waehlen der Fachrichtung hart beendet: genau eine ganze Zeile, ein gueltiger Wert.</summary>

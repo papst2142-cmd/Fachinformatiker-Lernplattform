@@ -66,9 +66,10 @@ public class Phase11W1Tests
         }
         var a = Auswertung.Lesen(pfad);
         // neueste zuerst
-        Assert.Equal(["AP2 · Planen eines Softwareproduktes", "gibtsnicht", "AP2 · Konzeption und Administration von IT-Systemen"],
+        // Pruefung 2026 (Weisung L-18): Probeklausuren vor dem Format 2026 heissen „alte Form“
+        Assert.Equal(["AP2 · Planen eines Softwareproduktes (alte Form)", "gibtsnicht", "AP2 · Konzeption und Administration von IT-Systemen (alte Form)"],
             a.Pruefungen.Select(p => p.Name));
-        Assert.Equal(["Softwareprodukt", null, "Konzeption"], a.Pruefungen.Select(p => p.Kurz));
+        Assert.Equal(["Softwareprodukt · alte Form", null, "Konzeption · alte Form"], a.Pruefungen.Select(p => p.Kurz));
         Assert.Equal("Üben (letzte Prüfung: Softwareprodukt, 02.11.2026)", a.Schwaeche!.Titel);
     }
 
@@ -123,7 +124,7 @@ public class Phase11W1Tests
             var inhalte = new KlausurInhalte(sicht);
             foreach (var bereich in fr.Bereiche.Where(b => b.Rolle is "b1" or "b2"))
             {
-                var zustand = Klausur.Neu(inhalte, bereich.Art, [], new PythonZufall(5), new DateTimeOffset(2026, 11, 2, 8, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+                var zustand = KlausurTests.AlterLauf(inhalte, bereich.Art);
                 var ergebnis = Bewertung.Auswerten(inhalte, zustand);
                 var zeilen = Abschluss.Antworten(inhalte, zustand, ergebnis).Cast<AufgabeAntwort>().ToList();
                 var aufgaben = zustand["aufgaben"]!.AsArray();

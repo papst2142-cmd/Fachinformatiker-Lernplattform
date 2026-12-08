@@ -19,10 +19,10 @@ namespace Lernplattform.Tests;
 public sealed class EchtL0Tests
 {
     private static List<LerninhalteTests.Geloescht> Saetze() =>
-        [.. LerninhalteTests.GeloeschtListe().Where(g => g.Datei == EchtSaetze.DateiName)];
+        [.. LerninhalteTests.GeloeschtListe().Where(g => g.Datei == EchtSaetze.DateiName && g.Weisung == "P12-424")];
 
     /// <summary>hash16 wie loeschliste.py: SHA-256 von json.dumps(sort_keys=True, ensure_ascii=False, kompakt), 16 Zeichen.</summary>
-    private static string Hash16(JsonNode satz) =>
+    internal static string Hash16(JsonNode satz) =>
         Convert.ToHexStringLower(SHA256.HashData(PythonJson.Utf8(PythonJson.Text(AlsPython(satz), sortiert: true))))[..16];
 
     private static object? AlsPython(JsonNode? knoten) => knoten switch
@@ -86,7 +86,9 @@ public sealed class EchtL0Tests
     {
         var vorher = EchtTestDatei.App();
         // Stand nach L0 bis A 1.19.1 (seit A 1.20.0 kommen neue Fassungen dazu, EchtSchreibtischTests)
-        var heute = EchtSaetze.Laden(EchtTestDatei.NachL0, [], EchtTestDatei.Geloescht());
+        // Loeschliste wie in A 1.18.0 (nur L0; die Loeschung Pruefung 2026 prueft EchtPruefung2026Tests)
+        var l0 = Saetze().Select(g => (g.Kennung!, (int)g.Fassung!.Value)).ToList();
+        var heute = EchtSaetze.Laden(EchtTestDatei.NachL0, [], l0);
         Assert.Empty(heute.Fehler);
         Assert.Empty(heute.Ausgeschlossen);
         foreach (var f in Fachrichtung.Alle)
@@ -98,7 +100,7 @@ public sealed class EchtL0Tests
             }
         }
         // jede geloeschte Fassung steht in der Loeschliste der App, keine angebotene
-        Assert.Equal(Saetze().Select(g => (g.Kennung!, (int)g.Fassung!.Value)), EchtTestDatei.Geloescht());
+        Assert.Equal(l0, EchtTestDatei.Geloescht().Take(l0.Count));
         Assert.All(heute.Saetze, s => Assert.False(heute.IstGeloescht(s.Kennung, s.Fassung), s.Kennung));
         // Gegenprobe: vorher stand der alte Satz ae_b1_01 noch im Bestand
         Assert.NotNull(vorher.Satz("ae_b1_01"));

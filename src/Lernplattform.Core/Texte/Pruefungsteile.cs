@@ -269,6 +269,20 @@ public static class Pruefungsteile
     // -- A 1.19.0 (Weisung P12-440, Entwurf P12-278): AP2-Zeilen, Zurück-Zeile, eingebettete Seiten -----------------
     public const string ProbeklausurZeile = "Probeklausur";
     public const string EchtesFormatZeile = "Echtes Format";
+
+    // -- Pruefung 2026 (Weisungen L-03, L-06, L-08 Nico 4a; Entwurf Meldung L-02): unter „Prüfen“ nur noch das echte Format ------
+    /// <summary>Karte im Reiter „Prüfen“ von AP1 und Zeile je Bereich von AP2.</summary>
+    public const string PruefungKarte = "PRÜFUNG IM ECHTEN FORMAT";
+    public const string PruefungZeile = "Prüfung im echten Format";
+    /// <summary>AP1: Minuten, Saetze, davon bearbeitet.</summary>
+    public const string PruefungAngabeAp1 = "%d min · 4 Aufgaben · 100 Punkte · Sätze: %d, davon bearbeitet: %d";
+    /// <summary>AP2 Bereich 1 und 2: Minuten, Saetze, davon bearbeitet.</summary>
+    public const string PruefungAngabe = "%d min · 4 Aufgaben · Sätze: %d, davon bearbeitet: %d";
+    /// <summary>WiSo (bis WiSo 2026): Zeile „Prüfung“ mit Minuten und Aufgaben.</summary>
+    public const string WisoZeile = "Prüfung";
+    public const string WisoAngabe = "%d min · %d Aufgaben";
+    /// <summary>Name eines Satzes in „Satz wählen“: Nummer und die Themen (Titel) der vier Aufgaben (Nico 18:08 und L-08 4a).</summary>
+    public static string SatzName(int nummer, IEnumerable<string> themen) => Beschriftungen.Einsetzen(SatzZeile, nummer, string.Join(", ", themen));
     /// <summary>Zurück-Zeile: „&lt;Teil&gt; · &lt;Ziel&gt;“, z. B. „Bereich 1 · Prüfungsfragen“.</summary>
     public const string ZurueckTitel = "%s · %s";
     public const string EinzelaufgabeKurz = "Einzelne Aufgabe";

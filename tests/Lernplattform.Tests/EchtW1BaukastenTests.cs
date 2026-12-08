@@ -106,10 +106,11 @@ public class EchtW1BaukastenTests
         // neuere Formatnummer: klarer Fehler der ganzen Datei, nichts geladen
         // (seit A 1.12.0 kennt das Programm Format 5, Weisung P12-390, seit A 1.20.0 Format 6, Weisung P12-446; die naechste
         // Nummer bleibt ein klarer Fehler)
-        var sieben = EchtSaetze.Laden(Datei(7, Roh("alle_ap1_01", 1)));
-        Assert.Empty(sieben.Saetze);
-        Assert.Equal("Format 7 ist neuer als dieses Programm (kennt Format 6); bitte das Programm aktualisieren", Assert.Single(sieben.Fehler).Meldung);
-        Assert.Equal(6, EchtSaetze.Format);
+        // (seit Format 7, Pruefung 2026, Teil-Thread L-A: die naechste Nummer ist 8)
+        var acht = EchtSaetze.Laden(Datei(8, Roh("alle_ap1_01", 1)));
+        Assert.Empty(acht.Saetze);
+        Assert.Equal("Format 8 ist neuer als dieses Programm (kennt Format 7); bitte das Programm aktualisieren", Assert.Single(acht.Fehler).Meldung);
+        Assert.Equal(7, EchtSaetze.Format);
     }
 
     [Fact]
@@ -424,7 +425,7 @@ public class EchtW1BaukastenTests
         {
             var satz = App.Satz(kennung)!;
             var name = EchtArten.Namen(EchtArten.Art(ae, satz.Bereich))!.Value.Name;
-            Assert.Equal("AP2 · Planen eines Softwareproduktes" + EchtTexte.NameZusatz, name);
+            Assert.Equal("AP2 · Planen eines Softwareproduktes", name);      // Pruefung 2026: ohne Zusatz
         }
         // Gegenprobe: die FISI-Art nennt den FISI-Bereich, nie den FIAE-Bereich
         var si = Fachrichtung.Alle.Single(f => f.Id == "si");

@@ -137,6 +137,20 @@ public static class Zustand
             }
             try
             {
+                // Pruefung 2026 (Weisung L-08 Punkt 5 a): ein offener Lauf der entfernten alten Probeklausur wird einmal beendet und
+                // als „alte Form – abgebrochen“ gebucht (nur wenn einer offen ist; misslingt es, bleibt er fuer den naechsten Start)
+                if (Core.Pruefung.AlteKlausur.Offen(Einstellungen.Laden()))
+                {
+                    Core.Pruefung.AlteKlausur.Beenden(new Core.Pruefung.KlausurInhalte(alle), Schreiber, Einstellungen.Laden, Aendere,
+                        DateTimeOffset.Now, TimeZoneInfo.Local);
+                }
+            }
+            catch (Exception fehler)
+            {
+                Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            }
+            try
+            {
                 // Welle A 1.30.0 (Meldung P12-314, E1): die Bereinigung vergleicht Titel an FISI-Stellen; fehlt lernen_si, laeuft sie
                 // nicht (im Zweifel nichts aendern). Bereinigung.cs selbst bleibt unveraendert.
                 if (BereinigungMoeglich(Aktuell))
@@ -724,6 +738,24 @@ public static class Zustand
     }
 
     public static Core.Pruefung.Echt.EchtBestand EchtBestand => _echt.Value;
+
+    /// <summary>
+    /// Pruefung 2026: WiSo-Saetze im Format 2026 (inhalte_csharp/lernen/wiso_2026.json, gilt fuer alle Fachrichtungen), einmal
+    /// geladen; die Ladepruefung der Datei sichern die Tests (Wiso2026Tests), im Programm nie ein Absturz.
+    /// </summary>
+    private static readonly Lazy<IReadOnlyList<Core.Pruefung.Wiso2026.WisoSatz>> _wiso = new(() =>
+    {
+        try
+        {
+            return LernenDatei("wiso_2026") is { } bytes ? Core.Pruefung.Wiso2026.WisoLader.Laden(System.Text.Encoding.UTF8.GetString(bytes)) : [];
+        }
+        catch (Core.Pruefung.Wiso2026.WisoLadefehler)
+        {
+            return [];
+        }
+    });
+
+    public static IReadOnlyList<Core.Pruefung.Wiso2026.WisoSatz> WisoSaetze => _wiso.Value;
 
     /// <summary>Saetze schon im Hintergrund lesen (die Karte zeigt sie dann ohne Warten).</summary>
     public static void EchtVorab() => _ = Task.Run(() => _echt.Value);

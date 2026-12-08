@@ -1,12 +1,10 @@
 using System.Globalization;
 using System.Numerics;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lernplattform.Core.Inhalte;
 using Lernplattform.Core.Rechner;
 using Lernplattform.Core.Texte;
-using Lernplattform.Core.Zufall;
 
 namespace Lernplattform.Core.Pruefung;
 
@@ -135,12 +133,10 @@ public sealed class KlausurInhalte
 }
 
 /// <summary>
-/// Phase 4, W2 (PB5): Klausursimulation wie fisi_pruefung v0.63.2 - Pruefung zusammenstellen
-/// (new_exam, used_items, _pick) und Zeit (start_utc, elapsed_seconds, seconds_left, submit,
-/// time_text). Vergleichswerte G32 (neu, zeit). Die Zeit laeuft nach der Uhr weiter, auch wenn
-/// das Programm zu ist (keine Pause, Nicos Wunsch 0.51). Bewusst anders als Python: der Start
-/// nimmt den echten Augenblick (Python: naive Ortszeit, in der doppelten Stunde der Zeitumstellung
-/// eine Stunde daneben); G32 "momente" belegt beide Wege.
+/// Phase 4, W2 (PB5): Bereiche, Arten und Zeit der Pruefungen wie fisi_pruefung v0.63.2 (start_utc, elapsed_seconds, seconds_left,
+/// submit, time_text); die Zeit nutzt heute das echte Format (EchtAblauf). Pruefung 2026 (Weisungen L-06/L-08): das Zusammenstellen
+/// der alten Probeklausur (new_exam, used_items, _pick) und ihre Anzeige sind entfernt; Arten, Details und Schluessel bleiben fuer
+/// alte Eintraege im Verlauf und den einmaligen Abbruch eines offenen alten Laufs (<see cref="AlteKlausur"/>).
 /// </summary>
 public static class Klausur
 {
@@ -185,141 +181,6 @@ public static class Klausur
     public static string? QuelleFachrichtung(string? quelle) =>
         quelle is { Length: > 4 } && quelle.StartsWith("ap2_", StringComparison.Ordinal)
         && Fachrichtungen.Werte.Contains(quelle[4..]) && quelle[4..] != Fachrichtungen.Systemintegration ? quelle[4..] : null;
-
-    /// <summary>Wie ExamPanel.start: new_exam(..., seed=random.randrange(1 << 30)).</summary>
-    public static PythonZufall Zufall() => new(RandomNumberGenerator.GetInt32(1 << 30));
-
-    // -- Bereits gestellt ---------------------------------------------------------------------
-
-    /// <summary>used_items: gestellte Aufgaben (Index) und Fragen (heutiger Text) dieses Bereichs.</summary>
-    public sealed class Benutzt
-    {
-        internal readonly HashSet<double> Indizes = [];
-        internal readonly HashSet<string> Fragen = new(StringComparer.Ordinal);
-        internal readonly List<string> Texte = [];
-
-        /// <summary>sorted(map(str, used)) fuer den Vergleich mit G32.</summary>
-        public List<string> Sortiert() => Texte.Distinct().Order(StringComparer.Ordinal).ToList();
-    }
-
-    public static Benutzt Gestellt(KlausurInhalte inhalte, IEnumerable<KlausurEintrag> verlauf, string art)
-    {
-        var benutzt = new Benutzt();
-        foreach (var eintrag in verlauf)
-        {
-            if (eintrag.Art != art || eintrag.Daten is not JsonObject daten)
-            {
-                continue;
-            }
-            if (daten["aufgaben"] is JsonArray aufgaben)
-            {
-                foreach (var aufgabe in aufgaben)
-                {
-                    var index = aufgabe is JsonObject o ? o["index"] : null;
-                    if (Json.Zahl(index) is { } zahl)
-                    {
-                        benutzt.Indizes.Add(zahl);
-                    }
-                    benutzt.Texte.Add(Json.PyStr(index));
-                }
-            }
-            if (daten["fragen"] is JsonArray fragen)
-            {
-                foreach (var frage in fragen)
-                {
-                    var text = frage is JsonObject o ? Json.Text(o["q"]) : Json.Text(frage);
-                    var heute = inhalte.AktuelleFrage(text);
-                    if (heute is not null)
-                    {
-                        benutzt.Fragen.Add(heute);
-                    }
-                    benutzt.Texte.Add(heute ?? "None");
-                }
-            }
-        }
-        return benutzt;
-    }
-
-    // -- Neue Pruefung ------------------------------------------------------------------------
-
-    /// <summary>new_exam mit dem echten Augenblick jetzt (start_utc = ganze Sekunden, Ortszeit in zone).</summary>
-    public static JsonObject Neu(KlausurInhalte inhalte, string art, IEnumerable<KlausurEintrag> verlauf, PythonZufall zufall,
-        DateTimeOffset jetzt, TimeZoneInfo zone)
-    {
-        var sekunden = (long)Math.Floor(jetzt.ToUnixTimeMilliseconds() / 1000.0);
-        var ort = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UnixEpoch.AddSeconds(sekunden), zone);
-        return Neu(inhalte, art, verlauf, zufall, ort.ToString(ZeitFormat, CultureInfo.InvariantCulture), sekunden);
-    }
-
-    /// <summary>new_exam wie Python mit naiver Ortszeit (datetime.now()): start_utc wie timestamp() mit fold=0.</summary>
-    public static JsonObject NeuOrtszeit(KlausurInhalte inhalte, string art, IEnumerable<KlausurEintrag> verlauf, PythonZufall zufall,
-        DateTime ortszeit, TimeZoneInfo zone)
-    {
-        var ganz = new DateTime(ortszeit.Ticks - ortszeit.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Unspecified);
-        return Neu(inhalte, art, verlauf, zufall, ganz.ToString(ZeitFormat, CultureInfo.InvariantCulture), OrtszeitSekunden(ganz, zone));
-    }
-
-    private static JsonObject Neu(KlausurInhalte inhalte, string art, IEnumerable<KlausurEintrag> verlauf, PythonZufall zufall,
-        string start, long startUtc)
-    {
-        var bereich = inhalte.Art(art) ?? throw new ArgumentException("Unbekannter Pruefungsbereich " + art, nameof(art));
-        var benutzt = Gestellt(inhalte, verlauf, art);
-        var zustand = new JsonObject
-        {
-            ["art"] = art,
-            ["start"] = start,
-            ["start_utc"] = startUtc,
-            ["minuten"] = bereich.Minuten,
-            ["phase"] = Laeuft,
-            ["antworten"] = new JsonObject(),
-            ["punkte"] = new JsonObject(),
-            ["kriterien"] = new JsonObject(),
-        };
-        if (art == Wiso)
-        {
-            var pool = inhalte.WisoPool(bereich);
-            var frisch = pool.Where(q => !benutzt.Fragen.Contains(q)).ToList();
-            var fragen = zufall.Sample(frisch, Math.Min(frisch.Count, WisoAnzahl));
-            if (fragen.Count < WisoAnzahl)
-            {
-                var rest = pool.Where(q => !fragen.Contains(q)).ToList();
-                fragen.AddRange(zufall.Sample(rest, Math.Min(rest.Count, WisoAnzahl - fragen.Count)));
-            }
-            zufall.Shuffle(fragen);
-            zustand["fragen"] = new JsonArray([.. fragen.Select(q => (JsonNode?)q)]);
-            var optionen = new JsonObject();
-            foreach (var frage in fragen)
-            {
-                var liste = inhalte.Quizfrage(frage)!.Optionen.ToList();
-                zufall.Shuffle(liste);
-                optionen[frage] = new JsonArray([.. liste.Select(o => (JsonNode?)o)]);
-            }
-            zustand["optionen"] = optionen;
-            return zustand;
-        }
-        var themen = bereich.Themen ?? zufall.Sample(bereich.Pool!, 4).Select(t => (IReadOnlyList<string>)new List<string> { t }).ToList();
-        var aufgaben = new JsonArray();
-        var genommen = new HashSet<int>();
-        foreach (var wahl in themen)
-        {
-            var thema = zufall.Choice(wahl);
-            var kandidaten = inhalte.Nutzbar(bereich.Quelle, thema);
-            var frei = kandidaten.Where(i => !benutzt.Indizes.Contains(i) && !genommen.Contains(i)).ToList();
-            if (frei.Count == 0)
-            {
-                frei = kandidaten.Where(i => !genommen.Contains(i)).ToList();
-            }
-            if (frei.Count == 0)
-            {
-                continue;
-            }
-            var index = zufall.Choice(frei);
-            genommen.Add(index);
-            aufgaben.Add(new JsonObject { ["quelle"] = bereich.Quelle, ["index"] = index });
-        }
-        zustand["aufgaben"] = aufgaben;
-        return zustand;
-    }
 
     /// <summary>task_details(state, number).</summary>
     public static Aufgabe? Details(KlausurInhalte inhalte, JsonObject zustand, int nummer)
@@ -379,7 +240,7 @@ public static class Klausur
     private static DateTime Start(JsonObject zustand) =>
         DateTime.ParseExact(Json.Text(zustand["start"]) ?? "", ZeitFormat, CultureInfo.InvariantCulture);
 
-    /// <summary>deadline: Start (Ortszeit) plus Minuten.</summary>
+    /// <summary>deadline: Start (Ortszeit) plus Minuten (Sollwert G1 "zeit").</summary>
     public static DateTime Frist(JsonObject zustand) => Start(zustand).AddMinutes(Json.Zahl(zustand["minuten"]) ?? 0);
 
     /// <summary>elapsed_seconds: ueber start_utc, sonst "start" als Ortszeit; nie negativ.</summary>
@@ -410,63 +271,10 @@ public static class Klausur
         zustand["phase"] = Bewertung;
     }
 
-    // -- Anzeige der laufenden Pruefung und der Bewertung (ExamPanel) -------------------------
-
-    /// <summary>_progress: WiSo beantwortete Fragen, sonst bearbeitete Teilaufgaben (nicht nur Leerraum).</summary>
-    public static string Fortschritt(KlausurInhalte inhalte, JsonObject zustand)
-    {
-        var antworten = zustand["antworten"] as JsonObject ?? [];
-        if (Json.Text(zustand["art"]) == Wiso)
-        {
-            var fragen = (zustand["fragen"] as JsonArray ?? []).Select(Json.Text).ToList();
-            var fertig = fragen.Count(q => q is not null && Wahr(antworten[q]));
-            return Beschriftungen.Einsetzen(PruefungTexte.FragenBeantwortet, fertig, fragen.Count);
-        }
-        var gesamt = Enumerable.Range(0, (zustand["aufgaben"] as JsonArray ?? []).Count).Sum(n => Details(inhalte, zustand, n)?.Teile.Count ?? 0);
-        var bearbeitet = antworten.Count(p => Json.Text(p.Value) is { } t && PythonZeichen.Strip(t).Length > 0);
-        return Beschriftungen.Einsetzen(PruefungTexte.TeileBearbeitet, bearbeitet, gesamt);
-    }
-
-    /// <summary>_sum_text: Summe der ganzzahligen Punkte aller Teilaufgaben.</summary>
-    public static string Zwischenstand(KlausurInhalte inhalte, JsonObject zustand)
-    {
-        var punkte = zustand["punkte"] as JsonObject ?? [];
-        long summe = 0;
-        var aufgaben = (zustand["aufgaben"] as JsonArray ?? []).Count;
-        for (var n = 0; n < aufgaben; n++)
-        {
-            var teile = Details(inhalte, zustand, n)?.Teile.Count ?? 0;
-            for (var t = 0; t < teile; t++)
-            {
-                summe += (long)Math.Truncate(Json.Zahl(punkte[Schluessel(n, t)]) ?? 0);
-            }
-        }
-        return Beschriftungen.Einsetzen(PruefungTexte.Zwischenstand, summe);
-    }
-
-    /// <summary>Gespeicherte Antwort einer Teilaufgabe ("" ohne Antwort).</summary>
-    public static string Antwort(JsonObject zustand, string schluessel) => Json.Text((zustand["antworten"] as JsonObject)?[schluessel]) ?? "";
-
     /// <summary>Antworttext wie box.get("1.0", "end").rstrip("\n").</summary>
     public static string Feldtext(string? text) => (text ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
 
-    /// <summary>Wahrheitswert wie Python bool(x) fuer JSON-Werte.</summary>
-    private static bool Wahr(JsonNode? knoten) => knoten switch
-    {
-        null => false,
-        JsonObject o => o.Count > 0,
-        JsonArray a => a.Count > 0,
-        JsonValue v => v.GetValueKind() switch
-        {
-            JsonValueKind.String => v.GetValue<string>().Length > 0,
-            JsonValueKind.True => true,
-            JsonValueKind.Number => Json.Zahl(v) != 0,
-            _ => false,
-        },
-        _ => false,
-    };
-
-    /// <summary>suggested_points: Punktevorschlag aus abgehakten Kriterien.</summary>
+    /// <summary>suggested_points: Punktevorschlag aus abgehakten Kriterien (Sollwerte G1 "bewertung" und G36; Rechenregel wie Python).</summary>
     public static int Vorschlag(int maximum, IReadOnlyList<bool> haken) => haken.Count == 0
         ? 0 : (int)Mathe.PythonRunden.Runde(maximum * haken.Count(h => h) / (double)haken.Count);
 }

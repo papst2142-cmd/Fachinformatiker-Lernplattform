@@ -1,0 +1,1252 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b2_21",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Kühlhauslogistik Eisfjord GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Kühlhauslogistik Eisfjord GmbH lagert in einem Tiefkühllager mit 4 Kühlzellen Ware für Lebensmittelhändler. In jeder Zelle messen Funk-Sensoren laufend die Temperatur; die Werte landen in einer Datenbank. Ein älterer Datenlogger liefert zusätzlich eine CSV-Datei.",
+    "Bei einer Kontrolle muss Eisfjord die Kühlkette lückenlos belegen. Die Qualitätssicherung zweifelt an der Qualität der Temperaturdaten.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Abteilung Prozessorganisation der Eisfjord GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Datenauszug prüfen",
+    "2. Temperaturdaten mit SQL auswerten",
+    "3. Alarme und Auslastung darstellen",
+    "4. Kalibrierung und Prüflauf"
+   ],
+   "themen": [
+    "Datenauszug prüfen",
+    "SQL Temperaturdaten",
+    "Alarme, Auslastung",
+    "Kalibrierung, Prüflauf"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "daten",
+     "titel": "Export des alten Datenloggers (CSV, Trennzeichen Semikolon)",
+     "format": "csv",
+     "zeilen": [
+      "Zeitpunkt;Zelle;Sensor;Temperatur;Einheit",
+      "2026-05-11 06:00;1;11;-18,6;C",
+      "2026-05-11 06:00;2;22;-4,0;F",
+      "2026-05-11 06:00;3;31;;C",
+      "2026-05-11 06:00;4;41;-18,3;C",
+      "2026-05-11 06:00;4;41;-18,3;C",
+      "2026-05-11 07:00;1;12;-178,0;C"
+     ],
+     "trennzeichen": ";"
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank Temperaturüberwachung",
+     "heute": "2026-05-12",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "Kuehlzelle",
+       "spalten": [
+        {
+         "name": "ZellenNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "SollMax",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Zelle 1 Fisch",
+         -18.0
+        ],
+        [
+         2,
+         "Zelle 2 Speiseeis",
+         -20.0
+        ],
+        [
+         3,
+         "Zelle 3 Gemüse",
+         -18.0
+        ],
+        [
+         4,
+         "Zelle 4 Backwaren",
+         -18.0
+        ]
+       ]
+      },
+      {
+       "name": "Sensor",
+       "spalten": [
+        {
+         "name": "SensorNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "ZellenNr",
+         "typ": "INTEGER",
+         "fk": "Kuehlzelle.ZellenNr"
+        },
+        {
+         "name": "Hersteller",
+         "typ": "TEXT"
+        },
+        {
+         "name": "KalibriertAm",
+         "typ": "DATE"
+        }
+       ],
+       "zeilen": [
+        [
+         11,
+         1,
+         "Frostlab",
+         "2025-11-03"
+        ],
+        [
+         12,
+         1,
+         "Frostlab",
+         "2024-02-19"
+        ],
+        [
+         21,
+         2,
+         "Polarix",
+         "2025-08-27"
+        ],
+        [
+         22,
+         2,
+         "Polarix",
+         "2023-12-05"
+        ],
+        [
+         31,
+         3,
+         "Frostlab",
+         "2026-01-14"
+        ],
+        [
+         41,
+         4,
+         "Polarix",
+         "2024-10-30"
+        ]
+       ]
+      },
+      {
+       "name": "Messung",
+       "spalten": [
+        {
+         "name": "MessNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "SensorNr",
+         "typ": "INTEGER",
+         "fk": "Sensor.SensorNr"
+        },
+        {
+         "name": "Tag",
+         "typ": "DATE"
+        },
+        {
+         "name": "Temp",
+         "typ": "REAL"
+        },
+        {
+         "name": "Einheit",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         11,
+         "2026-05-10",
+         -19.5,
+         "C"
+        ],
+        [
+         2,
+         12,
+         "2026-05-10",
+         -17.2,
+         "C"
+        ],
+        [
+         3,
+         21,
+         "2026-05-10",
+         -21.0,
+         "C"
+        ],
+        [
+         4,
+         22,
+         "2026-05-10",
+         -3.1,
+         "F"
+        ],
+        [
+         5,
+         31,
+         "2026-05-10",
+         -18.4,
+         "C"
+        ],
+        [
+         6,
+         41,
+         "2026-05-10",
+         -16.9,
+         "C"
+        ],
+        [
+         7,
+         11,
+         "2026-05-11",
+         -18.6,
+         "C"
+        ],
+        [
+         8,
+         12,
+         "2026-05-11",
+         -17.8,
+         "C"
+        ],
+        [
+         9,
+         21,
+         "2026-05-11",
+         -19.6,
+         "C"
+        ],
+        [
+         10,
+         22,
+         "2026-05-11",
+         -4.0,
+         "F"
+        ],
+        [
+         11,
+         31,
+         "2026-05-11",
+         -18.9,
+         "C"
+        ],
+        [
+         12,
+         41,
+         "2026-05-11",
+         -18.3,
+         "C"
+        ],
+        [
+         13,
+         11,
+         "2026-05-12",
+         -19.1,
+         "C"
+        ],
+        [
+         14,
+         21,
+         "2026-05-12",
+         -20.4,
+         "C"
+        ],
+        [
+         15,
+         41,
+         "2026-05-12",
+         -17.5,
+         "C"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "diagramm",
+     "titel": "ER-Modell der Temperaturüberwachung",
+     "diagramm": {
+      "art": "er",
+      "elemente": [
+       {
+        "id": "zk",
+        "typ": "entitaet",
+        "text": "Kühlzelle",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "en",
+        "typ": "beziehung",
+        "text": "enthält",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "sn",
+        "typ": "entitaet",
+        "text": "Sensor",
+        "x": 3,
+        "y": 1
+       },
+       {
+        "id": "li",
+        "typ": "beziehung",
+        "text": "liefert",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "id": "ms",
+        "typ": "entitaet",
+        "text": "Messung",
+        "x": 6,
+        "y": 1
+       },
+       {
+        "id": "a1",
+        "typ": "attribut",
+        "text": "ZellenNr",
+        "x": 0,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a2",
+        "typ": "attribut",
+        "text": "SollMax",
+        "x": 1,
+        "y": 0
+       },
+       {
+        "id": "a3",
+        "typ": "attribut",
+        "text": "SensorNr",
+        "x": 3,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a4",
+        "typ": "attribut",
+        "text": "KalibriertAm",
+        "x": 4,
+        "y": 0
+       },
+       {
+        "id": "a5",
+        "typ": "attribut",
+        "text": "MessNr",
+        "x": 6,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a6",
+        "typ": "attribut",
+        "text": "Temp",
+        "x": 7,
+        "y": 0
+       },
+       {
+        "id": "a7",
+        "typ": "attribut",
+        "text": "Einheit",
+        "x": 7,
+        "y": 2
+       }
+      ],
+      "verbindungen": [
+       {
+        "von": "zk",
+        "nach": "a1"
+       },
+       {
+        "von": "zk",
+        "nach": "a2"
+       },
+       {
+        "von": "sn",
+        "nach": "a3"
+       },
+       {
+        "von": "sn",
+        "nach": "a4"
+       },
+       {
+        "von": "ms",
+        "nach": "a5"
+       },
+       {
+        "von": "ms",
+        "nach": "a6"
+       },
+       {
+        "von": "ms",
+        "nach": "a7"
+       },
+       {
+        "von": "en",
+        "nach": "zk",
+        "kard": "1"
+       },
+       {
+        "von": "en",
+        "nach": "sn",
+        "kard": "n"
+       },
+       {
+        "von": "li",
+        "nach": "sn",
+        "kard": "1"
+       },
+       {
+        "von": "li",
+        "nach": "ms",
+        "kard": "n"
+       }
+      ]
+     }
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Alarme im April nach Ursache",
+     "spalten": [
+      "Ursache",
+      "Anzahl"
+     ],
+     "zeilen": [
+      [
+       "Tür zu lange offen",
+       "18"
+      ],
+      [
+       "Abtauzyklus",
+       "12"
+      ],
+      [
+       "Sensorfehler",
+       "9"
+      ],
+      [
+       "Zelle überladen",
+       "6"
+      ],
+      [
+       "Stromausfall",
+       "3"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "englisch",
+     "titel": "Calibration note of the sensor manufacturer Polarix",
+     "zeilen": [
+      "Polarix FS-200 sensors must be calibrated at least once every 12 months.",
+      "Calibrate a sensor only after it has been in the cold room for at least 4 hours.",
+      "Use a reference thermometer with an accuracy of ±0.1 °C.",
+      "Record the deviation before and after calibration. If the deviation before calibration was more than 0.5 °C, check all readings of this sensor since its last calibration.",
+      "Sensors that cannot be adjusted to within ±0.2 °C must be replaced."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Datenauszug prüfen",
+     "punkte": 24,
+     "einleitung": [
+      "Die Qualitätssicherung gibt Ihnen einen Auszug aus dem Export des alten Datenloggers (Anlage 1). Zeile 1 ist die Kopfzeile."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie jeder Auffälligkeit das verletzte Merkmal der Datenqualität zu. Wählen Sie aus: Vollständigkeit, Eindeutigkeit, Einheitlichkeit, Plausibilität."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Auffälligkeit",
+         "Merkmal der Datenqualität"
+        ],
+        "zeilen": [
+         [
+          "Zeile 3: Temperatur in Fahrenheit",
+          {
+           "loesung": [
+            "Einheitlichkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Zeile 4: Temperatur fehlt",
+          {
+           "loesung": [
+            "Vollständigkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Zeilen 5 und 6: gleicher Datensatz zweimal",
+          {
+           "loesung": [
+            "Eindeutigkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Zeile 7: −178,0 °C",
+          {
+           "loesung": [
+            "Plausibilität"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Einheitlichkeit, Vollständigkeit, Eindeutigkeit, Plausibilität"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Prüfungen, die solche Fehler schon beim Einlesen der CSV-Datei erkennen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Pflichtfeldprüfung: leere Temperatur wird abgewiesen und gemeldet.",
+        "Wertebereichsprüfung: nur −40 °C bis +10 °C zulassen, sonst als unplausibel markieren.",
+        "Dublettenprüfung über Zeitpunkt und Sensor als eindeutigen Schlüssel.",
+        "Einheit vereinheitlichen: °F beim Einlesen in °C umrechnen."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Prüfung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Prüfung erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Prüfung genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Prüfung erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die beiden Datenquellen, die personenbezogene Daten enthalten. Kreuzen Sie an."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Temperaturwerte der Sensoren",
+         "Anmeldungen der Lagerarbeiter am Scanner mit Personalnummer",
+         "Kennzeichen der anliefernden Lkw mit Ankunftszeit",
+         "Seriennummern der Funk-Thermometer"
+        ],
+        "richtig": [
+         1,
+         2
+        ]
+       },
+       "loesung": [
+        "Personalnummer und Kennzeichen lassen sich einer bestimmten Person zuordnen; Temperaturen und Seriennummern nicht."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum ein Kfz-Kennzeichen ein personenbezogenes Datum sein kann."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Über das Kennzeichen kann mit Zusatzwissen (Halterabfrage, Dienstplan der Spedition) eine bestimmte Person ermittelt werden; sie ist damit bestimmbar, und das genügt für den Personenbezug."
+       ],
+       "hinweise": [
+        {
+         "text": "Person über Zusatzwissen bestimmbar",
+         "punkte": 2
+        },
+        {
+         "text": "bestimmbar reicht für Personenbezug",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Grundsätze für die Verarbeitung personenbezogener Daten nach der DSGVO."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Rechtmäßigkeit",
+        "Zweckbindung",
+        "Datenminimierung",
+        "Richtigkeit",
+        "Speicherbegrenzung",
+        "Integrität und Vertraulichkeit",
+        "Rechenschaftspflicht",
+        "Transparenz"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Temperaturdaten mit SQL auswerten",
+     "punkte": 26,
+     "einleitung": [
+      "Die Datenbank der Funk-Sensoren ist in Anlage 2 beschrieben, das ER-Modell in Anlage 3. Heute ist der 12.05.2026. Werte mit Einheit „F“ stammen von zwei falsch eingestellten Sensoren."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die zu jeder Messung in °C, die über dem Grenzwert SollMax ihrer Kühlzelle liegt, MessNr, Bezeichnung der Zelle, Tag und Temp ausgibt."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT m.MessNr, k.Bezeichnung, m.Tag, m.Temp FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr WHERE m.Einheit = 'C' AND m.Temp > k.SollMax",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT m.MessNr, k.Bezeichnung, m.Tag, m.Temp FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr WHERE m.Temp > k.SollMax",
+         "SELECT m.MessNr, k.Bezeichnung, m.Tag, m.Temp FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr WHERE m.Einheit = 'C' AND m.Temp < k.SollMax"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT m.MessNr, k.Bezeichnung, m.Tag, m.Temp FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr",
+        "WHERE m.Einheit = 'C' AND m.Temp > k.SollMax;"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbund über beide Fremdschlüssel",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die je Kühlzelle die Bezeichnung, die Anzahl der Messungen in °C und den wärmsten Wert ausgibt, aber nur für Zellen mit mindestens 4 solchen Messungen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT k.Bezeichnung, COUNT(*) AS Anzahl, MAX(m.Temp) AS Waermster FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr WHERE m.Einheit = 'C' GROUP BY k.Bezeichnung HAVING COUNT(*) >= 4",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "SELECT k.Bezeichnung, COUNT(*) AS Anzahl, MAX(m.Temp) AS Waermster FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr GROUP BY k.Bezeichnung HAVING COUNT(*) >= 4",
+         "SELECT k.Bezeichnung, COUNT(*) AS Anzahl, MAX(m.Temp) AS Waermster FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr WHERE m.Einheit = 'C' GROUP BY k.Bezeichnung"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT k.Bezeichnung, COUNT(*) AS Anzahl, MAX(m.Temp) AS Waermster FROM Messung m JOIN Sensor s ON m.SensorNr = s.SensorNr JOIN Kuehlzelle k ON s.ZellenNr = k.ZellenNr",
+        "WHERE m.Einheit = 'C' GROUP BY k.Bezeichnung HAVING COUNT(*) >= 4;"
+       ],
+       "hinweise": [
+        {
+         "text": "Bedingung an die Anzahl mit HAVING statt WHERE",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die SensorNr und Hersteller aller Sensoren ausgibt, deren letzte Kalibrierung vor dem 1. Januar des Vorjahres liegt. Das Jahr darf nicht fest in der Abfrage stehen."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT SensorNr, Hersteller FROM Sensor WHERE YEAR(KalibriertAm) < YEAR(CURRENT_DATE) - 1",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT SensorNr, Hersteller FROM Sensor WHERE YEAR(KalibriertAm) < YEAR(CURRENT_DATE)",
+         "SELECT SensorNr, Hersteller FROM Sensor WHERE YEAR(KalibriertAm) <= YEAR(CURRENT_DATE) - 1"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT SensorNr, Hersteller FROM Sensor",
+        "WHERE YEAR(KalibriertAm) < YEAR(CURRENT_DATE) - 1;"
+       ],
+       "hinweise": [
+        {
+         "text": "Jahr über CURRENT_DATE statt fest eingetragen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erstellen",
+       "text": [
+        "Die Werte in Fahrenheit sollen dauerhaft in Celsius umgerechnet werden: °C = (°F − 32) · 5 / 9, auf eine Nachkommastelle gerundet. Erstellen Sie die SQL-Anweisung; danach soll die Einheit „C“ lauten."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "UPDATE Messung SET Temp = ROUND((Temp - 32) * 5 / 9, 1), Einheit = 'C' WHERE Einheit = 'F'",
+        "reihenfolge": false,
+        "pruefe": [
+         "Messung"
+        ],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "UPDATE Messung SET Temp = ROUND((Temp - 32) * 5 / 9, 1) WHERE Einheit = 'F'",
+         "UPDATE Messung SET Temp = ROUND((Temp - 32) * 5 / 9, 1), Einheit = 'C'"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "UPDATE Messung",
+        "SET Temp = ROUND((Temp - 32) * 5 / 9, 1), Einheit = 'C'",
+        "WHERE Einheit = 'F';"
+       ],
+       "hinweise": [
+        {
+         "text": "WHERE begrenzt die Änderung auf die Fahrenheit-Zeilen",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Alarme und Auslastung darstellen",
+     "punkte": 26,
+     "einleitung": [
+      "Für die monatliche Besprechung sollen Sie die Alarme aus Anlage 4 darstellen und die Auslastung der Zelle 2 bewerten. Zelle 2 hat 1 200 Palettenplätze; im April waren im Mittel 1 026 belegt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "skizzieren",
+       "text": [
+        "Skizzieren Sie mit Anlage 4 ein Säulendiagramm der Alarme nach Ursache."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "saeulen",
+         "x_titel": "Ursache",
+         "y_titel": "Anzahl Alarme",
+         "einheit": "Stück",
+         "kategorien": [
+          "Tür zu lange offen",
+          "Abtauzyklus",
+          "Sensorfehler",
+          "Zelle überladen",
+          "Stromausfall"
+         ],
+         "reihen": [
+          {
+           "name": "Alarme April",
+           "werte": [
+            18,
+            12,
+            9,
+            6,
+            3
+           ]
+          }
+         ]
+        },
+        "toleranz": 0,
+        "punkte_werte": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Säulendiagramm: x-Achse Ursache, y-Achse Anzahl Alarme (Stück), Skala ab 0 in gleichen Schritten, Säulen 18, 12, 9, 6, 3"
+       ],
+       "hinweise": [
+        {
+         "text": "Diagrammart Säulen",
+         "punkte": 1
+        },
+        {
+         "text": "Achsentitel mit Einheit",
+         "punkte": 2
+        },
+        {
+         "text": "Skala ab 0 gleichmäßig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Anteil der Alarme, die durch das Verhalten im Lager entstehen (Tür zu lange offen, Zelle überladen), an allen Alarmen in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 50,
+        "toleranz": 0.1,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "alle Alarme: 18 + 12 + 9 + 6 + 3 = 48",
+        "(18 + 6) / 48 · 100 = 50 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Summe aller Alarme",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil in Prozent",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die mittlere Auslastung der Zelle 2 im April in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 85.5,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "1 026 / 1 200 · 100 = 85,5 %"
+       ],
+       "hinweise": [
+        {
+         "text": "belegte durch alle Plätze geteilt",
+         "punkte": 1
+        },
+        {
+         "text": "mal 100",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Die Lagerleitung erlaubt höchstens 92 % Auslastung. Berechnen Sie, wie viele Paletten im Mittel zusätzlich eingelagert werden dürfen."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Paletten",
+        "ergebnis": 78,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "0,92 · 1 200 = 1 104",
+        "1 104 − 1 026 = 78 Paletten"
+       ],
+       "hinweise": [
+        {
+         "text": "höchste Belegung berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Differenz zur heutigen Belegung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 die Beziehung zwischen Sensor und Messung einschließlich der Kardinalität."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ein Sensor liefert viele (n) Messungen; jede Messung stammt von genau einem Sensor (1:n)."
+       ],
+       "hinweise": [
+        {
+         "text": "Richtung „ein Sensor – viele Messungen“",
+         "punkte": 2
+        },
+        {
+         "text": "Kardinalität 1:n",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie die Beziehung „liefert“ in der Datenbank (Anlage 2) umgesetzt ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Die Tabelle Messung hat den Fremdschlüssel SensorNr, der auf den Primärschlüssel SensorNr der Tabelle Sensor zeigt. Bei 1:n steht der Fremdschlüssel immer auf der n-Seite."
+       ],
+       "hinweise": [
+        {
+         "text": "Fremdschlüssel SensorNr in Messung",
+         "punkte": 2
+        },
+        {
+         "text": "Fremdschlüssel auf der n-Seite",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kalibrierung und Prüflauf",
+     "punkte": 24,
+     "einleitung": [
+      "Ein Teil der Sensoren stammt von der Firma Polarix. Ihre Vorgaben zur Kalibrierung stehen in Anlage 5. Außerdem soll jede Nacht ein automatischer Prüflauf die Temperaturdaten des Vortags prüfen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie drei Vorgaben aus Anlage 5, die bei der Kalibrierung eines Sensors zu beachten sind."
+       ],
+       "punkte": 6,
+       "angaben": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "englisch": true,
+       "loesung": [
+        "mindestens alle 12 Monate kalibrieren",
+        "erst nach mindestens 4 Stunden in der Kühlzelle kalibrieren",
+        "Referenzthermometer mit ±0,1 °C Genauigkeit",
+        "Abweichung vorher und nachher dokumentieren",
+        "Sensoren, die nicht auf ±0,2 °C einstellbar sind, ersetzen"
+       ],
+       "hinweise": [
+        {
+         "text": "erste Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "dritte Vorgabe",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 5 und Anlage 2 die SensorNr der beiden Polarix-Sensoren, deren Kalibrierung heute (12.05.2026) überfällig ist."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "5",
+        "2"
+       ],
+       "englisch": true,
+       "loesung": [
+        "22 (zuletzt 05.12.2023)",
+        "41 (zuletzt 30.10.2024)"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "Bei der Kalibrierung von Sensor 22 war die Abweichung vorher 0,7 °C. Beschreiben Sie, was nach Anlage 5 jetzt zu tun ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Die Abweichung liegt über 0,5 °C: Alle Messwerte von Sensor 22 seit seiner letzten Kalibrierung müssen geprüft werden. Lässt er sich nicht auf ±0,2 °C einstellen, wird er ersetzt."
+       ],
+       "hinweise": [
+        {
+         "text": "alle Messwerte seit der letzten Kalibrierung prüfen",
+         "punkte": 2
+        },
+        {
+         "text": "ggf. Sensor ersetzen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Bringen Sie die Schritte des nächtlichen Prüflaufs in die richtige Reihenfolge (1 bis 7). Dubletten lassen sich erst erkennen, wenn alle Werte dieselbe Einheit haben; der Bericht enthält auch die Meldungen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Position"
+        ],
+        "zeilen": [
+         [
+          "Überschreitungen an die Qualitätssicherung melden",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Messwerte des Vortags aus der Datenbank lesen",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Werte mit dem Grenzwert der Zelle vergleichen",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Werte in °F in °C umrechnen",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Bericht im Archiv speichern",
+          {
+           "loesung": [
+            "7"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "doppelte Messungen entfernen",
+          {
+           "loesung": [
+            "3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Werte außerhalb von −40 °C bis +10 °C als unplausibel markieren",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "lesen (1), umrechnen (2), Dubletten entfernen (3), Plausibilität (4), Grenzwert (5), melden (6), Bericht speichern (7)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Vorteile eines automatischen Prüflaufs gegenüber einer Kontrolle von Hand."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "läuft jede Nacht gleich und vollständig, nichts wird vergessen",
+        "erkennt Überschreitungen früh, bevor Ware ausgeliefert wird",
+        "Prüfung ist dokumentiert und bei Kontrollen nachweisbar",
+        "spart Arbeitszeit der Qualitätssicherung"
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Vorteil erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Vorteil erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

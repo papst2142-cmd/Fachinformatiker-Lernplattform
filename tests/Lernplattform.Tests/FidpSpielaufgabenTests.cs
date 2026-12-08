@@ -17,7 +17,7 @@ namespace Lernplattform.Tests;
 public class FidpSpielaufgabenTests
 {
     private static readonly string Quelle = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "spiel_fr", "dpa", "spiel.json");
-    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_dpa_4.fipaket");
+    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_dpa_5.fipaket");
 
     /// <summary>Lerninhalte wie in einem FIDP-Spielstand: inhalte/ plus die FIDP-Eintraege aus inhalte_csharp/lernen.</summary>
     private static readonly Lazy<Lerninhalte> LernenDpa = new(() =>
@@ -93,7 +93,7 @@ public class FidpSpielaufgabenTests
             s.CopyTo(m);
             return m.ToArray();
         });
-        var gelesen = FachrichtungsPaket.Lesen(dateien, "dpa", 4);
+        var gelesen = FachrichtungsPaket.Lesen(dateien, "dpa", 5);
         Assert.Null(gelesen.Grund);
         // Welle A 1.38.0 (Weisung P12-526): das gelesene Paket traegt den Abschnitt fuer das Spiel (dieselben Eintraege wie die Quelle)
         var quelle = Lesen(File.ReadAllBytes(Quelle));
@@ -106,7 +106,7 @@ public class FidpSpielaufgabenTests
         Assert.Null(FachrichtungsPaket.Lesen(ohneSpiel, "dpa", 4).Inhalt!.Spiel);
         // Gegenprobe: dasselbe Paket mit verdorbener spiel.json ist ungueltig
         dateien[FachrichtungsSpiel.Datei] = Encoding.UTF8.GetBytes("{kaputt");
-        Assert.NotNull(FachrichtungsPaket.Lesen(dateien, "dpa", 4).Grund);
+        Assert.NotNull(FachrichtungsPaket.Lesen(dateien, "dpa", 5).Grund);
     }
 
     [Fact]

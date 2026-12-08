@@ -22,7 +22,7 @@ public sealed class EchtSchreibtischTests
     /// <summary>Die drei neuen Fassungen: Satz, Aufgabe, Teil (Nico 4a).</summary>
     public static readonly (string Kennung, int Aufgabe, string Nr)[] Neu = [("alle_ap1_03", 4, "b"), ("alle_ap1_05", 4, "a"), ("ae_b2_09", 2, "a")];
 
-    private static JsonObject Roh(string kennung, int fassung) => JsonNode.Parse(File.ReadAllBytes(EchtTestDatei.Datei))!["saetze"]!.AsArray()
+    private static JsonObject Roh(string kennung, int fassung) => JsonNode.Parse(EchtTestDatei.Vor2026)!["saetze"]!.AsArray()
         .Select(s => s!.AsObject()).Single(s => (string?)s["kennung"] == kennung && ((int?)s["fassung"] ?? 1) == fassung).DeepClone().AsObject();
 
     private static byte[] Datei(int format, params JsonObject[] saetze) =>
@@ -52,7 +52,7 @@ public sealed class EchtSchreibtischTests
     [Fact]
     public void DreiFassungen_NurAngehaengt_DateiDavorBytegleich_Format5()
     {
-        var heute = File.ReadAllBytes(EchtTestDatei.Datei);
+        var heute = EchtTestDatei.Vor2026;
         var vorher = EchtTestDatei.NachL0;
         Assert.Equal(5, (int)JsonNode.Parse(vorher)!["format"]!);
         Assert.Equal(6, (int)JsonNode.Parse(heute)!["format"]!);
@@ -76,8 +76,8 @@ public sealed class EchtSchreibtischTests
     [Fact]
     public void DreiFassungen_GenauDieserTeil_GleichePunkte_SonstNichtsGeaendert()
     {
-        var app = EchtTestDatei.AppHeute();
-        var alt = EchtSaetze.Laden(EchtTestDatei.NachL0, [], EchtTestDatei.Geloescht());
+        var app = EchtTestDatei.AppVor2026();
+        var alt = EchtSaetze.Laden(EchtTestDatei.NachL0, [], EchtTestDatei.GeloeschtVor2026());
         Assert.Empty(app.Fehler);
         Assert.Equal(alt.Saetze.Select(s => s.Kennung), app.Saetze.Select(s => s.Kennung));
         foreach (var s in app.Saetze)
@@ -124,14 +124,14 @@ public sealed class EchtSchreibtischTests
         // Schreibtischtest in Format 5: klare Meldung
         Assert.Contains("unbekannte Antwortform \"schreibtischtest\" (erst ab Format 6)", Assert.Single(Fehler(Satz(), 5)).Meldung, StringComparison.Ordinal);
         // Ausgabe und Datenauszug in Format 5: klare Meldung
-        var probe = JsonNode.Parse(EchtProbesatz.Datei(File.ReadAllBytes(EchtTestDatei.Datei)))!.AsObject();
+        var probe = JsonNode.Parse(EchtProbesatz.Datei(EchtTestDatei.Vor2026))!.AsObject();
         probe["format"] = 5;
         var f = Assert.Single(EchtSaetze.Laden(Encoding.UTF8.GetBytes(probe.ToJsonString())).Fehler);
         Assert.Contains("(erst ab Format 6)", f.Meldung, StringComparison.Ordinal);
         // Gegenprobe: als Format 6 laden beide
         Assert.Empty(Fehler(Satz()));
-        Assert.Empty(EchtSaetze.Laden(EchtProbesatz.Datei(File.ReadAllBytes(EchtTestDatei.Datei))).Fehler);
-        Assert.Equal(6, EchtSaetze.Format);
+        Assert.Empty(EchtSaetze.Laden(EchtProbesatz.Datei(EchtTestDatei.Vor2026)).Fehler);
+        Assert.Equal(7, EchtSaetze.Format); // seit Pruefung 2026 (Teil-Thread L-A) Format 7
     }
 
     // ---- (1)/(2) Ladepruefung des Schreibtischtests --------------------------------------------------------------------------------
@@ -219,7 +219,7 @@ public sealed class EchtSchreibtischTests
     {
         // "Ausgabe" steht im Code als "AUSGABE": zaehlt (Sonderspalte, gross oder klein)
         Assert.Empty(Fehler(Satz()));
-        Assert.Contains("Ausgabe", EchtTestDatei.AppHeute().Satz("alle_ap1_03")!.Aufgaben[3].Teile[1].Antwort.Spalten);
+        Assert.Contains("Ausgabe", EchtTestDatei.AppVor2026().Satz("alle_ap1_03")!.Aufgaben[3].Teile[1].Antwort.Spalten);
         // Gegenprobe: eine normale Spalte muss genau so geschrieben im Code stehen
         Abgewiesen(Satz(a => a["spalten"]![0] = "BEDARF"), "Spalte „BEDARF“ kommt im Code");
     }
@@ -227,7 +227,7 @@ public sealed class EchtSchreibtischTests
     // ---- (2) Bewertung -------------------------------------------------------------------------------------------------------------
 
     private static EchtTeil Teil(string kennung, int aufgabe, string nr) =>
-        EchtTestDatei.AppHeute().Satz(kennung)!.Aufgaben[aufgabe - 1].Teile.Single(t => t.Nr == nr);
+        EchtTestDatei.AppVor2026().Satz(kennung)!.Aufgaben[aufgabe - 1].Teile.Single(t => t.Nr == nr);
 
     [Fact]
     public void Bewertung_JeZelle_NurOffeneZellen_ZahlMitTausenderpunkt_TextMitVarianten()
@@ -287,7 +287,7 @@ public sealed class EchtSchreibtischTests
     [Fact]
     public void Bewertung_UeberDenZustand_Schluessel_ZeileSpalte()
     {
-        var satz = EchtTestDatei.AppHeute().Satz("alle_ap1_05")!;
+        var satz = EchtTestDatei.AppVor2026().Satz("alle_ap1_05")!;
         var teil = satz.Aufgaben[3].Teile.Single(t => t.Nr == "a");
         var art = EchtArten.Praefix + EchtSaetze.Ap1;
         var zustand = EchtAblauf.Neu(satz, art, DateTimeOffset.UnixEpoch, TimeZoneInfo.Utc);
@@ -316,7 +316,7 @@ public sealed class EchtSchreibtischTests
     public void OffenerLauf_AlteFassung_TabellenAntwortKommtBeiseite()
     {
         var alt = EchtSaetze.Laden(EchtTestDatei.NachL0).Satz("alle_ap1_03")!;
-        var neu = EchtTestDatei.AppHeute().Satz("alle_ap1_03")!;
+        var neu = EchtTestDatei.AppVor2026().Satz("alle_ap1_03")!;
         var zustand = EchtAblauf.Neu(alt, EchtArten.Praefix + EchtSaetze.Ap1, DateTimeOffset.UnixEpoch, TimeZoneInfo.Utc);
         var antworten = (JsonObject)zustand["antworten"]!;
         // in der alten Tabelle hiess z0s1 etwas anderes als im Raster: die Antwort darf nicht still ins Raster rutschen
@@ -334,7 +334,7 @@ public sealed class EchtSchreibtischTests
     {
         var teil = Teil("alle_ap1_03", 4, "b");
         Assert.Equal("Schritt 4, Zeile 4, jeLeiste", EchtSchreibtisch.ZellName(teil.Antwort, 3, 3));
-        var code = EchtTestDatei.AppHeute().Satz("alle_ap1_03")!.Anlage("6")!;
+        var code = EchtTestDatei.AppVor2026().Satz("alle_ap1_03")!.Anlage("6")!;
         var nummern = EchtSchreibtisch.Zeilennummern(code);
         Assert.All(teil.Antwort.Schritte, s => Assert.True(nummern.ContainsKey(s.Zeile), "Zeile " + s.Zeile));
         Assert.Equal(EchtTexte.SchreibtischZeile, "Zeile");
@@ -344,7 +344,7 @@ public sealed class EchtSchreibtischTests
 
     private static JsonObject Probe(Action<JsonArray> anlagen)
     {
-        var wurzel = JsonNode.Parse(EchtProbesatz.Datei(File.ReadAllBytes(EchtTestDatei.Datei)))!.AsObject();
+        var wurzel = JsonNode.Parse(EchtProbesatz.Datei(EchtTestDatei.Vor2026))!.AsObject();
         var satz = wurzel["saetze"]![0]!.AsObject();
         satz.Remove("fassung");
         anlagen(satz["anlagen"]!.AsArray());
@@ -356,7 +356,7 @@ public sealed class EchtSchreibtischTests
     [Fact]
     public void Probesatz_LaedtOhneFehler_AusgabeCsvJson()
     {
-        var bestand = EchtSaetze.Laden(EchtProbesatz.Datei(File.ReadAllBytes(EchtTestDatei.Datei)));
+        var bestand = EchtSaetze.Laden(EchtProbesatz.Datei(EchtTestDatei.Vor2026));
         Assert.Empty(bestand.Fehler);
         var satz = Assert.Single(bestand.Saetze);
         var ausgabe = satz.Anlage("7")!;

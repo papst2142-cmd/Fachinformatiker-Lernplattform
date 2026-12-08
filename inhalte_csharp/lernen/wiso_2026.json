@@ -1,0 +1,2780 @@
+{
+  "format": 1,
+  "saetze": [
+    {
+      "kennung": "wiso_01",
+      "firma": "Lindenfeld IT-Service GmbH",
+      "ausgangssituation": [
+        "Sie sind Auszubildende bzw. Auszubildender zur Fachinformatikerin bzw. zum Fachinformatiker bei der Lindenfeld IT-Service GmbH in Göttingen.",
+        "Das Unternehmen betreut mit 48 Beschäftigten, davon 6 Auszubildende, Arztpraxen, Schulen und kleine Handwerksbetriebe in der Region. Es gibt einen Betriebsrat und eine Jugend- und Auszubildendenvertretung.",
+        "Die folgenden 30 Aufgaben beziehen sich auf Ihren Ausbildungsbetrieb. Einige Aufgaben gehören zu einer kleinen Situation; sie steht in einem Kasten über der Aufgabe."
+      ],
+      "situationen": {
+        "s_vertrag": {
+          "titel": "Situation zu den Aufgaben 1 bis 4",
+          "text": [
+            "Mia Krüger (17 Jahre) beginnt am 1. August 2026 ihre Ausbildung bei der Lindenfeld IT-Service GmbH. Im Ausbildungsvertrag ist eine Probezeit von drei Monaten vereinbart. Nutzen Sie den Gesetzesauszug in den Anlagen."
+          ]
+        },
+        "s_sv": {
+          "titel": "Situation zu den Aufgaben 9 bis 12",
+          "text": [
+            "Jonas Peters (19 Jahre, keine Kinder) ist im zweiten Ausbildungsjahr. Seine Ausbildungsvergütung beträgt 1.200,00 € brutto im Monat.",
+            "Beitragssätze 2026: Krankenversicherung 14,6 % zuzüglich Zusatzbeitrag 2,9 %, Rentenversicherung 18,6 %, Arbeitslosenversicherung 2,6 %, Pflegeversicherung 3,6 %. Arbeitgeber und Arbeitnehmer tragen jeden dieser Beiträge je zur Hälfte."
+          ]
+        },
+        "s_kennzahl": {
+          "titel": "Situation zu den Aufgaben 22 bis 24",
+          "text": [
+            "Die Geschäftsführung legt die Zahlen des letzten Geschäftsjahres vor: Eigenkapital 450.000,00 €, Gewinn 54.000,00 €, Umsatzerlöse 3.600.000,00 €."
+          ]
+        }
+      },
+      "anlagen": [
+        {
+          "kennung": "bbig",
+          "titel": "Auszug aus dem Berufsbildungsgesetz (BBiG)",
+          "zeilen": [
+            "§ 20 Probezeit: Das Berufsausbildungsverhältnis beginnt mit der Probezeit. Sie muss mindestens einen Monat und darf höchstens vier Monate betragen.",
+            "§ 21 Beendigung (2): Bestehen Auszubildende vor Ablauf der Ausbildungszeit die Abschlussprüfung, so endet das Berufsausbildungsverhältnis mit Bekanntgabe des Ergebnisses durch den Prüfungsausschuss.",
+            "§ 22 Kündigung (1): Während der Probezeit kann das Berufsausbildungsverhältnis jederzeit ohne Einhalten einer Kündigungsfrist gekündigt werden.",
+            "§ 22 Kündigung (2): Nach der Probezeit kann das Berufsausbildungsverhältnis nur gekündigt werden 1. aus einem wichtigen Grund ohne Einhalten einer Kündigungsfrist, 2. von Auszubildenden mit einer Kündigungsfrist von vier Wochen, wenn sie die Berufsausbildung aufgeben oder sich für eine andere Berufstätigkeit ausbilden lassen wollen.",
+            "§ 22 Kündigung (3): Die Kündigung muss schriftlich und in den Fällen des Absatzes 2 unter Angabe der Kündigungsgründe erfolgen."
+          ]
+        }
+      ],
+      "aufgaben": [
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_vertrag",
+          "text": "Mia möchte wissen, wie lang die Probezeit nach dem Gesetz höchstens sein darf. Welche Angabe ist richtig?",
+          "optionen": [
+            "Zwei Wochen",
+            "Einen Monat",
+            "Drei Monate",
+            "Vier Monate",
+            "Sechs Monate"
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_vertrag",
+          "text": "Im zweiten Monat merkt Mia, dass ihr der Beruf nicht gefällt. Ihre Eltern sind mit der Kündigung einverstanden. Wie kann sie das Ausbildungsverhältnis beenden?",
+          "optionen": [
+            "Sie kann jederzeit schriftlich ohne Einhalten einer Kündigungsfrist kündigen.",
+            "Sie kann nur mit einer Frist von vier Wochen zum Monatsende kündigen.",
+            "Sie kann nur kündigen, wenn der Ausbildungsbetrieb zustimmt.",
+            "Sie kann mündlich mit einer Frist von zwei Wochen kündigen.",
+            "Sie kann erst nach dem Ende der Probezeit kündigen."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "situation": "s_vertrag",
+          "text": "Welche **zwei** Aussagen zur Beendigung des Ausbildungsverhältnisses nach der Probezeit sind richtig?",
+          "optionen": [
+            "Der Betrieb kann mit einer Frist von vier Wochen ohne Angabe von Gründen kündigen.",
+            "Mia kann mit einer Frist von vier Wochen kündigen, wenn sie die Berufsausbildung aufgibt.",
+            "Eine Kündigung per Kurznachricht ist wirksam, wenn der Empfang bestätigt wird.",
+            "Besteht Mia die Abschlussprüfung vorzeitig, endet die Ausbildung mit Bekanntgabe des Ergebnisses.",
+            "Nach der Probezeit kann keine Seite mehr kündigen.",
+            "Eine Kündigung aus wichtigem Grund braucht immer eine Frist von zwei Wochen."
+          ],
+          "loesung": [
+            2,
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_vertrag",
+          "text": "Mia ist 17 Jahre alt. Welches Gesetz regelt besonders ihre tägliche Arbeitszeit und ihre Pausen?",
+          "optionen": [
+            "Mutterschutzgesetz",
+            "Jugendarbeitsschutzgesetz",
+            "Betriebsverfassungsgesetz",
+            "Kündigungsschutzgesetz",
+            "Tarifvertragsgesetz"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ein Jugendlicher arbeitet an einem Tag sieben Stunden. Wie lang müssen seine Ruhepausen nach dem Jugendarbeitsschutzgesetz insgesamt mindestens sein?",
+          "optionen": [
+            "15 Minuten",
+            "30 Minuten",
+            "45 Minuten",
+            "60 Minuten",
+            "90 Minuten"
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat die zuständige Stelle (hier die Industrie- und Handelskammer) in der Berufsausbildung?",
+          "optionen": [
+            "Sie zahlt die Ausbildungsvergütung, wenn der Betrieb zahlungsunfähig ist.",
+            "Sie legt die Höhe der Ausbildungsvergütung für jeden Betrieb fest.",
+            "Sie trägt den Ausbildungsvertrag in ein Verzeichnis ein und überwacht die Ausbildung.",
+            "Sie stellt die Lehrkräfte der Berufsschule ein.",
+            "Sie entscheidet über die Wahl der Jugend- und Auszubildendenvertretung."
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Eine Kollegin teilt mit, dass sie schwanger ist. Ab wann darf sie nach dem Mutterschutzgesetz grundsätzlich nicht mehr beschäftigt werden, wenn sie sich nicht ausdrücklich zur Arbeit bereit erklärt?",
+          "optionen": [
+            "Ab dem Tag der Mitteilung an den Arbeitgeber",
+            "Sechs Wochen vor dem voraussichtlichen Tag der Entbindung",
+            "Acht Wochen vor dem voraussichtlichen Tag der Entbindung",
+            "Drei Monate vor dem voraussichtlichen Tag der Entbindung",
+            "Erst ab dem Tag der Entbindung"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über die Jugend- und Auszubildendenvertretung (JAV) trifft **nicht** zu?",
+          "optionen": [
+            "Sie vertritt die Interessen der jugendlichen Beschäftigten und der Auszubildenden unter 25 Jahren.",
+            "Sie wird für zwei Jahre gewählt.",
+            "Sie kann Anliegen der Auszubildenden über den Betriebsrat an den Arbeitgeber herantragen.",
+            "Sie kann ohne den Betriebsrat mit dem Arbeitgeber Betriebsvereinbarungen abschließen.",
+            "Sie achtet darauf, dass Gesetze zum Schutz der Jugendlichen eingehalten werden."
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "situation": "s_sv",
+          "text": "Berechnen Sie den Arbeitnehmeranteil zur Sozialversicherung, den Jonas im Monat zahlt.",
+          "einheit": "€",
+          "vorKomma": 4,
+          "nachKomma": 2,
+          "loesung": "253,80"
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "situation": "s_sv",
+          "text": "Ordnen Sie den Fällen den Zweig der Sozialversicherung zu, der die Leistung erbringt. Tragen Sie die Ziffer des Zweigs in das Kästchen beim Fall ein. Ein Zweig kann mehrmals vorkommen.",
+          "begriffe": [
+            "Krankenversicherung",
+            "Rentenversicherung",
+            "Arbeitslosenversicherung",
+            "Pflegeversicherung",
+            "Unfallversicherung"
+          ],
+          "faelle": [
+            "Jonas stürzt auf dem direkten Weg zur Berufsschule mit dem Fahrrad.",
+            "Jonas geht wegen einer Grippe zur Hausärztin.",
+            "Eine Kollegin erhält nach einer Kündigung Arbeitslosengeld.",
+            "Ein Kollege geht mit 67 Jahren in den Ruhestand.",
+            "Jonas schneidet sich bei der Montage eines Serverschranks in die Hand."
+          ],
+          "loesung": [
+            5,
+            1,
+            3,
+            2,
+            5
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_sv",
+          "text": "Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung für Jonas?",
+          "optionen": [
+            "Jonas allein",
+            "Jonas und der Arbeitgeber je zur Hälfte",
+            "Der Arbeitgeber allein",
+            "Die Krankenkasse von Jonas",
+            "Der Staat aus Steuermitteln"
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_sv",
+          "text": "Die Sozialversicherung beruht auf dem Grundsatz der Solidarität. Was bedeutet das?",
+          "optionen": [
+            "Jeder Versicherte erhält genau so viele Leistungen, wie er Beiträge gezahlt hat.",
+            "Die Gemeinschaft der Versicherten trägt die Risiken des Einzelnen gemeinsam.",
+            "Nur wer krank ist, zahlt Beiträge.",
+            "Jeder Versicherte wählt die Höhe seines Beitrags selbst.",
+            "Die Beiträge zahlt allein der Staat."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Im Lager steht ein rundes, blaues Schild mit einem weißen Bild eines Schutzhandschuhs. Was bedeutet dieses Sicherheitszeichen?",
+          "optionen": [
+            "Verbot: Schutzhandschuhe dürfen nicht getragen werden.",
+            "Warnung vor Handverletzungen ohne Pflicht zum Handeln",
+            "Gebot: Schutzhandschuhe müssen getragen werden.",
+            "Rettungszeichen: Hier liegen Erste-Hilfe-Handschuhe.",
+            "Brandschutzzeichen: Hier liegen Löschhandschuhe."
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Im Technikraum riecht es verbrannt und aus einer Steckdosenleiste steigt Rauch auf. Was tun Sie zuerst?",
+          "optionen": [
+            "Sie öffnen alle Fenster, damit der Rauch abzieht.",
+            "Sie löschen die Steckdosenleiste mit Wasser aus der Teeküche.",
+            "Sie schalten den Strom sicher ab, soweit das ohne Gefahr möglich ist, und warnen die anderen.",
+            "Sie fotografieren den Schaden für die Versicherung.",
+            "Sie warten, bis die Fachkraft für Arbeitssicherheit kommt."
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Ein Kollege klagt gegen seine Kündigung. Bringen Sie die Schritte des Verfahrens in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Das Arbeitsgericht verkündet ein Urteil.",
+            "Der Kollege reicht innerhalb von drei Wochen Klage beim Arbeitsgericht ein.",
+            "Der Arbeitgeber legt Berufung beim Landesarbeitsgericht ein.",
+            "Eine Güteverhandlung vor dem vorsitzenden Richter bringt keine Einigung.",
+            "Die Kammer des Arbeitsgerichts verhandelt den Fall streitig."
+          ],
+          "loesung": [
+            4,
+            1,
+            5,
+            2,
+            3
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Bei welchen **zwei** Angelegenheiten hat der Betriebsrat ein Mitbestimmungsrecht (er muss zustimmen)?",
+          "optionen": [
+            "Beginn und Ende der täglichen Arbeitszeit",
+            "Wahl des neuen Firmenlogos",
+            "Einführung einer Software, die das Verhalten der Beschäftigten überwachen kann",
+            "Höhe des Gewinns, der an die Gesellschafter ausgeschüttet wird",
+            "Auswahl der Kunden, die das Unternehmen betreut",
+            "Kauf eines neuen Firmenwagens für die Geschäftsführung"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was regelt ein Manteltarifvertrag in der Regel?",
+          "optionen": [
+            "Die Höhe der Löhne und Gehälter",
+            "Allgemeine Arbeitsbedingungen wie Arbeitszeit, Urlaub und Kündigungsfristen",
+            "Die Wahl des Betriebsrats",
+            "Die Beiträge zur Sozialversicherung",
+            "Die Preise, die das Unternehmen von seinen Kunden verlangt"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte eines Arbeitskampfes in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Die Mitglieder der Gewerkschaft stimmen in einer Urabstimmung für einen Streik.",
+            "Der bisherige Tarifvertrag läuft aus, die Friedenspflicht endet.",
+            "Die Beschäftigten streiken.",
+            "Die Tarifverhandlungen werden für gescheitert erklärt.",
+            "Nach einer Einigung stimmen die Mitglieder dem neuen Tarifvertrag zu."
+          ],
+          "loesung": [
+            3,
+            1,
+            4,
+            2,
+            5
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über die Friedenspflicht ist richtig?",
+          "optionen": [
+            "Während der Laufzeit eines Tarifvertrags sind Streiks um die darin geregelten Punkte nicht erlaubt.",
+            "Der Betriebsrat darf während der Friedenspflicht nicht tagen.",
+            "Die Friedenspflicht gilt nur für Auszubildende.",
+            "Während der Friedenspflicht darf der Arbeitgeber nicht kündigen.",
+            "Die Friedenspflicht beginnt erst mit der Urabstimmung."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Lindenfeld IT-Service GmbH ist eine Gesellschaft mit beschränkter Haftung. Wie hoch muss das Stammkapital bei der Gründung mindestens sein?",
+          "optionen": [
+            "1,00 €",
+            "12.500,00 €",
+            "25.000,00 €",
+            "50.000,00 €",
+            "100.000,00 €"
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Beschreibungen die passende Rechtsform zu. Tragen Sie die Ziffer der Rechtsform in das Kästchen ein.",
+          "begriffe": [
+            "Eingetragener Kaufmann (e. K.)",
+            "Offene Handelsgesellschaft (OHG)",
+            "Kommanditgesellschaft (KG)",
+            "Gesellschaft mit beschränkter Haftung (GmbH)",
+            "Aktiengesellschaft (AG)"
+          ],
+          "faelle": [
+            "Das Grundkapital ist in Aktien aufgeteilt.",
+            "Eine Person führt das Unternehmen allein und haftet mit ihrem ganzen Vermögen.",
+            "Mindestens ein Gesellschafter haftet nur bis zur Höhe seiner Einlage, mindestens einer unbeschränkt.",
+            "Alle Gesellschafter haften unbeschränkt, unmittelbar und gemeinsam.",
+            "Die Gesellschaft haftet nur mit ihrem Gesellschaftsvermögen, das Stammkapital beträgt mindestens 25.000 €."
+          ],
+          "loesung": [
+            5,
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "situation": "s_kennzahl",
+          "text": "Berechnen Sie die Eigenkapitalrentabilität in Prozent.",
+          "einheit": "%",
+          "vorKomma": 3,
+          "nachKomma": 2,
+          "loesung": "12,00"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_kennzahl",
+          "text": "Was sagt die Eigenkapitalrentabilität aus?",
+          "optionen": [
+            "Wie viel Prozent des Umsatzes als Gewinn übrig bleiben",
+            "Wie sich das eingesetzte Eigenkapital im Jahr verzinst hat",
+            "Wie hoch die Schulden des Unternehmens sind",
+            "Wie viele Kunden das Unternehmen im Jahr gewonnen hat",
+            "Wie viel Eigenkapital ein Beschäftigter erwirtschaftet"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "situation": "s_kennzahl",
+          "text": "Die Geschäftsführung will den Umsatz im nächsten Jahr erhöhen. Welche Maßnahme wirkt direkt auf den Umsatz?",
+          "optionen": [
+            "Die Miete für das Büro wird gesenkt.",
+            "Mehr Wartungsverträge werden zum gleichen Preis verkauft.",
+            "Die Gesellschafter zahlen mehr Eigenkapital ein.",
+            "Ein Kredit wird früher zurückgezahlt.",
+            "Die Abschreibungen auf Firmenwagen steigen."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Lindenfeld IT-Service GmbH wird von einem großen IT-Konzern übernommen. Sie bleibt rechtlich selbständig, wird aber einheitlich geleitet. Wie heißt diese Unternehmensverbindung?",
+          "optionen": [
+            "Kartell",
+            "Fusion",
+            "Konzern",
+            "Arbeitsgemeinschaft",
+            "Genossenschaft"
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Unternehmen gehören zum tertiären Wirtschaftssektor (Dienstleistungen)?",
+          "optionen": [
+            "Ein Steinbruch, der Granit abbaut",
+            "Eine Bank, die Kredite vergibt",
+            "Ein Werk, das Leiterplatten herstellt",
+            "Ein Bauernhof, der Getreide anbaut",
+            "Ein IT-Dienstleister, der Netzwerke betreut",
+            "Eine Brauerei, die Bier herstellt"
+          ],
+          "loesung": [
+            2,
+            5
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Merkmal gehört zur sozialen Marktwirtschaft in Deutschland?",
+          "optionen": [
+            "Der Staat legt alle Preise fest.",
+            "Es gibt kein Privateigentum an Unternehmen.",
+            "Der Wettbewerb wird durch Gesetze geschützt und der Staat sichert soziale Mindeststandards.",
+            "Der Staat greift nie in die Wirtschaft ein.",
+            "Eine zentrale Behörde plant die Produktion aller Güter."
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Lindenfeld IT-Service GmbH kauft Notebooks, die in Asien gefertigt werden, über einen Großhändler in den Niederlanden. Welcher Begriff beschreibt diese weltweite Verflechtung am besten?",
+          "optionen": [
+            "Globalisierung",
+            "Rationalisierung",
+            "Subvention",
+            "Inflation",
+            "Dezentralisierung"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Maßnahmen gehören vor allem zur ökologischen Nachhaltigkeit im IT-Betrieb?",
+          "optionen": [
+            "Alte Geräte werden aufbereitet und weiterverwendet statt entsorgt.",
+            "Die Preise für Wartungsverträge werden erhöht.",
+            "Für Auszubildende gibt es ein Mentorenprogramm.",
+            "Server werden in einem Rechenzentrum mit Ökostrom und Abwärmenutzung betrieben.",
+            "Die Arbeitszeiten werden flexibler gestaltet.",
+            "Der Betrieb tritt einem Arbeitgeberverband bei."
+          ],
+          "loesung": [
+            1,
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welcher Grundsatz steht im Grundgesetz und verpflichtet den Staat, für soziale Sicherheit und sozialen Ausgleich zu sorgen?",
+          "optionen": [
+            "Föderalismus",
+            "Sozialstaatsprinzip",
+            "Gewaltenteilung",
+            "Tarifautonomie",
+            "Subsidiarität der Länder"
+          ],
+          "loesung": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "kennung": "wiso_02",
+      "firma": "Kastner Datentechnik GmbH",
+      "ausgangssituation": [
+        "Sie sind Auszubildende bzw. Auszubildender bei der Kastner Datentechnik GmbH in Erfurt.",
+        "Das Unternehmen verkauft und wartet Kassensysteme und Netzwerke für den Einzelhandel. Es beschäftigt 64 Personen, davon 5 Auszubildende, und hat einen Betriebsrat.",
+        "Die folgenden 30 Aufgaben beziehen sich auf Ihren Ausbildungsbetrieb. Einige Aufgaben gehören zu einer kleinen Situation; sie steht in einem Kasten über der Aufgabe."
+      ],
+      "situationen": {
+        "s_jugend": {
+          "titel": "Situation zu den Aufgaben 1 bis 4",
+          "text": [
+            "Lukas Brandt ist am 3. Februar 2010 geboren und seit dem 1. August 2026 Auszubildender. Er hat einmal in der Woche Berufsschule mit sechs Unterrichtsstunden zu je 45 Minuten. Nutzen Sie den Auszug aus dem Jugendarbeitsschutzgesetz in den Anlagen."
+          ]
+        },
+        "s_umsatz": {
+          "titel": "Situation zu den Aufgaben 13 bis 16",
+          "text": [
+            "Die Geschäftsführung zeigt die Umsatzerlöse des letzten Jahres je Quartal (Bild in den Anlagen). Im Vorjahr betrug der Jahresumsatz 2.400.000,00 €, im letzten Jahr 2.640.000,00 €."
+          ]
+        },
+        "s_wahl": {
+          "titel": "Situation zu den Aufgaben 21 bis 23",
+          "text": [
+            "Im Frühjahr steht die Wahl des Betriebsrats an. Die Amtszeit des bisherigen Betriebsrats endet."
+          ]
+        }
+      },
+      "anlagen": [
+        {
+          "kennung": "jarbschg",
+          "titel": "Auszug aus dem Jugendarbeitsschutzgesetz (JArbSchG), sinngemäß",
+          "zeilen": [
+            "§ 8 Dauer der Arbeitszeit: Jugendliche dürfen nicht mehr als acht Stunden täglich und nicht mehr als 40 Stunden wöchentlich beschäftigt werden.",
+            "§ 9 Berufsschule: Der Arbeitgeber darf Jugendliche an einem Berufsschultag mit mehr als fünf Unterrichtsstunden von mindestens je 45 Minuten einmal in der Woche nicht beschäftigen. Dieser Tag wird mit acht Stunden auf die Arbeitszeit angerechnet.",
+            "§ 11 Ruhepausen: Die Ruhepausen müssen mindestens betragen: 30 Minuten bei einer Arbeitszeit von mehr als viereinhalb bis zu sechs Stunden, 60 Minuten bei einer Arbeitszeit von mehr als sechs Stunden. Als Ruhepause gilt nur eine Arbeitsunterbrechung von mindestens 15 Minuten.",
+            "§ 14 Nachtruhe: Jugendliche dürfen nur in der Zeit von 6 bis 20 Uhr beschäftigt werden.",
+            "§ 19 Urlaub: Der Urlaub beträgt jährlich mindestens 30 Werktage, wenn der Jugendliche zu Beginn des Kalenderjahres noch nicht 16 Jahre alt ist, mindestens 27 Werktage, wenn er noch nicht 17 Jahre alt ist, mindestens 25 Werktage, wenn er noch nicht 18 Jahre alt ist."
+          ]
+        }
+      ],
+      "bild": {
+        "art": "balken",
+        "kennung": "umsatz",
+        "titel": "Umsatzerlöse letztes Jahr je Quartal",
+        "einheit": "Tsd. €",
+        "werte": [
+          [
+            "Q1",
+            580
+          ],
+          [
+            "Q2",
+            640
+          ],
+          [
+            "Q3",
+            610
+          ],
+          [
+            "Q4",
+            810
+          ]
+        ]
+      },
+      "aufgaben": [
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wie viele Werktage Urlaub stehen Lukas im Kalenderjahr 2027 nach dem Jugendarbeitsschutzgesetz mindestens zu?",
+          "optionen": [
+            "24 Werktage",
+            "25 Werktage",
+            "27 Werktage",
+            "30 Werktage",
+            "36 Werktage"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_jugend"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Lukas hat am Mittwoch sechs Unterrichtsstunden in der Berufsschule. Was gilt für diesen Tag?",
+          "optionen": [
+            "Er muss nach der Schule noch zwei Stunden im Betrieb arbeiten.",
+            "Er darf an diesem Tag nicht mehr beschäftigt werden; der Tag zählt mit acht Stunden.",
+            "Der Tag zählt mit sechs Stunden auf die Wochenarbeitszeit.",
+            "Er muss die Unterrichtszeit im Betrieb nacharbeiten.",
+            "Der Betrieb entscheidet, ob er noch kommen muss."
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_jugend"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Arbeitszeiten verstoßen bei Lukas gegen das Jugendarbeitsschutzgesetz?",
+          "optionen": [
+            "Arbeit von 7:30 bis 16:00 Uhr mit 60 Minuten Pause",
+            "Arbeit bei einer Kundenmesse bis 21:30 Uhr",
+            "Arbeit von 8:00 bis 12:00 Uhr ohne Pause",
+            "Neun Stunden Arbeit an einem Tag, damit der Freitag frei bleibt",
+            "Arbeit von 8:00 bis 16:30 Uhr mit 60 Minuten Pause",
+            "Arbeit von 9:00 bis 14:00 Uhr mit 30 Minuten Pause"
+          ],
+          "loesung": [
+            2,
+            4
+          ],
+          "situation": "s_jugend"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Lukas arbeitet an einem Tag sieben Stunden. Welche Pausenregel erfüllt das Gesetz?",
+          "optionen": [
+            "Viermal 10 Minuten Pause",
+            "Einmal 30 Minuten Pause",
+            "Zweimal 30 Minuten Pause",
+            "Einmal 45 Minuten Pause",
+            "Keine Pause, dafür früher Feierabend"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_jugend"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wer ist in Deutschland für die Ausbildung in der Berufsschule zuständig?",
+          "optionen": [
+            "Der Ausbildungsbetrieb",
+            "Die Industrie- und Handelskammer",
+            "Das jeweilige Bundesland",
+            "Die Bundesagentur für Arbeit",
+            "Die Gewerkschaft"
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was beschreibt das duale System der Berufsausbildung?",
+          "optionen": [
+            "Ausbildung an zwei Hochschulen",
+            "Ausbildung im Betrieb und in der Berufsschule",
+            "Zwei Ausbildungsberufe gleichzeitig",
+            "Ausbildung mit zwei Abschlussprüfungen im selben Jahr",
+            "Ausbildung in zwei verschiedenen Betrieben"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Pflicht hat Lukas als Auszubildender nach dem Berufsbildungsgesetz?",
+          "optionen": [
+            "Er muss den Ausbildungsnachweis (Berichtsheft) führen.",
+            "Er muss die Prüfungsgebühren der Kammer selbst zahlen.",
+            "Er muss die Ausbildungsmittel selbst kaufen.",
+            "Er muss am Berufsschultag nach dem Unterricht immer in den Betrieb.",
+            "Er muss Überstunden ohne Ausgleich leisten."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über das Ausbildungszeugnis ist richtig?",
+          "optionen": [
+            "Der Betrieb stellt es nur aus, wenn der Auszubildende die Prüfung besteht.",
+            "Der Betrieb muss es am Ende der Ausbildung ausstellen; auf Verlangen enthält es auch Angaben zu Verhalten und Leistung.",
+            "Die Berufsschule stellt es anstelle des Betriebs aus.",
+            "Es darf nur Angaben zu Krankheitstagen enthalten.",
+            "Es wird nur auf Antrag bei der Kammer ausgestellt."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Streitfällen das zuständige Gericht zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Arbeitsgericht",
+            "Sozialgericht",
+            "Amtsgericht",
+            "Finanzgericht",
+            "Verwaltungsgericht"
+          ],
+          "faelle": [
+            "Ein Kollege klagt gegen seine Kündigung.",
+            "Die Krankenkasse lehnt eine Reha-Maßnahme ab.",
+            "Eine Kollegin streitet mit dem Finanzamt über ihren Einkommensteuerbescheid.",
+            "Ein Kollege streitet mit dem Vermieter seiner Wohnung über die Kaution.",
+            "Die Stadt lehnt den Bauantrag für die neue Lagerhalle ab."
+          ],
+          "loesung": [
+            1,
+            2,
+            4,
+            3,
+            5
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat eine Gewerkschaft?",
+          "optionen": [
+            "Sie wählt den Betriebsrat.",
+            "Sie schließt mit Arbeitgebern oder ihren Verbänden Tarifverträge ab.",
+            "Sie legt den gesetzlichen Mindestlohn allein fest.",
+            "Sie zahlt das Arbeitslosengeld aus.",
+            "Sie überwacht die Ausbildung im Betrieb."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was versteht man unter Tarifautonomie?",
+          "optionen": [
+            "Der Staat legt die Löhne fest.",
+            "Jeder Beschäftigte verhandelt seinen Lohn allein.",
+            "Gewerkschaften und Arbeitgeber handeln Tarifverträge ohne Eingriff des Staates aus.",
+            "Der Betriebsrat legt die Löhne fest.",
+            "Die Kammern legen die Ausbildungsvergütung fest."
+          ],
+          "loesung": [
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ein Tarifvertrag gilt für Lukas unmittelbar, wenn …",
+          "optionen": [
+            "… er in der Berufsschule davon gehört hat.",
+            "… er Mitglied der vertragschließenden Gewerkschaft ist und der Betrieb tarifgebunden ist.",
+            "… der Betriebsrat es beschließt.",
+            "… er volljährig ist.",
+            "… er länger als sechs Monate im Betrieb ist."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "In welchem Quartal waren die Umsatzerlöse am höchsten? Nutzen Sie das Bild.",
+          "optionen": [
+            "Quartal 1",
+            "Quartal 2",
+            "Quartal 3",
+            "Quartal 4",
+            "Alle Quartale waren gleich."
+          ],
+          "loesung": [
+            4
+          ],
+          "situation": "s_umsatz"
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Berechnen Sie, um wie viel Prozent der Jahresumsatz gegenüber dem Vorjahr gestiegen ist.",
+          "einheit": "%",
+          "vorKomma": 3,
+          "nachKomma": 2,
+          "loesung": "10,00",
+          "situation": "s_umsatz"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Ursache passt am besten zu einem hohen Umsatz im vierten Quartal eines Händlers für Kassensysteme?",
+          "optionen": [
+            "Viele Einzelhändler kaufen vor dem Weihnachtsgeschäft neue Kassen.",
+            "Im vierten Quartal gibt es mehr Feiertage, an denen alle Läden schließen.",
+            "Die Löhne der Beschäftigten steigen.",
+            "Der Betriebsrat wird gewählt.",
+            "Die Abschreibungen steigen."
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_umsatz"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Der Umsatz steigt, der Gewinn bleibt gleich. Was ist eine mögliche Erklärung?",
+          "optionen": [
+            "Die Kosten sind im gleichen Maß gestiegen wie der Umsatz.",
+            "Die Kosten sind gesunken.",
+            "Das Eigenkapital ist gestiegen.",
+            "Die Zahl der Auszubildenden ist gleich geblieben.",
+            "Die Preise wurden erhöht und die Kosten gesenkt."
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_umsatz"
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Unternehmen den Wirtschaftssektor zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Primärer Sektor (Urproduktion)",
+            "Sekundärer Sektor (Industrie und Handwerk)",
+            "Tertiärer Sektor (Dienstleistungen)"
+          ],
+          "faelle": [
+            "Ein Forstbetrieb fällt Bäume.",
+            "Ein Werk montiert Kassensysteme.",
+            "Die Kastner Datentechnik GmbH wartet Netzwerke.",
+            "Eine Versicherung verkauft Policen.",
+            "Ein Schreiner baut Ladentheken."
+          ],
+          "loesung": [
+            1,
+            2,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Merkmale kennzeichnen die Globalisierung?",
+          "optionen": [
+            "Weltweite Arbeitsteilung bei der Herstellung von Gütern",
+            "Abschaffung aller Zölle in jedem Land",
+            "Weltweiter Austausch von Waren, Kapital und Informationen",
+            "Jedes Land stellt alle Güter selbst her.",
+            "Unternehmen verkaufen nur noch im eigenen Land.",
+            "Die Arbeitszeit ist weltweit gleich."
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was versteht man unter Arbeitsteilung im Betrieb?",
+          "optionen": [
+            "Jeder Beschäftigte erledigt alle Aufgaben selbst.",
+            "Eine Aufgabe wird in Teilaufgaben zerlegt, die verschiedene Personen erledigen.",
+            "Die Arbeitszeit wird auf zwei Schichten verteilt.",
+            "Der Gewinn wird auf die Beschäftigten verteilt.",
+            "Zwei Betriebe teilen sich ein Gebäude."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Folge hat eine starke Spezialisierung durch Arbeitsteilung für die Beschäftigten?",
+          "optionen": [
+            "Sie werden unabhängiger von anderen.",
+            "Die Arbeit kann eintönig werden und die Abhängigkeit von anderen steigt.",
+            "Sie brauchen keine Ausbildung mehr.",
+            "Sie arbeiten immer weniger produktiv.",
+            "Sie haben keine Vorgesetzten mehr."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte der Betriebsratswahl in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Die Beschäftigten geben ihre Stimme ab.",
+            "Der Wahlvorstand wird bestellt.",
+            "Das Wahlergebnis wird bekannt gegeben.",
+            "Der Wahlvorstand erlässt das Wahlausschreiben.",
+            "Wahlvorschläge werden eingereicht."
+          ],
+          "loesung": [
+            4,
+            1,
+            5,
+            2,
+            3
+          ],
+          "situation": "s_wahl"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Für wie viele Jahre wird der Betriebsrat regelmäßig gewählt?",
+          "optionen": [
+            "Ein Jahr",
+            "Zwei Jahre",
+            "Drei Jahre",
+            "Vier Jahre",
+            "Fünf Jahre"
+          ],
+          "loesung": [
+            4
+          ],
+          "situation": "s_wahl"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ab welchem Alter dürfen Beschäftigte den Betriebsrat mitwählen?",
+          "optionen": [
+            "Ab 14 Jahren",
+            "Ab 16 Jahren",
+            "Ab 18 Jahren",
+            "Ab 21 Jahren",
+            "Ab 25 Jahren"
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_wahl"
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte bei der Einstellung einer neuen Auszubildenden in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Der Ausbildungsvertrag wird unterschrieben.",
+            "Die Stelle wird ausgeschrieben.",
+            "Die Kammer trägt den Vertrag in das Verzeichnis der Ausbildungsverhältnisse ein.",
+            "Mit den Bewerberinnen und Bewerbern werden Vorstellungsgespräche geführt.",
+            "Der Betriebsrat stimmt der Einstellung zu."
+          ],
+          "loesung": [
+            4,
+            1,
+            5,
+            2,
+            3
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Die Kastner Datentechnik GmbH verkauft 120 Wartungsverträge zu je 89,50 €. Berechnen Sie den Umsatz.",
+          "einheit": "€",
+          "vorKomma": 5,
+          "nachKomma": 2,
+          "loesung": "10740,00"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat das Bundeskartellamt?",
+          "optionen": [
+            "Es legt die Preise für Kassensysteme fest.",
+            "Es schützt den Wettbewerb, zum Beispiel durch Kontrolle von Zusammenschlüssen.",
+            "Es zieht die Umsatzsteuer ein.",
+            "Es schließt Tarifverträge.",
+            "Es vergibt Kredite an Unternehmen."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Ziele gehören zum magischen Viereck der Wirtschaftspolitik in Deutschland?",
+          "optionen": [
+            "Stabiles Preisniveau",
+            "Möglichst hohe Steuern",
+            "Hoher Beschäftigungsstand",
+            "Möglichst niedrige Löhne",
+            "Abschaffung der Sozialversicherung",
+            "Möglichst viele Feiertage"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was bedeutet Inflation?",
+          "optionen": [
+            "Das allgemeine Preisniveau steigt, die Kaufkraft des Geldes sinkt.",
+            "Die Preise sinken über längere Zeit.",
+            "Die Zahl der Arbeitslosen steigt.",
+            "Der Staat gibt weniger Geld aus.",
+            "Die Löhne steigen schneller als die Preise."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Maßnahmen dienen der sozialen Nachhaltigkeit im Betrieb?",
+          "optionen": [
+            "Gleicher Lohn für gleiche Arbeit von Frauen und Männern",
+            "Austausch alter Kühlgeräte durch sparsame Geräte",
+            "Angebote zur Gesundheitsvorsorge für alle Beschäftigten",
+            "Mehr Rabatt für Großkunden",
+            "Mülltrennung im Büro",
+            "Ein neues Firmenlogo"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über das Recycling alter Kassensysteme ist richtig?",
+          "optionen": [
+            "Elektroaltgeräte gehören in den Restmüll.",
+            "Elektroaltgeräte müssen getrennt gesammelt werden, damit Rohstoffe zurückgewonnen werden können.",
+            "Altgeräte dürfen nur ins Ausland verkauft werden.",
+            "Recycling ist nur für Privathaushalte vorgeschrieben.",
+            "Altgeräte müssen fünf Jahre im Lager bleiben."
+          ],
+          "loesung": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "kennung": "wiso_03",
+      "firma": "Norderhaven Software AG",
+      "ausgangssituation": [
+        "Sie sind Auszubildende bzw. Auszubildender bei der Norderhaven Software AG in Kiel.",
+        "Die Aktiengesellschaft entwickelt Software für Häfen und Speditionen und beschäftigt 220 Personen an zwei Standorten. Es gibt einen Betriebsrat, eine Schwerbehindertenvertretung und eine Jugend- und Auszubildendenvertretung.",
+        "Die folgenden 30 Aufgaben beziehen sich auf Ihren Ausbildungsbetrieb. Einige Aufgaben gehören zu einer kleinen Situation; sie steht in einem Kasten über der Aufgabe."
+      ],
+      "situationen": {
+        "s_aufbau": {
+          "titel": "Situation zu den Aufgaben 1 bis 3",
+          "text": [
+            "Sie lernen den Aufbau des Unternehmens kennen. Das Organigramm finden Sie in den Anlagen."
+          ]
+        },
+        "s_mitbest": {
+          "titel": "Situation zu den Aufgaben 8 bis 11",
+          "text": [
+            "Die Geschäftsleitung will eine neue Zeiterfassung mit Chipkarte einführen und einer Mitarbeiterin kündigen. Nutzen Sie den Auszug aus dem Betriebsverfassungsgesetz in den Anlagen."
+          ]
+        },
+        "s_lohn": {
+          "titel": "Situation zu den Aufgaben 20 bis 22",
+          "text": [
+            "Die Entwicklerin Sara Yilmaz verdient 2.000,00 € brutto im Monat.",
+            "Beitragssätze 2026: Krankenversicherung 14,6 % zuzüglich Zusatzbeitrag 2,9 %, Rentenversicherung 18,6 %, Arbeitslosenversicherung 2,6 %, Pflegeversicherung 3,6 %. Arbeitgeber und Arbeitnehmer tragen jeden dieser Beiträge je zur Hälfte."
+          ]
+        }
+      },
+      "anlagen": [
+        {
+          "kennung": "betrvg",
+          "titel": "Auszug aus dem Betriebsverfassungsgesetz (BetrVG), sinngemäß",
+          "zeilen": [
+            "§ 87 Mitbestimmungsrechte (1): Der Betriebsrat hat mitzubestimmen unter anderem bei 2. Beginn und Ende der täglichen Arbeitszeit einschließlich der Pausen, 5. Aufstellung des Urlaubsplans, 6. Einführung und Anwendung von technischen Einrichtungen, die dazu bestimmt sind, das Verhalten oder die Leistung der Arbeitnehmer zu überwachen.",
+            "§ 99 Mitbestimmung bei personellen Einzelmaßnahmen (1): In Unternehmen mit in der Regel mehr als zwanzig wahlberechtigten Arbeitnehmern hat der Arbeitgeber den Betriebsrat vor jeder Einstellung, Eingruppierung, Umgruppierung und Versetzung zu unterrichten und seine Zustimmung einzuholen.",
+            "§ 102 Mitbestimmung bei Kündigungen (1): Der Betriebsrat ist vor jeder Kündigung zu hören. Eine ohne Anhörung des Betriebsrats ausgesprochene Kündigung ist unwirksam."
+          ]
+        }
+      ],
+      "bild": {
+        "art": "organigramm",
+        "kennung": "aufbau",
+        "titel": "Organigramm der Norderhaven Software AG",
+        "knoten": [
+          {
+            "id": "vorstand",
+            "text": "Vorstand"
+          },
+          {
+            "id": "recht",
+            "text": "Datenschutz und Recht",
+            "ueber": "vorstand",
+            "stab": true
+          },
+          {
+            "id": "entw",
+            "text": "Entwicklung",
+            "ueber": "vorstand"
+          },
+          {
+            "id": "vertrieb",
+            "text": "Vertrieb",
+            "ueber": "vorstand"
+          },
+          {
+            "id": "verw",
+            "text": "Verwaltung",
+            "ueber": "vorstand"
+          },
+          {
+            "id": "team_a",
+            "text": "Team Hafen",
+            "ueber": "entw"
+          },
+          {
+            "id": "team_b",
+            "text": "Team Spedition",
+            "ueber": "entw"
+          },
+          {
+            "id": "personal",
+            "text": "Personal",
+            "ueber": "verw"
+          },
+          {
+            "id": "rechnung",
+            "text": "Rechnungswesen",
+            "ueber": "verw"
+          }
+        ]
+      },
+      "aufgaben": [
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Organisationsform zeigt das Organigramm? Nutzen Sie das Bild.",
+          "optionen": [
+            "Einliniensystem mit Stabsstelle",
+            "Mehrliniensystem",
+            "Matrixorganisation",
+            "Spartenorganisation nach Ländern",
+            "Projektorganisation ohne Leitung"
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_aufbau"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat die Stelle „Datenschutz und Recht“ im Organigramm?",
+          "optionen": [
+            "Sie gibt den Abteilungen Weisungen.",
+            "Sie berät den Vorstand, hat aber keine Weisungsbefugnis gegenüber den Abteilungen.",
+            "Sie leitet die Entwicklung.",
+            "Sie ist dem Team Hafen unterstellt.",
+            "Sie wählt den Vorstand."
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_aufbau"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wer leitet eine Aktiengesellschaft und vertritt sie nach außen?",
+          "optionen": [
+            "Der Aufsichtsrat",
+            "Die Hauptversammlung",
+            "Der Vorstand",
+            "Der Betriebsrat",
+            "Die Aktionäre einzeln"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_aufbau"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat der Aufsichtsrat einer Aktiengesellschaft?",
+          "optionen": [
+            "Er führt die täglichen Geschäfte.",
+            "Er bestellt und überwacht den Vorstand.",
+            "Er wählt den Betriebsrat.",
+            "Er legt die Tariflöhne fest.",
+            "Er kauft die Aktien zurück."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was erhält ein Aktionär, wenn die Hauptversammlung eine Gewinnausschüttung beschließt?",
+          "optionen": [
+            "Zinsen",
+            "Eine Dividende",
+            "Eine Provision",
+            "Ein Gehalt",
+            "Eine Prämie der Krankenkasse"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Aussagen zur Aktiengesellschaft sind richtig?",
+          "optionen": [
+            "Das Grundkapital beträgt mindestens 50.000 €.",
+            "Die Aktionäre haften mit ihrem ganzen Privatvermögen.",
+            "Die Hauptversammlung ist die Versammlung der Aktionäre.",
+            "Eine AG braucht keinen Aufsichtsrat.",
+            "Der Vorstand wird von den Beschäftigten gewählt.",
+            "Eine AG muss mindestens 500 Beschäftigte haben."
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Zusammenschlüssen die Art zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "horizontal (gleiche Wirtschaftsstufe)",
+            "vertikal (vor- oder nachgelagerte Stufe)",
+            "diagonal (verschiedene Branchen)"
+          ],
+          "faelle": [
+            "Zwei Softwarehäuser für Logistik schließen sich zusammen.",
+            "Ein Hersteller von Scannern übernimmt den Händler, der seine Geräte verkauft.",
+            "Eine Versicherung kauft eine Brauerei.",
+            "Ein Chiphersteller übernimmt seinen Lieferanten für Siliziumscheiben.",
+            "Zwei Banken fusionieren."
+          ],
+          "loesung": [
+            1,
+            2,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Geschäftsleitung will die Zeiterfassung mit Chipkarte einführen, die auch Leistungsdaten auswerten kann. Welches Recht hat der Betriebsrat?",
+          "optionen": [
+            "Kein Recht, das ist allein Sache der Geschäftsleitung.",
+            "Nur ein Recht auf Information nach der Einführung.",
+            "Ein Mitbestimmungsrecht: Ohne seine Zustimmung darf die Zeiterfassung nicht eingeführt werden.",
+            "Er darf die Zeiterfassung allein einführen.",
+            "Er muss nur die Kosten prüfen."
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_mitbest"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Geschäftsleitung kündigt einer Mitarbeiterin, ohne den Betriebsrat vorher zu hören. Was folgt daraus?",
+          "optionen": [
+            "Die Kündigung ist wirksam, der Betriebsrat erhält nur eine Kopie.",
+            "Die Kündigung ist unwirksam.",
+            "Die Kündigung wird erst nach einem Jahr wirksam.",
+            "Die Mitarbeiterin muss einen Monat länger arbeiten.",
+            "Der Betriebsrat muss die Kündigung selbst aussprechen."
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_mitbest"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Bei welchen **zwei** Maßnahmen muss die Geschäftsleitung die Zustimmung des Betriebsrats einholen?",
+          "optionen": [
+            "Einstellung eines neuen Entwicklers",
+            "Kauf von neuen Büromöbeln",
+            "Aufstellen des Urlaubsplans für alle Beschäftigten",
+            "Wahl eines neuen Steuerberaters",
+            "Preisgestaltung für ein Softwareprodukt",
+            "Werbung in einer Fachzeitschrift"
+          ],
+          "loesung": [
+            1,
+            3
+          ],
+          "situation": "s_mitbest"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was ist eine Betriebsvereinbarung?",
+          "optionen": [
+            "Ein Vertrag zwischen Arbeitgeber und Betriebsrat, der für alle Beschäftigten des Betriebs gilt",
+            "Ein Vertrag zwischen Gewerkschaft und Arbeitgeberverband",
+            "Ein Arbeitsvertrag mit einer einzelnen Person",
+            "Ein Gesetz des Bundestages",
+            "Eine Absprache zwischen zwei Abteilungen"
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_mitbest"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aufgabe hat die Schwerbehindertenvertretung?",
+          "optionen": [
+            "Sie stellt die Beschäftigten ein.",
+            "Sie vertritt die Interessen der schwerbehinderten Beschäftigten und berät sie.",
+            "Sie zahlt die Ausgleichsabgabe.",
+            "Sie wählt den Vorstand.",
+            "Sie legt die Arbeitszeit aller fest."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Glieder der Rettungskette nach einem Unfall in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Notruf absetzen",
+            "Behandlung im Krankenhaus",
+            "Sofortmaßnahmen, zum Beispiel Unfallstelle absichern",
+            "Rettungsdienst übernimmt",
+            "Erste Hilfe leisten"
+          ],
+          "loesung": [
+            2,
+            5,
+            1,
+            4,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Eine Kollegin stolpert im Büro über ein Kabel und verletzt sich. Wer ist für die Unfallversicherung zuständig?",
+          "optionen": [
+            "Die Krankenkasse der Kollegin",
+            "Die Berufsgenossenschaft",
+            "Die Rentenversicherung",
+            "Die private Haftpflichtversicherung des Betriebs",
+            "Die Agentur für Arbeit"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ab welcher Dauer der Arbeitsunfähigkeit muss der Betrieb einen Arbeitsunfall der Berufsgenossenschaft melden?",
+          "optionen": [
+            "Ab dem ersten Tag",
+            "Wenn die Arbeitsunfähigkeit mehr als drei Kalendertage dauert",
+            "Erst nach sechs Wochen",
+            "Nur bei Unfällen auf dem Arbeitsweg",
+            "Nie, das macht die Krankenkasse"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Gütern die passende Art zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Konsumgut",
+            "Investitionsgut",
+            "Dienstleistung"
+          ],
+          "faelle": [
+            "Ein Notebook, das eine Familie privat nutzt",
+            "Ein Server im Rechenzentrum des Unternehmens",
+            "Ein Haarschnitt beim Friseur",
+            "Ein Firmenwagen für den Vertrieb",
+            "Die Beratung durch eine Steuerberaterin"
+          ],
+          "loesung": [
+            1,
+            2,
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Phasen des Konjunkturverlaufs in die richtige Reihenfolge. Beginnen Sie mit dem Aufschwung. Tragen Sie die Ziffern 1 bis 4 in die Kästchen ein.",
+          "schritte": [
+            "Hochkonjunktur (Boom)",
+            "Tiefstand",
+            "Aufschwung",
+            "Abschwung"
+          ],
+          "loesung": [
+            2,
+            4,
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Merkmal ist typisch für eine Hochkonjunktur?",
+          "optionen": [
+            "Hohe Arbeitslosigkeit und sinkende Preise",
+            "Volle Auslastung der Betriebe und steigende Preise",
+            "Viele Insolvenzen",
+            "Sinkende Nachfrage nach Gütern",
+            "Kurzarbeit in vielen Betrieben"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was misst das Bruttoinlandsprodukt?",
+          "optionen": [
+            "Den Wert aller in einem Jahr im Inland hergestellten Waren und Dienstleistungen",
+            "Die Zahl der Beschäftigten",
+            "Die Schulden des Staates",
+            "Die Steuereinnahmen eines Bundeslandes",
+            "Den Gewinn aller Aktiengesellschaften"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Berechnen Sie den Arbeitgeberanteil zur Kranken-, Renten-, Arbeitslosen- und Pflegeversicherung für Sara im Monat.",
+          "einheit": "€",
+          "vorKomma": 4,
+          "nachKomma": 2,
+          "loesung": "423,00",
+          "situation": "s_lohn"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Abzüge werden vom Bruttolohn einbehalten, gehören aber **nicht** zur Sozialversicherung?",
+          "optionen": [
+            "Beitrag zur Rentenversicherung",
+            "Lohnsteuer",
+            "Beitrag zur Pflegeversicherung",
+            "Kirchensteuer",
+            "Beitrag zur Arbeitslosenversicherung",
+            "Beitrag zur Krankenversicherung"
+          ],
+          "loesung": [
+            2,
+            4
+          ],
+          "situation": "s_lohn"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Nach welchem Verfahren wird die gesetzliche Rente finanziert?",
+          "optionen": [
+            "Die heutigen Beschäftigten zahlen mit ihren Beiträgen die heutigen Renten (Umlageverfahren).",
+            "Jeder spart allein für seine eigene Rente auf einem Sperrkonto.",
+            "Die Rente wird nur aus Gewinnen der Unternehmen gezahlt.",
+            "Die Rente zahlt der Arbeitgeber allein.",
+            "Die Rente wird aus den Beiträgen zur Unfallversicherung gezahlt."
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_lohn"
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Die Norderhaven Software AG erzielte einen Gewinn von 90.000,00 € bei Umsatzerlösen von 1.500.000,00 €. Berechnen Sie die Umsatzrentabilität in Prozent.",
+          "einheit": "%",
+          "vorKomma": 3,
+          "nachKomma": 2,
+          "loesung": "6,00"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Norderhaven Software AG bezahlt eine Rechnung eines Lieferanten per Überweisung. Welche Buchung entsteht im Unternehmen?",
+          "optionen": [
+            "Verbindlichkeiten an Bank",
+            "Bank an Verbindlichkeiten",
+            "Forderungen an Bank",
+            "Bank an Umsatzerlöse",
+            "Kasse an Forderungen"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was steht auf der Aktivseite einer Bilanz?",
+          "optionen": [
+            "Eigenkapital und Schulden",
+            "Das Vermögen des Unternehmens",
+            "Nur die Umsatzerlöse",
+            "Nur die Löhne",
+            "Die Gewinne der Aktionäre"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Maßnahmen schonen im Büro die Umwelt und senken zugleich Kosten?",
+          "optionen": [
+            "Bildschirme und Drucker nach Feierabend ganz ausschalten",
+            "Jede E-Mail ausdrucken und ablegen",
+            "Doppelseitig drucken als Voreinstellung",
+            "Die Klimaanlage im Sommer auf 16 °C stellen",
+            "Alte Notebooks wegwerfen statt aufrüsten",
+            "Licht in leeren Räumen brennen lassen"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was bedeutet der Begriff „Ökobilanz“?",
+          "optionen": [
+            "Eine Bilanz nur für Bio-Lebensmittel",
+            "Eine Gegenüberstellung der Umweltwirkungen eines Produkts über seinen ganzen Lebensweg",
+            "Eine Steuer auf Strom",
+            "Ein Bericht des Betriebsrats",
+            "Eine Liste der Lieferanten"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Die Norderhaven Software AG lässt Teile ihrer Software in Indien entwickeln. Welcher Begriff beschreibt das?",
+          "optionen": [
+            "Offshoring",
+            "Insourcing",
+            "Subvention",
+            "Kartell",
+            "Tarifbindung"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über die Europäische Union (EU) ist richtig?",
+          "optionen": [
+            "In der EU gibt es einen gemeinsamen Binnenmarkt mit freiem Verkehr von Waren, Personen, Dienstleistungen und Kapital.",
+            "Jedes EU-Land muss den Euro verwenden.",
+            "In der EU gibt es keine Gesetze.",
+            "Die EU legt die Löhne in allen Ländern fest.",
+            "Die EU besteht nur aus Deutschland und Frankreich."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Grundrecht schützt die Bildung von Gewerkschaften und Arbeitgeberverbänden?",
+          "optionen": [
+            "Die Pressefreiheit",
+            "Die Koalitionsfreiheit",
+            "Die Religionsfreiheit",
+            "Das Briefgeheimnis",
+            "Das Asylrecht"
+          ],
+          "loesung": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "kennung": "wiso_04",
+      "firma": "Sommerau Netzwerke GmbH & Co. KG",
+      "ausgangssituation": [
+        "Sie sind Auszubildende bzw. Auszubildender bei der Sommerau Netzwerke GmbH & Co. KG in Regensburg.",
+        "Das Unternehmen plant und baut Glasfaser- und Funknetze für Gemeinden und Firmen. Es beschäftigt 38 Personen, davon 4 Auszubildende.",
+        "Die folgenden 30 Aufgaben beziehen sich auf Ihren Ausbildungsbetrieb. Einige Aufgaben gehören zu einer kleinen Situation; sie steht in einem Kasten über der Aufgabe."
+      ],
+      "situationen": {
+        "s_kuendigung": {
+          "titel": "Situation zu den Aufgaben 1 bis 4",
+          "text": [
+            "Der Techniker Tom Becker ist seit sechs Jahren im Unternehmen. Er erhält am 10. März eine Kündigung. Nutzen Sie den Gesetzesauszug in den Anlagen."
+          ]
+        },
+        "s_einkauf": {
+          "titel": "Situation zu den Aufgaben 13 bis 15",
+          "text": [
+            "Für ein Glasfaserprojekt bestellt das Unternehmen 2.000 Meter Kabel bei einem Großhändler."
+          ]
+        },
+        "s_sektoren": {
+          "titel": "Situation zu den Aufgaben 23 bis 25",
+          "text": [
+            "In der Berufsschule betrachten Sie die Beschäftigten in Deutschland nach Wirtschaftssektoren (Bild in den Anlagen, Werte vereinfacht)."
+          ]
+        }
+      },
+      "anlagen": [
+        {
+          "kennung": "kuendigung",
+          "titel": "Auszug aus BGB und Kündigungsschutzgesetz (KSchG), sinngemäß",
+          "zeilen": [
+            "§ 622 BGB (1): Das Arbeitsverhältnis kann mit einer Frist von vier Wochen zum Fünfzehnten oder zum Ende eines Kalendermonats gekündigt werden.",
+            "§ 622 BGB (2): Für eine Kündigung durch den Arbeitgeber beträgt die Kündigungsfrist, wenn das Arbeitsverhältnis in dem Betrieb 2 Jahre bestanden hat, einen Monat zum Ende eines Kalendermonats, 5 Jahre bestanden hat, zwei Monate zum Ende eines Kalendermonats, 8 Jahre bestanden hat, drei Monate zum Ende eines Kalendermonats.",
+            "§ 623 BGB: Die Kündigung bedarf zu ihrer Wirksamkeit der Schriftform; die elektronische Form ist ausgeschlossen.",
+            "§ 1 KSchG (1): Die Kündigung gegenüber einem Arbeitnehmer, dessen Arbeitsverhältnis in demselben Betrieb ohne Unterbrechung länger als sechs Monate bestanden hat, ist unwirksam, wenn sie sozial ungerechtfertigt ist.",
+            "§ 4 KSchG: Will ein Arbeitnehmer geltend machen, dass eine Kündigung sozial ungerechtfertigt ist, so muss er innerhalb von drei Wochen nach Zugang der schriftlichen Kündigung Klage beim Arbeitsgericht erheben."
+          ]
+        }
+      ],
+      "bild": {
+        "art": "balken",
+        "kennung": "sektoren",
+        "titel": "Anteil der Beschäftigten je Wirtschaftssektor (vereinfacht)",
+        "einheit": "%",
+        "gruppen": [
+          "1950",
+          "2025"
+        ],
+        "werte": [
+          [
+            "Primärer Sektor",
+            24,
+            1
+          ],
+          [
+            "Sekundärer Sektor",
+            43,
+            24
+          ],
+          [
+            "Tertiärer Sektor",
+            33,
+            75
+          ]
+        ]
+      },
+      "aufgaben": [
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Zu welchem Termin endet das Arbeitsverhältnis von Tom bei einer ordentlichen Kündigung durch den Arbeitgeber frühestens?",
+          "optionen": [
+            "Zum 7. April",
+            "Zum 31. März",
+            "Zum 30. April",
+            "Zum 31. Mai",
+            "Zum 30. Juni"
+          ],
+          "loesung": [
+            4
+          ],
+          "situation": "s_kuendigung"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Tom hält die Kündigung für sozial ungerechtfertigt. Bis wann muss er spätestens Klage erheben?",
+          "optionen": [
+            "Innerhalb von einer Woche nach Zugang",
+            "Innerhalb von zwei Wochen nach Zugang",
+            "Innerhalb von drei Wochen nach Zugang",
+            "Innerhalb von sechs Wochen nach Zugang",
+            "Bis zum Ende des Arbeitsverhältnisses"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_kuendigung"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Aussagen zu Toms Kündigung sind richtig?",
+          "optionen": [
+            "Eine Kündigung per E-Mail wäre wirksam.",
+            "Das Kündigungsschutzgesetz kann für Tom gelten, weil er länger als sechs Monate im Betrieb ist.",
+            "Der Arbeitgeber muss die Kündigung schriftlich mit Unterschrift übergeben.",
+            "Tom muss die Kündigung unterschreiben, damit sie wirksam ist.",
+            "Eine mündliche Kündigung reicht aus, wenn Zeugen dabei sind.",
+            "Tom darf ab sofort nicht mehr zur Arbeit kommen."
+          ],
+          "loesung": [
+            2,
+            3
+          ],
+          "situation": "s_kuendigung"
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Kündigungsgründen die Art der Kündigung zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "personenbedingt",
+            "verhaltensbedingt",
+            "betriebsbedingt"
+          ],
+          "faelle": [
+            "Ein Mitarbeiter ist seit langer Zeit krank, eine Besserung ist nicht absehbar.",
+            "Ein Mitarbeiter kommt trotz Abmahnung immer wieder zu spät.",
+            "Die Abteilung Funknetze wird geschlossen.",
+            "Ein Mitarbeiter nimmt Kupferkabel aus dem Lager mit nach Hause.",
+            "Ein Monteur verliert die für seine Arbeit nötige Fahrerlaubnis."
+          ],
+          "loesung": [
+            1,
+            2,
+            3,
+            2,
+            1
+          ],
+          "situation": "s_kuendigung"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Rechtsform hat die Sommerau Netzwerke GmbH & Co. KG?",
+          "optionen": [
+            "Eine Kapitalgesellschaft, bei der alle Gesellschafter unbeschränkt haften",
+            "Eine Kommanditgesellschaft, deren Komplementär eine GmbH ist",
+            "Eine Aktiengesellschaft mit einer Tochter-GmbH",
+            "Eine Genossenschaft",
+            "Ein Einzelunternehmen"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wer haftet bei einer GmbH & Co. KG unbeschränkt für die Schulden?",
+          "optionen": [
+            "Die Kommanditisten mit ihrem Privatvermögen",
+            "Die GmbH als Komplementärin, jedoch nur mit ihrem Gesellschaftsvermögen",
+            "Die Beschäftigten",
+            "Der Betriebsrat",
+            "Die Bank des Unternehmens"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was versteht man unter einer Abmahnung?",
+          "optionen": [
+            "Eine Mahnung an einen Kunden, der nicht bezahlt hat",
+            "Eine Rüge des Arbeitgebers wegen eines Fehlverhaltens mit dem Hinweis, dass im Wiederholungsfall eine Kündigung droht",
+            "Ein Zeugnis nach dem Ende der Ausbildung",
+            "Eine Kündigung ohne Frist",
+            "Eine Beschwerde beim Betriebsrat"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Kündigungsfrist gilt für Tom, wenn er selbst kündigen möchte und im Arbeitsvertrag nichts anderes steht?",
+          "optionen": [
+            "Zwei Wochen",
+            "Vier Wochen zum Fünfzehnten oder zum Ende eines Kalendermonats",
+            "Zwei Monate zum Monatsende",
+            "Drei Monate zum Quartalsende",
+            "Keine Frist"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Nach dem Arbeitszeitgesetz darf die werktägliche Arbeitszeit von Erwachsenen acht Stunden grundsätzlich nicht überschreiten. Bis zu welcher Dauer darf sie verlängert werden, wenn im Durchschnitt von sechs Monaten acht Stunden nicht überschritten werden?",
+          "optionen": [
+            "9 Stunden",
+            "10 Stunden",
+            "11 Stunden",
+            "12 Stunden",
+            "Ohne Grenze"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wie lang muss die ununterbrochene Ruhezeit von Erwachsenen nach Ende der täglichen Arbeitszeit nach dem Arbeitszeitgesetz mindestens sein?",
+          "optionen": [
+            "8 Stunden",
+            "9 Stunden",
+            "10 Stunden",
+            "11 Stunden",
+            "12 Stunden"
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Versicherungen sind freiwillige private Versicherungen und keine Zweige der gesetzlichen Sozialversicherung?",
+          "optionen": [
+            "Rentenversicherung einer Auszubildenden",
+            "Private Haftpflichtversicherung",
+            "Hausratversicherung",
+            "Arbeitslosenversicherung",
+            "Pflegeversicherung",
+            "Unfallversicherung über die Berufsgenossenschaft"
+          ],
+          "loesung": [
+            2,
+            3
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Tom hat im Mai 12 Überstunden geleistet. Sein Stundenlohn beträgt 22,50 €, für Überstunden gibt es einen Zuschlag von 25 %. Berechnen Sie die Vergütung für die Überstunden.",
+          "einheit": "€",
+          "vorKomma": 4,
+          "nachKomma": 2,
+          "loesung": "337,50"
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte vom ersten Kontakt bis zur Bezahlung in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Bestellung",
+            "Angebot",
+            "Zahlung",
+            "Anfrage",
+            "Lieferung mit Rechnung"
+          ],
+          "loesung": [
+            3,
+            2,
+            5,
+            1,
+            4
+          ],
+          "situation": "s_einkauf"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wann ist der Kaufvertrag über das Kabel zustande gekommen?",
+          "optionen": [
+            "Mit der Anfrage",
+            "Mit dem Angebot allein",
+            "Mit der Bestellung, die dem Angebot entspricht",
+            "Erst mit der Zahlung",
+            "Erst mit der Lieferung"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_einkauf"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Der Großhändler liefert statt 2.000 Meter nur 1.500 Meter Kabel. Wie heißt diese Störung des Kaufvertrags?",
+          "optionen": [
+            "Annahmeverzug",
+            "Mangelhafte Lieferung (Mangel in der Menge)",
+            "Zahlungsverzug",
+            "Rücktritt",
+            "Kartell"
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_einkauf"
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Märkten die Marktform zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Polypol (viele Anbieter)",
+            "Oligopol (wenige Anbieter)",
+            "Monopol (ein Anbieter)"
+          ],
+          "faelle": [
+            "Wasserversorgung einer Stadt durch die Stadtwerke",
+            "Mobilfunknetze in Deutschland",
+            "Gemüsestände auf einem großen Wochenmarkt",
+            "Mineralölkonzerne mit Tankstellen",
+            "Bäckereien in einer Großstadt"
+          ],
+          "loesung": [
+            3,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wie verhält sich nach dem Marktmodell der Preis, wenn bei gleichem Angebot die Nachfrage stark steigt?",
+          "optionen": [
+            "Er sinkt.",
+            "Er steigt.",
+            "Er bleibt immer gleich.",
+            "Er wird vom Staat auf null gesetzt.",
+            "Er hängt nur von den Löhnen ab."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte der Gesetzgebung des Bundes in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Der Bundestag beschließt das Gesetz.",
+            "Das Gesetz wird im Bundesgesetzblatt verkündet.",
+            "Ein Gesetzentwurf wird eingebracht.",
+            "Der Bundespräsident fertigt das Gesetz aus (unterschreibt).",
+            "Der Bundesrat wirkt mit."
+          ],
+          "loesung": [
+            2,
+            5,
+            1,
+            4,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Organ wählt in Deutschland den Bundeskanzler bzw. die Bundeskanzlerin?",
+          "optionen": [
+            "Der Bundesrat",
+            "Der Bundestag",
+            "Das Bundesverfassungsgericht",
+            "Die Bevölkerung direkt",
+            "Der Bundespräsident allein"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Die Sommerau Netzwerke GmbH & Co. KG hatte einen Gewinn von 60.000,00 € und zahlte 12.000,00 € Zinsen für Kredite. Das Gesamtkapital beträgt 900.000,00 €. Berechnen Sie die Gesamtkapitalrentabilität in Prozent.",
+          "einheit": "%",
+          "vorKomma": 3,
+          "nachKomma": 2,
+          "loesung": "8,00"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was versteht man unter Fremdkapital?",
+          "optionen": [
+            "Das Geld, das die Gesellschafter einlegen",
+            "Schulden des Unternehmens, zum Beispiel Bankkredite",
+            "Den Gewinn des Jahres",
+            "Die Löhne der Beschäftigten",
+            "Die Rücklagen"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Aussagen über Leasing eines Firmenwagens sind richtig?",
+          "optionen": [
+            "Das Unternehmen wird sofort Eigentümer des Fahrzeugs.",
+            "Das Unternehmen zahlt monatliche Leasingraten.",
+            "Es ist kein Kapital für den Kauf auf einmal nötig.",
+            "Leasing ist immer günstiger als ein Kauf.",
+            "Der Leasinggeber muss das Fahrzeug fahren.",
+            "Leasingraten sind nur einmal im Jahr fällig."
+          ],
+          "loesung": [
+            2,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wie hat sich der Anteil des tertiären Sektors laut Bild entwickelt?",
+          "optionen": [
+            "Er ist gesunken.",
+            "Er ist gleich geblieben.",
+            "Er ist stark gestiegen.",
+            "Er ist auf null gefallen.",
+            "Er ist nicht erkennbar."
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_sektoren"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Entwicklung beschreibt das Bild?",
+          "optionen": [
+            "Den Wandel zur Dienstleistungsgesellschaft",
+            "Die Rückkehr zur Landwirtschaft",
+            "Das Wachstum des Bergbaus",
+            "Die Abschaffung der Industrie",
+            "Den Ausbau der Planwirtschaft"
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_sektoren"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Gründe tragen zur Entwicklung im Bild bei?",
+          "optionen": [
+            "Maschinen und Automatisierung ersetzen viele Tätigkeiten in Landwirtschaft und Industrie.",
+            "Es werden weniger Dienstleistungen nachgefragt.",
+            "Der Bedarf an Beratung, Pflege und IT-Diensten steigt.",
+            "Die Landwirtschaft braucht heute mehr Arbeitskräfte.",
+            "Industriebetriebe stellen mehr Menschen ein als früher.",
+            "Der Staat verbietet neue Dienstleistungen."
+          ],
+          "loesung": [
+            1,
+            3
+          ],
+          "situation": "s_sektoren"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was bedeutet der Begriff „Fachkräftemangel“?",
+          "optionen": [
+            "Es gibt zu viele ausgebildete Fachkräfte.",
+            "Unternehmen finden für offene Stellen nicht genügend passend qualifizierte Beschäftigte.",
+            "Fachkräfte verdienen zu wenig.",
+            "Es gibt keine Auszubildenden mehr.",
+            "Fachkräfte dürfen nicht ins Ausland."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Maßnahme fördert die Vereinbarkeit von Familie und Beruf im Betrieb?",
+          "optionen": [
+            "Feste Anwesenheit von 6 bis 20 Uhr",
+            "Gleitzeit und die Möglichkeit, teilweise von zu Hause zu arbeiten",
+            "Kürzere Pausen",
+            "Mehr Wochenendarbeit",
+            "Streichung des Urlaubsgeldes"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Eine Kollegin geht nach der Geburt ihres Kindes in Elternzeit. Wie lange kann Elternzeit je Kind höchstens dauern?",
+          "optionen": [
+            "Sechs Monate",
+            "Ein Jahr",
+            "Zwei Jahre",
+            "Drei Jahre",
+            "Fünf Jahre"
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was ist das Ziel der Kreislaufwirtschaft?",
+          "optionen": [
+            "Möglichst viele neue Rohstoffe verbrauchen",
+            "Abfälle vermeiden und Stoffe möglichst lange im Kreislauf halten",
+            "Alle Abfälle verbrennen",
+            "Abfälle ins Ausland bringen",
+            "Produkte möglichst schnell ersetzen"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über den Mindestlohn ist richtig?",
+          "optionen": [
+            "Ihn legt jeder Betrieb selbst fest.",
+            "Er ist eine gesetzliche Lohnuntergrenze, deren Höhe auf Vorschlag einer Kommission festgelegt wird.",
+            "Er gilt nur für Beamte.",
+            "Er wird nur alle zehn Jahre geändert.",
+            "Er gilt nur in Betrieben mit Betriebsrat."
+          ],
+          "loesung": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "kennung": "wiso_05",
+      "firma": "Feldberg Systemhaus e. K.",
+      "ausgangssituation": [
+        "Sie sind Auszubildende bzw. Auszubildender beim Feldberg Systemhaus e. K. in Freiburg.",
+        "Der Inhaber Jan Feldberg führt das Unternehmen als eingetragener Kaufmann. Es betreut Praxen und Kanzleien und beschäftigt 14 Personen, davon 3 Auszubildende.",
+        "Die folgenden 30 Aufgaben beziehen sich auf Ihren Ausbildungsbetrieb. Einige Aufgaben gehören zu einer kleinen Situation; sie steht in einem Kasten über der Aufgabe."
+      ],
+      "situationen": {
+        "s_lager": {
+          "titel": "Situation zu den Aufgaben 1 bis 4",
+          "text": [
+            "Im Lager und in der Werkstatt hängen Sicherheitszeichen. Das Bild in den Anlagen zeigt fünf Zeichen A bis E mit einfachen Bildzeichen. Nutzen Sie auch den Auszug aus dem Arbeitszeitgesetz in den Anlagen."
+          ]
+        },
+        "s_netto": {
+          "titel": "Situation zu den Aufgaben 10 bis 12",
+          "text": [
+            "Die Auszubildende Lea Wagner (18 Jahre, keine Kinder) erhält eine Ausbildungsvergütung von 1.100,00 € brutto im Monat. Lohnsteuer fällt bei ihr nicht an.",
+            "Beitragssätze 2026: Krankenversicherung 14,6 % zuzüglich Zusatzbeitrag 2,9 %, Rentenversicherung 18,6 %, Arbeitslosenversicherung 2,6 %, Pflegeversicherung 3,6 %. Arbeitgeber und Arbeitnehmer tragen jeden dieser Beiträge je zur Hälfte."
+          ]
+        },
+        "s_markt": {
+          "titel": "Situation zu den Aufgaben 21 bis 23",
+          "text": [
+            "Das Feldberg Systemhaus erzielte im letzten Jahr Umsatzerlöse von 1.800.000,00 €. Alle IT-Dienstleister in der Region zusammen setzten 24.000.000,00 € um."
+          ]
+        }
+      },
+      "anlagen": [
+        {
+          "kennung": "arbzg",
+          "titel": "Auszug aus dem Arbeitszeitgesetz (ArbZG), sinngemäß",
+          "zeilen": [
+            "§ 3 Arbeitszeit: Die werktägliche Arbeitszeit darf acht Stunden nicht überschreiten. Sie kann auf bis zu zehn Stunden verlängert werden, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen im Durchschnitt acht Stunden werktäglich nicht überschritten werden.",
+            "§ 4 Ruhepausen: Die Arbeit ist durch im Voraus feststehende Ruhepausen von mindestens 30 Minuten bei einer Arbeitszeit von mehr als sechs bis zu neun Stunden und 45 Minuten bei einer Arbeitszeit von insgesamt mehr als neun Stunden zu unterbrechen. Die Ruhepausen können in Zeitabschnitte von jeweils mindestens 15 Minuten aufgeteilt werden. Länger als sechs Stunden hintereinander dürfen Arbeitnehmer nicht ohne Ruhepause beschäftigt werden.",
+            "§ 5 Ruhezeit: Die Arbeitnehmer müssen nach Beendigung der täglichen Arbeitszeit eine ununterbrochene Ruhezeit von mindestens elf Stunden haben."
+          ]
+        }
+      ],
+      "bild": {
+        "art": "zeichen",
+        "kennung": "zeichen",
+        "titel": "Sicherheitszeichen im Lager",
+        "zeichen": [
+          {
+            "marke": "A",
+            "form": "kreis",
+            "farbe": "blau",
+            "symbol": "handschuh"
+          },
+          {
+            "marke": "B",
+            "form": "kreis_balken",
+            "farbe": "rot",
+            "symbol": "zigarette"
+          },
+          {
+            "marke": "C",
+            "form": "dreieck",
+            "farbe": "gelb",
+            "symbol": "ausrufezeichen"
+          },
+          {
+            "marke": "D",
+            "form": "quadrat",
+            "farbe": "gruen",
+            "symbol": "kreuz"
+          },
+          {
+            "marke": "E",
+            "form": "quadrat",
+            "farbe": "rot",
+            "symbol": "feuerloescher"
+          }
+        ]
+      },
+      "aufgaben": [
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Zeichen A bis E aus dem Bild die Art des Sicherheitszeichens zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Verbotszeichen",
+            "Warnzeichen",
+            "Gebotszeichen",
+            "Rettungszeichen",
+            "Brandschutzzeichen"
+          ],
+          "faelle": [
+            "Zeichen A (blauer Kreis mit Handschuh)",
+            "Zeichen B (roter Kreis mit Querbalken über einer Zigarette)",
+            "Zeichen C (gelbes Dreieck mit Ausrufezeichen)",
+            "Zeichen D (grünes Quadrat mit weißem Kreuz)",
+            "Zeichen E (rotes Quadrat mit Feuerlöscher)"
+          ],
+          "loesung": [
+            3,
+            1,
+            2,
+            4,
+            5
+          ],
+          "situation": "s_lager"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wo hängt ein Zeichen wie Zeichen D in der Regel?",
+          "optionen": [
+            "An einem Feuerlöscher",
+            "Am Weg zum Notausgang oder bei einem Erste-Hilfe-Kasten",
+            "An einem Bereich mit Rauchverbot",
+            "An einem Raum mit giftigen Stoffen",
+            "An einer Maschine, an der Gehörschutz Pflicht ist"
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_lager"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ein Kollege arbeitet an einem Tag von 7:00 bis 17:00 Uhr. Wie lang müssen seine Ruhepausen insgesamt mindestens sein?",
+          "optionen": [
+            "15 Minuten",
+            "30 Minuten",
+            "45 Minuten",
+            "60 Minuten",
+            "90 Minuten"
+          ],
+          "loesung": [
+            3
+          ],
+          "situation": "s_lager"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ein Kollege beendet am Montag um 23:00 Uhr einen Notfalleinsatz. Wann darf er am Dienstag frühestens wieder arbeiten?",
+          "optionen": [
+            "Um 6:00 Uhr",
+            "Um 7:00 Uhr",
+            "Um 8:00 Uhr",
+            "Um 10:00 Uhr",
+            "Um 12:00 Uhr"
+          ],
+          "loesung": [
+            4
+          ],
+          "situation": "s_lager"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über den eingetragenen Kaufmann (e. K.) ist richtig?",
+          "optionen": [
+            "Er braucht ein Mindestkapital von 25.000 €.",
+            "Der Inhaber haftet allein und unbeschränkt, auch mit seinem Privatvermögen.",
+            "Er wird von einem Aufsichtsrat überwacht.",
+            "Er muss mindestens drei Gesellschafter haben.",
+            "Er haftet nur mit seiner Einlage."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wo wird ein eingetragener Kaufmann eingetragen?",
+          "optionen": [
+            "Im Grundbuch",
+            "Im Handelsregister",
+            "Im Vereinsregister",
+            "Im Melderegister",
+            "Im Verzeichnis der Ausbildungsverhältnisse"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Jan Feldberg erteilt seiner Büroleiterin eine Prokura. Was bedeutet das?",
+          "optionen": [
+            "Sie darf nur Briefe öffnen.",
+            "Sie darf fast alle Geschäfte und Rechtshandlungen vornehmen, die der Betrieb eines Handelsgewerbes mit sich bringt.",
+            "Sie wird Mitinhaberin.",
+            "Sie darf den Betrieb verkaufen.",
+            "Sie wird Mitglied des Betriebsrats."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Schritte der Ausbildung in die richtige Reihenfolge. Tragen Sie die Ziffern 1 bis 5 in die Kästchen ein.",
+          "schritte": [
+            "Abschlussprüfung Teil 1",
+            "Ende der Probezeit",
+            "Abschluss des Ausbildungsvertrags",
+            "Abschlussprüfung Teil 2",
+            "Eintragung in das Verzeichnis der Ausbildungsverhältnisse bei der Kammer"
+          ],
+          "loesung": [
+            4,
+            3,
+            1,
+            5,
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Das Feldberg Systemhaus hat 14 Beschäftigte. Wie viele Mitglieder hat ein Betriebsrat in einem Betrieb mit 5 bis 20 wahlberechtigten Beschäftigten?",
+          "optionen": [
+            "Ein Mitglied",
+            "Drei Mitglieder",
+            "Fünf Mitglieder",
+            "Sieben Mitglieder",
+            "Neun Mitglieder"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Berechnen Sie den Nettobetrag der Ausbildungsvergütung, den Lea ausgezahlt bekommt.",
+          "einheit": "€",
+          "vorKomma": 4,
+          "nachKomma": 2,
+          "loesung": "867,35",
+          "situation": "s_netto"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Lea fragt, warum sie keinen Zuschlag zur Pflegeversicherung für Kinderlose zahlt. Ab welchem Alter wird dieser Zuschlag erhoben?",
+          "optionen": [
+            "Ab 16 Jahren",
+            "Ab 18 Jahren",
+            "Ab 21 Jahren",
+            "Ab 23 Jahren",
+            "Ab 27 Jahren"
+          ],
+          "loesung": [
+            4
+          ],
+          "situation": "s_netto"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Stelle zieht die Beiträge zur Sozialversicherung für Lea ein?",
+          "optionen": [
+            "Die Berufsgenossenschaft",
+            "Die Krankenkasse als Einzugsstelle",
+            "Das Finanzamt",
+            "Die Industrie- und Handelskammer",
+            "Die Bundesagentur für Arbeit"
+          ],
+          "loesung": [
+            2
+          ],
+          "situation": "s_netto"
+        },
+        {
+          "form": "reihenfolge",
+          "punkte": 4,
+          "text": "Bringen Sie die Maßnahmen des Arbeitsschutzes nach ihrem Vorrang in die richtige Reihenfolge (STOP-Prinzip). Tragen Sie die Ziffern 1 bis 4 in die Kästchen ein.",
+          "schritte": [
+            "Organisatorische Maßnahmen, zum Beispiel Arbeitszeiten begrenzen",
+            "Persönliche Schutzausrüstung",
+            "Ersatz (Substitution) einer Gefahrenquelle",
+            "Technische Maßnahmen, zum Beispiel Absaugung"
+          ],
+          "loesung": [
+            3,
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Wer ist im Betrieb in erster Linie für den Arbeitsschutz verantwortlich?",
+          "optionen": [
+            "Der Betriebsrat",
+            "Der Arbeitgeber",
+            "Die Berufsgenossenschaft",
+            "Jede Auszubildende selbst",
+            "Die Fachkraft für Arbeitssicherheit allein"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Angaben gehören in eine Gefährdungsbeurteilung?",
+          "optionen": [
+            "Welche Gefahren an einem Arbeitsplatz bestehen",
+            "Die Urlaubspläne der Beschäftigten",
+            "Welche Schutzmaßnahmen getroffen werden",
+            "Die Umsatzziele des Jahres",
+            "Die Kundenliste",
+            "Die Höhe der Gehälter"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Ziel hat die Datenschutz-Grundverordnung (DSGVO)?",
+          "optionen": [
+            "Sie schützt personenbezogene Daten natürlicher Personen.",
+            "Sie regelt die Höhe der Löhne.",
+            "Sie schützt nur die Daten von Unternehmen.",
+            "Sie verbietet jede Speicherung von Daten.",
+            "Sie gilt nur für Behörden."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "zuordnung",
+          "punkte": 4,
+          "text": "Ordnen Sie den Fällen das betroffene Recht der DSGVO zu. Tragen Sie die Ziffer des passenden Begriffs in das Kästchen beim Fall ein. Ein Begriff kann mehrmals vorkommen.",
+          "begriffe": [
+            "Recht auf Auskunft",
+            "Recht auf Berichtigung",
+            "Recht auf Löschung"
+          ],
+          "faelle": [
+            "Ein Kunde will wissen, welche Daten über ihn gespeichert sind.",
+            "Eine Kundin meldet, dass ihre Adresse falsch gespeichert ist.",
+            "Ein früherer Kunde verlangt, dass seine nicht mehr nötigen Daten entfernt werden.",
+            "Ein Patient fragt nach, an wen seine Daten weitergegeben wurden.",
+            "Eine Kundin hat einen neuen Nachnamen und will ihn eintragen lassen."
+          ],
+          "loesung": [
+            1,
+            2,
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was versteht man unter einem Ehrenamt?",
+          "optionen": [
+            "Eine bezahlte Nebentätigkeit",
+            "Eine freiwillige, meist unbezahlte Tätigkeit für die Gemeinschaft",
+            "Ein Amt im Vorstand einer Aktiengesellschaft",
+            "Eine Pflicht für alle Auszubildenden",
+            "Eine Tätigkeit im öffentlichen Dienst"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Wahlgrundsätze gelten nach dem Grundgesetz für die Wahl zum Deutschen Bundestag?",
+          "optionen": [
+            "geheim",
+            "öffentlich",
+            "allgemein",
+            "nur für Parteimitglieder",
+            "mit schriftlicher Begründung der Stimme",
+            "nur für Steuerzahler"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Prinzip bedeutet, dass die Staatsgewalt auf Gesetzgebung, ausführende Gewalt und Rechtsprechung verteilt ist?",
+          "optionen": [
+            "Sozialstaatsprinzip",
+            "Gewaltenteilung",
+            "Föderalismus",
+            "Tarifautonomie",
+            "Subsidiarität"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "rechnung",
+          "punkte": 4,
+          "text": "Berechnen Sie den Marktanteil des Feldberg Systemhauses in der Region in Prozent.",
+          "einheit": "%",
+          "vorKomma": 3,
+          "nachKomma": 2,
+          "loesung": "7,50",
+          "situation": "s_markt"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welches Ziel verfolgt ein Unternehmen, das seinen Marktanteil erhöhen will?",
+          "optionen": [
+            "Es will im Vergleich zu den Wettbewerbern mehr vom Gesamtumsatz des Marktes erzielen.",
+            "Es will weniger Kunden betreuen.",
+            "Es will seine Preise ohne Grund verdoppeln.",
+            "Es will die Zahl der Auszubildenden senken.",
+            "Es will aus dem Handelsregister gelöscht werden."
+          ],
+          "loesung": [
+            1
+          ],
+          "situation": "s_markt"
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Maßnahmen sind geeignet, den Marktanteil des Feldberg Systemhauses zu erhöhen?",
+          "optionen": [
+            "Neue Dienstleistungen anbieten, zum Beispiel Datensicherung als Monatsvertrag",
+            "Die Öffnungszeiten der Hotline verkürzen",
+            "Gezielt Werbung bei Praxen und Kanzleien in der Region machen",
+            "Die Preise stark erhöhen, ohne die Leistung zu verbessern",
+            "Weniger Termine für Kunden anbieten",
+            "Die Webseite abschalten"
+          ],
+          "loesung": [
+            1,
+            3
+          ],
+          "situation": "s_markt"
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was ist ein Wirtschaftskreislauf in einfacher Form?",
+          "optionen": [
+            "Ein Modell, das Güter- und Geldströme zwischen Haushalten und Unternehmen zeigt",
+            "Ein Kreislauf von Wasser in einem Rechenzentrum",
+            "Ein Plan für die Ausbildung",
+            "Eine Liste aller Steuern",
+            "Eine Rangliste der größten Unternehmen"
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über Sparen und Konsum ist richtig?",
+          "optionen": [
+            "Wenn Haushalte mehr sparen, geben sie bei gleichem Einkommen weniger für Konsum aus.",
+            "Sparen erhöht immer den Konsum im selben Monat.",
+            "Konsum und Sparen haben nichts mit dem Einkommen zu tun.",
+            "Nur Unternehmen können sparen.",
+            "Sparen ist in Deutschland verboten."
+          ],
+          "loesung": [
+            1
+          ]
+        },
+        {
+          "form": "zwei_aus_sechs",
+          "punkte": 4,
+          "text": "Welche **zwei** Beispiele gehören zur ökonomischen Nachhaltigkeit des Unternehmens?",
+          "optionen": [
+            "Langfristige Wartungsverträge sichern regelmäßige Einnahmen.",
+            "Ein Lauftreff für die Beschäftigten",
+            "Rücklagen für schlechte Zeiten bilden",
+            "Bäume vor dem Gebäude pflanzen",
+            "Spenden an einen Sportverein",
+            "Mehr Feiertage für alle"
+          ],
+          "loesung": [
+            1,
+            3
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was bedeutet „Green IT“?",
+          "optionen": [
+            "IT-Geräte werden grün angestrichen.",
+            "IT wird über ihren ganzen Lebensweg möglichst umwelt- und ressourcenschonend genutzt.",
+            "Nur Software mit grüner Oberfläche wird verwendet.",
+            "IT wird nur in der Landwirtschaft eingesetzt.",
+            "Alle Geräte werden jedes Jahr ersetzt."
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Ein Kunde zahlt eine Rechnung nicht pünktlich. Wie heißt diese Störung des Kaufvertrags?",
+          "optionen": [
+            "Lieferverzug",
+            "Zahlungsverzug",
+            "Annahmeverzug",
+            "Mangelhafte Lieferung",
+            "Rücktritt"
+          ],
+          "loesung": [
+            2
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Was ist die Aufgabe der gesetzlichen Unfallversicherung **nicht**?",
+          "optionen": [
+            "Arbeitsunfälle verhüten",
+            "Heilbehandlung nach einem Arbeitsunfall zahlen",
+            "Renten bei bleibenden Schäden nach einem Arbeitsunfall zahlen",
+            "Krankengeld bei einer Grippe zahlen",
+            "Berufskrankheiten anerkennen"
+          ],
+          "loesung": [
+            4
+          ]
+        },
+        {
+          "form": "eine_aus_fuenf",
+          "punkte": 3,
+          "text": "Welche Aussage über die Krankenversicherung von Lea ist richtig?",
+          "optionen": [
+            "Sie ist als Auszubildende pflichtversichert in der gesetzlichen Krankenversicherung.",
+            "Sie muss sich privat versichern.",
+            "Sie ist automatisch bei ihren Eltern ohne eigene Beiträge versichert.",
+            "Sie braucht keine Krankenversicherung.",
+            "Der Arbeitgeber zahlt ihre Arztbesuche direkt."
+          ],
+          "loesung": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

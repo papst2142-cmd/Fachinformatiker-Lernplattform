@@ -1,0 +1,1093 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b1_25",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Laborpraxis Pipettenhof MVZ GmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Laborpraxis Pipettenhof MVZ GmbH untersucht Blut- und Urinproben für rund 60 Arztpraxen in der Region. Kurierfahrer bringen die Proben mehrmals am Tag; im Mittel gehen 420 Laboraufträge je Tag ein.",
+    "Die Aufträge kommen heute als handschriftliche Begleitscheine. Verwechslungen, Rückfragen und spät gemeldete kritische Werte häufen sich. Die Geschäftsführung will den Weg von der Probe bis zum Befund neu gestalten.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Pipettenhof MVZ GmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Ist-Ablauf des Probeneingangs analysieren",
+    "2. Soll-Ablauf als eEPK modellieren",
+    "3. Kosten der elektronischen Auftragserfassung",
+    "4. Kennzahlen deuten und Beteiligte einbinden"
+   ],
+   "themen": [
+    "Ist-Ablauf Probeneingang",
+    "eEPK Probe bis Befund",
+    "Kosten Order-Entry",
+    "Kennzahlen, Stakeholder"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "sinnbilder",
+     "notation": "epk",
+     "titel": "Sinnbildblatt eEPK (heraustrennbar)"
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Beobachtungen im Probeneingang",
+     "zeilen": [
+      "Jede Probe kommt mit einem handschriftlichen Begleitschein. Eine Mitarbeiterin tippt Patientendaten und angeforderte Untersuchungen ab und klebt ein Etikett auf das Röhrchen.",
+      "Unleserliche Scheine oder fehlende Angaben klärt der Probeneingang per Telefon mit der Praxis; die Probe steht so lange im Kühlschrank.",
+      "Zweimal im letzten Monat wurden Etiketten auf das falsche Röhrchen geklebt.",
+      "Kritische Werte (z. B. sehr hohes Kalium) faxt das Labor an die Praxis; ob das Fax gelesen wurde, weiß niemand.",
+      "Befunde gehen per Post oder Fax hinaus; Praxen rufen an, um zu fragen, ob ein Befund fertig ist."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Werte zum Liniendiagramm: Probeneingang nach Uhrzeit und Anteil am selben Tag befundet",
+     "spalten": [
+      "Kurier um",
+      "Proben",
+      "befundet bis 20 Uhr (%)"
+     ],
+     "zeilen": [
+      [
+       "8 Uhr",
+       "60",
+       "98"
+      ],
+      [
+       "10 Uhr",
+       "140",
+       "95"
+      ],
+      [
+       "12 Uhr",
+       "90",
+       "92"
+      ],
+      [
+       "14 Uhr",
+       "70",
+       "81"
+      ],
+      [
+       "16 Uhr",
+       "40",
+       "63"
+      ],
+      [
+       "18 Uhr",
+       "20",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Ist-Ablauf des Probeneingangs analysieren",
+     "punkte": 25,
+     "einleitung": [
+      "Sie haben den Probeneingang einen Vormittag lang begleitet (Anlage 2)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie mit Anlage 2 vier Schwachstellen des heutigen Ablaufs."
+       ],
+       "punkte": 4,
+       "angaben": 4,
+       "antwort": {
+        "form": "angaben"
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Begleitscheine werden abgetippt",
+        "Rückfragen bei unleserlichen Scheinen, Proben warten",
+        "Verwechslung beim Etikettieren",
+        "kritische Werte per Fax ohne Lesebestätigung",
+        "Befundversand per Post/Fax, Nachfragen der Praxen"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Die Geschäftsführung plant eine elektronische Auftragserfassung (Order-Entry) in den Praxen und Barcodes auf den Röhrchen. Ergänzen Sie für jeden Ist-Schritt die passende Soll-Aktivität.",
+        "Ist 1: Begleitschein abtippen · Ist 2: Rückfrage per Telefon · Ist 3: Etikett von Hand kleben · Ist 4: kritischer Wert per Fax · Ist 5: Befund per Post"
+       ],
+       "punkte": 10,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "1: Praxis erfasst den Auftrag elektronisch, Labor übernimmt ihn per Barcode-Scan",
+        "2: Pflichtfelder im Order-Entry, unvollständige Aufträge nicht absendbar",
+        "3: Praxis klebt den Barcode beim Abnehmen, Scan ordnet Probe und Auftrag eindeutig zu",
+        "4: Anruf mit Dokumentation der Rückmeldung oder Nachricht mit Lesebestätigung",
+        "5: elektronischer Befund an das Praxisprogramm"
+       ],
+       "hinweise": [
+        {
+         "text": "Soll 1",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 2",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 3",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 4",
+         "punkte": 2
+        },
+        {
+         "text": "Soll 5",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Risiken für Patientinnen und Patienten, die aus dem heutigen Ablauf entstehen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Verwechselte Etiketten führen zu falschen Befunden und falscher Behandlung.",
+        "Ungelesene Faxe zu kritischen Werten verzögern eine dringende Behandlung.",
+        "Lange Wartezeit im Kühlschrank kann Werte verfälschen (Probenstabilität)."
+       ],
+       "hinweise": [
+        {
+         "text": "erstes Risiko genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erstes Risiko erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweites Risiko genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweites Risiko erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum der Barcode schon in der Praxis und nicht erst im Labor aufgeklebt werden sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "In der Praxis ist die Patientin oder der Patient anwesend; Probe und Auftrag werden beim Abnehmen eindeutig verbunden. Im Labor ist diese Zuordnung nur noch über den Schein möglich, dort entstehen die Verwechslungen."
+       ],
+       "hinweise": [
+        {
+         "text": "Zuordnung beim Abnehmen",
+         "punkte": 2
+        },
+        {
+         "text": "keine Verwechslung im Labor",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Angaben, die ein elektronischer Laborauftrag mindestens enthalten muss."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Patientenkennung (Name, Geburtsdatum)",
+        "angeforderte Untersuchungen",
+        "einsendende Praxis",
+        "Abnahmezeitpunkt",
+        "Dringlichkeit"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Soll-Ablauf als eEPK modellieren",
+     "punkte": 25,
+     "einleitung": [
+      "Der neue Ablauf: Ist eine Probe eingegangen, scannt der Probeneingang den Barcode und ordnet sie dem elektronischen Laborauftrag zu. Fehlt der Auftrag, fordert der Probeneingang ihn bei der Praxis an.",
+      "Liegt der Auftrag vor, analysiert eine MTL die Probe; dabei entstehen Messwerte. Ein Laborarzt plausibilisiert die Werte mit den Referenzwerten. Liegt ein kritischer Wert vor, ruft er die Praxis sofort an.",
+      "Danach gibt der Laborarzt den Befund frei."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie für den neuen Ablauf eine eEPK mit Organisationseinheiten und Informationsobjekten. Nutzen Sie das Sinnbildblatt (Anlage 1)."
+       ],
+       "punkte": 16,
+       "antwort": {
+        "form": "zeichnen",
+        "diagramm": "epk",
+        "muster": {
+         "art": "epk",
+         "elemente": [
+          {
+           "id": "e1",
+           "typ": "ereignis",
+           "text": "Probe ist eingegangen",
+           "x": 2,
+           "y": 0
+          },
+          {
+           "id": "f1",
+           "typ": "funktion",
+           "text": "Probe scannen und zuordnen",
+           "x": 2,
+           "y": 1
+          },
+          {
+           "id": "o1",
+           "typ": "org",
+           "text": "Probeneingang",
+           "x": 0,
+           "y": 1
+          },
+          {
+           "id": "i1",
+           "typ": "info",
+           "text": "Laborauftrag",
+           "x": 4,
+           "y": 1
+          },
+          {
+           "id": "x1",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 2
+          },
+          {
+           "id": "e2",
+           "typ": "ereignis",
+           "text": "Probe ist zugeordnet",
+           "x": 1,
+           "y": 3
+          },
+          {
+           "id": "e3",
+           "typ": "ereignis",
+           "text": "Auftrag fehlt",
+           "x": 4,
+           "y": 3
+          },
+          {
+           "id": "f2",
+           "typ": "funktion",
+           "text": "Auftrag bei der Praxis anfordern",
+           "x": 4,
+           "y": 4
+          },
+          {
+           "id": "o2",
+           "typ": "org",
+           "text": "Probeneingang",
+           "x": 5,
+           "y": 4
+          },
+          {
+           "id": "e4",
+           "typ": "ereignis",
+           "text": "Auftrag liegt vor",
+           "x": 4,
+           "y": 5
+          },
+          {
+           "id": "x2",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 6
+          },
+          {
+           "id": "f3",
+           "typ": "funktion",
+           "text": "Probe analysieren",
+           "x": 2,
+           "y": 7
+          },
+          {
+           "id": "o3",
+           "typ": "org",
+           "text": "MTL",
+           "x": 0,
+           "y": 7
+          },
+          {
+           "id": "i3",
+           "typ": "info",
+           "text": "Messwerte",
+           "x": 4,
+           "y": 7
+          },
+          {
+           "id": "e5",
+           "typ": "ereignis",
+           "text": "Messwerte liegen vor",
+           "x": 2,
+           "y": 8
+          },
+          {
+           "id": "f4",
+           "typ": "funktion",
+           "text": "Werte plausibilisieren",
+           "x": 2,
+           "y": 9
+          },
+          {
+           "id": "o4",
+           "typ": "org",
+           "text": "Laborarzt",
+           "x": 0,
+           "y": 9
+          },
+          {
+           "id": "i4",
+           "typ": "info",
+           "text": "Referenzwerte",
+           "x": 4,
+           "y": 9
+          },
+          {
+           "id": "x3",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 10
+          },
+          {
+           "id": "e6",
+           "typ": "ereignis",
+           "text": "Werte sind unkritisch",
+           "x": 1,
+           "y": 11
+          },
+          {
+           "id": "e7",
+           "typ": "ereignis",
+           "text": "Kritischer Wert liegt vor",
+           "x": 4,
+           "y": 11
+          },
+          {
+           "id": "f5",
+           "typ": "funktion",
+           "text": "Praxis sofort anrufen",
+           "x": 4,
+           "y": 12
+          },
+          {
+           "id": "o5",
+           "typ": "org",
+           "text": "Laborarzt",
+           "x": 5,
+           "y": 12
+          },
+          {
+           "id": "e8",
+           "typ": "ereignis",
+           "text": "Praxis ist informiert",
+           "x": 4,
+           "y": 13
+          },
+          {
+           "id": "x4",
+           "typ": "xor",
+           "text": "XOR",
+           "x": 2,
+           "y": 14
+          },
+          {
+           "id": "f6",
+           "typ": "funktion",
+           "text": "Befund freigeben",
+           "x": 2,
+           "y": 15
+          },
+          {
+           "id": "o6",
+           "typ": "org",
+           "text": "Laborarzt",
+           "x": 0,
+           "y": 15
+          },
+          {
+           "id": "i6",
+           "typ": "info",
+           "text": "Befund",
+           "x": 4,
+           "y": 15
+          },
+          {
+           "id": "e9",
+           "typ": "ereignis",
+           "text": "Befund ist freigegeben",
+           "x": 2,
+           "y": 16
+          }
+         ],
+         "verbindungen": [
+          {
+           "von": "e1",
+           "nach": "f1",
+           "typ": "fluss"
+          },
+          {
+           "von": "o1",
+           "nach": "f1",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i1",
+           "nach": "f1",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f1",
+           "nach": "x1",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x1",
+           "nach": "e3",
+           "typ": "fluss"
+          },
+          {
+           "von": "e3",
+           "nach": "f2",
+           "typ": "fluss"
+          },
+          {
+           "von": "o2",
+           "nach": "f2",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f2",
+           "nach": "e4",
+           "typ": "fluss"
+          },
+          {
+           "von": "e2",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "e4",
+           "nach": "x2",
+           "typ": "fluss"
+          },
+          {
+           "von": "x2",
+           "nach": "f3",
+           "typ": "fluss"
+          },
+          {
+           "von": "o3",
+           "nach": "f3",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f3",
+           "nach": "i3",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f3",
+           "nach": "e5",
+           "typ": "fluss"
+          },
+          {
+           "von": "e5",
+           "nach": "f4",
+           "typ": "fluss"
+          },
+          {
+           "von": "o4",
+           "nach": "f4",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "i4",
+           "nach": "f4",
+           "typ": "zuordnung",
+           "richtung": "ein"
+          },
+          {
+           "von": "f4",
+           "nach": "x3",
+           "typ": "fluss"
+          },
+          {
+           "von": "x3",
+           "nach": "e6",
+           "typ": "fluss"
+          },
+          {
+           "von": "x3",
+           "nach": "e7",
+           "typ": "fluss"
+          },
+          {
+           "von": "e7",
+           "nach": "f5",
+           "typ": "fluss"
+          },
+          {
+           "von": "o5",
+           "nach": "f5",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f5",
+           "nach": "e8",
+           "typ": "fluss"
+          },
+          {
+           "von": "e6",
+           "nach": "x4",
+           "typ": "fluss"
+          },
+          {
+           "von": "e8",
+           "nach": "x4",
+           "typ": "fluss"
+          },
+          {
+           "von": "x4",
+           "nach": "f6",
+           "typ": "fluss"
+          },
+          {
+           "von": "o6",
+           "nach": "f6",
+           "typ": "zuordnung"
+          },
+          {
+           "von": "f6",
+           "nach": "i6",
+           "typ": "zuordnung",
+           "richtung": "aus"
+          },
+          {
+           "von": "f6",
+           "nach": "e9",
+           "typ": "fluss"
+          }
+         ]
+        }
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Probe ist eingegangen → Probe scannen und zuordnen (Probeneingang; Laborauftrag ein) → XOR → Probe ist zugeordnet / Auftrag fehlt → Auftrag bei der Praxis anfordern (Probeneingang) → Auftrag liegt vor → XOR",
+        "→ Probe analysieren (MTL; Messwerte aus) → Messwerte liegen vor → Werte plausibilisieren (Laborarzt; Referenzwerte ein) → XOR",
+        "→ Werte sind unkritisch / Kritischer Wert liegt vor → Praxis sofort anrufen (Laborarzt) → Praxis ist informiert → XOR → Befund freigeben (Laborarzt; Befund aus) → Befund ist freigegeben"
+       ],
+       "hinweise": [
+        {
+         "text": "erste XOR-Verzweigung mit Zusammenführung",
+         "punkte": 3
+        },
+        {
+         "text": "zweite XOR-Verzweigung mit Zusammenführung",
+         "punkte": 3
+        },
+        {
+         "text": "Wechsel Ereignis/Funktion, Start und Ende",
+         "punkte": 3
+        },
+        {
+         "text": "Organisationseinheiten",
+         "punkte": 3
+        },
+        {
+         "text": "Informationsobjekte mit Richtung",
+         "punkte": 3
+        },
+        {
+         "text": "Funktionen sinnvoll benannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie, warum vor „Probe analysieren“ eine XOR-Zusammenführung steht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Zur Analyse führen zwei Wege: direkt nach der Zuordnung oder nach dem Nachfordern des Auftrags. Es tritt genau einer davon ein; die XOR-Zusammenführung führt die beiden Wege wieder zusammen."
+       ],
+       "hinweise": [
+        {
+         "text": "zwei mögliche Wege",
+         "punkte": 2
+        },
+        {
+         "text": "genau einer tritt ein",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie Organisationseinheit und Informationsobjekt in der eEPK."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Organisationseinheit: wer die Funktion ausführt (Stelle, Abteilung); Sinnbild Oval mit Strich, Linie ohne Pfeil.",
+        "Informationsobjekt: welche Daten die Funktion liest oder schreibt; Sinnbild Rechteck, Pfeil zeigt die Richtung (Eingabe/Ausgabe)."
+       ],
+       "hinweise": [
+        {
+         "text": "Organisationseinheit: wer",
+         "punkte": 2
+        },
+        {
+         "text": "Informationsobjekt: welche Daten, mit Richtung",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie zwei Werte, die im Labor als kritisch gelten können."
+       ],
+       "punkte": 2,
+       "angaben": 2,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "sehr hohes oder niedriges Kalium",
+        "sehr niedriger Blutzucker",
+        "sehr niedriges Hämoglobin",
+        "stark erhöhtes Troponin",
+        "sehr niedrige Thrombozyten"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kosten der elektronischen Auftragserfassung",
+     "punkte": 25,
+     "einleitung": [
+      "Eine MTL im Probeneingang hat ein Bruttojahresgehalt von 46 800 €; die Lohnnebenkosten betragen 22 % davon. Sie arbeitet 1 560 produktive Stunden im Jahr. Heute braucht der Probeneingang 2,5 Minuten je Auftrag, mit Order-Entry 0,5 Minuten. Es gibt 420 Aufträge je Tag an 250 Arbeitstagen. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Stundensatz einer MTL im Probeneingang."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€/h",
+        "ergebnis": 36.6,
+        "toleranz": 0.01,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "46 800 € · 1,22 = 57 096 €",
+        "57 096 € / 1 560 h = 36,60 €/h"
+       ],
+       "hinweise": [
+        {
+         "text": "Lohnnebenkosten zugeschlagen",
+         "punkte": 2
+        },
+        {
+         "text": "durch produktive Stunden geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Ersparnis an Personalkosten je Arbeitstag."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 512.4,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 490.0
+       },
+       "ersatzwert": {
+        "bezug": "3a",
+        "text": "Rechnen Sie mit 35,00 €/h, falls Sie a) nicht lösen konnten."
+       },
+       "loesung": [
+        "420 · 2 min = 840 min = 14 h",
+        "14 h · 36,60 €/h = 512,40 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Zeitersparnis je Auftrag",
+         "punkte": 1
+        },
+        {
+         "text": "in Stunden je Tag",
+         "punkte": 1
+        },
+        {
+         "text": "in Euro",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Ersparnis je Jahr."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 128100.0,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 125000.0
+       },
+       "ersatzwert": {
+        "bezug": "3b",
+        "text": "Rechnen Sie mit 500,00 € je Tag, falls Sie b) nicht lösen konnten."
+       },
+       "loesung": [
+        "512,40 € · 250 = 128 100,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "mit Arbeitstagen multipliziert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ermitteln",
+       "text": [
+        "Das Order-Entry kostet einmalig 85 000 € und je Praxis 150 € für die Anbindung (60 Praxen); laufend kommen 1 500 € je Monat dazu. Ermitteln Sie, nach wie vielen vollen Monaten sich die Anschaffung bezahlt gemacht hat."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Monate",
+        "ergebnis": 11,
+        "toleranz": 0,
+        "punkte_ergebnis": 2,
+        "ersatz_ergebnis": 12
+       },
+       "ersatzwert": {
+        "bezug": "3c",
+        "text": "Rechnen Sie mit 120 000 € Ersparnis je Jahr, falls Sie c) nicht lösen konnten."
+       },
+       "loesung": [
+        "einmalig 85 000 + 60 · 150 = 94 000 €",
+        "netto 128 100 − 12 · 1 500 = 110 100 € je Jahr = 9 175 € je Monat",
+        "94 000 / 9 175 = 10,25 → nach 11 vollen Monaten"
+       ],
+       "hinweise": [
+        {
+         "text": "einmalige Kosten gesamt",
+         "punkte": 1
+        },
+        {
+         "text": "laufende Kosten abgezogen",
+         "punkte": 1
+        },
+        {
+         "text": "aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Vorteile des Order-Entry, die sich nicht in Geld ausdrücken lassen."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Patientensicherheit: weniger Verwechslungen durch eindeutige Zuordnung.",
+        "Schnellere Befunde, weil Rückfragen und Abtippen entfallen.",
+        "Bessere Datenqualität: Pflichtfelder, keine unleserlichen Angaben."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Vorteil erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Vorteil erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kennzahlen deuten und Beteiligte einbinden",
+     "punkte": 25,
+     "einleitung": [
+      "Die Laborleitung zeigt ein Liniendiagramm: Anteil der Proben, die bis 20 Uhr am selben Tag befundet sind, nach Uhrzeit der Kurierfahrt (Werte in Anlage 3)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 den Verlauf der Linie."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Je später die Proben ankommen, desto kleiner ist der Anteil am selben Tag befundeter Proben: von 98 % (8 Uhr) auf 35 % (18 Uhr); ab 14 Uhr fällt er deutlich."
+       ],
+       "hinweise": [
+        {
+         "text": "fallender Verlauf",
+         "punkte": 1
+        },
+        {
+         "text": "Werte genannt",
+         "punkte": 1
+        },
+        {
+         "text": "deutlicher Abfall ab 14 Uhr",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, wie viele der um 14 Uhr eingegangenen Proben nicht am selben Tag befundet wurden."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Proben",
+        "ergebnis": 13,
+        "toleranz": 0.5,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "nicht befundet 100 % − 81 % = 19 %",
+        "70 · 0,19 = 13,3 → rund 13 Proben"
+       ],
+       "hinweise": [
+        {
+         "text": "Anteil nicht befundet",
+         "punkte": 1
+        },
+        {
+         "text": "auf die Proben bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, warum der Wert von 35 % um 18 Uhr vorsichtig gedeutet werden muss."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Um 18 Uhr kommen nur 20 Proben; schon wenige Proben ändern den Anteil stark (eine Probe = 5 Prozentpunkte). Der Prozentwert allein verschweigt die kleine Menge."
+       ],
+       "hinweise": [
+        {
+         "text": "kleine Grundmenge",
+         "punkte": 2
+        },
+        {
+         "text": "eine Probe = 5 Prozentpunkte",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie für die Einführung des Order-Entry eine Stakeholder-Tabelle mit je einer Befürchtung und einer passenden Maßnahme.",
+        "Gruppen: Arztpraxen (Einsender) · MTL im Probeneingang · Kurierfahrer"
+       ],
+       "punkte": 12,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Arztpraxen: Befürchtung Mehrarbeit für das Praxispersonal, neue Software; Maßnahme Anbindung an das Praxisprogramm, Schulung vor Ort, Labor trägt die Kosten",
+        "MTL: Befürchtung Wegfall von Stellen; Maßnahme neue Aufgaben (Qualitätskontrolle, Klärung), frühe Beteiligung",
+        "Kurierfahrer: Befürchtung zusätzliche Scans und Zeitdruck; Maßnahme Scan nur bei Übergabe, Touren anpassen"
+       ],
+       "hinweise": [
+        {
+         "text": "Befürchtung Praxen",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Praxen",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung MTL",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme MTL",
+         "punkte": 2
+        },
+        {
+         "text": "Befürchtung Kurier",
+         "punkte": 2
+        },
+        {
+         "text": "Maßnahme Kurier",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Maßnahmen, damit mehr Proben am selben Tag befundet werden."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Kurierfahrten früher legen",
+        "Spätschicht im Labor verlängern",
+        "eilige Proben zuerst analysieren",
+        "Order-Entry beschleunigt den Eingang",
+        "zusätzliches Analysegerät für Spitzen"
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

@@ -1038,10 +1038,11 @@ public partial class MainView : UserControl
     private PruefungsteilWege PruefungsteilWege() => new(
         (seite, fragen) => _ = TeilFragenAsync(seite, fragen),
         (seite, quelle, eintraege) => _ = TeilSzenarienAsync(seite, quelle, eintraege),
-        (seite, art) => _ = TeilPruefenAsync(seite, Core.Texte.Pruefungsteile.ProbeklausurZeile, k => k.ArtStartenAsync(art)),
-        (seite, satz) => _ = TeilPruefenAsync(seite, Core.Texte.Pruefungsteile.EchtesFormatZeile, k =>
+        (seite, satz) => _ = TeilPruefenAsync(seite, Core.Texte.Pruefungsteile.PruefungZeile, k =>
             k.Echt.SatzStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht), Core.Texte.Pruefungsteile.Rolle(seite), satz)),
-        (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter));
+        (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter),
+        () => _ = TeilPruefenAsync(Core.Texte.Pruefungsteile.B1, Core.Texte.EchtTexte.AmStueckKnopf, k =>
+            k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))));
 
     private async Task TeilFragenAsync(string seite, IReadOnlyList<string> fragen)
     {

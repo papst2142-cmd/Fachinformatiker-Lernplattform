@@ -491,8 +491,7 @@ public class EchtFormatTests
         public EchtAblauf Neu() => new(() => Bestand, new EchtAblage(() => Werte.DeepClone().AsObject(), Aendern), () => Schreiber,
             () => Jetzt, KlausurTests.Berlin);
 
-        public KlausurAblauf Klausur() => new(KlausurTests.Klausurinhalte, new LaufendePruefung(() => Werte.DeepClone().AsObject(), Aendern),
-            () => Schreiber, () => Jetzt, KlausurTests.Berlin, () => new Lernplattform.Core.Zufall.PythonZufall(7));
+        public LaufendePruefung AlteAblage() => new(() => Werte.DeepClone().AsObject(), Aendern);
 
         public long Zeilen() => (long)Lernstand.Abfragen("SELECT COUNT(*) FROM pruefungen")[0][0]!;
 
@@ -603,20 +602,17 @@ public class EchtFormatTests
     }
 
     [Fact]
-    public void Ablauf_HeutigeKlausurUndEchtesFormatStoerenSichNicht()
+    public void Ablauf_AlterLaufUndEchtesFormatStoerenSichNicht()
     {
         using var g = new Geraet();
-        g.Klausur().Starten(Klausur.Konzeption);
-        var heute = g.Werte[LaufendePruefung.Schluessel]!.ToJsonString();
-        // die heutige Klausur sieht die Pruefung im echten Format nie als ihre an und umgekehrt
+        Assert.True(g.AlteAblage().Speichern(KlausurTests.AlterLauf(KlausurTests.Klausurinhalte, Klausur.Konzeption)));
+        var alt = g.Werte[LaufendePruefung.Schluessel]!.ToJsonString();
+        // ein offener Lauf der alten Form (bis zum Abbruch beim Start, Pruefung 2026) ist nie eine Pruefung im echten Format und umgekehrt
         Assert.False(g.Neu().Laeuft);
         Assert.Equal(EchtAnsicht.Auswahl, g.Neu().Zeigen().Ansicht);
         g.Werte[EchtAblage.Schluessel] = EchtAblauf.Neu(Probesatz, Art, g.Jetzt, KlausurTests.Berlin);
-        Assert.Equal(KlausurAnsicht.Lauf, g.Klausur().Zeigen().Ansicht);
-        var klausur = g.Klausur();
-        klausur.Zeigen();
-        Assert.Equal(Klausur.Konzeption, klausur.Art);
-        Assert.Equal(heute, g.Werte[LaufendePruefung.Schluessel]!.ToJsonString());
+        Assert.Equal(Klausur.Konzeption, Json.Text(g.AlteAblage().Laden(KlausurTests.Klausurinhalte)!["art"]));
+        Assert.Equal(alt, g.Werte[LaufendePruefung.Schluessel]!.ToJsonString());
         // eine fremde Art im eigenen Schluessel gilt nicht als Pruefung im echten Format
         g.Werte[EchtAblage.Schluessel]!["art"] = Klausur.Ap1;
         Assert.False(g.Neu().Laeuft);
@@ -637,21 +633,21 @@ public class EchtFormatTests
         Assert.Equal(0, g.Zeilen());
     }
 
-    // -- W1-7: Gesamtergebnis unveraendert, eigene Liste (Antwort 2a) ----------------------------
+    // -- Pruefung 2026 (Weisung L-18 Frage 2 = a, ersetzt W1-7 Antwort 2a): Gesamtergebnis nur aus dem Format 2026 -------------
 
     [Fact]
-    public void W1_7_GesamtergebnisUnveraendert_EigeneListe()
+    public void Gesamt_NurFormat2026_AlteFormZaehltNicht_WisoOffenBisWiso2026()
     {
         using var g = new Geraet();
         foreach (var (art, punkte) in new[] { ("ap1", 60.0), ("konzeption", 70.0), ("netzwerke", 55.0), ("wiso", 80.0) })
         {
             Assert.True(g.Schreiber.PruefungAbschliessen(LernstandSchreiber.NeueKennung(), art, punkte, Trainer.Note(punkte), 60, "{}", []));
         }
-        var vorher = Gesamtstand.Verlauf(g.Lernstand);
         var si = Fachrichtung.Alle[0];
-        var kachelVorher = Gesamtstand.Kachel(si, vorher, 75);
-        var letzteVorher = Gesamtstand.Letzte(vorher);
-        // danach drei Pruefungen im echten Format, die neueste mit 100 Punkten
+        var nurAlt = Gesamtstand.Verlauf(g.Lernstand);
+        // nur alte Form: nichts zaehlt (Gegenprobe: ungefiltert zaehlten die vier)
+        Assert.Empty(EchtArten.Gesamt(nurAlt));
+        Assert.NotEqual(Gesamtstand.Kachel(si, nurAlt, 75).Zeilen, Gesamtstand.Kachel(si, EchtArten.Gesamt(nurAlt), 75).Zeilen);
         g.Jetzt = g.Jetzt.AddHours(1);
         foreach (var (art, punkte) in new[] { ("echt_ap1", 10.0), ("echt_konzeption", 20.0), ("echt_ap1", 100.0) })
         {
@@ -661,39 +657,42 @@ public class EchtFormatTests
         }
         var nachher = Gesamtstand.Verlauf(g.Lernstand);
         Assert.Equal(7, nachher.Count);
-        var kachelNachher = Gesamtstand.Kachel(si, EchtArten.Ohne(nachher), 75);
-        Assert.Equal(kachelVorher.Zeilen, kachelNachher.Zeilen);
-        Assert.Equal(kachelVorher.GesamtZeile, kachelNachher.GesamtZeile);
-        Assert.Equal(kachelVorher.Ergebnis.Gesamt, kachelNachher.Ergebnis.Gesamt);
-        // auch ohne Filter aendert eine Art "echt_*" die Kachel nie (keine Rolle hat diese Art)
-        Assert.Equal(kachelVorher.Zeilen, Gesamtstand.Kachel(si, nachher, 75).Zeilen);
-        Assert.Equal(letzteVorher, Gesamtstand.Letzte(EchtArten.Ohne(nachher)));
-        // Gegenprobe: ungefiltert stuenden sie in "Letzte Prüfungen"
-        Assert.NotEqual(letzteVorher, Gesamtstand.Letzte(nachher));
-        // eigene Liste: nur die drei, neueste zuerst
-        var eigene = EchtArten.Nur(nachher);
-        Assert.Equal(["echt_ap1", "echt_konzeption", "echt_ap1"], eigene.Select(e => e.Art));
-        Assert.Equal(100, eigene[0].Punkte);
-        // Oberflaeche: die heutigen Karten bekommen den Verlauf nur gefiltert
+        var gesamt = EchtArten.Gesamt(nachher);
+        Assert.Equal(["ap1", "konzeption", "ap1"], gesamt.Select(e => e.Art));
+        var kachel = Gesamtstand.Kachel(si, gesamt, 75);
+        var zeilen = string.Join("\n", kachel.Zeilen);
+        Assert.Contains("AP1 (Teil 1) (20 %): 100 Punkte", zeilen, StringComparison.Ordinal);     // juengstes AP1 im Format 2026
+        Assert.Contains("Konzeption (10 %): 20 Punkte", zeilen, StringComparison.Ordinal);
+        Assert.Contains("WiSo (10 %): noch offen", zeilen, StringComparison.Ordinal);    // alte WiSo zaehlt nicht
+        // WiSo 2026 zaehlt als WiSo
+        g.Jetzt = g.Jetzt.AddMinutes(5);
+        Assert.True(g.Schreiber.PruefungAbschliessen(LernstandSchreiber.NeueKennung(), EchtArten.WisoArt, 77, Trainer.Note(77), 60, "{}", []));
+        Assert.Contains("WiSo (10 %): 77 Punkte", string.Join("\n", Gesamtstand.Kachel(si, EchtArten.Gesamt(Gesamtstand.Verlauf(g.Lernstand)), 75).Zeilen),
+            StringComparison.Ordinal);
+        // alte Form erkannt, abgebrochen nur mit Feld „abgebrochen“
+        Assert.All(nurAlt, e => Assert.True(EchtArten.AlteForm(e)));
+        Assert.DoesNotContain(gesamt, e => e.Art!.StartsWith(EchtArten.Praefix, StringComparison.Ordinal));
+        Assert.False(EchtArten.Abgebrochen(nurAlt[0]));
+        Assert.True(EchtArten.Abgebrochen(nurAlt[0] with { Daten = new JsonObject { ["abgebrochen"] = true } }));
+        // Oberflaeche: Gesamtergebnis nur ueber EchtArten.Gesamt
         var teil = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views", "KlausurTeil.cs"));
-        Assert.DoesNotContain("Gesamtstand.Letzte(verlauf)", teil, StringComparison.Ordinal);
         Assert.DoesNotContain("Gesamtstand.Kachel(fachrichtung, verlauf", teil, StringComparison.Ordinal);
-        Assert.Contains("EchtArten.Ohne(", teil, StringComparison.Ordinal);
+        Assert.Contains("Gesamtstand.Kachel(fachrichtung, EchtArten.Gesamt(verlauf)", teil, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Namen_FortschrittZeigtDieArtenImEchtenFormat()
     {
-        Assert.Equal(("AP1 · Einrichten eines IT-gestützten Arbeitsplatzes (echtes Format)", "AP1 (Teil 1) echt"), Auswertung.PruefungName("echt_ap1"));
-        Assert.Equal(("AP2 · Analyse und Entwicklung von Netzwerken (echtes Format)", "Netzwerke echt"), Auswertung.PruefungName("echt_netzwerke"));
-        Assert.Equal("Algorithmen echt", Auswertung.PruefungName("echt_algorithmen")!.Value.Kurz);
-        // die heutigen Arten bleiben wie Python, Unbekanntes bleibt null
-        Assert.Equal(Auswertung.PruefungName("ap1"), Auswertung.PruefungName("ap1"));
+        // Pruefung 2026 (Entwurf L-07): das Format 2026 ohne Zusatz, die alte Form mit Zusatz (Auswertung)
+        Assert.Equal(("AP1 · Einrichten eines IT-gestützten Arbeitsplatzes", "AP1 (Teil 1)"), Auswertung.PruefungName("echt_ap1"));
+        Assert.Equal(("AP2 · Analyse und Entwicklung von Netzwerken", "Netzwerke"), Auswertung.PruefungName("echt_netzwerke"));
+        Assert.Equal(("AP2 · Wirtschafts- und Sozialkunde", "WiSo"), Auswertung.PruefungName("echt_wiso"));
+        Assert.DoesNotContain("echt", Auswertung.PruefungName("echt_algorithmen")!.Value.Kurz, StringComparison.Ordinal);
         Assert.DoesNotContain("echt", Auswertung.PruefungName("ap1")!.Value.Name, StringComparison.Ordinal);
         Assert.Null(Auswertung.PruefungName("echt_projekt"));
-        Assert.Null(Auswertung.PruefungName("echt_wiso"));
         Assert.Null(Auswertung.PruefungName("echt_"));
         Assert.Null(EchtArten.Bereich("ap1"));
+        Assert.Null(EchtArten.Bereich("echt_wiso"));     // WiSo ist kein Bereich mit Selbstbewertung
     }
 
     [Fact]

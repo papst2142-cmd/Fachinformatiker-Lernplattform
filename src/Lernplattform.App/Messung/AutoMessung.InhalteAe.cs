@@ -66,7 +66,7 @@ public static partial class AutoMessung
         // (eingesetzt wie dort ueber die Ablage mit der Kennung dieses Programms, also ganz geprueft und gemerkt)
         if (EinsetzenAus(new Core.Pakete.PaketAblage(ordner, Zustand.Eingebaut, PaketDienst.PruefKennung), Core.Pakete.FachrichtungsPaket.Kennung("ae")) is { } grund)
         {
-            return Fund("Fachrichtungs-Paket AE nicht eingesetzt: " + grund);
+            return Fund("Fachrichtungs-Paket FIAE nicht eingesetzt: " + grund);
         }
         if (Environment.ProcessPath is not { } programm)
         {

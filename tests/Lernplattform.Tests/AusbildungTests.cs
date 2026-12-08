@@ -89,10 +89,10 @@ public class AusbildungTests
         Assert.Null(Ausbildung.Gespeichert(g.Schreiber));
         Assert.Equal("si", Ausbildung.Aktuell(g.Schreiber));
         Assert.Empty(g.Zeilen());
-        // auch Pruefen, Start und Abschluss einer Klausur schreiben keine Zeile
-        var ablage = new LaufendePruefung(() => [], _ => true);
-        var ablauf = new KlausurAblauf(KlausurTests.Klausurinhalte, ablage, () => g.Schreiber, () => g.Jetzt, KlausurTests.Berlin);
-        ablauf.Starten(Klausur.Wiso);
+        // auch der Abbruch eines offenen alten Laufs (Pruefung 2026) schreibt keine Zeile
+        var werte = new JsonObject { [LaufendePruefung.Schluessel] = KlausurTests.AlterLauf(KlausurTests.Klausurinhalte, Klausur.Konzeption) };
+        Assert.NotNull(AlteKlausur.Beenden(KlausurTests.Klausurinhalte, g.Schreiber, () => werte.DeepClone().AsObject(),
+            aendern => { aendern(werte); return true; }, g.Jetzt, KlausurTests.Berlin));
         Assert.Empty(g.Zeilen());
     }
 
@@ -139,12 +139,10 @@ public class AusbildungTests
         Assert.True(Ausbildung.Gewaehlt(g.Schreiber));          // W4 fragt nicht
         Assert.False(Ausbildung.Waehlen(g.Schreiber, "xx"));     // unbekannt waehlen geht nicht
         Assert.Equal("neu-in-version-9", Assert.Single(g.Zeilen())[0]);
-        // eine Klausur lesen, starten und abschliessen laesst ihn stehen
-        var werte = new JsonObject();
-        var ablage = new LaufendePruefung(() => werte.DeepClone().AsObject(), aendern => { aendern(werte); return true; });
-        var ablauf = new KlausurAblauf(KlausurTests.Klausurinhalte, ablage, () => g.Schreiber, () => g.Jetzt, KlausurTests.Berlin);
-        ablauf.Starten(Klausur.Wiso);
-        Assert.Equal(KlausurAnsicht.Ergebnis, ablauf.Abgeben(auto: false).Ansicht);
+        // einen offenen alten Lauf beenden und buchen (Pruefung 2026) laesst ihn stehen
+        var werte = new JsonObject { [LaufendePruefung.Schluessel] = KlausurTests.AlterLauf(KlausurTests.Klausurinhalte, Klausur.Ap1) };
+        Assert.NotNull(AlteKlausur.Beenden(KlausurTests.Klausurinhalte, g.Schreiber, () => werte.DeepClone().AsObject(),
+            aendern => { aendern(werte); return true; }, g.Jetzt, KlausurTests.Berlin));
         Assert.Equal("neu-in-version-9", Assert.Single(g.Zeilen())[0]);
         // nur eigenes Waehlen ueberschreibt
         g.Jetzt = g.Jetzt.AddSeconds(1);

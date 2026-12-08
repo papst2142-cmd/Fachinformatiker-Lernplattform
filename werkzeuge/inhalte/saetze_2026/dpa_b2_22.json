@@ -1,0 +1,1275 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "dpa_b2_22",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "aufbau": "2026",
+   "firma": "Musikschule Notenbogen gGmbH",
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Musikschule Notenbogen gGmbH unterrichtet rund 900 Schülerinnen und Schüler in 14 Instrumenten. Seit Kurzem gibt es ein Anmeldeportal; die Daten landen in einer Datenbank mit Lehrkräften, Kursen und Belegungen.",
+    "Beim Umzug der alten Daten in die Datenbank sind Fehler aufgefallen. Die Leitung will die Datenqualität sichern und Auswertungen für die Planung des nächsten Schuljahres.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Daten- und Prozessanalyse in der Verwaltung der Notenbogen gGmbH.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Anmeldedaten prüfen",
+    "2. Kursdaten mit SQL auswerten",
+    "3. Belegung darstellen und bewerten",
+    "4. Schnittstelle zum Buchungsdienst"
+   ],
+   "themen": [
+    "Anmeldedaten prüfen",
+    "SQL Kursdaten",
+    "Belegung, Auslastung",
+    "Schnittstelle Buchungen"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "daten",
+     "titel": "Auszug aus dem alten Anmeldeexport (JSON)",
+     "format": "json",
+     "zeilen": [
+      "[",
+      " {\"nr\": 4711, \"name\": \"Jonas Weber\", \"geburtsdatum\": \"2015-02-31\", \"instrument\": \"Gitarre\", \"telefon\": \"0341 55501\"},",
+      " {\"nr\": 4712, \"name\": \"Sara Mohn\", \"geburtsdatum\": \"2013-08-19\", \"instrument\": \"Klavir\", \"telefon\": \"0341 55502\"},",
+      " {\"nr\": 4713, \"name\": \"Emil Rau\", \"geburtsdatum\": \"2016-05-04\", \"instrument\": \"Geige\", \"telefon\": \"\"},",
+      " {\"nr\": 4714, \"name\": \"Sara Mohn\", \"geburtsdatum\": \"2013-08-19\", \"instrument\": \"Klavier\", \"telefon\": \"0341 55502\"}",
+      "]"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank der Musikschule",
+     "heute": "2026-03-02",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "Lehrkraft",
+       "spalten": [
+        {
+         "name": "LehrerNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Instrument",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Frau Adler",
+         "Klavier"
+        ],
+        [
+         2,
+         "Herr Brandt",
+         "Gitarre"
+        ],
+        [
+         3,
+         "Frau Celik",
+         "Geige"
+        ],
+        [
+         4,
+         "Herr Dorn",
+         "Gitarre"
+        ]
+       ]
+      },
+      {
+       "name": "Kurs",
+       "spalten": [
+        {
+         "name": "KursNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "LehrerNr",
+         "typ": "INTEGER",
+         "fk": "Lehrkraft.LehrerNr"
+        },
+        {
+         "name": "Wochentag",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Plaetze",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "Montag",
+         3
+        ],
+        [
+         2,
+         2,
+         "Dienstag",
+         4
+        ],
+        [
+         3,
+         4,
+         "Mittwoch",
+         2
+        ],
+        [
+         4,
+         3,
+         "Donnerstag",
+         3
+        ],
+        [
+         5,
+         3,
+         "Freitag",
+         2
+        ],
+        [
+         6,
+         1,
+         "Freitag",
+         2
+        ]
+       ]
+      },
+      {
+       "name": "Schueler",
+       "spalten": [
+        {
+         "name": "SchuelerNr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "Name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "Geburtsdatum",
+         "typ": "DATE"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         "Lina Ost",
+         "2014-06-02"
+        ],
+        [
+         102,
+         "Ben Wolf",
+         "2016-01-20"
+        ],
+        [
+         103,
+         "Mia Kern",
+         "2012-11-11"
+        ],
+        [
+         104,
+         "Paul Sand",
+         "2015-03-08"
+        ],
+        [
+         105,
+         "Ella Rhein",
+         "2013-07-30"
+        ],
+        [
+         106,
+         "Noah Brück",
+         "2017-09-14"
+        ],
+        [
+         107,
+         "Lea Hof",
+         "2011-04-25"
+        ],
+        [
+         108,
+         "Tim Lenz",
+         "2014-12-01"
+        ]
+       ]
+      },
+      {
+       "name": "Belegung",
+       "spalten": [
+        {
+         "name": "SchuelerNr",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "Schueler.SchuelerNr"
+        },
+        {
+         "name": "KursNr",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "Kurs.KursNr"
+        },
+        {
+         "name": "Beginn",
+         "typ": "DATE"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         1,
+         "2025-09-01"
+        ],
+        [
+         102,
+         2,
+         "2025-09-01"
+        ],
+        [
+         103,
+         2,
+         "2024-09-02"
+        ],
+        [
+         104,
+         3,
+         "2026-01-12"
+        ],
+        [
+         105,
+         3,
+         "2025-02-03"
+        ],
+        [
+         106,
+         3,
+         "2026-02-02"
+        ],
+        [
+         107,
+         4,
+         "2023-09-04"
+        ],
+        [
+         108,
+         5,
+         "2026-02-16"
+        ],
+        [
+         101,
+         5,
+         "2025-10-06"
+        ],
+        [
+         104,
+         2,
+         "2025-11-03"
+        ],
+        [
+         105,
+         6,
+         "2026-01-19"
+        ],
+        [
+         103,
+         4,
+         "2025-09-01"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "diagramm",
+     "titel": "ER-Modell der Musikschule",
+     "diagramm": {
+      "art": "er",
+      "elemente": [
+       {
+        "id": "sc",
+        "typ": "entitaet",
+        "text": "Schüler",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "bl",
+        "typ": "beziehung",
+        "text": "belegt",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "ku",
+        "typ": "entitaet",
+        "text": "Kurs",
+        "x": 4,
+        "y": 1
+       },
+       {
+        "id": "gi",
+        "typ": "beziehung",
+        "text": "gibt",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "id": "lk",
+        "typ": "entitaet",
+        "text": "Lehrkraft",
+        "x": 7,
+        "y": 1
+       },
+       {
+        "id": "a1",
+        "typ": "attribut",
+        "text": "SchuelerNr",
+        "x": 0,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a2",
+        "typ": "attribut",
+        "text": "Geburtsdatum",
+        "x": 0,
+        "y": 2
+       },
+       {
+        "id": "a3",
+        "typ": "attribut",
+        "text": "Beginn",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "a4",
+        "typ": "attribut",
+        "text": "KursNr",
+        "x": 4,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a5",
+        "typ": "attribut",
+        "text": "Plaetze",
+        "x": 4,
+        "y": 2
+       },
+       {
+        "id": "a6",
+        "typ": "attribut",
+        "text": "LehrerNr",
+        "x": 7,
+        "y": 0,
+        "schluessel": true
+       },
+       {
+        "id": "a7",
+        "typ": "attribut",
+        "text": "Instrument",
+        "x": 7,
+        "y": 2
+       }
+      ],
+      "verbindungen": [
+       {
+        "von": "sc",
+        "nach": "a1"
+       },
+       {
+        "von": "sc",
+        "nach": "a2"
+       },
+       {
+        "von": "bl",
+        "nach": "a3"
+       },
+       {
+        "von": "ku",
+        "nach": "a4"
+       },
+       {
+        "von": "ku",
+        "nach": "a5"
+       },
+       {
+        "von": "lk",
+        "nach": "a6"
+       },
+       {
+        "von": "lk",
+        "nach": "a7"
+       },
+       {
+        "von": "bl",
+        "nach": "sc",
+        "kard": "n"
+       },
+       {
+        "von": "bl",
+        "nach": "ku",
+        "kard": "m"
+       },
+       {
+        "von": "gi",
+        "nach": "ku",
+        "kard": "n"
+       },
+       {
+        "von": "gi",
+        "nach": "lk",
+        "kard": "1"
+       }
+      ]
+     }
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Anmeldungen je Instrument",
+     "spalten": [
+      "Instrument",
+      "Schuljahr 2024/25",
+      "Schuljahr 2025/26"
+     ],
+     "zeilen": [
+      [
+       "Klavier",
+       "42",
+       "48"
+      ],
+      [
+       "Gitarre",
+       "35",
+       "31"
+      ],
+      [
+       "Geige",
+       "18",
+       "22"
+      ],
+      [
+       "Schlagzeug",
+       "12",
+       "15"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "englisch",
+     "titel": "From the documentation of the booking service TaktPlan",
+     "zeilen": [
+      "The endpoint GET /bookings returns at most 100 records per request. Use the parameter page (starting at 1) to get further records.",
+      "Each client may send at most 60 requests per minute. If you exceed this limit, the service answers with status 429 and the header Retry-After, which gives the number of seconds to wait.",
+      "All dates are sent in the format YYYY-MM-DD; times are given in UTC.",
+      "Records that were deleted in TaktPlan are marked with \"deleted\": true and are not removed from the response."
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Anmeldedaten prüfen",
+     "punkte": 24,
+     "einleitung": [
+      "Die Leitung gibt Ihnen einen Auszug aus dem alten Anmeldeexport (Anlage 1)."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ergaenzen",
+       "text": [
+        "Ordnen Sie jeder Auffälligkeit das verletzte Merkmal der Datenqualität zu. Wählen Sie aus: Plausibilität, Korrektheit, Vollständigkeit, Eindeutigkeit."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Auffälligkeit",
+         "Merkmal der Datenqualität"
+        ],
+        "zeilen": [
+         [
+          "Nr. 4711: Geburtsdatum 31. Februar",
+          {
+           "loesung": [
+            "Plausibilität"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Nr. 4712: Instrument „Klavir“",
+          {
+           "loesung": [
+            "Korrektheit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Nr. 4713: Telefon leer",
+          {
+           "loesung": [
+            "Vollständigkeit"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Nr. 4712 und 4714: dieselbe Person zweimal",
+          {
+           "loesung": [
+            "Eindeutigkeit"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Plausibilität, Korrektheit, Vollständigkeit, Eindeutigkeit"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Maßnahmen im Anmeldeportal, die solche Fehler künftig verhindern."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "Auswahlliste für Instrumente statt Freitext (keine Tippfehler).",
+        "Datumsfeld mit Kalender und Gültigkeitsprüfung.",
+        "Pflichtfeld Telefon oder E-Mail.",
+        "Dublettenprüfung über Name und Geburtsdatum vor dem Speichern."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erste Maßnahme erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Maßnahme genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweite Maßnahme erläutert",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie die beiden Angaben, die die Musikschule für einen Unterrichtsvertrag nicht erheben darf. Kreuzen Sie an."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Geburtsdatum des Kindes",
+         "Religionszugehörigkeit",
+         "Beruf der Eltern",
+         "Bankverbindung für die Lastschrift"
+        ],
+        "richtig": [
+         1,
+         2
+        ]
+       },
+       "loesung": [
+        "Religionszugehörigkeit und Beruf der Eltern sind für den Vertrag nicht nötig (Datenminimierung)."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, warum für Fotos der Kinder auf der Internetseite eine eigene Einwilligung nötig ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Fotos sind personenbezogene Daten, und die Veröffentlichung ist für den Unterrichtsvertrag nicht nötig. Es braucht darum eine eigene, freiwillige Einwilligung, bei Kindern durch die Erziehungsberechtigten."
+       ],
+       "hinweise": [
+        {
+         "text": "Veröffentlichung nicht für den Vertrag nötig",
+         "punkte": 2
+        },
+        {
+         "text": "Einwilligung der Erziehungsberechtigten",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Rechte, die Eltern nach der DSGVO gegenüber der Musikschule haben."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Auskunft",
+        "Berichtigung",
+        "Löschung",
+        "Einschränkung der Verarbeitung",
+        "Widerspruch",
+        "Datenübertragbarkeit",
+        "Widerruf der Einwilligung"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kursdaten mit SQL auswerten",
+     "punkte": 26,
+     "einleitung": [
+      "Die Datenbank ist in Anlage 2 beschrieben, das ER-Modell in Anlage 3. Heute ist der 02.03.2026."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die für alle Gitarrenkurse den Namen der Schülerin oder des Schülers, den Namen der Lehrkraft und den Wochentag ausgibt."
+       ],
+       "punkte": 5,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT s.Name, l.Name, k.Wochentag FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr JOIN Kurs k ON b.KursNr = k.KursNr JOIN Lehrkraft l ON k.LehrerNr = l.LehrerNr WHERE l.Instrument = 'Gitarre'",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 3,
+        "gegenproben": [
+         "SELECT s.Name, l.Name, k.Wochentag FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr JOIN Kurs k ON b.KursNr = k.KursNr JOIN Lehrkraft l ON k.LehrerNr = l.LehrerNr WHERE l.LehrerNr = 2",
+         "SELECT s.Name, l.Name, k.Wochentag FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr JOIN Kurs k ON b.KursNr = k.KursNr JOIN Lehrkraft l ON k.LehrerNr = l.LehrerNr"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT s.Name, l.Name, k.Wochentag",
+        "FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr JOIN Kurs k ON b.KursNr = k.KursNr JOIN Lehrkraft l ON k.LehrerNr = l.LehrerNr",
+        "WHERE l.Instrument = 'Gitarre';"
+       ],
+       "hinweise": [
+        {
+         "text": "Verbund über alle vier Tabellen",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die alle überbelegten Kurse (mehr Belegungen als Plätze) mit KursNr, Plätzen und Anzahl der Belegungen ausgibt."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT k.KursNr, k.Plaetze, COUNT(*) AS Belegt FROM Kurs k JOIN Belegung b ON k.KursNr = b.KursNr GROUP BY k.KursNr, k.Plaetze HAVING COUNT(*) > k.Plaetze",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 6,
+        "gegenproben": [
+         "SELECT k.KursNr, k.Plaetze, COUNT(*) AS Belegt FROM Kurs k JOIN Belegung b ON k.KursNr = b.KursNr GROUP BY k.KursNr, k.Plaetze HAVING COUNT(*) >= k.Plaetze",
+         "SELECT k.KursNr, k.Plaetze, COUNT(*) AS Belegt FROM Kurs k JOIN Belegung b ON k.KursNr = b.KursNr GROUP BY k.KursNr, k.Plaetze"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT k.KursNr, k.Plaetze, COUNT(*) AS Belegt",
+        "FROM Kurs k JOIN Belegung b ON k.KursNr = b.KursNr",
+        "GROUP BY k.KursNr, k.Plaetze HAVING COUNT(*) > k.Plaetze;"
+       ],
+       "hinweise": [
+        {
+         "text": "Gruppierung mit HAVING",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "erstellen",
+       "text": [
+        "Erstellen Sie eine SQL-Abfrage, die Name, KursNr und Beginn aller Belegungen ausgibt, die im laufenden Kalenderjahr begonnen haben. Das Jahr darf nicht fest in der Abfrage stehen."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "SELECT s.Name, b.KursNr, b.Beginn FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr WHERE YEAR(b.Beginn) = YEAR(CURRENT_DATE)",
+        "reihenfolge": false,
+        "pruefe": [],
+        "punkte_ergebnis": 4,
+        "gegenproben": [
+         "SELECT s.Name, b.KursNr, b.Beginn FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr WHERE YEAR(b.Beginn) = YEAR(CURRENT_DATE) - 1",
+         "SELECT s.Name, b.KursNr, b.Beginn FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr WHERE MONTH(b.Beginn) = MONTH(CURRENT_DATE)"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "SELECT s.Name, b.KursNr, b.Beginn",
+        "FROM Belegung b JOIN Schueler s ON b.SchuelerNr = s.SchuelerNr",
+        "WHERE YEAR(b.Beginn) = YEAR(CURRENT_DATE);"
+       ],
+       "hinweise": [
+        {
+         "text": "Jahr über CURRENT_DATE",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "erstellen",
+       "text": [
+        "Frau Celik (LehrerNr 3) verlässt die Schule; ihre Kurse werden aufgelöst. Erstellen Sie eine SQL-Anweisung, die alle Belegungen ihrer Kurse löscht. Die KursNr dürfen nicht fest in der Anweisung stehen."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "sql",
+        "datenbank": "2",
+        "muster": "DELETE FROM Belegung WHERE KursNr IN (SELECT KursNr FROM Kurs WHERE LehrerNr = 3)",
+        "reihenfolge": false,
+        "pruefe": [
+         "Belegung"
+        ],
+        "punkte_ergebnis": 5,
+        "gegenproben": [
+         "DELETE FROM Belegung WHERE KursNr = 3",
+         "DELETE FROM Belegung WHERE KursNr IN (SELECT KursNr FROM Kurs WHERE LehrerNr <> 3)"
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "DELETE FROM Belegung",
+        "WHERE KursNr IN (SELECT KursNr FROM Kurs WHERE LehrerNr = 3);"
+       ],
+       "hinweise": [
+        {
+         "text": "Unterabfrage statt fester Kursnummern",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Belegung darstellen und bewerten",
+     "punkte": 26,
+     "einleitung": [
+      "Für die Planung des nächsten Schuljahres sollen Sie die Anmeldezahlen aus Anlage 4 darstellen. Die Schule hat 6 Unterrichtsräume, jeder ist 40 Stunden je Woche nutzbar; zurzeit sind 198 Raumstunden je Woche belegt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "skizzieren",
+       "text": [
+        "Skizzieren Sie mit Anlage 4 ein Balkendiagramm, das beide Schuljahre je Instrument vergleicht."
+       ],
+       "punkte": 8,
+       "antwort": {
+        "form": "achsen",
+        "arten": [
+         "saeulen",
+         "linie",
+         "balken"
+        ],
+        "muster": {
+         "art": "balken",
+         "x_titel": "Instrument",
+         "y_titel": "Anmeldungen",
+         "einheit": "Anzahl",
+         "kategorien": [
+          "Klavier",
+          "Gitarre",
+          "Geige",
+          "Schlagzeug"
+         ],
+         "reihen": [
+          {
+           "name": "2024/25",
+           "werte": [
+            42,
+            35,
+            18,
+            12
+           ]
+          },
+          {
+           "name": "2025/26",
+           "werte": [
+            48,
+            31,
+            22,
+            15
+           ]
+          }
+         ]
+        },
+        "toleranz": 0,
+        "punkte_werte": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Balkendiagramm mit zwei Balken je Instrument (2024/25 und 2025/26), Legende für die Schuljahre, Achsentitel Instrument und Anmeldungen, Skala ab 0"
+       ],
+       "hinweise": [
+        {
+         "text": "Legende für beide Schuljahre",
+         "punkte": 2
+        },
+        {
+         "text": "Achsentitel",
+         "punkte": 1
+        },
+        {
+         "text": "Skala ab 0 gleichmäßig",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Anteil des Klaviers an allen Anmeldungen 2025/26 in Prozent, gerundet auf eine Nachkommastelle."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 41.4,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "48 + 31 + 22 + 15 = 116",
+        "48 / 116 · 100 = 41,4 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Summe 2025/26",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Auslastung der Unterrichtsräume in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 82.5,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "loesung": [
+        "6 · 40 h = 240 Raumstunden",
+        "198 / 240 · 100 = 82,5 %"
+       ],
+       "hinweise": [
+        {
+         "text": "verfügbare Raumstunden",
+         "punkte": 1
+        },
+        {
+         "text": "Anteil belegt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Veränderung der Anmeldungen für Schlagzeug von 2024/25 auf 2025/26 in Prozent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 25,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "(15 − 12) / 12 · 100 = 25 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Differenz",
+         "punkte": 1
+        },
+        {
+         "text": "auf den alten Wert bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie mit Anlage 3 die Beziehung zwischen Schüler und Kurs einschließlich der Kardinalität."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Ein Schüler kann mehrere Kurse belegen, und ein Kurs wird von mehreren Schülern belegt (m:n); zur Beziehung gehört das Attribut Beginn."
+       ],
+       "hinweise": [
+        {
+         "text": "beide Richtungen beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "Kardinalität m:n",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, wie diese Beziehung in der Datenbank (Anlage 2) umgesetzt ist."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Durch die eigene Tabelle Belegung: Sie hat die Fremdschlüssel SchuelerNr und KursNr, die zusammen den Primärschlüssel bilden; das Attribut Beginn steht dort."
+       ],
+       "hinweise": [
+        {
+         "text": "Zwischentabelle Belegung mit zwei Fremdschlüsseln",
+         "punkte": 2
+        },
+        {
+         "text": "zusammengesetzter Primärschlüssel",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Schnittstelle zum Buchungsdienst",
+     "punkte": 24,
+     "einleitung": [
+      "Die Raumbuchungen liegen beim externen Dienst TaktPlan. Jede Nacht soll ein Programm die Buchungen abholen und in die eigene Datenbank übernehmen. Auszüge aus der Dokumentation stehen in Anlage 5."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie drei Vorgaben aus Anlage 5, die das Programm beachten muss."
+       ],
+       "punkte": 6,
+       "angaben": 3,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "höchstens 100 Datensätze je Abfrage, weitere über den Parameter page",
+        "höchstens 60 Anfragen je Minute; bei Status 429 so viele Sekunden warten, wie Retry-After angibt",
+        "Datum im Format JJJJ-MM-TT, Zeiten in UTC (umrechnen in deutsche Zeit)",
+        "gelöschte Buchungen sind mit deleted: true markiert und müssen ausgefiltert werden"
+       ],
+       "hinweise": [
+        {
+         "text": "erste Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Vorgabe",
+         "punkte": 2
+        },
+        {
+         "text": "dritte Vorgabe",
+         "punkte": 2
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "b",
+       "operator": "ermitteln",
+       "text": [
+        "TaktPlan hat 260 Buchungen. Ermitteln Sie mit Anlage 5, wie viele Anfragen das Programm mindestens senden muss."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Anfragen",
+          "art": "zahl",
+          "loesung": [
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "260 / 100 = 2,6 → 3 Anfragen (page 1 bis 3)"
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "c",
+       "operator": "beschreiben",
+       "text": [
+        "Das Programm erhält die Antwort 429 mit Retry-After: 30. Beschreiben Sie, wie es reagieren soll."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Es hat mehr als 60 Anfragen je Minute gesendet. Es wartet 30 Sekunden und wiederholt dann dieselbe Anfrage; die übrigen Anfragen werden langsamer gesendet."
+       ],
+       "hinweise": [
+        {
+         "text": "30 Sekunden warten",
+         "punkte": 2
+        },
+        {
+         "text": "dieselbe Anfrage wiederholen",
+         "punkte": 1
+        }
+       ],
+       "englisch": true
+      },
+      {
+       "nr": "d",
+       "operator": "ergaenzen",
+       "text": [
+        "Bringen Sie die Schritte des nächtlichen Abgleichs in die richtige Reihenfolge (1 bis 7). Zeiten werden erst umgerechnet, wenn alle Seiten geladen sind; gelöschte Buchungen werden vor dem Speichern entfernt."
+       ],
+       "punkte": 7,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Schritt",
+         "Position"
+        ],
+        "zeilen": [
+         [
+          "Buchungen in der eigenen Datenbank speichern",
+          {
+           "loesung": [
+            "6"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Anmeldung beim Dienst TaktPlan",
+          {
+           "loesung": [
+            "1"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Zeiten von UTC in deutsche Zeit umrechnen",
+          {
+           "loesung": [
+            "4"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Seite 1 der Buchungen abrufen",
+          {
+           "loesung": [
+            "2"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Protokoll des Laufs schreiben",
+          {
+           "loesung": [
+            "7"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "weitere Seiten abrufen, bis weniger als 100 Datensätze kommen",
+          {
+           "loesung": [
+            "3"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Buchungen mit deleted: true entfernen",
+          {
+           "loesung": [
+            "5"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "loesung": [
+        "Anmeldung (1), Seite 1 (2), weitere Seiten (3), Zeiten umrechnen (4), Gelöschte entfernen (5), speichern (6), Protokoll (7)"
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum der Abgleich ein Protokoll schreiben sollte."
+       ],
+       "punkte": 6,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Fehler (z. B. 429, Abbruch) werden erkannt und können nachverfolgt werden.",
+        "Nachweis, welche Daten wann übernommen wurden (Nachvollziehbarkeit, Datenqualität).",
+        "Laufzeiten und Mengen lassen sich überwachen; Ausreißer zeigen Probleme früh."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "erster Grund erläutert",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Grund genannt",
+         "punkte": 1
+        },
+        {
+         "text": "zweiter Grund erläutert",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

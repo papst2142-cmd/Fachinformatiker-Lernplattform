@@ -48,7 +48,11 @@ public sealed record EchtElement(string Id, string Typ, string Text, int X, int 
 /// beiden Enden (<paramref name="MultVon"/> am Ende von <paramref name="Von"/>, <paramref name="MultNach"/> am Ende von
 /// <paramref name="Nach"/>).
 /// </summary>
-public sealed record EchtVerbindung(string Von, string Nach, string Text, string Kard, string Typ = "", string MultVon = "", string MultNach = "");
+public sealed record EchtVerbindung(string Von, string Nach, string Text, string Kard, string Typ = "", string MultVon = "", string MultNach = "")
+{
+    /// <summary>Format 7 (eEPK): Richtung einer Zuordnung zu einem Informationsobjekt ("ein" = Eingabe, "aus" = Ausgabe), sonst leer.</summary>
+    public string Richtung { get; init; } = "";
+}
 
 /// <summary>Systemgrenze eines Use-Case-Diagramms (A 1.8.0): Name und Rechteck aus Feldern des Rasters (immer Vorgabe).</summary>
 public sealed record EchtGrenze(string Name, int X, int Y, int Breite, int Hoehe)
@@ -113,7 +117,23 @@ public static class EchtZeichnung
         [Er] = ["entitaet", "beziehung", "attribut"],
         [Klasse] = ["klasse"],
         [UseCase] = ["akteur", "anwendungsfall"],
+        [Epk] = ["ereignis", "funktion", "und", "oder", "xor", "org", "info", "wegweiser"],
     };
+
+    /// <summary>Format 7 (Pruefung 2026, Format-Blatt L-A-01 Abschnitt 6.6): erweiterte ereignisgesteuerte Prozesskette.</summary>
+    public const string Epk = "epk";
+
+    /// <summary>Raster der eEPK: so breit wie die anderen, aber hoeher (lange Ketten von oben nach unten).</summary>
+    public const int RasterHoeheEpk = 20;
+
+    /// <summary>Hoehe des Rasters je Diagrammart.</summary>
+    public static int RasterHoeheVon(string art) => art == Epk ? RasterHoeheEpk : RasterHoehe;
+
+    /// <summary>Konnektoren der eEPK (UND, ODER, XOR).</summary>
+    public static readonly IReadOnlyList<string> EpkKonnektoren = ["und", "oder", "xor"];
+
+    /// <summary>Diagrammarten, die es erst ab Format 7 gibt.</summary>
+    public static readonly IReadOnlyList<string> ArtenFormat7 = [Epk];
 
     /// <summary>Diagrammarten, die es erst ab Format 4 (A 1.8.0) gibt.</summary>
     public static readonly IReadOnlyList<string> ArtenFormat4 = [Klasse, UseCase];
@@ -123,6 +143,7 @@ public static class EchtZeichnung
     {
         [Klasse] = ["assoziation", "vererbung", "aggregation", "komposition"],
         [UseCase] = ["assoziation", "include", "extend", "generalisierung"],
+        [Epk] = ["fluss", "zuordnung"],
     };
 
     /// <summary>Erlaubte Kardinalitaeten in Chen.</summary>
@@ -238,13 +259,21 @@ public static class EchtZeichnung
             {
                 throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: Name von {id} länger als {TextLaenge} Zeichen"));
             }
-            return new EchtElement(id, typ, text, Stelle(e, "x", RasterBreite, wo), Stelle(e, "y", RasterHoehe, wo), schluessel, attribute, methoden);
+            if (art == Epk && text.Length > TextLaenge)
+            {
+                throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"{wo}: Text von {id} länger als {TextLaenge} Zeichen"));
+            }
+            return new EchtElement(id, typ, text, Stelle(e, "x", RasterBreite, wo), Stelle(e, "y", RasterHoeheVon(art), wo), schluessel, attribute, methoden);
         }).ToList();
         Eindeutig(elemente.Select(e => e.Id), wo, "Baustein");
         Frei(elemente.Select(e => (e.X, e.Y)), wo);
         var verbindungen = d["verbindungen"] is null ? [] : Objekte(d["verbindungen"], wo + " verbindungen", leerErlaubt: true)
             .Select(v => new EchtVerbindung(Pflicht(v, "von", wo), Pflicht(v, "nach", wo), Text(v["text"]) ?? "", Text(v["kard"]) ?? "",
-                Text(v["typ"]) ?? "", Text(v["mult_von"]) ?? "", Text(v["mult_nach"]) ?? "")).ToList();
+                Text(v["typ"]) ?? "", Text(v["mult_von"]) ?? "", Text(v["mult_nach"]) ?? "") { Richtung = Text(v["richtung"]) ?? "" }).ToList();
+        if (art != Epk && verbindungen.Any(v => v.Richtung.Length > 0))
+        {
+            throw new EchtLadefehler(wo + ": eine Richtung (\"richtung\") gibt es nur an Zuordnungen der eEPK");
+        }
         foreach (var v in verbindungen)
         {
             Verbunden(v.Von, v.Nach, elemente.Select(e => e.Id), wo);
@@ -286,6 +315,7 @@ public static class EchtZeichnung
         Uml => UmlVerstoesse(d, vollstaendig, name ?? (e => Baustein(e.Typ) + " " + e.Id)).Concat(NurNeueArten(d)),
         Klasse => KlassenVerstoesse(d, vollstaendig, name ?? Benannt),
         UseCase => UseCaseVerstoesse(d, vollstaendig, name ?? Benannt),
+        Epk => EpkVerstoesse(d, vollstaendig, name ?? Benannt),
         _ => ErVerstoesse(d, vollstaendig, name).Concat(NurNeueArten(d)),
     };
 
@@ -298,6 +328,178 @@ public static class EchtZeichnung
         if (d.Verbindungen.Any(v => v.Typ.Length > 0 || v.MultVon.Length > 0 || v.MultNach.Length > 0))
         {
             yield return "Beziehungsarten und Multiplizitäten gibt es nur im Klassen- und Use-Case-Diagramm";
+        }
+    }
+
+    /// <summary>
+    /// Format 7 (Format-Blatt L-A-01 Abschnitt 6.6): Regeln der eEPK. Immer: jede Verbindung ist Kontrollfluss ("fluss") zwischen
+    /// Ereignis, Funktion, Konnektor und Prozesswegweiser oder Zuordnung ("zuordnung") einer Organisationseinheit bzw. eines
+    /// Informationsobjekts (mit Richtung ein/aus) an eine Funktion. Fertig (Musterbild): beginnt und endet mit Ereignis (oder
+    /// Wegweiser), Ereignis und Funktion je hoechstens ein Fluss hinein und hinaus, ein Konnektor verzweigt (1 hinein, mehrere
+    /// hinaus) oder fuehrt zusammen (mehrere hinein, 1 hinaus), Ereignis und Funktion wechseln sich ab (Konnektoren zaehlen
+    /// nicht), nach einem Ereignis keine ODER/XOR-Verzweigung, je Konnektorart so viele Zusammenfuehrungen wie Verzweigungen,
+    /// jede Funktion und jedes Ereignis haengt am Fluss.
+    /// </summary>
+    /// <summary>Liegt die Stelle von <paramref name="e"/> im Raster genau auf der Strecke zwischen <paramref name="a"/> und <paramref name="b"/>?</summary>
+    private static bool AufStrecke(EchtElement a, EchtElement b, EchtElement e)
+    {
+        var (dx, dy) = (b.X - a.X, b.Y - a.Y);
+        var (ex, ey) = (e.X - a.X, e.Y - a.Y);
+        if (dx * ey - dy * ex != 0)
+        {
+            return false;
+        }
+        var skalar = ex * dx + ey * dy;
+        return skalar > 0 && skalar < dx * dx + dy * dy;
+    }
+
+    private static IEnumerable<string> EpkVerstoesse(EchtDiagramm d, bool vollstaendig, Func<EchtElement, string> name)
+    {
+        static bool Fluss(string typ) => typ is "ereignis" or "funktion" or "und" or "oder" or "xor" or "wegweiser";
+        foreach (var v in d.Verbindungen)
+        {
+            var a = d.Element(v.Von);
+            var b = d.Element(v.Nach);
+            var paar = name(a) + "–" + name(b);
+            if (v.Text.Length > 0 || v.Kard.Length > 0 || v.MultVon.Length > 0 || v.MultNach.Length > 0)
+            {
+                yield return paar + ": Verbindungen der eEPK tragen keinen Text";
+            }
+            if (v.Typ == "fluss")
+            {
+                if (!Fluss(a.Typ) || !Fluss(b.Typ))
+                {
+                    yield return paar + ": Kontrollfluss nur zwischen Ereignis, Funktion, Konnektor und Prozesswegweiser";
+                }
+                if (v.Richtung.Length > 0)
+                {
+                    yield return paar + ": ein Kontrollfluss hat keine Richtung ein/aus";
+                }
+            }
+            else if (v.Typ == "zuordnung")
+            {
+                var (f, z) = a.Typ == "funktion" ? (a, b) : (b, a);
+                if (f.Typ != "funktion" || z.Typ is not ("org" or "info"))
+                {
+                    yield return paar + ": Organisationseinheiten und Informationsobjekte hängen nur an Funktionen";
+                }
+                else if (z.Typ == "info" && v.Richtung is not ("ein" or "aus"))
+                {
+                    yield return paar + ": ein Informationsobjekt braucht die Richtung ein oder aus";
+                }
+                else if (z.Typ == "org" && v.Richtung.Length > 0)
+                {
+                    yield return paar + ": eine Organisationseinheit hat keine Richtung";
+                }
+            }
+            else
+            {
+                yield return paar + ": Art muss Kontrollfluss oder Zuordnung sein";
+            }
+            // Chat-Fund F-A1 (Weisung L-15): eine gerade Linie durch einen anderen Baustein saehe aus, als hinge sie an ihm
+            if (d.Elemente.FirstOrDefault(e => e.Id != a.Id && e.Id != b.Id && AufStrecke(a, b, e)) is { } mitten)
+            {
+                yield return paar + ": die Linie läuft durch " + name(mitten) + "; Bausteine so setzen, dass nichts dazwischen liegt";
+            }
+        }
+        if (!vollstaendig)
+        {
+            yield break;
+        }
+        var fluss = d.Verbindungen.Where(v => v.Typ == "fluss").ToList();
+        int Hinein(EchtElement e) => fluss.Count(v => v.Nach == e.Id);
+        int Hinaus(EchtElement e) => fluss.Count(v => v.Von == e.Id);
+        var knoten = d.Elemente.Where(e => Fluss(e.Typ)).ToList();
+        if (knoten.Count == 0)
+        {
+            yield return "die eEPK hat keine Ereignisse und Funktionen";
+            yield break;
+        }
+        foreach (var e in knoten)
+        {
+            var (hinein, hinaus) = (Hinein(e), Hinaus(e));
+            if (hinein == 0 && hinaus == 0)
+            {
+                yield return name(e) + " hängt nicht am Kontrollfluss";
+            }
+            else if (EpkKonnektoren.Contains(e.Typ))
+            {
+                if (!(hinein == 1 && hinaus >= 2) && !(hinein >= 2 && hinaus == 1))
+                {
+                    yield return name(e) + " muss verzweigen (1 hinein, mehrere hinaus) oder zusammenführen (mehrere hinein, 1 hinaus)";
+                }
+            }
+            else if (hinein > 1 || hinaus > 1)
+            {
+                yield return name(e) + " hat mehr als einen Fluss hinein oder hinaus (dafür gibt es Konnektoren)";
+            }
+            else if (hinein == 0 && e.Typ == "funktion")
+            {
+                yield return "die eEPK beginnt mit " + name(e) + ", sie muss mit einem Ereignis beginnen";
+            }
+            else if (hinaus == 0 && e.Typ == "funktion")
+            {
+                yield return "die eEPK endet mit " + name(e) + ", sie muss mit einem Ereignis enden";
+            }
+        }
+        // naechste Ereignisse/Funktionen hinter einem Element (Konnektoren werden durchlaufen)
+        List<EchtElement> Naechste(EchtElement start)
+        {
+            var erg = new List<EchtElement>();
+            var besucht = new HashSet<string>(StringComparer.Ordinal);
+            var offen = new Queue<string>(fluss.Where(v => v.Von == start.Id).Select(v => v.Nach));
+            while (offen.Count > 0)
+            {
+                var id = offen.Dequeue();
+                if (!besucht.Add(id))
+                {
+                    continue;
+                }
+                var e = d.Element(id);
+                if (EpkKonnektoren.Contains(e.Typ))
+                {
+                    foreach (var w in fluss.Where(v => v.Von == id))
+                    {
+                        offen.Enqueue(w.Nach);
+                    }
+                }
+                else
+                {
+                    erg.Add(e);
+                }
+            }
+            return erg;
+        }
+        foreach (var e in knoten.Where(e => e.Typ is "ereignis" or "funktion"))
+        {
+            if (Naechste(e).FirstOrDefault(n => n.Typ == e.Typ) is { } gleich)
+            {
+                yield return "auf " + name(e) + " folgt wieder " + (e.Typ == "ereignis" ? "ein Ereignis" : "eine Funktion") + " (" + name(gleich)
+                    + "); Ereignis und Funktion wechseln sich ab";
+            }
+            if (e.Typ == "ereignis" && fluss.FirstOrDefault(v => v.Von == e.Id) is { } raus && d.Element(raus.Nach) is { Typ: "oder" or "xor" } k
+                && Hinaus(k) >= 2)
+            {
+                yield return "nach " + name(e) + " verzweigt ein " + k.Typ.ToUpperInvariant() + "-Konnektor; Ereignisse entscheiden nicht";
+            }
+        }
+        foreach (var art in EpkKonnektoren)
+        {
+            var konnektoren = knoten.Where(e => e.Typ == art).ToList();
+            var verzweig = konnektoren.Count(e => Hinein(e) == 1 && Hinaus(e) >= 2);
+            var zusammen = konnektoren.Count(e => Hinein(e) >= 2 && Hinaus(e) == 1);
+            if (verzweig != zusammen)
+            {
+                yield return string.Create(CultureInfo.InvariantCulture,
+                    $"{art.ToUpperInvariant()}: {verzweig} Verzweigung(en), aber {zusammen} Zusammenführung(en) gleicher Art");
+            }
+        }
+        foreach (var z in d.Elemente.Where(e => e.Typ is "org" or "info"))
+        {
+            if (!d.Verbindungen.Any(v => v.Typ == "zuordnung" && (v.Von == z.Id || v.Nach == z.Id)))
+            {
+                yield return name(z) + " hängt an keiner Funktion";
+            }
         }
     }
 
@@ -759,6 +961,14 @@ public static class EchtZeichnung
         "klasse" => "Klasse",
         "akteur" => "Akteur",
         "anwendungsfall" => "Anwendungsfall",
+        "ereignis" => "Ereignis",
+        "funktion" => "Funktion",
+        "und" => "UND-Konnektor",
+        "oder" => "ODER-Konnektor",
+        "xor" => "XOR-Konnektor",
+        "org" => "Organisationseinheit",
+        "info" => "Informationsobjekt",
+        "wegweiser" => "Prozesswegweiser",
         _ => typ,
     };
 
@@ -780,10 +990,12 @@ public static class EchtZeichnung
         Uml => EchtTexte.UmlName,
         Klasse => EchtTexte.KlasseName,
         UseCase => EchtTexte.UseCaseName,
+        Epk => "eEPK",
         _ => EchtTexte.ErName,
     };
 
-    private static bool MitText(string typ) => typ is "aktion" or "entitaet" or "beziehung" or "attribut" or "klasse" or "akteur" or "anwendungsfall";
+    private static bool MitText(string typ) => typ is "aktion" or "entitaet" or "beziehung" or "attribut" or "klasse" or "akteur" or "anwendungsfall"
+        or "ereignis" or "funktion" or "org" or "info" or "wegweiser";
 
     /// <summary>Attribut- oder Methodenzeilen einer Klasse lesen (Liste von Texten, jede nicht leer, bis 60 Zeichen).</summary>
     private static string KlassenZeilen(JsonNode? knoten, string wo, string id, string was)

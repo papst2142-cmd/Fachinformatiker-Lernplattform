@@ -1,0 +1,1108 @@
+{
+ "format": 7,
+ "saetze": [
+  {
+   "kennung": "si_b1_22",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "aufbau": "2026",
+   "firma": "Architekturbüro Zirkelschlag GmbH",
+   "themen": [
+    "Virtualisierung",
+    "Benutzer und Rechte",
+    "Monitore für CAD",
+    "Kauf oder Leasing"
+   ],
+   "minuten": 90,
+   "ausgangssituation": [
+    "Die Zirkelschlag GmbH ist ein Architekturbüro mit 28 Beschäftigten. Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker für Systemintegration in der kleinen IT-Abteilung des Büros.",
+    "Der alte Server soll durch einen Virtualisierungshost ersetzt werden. Gleichzeitig sollen die Rechte auf dem Dateiserver aufgeräumt und die CAD-Arbeitsplätze erneuert werden.",
+    "Sie sollen die folgenden Aufgaben bearbeiten:",
+    "1. Server virtualisieren",
+    "2. Benutzer und Rechte",
+    "3. Monitore für CAD",
+    "4. Kauf oder Leasing"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geplante virtuelle Maschinen",
+     "spalten": [
+      "VM",
+      "Aufgabe",
+      "vCPU",
+      "Arbeitsspeicher"
+     ],
+     "zeilen": [
+      [
+       "DC01",
+       "Domänencontroller",
+       "2",
+       "8 GB"
+      ],
+      [
+       "FS01",
+       "Dateiserver",
+       "4",
+       "16 GB"
+      ],
+      [
+       "LIZ01",
+       "Lizenzserver CAD",
+       "2",
+       "4 GB"
+      ],
+      [
+       "DB01",
+       "Datenbank der Projektverwaltung",
+       "8",
+       "32 GB"
+      ],
+      [
+       "PR01",
+       "Druckserver",
+       "2",
+       "4 GB"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Vorgaben der Geschäftsführung zum Dateiserver FS01",
+     "zeilen": [
+      "Ordner Projekte: Architekten und Geschäftsführung bearbeiten die Dateien, das Sekretariat darf sie nur lesen.",
+      "Ordner Buchhaltung: das Sekretariat bearbeitet die Dateien, die Geschäftsführung darf sie nur lesen, alle anderen haben keinen Zugriff.",
+      "Ordner Vorlagen: alle dürfen die Dateien lesen, nur das Sekretariat darf sie bearbeiten.",
+      "Bearbeiten bedeutet das NTFS-Recht „Ändern“, Lesen das NTFS-Recht „Lesen“."
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "englisch",
+     "titel": "Product data sheet ViewPro 27 Q (excerpt)",
+     "zeilen": [
+      "Panel: 27 inch IPS, 3840 × 2160 pixels, matte anti-glare surface.",
+      "Colour: 99 % sRGB, 95 % DCI-P3, factory calibrated (Delta E < 2).",
+      "Ergonomics: height adjustment 130 mm, tilt, swivel and pivot.",
+      "Connectivity: 1 × HDMI 2.0, 1 × DisplayPort 1.4, 1 × USB-C with DisplayPort Alt Mode and 90 W power delivery, USB hub with 3 ports.",
+      "Power consumption: typical 28 W, standby 0.3 W.",
+      "Warranty: 3 years with advance replacement (a new unit is shipped before the faulty unit is returned)."
+     ]
+    },
+    {
+     "nr": "4",
+     "art": "tabelle",
+     "titel": "Nutzwertanalyse der Monitore (Punkte 1 bis 10)",
+     "spalten": [
+      "Kriterium",
+      "Gewicht",
+      "ViewPro 27 Q",
+      "Monitor B",
+      "Monitor C"
+     ],
+     "zeilen": [
+      [
+       "Farbtreue",
+       "40 %",
+       "9",
+       "7",
+       "8"
+      ],
+      [
+       "Ergonomie",
+       "25 %",
+       "8",
+       "9",
+       "7"
+      ],
+      [
+       "Anschlüsse",
+       "20 %",
+       "9",
+       "6",
+       "7"
+      ],
+      [
+       "Preis",
+       "15 %",
+       "5",
+       "8",
+       "9"
+      ]
+     ]
+    },
+    {
+     "nr": "5",
+     "art": "tabelle",
+     "titel": "Angebote für 14 CAD-Workstations",
+     "spalten": [
+      "Angebot",
+      "Bedingungen"
+     ],
+     "zeilen": [
+      [
+       "Kauf",
+       "2 150,00 € netto je Gerät, 3 Jahre Vor-Ort-Service inklusive"
+      ],
+      [
+       "Leasing",
+       "Laufzeit 36 Monate, monatliche Rate 2,9 % des Kaufpreises je Gerät, Service inklusive, Rückgabe der Geräte am Ende der Laufzeit"
+      ]
+     ]
+    }
+   ],
+   "aufgaben": [
+    {
+     "titel": "Server virtualisieren",
+     "punkte": 22,
+     "einleitung": [
+      "Der neue Host soll die virtuellen Maschinen aus Anlage 1 aufnehmen."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Vorteile, die die Virtualisierung der Server für das Büro bringt."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "bessere Auslastung der Hardware, weniger Geräte",
+        "weniger Strom und Platz",
+        "VMs lassen sich schnell sichern, kopieren und wiederherstellen",
+        "neue Server sind schnell bereitgestellt",
+        "VMs sind unabhängig von der Hardware und lassen sich verschieben"
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Unterschied zwischen einem Hypervisor vom Typ 1 und einem vom Typ 2."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Typ 1 (bare metal) läuft direkt auf der Hardware des Servers.",
+        "Typ 2 läuft als Programm auf einem Betriebssystem, z. B. auf einem Arbeitsplatzrechner.",
+        "Typ 1 hat weniger Verlust an Leistung und ist für Server üblich."
+       ],
+       "hinweise": [
+        {
+         "text": "Typ 1 direkt auf der Hardware",
+         "punkte": 1
+        },
+        {
+         "text": "Typ 2 auf einem Wirtsbetriebssystem",
+         "punkte": 1
+        },
+        {
+         "text": "Folge für Leistung oder Einsatzzweck genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Der Hypervisor selbst braucht 8 GB Arbeitsspeicher. Auf die Summe aus VMs und Hypervisor sollen 25 % Reserve kommen. Berechnen Sie den nötigen Arbeitsspeicher des Hosts in GB."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "GB",
+        "ergebnis": 90,
+        "toleranz": 0,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "1"
+       ],
+       "loesung": [
+        "VMs: 8 + 16 + 4 + 32 + 4 = 64 GB",
+        "mit Hypervisor: 64 + 8 = 72 GB",
+        "mit Reserve: 72 GB × 1,25 = 90 GB"
+       ],
+       "hinweise": [
+        {
+         "text": "Arbeitsspeicher der VMs addiert",
+         "punkte": 1
+        },
+        {
+         "text": "Hypervisor und Reserve angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "berechnen",
+       "text": [
+        "Der Host wird mit Modulen zu je 32 GB bestückt. Berechnen Sie, wie viele Module mindestens eingebaut werden müssen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "Module",
+        "ergebnis": 3,
+        "toleranz": 0,
+        "ersatz_ergebnis": 4,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "1c",
+        "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit 100 GB."
+       },
+       "loesung": [
+        "90 GB ÷ 32 GB ≈ 2,81",
+        "aufgerundet: 3 Module (96 GB)",
+        "Mit dem Ersatzwert: 100 GB ÷ 32 GB ≈ 3,13, also 4 Module"
+       ],
+       "hinweise": [
+        {
+         "text": "auf ganze Module aufgerundet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "ermitteln",
+       "text": [
+        "Ein Kollege möchte statt einer Sicherung nur Snapshots der VMs anlegen. Ermitteln Sie, welche Aussagen zu Snapshots zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Ein Snapshot hält den Zustand einer VM zu einem Zeitpunkt fest.",
+         "Ein Snapshot liegt auf demselben Speicher wie die VM und ersetzt deshalb keine Sicherung.",
+         "Snapshots sollten viele Wochen aufbewahrt werden, weil sie keinen Platz brauchen.",
+         "Fällt der Speicher des Hosts aus, lässt sich die VM aus dem Snapshot wiederherstellen."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "loesung": [
+        "Zutreffend: Zustand zu einem Zeitpunkt; liegt auf demselben Speicher und ersetzt keine Sicherung."
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "begruenden",
+       "text": [
+        "Die Geschäftsführung fragt, warum ein zweiter Host mit gemeinsamem Speicher sinnvoll ist. Begründen Sie den Vorschlag."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Fällt ein Host aus, starten die VMs auf dem zweiten Host neu (Hochverfügbarkeit).",
+        "Die Projektdaten und die Datenbank sind für die Arbeit des ganzen Büros nötig.",
+        "Wartung und Updates des Hosts sind ohne lange Ausfallzeit möglich."
+       ],
+       "hinweise": [
+        {
+         "text": "Ausfall eines Hosts abgefangen",
+         "punkte": 1
+        },
+        {
+         "text": "Bedeutung für das Büro genannt",
+         "punkte": 1
+        },
+        {
+         "text": "weiterer Nutzen, z. B. Wartung",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie, was bei einer Live-Migration einer VM geschieht."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Die laufende VM wird von einem Host auf einen anderen verschoben.",
+        "Arbeitsspeicher und Zustand werden übertragen, die Festplatten liegen auf dem gemeinsamen Speicher.",
+        "Die Benutzer merken keine Unterbrechung, so kann ein Host gewartet werden."
+       ],
+       "hinweise": [
+        {
+         "text": "VM läuft während des Umzugs weiter",
+         "punkte": 1
+        },
+        {
+         "text": "Arbeitsspeicher und Zustand werden übertragen",
+         "punkte": 1
+        },
+        {
+         "text": "Nutzen genannt",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Benutzer und Rechte",
+     "punkte": 25,
+     "einleitung": [
+      "Auf dem Dateiserver FS01 sollen die Rechte nach den Vorgaben aus Anlage 2 neu vergeben werden. Im Active Directory gibt es die Abteilungen Architekten, Sekretariat und Geschäftsführung."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "erlaeutern",
+       "text": [
+        "Die Rechte sollen nach dem AGDLP-Prinzip vergeben werden. Erläutern Sie das Prinzip in zwei Schritten."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Benutzerkonten (A) kommen in globale Gruppen (G) nach Abteilung, z. B. GG_Sekretariat.",
+        "Für jeden Ordner und jedes Recht gibt es eine domänenlokale Gruppe (DL), z. B. DL_Buchhaltung_Aendern; die globalen Gruppen werden Mitglied, nur die DL-Gruppe bekommt die Berechtigung (P)."
+       ],
+       "hinweise": [
+        {
+         "text": "Konten in globale Gruppen nach Abteilung",
+         "punkte": 2
+        },
+        {
+         "text": "domänenlokale Gruppen je Ressource und Recht, nur sie bekommen Rechte",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Tabelle mit den NTFS-Rechten nach Anlage 2 („Ändern“, „Lesen“ oder „kein Zugriff“). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Ordner",
+         "Architekten",
+         "Sekretariat",
+         "Geschäftsführung"
+        ],
+        "zeilen": [
+         [
+          "Projekte",
+          "Ändern",
+          "Lesen",
+          "Ändern"
+         ],
+         [
+          "Buchhaltung",
+          {
+           "loesung": [
+            "kein Zugriff",
+            "keiner",
+            "kein"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Ändern"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Lesen"
+           ],
+           "punkte": 1
+          }
+         ],
+         [
+          "Vorlagen",
+          {
+           "loesung": [
+            "Lesen"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Ändern"
+           ],
+           "punkte": 1
+          },
+          {
+           "loesung": [
+            "Lesen"
+           ],
+           "punkte": 1
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "2"
+       ],
+       "loesung": [
+        "Buchhaltung: Architekten kein Zugriff, Sekretariat Ändern, Geschäftsführung Lesen",
+        "Vorlagen: Architekten Lesen, Sekretariat Ändern, Geschäftsführung Lesen"
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ermitteln",
+       "text": [
+        "Die Freigabe „Buchhaltung“ gibt der Gruppe „Jeder“ das Freigaberecht „Lesen“. Das Sekretariat hat das NTFS-Recht „Ändern“. Ermitteln Sie die wirksamen Rechte des Sekretariats."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "luecke",
+        "felder": [
+         {
+          "name": "Zugriff über das Netzwerk",
+          "art": "text",
+          "loesung": [
+           "Lesen"
+          ],
+          "punkte": 1
+         },
+         {
+          "name": "lokal am Server angemeldet",
+          "art": "text",
+          "loesung": [
+           "Ändern",
+           "Aendern"
+          ],
+          "punkte": 1
+         }
+        ]
+       },
+       "loesung": [
+        "Über das Netzwerk gilt das strengere Recht aus Freigabe und NTFS: Lesen.",
+        "Lokal gilt nur NTFS: Ändern."
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie das Prinzip der minimalen Rechte an einem Beispiel aus Anlage 2."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "Jeder bekommt nur die Rechte, die er für seine Arbeit braucht.",
+        "Beispiel: die Architekten haben auf die Buchhaltung keinen Zugriff.",
+        "So bleibt der Schaden bei Fehlern oder einem übernommenen Konto klein."
+       ],
+       "hinweise": [
+        {
+         "text": "Prinzip richtig beschrieben",
+         "punkte": 1
+        },
+        {
+         "text": "passendes Beispiel",
+         "punkte": 1
+        },
+        {
+         "text": "Nutzen genannt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "nennen",
+       "text": [
+        "Eine Bauzeichnerin verlässt das Büro. Nennen Sie drei Schritte, die die IT an ihrem letzten Arbeitstag erledigt."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Konto sperren (nicht sofort löschen)",
+        "aus allen Gruppen entfernen",
+        "Kennwörter gemeinsamer Zugänge ändern",
+        "Geräte, Schlüssel und Ausweise zurücknehmen",
+        "E-Mail weiterleiten oder Abwesenheitsnotiz setzen",
+        "persönliche Daten nach Vorgabe sichern"
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Gründe, warum Sie als Administratorin oder Administrator für die tägliche Arbeit ein normales Konto und für die Verwaltung ein getrenntes Admin-Konto benutzen."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Schadsoftware aus E-Mail oder Internet läuft nur mit den Rechten des normalen Kontos.",
+        "Verwaltungsaufgaben werden bewusst und nachvollziehbar mit dem Admin-Konto erledigt (Protokoll)."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Grund erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Grund erklärt",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Nennen Sie drei Vorgaben für eine sichere Kennwortrichtlinie im Büro."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Mindestlänge, z. B. 12 Zeichen",
+        "keine bekannten oder bereits geleakten Kennwörter",
+        "Kontosperre nach mehreren Fehlversuchen",
+        "keine Wiederverwendung alter Kennwörter",
+        "zweiter Faktor für Zugriffe von außen"
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Monitore für CAD",
+     "punkte": 25,
+     "einleitung": [
+      "Für 12 CAD-Arbeitsplätze werden neue Monitore gesucht. Der Händler hat das Datenblatt in Anlage 3 geschickt."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Aussagen nach Anlage 3 zutreffen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Der Monitor kann ein Notebook über USB-C mit Strom versorgen.",
+         "Der Monitor lässt sich ins Hochformat drehen.",
+         "Der Monitor hat eine glänzende Oberfläche.",
+         "Im Garantiefall muss der Monitor erst eingeschickt werden, bevor ein neuer kommt."
+        ],
+        "richtig": [
+         0,
+         1
+        ]
+       },
+       "anlagen": [
+        "3"
+       ],
+       "englisch": true,
+       "loesung": [
+        "Zutreffend: Strom über USB-C (90 W power delivery); Hochformat (pivot)."
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Pixeldichte des Monitors aus Anlage 3 in ppi (Pixel je Zoll). Runden Sie auf eine Nachkommastelle."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "ppi",
+        "ergebnis": 163.2,
+        "toleranz": 0.05,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "Diagonale in Pixeln: √(3840² + 2160²) = √19 411 200 ≈ 4 405,8",
+        "4 405,8 ÷ 27 ≈ 163,2 ppi"
+       ],
+       "hinweise": [
+        {
+         "text": "Diagonale in Pixeln mit dem Satz des Pythagoras",
+         "punkte": 1
+        },
+        {
+         "text": "durch die Diagonale in Zoll geteilt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "ergaenzen",
+       "text": [
+        "Ergänzen Sie die Nutzwerte der Monitore aus Anlage 4 (Summe aus Gewicht × Punkte). Die erste Zeile ist ein Beispiel."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "tabelle",
+        "spalten": [
+         "Monitor",
+         "Nutzwert"
+        ],
+        "zeilen": [
+         [
+          "Monitor B",
+          "7,45"
+         ],
+         [
+          "ViewPro 27 Q",
+          {
+           "loesung": [
+            "8,15",
+            "8.15"
+           ],
+           "punkte": 2
+          }
+         ],
+         [
+          "Monitor C",
+          {
+           "loesung": [
+            "7,7",
+            "7,70",
+            "7.7",
+            "7.70"
+           ],
+           "punkte": 2
+          }
+         ]
+        ]
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "ViewPro 27 Q: 0,4 × 9 + 0,25 × 8 + 0,2 × 9 + 0,15 × 5 = 3,6 + 2,0 + 1,8 + 0,75 = 8,15",
+        "Monitor C: 3,2 + 1,75 + 1,4 + 1,35 = 7,70"
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "begruenden",
+       "text": [
+        "Begründen Sie, welchen Monitor das Büro kaufen sollte."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "anlagen": [
+        "4"
+       ],
+       "loesung": [
+        "Der ViewPro 27 Q hat den höchsten Nutzwert (8,15).",
+        "Farbtreue hat bei CAD das größte Gewicht, dort hat er die meisten Punkte.",
+        "Der höhere Preis ist durch Kalibrierung und USB-C-Anschluss für Notebooks gerechtfertigt."
+       ],
+       "hinweise": [
+        {
+         "text": "höchster Nutzwert genannt",
+         "punkte": 1
+        },
+        {
+         "text": "Bezug zu CAD oder Gewichtung",
+         "punkte": 1
+        },
+        {
+         "text": "Preis abgewogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie zwei Anforderungen an Bildschirme an Büroarbeitsplätzen nach der Arbeitsstättenverordnung."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Der Bildschirm muss frei dreh- und neigbar und in der Höhe einstellbar sein, damit man ohne Zwangshaltung arbeitet.",
+        "Das Bild muss flimmerfrei und ohne störende Spiegelungen oder Blendung sein, damit die Augen nicht ermüden."
+       ],
+       "hinweise": [
+        {
+         "text": "erste Anforderung mit Zweck",
+         "punkte": 2
+        },
+        {
+         "text": "zweite Anforderung mit Zweck",
+         "punkte": 2
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "berechnen",
+       "text": [
+        "Die 12 Monitore laufen 8 Stunden an 220 Tagen im Jahr mit der typischen Leistung aus Anlage 3. Berechnen Sie die Stromkosten im Jahr bei 0,32 € je kWh. Runden Sie auf Cent."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 189.24,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "3"
+       ],
+       "loesung": [
+        "12 × 28 W = 336 W",
+        "336 W × 8 h × 220 = 591 360 Wh = 591,36 kWh",
+        "591,36 kWh × 0,32 €/kWh ≈ 189,24 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Gesamtleistung berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Energie in kWh umgerechnet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "berechnen",
+       "text": [
+        "Die alten Monitore brauchten unter denselben Bedingungen 304,13 € im Jahr. Berechnen Sie die Ersparnis im Jahr in Euro."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 114.89,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 104.13,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "3f",
+        "text": "Falls Sie f) nicht lösen konnten, rechnen Sie mit 200,00 €."
+       },
+       "loesung": [
+        "304,13 € − 189,24 € = 114,89 €",
+        "Mit dem Ersatzwert: 304,13 € − 200,00 € = 104,13 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Differenz der Kosten gebildet",
+         "punkte": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "titel": "Kauf oder Leasing",
+     "punkte": 28,
+     "einleitung": [
+      "Für die 14 CAD-Arbeitsplätze liegen zwei Angebote vor (Anlage 5). Die Geschäftsführung bittet um einen Vergleich."
+     ],
+     "teile": [
+      {
+       "nr": "a",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie den Kaufpreis für alle 14 Geräte in Euro."
+       ],
+       "punkte": 2,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 30100,
+        "toleranz": 0,
+        "punkte_ergebnis": 1
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "14 × 2 150,00 € = 30 100,00 €"
+       ],
+       "hinweise": [
+        {
+         "text": "Anzahl der Geräte beachtet",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "b",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie die Kosten des Leasings für alle Geräte über die ganze Laufzeit in Euro."
+       ],
+       "punkte": 4,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "€",
+        "ergebnis": 31424.4,
+        "toleranz": 0.005,
+        "punkte_ergebnis": 2
+       },
+       "anlagen": [
+        "5"
+       ],
+       "loesung": [
+        "Rate je Gerät: 2 150,00 € × 0,029 = 62,35 €",
+        "Rate für 14 Geräte: 62,35 € × 14 = 872,90 €",
+        "Laufzeit: 872,90 € × 36 = 31 424,40 €"
+       ],
+       "hinweise": [
+        {
+         "text": "monatliche Rate berechnet",
+         "punkte": 1
+        },
+        {
+         "text": "Laufzeit von 36 Monaten angesetzt",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "c",
+       "operator": "berechnen",
+       "text": [
+        "Berechnen Sie, um wie viel Prozent das Leasing teurer ist als der Kauf. Runden Sie auf zwei Nachkommastellen."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "rechnen",
+        "einheit": "%",
+        "ergebnis": 4.4,
+        "toleranz": 0.005,
+        "ersatz_ergebnis": 6.31,
+        "punkte_ergebnis": 2
+       },
+       "ersatzwert": {
+        "bezug": "4b",
+        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit Leasingkosten von 32 000,00 €."
+       },
+       "loesung": [
+        "31 424,40 € − 30 100,00 € = 1 324,40 €",
+        "1 324,40 € ÷ 30 100,00 € × 100 ≈ 4,40 %",
+        "Mit dem Ersatzwert: 1 900,00 € ÷ 30 100,00 € × 100 ≈ 6,31 %"
+       ],
+       "hinweise": [
+        {
+         "text": "Mehrkosten auf den Kaufpreis bezogen",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "d",
+       "operator": "vergleichen",
+       "text": [
+        "Vergleichen Sie Kauf und Leasing, indem Sie je zwei Vorteile nennen und kurz erklären."
+       ],
+       "punkte": 6,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 6
+       },
+       "loesung": [
+        "Leasing: keine hohe Einmalzahlung, das Geld bleibt im Betrieb (Liquidität).",
+        "Leasing: feste, planbare Raten; nach 36 Monaten neue Geräte.",
+        "Kauf: insgesamt günstiger (hier um 4,40 %).",
+        "Kauf: die Geräte gehören dem Büro und können länger genutzt werden."
+       ],
+       "hinweise": [
+        {
+         "text": "erster Vorteil Leasing erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil Leasing",
+         "punkte": 1
+        },
+        {
+         "text": "erster Vorteil Kauf erklärt",
+         "punkte": 2
+        },
+        {
+         "text": "zweiter Vorteil Kauf",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "e",
+       "operator": "erlaeutern",
+       "text": [
+        "Erläutern Sie den Begriff Total Cost of Ownership (TCO)."
+       ],
+       "punkte": 3,
+       "angaben": 1,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 4
+       },
+       "loesung": [
+        "TCO sind alle Kosten eines Geräts über die ganze Nutzungsdauer.",
+        "Dazu gehören neben dem Kaufpreis auch Betrieb, Strom, Wartung, Support und Entsorgung.",
+        "Angebote werden über die TCO statt nur über den Preis verglichen."
+       ],
+       "hinweise": [
+        {
+         "text": "Kosten über die ganze Nutzungsdauer",
+         "punkte": 1
+        },
+        {
+         "text": "Beispiele für laufende Kosten",
+         "punkte": 1
+        },
+        {
+         "text": "Zweck beim Vergleich",
+         "punkte": 1
+        }
+       ]
+      },
+      {
+       "nr": "f",
+       "operator": "ermitteln",
+       "text": [
+        "Ermitteln Sie, welche Kosten zu den TCO eines Arbeitsplatzrechners gehören."
+       ],
+       "punkte": 3,
+       "antwort": {
+        "form": "auswahl",
+        "optionen": [
+         "Strom für den Betrieb",
+         "Einrichtung und Support durch die IT",
+         "Miete für die Büroräume der Architekten",
+         "Entsorgung am Ende der Nutzung"
+        ],
+        "richtig": [
+         0,
+         1,
+         3
+        ]
+       },
+       "loesung": [
+        "Strom, Einrichtung und Support, Entsorgung gehören dazu; die Büromiete nicht."
+       ]
+      },
+      {
+       "nr": "g",
+       "operator": "nennen",
+       "text": [
+        "Das Büro entscheidet sich für Leasing. Nennen Sie drei Punkte, die bei der Rückgabe der Geräte nach 36 Monaten zu beachten sind."
+       ],
+       "punkte": 3,
+       "angaben": 3,
+       "antwort": {
+        "form": "angaben"
+       },
+       "loesung": [
+        "Daten sicher löschen und Nachweis aufbewahren",
+        "Geräte aus der Verwaltung (Domäne, Inventar, Lizenzen) austragen",
+        "Zubehör vollständig zurückgeben",
+        "Zustand und Schäden bei der Übergabe dokumentieren",
+        "Frist der Rückgabe einhalten"
+       ]
+      },
+      {
+       "nr": "h",
+       "operator": "beschreiben",
+       "text": [
+        "Beschreiben Sie zwei Verfahren, mit denen die SSDs vor der Rückgabe sicher gelöscht werden."
+       ],
+       "punkte": 4,
+       "angaben": 2,
+       "antwort": {
+        "form": "zeilen",
+        "zeilen": 5
+       },
+       "loesung": [
+        "Löschbefehl der SSD (Secure Erase oder Sanitize) mit dem Werkzeug des Herstellers ausführen, er löscht alle Speicherzellen.",
+        "Die SSD war ganz verschlüsselt (z. B. BitLocker); der Schlüssel wird vernichtet, die Daten sind dann nicht mehr lesbar (Crypto Erase).",
+        "Einfaches Löschen oder Formatieren reicht nicht."
+       ],
+       "hinweise": [
+        {
+         "text": "erstes Verfahren beschrieben",
+         "punkte": 2
+        },
+        {
+         "text": "zweites Verfahren beschrieben",
+         "punkte": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "zeitfrage": {
+    "text": "Wie sind Sie mit der Zeit ausgekommen?",
+    "optionen": [
+     "Die Zeit hat gut gereicht.",
+     "Die Zeit war knapp.",
+     "Die Zeit hat nicht gereicht."
+    ]
+   }
+  }
+ ]
+}

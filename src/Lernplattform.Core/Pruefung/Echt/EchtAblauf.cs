@@ -31,9 +31,29 @@ public static class EchtArten
     /// <summary>Nur die Pruefungen im echten Format (eigene Liste auf ihrer Karte), neueste zuerst.</summary>
     public static List<KlausurEintrag> Nur(IEnumerable<KlausurEintrag> verlauf) => verlauf.Where(e => IstEcht(e.Art)).ToList();
 
-    /// <summary>Name und Kurzname fuer Listen (Fortschritt, eigene Liste).</summary>
-    public static (string Name, string Kurz)? Namen(string? art) => Bereich(art) is { } b
-        ? (b.Name + EchtTexte.NameZusatz, b.Kurz + EchtTexte.KurzZusatz) : null;
+    /// <summary>
+    /// Name und Kurzname fuer Listen (Fortschritt, Letzte Prüfungen). Pruefung 2026 (Weisung L-18, Entwurf L-07): das Format 2026
+    /// ist die Pruefung, darum ohne Zusatz; WiSo 2026 (<see cref="WisoArt"/>) wie der Bereich WiSo.
+    /// </summary>
+    public static (string Name, string Kurz)? Namen(string? art) => Bereich(art) is { } b ? (b.Name, b.Kurz)
+        : art == WisoArt && Fachrichtung.Alle[0].Bereich("wiso") is var w ? (w.Name, w.Kurz) : null;
+
+    /// <summary>WiSo im Format 2026 (gleich <c>WisoLader.Art</c>).</summary>
+    public const string WisoArt = Praefix + "wiso";
+
+    /// <summary>
+    /// Pruefung 2026 (Weisung L-18 Frage 2 = a): fuers Gesamtergebnis zaehlen nur Pruefungen im Format 2026 (Bereiche und WiSo 2026),
+    /// Art ohne Vorsilbe (echt_konzeption -> konzeption), damit das Gesamtergebnis sie wie bisher je Bereich findet. Alte Form zaehlt
+    /// nicht mehr; ohne WiSo 2026 steht WiSo auf „noch offen“.
+    /// </summary>
+    public static List<KlausurEintrag> Gesamt(IEnumerable<KlausurEintrag> verlauf) =>
+        [.. verlauf.Where(e => IstEcht(e.Art)).Select(e => e with { Art = e.Art![Praefix.Length..] })];
+
+    /// <summary>Alte Form (Probeklausur vor dem Format 2026)? Fehlende Art zaehlt nicht dazu.</summary>
+    public static bool AlteForm(KlausurEintrag eintrag) => eintrag.Art is not null && !IstEcht(eintrag.Art);
+
+    /// <summary>Alte Form, beim Update offen und als „abgebrochen“ gebucht (Daten mit „abgebrochen“).</summary>
+    public static bool Abgebrochen(KlausurEintrag eintrag) => eintrag.Daten is JsonObject d && d["abgebrochen"] is not null;
 }
 
 /// <summary>Was die Oberflaeche zeigt.</summary>
