@@ -14,6 +14,8 @@
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
     <ProjectReference Include="..\Lernplattform.Core\Lernplattform.Core.csproj" />
+    <!-- GP-33: Flaechen ausschneiden (src/Schere.cs), MIT-Lizenz (THIRD_PARTY_NOTICES, sobald ausgeliefert) -->
+    <PackageReference Include="LibTessDotNet" Version="1.1.15" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->
   <ItemGroup>

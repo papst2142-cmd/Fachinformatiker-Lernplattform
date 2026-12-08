@@ -128,7 +128,11 @@ public partial class Haupt : Node3D
     private void Laden()
     {
         _status.Text = "Die Stadt wird vorbereitet …";
-        _rechnen = Task.Run(() => StadtRechnen.Rechnen(Quelle.Lesen, GD.Print));
+        // Gegenproben: --ohne-schere (Netze bytegleich mit der Probe), --schere-ohne-stellen (Dinge auf alter Hoehe wie im Entwurf)
+        var args = AlleArgs();
+        var schere = !args.Contains("--ohne-schere");
+        var stellen = !args.Contains("--schere-ohne-stellen");
+        _rechnen = Task.Run(() => StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen));
     }
 
     /// <summary>Prueft je Bild, ob das Rechnen fertig ist; true, solange die Stadt noch nicht da ist.</summary>

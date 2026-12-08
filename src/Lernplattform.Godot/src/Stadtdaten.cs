@@ -44,7 +44,10 @@ public sealed class Stadtdaten
     public float StartX, StartZ;
     public readonly List<float[]> Tageslicht = [];
     /// <summary>Zeiten des Rechnens beim Start (Inhalt laden, Stadt bauen, zusammen; ms).</summary>
-    public long LadenMs, BauenMs, GesamtMs;
+    public long LadenMs, BauenMs, GesamtMs, SchereMs;
+
+    /// <summary>GP-33: Pruefzeile der Schere (Laternen, Ampelmasten, Haltestellen soll/ist abgesenkt), leer ohne Schere.</summary>
+    public string Abgesenkt = "";
 
     public int PruefsummenGleich => Netze.Count(n => n.PruefsummeGleich);
 
