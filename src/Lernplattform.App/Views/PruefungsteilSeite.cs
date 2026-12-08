@@ -16,7 +16,6 @@ namespace Lernplattform.Views;
 public sealed record PruefungsteilWege(
     Action<string, IReadOnlyList<string>> FragenUeben,
     Action<string, string, IReadOnlyList<Lerninhalt>> SzenarienUeben,
-    Action<string, string> KlausurStarten,
     Action<string, EchtSatz?> EchtStarten,
     Action<string, string?> Oeffnen,
     Action AmStueckStarten);

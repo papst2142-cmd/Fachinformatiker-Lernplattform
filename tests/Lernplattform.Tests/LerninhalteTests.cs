@@ -988,7 +988,7 @@ public class LerninhalteTests
             var echt = new KlausurInhalte(Echt().Fuer(fr));
             foreach (var art in arten)
             {
-                var zustand = Klausur.Neu(echt, art, [], new PythonZufall(11), new DateTimeOffset(2026, 10, 30, 8, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+                var zustand = KlausurTests.AlterLauf(echt, art);
                 var aufgaben = zustand["aufgaben"]!.AsArray();
                 Assert.Equal(4, aufgaben.Count);
                 Assert.All(aufgaben, a => Assert.Equal("ap2_" + fr, a!["quelle"]!.GetValue<string>()));
@@ -1005,7 +1005,7 @@ public class LerninhalteTests
         foreach (var art in new[] { "softwareprodukt", "algorithmen" })
         {
             Assert.True(probe.Spielbar(art), art);
-            var zustand = Klausur.Neu(probe, art, [], new PythonZufall(7), new DateTimeOffset(2026, 10, 29, 20, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+            var zustand = KlausurTests.AlterLauf(probe, art);
             var aufgaben = zustand["aufgaben"]!.AsArray();
             Assert.Equal(4, aufgaben.Count);
             Assert.All(aufgaben, a => Assert.Equal("ap2_ae", a!["quelle"]!.GetValue<string>()));

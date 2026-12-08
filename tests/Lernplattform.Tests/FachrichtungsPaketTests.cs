@@ -152,7 +152,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         };
         var kopf = new JsonObject
         {
-            ["format"] = 1, ["art"] = "lernen", ["kennung"] = "lernen_" + fr, ["name"] = "Fachrichtungs-Paket " + fr.ToUpperInvariant(),
+            ["format"] = 1, ["art"] = "lernen", ["kennung"] = "lernen_" + fr, ["name"] = "Fachrichtungs-Paket " + PaketTexte.Fr(fr),
             ["stand"] = stand, ["braucht_app"] = App, ["text"] = "",
             ["dateien"] = new JsonObject(dateien.Select(d => KeyValuePair.Create(d.Key,
                 (JsonNode?)new JsonObject { ["sha256"] = Sha(d.Value), ["groesse"] = d.Value.Length }))),
@@ -204,7 +204,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         var bytes = File.ReadAllBytes(EchtDatei("ae"));
         var e = Paket.PruefenArchiv(new MemoryStream(bytes), App, RepoOrdner.Value);
         Assert.True(e.Gut, e.Grund);
-        Assert.Equal((Paket.ArtLernen, "lernen_ae", "Fachrichtungs-Paket AE", Echtes("ae").Stand), (e.Kopf!.Art, e.Kopf.Kennung, e.Kopf.Name, e.Kopf.Stand));
+        Assert.Equal((Paket.ArtLernen, "lernen_ae", "Fachrichtungs-Paket FIAE", Echtes("ae").Stand), (e.Kopf!.Art, e.Kopf.Kennung, e.Kopf.Name, e.Kopf.Stand));
         Assert.NotNull(e.Lernen);
         // der C#-Nachbau des Schnitts bringt genau dieselben Eintraege an denselben Stellen
         var nachbau = Pruefen(Schnitt("ae"));

@@ -137,6 +137,20 @@ public static class Zustand
             }
             try
             {
+                // Pruefung 2026 (Weisung L-08 Punkt 5 a): ein offener Lauf der entfernten alten Probeklausur wird einmal beendet und
+                // als „alte Form – abgebrochen“ gebucht (nur wenn einer offen ist; misslingt es, bleibt er fuer den naechsten Start)
+                if (Core.Pruefung.AlteKlausur.Offen(Einstellungen.Laden()))
+                {
+                    Core.Pruefung.AlteKlausur.Beenden(new Core.Pruefung.KlausurInhalte(alle), Schreiber, Einstellungen.Laden, Aendere,
+                        DateTimeOffset.Now, TimeZoneInfo.Local);
+                }
+            }
+            catch (Exception fehler)
+            {
+                Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+            }
+            try
+            {
                 // Welle A 1.30.0 (Meldung P12-314, E1): die Bereinigung vergleicht Titel an FISI-Stellen; fehlt lernen_si, laeuft sie
                 // nicht (im Zweifel nichts aendern). Bereinigung.cs selbst bleibt unveraendert.
                 if (BereinigungMoeglich(Aktuell))

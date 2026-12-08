@@ -96,4 +96,28 @@ public class EchtPruefung2026Tests
         Assert.True(heute.IstGeloescht("alle_ap1_03", 1));
         Assert.False(heute.IstGeloescht("alle_ap1_03", 2));
     }
+
+    /// <summary>
+    /// K5 (Sammelliste 467, Loeschliste L-05 K2): die vier Pakete des neuen Stands tragen im Kopf die Kuerzel der IHK wie die App
+    /// (FISI/FIAE/FIDP/FIDV); Gegenprobe: der vorige Stand von FIAE (lernen_ae_7) hatte noch das alte Kuerzel.
+    /// </summary>
+    [Theory]
+    [InlineData("si", 2)]
+    [InlineData("ae", 8)]
+    [InlineData("dpa", 5)]
+    [InlineData("dv", 5)]
+    public void K5_PaketkoepfeMitIhkKuerzel(string fr, int stand)
+    {
+        static JsonNode Kopf(string fr, int stand)
+        {
+            var pfad = Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "pakete_echt", "lernen_" + fr + "_" + stand + ".fipaket");
+            using var zip = System.IO.Compression.ZipFile.OpenRead(pfad);
+            using var leser = new StreamReader(zip.GetEntry("paket.json")!.Open());
+            return JsonNode.Parse(leser.ReadToEnd())!;
+        }
+        var kuerzel = Lernplattform.Core.Texte.PaketTexte.Fr(fr);
+        Assert.Equal("Fachrichtungs-Paket " + kuerzel, (string)Kopf(fr, stand)["name"]!);
+        Assert.StartsWith("Lerninhalte der Fachrichtung " + kuerzel + ":", (string)Kopf(fr, stand)["text"]!, StringComparison.Ordinal);
+        Assert.Equal("Fachrichtungs-Paket AE", (string)Kopf("ae", 7)["name"]!);
+    }
 }

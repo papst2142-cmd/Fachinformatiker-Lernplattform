@@ -4,8 +4,8 @@ Der Bereich „Prüfung“ übt jetzt die Abschlussprüfung im Format 2026.
 - Neue Antwortformen wie in der echten Prüfung: Sequenzdiagramm, Netzplan mit kritischem Pfad, Tabellen mit Primär- und Fremdschlüsseln, ereignisgesteuerte Prozesskette (eEPK) mit Sinnbildern, SQL-Abfragen mit Beispieldatenbank, Diagramme mit Achsen und Skizzen. Zeichnen geht mit Maus und Finger, ein Schritt lässt sich rückgängig machen.
 - Wirtschafts- und Sozialkunde im Format 2026 mit Lösungsbogen und eigener Uhr.
 - „Ganze AP2 am Stück“: Bereich 1, Bereich 2 und WiSo hintereinander, jeder Teil mit eigener Uhr; danach eine Ergebnis-Karte mit Punkten und Note je Teil.
-- Unter „Prüfen“ steht nur noch die Prüfung im Format 2026. Die alten Prüfungssätze und die alte Probeklausur sind entfernt. Deine Ergebnisse damit bleiben im Verlauf und heißen dort „alte Form“; sie zählen nicht mehr ins Gesamtergebnis. Eine angefangene alte Prüfung endet beim nächsten Öffnen als „alte Form, abgebrochen“.
-- Die Fachrichtungs-Pakete aller vier Fachrichtungen kommen in einem neuen Stand, der diese Version braucht.
+- Unter „Prüfen“ steht nur noch die Prüfung im Format 2026. Die alten Prüfungssätze und die alte Probeklausur sind entfernt. Deine Ergebnisse damit bleiben im Verlauf und heißen dort „alte Form“; sie zählen nicht mehr ins Gesamtergebnis. Eine angefangene alte Probeklausur endet beim ersten Start dieser Version und steht mit ihrem bisherigen Stand als „alte Form, abgebrochen“ im Verlauf. Eine angefangene Prüfung mit einem entfernten Satz endet beim nächsten Öffnen mit einem Hinweis.
+- Die Fachrichtungs-Pakete aller vier Fachrichtungen kommen in einem neuen Stand, der diese Version braucht; sie heißen jetzt wie in der IHK-Prüfung FISI, FIAE, FIDP und FIDV.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen

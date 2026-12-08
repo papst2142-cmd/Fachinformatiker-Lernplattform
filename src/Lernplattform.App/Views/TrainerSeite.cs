@@ -175,7 +175,7 @@ public sealed class TrainerSeite : UserControl
         {
             _nachher = null;
             var pruefung = _art.Wert != TrainerTexte.Uebung;
-            if (KlausurAblauf.UebungGesperrt(pruefung, pruefung && _klausur!.Laeuft))
+            if (pruefung && _klausur!.Laeuft)
             {
                 _ = Dialog.Zeigen(PruefungTexte.LaeuftTitel, PruefungTexte.LaeuftText, Dialog.Ok);
                 return;
@@ -358,7 +358,7 @@ public sealed class TrainerSeite : UserControl
         {
             return;     // Phase 9 W2: Seite schon verworfen (Wechsel der Fachrichtung), keine Pruefung mehr anmelden
         }
-        _klausur = new KlausurTeil(inhalte, _themaUeben);
+        _klausur = new KlausurTeil();
         _pruefungTeil = _klausur.Teil;
         _pruefungTeil.IsVisible = false;
         _liste.Children.Add(_pruefungTeil);

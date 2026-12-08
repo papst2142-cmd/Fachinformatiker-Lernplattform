@@ -48,12 +48,18 @@ public static class Abschluss
     /// <summary>
     /// Bewertete Pruefung speichern und die laufende entfernen. Ohne Kennung (Pruefung aus einer
     /// aelteren Fassung) wird sie zuerst erzeugt und in der laufenden Pruefung gespeichert.
-    /// Rueckgabe: das Ergebnis, wenn es jetzt in pruefungen steht; sonst null.
+    /// Rueckgabe: das Ergebnis, wenn es jetzt in pruefungen steht; sonst null. Seit Pruefung 2026 nur noch fuer den Abbruch eines
+    /// offenen Laufs der alten Form (<see cref="AlteKlausur.Beenden"/>, <paramref name="abgebrochen"/>: Feld "abgebrochen", keine
+    /// Antwortzeilen).
     /// </summary>
     public static KlausurErgebnis? Abschliessen(KlausurInhalte inhalte, LernstandSchreiber schreiber, LaufendePruefung ablage,
-        JsonObject zustand, Func<string>? neueKennung = null)
+        JsonObject zustand, Func<string>? neueKennung = null, bool abgebrochen = false)
     {
         var ergebnis = Bewertung.Auswerten(inhalte, zustand);
+        if (abgebrochen)
+        {
+            ergebnis.Daten.Add(AlteKlausur.AbgebrochenFeld, true);     // Pruefung 2026 (L-08 5 a): alte Form beim Update beendet
+        }
         if (Json.Text(zustand[LaufendePruefung.KennungSchluessel]) is not { Length: > 0 } kennung)
         {
             if (!ablage.Starten(zustand, neueKennung))
@@ -63,7 +69,7 @@ public static class Abschluss
             kennung = Json.Text(zustand[LaufendePruefung.KennungSchluessel])!;
         }
         var gespeichert = schreiber.PruefungAbschliessen(kennung, Json.Text(zustand["art"]) ?? "", ergebnis.Punkte, ergebnis.Note,
-            (int)ergebnis.Dauer, PythonDump.Text(ergebnis.Daten), Antworten(inhalte, zustand, ergebnis));
+            (int)ergebnis.Dauer, PythonDump.Text(ergebnis.Daten), abgebrochen ? [] : Antworten(inhalte, zustand, ergebnis));
         if (!gespeichert)
         {
             return null;

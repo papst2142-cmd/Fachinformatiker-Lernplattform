@@ -69,6 +69,9 @@ SPIEL_DATEI = "spiel.json"
 # Weisung P12-537 (FIDV): FIDV Stand 4 mit dem Abschnitt spiel (FIDV-Spielaufgaben) braucht ebenso A 1.34.0.
 # A 1.54.0 (Pruefung 2026, Weisungen L-05/L-29): neue Saetze 2026 (Format 7) und geloeschte alte Saetze verschieben die Stellen
 # aller Pruefungssaetze; darum neuer Stand aller vier Pakete, braucht A 1.54.0.
+# Pruefung 2026 (Sammelliste 467, Loeschliste L-05 K2/K5): Paketkopf mit den Kuerzeln der IHK wie in der App (PaketTexte.Fr)
+KUERZEL = {"si": "FISI", "ae": "FIAE", "dpa": "FIDP", "dv": "FIDV"}
+
 LERNEN_TESTDATEIEN = {"si": (2, "A 1.54.0"), "ae": (8, "A 1.54.0"), "dpa": (5, "A 1.54.0"), "dv": (5, "A 1.54.0")}
 
 
@@ -224,9 +227,9 @@ def lernen_bauen(repo, fr, ziel_ordner, stand, braucht_app):
     if not isinstance(stand, int) or stand < 1:
         raise ValueError("stand ab 1 noetig")
     lernen, saetze = lernen_schnitt(repo, fr)
-    kopf = {"format": 1, "art": "lernen", "kennung": "lernen_" + fr, "name": "Fachrichtungs-Paket " + fr.upper(),
+    kopf = {"format": 1, "art": "lernen", "kennung": "lernen_" + fr, "name": "Fachrichtungs-Paket " + KUERZEL[fr],
             "stand": stand, "braucht_app": braucht_app,
-            "text": "Lerninhalte der Fachrichtung " + fr.upper()
+            "text": "Lerninhalte der Fachrichtung " + KUERZEL[fr]
             + ": Karteikarten, Quiz, AP2-Szenarien, Testprojekte, Fachgespräch und Prüfungssätze."}
     ziel = os.path.join(ziel_ordner, "lernen_%s_%d.fipaket" % (fr, stand))
     with tempfile.TemporaryDirectory() as tmp:
@@ -306,7 +309,7 @@ def lernen_selbsttest(repo):
                         if z.read(SPIEL_DATEI) != f.read():
                             funde.append("lernen_" + fr + ": spiel.json nicht bytegleich mit der Quelle")
                 kopf = json.loads(z.read("paket.json"))
-                if kopf["art"] != "lernen" or kopf["kennung"] != "lernen_" + fr or kopf["name"] != "Fachrichtungs-Paket " + fr.upper():
+                if kopf["art"] != "lernen" or kopf["kennung"] != "lernen_" + fr or kopf["name"] != "Fachrichtungs-Paket " + KUERZEL[fr]:
                     funde.append("lernen_" + fr + ": Kopf falsch")
                 lernen, saetze = z.read("lernen.json"), z.read("pruefungssaetze.json")
                 for n, angabe in kopf["dateien"].items():

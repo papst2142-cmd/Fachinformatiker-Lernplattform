@@ -124,7 +124,7 @@ public class Phase11W1Tests
             var inhalte = new KlausurInhalte(sicht);
             foreach (var bereich in fr.Bereiche.Where(b => b.Rolle is "b1" or "b2"))
             {
-                var zustand = Klausur.Neu(inhalte, bereich.Art, [], new PythonZufall(5), new DateTimeOffset(2026, 11, 2, 8, 0, 0, TimeSpan.Zero), SpeichernTests.Berlin);
+                var zustand = KlausurTests.AlterLauf(inhalte, bereich.Art);
                 var ergebnis = Bewertung.Auswerten(inhalte, zustand);
                 var zeilen = Abschluss.Antworten(inhalte, zustand, ergebnis).Cast<AufgabeAntwort>().ToList();
                 var aufgaben = zustand["aufgaben"]!.AsArray();

@@ -491,8 +491,7 @@ public class EchtFormatTests
         public EchtAblauf Neu() => new(() => Bestand, new EchtAblage(() => Werte.DeepClone().AsObject(), Aendern), () => Schreiber,
             () => Jetzt, KlausurTests.Berlin);
 
-        public KlausurAblauf Klausur() => new(KlausurTests.Klausurinhalte, new LaufendePruefung(() => Werte.DeepClone().AsObject(), Aendern),
-            () => Schreiber, () => Jetzt, KlausurTests.Berlin, () => new Lernplattform.Core.Zufall.PythonZufall(7));
+        public LaufendePruefung AlteAblage() => new(() => Werte.DeepClone().AsObject(), Aendern);
 
         public long Zeilen() => (long)Lernstand.Abfragen("SELECT COUNT(*) FROM pruefungen")[0][0]!;
 
@@ -603,20 +602,17 @@ public class EchtFormatTests
     }
 
     [Fact]
-    public void Ablauf_HeutigeKlausurUndEchtesFormatStoerenSichNicht()
+    public void Ablauf_AlterLaufUndEchtesFormatStoerenSichNicht()
     {
         using var g = new Geraet();
-        g.Klausur().Starten(Klausur.Konzeption);
-        var heute = g.Werte[LaufendePruefung.Schluessel]!.ToJsonString();
-        // die heutige Klausur sieht die Pruefung im echten Format nie als ihre an und umgekehrt
+        Assert.True(g.AlteAblage().Speichern(KlausurTests.AlterLauf(KlausurTests.Klausurinhalte, Klausur.Konzeption)));
+        var alt = g.Werte[LaufendePruefung.Schluessel]!.ToJsonString();
+        // ein offener Lauf der alten Form (bis zum Abbruch beim Start, Pruefung 2026) ist nie eine Pruefung im echten Format und umgekehrt
         Assert.False(g.Neu().Laeuft);
         Assert.Equal(EchtAnsicht.Auswahl, g.Neu().Zeigen().Ansicht);
         g.Werte[EchtAblage.Schluessel] = EchtAblauf.Neu(Probesatz, Art, g.Jetzt, KlausurTests.Berlin);
-        Assert.Equal(KlausurAnsicht.Lauf, g.Klausur().Zeigen().Ansicht);
-        var klausur = g.Klausur();
-        klausur.Zeigen();
-        Assert.Equal(Klausur.Konzeption, klausur.Art);
-        Assert.Equal(heute, g.Werte[LaufendePruefung.Schluessel]!.ToJsonString());
+        Assert.Equal(Klausur.Konzeption, Json.Text(g.AlteAblage().Laden(KlausurTests.Klausurinhalte)!["art"]));
+        Assert.Equal(alt, g.Werte[LaufendePruefung.Schluessel]!.ToJsonString());
         // eine fremde Art im eigenen Schluessel gilt nicht als Pruefung im echten Format
         g.Werte[EchtAblage.Schluessel]!["art"] = Klausur.Ap1;
         Assert.False(g.Neu().Laeuft);
