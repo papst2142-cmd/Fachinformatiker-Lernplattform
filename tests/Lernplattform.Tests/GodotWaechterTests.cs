@@ -180,7 +180,7 @@ public sealed class GodotWaechterTests
                 Assert.Equal(1, angeschlagen);
                 Assert.Equal(2, starts);
                 Assert.Equal(GrafikwegStand.OpenGl, r!.Weg);
-                Assert.Contains("OpenGL, gemessen am 08.12.2026 (OpenGL 58,2, Vulkan: nicht verfügbar Bilder je Sekunde)", bericht);
+                Assert.Contains("OpenGL, gemessen am 08.12.2026 (OpenGL 58,2 Bilder je Sekunde, Vulkan: nicht verfügbar)", bericht);
                 Assert.Contains("Vulkan nicht verfügbar, Grund: Haenger: Vulkan kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)", bericht);
             }
             else

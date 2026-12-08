@@ -123,10 +123,15 @@ public sealed record GrafikwegStand
         {
             return "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
         }
+        static bool Zahl(WegWert? w) => w is { NichtVerfuegbar: false };
         static string W(string name, WegWert? w) => w is null ? name + " nicht gemessen"
             : w.NichtVerfuegbar ? name + ": nicht verfügbar"
             : name + " " + w.BilderJeS.ToString("0.0", CultureInfo.GetCultureInfo("de-DE"));
-        return $"{Name(Weg)}, gemessen am {Datum} ({W("OpenGL", WertOpenGl)}, {W("Vulkan", WertVulkan)} Bilder je Sekunde)";
+        // "Bilder je Sekunde" steht hinter der letzten Zahl (GP-28: nicht "Vulkan: nicht verfügbar Bilder je Sekunde")
+        const string Einheit = " Bilder je Sekunde";
+        var gl = W("OpenGL", WertOpenGl) + (Zahl(WertOpenGl) && !Zahl(WertVulkan) ? Einheit : "");
+        var vk = W("Vulkan", WertVulkan) + (Zahl(WertVulkan) ? Einheit : "");
+        return $"{Name(Weg)}, gemessen am {Datum} ({gl}, {vk})";
     }
 
     /// <summary>Wie <see cref="Zeile"/>, dazu je nicht verfuegbarem Weg der Grund (GP-36 Punkt 4: "Im Bericht steht der Grund").</summary>
