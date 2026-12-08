@@ -161,6 +161,8 @@ android() {
   "$bt/aapt2" dump badging "${apk[0]}" | head -n 1
   cp "${apk[0]}" "$ZIEL/$ID-$NAME-android-arm64.apk"
   "${LIZENZEN[@]}" sammeln android "$projekt/obj/project.assets.json" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
+  # spaetere Baue im selben Job (ci.yml: Emulator-Probe Update) ohne Zwischenstaende des Baus mit Godot-Bibliothek
+  rm -rf "$projekt/obj" "$projekt/bin"
 }
 
 case "$TEIL" in
