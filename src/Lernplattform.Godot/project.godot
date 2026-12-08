@@ -13,7 +13,7 @@ boot_splash/bg_color=Color(0.0706, 0.0353, 0.1412, 1)
 boot_splash/image="res://bilder/startbild.png"
 boot_splash/stretch_mode=0
 boot_splash/use_filter=true
-config/version="1.54.0"
+config/version="1.55.0"
 
 [display]
 
