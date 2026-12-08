@@ -41,6 +41,9 @@ public sealed class Grafik
     /// (wirkt nur unter Mobile; Compatibility rechnet ohnehin nicht um).</summary>
     public int ShaderProbe;
 
+    /// <summary>GP-16 Gegenprobe (nur Kostenmessung, nie gespeichert): alle Flaechen mit dem vollen Programm (Stand vor den Teilprogrammen).</summary>
+    public bool OhneTeile;
+
     /// <summary>Was der laufende Renderer kann (Godot-Doku "Overview of renderers" 4.5/4.6, ehrlich, ohne Forward+).</summary>
     public static bool KannBildschirmKanten => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
 
@@ -112,6 +115,8 @@ public sealed class Grafik
         {
             Voreinstellung(Math.Max(0, Array.IndexOf(StufenNamen, args[i + 1])));
         }
+        // GP-16 Gegenprobe der Teilprogramme (Fotos vorher/nachher): alle Flaechen mit dem vollen Programm
+        OhneTeile = args.Contains("--ohne-teile");
         i = Array.IndexOf(args, "--grafik");
         if (i >= 0 && i + 1 < args.Length)
         {
@@ -174,7 +179,7 @@ public sealed class Grafik
     {
         var v3 = Variante == 3;
         return string.Create(CultureInfo.InvariantCulture,
-            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}");
+            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
     }
 
     /// <summary>Ehrliche Liste: was Mobile und Compatibility koennen (Doku Godot 4.5/4.6 "Overview of renderers").</summary>

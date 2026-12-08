@@ -305,17 +305,29 @@ public static class Programm
         var typ = app.GetType("Lernplattform.Spiel.StadtFlaeche", throwOnError: true)!;
         var quellen = typ.GetMethod("Quellen", BindingFlags.NonPublic | BindingFlags.Static)!;
         var version = new Avalonia.OpenGL.GlVersion(Avalonia.OpenGL.GlProfileType.OpenGLES, 3, 0);
-        foreach (var (name, instanzen) in new[] { ("stadt", false), ("instanz", true) })
+        // GP-16 (Compatibility zuerst): Teilprogramme Boden/Haus/Baum wie das Spiel ab A 1.53.3 (B-08, ShaderTeile): je Teil
+        // ein eigener Shader, der nur den Code seiner Materialien traegt; "voll" bleibt der bisherige Shader (Dateiname gleich)
+        var teile = new[] { (ShaderTeil.Voll, ""), (ShaderTeil.Boden, "_boden"), (ShaderTeil.Haus, "_haus"), (ShaderTeil.Baum, "_baum") };
+        foreach (var (name0, instanzen, teil, endung) in new[] { ("stadt", false), ("instanz", true) }.SelectMany(a => teile.Select(t => (a.Item1, a.Item2, t.Item1, t.Item2))))
         {
-            var t = quellen.Invoke(null, [true, version, false, instanzen, false, 3])!;
+            var name = name0 + endung;
+            var t = quellen.Invoke(null, [true, version, false, instanzen, false, 3, teil])!;
             var ecke = (string)t.GetType().GetField("Item1")!.GetValue(t)!;
             var pixel = (string)t.GetType().GetField("Item2")!.GetValue(t)!;
-            File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_ecke.glsl.txt"), ecke);
-            File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_pixel.glsl.txt"), pixel);
+            if (endung.Length == 0)
+            {
+                File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_ecke.glsl.txt"), ecke);
+                File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_pixel.glsl.txt"), pixel);
+            }
             var godot = GodotShader.Pixel(pixel).Replace("//ECKE", instanzen ? GodotShader.EckeInstanz(ecke) : GodotShader.EckeStadt);
             File.WriteAllText(Path.Combine(ziel, name + ".gdshader"), godot);
         }
-        Console.WriteLine("Shader des Spiels geschrieben");
+        // Merkmale je Materialmarke (-1..127) fuer die Wahl des Teils je Dreieck in der Probe (gleiche Tabelle wie
+        // ShaderTeile.MerkmalVon; Bits 1 Baum, 2 Boden, 4 Fenster)
+        File.WriteAllText(Path.Combine(ziel, "shaderteile.tabelle"),
+            "# ERZEUGT vom Ausleser: ShaderTeile.MerkmalVon(mat) fuer mat = -1 bis 127 (Bits 1 Baum, 2 Boden, 4 Fenster)\n"
+            + string.Join(" ", Enumerable.Range(-1, 129).Select(m => ((int)ShaderTeile.MerkmalVon(m)).ToString(System.Globalization.CultureInfo.InvariantCulture))) + "\n");
+        Console.WriteLine("Shader des Spiels geschrieben (voll, Boden, Haus, Baum)");
     }
 
     /// <summary>

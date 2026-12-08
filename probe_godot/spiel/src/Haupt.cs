@@ -80,6 +80,7 @@ public partial class Haupt : Node3D
         var instanzShader = GD.Load<Shader>("res://daten/instanz.gdshader");
         _stadtShader = stadtShader;
         _instanzShader = instanzShader;
+        TeileLaden(stadtShader, instanzShader);
         var texMs = uhr.Elapsed.TotalMilliseconds - lesenMs - pruefMs;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -91,9 +92,10 @@ public partial class Haupt : Node3D
         {
             lampen[i] = i < d.Lampen.Count ? new Vector4(d.Lampen[i].X, d.Lampen[i].Y, d.Lampen[i].Z, 1f) : new Vector4(0f, -100f, 0f, 0f);
         }
-        ShaderMaterial Material(Shader s)
+        ShaderMaterial Material(Shader s, int teil = 0)
         {
             var m = new ShaderMaterial { Shader = s };
+            _matTeil[m] = teil;
             m.SetShaderParameter("uTexFarbe", farbe);
             m.SetShaderParameter("uTexTiefe", normal);
             m.SetShaderParameter("uTexAn", farbe is null ? 0f : 1f);
@@ -112,19 +114,26 @@ public partial class Haupt : Node3D
             return m;
         }
         var stadtMaterial = Material(stadtShader);
+        var stadtTeile = new[] { stadtMaterial, Material(_stadtTeile[1], 1), Material(_stadtTeile[2], 2), Material(_stadtTeile[3], 3) };
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
         long dreiecke = 0;
         for (var i = 0; i < d.Netze.Count; i++)
         {
             var n = d.Netze[i];
-            meshes[i] = Netz(n);
+            (meshes[i], var flaechenTeile) = Netz(n, i);
             dreiecke += n.Indizes.Length / 3;
             // GP-10: Boden (10) und Ampellichter (4) immer; Stadtteil-Netze (12 mit, 13 ohne Kleingruen, 1 Haus) schaltet
             // KachelnAnwenden wie das Nachladen des Spiels; Fernkaesten (11) als ein Netz der nicht geladenen Stadtteile
             if (n.Art is not (5 or 11) && meshes[i] is { } mesh)
             {
-                var mi = new MeshInstance3D { Mesh = mesh, MaterialOverride = stadtMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
+                // GP-16: je Flaeche das Teilprogramm (Boden/Haus/Baum) wie das Spiel ab A 1.53.3
+                var mi = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
+                for (var f = 0; f < flaechenTeile.Length; f++)
+                {
+                    mi.SetSurfaceOverrideMaterial(f, stadtTeile[flaechenTeile[f]]);
+                    _teilZahl[flaechenTeile[f]]++;
+                }
                 AddChild(mi);
                 _koerper.Add(mi);
                 _netzKnoten[i] = mi;
@@ -138,26 +147,35 @@ public partial class Haupt : Node3D
                 _saetzeKnoten.Add((null, false));
                 continue;
             }
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = s.Lagen.Length / 16 };
+            // GP-16: Satz bekommt eine eigene Kopie des Netzes, damit jede Flaeche ihr Teilprogramm mit den Werten des Satzes traegt
+            var satzMesh = (ArrayMesh)mesh.Duplicate();
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = satzMesh, InstanceCount = s.Lagen.Length / 16 };
             for (var k = 0; k < mm.InstanceCount; k++)
             {
                 var m = s.Lagen.AsSpan(k * 16, 16);
                 mm.SetInstanceTransform(k, new Transform3D(new Basis(new Vector3(m[0], m[1], m[2]), new Vector3(m[4], m[5], m[6]), new Vector3(m[8], m[9], m[10])), new Vector3(m[12], m[13], m[14])));
             }
             instanzen += mm.InstanceCount;
-            var mat = Material(instanzShader);
-            _instanzMaterialien.Add(mat);
-            mat.SetShaderParameter("uTanneAn", s.TanneAn);
-            mat.SetShaderParameter("uTanneSaat", s.TanneSaat);
-            mat.SetShaderParameter("uTanneB", s.TanneB);
-            mat.SetShaderParameter("uTanneH", s.TanneH);
-            mat.SetShaderParameter("uTanneFuss", s.TanneFuss);
-            mat.SetShaderParameter("uLaubH", s.LaubH);
-            var mmi = new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            var satzTeile = _flaechenTeile.TryGetValue(s.Netz, out var st) ? st : [0];
+            for (var f = 0; f < satzMesh.GetSurfaceCount(); f++)
+            {
+                var teil = f < satzTeile.Length ? satzTeile[f] : 0;
+                var mat = Material(_instanzTeile[teil], teil);
+                _instanzMaterialien.Add(mat);
+                mat.SetShaderParameter("uTanneAn", s.TanneAn);
+                mat.SetShaderParameter("uTanneSaat", s.TanneSaat);
+                mat.SetShaderParameter("uTanneB", s.TanneB);
+                mat.SetShaderParameter("uTanneH", s.TanneH);
+                mat.SetShaderParameter("uTanneFuss", s.TanneFuss);
+                mat.SetShaderParameter("uLaubH", s.LaubH);
+                satzMesh.SurfaceSetMaterial(f, mat);
+                _teilZahl[teil]++;
+            }
+            var mmi = new MultiMeshInstance3D { Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             AddChild(mmi);
             _koerper.Add(mmi);
             _saetzeKnoten.Add((mmi, d.SatzGruen.Count > _saetzeKnoten.Count && d.SatzGruen[_saetzeKnoten.Count]));
-            SatzMerken(mm, mesh);
+            SatzMerken(mm, satzMesh);
         }
         // Figur: einfache Kapsel (1,8 m = 0,36 Einheiten), wie die Weisung erlaubt
         var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
@@ -169,18 +187,18 @@ public partial class Haupt : Node3D
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _ladeZeilen = string.Create(CultureInfo.InvariantCulture,
             $"Laden (ms): Datei {lesenMs:0}, Netze lesen + Pruefsummen {pruefMs:0}, Texturen + Shader {texMs:0}, Szene bauen {gesamt - lesenMs - pruefMs - texMs:0}, zusammen {gesamt:0}\n"
-            + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}");
+            + $"{d.Titel}\nNetze {d.Netze.Count}, davon bytegleich (SHA-256) {d.PruefsummenGleich}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}") + "\n" + TeileZeile();
         GD.Print(_ladeZeilen);
         FernVorbereiten(stadtMaterial);
         GrafikAnwenden();
     }
 
-    private static ArrayMesh? Netz(Stadtdaten.NetzDaten n)
+    private (ArrayMesh?, int[]) Netz(Stadtdaten.NetzDaten n, int nr)
     {
         var anzahl = n.Ecken.Length / 9;
         if (anzahl == 0 || n.Indizes.Length == 0)
         {
-            return null;
+            return (null, []);
         }
         var lage = new Vector3[anzahl];
         var normale = new Vector3[anzahl];
@@ -200,11 +218,18 @@ public partial class Haupt : Node3D
         arrays[(int)Mesh.ArrayType.Vertex] = lage;
         arrays[(int)Mesh.ArrayType.Normal] = normale;
         arrays[(int)Mesh.ArrayType.Custom0] = farbe;
-        arrays[(int)Mesh.ArrayType.Index] = n.Indizes;
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, format);
-        return mesh;
+        // GP-16: Dreiecke, die nur Baum-Code brauchen, bilden eine eigene Flaeche (wie "Kacheln teilen" des Spiels); jede Flaeche
+        // nimmt den kleinsten Teil, der keinen gebrauchten Code weglaesst (ShaderTeile.AusMerkmalen)
+        var (gruppen, teile) = TeileFuer(n);
+        foreach (var g in gruppen)
+        {
+            arrays[(int)Mesh.ArrayType.Index] = g;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, format);
+        }
+        _flaechenTeile[nr] = teile;
+        return (mesh, teile);
     }
 
     public override void _Process(double delta)
@@ -546,7 +571,7 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
-        _g.ShaderProbe = g.ShaderProbe;
+        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile;
         GrafikAnwenden();
     }
 

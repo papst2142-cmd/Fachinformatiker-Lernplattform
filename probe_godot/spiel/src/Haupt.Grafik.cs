@@ -23,7 +23,7 @@ public partial class Haupt
     private const float DunkelFaktor = 0.72f, DunstStaerke = 0.6f, DunstVon = 12f, DunstBis = 28f;
 
     private readonly Grafik _g = new();
-    private Shader? _stadtShader, _instanzShader, _stadtLicht, _instanzLicht;
+    private Shader? _stadtShader, _instanzShader;
     private readonly HashSet<ShaderMaterial> _instanzMaterialien = [];
     private readonly List<GeometryInstance3D> _koerper = [];
     private DirectionalLight3D _sonne = null!;
@@ -48,6 +48,17 @@ public partial class Haupt
     }
 
     private readonly Dictionary<(Shader, int), Shader> _probeShader = [];
+    private readonly Dictionary<Shader, Shader> _lichtShader = [];
+
+    private Shader Licht(Shader basis)
+    {
+        if (!_lichtShader.TryGetValue(basis, out var s))
+        {
+            s = LichtShader(basis);
+            _lichtShader[basis] = s;
+        }
+        return s;
+    }
 
     /// <summary>Shader-Proben, die nicht greifen (gesuchter Text fehlt im erzeugten Shader); der Bericht nennt sie, damit kein
     /// Fall still wie die Grundlage misst.</summary>
@@ -74,7 +85,11 @@ public partial class Haupt
         };
         if (neu is null || (probe == 1 && !code.Contains(Kopf, StringComparison.Ordinal)))
         {
-            _probeFehlt.Add(probe + (basis == _instanzShader ? " (Instanz-Shader)" : " (Stadt-Shader)"));
+            // Die Proben messen den Boden: nennen, wenn der Shader des Bodens (voll oder Teil Boden) nicht abgewandelt wurde
+            if (basis == _stadtTeile[0] || basis == _stadtTeile[1])
+            {
+                _probeFehlt.Add(probe + (basis == _stadtTeile[1] ? " (Stadt-Shader Teil Boden)" : " (Stadt-Shader voll)"));
+            }
             neu = code;
         }
         var s = new Shader { Code = neu };
@@ -99,11 +114,12 @@ public partial class Haupt
         var v3 = _g.Variante == 3;
         if (_stadtShader is not null && _instanzShader is not null)
         {
-            _stadtLicht ??= LichtShader(_stadtShader);
-            _instanzLicht ??= LichtShader(_instanzShader);
+            var gewechselt = 0;
             foreach (var m in _materialien)
             {
-                var soll = _instanzMaterialien.Contains(m) ? (v3 ? _instanzLicht : _instanzShader) : (v3 ? _stadtLicht : _stadtShader);
+                var teil = _g.OhneTeile || !_matTeil.TryGetValue(m, out var t) ? 0 : t;
+                var basis = _instanzMaterialien.Contains(m) ? _instanzTeile[teil] : _stadtTeile[teil];
+                var soll = v3 ? Licht(basis) : basis;
                 if (!v3 && _g.ShaderProbe > 0)
                 {
                     soll = ProbeShader(soll, _g.ShaderProbe);
@@ -111,8 +127,11 @@ public partial class Haupt
                 if (m.Shader != soll)
                 {
                     m.Shader = soll;
+                    gewechselt++;
                 }
             }
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"Shader je Material: volles Programm {_materialien.Count(m => m.Shader == _stadtTeile[0] || m.Shader == _instanzTeile[0])} von {_materialien.Count}, gewechselt {gewechselt}"));
         }
         _sonne.Visible = v3;
         var schatten = v3 && _g.Schatten > 0;
@@ -296,6 +315,9 @@ public partial class Haupt
         ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 4; }),
         ("Boden-Shader: nur Boden ohne sRGB-Umrechnung (wirkt nur unter Mobile)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 5; }),
         ("Boden-Shader: nur Boden 75 %", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.Aufloesung = 75; }),
+        // GP-16 Gegenprobe Teilprogramme: dieselben Faelle mit dem vollen Programm fuer alle Flaechen (Stand bis A 1.53.2)
+        ("Gegenprobe ohne Teilprogramme: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
+        ("Gegenprobe ohne Teilprogramme: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)

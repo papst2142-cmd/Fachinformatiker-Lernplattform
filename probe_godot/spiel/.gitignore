@@ -1,5 +1,6 @@
 # erzeugt vom Ausleser (CI und lokal), nie einchecken
 daten/stadt1.gpn
+daten/shaderteile.tabelle
 daten/*.png
 daten/*.gdshader
 daten/*.glsl
