@@ -43,7 +43,9 @@ internal static class GodotSpielStart
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
                 var u = new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version);
                 var rueck = await Lernplattform.Spiel.Godot.GodotStart.Runde(daten, u).ConfigureAwait(false);
-                global::Android.Util.Log.Info("LPSPIEL", $"runde={r} ms={uhr.ElapsedMilliseconds} pid={global::Android.OS.Process.MyPid()} rueckgabe={(rueck is null ? "-" : rueck.Json().ReplaceLineEndings(" "))}");
+                // pid vorab: "::" in einer {}-Luecke liest C# als Formatangabe (Lauf 48078358280: CS0103 'global')
+                var pid = global::Android.OS.Process.MyPid();
+                global::Android.Util.Log.Info("LPSPIEL", $"runde={r} ms={uhr.ElapsedMilliseconds} pid={pid} rueckgabe={(rueck is null ? "-" : rueck.Json().ReplaceLineEndings(" "))}");
                 global::Android.Util.Log.Info("LPSPIEL", "grafikweg " + Lernplattform.Spiel.Godot.GodotStart.BerichtZeile(daten));
                 await Task.Delay(3000).ConfigureAwait(false);
             }
