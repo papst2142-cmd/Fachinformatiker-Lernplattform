@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Godot;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -284,9 +285,9 @@ public partial class Haupt : Node3D
             _saetzeKnoten.Add((mmi, d.SatzGruen.Count > _saetzeKnoten.Count && d.SatzGruen[_saetzeKnoten.Count]));
             SatzMerken(mm, satzMesh);
         }
-        // Figur: einfache Kapsel (1,8 m = 0,36 Einheiten), wie die Weisung erlaubt
+        // Figur: Kapsel in Groesse und Augenhoehe der Spielfigur (GP-37: Kapsel bleibt in Phase 1, Masse aus der Engine)
         var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-        _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.06f, Height = 0.36f }, MaterialOverride = figurMat };
+        _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe }, MaterialOverride = figurMat };
         AddChild(_figur);
         _koerper.Add(_figur);
         _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
@@ -484,7 +485,7 @@ public partial class Haupt : Node3D
         {
             return;
         }
-        _figur.Position = _ort + new Vector3(0, 0.18f, 0);
+        _figur.Position = _ort + new Vector3(0, Kapsel.MitteY, 0);
         var ziel = _kamZiel ?? _ort;
         // wie Kamera.AugeNormal der Engine: Ziel + (sin d * w, Abstand * sin n, cos d * w), w = Abstand * cos n
         var n = Mathf.DegToRad(_neigung);
@@ -855,6 +856,10 @@ public partial class Haupt : Node3D
             ("35_bahnuebergang_blick1_tag", Tag, 0f, 3.5f, 14f, Boden(32f, 17f)), ("36_bahnuebergang_blick2_tag", Tag, 90f, 3.5f, 14f, Boden(32f, 17f)),
             ("37_bahnuebergang_blick3_tag", Tag, 180f, 3.5f, 14f, Boden(32f, 17f)), ("38_bahnuebergang_blick4_tag", Tag, 270f, 3.5f, 14f, Boden(32f, 17f)),
             ("39_bahnuebergang_oben_tag", Tag, 0f, 4.5f, 60f, Boden(32f, 17f)),
+            // GP-36 R1: Nahaufnahmen der Ecken des Belags (31,851..32,516 / 16,64..17,36) am hinteren Rand, je aus der Richtung
+            // von Bild 35 (Drehung 0) und Bild 37 (Drehung 180)
+            ("40_ecke_links_blick1_tag", Tag, 0f, 1.3f, 22f, Boden(31.85f, 16.64f)), ("41_ecke_rechts_blick1_tag", Tag, 0f, 1.3f, 22f, Boden(32.52f, 16.64f)),
+            ("42_ecke_links_blick3_tag", Tag, 180f, 1.3f, 22f, Boden(32.52f, 17.36f)), ("43_ecke_rechts_blick3_tag", Tag, 180f, 1.3f, 22f, Boden(31.85f, 17.36f)),
         ];
     }
 

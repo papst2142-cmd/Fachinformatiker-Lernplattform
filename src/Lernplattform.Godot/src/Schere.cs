@@ -280,6 +280,8 @@ public static class Schere
         var o = new Ausgabe(stellen?.Rampe);
         var rest = new List<int>();
         var gehweg = new List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)>();
+        var belag = stellen is { Rampe.Da: true } ? BelagHoehen(e, ix, decken) : [];
+        float RampenAlt(Dreieck d, float y) => stellen is { Rampe.Da: true } ? Rampenhoehe(y, Mitte2(d), belag) : y;
         // Gruppen gleicher Schicht (Hoehe) und gleicher Farbe werden als Ganzes geschnitten (weniger Dreiecke als je Dreieck)
         var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
         for (var t = 0; t < ix.Length; t += 3)
@@ -309,7 +311,7 @@ public static class Schere
                     continue;
                 }
                 var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f || WegHoch(ymax, fa);
-                o.Alt = ymax;
+                o.Alt = RampenAlt(d, ymax);
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg ? BodenY + Bordstein : Ziel(ymax));
                 if (istGehweg)
                 {
@@ -321,7 +323,7 @@ public static class Schere
                 // Tuerweg (steigt von der Tuer zum Gehweg an): eben auf den Boden
                 var d = Neu(e, a, b, c, ymax);
                 var hoch = WegHoch(ymax, Farbe(e, a));
-                o.Alt = ymax;
+                o.Alt = RampenAlt(d, ymax);
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), hoch ? BodenY + Bordstein : BodenY);
                 if (hoch)
                 {
@@ -333,6 +335,14 @@ public static class Schere
                 && !(stellen?.Rampe.Abstand(Mitte(e, a, b, c)) < 0.01f))
             {
                 // Seiten- und Randflaechen der Schichten (Kanten zwischen Boden und Schicht): entfallen, die Schichten liegen jetzt flach
+            }
+            else if (stellen is { Rampe.Da: true } && !oben && ymin >= StadtSzene.Hoehe.Gleisbett - 0.0005f
+                && Math.Abs(ymax - StadtSzene.Hoehe.Uebergang) < 0.0005f && stellen.Rampe.Abstand(Mitte(e, a, b, c)) < 0.01f)
+            {
+                // GP-36 R1/R2: Seitenflaechen des Belags eines Bahnuebergangs: Oberkante auf die neue Hoehe des Belags (wie die
+                // Strasse bzw. der Weg, die ueber ihn fuehren), sonst stuende die Kante ueber Strasse und Gehweg
+                var neu = Rampenhoehe(ymax, Mitte(e, a, b, c), belag);
+                o.KopieOben(e, a, b, c, ymax, neu);
             }
             else if (stellen is null)
             {
@@ -356,7 +366,7 @@ public static class Schere
             {
                 ueber.UnionWith(decken.Ueber(d, h => h.Y > y + 0.0005f));
             }
-            o.Alt = y;
+            o.Alt = RampenAlt(liste[0], y);
             var stuecke = o.MinusGruppe(liste, [.. ueber], ziel, farbe);
             if (istGehweg)
             {
@@ -366,6 +376,47 @@ public static class Schere
         o.Alt = float.NaN;
         BordsteinKanten(o, gehweg, stellen?.Rampe);
         return o.Fertig();
+    }
+
+    private static Vector2 Mitte2(Dreieck d) => (d.P0 + d.P1 + d.P2) / 3f;
+
+    /// <summary>
+    /// GP-36 (R1, R3): Hoehe, auf die eine Schicht an der Rampe vor dem Bahnuebergang zurueckkehrt. Markierungen (Mittellinie,
+    /// Zebra, Haltelinien; alle auf Hoehe.Mittellinie) liegen auf der Strasse und folgen ihrer Rampe (vorher stiegen sie steiler als
+    /// die Strasse: schief/versetzt); der Belag des Bahnuebergangs liegt auf der Hoehe der Strasse bzw. des Wegs, der ueber ihn
+    /// fuehrt (vorher 0,012 bzw. 0,024 hoeher: Kante an den Ecken und dunkle Seitenflaeche). Alles andere: alte Hoehe.
+    /// </summary>
+    private static float Rampenhoehe(float y, Vector2 mitte, List<(Vector2 Min, Vector2 Max, float Hoehe)> belag)
+    {
+        if (Math.Abs(y - StadtSzene.Hoehe.Mittellinie) < 0.0005f)
+        {
+            return StadtSzene.Hoehe.Strasse;
+        }
+        if (Math.Abs(y - StadtSzene.Hoehe.Uebergang) >= 0.0005f)
+        {
+            return y;
+        }
+        foreach (var (min, max, hoehe) in belag)
+        {
+            if (mitte.X >= min.X - 0.002f && mitte.X <= max.X + 0.002f && mitte.Y >= min.Y - 0.002f && mitte.Y <= max.Y + 0.002f)
+            {
+                return hoehe;
+            }
+        }
+        return StadtSzene.Hoehe.Strasse;
+    }
+
+    /// <summary>Belag-Dreiecke der Bahnuebergaenge eines Stadtteils mit der Hoehe des Wegs darunter: Strasse, wenn eine Strasse
+    /// unter dem Belag weiterlaeuft, sonst Fussweg.</summary>
+    private static List<(Vector2 Min, Vector2 Max, float Hoehe)> BelagHoehen(float[] e, uint[] ix, Gitter decken)
+    {
+        var aus = new List<(Vector2, Vector2, float)>();
+        foreach (var d in Flache(e, ix, StadtSzene.Hoehe.Uebergang - 0.0005f, StadtSzene.Hoehe.Uebergang + 0.0005f))
+        {
+            var strasse = decken.Ueber(d, h => Math.Abs(h.Y - StadtSzene.Hoehe.Strasse) < 0.0005f).Count > 0;
+            aus.Add((d.Min, d.Max, strasse ? StadtSzene.Hoehe.Strasse : StadtSzene.Hoehe.Weg));
+        }
+        return aus;
     }
 
     /// <summary>GP-33 (GP-15 F3): die Dinge eines Stadtteils (Laternen, Masten, Haeuschen, Baenke, Baeume ...) als Gruppen
@@ -736,7 +787,21 @@ public static class Schere
             }
         }
 
-        public void Viereck(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector3 f)
+        /// <summary>Wie <see cref="Kopie"/>, aber Ecken auf Hoehe <paramref name="von"/> kommen auf <paramref name="nach"/>.</summary>
+        public void KopieOben(float[] e, int a, int b, int c, float von, float nach)
+        {
+            foreach (var k in new[] { a, b, c })
+            {
+                _i.Add((uint)(_e.Count / Z));
+                _alt.Add(float.NaN);
+                for (var j = 0; j < Z; j++)
+                {
+                    _e.Add(j == 1 && Math.Abs(e[(k * Z) + 1] - von) < 0.0005f ? nach : e[(k * Z) + j]);
+                }
+            }
+        }
+
+                public void Viereck(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector3 f)
         {
             var ia = Ecke(a, n, f);
             var ib = Ecke(b, n, f);

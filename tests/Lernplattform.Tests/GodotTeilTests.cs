@@ -159,4 +159,22 @@ public sealed class GodotTeilTests
             Directory.Delete(ordner, true);
         }
     }
+
+    /// <summary>
+    /// GP-37 (Nico F4 = a): die Kapsel hat Groesse und Augenhoehe der Spielfigur (Masse aus der Engine), damit die neue Figur
+    /// spaeter nur eingesetzt wird. Gegenprobe: der Godot-Teil nimmt die Kapsel-Masse, keine eigenen Zahlen (vorher 0,36/0,06/0,18).
+    /// </summary>
+    [Fact]
+    public void Kapsel_GroesseUndAugenhoeheDerSpielfigur()
+    {
+        Assert.Equal(1.8f * 0.2f, Kapsel.Hoehe, 5);
+        Assert.Equal(Lernplattform.Core.Spiel.Probe.Figur.StadtHoehe, Kapsel.Hoehe);
+        Assert.Equal((float)Lernplattform.Core.Spiel.Probe.StadtSzene.FigurRadius, Kapsel.Radius);
+        Assert.Equal(Lernplattform.Core.Spiel.IchSicht.AugeAnteil * Kapsel.Hoehe, Kapsel.AugeY);
+        Assert.InRange(Kapsel.AugeY, Kapsel.MitteY, Kapsel.Hoehe - Kapsel.Radius);
+        var haupt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.cs"));
+        Assert.Contains("new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe }", haupt);
+        Assert.Contains("new Vector3(0, Kapsel.MitteY, 0)", haupt);
+        Assert.DoesNotContain("Height = 0.36f", haupt);
+    }
 }
