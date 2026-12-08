@@ -67,7 +67,9 @@ SPIEL_DATEI = "spiel.json"
 # (erst diese App liest und prueft spiel.json mit den neuen Aufgabenformen).
 # Weisung P12-537: FIDP Stand 4 mit dem Abschnitt spiel (FIDP-Spielaufgaben) braucht wie FIAE Stand 7 A 1.34.0.
 # Weisung P12-537 (FIDV): FIDV Stand 4 mit dem Abschnitt spiel (FIDV-Spielaufgaben) braucht ebenso A 1.34.0.
-LERNEN_TESTDATEIEN = {"si": (1, "A 1.30.0"), "ae": (7, "A 1.34.0"), "dpa": (4, "A 1.34.0"), "dv": (4, "A 1.34.0")}
+# A 1.54.0 (Pruefung 2026, Weisungen L-05/L-29): neue Saetze 2026 (Format 7) und geloeschte alte Saetze verschieben die Stellen
+# aller Pruefungssaetze; darum neuer Stand aller vier Pakete, braucht A 1.54.0.
+LERNEN_TESTDATEIEN = {"si": (2, "A 1.54.0"), "ae": (8, "A 1.54.0"), "dpa": (5, "A 1.54.0"), "dv": (5, "A 1.54.0")}
 
 
 def lernen_testdatei(fr):
@@ -79,6 +81,10 @@ def _satz_format(quelle_format, eigene):
     """Format der Saetze im Paket: 4 nur mit neuer Fassung oder Klassen-/Use-Case-Diagramm, 3 nur mit Satzpaar, sonst 2
     (aeltere Apps lesen ein Paket ohne diese Felder weiter)."""
     roh = [json.dumps(e["satz"], ensure_ascii=False) for e in eigene]
+    # A 1.54.0 (Pruefung 2026): Format 7 nur, wenn ein Satz den Aufbau "2026" hat; sonst hoechstens 6
+    if any(e["satz"].get("aufbau") == "2026" for e in eigene):
+        return quelle_format
+    quelle_format = min(quelle_format, 6)
     # A 1.20.0: Schreibtischtest, Ausgabe oder Datenauszug (Format 6) nur, wenn ein Satz eins hat; sonst hoechstens 5
     if any('"form": "schreibtischtest"' in r or '"art": "ausgabe"' in r or '"art": "daten"' in r for r in roh):
         return quelle_format

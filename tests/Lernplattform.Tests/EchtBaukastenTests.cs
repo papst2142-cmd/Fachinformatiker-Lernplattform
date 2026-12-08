@@ -15,7 +15,7 @@ public class EchtBaukastenTests
 {
     private static readonly string Datei = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", EchtSaetze.Datei);
 
-    private static EchtSatz B1 => EchtSaetze.Laden(File.ReadAllBytes(Datei)).Saetze.Single(s => s.Kennung == "si_b1_01");
+    private static EchtSatz B1 => EchtSaetze.Laden(EchtTestDatei.Vor2026).Saetze.Single(s => s.Kennung == "si_b1_01");
 
     private static EchtTeil ErTeil => B1.Aufgaben[2].Teile.Single(t => t.Antwort.Form == EchtSaetze.FormZeichnen);
 

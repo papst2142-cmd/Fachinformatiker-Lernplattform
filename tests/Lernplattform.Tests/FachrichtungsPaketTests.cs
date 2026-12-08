@@ -29,7 +29,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// seit A 1.25.0 A 1.25.0 (FIDV Stand 3 ebenso); seit A 1.26.0 A 1.26.0 (FIAE Stand 6 ebenso);
     /// seit Weisung P12-510 A 1.34.0 (FIAE Stand 7 mit dem Abschnitt spiel braucht sie).
     /// </summary>
-    private const string App = "A 1.34.0";
+    private const string App = "A 1.54.0";
 
     /// <summary>
     /// A 1.8.0: Stand und braucht_app des echten Pakets je Fachrichtung, gleich paket_bauen.LERNEN_TESTDATEIEN (FIAE Stand 2 mit
@@ -41,14 +41,16 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// Seit A 1.30.0 FISI Stand 1 (die FISI-Inhalte aus inhalte_csharp und die Stellen aus inhalte/, braucht A 1.30.0).
     /// Seit Weisung P12-510 FIAE Stand 7 (dazu der Abschnitt spiel mit den FIAE-Spielaufgaben, braucht A 1.34.0).
     /// Seit Weisung P12-537 FIDP Stand 4 (dazu der Abschnitt spiel mit den FIDP-Spielaufgaben, braucht A 1.34.0), danach ebenso FIDV Stand 4.
-    /// Die Dateien lernen_ae_1 bis lernen_ae_6, lernen_dpa_1 bis lernen_dpa_3, lernen_dv_1 bis lernen_dv_3 bleiben als echte Testdateien liegen.
+    /// Seit A 1.54.0 (Pruefung 2026, Weisungen L-05/L-29) alle vier neu: FISI Stand 2, FIAE Stand 8, FIDP und FIDV Stand 5 (Saetze 2026
+    /// im Format 7 angehaengt, alte Saetze geloescht, dadurch neue Stellen; braucht A 1.54.0).
+    /// Die Dateien lernen_ae_1 bis lernen_ae_7, lernen_dpa_1 bis lernen_dpa_4, lernen_dv_1 bis lernen_dv_4, lernen_si_1 bleiben als echte Testdateien liegen.
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
     {
-        "ae" => (7, "A 1.34.0"),
-        "dpa" => (4, "A 1.34.0"),
-        "dv" => (4, "A 1.34.0"),
-        "si" => (1, "A 1.30.0"),
+        "ae" => (8, "A 1.54.0"),
+        "dpa" => (5, "A 1.54.0"),
+        "dv" => (5, "A 1.54.0"),
+        "si" => (2, "A 1.54.0"),
         _ => (2, "A 1.18.0"),
     };
 
@@ -217,8 +219,9 @@ public sealed class FachrichtungsPaketTests : IDisposable
         // A 1.8.0 (P12-372): dazu die 5 neuen Fassungen (gleiche Kennung, hinten angehaengt); A 1.12.0 (P12-390): dazu 1 (P12-393)
         // A 1.12.0: 25 + 1 Struktogramm-Fassung (ae_b2_08, P12-393) = 26; A 1.18.0 (L0, Nico 1b): die 10 alten Saetze und die
         // 6 aelteren Fassungen sind geloescht, es bleiben 10, und das Paket traegt keinen Ausschluss mehr; A 1.20.0 (P12-446):
-        // dazu die Schreibtischtest-Fassung ae_b2_09 (hinten angehaengt, die alte bleibt) = 11
-        Assert.Equal(11, e.Lernen.Saetze.Count);
+        // dazu die Schreibtischtest-Fassung ae_b2_09 (hinten angehaengt, die alte bleibt) = 11; A 1.54.0 (Pruefung 2026, L-05): die
+        // alte Fassung von ae_b2_09 ist geloescht = 10
+        Assert.Equal(10, e.Lernen.Saetze.Count);
         Assert.Empty(e.Lernen.Ausschluss);
         // A 1.26.0 (Weisung P12-479): dazu 60 Karten und 20 AP2-Szenarien der FIAE-Pruefungsaufgaben (Stand 6)
         Assert.Equal(1560, e.Lernen.Listen["karteikarten"].Count);
@@ -700,7 +703,9 @@ public sealed class FachrichtungsPaketTests : IDisposable
         // A 1.18.0 (L0, Nico 1b): geloescht 1 FIAE-Quizfrage, 10 alte FIAE-Saetze und 6 aeltere Fassungen
         // A 1.20.0 (P12-446): dazu die Schreibtischtest-Fassung ae_b2_09 (die zwei AP1-Fassungen gelten fuer alle, bleiben in der App)
         // A 1.24.0 (P12-477): dazu 60 FIDP-Karten, 80 FIDP-Quizfragen und 20 FIDP-AP2-Szenarien; A 1.25.0 ebenso FIDV, A 1.26.0 ebenso FIAE
-        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1 + 60 + 80 + 20 + 60 + 80 + 20 + 60 + 80 + 20, platzhalter);
+        // A 1.54.0 (Pruefung 2026, L-05): geloescht die alte Fassung ae_b2_09 und je 10 alte FIDP- und FIDV-Saetze, dazu je 10 Saetze 2026
+        Assert.Equal(4500 + 6361 + 990 + 150 + 54 + 40 + 5 + 1 - 1 - 10 - 6 + 1 + 60 + 80 + 20 + 60 + 80 + 20 + 60 + 80 + 20
+            - 1 - 10 - 10 + 10 + 10, platzhalter);
         Assert.DoesNotContain(bau.Keys, k => Geschnitten.Any(fr => k.Contains("." + fr + ".", StringComparison.Ordinal)));
         var ordner = AppOrdner();
         Assert.All(Geschnitten, fr => Assert.True(ordner.Fehlt(fr), fr));
