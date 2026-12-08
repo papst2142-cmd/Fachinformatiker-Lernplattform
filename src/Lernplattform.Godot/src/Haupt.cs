@@ -850,6 +850,10 @@ public partial class Haupt : Node3D
             // GP-33: abgesenkte Dinge nah (Laterne am Start, Haltestelle 21,3 / 46,4), flach von der Seite
             ("31_laterne_fuss_tag", Tag, 90f, 1.6f, 8f, Boden(lampe.X, lampe.Z)), ("32_haltestelle_tag", Tag, 180f, 2.2f, 12f, Boden(21.1f, 46.6f)),
             ("33_bahnuebergang_tag", Tag, 90f, 3f, 20f, Boden(32f, 17f)), ("34_bahnuebergang_seite_tag", Tag, 0f, 2.5f, 8f, Boden(32f, 17f)),
+            // GP-34 Frage 1a: Rampe vor dem Bahnuebergang, Tag, 4 Blickwinkel flach (Rampe sichtbar) und einmal von oben
+            ("35_bahnuebergang_blick1_tag", Tag, 0f, 3.5f, 14f, Boden(32f, 17f)), ("36_bahnuebergang_blick2_tag", Tag, 90f, 3.5f, 14f, Boden(32f, 17f)),
+            ("37_bahnuebergang_blick3_tag", Tag, 180f, 3.5f, 14f, Boden(32f, 17f)), ("38_bahnuebergang_blick4_tag", Tag, 270f, 3.5f, 14f, Boden(32f, 17f)),
+            ("39_bahnuebergang_oben_tag", Tag, 0f, 4.5f, 60f, Boden(32f, 17f)),
         ];
     }
 

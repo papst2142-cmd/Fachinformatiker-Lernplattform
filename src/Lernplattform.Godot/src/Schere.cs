@@ -36,6 +36,9 @@ public static class Schere
     private static readonly float BodenY = StadtSzene.Hoehe.Boden;
     private static readonly float GehwegY = StadtSzene.Hoehe.Gehweg;
 
+    /// <summary>Farbe des Gleisbetts (StadtSzene.Farben.Gleisbett "#8E8AA3", in der Engine nicht oeffentlich).</summary>
+    private static readonly Vector3 GleisbettFarbe = Netz.Farbe("#8E8AA3");
+
     /// <summary>Schichten, die auf ihrer Hoehe bleiben (Park, Ufer, Wasser/Gleisbett); alles andere Flache im Band kommt auf
     /// den Boden (Weg, Tuerweg mit Rampe, Gehweg + Bordstein, Strasse, Flaeche, Markierungen, Uebergang).</summary>
     /// GP-33 (Fund 08.12., Bahnuebergang-Foto): die Schwellen (Oberkante 0,05 auf dem Gleisbett) bleiben auch, sonst kamen
@@ -78,6 +81,7 @@ public static class Schere
         // ohne Kleingruen der Boden unter den Kleingruen-Flaechen (Fund 08.12., 18 Loecher)
         var decken = new Dictionary<int, List<Dreieck>> { [12] = [], [13] = [] };
         var schichten = new Dictionary<int, List<(Dreieck D, float NeuY)>> { [12] = [], [13] = [] };
+        var gleisbett = new List<(Vector2, Vector2, Vector2)>();
         var indizes = new uint[netze.Count][];
         for (var n = 0; n < netze.Count; n++)
         {
@@ -93,11 +97,20 @@ public static class Schere
                 {
                     decken[art].Add(d);
                     schichten[art].Add((d, NeuY(d.Y, Farbe(e, d.A))));
+                    // Gleisbereich G = Gleisbett und Belag der Bahnuebergaenge (Hoehe.Uebergang gibt es nur dort, StadtSzene.Uebergang;
+                    // der Belag ragt 0,12 ueber das Gleisbett hinaus und bleibt so ganz wie heute)
+                    if ((Math.Abs(d.Y - StadtSzene.Hoehe.Gleisbett) < 0.0003f && Vector3.Distance(Farbe(e, d.A), GleisbettFarbe) < 0.01f)
+                        || Math.Abs(d.Y - StadtSzene.Hoehe.Uebergang) < 0.0003f)
+                    {
+                        gleisbett.Add((d.P0, d.P1, d.P2));
+                    }
                 }
             }
         }
         var gitter = new Dictionary<int, Gitter> { [12] = new Gitter(decken[12]), [13] = new Gitter(decken[13]) };
-        var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12]), [13] = new Schichten(schichten[13]) };
+        // GP-34 Frage 1a: Gleisbereich (Gleisbett) bleibt wie heute, Strasse und Gehweg steigen davor mit einer Rampe an
+        var rampe = new Rampe([.. gleisbett.Distinct()]);
+        var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12], rampe), [13] = new Schichten(schichten[13], rampe) };
         // je Netz unabhaengig (Decken und Schichten nur gelesen, jede Tesselierung mit eigenem Speicher): parallel
         var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13).ToArray();
         var ergebnisse = new Ergebnis[arbeit.Length];
@@ -163,6 +176,9 @@ public static class Schere
         var p2 = P(c);
         return new Dreieck(a, b, c, y, p0, p1, p2, Vector2.Min(p0, Vector2.Min(p1, p2)), Vector2.Max(p0, Vector2.Max(p1, p2)));
     }
+
+    private static Vector2 Mitte(float[] e, int a, int b, int c) =>
+        new((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
 
     private static Vector3 Farbe(float[] e, int i) => new(e[(i * Z) + 6], e[(i * Z) + 7], e[(i * Z) + 8]);
 
@@ -261,7 +277,7 @@ public static class Schere
     private static (float[] Ecken, uint[] Indizes) StadtteilSchneiden(float[] e, uint[] ix, Gitter decken, Schichten? stellen, Zaehlung zaehlung,
         List<(Vector2 Fuss, float Unten)> fuesse)
     {
-        var o = new Ausgabe();
+        var o = new Ausgabe(stellen?.Rampe);
         var rest = new List<int>();
         var gehweg = new List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)>();
         // Gruppen gleicher Schicht (Hoehe) und gleicher Farbe werden als Ganzes geschnitten (weniger Dreiecke als je Dreieck)
@@ -293,6 +309,7 @@ public static class Schere
                     continue;
                 }
                 var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f || WegHoch(ymax, fa);
+                o.Alt = ymax;
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg ? BodenY + Bordstein : Ziel(ymax));
                 if (istGehweg)
                 {
@@ -304,6 +321,7 @@ public static class Schere
                 // Tuerweg (steigt von der Tuer zum Gehweg an): eben auf den Boden
                 var d = Neu(e, a, b, c, ymax);
                 var hoch = WegHoch(ymax, Farbe(e, a));
+                o.Alt = ymax;
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), hoch ? BodenY + Bordstein : BodenY);
                 if (hoch)
                 {
@@ -311,7 +329,8 @@ public static class Schere
                     gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
                 }
             }
-            else if (!oben && ymax <= AbsenkenBis && ymin >= -0.0025f && ymax > StadtSzene.Hoehe.Park + 0.0005f && !Bleibt(ymax))
+            else if (!oben && ymax <= AbsenkenBis && ymin >= -0.0025f && ymax > StadtSzene.Hoehe.Park + 0.0005f && !Bleibt(ymax)
+                && !(stellen?.Rampe.Abstand(Mitte(e, a, b, c)) < 0.01f))
             {
                 // Seiten- und Randflaechen der Schichten (Kanten zwischen Boden und Schicht): entfallen, die Schichten liegen jetzt flach
             }
@@ -337,13 +356,15 @@ public static class Schere
             {
                 ueber.UnionWith(decken.Ueber(d, h => h.Y > y + 0.0005f));
             }
+            o.Alt = y;
             var stuecke = o.MinusGruppe(liste, [.. ueber], ziel, farbe);
             if (istGehweg)
             {
                 gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, farbe)));
             }
         }
-        BordsteinKanten(o, gehweg);
+        o.Alt = float.NaN;
+        BordsteinKanten(o, gehweg, stellen?.Rampe);
         return o.Fertig();
     }
 
@@ -457,6 +478,13 @@ public static class Schere
             zaehlung.Dinge++;
             var fuss = summe / zahl;
             var dy = stellen.Versatz(fuss, kasten[w].Min.Y);
+            if (dy == 0f && kasten[w].Min.Y < DeckeVon && stellen.Oben(fuss, kasten[w].Max.Y + 0.003f) is { } deckel
+                && deckel.Alt >= kasten[w].Max.Y - 0.0005f && deckel.Neu < deckel.Alt)
+            {
+                // GP-34: Ding auf dem Boden, das heute ganz unter einer Schicht verschwindet (Sockel des Andreaskreuzes unter dem
+                // Gehweg): sinkt mit der Schicht, damit es auch nach dem Absenken und an der Rampe darunter bleibt
+                dy = deckel.Neu - deckel.Alt;
+            }
             var schichtAlt = liste is null ? 0f : stellen.Oben(fuss)?.Alt ?? -1f;
             liste?.Append(System.FormattableString.Invariant($"{fuss.X:0.###} {fuss.Y:0.###} {kasten[w].Min.Y:0.####} {kasten[w].Max.Y:0.###} {kasten[w].Min.X:0.##} {kasten[w].Min.Z:0.##} {kasten[w].Max.X:0.##} {kasten[w].Max.Z:0.##} {dy:0.####} {schichtAlt:0.####}\n"));
             fuesse.Add((fuss, kasten[w].Min.Y + dy));
@@ -505,8 +533,11 @@ public static class Schere
         private const float Zelle = 2f;
         private readonly Dictionary<(int, int), List<(Dreieck D, float NeuY)>> _zellen = [];
 
-        internal Schichten(List<(Dreieck D, float NeuY)> alle)
+        public Rampe Rampe { get; }
+
+        internal Schichten(List<(Dreieck D, float NeuY)> alle, Rampe rampe)
         {
+            Rampe = rampe;
             foreach (var s in alle)
             {
                 for (var x = Zahl(s.D.Min.X); x <= Zahl(s.D.Max.X); x++)
@@ -538,7 +569,7 @@ public static class Schere
                 if (d.Y <= grenze && (beste is null || d.Y > beste.Value.Item1) && p.X >= d.Min.X && p.X <= d.Max.X && p.Y >= d.Min.Y && p.Y <= d.Max.Y
                     && Innen(p, d.P0, d.P1, d.P2))
                 {
-                    beste = (d.Y, neuY);
+                    beste = (d.Y, Rampe.Hoehe(p, neuY, d.Y));
                 }
             }
             return beste;
@@ -559,7 +590,7 @@ public static class Schere
     }
 
     /// <summary>Senkrechte Kante entlang des Umrisses aller Gehweg-Stuecke (von der Bodenhoehe bis zur Gehweg-Oberkante).</summary>
-    private static void BordsteinKanten(Ausgabe o, List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)> gehweg)
+    private static void BordsteinKanten(Ausgabe o, List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)> gehweg, Rampe? rampe = null)
     {
         if (gehweg.Count == 0)
         {
@@ -590,6 +621,19 @@ public static class Schere
                 }
                 // Umriss gegen den Uhrzeigersinn (Positive): aussen liegt rechts der Laufrichtung
                 var n = Vector2.Normalize(new Vector2(richtung.Y, -richtung.X));
+                if (rampe is not null && rampe.Nahe(Vector2.Min(pa, pb), Vector2.Max(pa, pb)))
+                {
+                    // GP-34: an der Rampe und im Gleisbereich in kurzen Stuecken, damit die
+                    // Oberkante der Rampe folgt (Ausgabe.Fertig hebt die Oberkante an)
+                    var stuecke = Math.Max(1, (int)MathF.Ceiling(richtung.Length() / Rampe.Raster));
+                    for (var s = 0; s < stuecke; s++)
+                    {
+                        var qa = pa + (richtung * (s / (float)stuecke));
+                        var qb = pa + (richtung * ((s + 1) / (float)stuecke));
+                        o.Kante(qa, qb, oben, new Vector3(n.X, 0, n.Y), farbe);
+                    }
+                    continue;
+                }
                 o.Viereck(new Vector3(pa.X, BodenY, pa.Y), new Vector3(pb.X, BodenY, pb.Y), new Vector3(pb.X, oben, pb.Y), new Vector3(pa.X, oben, pa.Y),
                     new Vector3(n.X, 0, n.Y), farbe);
             }
@@ -646,16 +690,36 @@ public static class Schere
     }
 
     /// <summary>Neue Ecken und Dreiecke (9 Zahlen je Ecke wie Netz: Lage, Normale, Farbe).</summary>
-    private sealed class Ausgabe
+    private sealed class Ausgabe(Rampe? rampe = null)
     {
         private readonly List<float> _e = [];
         private readonly List<uint> _i = [];
+
+        /// <summary>GP-34: alte Hoehe der Schicht je Ecke (NaN: keine Schicht, z. B. Dinge, Unterkante der Bordsteinkante).</summary>
+        private readonly List<float> _alt = [];
+
+        /// <summary>Alte Hoehe der Schicht, die gerade ausgegeben wird.</summary>
+        public float Alt = float.NaN;
 
         private uint Ecke(Vector3 p, Vector3 n, Vector3 f)
         {
             var nr = (uint)(_e.Count / Z);
             _e.AddRange([p.X, p.Y, p.Z, n.X, n.Y, n.Z, f.X, f.Y, f.Z]);
+            _alt.Add(Alt);
             return nr;
+        }
+
+        /// <summary>Bordsteinkante an der Rampe: Unterkante bleibt am Boden, Oberkante ist Gehweg (folgt der Rampe).</summary>
+        public void Kante(Vector2 a, Vector2 b, float oben, Vector3 n, Vector3 f)
+        {
+            Alt = float.NaN;
+            var ia = Ecke(new Vector3(a.X, BodenY, a.Y), n, f);
+            var ib = Ecke(new Vector3(b.X, BodenY, b.Y), n, f);
+            Alt = GehwegY;
+            var ic = Ecke(new Vector3(b.X, oben, b.Y), n, f);
+            var id = Ecke(new Vector3(a.X, oben, a.Y), n, f);
+            Alt = float.NaN;
+            _i.AddRange([ia, ib, ic, ia, ic, id]);
         }
 
         public void Kopie(float[] e, int a, int b, int c, float dy = 0f)
@@ -663,6 +727,7 @@ public static class Schere
             foreach (var k in new[] { a, b, c })
             {
                 _i.Add((uint)(_e.Count / Z));
+                _alt.Add(float.NaN);
                 for (var j = 0; j < Z; j++)
                 {
                     // nur die Hoehe verschieben (x + 0 machte aus -0 eine +0: Bytes ungleich dem Entwurf, Fund 08.12.)
@@ -796,7 +861,82 @@ public static class Schere
             return neu;
         }
 
-        public (float[] Ecken, uint[] Indizes) Fertig() => ([.. _e], [.. _i]);
+        public (float[] Ecken, uint[] Indizes) Fertig()
+        {
+            if (rampe is null || !rampe.Da)
+            {
+                return ([.. _e], [.. _i]);
+            }
+            // GP-34: Schichten nahe dem Gleisbereich in ein festes Raster schneiden (gleiche Schnittpunkte auf gemeinsamen
+            // Kanten, keine Risse), dann jede Ecke einer Schicht auf die Hoehe der Rampe heben
+            var e = new List<float>(_e.Count);
+            var alt = new List<float>(_alt.Count);
+            var ix = new List<uint>(_i.Count);
+            float[] Lesen(uint k)
+            {
+                var v = new float[Z + 1];
+                for (var j = 0; j < Z; j++)
+                {
+                    v[j] = _e[((int)k * Z) + j];
+                }
+                v[Z] = _alt[(int)k];
+                return v;
+            }
+            uint Schreiben(float[] v)
+            {
+                var nr = (uint)(e.Count / Z);
+                var x = new Vector2(v[0], v[2]);
+                var y = v[1];
+                if (!float.IsNaN(v[Z]))
+                {
+                    y = rampe.Hoehe(x, y, v[Z]);
+                }
+                for (var j = 0; j < Z; j++)
+                {
+                    e.Add(j == 1 ? y : v[j]);
+                }
+                alt.Add(v[Z]);
+                return nr;
+            }
+            for (var t = 0; t < _i.Count; t += 3)
+            {
+                var a = Lesen(_i[t]);
+                var b = Lesen(_i[t + 1]);
+                var c = Lesen(_i[t + 2]);
+                var min = Vector2.Min(new(a[0], a[2]), Vector2.Min(new(b[0], b[2]), new(c[0], c[2])));
+                var max = Vector2.Max(new(a[0], a[2]), Vector2.Max(new(b[0], b[2]), new(c[0], c[2])));
+                // nur abgesenkte Schichten (Park, Ufer, Gleisbett usw. liegen schon auf ihrer alten Hoehe und bleiben ungeschnitten)
+                var schicht = !float.IsNaN(a[Z]) && !float.IsNaN(b[Z]) && !float.IsNaN(c[Z]) && a[4] > 0.9f
+                    && (a[1] != a[Z] || b[1] != b[Z] || c[1] != c[Z]);
+                if (!schicht || !rampe.Nahe(min, max))
+                {
+                    if (float.IsNaN(a[Z]) && float.IsNaN(b[Z]) && float.IsNaN(c[Z]))
+                    {
+                        // unveraenderte Ecken (Dinge, Boden): Bytes wie ohne Rampe
+                        foreach (var v in new[] { a, b, c })
+                        {
+                            ix.Add((uint)(e.Count / Z));
+                            for (var j = 0; j < Z; j++)
+                            {
+                                e.Add(v[j]);
+                            }
+                            alt.Add(float.NaN);
+                        }
+                        continue;
+                    }
+                    ix.AddRange([Schreiben(a), Schreiben(b), Schreiben(c)]);
+                    continue;
+                }
+                foreach (var stueck in Rampe.InsRaster([a, b, c], min, max))
+                {
+                    for (var k = 1; k + 1 < stueck.Count; k++)
+                    {
+                        ix.AddRange([Schreiben(stueck[0]), Schreiben(stueck[k]), Schreiben(stueck[k + 1])]);
+                    }
+                }
+            }
+            return ([.. e], [.. ix]);
+        }
 
         /// <summary>Ergebnis der Bibliothek mit Kantentausch (Lawson) zur eingeschraenkten Delaunay-Zerlegung: gleiche Flaeche und
         /// gleicher Umriss, aber moeglichst keine langen duennen Splitter (die kosten die GPU Rechenzeit an jeder Kante).</summary>
@@ -874,6 +1014,172 @@ public static class Schere
             var det = (((ax * ax) + (ay * ay)) * ((bx * cy) - (cx * by))) - (((bx * bx) + (by * by)) * ((ax * cy) - (cx * ay)))
                 + (((cx * cx) + (cy * cy)) * ((ax * by) - (bx * ay)));
             return det > 1e-12;
+        }
+    }
+
+    /// <summary>GP-34 Frage 1a: Rampe vor dem Bahnuebergang. Im Gleisbereich G (Gleisbett-Decken) liegt alles wie heute (alte
+    /// Hoehe); ausserhalb steigt jede Schicht im Abstand Laenge zu G gleichmaessig von der neuen (abgesenkten) Hoehe auf die alte
+    /// Hoehe an (am Rand von G stetig, keine Stufe). Hoehen in Einheiten, Laenge 1 Einheit (etwa 5 m).</summary>
+    public sealed class Rampe
+    {
+        /// <summary>Laenge der Rampe (Einheiten).</summary>
+        public const float Laenge = 1f;
+
+        /// <summary>Raster, in das Schichten nahe G geschnitten werden (damit die Rampe nicht nur an den Ecken grosser Dreiecke
+        /// wirkt); fest an den Ursprung gebunden, so schneiden Nachbarn ihre gemeinsamen Kanten an denselben Stellen.</summary>
+        public const float Raster = 0.25f;
+
+        private const float Zelle = 2f;
+        private readonly (Vector2 A, Vector2 B, Vector2 C)[] _d;
+        private readonly Dictionary<(int, int), List<int>> _zellen = [];
+
+        public Rampe((Vector2 A, Vector2 B, Vector2 C)[] dreiecke)
+        {
+            _d = dreiecke;
+            for (var i = 0; i < _d.Length; i++)
+            {
+                var (a, b, c) = _d[i];
+                var min = Vector2.Min(a, Vector2.Min(b, c)) - new Vector2(Laenge);
+                var max = Vector2.Max(a, Vector2.Max(b, c)) + new Vector2(Laenge);
+                for (var x = (int)MathF.Floor(min.X / Zelle); x <= (int)MathF.Floor(max.X / Zelle); x++)
+                {
+                    for (var z = (int)MathF.Floor(min.Y / Zelle); z <= (int)MathF.Floor(max.Y / Zelle); z++)
+                    {
+                        if (!_zellen.TryGetValue((x, z), out var l))
+                        {
+                            _zellen[(x, z)] = l = [];
+                        }
+                        l.Add(i);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Gibt es einen Gleisbereich?</summary>
+        public bool Da => _d.Length > 0;
+
+        public bool Innen(Vector2 p) => Abstand(p) <= 0f;
+
+        /// <summary>Beruehrt der Kasten [min, max] die Rampe oder G (Abstand unter Laenge)?</summary>
+        public bool Nahe(Vector2 min, Vector2 max)
+        {
+            for (var x = (int)MathF.Floor(min.X / Zelle); x <= (int)MathF.Floor(max.X / Zelle); x++)
+            {
+                for (var z = (int)MathF.Floor(min.Y / Zelle); z <= (int)MathF.Floor(max.Y / Zelle); z++)
+                {
+                    if (!_zellen.TryGetValue((x, z), out var l))
+                    {
+                        continue;
+                    }
+                    foreach (var i in l)
+                    {
+                        var (a, b, c) = _d[i];
+                        var dmin = Vector2.Min(a, Vector2.Min(b, c)) - new Vector2(Laenge);
+                        var dmax = Vector2.Max(a, Vector2.Max(b, c)) + new Vector2(Laenge);
+                        if (dmin.X <= max.X && dmax.X >= min.X && dmin.Y <= max.Y && dmax.Y >= min.Y)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Abstand zu G (0 innen, Laenge oder mehr: weit weg).</summary>
+        public float Abstand(Vector2 p)
+        {
+            if (!_zellen.TryGetValue(((int)MathF.Floor(p.X / Zelle), (int)MathF.Floor(p.Y / Zelle)), out var l))
+            {
+                return Laenge;
+            }
+            var best = Laenge;
+            foreach (var i in l)
+            {
+                var (a, b, c) = _d[i];
+                var f1 = Flaeche(a, b, p);
+                var f2 = Flaeche(b, c, p);
+                var f3 = Flaeche(c, a, p);
+                if ((f1 >= 0 && f2 >= 0 && f3 >= 0) || (f1 <= 0 && f2 <= 0 && f3 <= 0))
+                {
+                    return 0f;
+                }
+                best = MathF.Min(best, MathF.Min(Strecke(p, a, b), MathF.Min(Strecke(p, b, c), Strecke(p, c, a))));
+            }
+            return best;
+        }
+
+        private static float Strecke(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            var t = ab.LengthSquared() < 1e-12f ? 0f : Math.Clamp(Vector2.Dot(p - a, ab) / ab.LengthSquared(), 0f, 1f);
+            return Vector2.Distance(p, a + (ab * t));
+        }
+
+        /// <summary>Hoehe einer Schicht an p: neu = abgesenkte Hoehe, alt = Hoehe von heute.</summary>
+        public float Hoehe(Vector2 p, float neu, float alt)
+        {
+            if (!Da || float.IsNaN(alt) || neu == alt)
+            {
+                return neu;
+            }
+            var w = 1f - (Abstand(p) / Laenge);
+            return w <= 0f ? neu : neu + ((alt - neu) * w);
+        }
+
+        /// <summary>Vieleck (Ecken mit allen Zahlen, Index 0 = x, 2 = z) in die Rasterzellen schneiden (Sutherland-Hodgman),
+        /// alle Zahlen linear mitgenommen.</summary>
+        public static IEnumerable<List<float[]>> InsRaster(float[][] ecken, Vector2 min, Vector2 max)
+        {
+            var x0 = (int)MathF.Floor(min.X / Raster);
+            var x1 = (int)MathF.Floor(max.X / Raster);
+            var z0 = (int)MathF.Floor(min.Y / Raster);
+            var z1 = (int)MathF.Floor(max.Y / Raster);
+            for (var x = x0; x <= x1; x++)
+            {
+                var spalte = Schneiden(Schneiden([.. ecken], 0, x * Raster, true), 0, (x + 1) * Raster, false);
+                if (spalte.Count < 3)
+                {
+                    continue;
+                }
+                for (var z = z0; z <= z1; z++)
+                {
+                    var zelle = Schneiden(Schneiden(spalte, 2, z * Raster, true), 2, (z + 1) * Raster, false);
+                    if (zelle.Count >= 3)
+                    {
+                        yield return zelle;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Halbebene: achse &gt;= grenze (ab) oder achse &lt;= grenze.</summary>
+        private static List<float[]> Schneiden(List<float[]> poly, int achse, float grenze, bool ab)
+        {
+            var aus = new List<float[]>(poly.Count + 2);
+            for (var i = 0; i < poly.Count; i++)
+            {
+                var p = poly[i];
+                var q = poly[(i + 1) % poly.Count];
+                var pin = ab ? p[achse] >= grenze : p[achse] <= grenze;
+                var qin = ab ? q[achse] >= grenze : q[achse] <= grenze;
+                if (pin)
+                {
+                    aus.Add(p);
+                }
+                if (pin != qin)
+                {
+                    var t = (grenze - p[achse]) / (q[achse] - p[achse]);
+                    var m = new float[p.Length];
+                    for (var j = 0; j < p.Length; j++)
+                    {
+                        m[j] = float.IsNaN(p[j]) ? float.NaN : p[j] + ((q[j] - p[j]) * t);
+                    }
+                    m[achse] = grenze;
+                    aus.Add(m);
+                }
+            }
+            return aus;
         }
     }
 }

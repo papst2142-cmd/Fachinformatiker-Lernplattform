@@ -9,7 +9,7 @@ run/main_scene="res://Haupt.tscn"
 config/features=PackedStringArray("4.6", "C#", "Mobile")
 config/project_settings_override="user://renderer.cfg"
 boot_splash/bg_color=Color(0.86, 0.92, 0.98, 1)
-config/version="1.53.3"
+config/version="1.54.0"
 
 [display]
 
