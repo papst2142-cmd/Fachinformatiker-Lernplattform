@@ -21,13 +21,14 @@ public class W4bTests
         Py.Int(((PyObjekt)Aussen.Stadtdaten(p.AussenStand)["uhr"]!)["minuten_je_schritt"]);
 
     [Fact]
-    public void Grundlage_BleibtFassung0_ObwohlDasSpielFassung5Zeigt()
+    public void Grundlage_BleibtFassung0_ObwohlDasSpielFassung6Zeigt()
     {
         Assert.Equal(0, D.Fassung.Nummer);
         Assert.Equal(Spieldaten.FruehereBasis, D.Fassung.Nummer);
         // seit Patch A 0.75.2 zeigt das Spiel Fassung 2 (Weisung P12-263), seit A 1.50.0 Fassung 3 (Fassung 2 plus Licht,
-        // Weisung P12-597), seit A 1.51.0 Fassung 4 (neues Licht, P12-640), dann Fassung 5 (P12-648); die Grundlage des Werkzeugs bleibt Fassung 0
-        Assert.Equal(5, AktiveFassung.Laden(Daten.Lesen).Nummer);
+        // Weisung P12-597), seit A 1.51.0 Fassung 4 (neues Licht, P12-640), dann Fassung 5 (P12-648), seit P12-693 Fassung 6
+        // (Licht mit dem Tuerplatten-Deckel); die Grundlage des Werkzeugs bleibt Fassung 0
+        Assert.Equal(6, AktiveFassung.Laden(Daten.Lesen).Nummer);
         Assert.Equal(2, Py.Int(((PyObjekt)D.Fassung.Stadtdaten["uhr"]!)["minuten_je_schritt"]));
     }
 

@@ -87,12 +87,21 @@ public sealed partial class StadtSzene
         if (haeuser is null)
         {
             haeuser = [];
-            foreach (var h in Haeuser)
+            var hier = Haeuser.Where(h => Stadtteile.Von((h.Min.X + h.Max.X) / 2, (h.Min.Z + h.Max.Z) / 2, Breite, Tiefe) == k).ToList();
+            if (HausBauNacheinanderFuerTests)
             {
-                var m = (h.Min + h.Max) / 2;
-                if (Stadtteile.Von(m.X, m.Z, Breite, Tiefe) == k)
+                foreach (var h in hier)
                 {
                     haeuser.Add((h, HausNetz(h)));
+                }
+            }
+            else
+            {
+                // A 1.52.0: die Hausnetze der Kachel nebeneinander (<see cref="HausNetzeNebeneinander"/>), Reihenfolge wie bisher
+                var gebaut = HausNetzeNebeneinander([.. hier.Select(h => (h, false))]);
+                for (var i = 0; i < hier.Count; i++)
+                {
+                    haeuser.Add((hier[i], gebaut[i]));
                 }
             }
         }

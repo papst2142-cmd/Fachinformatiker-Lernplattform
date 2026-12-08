@@ -94,7 +94,9 @@ public class BelastungsprobenTests
     /// Fuehrt jede Aktion an jeder Stelle aus und nimmt sie wieder zurueck. Jede <paramref name="bauJede"/>-te Aktion baut danach
     /// Pruefung und 3D-Ansicht. <paramref name="zwischendurch"/> laeuft nach jeder Aktion vor dem Rueckgaengig (nur Gegenprobe).
     /// </summary>
-    internal static List<string> AktionenProbe(Projekt p, IEnumerable<AussenStelle> stellen, int bauJede, Action<Projekt>? zwischendurch = null)
+    internal static List<string> AktionenProbe(Projekt p, IEnumerable<AussenStelle> stellen, int bauJede, Action<Projekt>? zwischendurch = null) => MitVorrat(() => AktionenProbeKern(p, stellen, bauJede, zwischendurch));
+
+    private static List<string> AktionenProbeKern(Projekt p, IEnumerable<AussenStelle> stellen, int bauJede, Action<Projekt>? zwischendurch = null)
     {
         var funde = new List<string>();
         Aktuell.Value = p;
@@ -256,6 +258,25 @@ public class BelastungsprobenTests
     /// Laedt die Stadt wie das Spiel (Karte, Stadt, 3D streng wie im Spiel: eine Laterne ohne Platz bricht ab, Ladepruefung
     /// <see cref="StadtbauPruefung.Verbaut"/> ohne Katalog-Funde, weil die Probe keine Stuecke einbaut). null = laedt.
     /// </summary>
+    /// <summary>
+    /// A 1.52.0 (Weisung P12-688, Tests schneller): die Proben pruefen nach jedem Schritt die ganze Stadt; die Hausnetze der
+    /// Baupruefung und des Lichts kommen dabei aus dem Vorrat der Tests (<see cref="StadtSzene.HausNetzVorratFuerTests"/>, nur bei
+    /// genau gleichen Eingaben, gleich wie ohne Vorrat: Lernplattform-Test Baupruefung677Tests.Stadt1_Vorrat_BytegleichOhneVorrat).
+    /// </summary>
+    private static T MitVorrat<T>(Func<T> tun)
+    {
+        var alt = StadtSzene.HausNetzVorratFuerTests;
+        StadtSzene.HausNetzVorratFuerTests = true;
+        try
+        {
+            return tun();
+        }
+        finally
+        {
+            StadtSzene.HausNetzVorratFuerTests = alt;
+        }
+    }
+
     internal static string? SpielLaedt(StadtFassung st)
     {
         var alt = Ansicht3D.LaterneAltFuerTests;
@@ -295,7 +316,9 @@ public class BelastungsprobenTests
     /// blendet eine Regel der Pruefung aus (nur Gegenprobe). <paramref name="teil"/> 1 oder 2 = nur jede zweite Art (Teile laufen
     /// nebeneinander), 0 = alle.
     /// </summary>
-    internal static List<string> SetzenProbe(Projekt p, int jeArt, int samen, Action<PyObjekt>? vorher = null, string? ohneRegel = null, int teil = 0)
+    internal static List<string> SetzenProbe(Projekt p, int jeArt, int samen, Action<PyObjekt>? vorher = null, string? ohneRegel = null, int teil = 0) => MitVorrat(() => SetzenProbeKern(p, jeArt, samen, vorher, ohneRegel, teil));
+
+    private static List<string> SetzenProbeKern(Projekt p, int jeArt, int samen, Action<PyObjekt>? vorher = null, string? ohneRegel = null, int teil = 0)
     {
         var funde = new List<string>();
         var rot0 = Rot(p.Stand(), ohneRegel);
@@ -388,7 +411,9 @@ public class BelastungsprobenTests
     /// Pruefung und Grenzen ohne Absturz; je Huegel: Drehen nur angeboten, wo es wirkt, Gruppe aus dem Huegel und einem Baum dreht
     /// den Huegel wie einzeln; am Ende Rueckgaengig bis zum Ausgang.
     /// </summary>
-    internal static List<string> GelaendeProbe(Projekt p, int runden, int samen)
+    internal static List<string> GelaendeProbe(Projekt p, int runden, int samen) => MitVorrat(() => GelaendeProbeKern(p, runden, samen));
+
+    private static List<string> GelaendeProbeKern(Projekt p, int runden, int samen)
     {
         var funde = new List<string>();
         Aktuell.Value = p;
@@ -503,7 +528,9 @@ public class BelastungsprobenTests
     ];
 
     /// <summary>Jede Aktion an jedem Deko-Stueck jedes Innenorts, Pruefung jede fuenfte, Rueckgaengig genau.</summary>
-    internal static List<string> InnenProbe(Projekt p, IEnumerable<string> orte, Action<Projekt>? nachRueckgaengig = null)
+    internal static List<string> InnenProbe(Projekt p, IEnumerable<string> orte, Action<Projekt>? nachRueckgaengig = null) => MitVorrat(() => InnenProbeKern(p, orte, nachRueckgaengig));
+
+    private static List<string> InnenProbeKern(Projekt p, IEnumerable<string> orte, Action<Projekt>? nachRueckgaengig = null)
     {
         var funde = new List<string>();
         var n = 0;

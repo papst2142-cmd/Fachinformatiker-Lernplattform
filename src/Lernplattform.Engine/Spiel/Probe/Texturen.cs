@@ -25,7 +25,9 @@ public static partial class Texturen
     /// </summary>
     public static readonly IReadOnlyList<Eintrag> Alle =
     [
-        new("ph_beige_wall_001", "wand", 3.0f, "Poly Haven"),
+        // A 1.52.0 (Fassaden, Meldung P12-395 Frage a, Weisung P12-682): Platz 0 traegt den Rauputz Plaster003 statt „Putz beige“
+        // (ph_beige_wall_001); gespeicherte Wahl mit dem alten Namen zeigt auf denselben Platz (<see cref="AlteNamen"/>)
+        new("acg_Plaster003", "wand", 3.0f, "ambientCG"),
         new("ph_plastered_wall", "wand", 2.0f, "Poly Haven"),
         new("acg_Plaster001", "wand", 2.0f, "ambientCG"),
         new("ph_red_brick", "wand", 1.4f, "Poly Haven"),
@@ -179,6 +181,7 @@ public static partial class Texturen
     /// <summary>Schicht einer Textur nach Kennung (-1 = unbekannt).</summary>
     public static int Schicht(string kennung)
     {
+        kennung = AlteNamen.GetValueOrDefault(kennung, kennung);
         for (var i = 0; i < Alle.Count; i++)
         {
             if (Alle[i].Kennung == kennung)
@@ -188,6 +191,12 @@ public static partial class Texturen
         }
         return -1;
     }
+
+    /// <summary>Fruehere Kennungen eines Platzes (gespeicherte Wahl im Werkzeug): alter Name -&gt; heutige Kennung.</summary>
+    public static readonly IReadOnlyDictionary<string, string> AlteNamen = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["ph_beige_wall_001"] = "acg_Plaster003",
+    };
 
     /// <summary>Wert, der auf den Gruenanteil der Eckfarbe kommt.</summary>
     public static float Marke(int schicht) => 16f * (schicht + 1);
@@ -209,7 +218,7 @@ public static partial class Texturen
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> WandVorgabe = new Dictionary<string, string>
     {
-        ["kaufhaus"] = "ph_beige_wall_001",
+        ["kaufhaus"] = "acg_Plaster003",
         ["zuhause"] = "ph_plastered_wall",
         ["bahnsteig_bahnhof_2"] = "acg_Plaster001",
         ["elektromarkt"] = "ph_red_brick",

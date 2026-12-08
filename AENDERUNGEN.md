@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.54.0
+Alle Hauswände zeigen jetzt eine sichtbare Struktur in ihrer eigenen Farbe, einige kleine Fehler an Türen, Fenstern und Dächern sind behoben, und die Stadt ist schneller gebaut.
+
+- Jede Hauswand zeigt jetzt eine Struktur (Putz, Ziegel, Stein) in ihrer eigenen Farbe, auch beige, braune und graue Wände.
+- Die Türplatte am Kaufhaus ragt nicht mehr in das Fenster darüber. Fenster- und Türrahmen haben gerade Oberkanten. Büsche zeigen keine Dachziegel mehr. Das Licht und die Schatten an den Türen passen zu den neuen Türplatten.
+- Im Winter: Dachfenster liegen nicht mehr unter Schnee, und Schnee am Dachrand hat dieselbe Farbe wie auf dem Dach. Grünblaue Dächer werden im Herbst nicht mehr wie Pflanzen gefärbt. Fensterbänke an schräg stehenden Häusern sind ganz verschneit.
+- Kleine Leisten und Stufen an den Wänden (zum Beispiel neben der Tür des eigenen Zuhauses) sind nicht mehr heller als die Wand darunter.
+- Die Form jeder Hausart liefert das Spiel jetzt fertig berechnet mit. Beim Betreten der Stadt muss es die Häuser nicht mehr Stück für Stück zusammensetzen, die Stadt steht dadurch schneller. Jedes Haus behält sein eigenes Aussehen (Fensterlicht, Farben der Jahreszeit, Wandstruktur).
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.53.3
 Das Spiel gibt schwächeren Grafikchips weniger Arbeit. Das Bild bleibt gleich.
 

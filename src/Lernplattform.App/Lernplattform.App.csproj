@@ -25,6 +25,7 @@
     <!-- Phase 7 W4 (Sammelliste 100): Inhalte nur der C#-Linie (Stadt-Kern), getrennt von inhalte/ (G1) -->
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte_csharp\spiel\hausvorrat\*.fihv" LogicalName="inhalte_csharp/spiel/hausvorrat/%(Filename)%(Extension)" Visible="false" />
     <!-- Phase 9 W2: Lerninhalte nur der C#-Linie (Fachrichtungen, Einteilung, Rahmenplan-Zusatz) -->
     <!-- Welle A 1.5.0 (Sammelliste 386): die sechs Lern-Listen kommen geschnitten aus LernenTeile.targets (ganz/), die uebrigen unveraendert -->
     <EmbeddedResource Include="..\..\inhalte_csharp\lernen\*.json" Exclude="..\..\inhalte_csharp\lernen\karteikarten.json;..\..\inhalte_csharp\lernen\quizfragen.json;..\..\inhalte_csharp\lernen\szenarien_ap2.json;..\..\inhalte_csharp\lernen\projektarbeiten.json;..\..\inhalte_csharp\lernen\fachgespraech.json;..\..\inhalte_csharp\lernen\pruefungssaetze.json" LogicalName="inhalte_csharp/lernen/%(Filename)%(Extension)" Visible="false" />

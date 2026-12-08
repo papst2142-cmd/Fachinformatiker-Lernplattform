@@ -16,7 +16,7 @@ public class TexturenTests
     {
         string[] soll =
         [
-            "ph_beige_wall_001", "ph_plastered_wall", "acg_Plaster001", "ph_red_brick", "ph_red_brick_03", "acg_Bricks060",
+            "acg_Plaster003", "ph_plastered_wall", "acg_Plaster001", "ph_red_brick", "ph_red_brick_03", "acg_Bricks060",
             "ph_concrete_wall_008", "acg_Concrete034", "acg_Concrete031", "ph_bitumen", "acg_PavingStones081", "ph_clean_asphalt",
             "acg_Grass004", "ph_laminate_floor_02", "acg_WoodFloor051", "ph_floor_tiles_04", "ph_tiled_floor_001", "acg_Tiles107",
             "acg_RoofingTiles006", "acg_RoofingTiles008", "ph_clay_roof_tiles_02", "ph_clay_roof_tiles_03", "ph_grey_roof_tiles_02",

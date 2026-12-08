@@ -33,6 +33,18 @@ public sealed partial class StadtSzene
         /// <summary>V3b: je Kachel Abdruck und feste Netze (mit, ohne Kleingruen) aus dem letzten Grenzen live (<see cref="KachelnPacken"/>).</summary>
         internal Dictionary<Lernplattform.Core.Stadtbau.Stadtteile.Kachel, (KachelAbdruck Ein, Netz Mit, Netz Ohne)> Kacheln = [];
 
+        /// <summary>
+        /// A 1.52.0 (Weisung P12-688): Ergebnis der Bauprüfung je Haus (Sommer, Winter) mit seinen Eingaben (<see cref="HausEingang"/> im
+        /// Sommer, Tueren des Hauses, Gegenproben). Gleiche Eingaben = gleiche Hausnetze in jeder Jahreszeit (wie beim Teilbau) = gleiche
+        /// Prüfung; dann baut die Prüfung die beiden Netze nicht noch einmal (<see cref="Baupruefen"/>).
+        /// </summary>
+        internal Dictionary<string, (HausEingang Ein, StadtTuer[] Tueren, string Gegen, List<BauFund> Sommer, List<BauFund> Winter)> Pruefung = [];
+
+        /// <summary>Zaehlung der letzten Bauprüfung: Haeuser aus dem Vorrat, neu geprueft.</summary>
+        public int PruefungUebernommen { get; internal set; }
+
+        public int PruefungNeu { get; internal set; }
+
         /// <summary>V3b: Hausnetze der Kacheln aus dem letzten Grenzen live (nach Kennung, mit ihren Eingaben).</summary>
         internal Dictionary<string, (HausEingang Ein, Netz Netz)> KachelHaeuser = [];
 
@@ -58,6 +70,7 @@ public sealed partial class StadtSzene
                 Paket = null;
                 Kacheln = [];
                 KachelHaeuser = [];
+                Pruefung = [];
                 Grafik = grafik;
             }
             Uebernommen = 0;
@@ -230,6 +243,30 @@ public sealed partial class StadtSzene
                 .Append(Bits((float)q.X)).Append(';').Append(Bits((float)q.Z)).Append(';').Append(q.Blick.ToString(CultureInfo.InvariantCulture)).Append('|');
         }
         return text.ToString();
+    }
+
+    /// <summary>
+    /// A 1.52.0 / S 0.79.0 (Weisung P12-689, Werkzeug schneller): nur die nahen Hausnetze (in der Reihenfolge von
+    /// <see cref="Haeuser"/>), fuer das gebackene Licht des Werkzeugs. Mit Vorrat wie <see cref="Vorbereiten"/>: unveraenderte
+    /// Haeuser kommen aus dem letzten Bau, der Vorrat haelt danach genau die Haeuser dieser Szene. Ohne Vorrat jedes Haus neu.
+    /// </summary>
+    public IReadOnlyList<Netz> HausNetzeNah()
+    {
+        if (_vorrat is not { } vorrat)
+        {
+            return [.. Haeuser.Select(h => HausNetz(h))];
+        }
+        lock (vorrat.Sperre)
+        {
+            var neu = new Dictionary<string, (HausEingang, Netz, Netz)>();
+            var netze = new List<Netz>(Haeuser.Count);
+            foreach (var haus in Haeuser)
+            {
+                netze.Add(HausNetzMitVorrat(haus, neu).Nah);
+            }
+            vorrat.Haeuser = neu;
+            return netze;
+        }
     }
 
     /// <summary>Hausnetz aus dem Vorrat, wenn alle Eingaben gleich sind, sonst neu gebaut und gemerkt.</summary>

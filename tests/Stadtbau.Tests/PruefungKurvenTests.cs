@@ -260,7 +260,7 @@ public class PruefungKurvenTests
     {
         // Stadt 1 hat keine Kurve und kein Feld radien: die Regeln melden nichts (Fund Laterne 20 ist der bekannte)
         var a = Aussen.Aus(D.Fassung);
-        var f = StadtbauPruefung.Aussen(Aussen.Fassung(a, D.Fassung, D.Fassung.Innenraeume, 1, 0, "t", "", ""), D.Inhalt, D.Grafik);
+        var f = BekannteHinweise.OhneStellwerkNische(StadtbauPruefung.Aussen(Aussen.Fassung(a, D.Fassung, D.Fassung.Innenraeume, 1, 0, "t", "", ""), D.Inhalt, D.Grafik));
         Assert.True(f.Count == 1 && f[0].Text.StartsWith("Laterne Nr. 20 ", StringComparison.Ordinal), Text(f));
     }
 }

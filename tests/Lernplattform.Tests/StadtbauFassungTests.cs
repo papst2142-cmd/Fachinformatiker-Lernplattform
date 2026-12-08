@@ -170,14 +170,16 @@ public sealed class StadtbauFassungTests
     /// Fassung 0 bleibt daneben liegen. Im Ordner liegen nur aktiv.json und Fassungen.
     /// </summary>
     [Fact]
-    public void AktivNenntFassung5_Fassung0Bis4BleibenDaneben()
+    public void AktivNenntFassung6_Fassung0Bis5BleibenDaneben()
     {
         // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
         // gilt Fassung 3 (Fassung 2 plus Licht), seit A 1.51.0 (Weisung P12-640, Nr. 37) Fassung 4 (Licht mit den neuen Tueren),
-        // seit Weisung P12-648 (Nr. 38) Fassung 5 (Licht mit den Kaesten auf der Wand); Fassung 0 bis 4 bleiben unveraendert liegen
+        // seit Weisung P12-648 (Nr. 38) Fassung 5 (Licht mit den Kaesten auf der Wand), seit Weisung P12-693 (Nr. 39) Fassung 6
+        // (Licht mit dem Tuerplatten-Deckel); Fassung 0 bis 5 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
-        Assert.Equal(5, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
-        Assert.Equal(5, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(6, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
+        Assert.Equal(6, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(5, AktiveFassung.LadenNummer(Lesen, 5).Nummer);
         Assert.Equal(4, AktiveFassung.LadenNummer(Lesen, 4).Nummer);
         Assert.Equal(3, AktiveFassung.LadenNummer(Lesen, 3).Nummer);
         Assert.Equal(0, Fassung0.Value.Nummer);
@@ -185,7 +187,7 @@ public sealed class StadtbauFassungTests
         Assert.Equal(2, AktiveFassung.LadenNummer(Lesen, 2).Nummer);
         Assert.Equal(["_hinweis", AktiveFassung.FormatFeld, "stadt1"], aktiv.Select(p => p.Key));   // Format seit A 0.62.1 (Sollwert-Aenderung Nr. 15)
         var dateien = Directory.GetFiles(Ordner).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt", "stadt1_fassung4.fistadt", "stadt1_fassung5.fistadt"], dateien);
+        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt", "stadt1_fassung4.fistadt", "stadt1_fassung5.fistadt", "stadt1_fassung6.fistadt"], dateien);
     }
 
     /// <summary>Gelesen und wieder geschrieben ist die Datei bytegleich (kein Wert aendert beim Lesen seine Art oder Stelle).</summary>
@@ -258,12 +260,16 @@ public sealed class StadtbauFassungTests
         Laubersatz.AusFuerTests = true;
         // A 1.51.0 (P12-648): Kaesten an der Kante des Hauskastens (eigene Probe in TuerenNicoStadtTests)
         StadtSzene.TorAltFuerTests = true;
+        // A 1.52.0 (Weisungen P12-677 bis P12-683): Fassaden ohne die neuen Regeln (eigene Proben mit Gegenprobe in Baupruefung677Tests
+        // bis Baupruefung683Tests)
+        Gegenprobe.OhneFuerTests = Gegenprobe.BisA151;
         try
         {
             SzeneRechnerunabhaengigAlt();
         }
         finally
         {
+            Gegenprobe.OhneFuerTests = null;
             StadtSzene.TorAltFuerTests = false;
             Laubersatz.AusFuerTests = false;
             Tannenersatz.AusFuerTests = false;
@@ -447,21 +453,23 @@ public sealed class StadtbauFassungTests
         ("paket-fern", 27000, 81547.90074151754, 84668.8502959609),
     ];
 
-    /// <summary>Welle D1 (A 0.57.0): Fernformen, Weihnachten im Winter.</summary>
-    private const string RechnerfestHashFern = "9a22f55451213798d9b818dbeb67a8fa3dddcf5fc569bad03ba266637cd53829";
+    /// <summary>Welle D1 (A 0.57.0): Fernformen, Weihnachten im Winter. A 1.54.0 Hauskoordinaten, Rundung, Bilder H-07:
+    /// Hausnetze werden in Hauskoordinaten gebaut und danach verschoben (Rundung in den letzten Stellen), Kaufhaus fern
+    /// 27 Werte mehr (vorher Hash 9a22f554...3829, kaufhaus 23715/148063.72463231147/151390.4786570006).</summary>
+    private const string RechnerfestHashFern = "1db640a04007a912f70afe1237548cb9971a3c1869ade7e540d5f357e030a574";
 
     private static readonly (string Netz, int Werte, double Summe, double Betraege)[] RechnerfestSummenFern =
     [
-        ("stadt-fern", 974808, 3452401.9741354706, 3589919.2417269778),
-        ("haus-fern:stellwerk#0", 6021, 22171.420527684957, 23270.78395123757),
-        ("haus-fern:zuhause", 52011, 304808.67050107114, 312002.7794427464),
-        ("haus-fern:bitweiche", 40509, 172716.35782929734, 177889.9264522917),
-        ("haus-fern:talheim", 19665, 78151.20794950197, 80498.79137781147),
-        ("haus-fern:moebelhaus", 20799, 97551.52439749915, 100386.15064891796),
-        ("haus-fern:elektromarkt", 70803, 407211.1556845682, 416288.81094132655),
-        ("haus-fern:amt", 4446, 13764.696200981736, 14254.022277250886),
+        ("stadt-fern", 974808, 3452401.9748564484, 3589919.2424479555),
+        ("haus-fern:stellwerk#0", 6021, 22171.420666242455, 23270.784319788807),
+        ("haus-fern:zuhause", 52011, 304808.6687363314, 312002.77673231007),
+        ("haus-fern:bitweiche", 40509, 172716.35638589752, 177889.92745669585),
+        ("haus-fern:talheim", 19665, 78151.20677157432, 80498.79205595648),
+        ("haus-fern:moebelhaus", 20799, 97551.52395298632, 100386.15099743131),
+        ("haus-fern:elektromarkt", 70803, 407211.1530253505, 416288.82220218953),
+        ("haus-fern:amt", 4446, 13764.696196451783, 14254.022274151444),
         ("haus-fern:bank", 6264, 23493.961907044053, 24189.961907044053),
-        ("haus-fern:kaufhaus", 23715, 148063.72463231147, 151390.4786570006),
+        ("haus-fern:kaufhaus", 23742, 148249.51031881943, 151576.26500043384),
     ];
 
     private static void RechnerfestPruefen(StadtSzene szene, (string Netz, int Werte, double Summe, double Betraege)[] soll, string sollHash, bool fern = false)

@@ -172,6 +172,7 @@ public class PruefungWasserTests
             Steg(a, 23.2, 2.5, 1.5, 0.5, 0L);
             Py.Setzen(W(a), "eis", true);
         });
+        f = BekannteHinweise.OhneStellwerkNische(f);
         Assert.True(f.Count == 0, string.Join(" | ", f.Select(x => x.Text)));
     }
 
@@ -180,7 +181,7 @@ public class PruefungWasserTests
     public void Fassung0_OhneWasserFund()
     {
         Assert.False(Py.Hat(D.Fassung.Stadtdaten, Wasser.Abschnitt));
-        var f = Pruefen(_ => { });
+        var f = BekannteHinweise.OhneStellwerkNische(Pruefen(_ => { }));
         Assert.True(f.Count == 0, string.Join(" | ", f.Select(x => x.Text)));
     }
 

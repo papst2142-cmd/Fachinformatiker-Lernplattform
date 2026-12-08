@@ -157,7 +157,8 @@ public sealed record Lichtkarte(byte[] Rg, int Breite, int Hoehe, float X, float
     }
 
     /// <summary>Rechnet die Karte fuer alle Haeuser der Szene; null ohne Haeuser.</summary>
-    public static Lichtkarte? Rechnen(StadtSzene sz) => Rechnen(sz.Haeuser.Select(h => (h.Min, h.Max, sz.HausNetz(h))).ToList());
+    // A 1.52.0 (P12-688): in Tests mit eingeschaltetem Vorrat dieselben Netze wie die Baupruefung (sonst HausNetz wie bisher)
+    public static Lichtkarte? Rechnen(StadtSzene sz) => Rechnen(sz.Haeuser.Select(h => (h.Min, h.Max, sz.PruefNetzFuerTests(h))).ToList());
 
     /// <summary>Rechnet die Karte fuer die Netze <paramref name="haeuser"/> (Kasten und Netz in Weltlage); null ohne Haeuser.</summary>
     public static Lichtkarte? Rechnen(IReadOnlyList<(Vector3 Min, Vector3 Max, Netz Netz)> haeuser)

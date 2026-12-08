@@ -12,17 +12,18 @@ namespace Stadtbau.Tests;
 /// Licht beim Export und schreibt es in die Datei (Format 6); seine 3D-Ansicht rechnet dasselbe Licht selbst. Die Rechnung
 /// des Werkzeugs ergibt fuer Stadt 1 genau das Licht, das in der Datei des Spiels steht (Werkzeug = Datei = Spiel); seit A 1.51.0
 /// (Weisung P12-640, Sollwert-Aenderung Nr. 37) galt Fassung 4 (Licht mit den Tueren aus P12-640), seit Weisung P12-648
-/// (Nr. 38) gilt Fassung 5 (Licht mit den Kaesten auf der Wand).
+/// (Nr. 38) galt Fassung 5 (Licht mit den Kaesten auf der Wand), seit Weisung P12-693 (Nr. 39) gilt Fassung 6 (Licht mit dem
+/// Tuerplatten-Deckel P12-665).
 /// </summary>
 public sealed class LichtExportTests
 {
-    private static readonly Lazy<StadtFassung> Fassung5 = new(() => AktiveFassung.LadenNummer(Daten.Lesen, 5));
+    private static readonly Lazy<StadtFassung> Fassung6 = new(() => AktiveFassung.LadenNummer(Daten.Lesen, 6));
 
     [Fact]
-    public void LichtFuer_Fassung5_GleichDemLichtDerDatei()
+    public void LichtFuer_Fassung6_GleichDemLichtDerDatei()
     {
-        var datei = Fassung5.Value.Licht!;
-        var gerechnet = Projekt.LichtFuer(Fassung5.Value, Daten.Spiel)!;
+        var datei = Fassung6.Value.Licht!;
+        var gerechnet = Projekt.LichtFuer(Fassung6.Value, Daten.Spiel)!;
         Assert.Equal((datei.Breite, datei.Hoehe, datei.X, datei.Z), (gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z));
         Assert.True(datei.Rg.AsSpan().SequenceEqual(gerechnet.Rg), "Licht des Werkzeugs weicht vom Licht der Datei ab");
     }
@@ -49,11 +50,11 @@ public sealed class LichtExportTests
     [Fact]
     public async Task Ansicht3D_RechnetDasselbeLicht()
     {
-        var spiel = Ansicht3D.Bauen(Fassung5.Value, Daten.Spiel, Ansicht3D.Einstellung.Standard);
+        var spiel = Ansicht3D.Bauen(Fassung6.Value, Daten.Spiel, Ansicht3D.Einstellung.Standard);
         var licht = await spiel.Szene.LichtRechnen();
         Assert.NotNull(licht);
-        Assert.True(licht!.Rg.AsSpan().SequenceEqual(Fassung5.Value.Licht!.Rg), "3D-Ansicht des Werkzeugs zeigt anderes Licht als die Datei");
+        Assert.True(licht!.Rg.AsSpan().SequenceEqual(Fassung6.Value.Licht!.Rg), "3D-Ansicht des Werkzeugs zeigt anderes Licht als die Datei");
         // die Ansicht rechnet selbst (nicht das Licht der Datei durchgereicht)
-        Assert.NotSame(Fassung5.Value.Licht, licht);
+        Assert.NotSame(Fassung6.Value.Licht, licht);
     }
 }

@@ -149,7 +149,8 @@ public sealed class StadtNebeneinanderTests
     {
         ["stadt1"] = "teile 855, streifen 902, stuecke 58, haeuser 9, frei 58199, laternen 74, saetze 4, kacheln 16, ecken 3087072, indizes 362748, gruen 216864/27084",
         ["stadt1-winter"] = "teile 855, streifen 902, stuecke 58, haeuser 9, frei 58199, laternen 74, saetze 4, kacheln 16, ecken 3087072, indizes 362748, gruen 216864/27084",
-        ["testkarte"] = "teile 12444, streifen 14312, stuecke 928, haeuser 174, frei 925469, laternen 1184, saetze 8, kacheln 256, ecken 40459050, indizes 4777782, gruen 2191572/301200",
+        // A 1.54.0 Hauskoordinaten, Rundung, Bilder H-07 (vorher ecken 40459050, indizes 4777782)
+        ["testkarte"] = "teile 12444, streifen 14312, stuecke 928, haeuser 174, frei 925469, laternen 1184, saetze 8, kacheln 256, ecken 40458726, indizes 4777746, gruen 2191572/301200",
         // Welle A 1.50.0 (Weisung P12-595): die Wege ohne runde Ecken der Paket-Stadt (7 Tueren) sind Streifen mit Rampe statt
         // flacher Baender (vorher teile 302, streifen 258)
         ["paket"] = "teile 293, streifen 265, stuecke 32, haeuser 7, frei 10393, laternen 22, saetze 8, kacheln 4, ecken 1615887, indizes 186471, gruen 136512/18072",

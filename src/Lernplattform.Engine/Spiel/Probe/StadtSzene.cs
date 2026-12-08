@@ -529,9 +529,21 @@ public sealed partial class StadtSzene
             var haeuser = new Dictionary<StadtHaus, Netz>();
             var haeuserFern = new Dictionary<StadtHaus, Netz>();
             var neu = new Dictionary<string, (HausEingang, Netz, Netz)>();
-            foreach (var haus in Haeuser)
+            if (vorrat is null && !HausBauNacheinanderFuerTests)
             {
-                (haeuser[haus], haeuserFern[haus]) = HausNetzMitVorrat(haus, neu);
+                // A 1.52.0 (Ursache Haltung Haltestelle/Stadt bauen): die Hausnetze nebeneinander bauen, eingetragen in fester Reihenfolge
+                var gebaut = HausNetzeNebeneinander([.. Haeuser.Select(h => (h, false)), .. Haeuser.Select(h => (h, true))]);
+                for (var i = 0; i < Haeuser.Count; i++)
+                {
+                    (haeuser[Haeuser[i]], haeuserFern[Haeuser[i]]) = (gebaut[i], gebaut[Haeuser.Count + i]);
+                }
+            }
+            else
+            {
+                foreach (var haus in Haeuser)
+                {
+                    (haeuser[haus], haeuserFern[haus]) = HausNetzMitVorrat(haus, neu);
+                }
             }
             // Welle D2 (Weisung P12-157): oft gleiche Modelle mit Instancing, die Netze der Stadt ohne sie
             var plan = Instanzen.AusFuerTests ? null : InstanzplanBauen();
@@ -548,6 +560,35 @@ public sealed partial class StadtSzene
         _fertig = fertig;
         return fertig;
     }
+
+    /// <summary>
+    /// A 1.52.0: Hausnetze (Auftrag = Haus und fern) nebeneinander auf allen Kernen bauen; Rueckgabe in der Reihenfolge der Auftraege.
+    /// Seit dem sauberen Bau der Fassaden (P12-682 ff.) braucht ein grosses Haus allein mehrere hundert ms; nacheinander gebaut kam
+    /// das erste Bild einer neuen Szene ueber 1 s spaet (Start-Test: Haltung Haltestelle, Stadt bauen, Kaufhaus). Jedes Hausnetz
+    /// entsteht fuer sich (Zwischenstaende je Faden: <see cref="Fassadenregeln"/>, <see cref="Tuerfeld"/>), wie schon in der
+    /// Baupruefung (<see cref="Baupruefen"/>); die Netze sind bytegleich mit dem Bau nacheinander
+    /// (<see cref="HausBauNacheinanderFuerTests"/>, Test <c>HausBauNebeneinanderTests</c>).
+    /// </summary>
+    private Netz[] HausNetzeNebeneinander(IReadOnlyList<(StadtHaus Haus, bool Fern)> auftraege)
+    {
+        var netze = new Netz[auftraege.Count];
+        // ohne Puffer: jeder Kern holt sich den naechsten Auftrag (die Haeuser sind sehr verschieden gross)
+        Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(Enumerable.Range(0, auftraege.Count),
+            System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering), i =>
+        {
+            netze[i] = HausNetz(auftraege[i].Haus, auftraege[i].Fern);
+        });
+        return netze;
+    }
+
+    /// <summary>Nur Tests (Gegenprobe, AsyncLocal): Hausnetze nacheinander bauen wie bis A 1.52.0 (Vergleich bytegleich).</summary>
+    public static bool HausBauNacheinanderFuerTests
+    {
+        get => _hausBauNacheinander.Value;
+        set => _hausBauNacheinander.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> _hausBauNacheinander = new();
 
     /// <summary>
     /// Das Dreiecksnetz der Stadt ohne die Haeuser: eigene Teile und CC0-Modelle. Welle D1: ohne Unterseiten am Boden;

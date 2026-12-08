@@ -225,12 +225,14 @@ public class TuerenNicoStadtTests
             }
         }
         var halb = StadtTueren.HalbRahmen;
-        // Gesims oder Traufe ueber der Tuer: ein Band in gleicher Tiefe ueber die ganze Fassade (gehoert zum Haus, nicht zu einer Tuer)
+        // Gesims oder Traufe ueber der Tuer: ein Band in gleicher Tiefe ueber die ganze Fassade (gehoert zum Haus, nicht zu einer Tuer).
+        // A 1.52.0 (P12-665 Kaufhaus, Nico 06.12.2026 Karte „Ja, Test so anpassen“): ein eigener Kasten davor (Vordach ueber der Tuer)
+        // verdeckt das Band, er unterbricht es nicht
         bool Gesims(float y, float vor)
         {
             for (var q = -links + 0.01f; q <= rechts - 0.01f; q += 0.05f)
             {
-                if (Blick(q, y) is not { } g || MathF.Abs(g.Vor - vor) > 0.013f)
+                if (Blick(q, y) is not { } g || (!g.Kasten && MathF.Abs(g.Vor - vor) > 0.013f))
                 {
                     return false;
                 }
@@ -838,6 +840,10 @@ public class TuerenNicoStadtTests
         // Ecke fuer Ecke vergleichbar nur mit gleicher Form: die in die Wand gelegten Tueren (P12-647) verlieren Dreiecke ohne Flaeche
         var flachAlt = StadtTueren.FlachAltFuerTests;
         StadtTueren.FlachAltFuerTests = true;
+        // A 1.52.0: ebenso mit den Fassaden bis A 1.51.0 (T-Stoesse, verdoppelte Ecken je Flaeche haengen an den weiteren Tueren);
+        // die neuen Fassaden pruefen Baupruefung677Tests bis Baupruefung683Tests mit Gegenprobe
+        var gegenprobe = Gegenprobe.OhneFuerTests;
+        Gegenprobe.OhneFuerTests = (gegenprobe is null ? "" : gegenprobe + ",") + Gegenprobe.BisA151;
         try
         {
             TexturFundeIn(stadt, funde);
@@ -845,6 +851,7 @@ public class TuerenNicoStadtTests
         finally
         {
             StadtTueren.FlachAltFuerTests = flachAlt;
+            Gegenprobe.OhneFuerTests = gegenprobe;
         }
         return funde;
     }

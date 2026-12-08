@@ -196,6 +196,49 @@ public sealed class SpielJahreszeitFarbenTests
     [Fact]
     public void WinterSchneeAufDaechern()
     {
+        // A 1.52.0 (P12-673 Fund 5, Entwurf P12-676 A6/A7): schmale Kanten und kleine Schraegen tragen keinen Schnee (Schneeflaechen);
+        // die Regel "jede nach oben gerichtete Flaeche traegt Schnee" gilt ohne sie (Gegenprobe P673S), die Splitter prueft
+        // WinterSchnee_SchmaleKantenOhneSchnee
+        Gegenprobe.OhneFuerTests = "P673S";
+        try
+        {
+            WinterSchneeAufDaechernPruefen();
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = null;
+        }
+    }
+
+    /// <summary>
+    /// A 1.52.0 (P12-673 Fund 5): mit den Schnee-Splittern bleiben am Haus nach oben gerichtete schmale Kanten ohne Schnee (Zuhause),
+    /// ohne sie (Gegenprobe P673S) nicht; Unterseiten tragen nie Schnee.
+    /// </summary>
+    [Fact]
+    public void WinterSchnee_SchmaleKantenOhneSchnee()
+    {
+        static int OhneSchnee(StadtSzene szene)
+        {
+            var n = szene.HausNetz(szene.Haeuser.Single(h => h.Id == "zuhause"));
+            var e = n.EckenFeld.ToArray();
+            var f = Farben(n);
+            return Enumerable.Range(0, f.Count).Count(i => e[(i * Netz.Zahlen) + 4] > Jahreszeitfarben.SchneeDach && e[(i * Netz.Zahlen) + 1] > Jahreszeitfarben.DachAb
+                && !Jahreszeitfarben.IstSchnee(f[i]));
+        }
+        var mit = OhneSchnee(Bauen(Jahreszeit.Winter));
+        Gegenprobe.OhneFuerTests = "P673S";
+        try
+        {
+            Assert.True(OhneSchnee(Bauen(Jahreszeit.Winter)) < mit, "Splitter ohne Wirkung: " + mit);
+        }
+        finally
+        {
+            Gegenprobe.OhneFuerTests = null;
+        }
+    }
+
+    private static void WinterSchneeAufDaechernPruefen()
+    {
         foreach (var mitGrafik in (bool[])[true, false])
         {
             var szene = Bauen(Jahreszeit.Winter, mitGrafik: mitGrafik);
@@ -225,11 +268,19 @@ public sealed class SpielJahreszeitFarbenTests
                 var dach = 0;
                 for (var i = 0; i < f.Count; i++)
                 {
-                    var oben = MathF.Abs(e[(i * Netz.Zahlen) + 4]);
-                    if (oben > Jahreszeitfarben.SchneeDach && e[(i * Netz.Zahlen) + 1] > Jahreszeitfarben.DachAb && !baumfarben.Contains(fs[i]))
+                    // A 1.52.0 (P12-673 Fund 5): nur nach oben gerichtete Flaechen tragen Schnee, Unterseiten (Sturz, Vordach von unten)
+                    // nie; bis A 1.51.0 zaehlte der Betrag der Normale
+                    var oben = e[(i * Netz.Zahlen) + 4];
+                    // A 1.52.0 (Weisung P12-683 M4): Glas (Dachfenster) traegt keinen Schnee
+                    var glas = StadtTueren.IstGlas(Texturen.Lesen(fs[i].X >= Nachtlicht.Marke - 0.5f ? fs[i] - new Vector3(Nachtlicht.Marke) : fs[i]).Farbe);
+                    if (oben > Jahreszeitfarben.SchneeDach && e[(i * Netz.Zahlen) + 1] > Jahreszeitfarben.DachAb && !baumfarben.Contains(fs[i]) && !glas)
                     {
                         Assert.True(Jahreszeitfarben.IstSchnee(f[i]), haus.Id + ": Dach ohne Schnee " + f[i]);
                         dach++;
+                    }
+                    else if (oben < -Jahreszeitfarben.SchneeDach && !baumfarben.Contains(fs[i]))
+                    {
+                        Assert.False(Jahreszeitfarben.IstSchnee(f[i]), haus.Id + ": Schnee auf einer Unterseite " + f[i]);
                     }
                 }
                 Assert.True(dach > 0, haus.Id + ": kein Dach gefunden");
