@@ -346,6 +346,7 @@ public partial class Haupt : Node3D
 
     public override void _Process(double delta)
     {
+        LebtSchritt();
         if (NochAmRechnen())
         {
             return;

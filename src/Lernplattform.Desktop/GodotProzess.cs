@@ -26,9 +26,15 @@ internal static class GodotProzess
         info.ArgumentList.Add("--");
         info.ArgumentList.Add(Austausch.Schalter);
         info.ArgumentList.Add(austausch);
+        var uhr = Stopwatch.StartNew();
+        var waechter = new Waechter();
         using (var p = Process.Start(info) ?? throw new InvalidOperationException("Godot-Teil startet nicht: " + programm))
         {
-            await p.WaitForExitAsync().ConfigureAwait(false);
+            while (!p.HasExited)
+            {
+                WaechterSchritt(waechter, programm, austausch, uhr.Elapsed);
+                await Task.Delay(250).ConfigureAwait(false);
+            }
         }
         // Godot startet sich fuer die Grafikweg-Messung selbst neu (neuer Prozess): bis ende.txt da ist oder kein Godot-Teil
         // mehr laeuft weiter warten; nach jedem Ende bis zu 5 s auf den Neustart warten
@@ -40,7 +46,17 @@ internal static class GodotProzess
             {
                 zuletzt.Restart();
             }
+            WaechterSchritt(waechter, programm, austausch, uhr.Elapsed);
             await Task.Delay(250).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>GP-36 Punkt 4: haengt eine Grafikweg-Messung 20 s ohne Fortschritt, den Godot-Teil beenden (Runde startet neu).</summary>
+    private static void WaechterSchritt(Waechter waechter, string programm, string austausch, TimeSpan jetzt)
+    {
+        if (Lernplattform.Spiel.Godot.GodotStart.WaechterSchritt(waechter, austausch, jetzt))
+        {
+            Beenden(programm);
         }
     }
 
@@ -75,10 +91,14 @@ internal static class GodotProzess
     /// <summary>Vor einem Update: laufenden Godot-Teil beenden (Velopack ersetzt den ganzen Ordner).</summary>
     public static void Beenden()
     {
-        if (Programm() is not { } eigen)
+        if (Programm() is { } eigen)
         {
-            return;
+            Beenden(eigen);
         }
+    }
+
+    private static void Beenden(string eigen)
+    {
         foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Datei)))
         {
             using (p)

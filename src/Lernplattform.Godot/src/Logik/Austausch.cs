@@ -8,8 +8,8 @@ namespace Lernplattform.GodotTeil;
 /// <summary>
 /// Phase 1 (Weisung GP-31 B, Plan GP-14 Schritt 5): Austausch zwischen App und Godot-Teil nur ueber Dateien im Ordner
 /// <c>&lt;Datenordner&gt;/godot/</c>, ein Schreiber je Datei: die App schreibt <see cref="UebergabeDatei"/> und die Marke
-/// <see cref="NeuMessenDatei"/>, der Godot-Teil schreibt <see cref="RueckgabeDatei"/>, <see cref="EndeDatei"/> und
-/// <see cref="GrafikwegDatei"/>. Nichts davon liegt in lernplattform.db. Ohne Godot und ohne Avalonia (die Datei wird in
+/// <see cref="NeuMessenDatei"/> und <see cref="WaechterDatei"/>, der Godot-Teil schreibt <see cref="RueckgabeDatei"/>,
+/// <see cref="EndeDatei"/>, <see cref="GrafikwegDatei"/> und <see cref="LebtDatei"/>. Nichts davon liegt in lernplattform.db. Ohne Godot und ohne Avalonia (die Datei wird in
 /// beide Projekte und in die Tests eingebunden), damit das Format nur an einer Stelle steht.
 /// </summary>
 public static class Austausch
@@ -20,6 +20,12 @@ public static class Austausch
     public const string EndeDatei = "ende.txt";
     public const string GrafikwegDatei = "grafikweg.json";
     public const string NeuMessenDatei = "neu_messen";
+
+    /// <summary>Zaehler des Godot-Teils waehrend einer Grafikweg-Messung (etwa 1 je Sekunde), fuer den <see cref="Waechter"/>.</summary>
+    public const string LebtDatei = "lebt.txt";
+
+    /// <summary>Grund, den der <see cref="Waechter"/> der App nach einem Haenger schreibt; der Godot-Teil liest ihn beim naechsten Start.</summary>
+    public const string WaechterDatei = "waechter.txt";
     public const int Format = 1;
 
     /// <summary>Startzeile des Godot-Teils: <c>--austausch &lt;ordner&gt;</c>.</summary>

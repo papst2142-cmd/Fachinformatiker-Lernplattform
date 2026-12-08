@@ -83,7 +83,9 @@ public partial class Haupt
         }
         var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)));
         var marke = Austausch.Lesen(Path.Combine(ordner, Austausch.NeuMessenDatei));
-        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), marke, Heute());
+        // GP-36 Punkt 4: hat der Waechter der App die offene Messung als Haenger beendet, steht sein Grund in waechter.txt
+        var waechter = Austausch.Lesen(Path.Combine(ordner, Austausch.WaechterDatei));
+        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), marke, Heute(), waechter);
         GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}");
         return PlanAusfuehren(ordner, plan);
     }
@@ -109,6 +111,37 @@ public partial class Haupt
                 break;
         }
         return false;
+    }
+
+    private double _lebtAb = -1;
+    private long _lebtZaehler;
+
+    /// <summary>
+    /// GP-36 Punkt 4: waehrend einer Messung (Stand mit MessBeginn, auch beim Laden davor) etwa einmal je Sekunde den Zaehler
+    /// nach lebt.txt schreiben; bleibt er 20 s gleich, beendet der Waechter der App den Godot-Teil (Haenger). Je Bild nur ein
+    /// Zahlvergleich; geschrieben wird hoechstens einmal je Sekunde.
+    /// </summary>
+    private void LebtSchritt()
+    {
+        if (_grafikweg is not { MessBeginn: true } || AustauschOrdner() is not { } ordner)
+        {
+            return;
+        }
+        var jetzt = _uhr.Elapsed.TotalMilliseconds;
+        if (_lebtAb >= 0 && jetzt - _lebtAb < 1000)
+        {
+            return;
+        }
+        _lebtAb = jetzt;
+        _lebtZaehler++;
+        try
+        {
+            Austausch.Schreiben(Path.Combine(ordner, Austausch.LebtDatei), _lebtZaehler.ToString(CultureInfo.InvariantCulture));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("GRAFIKWEG lebt.txt: " + e.Message);
+        }
     }
 
     private static void WegFuerNaechstenStart(string weg)

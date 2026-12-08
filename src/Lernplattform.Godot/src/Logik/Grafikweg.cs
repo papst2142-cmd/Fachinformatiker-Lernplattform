@@ -129,6 +129,20 @@ public sealed record GrafikwegStand
         return $"{Name(Weg)}, gemessen am {Datum} ({W("OpenGL", WertOpenGl)}, {W("Vulkan", WertVulkan)} Bilder je Sekunde)";
     }
 
+    /// <summary>Wie <see cref="Zeile"/>, dazu je nicht verfuegbarem Weg der Grund (GP-36 Punkt 4: "Im Bericht steht der Grund").</summary>
+    public string BerichtZeile()
+    {
+        var z = Zeile();
+        foreach (var (name, w) in new[] { ("OpenGL", WertOpenGl), ("Vulkan", WertVulkan) })
+        {
+            if (w is { NichtVerfuegbar: true })
+            {
+                z += $"; {name} nicht verfügbar, Grund: {w.Treiber}";
+            }
+        }
+        return z;
+    }
+
     public static string Name(string weg) => weg == Vulkan ? "Vulkan" : "OpenGL";
 }
 
@@ -153,9 +167,10 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
 
     /// <summary>
     /// Plan beim Start. <paramref name="aktuell"/> = Weg, mit dem Godot gerade laeuft; <paramref name="treiber"/> = sein
-    /// Treiberstand; <paramref name="marke"/> = Inhalt der Marke "neu messen" (null ohne Marke).
+    /// Treiberstand; <paramref name="marke"/> = Inhalt der Marke "neu messen" (null ohne Marke); <paramref name="waechter"/> =
+    /// Grund aus waechter.txt, wenn der <see cref="Waechter"/> der App die offene Messung als Haenger beendet hat (GP-36).
     /// </summary>
-    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string? marke, string datum)
+    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string? marke, string datum, string? waechter = null)
     {
         var s = stand ?? new GrafikwegStand();
         if (s.Laeuft.Length == 0)
@@ -180,15 +195,15 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
             };
             return Phase(s, aktuell, treiber, datum, grund);
         }
-        return Phase(s, aktuell, treiber, datum, "Messung " + s.Laeuft + " offen");
+        return Phase(s, aktuell, treiber, datum, "Messung " + s.Laeuft + " offen", waechter);
     }
 
-    private static GrafikwegPlan Phase(GrafikwegStand s, string aktuell, string treiber, string datum, string grund)
+    private static GrafikwegPlan Phase(GrafikwegStand s, string aktuell, string treiber, string datum, string grund, string? waechter = null)
     {
         while (s.Laeuft.Length > 0)
         {
             var weg = s.Laeuft;
-            WegWert? fehlt = s.MessBeginn ? WegWert.Fehlt("Messung abgebrochen (Absturz oder Haenger)")
+            WegWert? fehlt = s.MessBeginn ? WegWert.Fehlt(string.IsNullOrWhiteSpace(waechter) ? "Messung abgebrochen (Absturz oder Haenger)" : waechter.Trim())
                 : aktuell != weg && s.Neustarts >= NeustartsJeWeg ? WegWert.Fehlt("Godot startet nicht mit " + GrafikwegStand.Name(weg))
                 : null;
             if (fehlt is null)

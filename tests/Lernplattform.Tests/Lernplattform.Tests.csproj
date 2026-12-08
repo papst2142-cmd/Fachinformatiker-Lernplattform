@@ -22,6 +22,8 @@
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
     <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->
     <Compile Include="..\..\src\Lernplattform.Godot\src\Logik\*.cs" LinkBase="GodotTeil" />
+    <!-- GP-36 Punkt 4: Runde mit Waechter (Neustart nach Haenger) wie in der App -->
+    <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotStart.cs" Link="GodotTeil\GodotStart.cs" />
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);LERNEN_TEILE_OHNE_MSBUILD</DefineConstants>

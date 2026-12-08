@@ -77,6 +77,8 @@ internal static class GodotSpielStart
         app.StartActivity(i);
         var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
         var ohneProzess = System.Diagnostics.Stopwatch.StartNew();
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        var waechter = new GodotTeil.Waechter();
         // bis ende.txt da ist; laeuft 20 s lang kein Prozess ":spiel"/":phoenix" (Absturz), Ende. Lauf 48089091411: der Neustart
         // fuer die Messung brauchte im Emulator 14 s ohne Spielprozess (10 s reichten nicht)
         while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(20))
@@ -85,13 +87,30 @@ internal static class GodotSpielStart
             {
                 ohneProzess.Restart();
             }
+            // GP-36 Punkt 4: Messung haengt (20 s ohne Fortschritt) -> Godot-Teil beenden; GodotStart.Runde startet ihn neu
+            if (Lernplattform.Spiel.Godot.GodotStart.WaechterSchritt(waechter, ordner, uhr.Elapsed))
+            {
+                global::Android.Util.Log.Warn("LPSPIEL", "waechter " + GodotTeil.Waechter.Grund(waechter.HaengenderWeg));
+                SpielBeenden(app);
+            }
             await Task.Delay(250).ConfigureAwait(false);
         }
     }
 
-    private static bool SpielLaeuft(Context app) =>
-        (app.GetSystemService(Context.ActivityService) as ActivityManager)?.RunningAppProcesses?
-            .Any(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true
+    private static IEnumerable<ActivityManager.RunningAppProcessInfo> SpielProzesse(Context app) =>
+        ((app.GetSystemService(Context.ActivityService) as ActivityManager)?.RunningAppProcesses ?? [])
+            .Where(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true
                 // Neustart fuer die Grafikweg-Messung: Godot startet sich ueber ":phoenix" neu (Lauf 48089091411)
-                || p.ProcessName?.EndsWith(":phoenix", StringComparison.Ordinal) == true) == true;
+                || p.ProcessName?.EndsWith(":phoenix", StringComparison.Ordinal) == true);
+
+    private static bool SpielLaeuft(Context app) => SpielProzesse(app).Any();
+
+    /// <summary>Beendet die Prozesse ":spiel" und ":phoenix" (gleiche App, darum erlaubt).</summary>
+    private static void SpielBeenden(Context app)
+    {
+        foreach (var p in SpielProzesse(app).ToList())
+        {
+            global::Android.OS.Process.KillProcess(p.Pid);
+        }
+    }
 }

@@ -57,7 +57,11 @@ public static class GodotStart
     public static string Zurzeit(string datenordner) =>
         "Zurzeit: " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(datenordner), Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).Zeile();
 
-    /// <summary>Eine Runde: Uebergabe schreiben, alte Rueckgabe/Ende loeschen, starten, warten, Rueckgabe lesen.</summary>
+    /// <summary>
+    /// Eine Runde: Uebergabe schreiben, alte Rueckgabe/Ende/Waechter-Dateien loeschen, starten, warten, Rueckgabe lesen. Hat der
+    /// <see cref="Waechter"/> den Godot-Teil waehrend einer Grafikweg-Messung beendet (GP-36 Punkt 4), startet die Runde ihn
+    /// genau einmal neu: er traegt den haengenden Weg als "nicht verfuegbar" ein und spielt mit OpenGL weiter.
+    /// </summary>
     public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe)
     {
         var starter = Starter ?? throw new InvalidOperationException("Godot-Teil auf diesem System nicht verfuegbar");
@@ -65,9 +69,32 @@ public static class GodotStart
         Directory.CreateDirectory(ordner);
         File.Delete(Path.Combine(ordner, Austausch.RueckgabeDatei));
         File.Delete(Path.Combine(ordner, Austausch.EndeDatei));
+        File.Delete(Path.Combine(ordner, Austausch.WaechterDatei));
+        File.Delete(Path.Combine(ordner, Austausch.LebtDatei));
         Austausch.Schreiben(Path.Combine(ordner, Austausch.UebergabeDatei), uebergabe.Json());
         await starter(ordner).ConfigureAwait(false);
+        if (!File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) && File.Exists(Path.Combine(ordner, Austausch.WaechterDatei)))
+        {
+            await starter(ordner).ConfigureAwait(false);
+        }
         return Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
+    }
+
+    /// <summary>
+    /// Ein Blick des Waechters (GP-36 Punkt 4) fuer die Starter der Systeme: liest grafikweg.json und lebt.txt; bei einem
+    /// Haenger schreibt er den Grund nach waechter.txt und gibt true zurueck (dann den Godot-Teil beenden). Schreibt waechter.txt
+    /// nur einmal je Runde (danach false), damit derselbe Weg nie zweimal beendet wird.
+    /// </summary>
+    public static bool WaechterSchritt(Waechter waechter, string ordner, TimeSpan jetzt)
+    {
+        var datei = Path.Combine(ordner, Austausch.WaechterDatei);
+        if (File.Exists(datei)
+            || !waechter.Pruefen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)), Austausch.Lesen(Path.Combine(ordner, Austausch.LebtDatei)), jetzt))
+        {
+            return false;
+        }
+        Austausch.Schreiben(datei, Waechter.Grund(waechter.HaengenderWeg));
+        return true;
     }
 
     /// <summary>Fuer "Bericht senden": Grafikweg und letzte Rueckgabe in einer Zeile (beide Werte und die Wahl).</summary>
@@ -79,7 +106,7 @@ public static class GodotStart
             return "Godot-Teil: nie gestartet";
         }
         var r = Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
-        return "Godot-Teil: Grafikweg " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).Zeile()
+        return "Godot-Teil: Grafikweg " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).BerichtZeile()
             + (r is null ? "" : $"; letzte Runde {GrafikwegStand.Name(r.Weg)}, Laden {Rueckgabe.Zahl(r.LadenMs)} ms, {Rueckgabe.Zahl(r.BilderJeS)} Bilder/s (Mitte {Rueckgabe.Zahl(r.Mitte)} ms, 95 % {Rueckgabe.Zahl(r.P95)} ms)");
     }
 }
