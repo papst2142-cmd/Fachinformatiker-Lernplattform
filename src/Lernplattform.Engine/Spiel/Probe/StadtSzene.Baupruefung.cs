@@ -119,6 +119,20 @@ public sealed partial class StadtSzene
     internal Netz PruefNetzFuerTests(StadtHaus haus) =>
         HausNetzVorratAn.Value ? PruefNetz(haus, [.. Tueren.Where(t => StadtTueren.HausVon(this, t) == haus)]) : HausNetz(haus);
 
+    /// <summary>
+    /// Nur Tests: leert den Netz-Vorrat der Bauprüfung. Der Vorrat gilt für den ganzen Prozess und wird bei 400 Netzen ganz
+    /// geleert; ein Test, der zählt, wie viele Netze er aus dem Vorrat bekommt, hinge sonst davon ab, welche Tests vorher liefen
+    /// (Lauf 1477: 436 statt 484 von 908).
+    /// </summary>
+    internal static void PruefVorratLeerenFuerTests()
+    {
+        lock (PruefNetze)
+        {
+            PruefNetze.Clear();
+            _pruefNetzeAnzahl = 0;
+        }
+    }
+
     private Netz PruefNetz(StadtHaus haus, List<StadtTuer> tueren)
     {
         if (!HausNetzVorratAn.Value)

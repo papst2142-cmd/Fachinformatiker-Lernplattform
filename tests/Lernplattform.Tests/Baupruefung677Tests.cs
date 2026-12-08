@@ -204,6 +204,8 @@ public sealed class Baupruefung677Tests
     [Fact]
     public void Stadt1_Vorrat_BytegleichOhneVorrat()
     {
+        // die Zahl aus dem Vorrat haengt sonst davon ab, welche Tests den prozessweiten Vorrat vorher fuellten (Lauf 1477)
+        StadtSzene.PruefVorratLeerenFuerTests();
         var alt = StadtSzene.HausNetzVorratFuerTests;
         StadtSzene.HausNetzVorratFuerTests = true;
         try
