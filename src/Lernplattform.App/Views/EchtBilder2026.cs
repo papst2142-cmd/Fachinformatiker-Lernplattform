@@ -26,6 +26,9 @@ public sealed class TabelleBild : EchtBild
     public TabelleBild(string titel, IReadOnlyList<string> kopf, IReadOnlyList<bool> pk, IReadOnlyList<string> fk, IReadOnlyList<IReadOnlyList<string>> zeilen)
     {
         (_titel, _kopf, _pk, _fk, _zeilen) = (titel, kopf, pk, fk, zeilen);
+        // Name fuer den Screenreader (Start-Test "Bild ohne Namen"): Titel oder "Ergebnistabelle", Spalten und Zahl der Zeilen
+        Avalonia.Automation.AutomationProperties.SetName(this, (titel.Length > 0 ? "Tabelle " + titel : "Ergebnistabelle") + ", Spalten "
+            + string.Join(", ", kopf) + ", " + zeilen.Count.ToString(CultureInfo.InvariantCulture) + (zeilen.Count == 1 ? " Zeile" : " Zeilen"));
     }
 
     public static TabelleBild Aus(EchtDbTabelle t, bool mitDaten) => new(t.Name, t.Spalten.Select(s => s.Name).ToList(),

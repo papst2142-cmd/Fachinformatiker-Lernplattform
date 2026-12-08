@@ -43,6 +43,18 @@ public static partial class AutoMessung
         {
             k.Probe(art);
             await ansicht.BildFertigAsync();
+            // SQL: die Anweisung des Probesatzes ausfuehren, damit das Ergebnis als Tabelle auf jedem System geprueft wird
+            // (Fund Lauf 1482 Intel-Mac: Ergebnistabelle ohne Namen, unter Linux war das Ergebnis nie zu sehen)
+            if (art == ab + 4)
+            {
+                var sql = e.ProbeInhalt?.GetVisualDescendants().OfType<EchtSqlTeil>().FirstOrDefault();
+                sql?.Ausfuehren();
+                await ansicht.BildFertigAsync();
+                if (sql is null || !sql.GetVisualDescendants().OfType<Bildkasten>().Any(x => x.Bild is TabelleBild && x.IsEffectivelyVisible))
+                {
+                    Fund(KlausurTeil.ProbeNamen[art] + ": nach \"Abfrage ausführen\" keine Ergebnistabelle");
+                }
+            }
             var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
             // Tabellen-Formular und SQL haben kein gezeichnetes Bild (Formular, Textfeld; das SQL-Ergebnis erst nach "Ausführen")
             if (kaesten.Count == 0 && art != ab + 2 && art != ab + 4)
