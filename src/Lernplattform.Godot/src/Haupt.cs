@@ -847,6 +847,8 @@ public partial class Haupt : Node3D
             // GP-31 F2: Stelle, an der der Tuerweg auf den Gehweg trifft (x 39,7 / z 28,6), von der Seite und schraeg
             ("29_tuerweg_an_gehweg_seite_tag", Tag, 180f, 1.0f, 12f, Boden(39.6f, 28.6f)),
             ("30_tuerweg_an_gehweg_schraeg_tag", Tag, 270f, 1.4f, 15f, Boden(39.6f, 28.6f)),
+            // GP-33: abgesenkte Dinge nah (Laterne am Start, Haltestelle 21,3 / 46,4), flach von der Seite
+            ("31_laterne_fuss_tag", Tag, 90f, 1.6f, 8f, Boden(lampe.X, lampe.Z)), ("32_haltestelle_tag", Tag, 180f, 2.2f, 12f, Boden(21.1f, 46.6f)),
         ];
     }
 

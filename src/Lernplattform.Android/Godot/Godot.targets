@@ -7,6 +7,9 @@
 <Project>
   <PropertyGroup Condition="'$(GodotAar)' != ''">
     <DefineConstants>$(DefineConstants);GODOT_SPIEL</DefineConstants>
+    <!-- Lauf 48081822007 (wie Lauf 14 der Probe): "-r android-x64" allein gab eine APK mit lib/arm64-v8a, weil die App
+         RuntimeIdentifiers festlegt; -p:GodotRid=android-x64 setzt es nur fuer die App (Emulator-Probe) -->
+    <RuntimeIdentifiers Condition="'$(GodotRid)' != ''">$(GodotRid)</RuntimeIdentifiers>
   </PropertyGroup>
   <!-- .NET Android nimmt *.java von selbst auf; ohne Godot-Bibliothek liessen sie sich nicht uebersetzen -->
   <ItemGroup>

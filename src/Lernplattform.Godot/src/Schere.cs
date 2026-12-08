@@ -95,23 +95,39 @@ public static class Schere
         }
         var gitter = new Dictionary<int, Gitter> { [12] = new Gitter(decken[12]), [13] = new Gitter(decken[13]) };
         var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12]), [13] = new Schichten(schichten[13]) };
-        var zaehlung = new Zaehlung();
-        var aus = new List<Ergebnis>();
-        long vorher = 0, nachher = 0;
-        for (var n = 0; n < netze.Count; n++)
+        // je Netz unabhaengig (Decken und Schichten nur gelesen, jede Tesselierung mit eigenem Speicher): parallel
+        var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13).ToArray();
+        var ergebnisse = new Ergebnis[arbeit.Length];
+        var teilZaehlung = new Zaehlung[arbeit.Length];
+        Parallel.For(0, arbeit.Length, new ParallelOptions { MaxDegreeOfParallelism = Environment.GetEnvironmentVariable("GP_SCHERE_EINZELN") == "1" ? 1 : -1 }, k =>
         {
+            var n = arbeit[k];
             var (_, art, e, _) = netze[n];
-            if (art is not (10 or 12 or 13))
-            {
-                continue;
-            }
             var ix = indizes[n];
+            var z = teilZaehlung[k] = new Zaehlung();
             var r = art == 10 ? BodenSchneiden(e, ix, gitter[13])
-                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, zaehlung, zaehlung.Fuesse[art]);
-            vorher += ix.Length / 3;
-            nachher += r.Indizes.Length / 3;
-            aus.Add(new Ergebnis(n, r.Ecken, r.Indizes));
+                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art]);
+            ergebnisse[k] = new Ergebnis(n, r.Ecken, r.Indizes);
+            if (DingeDatei is not null)
+            {
+                lock (DingeSperre)
+                {
+                    File.AppendAllText(DingeDatei + ".netze", $"SCHERE {netze[n].Name}: {ix.Length / 3} -> {r.Indizes.Length / 3} ecken {r.Ecken.Length / Z}\n");
+                    File.WriteAllBytes(DingeDatei + "." + netze[n].Name.Replace(':', '_').Replace(',', '_') + ".bin",
+                        [.. MemoryMarshal.AsBytes(r.Ecken.AsSpan()), .. MemoryMarshal.AsBytes(r.Indizes.AsSpan())]);
+                }
+            }
+        });
+        var zaehlung = new Zaehlung();
+        foreach (var z in teilZaehlung)
+        {
+            zaehlung.Dinge += z.Dinge;
+            zaehlung.Abgesenkt += z.Abgesenkt;
+            zaehlung.Fuesse[12].AddRange(z.Fuesse[12]);
+            zaehlung.Fuesse[13].AddRange(z.Fuesse[13]);
         }
+        var aus = ergebnisse.ToList();
+        long vorher = arbeit.Sum(n => (long)indizes[n].Length / 3), nachher = aus.Sum(r => (long)r.Indizes.Length / 3);
         zeile?.Invoke($"Schere: {aus.Count} Netze, Dreiecke vorher {vorher}, nachher {nachher}, Decken mit Kleingruen {decken[12].Count}, ohne {decken[13].Count}, Dinge {zaehlung.Dinge}, davon abgesenkt {zaehlung.Abgesenkt}");
         return (aus, stellHoehen[13], zaehlung);
     }
@@ -296,6 +312,11 @@ public static class Schere
             {
                 // Seiten- und Randflaechen der Schichten (Kanten zwischen Boden und Schicht): entfallen, die Schichten liegen jetzt flach
             }
+            else if (stellen is null)
+            {
+                // Gegenprobe ohne Absenken: gleiche Reihenfolge wie der Entwurf (Netze bytegleich mit dem Ausleser)
+                o.Kopie(e, a, b, c);
+            }
             else
             {
                 rest.Add(t);
@@ -444,7 +465,10 @@ public static class Schere
         }
         if (liste is not null)
         {
-            File.AppendAllText(DingeDatei!, liste.ToString());
+            lock (DingeSperre)
+            {
+                File.AppendAllText(DingeDatei!, liste.ToString());
+            }
         }
         for (var i = 0; i < n; i++)
         {
@@ -462,6 +486,7 @@ public static class Schere
 
     /// <summary>Nur zur Pruefung: Liste aller Dinge (Fuss, Hoehen, Kasten, Versatz) in diese Datei (GP_SCHERE_DINGE).</summary>
     private static readonly string? DingeDatei = Environment.GetEnvironmentVariable("GP_SCHERE_DINGE");
+    private static readonly object DingeSperre = new();
 
     private static (Vector3 Min, Vector3 Max) Kasten(float[] e, uint[] ix, int t)
     {
@@ -637,7 +662,8 @@ public static class Schere
                 _i.Add((uint)(_e.Count / Z));
                 for (var j = 0; j < Z; j++)
                 {
-                    _e.Add(e[(k * Z) + j] + (j == 1 ? dy : 0f));
+                    // nur die Hoehe verschieben (x + 0 machte aus -0 eine +0: Bytes ungleich dem Entwurf, Fund 08.12.)
+                    _e.Add(j == 1 && dy != 0f ? e[(k * Z) + j] + dy : e[(k * Z) + j]);
                 }
             }
         }

@@ -201,10 +201,13 @@ jobs:
           bauen() { # $1 rid
             rm -rf src/*/obj src/*/bin
             local s=$(date +%s) ridarg=""
-            [ "$1" = "android-arm64" ] || ridarg="-r $1"
+            [ "$1" = "android-arm64" ] || ridarg="-r $1 -p:GodotRid=$1"
             dotnet publish src/Lernplattform.Android -c Release -p:Probe=true $ridarg -p:GodotAar=$aar -o bau_$1 > aus/bau_$1.log 2>&1 \
               || { grep -E "error|Fehler" aus/bau_$1.log | sort -u | head -40; return 1; }
-            echo "Bau $1: $(( $(date +%s) - s )) s"
+            echo "Bau $1: $(( $(date +%s) - s )) s, lib-Ordner: $(unzip -l bau_$1/*-Signed.apk | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')"
+            # Lauf 48081822007: x64-Bau hatte nur lib/arm64-v8a (Emulator: libmonosgen fehlt) -> hier schon pruefen
+            local abi=arm64-v8a; [ "$1" = "android-x64" ] && abi=x86_64
+            unzip -l bau_$1/*-Signed.apk | grep -q "lib/$abi/libmonosgen-2.0.so" || { echo "FEHLER: lib/$abi/libmonosgen-2.0.so fehlt"; return 1; }
             unzip -p bau_$1/*-Signed.apk 'classes*.dex' | grep -aq "Lio/github/papst2142cmd/lernplattform/spiel/SpielApp;" \
               && echo "SpielApp in classes.dex: ja" || { echo "FEHLER: SpielApp fehlt in classes.dex"; return 1; }
           }
