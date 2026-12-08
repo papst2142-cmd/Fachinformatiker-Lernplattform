@@ -77,8 +77,9 @@ internal static class GodotSpielStart
         app.StartActivity(i);
         var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
         var ohneProzess = System.Diagnostics.Stopwatch.StartNew();
-        // bis ende.txt da ist; laeuft 10 s lang kein Prozess ":spiel" (Absturz, auch nach einem Neustart fuer die Messung), Ende
-        while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(10))
+        // bis ende.txt da ist; laeuft 20 s lang kein Prozess ":spiel"/":phoenix" (Absturz), Ende. Lauf 48089091411: der Neustart
+        // fuer die Messung brauchte im Emulator 14 s ohne Spielprozess (10 s reichten nicht)
+        while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(20))
         {
             if (SpielLaeuft(app))
             {
@@ -90,5 +91,7 @@ internal static class GodotSpielStart
 
     private static bool SpielLaeuft(Context app) =>
         (app.GetSystemService(Context.ActivityService) as ActivityManager)?.RunningAppProcesses?
-            .Any(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true) == true;
+            .Any(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true
+                // Neustart fuer die Grafikweg-Messung: Godot startet sich ueber ":phoenix" neu (Lauf 48089091411)
+                || p.ProcessName?.EndsWith(":phoenix", StringComparison.Ordinal) == true) == true;
 }

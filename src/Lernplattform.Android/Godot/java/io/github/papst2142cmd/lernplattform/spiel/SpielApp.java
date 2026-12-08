@@ -14,7 +14,10 @@ public class SpielApp extends crc64272efab7de660d22.Application {
             String s = n > 0 ? new String(b, 0, n) : "";
             int null0 = s.indexOf(0);
             if (null0 >= 0) s = s.substring(0, null0);
-            return s.trim().endsWith(":spiel");
+            // ":spiel" und ":phoenix" (Godots Neustart fuer die Grafikweg-Messung laeuft ueber ProcessPhoenix in einem
+            // eigenen Prozess; Lauf 48089091411: dort startete .NET und stuerzte ab, die Runde hing 10 Minuten)
+            s = s.trim();
+            return s.endsWith(":spiel") || s.endsWith(":phoenix");
         } catch (Exception e) {
             return false;
         }
