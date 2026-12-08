@@ -43,6 +43,20 @@ public sealed class GodotWaechterTests
         Assert.True(ohne.Pruefen(json, null, S(25)));
     }
 
+    /// <summary>Faden im Godot-Teil (Lauf 48117072826: Android friert die App ein): gleicher Blick ueber den Stand im Speicher.</summary>
+    [Fact]
+    public void FadenImGodotTeil_GleicheRegel()
+    {
+        var w = new Waechter();
+        Assert.False(w.Pruefen(VulkanMisst(), 41, S(0)));
+        Assert.False(w.Pruefen(VulkanMisst(), 42, S(10)));
+        Assert.False(w.Pruefen(VulkanMisst(), 42, S(29.9)));
+        Assert.True(w.Pruefen(VulkanMisst(), 42, S(30)));
+        var ohne = new Waechter();
+        Assert.False(ohne.Pruefen(VulkanMisst() with { MessBeginn = false }, 42, S(0)));
+        Assert.False(ohne.Pruefen(VulkanMisst() with { MessBeginn = false }, 42, S(100)));
+    }
+
     [Fact]
     public void Gegenprobe_Fortschritt_KeinHaenger()
     {

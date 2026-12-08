@@ -105,6 +105,7 @@ public partial class Haupt
                 return true;
             case GrafikwegTun.Messen:
                 _messPhase = 0;
+                WaechterStarten(ordner);
                 break;
             default:
                 _grafikwegZeile = "Grafikweg: " + plan.Stand.Zeile();
@@ -133,15 +134,61 @@ public partial class Haupt
             return;
         }
         _lebtAb = jetzt;
-        _lebtZaehler++;
+        Interlocked.Increment(ref _lebtZaehler);
         try
         {
-            Austausch.Schreiben(Path.Combine(ordner, Austausch.LebtDatei), _lebtZaehler.ToString(CultureInfo.InvariantCulture));
+            Austausch.Schreiben(Path.Combine(ordner, Austausch.LebtDatei), Interlocked.Read(ref _lebtZaehler).ToString(CultureInfo.InvariantCulture));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             GD.PrintErr("GRAFIKWEG lebt.txt: " + e.Message);
         }
+    }
+
+    /// <summary>
+    /// GP-36 Punkt 4, Lauf 48117072826: auf Android friert das System den Hauptprozess der App ein, solange der Godot-Teil vorn
+    /// ist; ihr Waechter kommt dann nicht zum Zug. Darum wacht waehrend einer Messung auch ein eigener Faden im Godot-Teil:
+    /// bleibt der Zaehler (lebt.txt) 20 s gleich, weil das Bild haengt, schreibt er den Grund nach waechter.txt und beendet
+    /// den Godot-Teil. Die App startet ihn neu; er traegt den Weg als "nicht verfuegbar" ein und nimmt OpenGL.
+    /// </summary>
+    private void WaechterStarten(string ordner)
+    {
+        var faden = new System.Threading.Thread(() =>
+        {
+            var w = new Waechter();
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+            var datei = Path.Combine(ordner, Austausch.WaechterDatei);
+            while (true)
+            {
+                System.Threading.Thread.Sleep(250);
+                var stand = _grafikweg;
+                if (stand is not { MessBeginn: true })
+                {
+                    return;
+                }
+                if (!w.Pruefen(stand, Interlocked.Read(ref _lebtZaehler), uhr.Elapsed))
+                {
+                    continue;
+                }
+                var grund = Waechter.Grund(w.HaengenderWeg);
+                try
+                {
+                    if (!File.Exists(datei))
+                    {
+                        Austausch.Schreiben(datei, grund);
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    GD.PrintErr("GRAFIKWEG waechter.txt: " + e.Message);
+                }
+                GD.Print("GRAFIKWEG waechter " + grund);
+                OS.Kill(OS.GetProcessId());
+                return;
+            }
+        })
+        { IsBackground = true, Name = "Grafikweg-Waechter" };
+        faden.Start();
     }
 
     private static void WegFuerNaechstenStart(string weg)

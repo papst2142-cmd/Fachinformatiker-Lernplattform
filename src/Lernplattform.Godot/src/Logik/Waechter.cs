@@ -15,7 +15,7 @@ public sealed class Waechter
     /// <summary>So lange ohne Fortschritt waehrend einer Messung = Haenger (GP-36 Punkt 4, nicht lockern).</summary>
     public static readonly TimeSpan Grenze = TimeSpan.FromSeconds(20);
 
-    private string? _letzterZaehler;
+    private long _letzterZaehler = long.MinValue;
     private TimeSpan _seit;
     private string _messung = "";
 
@@ -23,24 +23,31 @@ public sealed class Waechter
     public string HaengenderWeg { get; private set; } = "";
 
     /// <summary>
-    /// Ein Blick des Waechters: <paramref name="grafikweg"/> = Inhalt von grafikweg.json, <paramref name="lebt"/> = Inhalt von
+    /// Ein Blick des Waechters (App): <paramref name="grafikweg"/> = Inhalt von grafikweg.json, <paramref name="lebt"/> = Inhalt von
     /// lebt.txt (null ohne Datei), <paramref name="jetzt"/> = fortlaufende Uhr der App. true = Haenger: Godot-Teil beenden.
     /// Die Uhr beginnt neu, sobald eine Messung beginnt (auch fuer den naechsten Weg) und bei jeder Aenderung des Zaehlers.
     /// </summary>
     public bool Pruefen(string? grafikweg, string? lebt, TimeSpan jetzt)
     {
-        var stand = GrafikwegStand.Lesen(grafikweg);
+        var zaehler = lebt is null ? -1 : long.TryParse(lebt.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var z) ? z : -2;
+        return Pruefen(GrafikwegStand.Lesen(grafikweg), zaehler, jetzt);
+    }
+
+    /// <summary>Derselbe Blick ohne Dateien (Faden im Godot-Teil): Stand im Speicher und Zaehler; legt keinen Speicher an
+    /// (laeuft waehrend der Messung, eine Speicherbereinigung verfaelschte sie).</summary>
+    public bool Pruefen(GrafikwegStand? stand, long zaehler, TimeSpan jetzt)
+    {
         if (stand is not { MessBeginn: true, Laeuft.Length: > 0 })
         {
             _messung = "";
-            _letzterZaehler = lebt;
+            _letzterZaehler = zaehler;
             _seit = jetzt;
             return false;
         }
-        if (stand.Laeuft != _messung || lebt != _letzterZaehler)
+        if (stand.Laeuft != _messung || zaehler != _letzterZaehler)
         {
             _messung = stand.Laeuft;
-            _letzterZaehler = lebt;
+            _letzterZaehler = zaehler;
             _seit = jetzt;
             return false;
         }
