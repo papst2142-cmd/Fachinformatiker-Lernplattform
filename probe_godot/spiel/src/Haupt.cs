@@ -818,6 +818,9 @@ public partial class Haupt : Node3D
             ("24_tuerweg_flach_tag", Tag, 0f, 2.5f, 14f, Boden(38.6f, 28.6f)), ("25_tuerweg_flach_nacht", Nacht, 0f, 2.5f, 14f, Boden(38.6f, 28.6f)),
             ("26_uebergang_tag", Tag, 0f, 4f, 40f, Boden(40.5f, 30.3f)), ("27_uebergang_nacht", Nacht, 0f, 4f, 40f, Boden(40.5f, 30.3f)),
             ("28_bordstein_nah_tag", Tag, 45f, 1.4f, 20f, Boden(39.9f, 28.0f)),
+            // GP-31 F2: Stelle, an der der Tuerweg auf den Gehweg trifft (x 39,7 / z 28,6), von der Seite und schraeg
+            ("29_tuerweg_an_gehweg_seite_tag", Tag, 180f, 1.0f, 12f, Boden(39.6f, 28.6f)),
+            ("30_tuerweg_an_gehweg_schraeg_tag", Tag, 270f, 1.4f, 15f, Boden(39.6f, 28.6f)),
         ];
     }
 

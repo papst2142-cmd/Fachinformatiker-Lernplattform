@@ -35,6 +35,13 @@ internal static class Schere
     private static bool Bleibt(float y) =>
         Math.Abs(y - StadtSzene.Hoehe.Park) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Ufer) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Wasser) < 0.0003f;
 
+    /// <summary>GP-31 F2, Entwurf b (nur mit GP_WEG_HOCH=1): Pflaster-Wege (Marke 10 wie der Gehweg) liegen auf
+    /// Gehweghoehe statt auf dem Boden, also eben mit dem Gehweg; Kante zum Boden wie ein Bordstein.</summary>
+    private static readonly bool WegHochAn = Environment.GetEnvironmentVariable("GP_WEG_HOCH") == "1";
+
+    private static bool WegHoch(float y, Vector3 farbe) =>
+        WegHochAn && !Bleibt(y) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
+
     private static float Ziel(float y) => Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
 
     private readonly record struct Dreieck(int A, int B, int C, float Y, Vector2 P0, Vector2 P1, Vector2 P2, Vector2 Min, Vector2 Max);
@@ -232,8 +239,8 @@ internal static class Schere
                     l.Add(d);
                     continue;
                 }
-                var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f;
-                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), Ziel(ymax));
+                var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f || WegHoch(ymax, fa);
+                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg ? BodenY + Bordstein : Ziel(ymax));
                 if (istGehweg)
                 {
                     gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
@@ -243,7 +250,13 @@ internal static class Schere
             {
                 // Tuerweg (steigt von der Tuer zum Gehweg an): eben auf den Boden
                 var d = Neu(e, a, b, c, ymax);
-                o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), BodenY);
+                var hoch = WegHoch(ymax, Farbe(e, a));
+                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), hoch ? BodenY + Bordstein : BodenY);
+                if (hoch)
+                {
+                    var fa = Farbe(e, a);
+                    gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
+                }
             }
             else if (!oben && ymax <= AbsenkenBis && ymin >= -0.0025f && ymax > StadtSzene.Hoehe.Park + 0.0005f && !Bleibt(ymax))
             {
@@ -257,8 +270,8 @@ internal static class Schere
         foreach (var ((_, farbe), liste) in gruppen)
         {
             var y = liste[0].Y;
-            var istGehweg = Math.Abs(y - GehwegY) < 0.0005f;
-            var ziel = Ziel(y);
+            var istGehweg = Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe);
+            var ziel = istGehweg ? BodenY + Bordstein : Ziel(y);
             var ueber = new HashSet<Dreieck>();
             foreach (var d in liste)
             {

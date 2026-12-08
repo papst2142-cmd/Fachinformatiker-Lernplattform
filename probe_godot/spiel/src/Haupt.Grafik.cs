@@ -8,7 +8,7 @@ namespace GodotProbe;
 /// <list type="bullet">
 /// <item>V1 "gleich wie heute": Helligkeit wie das Spiel im dunklen Design (das Spiel dunkelt alle Flaechen ausser Schnee auf
 /// 72 %, <c>StadtFlaeche.Rechnen</c>: <c>uHell = (dunkel ? 0.72 : 1) * Hell</c>; Ursache der Funde F1 Gehweg und F2 Fassade),
-/// Dunst wie im Spiel (Staerke 0,6 ab 12 bis 28, Farbe = Himmel gemischt mit dem Hintergrund des Designs) und Hintergrund
+/// Dunst wie im Spiel (Staerke 0,6 ab 12 bis 28, Farbe = Himmel gemischt mit dem Tag-Himmel nach B-12) und Hintergrund
 /// in dieser Himmelsfarbe.</item>
 /// <item>V2 "Godot wie gezeichnet": Stand GP-02 unveraendert (volle Helligkeit, kein Dunst).</item>
 /// <item>V3 "Godot kann mehr": V2 plus Godot-Merkmale, je einzeln schaltbar: Sonnenschatten (v3/sonne.gdshaderinc),
@@ -18,7 +18,7 @@ namespace GodotProbe;
 public partial class Haupt
 {
     /// <summary>Hintergrund des Standard-Designs der Lernplattform (Farbwelt "violett", dunkel: bg #120A24).</summary>
-    private static readonly Color DesignHintergrund = Color.Color8(0x12, 0x0A, 0x24);
+    private static readonly Color HimmelTag = new(0.73f, 0.85f, 0.95f);
 
     private const float DunkelFaktor = 0.72f, DunstStaerke = 0.6f, DunstVon = 12f, DunstBis = 28f;
 
@@ -195,9 +195,10 @@ public partial class Haupt
         // GP-08 Fund V2/V3-2: V3 nimmt die Abdunklung je Flaeche von V1 (Gehweg erkennbar), nur Godot-Merkmale dazu
         var v1 = _g.Variante != 2;
         var dunst = _g.Variante == 1 || (_g.Variante == 3 && !_g.Nebel);
-        // wie StadtFlaeche.Rechnen: Himmel nach Tagesanteil mit dem Hintergrund des Designs gemischt
+        // wie StadtFlaeche.Rechnen nach B-12 (Nico: Tag-Himmel immer hellblau): Himmel nach Tagesanteil mit dem Tag-Himmel
+        // von Tageslicht.Tag (0,73/0,85/0,95) gemischt, nicht mehr mit dem Hintergrund der Farbwelt (GP-31 F1)
         var tagAnteil = Math.Clamp((l[0] - 0.42f) / 0.58f, 0f, 1f);
-        var hv = himmel.Lerp(DesignHintergrund, tagAnteil);
+        var hv = himmel.Lerp(HimmelTag, tagAnteil);
         foreach (var m in _materialien)
         {
             m.SetShaderParameter("uHell", (v1 ? DunkelFaktor : 1f) * l[0]);
