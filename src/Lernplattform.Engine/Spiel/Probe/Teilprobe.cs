@@ -37,6 +37,20 @@ public static class Teilprobe
             $"Teilprobe (GPU-Zeit je Teil, {version}, {breite}x{hoehe}): ganzes Bild {ganz:0.0} ms; Anteil Boden {boden:0.0}, Häuser {haus:0.0}, Bäume {baum:0.0}, Rest {rest:0.0} ms (kleinste aus {Runden})");
     }
 
+    /// <summary>
+    /// Sammelliste 529: zweite Messung derselben Bilder als Wandzeit (Zeichnen bis glFinish fertig), Anhang an die Zeile. Sie
+    /// zaehlt auch, wenn ein Treiber die Zeitabfrage falsch fuellt (Lenovo A 1.53.3: Anteile je 0.0 ms; llvmpipe misst sie fast 0).
+    /// </summary>
+    public static string WandAnhang(double ganz, double ohneBoden, double ohneHaus, double ohneBaum)
+    {
+        var boden = Math.Max(0, ganz - ohneBoden);
+        var haus = Math.Max(0, ganz - ohneHaus);
+        var baum = Math.Max(0, ganz - ohneBaum);
+        var rest = Math.Max(0, ganz - boden - haus - baum);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"; Wandzeit bis glFinish: ganzes Bild {ganz:0.0} ms; Anteil Boden {boden:0.0}, Häuser {haus:0.0}, Bäume {baum:0.0}, Rest {rest:0.0} ms");
+    }
+
     /// <summary>Gespeicherte Zeile fuer <paramref name="version"/> aus dem Inhalt der Datei; null = fuer diese Version noch keine.</summary>
     public static string? Gespeichert(string? inhalt, string version)
     {

@@ -99,6 +99,7 @@ public sealed partial class StadtFlaeche
         }
         binden(GlFramebuffer, _bildFb);
         var himmel = _lage.Himmel;
+        Span<double> wand = [double.MaxValue, double.MaxValue, double.MaxValue, double.MaxValue];
         try
         {
             for (var runde = 0; runde < Teilprobe.Runden; runde++)
@@ -114,6 +115,11 @@ public sealed partial class StadtFlaeche
                     gl.DepthFunc(GlLequal);
                     gl.DepthMask(1);
                     gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                    if (fertig is not null)
+                    {
+                        fertig();
+                    }
+                    var uhr = System.Diagnostics.Stopwatch.GetTimestamp();
                     beginn(GlTimeElapsed, _teilprobeAbfragen[(runde * 4) + art]);
                     SzeneZeichnen(_glSchicht!, _lage);
                     // Sammelliste 529 (Lenovo A 1.53.3: Boden/Haeuser/Baeume je 0.0 ms, Rest 158.6 ms): Kachel-Grafikkarten (Mali) und
@@ -123,6 +129,7 @@ public sealed partial class StadtFlaeche
                     {
                         fertig();
                     }
+                    wand[art] = Math.Min(wand[art], System.Diagnostics.Stopwatch.GetElapsedTime(uhr).TotalMilliseconds);
                     ende(GlTimeElapsed);
                 }
             }
@@ -148,6 +155,7 @@ public sealed partial class StadtFlaeche
                 ((delegate* unmanaged[Stdcall]<int, int*, void>)loeschen)(_teilprobeAbfragen.Length, ids);
             }
         }
-        return Teilprobe.Zeile(version, _bildB, _bildH, beste[0], beste[1], beste[2], beste[3]);
+        return Teilprobe.Zeile(version, _bildB, _bildH, beste[0], beste[1], beste[2], beste[3])
+            + (fertig is not null ? Teilprobe.WandAnhang(wand[0], wand[1], wand[2], wand[3]) : "");
     }
 }
