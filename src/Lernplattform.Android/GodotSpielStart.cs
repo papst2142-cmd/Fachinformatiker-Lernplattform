@@ -16,6 +16,8 @@ internal static class GodotSpielStart
     /// <summary>Weitere Startargumente (nur Emulator-Probe: <c>--ende-nach</c>).</summary>
     private static string[] Zusatz = [];
 
+    private static int _probeGestartet;
+
     /// <summary>
     /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
     /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Ohne den
@@ -24,6 +26,13 @@ internal static class GodotSpielStart
     public static void Probe(Activity a)
     {
         var n = a.Intent?.GetIntExtra("godot_runden", 0) ?? 0;
+        // nur einmal je App-Prozess: wird die MainActivity neu erzeugt (Lauf 48150110545: zwei Probe-Schleifen, "Runden: 4 von 3"),
+        // liefe sonst eine zweite Schleife mit
+        if (n > 0 && Interlocked.Exchange(ref _probeGestartet, 1) == 1)
+        {
+            global::Android.Util.Log.Info("LPSPIEL", "probe_schon_gestartet");
+            return;
+        }
         if (n <= 0 || !Lernplattform.Spiel.Godot.GodotStart.Verfuegbar)
         {
             if (n > 0)
