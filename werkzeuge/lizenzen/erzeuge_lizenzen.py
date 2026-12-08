@@ -145,7 +145,7 @@ def zuordnung_deps(ordner, rid, datei=None):
         for gruppe in ("runtime", "native", "resources"):
             for pfad in eintrag.get(gruppe, {}):
                 karte[os.path.basename(pfad)] = (name, version)
-    if laufzeit is None:
+    if laufzeit is None and datei is None:
         raise SystemExit("FEHLER: keine Laufzeit in deps.json (nicht self-contained?)")
     if datei is None:
         host = ("Microsoft.NETCore.App.Host." + rid, laufzeit)
@@ -165,6 +165,30 @@ def zuordnung_deps(ordner, rid, datei=None):
 SPIEL_DESKTOP = re.compile(r"(^|/)spiel/")
 GODOT_DEPS = "Lernplattform.Godot.deps.json"
 GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$")
+
+
+GODOT_PROJEKT = os.path.join(HIER, "..", "..", "src", "Lernplattform.Godot")
+GODOT_ASSETS_DEPS = "assets/.godot/mono/publish/arm64/" + GODOT_DEPS
+
+
+def godot_assets_wurzeln():
+    """Oberste Namen des Godot-Projekts, wie der Godot-Export sie unter assets/ ablegt (dazu Godots eigene Dateien)."""
+    namen = {".godot", "project.binary", "_cl_", "assets.sparsepck"}
+    if os.path.isdir(GODOT_PROJEKT):
+        namen |= set(os.listdir(GODOT_PROJEKT))
+    return namen
+
+
+def zuordnung_godot_apk(z):
+    """Android: Karte des Godot-Teils aus seiner deps.json in der APK (leer ohne Godot-Teil)."""
+    if GODOT_ASSETS_DEPS not in z.namelist():
+        return {}
+    import tempfile
+    with tempfile.TemporaryDirectory() as ordner:
+        arbeit = os.path.join(ordner, GODOT_DEPS)
+        with open(arbeit, "wb") as d:
+            d.write(z.read(GODOT_ASSETS_DEPS))
+        return zuordnung_deps(None, "android-arm64", arbeit)
 
 
 def zuordnung_godot(ordner, rid):
@@ -306,6 +330,10 @@ def sammeln_android(assets, apk, aus):
     fremd = {d: z["id"] for z in zusaetze(bestand, "android-arm64") for d in z["dateien"]}
     with zipfile.ZipFile(apk) as z:
         namen = [n for n in z.namelist() if not n.endswith("/")]
+        godot = zuordnung_godot_apk(z)
+    # Phase 1 Godot: Projekt des Godot-Teils unter assets/ (eigen, ausser .NET-Paketen) und seine Bibliotheken
+    godot_wurzeln = godot_assets_wurzeln() if godot else set()
+    fremd_godot = {d: z["id"] for z in zusaetze(bestand, "android-arm64") if z.get("godot") for d in z["dateien"]}
     for pfad in sorted(namen):
         name = pfad.rsplit("/", 1)[-1]
         if ANDROID_SIGNATUR.match(pfad):
@@ -314,6 +342,11 @@ def sammeln_android(assets, apk, aus):
             dateien[pfad] = sdk
         elif pfad.startswith("assets/") and name in fremd:
             dateien[pfad] = fremd[name]
+        elif godot and pfad.startswith("assets/") and (pfad.split("/")[1] in godot_wurzeln or pfad.endswith(".remap")):
+            art = godot_bestandteil(name, godot, pakete, bestand, [], pfad) or "eigen"
+            dateien[pfad] = art
+        elif godot and pfad.startswith("lib/arm64-v8a/") and name in fremd_godot:
+            dateien[pfad] = fremd_godot[name]
         elif kotlin_paket(pfad, pakete):
             dateien[pfad] = kotlin_paket(pfad, pakete)
         elif pfad in pfade:
