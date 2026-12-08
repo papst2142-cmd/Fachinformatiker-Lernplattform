@@ -209,18 +209,67 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
     return ["sollwerte (Pruefsummen)", "tests (ubuntu-latest, Einzeltests)", "tests (ubuntu-latest, Lernteil und Spiel)"]
 
 
-def gh(pfad):
-    return subprocess.run(["gh", "api", pfad], check=True, capture_output=True, text=True, encoding="utf-8",
+def gh(pfad, *zusatz):
+    return subprocess.run(["gh", "api", *zusatz, pfad], check=True, capture_output=True, text=True, encoding="utf-8",
                           errors="replace").stdout
 
 
-def _lesen_gh(repo, job_id, hinweise):
-    """Erster Weg: gh api. None = nicht gelesen (Grund in hinweise)."""
+# Sammelliste 523 (Lauf 1462, Weisung P12-707): neuere gh-Fassungen im Runner geben ein Protokoll mit Steuerzeichen (Farben)
+# nur mit --allow-escape-sequences heraus. Aeltere gh kennen den Schalter nicht; darum erst ohne, und nur bei genau dieser
+# Meldung noch einmal mit ihm.
+GH_STEUERZEICHEN = "--allow-escape-sequences"
+
+
+def _lesen_gh(repo, job_id, hinweise, gh_aufruf=None):
+    """Erster Weg: gh api. None = nicht gelesen (Grund in hinweise). gh_aufruf nur fuer den Selbsttest."""
+    gh_aufruf = gh_aufruf or gh
+    pfad = "repos/%s/actions/jobs/%s/logs" % (repo, job_id)
     try:
-        return gh("repos/%s/actions/jobs/%s/logs" % (repo, job_id))
+        return gh_aufruf(pfad)
     except subprocess.CalledProcessError as e:
+        if GH_STEUERZEICHEN in (e.stderr or ""):
+            try:
+                return gh_aufruf(pfad, GH_STEUERZEICHEN)
+            except subprocess.CalledProcessError as e2:
+                e = e2
         hinweise.append("HINWEIS Protokoll %s: gh api Rueckgabe %d %s" % (job_id, e.returncode, (e.stderr or "").strip()[:200]))
         return None
+
+
+def _selbsttest_steuerzeichen():
+    """Sammelliste 523: gh verweigert ohne Schalter (wie Lauf 1462) -> zweiter Aufruf mit Schalter liest das Protokoll.
+    Gegenproben: ein anderer Fehler fuehrt nicht zum zweiten Aufruf, und scheitert auch der zweite Aufruf, bleibt es None."""
+    meldung = "the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway"
+    rot = 0
+
+    def neu(pfad, *zusatz):
+        if GH_STEUERZEICHEN not in zusatz:
+            raise subprocess.CalledProcessError(1, ["gh"], stderr=meldung)
+        return "\x1b[36;1mFEHLER: x\x1b[0m"
+
+    aufrufe = []
+
+    def anders(pfad, *zusatz):
+        aufrufe.append(zusatz)
+        raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 404: Not Found")
+
+    def immer(pfad, *zusatz):
+        raise subprocess.CalledProcessError(1, ["gh"], stderr=meldung)
+
+    h = []
+    if _lesen_gh("o/r", 1, h, neu) != "\x1b[36;1mFEHLER: x\x1b[0m" or h:
+        print("FEHLER: Selbsttest Steuerzeichen (523): mit Schalter nicht gelesen %s" % h)
+        rot = 1
+    h = []
+    if _lesen_gh("o/r", 2, h, anders) is not None or aufrufe != [()] or len(h) != 1:
+        print("FEHLER: Selbsttest Steuerzeichen (523) Gegenprobe anderer Fehler: %s %s" % (aufrufe, h))
+        rot = 1
+    h = []
+    if _lesen_gh("o/r", 3, h, immer) is not None or len(h) != 1:
+        print("FEHLER: Selbsttest Steuerzeichen (523) Gegenprobe zweimal verweigert: %s" % h)
+        rot = 1
+    print("Selbsttest Steuerzeichen (523): 3 Faelle (davon 2 Gegenproben), %s" % ("rot" if rot else "gruen"))
+    return rot
 
 
 def _lesen_direkt(repo, job_id, hinweise):
@@ -488,6 +537,7 @@ def _selbsttest_protokoll():
 
 def selbsttest():
     rot = _selbsttest_protokoll()
+    rot = _selbsttest_steuerzeichen() or rot
     for name, jobs, logs, erwartet, soll in FAELLE + FAELLE_389:
         ist, zeilen = urteilen(jobs, logs, erwartet)
         if ist != soll:

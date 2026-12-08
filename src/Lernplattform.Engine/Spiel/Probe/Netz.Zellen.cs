@@ -13,8 +13,12 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </summary>
 public sealed partial class Netz
 {
-    /// <summary>Eine Zelle: Dreiecke ab Index <see cref="Start"/> (Anzahl Indizes <see cref="Anzahl"/>) mit ihrer Kugel.</summary>
-    public readonly record struct Zelle(int Start, int Anzahl, Vector3 Mitte, float Halb);
+    /// <summary>
+    /// Eine Zelle: Dreiecke ab Index <see cref="Start"/> (Anzahl Indizes <see cref="Anzahl"/>) mit ihrer Kugel. B-08 (1a):
+    /// <see cref="Gruppe"/> = Gruppe der Dreiecke (0 = alles, 1 = nur Baeume, eigenes Shader-Programm); Laeufe gehen nie ueber
+    /// eine Gruppengrenze.
+    /// </summary>
+    public readonly record struct Zelle(int Start, int Anzahl, Vector3 Mitte, float Halb, int Gruppe = 0);
 
     /// <summary>Die Zellen nach <see cref="NachZellenOrdnen"/> (in Reihenfolge der Indizes, keine leere); null = nicht geteilt.</summary>
     public IReadOnlyList<Zelle>? Zellen { get; private set; }
@@ -31,7 +35,17 @@ public sealed partial class Netz
     /// Die Dreiecke nach Zellen von <paramref name="groesse"/> × <paramref name="groesse"/> (Boden, x und z) ordnen.
     /// Innerhalb einer Zelle bleibt die Reihenfolge der Dreiecke wie vorher (stabil).
     /// </summary>
-    public void NachZellenOrdnen(float groesse)
+    public void NachZellenOrdnen(float groesse) => NachZellenOrdnen(groesse, null);
+
+    /// <summary>Gruppe eines Dreiecks (Ecken des Netzes und die drei Indizes): 0 oder 1.</summary>
+    public delegate int Gruppenwahl(ReadOnlySpan<float> ecken, uint a, uint b, uint c);
+
+    /// <summary>
+    /// B-08 (1a, Kacheln teilen): wie <see cref="NachZellenOrdnen(float)"/>, dazu je Dreieck eine Gruppe aus
+    /// <paramref name="gruppe"/> (0 oder 1, aus den Indizes des Dreiecks). Erst alle Zellen der Gruppe 0, dann die der Gruppe 1;
+    /// ein Lauf geht nie ueber die Grenze (so kann jede Gruppe ihr eigenes Shader-Programm nehmen). null = eine Gruppe wie bisher.
+    /// </summary>
+    public void NachZellenOrdnen(float groesse, Gruppenwahl? gruppe)
     {
         var dreiecke = _indizes.Count / 3;
         if (dreiecke == 0)
@@ -53,10 +67,21 @@ public sealed partial class Netz
         }
         var breite = (long)maxS - minS + 1;
         var schluessel = new long[dreiecke];
+        long maxSchluessel = 0;
         for (var d = 0; d < dreiecke; d++)
         {
             long r = reihe[d] - minR, s = spalte[d] - minS;
             schluessel[d] = (r * breite) + (r % 2 == 0 ? s : breite - 1 - s);
+            maxSchluessel = Math.Max(maxSchluessel, schluessel[d]);
+        }
+        var gruppen = gruppe is null ? null : new int[dreiecke];
+        if (gruppen is not null)
+        {
+            for (var d = 0; d < dreiecke; d++)
+            {
+                gruppen[d] = gruppe!(EckenFeld, _indizes[3 * d], _indizes[(3 * d) + 1], _indizes[(3 * d) + 2]) == 1 ? 1 : 0;
+                schluessel[d] += gruppen[d] * (maxSchluessel + 1);
+            }
         }
         var folge = StabilNachSchluessel(schluessel);
         var alt = _indizes.ToArray();
@@ -70,7 +95,7 @@ public sealed partial class Netz
             _indizes[(3 * i) + 2] = alt[(3 * d) + 2];
             if (i + 1 == dreiecke || schluessel[folge[i + 1]] != schluessel[d])
             {
-                zellen.Add(ZelleAus(start, i + 1));
+                zellen.Add(ZelleAus(start, i + 1) with { Gruppe = gruppen?[d] ?? 0 });
                 start = i + 1;
             }
         }
@@ -159,13 +184,16 @@ public sealed partial class Netz
             }
             return;
         }
+        var gruppeLetzter = -1;
         foreach (var z in zellen)
         {
             if (!alle && !kegel.Enthaelt(z.Mitte, z.Halb))
             {
                 continue;
             }
-            if (laeufe.Count > 0 && laeufe[^1] is var (s, a) && s + a == z.Start)
+            var gleich = gruppeLetzter == z.Gruppe;
+            gruppeLetzter = z.Gruppe;
+            if (gleich && laeufe.Count > 0 && laeufe[^1] is var (s, a) && s + a == z.Start)
             {
                 laeufe[^1] = (s, a + z.Anzahl);
             }

@@ -28,11 +28,11 @@ public sealed partial class StadtFlaeche
             t = (innen, schluessel, GlNetz.Laden(gl, innen.GlastuerNetz(lagen, false)), GlNetz.Laden(gl, innen.GlastuerNetz(lagen, true)));
             _glastueren = t;
         }
-        gl.Uniform1f(_ortDurch, 0f);
+        DurchSetzen(gl, 0f);
         Zeichnen(gl, t.Rahmen, Matrix4x4.Identity, sichtProj);
-        gl.Uniform1f(_ortDurch, 1f);
+        DurchSetzen(gl, 1f);
         Zeichnen(gl, t.Glas, Matrix4x4.Identity, sichtProj);
-        gl.Uniform1f(_ortDurch, 0f);
+        DurchSetzen(gl, 0f);
     }
 
     private void GlastuerenFrei(GlInterface? gl)

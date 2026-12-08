@@ -35,16 +35,18 @@ public sealed class Bildring
     /// <summary>
     /// Oberflaechen-Faden: freien Platz waehlen (der Reihe nach nach dem zuletzt beschriebenen). Rueckgabe Platz (-1 = keiner frei,
     /// kann mit 3 Plaetzen nicht vorkommen) und der Zaun, auf den vor dem Zeichnen zu warten ist (0 = keiner); der Zaun gehoert ab
-    /// jetzt dem Aufrufer (warten und loeschen).
+    /// jetzt dem Aufrufer (warten und loeschen). A 1.53.2 (Weisung B-06 / P12-702 Punkt 1): <paramref name="ausser"/> = Platz eines
+    /// Bilds, das die Grafikkarte noch zeichnet und das noch nicht geschickt ist (Vulkan zeichnet zwei Bilder ueberlappend); er
+    /// wird nie gewaehlt (-1 = keiner).
     /// </summary>
-    public (int Platz, nint Zaun) Waehlen()
+    public (int Platz, nint Zaun) Waehlen(int ausser = -1)
     {
         lock (_sperre)
         {
             for (var i = 1; i <= Zahl; i++)
             {
                 var p = (_zuletztGeschrieben + i + Zahl) % Zahl;
-                if (_lage[p] == Lage.Frei)
+                if (_lage[p] == Lage.Frei && p != ausser)
                 {
                     var zaun = _freiZaun[p];
                     _freiZaun[p] = 0;

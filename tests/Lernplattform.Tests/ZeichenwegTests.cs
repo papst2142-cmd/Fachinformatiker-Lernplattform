@@ -92,6 +92,33 @@ public class ZeichenwegTests
         Assert.Equal(ZeichenwegOption.Automatisch, Zeichenweg.OptionLesen(new JsonObject { ["zeichenweg"] = "unbekannt" }));
     }
 
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-704 Punkt 2, Nico 07.12.2026): OpenGL, weil Vulkan gemessen langsamer ist, hat einen eigenen Text;
+    /// Probe nein (und jede andere Wahl von OpenGL durch die Automatik) bleibt bei „nicht sicher“ (Gegenprobe).
+    /// </summary>
+    [Fact]
+    public void Automatik_VulkanLangsamer_EigenerText_Gegenprobe()
+    {
+        Assert.Equal("Zurzeit: OpenGL, weil Vulkan auf diesem Gerät langsamer ist.", Zeichenweg.ZurzeitOpenGlLangsamer);
+        Assert.Equal("Zurzeit: OpenGL, weil Vulkan auf diesem Gerät nicht sicher ist. Der Problembericht nennt den Grund.", Zeichenweg.ZurzeitOpenGlAutomatik);
+        string[] ja = ["Vulkan-Probe: ja (Dreieck gezeichnet und zurueckgelesen)"];
+        var langsam = W(auto: Grafikweg.Waehlen(false, false, true, ja, (16.7, 8.3)));
+        Assert.False(langsam.Vulkan);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlLangsamer, langsam.Zurzeit);
+        Assert.StartsWith("Vulkan-Probe ja, aber Vulkan langsamer", langsam.Grund, StringComparison.Ordinal);
+        // Gegenproben: Probe nein, Probe falsch, noch ohne Ergebnis und Vergleich noch nicht gemessen = „nicht sicher“
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ["Vulkan-Probe: nein (kein Vulkan-Treiber)"], (6.0, 8.3))).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ["Vulkan-Probe: nein (Dreieck falsch)"], null)).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, [], null)).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlAutomatik, W(auto: Grafikweg.Waehlen(false, false, true, ja, null)).Zurzeit);
+        // gleich schnell oder schneller: Vulkan
+        Assert.Equal(Zeichenweg.ZurzeitVulkan, W(auto: Grafikweg.Waehlen(false, false, true, ja, (8.3, 8.3))).Zurzeit);
+        // Optionen und Fehler gehen vor (auch wenn Vulkan langsamer waere)
+        var langsamWahl = Grafikweg.Waehlen(false, false, true, ja, (16.7, 8.3));
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlGewaehlt, W(ZeichenwegOption.OpenGl, auto: langsamWahl).Zurzeit);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlFehler, W(fehler: "x", auto: langsamWahl).Zurzeit);
+    }
+
     [Fact]
     public void Texte_WieWeisungP12_637()
     {
@@ -121,13 +148,71 @@ public class ZeichenwegTests
     }
 
     [Fact]
-    public void Messwert_MittlereHaelfte_ErstAbGenugBildern()
+    public void Messwert_AlleBilderOhneAusreisser_ErstAbGenugBildern()
     {
         var wenig = Enumerable.Repeat(5.0, Zeichenweg.VergleichBilder - 1).ToList();
         Assert.Null(Zeichenweg.Messwert(wenig));
         var genug = Enumerable.Repeat(5.0, Zeichenweg.VergleichBilder).ToList();
+        // ein einzelner Ausreisser (Nachladen) zaehlt nicht
         genug[0] = 1000;
-        genug[1] = 0.001;
         Assert.Equal(5.0, Zeichenweg.Messwert(genug));
+        Assert.Equal("120 Bilder/s", Zeichenweg.BilderJeSekunde(8.33));
+    }
+
+    /// <summary>
+    /// A 1.53.2 (Weisung P12-710 Punkt 3): Nicos Weg mit dem S24. Frische Installation bzw. Update, keine Handwahl (Automatisch),
+    /// Stadt betreten. Beim ersten Betreten zeichnet OpenGL und wird gemessen (8,3 ms = 120 Bilder/s); beim naechsten Betreten
+    /// zeichnet Vulkan zum Messen. Der Vulkan-Zeichenweg kommt wie in Nicos Bericht (A 1.53.1: 57-70 Bilder/s, gemessen 9,8 ms) mit
+    /// vielen langen Bildern: drei Viertel 7 ms, ein Viertel 40 ms. Am Ende steht Zeichenweg OpenGL mit dem Text "langsamer", und
+    /// zwar sofort in derselben Sitzung. Gegenproben: das Mass bis A 1.53.1 (mittlere Haelfte) haette Vulkan gewaehlt; ein schneller
+    /// Vulkan-Zeichenweg bleibt Vulkan.
+    /// </summary>
+    [Fact]
+    public void NicosWeg_S24_LangsamerVulkanZeichenweg_EndetBeiOpenGl()
+    {
+        static ZeichenwegWahl Betreten((double? V, double? O) gelesen)
+        {
+            var (vergleich, vulkanMessen) = Zeichenweg.Vergleich(gelesen);
+            var automatik = Grafikweg.Waehlen(false, false, true, ["Vulkan-Probe: ja (Adreno 750)"], vergleich);
+            if (vulkanMessen)
+            {
+                // wie ZeichenwegJetzt.Automatik: OpenGL gemessen, Vulkan noch nicht -> dieses Betreten zeichnet Vulkan zum Messen
+                automatik = new(GrafikwegArt.Vulkan, "Vergleich: Vulkan wird jetzt gemessen");
+            }
+            return Zeichenweg.Waehlen(ZeichenwegOption.Automatisch, null, null, null, automatik);
+        }
+        var openGl = Enumerable.Repeat(8.33, Zeichenweg.VergleichBilder).ToList();
+        var nico = Enumerable.Range(0, Zeichenweg.VergleichBilder).Select(i => i % 4 == 3 ? 40.0 : 7.0).ToList();
+
+        // 1. Betreten: noch nichts gemessen -> OpenGL, OpenGL wird gemessen
+        Assert.False(Betreten((null, null)).Vulkan);
+        var o = Zeichenweg.Messwert(openGl);
+        Assert.Equal(8.33, o!.Value, 2);
+        // 2. Betreten: OpenGL gemessen -> Vulkan zum Messen
+        Assert.True(Betreten((null, o)).Vulkan);
+        var v = Zeichenweg.Messwert(nico);
+        Assert.True(v > 14 && v < 16, "Vulkan " + v);
+        // sofort in derselben Sitzung auf OpenGL (nicht erst beim naechsten Betreten)
+        Assert.True(Zeichenweg.SofortAufOpenGl(true, v, o));
+        var ende = Betreten((v, o));
+        Assert.False(ende.Vulkan);
+        Assert.Equal(Zeichenweg.ZurzeitOpenGlLangsamer, ende.Zurzeit);
+        Assert.Contains("Vulkan langsamer", ende.Grund, StringComparison.Ordinal);
+
+        // Gegenprobe 1: Mass bis A 1.53.1 (Mittel der mittleren Haelfte) -> 7,0 ms, Vulkan "nicht langsamer" (Nicos 58 Bilder/s)
+        var s = nico.Order().ToArray();
+        var alt = s[(s.Length / 4)..(s.Length - s.Length / 4)].Average();
+        Assert.Equal(7.0, alt, 3);
+        Assert.True(Betreten((alt, o)).Vulkan);
+        Assert.False(Zeichenweg.SofortAufOpenGl(true, alt, o));
+
+        // Gegenprobe 2: schneller Vulkan-Zeichenweg (6 ms) bleibt Vulkan
+        var schnell = Zeichenweg.Messwert(Enumerable.Repeat(6.0, Zeichenweg.VergleichBilder).ToList());
+        Assert.False(Zeichenweg.SofortAufOpenGl(true, schnell, o));
+        var bleibt = Betreten((schnell, o));
+        Assert.True(bleibt.Vulkan);
+        Assert.Equal(Zeichenweg.ZurzeitVulkan, bleibt.Zurzeit);
+        // Gegenprobe 3: OpenGL-Messung schaltet nie um
+        Assert.False(Zeichenweg.SofortAufOpenGl(false, v, o));
     }
 }

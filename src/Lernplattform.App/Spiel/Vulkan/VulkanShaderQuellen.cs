@@ -30,6 +30,11 @@ public static class VulkanShaderQuellen
                 for (var jz = 0; jz < 4; jz++)
                 {
                     yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex, jz);
+                    // B-08 (B3): Teilprogramme Boden, Haus, Baum (nur Stadt und Saetze mit Texturteilen)
+                    for (var teil = 1; teil < 4 && !ohneTex && !autos; teil++)
+                    {
+                        yield return StadtFlaeche.Quellen(true, Version, autos, instanzen, ohneTex, jz, (Lernplattform.Core.Spiel.Probe.ShaderTeil)teil);
+                    }
                 }
             }
         }

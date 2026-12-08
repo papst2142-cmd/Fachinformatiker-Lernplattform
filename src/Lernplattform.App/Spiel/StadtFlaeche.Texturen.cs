@@ -188,7 +188,7 @@ public sealed partial class StadtFlaeche
             }
         }
         var an = _texturenDa ? 1f : 0f;
-        foreach (var p in (ReadOnlySpan<int>)[_instanzProgramm, _autoProgramm, _programm])
+        foreach (var p in AlleProgramme())
         {
             if (p == 0)
             {
@@ -199,7 +199,7 @@ public sealed partial class StadtFlaeche
             gl.Uniform1f(gl.GetUniformLocationString(p, "uTiefeAn"), _texturenDa && _texTiefe != 0 ? 1f : 0f);
             gl.Uniform1f(gl.GetUniformLocationString(p, "uMeter"), draussen ? StadtSzene.Meter : Innenraum.Meter);
         }
-        gl.UseProgram(_programm);
+        ProgrammNormal(gl);
         if (_texturenDa)
         {
             // F2: wechselt die Stufe, die Filterung beider Felder nachziehen (der Fehler ohne Erweiterung wird verworfen)
@@ -324,7 +324,7 @@ public sealed partial class StadtFlaeche
             Verwerfen(gl);
             return false;
         }
-        foreach (var p in (ReadOnlySpan<int>)[_instanzProgramm, _autoProgramm, _programm])
+        foreach (var p in AlleProgramme())
         {
             if (p != 0)
             {
@@ -333,7 +333,7 @@ public sealed partial class StadtFlaeche
                 gl.Uniform1i(gl.GetUniformLocationString(p, "uTexTiefe"), EinheitTiefe);
             }
         }
-        gl.UseProgram(_programm);
+        ProgrammNormal(gl);
         return true;
     }
 

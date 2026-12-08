@@ -13,7 +13,7 @@ public enum GrafikwegArt
 }
 
 /// <summary>Gewaehlter Grafikweg und der Grund dafuer (steht im Bericht).</summary>
-public sealed record GrafikwegWahl(GrafikwegArt Weg, string Grund)
+public sealed record GrafikwegWahl(GrafikwegArt Weg, string Grund, bool VulkanLangsamer = false)
 {
     /// <summary>Name des Wegs fuer den Bericht.</summary>
     public string Name => Weg == GrafikwegArt.Vulkan ? "Vulkan" : "OpenGL";
@@ -34,6 +34,16 @@ public static class Grafikweg
 {
     /// <summary>Notschalter am Mac: „1“ = immer OpenGL.</summary>
     public const string MacNotschalter = "LERNPLATTFORM_MAC_OPENGL";
+
+    /// <summary>
+    /// Weisung B-08 Punkt 3 (Lenovo-Bericht A 1.53.1, 07.12.2026): ist in den Optionen OpenGL gewaehlt, misst das Spiel Vulkan nie;
+    /// die Zeile „Grafikweg“ sagte trotzdem „Vulkan wird jetzt gemessen“. Seitdem steht der Grund dabei.
+    /// </summary>
+    public const string RuhtWeilOpenGl = "Automatik ruht: in den Optionen ist OpenGL gewählt, darum wird Vulkan nicht gemessen";
+
+    /// <summary>Wahl der Automatik fuer den Bericht; mit <paramref name="openGlGewaehlt"/> kommt <see cref="RuhtWeilOpenGl"/> an den Grund.</summary>
+    public static GrafikwegWahl MitOption(GrafikwegWahl automatik, bool openGlGewaehlt) =>
+        openGlGewaehlt ? automatik with { Grund = automatik.Grund + "; " + RuhtWeilOpenGl } : automatik;
 
     /// <summary>
     /// Ist das Zeichnen der Stadt ueber Vulkan eingebaut? Seit G4b (A 1.52.0) ja: die Automatik waehlt Vulkan, wenn die Probe es
@@ -78,9 +88,10 @@ public static class Grafikweg
         }
         var zahlen = Ms(v.VulkanMs) + " gegen OpenGL " + Ms(v.OpenGlMs);
         return v.VulkanMs > v.OpenGlMs
-            ? new(GrafikwegArt.OpenGl, "Vulkan-Probe ja, aber Vulkan langsamer (Vulkan " + zahlen + ")")
+            ? new(GrafikwegArt.OpenGl, "Vulkan-Probe ja, aber Vulkan langsamer (Vulkan " + zahlen + ")", VulkanLangsamer: true)
             : new(GrafikwegArt.Vulkan, "Vulkan-Probe ja und nicht langsamer (Vulkan " + zahlen + ")");
     }
 
-    private static string Ms(double ms) => ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms";
+    // A 1.53.2 (Weisung P12-710 Punkt 5): zu jeder Bildzeit die Bilder je Sekunde, damit der Bericht den Erfolg direkt zeigt
+    private static string Ms(double ms) => ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms = " + Zeichenweg.BilderJeSekunde(ms);
 }
