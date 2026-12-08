@@ -85,6 +85,7 @@ public partial class Haupt : Node3D
         _stadtShader = stadtShader;
         _instanzShader = instanzShader;
         TeileLaden(stadtShader, instanzShader);
+        SparenLaden();
         var texMs = uhr.Elapsed.TotalMilliseconds - lesenMs - pruefMs;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -195,6 +196,7 @@ public partial class Haupt : Node3D
         GD.Print(_ladeZeilen);
         FernVorbereiten(stadtMaterial);
         GrafikAnwenden();
+        VorwaermenStarten();
     }
 
     private (ArrayMesh?, int[]) Netz(Stadtdaten.NetzDaten n, int nr)
@@ -248,6 +250,7 @@ public partial class Haupt : Node3D
         _zeit += delta;
         Bewegen((float)delta);
         KameraSetzen();
+        VorwaermSchritt();
         KachelnAnwenden(false);
         InstanzenAuswaehlen();
         var rid = GetViewport().GetViewportRid();
@@ -493,6 +496,12 @@ public partial class Haupt : Node3D
         {
             return;
         }
+        if (_vorwaermen >= 0)
+        {
+            // GP-18: erst nach dem Vorwaermen messen (sonst zaehlen die Vorwaerm-Bilder als Ausreisser)
+            _messlaufWartet = (kosten, kaufhaus);
+            return;
+        }
         _kostenlauf = kosten;
         if (kosten)
         {
@@ -611,7 +620,7 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
-        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile;
+        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen;
         GrafikAnwenden();
     }
 
@@ -740,7 +749,7 @@ public partial class Haupt : Node3D
         }
         s.Append(Grafik.KoennenText()).Append('\n');
         s.Append(string.Create(CultureInfo.InvariantCulture, $"Start bis erstes Stadtbild: {_ersteBildMs:0} ms (ab Start der Engine)\n"));
-        s.Append(_ladeZeilen).Append('\n');
+        s.Append(_ladeZeilen).Append('\n').Append(VorwaermZeile()).Append('\n').Append(SparZeile()).Append('\n');
         if (!_kostenlauf && _ergebnisse.Count > 0)
         {
             s.Append("Messort: ").Append(_messOrt).Append('\n');

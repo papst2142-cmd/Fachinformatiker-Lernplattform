@@ -83,13 +83,14 @@ public partial class Haupt
             2 => Ersetzen(code, Kopf, Kopf + "\n#define OHNE_TEX"),
             3 => Ersetzen(code, "float tg = tiefeGewicht(vWelt);", "float tg = 0.0;"),
             4 => Ersetzen(code, "#define JZ 3", "#define JZ 1"),
+            7 => Ersetzen(code, "if (uSchattenAn > 0.5 && ", "if (false && "),
             5 => Ersetzen(code, "vec3 farbeLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(", "vec3 farbeLinear(vec3 c) { return max(c, vec3(0.0)); }\nvec3 farbeLinearAlt(vec3 c) { c = max(c, vec3(0.0)); return mix("),
             _ => null,
         };
         if (neu is null || (probe is 1 or 6 && !code.Contains(Kopf, StringComparison.Ordinal)))
         {
             // Die Proben messen den Boden: nennen, wenn der Shader des Bodens (voll oder Teil Boden) nicht abgewandelt wurde
-            if (basis == _stadtTeile[0] || basis == _stadtTeile[1])
+            if (basis == _stadtTeile[0] || basis == _stadtTeile[1] || basis == _stadtOrig[0] || basis == _stadtOrig[1])
             {
                 _probeFehlt.Add(probe + (basis == _stadtTeile[1] ? " (Stadt-Shader Teil Boden)" : " (Stadt-Shader voll)"));
             }
@@ -121,7 +122,7 @@ public partial class Haupt
             foreach (var m in _materialien)
             {
                 var teil = _g.OhneTeile || !_matTeil.TryGetValue(m, out var t) ? 0 : t;
-                var basis = _instanzMaterialien.Contains(m) ? _instanzTeile[teil] : _stadtTeile[teil];
+                var basis = _instanzMaterialien.Contains(m) ? (_g.OhneSparen ? _instanzOrig : _instanzTeile)[teil] : (_g.OhneSparen ? _stadtOrig : _stadtTeile)[teil];
                 var soll = v3 ? Licht(basis) : basis;
                 if (!v3 && _g.ShaderProbe > 0)
                 {
@@ -318,10 +319,14 @@ public partial class Haupt
         ("Boden-Shader: nur Boden ohne Normal-Map", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 3; }),
         ("Boden-Shader: nur Boden ohne Winter-Teile", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 4; }),
         ("Boden-Shader: nur Boden ohne sRGB-Umrechnung (wirkt nur unter Mobile)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 5; }),
+        ("Boden-Shader: nur Boden ohne Lichtkarte (gebackene Schatten)", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.ShaderProbe = 7; }),
         ("Boden-Shader: nur Boden 75 %", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.Aufloesung = 75; }),
         // GP-16 Gegenprobe Teilprogramme: dieselben Faelle mit dem vollen Programm fuer alle Flaechen (Stand bis A 1.53.2)
         ("Gegenprobe ohne Teilprogramme: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
         ("Gegenprobe ohne Teilprogramme: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneTeile = true; }),
+        // GP-18 Gegenprobe Abrufe sparen (rechnerisch gleiches Bild)
+        ("Gegenprobe ohne Abrufe sparen: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
+        ("Gegenprobe ohne Abrufe sparen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.Gruen = false; g.OhneSparen = true; }),
     ];
 
     private static Grafik KostenGrundlage(Grafik g)
