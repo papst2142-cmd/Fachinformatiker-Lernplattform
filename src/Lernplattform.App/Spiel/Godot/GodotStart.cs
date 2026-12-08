@@ -48,10 +48,10 @@ public static class GodotStart
     public static Uebergabe UebergabeFuer(JsonObject werte, bool handy, string appVersion) =>
         new(Stufe(werte), Festzeit.Datum().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), handy ? "Handy" : "PC", appVersion);
 
-    /// <summary>Knopf "Grafikweg neu messen": schreibt nur die Marke (Zeitstempel); Godot misst beim naechsten Start neu.</summary>
+    /// <summary>Knopf "Grafikweg neu messen": schreibt nur die Marke (jedes Mal ein neuer Inhalt); Godot misst beim naechsten
+    /// Start neu. Kein Zeitstempel: im Spiel liest nur Festzeit das Datum des Geraets (FestzeitTests).</summary>
     public static void NeuMessen(string datenordner) =>
-        Austausch.Schreiben(Path.Combine(Austausch.Ordner(datenordner), Austausch.NeuMessenDatei),
-            DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        Austausch.Schreiben(Path.Combine(Austausch.Ordner(datenordner), Austausch.NeuMessenDatei), Guid.NewGuid().ToString("N"));
 
     /// <summary>Zeile "Zurzeit: …" der Optionen aus grafikweg.json (nur lesen; schreiben tut nur Godot).</summary>
     public static string Zurzeit(string datenordner) =>

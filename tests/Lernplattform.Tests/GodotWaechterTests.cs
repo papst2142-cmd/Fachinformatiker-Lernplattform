@@ -200,4 +200,31 @@ public sealed class GodotWaechterTests
             }
         }
     }
+
+    /// <summary>Knopf "Grafikweg neu messen": jede Marke ist neu (Godot misst dann neu), ohne das Datum des Geraets zu lesen.</summary>
+    [Fact]
+    public void NeuMessen_JedesMalNeueMarke()
+    {
+        var daten = Path.Combine(Path.GetTempPath(), "godotmarke_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var pfad = Path.Combine(Austausch.Ordner(daten), Austausch.NeuMessenDatei);
+            GodotStart.NeuMessen(daten);
+            var erste = Austausch.Lesen(pfad);
+            GodotStart.NeuMessen(daten);
+            var zweite = Austausch.Lesen(pfad);
+            Assert.False(string.IsNullOrWhiteSpace(erste));
+            Assert.NotEqual(erste, zweite);
+            var stand = new GrafikwegStand { Weg = GrafikwegStand.OpenGl, AppVersion = App, NeuMessenGesehen = erste!, WertOpenGl = new WegWert(16, 18, 60, TreiberG) };
+            Assert.Equal(GrafikwegTun.Messen, GrafikwegPlan.Planen(stand, GrafikwegStand.OpenGl, App, TreiberG, zweite, Heute).Tun);
+            Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(stand, GrafikwegStand.OpenGl, App, TreiberG, erste, Heute).Tun);
+        }
+        finally
+        {
+            if (Directory.Exists(daten))
+            {
+                Directory.Delete(daten, true);
+            }
+        }
+    }
 }

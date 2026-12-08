@@ -122,8 +122,11 @@ public partial class Haupt
     /// nach lebt.txt schreiben; bleibt er 20 s gleich, beendet der Waechter der App den Godot-Teil (Haenger). Je Bild nur ein
     /// Zahlvergleich; geschrieben wird hoechstens einmal je Sekunde.
     /// </summary>
+    private long _bilderGesamt;
+
     private void LebtSchritt()
     {
+        Interlocked.Increment(ref _bilderGesamt);
         if (_grafikweg is not { MessBeginn: true } || AustauschOrdner() is not { } ordner)
         {
             return;
@@ -158,6 +161,7 @@ public partial class Haupt
             var w = new Waechter();
             var uhr = System.Diagnostics.Stopwatch.StartNew();
             var datei = Path.Combine(ordner, Austausch.WaechterDatei);
+            var blick = 0;
             while (true)
             {
                 System.Threading.Thread.Sleep(250);
@@ -165,6 +169,12 @@ public partial class Haupt
                 if (stand is not { MessBeginn: true })
                 {
                     return;
+                }
+                // Protokoll alle 5 s (Emulator-Probe: sehen, wie weit die Messung kommt)
+                if (++blick % 20 == 0)
+                {
+                    GD.Print(string.Create(CultureInfo.InvariantCulture,
+                        $"GRAFIKWEG waechter_blick s={uhr.Elapsed.TotalSeconds:0} zaehler={Interlocked.Read(ref _lebtZaehler)} bilder={Interlocked.Read(ref _bilderGesamt)} stadt={(_d is null ? "rechnet" : "da")} vorwaermen={_vorwaermen} phase={_messPhase}"));
                 }
                 if (!w.Pruefen(stand, Interlocked.Read(ref _lebtZaehler), uhr.Elapsed))
                 {
