@@ -38,8 +38,11 @@ public static class Schere
 
     /// <summary>Schichten, die auf ihrer Hoehe bleiben (Park, Ufer, Wasser/Gleisbett); alles andere Flache im Band kommt auf
     /// den Boden (Weg, Tuerweg mit Rampe, Gehweg + Bordstein, Strasse, Flaeche, Markierungen, Uebergang).</summary>
+    /// GP-33 (Fund 08.12., Bahnuebergang-Foto): die Schwellen (Oberkante 0,05 auf dem Gleisbett) bleiben auch, sonst kamen
+    /// sie unter das Gleisbett und schnitten Loecher hinein.
     private static bool Bleibt(float y) =>
-        Math.Abs(y - StadtSzene.Hoehe.Park) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Ufer) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Wasser) < 0.0003f;
+        Math.Abs(y - StadtSzene.Hoehe.Park) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Ufer) < 0.0003f || Math.Abs(y - StadtSzene.Hoehe.Wasser) < 0.0003f
+        || Math.Abs(y - StadtSzene.Hoehe.Schwelle) < 0.0003f;
 
     /// <summary>GP-33 Tuerweg b (im Entwurf GP-31 F2 nur mit GP_WEG_HOCH=1): Pflaster-Wege (Marke 10 wie der Gehweg) liegen
     /// auf Gehweghoehe statt auf dem Boden, also eben mit dem Gehweg; Kante zum Boden wie ein Bordstein.</summary>

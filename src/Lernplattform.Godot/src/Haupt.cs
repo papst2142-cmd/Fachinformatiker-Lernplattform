@@ -849,6 +849,7 @@ public partial class Haupt : Node3D
             ("30_tuerweg_an_gehweg_schraeg_tag", Tag, 270f, 1.4f, 15f, Boden(39.6f, 28.6f)),
             // GP-33: abgesenkte Dinge nah (Laterne am Start, Haltestelle 21,3 / 46,4), flach von der Seite
             ("31_laterne_fuss_tag", Tag, 90f, 1.6f, 8f, Boden(lampe.X, lampe.Z)), ("32_haltestelle_tag", Tag, 180f, 2.2f, 12f, Boden(21.1f, 46.6f)),
+            ("33_bahnuebergang_tag", Tag, 90f, 3f, 20f, Boden(32f, 17f)), ("34_bahnuebergang_seite_tag", Tag, 0f, 2.5f, 8f, Boden(32f, 17f)),
         ];
     }
 
