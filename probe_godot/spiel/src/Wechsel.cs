@@ -18,7 +18,10 @@ internal static class Wechsel
     private static long _readyUnixMs = -1, _bildUnixMs = -1;
     private static double _endeNachMs = -1;
 
-    public static bool An => Hat("--wechselprobe");
+    private static bool? _an;
+
+    // GP-27: einmal pruefen (wird jedes Bild gefragt; vorher je Bild neue Argument-Felder)
+    public static bool An => _an ??= Hat("--wechselprobe");
 
     private static bool Hat(string s) => OS.GetCmdlineArgs().Contains(s) || OS.GetCmdlineUserArgs().Contains(s);
 

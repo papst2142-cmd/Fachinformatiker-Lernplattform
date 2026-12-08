@@ -54,6 +54,25 @@ public sealed class Grafik
     /// <summary>GP-23 Gegenprobe: grosser Boden und Fernkaesten wieder im gleichen Rang wie alles andere (Stand vor GP-23).</summary>
     public bool BodenZuerst;
 
+    /// <summary>GP-27 Gegenprobe: Schachbrett-discard bleibt im Programm (Stand APK 29, gleiches Bild).</summary>
+    public bool MitDurch;
+
+    /// <summary>GP-27 Ruckler im Takt, Gegenproben (Stand APK 31): Fernnetz bei jedem Wechsel der Kaesten im Sichtkegel neu bauen.</summary>
+    public bool TaktFernSichtkegel;
+
+    /// <summary>GP-27 Gegenprobe (Stand APK 31): Lagen der Instanz-Saetze (Baeume, Laternen, Geschenke) jedes Bild neu schreiben.</summary>
+    public bool TaktInstanzenJedesBild;
+
+    /// <summary>GP-27 Gegenprobe: Augenort (uAugeX/Y/Z) nicht jedes Bild in alle Materialien schreiben (Bild aendert sich leicht:
+    /// Dunst und Glanz rechnen vom ersten Augenort aus). Prueft, ob die Uniform-Schreibvorgaenge je Bild den Takt machen.</summary>
+    public bool TaktAugeFest;
+
+    /// <summary>GP-27 Gegenprobe (Stand APK 31): Augenort und Zeit jedes Bild mit Text-Namen in alle Materialien schreiben.</summary>
+    public bool TaktAltUniforms;
+
+    /// <summary>GP-27 Gegenprobe: keine Protokollzeile alle 30 Bilder und kein Restzeit-Text im Messlauf.</summary>
+    public bool TaktOhneProtokoll;
+
     /// <summary>GP-22: Normal-Maps wie im Spiel: an in Mittel/Hoch/eigene (Spiel: uTiefeAn 1, sobald Texturen da sind), aus in Niedrig
     /// (Nico B-13 "Niedrig ohne Normal-Maps", gilt auch fuer Godot-Niedrig).</summary>
     public bool NormalMaps => NormalMapsAn;
@@ -139,6 +158,12 @@ public sealed class Grafik
         OhneSparen = args.Contains("--ohne-sparen");
         OhneFestwerte = args.Contains("--ohne-festwerte");
         BodenZuerst = args.Contains("--boden-zuerst");
+        MitDurch = args.Contains("--mit-durch");
+        TaktFernSichtkegel = args.Contains("--takt-fern-sichtkegel") || args.Contains("--takt-alt");
+        TaktInstanzenJedesBild = args.Contains("--takt-instanzen-jedes-bild") || args.Contains("--takt-alt");
+        TaktAugeFest = args.Contains("--takt-auge-fest");
+        TaktAltUniforms = args.Contains("--takt-alt-uniforms") || args.Contains("--takt-alt");
+        TaktOhneProtokoll = args.Contains("--takt-ohne-protokoll");
         i = Array.IndexOf(args, "--grafik");
         if (i >= 0 && i + 1 < args.Length)
         {
@@ -203,7 +228,7 @@ public sealed class Grafik
     {
         var v3 = Variante == 3;
         return string.Create(CultureInfo.InvariantCulture,
-            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")}{(BodenZuerst ? " | Boden zuerst (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
+            $"{VariantenNamen[Variante]} | Voreinstellung {StufenNamen[Stufe]} | Schatten {(v3 ? SchattenNamen[Schatten] : "aus (nur V3)")} | Kanten {KantenNamen[Kanten]} | Aufloesung {Aufloesung} %{(Fsr ? " FSR 1" : " bilinear")} | Leuchten {(v3 && Leuchten ? "an" : "aus")} | Texturfilter {FilterNamen[Filter]} | Sichtweite {Sicht} | Nebel {(v3 && Nebel ? "an" : "aus")} | Kleingruen {(Gruen ? "an" : "aus")}{(OhneTeile ? " | Teilprogramme aus (Gegenprobe)" : "")}{(OhneSparen ? " | Abrufe sparen aus (Gegenprobe)" : "")}{(OhneFestwerte ? " | Festwerte aus (Gegenprobe)" : "")}{(BodenZuerst ? " | Boden zuerst (Gegenprobe)" : "")}{(MitDurch ? " | mit Schachbrett-discard (Gegenprobe)" : "")}{(TaktFernSichtkegel ? " | Fernnetz je Sichtkegel neu (Gegenprobe)" : "")}{(TaktInstanzenJedesBild ? " | Instanz-Lagen jedes Bild (Gegenprobe)" : "")}{(TaktAugeFest ? " | Augenort fest (Gegenprobe)" : "")}{(TaktAltUniforms ? " | Uniforms je Bild alt (Gegenprobe)" : "")}{(TaktOhneProtokoll ? " | ohne Protokoll/Restzeit (Gegenprobe)" : "")} | Normal-Maps {(NormalMaps ? "an" : "aus")}{(ShaderProbe > 0 ? " | Shader-Probe " + ShaderProbe : "")}");
     }
 
     /// <summary>Ehrliche Liste: was Mobile und Compatibility koennen (Doku Godot 4.5/4.6 "Overview of renderers").</summary>

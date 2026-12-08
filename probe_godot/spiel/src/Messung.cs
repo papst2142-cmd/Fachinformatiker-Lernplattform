@@ -11,9 +11,9 @@ namespace GodotProbe;
 /// </summary>
 public sealed class Messung
 {
-    private readonly List<double> _abstand = [];
-    private readonly List<double> _gpu = [];
-    private readonly List<double> _cpu = [];
+    private readonly List<double> _abstand = new(1024);
+    private readonly List<double> _gpu = new(1024);
+    private readonly List<double> _cpu = new(1024);
     private long _dreiecke, _aufrufe, _aufrufeGesamt, _aufrufeSchatten;
     private int _bilder;
 

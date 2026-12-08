@@ -17,6 +17,10 @@ public partial class Haupt
     private int _vorwaermen = -1;
     private (bool Kosten, bool Kaufhaus)? _messlaufWartet;
     private double _vorwaermMs;
+
+    /// <summary>GP-27: alle Vorwaermungen seit dem Start (beim Laden, dann je Messlauf); die erste uebersetzt alle Programme der
+    /// Stufe im Treiber (Mali ~4,5 s), spaetere nur, was die neue Stufe neu braucht.</summary>
+    private readonly List<double> _vorwaermAlle = [];
     private readonly System.Diagnostics.Stopwatch _vorwaermUhr = new();
     private readonly List<(GeometryInstance3D Knoten, bool Sichtbar)> _vorSichtbar = [];
 
@@ -61,6 +65,7 @@ public partial class Haupt
         {
             _vorwaermen = -1;
             _vorwaermMs = _vorwaermUhr.Elapsed.TotalMilliseconds;
+            _vorwaermAlle.Add(_vorwaermMs);
             _kamera.Far = _g.Sicht;
             foreach (var (knoten, sichtbar) in _vorSichtbar)
             {
@@ -110,7 +115,7 @@ public partial class Haupt
         _kamera.LookAt(mitte, Vector3.Up);
     }
 
-    private string VorwaermZeile() => _vorwaermMs > 0
-        ? string.Create(CultureInfo.InvariantCulture, $"Shader vorgewaermt beim Laden: {VorwaermBilder} Bilder, {_vorwaermMs:0} ms (GP-18)")
+    private string VorwaermZeile() => _vorwaermAlle.Count > 0
+        ? string.Create(CultureInfo.InvariantCulture, $"Shader vorgewaermt ({VorwaermBilder} Bilder je Mal; GP-18/27): beim Laden {_vorwaermAlle[0]:0} ms{(_vorwaermAlle.Count > 1 ? ", danach vor Messlaeufen " + string.Join(" / ", _vorwaermAlle.Skip(1).Select(v => v.ToString("0", CultureInfo.InvariantCulture))) + " ms" : "")} (die erste uebersetzt alle Programme der Stufe, spaetere nur neue)")
         : "Shader nicht vorgewaermt";
 }

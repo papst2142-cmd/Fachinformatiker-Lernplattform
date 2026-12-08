@@ -79,6 +79,10 @@ public partial class Haupt
             _stadtFest[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false);
             _instanzFest[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false);
             _instanzFest[0][t] = FestShader(_instanzTeile[t], texAn, schattenAn, false, false);
+            _stadtFestDurch[1][t] = FestShader(_stadtTeile[t], texAn, schattenAn, true, false, true);
+            _stadtFestDurch[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false, true);
+            _instanzFestDurch[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false, true);
+            _instanzFestDurch[0][t] = FestShader(_instanzTeile[t], texAn, schattenAn, false, false, true);
         }
         GD.Print("GPBERICHT " + SparZeile());
         GD.Print("GPBERICHT " + FestZeile());
@@ -90,11 +94,15 @@ public partial class Haupt
     // Darum werden die Schalter, die waehrend des Spiels fest bleiben, als Konstanten ins Programm geschrieben (gleicher Wert wie
     // das Uniform = gleiches Bild). uTiefeAn folgt der Stufe wie im Spiel: Mittel/Hoch an, Niedrig aus (B-13).
     private readonly Shader[][] _stadtFest = [new Shader[4], new Shader[4]], _instanzFest = [new Shader[4], new Shader[4]];
+
+    /// <summary>GP-27 Gegenprobe "mit Schachbrett-discard" (Stand APK 29): Festwerte wie heute, aber der Block mit discard bleibt
+    /// im Programm (wird bei uDurch = 0 nie ausgefuehrt, gleiches Bild). Zeigt am Mali, was allein das discard im Programm kostet.</summary>
+    private readonly Shader[][] _stadtFestDurch = [new Shader[4], new Shader[4]], _instanzFestDurch = [new Shader[4], new Shader[4]];
     private int _festGefunden = -1;
     private string _festWerte = "";
     private bool _durchWeg;
 
-    private Shader FestShader(Shader s, bool texAn, bool schattenAn, bool tiefeAn, bool zaehlen)
+    private Shader FestShader(Shader s, bool texAn, bool schattenAn, bool tiefeAn, bool zaehlen, bool durchLassen = false)
     {
         (string Name, float Wert)[] werte =
         [
@@ -115,7 +123,7 @@ public partial class Haupt
         // GP-23: mit uDurch = 0 faellt der Schachbrett-Block samt discard ganz aus dem Text (ein Programm mit discard kann
         // die Tiefenpruefung vor dem Shader verlieren; so haengt es nicht am Wegfalten des Treibers)
         const string Durch = "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 0.5) {\n        discard;\n    }\n";
-        if (code.Contains("const float uDurch = 0.0;", StringComparison.Ordinal) && code.Contains(Durch, StringComparison.Ordinal))
+        if (!durchLassen && code.Contains("const float uDurch = 0.0;", StringComparison.Ordinal) && code.Contains(Durch, StringComparison.Ordinal))
         {
             code = code.Replace(Durch, "", StringComparison.Ordinal);
             if (zaehlen)
@@ -145,11 +153,16 @@ public partial class Haupt
         {
             return (instanz ? _instanzTeile : _stadtTeile)[teil];
         }
+        if (_g.MitDurch)
+        {
+            return (instanz ? _instanzFestDurch : _stadtFestDurch)[_g.NormalMaps ? 1 : 0][teil];
+        }
         return (instanz ? _instanzFest : _stadtFest)[_g.NormalMaps ? 1 : 0][teil];
     }
 
     private bool IstBodenShader(Shader s) => s == _stadtTeile[0] || s == _stadtTeile[1] || s == _stadtOrig[0] || s == _stadtOrig[1]
-        || s == _stadtFest[0][0] || s == _stadtFest[0][1] || s == _stadtFest[1][0] || s == _stadtFest[1][1];
+        || s == _stadtFest[0][0] || s == _stadtFest[0][1] || s == _stadtFest[1][0] || s == _stadtFest[1][1]
+        || s == _stadtFestDurch[0][0] || s == _stadtFestDurch[0][1] || s == _stadtFestDurch[1][0] || s == _stadtFestDurch[1][1];
 
     private string SparZeile() => $"Abrufe sparen (GP-18, rechnerisch gleich): {_sparenGefunden} von {Sparen.Length} Stellen im Stadt-Shader ersetzt"
         + (_sparenGefunden == Sparen.Length ? "" : " (FEHLT: nicht alle gefunden)");

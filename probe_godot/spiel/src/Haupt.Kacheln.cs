@@ -27,7 +27,9 @@ public partial class Haupt
     private readonly List<(MultiMesh Mm, Transform3D[] Alle, Vector3 Mitte, float Halb)> _satzDaten = [];
     private Transform3D _letzteKamera;
     private readonly HashSet<int> _fernSichtbar = [];
+    private readonly List<List<int>> _satzAuswahl = [];
     private readonly HashSet<int> _fernNeu = [];
+    private string _fernSchluessel = "";
 
     private void SatzMerken(MultiMesh mm, Mesh mesh)
     {
@@ -38,6 +40,7 @@ public partial class Haupt
         }
         var box = mesh.GetAabb();
         _satzDaten.Add((mm, alle, box.GetCenter(), box.Size.Length() / 2f));
+        _satzAuswahl.Add([]);
     }
 
     /// <summary>Je Satz nur die Stuecke, deren Kugel im Sichtkegel liegt, vorn ins MultiMesh (sichtbare Anzahl = diese).</summary>
@@ -50,11 +53,16 @@ public partial class Haupt
         }
         _letzteKamera = kam;
         _instanzenNeu = false;
-        var ebenen = _kamera.GetFrustum();
+        var ebenen = Sichtkegel();
         FernAuswaehlen(ebenen);
-        foreach (var (mm, alle, mitte, halb) in _satzDaten)
+        for (var si = 0; si < _satzDaten.Count; si++)
         {
+            var (mm, alle, mitte, halb) = _satzDaten[si];
             var n = 0;
+            var auswahl = _satzAuswahl[si];
+            var vorher = auswahl.Count;
+            var gleich = true;
+            var ti = 0;
             foreach (var t in alle)
             {
                 var m = t * mitte;
@@ -70,17 +78,95 @@ public partial class Haupt
                 }
                 if (drin)
                 {
-                    mm.SetInstanceTransform(n++, t);
+                    if (n >= vorher || auswahl[n] != ti)
+                    {
+                        gleich = false;
+                    }
+                    if (n < auswahl.Count) { auswahl[n] = ti; } else { auswahl.Add(ti); }
+                    if (_g.TaktInstanzenJedesBild || !gleich)
+                    {
+                        mm.SetInstanceTransform(n, t);
+                    }
+                    n++;
                 }
+                ti++;
             }
-            mm.VisibleInstanceCount = n;
+            if (n != vorher)
+            {
+                gleich = false;
+                auswahl.RemoveRange(n, auswahl.Count - n);
+            }
+            // GP-27 Takt: Lagen nur neu schreiben, wenn sich die Auswahl aendert (vorher jedes Bild: Puffer jedes Bild neu)
+            if (!gleich)
+            {
+                // ab der ersten Abweichung wurden alle folgenden Lagen geschrieben; die davor waren gleich
+                Ereignis(TaktEreignis.InstanzenNeu);
+            }
+            if (mm.VisibleInstanceCount != n)
+            {
+                mm.VisibleInstanceCount = n;
+            }
         }
     }
 
     private bool _instanzenNeu = true;
 
+    // ---------- GP-27 Takt: Sichtkegel ohne neuen Speicher je Bild ----------
+    // Camera3D.GetFrustum legt je Aufruf ein neues Godot-Feld an (~3 KB verwaltet je Bild). Die sechs Ebenen kommen hier aus
+    // Projektion x Kamera (Gribb/Hartmann) in ein festes Feld. Alle 300 Bilder Vergleich mit GetFrustum; weicht es ab
+    // (mehr als 0,001), nimmt die Probe ab dann wieder GetFrustum (und meldet es im Bericht).
+    private readonly Plane[] _kegel = new Plane[6];
+    private int _kegelBilder;
+    private float _kegelAbweichung;
+    private bool _kegelGodot;
+
+    private Plane[] Sichtkegel()
+    {
+        if (_kegelGodot || _g.TaktInstanzenJedesBild)
+        {
+            return [.. _kamera.GetFrustum()];
+        }
+        var c = _kamera.GetCameraProjection() * new Projection(_kamera.GlobalTransform.AffineInverse());
+        var w = Zeile(c, 3);
+        Span<Vector4> roh = stackalloc Vector4[6];
+        roh[0] = w + Zeile(c, 0); roh[1] = w - Zeile(c, 0); roh[2] = w + Zeile(c, 1); roh[3] = w - Zeile(c, 1); roh[4] = w + Zeile(c, 2); roh[5] = w - Zeile(c, 2);
+        for (var k = 0; k < 6; k++)
+        {
+            var n = new Vector3(roh[k].X, roh[k].Y, roh[k].Z);
+            var l = n.Length();
+            _kegel[k] = new Plane(-n / l, roh[k].W / l);
+        }
+        if (_kegelBilder++ % 300 == 0)
+        {
+            var godot = _kamera.GetFrustum();
+            float hoechst = 0;
+            foreach (var e in _kegel)
+            {
+                var best = float.MaxValue;
+                foreach (var g in godot)
+                {
+                    best = Math.Min(best, (e.Normal - g.Normal).Length() + (Math.Abs(e.D - g.D) / Math.Max(1f, Math.Abs(g.D))));
+                }
+                hoechst = Math.Max(hoechst, best);
+            }
+            _kegelAbweichung = Math.Max(_kegelAbweichung, hoechst);
+            if (hoechst > 1e-3f)
+            {
+                _kegelGodot = true;
+                GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GPBERICHT sichtkegel_abweichung {hoechst:0.000000} -> GetFrustum"));
+                return [.. godot];
+            }
+        }
+        return _kegel;
+    }
+
+    private static Vector4 Zeile(in Projection c, int i) => new(c.X[i], c.Y[i], c.Z[i], c.W[i]);
+
+    private string KegelZeile() => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        $"Sichtkegel selbst gerechnet (GP-27, ohne Speicher je Bild): hoechste Abweichung zu Godot {_kegelAbweichung:0.000000}{(_kegelGodot ? " -> ZU GROSS, Probe nimmt GetFrustum" : " (gleich)")}");
+
     /// <summary>GP-12: nicht geladene Stadtteile, deren Kugel im Sichtkegel liegt; aendert sich die Menge, Fernnetz neu.</summary>
-    private void FernAuswaehlen(Godot.Collections.Array<Plane> ebenen)
+    private void FernAuswaehlen(Plane[] ebenen)
     {
         if (_d is null || _fern is null)
         {
@@ -113,7 +199,13 @@ public partial class Haupt
         {
             _fernSichtbar.Clear();
             _fernSichtbar.UnionWith(_fernNeu);
-            FernBauen();
+            // GP-27 Takt: das Fernnetz wurde bei jedem Wechsel der Menge im Sichtkegel neu gebaut (neuer Grafikpuffer im Messlauf
+            // etwa einmal je Viertel-Drehung). Heute nur noch bei der Gegenprobe; sonst haengt das Fernnetz nur an den geladenen
+            // Stadtteilen (Kaesten ausserhalb des Bilds zeichnet die Grafik ohnehin nicht, gleiches Bild)
+            if (_g.TaktFernSichtkegel)
+            {
+                FernBauen();
+            }
         }
     }
 
@@ -176,6 +268,7 @@ public partial class Haupt
         }
         _gruenAngewandt = _g.Gruen;
         _teilAngewandt = _g.Teil;
+        Ereignis(TaktEreignis.Stadtteile);
         var teil = _g.Teil;
         var sichtbar = new HashSet<int>();
         for (var i = 0; i < _d.Kacheln.Count; i++)
@@ -237,7 +330,7 @@ public partial class Haupt
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
             var k = _d.Kacheln[i];
-            if (!_geladen.Contains(i) && k.FernAnzahl > 0 && _fernSichtbar.Contains(i))
+            if (!_geladen.Contains(i) && k.FernAnzahl > 0 && (!_g.TaktFernSichtkegel || _fernSichtbar.Contains(i)))
             {
                 ix.AddRange(_fernIndizes.AsSpan(k.FernStart, k.FernAnzahl).ToArray());
             }
@@ -253,6 +346,13 @@ public partial class Haupt
         arrays[(int)Mesh.ArrayType.Normal] = _fernNormale;
         arrays[(int)Mesh.ArrayType.Custom0] = _fernFarbe;
         arrays[(int)Mesh.ArrayType.Index] = ix.ToArray();
+        var schluessel = string.Join(",", ix.Count, _g.TaktFernSichtkegel ? string.Join(",", _fernSichtbar) : string.Join(",", _geladen.Order()));
+        if (_fern.Mesh is not null && schluessel == _fernSchluessel)
+        {
+            return;
+        }
+        _fernSchluessel = schluessel;
+        Ereignis(TaktEreignis.FernNeu);
         var mesh = new ArrayMesh();
         var format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, format);

@@ -185,6 +185,7 @@ public partial class Haupt
     /// <summary>Licht je Variante (V1 wie das Spiel im dunklen Design, V2/V3 wie gezeichnet) und Sonnenstaerke in V3.</summary>
     private void LichtSetzen()
     {
+        Ereignis(TaktEreignis.Licht);
         if (_d is null)
         {
             return;
@@ -339,6 +340,9 @@ public partial class Haupt
         ("Gegenprobe ohne Abrufe sparen: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneSparen = true; }),
         ("Gegenprobe ohne Abrufe sparen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneSparen = true; }),
         // GP-22: Schalter als feste Werte (gleiches Bild) und Normal-Maps wie Mittel im Spiel (nur die Stufe, sonst alles wie Niedrig)
+        // GP-27: Sprung APK 29 -> 31 belegen (einzige Aenderung am Programm: Schachbrett-discard entfernt)
+        ("Gegenprobe mit Schachbrett-discard (Stand APK 29): nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.MitDurch = true; }),
+        ("Gegenprobe mit Schachbrett-discard (Stand APK 29): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.MitDurch = true; }),
         ("Gegenprobe Boden zuerst zeichnen: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.BodenZuerst = true; }),
         ("Gegenprobe ohne Festwerte: nur Boden", g => { g.Variante = 1; g.Teil = 1; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),
         ("Gegenprobe ohne Festwerte: alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 0; g.NormalMapsAn = false; g.Gruen = false; g.OhneFestwerte = true; }),

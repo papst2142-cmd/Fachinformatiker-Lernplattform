@@ -61,7 +61,7 @@ public partial class Haupt : Node3D
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
         if (Arg("--messlauf") && Arg("--tor1"))
         {
-            Tor1Starten();
+            Tor1Starten(Arg("--takt-alt"));
         }
         else if (Arg("--messlauf"))
         {
@@ -71,15 +71,30 @@ public partial class Haupt : Node3D
 
     // ---------- GP-23: Messlauf Tor 1 = genau Voreinstellung niedrig (V1), nur Aufloesung 100 %, am Kaufhaus ----------
     private Grafik? _vorTor1;
+    private bool _augeGesetzt;
+    private Vector3 _letztesAuge;
+    private float _letzteZeit;
+    private static readonly StringName NameAugeX = "uAugeX", NameAugeY = "uAugeY", NameAugeZ = "uAugeZ", NameZeit = "uZeit";
     private bool _tor1Lauf;
 
-    private void Tor1Starten()
+    private void Tor1Starten() => Tor1Starten(false);
+
+    /// <summary>GP-27: <paramref name="alterTakt"/> = Gegenprobe mit den Ablaeufen von APK 31 (Fernnetz je Sichtkegel neu,
+    /// Instanz-Lagen jedes Bild), sonst wie heute.</summary>
+    private void Tor1Starten(bool alterTakt)
     {
         if (_d is null || _messlauf)
         {
             return;
         }
         _vorTor1 = _g.Kopie();
+        _g.BodenZuerst = false;
+        _g.MitDurch = false;
+        _g.TaktFernSichtkegel = alterTakt;
+        _g.TaktInstanzenJedesBild = alterTakt;
+        _g.TaktAugeFest = false;
+        _g.TaktAltUniforms = alterTakt;
+        _g.TaktOhneProtokoll = false;
         _g.Variante = 1;
         _g.Voreinstellung(0);
         _g.Aufloesung = 100;
@@ -306,12 +321,45 @@ public partial class Haupt : Node3D
         var aufrufe = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
         var schattenAufrufe = RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
         var aufrufeGesamt = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
-        foreach (var m in _materialien)
+        // GP-27 Takt: je Bild nur schreiben, was sich aendert, und mit festen Namen (StringName). Vorher legte jeder Aufruf aus
+        // dem Text "uAugeX" einen neuen StringName an: ~10 KB verwalteter Speicher je Bild, unter Android (Mono) danach alle
+        // ~300 Bilder eine Speicherbereinigung = der Ruckler im festen Takt. Gegenprobe --takt-alt-uniforms.
+        var auge = _kamera.GlobalPosition;
+        var zeitWert = _g.Stufe == 0 ? 0f : (float)(_zeit % 3600.0);
+        if (_g.TaktAltUniforms)
         {
-            m.SetShaderParameter("uAugeX", _kamera.GlobalPosition.X);
-            m.SetShaderParameter("uAugeY", _kamera.GlobalPosition.Y);
-            m.SetShaderParameter("uAugeZ", _kamera.GlobalPosition.Z);
-            m.SetShaderParameter("uZeit", _g.Stufe == 0 ? 0f : (float)(_zeit % 3600.0));
+            foreach (var m in _materialien)
+            {
+                m.SetShaderParameter("uAugeX", auge.X);
+                m.SetShaderParameter("uAugeY", auge.Y);
+                m.SetShaderParameter("uAugeZ", auge.Z);
+                m.SetShaderParameter("uZeit", zeitWert);
+            }
+            _augeGesetzt = false;
+        }
+        else if (!(_g.TaktAugeFest && _augeGesetzt))
+        {
+            var augeNeu = !_augeGesetzt || auge != _letztesAuge;
+            var zeitNeu = !_augeGesetzt || zeitWert != _letzteZeit;
+            if (augeNeu || zeitNeu)
+            {
+                foreach (var m in _materialien)
+                {
+                    if (augeNeu)
+                    {
+                        m.SetShaderParameter(NameAugeX, auge.X);
+                        m.SetShaderParameter(NameAugeY, auge.Y);
+                        m.SetShaderParameter(NameAugeZ, auge.Z);
+                    }
+                    if (zeitNeu)
+                    {
+                        m.SetShaderParameter(NameZeit, zeitWert);
+                    }
+                }
+            }
+            _letztesAuge = auge;
+            _letzteZeit = zeitWert;
+            _augeGesetzt = _materialien.Count > 0;
         }
         if (abstand > 0)
         {
@@ -453,6 +501,7 @@ public partial class Haupt : Node3D
         Knopf(reihe, "Messlauf", () => MesslaufStarten(false, false));
         Knopf(reihe, "Messlauf Kaufhaus", () => MesslaufStarten(false, true));
         Knopf(reihe, "Messlauf Tor 1", Tor1Starten);
+        Knopf(reihe, "Tor 1 alter Takt", () => Tor1Starten(true));
         Knopf(reihe, "Kosten messen", () => MesslaufStarten(true, false));
         Knopf(reihe, "Bericht senden", BerichtSenden);
         _status = new Label { Text = "" };
@@ -531,8 +580,11 @@ public partial class Haupt : Node3D
     private Grafik? _vorKosten;
     private readonly List<Messung.Ergebnis> _kosten = [];
 
+    private static readonly string[] RundenNamen = [.. Enumerable.Range(0, 8).Select(i => (i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})")];
+
+    // GP-27: Namen fest (vorher je Bild ein neuer Text)
     private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) =>
-        ((i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})", i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
+        (RundenNamen[Math.Clamp(i, 0, 7)], i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
 
     private void MesslaufStarten(bool kosten, bool kaufhaus)
     {
@@ -644,12 +696,16 @@ public partial class Haupt : Node3D
             // Lauf 17: im Emulator blieb Mobile nach Abschnitt 0 stehen; die ersten Bilder einzeln
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT bild {_bilderSeitWechsel} ms={jetzt:0} drehung={_drehung:0.0}"));
         }
-        if (++_bilderLauf % 30 == 0)
+        if (++_bilderLauf % 30 == 0 && !_g.TaktOhneProtokoll)
         {
+            Ereignis(TaktEreignis.Protokoll);
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"GPBERICHT bilder {_bilderLauf} ms={jetzt:0}"));
         }
         _bilderSeitWechsel++;
-        HinweisSetzen(jetzt);
+        if (!_g.TaktOhneProtokoll)
+        {
+            HinweisSetzen(jetzt);
+        }
         if (_abschnitt >= 0)
         {
             if (_anzeige.Visible) { _offenGesehen.Add("Messwerte-Anzeige"); }
@@ -682,7 +738,8 @@ public partial class Haupt : Node3D
     {
         _g.Variante = g.Variante; _g.Stufe = g.Stufe; _g.Schatten = g.Schatten; _g.Kanten = g.Kanten; _g.Aufloesung = g.Aufloesung; _g.Fsr = g.Fsr;
         _g.Leuchten = g.Leuchten; _g.Filter = g.Filter; _g.Sicht = g.Sicht; _g.Nebel = g.Nebel; _g.Gruen = g.Gruen; _g.Teil = g.Teil;
-        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte; _g.NormalMapsAn = g.NormalMapsAn; _g.BodenZuerst = g.BodenZuerst;
+        _g.ShaderProbe = g.ShaderProbe; _g.OhneTeile = g.OhneTeile; _g.OhneSparen = g.OhneSparen; _g.OhneFestwerte = g.OhneFestwerte; _g.NormalMapsAn = g.NormalMapsAn; _g.BodenZuerst = g.BodenZuerst; _g.MitDurch = g.MitDurch;
+        _g.TaktFernSichtkegel = g.TaktFernSichtkegel; _g.TaktInstanzenJedesBild = g.TaktInstanzenJedesBild; _g.TaktAugeFest = g.TaktAugeFest; _g.TaktAltUniforms = g.TaktAltUniforms; _g.TaktOhneProtokoll = g.TaktOhneProtokoll;
         GrafikAnwenden();
     }
 
@@ -738,11 +795,26 @@ public partial class Haupt : Node3D
             ("10_nah_gehweg_tag", Tag, Wert("GP_NAH_GEHWEG", 4, 0f), Wert("GP_NAH_GEHWEG", 2, 3f), Wert("GP_NAH_GEHWEG", 3, 52f),
                 Boden(s.X + Wert("GP_NAH_GEHWEG", 0, 1.2f), s.Z + Wert("GP_NAH_GEHWEG", 1, 0f))),
             ("11_nah_laterne_nacht", Nacht, 0f, 3.5f, 35f, Boden(lampe.X, lampe.Z)),
+            // GP-25 Punkt 1: Zuhause (Ort "zuhause" der Stadt bei 34,5 / 28,5) aussen, Tag, 4 Blickwinkel nah
+            ("12_zuhause_blick1", Tag, 0f, 6f, 30f, Boden(34.5f, 28.5f)), ("13_zuhause_blick2", Tag, 90f, 6f, 30f, Boden(34.5f, 28.5f)),
+            ("14_zuhause_blick3", Tag, 180f, 6f, 30f, Boden(34.5f, 28.5f)), ("15_zuhause_blick4", Tag, 270f, 6f, 30f, Boden(34.5f, 28.5f)),
+            // GP-27 1c: Kaufhaus-Ecke (Ort des Messlaufs Kaufhaus) und Zuhause je Tag und Nacht, zwei Blickwinkel
+            ("16_kaufhaus_tag_blick1", Tag, 0f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)), ("17_kaufhaus_tag_blick3", Tag, 180f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)),
+            ("18_kaufhaus_nacht_blick1", Nacht, 0f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)), ("19_kaufhaus_nacht_blick3", Nacht, 180f, Abstand, NeigungStart, Boden(KaufhausX, KaufhausZ)),
+            ("20_zuhause_nacht_blick1", Nacht, 0f, 6f, 30f, Boden(34.5f, 28.5f)), ("21_zuhause_nacht_blick3", Nacht, 180f, 6f, 30f, Boden(34.5f, 28.5f)),
         ];
     }
 
+    private bool? _fotoModus;
+
     private void FotoSchritt()
     {
+        // GP-27: Argumente nicht jedes Bild neu holen (legte je Bild Speicher an)
+        _fotoModus ??= AlleArgs().Contains("--foto");
+        if (_fotoModus == false)
+        {
+            return;
+        }
         var args = OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
         var i = Array.IndexOf(args, "--foto");
         if (i < 0 || i + 1 >= args.Length || _d is null)

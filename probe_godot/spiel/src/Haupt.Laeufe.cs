@@ -21,7 +21,10 @@ public partial class Haupt
     private int _restSek = -1;
     private DateTime _laufStart;
 
-    private static string[] AlleArgs() => OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
+    // GP-27 Takt: die Argumente aendern sich waehrend des Laufs nicht; einmal holen (vorher je Abfrage neue Felder, mehrmals je Bild)
+    private static string[]? _alleArgs;
+
+    private static string[] AlleArgs() => _alleArgs ??= OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
 
     private static bool Arg(string s) => AlleArgs().Contains(s);
 
@@ -49,6 +52,7 @@ public partial class Haupt
         if (sek != _restSek)
         {
             _restSek = sek;
+            Ereignis(TaktEreignis.Restzeit);
             _status.Text = string.Create(CultureInfo.InvariantCulture, $"{(_kostenlauf ? "Kostenmessung" : "Messlauf")} läuft, nicht berühren - noch {sek} s");
         }
     }
