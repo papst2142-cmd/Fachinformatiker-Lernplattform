@@ -62,6 +62,18 @@ public static partial class AutoMessung
                 {
                     Fund(KlausurTeil.ProbeNamen[art] + ": Sinnbilder nicht untereinander");
                 }
+                // die Liste ist so hoch wie ihr Inhalt (sonst liegt der Text darunter ueber dem letzten Sinnbild)
+                foreach (var liste in e.ProbeInhalt?.GetVisualDescendants().OfType<SinnbildListe>() ?? [])
+                {
+                    var unten = liste.Children.Select(c => c.Bounds.Bottom).DefaultIfEmpty(0).Max();
+                    if (unten > liste.Bounds.Height + 0.5)
+                    {
+                        Fund(KlausurTeil.ProbeNamen[art] + ": Sinnbild-Liste " + liste.Bounds.Height.ToString("0", inv) + " hoch, Inhalt bis "
+                            + unten.ToString("0", inv) + " (ueberdeckt den Text darunter)");
+                    }
+                    Messwerte.Notiere("Pruefung 2026 Sinnbilder: Namen " + (liste.Nebeneinander ? "neben" : "unter") + " den Sinnbildern, Liste "
+                        + liste.Bounds.Width.ToString("0", inv) + " x " + liste.Bounds.Height.ToString("0", inv));
+                }
                 // nie seitlich wischen: jedes Sinnbild samt Namen liegt ganz in der Breite der Ansicht
                 if (e.ProbeInhalt is { } inhaltSb && sinnbilder.Any(d => d.TranslatePoint(new Point(d.Bounds.Width, 0), inhaltSb) is not { } r || r.X > inhaltSb.Bounds.Width + 0.5))
                 {

@@ -998,6 +998,12 @@ public sealed class SinnbildListe : Panel
     private bool _nebeneinander;
     private double _links;
 
+    /// <summary>Breite des laengsten Worts des Namens (der Name darf nur an Leerzeichen umbrechen).</summary>
+    private static double LaengstesWort(Control name) => name is TextBlock t
+        ? (t.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => new FormattedText(w, System.Globalization.CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight), t.FontSize, null).Width).DefaultIfEmpty(0).Max() + 1
+        : name.DesiredSize.Width;
+
     protected override Size MeasureOverride(Size verfuegbar)
     {
         var paare = Children.Chunk(2).Where(p => p.Length == 2).ToList();
@@ -1006,14 +1012,17 @@ public sealed class SinnbildListe : Panel
             c.Measure(Size.Infinity);
         }
         _links = paare.Select(p => p[0].DesiredSize.Width).DefaultIfEmpty(0).Max();
-        var namen = paare.Select(p => p[1].DesiredSize.Width).DefaultIfEmpty(0).Max();
-        _nebeneinander = double.IsInfinity(verfuegbar.Width) || _links + Luecke + namen <= verfuegbar.Width;
+        // nebeneinander, solange jedes Wort jedes Namens neben das breiteste Sinnbild passt (lange Namen brechen an Leerzeichen um)
+        _nebeneinander = double.IsInfinity(verfuegbar.Width)
+            || _links + Luecke + paare.Select(p => LaengstesWort(p[1])).DefaultIfEmpty(0).Max() <= verfuegbar.Width;
+        var rechts = double.IsInfinity(verfuegbar.Width) ? double.PositiveInfinity : Math.Max(0, verfuegbar.Width - _links - Luecke);
         var breite = 0.0;
         var hoehe = 0.0;
         foreach (var p in paare)
         {
             if (_nebeneinander)
             {
+                p[1].Measure(new Size(rechts, double.PositiveInfinity));
                 breite = Math.Max(breite, _links + Luecke + p[1].DesiredSize.Width);
                 hoehe += Math.Max(p[0].DesiredSize.Height, p[1].DesiredSize.Height) + Zeilenabstand;
             }
@@ -1021,10 +1030,10 @@ public sealed class SinnbildListe : Panel
             {
                 p[1].Measure(new Size(verfuegbar.Width, double.PositiveInfinity));
                 breite = Math.Max(breite, Math.Max(p[0].DesiredSize.Width, p[1].DesiredSize.Width));
-                hoehe += p[0].DesiredSize.Height + p[1].DesiredSize.Height + 2 * Zeilenabstand;
+                hoehe += p[0].DesiredSize.Height + Zeilenabstand + p[1].DesiredSize.Height + (2 * Zeilenabstand);
             }
         }
-        return new Size(breite, Math.Max(0, hoehe - Zeilenabstand));
+        return new Size(breite, Math.Max(0, hoehe - (_nebeneinander ? Zeilenabstand : 2 * Zeilenabstand)));
     }
 
     protected override Size ArrangeOverride(Size endgroesse)
@@ -1045,7 +1054,7 @@ public sealed class SinnbildListe : Panel
                 bild.Arrange(new Rect(0, y, bild.DesiredSize.Width, bild.DesiredSize.Height));
                 y += bild.DesiredSize.Height + Zeilenabstand;
                 name.Arrange(new Rect(0, y, endgroesse.Width, name.DesiredSize.Height));
-                y += name.DesiredSize.Height + 2 * Zeilenabstand;
+                y += name.DesiredSize.Height + (2 * Zeilenabstand);
             }
         }
         return endgroesse;
