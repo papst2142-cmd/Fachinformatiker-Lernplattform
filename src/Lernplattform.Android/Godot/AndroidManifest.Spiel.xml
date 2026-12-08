@@ -10,9 +10,17 @@
         android:process=":spiel"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
         android:launchMode="singleTask"
+        android:taskAffinity=":spiel"
         android:exported="false"
         android:screenOrientation="landscape"
         android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
         android:resizeableActivity="false" />
+    <!-- Eigene Aufgabe (taskAffinity ":spiel" = "<Paket>:spiel") fuer Spiel und den Godot-Neustart ProcessPhoenix:
+         ProcessPhoenix startet Spiel mit NEW_TASK|CLEAR_TASK. In der Aufgabe der App raeumte das die MainActivity mit ab,
+         nach dem Spiel war die App ohne Fenster, blieb eingefroren und wurde beendet (godot_spiel Lauf 12). -->
+    <activity
+        android:name="org.godotengine.godot.utils.ProcessPhoenix"
+        android:taskAffinity=":spiel"
+        tools:node="merge" />
   </application>
 </manifest>
