@@ -75,6 +75,12 @@ public partial class Haupt
         {
             GD.PrintErr("AUSTAUSCH ende.txt nicht geloescht: " + e.Message);
         }
+        if (DisplayServer.GetName() == "headless")
+        {
+            // kopflos (CI ohne Grafik) zeichnet nichts: keine Messung, grafikweg.json bleibt unberuehrt
+            GD.Print("GRAFIKWEG kopflos, keine Messung");
+            return false;
+        }
         var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)));
         var marke = Austausch.Lesen(Path.Combine(ordner, Austausch.NeuMessenDatei));
         var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), marke, Heute());

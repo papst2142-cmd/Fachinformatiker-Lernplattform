@@ -461,7 +461,8 @@ public class EngineGrenzenTests
 
         var wurzel = Pfade.Wurzel;
         var projekte = Directory.GetDirectories(Path.Combine(wurzel, "src"), "Lernplattform.*");
-        Assert.Equal(6, projekte.Length);
+        // Phase 1 (GP-31 B, Plan GP-14 Frage 4a): dazu src/Lernplattform.Godot (Godot-Teil); seine Projektdatei wird mitgeprueft
+        Assert.Equal(7, projekte.Length);
         var funde = projekte.SelectMany(p => Directory.GetFiles(p, "*.csproj")).SelectMany(d => CsprojFunde(File.ReadAllText(d))
             .Select(f => $"{Path.GetFileName(d)}: {f}")).ToList();
         Assert.True(funde.Count == 0, string.Join("\n", funde));

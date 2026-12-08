@@ -1,0 +1,248 @@
+# Phase 1 Welle 1 (Weisungen GP-31 B, GP-32): eigener Lauf fuer den Godot-Teil, solange er noch nicht in ci.yml/release.yml
+# steht (beide sind Stoppgrenzen; ihr Diff kommt einzeln an Chat, Plan GP-14 Schritt 10). Nur auf dem Phase-1-Zweig.
+# Baut den Godot-Teil (Erzeuger, Export Windows/Android), prueft ihn unter Linux (Start-Test mit Grafikweg-Messung) und
+# Windows (kopflos), baut die Lernplattform-APK mit Activity "Spiel" (Probe-Kennung ...lernplattform.probe, eigener
+# Probe-Schluessel, nie Nicos Release-Schluessel) und prueft im Emulator App -> Godot -> App.
+name: godot_spiel
+
+on:
+  push:
+    branches: ["claude/project-thread-6wfp4y"]
+    paths: ["src/**", "werkzeuge/godot/**", "inhalte_csharp/**", ".github/workflows/godot_spiel.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-spiel
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.6.3"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  godot:
+    name: godot (erzeugen, Start-Test Linux, Export Windows und Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Erzeuger (Shader und Texturen aus dem Spiel)
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+          echo "Erzeuger: $(( $(date +%s) - s )) s"
+      - name: Godot-Import und Bau
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+          echo "Import und Bau: $(( $(date +%s) - s )) s"
+      - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers > /dev/null
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh "$GODOT" src/Lernplattform.Godot ausgabe/starttest
+      - name: Export Windows
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ../../ausgabe/godot/windows
+          s=$(date +%s)
+          timeout 1800 "$GODOT" --headless --export-release "Windows" ../../ausgabe/godot/windows/Spiel.exe 2>&1 | grep -E "ERROR|WARNING" | grep -v "include_filter\|exclude_filter\|EditorSettings not" || true
+          test -f ../../ausgabe/godot/windows/Spiel.exe
+          echo "Export Windows: $(( $(date +%s) - s )) s"; du -sh ../../ausgabe/godot/windows/*
+      - name: Probe-Schluessel (nur fuer Probe-APKs dieses Laufs)
+        uses: actions/cache@v5
+        with:
+          path: ~/probe-schluessel
+          key: godotspiel-schluessel-v1
+      - name: Export Android (arm64 und x86_64 fuer den Emulator, Godot-Bibliothek)
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ~/probe-schluessel ../../ausgabe/godot/android ../../ausgabe/godot/emulator ~/.config/godot
+          if [ ! -f ~/probe-schluessel/probe.keystore ]; then
+            keytool -genkeypair -v -keystore ~/probe-schluessel/probe.keystore -alias godotspiel -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass godotspiel -keypass godotspiel -dname "CN=Godot-Spiel Probe, O=Nico H, C=DE" >/dev/null 2>&1
+          fi
+          for t in RELEASE DEBUG; do
+            export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
+          done
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.6.tres
+          rm -rf android
+          aus() { # $1 Vorlage, $2 Ziel, $3 Log, $4 Zusatz
+            local s=$(date +%s)
+            timeout 2400 "$GODOT" --headless $4 --export-release "$1" "$2" > "$3" 2>&1 || true
+            echo "Export $1: $(( $(date +%s) - s )) s, APK da: $(test -f "$2" && echo ja || echo nein)"
+            grep -nE "ERROR|error:|What went wrong|Exception" "$3" | grep -v "project icon\|EditorSettings not" | head -30 || true
+            test -f "$2"
+          }
+          aus "Android" ../../ausgabe/godot/android/Spiel.apk ../../ausgabe/godot/android_export.log --install-android-build-template
+          aus "Android Emulator" ../../ausgabe/godot/emulator/Spiel_x86_64.apk ../../ausgabe/godot/emulator_export.log ""
+          cp android/build/libs/release/godot-lib.template_release.aar ../../ausgabe/godot/android/
+          echo "PRUEFSUMMEN:"; sha256sum ../../ausgabe/godot/android/* ../../ausgabe/godot/emulator/*.apk ../../ausgabe/godot/windows/*
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-starttest
+          path: ausgabe/starttest/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        with:
+          name: godot-windows
+          path: ausgabe/godot/windows/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: godot-android
+          path: |
+            ausgabe/godot/android/
+            ausgabe/godot/emulator/
+            ausgabe/godot/*.log
+
+  windows:
+    name: godot (Windows, kopflos aus dem Paket-Ordner)
+    needs: godot
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: godot-windows
+          path: paket/spiel
+      - name: Godot-Teil wie aus der App (kopflos, zwei Runden)
+        shell: pwsh
+        run: |
+          $a = Join-Path $PWD "austausch/godot"; New-Item -ItemType Directory -Force $a | Out-Null
+          '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"ci"}' | Set-Content -Encoding utf8NoBOM (Join-Path $a "uebergabe.json")
+          foreach ($r in 1..2) {
+            Remove-Item (Join-Path $a "ende.txt") -ErrorAction SilentlyContinue
+            $uhr = [Diagnostics.Stopwatch]::StartNew()
+            $p = Start-Process -FilePath (Resolve-Path paket/spiel/Spiel.exe) -ArgumentList @("--headless", "--", "--austausch", $a, "--ende-nach", "5") -PassThru -RedirectStandardOutput "runde$r.log" -RedirectStandardError "runde$r.err"
+            if (-not $p.WaitForExit(240000)) { $p.Kill($true); Write-Host "Runde $r haengt"; exit 1 }
+            Write-Host "Runde $r : $($uhr.ElapsedMilliseconds) ms, Rueckgabe $($p.ExitCode)"
+            Get-Content "runde$r.log" | Select-String "Stadt gerechnet|AUSTAUSCH|GRAFIKWEG|STADT_FEHLER|ERROR"
+            if (-not (Test-Path (Join-Path $a "ende.txt"))) { Write-Host "ende.txt fehlt"; exit 1 }
+            Get-Content (Join-Path $a "rueckgabe.json")
+          }
+
+  android:
+    name: android (Lernplattform-APK mit Godot-Teil)
+    needs: godot
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android-Workload und astcenc
+        run: |
+          dotnet workload install android
+          sudo apt-get update -q && sudo apt-get install -y -q astcenc
+      - name: Probe-Schluessel
+        uses: actions/cache@v5
+        with:
+          path: ~/probe-schluessel
+          key: godotspiel-schluessel-v1
+      - uses: actions/download-artifact@v8
+        with:
+          name: godot-android
+          path: godot
+      - name: Bauen (x86_64 fuer den Emulator, arm64 fuer Geraete), Godot einbauen
+        env:
+          EINBAU_ALIAS: godotspiel
+          EINBAU_PASSWORT: godotspiel
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          aar=$PWD/godot/android/godot-lib.template_release.aar
+          bauen() { # $1 rid
+            rm -rf src/*/obj src/*/bin
+            local s=$(date +%s) ridarg=""
+            [ "$1" = "android-arm64" ] || ridarg="-r $1"
+            dotnet publish src/Lernplattform.Android -c Release -p:Probe=true $ridarg -p:GodotAar=$aar -o bau_$1 > aus/bau_$1.log 2>&1 \
+              || { grep -E "error|Fehler" aus/bau_$1.log | sort -u | head -40; return 1; }
+            echo "Bau $1: $(( $(date +%s) - s )) s"
+            unzip -p bau_$1/*-Signed.apk 'classes*.dex' | grep -aq "Lio/github/papst2142cmd/lernplattform/spiel/SpielApp;" \
+              && echo "SpielApp in classes.dex: ja" || { echo "FEHLER: SpielApp fehlt in classes.dex"; return 1; }
+          }
+          bauen android-x64
+          bash werkzeuge/godot/einbauen.sh bau_android-x64/*-Signed.apk godot/emulator/Spiel_x86_64.apk x86_64 ~/probe-schluessel/probe.keystore aus/Lernplattform_Godot_x86_64.apk
+          bauen android-arm64
+          bash werkzeuge/godot/einbauen.sh bau_android-arm64/*-Signed.apk godot/android/Spiel.apk arm64-v8a ~/probe-schluessel/probe.keystore aus/Lernplattform_Godot_arm64.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/aapt2" dump badging aus/Lernplattform_Godot_arm64.apk | grep -E "package:|sdkVersion|targetSdk" || true
+          echo "PRUEFSUMMEN:"; sha256sum aus/*.apk; stat -c "GROESSE %n %s" aus/*.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lernplattform-godot-apk
+          path: aus/
+          if-no-files-found: warn
+
+  emulator:
+    name: android (Emulator, App -> Godot -> App)
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: lernplattform-godot-apk
+          path: apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Drei Runden im Emulator
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash werkzeuge/godot/emulator.sh apk/Lernplattform_Godot_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-emulator
+          path: emulator/
+          if-no-files-found: warn

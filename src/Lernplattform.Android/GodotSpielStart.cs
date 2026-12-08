@@ -1,0 +1,92 @@
+using Android.App;
+using Android.Content;
+using Android.Content.PM;
+
+namespace Lernplattform.Android;
+
+/// <summary>
+/// Phase 1 (GP-31 B, Plan GP-14 Abschnitt 2): Start des Godot-Teils als Activity "Spiel" im Prozess ":spiel" derselben APK.
+/// Nur verfuegbar, wenn die APK sie enthaelt (Bau mit Godot, Godot/Godot.targets). Wartet, bis der Godot-Teil ende.txt
+/// geschrieben hat oder sein Prozess fehlt (Absturz: nie endlos warten). Die App selbst bleibt im Hauptprozess.
+/// </summary>
+internal static class GodotSpielStart
+{
+    public const string Activity = "io.github.papst2142cmd.lernplattform.spiel.Spiel";
+
+    /// <summary>Weitere Startargumente (nur Emulator-Probe: <c>--ende-nach</c>).</summary>
+    private static string[] Zusatz = [];
+
+    /// <summary>
+    /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
+    /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Ohne den
+    /// Zusatz geschieht nichts.
+    /// </summary>
+    public static void Probe(Activity a)
+    {
+        var n = a.Intent?.GetIntExtra("godot_runden", 0) ?? 0;
+        if (n <= 0 || !Lernplattform.Spiel.Godot.GodotStart.Verfuegbar)
+        {
+            if (n > 0)
+            {
+                global::Android.Util.Log.Error("LPSPIEL", "probe_ohne_godot");
+            }
+            return;
+        }
+        Zusatz = ["--ende-nach", "8"];
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(15000).ConfigureAwait(false);
+            var daten = Core.Daten.Ablage.Datenordner();
+            var version = typeof(GodotSpielStart).Assembly.GetName().Version?.ToString(3) ?? "";
+            for (var r = 1; r <= n; r++)
+            {
+                var uhr = System.Diagnostics.Stopwatch.StartNew();
+                var u = new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version);
+                var rueck = await Lernplattform.Spiel.Godot.GodotStart.Runde(daten, u).ConfigureAwait(false);
+                global::Android.Util.Log.Info("LPSPIEL", $"runde={r} ms={uhr.ElapsedMilliseconds} pid={global::Android.OS.Process.MyPid()} rueckgabe={(rueck is null ? "-" : rueck.Json().ReplaceLineEndings(" "))}");
+                global::Android.Util.Log.Info("LPSPIEL", "grafikweg " + Lernplattform.Spiel.Godot.GodotStart.BerichtZeile(daten));
+                await Task.Delay(3000).ConfigureAwait(false);
+            }
+            global::Android.Util.Log.Info("LPSPIEL", $"probe_fertig runden={n}");
+        });
+    }
+
+    public static void Einrichten(Context kontext)
+    {
+        var app = kontext.ApplicationContext ?? kontext;
+        var name = new ComponentName(app, Activity);
+        try
+        {
+            app.PackageManager?.GetActivityInfo(name, PackageInfoFlags.Activities);
+        }
+        catch (PackageManager.NameNotFoundException)
+        {
+            return;
+        }
+        Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => Starten(app, ordner);
+    }
+
+    private static async Task Starten(Context app, string ordner)
+    {
+        var i = new Intent();
+        i.SetClassName(app, Activity);
+        i.AddFlags(ActivityFlags.NewTask);
+        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz]);
+        app.StartActivity(i);
+        var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
+        var ohneProzess = System.Diagnostics.Stopwatch.StartNew();
+        // bis ende.txt da ist; laeuft 10 s lang kein Prozess ":spiel" (Absturz, auch nach einem Neustart fuer die Messung), Ende
+        while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            if (SpielLaeuft(app))
+            {
+                ohneProzess.Restart();
+            }
+            await Task.Delay(250).ConfigureAwait(false);
+        }
+    }
+
+    private static bool SpielLaeuft(Context app) =>
+        (app.GetSystemService(Context.ActivityService) as ActivityManager)?.RunningAppProcesses?
+            .Any(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true) == true;
+}
