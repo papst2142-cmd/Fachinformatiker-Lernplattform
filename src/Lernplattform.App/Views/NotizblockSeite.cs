@@ -32,8 +32,8 @@ public sealed class NotizblockSeite : UserControl
     private Notizblock _notiz = null!;
     private StatusBuch? _buch;
 
-    /// <summary>Weisung L-55: im Hintergrund vorab gerechnet (erste Liste mit den Standard-Filtern, Uebersicht, alle Eintraege).</summary>
-    private sealed record Vorab(List<NotizEintrag> Start, Dictionary<string, Dictionary<string, int>> Uebersicht, List<NotizEintrag> Alle);
+    /// <summary>Weisung L-55: im Hintergrund vorab gerechnet (erste Liste mit den Standard-Filtern und Uebersicht).</summary>
+    private sealed record Vorab(List<NotizEintrag> Start, Dictionary<string, Dictionary<string, int>> Uebersicht);
 
     /// <summary>Nur waehrend des ersten Aufbaus gesetzt (<see cref="LadenAsync"/>).</summary>
     private Vorab? _vorab;
@@ -88,14 +88,14 @@ public sealed class NotizblockSeite : UserControl
             }
             var notiz = new Notizblock(inhalte);
             // Weisung L-55 (Lenovo A 1.55.4: ein Bild 403,6 ms im Notizblock kurz nach dem Oeffnen): alles Rechnen ueber den
-            // Lernstand (erste Liste, Uebersicht, Liste fuer den Suchtext) im Hintergrund; im Oberflaechen-Faden bleibt nur der
-            // Aufbau der Seite in EINEM Bild (L-53). Vorher lief die Liste "Alle" (Sortieren nach Zeit, Linux 58 ms) nach dem
-            // Aufbau im Oberflaechen-Faden und die Uebersicht im Aufbau.
+            // Lernstand im Hintergrund (erste Liste und Uebersicht vor dem Aufbau, Liste fuer den Suchtext danach, damit die Liste
+            // nicht spaeter erscheint); im Oberflaechen-Faden bleibt nur der Aufbau der Seite in EINEM Bild (L-53). Vorher lief die
+            // Liste "Alle" (Sortieren nach Zeit, Linux 58 ms) nach dem Aufbau im Oberflaechen-Faden und die Uebersicht im Aufbau.
             var (buch, vorab) = await Task.Run(() =>
             {
                 _stand = Stand();   // vor dem Lesen: was danach gespeichert wird, ergibt einen neuen Stand
                 var b = Zustand.BuchLesen();
-                return (b, new Vorab(notiz.Eintraege(b), notiz.Uebersicht(b), notiz.Eintraege(b, FragenStatus.Alle)));
+                return (b, new Vorab(notiz.Eintraege(b), notiz.Uebersicht(b)));
             });
             // Weisung L-49/L-50 Punkt 3: als benannte Arbeit gemessen; die Teilung in zwei Bilder zeigte einen Sprung der
             // Bildlaufleiste (Meldung L-25, Nico L-53: ein Bild) und bleibt darum aus
@@ -119,7 +119,7 @@ public sealed class NotizblockSeite : UserControl
             // Suchtext je Frage im Hintergrund vorbereiten (die erste Suche baut sonst alle Musterantworten)
             await Task.Run(() =>
             {
-                foreach (var eintrag in vorab.Alle)
+                foreach (var eintrag in notiz.Eintraege(buch, FragenStatus.Alle))
                 {
                     lock (_notiz)
                     {

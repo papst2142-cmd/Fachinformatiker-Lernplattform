@@ -145,8 +145,8 @@ public class ScrollBildZeitenTests
         var notiz = Lies("Views", "NotizblockSeite.cs");
         Assert.Contains("OberflaechenArbeit.Messen(\"Notizblock aufbauen\")", notiz, StringComparison.Ordinal);
         // Weisung L-55: Liste, Uebersicht und Liste fuer den Suchtext rechnet der Hintergrund, nicht der Oberflaechen-Faden
-        Assert.Contains("new Vorab(notiz.Eintraege(b), notiz.Uebersicht(b), notiz.Eintraege(b, FragenStatus.Alle))", notiz, StringComparison.Ordinal);
-        Assert.Contains("foreach (var eintrag in vorab.Alle)", notiz, StringComparison.Ordinal);
+        Assert.Contains("new Vorab(notiz.Eintraege(b), notiz.Uebersicht(b))", notiz, StringComparison.Ordinal);
+        Assert.Contains("foreach (var eintrag in notiz.Eintraege(buch, FragenStatus.Alle))", notiz, StringComparison.Ordinal);
         Assert.DoesNotContain("var alle = _notiz.Eintraege(buch, FragenStatus.Alle);", notiz, StringComparison.Ordinal);
         Assert.Contains("OberflaechenArbeit.Messen(\"Dashboard aufbauen\")", Lies("Views", "DashboardSeite.cs"), StringComparison.Ordinal);
         var karten = Lies("Views", "KarteikartenSeite.cs");
