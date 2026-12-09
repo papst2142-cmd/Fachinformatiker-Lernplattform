@@ -1,0 +1,262 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Texte;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// Phase 2 Teil P2-C2 (Weisung GP-59, Uebergabe GP_P2-C2): Kopfzeile, Hinweiszeile, Ort-Handlungen und Spiel-Handy des
+/// Godot-Spiels (<see cref="SpielHud"/>) zeigen dasselbe wie das alte Spiel und fuehren nur ueber den Kern aus. Abnahmesaetze
+/// (Nicos Ziel „dieselbe Bedienung wie im alten Spiel, PC und Handy“):
+/// (1) die Kopfzeile ist der Text des Kerns (Tag, Uhr), die Leistung nur mit der Option;
+/// (2) die Hinweiszeile laeuft wie in der App (6 s ganz, dann blass der Titel, Tippen ganz/zu, gleiche Vorlesetexte);
+/// (3) Taste F (PC) bzw. der runde Knopf (Handy) fuehrt kurz die Haupthandlung des Kerns aus, gehalten zeigt er die Auswahl aller
+///     Handlungen in der Reihenfolge des Kerns; die Anzeige heisst „F: …“ nach der Tastenbelegung der Optionen;
+/// (4) das Handy-Symbol zeigt die Zahl offener Auftraege des Kerns (nicht je Bild neu gerechnet), die Reiter heissen wie in der App;
+/// (5) die Knoepfe liegen wie in der App (Handy ueber/neben dem linken Stick, PC unten links), nie auf der Kopfzeile.
+/// </summary>
+public sealed class GodotP2HudTests
+{
+    private static StadtSpiel AmAusgang()
+    {
+        var s = SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel());
+        var innen = s.Innen!;
+        s.Ansehen(innen, innen.StartX, innen.StartZ, 0f);
+        return s;
+    }
+
+    private static SpielHud Pc(string? json = null) =>
+        new(SpielHud.Optionen.Lesen(JsonNode.Parse(json ?? "{}")!.AsObject()), daumen: false);
+
+    private static SpielHud Handy() => new(SpielHud.Optionen.Vorgabe, daumen: true);
+
+    [Fact]
+    public void Kopf_IstTextDesKerns_LeistungNurMitOption()
+    {
+        var s = AmAusgang();
+        Assert.Equal([s.Kopfzeile], Pc().Kopf(s, (60, 1000, 20)));
+        Assert.Matches(@"^Tag \d+ · \d\d:\d\d Uhr$", s.Kopfzeile);
+        var mit = Pc("{\"" + Leistungsanzeige.Schluessel + "\":true}");
+        Assert.Equal([s.Kopfzeile, Leistungsanzeige.Zeile(60, 1000, 20)], mit.Kopf(s, (60, 1000, 20)));
+        // noch keine Sekunde gemessen: nur die Uhr
+        Assert.Equal([s.Kopfzeile], mit.Kopf(s));
+    }
+
+    [Fact]
+    public void Hinweis_LaeuftWieDieApp()
+    {
+        var s = AmAusgang();
+        var hud = Pc();
+        var text = hud.HinweisText;
+        Assert.Equal("", text);
+        Assert.True(hud.HinweisTakt(s, TimeSpan.Zero));
+        Assert.Equal(SpielProbeTexte.Tafelzeile(s.Zeile, true), hud.HinweisText);
+        var bild = hud.Hinweis;
+        Assert.Equal(HinweisOben.Stufe.Voll, bild.Stufe);
+        Assert.Equal(1, bild.Deckkraft);
+        Assert.Equal("chevron_right", bild.Symbol);
+        var (titel, _) = HinweisOben.Teile(hud.HinweisText);
+        Assert.Equal(titel.Length > 0 ? titel : "", bild.Fett);
+        Assert.EndsWith(HinweisOben.RestInEinerZeile(hud.HinweisText), bild.Rest, StringComparison.Ordinal);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, SpielProbeTexte.HinweisZeile, hud.HinweisText.Replace('\n', ' ')), bild.Vorlesen);
+        // derselbe Text kommt nicht neu (kein zweites Vorlesen); nach 6 s nur der Titel, blass
+        Assert.False(hud.HinweisTakt(s, TimeSpan.FromSeconds(5.9)));
+        Assert.Equal(HinweisOben.Stufe.Voll, hud.Hinweis.Stufe);
+        Assert.False(hud.HinweisTakt(s, HinweisOben.VollDauer));
+        Assert.Equal(HinweisOben.Stufe.Titel, hud.Hinweis.Stufe);
+        Assert.Equal(HinweisOben.TitelDeckkraft, hud.Hinweis.Deckkraft);
+        Assert.Equal(HinweisOben.Kurz(hud.HinweisText), hud.Hinweis.Fett);
+        // Tippen: ganzer Text, Symbol X, Vorlesetext „schließt“; noch einmal: Titel
+        Assert.True(hud.HinweisTippen(s));
+        Assert.Equal(HinweisOben.Stufe.Offen, hud.Hinweis.Stufe);
+        Assert.Equal("close_rounded", hud.Hinweis.Symbol);
+        Assert.Equal(HinweisOben.Teile(hud.HinweisText).Inhalt, hud.Hinweis.TextGanz);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, SpielProbeTexte.HinweisGanz, hud.HinweisText.Replace('\n', ' ')), hud.Hinweis.Vorlesen);
+        Assert.True(hud.HinweisTippen(s));
+        Assert.Equal(HinweisOben.Stufe.Titel, hud.Hinweis.Stufe);
+    }
+
+    [Fact]
+    public void Hinweis_OhneAntippen_VersprichtKeinAntippen_WieDieApp()
+    {
+        var s = AmAusgang();
+        var aus = Pc("{\"" + Gehbedienung.Schluessel + "\":false}");
+        var gelesen = Gehbedienung.Lesen(JsonNode.Parse("{\"" + Gehbedienung.Schluessel + "\":false}")!.AsObject());
+        Assert.Equal(SpielProbeTexte.Tafelzeile(s.Zeile, gelesen), aus.Tafelzeile(s));
+        Assert.Equal(SpielProbeTexte.Tafelzeile(s.Zeile, true), Pc().Tafelzeile(s));
+    }
+
+    [Theory]
+    [InlineData(1280, 180, true)]
+    [InlineData(400, 180, false)]
+    [InlineData(492, 188, true)]
+    [InlineData(491, 188, false)]
+    public void Hinweis_DanebenAbGleicherBreiteWieDieApp(double breite, double kopf, bool daneben)
+    {
+        // App: Platz = Breite - Kopf - 8 - (40 + 8) - 8 >= 240
+        Assert.Equal(daneben, SpielHud.HinweisDaneben(breite, kopf));
+        Assert.Equal(breite - kopf - 8 - 48 - 8 >= SpielHud.ObenDanebenAb, daneben);
+    }
+
+    [Fact]
+    public void Handlung_PcAnzeige_NachTastenbelegung()
+    {
+        var s = AmAusgang();
+        Assert.Equal(StadtSpiel.HandlungZurStadt, SpielHud.Haupt(s)?.Aktion);
+        Assert.Equal("F: " + SpielProbeTexte.ZurStadt, Pc().FAnzeige(s));
+        Assert.Equal(string.Format(CultureInfo.InvariantCulture, SpielProbeTexte.HandlungTaste, "G", SpielProbeTexte.ZurStadt),
+            Pc("{\"tasten\":{\"handeln\":\"G\"}}").FAnzeige(s));
+        // Handy: keine Anzeige, runder Knopf mit Symbol Tuer
+        Assert.Null(Handy().FAnzeige(s));
+        Assert.Equal("tuer", SpielHud.Symbol(SpielHud.Haupt(s)!.Value));
+        Assert.True(Pc().IstHandeln("F"));
+        Assert.True(Pc().IstHinweis("H"));
+        Assert.False(Pc().IstHandeln("H"));
+        Assert.False(Pc().IstHandeln(null));
+    }
+
+    [Fact]
+    public void Handlung_Kurz_FuehrtHaupthandlungDesKernsAus()
+    {
+        var s = AmAusgang();
+        var hud = Pc();
+        hud.Druecken(TimeSpan.Zero);
+        // die Wiederholung der Taste zaehlt nicht (Zeit bleibt die erste)
+        hud.Druecken(TimeSpan.FromSeconds(0.2));
+        Assert.False(hud.HaltenTakt(s, TimeSpan.FromSeconds(0.3)));
+        Assert.Equal(SpielHud.Schritt.Haupthandlung, hud.Loslassen());
+        Assert.True(hud.HaupthandlungAusfuehren(s));
+        Assert.False(s.ImInnenraum);
+        // draussen vor der Wohnung: „Hineingehen“
+        Assert.Equal(StadtSpiel.HandlungBetreten, SpielHud.Haupt(s)?.Aktion);
+        Assert.True(hud.HaupthandlungAusfuehren(s));
+        Assert.True(s.ImInnenraum);
+        // Loslassen ohne Druecken tut nichts
+        Assert.Equal(SpielHud.Schritt.Nichts, hud.Loslassen());
+    }
+
+    [Fact]
+    public void Handlung_Lang_ZeigtAuswahlAllerHandlungen_InReihenfolgeDesKerns()
+    {
+        var s = AmAusgang();
+        var hud = Handy();
+        hud.Druecken(TimeSpan.FromSeconds(10));
+        Assert.False(hud.HaltenTakt(s, TimeSpan.FromSeconds(10 + HandlungKnopf.LangAb - 0.01)));
+        Assert.True(hud.HaltenTakt(s, TimeSpan.FromSeconds(10 + HandlungKnopf.LangAb)));
+        Assert.True(hud.AuswahlOffen);
+        // nur einmal je Druck
+        Assert.False(hud.HaltenTakt(s, TimeSpan.FromSeconds(20)));
+        Assert.Equal(SpielHud.Schritt.Nichts, hud.Loslassen());
+        Assert.True(hud.AuswahlOffen);
+        Assert.Equal(s.Handlungen.Select(h => (h.Aktion, h.Name)).ToList(), SpielHud.AuswahlListe(s));
+        Assert.Equal(SpielProbeTexte.HandlungAuswahl, SpielHud.AuswahlTitel);
+        Assert.Equal(SpielProbeTexte.HandlungAuswahlSchliessen, SpielHud.AuswahlSchliessen);
+        // kurz gedrueckt bei offener Auswahl: schliesst sie, fuehrt nichts aus
+        hud.Druecken(TimeSpan.FromSeconds(30));
+        Assert.Equal(SpielHud.Schritt.AuswahlZu, hud.Loslassen());
+        Assert.False(hud.AuswahlOffen);
+        Assert.True(s.ImInnenraum);
+        // eine Handlung der Auswahl ausfuehren schliesst sie und geht ueber den Kern
+        Assert.True(hud.AuswahlZeigen(s));
+        Assert.True(hud.Ausfuehren(s, StadtSpiel.HandlungZurStadt));
+        Assert.False(hud.AuswahlOffen);
+        Assert.False(s.ImInnenraum);
+        // eine Handlung, die gerade nicht in der Liste steht, fuehrt der Kern nicht aus
+        Assert.False(hud.Ausfuehren(s, StadtSpiel.HandlungZurStadt));
+    }
+
+    [Fact]
+    public void Handlung_BeimEinrichten_KeineHandlungUndKeineAuswahl()
+    {
+        var s = AmAusgang();
+        Assert.True(s.Handeln(StadtSpiel.HandlungEinrichten));
+        var hud = Pc();
+        Assert.Null(SpielHud.Haupt(s));
+        Assert.Null(hud.FAnzeige(s));
+        Assert.False(hud.AuswahlZeigen(s));
+        Assert.False(hud.HaupthandlungAusfuehren(s));
+    }
+
+    [Fact]
+    public void Handy_ZahlDesKerns_NichtJeBildNeuGerechnet_ReiterWieDieApp()
+    {
+        var s = AmAusgang();
+        var hud = Handy();
+        var zahl = hud.OffenZahl(s);
+        Assert.Equal(Questlog.ZahlOffen(s), zahl);
+        for (var i = 0; i < 50; i++)
+        {
+            Assert.Equal(zahl, hud.OffenZahl(s));
+        }
+        Assert.Equal(1, hud.OffenGerechnet);
+        Assert.Equal(SpielHud.HandyZahlText(zahl), zahl > 0 ? zahl.ToString(CultureInfo.InvariantCulture) : "");
+        Assert.Equal("", SpielHud.HandyZahlText(0));
+        Assert.Equal("Handy, Aufträge, 3 offen", SpielHud.HandyName(3));
+        var reiter = SpielHud.Reiterliste(s, uebersichtMoeglich: true);
+        Assert.Equal(
+            [
+                (SpielHud.Reiter.Offen, string.Format(CultureInfo.InvariantCulture, QuestlogTexte.Offen, Questlog.Offen(s).Count)),
+                (SpielHud.Reiter.Erledigt, string.Format(CultureInfo.InvariantCulture, QuestlogTexte.Erledigt, Questlog.ZahlErledigte(s))),
+                (SpielHud.Reiter.Karte, KarteTexte.Karte),
+                (SpielHud.Reiter.Uebersicht, StadtTexte.Uebersicht),
+            ], reiter);
+        Assert.DoesNotContain(SpielHud.Reiterliste(s, uebersichtMoeglich: false), r => r.Reiter == SpielHud.Reiter.Uebersicht);
+        Assert.Equal(SpielHud.Reiter.Offen, SpielHud.Start(SpielHud.Reiter.Uebersicht, false));
+        Assert.Equal(SpielHud.Reiter.Uebersicht, SpielHud.Start(SpielHud.Reiter.Uebersicht, true));
+        Assert.Equal("Handy", SpielHud.HandyTitel);
+        Assert.Equal(StadtTexte.Verlassen, SpielHud.XName);
+    }
+
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(844, 390)]
+    [InlineData(800, 1280)]
+    [InlineData(1280, 800)]
+    public void Lage_Handy_WieDieApp_NieAufDerKopfzeile(double breite, double hoehe)
+    {
+        const double oben = 60;
+        var lage = Handy().Lage(breite, hoehe, oben, (110, 26));
+        var bereich = new Sticks.Bereich(breite, hoehe, oben, 0);
+        var standard = HandlungKnopf.Lage(bereich)!.Value;
+        var (g, k) = HandlungKnopf.Groesse(breite, hoehe);
+        Assert.Equal(new SpielHud.Rund(standard.Handlung.X, standard.Handlung.Y, g), lage.Handlung);
+        Assert.Equal(new SpielHud.Rund(standard.Ich.X, standard.Ich.Y, k), lage.Ich);
+        var t = HandlungKnopf.Telefon(bereich)!.Value;
+        Assert.Equal(new SpielHud.Rund(t.X, t.Y, k), lage.Telefon);
+        Assert.Equal(HandlungKnopf.Name(bereich, 110, 26)?.Ecke, lage.Name);
+        foreach (var r in new[] { lage.Handlung!.Value, lage.Ich!.Value, lage.Telefon!.Value })
+        {
+            Assert.True(r.Y - (r.D / 2) >= oben, $"{r} ragt in die Kopfzeile");
+            Assert.True(r.X - (r.D / 2) >= 0 && r.X + (r.D / 2) <= breite / 2, $"{r} nicht in der linken Haelfte");
+        }
+        // Auswahl links ueber den Knoepfen, ganz im Bild
+        var (x, y) = Handy().AuswahlEcke(breite, hoehe, (200, 150), lage, 0);
+        Assert.Equal(8, x);
+        Assert.InRange(y, 8, hoehe - 150 - 8);
+    }
+
+    [Fact]
+    public void Lage_Pc_IchUntenLinks_HandyDaneben_KeinHandlungsknopf()
+    {
+        var lage = Pc().Lage(1280, 720, 60, (110, 26));
+        var (_, k) = HandlungKnopf.Groesse(1280, 720);
+        Assert.Null(lage.Handlung);
+        Assert.Null(lage.Name);
+        Assert.Equal(new SpielHud.Rund(16 + (k / 2), 720 - 16 - (k / 2), k), lage.Ich);
+        Assert.Equal(new SpielHud.Rund(16 + (k / 2) + k + 8, 720 - 16 - (k / 2), k), lage.Telefon);
+        // Auswahl mittig ueber der Anzeige „F: …“
+        var (x, y) = Pc().AuswahlEcke(1280, 720, (200, 150), lage, 650);
+        Assert.Equal(540, x);
+        Assert.Equal(650 - 8 - 150, y);
+    }
+
+    [Fact]
+    public void X_SymbolfarbeWieDieApp()
+    {
+        Assert.Equal(Core.Design.Symbolfarbe.Auf("#22D3EE"), SpielHud.XSymbolFarbe("#22D3EE"));
+        Assert.Equal(Core.Design.Symbolfarbe.Auf("#1E1B4B"), SpielHud.XSymbolFarbe("#1E1B4B"));
+    }
+}
