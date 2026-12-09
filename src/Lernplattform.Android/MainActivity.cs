@@ -44,6 +44,17 @@ public class MainActivity : AvaloniaMainActivity
         KonfigProbe.OnCreate(this, Intent);
 #endif
         SystemmessungEinrichten();
+        // Weisung L-46 Frage 2a: kein Vorbauen von Seiten, wenn Android knappen Speicher meldet
+        global::Lernplattform.Programm.Vorbauen.AndroidSpeicherKnapp = () =>
+        {
+            if (GetSystemService(ActivityService) is not ActivityManager verwalter)
+            {
+                return false;
+            }
+            using var info = new ActivityManager.MemoryInfo();
+            verwalter.GetMemoryInfo(info);
+            return info.LowMemory;
+        };
         // Phase 1 (GP-31 B): Godot-Teil verfuegbar, wenn die APK die Activity "Spiel" enthaelt
         GodotSpielStart.Einrichten(this);
         GodotSpielStart.Probe(this);

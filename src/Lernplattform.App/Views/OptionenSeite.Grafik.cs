@@ -217,12 +217,12 @@ public sealed partial class OptionenSeite
 
         // die Belastung aendert sich nur, waehrend das Spiel laeuft; solange die Karte zu sehen ist, jede Sekunde neu lesen
         var takt = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => BelastungNeu());
-        panel.AttachedToVisualTree += (_, _) =>
+        // Sammelliste 543: auch beim Zeigen/Verstecken der Seite (der Takt laeuft nur bei sichtbarer Seite)
+        SeitenSicht.Beobachten(panel, () =>
         {
             GrafikNeu();
             takt.Start();
-        };
-        panel.DetachedFromVisualTree += (_, _) => takt.Stop();
+        }, takt.Stop);
         GrafikNeu();
         return panel;
     }

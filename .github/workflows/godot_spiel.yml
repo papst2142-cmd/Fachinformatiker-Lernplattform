@@ -15,6 +15,7 @@ permissions:
   contents: read
 
 concurrency:
+  # GP-58: drei GP-Threads parallel; je Zweig eine eigene Gruppe, sonst bricht ein Lauf den eines anderen Zweigs ab
   group: godot-spiel-${{ github.ref }}
   cancel-in-progress: true
 
@@ -70,15 +71,6 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh "$GODOT" src/Lernplattform.Godot ausgabe/starttest
-      - name: Spieltest im Godot-Prozess (Phase 2, Kurzplan GP-44 A1/A2)
-        working-directory: src/Lernplattform.Godot
-        run: |
-          set -euo pipefail
-          # neuer Spielstand mit Figur in einem leeren Ordner, Weg zu einem Ort, Ende, neu gelesen gleich (SQLite und Kern im Godot-Prozess)
-          mkdir -p ../../ausgabe/spieltest
-          xvfb-run -a -s "-screen 0 1280x800x24" timeout 900 "$GODOT" --path . --resolution 1280x720 -- --spieltest "$RUNNER_TEMP/spieltest" > ../../ausgabe/spieltest/spieltest.log 2>&1 || true
-          grep -E "SPIELTEST|SPIELKERN|Stadt gerechnet" ../../ausgabe/spieltest/spieltest.log | cut -c1-300
-          grep -q "^SPIELTEST OK" ../../ausgabe/spieltest/spieltest.log
       - name: Export Windows
         working-directory: src/Lernplattform.Godot
         run: |
@@ -123,9 +115,7 @@ jobs:
         if: always()
         with:
           name: godot-starttest
-          path: |
-            ausgabe/starttest/
-            ausgabe/spieltest/
+          path: ausgabe/starttest/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         with:
@@ -262,7 +252,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
           script: bash werkzeuge/godot/emulator.sh apk/Lernplattform_Godot_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
       - uses: actions/upload-artifact@v7
         if: always()

@@ -198,7 +198,7 @@ public static partial class AutoMessung
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        foreach (var c in ansicht.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible))
+        foreach (var c in ansicht.Nachfahren().OfType<Control>().Where(c => c.IsEffectivelyVisible))
         {
             var p = default(Point);
             for (Visual? v = c; v is not null && v != ansicht; v = v.GetVisualParent())

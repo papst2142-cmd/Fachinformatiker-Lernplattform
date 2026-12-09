@@ -108,6 +108,32 @@ public sealed class FortschrittSeite : UserControl, IAufklappbar
 
     private bool _nochmal;
 
+    /// <summary>
+    /// Beim erneuten Zeigen nur neu rechnen, wenn sich Lernstand, Einstellungen oder der Tag seit der letzten
+    /// Rechnung geaendert haben (Weisung L-46 Frage 3a: Seitenwechsel ohne Neuaufbau).
+    /// </summary>
+    public void Gezeigt()
+    {
+        if (Geladen.IsCompleted && !_nochmal && _stand is { } alt && Stand() == alt)
+        {
+            NeuGespart++;
+            return;
+        }
+        Neu();
+    }
+
+    /// <summary>Stand, von dem die Werte abhaengen: Lernstand-Datei, Einstellungen (werden als Ganzes ersetzt) und heutiger Tag.</summary>
+    private static (LernstandStempel, object, DateOnly) Stand() =>
+        (LernstandStempel.Lesen(Pfad), Zustand.Werte, DateOnly.FromDateTime(DateTime.Now));
+
+    private (LernstandStempel, object, DateOnly)? _stand;
+
+    /// <summary>Wie oft beim Zeigen nichts neu zu rechnen war (fuer Tests und Messung).</summary>
+    internal int NeuGespart { get; private set; }
+
+    /// <summary>Die gezeigte Auswertung (fuer die Probe im Start-Test).</summary>
+    internal Auswertung? WerteFuerProbe => _auswertung;
+
     public void AllesAufklappen() => _abdeckung.ErsteAufklappen();
 
     private static string Zahl(int wert) => wert.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -116,6 +142,7 @@ public sealed class FortschrittSeite : UserControl, IAufklappbar
 
     private async Task LadenAsync()
     {
+        _stand = Stand();   // vor dem Lesen: was danach gespeichert wird, ergibt einen neuen Stand
         Auswertung? auswertung = null;
         try
         {

@@ -129,7 +129,7 @@ public static partial class AutoMessung
                                 + ", Karten " + karten + ", soll 1 + " + soll + ")");
                         }
                         var bau = e.ProbeBaukasten;
-                        var kasten = bau?.GetVisualDescendants().OfType<Bildkasten>().FirstOrDefault();
+                        var kasten = bau?.Nachfahren().OfType<Bildkasten>().FirstOrDefault();
                         var aufgabeBreite = inhalt?.Children.OfType<Border>().FirstOrDefault()?.Bounds.Width ?? 0;
                         if (bau is null || kasten is null || aufgabeBreite < breite - 1 || kasten.Bounds.Width < breite * 0.9)
                         {
@@ -215,7 +215,7 @@ public static partial class AutoMessung
         {
             return liste;
         }
-        foreach (var c in inhalt.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible))
+        foreach (var c in inhalt.Nachfahren().OfType<Control>().Where(c => c.IsEffectivelyVisible))
         {
             var lage = c.TranslatePoint(default, inhalt) ?? default;
             var text = c switch { TextBlock t => t.Text, TextBox t => t.Text, _ => null };

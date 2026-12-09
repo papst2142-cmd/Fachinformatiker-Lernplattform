@@ -332,7 +332,7 @@ public static partial class AutoMessung
             // Welle A 0.95.0: W ist jetzt „Gehen: vorwärts“, darum die freie Taste Y
             optionen.TasteWarten(Tastenbelegung.Naeher);
             var ok = optionen.TasteNehmen("Y");
-            var knopf = optionen.TastenKnoepfe[Tastenbelegung.Naeher].GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text;
+            var knopf = optionen.TastenKnoepfe[Tastenbelegung.Naeher].Nachfahren().OfType<TextBlock>().FirstOrDefault()?.Text;
             Pruefe("Taste neu belegen", ok == Tastenbelegung.Ergebnis.Ok && Tastenbelegung.Aktuell.AufgabeFuer("Y") == Tastenbelegung.Naeher
                 && Zustand.Werte[Tastenbelegung.Schluessel]?.ToJsonString() == "{\"naeher\":\"Y\"}" && knopf == "Y",
                 $"{ok}, Knopf {knopf}, gespeichert {Zustand.Werte[Tastenbelegung.Schluessel]?.ToJsonString()}");

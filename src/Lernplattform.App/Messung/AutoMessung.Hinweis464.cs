@@ -108,7 +108,7 @@ public static partial class AutoMessung
         string Dreieck()
         {
             var symbol = Symbole.Text("arrow_drop_down");
-            var treffer = seite.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible
+            var treffer = seite.Nachfahren().OfType<Control>().Where(c => c.IsEffectivelyVisible
                 && ((c is TextBlock t && t.Text == symbol)
                     || Avalonia.Automation.AutomationProperties.GetName(c) is SpielProbeTexte.HinweisEinklappen or SpielProbeTexte.HinweisAusklappen)).ToList();
             return string.Join(", ", treffer.Select(c => c.GetType().Name));

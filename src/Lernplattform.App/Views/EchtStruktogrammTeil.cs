@@ -113,7 +113,7 @@ public sealed class EchtStruktogrammTeil : StackPanel
     }
 
     private void TextFokus() =>
-        Dispatcher.UIThread.Post(() => _karte.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault()?.Focus(), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => _karte.LogischeNachfahren().OfType<TextBox>().FirstOrDefault()?.Focus(), DispatcherPriority.Background);
 
     private void Tippen(Point punkt)
     {
@@ -289,7 +289,7 @@ public sealed class EchtStruktogrammTeil : StackPanel
         _gewaehltGeaendert?.Invoke(neu);
         Neu(sofort: true);
         // Fokus bleibt auf dem gleichen Knopf (Tastatur: mehrmals drücken)
-        Dispatcher.UIThread.Post(() => _karte.GetLogicalDescendants().OfType<Button>()
+        Dispatcher.UIThread.Post(() => _karte.LogischeNachfahren().OfType<Button>()
             .FirstOrDefault(b => Avalonia.Automation.AutomationProperties.GetName(b) == name && b.IsEnabled)?.Focus(), DispatcherPriority.Background);
     }
 

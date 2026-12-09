@@ -109,5 +109,5 @@ public static partial class AutoMessung
     }
 
     private static List<string> GetVisualDescendantsTexte(this Control wurzel) =>
-        [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(wurzel).OfType<TextBlock>().Select(t => t.Text ?? "")];
+        [.. Lernplattform.Views.SichtbarerBaum.Nachfahren(wurzel).OfType<TextBlock>().Select(t => t.Text ?? "")];
 }

@@ -28,7 +28,7 @@ public static partial class AutoMessung
 
     /// <summary>Sichtbarer Knopf unten mit dieser Beschriftung (oder null).</summary>
     private static Button? KnopfMit(SpielSeite seite, string text) =>
-        seite.Ebene.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible
+        seite.Ebene.Nachfahren().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible
             && ((b.Content as TextBlock)?.Text ?? b.Content?.ToString()) == text);
 
     private static async Task<int> MitfahrtAsync(MainView ansicht)

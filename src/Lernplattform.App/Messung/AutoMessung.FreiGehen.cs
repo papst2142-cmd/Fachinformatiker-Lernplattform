@@ -373,7 +373,7 @@ public static partial class AutoMessung
         {
             spielKlappe.IsExpanded = true;
             await ansicht.BildFertigAsync();
-            var inSpiel = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(spielKlappe).OfType<Avalonia.Controls.ToggleSwitch>()
+            var inSpiel = Lernplattform.Views.SichtbarerBaum.LogischeNachfahren(spielKlappe).OfType<Avalonia.Controls.ToggleSwitch>()
                 .Count(t => Avalonia.Automation.AutomationProperties.GetName(t) == SpielProbeTexte.AntippenGehen);
             pruefe("Schalter nicht mehr in der Karte Spiel", inSpiel == 0, inSpiel + " Schalter dort");
             spielKlappe.IsExpanded = false;

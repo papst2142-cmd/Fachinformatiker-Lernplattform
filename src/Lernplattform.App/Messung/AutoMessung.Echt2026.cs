@@ -47,15 +47,15 @@ public static partial class AutoMessung
             // (Fund Lauf 1482 Intel-Mac: Ergebnistabelle ohne Namen, unter Linux war das Ergebnis nie zu sehen)
             if (art == ab + 4)
             {
-                var sql = e.ProbeInhalt?.GetVisualDescendants().OfType<EchtSqlTeil>().FirstOrDefault();
+                var sql = e.ProbeInhalt?.Nachfahren().OfType<EchtSqlTeil>().FirstOrDefault();
                 sql?.ProbeAusfuehren();
                 await ansicht.BildFertigAsync();
-                if (sql is null || !sql.GetVisualDescendants().OfType<Bildkasten>().Any(x => x.Bild is TabelleBild && x.IsEffectivelyVisible))
+                if (sql is null || !sql.Nachfahren().OfType<Bildkasten>().Any(x => x.Bild is TabelleBild && x.IsEffectivelyVisible))
                 {
                     Fund(KlausurTeil.ProbeNamen[art] + ": nach \"Abfrage ausführen\" (SELECT * auf die erste Tabelle) keine Ergebnistabelle");
                 }
             }
-            var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
+            var kaesten = e.ProbeInhalt?.Nachfahren().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
             // Tabellen-Formular und SQL haben kein gezeichnetes Bild (Formular, Textfeld; das SQL-Ergebnis erst nach "Ausführen")
             if (kaesten.Count == 0 && art != ab + 2 && art != ab + 4)
             {
@@ -64,7 +64,7 @@ public static partial class AutoMessung
             // Nico L-24 Frage 4 b: alle acht Sinnbilder der eEPK untereinander, jedes gezeichnet und mit Namen
             if (art == ab + 3)
             {
-                var sinnbilder = e.ProbeInhalt?.GetVisualDescendants().OfType<DiagrammBild>()
+                var sinnbilder = e.ProbeInhalt?.Nachfahren().OfType<DiagrammBild>()
                     .Where(d => (Avalonia.Automation.AutomationProperties.GetName(d) ?? "").StartsWith("Sinnbild ", StringComparison.Ordinal)).ToList() ?? [];
                 if (sinnbilder.Count != 8 || sinnbilder.Any(d => BildPixel(d).Item1 == 0))
                 {
@@ -75,7 +75,7 @@ public static partial class AutoMessung
                     Fund(KlausurTeil.ProbeNamen[art] + ": Sinnbilder nicht untereinander");
                 }
                 // die Liste ist so hoch wie ihr Inhalt (sonst liegt der Text darunter ueber dem letzten Sinnbild)
-                foreach (var liste in e.ProbeInhalt?.GetVisualDescendants().OfType<SinnbildListe>() ?? [])
+                foreach (var liste in e.ProbeInhalt?.Nachfahren().OfType<SinnbildListe>() ?? [])
                 {
                     var unten = liste.Children.Select(c => c.Bounds.Bottom).DefaultIfEmpty(0).Max();
                     if (unten > liste.Bounds.Height + 0.5)
@@ -140,7 +140,7 @@ public static partial class AutoMessung
         k.Probe(KlausurTeil.EchtAb + 1 + EchtFormatTeil.Welle2Ab + 1);
         await ansicht.BildFertigAsync();
         var funde = 0;
-        foreach (var kasten in e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible && x.Bild is NetzplanBild) ?? [])
+        foreach (var kasten in e.ProbeInhalt?.Nachfahren().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible && x.Bild is NetzplanBild) ?? [])
         {
             var bild = kasten.Bild;
             var platz = kasten.Rollen.Viewport.Width;
@@ -175,7 +175,7 @@ public static partial class AutoMessung
         var bild = netz.Bild;
         // Vorgang antippen = gewaehlt, Karte mit seinen Feldern
         await Ziehen2026Async(ansicht, bild, bild.Mitte("C"), bild.Mitte("C"), art);
-        if (bild.Gewaehlt != "C" || !netz.GetVisualDescendants().OfType<TextBox>().Any(t => Avalonia.Automation.AutomationProperties.GetName(t) == "C FAZ"))
+        if (bild.Gewaehlt != "C" || !netz.Nachfahren().OfType<TextBox>().Any(t => Avalonia.Automation.AutomationProperties.GetName(t) == "C FAZ"))
         {
             fund("Antippen von C waehlt ihn nicht (gewaehlt " + (bild.Gewaehlt ?? "nichts") + ")");
         }
@@ -283,7 +283,7 @@ public static partial class AutoMessung
         }
         var vorher = rel.Tabellen.Count;
         await TippenAsync(ansicht, rel, "Tabelle anfügen", art);
-        var felder = rel.GetVisualDescendants().OfType<TextBox>().ToList();
+        var felder = rel.Nachfahren().OfType<TextBox>().ToList();
         TextBox? Feld(string n) => felder.FirstOrDefault(f => Avalonia.Automation.AutomationProperties.GetName(f) == n);
         var nr = (vorher + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (Feld("Tabelle " + nr + " Name") is not { } tabelle)
@@ -307,7 +307,7 @@ public static partial class AutoMessung
         var wo = Avalonia.Automation.AutomationProperties.GetName(attribut)!;
         await TippenAsync(ansicht, rel, wo + " Fremdschlüssel", art);
         await ansicht.BildFertigAsync();
-        var ziel = rel.GetVisualDescendants().OfType<ComboBox>().FirstOrDefault(c => Avalonia.Automation.AutomationProperties.GetName(c) == wo + " zeigt auf Tabelle");
+        var ziel = rel.Nachfahren().OfType<ComboBox>().FirstOrDefault(c => Avalonia.Automation.AutomationProperties.GetName(c) == wo + " zeigt auf Tabelle");
         if (ziel is not { IsEffectivelyVisible: true })
         {
             fund("FK angekreuzt, aber keine Auswahl der Zieltabelle");

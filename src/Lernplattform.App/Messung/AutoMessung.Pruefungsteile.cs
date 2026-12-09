@@ -21,7 +21,7 @@ namespace Lernplattform.Messung;
 public static partial class AutoMessung
 {
     private static Button? KnopfNamens(Control wurzel, string name) =>
-        wurzel.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => AutomationProperties.GetName(b) == name && b.IsEffectivelyVisible);
+        wurzel.Nachfahren().OfType<Button>().FirstOrDefault(b => AutomationProperties.GetName(b) == name && b.IsEffectivelyVisible);
 
     /// <summary>
     /// Klickweg je bisheriger Seite: Eintrag der Leiste, dann Knoepfe der gezeigten Seiten (nach Namen). A 1.17.0 (Weisung
@@ -103,7 +103,7 @@ public static partial class AutoMessung
         {
             return seite.Segment is { IsEffectivelyVisible: true } && seite.ReiterPillen is { IsEffectivelyVisible: true } ? "" : ist + " ohne Leiste AP1 | AP2";
         }
-        if (ansicht.RahmenKopf is not { IsEffectivelyVisible: true } || ansicht.RahmenKopf.GetVisualDescendants().OfType<SegmentLeiste>().FirstOrDefault() is null)
+        if (ansicht.RahmenKopf is not { IsEffectivelyVisible: true } || ansicht.RahmenKopf.Nachfahren().OfType<SegmentLeiste>().FirstOrDefault() is null)
         {
             return ist + " ohne Rahmen mit Leiste AP1 | AP2 (alte Seite)";
         }
