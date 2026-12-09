@@ -1,0 +1,193 @@
+using Godot;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// Phase 2, Teil P2-B1 (Weisung GP-59, Kurzplan GP-44 B1): Kamera wie im bisherigen Spiel. Sobald der Spielkern spielt, fuehrt
+/// <see cref="KameraFuehrung"/> (Regeln der Engine und des Kerns, ohne Godot) die Kamera; diese Datei gibt nur die Godot-Eingaben
+/// in Punkten weiter und setzt die Godot-Kamera genau auf die Lage der Engine (Auge, Achsen, Sichtfeld, naechste Ebene, Versatz).
+/// Maus: rechte Taste drehen/neigen, Rad zoomen, Klick = Antippen (genauer Bodenpunkt bzw. Haus wie die App). Tasten nach der
+/// Tastenbelegung der Optionen (Q/E drehen, R/G neigen, +/- zoomen, I Ich-Sicht, Enter hinein). Handy: Sticks (links gehen, rechts
+/// umsehen), zwei Finger zoomen/drehen/neigen, Tipp = Antippen. Ohne Spielkern (nur ansehen, Messlauf) bleibt die Kamera der Probe.
+/// </summary>
+public partial class Haupt
+{
+    private KameraFuehrung? _kameraFuehrung;
+    private float _punktFaktor = 1f;
+
+    /// <summary>
+    /// Ursprung des Innenraums in der Godot-Welt (Teil P2-D legt den Raum dorthin; die Kamera rechnet drinnen in Raum-Koordinaten
+    /// wie die Engine und verschiebt nur um diesen Punkt). Ohne Angabe liegt der Raum im Ursprung.
+    /// </summary>
+    private Vector3 KameraInnenUrsprung { get; set; }
+
+    /// <summary>Verdeckte Hoehe oben (Kopfzeile) und unten (Tafel) in Bildpunkten; setzt die Tafel (Teil P2-C).</summary>
+    private (float Oben, float Unten) KameraFreiBildpunkte { get; set; }
+
+    /// <summary>Die Kameraregeln des Spiels (null ohne spielenden Kern).</summary>
+    private KameraFuehrung? KameraJetzt()
+    {
+        if (_kameraFuehrung is null && _kern?.Spiel is { } spiel)
+        {
+            EinstellungenDerKameraLesen(_kern);
+            _kameraFuehrung = new KameraFuehrung(spiel);
+            _punktFaktor = PunktFaktor();
+            GD.Print($"KAMERA wie im Spiel, Punktfaktor {_punktFaktor:0.00}");
+        }
+        return _kameraFuehrung;
+    }
+
+    /// <summary>Wie die App beim Start: Tastenbelegung, Antippen, Umsehen umkehren, Blickfeld, Empfindlichkeiten aus den Optionen.</summary>
+    private static void EinstellungenDerKameraLesen(SpielAnbindung kern)
+    {
+        try
+        {
+            var ordner = Path.GetDirectoryName(kern.Schreiber.Lernstand.Pfad)!;
+            var werte = new Einstellungen(ordner).Laden();
+            Tastenbelegung.Aktuell = Tastenbelegung.Lesen(werte);
+            Gehbedienung.AntippenAn = Gehbedienung.Lesen(werte);
+            Umsehbedienung.Uebernehmen(werte);
+            Blickfeldbedienung.Uebernehmen(werte);
+            Empfindlichkeit.AlleUebernehmen(werte);
+        }
+        catch (Exception f) when (f is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            GD.PrintErr("KAMERA_OPTIONEN_FEHLER " + f.Message);
+        }
+    }
+
+    /// <summary>Bildpunkte je Punkt wie die App (Android: dpi/160, Windows: dpi/96, sonst die Skalierung des Bildschirms).</summary>
+    private static float PunktFaktor()
+    {
+        var s = DisplayServer.WindowGetCurrentScreen();
+        var f = OS.GetName() switch
+        {
+            "Android" => DisplayServer.ScreenGetDpi(s) / 160f,
+            "Windows" => DisplayServer.ScreenGetDpi(s) / 96f,
+            _ => DisplayServer.ScreenGetScale(s),
+        };
+        return f is > 0.5f and < 8f ? f : 1f;
+    }
+
+    partial void KameraFuehren(float dt, ref bool erledigt)
+    {
+        if (_messlauf || KameraJetzt() is not { } f)
+        {
+            return;
+        }
+        var groesse = GetViewport().GetVisibleRect().Size;
+        f.Breite = groesse.X / _punktFaktor;
+        f.Hoehe = groesse.Y / _punktFaktor;
+        f.Frei = (KameraFreiBildpunkte.Oben / _punktFaktor, KameraFreiBildpunkte.Unten / _punktFaktor);
+        f.Takt(dt);
+        // linker Stick fuer das Gehen des naechsten Bilds (Haupt.Bewegen: vor = -Y), Drehung fuer die Gehrichtung
+        var (vor, seit) = f.StickGehen(dt);
+        _stick = new Vector2((float)seit, (float)-vor);
+        _drehung = f.Aktuell.Drehung;
+        KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
+        DurchsichtNachKamera(f);
+        erledigt = true;
+    }
+
+    /// <summary>Teil P2-B2: nach der Kamera die durchsichtigen Haeuser setzen (Haupt.Durchsicht.cs, Entwurf bis zum Bild-OK).</summary>
+    partial void DurchsichtNachKamera(KameraFuehrung f);
+
+    /// <summary>Godot-Kamera genau auf die Lage der Engine setzen.</summary>
+    private void KameraAnwenden(KameraFuehrung.Lage l, Vector3 ursprung)
+    {
+        var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));
+        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge) + ursprung);
+        if (l.Versatz == 0f)
+        {
+            _kamera.Projection = Camera3D.ProjectionType.Perspective;
+            _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;
+            _kamera.Fov = l.Sichtfeld;
+            _kamera.Near = l.Nah;
+        }
+        else
+        {
+            var (groesse, versatzY) = KameraFuehrung.Frustum(l);
+            _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;
+            _kamera.SetFrustum(groesse, new Vector2(0, versatzY), l.Nah, _kamera.Far);
+        }
+    }
+
+    private static Vector3 Gd3(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
+
+    partial void KameraSzeneGewechselt(bool drinnen)
+    {
+        // neue Flaeche: Finger und Sticks los (wie die App beim Wechsel des Spiels); die Innenkamera legt die Fuehrung selbst an
+        _kameraFuehrung?.FingerAlleLos();
+        _stick = Vector2.Zero;
+    }
+
+    partial void EingabeVorherKarte(InputEvent e, ref bool verbraucht)
+    {
+        if (_messlauf || KameraJetzt() is not { } f)
+        {
+            return;
+        }
+        var handy = OS.GetName() == "Android";
+        var p = _punktFaktor;
+        switch (e)
+        {
+            // Android meldet einen Finger zusaetzlich als Maus: dort nur die Finger, die Maus-Abbilder werden geschluckt
+            case InputEventMouse when handy:
+                verbraucht = true;
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } rad:
+                if (rad.Pressed)
+                {
+                    // eine Raste wie die App (Delta 1 je Raste); Godot meldet bei feinen Raedern den Anteil in Factor
+                    var anteil = rad.Factor > 0 ? rad.Factor : 1f;
+                    f.Mausrad((rad.ButtonIndex == MouseButton.WheelUp ? 1 : -1) * anteil);
+                }
+                verbraucht = true;
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } m:
+                if (m.Pressed)
+                {
+                    f.MausDruecken(m.ButtonIndex == MouseButton.Right, m.Position.X / p, m.Position.Y / p);
+                }
+                else
+                {
+                    f.MausLos(m.ButtonIndex == MouseButton.Right, m.Position.X / p, m.Position.Y / p);
+                }
+                verbraucht = true;
+                break;
+            case InputEventMouseMotion mm:
+                f.MausBewegen(mm.Position.X / p, mm.Position.Y / p);
+                verbraucht = true;
+                break;
+            case InputEventScreenTouch t:
+                if (t.Pressed)
+                {
+                    f.FingerAuf(t.Index, t.Position.X / p, t.Position.Y / p);
+                }
+                else if (t.Canceled)
+                {
+                    f.FingerAlleLos();
+                }
+                else
+                {
+                    f.FingerAb(t.Index, t.Position.X / p, t.Position.Y / p);
+                }
+                verbraucht = true;
+                break;
+            case InputEventScreenDrag d:
+                f.FingerBewegt(d.Index, d.Position.X / p, d.Position.Y / p);
+                verbraucht = true;
+                break;
+            case InputEventKey { Pressed: true } k when TastenName(k) is { } name:
+                verbraucht = f.Taste(name);
+                break;
+        }
+    }
+
+    /// <summary>Godot-Taste als Name der Avalonia-Taste (so heissen die Tasten in der Tastenbelegung der Optionen).</summary>
+    private static string? TastenName(InputEventKey k) => KameraTasten.Name(OS.GetKeycodeString(k.Keycode));
+}
