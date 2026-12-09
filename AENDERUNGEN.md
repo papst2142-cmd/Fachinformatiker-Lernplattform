@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.55.1
+Gleiche Bedienung wie A 1.55.0; die Selbstprüfung beim Start misst jetzt genauer, was das erste Öffnen der Karteikarten bremst.
+
+- Die eingebaute Selbstprüfung notiert beim ersten Öffnen der Karteikarten, wie lange das Wechseln der Seite und das Zeichnen der ersten Bilder dauert. Im Programm ändert sich dadurch nichts.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.0
 Unter Windows und Android lässt sich die Stadt jetzt zum Ausprobieren in einer neuen Darstellung ansehen.
 

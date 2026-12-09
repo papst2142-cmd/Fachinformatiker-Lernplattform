@@ -270,7 +270,7 @@ public sealed partial class Hauptansicht
             var t = new TextBlock
             {
                 Text = (i + 1).ToString(CultureInfo.InvariantCulture).PadLeft(2) + "  " + Aufgabenformen.Anzeige(code[i]),
-                FontFamily = new FontFamily("monospace"),
+                FontFamily = Lernplattform.Views.Festbreite.Schrift,   // Sammelliste 535: mitgelieferte Schrift statt Systemname (Mac-Absturz wie 521)
                 TextWrapping = TextWrapping.Wrap,
             };
             t.Farbe(TextBlock.ForegroundProperty, "Pinsel.text");

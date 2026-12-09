@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Platform.Storage;
 using Lernplattform.Core.Daten;
 using Lernplattform.Design;
@@ -797,8 +798,19 @@ public partial class MainView : UserControl
         return seite;
     }
 
+    /// <summary>
+    /// Sammelliste 534: Zeitpunkte der Schritte im letzten <see cref="Zeige"/> ab seinem Beginn (nur fuer die Teilschritte
+    /// im Start-Test; aendert nichts am Ablauf).
+    /// </summary>
+    internal List<(string Name, double Ms)> ZeigeSchritte { get; } = [];
+
+    /// <summary>Sammelliste 534: im naechsten <see cref="Zeige"/> auch die Baum-Ereignisse notieren (nur Start-Test).</summary>
+    internal bool ZeigeGenau { get; set; }
+
     private void Zeige(string id)
     {
+        ZeigeSchritte.Clear();
+        var zeigeUhr = Stopwatch.StartNew();
         // W3: beim Verlassen der Seite "Abschlussprojekt" offene Eingaben speichern
         if (AktuelleSeite != id && _seiten.TryGetValue(AktuelleSeite, out var vorher) && vorher is AbschlussprojektSeite verlassen)
         {
@@ -821,7 +833,39 @@ public partial class MainView : UserControl
         {
             _rahmen = null;
         }
-        _inhalt.Content = Seite(id);
+        ZeigeSchritte.Add(("Vollbild und Rahmen", zeigeUhr.Elapsed.TotalMilliseconds));
+        var neueSeite = Seite(id);
+        ZeigeSchritte.Add(("Seite gebaut", zeigeUhr.Elapsed.TotalMilliseconds));
+        // Sammelliste 534: nur im Start-Test die Baum-Ereignisse der alten und neuen Seite mit Zeit notieren (nur Bericht)
+        var alteSeite = ZeigeGenau ? _inhalt.Content as Control : null;
+        void Notiz(string name) => ZeigeSchritte.Add((name, zeigeUhr.Elapsed.TotalMilliseconds));
+        EventHandler<LogicalTreeAttachmentEventArgs> alteLogik = (_, _) => Notiz("alte Seite aus dem Logikbaum");
+        EventHandler<VisualTreeAttachmentEventArgs> alteSicht = (_, _) => Notiz("alte Seite aus dem Bildbaum");
+        EventHandler<LogicalTreeAttachmentEventArgs> neueLogik = (_, _) => Notiz("neue Seite im Logikbaum");
+        EventHandler<VisualTreeAttachmentEventArgs> neueSicht = (_, _) => Notiz("neue Seite im Bildbaum");
+        if (ZeigeGenau)
+        {
+            if (alteSeite is not null)
+            {
+                Notiz("alte Seite (" + alteSeite.GetType().Name + ", " + alteSeite.GetVisualDescendants().Count() + " Elemente) wird ersetzt");
+                alteSeite.DetachedFromLogicalTree += alteLogik;
+                alteSeite.DetachedFromVisualTree += alteSicht;
+            }
+            neueSeite.AttachedToLogicalTree += neueLogik;
+            neueSeite.AttachedToVisualTree += neueSicht;
+        }
+        _inhalt.Content = neueSeite;
+        if (ZeigeGenau)
+        {
+            if (alteSeite is not null)
+            {
+                alteSeite.DetachedFromLogicalTree -= alteLogik;
+                alteSeite.DetachedFromVisualTree -= alteSicht;
+            }
+            neueSeite.AttachedToLogicalTree -= neueLogik;
+            neueSeite.AttachedToVisualTree -= neueSicht;
+        }
+        ZeigeSchritte.Add(("Seite eingesetzt", zeigeUhr.Elapsed.TotalMilliseconds));
         if (_rahmen is { } r)
         {
             // A 1.19.0 (Nico 1): die alte Seite erscheint in AP1 bzw. AP2 unter AP1 | AP2, Üben | Prüfen und der Zurück-Zeile
@@ -903,8 +947,10 @@ public partial class MainView : UserControl
         {
             suche.Fokus();
         }
+        ZeigeSchritte.Add(("Seitenaufrufe fertig", zeigeUhr.Elapsed.TotalMilliseconds));
         // eingebettet: Kopfzeile der Haelfte („PRÜFUNG / AP1“) statt „LERNEN / PRÜFUNGSTRAINER“
         Brotkrumen(_rahmen?.Haelfte ?? id);
+        ZeigeSchritte.Add(("Brotkrumen gesetzt", zeigeUhr.Elapsed.TotalMilliseconds));
         // A 1.15.0: Uebung oder Pruefung aus einem Pruefungsteil markiert diesen Teil (sonst bleibt die Herkunft stehen,
         // solange dieselbe Seite gezeigt wird)
         if (id != _herkunftSeite)
@@ -912,6 +958,7 @@ public partial class MainView : UserControl
             _herkunft = null;
         }
         _leisten.Markiere(bereichMarke ?? id, _herkunft);
+        ZeigeSchritte.Add(("Leiste markiert", zeigeUhr.Elapsed.TotalMilliseconds));
         Core.Diagnose.Haenger.Seite(id);   // Phase 5 W2: Seite fuer die Haenger-Diagnose
     }
 
