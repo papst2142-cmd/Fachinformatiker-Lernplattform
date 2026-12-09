@@ -358,7 +358,9 @@ public partial class Haupt
         _hudX.Size = new Vector2(x, x);
         // Hinweis daneben oder darunter, nur so breit wie der Text (hoechstens bis vor das X)
         var daneben = SpielHud.HinweisDaneben(breite - (2 * SpielHud.Rand), kopfBreite);
-        HudHinweisZeigen(hud.Hinweis, daneben);
+        // Weisung GP-70/GP-73: beim Einrichten kein Hinweis oben, die Zeile steht in der Tafel unten (HinweisObenAn der App)
+        var modus = SpielHud.HandlungModus(spiel);
+        HudHinweisZeigen(modus ? hud.Hinweis : hud.Hinweis with { Stufe = HinweisOben.Stufe.Aus }, daneben);
         if (_hudHinweis!.Visible)
         {
             var links = daneben ? rand + _hudKopf.Size.X + HudP(8) : rand;
@@ -381,7 +383,7 @@ public partial class Haupt
         }
         // runde Knoepfe und Name
         var haupt = SpielHud.Haupt(spiel);
-        var knoepfeAn = !HudHandyOffen;
+        var knoepfeAn = !HudHandyOffen && modus;
         var nameGroesse = (0.0, 0.0);
         if (hud.Daumen && haupt is { } h0)
         {
@@ -416,7 +418,9 @@ public partial class Haupt
             }
             HudRundLegen(_hudIch, li, m);
         }
-        HudHaltungenLegen(spiel, breite, hoehe, kopfUnten, m, knoepfeAn);
+        // untere Tafel beim Einrichten vor den Sticks legen: ihr Platz zaehlt wie Frei.Unten der App nicht zum Bereich der Sticks
+        var einrichtenOben = HudEinrichtenLegen(spiel, bild, modus);
+        HudHaltungenLegen(spiel, breite, hoehe, kopfUnten, einrichtenOben is { } eo ? (bild.Y - eo) / m : 0, m, knoepfeAn);
         var zahl = hud.OffenZahl(spiel);
         _hudHandy!.Visible = knoepfeAn && lage.Telefon is not null;
         if (_hudHandy.Visible && lage.Telefon is { } lt)
@@ -464,7 +468,8 @@ public partial class Haupt
         // freier Bereich fuer Kamera-Versatz und Ortsschilder wie SpielSeite.FreiSetzen der App (Wunsch P2-B): oben die tiefere
         // Unterkante von Kopfzeile und Hinweis, unten ab der Oberkante der unteren Leiste (Anzeige „F: …“) bis zum Rand, sonst 0
         var obenFrei = Math.Max(_hudKopf.Position.Y + _hudKopf.Size.Y, _hudHinweis.Visible ? _hudHinweis.Position.Y + _hudHinweis.Size.Y : 0);
-        KameraFreiBildpunkte = (Math.Clamp(obenFrei, 0, bild.Y), _hudF is { Visible: true } ? Math.Clamp(bild.Y - _hudF.Position.Y, 0, bild.Y) : 0);
+        var untenOben = einrichtenOben ?? (_hudF is { Visible: true } ? _hudF.Position.Y : bild.Y);
+        KameraFreiBildpunkte = (Math.Clamp(obenFrei, 0, bild.Y), Math.Clamp(bild.Y - untenOben, 0, bild.Y));
         // Auswahl
         if (hud.AuswahlOffen && (!knoepfeAn || haupt is null))
         {
@@ -664,7 +669,7 @@ public partial class Haupt
     }
 
     /// <summary>Haltungs-Knoepfe, Tastenschilder und Sticks legen (wie DaumenSetzen und SticksZeichnen der App).</summary>
-    private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, double oben, float m, bool knoepfeAn)
+    private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, double oben, double unten, float m, bool knoepfeAn)
     {
         var hud = _hud!;
         HudHaltungTakt(spiel);
@@ -700,12 +705,13 @@ public partial class Haupt
             }
         }
         // Sticks: Bereich an P2-B, feste Sticks in Ruhe oder laufende unter dem Daumen
-        var grund = new Sticks.Bereich(breite, hoehe, oben, 0);
+        var grund = new Sticks.Bereich(breite, hoehe, oben, unten);
         var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true });
         KameraStickBereichSetzen(bereich);
         Sticks.Stick? links = null, rechts = null;
         KameraSticksZustand(ref links, ref rechts);
-        var feste = hud.Daumen && knoepfeAn;
+        // wie die App (SpielSeite.Sticks FesteSticks/SticksGesperrt): die festen Sticks bleiben auch beim Einrichten, nur das offene Handy sperrt sie
+        var feste = hud.Daumen && !HudHandyOffen;
         _hudSticks!.Setzen(
             feste || links is not null ? SpielHud.Stick(links, feste ? bereich.FestLinks : null) : null,
             feste || rechts is not null ? SpielHud.Stick(rechts, feste ? bereich.FestRechts : null) : null,
