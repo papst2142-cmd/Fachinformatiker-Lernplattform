@@ -135,6 +135,21 @@ public partial class Haupt
         HudEingabe(e, ref verbraucht);
     }
 
+    /// <summary>
+    /// Zurueck-Taste des Handys (NotificationWMGoBackRequest): ist die Tafel offen, geht sie eine Seite zurueck wie Escape, und
+    /// die Taste ist verbraucht (true). Sonst false: dann gilt die Taste wie bisher (zurueck in die App). Aufruf durch GP-P2 in
+    /// Haupt.Austausch vor dem Ende (Wunsch in Meldung GP-50).
+    /// </summary>
+    internal bool TafelZurueckTaste()
+    {
+        if (!TafelOffen)
+        {
+            return false;
+        }
+        _spielTafel!.Zurueck();
+        return true;
+    }
+
     // ---------- Ebene ----------
 
     private void TafelEbeneBauen()
