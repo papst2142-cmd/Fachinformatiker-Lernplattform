@@ -154,6 +154,14 @@ public partial class Haupt : Node3D
                 {
                     GD.Print("Tuerwege: " + fertig.Tuerwege);
                 }
+                if (fertig.Tuerplatten.Length > 0)
+                {
+                    GD.Print("Tuerplatten: " + fertig.Tuerplatten);
+                }
+                if (fertig.WegeStoss.Length > 0)
+                {
+                    GD.Print("Wege-Stoss: " + fertig.WegeStoss);
+                }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
                 fertig.BauenMs = 0;
