@@ -37,10 +37,10 @@ public class TuerplatteTests(ITestOutputHelper aus)
             foreach (var t in szene.Tueren)
             {
                 var zeile = t.Platte is { } f
-                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}, Kante {f.Kante:0.000}{(f.AmObergeschoss ? " (im Obergeschoss)" : "")}, Band angeschnitten {(f.BandAngeschnitten ? "ja" : "nein")}, unter Band {(f.UnterBand ? "ja" : "nein")}")
+                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}, Kante {f.Kante:0.000}{(f.AmObergeschoss ? " (im Obergeschoss)" : "")}, Band angeschnitten {(f.BandAngeschnitten ? "ja" : "nein")}, unter Band {(f.UnterBand ? "ja" : "nein")}, Fensterrahmen {f.Rahmen}, Stufe neben Vordach {f.StufeNeben:0.00}, ueber Modell {(f.UeberModell < 1f ? f.UeberModell.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "-")}")
                     : $"{t.Ort}: Platte nein";
-                var fehlerhaft = t.Platte is { } g && (g.Fenster > 0 || g.UeberObergeschoss > 0 || g.BandAngeschnitten
-                    || (g.UnterBand && !g.AmObergeschoss && g.Kante > Tuerfeld.KanteHoechstens));
+                // GP-81: alle Fehlerarten (dazu Fensterrahmen T1b, Stufe neben dem Vordach T3, Oberkante gleich hoch wie das Modell L-c)
+                var fehlerhaft = t.Platte is { Fehlerhaft: true };
                 if (!zeilen.TryGetValue(zeile, out var eintrag))
                 {
                     zeilen[zeile] = eintrag = (fehlerhaft, []);
@@ -101,6 +101,59 @@ public class TuerplatteTests(ITestOutputHelper aus)
             Tuerfeld.StufeAltFuerProbe = false;
         }
     }
+    /// <summary>GP-81 Fund T1b: mit der Platte wie bis Kopf fb67c45 deckt sie in Talheim-Nord den Rahmen des Fensters; die Pruefung findet es.</summary>
+    [Fact]
+    public void Gegenprobe_PlatteDecktFensterrahmen()
+    {
+        Tuerfeld.RahmenAltFuerProbe = true;
+        try
+        {
+            var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
+            aus.WriteLine(string.Join("\n", liste));
+            Assert.Contains(fehler, f => f.StartsWith("talheim_nord:", StringComparison.Ordinal) && !f.Contains("Fensterrahmen 0,", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Tuerfeld.RahmenAltFuerProbe = false;
+        }
+    }
+
+    /// <summary>GP-81 Fund T3: mit dem unteren Teil ueber die ganze Breite (bis Kopf fb67c45) steht die Stufe neben dem Vordach; gefunden.</summary>
+    [Fact]
+    public void Gegenprobe_StufeNebenVordach()
+    {
+        Tuerfeld.StufeBreitAltFuerProbe = true;
+        try
+        {
+            var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
+            aus.WriteLine(string.Join("\n", liste));
+            Assert.Contains(fehler, f => f.StartsWith("talheim_nord:", StringComparison.Ordinal) && !f.Contains("Stufe neben Vordach 0.00", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Tuerfeld.StufeBreitAltFuerProbe = false;
+        }
+    }
+
+    /// <summary>GP-81 Fund L-c: mit der Oberkante gleich hoch wie das Vordach des Modells (Loft, bis Kopf fb67c45) findet die Pruefung es.</summary>
+    [Fact]
+    public void Gegenprobe_OberkanteGleichHochWieModell()
+    {
+        Tuerfeld.ObenAltFuerProbe = true;
+        try
+        {
+            var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
+            aus.WriteLine(string.Join("\n", liste));
+            Assert.Contains(fehler, f => f.StartsWith("zuhause:", StringComparison.Ordinal) && f.Contains("Breite 0.84", StringComparison.Ordinal)
+                && System.Text.RegularExpressions.Regex.Match(f, @"ueber Modell (-?[0-9.]+)") is { Success: true } m
+                && float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) < Tuerfeld.UeberModellMindestens);
+        }
+        finally
+        {
+            Tuerfeld.ObenAltFuerProbe = false;
+        }
+    }
+
     /// <summary>
     /// A 1.56.1 (GP-74 T1): liegt die Ecke (Welt) auf der Oberseite eines Teils einer Tuerplatte (<see cref="StadtSzene.PlattenTeile"/>,
     /// Drehung des Teils beachtet)?

@@ -162,7 +162,56 @@ public static class Tuerfeld
         /// Oberkante hoechstens <see cref="KanteHoechstens"/> vorstehen (sonst weisse Schneekante zwischen Platte und Band).
         /// </summary>
         public bool UnterBand { get; init; }
+
+        /// <summary>
+        /// GP-81 Fund T1b (Talheim-Nord): Abtastpunkte unter der Platte ausserhalb von Tuer samt Rahmen (<see cref="StadtTueren.HalbRahmen"/>),
+        /// an denen ohne Platte ein Fenster zu sehen ist: Glas oder sein Rahmen (vom Glas aus nach aussen hin nicht glatte Punkte bis an das
+        /// Glas). Soll 0 sein (strenger als <see cref="Fenster"/>, das erst ab <see cref="Rand"/> zaehlte und den Rahmen nicht kannte).
+        /// </summary>
+        public int Rahmen { get; init; }
+
+        /// <summary>
+        /// GP-81 Fund T3: so weit reicht der untere, tiefere Teil der Platte seitlich ueber das Vordach hinaus (seine Stufe ist dort von vorn
+        /// zu sehen). Soll 0 sein.
+        /// </summary>
+        public float StufeNeben { get; init; }
+
+        /// <summary>
+        /// GP-81 Fund L-c (Loft): Abstand der Oberkante der Platte ueber dem hoechsten vorstehenden Punkt des Modells unter ihr (liegen beide
+        /// gleich hoch, wechselt der Strich oben die Farbe: Schnee auf dem Modell, Wand auf der Platte). Nur fuer Platten, die nicht im
+        /// Obergeschoss und nicht unter einem Band enden; soll mindestens <see cref="UeberModellMindestens"/> sein.
+        /// </summary>
+        public float UeberModell { get; init; } = float.MaxValue;
+
+        /// <summary>
+        /// Alle Fehlerarten der Tuerplatte (GP-71, GP-74, GP-81) in einer Zeile: Fenster oder Fensterrahmen darunter, im Obergeschoss, Band
+        /// angeschnitten, Schneekante unter einem Band, Stufe neben dem Vordach, Oberkante gleich hoch wie das Modell. Genutzt von
+        /// <c>TuerplatteTests</c> und der Pruefzeile des Godot-Teils.
+        /// </summary>
+        public bool Fehlerhaft => Fenster > 0 || UeberObergeschoss > 0 || BandAngeschnitten || (UnterBand && !AmObergeschoss && Kante > KanteHoechstens)
+            || Rahmen > 0 || StufeNeben > 0.001f || UeberModell < UeberModellMindestens;
     }
+
+    /// <summary>GP-81 Fund L-c: so weit endet die Platte mindestens ueber dem hoechsten Punkt des Modells, den sie deckt.</summary>
+    public const float UeberModellMindestens = 0.003f;
+
+    /// <summary>GP-81 Fund L-c: so weit hebt das Spiel die Oberkante ueber den hoechsten gedeckten Punkt des Modells.</summary>
+    public const float UeberModellAbstand = 0.006f;
+
+    /// <summary>Gegenprobe GP-81 T1b: Platte darf wie bis Kopf fb67c45 ueber Fensterrahmen reichen (nur Tests, je Ablauf).</summary>
+    public static bool RahmenAltFuerProbe { get => RahmenAlt.Value; set => RahmenAlt.Value = value; }
+    private static readonly AsyncLocal<bool> RahmenAlt = new();
+
+    /// <summary>Gegenprobe GP-81 T3: unterer Teil der Platte ueber die ganze Breite wie bis Kopf fb67c45 (nur Tests, je Ablauf).</summary>
+    public static bool StufeBreitAltFuerProbe { get => StufeBreitAlt.Value; set => StufeBreitAlt.Value = value; }
+    private static readonly AsyncLocal<bool> StufeBreitAlt = new();
+
+    /// <summary>Gegenprobe GP-81 L-c: Oberkante gleich hoch wie das Modell wie bis Kopf fb67c45 (nur Tests, je Ablauf).</summary>
+    public static bool ObenAltFuerProbe { get => ObenAlt.Value; set => ObenAlt.Value = value; }
+    private static readonly AsyncLocal<bool> ObenAlt = new();
+
+    /// <summary>GP-81 T3: halbe Breite des Vordachs ueber der selbst gezeichneten Tuer (wie <see cref="StadtTueren"/> es baut).</summary>
+    public static float VordachHalb => (StadtSzene.TuerBreite / 2) + 0.12f;
 
     /// <summary>GP-74: Abstand der oberen Platte vor der Fassade (gegen Flimmern), wenn ueber der Tuer nichts vorsteht.</summary>
     public const float ObenVor = 0.004f;
@@ -248,14 +297,52 @@ public static class Tuerfeld
                 vornSockel = vornWand;
             }
         }
-        var (fenster, ueber) = Unterdeckt(abtaster, fassade, sockel, hoehe, enden, q1, q2, oben);
+        // GP-81 L-c (Loft): die Oberkante endet nie gleich hoch wie ein gedecktes Teil des Modells (sonst Strich zweifarbig: Schnee auf
+        // dem Modell, Wand auf der Platte), sondern knapp darueber
+        var ueberModell = float.MaxValue;
+        if (!PlatteAlt.Value && !amObergeschoss && !unterBand)
+        {
+            bool ModellZeile(float y)
+            {
+                for (var q = q1; q <= q2 + 0.0001f; q += 0.01f)
+                {
+                    if (abtaster.Blick(q, y) is { } b && !b.Dach && b.Tiefe < fassade - Glatt && b.Tiefe >= fassade - WeitVor)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            var modellOben = float.MinValue;
+            for (var y = oben - 0.05f; y <= oben + 0.002f; y += 0.0025f)
+            {
+                if (ModellZeile(y))
+                {
+                    modellOben = y;
+                }
+            }
+            // reicht das Modell ohne Luecke noch hoeher (schraege Vorderkante eines Vordachs), zaehlt auch das
+            while (modellOben > float.MinValue && modellOben < oben + 0.03f && ModellZeile(modellOben + 0.0025f))
+            {
+                modellOben += 0.0025f;
+            }
+            if (modellOben > float.MinValue)
+            {
+                if (!ObenAlt.Value && oben < modellOben + UeberModellAbstand)
+                {
+                    oben = modellOben + UeberModellAbstand;
+                }
+                ueberModell = oben - modellOben;
+            }
+        }
+        var (fenster, ueber, rahmen) = Unterdeckt(abtaster, fassade, sockel, hoehe, enden, q1, q2, oben);
         var angeschnitten = !amObergeschoss && abtaster.Band(fassade, wandFarbe, hoehe + 0.06f, oben + 0.05f, q1, q2) is { } bandPruef && oben > bandPruef + 0.006f;
         var quer = new Vector2(-aussen.Y, aussen.X);
-        void Platte(float y1, float y2, float vorn, Vector3 farbe)
+        void Platte(float y1, float y2, float vorn, Vector3 farbe, float? von = null, float? bis = null)
         {
-            // von vorn bis in die Wand (hinter die Fassade), quer ueber das ganze Feld
-            var p1 = wand + (quer * q1) - (aussen * vorn);
-            var p2 = wand + (quer * q2) - (aussen * (fassade + 0.03f));
+            // von vorn bis in die Wand (hinter die Fassade), quer ueber das ganze Feld (GP-81 T3: oder nur von..bis)
+            var p1 = wand + (quer * (von ?? q1)) - (aussen * vorn);
+            var p2 = wand + (quer * (bis ?? q2)) - (aussen * (fassade + 0.03f));
             teile.Add(new Teil(TeilArt.Quader, MathF.Min(p1.X, p2.X), y1, MathF.Min(p1.Y, p2.Y), MathF.Max(p1.X, p2.X), y2, MathF.Max(p1.Y, p2.Y), farbe));
         }
         if (sockel > 0.005f)
@@ -266,13 +353,17 @@ public static class Tuerfeld
         // ihrer Oberkante eine breite Schneekante unter dem Band (die Tiefe unten kommt von Resten der Modell-Tuer auf Tuerhoehe)
         var stufe = hoehe + 0.05f;
         var vornOben = fassade;
+        // GP-81 T3: der untere, tiefere Teil reicht nur so weit wie das Vordach (seine Stufe liegt dann ganz darunter); daneben steht die
+        // Platte bis zum Sockel nur so weit vor wie oben, muss dort aber auch alle Reste der Modell-Tuer decken
+        var vd = VordachHalb;
+        var schmal = !StufeBreitAlt.Value && (q1 < -vd || q2 > vd);
         if (!PlatteAlt.Value && !StufeAlt.Value && oben > stufe + 0.02f)
         {
-            for (var y = stufe + 0.01f; y <= oben; y += 0.01f)
+            for (var y = schmal ? sockel + 0.01f : stufe + 0.01f; y <= oben; y += 0.01f)
             {
                 for (var q = q1; q <= q2 + 0.0001f; q += Schritt)
                 {
-                    if (abtaster.Blick(q, y) is { } b && b.Tiefe >= fassade - WeitVor && !b.Dach)
+                    if ((y > stufe || q < -vd || q > vd) && abtaster.Blick(q, y) is { } b && b.Tiefe >= fassade - WeitVor && !b.Dach)
                     {
                         vornOben = MathF.Min(vornOben, b.Tiefe);
                     }
@@ -280,10 +371,20 @@ public static class Tuerfeld
             }
             vornOben -= ObenVor;
         }
+        var stufeNeben = 0f;
         if (!PlatteAlt.Value && !StufeAlt.Value && oben > stufe + 0.02f && vornOben > vornWand + 0.002f)
         {
-            Platte(sockel, stufe, vornWand, wandFarbe);
-            Platte(stufe, oben, vornOben, wandFarbe);
+            if (schmal)
+            {
+                Platte(sockel, oben, vornOben, wandFarbe);
+                Platte(sockel, stufe, vornWand, wandFarbe, MathF.Max(q1, -vd), MathF.Min(q2, vd));
+            }
+            else
+            {
+                Platte(sockel, stufe, vornWand, wandFarbe);
+                Platte(stufe, oben, vornOben, wandFarbe);
+                stufeNeben = MathF.Max(0f, MathF.Max(-vd - q1, q2 - vd));
+            }
         }
         else
         {
@@ -293,7 +394,7 @@ public static class Tuerfeld
         return new Feld(vornWand, q1, q2, oben, fassade)
         {
             Fenster = fenster, UeberObergeschoss = ueber, Kante = fassade - vornOben, BandAngeschnitten = angeschnitten, AmObergeschoss = amObergeschoss,
-            UnterBand = unterBand,
+            UnterBand = unterBand, Rahmen = rahmen, StufeNeben = stufeNeben, UeberModell = ueberModell,
         };
     }
 
@@ -422,9 +523,68 @@ public static class Tuerfeld
         {
             q2 = rechts;
         }
+        // GP-81 Fund T1b (Talheim-Nord): neben Tuer samt Rahmen endet die Platte vor einem Fenster samt seinem Rahmen
+        if (begrenzt && !RahmenAlt.Value)
+        {
+            for (var q = StadtTueren.HalbRahmen + 0.01f; q <= q2 + 0.0001f; q += 0.01f)
+            {
+                if (FensterSpalte(abtaster, fassade, versatz, q, 1f, unten, oben))
+                {
+                    q2 = MathF.Max(StadtTueren.HalbRahmen, q - 0.01f);
+                    break;
+                }
+            }
+            for (var q = -StadtTueren.HalbRahmen - 0.01f; q >= q1 - 0.0001f; q -= 0.01f)
+            {
+                if (FensterSpalte(abtaster, fassade, versatz, q, -1f, unten, oben))
+                {
+                    q1 = MathF.Min(-StadtTueren.HalbRahmen, q + 0.01f);
+                    break;
+                }
+            }
+        }
         var ok = Spalte(q1 - 0.01f) && Spalte(q2 + 0.01f) && Zeile(oben + 0.01f);
         return (false, ok, q1, q2, oben);
     }
+
+    /// <summary>
+    /// GP-81 Fund T1b: ist an (q, y) ein Fenster zu sehen, Glas oder sein Rahmen? Rahmen = nicht glatte Punkte, von denen aus nach aussen
+    /// (<paramref name="richtung"/> weg von der Tuer) ohne glatte Stelle dazwischen bis <see cref="RahmenBreite"/> Glas kommt.
+    /// </summary>
+    private static bool FensterPunkt(Abtaster abtaster, float fassade, float versatz, float q, float richtung, float y)
+    {
+        for (var d = 0f; d <= RahmenBreite + 0.0001f; d += 0.01f)
+        {
+            if (abtaster.Blick(versatz + q + (richtung * d), y) is not { } b || b.Dach || b.Tiefe < fassade - WeitVor || b.Tiefe > fassade + EndeTiefe)
+            {
+                return false;
+            }
+            if (StadtTueren.IstGlas(b.Farbe))
+            {
+                return true;
+            }
+            if (MathF.Abs(b.Tiefe - fassade) <= Glatt)
+            {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static bool FensterSpalte(Abtaster abtaster, float fassade, float versatz, float q, float richtung, float unten, float oben)
+    {
+        for (var y = unten; y <= oben; y += Schritt)
+        {
+            if (FensterPunkt(abtaster, fassade, versatz, q, richtung, y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>GP-81 Fund T1b: so breit darf ein Fensterrahmen hoechstens sein, damit er zum Glas daneben gezaehlt wird.</summary>
+    public const float RahmenBreite = 0.12f;
 
     /// <summary>
     /// A 1.56.1 (Weisung GP-71, wie Entwurf P12-665): Unterkante des Obergeschosses ueber der Tuer: erste Hoehe ueber der Tuer, in der
@@ -458,9 +618,10 @@ public static class Tuerfeld
     /// Abtastpunkte ausserhalb von Tuer samt Rahmen und <see cref="Rand"/>, an denen ohne Platte ein Fenster (Glas) zu sehen ist, und die
     /// Punkte ueber der Unterkante des Obergeschosses.
     /// </summary>
-    private static (int Fenster, int Ueber) Unterdeckt(Abtaster abtaster, float fassade, float sockel, float hoehe, (float Links, float Rechts) enden,
+    private static (int Fenster, int Ueber, int Rahmen) Unterdeckt(Abtaster abtaster, float fassade, float sockel, float hoehe, (float Links, float Rechts) enden,
         float q1, float q2, float oben)
     {
+        var rahmen = 0;
         var halb = StadtTueren.HalbRahmen + Rand + Schritt;
         var kernOben = hoehe + 0.05f + Rand + Schritt;
         var deckel = Deckel(abtaster, fassade, 0f, hoehe, -enden.Links, enden.Rechts);
@@ -478,9 +639,14 @@ public static class Tuerfeld
                 {
                     fenster++;
                 }
+                // GP-81 T1b: auch Glas und Fensterrahmen gleich neben Tuer samt Rahmen
+                if (MathF.Abs(q) > StadtTueren.HalbRahmen + 0.005f && y <= kernOben && FensterPunkt(abtaster, fassade, 0f, q, MathF.Sign(q), y))
+                {
+                    rahmen++;
+                }
             }
         }
-        return (fenster, ueber);
+        return (fenster, ueber, rahmen);
     }
 
     /// <summary>
