@@ -250,7 +250,7 @@ public static class StadtRechnen
         return fehlt.Count == 0 ? zeile : zeile + "; nicht abgesenkt: " + string.Join("; ", fehlt);
     }
 
-    /// <summary>A 1.55.5 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus/Stellwerk): Fehlerart "Tuerplatte deckt Fenster". Je Tuer
+    /// <summary>A 1.56.1 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus/Stellwerk): Fehlerart "Tuerplatte deckt Fenster". Je Tuer
     /// mit Platte (Tuerfeld der Engine) zaehlt die Engine die Abtastpunkte mit Fenster unter der Platte ausserhalb von Tuer samt Rahmen und
     /// die Punkte ueber der Unterkante des Obergeschosses; beides muss 0 sein. Gegenprobe: <see cref="Tuerfeld.PlatteAltFuerProbe"/>
     /// (Platte bis A 1.55.4) zeigt Fehler am Kaufhaus (Test <c>TuerplatteTests</c>, alle Orte).</summary>

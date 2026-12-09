@@ -137,12 +137,12 @@ public static class Tuerfeld
     public readonly record struct Feld(float Vorn, float Q1, float Q2, float Oben, float Fassade)
     {
         /// <summary>
-        /// A 1.55.5 (Weisung GP-71, Nico-Fund Kaufhaus/Stellwerk): Abtastpunkte unter der Platte ausserhalb von Tuer samt Rahmen und
+        /// A 1.56.1 (Weisung GP-71, Nico-Fund Kaufhaus/Stellwerk): Abtastpunkte unter der Platte ausserhalb von Tuer samt Rahmen und
         /// <see cref="Rand"/>, an denen ein Fenster (Glas) zu sehen war. Soll 0 sein.
         /// </summary>
         public int Fenster { get; init; }
 
-        /// <summary>A 1.55.5 (GP-71): Abtastpunkte der Platte ueber der Unterkante des Obergeschosses (Deckel). Soll 0 sein.</summary>
+        /// <summary>A 1.56.1 (GP-71): Abtastpunkte der Platte ueber der Unterkante des Obergeschosses (Deckel). Soll 0 sein.</summary>
         public int UeberObergeschoss { get; init; }
 
         /// <summary>
@@ -228,13 +228,13 @@ public static class Tuerfeld
         if (!PlatteAlt.Value && Deckel(abtaster, fassade, 0f, hoehe, -enden.Item1, enden.Item2) is var deckel && deckel < float.MaxValue && oben >= deckel - 0.001f)
         {
             amObergeschoss = true;
-            // A 1.55.5 (GP-71, Test TuerenNicoStadt am Kaufhaus): endet die Platte am Obergeschoss, reicht sie 0,01 hinein (wie Entwurf
+            // A 1.56.1 (GP-71, Test TuerenNicoStadt am Kaufhaus): endet die Platte am Obergeschoss, reicht sie 0,01 hinein (wie Entwurf
             // P12-673 Fund 3), sonst bleibt zwischen Platte und Obergeschoss ein Streifen der Modell-Tuer (Glas) sichtbar
             oben = deckel + 0.01f;
         }
         if (!PlatteAlt.Value)
         {
-            // A 1.55.5 (GP-71, Bildpruefung Stellwerk Talheim-Nord): die schmalere Platte schneidet weder ein Band zwischen den Geschossen
+            // A 1.56.1 (GP-71, Bildpruefung Stellwerk Talheim-Nord): die schmalere Platte schneidet weder ein Band zwischen den Geschossen
             // noch einen farbigen Sockel an, die neben ihr weiterlaufen (bis A 1.55.4 deckte die breite Platte beides ganz ab)
             if (abtaster.Band(fassade, wandFarbe, hoehe + 0.06f, oben, q1, q2) is { } band)
             {
@@ -313,7 +313,7 @@ public static class Tuerfeld
         var q2 = MathF.Min(halb, rechts);
         var oben0 = hoehe + 0.05f + Rand;
         var unten = MathF.Max(sockel + 0.02f, 0.04f);
-        // A 1.55.5 (Weisung GP-71, Nico: "nur so gross, wie die Tuer samt Rahmen braucht, und endet unter dem Obergeschoss"; Loesung wie
+        // A 1.56.1 (Weisung GP-71, Nico: "nur so gross, wie die Tuer samt Rahmen braucht, und endet unter dem Obergeschoss"; Loesung wie
         // Entwurf P12-665/P12-682 Frage 1 = a): das Feld endet an der Unterkante des Obergeschosses und waechst nie ueber ein Fenster
         var deckel = begrenzt ? Deckel(abtaster, fassade, versatz, hoehe, links, rechts) : float.MaxValue;
         oben0 = MathF.Min(oben0, deckel);
@@ -344,7 +344,7 @@ public static class Tuerfeld
             }
             return true;
         }
-        // A 1.55.5 (GP-71): Fenster (Glas) in einer Spalte bzw. Zeile ausserhalb von Tuer samt Rahmen
+        // A 1.56.1 (GP-71): Fenster (Glas) in einer Spalte bzw. Zeile ausserhalb von Tuer samt Rahmen
         bool Glas(float q, float y) => abtaster.Blick(versatz + q, y) is { } g && !g.Dach && StadtTueren.IstGlas(g.Farbe)
             && g.Tiefe >= fassade - WeitVor && g.Tiefe <= fassade + EndeTiefe;
         bool GlasSpalte(float q)
@@ -427,7 +427,7 @@ public static class Tuerfeld
     }
 
     /// <summary>
-    /// A 1.55.5 (Weisung GP-71, wie Entwurf P12-665): Unterkante des Obergeschosses ueber der Tuer: erste Hoehe ueber der Tuer, in der
+    /// A 1.56.1 (Weisung GP-71, wie Entwurf P12-665): Unterkante des Obergeschosses ueber der Tuer: erste Hoehe ueber der Tuer, in der
     /// ueber mindestens 90 % der Feldbreite etwas knapp vor der Fassade steht (Gesims, Band, auskragendes Geschoss); sonst kein Deckel.
     /// </summary>
     private static float Deckel(Abtaster abtaster, float fassade, float versatz, float hoehe, float links, float rechts)
@@ -454,7 +454,7 @@ public static class Tuerfeld
     }
 
     /// <summary>
-    /// A 1.55.5 (Weisung GP-71/GP-72 Punkt 4, Pruefung "Tuerplatte deckt Fenster"): zaehlt unter der Platte (q1..q2, Sockel..oben) die
+    /// A 1.56.1 (Weisung GP-71/GP-72 Punkt 4, Pruefung "Tuerplatte deckt Fenster"): zaehlt unter der Platte (q1..q2, Sockel..oben) die
     /// Abtastpunkte ausserhalb von Tuer samt Rahmen und <see cref="Rand"/>, an denen ohne Platte ein Fenster (Glas) zu sehen ist, und die
     /// Punkte ueber der Unterkante des Obergeschosses.
     /// </summary>
@@ -678,7 +678,7 @@ public static class Tuerfeld
         /// halber Hoehe glatt ist, die Hoehe, ab der sie von unten an glatt ist; der Mittelwert dieser Spalten (Median). 0 ohne Sockel.
         /// </summary>
         /// <summary>
-        /// A 1.55.5 (GP-71): unterste Hoehe zwischen <paramref name="von"/> und <paramref name="bis"/>, in der neben dem Feld (bis 1,5 zu
+        /// A 1.56.1 (GP-71): unterste Hoehe zwischen <paramref name="von"/> und <paramref name="bis"/>, in der neben dem Feld (bis 1,5 zu
         /// jeder Seite) mindestens 80 % der getroffenen Stellen kein Glas sind und eine andere Farbe als die Wand haben (Band zwischen den
         /// Geschossen, Gesims); dort endet die Platte knapp darunter. Null, wenn es kein solches Band gibt.
         /// </summary>
@@ -711,7 +711,7 @@ public static class Tuerfeld
         }
 
         /// <summary>
-        /// A 1.55.5 (GP-71): Sockel, der nur durch die Farbe (nicht durch die Tiefe) von der Wand abgesetzt ist: Hoehe (Mittel der Spalten
+        /// A 1.56.1 (GP-71): Sockel, der nur durch die Farbe (nicht durch die Tiefe) von der Wand abgesetzt ist: Hoehe (Mittel der Spalten
         /// neben dem Feld, ab der die Wandfarbe beginnt) und seine Farbe. Null ohne solchen Sockel.
         /// </summary>
         public (float Hoehe, Vector3 Farbe)? FarbSockel(float fassade, Vector3 wand, float q1, float q2)

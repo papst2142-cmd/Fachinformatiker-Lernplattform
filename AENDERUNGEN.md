@@ -1,10 +1,11 @@
 # Änderungen
 
-## A 1.55.5
+## A 1.56.1
 Fehlerbehebung an den Türen der Stadt (im Spiel, in der neuen Darstellung und im Stadtbau-Werkzeug).
 
 - Die glatte Wandfläche um eine Tür ist jetzt nur so groß, wie Tür und Rahmen sie brauchen. Vorher reichte sie an manchen Gebäuden (zum Beispiel am Kaufhaus und am Stellwerk in Talheim-Nord) bis über die Schaufenster und bis ins Obergeschoss und deckte dort Fenster ab.
 - Die Fläche endet unter dem Obergeschoss. Ein Band zwischen den Geschossen und ein farbiger Sockel laufen neben der Tür durch, statt von der Fläche abgeschnitten zu werden.
+- Endet die Fläche unter einem solchen Band, steht sie oben nicht mehr vor: im Winter liegt dort kein weißer Schneestreifen mehr zwischen Fläche und Band.
 - Lernstand und Spielstände bleiben erhalten.
 
 ## A 1.55.3

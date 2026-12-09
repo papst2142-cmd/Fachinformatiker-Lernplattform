@@ -49,7 +49,7 @@ public sealed class Stadtdaten
     /// <summary>GP-33: Pruefzeile der Schere (Laternen, Ampelmasten, Haltestellen soll/ist abgesenkt), leer ohne Schere.</summary>
     public string Abgesenkt = "";
 
-    /// <summary>A 1.55.5 (GP-71): Pruefzeile "Tuerplatten" (Tueren, mit Platte, deckt Fenster).</summary>
+    /// <summary>A 1.56.1 (GP-71): Pruefzeile "Tuerplatten" (Tueren, mit Platte, deckt Fenster).</summary>
     public string Tuerplatten = "";
 
     public int PruefsummenGleich => Netze.Count(n => n.PruefsummeGleich);

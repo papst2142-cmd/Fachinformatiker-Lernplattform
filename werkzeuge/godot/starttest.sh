@@ -34,7 +34,7 @@ import re
 ab = re.findall(r"Abgesenkt \(soll/ist\): (.*)", r2)
 schere_ok = bool(ab) and "nicht abgesenkt" not in ab[-1] and all(x == y for x, y in re.findall(r"(\d+)/(\d+)", ab[-1]))
 print("Schere: " + (ab[-1] if ab else "keine Zeile"))
-# A 1.55.5 (GP-71): keine Tuerplatte deckt ein Fenster
+# A 1.56.1 (GP-71): keine Tuerplatte deckt ein Fenster
 tp = re.findall(r"Tuerplatten: Tueren (\d+), mit Platte (\d+), deckt Fenster (\d+)", r2)
 tuerplatten_ok = bool(tp) and int(tp[-1][0]) > 0 and tp[-1][2] == "0"
 print("Tuerplatten: " + ("Tueren %s, mit Platte %s, deckt Fenster %s" % tp[-1] if tp else "keine Zeile"))

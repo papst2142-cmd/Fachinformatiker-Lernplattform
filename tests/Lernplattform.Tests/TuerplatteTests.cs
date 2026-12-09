@@ -6,7 +6,7 @@ using Lernplattform.Core.Stadtbau;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// A 1.55.5 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus und Stellwerk Talheim-Nord: "die Wand hinter der Tuer ... ragt bis in die
+/// A 1.56.1 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus und Stellwerk Talheim-Nord: "die Wand hinter der Tuer ... ragt bis in die
 /// Fenster rein"). Abnahmesatz: an keiner Tuer der aktiven Stadt (alle Orte, Sommer und Winter) deckt die Tuerplatte ein Fenster ab, und
 /// sie endet unter dem Obergeschoss. Fehlerart "Tuerplatte deckt Fenster" (<see cref="Tuerfeld.Feld.Fenster"/>,
 /// <see cref="Tuerfeld.Feld.UeberObergeschoss"/>), Gegenprobe mit der Platte bis A 1.55.4 (<see cref="Tuerfeld.PlatteAltFuerProbe"/>).
