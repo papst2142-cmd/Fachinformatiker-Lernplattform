@@ -127,9 +127,10 @@ def ergebnis(art, rid, dateien, pakete, bestand, ohne):
     return {"art": art, "rid": rid, "dateien": dateien, "bestandteile": eintraege}, bool(leer or ohne)
 
 
-def zuordnung_deps(ordner, rid):
-    """Datei (Name) -> (Paket, Version) aus <Programm>.deps.json (Lernplattform oder Stadtbau)."""
-    with open(os.path.join(ordner, PROGRAMM + ".deps.json"), encoding="utf-8") as d:
+def zuordnung_deps(ordner, rid, datei=None):
+    """Datei (Name) -> (Paket, Version) aus <Programm>.deps.json (Lernplattform oder Stadtbau). Mit datei: eine andere
+    deps.json (Godot-Teil, Phase 1), dann ohne Programmdatei des .NET-Starters (der Godot-Teil startet ueber Spiel.exe)."""
+    with open(datei or os.path.join(ordner, PROGRAMM + ".deps.json"), encoding="utf-8") as d:
         deps = json.load(d)
     ziel = deps["targets"][deps["runtimeTarget"]["name"]]
     karte, laufzeit = {}, None
@@ -144,17 +145,76 @@ def zuordnung_deps(ordner, rid):
         for gruppe in ("runtime", "native", "resources"):
             for pfad in eintrag.get(gruppe, {}):
                 karte[os.path.basename(pfad)] = (name, version)
-    if laufzeit is None:
+    if laufzeit is None and datei is None:
         raise SystemExit("FEHLER: keine Laufzeit in deps.json (nicht self-contained?)")
-    host = ("Microsoft.NETCore.App.Host." + rid, laufzeit)
-    karte[PROGRAMM] = host
-    karte[PROGRAMM + ".exe"] = host
+    if datei is None:
+        host = ("Microsoft.NETCore.App.Host." + rid, laufzeit)
+        karte[PROGRAMM] = host
+        karte[PROGRAMM + ".exe"] = host
     # native Symboldateien (z. B. libSkiaSharp.pdb) gehoeren zum Paket der gleichnamigen Bibliothek
     for name, wert in list(karte.items()):
         stamm, endung = os.path.splitext(name)
         if endung in (".dll", ".so", ".dylib"):
             karte.setdefault(stamm + ".pdb", wert)
     return karte
+
+
+# Phase 1 Godot (Plan GP-14 Schritt 7): der Godot-Teil liegt im Paket unter spiel/ (Windows) bzw. in den Assets der APK
+# (.godot/mono/publish/<abi>/). Seine .NET-Pakete ordnet die deps.json des Godot-Teils zu, eigene Baugruppen sind "eigen",
+# das Godot-Programm (Spiel.exe, Projektdaten) der Bestandteil "Godot Engine" aus bestandteile.json.
+SPIEL_DESKTOP = re.compile(r"(^|/)spiel/")
+GODOT_DEPS = "Lernplattform.Godot.deps.json"
+GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$")
+
+
+GODOT_PROJEKT = os.path.join(HIER, "..", "..", "src", "Lernplattform.Godot")
+GODOT_ASSETS_DEPS = "assets/.godot/mono/publish/arm64/" + GODOT_DEPS
+
+
+def godot_assets_wurzeln():
+    """Oberste Namen des Godot-Projekts, wie der Godot-Export sie unter assets/ ablegt (dazu Godots eigene Dateien)."""
+    namen = {".godot", "project.binary", "_cl_", "assets.sparsepck"}
+    if os.path.isdir(GODOT_PROJEKT):
+        namen |= set(os.listdir(GODOT_PROJEKT))
+    return namen
+
+
+def zuordnung_godot_apk(z):
+    """Android: Karte des Godot-Teils aus seiner deps.json in der APK (leer ohne Godot-Teil)."""
+    if GODOT_ASSETS_DEPS not in z.namelist():
+        return {}
+    import tempfile
+    with tempfile.TemporaryDirectory() as ordner:
+        arbeit = os.path.join(ordner, GODOT_DEPS)
+        with open(arbeit, "wb") as d:
+            d.write(z.read(GODOT_ASSETS_DEPS))
+        return zuordnung_deps(None, "android-arm64", arbeit)
+
+
+def zuordnung_godot(ordner, rid):
+    """Karte des Godot-Teils (leer, wenn das Paket keinen hat)."""
+    for wurzel, _, dateien in os.walk(ordner):
+        if GODOT_DEPS in dateien:
+            return zuordnung_deps(ordner, rid, os.path.join(wurzel, GODOT_DEPS))
+    return {}
+
+
+def godot_bestandteil(name, karte, pakete, bestand, ohne, pfad):
+    """Bestandteil einer Datei des Godot-Teils, None = ohne Zuordnung (dann in ohne)."""
+    if GODOT_EIGEN.match(name):
+        return "eigen"
+    if name in karte:
+        paket_id, version = karte[name]
+        if paket_id not in pakete:
+            info = paket_info(paket_id, version, bestand)
+            if info is None:
+                fehler("Paket nicht im NuGet-Ordner: %s %s" % (paket_id, version))
+                ohne.append(pfad)
+                return None
+            pakete[paket_id] = info
+        return paket_id
+    ohne.append(pfad)
+    return None
 
 
 def paketinhalt(pfad):
@@ -184,9 +244,16 @@ def sammeln_desktop(rid, ordner, aus, paketdateien):
             namen.append(os.path.relpath(os.path.join(wurzel, name), ordner).replace(os.sep, "/"))
     for paketdatei in paketdateien:
         namen += [os.path.basename(paketdatei) + ":" + n for n in paketinhalt(paketdatei)]
+    godot = zuordnung_godot(ordner, rid)
+    fremd_godot = {d: z["id"] for z in zusaetze(bestand, rid) if z.get("godot") for d in z["dateien"]}
     dateien, pakete, ohne = {}, {}, []
     for pfad in sorted(set(namen)):
         name = pfad.rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+        if SPIEL_DESKTOP.search(pfad.rsplit(":", 1)[-1]):
+            art = fremd_godot.get(name) or godot_bestandteil(name, godot, pakete, bestand, ohne, pfad)
+            if art:
+                dateien[pfad] = art
+            continue
         if ":" in pfad and name.endswith(".__symlink"):
             # vpk (macOS) legt Verknuepfungen im Paket als <Name>.__symlink ab; sie zaehlt wie die Datei selbst
             name = name[:-len(".__symlink")]
@@ -263,6 +330,10 @@ def sammeln_android(assets, apk, aus):
     fremd = {d: z["id"] for z in zusaetze(bestand, "android-arm64") for d in z["dateien"]}
     with zipfile.ZipFile(apk) as z:
         namen = [n for n in z.namelist() if not n.endswith("/")]
+        godot = zuordnung_godot_apk(z)
+    # Phase 1 Godot: Projekt des Godot-Teils unter assets/ (eigen, ausser .NET-Paketen) und seine Bibliotheken
+    godot_wurzeln = godot_assets_wurzeln() if godot else set()
+    fremd_godot = {d: z["id"] for z in zusaetze(bestand, "android-arm64") if z.get("godot") for d in z["dateien"]}
     for pfad in sorted(namen):
         name = pfad.rsplit("/", 1)[-1]
         if ANDROID_SIGNATUR.match(pfad):
@@ -271,6 +342,11 @@ def sammeln_android(assets, apk, aus):
             dateien[pfad] = sdk
         elif pfad.startswith("assets/") and name in fremd:
             dateien[pfad] = fremd[name]
+        elif godot and pfad.startswith("assets/") and (pfad.split("/")[1] in godot_wurzeln or pfad.endswith(".remap")):
+            art = godot_bestandteil(name, godot, pakete, bestand, [], pfad) or "eigen"
+            dateien[pfad] = art
+        elif godot and pfad.startswith("lib/arm64-v8a/") and name in fremd_godot:
+            dateien[pfad] = fremd_godot[name]
         elif kotlin_paket(pfad, pakete):
             dateien[pfad] = kotlin_paket(pfad, pakete)
         elif pfad in pfade:

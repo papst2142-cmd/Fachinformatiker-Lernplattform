@@ -44,6 +44,9 @@ public class MainActivity : AvaloniaMainActivity
         KonfigProbe.OnCreate(this, Intent);
 #endif
         SystemmessungEinrichten();
+        // Phase 1 (GP-31 B): Godot-Teil verfuegbar, wenn die APK die Activity "Spiel" enthaelt
+        GodotSpielStart.Einrichten(this);
+        GodotSpielStart.Probe(this);
 #if UPDATEPROBE
         // Welle A 0.98.0 (Weisung P12-315, Sammelliste 391): Touch-Probe im Emulator (Start mit "--ez touch_probe true")
         TouchProbe.Starten(Intent);

@@ -1,10 +1,20 @@
 # Änderungen
 
-## A 1.54.2
-Gleiche Bedienung wie A 1.54.1; die Selbstprüfung beim Start misst jetzt genauer, was das erste Öffnen der Karteikarten bremst.
+## A 1.55.1
+Gleiche Bedienung wie A 1.55.0; die Selbstprüfung beim Start misst jetzt genauer, was das erste Öffnen der Karteikarten bremst.
 
 - Die eingebaute Selbstprüfung notiert beim ersten Öffnen der Karteikarten, wie lange das Wechseln der Seite und das Zeichnen der ersten Bilder dauert. Im Programm ändert sich dadurch nichts.
 - Lernstand und Spielstände bleiben erhalten.
+
+## A 1.55.0
+Unter Windows und Android lässt sich die Stadt jetzt zum Ausprobieren in einer neuen Darstellung ansehen.
+
+- Neu in den Optionen unter „Grafik“: „Spiel: neue Darstellung (Test)“ mit der Wahl „Gewohnte Darstellung“ (Vorgabe, das Spiel wie bisher) oder „Godot (Test)“. Mit „Godot (Test)“ öffnet der Spiel-Knopf die Stadt in der neuen Darstellung: herumlaufen und ansehen, noch ohne Läden, Aufgaben und Bus. Beim Verlassen kommst du zurück in die Lernplattform.
+- Beim ersten Start misst die neue Darstellung, ob OpenGL oder Vulkan auf dem Gerät schneller zeichnet, und nimmt den schnelleren Weg. Während der Messung zeigt eine Tafel mit einem Fortschrittsring, was gerade passiert. Kommt ein Weg 20 Sekunden lang nicht weiter, bricht die App die Messung ab und lässt diesen Weg weg. Das Ergebnis steht in den Optionen unter „Neue Darstellung nutzt“; der Knopf „Grafikweg neu messen“ misst beim nächsten Start noch einmal.
+- In der neuen Darstellung führt am Bahnübergang eine flache Rampe vom Gehweg über die Gleise.
+- Unter Linux und Mac ist „Godot (Test)“ ausgegraut; die neue Darstellung kommt dort mit einem späteren Update.
+- Die App läuft jetzt ab Android 7 (bisher Android 6).
+- Lernstand und Spielstände bleiben erhalten. Die neue Darstellung schreibt nichts in den Lernstand.
 
 ## A 1.54.1
 Fehlerbehebungen im Lernteil.

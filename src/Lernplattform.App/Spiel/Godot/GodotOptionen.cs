@@ -1,0 +1,66 @@
+using System.Globalization;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.Spiel.Godot;
+
+/// <summary>
+/// Phase 1 (Weisungen GP-38, GP-39, Auftrag GP3-O): Texte des Optionen-Abschnitts „Spiel: neue Darstellung (Test)“ unter
+/// „Zeichenweg“ in Optionen &gt; Grafik, woertlich nach den Entwurfsbildern v2 (Meldung GP-18 Abschnitt 2, Texte GP-16
+/// Abschnitt 2 mit F1-F3 aus GP-35; Nico Bild-OK 08.12.2026 18:04 MEZ). „Zurzeit:“ steht nur beim Zeichenweg; die Zeile
+/// der neuen Darstellung beginnt mit <see cref="ZeilenAnfang"/> (GP-35 F1). Der Merker ist <see cref="GodotStart.Schluessel"/>.
+/// </summary>
+public static class GodotOptionen
+{
+    public const string Titel = "Spiel: neue Darstellung (Test)";
+
+    public const string Einleitung = "Die Stadt kann zum Ausprobieren in der neuen Darstellung (Godot) gezeigt werden. Lernstand und Spielstand bleiben gleich.";
+
+    public const string NameGewohnt = "Gewohnte Darstellung";
+
+    public const string TextGewohnt = "Das Spiel wie bisher.";
+
+    public const string NameGodot = "Godot (Test)";
+
+    public const string TextGodot = "Die Stadt in der neuen Darstellung ansehen und herumlaufen. Noch ohne Läden, Aufgaben und Bus.";
+
+    /// <summary>Linux und Mac (<see cref="GodotStart.Verfuegbar"/> = false): Wahl ausgegraut mit diesem Satz, kein Mess-Knopf.</summary>
+    public const string TextGodotSpaeter = "Kommt für Linux und Mac mit einem späteren Update.";
+
+    public const string Knopf = "Grafikweg neu messen";
+
+    public const string KnopfHilfe = "Beim nächsten Start der neuen Darstellung werden OpenGL und Vulkan noch einmal gemessen (etwa eine halbe Minute), dann nimmt sie den schnelleren Weg.";
+
+    public const string ZeilenAnfang = "Neue Darstellung nutzt: ";
+
+    private const string BilderJeSekunde = "Bilder je Sekunde";
+
+    public const string NochNichtGemessen = "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
+
+    /// <summary>
+    /// Zeile unter dem Knopf aus <c>grafikweg.json</c> (nur lesen; schreiben tut nur der Godot-Teil), z. B. „Neue Darstellung
+    /// nutzt: OpenGL (gemessen am 08.12.2026: OpenGL 55, Vulkan 31 Bilder je Sekunde)“. Bilder je Sekunde ganzzahlig wie im
+    /// Entwurf v2; ein Weg, der nicht lief: „Vulkan: nicht verfügbar“ (GP-16 Abschnitt 2), dann „(gemessen am …: OpenGL 55 Bilder
+    /// je Sekunde, Vulkan: nicht verfügbar)“.
+    /// </summary>
+    public static string Zeile(GrafikwegStand? stand)
+    {
+        if (stand is null || stand.Weg.Length == 0)
+        {
+            return ZeilenAnfang + NochNichtGemessen;
+        }
+        var de = CultureInfo.GetCultureInfo("de-DE");
+        static bool Zahl(WegWert? w) => w is { NichtVerfuegbar: false };
+        string W(string name, WegWert? w) => w is null ? name + ": nicht gemessen"
+            : w.NichtVerfuegbar ? name + ": nicht verfügbar"
+            : name + " " + Math.Round(w.BilderJeS, MidpointRounding.AwayFromZero).ToString("0", de);
+        var werte = Zahl(stand.WertOpenGl) && Zahl(stand.WertVulkan)
+            ? $"{W("OpenGL", stand.WertOpenGl)}, {W("Vulkan", stand.WertVulkan)} {BilderJeSekunde}"
+            : string.Join(", ", new[] { ("OpenGL", stand.WertOpenGl), ("Vulkan", stand.WertVulkan) }
+                .Select(x => W(x.Item1, x.Item2) + (Zahl(x.Item2) ? " " + BilderJeSekunde : "")));
+        return $"{ZeilenAnfang}{GrafikwegStand.Name(stand.Weg)} (gemessen am {stand.Datum}: {werte})";
+    }
+
+    /// <summary>Zeile aus dem Datenordner (<c>&lt;Datenordner&gt;/godot/grafikweg.json</c>).</summary>
+    public static string Zeile(string datenordner) =>
+        Zeile(GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(datenordner), Austausch.GrafikwegDatei))));
+}

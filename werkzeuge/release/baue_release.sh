@@ -51,6 +51,11 @@ desktop() {
       ;;
   esac
   dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$rid" --self-contained -p:DebugType=none -o "$pub"
+  # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): unter Windows liegt der Godot-Teil im selben Paket unter spiel/
+  # (Linux und Mac in Welle 1 ohne Godot-Teil: die Wahl "Godot (Test)" ist dort ausgegraut)
+  if [ "$rid" = "win-x64" ]; then
+    bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/spiel"
+  fi
   # VE4: Lizenz und volle Lizenztexte liegen neben dem Programm (die Uebersicht ist im Programm eingebettet)
   cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
   "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ARBEIT/vorab.json"
@@ -110,9 +115,28 @@ android() {
   else
     echo "Android: kein Release-Schluessel, Testschluessel (nur Pruefung, nie Release)"
   fi
-  dotnet publish "$projekt" -c Release -o "$ARBEIT/apk" "${signatur[@]}"
+  # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): Godot-Teil exportieren, App mit Activity "Spiel" bauen
+  # (-p:GodotAar), dann Projekt und Bibliotheken des Spiels einbauen und mit demselben Schluessel neu signieren
+  bash "$WURZEL/werkzeuge/godot/export.sh" android "$ARBEIT/godot"
+  # frischer Bau: der Bau mit Godot-Bibliothek darf keine Zwischenstaende des Baus ohne sie (Probe-APK im selben Job) nehmen
+  rm -rf "$projekt/obj" "$projekt/bin"
+  dotnet publish "$projekt" -c Release -o "$ARBEIT/apk" "-p:GodotAar=$ARBEIT/godot/godot-lib.template_release.aar" "${signatur[@]}"
   apk=("$ARBEIT"/apk/*-Signed.apk)
   if [ "${#apk[@]}" -ne 1 ] || [ ! -f "${apk[0]}" ]; then echo "FEHLER: nicht genau eine signierte APK"; exit 1; fi
+  local ks
+  if [ -n "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
+    ks="$LERNPLATTFORM_SCHLUESSEL_DATEI"
+    export EINBAU_ALIAS="$LERNPLATTFORM_SCHLUESSEL_ALIAS" EINBAU_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_PASSWORT" \
+      EINBAU_KEY_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_KEY_PASSWORT"
+  else
+    # Testschluessel, den .NET beim Bau angelegt hat (Vorgaben von .NET fuer Android)
+    ks="$(find "$HOME/.local/share" "$HOME/.android" -name debug.keystore 2>/dev/null | head -n 1)"
+    if [ -z "$ks" ]; then echo "FEHLER: Testschluessel von .NET nicht gefunden"; exit 1; fi
+    export EINBAU_ALIAS=androiddebugkey EINBAU_PASSWORT=android
+  fi
+  bash "$WURZEL/werkzeuge/godot/einbauen.sh" "${apk[0]}" "$ARBEIT/godot/Spiel.apk" arm64-v8a "$ks" "$ARBEIT/mit_godot.apk"
+  unset EINBAU_PASSWORT EINBAU_KEY_PASSWORT
+  apk=("$ARBEIT/mit_godot.apk")
   bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
   "$bt/apksigner" verify --print-certs "${apk[0]}" | tr -d '\r' > "$ARBEIT/zertifikat.txt"
   cat "$ARBEIT/zertifikat.txt"
@@ -137,6 +161,8 @@ android() {
   "$bt/aapt2" dump badging "${apk[0]}" | head -n 1
   cp "${apk[0]}" "$ZIEL/$ID-$NAME-android-arm64.apk"
   "${LIZENZEN[@]}" sammeln android "$projekt/obj/project.assets.json" "$ZIEL/$ID-$NAME-android-arm64.apk" "$ZIEL/lizenzen-android.json"
+  # spaetere Baue im selben Job (ci.yml: Emulator-Probe Update) ohne Zwischenstaende des Baus mit Godot-Bibliothek
+  rm -rf "$projekt/obj" "$projekt/bin"
 }
 
 case "$TEIL" in

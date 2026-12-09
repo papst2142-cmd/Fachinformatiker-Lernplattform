@@ -3,7 +3,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <!-- Phase 1 (Weisung GP-32, Nico 1a): die ganze App ab Android 7 (API 24), weil Godot es verlangt -->
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <RootNamespace>Lernplattform.Android</RootNamespace>
     <!-- Kennung endgueltig (Entscheidung Nico 19.10.2026), gilt fuer A, B und 1.0 -->
     <ApplicationId>io.github.papst2142cmd.lernplattform</ApplicationId>
@@ -78,4 +79,6 @@
     <TexturenGeraet>handy</TexturenGeraet>
   </PropertyGroup>
   <Import Project="../../werkzeuge/texturen/Texturen.targets" />
+  <!-- Phase 1 (GP-31 B): Godot-Spiel als Activity "Spiel" (nur mit -p:GodotAar=..., sonst wie bisher) -->
+  <Import Project="Godot/Godot.targets" />
 </Project>

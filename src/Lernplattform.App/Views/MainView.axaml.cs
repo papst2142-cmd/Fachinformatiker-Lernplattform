@@ -347,7 +347,7 @@ public partial class MainView : UserControl
     /// </summary>
     public async Task KnoepfeAnordnenAsync()
     {
-        await ZeigeAsync(Seiten.Spiel);
+        await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
         if (!_seiten.TryGetValue(Seiten.Spiel, out var seite) || seite is not Lernplattform.Spiel.SpielSeite spiel)
         {
             return;
@@ -1123,6 +1123,12 @@ public partial class MainView : UserControl
 
     public async Task ZeigeAsync(string id)
     {
+        // Phase 1 (GP-14 Schritt 4): mit "Godot (Test)" startet der Spiel-Knopf den Godot-Teil (MainView.Godot.cs)
+        if (GodotStatt(id))
+        {
+            await GodotSpielAsync();
+            return;
+        }
         // A 1.17.0 (Weisung P12-430, Reiter B): „Prüfung“ zeigt die zuletzt gewaehlte Haelfte AP1 oder AP2 (zuerst AP1)
         if (id == Core.Texte.Pruefungsteile.Pruefung)
         {

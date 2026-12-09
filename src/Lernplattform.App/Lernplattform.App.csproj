@@ -57,4 +57,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Lernplattform.Core\Lernplattform.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Phase 1 (GP-31 B): Format des Austauschs mit dem Godot-Teil, dieselbe Datei wie dort (ein Ort fuer das Format) -->
+    <Compile Include="..\Lernplattform.Godot\src\Logik\*.cs" LinkBase="Spiel\Godot\Logik" />
+  </ItemGroup>
 </Project>
