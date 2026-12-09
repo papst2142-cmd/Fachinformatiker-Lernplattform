@@ -111,6 +111,9 @@ public static partial class AutoMessung
                     continue;
                 }
                 var uhr = Stopwatch.StartNew();
+                // Sammelliste 534 (Weisung L-37): Zeitlinie des Oberflaechen-Fadens nur bei den Karteikarten, nur Bericht
+                using var zeitlinie = id == Seiten.Karteikarten ? new UiZeitlinie(ansicht) : null;
+                var zeigeAb = zeitlinie?.Jetzt ?? 0;
                 await ansicht.ZeigeAsync(id);
                 var gezeigt = uhr.Elapsed.TotalMilliseconds;
                 IEnumerable<(string Name, double Ms)> innen = [];
@@ -137,6 +140,12 @@ public static partial class AutoMessung
                 Teilschritte(seite + " " + name + " (erstes Oeffnen)",
                     new (string, double?)[] { ("Seite gebaut und gezeigt", gezeigt), ("Inhalt geladen", geladen), ("erstes Bild", uhr.Elapsed.TotalMilliseconds) }
                         .Concat(innen.Select(t => ("Seite: " + t.Name, (double?)t.Ms))));
+                if (zeitlinie is not null)
+                {
+                    // die Seite zaehlt ab ihrem Bauen = Zeitpunkt "Seite gebaut und eingesetzt" minus ihrer eigenen Bauzeit ist
+                    // nicht bekannt; ihr Beginn liegt im Schritt "Zeige", daher ab Beginn von Zeige (hoechstens zu frueh)
+                    Teilschritte(seite + " " + name + " (Zeitlinie 534)", zeitlinie.Ende(zeigeAb, zeigeAb, innen));
+                }
             }
 
             // 4. Klausurauswahl: Pruefungstrainer neu gebaut (Sicht der Fachrichtung), Wechsel zu "Prüfung" bis zum Bild (streng)
