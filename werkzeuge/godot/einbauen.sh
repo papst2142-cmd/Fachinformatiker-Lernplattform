@@ -58,6 +58,12 @@ cs = [i for i in z.infolist() if i.filename.startswith("assets/") and i.filename
 print("== C#-Dateien unter assets/: %d, davon mit Inhalt %d, zusammen %d B" % (len(cs), sum(1 for i in cs if i.file_size > 0), sum(i.file_size for i in cs)))
 for i in cs[:5]:
     print("CS %-70s %d B" % (i.filename, i.file_size))
+# Sammelliste 542: Godot .NET legt je Skript nur einen Platzhalter ab (1 B, dotnet/include_scripts_content=false); der Pfad
+# wird fuer die Skript-Zuordnung gebraucht. Kaeme echter Quelltext in die APK, bricht der Einbau ab.
+voll = [i.filename for i in cs if i.file_size > 16]
+if voll:
+    print("FEHLER: C#-Quelltext in der Godot-APK (%d Dateien, z. B. %s); export_presets.cfg dotnet/include_scripts_content pruefen" % (len(voll), voll[0]))
+    sys.exit(1)
 PY
 (cd "$arb/g" && { [ ! -s "$arb/gepackt.txt" ] || zip -q -9 "$arb/roh.apk" -@ < "$arb/gepackt.txt"; } \
   && { [ ! -s "$arb/ungepackt.txt" ] || zip -q -0 "$arb/roh.apk" -@ < "$arb/ungepackt.txt"; } \
