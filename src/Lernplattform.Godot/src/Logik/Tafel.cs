@@ -26,8 +26,9 @@ public sealed partial class Tafel
     private readonly PyObjekt _entwurf = [];
     private bool _waehlen;
 
-    /// <summary>Wege in den Lernteil (Karteikarten, Suchtreffer): im Godot-Teil keine (die App ist im Hintergrund).</summary>
-    private readonly SpielWege? _wege = null;
+    /// <summary>Wege in den Lernteil (Karteikarten, Suchtreffer): im Godot-Teil beendet der Weg die Runde, die App oeffnet ihn
+    /// danach (Haupt.LernWege, GP-P2); null = ohne Weg (Tests).</summary>
+    private readonly SpielWege? _wege;
 
     /// <summary>CATEGORY_COLOR (ListenTeil.Farben der App): Farbe je Fachbereich.</summary>
     internal static readonly IReadOnlyDictionary<string, string> FachbereichFarben = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -55,10 +56,11 @@ public sealed partial class Tafel
 
     private sealed record Seite(string Krumen, Func<IEnumerable<Control?>> Bauen, bool MitGeld = false);
 
-    public Tafel(TafelSitzung sitzung, Action verlassen)
+    public Tafel(TafelSitzung sitzung, Action verlassen, SpielWege? wege = null)
     {
         _s = sitzung;
         _verlassen = verlassen;
+        _wege = wege;
     }
 
     private PyObjekt I => _s.Inhalt;

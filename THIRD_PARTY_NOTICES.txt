@@ -91,11 +91,11 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - Schrift Inter (in Avalonia.Fonts.Inter 12.1.4) | OFL-1.1 | https://github.com/rsms/inter | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Ersatzschrift fuer Zeichen, die Roboto nicht hat (z. B. Pfeile, Haken), eingebettet in Avalonia.Fonts.Inter.dll
 - Schrift JetBrains Mono (2.304) | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-  Festbreitenschrift der Rechner (nur Regular), eingebettet in Lernplattform.App.dll
+  Festbreitenschrift der Rechner (nur Regular), eingebettet in Lernplattform.App.dll und (dieselbe Datei) im Spiel-Paket des Godot-Teils
 - Schrift Material Icons (aus flet-web 1.0.1) | Apache-2.0 | https://github.com/google/material-design-icons | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Symbole der Oberflaeche (Teilschrift fisi_symbole.otf mit 37 Zeichen aus MaterialIcons-Regular.otf, erzeugt von werkzeuge/symbole/erzeuge_symbole.py), eingebettet in Lernplattform.App.dll
 - Schrift Roboto (2.138) | Apache-2.0 | https://github.com/googlefonts/roboto (Release v2.138, roboto-unhinted.zip) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-  Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll
+  Schrift der Oberflaeche (Regular und Bold, unveraendert), eingebettet in Lernplattform.App.dll und (dieselben Dateien) im Spiel-Paket des Godot-Teils
 - Silk.NET.MoltenVK.Native (2.23.0) | Apache-2.0 | https://github.com/KhronosGroup/MoltenVK | osx-arm64, osx-x64
 - SkiaSharp (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - SkiaSharp.NativeAssets.Android (3.119.4) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
