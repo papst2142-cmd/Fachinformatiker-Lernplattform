@@ -211,6 +211,8 @@ public static class StadtRechnen
         d.NahWeg = Ladeplan.NahWeg;
         d.LadenMs = ladenMs;
         d.BauenMs = bauMs;
+        d.Tuerplatten = TuerplattenPruefen(szene);
+        protokoll?.Invoke("Tuerplatten: " + d.Tuerplatten);
         d.GesamtMs = uhr.ElapsedMilliseconds;
         protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
             $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
@@ -246,6 +248,20 @@ public static class StadtRechnen
         var zeile = string.Join(", ", Art("Laternen", szene.Laternen.Select(l => l.Ort)), Art("Ampelmasten", szene.Ampeln.SelectMany(a => a.Masten).Select(m => m.Fuss)),
             Art("Haltestellen", szene.Haltestellen.SelectMany(h => new[] { h.Haeuschen, h.Schild })));
         return fehlt.Count == 0 ? zeile : zeile + "; nicht abgesenkt: " + string.Join("; ", fehlt);
+    }
+
+    /// <summary>A 1.55.5 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus/Stellwerk): Fehlerart "Tuerplatte deckt Fenster". Je Tuer
+    /// mit Platte (Tuerfeld der Engine) zaehlt die Engine die Abtastpunkte mit Fenster unter der Platte ausserhalb von Tuer samt Rahmen und
+    /// die Punkte ueber der Unterkante des Obergeschosses; beides muss 0 sein. Gegenprobe: <see cref="Tuerfeld.PlatteAltFuerProbe"/>
+    /// (Platte bis A 1.55.4) zeigt Fehler am Kaufhaus (Test <c>TuerplatteTests</c>, alle Orte).</summary>
+    public static string TuerplattenPruefen(StadtSzene szene)
+    {
+        var mit = szene.Tueren.Where(t => t.Platte is not null).ToList();
+        var fehler = mit.Where(t => t.Platte!.Value.Fenster > 0 || t.Platte!.Value.UeberObergeschoss > 0)
+            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss})"))
+            .ToList();
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {szene.Tueren.Count}, mit Platte {mit.Count}, deckt Fenster {fehler.Count}");
+        return fehler.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", fehler);
     }
 
     /// <summary>Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers (SHA-256 der Ecken- und Indexbytes, Name), zum

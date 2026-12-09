@@ -546,7 +546,7 @@ public sealed partial class StadtSzene
                     teile[nr] = f with { Farbe = wandFarbe };
                 }
             }
-            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null },
+            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null, Platte = feld },
                 eckWeg != 0f || gerueckt != 0f || feld is not null);
         }
         var zierWege = new List<(int Tuer, int Band)>();

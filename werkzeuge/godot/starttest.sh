@@ -20,7 +20,7 @@ runde() { # $1 Name
 }
 runde runde1
 runde runde2
-grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
+grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
 python3 -I - "$a" "$aus" <<'PY'
@@ -34,7 +34,11 @@ import re
 ab = re.findall(r"Abgesenkt \(soll/ist\): (.*)", r2)
 schere_ok = bool(ab) and "nicht abgesenkt" not in ab[-1] and all(x == y for x, y in re.findall(r"(\d+)/(\d+)", ab[-1]))
 print("Schere: " + (ab[-1] if ab else "keine Zeile"))
-ok = schere_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# A 1.55.5 (GP-71): keine Tuerplatte deckt ein Fenster
+tp = re.findall(r"Tuerplatten: Tueren (\d+), mit Platte (\d+), deckt Fenster (\d+)", r2)
+tuerplatten_ok = bool(tp) and int(tp[-1][0]) > 0 and tp[-1][2] == "0"
+print("Tuerplatten: " + ("Tueren %s, mit Platte %s, deckt Fenster %s" % tp[-1] if tp else "keine Zeile"))
+ok = schere_ok and tuerplatten_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

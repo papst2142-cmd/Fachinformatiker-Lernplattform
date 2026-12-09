@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.55.5
+Fehlerbehebung an den Türen der Stadt (im Spiel, in der neuen Darstellung und im Stadtbau-Werkzeug).
+
+- Die glatte Wandfläche um eine Tür ist jetzt nur so groß, wie Tür und Rahmen sie brauchen. Vorher reichte sie an manchen Gebäuden (zum Beispiel am Kaufhaus und am Stellwerk in Talheim-Nord) bis über die Schaufenster und bis ins Obergeschoss und deckte dort Fenster ab.
+- Die Fläche endet unter dem Obergeschoss. Ein Band zwischen den Geschossen und ein farbiger Sockel laufen neben der Tür durch, statt von der Fläche abgeschnitten zu werden.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.3
 Der Wechsel zwischen den Seiten der Lernplattform geht schneller, vor allem auf Tablets und Handys.
 
