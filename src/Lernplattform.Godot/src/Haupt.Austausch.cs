@@ -58,6 +58,9 @@ public partial class Haupt
 
     private static string Heute() => DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
+    /// <summary>"release" im ausgelieferten Export, "debug" im Editor oder in einem Debug-Export.</summary>
+    public static string BauArt() => OS.IsDebugBuild() ? "debug" : "release";
+
     private static string AppVersion(Uebergabe? u) => u?.AppVersion is { Length: > 0 } v ? v : "unbekannt";
 
     /// <summary>Beim Start vor dem Laden. true = Godot startet neu (nichts weiter tun).</summary>
@@ -68,6 +71,8 @@ public partial class Haupt
             return false;
         }
         StartAbschnitt("bereit");
+        // GP-51 Punkt 4: ausgeliefert wird nur der Release-Export (Titel ohne "(DEBUG)"); CI prueft diese Zeile im Paket
+        GD.Print("BAU " + BauArt() + " (Fenstertitel ohne \"(DEBUG)\" nur im Release-Export)");
         if (!EinzigerStart(ordner))
         {
             // GP-50 Fund 2: laeuft schon ein Godot-Teil mit diesem Austausch (zweiter Druck, waehrend der erste noch startete),
@@ -78,6 +83,7 @@ public partial class Haupt
         }
         _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
         GD.Print("AUSTAUSCH ordner=" + ordner + " uebergabe=" + (_uebergabe is null ? "fehlt oder ungueltig (Vorgaben)" : _uebergabe.ToString()));
+        UebernahmeStart();
         FensterWieApp();
         // alte Ende-Marke einer frueheren Runde nie als Ende dieser Runde lesen (die App loescht sie auch vor dem Start)
         try
@@ -116,10 +122,15 @@ public partial class Haupt
                 // Godot trennt Engine- und Benutzer-Argumente; beim Neustart beide weitergeben (sonst fehlt --austausch)
                 // GP-50 Fund 6: nach der Wahl des Siegers zeigt der naechste Start den Ladebalken ab 80 % weiter
                 AbschnittWeitergeben(ordner, plan);
-                OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
                 BerichtAbschluss("Neustart mit " + GrafikwegStand.Name(plan.Weg));
-                // Godot startet den neuen Prozess noch vor dem Ende dieses Prozesses: Sperre vorher freigeben
+                // der neue Prozess startet noch vor dem Ende dieses Prozesses: Sperre vorher freigeben
                 SperreFreigeben();
+                // GP-51 Punkt 2: am PC startet dieser Prozess den neuen selbst und bleibt sichtbar, bis der neue Ring und Zahl zeigt
+                if (UebergebenStarten(ordner))
+                {
+                    return true;
+                }
+                OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
                 GetTree().Quit();
                 return true;
             case GrafikwegTun.Messen:

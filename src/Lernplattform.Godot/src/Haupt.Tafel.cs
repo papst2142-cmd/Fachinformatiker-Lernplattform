@@ -117,7 +117,7 @@ public partial class Haupt
     {
         if (_d is null)
         {
-            return Math.Min(45.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 45.0);
+            return 45.0 * LadeAnteil();
         }
         if (_vorwaermen >= 0 || _messPhase == 0)
         {
@@ -195,12 +195,21 @@ public partial class Haupt
         _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
             : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
         // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
-        // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
+        // nach der erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde)
         var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        var prozent = (int)Math.Floor(fest ?? Gesamt(_grafikweg is { MessBeginn: true }
+        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(_grafikweg is { MessBeginn: true }
             ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
-            : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+            : 100.0 * LadeAnteil())));
         StartbildProzent(prozent);
+    }
+
+    /// <summary>Nur drehen (alter Prozess wartet auf die Uebernahme).</summary>
+    private void StartbildDrehen()
+    {
+        if (_startbildRing is not null)
+        {
+            _startbildRing.Drehung = (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
+        }
     }
 
     private void StartbildProzent(int prozent)
@@ -213,8 +222,91 @@ public partial class Haupt
     }
 
     /// <summary>GP-50 Fund 6: so lange fuellt der Ring des Startbilds nach dem Laden bis 100 %, dann blendet es aus.</summary>
-    public const double StartbildAuslaufMs = 400, StartbildBlendeMs = 300, TafelAuslaufMs = 500;
-    private double _startbildEndeAb = -1, _startbildVon;
+    public const double StartbildBlendeMs = 300;
+
+    /// <summary>
+    /// GP-51 Punkt 1 (Nico: "Ladesequenz noch ein bisschen ruhiger"): der Ring laeuft nach dem Laden hoechstens so schnell aus
+    /// (Prozentpunkte der Gesamtzahl je Sekunde), dass er im 1-s-Raster nie mehr als 10 Punkte springt.
+    /// </summary>
+    public const double AuslaufProSekunde = 7;
+
+    /// <summary>GP-51 Punkt 1 (Option c): erwartete Ladezeit je Geraet aus dem letzten Start (Datei im Austausch-Ordner).</summary>
+    public const string LadezeitDatei = "ladezeit.txt";
+
+    /// <summary>Erster Start ohne Schaetzung: eher zu lang (PC rund 10 s, Lenovo laenger), damit der Ring nie lange steht.</summary>
+    public const double LadezeitVorgabeMs = 30_000;
+
+    private double? _ladezeitMs;
+
+    /// <summary>
+    /// Anteil 0..0,99 waehrend die Stadt gerechnet wird: gleichmaessig bis 90 % bei der erwarteten Ladezeit, danach naehert er
+    /// sich langsam 99 % (steht also nie still und springt nie). Erwartung = letzte gemessene Ladezeit dieses Geraets.
+    /// </summary>
+    private double LadeAnteil()
+    {
+        _ladezeitMs ??= LadezeitLesen();
+        var t = _tafelUhr.Elapsed.TotalMilliseconds;
+        var erwartet = _ladezeitMs.Value;
+        return t <= erwartet ? 0.9 * t / erwartet : 0.9 + (0.09 * (1 - Math.Exp(-(t - erwartet) / erwartet)));
+    }
+
+    private double LadezeitLesen()
+    {
+        try
+        {
+            if (AustauschOrdner() is { } o && Austausch.Lesen(Path.Combine(o, LadezeitDatei)) is { } t
+                && double.TryParse(t.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) && ms is > 500 and < 600_000)
+            {
+                return ms;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return LadezeitVorgabeMs;
+    }
+
+    /// <summary>Nach dem Aufbau: Ladezeit dieses Starts (ms ab Programmstart) fuer die naechste Schaetzung merken.</summary>
+    private void LadezeitMerken()
+    {
+        try
+        {
+            if (AustauschOrdner() is { } o)
+            {
+                Austausch.Schreiben(Path.Combine(o, LadezeitDatei), _tafelUhr.Elapsed.TotalMilliseconds.ToString("0", CultureInfo.InvariantCulture));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("LADEZEIT " + e.Message);
+        }
+    }
+
+    private double _ruhig = -1, _ruhigZeit;
+
+    /// <summary>
+    /// GP-51 Punkt 1: angezeigte Gesamtzahl. Sie folgt dem Ziel hoechstens <see cref="AuslaufProSekunde"/> Punkte je Sekunde,
+    /// geht nie zurueck und beginnt in jedem Prozess bei der Zahl, mit der der Abschnitt beginnt (nach einem Neustart also
+    /// dort, wo der vorige Prozess aufgehoert hat).
+    /// </summary>
+    private double Ruhig(double ziel)
+    {
+        var t = _tafelUhr.Elapsed.TotalSeconds;
+        if (_ruhig < 0)
+        {
+            _ruhig = _balken.Basis;
+            _ruhigZeit = t;
+        }
+        // nach einem langen Bild (Aufbau der Stadt) nicht nachholen: sonst springt die Zahl genau dann
+        var dt = Math.Clamp(t - _ruhigZeit, 0, 0.25);
+        _ruhigZeit = t;
+        if (ziel > _ruhig)
+        {
+            _ruhig = Math.Min(ziel, _ruhig + (AuslaufProSekunde * dt));
+        }
+        return _ruhig;
+    }
+    private double _startbildEndeAb = -1;
 
     /// <summary>
     /// GP-50 Fund 6 (Nico: "der Balken laeuft sichtbar bis 100 %, bevor das naechste Bild erscheint"): ist die Stadt da, fuellt
@@ -229,21 +321,20 @@ public partial class Haupt
         if (_startbildEndeAb < 0)
         {
             _startbildEndeAb = t;
-            _startbildVon = _startbildRing?.Prozent ?? 0;
+            _startbildFertigAb = -1;
         }
-        var dt = t - _startbildEndeAb;
         // Ziel: ohne Messung 100 %, waehrend einer Messung die Zahl, mit der die Tafel weiterzaehlt (nie ein Sprung)
-        var ziel = messung ? Math.Max(_startbildVon, Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds))) : 100;
-        if (_startbildRing is not null && dt <= StartbildAuslaufMs)
+        var ziel = messung ? Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds)) : 100;
+        var jetzt = Ruhig(ziel);
+        if (_startbildRing is not null && _startbildFertigAb < 0)
         {
-            StartbildProzent((int)Math.Floor(_startbildVon + ((ziel - _startbildVon) * Math.Clamp(dt / StartbildAuslaufMs, 0, 1))));
+            StartbildProzent((int)Math.Floor(jetzt));
         }
-        if (messung && dt > StartbildAuslaufMs && _startbildRing is { Visible: true })
+        if (_startbildFertigAb < 0 && jetzt >= ziel)
         {
-            _startbildRing.Visible = false;   // nie zwei Ringe: ab dem Ausblenden zeigt die Tafel die Zahl
-            _startbildZahl!.Visible = false;
+            _startbildFertigAb = t;
         }
-        var alpha = (float)(1 - Math.Clamp((dt - StartbildAuslaufMs) / StartbildBlendeMs, 0, 1));
+        var alpha = _startbildFertigAb < 0 ? 1f : (float)(1 - Math.Clamp((t - _startbildFertigAb) / StartbildBlendeMs, 0, 1));
         foreach (var kind in _startbild!.GetChildren())
         {
             if (kind is CanvasItem c)
@@ -254,8 +345,10 @@ public partial class Haupt
         return alpha <= 0;
     }
 
-    /// <summary>true, solange das Startbild noch voll steht (die Tafel bleibt so lange verdeckt).</summary>
-    private bool StartbildVorn => _startbild is not null && (_startbildEndeAb < 0 || _tafelUhr.Elapsed.TotalMilliseconds - _startbildEndeAb <= StartbildAuslaufMs);
+    private double _startbildFertigAb = -1;
+
+    /// <summary>true, solange das Startbild steht oder ausblendet: die Tafel kommt erst danach (nie zwei Ringe, kein Mischbild).</summary>
+    private bool StartbildVorn => _startbild is not null;
 
     /// <summary>
     /// GP-50 Fund 6: eine Prozentzahl ueber alle Starts der ersten Einrichtung, sie springt nie zurueck. Abschnitte:
@@ -301,6 +394,7 @@ public partial class Haupt
         {
             GrafikwegTun.Messen => (plan.Weg == GrafikwegStand.Vulkan ? AbschnittVulkan : AbschnittOpenGl, AbschnittBreiteMessung),
             GrafikwegTun.Spielen when ab is > 0 and < 100 => (ab.Value, 100 - ab.Value),
+            GrafikwegTun.Neustart => _balken,   // die Anzeige dieses Prozesses bleibt bis zum Ende stehen
             _ => (0, 100),
         };
     }
@@ -344,7 +438,6 @@ public partial class Haupt
     private float _startbildHoehe = -1;
 
     private int _tafelZuletzt = -1;
-    private double _tafelAuslaufAb = -1, _tafelAuslaufVon;
     private string _tafelWeg = "";
 
     /// <summary>Je Bild: Tafel zeigen, solange eine Messung laeuft (auch waehrend die Stadt gerechnet wird).</summary>
@@ -367,15 +460,9 @@ public partial class Haupt
             // GP-50 Fund 6: Messung fertig und der Sieger laeuft schon (kein Neustart): Ring ruhig bis 100 %, dann weg
             if (_tafelEbene!.Visible && _tafelZuletzt >= 0 && _tafelZuletzt < 100)
             {
-                var t = _tafelUhr.Elapsed.TotalMilliseconds;
-                if (_tafelAuslaufAb < 0)
-                {
-                    _tafelAuslaufAb = t;
-                    _tafelAuslaufVon = _tafelZuletzt;
-                }
-                var k = Math.Clamp((t - _tafelAuslaufAb) / TafelAuslaufMs, 0, 1);
-                _tafelRing.Prozent = (int)Math.Floor(_tafelAuslaufVon + ((100 - _tafelAuslaufVon) * k));
-                if (k < 1)
+                var wert = Ruhig(100);
+                _tafelRing.Prozent = (int)Math.Floor(wert);
+                if (wert < 100)
                 {
                     return;
                 }
@@ -390,7 +477,7 @@ public partial class Haupt
             _tafelWeg = weg;
             _tafelSchritt.Text = TafelSchrittText(weg);
         }
-        var prozent = (int)Math.Floor(_fotoTafelProzent ?? Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds)));
+        var prozent = (int)Math.Floor(_fotoTafelProzent ?? Ruhig(Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds))));
         if (prozent != _tafelZuletzt)
         {
             _tafelZuletzt = prozent;

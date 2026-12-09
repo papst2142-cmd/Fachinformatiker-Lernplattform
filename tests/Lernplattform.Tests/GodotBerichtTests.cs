@@ -143,4 +143,29 @@ public class GodotBerichtTests
         using var leer = new TempOrdner();
         Assert.Contains(GodotBerichtTeil.Zeilen(leer.Pfad, "x"), z => z.StartsWith("Bildzeiten des Godot-Teils: noch keine", StringComparison.Ordinal));
     }
+
+    // ---------------- GP-51 Punkt 4: nur der Release-Export wird ausgeliefert ----------------
+
+    /// <summary>
+    /// Nicos PC zeigte im Bild "(DEBUG)" nur, weil die Bau-Bilder mit dem Godot-Editor entstehen. Ausgeliefert wird nur der
+    /// Release-Export (Titel ohne "(DEBUG)"): export.sh und der Godot-Lauf exportieren nur mit --export-release und laden nur
+    /// Release-Vorlagen; der Godot-Teil meldet beim Start "BAU release", das prueft CI am Paket (Windows) und im Emulator.
+    /// </summary>
+    [Fact]
+    public void Export_NurRelease()
+    {
+        string Lesen(params string[] teile) => File.ReadAllText(Path.Combine([Pfade.Wurzel, .. teile]));
+        var export = Lesen("werkzeuge", "godot", "export.sh");
+        var lauf = Lesen(".github", "workflows", "godot_spiel.yml");
+        foreach (var text in new[] { export, lauf })
+        {
+            Assert.Contains("--export-release", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("--export-debug", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("--export-pack", text, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("_debug", string.Join("\n", export.Split('\n').Where(z => z.Contains("templates/", StringComparison.Ordinal))), StringComparison.Ordinal);
+        Assert.Contains("^BAU release ", lauf, StringComparison.Ordinal);
+        Assert.Contains("set(bau) == {\"release\"}", Lesen("werkzeuge", "godot", "emulator.sh"), StringComparison.Ordinal);
+        Assert.Contains("\"BAU \" + BauArt()", Lesen("src", "Lernplattform.Godot", "src", "Haupt.Austausch.cs"), StringComparison.Ordinal);
+    }
 }

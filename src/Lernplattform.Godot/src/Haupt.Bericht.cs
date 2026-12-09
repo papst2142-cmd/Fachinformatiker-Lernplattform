@@ -63,7 +63,7 @@ public partial class Haupt
         {
             var info = Engine.GetVersionInfo();
             _bildLog.Kopf.Add(string.Create(CultureInfo.InvariantCulture,
-                $"Godot {info["string"]} | {Renderer()} | {RenderingServer.GetVideoAdapterVendor()} {RenderingServer.GetVideoAdapterName()} | Treiber {RenderingServer.GetVideoAdapterApiVersion()}"));
+                $"Godot {info["string"]} ({BauArt()}) | {Renderer()} | {RenderingServer.GetVideoAdapterVendor()} {RenderingServer.GetVideoAdapterName()} | Treiber {RenderingServer.GetVideoAdapterApiVersion()}"));
             _bildLog.Kopf.Add("Fenster: " + FensterText() + " | Stufe " + (_uebergabe?.Stufe ?? "Vorgabe") + " | App " + AppVersion(_uebergabe) + " | " + SystemStand());
             _bildLog.Kopf.Add(_grafikwegZeile.Length > 0 ? _grafikwegZeile : "Grafikweg: " + (_grafikweg?.Zeile() ?? "unbekannt"));
         }
@@ -104,7 +104,7 @@ public partial class Haupt
         try
         {
             GodotStartLog.Anhaengen(ordner, string.Create(CultureInfo.InvariantCulture,
-                $"{DateTime.Now:dd.MM.yyyy HH:mm:ss} {Renderer()}, {_startPlan}: {_startZeiten.Zeile()}; Ende: {grund}"));
+                $"{DateTime.Now:dd.MM.yyyy HH:mm:ss} {Renderer()}, Bau {BauArt()}, {_startPlan}: {_startZeiten.Zeile()}; Ende: {grund}"));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

@@ -57,7 +57,10 @@ mit = [r for r in runden if r[3] != "-"]
 pids = {r[2] for r in runden}
 weg = re.findall(r"grafikweg Godot-Teil: Grafikweg (.*)", t)
 print(f"Runden: {len(runden)} von {n}, mit Rueckgabe: {len(mit)}, App-Prozess: {sorted(pids)}, Grafikweg: {weg[-1] if weg else '-'}")
-ok = len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1]
+# GP-51 Punkt 4: der eingebaute Godot-Teil ist der Release-Export
+bau = re.findall(r"BAU (release|debug) ", t)
+print(f"Bau des Godot-Teils: {sorted(set(bau)) or '-'}")
+ok = len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1] and bool(bau) and set(bau) == {"release"}
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY

@@ -167,6 +167,7 @@ public partial class Haupt : Node3D
         }
         Aufbauen(r.Result);
         StartAbschnitt("aufgebaut");
+        LadezeitMerken();
         _status.Text = "";
         NachDemAufbau();
         return _d is null;
@@ -350,7 +351,14 @@ public partial class Haupt : Node3D
     public override void _Process(double delta)
     {
         LebtSchritt();
+        if (UebergabeSchritt())
+        {
+            // GP-51 Punkt 2: alter Prozess wartet auf den neuen; Ring dreht weiter, Zahl und Tafel bleiben stehen
+            StartbildDrehen();
+            return;
+        }
         StartbildSchritt();
+        UebernahmeSchritt();
         TafelSchritt();
         if (NochAmRechnen())
         {
