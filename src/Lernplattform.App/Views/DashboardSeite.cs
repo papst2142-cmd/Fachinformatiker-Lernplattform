@@ -238,6 +238,9 @@ public sealed class DashboardSeite : UserControl
                 {
                     return;
                 }
+                // Weisung L-55: der Aufbau der Karten steht als benannte Arbeit im Problembericht (Lenovo A 1.55.4: Bilder bis
+                // 1007,8 ms direkt nach dem Start ohne Namen); die Werte rechnet schon der Hintergrund (DashboardWerte.Lesen)
+                using var messung = Programm.OberflaechenArbeit.Messen("Dashboard aufbauen");
                 _liste.Children.Clear();
                 DefektKarte();
                 FachrichtungsKarte();
