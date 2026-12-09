@@ -4,18 +4,27 @@
 # baue_release.sh, dadurch bleiben beide Ablaeufe fast unveraendert).
 #   export.sh windows <zielordner>   -> <zielordner>/Spiel.exe und data_Lernplattform.Godot_windows_x86_64/ (Windows-Runner)
 #   export.sh android <zielordner>   -> <zielordner>/Spiel.apk (Spender fuer einbauen.sh) und godot-lib.template_release.aar
+#   export.sh linux <zielordner>     -> <zielordner>/Spiel und data_Lernplattform.Godot_linuxbsd_x86_64/ (Welle 2, GP-58)
+#   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): Godot liefert fuer macOS nur eine
+#     Vorlage fuer beide Prozessoren (universal); auf einem Mac wird das Programm danach auf den Prozessor des Pakets
+#     verkleinert (lipo -thin), der .NET-Teil des anderen Prozessors entfernt und das Buendel neu (ad hoc) signiert.
 # Holt Godot 4.6.3 (.NET) und die Vorlagen selbst (Pruefsummen fest in holen.sh bzw. hier), wenn GODOT nicht gesetzt ist.
 # Die Android-Spender-APK wird mit einem Wegwerf-Schluessel signiert: einbauen.sh nimmt nur assets/ und lib/ heraus und
 # signiert die fertige Lernplattform-APK mit dem Schluessel der Lernplattform (Release-Schluessel oder Testschluessel).
 set -euo pipefail
-WAS=$1; ZIEL=$(realpath -m "$2")
+WAS=$1; mkdir -p "$2"; ZIEL=$(cd "$2" && pwd)   # macOS kennt realpath -m nicht
 WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
 V=4.6.3
 U="https://github.com/godotengine/godot/releases/download/${V}-stable"
 VORLAGEN="Godot_v${V}-stable_mono_export_templates.tpz"
 SHA_VORLAGEN=6756c4c45cc711652fab0f5fbb75459f372f1f4b6cca6bb48e8953c25369418845c8cc39fcda0756effd69d0ecaf50e5653ebb9233b8e33f3bde5d8a81635168
 SHA_WIN=87e265d354f3f71971a90eab70bcb18bcaf1698686c403051c57e30d6a8478cb670e25341867e7d9b66fa1f0761c9cc38d0ae7253154a4b2b21a84b09896625f
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; *) WIN=0 ;; esac
+SHA_MAC=8c4c1c83a7a3e1cfc845e0fd4b4cdefd6f1cc662f63378c22a551b50f31965f2a633b7bf7c84ab530847e0fddb5dadc1128e04e87918618dd76c75d66eb67bb9
+MAC=0
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; Darwin) WIN=0; MAC=1 ;; *) WIN=0 ;; esac
+# macOS hat kein sha512sum und kein timeout (Bordmittel: shasum; ohne timeout laeuft der Befehl ohne Grenze)
+sha512() { if command -v sha512sum >/dev/null; then sha512sum -c -; else shasum -a 512 -c -; fi; }
+grenze() { local s=$1; shift; if command -v timeout >/dev/null; then timeout "$s" "$@"; else "$@"; fi; }
 LAGER=${GODOT_LAGER:-$HOME/godot_lager}
 mkdir -p "$LAGER" "$ZIEL"
 # Godot ist auf Windows ein natives Programm: Pfade als Windows-Pfade uebergeben
@@ -29,6 +38,8 @@ auspacken() { # $1 zip, $2 Ziel, Rest: Eintraege (leer = alles)
 
 if [ "$WIN" = 1 ]; then
   VORLAGEN_ORT="$APPDATA/Godot/export_templates/${V}.stable.mono"
+elif [ "$MAC" = 1 ]; then
+  VORLAGEN_ORT="$HOME/Library/Application Support/Godot/export_templates/${V}.stable.mono"
 else
   VORLAGEN_ORT="$HOME/.local/share/godot/export_templates/${V}.stable.mono"
 fi
@@ -37,10 +48,18 @@ if [ -z "${GODOT:-}" ]; then
     z="Godot_v${V}-stable_mono_win64.zip"
     if [ ! -d "$LAGER/win" ]; then
       curl -sSfL -o "$LAGER/$z" "$U/$z"
-      echo "$SHA_WIN  $LAGER/$z" | sha512sum -c -
+      echo "$SHA_WIN  $LAGER/$z" | sha512
       auspacken "$LAGER/$z" "$LAGER/win"; rm "$LAGER/$z"
     fi
     GODOT=$(find "$LAGER/win" -name "Godot_v${V}-stable_mono_win64_console.exe" | head -n 1)
+  elif [ "$MAC" = 1 ]; then
+    z="Godot_v${V}-stable_mono_macos.universal.zip"
+    if [ ! -d "$LAGER/mac" ]; then
+      curl -sSfL -o "$LAGER/$z" "$U/$z"
+      echo "$SHA_MAC  $LAGER/$z" | sha512
+      auspacken "$LAGER/$z" "$LAGER/mac"; rm "$LAGER/$z"
+    fi
+    GODOT=$(find "$LAGER/mac" -path "*.app/Contents/MacOS/Godot" -type f | head -n 1)
   else
     [ -d "$HOME/godot/Godot_v${V}-stable_mono_linux_x86_64" ] || bash "$WURZEL/werkzeuge/godot/holen.sh"
     GODOT="$HOME/godot/Godot_v${V}-stable_mono_linux_x86_64/Godot_v${V}-stable_mono_linux.x86_64"
@@ -51,13 +70,15 @@ test -x "$GODOT" || { echo "FEHLER: Godot fehlt: $GODOT"; exit 1; }
 case "$WAS" in
   windows) noetig=(templates/version.txt templates/icudt_godot.dat templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe) ;;
   android) noetig=(templates/version.txt templates/android_source.zip templates/android_release.apk) ;;
-  *) echo "FEHLER: unbekannt $WAS (windows|android)"; exit 1 ;;
+  linux) noetig=(templates/version.txt templates/linux_release.x86_64) ;;
+  osx-arm64|osx-x64) noetig=(templates/version.txt templates/macos.zip) ;;
+  *) echo "FEHLER: unbekannt $WAS (windows|android|linux|osx-arm64|osx-x64)"; exit 1 ;;
 esac
 fehlt=0
 for n in "${noetig[@]}"; do [ -f "$VORLAGEN_ORT/${n#templates/}" ] || fehlt=1; done
 if [ "$fehlt" = 1 ]; then
   curl -sSfL -o "$LAGER/$VORLAGEN" "$U/$VORLAGEN"
-  echo "$SHA_VORLAGEN  $LAGER/$VORLAGEN" | sha512sum -c -
+  echo "$SHA_VORLAGEN  $LAGER/$VORLAGEN" | sha512
   rm -rf "$LAGER/vorlagen"; auspacken "$LAGER/$VORLAGEN" "$LAGER/vorlagen" "${noetig[@]}"; rm "$LAGER/$VORLAGEN"
   mkdir -p "$VORLAGEN_ORT"; cp "$LAGER"/vorlagen/templates/* "$VORLAGEN_ORT/"
 fi
@@ -66,7 +87,7 @@ echo "Godot: $GODOT; Vorlagen: $(ls "$VORLAGEN_ORT" | tr '\n' ' ')"
 s=$SECONDS
 dotnet run --project "$WURZEL/werkzeuge/godot/erzeuger" -c Release -- "$WURZEL" "$WURZEL/src/Lernplattform.Godot/daten"
 cd "$WURZEL/src/Lernplattform.Godot"
-timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+grenze 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
 dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
 echo "Erzeuger und Import: $((SECONDS - s)) s"
 
@@ -115,6 +136,32 @@ case "$WAS" in
     test -f "$ZIEL/Spiel.apk" || { echo "FEHLER: Spiel.apk fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"
+    ;;
+  linux)
+    grenze 1800 "$GODOT" --headless --export-release "Linux" "$ZIEL/Spiel" > "$LAGER/export_linux.log" 2>&1 || true
+    grep -aE "ERROR|WARNING" "$LAGER/export_linux.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
+    test -x "$ZIEL/Spiel" || { echo "FEHLER: Spiel fehlt oder ist nicht ausfuehrbar"; tail -40 "$LAGER/export_linux.log"; exit 1; }
+    test -f "$ZIEL/data_Lernplattform.Godot_linuxbsd_x86_64/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil des Spiels fehlt"; exit 1; }
+    ;;
+  osx-arm64|osx-x64)
+    rm -rf "$ZIEL/Spiel.app"
+    grenze 1800 "$GODOT" --headless --export-release "macOS" "$ZIEL/Spiel.app" > "$LAGER/export_macos.log" 2>&1 || true
+    grep -aE "ERROR|WARNING" "$LAGER/export_macos.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
+    inhalt="$ZIEL/Spiel.app/Contents"
+    prog=$(find "$inhalt/MacOS" -maxdepth 1 -type f | head -n 1)
+    test -n "$prog" && test -x "$prog" || { echo "FEHLER: Programm im Spiel.app fehlt"; tail -40 "$LAGER/export_macos.log"; exit 1; }
+    case "$WAS" in osx-arm64) arch=arm64; anders=x86_64 ;; *) arch=x86_64; anders=arm64 ;; esac
+    test -f "$inhalt/Resources/data_Lernplattform.Godot_macos_${arch}/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil ($arch) fehlt"; exit 1; }
+    # nur der .NET-Teil des eigenen Prozessors ins Paket (der andere waere rund 110 MB Ballast)
+    rm -rf "$inhalt/Resources/data_Lernplattform.Godot_macos_${anders}"
+    if [ "$MAC" = 1 ]; then
+      lipo "$prog" -thin "$arch" -output "$prog.duenn" && mv "$prog.duenn" "$prog" && chmod +x "$prog"
+      codesign --force --deep --sign - "$ZIEL/Spiel.app"
+      codesign --verify --deep --strict "$ZIEL/Spiel.app" && echo "Spiel.app: Signatur (ad hoc) gueltig"
+      lipo -info "$prog"
+    else
+      echo "Hinweis: kein Mac, Programm bleibt universal (nur zum Ansehen, nicht fuer ein Paket)"
+    fi
     ;;
 esac
 echo "Export $WAS: $((SECONDS - s)) s"; du -sh "$ZIEL"/* | head -5

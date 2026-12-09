@@ -216,7 +216,13 @@ public sealed partial class OptionenSeite
         panel.Children.Add(schalter);
 
         // die Belastung aendert sich nur, waehrend das Spiel laeuft; solange die Karte zu sehen ist, jede Sekunde neu lesen
-        var takt = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => BelastungNeu());
+        // Sammelliste 549 (GP-60): die Zeile "Neue Darstellung nutzt" folgt der Messung des Godot-Teils, auch wenn die Seite
+        // waehrenddessen offen bleibt (sonst erst beim naechsten Oeffnen)
+        var takt = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) =>
+        {
+            BelastungNeu();
+            GodotZeileNeu();
+        });
         // Sammelliste 543: auch beim Zeigen/Verstecken der Seite (der Takt laeuft nur bei sichtbarer Seite)
         SeitenSicht.Beobachten(panel, () =>
         {
@@ -291,6 +297,25 @@ public sealed partial class OptionenSeite
         // Hilfetext mehr; gemessen wird von selbst (GrafikwegPlan.Planen: erster Start, App-Update, Treiber, Systemversion)
         _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");
         panel.Children.Add(_godotZeile);
+    }
+
+    private DateTime _godotStand = DateTime.MinValue;
+
+    /// <summary>Sammelliste 549: Zeile „Neue Darstellung nutzt“ neu lesen, wenn sich grafikweg.json geaendert hat.</summary>
+    private void GodotZeileNeu()
+    {
+        if (_godotZeile is null)
+        {
+            return;
+        }
+        var datenordner = Core.Daten.Ablage.Datenordner();
+        var stand = Spiel.Godot.GodotOptionen.Stand(datenordner);
+        if (stand == _godotStand)
+        {
+            return;
+        }
+        _godotStand = stand;
+        _godotZeile.Text = Spiel.Godot.GodotOptionen.Zeile(datenordner);
     }
 
     /// <summary>Deckkraft der ausgegrauten Wahl „Godot (Test)“ auf Linux und Mac (GP-35 F2, Entwurf v2).</summary>

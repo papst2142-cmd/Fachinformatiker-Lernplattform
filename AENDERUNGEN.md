@@ -10,6 +10,23 @@ Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach d
 - Der Problembericht zeigt bei langsamen Bildern im Lernteil jetzt auch, was die App in diesem Moment getan hat (zum Beispiel Layout, eine bestimmte Seite vorbereiten, eine neue Fenstergröße), dazu jede längere Arbeit der Oberfläche. Unter Windows stehen dort zusätzlich die Bildraten aller Bildschirme und der Takt der Windows-Uhr.
 - Lernstand und Spielstände bleiben erhalten.
 
+## A 1.56.1
+Fehlerbehebung an den Türen der Stadt (im Spiel, in der neuen Darstellung und im Stadtbau-Werkzeug).
+
+- Die glatte Wandfläche um eine Tür ist jetzt nur so groß, wie Tür und Rahmen sie brauchen. Vorher reichte sie an manchen Gebäuden (zum Beispiel am Kaufhaus und am Stellwerk in Talheim-Nord) bis über die Schaufenster und bis ins Obergeschoss und deckte dort Fenster ab.
+- Die Fläche endet unter dem Obergeschoss. Ein Band zwischen den Geschossen und ein farbiger Sockel laufen neben der Tür durch, statt von der Fläche abgeschnitten zu werden.
+- Endet die Fläche unter einem solchen Band, steht sie oben nicht mehr vor: im Winter liegt dort kein weißer Schneestreifen mehr zwischen Fläche und Band.
+- Wo zwei Wege aneinanderstoßen (zum Beispiel am Bahnhof Talheim und am Weg vom Steg), ist in der neuen Darstellung kein weißer Strich und kein Spalt mehr zu sehen; die Bordsteinkante steht nur noch am echten Rand des Wegs.
+
+## A 1.56.0
+Die neue Darstellung (Godot, Test) gibt es jetzt auch unter Linux und auf dem Mac.
+
+- Unter Linux (AppImage und tar.gz) und auf dem Mac (Apple-Chip und Intel) ist in den Optionen die Wahl „Godot (Test)“ nicht mehr ausgegraut. Das Spiel startet aus der App wie unter Windows, zeigt das Startbild mit Ring und Zahl bis 100 % und kehrt danach in die App zurück.
+- Beim ersten Start misst die neue Darstellung auch hier OpenGL und Vulkan und nimmt den schnelleren Weg. Hängt ein Weg beim Messen, beendet sich das Spiel nach kurzer Zeit selbst und startet einmal mit dem anderen Weg neu.
+- In den Optionen zeigt die Zeile „Neue Darstellung nutzt“ das Ergebnis der Messung jetzt sofort, auch wenn die Seite während des Spiels offen geblieben ist (vorher erst nach erneutem Öffnen).
+- Die Pakete für Linux und Mac werden dadurch größer (das Spiel liegt jetzt mit drin).
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.4
 Zwei Fehlerbehebungen an der neuen Darstellung (Godot, Test).
 

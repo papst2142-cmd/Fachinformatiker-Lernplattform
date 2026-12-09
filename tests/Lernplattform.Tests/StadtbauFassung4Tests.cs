@@ -37,8 +37,11 @@ public sealed class StadtbauFassung4Tests
     private static StadtSzene Szene(StadtFassung f) =>
         StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, null, FestDekoTests.Daten.Value);
 
-    /// <summary>A 1.51.0: Rechnung mit den Kaesten wie vor Weisung P12-648 (so entstand das Licht der Fassung 4).</summary>
-    internal static T MitKaestenVorP12648<T>(Func<T> rechnung)
+    /// <summary>
+    /// A 1.51.0: Rechnung mit den Kaesten wie vor Weisung P12-648 (so entstand das Licht der Fassung 4); seit A 1.56.1 (GP-75) dazu
+    /// mit den Tuerplatten bis A 1.55.4 (<see cref="Tuerfeld.PlatteAltFuerProbe"/>).
+    /// </summary>
+    internal static T MitKaestenVorP12648<T>(Func<T> rechnung) => StadtbauFassung5Tests.MitPlattenBisA1554(() =>
     {
         StadtSzene.TorAltFuerTests = true;
         try
@@ -49,7 +52,7 @@ public sealed class StadtbauFassung4Tests
         {
             StadtSzene.TorAltFuerTests = false;
         }
-    }
+    });
 
     [Fact]
     public void Schreiben_NurMitSchalter()
