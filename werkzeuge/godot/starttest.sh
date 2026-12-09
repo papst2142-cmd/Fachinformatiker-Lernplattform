@@ -8,7 +8,7 @@
 #     Linux-Paket; ohne --path, Godot laeuft wie aus der App)
 set -uo pipefail
 G=$1; aus=$(realpath -m "$3")
-if [ "$2" = "-" ]; then p=$(dirname "$(realpath "$G")"); pfad=(); else p=$(realpath "$2"); pfad=(--path .); fi
+if [ "$2" = "-" ]; then G=$(realpath "$G"); p=$(dirname "$G"); pfad=(); else p=$(realpath "$2"); pfad=(--path .); fi
 a="$aus/austausch/godot"; rm -rf "$aus"; mkdir -p "$a"
 printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"starttest"}' > "$a/uebergabe.json"
 rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"

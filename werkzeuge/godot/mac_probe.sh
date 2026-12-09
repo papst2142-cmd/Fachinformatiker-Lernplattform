@@ -3,7 +3,10 @@
 # Startet das Programm im Spiel.app wie die App (-- --austausch <ordner>):
 #   1) zwei Runden kopflos (Stadt laden, nach 5 s "Zurueck", rueckgabe.json und ende.txt je Runde, Release-Export);
 #   2) ohne "kopflos": eine Runde mit Fenster und Grafikweg-Messung (Godot startet sich fuer die Messung selbst neu, die
-#      Runde endet erst mit ende.txt), danach eine zweite Runde mit Fenster ohne Messung (Plan "Spielen").
+#      Runde endet erst mit ende.txt), danach eine zweite Runde mit Fenster ohne Messung (Plan "Spielen"). Wie die App
+#      (GodotStart.Runde, Waechter GP-36 Punkt 4): kommt eine Messung 20 s lang nicht weiter, beendet die Probe den Godot-Teil,
+#      schreibt den Grund nach waechter.txt und startet ihn genau einmal neu (Lauf 48291073166: OpenGL im Intel-Mac der CI ist
+#      ein Software-Renderer und blieb in der Messung stehen).
 # Gruen nur, wenn alles da ist; sonst die letzten Zeilen jeder Ausgabe zeigen.
 #   mac_probe.sh <Spiel.app> <ausgabeordner> [kopflos]
 set -uo pipefail
@@ -16,19 +19,54 @@ A="$AUS/austausch/godot"; rm -rf "$AUS/austausch"; mkdir -p "$A"
 printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"ci"}' > "$A/uebergabe.json"
 fehler=0
 
-warte_ende() { # $1 Sekunden hoechstens
-  local s=$SECONDS
-  while [ ! -f "$A/ende.txt" ] && [ $((SECONDS - s)) -lt "$1" ]; do sleep 2; done
-  [ -f "$A/ende.txt" ]
+warte_ende() { # $1 Sekunden hoechstens; Rueckgabe 0 ende.txt da, 2 Haenger (waechter.txt geschrieben), 1 Zeit um
+  python3 -I - "$A" "$1" <<'PY'
+import json, os, sys, time
+a, grenze = sys.argv[1], float(sys.argv[2])
+namen = {"opengl": "OpenGL", "vulkan": "Vulkan"}
+start = time.monotonic(); messung, zaehler, seit = "", None, start
+while time.monotonic() - start < grenze:
+    if os.path.exists(os.path.join(a, "ende.txt")):
+        sys.exit(0)
+    try:
+        g = json.load(open(os.path.join(a, "grafikweg.json")))
+    except (OSError, ValueError):
+        g = {}
+    try:
+        z = open(os.path.join(a, "lebt.txt")).read().strip()
+    except OSError:
+        z = None
+    jetzt = time.monotonic()
+    if not (g.get("mess_beginn") and g.get("laeuft")):
+        messung, zaehler, seit = "", z, jetzt
+    elif g["laeuft"] != messung or z != zaehler:
+        messung, zaehler, seit = g["laeuft"], z, jetzt
+    elif jetzt - seit >= 20 and not os.path.exists(os.path.join(a, "waechter.txt")):
+        grund = "Haenger: %s kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)" % namen.get(messung, messung)
+        open(os.path.join(a, "waechter.txt"), "w").write(grund)
+        print("WAECHTER: " + grund)
+        sys.exit(2)
+    time.sleep(0.25)
+sys.exit(1)
+PY
 }
 
 runde() { # $1 Name, $2 kopflos|fenster
-  rm -f "$A/ende.txt" "$A/rueckgabe.json"
-  local s=$SECONDS log="$AUS/$1.log" zusatz=(--headless)
+  rm -f "$A/ende.txt" "$A/rueckgabe.json" "$A/waechter.txt" "$A/lebt.txt"
+  local s=$SECONDS log="$AUS/$1.log" zusatz=(--headless) rc
   [ "$2" = fenster ] && zusatz=(--resolution 1280x720)
   ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
-  if warte_ende 360; then ok=da; else ok=FEHLT; fi
+  warte_ende 360; rc=$?
+  if [ "$rc" = 2 ]; then
+    # wie GodotStart.Runde: Godot-Teil beenden und genau einmal neu starten
+    pkill -9 -f "$PROG" || true; sleep 3
+    echo "$1: Neustart nach Waechter" >> "$log"
+    ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
+    warte_ende 360; rc=$?
+  fi
+  if [ "$rc" = 0 ]; then ok=da; else ok=FEHLT; fi
   sleep 3; pkill -f "$PROG" || true
+  [ -f "$A/waechter.txt" ] && echo "$1: waechter.txt: $(cat "$A/waechter.txt")"
   echo "$1 ($2): $((SECONDS - s)) s, ende.txt $ok"
   grep -hE "GRAFIKWEG|Stadt gerechnet|^BAU |STADT_FEHLER|ERROR|plan=" "$log" | cut -c1-300 | head -20
   if [ "$ok" != da ] || ! grep -q "^BAU release " "$log" || [ ! -f "$A/rueckgabe.json" ]; then
