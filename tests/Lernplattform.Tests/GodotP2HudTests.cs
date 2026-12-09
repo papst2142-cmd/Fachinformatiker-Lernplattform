@@ -45,6 +45,36 @@ public sealed class GodotP2HudTests
         Assert.Equal([s.Kopfzeile], mit.Kopf(s));
     }
 
+    /// <summary>
+    /// Weisung GP-60 Fund C2 (Vergleich mit der App): wie SpielSeite.Beschriften steht mit 3D immer die Probezeile
+    /// „37 Bilder/s · OpenGL 4.0 · llvmpipe“ unter Tag und Uhr, vor der Leistungsanzeige; ohne Grafikname (noch kein Bild) nicht.
+    /// </summary>
+    [Fact]
+    public void Kopf_ProbezeileWieApp_VorDerLeistung()
+    {
+        var s = AmAusgang();
+        const string grafik = "Vulkan 1.3 · Mali-G57";
+        Assert.Equal([s.Kopfzeile, "60 Bilder/s · " + grafik], Pc().Kopf(s, (60, 1000, 20), grafik));
+        var mit = Pc("{\"" + Leistungsanzeige.Schluessel + "\":true}");
+        Assert.Equal([s.Kopfzeile, "60 Bilder/s · " + grafik, Leistungsanzeige.Zeile(60, 1000, 20)], mit.Kopf(s, (60, 1000, 20), grafik));
+        Assert.Equal([s.Kopfzeile], Pc().Kopf(s, null, grafik));
+        Assert.Equal([s.Kopfzeile], Pc().Kopf(s, (60, 1000, 20), ""));
+        // Text wie SpielProbeTexte.Bilder der App
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.InvariantCulture, SpielProbeTexte.Bilder, 37) + " · x", SpielHud.Probezeile(37, "x"));
+    }
+
+    /// <summary>Kurzname der Grafik wie GlKurz der App: Schnittstelle mit Haupt- und Nebennummer, Chip ohne Klammerteil.</summary>
+    [Theory]
+    [InlineData("opengl3", "4.5 (Core Profile) Mesa 25.0.7", "llvmpipe (LLVM 19.1.7, 256 bits)", "OpenGL 4.5 · llvmpipe")]
+    [InlineData("vulkan", "1.3.255", "Mali-G57", "Vulkan 1.3 · Mali-G57")]
+    [InlineData("opengl3_es", "OpenGL ES 3.2", "Adreno (TM) 610", "OpenGL ES · Adreno")]
+    [InlineData("opengl3_es", "3.2 v1.r32", "Mali-G57 (r0p1)", "OpenGL ES 3.2 · Mali-G57")]
+    [InlineData("d3d12", "12_0", "NVIDIA GeForce RTX 3060", "Direct3D 12 · NVIDIA GeForce RTX 3060")]
+    [InlineData("metal", "3.1", "Apple M1", "Metal 3.1 · Apple M1")]
+    [InlineData("vulkan", "", "", "Vulkan")]
+    public void GrafikKurz_WieGlKurzDerApp(string treiber, string version, string chip, string erwartet) =>
+        Assert.Equal(erwartet, SpielHud.GrafikKurz(treiber, version, chip));
+
     [Fact]
     public void Hinweis_LaeuftWieDieApp()
     {
@@ -236,6 +266,13 @@ public sealed class GodotP2HudTests
         var (x, y) = Handy().AuswahlEcke(breite, hoehe, (200, 150), lage, 0);
         Assert.Equal(8, x);
         Assert.InRange(y, 8, hoehe - 150 - 8);
+        // wie die App: die Unterkante liegt 8 ueber dem Hoechsten von Handlung, Ich-Sicht und Name (Name nie verdeckt)
+        var kante = Math.Min(Math.Min(lage.Handlung.Value.Y - (lage.Handlung.Value.D / 2), lage.Ich.Value.Y - (lage.Ich.Value.D / 2)),
+            lage.Name?.Y ?? double.MaxValue);
+        if (kante - 8 - 150 >= 8)
+        {
+            Assert.Equal(kante - 8 - 150, y, 6);
+        }
     }
 
     [Fact]

@@ -68,14 +68,49 @@ public sealed class SpielHud
     /// Zeilen der Kopfzeile oben links wie die App: zuerst Tag und Uhr des Kerns (fett), mit der Option „Leistungsanzeige“ darunter
     /// Bilder/s, Dreiecke und Aufrufe (klein, blass). <paramref name="leistung"/> = gemessene Werte (null = noch keine Sekunde).
     /// </summary>
-    public IReadOnlyList<string> Kopf(StadtSpiel spiel, (int BilderJeSekunde, long Dreiecke, int Aufrufe)? leistung = null)
+    public IReadOnlyList<string> Kopf(StadtSpiel spiel, (int BilderJeSekunde, long Dreiecke, int Aufrufe)? leistung = null,
+        string? grafik = null)
     {
         var zeilen = new List<string> { spiel.Kopfzeile };
+        // Weisung GP-60 Fund C2 (Vergleich mit der App): die App zeigt mit 3D immer die Probezeile „37 Bilder/s · OpenGL 4.0 ·
+        // llvmpipe“ (SpielSeite.Beschriften) unter Tag und Uhr; hier dieselbe Zeile mit der Grafik des Godot-Teils
+        if (leistung is { } b && !string.IsNullOrEmpty(grafik))
+        {
+            zeilen.Add(Probezeile(b.BilderJeSekunde, grafik));
+        }
         if (_o.Leistung && leistung is { } l)
         {
             zeilen.Add(Leistungsanzeige.Zeile(l.BilderJeSekunde, l.Dreiecke, l.Aufrufe));
         }
         return zeilen;
+    }
+
+    /// <summary>Probezeile wie die App: „&lt;n&gt; Bilder/s · &lt;Grafik&gt;“.</summary>
+    public static string Probezeile(int bilderJeSekunde, string grafik) =>
+        string.Format(CultureInfo.InvariantCulture, SpielProbeTexte.Bilder, bilderJeSekunde) + " · " + grafik;
+
+    /// <summary>
+    /// Kurzname der Grafik wie <c>StadtFlaeche.GlKurz</c> der App („OpenGL 4.0 · llvmpipe“): Schnittstelle mit Version, dann der
+    /// Grafikchip ohne den Teil in Klammern. <paramref name="treiber"/> = Godots Treibername (vulkan, opengl3, opengl3_es, d3d12,
+    /// metal), <paramref name="version"/> = Version der Schnittstelle („1.3.255“), <paramref name="chip"/> = Name des Grafikchips.
+    /// </summary>
+    public static string GrafikKurz(string treiber, string version, string chip)
+    {
+        var name = treiber switch
+        {
+            "vulkan" => "Vulkan",
+            "opengl3" => "OpenGL",
+            "opengl3_es" or "opengl3_angle" => "OpenGL ES",
+            "d3d12" => "Direct3D 12",
+            "metal" => "Metal",
+            _ => treiber,
+        };
+        // nur Haupt- und Nebennummer vorn („4.5 (Core Profile) Mesa 25.0“ -> 4.5), wie GlKurz der App
+        var nummer = System.Text.RegularExpressions.Regex.Match(version, @"^\s*(\d+)\.(\d+)");
+        var kurz = nummer.Success && treiber != "d3d12" ? name + " " + nummer.Groups[1].Value + "." + nummer.Groups[2].Value : name;
+        var klammer = chip.IndexOf(" (", StringComparison.Ordinal);
+        var c = (klammer > 0 ? chip[..klammer] : chip).Trim();
+        return c.Length > 0 ? kurz + " · " + c : kurz;
     }
 
     // ---------- Hinweiszeile oben ----------
@@ -374,6 +409,11 @@ public sealed class SpielHud
         if (Daumen && lage.Handlung is { } h && lage.Ich is { } i)
         {
             var obenKante = Math.Min(h.Y - (h.D / 2), i.Y - (i.D / 2));
+            // wie die App (SpielSeite.HandlungKnoepfeLegen): auch ueber dem Namen der Handlung (Weisung GP-60, Vergleich mit der App)
+            if (lage.Name is { } n)
+            {
+                obenKante = Math.Min(obenKante, n.Y);
+            }
             x = 8;
             unten = obenKante - 8;
             mittig = false;
