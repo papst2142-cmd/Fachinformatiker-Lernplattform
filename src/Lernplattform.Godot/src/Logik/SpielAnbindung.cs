@@ -110,14 +110,16 @@ public sealed class SpielAnbindung
     /// App) relativ zur Kameradrehung <paramref name="drehung"/> (Grad, wie die Kamera der Engine) frei gehen, danach den
     /// angetippten Weg weitergehen (wie <c>StadtFlaeche.SpielLageRechnen</c>). true = die Figur geht.
     /// </summary>
-    public bool Takt(double sekunden, double vor, double seit, float drehung)
+    /// <para><paramref name="blick"/>: Blickrichtung in der Ich-Sicht (Wunsch P2-B, wie <c>StadtFlaeche.FreiTakt</c>: der Koerper
+    /// bleibt im Blick, auch beim Rueckwaerts- und Seitwaertsgehen), sonst null.</para>
+    public bool Takt(double sekunden, double vor, double seit, float drehung, float? blick = null)
     {
         if (Spiel is not { } spiel)
         {
             return false;
         }
         var (rx, rz) = vor == 0 && seit == 0 ? (0d, 0d) : Steuerung.Richtung(vor, seit, drehung);
-        var frei = spiel.FreiGehen(rx, rz, sekunden) | spiel.FreiUnterwegs;
+        var frei = spiel.FreiGehen(rx, rz, sekunden, blick) | spiel.FreiUnterwegs;
         return spiel.Fortschreiten(sekunden) | frei;
     }
 

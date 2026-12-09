@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Godot;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -147,7 +148,7 @@ public partial class Haupt
     private void SpielKernBewegen(Vector2 ein, float dt)
     {
         var spiel = _kern!.Spiel!;
-        _kern.Takt(dt, -ein.Y, ein.X, _drehung);
+        _kern.Takt(dt, -ein.Y, ein.X, _drehung, _kameraFuehrung?.GehBlick);
         var x = spiel.FigurX;
         var z = spiel.FigurZ;
         _ort = new Vector3(x, _d!.BodenAn(x, z), z);
@@ -176,8 +177,40 @@ public partial class Haupt
     }
 
     /// <summary>Tippen erkennen: kurz (unter 300 ms) und kaum bewegt (unter 12 Bildpunkte), linke Maustaste oder ein Finger.</summary>
+    // Wunsch P2-B (GP-46/GP-60): gehaltene Gehtasten nach der Tastenbelegung der Optionen (Aufgaben geh_*), wie _gehTasten der App
+    private readonly HashSet<string> _gehTasten = new(StringComparer.Ordinal);
+
+    /// <summary>Die Geh-Aufgabe der Taste nach der Tastenbelegung (null = keine Gehtaste).</summary>
+    private static string? GehAufgabe(InputEventKey k) =>
+        KameraTasten.Name(OS.GetKeycodeString(k.Keycode)) is { } name && Tastenbelegung.Aktuell.AufgabeFuer(name) is { } a
+            && Tastenbelegung.Gehen.Contains(a) ? a : null;
+
+    /// <summary>Losgelassen wird immer gezaehlt (auch wenn die Tafel die Taste nimmt), sonst bliebe eine Gehtaste haengen.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: false } k && GehAufgabe(k) is { } a)
+        {
+            _gehTasten.Remove(a);
+        }
+    }
+
+    /// <summary>Fenster verliert den Fokus: keine Taste mehr gehalten (wie die App).</summary>
+    private void GehTastenLoslassen() => _gehTasten.Clear();
+
+    /// <summary>Gehrichtung aus den gehaltenen Gehtasten und dem linken Stick, im Format von <see cref="Bewegen"/> (vor = -Y).</summary>
+    private Vector2 GehEingabe()
+    {
+        var (vor, seit) = Steuerung.AusTasten(_gehTasten.Contains(Tastenbelegung.GehVor), _gehTasten.Contains(Tastenbelegung.GehZurueck),
+            _gehTasten.Contains(Tastenbelegung.GehLinks), _gehTasten.Contains(Tastenbelegung.GehRechts));
+        return new Vector2((float)seit, (float)-vor) + _stick;
+    }
+
     private void SpielKernEingabe(InputEvent e)
     {
+        if (e is InputEventKey { Pressed: true, Echo: false } taste && GehAufgabe(taste) is { } geh)
+        {
+            _gehTasten.Add(geh);
+        }
         // je System nur eine Art (Android meldet einen Finger sonst zusaetzlich als Maus: zwei Wege, zwei Ereignisse)
         var handy = OS.GetName() == "Android";
         if (!handy && e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)

@@ -472,5 +472,9 @@ public partial class Haupt
         {
             AustauschEnde("fenster");
         }
+        else if (what == NotificationApplicationFocusOut)
+        {
+            GehTastenLoslassen();
+        }
     }
 }
