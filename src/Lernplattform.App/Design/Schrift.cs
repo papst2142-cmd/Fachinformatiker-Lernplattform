@@ -52,6 +52,7 @@ public static class Schrift
     {
         var app = Application.Current ?? throw new InvalidOperationException("Keine Anwendung");
         var res = app.Resources;
+        Views.SeitenSicht.RessourcenwechselMelden();   // Sammelliste 543: unsichtbare Seiten vorher aushaengen
         foreach (var (name, groesse) in Grundgroessen)
         {
             res["Schrift." + name] = Hoechstens.TryGetValue(name, out var grenze) ? Math.Max(groesse, Math.Min(grenze, groesse * faktor)) : groesse * faktor;

@@ -129,7 +129,7 @@ public static partial class AutoMessung
             Messwerte.Notiere("Hilfe: FEHLER, Seite nicht gebaut");
             return 1;
         }
-        var klappen = hilfe.GetLogicalDescendants().OfType<Expander>().ToList();
+        var klappen = hilfe.LogischeNachfahren().OfType<Expander>().ToList();
         for (var runde = 0; runde < 3; runde++)
         {
             await ansicht.ZeigeAsync(Seiten.Dashboard);
@@ -417,7 +417,7 @@ public static partial class AutoMessung
         await ansicht.ZeigeAsync(Seiten.Hilfe);
         hilfe.Gezeigt();
         await ansicht.BildFertigAsync();
-        var kopf = hilfe.Klappen.Values.Select(k => k.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault()).ToList();
+        var kopf = hilfe.Klappen.Values.Select(k => k.Nachfahren().OfType<ToggleButton>().FirstOrDefault()).ToList();
         if (kopf.Any(k => k is null))
         {
             Messwerte.Notiere("Tastatur Hilfe: FEHLER, Kopf eines Abschnitts nicht gefunden");

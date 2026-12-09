@@ -40,7 +40,7 @@ public static partial class AutoMessung
         {
             k.Probe(art);
             await ansicht.BildFertigAsync();
-            var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
+            var kaesten = e.ProbeInhalt?.Nachfahren().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
             if (!kaesten.Any(x => x.Bild is StruktogrammBild))
             {
                 Fund(KlausurTeil.ProbeNamen[art] + ": kein Struktogramm gezeichnet");
@@ -65,8 +65,8 @@ public static partial class AutoMessung
         await ansicht.BildFertigAsync();
         if (e.ProbeStruktogrammTeil is { } t && t.ProbeBau.Block(t.ProbeGewaehlt) is { } block)
         {
-            var feld = t.ProbeKarte.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(x => x.IsEffectivelyVisible);
-            var auswahl = t.ProbeKarte.GetVisualDescendants().OfType<ComboBox>()
+            var feld = t.ProbeKarte.Nachfahren().OfType<TextBox>().FirstOrDefault(x => x.IsEffectivelyVisible);
+            var auswahl = t.ProbeKarte.Nachfahren().OfType<ComboBox>()
                 .FirstOrDefault(x => x.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(x) == EchtTexte.NeuerBlockKommt);
             var fehlt = new[] { EchtTexte.NachOben, EchtTexte.NachUnten, EchtTexte.HerausName, EchtTexte.Entfernen }
                 .Where(n => Benannt(t.ProbeKarte, n) is not { IsEffectivelyVisible: true }).ToList();
@@ -182,8 +182,8 @@ public static partial class AutoMessung
         // Bewertung (Auflage F): eigene Zeichnung und Musterbild, Zaehlung gruen und rot
         k.Probe(ab + 2);
         await ansicht.BildFertigAsync();
-        var texte = e.ProbeInhalt?.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
-        var bilder = e.ProbeInhalt?.GetVisualDescendants().OfType<StruktogrammBild>().Count(x => x.IsEffectivelyVisible) ?? 0;
+        var texte = e.ProbeInhalt?.Nachfahren().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
+        var bilder = e.ProbeInhalt?.Nachfahren().OfType<StruktogrammBild>().Count(x => x.IsEffectivelyVisible) ?? 0;
         var gruen = texte.Count(z => z.StartsWith("✓ ", StringComparison.Ordinal));
         var rot = texte.Count(z => z.StartsWith("✗ ", StringComparison.Ordinal));
         if (bilder < 2 || !texte.Contains(EchtTexte.EigeneZeichnungTitel) || !texte.Contains(EchtTexte.Musterbild) || gruen == 0 || rot == 0)

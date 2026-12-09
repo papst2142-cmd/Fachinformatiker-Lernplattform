@@ -228,7 +228,7 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
             return;
         }
         _schmal = schmal;
-        foreach (var kasten in this.GetVisualDescendants().OfType<Ergebniskasten>().Concat(_rechenwege.Select(r => r.Kasten)))
+        foreach (var kasten in this.Nachfahren().OfType<Ergebniskasten>().Concat(_rechenwege.Select(r => r.Kasten)))
         {
             kasten.Einheitlich = schmal;
         }

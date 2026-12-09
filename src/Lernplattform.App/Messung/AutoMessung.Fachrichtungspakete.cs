@@ -101,7 +101,7 @@ public static partial class AutoMessung
                     vorWahl.Neu();
                     await vorWahl.Geladen;
                     await ansicht.BildFertigAsync();
-                    var vorKarten = vorWahl.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
+                    var vorKarten = vorWahl.LogischeNachfahren().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
                     Pruefe(name + " Startseite vor der Wahl ohne Karte fehlt", vorKarten.Count == 0 && !Zustand.FachrichtungOffen,
                         vorKarten.Count + " Karten: " + string.Join(" | ", TexteVon(vorKarten)));
                     Zustand.Aendere(w => w[Core.Hilfe.AusbildungFrage.GefragtSchluessel] = "2026-06-15");
@@ -114,9 +114,9 @@ public static partial class AutoMessung
                     dashboard.Neu();
                     await dashboard.Geladen;
                     await ansicht.BildFertigAsync();
-                    var karten = dashboard.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
+                    var karten = dashboard.LogischeNachfahren().OfType<Control>().Where(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis").ToList();
                     var texte = TexteVon(karten);
-                    var knopf = karten.SelectMany(k => k.GetLogicalDescendants().OfType<Button>()).ToList();
+                    var knopf = karten.SelectMany(k => k.LogischeNachfahren().OfType<Button>()).ToList();
                     Pruefe(name + " Startseite eine Karte mit Laden", karten.Count == 1 && karten[0].Name == "FachrichtungFehlt"
                         && texte.Contains(PaketTexte.Format(PaketTexte.FrFehltSicht, name)) && knopf.Count == 1
                         && Avalonia.Automation.AutomationProperties.GetName(knopf[0]) == PaketTexte.Laden + ": " + PaketTexte.Format(PaketTexte.FrFehltSicht, name),
@@ -147,7 +147,7 @@ public static partial class AutoMessung
                     mitPaket.Neu();
                     await mitPaket.Geladen;
                     await ansicht.BildFertigAsync();
-                    Pruefe(name + " Startseite ohne Karte mit Paket", !mitPaket.GetLogicalDescendants().OfType<Control>().Any(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis"),
+                    Pruefe(name + " Startseite ohne Karte mit Paket", !mitPaket.LogischeNachfahren().OfType<Control>().Any(c => c.Name is "FachrichtungFehlt" or "FachrichtungsHinweis"),
                         "nach dem Laden");
                 }
             }
@@ -159,7 +159,7 @@ public static partial class AutoMessung
                 optionen.OeffneBereich(Core.Texte.Optionen.Ausbildung, false);
                 optionen.OeffneBereich(Core.Texte.Optionen.Pakete, false);
                 await ansicht.BildFertigAsync();
-                var sichtbar = optionen.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text ?? "").Where(x => x.Length > 0).ToList();   // LernText zeichnet ueber TextBlock
+                var sichtbar = optionen.Nachfahren().OfType<TextBlock>().Select(x => x.Text ?? "").Where(x => x.Length > 0).ToList();   // LernText zeichnet ueber TextBlock
                 var alt = sichtbar.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"(?<![\p{L}\p{N}_])(SI|AE|DPA|DV)(?![\p{L}\p{N}_])")).ToList();
                 var fehlt = FachrichtungTexte.Kuerzel.Values.Where(k => !sichtbar.Any(s => s.Contains("(" + k + ")", StringComparison.Ordinal))).ToList();
                 fehlt.AddRange(FachrichtungsPaket.Fachrichtungen.Select(f => PaketTexte.Format(PaketTexte.FrName, PaketTexte.Fr(f))).Where(n => !sichtbar.Any(s => s.StartsWith(n, StringComparison.Ordinal))));

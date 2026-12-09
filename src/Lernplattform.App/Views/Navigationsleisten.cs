@@ -286,7 +286,7 @@ public sealed class Navigationsleisten
 
     /// <summary>Start-Test (A 1.15.0, Weisung P12-409): alle Texte der Seitenleiste, fuer die Gegenprobe ohne Kasten LERNSTATUS.</summary>
     public IReadOnlyList<string> SeitenleisteTexteFuerTests =>
-        [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(Seitenleiste).OfType<TextBlock>().Select(t => t.Text ?? "")];
+        [.. Lernplattform.Views.SichtbarerBaum.Nachfahren(Seitenleiste).OfType<TextBlock>().Select(t => t.Text ?? "")];
 
     /// <summary>Start-Test: Klick auf einen Eintrag der Seitenleiste wie mit der Maus.</summary>
     public void KlickFuerTests(string id) => _seitenKnoepfe[id].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));

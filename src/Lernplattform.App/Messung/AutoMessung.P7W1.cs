@@ -497,7 +497,7 @@ public static partial class AutoMessung
     {
         var fehler = new List<string>();
         var seiteRahmen = new Rect(seite.Bounds.Size).Inflate(0.5);
-        foreach (var knopf in seite.Ebene.GetVisualDescendants().OfType<Button>())
+        foreach (var knopf in seite.Ebene.Nachfahren().OfType<Button>())
         {
             if (!knopf.IsEffectivelyVisible || knopf.GetVisualAncestors().OfType<ScrollViewer>().Any())
             {

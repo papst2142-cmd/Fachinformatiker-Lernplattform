@@ -37,7 +37,7 @@ public static class Vorlesen
     /// <summary>Alle Texte einer Flaeche (ohne Symbole und unsichtbare Teile), mit Punkt getrennt.</summary>
     public static string Text(Control flaeche)
     {
-        IEnumerable<TextBlock> bloecke = flaeche is TextBlock t ? [t] : flaeche.GetLogicalDescendants().OfType<TextBlock>();
+        IEnumerable<TextBlock> bloecke = flaeche is TextBlock t ? [t] : flaeche.LogischeNachfahren().OfType<TextBlock>();
         return string.Join(". ", bloecke.Where(b => b.IsVisible && b.FontFamily != Symbole.Familie)
             .Select(b => (b.Inlines?.Text ?? b.Text ?? "").Replace("\u200B", "", StringComparison.Ordinal).Trim())
             .Where(x => x.Length > 0));

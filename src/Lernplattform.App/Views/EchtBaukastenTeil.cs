@@ -142,7 +142,7 @@ public sealed class EchtBaukastenTeil : StackPanel
         _verbinden = false;
         Waehlen(id, aenderung: true);
         // Text gleich eintippen (Tastatur): Fokus ins Textfeld des neuen Bausteins
-        if (EchtBaukasten.MitText(typ) && _karte.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault() is { } feld)
+        if (EchtBaukasten.MitText(typ) && _karte.LogischeNachfahren().OfType<TextBox>().FirstOrDefault() is { } feld)
         {
             Dispatcher.UIThread.Post(() => feld.Focus(), DispatcherPriority.Background);
         }
@@ -250,7 +250,7 @@ public sealed class EchtBaukastenTeil : StackPanel
         }
         Neu(sofort: true);
         var name = Beschriftungen.Einsetzen(methode ? EchtTexte.MethodeNr : EchtTexte.AttributNr, nummer + 1);
-        Dispatcher.UIThread.Post(() => _karte.GetLogicalDescendants().OfType<TextBox>()
+        Dispatcher.UIThread.Post(() => _karte.LogischeNachfahren().OfType<TextBox>()
             .FirstOrDefault(t => Avalonia.Automation.AutomationProperties.GetName(t) == name)?.Focus(), DispatcherPriority.Background);
     }
 
@@ -358,7 +358,7 @@ public sealed class EchtBaukastenTeil : StackPanel
                     {
                         Neu(sofort: true);
                         // Fokus bleibt auf dem gleichen Knopf (Tastatur: mehrmals druecken)
-                        Dispatcher.UIThread.Post(() => _karte.GetLogicalDescendants().OfType<Button>()
+                        Dispatcher.UIThread.Post(() => _karte.LogischeNachfahren().OfType<Button>()
                             .FirstOrDefault(b => Avalonia.Automation.AutomationProperties.GetName(b) == text && b.IsEnabled)?.Focus(),
                             DispatcherPriority.Background);
                     }
