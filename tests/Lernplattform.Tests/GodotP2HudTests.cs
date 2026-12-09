@@ -260,3 +260,47 @@ public sealed class GodotP2HudTests
         Assert.Equal(Core.Design.Symbolfarbe.Auf("#1E1B4B"), SpielHud.XSymbolFarbe("#1E1B4B"));
     }
 }
+
+/// <summary>P2-C2: die Symbole der runden Knoepfe sind dieselben Linien wie in der App (<c>DaumenKnopf.Zeichnen</c>).</summary>
+public sealed class GodotP2HudSymboleTests
+{
+    [Theory]
+    [InlineData("tuer")]
+    [InlineData("bus")]
+    [InlineData("hand")]
+    [InlineData("telefon")]
+    [InlineData("auge")]
+    public void Symbol_GleicheLinienWieDieApp(string name)
+    {
+        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Daumen.cs"));
+        foreach (var (daten, dicke) in SpielHudSymbole.Roh(name))
+        {
+            if (daten.StartsWith('K'))
+            {
+                var w = daten[1..].Split(',');
+                Assert.Contains($"Kopf({w[0]}, {w[1]}, {w[2]});", app, StringComparison.Ordinal);
+                continue;
+            }
+            var erwartet = dicke == 2.4 ? $"Linie(\"{daten}\");" : $"Linie(\"{daten}\", {dicke.ToString(CultureInfo.InvariantCulture)});";
+            Assert.Contains(erwartet, app, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Pfade_WerdenZuLinienzuegen()
+    {
+        foreach (var name in SpielHudSymbole.Namen)
+        {
+            var teile = SpielHudSymbole.Teile(name);
+            Assert.NotEmpty(teile);
+            Assert.All(teile, t => Assert.All(t.Punkte, p => Assert.InRange(p.X, 0, 24)));
+            Assert.All(teile, t => Assert.All(t.Punkte, p => Assert.InRange(p.Y, 0, 24)));
+        }
+        // geschlossener Pfad endet am Anfang, Q wird in 8 Stuecke geteilt
+        var auge = SpielHudSymbole.Zerlegen("M2,12 Q12,3 22,12 Q12,21 2,12 Z", 2.2);
+        Assert.Single(auge);
+        Assert.Equal(auge[0].Punkte[0], auge[0].Punkte[^1]);
+        Assert.Equal(1 + 8 + 8 + 1, auge[0].Punkte.Count);
+        Assert.Throws<FormatException>(() => SpielHudSymbole.Zerlegen("M0,0 C1,1 2,2 3,3", 1));
+    }
+}
