@@ -95,9 +95,10 @@ public class Spiel extends GodotActivity {
             }
         }
         Log.i(TAG, "spiel_start pid=" + Process.myPid() + " ende=" + ende);
-        // vor dem ersten Bild (Startbild) ausblenden, und noch einmal, sobald Godot sein Fenster hat
-        leistenAus("start_vor");
         super.onCreate(savedInstanceState);
+        // sobald Godot sein Fenster hat (noch in onCreate, vor dem ersten Bild des Startbilds) ausblenden. Nicht vor
+        // super.onCreate: dort gibt es noch kein DecorView, getInsetsController() warf eine NullPointerException (godot_spiel
+        // Lauf 48289208887, Emulator: Spiel stuerzte beim Start ab)
         leistenAus("start");
         handler.postDelayed(pruefen, 100);
         waechterStarten();
@@ -195,7 +196,7 @@ public class Spiel extends GodotActivity {
      */
     private void leistenAus(String anlass) {
         Window w = getWindow();
-        if (w == null) {
+        if (w == null || w.peekDecorView() == null) {
             return;
         }
         if (!leistenGegenprobe) {
