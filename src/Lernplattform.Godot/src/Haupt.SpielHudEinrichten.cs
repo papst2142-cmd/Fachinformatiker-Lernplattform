@@ -21,7 +21,6 @@ public partial class Haupt
     private VBoxContainer? _hudUntenText;
     private HFlowContainer? _hudUntenKnoepfe;
     private string? _hudUntenSchluessel;
-    private FontVariation? _hudHalbfett;
 
     /// <summary>Legt die Tafel beim Einrichten (sonst aus); liefert ihre Oberkante in Bildpunkten oder null.</summary>
     private float? HudEinrichtenLegen(StadtSpiel spiel, Vector2 bild, bool modus)
@@ -155,6 +154,11 @@ public partial class Haupt
                     continue;
                 }
                 knopf.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+                if (rechts.Aufgabe == E.Waehlen)
+                {
+                    // Im Karton: der Name steht wie in der App (VerticalAlignment.Center) mittig zur Zeile (Fund Z2, GP-80)
+                    links.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+                }
                 var reihe2 = new HBoxContainer();
                 reihe2.AddThemeConstantOverride("separation", 0);
                 reihe2.AddChild(links);
@@ -173,17 +177,12 @@ public partial class Haupt
     /// <summary>Text wie <c>Schrift.Text</c> der App (Zeilenumbruch, Gewicht Normal, SemiBold oder Bold).</summary>
     private Label HudEinrichtenText(E.Text t)
     {
-        var l = HudLabel(t.Inhalt, t.Groesse, t.Gewicht == "Bold", t.Farbe);
+        // Roboto liegt nur Regular und Bold bei; SemiBold zeigt die App darum fett (naechste schwerere Schnitt, Avalonia): hier auch
+        var l = HudLabel(t.Inhalt, t.Groesse, t.Gewicht is "Bold" or "SemiBold", t.Farbe);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         // Zeilenabstand wie die App (Zeilenhoehe der Schrift); Godot gibt Labels sonst 3 Bildpunkte je Zeile dazu (Fund Z1, GP-78)
         l.AddThemeConstantOverride("line_spacing", 0);
         l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        if (t.Gewicht == "SemiBold")
-        {
-            // Roboto liegt nur Regular und Bold bei: halbfett als leicht verstaerkte Regular (wie SemiBold der App)
-            _hudHalbfett ??= new FontVariation { BaseFont = SchriftArt(false), VariationEmbolden = 0.5f };
-            l.AddThemeFontOverride("font", _hudHalbfett);
-        }
         return l;
     }
 
