@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.56.0
+Die neue Darstellung (Godot, Test) gibt es jetzt auch unter Linux und auf dem Mac.
+
+- Unter Linux (AppImage und tar.gz) und auf dem Mac (Apple-Chip und Intel) ist in den Optionen die Wahl „Godot (Test)“ nicht mehr ausgegraut. Das Spiel startet aus der App wie unter Windows, zeigt das Startbild mit Ring und Zahl bis 100 % und kehrt danach in die App zurück.
+- Beim ersten Start misst die neue Darstellung auch hier OpenGL und Vulkan und nimmt den schnelleren Weg. Hängt ein Weg beim Messen, beendet sich das Spiel nach kurzer Zeit selbst und startet einmal mit dem anderen Weg neu.
+- In den Optionen zeigt die Zeile „Neue Darstellung nutzt“ das Ergebnis der Messung jetzt sofort, auch wenn die Seite während des Spiels offen geblieben ist (vorher erst nach erneutem Öffnen).
+- Die Pakete für Linux und Mac werden dadurch größer (das Spiel liegt jetzt mit drin).
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.3
 Der Wechsel zwischen den Seiten der Lernplattform geht schneller, vor allem auf Tablets und Handys.
 
