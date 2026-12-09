@@ -22,9 +22,20 @@ public partial class Haupt
         // Roboto und JetBrains Mono wie die App (schrift/, Lizenzen wie in der App: Apache-2.0 bzw. OFL)
         if (fest)
         {
-            return _schriftFest ??= GD.Load<FontFile>("res://schrift/JetBrainsMono-Regular.ttf");
+            return _schriftFest ??= SchriftLaden("JetBrainsMono-Regular");
         }
-        return fett ? _schriftFett ??= GD.Load<FontFile>("res://schrift/Roboto-Bold.ttf") : _schriftNormal ??= GD.Load<FontFile>("res://schrift/Roboto-Regular.ttf");
+        return fett ? _schriftFett ??= SchriftLaden("Roboto-Bold") : _schriftNormal ??= SchriftLaden("Roboto-Regular");
+    }
+
+    /// <summary>
+    /// Zeichen auf Viertel-Bildpunkte gesetzt wie Skia in der App (sonst rundet Godot ab Groesse 20 jeden Vorschub auf ganze
+    /// Bildpunkte, und am Handy bricht eine Zeile ein Wort frueher um als in der App).
+    /// </summary>
+    private static FontFile SchriftLaden(string name)
+    {
+        var f = GD.Load<FontFile>("res://schrift/" + name + ".ttf");
+        f.SubpixelPositioning = TextServer.SubpixelPositioning.OneQuarter;
+        return f;
     }
 
     /// <summary>Farbe der Farbwelt (Name, Hexwert, "Pinsel.x", Verlauf = erste Farbe).</summary>
@@ -38,6 +49,8 @@ public partial class Haupt
     {
         l.AddThemeFontOverride("font", SchriftArt(fett, fest));
         l.AddThemeFontSizeOverride("font_size", Pt(groesse));
+        // Zeilenabstand wie die App (Avalonia: Zeilenhoehe der Schrift); Godot gibt Labels sonst 3 Bildpunkte je Zeile dazu
+        l.AddThemeConstantOverride("line_spacing", 0);
         l.AddThemeColorOverride("font_color", TafelFarbe(farbe));
     }
 
@@ -52,8 +65,9 @@ public partial class Haupt
         {
             M.TextBlock t => TextZeichnen(t),
             M.Button b => KnopfZeichnen(b),
-            M.Pillen p => FlussZeichnen(p, 8, 8),
-            M.WrapPanel w => FlussZeichnen(w, 8, 8),
+            // wie Avalonia-WrapPanel ohne Abstand: den Abstand 8 bringt jeder Knopf als Rand (0, 0, 8, 8) mit
+            M.Pillen p => FlussZeichnen(p, 0, 0),
+            M.WrapPanel w => FlussZeichnen(w, 0, 0),
             M.StackPanel s => StapelZeichnen(s),
             M.Grid g => RasterZeichnen(g),
             M.Karte k => KarteZeichnen(k),
@@ -229,6 +243,15 @@ public partial class Haupt
             MouseDefaultCursorShape = Godot.Control.CursorShape.PointingHand,
         };
         FlaecheFarbe(k, hinten);
+        if (!b.IsEnabled && !b.Pille)
+        {
+            // wie FluentTheme bei Button:disabled: Flaeche ButtonBackgroundDisabled (dunkel #33FFFFFF, hell #33000000),
+            // kein Rand; die Schrift behaelt ihre Farbe, dazu Deckkraft 0.4 aus Bau.Knopf
+            k.Fuellung = Bau.Farben.Hell ? new Color(0, 0, 0, 0.2f) : new Color(1, 1, 1, 0.2f);
+            k.Bis = null;
+            k.RandBreite = 0;
+            k.Rand = Colors.Transparent;
+        }
         k.AddChild(l);
         if (b.IsEnabled && b.Klick is { } klick)
         {
@@ -392,20 +415,31 @@ public partial class Haupt
             PlaceholderText = e.PlaceholderText ?? "",
             MaxLength = e.MaxLength,
             Editable = !e.IsReadOnly,
-            CustomMinimumSize = new Vector2(0, Px(40 * M.Schrift.Faktor)),
+            CustomMinimumSize = new Vector2(0, Px(32)),
         };
+        // wie das FluentTheme-TextBox der App (Bau.Eingabe setzt nur Text und Hinweis): Hoehe mindestens 32, Innen 10/6/6/5,
+        // Rand 1, Ecken 3; dunkel Flaeche #66000000 und Rand #99FFFFFF, hell #66FFFFFF und #99000000; Schrift 14
+        var hell = Bau.Farben.Hell;
         feld.AddThemeFontOverride("font", SchriftArt(false));
         feld.AddThemeFontSizeOverride("font_size", Pt(14));
         feld.AddThemeColorOverride("font_color", TafelFarbe("text"));
         feld.AddThemeColorOverride("font_placeholder_color", TafelFarbe("muted"));
-        var stil = new StyleBoxFlat { BgColor = TafelFarbe("card_alt"), BorderColor = TafelFarbe(e.BorderBrush ?? "border") };
+        var stil = new StyleBoxFlat
+        {
+            BgColor = hell ? new Color(1, 1, 1, 0.4f) : new Color(0, 0, 0, 0.4f),
+            BorderColor = e.BorderBrush is { } rand ? TafelFarbe(rand) : hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f),
+        };
         stil.SetBorderWidthAll(Math.Max(1, (int)Px(e.BorderThickness.Left)));
-        stil.SetCornerRadiusAll((int)Px(8));
-        stil.ContentMarginLeft = stil.ContentMarginRight = Px(10);
+        stil.SetCornerRadiusAll((int)MathF.Round(Px(3)));
+        stil.ContentMarginLeft = Px(10);
+        stil.ContentMarginTop = Px(6);
+        stil.ContentMarginRight = Px(6);
+        stil.ContentMarginBottom = Px(5);
         feld.AddThemeStyleboxOverride("normal", stil);
-        var fokus = (StyleBoxFlat)stil.Duplicate();
-        fokus.BorderColor = TafelFarbe("accent");
-        fokus.SetBorderWidthAll(Math.Max(2, (int)Px(2)));
+        feld.AddThemeStyleboxOverride("read_only", stil);
+        // Fokus: Godot legt diesen Stil ueber den normalen; unten ein Strich 2 in der Programmfarbe (Fluent-Art)
+        var fokus = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = TafelFarbe("accent"), BorderWidthBottom = Math.Max(2, (int)Px(2)) };
+        fokus.SetCornerRadiusAll((int)MathF.Round(Px(3)));
         feld.AddThemeStyleboxOverride("focus", fokus);
         feld.TextChanged += t => e.Eintippen(t);
         if (e.InnerRightContent is { } rechts && TafelZeichnen(rechts) is { } r)
@@ -702,6 +736,7 @@ public partial class Haupt
             HorizontalScrollMode = sv.HorizontalScrollBarVisibility == M.ScrollBarVisibility.Disabled ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto,
             VerticalScrollMode = sv.VerticalScrollBarVisibility == M.ScrollBarVisibility.Disabled ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto,
         };
+        LeisteStil(r);
         if (sv.Content is not null && TafelZeichnen(sv.Content) is { } c)
         {
             r.AddChild(c);
@@ -709,5 +744,35 @@ public partial class Haupt
             r.Ready += () => r.CustomMinimumSize = new Vector2(0, c.GetCombinedMinimumSize().Y + Px(4));
         }
         return r;
+    }
+
+    /// <summary>
+    /// Scrollleisten wie App.axaml (A 0.15.0, Python 0.63.2): 6 breit, runde Enden (3), keine Pfeilknoepfe, Spur
+    /// Pinsel.scrollbar, Griff Pinsel.accent (auch unter der Maus und beim Ziehen gleich).
+    /// </summary>
+    private void LeisteStil(ScrollContainer r)
+    {
+        var breite = Px(6);
+        StyleBoxFlat Stil(string farbe)
+        {
+            var st = new StyleBoxFlat { BgColor = TafelFarbe(farbe) };
+            st.SetCornerRadiusAll((int)MathF.Round(Px(3)));
+            st.ContentMarginLeft = st.ContentMarginRight = breite / 2;
+            return st;
+        }
+        foreach (var leiste in new ScrollBar[] { r.GetVScrollBar(), r.GetHScrollBar() })
+        {
+            leiste.AddThemeStyleboxOverride("scroll", Stil("scrollbar"));
+            leiste.AddThemeStyleboxOverride("scroll_focus", Stil("scrollbar"));
+            leiste.AddThemeStyleboxOverride("grabber", Stil("accent"));
+            leiste.AddThemeStyleboxOverride("grabber_highlight", Stil("accent"));
+            leiste.AddThemeStyleboxOverride("grabber_pressed", Stil("accent"));
+            var leer = new ImageTexture();
+            foreach (var name in new[] { "increment", "increment_highlight", "increment_pressed", "decrement", "decrement_highlight", "decrement_pressed" })
+            {
+                leiste.AddThemeIconOverride(name, leer);
+            }
+            leiste.CustomMinimumSize = new Vector2(breite, breite);
+        }
     }
 }

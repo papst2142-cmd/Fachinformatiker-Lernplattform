@@ -94,7 +94,6 @@ public partial class Raster : Container
     {
         var b = new float[Spalten.Length];
         var genutzt = 0f;
-        var benutzt = Spalten.Select((_, i) => Kinder().Any(c => Lage(c).Spalte == i)).ToArray();
         for (var i = 0; i < Spalten.Length; i++)
         {
             if (Fest(Spalten[i]) is { } f)
@@ -107,7 +106,9 @@ public partial class Raster : Container
             }
             genutzt += b[i];
         }
-        var abstaende = SpaltenAbstand * Math.Max(0, benutzt.Count(x => x) - 1);
+        // wie Avalonia-Grid (ColumnSpacing): Abstand zwischen allen Spalten, auch neben leeren (Bau.Zeile "Auto,*,Auto"
+        // ohne Vorderteil ruckt den Text so um den Abstand ein, wie in der App)
+        var abstaende = SpaltenAbstand * Math.Max(0, Spalten.Length - 1);
         var rest = Math.Max(0, gesamt - genutzt - abstaende);
         var sterne = Spalten.Sum(Stern);
         for (var i = 0; i < Spalten.Length; i++)
@@ -122,6 +123,13 @@ public partial class Raster : Container
 
     public float Massstab = 1;
 
+    /// <summary>Breite (Hoehe) ueber mehrere Spalten (Reihen) samt den Abstaenden dazwischen.</summary>
+    private static float Spanne(float[] masse, int von, int anzahl, float abstand)
+    {
+        var n = Math.Min(anzahl, masse.Length - von);
+        return Enumerable.Range(von, n).Sum(i => masse[i]) + (abstand * Math.Max(0, n - 1));
+    }
+
     private (float[] Spalten, float[] Reihen) Masse(float gesamt)
     {
         var sp = SpaltenBreiten(gesamt, Massstab);
@@ -130,7 +138,7 @@ public partial class Raster : Container
         {
             var (s, r, ss, _) = Lage(c);
             r = Math.Min(r, re.Length - 1);
-            var w = Enumerable.Range(s, Math.Min(ss, sp.Length - s)).Sum(i => sp[i]);
+            var w = Spanne(sp, s, ss, SpaltenAbstand);
             var h = HoeheBei(c, w);
             re[r] = Math.Max(re[r], h);
         }
@@ -158,7 +166,7 @@ public partial class Raster : Container
     {
         var breite = Size.X > 0 ? Size.X : 0;
         var (sp, re) = Masse(breite);
-        var autoBreite = Spalten.Select((d, i) => Auto(d) || Fest(d) is not null ? sp[i] : 0).Sum();
+        var autoBreite = Spalten.Select((d, i) => Auto(d) || Fest(d) is not null ? sp[i] : 0).Sum() + (SpaltenAbstand * Math.Max(0, Spalten.Length - 1));
         var h = re.Sum() + (ReihenAbstand * Math.Max(0, re.Length - 1));
         return new Vector2(autoBreite, h);
     }
@@ -174,11 +182,10 @@ public partial class Raster : Container
             return;
         }
         var (sp, re) = Masse(Size.X);
-        var benutzt = Spalten.Select((_, i) => Kinder().Any(c => Lage(c).Spalte == i)).ToArray();
         var x = new float[sp.Length + 1];
         for (var i = 0; i < sp.Length; i++)
         {
-            x[i + 1] = x[i] + sp[i] + (benutzt[i] && sp[i] > 0 ? SpaltenAbstand : 0);
+            x[i + 1] = x[i] + sp[i] + SpaltenAbstand;
         }
         var y = new float[re.Length + 1];
         for (var i = 0; i < re.Length; i++)
@@ -189,9 +196,26 @@ public partial class Raster : Container
         {
             var (s, r, ss, rs) = Lage(c);
             r = Math.Min(r, re.Length - 1);
-            var w = Enumerable.Range(s, Math.Min(ss, sp.Length - s)).Sum(i => sp[i]);
-            var h = Enumerable.Range(r, Math.Min(rs, re.Length - r)).Sum(i => re[i]);
+            var w = Spanne(sp, s, ss, SpaltenAbstand);
+            var h = Spanne(re, r, rs, ReihenAbstand);
             FitChildInRect(c, new Rect2(x[s], y[r], w, h));
+            // senkrecht nicht gestreckt (Text mittig neben einer mehrzeiligen Unterschrift): die Hoehe an der echten Breite
+            // messen; die Mindesthoehe eines Labels mit Umbruch stammt sonst noch von einer schmaleren Breite
+            if ((c.SizeFlagsVertical & SizeFlags.Fill) == 0)
+            {
+                var ch = Math.Min(h, HoeheBei(c, c.Size.X));
+                if (c is Godot.Label l && l.AutowrapMode != TextServer.AutowrapMode.Off)
+                {
+                    var schrift = l.GetThemeFont("font");
+                    var groesse = l.GetThemeFontSize("font_size");
+                    ch = Math.Min(h, schrift.GetMultilineStringSize(l.Text, Godot.HorizontalAlignment.Left, Math.Max(1, c.Size.X), groesse, -1, TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive | TextServer.LineBreakFlag.Mandatory).Y);
+                }
+                var mitte = (c.SizeFlagsVertical & SizeFlags.ShrinkCenter) == SizeFlags.ShrinkCenter;
+                var ende = (c.SizeFlagsVertical & SizeFlags.ShrinkEnd) == SizeFlags.ShrinkEnd;
+                var oben = y[r] + (ende ? h - ch : mitte ? (h - ch) / 2 : 0);
+                c.Position = new Vector2(c.Position.X, oben);
+                c.Size = new Vector2(c.Size.X, ch);
+            }
         }
     }
 }
@@ -340,7 +364,9 @@ public static class TafelMalen
         ecken = Math.Min(ecken, Math.Min(r.Size.X, r.Size.Y) / 2);
         if (bis is { } b)
         {
-            var punkte = RundUmriss(r, ecken);
+            // wie Avalonia-Border: die Flaeche liegt innerhalb des Rands (sonst lugt die ungeglaettete Kante aussen vor)
+            var innen = randBreite > 0 && rand.A > 0 ? Math.Max(1, MathF.Round(randBreite)) * 0.75f : 0;
+            var punkte = RundUmriss(r.Grow(-innen), Math.Max(0, ecken - innen));
             var farben = punkte.Select(p => fuellung.Lerp(b, r.Size.X <= 0 ? 0 : (p.X - r.Position.X) / r.Size.X)).ToArray();
             ziel.DrawPolygon(punkte, farben);
         }

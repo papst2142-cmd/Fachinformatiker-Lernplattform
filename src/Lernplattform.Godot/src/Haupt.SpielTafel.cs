@@ -135,6 +135,21 @@ public partial class Haupt
         HudEingabe(e, ref verbraucht);
     }
 
+    /// <summary>
+    /// Zurueck-Taste des Handys (NotificationWMGoBackRequest): ist die Tafel offen, geht sie eine Seite zurueck wie Escape, und
+    /// die Taste ist verbraucht (true). Sonst false: dann gilt die Taste wie bisher (zurueck in die App). Aufruf durch GP-P2 in
+    /// Haupt.Austausch vor dem Ende (Wunsch in Meldung GP-50).
+    /// </summary>
+    internal bool TafelZurueckTaste()
+    {
+        if (!TafelOffen)
+        {
+            return false;
+        }
+        _spielTafel!.Zurueck();
+        return true;
+    }
+
     // ---------- Ebene ----------
 
     private void TafelEbeneBauen()
@@ -167,6 +182,7 @@ public partial class Haupt
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             SizeFlagsVertical = Godot.Control.SizeFlags.ExpandFill,
         };
+        LeisteStil(_tafelRolle);
         raster.AddChild(_tafelRolle);
         var spaltenRand = Mitte(new MarginContainer(), 14, 24);
         spaltenRand.SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill;
@@ -284,16 +300,26 @@ public partial class Haupt
             return;
         }
         _hinweisKasten?.QueueFree();
+        // wie Kurzhinweis.Zeigen der App: Pinsel.card_hi, Rand in der Farbe, Schrift "Klein" (12) fett,
+        // Innen 18x10, Ecken 18, unten 24 Abstand, mittig, hoechstens 560 breit, 4 s
         var s = TafelMassstab;
-        var l = new Godot.Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = Godot.HorizontalAlignment.Center };
-        SchriftSetzen(l, 14, "text", false);
-        var stil = new StyleBoxFlat { BgColor = TafelFarbe(Bau.Mix("card", farbe, 0.25)), BorderColor = TafelFarbe(farbe) };
+        var l = new Godot.Label { Text = text.Replace("_", "_\u200B", StringComparison.Ordinal), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = Godot.HorizontalAlignment.Center };
+        SchriftSetzen(l, 12, "text", true);
+        var stil = new StyleBoxFlat { BgColor = TafelFarbe(Bau.Hex("card_hi")), BorderColor = TafelFarbe(Bau.Hex(farbe)) };
         stil.SetBorderWidthAll((int)MathF.Ceiling(1 * s));
-        stil.SetCornerRadiusAll((int)MathF.Round(12 * s));
-        stil.SetContentMarginAll(12 * s);
-        _hinweisKasten = new PanelContainer { MouseFilter = Godot.Control.MouseFilterEnum.Ignore };
+        stil.SetCornerRadiusAll((int)MathF.Round(18 * s));
+        stil.ContentMarginLeft = stil.ContentMarginRight = 18 * s;
+        stil.ContentMarginTop = stil.ContentMarginBottom = 10 * s;
+        _hinweisKasten = new PanelContainer { MouseFilter = Godot.Control.MouseFilterEnum.Stop };
         _hinweisKasten.AddThemeStyleboxOverride("panel", stil);
         _hinweisKasten.AddChild(l);
+        _hinweisKasten.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true })
+            {
+                _hinweisRest = 0;
+            }
+        };
         var ebene = _tafelEbeneSpiel!;
         if (!ebene.Visible)
         {
@@ -301,10 +327,25 @@ public partial class Haupt
             ebene = _hinweisEbene ??= NeueHinweisEbene();
         }
         ebene.AddChild(_hinweisKasten);
-        var breite = Math.Min(GetViewport().GetVisibleRect().Size.X - (32 * s), 520 * s);
-        _hinweisKasten.Size = new Vector2(breite, 0);
-        _hinweisKasten.Position = new Vector2((GetViewport().GetVisibleRect().Size.X - breite) / 2, GetViewport().GetVisibleRect().Size.Y - (110 * s));
-        _hinweisRest = 3.0;
+        var bild = GetViewport().GetVisibleRect().Size;
+        var hoechstens = Math.Min(bild.X - (32 * s), 560 * s);
+        var innen = 36 * s;
+        // natuerliche Breite des Textes (eine Zeile), hoechstens die Grenze; dann umbrechen
+        var schrift = l.GetThemeFont("font");
+        var groesse = l.GetThemeFontSize("font_size");
+        var textBreite = schrift.GetStringSize(l.Text, Godot.HorizontalAlignment.Left, -1, groesse).X;
+        var breite = Math.Min(hoechstens, textBreite + innen + 2);
+        // Hoehe selbst rechnen: ein Label mit Umbruch kennt vor dem ersten Layout seine Breite nicht
+        var textHoehe = schrift.GetMultilineStringSize(l.Text, Godot.HorizontalAlignment.Center, breite - innen, groesse).Y;
+        if (textBreite + innen + 2 <= hoechstens)
+        {
+            l.AutowrapMode = TextServer.AutowrapMode.Off;
+        }
+        l.CustomMinimumSize = new Vector2(breite - innen, textHoehe);
+        var groesseKasten = new Vector2(breite, textHoehe + (20 * s));
+        _hinweisKasten.Size = groesseKasten;
+        _hinweisKasten.Position = new Vector2((bild.X - breite) / 2, bild.Y - (24 * s) - groesseKasten.Y);
+        _hinweisRest = 4.0;
     }
 
     private CanvasLayer? _hinweisEbene;

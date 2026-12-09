@@ -292,7 +292,7 @@ public sealed class Pillen : WrapPanel
         _geaendert = geaendert;
         foreach (var (wert, text) in optionen)
         {
-            var knopf = new Button { Text = text, Pille = true, Name = text, Hoehe = 0 };
+            var knopf = new Button { Text = text, Pille = true, Name = text, Hoehe = 0, Margin = new Thickness(0, 0, 8, 8) };
             knopf.Klick = () =>
             {
                 if (Wert != wert)
