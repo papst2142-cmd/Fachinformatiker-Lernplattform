@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Godot;
+using Lernplattform.Core.Design;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
@@ -37,6 +38,7 @@ public partial class Haupt
     private PanelContainer? _hudName;
     private Label? _hudNameText;
     private HudRund? _hudHandy;
+    private HudRund? _hudIch;
     private PanelContainer? _hudHandyZahl;
     private Label? _hudHandyZahlText;
     private PanelContainer? _hudAuswahl;
@@ -64,6 +66,16 @@ public partial class Haupt
     /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="inhalt"/> gefuellt.
     /// </summary>
     partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+
+    /// <summary>
+    /// Ich-Sicht-Knopf (Auge, Weisung GP-64, umgesetzt von P2-B in Haupt.Kamera.cs): <paramref name="moeglich"/> = Kamera gefuehrt
+    /// und nicht beim Einrichten (wie IchKnopfSetzen der App), <paramref name="an"/> = Ich-Sicht aktiv (Knopf leuchtet),
+    /// <paramref name="name"/> = Text fuer Tooltip/Bildschirmleser. Ohne Umsetzung bleibt der Platz frei.
+    /// </summary>
+    partial void KameraIchZustand(ref bool moeglich, ref bool an, ref string name);
+
+    /// <summary>Ich-Sicht ein/aus (wie _ichRund.Getippt der App), umgesetzt von P2-B.</summary>
+    partial void KameraIchUmschalten();
 
     /// <summary>Punkte -> Bildpunkte wie die Tafel (<see cref="TafelMassstab"/>).</summary>
     private float HudP(double punkte) => Px(punkte);
@@ -169,6 +181,11 @@ public partial class Haupt
         _hudName.MouseFilter = Control.MouseFilterEnum.Ignore;
         _hudName.Visible = false;
         _hudWurzel.AddChild(_hudName);
+
+        // Ich-Sicht (Auge): Zustand und Umschalten kommen von P2-B (Haken oben)
+        _hudIch = new HudRund { Symbol = "auge", Visible = false };
+        _hudIch.Getippt += () => KameraIchUmschalten();
+        _hudWurzel.AddChild(_hudIch);
 
         // Spiel-Handy: rundes Symbol mit der Zahl offener Auftraege oben rechts (gruener Rand)
         _hudHandy = new HudRund { Symbol = "telefon", Visible = false };
@@ -340,6 +357,19 @@ public partial class Haupt
         {
             _hudName.Position = new Vector2((float)ecke.X * m, (float)ecke.Y * m);
             _hudName.Size = _hudName.GetCombinedMinimumSize();
+        }
+        var (ichMoeglich, ichAn, ichName) = (false, false, "");
+        KameraIchZustand(ref ichMoeglich, ref ichAn, ref ichName);
+        _hudIch!.Visible = knoepfeAn && ichMoeglich && lage.Ich is not null;
+        if (_hudIch.Visible && lage.Ich is { } li)
+        {
+            _hudIch.TooltipText = ichName;
+            if (_hudIch.Leuchtet != ichAn)
+            {
+                _hudIch.Leuchtet = ichAn;
+                _hudIch.QueueRedraw();
+            }
+            HudRundLegen(_hudIch, li, m);
         }
         var zahl = hud.OffenZahl(spiel);
         _hudHandy!.Visible = knoepfeAn && lage.Telefon is not null;
@@ -765,6 +795,12 @@ public partial class HudRund : Control
     /// <summary>Anteil des Symbols am Durchmesser (App: Rand 6 Punkte um das Symbol).</summary>
     public double SymbolAnteil { get; set; } = -1;
 
+    /// <summary>
+    /// Leuchtet wie DaumenKnopf.Setzen der App (aktiv): Grundfarbe accent fast deckend (0,9), Rand und Symbol in der Farbe, die
+    /// auf accent lesbar ist (<c>Symbolfarbe.Auf</c>), leichter Schein.
+    /// </summary>
+    public bool Leuchtet { get; set; }
+
     public event Action? Getippt;
 
     public event Action? Gedrueckt;
@@ -811,6 +847,21 @@ public partial class HudRund : Control
             var box = new StyleBoxFlat { BgColor = Fuellung };
             box.SetCornerRadiusAll((int)Ecke);
             DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
+        }
+        else if (Leuchtet)
+        {
+            var akzent = Color.FromHtml(Bau.Hex("accent"));
+            var auf = Color.FromHtml(Symbolfarbe.Auf("#" + akzent.ToHtml(false)));
+            // Schein (App: BoxShadow Blur 14, Spread 2, Deckkraft 160/255) als weicher Ring
+            for (var i = 1; i <= 4; i++)
+            {
+                DrawCircle(mitte, (d / 2) + (i * 2), akzent with { A = 0.16f / i });
+            }
+            DrawCircle(mitte, d / 2, akzent with { A = 0.9f });
+            DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, auf with { A = 0.7f }, 1.5f, true);
+            var s0 = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : d - 12;
+            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, auf);
+            return;
         }
         else
         {
