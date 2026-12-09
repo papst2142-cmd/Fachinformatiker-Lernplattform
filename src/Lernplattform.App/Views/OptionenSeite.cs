@@ -1313,7 +1313,7 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
             Text = Zustand.Lernstand.Pfad,
             IsReadOnly = true,
             TextWrapping = TextWrapping.Wrap,
-            FontFamily = new FontFamily("monospace"),
+            FontFamily = Festbreite.Schrift,   // Sammelliste 521: mitgelieferte Schrift statt Systemname "monospace"
         }.Farbe(TextBox.ForegroundProperty, "Pinsel.text").Farbe(TextBox.BackgroundProperty, "Pinsel.card_alt");
         Avalonia.Automation.AutomationProperties.SetName(pfad, LoeschenTexte.DatenbankTitel);
         return new StackPanel

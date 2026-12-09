@@ -53,7 +53,7 @@ public sealed class DiagnoseTeil
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = true,
             MaxHeight = 320,
-            FontFamily = new FontFamily("monospace"),
+            FontFamily = Festbreite.Schrift,   // Sammelliste 521: mitgelieferte Schrift statt Systemname "monospace"
         }.Farbe(TextBox.ForegroundProperty, "Pinsel.text").Farbe(TextBox.BackgroundProperty, "Pinsel.card_alt");
         Avalonia.Automation.AutomationProperties.SetName(_bericht, DiagnoseTexte.Titel);
         _messung = new ToggleSwitch
@@ -126,7 +126,7 @@ public sealed class DiagnoseTeil
                         signal.Margin = new Thickness(0, 6, 0, 0);
                         panel.Children.Add(signal);
                         var befehl = Schrift.Text(befehlText, "Klein", FontWeight.Normal, "Pinsel.text_dim");
-                        befehl.FontFamily = new FontFamily("monospace");
+                        befehl.FontFamily = Festbreite.Schrift;   // Sammelliste 521
                         befehl.VerticalAlignment = VerticalAlignment.Center;
                         befehl.Margin = new Thickness(0, 0, 16, 6);
                         var kopieren = Schrift.Knopf(HaengerTexte.BefehlKopieren);

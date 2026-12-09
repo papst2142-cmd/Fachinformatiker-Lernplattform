@@ -34,7 +34,7 @@ internal static class Eingabe2026
         }.Farbe(TextBox.ForegroundProperty, "Pinsel.text").Farbe(TextBox.BackgroundProperty, "Pinsel.card_alt").Groesse();
         if (fest)
         {
-            feld.FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace");
+            feld.FontFamily = Festbreite.Schrift;   // Sammelliste 521: mitgelieferte Schrift, kein Systemname
         }
         if (breite > 0)
         {

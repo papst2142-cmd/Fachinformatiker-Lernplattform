@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.54.1
+Fehlerbehebungen im Lernteil.
+
+- Am Mac konnte das Programm abstürzen, wenn es in den Optionen den Datenbank-Pfad oder den Problembericht zeigte: dafür wurde eine Schrift des Systems verlangt, die nicht jeder Mac findet. Diese Felder und das SQL-Feld der Prüfung 2026 nutzen jetzt die mitgelieferte Festbreitenschrift, dieselbe wie die Rechner.
+- Ein Wechsel der Farbwelt in den Optionen setzt alle Farben in einem Schritt und ist dadurch schneller.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.54.0
 Der Bereich „Prüfung“ übt jetzt die Abschlussprüfung im Format 2026.
 
