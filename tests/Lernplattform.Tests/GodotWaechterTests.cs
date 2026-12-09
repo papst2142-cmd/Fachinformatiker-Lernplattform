@@ -233,6 +233,10 @@ public sealed class GodotWaechterTests
     /// haelt seinen Faden an, wie <c>Process.Start</c>, solange der Virenschutz das neue Programm prueft), haelt den Aufrufer
     /// nicht an. Die Runde kehrt sofort zurueck; erst wenn der Start fertig ist, endet sie. Gegenprobe: derselbe Starter direkt
     /// ueber <see cref="GodotStart.Runde"/> haelt den aufrufenden Faden an (so war es in A 1.55.0).
+    /// A 1.56.1 (Sammelliste 556, Weisung GP-79 Punkt 3): "laeuft nicht im Aufrufer-Faden" heisst: der Starter laeuft nicht, solange
+    /// der Aufrufer noch im Aufruf steckt, auf dessen Faden. Der Vergleich der Faden-Kennung allein war falsch: im ganzen Lauf ist der
+    /// Pool voll, der Start wartet in der Schlange, bis der Testfaden beim ersten await frei wird, und laeuft dann (richtig im
+    /// Hintergrund) auf demselben Pool-Faden (Kennung 9 = 9). Gegenprobe: direkt gerufen meldet dieselbe Pruefung "im Aufruf".
     /// </summary>
     [Fact]
     public async Task VerzoegerterStart_AppBleibtBedienbar()
@@ -240,20 +244,25 @@ public sealed class GodotWaechterTests
         var daten = Path.Combine(Path.GetTempPath(), "godotstart_" + Guid.NewGuid().ToString("N"));
         var alt = GodotStart.Starter;
         using var frei = new ManualResetEventSlim(false);
-        var aufrufer = Environment.CurrentManagedThreadId;
-        var startFaden = -1;
+        var aufrufer = -1;
+        var imAufruf = false;
+        var startImAufruf = false;
         try
         {
             GodotStart.Starter = ordner =>
             {
-                startFaden = Environment.CurrentManagedThreadId;
+                // laeuft der Starter, waehrend der Aufrufer noch im Aufruf steckt, auf dessen Faden, dann haelt er ihn an
+                Volatile.Write(ref startImAufruf, Volatile.Read(ref imAufruf) && Environment.CurrentManagedThreadId == Volatile.Read(ref aufrufer));
                 // haelt seinen Faden bis zu 30 s an (wie Process.Start waehrend der Pruefung durch den Virenschutz)
                 Assert.True(frei.Wait(TimeSpan.FromSeconds(30)), "Start wurde nie freigegeben");
                 Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), "zurueck");
                 return Task.CompletedTask;
             };
             var uhr = System.Diagnostics.Stopwatch.StartNew();
+            Volatile.Write(ref aufrufer, Environment.CurrentManagedThreadId);
+            Volatile.Write(ref imAufruf, true);
             var runde = GodotStart.RundeImHintergrund(daten, new Uebergabe("niedrig", "2026-12-09", "PC", App));
+            Volatile.Write(ref imAufruf, false);
             var zurueck = uhr.Elapsed;
             Assert.True(zurueck < TimeSpan.FromSeconds(1), "Aufrufer wartete " + zurueck.TotalMilliseconds + " ms");
             Assert.False(runde.IsCompleted);
@@ -262,7 +271,7 @@ public sealed class GodotWaechterTests
             Assert.False(runde.IsCompleted);
             frei.Set();
             await runde.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-            Assert.NotEqual(aufrufer, startFaden);
+            Assert.False(Volatile.Read(ref startImAufruf), "Start lief im Aufrufer-Faden, waehrend der Aufrufer noch im Aufruf steckte");
             // Gegenprobe: direkt gerufen haelt derselbe Starter den aufrufenden Faden an
             frei.Reset();
             var direktUhr = System.Diagnostics.Stopwatch.StartNew();
@@ -271,8 +280,13 @@ public sealed class GodotWaechterTests
                 await Task.Delay(1500).ConfigureAwait(false);
                 frei.Set();
             }, TestContext.Current.CancellationToken);
+            Volatile.Write(ref startImAufruf, false);
+            Volatile.Write(ref aufrufer, Environment.CurrentManagedThreadId);
+            Volatile.Write(ref imAufruf, true);
             var direkt = GodotStart.Runde(daten, new Uebergabe("niedrig", "2026-12-09", "PC", App));
+            Volatile.Write(ref imAufruf, false);
             Assert.True(direktUhr.Elapsed >= TimeSpan.FromSeconds(1.4), "Gegenprobe: direkter Aufruf kehrte nach " + direktUhr.Elapsed.TotalMilliseconds + " ms zurueck");
+            Assert.True(Volatile.Read(ref startImAufruf), "Gegenprobe: die Pruefung erkennt den Start im Aufrufer-Faden nicht");
             await direkt;
             await loslassen;
         }

@@ -198,8 +198,12 @@ public sealed partial class Netz
     /// Bildpruefung P12-645 (Gewerbehof Stufe 3): mit <paramref name="fassadeVorgabe"/> gilt diese Fassade statt der eigenen
     /// (<see cref="Fassade"/> des Netzes vor dem Wegfaerben weiterer Tueren), damit die Flaeche einer weggefaerbten Tuer die Wahl nicht kippt.
     /// </remarks>
+    /// <remarks>
+    /// A 1.56.1 (Weisung GP-74 T1): Ecken in <paramref name="obenWieWand"/> (Tuerplatten) bekommen die Wand-Textur auch auf
+    /// waagerechten Flaechen (Oberkante, Stufe), wenn ihre Farbe zur Fassade gehoert; null = wie bisher.
+    /// </remarks>
     public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null,
-        IReadOnlyList<(int Von, int Bis)>? satteldach = null, Vector3? fassadeVorgabe = null)
+        IReadOnlyList<(int Von, int Bis)>? satteldach = null, Vector3? fassadeVorgabe = null, IReadOnlyList<(int Von, int Bis)>? obenWieWand = null)
     {
         var n = AnzahlEcken;
         if (n == 0)
@@ -217,6 +221,12 @@ public sealed partial class Netz
         static float Hell(Vector3 f) => (0.2126f * f.X) + (0.7152f * f.Y) + (0.0722f * f.Z);
         var fassade = fassadeVorgabe ?? Fassade(gesperrt);
         var markiert = new bool[n];
+        // A 1.56.1 (GP-74 T1): Ecken, deren Flaechen in jeder Richtung als Wand zaehlen (Tuerplatten: auch die Oberseiten)
+        var wieWand = new bool[n];
+        foreach (var (von, bis) in obenWieWand ?? [])
+        {
+            Array.Fill(wieWand, true, von, Math.Min(bis, n) - von);
+        }
         Vector3 Ohne(int e)
         {
             var f = F(e);
@@ -249,7 +259,7 @@ public sealed partial class Netz
                     Setzen(e0, e1, e2, Texturen.Glas);
                 }
             }
-            else if (wand >= 0 && fassade is { } fa && fm.X < 1.5f && fm.Y < 1.5f && MathF.Abs(ny) < 0.3f && Hell(fm) >= 0.1f
+            else if (wand >= 0 && fassade is { } fa && fm.X < 1.5f && fm.Y < 1.5f && (MathF.Abs(ny) < 0.3f || wieWand[e0]) && Hell(fm) >= 0.1f
                 && Vector3.Distance(fm, fa) <= FassadenAbstand)
             {
                 Setzen(e0, e1, e2, wand);

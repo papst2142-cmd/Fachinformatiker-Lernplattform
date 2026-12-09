@@ -1,3 +1,4 @@
+using System.Numerics;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
@@ -98,6 +99,101 @@ public class TuerplatteTests(ITestOutputHelper aus)
         finally
         {
             Tuerfeld.StufeAltFuerProbe = false;
+        }
+    }
+    /// <summary>
+    /// A 1.56.1 (GP-74 T1): liegt die Ecke (Welt) auf der Oberseite eines Teils einer Tuerplatte (<see cref="StadtSzene.PlattenTeile"/>,
+    /// Drehung des Teils beachtet)?
+    /// </summary>
+    internal static bool AufPlatte(StadtSzene szene, float x, float y, float z)
+    {
+        foreach (var i in szene.PlattenTeile)
+        {
+            var t = szene.Teile[i];
+            if (MathF.Abs(y - MathF.Max(t.Y1, t.Y2)) > 0.002f)
+            {
+                continue;
+            }
+            var (px, pz) = (x, z);
+            if (t.Dreh.Z != 0f)
+            {
+                var (sin, cos) = MathF.SinCos(-t.Dreh.Z * MathF.PI / 180);
+                var (dx, dz) = (x - t.Dreh.X, z - t.Dreh.Y);
+                (px, pz) = (t.Dreh.X + (dx * cos) - (dz * sin), t.Dreh.Y + (dx * sin) + (dz * cos));
+            }
+            if (px >= MathF.Min(t.X1, t.X2) - 0.002f && px <= MathF.Max(t.X1, t.X2) + 0.002f
+                && pz >= MathF.Min(t.Z1, t.Z2) - 0.002f && pz <= MathF.Max(t.Z1, t.Z2) + 0.002f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// GP-74 Fund T1 (Talheim-Nord, Chat: "kein weisser Schneerand sichtbar"): im Winter in allen Staenden je Haus die Ecken mit
+    /// Schnee auf der Oberseite eines Teils einer Tuerplatte (Oberkante unter dem Band, Stufe neben dem Vordach). Ergebnis: Haus -> Zahl,
+    /// dazu die Zahl der Platten-Teile und der Haeuser mit Platte.
+    /// </summary>
+    internal static (SortedDictionary<string, int> Schnee, int Teile, SortedSet<string> Haeuser) SchneeAnPlatten()
+    {
+        var stadt = Aktiv.Value.StadtFuer(Aktiv.Value.MitKarte(SpielInhaltTests.Inhalt));
+        var schnee = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var haeuser = new SortedSet<string>(StringComparer.Ordinal);
+        var teile = 0;
+        foreach (var (name, stand) in DaecherTests.Staende())
+        {
+            var szene = StadtSzene.Bauen(stadt, stand, Grafik, jahreszeit: Jahreszeit.Winter);
+            teile += szene.PlattenTeile.Count;
+            foreach (var h in szene.Haeuser.Where(h => szene.PlattenTeile.Any(i => i >= h.TeileVon && i < h.TeileBis)))
+            {
+                haeuser.Add(h.Id);
+                var netz = szene.HausNetz(h);
+                var z = netz.EckenFeld;
+                var zahl = 0;
+                for (var e = 0; e < netz.AnzahlEcken; e++)
+                {
+                    var o = e * Netz.Zahlen;
+                    if (z[o + 4] > Jahreszeitfarben.SchneeDach && Jahreszeitfarben.IstSchnee(new Vector3(z[o + 6], z[o + 7], z[o + 8]))
+                        && AufPlatte(szene, z[o], z[o + 1], z[o + 2]))
+                    {
+                        zahl++;
+                    }
+                }
+                var schluessel = $"{h.Id} ({name})";
+                if (zahl > 0 || !schnee.Keys.Any(k => k.StartsWith(h.Id + " (", StringComparison.Ordinal)))
+                {
+                    schnee[schluessel] = zahl;
+                }
+            }
+        }
+        return (schnee, teile, haeuser);
+    }
+
+    [Fact]
+    public void Winter_KeinSchneeAnDerTuerplatte()
+    {
+        var (schnee, teile, haeuser) = SchneeAnPlatten();
+        aus.WriteLine(string.Join("\n", schnee.Select(s => $"{s.Key}: Schnee-Ecken auf der Platte {s.Value}")));
+        Assert.True(teile >= 20, $"nur {teile} Platten-Teile");
+        Assert.Contains(haeuser, h => h.StartsWith("talheim", StringComparison.Ordinal));
+        Assert.True(schnee.Values.All(v => v == 0), "Schnee an der Tuerplatte: " + string.Join("; ", schnee.Where(s => s.Value > 0).Select(s => $"{s.Key} {s.Value}")));
+    }
+
+    /// <summary>GP-74 T1 Gegenprobe: mit Schnee auf den Platten wie bis A 1.55.4 (<see cref="StadtSzene.PlattenSchneeFuerProbe"/>) findet die Pruefung ihn an Talheim-Nord.</summary>
+    [Fact]
+    public void Gegenprobe_PlattenMitSchnee_Gefunden()
+    {
+        StadtSzene.PlattenSchneeFuerProbe = true;
+        try
+        {
+            var (schnee, _, _) = SchneeAnPlatten();
+            aus.WriteLine(string.Join("\n", schnee.Select(s => $"{s.Key}: Schnee-Ecken auf der Platte {s.Value}")));
+            Assert.Contains(schnee, s => s.Key.StartsWith("talheim", StringComparison.Ordinal) && s.Value > 0);
+        }
+        finally
+        {
+            StadtSzene.PlattenSchneeFuerProbe = false;
         }
     }
 }
