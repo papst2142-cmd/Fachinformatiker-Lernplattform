@@ -10,6 +10,11 @@ set -uo pipefail
 apk=$1; pkg=$2; aus=$3; n=$4
 mkdir -p "$aus"
 adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
+# GP-56 Fund 1: der Emulator braucht eine Navigationsleiste (drei Knoepfe wie Nicos S24), sonst kann die Gegenprobe keine
+# sichtbare Leiste zeigen (godot_spiel Lauf 48304574023: Gegenprobe "nein"). Emulator mit -prop qemu.hw.mainkeys=0 (godot_spiel.yml)
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+sleep 3
+echo "== Navigationsleiste des Emulators: mainkeys=$(adb shell getprop qemu.hw.mainkeys | tr -d '\r') navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r') Fenster=$(adb shell dumpsys window windows | grep -c 'NavigationBar' | tr -d '\r')"
 adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 echo "Start-Activity: $akt"

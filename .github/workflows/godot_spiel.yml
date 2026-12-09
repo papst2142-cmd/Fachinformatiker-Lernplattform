@@ -252,7 +252,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
           script: bash werkzeuge/godot/emulator.sh apk/Lernplattform_Godot_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
       - uses: actions/upload-artifact@v7
         if: always()
