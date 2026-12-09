@@ -13,6 +13,8 @@ namespace Lernplattform.Tests;
 /// unter der alten Lage der Kaesten). Stadt 1 Fassung 5 = Fassung 2 bytegleich plus das Licht der Szene von heute; neu sind nur der
 /// Kopf ("formatversion" 6, "fassung" 5), die Zeile "licht" und die Pruefsumme. Nicos Stadt (Fassung 2) bleibt unveraendert.
 /// Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG5_SCHREIBEN=1</c> (nie von Hand).
+/// Seit A 1.56.1 (Weisung GP-75, Sollwert-Aenderung Nr. 40) gilt Fassung 6 (Licht mit den kleineren Tuerplatten); Fassung 5 bleibt
+/// unveraendert liegen, ihr Licht ist die Rechnung des Spiels mit den Tuerplatten bis A 1.55.4 (<see cref="Tuerfeld.PlatteAltFuerProbe"/>).
 /// </summary>
 public sealed class StadtbauFassung5Tests
 {
@@ -35,6 +37,20 @@ public sealed class StadtbauFassung5Tests
     private static StadtSzene Szene(StadtFassung f) =>
         StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, null, FestDekoTests.Daten.Value);
 
+    /// <summary>A 1.56.1 (GP-75): Rechnung mit den Tuerplatten bis A 1.55.4 (so entstand das Licht der Fassungen 4 und 5).</summary>
+    internal static T MitPlattenBisA1554<T>(Func<T> rechnung)
+    {
+        Tuerfeld.PlatteAltFuerProbe = true;
+        try
+        {
+            return rechnung();
+        }
+        finally
+        {
+            Tuerfeld.PlatteAltFuerProbe = false;
+        }
+    }
+
     [Fact]
     public void Schreiben_NurMitSchalter()
     {
@@ -42,15 +58,15 @@ public sealed class StadtbauFassung5Tests
         {
             return;
         }
-        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 5, Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!);
+        var neu = StadtFassung.MitLichtDatei(Bytes(Datei2), 5, MitPlattenBisA1554(() => Lichtkarte.Rechnen(Szene(StadtbauFassung2Tests.Fassung2.Value))!));
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Datei5), neu);
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Kopie), neu);
     }
 
     [Fact]
-    public void Aktiv_IstFassung5_FormatOhneFund()
+    public void Fassung5_FormatOhneFund()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        var f = Fassung5.Value;
         Assert.Equal(5, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         Assert.Empty(StadtbauPruefung.Format(Py.Lesen(Bytes(Datei5))));
@@ -78,15 +94,16 @@ public sealed class StadtbauFassung5Tests
     }
 
     /// <summary>
-    /// Datei = Spiel: das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 5 rechnet. Gegenprobe: das Licht der
+    /// Datei = Spiel (bis A 1.55.4): das Licht der Datei ist genau das, was die Szene des Spiels zu Fassung 5 mit den Tuerplatten bis
+    /// A 1.55.4 rechnet; mit den Tuerplatten von heute gilt Fassung 6 (<see cref="StadtbauFassung6Tests"/>). Gegenprobe: das Licht der
     /// Fassung 4 weicht davon ab (am Fuss der Betriebswerkstatt, P12-648).
     /// </summary>
     [Fact]
-    public void Licht_GleichDerRechnungDesSpiels_GegenprobeFassung4()
+    public void Licht_GleichDerRechnungDesSpiels_PlattenBisA1554_GegenprobeFassung4()
     {
-        var sz = Szene(Fassung5.Value);
+        var sz = MitPlattenBisA1554(() => Szene(Fassung5.Value));
         var datei = Fassung5.Value.Licht!;
-        var gerechnet = Lichtkarte.Rechnen(sz)!;
+        var gerechnet = MitPlattenBisA1554(() => Lichtkarte.Rechnen(Szene(Fassung5.Value))!);
         Assert.Equal((gerechnet.Breite, gerechnet.Hoehe, gerechnet.X, gerechnet.Z), (datei.Breite, datei.Hoehe, datei.X, datei.Z));
         Assert.True(gerechnet.Rg.AsSpan().SequenceEqual(datei.Rg), "Licht der Datei weicht von der Rechnung des Spiels ab");
         Assert.Same(datei, sz.GebackenesLicht);

@@ -293,7 +293,7 @@ public sealed partial class StadtSzene
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
         {
-            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege, gehwegLinien), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
         }
         // Nachtrag 1 zu P7-13 (Wunsch 1): Baeume weichen Strassen, Fusswegen, Gleisen und dem Fluss aus
         var baeume = new BaumPlaner([
@@ -330,6 +330,8 @@ public sealed partial class StadtSzene
         var haeuser = new List<StadtHaus>();
         var fensterJeHaus = new Dictionary<string, List<(int, Vector3)>>();
         var alleFenster = new List<(int Teil, Vector3 Wand)>();
+        // A 1.56.1 (Weisung GP-74 T1): Teile der Tuerplatten, sie bekommen keinen Schnee (sonst weisser Strich an jeder Stufe)
+        var plattenTeile = new HashSet<int>();
         // Welle A 0.70.0 (Sammelliste 314): fein gedrehte Gebaeude ohne Ort werden im Rahmen des Hauses gebaut und erst nach ihrer
         // Tuer (Zierweg unten) als Ganzes gedreht
         var feinOffen = new List<FeinBau>();
@@ -499,8 +501,13 @@ public sealed partial class StadtSzene
             Tuerfeld.Feld? feld = null;
             if (!modellTuer && grafik is not null && stueckeBis > stueckeVon)
             {
+                var plattenVon = teile.Count;
                 feld = Tuerfeld.Bauen(teile, stuecke, stueckeVon, stueckeBis, grafik, i => umgefaerbt.GetValueOrDefault(i) ?? grafik.Modell(stuecke[i].Name),
                     wand, aussen, hoehe);
+                if (!Tuerfeld.PlatteAltFuerProbe && !Tuerfeld.StufeAltFuerProbe)
+                {
+                    plattenTeile.UnionWith(Enumerable.Range(plattenVon, teile.Count - plattenVon));
+                }
                 if (feld is { } fd)
                 {
                     hinten = MathF.Max(0f, tiefe + hinten - fd.Vorn);
@@ -546,7 +553,7 @@ public sealed partial class StadtSzene
                     teile[nr] = f with { Farbe = wandFarbe };
                 }
             }
-            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null },
+            return MitVorher(new StadtTuer(ort, mitte, aussen, anfang, false, hoehe, hinten) { Gerueckt = gerueckt, Feld = feld is not null, Platte = feld },
                 eckWeg != 0f || gerueckt != 0f || feld is not null);
         }
         var zierWege = new List<(int Tuer, int Band)>();
@@ -658,7 +665,7 @@ public sealed partial class StadtSzene
                 ortSchluessel = OrtSchluessel(stadt, ort, id, sichtbar, StadtTueren.ModellVersatz(stadt, id), sichtbareOrte.Contains(id), sperrenText);
                 if (vorrat.Orte.TryGetValue(id, out var alt) && (alt.Schluessel == ortSchluessel || (vorrat.FalschUebernehmenFuerTests && orteNeu.Count == 0)))
                 {
-                    OrtEinsetzen(alt, teile, stuecke, hindernisse, baeume, alleFenster, umgefaerbt, tueren, haeuser, orte, signatur);
+                    OrtEinsetzen(alt, teile, stuecke, hindernisse, baeume, alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
                     orteNeu[id] = alt;
                     ortBloecke[id] = [.. hindernisse.Skip(ortHv)];
                     vorrat.Uebernommen++;
@@ -751,7 +758,7 @@ public sealed partial class StadtSzene
             if (ortSchluessel is not null)
             {
                 orteNeu[id] = OrtFesthalten(ortSchluessel, ortTv, ortSv, ortHv, ortBv, ortFv, ortTuer, ortHaus, teile, stuecke, hindernisse, baeume,
-                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur);
+                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
             }
         }
         if (vorrat is not null)
@@ -1105,6 +1112,7 @@ public sealed partial class StadtSzene
             LichtTeile = alleFenster.Where(f => teile[f.Teil].Farbe != Farben.Fenster && teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil)
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
+            PlattenTeile = plattenTeile,
             ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,

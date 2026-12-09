@@ -226,7 +226,9 @@ public sealed class SpielJahreszeitFarbenTests
                 for (var i = 0; i < f.Count; i++)
                 {
                     var oben = MathF.Abs(e[(i * Netz.Zahlen) + 4]);
-                    if (oben > Jahreszeitfarben.SchneeDach && e[(i * Netz.Zahlen) + 1] > Jahreszeitfarben.DachAb && !baumfarben.Contains(fs[i]))
+                    // A 1.56.1 (GP-74 T1): die Oberseiten der Tuerplatten sind kein Dach und tragen keinen Schnee (TuerplatteTests prueft das)
+                    if (oben > Jahreszeitfarben.SchneeDach && e[(i * Netz.Zahlen) + 1] > Jahreszeitfarben.DachAb && !baumfarben.Contains(fs[i])
+                        && !TuerplatteTests.AufPlatte(szene, e[i * Netz.Zahlen], e[(i * Netz.Zahlen) + 1], e[(i * Netz.Zahlen) + 2]))
                     {
                         Assert.True(Jahreszeitfarben.IstSchnee(f[i]), haus.Id + ": Dach ohne Schnee " + f[i]);
                         dach++;

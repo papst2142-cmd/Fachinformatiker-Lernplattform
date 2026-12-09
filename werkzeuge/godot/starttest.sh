@@ -23,7 +23,7 @@ runde() { # $1 Name
 }
 runde runde1
 runde runde2
-grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerwege|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
+grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
 python3 -I - "$a" "$aus" <<'PY'
@@ -37,11 +37,22 @@ import re
 ab = re.findall(r"Abgesenkt \(soll/ist\): (.*)", r2)
 schere_ok = bool(ab) and "nicht abgesenkt" not in ab[-1] and all(x == y for x, y in re.findall(r"(\d+)/(\d+)", ab[-1]))
 print("Schere: " + (ab[-1] if ab else "keine Zeile"))
+# A 1.56.1 (GP-71): keine Tuerplatte deckt ein Fenster
+tp = re.findall(r"Tuerplatten: Tueren (\d+), mit Platte (\d+), deckt Fenster (\d+)", r2)
+tuerplatten_ok = bool(tp) and int(tp[-1][0]) > 0 and tp[-1][2] == "0"
+print("Tuerplatten: " + ("Tueren %s, mit Platte %s, deckt Fenster %s" % tp[-1] if tp else "keine Zeile"))
 # GP-56 Fund 2: kein Pflasterstueck eines Wegs auf Bodenhoehe (Rinne im Tuerweg), Gegenprobe Schere.WegAltFuerProbe
 tw = re.findall(r"Tuerwege: Tueren (\d+), mit Fehler (\d+), Pflasterstuecke am Boden (\d+)", r2)
 tuerwege_ok = bool(tw) and int(tw[-1][0]) > 0 and tw[-1][1] == "0" and tw[-1][2] == "0"
 print("Tuerwege: " + ("Tueren %s, mit Fehler %s, Pflasterstuecke am Boden %s" % tw[-1] if tw else "keine Zeile"))
-ok = schere_ok and tuerwege_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# GP-72/GP-76: an keinem Stoss zweier Wege (Weg, Gehweg, Strasse, Steg) ein Strich, Spalt, eine Stufe (auch kein Laternenfuss
+# tiefer als der Gehweg), keine Luecke in der Bordsteinkante und kein Loch in der Kante; Gegenproben
+# Schere.StossAltFuerProbe (Striche), Fusswege.AnGehwegAltFuerTests (Spalt am Weg vom Steg), Schere.FugeAltFuerProbe (Loch),
+# Schere.SockelAltFuerProbe (Laternenfuss Stufe 12 cm), Schere.EckeAltFuerProbe (Luecke)
+ws = re.findall(r"Wege-Stoss: Stossstellen (\d+) \(.*?\), mit Strich (\d+), Spalt (\d+), Stufe (\d+), Luecke (\d+), Loch (\d+)", r2)
+wegestoss_ok = bool(ws) and int(ws[-1][0]) > 0 and ws[-1][1:] == ("0", "0", "0", "0", "0")
+print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Luecke %s, Loch %s" % ws[-1] if ws else "keine Zeile"))
+ok = schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")
