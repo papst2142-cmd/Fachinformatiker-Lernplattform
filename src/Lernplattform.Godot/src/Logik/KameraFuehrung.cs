@@ -40,6 +40,7 @@ public sealed class KameraFuehrung
     private double _abstandZwei, _winkelZwei, _mitteZwei;
     private double _uhr, _folgenAb, _nachlaufBis;
     private (float X, float Z) _figurVorher = (float.NaN, float.NaN);
+    private string? _flaecheVorher;
     private bool _ichWarAn;
     private string? _innenGeladen;
 
@@ -170,8 +171,14 @@ public sealed class KameraFuehrung
 
     // ---------- Finger (wie StadtFlaeche.Sticks.cs) ----------
 
-    /// <summary>Freier Bereich der Sticks (zwischen Kopfzeile und Tafel).</summary>
-    public Sticks.Bereich StickBereich => new(Breite, Hoehe, Frei.Oben, Frei.Unten);
+    /// <summary>
+    /// Bereich der Sticks wie <c>StadtFlaeche.StickBereich</c> der App (Sperren der Knoepfe, feste Sticks am Handy); setzt das HUD
+    /// (P2-C2) je Bild in denselben Punkten wie Finger und Flaeche. Ohne Angabe nur der freie Bereich zwischen Kopfzeile und Tafel.
+    /// </summary>
+    public Sticks.Bereich? StickBereichVorgabe { get; set; }
+
+    /// <summary>Freier Bereich der Sticks (zwischen Kopfzeile und Tafel, oder die Vorgabe des HUD).</summary>
+    public Sticks.Bereich StickBereich => StickBereichVorgabe ?? new(Breite, Hoehe, Frei.Oben, Frei.Unten);
 
     /// <summary>Finger setzt auf.</summary>
     public void FingerAuf(long id, double x, double y)
@@ -375,8 +382,12 @@ public sealed class KameraFuehrung
             Kamerabedienung.RechteMaus(kamera, Fest, new Kameragriff.Schritt(Kameragriff.Art.Drehen, Dy: dy, Grad: (float)dx * Kameragriff.GradJePunkt));
         }
         var figur = (Spiel.FigurX, Spiel.FigurZ);
-        var geht = Spiel.Geht || figur != _figurVorher;
+        // Sprung der Figur beim Wechsel der Flaeche (Betreten, Verlassen) ist kein Gehen: die App folgt nur nach
+        // Fortschreiten/Mitfahrt/Gehtasten, die neue Innenkamera bleibt so auf der Raummitte (StadtFlaeche.InnenNeu, Fund P2-D)
+        var flaeche = Spiel.FlaecheId;
+        var geht = Spiel.Geht || (figur != _figurVorher && flaeche == _flaecheVorher);
         _figurVorher = figur;
+        _flaecheVorher = flaeche;
         if (geht)
         {
             _nachlaufBis = _uhr + NachlaufSekunden;

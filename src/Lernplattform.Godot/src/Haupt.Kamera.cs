@@ -35,7 +35,8 @@ public partial class Haupt
         {
             EinstellungenDerKameraLesen(_kern);
             _kameraFuehrung = new KameraFuehrung(spiel);
-            _punktFaktor = PunktFaktor();
+            // Punkte wie Tafel und HUD (TafelMassstab, P2-C/P2-C2): Finger, Sticks, freier Bereich und Schilder in denselben Punkten
+            _punktFaktor = TafelMassstab;
             GD.Print($"KAMERA wie im Spiel, Punktfaktor {_punktFaktor:0.00}");
         }
         return _kameraFuehrung;
@@ -58,19 +59,6 @@ public partial class Haupt
         {
             GD.PrintErr("KAMERA_OPTIONEN_FEHLER " + f.Message);
         }
-    }
-
-    /// <summary>Bildpunkte je Punkt wie die App (Android: dpi/160, Windows: dpi/96, sonst die Skalierung des Bildschirms).</summary>
-    private static float PunktFaktor()
-    {
-        var s = DisplayServer.WindowGetCurrentScreen();
-        var f = OS.GetName() switch
-        {
-            "Android" => DisplayServer.ScreenGetDpi(s) / 160f,
-            "Windows" => DisplayServer.ScreenGetDpi(s) / 96f,
-            _ => DisplayServer.ScreenGetScale(s),
-        };
-        return f is > 0.5f and < 8f ? f : 1f;
     }
 
     partial void KameraFuehren(float dt, ref bool erledigt)
