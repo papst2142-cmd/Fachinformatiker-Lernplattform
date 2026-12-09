@@ -79,6 +79,7 @@ public partial class Haupt
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
         DurchsichtNachKamera(f);
         SchilderNachKamera(f);
+        EinrichtenNachKamera(f);
         erledigt = true;
     }
 
@@ -87,6 +88,9 @@ public partial class Haupt
 
     /// <summary>Teil P2-B (GP-64): nach der Kamera die Namensschilder ueber den Haeusern setzen (Haupt.KameraSchilder.cs, bis zum Bild-OK lokal).</summary>
     partial void SchilderNachKamera(KameraFuehrung f);
+
+    /// <summary>Je Bild nach der Kamera: Markierung beim Einrichten (Vorschau, Auswahl; Haupt.KameraEinrichten.cs).</summary>
+    partial void EinrichtenNachKamera(KameraFuehrung f);
 
     /// <summary>Godot-Kamera genau auf die Lage der Engine setzen.</summary>
     private void KameraAnwenden(KameraFuehrung.Lage l, Vector3 ursprung)
