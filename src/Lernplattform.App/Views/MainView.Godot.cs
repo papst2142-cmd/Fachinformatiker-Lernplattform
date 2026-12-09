@@ -42,8 +42,13 @@ public partial class MainView
             var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben().MitSpielPaketen();
             uebergabe = MitFenster(uebergabe);
             SpeicherFreigeben();
-            await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
+            var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
             NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            // Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel des Godot-Teils in den Lernteil, wie SpielWege der App
+            if (rueckgabe?.LernWeg is { } weg)
+            {
+                await (weg.Treffer is { } treffer ? TrefferOeffnenAsync(treffer, "", ausSpiel: true) : SpielKartenAsync(weg.Fachbereich, weg.Thema));
+            }
         }
         catch (Exception e)
         {

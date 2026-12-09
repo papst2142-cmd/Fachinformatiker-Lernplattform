@@ -228,26 +228,86 @@ public sealed record SpielPaket(long Stand, long Aufgaben)
 /// </summary>
 public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, double Mitte, double P95, string Hinweis)
 {
-    public string Json() => Austausch.Text(new JsonObject
+    /// <summary>
+    /// Phase 2 (Wunsch P2-C in Meldung GP-50): der Spieler hat in der Tafel einen Weg in den Lernteil gewaehlt (Knopf "Lernen"
+    /// oder ein Suchtreffer, wie <c>SpielWege</c> der App). Die App oeffnet ihn nach der Runde. null = keiner.
+    /// </summary>
+    public LernWeg? LernWeg { get; init; }
+
+    public string Json()
     {
-        ["format"] = Austausch.Format,
-        ["weg"] = Weg,
-        ["laden_ms"] = Math.Round(LadenMs, 1),
-        ["bilder_je_s"] = Math.Round(BilderJeS, 1),
-        ["bildabstand_mitte_ms"] = Math.Round(Mitte, 2),
-        ["bildabstand_95_ms"] = Math.Round(P95, 2),
-        ["hinweis"] = Hinweis,
-    });
+        var o = new JsonObject
+        {
+            ["format"] = Austausch.Format,
+            ["weg"] = Weg,
+            ["laden_ms"] = Math.Round(LadenMs, 1),
+            ["bilder_je_s"] = Math.Round(BilderJeS, 1),
+            ["bildabstand_mitte_ms"] = Math.Round(Mitte, 2),
+            ["bildabstand_95_ms"] = Math.Round(P95, 2),
+            ["hinweis"] = Hinweis,
+        };
+        if (LernWeg is { } w)
+        {
+            o["lernweg"] = w.Json();
+        }
+        return Austausch.Text(o);
+    }
 
     public static Rueckgabe? Lesen(string? text)
     {
         var o = Austausch.Objekt(text);
         return o is null || Austausch.Zahl(o, "format") != Austausch.Format ? null
             : new Rueckgabe(Austausch.Txt(o, "weg"), Austausch.Kommazahl(o, "laden_ms"), Austausch.Kommazahl(o, "bilder_je_s"),
-                Austausch.Kommazahl(o, "bildabstand_mitte_ms"), Austausch.Kommazahl(o, "bildabstand_95_ms"), Austausch.Txt(o, "hinweis"));
+                Austausch.Kommazahl(o, "bildabstand_mitte_ms"), Austausch.Kommazahl(o, "bildabstand_95_ms"), Austausch.Txt(o, "hinweis"))
+            {
+                LernWeg = LernWeg.Lesen(o["lernweg"] as JsonObject),
+            };
     }
 
     public static string Zahl(double d) => d.ToString("0.0", CultureInfo.InvariantCulture);
+}
+
+/// <summary>
+/// Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel in den Lernteil, wie <c>SpielWege</c> der App: <see cref="Karten"/>
+/// (Karteikarten zu Fachbereich und Thema, beide wahlweise) oder <see cref="Suchtreffer"/> (ein Treffer der Suche).
+/// </summary>
+public sealed record LernWeg(string Art, string? Fachbereich, string? Thema, Core.Suche.SuchTreffer? Treffer)
+{
+    public const string ArtKarten = "karten";
+    public const string ArtTreffer = "treffer";
+
+    public static LernWeg Karten(string? fachbereich, string? thema) => new(ArtKarten, fachbereich, thema, null);
+
+    public static LernWeg Suchtreffer(Core.Suche.SuchTreffer t) => new(ArtTreffer, null, null, t);
+
+    public JsonObject Json()
+    {
+        var o = new JsonObject { ["art"] = Art };
+        if (Treffer is { } t)
+        {
+            o["treffer_art"] = t.Art;
+            o["fachbereich"] = t.Fachbereich;
+            o["titel"] = t.Titel;
+            o["detail"] = t.Detail;
+        }
+        else
+        {
+            o["fachbereich"] = Fachbereich;
+            o["thema"] = Thema;
+        }
+        return o;
+    }
+
+    private static string? Wahl(JsonObject o, string name) => o[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    /// <summary>null bei fehlendem oder unbekanntem Weg (dann bleibt die App, wo sie ist).</summary>
+    public static LernWeg? Lesen(JsonObject? o) => o is null ? null : Wahl(o, "art") switch
+    {
+        ArtKarten => Karten(Wahl(o, "fachbereich"), Wahl(o, "thema")),
+        ArtTreffer when Wahl(o, "treffer_art") is { } art && Wahl(o, "titel") is { } titel =>
+            Suchtreffer(new Core.Suche.SuchTreffer(art, Wahl(o, "fachbereich"), titel, Wahl(o, "detail") ?? "")),
+        _ => null,
+    };
 }
 
 /// <summary>GP-50 Fund 1: Rechteck in Bildpunkten ("x,y,breite,hoehe"), bezogen auf die linke obere Ecke aller Bildschirme.</summary>

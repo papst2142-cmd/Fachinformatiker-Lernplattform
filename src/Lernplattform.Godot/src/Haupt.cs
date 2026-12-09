@@ -45,6 +45,8 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
+        // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
+        GetTree().QuitOnGoBack = false;
         if (AustauschStart())
         {
             return;
