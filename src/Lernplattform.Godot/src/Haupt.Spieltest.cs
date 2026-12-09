@@ -1,6 +1,7 @@
 using Godot;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -36,7 +37,7 @@ public partial class Haupt
         {
             Directory.CreateDirectory(ordner);
             var g = SpielGrundlage.Laden(Quelle.Lesen);
-            var anlegen = SpielAnbindung.Oeffnen(ordner, "PC", g);
+            var anlegen = SpielAnbindung.Oeffnen(ordner, "PC", g, Festzeit.Heute, Jahreszeiten.Heute);
             if (anlegen.NurAnsehen != SpielAnbindung.GrundOhneFigur)
             {
                 throw new InvalidOperationException("Ordner nicht leer: " + anlegen.NurAnsehen);
@@ -44,7 +45,7 @@ public partial class Haupt
             anlegen.Verwaltung.NeuerLauf(1);
             anlegen.Verwaltung.Ablauf!.Profil("Spieltest", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "schwarz" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
             anlegen.Beenden();
-            _test = SpielAnbindung.Oeffnen(ordner, "PC", g);
+            _test = SpielAnbindung.Oeffnen(ordner, "PC", g, Festzeit.Heute, Jahreszeiten.Heute);
             var spiel = _test.Spiel ?? throw new InvalidOperationException("kein Spiel: " + _test.NurAnsehen);
             _testZiel = spiel.Szene.Orte.First(o => o.Id != spiel.Jetzt.Ort && spiel.HatInnenraum(o.Id)).Id;
             GD.Print("SPIELTEST start " + spiel.Jetzt.Ort + " | " + spiel.Kopfzeile + " -> " + _testZiel);
@@ -75,7 +76,7 @@ public partial class Haupt
         {
             var lage = spiel.Jetzt.Ort + " | " + spiel.Kopfzeile;
             _test.Beenden();
-            var neu = SpielAnbindung.Oeffnen(SpieltestOrdner()!, "PC", SpielGrundlage.Laden(Quelle.Lesen));
+            var neu = SpielAnbindung.Oeffnen(SpieltestOrdner()!, "PC", SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute);
             var lageNeu = neu.Spiel is { } n ? n.Jetzt.Ort + " | " + n.Kopfzeile : "kein Spiel";
             _test = null;
             SpieltestEnde(spiel.Jetzt.Ort == _testZiel && lage == lageNeu && neu.Schreibfehler == 0
