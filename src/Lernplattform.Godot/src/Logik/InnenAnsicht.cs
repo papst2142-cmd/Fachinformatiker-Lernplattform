@@ -32,6 +32,16 @@ public sealed class InnenAnsicht
     /// </summary>
     public static float FigurY => Tiefe + (Kapsel.MitteY * (KapselFaktor - 1f));
 
+    /// <summary>
+    /// GP-60 Fund D1: Breite der Kapsel drinnen wie der Rumpf der Figur (<see cref="Figur.ArmAb"/> der Figurhoehe von der Mitte),
+    /// nicht der Radius des Laufrasters der Stadt mal <see cref="KapselFaktor"/> (das war 0,52 statt 0,36 und wirkte breit und quer).
+    /// Faktor auf den Radius der Stadt-Kapsel.
+    /// </summary>
+    public static float KapselBreiteFaktor => Figur.ArmAb * Innenraum.FigurHoehe / Kapsel.Radius;
+
+    /// <summary>Radius einer Kapsel drinnen (Personen bekommen ein eigenes Netz in dieser Groesse).</summary>
+    public static float RadiusInnen => Figur.ArmAb * Innenraum.FigurHoehe;
+
     private readonly Dictionary<InnenPerson, (float X, float Z, float Blick, bool Sitzt)> _personen = [];
 
     private InnenAnsicht(Innenraum raum) => Raum = raum;

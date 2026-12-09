@@ -24,7 +24,8 @@ public partial class Haupt
     private readonly HashSet<InnenWand> _innenDurch = [];
     private readonly Dictionary<InnenPerson, (MeshInstance3D Koerper, Label3D? Ausruf)> _innenPersonen = [];
     private static readonly Color InnenHintergrund = new(0.16f, 0.13f, 0.22f);
-    private static readonly Color PersonFarbe = new(0.62f, 0.58f, 0.70f);
+    // GP-60 D2: kraeftige Farbe (klar sichtbar auf hellen Boeden), bis die Figur-Quelle von P2-C (FigurAnlageFarben.Kapsel) kommt
+    private static readonly Color PersonFarbe = new(0.92f, 0.42f, 0.10f);
     private static readonly Color AuftragFarbe = new(0.20f, 0.78f, 0.35f);
 
     partial void SzeneGewechselt(bool drinnen)
@@ -65,7 +66,7 @@ public partial class Haupt
         }
         // Figur im Raum (der Kern fuehrt sie, Haupt.Spiel.cs setzt den Boden der Stadt): auf den Boden des Innenraums, in Raumgroesse
         _ort = new Vector3(spiel.FigurX, InnenAnsicht.FigurY, spiel.FigurZ);
-        _figur.Scale = Vector3.One * InnenAnsicht.KapselFaktor;
+        _figur.Scale = new Vector3(InnenAnsicht.KapselBreiteFaktor, InnenAnsicht.KapselFaktor, InnenAnsicht.KapselBreiteFaktor);
         _umgebung.Environment.BackgroundColor = InnenHintergrund;
         _umgebung.Environment.FogLightColor = InnenHintergrund;
         _umgebung.Environment.GlowEnabled = false;
@@ -100,10 +101,10 @@ public partial class Haupt
             {
                 continue;
             }
-            var hoehe = Kapsel.Hoehe * InnenAnsicht.KapselFaktor * (sitzt ? 0.72f : 1f);
+            var hoehe = Innenraum.FigurHoehe * (sitzt ? 0.72f : 1f);
             k.Koerper.Position = new Vector3(x, InnenAnsicht.Tiefe + (hoehe / 2f), z);
             k.Koerper.Rotation = new Vector3(0, blick, 0);
-            k.Koerper.Scale = new Vector3(InnenAnsicht.KapselFaktor, InnenAnsicht.KapselFaktor * (sitzt ? 0.72f : 1f), InnenAnsicht.KapselFaktor);
+            k.Koerper.Scale = new Vector3(1f, sitzt ? 0.72f : 1f, 1f);
             if (k.Ausruf is { } ausruf)
             {
                 ausruf.Position = new Vector3(x, InnenAnsicht.Tiefe + Innenraum.FigurHoehe + 0.25f, z);
@@ -135,7 +136,7 @@ public partial class Haupt
         {
             var koerper = new MeshInstance3D
             {
-                Mesh = new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe },
+                Mesh = new CapsuleMesh { Radius = InnenAnsicht.RadiusInnen, Height = Innenraum.FigurHoehe },
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = PersonFarbe, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             };
             AddChild(koerper);
