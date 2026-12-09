@@ -20,6 +20,18 @@ public sealed class InnenAnsicht
     /// </summary>
     public const float Tiefe = -500f;
 
+    /// <summary>
+    /// Die Kapsel (Platzhalter der Figur, GP-37) drinnen in der Groesse der Figur im Innenraum (<see cref="Innenraum.FigurHoehe"/>),
+    /// draussen 1: Faktor auf die Stadt-Kapsel (<see cref="Kapsel"/>).
+    /// </summary>
+    public static float KapselFaktor => Innenraum.FigurHoehe / Kapsel.Hoehe;
+
+    /// <summary>
+    /// Hoehe des Figurpunkts drinnen, so dass die Kapsel (Mitte bei Punkt + <see cref="Kapsel.MitteY"/>, verkleinert um
+    /// <see cref="KapselFaktor"/>) auf dem Boden des Innenraums steht.
+    /// </summary>
+    public static float FigurY => Tiefe + (Kapsel.MitteY * (KapselFaktor - 1f));
+
     private readonly Dictionary<InnenPerson, (float X, float Z, float Blick, bool Sitzt)> _personen = [];
 
     private InnenAnsicht(Innenraum raum) => Raum = raum;
