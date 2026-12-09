@@ -101,6 +101,11 @@ public static class Messwerte
             sb.AppendLine(string.Create(inv,
                 $"{name}: {werte.Count}x, Mittel {mittel:F0} ms, Median {median:F0} ms, Hoechstwert {max:F0} ms"));
         }
+        // Sammelliste 545 (Weisung L-45): je Zielseite erstes Oeffnen und langsamster Wechsel mit Teilen
+        foreach (var z in Programm.SeitenwechselMessung.JeSeite())
+        {
+            sb.AppendLine(z);
+        }
         // macOS liefert keinen Hoechstwert (0), dann "nicht lesbar" statt 0 MB.
         var spitze = p.PeakWorkingSet64 > 0 ? string.Create(inv, $"{p.PeakWorkingSet64 / 1048576.0:F0} MB") : "nicht lesbar";
         sb.AppendLine(string.Create(inv,

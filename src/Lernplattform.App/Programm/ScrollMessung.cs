@@ -62,7 +62,8 @@ internal static class ScrollMessung
     private static void Bild(TopLevel oben)
     {
         var jetzt = Stopwatch.GetTimestamp();
-        double? abstand = _letztesBild == 0 ? null : Stopwatch.GetElapsedTime(_letztesBild, jetzt).TotalMilliseconds;
+        // Sammelliste 545: Bilder eines Seitenwechsels zaehlen nicht als Scrollen (eigene Zeilen in seitenwechsel.log)
+        double? abstand = _letztesBild == 0 || SeitenwechselMessung.Laeuft ? null : Stopwatch.GetElapsedTime(_letztesBild, jetzt).TotalMilliseconds;
         _letztesBild = jetzt;
         var (g0, g1, g2, b) = Zaehlen();
         Zeiten.Bild(Stopwatch.GetElapsedTime(_start, jetzt).TotalSeconds, abstand, _ort, g0, g1, g2, b);

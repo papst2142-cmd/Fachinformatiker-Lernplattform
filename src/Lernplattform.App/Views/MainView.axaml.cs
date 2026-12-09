@@ -1151,6 +1151,8 @@ public partial class MainView : UserControl
         var uhr = Stopwatch.StartNew();
         // Phase 5 W2 (BE8): Vorgang fuer die Haenger-Diagnose, solange die Seite gebaut wird
         var vorgang = Core.Diagnose.Haenger.Vorgang("seite:" + id);
+        // Sammelliste 545 (Weisung L-45): Teile des Wechsels bis zum ersten Bild, getrennt vom Scrollen (nur Messung)
+        Programm.SeitenwechselMessung.Beginn(vorher, id, erstes, _inhalt.Content?.GetType().Name ?? "");
         try
         {
             Zeige(id);
@@ -1159,6 +1161,7 @@ public partial class MainView : UserControl
         {
             Core.Diagnose.Haenger.Vorgang(vorgang);
         }
+        Programm.SeitenwechselMessung.Gezeigt(TopLevel.GetTopLevel(this), this, ZeigeSchritte);
         var bauen = uhr.Elapsed.TotalMilliseconds;
         await BildFertigAsync();
         var ms = uhr.Elapsed.TotalMilliseconds;

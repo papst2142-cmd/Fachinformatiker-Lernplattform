@@ -265,6 +265,12 @@ public static class Problembericht
         {
             zeilen.AddRange(["", "--- " + ScrollBildZeiten.DateiName + " ---", scrollen]);
         }
+        // Sammelliste 545 (Weisung L-45): Seitenwechsel bis zum ersten Bild, getrennt vom Scrollen, nur wenn vorhanden
+        var wechsel = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, SeitenwechselZeiten.DateiName), SeitenwechselZeiten.DateiMax);
+        if (wechsel.Length > 0)
+        {
+            zeilen.AddRange(["", "--- " + SeitenwechselZeiten.DateiName + " ---", wechsel]);
+        }
         // Phase 11 W3 (Weisung P11-21, ohne Vorlage in Python): Messpunkte des Programms, nur wenn vorhanden
         var punkte = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, Messpunkte.DateiName), Messpunkte.DateiMax);
         if (punkte.Length > 0)
