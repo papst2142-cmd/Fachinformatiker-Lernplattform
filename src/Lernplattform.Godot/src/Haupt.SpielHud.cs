@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Godot;
+using Lernplattform.Core.Design;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
@@ -37,6 +38,7 @@ public partial class Haupt
     private PanelContainer? _hudName;
     private Label? _hudNameText;
     private HudRund? _hudHandy;
+    private HudRund? _hudIch;
     private PanelContainer? _hudHandyZahl;
     private Label? _hudHandyZahlText;
     private PanelContainer? _hudAuswahl;
@@ -55,6 +57,8 @@ public partial class Haupt
     {
         _hudHandyFenster?.QueueFree();
         _hudHandyFenster = null;
+        _hudHandyKarte = _hudHandyGeraet = null;
+        _hudHandyKopf = null;
     }
 
     /// <summary>
@@ -62,6 +66,16 @@ public partial class Haupt
     /// leerer Platz. <paramref name="gefuellt"/> = der Teil hat <paramref name="inhalt"/> gefuellt.
     /// </summary>
     partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+
+    /// <summary>
+    /// Ich-Sicht-Knopf (Auge, Weisung GP-64, umgesetzt von P2-B in Haupt.Kamera.cs): <paramref name="moeglich"/> = Kamera gefuehrt
+    /// und nicht beim Einrichten (wie IchKnopfSetzen der App), <paramref name="an"/> = Ich-Sicht aktiv (Knopf leuchtet),
+    /// <paramref name="name"/> = Text fuer Tooltip/Bildschirmleser. Ohne Umsetzung bleibt der Platz frei.
+    /// </summary>
+    partial void KameraIchZustand(ref bool moeglich, ref bool an, ref string name);
+
+    /// <summary>Ich-Sicht ein/aus (wie _ichRund.Getippt der App), umgesetzt von P2-B.</summary>
+    partial void KameraIchUmschalten();
 
     /// <summary>Punkte -> Bildpunkte wie die Tafel (<see cref="TafelMassstab"/>).</summary>
     private float HudP(double punkte) => Px(punkte);
@@ -77,6 +91,12 @@ public partial class Haupt
     }
 
     /// <summary>Einmal, sobald der Kern offen ist (Haken aus P2-C): nur mit Spielstand, nie im Messlauf.</summary>
+    private string? _hudGrafik;
+
+    /// <summary>Kurzname der Grafik fuer die Probezeile (einmal gelesen, Treiber und Chip aendern sich nicht).</summary>
+    private string HudGrafik() => _hudGrafik ??= SpielHud.GrafikKurz(RenderingServer.GetCurrentRenderingDriverName(),
+        RenderingServer.GetVideoAdapterApiVersion(), RenderingServer.GetVideoAdapterName());
+
     partial void HudGeoeffnet(SpielAnbindung kern)
     {
         if (kern.Spiel is null || _hudEbene is not null)
@@ -162,6 +182,11 @@ public partial class Haupt
         _hudName.Visible = false;
         _hudWurzel.AddChild(_hudName);
 
+        // Ich-Sicht (Auge): Zustand und Umschalten kommen von P2-B (Haken oben)
+        _hudIch = new HudRund { Symbol = "auge", Visible = false };
+        _hudIch.Getippt += () => KameraIchUmschalten();
+        _hudWurzel.AddChild(_hudIch);
+
         // Spiel-Handy: rundes Symbol mit der Zahl offener Auftraege oben rechts (gruener Rand)
         _hudHandy = new HudRund { Symbol = "telefon", Visible = false };
         _hudHandy.Getippt += () => HudHandyZeigen(SpielHud.Reiter.Offen);
@@ -230,6 +255,7 @@ public partial class Haupt
         {
             return;
         }
+        HudHandyLegen();
         var an = !TafelOffen;
         _hudWurzel.Visible = an;
         if (!an)
@@ -240,7 +266,7 @@ public partial class Haupt
         var jetzt = HudJetzt;
         // Kopfzeile
         var zeilen = hud.Kopf(spiel, (Mathf.RoundToInt(Engine.GetFramesPerSecond()), 0,
-            (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)));
+            (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)), HudGrafik());
         HudKopfSetzen(zeilen);
         // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App; Godot hat dafuer DisplayServer.TtsSpeak, nur wenn an)
         hud.HinweisTakt(spiel, jetzt);
@@ -332,6 +358,19 @@ public partial class Haupt
             _hudName.Position = new Vector2((float)ecke.X * m, (float)ecke.Y * m);
             _hudName.Size = _hudName.GetCombinedMinimumSize();
         }
+        var (ichMoeglich, ichAn, ichName) = (false, false, "");
+        KameraIchZustand(ref ichMoeglich, ref ichAn, ref ichName);
+        _hudIch!.Visible = knoepfeAn && ichMoeglich && lage.Ich is not null;
+        if (_hudIch.Visible && lage.Ich is { } li)
+        {
+            _hudIch.TooltipText = ichName;
+            if (_hudIch.Leuchtet != ichAn)
+            {
+                _hudIch.Leuchtet = ichAn;
+                _hudIch.QueueRedraw();
+            }
+            HudRundLegen(_hudIch, li, m);
+        }
         var zahl = hud.OffenZahl(spiel);
         _hudHandy!.Visible = knoepfeAn && lage.Telefon is not null;
         if (_hudHandy.Visible && lage.Telefon is { } lt)
@@ -357,7 +396,9 @@ public partial class Haupt
         {
             _hudFText = f;
             _hudF?.QueueFree();
-            _hudF = f is null ? null : HudKnopf(f, betont: true, HudHaupthandlung);
+            // Weisung GP-60 Fund C2 (Vergleich mit der App): der Knopf steht wie in der App in der unteren Karte
+            // (SpielSeite: Schrift.Karte, Innenabstand 14/10/2/2, dazu Rand des Knopfs rechts und unten 8 und der Stapelabstand)
+            _hudF = f is null ? null : HudKarte(HudKnopf(f, betont: true, HudHaupthandlung), 14, 10, 16, rechts: 2, unten: 11);
             if (_hudF is not null)
             {
                 _hudF.TooltipText = f;
@@ -372,7 +413,7 @@ public partial class Haupt
         {
             var fs = _hudF.GetCombinedMinimumSize();
             _hudF.Size = fs;
-            _hudF.Position = new Vector2((bild.X - fs.X) / 2, bild.Y - HudP(16) - fs.Y);
+            _hudF.Position = new Vector2((bild.X - fs.X) / 2, bild.Y - HudP(SpielHud.Rand) - fs.Y);
         }
         // Auswahl
         if (hud.AuswahlOffen && (!knoepfeAn || haupt is null))
@@ -383,9 +424,10 @@ public partial class Haupt
         if (_hudAuswahl.Visible)
         {
             HudAuswahlFuellen(spiel);
-            _hudAuswahl.CustomMinimumSize = new Vector2(Math.Min(HudP(300), bild.X - HudP(16)), 0);
+            // wie AuswahlLegen der App: so breit wie der Inhalt, hoechstens 300 Punkte (Weisung GP-60 Fund C2, Vergleich mit der App)
             _hudAuswahl.Size = Vector2.Zero;
             var a = _hudAuswahl.GetCombinedMinimumSize();
+            a.X = Math.Min(a.X, Math.Min(HudP(300), bild.X - HudP(16)));
             var untenPc = _hudF is { Visible: true } ? _hudF.Position.Y / m : hoehe - 16;
             var (ax, ay) = hud.AuswahlEcke(breite, hoehe, (a.X / m, a.Y / m), lage, untenPc);
             _hudAuswahl.Position = new Vector2((float)ax * m, (float)ay * m);
@@ -543,25 +585,23 @@ public partial class Haupt
         abdunkeln.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         huelle.AddChild(abdunkeln);
         var titelZeile = new HBoxContainer();
-        var titel = HudLabel(SpielHud.HandyTitel, "Mittel", fett: true);
+        // Weisung GP-60 Fund C2/C3 (Vergleich mit der App): Fenster wie Dialog.ZeigenMitKreuz (Titel „Gross“, X ohne Flaeche,
+        // Symbol 24 in text_dim mit Innenabstand 12, Karte hoechstens 560 breit mit Rand 16, Bildlauf ueber das ganze Geraet)
+        var titel = HudLabel(SpielHud.HandyTitel, "Gross", fett: true);
         titel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         titelZeile.AddChild(titel);
-        var zu = new HudRund { Ecke = HudP(10), Symbol = "close_rounded", Fuellung = HudFarbe("card_alt"), Rand = HudFarbe("border_hi"),
-            SymbolFarbe = HudFarbe("text"), SymbolAnteil = 0.55, CustomMinimumSize = new Vector2(HudP(36), HudP(36)), TooltipText = SpielHud.HandySchliessen };
+        var zu = new HudRund { Symbol = "close_rounded", Fuellung = Colors.Transparent, Rand = Colors.Transparent,
+            SymbolFarbe = HudFarbe("text_dim"), SymbolAnteil = 0.5, CustomMinimumSize = new Vector2(HudP(48), HudP(48)), TooltipText = SpielHud.HandySchliessen };
         zu.Getippt += HudHandyZu;
         titelZeile.AddChild(zu);
         var reiter = new HFlowContainer();
-        reiter.AddThemeConstantOverride("h_separation", (int)HudP(6));
-        reiter.AddThemeConstantOverride("v_separation", (int)HudP(6));
+        // wie WrapPanel der App ohne eigenen Abstand: den Rand rechts und unten (je 8) bringt der Knopf mit (Bau.Knopf wie
+        // Schrift.Knopf); auf schmalen Handys brechen die Reiter wie in der App um (Fund C3)
+        reiter.AddThemeConstantOverride("h_separation", 0);
+        reiter.AddThemeConstantOverride("v_separation", 0);
         var inhalt = new VBoxContainer();
         inhalt.AddThemeConstantOverride("separation", (int)HudP(10));
-        var rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         inhalt.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        // Platz fuer die Scrollleiste rechts (nie ueber Text, wie Dialog.RandFuerLeiste der App)
-        var randLeiste = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        randLeiste.AddThemeConstantOverride("margin_right", (int)HudP(12));
-        randLeiste.AddChild(inhalt);
-        rolle.AddChild(randLeiste);
         void Fuellen(SpielHud.Reiter r)
         {
             _hudReiter = r;
@@ -603,8 +643,8 @@ public partial class Haupt
         geraetSpalte.AddThemeConstantOverride("separation", (int)HudP(8));
         geraetSpalte.AddChild(schlitz);
         geraetSpalte.AddChild(reiter);
-        geraetSpalte.AddChild(rolle);
-        var geraet = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        geraetSpalte.AddChild(inhalt);
+        var geraet = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         var b6 = (int)HudP(6);
         var r28 = (int)HudP(28);
         geraet.AddThemeStyleboxOverride("panel", new StyleBoxFlat
@@ -615,20 +655,53 @@ public partial class Haupt
             ContentMarginLeft = HudP(12), ContentMarginRight = HudP(12), ContentMarginTop = HudP(12), ContentMarginBottom = HudP(12),
         });
         geraet.AddChild(geraetSpalte);
+        _hudHandyGeraet = geraet;
+        // Bildlauf ueber das ganze Geraet, rechts Platz fuer die Scrollleiste (Dialog.RandFuerLeiste der App, 12)
+        var rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        var randLeiste = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        randLeiste.AddThemeConstantOverride("margin_right", (int)HudP(12));
+        randLeiste.AddChild(geraet);
+        rolle.AddChild(randLeiste);
+        titelZeile.AddThemeConstantOverride("separation", 0);
+        var kopfAbstand = new MarginContainer();
+        kopfAbstand.AddThemeConstantOverride("margin_bottom", (int)HudP(10));
+        kopfAbstand.AddChild(titelZeile);
         var fensterSpalte = new VBoxContainer();
-        fensterSpalte.AddThemeConstantOverride("separation", (int)HudP(12));
-        fensterSpalte.AddChild(titelZeile);
-        fensterSpalte.AddChild(geraet);
+        fensterSpalte.AddThemeConstantOverride("separation", 0);
+        fensterSpalte.AddChild(kopfAbstand);
+        fensterSpalte.AddChild(rolle);
         var fenster = HudKarte(fensterSpalte, 16, 16, 16);
-        var bild = GetViewport().GetVisibleRect().Size;
-        var breite = Math.Min(HudP(460 + 32), bild.X - HudP(16));
-        var hoehe = Math.Min(HudP(640), bild.Y - HudP(16));
-        fenster.Position = new Vector2((bild.X - breite) / 2, (bild.Y - hoehe) / 2);
-        fenster.Size = new Vector2(breite, hoehe);
         huelle.AddChild(fenster);
+        _hudHandyKarte = fenster;
+        _hudHandyKopf = kopfAbstand;
         _hudHandyFenster = huelle;
         // ueber allem (auch ueber der Kopfzeile), wie das Fenster der App
         _hudEbene!.AddChild(huelle);
+        HudHandyLegen();
+    }
+
+    private PanelContainer? _hudHandyKarte;
+    private PanelContainer? _hudHandyGeraet;
+    private Control? _hudHandyKopf;
+
+    /// <summary>
+    /// Fenster wie Dialog der App: hoechstens 560 breit (Rand 16), Geraet hoechstens 460 breit links, Hoehe nach Inhalt bis zum
+    /// Rand, senkrecht in der Mitte. Je Bild, weil sich die Hoehe mit dem Reiter aendert.
+    /// </summary>
+    private void HudHandyLegen()
+    {
+        if (_hudHandyKarte is not { } karte || _hudHandyGeraet is not { } geraet || _hudHandyKopf is not { } kopf)
+        {
+            return;
+        }
+        var bild = GetViewport().GetVisibleRect().Size;
+        var breite = Math.Max(0, Math.Min(HudP(560), bild.X - HudP(32)));
+        var innen = breite - HudP(32) - HudP(12);
+        geraet.CustomMinimumSize = new Vector2(Math.Min(HudP(460), innen), 0);
+        var wunsch = HudP(32) + kopf.GetCombinedMinimumSize().Y + geraet.GetCombinedMinimumSize().Y + 2;
+        var hoehe = Math.Min(wunsch, bild.Y - HudP(32));
+        karte.Position = new Vector2((bild.X - breite) / 2, (bild.Y - hoehe) / 2);
+        karte.Size = new Vector2(breite, hoehe);
     }
 
     /// <summary>
@@ -666,7 +739,8 @@ public partial class Haupt
     }
 
     /// <summary>Karte wie <c>Schrift.Karte</c> der App: Flaeche card, Rand border 1, Ecken, Innenabstand.</summary>
-    private PanelContainer HudKarte(Control inhalt, double waagerecht, double senkrecht, double ecke, double? rechts = null, bool rand = true)
+    private PanelContainer HudKarte(Control inhalt, double waagerecht, double senkrecht, double ecke, double? rechts = null, bool rand = true,
+        double? unten = null)
     {
         var e = ecke >= 999 ? 999 : (int)HudP(ecke);
         var r = rand ? Math.Max(1, (int)HudP(1)) : 0;
@@ -677,7 +751,7 @@ public partial class Haupt
             BorderWidthLeft = r, BorderWidthRight = r, BorderWidthTop = r, BorderWidthBottom = r,
             CornerRadiusTopLeft = e, CornerRadiusTopRight = e, CornerRadiusBottomLeft = e, CornerRadiusBottomRight = e,
             ContentMarginLeft = HudP(waagerecht), ContentMarginRight = HudP(rechts ?? waagerecht),
-            ContentMarginTop = HudP(senkrecht), ContentMarginBottom = HudP(senkrecht),
+            ContentMarginTop = HudP(senkrecht), ContentMarginBottom = HudP(unten ?? senkrecht),
         });
         p.AddChild(inhalt);
         return p;
@@ -720,6 +794,12 @@ public partial class HudRund : Control
 
     /// <summary>Anteil des Symbols am Durchmesser (App: Rand 6 Punkte um das Symbol).</summary>
     public double SymbolAnteil { get; set; } = -1;
+
+    /// <summary>
+    /// Leuchtet wie DaumenKnopf.Setzen der App (aktiv): Grundfarbe accent fast deckend (0,9), Rand und Symbol in der Farbe, die
+    /// auf accent lesbar ist (<c>Symbolfarbe.Auf</c>), leichter Schein.
+    /// </summary>
+    public bool Leuchtet { get; set; }
 
     public event Action? Getippt;
 
@@ -767,6 +847,21 @@ public partial class HudRund : Control
             var box = new StyleBoxFlat { BgColor = Fuellung };
             box.SetCornerRadiusAll((int)Ecke);
             DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
+        }
+        else if (Leuchtet)
+        {
+            var akzent = Color.FromHtml(Bau.Hex("accent"));
+            var auf = Color.FromHtml(Symbolfarbe.Auf("#" + akzent.ToHtml(false)));
+            // Schein (App: BoxShadow Blur 14, Spread 2, Deckkraft 160/255) als weicher Ring
+            for (var i = 1; i <= 4; i++)
+            {
+                DrawCircle(mitte, (d / 2) + (i * 2), akzent with { A = 0.16f / i });
+            }
+            DrawCircle(mitte, d / 2, akzent with { A = 0.9f });
+            DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, auf with { A = 0.7f }, 1.5f, true);
+            var s0 = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : d - 12;
+            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, auf);
+            return;
         }
         else
         {
