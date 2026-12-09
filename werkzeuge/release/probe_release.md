@@ -1,23 +1,22 @@
-Der Wechsel zwischen den Seiten der Lernplattform geht schneller, vor allem auf Tablets und Handys.
+Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach dem Start und beim ersten Öffnen einzelner Seiten.
 
-- Einmal geöffnete Seiten bleiben im Hintergrund bereit und werden beim Wechsel nur wieder gezeigt, statt jedes Mal neu eingesetzt zu werden. Besonders das Verlassen der Optionen geht dadurch deutlich schneller.
-- Rechner und Optionen werden kurz nach dem Start in einer ruhigen Sekunde vorbereitet, sodass sie beim ersten Öffnen sofort da sind. Ist der Speicher des Geräts knapp, entfällt das.
-- Notizblock und Fortschritt rechnen beim erneuten Öffnen nur dann neu, wenn sich etwas geändert hat (eine neue Antwort, ein neuer Tag oder geänderte Einstellungen).
-- Der Problembericht zeigt jetzt für jede Seite, wie lange der Wechsel dorthin dauert, getrennt vom Rollen.
-- Bildschirmleser, Tab-Taste und Rundgang sehen weiterhin nur die gerade gezeigte Seite.
+- Rechner und Optionen werden nach dem Start nur noch vorbereitet, wenn du gerade nichts tust (zwei Sekunden ohne Tippen, Rollen oder Seitenwechsel), und in kleinen Stücken statt in einem großen. Tippst oder rollst du, wartet die Vorbereitung.
+- Die Karten des Rechners (Subnetting, RAID, USV und die anderen) werden dabei schon einmal vermessen. Der Wechsel zum Rechner und das erste Zeigen einer anderen Rechner-Karte gehen dadurch schneller.
+- Der Problembericht wird erst nach dem Öffnen in das Textfeld gesetzt, damit sich die Seite ohne Hänger öffnet.
+- Der Problembericht zeigt bei langsamen Bildern im Lernteil jetzt auch, was die App in diesem Moment getan hat (zum Beispiel Layout, eine bestimmte Seite vorbereiten, eine neue Fenstergröße), dazu jede längere Arbeit der Oberfläche. Unter Windows stehen dort zusätzlich die Bildraten aller Bildschirme und der Takt der Windows-Uhr.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.55.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.55.6**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.55.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.55.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.55.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.55.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.55.6-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.55.6-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.55.6-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.55.6-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

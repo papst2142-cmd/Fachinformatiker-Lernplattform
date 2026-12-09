@@ -39,6 +39,7 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
     private readonly WisoKarte _wiso;
     private readonly StackPanel _rechner = new() { Spacing = 16 };
     private readonly RechenTrainerTeil _trainer;
+    private readonly StackPanel _aussen;
     private readonly SubnetKarte _subnet;
     private readonly List<Rechenwegteil> _rechenwege = [];
     private bool _schmal;
@@ -62,7 +63,9 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
     private int _aufgabe;
     private bool _loesung;
 
-    public RechnerSeite()
+    /// <param name="stueckweise">Weisung L-49: erste USV-Aufgabe und -Rechnung erst mit <see cref="Nachholen"/> (nur beim
+    /// Vorbauen; spaetestens beim ersten Zeigen).</param>
+    public RechnerSeite(bool stueckweise = false)
     {
         _subnet = new SubnetKarte(this);
         _tabs = new Pillen(CALC_TABS, "rechner", TabWechseln);
@@ -164,13 +167,15 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
             _rechner.Children.Add(_karten[wert]);
         }
 
-        _rollen = new ScrollViewer
-        {
-            Content = new StackPanel { Margin = new Thickness(16), Spacing = 14, Children = { _tabs, _rechner, _trainer } },
-        };
+        _aussen = new StackPanel { Margin = new Thickness(16), Spacing = 14, Children = { _tabs, _rechner, _trainer } };
+        _rollen = new ScrollViewer { Content = _aussen };
         Content = _rollen;
-        AufgabeZeigen();
-        UsvRechnen("empfehlung", leise: true);
+        // Weisung L-49: beim Vorbauen in einem eigenen Stueck (Nachholen)
+        _nachholen = true;
+        if (!stueckweise)
+        {
+            Nachholen();
+        }
         SizeChanged += (_, _) => AufbauPruefen();
         Schrift.Geaendert += AufbauPruefen;
         DetachedFromVisualTree += (_, _) => Schrift.Geaendert -= AufbauPruefen;
@@ -241,9 +246,130 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
         _wiso.AufbauGeaendert();
     }
 
+    private bool _nachholen;
+
+    /// <summary>Weisung L-49: erste USV-Aufgabe zeigen und die Empfehlung rechnen (einmal; im Konstruktor oder beim Vorbauen).</summary>
+    internal void Nachholen()
+    {
+        if (!_nachholen)
+        {
+            return;
+        }
+        _nachholen = false;
+        AufgabeZeigen();
+        UsvRechnen("empfehlung", leise: true);
+    }
+
+    /// <summary>Weisung L-49: die Teile fuer <see cref="Vorvermessen"/> in Anzeigereihenfolge (jede Rechner-Karte, dann der Trainer).</summary>
+    private List<Control> Teile => [.. RechnerAuswahl.Select(a => _karten[a.Wert]), _trainer];
+
+    /// <summary>Weisung L-49: Zahl der Teile fuer <see cref="Vorvermessen"/> (zuerst der Rahmen ohne Karte, dann <see cref="Teile"/>).</summary>
+    internal int VorvermessenTeile => _karten.Count + 2;
+
+    /// <summary>Beim Vorbauen geloest: so viele Teile sind schon wieder eingehaengt (null = nie geloest oder alle zurueck).</summary>
+    private int? _zurueck;
+    private bool _imVorvermessen;
+
+    /// <summary>
+    /// Weisung L-49 (Plan V): vor dem Einhaengen der vorgebauten Seite alle Rechner-Karten und den Trainer loesen; sie kommen
+    /// beim Vorvermessen einzeln zurueck (Stile und Vorlagen je Karte in einem eigenen Stueck statt alle beim Einhaengen, Linux
+    /// 130 ms). Wird die Seite vorher gezeigt, kommen alle sofort zurueck.
+    /// </summary>
+    internal void TeileLoesen()
+    {
+        foreach (var karte in RechnerAuswahl.Select(a => _karten[a.Wert]))
+        {
+            _rechner.Children.Remove(karte);
+        }
+        _aussen.Children.Remove(_trainer);
+        _zurueck = 0;
+    }
+
+    /// <summary>Haengt die geloesten Teile bis einschliesslich <paramref name="bis"/> in ihrer Reihenfolge wieder ein.</summary>
+    private void TeileZurueck(int bis)
+    {
+        if (_zurueck is not { } n)
+        {
+            return;
+        }
+        var teile = Teile;
+        for (; n <= bis && n < teile.Count; n++)
+        {
+            if (ReferenceEquals(teile[n], _trainer))
+            {
+                _aussen.Children.Add(_trainer);
+            }
+            else
+            {
+                _rechner.Children.Add(teile[n]);
+            }
+            // AufbauPruefen erreichte die Ergebniskaesten geloester Karten nicht ueber den Baum: hier nachziehen
+            foreach (var kasten in teile[n].Nachfahren().OfType<Ergebniskasten>())
+            {
+                kasten.Einheitlich = _schmal;
+            }
+        }
+        _zurueck = n >= teile.Count ? null : n;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty && IsVisible && !_imVorvermessen)
+        {
+            Nachholen();
+            TeileZurueck(int.MaxValue);
+        }
+    }
+
+    /// <summary>
+    /// Weisung L-49 (Plan R): die unsichtbar vorgebaute Seite mit nur dem Teil <paramref name="teil"/> sichtbar einmal vermessen
+    /// und anordnen (Teil einhaengen, Vorlagen anwenden, Texte messen), danach alles wie vorher und die Seite wieder unsichtbar.
+    /// So faellt das erste Vermessen einer Karte nicht mehr in den Seitenwechsel oder in das erste Zeigen der Karte (Lenovo: Layout
+    /// 64 ms beim Wechsel, 367/210 ms beim ersten Zeigen einer anderen Karte). Aendert nichts Sichtbares.
+    /// </summary>
+    internal void Vorvermessen(int teil, Size groesse)
+    {
+        var k = teil - 1;   // 0 = Rahmen (Reiter und Auswahl), danach die Teile
+        TeileZurueck(k);
+        var sichtbar = _karten.ToDictionary(e => e.Key, e => e.Value.IsVisible, StringComparer.Ordinal);
+        var (rechner, trainer) = (_rechner.IsVisible, _trainer.IsVisible);
+        var teile = Teile;
+        _imVorvermessen = true;
+        try
+        {
+            if (k < 0 || !ReferenceEquals(teile[k], _trainer))
+            {
+                foreach (var karte in _karten.Values)
+                {
+                    karte.IsVisible = k >= 0 && ReferenceEquals(karte, teile[k]);
+                }
+                (_rechner.IsVisible, _trainer.IsVisible) = (true, false);
+            }
+            else
+            {
+                (_rechner.IsVisible, _trainer.IsVisible) = (false, true);
+            }
+            IsVisible = true;
+            Measure(groesse);
+            Arrange(new Rect(groesse));
+        }
+        finally
+        {
+            foreach (var (schluessel, war) in sichtbar)
+            {
+                _karten[schluessel].IsVisible = war;
+            }
+            (_rechner.IsVisible, _trainer.IsVisible) = (rechner, trainer);
+            IsVisible = false;
+            _imVorvermessen = false;
+        }
+    }
+
     /// <summary>Auswahl-Pille: genau eine Karte sichtbar, oben anfangen.</summary>
     private void AuswahlWechseln(string wert)
     {
+        Programm.OberflaechenArbeit.Ereignis("Rechner-Karte " + wert);   // Weisung L-49: steht beim naechsten langsamen Bild
         foreach (var (schluessel, karte) in _karten)
         {
             karte.IsVisible = schluessel == wert;
@@ -260,6 +386,7 @@ public sealed class RechnerSeite : UserControl, IAufklappbar
 
     private void TabWechseln(string wert)
     {
+        Programm.OberflaechenArbeit.Ereignis("Rechner-Reiter " + wert);
         _trainer.IsVisible = wert == "trainer";
         _rechner.IsVisible = !_trainer.IsVisible;
         if (_trainer.IsVisible)

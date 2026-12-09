@@ -24,8 +24,15 @@ public sealed class ScrollBildZeiten
     /// <summary>So viele langsamste Bilder stehen einzeln in der Datei.</summary>
     public const int LangsamHoechstens = 12;
 
+    /// <summary>
+    /// Weisung L-49: Arbeit im Oberflaechen-Faden ab dieser Dauer (ms) steht in einem eigenen Abschnitt, auch ohne Scrollen
+    /// (am Lenovo sind 50 ms drei verpasste Bilder bei 60 Hz).
+    /// </summary>
+    public const double ArbeitAbMs = 50;
+
     private readonly List<string> _zeilen = [];
-    private readonly List<(double Zeit, double Ms, string Ort, int Gc0, int Gc1, int Gc2, long Bytes)> _langsamste = [];
+    private readonly List<(double Zeit, double Ms, string Ort, int Gc0, int Gc1, int Gc2, long Bytes, string Teile)> _langsamste = [];
+    private readonly List<(double Zeit, double Ms, string Name)> _arbeit = [];
     private readonly List<double> _abstaende = [];
     private double _fensterAb = -1;
     private string _fensterOrt = "";
@@ -35,6 +42,15 @@ public sealed class ScrollBildZeiten
     /// <summary>Kopfzeile (Geraet, Bildwiederholrate); von der App gesetzt.</summary>
     public string Kopf { get; set; } = "";
 
+    /// <summary>
+    /// Weisung L-49: Zeilen zum Bildtakt (Taktgeber der Bildschleife, Bildraten der Bildschirme, Aufloesung der Windows-Uhr);
+    /// von der App gesetzt, leer = keine.
+    /// </summary>
+    public string Takt { get; set; } = "";
+
+    /// <summary>Zaehlt jede Aenderung (Bild oder Arbeit); die App schreibt nur, wenn er sich bewegt hat.</summary>
+    public long Stand { get; private set; }
+
     /// <summary>Bilder mit Abstand seit dem Start.</summary>
     public long Gesamt { get; private set; }
 
@@ -43,8 +59,11 @@ public sealed class ScrollBildZeiten
     /// (null = erstes Bild nach einer Pause, zaehlt nicht), Speicherbereinigungen je Stufe und angelegte Bytes seit dem Bild davor.
     /// Rueckgabe true, wenn ein Fenster abgeschlossen wurde (dann lohnt Schreiben).
     /// </summary>
-    public bool Bild(double zeitSekunden, double? abstandMs, string ort, int gc0, int gc1, int gc2, long bytes)
+    /// <param name="teile">Weisung L-49: was im Oberflaechen-Faden seit dem Bild davor lief (Layout, benannte Arbeit,
+    /// Ereignisse wie eine neue Fenstergroesse); steht beim langsamen Bild in Klammern, leer = nichts bekannt.</param>
+    public bool Bild(double zeitSekunden, double? abstandMs, string ort, int gc0, int gc1, int gc2, long bytes, string teile = "")
     {
+        Stand++;
         var fertig = false;
         if (_fensterAb >= 0 && zeitSekunden - _fensterAb >= FensterSekunden)
         {
@@ -65,7 +84,7 @@ public sealed class ScrollBildZeiten
         Gesamt++;
         if (ms > LangsamAbMs)
         {
-            _langsamste.Add((zeitSekunden, ms, ort, gc0, gc1, gc2, bytes));
+            _langsamste.Add((zeitSekunden, ms, ort, gc0, gc1, gc2, bytes, teile));
             _langsamste.Sort((a, b) => b.Ms.CompareTo(a.Ms));
             if (_langsamste.Count > LangsamHoechstens)
             {
@@ -73,6 +92,27 @@ public sealed class ScrollBildZeiten
             }
         }
         return fertig;
+    }
+
+    /// <summary>
+    /// Weisung L-49: eine benannte Arbeit im Oberflaechen-Faden (<paramref name="zeitSekunden"/> seit Programmstart). Ab
+    /// <see cref="ArbeitAbMs"/> kommt sie in den Abschnitt der laengsten Arbeiten (hoechstens <see cref="LangsamHoechstens"/>),
+    /// auch wenn dabei niemand scrollt. Rueckgabe true, wenn sie aufgenommen wurde (dann lohnt Schreiben).
+    /// </summary>
+    public bool Arbeit(double zeitSekunden, string name, double ms)
+    {
+        if (ms < ArbeitAbMs)
+        {
+            return false;
+        }
+        Stand++;
+        _arbeit.Add((zeitSekunden, ms, name));
+        _arbeit.Sort((a, b) => b.Ms.CompareTo(a.Ms));
+        if (_arbeit.Count > LangsamHoechstens)
+        {
+            _arbeit.RemoveAt(_arbeit.Count - 1);
+        }
+        return true;
     }
 
     private void FensterSchliessen()
@@ -110,6 +150,10 @@ public sealed class ScrollBildZeiten
         {
             zeilen.Add(Kopf);
         }
+        if (Takt.Length > 0)
+        {
+            zeilen.Add(Takt);
+        }
         zeilen.Add(string.Create(CultureInfo.InvariantCulture, $"Bilder gesamt: {Gesamt}"));
         var fenster = new List<string>(_zeilen);
         if (_abstaende.Count > 0)
@@ -121,7 +165,12 @@ public sealed class ScrollBildZeiten
         {
             langsam.Add(string.Create(CultureInfo.InvariantCulture, $"Langsamste Bilder (über {Ms(LangsamAbMs)} ms):"));
             langsam.AddRange(_langsamste.Select(l => string.Create(CultureInfo.InvariantCulture,
-                $"  {Uhr(l.Zeit)} {l.Ort}: {Ms(l.Ms)} ms (GC {l.Gc0}/{l.Gc1}/{l.Gc2}, {l.Bytes / 1024} KB)")));
+                $"  {Uhr(l.Zeit)} {l.Ort}: {Ms(l.Ms)} ms (GC {l.Gc0}/{l.Gc1}/{l.Gc2}, {l.Bytes / 1024} KB{(l.Teile.Length > 0 ? "; " + l.Teile : "")})")));
+        }
+        if (_arbeit.Count > 0)
+        {
+            langsam.Add(string.Create(CultureInfo.InvariantCulture, $"Längste Arbeit im Oberflächen-Faden (über {ArbeitAbMs:F0} ms, auch ohne Scrollen):"));
+            langsam.AddRange(_arbeit.Select(a => string.Create(CultureInfo.InvariantCulture, $"  {Uhr(a.Zeit)} {a.Name}: {Ms(a.Ms)} ms")));
         }
         string Zusammen() => string.Join("\n", zeilen.Concat(fenster).Concat(langsam)) + "\n";
         var text = Zusammen();

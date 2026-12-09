@@ -60,7 +60,10 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
     private Action? _tageszielNeu;
     private DiagnoseTeil? _diagnose;
 
-    public OptionenSeite(Func<Control>? sicherung = null, Action? rundgang = null, Action? hilfe = null, Action? knoepfeAnordnen = null)
+    /// <param name="stueckweise">Weisung L-49: nur den Rahmen bauen, die Gruppen danach einzeln mit <see cref="GruppeBauen"/>
+    /// (nur beim Vorbauen; die Seite kommt erst nach der letzten Gruppe in den Seitenstapel).</param>
+    public OptionenSeite(Func<Control>? sicherung = null, Action? rundgang = null, Action? hilfe = null, Action? knoepfeAnordnen = null,
+        bool stueckweise = false)
     {
         _knoepfeAnordnen = knoepfeAnordnen;
         _sicherung = sicherung;
@@ -76,61 +79,86 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
             },
         });
         _fehler.IsVisible = false;
-        var liste = new StackPanel { Spacing = 14, Margin = new Thickness(16, 4, 16, 24) };   // screen_list
-        liste.Children.Add(_fehler);
+        _liste.Children.Add(_fehler);
         // Phase 8 W2b (Sammelliste 116): Bereiche in Gruppen LERNEN, AUSSEHEN, SPIEL, DATEN, PROGRAMM,
         // jede Karte zugeklappt mit Titel und Kurzzeile; Reihenfolge und Inhalte der Bereiche aus Geraetetexte
         var bereiche = Geraetetexte.OptionenBereiche(Pc);
         Angezeigt = bereiche;
-        foreach (var (titel, gruppe) in Optionen.Gruppieren(bereiche))
+        _offeneGruppen = new Queue<(string, IReadOnlyList<OptionenBereich>)>(Optionen.Gruppieren(bereiche));
+        Content = new ScrollViewer { Content = _liste };
+        UpdateDienst.Gefunden += version => Dispatcher.UIThread.Post(() => UpdateVerfuegbar(version));
+        if (!stueckweise)
         {
-            var karten = new StackPanel { Spacing = 10 };
-            foreach (var bereich in gruppe)
+            while (GruppeBauen())
             {
-                karten.Children.Add(Bereich(bereich, Inhalt(bereich)));
             }
-            // Welle A 0.38.0 (Sammelliste 207, Antworten 4a 5a): Gruppe selbst zuklappbar, beim Oeffnen alle zu, nur eine
-            // offen; der Kopf nennt die Karten der Gruppe (vorhandene Titel, kein neuer Text)
-            var gruppenKlappe = Klappkarte.Gruppe(titel, string.Join(" · ", gruppe.Select(b => b.Titel)), karten,
-                "Pinsel." + Optionen.GruppenFarben[titel]);
-            foreach (var bereich in gruppe)
-            {
-                _gruppeVon[bereich.Id] = gruppenKlappe;
-                // eine Karte, die aufklappt (Suche, Hilfe, Rundgang), oeffnet ihre Gruppe, sonst bliebe sie unsichtbar
-                if (_bereiche.TryGetValue(bereich.Id, out var teil) && teil.Klappe is { } karte)
-                {
-                    karte.GetObservable(Expander.IsExpandedProperty).Subscribe(new Aktion<bool>(auf =>
-                    {
-                        if (auf)
-                        {
-                            gruppenKlappe.IsExpanded = true;
-                        }
-                    }));
-                }
-            }
-            _gruppen.Add(gruppenKlappe);
-            gruppenKlappe.GetObservable(Expander.IsExpandedProperty).Subscribe(new Aktion<bool>(offen =>
-            {
-                if (offen && !_alleZugleich)
-                {
-                    foreach (var andere in _gruppen.Where(g => g != gruppenKlappe))
-                    {
-                        andere.IsExpanded = false;
-                    }
-                }
-            }));
-            liste.Children.Add(gruppenKlappe);
         }
-        if (bereiche.FirstOrDefault(b => !_bereiche.ContainsKey(b.Id)) is { } fehlt)
+    }
+
+    private readonly StackPanel _liste = new() { Spacing = 14, Margin = new Thickness(16, 4, 16, 24) };   // screen_list
+    private readonly Queue<(string Titel, IReadOnlyList<OptionenBereich> Bereiche)> _offeneGruppen;
+
+    /// <summary>
+    /// Weisung L-49 (Plan V): die naechste Gruppe bauen (beim Vorbauen je Gruppe ein eigenes Stueck im Oberflaechen-Faden,
+    /// sonst alle im Konstruktor). Rueckgabe true, solange noch Gruppen fehlen; nach der letzten wird geprueft, dass jeder
+    /// Bereich eine Gruppe hat.
+    /// </summary>
+    internal bool GruppeBauen()
+    {
+        if (!_offeneGruppen.TryDequeue(out var naechste))
+        {
+            return false;
+        }
+        var (titel, gruppe) = naechste;
+        var karten = new StackPanel { Spacing = 10 };
+        foreach (var bereich in gruppe)
+        {
+            karten.Children.Add(Bereich(bereich, Inhalt(bereich)));
+        }
+        // Welle A 0.38.0 (Sammelliste 207, Antworten 4a 5a): Gruppe selbst zuklappbar, beim Oeffnen alle zu, nur eine
+        // offen; der Kopf nennt die Karten der Gruppe (vorhandene Titel, kein neuer Text)
+        var gruppenKlappe = Klappkarte.Gruppe(titel, string.Join(" · ", gruppe.Select(b => b.Titel)), karten,
+            "Pinsel." + Optionen.GruppenFarben[titel]);
+        foreach (var bereich in gruppe)
+        {
+            _gruppeVon[bereich.Id] = gruppenKlappe;
+            // eine Karte, die aufklappt (Suche, Hilfe, Rundgang), oeffnet ihre Gruppe, sonst bliebe sie unsichtbar
+            if (_bereiche.TryGetValue(bereich.Id, out var teil) && teil.Klappe is { } karte)
+            {
+                karte.GetObservable(Expander.IsExpandedProperty).Subscribe(new Aktion<bool>(auf =>
+                {
+                    if (auf)
+                    {
+                        gruppenKlappe.IsExpanded = true;
+                    }
+                }));
+            }
+        }
+        _gruppen.Add(gruppenKlappe);
+        gruppenKlappe.GetObservable(Expander.IsExpandedProperty).Subscribe(new Aktion<bool>(offen =>
+        {
+            if (offen && !_alleZugleich)
+            {
+                foreach (var andere in _gruppen.Where(g => g != gruppenKlappe))
+                {
+                    andere.IsExpanded = false;
+                }
+            }
+        }));
+        _liste.Children.Add(gruppenKlappe);
+        if (_offeneGruppen.Count > 0)
+        {
+            return true;
+        }
+        if (Angezeigt.FirstOrDefault(b => !_bereiche.ContainsKey(b.Id)) is { } fehlt)
         {
             throw new InvalidOperationException("Optionen: Bereich ohne Gruppe: " + fehlt.Id);
         }
-        Content = new ScrollViewer { Content = liste };
-        UpdateDienst.Gefunden += version => Dispatcher.UIThread.Post(() => UpdateVerfuegbar(version));
         if (UpdateDienst.Verfuegbar is { } verfuegbar)
         {
             UpdateVerfuegbar(verfuegbar);
         }
+        return false;
     }
 
     /// <summary>A 0.38.0: die zuklappbaren Gruppen (LERNEN, AUSSEHEN, SPIEL, DATEN, PROGRAMM) in Anzeigereihenfolge (Start-Test).</summary>

@@ -88,8 +88,11 @@ public sealed class NotizblockSeite : UserControl
                 _ = notiz.Eintraege(b);
                 return b;
             });
+            // Weisung L-49/L-50 Punkt 3: als benannte Arbeit gemessen; die Teilung in zwei Bilder zeigte einen Sprung der
+            // Bildlaufleiste (Meldung L-25, Frage) und bleibt darum aus
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                using var messung = OberflaechenArbeit.Messen("Notizblock aufbauen");
                 _inhalte = inhalte;
                 _notiz = notiz;
                 _buch = buch;
