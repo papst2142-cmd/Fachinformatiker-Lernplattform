@@ -1120,7 +1120,7 @@ public sealed class EchtSequenzTeil : StackPanel, IEchtEingabe2026
         _eigene.Add(new EchtNachricht(von, nach, "", Arten[Math.Max(0, _art?.SelectedIndex ?? 0)]));
         (_gewaehlt, _gewaehltTeilnehmer, _fragmentGewaehlt) = (Gesamt - 1, null, false);
         Neu();
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => _karte.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus());
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _karte.Nachfahren().OfType<TextBox>().FirstOrDefault()?.Focus());
     }
 
     private void LebenslinieAnfuegen()

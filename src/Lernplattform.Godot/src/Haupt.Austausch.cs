@@ -239,6 +239,13 @@ public partial class Haupt
     /// </summary>
     private void FensterWieApp()
     {
+        // GP-56 Fund 1, Gegenprobe der Emulator-Probe: am Handy die Systemleisten an lassen (Fenstermodus statt Vollbild)
+        if (OS.GetName() == "Android" && AlleArgs().Contains("--leisten-gegenprobe"))
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            GD.Print("FENSTER gegenprobe: Systemleisten an");
+            return;
+        }
         if (_uebergabe?.Fenster is not { } f || OS.GetName() == "Android" || DisplayServer.GetName() == "headless")
         {
             return;

@@ -45,7 +45,10 @@ public partial class Haupt
                 _dialogEbene = null;
             }
             fertig.TrySetResult(i);
-        }, i == knoepfe.Count - 1 ? "primary" : "ghost", 42)));
+        }, i == 0 ? "primary" : "ghost", 46)));
+        // wie Dialog.Zeigen der App (Fund P2-C2): Knoepfe rechtsbuendig mit Abstand oben, der ERSTE Knopf betont (Schrift.Knopf)
+        reihe.HorizontalAlignment = M.HorizontalAlignment.Right;
+        reihe.Margin = new M.Thickness(0, 8, 0, 0);
         teile.Add(reihe);
         var kasten = M.Bau.Flaeche(M.Bau.Stapel(14, teile), "card", "border", ecken: 16, innen: new M.Thickness(20));
         var c = TafelZeichnen(kasten)!;

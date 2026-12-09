@@ -87,7 +87,7 @@ public static partial class AutoMessung
             k.Probe(ab + 7);
             await ansicht.BildFertigAsync();
             var vorher = e.ProbeStand.Summe;
-            var haken = e.ProbeInhalt?.GetVisualDescendants().OfType<CheckBox>().FirstOrDefault(c => c.IsChecked == false);
+            var haken = e.ProbeInhalt?.Nachfahren().OfType<CheckBox>().FirstOrDefault(c => c.IsChecked == false);
             if (haken is null || !await TippenAsync(ansicht, haken, art) || e.ProbeStand.Summe == vorher)
             {
                 Fund(name + ": Haekchen der Bewertung antippen aendert den Zwischenstand nicht (" + vorher + " / " + e.ProbeStand.Summe + ")");
@@ -203,7 +203,7 @@ public static partial class AutoMessung
             k.Probe(art);
             await ansicht.BildFertigAsync();
             // nur sichtbare Bildkaesten (A 0.78.0: der zugeklappte Baukasten einer Zeichenaufgabe hat keine Groesse)
-            var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
+            var kaesten = e.ProbeInhalt?.Nachfahren().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
             if (kaesten.Count == 0)
             {
                 Fund(KlausurTeil.ProbeNamen[art] + ": kein gezeichnetes Bild");
@@ -252,17 +252,17 @@ public static partial class AutoMessung
             var name = art == PointerType.Mouse ? "Maus" : "Finger";
             k.Probe(ab + 1);
             await ansicht.BildFertigAsync();
-            var texte = e.ProbeInhalt?.GetVisualDescendants().OfType<LernText>().Count(x => x.IsEffectivelyVisible) ?? 0;
+            var texte = e.ProbeInhalt?.Nachfahren().OfType<LernText>().Count(x => x.IsEffectivelyVisible) ?? 0;
             if (!await TippenAsync(ansicht, e.ProbeInhalt, EchtTexte.AlsText, art)
-                || e.ProbeInhalt?.GetVisualDescendants().OfType<Button>().Any(b => Avalonia.Automation.AutomationProperties.GetName(b) == EchtTexte.BildZeigen) != true
-                || (e.ProbeInhalt?.GetVisualDescendants().OfType<LernText>().Count(x => x.IsEffectivelyVisible) ?? 0) <= texte)
+                || e.ProbeInhalt?.Nachfahren().OfType<Button>().Any(b => Avalonia.Automation.AutomationProperties.GetName(b) == EchtTexte.BildZeigen) != true
+                || (e.ProbeInhalt?.Nachfahren().OfType<LernText>().Count(x => x.IsEffectivelyVisible) ?? 0) <= texte)
             {
                 Fund(name + ": \"Als Text zeigen\" antippen zeigt die Textfassung nicht");
             }
             k.Probe(ab + 3);
             await ansicht.BildFertigAsync();
             var vorher = e.ProbeFortschritt;
-            var papier = e.ProbeInhalt?.GetVisualDescendants().OfType<CheckBox>()
+            var papier = e.ProbeInhalt?.Nachfahren().OfType<CheckBox>()
                 .FirstOrDefault(c => Avalonia.Automation.AutomationProperties.GetName(c) == EchtTexte.Gezeichnet);
             var war = papier?.IsChecked == true;
             if (papier is null || !await TippenAsync(ansicht, papier, art) || papier.IsChecked == war || e.ProbeFortschritt == vorher)
@@ -319,7 +319,7 @@ public static partial class AutoMessung
     /// <summary>Knopf mit dem Namen in einem Bereich antippen (Druck und Loslassen in der Mitte).</summary>
     private static async Task<bool> TippenAsync(MainView ansicht, Control? bereich, string name, PointerType art)
     {
-        var ziel = bereich?.GetVisualDescendants().OfType<Button>()
+        var ziel = bereich?.Nachfahren().OfType<Button>()
             .FirstOrDefault(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
         return ziel is not null && await TippenAsync(ansicht, ziel, art);
     }

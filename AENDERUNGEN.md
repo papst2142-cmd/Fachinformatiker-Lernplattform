@@ -1,5 +1,22 @@
 # Änderungen
 
+## A 1.55.4
+Zwei Fehlerbehebungen an der neuen Darstellung (Godot, Test).
+
+- Am Handy und Tablet läuft die neue Darstellung jetzt im echten Vollbild wie die App: Die Leisten von Android (unten Zurück, Start, Übersicht) sind ausgeblendet, schon im Startbild, in der Stadt, nach der Messung und nach der Rückkehr aus dem Hintergrund. Wischt du vom Rand, erscheinen sie kurz und verschwinden wieder.
+- Die Wege von der Straße zu den Türen liegen wieder glatt und eben bis an die Tür. Vorher lief bei einigen Gebäuden (zum Beispiel am Kaufhaus) eine schräge Rinne quer durch den Weg.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.55.3
+Der Wechsel zwischen den Seiten der Lernplattform geht schneller, vor allem auf Tablets und Handys.
+
+- Einmal geöffnete Seiten bleiben im Hintergrund bereit und werden beim Wechsel nur wieder gezeigt, statt jedes Mal neu eingesetzt zu werden. Besonders das Verlassen der Optionen geht dadurch deutlich schneller.
+- Rechner und Optionen werden kurz nach dem Start in einer ruhigen Sekunde vorbereitet, sodass sie beim ersten Öffnen sofort da sind. Ist der Speicher des Geräts knapp, entfällt das.
+- Notizblock und Fortschritt rechnen beim erneuten Öffnen nur dann neu, wenn sich etwas geändert hat (eine neue Antwort, ein neuer Tag oder geänderte Einstellungen).
+- Der Problembericht zeigt jetzt für jede Seite, wie lange der Wechsel dorthin dauert, getrennt vom Rollen.
+- Bildschirmleser, Tab-Taste und Rundgang sehen weiterhin nur die gerade gezeigte Seite.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.2
 Fehlerbehebungen an der neuen Darstellung (Godot, Test) unter Windows und Android.
 

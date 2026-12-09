@@ -21,6 +21,8 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="disabled"
 window/handheld/orientation=4
+; GP-56 Fund 1: am Handy und Tablet echtes Vollbild (Godot blendet die Systemleisten aus; Spiel.java tut es zusaetzlich)
+window/size/mode.android=3
 window/energy_saving/keep_screen_on=true
 
 [dotnet]

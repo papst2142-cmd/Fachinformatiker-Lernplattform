@@ -44,13 +44,13 @@ public sealed partial class SpielSeite
     /// verlassen“; ohne Handy-Knopf und Klapp-Pfeil, die keinen Text tragen).
     /// </summary>
     public IReadOnlyList<string> LeisteKnoepfe =>
-        [.. _knoepfe.GetLogicalDescendants().OfType<Button>().Append(VerlassenKnopf).Where(k => k.IsEffectivelyVisible).Select(KnopfText).Where(t => t.Length > 0)];
+        [.. _knoepfe.LogischeNachfahren().OfType<Button>().Append(VerlassenKnopf).Where(k => k.IsEffectivelyVisible).Select(KnopfText).Where(t => t.Length > 0)];
 
     private static string KnopfText(Button knopf) => knopf.Content switch
     {
         string text => text,
         TextBlock block => block.Text ?? "",
-        _ => string.Join(" ", knopf.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).Where(t => !string.IsNullOrEmpty(t))),
+        _ => string.Join(" ", knopf.LogischeNachfahren().OfType<TextBlock>().Select(t => t.Text).Where(t => !string.IsNullOrEmpty(t))),
     };
 
     /// <summary>Knopf „Orte“ (nur ohne 3D und draussen); die Karte gibt es seit A 0.81.0 nur im Spiel-Handy (Sammelliste 350).</summary>

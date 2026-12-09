@@ -427,6 +427,28 @@ public sealed class GodotP2HudHaltungTests
     }
 
     [Fact]
+    public void Zustandswahl_WieHandlungModusDerApp_VolleTafelNurBeimEinrichten()
+    {
+        // Weisung GP-70 Fund C12: die App zeigt mit 3D die Handlung (Auge, „F: …“, Hinweis oben) ausser beim Einrichten
+        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Handlung.cs"));
+        Assert.Contains("public bool HandlungModus => !MenueAltFuerTests && Flaeche.GlBereit && !_ersatz.IsVisible && Spiel is { Einrichten: false };",
+            app, StringComparison.Ordinal);
+        var s = SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel());
+        Assert.True(SpielHud.HandlungModus(s));
+        Assert.NotNull(SpielHud.Haupt(s));
+        Assert.True(s.Handeln(StadtSpiel.HandlungEinrichten));
+        Assert.False(SpielHud.HandlungModus(s));
+        Assert.Null(SpielHud.Haupt(s));
+        s.EinrichtenUmschalten();
+        Assert.True(SpielHud.HandlungModus(s));
+        // in der Handlung ist die Ich-Sicht auf jedem Geraet das runde Auge im Feld Ich (PC unten links, Handy neben der Handlung)
+        foreach (var (hud, b, h) in new[] { (Pc(), 1280.0, 720.0), (Handy(), 844.0, 390.0), (Handy(), 390.0, 844.0) })
+        {
+            Assert.NotNull(hud.Lage(b, h, 60, (110, 26)).Ich);
+        }
+    }
+
+    [Fact]
     public void Haltungen_Leer_WennDerKoerperNichtKann()
     {
         var s = SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel());

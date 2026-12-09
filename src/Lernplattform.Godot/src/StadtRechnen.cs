@@ -104,6 +104,8 @@ public static class StadtRechnen
                 schichten = sch;
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
+                d.Tuerwege = TuerwegePruefen(szene, d);
+                protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
         }
@@ -246,6 +248,46 @@ public static class StadtRechnen
         var zeile = string.Join(", ", Art("Laternen", szene.Laternen.Select(l => l.Ort)), Art("Ampelmasten", szene.Ampeln.SelectMany(a => a.Masten).Select(m => m.Fuss)),
             Art("Haltestellen", szene.Haltestellen.SelectMany(h => new[] { h.Haeuschen, h.Schild })));
         return fehlt.Count == 0 ? zeile : zeile + "; nicht abgesenkt: " + string.Join("; ", fehlt);
+    }
+
+    /// <summary>GP-56 Fund 2 (Nico, Kaufhaus: Weg zur Tuer schief, mit Rinne): Fehlerart "Pflasterstueck am Boden". Nach der
+    /// Schere liegt jedes Pflaster (Marke 10: Tuerwege, Fusswege, Gehweg) eine Bordsteinhoehe ueber dem Boden (an der Rampe vor
+    /// einem Bahnuebergang dazwischen); ein Stueck auf Hoehe des Bodens ist ein Fehler. Jedes Fehlerstueck zaehlt bei der naechsten Tuer (Anfang ihres Wegs). Gegenprobe: mit
+    /// <see cref="Schere.WegAltFuerProbe"/> (Regel bis A 1.55.2) muss die Zeile Fehler zeigen.</summary>
+    public static string TuerwegePruefen(StadtSzene szene, Stadtdaten d)
+    {
+        const int Z = Lernplattform.Core.Spiel.Probe.Netz.Zahlen;
+        var tueren = szene.Tueren.Select(t => t.WegAnfang).ToList();
+        var fehlerTueren = new HashSet<int>();
+        var stuecke = 0;
+        var beispiele = new List<string>();
+        foreach (var n in d.Netze.Where(n => n.Art is 12 or 13))
+        {
+            var e = n.Ecken;
+            var ix = n.Indizes;
+            for (var t = 0; t + 2 < ix.Length; t += 3)
+            {
+                int a = ix[t], b = ix[t + 1], c = ix[t + 2];
+                var farbe = new Vector3(e[(a * Z) + 6], e[(a * Z) + 7], e[(a * Z) + 8]);
+                var y = Math.Max(e[(a * Z) + 1], Math.Max(e[(b * Z) + 1], e[(c * Z) + 1]));
+                if (e[(a * Z) + 4] <= 0.9f || !Schere.Pflaster(farbe) || y >= StadtSzene.Hoehe.Boden + 0.002f)
+                {
+                    continue;
+                }
+                stuecke++;
+                var m = new Vector2((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
+                if (tueren.Count > 0)
+                {
+                    var nr = Enumerable.Range(0, tueren.Count).MinBy(i => Vector2.DistanceSquared(tueren[i], m));
+                    if (fehlerTueren.Add(nr) && beispiele.Count < 8)
+                    {
+                        beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"{szene.Tueren[nr].Ort} bei {m.X:0.##},{m.Y:0.##}"));
+                    }
+                }
+            }
+        }
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {tueren.Count}, mit Fehler {fehlerTueren.Count}, Pflasterstuecke am Boden {stuecke}");
+        return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
     }
 
     /// <summary>Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers (SHA-256 der Ecken- und Indexbytes, Name), zum

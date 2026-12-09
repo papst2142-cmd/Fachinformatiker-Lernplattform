@@ -50,7 +50,7 @@ public static partial class AutoMessung
         {
             Fund($"Fenster nicht angesagt (zuletzt \"{Ansage.Zuletzt}\")");
         }
-        if (Dialog.Offen is { } d && d.GetVisualDescendants().OfType<Button>().FirstOrDefault() is { } erster)
+        if (Dialog.Offen is { } d && d.Nachfahren().OfType<Button>().FirstOrDefault() is { } erster)
         {
             erster.Focus(NavigationMethod.Tab);
             IInputElement? jetzt = erster;
@@ -82,7 +82,7 @@ public static partial class AutoMessung
             }
             await ansicht.BildFertigAsync();
             await ansicht.BildFertigAsync();
-            var alle = ansicht.GetVisualDescendants().OfType<Control>().Where(Tabziel).ToList();
+            var alle = ansicht.Nachfahren().OfType<Control>().Where(Tabziel).ToList();
             if (alle.Count == 0)
             {
                 continue;

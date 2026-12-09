@@ -196,7 +196,7 @@ public sealed class EchtSchreibtischTeil : StackPanel
             _einrasten.Stop();
             Einrasten();
         };
-        DetachedFromVisualTree += (_, _) => _einrasten.Stop();
+        SeitenSicht.Beobachten(this, () => { }, _einrasten.Stop);   // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
     }
 
     /// <summary>Linke Kante je Spalte im Raster und ihre Breite (nach dem Layout).</summary>

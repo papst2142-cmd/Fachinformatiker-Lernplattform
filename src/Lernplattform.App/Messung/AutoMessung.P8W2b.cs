@@ -84,7 +84,7 @@ public static partial class AutoMessung
             // Weisung P8-5b: Titel jeder Karte in der Farbe ihrer Gruppe, "Loeschen und zuruecksetzen" rot
             foreach (var bereich in bereiche)
             {
-                var titel = optionen.Klappe(bereich.Id)?.GetVisualDescendants().OfType<TextBlock>()
+                var titel = optionen.Klappe(bereich.Id)?.Nachfahren().OfType<TextBlock>()
                     .FirstOrDefault(t => t.Text == Beschriftungen.Gross(bereich.Titel));
                 var soll = optionen.TryFindResource("Pinsel." + Optionen.Farbe(bereich.Id), out var r) ? r as ISolidColorBrush : null;
                 if (titel?.Foreground is not ISolidColorBrush ist || soll is null || ist.Color != soll.Color)

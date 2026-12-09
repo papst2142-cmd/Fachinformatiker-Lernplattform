@@ -6,6 +6,8 @@ using Avalonia.VisualTree;
 using Lernplattform.Core.Diagnose;
 using Update = Lernplattform.Aktualisierung.Aktualisierung;
 
+using Lernplattform.Views;
+
 namespace Lernplattform.Programm;
 
 /// <summary>
@@ -234,7 +236,7 @@ public static class Diagnosedienst
     {
         try
         {
-            return _fenster is { } fenster ? fenster.GetVisualDescendants().Count() : null;
+            return _fenster is { } fenster ? fenster.Nachfahren().Count() : null;
         }
         catch (Exception)
         {
