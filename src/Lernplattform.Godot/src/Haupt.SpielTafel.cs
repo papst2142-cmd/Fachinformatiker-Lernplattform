@@ -183,8 +183,10 @@ public partial class Haupt
             SizeFlagsVertical = Godot.Control.SizeFlags.ExpandFill,
         };
         LeisteStil(_tafelRolle);
+        _tafelRolle.GetVScrollBar().VisibilityChanged += () => { if (_spaltenRand is { } r) { MitteSetzen(r); } };
         raster.AddChild(_tafelRolle);
         var spaltenRand = Mitte(new MarginContainer(), 14, 24);
+        _spaltenRand = spaltenRand;
         spaltenRand.SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill;
         _tafelRolle.AddChild(spaltenRand);
         _tafelSpalte = new VBoxContainer();
@@ -192,6 +194,8 @@ public partial class Haupt
     }
 
     /// <summary>Rand links/rechts so, dass die Spalte hoechstens <see cref="Tafel.Breite"/> breit und mittig ist.</summary>
+    private MarginContainer? _spaltenRand;
+
     private MarginContainer Mitte(MarginContainer rand, float oben, float unten)
     {
         rand.AddThemeConstantOverride("margin_top", (int)MathF.Round(oben * TafelMassstab));
@@ -207,10 +211,14 @@ public partial class Haupt
         var breite = GetViewport().GetVisibleRect().Size.X;
         var seite = Math.Max(16 * s, (breite - (float)(Tafel.Breite * s)) / 2);
         var wert = (int)MathF.Round(seite);
-        if (rand.GetThemeConstant("margin_left") != wert)
+        // GP-61 Fund C4: die Scrollleiste der App liegt ueber dem Inhalt, Godot zieht ihre Breite vom Inhalt ab; darum rechts
+        // um ihre Breite weniger Rand, damit die Spalte gleich breit bleibt wie in der App (gleiche Umbrueche)
+        var leiste = rand.GetParent() is ScrollContainer rolle && rolle.GetVScrollBar() is { Visible: true } vb ? vb.Size.X : 0;
+        var rechts = (int)MathF.Round(Math.Max(0, seite - leiste));
+        if (rand.GetThemeConstant("margin_left") != wert || rand.GetThemeConstant("margin_right") != rechts)
         {
             rand.AddThemeConstantOverride("margin_left", wert);
-            rand.AddThemeConstantOverride("margin_right", wert);
+            rand.AddThemeConstantOverride("margin_right", rechts);
         }
     }
 
