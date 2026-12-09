@@ -329,4 +329,91 @@ public sealed class GodotP2KameraTests
         }
         Assert.Null(KameraTasten.Name("Shift"));
     }
+
+    /// <summary>
+    /// Fund K3 (Meldung GP-57, Weisung GP-67): nach dem Betreten steht die Kamera wie in der App (<c>StadtFlaeche.InnenNeu</c>,
+    /// <see cref="SpielKamera.Drinnen"/>) auf der Mitte des Raums, Werte der App aus GP-57 (x/z auf 0,05); der Sprung der Figur an
+    /// den Eingang ist kein Gehen. Abstand, Neigung und Drehung wie die neue Innenkamera. Danach folgt sie der gehenden Figur.
+    /// </summary>
+    [Theory]
+    [InlineData("bitweiche", 15f, 8.5f)]
+    [InlineData("Talheim", 15f, 8.3f)]
+    [InlineData("moebelhaus", 14f, 7.5f)]
+    [InlineData("amt", 9f, 6f)]
+    [InlineData("zuhause", 6.5f, 5.35f)]
+    public void Betreten_KameraAufDerRaummitteWieDieApp(string ort, float appX, float appZ)
+    {
+        using var ordner = new TempOrdner();
+        var a = SpielMitFigur(ordner.Pfad);
+        var spiel = a.Spiel!;
+        var f = new KameraFuehrung(spiel) { Breite = 1280, Hoehe = 800 };
+        var id = spiel.Szene.Orte.Single(o => o.Id == ort || o.Name.Contains(ort, StringComparison.Ordinal)).Id;
+        if (spiel.Jetzt.Ort != id)
+        {
+            Assert.Equal(StadtGrund.Ok, spiel.GeheZu(id));
+        }
+        for (var i = 0; i < 30 * 200 && spiel.Geht; i++)
+        {
+            spiel.Fortschreiten(1 / 30.0);
+            f.Takt(1 / 30.0);
+        }
+        // Nachlauf nach dem Gehen abwarten (die App folgt danach nicht mehr)
+        for (var i = 0; i < 30 * 3; i++)
+        {
+            f.Takt(1 / 30.0);
+        }
+        // geschlossen (Spielbeginn 8 Uhr): wie in der App vor der Tuer bis zur Oeffnung warten
+        Assert.True(spiel.Betreten() || (spiel.Warten() == StadtGrund.Ok && spiel.Betreten()), "nicht betreten: " + id);
+        var innen = spiel.Innen!;
+        Assert.True(Math.Abs(spiel.FigurX - appX) + Math.Abs(spiel.FigurZ - appZ) > 0.5f, "Figur steht schon in der Mitte, Test ohne Aussage");
+        for (var i = 0; i < 30 * 3; i++)
+        {
+            f.Takt(1 / 30.0);
+        }
+        var soll = SpielKamera.Drinnen(innen.Breite, innen.Tiefe, true);
+        Assert.InRange(f.Aktuell.ZielX, appX - 0.05f, appX + 0.05f);
+        Assert.InRange(f.Aktuell.ZielZ, appZ - 0.05f, appZ + 0.05f);
+        Assert.Equal(soll.Abstand, f.Aktuell.Abstand, 3);
+        Assert.Equal(soll.Neigung, f.Aktuell.Neigung, 3);
+        Assert.Equal(soll.Drehung, f.Aktuell.Drehung, 3);
+        // danach folgt sie der gehenden Figur wie in der App (Kamera.Folgen)
+        var vorher = (f.Aktuell.ZielX, f.Aktuell.ZielZ);
+        var ziel = (X: innen.Breite / 2, Z: innen.Tiefe - 1.5f);
+        if (spiel.GeheZu((double)ziel.X, ziel.Z))
+        {
+            for (var i = 0; i < 30 && spiel.Geht; i++)
+            {
+                spiel.Fortschreiten(1 / 30.0);
+                f.Takt(1 / 30.0);
+            }
+            Assert.NotEqual(vorher, (f.Aktuell.ZielX, f.Aktuell.ZielZ));
+        }
+    }
+
+    /// <summary>
+    /// Bereich der Sticks vom HUD (wie <c>StadtFlaeche.StickBereich</c>): in der Sperre der Haltungs-Knoepfe setzt kein Daumen einen
+    /// Stick (wie <see cref="Sticks.Druecken"/> der App mit demselben Bereich); daneben schon.
+    /// </summary>
+    [Fact]
+    public void StickBereich_VorgabeDesHud_GiltWieInDerApp()
+    {
+        using var ordner = new TempOrdner();
+        var a = SpielMitFigur(ordner.Pfad);
+        var f = new KameraFuehrung(a.Spiel!) { Breite = 800, Hoehe = 400 };
+        var bereich = new Sticks.Bereich(800, 400, 0, 0) { Sperre = (560, 300, 680, 400) };
+        f.StickBereichVorgabe = bereich;
+        Assert.Equal(bereich, f.StickBereich);
+        Assert.False(new Sticks().Druecken(1, 600, 350, bereich));
+        f.FingerAuf(1, 600, 350);
+        f.FingerBewegt(1, 640, 345);
+        Assert.Null(f.StickZustand.Rechts);
+        f.FingerAlleLos();
+        Assert.True(new Sticks().Druecken(2, 740, 350, bereich));
+        f.FingerAuf(2, 740, 350);
+        f.FingerBewegt(2, 770, 345);
+        Assert.NotNull(f.StickZustand.Rechts);
+        f.FingerAlleLos();
+        f.StickBereichVorgabe = null;
+        Assert.Equal(new Sticks.Bereich(800, 400, 0, 0), f.StickBereich);
+    }
 }
