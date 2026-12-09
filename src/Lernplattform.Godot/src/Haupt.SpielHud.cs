@@ -39,6 +39,10 @@ public partial class Haupt
     private Label? _hudNameText;
     private HudRund? _hudHandy;
     private HudRund? _hudIch;
+    private readonly Dictionary<HaltungKnopf.Knopf, HudRund> _hudHaltungen = [];
+    private readonly Dictionary<HaltungKnopf.Knopf, (PanelContainer Schild, Label Text)> _hudTastenSchilder = [];
+    private HudSticks? _hudSticks;
+    private (HaltungKnopf.Knopf Knopf, TimeSpan Ab, Vector2 Start, bool Ausgeloest)? _hudHaltungDruck;
     private PanelContainer? _hudHandyZahl;
     private Label? _hudHandyZahlText;
     private PanelContainer? _hudAuswahl;
@@ -77,11 +81,28 @@ public partial class Haupt
     /// <summary>Ich-Sicht ein/aus (wie _ichRund.Getippt der App), umgesetzt von P2-B.</summary>
     partial void KameraIchUmschalten();
 
+    /// <summary>
+    /// Laufende Sticks (Daumen auf dem Bild) fuer die Zeichnung (Weisung GP-64), umgesetzt von P2-B (KameraFuehrung, Sticks wie
+    /// StadtFlaeche.Sticks). Ohne Umsetzung stehen nur die festen Sticks in Ruhe.
+    /// </summary>
+    partial void KameraSticksZustand(ref Sticks.Stick? links, ref Sticks.Stick? rechts);
+
+    /// <summary>
+    /// Bereich der Sticks je Bild in Punkten (Bildpunkte / TafelMassstab) wie StadtFlaeche.StickBereich der App: Sperren der runden
+    /// Knoepfe und die festen Sticks (Handy, Tablet). P2-B nimmt ihn fuer das Aufsetzen der Daumen statt des eigenen Grundbereichs.
+    /// </summary>
+    partial void KameraStickBereichSetzen(Sticks.Bereich bereich);
+
     /// <summary>Punkte -> Bildpunkte wie die Tafel (<see cref="TafelMassstab"/>).</summary>
     private float HudP(double punkte) => Px(punkte);
 
     /// <summary>Schriftgroesse der App (Klein 12, Normal 14, Mittel 16) mal Schriftstufe in Bildpunkten, wie die Tafel.</summary>
-    private int HudS(string groesse) => Pt(groesse switch { "Klein" => 12, "Mittel" => 16, _ => 14 });
+    /// <summary>Schriftgroesse wie Schrift.Grundgroessen der App (Fund C6: "Gross" fiel vorher auf 14 zurueck).</summary>
+    private int HudS(string groesse) => Pt(groesse switch
+    {
+        "Winzig" => 11, "Klein" => 12, "Normal" => 14, "Mittel" => 16, "Gross" => 18, "Titel" => 22, "Banner" => 26, "Zahl" => 30,
+        _ => throw new ArgumentException("unbekannte Schriftgroesse " + groesse, nameof(groesse)),
+    });
 
     private static Color HudFarbe(string name, float deckkraft = 1f)
     {
@@ -140,6 +161,7 @@ public partial class Haupt
         ganz.AddChild(_hudHinweisTitel);
         ganz.AddChild(_hudHinweisGanz);
         _hudHinweisRolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
+        LeisteStil(_hudHinweisRolle);
         _hudHinweisRolle.AddChild(ganz);
         ganz.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         var text = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -181,6 +203,29 @@ public partial class Haupt
         _hudName.MouseFilter = Control.MouseFilterEnum.Ignore;
         _hudName.Visible = false;
         _hudWurzel.AddChild(_hudName);
+
+        // feste Sticks (Handy, Tablet) unter allen Knoepfen
+        _hudSticks = new HudSticks { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hudSticks.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _hudWurzel.AddChild(_hudSticks);
+        _hudWurzel.MoveChild(_hudSticks, 0);
+
+        // Haltungen (Weisung GP-64): Springen, Hinknien, Hinlegen als dunkle Scheiben mit weisser Figur; am PC die Taste darunter
+        foreach (var art in new[] { HaltungKnopf.Knopf.Springen, HaltungKnopf.Knopf.Knien, HaltungKnopf.Knopf.Liegen })
+        {
+            var rund = new HudRund { Symbol = "springen", Scheibe = true, Visible = false };
+            rund.Gedrueckt += () => _hudHaltungDruck = (art, HudJetzt, GetViewport().GetMousePosition(), false);
+            rund.Losgelassen += () => HudHaltungLoslassen(art);
+            _hudHaltungen[art] = rund;
+            _hudWurzel.AddChild(rund);
+            var tasteText = HudLabel("", "Klein", fett: true);
+            var schild = HudKarte(tasteText, 6, 1, 5, rand: true);
+            ((StyleBoxFlat)schild.GetThemeStylebox("panel")).BorderColor = HudFarbe("text");
+            schild.MouseFilter = Control.MouseFilterEnum.Ignore;
+            schild.Visible = false;
+            _hudTastenSchilder[art] = (schild, tasteText);
+            _hudWurzel.AddChild(schild);
+        }
 
         // Ich-Sicht (Auge): Zustand und Umschalten kommen von P2-B (Haken oben)
         _hudIch = new HudRund { Symbol = "auge", Visible = false };
@@ -371,6 +416,7 @@ public partial class Haupt
             }
             HudRundLegen(_hudIch, li, m);
         }
+        HudHaltungenLegen(spiel, breite, hoehe, kopfUnten, m, knoepfeAn);
         var zahl = hud.OffenZahl(spiel);
         _hudHandy!.Visible = knoepfeAn && lage.Telefon is not null;
         if (_hudHandy.Visible && lage.Telefon is { } lt)
@@ -440,6 +486,11 @@ public partial class Haupt
         var d = (float)r.D * m;
         knopf.Position = new Vector2(((float)r.X * m) - (d / 2), ((float)r.Y * m) - (d / 2));
         knopf.Size = new Vector2(d, d);
+        if (knopf.Massstab != m)
+        {
+            knopf.Massstab = m;
+            knopf.QueueRedraw();
+        }
     }
 
     private float HudHinweisWunschBreite()
@@ -538,7 +589,22 @@ public partial class Haupt
             return;
         }
         var taste = HudTaste(k);
-        if (hud.IstHandeln(taste))
+        if (hud.HaltungTaste(taste) is { } haltung)
+        {
+            // wie die App: Leertaste springt, C kniet (ducken), X legt hin (kriechen), frei belegbar
+            if (k.Pressed && !k.Echo)
+            {
+                HudHaltung(spiel, haltung);
+            }
+            verbraucht = true;
+        }
+        else if (hud.Aufgabe(taste) == Tastenbelegung.Auftraege && k.Pressed && !k.Echo && !spiel.Einrichten)
+        {
+            // wie die App: die Taste „Aufträge“ oeffnet das Spiel-Handy (Reiter Offen)
+            HudHandyZeigen(SpielHud.Reiter.Offen);
+            verbraucht = true;
+        }
+        else if (hud.IstHandeln(taste))
         {
             if (k.Pressed && !k.Echo)
             {
@@ -555,6 +621,91 @@ public partial class Haupt
             hud.HinweisTippen(spiel);
             verbraucht = true;
         }
+    }
+
+    /// <summary>
+    /// Haltung ueber den Kern (Taste oder Knopf). Die Ansage des Hinweises (App: Ansage.Sagen fuer den Bildschirmleser) kommt mit dem
+    /// Vorlesen (Sammelliste 550, GP-60 Frage 3a).
+    /// </summary>
+    private void HudHaltung(StadtSpiel spiel, string aufgabe) => _ = SpielHud.HaltungAusfuehren(spiel, aufgabe);
+
+    /// <summary>Haltungs-Knopf losgelassen: kurz = tippen; lang oder nach unten gewischt hat <see cref="HudHaltungTakt"/> schon ausgeloest.</summary>
+    private void HudHaltungLoslassen(HaltungKnopf.Knopf art)
+    {
+        if (_hudHaltungDruck is { } d && d.Knopf == art && !d.Ausgeloest && _kern?.Spiel is { } spiel
+            && SpielHud.HaltungAufgabe(art, spiel.Koerper, lang: false) is { } aufgabe)
+        {
+            HudHaltung(spiel, aufgabe);
+        }
+        _hudHaltungDruck = null;
+    }
+
+    /// <summary>Gehalten ab <see cref="HaltungKnopf.LangAb"/> oder (Hinknien) nach unten gewischt ab <see cref="HaltungKnopf.WischAb"/> = lang.</summary>
+    private void HudHaltungTakt(StadtSpiel spiel)
+    {
+        if (_hudHaltungDruck is not { Ausgeloest: false } d)
+        {
+            return;
+        }
+        var weg = (GetViewport().GetMousePosition() - d.Start) / TafelMassstab;
+        var gewischt = d.Knopf == HaltungKnopf.Knopf.Knien && weg.Y >= HaltungKnopf.WischAb && weg.Y > Math.Abs(weg.X);
+        if (gewischt || (HudJetzt - d.Ab).TotalSeconds >= HaltungKnopf.LangAb)
+        {
+            _hudHaltungDruck = d with { Ausgeloest = true };
+            if (SpielHud.HaltungAufgabe(d.Knopf, spiel.Koerper, lang: true) is { } aufgabe)
+            {
+                HudHaltung(spiel, aufgabe);
+            }
+        }
+    }
+
+    /// <summary>Haltungs-Knoepfe, Tastenschilder und Sticks legen (wie DaumenSetzen und SticksZeichnen der App).</summary>
+    private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, double oben, float m, bool knoepfeAn)
+    {
+        var hud = _hud!;
+        HudHaltungTakt(spiel);
+        var bilder = knoepfeAn ? hud.Haltungen(spiel, breite, hoehe, oben) : [];
+        foreach (var (art, rund) in _hudHaltungen)
+        {
+            var bild = bilder.FirstOrDefault(x => x.Art == art);
+            rund.Visible = bild is not null;
+            var (schild, text) = _hudTastenSchilder[art];
+            schild.Visible = bild is { Taste: not null };
+            if (bild is null)
+            {
+                continue;
+            }
+            if (rund.Symbol != bild.Symbol || rund.Leuchtet != bild.Leuchtet)
+            {
+                rund.Symbol = bild.Symbol;
+                rund.Leuchtet = bild.Leuchtet;
+                rund.QueueRedraw();
+            }
+            rund.TooltipText = bild.Name;
+            HudRundLegen(rund, bild.Kreis, m);
+            if (bild.Taste is { } t)
+            {
+                if (text.Text != t)
+                {
+                    text.Text = t;
+                }
+                schild.Size = Vector2.Zero;
+                var ss = schild.GetCombinedMinimumSize();
+                schild.Size = ss;
+                schild.Position = new Vector2(((float)bild.Kreis.X * m) - (ss.X / 2), (float)(bild.Kreis.Y + (bild.Kreis.D / 2) + 4) * m);
+            }
+        }
+        // Sticks: Bereich an P2-B, feste Sticks in Ruhe oder laufende unter dem Daumen
+        var grund = new Sticks.Bereich(breite, hoehe, oben, 0);
+        var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true });
+        KameraStickBereichSetzen(bereich);
+        Sticks.Stick? links = null, rechts = null;
+        KameraSticksZustand(ref links, ref rechts);
+        var feste = hud.Daumen && knoepfeAn;
+        _hudSticks!.Setzen(
+            feste || links is not null ? SpielHud.Stick(links, feste ? bereich.FestLinks : null) : null,
+            feste || rechts is not null ? SpielHud.Stick(rechts, feste ? bereich.FestRechts : null) : null,
+            m, HudFarbe("card"), HudFarbe("text"), HudFarbe("accent"));
     }
 
     /// <summary>Godot-Taste als Avalonia-Name (wie die Tastenbelegung der App speichert); Buchstaben und Ziffern.</summary>
@@ -641,7 +792,11 @@ public partial class Haupt
         });
         var geraetSpalte = new VBoxContainer();
         geraetSpalte.AddThemeConstantOverride("separation", (int)HudP(8));
-        geraetSpalte.AddChild(schlitz);
+        // App: Schlitz mit Rand unten 8, dazu der Stapelabstand 8
+        var schlitzRand = new MarginContainer();
+        schlitzRand.AddThemeConstantOverride("margin_bottom", (int)HudP(8));
+        schlitzRand.AddChild(schlitz);
+        geraetSpalte.AddChild(schlitzRand);
         geraetSpalte.AddChild(reiter);
         geraetSpalte.AddChild(inhalt);
         var geraet = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
@@ -652,12 +807,15 @@ public partial class Haupt
             BgColor = HudFarbe("card_alt"), BorderColor = HudFarbe("border_hi"),
             BorderWidthLeft = b6, BorderWidthRight = b6, BorderWidthTop = b6, BorderWidthBottom = b6,
             CornerRadiusTopLeft = r28, CornerRadiusTopRight = r28, CornerRadiusBottomLeft = r28, CornerRadiusBottomRight = r28,
-            ContentMarginLeft = HudP(12), ContentMarginRight = HudP(12), ContentMarginTop = HudP(12), ContentMarginBottom = HudP(12),
+            // Avalonia: Innenabstand innerhalb des Rahmens; Godot misst ab der Aussenkante, darum Rahmen 6 + Abstand 12 (Fund C7)
+            ContentMarginLeft = b6 + HudP(12), ContentMarginRight = b6 + HudP(12), ContentMarginTop = b6 + HudP(12), ContentMarginBottom = b6 + HudP(12),
         });
         geraet.AddChild(geraetSpalte);
         _hudHandyGeraet = geraet;
         // Bildlauf ueber das ganze Geraet, rechts Platz fuer die Scrollleiste (Dialog.RandFuerLeiste der App, 12)
         var rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        // Fund C8 (GP-64): Bildlaufleiste wie die App (6 breit, Griff accent), dieselbe Regel wie die Tafel von P2-C
+        LeisteStil(rolle);
         var randLeiste = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         randLeiste.AddThemeConstantOverride("margin_right", (int)HudP(12));
         randLeiste.AddChild(geraet);
@@ -696,9 +854,10 @@ public partial class Haupt
         }
         var bild = GetViewport().GetVisibleRect().Size;
         var breite = Math.Max(0, Math.Min(HudP(560), bild.X - HudP(32)));
-        var innen = breite - HudP(32) - HudP(12);
+        var rahmen = 2 * Math.Max(1, (int)HudP(1));
+        var innen = breite - HudP(32) - rahmen - HudP(12);
         geraet.CustomMinimumSize = new Vector2(Math.Min(HudP(460), innen), 0);
-        var wunsch = HudP(32) + kopf.GetCombinedMinimumSize().Y + geraet.GetCombinedMinimumSize().Y + 2;
+        var wunsch = HudP(32) + rahmen + kopf.GetCombinedMinimumSize().Y + geraet.GetCombinedMinimumSize().Y + 2;
         var hoehe = Math.Min(wunsch, bild.Y - HudP(32));
         karte.Position = new Vector2((bild.X - breite) / 2, (bild.Y - hoehe) / 2);
         karte.Size = new Vector2(breite, hoehe);
@@ -750,8 +909,9 @@ public partial class Haupt
             BgColor = HudFarbe("card"), BorderColor = HudFarbe("border"),
             BorderWidthLeft = r, BorderWidthRight = r, BorderWidthTop = r, BorderWidthBottom = r,
             CornerRadiusTopLeft = e, CornerRadiusTopRight = e, CornerRadiusBottomLeft = e, CornerRadiusBottomRight = e,
-            ContentMarginLeft = HudP(waagerecht), ContentMarginRight = HudP(rechts ?? waagerecht),
-            ContentMarginTop = HudP(senkrecht), ContentMarginBottom = HudP(unten ?? senkrecht),
+            // wie Border der App: Innenabstand innerhalb des Rahmens (Godot misst ab der Aussenkante)
+            ContentMarginLeft = r + HudP(waagerecht), ContentMarginRight = r + HudP(rechts ?? waagerecht),
+            ContentMarginTop = r + HudP(senkrecht), ContentMarginBottom = r + HudP(unten ?? senkrecht),
         });
         p.AddChild(inhalt);
         return p;
@@ -801,6 +961,15 @@ public partial class HudRund : Control
     /// </summary>
     public bool Leuchtet { get; set; }
 
+    /// <summary>
+    /// Dunkle Scheibe wie die Haltungs-Knoepfe der App (Welle A 1.7.0): Flaeche #182028 mit Deckkraft 0,47, weisser Rand (0,59,
+    /// Dicke 3 % des Durchmessers), weisse Figur mit Rand 17 % des Durchmessers.
+    /// </summary>
+    public bool Scheibe { get; set; }
+
+    /// <summary>Bildpunkte je Punkt (TafelMassstab) fuer Masse in Punkten wie den Schein.</summary>
+    public float Massstab { get; set; } = 1f;
+
     public event Action? Getippt;
 
     public event Action? Gedrueckt;
@@ -848,24 +1017,39 @@ public partial class HudRund : Control
             box.SetCornerRadiusAll((int)Ecke);
             DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
         }
-        else if (Leuchtet)
+        else if (Leuchtet || Scheibe)
         {
-            var akzent = Color.FromHtml(Bau.Hex("accent"));
-            var auf = Color.FromHtml(Symbolfarbe.Auf("#" + akzent.ToHtml(false)));
-            // Schein (App: BoxShadow Blur 14, Spread 2, Deckkraft 160/255) als weicher Ring
-            for (var i = 1; i <= 4; i++)
+            // Rand des Kreises wie DaumenKnopf.Setzen (Scheibe 3 % des Durchmessers, sonst 1,5), Symbol mit Rand 17 % bzw. 6
+            var dicke = Scheibe ? Math.Max(1f, d * 0.03f) : 1.5f;
+            var s0 = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : Scheibe ? d * (1 - (2 * 0.17f)) : d - 12;
+            Color fuellung, rand, zeichen;
+            if (Leuchtet)
             {
-                DrawCircle(mitte, (d / 2) + (i * 2), akzent with { A = 0.16f / i });
+                var akzent = Color.FromHtml(Bau.Hex("accent"));
+                var auf = Color.FromHtml(Symbolfarbe.Auf("#" + akzent.ToHtml(false)));
+                // Schein wie die App (BoxShadow Blur 14, Spread 2, Deckkraft 160/255): Kreis um 2 Punkte groesser, weich auslaufend
+                // (Gauss-Kante mit Sigma 7 Punkte als Ringe je Bildpunkt; Vergleichsbild GP-64: der Schein war zu schwach)
+                var sigma = 7f * Massstab;
+                var kante = (d / 2) + (2f * Massstab);
+                for (var x = -2f * Massstab; x < 3f * sigma; x += 1f)
+                {
+                    var a = (160f / 255f) / (1f + Mathf.Exp(1.702f * x / sigma));
+                    DrawArc(mitte, kante + x + 0.5f, 0, Mathf.Tau, 96, akzent with { A = a }, 1f, false);
+                }
+                (fuellung, rand, zeichen) = (akzent with { A = 0.9f }, auf with { A = 0.7f }, auf);
             }
-            DrawCircle(mitte, d / 2, akzent with { A = 0.9f });
-            DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, auf with { A = 0.7f }, 1.5f, true);
-            var s0 = SymbolAnteil > 0 ? (float)(d * SymbolAnteil) : d - 12;
-            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, auf);
+            else
+            {
+                (fuellung, rand, zeichen) = (new Color(0x18 / 255f, 0x20 / 255f, 0x28 / 255f, 0.47f), Colors.White with { A = 0.59f }, Colors.White);
+            }
+            DrawCircle(mitte, d / 2, fuellung, true, -1, true);
+            DrawArc(mitte, (d / 2) - (dicke / 2), 0, Mathf.Tau, 64, rand, dicke, true);
+            HudZeichnen.Symbol(this, Symbol, mitte - new Vector2(s0 / 2, s0 / 2), s0, zeichen);
             return;
         }
         else
         {
-            DrawCircle(mitte, d / 2, Fuellung);
+            DrawCircle(mitte, d / 2, Fuellung, true, -1, true);
             DrawArc(mitte, (d / 2) - 0.75f, 0, Mathf.Tau, 64, Rand, 1.5f, true);
         }
         // App: Viewbox mit Rand 6 um das Raster 24 (gleich gross wie der Kreis abzueglich Rand)
@@ -885,17 +1069,66 @@ public static class HudZeichnen
             if (t.Kreis)
             {
                 var (x, y) = t.Punkte[0];
-                c.DrawCircle(ecke + (new Vector2((float)x, (float)y) * k), (float)t.Halbmesser * k, farbe);
+                c.DrawCircle(ecke + (new Vector2((float)x, (float)y) * k), (float)t.Halbmesser * k, farbe, true, -1, true);
                 continue;
             }
             var punkte = t.Punkte.Select(p => ecke + (new Vector2((float)p.X, (float)p.Y) * k)).ToArray();
-            var dicke = Math.Max(1f, (float)t.Dicke * k);
+            if (t.Dicke <= 0)
+            {
+                // Flaeche (Zeichen der Symbolschrift), ohne den doppelten Schlusspunkt
+                var flaeche = punkte.Length > 1 && punkte[0] == punkte[^1] ? punkte[..^1] : punkte;
+                c.DrawColoredPolygon(flaeche, farbe);
+                continue;
+            }
+            // Godot legt bei geglaetteten Linien einen halb durchsichtigen Saum von etwa 1 Bildpunkt an: Kern um ihn schmaler,
+            // damit die Linie so dick wirkt wie in der App (Vergleichsbild GP-64, Figur 1,5fach zu dick)
+            var dicke = Math.Max(1f, ((float)t.Dicke * k) - 1f);
             c.DrawPolyline(punkte, farbe, dicke, true);
             // runde Enden und Ecken wie die App (StrokeLineCap/Join Round)
             foreach (var p in punkte)
             {
-                c.DrawCircle(p, dicke / 2, farbe);
+                c.DrawCircle(p, dicke / 2, farbe, true, -1, true);
             }
+        }
+    }
+}
+
+/// <summary>
+/// Die Sticks wie <c>SpielSeite.SticksZeichnen</c> der App: Ring (Flaeche card, Rand text 3, Deckkraft 0,75) und Knopf (Flaeche
+/// accent, Rand text 2, Halbmesser 0,45 des Rings); ein fester Stick ohne Daumen steht in Ruhe an seinem Platz.
+/// </summary>
+public partial class HudSticks : Control
+{
+    private SpielHud.StickBild? _links, _rechts;
+    private float _m = 1;
+    private Color _card, _text, _akzent;
+
+    public void Setzen(SpielHud.StickBild? links, SpielHud.StickBild? rechts, float m, Color card, Color text, Color akzent)
+    {
+        if (links == _links && rechts == _rechts && m == _m)
+        {
+            return;
+        }
+        (_links, _rechts, _m, _card, _text, _akzent) = (links, rechts, m, card, text, akzent);
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        foreach (var s in new[] { _links, _rechts })
+        {
+            if (s is not { } b)
+            {
+                continue;
+            }
+            var mitte = new Vector2((float)b.X, (float)b.Y) * _m;
+            var r = (float)b.R * _m;
+            DrawCircle(mitte, r, _card with { A = _card.A * 0.75f }, true, -1, true);
+            DrawArc(mitte, r - (1.5f * _m), 0, Mathf.Tau, 96, _text with { A = _text.A * 0.75f }, 3 * _m, true);
+            var knopf = new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m;
+            var k = (float)b.KnopfR * _m;
+            DrawCircle(knopf, k, _akzent, true, -1, true);
+            DrawArc(knopf, k - _m, 0, Mathf.Tau, 64, _text, 2 * _m, true);
         }
     }
 }

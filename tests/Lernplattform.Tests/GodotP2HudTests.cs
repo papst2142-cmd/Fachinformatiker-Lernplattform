@@ -341,3 +341,148 @@ public sealed class GodotP2HudSymboleTests
         Assert.Throws<FormatException>(() => SpielHudSymbole.Zerlegen("M0,0 C1,1 2,2 3,3", 1));
     }
 }
+
+/// <summary>
+/// P2-C2 Weisung GP-64 Wunsch 1: Haltungs-Knoepfe und Sticks des Godot-Spiels wie im alten Spiel. Abnahmesaetze:
+/// (1) die Knoepfe liegen wie <see cref="HaltungKnopf"/> der App (Handy gross ueber dem rechten Daumen, PC klein unten rechts mit
+///     der Taste darunter: Springen Leertaste, Hinknien C, Hinlegen X nach Tastenbelegung);
+/// (2) das Symbol zeigt die naechste Haltung, die aktuelle Haltung leuchtet; ausgefuehrt wird nur ueber den Kern;
+/// (3) am Handy stehen beide Sticks fest sichtbar an ihrem Platz (<see cref="KnopfAnordnung.Standard"/>) und halten die Knoepfe frei;
+///     am PC gibt es keine festen Sticks (wie die alte App);
+/// (4) die Figuren sind dieselben Linien wie <c>DaumenKnopf.Figuren</c> der App.
+/// </summary>
+public sealed class GodotP2HudHaltungTests
+{
+    private static StadtSpiel Frei() =>
+        SpielHaltungGehenTests.FreieStelle(SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel()));
+
+    private static SpielHud Pc(string? json = null) =>
+        new(SpielHud.Optionen.Lesen(JsonNode.Parse(json ?? "{}")!.AsObject()), daumen: false);
+
+    private static SpielHud Handy() => new(SpielHud.Optionen.Vorgabe, daumen: true);
+
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(844, 390)]
+    [InlineData(1280, 800)]
+    public void Handy_LageUndGroesseWieHaltungKnopf(double breite, double hoehe)
+    {
+        var s = Frei();
+        var b = new Sticks.Bereich(breite, hoehe, 60, 0);
+        var l = HaltungKnopf.Lage(b)!.Value;
+        var (g, k) = HaltungKnopf.Groessen(breite, hoehe);
+        var knoepfe = Handy().Haltungen(s, breite, hoehe, 60);
+        Assert.Equal(new SpielHud.Rund(l.Springen.X, l.Springen.Y, g), knoepfe.Single(h => h.Art == HaltungKnopf.Knopf.Springen).Kreis);
+        Assert.Equal(new SpielHud.Rund(l.Knien.X, l.Knien.Y, k), knoepfe.Single(h => h.Art == HaltungKnopf.Knopf.Knien).Kreis);
+        Assert.Equal(l.Liegen is null ? 2 : 3, knoepfe.Count);
+        Assert.All(knoepfe, h => Assert.Null(h.Taste));
+    }
+
+    [Fact]
+    public void Pc_KleinUntenRechts_TasteDarunter_NachTastenbelegung()
+    {
+        var s = Frei();
+        var b = new Sticks.Bereich(1280, 720, 60, 0);
+        var l = HaltungKnopf.LageTasten(b)!.Value;
+        var (g, k) = HaltungKnopf.GroessenTasten;
+        var knoepfe = Pc().Haltungen(s, 1280, 720, 60);
+        Assert.Equal(3, knoepfe.Count);
+        Assert.Equal(new SpielHud.Rund(l.Springen.X, l.Springen.Y, g), knoepfe[0].Kreis);
+        Assert.Equal(new SpielHud.Rund(l.Knien.X, l.Knien.Y, k), knoepfe[1].Kreis);
+        Assert.Equal(new SpielHud.Rund(l.Liegen!.Value.X, l.Liegen.Value.Y, k), knoepfe[2].Kreis);
+        Assert.Equal([Tastenbelegung.Anzeige("Space"), "C", "X"], knoepfe.Select(h => h.Taste));
+        Assert.Equal([SpielProbeTexte.KnopfSpringen, SpielProbeTexte.KnopfHinknien, SpielProbeTexte.KnopfHinlegen], knoepfe.Select(h => h.Name));
+        // eigene Belegung wird angezeigt
+        var eigen = Pc("{\"tasten\":{\"ducken\":\"K\"}}").Haltungen(s, 1280, 720, 60);
+        Assert.Equal("K", eigen[1].Taste);
+        Assert.Equal(Tastenbelegung.Ducken, Pc().HaltungTaste("C"));
+        Assert.Equal(Tastenbelegung.Kriechen, Pc().HaltungTaste("X"));
+        Assert.Equal(Tastenbelegung.Springen, Pc().HaltungTaste("Space"));
+        Assert.Null(Pc().HaltungTaste("F"));
+        Assert.Null(Pc().HaltungTaste(null));
+    }
+
+    [Fact]
+    public void Symbol_NaechsteHaltung_AktuelleLeuchtet_NurUeberDenKern()
+    {
+        var s = Frei();
+        var hud = Pc();
+        Assert.Equal(["springen", "knien", "liegen"], hud.Haltungen(s, 1280, 720, 60).Select(h => h.Symbol));
+        Assert.All(hud.Haltungen(s, 1280, 720, 60), h => Assert.False(h.Leuchtet));
+        // kurz auf Knien = hinknien (Kern), Knopf zeigt Aufstehen und leuchtet
+        var a = SpielHud.HaltungAufgabe(HaltungKnopf.Knopf.Knien, s.Koerper, lang: false)!;
+        SpielHud.HaltungAusfuehren(s, a);
+        Assert.Equal(Koerperhaltung.Ducken, s.Koerper);
+        var knien = hud.Haltungen(s, 1280, 720, 60)[1];
+        Assert.Equal(("aufstehen", true, SpielProbeTexte.KnopfAufstehen), (knien.Symbol, knien.Leuchtet, knien.Name));
+        // lang = hinlegen
+        SpielHud.HaltungAusfuehren(s, SpielHud.HaltungAufgabe(HaltungKnopf.Knopf.Knien, s.Koerper, lang: true)!);
+        Assert.Equal(Koerperhaltung.Kriechen, s.Koerper);
+        var liegen = hud.Haltungen(s, 1280, 720, 60)[2];
+        Assert.Equal(("aufstehen", true), (liegen.Symbol, liegen.Leuchtet));
+        // Liegen-Knopf noch einmal = aufstehen
+        SpielHud.HaltungAusfuehren(s, SpielHud.HaltungAufgabe(HaltungKnopf.Knopf.Liegen, s.Koerper, lang: false)!);
+        Assert.Equal(Koerperhaltung.Stehen, s.Koerper);
+        Assert.Throws<ArgumentException>(() => SpielHud.HaltungAusfuehren(s, Tastenbelegung.Handeln));
+    }
+
+    [Fact]
+    public void Haltungen_Leer_WennDerKoerperNichtKann()
+    {
+        var s = SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel());
+        Assert.True(s.Handeln(StadtSpiel.HandlungEinrichten));
+        Assert.False(s.KoerperMoeglich);
+        Assert.Empty(Pc().Haltungen(s, 1280, 720, 60));
+        Assert.Empty(Handy().Haltungen(s, 390, 844, 60));
+    }
+
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(844, 390)]
+    public void Sticks_Handy_FestAmPlatzDerApp_KnoepfeFrei(double breite, double hoehe)
+    {
+        var grund = new Sticks.Bereich(breite, hoehe, 60, 0);
+        var b = Handy().StickBereich(grund, haltungSichtbar: true, linksSichtbar: true, telefonSichtbar: true);
+        var lagen = KnopfAnordnung.Standard(grund);
+        foreach (var (k, fest) in new[] { (KnopfAnordnung.Knopf.StickLinks, b.FestLinks), (KnopfAnordnung.Knopf.StickRechts, b.FestRechts) })
+        {
+            var p = lagen[k];
+            Assert.Equal((p.X, p.Y, KnopfAnordnung.Durchmesser(k, grund, p.Prozent) / 2), fest);
+        }
+        Assert.Equal(HaltungKnopf.Sperre(grund), b.Sperre);
+        Assert.Equal(HandlungKnopf.Sperre(grund), b.SperreLinks);
+        Assert.Equal(HandlungKnopf.TelefonSperre(grund), b.SperreTelefon);
+        // ohne Knoepfe keine Sperre
+        var ohne = Handy().StickBereich(grund, false, false, false);
+        Assert.Equal(default, ohne.Sperre);
+        Assert.NotNull(ohne.FestLinks);
+        // PC wie die alte App: keine festen Sticks
+        var pc = Pc().StickBereich(grund, true, true, true);
+        Assert.Equal(grund, pc);
+        Assert.Null(pc.FestLinks);
+    }
+
+    [Fact]
+    public void Stick_LaufendUnterDemDaumen_SonstFestInRuhe()
+    {
+        Assert.Null(SpielHud.Stick(null, null));
+        var fest = SpielHud.Stick(null, (100, 200, 60))!.Value;
+        Assert.Equal(new SpielHud.StickBild(100, 200, 60, 100, 200), fest);
+        Assert.Equal(27, fest.KnopfR, 9);
+    }
+
+    [Theory]
+    [InlineData("aufstehen", "Aufstehen")]
+    [InlineData("springen", "Springen")]
+    [InlineData("knien", "Knien")]
+    [InlineData("liegen", "Liegen")]
+    public void Figur_GleicheWerteWieDieApp(string name, string symbol)
+    {
+        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Daumen.cs"));
+        var teile = string.Join(", ", SpielHudSymbole.Figuren[name].Select(t =>
+            $"('{t.Art}', [{string.Join(", ", t.Werte.Select(w => w.ToString(CultureInfo.InvariantCulture)))}])"));
+        static string Ohne(string t) => string.Concat(t.Where(c => !char.IsWhiteSpace(c)));
+        Assert.Contains(Ohne($"[DaumenSymbol.{symbol}] = [{teile}]"), Ohne(app), StringComparison.Ordinal);
+        Assert.NotEmpty(SpielHudSymbole.Teile(name));
+    }
+}
