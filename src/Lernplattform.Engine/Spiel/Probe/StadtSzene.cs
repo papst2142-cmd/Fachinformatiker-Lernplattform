@@ -53,6 +53,9 @@ public sealed record StadtTuer(string Ort, Vector2 Mitte, Vector2 Aussen, Vector
     /// <summary>A 1.51.0 (Weisung P12-640): die Tuer sitzt vorn auf einer Platte in Wandfarbe (Tuerfeld), die die Fassade glaettet.</summary>
     public bool Feld { get; init; }
 
+    /// <summary>A 1.56.1 (Weisung GP-71/72): die Platte dieser Tuer samt Pruefwerten (Fenster darunter, ueber dem Obergeschoss); null ohne Platte.</summary>
+    public Tuerfeld.Feld? Platte { get; init; }
+
     /// <summary>
     /// A 1.51.0 (Weisung P12-640): Mitte der Tuer so, wie sie an Nicos Punkt ohne Tuerfeld laege (wie vor P12-640), wenn das Spiel sie
     /// gerueckt, auf eine Platte gesetzt oder auf eine Tuer des Modells gelegt hat; sonst null. Das Werkzeug prueft damit Nicos Eingabe

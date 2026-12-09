@@ -238,7 +238,10 @@ public class TuerenNicoStadtTests
             return y > t.Hoehe;
         }
         string? fund = null;
-        for (var y = MathF.Max(sockel + 0.02f, 0.04f); y <= t.Hoehe + 0.05f + 0.15f && fund is null; y += 0.02f)
+        // GP-74 Frage 1 = a (A 1.56.1): endet die Platte am Obergeschoss (reicht 0,01 hinein), gehoert alles darueber zum Obergeschoss
+        // und nicht mehr zum Tuerfeld; nur fuer solche Platten endet die Pruefung unter ihrer Oberkante
+        var bis = t.Platte is { AmObergeschoss: true } po ? MathF.Min(t.Hoehe + 0.05f + 0.15f, po.Oben - 0.011f) : t.Hoehe + 0.05f + 0.15f;
+        for (var y = MathF.Max(sockel + 0.02f, 0.04f); y <= bis && fund is null; y += 0.02f)
         {
             for (var q = -halb - 0.15f; q <= halb + 0.15f + 0.0001f && fund is null; q += 0.02f)
             {

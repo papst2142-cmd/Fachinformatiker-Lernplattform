@@ -106,6 +106,14 @@ public static class StadtRechnen
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
                 protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
+                var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
+                d.WegeStoss = stoss;
+                protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
+                if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+                {
+                    File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+                }
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
         }
@@ -213,6 +221,8 @@ public static class StadtRechnen
         d.NahWeg = Ladeplan.NahWeg;
         d.LadenMs = ladenMs;
         d.BauenMs = bauMs;
+        d.Tuerplatten = TuerplattenPruefen(szene);
+        protokoll?.Invoke("Tuerplatten: " + d.Tuerplatten);
         d.GesamtMs = uhr.ElapsedMilliseconds;
         protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
             $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
@@ -248,6 +258,21 @@ public static class StadtRechnen
         var zeile = string.Join(", ", Art("Laternen", szene.Laternen.Select(l => l.Ort)), Art("Ampelmasten", szene.Ampeln.SelectMany(a => a.Masten).Select(m => m.Fuss)),
             Art("Haltestellen", szene.Haltestellen.SelectMany(h => new[] { h.Haeuschen, h.Schild })));
         return fehlt.Count == 0 ? zeile : zeile + "; nicht abgesenkt: " + string.Join("; ", fehlt);
+    }
+
+    /// <summary>A 1.56.1 (Weisungen GP-71/GP-72 Punkt 4, Nico-Fund Kaufhaus/Stellwerk): Fehlerart "Tuerplatte deckt Fenster". Je Tuer
+    /// mit Platte (Tuerfeld der Engine) zaehlt die Engine die Abtastpunkte mit Fenster unter der Platte ausserhalb von Tuer samt Rahmen und
+    /// die Punkte ueber der Unterkante des Obergeschosses; beides muss 0 sein. Gegenprobe: <see cref="Tuerfeld.PlatteAltFuerProbe"/>
+    /// (Platte bis A 1.55.4) zeigt Fehler am Kaufhaus (Test <c>TuerplatteTests</c>, alle Orte).</summary>
+    public static string TuerplattenPruefen(StadtSzene szene)
+    {
+        var mit = szene.Tueren.Where(t => t.Platte is not null).ToList();
+        // GP-74/GP-81: alle Fehlerarten der Platte (Tuerfeld.Feld.Fehlerhaft), wie Test TuerplatteTests
+        var fehler = mit.Where(t => t.Platte!.Value.Fehlerhaft)
+            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss}, Band angeschnitten {t.Platte!.Value.BandAngeschnitten}, Kante {t.Platte!.Value.Kante:0.000}, Stufe neben Vordach {t.Platte!.Value.StufeNeben:0.00}, ueber Modell {(t.Platte!.Value.UeberModell < 1f ? t.Platte!.Value.UeberModell.ToString("0.000", CultureInfo.InvariantCulture) : "-")})"))
+            .ToList();
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {szene.Tueren.Count}, mit Platte {mit.Count}, deckt Fenster {fehler.Count}");
+        return fehler.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", fehler);
     }
 
     /// <summary>GP-56 Fund 2 (Nico, Kaufhaus: Weg zur Tuer schief, mit Rinne): Fehlerart "Pflasterstueck am Boden". Nach der

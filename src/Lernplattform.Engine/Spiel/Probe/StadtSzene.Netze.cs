@@ -369,6 +369,7 @@ public sealed partial class StadtSzene
     {
         var ohne = new List<(int Von, int Bis)>();
         var sattel = new List<(int Von, int Bis)>();
+        var platten = new List<(int Von, int Bis)>();
         if (Jahreszeit == Jahreszeit.Sommer)
         {
             var netz = new Netz { UnterseiteBis = Unterseiten };
@@ -377,6 +378,7 @@ public sealed partial class StadtSzene
                 var start = netz.AnzahlEcken;
                 TeilHinzu(netz, i);
                 SatteldachMerken(sattel, i, start, netz.AnzahlEcken);
+                PlatteMerken(platten, i, start, netz.AnzahlEcken);
             }
             var eigeneBis = netz.AnzahlEcken;
             for (var i = haus.StueckeVon; i < haus.StueckeBis; i++)
@@ -396,7 +398,7 @@ public sealed partial class StadtSzene
             {
                 return netz;
             }
-            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne));
+            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne), platten);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -407,6 +409,7 @@ public sealed partial class StadtSzene
             var start = gefaerbt.AnzahlEcken;
             TeilHinzu(gefaerbt, i);
             SatteldachMerken(sattel, i, start, gefaerbt.AnzahlEcken);
+            PlatteMerken(platten, i, start, gefaerbt.AnzahlEcken);
         }
         var eigeneBis2 = gefaerbt.AnzahlEcken;
         gefaerbt.Faerbung = null;
@@ -429,7 +432,7 @@ public sealed partial class StadtSzene
         {
             return gefaerbt;
         }
-        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne));
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne), platten);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -472,7 +475,7 @@ public sealed partial class StadtSzene
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
     private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
-        int eigeneBis, Vector3? fassade)
+        int eigeneBis, Vector3? fassade, IReadOnlyList<(int Von, int Bis)> platten)
     {
         if (!TexturenAus.Value)
         {
@@ -482,7 +485,7 @@ public sealed partial class StadtSzene
                 netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne, fassadeVorgabe: fassade);
                 return;
             }
-            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade);
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade, platten);
             // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
             // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
             if (!FensterAlt.Value && HatEigeneFenster(haus))
@@ -608,6 +611,18 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>
+    /// A 1.56.1 (GP-74 T1): Ecken eines Teils einer Tuerplatte (<see cref="PlattenTeile"/>) merken; ihre Oberseiten (Stufe neben dem
+    /// Vordach, Oberkante unter dem Band) bekommen die Wand-Textur wie die Vorderseite (sonst ein Strich in der blanken Wandfarbe).
+    /// </summary>
+    private void PlatteMerken(List<(int Von, int Bis)> platten, int i, int von, int bis)
+    {
+        if (bis > von && !PlattenSchnee.Value && PlattenTeile.Contains(i))
+        {
+            platten.Add((von, bis));
+        }
+    }
+
+    /// <summary>
     /// W10: eigenes Teil ins Netz, Fenster mit Licht mit der Marke "leuchtet nachts", aber nur die Scheibe selbst
     /// (Flaechen quer zur duennsten Seite): die schmalen Kanten des Fensterblocks (Seitenkante der Bank, Weisung
     /// P8-34) bleiben dunkel.
@@ -620,7 +635,17 @@ public sealed partial class StadtSzene
         }
         var von = netz.AnzahlEcken;
         var t = Teile[i];
-        netz.Hinzu(t);
+        if (!PlattenSchnee.Value && PlattenTeile.Contains(i) && netz.Faerbung is { } faerbung)
+        {
+            // A 1.56.1 (GP-74 T1): Tuerplatte ohne Schnee, sonst wie eine senkrechte Wand gefaerbt
+            netz.Faerbung = (farbe, _, hoehe) => faerbung(farbe, 0f, hoehe);
+            netz.Hinzu(t);
+            netz.Faerbung = faerbung;
+        }
+        else
+        {
+            netz.Hinzu(t);
+        }
         if (!LichtTeile.Contains(i))
         {
             return;

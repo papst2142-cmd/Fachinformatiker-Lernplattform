@@ -123,6 +123,17 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlySet<int> ZugedeckteFenster { get; private init; } = new HashSet<int>();
 
+    /// <summary>
+    /// A 1.56.1 (Weisung GP-74 T1): die Teile der Tuerplatten. Sie werden wie Wand gefaerbt (Jahreszeit ja, Schnee nein): sonst bekam
+    /// jede waagerechte Oberkante der gestuften Platte im Winter einen weissen Strich (unter dem Band, an der Stufe neben dem Vordach).
+    /// Leer mit <c>Tuerfeld.PlatteAltFuerProbe</c> oder <c>StufeAltFuerProbe</c> (Gegenproben, Zeichnen wie bis A 1.55.4).
+    /// </summary>
+    public IReadOnlySet<int> PlattenTeile { get; private init; } = new HashSet<int>();
+
+    /// <summary>A 1.56.1 (GP-74 T1): nur fuer die Gegenprobe der Tests: die Platten bekommen Schnee wie bis A 1.55.4 (AsyncLocal).</summary>
+    public static bool PlattenSchneeFuerProbe { get => PlattenSchnee.Value; set => PlattenSchnee.Value = value; }
+    private static readonly AsyncLocal<bool> PlattenSchnee = new();
+
     /// <summary>Phase 8 W11 (Nico P8-45): die 21 Strassenlaternen nach Nicos Skizze (<see cref="Nachtlicht.Plaetze"/>), einmal je Szene.</summary>
     public IReadOnlyList<Nachtlicht.Laterne> Laternen => _laternen ??= Nachtlicht.Plaetze(this);
 

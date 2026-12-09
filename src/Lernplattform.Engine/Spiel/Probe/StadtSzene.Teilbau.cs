@@ -68,14 +68,22 @@ public sealed partial class StadtSzene
     /// <summary>Ein Ort aus einem Bau: alles, was die Schleife der Orte anhaengt, mit Stellen relativ zum Anfang des Orts.</summary>
     internal sealed record OrtBau(string Schluessel, Teil[] Teile, ModellStueck[] Stuecke, (double, double, double, double)[] Hindernisse,
         (Vector2 Mitte, float R)[] Baeume, (int Teil, Vector3 Wand)[] Fenster, (int Stueck, GrafikModell Modell)[] Umgefaerbt, StadtTuer[] Tueren,
-        StadtHaus? Haus, StadtOrt Ort, string Signatur);
+        StadtHaus? Haus, StadtOrt Ort, string Signatur)
+    {
+        /// <summary>A 1.56.1 (GP-74 T1): Teile der Tuerplatte (<see cref="PlattenTeile"/>), relativ zum Anfang des Orts.</summary>
+        public int[] Platten { get; init; } = [];
+    }
 
     /// <summary>Eingaben eines Hausnetzes (siehe <see cref="HausNetz"/>).</summary>
     internal sealed record HausEingang(string Id, int StueckeVon, Jahreszeit Jahreszeit, Teil[] Teile, bool[] Licht, ModellStueck[] Stuecke, GrafikModell?[] Modelle, string Questgeber,
         (int Wand, int Ziegel) Textur)
     {
+        /// <summary>A 1.56.1 (GP-74 T1): je Teil des Hauses, ob es zu einer Tuerplatte gehoert (ohne Schnee, Wand-Textur auch oben).</summary>
+        public bool[] Platten { get; init; } = [];
+
         public bool GleichWie(HausEingang b) => Id == b.Id && StueckeVon == b.StueckeVon && Jahreszeit == b.Jahreszeit && Questgeber == b.Questgeber && Textur == b.Textur
-            && TeileGleich(Teile, b.Teile) && Licht.AsSpan().SequenceEqual(b.Licht) && StueckeGleich(Stuecke, b.Stuecke) && ModelleGleich(Modelle, b.Modelle);
+            && TeileGleich(Teile, b.Teile) && Licht.AsSpan().SequenceEqual(b.Licht) && Platten.AsSpan().SequenceEqual(b.Platten)
+            && StueckeGleich(Stuecke, b.Stuecke) && ModelleGleich(Modelle, b.Modelle);
     }
 
     /// <summary>Eingaben der Paket-Netze (siehe <see cref="PaketNetzBauen"/>).</summary>
@@ -169,9 +177,10 @@ public sealed partial class StadtSzene
     /// <summary>Den Ort aus dem Vorrat anhaengen (Stellen auf den heutigen Anfang verschoben).</summary>
     private static void OrtEinsetzen(OrtBau alt, List<Teil> teile, List<ModellStueck> stuecke, List<(double, double, double, double)> hindernisse,
         BaumPlaner baeume, List<(int Teil, Vector3 Wand)> alleFenster, Dictionary<int, GrafikModell> umgefaerbt, List<StadtTuer> tueren,
-        List<StadtHaus> haeuser, List<StadtOrt> orte, List<string> signatur)
+        List<StadtHaus> haeuser, List<StadtOrt> orte, List<string> signatur, HashSet<int> plattenTeile)
     {
         var (tv, sv) = (teile.Count, stuecke.Count);
+        plattenTeile.UnionWith(alt.Platten.Select(p => p + tv));
         teile.AddRange(alt.Teile);
         stuecke.AddRange(alt.Stuecke);
         hindernisse.AddRange(alt.Hindernisse);
@@ -194,7 +203,7 @@ public sealed partial class StadtSzene
     private static OrtBau OrtFesthalten(string schluessel, int tv, int sv, int hv, int bv, int fv, int tuerVon, int hausVon,
         List<Teil> teile, List<ModellStueck> stuecke, List<(double, double, double, double)> hindernisse, BaumPlaner baeume,
         List<(int Teil, Vector3 Wand)> alleFenster, Dictionary<int, GrafikModell> umgefaerbt, List<StadtTuer> tueren, List<StadtHaus> haeuser,
-        List<StadtOrt> orte, List<string> signatur)
+        List<StadtOrt> orte, List<string> signatur, HashSet<int> plattenTeile)
     {
         var haus = haeuser.Count > hausVon ? haeuser[^1] : null;
         return new OrtBau(schluessel, [.. teile.Skip(tv)], [.. stuecke.Skip(sv)], [.. hindernisse.Skip(hv)], [.. baeume.Gesetzt.Skip(bv)],
@@ -202,7 +211,10 @@ public sealed partial class StadtSzene
             [.. umgefaerbt.Where(u => u.Key >= sv).OrderBy(u => u.Key).Select(u => (u.Key - sv, u.Value))],
             [.. tueren.Skip(tuerVon)],
             haus is null ? null : haus with { TeileVon = haus.TeileVon - tv, TeileBis = haus.TeileBis - tv, StueckeVon = haus.StueckeVon - sv, StueckeBis = haus.StueckeBis - sv },
-            orte[^1], signatur[^1]);
+            orte[^1], signatur[^1])
+        {
+            Platten = [.. plattenTeile.Where(p => p >= tv).Order().Select(p => p - tv)],
+        };
     }
 
     private HausEingang HausEingangFuer(StadtHaus haus)
@@ -217,7 +229,10 @@ public sealed partial class StadtSzene
             [.. Teile.Skip(haus.TeileVon).Take(haus.TeileBis - haus.TeileVon)],
             [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(LichtTeile.Contains)],
             [.. Stuecke.Skip(haus.StueckeVon).Take(n)], modelle,
-            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", TexturFuer(haus.Id));
+            QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", TexturFuer(haus.Id))
+        {
+            Platten = [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(i => !PlattenSchnee.Value && PlattenTeile.Contains(i))],
+        };
     }
 
     /// <summary>Welle Q2: Eingabe der Questgeber draussen (Kennung, Aussehen, Platz, Blick) fuer den Vergleich im Vorrat.</summary>
