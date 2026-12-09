@@ -100,7 +100,7 @@ public sealed class GodotWaechterTests
     public void Planen_MitGrundDesWaechters_VulkanNichtVerfuegbar_OpenGl()
     {
         var grund = Waechter.Grund(GrafikwegStand.Vulkan);
-        var plan = GrafikwegPlan.Planen(VulkanMisst(), GrafikwegStand.Vulkan, App, TreiberV, null, Heute, grund);
+        var plan = GrafikwegPlan.Planen(VulkanMisst(), GrafikwegStand.Vulkan, App, TreiberV, "Android 16", Heute, grund);
         Assert.Equal(GrafikwegTun.Neustart, plan.Tun);
         Assert.Equal(GrafikwegStand.OpenGl, plan.Weg);
         Assert.Equal(GrafikwegStand.OpenGl, plan.Stand.Weg);
@@ -109,10 +109,10 @@ public sealed class GodotWaechterTests
         Assert.Equal(grund, plan.Stand.WertVulkan.Treiber);
         Assert.Contains("Vulkan nicht verfügbar, Grund: Haenger: Vulkan kam waehrend der Messung 20 s lang nicht weiter", plan.Stand.BerichtZeile());
         // danach mit OpenGL: spielen, keine neue Messung (nie zweimal haengen)
-        var danach = GrafikwegPlan.Planen(GrafikwegStand.Lesen(plan.Stand.Json()), GrafikwegStand.OpenGl, App, TreiberG, null, Heute, grund);
+        var danach = GrafikwegPlan.Planen(GrafikwegStand.Lesen(plan.Stand.Json()), GrafikwegStand.OpenGl, App, TreiberG, "Android 16", Heute, grund);
         Assert.Equal(GrafikwegTun.Spielen, danach.Tun);
         // Gegenprobe ohne Waechter-Grund: alter Text (Absturz)
-        var ohne = GrafikwegPlan.Planen(VulkanMisst(), GrafikwegStand.Vulkan, App, TreiberV, null, Heute);
+        var ohne = GrafikwegPlan.Planen(VulkanMisst(), GrafikwegStand.Vulkan, App, TreiberV, "Android 16", Heute);
         Assert.Equal("Messung abgebrochen (Absturz oder Haenger)", ohne.Stand.WertVulkan!.Treiber);
     }
 
@@ -164,7 +164,7 @@ public sealed class GodotWaechterTests
                 starts++;
                 var datei = Path.Combine(ordner, Austausch.GrafikwegDatei);
                 var stand = GrafikwegStand.Lesen(Austausch.Lesen(datei)) ?? VulkanMisst() with { MessBeginn = false };
-                var plan = GrafikwegPlan.Planen(stand, GrafikwegStand.Vulkan, App, TreiberV, null, Heute,
+                var plan = GrafikwegPlan.Planen(stand, GrafikwegStand.Vulkan, App, TreiberV, "Android 16", Heute,
                     Austausch.Lesen(Path.Combine(ordner, Austausch.WaechterDatei)));
                 Austausch.Schreiben(datei, plan.Stand.Json());
                 if (plan.Tun == GrafikwegTun.Messen)
@@ -228,26 +228,58 @@ public sealed class GodotWaechterTests
         }
     }
 
-    /// <summary>Knopf "Grafikweg neu messen": jede Marke ist neu (Godot misst dann neu), ohne das Datum des Geraets zu lesen.</summary>
+    /// <summary>
+    /// GP-50 Fund 3 (Nico PC 09.12.2026 05:33, Hauptfaden 27,4 s still): ein Start, der 30 s braucht (nachgestellt: der Starter
+    /// haelt seinen Faden an, wie <c>Process.Start</c>, solange der Virenschutz das neue Programm prueft), haelt den Aufrufer
+    /// nicht an. Die Runde kehrt sofort zurueck; erst wenn der Start fertig ist, endet sie. Gegenprobe: derselbe Starter direkt
+    /// ueber <see cref="GodotStart.Runde"/> haelt den aufrufenden Faden an (so war es in A 1.55.0).
+    /// </summary>
     [Fact]
-    public void NeuMessen_JedesMalNeueMarke()
+    public async Task VerzoegerterStart_AppBleibtBedienbar()
     {
-        var daten = Path.Combine(Path.GetTempPath(), "godotmarke_" + Guid.NewGuid().ToString("N"));
+        var daten = Path.Combine(Path.GetTempPath(), "godotstart_" + Guid.NewGuid().ToString("N"));
+        var alt = GodotStart.Starter;
+        using var frei = new ManualResetEventSlim(false);
+        var aufrufer = Environment.CurrentManagedThreadId;
+        var startFaden = -1;
         try
         {
-            var pfad = Path.Combine(Austausch.Ordner(daten), Austausch.NeuMessenDatei);
-            GodotStart.NeuMessen(daten);
-            var erste = Austausch.Lesen(pfad);
-            GodotStart.NeuMessen(daten);
-            var zweite = Austausch.Lesen(pfad);
-            Assert.False(string.IsNullOrWhiteSpace(erste));
-            Assert.NotEqual(erste, zweite);
-            var stand = new GrafikwegStand { Weg = GrafikwegStand.OpenGl, AppVersion = App, NeuMessenGesehen = erste!, WertOpenGl = new WegWert(16, 18, 60, TreiberG) };
-            Assert.Equal(GrafikwegTun.Messen, GrafikwegPlan.Planen(stand, GrafikwegStand.OpenGl, App, TreiberG, zweite, Heute).Tun);
-            Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(stand, GrafikwegStand.OpenGl, App, TreiberG, erste, Heute).Tun);
+            GodotStart.Starter = ordner =>
+            {
+                startFaden = Environment.CurrentManagedThreadId;
+                // haelt seinen Faden bis zu 30 s an (wie Process.Start waehrend der Pruefung durch den Virenschutz)
+                Assert.True(frei.Wait(TimeSpan.FromSeconds(30)), "Start wurde nie freigegeben");
+                Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), "zurueck");
+                return Task.CompletedTask;
+            };
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+            var runde = GodotStart.RundeImHintergrund(daten, new Uebergabe("niedrig", "2026-12-09", "PC", App));
+            var zurueck = uhr.Elapsed;
+            Assert.True(zurueck < TimeSpan.FromSeconds(1), "Aufrufer wartete " + zurueck.TotalMilliseconds + " ms");
+            Assert.False(runde.IsCompleted);
+            // der Aufrufer kann weiterarbeiten, waehrend der Start noch haengt
+            await Task.Delay(300, TestContext.Current.CancellationToken);
+            Assert.False(runde.IsCompleted);
+            frei.Set();
+            await runde.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+            Assert.NotEqual(aufrufer, startFaden);
+            // Gegenprobe: direkt gerufen haelt derselbe Starter den aufrufenden Faden an
+            frei.Reset();
+            var direktUhr = System.Diagnostics.Stopwatch.StartNew();
+            var loslassen = Task.Run(async () =>
+            {
+                await Task.Delay(1500).ConfigureAwait(false);
+                frei.Set();
+            }, TestContext.Current.CancellationToken);
+            var direkt = GodotStart.Runde(daten, new Uebergabe("niedrig", "2026-12-09", "PC", App));
+            Assert.True(direktUhr.Elapsed >= TimeSpan.FromSeconds(1.4), "Gegenprobe: direkter Aufruf kehrte nach " + direktUhr.Elapsed.TotalMilliseconds + " ms zurueck");
+            await direkt;
+            await loslassen;
         }
         finally
         {
+            frei.Set();
+            GodotStart.Starter = alt;
             if (Directory.Exists(daten))
             {
                 Directory.Delete(daten, true);

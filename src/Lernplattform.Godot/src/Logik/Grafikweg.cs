@@ -15,8 +15,8 @@ public sealed record WegWert(double Mitte, double P95, double BilderJeS, string 
 /// (OpenGL = Godot "Compatibility", Vulkan = Godot "Mobile"), der schnellere wird genommen. Das Ergebnis liegt in
 /// <c>&lt;Datenordner&gt;/godot/grafikweg.json</c> (nicht in lernplattform.db). Neu gemessen wird nach einem App-Update
 /// (andere App-Version), einem Treiber-Update oder auf einem anderen Grafikchip (anderer Treiberstand oder Chipname des laufenden
-/// Wegs, je Weg gespeichert) und
-/// nach dem Knopf "Grafikweg neu messen" der App (Marke <see cref="Austausch.NeuMessenDatei"/> mit neuem Inhalt).
+/// Wegs, je Weg gespeichert) und nach einem Update des Systems (andere Android- oder Windows-Version, <see cref="System"/>).
+/// Sonst nie (GP-50 Fund 2, Nico 09.12.2026 05:42/05:43: der Mess-Knopf ist weg, "bei jedem Update ein Messlauf").
 /// <para>Absturzfest: vor jeder Messung steht im Stand, welcher Weg gerade gemessen wird (<see cref="Laeuft"/>) und dass die
 /// Messung begonnen hat (<see cref="MessBeginn"/>). Findet ein Start das noch vor, ist die Messung abgebrochen (Absturz,
 /// Haenger) und der Weg gilt als nicht verfuegbar: nie zweimal haengen. Startet Godot zweimal nicht mit dem verlangten Weg
@@ -45,8 +45,9 @@ public sealed record GrafikwegStand
 
     public string AppVersion { get; init; } = "";
 
-    /// <summary>Inhalt der Marke "neu messen", die schon beruecksichtigt ist.</summary>
-    public string NeuMessenGesehen { get; init; } = "";
+    /// <summary>GP-50 Fund 2: System und Version, mit denen gemessen wurde (z. B. "Android 16", "Windows 10.0.26300");
+    /// "" = unbekannt (Stand von A 1.55.0), dann loest das System allein keine Messung aus.</summary>
+    public string System { get; init; } = "";
 
     public WegWert? Wert(string weg) => weg == OpenGl ? WertOpenGl : WertVulkan;
 
@@ -78,7 +79,7 @@ public sealed record GrafikwegStand
         ["vulkan"] = WertJson(WertVulkan),
         ["datum"] = Datum,
         ["app_version"] = AppVersion,
-        ["neu_messen_gesehen"] = NeuMessenGesehen,
+        ["system"] = System,
     });
 
     private static JsonNode? WertJson(WegWert? w) => w is null ? null : new JsonObject
@@ -108,7 +109,7 @@ public sealed record GrafikwegStand
             WertVulkan = WertLesen(o["vulkan"] as JsonObject),
             Datum = Austausch.Txt(o, "datum"),
             AppVersion = Austausch.Txt(o, "app_version"),
-            NeuMessenGesehen = Austausch.Txt(o, "neu_messen_gesehen"),
+            System = Austausch.Txt(o, "system"),
         };
     }
 
@@ -172,10 +173,10 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
 
     /// <summary>
     /// Plan beim Start. <paramref name="aktuell"/> = Weg, mit dem Godot gerade laeuft; <paramref name="treiber"/> = sein
-    /// Treiberstand; <paramref name="marke"/> = Inhalt der Marke "neu messen" (null ohne Marke); <paramref name="waechter"/> =
+    /// Treiberstand; <paramref name="system"/> = System und Version des Geraets (GP-50 Fund 2); <paramref name="waechter"/> =
     /// Grund aus waechter.txt, wenn der <see cref="Waechter"/> der App die offene Messung als Haenger beendet hat (GP-36).
     /// </summary>
-    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string? marke, string datum, string? waechter = null)
+    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string system, string datum, string? waechter = null)
     {
         var s = stand ?? new GrafikwegStand();
         if (s.Laeuft.Length == 0)
@@ -183,7 +184,7 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
             var grund = s.Weg.Length == 0 ? "noch nicht gemessen"
                 : s.AppVersion != appVersion ? "neue App-Version"
                 : s.Weg == aktuell && s.Wert(aktuell) is { NichtVerfuegbar: false } w && w.Treiber != treiber ? "neuer Treiber oder anderer Grafikchip"
-                : marke is not null && marke != s.NeuMessenGesehen ? "Knopf \"Grafikweg neu messen\""
+                : s.System.Length > 0 && s.System != system ? "neue Systemversion"
                 : null;
             if (grund is null)
             {
@@ -195,7 +196,7 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
             {
                 Laeuft = GrafikwegStand.OpenGl,
                 AppVersion = appVersion,
-                NeuMessenGesehen = marke ?? s.NeuMessenGesehen,
+                System = system,
                 Datum = datum,
             };
             return Phase(s, aktuell, treiber, datum, grund);

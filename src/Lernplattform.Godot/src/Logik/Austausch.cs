@@ -7,8 +7,8 @@ namespace Lernplattform.GodotTeil;
 
 /// <summary>
 /// Phase 1 (Weisung GP-31 B, Plan GP-14 Schritt 5): Austausch zwischen App und Godot-Teil nur ueber Dateien im Ordner
-/// <c>&lt;Datenordner&gt;/godot/</c>, ein Schreiber je Datei: die App schreibt <see cref="UebergabeDatei"/> und die Marke
-/// <see cref="NeuMessenDatei"/> und <see cref="WaechterDatei"/>, der Godot-Teil schreibt <see cref="RueckgabeDatei"/>,
+/// <c>&lt;Datenordner&gt;/godot/</c>, ein Schreiber je Datei: die App schreibt <see cref="UebergabeDatei"/> und
+/// <see cref="WaechterDatei"/>, der Godot-Teil schreibt <see cref="RueckgabeDatei"/>,
 /// <see cref="EndeDatei"/>, <see cref="GrafikwegDatei"/> und <see cref="LebtDatei"/>. Nichts davon liegt in lernplattform.db. Ohne Godot und ohne Avalonia (die Datei wird in
 /// beide Projekte und in die Tests eingebunden), damit das Format nur an einer Stelle steht.
 /// </summary>
@@ -19,13 +19,14 @@ public static class Austausch
     public const string RueckgabeDatei = "rueckgabe.json";
     public const string EndeDatei = "ende.txt";
     public const string GrafikwegDatei = "grafikweg.json";
-    public const string NeuMessenDatei = "neu_messen";
 
     /// <summary>Zaehler des Godot-Teils waehrend einer Grafikweg-Messung (etwa 1 je Sekunde), fuer den <see cref="Waechter"/>.</summary>
     public const string LebtDatei = "lebt.txt";
 
     /// <summary>Grund, den der <see cref="Waechter"/> der App nach einem Haenger schreibt; der Godot-Teil liest ihn beim naechsten Start.</summary>
     public const string WaechterDatei = "waechter.txt";
+    /// <summary>GP-50 Fund 2: Sperrdatei des laufenden Godot-Teils (nie zwei Godot-Teile mit demselben Austausch).</summary>
+    public const string SperreDatei = "spiel.lock";
     public const int Format = 1;
 
     /// <summary>Startzeile des Godot-Teils: <c>--austausch &lt;ordner&gt;</c>.</summary>
@@ -95,6 +96,14 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     public string RingB { get; init; } = "";
     public string RingGrund { get; init; } = "";
 
+    /// <summary>GP-50 Fund 1 (Nico PC: Spiel kam im Fenster, die App im Vollbild dahinter): wie die App. true = Vollbild auf
+    /// dem Bildschirm der App; false = Fenster an der Stelle und in der Groesse des App-Fensters.</summary>
+    public bool Vollbild { get; init; }
+
+    /// <summary>GP-50 Fund 1: Bildschirm der App (bei Vollbild) bzw. Fenster der App in Bildpunkten, links oben bezogen auf die
+    /// linke obere Ecke aller Bildschirme zusammen (so zaehlt auch Godot); null = keine Angabe (Android, Tests).</summary>
+    public FensterLage? Fenster { get; init; }
+
     public string Json()
     {
         var o = new JsonObject
@@ -105,6 +114,14 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
             ["geraet"] = Geraet,
             ["app_version"] = AppVersion,
         };
+        if (Vollbild)
+        {
+            o["vollbild"] = true;
+        }
+        if (Fenster is { } f)
+        {
+            o["fenster"] = f.Text();
+        }
         if (RingA.Length > 0 || RingB.Length > 0 || RingGrund.Length > 0)
         {
             o["ring_a"] = RingA;
@@ -133,6 +150,8 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 RingA = Farbe(Austausch.Txt(o, "ring_a")),
                 RingB = Farbe(Austausch.Txt(o, "ring_b")),
                 RingGrund = Farbe(Austausch.Txt(o, "ring_grund")),
+                Vollbild = o["vollbild"] is JsonValue v && v.TryGetValue<bool>(out var vb) && vb,
+                Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
             };
     }
 }
@@ -163,4 +182,68 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
     }
 
     public static string Zahl(double d) => d.ToString("0.0", CultureInfo.InvariantCulture);
+}
+
+/// <summary>GP-50 Fund 1: Rechteck in Bildpunkten ("x,y,breite,hoehe"), bezogen auf die linke obere Ecke aller Bildschirme.</summary>
+public sealed record FensterLage(int X, int Y, int Breite, int Hoehe)
+{
+    public string Text() => string.Create(CultureInfo.InvariantCulture, $"{X},{Y},{Breite},{Hoehe}");
+
+    public int MitteX => X + (Breite / 2);
+
+    public int MitteY => Y + (Hoehe / 2);
+
+    /// <summary>Liest "x,y,breite,hoehe"; null bei fehlender oder falscher Angabe (dann die Vorgabe des Godot-Teils).</summary>
+    public static FensterLage? Lesen(string? text)
+    {
+        var t = (text ?? "").Split(',');
+        if (t.Length != 4)
+        {
+            return null;
+        }
+        var z = new int[4];
+        for (var i = 0; i < 4; i++)
+        {
+            if (!int.TryParse(t[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out z[i]))
+            {
+                return null;
+            }
+        }
+        return z[2] > 0 && z[3] > 0 ? new FensterLage(z[0], z[1], z[2], z[3]) : null;
+    }
+
+    /// <summary>Index des Bildschirms (aus <paramref name="bildschirme"/>), der die Mitte enthaelt; sonst der mit der groessten
+    /// Ueberschneidung; -1 ohne Ueberschneidung.</summary>
+    public int Bildschirm(IReadOnlyList<FensterLage> bildschirme)
+    {
+        var best = -1;
+        long bestFlaeche = 0;
+        for (var i = 0; i < bildschirme.Count; i++)
+        {
+            var b = bildschirme[i];
+            if (MitteX >= b.X && MitteX < b.X + b.Breite && MitteY >= b.Y && MitteY < b.Y + b.Hoehe)
+            {
+                return i;
+            }
+            long w = Math.Min(X + Breite, b.X + b.Breite) - Math.Max(X, b.X), h = Math.Min(Y + Hoehe, b.Y + b.Hoehe) - Math.Max(Y, b.Y);
+            if (w > 0 && h > 0 && w * h > bestFlaeche)
+            {
+                (best, bestFlaeche) = (i, w * h);
+            }
+        }
+        return best;
+    }
+
+    /// <summary>Startargumente der Engine (vor "--") fuer Windows: Lage und Groesse gleich beim ersten Bild (kein Sprung).</summary>
+    public static IReadOnlyList<string> Startargumente(Uebergabe? u)
+    {
+        if (u?.Fenster is not { } f)
+        {
+            return [];
+        }
+        var lage = string.Create(CultureInfo.InvariantCulture, $"{f.X},{f.Y}");
+        return u.Vollbild
+            ? ["--position", lage, "--fullscreen"]
+            : ["--position", lage, "--resolution", string.Create(CultureInfo.InvariantCulture, $"{f.Breite}x{f.Hoehe}")];
+    }
 }

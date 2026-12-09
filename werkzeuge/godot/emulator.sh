@@ -11,6 +11,19 @@ adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 echo "Start-Activity: $akt"
 adb shell am start -n "$akt" --ei godot_runden "$n"
+# GP-50 Fund 5: Speicher (PSS/RSS) und CPU der Haupt-App vorher (App allein), waehrend Godot vorn ist, danach
+speicher() {
+  local p; p=$(adb shell pidof $pkg | tr -d '\r' | awk '{print $1}')
+  [ -n "$p" ] || { echo "SPEICHER $1: kein App-Prozess"; return; }
+  timeout 60 adb shell dumpsys meminfo "$p" > "$aus/meminfo_$1.txt" 2>&1
+  local pss rss cpu
+  pss=$(grep -m1 -E "^ +TOTAL PSS:" "$aus/meminfo_$1.txt" | awk '{print $3}')
+  rss=$(grep -m1 -E "TOTAL RSS:" "$aus/meminfo_$1.txt" | sed -E 's/.*TOTAL RSS: *([0-9]+).*/\1/')
+  [ -n "$pss" ] || pss=$(grep -m1 -E "^ +TOTAL " "$aus/meminfo_$1.txt" | awk '{print $2}')
+  cpu=$(timeout 30 adb shell top -b -n 2 -d 5 -p "$p" | grep -E "^ *$p " | tail -n 1 | awk '{print $9}')
+  echo "SPEICHER $1: pid=$p pss=${pss:-?} KB rss=${rss:-?} KB cpu=${cpu:-?} %" | tee -a "$aus/speicher.txt"
+}
+sleep 10; speicher vorher
 ende=$((SECONDS + 900)); bild=0
 while [ $SECONDS -lt $ende ]; do
   sleep 5
@@ -18,15 +31,18 @@ while [ $SECONDS -lt $ende ]; do
   if [ $bild = 0 ] && grep -q "GRAFIKWEG" "$aus/lpspiel.txt"; then
     sleep 20; adb exec-out screencap -p > "$aus/spiel.png" || true
     echo "== ps waehrend Spiel"; adb shell ps -A -o PID,NAME | grep $pkg | tee "$aus/ps.txt"; bild=1
+    speicher waehrend_godot
   fi
   grep -q "probe_fertig" "$aus/lpspiel.txt" && break
   adb shell pidof $pkg > /dev/null || { echo "App-Prozess beendet"; break; }
 done
 sleep 2
+speicher danach
 adb exec-out screencap -p > "$aus/ende.png" || true
 adb logcat -d > "$aus/logcat.txt" 2>/dev/null
 adb shell run-as $pkg sh -c 'cat files/.local/share/Fachinformatiker-Lernplattform/godot/grafikweg.json' > "$aus/grafikweg.json" 2>/dev/null || true
 echo "== ps danach"; adb shell ps -A -o PID,NAME | grep $pkg
+echo "== Speicher der Haupt-App (GP-50 Fund 5)"; cat "$aus/speicher.txt" 2>/dev/null
 echo "== LPSPIEL/GRAFIKWEG"; grep -E "LPSPIEL|GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|STADT_FEHLER" "$aus/logcat.txt" | cut -c1-500
 echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|Freezer|CachedAppOptimizer|lowmemorykiller).*($pkg|Spiel)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 # Lauf 48163463339: erster Start endete mit "!_start_success" ohne weitere Zeilen; darum alle Zeilen des ersten Spielprozesses
@@ -41,7 +57,10 @@ mit = [r for r in runden if r[3] != "-"]
 pids = {r[2] for r in runden}
 weg = re.findall(r"grafikweg Godot-Teil: Grafikweg (.*)", t)
 print(f"Runden: {len(runden)} von {n}, mit Rueckgabe: {len(mit)}, App-Prozess: {sorted(pids)}, Grafikweg: {weg[-1] if weg else '-'}")
-ok = len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1]
+# GP-51 Punkt 4: der eingebaute Godot-Teil ist der Release-Export
+bau = re.findall(r"BAU (release|debug) ", t)
+print(f"Bau des Godot-Teils: {sorted(set(bau)) or '-'}")
+ok = len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1] and bool(bau) and set(bau) == {"release"}
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY

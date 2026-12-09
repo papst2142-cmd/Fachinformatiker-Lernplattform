@@ -209,6 +209,15 @@ public static class Problembericht
     /// <summary>Weisung P12-499: Zeilen des Blocks „Gerät und Hardware“ (<see cref="Hardware.Zeilen"/>), gesetzt von der App.</summary>
     public static Func<IEnumerable<string>>? HardwareZeilen { get; set; }
 
+    /// <summary>
+    /// GP-50 Fund 4: Zeilen des Abschnitts "Godot-Teil (neue Darstellung)" (Grafikweg mit Grund, Starts mit Zeiten je
+    /// Abschnitt, Bildzeiten des Godot-Teils), gesetzt von der App; null (Tests, G38, Linux/Mac ohne Godot-Teil) = kein Abschnitt.
+    /// </summary>
+    public static Func<IEnumerable<string>>? GodotZeilen { get; set; }
+
+    /// <summary>Ueberschrift des Godot-Abschnitts.</summary>
+    public const string GodotTitel = "--- Godot-Teil (neue Darstellung) ---";
+
     /// <summary>Text der Ton-Zeile: ms = Dauer des letzten Oeffnens, keinGeraet = still ohne Audiogeraet.</summary>
     public static string TonText(double ms, bool keinGeraet, bool vorbereitet) =>
         ms >= 0 ? "Ton: Gerät geöffnet in " + ms.ToString("F0", CultureInfo.InvariantCulture) + " ms"
@@ -258,6 +267,11 @@ public static class Problembericht
         if (bilder.Length > 0)
         {
             zeilen.AddRange(["", "--- " + Spiel.Probe.BildZeiten.DateiName + " ---", bilder]);
+        }
+        // GP-50 Fund 4: Werte des Godot-Teils (gleiches Format wie spiel_bilder.log), nur wo es ihn gibt
+        if (GodotZeilen is { } godot)
+        {
+            zeilen.AddRange(["", GodotTitel, .. godot()]);
         }
         // A 1.53.1 (Weisung P12-696): Bildzeiten beim Scrollen ausserhalb des Spiels, nur wenn vorhanden
         var scrollen = Fehlerprotokoll.Anzeigen(Path.Combine(logOrdner, ScrollBildZeiten.DateiName), ScrollBildZeiten.DateiMax);

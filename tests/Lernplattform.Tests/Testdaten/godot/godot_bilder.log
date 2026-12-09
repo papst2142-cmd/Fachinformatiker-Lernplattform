@@ -1,0 +1,26 @@
+Bildzeiten im Spiel (je 10 s; Zeiten Mittel/hoechster in ms; Abstand Mitte/95 %/hoechster)
+Lücke = Ende des letzten Bildes bis Beginn des nächsten; Ruhe = Teil der Lücke ohne Anlass (nichts zu zeichnen); außerhalb = Lücke ohne Ruhe, Layout und eigene Aufträge; Dauer = Lücke ohne Ruhe + Bild
+GPU 3D = Zeit der Grafikkarte für das 3D-Bild (Mittel/95 %/höchste); bis Abgabe = Beginn des Zeichnens bis der Bildschirm das Bild übernimmt (Mitte/95 %/höchste)
+Teile von bis Abgabe (je die Mitte): bis Übernahme durch den Bildschirm-Faden (eigenes Zeichnen und Warten auf seinen Takt), Kopie und Vorbereitung (nur beim alten Weg kopiert Avalonia das 3D-Bild, im Ring ohne Kopie), Oberfläche zeichnen und Pufferwechsel (mit Warten auf einen freien Puffer); Warteschlange der GPU = Wartezeit des 3D-Bilds, bis die Grafikkarte frei war
+Godot 4.6.3-stable (official) | Compatibility (OpenGL) opengl3 | Mesa llvmpipe (LLVM 20.1.2, 256 bits) | Treiber 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+Fenster: Fenster auf Bildschirm 1 von 1, 1280x720, Bildfrequenz unbekannt | Stufe niedrig | App starttest | Linux 24.04
+Grafikweg: OpenGL, gemessen am 09.12.2026 (OpenGL 137,0 Bilder je Sekunde, Vulkan: nicht verfügbar)
+Bilder gesamt: 1515
+Ruckler je Minute: 98,0 (13 Ruckler in 8 s; Ruckler = Bild mindestens einen Bildtakt länger als die Mitte seines 10-s-Abschnitts)
+Speicherbereinigungen im ganzen Lauf (Stufe 0/1/2): 0/0/0
+00:00:00 Stadt: 1515 Bilder, 190 je s im Lauf, Abstand 4,2/9,7/110,0 ms, Logik 1,0/9,6, Vorbereitung 0,0/0,0, Zeichnen 0,0/0,0, Danach 0,0/0,0 ms, GC 0/0/0, 1.1 KB je Bild, 14 langsam; Lücke 0,0/0,0/0,0 ms, Layout 0x 0,0/0,0 ms, Aufträge 0,0/0,0 ms, im Bild 0.0 KB, höchstens 521 KB; GPU 3D 1,3/4,5/13,6 ms (1515 von 1515 Bildern) (laufend)
+Langsamste Bilder (über 20,0 ms):
+  00:00:00.74 Stadt: 110,0 ms (Logik 1,5, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 5,1 ms, Teil: Logik
+  00:00:01.66 Stadt: 101,5 ms (Logik 0,9, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 39 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,0 ms, Teil: Logik
+  00:00:07.23 Stadt: 100,1 ms (Logik 0,8, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 0,9 ms, Teil: Logik
+  00:00:03.56 Stadt: 99,3 ms (Logik 1,1, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,1 ms, Teil: Logik
+  00:00:04.47 Stadt: 84,6 ms (Logik 1,1, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,2 ms, Teil: Logik
+  00:00:02.59 Stadt: 83,5 ms (Logik 0,8, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 0,9 ms, Teil: Logik
+  00:00:05.38 Stadt: 76,1 ms (Logik 1,0, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,1 ms, Teil: Logik
+  00:00:06.30 Stadt: 75,9 ms (Logik 0,8, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 0,8 ms, Teil: Logik
+  00:00:05.41 Stadt: 29,6 ms (Logik 0,9, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,1 ms, Teil: Logik
+  00:00:00.76 Stadt: 25,7 ms (Logik 1,5, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 1 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 5,5 ms, Teil: Logik
+  00:00:01.71 Stadt: 24,5 ms (Logik 1,2, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 1,2 ms, Teil: Logik
+  00:00:05.45 Stadt: 24,0 ms (Logik 1,6, Vorbereitung 0,0, Zeichnen 0,0, Danach 0,0, GC 0/0/0, 0 KB) Lücke 0,0, Layout 0x 0,0, Aufträge 0,0, außerhalb 0,0, im Bild 0 KB, GPU 3D 2,1 ms, Teil: Logik
+Zurück gegen die Gehrichtung (Figur gegen die Gehrichtung, Kamera von der Figur weg, je Teil eines Bilds): 0, davon ohne Anlass 0
+Stick: Rückfedern beim Loslassen ausgefiltert (Bilder): 0

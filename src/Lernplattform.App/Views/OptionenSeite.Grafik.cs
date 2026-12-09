@@ -35,8 +35,6 @@ public sealed partial class OptionenSeite
     /// <summary>Phase 1 (GP-38): Zeile „Neue Darstellung nutzt: …“ (nur, wo der Godot-Teil verfuegbar ist).</summary>
     internal LernText? GodotZeile => _godotZeile;
 
-    /// <summary>Phase 1 (GP-38): Knopf „Grafikweg neu messen“ (nur, wo der Godot-Teil verfuegbar ist).</summary>
-    internal Button? GodotNeuMessenKnopf { get; private set; }
     private StackPanel? _grafikEigene;
     private Grid? _belastungTabelle;
     private TextBlock? _belastungLeer;
@@ -233,7 +231,7 @@ public sealed partial class OptionenSeite
     /// Phase 1 (Weisungen GP-38/GP-39, Nico Bild-OK 08.12.2026 18:04 MEZ, woertlich nach den Entwurfsbildern v2): Abschnitt
     /// „Spiel: neue Darstellung (Test)“ direkt unter „Zeichenweg“ (GP-35 Frage 1 = a). Wahl „Gewohnte Darstellung“ (Vorgabe,
     /// Merker fehlt) oder „Godot (Test)“ (Merker <see cref="Spiel.Godot.GodotStart.Schluessel"/> nur ueber
-    /// <c>Einstellungen.Aendern</c>), Knopf „Grafikweg neu messen“ und die Zeile „Neue Darstellung nutzt: …“. Auf Linux und Mac
+    /// <c>Einstellungen.Aendern</c>) und die Zeile „Neue Darstellung nutzt: …“. Auf Linux und Mac
     /// (<see cref="Spiel.Godot.GodotStart.Verfuegbar"/> = false) ist „Godot (Test)“ sichtbar ausgegraut und nicht waehlbar, mit
     /// Satz, ohne Knopf und Zeile (GP-35 F2). Der Abzweig am Spiel-Knopf gehoert nicht hierher (Thread GP3).
     /// </summary>
@@ -289,24 +287,8 @@ public sealed partial class OptionenSeite
         {
             return;
         }
-        var knopf = Schrift.Knopf(Spiel.Godot.GodotOptionen.Knopf);
-        knopf.Margin = new Thickness(0, 4, 0, 0);
-        Avalonia.Automation.AutomationProperties.SetName(knopf, Spiel.Godot.GodotOptionen.Knopf);
-        knopf.Click += (_, _) =>
-        {
-            try
-            {
-                Spiel.Godot.GodotStart.NeuMessen(Core.Daten.Ablage.Datenordner());
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // Datenordner nicht beschreibbar: Godot misst dann nicht neu; die Zeile bleibt, wie sie ist
-            }
-            GrafikNeu();
-        };
-        GodotNeuMessenKnopf = knopf;
-        panel.Children.Add(knopf);
-        panel.Children.Add(new LernText(Spiel.Godot.GodotOptionen.KnopfHilfe, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        // GP-50 Fund 2 (Nico 09.12.2026 05:42: "dieser Messknopf [kann] komplett verschwinden"): kein Knopf und kein
+        // Hilfetext mehr; gemessen wird von selbst (GrafikwegPlan.Planen: erster Start, App-Update, Treiber, Systemversion)
         _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");
         panel.Children.Add(_godotZeile);
     }

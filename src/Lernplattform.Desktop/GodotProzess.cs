@@ -20,9 +20,18 @@ internal static class GodotProzess
         return File.Exists(p) ? p : null;
     }
 
+    /// <summary>So lange ohne laufenden Godot-Teil gilt die Runde als beendet (wie Android: 20 s).</summary>
+    internal static readonly TimeSpan NeustartWarten = TimeSpan.FromSeconds(20);
+
     public static async Task Starten(string programm, string austausch)
     {
         var info = new ProcessStartInfo(programm) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(programm)! };
+        // GP-50 Fund 1: Vollbild bzw. Fenster wie die App gleich beim ersten Bild (Godot uebernimmt die Argumente auch beim
+        // Neustart fuer die Messung)
+        foreach (var a in FensterLage.Startargumente(Uebergabe.Lesen(Austausch.Lesen(Path.Combine(austausch, Austausch.UebergabeDatei)))))
+        {
+            info.ArgumentList.Add(a);
+        }
         info.ArgumentList.Add("--");
         info.ArgumentList.Add(Austausch.Schalter);
         info.ArgumentList.Add(austausch);
@@ -37,10 +46,12 @@ internal static class GodotProzess
             }
         }
         // Godot startet sich fuer die Grafikweg-Messung selbst neu (neuer Prozess): bis ende.txt da ist oder kein Godot-Teil
-        // mehr laeuft weiter warten; nach jedem Ende bis zu 5 s auf den Neustart warten
+        // mehr laeuft weiter warten; nach jedem Ende bis zu 20 s auf den Neustart warten (GP-50 Fund 2: beim ersten Start nach
+        // einem Update prueft der Virenschutz das Programm, der Neustart erschien spaeter als 5 s; die Runde galt als beendet und
+        // ein zweiter Druck startete einen zweiten Godot-Teil. Gleiche Grenze wie Android, GodotSpielStart)
         var ende = Path.Combine(austausch, Austausch.EndeDatei);
         var zuletzt = Stopwatch.StartNew();
-        while (!File.Exists(ende) && zuletzt.Elapsed < TimeSpan.FromSeconds(5))
+        while (!File.Exists(ende) && zuletzt.Elapsed < NeustartWarten)
         {
             if (Laeuft(programm))
             {

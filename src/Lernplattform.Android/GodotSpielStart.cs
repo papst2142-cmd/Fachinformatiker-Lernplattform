@@ -51,6 +51,9 @@ internal static class GodotSpielStart
             {
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
                 var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version));
+                // GP-50 Fund 5: wie der Spiel-Knopf (MainView.GodotSpielAsync) vor jeder Runde Speicher freigeben
+                Lernplattform.Spiel.Godot.GodotStart.SpeicherFreigeben();
+                global::Android.Util.Log.Info("LPSPIEL", $"speicher_frei runde={r} verwaltet={GC.GetTotalMemory(false) / 1024} KB");
                 var rueck = await Lernplattform.Spiel.Godot.GodotStart.Runde(daten, u).ConfigureAwait(false);
                 // pid vorab: "::" in einer {}-Luecke liest C# als Formatangabe (Lauf 48078358280: CS0103 'global')
                 var pid = global::Android.OS.Process.MyPid();

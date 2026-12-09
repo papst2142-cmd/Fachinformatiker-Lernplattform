@@ -150,7 +150,9 @@ jobs:
             $p = Start-Process -FilePath (Resolve-Path paket/spiel/Spiel.exe) -ArgumentList @("--headless", "--", "--austausch", $a, "--ende-nach", "5") -PassThru -RedirectStandardOutput "runde$r.log" -RedirectStandardError "runde$r.err"
             if (-not $p.WaitForExit(240000)) { $p.Kill($true); Write-Host "Runde $r haengt"; exit 1 }
             Write-Host "Runde $r : $($uhr.ElapsedMilliseconds) ms, Rueckgabe $($p.ExitCode)"
-            Get-Content "runde$r.log" | Select-String "Stadt gerechnet|Schere|Abgesenkt|AUSTAUSCH|GRAFIKWEG|STADT_FEHLER|ERROR"
+            Get-Content "runde$r.log" | Select-String "Stadt gerechnet|Schere|Abgesenkt|AUSTAUSCH|GRAFIKWEG|STADT_FEHLER|ERROR|^BAU "
+            # GP-51 Punkt 4: im Paket liegt der Release-Export (nie "(DEBUG)" im Fenstertitel)
+            if (-not (Select-String -Path "runde$r.log" -Pattern "^BAU release " -Quiet)) { Write-Host "FEHLER: Paket ist kein Release-Export"; exit 1 }
             if (-not (Test-Path (Join-Path $a "ende.txt"))) {
               # Fehlerbild ganz zeigen (Lauf 48078358280: Absturz 0xC0000005 nach 1 s ohne Ausgabe)
               Write-Host "ende.txt fehlt; Ausgabe und Fehlerausgabe:"

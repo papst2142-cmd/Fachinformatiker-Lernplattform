@@ -23,12 +23,8 @@ public static class GodotOptionen
 
     public const string TextGodot = "Die Stadt in der neuen Darstellung ansehen und herumlaufen. Noch ohne Läden, Aufgaben und Bus.";
 
-    /// <summary>Linux und Mac (<see cref="GodotStart.Verfuegbar"/> = false): Wahl ausgegraut mit diesem Satz, kein Mess-Knopf.</summary>
+    /// <summary>Linux und Mac (<see cref="GodotStart.Verfuegbar"/> = false): Wahl ausgegraut mit diesem Satz, ohne Zeile.</summary>
     public const string TextGodotSpaeter = "Kommt für Linux und Mac mit einem späteren Update.";
-
-    public const string Knopf = "Grafikweg neu messen";
-
-    public const string KnopfHilfe = "Beim nächsten Start der neuen Darstellung werden OpenGL und Vulkan noch einmal gemessen (etwa eine halbe Minute), dann nimmt sie den schnelleren Weg.";
 
     public const string ZeilenAnfang = "Neue Darstellung nutzt: ";
 
@@ -37,7 +33,7 @@ public static class GodotOptionen
     public const string NochNichtGemessen = "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
 
     /// <summary>
-    /// Zeile unter dem Knopf aus <c>grafikweg.json</c> (nur lesen; schreiben tut nur der Godot-Teil), z. B. „Neue Darstellung
+    /// Zeile unter der Wahl aus <c>grafikweg.json</c> (nur lesen; schreiben tut nur der Godot-Teil), z. B. „Neue Darstellung
     /// nutzt: OpenGL (gemessen am 08.12.2026: OpenGL 55, Vulkan 31 Bilder je Sekunde)“. Bilder je Sekunde ganzzahlig wie im
     /// Entwurf v2; ein Weg, der nicht lief: „Vulkan: nicht verfügbar“ (GP-16 Abschnitt 2), dann „(gemessen am …: OpenGL 55 Bilder
     /// je Sekunde, Vulkan: nicht verfügbar)“.

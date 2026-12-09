@@ -64,6 +64,7 @@ public partial class Haupt
         if (_vorwaermen == 0)
         {
             _vorwaermen = -1;
+            StartAbschnitt("vorgewaermt");
             _vorwaermMs = _vorwaermUhr.Elapsed.TotalMilliseconds;
             _vorwaermAlle.Add(_vorwaermMs);
             _kamera.Far = _g.Sicht;
