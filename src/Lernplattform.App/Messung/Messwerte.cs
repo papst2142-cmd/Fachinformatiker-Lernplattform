@@ -106,6 +106,11 @@ public static class Messwerte
         {
             sb.AppendLine(z);
         }
+        // Weisung L-46 Frage 2a: was im Leerlauf vorgebaut wurde (Dauer, Speicher vorher/nachher)
+        foreach (var z in Programm.Vorbauen.Notizen)
+        {
+            sb.AppendLine(z);
+        }
         // macOS liefert keinen Hoechstwert (0), dann "nicht lesbar" statt 0 MB.
         var spitze = p.PeakWorkingSet64 > 0 ? string.Create(inv, $"{p.PeakWorkingSet64 / 1048576.0:F0} MB") : "nicht lesbar";
         sb.AppendLine(string.Create(inv,

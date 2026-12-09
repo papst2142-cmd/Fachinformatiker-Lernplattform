@@ -114,7 +114,8 @@ public sealed class DashboardSeite : UserControl
             });
             karte.Name = "FachrichtungsHinweis";
             // gezeigt erst, wenn die Karte wirklich auf dem Bildschirm steht (eine verworfene Seite verbraucht den Hinweis nicht)
-            karte.AttachedToVisualTree += (_, _) => Programm.FachrichtungsPaketDienst.HinweisGezeigt(neu.Fachrichtung, neu.Angebot.Stand);
+            // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
+            SeitenSicht.Beobachten(karte, () => Programm.FachrichtungsPaketDienst.HinweisGezeigt(neu.Fachrichtung, neu.Angebot.Stand));
             spaeter.Click += (_, _) => _liste.Children.Remove(karte);
             laden.Click += async (_, _) =>
             {
@@ -297,7 +298,7 @@ public sealed class DashboardSeite : UserControl
             return [];
         }
         var namen = new[] { Beschriftungen.Gross(Pruefungsteile.StartTitel), Beschriftungen.Gross(DashboardTexte.QuoteTitel) };
-        var bloecke = _liste.GetVisualDescendants().OfType<TextBlock>().ToList();
+        var bloecke = _liste.Nachfahren().OfType<TextBlock>().ToList();
         return [.. namen.Select(n => bloecke.FirstOrDefault(b => b.Text == n)).OfType<TextBlock>()];
     }
 

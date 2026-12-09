@@ -200,6 +200,6 @@ public static partial class AutoMessung
 
     /// <summary>Sammelliste 532: Textfarben aller sichtbaren Texte der Ansicht (fuer die Gegenprobe des Farbwechsels).</summary>
     private static string TextFarben(MainView ansicht) =>
-        string.Join(",", ansicht.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible)
+        string.Join(",", ansicht.Nachfahren().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible)
             .Select(t => t.Foreground is ISolidColorBrush b ? b.Color.ToString() : "-"));
 }

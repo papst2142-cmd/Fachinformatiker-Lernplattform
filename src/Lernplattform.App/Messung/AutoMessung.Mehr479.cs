@@ -32,7 +32,7 @@ public static partial class AutoMessung
         }
         List<string> Karten() =>
             ansicht.GebauteSeiten.GetValueOrDefault(Pruefungsteile.Mehr) is { } seite
-                ? [.. seite.GetLogicalDescendants().OfType<Button>().Select(b => Avalonia.Automation.AutomationProperties.GetName(b) ?? "")]
+                ? [.. seite.LogischeNachfahren().OfType<Button>().Select(b => Avalonia.Automation.AutomationProperties.GetName(b) ?? "")]
                 : [];
         void KartenPruefen(string wann)
         {

@@ -195,7 +195,7 @@ public static partial class AutoMessung
         // Bewertung: eigene Zeichnung als Bild und die Zaehlung des Programms (gruen und rot)
         k.Probe(ab + 2);
         await ansicht.BildFertigAsync();
-        var zeilen = e.ProbeInhalt?.GetVisualDescendants().OfType<LernText>().Select(x => x.Text ?? "").ToList() ?? [];
+        var zeilen = e.ProbeInhalt?.Nachfahren().OfType<LernText>().Select(x => x.Text ?? "").ToList() ?? [];
         var gruen = zeilen.Count(z => z.StartsWith("✓ ", StringComparison.Ordinal));
         var rot = zeilen.Count(z => z.StartsWith("✗ ", StringComparison.Ordinal));
         if (gruen == 0 || rot == 0 || !zeilen.Contains(EchtTexte.ZaehlHinweis))
@@ -206,7 +206,7 @@ public static partial class AutoMessung
         return funde;
     }
 
-    private static Button? Benannt(Control bereich, string name) => bereich.GetVisualDescendants().OfType<Button>()
+    private static Button? Benannt(Control bereich, string name) => bereich.Nachfahren().OfType<Button>()
         .FirstOrDefault(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
 
     /// <summary>Feld der Zeichenflaeche antippen: erst sichtbar rollen (waagrecht im Bildkasten, senkrecht auf der Seite).</summary>

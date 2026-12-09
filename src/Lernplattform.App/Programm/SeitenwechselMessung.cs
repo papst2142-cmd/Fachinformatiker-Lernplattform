@@ -137,6 +137,11 @@ internal static class SeitenwechselMessung
     {
         _schreibenGeplant = false;
         var text = Zeiten.Text();
+        // Weisung L-46 Frage 2a: Vorbauen im Leerlauf (hoechstens zwei kurze Zeilen)
+        foreach (var z in Vorbauen.Notizen)
+        {
+            text += z + "\n";
+        }
         string pfad;
         try
         {

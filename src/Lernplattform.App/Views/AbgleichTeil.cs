@@ -61,12 +61,12 @@ public sealed class AbgleichTeil
             },
         };
         // nur angemeldet, solange der Bereich sichtbar im Fenster haengt (kein Abonnent bleibt zurueck)
-        Teil.AttachedToVisualTree += (_, _) =>
+        // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
+        SeitenSicht.Beobachten(Teil, () =>
         {
             AbgleichDienst.Fertig += Zeigen;
             Stand();        // was inzwischen (ohne Anzeige) geschah
-        };
-        Teil.DetachedFromVisualTree += (_, _) => AbgleichDienst.Fertig -= Zeigen;
+        }, () => AbgleichDienst.Fertig -= Zeigen);
         Stand();
     }
 

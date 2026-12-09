@@ -507,6 +507,8 @@ public static partial class AutoMessung
         funde += await P11Fw7RechnerTexteAsync(ansicht);   // FW7: Zahl und Einheit, lange Zahlen, Rechenweg am Handy (Sammelliste 40, 41, 43)
         Zeitplan("P11W2TastaturAsync");
         funde += await P11W2TastaturAsync(ansicht);   // Phase 11 W2: Gegenprobe Namen, Fenster haelt Tab, Tab erreicht alles
+        Zeitplan("UnsichtbareSeitenL46Async");
+        funde += await UnsichtbareSeitenL46Async(ansicht);   // Weisung L-46 Frage 1a: unsichtbare Seiten sieht keine Suche, kein Tab, kein Bildschirmleser
         Zeitplan("W1MesspunkteAsync");
         funde += await W1MesspunkteAsync(ansicht, inhalte);
         Zeitplan("KlausurMesspunkteAsync");
@@ -524,6 +526,8 @@ public static partial class AutoMessung
         funde += RingVerlaufPruefen();   // Phase 8 W2 Nachtrag (P8-3b): Farbverlauf der Fortschrittsringe
         Zeitplan("P9W2MesspunkteAsync");
         funde += await P9W2MesspunkteAsync(ansicht);   // Phase 9 W2: Inhalte laden, Fachrichtung wechseln, Klausurauswahl FIAE
+        Zeitplan("SeitenstandL46Async");
+        funde += await SeitenstandL46Async(ansicht, inhalte);   // Weisung L-46 Frage 3a: Notizblock/Fortschritt nur bei Aenderung neu
         // A 0.91.0: Fachrichtungs-Pakete, Messpunkt „einsetzen <FR>“ (wechselt die Sicht und baut Seiten neu, darum zuletzt)
         Zeitplan("FachrichtungsPaketeAsync");
         funde += await FachrichtungsPaketeAsync(ansicht);
@@ -2125,7 +2129,7 @@ public static partial class AutoMessung
         var optionen = (OptionenSeite)ansicht.GebauteSeiten[Seiten.Optionen];
         optionen.OeffneBereich(Optionen.Optik, false);
         await ansicht.BildFertigAsync();
-        var regler = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(optionen).OfType<Slider>().FirstOrDefault();
+        var regler = Lernplattform.Views.SichtbarerBaum.Nachfahren(optionen).OfType<Slider>().FirstOrDefault();
         if (regler is null)
         {
             Messwerte.Notiere("Farbregler Neuzeichnen: FEHLER, Regler nicht gefunden");

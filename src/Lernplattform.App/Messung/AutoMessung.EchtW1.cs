@@ -41,7 +41,7 @@ public static partial class AutoMessung
         {
             k.Probe(art);
             await ansicht.BildFertigAsync();
-            var kaesten = e.ProbeInhalt?.GetVisualDescendants().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
+            var kaesten = e.ProbeInhalt?.Nachfahren().OfType<Bildkasten>().Where(x => x.IsEffectivelyVisible).ToList() ?? [];
             if (kaesten.Count == 0)
             {
                 Fund(KlausurTeil.ProbeNamen[art] + ": kein gezeichnetes Bild");
@@ -210,10 +210,10 @@ public static partial class AutoMessung
         {
             k.Probe(art);
             await ansicht.BildFertigAsync();
-            var zeilen = e.ProbeInhalt?.GetVisualDescendants().OfType<LernText>().Select(x => x.Text ?? "").ToList() ?? [];
+            var zeilen = e.ProbeInhalt?.Nachfahren().OfType<LernText>().Select(x => x.Text ?? "").ToList() ?? [];
             var gruen = zeilen.Count(z => z.StartsWith("✓ ", StringComparison.Ordinal));
             var rot = zeilen.Count(z => z.StartsWith("✗ ", StringComparison.Ordinal));
-            var kopf = ansicht.GetVisualDescendants().OfType<TextBlock>().Any(x => x.IsEffectivelyVisible && x.Text == aeName);
+            var kopf = ansicht.Nachfahren().OfType<TextBlock>().Any(x => x.IsEffectivelyVisible && x.Text == aeName);
             if (gruen == 0 || rot == 0 || !kopf)
             {
                 Fund(KlausurTeil.ProbeNamen[art] + ": Zaehlung (gruen " + gruen + ", rot " + rot + ") oder Kopf mit \"" + aeName + "\" fehlt");

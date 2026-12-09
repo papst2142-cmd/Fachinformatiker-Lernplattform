@@ -4,6 +4,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
+using Lernplattform.Views;
+
 namespace Lernplattform.Messung;
 
 /// <summary>
@@ -35,7 +37,7 @@ public static class Layoutpruefung
     {
         var funde = new List<string>();
         var breite = wurzel.Bounds.Width;
-        foreach (var element in wurzel.GetVisualDescendants().OfType<Control>())
+        foreach (var element in wurzel.Nachfahren().OfType<Control>())
         {
             if (!element.IsEffectivelyVisible || element.Bounds.Width <= 0)
             {
@@ -79,7 +81,7 @@ public static class Layoutpruefung
         Namenspruefung.Pruefe(wurzel, funde);
         // Welle A 0.81.0 (Weisung P12-273, Nico 5a): (13) in jeder offenen Spiel-Tafel steht „Zurueck“ fest oben, auch ganz
         // nach unten gerollt
-        foreach (var tafel in wurzel.GetVisualDescendants().OfType<Spiel.Tafel.SpielTafel>().Where(t => t.IsEffectivelyVisible && t.Bounds.Width > 0))
+        foreach (var tafel in wurzel.Nachfahren().OfType<Spiel.Tafel.SpielTafel>().Where(t => t.IsEffectivelyVisible && t.Bounds.Width > 0))
         {
             if (tafel.ZurueckFund() is { } fund)
             {
@@ -92,7 +94,7 @@ public static class Layoutpruefung
             }
         }
         if (Views.Dialog.Offen is { IsEffectivelyVisible: true } fenster && fenster.GetVisualAncestors().Contains(wurzel)
-            && fenster.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } rollen && rollen.Offset.Y > Toleranz)
+            && fenster.Nachfahren().OfType<ScrollViewer>().FirstOrDefault() is { } rollen && rollen.Offset.Y > Toleranz)
         {
             funde.Add($"Fenster beginnt nicht oben: {Name(fenster)} (gerollt um {rollen.Offset.Y:F0})");
         }
@@ -139,7 +141,7 @@ public static class Layoutpruefung
         }
         var flaeche = new Rect(oben, leiste.Bounds.Size);
         var sichtbar = new Rect(rollen.TranslatePoint(default, wurzel) ?? default, rollen.Bounds.Size);
-        foreach (var element in inhalt.GetSelfAndVisualDescendants().OfType<Control>())
+        foreach (var element in inhalt.SelbstUndNachfahren().OfType<Control>())
         {
             if (element is not (TextBlock or Button or TextBox or Avalonia.Controls.Shapes.Shape) || !element.IsEffectivelyVisible
                 || element.Bounds.Width <= 0 || Flaeche(element, wurzel, rollen) is not { } stelle)
@@ -190,7 +192,7 @@ public static class Layoutpruefung
         }
         var flaeche = new Rect(oben, leiste.Bounds.Size);
         var sichtbar = new Rect(rollen.Bounds.Size);
-        foreach (var text in inhalt.GetSelfAndVisualDescendants().OfType<TextBlock>())
+        foreach (var text in inhalt.SelbstUndNachfahren().OfType<TextBlock>())
         {
             if (!text.IsEffectivelyVisible || string.IsNullOrEmpty(text.Text) || text.Bounds.Width <= 0
                 || text.TranslatePoint(new Point(text.Padding.Left, text.Padding.Top), rollen) is not { } p)
@@ -268,7 +270,7 @@ public static class Layoutpruefung
         {
             funde.Add($"Scrollleiste nicht schmal: {dicke:F0} > {LeisteDicke:F0}");
         }
-        if (leiste.GetVisualDescendants().OfType<Control>().Any(c => c.Name is "PART_LineUpButton" or "PART_LineDownButton"))
+        if (leiste.Nachfahren().OfType<Control>().Any(c => c.Name is "PART_LineUpButton" or "PART_LineDownButton"))
         {
             funde.Add("Scrollleiste mit Pfeilknoepfen");
         }

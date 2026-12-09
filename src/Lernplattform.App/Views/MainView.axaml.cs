@@ -32,6 +32,10 @@ public partial class MainView : UserControl
     public const double BreitAb = 720;
 
     private readonly ContentControl _inhalt = new();
+    // Sammelliste 543/545 (Weisung L-45): gebaute Seiten bleiben im Stapel und werden nur unsichtbar geschaltet; die Huelle
+    // nimmt oben den Rahmenkopf einer eingebetteten Seite auf (frueher ein eigenes DockPanel um die Seite)
+    private readonly Panel _stapel = new();
+    private readonly DockPanel _huelle = new();
     private readonly Dictionary<string, Control> _seiten = new(StringComparer.Ordinal);
     private readonly TextBox _ergebnis = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 160 };
     private readonly TextBlock _zustand = new() { TextWrapping = TextWrapping.Wrap };
@@ -170,6 +174,9 @@ public partial class MainView : UserControl
         Grid.SetColumn(_inhalt, 1);
         Grid.SetRow(_inhalt, 1);
         raster.Children.Add(_inhalt);
+        _huelle.Children.Add(_stapel);
+        _inhalt.Content = _huelle;
+        SeitenSicht.VorRessourcenwechsel += UnsichtbareAushaengen;
         Grid.SetColumn(_leisten.UntereLeiste, 1);
         Grid.SetRow(_leisten.UntereLeiste, 2);
         raster.Children.Add(_leisten.UntereLeiste);
@@ -269,6 +276,12 @@ public partial class MainView : UserControl
             Programm.UpdateDienst.Starten();
             // Phase 11 W1 (Sammelliste 180): Erinnerung ans Tagesziel (einmal je Programmstart)
             Programm.ErinnerungDienst.Starten();
+            // Weisung L-46 Frage 2a: Rechner und Optionen im Leerlauf vorbauen (einmal je Programmstart)
+            if (!_vorbauenGestartet)
+            {
+                _vorbauenGestartet = true;
+                Dispatcher.UIThread.Post(async () => await VorbauenAsync(), DispatcherPriority.Background);
+            }
             if (AutoModus)
             {
                 Dispatcher.UIThread.Post(async () => await AutoLaufAsync(), DispatcherPriority.Background);
@@ -807,6 +820,124 @@ public partial class MainView : UserControl
     /// <summary>Sammelliste 534: im naechsten <see cref="Zeige"/> auch die Baum-Ereignisse notieren (nur Start-Test).</summary>
     internal bool ZeigeGenau { get; set; }
 
+    /// <summary>Die sichtbare Seite im Stapel (null = keine).</summary>
+    internal Control? GezeigteSeite => _stapel.Children.FirstOrDefault(c => c.IsVisible);
+
+    private bool _vorbauenGestartet;
+
+    /// <summary>Im Leerlauf vorgebaut und noch nie gezeigt: das erste Zeigen zaehlt in der Messung weiter als erstes Oeffnen.</summary>
+    private readonly HashSet<string> _vorgebaut = [];
+
+    /// <summary>
+    /// Weisung L-46 Frage 2a: nach dem ersten Bild und erst nach dem Laden der Lerninhalte Rechner und Optionen einzeln im
+    /// Leerlauf bauen und unsichtbar in den Stapel legen; nie bei knappem Speicher (<see cref="Programm.Vorbauen.SpeicherKnapp"/>).
+    /// </summary>
+    private async Task VorbauenAsync()
+    {
+        try
+        {
+            await Programm.Zustand.Inhalte;
+            foreach (var id in (string[])[Seiten.Rechner, Seiten.Optionen])
+            {
+                // zwischen den Seiten Luft fuer Eingaben lassen, dann bis zum Leerlauf warten
+                await Task.Delay(TimeSpan.FromSeconds(1));
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (_seiten.ContainsKey(id))
+                    {
+                        return;
+                    }
+                    if (Programm.Vorbauen.SpeicherKnapp())
+                    {
+                        Programm.Vorbauen.Notiere("Vorbauen " + id + " ausgelassen: Speicher knapp");
+                        return;
+                    }
+                    var speicher = Programm.Vorbauen.Speicher();
+                    var uhr = Stopwatch.StartNew();
+                    var seite = Seite(id);
+                    if (!_stapel.Children.Contains(seite))
+                    {
+                        SeitenSicht.AlsSeite(seite);
+                        seite.IsVisible = false;
+                        _stapel.Children.Add(seite);
+                    }
+                    _vorgebaut.Add(id);
+                    Programm.Vorbauen.Notiere(Programm.Vorbauen.Zeile(id, uhr.Elapsed.TotalMilliseconds, speicher, Programm.Vorbauen.Speicher()));
+                }, DispatcherPriority.ApplicationIdle);
+            }
+        }
+        catch (Exception fehler)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+        }
+    }
+
+    /// <summary>Unsichtbare Seiten im Stapel (Gegenprobe L-46 im Start-Test).</summary>
+    internal IReadOnlyList<Control> UnsichtbareSeiten => [.. _stapel.Children.Where(c => !c.IsVisible)];
+
+    /// <summary>Seiten, die beim Verstecken ausgehaengt werden statt unsichtbar zu bleiben (das Spiel gibt sonst seine
+    /// Grafik und seinen Takt nicht frei).</summary>
+    private static bool Aushaengen(Control seite) => seite is Lernplattform.Spiel.SpielSeite;
+
+    /// <summary>
+    /// Sammelliste 543/545: <paramref name="neu"/> zeigen. Verworfene Seiten (nicht mehr in <c>_seiten</c>) verlassen den Stapel,
+    /// die bisher sichtbare Seite wird unsichtbar (ohne Aus- und Einhaengen; Fokus darin wird geloest), die neue Seite kommt beim
+    /// ersten Mal in den Stapel, sonst wird sie nur sichtbar.
+    /// </summary>
+    private void SeiteImStapel(Control neu)
+    {
+        var gebaute = new HashSet<Control>(_seiten.Values);
+        foreach (var c in _stapel.Children.ToList())
+        {
+            if (ReferenceEquals(c, neu))
+            {
+                continue;
+            }
+            if (!gebaute.Contains(c) || Aushaengen(c))
+            {
+                FokusLoesen(c);
+                _stapel.Children.Remove(c);
+            }
+            else if (c.IsVisible)
+            {
+                FokusLoesen(c);
+                c.IsVisible = false;
+                SeitenSicht.Melden(c, false);
+            }
+        }
+        if (!_stapel.Children.Contains(neu))
+        {
+            SeitenSicht.AlsSeite(neu);
+            neu.IsVisible = true;
+            _stapel.Children.Add(neu);
+        }
+        else if (!neu.IsVisible)
+        {
+            neu.IsVisible = true;
+            SeitenSicht.Melden(neu, true);
+        }
+    }
+
+    /// <summary>Sammelliste 543: vor einem Farb- oder Schriftwechsel die unsichtbaren Seiten aushaengen (siehe
+    /// <see cref="SeitenSicht.VorRessourcenwechsel"/>); sie bleiben gebaut und kommen beim naechsten Zeigen zurueck.</summary>
+    private void UnsichtbareAushaengen()
+    {
+        foreach (var c in _stapel.Children.Where(c => !c.IsVisible).ToList())
+        {
+            _stapel.Children.Remove(c);
+        }
+    }
+
+    /// <summary>Liegt der Tastaturfokus in der versteckten Seite, wird er geloest (frueher tat das das Aushaengen).</summary>
+    private void FokusLoesen(Control seite)
+    {
+        if (TopLevel.GetTopLevel(this)?.FocusManager is { } fokus && fokus.GetFocusedElement() is Visual v
+            && (ReferenceEquals(v, seite) || seite.IsVisualAncestorOf(v)))
+        {
+            fokus.Focus(null);   // null loest den Fokus (wie beim Aushaengen)
+        }
+    }
+
     private void Zeige(string id)
     {
         ZeigeSchritte.Clear();
@@ -823,11 +954,10 @@ public partial class MainView : UserControl
         AktuelleSeite = id;
         var gebaut = _seiten.ContainsKey(id);
         VollbildSetzen(id == Seiten.Spiel);
-        if (_rahmenDock is { } altDock)
+        if (_rahmenKopfDrin is { } altKopf)
         {
-            _inhalt.Content = null;
-            altDock.Children.Clear();
-            _rahmenDock = null;
+            _huelle.Children.Remove(altKopf);
+            _rahmenKopfDrin = null;
         }
         if (id != _herkunftSeite || id is not (Seiten.Trainer or Seiten.Ap1Szenarien or Seiten.Ap2Szenarien))
         {
@@ -837,7 +967,7 @@ public partial class MainView : UserControl
         var neueSeite = Seite(id);
         ZeigeSchritte.Add(("Seite gebaut", zeigeUhr.Elapsed.TotalMilliseconds));
         // Sammelliste 534: nur im Start-Test die Baum-Ereignisse der alten und neuen Seite mit Zeit notieren (nur Bericht)
-        var alteSeite = ZeigeGenau ? _inhalt.Content as Control : null;
+        var alteSeite = ZeigeGenau ? GezeigteSeite : null;
         void Notiz(string name) => ZeigeSchritte.Add((name, zeigeUhr.Elapsed.TotalMilliseconds));
         EventHandler<LogicalTreeAttachmentEventArgs> alteLogik = (_, _) => Notiz("alte Seite aus dem Logikbaum");
         EventHandler<VisualTreeAttachmentEventArgs> alteSicht = (_, _) => Notiz("alte Seite aus dem Bildbaum");
@@ -847,14 +977,14 @@ public partial class MainView : UserControl
         {
             if (alteSeite is not null)
             {
-                Notiz("alte Seite (" + alteSeite.GetType().Name + ", " + alteSeite.GetVisualDescendants().Count() + " Elemente) wird ersetzt");
+                Notiz("alte Seite (" + alteSeite.GetType().Name + ", " + alteSeite.Nachfahren().Count() + " Elemente) wird ersetzt");
                 alteSeite.DetachedFromLogicalTree += alteLogik;
                 alteSeite.DetachedFromVisualTree += alteSicht;
             }
             neueSeite.AttachedToLogicalTree += neueLogik;
             neueSeite.AttachedToVisualTree += neueSicht;
         }
-        _inhalt.Content = neueSeite;
+        SeiteImStapel(neueSeite);
         if (ZeigeGenau)
         {
             if (alteSeite is not null)
@@ -869,14 +999,12 @@ public partial class MainView : UserControl
         if (_rahmen is { } r)
         {
             // A 1.19.0 (Nico 1): die alte Seite erscheint in AP1 bzw. AP2 unter AP1 | AP2, Üben | Prüfen und der Zurück-Zeile
-            var seiteDrin = (Control)_inhalt.Content;
-            _inhalt.Content = null;
             var breite = _inhalt.Bounds.Width > 0 ? _inhalt.Bounds.Width : Bounds.Width;
             var kopf = PruefungsteilSeite.RahmenKopf(r.Haelfte, r.Reiter, r.Titel, breite >= PruefungsteilSeite.BreitAb,
                 (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter), () => _ = r.Zurueck());
             DockPanel.SetDock(kopf, Dock.Top);
-            _rahmenDock = new DockPanel { Children = { kopf, seiteDrin } };
-            _inhalt.Content = _rahmenDock;
+            _huelle.Children.Insert(0, kopf);
+            _rahmenKopfDrin = kopf;
             RahmenKopf = kopf;
         }
         else
@@ -921,7 +1049,7 @@ public partial class MainView : UserControl
         }
         if (gebaut && _seiten[id] is FortschrittSeite fortschritt)
         {
-            fortschritt.Neu();
+            fortschritt.Gezeigt();
         }
         if (gebaut && _seiten[id] is SzenarioSeite szenarien)
         {
@@ -1012,7 +1140,7 @@ public partial class MainView : UserControl
     private string? _herkunftSeite;
     // A 1.19.0 (Weisung P12-440): eingebettete alte Seite (Haelfte, Reiter, Titel der Zurück-Zeile, wohin „Zurück“ fuehrt) und ihr Rahmen
     private (string Haelfte, string Reiter, string Titel, Func<Task> Zurueck)? _rahmen;
-    private DockPanel? _rahmenDock;
+    private Control? _rahmenKopfDrin;
 
     /// <summary>A 1.19.0: Rahmen der eingebetteten Seite (null = keine eingebettet); fuer den Start-Test.</summary>
     internal Control? RahmenKopf { get; private set; }
@@ -1146,13 +1274,13 @@ public partial class MainView : UserControl
         {
             LetzteHaelfte = id;
         }
-        var erstes = !_seiten.ContainsKey(id);
+        var erstes = !_seiten.ContainsKey(id) | _vorgebaut.Remove(id);
         var vorher = AktuelleSeite;
         var uhr = Stopwatch.StartNew();
         // Phase 5 W2 (BE8): Vorgang fuer die Haenger-Diagnose, solange die Seite gebaut wird
         var vorgang = Core.Diagnose.Haenger.Vorgang("seite:" + id);
         // Sammelliste 545 (Weisung L-45): Teile des Wechsels bis zum ersten Bild, getrennt vom Scrollen (nur Messung)
-        Programm.SeitenwechselMessung.Beginn(vorher, id, erstes, _inhalt.Content?.GetType().Name ?? "");
+        Programm.SeitenwechselMessung.Beginn(vorher, id, erstes, GezeigteSeite?.GetType().Name ?? "");
         try
         {
             Zeige(id);
