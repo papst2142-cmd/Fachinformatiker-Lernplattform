@@ -106,6 +106,14 @@ public static class StadtRechnen
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
                 protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
+                var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
+                d.WegeStoss = stoss;
+                protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
+                if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+                {
+                    File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+                }
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
         }

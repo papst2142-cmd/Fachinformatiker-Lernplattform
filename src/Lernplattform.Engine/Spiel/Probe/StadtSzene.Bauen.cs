@@ -293,7 +293,7 @@ public sealed partial class StadtSzene
         // Welle Z: eigene Fusswege als ein Band mit Gehrung (gleiche Hoehe und Farbe wie die Wege zu den Tueren)
         foreach (var f in fusswege)
         {
-            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
+            streifen.Add(new Streifen(Fusswege.Gezeichnet(f, stege, gehwegLinien), Fusswege.Breite, Hoehe.Weg, Hoehe.Weg, Mischen(Farben.Strasse, Weiss, 0.45f)));
         }
         // Nachtrag 1 zu P7-13 (Wunsch 1): Baeume weichen Strassen, Fusswegen, Gleisen und dem Fluss aus
         var baeume = new BaumPlaner([
