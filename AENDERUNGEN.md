@@ -1,6 +1,6 @@
 # Änderungen
 
-## A 1.55.6
+## A 1.56.2
 Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach dem Start und beim ersten Öffnen einzelner Seiten.
 
 - Rechner und Optionen werden nach dem Start nur noch vorbereitet, wenn du gerade nichts tust (zwei Sekunden ohne Tippen, Rollen oder Seitenwechsel), und in kleinen Stücken statt in einem großen. Tippst oder rollst du, wartet die Vorbereitung.
