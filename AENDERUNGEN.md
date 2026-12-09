@@ -1,6 +1,6 @@
 # Änderungen
 
-## A 1.55.3
+## A 1.55.4
 Zwei Fehlerbehebungen an der neuen Darstellung (Godot, Test).
 
 - Am Handy und Tablet läuft die neue Darstellung jetzt im echten Vollbild wie die App: Die Leisten von Android (unten Zurück, Start, Übersicht) sind ausgeblendet, schon im Startbild, in der Stadt, nach der Messung und nach der Rückkehr aus dem Hintergrund. Wischt du vom Rand, erscheinen sie kurz und verschwinden wieder.
