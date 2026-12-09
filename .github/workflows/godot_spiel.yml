@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-spiel
+  # GP-58: drei GP-Threads parallel; je Zweig eine eigene Gruppe, sonst bricht ein Lauf den eines anderen Zweigs ab
+  group: godot-spiel-${{ github.ref }}
   cancel-in-progress: true
 
 env:

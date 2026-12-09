@@ -2,6 +2,9 @@
 # Phase 1 (GP-31 B): Emulator-Probe der Lernplattform-APK mit Godot-Teil. Startet die App mit "--ei godot_runden n"
 # (GodotSpielStart.Probe): n Runden App -> Godot (Prozess ":spiel", Grafikweg-Messung in der ersten Runde) -> App.
 # Gruen, wenn alle n Runden mit Rueckgabe zurueckkommen, der App-Prozess derselbe bleibt und der Grafikweg gemessen ist.
+# GP-56 Fund 1: dazu in jedem Spielprozess die Systemleisten aus (Zeilen "LEISTEN nach=... sichtbar=nein": Startbild, Stadt,
+# nach dem Neustart der Messung, nach Benachrichtigungen = Rueckkehr in den Vordergrund); die letzte Runde ist die Gegenprobe
+# (Leisten an) und muss "sichtbar=ja" melden. Bilder je Zustand: leisten_<zustand>.png.
 #   emulator.sh <apk> <paketname> <ausgabeordner> <runden>
 set -uo pipefail
 apk=$1; pkg=$2; aus=$3; n=$4
@@ -24,7 +27,7 @@ speicher() {
   echo "SPEICHER $1: pid=$p pss=${pss:-?} KB rss=${rss:-?} KB cpu=${cpu:-?} %" | tee -a "$aus/speicher.txt"
 }
 sleep 10; speicher vorher
-ende=$((SECONDS + 900)); bild=0
+ende=$((SECONDS + 900)); bild=0; starts=0; schatten=0
 while [ $SECONDS -lt $ende ]; do
   sleep 5
   adb logcat -d -s LPSPIEL:I godot:I > "$aus/lpspiel.txt" 2>/dev/null
@@ -32,6 +35,16 @@ while [ $SECONDS -lt $ende ]; do
     sleep 20; adb exec-out screencap -p > "$aus/spiel.png" || true
     echo "== ps waehrend Spiel"; adb shell ps -A -o PID,NAME | grep $pkg | tee "$aus/ps.txt"; bild=1
     speicher waehrend_godot
+  fi
+  # GP-56: Bild je Spielprozess kurz nach dem Start (Startbild) und, in Runde 2, Benachrichtigungen auf und zu (Fokus weg und
+  # zurueck wie nach dem Hintergrund), dann Bild
+  neu=$(grep -c "spiel_start pid=" "$aus/lpspiel.txt" || true)
+  if [ "${neu:-0}" -gt "$starts" ]; then
+    starts=$neu; adb exec-out screencap -p > "$aus/leisten_start_$starts.png" || true
+  fi
+  if [ $schatten = 0 ] && grep -q "runde=1 " "$aus/lpspiel.txt" && [ "$(sed -n '/runde=1 /,$p' "$aus/lpspiel.txt" | grep -c "spiel_start pid=")" -gt 0 ]; then
+    sleep 3; adb shell cmd statusbar expand-notifications; sleep 2; adb shell cmd statusbar collapse; sleep 1
+    adb exec-out screencap -p > "$aus/leisten_nach_benachrichtigung.png" || true; schatten=1
   fi
   grep -q "probe_fertig" "$aus/lpspiel.txt" && break
   adb shell pidof $pkg > /dev/null || { echo "App-Prozess beendet"; break; }
@@ -44,6 +57,7 @@ adb shell run-as $pkg sh -c 'cat files/.local/share/Fachinformatiker-Lernplattfo
 echo "== ps danach"; adb shell ps -A -o PID,NAME | grep $pkg
 echo "== Speicher der Haupt-App (GP-50 Fund 5)"; cat "$aus/speicher.txt" 2>/dev/null
 echo "== LPSPIEL/GRAFIKWEG"; grep -E "LPSPIEL|GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|STADT_FEHLER" "$aus/logcat.txt" | cut -c1-500
+echo "== Systemleisten (GP-56 Fund 1)"; grep -E "LEISTEN nach=" "$aus/logcat.txt" | cut -c1-300
 echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|Freezer|CachedAppOptimizer|lowmemorykiller).*($pkg|Spiel)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 # Lauf 48163463339: erster Start endete mit "!_start_success" ohne weitere Zeilen; darum alle Zeilen des ersten Spielprozesses
 erst=$(grep -m1 -oE "spiel_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]+$" || true)
@@ -60,7 +74,19 @@ print(f"Runden: {len(runden)} von {n}, mit Rueckgabe: {len(mit)}, App-Prozess: {
 # GP-51 Punkt 4: der eingebaute Godot-Teil ist der Release-Export
 bau = re.findall(r"BAU (release|debug) ", t)
 print(f"Bau des Godot-Teils: {sorted(set(bau)) or '-'}")
-ok = len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1] and bool(bau) and set(bau) == {"release"}
+# GP-56 Fund 1: je Spielprozess Zeilen "LEISTEN nach=<anlass> sichtbar=ja|nein [gegenprobe=ja] pid=<p>"
+leisten = re.findall(r"LEISTEN nach=(\S+) sichtbar=(ja|nein)( gegenprobe=ja)? pid=(\d+)", t)
+spiel = [z for z in leisten if not z[2]]
+gegen = [z for z in leisten if z[2]]
+falsch = [z for z in spiel if z[1] == "ja"]
+anlaesse = {z[0] for z in spiel}
+leisten_ok = (bool(spiel) and not falsch and {"start", "fokus"} <= anlaesse and len({z[3] for z in spiel}) >= 2
+              and (n < 2 or (bool(gegen) and all(z[1] == "ja" for z in gegen))))
+print(f"Systemleisten: {len(spiel)} Pruefungen in {len({z[3] for z in spiel})} Spielprozessen, sichtbar {len(falsch)} "
+      f"({', '.join(sorted({z[0] for z in falsch})) or '-'}), Anlaesse {sorted(anlaesse)}; Gegenprobe: {len(gegen)} Zeilen, "
+      f"sichtbar {sum(z[1] == 'ja' for z in gegen)} -> {'ok' if leisten_ok else 'ROT'}")
+ok = (len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1] and bool(bau) and set(bau) == {"release"}
+      and leisten_ok)
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY
