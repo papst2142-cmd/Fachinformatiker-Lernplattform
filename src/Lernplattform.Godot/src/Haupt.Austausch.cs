@@ -413,6 +413,8 @@ public partial class Haupt
     /// <summary>Rueckgabe (Weg, Ladezeit, Bilder/s der letzten Messung) und ende.txt schreiben; einmal je Runde.</summary>
     private void AustauschEnde(string grund)
     {
+        // Phase 2 Welle 1 (GP-44 A3): erst alle Spielschritte schreiben, dann ende.txt (danach liest die App den Spielstand neu)
+        SpielKernBeenden();
         if (_endeGeschrieben || AustauschOrdner() is not { } ordner || _messPhase >= 0)
         {
             return;

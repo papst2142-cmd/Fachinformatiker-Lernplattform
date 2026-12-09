@@ -1,0 +1,152 @@
+using System.Diagnostics;
+using Godot;
+using Lernplattform.Core.Spiel;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// Phase 2 Welle 1 (Weisungen GP-57/GP-58, Kurzplan GP-44 A1 bis A3): der Spielkern im Godot-Teil. Aus der App gestartet oeffnet
+/// der Godot-Teil nach dem Aufbau der Stadt im Hintergrund den Spielstand (<see cref="SpielAnbindung"/>: lernplattform.db des
+/// Datenordners, dieselben Kern-Objekte wie die bisherige Spielseite). Danach geht die Figur nach den Regeln des Kerns: gehaltene
+/// Tasten/Stick = frei gehen, Antippen/Klicken = Weg des Kerns; Uhr, Geld und Ort laufen im Spielstand weiter. Vor dem Ende
+/// schreibt <see cref="SpielKernBeenden"/> alle Schritte, dann liest die App neu. Ohne Figur, mit anderer Fachrichtung oder in
+/// einer Paket-Stadt bleibt es bei Phase 1 (frei ansehen, nichts geschrieben). Gegenprobe/Messung: <c>--ohne-spielkern</c>.
+/// </summary>
+public partial class Haupt
+{
+    private SpielAnbindung? _kern;
+    private Task<SpielAnbindung>? _kernLaden;
+    private Vector2 _tippStart;
+    private ulong _tippAb;
+    private bool _tippen;
+
+    /// <summary>Nach dem Aufbau: Spielstand im Hintergrund oeffnen (nur aus der App, nie im Messlauf).</summary>
+    private void SpielKernStarten()
+    {
+        if (!AusApp || Arg("--ohne-spielkern") || Arg("--messlauf") || AustauschOrdner() is not { } ordner
+            || Path.GetDirectoryName(Path.GetFullPath(ordner).TrimEnd(Path.DirectorySeparatorChar)) is not { } datenordner)
+        {
+            return;
+        }
+        var geraet = _uebergabe?.Geraet is { Length: > 0 } g ? g : (OS.GetName() == "Android" ? "Handy" : "PC");
+        var fehlerLog = Path.Combine(datenordner, Core.Diagnose.Fehlerprotokoll.DateiName);
+        _kernLaden = Task.Run(() =>
+        {
+            var uhr = Stopwatch.StartNew();
+            var a = SpielAnbindung.Oeffnen(datenordner, geraet, SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute, fehlerLog);
+            GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms, nur ansehen: {a.NurAnsehen ?? "nein"}");
+            return a;
+        });
+    }
+
+    /// <summary>Je Bild: fertig geoeffneten Spielkern uebernehmen; true = der Kern fuehrt die Figur.</summary>
+    private bool SpielKernBereit()
+    {
+        if (_kern is null && _kernLaden is { IsCompleted: true } t)
+        {
+            _kernLaden = null;
+            if (t.IsCompletedSuccessfully)
+            {
+                _kern = t.Result;
+            }
+            else
+            {
+                var f = t.Exception?.GetBaseException();
+                GD.PrintErr("SPIELKERN_FEHLER " + f);
+                Fehler.Melden("Spielkern oeffnen: " + f);
+            }
+        }
+        return _kern?.Spiel is not null;
+    }
+
+    /// <summary>Ein Bild mit dem Spielkern: Eingabe wie <see cref="Bewegen"/> (vor = weg von der Kamera), Figur aus dem Kern.</summary>
+    private void SpielKernBewegen(Vector2 ein, float dt)
+    {
+        var spiel = _kern!.Spiel!;
+        _kern.Takt(dt, -ein.Y, ein.X, _drehung);
+        var x = spiel.FigurX;
+        var z = spiel.FigurZ;
+        _ort = new Vector3(x, _d!.BodenAn(x, z), z);
+    }
+
+    /// <summary>Antippen/Klicken ohne Ziehen: Bodenpunkt unter dem Finger (Ebene in Hoehe der Figur), dorthin gehen.</summary>
+    private void SpielKernTippen(Vector2 bild)
+    {
+        if (!SpielKernBereit())
+        {
+            return;
+        }
+        var von = _kamera.ProjectRayOrigin(bild);
+        var richtung = _kamera.ProjectRayNormal(bild);
+        if (Mathf.Abs(richtung.Y) < 1e-4f)
+        {
+            return;
+        }
+        var t = (_ort.Y - von.Y) / richtung.Y;
+        if (t <= 0)
+        {
+            return;
+        }
+        var p = von + (richtung * t);
+        GD.Print($"SPIELKERN tippen {p.X:0.00} {p.Z:0.00} -> {_kern!.Tippen(p.X, p.Z)}");
+    }
+
+    /// <summary>Tippen erkennen: kurz (unter 300 ms) und kaum bewegt (unter 12 Bildpunkte), linke Maustaste oder ein Finger.</summary>
+    private void SpielKernEingabe(InputEvent e)
+    {
+        // je System nur eine Art (Android meldet einen Finger sonst zusaetzlich als Maus: zwei Wege, zwei Ereignisse)
+        var handy = OS.GetName() == "Android";
+        if (!handy && e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
+        {
+            TippenMelden(m.Pressed, m.Position);
+        }
+        else if (handy && e is InputEventScreenTouch t)
+        {
+            TippenMelden(t.Pressed, t.Position);
+        }
+    }
+
+    private void TippenMelden(bool gedrueckt, Vector2 wo)
+    {
+        if (gedrueckt)
+        {
+            _tippStart = wo;
+            _tippAb = Time.GetTicksMsec();
+            _tippen = true;
+        }
+        else
+        {
+            TippenEnde(wo);
+        }
+    }
+
+    private void TippenEnde(Vector2 wo)
+    {
+        if (_tippen && Time.GetTicksMsec() - _tippAb < 300 && wo.DistanceTo(_tippStart) < 12f)
+        {
+            SpielKernTippen(wo);
+        }
+        _tippen = false;
+    }
+
+    /// <summary>Vor jedem Ende (Zurueck, Fenster zu, Zurueck-Taste): offenen Halt und alle Spielschritte schreiben. Wartet auf ein
+    /// noch laufendes Oeffnen, damit nie ein Schreiber uebrig bleibt.</summary>
+    private void SpielKernBeenden()
+    {
+        try
+        {
+            if (_kern is null && _kernLaden is { } t)
+            {
+                t.Wait(TimeSpan.FromSeconds(30));
+                SpielKernBereit();
+            }
+            _kern?.Beenden();
+        }
+        catch (Exception f) when (f is AggregateException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            GD.PrintErr("SPIELKERN_ENDE_FEHLER " + f);
+            Fehler.Melden("Spielkern beenden: " + f);
+        }
+    }
+}

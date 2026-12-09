@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-spiel
+  group: godot-spiel-${{ github.ref }}
   cancel-in-progress: true
 
 env:
