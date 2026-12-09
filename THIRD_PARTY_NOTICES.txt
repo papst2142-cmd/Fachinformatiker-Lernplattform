@@ -30,9 +30,9 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - Avalonia.Win32 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
 - Avalonia.X11 (12.1.4) | MIT | https://github.com/AvaloniaUI/Avalonia/ | linux-x64, osx-arm64, osx-x64, win-x64
 - CommunityToolkit.Mvvm (8.4.2) | MIT | https://github.com/CommunityToolkit/dotnet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
-- Godot Engine (4.6.3-stable) | MIT | https://github.com/godotengine/godot (Tag 4.6.3-stable) | android-arm64, win-x64
-  Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe (Exportvorlage mit eingebetteten Projektdaten), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).
-- GodotSharp (4.6.3) | MIT | https://github.com/godotengine/godot/tree/master/modules/mono/glue/GodotSharp/GodotSharp | android-arm64, win-x64
+- Godot Engine (4.6.3-stable) | MIT | https://github.com/godotengine/godot (Tag 4.6.3-stable) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe und Linux spiel/Spiel (Exportvorlage mit eingebetteten Projektdaten), Mac spiel/Spiel.app (Exportvorlage, Projektdaten .pck und Buendel-Dateien des Godot-Exports), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).
+- GodotSharp (4.6.3) | MIT | https://github.com/godotengine/godot/tree/master/modules/mono/glue/GodotSharp/GodotSharp | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - Grafik KayKit Forest Nature Pack (1.0) | CC0-1.0 | https://kaylousberg.itch.io (KayKit Forest Nature Pack, Kay Lousberg, www.kaylousberg.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Baeume, Buesche, Graeser und Steine in der Stadt im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
 - Grafik KayKit Furniture Bits (1.0) | CC0-1.0 | https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 (Kay Lousberg, www.kaylousberg.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
@@ -67,7 +67,7 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
 - HarfBuzzSharp.NativeAssets.macOS (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | osx-arm64, osx-x64
 - HarfBuzzSharp.NativeAssets.WebAssembly (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
 - HarfBuzzSharp.NativeAssets.Win32 (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | win-x64
-- LibTessDotNet (1.1.15) | MIT | https://github.com/speps/LibTessDotNet | android-arm64, win-x64
+- LibTessDotNet (1.1.15) | MIT | https://github.com/speps/LibTessDotNet | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - LLVM libc++ (Android NDK) (aus godot-lib 4.6.3) | Apache-2.0 WITH LLVM-exception | https://github.com/llvm/llvm-project (libcxx), mitgeliefert im Android NDK | android-arm64
   C++-Standardbibliothek libc++_shared.so, die Godots Android-Bibliothek mitbringt
 - MicroCom.Runtime (0.11.6) | MIT | https://github.com/kekekeks/MicroCom | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64

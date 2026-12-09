@@ -4,19 +4,22 @@
 #    nach 8 s "Zurueck". 2) Zweite Runde: keine Messung, direkt spielen. Gruen, wenn grafikweg.json einen Weg und beide
 #    Werte hat, rueckgabe.json und ende.txt je Runde da sind und die Pruefsummen der Netze geschrieben wurden.
 #   starttest.sh <godot> <projektordner> <ausgabeordner>
+#   starttest.sh <exportiertes Spiel> - <ausgabeordner>   (Welle 2, GP-58: derselbe Test mit dem Export, z. B. spiel/Spiel aus dem
+#     Linux-Paket; ohne --path, Godot laeuft wie aus der App)
 set -uo pipefail
-G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3")
+G=$1; aus=$(realpath -m "$3")
+if [ "$2" = "-" ]; then p=$(dirname "$(realpath "$G")"); pfad=(); else p=$(realpath "$2"); pfad=(--path .); fi
 a="$aus/austausch/godot"; rm -rf "$aus"; mkdir -p "$a"
 printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"starttest"}' > "$a/uebergabe.json"
 rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"
 runde() { # $1 Name
   rm -f "$a/ende.txt" "$a/rueckgabe.json"
   local s=$SECONDS
-  (cd "$p" && "$G" --path . --resolution 1280x720 -- --austausch "$a" --ende-nach 8 --pruefsummen "$aus/pruefsummen.txt" >> "$aus/$1.log" 2>&1 &)
+  (cd "$p" && "$G" ${pfad[@]+"${pfad[@]}"} --resolution 1280x720 -- --austausch "$a" --ende-nach 8 --pruefsummen "$aus/pruefsummen.txt" >> "$aus/$1.log" 2>&1 &)
   # Godot startet sich fuer die Messung selbst neu: auf ende.txt warten (hoechstens 6 Minuten)
   while [ ! -f "$a/ende.txt" ] && [ $((SECONDS - s)) -lt 360 ]; do sleep 2; done
   echo "$1: $((SECONDS - s)) s, ende.txt $(test -f "$a/ende.txt" && echo da || echo FEHLT)"
-  sleep 3; pkill -f "$G --path" || true
+  sleep 3; pkill -f "$G .*--resolution" || true   # nur das Spiel, nie dieses Skript (seine Zeile nennt $G auch)
 }
 runde runde1
 runde runde2
