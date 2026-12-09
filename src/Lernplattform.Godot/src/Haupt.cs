@@ -45,6 +45,8 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
+        // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
+        GetTree().QuitOnGoBack = false;
         if (AustauschStart())
         {
             return;
@@ -509,6 +511,14 @@ public partial class Haupt : Node3D
         {
             return;
         }
+        // Phase 2 Welle 1 (GP-44 A1): mit Spielstand fuehrt der Kern die Figur (auch ohne Eingabe: angetippter Weg, Halt).
+        // Wunsch P2-B: Gehtasten nach der Tastenbelegung, Drehen macht nur die Kamera des Spiels (Q/E dort, sonst doppelt)
+        if (SpielKernBereit())
+        {
+            var geh = GehEingabe();
+            SpielKernBewegen(geh.LengthSquared() < 0.01f ? Vector2.Zero : geh.LimitLength(1f), dt);
+            return;
+        }
         var ein = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
         if (Input.IsKeyPressed(Key.A)) { ein.X -= 1; }
         if (Input.IsKeyPressed(Key.D)) { ein.X += 1; }
@@ -517,12 +527,6 @@ public partial class Haupt : Node3D
         if (Input.IsKeyPressed(Key.Q)) { _drehung += 90f * dt; }
         if (Input.IsKeyPressed(Key.E)) { _drehung -= 90f * dt; }
         ein += _stick;
-        // Phase 2 Welle 1 (GP-44 A1): mit Spielstand fuehrt der Kern die Figur (auch ohne Eingabe: angetippter Weg, Halt)
-        if (SpielKernBereit())
-        {
-            SpielKernBewegen(ein.LengthSquared() < 0.01f ? Vector2.Zero : ein.LimitLength(1f), dt);
-            return;
-        }
         if (ein.LengthSquared() < 0.01f)
         {
             return;

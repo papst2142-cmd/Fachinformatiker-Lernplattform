@@ -423,7 +423,10 @@ public partial class Haupt
         try
         {
             var e = _laufend.Anzahl > 0 ? _laufend.Fertig("ende") : null;
-            var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund);
+            var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund)
+            {
+                LernWeg = _lernWeg,
+            };
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
             GD.Print("AUSTAUSCH ende grund=" + grund);
@@ -435,11 +438,43 @@ public partial class Haupt
         }
     }
 
+    private LernWeg? _lernWeg;
+
+    /// <summary>
+    /// Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel in den Lernteil. Wie in der App verlaesst der Spieler das Spiel:
+    /// alle Spielschritte werden geschrieben, die Rueckgabe nennt den Weg, die App oeffnet ihn nach der Runde.
+    /// </summary>
+    internal void LernteilOeffnen(LernWeg weg)
+    {
+        _lernWeg = weg;
+        AustauschEnde("lernen");
+        GetTree().Quit();
+    }
+
+    /// <summary>Die Wege der Tafel in den Lernteil (wie <c>SpielWege</c> der App), fuer die Tafel des Godot-Teils.</summary>
+    internal GodotTeil.TafelModell.SpielWege LernWege() =>
+        new((fach, thema) => LernteilOeffnen(LernWeg.Karten(fach, thema)), t => LernteilOeffnen(LernWeg.Suchtreffer(t)));
+
     public override void _Notification(int what)
     {
-        if (what == NotificationWMCloseRequest || what == NotificationWMGoBackRequest)
+        // Phase 2 (Wunsch P2-C, Meldung GP-50): die Zurueck-Taste des Handys schliesst zuerst eine offene Seite der Tafel (wie
+        // Escape); erst ohne offene Tafel geht es zurueck in die App. Darum beendet sich Godot nicht selbst (QuitOnGoBack aus).
+        if (what == NotificationWMGoBackRequest)
         {
-            AustauschEnde(what == NotificationWMGoBackRequest ? "zurueck" : "fenster");
+            if (TafelZurueckTaste())
+            {
+                return;
+            }
+            AustauschEnde("zurueck");
+            GetTree().Quit();
+        }
+        else if (what == NotificationWMCloseRequest)
+        {
+            AustauschEnde("fenster");
+        }
+        else if (what == NotificationApplicationFocusOut)
+        {
+            GehTastenLoslassen();
         }
     }
 }
