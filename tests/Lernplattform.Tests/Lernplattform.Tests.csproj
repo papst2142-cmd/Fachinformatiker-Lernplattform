@@ -20,6 +20,12 @@
     <Compile Include="..\..\src\Lernplattform.Desktop\StoerungsfesteQuelle.cs" Link="StoerungsfesteQuelle.cs" />
     <!-- Welle A 0.97.0 (Weisung P12-312 Punkt 3, W2): derselbe Teiler wie beim Bauen der App (ohne die MSBuild-Aufgabe) -->
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
+    <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->
+    <Compile Include="..\..\src\Lernplattform.Godot\src\Logik\*.cs" LinkBase="GodotTeil" />
+    <!-- GP-36 Punkt 4: Runde mit Waechter (Neustart nach Haenger) wie in der App -->
+    <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotStart.cs" Link="GodotTeil\GodotStart.cs" />
+    <!-- GP-38: Texte und Zeile des Optionen-Abschnitts "Spiel: neue Darstellung (Test)" -->
+    <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotOptionen.cs" Link="GodotTeil\GodotOptionen.cs" />
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);LERNEN_TEILE_OHNE_MSBUILD</DefineConstants>

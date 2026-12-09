@@ -1,0 +1,125 @@
+using Android.App;
+using Android.Content;
+using Android.Content.PM;
+
+namespace Lernplattform.Android;
+
+/// <summary>
+/// Phase 1 (GP-31 B, Plan GP-14 Abschnitt 2): Start des Godot-Teils als Activity "Spiel" im Prozess ":spiel" derselben APK.
+/// Nur verfuegbar, wenn die APK sie enthaelt (Bau mit Godot, Godot/Godot.targets). Wartet, bis der Godot-Teil ende.txt
+/// geschrieben hat oder sein Prozess fehlt (Absturz: nie endlos warten). Die App selbst bleibt im Hauptprozess.
+/// </summary>
+internal static class GodotSpielStart
+{
+    public const string Activity = "io.github.papst2142cmd.lernplattform.spiel.Spiel";
+
+    /// <summary>Weitere Startargumente (nur Emulator-Probe: <c>--ende-nach</c>).</summary>
+    private static string[] Zusatz = [];
+
+    private static int _probeGestartet;
+
+    /// <summary>
+    /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
+    /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Ohne den
+    /// Zusatz geschieht nichts.
+    /// </summary>
+    public static void Probe(Activity a)
+    {
+        var n = a.Intent?.GetIntExtra("godot_runden", 0) ?? 0;
+        // nur einmal je App-Prozess: wird die MainActivity neu erzeugt (Lauf 48150110545: zwei Probe-Schleifen, "Runden: 4 von 3"),
+        // liefe sonst eine zweite Schleife mit
+        if (n > 0 && Interlocked.Exchange(ref _probeGestartet, 1) == 1)
+        {
+            global::Android.Util.Log.Info("LPSPIEL", "probe_schon_gestartet");
+            return;
+        }
+        if (n <= 0 || !Lernplattform.Spiel.Godot.GodotStart.Verfuegbar)
+        {
+            if (n > 0)
+            {
+                global::Android.Util.Log.Error("LPSPIEL", "probe_ohne_godot");
+            }
+            return;
+        }
+        Zusatz = ["--ende-nach", "8"];
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(15000).ConfigureAwait(false);
+            var daten = Core.Daten.Ablage.Datenordner();
+            var version = typeof(GodotSpielStart).Assembly.GetName().Version?.ToString(3) ?? "";
+            for (var r = 1; r <= n; r++)
+            {
+                var uhr = System.Diagnostics.Stopwatch.StartNew();
+                var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version));
+                var rueck = await Lernplattform.Spiel.Godot.GodotStart.Runde(daten, u).ConfigureAwait(false);
+                // pid vorab: "::" in einer {}-Luecke liest C# als Formatangabe (Lauf 48078358280: CS0103 'global')
+                var pid = global::Android.OS.Process.MyPid();
+                global::Android.Util.Log.Info("LPSPIEL", $"runde={r} ms={uhr.ElapsedMilliseconds} pid={pid} rueckgabe={(rueck is null ? "-" : rueck.Json().ReplaceLineEndings(" "))}");
+                global::Android.Util.Log.Info("LPSPIEL", "grafikweg " + Lernplattform.Spiel.Godot.GodotStart.BerichtZeile(daten));
+                await Task.Delay(3000).ConfigureAwait(false);
+            }
+            global::Android.Util.Log.Info("LPSPIEL", $"probe_fertig runden={n}");
+        });
+    }
+
+    public static void Einrichten(Context kontext)
+    {
+        var app = kontext.ApplicationContext ?? kontext;
+        var name = new ComponentName(app, Activity);
+        try
+        {
+            app.PackageManager?.GetActivityInfo(name, PackageInfoFlags.Activities);
+        }
+        catch (PackageManager.NameNotFoundException)
+        {
+            return;
+        }
+        Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => Starten(app, ordner);
+    }
+
+    private static async Task Starten(Context app, string ordner)
+    {
+        var i = new Intent();
+        i.SetClassName(app, Activity);
+        i.AddFlags(ActivityFlags.NewTask);
+        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz]);
+        app.StartActivity(i);
+        var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
+        var ohneProzess = System.Diagnostics.Stopwatch.StartNew();
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        var waechter = new GodotTeil.Waechter();
+        // bis ende.txt da ist; laeuft 20 s lang kein Prozess ":spiel"/":phoenix" (Absturz), Ende. Lauf 48089091411: der Neustart
+        // fuer die Messung brauchte im Emulator 14 s ohne Spielprozess (10 s reichten nicht)
+        while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            if (SpielLaeuft(app))
+            {
+                ohneProzess.Restart();
+            }
+            // GP-36 Punkt 4: Messung haengt (20 s ohne Fortschritt) -> Godot-Teil beenden; GodotStart.Runde startet ihn neu
+            if (Lernplattform.Spiel.Godot.GodotStart.WaechterSchritt(waechter, ordner, uhr.Elapsed))
+            {
+                global::Android.Util.Log.Warn("LPSPIEL", "waechter " + GodotTeil.Waechter.Grund(waechter.HaengenderWeg));
+                SpielBeenden(app);
+            }
+            await Task.Delay(250).ConfigureAwait(false);
+        }
+    }
+
+    private static IEnumerable<ActivityManager.RunningAppProcessInfo> SpielProzesse(Context app) =>
+        ((app.GetSystemService(Context.ActivityService) as ActivityManager)?.RunningAppProcesses ?? [])
+            .Where(p => p.ProcessName?.EndsWith(":spiel", StringComparison.Ordinal) == true
+                // Neustart fuer die Grafikweg-Messung: Godot startet sich ueber ":phoenix" neu (Lauf 48089091411)
+                || p.ProcessName?.EndsWith(":phoenix", StringComparison.Ordinal) == true);
+
+    private static bool SpielLaeuft(Context app) => SpielProzesse(app).Any();
+
+    /// <summary>Beendet die Prozesse ":spiel" und ":phoenix" (gleiche App, darum erlaubt).</summary>
+    private static void SpielBeenden(Context app)
+    {
+        foreach (var p in SpielProzesse(app).ToList())
+        {
+            global::Android.OS.Process.KillProcess(p.Pid);
+        }
+    }
+}

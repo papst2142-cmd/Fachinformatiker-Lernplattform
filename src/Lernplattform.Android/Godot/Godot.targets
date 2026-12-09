@@ -1,0 +1,31 @@
+<!--
+  Phase 1 (Weisungen GP-31 B, GP-32; Plan GP-14 Schritt 6): Godot-Spiel in der Lernplattform-APK, als Activity "Spiel" im
+  Prozess ":spiel" (Huelle Variante A der Godot-Probe, Lauf godot_probe "huelle (Emulator)" gruen). Aktiv nur, wenn der Bau
+  Godots Android-Bibliothek bekommt (-p:GodotAar=<godot-lib...aar>, werkzeuge/godot/android.sh); ohne sie ist die App wie
+  bisher. Projekt und .NET-Teile des Spiels legt danach werkzeuge/godot/einbauen.sh aus dem Godot-Export in die APK.
+-->
+<Project>
+  <PropertyGroup Condition="'$(GodotAar)' != ''">
+    <DefineConstants>$(DefineConstants);GODOT_SPIEL</DefineConstants>
+    <!-- Lauf 48081822007 (wie Lauf 14 der Probe): "-r android-x64" allein gab eine APK mit lib/arm64-v8a, weil die App
+         RuntimeIdentifiers festlegt; -p:GodotRid=android-x64 setzt es nur fuer die App (Emulator-Probe) -->
+    <RuntimeIdentifiers Condition="'$(GodotRid)' != ''">$(GodotRid)</RuntimeIdentifiers>
+  </PropertyGroup>
+  <!-- .NET Android nimmt *.java von selbst auf; ohne Godot-Bibliothek liessen sie sich nicht uebersetzen -->
+  <ItemGroup>
+    <AndroidJavaSource Remove="$(MSBuildThisFileDirectory)**/*.java" />
+    <AndroidJavaSource Remove="Godot/**/*.java" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GodotAar)' != ''">
+    <AndroidLibrary Include="$(GodotAar)" Bind="false" />
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/lernplattform/spiel/Spiel.java" Bind="false" />
+    <!-- Lauf 22 der Probe: ohne Bind=false wird die Datei ohne die Java-Huellen der .NET-Typen uebersetzt -->
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/lernplattform/spiel/SpielApp.java" Bind="false" />
+    <AndroidManifestOverlay Include="$(MSBuildThisFileDirectory)AndroidManifest.Spiel.xml" />
+  </ItemGroup>
+  <Target Name="GodotSpielAppPruefen" BeforeTargets="_CompileJava" Condition="'$(GodotAar)' != ''">
+    <Error Condition="!Exists('$(GodotAar)')" Text="GodotSpiel: Godot-Bibliothek fehlt: $(GodotAar)" />
+    <Error Condition="!Exists('$(IntermediateOutputPath)android/src/crc64272efab7de660d22/Application.java')"
+           Text="GodotSpiel: crc64272efab7de660d22/Application.java fehlt, SpielApp.java anpassen" />
+  </Target>
+</Project>

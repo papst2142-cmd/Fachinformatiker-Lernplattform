@@ -307,6 +307,8 @@ internal sealed class VelopackQuelle(IUpdateSource quelle, bool neustart = true,
         // nicht beschreibbaren Bundle scheitern muss
         var still = !MitPasswort() || Environment.GetEnvironmentVariable("LERNPLATTFORM_UPDATE_GEGENPROBE_STILL") == "1";
         // wartet, bis das Programm beendet ist, ersetzt dann und startet die neue Version
+        // Phase 1 (GP-14 Abschnitt 2): Velopack ersetzt den ganzen Ordner, ein laufender Godot-Teil (spiel/) wird vorher beendet
+        GodotProzess.Beenden();
         Manager.WaitExitThenApplyUpdates(((UpdateInfo)angebot.Intern!).TargetFullRelease, silent: still, restart: neustart, Array.Empty<string>());
     }
 }
