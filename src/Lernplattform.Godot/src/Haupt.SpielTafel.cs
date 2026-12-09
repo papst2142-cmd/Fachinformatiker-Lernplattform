@@ -116,6 +116,7 @@ public partial class Haupt
             TafelNeuZeichnen();
         }
         KurzhinweisTakt(dt);
+        TafelSchrittTakt(dt);
         HudTakt(dt);
     }
 

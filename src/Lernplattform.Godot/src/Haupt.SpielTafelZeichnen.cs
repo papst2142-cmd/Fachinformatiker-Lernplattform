@@ -171,7 +171,9 @@ public partial class Haupt
     }
 
     /// <summary>Natuerliche Breite (ohne Umbruch) fuer Auto-Spalten.</summary>
-    private float NatuerlicheBreite(Godot.Control c)
+    private float NatuerlicheBreite(Godot.Control c) => Math.Max(c.CustomMinimumSize.X, NatuerlicheBreiteInhalt(c));
+
+    private float NatuerlicheBreiteInhalt(Godot.Control c)
     {
         switch (c)
         {
