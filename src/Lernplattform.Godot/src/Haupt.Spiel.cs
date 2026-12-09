@@ -111,7 +111,8 @@ public partial class Haupt
         _kernLaden = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
-            var a = SpielAnbindung.Oeffnen(datenordner, geraet, SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute, fehlerLog);
+            var a = SpielAnbindung.Oeffnen(datenordner, geraet, SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
+                pakete: _uebergabe?.SpielPakete);
             GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms, nur ansehen: {a.NurAnsehen ?? "nein"}");
             return a;
         });

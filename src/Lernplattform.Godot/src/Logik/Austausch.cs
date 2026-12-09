@@ -104,6 +104,20 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     /// linke obere Ecke aller Bildschirme zusammen (so zaehlt auch Godot); null = keine Angabe (Android, Tests).</summary>
     public FensterLage? Fenster { get; init; }
 
+    /// <summary>
+    /// Phase 2 (Kurzplan GP-44 A4, Meldung GP-45 Teil P2-A): je Fachrichtung (ae, dpa, dv) der Stand des Fachrichtungs-Pakets,
+    /// dessen Spielaufgaben (spiel.json) die App geprueft und angenommen hat, mit der Zahl dieser Aufgaben. Der Godot-Teil liest
+    /// genau diese Datei aus der Paket-Ablage (gleicher Leser wie die App) und spielt nur, wenn die Zahl stimmt. Leer = keine.
+    /// </summary>
+    /// <para>Gespeichert als feste Zeile (sortiert), damit zwei Uebergaben mit gleichem Inhalt gleich sind (Vergleich des records).</para>
+    public IReadOnlyDictionary<string, SpielPaket> SpielPakete
+    {
+        get => SpielPaket.AusZeile(_spielPakete);
+        init => _spielPakete = SpielPaket.Zeile(value);
+    }
+
+    private readonly string _spielPakete = "";
+
     public string Json()
     {
         var o = new JsonObject
@@ -127,6 +141,15 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
             o["ring_a"] = RingA;
             o["ring_b"] = RingB;
             o["ring_grund"] = RingGrund;
+        }
+        if (SpielPakete.Count > 0)
+        {
+            var p = new JsonObject();
+            foreach (var (fr, sp) in SpielPakete.OrderBy(e => e.Key, StringComparer.Ordinal))
+            {
+                p[fr] = new JsonObject { ["stand"] = sp.Stand, ["aufgaben"] = sp.Aufgaben };
+            }
+            o["spiel_pakete"] = p;
         }
         return Austausch.Text(o);
     }
@@ -152,7 +175,50 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 RingGrund = Farbe(Austausch.Txt(o, "ring_grund")),
                 Vollbild = o["vollbild"] is JsonValue v && v.TryGetValue<bool>(out var vb) && vb,
                 Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
+                SpielPakete = SpielPaket.Lesen(o["spiel_pakete"] as JsonObject),
             };
+    }
+}
+
+/// <summary>
+/// Phase 2 (P2-A): Stand und Zahl der Spielaufgaben des angenommenen Fachrichtungs-Pakets einer Fachrichtung (siehe
+/// <see cref="Uebergabe.SpielPakete"/>).
+/// </summary>
+public sealed record SpielPaket(long Stand, long Aufgaben)
+{
+    /// <summary>Die Fachrichtungen mit eigenem Paket (FISI spielt den Inhalt der App).</summary>
+    public static readonly string[] Fachrichtungen = ["ae", "dpa", "dv"];
+
+    /// <summary>Feste Zeile "ae=8/12;dv=3/5" (sortiert nach Fachrichtung).</summary>
+    internal static string Zeile(IReadOnlyDictionary<string, SpielPaket> d) => string.Join(";",
+        d.OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => string.Create(CultureInfo.InvariantCulture, $"{e.Key}={e.Value.Stand}/{e.Value.Aufgaben}")));
+
+    internal static IReadOnlyDictionary<string, SpielPaket> AusZeile(string zeile)
+    {
+        var d = new Dictionary<string, SpielPaket>(StringComparer.Ordinal);
+        foreach (var teil in zeile.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var (fr, rest) = (teil[..teil.IndexOf('=')], teil[(teil.IndexOf('=') + 1)..]);
+            var zahlen = rest.Split('/');
+            d[fr] = new SpielPaket(long.Parse(zahlen[0], CultureInfo.InvariantCulture), long.Parse(zahlen[1], CultureInfo.InvariantCulture));
+        }
+        return d;
+    }
+
+    /// <summary>Nur gueltige Eintraege (bekannte Fachrichtung, Stand und Zahl groesser 0); alles andere faellt weg (nie still: dann
+    /// spielt der Godot-Teil diese Fachrichtung nur zum Ansehen und sagt es im Protokoll).</summary>
+    public static IReadOnlyDictionary<string, SpielPaket> Lesen(JsonObject? o)
+    {
+        var d = new Dictionary<string, SpielPaket>(StringComparer.Ordinal);
+        foreach (var (fr, wert) in o?.ToList() ?? [])
+        {
+            if (Array.IndexOf(Fachrichtungen, fr) >= 0 && wert is JsonObject w && Austausch.Zahl(w, "stand") is > 0 and var stand
+                && Austausch.Zahl(w, "aufgaben") is > 0 and var aufgaben)
+            {
+                d[fr] = new SpielPaket(stand, aufgaben);
+            }
+        }
+        return d;
     }
 }
 
