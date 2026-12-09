@@ -31,9 +31,55 @@ public partial class Haupt
     /// <summary>Je Bild statt der Kamera der Probe: setzt <paramref name="erledigt"/>, wenn der Teil die Kamera gesetzt hat (P2-B).</summary>
     partial void KameraFuehren(float dt, ref bool erledigt);
 
-    /// <summary>Vor jeder Eingabe in der Stadt: <paramref name="verbraucht"/> = Tafel/Karte/Knopf hat sie genommen (kein Tippen,
+    /// <summary>Vor jeder Eingabe in der Stadt, zuerst die Tafel (P2-C): <paramref name="verbraucht"/> = genommen (kein Tippen,
     /// kein Drehen).</summary>
-    partial void EingabeVorher(InputEvent e, ref bool verbraucht);
+    partial void EingabeVorherTafel(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Danach Karte und Kamera-Gesten (P2-B), dann Knoepfe in der Welt (P2-D); jeweils nur, wenn noch nicht verbraucht.</summary>
+    partial void EingabeVorherKarte(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Knoepfe und Questgeber in der Welt (P2-D).</summary>
+    partial void EingabeVorherWelt(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Je Bild fuer Innenraum, Tueren und Quests in der Welt (P2-D), nach <see cref="SpielBildTakt"/>.</summary>
+    partial void InnenraumTakt(double dt);
+
+    /// <summary>Die Figur ist hinein- oder hinausgegangen (<paramref name="drinnen"/>; P2-D baut die Szene um, P2-B die Kamera).</summary>
+    partial void SzeneGewechselt(bool drinnen);
+
+    /// <summary>Wie <see cref="SzeneGewechselt"/>, fuer die Kamera (P2-B).</summary>
+    partial void KameraSzeneGewechselt(bool drinnen);
+
+    private bool _warDrinnen;
+
+    /// <summary>Alle Haken eines Bilds nach dem Gehen (aus Haupt.cs).</summary>
+    private void SpielHakenTakt(double dt)
+    {
+        if (_kern?.Spiel is { } spiel && spiel.ImInnenraum != _warDrinnen)
+        {
+            _warDrinnen = spiel.ImInnenraum;
+            SzeneGewechselt(_warDrinnen);
+            KameraSzeneGewechselt(_warDrinnen);
+        }
+        SpielBildTakt(dt);
+        InnenraumTakt(dt);
+    }
+
+    /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>
+    private bool SpielHakenEingabe(InputEvent e)
+    {
+        var verbraucht = false;
+        EingabeVorherTafel(e, ref verbraucht);
+        if (!verbraucht)
+        {
+            EingabeVorherKarte(e, ref verbraucht);
+        }
+        if (!verbraucht)
+        {
+            EingabeVorherWelt(e, ref verbraucht);
+        }
+        return verbraucht;
+    }
 
     /// <summary>Den Spielstand neu oeffnen (nach Figur-Anlage, Platzwahl, Fachrichtungswechsel): schreibt alles, oeffnet neu.</summary>
     private void SpielKernNeuOeffnen()

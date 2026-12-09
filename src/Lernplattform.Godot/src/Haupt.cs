@@ -377,7 +377,7 @@ public partial class Haupt : Node3D
         _zeit += delta;
         SpieltestSchritt(delta);
         Bewegen((float)delta);
-        SpielBildTakt(delta);
+        SpielHakenTakt(delta);
         KameraSetzen((float)delta);
         VorwaermSchritt();
         KachelnAnwenden(false);
@@ -530,9 +530,7 @@ public partial class Haupt : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        var verbraucht = false;
-        EingabeVorher(e, ref verbraucht);
-        if (verbraucht)
+        if (SpielHakenEingabe(e))
         {
             return;
         }
