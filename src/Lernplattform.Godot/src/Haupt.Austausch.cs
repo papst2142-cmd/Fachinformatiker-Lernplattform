@@ -51,6 +51,9 @@ public partial class Haupt
     private static string Treiber() => RenderingServer.GetCurrentRenderingDriverName() + " " + RenderingServer.GetVideoAdapterApiVersion()
         + " | " + RenderingServer.GetVideoAdapterName();
 
+    /// <summary>GP-50 Fund 2: System und Version (Android-Version bzw. Windows-Build); ein Update des Systems misst neu.</summary>
+    private static string SystemStand() => OS.GetName() + " " + OS.GetVersion();
+
     private static string Chip() => RenderingServer.GetVideoAdapterVendor() + " " + RenderingServer.GetVideoAdapterName();
 
     private static string Heute() => DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
@@ -64,8 +67,18 @@ public partial class Haupt
         {
             return false;
         }
+        StartAbschnitt("bereit");
+        if (!EinzigerStart(ordner))
+        {
+            // GP-50 Fund 2: laeuft schon ein Godot-Teil mit diesem Austausch (zweiter Druck, waehrend der erste noch startete),
+            // beendet sich dieser zweite sofort: nie zwei Messungen nebeneinander, nichts wird geschrieben
+            GD.Print("AUSTAUSCH zweiter_start beendet (es laeuft schon ein Godot-Teil)");
+            GetTree().Quit();
+            return true;
+        }
         _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
         GD.Print("AUSTAUSCH ordner=" + ordner + " uebergabe=" + (_uebergabe is null ? "fehlt oder ungueltig (Vorgaben)" : _uebergabe.ToString()));
+        FensterWieApp();
         // alte Ende-Marke einer frueheren Runde nie als Ende dieser Runde lesen (die App loescht sie auch vor dem Start)
         try
         {
@@ -82,11 +95,11 @@ public partial class Haupt
             return false;
         }
         var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)));
-        var marke = Austausch.Lesen(Path.Combine(ordner, Austausch.NeuMessenDatei));
         // GP-36 Punkt 4: hat der Waechter der App die offene Messung als Haenger beendet, steht sein Grund in waechter.txt
         var waechter = Austausch.Lesen(Path.Combine(ordner, Austausch.WaechterDatei));
-        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), marke, Heute(), waechter);
+        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), SystemStand(), Heute(), waechter);
         GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}");
+        _startPlan = $"Plan {plan.Tun} {plan.Weg} ({plan.Grund})";
         return PlanAusfuehren(ordner, plan);
     }
 
@@ -95,12 +108,18 @@ public partial class Haupt
     {
         Austausch.Schreiben(Path.Combine(ordner, Austausch.GrafikwegDatei), plan.Stand.Json());
         _grafikweg = plan.Stand;
+        AbschnittSetzen(ordner, plan);
         switch (plan.Tun)
         {
             case GrafikwegTun.Neustart:
                 WegFuerNaechstenStart(plan.Weg);
                 // Godot trennt Engine- und Benutzer-Argumente; beim Neustart beide weitergeben (sonst fehlt --austausch)
+                // GP-50 Fund 6: nach der Wahl des Siegers zeigt der naechste Start den Ladebalken ab 80 % weiter
+                AbschnittWeitergeben(ordner, plan);
                 OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
+                BerichtAbschluss("Neustart mit " + GrafikwegStand.Name(plan.Weg));
+                // Godot startet den neuen Prozess noch vor dem Ende dieses Prozesses: Sperre vorher freigeben
+                SperreFreigeben();
                 GetTree().Quit();
                 return true;
             case GrafikwegTun.Messen:
@@ -201,6 +220,78 @@ public partial class Haupt
         faden.Start();
     }
 
+    /// <summary>
+    /// GP-50 Fund 1 (Nico PC 09.12.2026: das Spiel kam im Fenster, die App blieb im Vollbild dahinter): wie die App. Mit
+    /// Vollbild: Vollbild auf dem Bildschirm der App (auch bei mehreren Bildschirmen); sonst Fenster an Stelle und Groesse des
+    /// App-Fensters. Die Startargumente (--position, --fullscreen) setzen es schon beim ersten Bild; hier wird nur berichtigt,
+    /// falls Godot einen anderen Bildschirm nahm. Android zeigt den Godot-Teil immer bildschirmfuellend (immersive).
+    /// </summary>
+    private void FensterWieApp()
+    {
+        if (_uebergabe?.Fenster is not { } f || OS.GetName() == "Android" || DisplayServer.GetName() == "headless")
+        {
+            return;
+        }
+        var schirme = Enumerable.Range(0, DisplayServer.GetScreenCount())
+            .Select(i => new FensterLage(DisplayServer.ScreenGetPosition(i).X, DisplayServer.ScreenGetPosition(i).Y,
+                DisplayServer.ScreenGetSize(i).X, DisplayServer.ScreenGetSize(i).Y))
+            .ToList();
+        var ziel = f.Bildschirm(schirme);
+        if (_uebergabe.Vollbild)
+        {
+            if (ziel >= 0 && DisplayServer.WindowGetCurrentScreen() != ziel)
+            {
+                DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+                DisplayServer.WindowSetCurrentScreen(ziel);
+            }
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        }
+        else
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            DisplayServer.WindowSetSize(new Vector2I(f.Breite, f.Hoehe));
+            DisplayServer.WindowSetPosition(new Vector2I(f.X, f.Y));
+        }
+        GD.Print($"FENSTER vollbild={_uebergabe.Vollbild} ziel={ziel} lage={f.Text()} jetzt={FensterText()}");
+    }
+
+    private static FileStream? _sperre;
+
+    /// <summary>
+    /// GP-50 Fund 2 (Nico 09.12.2026: zweimal gemessen): Sperrdatei <see cref="Austausch.SperreDatei"/> im Austausch-Ordner,
+    /// ohne Teilen geoeffnet, solange dieser Godot-Teil laeuft. Ein zweiter Start bekommt sie nicht. Der Neustart fuer die
+    /// Messung gibt sie vorher frei; der neue Prozess versucht es darum bis zu 5 s lang.
+    /// </summary>
+    private static bool EinzigerStart(string ordner)
+    {
+        var pfad = Path.Combine(ordner, Austausch.SperreDatei);
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                Directory.CreateDirectory(ordner);
+                _sperre = new FileStream(pfad, FileMode.OpenOrCreate, System.IO.FileAccess.ReadWrite, FileShare.None);
+                return true;
+            }
+            catch (IOException) when (uhr.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                System.Threading.Thread.Sleep(100);
+            }
+            catch (IOException e)
+            {
+                GD.Print("AUSTAUSCH sperre belegt: " + e.Message);
+                return false;
+            }
+        }
+    }
+
+    private static void SperreFreigeben()
+    {
+        _sperre?.Dispose();
+        _sperre = null;
+    }
+
     private static void WegFuerNaechstenStart(string weg)
     {
         var methode = weg == GrafikwegStand.OpenGl ? "gl_compatibility" : "mobile";
@@ -267,6 +358,7 @@ public partial class Haupt
                 return;
             }
             var e = _wegMessung.Fertig("Grafikweg " + AktuellerWeg());
+            StartAbschnitt("gemessen");
             GD.Print("GRAFIKWEG messung " + Messung.Zeile(e));
             _messPhase = -1;
             var plan = GrafikwegPlan.NachMessung(_grafikweg!, AktuellerWeg(), new WegWert(e.Mitte, e.P95, e.BilderJeS, Treiber()), Heute());
@@ -322,6 +414,7 @@ public partial class Haupt
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
             GD.Print("AUSTAUSCH ende grund=" + grund);
+            BerichtAbschluss(grund);
         }
         catch (Exception f) when (f is IOException or UnauthorizedAccessException)
         {

@@ -71,8 +71,6 @@ public sealed class GodotOptionenTests
         Assert.Equal(("Gewohnte Darstellung", "Das Spiel wie bisher."), (GodotOptionen.NameGewohnt, GodotOptionen.TextGewohnt));
         Assert.Equal(("Godot (Test)", "Die Stadt in der neuen Darstellung ansehen und herumlaufen. Noch ohne Läden, Aufgaben und Bus."), (GodotOptionen.NameGodot, GodotOptionen.TextGodot));
         Assert.Equal("Kommt für Linux und Mac mit einem späteren Update.", GodotOptionen.TextGodotSpaeter);
-        Assert.Equal("Grafikweg neu messen", GodotOptionen.Knopf);
-        Assert.Equal("Beim nächsten Start der neuen Darstellung werden OpenGL und Vulkan noch einmal gemessen (etwa eine halbe Minute), dann nimmt sie den schnelleren Weg.", GodotOptionen.KnopfHilfe);
         foreach (var z in new[] { GodotOptionen.Zeile((GrafikwegStand?)null), GodotOptionen.Zeile(Gemessen(null)) })
         {
             Assert.StartsWith("Neue Darstellung nutzt: ", z, StringComparison.Ordinal);
@@ -103,7 +101,9 @@ public sealed class GodotOptionenTests
         Assert.Contains("Ergebnis(Zustand.Aendere(werte => Spiel.Godot.GodotStart.Waehlen(werte, godot)));", quelle, StringComparison.Ordinal);
         Assert.Contains("IsEnabled = waehlbar,", quelle, StringComparison.Ordinal);
         Assert.Contains("w.Opacity = AusgegrautDeckkraft;", quelle, StringComparison.Ordinal);
-        Assert.Contains("if (!verfuegbar)\n        {\n            return;\n        }\n        var knopf = Schrift.Knopf(Spiel.Godot.GodotOptionen.Knopf);", quelle.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        Assert.Contains("Spiel.Godot.GodotStart.NeuMessen(Core.Daten.Ablage.Datenordner());", quelle, StringComparison.Ordinal);
+        // GP-50 Fund 2 (Nico 09.12.2026 05:42): kein Mess-Knopf und kein Hilfetext mehr, nur die Zeile
+        Assert.Contains("if (!verfuegbar)\n        {\n            return;\n        }\n", quelle.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Schrift.Knopf(", quelle[quelle.IndexOf("private void SpielwegAbschnitt", StringComparison.Ordinal)..quelle.IndexOf("internal const double AusgegrautDeckkraft", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.DoesNotContain("NeuMessen", quelle, StringComparison.Ordinal);
     }
 }

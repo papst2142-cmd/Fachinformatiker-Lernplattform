@@ -143,7 +143,7 @@ public partial class Haupt
         var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
         if (!fotoStartbild && (_d is not null || Arg("--foto")))
         {
-            if (_startbild is not null)
+            if (_startbild is not null && (Arg("--foto") || StartbildAuslauf()))
             {
                 _startbild.QueueFree();
                 _startbild = null;
@@ -197,13 +197,129 @@ public partial class Haupt
         // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
         // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
         var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        var prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
+        var prozent = (int)Math.Floor(fest ?? Gesamt(_grafikweg is { MessBeginn: true }
             ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
             : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+        StartbildProzent(prozent);
+    }
+
+    private void StartbildProzent(int prozent)
+    {
         if (prozent != _startbildRing!.Prozent)
         {
             _startbildRing.Prozent = prozent;
             _startbildZahl!.Text = prozent + " %";
+        }
+    }
+
+    /// <summary>GP-50 Fund 6: so lange fuellt der Ring des Startbilds nach dem Laden bis 100 %, dann blendet es aus.</summary>
+    public const double StartbildAuslaufMs = 400, StartbildBlendeMs = 300, TafelAuslaufMs = 500;
+    private double _startbildEndeAb = -1, _startbildVon;
+
+    /// <summary>
+    /// GP-50 Fund 6 (Nico: "der Balken laeuft sichtbar bis 100 %, bevor das naechste Bild erscheint"): ist die Stadt da, fuellt
+    /// sich der Ring des Startbilds ruhig bis zum Ende seines Abschnitts (100 %) und das Startbild blendet aus, statt bei
+    /// etwa 90 % zu verschwinden. Laeuft eine Messung, fuellt er sich bis zu der Zahl, mit der die Tafel weiterzaehlt.
+    /// true = fertig, Startbild entfernen.
+    /// </summary>
+    private bool StartbildAuslauf()
+    {
+        var t = _tafelUhr.Elapsed.TotalMilliseconds;
+        var messung = _grafikweg is { MessBeginn: true };
+        if (_startbildEndeAb < 0)
+        {
+            _startbildEndeAb = t;
+            _startbildVon = _startbildRing?.Prozent ?? 0;
+        }
+        var dt = t - _startbildEndeAb;
+        // Ziel: ohne Messung 100 %, waehrend einer Messung die Zahl, mit der die Tafel weiterzaehlt (nie ein Sprung)
+        var ziel = messung ? Math.Max(_startbildVon, Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds))) : 100;
+        if (_startbildRing is not null && dt <= StartbildAuslaufMs)
+        {
+            StartbildProzent((int)Math.Floor(_startbildVon + ((ziel - _startbildVon) * Math.Clamp(dt / StartbildAuslaufMs, 0, 1))));
+        }
+        if (messung && dt > StartbildAuslaufMs && _startbildRing is { Visible: true })
+        {
+            _startbildRing.Visible = false;   // nie zwei Ringe: ab dem Ausblenden zeigt die Tafel die Zahl
+            _startbildZahl!.Visible = false;
+        }
+        var alpha = (float)(1 - Math.Clamp((dt - StartbildAuslaufMs) / StartbildBlendeMs, 0, 1));
+        foreach (var kind in _startbild!.GetChildren())
+        {
+            if (kind is CanvasItem c)
+            {
+                c.Modulate = new Color(1, 1, 1, alpha);
+            }
+        }
+        return alpha <= 0;
+    }
+
+    /// <summary>true, solange das Startbild noch voll steht (die Tafel bleibt so lange verdeckt).</summary>
+    private bool StartbildVorn => _startbild is not null && (_startbildEndeAb < 0 || _tafelUhr.Elapsed.TotalMilliseconds - _startbildEndeAb <= StartbildAuslaufMs);
+
+    /// <summary>
+    /// GP-50 Fund 6: eine Prozentzahl ueber alle Starts der ersten Einrichtung, sie springt nie zurueck. Abschnitte:
+    /// OpenGL messen 0-40, Vulkan messen 40-80, danach das Spiel laden 80-100; ohne Messung 0-100.
+    /// </summary>
+    private (double Basis, double Breite) _balken = (0, 100);
+
+    public const double AbschnittOpenGl = 0, AbschnittVulkan = 40, AbschnittLaden = 80, AbschnittBreiteMessung = 40;
+    /// <summary>Datei im Austausch-Ordner: der naechste Start zeigt den Ladebalken ab dieser Zahl (gilt 2 Minuten).</summary>
+    public const string LadebalkenDatei = "ladebalken.txt";
+
+    private double Gesamt(double lokal) => _balken.Basis + (_balken.Breite * Math.Clamp(lokal, 0, 100) / 100.0);
+
+    /// <summary>
+    /// Abschnitt nach dem Plan dieses Starts (siehe <see cref="_balken"/>). Eine Datei statt eines Startarguments, weil
+    /// Android beim Neustart (ProcessPhoenix) keine eigenen Argumente weitergibt; sie gilt nur einmal und nur 2 Minuten.
+    /// </summary>
+    private void AbschnittSetzen(string ordner, GrafikwegPlan plan)
+    {
+        double? ab = null;
+        var datei = Path.Combine(ordner, LadebalkenDatei);
+        try
+        {
+            if (File.Exists(datei))
+            {
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(datei) < TimeSpan.FromMinutes(2)
+                    && double.TryParse(File.ReadAllText(datei).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+                {
+                    ab = v;
+                    _balkenAusDatei = v;
+                }
+                File.Delete(datei);
+            }
+        }
+        catch (IOException)
+        {
+            // ohne Datei zaehlt der Balken dieses Starts von 0
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        _balken = plan.Tun switch
+        {
+            GrafikwegTun.Messen => (plan.Weg == GrafikwegStand.Vulkan ? AbschnittVulkan : AbschnittOpenGl, AbschnittBreiteMessung),
+            GrafikwegTun.Spielen when ab is > 0 and < 100 => (ab.Value, 100 - ab.Value),
+            _ => (0, 100),
+        };
+    }
+
+    private double? _balkenAusDatei;
+
+    /// <summary>
+    /// Vor jedem Neustart der Einrichtung: ab welcher Zahl der naechste Start weiterzaehlt. Nach OpenGL 40 (Vulkan wird
+    /// gemessen), nach der Wahl des Siegers 80 (Spiel laden); ein Neustart dazwischen (z. B. Vulkan fehlt und Godot faellt auf
+    /// OpenGL zurueck) gibt die Zahl dieses Starts weiter.
+    /// </summary>
+    private void AbschnittWeitergeben(string ordner, GrafikwegPlan plan)
+    {
+        double? ab = plan.Grund.StartsWith("Sieger", StringComparison.Ordinal) ? AbschnittLaden
+            : plan.Grund == "naechster Weg" ? AbschnittVulkan
+            : _balkenAusDatei;
+        if (ab is { } wert)
+        {
+            Austausch.Schreiben(Path.Combine(ordner, LadebalkenDatei), wert.ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -228,6 +344,7 @@ public partial class Haupt
     private float _startbildHoehe = -1;
 
     private int _tafelZuletzt = -1;
+    private double _tafelAuslaufAb = -1, _tafelAuslaufVon;
     private string _tafelWeg = "";
 
     /// <summary>Je Bild: Tafel zeigen, solange eine Messung laeuft (auch waehrend die Stadt gerechnet wird).</summary>
@@ -244,18 +361,36 @@ public partial class Haupt
             TafelBauen();
         }
         // GP-42/46: solange das Startbild steht (Stadt wird gerechnet), zeigt sein Ring den Fortschritt; nie zwei Ringe
-        _tafelEbene!.Visible = weg is not null && _startbild is null;
+        // (GP-50 Fund 6: blendet das Startbild aus, steht die Tafel schon darueber und sein Ring ist weg)
         if (weg is null)
         {
+            // GP-50 Fund 6: Messung fertig und der Sieger laeuft schon (kein Neustart): Ring ruhig bis 100 %, dann weg
+            if (_tafelEbene!.Visible && _tafelZuletzt >= 0 && _tafelZuletzt < 100)
+            {
+                var t = _tafelUhr.Elapsed.TotalMilliseconds;
+                if (_tafelAuslaufAb < 0)
+                {
+                    _tafelAuslaufAb = t;
+                    _tafelAuslaufVon = _tafelZuletzt;
+                }
+                var k = Math.Clamp((t - _tafelAuslaufAb) / TafelAuslaufMs, 0, 1);
+                _tafelRing.Prozent = (int)Math.Floor(_tafelAuslaufVon + ((100 - _tafelAuslaufVon) * k));
+                if (k < 1)
+                {
+                    return;
+                }
+            }
+            _tafelEbene!.Visible = false;
             return;
         }
+        _tafelEbene!.Visible = !StartbildVorn;
         TafelMasse();
         if (!ReferenceEquals(weg, _tafelWeg) && weg != _tafelWeg)
         {
             _tafelWeg = weg;
             _tafelSchritt.Text = TafelSchrittText(weg);
         }
-        var prozent = (int)Math.Floor(_fotoTafelProzent ?? TafelProzent(_uhr.Elapsed.TotalMilliseconds));
+        var prozent = (int)Math.Floor(_fotoTafelProzent ?? Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds)));
         if (prozent != _tafelZuletzt)
         {
             _tafelZuletzt = prozent;

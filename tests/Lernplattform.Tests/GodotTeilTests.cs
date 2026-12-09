@@ -5,11 +5,11 @@ namespace Lernplattform.Tests;
 /// <summary>
 /// Phase 1 (Weisungen GP-31 B, GP-32 Nico 3b): Austausch-Dateien zwischen App und Godot-Teil und der Plan der
 /// Grafikweg-Messung beim ersten Start (beide Wege messen, schnelleren nehmen, absturzfest, neu messen nach Update,
-/// Treiberwechsel und Knopf). Prueft Nicos Ziel: Lenovo (OpenGL schneller) waehlt OpenGL, S24 (Vulkan schneller) Vulkan.
+/// Treiberwechsel und Systemupdate, sonst nie; GP-50 Fund 2). Prueft Nicos Ziel: Lenovo (OpenGL schneller) waehlt OpenGL, S24 (Vulkan schneller) Vulkan.
 /// </summary>
 public sealed class GodotTeilTests
 {
-    private const string App = "1.55.0", Heute = "08.12.2026", TreiberG = "opengl3 ES 3.2 | Mali-G57", TreiberV = "vulkan 1.3 | Mali-G57";
+    private const string App = "1.55.0", Sys = "Android 16", Heute = "08.12.2026", TreiberG = "opengl3 ES 3.2 | Mali-G57", TreiberV = "vulkan 1.3 | Mali-G57";
     private const string G = GrafikwegStand.OpenGl, V = GrafikwegStand.Vulkan;
 
     private static string T(string weg) => weg == G ? TreiberG : TreiberV;
@@ -17,7 +17,7 @@ public sealed class GodotTeilTests
     /// <summary>Spielt Starts durch wie Godot: Plan schreiben, bei Neustart mit dem verlangten Weg weiter, bei Messen den Wert
     /// des Geraets eintragen. <paramref name="kann"/> = Wege, mit denen das Geraet wirklich startet (sonst faellt es auf OpenGL).</summary>
     private static (GrafikwegStand Stand, int Starts, List<string> Ablauf) Durchspielen(Func<string, double> mitte, string start = V,
-        GrafikwegStand? stand = null, string? marke = null, string[]? kann = null, string? absturzBei = null)
+        GrafikwegStand? stand = null, string system = Sys, string[]? kann = null, string? absturzBei = null)
     {
         kann ??= [G, V];
         var weg = start;
@@ -25,7 +25,7 @@ public sealed class GodotTeilTests
         for (var starts = 1; starts <= 12; starts++)
         {
             var aktuell = kann.Contains(weg) ? weg : G;
-            var plan = GrafikwegPlan.Planen(stand, aktuell, App, T(aktuell), marke, Heute);
+            var plan = GrafikwegPlan.Planen(stand, aktuell, App, T(aktuell), system, Heute);
             stand = GrafikwegStand.Lesen(plan.Stand.Json());
             Assert.NotNull(stand);
             ablauf.Add($"{plan.Tun} {plan.Weg}");
@@ -83,31 +83,47 @@ public sealed class GodotTeilTests
     public void Gemessen_StartetDirektOhneNeueMessung()
     {
         var (stand, _, _) = Durchspielen(w => w == G ? 18.0 : 32.0);
-        var plan = GrafikwegPlan.Planen(stand, G, App, TreiberG, null, Heute);
+        var plan = GrafikwegPlan.Planen(stand, G, App, TreiberG, Sys, Heute);
         Assert.Equal(GrafikwegTun.Spielen, plan.Tun);
         // startet Godot ohne Einstellung mit Vulkan, geht es ohne Messung auf den gewaehlten Weg
-        var falsch = GrafikwegPlan.Planen(stand, V, App, TreiberV, null, Heute);
+        var falsch = GrafikwegPlan.Planen(stand, V, App, TreiberV, Sys, Heute);
         Assert.Equal((GrafikwegTun.Neustart, G), (falsch.Tun, falsch.Weg));
     }
 
+    /// <summary>GP-50 Fund 2 (Nico 09.12.2026 05:42/05:43): gemessen wird beim ersten Start, nach jedem App-Update, nach einem
+    /// neuen Treiber oder Grafikchip und nach einem Update des Systems; sonst nie (gleicher Stand: viele Starts, keine Messung).</summary>
     [Theory]
-    [InlineData("1.56.0", TreiberG, null, "neue App-Version")]
-    [InlineData(App, "opengl3 ES 3.2 V2 | Mali-G57", null, "neuer Treiber oder anderer Grafikchip")]
-    [InlineData(App, TreiberG, "2026-12-09 10:00", "Knopf \"Grafikweg neu messen\"")]
-    public void NeuMessen_NachUpdateTreiberOderKnopf(string app, string treiber, string? marke, string grund)
+    [InlineData("1.56.0", TreiberG, Sys, "neue App-Version")]
+    [InlineData(App, "opengl3 ES 3.2 V2 | Mali-G57", Sys, "neuer Treiber oder anderer Grafikchip")]
+    [InlineData(App, TreiberG, "Android 17", "neue Systemversion")]
+    [InlineData(App, TreiberG, "Windows 10.0.26301", "neue Systemversion")]
+    public void NeuMessen_NachUpdateTreiberOderSystem(string app, string treiber, string system, string grund)
     {
         var (stand, _, _) = Durchspielen(w => w == G ? 18.0 : 32.0);
-        var plan = GrafikwegPlan.Planen(stand, G, app, treiber, marke, Heute);
+        Assert.Equal(Sys, stand.System);
+        var plan = GrafikwegPlan.Planen(stand, G, app, treiber, system, Heute);
         Assert.Equal(grund, plan.Grund);
         Assert.Equal((GrafikwegTun.Messen, G), (plan.Tun, plan.Weg));
         Assert.True(plan.Stand.MessBeginn);
-        // dieselbe Marke ein zweites Mal loest keine Messung mehr aus (die App schreibt nur die Marke, Godot nur das Ergebnis)
-        if (marke is not null)
+        // nach der neuen Messung hoechstens einmal je Anlass: derselbe Stand misst nie ein zweites Mal
+        var fertig = Durchspielen(w => w == G ? 18.0 : 32.0, G, stand, system).Stand;
+        Assert.Equal(system, fertig.System);
+        Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(fertig with { AppVersion = app }, G, app, TreiberG, system, Heute).Tun);
+    }
+
+    [Fact]
+    public void Gemessen_OhneAnlass_NieNeuMessen()
+    {
+        var (stand, _, _) = Durchspielen(w => w == G ? 18.0 : 32.0);
+        for (var i = 0; i < 50; i++)
         {
-            var fertig = Durchspielen(w => w == G ? 18.0 : 32.0, G, stand, marke).Stand;
-            Assert.Equal(marke, fertig.NeuMessenGesehen);
-            Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(fertig, G, App, TreiberG, marke, Heute).Tun);
+            stand = GrafikwegStand.Lesen(GrafikwegPlan.Planen(stand, G, App, TreiberG, Sys, Heute).Stand.Json())!;
+            Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(stand, G, App, TreiberG, Sys, Heute).Tun);
         }
+        // Stand von A 1.55.0 ohne Systemangabe: das System allein loest keine Messung aus (die neue App-Version schon)
+        var alt = stand with { System = "" };
+        Assert.Equal(GrafikwegTun.Spielen, GrafikwegPlan.Planen(alt, G, App, TreiberG, Sys, Heute).Tun);
+        Assert.Equal("neue App-Version", GrafikwegPlan.Planen(alt with { AppVersion = "1.55.0-alt" }, G, App, TreiberG, Sys, Heute).Grund);
     }
 
     [Fact]
@@ -135,7 +151,7 @@ public sealed class GodotTeilTests
     {
         Assert.Null(GrafikwegStand.Lesen("{kaputt"));
         Assert.Null(GrafikwegStand.Lesen("{\"format\":99}"));
-        Assert.Equal(GrafikwegTun.Neustart, GrafikwegPlan.Planen(GrafikwegStand.Lesen(null), V, App, TreiberV, null, Heute).Tun);
+        Assert.Equal(GrafikwegTun.Neustart, GrafikwegPlan.Planen(GrafikwegStand.Lesen(null), V, App, TreiberV, Sys, Heute).Tun);
         Assert.Null(Uebergabe.Lesen("{\"format\":1,\"stufe\":\"ultra\"}"));
     }
 

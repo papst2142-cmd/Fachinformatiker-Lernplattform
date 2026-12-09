@@ -29,6 +29,12 @@ public sealed class DiagnoseTeil
     {
         Problembericht.TonZeile = Spiel.TonDienst.BerichtZeile;
         Problembericht.HardwareZeilen = HardwareDienst.Zeilen;
+        // GP-50 Fund 4: Abschnitt "Godot-Teil" nur, wo der Godot-Teil vorhanden ist (Windows, Android)
+        if (Spiel.Godot.GodotStart.Verfuegbar)
+        {
+            Problembericht.GodotZeilen = () => Spiel.Godot.GodotStart.BerichtZeilen(Core.Daten.Ablage.Datenordner(),
+                Spiel.Godot.GodotStart.Gewaehlt(Programm.Zustand.Werte));
+        }
     }
 
     private readonly Func<bool, bool> _ergebnis;

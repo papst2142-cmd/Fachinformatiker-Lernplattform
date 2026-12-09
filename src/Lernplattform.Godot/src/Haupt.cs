@@ -157,6 +157,7 @@ public partial class Haupt : Node3D
             return true;
         }
         _rechnen = null;
+        StartAbschnitt("Stadt gerechnet");
         // Beleg "bytegleich" (Tests/CI): Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers der Probe
         var pi = Array.IndexOf(AlleArgs(), "--pruefsummen");
         if (pi >= 0 && pi + 1 < AlleArgs().Length)
@@ -165,6 +166,7 @@ public partial class Haupt : Node3D
             GD.Print("PRUEFSUMMEN geschrieben " + AlleArgs()[pi + 1]);
         }
         Aufbauen(r.Result);
+        StartAbschnitt("aufgebaut");
         _status.Text = "";
         NachDemAufbau();
         return _d is null;
@@ -360,6 +362,7 @@ public partial class Haupt : Node3D
         if (_ersteBildMs < 0 && _d is not null)
         {
             _ersteBildMs = Time.GetTicksMsec();
+            StartAbschnitt("erstes Stadtbild");
         }
         _zeit += delta;
         Bewegen((float)delta);
@@ -421,6 +424,7 @@ public partial class Haupt : Node3D
         {
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
+        BildLogSchritt(jetzt, abstand, cpu, gpu);
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand);
         if (_messlauf)
