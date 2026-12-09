@@ -13,9 +13,9 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
-    private FontFile? _schriftNormal;
-    private FontFile? _schriftFett;
-    private FontFile? _schriftFest;
+    private Font? _schriftNormal;
+    private Font? _schriftFett;
+    private Font? _schriftFest;
 
     private Font SchriftArt(bool fett, bool fest = false)
     {
@@ -31,7 +31,7 @@ public partial class Haupt
     /// Zeichen auf Viertel-Bildpunkte gesetzt wie Skia in der App (sonst rundet Godot ab Groesse 20 jeden Vorschub auf ganze
     /// Bildpunkte, und am Handy bricht eine Zeile ein Wort frueher um als in der App).
     /// </summary>
-    private static FontFile SchriftLaden(string name)
+    private static Font SchriftLaden(string name)
     {
         var f = GD.Load<FontFile>("res://schrift/" + name + ".ttf");
         f.SubpixelPositioning = TextServer.SubpixelPositioning.OneQuarter;
@@ -52,6 +52,12 @@ public partial class Haupt
         // Zeilenabstand wie die App (Avalonia: Zeilenhoehe der Schrift); Godot gibt Labels sonst 3 Bildpunkte je Zeile dazu
         l.AddThemeConstantOverride("line_spacing", 0);
         l.AddThemeColorOverride("font_color", TafelFarbe(farbe));
+        // GP-61 Fund C5: die App (Skia) zeichnet Text kraeftiger als Godot; ein Umriss von 1 Bildpunkt in der Textfarbe mit
+        // Deckkraft 0,7 gleicht die Strichstaerke an (gemessen: Anteil heller Bildpunkte wie die App), ohne Breite und Umbruch
+        // zu aendern (ein fetterer Schriftschnitt wuerde die Zeilen verlaengern)
+        var tc = TafelFarbe(farbe);
+        l.AddThemeColorOverride("font_outline_color", new Color(tc.R, tc.G, tc.B, tc.A * 0.7f));
+        l.AddThemeConstantOverride("outline_size", 1);
     }
 
     /// <summary>Ein Baustein der Tafel als Godot-Control (null = unsichtbar).</summary>
