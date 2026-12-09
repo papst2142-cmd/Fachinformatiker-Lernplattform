@@ -38,12 +38,13 @@ print("Schere: " + (ab[-1] if ab else "keine Zeile"))
 tw = re.findall(r"Tuerwege: Tueren (\d+), mit Fehler (\d+), Pflasterstuecke am Boden (\d+)", r2)
 tuerwege_ok = bool(tw) and int(tw[-1][0]) > 0 and tw[-1][1] == "0" and tw[-1][2] == "0"
 print("Tuerwege: " + ("Tueren %s, mit Fehler %s, Pflasterstuecke am Boden %s" % tw[-1] if tw else "keine Zeile"))
-# GP-72: an keinem Stoss zweier Wege (Weg, Gehweg, Strasse, Steg) ein Strich, Spalt oder eine Stufe; Gegenproben
-# Schere.StossAltFuerProbe (Striche) und Fusswege.AnGehwegAltFuerTests (Spalt am Weg vom Steg)
-ws = re.findall(r"Wege-Stoss: Stossstellen (\d+) \(.*?\), mit Strich (\d+), Spalt (\d+), Stufe (\d+), Luecke (\d+)", r2)
-wegestoss_ok = bool(ws) and int(ws[-1][0]) > 0 and ws[-1][1:4] == ("0", "0", "0")
-# Luecke (fehlende Bordsteinkante) ist noch Hinweis: 11 Stellen gab es schon bis A 1.55.4 (Meldung GP-64W)
-print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Luecke %s (Hinweis)" % ws[-1] if ws else "keine Zeile"))
+# GP-72/GP-76: an keinem Stoss zweier Wege (Weg, Gehweg, Strasse, Steg) ein Strich, Spalt, eine Stufe (auch kein Laternenfuss
+# tiefer als der Gehweg), keine Luecke in der Bordsteinkante und kein Loch in der Kante; Gegenproben
+# Schere.StossAltFuerProbe (Striche), Fusswege.AnGehwegAltFuerTests (Spalt am Weg vom Steg), Schere.FugeAltFuerProbe (Loch),
+# Schere.SockelAltFuerProbe (Laternenfuss Stufe 12 cm), Schere.EckeAltFuerProbe (Luecke)
+ws = re.findall(r"Wege-Stoss: Stossstellen (\d+) \(.*?\), mit Strich (\d+), Spalt (\d+), Stufe (\d+), Luecke (\d+), Loch (\d+)", r2)
+wegestoss_ok = bool(ws) and int(ws[-1][0]) > 0 and ws[-1][1:] == ("0", "0", "0", "0", "0")
+print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Luecke %s, Loch %s" % ws[-1] if ws else "keine Zeile"))
 ok = schere_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))

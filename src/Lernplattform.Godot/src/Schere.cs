@@ -11,6 +11,8 @@
 // 5. Neu gegenueber dem Entwurf (GP-15 F3): was auf einer abgesenkten Schicht steht (Laternen, Haltestelle, Ampeln, Baenke,
 //    alle anderen Dinge), kommt mit herunter: Stellhoehe aus der Schicht unter dem Fuss (Stellen, Schichten.Versatz). Die Figur
 //    nimmt ihre Hoehe aus den neuen Schichten (Schichten.Oben).
+// 6. GP-72/GP-76: Stuecke auf Gehweghoehe je Kachel vereint, Bordsteinkante nur am echten Rand, Fuge unter Naehten; kleine
+//    Sockel ohne Pflaster ganz auf dem Gehweg (Laternenfuss) auf Gehweghoehe statt auf den Boden.
 // Netze der Engine bleiben unveraendert (das Spiel der App zeichnet weiter wie heute); StadtRechnen ersetzt im Godot-Teil Boden
 // und Stadtteile durch die Ergebnisse.
 using System.Numerics;
@@ -98,6 +100,7 @@ public static class Schere
         // ohne Kleingruen der Boden unter den Kleingruen-Flaechen (Fund 08.12., 18 Loecher)
         var decken = new Dictionary<int, List<Dreieck>> { [12] = [], [13] = [] };
         var schichten = new Dictionary<int, List<(Dreieck D, float NeuY)>> { [12] = [], [13] = [] };
+        var sockelAnwaerter = new Dictionary<int, List<(Dreieck D, Vector3 Farbe)>> { [12] = [], [13] = [] };
         var gleisbett = new List<(Vector2, Vector2, Vector2)>();
         var indizes = new uint[netze.Count][];
         for (var n = 0; n < netze.Count; n++)
@@ -113,6 +116,10 @@ public static class Schere
                 foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
                 {
                     decken[art].Add(d);
+                    if (!Pflaster(Farbe(e, d.A)) && d.Y > GehwegY + 0.0005f && !Bleibt(d.Y) && !Schraeg(e, d.A, d.B, d.C))
+                    {
+                        sockelAnwaerter[art].Add((d, Farbe(e, d.A)));
+                    }
                     schichten[art].Add((d, NeuY(d.Y, Farbe(e, d.A), Schraeg(e, d.A, d.B, d.C))));
                     // Gleisbereich G = Gleisbett und Belag der Bahnuebergaenge (Hoehe.Uebergang gibt es nur dort, StadtSzene.Uebergang;
                     // der Belag ragt 0,12 ueber das Gleisbett hinaus und bleibt so ganz wie heute)
@@ -125,9 +132,50 @@ public static class Schere
             }
         }
         var gitter = new Dictionary<int, Gitter> { [12] = new Gitter(decken[12]), [13] = new Gitter(decken[13]) };
+        // GP-76: Sockel (flache Teile ohne Pflaster, die ganz auf dem Gehweg liegen, z. B. der Fuss jeder Laterne) kommen auf
+        // Gehweghoehe statt auf den Boden; vorher lag jeder Laternenfuss 12 cm tief in einem Loch im Gehweg
+        var sockel = new Dictionary<int, HashSet<Dreieck>> { [12] = [], [13] = [] };
+        if (!SockelAltFuerProbe)
+        {
+            foreach (var art in (int[])[12, 13])
+            {
+                foreach (var insel in Inseln(sockelAnwaerter[art]))
+                {
+                    // nur kleine Inseln (ein Fuss, keine Strasse), die ganz auf dem Gehweg liegen
+                    if (insel.Sum(d => MathF.Abs(Flaeche(d.P0, d.P1, d.P2)) / 2f) > SockelBis)
+                    {
+                        continue;
+                    }
+                    // direkt darunter (hoechste Schicht unter dem Sockel) an jeder Ecke und in der Mitte der Gehweg, keine Strasse
+                    // (Markierungen liegen auch ueber Gehweg-Decken, aber auf der Strasse)
+                    var ganz = insel.All(d =>
+                    {
+                        var unter = gitter[art].Ueber(d, g => g.Y < d.Y - 0.0005f && g.Y > StadtSzene.Hoehe.Boden + 0.0005f);
+                        var mitte = (d.P0 + d.P1 + d.P2) / 3f;
+                        return ((Vector2[])[d.P0, d.P1, d.P2, mitte]).All(q =>
+                        {
+                            var p = Vector2.Lerp(q, mitte, 0.02f);
+                            var oben = unter.Where(g => ImDreieck(g, p)).Select(g => g.Y).DefaultIfEmpty(float.NaN).Max();
+                            return Math.Abs(oben - GehwegY) < 0.0005f;
+                        });
+                    });
+                    if (ganz)
+                    {
+                        sockel[art].UnionWith(insel);
+                    }
+                }
+                for (var i = 0; i < schichten[art].Count; i++)
+                {
+                    if (sockel[art].Contains(schichten[art][i].D))
+                    {
+                        schichten[art][i] = (schichten[art][i].D, BodenY + Bordstein);
+                    }
+                }
+            }
+        }
         // GP-34 Frage 1a: Gleisbereich (Gleisbett) bleibt wie heute, Strasse und Gehweg steigen davor mit einer Rampe an
         var rampe = new Rampe([.. gleisbett.Distinct()]);
-        var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12], rampe), [13] = new Schichten(schichten[13], rampe) };
+        var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12], rampe, sockel[12]), [13] = new Schichten(schichten[13], rampe, sockel[13]) };
         // je Netz unabhaengig (Decken und Schichten nur gelesen, jede Tesselierung mit eigenem Speicher): parallel
         var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13).ToArray();
         var ergebnisse = new Ergebnis[arbeit.Length];
@@ -196,6 +244,50 @@ public static class Schere
 
     private static Vector2 Mitte(float[] e, int a, int b, int c) =>
         new((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
+
+    private static bool ImDreieck(Dreieck g, Vector2 p)
+    {
+        float d1 = Flaeche(g.P0, g.P1, p), d2 = Flaeche(g.P1, g.P2, p), d3 = Flaeche(g.P2, g.P0, p);
+        return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
+    }
+
+    /// <summary>GP-76: groesste Flaeche einer Sockel-Insel (Laternenfuss rund 0,02; eine Strasse ist viel groesser).</summary>
+    private const float SockelBis = 0.05f;
+
+    /// <summary>GP-76: Anwaerter gleicher Hoehe und Farbe, die Ecken teilen, als Inseln.</summary>
+    private static List<List<Dreieck>> Inseln(List<(Dreieck D, Vector3 Farbe)> alle)
+    {
+        var eltern = Enumerable.Range(0, alle.Count).ToArray();
+        int Wurzel(int i)
+        {
+            while (eltern[i] != i)
+            {
+                i = eltern[i] = eltern[eltern[i]];
+            }
+            return i;
+        }
+        var ecke = new Dictionary<(long, long, int, Vector3), int>();
+        for (var i = 0; i < alle.Count; i++)
+        {
+            var (d, f) = alle[i];
+            foreach (var p in (Vector2[])[d.P0, d.P1, d.P2])
+            {
+                var k = ((long)MathF.Round(p.X * 10000f), (long)MathF.Round(p.Y * 10000f), (int)MathF.Round(d.Y * 10000f), f);
+                if (ecke.TryGetValue(k, out var j))
+                {
+                    eltern[Wurzel(i)] = Wurzel(j);
+                }
+                else
+                {
+                    ecke[k] = i;
+                }
+            }
+        }
+        return [.. Enumerable.Range(0, alle.Count).GroupBy(Wurzel).Select(g => g.Select(i => alle[i].D).ToList())];
+    }
+
+    /// <summary>Gegenprobe GP-76: Sockel wie bis A 1.55.4 auf den Boden (Laternenfuss im Loch).</summary>
+    public static bool SockelAltFuerProbe;
 
     private static Vector3 Farbe(float[] e, int i) => new(e[(i * Z) + 6], e[(i * Z) + 7], e[(i * Z) + 8]);
 
@@ -347,7 +439,7 @@ public static class Schere
                     continue;
                 }
                 o.Alt = RampenAlt(d, ymax);
-                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg ? BodenY + Bordstein : Ziel(ymax));
+                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg || stellen?.Sockel(d) == true ? BodenY + Bordstein : Ziel(ymax));
                 if (istGehweg)
                 {
                     gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
@@ -409,16 +501,27 @@ public static class Schere
                     continue;
                 }
             }
-            var ueber = new HashSet<Dreieck>();
-            foreach (var d in liste)
+            // GP-76: Sockel einer Gruppe kommen auf Gehweghoehe, der Rest wie bisher
+            var teile = !istGehweg && stellen is not null && liste.Any(stellen.Sockel)
+                ? [([.. liste.Where(stellen.Sockel)], BodenY + Bordstein), ([.. liste.Where(d => !stellen.Sockel(d))], ziel)]
+                : new List<(List<Dreieck> Liste, float Ziel)> { (liste, ziel) };
+            foreach (var (teil, teilZiel) in teile)
             {
-                ueber.UnionWith(decken.Ueber(d, h => h.Y > y + 0.0005f));
-            }
-            o.Alt = RampenAlt(liste[0], y);
-            var stuecke = o.MinusGruppe(liste, [.. ueber], ziel, farbe);
-            if (istGehweg)
-            {
-                gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, farbe)));
+                if (teil.Count == 0)
+                {
+                    continue;
+                }
+                var ueber = new HashSet<Dreieck>();
+                foreach (var d in teil)
+                {
+                    ueber.UnionWith(decken.Ueber(d, h => h.Y > y + 0.0005f));
+                }
+                o.Alt = RampenAlt(teil[0], y);
+                var stuecke = o.MinusGruppe(teil, [.. ueber], teilZiel, farbe);
+                if (istGehweg)
+                {
+                    gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, farbe)));
+                }
             }
         }
         if (vereint is { Count: > 0 })
@@ -650,12 +753,13 @@ public static class Schere
         /// <summary>GP-72: Decken, die nach der Schere auf Gehweghoehe liegen (Gehweg, Pflaster-Wege).</summary>
         private readonly HashSet<Dreieck> _gehweghoehe = [];
 
-        internal Schichten(List<(Dreieck D, float NeuY)> alle, Rampe rampe)
+        internal Schichten(List<(Dreieck D, float NeuY)> alle, Rampe rampe, HashSet<Dreieck>? sockel = null)
         {
             Rampe = rampe;
+            _sockel = sockel ?? [];
             foreach (var s in alle)
             {
-                if (Math.Abs(s.NeuY - (BodenY + Bordstein)) < 0.0005f)
+                if (Math.Abs(s.NeuY - (BodenY + Bordstein)) < 0.0005f && !_sockel.Contains(s.D))
                 {
                     _gehweghoehe.Add(s.D);
                 }
@@ -674,6 +778,11 @@ public static class Schere
         }
 
         private static int Zahl(float v) => (int)MathF.Floor(v / Zelle);
+
+        private readonly HashSet<Dreieck> _sockel;
+
+        /// <summary>GP-76: ist diese Decke ein Sockel auf dem Gehweg (kommt auf Gehweghoehe, wird aus dem Gehweg ausgeschnitten)?</summary>
+        internal bool Sockel(Dreieck d) => _sockel.Contains(d);
 
         /// <summary>GP-72: liegt diese Decke nach der Schere auf Gehweghoehe?</summary>
         internal bool AufGehweghoehe(Dreieck d) => _gehweghoehe.Contains(d);
@@ -780,7 +889,7 @@ public static class Schere
                         var qb = pa + (richtung * (s / (float)zahl));
                         if (laufStoss)
                         {
-                            Fuge(o, qa, qb, n, oben - StadtSzene.Hoehe.Schicht, farbe, oberseite);
+                            Fuge(o, qa, qb, n, oben - StadtSzene.Hoehe.Schicht, farbe, oberseite, schichten, oben);
                         }
                         else
                         {
@@ -809,7 +918,7 @@ public static class Schere
     /// liegt gleich neben der Kante noch die gleich hohe Schicht.</summary>
     private static bool StossAussen(Schichten schichten, List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)> gehweg, Vector2 m, Vector2 n, float oben) =>
         Stoss(schichten, m, n, oben)
-        && (schichten.Oben(m + (n * EckBlick), ohneRampe: true) is { } s && Math.Abs(s.Neu - oben) < 0.0005f
+        && (EckeAltFuerProbe || schichten.Oben(m + (n * EckBlick), ohneRampe: true) is { } s && Math.Abs(s.Neu - oben) < 0.0005f
             || (!InFlaeche(gehweg, m + (n * KantenBlick)) && !InFlaeche(gehweg, m + (n * KantenBlick * 2f))))
         && GleichMitRampe(schichten, m, n);
 
@@ -825,6 +934,9 @@ public static class Schere
             && ((schichten.Oben(m + (n * KantenBlick)) is { } a && Math.Abs(a.Neu - innen.Neu) < 0.0005f)
                 || (schichten.Oben(m + (n * KantenBlick * 2f)) is { } b && Math.Abs(b.Neu - innen.Neu) < 0.0005f));
     }
+
+    /// <summary>Gegenprobe GP-76 (Pruefung "Luecke"): spitze Ecken wie im ersten Stand von GP-72 (ein Stueck Kante fehlt).</summary>
+    public static bool EckeAltFuerProbe;
 
     /// <summary>GP-72: so dicht neben der Kante liegt in einer Naht (schmaler Riss zwischen zwei Stuecken) noch die gleich hohe
     /// Schicht, in einer spitzen Ecke dagegen schon Schnee oder Gras.</summary>
@@ -844,11 +956,48 @@ public static class Schere
         return false;
     }
 
-    /// <summary>GP-72: Fuge unter einer Naht (Streifen <see cref="KantenBlick"/> zu beiden Seiten, eine Schicht unter der
+    /// <summary>Gegenprobe GP-76: Fuge wie im Stand 624fc0c (breiter, bis an die Enden; ragt an Ecken heraus).</summary>
+    public static bool FugeAltFuerProbe;
+
+    /// <summary>GP-76: halbe Breite der Fuge (der Riss einer Naht ist viel schmaler).</summary>
+    private const float FugeBreite = 0.003f;
+
+    /// <summary>GP-76: so weit endet die Fuge vor jedem Ende ihres Laufs (vor einer Ecke oder einer Kante).</summary>
+    private const float FugeEnde = 0.006f;
+
+    /// <summary>GP-72: Fuge unter einer Naht (Streifen <see cref="FugeBreite"/> zu beiden Seiten, eine Schicht unter der
     /// Oberkante), Umlauf wie die Oberseiten (<paramref name="umlauf"/>).</summary>
-    private static void Fuge(Ausgabe o, Vector2 qa, Vector2 qb, Vector2 n, float y, Vector3 farbe, int umlauf)
+    private static void Fuge(Ausgabe o, Vector2 qa, Vector2 qb, Vector2 n, float y, Vector3 farbe, int umlauf, Schichten schichten, float oben)
     {
-        Vector2 a = qa - (n * KantenBlick), b = qa + (n * KantenBlick), c = qb + (n * KantenBlick), d = qb - (n * KantenBlick);
+        // GP-76 (Fund W1): schmal und an den Enden eingerueckt, sonst ragt die Fuge an einer Ecke (Kachelgrenze trifft die
+        // schraege Bordsteinkante) als heller Keil aus der Kante heraus
+        var (breite, ende) = FugeAltFuerProbe ? (KantenBlick, 0f) : (FugeBreite, FugeEnde);
+        var r = qb - qa;
+        if (r.Length() <= 2f * ende)
+        {
+            return;
+        }
+        r = Vector2.Normalize(r);
+        qa += r * ende;
+        qb -= r * ende;
+        if (!FugeAltFuerProbe)
+        {
+            // jede Ecke muss unter einer Gehweg-Flaeche liegen; sonst das Ende weiter einruecken (spitzer Winkel zur Kante)
+            bool Gedeckt(Vector2 p) => schichten.Oben(p, ohneRampe: true) is { } h && Math.Abs(h.Neu - oben) < 0.0005f;
+            while (Vector2.Dot(qb - qa, r) > ende && !(Gedeckt(qa - (n * breite)) && Gedeckt(qa + (n * breite))))
+            {
+                qa += r * ende;
+            }
+            while (Vector2.Dot(qb - qa, r) > ende && !(Gedeckt(qb - (n * breite)) && Gedeckt(qb + (n * breite))))
+            {
+                qb -= r * ende;
+            }
+            if (Vector2.Dot(qb - qa, r) <= ende)
+            {
+                return;
+            }
+        }
+        Vector2 a = qa - (n * breite), b = qa + (n * breite), c = qb + (n * breite), d = qb - (n * breite);
         if (Math.Sign(Flaeche(a, b, c)) != umlauf)
         {
             (b, d) = (d, b);

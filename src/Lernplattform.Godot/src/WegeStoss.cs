@@ -18,6 +18,8 @@ namespace Lernplattform.GodotSpiel;
 /// <item>Spalt: zwischen zwei Weg-Flaechen ein Streifen ohne Weg (Schnee oder Gras dazwischen).</item>
 /// <item>Stufe: zwei Weg-Flaechen stossen mit verschiedener Hoehe aneinander (ausser dem Bordstein zur Strasse).</item>
 /// <item>Luecke: am Rand eines Wegs zu Schnee, Gras oder Strasse fehlt ein Stueck Bordsteinkante (Loch unter den Weg).</item>
+/// <item>Stufe am Laternenfuss (GP-76): der Fuss einer Laterne auf dem Gehweg liegt tiefer als der Gehweg.</item>
+/// <item>Loch in der Kante: die Fuge unter einer Naht ragt aus der Bordsteinkante (heller Keil, Fund W1 GP-76).</item>
 /// </list>
 /// Gegenprobe: mit <see cref="Schere.StossAltFuerProbe"/> (Kanten wie bis A 1.55.4) muss die Zeile Striche zeigen.
 /// </summary>
@@ -37,8 +39,14 @@ public static class WegeStoss
     /// <summary>So breit darf ein Spalt hoechstens sein, um als Spalt zwischen zwei Wegen zu gelten (sonst zwei getrennte Wege).</summary>
     private const float SpaltBis = 0.12f;
 
-    /// <summary>So nah muss eine Bordsteinkante am Rand liegen, um ihn zu decken; kuerzere ungedeckte Stuecke zaehlen nicht.</summary>
-    private const float LueckeNah = 0.001f;
+    /// <summary>Abstand der Proben fuer "Luecke" entlang eines Rands (eine Kante muss hoechstens <see cref="Blick"/> daneben stehen).</summary>
+    private const float LueckeSchritt = 0.005f;
+
+    /// <summary>So nah am Rand muss die Bordsteinkante stehen (Ecke: die Kante der Nachbarseite zaehlt nicht mit).</summary>
+    private const float WandBlick = 0.003f;
+
+    /// <summary>So weit von der Mitte einer Laterne wird ihr Fuss geprueft (Fuss rund 0,07 breit, Mast schmaler).</summary>
+    private const float FussProbe = 0.05f;
 
     /// <summary>Proben, die naeher als das zusammenliegen, sind eine Stelle.</summary>
     private const float StelleRadius = 0.6f;
@@ -71,7 +79,7 @@ public static class WegeStoss
         int Zahl(string art) => einmal.Count(s => s.Art == art);
         int Fehler(string f) => einmal.Count(s => s.Fehler.Contains(f, StringComparison.Ordinal));
         var zeile = string.Create(CultureInfo.InvariantCulture,
-            $"Stossstellen {einmal.Count} (Weg-Weg {Zahl("Weg-Weg")}, Weg-Strasse {Zahl("Weg-Strasse")}, Steg-Weg {Zahl("Steg-Weg")}), mit Strich {Fehler("Strich")}, Spalt {Fehler("Spalt")}, Stufe {Fehler("Stufe")}, Luecke {Fehler("Luecke")}");
+            $"Stossstellen {einmal.Count} (Weg-Weg {Zahl("Weg-Weg")}, Weg-Strasse {Zahl("Weg-Strasse")}, Steg-Weg {Zahl("Steg-Weg")}, Laternenfuss {Zahl("Laternenfuss")}), mit Strich {Fehler("Strich")}, Spalt {Fehler("Spalt")}, Stufe {Fehler("Stufe")}, Luecke {Fehler("Luecke")}, Loch {Fehler("Loch")}");
         var falsch = einmal.Where(s => s.Fehler.Length > 0).Take(8).ToList();
         return (falsch.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", falsch.Select(Text)), einmal);
     }
@@ -97,6 +105,7 @@ public static class WegeStoss
         var waende = new List<(Vector2 A, Vector2 B, Vector2 N)>();
         var raender = new List<(Vector2 A, Vector2 B, Vector2 Innen)>();
         var alleWaende = new List<(Vector2 A, Vector2 B)>();
+        var fugen = new List<(Vector2 A, Vector2 B, Vector2 C)>();
         foreach (var n in d.Netze.Where(n => n.Art == art))
         {
             var e = n.Ecken;
@@ -119,6 +128,10 @@ public static class WegeStoss
                     if (ymax <= StadtSzene.Hoehe.Uebergang + 0.0005f)
                     {
                         flaechen.Dazu(pa, pb, pc, pflaster);
+                    }
+                    if (pflaster && Math.Abs(ymax - (Oben - StadtSzene.Hoehe.Schicht)) < 0.0005f && ymax - ymin < 0.0005f)
+                    {
+                        fugen.Add((new Vector2(pa.X, pa.Z), new Vector2(pb.X, pb.Z), new Vector2(pc.X, pc.Z)));
                     }
                     if (pflaster && Math.Abs(ymax - Oben) < 0.0005f && ymax - ymin < 0.0005f)
                     {
@@ -237,55 +250,71 @@ public static class WegeStoss
             {
                 n = -n;
             }
-            // Wand-Stuecke auf derselben Linie, als Abschnitte entlang des Rands
-            var gedeckt = new List<(float Von, float Bis)>();
-            var gesehen = new HashSet<int>();
-            var min = Vector2.Min(a, b);
-            var max = Vector2.Max(a, b);
-            for (var x = (int)MathF.Floor(min.X); x <= (int)MathF.Floor(max.X); x++)
+            // je Probe: liegt daneben nichts auf Weghoehe, muss eine Bordsteinkante hoechstens WandBlick vom Rand stehen; nicht in den
+            // Ecken des Rands (dort liegt neben dem Rand schon das, was hinter der Ecke kommt)
+            var luecke = 0f;
+            Vector2? erste = null;
+            for (var t = Nah * 2f; t < laenge - (Nah * 2f); t += LueckeSchritt)
             {
-                for (var z = (int)MathF.Floor(min.Y); z <= (int)MathF.Floor(max.Y); z++)
+                var m = a + (r * t);
+                var offen = flaechen.Weg(m + (n * Nah)) is null && flaechen.Weg(m + (n * Blick)) is null && !flaechen.Eben(m + (n * Nah))
+                    && !WandNah(m);
+                if (offen)
                 {
-                    if (!wandZellen.TryGetValue((x, z), out var l))
-                    {
-                        continue;
-                    }
-                    foreach (var i in l)
-                    {
-                        if (!gesehen.Add(i))
-                        {
-                            continue;
-                        }
-                        var (wa, wb) = alleWaende[i];
-                        if (MathF.Abs(Vector2.Dot(wa - a, n)) > Blick || MathF.Abs(Vector2.Dot(wb - a, n)) > Blick)
-                        {
-                            continue;
-                        }
-                        float t1 = Vector2.Dot(wa - a, r), t2 = Vector2.Dot(wb - a, r);
-                        gedeckt.Add((MathF.Min(t1, t2), MathF.Max(t1, t2)));
-                    }
+                    luecke += LueckeSchritt;
+                    erste ??= m;
                 }
             }
-            gedeckt.Sort();
-            var bis = 0f;
-            foreach (var (von, ende) in gedeckt.Append((laenge, laenge)))
+            if (erste is { } e1)
             {
-                if (von > bis + LueckeNah)
-                {
-                    // ungedeckter Abschnitt: nur ein Fehler, wenn daneben kein Weg weitergeht (Stoss oder Stufe pruefen 2.)
-                    // nicht in den Ecken des Rands (dort liegt neben dem Rand schon das, was hinter der Ecke kommt)
-                    for (var t = MathF.Max(bis + (LueckeNah / 2f), Nah * 2f); t < MathF.Min(von, laenge - (Nah * 2f)); t += LueckeNah)
-                    {
-                        var m = a + (r * t);
-                        if (flaechen.Weg(m + (n * Nah)) is null && flaechen.Weg(m + (n * Blick)) is null)
-                        {
-                            proben.Add((flaechen.Strasse(m + (n * Nah)) ? "Weg-Strasse" : "Weg-Weg", m, string.Create(CultureInfo.InvariantCulture, $"Luecke {(MathF.Min(von, laenge) - bis) * ZentimeterJeEinheit:0} cm")));
-                            break;
-                        }
-                    }
-                }
-                bis = MathF.Max(bis, ende);
+                proben.Add((flaechen.Strasse(e1 + (n * Nah)) ? "Weg-Strasse" : "Weg-Weg", e1, string.Create(CultureInfo.InvariantCulture, $"Luecke {luecke * ZentimeterJeEinheit:0} cm")));
             }
+        }
+        bool WandNah(Vector2 m)
+        {
+            if (!wandZellen.TryGetValue(((int)MathF.Floor(m.X), (int)MathF.Floor(m.Y)), out var l))
+            {
+                return false;
+            }
+            foreach (var i in l)
+            {
+                var (wa, wb) = alleWaende[i];
+                var w = wb - wa;
+                var t = w.LengthSquared() < 1e-12f ? 0f : Math.Clamp(Vector2.Dot(m - wa, w) / w.LengthSquared(), 0f, 1f);
+                if (Vector2.Distance(wa + (w * t), m) <= WandBlick)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // 5. Loch in der Kante: eine Fuge (Streifen unter einer Naht) muss ganz unter einer Weg-Flaeche liegen; ragt sie heraus,
+        // sieht man sie als hellen Keil in der Bordsteinkante (Fund W1, Weisung GP-76, Kachelgrenze 48.00, 5.00)
+        foreach (var (a, b, c) in fugen)
+        {
+            var mitte = (a + b + c) / 3f;
+            foreach (var ecke in (Vector2[])[a, b, c])
+            {
+                // knapp innerhalb der Ecke (auf der Kante zweier Flaechen ist die Antwort zufaellig)
+                var p = Vector2.Lerp(ecke, mitte, 0.02f);
+                if (flaechen.Weg(p) is null && !flaechen.Eben(p))
+                {
+                    proben.Add((flaechen.Strasse(p) ? "Weg-Strasse" : "Weg-Weg", p, "Loch in der Kante"));
+                    break;
+                }
+            }
+        }
+        // 6. Laternenfuss (GP-76): steht eine Laterne auf dem Gehweg, liegt ihr Fuss buendig auf Weghoehe (bis A 1.56.0 lag jeder
+        // Fuss 12 cm tief in einem Loch im Gehweg)
+        foreach (var l in szene.Laternen)
+        {
+            var rund = (Vector2[])[new(FussProbe, 0), new(-FussProbe, 0), new(0, FussProbe), new(0, -FussProbe)];
+            if (!((Vector2[])[new(0.15f, 0), new(-0.15f, 0), new(0, 0.15f), new(0, -0.15f)]).Any(v => flaechen.Weg(l.Ort + v) is not null))
+            {
+                continue;
+            }
+            var tief = rund.Select(v => flaechen.Hoechste(l.Ort + v)).Where(y => y is not null).Select(y => y!.Value).DefaultIfEmpty(Oben).Min();
+            proben.Add(("Laternenfuss", l.Ort, tief < Oben - 0.0015f ? string.Create(CultureInfo.InvariantCulture, $"Stufe {(Oben - tief) * ZentimeterJeEinheit:0.0} cm") : ""));
         }
         // 3. Stege: reicht der Weg bis unter die Bretter?
         foreach (var steg in szene.Stege)
@@ -424,6 +453,12 @@ public static class WegeStoss
             }
             return beste;
         }
+
+        /// <summary>GP-76: hoechste Flaeche am Punkt (auch ohne Pflaster); null: keine.</summary>
+        public float? Hoechste(Vector2 p) => An(p).Select(f => (float?)f.Y).DefaultIfEmpty(null).Max();
+
+        /// <summary>GP-76: liegt am Punkt irgendeine Flaeche (auch ohne Pflaster, z. B. ein Laternenfuss) auf Weghoehe?</summary>
+        public bool Eben(Vector2 p) => An(p).Any(f => Math.Abs(f.Y - Oben) < 0.0015f);
 
         /// <summary>Liegt am Punkt Weg auf Hoehe <paramref name="y"/> (und keine Strasse)?</summary>
         public bool Eben(Vector2 p, float y) => Weg(p) is { } h && Math.Abs(h - y) < 0.0015f && !Strasse(p);
