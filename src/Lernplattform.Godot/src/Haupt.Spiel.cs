@@ -15,6 +15,37 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
+    // ---------- Schnittstelle fuer die Teile P2-B, P2-C, P2-D (Weisung GP-59; Regeln: Meldung GP-45) ----------
+    // Jeder Teil baut nur in eigenen Dateien (partial class Haupt) und haengt sich ueber diese Haken ein. Ohne Umsetzung tut ein
+    // Haken nichts (C# partial-Methoden). Haupt.cs und diese Datei aendert nur GP-P2 im Sammelzweig.
+
+    /// <summary>Der Spielkern (null bis er offen ist; <see cref="SpielAnbindung.NurAnsehen"/> sagt, ob gespielt wird).</summary>
+    private SpielAnbindung? Kern => _kern;
+
+    /// <summary>Einmal, sobald der Kern offen ist (auch bei "nur ansehen", z. B. ohne Figur -> Figur-Anlage, P2-C).</summary>
+    partial void SpielKernGeoeffnet(SpielAnbindung kern);
+
+    /// <summary>Je Bild nach dem Gehen der Figur (Tafel, Kopfzeile, Innenraum, Questlog auffrischen).</summary>
+    partial void SpielBildTakt(double dt);
+
+    /// <summary>Je Bild statt der Kamera der Probe: setzt <paramref name="erledigt"/>, wenn der Teil die Kamera gesetzt hat (P2-B).</summary>
+    partial void KameraFuehren(float dt, ref bool erledigt);
+
+    /// <summary>Vor jeder Eingabe in der Stadt: <paramref name="verbraucht"/> = Tafel/Karte/Knopf hat sie genommen (kein Tippen,
+    /// kein Drehen).</summary>
+    partial void EingabeVorher(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Den Spielstand neu oeffnen (nach Figur-Anlage, Platzwahl, Fachrichtungswechsel): schreibt alles, oeffnet neu.</summary>
+    private void SpielKernNeuOeffnen()
+    {
+        SpielKernBeenden();
+        _kern = null;
+        _kernGemeldet = false;
+        SpielKernStarten();
+    }
+
+    private bool _kernGemeldet;
+
     private SpielAnbindung? _kern;
     private Task<SpielAnbindung>? _kernLaden;
     private Vector2 _tippStart;
@@ -56,6 +87,11 @@ public partial class Haupt
                 GD.PrintErr("SPIELKERN_FEHLER " + f);
                 Fehler.Melden("Spielkern oeffnen: " + f);
             }
+        }
+        if (_kern is { } k && !_kernGemeldet)
+        {
+            _kernGemeldet = true;
+            SpielKernGeoeffnet(k);
         }
         return _kern?.Spiel is not null;
     }

@@ -377,7 +377,8 @@ public partial class Haupt : Node3D
         _zeit += delta;
         SpieltestSchritt(delta);
         Bewegen((float)delta);
-        KameraSetzen();
+        SpielBildTakt(delta);
+        KameraSetzen((float)delta);
         VorwaermSchritt();
         KachelnAnwenden(false);
         InstanzenAuswaehlen();
@@ -502,13 +503,20 @@ public partial class Haupt : Node3D
         }
     }
 
-    private void KameraSetzen()
+    private void KameraSetzen(float dt = 0f)
     {
         if (_figur is null)
         {
             return;
         }
         _figur.Position = _ort + new Vector3(0, Kapsel.MitteY, 0);
+        // Phase 2 (GP-59, Teil P2-B): Kamera wie im Spiel, sobald der Teil sie fuehrt
+        var erledigt = false;
+        KameraFuehren(dt, ref erledigt);
+        if (erledigt)
+        {
+            return;
+        }
         var ziel = _kamZiel ?? _ort;
         // wie Kamera.AugeNormal der Engine: Ziel + (sin d * w, Abstand * sin n, cos d * w), w = Abstand * cos n
         var n = Mathf.DegToRad(_neigung);
@@ -522,6 +530,12 @@ public partial class Haupt : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        var verbraucht = false;
+        EingabeVorher(e, ref verbraucht);
+        if (verbraucht)
+        {
+            return;
+        }
         SpielKernEingabe(e);
         var breite = GetViewport().GetVisibleRect().Size.X;
         switch (e)
