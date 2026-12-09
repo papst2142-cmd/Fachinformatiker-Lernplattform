@@ -348,7 +348,7 @@ public partial class Haupt
             KachelnAnwenden(true);
             _messAb = jetzt;
             _messPhase = 1;
-            // GP-38: Titel, Schritt und Fortschritt stehen auf der Mess-Tafel (Haupt.Tafel.cs)
+            // GP-53: der Fortschritt steht im Startbild, das waehrend der Messung vorn bleibt (Haupt.Tafel.cs)
             return;
         }
         if (_messPhase == 1 && jetzt - _messAb >= MessEinschwingenMs)

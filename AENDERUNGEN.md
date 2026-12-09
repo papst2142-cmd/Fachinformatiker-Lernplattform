@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.55.2
+Fehlerbehebungen an der neuen Darstellung (Godot, Test) unter Windows und Android.
+
+- Die neue Darstellung öffnet sich wie die App: im Vollbild, wenn die App im Vollbild läuft, sonst als Fenster an derselben Stelle und in derselben Größe, auch bei mehreren Bildschirmen.
+- Der Knopf „Grafikweg neu messen“ ist weg. Die neue Darstellung misst OpenGL und Vulkan jetzt von selbst, aber nur beim ersten Start, nach einem Update der App, nach einem neuen Grafiktreiber oder nach einem Update von Windows oder Android. Sie misst nie zweimal hintereinander.
+- Die App friert beim Start der neuen Darstellung nicht mehr ein, auch wenn der Virenschutz das Spiel beim ersten Start länger prüft.
+- Ruhigere Ladeanzeige: Das Startbild mit Ring und Prozentzahl bleibt vorn, bis alles geladen und gemessen ist, auch über den Neustart nach der Messung hinweg. Die Zahl läuft gleichmäßig von 0 bis 100 % und springt nicht. Die Stadt erscheint erst bei 100 %. Die Tafel während der Messung entfällt. In den ersten ein bis zwei Sekunden zeigt das Startbild den Ring noch ohne Zahl.
+- Während die neue Darstellung läuft, gibt die App vorher nicht gebrauchten Speicher frei und rechnet im Hintergrund fast nichts.
+- Der Problembericht enthält jetzt die Werte der neuen Darstellung: Grafikweg mit Messwerten, Ladezeiten jedes Starts und Bildzeiten.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.0
 Unter Windows und Android lässt sich die Stadt jetzt zum Ausprobieren in einer neuen Darstellung ansehen.
 

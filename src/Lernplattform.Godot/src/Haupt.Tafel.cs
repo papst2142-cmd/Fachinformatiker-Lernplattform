@@ -141,7 +141,9 @@ public partial class Haupt
     private void StartbildSchritt()
     {
         var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
-        if (!fotoStartbild && (_d is not null || Arg("--foto")))
+        // GP-53 (Nico F2 = b): waehrend einer Messung bleibt das Startbild mit Ring und Zahl vorn, auch wenn die Stadt
+        // schon da ist (die Messung zeichnet die Stadt dahinter); die Stadt erscheint erst bei 100 %
+        if (!fotoStartbild && ((_d is not null && !MessungLaeuft) || Arg("--foto")))
         {
             if (_startbild is not null && (Arg("--foto") || StartbildAuslauf()))
             {
@@ -194,10 +196,10 @@ public partial class Haupt
         // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
         _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
             : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
-        // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
-        // nach der erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde)
+        // Prozent: waehrend einer Messung nach ihrem Fortschritt (Stadt rechnen, vorwaermen, messen), sonst nach der
+        // erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde, nie zurueck)
         var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(_grafikweg is { MessBeginn: true }
+        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(MessungLaeuft
             ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
             : 100.0 * LadeAnteil())));
         StartbildProzent(prozent);
@@ -311,20 +313,18 @@ public partial class Haupt
     /// <summary>
     /// GP-50 Fund 6 (Nico: "der Balken laeuft sichtbar bis 100 %, bevor das naechste Bild erscheint"): ist die Stadt da, fuellt
     /// sich der Ring des Startbilds ruhig bis zum Ende seines Abschnitts (100 %) und das Startbild blendet aus, statt bei
-    /// etwa 90 % zu verschwinden. Laeuft eine Messung, fuellt er sich bis zu der Zahl, mit der die Tafel weiterzaehlt.
+    /// etwa 90 % zu verschwinden (GP-53: auch nach einer Messung ohne Neustart erst hier, die Stadt erscheint bei 100 %).
     /// true = fertig, Startbild entfernen.
     /// </summary>
     private bool StartbildAuslauf()
     {
         var t = _tafelUhr.Elapsed.TotalMilliseconds;
-        var messung = _grafikweg is { MessBeginn: true };
         if (_startbildEndeAb < 0)
         {
             _startbildEndeAb = t;
             _startbildFertigAb = -1;
         }
-        // Ziel: ohne Messung 100 %, waehrend einer Messung die Zahl, mit der die Tafel weiterzaehlt (nie ein Sprung)
-        var ziel = messung ? Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds)) : 100;
+        const double ziel = 100;
         var jetzt = Ruhig(ziel);
         if (_startbildRing is not null && _startbildFertigAb < 0)
         {
@@ -347,8 +347,11 @@ public partial class Haupt
 
     private double _startbildFertigAb = -1;
 
-    /// <summary>true, solange das Startbild steht oder ausblendet: die Tafel kommt erst danach (nie zwei Ringe, kein Mischbild).</summary>
+    /// <summary>true, solange das Startbild steht oder ausblendet (die Tafel der Bau-Bilder nie zugleich: kein Mischbild).</summary>
     private bool StartbildVorn => _startbild is not null;
+
+    /// <summary>Eine Grafikweg-Messung laeuft in diesem Prozess (auch waehrend die Stadt dafuer gerechnet wird).</summary>
+    private bool MessungLaeuft => _grafikweg is { MessBeginn: true };
 
     /// <summary>
     /// GP-50 Fund 6: eine Prozentzahl ueber alle Starts der ersten Einrichtung, sie springt nie zurueck. Abschnitte:
@@ -440,35 +443,19 @@ public partial class Haupt
     private int _tafelZuletzt = -1;
     private string _tafelWeg = "";
 
-    /// <summary>Je Bild: Tafel zeigen, solange eine Messung laeuft (auch waehrend die Stadt gerechnet wird).</summary>
+    /// <summary>
+    /// Je Bild: Mess-Tafel ueber der Stadt. GP-53 (Nico F2 = b): im Ablauf entfaellt sie, das Startbild zeigt den Fortschritt
+    /// der Messung; sie bleibt nur fuer die Bau-Bilder (<c>--tafel</c>).
+    /// </summary>
     private void TafelSchritt()
     {
-        var fotoWeg = FotoTafelWeg();
-        var weg = fotoWeg ?? (_grafikweg is { MessBeginn: true } g ? g.Laeuft : null);
+        if (FotoTafelWeg() is not { } weg)
+        {
+            return;
+        }
         if (_tafelEbene is null)
         {
-            if (weg is null)
-            {
-                return;
-            }
             TafelBauen();
-        }
-        // GP-42/46: solange das Startbild steht (Stadt wird gerechnet), zeigt sein Ring den Fortschritt; nie zwei Ringe
-        // (GP-50 Fund 6: blendet das Startbild aus, steht die Tafel schon darueber und sein Ring ist weg)
-        if (weg is null)
-        {
-            // GP-50 Fund 6: Messung fertig und der Sieger laeuft schon (kein Neustart): Ring ruhig bis 100 %, dann weg
-            if (_tafelEbene!.Visible && _tafelZuletzt >= 0 && _tafelZuletzt < 100)
-            {
-                var wert = Ruhig(100);
-                _tafelRing.Prozent = (int)Math.Floor(wert);
-                if (wert < 100)
-                {
-                    return;
-                }
-            }
-            _tafelEbene!.Visible = false;
-            return;
         }
         _tafelEbene!.Visible = !StartbildVorn;
         TafelMasse();
@@ -477,7 +464,7 @@ public partial class Haupt
             _tafelWeg = weg;
             _tafelSchritt.Text = TafelSchrittText(weg);
         }
-        var prozent = (int)Math.Floor(_fotoTafelProzent ?? Ruhig(Gesamt(TafelProzent(_uhr.Elapsed.TotalMilliseconds))));
+        var prozent = (int)Math.Floor(_fotoTafelProzent ?? 0);
         if (prozent != _tafelZuletzt)
         {
             _tafelZuletzt = prozent;

@@ -353,7 +353,7 @@ public partial class Haupt : Node3D
         LebtSchritt();
         if (UebergabeSchritt())
         {
-            // GP-51 Punkt 2: alter Prozess wartet auf den neuen; Ring dreht weiter, Zahl und Tafel bleiben stehen
+            // GP-51 Punkt 2: alter Prozess wartet auf den neuen; Ring dreht weiter, die Zahl bleibt stehen
             StartbildDrehen();
             return;
         }
