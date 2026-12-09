@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Godot;
+using Lernplattform.Core.Spiel;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -138,7 +139,10 @@ public partial class Haupt : Node3D
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
         var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
-        var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen);
+        // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
+        const string? fest = Festzeit.Weihnachten;
+        const Jahreszeit jahreszeit = Jahreszeit.Winter;
+        var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
@@ -169,7 +173,7 @@ public partial class Haupt : Node3D
                 fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
                 return fertig;
             }
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen);
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit);
             if (speicher is not null)
             {
                 // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
