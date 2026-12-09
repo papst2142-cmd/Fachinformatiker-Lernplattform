@@ -19,15 +19,26 @@ A="$AUS/austausch/godot"; rm -rf "$AUS/austausch"; mkdir -p "$A"
 printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"ci"}' > "$A/uebergabe.json"
 fehler=0
 
-warte_ende() { # $1 Sekunden hoechstens; Rueckgabe 0 ende.txt da, 2 Haenger (waechter.txt geschrieben), 1 Zeit um
-  python3 -I - "$A" "$1" <<'PY'
-import json, os, sys, time
-a, grenze = sys.argv[1], float(sys.argv[2])
+warte_ende() { # $1 Sekunden hoechstens; Rueckgabe 0 ende.txt da, 2 Haenger (waechter.txt da, kein Godot-Teil mehr), 1 sonst
+  # wie GodotProzess.Starten und GodotStart.Runde: Godot startet sich fuer die Messung selbst neu (am Mac ueber das System,
+  # nicht als Kind dieser Probe); die Runde gilt erst als beendet, wenn 20 s lang kein Godot-Teil mehr laeuft. Den Haenger
+  # meldet der Waechter-Faden im Godot-Teil selbst (waechter.txt, beendet sich) oder dieser Blick (wie der Waechter der App).
+  # Programmpfad ueber die Umgebung, nicht als Argument (sonst faende pgrep -f diesen Python-Prozess selbst)
+  PROBE_PROG="$PROG" python3 -I - "$A" "$1" <<'PY'
+import json, os, subprocess, sys, time
+a, grenze, prog = sys.argv[1], float(sys.argv[2]), os.environ["PROBE_PROG"]
 namen = {"opengl": "OpenGL", "vulkan": "Vulkan"}
-start = time.monotonic(); messung, zaehler, seit = "", None, start
+waechter = os.path.join(a, "waechter.txt")
+start = time.monotonic(); messung, zaehler, seit, lebt_zuletzt = "", None, start, start
 while time.monotonic() - start < grenze:
     if os.path.exists(os.path.join(a, "ende.txt")):
         sys.exit(0)
+    jetzt = time.monotonic()
+    if subprocess.run(["pgrep", "-f", prog], capture_output=True).returncode == 0:
+        lebt_zuletzt = jetzt
+    elif jetzt - lebt_zuletzt >= 20:
+        print("Kein Godot-Teil mehr seit 20 s, waechter.txt " + ("da: " + open(waechter).read() if os.path.exists(waechter) else "fehlt"))
+        sys.exit(2 if os.path.exists(waechter) else 1)
     try:
         g = json.load(open(os.path.join(a, "grafikweg.json")))
     except (OSError, ValueError):
@@ -36,15 +47,15 @@ while time.monotonic() - start < grenze:
         z = open(os.path.join(a, "lebt.txt")).read().strip()
     except OSError:
         z = None
-    jetzt = time.monotonic()
     if not (g.get("mess_beginn") and g.get("laeuft")):
         messung, zaehler, seit = "", z, jetzt
     elif g["laeuft"] != messung or z != zaehler:
         messung, zaehler, seit = g["laeuft"], z, jetzt
-    elif jetzt - seit >= 20 and not os.path.exists(os.path.join(a, "waechter.txt")):
+    elif jetzt - seit >= 20 and not os.path.exists(waechter):
         grund = "Haenger: %s kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)" % namen.get(messung, messung)
-        open(os.path.join(a, "waechter.txt"), "w").write(grund)
-        print("WAECHTER: " + grund)
+        open(waechter, "w").write(grund)
+        print("WAECHTER (Probe): " + grund)
+        subprocess.run(["pkill", "-9", "-f", prog])
         sys.exit(2)
     time.sleep(0.25)
 sys.exit(1)
@@ -58,7 +69,7 @@ runde() { # $1 Name, $2 kopflos|fenster
   ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
   warte_ende 360; rc=$?
   if [ "$rc" = 2 ]; then
-    # wie GodotStart.Runde: Godot-Teil beenden und genau einmal neu starten
+    # wie GodotStart.Runde: nach einem Haenger genau einmal neu starten
     pkill -9 -f "$PROG" || true; sleep 3
     echo "$1: Neustart nach Waechter" >> "$log"
     ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
