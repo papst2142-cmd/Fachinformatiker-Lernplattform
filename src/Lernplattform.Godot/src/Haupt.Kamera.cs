@@ -90,11 +90,15 @@ public partial class Haupt
         _drehung = f.Aktuell.Drehung;
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
         DurchsichtNachKamera(f);
+        SchilderNachKamera(f);
         erledigt = true;
     }
 
     /// <summary>Teil P2-B2: nach der Kamera die durchsichtigen Haeuser setzen (Haupt.Durchsicht.cs, Entwurf bis zum Bild-OK).</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f);
+
+    /// <summary>Teil P2-B (GP-64): nach der Kamera die Namensschilder ueber den Haeusern setzen (Haupt.KameraSchilder.cs, bis zum Bild-OK lokal).</summary>
+    partial void SchilderNachKamera(KameraFuehrung f);
 
     /// <summary>Godot-Kamera genau auf die Lage der Engine setzen.</summary>
     private void KameraAnwenden(KameraFuehrung.Lage l, Vector3 ursprung)
