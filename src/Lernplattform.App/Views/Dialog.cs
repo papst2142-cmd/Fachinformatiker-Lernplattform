@@ -216,7 +216,7 @@ public static class Dialog
         {
             return "X liegt im Bildlauf (rollt weg)";
         }
-        foreach (var rollen in karte.GetLogicalDescendants().OfType<ScrollViewer>().Take(1))
+        foreach (var rollen in karte.LogischeNachfahren().OfType<ScrollViewer>().Take(1))
         {
             rollen.Offset = new Vector(0, Math.Max(0, rollen.Extent.Height - rollen.Viewport.Height));
         }
@@ -243,7 +243,7 @@ public static class Dialog
     /// <summary>Phase 11 W2: Titel und alle Texte des Inhalts (ohne Knoepfe und Felder) zum Vorlesen beim Oeffnen.</summary>
     internal static string Vorlesetext(string titel, Control inhalt)
     {
-        IEnumerable<TextBlock> bloecke = inhalt is TextBlock t ? [t] : inhalt.GetLogicalDescendants().OfType<TextBlock>();
+        IEnumerable<TextBlock> bloecke = inhalt is TextBlock t ? [t] : inhalt.LogischeNachfahren().OfType<TextBlock>();
         var texte = bloecke.Where(b => b.FindLogicalAncestorOfType<Button>() is null && b.FindLogicalAncestorOfType<TextBox>() is null)
             .Select(b => b.Inlines?.Text ?? b.Text).Where(x => !string.IsNullOrWhiteSpace(x));
         return string.Join(". ", texte.Prepend(titel)).Replace("\u200B", "", StringComparison.Ordinal);

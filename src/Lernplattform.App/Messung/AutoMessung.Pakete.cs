@@ -116,7 +116,7 @@ public static partial class AutoMessung
     // jeder neue Eintrag dort wird am Ende der Probe einzeln geprueft (nur „verdeckt“ erlaubt)
     private static string DatenAbdruck(string ordner) => Lernplattform.Core.Diagnose.OrdnerAbdruck.Abdruck(ordner);
 
-    private static Button? DialogKnopf(string text) => Dialog.Offen?.GetLogicalDescendants().OfType<Button>()
+    private static Button? DialogKnopf(string text) => Dialog.Offen?.LogischeNachfahren().OfType<Button>()
         .FirstOrDefault(b => b.Content is string s ? s == text : b.Content is TextBlock t && t.Text == text);
 
     private static async Task BedienenAsync(MainView ansicht, Button knopf, string art)
@@ -278,7 +278,7 @@ public static partial class AutoMessung
                 }
                 var balken = optionen.PaketBalken is { Value: > 0 } b ? b.Value : 0;
                 var abbrechen = optionen.PaketKarten.TryGetValue("probe_testkarte", out var karte)
-                    ? karte.GetLogicalDescendants().OfType<Button>().FirstOrDefault(x => AutomationProperties.GetName(x) == PaketTexte.Abbrechen + ": Probe: Testkarte 256") : null;
+                    ? karte.LogischeNachfahren().OfType<Button>().FirstOrDefault(x => AutomationProperties.GetName(x) == PaketTexte.Abbrechen + ": Probe: Testkarte 256") : null;
                 if (abbrechen is not null)
                 {
                     await BedienenAsync(ansicht, abbrechen, "Finger");

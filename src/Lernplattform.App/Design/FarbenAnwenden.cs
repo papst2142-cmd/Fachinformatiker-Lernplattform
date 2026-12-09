@@ -27,6 +27,7 @@ public static class FarbenAnwenden
         var app = Application.Current ?? throw new InvalidOperationException("Keine Anwendung");
         var eintraege = Eintraege(palette);
         Aktuell = palette;
+        Views.SeitenSicht.RessourcenwechselMelden();   // Sammelliste 543: unsichtbare Seiten vorher aushaengen
         if (app.Resources is ResourceDictionary res)
         {
             res.SetItems(eintraege);

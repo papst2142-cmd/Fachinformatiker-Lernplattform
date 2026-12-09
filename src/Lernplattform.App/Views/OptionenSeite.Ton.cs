@@ -310,8 +310,8 @@ public sealed partial class OptionenSeite
             }
         };
         void Geaendert() => Dispatcher.UIThread.Post(VollbildNeu);
-        schalter.AttachedToVisualTree += (_, _) => Vollbild.Geaendert += Geaendert;
-        schalter.DetachedFromVisualTree += (_, _) => Vollbild.Geaendert -= Geaendert;
+        // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
+        SeitenSicht.Beobachten(schalter, () => Vollbild.Geaendert += Geaendert, () => Vollbild.Geaendert -= Geaendert);
         _vollbild = schalter;
         panel.Children.Add(schalter);
         panel.Children.Add(new LernText(TonTexte.VollbildSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
@@ -338,7 +338,7 @@ public sealed partial class OptionenSeite
         var titel = LernTeile.Label(Beschriftungen.Gross(TonTexte.VollbildBildschirm));
         _bildschirmZeile = new StackPanel { Spacing = 4, Children = { titel, auswahl } };
         panel.Children.Add(_bildschirmZeile);
-        panel.AttachedToVisualTree += (_, _) => VollbildNeu();
+        SeitenSicht.Beobachten(panel, VollbildNeu);   // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
         VollbildNeu();
         return panel;
     }

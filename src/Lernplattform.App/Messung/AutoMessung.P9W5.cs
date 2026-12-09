@@ -99,10 +99,10 @@ public static partial class AutoMessung
 
     /// <summary>Alle Texte der sichtbaren TextBlocks unter <paramref name="wurzel"/>.</summary>
     private static string SichtbareTexte(Control wurzel) => string.Join("\n",
-        wurzel.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text));
+        wurzel.Nachfahren().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text));
 
     /// <summary>Sichtbarer Knopf mit genau dieser Beschriftung (erster Treffer) oder null.</summary>
     private static Button? KnopfMit(Control wurzel, string beschriftung) =>
-        wurzel.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible
-            && (Equals(b.Content, beschriftung) || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == beschriftung)));
+        wurzel.Nachfahren().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible
+            && (Equals(b.Content, beschriftung) || b.Nachfahren().OfType<TextBlock>().Any(t => t.Text == beschriftung)));
 }

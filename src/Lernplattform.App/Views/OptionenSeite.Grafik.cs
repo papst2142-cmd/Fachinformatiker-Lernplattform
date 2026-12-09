@@ -223,12 +223,12 @@ public sealed partial class OptionenSeite
             BelastungNeu();
             GodotZeileNeu();
         });
-        panel.AttachedToVisualTree += (_, _) =>
+        // Sammelliste 543: auch beim Zeigen/Verstecken der Seite (der Takt laeuft nur bei sichtbarer Seite)
+        SeitenSicht.Beobachten(panel, () =>
         {
             GrafikNeu();
             takt.Start();
-        };
-        panel.DetachedFromVisualTree += (_, _) => takt.Stop();
+        }, takt.Stop);
         GrafikNeu();
         return panel;
     }
