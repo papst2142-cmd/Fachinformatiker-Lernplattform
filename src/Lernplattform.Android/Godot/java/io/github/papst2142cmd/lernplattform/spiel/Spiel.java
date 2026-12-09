@@ -84,11 +84,12 @@ public class Spiel extends GodotActivity {
     public void onCreate(Bundle savedInstanceState) {
         String[] params = getIntent() != null ? getIntent().getStringArrayExtra("command_line_params") : null;
         if (params != null) {
-            for (int i = 0; i + 1 < params.length; i++) {
+            for (int i = 0; i < params.length; i++) {
+                // Schalter ohne Wert: auch als letzter Eintrag (godot_spiel Lauf 48296658105: Gegenprobe nie erkannt)
                 if ("--leisten-gegenprobe".equals(params[i])) {
                     leistenGegenprobe = true;
                 }
-                if ("--austausch".equals(params[i])) {
+                if ("--austausch".equals(params[i]) && i + 1 < params.length) {
                     ordner = new File(params[i + 1]);
                     ende = new File(ordner, "ende.txt");
                 }
