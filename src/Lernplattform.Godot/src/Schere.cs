@@ -48,9 +48,26 @@ public static class Schere
         || Math.Abs(y - StadtSzene.Hoehe.Schwelle) < 0.0003f;
 
     /// <summary>GP-33 Tuerweg b (im Entwurf GP-31 F2 nur mit GP_WEG_HOCH=1): Pflaster-Wege (Marke 10 wie der Gehweg) liegen
-    /// auf Gehweghoehe statt auf dem Boden, also eben mit dem Gehweg; Kante zum Boden wie ein Bordstein.</summary>
-    private static bool WegHoch(float y, Vector3 farbe) =>
-        !Bleibt(y) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
+    /// auf Gehweghoehe statt auf dem Boden, also eben mit dem Gehweg; Kante zum Boden wie ein Bordstein.
+    /// GP-56 Fund 2 (Nico, Kaufhaus): ein Stueck eines ansteigenden Tuerwegs (<paramref name="schraeg"/>) ist nie eine Schicht,
+    /// die auf ihrer Hoehe bleibt. Vorher fiel jedes Stueck, dessen hoechste Ecke zufaellig auf Hoehe Ufer (0,022) oder Wasser
+    /// (0,034) lag, auf den Boden: eine schraege Rinne quer durch jeden Tuerweg, mit Bordsteinkanten rundherum.</summary>
+    private static bool WegHoch(float y, Vector3 farbe, bool schraeg = false) =>
+        ((schraeg && !WegAltFuerProbe) || !Bleibt(y)) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
+
+    /// <summary>Pflaster (Marke 10 in der Farbe: Gehweg, Fusswege, Tuerwege).</summary>
+    internal static bool Pflaster(Vector3 farbe) => farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
+
+    /// <summary>GP-56 Gegenprobe der Pruefung "Tuerwege": Stuecke ansteigender Tuerwege wie bis A 1.55.2 (fallen auf Hoehe
+    /// Ufer/Wasser auf den Boden). Nur fuer die Gegenprobe (Zeile "Tuerwege" muss dann Fehler zeigen).</summary>
+    public static bool WegAltFuerProbe;
+
+    /// <summary>Ein Dreieck steigt an (Ecken nicht auf einer Hoehe): Stueck eines Tuerwegs, nie eine bleibende Schicht.</summary>
+    private static bool Schraeg(float[] e, int a, int b, int c)
+    {
+        float ya = e[(a * Z) + 1], yb = e[(b * Z) + 1], yc = e[(c * Z) + 1];
+        return Math.Max(ya, Math.Max(yb, yc)) - Math.Min(ya, Math.Min(yb, yc)) > 1e-5f;
+    }
 
     private static float Ziel(float y) => Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
 
@@ -70,8 +87,8 @@ public static class Schere
     }
 
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
-    private static float NeuY(float y, Vector3 farbe) =>
-        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe) ? BodenY + Bordstein : Ziel(y);
+    private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
+        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y);
 
     public static (List<Ergebnis> Netze, Schichten Schichten, Zaehlung Zaehlung) Bauen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze,
         bool stellen, Action<string>? zeile)
@@ -96,7 +113,7 @@ public static class Schere
                 foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
                 {
                     decken[art].Add(d);
-                    schichten[art].Add((d, NeuY(d.Y, Farbe(e, d.A))));
+                    schichten[art].Add((d, NeuY(d.Y, Farbe(e, d.A), Schraeg(e, d.A, d.B, d.C))));
                     // Gleisbereich G = Gleisbett und Belag der Bahnuebergaenge (Hoehe.Uebergang gibt es nur dort, StadtSzene.Uebergang;
                     // der Belag ragt 0,12 ueber das Gleisbett hinaus und bleibt so ganz wie heute)
                     if ((Math.Abs(d.Y - StadtSzene.Hoehe.Gleisbett) < 0.0003f && Vector3.Distance(Farbe(e, d.A), GleisbettFarbe) < 0.01f)
@@ -283,7 +300,7 @@ public static class Schere
         var belag = stellen is { Rampe.Da: true } ? BelagHoehen(e, ix, decken) : [];
         float RampenAlt(Dreieck d, float y) => stellen is { Rampe.Da: true } ? Rampenhoehe(y, Mitte2(d), belag) : y;
         // Gruppen gleicher Schicht (Hoehe) und gleicher Farbe werden als Ganzes geschnitten (weniger Dreiecke als je Dreieck)
-        var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
+        var gruppen = new Dictionary<(int Y, Vector3 F, bool Schraeg), List<Dreieck>>();
         for (var t = 0; t < ix.Length; t += 3)
         {
             int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
@@ -302,7 +319,7 @@ public static class Schere
                 var fa = Farbe(e, a);
                 if (fa == Farbe(e, b) && fa == Farbe(e, c))
                 {
-                    var schluessel = ((int)MathF.Round(ymax * 2000f), fa);
+                    var schluessel = ((int)MathF.Round(ymax * 2000f), fa, ymax - ymin > 1e-5f);
                     if (!gruppen.TryGetValue(schluessel, out var l))
                     {
                         gruppen[schluessel] = l = [];
@@ -310,7 +327,7 @@ public static class Schere
                     l.Add(d);
                     continue;
                 }
-                var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f || WegHoch(ymax, fa);
+                var istGehweg = Math.Abs(ymax - GehwegY) < 0.0005f || WegHoch(ymax, fa, ymax - ymin > 1e-5f);
                 o.Alt = RampenAlt(d, ymax);
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg ? BodenY + Bordstein : Ziel(ymax));
                 if (istGehweg)
@@ -322,7 +339,7 @@ public static class Schere
             {
                 // Tuerweg (steigt von der Tuer zum Gehweg an): eben auf den Boden
                 var d = Neu(e, a, b, c, ymax);
-                var hoch = WegHoch(ymax, Farbe(e, a));
+                var hoch = WegHoch(ymax, Farbe(e, a), true);
                 o.Alt = RampenAlt(d, ymax);
                 var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), hoch ? BodenY + Bordstein : BodenY);
                 if (hoch)
@@ -356,10 +373,10 @@ public static class Schere
         }
         // GP-33: alles andere (Dinge) kommt unveraendert dazu, was auf einer abgesenkten Schicht steht mit ihr herunter
         Stellen(o, e, ix, rest, stellen, zaehlung, fuesse);
-        foreach (var ((_, farbe), liste) in gruppen)
+        foreach (var ((_, farbe, schraeg), liste) in gruppen)
         {
             var y = liste[0].Y;
-            var istGehweg = Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe);
+            var istGehweg = Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg);
             var ziel = istGehweg ? BodenY + Bordstein : Ziel(y);
             var ueber = new HashSet<Dreieck>();
             foreach (var d in liste)
