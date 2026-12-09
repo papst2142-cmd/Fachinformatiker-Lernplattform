@@ -416,4 +416,57 @@ public sealed class GodotP2KameraTests
         f.StickBereichVorgabe = null;
         Assert.Equal(new Sticks.Bereich(800, 400, 0, 0), f.StickBereich);
     }
+
+    /// <summary>
+    /// Weisung GP-83 (Meldung GP-71 Frage 1 = a): "F: Hineingehen" direkt nach der Ankunft wie die App: die Kamera folgt nach dem Gehen
+    /// noch <see cref="KameraFuehrung.NachlaufSekunden"/> der Figur (<c>StadtFlaeche.KameraRechnen</c>), auch mit der neuen Innenkamera;
+    /// App gemessen zuhause 1,22/6,57 bei Figur 1,10/6,60. Nach 3 s Warten steht sie auf der Raummitte (K3, App 6,5/5,35).
+    /// </summary>
+    [Theory]
+    [InlineData(0.0, false)]
+    [InlineData(3.0, true)]
+    public void HandlungHineingehen_NachlaufWieDieApp(double warten, bool mitte)
+    {
+        using var ordner = new TempOrdner();
+        var a = SpielMitFigur(ordner.Pfad);
+        var spiel = a.Spiel!;
+        var f = new KameraFuehrung(spiel) { Breite = 1280, Hoehe = 720 };
+        if (spiel.Jetzt.Ort == SpielDaten.OrtZuhause)
+        {
+            Assert.Equal(StadtGrund.Ok, spiel.GeheZu("bitweiche"));
+            spiel.SofortAnkommen();
+            for (var i = 0; i < 30 * 3; i++)
+            {
+                f.Takt(1 / 30.0);
+            }
+        }
+        Assert.Equal(StadtGrund.Ok, spiel.GeheZu(SpielDaten.OrtZuhause));
+        for (var i = 0; i < 30 * 200 && spiel.Geht; i++)
+        {
+            spiel.Fortschreiten(1 / 30.0);
+            f.Takt(1 / 30.0);
+        }
+        for (var i = 0; i < (int)(warten * 30); i++)
+        {
+            f.Takt(1 / 30.0);
+        }
+        Assert.True(spiel.Handeln(StadtSpiel.HandlungBetreten));
+        for (var i = 0; i < 30 * 3; i++)
+        {
+            f.Takt(1 / 30.0);
+        }
+        var innen = spiel.Innen!;
+        var k = f.Aktuell;
+        if (mitte)
+        {
+            Assert.Equal(innen.Breite / 2, k.ZielX, 3);
+            Assert.Equal(innen.Tiefe / 2, k.ZielZ, 3);
+        }
+        else
+        {
+            // auf der Figur wie die App (dort 0,12 neben ihr nach echter Bildzeit), weit weg von der Mitte
+            Assert.InRange(Math.Abs(k.ZielX - spiel.FigurX) + Math.Abs(k.ZielZ - spiel.FigurZ), 0f, 0.3f);
+            Assert.True(Math.Abs(k.ZielX - (innen.Breite / 2)) > 2f);
+        }
+    }
 }
