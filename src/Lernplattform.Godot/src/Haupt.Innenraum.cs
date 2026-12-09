@@ -31,10 +31,11 @@ public partial class Haupt
     partial void SzeneGewechselt(bool drinnen)
     {
         InnenAbbauen();
-        HandlungSzeneGewechselt();
         if (drinnen)
         {
             InnenAufbauen();
+            // Ursprung des Innenraums fuer die Spielkamera von P2-B (der Raum liegt nur senkrecht verschoben)
+            KameraInnenUrsprung = new Vector3(0, InnenAnsicht.Tiefe, 0);
         }
         else
         {
@@ -48,8 +49,6 @@ public partial class Haupt
 
     partial void InnenraumTakt(double dt)
     {
-        HandlungTakt();
-        QuestTakt();
         if (_kern?.Spiel is not { } spiel)
         {
             return;
@@ -78,9 +77,16 @@ public partial class Haupt
             m?.SetShaderParameter("uAugeY", auge.Y);
             m?.SetShaderParameter("uAugeZ", auge.Z);
         }
-        // Waende vor der Kamera und zwischen Auge und Figur halb durchsichtig (Auge in Koordinaten des Kerns); Ich-Sicht keine
-        var ich = _abstand < 1.2f;
-        ansicht.Durchsichtig(new System.Numerics.Vector3(auge.X, auge.Y - InnenAnsicht.Tiefe, auge.Z), spiel.FigurX, spiel.FigurZ, ich, _innenDurch);
+        // Waende vor der Kamera und zwischen Auge und Figur halb durchsichtig: mit der Spielkamera von P2-B deren Ergebnis
+        // (KameraDurchsicht.Waende, eine Stelle); ohne sie (Messlauf) dieselbe Regel mit dem Auge in Koordinaten des Kerns
+        if (!_messlauf && KameraJetzt() is { } fuehrung)
+        {
+            KameraDurchsicht.Waende(spiel, fuehrung.Aktuell, _innenDurch);
+        }
+        else
+        {
+            ansicht.Durchsichtig(new System.Numerics.Vector3(auge.X, auge.Y - InnenAnsicht.Tiefe, auge.Z), spiel.FigurX, spiel.FigurZ, _abstand < 1.2f, _innenDurch);
+        }
         foreach (var (wand, mi) in _innenWaende)
         {
             mi.MaterialOverride = _innenDurch.Contains(wand) ? _innenMatDurch : _innenMat;

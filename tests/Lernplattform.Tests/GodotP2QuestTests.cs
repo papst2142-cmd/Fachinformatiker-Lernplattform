@@ -4,6 +4,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using static Lernplattform.Tests.GodotP2InnenTests;
+using T = Lernplattform.GodotTeil.TafelModell;
 
 namespace Lernplattform.Tests;
 
@@ -108,6 +109,27 @@ public sealed class GodotP2QuestTests
         q.ReiterWaehlen(true);
         Assert.Equal(Questlog.Erledigte(spiel).Select(e => e.Id), q.Karten().Select(k => k.Id));
         Assert.Equal(Questlog.LeerText(spiel, true), q.LeerText);
+
+        // GP-60: Reiter im Spiel-Handy von P2-C2 als Bausteine der Tafel: je Auftrag eine Karte mit allen Zeilen der App,
+        // „Hingehen“ nur mit Ziel und mit diesem Ziel; ohne Eintraege der Leertext der App
+        var gegangen = new List<string>();
+        var inhalt = q.Reiterinhalt(false, gegangen.Add);
+        Assert.Equal(offen.Count == 0 ? 1 : offen.Count, inhalt.Count);
+        foreach (var (k, teil) in karten.Zip(inhalt))
+        {
+            var texte = T.Baum.Texte(teil).ToList();
+            Assert.Equal([.. k.Zeilen.Select(z => z.Text), .. k.Ziel is null ? Array.Empty<string>() : [QuestlogTexte.Hingehen]], texte);
+            var hin = T.Baum.Knopf(T.Baum.Alle(teil), QuestlogTexte.Hingehen);
+            Assert.Equal(k.Ziel is not null, hin is not null);
+            hin?.Klick!();
+        }
+        Assert.Equal(karten.Where(k => k.Ziel is not null).Select(k => k.Ziel!), gegangen);
+        var erledigtInhalt = q.Reiterinhalt(true, gegangen.Add);
+        Assert.True(q.ErledigtGewaehlt);
+        if (Questlog.Erledigte(spiel).Count == 0)
+        {
+            Assert.Equal([Questlog.LeerText(spiel, true)], T.Baum.Texte(Assert.Single(erledigtInhalt)));
+        }
 
         // Hingehen: zum Ziel des ersten Auftrags, sonst zu einem anderen Ort (derselbe Weg des Kerns)
         var ziel = karten.Select(k => k.Ziel).FirstOrDefault(z => z is not null && z != spiel.Jetzt.Ort)
