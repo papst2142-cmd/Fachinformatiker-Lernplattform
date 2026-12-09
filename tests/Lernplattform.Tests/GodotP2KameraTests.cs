@@ -331,50 +331,63 @@ public sealed class GodotP2KameraTests
     }
 
     /// <summary>
-    /// Fund P2-D (Meldung GP-57): nach dem Betreten schaut die Kamera wie in der App (<c>StadtFlaeche.InnenNeu</c>,
-    /// <see cref="SpielKamera.Drinnen"/>) auf die Mitte des Raums; der Sprung der Figur an den Eingang ist kein Gehen.
+    /// Fund K3 (Meldung GP-57, Weisung GP-67): nach dem Betreten steht die Kamera wie in der App (<c>StadtFlaeche.InnenNeu</c>,
+    /// <see cref="SpielKamera.Drinnen"/>) auf der Mitte des Raums, Werte der App aus GP-57 (x/z auf 0,05); der Sprung der Figur an
+    /// den Eingang ist kein Gehen. Abstand, Neigung und Drehung wie die neue Innenkamera. Danach folgt sie der gehenden Figur.
     /// </summary>
-    [Fact]
-    public void Betreten_KameraBleibtAufDerRaummitte()
+    [Theory]
+    [InlineData("bitweiche", 15f, 8.5f)]
+    [InlineData("Talheim", 15f, 8.3f)]
+    [InlineData("moebelhaus", 14f, 7.5f)]
+    [InlineData("amt", 9f, 6f)]
+    [InlineData("zuhause", 6.5f, 5.35f)]
+    public void Betreten_KameraAufDerRaummitteWieDieApp(string ort, float appX, float appZ)
     {
         using var ordner = new TempOrdner();
         var a = SpielMitFigur(ordner.Pfad);
         var spiel = a.Spiel!;
-        var f = new KameraFuehrung(spiel) { Breite = 1280, Hoehe = 720 };
-        var drinnen = false;
-        foreach (var ort in spiel.Szene.Orte.Where(o => spiel.HatInnenraum(o.Id)).Select(o => o.Id).ToList())
+        var f = new KameraFuehrung(spiel) { Breite = 1280, Hoehe = 800 };
+        var id = spiel.Szene.Orte.Single(o => o.Id == ort || o.Name.Contains(ort, StringComparison.Ordinal)).Id;
+        if (spiel.Jetzt.Ort != id)
         {
-            if (spiel.Jetzt.Ort != ort && spiel.GeheZu(ort) != StadtGrund.Ok)
-            {
-                continue;
-            }
-            for (var i = 0; i < 30 * 120 && spiel.Geht; i++)
-            {
-                spiel.Fortschreiten(1 / 30.0);
-                f.Takt(1 / 30.0);
-            }
-            // Nachlauf nach dem Gehen abwarten (die App folgt danach nicht mehr)
-            for (var i = 0; i < 30 * 3; i++)
-            {
-                f.Takt(1 / 30.0);
-            }
-            if (spiel.Betreten())
-            {
-                drinnen = true;
-                break;
-            }
+            Assert.Equal(StadtGrund.Ok, spiel.GeheZu(id));
         }
-        Assert.True(drinnen, "kein Ort mit Innenraum betreten");
+        for (var i = 0; i < 30 * 200 && spiel.Geht; i++)
+        {
+            spiel.Fortschreiten(1 / 30.0);
+            f.Takt(1 / 30.0);
+        }
+        // Nachlauf nach dem Gehen abwarten (die App folgt danach nicht mehr)
+        for (var i = 0; i < 30 * 3; i++)
+        {
+            f.Takt(1 / 30.0);
+        }
+        // geschlossen (Spielbeginn 8 Uhr): wie in der App vor der Tuer bis zur Oeffnung warten
+        Assert.True(spiel.Betreten() || (spiel.Warten() == StadtGrund.Ok && spiel.Betreten()), "nicht betreten: " + id);
         var innen = spiel.Innen!;
-        Assert.True(Math.Abs(spiel.FigurX - (innen.Breite / 2)) + Math.Abs(spiel.FigurZ - (innen.Tiefe / 2)) > 0.5f, "Figur steht schon in der Mitte, Test ohne Aussage");
+        Assert.True(Math.Abs(spiel.FigurX - appX) + Math.Abs(spiel.FigurZ - appZ) > 0.5f, "Figur steht schon in der Mitte, Test ohne Aussage");
         for (var i = 0; i < 30 * 3; i++)
         {
             f.Takt(1 / 30.0);
         }
         var soll = SpielKamera.Drinnen(innen.Breite, innen.Tiefe, true);
-        Assert.Equal(soll.ZielX, f.Aktuell.ZielX, 3);
-        Assert.Equal(soll.ZielZ, f.Aktuell.ZielZ, 3);
+        Assert.InRange(f.Aktuell.ZielX, appX - 0.05f, appX + 0.05f);
+        Assert.InRange(f.Aktuell.ZielZ, appZ - 0.05f, appZ + 0.05f);
         Assert.Equal(soll.Abstand, f.Aktuell.Abstand, 3);
+        Assert.Equal(soll.Neigung, f.Aktuell.Neigung, 3);
+        Assert.Equal(soll.Drehung, f.Aktuell.Drehung, 3);
+        // danach folgt sie der gehenden Figur wie in der App (Kamera.Folgen)
+        var vorher = (f.Aktuell.ZielX, f.Aktuell.ZielZ);
+        var ziel = (X: innen.Breite / 2, Z: innen.Tiefe - 1.5f);
+        if (spiel.GeheZu((double)ziel.X, ziel.Z))
+        {
+            for (var i = 0; i < 30 && spiel.Geht; i++)
+            {
+                spiel.Fortschreiten(1 / 30.0);
+                f.Takt(1 / 30.0);
+            }
+            Assert.NotEqual(vorher, (f.Aktuell.ZielX, f.Aktuell.ZielZ));
+        }
     }
 
     /// <summary>
