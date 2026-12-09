@@ -133,6 +133,9 @@ public sealed class TextBlock : Control
 /// <summary>Knopf (ui.GradientButton, Pille): Art "primary", "accent", "success", "danger", "ghost"; Hoehe wie am Handy.</summary>
 public sealed class Button : Control
 {
+    /// <summary>Wie Avalonia: ein Knopf steht links in seiner natuerlichen Breite (nicht gestreckt).</summary>
+    public Button() => HorizontalAlignment = HorizontalAlignment.Left;
+
     public string Text { get; set; } = "";
 
     public string Art { get; set; } = "primary";
