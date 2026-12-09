@@ -150,6 +150,10 @@ public partial class Haupt : Node3D
                 {
                     GD.Print("Abgesenkt (soll/ist): " + fertig.Abgesenkt);
                 }
+                if (fertig.Tuerwege.Length > 0)
+                {
+                    GD.Print("Tuerwege: " + fertig.Tuerwege);
+                }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
                 fertig.BauenMs = 0;

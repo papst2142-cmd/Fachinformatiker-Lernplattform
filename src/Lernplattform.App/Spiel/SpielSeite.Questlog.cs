@@ -455,7 +455,7 @@ public sealed partial class SpielSeite
     private static double EinzeiligBreite(Button knopf)
     {
         var breit = 0.0;
-        foreach (var t in knopf.GetLogicalDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
+        foreach (var t in knopf.LogischeNachfahren().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
         {
             var mass = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight, FontStyle = t.FontStyle };
             mass.Measure(Size.Infinity);
@@ -482,9 +482,9 @@ public sealed partial class SpielSeite
     {
         var skala = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var breit = 0.0;
-        foreach (var knopf in _knoepfe.GetLogicalDescendants().OfType<Button>().Where(b => b.IsVisible))
+        foreach (var knopf in _knoepfe.LogischeNachfahren().OfType<Button>().Where(b => b.IsVisible))
         {
-            foreach (var t in knopf.GetLogicalDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
+            foreach (var t in knopf.LogischeNachfahren().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
             {
                 foreach (var wort in t.Text!.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {

@@ -70,8 +70,8 @@ public static partial class AutoMessung
         // Angabe des echten Formats steht ("... · Sätze: n, davon bearbeitet: m").
         var angabe = EchtTexte.Angabe.Split("%d")[1];
         bool Echt(Button b) => b.GetVisualAncestors().OfType<NebenOderUnter>().FirstOrDefault() is { } zeile
-            && zeile.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(angabe, StringComparison.Ordinal) == true);
-        int Startknoepfe(Fachrichtung f) => ansicht.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible
+            && zeile.Nachfahren().OfType<TextBlock>().Any(t => t.Text?.Contains(angabe, StringComparison.Ordinal) == true);
+        int Startknoepfe(Fachrichtung f) => ansicht.Nachfahren().OfType<Button>().Count(b => b.IsEffectivelyVisible
             && b.Content is TextBlock { Text: { } aufschrift }
             && (aufschrift == Beschriftungen.Einsetzen(EchtTexte.Starten, f.Bereich(EchtSaetze.B1).Kurz)
                 || aufschrift == Beschriftungen.Einsetzen(EchtTexte.Starten, f.Bereich(EchtSaetze.B2).Kurz))
@@ -107,7 +107,7 @@ public static partial class AutoMessung
             await seite.Geladen;
             seite.ReiterFuerTests(Pruefungsteile.Pruefen);
             await ansicht.BildFertigAsync();
-            var naechster = seite.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible
+            var naechster = seite.Nachfahren().OfType<Button>().Count(b => b.IsEffectivelyVisible
                 && b.Content is TextBlock { Text: Pruefungsteile.NaechsterSatz });
             if (naechster != soll)
             {
@@ -168,7 +168,7 @@ public static partial class AutoMessung
                 var vorher = e.ProbeStand.Summe;
                 // A 0.94.0: hat Aufgabe 1 der Probe nur gesetzte Haekchen (ae_b2_06), wird ein gesetztes abgewaehlt; die Summe
                 // muss sich in beiden Faellen aendern
-                var boxen = e.ProbeInhalt?.GetVisualDescendants().OfType<CheckBox>().ToList() ?? [];
+                var boxen = e.ProbeInhalt?.Nachfahren().OfType<CheckBox>().ToList() ?? [];
                 var haken = boxen.FirstOrDefault(c => c.IsChecked == false) ?? boxen.FirstOrDefault(c => c.IsChecked == true);
                 if (haken is null || !await TippenAsync(ansicht, haken, art) || e.ProbeStand.Summe == vorher)
                 {

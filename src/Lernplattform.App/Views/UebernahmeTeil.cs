@@ -31,7 +31,7 @@ public sealed class UebernahmeTeil
         _grund = Schrift.Text("", "Normal", FontWeight.Normal, "Pinsel.red");
         _grund.IsVisible = false;
         Teil = new StackPanel { Spacing = 4, Children = { new WrapPanel { Children = { _knopf } }, _grund } };
-        besitzer.AttachedToVisualTree += (_, _) => GrundZeigen();
+        SeitenSicht.Beobachten(besitzer, GrundZeigen);   // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
     }
 
     public Control Teil { get; }

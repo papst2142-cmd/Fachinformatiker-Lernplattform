@@ -15,7 +15,8 @@ public static class StadtSpeicher
 {
     public const string Vorsatz = "stadt_";
     private static readonly byte[] Kopf = "FISTADTZ"u8.ToArray();
-    private const int Format = 1;
+    // 2: mit der Pruefzeile Tuerwege (GP-56, A 1.55.4)
+    private const int Format = 2;
 
     /// <summary>Schluessel aus Programmstand und Eingaben (hex, 16 Zeichen).</summary>
     public static string Schluessel(params string[] eingaben)
@@ -139,6 +140,7 @@ public static class StadtSpeicher
         w.Write(d.Format);
         w.Write(d.Titel);
         w.Write(d.Abgesenkt);
+        w.Write(d.Tuerwege);
         w.Write(d.Nah);
         w.Write(d.NahWeg);
         w.Write(d.Breite);
@@ -234,6 +236,7 @@ public static class StadtSpeicher
             Format = r.ReadInt32(),
             Titel = r.ReadString(),
             Abgesenkt = r.ReadString(),
+            Tuerwege = r.ReadString(),
             Nah = r.ReadSingle(),
             NahWeg = r.ReadSingle(),
             Breite = r.ReadSingle(),

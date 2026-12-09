@@ -143,7 +143,7 @@ public static partial class AutoMessung
                 rollen.Offset = new Vector(rollen.Extent.Width - rollen.Viewport.Width, 0);
                 await ansicht.BildFertigAsync();
                 await ansicht.BildFertigAsync();
-                var fest = schmal.GetVisualDescendants().OfType<Border>().Where(b => b.ZIndex == 2).ToList();
+                var fest = schmal.Nachfahren().OfType<Border>().Where(b => b.ZIndex == 2).ToList();
                 var mit = fest.Count > 0 && fest.All(b => b.RenderTransform is TranslateTransform t && Math.Abs(t.X - rollen.Offset.X) < 0.5);
                 if (!mit)
                 {
@@ -173,12 +173,12 @@ public static partial class AutoMessung
                 Fund(name + ": \"" + EchtTexte.Vorlesen + "\" zeigt den Text nicht" + TrefferZuletzt);
             }
         }
-        var texte = e.ProbeInhalt?.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
+        var texte = e.ProbeInhalt?.Nachfahren().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
         if (!texte.Contains("Zeile 1, Eingabe: C:\\> ipconfig") || !texte.Contains("Zeile 2: Ethernet-Adapter Ethernet:"))
         {
             Fund("Ausgabe: Vorlesetext fehlt (Zeile 1 mit \"Eingabe\")");
         }
-        var fett = e.ProbeInhalt?.GetVisualDescendants().OfType<TextBlock>().Count(x => x.Text == "C:\\> ipconfig" && x.FontWeight == FontWeight.Bold) ?? 0;
+        var fett = e.ProbeInhalt?.Nachfahren().OfType<TextBlock>().Count(x => x.Text == "C:\\> ipconfig" && x.FontWeight == FontWeight.Bold) ?? 0;
         if (fett == 0)
         {
             Fund("Ausgabe: Eingabezeile nicht fett");
@@ -203,7 +203,7 @@ public static partial class AutoMessung
             }, true);
             aufruf.Invoke();
             await ansicht.BildFertigAsync();
-            if (e.ProbeInhalt?.GetVisualDescendants().OfType<CsvTabelle>().FirstOrDefault(x => x.IsEffectivelyVisible) is null)
+            if (e.ProbeInhalt?.Nachfahren().OfType<CsvTabelle>().FirstOrDefault(x => x.IsEffectivelyVisible) is null)
             {
                 Fund("CSV: \"" + EchtTexte.AlsTabelle + "\" zeigt keine Tabelle");
             }
@@ -255,7 +255,7 @@ public static partial class AutoMessung
         // Bewertung: gruen und rot, richtiger Wert darunter, Legende
         k.Probe(ab + 2);
         await ansicht.BildFertigAsync();
-        var bewertet = e.ProbeInhalt?.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
+        var bewertet = e.ProbeInhalt?.Nachfahren().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible).Select(x => x.Text ?? "").ToList() ?? [];
         var richtig = bewertet.Count(t => t.StartsWith("richtig: ", StringComparison.Ordinal));
         if (richtig < 2 || !bewertet.Any(t => t.StartsWith("grün = richtig", StringComparison.Ordinal)) || !bewertet.Contains(EchtTexte.Musterloesung))
         {
@@ -392,13 +392,13 @@ public static partial class AutoMessung
         k.Probe(ab + 2);
         await ansicht.BildFertigAsync();
         await ansicht.BildFertigAsync();
-        var bewertet = e.ProbeInhalt?.GetVisualDescendants().OfType<EchtSchreibtischTeil>().FirstOrDefault(x => x.IsEffectivelyVisible);
+        var bewertet = e.ProbeInhalt?.Nachfahren().OfType<EchtSchreibtischTeil>().FirstOrDefault(x => x.IsEffectivelyVisible);
         if (bewertet is null)
         {
             fund("Fund B " + wo + ": kein Raster in der Bewertung");
             return (geprueftA, 0);
         }
-        var texte = bewertet.Rollen.GetVisualDescendants().OfType<TextBlock>()
+        var texte = bewertet.Rollen.Nachfahren().OfType<TextBlock>()
             .Where(t => t.IsEffectivelyVisible && !t.GetVisualAncestors().OfType<Border>().Any(b => b.ZIndex == 2)).ToList();
         var richtigAlle = texte.Where(t => (t.Text ?? "").StartsWith("richtig: ", StringComparison.Ordinal)).ToList();
         var ganzGesehen = new HashSet<TextBlock>();

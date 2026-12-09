@@ -62,7 +62,7 @@ public static partial class AutoMessung
         // Nachbesserung (Weisung P11-14): Scrollleiste nie ueber dem Text des Kastens
         void LeisteUeberText(Ergebniskasten k, string name)
         {
-            if (k.Rollen.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
+            if (k.Rollen.Nachfahren().OfType<Avalonia.Controls.Primitives.ScrollBar>()
                 .Any(l => l.Orientation == Avalonia.Layout.Orientation.Horizontal && l.IsEffectivelyVisible && l.Bounds.Height > 0))
             {
                 mitLeiste++;

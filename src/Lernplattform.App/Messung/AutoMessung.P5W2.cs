@@ -85,7 +85,7 @@ public static partial class AutoMessung
     /// </summary>
     private static void HaengerBlockPruefen(DiagnoseTeil diagnose)
     {
-        var texte = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(diagnose.Teil).OfType<Avalonia.Controls.TextBlock>()
+        var texte = Lernplattform.Views.SichtbarerBaum.LogischeNachfahren(diagnose.Teil).OfType<Avalonia.Controls.TextBlock>()
             .Select(t => t.Text ?? "").ToHashSet(StringComparer.Ordinal);
         var soll = HaengerTexte.SignalBlock(OperatingSystem.IsLinux(), OperatingSystem.IsMacOS());
         string[] alle = [HaengerTexte.SignalHilfe, HaengerTexte.Befehl, HaengerTexte.SignalHilfeMac, HaengerTexte.BefehlMac];

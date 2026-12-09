@@ -150,12 +150,12 @@ public static partial class AutoMessung
             var auftrag = PaketQuests.Auftrag(dort.Stadt, aufgabe);
             var richtig = auftrag is null ? null : Py.Str(auftrag["antwort"]);
             Pruefe("Ticket offen", tafel.TicketOffen && tafel.IsVisible && richtig is not null, tafel.TicketOffen ? "Ticket „" + Py.Str(auftrag?["titel"]) + "“" : "KEIN Ticket");
-            var option = tafel.GetLogicalDescendants().OfType<Klickflaeche>().FirstOrDefault(k => AutomationProperties.GetName(k) == richtig);
+            var option = tafel.LogischeNachfahren().OfType<Klickflaeche>().FirstOrDefault(k => AutomationProperties.GetName(k) == richtig);
             if (option is not null)
             {
                 await TippenAsync(ansicht, option, PointerType.Touch);
             }
-            var einreichen = tafel.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => KnopfName(b) == "Lösung einreichen");
+            var einreichen = tafel.LogischeNachfahren().OfType<Button>().FirstOrDefault(b => KnopfName(b) == "Lösung einreichen");
             if (einreichen is not null)
             {
                 await BedienenAsync(ansicht, einreichen, "Eingabetaste");
