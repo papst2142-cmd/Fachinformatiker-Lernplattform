@@ -52,6 +52,12 @@ public sealed class Stadtdaten
     /// <summary>A 1.56.1 (GP-71): Pruefzeile "Tuerplatten" (Tueren, mit Platte, deckt Fenster).</summary>
     public string Tuerplatten = "";
 
+    /// <summary>GP-56 Fund 2: Pruefzeile "Tuerwege" (Tueren, mit Fehler, Pflasterstuecke am Boden), leer ohne Schere.</summary>
+    public string Tuerwege = "";
+
+    /// <summary>GP-72: Pruefzeile "Wege-Stoss" (Stossstellen, mit Strich, Spalt, Stufe), leer ohne Schere.</summary>
+    public string WegeStoss = "";
+
     public int PruefsummenGleich => Netze.Count(n => n.PruefsummeGleich);
 
     /// <summary>Darf die Figur hier stehen (Laufraster der Engine, Zelle frei)?</summary>

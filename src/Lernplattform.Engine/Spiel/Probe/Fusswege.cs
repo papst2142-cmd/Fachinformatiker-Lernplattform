@@ -40,6 +40,13 @@ public static class Fusswege
     public static bool GezeichnetAltFuerTests { get => GezeichnetAlt.Value; set => GezeichnetAlt.Value = value; }
     private static readonly AsyncLocal<bool> GezeichnetAlt = new();
 
+    /// <summary>Gegenprobe GP-72: Fusswege am Gehweg enden wie bis A 1.55.4 genau an seinem Rand (nur Tests, je Ablauf).</summary>
+    public static bool AnGehwegAltFuerTests { get => AnGehwegAlt.Value; set => AnGehwegAlt.Value = value; }
+    private static readonly AsyncLocal<bool> AnGehwegAlt = new();
+
+    /// <summary>So nah (Karteneinheiten) muss ein Ende eines Fusswegs am Rand eines Gehwegs liegen, damit es an ihn anschliesst.</summary>
+    public const float GehwegNaehe = 0.05f;
+
     /// <summary>
     /// Welle A 1.51.0 (Weisung P12-627, Nico Bild 1: Weg zum Steg nicht angeschlossen): die gezeichnete Linie eines Fusswegs.
     /// Endet er an einem Steg (Ende hoechstens <see cref="StegNaehe"/> vom Ende des Stegs), laeuft das letzte Stueck (eine
@@ -48,7 +55,15 @@ public static class Fusswege
     /// Ecke (<see cref="StadtTuerweg.VersatzGlaetten"/>). Nur Darstellung: Laufraster, Baeume und Stadt-Daten nutzen weiter
     /// <see cref="Fussweg.Glatt"/>.
     /// </summary>
-    public static List<Vector2> Gezeichnet(Fussweg weg, IReadOnlyList<Steg> stege)
+    /// <remarks>
+    /// Weisung GP-72 (Nico 09.12.2026: "der Weg vom Steg, der an die Strasse angrenzt ... nicht vernuenftig aneinander
+    /// gesnappt"): endet ein Fussweg am Gehweg einer Strasse (<paramref name="gehwege"/>: Mittellinie und halbe Breite bis zum
+    /// Aussenrand des Gehwegs; Ende hoechstens <see cref="GehwegNaehe"/> ausserhalb), reicht er eine halbe Wegbreite in seiner
+    /// Richtung unter den Gehweg. Vorher endete er genau an dessen Rand; traf er ihn nicht ganz rechtwinklig (Nicos Weg vom Steg:
+    /// 3,6 Grad schief), blieb zwischen Wegende und Gehweg ein spitzer Keil Schnee (bis 3 cm breit, im Spiel ein heller Strich).
+    /// Unter dem Gehweg ist das Stueck nicht zu sehen (Weg liegt tiefer), in Godot gehoert es zur selben Flaeche.
+    /// </remarks>
+    public static List<Vector2> Gezeichnet(Fussweg weg, IReadOnlyList<Steg> stege, IReadOnlyList<(List<Vector2> Linie, float Halb)>? gehwege = null)
     {
         if (GezeichnetAlt.Value)
         {
@@ -67,6 +82,23 @@ public static class Fusswege
                 .OrderBy(t => Vector2.Distance(t.E, ende)).ToList();
             if (treffer.Count == 0)
             {
+                // GP-72: am Gehweg eine halbe Wegbreite weiter (unter den Gehweg)
+                if (!AnGehwegAlt.Value && gehwege is not null && gehwege.Any(g => Kurve.Abstand(ende, g.Linie) <= g.Halb + GehwegNaehe))
+                {
+                    var davor = amEnde ? p[^2] : p[1];
+                    if (Vector2.Distance(davor, ende) > 1e-4f)
+                    {
+                        var weiter = ende + (Vector2.Normalize(ende - davor) * (Breite / 2));
+                        if (amEnde)
+                        {
+                            p[^1] = weiter;
+                        }
+                        else
+                        {
+                            p[0] = weiter;
+                        }
+                    }
+                }
                 continue;
             }
             var (steg, stegEnde) = treffer[0];

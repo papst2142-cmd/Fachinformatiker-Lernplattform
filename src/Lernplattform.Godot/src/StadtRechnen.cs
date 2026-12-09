@@ -104,6 +104,16 @@ public static class StadtRechnen
                 schichten = sch;
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
+                d.Tuerwege = TuerwegePruefen(szene, d);
+                protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
+                var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
+                d.WegeStoss = stoss;
+                protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
+                if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+                {
+                    File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+                }
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
         }
@@ -257,11 +267,54 @@ public static class StadtRechnen
     public static string TuerplattenPruefen(StadtSzene szene)
     {
         var mit = szene.Tueren.Where(t => t.Platte is not null).ToList();
-        var fehler = mit.Where(t => t.Platte!.Value.Fenster > 0 || t.Platte!.Value.UeberObergeschoss > 0)
-            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss})"))
+        // GP-74: dazu Band angeschnitten und Schneekante unter einem Band (Fund T1 Talheim-Nord), wie Test TuerplatteTests
+        static bool Fehler(Tuerfeld.Feld f) => f.Fenster > 0 || f.UeberObergeschoss > 0 || f.BandAngeschnitten
+            || (f.UnterBand && !f.AmObergeschoss && f.Kante > Tuerfeld.KanteHoechstens);
+        var fehler = mit.Where(t => Fehler(t.Platte!.Value))
+            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss}, Band angeschnitten {t.Platte!.Value.BandAngeschnitten}, Kante {t.Platte!.Value.Kante:0.000})"))
             .ToList();
         var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {szene.Tueren.Count}, mit Platte {mit.Count}, deckt Fenster {fehler.Count}");
         return fehler.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", fehler);
+    }
+
+    /// <summary>GP-56 Fund 2 (Nico, Kaufhaus: Weg zur Tuer schief, mit Rinne): Fehlerart "Pflasterstueck am Boden". Nach der
+    /// Schere liegt jedes Pflaster (Marke 10: Tuerwege, Fusswege, Gehweg) eine Bordsteinhoehe ueber dem Boden (an der Rampe vor
+    /// einem Bahnuebergang dazwischen); ein Stueck auf Hoehe des Bodens ist ein Fehler. Jedes Fehlerstueck zaehlt bei der naechsten Tuer (Anfang ihres Wegs). Gegenprobe: mit
+    /// <see cref="Schere.WegAltFuerProbe"/> (Regel bis A 1.55.2) muss die Zeile Fehler zeigen.</summary>
+    public static string TuerwegePruefen(StadtSzene szene, Stadtdaten d)
+    {
+        const int Z = Lernplattform.Core.Spiel.Probe.Netz.Zahlen;
+        var tueren = szene.Tueren.Select(t => t.WegAnfang).ToList();
+        var fehlerTueren = new HashSet<int>();
+        var stuecke = 0;
+        var beispiele = new List<string>();
+        foreach (var n in d.Netze.Where(n => n.Art is 12 or 13))
+        {
+            var e = n.Ecken;
+            var ix = n.Indizes;
+            for (var t = 0; t + 2 < ix.Length; t += 3)
+            {
+                int a = ix[t], b = ix[t + 1], c = ix[t + 2];
+                var farbe = new Vector3(e[(a * Z) + 6], e[(a * Z) + 7], e[(a * Z) + 8]);
+                var y = Math.Max(e[(a * Z) + 1], Math.Max(e[(b * Z) + 1], e[(c * Z) + 1]));
+                if (e[(a * Z) + 4] <= 0.9f || !Schere.Pflaster(farbe) || y >= StadtSzene.Hoehe.Boden + 0.002f)
+                {
+                    continue;
+                }
+                stuecke++;
+                var m = new Vector2((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
+                if (tueren.Count > 0)
+                {
+                    var nr = Enumerable.Range(0, tueren.Count).MinBy(i => Vector2.DistanceSquared(tueren[i], m));
+                    if (fehlerTueren.Add(nr) && beispiele.Count < 8)
+                    {
+                        beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"{szene.Tueren[nr].Ort} bei {m.X:0.##},{m.Y:0.##}"));
+                    }
+                }
+            }
+        }
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {tueren.Count}, mit Fehler {fehlerTueren.Count}, Pflasterstuecke am Boden {stuecke}");
+        return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
     }
 
     /// <summary>Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers (SHA-256 der Ecken- und Indexbytes, Name), zum
