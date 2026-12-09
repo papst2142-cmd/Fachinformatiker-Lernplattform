@@ -428,4 +428,107 @@ public sealed class SpielHud
         var oben = Math.Clamp(unten - groesse.Hoehe, 8, Math.Max(8, hoehe - groesse.Hoehe - 8));
         return (links, oben);
     }
+
+    // ---------- Haltungs-Knoepfe und feste Sticks (Weisung GP-64, wie SpielSeite.Daumen/Haltungen/Sticks der App) ----------
+
+    /// <summary>Ein runder Haltungs-Knopf: Lage, Symbol (Figur), leuchtet (aktuelle Haltung), Name, Taste darunter (nur PC).</summary>
+    public sealed record HaltungBild(HaltungKnopf.Knopf Art, Rund Kreis, string Symbol, bool Leuchtet, string Name, string? Taste);
+
+    /// <summary>
+    /// Die drei runden Knoepfe Springen, Hinknien, Hinlegen wie <c>SpielSeite.DaumenSetzen</c> der App: Handy und Tablet im Bogen am
+    /// rechten Daumen (<see cref="HaltungKnopf.Lage"/>, Groessen <see cref="HaltungKnopf.Groessen"/>), am PC klein unten rechts mit
+    /// der Taste darunter (<see cref="HaltungKnopf.LageTasten"/>, <see cref="HaltungKnopf.GroessenTasten"/>). Alle als dunkle Scheibe
+    /// mit weisser Figur; das Symbol zeigt die naechste Haltung, die aktuelle leuchtet. Leer, wenn der Koerper gerade nicht kann
+    /// (<see cref="StadtSpiel.KoerperMoeglich"/>) oder kein Platz ist.
+    /// </summary>
+    public IReadOnlyList<HaltungBild> Haltungen(StadtSpiel spiel, double breite, double hoehe, double oben)
+    {
+        if (!spiel.KoerperMoeglich)
+        {
+            return [];
+        }
+        var b = new Sticks.Bereich(breite, hoehe, oben, 0);
+        if ((Daumen ? HaltungKnopf.Lage(b) : HaltungKnopf.LageTasten(b)) is not { } l)
+        {
+            return [];
+        }
+        var (g, k) = Daumen ? HaltungKnopf.Groessen(breite, hoehe) : HaltungKnopf.GroessenTasten;
+        var koerper = spiel.Koerper;
+        string? Taste(string aufgabe) => Daumen ? null : _o.Tasten.Tasten(aufgabe).Count > 0 ? _o.Tasten.AnzeigeFuer(aufgabe) : "–";
+        var liste = new List<HaltungBild>
+        {
+            new(HaltungKnopf.Knopf.Springen, new Rund(l.Springen.X, l.Springen.Y, g), "springen", false, SpielProbeTexte.KnopfSpringen,
+                Taste(Tastenbelegung.Springen)),
+        };
+        var (knienAuf, knienLeuchtet) = HaltungKnopf.Zustand(HaltungKnopf.Knopf.Knien, koerper);
+        liste.Add(new(HaltungKnopf.Knopf.Knien, new Rund(l.Knien.X, l.Knien.Y, k), knienAuf ? "aufstehen" : "knien", knienLeuchtet,
+            knienAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinknien, Taste(Tastenbelegung.Ducken)));
+        if (l.Liegen is { } li)
+        {
+            var (liegenAuf, liegenLeuchtet) = HaltungKnopf.Zustand(HaltungKnopf.Knopf.Liegen, koerper);
+            liste.Add(new(HaltungKnopf.Knopf.Liegen, new Rund(li.X, li.Y, k), liegenAuf ? "aufstehen" : "liegen", liegenLeuchtet,
+                liegenAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinlegen, Taste(Tastenbelegung.Kriechen)));
+        }
+        return liste;
+    }
+
+    /// <summary>Aufgabe eines Haltungs-Knopfs (kurz getippt oder lang/nach unten gewischt) wie <c>HaltungRundAusfuehren</c> der App.</summary>
+    public static string? HaltungAufgabe(HaltungKnopf.Knopf knopf, Koerperhaltung jetzt, bool lang) => HaltungKnopf.Aufgabe(knopf, jetzt, lang);
+
+    /// <summary>Ist die Taste eine Haltung (Leertaste, C, X nach Tastenbelegung)? Liefert die Aufgabe, sonst null.</summary>
+    public string? HaltungTaste(string? taste) => Aufgabe(taste) is Tastenbelegung.Springen or Tastenbelegung.Ducken or Tastenbelegung.Kriechen
+        ? Aufgabe(taste) : null;
+
+    /// <summary>
+    /// Springen, Ducken (hinknien) oder Kriechen (hinlegen) ueber den Kern wie <c>SpielSeite.HaltungAusfuehren</c>; liefert den Hinweis
+    /// fuer die Ansage (gelungen oder warum nicht) oder null. <paramref name="blick"/> = Blickrichtung in der Ich-Sicht (sonst null).
+    /// </summary>
+    public static string? HaltungAusfuehren(StadtSpiel spiel, string aufgabe, float? blick = null)
+    {
+        _ = aufgabe switch
+        {
+            Tastenbelegung.Springen => spiel.Springen(),
+            Tastenbelegung.Ducken => spiel.Ducken(blick),
+            Tastenbelegung.Kriechen => spiel.Kriechen(blick),
+            _ => throw new ArgumentException("keine Haltung: " + aufgabe, nameof(aufgabe)),
+        };
+        return spiel.HaltungHinweis;
+    }
+
+    /// <summary>
+    /// Bereich der Sticks wie <c>StadtFlaeche.StickBereich</c> der App (Standard-Anordnung): unten rechts halten die Haltungs-Knoepfe
+    /// ihren Platz frei (<see cref="HaltungKnopf.Sperre"/>), links Handlung und Ich-Sicht (<see cref="HandlungKnopf.Sperre"/>), dazu das
+    /// Handy (<see cref="HandlungKnopf.TelefonSperre"/>); am Handy und Tablet stehen beide Sticks fest sichtbar an ihrem Platz
+    /// (<see cref="KnopfAnordnung.Standard"/>). <paramref name="grund"/> = freier Bereich (Breite, Hoehe, Kopfzeile oben, unten).
+    /// </summary>
+    public Sticks.Bereich StickBereich(Sticks.Bereich grund, bool haltungSichtbar, bool linksSichtbar, bool telefonSichtbar)
+    {
+        if (!Daumen)
+        {
+            return grund;
+        }
+        var b = grund;
+        b = haltungSichtbar ? b with { Sperre = HaltungKnopf.Sperre(b) } : b;
+        b = linksSichtbar ? b with { SperreLinks = HandlungKnopf.Sperre(b) } : b;
+        b = telefonSichtbar ? b with { SperreTelefon = HandlungKnopf.TelefonSperre(b) } : b;
+        var lagen = KnopfAnordnung.Standard(grund);
+        (double X, double Y, double R)? Fest(KnopfAnordnung.Knopf k) =>
+            lagen.TryGetValue(k, out var p) ? (p.X, p.Y, KnopfAnordnung.Durchmesser(k, grund, p.Prozent) / 2) : null;
+        return b with { FestLinks = Fest(KnopfAnordnung.Knopf.StickLinks), FestRechts = Fest(KnopfAnordnung.Knopf.StickRechts) };
+    }
+
+    /// <summary>Ein Stick zum Zeichnen: Ring (Mitte, Halbmesser) und Knopf (Mitte, Halbmesser 0,45 des Rings) wie SticksZeichnen der App.</summary>
+    public readonly record struct StickBild(double X, double Y, double R, double KnopfX, double KnopfY)
+    {
+        public double KnopfR => R * 0.45;
+    }
+
+    /// <summary>
+    /// Was von einem Stick zu zeichnen ist (wie <c>SpielSeite.SticksZeichnen</c>): mit Daumen der laufende Stick (Mitte, Knopf unter
+    /// dem Daumen); ohne Daumen der feste Stick in Ruhe an seinem Platz (Knopf in der Mitte); sonst nichts.
+    /// </summary>
+    public static StickBild? Stick(Sticks.Stick? laufend, (double X, double Y, double R)? fest) =>
+        laufend is { } s ? new StickBild(s.MitteX, s.MitteY, s.Groesse, s.Knopf.X, s.Knopf.Y)
+        : fest is { } f ? new StickBild(f.X, f.Y, f.R, f.X, f.Y) : null;
 }
+
