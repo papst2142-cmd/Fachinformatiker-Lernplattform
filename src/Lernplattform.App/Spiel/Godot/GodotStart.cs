@@ -79,22 +79,38 @@ public static class GodotStart
     }
 
     /// <summary>
+    /// GP-50 Fund 5: vor dem Start des Godot-Teils einmal ganz aufraeumen (alle Generationen, Bereich grosser Felder
+    /// verdichtet, freie Seiten ans System zurueck), damit die App im Hintergrund wenig Speicher belegt.
+    /// Android (Mono) kennt die Art "Aggressive" und das Verdichten grosser Felder nicht (Lauf 48238427878: die Emulator-Probe
+    /// blieb ohne eine Zeile stehen); dort einfache volle Bereinigung. Ein Fehler hier darf den Start nie verhindern.
+    /// </summary>
+    public static void SpeicherFreigeben()
+    {
+        try
+        {
+            if (OperatingSystem.IsAndroid())
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                return;
+            }
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            GC.WaitForPendingFinalizers();
+        }
+        catch (Exception e) when (e is NotSupportedException or PlatformNotSupportedException or ArgumentException or InvalidOperationException)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben("Speicher freigeben vor dem Godot-Start: " + e.Message);
+        }
+    }
+
+    /// <summary>
     /// GP-50 Fund 3 (Nico PC 09.12.2026 05:33: Hauptfaden 27,4 s still auf der Seite Optionen): der Start des Godot-Teils und
     /// alles Warten darauf laufen nie im Oberflaechen-Faden. Unter Windows kehrt <c>Process.Start</c> erst zurueck, wenn das
     /// System das neue Programm geprueft hat (beim ersten Start nach einem Update prueft der Virenschutz <c>spiel/Spiel.exe</c>);
     /// das hielt die App an. Darum laeuft die ganze <see cref="Runde"/> auf einem Faden des Pools; die App bleibt bedienbar.
     /// </summary>
-    /// <summary>
-    /// GP-50 Fund 5: vor dem Start des Godot-Teils einmal ganz aufraeumen (alle Generationen, Bereich grosser Felder
-    /// verdichtet, freie Seiten ans System zurueck), damit die App im Hintergrund wenig Speicher belegt.
-    /// </summary>
-    public static void SpeicherFreigeben()
-    {
-        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
-        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        GC.WaitForPendingFinalizers();
-    }
-
     public static Task<Rueckgabe?> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
         Task.Run(() => Runde(datenordner, uebergabe));
 
