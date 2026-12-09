@@ -26,6 +26,8 @@
     <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotStart.cs" Link="GodotTeil\GodotStart.cs" />
     <!-- GP-38: Texte und Zeile des Optionen-Abschnitts "Spiel: neue Darstellung (Test)" -->
     <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotOptionen.cs" Link="GodotTeil\GodotOptionen.cs" />
+    <!-- Welle 2 (GP-58): Ort und Name des Godot-Teils je System (Windows, Linux, Mac) -->
+    <Compile Include="..\..\src\Lernplattform.Desktop\GodotProzess.cs" Link="GodotTeil\GodotProzess.cs" />
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);LERNEN_TEILE_OHNE_MSBUILD</DefineConstants>

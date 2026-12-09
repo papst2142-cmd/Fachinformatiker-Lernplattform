@@ -51,11 +51,13 @@ desktop() {
       ;;
   esac
   dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$rid" --self-contained -p:DebugType=none -o "$pub"
-  # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): unter Windows liegt der Godot-Teil im selben Paket unter spiel/
-  # (Linux und Mac in Welle 1 ohne Godot-Teil: die Wahl "Godot (Test)" ist dort ausgegraut)
-  if [ "$rid" = "win-x64" ]; then
-    bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/spiel"
-  fi
+  # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): der Godot-Teil liegt im selben Paket unter spiel/ (ein Symbol, ein
+  # Update); Welle 2 (Weisung GP-58): auch Linux (spiel/Spiel im AppImage) und Mac (spiel/Spiel.app je Prozessor)
+  case "$rid" in
+    win-x64) bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/spiel" ;;
+    linux-x64) bash "$WURZEL/werkzeuge/godot/export.sh" linux "$pub/spiel" ;;
+    osx-arm64|osx-x64) bash "$WURZEL/werkzeuge/godot/export.sh" "$rid" "$pub/spiel" ;;
+  esac
   # VE4: Lizenz und volle Lizenztexte liegen neben dem Programm (die Uebersicht ist im Programm eingebettet)
   cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
   "${LIZENZEN[@]}" sammeln desktop "$rid" "$pub" "$ARBEIT/vorab.json"

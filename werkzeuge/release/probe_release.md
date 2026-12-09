@@ -4,7 +4,6 @@ Fehlerbehebung an den Türen der Stadt (im Spiel, in der neuen Darstellung und i
 - Die Fläche endet unter dem Obergeschoss. Ein Band zwischen den Geschossen und ein farbiger Sockel laufen neben der Tür durch, statt von der Fläche abgeschnitten zu werden.
 - Endet die Fläche unter einem solchen Band, steht sie oben nicht mehr vor: im Winter liegt dort kein weißer Schneestreifen mehr zwischen Fläche und Band.
 - Wo zwei Wege aneinanderstoßen (zum Beispiel am Bahnhof Talheim und am Weg vom Steg), ist in der neuen Darstellung kein weißer Strich und kein Spalt mehr zu sehen; die Bordsteinkante steht nur noch am echten Rand des Wegs.
-- Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
