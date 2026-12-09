@@ -133,8 +133,51 @@ public partial class Haupt : Node3D
         var args = AlleArgs();
         var schere = !args.Contains("--ohne-schere");
         var stellen = !args.Contains("--schere-ohne-stellen");
-        _rechnen = Task.Run(() => StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen));
+        // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
+        // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
+        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
+        var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen);
+        _rechnen = Task.Run(() =>
+        {
+            var uhr = Stopwatch.StartNew();
+            if (speicher is not null && StadtSpeicher.Lesen(speicher, schluessel) is { } fertig)
+            {
+                _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
+                if (fertig.Abgesenkt.Length > 0)
+                {
+                    GD.Print("Abgesenkt (soll/ist): " + fertig.Abgesenkt);
+                }
+                // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
+                fertig.LadenMs = 0;
+                fertig.BauenMs = 0;
+                fertig.SchereMs = 0;
+                fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
+                return fertig;
+            }
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen);
+            if (speicher is not null)
+            {
+                // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        StadtSpeicher.Schreiben(speicher, schluessel, neu);
+                        GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
+                    }
+                    catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+                    {
+                        GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
+                    }
+                });
+            }
+            return neu;
+        });
     }
+
+    /// <summary>Lesezeit der Stadt aus dem Zwischenspeicher (ms; -1 = gerechnet).</summary>
+    private double _ausSpeicherMs = -1;
 
     /// <summary>Prueft je Bild, ob das Rechnen fertig ist; true, solange die Stadt noch nicht da ist.</summary>
     private bool NochAmRechnen()
@@ -299,7 +342,9 @@ public partial class Haupt : Node3D
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _aufbauMs = gesamt;
-        _ladeZeilen = string.Create(CultureInfo.InvariantCulture,
+        var ausSpeicher = _ausSpeicherMs >= 0
+            ? string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher gelesen in {_ausSpeicherMs:0} ms (nicht neu gerechnet)\n") : "";
+        _ladeZeilen = ausSpeicher + string.Create(CultureInfo.InvariantCulture,
             $"Laden (ms): Inhalt {lesenMs:0}, Stadt rechnen {pruefMs:0} (Hintergrund, zusammen {d.GesamtMs}), Texturen + Shader {texMs:0}, Szene bauen {gesamt - texMs:0}, Aufbau zusammen {gesamt:0}\n"
             + $"{d.Titel}\nNetze {d.Netze.Count}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}") + "\n" + TeileZeile();
         GD.Print(_ladeZeilen);

@@ -12,16 +12,21 @@ namespace Lernplattform.GodotTeil;
 /// Geld, Tueren und Quests rechnet der Kern, Spielereignisse schreibt weiter nur <c>Lernstand.cs</c>. Der Godot-Teil zeigt nur an.
 /// <para>Nie zwei Schreiber: die App leert vor dem Start ihre Spielschlange und haelt waehrend der Runde die Vorgangssperre;
 /// <see cref="Beenden"/> schreibt vor dem Ende alle Schritte. Ohne Godot und ohne Avalonia (Tests in Lernplattform.Tests).</para>
-/// <para>Welle 1 spielt nur FISI in Stadt 1 mit angelegter Figur. Sonst <see cref="NurAnsehen"/> mit Grund (die Stadt laeuft
-/// wie in Phase 1, nichts wird geschrieben): Figur anlegen (Frage 1 in GP-44), andere Fachrichtungen und Paket-Staedte (folgen).</para>
+/// <para>Gespielt wird jede Fachrichtung in Stadt 1 mit angelegter Figur (FIAE, FIDP, FIDV mit den Spielaufgaben ihres Pakets,
+/// die die App angenommen hat, <see cref="Uebergabe.SpielPakete"/>). Sonst <see cref="NurAnsehen"/> mit Grund (die Stadt laeuft
+/// wie in Phase 1, nichts wird geschrieben): ohne Figur, Paket der Fachrichtung nicht gleich lesbar, Figur in einer Paket-Stadt.</para>
 /// </summary>
 public sealed class SpielAnbindung
 {
     /// <summary>Grund "noch keine Figur" (Text der Zeile; die Oberflaeche dazu kommt nach Nicos Antwort auf GP-44 Frage 1).</summary>
     public const string GrundOhneFigur = "ohne Figur";
 
-    /// <summary>Grund "andere Fachrichtung als FISI" (deren Paket-Inhalte liest der Godot-Teil in Welle 1 noch nicht).</summary>
-    public const string GrundFachrichtung = "Fachrichtung";
+    /// <summary>
+    /// Grund "Spielaufgaben des Fachrichtungs-Pakets laden nicht" (FIAE, FIDP, FIDV): die App hat ein Paket mit Spielaufgaben
+    /// angenommen, der Godot-Teil findet es aber nicht genauso vor (Datei fehlt, Aufbau falsch oder andere Zahl der Aufgaben).
+    /// Ohne angenommenes Paket spielt die Fachrichtung wie in der App mit ihren gemeinsamen Aufgaben.
+    /// </summary>
+    public const string GrundFachrichtung = "Fachrichtungs-Paket";
 
     /// <summary>Grund "Figur in einer Paket-Stadt" (Paket-Staedte folgen).</summary>
     public const string GrundPaketStadt = "Paket-Stadt";
@@ -58,7 +63,8 @@ public sealed class SpielAnbindung
     /// weil andere Tests desselben Prozesses die Sperre kurz halten).
     /// </summary>
     public static SpielAnbindung Oeffnen(string datenordner, string geraet, SpielGrundlage.Daten g, Func<string?>? festzeit = null,
-        Func<Jahreszeit>? jahreszeit = null, string? fehlerLog = null, Func<IDisposable?>? sperre = null)
+        Func<Jahreszeit>? jahreszeit = null, string? fehlerLog = null, Func<IDisposable?>? sperre = null,
+        IReadOnlyDictionary<string, SpielPaket>? pakete = null)
     {
         var schreiber = new LernstandSchreiber(new Lernstand(Path.Combine(datenordner, Lernstand.DateiName)));
         var schlange = new Spielschlange();
@@ -73,11 +79,12 @@ public sealed class SpielAnbindung
             ablauf.LernProjekte = wissen.Projekte;
         }
         var fachrichtung = Core.Pruefung.Ausbildung.Aktuell(schreiber);
+        var abschnitte = new Abschnitte(datenordner, pakete, fehlerLog);
         var verwaltung = new Spielverwaltung(schreiber, geraet, g.Stadt.Inhalt, einrichten: Einrichten, schlange: schlange, fachrichtung: fachrichtung,
-            sperre: sperre);
+            sperre: sperre, abschnitt: abschnitte.Fuer);
         string? grund = null;
         StadtSpiel? spiel = null;
-        if (verwaltung.Fachrichtung != Spielstaende.Fisi)
+        if (abschnitte.Fehlt(verwaltung.Fachrichtung))
         {
             grund = GrundFachrichtung;
         }
@@ -122,5 +129,63 @@ public sealed class SpielAnbindung
     {
         Spiel?.FreiHalt();
         Schlange.Leeren();
+    }
+
+    /// <summary>
+    /// Phase 2 (P2-A): die Spielaufgaben der Fachrichtungs-Pakete wie in der App (<c>Zustand.SpielAbschnitt</c>): je Fachrichtung
+    /// die Datei spiel.json des von der App angenommenen Paket-Stands aus der Paket-Ablage, gelesen mit demselben Leser
+    /// (<see cref="FachrichtungsSpiel.Lesen"/>), einmal je Fachrichtung. Stimmt etwas nicht (Datei fehlt, Aufbau, andere Zahl),
+    /// ist die Fachrichtung "fehlt" (nur ansehen), nie still mit anderen Aufgaben.
+    /// </summary>
+    private sealed class Abschnitte(string datenordner, IReadOnlyDictionary<string, SpielPaket>? pakete, string? fehlerLog)
+    {
+        private readonly Dictionary<string, FachrichtungsSpiel.Abschnitt?> _gelesen = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _fehlt = new(StringComparer.Ordinal);
+
+        /// <summary>Die Datei spiel.json des Pakets der Fachrichtung <paramref name="fr"/> im Stand <paramref name="stand"/>.</summary>
+        public static string Datei(string datenordner, string fr, long stand) => Path.Combine(new Core.Pakete.PaketAblage(datenordner).Ordner,
+            Core.Pakete.FachrichtungsPaket.Praefix + fr, stand.ToString(System.Globalization.CultureInfo.InvariantCulture), FachrichtungsSpiel.Datei);
+
+        public FachrichtungsSpiel.Abschnitt? Fuer(string fr)
+        {
+            if (_gelesen.TryGetValue(fr, out var fertig))
+            {
+                return fertig;
+            }
+            FachrichtungsSpiel.Abschnitt? abschnitt = null;
+            if (fr != Spielstaende.Fisi && pakete is not null && pakete.TryGetValue(fr, out var paket))
+            {
+                var datei = Datei(datenordner, fr, paket.Stand);
+                string? fehler;
+                try
+                {
+                    var (wert, gruende) = FachrichtungsSpiel.Lesen(File.ReadAllBytes(datei), fr);
+                    fehler = wert is null ? string.Join("; ", gruende)
+                        : wert.Aufgaben.Count != paket.Aufgaben ? $"{wert.Aufgaben.Count} statt {paket.Aufgaben} Aufgaben" : null;
+                    abschnitt = fehler is null ? wert : null;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    fehler = e.GetType().Name;
+                }
+                if (fehler is not null)
+                {
+                    _fehlt.Add(fr);
+                    if (fehlerLog is not null)
+                    {
+                        Core.Diagnose.Fehlerprotokoll.Schreiben("Godot-Spiel: Spielaufgaben " + fr + " Stand " + paket.Stand + " laden nicht: " + fehler, fehlerLog);
+                    }
+                }
+            }
+            _gelesen[fr] = abschnitt;
+            return abschnitt;
+        }
+
+        /// <summary>true = die App hat Spielaufgaben dieser Fachrichtung angenommen, der Godot-Teil kann sie nicht genauso lesen.</summary>
+        public bool Fehlt(string fr)
+        {
+            Fuer(fr);
+            return _fehlt.Contains(fr);
+        }
     }
 }

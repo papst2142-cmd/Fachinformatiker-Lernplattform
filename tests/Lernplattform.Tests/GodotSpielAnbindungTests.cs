@@ -66,19 +66,108 @@ public sealed class GodotSpielAnbindungTests
         Assert.Empty(Ereignisse(ordner.Pfad));
     }
 
+    /// <summary>Die Spielaufgaben von FIAE wie im Paket (Quelle des Pakets lernen_ae), dazu die Zahl, die die App uebergibt.</summary>
+    private static readonly byte[] AeSpiel = File.ReadAllBytes(Path.Combine(Pfade.Wurzel, "inhalte_csharp", "spiel_fr", "ae", FachrichtungsSpiel.Datei));
+
+    private static readonly int AeZahl = FachrichtungsSpiel.Lesen(AeSpiel, "ae").Wert!.Aufgaben.Count;
+
+    /// <summary>Optionen &gt; Ausbildung auf FIAE, dann Figur auf Platz 1 dieser Fachrichtung (wie die App), alles geschrieben.</summary>
+    private static void FigurAnlegenAe(string ordner)
+    {
+        var schreiber = new LernstandSchreiber(new Lernstand(Path.Combine(ordner, Lernstand.DateiName)));
+        Assert.True(Core.Pruefung.Ausbildung.Waehlen(schreiber, "ae"));
+        FigurAnlegen(ordner);
+    }
+
+    /// <summary>Legt spiel.json wie die Paket-Ablage der App ab (Ordner lernen_ae/&lt;stand&gt;/).</summary>
+    private static void AePaketAblegen(string ordner, long stand, byte[] inhalt)
+    {
+        var datei = Path.Combine(ordner, "pakete", "lernen_ae", stand.ToString(CultureInfo.InvariantCulture), FachrichtungsSpiel.Datei);
+        Assert.Equal(datei, Path.Combine(new Core.Pakete.PaketAblage(ordner).Ordner, "lernen_ae", stand.ToString(CultureInfo.InvariantCulture),
+            FachrichtungsSpiel.Datei));
+        Directory.CreateDirectory(Path.GetDirectoryName(datei)!);
+        File.WriteAllBytes(datei, inhalt);
+    }
+
+    /// <summary>
+    /// Nicos Ziel "jede Fachrichtung spielt im Godot-Teil wie in der App": FIAE mit angenommenem Paket spielt genau den
+    /// Spielinhalt, den die App baut (gemeinsame Aufgaben plus die Aufgaben des Pakets, <see cref="FachrichtungsSpiel.InhaltFuer"/>).
+    /// </summary>
     [Fact]
-    public void AndereFachrichtung_NurAnsehen_SchreibtNichts()
+    public void AndereFachrichtung_MitPaket_SpieltDieAufgabenDerApp()
     {
         using var ordner = new TempOrdner();
-        FigurAnlegen(ordner.Pfad);
-        var vorher = Ereignisse(ordner.Pfad);
-        var schreiber = new LernstandSchreiber(new Lernstand(Path.Combine(ordner.Pfad, Lernstand.DateiName)));
-        Assert.True(Core.Pruefung.Ausbildung.Waehlen(schreiber, "ae"));
+        FigurAnlegenAe(ordner.Pfad);
+        AePaketAblegen(ordner.Pfad, 8, AeSpiel);
+        var a = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", Grundlage.Value, sperre: Vorgaenge.Sperren,
+            pakete: new Dictionary<string, SpielPaket> { ["ae"] = new(8, AeZahl) });
+        Assert.Null(a.NurAnsehen);
+        Assert.NotNull(a.Spiel);
+        Assert.Equal("ae", a.Verwaltung.Fachrichtung);
+        var app = FachrichtungsSpiel.InhaltFuer(Grundlage.Value.Stadt.Inhalt, "ae", FachrichtungsSpiel.Lesen(AeSpiel, "ae").Wert);
+        Assert.Equal(PythonJson.Standard(app["aufgaben"]), PythonJson.Standard(a.Verwaltung.SpielInhalt["aufgaben"]));
+        Assert.True(SpielDaten.Liste(a.Verwaltung.SpielInhalt["aufgaben"]).Count
+            > SpielDaten.Liste(Spielstaende.InhaltFuer(Grundlage.Value.Stadt.Inhalt, "ae")["aufgaben"]).Count);
+        a.Beenden();
+    }
+
+    /// <summary>Ohne angenommenes Paket spielt FIAE wie in der App mit den gemeinsamen Aufgaben (kein Grund zum Ansehen).</summary>
+    [Fact]
+    public void AndereFachrichtung_OhnePaket_SpieltGemeinsameAufgaben()
+    {
+        using var ordner = new TempOrdner();
+        FigurAnlegenAe(ordner.Pfad);
         var a = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", Grundlage.Value, sperre: Vorgaenge.Sperren);
+        Assert.Null(a.NurAnsehen);
+        Assert.NotNull(a.Spiel);
+        Assert.Equal(PythonJson.Standard(Spielstaende.InhaltFuer(Grundlage.Value.Stadt.Inhalt, "ae")["aufgaben"]),
+            PythonJson.Standard(a.Verwaltung.SpielInhalt["aufgaben"]));
+        a.Beenden();
+    }
+
+    /// <summary>
+    /// Nie still andere Aufgaben: hat die App ein Paket angenommen, das der Godot-Teil nicht genauso liest (Datei fehlt, andere
+    /// Zahl, kaputter Aufbau), schaut er nur zu, schreibt nichts und nennt den Grund in fehler.log.
+    /// </summary>
+    [Theory]
+    [InlineData("fehlt")]
+    [InlineData("zahl")]
+    [InlineData("kaputt")]
+    public void AndereFachrichtung_PaketNichtGleich_NurAnsehen_SchreibtNichts(string fall)
+    {
+        using var ordner = new TempOrdner();
+        FigurAnlegenAe(ordner.Pfad);
+        if (fall != "fehlt")
+        {
+            AePaketAblegen(ordner.Pfad, 8, fall == "kaputt" ? "{\"format\": 1"u8.ToArray() : AeSpiel);
+        }
+        var vorher = Ereignisse(ordner.Pfad);
+        var log = Path.Combine(ordner.Pfad, "fehler.log");
+        var a = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", Grundlage.Value, fehlerLog: log, sperre: Vorgaenge.Sperren,
+            pakete: new Dictionary<string, SpielPaket> { ["ae"] = new(8, fall == "zahl" ? AeZahl + 1 : AeZahl) });
         Assert.Null(a.Spiel);
         Assert.Equal(SpielAnbindung.GrundFachrichtung, a.NurAnsehen);
+        Assert.False(a.Takt(0.1, 1, 0, 0));
         a.Beenden();
         Assert.Equal(vorher, Ereignisse(ordner.Pfad));
+        Assert.Contains("Spielaufgaben ae Stand 8 laden nicht", File.ReadAllText(log), StringComparison.Ordinal);
+    }
+
+    /// <summary>Die Uebergabe traegt die Paket-Staende hin und zurueck; ungueltige Eintraege fallen weg.</summary>
+    [Fact]
+    public void Uebergabe_SpielPakete_HinUndZurueck()
+    {
+        var u = new Uebergabe("mittel", "2026-12-09", "PC", "1.56.0")
+        {
+            SpielPakete = new Dictionary<string, SpielPaket> { ["ae"] = new(8, 12), ["dv"] = new(3, 5) },
+        };
+        var zurueck = Uebergabe.Lesen(u.Json())!;
+        Assert.Equal(u.SpielPakete.OrderBy(e => e.Key), zurueck.SpielPakete.OrderBy(e => e.Key));
+        Assert.DoesNotContain("spiel_pakete", new Uebergabe("mittel", "2026-12-09", "PC", "1.56.0").Json(), StringComparison.Ordinal);
+        var o = System.Text.Json.Nodes.JsonNode.Parse(u.Json())!.AsObject();
+        o["spiel_pakete"]!["si"] = new System.Text.Json.Nodes.JsonObject { ["stand"] = 1, ["aufgaben"] = 1 };
+        o["spiel_pakete"]!["dv"]!["aufgaben"] = 0;
+        Assert.Equal(["ae"], Uebergabe.Lesen(o.ToJsonString())!.SpielPakete.Keys);
     }
 
     /// <summary>

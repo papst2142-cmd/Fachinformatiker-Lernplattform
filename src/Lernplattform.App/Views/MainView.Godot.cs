@@ -39,7 +39,7 @@ public partial class MainView
         try
         {
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
-            var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
+            var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben().MitSpielPaketen();
             uebergabe = MitFenster(uebergabe);
             SpeicherFreigeben();
             await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
