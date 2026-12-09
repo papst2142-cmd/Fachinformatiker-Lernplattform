@@ -92,7 +92,11 @@ public class SeitenwechselZeitenTests
         var gezeigt = main.IndexOf("Programm.SeitenwechselMessung.Gezeigt(", zeige, StringComparison.Ordinal);
         Assert.True(beginn > 0 && zeige > beginn && gezeigt > zeige);
         Assert.Contains("SeitenwechselMessung.Laeuft ? null", Lies("Programm", "ScrollMessung.cs"), StringComparison.Ordinal);
-        Assert.Contains("Path.Combine(ordner, SeitenwechselZeiten.DateiName)", Lies("Views", "DiagnoseTeil.cs"), StringComparison.Ordinal);
+        // die Anzeige in den Optionen baut den Bericht nicht bei jedem Seitenwechsel neu (Schluessel ohne seitenwechsel.log);
+        // Kopieren und Senden bauen ihn frisch (BerichtText), dort steht die Datei immer drin
+        var diagnose = Lies("Views", "DiagnoseTeil.cs");
+        Assert.DoesNotContain("Path.Combine(ordner, SeitenwechselZeiten.DateiName)", diagnose, StringComparison.Ordinal);
+        Assert.Contains("KopierenAsync(await Task.Run(BerichtText))", diagnose, StringComparison.Ordinal);
         Assert.Contains("Programm.SeitenwechselMessung.JeSeite()", Lies("Messung", "Messwerte.cs"), StringComparison.Ordinal);
     }
 }
