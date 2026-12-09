@@ -42,6 +42,7 @@ Hier nur Routinen, der heutige Stand und bleibende Regeln. Die ausfuehrliche Ges
 - Neue bleibende Regeln einer Welle hängen im passenden Abschnitt von `docs/REGELN.md` an, nie in `CLAUDE.md` (dort höchstens eine Verweiszeile für ein neues Thema); `CLAUDE.md` höchstens 46 080 Byte (`DokuGroesseTests`, Weisung P12-298).
 - Dauerregel P12-672 (Nico 05.12.2026): Erledigtes und Abgelaufenes (erledigte Sammelliste-Punkte, abgelaufene Ausnahmen, alte Stände und Nummern, Lehren, die schon in REGELN stehen) sofort ins Archiv (`docs/WELLEN_GESCHICHTE.md`), nicht erst bei Platznot; „Aktueller Stand“ ersetzen, nie anhängen; Grenze 46 080 Byte nie erhöhen (Ziel höchstens ~38 KB). Gilt auch für eigene Notizen.
 - `CLAUDE.md` aktuell halten und `START_Chat.md` als Übergabe für einen neuen Chat erneuern: am Ende jeder Welle/Phase auf eigenem Doku-Zweig ab `main` (keine Version) oder im nächsten regulären Commit.
+- Dauerregel Nico 09.12.2026: Nach jedem Release räumt Chat Fi-Austausch komplett auf (erledigte Meldungen, Weisungen, Anlagen, Bilder; README und Prüfsummen neu; Fi-Austausch README Ordnung 0). CC legt Bilder nur nach der Ordnung ab und hängt nichts Großes ohne Grund an.
 
 ## Projekt
 - Lernprogramm für die Fachinformatiker-Ausbildung (Systemintegration). Prioritäten: 1 Lernen, 2 Komfort/Tempo, 3 Spiel, 4 Verteilung.
