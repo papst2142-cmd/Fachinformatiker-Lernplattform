@@ -217,6 +217,18 @@ public class Spiel extends GodotActivity {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
             }
+        } else {
+            // Gegenprobe: Leisten ausdruecklich zeigen (Godot blendet sie im Vollbild-Fenstermodus sonst selbst aus,
+            // godot_spiel Lauf 48300892676: Gegenprobe zeigte "nein"); die Probe muss sie als sichtbar erkennen
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController steuerung = w.getInsetsController();
+                if (steuerung != null) {
+                    steuerung.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+                    steuerung.show(WindowInsets.Type.systemBars());
+                }
+            } else {
+                w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
         }
         handler.postDelayed(() -> leistenPruefen(anlass), 500);
     }
