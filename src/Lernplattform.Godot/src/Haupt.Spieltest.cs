@@ -42,7 +42,7 @@ public partial class Haupt
                 throw new InvalidOperationException("Ordner nicht leer: " + anlegen.NurAnsehen);
             }
             anlegen.Verwaltung.NeuerLauf(1);
-            anlegen.Verwaltung.Ablauf!.Profil("Spieltest", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+            anlegen.Verwaltung.Ablauf!.Profil("Spieltest", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "schwarz" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
             anlegen.Beenden();
             _test = SpielAnbindung.Oeffnen(ordner, "PC", g);
             var spiel = _test.Spiel ?? throw new InvalidOperationException("kein Spiel: " + _test.NurAnsehen);
