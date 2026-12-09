@@ -107,6 +107,13 @@ public partial class Haupt
             M.HorizontalAlignment.Right => Godot.Control.SizeFlags.ShrinkEnd,
             _ => Godot.Control.SizeFlags.Fill,
         };
+        // Reihe (WrapPanel) wie Avalonia: rechts/mittig ausgerichtet bekommt sie die ganze Breite und bricht erst um, wenn die Knoepfe
+        // nicht nebeneinander passen; Godots Schrumpfen nimmt sonst nur die Mindestbreite (ein Knopf je Zeile, Fund P2-C2 an DialogZeigen)
+        if (c is FlowContainer fluss && m.HorizontalAlignment is M.HorizontalAlignment.Right or M.HorizontalAlignment.Center)
+        {
+            fluss.Alignment = m.HorizontalAlignment == M.HorizontalAlignment.Right ? FlowContainer.AlignmentMode.End : FlowContainer.AlignmentMode.Center;
+            c.SizeFlagsHorizontal = Godot.Control.SizeFlags.Fill;
+        }
         c.SizeFlagsVertical = m.VerticalAlignment switch
         {
             M.VerticalAlignment.Top => Godot.Control.SizeFlags.ShrinkBegin,
