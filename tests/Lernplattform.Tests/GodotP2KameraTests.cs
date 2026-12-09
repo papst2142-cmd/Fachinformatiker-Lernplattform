@@ -25,7 +25,7 @@ public sealed class GodotP2KameraTests
     private static readonly Lazy<SpielGrundlage.Daten> Grundlage = new(() => SpielGrundlage.Laden(Lesen));
 
     /// <summary>Neuer Spielstand mit Figur (wie "Figur anlegen" der App) und das Spiel dazu.</summary>
-    private static SpielAnbindung SpielMitFigur(string ordner)
+    internal static SpielAnbindung SpielMitFigur(string ordner)
     {
         var a = SpielAnbindung.Oeffnen(ordner, "PC", Grundlage.Value, sperre: Vorgaenge.Sperren);
         a.Verwaltung.NeuerLauf(1);
