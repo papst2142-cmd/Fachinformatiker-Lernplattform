@@ -107,7 +107,7 @@ public static class Bau
     }
 
     public static Button Knopf(string text, Action? klick, string art = "primary", double hoehe = 46, bool frei = true) =>
-        new() { Text = text, Klick = klick, Art = art, Hoehe = hoehe, IsEnabled = frei, Opacity = frei ? 1.0 : 0.4, Name = text };
+        new() { Text = text, Klick = klick, Art = art, Hoehe = hoehe, IsEnabled = frei, Opacity = frei ? 1.0 : 0.4, Name = text, Margin = new Thickness(0, 0, 8, 8) };
 
     public static Control Balken(string name, string a, string b, double prozent, string wert = "", bool untereinander = false) =>
         new Balken
