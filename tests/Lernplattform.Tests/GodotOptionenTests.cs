@@ -106,4 +106,32 @@ public sealed class GodotOptionenTests
         Assert.DoesNotContain("Schrift.Knopf(", quelle[quelle.IndexOf("private void SpielwegAbschnitt", StringComparison.Ordinal)..quelle.IndexOf("internal const double AusgegrautDeckkraft", StringComparison.Ordinal)], StringComparison.Ordinal);
         Assert.DoesNotContain("NeuMessen", quelle, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Sammelliste 549 (Weisung GP-60): nach der Rueckkehr aus dem Godot-Teil zeigte die offene Seite weiter „noch nicht
+    /// gemessen“. Der Stand von grafikweg.json aendert sich mit jeder Messung; die Seite liest die Zeile im Sekundentakt neu,
+    /// sobald er sich aendert. Gegenprobe: ohne Datei bleibt der Stand gleich (keine Zeile neu).
+    /// </summary>
+    [Fact]
+    public void Zeile_FolgtDerMessung_WennDieSeiteOffenBleibt()
+    {
+        var daten = Path.Combine(Path.GetTempPath(), "godotoptionen_" + Guid.NewGuid().ToString("N"));
+        var ordner = Austausch.Ordner(daten);
+        Directory.CreateDirectory(ordner);
+        Assert.Equal(DateTime.MinValue, GodotOptionen.Stand(daten));
+        Assert.Equal(DateTime.MinValue, GodotOptionen.Stand(daten));
+        Assert.Equal(GodotOptionen.ZeilenAnfang + GodotOptionen.NochNichtGemessen, GodotOptionen.Zeile(daten));
+        var datei = Path.Combine(ordner, Austausch.GrafikwegDatei);
+        File.WriteAllText(datei, "{\"format\":1,\"weg\":\"opengl\",\"laeuft\":\"\",\"opengl\":{\"mitte_ms\":16.6,\"p95_ms\":18,\"bilder_je_s\":59.8,\"treiber\":\"x\"},\"vulkan\":{\"mitte_ms\":16.7,\"p95_ms\":18,\"bilder_je_s\":59.7,\"treiber\":\"y\"},\"datum\":\"09.12.2026\"}");
+        var erster = GodotOptionen.Stand(daten);
+        Assert.NotEqual(DateTime.MinValue, erster);
+        Assert.Equal("Neue Darstellung nutzt: OpenGL (gemessen am 09.12.2026: OpenGL 60, Vulkan 60 Bilder je Sekunde)", GodotOptionen.Zeile(daten));
+        File.SetLastWriteTimeUtc(datei, erster.AddSeconds(5));
+        Assert.NotEqual(erster, GodotOptionen.Stand(daten));
+        Directory.Delete(daten, true);
+
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views", "OptionenSeite.Grafik.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("            BelastungNeu();\n            GodotZeileNeu();\n", quelle, StringComparison.Ordinal);
+        Assert.Contains("var stand = Spiel.Godot.GodotOptionen.Stand(datenordner);", quelle, StringComparison.Ordinal);
+    }
 }

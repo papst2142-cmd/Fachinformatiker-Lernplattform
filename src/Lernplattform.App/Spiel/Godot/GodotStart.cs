@@ -9,7 +9,7 @@ namespace Lernplattform.Spiel.Godot;
 /// Phase 1 (Weisungen GP-31 B, GP-32; Plan GP-14 Schritte 3-5): Start des Godot-Teils aus der App. Schreibt die Uebergabe
 /// (Grafikstufe, Datum aus <see cref="Festzeit"/>, Geraet, App-Version) nach <c>&lt;Datenordner&gt;/godot/</c>, loescht die
 /// Rueckgabe der vorigen Runde und startet den Godot-Teil ueber <see cref="Starter"/> (je System: Windows Prozess
-/// <c>spiel/Spiel.exe</c>, Android Activity "Spiel" im Prozess ":spiel"). Phase 1 schrieb nichts in lernplattform.db; seit Phase 2 spielt der Godot-Teil dort weiter (<see cref="RundeImHintergrund"/>).
+/// <c>spiel/Spiel.exe</c>, Linux <c>spiel/Spiel</c>, Mac <c>spiel/Spiel.app</c>, Android Activity "Spiel" im Prozess ":spiel"). Phase 1 schrieb nichts in lernplattform.db; seit Phase 2 spielt der Godot-Teil dort weiter (<see cref="RundeImHintergrund"/>).
 /// Schalter in den Optionen: <c>OptionenSeite.Grafik.cs</c> (Nico Bild-OK GP-38); Abzweig am Spiel-Knopf: <c>MainView.Godot.cs</c>.
 /// </summary>
 public static class GodotStart
@@ -18,7 +18,8 @@ public static class GodotStart
     public const string Schluessel = "spiel_godot";
 
     /// <summary>Startet den Godot-Teil mit dem Austausch-Ordner und wartet, bis er endet. null = auf diesem System nicht
-    /// verfuegbar (Linux und Mac in Welle 1: Wahl ausgegraut, kein toter Knopf).</summary>
+    /// verfuegbar (Godot-Teil fehlt im Paket, z. B. Entwicklerbau: Wahl ausgegraut, kein toter Knopf). Seit Welle 2 (GP-58)
+    /// gibt es ihn unter Windows, Linux, Mac und Android.</summary>
     public static Func<string, Task>? Starter { get; set; }
 
     public static bool Verfuegbar => Starter is not null;

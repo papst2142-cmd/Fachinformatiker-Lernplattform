@@ -89,6 +89,13 @@ jobs:
           timeout 1800 "$GODOT" --headless --export-release "Windows" ../../ausgabe/godot/windows/Spiel.exe 2>&1 | grep -E "ERROR|WARNING" | grep -v "include_filter\|exclude_filter\|EditorSettings not" || true
           test -f ../../ausgabe/godot/windows/Spiel.exe
           echo "Export Windows: $(( $(date +%s) - s )) s"; du -sh ../../ausgabe/godot/windows/*
+      - name: Export Linux und Start-Test aus dem Export (Welle 2, GP-58)
+        run: |
+          set -euo pipefail
+          s=$(date +%s)
+          bash werkzeuge/godot/export.sh linux ausgabe/godot/linux
+          echo "Export Linux: $(( $(date +%s) - s )) s"
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_export
       - name: Probe-Schluessel (nur fuer Probe-APKs dieses Laufs)
         uses: actions/cache@v5
         with:
@@ -127,6 +134,12 @@ jobs:
           path: |
             ausgabe/starttest/
             ausgabe/spieltest/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-starttest-export
+          path: ausgabe/starttest_export/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         with:
@@ -329,3 +342,134 @@ jobs:
             unzip -l "$a" | awk '{print $4}' | grep -E "^lib/|^assets/[^/]*$|^assets/\.godot/mono" | grep -v libaot- | head -120
           done
           exit $rc
+
+  # Phase 1 Welle 2 (Weisung GP-58): Godot-Teil am Mac. Export auf dem Mac selbst (universal, dann auf den Prozessor des
+  # Pakets verkleinert und ad hoc signiert, wie baue_release.sh), danach zwei Runden kopflos und eine Runde mit Fenster
+  # (Grafikweg-Messung mit Neustart, wie aus der App). Ohne echten Mac ist das der Beleg bis zu Nicos MacBook-Test.
+  mac:
+    name: godot (Mac ${{ matrix.rid }}, Export und Runden)
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"os": "macos-15", "rid": "osx-arm64"}, {"os": "macos-15-intel", "rid": "osx-x64"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot (Mac) zwischenspeichern
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot_lager/mac
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-v1
+      - name: Export macOS
+        run: |
+          s=$(date +%s)
+          bash werkzeuge/godot/export.sh ${{ matrix.rid }} ausgabe/godot/mac
+          echo "Export: $(( $(date +%s) - s )) s"; du -sh ausgabe/godot/mac/Spiel.app ausgabe/godot/mac/Spiel.app/Contents/*/* | head -20
+      - name: Runden wie aus der App (kopflos zwei, mit Fenster eine mit Messung)
+        run: bash werkzeuge/godot/mac_probe.sh ausgabe/godot/mac/Spiel.app ausgabe/mac_probe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-mac-${{ matrix.rid }}
+          path: ausgabe/mac_probe/
+          if-no-files-found: warn
+
+  # Welle 2 (GP-58): echte Release-Bauteile Linux und Mac mit Godot-Teil ueber baue_release.sh (wie ci.yml/release.yml),
+  # danach der Godot-Teil aus dem fertigen Paket-Ordner eine Runde kopflos
+  release-linux:
+    name: release (linux-x64 mit Godot-Teil, wie ci.yml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Werkzeuge
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools > /dev/null
+      - name: Release-Dateien bauen (ohne Hochladen)
+        env:
+          PYTHON: python
+        run: |
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh linux-x64 release
+          echo "Bauteil linux-x64: $((SECONDS - s)) s"; ls -la release/release-linux-x64/
+          python -I -c "import json,collections;d=json.load(open('release/release-linux-x64/lizenzen-linux-x64.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
+      - name: Godot-Teil aus dem AppImage (ausfuehrbar, eine Runde kopflos)
+        run: |
+          set -euo pipefail
+          cd release && ./release-linux-x64/Fachinformatiker-Lernplattform.AppImage --appimage-extract > /dev/null
+          ls -la squashfs-root/usr/bin/spiel/
+          test -x squashfs-root/usr/bin/spiel/Spiel
+          a=$PWD/austausch/godot; mkdir -p "$a"
+          printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"ci"}' > "$a/uebergabe.json"
+          timeout 240 squashfs-root/usr/bin/spiel/Spiel --headless -- --austausch "$a" --ende-nach 5 > runde.log 2>&1 || true
+          grep -E "Stadt gerechnet|AUSTAUSCH|^BAU " runde.log | cut -c1-300
+          grep -q "^BAU release " runde.log && test -f "$a/ende.txt" && cat "$a/rueckgabe.json"
+
+  release-mac:
+    name: release (${{ matrix.rid }} mit Godot-Teil, wie ci.yml)
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"os": "macos-15", "rid": "osx-arm64"}, {"os": "macos-15-intel", "rid": "osx-x64"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot (Mac) zwischenspeichern
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot_lager/mac
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-v1
+      - name: Werkzeuge
+        run: dotnet tool install -g vpk --version 1.2.161
+      - name: Release-Dateien bauen (ohne Hochladen)
+        env:
+          PYTHON: python
+        run: |
+          s=$SECONDS
+          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          echo "Bauteil ${{ matrix.rid }}: $((SECONDS - s)) s"; ls -la release/release-${{ matrix.rid }}/
+          python -I -c "import json,collections;d=json.load(open('release/release-${{ matrix.rid }}/lizenzen-${{ matrix.rid }}.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
+      - name: Paket installieren (Nur fuer mich), Godot-Teil aus der installierten App
+        run: |
+          set -euo pipefail
+          app="$HOME/Applications/Fachinformatiker Lernplattform.app"
+          pkg=$(ls release/release-${{ matrix.rid }}/*.pkg)
+          if ! installer -pkg "$pkg" -target CurrentUserHomeDirectory; then
+            echo "INFO: installer ohne Administrator abgelehnt, Ersatzweg pkgutil --expand-full (wie pakete_und_update.sh)"
+            pkgutil --expand-full "$pkg" "$RUNNER_TEMP/pkg-entpackt"; mkdir -p "$HOME/Applications"
+            cp -R "$(find "$RUNNER_TEMP/pkg-entpackt" -maxdepth 3 -name "Fachinformatiker Lernplattform.app" -type d | head -n 1)" "$app"
+          fi
+          # das Paket startet die App nach der Installation selbst (postinstall von Velopack): wieder beenden
+          sleep 10; pkill -f "$app/Contents/MacOS/" || true; sleep 3
+          test -d "$app"; echo "App: $app"
+          codesign -dv "$app" 2>&1 | head -5 || true
+          codesign --verify --deep --strict "$app/Contents/MacOS/spiel/Spiel.app" && echo "Spiel.app im Paket: Signatur gueltig"
+          bash werkzeuge/godot/mac_probe.sh "$app/Contents/MacOS/spiel/Spiel.app" ausgabe/mac_paket kopflos
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-release-${{ matrix.rid }}
+          path: ausgabe/mac_paket/
+          if-no-files-found: warn
