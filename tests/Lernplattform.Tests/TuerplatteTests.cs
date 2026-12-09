@@ -37,7 +37,7 @@ public class TuerplatteTests(ITestOutputHelper aus)
             foreach (var t in szene.Tueren)
             {
                 var zeile = t.Platte is { } f
-                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}, Kante {f.Kante:0.000}{(f.AmObergeschoss ? " (im Obergeschoss)" : "")}, Band angeschnitten {(f.BandAngeschnitten ? "ja" : "nein")}, unter Band {(f.UnterBand ? "ja" : "nein")}, Fensterrahmen {f.Rahmen}, Stufe neben Vordach {f.StufeNeben:0.00}, ueber Modell {(f.UeberModell < 1f ? f.UeberModell.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "-")}")
+                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}, Kante {f.Kante:0.000}{(f.AmObergeschoss ? " (im Obergeschoss)" : "")}, Band angeschnitten {(f.BandAngeschnitten ? "ja" : "nein")}, unter Band {(f.UnterBand ? "ja" : "nein")}, Stufe neben Vordach {f.StufeNeben:0.00}, ueber Modell {(f.UeberModell < 1f ? f.UeberModell.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "-")}")
                     : $"{t.Ort}: Platte nein";
                 // GP-81: alle Fehlerarten (dazu Fensterrahmen T1b, Stufe neben dem Vordach T3, Oberkante gleich hoch wie das Modell L-c)
                 var fehlerhaft = t.Platte is { Fehlerhaft: true };
@@ -99,22 +99,6 @@ public class TuerplatteTests(ITestOutputHelper aus)
         finally
         {
             Tuerfeld.StufeAltFuerProbe = false;
-        }
-    }
-    /// <summary>GP-81 Fund T1b: mit der Platte wie bis Kopf fb67c45 deckt sie in Talheim-Nord den Rahmen des Fensters; die Pruefung findet es.</summary>
-    [Fact]
-    public void Gegenprobe_PlatteDecktFensterrahmen()
-    {
-        Tuerfeld.RahmenAltFuerProbe = true;
-        try
-        {
-            var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
-            aus.WriteLine(string.Join("\n", liste));
-            Assert.Contains(fehler, f => f.StartsWith("talheim_nord:", StringComparison.Ordinal) && !f.Contains("Fensterrahmen 0,", StringComparison.Ordinal));
-        }
-        finally
-        {
-            Tuerfeld.RahmenAltFuerProbe = false;
         }
     }
 

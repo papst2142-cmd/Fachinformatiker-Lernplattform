@@ -269,7 +269,7 @@ public static class StadtRechnen
         var mit = szene.Tueren.Where(t => t.Platte is not null).ToList();
         // GP-74/GP-81: alle Fehlerarten der Platte (Tuerfeld.Feld.Fehlerhaft), wie Test TuerplatteTests
         var fehler = mit.Where(t => t.Platte!.Value.Fehlerhaft)
-            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss}, Band angeschnitten {t.Platte!.Value.BandAngeschnitten}, Kante {t.Platte!.Value.Kante:0.000}, Fensterrahmen {t.Platte!.Value.Rahmen}, Stufe neben Vordach {t.Platte!.Value.StufeNeben:0.00}, ueber Modell {(t.Platte!.Value.UeberModell < 1f ? t.Platte!.Value.UeberModell.ToString("0.000", CultureInfo.InvariantCulture) : "-")})"))
+            .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Ort} (Fenster {t.Platte!.Value.Fenster}, ueber Obergeschoss {t.Platte!.Value.UeberObergeschoss}, Band angeschnitten {t.Platte!.Value.BandAngeschnitten}, Kante {t.Platte!.Value.Kante:0.000}, Stufe neben Vordach {t.Platte!.Value.StufeNeben:0.00}, ueber Modell {(t.Platte!.Value.UeberModell < 1f ? t.Platte!.Value.UeberModell.ToString("0.000", CultureInfo.InvariantCulture) : "-")})"))
             .ToList();
         var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {szene.Tueren.Count}, mit Platte {mit.Count}, deckt Fenster {fehler.Count}");
         return fehler.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", fehler);
