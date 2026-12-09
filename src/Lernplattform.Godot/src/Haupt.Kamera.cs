@@ -35,7 +35,8 @@ public partial class Haupt
         {
             EinstellungenDerKameraLesen(_kern);
             _kameraFuehrung = new KameraFuehrung(spiel);
-            _punktFaktor = PunktFaktor();
+            // Punkte wie Tafel und HUD (TafelMassstab, P2-C/P2-C2): Finger, Sticks, freier Bereich und Schilder in denselben Punkten
+            _punktFaktor = TafelMassstab;
             GD.Print($"KAMERA wie im Spiel, Punktfaktor {_punktFaktor:0.00}");
         }
         return _kameraFuehrung;
@@ -60,19 +61,6 @@ public partial class Haupt
         }
     }
 
-    /// <summary>Bildpunkte je Punkt wie die App (Android: dpi/160, Windows: dpi/96, sonst die Skalierung des Bildschirms).</summary>
-    private static float PunktFaktor()
-    {
-        var s = DisplayServer.WindowGetCurrentScreen();
-        var f = OS.GetName() switch
-        {
-            "Android" => DisplayServer.ScreenGetDpi(s) / 160f,
-            "Windows" => DisplayServer.ScreenGetDpi(s) / 96f,
-            _ => DisplayServer.ScreenGetScale(s),
-        };
-        return f is > 0.5f and < 8f ? f : 1f;
-    }
-
     partial void KameraFuehren(float dt, ref bool erledigt)
     {
         if (_messlauf || KameraJetzt() is not { } f)
@@ -90,11 +78,19 @@ public partial class Haupt
         _drehung = f.Aktuell.Drehung;
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
         DurchsichtNachKamera(f);
+        SchilderNachKamera(f);
+        EinrichtenNachKamera(f);
         erledigt = true;
     }
 
     /// <summary>Teil P2-B2: nach der Kamera die durchsichtigen Haeuser setzen (Haupt.Durchsicht.cs, Entwurf bis zum Bild-OK).</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f);
+
+    /// <summary>Teil P2-B (GP-64): nach der Kamera die Namensschilder ueber den Haeusern setzen (Haupt.KameraSchilder.cs, bis zum Bild-OK lokal).</summary>
+    partial void SchilderNachKamera(KameraFuehrung f);
+
+    /// <summary>Je Bild nach der Kamera: Markierung beim Einrichten (Vorschau, Auswahl; Haupt.KameraEinrichten.cs).</summary>
+    partial void EinrichtenNachKamera(KameraFuehrung f);
 
     /// <summary>Godot-Kamera genau auf die Lage der Engine setzen.</summary>
     private void KameraAnwenden(KameraFuehrung.Lage l, Vector3 ursprung)

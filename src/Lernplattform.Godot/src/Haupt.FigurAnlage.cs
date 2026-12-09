@@ -50,7 +50,10 @@ public partial class Haupt
         reihe.HorizontalAlignment = M.HorizontalAlignment.Right;
         reihe.Margin = new M.Thickness(0, 8, 0, 0);
         teile.Add(reihe);
-        var kasten = M.Bau.Flaeche(M.Bau.Stapel(10, teile), "card", "border", ecken: 16, innen: new M.Thickness(16));
+        var koerper = M.Bau.Stapel(10, teile);
+        // wie Dialog.Zeigen der App (FW6): rechts Platz fuer die Bildlaufleiste (RandFuerLeiste 12), Fund P2-C2
+        koerper.Margin = new M.Thickness(0, 0, 12, 0);
+        var kasten = M.Bau.Flaeche(koerper, "card", "border", ecken: 16, innen: new M.Thickness(16));
         var c = TafelZeichnen(kasten)!;
         // wie Dialog.Zeigen der App (karte.MaxWidth = 560, Schrift.Karte Innenabstand 16, Abstand 10; Funde D1/D2 GP-78)
         var breite = Math.Min(GetViewport().GetVisibleRect().Size.X - Px(32), Px(560));
