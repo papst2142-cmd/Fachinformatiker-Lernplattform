@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.54.2
+Gleiche Bedienung wie A 1.54.1; die Selbstprüfung beim Start misst jetzt genauer, was das erste Öffnen der Karteikarten bremst.
+
+- Die eingebaute Selbstprüfung notiert beim ersten Öffnen der Karteikarten, wie lange das Wechseln der Seite und das Zeichnen der ersten Bilder dauert. Im Programm ändert sich dadurch nichts.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.54.1
 Fehlerbehebungen im Lernteil.
 
