@@ -163,8 +163,17 @@ public sealed class SpielHud
 
     // ---------- Ort-Handlungen ----------
 
+    /// <summary>
+    /// Zustandswahl wie <c>SpielSeite.HandlungModus</c> der App (Weisung GP-70 Fund C12): mit 3D gilt die Handlung (unten nur „F: …“
+    /// am PC, Hinweis oben als Zeile, Ich-Sicht als rundes Auge, Handy-Symbol) in jedem Zustand ausser beim Einrichten; beim
+    /// Einrichten zeigt die App unten die volle Tafel (Hinweis, Knoepfe des Orts mit „Fertig“, Einrichten-Tafel), ohne Ich-Sicht und
+    /// ohne Handy. Die volle Tafel mit Textknopf „Ich-Sicht“ und Handy-Knopf unten gibt es in der App nur ohne 3D oder in der
+    /// Gegenprobe des Start-Tests (<c>MenueAltFuerTests</c>); beides kennt das Godot-Spiel nicht (es zeichnet immer 3D).
+    /// </summary>
+    public static bool HandlungModus(StadtSpiel spiel) => !spiel.Einrichten;
+
     /// <summary>Die Haupthandlung (erste der Liste des Kerns) oder null.</summary>
-    public static Handlung? Haupt(StadtSpiel spiel) => spiel.Einrichten ? null : spiel.Haupthandlung;
+    public static Handlung? Haupt(StadtSpiel spiel) => HandlungModus(spiel) ? spiel.Haupthandlung : null;
 
     /// <summary>Symbol des runden Knopfs je Art der Handlung (wie die App: Tuer, Bus, Hand).</summary>
     public static string Symbol(Handlung h) => h.Art switch
