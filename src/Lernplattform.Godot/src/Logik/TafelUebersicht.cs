@@ -376,7 +376,7 @@ public sealed partial class Tafel
         }
         else if (aktion == "lernen")
         {
-            _wege?.Karten(null, null);   // im Godot-Teil ohne Weg in den Lernteil (null)
+            _wege?.Karten(null, null);
         }
         else if (aktion == "schlafen")
         {

@@ -67,7 +67,7 @@ public partial class Haupt
                 _tafelEbeneSpiel.Visible = false;
             }
         };
-        _spielTafel = new Tafel(_tafelSitzung, TafelVerlassen);
+        _spielTafel = new Tafel(_tafelSitzung, TafelVerlassen, LernWege());
         _spielTafel.Gezeichnet += () => _tafelNeuZeichnen = true;
         if (kern.Spiel is { } spiel)
         {

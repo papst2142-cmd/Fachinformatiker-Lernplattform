@@ -200,4 +200,26 @@ public sealed partial class GodotP2TafelTests
         // ohne Aussehen: Vorgabe wie in der App, ohne Fehler
         Assert.StartsWith("#", FigurAnlageFarben.Kapsel(null).Koerper, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Handlung "lernen" (Schreibtisch/Lernplatz) nimmt den Weg in den Lernteil wie die App (SpielWege.Karten ohne Fachbereich und
+    /// Thema); im Godot-Teil beendet dieser Weg die Runde und die App oeffnet die Karteikarten (Haupt.LernWege, GP-P2).
+    /// </summary>
+    [Fact]
+    public void Lernen_NimmtDenWegInDenLernteil()
+    {
+        using var ordner = new TempOrdner();
+        var a = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", Grundlage.Value, sperre: Vorgaenge.Sperren);
+        a.Verwaltung.NeuerLauf(1);
+        a.Verwaltung.Ablauf!.Profil("Nico", Aussehen("kurz", "cyan"), Core.Spiel.Ereignisse.Normal);
+        a.Beenden();
+        var kern = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", Grundlage.Value, sperre: Vorgaenge.Sperren);
+        Assert.NotNull(kern.Spiel);
+        var wege = new List<string>();
+        var tafel = new Tafel(new TafelSitzung(kern, Grundlage.Value, ordner.Pfad), () => { },
+            new SpielWege((fach, thema) => wege.Add("karten|" + fach + "|" + thema), t => wege.Add("treffer|" + t.Titel)));
+        tafel.AktionAusfuehren("lernen");
+        kern.Beenden();
+        Assert.Equal(["karten||"], wege);
+    }
 }
