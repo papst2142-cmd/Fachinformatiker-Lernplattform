@@ -20,7 +20,8 @@ internal static class GodotSpielStart
 
     /// <summary>
     /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
-    /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Ohne den
+    /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Die letzte Runde
+    /// ist die Gegenprobe der Leisten-Pruefung (GP-56 Fund 1: Systemleisten bleiben an). Ohne den
     /// Zusatz geschieht nichts.
     /// </summary>
     public static void Probe(Activity a)
@@ -49,6 +50,8 @@ internal static class GodotSpielStart
             var version = typeof(GodotSpielStart).Assembly.GetName().Version?.ToString(3) ?? "";
             for (var r = 1; r <= n; r++)
             {
+                // GP-56 Fund 1: die letzte Runde (ab 2 Runden) laesst die Systemleisten an (Gegenprobe der Leisten-Pruefung)
+                Zusatz = n >= 2 && r == n ? new[] { "--ende-nach", "8", "--leisten-gegenprobe" } : new[] { "--ende-nach", "8" };
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
                 var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version));
                 // GP-50 Fund 5: wie der Spiel-Knopf (MainView.GodotSpielAsync) vor jeder Runde Speicher freigeben

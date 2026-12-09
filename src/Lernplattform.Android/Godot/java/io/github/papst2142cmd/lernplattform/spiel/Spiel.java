@@ -1,10 +1,16 @@
 package io.github.papst2142cmd.lernplattform.spiel;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 
 import org.godotengine.godot.GodotActivity;
 
@@ -39,6 +45,14 @@ public class Spiel extends GodotActivity {
     private File ende;
     private File ordner;
 
+    /**
+     * GP-56 Fund 1 (Nico S24/Lenovo 09.12.2026: untere Android-Leiste sichtbar, auch im Startbild): nur fuer die Emulator-Probe
+     * ("--leisten-gegenprobe" in command_line_params) bleiben die Systemleisten an; die Probe muss diese Runde als sichtbar
+     * erkennen, sonst misst sie nichts.
+     */
+    private boolean leistenGegenprobe;
+    private Boolean leistenVorher;
+
     /** GP-36 Punkt 4: so lange ohne Fortschritt waehrend einer Messung = Haenger (gleich Waechter.Grenze, nicht lockern). */
     static final long GRENZE_MS = 20_000;
     private static final Pattern MESS_BEGINN = Pattern.compile("\"mess_beginn\"\\s*:\\s*true");
@@ -51,6 +65,15 @@ public class Spiel extends GodotActivity {
                 schliessen("ende.txt");
                 return;
             }
+            // GP-56 Fund 1: zeigt Android die Leisten wieder (z. B. Godot beim Aufbau seines Fensters), sofort wieder aus
+            Boolean sichtbar = zu ? null : leistenSichtbar();
+            if (sichtbar != null && !sichtbar.equals(leistenVorher)) {
+                Log.i(TAG, "LEISTEN wechsel sichtbar=" + (sichtbar ? "ja" : "nein") + " pid=" + Process.myPid());
+                leistenVorher = sichtbar;
+                if (sichtbar && !leistenGegenprobe) {
+                    leistenAus("wieder");
+                }
+            }
             if (!zu) {
                 handler.postDelayed(this, 100);
             }
@@ -61,8 +84,12 @@ public class Spiel extends GodotActivity {
     public void onCreate(Bundle savedInstanceState) {
         String[] params = getIntent() != null ? getIntent().getStringArrayExtra("command_line_params") : null;
         if (params != null) {
-            for (int i = 0; i + 1 < params.length; i++) {
-                if ("--austausch".equals(params[i])) {
+            for (int i = 0; i < params.length; i++) {
+                // Schalter ohne Wert: auch als letzter Eintrag (godot_spiel Lauf 48296658105: Gegenprobe nie erkannt)
+                if ("--leisten-gegenprobe".equals(params[i])) {
+                    leistenGegenprobe = true;
+                }
+                if ("--austausch".equals(params[i]) && i + 1 < params.length) {
                     ordner = new File(params[i + 1]);
                     ende = new File(ordner, "ende.txt");
                 }
@@ -70,6 +97,10 @@ public class Spiel extends GodotActivity {
         }
         Log.i(TAG, "spiel_start pid=" + Process.myPid() + " ende=" + ende);
         super.onCreate(savedInstanceState);
+        // sobald Godot sein Fenster hat (noch in onCreate, vor dem ersten Bild des Startbilds) ausblenden. Nicht vor
+        // super.onCreate: dort gibt es noch kein DecorView, getInsetsController() warf eine NullPointerException (godot_spiel
+        // Lauf 48289208887, Emulator: Spiel stuerzte beim Start ab)
+        leistenAus("start");
         handler.postDelayed(pruefen, 100);
         waechterStarten();
     }
@@ -140,6 +171,92 @@ public class Spiel extends GodotActivity {
         }, "LP-Waechter");
         t.setDaemon(true);
         t.start();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        leistenAus("resume");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            // nach Benachrichtigungen, Dialogen, Rueckkehr aus dem Hintergrund oder Wischen vom Rand: wieder ausblenden
+            leistenAus("fokus");
+        }
+    }
+
+    /**
+     * GP-56 Fund 1: Systemleisten (Status- und Navigationsleiste) aus, wie die App im Spiel (MainActivity, Vollbild.Geraet):
+     * ab Android 11 ueber den WindowInsetsController mit "nach Wischen kurz zeigen", darunter mit IMMERSIVE_STICKY; bis an den
+     * Rand neben der Kamera-Aussparung (ab Android 9). Das Theme "Fullscreen" allein blendet nur die Statusleiste aus.
+     * Danach (500 ms) prueft eine Zeile "LEISTEN nach=<Anlass> sichtbar=ja|nein", ob Android die Navigationsleiste zeigt
+     * (Emulator-Probe werkzeuge/godot/emulator.sh).
+     */
+    private void leistenAus(String anlass) {
+        Window w = getWindow();
+        if (w == null || w.peekDecorView() == null) {
+            return;
+        }
+        if (!leistenGegenprobe) {
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lage = w.getAttributes();
+                lage.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lage);
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController steuerung = w.getInsetsController();
+                if (steuerung != null) {
+                    steuerung.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    steuerung.hide(WindowInsets.Type.systemBars());
+                }
+            } else {
+                w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+            }
+        } else {
+            // Gegenprobe: Leisten ausdruecklich zeigen (Godot blendet sie im Vollbild-Fenstermodus sonst selbst aus,
+            // godot_spiel Lauf 48300892676: Gegenprobe zeigte "nein"); die Probe muss sie als sichtbar erkennen
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController steuerung = w.getInsetsController();
+                if (steuerung != null) {
+                    steuerung.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+                    steuerung.show(WindowInsets.Type.systemBars());
+                }
+            } else {
+                w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        }
+        handler.postDelayed(() -> leistenPruefen(anlass), 500);
+    }
+
+    /** true, wenn Android die Navigationsleiste gerade zeigt (null: noch kein Fenster). */
+    private Boolean leistenSichtbar() {
+        Window w = getWindow();
+        View v = w != null ? w.peekDecorView() : null;
+        if (v == null) {
+            return null;
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsets e = v.getRootWindowInsets();
+            return e == null ? null : e.isVisible(WindowInsets.Type.navigationBars());
+        }
+        return (v.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0;
+    }
+
+    private void leistenPruefen(String anlass) {
+        if (zu) {
+            return;
+        }
+        Boolean sichtbar = leistenSichtbar();
+        if (sichtbar == null) {
+            return;
+        }
+        Log.i(TAG, "LEISTEN nach=" + anlass + " sichtbar=" + (sichtbar ? "ja" : "nein")
+                + (leistenGegenprobe ? " gegenprobe=ja" : "") + " pid=" + Process.myPid());
     }
 
     private static boolean gleich(String a, String b) {

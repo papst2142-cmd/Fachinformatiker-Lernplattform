@@ -9,6 +9,13 @@ Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach d
 - Der Problembericht zeigt bei langsamen Bildern im Lernteil jetzt auch, was die App in diesem Moment getan hat (zum Beispiel Layout, eine bestimmte Seite vorbereiten, eine neue Fenstergröße), dazu jede längere Arbeit der Oberfläche. Unter Windows stehen dort zusätzlich die Bildraten aller Bildschirme und der Takt der Windows-Uhr.
 - Lernstand und Spielstände bleiben erhalten.
 
+## A 1.55.4
+Zwei Fehlerbehebungen an der neuen Darstellung (Godot, Test).
+
+- Am Handy und Tablet läuft die neue Darstellung jetzt im echten Vollbild wie die App: Die Leisten von Android (unten Zurück, Start, Übersicht) sind ausgeblendet, schon im Startbild, in der Stadt, nach der Messung und nach der Rückkehr aus dem Hintergrund. Wischt du vom Rand, erscheinen sie kurz und verschwinden wieder.
+- Die Wege von der Straße zu den Türen liegen wieder glatt und eben bis an die Tür. Vorher lief bei einigen Gebäuden (zum Beispiel am Kaufhaus) eine schräge Rinne quer durch den Weg.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.55.3
 Der Wechsel zwischen den Seiten der Lernplattform geht schneller, vor allem auf Tablets und Handys.
 
