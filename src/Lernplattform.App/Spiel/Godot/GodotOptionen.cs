@@ -56,6 +56,17 @@ public static class GodotOptionen
         return $"{ZeilenAnfang}{GrafikwegStand.Name(stand.Weg)} (gemessen am {stand.Datum}: {werte})";
     }
 
+    /// <summary>
+    /// Sammelliste 549 (Weisung GP-60): Stand von <c>grafikweg.json</c> (Zeit der letzten Aenderung, ohne Datei
+    /// <see cref="DateTime.MinValue"/>). Die Seite Optionen &gt; Grafik bleibt sichtbar, waehrend der Godot-Teil laeuft und misst;
+    /// sie liest die Zeile neu, sobald sich dieser Stand aendert (Blick einmal je Sekunde, ohne die Datei zu lesen).
+    /// </summary>
+    public static DateTime Stand(string datenordner)
+    {
+        var datei = Path.Combine(Austausch.Ordner(datenordner), Austausch.GrafikwegDatei);
+        return File.Exists(datei) ? File.GetLastWriteTimeUtc(datei) : DateTime.MinValue;
+    }
+
     /// <summary>Zeile aus dem Datenordner (<c>&lt;Datenordner&gt;/godot/grafikweg.json</c>).</summary>
     public static string Zeile(string datenordner) =>
         Zeile(GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(datenordner), Austausch.GrafikwegDatei))));
