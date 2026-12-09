@@ -9,10 +9,11 @@
                 "Stadtbau.dll", "Stadtbau.App.dll", "Stadtbau.Core.dll", "Stadtbau.deps.json", "Stadtbau.runtimeconfig.json"]
   },
   "zusaetze": [
-    {"id": "Godot Engine", "version": "4.6.3-stable", "plattformen": ["win-x64", "android-arm64"], "programme": ["Lernplattform"], "godot": true, "lizenz": "MIT",
+    {"id": "Godot Engine", "version": "4.6.3-stable", "plattformen": ["win-x64", "linux-x64", "osx-arm64", "osx-x64", "android-arm64"], "programme": ["Lernplattform"], "godot": true, "lizenz": "MIT",
      "quelle": "https://github.com/godotengine/godot (Tag 4.6.3-stable)",
-     "beschreibung": "Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe (Exportvorlage mit eingebetteten Projektdaten), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).",
-     "dateien": ["Spiel.exe", "libgodot_android.so"], "texte": ["Godot_MIT.txt", "Godot_COPYRIGHT_4.6.3.txt"]},
+     "beschreibung": "Spiel-Engine des Godot-Teils (neue Darstellung, Test): Windows spiel/Spiel.exe und Linux spiel/Spiel (Exportvorlage mit eingebetteten Projektdaten), Mac spiel/Spiel.app (Exportvorlage, Projektdaten .pck und Buendel-Dateien des Godot-Exports), Android Activity Spiel (godot-lib, libgodot_android.so). Die Engine enthaelt Fremdteile, die in COPYRIGHT.txt von Godot mit ihren Lizenzen stehen (mitgeliefert).",
+     "dateien": ["Spiel.exe", "Spiel", "Fachinformatiker Lernplattform Spiel", "Fachinformatiker Lernplattform Spiel.pck", "Info.plist", "PkgInfo", "CodeResources",
+                 "PrivacyInfo.xcprivacy", "icon.icns", "libgodot_android.so"], "texte": ["Godot_MIT.txt", "Godot_COPYRIGHT_4.6.3.txt"]},
     {"id": "LLVM libc++ (Android NDK)", "version": "aus godot-lib 4.6.3", "plattformen": ["android-arm64"], "programme": ["Lernplattform"], "godot": true, "lizenz": "Apache-2.0 WITH LLVM-exception",
      "quelle": "https://github.com/llvm/llvm-project (libcxx), mitgeliefert im Android NDK",
      "beschreibung": "C++-Standardbibliothek libc++_shared.so, die Godots Android-Bibliothek mitbringt",

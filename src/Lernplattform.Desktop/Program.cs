@@ -71,11 +71,12 @@ sealed class Program
         {
             // Welle Grafik G1: GPU-Auslastung nur, wo das System sie liefert (sonst „nicht verfügbar“)
             Lernplattform.Core.Spiel.Probe.Belastung.GpuProzentQuelle = WindowsGpu.Abfragen;
-            // Phase 1 (GP-31 B, Welle 1 nur Windows und Android): Godot-Teil im Unterordner spiel/ des Pakets
-            if (GodotProzess.Programm() is { } spiel)
-            {
-                Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => GodotProzess.Starten(spiel, ordner);
-            }
+        }
+        // Phase 1 (GP-31 B): Godot-Teil im Unterordner spiel/ des Pakets; Welle 2 (Weisung GP-58): auch Linux (AppImage) und
+        // Mac (spiel/Spiel.app). Fehlt er (z. B. Entwicklerbau), bleibt "Godot (Test)" in den Optionen ausgegraut.
+        if (GodotProzess.Programm() is { } spiel)
+        {
+            Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => GodotProzess.Starten(spiel, ordner);
         }
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
