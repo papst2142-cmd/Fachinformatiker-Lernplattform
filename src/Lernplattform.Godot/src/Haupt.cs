@@ -427,7 +427,11 @@ public partial class Haupt : Node3D
         SpielHakenTakt(delta);
         KameraSetzen((float)delta);
         VorwaermSchritt();
-        KachelnAnwenden(false);
+        // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
+        if (_kern?.Spiel?.ImInnenraum != true)
+        {
+            KachelnAnwenden(false);
+        }
         InstanzenAuswaehlen();
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
