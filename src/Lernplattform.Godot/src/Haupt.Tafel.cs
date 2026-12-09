@@ -117,7 +117,7 @@ public partial class Haupt
     {
         if (_d is null)
         {
-            return Math.Min(45.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 45.0);
+            return 45.0 * LadeAnteil();
         }
         if (_vorwaermen >= 0 || _messPhase == 0)
         {
@@ -141,9 +141,11 @@ public partial class Haupt
     private void StartbildSchritt()
     {
         var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
-        if (!fotoStartbild && (_d is not null || Arg("--foto")))
+        // GP-53 (Nico F2 = b): waehrend einer Messung bleibt das Startbild mit Ring und Zahl vorn, auch wenn die Stadt
+        // schon da ist (die Messung zeichnet die Stadt dahinter); die Stadt erscheint erst bei 100 %
+        if (!fotoStartbild && ((_d is not null && !MessungLaeuft) || Arg("--foto")))
         {
-            if (_startbild is not null)
+            if (_startbild is not null && (Arg("--foto") || StartbildAuslauf()))
             {
                 _startbild.QueueFree();
                 _startbild = null;
@@ -194,16 +196,227 @@ public partial class Haupt
         // langsam drehen: eine Umdrehung in 4 s (Fotos: fest nach --startbild-drehung Grad)
         _startbildRing!.Drehung = fotoStartbild ? Mathf.DegToRad((float)FotoZahl("--startbild-drehung"))
             : (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
-        // Prozent: waehrend einer Messung dieselbe Zahl wie die Tafel (die Tafel kommt erst, wenn die Stadt da ist), sonst
-        // nach Zeit bis 95 % (Stadt rechnen, erwartet 30 s)
+        // Prozent: waehrend einer Messung nach ihrem Fortschritt (Stadt rechnen, vorwaermen, messen), sonst nach der
+        // erwarteten Ladezeit dieses Geraets (GP-51: Option c); immer ruhig (hoechstens 7 Punkte je Sekunde, nie zurueck)
         var fest = fotoStartbild ? FotoZahl("--startbild-prozent") : (double?)null;
-        var prozent = (int)Math.Floor(fest ?? (_grafikweg is { MessBeginn: true }
+        var prozent = (int)Math.Floor(fest ?? Ruhig(Gesamt(MessungLaeuft
             ? TafelProzent(_uhr.Elapsed.TotalMilliseconds)
-            : Math.Min(95.0, _tafelUhr.Elapsed.TotalSeconds / 30.0 * 95.0)));
+            : 100.0 * LadeAnteil())));
+        StartbildProzent(prozent);
+    }
+
+    /// <summary>Nur drehen (alter Prozess wartet auf die Uebernahme).</summary>
+    private void StartbildDrehen()
+    {
+        if (_startbildRing is not null)
+        {
+            _startbildRing.Drehung = (float)(_tafelUhr.Elapsed.TotalSeconds % 4.0 / 4.0 * Mathf.Tau);
+        }
+    }
+
+    private void StartbildProzent(int prozent)
+    {
         if (prozent != _startbildRing!.Prozent)
         {
             _startbildRing.Prozent = prozent;
             _startbildZahl!.Text = prozent + " %";
+        }
+    }
+
+    /// <summary>GP-50 Fund 6: so lange fuellt der Ring des Startbilds nach dem Laden bis 100 %, dann blendet es aus.</summary>
+    public const double StartbildBlendeMs = 300;
+
+    /// <summary>
+    /// GP-51 Punkt 1 (Nico: "Ladesequenz noch ein bisschen ruhiger"): der Ring laeuft nach dem Laden hoechstens so schnell aus
+    /// (Prozentpunkte der Gesamtzahl je Sekunde), dass er im 1-s-Raster nie mehr als 10 Punkte springt.
+    /// </summary>
+    public const double AuslaufProSekunde = 7;
+
+    /// <summary>GP-51 Punkt 1 (Option c): erwartete Ladezeit je Geraet aus dem letzten Start (Datei im Austausch-Ordner).</summary>
+    public const string LadezeitDatei = "ladezeit.txt";
+
+    /// <summary>Erster Start ohne Schaetzung: eher zu lang (PC rund 10 s, Lenovo laenger), damit der Ring nie lange steht.</summary>
+    public const double LadezeitVorgabeMs = 30_000;
+
+    private double? _ladezeitMs;
+
+    /// <summary>
+    /// Anteil 0..0,99 waehrend die Stadt gerechnet wird: gleichmaessig bis 90 % bei der erwarteten Ladezeit, danach naehert er
+    /// sich langsam 99 % (steht also nie still und springt nie). Erwartung = letzte gemessene Ladezeit dieses Geraets.
+    /// </summary>
+    private double LadeAnteil()
+    {
+        _ladezeitMs ??= LadezeitLesen();
+        var t = _tafelUhr.Elapsed.TotalMilliseconds;
+        var erwartet = _ladezeitMs.Value;
+        return t <= erwartet ? 0.9 * t / erwartet : 0.9 + (0.09 * (1 - Math.Exp(-(t - erwartet) / erwartet)));
+    }
+
+    private double LadezeitLesen()
+    {
+        try
+        {
+            if (AustauschOrdner() is { } o && Austausch.Lesen(Path.Combine(o, LadezeitDatei)) is { } t
+                && double.TryParse(t.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) && ms is > 500 and < 600_000)
+            {
+                return ms;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return LadezeitVorgabeMs;
+    }
+
+    /// <summary>Nach dem Aufbau: Ladezeit dieses Starts (ms ab Programmstart) fuer die naechste Schaetzung merken.</summary>
+    private void LadezeitMerken()
+    {
+        try
+        {
+            if (AustauschOrdner() is { } o)
+            {
+                Austausch.Schreiben(Path.Combine(o, LadezeitDatei), _tafelUhr.Elapsed.TotalMilliseconds.ToString("0", CultureInfo.InvariantCulture));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("LADEZEIT " + e.Message);
+        }
+    }
+
+    private double _ruhig = -1, _ruhigZeit;
+
+    /// <summary>
+    /// GP-51 Punkt 1: angezeigte Gesamtzahl. Sie folgt dem Ziel hoechstens <see cref="AuslaufProSekunde"/> Punkte je Sekunde,
+    /// geht nie zurueck und beginnt in jedem Prozess bei der Zahl, mit der der Abschnitt beginnt (nach einem Neustart also
+    /// dort, wo der vorige Prozess aufgehoert hat).
+    /// </summary>
+    private double Ruhig(double ziel)
+    {
+        var t = _tafelUhr.Elapsed.TotalSeconds;
+        if (_ruhig < 0)
+        {
+            _ruhig = _balken.Basis;
+            _ruhigZeit = t;
+        }
+        // nach einem langen Bild (Aufbau der Stadt) nicht nachholen: sonst springt die Zahl genau dann
+        var dt = Math.Clamp(t - _ruhigZeit, 0, 0.25);
+        _ruhigZeit = t;
+        if (ziel > _ruhig)
+        {
+            _ruhig = Math.Min(ziel, _ruhig + (AuslaufProSekunde * dt));
+        }
+        return _ruhig;
+    }
+    private double _startbildEndeAb = -1;
+
+    /// <summary>
+    /// GP-50 Fund 6 (Nico: "der Balken laeuft sichtbar bis 100 %, bevor das naechste Bild erscheint"): ist die Stadt da, fuellt
+    /// sich der Ring des Startbilds ruhig bis zum Ende seines Abschnitts (100 %) und das Startbild blendet aus, statt bei
+    /// etwa 90 % zu verschwinden (GP-53: auch nach einer Messung ohne Neustart erst hier, die Stadt erscheint bei 100 %).
+    /// true = fertig, Startbild entfernen.
+    /// </summary>
+    private bool StartbildAuslauf()
+    {
+        var t = _tafelUhr.Elapsed.TotalMilliseconds;
+        if (_startbildEndeAb < 0)
+        {
+            _startbildEndeAb = t;
+            _startbildFertigAb = -1;
+        }
+        const double ziel = 100;
+        var jetzt = Ruhig(ziel);
+        if (_startbildRing is not null && _startbildFertigAb < 0)
+        {
+            StartbildProzent((int)Math.Floor(jetzt));
+        }
+        if (_startbildFertigAb < 0 && jetzt >= ziel)
+        {
+            _startbildFertigAb = t;
+        }
+        var alpha = _startbildFertigAb < 0 ? 1f : (float)(1 - Math.Clamp((t - _startbildFertigAb) / StartbildBlendeMs, 0, 1));
+        foreach (var kind in _startbild!.GetChildren())
+        {
+            if (kind is CanvasItem c)
+            {
+                c.Modulate = new Color(1, 1, 1, alpha);
+            }
+        }
+        return alpha <= 0;
+    }
+
+    private double _startbildFertigAb = -1;
+
+    /// <summary>true, solange das Startbild steht oder ausblendet (die Tafel der Bau-Bilder nie zugleich: kein Mischbild).</summary>
+    private bool StartbildVorn => _startbild is not null;
+
+    /// <summary>Eine Grafikweg-Messung laeuft in diesem Prozess (auch waehrend die Stadt dafuer gerechnet wird).</summary>
+    private bool MessungLaeuft => _grafikweg is { MessBeginn: true };
+
+    /// <summary>
+    /// GP-50 Fund 6: eine Prozentzahl ueber alle Starts der ersten Einrichtung, sie springt nie zurueck. Abschnitte:
+    /// OpenGL messen 0-40, Vulkan messen 40-80, danach das Spiel laden 80-100; ohne Messung 0-100.
+    /// </summary>
+    private (double Basis, double Breite) _balken = (0, 100);
+
+    public const double AbschnittOpenGl = 0, AbschnittVulkan = 40, AbschnittLaden = 80, AbschnittBreiteMessung = 40;
+    /// <summary>Datei im Austausch-Ordner: der naechste Start zeigt den Ladebalken ab dieser Zahl (gilt 2 Minuten).</summary>
+    public const string LadebalkenDatei = "ladebalken.txt";
+
+    private double Gesamt(double lokal) => _balken.Basis + (_balken.Breite * Math.Clamp(lokal, 0, 100) / 100.0);
+
+    /// <summary>
+    /// Abschnitt nach dem Plan dieses Starts (siehe <see cref="_balken"/>). Eine Datei statt eines Startarguments, weil
+    /// Android beim Neustart (ProcessPhoenix) keine eigenen Argumente weitergibt; sie gilt nur einmal und nur 2 Minuten.
+    /// </summary>
+    private void AbschnittSetzen(string ordner, GrafikwegPlan plan)
+    {
+        double? ab = null;
+        var datei = Path.Combine(ordner, LadebalkenDatei);
+        try
+        {
+            if (File.Exists(datei))
+            {
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(datei) < TimeSpan.FromMinutes(2)
+                    && double.TryParse(File.ReadAllText(datei).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+                {
+                    ab = v;
+                    _balkenAusDatei = v;
+                }
+                File.Delete(datei);
+            }
+        }
+        catch (IOException)
+        {
+            // ohne Datei zaehlt der Balken dieses Starts von 0
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        _balken = plan.Tun switch
+        {
+            GrafikwegTun.Messen => (plan.Weg == GrafikwegStand.Vulkan ? AbschnittVulkan : AbschnittOpenGl, AbschnittBreiteMessung),
+            GrafikwegTun.Spielen when ab is > 0 and < 100 => (ab.Value, 100 - ab.Value),
+            GrafikwegTun.Neustart => _balken,   // die Anzeige dieses Prozesses bleibt bis zum Ende stehen
+            _ => (0, 100),
+        };
+    }
+
+    private double? _balkenAusDatei;
+
+    /// <summary>
+    /// Vor jedem Neustart der Einrichtung: ab welcher Zahl der naechste Start weiterzaehlt. Nach OpenGL 40 (Vulkan wird
+    /// gemessen), nach der Wahl des Siegers 80 (Spiel laden); ein Neustart dazwischen (z. B. Vulkan fehlt und Godot faellt auf
+    /// OpenGL zurueck) gibt die Zahl dieses Starts weiter.
+    /// </summary>
+    private void AbschnittWeitergeben(string ordner, GrafikwegPlan plan)
+    {
+        double? ab = plan.Grund.StartsWith("Sieger", StringComparison.Ordinal) ? AbschnittLaden
+            : plan.Grund == "naechster Weg" ? AbschnittVulkan
+            : _balkenAusDatei;
+        if (ab is { } wert)
+        {
+            Austausch.Schreiben(Path.Combine(ordner, LadebalkenDatei), wert.ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -230,32 +443,28 @@ public partial class Haupt
     private int _tafelZuletzt = -1;
     private string _tafelWeg = "";
 
-    /// <summary>Je Bild: Tafel zeigen, solange eine Messung laeuft (auch waehrend die Stadt gerechnet wird).</summary>
+    /// <summary>
+    /// Je Bild: Mess-Tafel ueber der Stadt. GP-53 (Nico F2 = b): im Ablauf entfaellt sie, das Startbild zeigt den Fortschritt
+    /// der Messung; sie bleibt nur fuer die Bau-Bilder (<c>--tafel</c>).
+    /// </summary>
     private void TafelSchritt()
     {
-        var fotoWeg = FotoTafelWeg();
-        var weg = fotoWeg ?? (_grafikweg is { MessBeginn: true } g ? g.Laeuft : null);
-        if (_tafelEbene is null)
-        {
-            if (weg is null)
-            {
-                return;
-            }
-            TafelBauen();
-        }
-        // GP-42/46: solange das Startbild steht (Stadt wird gerechnet), zeigt sein Ring den Fortschritt; nie zwei Ringe
-        _tafelEbene!.Visible = weg is not null && _startbild is null;
-        if (weg is null)
+        if (FotoTafelWeg() is not { } weg)
         {
             return;
         }
+        if (_tafelEbene is null)
+        {
+            TafelBauen();
+        }
+        _tafelEbene!.Visible = !StartbildVorn;
         TafelMasse();
         if (!ReferenceEquals(weg, _tafelWeg) && weg != _tafelWeg)
         {
             _tafelWeg = weg;
             _tafelSchritt.Text = TafelSchrittText(weg);
         }
-        var prozent = (int)Math.Floor(_fotoTafelProzent ?? TafelProzent(_uhr.Elapsed.TotalMilliseconds));
+        var prozent = (int)Math.Floor(_fotoTafelProzent ?? 0);
         if (prozent != _tafelZuletzt)
         {
             _tafelZuletzt = prozent;

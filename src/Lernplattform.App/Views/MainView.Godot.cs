@@ -1,3 +1,6 @@
+using Avalonia;
+using Avalonia.Controls;
+using Lernplattform.GodotTeil;
 using Lernplattform.Spiel.Godot;
 
 namespace Lernplattform.Views;
@@ -37,7 +40,9 @@ public partial class MainView
         {
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
             var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-            await GodotStart.Runde(Core.Daten.Ablage.Datenordner(), uebergabe);
+            uebergabe = MitFenster(uebergabe);
+            SpeicherFreigeben();
+            await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
         }
         catch (Exception e)
         {
@@ -52,6 +57,44 @@ public partial class MainView
         {
             await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
         }
+    }
+
+    /// <summary>
+    /// GP-50 Fund 5: solange der Godot-Teil laeuft, haelt die App nichts Grosses fest. Eine schon gebaute bisherige Spielseite
+    /// (Stadt, Netze, Texturen; die Grafik gibt sie schon beim Verlassen frei) wird verworfen und baut sich bei Bedarf neu;
+    /// danach raeumt die Speicherbereinigung einmal ganz auf und verdichtet den Bereich grosser Felder, damit das System
+    /// den Speicher zurueckbekommt. Die gezeigte Seite bleibt.
+    /// </summary>
+    private void SpeicherFreigeben()
+    {
+        if (AktuelleSeite != Seiten.Spiel)
+        {
+            _seiten.Remove(Seiten.Spiel);
+        }
+        GodotStart.SpeicherFreigeben();
+    }
+
+    /// <summary>
+    /// GP-50 Fund 1: Vollbild und Lage wie die App. Vollbild an = Bildschirm, auf dem die App steht; sonst das App-Fenster.
+    /// Koordinaten bezogen auf die linke obere Ecke aller Bildschirme (wie Godot zaehlt). Ohne Fenster (Android) bleibt alles.
+    /// </summary>
+    private Uebergabe MitFenster(Uebergabe u)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window fenster || fenster.Screens.All.Count == 0)
+        {
+            return u;
+        }
+        var alle = fenster.Screens.All.Select(b => b.Bounds).ToList();
+        var ursprung = new PixelPoint(alle.Min(b => b.X), alle.Min(b => b.Y));
+        var vollbild = fenster.WindowState == WindowState.FullScreen;
+        var rechteck = vollbild && fenster.Screens.ScreenFromWindow(fenster) is { } schirm
+            ? schirm.Bounds
+            : new PixelRect(fenster.Position, PixelSize.FromSize(fenster.ClientSize, fenster.RenderScaling));
+        return u with
+        {
+            Vollbild = vollbild,
+            Fenster = new FensterLage(rechteck.X - ursprung.X, rechteck.Y - ursprung.Y, rechteck.Width, rechteck.Height),
+        };
     }
 
     /// <summary>Fuehrt <paramref name="weg"/> mit der bisherigen Spielseite aus, auch wenn "Godot (Test)" gewaehlt ist.</summary>

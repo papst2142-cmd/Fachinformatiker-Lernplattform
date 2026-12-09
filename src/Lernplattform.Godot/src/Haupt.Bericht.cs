@@ -1,0 +1,118 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// GP-50 Fund 4 und 6: Werte des Godot-Teils fuer "Bericht senden" der App. Nur mit Austausch (aus der App gestartet):
+/// <list type="bullet">
+/// <item><see cref="GodotBildLog.DateiName"/>: Bildzeiten wie spiel_bilder.log, alle 10 s und beim Ende neu geschrieben
+/// (Kopf: Godot-Version, Grafikweg, Fensterart, Stufe).</item>
+/// <item><see cref="GodotStartLog.DateiName"/>: je Prozess eine Zeile mit Plan und Zeiten je Abschnitt ab Prozessstart.</item>
+/// </list>
+/// Je Bild nur Zahlen; geschrieben wird hoechstens einmal je 10 s.
+/// </summary>
+public partial class Haupt
+{
+    private readonly GodotBildLog _bildLog = new();
+    private readonly StartZeiten _startZeiten = new();
+    private string _startPlan = "";
+    private bool _startGeschrieben;
+    private double _bildLogAb = -1, _bildLogGeschrieben;
+    private int _gc0Vorher = -1, _gc1Vorher, _gc2Vorher;
+    private long _bytesVorher;
+
+    /// <summary>Abschnitt mit Zeit ab Prozessstart merken (erstes Mal zaehlt).</summary>
+    private void StartAbschnitt(string name) => _startZeiten.Merken(name, Time.GetTicksMsec());
+
+    /// <summary>
+    /// Je Bild (nach dem Aufbau): Bild in das Bildzeiten-Protokoll; alle 10 s die Datei schreiben. CPU- und GPU-Zeit wie die
+    /// Mess-Tafel (RenderingServer je Viewport); die Spalte "Logik" des Formats zeigt die CPU-Zeit des Zeichnens.
+    /// </summary>
+    private void BildLogSchritt(double jetztMs, double abstandMs, double cpuMs, double gpuMs)
+    {
+        if (AustauschOrdner() is not { } ordner || abstandMs <= 0)
+        {
+            return;
+        }
+        int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2);
+        var bytes = GC.GetAllocatedBytesForCurrentThread();
+        if (_gc0Vorher < 0)
+        {
+            (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
+            _bildLogAb = jetztMs;
+            _bildLogGeschrieben = jetztMs;
+            return;
+        }
+        var hz = DisplayServer.ScreenGetRefreshRate();
+        var takt = hz is > 1 and < 1000 ? 1000.0 / hz : 1000.0 / 60.0;
+        _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, cpuMs, gpuMs,
+            g0 - _gc0Vorher, g1 - _gc1Vorher, g2 - _gc2Vorher, Math.Max(0, bytes - _bytesVorher), takt);
+        (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
+        if (jetztMs - _bildLogGeschrieben >= 10_000)
+        {
+            _bildLogGeschrieben = jetztMs;
+            BildLogSchreiben(ordner);
+        }
+    }
+
+    private void BildLogSchreiben(string ordner)
+    {
+        if (_bildLog.Kopf.Count == 0)
+        {
+            var info = Engine.GetVersionInfo();
+            _bildLog.Kopf.Add(string.Create(CultureInfo.InvariantCulture,
+                $"Godot {info["string"]} ({BauArt()}) | {Renderer()} | {RenderingServer.GetVideoAdapterVendor()} {RenderingServer.GetVideoAdapterName()} | Treiber {RenderingServer.GetVideoAdapterApiVersion()}"));
+            _bildLog.Kopf.Add("Fenster: " + FensterText() + " | Stufe " + (_uebergabe?.Stufe ?? "Vorgabe") + " | App " + AppVersion(_uebergabe) + " | " + SystemStand());
+            _bildLog.Kopf.Add(_grafikwegZeile.Length > 0 ? _grafikwegZeile : "Grafikweg: " + (_grafikweg?.Zeile() ?? "unbekannt"));
+        }
+        try
+        {
+            Austausch.Schreiben(Path.Combine(ordner, GodotBildLog.DateiName), _bildLog.Text());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("BERICHT godot_bilder.log: " + e.Message);
+        }
+    }
+
+    /// <summary>Fensterart fuer den Bericht, z. B. "Vollbild auf Bildschirm 2 von 3, 1920x1080, 144 Hz".</summary>
+    private static string FensterText()
+    {
+        var modus = DisplayServer.WindowGetMode() switch
+        {
+            DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen => "Vollbild",
+            DisplayServer.WindowMode.Maximized => "maximiert",
+            _ => "Fenster",
+        };
+        var b = DisplayServer.WindowGetCurrentScreen();
+        var g = DisplayServer.WindowGetSize();
+        return string.Create(CultureInfo.InvariantCulture,
+            $"{modus} auf Bildschirm {b + 1} von {DisplayServer.GetScreenCount()}, {g.X}x{g.Y}, {(DisplayServer.ScreenGetRefreshRate(b) is var hz and > 1 and < 1000 ? hz.ToString("0.#", CultureInfo.InvariantCulture) + " Hz" : "Bildfrequenz unbekannt")}");
+    }
+
+    /// <summary>Beim Ende dieses Prozesses (Zurueck, Fenster zu oder Neustart fuer die Messung): Startzeile und Bildzeiten.</summary>
+    private void BerichtAbschluss(string grund)
+    {
+        if (_startGeschrieben || AustauschOrdner() is not { } ordner)
+        {
+            return;
+        }
+        _startGeschrieben = true;
+        StartAbschnitt("Ende");
+        try
+        {
+            GodotStartLog.Anhaengen(ordner, string.Create(CultureInfo.InvariantCulture,
+                $"{DateTime.Now:dd.MM.yyyy HH:mm:ss} {Renderer()}, Bau {BauArt()}, {_startPlan}: {_startZeiten.Zeile()}; Ende: {grund}"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("BERICHT godot_start.log: " + e.Message);
+        }
+        if (_bildLog.Kopf.Count > 0 || _gc0Vorher >= 0)
+        {
+            BildLogSchreiben(ordner);
+        }
+    }
+}
