@@ -153,7 +153,8 @@ public sealed class QuestAnzeige
         teil.Children.AddRange(zeilen);
         if (k.Ziel is { } ziel)
         {
-            teil.Children.Add(new T.Button { Text = QuestlogTexte.Hingehen, Art = "primary", Hoehe = 38, Klick = () => hingehen(ziel) });
+            // GP-68 Fund C11: Knopf wie Schrift.Knopf(betont) der App (Hoehe 46, Innen 20/6, Rand aussen 0/0/8/8), nicht kleiner
+            teil.Children.Add(T.Bau.Knopf(QuestlogTexte.Hingehen, () => hingehen(ziel)));
         }
         return new T.Border
         {

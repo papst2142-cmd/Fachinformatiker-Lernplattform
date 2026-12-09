@@ -121,6 +121,12 @@ public sealed class GodotP2QuestTests
             Assert.Equal([.. k.Zeilen.Select(z => z.Text), .. k.Ziel is null ? Array.Empty<string>() : [QuestlogTexte.Hingehen]], texte);
             var hin = T.Baum.Knopf(T.Baum.Alle(teil), QuestlogTexte.Hingehen);
             Assert.Equal(k.Ziel is not null, hin is not null);
+            // GP-68 Fund C11: Knopf und Karte so gross wie die App (Schrift.Knopf: Hoehe 46, Rand 0/0/8/8; Karte Innenabstand 12)
+            if (hin is not null)
+            {
+                Assert.Equal((46.0, "primary", new T.Thickness(0, 0, 8, 8)), (hin.Hoehe, hin.Art, hin.Margin));
+            }
+            Assert.Equal(new T.Thickness(12), Assert.IsType<T.Border>(teil).Padding);
             hin?.Klick!();
         }
         Assert.Equal(karten.Where(k => k.Ziel is not null).Select(k => k.Ziel!), gegangen);
