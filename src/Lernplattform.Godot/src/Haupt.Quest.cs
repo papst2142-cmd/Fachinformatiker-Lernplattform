@@ -17,9 +17,18 @@ public partial class Haupt
 
     private QuestAnzeige? QuestJetzt() => _kern is { Spiel: not null } k ? _quest ??= new QuestAnzeige(k) : null;
 
+    /// <summary>Haken fuer P2-B: Reiter Karte des Spiel-Handys fuellen (Umsetzung in Haupt.Karte.cs).</summary>
+    partial void KarteReiterFuellen(VBoxContainer inhalt, Action schliessen, ref bool gefuellt);
+
     /// <summary>Haken aus P2-C2: Reiter Offen/Erledigt fuellen (Karte fuellt P2-B, Uebersicht P2-C2).</summary>
     partial void HandyReiterFuellen(SpielHud.Reiter reiter, VBoxContainer inhalt, Action schliessen, ref bool gefuellt)
     {
+        // Reiter Karte fuellt P2-B (Haupt.Karte.cs); ein partial darf nur einmal umgesetzt werden, darum hier weitergereicht
+        if (reiter == SpielHud.Reiter.Karte)
+        {
+            KarteReiterFuellen(inhalt, schliessen, ref gefuellt);
+            return;
+        }
         if (reiter is not (SpielHud.Reiter.Offen or SpielHud.Reiter.Erledigt) || QuestJetzt() is not { } q)
         {
             return;
