@@ -20,14 +20,14 @@ public class TuerplatteTests(ITestOutputHelper aus)
     private static readonly Lazy<StadtFassung> Aktiv = new(() => AktiveFassung.Laden(Lesen));
 
     /// <summary>
-    /// Alle Tueren in allen Staenden der Stadt (<see cref="DaecherTests.Staende"/>: je Wohnung vor der Gruendung, je Firmen- und
+    /// Alle Tueren in allen Staenden der Stadt (Fehlerarten GP-71 und GP-74: Fenster unter der Platte, Platte im Obergeschoss, Band angeschnitten, Schneekante unter einem Band breiter als Tuerfeld.KanteHoechstens) (<see cref="DaecherTests.Staende"/>: je Wohnung vor der Gruendung, je Firmen- und
     /// Filialstufe), je Tuer eine Zeile (Ort, Platte ja/nein, Masse, Fenster unter der Platte, Punkte ueber dem Obergeschoss, Staende),
     /// dazu die Fehlertueren und die Zahl der gebauten Tueren.
     /// </summary>
     internal static (List<string> Liste, List<string> Fehler, int Tueren) Pruefen(Jahreszeit j)
     {
         var stadt = Aktiv.Value.StadtFuer(Aktiv.Value.MitKarte(SpielInhaltTests.Inhalt));
-        var zeilen = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        var zeilen = new SortedDictionary<string, (bool Fehler, List<string> Staende)>(StringComparer.Ordinal);
         var tueren = 0;
         foreach (var (name, stand) in DaecherTests.Staende())
         {
@@ -36,18 +36,19 @@ public class TuerplatteTests(ITestOutputHelper aus)
             foreach (var t in szene.Tueren)
             {
                 var zeile = t.Platte is { } f
-                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), vor der Fassade {f.Fassade - f.Vorn:0.000}, Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}")
+                    ? FormattableString.Invariant($"{t.Ort}: Platte ja, Breite {f.Q2 - f.Q1:0.00}, Oberkante {f.Oben:0.00} (Tuer {t.Hoehe:0.00}), Fenster darunter {f.Fenster}, ueber Obergeschoss {f.UeberObergeschoss}, Kante {f.Kante:0.000}{(f.AmObergeschoss ? " (im Obergeschoss)" : "")}, Band angeschnitten {(f.BandAngeschnitten ? "ja" : "nein")}, unter Band {(f.UnterBand ? "ja" : "nein")}")
                     : $"{t.Ort}: Platte nein";
-                if (!zeilen.TryGetValue(zeile, out var staende))
+                var fehlerhaft = t.Platte is { } g && (g.Fenster > 0 || g.UeberObergeschoss > 0 || g.BandAngeschnitten
+                    || (g.UnterBand && !g.AmObergeschoss && g.Kante > Tuerfeld.KanteHoechstens));
+                if (!zeilen.TryGetValue(zeile, out var eintrag))
                 {
-                    zeilen[zeile] = staende = [];
+                    zeilen[zeile] = eintrag = (fehlerhaft, []);
                 }
-                staende.Add(name);
+                eintrag.Staende.Add(name);
             }
         }
-        var liste = zeilen.Select(z => $"{z.Key} [{z.Value.Count} Staende]").ToList();
-        var fehler = liste.Where(z => z.Contains("Platte ja", StringComparison.Ordinal)
-            && (!z.Contains("Fenster darunter 0,", StringComparison.Ordinal) || !z.Contains("ueber Obergeschoss 0 ", StringComparison.Ordinal))).ToList();
+        var liste = zeilen.Select(z => $"{z.Key} [{z.Value.Staende.Count} Staende]").ToList();
+        var fehler = zeilen.Where(z => z.Value.Fehler).Select(z => $"{z.Key} [{z.Value.Staende.Count} Staende]").ToList();
         return (liste, fehler, tueren);
     }
 
@@ -71,10 +72,32 @@ public class TuerplatteTests(ITestOutputHelper aus)
             var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
             aus.WriteLine(string.Join("\n", liste));
             Assert.Contains(fehler, f => f.StartsWith("kaufhaus:", StringComparison.Ordinal));
+            Assert.Contains(fehler, f => f.StartsWith("talheim_nord:", StringComparison.Ordinal));
         }
         finally
         {
             Tuerfeld.PlatteAltFuerProbe = false;
+        }
+    }
+
+    /// <summary>
+    /// GP-74 Fund T1 (Talheim-Nord): mit der Platte ohne Stufe (Entwurf GP-64, ganz so weit vor wie unten an der Tuer) steht ihre
+    /// Oberkante unter dem Band breit vor (weisse Schneekante); die Pruefung muss das finden.
+    /// </summary>
+    [Fact]
+    public void Gegenprobe_PlatteOhneStufe_SchneekanteUnterBand()
+    {
+        Tuerfeld.StufeAltFuerProbe = true;
+        try
+        {
+            var (liste, fehler, _) = Pruefen(Jahreszeit.Winter);
+            aus.WriteLine(string.Join("\n", liste));
+            Assert.Contains(fehler, f => f.StartsWith("talheim_nord:", StringComparison.Ordinal) && f.Contains("unter Band ja", StringComparison.Ordinal)
+                && f.Contains("Fenster darunter 0,", StringComparison.Ordinal) && !f.Contains("Kante 0.00", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Tuerfeld.StufeAltFuerProbe = false;
         }
     }
 }

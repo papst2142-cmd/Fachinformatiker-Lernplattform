@@ -144,7 +144,35 @@ public static class Tuerfeld
 
         /// <summary>A 1.55.5 (GP-71): Abtastpunkte der Platte ueber der Unterkante des Obergeschosses (Deckel). Soll 0 sein.</summary>
         public int UeberObergeschoss { get; init; }
+
+        /// <summary>
+        /// GP-74 Fund T1: so weit steht die Oberkante der Platte vor der Fassade (darauf liegt im Winter Schnee). Endet die Platte nicht im
+        /// Obergeschoss, hoechstens <see cref="KanteHoechstens"/>.
+        /// </summary>
+        public float Kante { get; init; }
+
+        /// <summary>GP-74: die Platte endet in der Unterkante des Obergeschosses (dessen Vorderseite verdeckt ihre Oberkante).</summary>
+        public bool AmObergeschoss { get; init; }
+
+        /// <summary>GP-74 Fund T1: die Platte reicht in ein Band zwischen den Geschossen hinein (schneidet es an). Soll false sein.</summary>
+        public bool BandAngeschnitten { get; init; }
+
+        /// <summary>
+        /// GP-74 Fund T1: die Platte endet unter einem Band zwischen den Geschossen (das Band laeuft ueber ihr durch); dann darf ihre
+        /// Oberkante hoechstens <see cref="KanteHoechstens"/> vorstehen (sonst weisse Schneekante zwischen Platte und Band).
+        /// </summary>
+        public bool UnterBand { get; init; }
     }
+
+    /// <summary>GP-74: Abstand der oberen Platte vor der Fassade (gegen Flimmern), wenn ueber der Tuer nichts vorsteht.</summary>
+    public const float ObenVor = 0.004f;
+
+    /// <summary>GP-74 Fund T1: breiter darf die Oberkante einer Platte unter einem Band nicht vorstehen (Schneekante).</summary>
+    public const float KanteHoechstens = 2 * ObenVor;
+
+    /// <summary>Gegenprobe GP-74 Fund T1: Platte ohne Stufe wie im Entwurf GP-64 (ganz so weit vor wie unten an der Tuer). Nur Tests, je Ablauf.</summary>
+    public static bool StufeAltFuerProbe { get => StufeAlt.Value; set => StufeAlt.Value = value; }
+    private static readonly AsyncLocal<bool> StufeAlt = new();
 
     /// <summary>Gegenprobe GP-71: Platte wie bis A 1.55.4 (waechst ueber Fenster und ins Obergeschoss). Nur Tests und Pruefwerkzeug, je Ablauf.</summary>
     public static bool PlatteAltFuerProbe { get => PlatteAlt.Value; set => PlatteAlt.Value = value; }
@@ -195,8 +223,11 @@ public static class Tuerfeld
         // Bildpruefung P12-640 Runde 3: Farbe der glatten Fassade neben dem Feld (Farbverlauf der Modelle als eine Farbe gezaehlt);
         // sieht man daneben keine glatte Fassade (Gewerbehof Stufe 1: das ganze kleine Haus ist Feld), die Farbe der Waende des Hauses
         var (wandFarbe, sockelFarbe) = abtaster.Farben(q1, q2, fassade, sockel, hoehe);
+        var amObergeschoss = false;
+        var unterBand = false;
         if (!PlatteAlt.Value && Deckel(abtaster, fassade, 0f, hoehe, -enden.Item1, enden.Item2) is var deckel && deckel < float.MaxValue && oben >= deckel - 0.001f)
         {
+            amObergeschoss = true;
             // A 1.55.5 (GP-71, Test TuerenNicoStadt am Kaufhaus): endet die Platte am Obergeschoss, reicht sie 0,01 hinein (wie Entwurf
             // P12-673 Fund 3), sonst bleibt zwischen Platte und Obergeschoss ein Streifen der Modell-Tuer (Glas) sichtbar
             oben = deckel + 0.01f;
@@ -208,6 +239,7 @@ public static class Tuerfeld
             if (abtaster.Band(fassade, wandFarbe, hoehe + 0.06f, oben, q1, q2) is { } band)
             {
                 oben = band;
+                unterBand = true;
             }
             if (sockel <= 0.005f && abtaster.FarbSockel(fassade, wandFarbe, q1, q2) is { } fs)
             {
@@ -217,6 +249,7 @@ public static class Tuerfeld
             }
         }
         var (fenster, ueber) = Unterdeckt(abtaster, fassade, sockel, hoehe, enden, q1, q2, oben);
+        var angeschnitten = !amObergeschoss && abtaster.Band(fassade, wandFarbe, hoehe + 0.06f, oben + 0.05f, q1, q2) is { } bandPruef && oben > bandPruef + 0.006f;
         var quer = new Vector2(-aussen.Y, aussen.X);
         void Platte(float y1, float y2, float vorn, Vector3 farbe)
         {
@@ -229,8 +262,39 @@ public static class Tuerfeld
         {
             Platte(0f, sockel, vornSockel, sockelFarbe);
         }
-        Platte(sockel, oben, vornWand, wandFarbe);
-        return new Feld(vornWand, q1, q2, oben, fassade) { Fenster = fenster, UeberObergeschoss = ueber };
+        // GP-74 Fund T1 (Talheim-Nord): ueber Tuer und Rahmen steht die Platte nur so weit vor, wie es dort noetig ist; sonst liegt auf
+        // ihrer Oberkante eine breite Schneekante unter dem Band (die Tiefe unten kommt von Resten der Modell-Tuer auf Tuerhoehe)
+        var stufe = hoehe + 0.05f;
+        var vornOben = fassade;
+        if (!PlatteAlt.Value && !StufeAlt.Value && oben > stufe + 0.02f)
+        {
+            for (var y = stufe + 0.01f; y <= oben; y += 0.01f)
+            {
+                for (var q = q1; q <= q2 + 0.0001f; q += Schritt)
+                {
+                    if (abtaster.Blick(q, y) is { } b && b.Tiefe >= fassade - WeitVor && !b.Dach)
+                    {
+                        vornOben = MathF.Min(vornOben, b.Tiefe);
+                    }
+                }
+            }
+            vornOben -= ObenVor;
+        }
+        if (!PlatteAlt.Value && !StufeAlt.Value && oben > stufe + 0.02f && vornOben > vornWand + 0.002f)
+        {
+            Platte(sockel, stufe, vornWand, wandFarbe);
+            Platte(stufe, oben, vornOben, wandFarbe);
+        }
+        else
+        {
+            vornOben = vornWand;
+            Platte(sockel, oben, vornWand, wandFarbe);
+        }
+        return new Feld(vornWand, q1, q2, oben, fassade)
+        {
+            Fenster = fenster, UeberObergeschoss = ueber, Kante = fassade - vornOben, BandAngeschnitten = angeschnitten, AmObergeschoss = amObergeschoss,
+            UnterBand = unterBand,
+        };
     }
 
     /// <summary>
@@ -368,11 +432,12 @@ public static class Tuerfeld
     /// </summary>
     private static float Deckel(Abtaster abtaster, float fassade, float versatz, float hoehe, float links, float rechts)
     {
-        var halb = StadtTueren.HalbRahmen + Rand;
+        // GP-74 Fund T2 (Loft): ein Vordach der alten Modell-Tuer steht nur ueber der Tuer vor der Fassade und ist kein Obergeschoss;
+        // die Unterkante des Obergeschosses laeuft ueber die ganze Fassade (bis 1,2 zu jeder Seite)
         for (var y = hoehe + 0.02f; y <= hoehe + 0.05f + Rand + Wachsen; y += 0.01f)
         {
             int alle = 0, vorn = 0;
-            for (var q = MathF.Max(-halb, links); q <= MathF.Min(halb, rechts) + 0.0001f; q += Schritt)
+            for (var q = MathF.Max(-1.2f, links + 0.01f); q <= MathF.Min(1.2f, rechts - 0.01f) + 0.0001f; q += Schritt)
             {
                 alle++;
                 if (abtaster.Blick(versatz + q, y) is { } b && !b.Dach && b.Tiefe < fassade - Glatt && b.Tiefe >= fassade - WeitVor)
