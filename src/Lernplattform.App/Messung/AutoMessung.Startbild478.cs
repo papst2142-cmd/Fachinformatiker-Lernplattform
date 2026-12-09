@@ -204,7 +204,7 @@ public static partial class AutoMessung
         {
             return "";
         }
-        var text = string.Join(" ", karte.GetLogicalDescendants().OfType<TextBlock>().Where(b => SichtbarBis(b, seite)).Select(b => b.Text));
+        var text = string.Join(" ", karte.LogischeNachfahren().OfType<TextBlock>().Where(b => SichtbarBis(b, seite)).Select(b => b.Text));
         return "sichtbar, Text \"" + text + "\", Name \"" + Avalonia.Automation.AutomationProperties.GetName(karte) + "\"";
     }
 
@@ -212,7 +212,7 @@ public static partial class AutoMessung
     private static List<string> SichtbareTeile(SpielSeite seite)
     {
         var sichtbar = new List<string>();
-        foreach (var teil in seite.Ebene.GetSelfAndLogicalDescendants().OfType<Control>())
+        foreach (var teil in seite.Ebene.SelbstUndLogischeNachfahren().OfType<Control>())
         {
             if (teil is not (Button or TextBlock) || !SichtbarBis(teil, seite))
             {

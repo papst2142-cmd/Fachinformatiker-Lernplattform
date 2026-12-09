@@ -83,7 +83,7 @@ public static partial class AutoMessung
         }
         var (breiteVorher, hoeheVorher) = (fenster.Width, fenster.Height);
         static List<Avalonia.Controls.Primitives.ScrollBar> Leisten(Avalonia.Controls.Control wurzel, Avalonia.Layout.Orientation richtung) =>
-            [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(wurzel).OfType<Avalonia.Controls.Primitives.ScrollBar>()
+            [.. Lernplattform.Views.SichtbarerBaum.Nachfahren(wurzel).OfType<Avalonia.Controls.Primitives.ScrollBar>()
                 .Where(l => l.Orientation == richtung && l.IsEffectivelyVisible && l.Bounds.Width > 0 && l.Bounds.Height > 0)];
 
         // 1. Seitenleiste am PC, niedriges Fenster

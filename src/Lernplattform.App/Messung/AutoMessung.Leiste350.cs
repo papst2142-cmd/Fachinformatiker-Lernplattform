@@ -29,7 +29,7 @@ public static partial class AutoMessung
 {
     /// <summary>Alle Texte der Teile in der Reihenfolge des Aufbaus (Start-Test 350, Fotos).</summary>
     internal static List<string> TexteVon(IEnumerable<Control> teile) =>
-        [.. teile.SelectMany(t => t.GetSelfAndLogicalDescendants().OfType<TextBlock>()).Select(t => t.Text ?? "").Where(t => t.Length > 0)];
+        [.. teile.SelectMany(t => t.SelbstUndLogischeNachfahren().OfType<TextBlock>()).Select(t => t.Text ?? "").Where(t => t.Length > 0)];
 
     private static async Task<int> LeisteUebersichtAsync(MainView ansicht)
     {

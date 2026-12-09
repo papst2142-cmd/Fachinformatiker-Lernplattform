@@ -206,6 +206,11 @@ public sealed class DiagnoseTeil
         }
     }
 
+    /// <remarks>
+    /// Sammelliste 545 (L-46): seitenwechsel.log gehoert bewusst nicht zum Schluessel. Sie aendert sich mit jedem Seitenwechsel,
+    /// also vor jedem Oeffnen der Optionen; der Bericht wuerde sonst jedes Mal neu gebaut und neu gesetzt (Arbeit beim Zeigen,
+    /// wechselnde Hoehe im Start-Test Sammelliste 364). Kopieren und Senden bauen den Bericht immer frisch, mit der Datei.
+    /// </remarks>
     private static string Schluessel()
     {
         var ordner = Core.Daten.Ablage.Datenordner();
@@ -215,7 +220,8 @@ public sealed class DiagnoseTeil
         {
             Path.Combine(ordner, Fehlerprotokoll.DateiName), Path.Combine(ordner, Problembericht.UpdateName),
             Path.Combine(ordner, Problembericht.HaengerName), Path.Combine(ordner, Problembericht.InfoName),
-            Path.Combine(ordner, Core.Spiel.Probe.BildZeiten.DateiName), Path.Combine(ordner, ScrollBildZeiten.DateiName), db, db + "-wal", db + "-journal",
+            Path.Combine(ordner, Core.Spiel.Probe.BildZeiten.DateiName), Path.Combine(ordner, ScrollBildZeiten.DateiName),
+            db, db + "-wal", db + "-journal",
         })
         {
             try

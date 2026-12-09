@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Lernplattform.Core.Daten;
 using Lernplattform.Core.Dashboard;
 using Lernplattform.Core.Inhalte;
 using Lernplattform.Core.Lernen;
@@ -82,6 +83,7 @@ public sealed class NotizblockSeite : UserControl
             var notiz = new Notizblock(inhalte);
             var buch = await Task.Run(() =>
             {
+                _stand = Stand();   // vor dem Lesen: was danach gespeichert wird, ergibt einen neuen Stand
                 var b = Zustand.BuchLesen();
                 _ = notiz.Eintraege(b);
                 return b;
@@ -119,15 +121,34 @@ public sealed class NotizblockSeite : UserControl
         }
     }
 
-    /// <summary>on_show: Lernstand neu lesen (neue Antworten, Abgleich).</summary>
+    /// <summary>
+    /// on_show: Lernstand neu lesen (neue Antworten, Abgleich), aber nur, wenn er sich seit dem letzten Lesen
+    /// geaendert hat oder ein neuer Tag ist (Weisung L-46 Frage 3a: Seitenwechsel ohne Neuaufbau).
+    /// </summary>
     public void Gezeigt()
     {
         if (_inhalte is not null)
         {
+            var stand = Stand();
+            if (stand == _stand)
+            {
+                NeuGespart++;
+                return;
+            }
+            _stand = stand;
             _buch = null;
             Neu(seiteBehalten: true);
         }
     }
+
+    /// <summary>Stand, von dem die gezeigte Liste abhaengt: Lernstand-Datei und heutiger Tag.</summary>
+    private static (LernstandStempel, DateOnly) Stand() =>
+        (LernstandStempel.Lesen(Zustand.Lernstand.Pfad), DateOnly.FromDateTime(DateTime.Now));
+
+    private (LernstandStempel, DateOnly)? _stand;
+
+    /// <summary>Wie oft beim Zeigen nichts neu zu rechnen war (fuer Tests und Messung).</summary>
+    internal int NeuGespart { get; private set; }
 
     private static TextBlock Ueberschrift(string text)
     {

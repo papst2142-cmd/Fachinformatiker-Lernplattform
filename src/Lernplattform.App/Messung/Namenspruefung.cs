@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 
+using Lernplattform.Views;
+
 namespace Lernplattform.Messung;
 
 /// <summary>
@@ -22,7 +24,7 @@ public static partial class Namenspruefung
 
     public static void Pruefe(Control wurzel, List<string> funde)
     {
-        foreach (var element in wurzel.GetVisualDescendants().OfType<Control>())
+        foreach (var element in wurzel.Nachfahren().OfType<Control>())
         {
             if (Fund(element) is { } fund)
             {
@@ -70,7 +72,7 @@ public static partial class Namenspruefung
     private static string Beschreibung(Control element)
     {
         var text = element.GetVisualAncestors().OfType<Control>()
-            .Select(v => v.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrWhiteSpace(t.Text))?.Text)
+            .Select(v => v.Nachfahren().OfType<TextBlock>().FirstOrDefault(t => !string.IsNullOrWhiteSpace(t.Text))?.Text)
             .FirstOrDefault(t => t is not null);
         var kurz = text is null ? "" : text.Length <= 40 ? text : text[..40] + "…";
         return $"{element.GetType().Name} bei \"{kurz}\"";

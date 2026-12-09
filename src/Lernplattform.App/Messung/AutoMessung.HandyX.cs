@@ -26,7 +26,7 @@ public static partial class AutoMessung
     /// </summary>
     internal static string? HandyFund(Control? fenster) =>
         Dialog.KreuzFund(fenster, KarteTexte.HandySchliessen)
-        ?? (fenster?.GetLogicalDescendants().OfType<Button>().Any(b => b.Content is TextBlock { Text: QuestlogTexte.Schliessen }) == true
+        ?? (fenster?.LogischeNachfahren().OfType<Button>().Any(b => b.Content is TextBlock { Text: QuestlogTexte.Schliessen }) == true
             ? "Knopf „Schließen“ unten noch da" : null);
 
     private static async Task<int> HandyKreuzAsync(MainView ansicht)

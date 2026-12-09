@@ -6,6 +6,8 @@ using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using static Lernplattform.Core.Spiel.SpielDaten;
 
+using Lernplattform.Views;
+
 namespace Lernplattform.Spiel.Tafel;
 
 /// <summary>
@@ -120,7 +122,7 @@ public sealed partial class SpielTafel
             return _geld.IsVisible ? "Geld im Kopf auf einer Seite ohne Einkauf" : null;
         }
         var soll = Bau.Euro(Stand.Geld);
-        if (_rolle.IsVisualAncestorOf(_geldWert) || _rolle.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.StartsWith("Kontostand:", StringComparison.Ordinal) == true))
+        if (_rolle.IsVisualAncestorOf(_geldWert) || _rolle.Nachfahren().OfType<TextBlock>().Any(t => t.Text?.StartsWith("Kontostand:", StringComparison.Ordinal) == true))
         {
             return "Geld steht im Bildlauf (rollt weg)";
         }

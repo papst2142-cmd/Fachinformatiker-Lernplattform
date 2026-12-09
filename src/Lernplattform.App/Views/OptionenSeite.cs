@@ -1411,13 +1411,13 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
             // nach "Ja" in der Rueckfrage beim Start und beim erneuten Zeigen der Seite den Stand neu lesen
             void Neu() => stand.Text = VerknuepfungDienst.StatusText();
             VerknuepfungDienst.Geaendert += Neu;
-            DetachedFromVisualTree += (_, _) => VerknuepfungDienst.Geaendert -= Neu;
-            AttachedToVisualTree += (_, _) =>
+            // Sammelliste 543: auch beim Zeigen/Verstecken der Seite
+            SeitenSicht.Beobachten(this, () =>
             {
                 VerknuepfungDienst.Geaendert -= Neu;
                 VerknuepfungDienst.Geaendert += Neu;
                 Neu();
-            };
+            }, () => VerknuepfungDienst.Geaendert -= Neu);
         }
         var reihe = new WrapPanel { IsVisible = VerknuepfungDienst.Unterstuetzt, Children = { verknuepfung, stand } };
         VerknuepfungReihe = reihe;
