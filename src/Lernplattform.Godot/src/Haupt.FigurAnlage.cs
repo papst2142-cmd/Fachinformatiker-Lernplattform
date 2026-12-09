@@ -52,7 +52,8 @@ public partial class Haupt
         teile.Add(reihe);
         var kasten = M.Bau.Flaeche(M.Bau.Stapel(14, teile), "card", "border", ecken: 16, innen: new M.Thickness(20));
         var c = TafelZeichnen(kasten)!;
-        var breite = Math.Min(GetViewport().GetVisibleRect().Size.X - Px(32), Px(460));
+        // wie Dialog.Zeigen der App (karte.MaxWidth = 560, Fund P2-C2)
+        var breite = Math.Min(GetViewport().GetVisibleRect().Size.X - Px(32), Px(560));
         c.CustomMinimumSize = new Vector2(breite, 0);
         mitte.AddChild(c);
         return fertig.Task;
