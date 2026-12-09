@@ -17,34 +17,58 @@ public static class FarbenAnwenden
     public static Palette Aktuell { get; private set; } =
         Farbwelt.Berechne(Farbwelt.Dunkel, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund);
 
+    /// <summary>
+    /// Setzt alle Farben der Farbwelt. Sammelliste 532 (Weisung L-34): alle Eintraege in einem Schritt
+    /// (<see cref="ResourceDictionary.SetItems"/>, eine Aenderungsmeldung an die Oberflaeche statt rund 150 einzelner);
+    /// Schluessel und Werte wie bisher.
+    /// </summary>
     public static void Anwenden(Palette palette)
     {
         var app = Application.Current ?? throw new InvalidOperationException("Keine Anwendung");
-        var res = app.Resources;
+        var eintraege = Eintraege(palette);
+        Aktuell = palette;
+        if (app.Resources is ResourceDictionary res)
+        {
+            res.SetItems(eintraege);
+        }
+        else
+        {
+            foreach (var (schluessel, wert) in eintraege)
+            {
+                app.Resources[schluessel] = wert;
+            }
+        }
+        app.RequestedThemeVariant = palette.Hell ? ThemeVariant.Light : ThemeVariant.Dark;
+    }
+
+    /// <summary>Alle Ressourcen einer Farbwelt (Schluessel und Pinsel), in der Reihenfolge wie bisher gesetzt.</summary>
+    internal static List<KeyValuePair<object, object?>> Eintraege(Palette palette)
+    {
+        var liste = new List<KeyValuePair<object, object?>>();
+        void Setzen(string schluessel, object wert) => liste.Add(new(schluessel, wert));
         foreach (var (name, hex) in palette.Farben)
         {
-            res["Pinsel." + name] = new SolidColorBrush(Color.Parse(hex));
+            Setzen("Pinsel." + name, new SolidColorBrush(Color.Parse(hex)));
         }
         // Weisung P12-434: Pille der unteren Leiste, im Hellen so deutlich wie im Entwurf (aus der Farbwelt abgeleitet)
-        res["Pinsel.pille"] = new SolidColorBrush(Color.Parse(Leistenpille.Farbe(palette)));
+        Setzen("Pinsel.pille", new SolidColorBrush(Color.Parse(Leistenpille.Farbe(palette))));
         foreach (var (name, (von, bis)) in palette.Verlaeufe)
         {
-            res["Verlauf." + name] = new LinearGradientBrush
+            Setzen("Verlauf." + name, new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.Parse(von), 0), new GradientStop(Color.Parse(bis), 1) },
-            };
+            });
         }
         // A 0.12.2: Verlaeufe von links nach rechts wie gradient() am Handy (Knoepfe), ausser "hero" (Banner schraeg)
         foreach (var (name, (von, bis)) in palette.Verlaeufe)
         {
-            res["VerlaufW." + name] = Waagerecht(Color.Parse(von), Color.Parse(bis));
+            Setzen("VerlaufW." + name, Waagerecht(Color.Parse(von), Color.Parse(bis)));
         }
-        Aktuell = palette;
         foreach (var (a, b) in Paare)
         {
-            res[PaarSchluessel(a, b)] = Waagerecht(Color.Parse(palette.Farben[a]), Color.Parse(palette.Farben[b]));
+            Setzen(PaarSchluessel(a, b), Waagerecht(Color.Parse(palette.Farben[a]), Color.Parse(palette.Farben[b])));
         }
         // A 0.12.2: Schalter wie _switch am Handy (an: Spur violet, Knopf knob; aus: Spur card_alt, Knopf muted)
         foreach (var (schluessel, farbe) in (ReadOnlySpan<(string, string)>)[("ToggleSwitchFillOn", "violet"), ("ToggleSwitchFillOnPointerOver", "violet"),
@@ -54,13 +78,13 @@ public static class FarbenAnwenden
             ("ToggleSwitchKnobFillOffPressed", "muted"), ("ToggleSwitchStrokeOff", "muted"), ("ToggleSwitchStrokeOffPointerOver", "muted"),
             ("ToggleSwitchStrokeOffPressed", "muted")])
         {
-            res[schluessel] = new SolidColorBrush(Color.Parse(palette.Farben[farbe]));
+            Setzen(schluessel, new SolidColorBrush(Color.Parse(palette.Farben[farbe])));
         }
         foreach (var (a, b, t) in Mischungen)
         {
-            res[MischSchluessel(a, b, t)] = new SolidColorBrush(Color.Parse(Farbwelt.Mischen(palette.Farben[a], palette.Farben[b], t)));
+            Setzen(MischSchluessel(a, b, t), new SolidColorBrush(Color.Parse(Farbwelt.Mischen(palette.Farben[a], palette.Farben[b], t))));
         }
-        app.RequestedThemeVariant = palette.Hell ? ThemeVariant.Light : ThemeVariant.Dark;
+        return liste;
     }
 
     private static readonly HashSet<(string, string)> Paare = [];

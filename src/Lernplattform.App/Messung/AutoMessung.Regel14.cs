@@ -26,6 +26,12 @@ public static partial class AutoMessung
         TextBlock Text(string t, double? breite)
         {
             var text = new TextBlock { Text = t, FontSize = 14 * Regel14Faktor, TextWrapping = TextWrapping.Wrap };
+            // Lauf 1489 (Intel-Mac): der freie TextBlock haengt nicht im Fenster und bekam nur "$Default" (Systemschrift),
+            // deren Laden dort fehlschlug. Die echte Ansicht erbt die App-Schrift; die Gegenprobe misst mit derselben.
+            if (Application.Current?.TryFindResource("ContentControlThemeFontFamily", out var schrift) == true && schrift is FontFamily familie)
+            {
+                text.FontFamily = familie;
+            }
             if (breite is { } b)
             {
                 text.Width = b * Regel14Faktor;
