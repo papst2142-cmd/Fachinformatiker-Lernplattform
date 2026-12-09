@@ -461,6 +461,10 @@ public partial class Haupt
             _hudF.Size = fs;
             _hudF.Position = new Vector2((bild.X - fs.X) / 2, bild.Y - HudP(SpielHud.Rand) - fs.Y);
         }
+        // freier Bereich fuer Kamera-Versatz und Ortsschilder wie SpielSeite.FreiSetzen der App (Wunsch P2-B): oben die tiefere
+        // Unterkante von Kopfzeile und Hinweis, unten ab der Oberkante der unteren Leiste (Anzeige „F: …“) bis zum Rand, sonst 0
+        var obenFrei = Math.Max(_hudKopf.Position.Y + _hudKopf.Size.Y, _hudHinweis.Visible ? _hudHinweis.Position.Y + _hudHinweis.Size.Y : 0);
+        KameraFreiBildpunkte = (Math.Clamp(obenFrei, 0, bild.Y), _hudF is { Visible: true } ? Math.Clamp(bild.Y - _hudF.Position.Y, 0, bild.Y) : 0);
         // Auswahl
         if (hud.AuswahlOffen && (!knoepfeAn || haupt is null))
         {
