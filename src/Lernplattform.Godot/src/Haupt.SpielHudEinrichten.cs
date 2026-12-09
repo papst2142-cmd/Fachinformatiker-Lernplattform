@@ -175,6 +175,8 @@ public partial class Haupt
     {
         var l = HudLabel(t.Inhalt, t.Groesse, t.Gewicht == "Bold", t.Farbe);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        // Zeilenabstand wie die App (Zeilenhoehe der Schrift); Godot gibt Labels sonst 3 Bildpunkte je Zeile dazu (Fund Z1, GP-78)
+        l.AddThemeConstantOverride("line_spacing", 0);
         l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (t.Gewicht == "SemiBold")
         {
