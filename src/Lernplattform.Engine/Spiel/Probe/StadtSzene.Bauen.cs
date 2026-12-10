@@ -201,7 +201,6 @@ public sealed partial class StadtSzene
                     {
                         var glatt = Linienzug(item);
                         // Welle A 1.59.0: Gehweg je Strasse (gleiche Reihenfolge wie strassen, wie bei den Bruecken)
-                        var gehwegJeStrasse = landschaft.Where(t => Py.Gleich(t["typ"], "strasse")).Select(GehwegBreite).ToList();
                         uebergaenge.AddRange(Gleis(teile, streifen, andreaskreuze, glatt, strassen, sichtbareWege, gehwegJeStrasse));
                         gleise.Add(glatt);
                         gleisWerkzeug.Add(Radien(item) is not null);

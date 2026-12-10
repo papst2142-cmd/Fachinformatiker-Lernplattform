@@ -145,4 +145,16 @@ public sealed class BewegtTakt
         Array.Clear(_faecher);
         _msAnzahl = 0;
     }
+
+    /// <summary>
+    /// Werte der Grafikstufe fuer alles Bewegte (Autos, Busse, Wartende; P12-790 B: eine Regel): die Stufe der Uebergabe der App
+    /// (<paramref name="uebergabe"/>), sonst die Voreinstellung des Godot-Teils (<paramref name="godot"/> 0 Niedrig, 1 Mittel, 2 Hoch,
+    /// 3 eigene = Mittel).
+    /// </summary>
+    public static Grafikwerte StufeWerte(string? uebergabe, int godot) => (uebergabe ?? (godot is >= 0 and < 3 ? Uebergabe.Stufen[godot] : null)) switch
+    {
+        "niedrig" => Grafikstufen.Niedrig,
+        "hoch" => Grafikstufen.Hoch,
+        _ => Grafikstufen.Mittel,
+    };
 }

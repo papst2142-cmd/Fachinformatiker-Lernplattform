@@ -190,7 +190,8 @@ public partial class Haupt
         {
             return;
         }
-        var l = _d.LichtUm(_minute);
+        // P3 (P12-790 C2 = a): im Spiel nach der Spieluhr (Haupt.Bewegt.cs, LichtUhr), sonst Knopf/Messlauf (_minute)
+        var l = _lichtSpiel ?? _d.LichtUm(_minute);
         var himmel = new Color(l[5], l[6], l[7]);
         // GP-08 Fund V2/V3-2: V3 nimmt die Abdunklung je Flaeche von V1 (Gehweg erkennbar), nur Godot-Merkmale dazu
         var v1 = _g.Variante != 2;

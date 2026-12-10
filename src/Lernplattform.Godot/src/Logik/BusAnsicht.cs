@@ -43,12 +43,7 @@ public sealed class BusAnsicht(GrafikModell modell)
     /// "eigene" und Unbekanntes = Mittel). Busse zeichnet jede Stufe (auch bei "nur jedes zweite Auto"), nur die Fernform haengt
     /// an der Stufe.
     /// </summary>
-    public static Grafikwerte Werte(int stufe) => stufe switch
-    {
-        0 => Grafikstufen.Niedrig,
-        2 => Grafikstufen.Hoch,
-        _ => Grafikstufen.Mittel,
-    };
+    public static Grafikwerte Werte(int stufe) => BewegtTakt.StufeWerte(null, stufe);
 
     /// <summary>
     /// Lagen der Busse aus dem Verkehr <paramref name="verkehr"/> rechnen (Reihenfolge wie im Verkehr). <paramref name="spiel"/> = das

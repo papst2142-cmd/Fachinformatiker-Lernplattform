@@ -39,8 +39,8 @@ public partial class Haupt
         {
             return;
         }
-        // Grafikstufe Niedrig (Stufe 0) = "nur jedes zweite Auto": dann bleibt im Aufruf der App mehr Platz fuer Wartende
-        var n = LeuteAnsicht.WartendeLagen(takt.Verkehr, grafik, _g.Stufe == 0, _leuteLagen);
+        // "nur jedes zweite Auto" aus derselben Stufe wie die Autos (BewegtWerte, P12-790 B): dann bleibt mehr Platz fuer Wartende
+        var n = LeuteAnsicht.WartendeLagen(takt.Verkehr, grafik, BewegtWerte().AutosHalb, _leuteLagen);
         for (var i = 0; i < n; i++)
         {
             gruppe.Setzen(i, _leuteLagen[i]);

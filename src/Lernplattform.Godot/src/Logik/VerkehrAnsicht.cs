@@ -126,12 +126,7 @@ public sealed class VerkehrAnsicht
         verkehr.Autos[i].Nummer < Buslinie.ErsteNummer && (!halb || i % 2 == 0);
 
     /// <summary>Werte der Grafikstufe der App (Uebergabe "niedrig"/"mittel"/"hoch"; sonst Mittel wie die Vorgabe der App).</summary>
-    public static Grafikwerte Werte(string? stufe) => stufe switch
-    {
-        "niedrig" => Grafikstufen.Niedrig,
-        "hoch" => Grafikstufen.Hoch,
-        _ => Grafikstufen.Mittel,
-    };
+    public static Grafikwerte Werte(string? stufe) => BewegtTakt.StufeWerte(stufe, 1);
 
     /// <summary>Satz der Szene zur Spieluhr <paramref name="uhr"/> (Spielminuten) wie <c>StadtFlaeche.UebergangTakt</c>.</summary>
     public static FestVerkehr.Satz SatzFuer(StadtSzene szene, long uhr) => FestVerkehr.Fuer(szene.Fest, Tageslicht.FesteUhr ?? uhr, szene.Jahreszeit);

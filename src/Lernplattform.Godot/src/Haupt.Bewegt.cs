@@ -30,6 +30,18 @@ public partial class Haupt
     private Func<int, ShaderMaterial>? _bewegtMaterial;
     private int _bewegtNetzNr = -1000;
     private readonly List<BewegtGruppe> _bewegtGruppen = [];
+    private LichtUhr? _lichtUhr;
+    private float[]? _lichtSpiel;
+    private readonly float[] _lichtPuffer = new float[8];
+    private Tageslicht.Licht _lichtZuletzt;
+    private double _bewegtZeit;
+    private bool _bewegtBusFaehrtFigur, _bewegtFigurVersteckt, _bewegtNeueMaterialien;
+
+    /// <summary>
+    /// Werte der Grafikstufe fuer alles Bewegte (P12-790 B: eine Regel fuer Autos, Wartende und Busse): die Stufe der Uebergabe der
+    /// App, sonst die Voreinstellung des Godot-Teils (<see cref="BewegtTakt.StufeWerte"/>).
+    /// </summary>
+    private Grafikwerte BewegtWerte() => BewegtTakt.StufeWerte(_uebergabe?.Stufe, _g.Stufe);
 
     /// <summary>Der Takt fuer die Teile (null = nichts bewegt sich: nur ansehen, Stadt noch nicht da).</summary>
     private BewegtTakt? Bewegt => _bewegt;
@@ -70,6 +82,9 @@ public partial class Haupt
         {
             BewegtEntfernen();
             _bewegt = new BewegtTakt(spiel.Szene, spiel);
+            _lichtUhr = new LichtUhr(spiel);
+            _bewegtZeit = 0;
+            _lichtZuletzt = default;
             BewegtVerkehrNeu(_bewegt);
             BewegtBusNeu(_bewegt);
             BewegtZugNeu(_bewegt);
@@ -80,6 +95,52 @@ public partial class Haupt
         BewegtBusZeichnen(_bewegt);
         BewegtZugZeichnen(_bewegt);
         BewegtLeuteZeichnen(_bewegt);
+        BewegtFigurSetzen(_bewegtBusFaehrtFigur || spiel.FigurImZug);
+        BewegtLicht(dt);
+    }
+
+    /// <summary>
+    /// Licht nach der Spieluhr wie die App (P12-790 C Frage 2 = a, <see cref="LichtUhr"/>); die Uniforms nur, wenn sich das Licht
+    /// aendert (beim Ueberblenden je Bild, sonst nie).
+    /// </summary>
+    private void BewegtLicht(double dt)
+    {
+        _bewegtZeit += dt;
+        var l = _lichtUhr!.Takt(_bewegtZeit);
+        if (_lichtSpiel is not null && l == _lichtZuletzt)
+        {
+            return;
+        }
+        _lichtZuletzt = l;
+        LichtUhr.Schreiben(l, _lichtPuffer);
+        _lichtSpiel = _lichtPuffer;
+        LichtSetzen();
+    }
+
+    /// <summary>
+    /// Figur zentral zeigen oder verstecken (Wunsch P3-B): weg, solange der Bus oder der Zug sie faehrt (wie <c>l.FigurWeg</c> der
+    /// App). Zeigt sie nur wieder, wenn sie hier versteckt wurde.
+    /// </summary>
+    private void BewegtFigurSetzen(bool weg)
+    {
+        if (_figur is null)
+        {
+            return;
+        }
+        if (weg)
+        {
+            _figur.Visible = false;
+            _bewegtFigurVersteckt = true;
+        }
+        else if (_bewegtFigurVersteckt)
+        {
+            _figur.Visible = true;
+            _bewegtFigurVersteckt = false;
+        }
+        if (_kameraFuehrung is { } fuehrung)
+        {
+            fuehrung.BusFaehrtFigur = _bewegtBusFaehrtFigur;
+        }
     }
 
     /// <summary>Alles Bewegte entfernen (anderer Spielstand, andere Stadt, Ende).</summary>
@@ -93,6 +154,15 @@ public partial class Haupt
         BewegtBusWeg();
         BewegtZugWeg();
         BewegtLeuteWeg();
+        BewegtFigurSetzen(false);
+        _bewegtBusFaehrtFigur = false;
+        _lichtUhr?.Loesen();
+        _lichtUhr = null;
+        if (_lichtSpiel is not null)
+        {
+            _lichtSpiel = null;
+            LichtSetzen();
+        }
         foreach (var g in _bewegtGruppen)
         {
             _koerper.Remove(g.Knoten);
@@ -130,6 +200,12 @@ public partial class Haupt
         _koerper.Add(knoten);
         var g = new BewegtGruppe(knoten, mm);
         _bewegtGruppen.Add(g);
+        // Wunsch P3-B (Fund Bus schwarz): neue Materialien bekommen Helligkeit, Ton und Nacht sofort, fuer alle Teile hier zentral
+        if (_bewegtNeueMaterialien)
+        {
+            _bewegtNeueMaterialien = false;
+            LichtSetzen();
+        }
         return g;
     }
 
@@ -145,6 +221,7 @@ public partial class Haupt
         m.SetShaderParameter("uTanneFuss", 0f);
         m.SetShaderParameter("uLaubH", 0f);
         _instanzMaterialien.Add(m);
+        _bewegtNeueMaterialien = true;
         return m;
     };
 

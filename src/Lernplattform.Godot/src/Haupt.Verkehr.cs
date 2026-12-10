@@ -122,8 +122,7 @@ public partial class Haupt
     }
 
     /// <summary>Werte der Grafikstufe (Uebergabe der App, sonst die Voreinstellung des Godot-Teils).</summary>
-    private Grafikwerte VerkehrWerte() =>
-        VerkehrAnsicht.Werte(_uebergabe?.Stufe ?? (_g.Stufe is >= 0 and < 3 ? Grafik.StufenNamen[_g.Stufe] : null));
+    private Grafikwerte VerkehrWerte() => BewegtWerte();
 
     /// <summary>Ansicht einsetzen: Verkehr des Takts tauschen (anderer Satz), Gruppen aus dem Vorrat oder neu, alle anderen verstecken.</summary>
     private void VerkehrEinsetzen(BewegtTakt takt, VerkehrAnsicht ansicht)

@@ -18,7 +18,6 @@ public partial class Haupt
     private BusAnsicht? _busAnsicht;
     private BewegtGruppe? _busNah;
     private BewegtGruppe? _busFern;
-    private bool _busFigurVersteckt;
 
     partial void BewegtBusNeu(BewegtTakt takt)
     {
@@ -32,12 +31,6 @@ public partial class Haupt
         _busAnsicht = new BusAnsicht(modell);
         _busNah = BewegtGruppeAnlegen("bus-nah", FestVerkehr.AutoNetz(grafik, Buslinie.Modell, false), BusAnsicht.Hoechstens);
         _busFern = BewegtGruppeAnlegen("bus-fern", FestVerkehr.AutoNetz(grafik, Buslinie.Modell, true), BusAnsicht.Hoechstens);
-        // Fund P3-B (Bild 1 der Probe: Bus schwarz bis zum naechsten Tag/Nacht-Wechsel): die neuen Materialien bekommen Helligkeit,
-        // Ton und Nacht erst mit LichtSetzen; darum einmal nach dem Anlegen (ein Aufruf je neuem Takt, nicht je Bild)
-        if (_busNah is not null || _busFern is not null)
-        {
-            LichtSetzen();
-        }
     }
 
     partial void BewegtBusZeichnen(BewegtTakt takt)
@@ -50,7 +43,7 @@ public partial class Haupt
         // drinnen zeichnet die App draussen nichts (auch keinen Bus)
         var anzahl = spiel?.ImInnenraum == true ? 0 : ansicht.Rechnen(takt.Verkehr, spiel);
         var abstand = _kameraFuehrung?.Aktuell.Abstand ?? _abstand;
-        var fern = BusAnsicht.Werte(_g.Stufe).Fern(abstand);
+        var fern = BewegtWerte().Fern(abstand);
         var (zeigen, aus) = fern ? (_busFern, _busNah) : (_busNah, _busFern);
         aus?.Zeigen(0);
         if (zeigen is not null)
@@ -61,36 +54,15 @@ public partial class Haupt
             }
             zeigen.Zeigen(anzahl);
         }
-        BusFigurSichtbar(!(anzahl > 0 && ansicht.FaehrtFigur) && spiel?.SitztImBus != true);
+        // Figur zeigt oder versteckt Haupt.Bewegt.cs zentral (Bus oder Zug faehrt die Figur, wie l.FigurWeg der App)
+        _bewegtBusFaehrtFigur = (anzahl > 0 && ansicht.FaehrtFigur) || spiel?.SitztImBus == true;
     }
 
     partial void BewegtBusWeg()
     {
-        BusFigurSichtbar(true);
+        _bewegtBusFaehrtFigur = false;
         _busAnsicht = null;
         _busNah = null;
         _busFern = null;
-    }
-
-    /// <summary>
-    /// Figur im Bus verstecken bzw. wieder zeigen. Zeigt sie nur wieder, wenn dieser Teil sie versteckt hat (andere Teile, z. B. der
-    /// Zug, verstecken sie nach derselben Regel).
-    /// </summary>
-    private void BusFigurSichtbar(bool sichtbar)
-    {
-        if (_figur is null)
-        {
-            return;
-        }
-        if (!sichtbar)
-        {
-            _figur.Visible = false;
-            _busFigurVersteckt = true;
-        }
-        else if (_busFigurVersteckt)
-        {
-            _figur.Visible = true;
-            _busFigurVersteckt = false;
-        }
     }
 }
