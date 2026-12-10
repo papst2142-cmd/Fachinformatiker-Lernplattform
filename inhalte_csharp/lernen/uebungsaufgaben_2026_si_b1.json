@@ -554,14 +554,14 @@
      "zeilen": [
       [
        "Server A",
-       "6.000 €",
+       "6.000,00 €",
        "450 W",
        "1 Jahr",
        "600 € je Jahr"
       ],
       [
        "Server B",
-       "7.800 €",
+       "7.800,00 €",
        "280 W",
        "5 Jahre",
        "nicht nötig"
@@ -628,7 +628,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für beide Angebote die Kosten in Euro über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie für beide Angebote die Kosten in € über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 10,
       "antwort": {
@@ -705,7 +705,7 @@
       ],
       "loesung": [
        "Server A: 0,45 kW · 8.760 h = 3.942 kWh; 3.942 kWh · 0,30 €/kWh = 1.182,60 € je Jahr; fünf Jahre 5.913,00 €",
-       "Server A: Garantie ein Jahr, danach 4 · 600 € = 2.400 € Wartung; gesamt 6.000 + 5.913 + 2.400 = 14.313,00 €",
+       "Server A: Garantie ein Jahr, danach 4 · 600 € = 2.400,00 € Wartung; gesamt 6.000 + 5.913 + 2.400 = 14.313,00 €",
        "Server B: 0,28 kW · 8.760 h = 2.452,8 kWh; · 0,30 €/kWh = 735,84 € je Jahr; fünf Jahre 3.679,20 €",
        "Server B: Garantie fünf Jahre, keine Wartungskosten; gesamt 7.800 + 3.679,20 = 11.479,20 €"
       ]
@@ -723,7 +723,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Empfehlung Server B: Er kostet beim Kauf 1.800 € mehr, über fünf Jahre aber 2.833,80 € weniger (14.313,00 € gegen 11.479,20 €), weil er weniger Strom braucht und fünf Jahre Garantie hat."
+       "Empfehlung Server B: Er kostet beim Kauf 1.800,00 € mehr, über fünf Jahre aber 2.833,80 € weniger (14.313,00 € gegen 11.479,20 €), weil er weniger Strom braucht und fünf Jahre Garantie hat."
       ],
       "hinweise": [
        {
@@ -801,7 +801,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Cloud-Kopie. Alle Werte werden in GB, TB und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie. Alle Werte werden in GB, TB und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -1798,7 +1798,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatliche Leasingrate in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatliche Leasingrate in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1809,12 +1809,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kaufpreis gesamt: 20 · 950 € = 19.000 €",
-       "Rate: 2,9 % von 19.000 € = 551 €"
+       "Kaufpreis gesamt: 20 · 950 € = 19.000,00 €",
+       "Rate: 2,9 % von 19.000,00 € = 551 €"
       ],
       "hinweise": [
        {
-        "text": "Gesamtkaufpreis 19.000 € als Grundlage",
+        "text": "Gesamtkaufpreis 19.000,00 € als Grundlage",
         "punkte": 1
        }
       ]
@@ -1823,7 +1823,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1834,7 +1834,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "551 € · 36 = 19.836 €"
+       "551 € · 36 = 19.836,00 €"
       ],
       "hinweise": [
        {
@@ -1847,7 +1847,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Kaufs nach Abzug des Restwerts in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Kaufs nach Abzug des Restwerts in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1858,12 +1858,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Restwert: 10 % von 19.000 € = 1.900 €",
-       "19.000 € − 1.900 € = 17.100 €"
+       "Restwert: 10 % von 19.000,00 € = 1.900,00 €",
+       "19.000,00 € − 1.900,00 € = 17.100,00 €"
       ],
       "hinweise": [
        {
-        "text": "Restwert 1.900 € abgezogen",
+        "text": "Restwert 1.900,00 € abgezogen",
         "punkte": 1
        }
       ]
@@ -1881,8 +1881,8 @@
        "zeilen": 7
       },
       "loesung": [
-       "Kosten: Der Kauf ist über drei Jahre 2.736 € günstiger (17.100 € gegen 19.836 €).",
-       "Liquidität: Hat das Büro die 19.000 € nicht frei oder braucht es das Geld für Aufträge, kann Leasing trotz höherer Kosten sinnvoll sein; sonst Kauf."
+       "Kosten: Der Kauf ist über drei Jahre 2.736,00 € günstiger (17.100,00 € gegen 19.836,00 €).",
+       "Liquidität: Hat das Büro die 19.000,00 € nicht frei oder braucht es das Geld für Aufträge, kann Leasing trotz höherer Kosten sinnvoll sein; sonst Kauf."
       ],
       "hinweise": [
        {
@@ -2865,7 +2865,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Einführung. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Einführung. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3744,7 +3744,7 @@
      "zeilen": [
       [
        "eigener Server",
-       "7.500 € Anschaffung, 1.200 € Einrichtung",
+       "7.500,00 € Anschaffung, 1.200,00 € Einrichtung",
        "900 € je Jahr für Wartung und Strom"
       ],
       [
@@ -3766,7 +3766,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkosten beider Lösungen in Euro für drei Jahre. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkosten beider Lösungen in € für drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -3794,15 +3794,15 @@
        "1"
       ],
       "loesung": [
-       "eigener Server: 7.500 + 1.200 + 3 · 900 = 11.400 €",
-       "Cloud: 25 · 14 € · 36 Monate = 12.600 €, plus 600 € Migration = 13.200 €"
+       "eigener Server: 7.500 + 1.200 + 3 · 900 = 11.400,00 €",
+       "Cloud: 25 · 14 € · 36 Monate = 12.600,00 €, plus 600 € Migration = 13.200,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die günstigere Lösung über drei Jahre billiger ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die günstigere Lösung über drei Jahre billiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3813,7 +3813,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "13.200 € − 11.400 € = 1.800 €; der eigene Server ist günstiger"
+       "13.200,00 € − 11.400,00 € = 1.800,00 €; der eigene Server ist günstiger"
       ],
       "hinweise": [
        {
@@ -3885,7 +3885,7 @@
        "zeilen": 7
       },
       "loesung": [
-       "Kosten: Der eigene Server ist über drei Jahre 1.800 € günstiger.",
+       "Kosten: Der eigene Server ist über drei Jahre 1.800,00 € günstiger.",
        "Gegenargument bzw. zweites Argument: Die Hausverwaltung hat keinen eigenen Administrator (Lage); beim Cloud-Dienst übernimmt der Anbieter Updates, Sicherung und Verfügbarkeit. Je nachdem, ob eigenes Personal vorhanden ist, kann die Cloud trotz höherer Kosten sinnvoll sein. (Jede schlüssig begründete Empfehlung ist richtig.)"
       ],
       "hinweise": [
@@ -4079,7 +4079,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bruttobetrag des Angebots in € für sechs Rechner (1.150,00 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4090,13 +4090,13 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Rechner: 6 · 1.150 € = 6.900 €",
-       "Einrichtung: 6 · 2 h · 85 € = 1.020 €",
-       "netto 7.920 €, Umsatzsteuer 1.504,80 €, brutto 9.424,80 €"
+       "Rechner: 6 · 1.150,00 € = 6.900,00 €",
+       "Einrichtung: 6 · 2 h · 85 € = 1.020,00 €",
+       "netto 7.920,00 €, Umsatzsteuer 1.504,80 €, brutto 9.424,80 €"
       ],
       "hinweise": [
        {
-        "text": "Einrichtung mit 1.020 € berechnet",
+        "text": "Einrichtung mit 1.020,00 € berechnet",
         "punkte": 1
        },
        {
@@ -5340,20 +5340,20 @@
    "herkunft": 57,
    "firma": "Speditionshof Achsenlast GmbH",
    "ausgangssituation": [
-    "Die Speditionshof Achsenlast GmbH bewertet das Risiko eines Ransomware-Angriffs. Ein Angriff würde etwa 200.000 € kosten. Ohne weitere Maßnahmen schätzt man die Häufigkeit auf einmal in fünf Jahren (0,2 je Jahr)."
+    "Die Speditionshof Achsenlast GmbH bewertet das Risiko eines Ransomware-Angriffs. Ein Angriff würde etwa 200.000,00 € kosten. Ohne weitere Maßnahmen schätzt man die Häufigkeit auf einmal in fünf Jahren (0,2 je Jahr)."
    ],
    "aufgabe": {
     "titel": "Risikoanalyse mit Schadenserwartung",
     "punkte": 22,
     "einleitung": [
-     "Ein Maßnahmenpaket aus EDR, Mehrfaktor-Authentifizierung und unveränderbaren Backups kostet 18.000 € je Jahr und senkt die Häufigkeit auf 0,05 je Jahr."
+     "Ein Maßnahmenpaket aus EDR, Mehrfaktor-Authentifizierung und unveränderbaren Backups kostet 18.000,00 € je Jahr und senkt die Häufigkeit auf 0,05 je Jahr."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten jährlichen Schaden ohne Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten jährlichen Schaden ohne Maßnahmen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5364,7 +5364,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "200.000 € · 0,2 = 40.000,00 €"
+       "200.000,00 € · 0,2 = 40.000,00 €"
       ],
       "hinweise": [
        {
@@ -5377,7 +5377,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten jährlichen Schaden mit Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten jährlichen Schaden mit Maßnahmen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5388,7 +5388,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "200.000 € · 0,05 = 10.000,00 €"
+       "200.000,00 € · 0,05 = 10.000,00 €"
       ],
       "hinweise": [
        {
@@ -5401,7 +5401,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5412,8 +5412,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Senkung des erwarteten Schadens: 40.000 € − 10.000 € = 30.000 €",
-       "30.000 € − 18.000 € = 12.000,00 €"
+       "Senkung des erwarteten Schadens: 40.000,00 € − 10.000,00 € = 30.000,00 €",
+       "30.000,00 € − 18.000,00 € = 12.000,00 €"
       ],
       "hinweise": [
        {
@@ -5473,7 +5473,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "200.000 € · (x − 0,05) = 18.000 €",
+       "200.000,00 € · (x − 0,05) = 18.000,00 €",
        "x − 0,05 = 0,09",
        "x = 0,14 je Jahr"
       ],
@@ -5548,7 +5548,7 @@
     "titel": "Notebooks und USB-Datenträger verschlüsseln",
     "punkte": 21,
     "einleitung": [
-     "Erfahrungsgemäß gehen 3 Notebooks je Jahr verloren. Ohne Verschlüsselung entstehen je Verlust 25.000 € Kosten (Meldung, Benachrichtigung der Patienten, Ersatzgerät), mit Verschlüsselung nur 600 € (Ersatzgerät). Die Einrichtung dauert je Notebook 0,5 Stunden zu 70 € je Stunde."
+     "Erfahrungsgemäß gehen 3 Notebooks je Jahr verloren. Ohne Verschlüsselung entstehen je Verlust 25.000,00 € Kosten (Meldung, Benachrichtigung der Patienten, Ersatzgerät), mit Verschlüsselung nur 600 € (Ersatzgerät). Die Einrichtung dauert je Notebook 0,5 Stunden zu 70 € je Stunde."
     ],
     "teile": [
      {
@@ -5663,7 +5663,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die einmaligen Einrichtungskosten für alle Notebooks in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die einmaligen Einrichtungskosten für alle Notebooks in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5687,7 +5687,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete jährliche Ersparnis durch die Verschlüsselung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete jährliche Ersparnis durch die Verschlüsselung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5698,8 +5698,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25.000 € − 600 € = 24.400 € je Verlust",
-       "24.400 € · 3 = 73.200,00 €"
+       "25.000,00 € − 600 € = 24.400,00 € je Verlust",
+       "24.400,00 € · 3 = 73.200,00 €"
       ],
       "hinweise": [
        {
@@ -6239,7 +6239,7 @@
    "herkunft": 72,
    "firma": "Möbelwerkstatt Lenz",
    "ausgangssituation": [
-    "Die Netzservice Hellwig GmbH betreibt das Netz der Möbelwerkstatt Lenz für 3.200 € im Monat. Das SLA garantiert 99,8 % Verfügbarkeit je Monat, gerechnet mit 30 Tagen. Wird der Wert unterschritten, erhält der Kunde 10 % der Monatsgebühr gutgeschrieben. Angekündigte Wartungsfenster zählen nicht als Ausfall."
+    "Die Netzservice Hellwig GmbH betreibt das Netz der Möbelwerkstatt Lenz für 3.200,00 € im Monat. Das SLA garantiert 99,8 % Verfügbarkeit je Monat, gerechnet mit 30 Tagen. Wird der Wert unterschritten, erhält der Kunde 10 % der Monatsgebühr gutgeschrieben. Angekündigte Wartungsfenster zählen nicht als Ausfall."
    ],
    "aufgabe": {
     "titel": "Verfügbarkeit nach SLA prüfen und Gutschrift berechnen",
@@ -6310,7 +6310,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gutschrift für Juni in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Gutschrift für Juni in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6321,7 +6321,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "99,65 % liegt unter 99,8 %; 10 % von 3.200 € = 320 €"
+       "99,65 % liegt unter 99,8 %; 10 % von 3.200,00 € = 320 €"
       ],
       "hinweise": [
        {
@@ -6427,11 +6427,11 @@
      "zeilen": [
       [
        "Firewall",
-       "Einkaufspreis 4.200 € netto je Gerät, Aufschlag 25 %"
+       "Einkaufspreis 4.200,00 € netto je Gerät, Aufschlag 25 %"
       ],
       [
        "Sicherheitslizenz",
-       "1.100 € netto je Gerät und Jahr, Laufzeit 3 Jahre, ohne Aufschlag"
+       "1.100,00 € netto je Gerät und Jahr, Laufzeit 3 Jahre, ohne Aufschlag"
       ],
       [
        "Dienstleistung",
@@ -6451,7 +6451,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Angebotspositionen netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Angebotspositionen netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -6487,16 +6487,16 @@
        "1"
       ],
       "loesung": [
-       "Hardware: 2 · 4.200 € = 8.400 €, mit 25 % Aufschlag 8.400 € · 1,25 = 10.500 €",
-       "Lizenzen: 2 · 1.100 € · 3 Jahre = 6.600 €",
-       "Dienstleistung: 16 h · 110 € = 1.760 €"
+       "Hardware: 2 · 4.200,00 € = 8.400,00 €, mit 25 % Aufschlag 8.400,00 € · 1,25 = 10.500,00 €",
+       "Lizenzen: 2 · 1.100,00 € · 3 Jahre = 6.600,00 €",
+       "Dienstleistung: 16 h · 110 € = 1.760,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bruttobetrag des Angebots in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6507,9 +6507,9 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "netto: 10.500 € + 6.600 € + 1.760 € = 18.860,00 €",
-       "Umsatzsteuer: 18.860 € · 0,19 = 3.583,40 €",
-       "brutto: 18.860 € + 3.583,40 € = 22.443,40 €"
+       "netto: 10.500,00 € + 6.600,00 € + 1.760,00 € = 18.860,00 €",
+       "Umsatzsteuer: 18.860,00 € · 0,19 = 3.583,40 €",
+       "brutto: 18.860,00 € + 3.583,40 € = 22.443,40 €"
       ],
       "hinweise": [
        {
@@ -6526,7 +6526,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag in Euro, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Betrag in €, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6540,7 +6540,7 @@
        "1"
       ],
       "loesung": [
-       "10.500 € − 8.400 € = 2.100 €"
+       "10.500,00 € − 8.400,00 € = 2.100,00 €"
       ],
       "hinweise": [
        {
@@ -6553,7 +6553,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6564,8 +6564,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18.860 € · 0,95 = 17.917 €",
-       "17.917 € · 1,19 = 21.321,23 €"
+       "18.860,00 € · 0,95 = 17.917,00 €",
+       "17.917,00 € · 1,19 = 21.321,23 €"
       ],
       "hinweise": [
        {
@@ -7561,7 +7561,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in Euro und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -7594,9 +7594,9 @@
        ]
       },
       "loesung": [
-       "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080 € + 1.056 € = 2.136 €",
-       "All-Flash: 40 · 180 € = 7.200 €",
-       "Einsparung 5.064 €; 5.064 / 7.200 = 70,33 %"
+       "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
+       "All-Flash: 40 · 180 € = 7.200,00 €",
+       "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %"
       ]
      },
      {
@@ -9571,7 +9571,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 200 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Lizenzkosten in € mit der Standard Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 200 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9603,7 +9603,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 40 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Lizenzkosten in € mit der Datacenter Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 40 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9635,7 +9635,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Kernlizenzen je Host für eine vollständige Lizenzierung. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Standard Edition in €, wenn später 14 VMs laufen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Kernlizenzen je Host für eine vollständige Lizenzierung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9655,7 +9655,7 @@
       },
       "loesung": [
        "14 / 2 = 7 Lizenzierungen je Host, 7 · 24 = 168 je Host, 336 für beide",
-       "336 · 70 € = 23.520 €"
+       "336 · 70 € = 23.520,00 €"
       ],
       "hinweise": [
        {
@@ -9677,7 +9677,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Datacenter: Heute ist Standard 2.400 € günstiger, aber schon bei 14 VMs kostet Standard 4.320 € mehr. Datacenter erlaubt beliebig viele VMs und passt zu wandernden VMs im Cluster. (Standard ist richtig, wenn begründet keine weiteren VMs geplant sind.)"
+       "Datacenter: Heute ist Standard 2.400,00 € günstiger, aber schon bei 14 VMs kostet Standard 4.320,00 € mehr. Datacenter erlaubt beliebig viele VMs und passt zu wandernden VMs im Cluster. (Standard ist richtig, wenn begründet keine weiteren VMs geplant sind.)"
       ],
       "hinweise": [
        {
@@ -10100,7 +10100,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die monatlichen Kosten ohne Reservierung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die monatlichen Kosten ohne Reservierung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -10142,7 +10142,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten einer reservierten VM in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten einer reservierten VM in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10190,7 +10190,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im Jahr in Euro, wenn der Webserver reserviert wird. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis im Jahr in €, wenn der Webserver reserviert wird. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10237,7 +10237,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in Euro, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Runden Sie auf zwei Nachkommastellen."
+       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in €, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11549,14 +11549,14 @@
     "titel": "Amortisation einer Serverkonsolidierung berechnen",
     "punkte": 20,
     "einleitung": [
-     "Die Wartungsverträge sinken von 9.600 € auf 3.000 € im Jahr. Die Investition beträgt 42.000 €."
+     "Die Wartungsverträge sinken von 9.600,00 € auf 3.000,00 € im Jahr. Die Investition beträgt 42.000,00 €."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und Euro. Runden Sie Eurobeträge auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und €. Runden Sie Geldbeträge auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -11621,7 +11621,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Gesamteinsparung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährliche Gesamteinsparung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -11633,7 +11633,7 @@
       },
       "loesung": [
        "Energie: 26.490,24 € − 10.596,10 € = 15.894,14 €",
-       "Wartung: 9.600 € − 3.000 € = 6.600 €",
+       "Wartung: 9.600,00 € − 3.000,00 € = 6.600,00 €",
        "gesamt 22.494,14 €"
       ],
       "hinweise": [
@@ -11662,7 +11662,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "42.000 € / 22.494,14 € = 1,87 Jahre (etwa 22 bis 23 Monate)"
+       "42.000,00 € / 22.494,14 € = 1,87 Jahre (etwa 22 bis 23 Monate)"
       ],
       "hinweise": [
        {
@@ -11759,11 +11759,11 @@
      "zeilen": [
       [
        "Eigenbetrieb",
-       "Backup-Appliance 18.000 € (Nutzungsdauer 5 Jahre, lineare Abschreibung), Softwarewartung 2.400 € je Jahr, eigener Aufwand 4 Stunden je Woche zu 65 €"
+       "Backup-Appliance 18.000,00 € (Nutzungsdauer 5 Jahre, lineare Abschreibung), Softwarewartung 2.400,00 € je Jahr, eigener Aufwand 4 Stunden je Woche zu 65 €"
       ],
       [
        "Managed Service",
-       "1.350 € je Monat, einmalige Einrichtung 3.000 € (auf 5 Jahre verteilt)"
+       "1.350,00 € je Monat, einmalige Einrichtung 3.000,00 € (auf 5 Jahre verteilt)"
       ]
      ]
     }
@@ -11779,7 +11779,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährlichen Kosten beider Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährlichen Kosten beider Varianten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -11815,16 +11815,16 @@
        "1"
       ],
       "loesung": [
-       "Abschreibung: 18.000 € / 5 = 3.600 €",
-       "Aufwand: 4 h · 46 · 65 € = 11.960 €",
-       "Managed Service: 1.350 € · 12 = 16.200 €, plus 3.000 € / 5 = 600 €, gesamt 16.800 €"
+       "Abschreibung: 18.000,00 € / 5 = 3.600,00 €",
+       "Aufwand: 4 h · 46 · 65 € = 11.960,00 €",
+       "Managed Service: 1.350,00 € · 12 = 16.200,00 €, plus 3.000,00 € / 5 = 600 €, gesamt 16.800,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € im Jahr die günstigere Variante billiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -11835,8 +11835,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Eigenbetrieb: 3.600 € + 2.400 € + 11.960 € = 17.960 €",
-       "17.960 € − 16.800 € = 1.160 €; der Managed Service ist günstiger"
+       "Eigenbetrieb: 3.600,00 € + 2.400,00 € + 11.960,00 € = 17.960,00 €",
+       "17.960,00 € − 16.800,00 € = 1.160,00 €; der Managed Service ist günstiger"
       ],
       "hinweise": [
        {
@@ -11867,17 +11867,17 @@
        "1"
       ],
       "loesung": [
-       "für den Aufwand bleiben 16.800 − 3.600 − 2.400 = 10.800 €",
-       "eine Stunde je Woche kostet 46 · 65 € = 2.990 € im Jahr",
+       "für den Aufwand bleiben 16.800 − 3.600 − 2.400 = 10.800,00 €",
+       "eine Stunde je Woche kostet 46 · 65 € = 2.990,00 € im Jahr",
        "10.800 / 2.990 = 3,61 h"
       ],
       "hinweise": [
        {
-        "text": "Restbetrag 10.800 € ermittelt",
+        "text": "Restbetrag 10.800,00 € ermittelt",
         "punkte": 1
        },
        {
-        "text": "Kosten einer Wochenstunde 2.990 €",
+        "text": "Kosten einer Wochenstunde 2.990,00 €",
         "punkte": 1
        }
       ]
@@ -11916,7 +11916,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bei linearer Abschreibung verteilt sich der Kaufpreis gleichmäßig auf die Nutzungsdauer: 18.000 € / 5 Jahre = 3.600 € je Jahr; so werden einmalige und laufende Kosten je Jahr vergleichbar."
+       "Bei linearer Abschreibung verteilt sich der Kaufpreis gleichmäßig auf die Nutzungsdauer: 18.000,00 € / 5 Jahre = 3.600,00 € je Jahr; so werden einmalige und laufende Kosten je Jahr vergleichbar."
       ],
       "hinweise": [
        {
@@ -11938,7 +11938,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Managed Service: Er ist 1.160 € im Jahr günstiger, sobald der eigene Aufwand über 3,61 Stunden je Woche liegt, und bringt Fachwissen, Vertretung und vertraglich zugesicherte Wiederherstellung. (Eigenbetrieb ist richtig, wenn mit Kontrolle und weniger Aufwand begründet.)"
+       "Managed Service: Er ist 1.160,00 € im Jahr günstiger, sobald der eigene Aufwand über 3,61 Stunden je Woche liegt, und bringt Fachwissen, Vertretung und vertraglich zugesicherte Wiederherstellung. (Eigenbetrieb ist richtig, wenn mit Kontrolle und weniger Aufwand begründet.)"
       ],
       "hinweise": [
        {
@@ -11958,7 +11958,7 @@
    "herkunft": 112,
    "firma": "Reederei Hansekogge GmbH",
    "ausgangssituation": [
-    "Ein Virtualisierungsprojekt der Reederei Hansekogge GmbH hat ein Budget von 60.000 € und ist auf zehn Wochen mit gleichmäßigem Fortschritt geplant. Nach fünf Wochen liegen vor: geplante Kosten bis heute 30.000 €, tatsächliche Kosten 34.000 €, Fertigstellungsgrad 45 %."
+    "Ein Virtualisierungsprojekt der Reederei Hansekogge GmbH hat ein Budget von 60.000,00 € und ist auf zehn Wochen mit gleichmäßigem Fortschritt geplant. Nach fünf Wochen liegen vor: geplante Kosten bis heute 30.000,00 €, tatsächliche Kosten 34.000,00 €, Fertigstellungsgrad 45 %."
    ],
    "aufgabe": {
     "titel": "Projektstatus mit dem Fertigstellungswert bewerten",
@@ -11971,7 +11971,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte in Euro (Abweichungen mit Vorzeichen). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte in € (Abweichungen mit Vorzeichen). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12004,16 +12004,16 @@
        ]
       },
       "loesung": [
-       "Fertigstellungswert: 60.000 € · 0,45 = 27.000 €",
-       "Kostenabweichung: 27.000 € − 34.000 € = −7.000 € (teurer als geplant)",
-       "Terminabweichung: 27.000 € − 30.000 € = −3.000 € (hinter dem Plan)"
+       "Fertigstellungswert: 60.000,00 € · 0,45 = 27.000,00 €",
+       "Kostenabweichung: 27.000,00 € − 34.000,00 € = −7.000,00 € (teurer als geplant)",
+       "Terminabweichung: 27.000,00 € − 30.000,00 € = −3.000,00 € (hinter dem Plan)"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Alle Werte werden in Euro und Wochen angegeben."
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Alle Werte werden in € und Wochen angegeben."
       ],
       "punkte": 5,
       "antwort": {
@@ -12057,7 +12057,7 @@
       "loesung": [
        "Kostenindex: 27.000 / 34.000 = 0,79",
        "Terminindex: 27.000 / 30.000 = 0,90",
-       "Gesamtkosten: 60.000 € / (27.000 / 34.000) = 75.555,56 €",
+       "Gesamtkosten: 60.000,00 € / (27.000 / 34.000) = 75.555,56 €",
        "Dauer: 10 / 0,9 = 11,11 Wochen"
       ]
      },
@@ -12074,7 +12074,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Kostenindex unter 1: Für jeden ausgegebenen Euro wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
+       "Kostenindex unter 1: Für jeden ausgegebenen € wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
        "Terminindex unter 1: Es wurde nur 90 % der geplanten Leistung erbracht; das Projekt liegt hinter dem Zeitplan."
       ],
       "hinweise": [
@@ -12379,7 +12379,7 @@
      "zeilen": [
       [
        "Materialeinzelkosten",
-       "8.000 €"
+       "8.000,00 €"
       ],
       [
        "Materialgemeinkosten",
@@ -12423,7 +12423,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12459,17 +12459,17 @@
        "1"
       ],
       "loesung": [
-       "Material: 8.000 € + 10 % = 8.800 €",
-       "Fertigung: 36 h · 50 € = 1.800 €, plus 120 % = 2.160 €, zusammen 3.960 €",
-       "Herstellkosten: 8.800 + 3.960 = 12.760 €",
-       "Selbstkosten: 12.760 € + 15 % (1.914 €) = 14.674 €"
+       "Material: 8.000,00 € + 10 % = 8.800,00 €",
+       "Fertigung: 36 h · 50 € = 1.800,00 €, plus 120 % = 2.160,00 €, zusammen 3.960,00 €",
+       "Herstellkosten: 8.800 + 3.960 = 12.760,00 €",
+       "Selbstkosten: 12.760,00 € + 15 % (1.914,00 €) = 14.674,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Verkaufspreise in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Verkaufspreise in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -12505,7 +12505,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem ungerundeten Zielverkaufspreis den Listenverkaufspreis netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit dem ungerundeten Zielverkaufspreis den Listenverkaufspreis netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12538,7 +12538,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Der Kunde verlangt 15 % statt 10 % Rabatt auf den Listenpreis. Berechnen Sie mit dem Listenverkaufspreis aus c), der aus dem ungerundeten Zielverkaufspreis berechnet ist, den verbleibenden Gewinn in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Der Kunde verlangt 15 % statt 10 % Rabatt auf den Listenpreis. Berechnen Sie mit dem Listenverkaufspreis aus c), der aus dem ungerundeten Zielverkaufspreis berechnet ist, den verbleibenden Gewinn in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -12556,7 +12556,7 @@
       "loesung": [
        "Zielverkaufspreis: 18.633,65 € · 0,85 = 15.838,60 €",
        "Barverkaufspreis: 15.838,60 € · 0,98 = 15.521,83 €",
-       "Gewinn: 15.521,83 € − 14.674 € = 847,83 €"
+       "Gewinn: 15.521,83 € − 14.674,00 € = 847,83 €"
       ],
       "hinweise": [
        {
@@ -12584,7 +12584,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "847,83 € / 14.674 € = 5,78 % statt 12 %"
+       "847,83 € / 14.674,00 € = 5,78 % statt 12 %"
       ],
       "hinweise": [
        {
@@ -12662,11 +12662,11 @@
      "zeilen": [
       [
        "eigener Betrieb",
-       "Server 16.000 € und Lizenzen 24.000 € sofort, Softwarepflege 20 % der Lizenzsumme je Jahr, Betrieb (Strom, Betreuung) 3.000 € je Jahr"
+       "Server 16.000,00 € und Lizenzen 24.000,00 € sofort, Softwarepflege 20 % der Lizenzsumme je Jahr, Betrieb (Strom, Betreuung) 3.000,00 € je Jahr"
       ],
       [
        "SaaS",
-       "30 € je Benutzer und Monat im ersten Jahr, jährliche Preiserhöhung um 4 %, einmalige Einrichtung 5.000 €"
+       "30 € je Benutzer und Monat im ersten Jahr, jährliche Preiserhöhung um 4 %, einmalige Einrichtung 5.000,00 €"
       ]
      ]
     }
@@ -12682,7 +12682,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12726,15 +12726,15 @@
        "1"
       ],
       "loesung": [
-       "Jahr 1: 40 · 30 € · 12 = 14.400 €",
-       "jedes Jahr · 1,04: 14.976 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
+       "Jahr 1: 40 · 30 € · 12 = 14.400,00 €",
+       "jedes Jahr · 1,04: 14.976,00 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12762,8 +12762,8 @@
        "1"
       ],
       "loesung": [
-       "eigen: 16.000 + 24.000 = 40.000 € sofort; je Jahr 24.000 · 0,2 = 4.800 € Pflege + 3.000 € Betrieb = 7.800 €; 40.000 + 5 · 7.800 = 79.000 €",
-       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe a), plus 5.000 € Einrichtung = 82.995,04 €"
+       "eigen: 16.000 + 24.000 = 40.000,00 € sofort; je Jahr 24.000 · 0,2 = 4.800,00 € Pflege + 3.000,00 € Betrieb = 7.800,00 €; 40.000 + 5 · 7.800 = 79.000,00 €",
+       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe a), plus 5.000,00 € Einrichtung = 82.995,04 €"
       ]
      },
      {
@@ -12784,7 +12784,7 @@
        "1"
       ],
       "loesung": [
-       "kumuliert eigen / SaaS: Jahr 4: 71.200 € / 66.149,08 €; Jahr 5: 79.000 € / 82.995,04 €",
+       "kumuliert eigen / SaaS: Jahr 4: 71.200,00 € / 66.149,08 €; Jahr 5: 79.000,00 € / 82.995,04 €",
        "erst im fünften Jahr ist SaaS teurer"
       ],
       "hinweise": [
@@ -12807,7 +12807,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nach fünf Jahren ist der Server abgeschrieben und muss ersetzt werden; diese neue Investition fehlt im Vergleich, bei SaaS fällt sie nicht an. Außerdem sind beim eigenen Betrieb 40.000 € sofort gebunden."
+       "Nach fünf Jahren ist der Server abgeschrieben und muss ersetzt werden; diese neue Investition fehlt im Vergleich, bei SaaS fällt sie nicht an. Außerdem sind beim eigenen Betrieb 40.000,00 € sofort gebunden."
       ],
       "hinweise": [
        {
@@ -12870,7 +12870,7 @@
    "herkunft": 116,
    "firma": "Vermessungsbüro Gradmann",
    "ausgangssituation": [
-    "Das Vermessungsbüro Gradmann braucht 30 Notebooks für 36 Monate. Ein Notebook kostet 1.100 € netto. Drei Angebote liegen vor (Anlage 1)."
+    "Das Vermessungsbüro Gradmann braucht 30 Notebooks für 36 Monate. Ein Notebook kostet 1.100,00 € netto. Drei Angebote liegen vor (Anlage 1)."
    ],
    "anlagen": [
     {
@@ -12884,7 +12884,7 @@
      "zeilen": [
       [
        "Kauf",
-       "Restwert nach 36 Monaten 10 % des Kaufpreises, eigener Aufwand für Service und Austausch 2.400 € je Jahr"
+       "Restwert nach 36 Monaten 10 % des Kaufpreises, eigener Aufwand für Service und Austausch 2.400,00 € je Jahr"
       ],
       [
        "Leasing",
@@ -12908,7 +12908,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten der drei Varianten über 36 Monate in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten der drei Varianten über 36 Monate in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -12944,16 +12944,16 @@
        "1"
       ],
       "loesung": [
-       "Kauf: 30 · 1.100 € = 33.000 €, minus Restwert 3.300 €, plus Service 3 · 2.400 € = 7.200 €: 36.900 €",
-       "Leasing: 33.000 € · 0,029 = 957 € je Monat, · 36 = 34.452 €, plus Service 7.200 €: 41.652 €",
-       "Miete: 30 · 38 € · 36 = 41.040 €"
+       "Kauf: 30 · 1.100,00 € = 33.000,00 €, minus Restwert 3.300,00 €, plus Service 3 · 2.400,00 € = 7.200,00 €: 36.900,00 €",
+       "Leasing: 33.000,00 € · 0,029 = 957 € je Monat, · 36 = 34.452,00 €, plus Service 7.200,00 €: 41.652,00 €",
+       "Miete: 30 · 38 € · 36 = 41.040,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12964,7 +12964,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kauf 36.900 €, Miete 41.040 €: 4.140 €"
+       "Kauf 36.900,00 €, Miete 41.040,00 €: 4.140,00 €"
       ],
       "hinweise": [
        {
@@ -13027,7 +13027,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Kaufs in Euro, wenn der Restwert nur 5 % beträgt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Kaufs in €, wenn der Restwert nur 5 % beträgt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13041,11 +13041,11 @@
        "1"
       ],
       "loesung": [
-       "33.000 € − 1.650 € + 7.200 € = 38.550 €"
+       "33.000,00 € − 1.650,00 € + 7.200,00 € = 38.550,00 €"
       ],
       "hinweise": [
        {
-        "text": "Restwert 1.650 € angesetzt",
+        "text": "Restwert 1.650,00 € angesetzt",
         "punkte": 1
        }
       ]
@@ -13080,7 +13080,7 @@
    "herkunft": 117,
    "firma": "Teehaus Frühnebel GmbH",
    "ausgangssituation": [
-    "Ein Dienstleister betreut die Server der Teehaus Frühnebel GmbH für 4.800 € im Monat. Die Regeln des SLA stehen in Anlage 1, die Störungen des Monats in Anlage 2."
+    "Ein Dienstleister betreut die Server der Teehaus Frühnebel GmbH für 4.800,00 € im Monat. Die Regeln des SLA stehen in Anlage 1, die Störungen des Monats in Anlage 2."
    ],
    "anlagen": [
     {
@@ -13214,7 +13214,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Pönale je Störung in Euro vor der Begrenzung. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Pönale je Störung in € vor der Begrenzung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13268,7 +13268,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag in Euro, den der Dienstleister tatsächlich gutschreibt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Betrag in €, den der Dienstleister tatsächlich gutschreibt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -13282,13 +13282,13 @@
        "1"
       ],
       "loesung": [
-       "Summe 1.200 €",
-       "Obergrenze 15 % von 4.800 € = 720 €",
+       "Summe 1.200,00 €",
+       "Obergrenze 15 % von 4.800,00 € = 720 €",
        "gutgeschrieben 720 €"
       ],
       "hinweise": [
        {
-        "text": "Summe 1.200 € gebildet",
+        "text": "Summe 1.200,00 € gebildet",
         "punkte": 1
        },
        {
@@ -13397,7 +13397,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Lizenzkosten in Euro für drei Möglichkeiten: nur User-CALs, nur Device-CALs und eine Mischung aus Device-CALs für die Produktion und User-CALs für die Verwaltung. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Lizenzkosten in € für drei Möglichkeiten: nur User-CALs, nur Device-CALs und eine Mischung aus Device-CALs für die Produktion und User-CALs für die Verwaltung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -13430,9 +13430,9 @@
        ]
       },
       "loesung": [
-       "nur User-CALs: (90 + 20) · 45 € = 4.950 €",
-       "nur Device-CALs: 30 PCs + 20 · 2 Geräte = 70 Geräte; 70 · 40 € = 2.800 €",
-       "Mischung: 30 Device-CALs · 40 € = 1.200 € plus 20 User-CALs · 45 € = 900 €, zusammen 2.100 €"
+       "nur User-CALs: (90 + 20) · 45 € = 4.950,00 €",
+       "nur Device-CALs: 30 PCs + 20 · 2 Geräte = 70 Geräte; 70 · 40 € = 2.800,00 €",
+       "Mischung: 30 Device-CALs · 40 € = 1.200,00 € plus 20 User-CALs · 45 € = 900 €, zusammen 2.100,00 €"
       ]
      },
      {
@@ -13461,7 +13461,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Die 20 Verwaltungsmitarbeiter greifen künftig zusätzlich per Smartphone auf den Server zu. Ergänzen Sie die neuen Lizenzkosten in Euro für nur Device-CALs und die Mehrkosten der Mischung. Runden Sie auf zwei Nachkommastellen."
+       "Die 20 Verwaltungsmitarbeiter greifen künftig zusätzlich per Smartphone auf den Server zu. Ergänzen Sie die neuen Lizenzkosten in € für nur Device-CALs und die Mehrkosten der Mischung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -13486,7 +13486,7 @@
        ]
       },
       "loesung": [
-       "nur Device-CALs: 30 PCs + 20 · 3 Geräte (PC, Notebook, Smartphone) = 90 Device-CALs; 90 · 40 € = 3.600 €",
+       "nur Device-CALs: 30 PCs + 20 · 3 Geräte (PC, Notebook, Smartphone) = 90 Device-CALs; 90 · 40 € = 3.600,00 €",
        "Mischung: Die Verwaltung hat User-CALs, das Smartphone ist durch die Lizenz der Person abgedeckt: 0 € Mehrkosten"
       ]
      },
@@ -13560,19 +13560,19 @@
       [
        "A",
        "Vor-Ort-Service am nächsten Arbeitstag",
-       "2.100 € je Jahr",
+       "2.100,00 € je Jahr",
        "20 h"
       ],
       [
        "B",
        "Vor-Ort-Service in 4 Stunden rund um die Uhr",
-       "3.900 € je Jahr",
+       "3.900,00 € je Jahr",
        "5 h"
       ],
       [
        "C",
        "kein Vertrag, Reparatur nach Aufwand",
-       "im Mittel 2.500 € je Ausfall",
+       "im Mittel 2.500,00 € je Ausfall",
        "72 h"
       ]
      ]
@@ -13589,7 +13589,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die erwarteten jährlichen Kosten der drei Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die erwarteten jährlichen Kosten der drei Varianten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -13625,16 +13625,16 @@
        "1"
       ],
       "loesung": [
-       "A: 2.100 € + 0,5 · 20 h · 400 € = 2.100 € + 4.000 € = 6.100 €",
-       "B: 3.900 € + 0,5 · 5 h · 400 € = 3.900 € + 1.000 € = 4.900 €",
-       "C: 0,5 · (2.500 € + 72 h · 400 €) = 0,5 · 31.300 € = 15.650 €"
+       "A: 2.100,00 € + 0,5 · 20 h · 400 € = 2.100,00 € + 4.000,00 € = 6.100,00 €",
+       "B: 3.900,00 € + 0,5 · 5 h · 400 € = 3.900,00 € + 1.000,00 € = 4.900,00 €",
+       "C: 0,5 · (2.500,00 € + 72 h · 400 €) = 0,5 · 31.300,00 € = 15.650,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Stillstandskosten je Stunde in Euro, bei denen die Varianten A und B gleich teuer sind. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Stillstandskosten je Stunde in €, bei denen die Varianten A und B gleich teuer sind. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -13792,7 +13792,7 @@
       [
        "Terminalserver einmalig",
        "entfällt",
-       "18.000 €"
+       "18.000,00 €"
       ],
       [
        "Remotedesktop-Lizenz je Arbeitsplatz",
@@ -13802,7 +13802,7 @@
       [
        "Serverbetrieb je Jahr",
        "entfällt",
-       "2.000 €"
+       "2.000,00 €"
       ]
      ]
     }
@@ -13818,7 +13818,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten in Euro über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten in € über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 7,
       "antwort": {
@@ -13879,16 +13879,16 @@
       ],
       "loesung": [
        "Strom je Gerät und Jahr: PC 60 W · 2.000 h = 120 kWh = 36 €; Thin Client 10 W · 2.000 h = 20 kWh = 6 €",
-       "PCs: Anschaffung 50 · 750 € = 37.500 €, Strom 50 · 36 € · 5 = 9.000 €, Betreuung 50 · 3 h · 60 € · 5 = 45.000 €, gesamt 91.500 €",
-       "Thin Clients: Anschaffung 50 · 350 € = 17.500 €, Strom 50 · 6 € · 5 = 1.500 €, Betreuung 50 · 1 h · 60 € · 5 = 15.000 €,",
-       "Terminalserver 18.000 €, Remotedesktop-Lizenzen 50 · 120 € = 6.000 €, Serverbetrieb 5 · 2.000 € = 10.000 €, gesamt 68.000 €"
+       "PCs: Anschaffung 50 · 750 € = 37.500,00 €, Strom 50 · 36 € · 5 = 9.000,00 €, Betreuung 50 · 3 h · 60 € · 5 = 45.000,00 €, gesamt 91.500,00 €",
+       "Thin Clients: Anschaffung 50 · 350 € = 17.500,00 €, Strom 50 · 6 € · 5 = 1.500,00 €, Betreuung 50 · 1 h · 60 € · 5 = 15.000,00 €,",
+       "Terminalserver 18.000,00 €, Remotedesktop-Lizenzen 50 · 120 € = 6.000,00 €, Serverbetrieb 5 · 2.000,00 € = 10.000,00 €, gesamt 68.000,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten je Arbeitsplatz und Jahr in Euro und die Einsparung der Thin Clients in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten je Arbeitsplatz und Jahr in € und die Einsparung der Thin Clients in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13921,9 +13921,9 @@
        ]
       },
       "loesung": [
-       "PC: 91.500 € / (50 · 5) = 366 €",
-       "Thin Client: 68.000 € / 250 = 272 €",
-       "Einsparung 23.500 € / 91.500 € = 25,68 %"
+       "PC: 91.500,00 € / (50 · 5) = 366 €",
+       "Thin Client: 68.000,00 € / 250 = 272 €",
+       "Einsparung 23.500,00 € / 91.500,00 € = 25,68 %"
       ]
      },
      {
@@ -14006,14 +14006,14 @@
     "titel": "Amortisation einer automatisierten Softwareverteilung",
     "punkte": 22,
     "einleitung": [
-     "Eine Softwareverteilung kostet einmalig 14.000 € (Lizenz und Einrichtung) und 2.000 € Wartung im Jahr. Eine Installation braucht danach nur noch 5 Minuten Betreuungszeit."
+     "Eine Softwareverteilung kostet einmalig 14.000,00 € (Lizenz und Einrichtung) und 2.000,00 € Wartung im Jahr. Eine Installation braucht danach nur noch 5 Minuten Betreuungszeit."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Alle Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Alle Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14051,7 +14051,7 @@
        "je Installation 45 min − 5 min = 40 min",
        "400 · 40 min / 60 = 266,67 h",
        "266,666… h · 55 € = 14.666,67 €",
-       "14.666,67 € − 2.000 € = 12.666,67 €"
+       "14.666,67 € − 2.000,00 € = 12.666,67 €"
       ]
      },
      {
@@ -14074,7 +14074,7 @@
        "text": "Rechnen Sie statt mit ungerundeten Werten mit der auf zwei Nachkommastellen gerundeten Amortisationszeit in Jahren, wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
-       "14.000 € / 12.666,67 € = 1,105 Jahre",
+       "14.000,00 € / 12.666,67 € = 1,105 Jahre",
        "1,105 · 12 = 13,26 Monate"
       ],
       "hinweise": [
@@ -14103,18 +14103,18 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "nötige Nettoeinsparung 14.000 € / 2 = 7.000 € je Jahr",
-       "plus Wartung: 9.000 € je Jahr",
+       "nötige Nettoeinsparung 14.000,00 € / 2 = 7.000,00 € je Jahr",
+       "plus Wartung: 9.000,00 € je Jahr",
        "je Installation 40 / 60 h · 55 € = 36,67 €",
-       "9.000 € / 36,666… € = 245,45, aufgerundet 246 Installationen"
+       "9.000,00 € / 36,666… € = 245,45, aufgerundet 246 Installationen"
       ],
       "hinweise": [
        {
-        "text": "Nettoeinsparung 7.000 € je Jahr angesetzt",
+        "text": "Nettoeinsparung 7.000,00 € je Jahr angesetzt",
         "punkte": 1
        },
        {
-        "text": "Wartung 2.000 € addiert",
+        "text": "Wartung 2.000,00 € addiert",
         "punkte": 1
        },
        {
@@ -14127,7 +14127,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Vorteile der Softwareverteilung, die sich nicht in Euro ausdrücken lassen."
+       "Nennen Sie drei Vorteile der Softwareverteilung, die sich nicht in € ausdrücken lassen."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -14184,7 +14184,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Rechnung beruht auf geschätzten Mengen und Zeiten; ändern sie sich, ändert sich das Ergebnis. Nicht in Euro messbare Vorteile wie Sicherheit und einheitliche Stände fehlen ebenso wie Aufwand für Paketierung und Schulung."
+       "Die Rechnung beruht auf geschätzten Mengen und Zeiten; ändern sie sich, ändert sich das Ergebnis. Nicht in € messbare Vorteile wie Sicherheit und einheitliche Stände fehlen ebenso wie Aufwand für Paketierung und Schulung."
       ],
       "hinweise": [
        {
@@ -14204,7 +14204,7 @@
    "herkunft": 122,
    "firma": "Kompass IT-Systemhaus GmbH",
    "ausgangssituation": [
-    "Die Kompass IT-Systemhaus GmbH bietet ein Managed-Workplace-Paket für 49 € je Arbeitsplatz und Monat an. Variable Kosten je Arbeitsplatz und Monat: Softwarelizenzen 14 €, Sicherheitslösung 4 €, Support 0,25 Stunden zu 60 €. Die Fixkosten für Plattform und Team betragen 6.400 € im Monat. Zurzeit sind 520 Arbeitsplätze unter Vertrag."
+    "Die Kompass IT-Systemhaus GmbH bietet ein Managed-Workplace-Paket für 49 € je Arbeitsplatz und Monat an. Variable Kosten je Arbeitsplatz und Monat: Softwarelizenzen 14 €, Sicherheitslösung 4 €, Support 0,25 Stunden zu 60 €. Die Fixkosten für Plattform und Team betragen 6.400,00 € im Monat. Zurzeit sind 520 Arbeitsplätze unter Vertrag."
    ],
    "aufgabe": {
     "titel": "Deckungsbeitrag eines Managed-Workplace-Pakets",
@@ -14239,7 +14239,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte des Pakets in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte des Pakets in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -14274,7 +14274,7 @@
       "loesung": [
        "variable Kosten: 14 € + 4 € + 0,25 · 60 € = 33 €",
        "Deckungsbeitrag: 49 € − 33 € = 16 €",
-       "Betriebsergebnis: 520 · 16 € − 6.400 € = 8.320 € − 6.400 € = 1.920 €"
+       "Betriebsergebnis: 520 · 16 € − 6.400,00 € = 8.320,00 € − 6.400,00 € = 1.920,00 €"
       ]
      },
      {
@@ -14292,7 +14292,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6.400 € / 16 € = 400 Arbeitsplätze"
+       "6.400,00 € / 16 € = 400 Arbeitsplätze"
       ],
       "hinweise": [
        {
@@ -14305,7 +14305,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14339,8 +14339,8 @@
       },
       "loesung": [
        "42 € − 33 € = 9 €",
-       "120 · 9 € = 1.080 € (neues Betriebsergebnis 1.920 € + 1.080 € = 3.000 €)",
-       "langfristig: 33 € + 6.400 € / 640 = 33 € + 10 € = 43 €"
+       "120 · 9 € = 1.080,00 € (neues Betriebsergebnis 1.920,00 € + 1.080,00 € = 3.000,00 €)",
+       "langfristig: 33 € + 6.400,00 € / 640 = 33 € + 10 € = 43 €"
       ]
      },
      {
@@ -14356,7 +14356,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Annehmen, aber befristet: 42 € liegen über der kurzfristigen Preisuntergrenze von 33 €, der Auftrag bringt 1.080 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
+       "Annehmen, aber befristet: 42 € liegen über der kurzfristigen Preisuntergrenze von 33 €, der Auftrag bringt 1.080,00 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
       ],
       "hinweise": [
        {
@@ -14395,7 +14395,7 @@
    "herkunft": 123,
    "firma": "Systemhaus Ankerpunkt GmbH",
    "ausgangssituation": [
-    "Sie arbeiten bei der Systemhaus Ankerpunkt GmbH. Das Systemhaus hat der Arztpraxis Dr. Seidel ein NAS mit vier Laufwerksschächten für 2.200 € netto verkauft. Vertraglich gilt die gesetzliche Gewährleistung von zwei Jahren. Die Praxis ist Unternehmerin, aber kein Kaufmann; ein Verbrauchsgüterkauf liegt nicht vor."
+    "Sie arbeiten bei der Systemhaus Ankerpunkt GmbH. Das Systemhaus hat der Arztpraxis Dr. Seidel ein NAS mit vier Laufwerksschächten für 2.200,00 € netto verkauft. Vertraglich gilt die gesetzliche Gewährleistung von zwei Jahren. Die Praxis ist Unternehmerin, aber kein Kaufmann; ein Verbrauchsgüterkauf liegt nicht vor."
    ],
    "aufgabe": {
     "titel": "Defektes NAS nach zehn Monaten reklamiert",
@@ -14435,7 +14435,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Die Praxis behält das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie den geminderten Preis netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Die Praxis behält das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500,00 € wert, das defekte 2.000,00 €. Ergänzen Sie den geminderten Preis netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -14452,7 +14452,7 @@
        ]
       },
       "loesung": [
-       "geminderter Preis = Kaufpreis · Wert mit Mangel / Wert ohne Mangel = 2.200 € · 2.000 / 2.500 = 1.760,00 €"
+       "geminderter Preis = Kaufpreis · Wert mit Mangel / Wert ohne Mangel = 2.200,00 € · 2.000 / 2.500 = 1.760,00 €"
       ]
      },
      {
@@ -14556,7 +14556,7 @@
    "herkunft": 124,
    "firma": "Stadtverwaltung Tannwiesel",
    "ausgangssituation": [
-    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
+    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend €. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
    ],
    "anlagen": [
     {
@@ -14572,25 +14572,25 @@
      "zeilen": [
       [
        "A",
-       "84.000 €",
+       "84.000,00 €",
        "620",
        "alle erfüllt"
       ],
       [
        "B",
-       "72.000 €",
+       "72.000,00 €",
        "540",
        "alle erfüllt"
       ],
       [
        "C",
-       "65.000 €",
+       "65.000,00 €",
        "590",
        "\"Vor-Ort-Service in 4 Stunden\" nicht erfüllt"
       ],
       [
        "D",
-       "91.000 €",
+       "91.000,00 €",
        "700",
        "alle erfüllt"
       ]
@@ -14979,7 +14979,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500 €). Ergänzen Sie die günstigste Lösung."
+       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500,00 €). Ergänzen Sie die günstigste Lösung."
       ],
       "punkte": 5,
       "antwort": {
@@ -15015,9 +15015,9 @@
        "1"
       ],
       "loesung": [
-       "3 Tage einsparen. Günstigster Schritt: C um 2 Tage (1.200 €); der Weg über C und D endet dann bei 17, gleich lang wie der Weg über B: Projektdauer 24.",
-       "Eine Verkürzung von D bringt jetzt nichts, weil B (nicht verkürzbar) ebenfalls kritisch ist. F um 1 Tag (1.500 €) wirkt auf beide Wege: 23 Tage.",
-       "Mehrkosten 1.200 € + 1.500 € = 2.700 €"
+       "3 Tage einsparen. Günstigster Schritt: C um 2 Tage (1.200,00 €); der Weg über C und D endet dann bei 17, gleich lang wie der Weg über B: Projektdauer 24.",
+       "Eine Verkürzung von D bringt jetzt nichts, weil B (nicht verkürzbar) ebenfalls kritisch ist. F um 1 Tag (1.500,00 €) wirkt auf beide Wege: 23 Tage.",
+       "Mehrkosten 1.200,00 € + 1.500,00 € = 2.700,00 €"
       ]
      },
      {
@@ -15053,7 +15053,7 @@
    "herkunft": 126,
    "firma": "Elektrogeräte Schwanenhof GmbH",
    "ausgangssituation": [
-    "Die Elektrogeräte Schwanenhof GmbH tauscht alle Arbeitsplatzrechner aus (Client-Rollout, Budget 45.000 €). Am Stichtag liegt der Stand aus Anlage 1 vor. Der Fortschritt wird nach der 50/50-Regel bewertet: begonnen = 50 %, fertig = 100 %."
+    "Die Elektrogeräte Schwanenhof GmbH tauscht alle Arbeitsplatzrechner aus (Client-Rollout, Budget 45.000,00 €). Am Stichtag liegt der Stand aus Anlage 1 vor. Der Fortschritt wird nach der 50/50-Regel bewertet: begonnen = 50 %, fertig = 100 %."
    ],
    "anlagen": [
     {
@@ -15070,42 +15070,42 @@
      "zeilen": [
       [
        "AP1 Konzept",
-       "8.000 €",
+       "8.000,00 €",
        "fertig",
        "fertig",
-       "9.000 €"
+       "9.000,00 €"
       ],
       [
        "AP2 Image erstellen",
-       "6.000 €",
+       "6.000,00 €",
        "fertig",
        "fertig",
-       "5.500 €"
+       "5.500,00 €"
       ],
       [
        "AP3 Pilotphase",
-       "4.000 €",
+       "4.000,00 €",
        "fertig",
        "begonnen",
-       "3.000 €"
+       "3.000,00 €"
       ],
       [
        "AP4 Rollout Welle 1",
-       "12.000 €",
+       "12.000,00 €",
        "begonnen",
        "begonnen",
-       "7.000 €"
+       "7.000,00 €"
       ],
       [
        "AP5 Rollout Welle 2",
-       "12.000 €",
+       "12.000,00 €",
        "nicht begonnen",
        "nicht begonnen",
        "0 €"
       ],
       [
        "AP6 Abschluss",
-       "3.000 €",
+       "3.000,00 €",
        "nicht begonnen",
        "nicht begonnen",
        "0 €"
@@ -15124,7 +15124,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte zum Stichtag in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte zum Stichtag in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15160,16 +15160,16 @@
        "1"
       ],
       "loesung": [
-       "Planwert: AP1 8.000 + AP2 6.000 + AP3 4.000 + 50 % von AP4 6.000 = 24.000 €",
-       "Fertigstellungswert: 8.000 + 6.000 + 50 % von 4.000 = 2.000 + 50 % von 12.000 = 6.000, zusammen 22.000 €",
-       "Istkosten: 9.000 + 5.500 + 3.000 + 7.000 = 24.500 €"
+       "Planwert: AP1 8.000 + AP2 6.000 + AP3 4.000 + 50 % von AP4 6.000 = 24.000,00 €",
+       "Fertigstellungswert: 8.000 + 6.000 + 50 % von 4.000 = 2.000 + 50 % von 12.000 = 6.000, zusammen 22.000,00 €",
+       "Istkosten: 9.000 + 5.500 + 3.000 + 7.000 = 24.500,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Abweichungen in Euro mit Vorzeichen und die beiden Indizes. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Abweichungen in € mit Vorzeichen und die beiden Indizes. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -15210,8 +15210,8 @@
        ]
       },
       "loesung": [
-       "Kostenabweichung: 22.000 € − 24.500 € = −2.500 €",
-       "Terminabweichung: 22.000 € − 24.000 € = −2.000 €",
+       "Kostenabweichung: 22.000,00 € − 24.500,00 € = −2.500,00 €",
+       "Terminabweichung: 22.000,00 € − 24.000,00 € = −2.000,00 €",
        "Kostenindex: 22.000 / 24.500 = 0,898 ≈ 0,90",
        "Terminindex: 22.000 / 24.000 = 0,917 ≈ 0,92"
       ]
@@ -15220,7 +15220,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit ungerundeten Werten die Prognose der Gesamtkosten in Euro, wenn die Kostenentwicklung so bleibt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit ungerundeten Werten die Prognose der Gesamtkosten in €, wenn die Kostenentwicklung so bleibt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15236,7 +15236,7 @@
        "text": "Rechnen Sie mit dem gerundeten Kostenindex aus b), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
-       "45.000 € / (22.000 / 24.500) = 45.000 € · 24.500 / 22.000 = 50.113,64 €",
+       "45.000,00 € / (22.000 / 24.500) = 45.000,00 € · 24.500 / 22.000 = 50.113,64 €",
        "(mit dem gerundeten Index 0,90: 50.000,00 €)"
       ],
       "hinweise": [
@@ -15272,7 +15272,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Fertigstellungswert nach der 0/100-Regel in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Fertigstellungswert nach der 0/100-Regel in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15286,7 +15286,7 @@
        "1"
       ],
       "loesung": [
-       "nur fertige Pakete zählen: AP1 8.000 € + AP2 6.000 € = 14.000 €"
+       "nur fertige Pakete zählen: AP1 8.000,00 € + AP2 6.000,00 € = 14.000,00 €"
       ],
       "hinweise": [
        {
@@ -15308,11 +15308,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: Der Kostenindex liegt unter 1, für jeden Euro Fortschritt wird mehr ausgegeben als geplant. Bleibt es so, kostet das Projekt rund 50.100 € und überschreitet das Budget von 45.000 € um gut 5.000 €."
+       "Nein: Der Kostenindex liegt unter 1, für jeden € Fortschritt wird mehr ausgegeben als geplant. Bleibt es so, kostet das Projekt rund 50.100,00 € und überschreitet das Budget von 45.000,00 € um gut 5.000,00 €."
       ],
       "hinweise": [
        {
-        "text": "Kostenindex unter 1 bzw. Prognose über 45.000 €, also Budget überschritten",
+        "text": "Kostenindex unter 1 bzw. Prognose über 45.000,00 €, also Budget überschritten",
         "punkte": 3
        }
       ]
@@ -15347,23 +15347,23 @@
       [
        "R1 Datenmigration fehlerhaft",
        "30 %",
-       "40.000 €",
+       "40.000,00 €",
        "Probemigration",
-       "5.500 €",
+       "5.500,00 €",
        "10 %"
       ],
       [
        "R2 Schlüsselperson fällt aus",
        "20 %",
-       "25.000 €",
+       "25.000,00 €",
        "Vertretung einarbeiten",
-       "4.200 €",
+       "4.200,00 €",
        "5 %"
       ],
       [
        "R3 Hardware kommt zu spät",
        "40 %",
-       "10.000 €",
+       "10.000,00 €",
        "früher bestellen",
        "500 €",
        "10 %"
@@ -15371,9 +15371,9 @@
       [
        "R4 Anwender lehnen das System ab",
        "50 %",
-       "15.000 €",
+       "15.000,00 €",
        "Schulungen",
-       "3.200 €",
+       "3.200,00 €",
        "20 %"
       ]
      ]
@@ -15390,7 +15390,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Risikowerte ohne Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Risikowerte ohne Maßnahmen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15434,18 +15434,18 @@
        "1"
       ],
       "loesung": [
-       "R1: 0,3 · 40.000 € = 12.000 €",
-       "R2: 0,2 · 25.000 € = 5.000 €",
-       "R3: 0,4 · 10.000 € = 4.000 €",
-       "R4: 0,5 · 15.000 € = 7.500 €",
-       "Risikoreserve ohne Maßnahmen: 28.500 €"
+       "R1: 0,3 · 40.000,00 € = 12.000,00 €",
+       "R2: 0,2 · 25.000,00 € = 5.000,00 €",
+       "R3: 0,4 · 10.000,00 € = 4.000,00 €",
+       "R4: 0,5 · 15.000,00 € = 7.500,00 €",
+       "Risikoreserve ohne Maßnahmen: 28.500,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Nutzen jeder Maßnahme in Euro (Senkung des Risikowerts minus Maßnahmenkosten). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Nutzen jeder Maßnahme in € (Senkung des Risikowerts minus Maßnahmenkosten). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15489,17 +15489,17 @@
        "1"
       ],
       "loesung": [
-       "R1: 12.000 € − 0,1 · 40.000 € = 8.000 €; minus 5.500 € = 2.500 €",
-       "R2: 5.000 € − 0,05 · 25.000 € = 3.750 €; minus 4.200 € = −450 €",
-       "R3: 4.000 € − 0,1 · 10.000 € = 3.000 €; minus 500 € = 2.500 €",
-       "R4: 7.500 € − 0,2 · 15.000 € = 4.500 €; minus 3.200 € = 1.300 €"
+       "R1: 12.000,00 € − 0,1 · 40.000,00 € = 8.000,00 €; minus 5.500,00 € = 2.500,00 €",
+       "R2: 5.000,00 € − 0,05 · 25.000,00 € = 3.750,00 €; minus 4.200,00 € = −450 €",
+       "R3: 4.000,00 € − 0,1 · 10.000,00 € = 3.000,00 €; minus 500 € = 2.500,00 €",
+       "R4: 7.500,00 € − 0,2 · 15.000,00 € = 4.500,00 €; minus 3.200,00 € = 1.300,00 €"
       ]
      },
      {
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Beträge in Euro, wenn nur die Maßnahmen mit positivem Nutzen umgesetzt werden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Beträge in €, wenn nur die Maßnahmen mit positivem Nutzen umgesetzt werden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15527,8 +15527,8 @@
        "1"
       ],
       "loesung": [
-       "neue Reserve: R1 4.000 € + R2 5.000 € + R3 1.000 € + R4 3.000 € = 13.000 €",
-       "Maßnahmen: 5.500 € + 500 € + 3.200 € = 9.200 €"
+       "neue Reserve: R1 4.000,00 € + R2 5.000,00 € + R3 1.000,00 € + R4 3.000,00 € = 13.000,00 €",
+       "Maßnahmen: 5.500,00 € + 500 € + 3.200,00 € = 9.200,00 €"
       ]
      },
      {
@@ -15729,7 +15729,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Personalkosten des Projekts in Euro mit 15 % Risikozuschlag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Personalkosten des Projekts in € mit 15 % Risikozuschlag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15740,8 +15740,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "256 h · 75 € = 19.200 €",
-       "19.200 € · 1,15 = 22.080,00 €"
+       "256 h · 75 € = 19.200,00 €",
+       "19.200,00 € · 1,15 = 22.080,00 €"
       ],
       "hinweise": [
        {
@@ -16211,7 +16211,7 @@
    "herkunft": 131,
    "firma": "Systemhaus Fernsicht GmbH",
    "ausgangssituation": [
-    "Sie arbeiten bei der Systemhaus Fernsicht GmbH. Das Systemhaus modernisiert zum Festpreis von 38.000 € netto das WLAN in den Büros der Steuerberatung Hartlieb. In der dritten Projektwoche bittet der Kunde den Techniker vor Ort, \"schnell noch\" das Lager mit WLAN zu versorgen."
+    "Sie arbeiten bei der Systemhaus Fernsicht GmbH. Das Systemhaus modernisiert zum Festpreis von 38.000,00 € netto das WLAN in den Büros der Steuerberatung Hartlieb. In der dritten Projektwoche bittet der Kunde den Techniker vor Ort, \"schnell noch\" das Lager mit WLAN zu versorgen."
    ],
    "aufgabe": {
     "titel": "Nachforderung des Kunden im Festpreisprojekt",
@@ -16278,7 +16278,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Positionen des Nachtrags netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Positionen des Nachtrags netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -16311,9 +16311,9 @@
        ]
       },
       "loesung": [
-       "Access Points: 420 € · 1,2 = 504 €; 6 · 504 € = 3.024 €",
-       "Dosen: 180 € · 1,1 = 198 €; 6 · 198 € = 1.188 €",
-       "Arbeit: 2,5 · 8 h · 95 € = 1.900 € (Nachtrag zusammen 6.112 € netto, neuer Auftragswert 44.112 € netto)"
+       "Access Points: 420 € · 1,2 = 504 €; 6 · 504 € = 3.024,00 €",
+       "Dosen: 180 € · 1,1 = 198 €; 6 · 198 € = 1.188,00 €",
+       "Arbeit: 2,5 · 8 h · 95 € = 1.900,00 € (Nachtrag zusammen 6.112,00 € netto, neuer Auftragswert 44.112,00 € netto)"
       ]
      },
      {
@@ -16384,13 +16384,13 @@
      "zeilen": [
       [
        "Hardware",
-       "42.000 €",
-       "44.100 €"
+       "42.000,00 €",
+       "44.100,00 €"
       ],
       [
        "externe Dienstleistung",
-       "18.000 €",
-       "21.600 €"
+       "18.000,00 €",
+       "21.600,00 €"
       ],
       [
        "interne Arbeitszeit",
@@ -16399,8 +16399,8 @@
       ],
       [
        "Schulung",
-       "3.200 €",
-       "2.400 €"
+       "3.200,00 €",
+       "2.400,00 €"
       ],
       [
        "Dauer",
@@ -16421,7 +16421,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Abweichungen der Kostenarten in Euro mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Abweichungen der Kostenarten in € mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -16465,11 +16465,11 @@
        "1"
       ],
       "loesung": [
-       "Hardware: 44.100 € − 42.000 € = +2.100 €",
-       "externe Dienstleistung: 21.600 € − 18.000 € = +3.600 €",
-       "interne Arbeitszeit: Plan 240 h · 60 € = 14.400 €, Ist 290 h · 60 € = 17.400 €: +3.000 €",
-       "Schulung: 2.400 € − 3.200 € = −800 €",
-       "gesamt: Plan 77.600 €, Ist 85.500 €: +7.900 €"
+       "Hardware: 44.100,00 € − 42.000,00 € = +2.100,00 €",
+       "externe Dienstleistung: 21.600,00 € − 18.000,00 € = +3.600,00 €",
+       "interne Arbeitszeit: Plan 240 h · 60 € = 14.400,00 €, Ist 290 h · 60 € = 17.400,00 €: +3.000,00 €",
+       "Schulung: 2.400,00 € − 3.200,00 € = −800 €",
+       "gesamt: Plan 77.600,00 €, Ist 85.500,00 €: +7.900,00 €"
       ]
      },
      {
@@ -16575,7 +16575,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Vor allem externe Dienstleistung und interne Arbeitszeit: je rund 20 % über Plan, zusammen 6.600 € der 7.900 € Mehrkosten, wahrscheinlich durch die zwei Wochen Verzug. Auch die Einsparung bei der Schulung ist zu erklären (z. B. weniger Teilnehmer oder verschobene Schulung)."
+       "Vor allem externe Dienstleistung und interne Arbeitszeit: je rund 20 % über Plan, zusammen 6.600,00 € der 7.900,00 € Mehrkosten, wahrscheinlich durch die zwei Wochen Verzug. Auch die Einsparung bei der Schulung ist zu erklären (z. B. weniger Teilnehmer oder verschobene Schulung)."
       ],
       "hinweise": [
        {
@@ -16638,7 +16638,7 @@
    "herkunft": 133,
    "firma": "Onlineversand Klickstrom GmbH",
    "ausgangssituation": [
-    "Die Onlineversand Klickstrom GmbH führt eine Business-Impact-Analyse durch. Für den Webshop gilt: Je Stunde Ausfall entgehen 720 € Gewinn. Dauert ein Ausfall länger als 4 Stunden, fordert ein Marktplatzbetreiber pauschal 5.000 € Vertragsstrafe.",
+    "Die Onlineversand Klickstrom GmbH führt eine Business-Impact-Analyse durch. Für den Webshop gilt: Je Stunde Ausfall entgehen 720 € Gewinn. Dauert ein Ausfall länger als 4 Stunden, fordert ein Marktplatzbetreiber pauschal 5.000,00 € Vertragsstrafe.",
     "Die Datenbank wird jede Nacht um 1:00 Uhr gesichert. Im Durchschnitt gehen 45 Bestellungen je Stunde ein."
    ],
    "aufgabe": {
@@ -16684,7 +16684,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Schaden durch den Ausfall in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Schaden durch den Ausfall in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -16695,8 +16695,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "entgangener Gewinn: 8 · 720 € = 5.760 €",
-       "Vertragsstrafe, weil länger als 4 Stunden: 5.000 €",
+       "entgangener Gewinn: 8 · 720 € = 5.760,00 €",
+       "Vertragsstrafe, weil länger als 4 Stunden: 5.000,00 €",
        "zusammen 10.760,00 €"
       ],
       "hinweise": [
@@ -17140,7 +17140,7 @@
    "firma": "Energieberatung Dämmplan GmbH",
    "ausgangssituation": [
     "Die Energieberatung Dämmplan GmbH betreibt ein Kundenportal bei einem Hosting-Anbieter. Vor einer größeren Werbekampagne soll ein externer Dienstleister einen Penetrationstest durchführen.",
-    "Angebot: 6 Personentage Test, 2 Personentage Bericht, 1,5 Personentage Nachtest nach der Behebung, Tagessatz 1.400 € netto. Die Umsatzsteuer beträgt 19 %."
+    "Angebot: 6 Personentage Test, 2 Personentage Bericht, 1,5 Personentage Nachtest nach der Behebung, Tagessatz 1.400,00 € netto. Die Umsatzsteuer beträgt 19 %."
    ],
    "anlagen": [
     {
@@ -17256,7 +17256,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Angebots netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Angebots netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -17268,7 +17268,7 @@
       },
       "loesung": [
        "6 + 2 + 1,5 = 9,5 Personentage",
-       "9,5 · 1.400 € = 13.300,00 €"
+       "9,5 · 1.400,00 € = 13.300,00 €"
       ],
       "hinweise": [
        {
@@ -17285,7 +17285,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Angebots brutto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Angebots brutto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17296,7 +17296,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "13.300 € · 1,19 = 15.827,00 €"
+       "13.300,00 € · 1,19 = 15.827,00 €"
       ],
       "hinweise": [
        {
@@ -17363,7 +17363,7 @@
    "herkunft": 137,
    "firma": "Maschinenbau Spanwinkel GmbH",
    "ausgangssituation": [
-    "Die Maschinenbau Spanwinkel GmbH mit 120 Mitarbeitern will eine Cyberversicherung abschließen (Prämie 6.800 € je Jahr, Selbstbehalt 5.000 € je Schadenfall). Für die Betriebsunterbrechung gilt eine zeitliche Selbstbeteiligung von 12 Stunden.",
+    "Die Maschinenbau Spanwinkel GmbH mit 120 Mitarbeitern will eine Cyberversicherung abschließen (Prämie 6.800,00 € je Jahr, Selbstbehalt 5.000,00 € je Schadenfall). Für die Betriebsunterbrechung gilt eine zeitliche Selbstbeteiligung von 12 Stunden.",
     "Der Versicherer verlangt als Obliegenheiten: MFA für alle Fernzugriffe und Admin-Konten, offline oder unveränderbar gespeicherte Backups und das Einspielen kritischer Sicherheitsupdates innerhalb von 14 Tagen.",
     "Ist-Zustand: MFA nur für das VPN, Backups auf einem NAS im Firmennetz, ein Server mit einem Betriebssystem ohne Herstellerunterstützung."
    ],
@@ -17371,7 +17371,7 @@
     "titel": "Anforderungen einer Cyberversicherung prüfen",
     "punkte": 22,
     "einleitung": [
-     "Die Lücken werden vor Vertragsbeginn behoben. Ein Jahr später entstehen nach einem Angriff: Forensik 25.000 €, Wiederherstellung 40.000 €, Betriebsunterbrechung 30 Stunden bei 3.000 € Ertragsausfall je Stunde."
+     "Die Lücken werden vor Vertragsbeginn behoben. Ein Jahr später entstehen nach einem Angriff: Forensik 25.000,00 €, Wiederherstellung 40.000,00 €, Betriebsunterbrechung 30 Stunden bei 3.000,00 € Ertragsausfall je Stunde."
     ],
     "teile": [
      {
@@ -17410,7 +17410,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den versicherten Schaden aus der Betriebsunterbrechung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den versicherten Schaden aus der Betriebsunterbrechung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17421,7 +17421,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(30 h − 12 h) · 3.000 € = 54.000,00 €"
+       "(30 h − 12 h) · 3.000,00 € = 54.000,00 €"
       ],
       "hinweise": [
        {
@@ -17434,7 +17434,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versicherungsleistung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versicherungsleistung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -17445,8 +17445,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25.000 € + 40.000 € + 54.000 € = 119.000 €",
-       "119.000 € − 5.000 € = 114.000,00 €"
+       "25.000,00 € + 40.000,00 € + 54.000,00 € = 119.000,00 €",
+       "119.000,00 € − 5.000,00 € = 114.000,00 €"
       ],
       "hinweise": [
        {
@@ -17463,7 +17463,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag, den das Unternehmen aus diesem Schaden selbst trägt, in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Betrag, den das Unternehmen aus diesem Schaden selbst trägt, in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -17474,8 +17474,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Ertragsausfall der ersten 12 Stunden: 12 · 3.000 € = 36.000 €",
-       "36.000 € + 5.000 € = 41.000,00 €"
+       "Ertragsausfall der ersten 12 Stunden: 12 · 3.000,00 € = 36.000,00 €",
+       "36.000,00 € + 5.000,00 € = 41.000,00 €"
       ],
       "hinweise": [
        {
@@ -17607,7 +17607,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Speicherkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Speicherkosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -17967,7 +17967,7 @@
    "herkunft": 148,
    "firma": "Möbelhaus Eichenbank GmbH",
    "ausgangssituation": [
-    "Das Möbelhaus Eichenbank GmbH betreibt einen Cluster aus zwei Hosts mit je 32 Kernen und 512 GB RAM; der Hypervisor belegt je Host 32 GB. Laut Planung ist der Cluster voll, der Kauf eines dritten Hosts für 18.000 € steht an."
+    "Das Möbelhaus Eichenbank GmbH betreibt einen Cluster aus zwei Hosts mit je 32 Kernen und 512 GB RAM; der Hypervisor belegt je Host 32 GB. Laut Planung ist der Cluster voll, der Kauf eines dritten Hosts für 18.000,00 € steht an."
    ],
    "aufgabe": {
     "titel": "Überdimensionierte VMs anhand von Messwerten verkleinern",
@@ -18138,7 +18138,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nicht nötig: Fällt ein Host aus, trägt der andere alle VMs; 352 GB passen in 480 GB, und 88 vCPU auf 32 Kernen (2,75 : 1) sind vertretbar. Der Kauf für 18.000 € kann entfallen oder verschoben werden."
+       "Nicht nötig: Fällt ein Host aus, trägt der andere alle VMs; 352 GB passen in 480 GB, und 88 vCPU auf 32 Kernen (2,75 : 1) sind vertretbar. Der Kauf für 18.000,00 € kann entfallen oder verschoben werden."
       ],
       "hinweise": [
        {
@@ -18589,7 +18589,7 @@
    "firma": "Teeversand Aufgussrunde GmbH",
    "ausgangssituation": [
     "Die Teeversand Aufgussrunde GmbH betreibt 35 öffentlich erreichbare Dienste (Webshop, Schnittstellen, Mail, VPN) mit Zertifikaten einer öffentlichen Zertifizierungsstelle. Bisher werden sie von Hand erneuert; jede Erneuerung eines Dienstes dauert mit Einspielen und Test 45 Minuten.",
-    "Die maximale Laufzeit öffentlicher TLS-Zertifikate sinkt schrittweise: bis März 2026 398 Tage, seitdem 200 Tage, ab März 2027 100 Tage und ab März 2029 47 Tage. Im letzten Jahr war der Webshop wegen eines abgelaufenen Zertifikats 5 Stunden gestört; der Umsatzausfall betrug 1.800 € je Stunde."
+    "Die maximale Laufzeit öffentlicher TLS-Zertifikate sinkt schrittweise: bis März 2026 398 Tage, seitdem 200 Tage, ab März 2027 100 Tage und ab März 2029 47 Tage. Im letzten Jahr war der Webshop wegen eines abgelaufenen Zertifikats 5 Stunden gestört; der Umsatzausfall betrug 1.800,00 € je Stunde."
    ],
    "aufgabe": {
     "titel": "Kürzere Zertifikatslaufzeiten mit automatischer Erneuerung bewältigen",
@@ -18602,7 +18602,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für die Erneuerung von Hand. Alle Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für die Erneuerung von Hand. Alle Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -18653,7 +18653,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Automatisierung im ersten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Automatisierung im ersten Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18664,8 +18664,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Einrichtung 40 h · 65 € = 2.600 €",
-       "Kontrolle 2 h · 12 · 65 € = 1.560 €",
+       "Einrichtung 40 h · 65 € = 2.600,00 €",
+       "Kontrolle 2 h · 12 · 65 € = 1.560,00 €",
        "zusammen 4.160,00 €"
       ],
       "hinweise": [
@@ -18683,7 +18683,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis der Automatisierung ab dem zweiten Jahr gegenüber der Erneuerung von Hand bei 47 Tagen in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € Kosten je Jahr bei 47 Tagen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährliche Ersparnis der Automatisierung ab dem zweiten Jahr gegenüber der Erneuerung von Hand bei 47 Tagen in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € Kosten je Jahr bei 47 Tagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18699,7 +18699,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "13.650 € − 1.560 € = 12.090,00 €"
+       "13.650,00 € − 1.560,00 € = 12.090,00 €"
       ],
       "hinweise": [
        {
@@ -18712,7 +18712,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Schaden durch die Störung im letzten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Schaden durch die Störung im letzten Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18723,7 +18723,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 h · 1.800 € = 9.000,00 €"
+       "5 h · 1.800,00 € = 9.000,00 €"
       ],
       "hinweise": [
        {
@@ -19464,7 +19464,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Plattenkosten jeder Variante in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Plattenkosten jeder Variante in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19501,7 +19501,7 @@
       ],
       "loesung": [
        "A und B: 4 · 190 € = 760 €",
-       "C: 8 · 330 € = 2.640 €"
+       "C: 8 · 330 € = 2.640,00 €"
       ]
      },
      {
@@ -20805,7 +20805,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Bandbreiten in Mbit/s und die Lizenzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Bandbreiten in Mbit/s und die Lizenzkosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -21354,7 +21354,7 @@
      "zeilen": [
       [
        "A",
-       "2.150 €",
+       "2.150,00 €",
        "10 %",
        "2 % bei Zahlung in 10 Tagen (sonst 30 Tage netto)",
        "45 €",
@@ -21362,10 +21362,10 @@
       ],
       [
        "B",
-       "1.980 €",
+       "1.980,00 €",
        "keiner",
        "3 %",
-       "frei ab 5.000 € Warenwert",
+       "frei ab 5.000,00 € Warenwert",
        "1 Gbit/s"
       ]
      ]
@@ -21382,7 +21382,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Bezugspreise bei Zahlung mit Skonto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Bezugspreise bei Zahlung mit Skonto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -21418,8 +21418,8 @@
        "1"
       ],
       "loesung": [
-       "A: 3 · 2.150 € = 6.450 €; Rabatt 10 % = 645 €; Zieleinkaufspreis 5.805 €; Skonto 2 % = 116,10 €; Bareinkaufspreis 5.688,90 €; plus Versand 45 €: 5.733,90 €",
-       "B: 3 · 1.980 € = 5.940 €; Skonto 3 % = 178,20 €; Bareinkaufspreis 5.761,80 €; versandkostenfrei: 5.761,80 €"
+       "A: 3 · 2.150,00 € = 6.450,00 €; Rabatt 10 % = 645 €; Zieleinkaufspreis 5.805,00 €; Skonto 2 % = 116,10 €; Bareinkaufspreis 5.688,90 €; plus Versand 45 €: 5.733,90 €",
+       "B: 3 · 1.980,00 € = 5.940,00 €; Skonto 3 % = 178,20 €; Bareinkaufspreis 5.761,80 €; versandkostenfrei: 5.761,80 €"
       ]
      },
      {
@@ -21451,7 +21451,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zinskosten für die Skontozahlung bei Angebot A in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zinskosten für die Skontozahlung bei Angebot A in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21475,7 +21475,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Vorteil der Skontozahlung bei Angebot A nach Abzug der Zinskosten in Euro. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 120,00 € Skonto und 30,00 € Zinskosten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Vorteil der Skontozahlung bei Angebot A nach Abzug der Zinskosten in €. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 120,00 € Skonto und 30,00 € Zinskosten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21588,8 +21588,8 @@
     "titel": "Rund-um-die-Uhr-Überwachung selbst leisten oder einkaufen",
     "punkte": 21,
     "einleitung": [
-     "Eigenes Security Operations Center (SOC): 8.760 Stunden im Jahr besetzt; eine Vollzeitkraft steht 1.600 Stunden im Jahr zur Verfügung und kostet 72.000 € im Jahr; SIEM-Lizenz 30.000 € im Jahr; Hardware 15.000 € (Nutzung 5 Jahre, lineare Abschreibung).",
-     "Externer Dienst (Managed Detection and Response): 8.500 € je Monat, einmalig 12.000 € Einrichtung; intern wird eine halbe Stelle (Kosten wie eine halbe Vollzeitkraft) für die Koordination benötigt."
+     "Eigenes Security Operations Center (SOC): 8.760 Stunden im Jahr besetzt; eine Vollzeitkraft steht 1.600 Stunden im Jahr zur Verfügung und kostet 72.000,00 € im Jahr; SIEM-Lizenz 30.000,00 € im Jahr; Hardware 15.000,00 € (Nutzung 5 Jahre, lineare Abschreibung).",
+     "Externer Dienst (Managed Detection and Response): 8.500,00 € je Monat, einmalig 12.000,00 € Einrichtung; intern wird eine halbe Stelle (Kosten wie eine halbe Vollzeitkraft) für die Koordination benötigt."
     ],
     "teile": [
      {
@@ -21624,7 +21624,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 Vollzeitkräften. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 Vollzeitkräften. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -21658,9 +21658,9 @@
        ]
       },
       "loesung": [
-       "6 · 72.000 € + 30.000 € + 15.000 € / 5 = 432.000 € + 30.000 € + 3.000 € = 465.000,00 € (mit Vorgabe 5 Vollzeitkräfte: 393.000,00 €)",
-       "8.500 € · 12 = 102.000 €; halbe Stelle 36.000 €; Einrichtung 12.000 €: 150.000,00 €",
-       "102.000 € + 36.000 € = 138.000,00 €"
+       "6 · 72.000,00 € + 30.000,00 € + 15.000,00 € / 5 = 432.000,00 € + 30.000,00 € + 3.000,00 € = 465.000,00 € (mit Vorgabe 5 Vollzeitkräfte: 393.000,00 €)",
+       "8.500,00 € · 12 = 102.000,00 €; halbe Stelle 36.000,00 €; Einrichtung 12.000,00 €: 150.000,00 €",
+       "102.000,00 € + 36.000,00 € = 138.000,00 €"
       ]
      },
      {
@@ -21778,8 +21778,8 @@
     "titel": "Handwerksbetrieb auf E-Rechnungen umstellen",
     "punkte": 23,
     "einleitung": [
-     "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39 € im Monat, Einrichtung und Schulung einmalig 1.400 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
-     "Rechtslage vereinfacht: Seit 1.1.2025 müssen alle Unternehmen E-Rechnungen empfangen können. Papier- und PDF-Rechnungen an Unternehmen sind bis Ende 2026 erlaubt, im Jahr 2027 nur noch bei höchstens 800.000 € Vorjahresumsatz, ab 2028 für niemanden mehr."
+     "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39 € im Monat, Einrichtung und Schulung einmalig 1.400,00 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
+     "Rechtslage vereinfacht: Seit 1.1.2025 müssen alle Unternehmen E-Rechnungen empfangen können. Papier- und PDF-Rechnungen an Unternehmen sind bis Ende 2026 erlaubt, im Jahr 2027 nur noch bei höchstens 800.000,00 € Vorjahresumsatz, ab 2028 für niemanden mehr."
     ],
     "teile": [
      {
@@ -21795,11 +21795,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ab dem 1.1.2027: Mit 2,4 Mio. € Vorjahresumsatz liegt der Betrieb über der Grenze von 800.000 €; die Übergangsfrist endet für ihn Ende 2026. Rechnungen an Privatkunden sind nicht betroffen."
+       "Ab dem 1.1.2027: Mit 2,4 Mio. € Vorjahresumsatz liegt der Betrieb über der Grenze von 800.000,00 €; die Übergangsfrist endet für ihn Ende 2026. Rechnungen an Privatkunden sind nicht betroffen."
       ],
       "hinweise": [
        {
-        "text": "ab 1.1.2027, weil der Umsatz über 800.000 € liegt",
+        "text": "ab 1.1.2027, weil der Umsatz über 800.000,00 € liegt",
         "punkte": 3
        }
       ]
@@ -21847,7 +21847,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Umstellung. Alle Werte werden in Euro und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Umstellung. Alle Werte werden in € und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -21891,8 +21891,8 @@
        "1.500 · 0,6 = 900 Rechnungen",
        "900 · (6,50 € − 1,80 €) = 4.230,00 €",
        "39 € · 12 = 468,00 €",
-       "4.230 € − 468 € = 3.762,00 €",
-       "1.400 € / 3.762 € = 0,3721 Jahre · 12 = 4,47 Monate"
+       "4.230,00 € − 468 € = 3.762,00 €",
+       "1.400,00 € / 3.762,00 € = 0,3721 Jahre · 12 = 4,47 Monate"
       ]
      },
      {
@@ -21976,12 +21976,12 @@
      "zeilen": [
       [
        "neue Anlage vor Ort",
-       "9.500 €",
+       "9.500,00 €",
        "Wartungsvertrag 180 € und SIP-Anschluss 60 € je Monat"
       ],
       [
        "Cloud-Telefonie",
-       "Einrichtung 1.500 €, 6 DECT-Mobilteile für die Werkstatt zu je 140 €",
+       "Einrichtung 1.500,00 €, 6 DECT-Mobilteile für die Werkstatt zu je 140 €",
        "7,90 € je Nebenstelle und Monat"
       ]
      ]
@@ -21998,7 +21998,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten über 5 Jahre in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -22026,8 +22026,8 @@
        "1"
       ],
       "loesung": [
-       "vor Ort: 9.500 € + (180 € + 60 €) · 60 = 9.500 € + 14.400 € = 23.900,00 €",
-       "Cloud: 45 · 7,90 € · 60 + 1.500 € + 6 · 140 € = 21.330 € + 2.340 € = 23.670,00 €"
+       "vor Ort: 9.500,00 € + (180 € + 60 €) · 60 = 9.500,00 € + 14.400,00 € = 23.900,00 €",
+       "Cloud: 45 · 7,90 € · 60 + 1.500,00 € + 6 · 140 € = 21.330,00 € + 2.340,00 € = 23.670,00 €"
       ]
      },
      {
@@ -22156,7 +22156,7 @@
    "herkunft": 183,
    "firma": "Verlag Eselsohr GmbH",
    "ausgangssituation": [
-    "Die Klimatisierung des Serverraums der Verlag Eselsohr GmbH verbraucht 26.000 kWh im Jahr. Eine Anlage mit freier Kühlung (Außenluft in der kalten Jahreszeit) würde den Verbrauch auf 8.000 kWh senken und die Wartung um 600 € im Jahr verringern. Sie kostet 24.000 € und wird 5 Jahre genutzt."
+    "Die Klimatisierung des Serverraums der Verlag Eselsohr GmbH verbraucht 26.000 kWh im Jahr. Eine Anlage mit freier Kühlung (Außenluft in der kalten Jahreszeit) würde den Verbrauch auf 8.000 kWh senken und die Wartung um 600 € im Jahr verringern. Sie kostet 24.000,00 € und wird 5 Jahre genutzt."
    ],
    "aufgabe": {
     "titel": "Freie Kühlung für den Serverraum mit dem Kapitalwert bewerten",
@@ -22169,7 +22169,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Alle Werte werden in kWh, Euro und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Alle Werte werden in kWh, € und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22204,14 +22204,14 @@
       "loesung": [
        "26.000 kWh − 8.000 kWh = 18.000 kWh",
        "18.000 · 0,28 € + 600 € = 5.640,00 €",
-       "24.000 € / 5.640 € = 4,26 Jahre"
+       "24.000,00 € / 5.640,00 € = 4,26 Jahre"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Kapitalwert über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Kapitalwert über 5 Jahre in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22222,8 +22222,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Barwert: 5.640 € · 4,212364 = 23.757,73 €",
-       "Kapitalwert: 23.757,73 € − 24.000 € = −242,27 €"
+       "Barwert: 5.640,00 € · 4,212364 = 23.757,73 €",
+       "Kapitalwert: 23.757,73 € − 24.000,00 € = −242,27 €"
       ],
       "hinweise": [
        {
@@ -22262,7 +22262,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Kapitalwert bei einem Strompreis von 0,30 € je kWh in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Kapitalwert bei einem Strompreis von 0,30 € je kWh in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22273,8 +22273,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18.000 · 0,30 € + 600 € = 6.000 €",
-       "6.000 € · 4,212364 − 24.000 € = 1.274,18 €"
+       "18.000 · 0,30 € + 600 € = 6.000,00 €",
+       "6.000,00 € · 4,212364 − 24.000,00 € = 1.274,18 €"
       ],
       "hinweise": [
        {
@@ -22482,7 +22482,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -22794,7 +22794,7 @@
    "herkunft": 186,
    "firma": "Netzwerkbau Kabelkanal GmbH",
    "ausgangssituation": [
-    "Die Netzwerkbau Kabelkanal GmbH hat in einer Gesamtschule die Netzwerkverkabelung erneuert (Werkvertrag nach VOB/B, Auftragssumme 64.000 € netto). Fertigstellung war für Freitag, 31.07.2026, vereinbart; abnahmebereit war die Anlage erst am Freitag, 14.08.2026. Dieser Tag zählt als Verzugstag mit."
+    "Die Netzwerkbau Kabelkanal GmbH hat in einer Gesamtschule die Netzwerkverkabelung erneuert (Werkvertrag nach VOB/B, Auftragssumme 64.000,00 € netto). Fertigstellung war für Freitag, 31.07.2026, vereinbart; abnahmebereit war die Anlage erst am Freitag, 14.08.2026. Dieser Tag zählt als Verzugstag mit."
    ],
    "aufgabe": {
     "titel": "Vertragsstrafe nach verspäteter Schulverkabelung prüfen",
@@ -22807,7 +22807,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22841,7 +22841,7 @@
       },
       "loesung": [
        "Sa 01.08. (1) + Mo 03.08. bis Sa 08.08. (6) + Mo 10.08. bis Fr 14.08. (5) = 12 Werktage",
-       "0,2 % von 64.000 € = 128,00 €",
+       "0,2 % von 64.000,00 € = 128,00 €",
        "12 · 128 € = 1.536,00 € (unter der Obergrenze von 3.200,00 €)"
       ]
      },
@@ -23390,7 +23390,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für ein Jahr in Euro und Seiten. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für ein Jahr in € und Seiten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -23425,7 +23425,7 @@
       "loesung": [
        "9.000 · 0,12 = 1.080 Seiten je Monat; · 12 = 12.960 Seiten",
        "12.960 · 0,027 € = 349,92 €",
-       "60 · 6 € = 360 € plus 4 · 180 € = 720 €, zusammen 1.080 €"
+       "60 · 6 € = 360 € plus 4 · 180 € = 720 €, zusammen 1.080,00 €"
       ]
      },
      {
@@ -23518,7 +23518,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Instanzen bis zur Entdeckung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Instanzen bis zur Entdeckung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23571,7 +23571,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für diese Laufzeit in Euro. Falls Sie ab) nicht lösen konnten, rechnen Sie mit 70 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten für diese Laufzeit in €. Falls Sie ab) nicht lösen konnten, rechnen Sie mit 70 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24459,7 +24459,7 @@
     "titel": "Datenbank-VM über NUMA-Grenzen verkleinern",
     "punkte": 20,
     "einleitung": [
-     "Messungen: 40 % der Speicherzugriffe gehen auf den entfernten NUMA-Knoten. Ein lokaler Zugriff dauert 90 ns, ein entfernter 150 ns. Die CPU-Auslastung der VM liegt in der Spitze bei 45 %, die Datenbank nutzt höchstens 210 GB RAM. Die Datenbank wird je 2 Kerne der VM lizenziert, ein Paket kostet 1.450 € je Jahr."
+     "Messungen: 40 % der Speicherzugriffe gehen auf den entfernten NUMA-Knoten. Ein lokaler Zugriff dauert 90 ns, ein entfernter 150 ns. Die CPU-Auslastung der VM liegt in der Spitze bei 45 %, die Datenbank nutzt höchstens 210 GB RAM. Die Datenbank wird je 2 Kerne der VM lizenziert, ein Paket kostet 1.450,00 € je Jahr."
     ],
     "teile": [
      {
@@ -24568,7 +24568,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU. Alle Werte werden in Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU. Alle Werte werden in € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24602,8 +24602,8 @@
       },
       "loesung": [
        "24 / 2 = 12 Pakete",
-       "12 · 1.450 € = 17.400,00 €",
-       "14 / 2 = 7 Pakete · 1.450 € = 10.150,00 €"
+       "12 · 1.450,00 € = 17.400,00 €",
+       "14 / 2 = 7 Pakete · 1.450,00 € = 10.150,00 €"
       ]
      },
      {
@@ -24637,20 +24637,20 @@
    "herkunft": 207,
    "firma": "Zweckverband Rechenwerk",
    "ausgangssituation": [
-    "Der Zweckverband Rechenwerk betreibt für mehrere Gemeinden drei Virtualisierungshosts mit je zwei CPUs zu 16 Kernen und 84 VMs. Der Hersteller des Hypervisors stellt auf Abonnements um; bisher zahlte der Verband 6.500 € Wartung je Jahr."
+    "Der Zweckverband Rechenwerk betreibt für mehrere Gemeinden drei Virtualisierungshosts mit je zwei CPUs zu 16 Kernen und 84 VMs. Der Hersteller des Hypervisors stellt auf Abonnements um; bisher zahlte der Verband 6.500,00 € Wartung je Jahr."
    ],
    "aufgabe": {
     "titel": "Hypervisor nach einer Lizenzänderung wechseln",
     "punkte": 22,
     "einleitung": [
-     "Angenommene Preise: Abonnement 190 € je Kern und Jahr; Alternative ist eine Open-Source-Plattform mit Hersteller-Support zu 1.020 € je CPU-Sockel und Jahr. Migrationsaufwand: 1,5 Stunden je VM, dazu 80 Stunden für Aufbau, Tests und Schulung. Ein externer Dienstleister berechnet 85 € je Stunde."
+     "Angenommene Preise: Abonnement 190 € je Kern und Jahr; Alternative ist eine Open-Source-Plattform mit Hersteller-Support zu 1.020,00 € je CPU-Sockel und Jahr. Migrationsaufwand: 1,5 Stunden je VM, dazu 80 Stunden für Aufbau, Tests und Schulung. Ein externer Dienstleister berechnet 85 € je Stunde."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährlichen Kosten beider Varianten. Alle Werte werden in Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährlichen Kosten beider Varianten. Alle Werte werden in € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24685,14 +24685,14 @@
       "loesung": [
        "3 · 2 · 16 = 96 Kerne",
        "96 · 190 € = 18.240,00 €",
-       "3 · 2 = 6 Sockel; 6 · 1.020 € = 6.120,00 €"
+       "3 · 2 = 6 Sockel; 6 · 1.020,00 € = 6.120,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Migration in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Migration in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24737,8 +24737,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "18.240 € − 6.120 € = 12.120 € Ersparnis je Jahr",
-       "17.510 € / 12.120 € = 1,44 Jahre"
+       "18.240,00 € − 6.120,00 € = 12.120,00 € Ersparnis je Jahr",
+       "17.510,00 € / 12.120,00 € = 1,44 Jahre"
       ],
       "hinweise": [
        {
@@ -24880,7 +24880,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Alle Werte werden in W, kWh und Euro angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Alle Werte werden in W, kWh und € angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25189,7 +25189,7 @@
    "herkunft": 210,
    "firma": "Fahrschule Kupplungspunkt GmbH",
    "ausgangssituation": [
-    "Die Fahrschule Kupplungspunkt GmbH kauft am 1. Juli 6 Tablets für den Theorieunterricht zu je 690 € netto, einen Server für 4.200 € netto und einen Fahrsimulator für 9.600 € netto (Nutzungsdauer 8 Jahre). Der Inhaber fragt, wie sich die Käufe auf den Gewinn auswirken."
+    "Die Fahrschule Kupplungspunkt GmbH kauft am 1. Juli 6 Tablets für den Theorieunterricht zu je 690 € netto, einen Server für 4.200,00 € netto und einen Fahrsimulator für 9.600,00 € netto (Nutzungsdauer 8 Jahre). Der Inhaber fragt, wie sich die Käufe auf den Gewinn auswirken."
    ],
    "aufgabe": {
     "titel": "Anschaffungen richtig abschreiben",
@@ -25228,7 +25228,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Abschreibung im ersten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Abschreibung im ersten Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25254,14 +25254,14 @@
       },
       "loesung": [
        "6 · 690 € = 4.140,00 €",
-       "9.600 € / 8 = 1.200 € je Jahr; 6 von 12 Monaten: 600,00 €"
+       "9.600,00 € / 8 = 1.200,00 € je Jahr; 6 von 12 Monaten: 600,00 €"
       ]
      },
      {
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Der Simulator wird am Ende des dritten Jahres für 5.000 € verkauft. Ergänzen Sie die Werte in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Abschreibung von 900 € im ersten Jahr. Runden Sie auf zwei Nachkommastellen."
+       "Der Simulator wird am Ende des dritten Jahres für 5.000,00 € verkauft. Ergänzen Sie die Werte in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Abschreibung von 900 € im ersten Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25288,8 +25288,8 @@
        ]
       },
       "loesung": [
-       "Abschreibung bis Ende Jahr 3: 600 € + 1.200 € + 1.200 € = 3.000 €; 9.600 € − 3.000 € = 6.600,00 €",
-       "6.600 € − 5.000 € = 1.600,00 €",
+       "Abschreibung bis Ende Jahr 3: 600 € + 1.200,00 € + 1.200,00 € = 3.000,00 €; 9.600,00 € − 3.000,00 € = 6.600,00 €",
+       "6.600,00 € − 5.000,00 € = 1.600,00 €",
        "mit 900 €: 6.300,00 € und 1.300,00 €"
       ]
      },
@@ -25297,7 +25297,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Für den Server ist eine Nutzungsdauer von einem Jahr oder von drei Jahren möglich. Ergänzen Sie die Werte des ersten Jahres bei drei Jahren Nutzungsdauer in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Für den Server ist eine Nutzungsdauer von einem Jahr oder von drei Jahren möglich. Ergänzen Sie die Werte des ersten Jahres bei drei Jahren Nutzungsdauer in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25322,7 +25322,7 @@
        ]
       },
       "loesung": [
-       "4.200 € / 3 · 6 / 12 = 700,00 €",
+       "4.200,00 € / 3 · 6 / 12 = 700,00 €",
        "700 € · 0,30 = 210,00 €"
       ]
      },
@@ -25381,7 +25381,7 @@
    "herkunft": 211,
    "firma": "Ingenieurgesellschaft Messlatte mbH",
    "ausgangssituation": [
-    "Die Ingenieurgesellschaft Messlatte mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400 € je Jahr, der Batterietausch der USV 3.600 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
+    "Die Ingenieurgesellschaft Messlatte mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400,00 € je Jahr, der Batterietausch der USV 3.600,00 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
    ],
    "aufgabe": {
     "titel": "Server in ein Colocation-Rechenzentrum auslagern",
@@ -25394,7 +25394,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten des eigenen Serverraums in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Kosten des eigenen Serverraums in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25406,8 +25406,8 @@
       },
       "loesung": [
        "Strom: 4,5 kW · 2,0 · 8.760 h = 78.840 kWh; · 0,28 € = 22.075,20 €",
-       "USV: 3.600 € / 4 = 900 €; Raum: 20 · 14 € · 12 = 3.360 €",
-       "22.075,20 € + 2.400 € + 900 € + 3.360 € = 28.735,20 €"
+       "USV: 3.600,00 € / 4 = 900 €; Raum: 20 · 14 € · 12 = 3.360,00 €",
+       "22.075,20 € + 2.400,00 € + 900 € + 3.360,00 € = 28.735,20 €"
       ],
       "hinweise": [
        {
@@ -25428,7 +25428,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der Colocation in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Kosten der Colocation in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25439,7 +25439,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Rack: 800 € · 12 = 9.600 €; Anbindung: 300 € · 12 = 3.600 €",
+       "Rack: 800 € · 12 = 9.600,00 €; Anbindung: 300 € · 12 = 3.600,00 €",
        "Strom: 4,5 kW · 8.760 h = 39.420 kWh; · 0,38 € = 14.979,60 €",
        "Summe: 28.179,60 €"
       ],
@@ -25496,7 +25496,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "28.735,20 € − 9.600 € − 3.600 € = 15.535,20 € für Strom",
+       "28.735,20 € − 9.600,00 € − 3.600,00 € = 15.535,20 € für Strom",
        "15.535,20 € / 39.420 kWh = 0,3941 € = 39,41 Cent"
       ],
       "hinweise": [
@@ -25583,7 +25583,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25609,14 +25609,14 @@
       },
       "loesung": [
        "52 − 40 = 12 Lizenzen",
-       "12 · 62 € · 24 = 17.856 €; · 1,15 = 20.534,40 €"
+       "12 · 62 € · 24 = 17.856,00 €; · 1,15 = 20.534,40 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte Ihres Vorschlags. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte Ihres Vorschlags. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25719,7 +25719,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten aller Abonnements nach Ihrem Vorschlag in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 5 fehlenden Lizenzen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten aller Abonnements nach Ihrem Vorschlag in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 5 fehlenden Lizenzen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -25761,7 +25761,7 @@
     "titel": "Rahmenvertrag mit Staffelpreisen für neue Rezeptions-PCs",
     "punkte": 20,
     "einleitung": [
-     "Angebot Ihres Systemhauses: PC 780 €, Notebook 1.050 € (netto). Staffelrabatt je Bestellung: ab 25 Geräten 6 %, ab 50 Geräten 9 %.",
+     "Angebot Ihres Systemhauses: PC 780 €, Notebook 1.050,00 € (netto). Staffelrabatt je Bestellung: ab 25 Geräten 6 %, ab 50 Geräten 9 %.",
      "Alternative: Rahmenvertrag über 12 Monate mit Mindestabnahme von 60 Geräten; alle Abrufe erhalten 9 % und werden bei Lieferung bezahlt. Wird die Mindestmenge verfehlt, gilt nachträglich der Rabatt der tatsächlich abgerufenen Menge.",
      "Die Einkäuferin schlägt vor, alle Geräte sofort in einer Bestellung zu kaufen und sofort zu bezahlen (ebenfalls 9 %). Die Hotelgruppe rechnet mit 5 % Zinsen im Jahr für gebundenes Kapital."
     ],
@@ -25770,7 +25770,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte des Angebots (Angaben als Anzahl und in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte des Angebots (Angaben als Anzahl und in €). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25804,15 +25804,15 @@
       },
       "loesung": [
        "42 PCs + 24 Notebooks = 66 Geräte; 66 / 3 = 22 je Welle, unter 25, also kein Rabatt",
-       "42 · 780 € + 24 · 1.050 € = 32.760 € + 25.200 € = 57.960,00 €",
-       "57.960 € · 0,91 = 52.743,60 €"
+       "42 · 780 € + 24 · 1.050,00 € = 32.760,00 € + 25.200,00 € = 57.960,00 €",
+       "57.960,00 € · 0,91 = 52.743,60 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zinskosten der Sofortbestellung gegenüber dem Rahmenvertrag in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 48.000,00 € für alle Geräte mit dem Rahmenvertrag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zinskosten der Sofortbestellung gegenüber dem Rahmenvertrag in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 48.000,00 € für alle Geräte mit dem Rahmenvertrag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25874,7 +25874,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Hotelgruppe ruft nur 30 PCs und 12 Notebooks ab. Berechnen Sie die Nachzahlung an das Systemhaus in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Die Hotelgruppe ruft nur 30 PCs und 12 Notebooks ab. Berechnen Sie die Nachzahlung an das Systemhaus in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25885,8 +25885,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 780 € + 12 · 1.050 € = 23.400 € + 12.600 € = 36.000 €",
-       "42 Geräte: Rabatt nur 6 % statt 9 %; 36.000 € · 0,03 = 1.080,00 €"
+       "30 · 780 € + 12 · 1.050,00 € = 23.400,00 € + 12.600,00 € = 36.000,00 €",
+       "42 Geräte: Rabatt nur 6 % statt 9 %; 36.000,00 € · 0,03 = 1.080,00 €"
       ],
       "hinweise": [
        {
@@ -26000,7 +26000,7 @@
     "titel": "Meilensteintrendanalyse bei einer ERP-Einführung",
     "punkte": 21,
     "einleitung": [
-     "Solange das alte System parallel weiterläuft, kostet es 2.300 € je Woche. Sie bereiten die nächste Sitzung des Lenkungsausschusses vor."
+     "Solange das alte System parallel weiterläuft, kostet es 2.300,00 € je Woche. Sie bereiten die nächste Sitzung des Lenkungsausschusses vor."
     ],
     "teile": [
      {
@@ -26092,7 +26092,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mehrkosten des Parallelbetriebs durch die bisherige Verschiebung des Go-Live in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Mehrkosten des Parallelbetriebs durch die bisherige Verschiebung des Go-Live in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -26107,7 +26107,7 @@
       ],
       "loesung": [
        "Go-Live von KW 26 auf KW 29: 3 Wochen",
-       "3 · 2.300 € = 6.900,00 €"
+       "3 · 2.300,00 € = 6.900,00 €"
       ],
       "hinweise": [
        {
@@ -26169,20 +26169,20 @@
    "herkunft": 215,
    "firma": "Filmpalast Leinwandglanz GmbH",
    "ausgangssituation": [
-    "Ihr Systemhaus stattet den Filmpalast Leinwandglanz GmbH mit Kassensystem, Netzwerk und digitalen Werbedisplays aus (Werkvertrag). Auftragswert: 84.000 € netto. Zahlungsplan: 30 % bei Auftrag, 40 % nach der Installation, der Rest nach der Abnahme. Der Kunde behält 5 % der Schlusssumme als Sicherheit für 2 Jahre Gewährleistung ein; gegen eine Bankbürgschaft (Kosten 1,5 % der Summe je Jahr) gibt er den Einbehalt frei."
+    "Ihr Systemhaus stattet den Filmpalast Leinwandglanz GmbH mit Kassensystem, Netzwerk und digitalen Werbedisplays aus (Werkvertrag). Auftragswert: 84.000,00 € netto. Zahlungsplan: 30 % bei Auftrag, 40 % nach der Installation, der Rest nach der Abnahme. Der Kunde behält 5 % der Schlusssumme als Sicherheit für 2 Jahre Gewährleistung ein; gegen eine Bankbürgschaft (Kosten 1,5 % der Summe je Jahr) gibt er den Einbehalt frei."
    ],
    "aufgabe": {
     "titel": "Zahlungsplan und Abnahme bei der Ausstattung eines Kinos",
     "punkte": 22,
     "einleitung": [
-     "Während des Projekts bestellt der Kunde 4 weitere Displays für 6.000 € netto nach. Beim Abnahmetermin zeigen sich zwei Mängel: Die Kasse in Saal 2 druckt keine Tickets. An einem Display sitzt die Halterung schief."
+     "Während des Projekts bestellt der Kunde 4 weitere Displays für 6.000,00 € netto nach. Beim Abnahmetermin zeigen sich zwei Mängel: Die Kasse in Saal 2 druckt keine Tickets. An einem Display sitzt die Halterung schief."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahlungen netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Zahlungen netto in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -26215,16 +26215,16 @@
        ]
       },
       "loesung": [
-       "84.000 € · 0,30 = 25.200,00 €",
-       "84.000 € · 0,40 = 33.600,00 €",
-       "Schlusssumme 84.000 € + 6.000 € = 90.000 €; · 0,05 = 4.500,00 €"
+       "84.000,00 € · 0,30 = 25.200,00 €",
+       "84.000,00 € · 0,40 = 33.600,00 €",
+       "Schlusssumme 84.000,00 € + 6.000,00 € = 90.000,00 €; · 0,05 = 4.500,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Bürgschaft für 2 Jahre in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem Einbehalt von 4.000,00 €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Bürgschaft für 2 Jahre in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem Einbehalt von 4.000,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -26240,7 +26240,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "4.500 € · 0,015 · 2 = 135,00 €"
+       "4.500,00 € · 0,015 · 2 = 135,00 €"
       ],
       "hinweise": [
        {
@@ -26431,7 +26431,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Personalkosten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 900 Technikerstunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Personalkosten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 900 Technikerstunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -29399,8 +29399,8 @@
     "titel": "Wenige große oder viele kleine Hosts",
     "punkte": 23,
     "einleitung": [
-     "Angebot A: 3 Hosts mit je 2 CPUs zu 24 Kernen und 1.024 GB RAM, je 21.000 €, Leistungsaufnahme je 650 W.",
-     "Angebot B: 5 Hosts mit je 2 CPUs zu 12 Kernen und 512 GB RAM, je 9.500 €, Leistungsaufnahme je 400 W.",
+     "Angebot A: 3 Hosts mit je 2 CPUs zu 24 Kernen und 1.024 GB RAM, je 21.000,00 €, Leistungsaufnahme je 650 W.",
+     "Angebot B: 5 Hosts mit je 2 CPUs zu 12 Kernen und 512 GB RAM, je 9.500,00 €, Leistungsaufnahme je 400 W.",
      "Die Virtualisierungssoftware kostet vereinfacht 150 € je Kern und Jahr. Strom wird mit 0,30 € je kWh im Dauerbetrieb (8.760 Stunden je Jahr) angesetzt. Betrachtet werden 5 Jahre."
     ],
     "teile": [
@@ -29502,7 +29502,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Angebote über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Angebote über 5 Jahre in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -29527,8 +29527,8 @@
        ]
       },
       "loesung": [
-       "A: Kauf 3 · 21.000 € = 63.000 €; Software 144 · 150 € · 5 = 108.000 €; Strom 1,95 kW · 8.760 h · 0,30 € = 5.124,60 € je Jahr, 5 Jahre 25.623,00 €; zusammen 196.623,00 €",
-       "B: Kauf 5 · 9.500 € = 47.500 €; Software 120 · 150 € · 5 = 90.000 €; Strom 2,0 kW · 8.760 h · 0,30 € = 5.256,00 € je Jahr, 5 Jahre 26.280,00 €; zusammen 163.780,00 €"
+       "A: Kauf 3 · 21.000,00 € = 63.000,00 €; Software 144 · 150 € · 5 = 108.000,00 €; Strom 1,95 kW · 8.760 h · 0,30 € = 5.124,60 € je Jahr, 5 Jahre 25.623,00 €; zusammen 196.623,00 €",
+       "B: Kauf 5 · 9.500,00 € = 47.500,00 €; Software 120 · 150 € · 5 = 90.000,00 €; Strom 2,0 kW · 8.760 h · 0,30 € = 5.256,00 € je Jahr, 5 Jahre 26.280,00 €; zusammen 163.780,00 €"
       ]
      },
      {
@@ -30211,7 +30211,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit der Rückwärtskalkulation die Selbstkosten und den höchsten Listeneinkaufspreis, bei dem der volle Gewinnzuschlag erreicht wird, in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit der Rückwärtskalkulation die Selbstkosten und den höchsten Listeneinkaufspreis, bei dem der volle Gewinnzuschlag erreicht wird, in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -30246,7 +30246,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Listenverkaufspreis je Terminal in Euro, der im Angebot steht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Listenverkaufspreis je Terminal in €, der im Angebot steht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -30270,7 +30270,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Sie kaufen beim bevorzugten Hersteller und halten den Zielverkaufspreis. Ergänzen Sie mit der Differenzkalkulation den Bezugspreis, den Gewinn je Terminal in Euro und den Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
+       "Sie kaufen beim bevorzugten Hersteller und halten den Zielverkaufspreis. Ergänzen Sie mit der Differenzkalkulation den Bezugspreis, den Gewinn je Terminal in € und den Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -30375,21 +30375,21 @@
    "herkunft": 247,
    "firma": "Eventbau Traverse GmbH",
    "ausgangssituation": [
-    "Die Eventbau Traverse GmbH hat drei Bereiche: Konstruktion mit 14 Arbeitsplätzen (CAD), Werkstatt mit 10 und Verwaltung mit 16 Arbeitsplätzen. Die IT kostet je Jahr 216.000 €. Bisher wird sie gleichmäßig nach Arbeitsplätzen auf die Bereiche umgelegt.",
+    "Die Eventbau Traverse GmbH hat drei Bereiche: Konstruktion mit 14 Arbeitsplätzen (CAD), Werkstatt mit 10 und Verwaltung mit 16 Arbeitsplätzen. Die IT kostet je Jahr 216.000,00 €. Bisher wird sie gleichmäßig nach Arbeitsplätzen auf die Bereiche umgelegt.",
     "Die Konstruktion hat 14 Mitarbeitende mit je 1.500 verrechenbaren Stunden je Jahr. Ihr Stundensatz für Kundenprojekte enthält einen Anteil für IT-Kosten."
    ],
    "aufgabe": {
     "titel": "IT-Kosten verursachungsgerecht auf Bereiche verteilen",
     "punkte": 25,
     "einleitung": [
-     "Die IT-Kosten setzen sich zusammen: Grundkosten für Arbeitsplätze (Geräte, Office, Support) 96.000 €, CAD-Lizenzen und Workstations 72.000 €, Server und Speicher 48.000 €. Die CAD-Kosten entstehen nur in der Konstruktion. Den Speicher belegt die Konstruktion zu 60 %, die Werkstatt zu 10 % und die Verwaltung zu 30 %."
+     "Die IT-Kosten setzen sich zusammen: Grundkosten für Arbeitsplätze (Geräte, Office, Support) 96.000,00 €, CAD-Lizenzen und Workstations 72.000,00 €, Server und Speicher 48.000,00 €. Die CAD-Kosten entstehen nur in der Konstruktion. Den Speicher belegt die Konstruktion zu 60 %, die Werkstatt zu 10 % und die Verwaltung zu 30 %."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die IT-Kosten, die Konstruktion und Werkstatt heute tragen, in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die IT-Kosten, die Konstruktion und Werkstatt heute tragen, in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -30414,15 +30414,15 @@
        ]
       },
       "loesung": [
-       "216.000 € / 40 Arbeitsplätze = 5.400 € je Arbeitsplatz",
-       "Konstruktion 14 · 5.400 € = 75.600 €; Werkstatt 10 · 5.400 € = 54.000 €"
+       "216.000,00 € / 40 Arbeitsplätze = 5.400,00 € je Arbeitsplatz",
+       "Konstruktion 14 · 5.400,00 € = 75.600,00 €; Werkstatt 10 · 5.400,00 € = 54.000,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die IT-Kosten je Bereich in Euro bei verursachungsgerechter Verteilung: Grundkosten nach Arbeitsplätzen, CAD direkt, Server und Speicher nach Belegung. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die IT-Kosten je Bereich in € bei verursachungsgerechter Verteilung: Grundkosten nach Arbeitsplätzen, CAD direkt, Server und Speicher nach Belegung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -30455,17 +30455,17 @@
        ]
       },
       "loesung": [
-       "Grundkosten 96.000 € / 40 = 2.400 € je Arbeitsplatz",
-       "Konstruktion: 14 · 2.400 € + 72.000 € + 60 % von 48.000 € = 33.600 € + 72.000 € + 28.800 € = 134.400 €",
-       "Werkstatt: 24.000 € + 4.800 € = 28.800 €",
-       "Verwaltung: 38.400 € + 14.400 € = 52.800 €"
+       "Grundkosten 96.000,00 € / 40 = 2.400,00 € je Arbeitsplatz",
+       "Konstruktion: 14 · 2.400,00 € + 72.000,00 € + 60 % von 48.000,00 € = 33.600,00 € + 72.000,00 € + 28.800,00 € = 134.400,00 €",
+       "Werkstatt: 24.000,00 € + 4.800,00 € = 28.800,00 €",
+       "Verwaltung: 38.400,00 € + 14.400,00 € = 52.800,00 €"
       ]
      },
      {
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den IT-Anteil je verrechenbarer Konstruktionsstunde in Euro. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 70.000 € bisher und 140.000 € neu. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den IT-Anteil je verrechenbarer Konstruktionsstunde in €. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 70.000,00 € bisher und 140.000,00 € neu. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -30493,8 +30493,8 @@
       },
       "loesung": [
        "14 · 1.500 h = 21.000 h",
-       "bisher 75.600 € / 21.000 h = 3,60 €",
-       "neu 134.400 € / 21.000 h = 6,40 €",
+       "bisher 75.600,00 € / 21.000 h = 3,60 €",
+       "neu 134.400,00 € / 21.000 h = 6,40 €",
        "mit den Vorgabewerten 3,33 € und 6,67 €"
       ]
      },
@@ -30592,7 +30592,7 @@
     "titel": "Transkription in der Cloud oder auf eigener GPU",
     "punkte": 25,
     "einleitung": [
-     "Alternative: ein eigener GPU-Server mit einem Open-Source-Sprachmodell. Anschaffung 15.000 €, Nutzungsdauer 4 Jahre (linear), kalkulatorische Zinsen 6 % auf den halben Anschaffungswert, Wartung und Betrieb 1.800 € je Jahr. Der Strom kostet vereinfacht 0,002 € je Audiominute.",
+     "Alternative: ein eigener GPU-Server mit einem Open-Source-Sprachmodell. Anschaffung 15.000,00 €, Nutzungsdauer 4 Jahre (linear), kalkulatorische Zinsen 6 % auf den halben Anschaffungswert, Wartung und Betrieb 1.800,00 € je Jahr. Der Strom kostet vereinfacht 0,002 € je Audiominute.",
      "Der Server transkribiert 25-mal schneller als Echtzeit. Vor einem Filmfestival kommen einmal im Jahr zusätzlich 90.000 Audiominuten, die innerhalb von 5 Tagen fertig sein müssen."
     ],
     "teile": [
@@ -30600,7 +30600,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die fixen Kosten des eigenen Servers je Jahr in Euro und die kritische Menge in Audiominuten je Jahr. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die fixen Kosten des eigenen Servers je Jahr in € und die kritische Menge in Audiominuten je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -30625,15 +30625,15 @@
        ]
       },
       "loesung": [
-       "Abschreibung 15.000 € / 4 = 3.750 €; Zinsen 15.000 € / 2 · 0,06 = 450 €; Fixkosten 3.750 € + 450 € + 1.800 € = 6.000 €",
-       "kritische Menge = 6.000 € / (0,022 € − 0,002 €) = 300.000 Audiominuten je Jahr"
+       "Abschreibung 15.000,00 € / 4 = 3.750,00 €; Zinsen 15.000,00 € / 2 · 0,06 = 450 €; Fixkosten 3.750,00 € + 450 € + 1.800,00 € = 6.000,00 €",
+       "kritische Menge = 6.000,00 € / (0,022 € − 0,002 €) = 300.000 Audiominuten je Jahr"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten bei der heutigen Menge je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten bei der heutigen Menge je Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -30659,8 +30659,8 @@
       },
       "loesung": [
        "1.000 h · 60 · 12 = 720.000 Audiominuten je Jahr",
-       "Cloud: 720.000 · 0,022 € = 15.840 €",
-       "eigener Server: 6.000 € + 720.000 · 0,002 € = 7.440 €"
+       "Cloud: 720.000 · 0,022 € = 15.840,00 €",
+       "eigener Server: 6.000,00 € + 720.000 · 0,002 € = 7.440,00 €"
       ]
      },
      {
@@ -30783,14 +30783,14 @@
    "herkunft": 249,
    "firma": "Segelschule Kreuzkurs GmbH",
    "ausgangssituation": [
-    "Ihr Systemhaus betreut die Segelschule Kreuzkurs GmbH. Sie hat bei einer Agentur ein Online-Buchungssystem für Kurse und Bootsvermietung als Werkvertrag bestellt. Vereinbart ist eine Vergütung von 16.200 € netto, ein Abschlag von 50 % ist bezahlt.",
+    "Ihr Systemhaus betreut die Segelschule Kreuzkurs GmbH. Sie hat bei einer Agentur ein Online-Buchungssystem für Kurse und Bootsvermietung als Werkvertrag bestellt. Vereinbart ist eine Vergütung von 16.200,00 € netto, ein Abschlag von 50 % ist bezahlt.",
     "Nach der Abnahme zeigen sich zwei Mängel: Gutscheincodes werden nicht verrechnet, und der Kalenderexport für die Skipper fehlt, obwohl er im Pflichtenheft steht. Die Agentur reagiert auf E-Mails nur ausweichend."
    ],
    "aufgabe": {
     "titel": "Mangelhafte Buchungssoftware nachbessern lassen",
     "punkte": 22,
     "einleitung": [
-     "Ein anderer Entwickler könnte die Mängel mit 26 Stunden zu 95 € netto beheben. Ein Gutachter schätzt den Wert der Software ohne Mängel auf 18.000 €, mit den Mängeln auf 15.000 €. Alle Beträge sind netto."
+     "Ein anderer Entwickler könnte die Mängel mit 26 Stunden zu 95 € netto beheben. Ein Gutachter schätzt den Wert der Software ohne Mängel auf 18.000,00 €, mit den Mängeln auf 15.000,00 €. Alle Beträge sind netto."
     ],
     "teile": [
      {
@@ -30843,7 +30843,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Die Agentur lässt die Frist ohne Ergebnis verstreichen, die Segelschule lässt die Mängel selbst beheben und verrechnet die Kosten. Berechnen Sie, wie viel Euro sie der Agentur dann noch zahlen muss. Runden Sie auf zwei Nachkommastellen."
+       "Die Agentur lässt die Frist ohne Ergebnis verstreichen, die Segelschule lässt die Mängel selbst beheben und verrechnet die Kosten. Berechnen Sie, wie viel € sie der Agentur dann noch zahlen muss. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -30855,7 +30855,7 @@
       },
       "loesung": [
        "Kosten der Selbstvornahme: 26 · 95 € = 2.470,00 € (§ 637 BGB)",
-       "offen: 16.200 € − 8.100 € = 8.100,00 €",
+       "offen: 16.200,00 € − 8.100,00 € = 8.100,00 €",
        "Restzahlung: 8.100,00 € − 2.470,00 € = 5.630,00 €"
       ],
       "hinweise": [
@@ -30873,7 +30873,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Segelschule überlegt stattdessen, die Vergütung zu mindern. Berechnen Sie die Restzahlung in Euro nach der Minderung. Runden Sie auf zwei Nachkommastellen."
+       "Die Segelschule überlegt stattdessen, die Vergütung zu mindern. Berechnen Sie die Restzahlung in € nach der Minderung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -30884,7 +30884,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "geminderte Vergütung = 16.200 € · 15.000 € / 18.000 € = 13.500,00 €",
+       "geminderte Vergütung = 16.200,00 € · 15.000,00 € / 18.000,00 € = 13.500,00 €",
        "Restzahlung: 13.500,00 € − 8.100,00 € = 5.400,00 €"
       ],
       "hinweise": [
@@ -30995,7 +30995,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den geforderten und den nach der Klausel zulässigen Monatspreis in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den geforderten und den nach der Klausel zulässigen Monatspreis in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -31050,7 +31050,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, was die Schule im Jahr 2027 für die Wartung zahlt, in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, was die Schule im Jahr 2027 für die Wartung zahlt, in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -31086,7 +31086,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Die Schule prüft das Sonderkündigungsrecht und vergleicht 24 Monate ab Februar 2027. Beim bisherigen Dienstleister steigt der Preis im ungünstigsten Fall nach 12 Monaten um weitere 5 %; runden Sie diesen Monatspreis auf Cent. Ergänzen Sie die Kosten beider Anbieter über 24 Monate in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
+       "Die Schule prüft das Sonderkündigungsrecht und vergleicht 24 Monate ab Februar 2027. Beim bisherigen Dienstleister steigt der Preis im ungünstigsten Fall nach 12 Monaten um weitere 5 %; runden Sie diesen Monatspreis auf Cent. Ergänzen Sie die Kosten beider Anbieter über 24 Monate in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -31459,7 +31459,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Schulungstermine, die Schulungstage und die Kosten der Schulungen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Schulungstermine, die Schulungstage und die Kosten der Schulungen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -31494,7 +31494,7 @@
       "loesung": [
        "je Termin höchstens 4 · 2 = 8 Personen; 140 / 8 = 17,5, also 18 Termine",
        "18 / 2 = 9 Schulungstage",
-       "Personal 140 · 3 h · 38 € = 15.960 €; Trainer 9 · 900 € = 8.100 €; zusammen 24.060,00 €"
+       "Personal 140 · 3 h · 38 € = 15.960,00 €; Trainer 9 · 900 € = 8.100,00 €; zusammen 24.060,00 €"
       ]
      },
      {
@@ -31591,8 +31591,8 @@
    "herkunft": 253,
    "firma": "Schuhhaus Leisten & Sohle KG",
    "ausgangssituation": [
-    "Ihr Systemhaus stattet 18 Filialen der Schuhhaus Leisten & Sohle KG mit neuen Routern, Switches und Kassen-PCs aus, zum Festpreis von 126.000 € netto. Ein Team schafft 3 Filialen je Woche; das Projekt endet planmäßig nach Woche 6. Nach Woche 2 sind 6 Filialen fertig.",
-    "Jetzt wünscht der Kunde zwei Änderungen. Änderung 1: 4 neu übernommene Filialen sollen mit ausgestattet werden; je Filiale 2 Personentage (PT) und Hardware im Einkauf 2.800 € mit 20 % Aufschlag. Änderung 2: In jeder Filiale sollen Kundenzähler und Werbedisplays in ein eigenes VLAN; in noch nicht ausgestatteten Filialen kostet das 0,25 PT zusätzlich, die 6 fertigen Filialen werden erneut angefahren (je 0,5 PT und 120 € Fahrtkosten). Die Nachbesuche brauchen zusammen eine zusätzliche Woche."
+    "Ihr Systemhaus stattet 18 Filialen der Schuhhaus Leisten & Sohle KG mit neuen Routern, Switches und Kassen-PCs aus, zum Festpreis von 126.000,00 € netto. Ein Team schafft 3 Filialen je Woche; das Projekt endet planmäßig nach Woche 6. Nach Woche 2 sind 6 Filialen fertig.",
+    "Jetzt wünscht der Kunde zwei Änderungen. Änderung 1: 4 neu übernommene Filialen sollen mit ausgestattet werden; je Filiale 2 Personentage (PT) und Hardware im Einkauf 2.800,00 € mit 20 % Aufschlag. Änderung 2: In jeder Filiale sollen Kundenzähler und Werbedisplays in ein eigenes VLAN; in noch nicht ausgestatteten Filialen kostet das 0,25 PT zusätzlich, die 6 fertigen Filialen werden erneut angefahren (je 0,5 PT und 120 € Fahrtkosten). Die Nachbesuche brauchen zusammen eine zusätzliche Woche."
    ],
    "aufgabe": {
     "titel": "Änderungswünsche beim Filialrollout bewerten",
@@ -31605,7 +31605,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nachtrag für beide Änderungen einschließlich Risikozuschlag in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Nachtrag für beide Änderungen einschließlich Risikozuschlag in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -31616,9 +31616,9 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Änderung 1: je Filiale 2 · 880 € + 2.800 € · 1,2 = 1.760 € + 3.360 € = 5.120 €; 4 Filialen 20.480 €",
-       "Änderung 2: (12 + 4) Filialen · 0,25 · 880 € = 3.520 €; Nachbesuche 6 · (0,5 · 880 € + 120 €) = 3.360 €; zusammen 6.880 €",
-       "27.360 € · 1,1 = 30.096,00 €"
+       "Änderung 1: je Filiale 2 · 880 € + 2.800,00 € · 1,2 = 1.760,00 € + 3.360,00 € = 5.120,00 €; 4 Filialen 20.480,00 €",
+       "Änderung 2: (12 + 4) Filialen · 0,25 · 880 € = 3.520,00 €; Nachbesuche 6 · (0,5 · 880 € + 120 €) = 3.360,00 €; zusammen 6.880,00 €",
+       "27.360,00 € · 1,1 = 30.096,00 €"
       ],
       "hinweise": [
        {
@@ -31712,7 +31712,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Das zweite Team kostet 1.200 € je Woche für Fahrt und Unterkunft und arbeitet ab Woche 3 bis zum Ende mit. Berechnen Sie die Zusatzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Das zweite Team kostet 1.200,00 € je Woche für Fahrt und Unterkunft und arbeitet ab Woche 3 bis zum Ende mit. Berechnen Sie die Zusatzkosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -31723,7 +31723,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Woche 3 bis 6 = 4 Wochen · 1.200 € = 4.800,00 €; sie gehören ebenfalls in den Nachtrag"
+       "Woche 3 bis 6 = 4 Wochen · 1.200,00 € = 4.800,00 €; sie gehören ebenfalls in den Nachtrag"
       ],
       "hinweise": [
        {
@@ -31969,21 +31969,21 @@
    "herkunft": 255,
    "firma": "Pflanzenmarkt Rankhilfe GmbH",
    "ausgangssituation": [
-    "Ihr Systemhaus erneuert in 10 Märkten der Pflanzenmarkt Rankhilfe GmbH das WLAN und die Infrastruktur für Handscanner. Budget (BAC) 240.000 €, Laufzeit 20 Wochen. Jeder Markt ist gleich viel wert, die Planung verläuft gleichmäßig.",
+    "Ihr Systemhaus erneuert in 10 Märkten der Pflanzenmarkt Rankhilfe GmbH das WLAN und die Infrastruktur für Handscanner. Budget (BAC) 240.000,00 €, Laufzeit 20 Wochen. Jeder Markt ist gleich viel wert, die Planung verläuft gleichmäßig.",
     "In den ersten drei Märkten mussten unerwartet alte Kabeltrassen ersetzt werden. In den übrigen Märkten sind die Trassen laut Begehung in Ordnung."
    ],
    "aufgabe": {
     "titel": "WLAN-Erneuerung mit Prognose und TCPI bewerten",
     "punkte": 21,
     "einleitung": [
-     "Stand am Ende von Woche 12: 5 Märkte sind fertig, Markt 6 ist zu 40 % fertig. Die Istkosten (AC) betragen 151.200 €."
+     "Stand am Ende von Woche 12: 5 Märkte sind fertig, Markt 6 ist zu 40 % fertig. Die Istkosten (AC) betragen 151.200,00 €."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Planwert (PV) und Fertigstellungswert (EV) in Euro sowie Kostenindex (CPI) und Terminindex (SPI). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie Planwert (PV) und Fertigstellungswert (EV) in € sowie Kostenindex (CPI) und Terminindex (SPI). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -32024,8 +32024,8 @@
        ]
       },
       "loesung": [
-       "PV = 240.000 € · 12 / 20 = 144.000 €",
-       "EV = 5 · 24.000 € + 0,4 · 24.000 € = 129.600 €",
+       "PV = 240.000,00 € · 12 / 20 = 144.000,00 €",
+       "EV = 5 · 24.000,00 € + 0,4 · 24.000,00 € = 129.600,00 €",
        "CPI = 129.600 / 151.200 = 0,86",
        "SPI = 129.600 / 144.000 = 0,90"
       ]
@@ -32034,7 +32034,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose (EAC) in Euro, wenn die Kostenentwicklung so weitergeht (typisch, EAC = BAC · AC / EV) und wenn die Restarbeit wie geplant kostet (atypisch, EAC = AC + BAC − EV). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000 €. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkostenprognose (EAC) in €, wenn die Kostenentwicklung so weitergeht (typisch, EAC = BAC · AC / EV) und wenn die Restarbeit wie geplant kostet (atypisch, EAC = AC + BAC − EV). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -32061,9 +32061,9 @@
        ]
       },
       "loesung": [
-       "typisch: 240.000 € · 151.200 € / 129.600 € = 280.000,00 €",
-       "atypisch: 151.200 € + 110.400 € = 261.600,00 €",
-       "mit EV 120.000 €: 302.400,00 € und 271.200,00 €"
+       "typisch: 240.000,00 € · 151.200,00 € / 129.600,00 € = 280.000,00 €",
+       "atypisch: 151.200,00 € + 110.400,00 € = 261.600,00 €",
+       "mit EV 120.000,00 €: 302.400,00 € und 271.200,00 €"
       ]
      },
      {
@@ -32092,7 +32092,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den TCPI = (BAC − EV) / (BAC − AC), die Kosteneffizienz, die das Restprojekt braucht, um im Budget zu bleiben. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000 €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den TCPI = (BAC − EV) / (BAC − AC), die Kosteneffizienz, die das Restprojekt braucht, um im Budget zu bleiben. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32109,7 +32109,7 @@
       },
       "loesung": [
        "(240.000 − 129.600) / (240.000 − 151.200) = 110.400 / 88.800 = 1,24",
-       "mit EV 120.000 €: 120.000 / 88.800 = 1,35"
+       "mit EV 120.000,00 €: 120.000 / 88.800 = 1,35"
       ],
       "hinweise": [
        {
@@ -32233,7 +32233,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mehrkosten gegenüber der Kalkulation in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Mehrkosten gegenüber der Kalkulation in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -32381,13 +32381,13 @@
    "firma": "Abfallwirtschaft Grünhügel AöR",
    "ausgangssituation": [
     "Die Abfallwirtschaft Grünhügel AöR führt in 6 Monaten ein Dokumentenmanagementsystem (DMS) ein. Ihr Systemhaus leitet das Projekt. Die geplanten Kosten je Monat stehen in Anlage 1.",
-    "Der Verwaltungsrat gibt das Budget in zwei Tranchen frei: 30.000 € zu Beginn, den Rest erst nach dem Meilenstein \"Pilotbetrieb abgeschlossen\" am Ende von Monat 3. Für das Gesamtprojekt ist zusätzlich eine Reserve von 5 % der geplanten Kosten genehmigt."
+    "Der Verwaltungsrat gibt das Budget in zwei Tranchen frei: 30.000,00 € zu Beginn, den Rest erst nach dem Meilenstein \"Pilotbetrieb abgeschlossen\" am Ende von Monat 3. Für das Gesamtprojekt ist zusätzlich eine Reserve von 5 % der geplanten Kosten genehmigt."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Geplante Kosten je Monat in Euro",
+     "titel": "Geplante Kosten je Monat",
      "spalten": [
       "Monat",
       "1",
@@ -32400,12 +32400,12 @@
      "zeilen": [
       [
        "geplante Kosten",
-       "18.000",
-       "9.000",
-       "12.000",
-       "15.000",
-       "6.000",
-       "4.000"
+       "18.000,00 €",
+       "9.000,00 €",
+       "12.000,00 €",
+       "15.000,00 €",
+       "6.000,00 €",
+       "4.000,00 €"
       ]
      ]
     }
@@ -32414,14 +32414,14 @@
     "titel": "Kostenganglinie und Budgettranchen bei einer DMS-Einführung",
     "punkte": 20,
     "einleitung": [
-     "Nach Monat 3 liegen die Istkosten vor: 16.500 €, 11.200 € und 13.900 €."
+     "Nach Monat 3 liegen die Istkosten vor: 16.500,00 €, 11.200,00 € und 13.900,00 €."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kostensummenlinie am Ende der Monate 2, 3 und 6 in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kostensummenlinie am Ende der Monate 2, 3 und 6 in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -32457,7 +32457,7 @@
        "1"
       ],
       "loesung": [
-       "Summenlinie: 18.000 / 27.000 / 39.000 / 54.000 / 60.000 / 64.000 €",
+       "Summenlinie: 18.000 / 27.000 / 39.000 / 54.000 / 60.000 / 64.000,00 €",
        "Monat 2: 18.000 + 9.000 = 27.000,00 €",
        "Monat 3: 27.000 + 12.000 = 39.000,00 €",
        "Monat 6: 64.000,00 €"
@@ -32479,7 +32479,7 @@
        "1"
       ],
       "loesung": [
-       "Nein. Bis Ende Monat 2 reicht die erste Tranche, in Monat 3 steigt die Summe aber über 30.000 € (um 9.000 €), noch bevor der Meilenstein erreicht ist und die zweite Tranche freigegeben wird."
+       "Nein. Bis Ende Monat 2 reicht die erste Tranche, in Monat 3 steigt die Summe aber über 30.000,00 € (um 9.000,00 €), noch bevor der Meilenstein erreicht ist und die zweite Tranche freigegeben wird."
       ],
       "hinweise": [
        {
@@ -32492,7 +32492,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung der Istkosten von den geplanten Kosten nach Monat 3 in Prozent der geplanten Kosten. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40.000 € geplanten Kosten bis Ende Monat 3. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Abweichung der Istkosten von den geplanten Kosten nach Monat 3 in Prozent der geplanten Kosten. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40.000,00 € geplanten Kosten bis Ende Monat 3. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -32511,7 +32511,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Ist-Summe: 16.500 + 11.200 + 13.900 = 41.600 €",
+       "Ist-Summe: 16.500 + 11.200 + 13.900 = 41.600,00 €",
        "(41.600 − 39.000) / 39.000 · 100 = 6,67 %",
        "mit dem Vorgabewert: (41.600 − 40.000) / 40.000 · 100 = 4,00 %"
       ],
@@ -32530,7 +32530,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Alle Werte werden in Euro und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Alle Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -32559,8 +32559,8 @@
       ],
       "loesung": [
        "Prognose: 41.600 + 15.000 + 6.000 + 4.000 = 66.600,00 €",
-       "Reserve: 5 % von 64.000 € = 3.200 €",
-       "Mehrkosten 66.600 − 64.000 = 2.600 €; 2.600 / 3.200 · 100 = 81,25 %"
+       "Reserve: 5 % von 64.000,00 € = 3.200,00 €",
+       "Mehrkosten 66.600 − 64.000 = 2.600,00 €; 2.600 / 3.200 · 100 = 81,25 %"
       ]
      },
      {
@@ -32576,7 +32576,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Verwaltungsrat beantragen, die erste Tranche auf mindestens 39.000 € zu erhöhen, mit Kostenplan als Begründung.",
+       "Beim Verwaltungsrat beantragen, die erste Tranche auf mindestens 39.000,00 € zu erhöhen, mit Kostenplan als Begründung.",
        "Zahlungen aus Monat 3 hinter den Meilenstein legen, z. B. Zahlungsziel für Lizenzen mit dem Hersteller verhandeln.",
        "Den Meilenstein so legen, dass er vor den großen Ausgaben erreicht wird, oder Arbeitspakete zeitlich tauschen."
       ],
@@ -32680,7 +32680,7 @@
     "titel": "Urlaub der einzigen Datenbankspezialistin im Netzplan",
     "punkte": 20,
     "einleitung": [
-     "Frau Kaya hat an den Projekttagen 6 bis 10 Urlaub. Jeder zusätzliche Arbeitstag kostet die Miete eines Übergangsservers von 1.200 € und 12 Überstunden im Lager zu je 40 €."
+     "Frau Kaya hat an den Projekttagen 6 bis 10 Urlaub. Jeder zusätzliche Arbeitstag kostet die Miete eines Übergangsservers von 1.200,00 € und 12 Überstunden im Lager zu je 40 €."
     ],
     "teile": [
      {
@@ -32769,7 +32769,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzlichen Kosten durch die Verschiebung des Projektendes in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 2 zusätzlichen Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die zusätzlichen Kosten durch die Verschiebung des Projektendes in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 2 zusätzlichen Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -32786,9 +32786,9 @@
       },
       "loesung": [
        "Projektende 23 statt 22, also 1 zusätzlicher Arbeitstag",
-       "1.200 € + 12 · 40 € = 1.680,00 € je Tag",
-       "1 Tag · 1.680 € = 1.680,00 €",
-       "mit dem Vorgabewert: 2 · 1.680 € = 3.360,00 €"
+       "1.200,00 € + 12 · 40 € = 1.680,00 € je Tag",
+       "1 Tag · 1.680,00 € = 1.680,00 €",
+       "mit dem Vorgabewert: 2 · 1.680,00 € = 3.360,00 €"
       ],
       "hinweise": [
        {
@@ -32821,7 +32821,7 @@
        "1"
       ],
       "loesung": [
-       "F läuft dann von 16 bis 20, G von 20 bis 22; das ursprüngliche Ende wird gehalten. Der Trainer kostet 2.600 € und damit mehr als der eingesparte Tag (1.680 €). Rein finanziell lohnt es sich nicht, nur wenn der Termin aus anderen Gründen fest ist, z. B. Beginn der Wintersaison."
+       "F läuft dann von 16 bis 20, G von 20 bis 22; das ursprüngliche Ende wird gehalten. Der Trainer kostet 2.600,00 € und damit mehr als der eingesparte Tag (1.680,00 €). Rein finanziell lohnt es sich nicht, nur wenn der Termin aus anderen Gründen fest ist, z. B. Beginn der Wintersaison."
       ],
       "hinweise": [
        {
@@ -32886,7 +32886,7 @@
    "firma": "Glockengießerei Klangfeld GmbH",
    "ausgangssituation": [
     "Die Glockengießerei Klangfeld GmbH mit 35 Beschäftigten plant Aufträge, Kalkulation und Werkstatt bisher mit Papierlaufzetteln und Tabellen. Ein Angebot braucht heute im Schnitt 10 Arbeitstage.",
-    "Der Geschäftsführer sagt: \"Wir wollen schneller und moderner werden, und die Werkstatt soll immer wissen, was ansteht. Bis zum Frühjahr sollte das laufen. Mehr als 70.000 € darf es nicht kosten.\" Ihr Systemhaus soll eine Branchensoftware einführen."
+    "Der Geschäftsführer sagt: \"Wir wollen schneller und moderner werden, und die Werkstatt soll immer wissen, was ansteht. Bis zum Frühjahr sollte das laufen. Mehr als 70.000,00 € darf es nicht kosten.\" Ihr Systemhaus soll eine Branchensoftware einführen."
    ],
    "anlagen": [
     {
@@ -32966,7 +32966,7 @@
     "titel": "Projektauftrag und objektorientierter Projektstrukturplan",
     "punkte": 27,
     "einleitung": [
-     "Die Arbeitspakete mit Aufwand in Personentagen (PT) stehen in Anlage 1. Ein externer PT des Softwareherstellers kostet 960 €. Ein interner PT hat 8 Stunden zu 58 €. Sachkosten: Lizenzen 14.500 €, 12 Arbeitsplätze zu je 1.150 €, 3 Tablets zu je 1.400 €, Access Points 2.600 €. Auf die Gesamtkosten kommen 10 % Reserve."
+     "Die Arbeitspakete mit Aufwand in Personentagen (PT) stehen in Anlage 1. Ein externer PT des Softwareherstellers kostet 960 €. Ein interner PT hat 8 Stunden zu 58 €. Sachkosten: Lizenzen 14.500,00 €, 12 Arbeitsplätze zu je 1.150,00 €, 3 Tablets zu je 1.400,00 €, Access Points 2.600,00 €. Auf die Gesamtkosten kommen 10 % Reserve."
     ],
     "teile": [
      {
@@ -33077,7 +33077,7 @@
       "nr": "ea",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Personalkosten des Herstellers, die internen Personalkosten und die Sachkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Personalkosten des Herstellers, die internen Personalkosten und die Sachkosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -33122,7 +33122,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Budget mit Reserve in Euro. Falls Sie ea) nicht lösen konnten, rechnen Sie mit 66.000 € Gesamtkosten ohne Reserve. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Budget mit Reserve in €. Falls Sie ea) nicht lösen konnten, rechnen Sie mit 66.000,00 € Gesamtkosten ohne Reserve. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -33138,9 +33138,9 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "17.280 + 12.992 + 35.100 = 65.372 €",
-       "65.372 € · 1,1 = 71.909,20 €",
-       "mit dem Vorgabewert: 66.000 € · 1,1 = 72.600,00 €"
+       "17.280 + 12.992 + 35.100 = 65.372,00 €",
+       "65.372,00 € · 1,1 = 71.909,20 €",
+       "mit dem Vorgabewert: 66.000,00 € · 1,1 = 72.600,00 €"
       ],
       "hinweise": [
        {
@@ -33353,7 +33353,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten in Euro und die Dauer in angefangenen Monaten. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten in € und die Dauer in angefangenen Monaten. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -33389,7 +33389,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Der Betrieb möchte zusätzlich Online-Zahlung: eine Eingabe \"Zahlung auslösen\" (mittel), eine Ausgabe \"Zahlungsbestätigung\" (einfach) und die Anbindung des Zahlungsdienstes als externen Datenbestand (einfach). Ergänzen Sie die zusätzlichen ungewichteten Function Points und die Mehrkosten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1,1 als Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
+       "Der Betrieb möchte zusätzlich Online-Zahlung: eine Eingabe \"Zahlung auslösen\" (mittel), eine Ausgabe \"Zahlungsbestätigung\" (einfach) und die Anbindung des Zahlungsdienstes als externen Datenbestand (einfach). Ergänzen Sie die zusätzlichen ungewichteten Function Points und die Mehrkosten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1,1 als Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -33631,7 +33631,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Die Projektleitung nimmt den Mittelwert aus Analogieschätzung und Median der Runde 2, schlägt 10 % Reserve auf und rundet die PT auf eine ganze Zahl auf. Berechnen Sie den Preis in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 160 PT aus der Analogieschätzung. Runden Sie auf zwei Nachkommastellen."
+       "Die Projektleitung nimmt den Mittelwert aus Analogieschätzung und Median der Runde 2, schlägt 10 % Reserve auf und rundet die PT auf eine ganze Zahl auf. Berechnen Sie den Preis in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 160 PT aus der Analogieschätzung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -33895,7 +33895,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Statt den Plan zu verlängern, könnte ein externer Techniker Vorgang C an den Tagen 4 bis 6 übernehmen; das Projektende bleibt dann bei Tag 9. Berechnen Sie, um wie viel Euro der kapazitätstreue Plan günstiger ist. Falls Sie d) nicht lösen konnten, rechnen Sie mit 13 Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
+       "Statt den Plan zu verlängern, könnte ein externer Techniker Vorgang C an den Tagen 4 bis 6 übernehmen; das Projektende bleibt dann bei Tag 9. Berechnen Sie, um wie viel € der kapazitätstreue Plan günstiger ist. Falls Sie d) nicht lösen konnten, rechnen Sie mit 13 Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -33912,10 +33912,10 @@
       },
       "loesung": [
        "kapazitätstreu: 2 Tage über Tag 10, 2 · 400 € = 800 €",
-       "extern: 3 · 780 € = 2.340 €",
+       "extern: 3 · 780 € = 2.340,00 €",
        "E rückt dann in seinem Puffer parallel zu D auf Tag 8 und 9",
-       "2.340 € − 800 € = 1.540,00 €",
-       "mit dem Vorgabewert: 3 · 400 € = 1.200 €; 1.140,00 €"
+       "2.340,00 € − 800 € = 1.540,00 €",
+       "mit dem Vorgabewert: 3 · 400 € = 1.200,00 €; 1.140,00 €"
       ],
       "hinweise": [
        {
