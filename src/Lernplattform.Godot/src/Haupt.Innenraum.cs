@@ -7,8 +7,8 @@ namespace Lernplattform.GodotSpiel;
 /// <summary>
 /// Phase 2 Teil P2-D (Weisung GP-59 Antwort 2b, Uebergabe GP-P2-D): Innenraeume im Godot-Teil, einfach aus den Innenraum-Daten des
 /// Kerns (<see cref="InnenAnsicht"/>): Boden, Moebel und Modelle, jedes Wandstueck einzeln (zur Kamera hin und zwischen Auge und
-/// Figur halb durchsichtig wie die App, Raster wie <c>uDurch</c>), Tuerblaetter nach dem Stand der Raumtueren, Personen als Kapsel
-/// (Platzhalter wie die Figur, GP-37) mit gruenem „!“ fuer einen Auftrag. Immer Tageslicht (eigene Materialien, die das Licht der
+/// Figur halb durchsichtig wie die App, Raster wie <c>uDurch</c>), Tuerblaetter nach dem Stand der Raumtueren, Personen als echte Figur
+/// mit gruenem „!“ fuer einen Auftrag (P3-L, <c>Haupt.Leute.cs</c>; vorher Kapsel). Immer Tageslicht (eigene Materialien, die das Licht der
 /// Stadt nicht aendert). Der Raum liegt <see cref="InnenAnsicht.Tiefe"/> unter der Stadt: x und z bleiben die Werte des Kerns,
 /// darum rechnen Tippen und Kamera unveraendert. ENTWURF: Optik erst nach Bild-OK von Chat/Nico endgueltig.
 /// </summary>
@@ -22,11 +22,7 @@ public partial class Haupt
     private string? _innenTuerSchluessel;
     private readonly Dictionary<InnenWand, MeshInstance3D> _innenWaende = [];
     private readonly HashSet<InnenWand> _innenDurch = [];
-    private readonly Dictionary<InnenPerson, (MeshInstance3D Koerper, Label3D? Ausruf)> _innenPersonen = [];
     private static readonly Color InnenHintergrund = new(0.16f, 0.13f, 0.22f);
-    // GP-60 D2: kraeftige Farbe (klar sichtbar auf hellen Boeden), bis die Figur-Quelle von P2-C (FigurAnlageFarben.Kapsel) kommt
-    private static readonly Color PersonFarbe = new(0.92f, 0.42f, 0.10f);
-    private static readonly Color AuftragFarbe = new(0.20f, 0.78f, 0.35f);
 
     partial void SzeneGewechselt(bool drinnen)
     {
@@ -100,22 +96,8 @@ public partial class Haupt
             _innenTueren?.QueueFree();
             _innenTueren = InnenNetz(ansicht.TuerBlaetter(offen), _innenMat!);
         }
-        // Personen: sitzend zum Tisch, stehend zur Figur
-        foreach (var (p, (x, z, blick, sitzt)) in ansicht.Personen(spiel.FigurX, spiel.FigurZ))
-        {
-            if (!_innenPersonen.TryGetValue(p, out var k))
-            {
-                continue;
-            }
-            var hoehe = Innenraum.FigurHoehe * (sitzt ? 0.72f : 1f);
-            k.Koerper.Position = new Vector3(x, InnenAnsicht.Tiefe + (hoehe / 2f), z);
-            k.Koerper.Rotation = new Vector3(0, blick, 0);
-            k.Koerper.Scale = new Vector3(1f, sitzt ? 0.72f : 1f, 1f);
-            if (k.Ausruf is { } ausruf)
-            {
-                ausruf.Position = new Vector3(x, InnenAnsicht.Tiefe + Innenraum.FigurHoehe + 0.25f, z);
-            }
-        }
+        // Personen: sitzend zum Tisch, stehend zur Figur (P3-L)
+        LeuteInnenTakt(ansicht, spiel);
     }
 
     private void InnenAufbauen()
@@ -138,22 +120,7 @@ public partial class Haupt
             }
         }
         _innenTuerSchluessel = null;
-        foreach (var p in ansicht.Raum.Personen)
-        {
-            var koerper = new MeshInstance3D
-            {
-                Mesh = new CapsuleMesh { Radius = InnenAnsicht.RadiusInnen, Height = Innenraum.FigurHoehe },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = PersonFarbe, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-            };
-            AddChild(koerper);
-            Label3D? ausruf = null;
-            if (p.Auftrag)
-            {
-                ausruf = new Label3D { Text = "!", FontSize = 96, PixelSize = 0.006f, Modulate = AuftragFarbe, OutlineSize = 12, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true };
-                AddChild(ausruf);
-            }
-            _innenPersonen[p] = (koerper, ausruf);
-        }
+        LeuteInnenAufbauen(ansicht);
         GD.Print($"INNENRAUM {ansicht.Ansicht} Waende {_innenWaende.Count} Personen {_innenPersonen.Count}");
     }
 
@@ -165,12 +132,7 @@ public partial class Haupt
         _innen = null;
         _innenWaende.Clear();
         _innenDurch.Clear();
-        foreach (var (k, a) in _innenPersonen.Values)
-        {
-            k.QueueFree();
-            a?.QueueFree();
-        }
-        _innenPersonen.Clear();
+        LeuteInnenAbbauen();
     }
 
     /// <summary>Material des Innenraums: Shader der Stadt mit ihren Texturen, Licht fest auf Tag (wie die App: Innen immer Tageslicht,
