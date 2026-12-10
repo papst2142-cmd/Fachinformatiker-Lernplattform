@@ -141,32 +141,52 @@ public sealed class SpielGehuhrTests
     [Fact]
     public void Bus_bleibt_doppelt_so_schnell_wie_Gehen()
     {
-        // Nico P12-753 Frage 1 = a: lohnt der Bus heute (alte Uhr) fuer einen Weg, dann auch mit der neuen Uhr, und
-        // umgekehrt (gleiches Verhaeltnis; Warten und Takt im gleichen Mass kleiner). Gegenprobe: Bus 0,5 je Zelle
-        // mit der neuen Uhr lohnt nie (Gehen ist 4-mal schneller).
+        // Nico P12-753 Frage 1 = a, Chat P12-763 Frage 1 = b: ob der Bus lohnt, entscheidet die neue Uhr in Bruchteilen von
+        // Minuten im selben Verhaeltnis wie heute; in Stadt 1 Fassung 6 lohnt er bei denselben 4 Wegen wie mit der alten Uhr.
+        // Anzeige und Buchung bleiben ganze Minuten (der Bus zeigt nie mehr Minuten als zu Fuss).
         var alt = Spiel(neu: false);
         var neu = Spiel(neu: true);
         var orte = neu.Szene.Orte.Select(o => o.Id).ToList();
-        var lohntAlt = 0;
-        var lohntNeu = 0;
+        var lohntAlt = new List<string>();
+        var lohntNeu = new List<string>();
         foreach (var von in orte)
         {
             foreach (var nach in orte.Where(o => o != von))
             {
-                lohntAlt += alt.BusLohntVon(von, nach, alt.Stadt.Beginn) is null ? 0 : 1;
+                if (alt.BusLohntVon(von, nach, alt.Stadt.Beginn) is not null)
+                {
+                    lohntAlt.Add($"{von}->{nach}");
+                }
                 if (neu.BusLohntVon(von, nach, neu.Stadt.Beginn) is { } z)
                 {
-                    lohntNeu++;
-                    Assert.True(z.Bus < z.ZuFuss);
+                    lohntNeu.Add($"{von}->{nach}");
+                    Assert.True(z.Bus <= z.ZuFuss, $"{von}->{nach}: Bus {z.Bus}, zu Fuss {z.ZuFuss}");
                 }
             }
         }
-        Assert.True(lohntAlt > 0, "mit der alten Uhr lohnt kein Bus");
-        Assert.True(lohntNeu > 0, "mit der neuen Uhr lohnt kein Bus");
-        // Stand 10.12.2026 (Meldung P3-05, Fund an Chat): mit ganzen Minuten lohnt der Bus mit der neuen Uhr bei 2 statt 4 der
-        // 56 Wege (Warten und Fahrt sind nur noch wenige Minuten, das Runden auf ganze Minuten wiegt schwerer). Der Test haelt
-        // den Stand fest; aendert ihn eine Entscheidung, wird er angepasst (nie gelockert ohne Weisung).
-        Assert.True(lohntAlt == 4 && lohntNeu == 2, $"Bus lohnt alt {lohntAlt}, neu {lohntNeu} von {orte.Count * (orte.Count - 1)}");
+        Assert.Equal(4, lohntAlt.Count);
+        Assert.Equal(lohntAlt, lohntNeu);
+    }
+
+    [Fact]
+    public void Bus_Gegenprobe_ganze_Minuten_verliert_Wege()
+    {
+        // Gegenprobe zu Frage 1 = b: entschiede der Bus mit der neuen Uhr in ganzen Minuten (Stand Meldung P3-05), lohnte er nur
+        // bei 2 der 4 Wege. Gerechnet aus denselben Plaenen (Plan.Minuten gegen die Gehminuten).
+        var neu = Spiel(neu: true);
+        var orte = neu.Szene.Orte.Select(o => o.Id).ToList();
+        var ganz = 0;
+        foreach (var von in orte)
+        {
+            foreach (var nach in orte.Where(o => o != von))
+            {
+                if (neu.BusLohntVon(von, nach, neu.Stadt.Beginn) is { } z && z.Bus < z.ZuFuss)
+                {
+                    ganz++;
+                }
+            }
+        }
+        Assert.Equal(2, ganz);
     }
 
     [Fact]

@@ -137,10 +137,12 @@ public sealed partial class StadtSpiel
         {
             return null;
         }
-        var fuss = Stadt.Gehminuten(lage.Vorher, (long)Math.Ceiling((Wegsuche.Laenge(start, weg) / Stadt.Zelle) - 1e-9));
+        var schritte = (long)Math.Ceiling((Wegsuche.Laenge(start, weg) / Stadt.Zelle) - 1e-9);
+        var fuss = Stadt.Gehminuten(lage.Vorher, schritte);
         // wie BusPlan(ziel), nur mit gemerkten Wegen zu Fuss
         if (Busfahrt.Planen(linie, lage.Szene.Haltestellen, lage.Szene.Laufraster, start, (o.StehX, o.StehZ), Stadt.Zelle,
-            Stadt.Gehuhr, lage.Vorher, lage.Uhr, Stadt.Beginn, lage.Merker) is not { } plan || plan.Minuten >= fuss)
+            Stadt.Gehuhr, lage.Vorher, lage.Uhr, Stadt.Beginn, lage.Merker) is not { } plan
+            || plan.Vergleich >= Stadt.Gehuhr.Vergleichswert(schritte, fuss))
         {
             return null;
         }
@@ -239,9 +241,14 @@ public sealed partial class StadtSpiel
 
     private (long ZuFuss, long Bus)? BusLohntVon(StadtSzene szene, Buslinie.Linie linie, string von, string ziel, long uhr, Busfahrt.Merker? merker, long vorher)
     {
-        if (MinutenVon(von, ziel, vorher) is not { } fuss || szene.Ort(von) is not { } a || szene.Ort(ziel) is not { } b
+        if (von == ziel || Stadt.Weg(von, ziel) is not { } w || szene.Ort(von) is not { } a || szene.Ort(ziel) is not { } b
             || Busfahrt.Planen(linie, szene.Haltestellen, szene.Laufraster, (a.StehX, a.StehZ), (b.StehX, b.StehZ), Stadt.Zelle,
-                Stadt.Gehuhr, vorher, uhr, Stadt.Beginn, merker) is not { } plan || plan.Minuten >= fuss)
+                Stadt.Gehuhr, vorher, uhr, Stadt.Beginn, merker) is not { } plan)
+        {
+            return null;
+        }
+        var fuss = Stadt.Gehminuten(vorher, w.Schritte);
+        if (plan.Vergleich >= Stadt.Gehuhr.Vergleichswert(w.Schritte, fuss))
         {
             return null;
         }

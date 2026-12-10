@@ -56,4 +56,11 @@ public readonly record struct Gehuhr(long Minuten, long Schritte)
     /// (Stadt 1 neu 15 × 13 / 105 = 1,86 Minuten), damit Warten gegenueber Gehen gleich viel kostet wie heute.
     /// </summary>
     public double TaktHoechstens => Schritte == 1 ? Busfahrt.TaktHoechstens : Busfahrt.TaktHoechstens * Minuten / Schritte;
+
+    /// <summary>
+    /// Welle A 1.59.0 (Weisung P12-763 Frage 1 = b): Wert, mit dem ein Weg zu Fuss gegen <see cref="Busfahrt.Plan.Vergleich"/>
+    /// steht. Ohne Nenner die Minuten (wie bis A 1.58.0), mit Nenner die Schritte: so entscheidet der Bus in Bruchteilen von
+    /// Minuten im selben Verhaeltnis wie mit einer Minute je Schritt; Anzeige und Buchung bleiben ganze Minuten.
+    /// </summary>
+    public long Vergleichswert(long schritte, long minuten) => Schritte == 1 ? minuten : schritte;
 }

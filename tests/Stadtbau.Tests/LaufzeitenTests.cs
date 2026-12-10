@@ -331,9 +331,20 @@ public class LaufzeitenTests
             Assert.Equal(probe.MinutenVon(w.Von, w.Nach), w.Minuten);
             Assert.Equal(probe.BusLohntVon(w.Von, w.Nach, probe.Stadt.Beginn)?.Bus, w.BusHin);
             Assert.Equal(probe.BusLohntVon(w.Nach, w.Von, probe.Stadt.Beginn)?.Bus, w.BusZurueck);
-            Assert.True(w.BusHin is null || w.BusHin < w.Minuten);
-            Assert.True(w.BusZurueck is null || w.BusZurueck < w.Minuten);
+            // Weisung P12-763 Frage 1 = b: entschieden in Bruchteilen, angezeigt in ganzen Minuten (nie mehr als zu Fuss)
+            Assert.True(w.BusHin is null || w.BusHin <= w.Minuten);
+            Assert.True(w.BusZurueck is null || w.BusZurueck <= w.Minuten);
         }
+        // Weisung P12-763: der Bus lohnt bei denselben Wegen wie mit 1 Minute je Schritt (in beide Richtungen)
+        List<Laufzeiten.Weg> alt;
+        using (new UhrEineMinute())
+        {
+            alt = Laufzeiten.Rechnen(NicoMitBus().Stand(), D.Inhalt, D.Grafik);
+        }
+        static string Bus(IEnumerable<Laufzeiten.Weg> l) =>
+            string.Join(" ", l.Select(w => $"{w.Von}-{w.Nach}:{(w.BusHin is null ? 0 : 1)}{(w.BusZurueck is null ? 0 : 1)}").Order(StringComparer.Ordinal));
+        Assert.Contains(alt, w => w.Bus is not null);
+        Assert.Equal(Bus(alt), Bus(wege));
         // im Spiel: drei Wege zu Fuss nacheinander, die Uhr springt um den Zuwachs der Tagessumme
         string[] frei = ["zuhause", "bitweiche", "talheim", "moebelhaus", "elektromarkt"];
         for (var schritt = 0; schritt < 3; schritt++)
