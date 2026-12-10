@@ -31146,6 +31146,626 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u251",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 251,
+   "firma": "Drogeriemarkt Seifenblase GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus richtet die IT einer neuen Filiale der Drogeriemarkt Seifenblase GmbH ein: Kassen, WLAN, Anbindung an die Warenwirtschaft und elektronische Preisschilder. Der Eröffnungstermin ist fest und beworben. Laut Plan ist das Projekt 9 Arbeitstage vorher fertig; das ist der Zeitpuffer."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Terminrisiken",
+     "spalten": [
+      "Risiko",
+      "Beschreibung",
+      "Wahrscheinlichkeit",
+      "Verzögerung"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "Lieferverzug der Kassensysteme",
+       "30 %",
+       "8 Arbeitstage"
+      ],
+      [
+       "R2",
+       "Schnittstelle Warenwirtschaft und Preisschilder fehlerhaft",
+       "40 %",
+       "5 Arbeitstage"
+      ],
+      [
+       "R3",
+       "Glasfaseranschluss des Netzbetreibers kommt später",
+       "25 %",
+       "6 Arbeitstage"
+      ],
+      [
+       "R4",
+       "Ausfall der einzigen Kassenspezialistin",
+       "20 %",
+       "3 Arbeitstage"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zeitpuffer bis zur Filialeröffnung absichern",
+    "punkte": 21,
+    "einleitung": [
+     "Das Projektteam hat die Terminrisiken bewertet (Anlage 1). Die Risiken treten unabhängig voneinander ein. Maßnahme M1: Beim Händler werden Mietkassen reserviert; dann verzögert ein Lieferverzug der Kassen nur noch um 2 Arbeitstage."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Risikowerte (Wahrscheinlichkeit · Verzögerung) aller vier Risiken in Arbeitstagen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 6.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 0,3 · 8 = 2,4; R2 0,4 · 5 = 2,0; R3 0,25 · 6 = 1,5; R4 0,2 · 3 = 0,6",
+       "Summe 6,5 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Risikowerte je Risiko",
+        "punkte": 1
+       },
+       {
+        "text": "Summe gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Summe der Risikowerte allein nicht zeigt, ob der Puffer reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Summe ist nur ein Erwartungswert (Mittel über viele Fälle). Im Einzelfall treten Risiken ganz oder gar nicht ein; schon zwei zusammen können den Puffer übersteigen, alle vier zusammen ergäben 22 Arbeitstage."
+      ],
+      "hinweise": [
+       {
+        "text": "Erwartungswert, ungünstige Kombinationen übersteigen den Puffer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Wahrscheinlichkeit in Prozent und die Verzögerung in Arbeitstagen, wenn R1 und R2 gemeinsam eintreten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Wahrscheinlichkeit von R1 und R2 gemeinsam in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Verzögerung durch R1 und R2 in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "13"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,3 · 0,4 = 0,12 = 12 %",
+       "8 + 5 = 13 Arbeitstage; der Puffer wird um 4 Arbeitstage überschritten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte mit M1: die Summe der Risikowerte in Arbeitstagen und die Wahrscheinlichkeit in Prozent der einzigen Kombination aus zwei Risiken, die den Puffer dann noch übersteigt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 7,0 Arbeitstagen als Summe ohne M1. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Summe der Risikowerte mit M1 in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "4,7",
+          "5,2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Wahrscheinlichkeit der kritischen Kombination in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "10,0"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 mit M1: 0,3 · 2 = 0,6 statt 2,4; Summe 6,5 − 2,4 + 0,6 = 4,7 Arbeitstage (mit 7,0: 5,2)",
+       "R1 + R2 = 7 Arbeitstage passt jetzt; R2 + R3 = 11 Arbeitstage übersteigt den Puffer: 0,4 · 0,25 = 0,10 = 10 %"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vorkehrungen für den Eröffnungstag, falls die neue Technik nicht rechtzeitig oder nicht stabil läuft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kassen mit Offline-Modus, die die Verkäufe später an die Warenwirtschaft übertragen.",
+       "Mobilfunk-Router als Ersatz für einen fehlenden Glasfaseranschluss.",
+       "Preise notfalls auf gedruckten Etiketten; vorher ein Probetag mit Testkäufen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Vorkehrung, z. B. Kassen im Offline-Modus",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Vorkehrung, z. B. Mobilfunk-Router als Ersatz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe eines Risikoverantwortlichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Er beobachtet für sein Risiko die Frühwarnzeichen (z. B. fehlende Versandbestätigung der Kassen), setzt die Maßnahmen um und meldet Veränderungen an die Projektleitung; die Risikoliste wird regelmäßig aktualisiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Frühwarnzeichen beobachten, Maßnahmen umsetzen, an die Projektleitung melden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u252",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 252,
+   "firma": "Rettungsdienst Blaulicht gGmbH",
+   "ausgangssituation": [
+    "Die Rettungsdienst Blaulicht gGmbH mit 4 Rettungswachen und 140 Beschäftigten führt eine Dienstplan-App ein. Die Beschäftigten sollen Schichten per Smartphone tauschen und ihre Arbeitszeit erfassen. Es gibt einen Betriebsrat.",
+    "In einer ersten Info-Runde befürchten einige Beschäftigte eine Überwachung per Standort. Die Lohnbuchhaltung freut sich auf weniger Papierzettel."
+   ],
+   "aufgabe": {
+    "titel": "Digitalen Dienstplan mit Betriebsrat einführen",
+    "punkte": 22,
+    "einleitung": [
+     "Geschult wird in Terminen von 3 Stunden. Je Termin dürfen aus jeder Wache höchstens 2 Personen fehlen; je Schulungstag gibt es 2 Termine, geschult wird dienstags bis donnerstags. Vereinfacht: Personalkosten 38 € je Stunde, Trainer 900 € je Schulungstag. Die Betriebsvereinbarung braucht etwa 8 Wochen; die Schulung beginnt erst danach."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, aus denen der Betriebsrat bei der Einführung der App mitbestimmt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die App ist geeignet, Verhalten oder Leistung der Beschäftigten zu überwachen (§ 87 Abs. 1 Nr. 6 BetrVG), z. B. über Zeitstempel oder Standort.",
+       "Sie regelt Beginn und Ende der Arbeitszeit und den Schichttausch (§ 87 Abs. 1 Nr. 2 BetrVG). Ohne Zustimmung, meist per Betriebsvereinbarung, darf sie nicht eingeführt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund, z. B. Eignung zur Überwachung von Verhalten oder Leistung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund, z. B. Lage der Arbeitszeit und Schichttausch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für zwei Beteiligte, den Betriebsrat und die Lohnbuchhaltung, je Einfluss, Einstellung und eine passende Maßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Betriebsrat: hoher Einfluss, Einstellung offen oder kritisch; früh beteiligen und Bedenken in die Planung aufnehmen.",
+       "Lohnbuchhaltung: geringer Einfluss, positive Einstellung; als Unterstützer nutzen, z. B. für die Pilotgruppe und Informationen an die Wachen."
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebsrat: hoher Einfluss, kritisch, früh beteiligen",
+        "punkte": 2
+       },
+       {
+        "text": "Lohnbuchhaltung: geringer Einfluss, positiv, als Unterstützer nutzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Schulungstermine, die Schulungstage und die Kosten der Schulungen in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Schulungstermine (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "18"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Schulungstage (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten der Schulungen in €",
+         "art": "zahl",
+         "loesung": [
+          "24060,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "je Termin höchstens 4 · 2 = 8 Personen; 140 / 8 = 17,5, also 18 Termine",
+       "18 / 2 = 9 Schulungstage",
+       "Personal 140 · 3 h · 38 € = 15.960 €; Trainer 9 · 900 € = 8.100 €; zusammen 24.060,00 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Wochen ab Beginn der Verhandlungen die App frühestens starten kann. Falls Sie c) nicht lösen konnten, rechnen Sie mit 12 Schulungstagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 11,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "9 Schulungstage / 3 Tage je Woche = 3 Wochen",
+       "8 Wochen + 3 Wochen = 11 Wochen",
+       "mit 12 Schulungstagen: 8 + 4 = 12 Wochen"
+      ],
+      "hinweise": [
+       {
+        "text": "Schulungswochen aus Schulungstagen",
+        "punkte": 1
+       },
+       {
+        "text": "Dauer der Betriebsvereinbarung dazugerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie der Sorge vor einer Überwachung per Standort begegnen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In der Betriebsvereinbarung festlegen, welche Daten erfasst werden (keine Standortdaten) und wer sie wofür sehen darf.",
+       "Den Datenschutzbeauftragten die App und die Verarbeitung prüfen lassen.",
+       "Beschäftigte aus jeder Wache in eine Pilotgruppe holen, Fragen sammeln und offen beantworten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. keine Standortdaten, festgelegt in der Betriebsvereinbarung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Pilotgruppe aus jeder Wache",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Inhalte, die die Betriebsvereinbarung regeln sollte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zweck der Datenverarbeitung",
+       "Zugriffsrechte und Auswertungen",
+       "Löschfristen",
+       "Nutzung privater Smartphones nur freiwillig",
+       "Verfahren bei Änderungen der App",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u253",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 253,
+   "firma": "Schuhhaus Leisten & Sohle KG",
+   "ausgangssituation": [
+    "Ihr Systemhaus stattet 18 Filialen der Schuhhaus Leisten & Sohle KG mit neuen Routern, Switches und Kassen-PCs aus, zum Festpreis von 126.000 € netto. Ein Team schafft 3 Filialen je Woche; das Projekt endet planmäßig nach Woche 6. Nach Woche 2 sind 6 Filialen fertig.",
+    "Jetzt wünscht der Kunde zwei Änderungen. Änderung 1: 4 neu übernommene Filialen sollen mit ausgestattet werden; je Filiale 2 Personentage (PT) und Hardware im Einkauf 2.800 € mit 20 % Aufschlag. Änderung 2: In jeder Filiale sollen Kundenzähler und Werbedisplays in ein eigenes VLAN; in noch nicht ausgestatteten Filialen kostet das 0,25 PT zusätzlich, die 6 fertigen Filialen werden erneut angefahren (je 0,5 PT und 120 € Fahrtkosten). Die Nachbesuche brauchen zusammen eine zusätzliche Woche."
+   ],
+   "aufgabe": {
+    "titel": "Änderungswünsche beim Filialrollout bewerten",
+    "punkte": 20,
+    "einleitung": [
+     "Der Tagessatz beträgt 880 €. Auf den Nachtrag wird ein Risikozuschlag von 10 % gerechnet."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nachtrag für beide Änderungen einschließlich Risikozuschlag in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 30096.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Änderung 1: je Filiale 2 · 880 € + 2.800 € · 1,2 = 1.760 € + 3.360 € = 5.120 €; 4 Filialen 20.480 €",
+       "Änderung 2: (12 + 4) Filialen · 0,25 · 880 € = 3.520 €; Nachbesuche 6 · (0,5 · 880 € + 120 €) = 3.360 €; zusammen 6.880 €",
+       "27.360 € · 1,1 = 30.096,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Änderung 1 mit Arbeit und Hardware",
+        "punkte": 1
+       },
+       {
+        "text": "Änderung 2 mit Nachbesuchen",
+        "punkte": 1
+       },
+       {
+        "text": "Risikozuschlag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, um wie viele Wochen sich das Projektende mit beiden Änderungen verschiebt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 3,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "offen 12 + 4 = 16 Filialen / 3 je Woche = 5,33, also 6 Wochen",
+       "plus 1 Woche Nachbesuche = 7 Wochen ab Woche 2: Ende nach Woche 9 statt 6, also 3 Wochen später"
+      ],
+      "hinweise": [
+       {
+        "text": "verbleibende Filialen in ganzen Wochen",
+        "punkte": 1
+       },
+       {
+        "text": "Woche für die Nachbesuche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was das Team tut, solange über die Änderungen noch nicht entschieden ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es arbeitet nach dem bisherigen Auftrag weiter und setzt die Änderungen noch nicht um: Erst ein angenommener, schriftlicher Nachtrag regelt Leistung, Preis und Termin; sonst trägt das Systemhaus Kosten, die niemand bezahlt."
+      ],
+      "hinweise": [
+       {
+        "text": "weiter nach bisherigem Auftrag, Änderung erst nach schriftlichem Nachtrag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Der Kunde will trotzdem nach Woche 6 fertig sein. Ein zweites Team schafft ebenfalls 3 Filialen je Woche. Begründen Sie, ob das reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Zwei Teams schaffen 6 Filialen je Woche; 16 / 6 = 2,67, also 3 Wochen. Die Nachbesuche teilen sich beide Teams in der vierten Woche. Nach 4 Wochen ab Woche 2, also nach Woche 6, ist alles fertig."
+      ],
+      "hinweise": [
+       {
+        "text": "drei Wochen für die Filialen und eine für die Nachbesuche, Ende nach Woche 6",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Das zweite Team kostet 1.200 € je Woche für Fahrt und Unterkunft und arbeitet ab Woche 3 bis zum Ende mit. Berechnen Sie die Zusatzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4800.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Woche 3 bis 6 = 4 Wochen · 1.200 € = 4.800,00 €; sie gehören ebenfalls in den Nachtrag"
+      ],
+      "hinweise": [
+       {
+        "text": "Einsatzwochen des zweiten Teams",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten je Woche angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Alternativen zum zweiten Team."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst nur Änderung 1 umsetzen und Änderung 2 als eigenes Folgeprojekt.",
+       "Die neuen Filialen nach Woche 6 ausstatten.",
+       "Den Umfang mit dem Kunden anders priorisieren (Leistung, Zeit und Kosten abwägen)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Alternative, z. B. Änderung 2 als Folgeprojekt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Alternative, z. B. neue Filialen nach Woche 6",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
