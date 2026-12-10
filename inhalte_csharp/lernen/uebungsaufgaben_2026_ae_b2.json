@@ -6659,7 +6659,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Dauer: 1.793.523.600 − 1.793.520.000 = 3.600 s = 60 Minuten"
+       "Dauer: 1793523600 − 1793520000 = 3.600 s = 60 Minuten"
       ],
       "hinweise": [
        {
@@ -6726,11 +6726,11 @@
        ]
       },
       "loesung": [
-       "1.793.522.400 liegt 2.400 s nach iat und vor exp, das Token wird angenommen, Restzeit 1.200 s = 20 Minuten.",
-       "1.793.524.000 liegt 400 s nach exp, das Token wird abgelehnt.",
+       "1793522400 liegt 2.400 s nach iat und vor exp, das Token wird angenommen, Restzeit 1.200 s = 20 Minuten.",
+       "1793524000 liegt 400 s nach exp, das Token wird abgelehnt.",
        "Am 1. November gilt Winterzeit, MEZ ist UTC + 1 Stunde.",
-       "1.793.522.400 entspricht 08:40 Uhr UTC, also 09:40 Uhr MEZ.",
-       "1.793.524.000 entspricht 09:06:40 Uhr UTC, also 10:06:40 Uhr MEZ."
+       "1793522400 entspricht 08:40 Uhr UTC, also 09:40 Uhr MEZ.",
+       "1793524000 entspricht 09:06:40 Uhr UTC, also 10:06:40 Uhr MEZ."
       ],
       "anlagen": [
        "1"
@@ -10399,8 +10399,8 @@
       },
       "loesung": [
        "A: 480,00 € liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 €, kein Versand",
-       "B: 1.000,00 € ergibt 5 Prozent, 1000 * 0,95 = 950,00 €, kein Versand",
-       "C: 2.600,00 € ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2600 * 0,91 = 2.366,00 €",
+       "B: 1.000,00 € ergibt 5 Prozent, 1.000,00 € · 0,95 = 950,00 €, kein Versand",
+       "C: 2.600,00 € ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2.600,00 € · 0,91 = 2.366,00 €",
        "D: 120,00 € ergibt 0 Prozent, 120,00 € liegt unter 150, also 120 + 6,90 = 126,90 €"
       ],
       "anlagen": [
@@ -13129,7 +13129,7 @@
        "gesamtgroesse(Jahr_2026) liefert 230",
        "gesamtgroesse(Mandant_B) liefert 85 + 410 + 230 = 725",
        "gesamtgroesse(Vorlagen) liefert 15",
-       "gesamtgroesse(Kanzlei) liefert 120 + 340 + 725 + 15 = 1200",
+       "gesamtgroesse(Kanzlei) liefert 120 MB + 340 MB + 725 MB + 15 MB = 1.200 MB",
        "Die Gesamtgröße beträgt 1.200 MB."
       ],
       "anlagen": [
@@ -37706,7 +37706,7 @@
        "FROM einsatz e JOIN kraft k ON k.kraft_id = e.kraft_id",
        "GROUP BY k.kraft_id, k.name;",
        "Ergebnis: Schulte 210 Minuten, Marković 612 Minuten.",
-       "Falle der Testdaten: Einsatz 8 geht über Mitternacht. Wer nur Stunden und Minuten der Uhrzeit abzieht, erhält dort -1 338 statt 102 Minuten."
+       "Falle der Testdaten: Einsatz 8 geht über Mitternacht. Wer nur Stunden und Minuten der Uhrzeit abzieht, erhält dort -1.338 statt 102 Minuten."
       ],
       "hinweise": [
        {
@@ -41503,7 +41503,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Buchungsanwendung nicht mit einem Datenbankkonto arbeiten soll, das alle Rechte hat."
+       "Begründen Sie, warum das Praktikum die Auswertung aus Teil c besser über eine Sicht (VIEW) mit Leserecht erhält als über ein Leserecht auf die Tabelle buchung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41512,12 +41512,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nach dem Prinzip der minimalen Rechte bekommt die Anwendung nur, was sie braucht.",
-       "Gelingt eine SQL-Injection oder hat das Programm einen Fehler, kann ein Konto mit allen Rechten alle Daten lesen, ändern oder Tabellen löschen; ein eingeschränktes Konto begrenzt den Schaden."
+       "Ein Leserecht auf die Tabelle buchung zeigt jede einzelne Buchung mit kunde_id und Preis; über kunde_id lassen sich Kunden zuordnen, das geht über Anlage 2 hinaus.",
+       "Eine Sicht mit der Abfrage aus Teil c liefert nur Zahl und Umsatz je Reise; das Praktikum bekommt SELECT nur auf die Sicht und sieht keine Einzeldaten."
       ],
       "hinweise": [
        {
-        "text": "Prinzip der minimalen Rechte: bei einer SQL-Injection oder einem Programmfehler könnte das Konto alle Daten lesen, ändern oder löschen; ein eingeschränktes Konto begrenzt den Schaden",
+        "text": "Leserecht auf buchung zeigt jede Buchung mit kunde_id und Einzelpreis, mehr als Anlage 2 erlaubt; die Sicht liefert nur Zahl und Umsatz je Reise und das Recht gilt nur für die Sicht",
         "punkte": 3
        }
       ]
@@ -46669,7 +46669,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Testdaten ein Regressionstest der neuen Regel mindestens enthalten muss."
+       "Erläutern Sie, welche Testdaten ein Test mindestens enthalten muss, der die Änderung der Regel nachweist, und welche Aufgabe die Liste L1 dabei als Regressionstest hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46678,13 +46678,17 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Test braucht eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander.",
-       "Alte und neue Regel unterscheiden sich erst ab dem vierten Einkauf in Folge; kürzere Folgen liefern mit beiden Regeln dasselbe und zeigen die Änderung nicht."
+       "Änderungstest: Er braucht eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander; erst ab dem vierten Einkauf in Folge liefern alte und neue Regel verschiedene Werte (z. B. L2).",
+       "Regressionstest: L1 enthält keine so lange Folge. Er prüft, dass die Änderung nichts kaputt macht, was gleich bleiben soll; L1 muss weiter 88 ergeben."
       ],
       "hinweise": [
        {
-        "text": "eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander, weil sich alte und neue Regel erst ab dem vierten Einkauf in Folge unterscheiden",
-        "punkte": 3
+        "text": "Änderungstest: eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander, weil sich alte und neue Regel erst ab dem vierten Einkauf in Folge unterscheiden",
+        "punkte": 2
+       },
+       {
+        "text": "Regressionstest: L1 zeigt, dass Unverändertes gleich bleibt; das Ergebnis darf sich durch die Änderung nicht ändern",
+        "punkte": 1
        }
       ]
      }
@@ -46720,12 +46724,12 @@
       ],
       [
        "short",
-       "-32 768 bis 32.767",
+       "-32.768 bis 32.767",
        "2"
       ],
       [
        "int",
-       "-2 147.483.648 bis 2.147.483.647",
+       "-2.147.483.648 bis 2.147.483.647",
        "4"
       ],
       [
@@ -47265,8 +47269,8 @@
    "herkunft": 1044,
    "firma": "Freibad Musterstadt",
    "ausgangssituation": [
-    "Das Freibad Musterstadt zählt am Drehkreuz jeden Einlass und jeden Auslass. Gruppen werden mit der Zahl der Personen gebucht.",
-    "Für die Belegungsampel am Eingang soll eine Funktion die höchste gleichzeitige Belegung eines Tages mit ihrer Uhrzeit ermitteln. Anlage 1 zeigt die Testdaten, nach Uhrzeit sortiert; bei gleicher Uhrzeit stehen sie in der Reihenfolge, in der das Drehkreuz sie gemeldet hat."
+    "Das Freibad Musterstadt zählt am Drehkreuz jeden Einlass und jeden Auslass. Gruppen werden mit der Zahl der Personen gebucht. Das Bad darf höchstens 1.200 Personen gleichzeitig einlassen.",
+    "Für die Belegungsampel am Eingang soll eine Funktion die höchste gleichzeitige Belegung eines Tages mit ihrer Uhrzeit ermitteln. Das Drehkreuz liefert die Uhrzeit nur auf die Minute genau; Meldungen derselben Minute kommen in beliebiger Reihenfolge an. Anlage 1 zeigt die Testdaten nach Uhrzeit sortiert und innerhalb einer Minute in der Reihenfolge, in der sie diesmal ankamen."
    ],
    "anlagen": [
     {
@@ -47307,14 +47311,14 @@
       [
        "5",
        "11:00",
-       "ein",
-       "15"
+       "aus",
+       "20"
       ],
       [
        "6",
        "11:00",
-       "aus",
-       "20"
+       "ein",
+       "15"
       ],
       [
        "7",
@@ -47379,7 +47383,7 @@
          "5",
          {
           "loesung": [
-           "100"
+           "65"
           ],
           "punkte": 1
          }
@@ -47405,7 +47409,7 @@
        ]
       },
       "loesung": [
-       "40 + 25 = 65; 65 - 10 = 55; 55 + 30 = 85; 85 + 15 = 100; 100 - 20 = 80; 80 - 35 = 45"
+       "40 + 25 = 65; 65 - 10 = 55; 55 + 30 = 85; 85 - 20 = 65; 65 + 15 = 80; 80 - 35 = 45"
       ],
       "anlagen": [
        "1"
@@ -47415,7 +47419,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Funktion hoechsteBelegung(ereignisse: Liste) in Pseudocode, die die höchste Belegung und ihre Uhrzeit zurückgibt. Jedes Ereignis hat die Attribute uhrzeit, richtung und personen."
+       "Erstellen Sie die Funktion hoechsteBelegung(ereignisse: Liste) in Pseudocode, die die Ereignisse in der Reihenfolge der Liste verarbeitet und die höchste Belegung und ihre Uhrzeit zurückgibt. Jedes Ereignis hat die Attribute uhrzeit, richtung und personen."
       ],
       "punkte": 6,
       "antwort": {
@@ -47458,7 +47462,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die höchste Belegung und ihre Uhrzeit, wenn bei gleicher Uhrzeit alle Auslässe vor den Einlässen verarbeitet werden."
+       "Ermitteln Sie die höchste Belegung und ihre Uhrzeit, wenn bei gleicher Uhrzeit alle Einlässe vor den Auslässen verarbeitet werden."
       ],
       "punkte": 2,
       "antwort": {
@@ -47468,7 +47472,7 @@
          "name": "höchste Belegung (Personen)",
          "art": "zahl",
          "loesung": [
-          "85"
+          "100"
          ],
          "punkte": 1
         },
@@ -47476,17 +47480,18 @@
          "name": "Uhrzeit (HH:MM)",
          "art": "text",
          "loesung": [
-          "10:15",
-          "10.15",
-          "10:15 Uhr"
+          "11:00",
+          "11.00",
+          "11:00 Uhr"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Um 11:00 Uhr zuerst der Auslass: 85 - 20 = 65, dann der Einlass: 65 + 15 = 80.",
-       "Die höchste Belegung ist damit 85 Personen um 10:15 Uhr."
+       "Bis 10:15 Uhr steigt die Belegung auf 85.",
+       "Um 11:00 Uhr zuerst der Einlass: 85 + 15 = 100, dann der Auslass: 100 - 20 = 80.",
+       "Die höchste Belegung ist damit 100 Personen um 11:00 Uhr."
       ],
       "anlagen": [
        "1"
@@ -47494,9 +47499,9 @@
      },
      {
       "nr": "d",
-      "operator": "erlaeutern",
+      "operator": "begruenden",
       "text": [
-       "Erläutern Sie, warum die Funktion bei gleicher Uhrzeit die Auslässe vor den Einlässen verarbeiten soll."
+       "Begründen Sie, in welcher Reihenfolge hoechsteBelegung die Meldungen derselben Minute verarbeiten sollte, bevor sie die Belegung vergleicht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47505,12 +47510,14 @@
        "zeilen": 4
       },
       "loesung": [
-       "Innerhalb derselben Minute ist die Reihenfolge der Meldungen zufällig.",
-       "Werden zuerst die Einlässe gezählt, stehen kurz auch Personen in der Belegung, die in dieser Minute schon gegangen sind; die höchste Belegung wird zu hoch und die Ampel springt unnötig auf Rot."
+       "Weil die Reihenfolge innerhalb einer Minute zufällig ist, muss die Funktion selbst eine feste Regel anwenden, sonst hängt das Ergebnis vom Zufall ab (Anlage 1: 85 oder 100).",
+       "Für die Sicherheit: zuerst alle Einlässe, dann alle Auslässe. So entsteht eine obere Schranke; die Ampel zeigt Rot eher zu früh, die Höchstgrenze von 1.200 Personen wird nie unbemerkt überschritten.",
+       "Gleichwertig mit stimmiger Begründung: zuerst die Auslässe, wenn unnötiges Rot vermieden werden soll; dann kann eine echte Überschreitung innerhalb der Minute aber übersehen werden.",
+       "Zulässig sind die Begründungen der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Ereignisse derselben Minute geschehen für die Auswertung gleichzeitig; zuerst die Einlässe zu zählen, rechnet Personen mit, die in dieser Minute schon gegangen sind, die höchste Belegung wird zu hoch",
+        "text": "richtige Reihenfolge mit stimmiger Begründung, z. B. Einlässe zuerst: ergibt eine obere Schranke, die Belegung wird nie unterschätzt und die Höchstgrenze sicher eingehalten; oder Auslässe zuerst: vermeidet unnötiges Rot, kann eine Überschreitung aber übersehen",
         "punkte": 3
        }
       ]
@@ -47519,7 +47526,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Das Bad darf höchstens 1.200 Personen gleichzeitig einlassen. Begründen Sie, ob die Ampel die laufende Belegung oder die Zahl der Einlässe seit Öffnung auswerten muss."
+       "Begründen Sie, ob die Ampel die laufende Belegung oder die Zahl der Einlässe seit Öffnung auswerten muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47552,8 +47559,8 @@
       "loesung": [
        "leere Liste: Ergebnis 0 ohne Uhrzeit",
        "nur Auslässe (Zählung startet zu spät): Belegung negativ, Fehlerhinweis erwartet",
-       "Höchstwert wird zweimal erreicht: die erste Uhrzeit bleibt",
-       "eine einzige große Gruppe",
+       "dieselben Meldungen einer Minute in umgekehrter Reihenfolge: gleiches Ergebnis nach der festen Regel",
+       "Meldung mit 0 oder negativer Personenzahl: wird als Fehler abgewiesen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
