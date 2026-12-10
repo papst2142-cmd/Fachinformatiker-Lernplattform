@@ -28491,7 +28491,7 @@
    "herkunft": 234,
    "firma": "Kelterei Apfelpresse GmbH",
    "ausgangssituation": [
-    "Die Kelterei Apfelpresse GmbH betreibt den Datenbankserver für Abfüllung und Versand mit Speicher aus einem iSCSI-SAN. Der Server hat zwei Pfade über zwei getrennte Switches: Pfad A (10.50.1.0/24) und Pfad B (10.50.2.0/24). Multipath (MPIO) verteilt die Last im Round-Robin-Verfahren. Server und SAN nutzen eine MTU von 9.000 Byte."
+    "Die Kelterei Apfelpresse GmbH betreibt den Datenbankserver für Abfüllung und Versand mit Speicher aus einem iSCSI-SAN. Der Server hat zwei Pfade über zwei getrennte Switches: Pfad A (10.50.1.0/24) und Pfad B (10.50.2.0/24). Multipath (MPIO) verteilt die Last im Round-Robin-Verfahren. Server und SAN nutzen eine MTU von 9000 Byte."
    ],
    "anlagen": [
     {
@@ -28541,7 +28541,7 @@
        "1"
       ],
       "loesung": [
-       "Pfad A überträgt große Rahmen, Pfad B nur Standardrahmen: Der neue Switch B arbeitet mit einer MTU von 1.500 Byte und verwirft größere Rahmen.",
+       "Pfad A überträgt große Rahmen, Pfad B nur Standardrahmen: Der neue Switch B arbeitet mit einer MTU von 1500 Byte und verwirft größere Rahmen.",
        "-f verbietet das Zerlegen, -l gibt die Nutzdaten an: 9.000 − 20 (IP) − 8 (ICMP) = 8.972 Byte und 1.500 − 20 − 8 = 1.472 Byte."
       ],
       "hinweise": [
@@ -42660,7 +42660,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Überwachung liest die Belegung mit df; df rechnet belegt / (belegt + für normale Konten frei), die Reserve für root zählt nicht als frei. Berechnen Sie die Belegung in Prozent, die df am 1. Oktober anzeigt. Runden Sie auf zwei Nachkommastellen."
+       "Die Überwachung liest die Belegung mit df; df rechnet belegt / (belegt + für normale Konten frei), die Reserve für root zählt nicht als frei. Berechnen Sie die Belegung am 1. Oktober in Prozent nach der Rechenweise von df. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -42672,7 +42672,7 @@
       },
       "loesung": [
        "für normale Konten frei: 4.000 GB − 2.600 GB − 200 GB = 1.200 GB",
-       "2.600 GB / (2.600 GB + 1.200 GB) = 68,42 %; ohne Reserve wären es 65 %"
+       "2.600 GB / (2.600 GB + 1.200 GB) = 68,42 %; df rundet seine Anzeige auf ganze Prozent auf und zeigt 69 %; ohne Reserve wären es 65 %"
       ],
       "hinweise": [
        {
@@ -44041,7 +44041,7 @@
      "titel": "Ausschnitt aus sommer.csv",
      "zeilen": [
       "Vorname;Nachname;Bereich;Ende;Startkennwort",
-      "Lena;Schmidt;Rezeption;2027-09-30;Seewiesen!2027",
+      "Lena;Schmidt;Rezeption;2027-08-31;Seewiesen!2027",
       "Jürgen;Weiß;Kiosk;2027-09-30;Seewiesen!2027",
       "Lukas;Schmidt;Bootsverleih;2027-09-30;Seewiesen!2027"
      ]
@@ -44052,7 +44052,7 @@
     "punkte": 22,
     "einleitung": [
      "Für den Sommer sind 48 Sommerkräfte eingeplant. Der Sommerbetrieb dauert 5 Monate.",
-     "Regel für Anmeldenamen: erster Buchstabe des Vornamens und Nachname, alles klein, Umlaute als ae, oe, ue, ß als ss, höchstens 20 Zeichen. Die Konten gehören in die OU Sommer und sollen am letzten Tag des Sommerbetriebs um Mitternacht ablaufen."
+     "Regel für Anmeldenamen: erster Buchstabe des Vornamens und Nachname, alles klein, Umlaute als ae, oe, ue, ß als ss, höchstens 20 Zeichen. Die Konten gehören in die OU Sommer und sollen am Ende des letzten Arbeitstags (Spalte Ende) ablaufen."
     ],
     "teile": [
      {
@@ -44131,7 +44131,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Zeitpunkt, ab dem sich Lena Schmidt mit dem Konto aus a) nicht mehr anmelden kann."
+       "Ein Kollege schreibt im Skript -AccountExpirationDate $p.Ende. Ermitteln Sie den Zeitpunkt, ab dem sich Lena Schmidt dann nicht mehr anmelden kann."
       ],
       "punkte": 3,
       "antwort": {
@@ -44142,15 +44142,15 @@
        "1"
       ],
       "loesung": [
-       "[datetime]'2027-09-30' ist der 30.09.2027 um 00:00 Uhr; AddDays(1) ergibt den 01.10.2027 um 00:00 Uhr. Ab diesem Zeitpunkt ist das Konto abgelaufen; der letzte Arbeitstag 30.09. bleibt ganz nutzbar. Ohne AddDays(1) wäre das Konto schon zu Beginn des letzten Arbeitstags abgelaufen."
+       "$p.Ende ist die Zeichenkette 2027-08-31; umgewandelt ergibt sie den 31.08.2027 um 00:00 Uhr. Ab diesem Zeitpunkt ist das Konto abgelaufen, Lena Schmidt kann an ihrem letzten Arbeitstag nicht mehr arbeiten. Richtig wäre ([datetime]$p.Ende).AddDays(1), also der 01.09.2027 um 00:00 Uhr."
       ],
       "hinweise": [
        {
-        "text": "01.10.2027 um 00:00 Uhr",
+        "text": "31.08.2027 um 00:00 Uhr",
         "punkte": 2
        },
        {
-        "text": "letzter Arbeitstag bleibt nutzbar",
+        "text": "letzter Arbeitstag geht verloren",
         "punkte": 1
        }
       ]
@@ -44292,7 +44292,7 @@
       },
       "loesung": [
        "find /var/log/kasse -name '*.log' -mtime +7 -exec gzip {} \\;",
-       "Gleichwertig ist -mtime +6, je nachdem, ob der laufende Tag mitgezählt wird.",
+       "-mtime +6 trifft die 7 abgeschlossenen Tage genau, -mtime +7 behält einen Tag mehr; beides wird anerkannt.",
        "find /var/log/kasse -name '*.log.gz' -mtime +90 -exec mv -t /mnt/archiv/ {} +"
       ],
       "hinweise": [
