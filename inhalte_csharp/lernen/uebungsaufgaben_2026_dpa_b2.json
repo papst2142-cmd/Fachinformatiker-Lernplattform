@@ -472,7 +472,8 @@
         },
         {
          "name": "umsatz",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -2845,7 +2846,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -10197,7 +10199,8 @@
         },
         {
          "name": "preis_netto",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -10225,7 +10228,8 @@
         },
         {
          "name": "ek",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -17097,7 +17101,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -17157,7 +17162,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -17482,7 +17488,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -17530,7 +17537,8 @@
         },
         {
          "name": "einzelpreis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "storno_ref",
@@ -22559,7 +22567,8 @@
         },
         {
          "name": "summe",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -22610,7 +22619,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -24843,7 +24853,8 @@
         },
         {
          "name": "gebuehr",
-         "typ": "INTEGER"
+         "typ": "INTEGER",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -24908,7 +24919,8 @@
         },
         {
          "name": "betrag",
-         "typ": "INTEGER"
+         "typ": "INTEGER",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -26421,7 +26433,8 @@
         },
         {
          "name": "netto",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -29454,7 +29467,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
