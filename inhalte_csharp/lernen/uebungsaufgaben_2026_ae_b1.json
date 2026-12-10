@@ -386,7 +386,7 @@
       "loesung": [
        "Kaufpreis: 4 · 1.200,00 € = 4.800,00 € im ersten Jahr.",
        "Wartung je Jahr: 20 % von 4.800,00 € = 960,00 €, fällig im zweiten und dritten Jahr.",
-       "Summe: 4.800 + 2 · 960 = 6.720,00 €"
+       "Summe: 4.800,00 € + 2 · 960,00 € = 6.720,00 €"
       ],
       "hinweise": [
        {
@@ -1312,13 +1312,12 @@
          {
           "loesung": [
            "60,00",
-           "60,00 €",
            "60",
+           "60,00 €",
+           "60 €",
            "60.00",
            "60 Euro",
-           "60,00 € €",
            "60Euro",
-           "60 €",
            "60€",
            "60 EUR",
            "60EUR",
@@ -1342,13 +1341,12 @@
          {
           "loesung": [
            "90,00",
-           "90,00 €",
            "90",
+           "90,00 €",
+           "90 €",
            "90.00",
            "90 Euro",
-           "90,00 € €",
            "90Euro",
-           "90 €",
            "90€",
            "90 EUR",
            "90EUR",
@@ -1372,13 +1370,12 @@
          {
           "loesung": [
            "120,00",
-           "120,00 €",
            "120",
+           "120,00 €",
+           "120 €",
            "120.00",
            "120 Euro",
-           "120,00 € €",
            "120Euro",
-           "120 €",
            "120€",
            "120 EUR",
            "120EUR",
@@ -1402,13 +1399,12 @@
          {
           "loesung": [
            "60,00",
-           "60,00 €",
            "60",
+           "60,00 €",
+           "60 €",
            "60.00",
            "60 Euro",
-           "60,00 € €",
            "60Euro",
-           "60 €",
            "60€",
            "60 EUR",
            "60EUR",
@@ -1451,7 +1447,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "90 + 90 + 60 = 240,00 € im Jahr. Das 19-jährige Mitglied zahlt den Jugendbeitrag, weil die Altersprüfung vor der Familienprüfung steht."
+       "90,00 € + 90,00 € + 60,00 € = 240,00 € im Jahr. Das 19-jährige Mitglied zahlt den Jugendbeitrag, weil die Altersprüfung vor der Familienprüfung steht."
       ],
       "hinweise": [
        {
@@ -1836,7 +1832,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "35 MB · 4 · 52 = 7 280 MB, also gut 7 GB im Jahr."
+       "35 MB · 4 · 52 = 7.280 MB, also gut 7 GB im Jahr."
       ],
       "hinweise": [
        {
@@ -2314,7 +2310,7 @@
       },
       "loesung": [
        "Einmaliger Aufwand: 40 h · 65,00 € = 2.600,00 €",
-       "11.830 − 2.600 = 9.230,00 €, die Einführung lohnt sich schon im ersten Jahr.",
+       "11.830,00 € − 2.600,00 € = 9.230,00 €, die Einführung lohnt sich schon im ersten Jahr.",
        "Mit dem Ersatzwert ergeben sich 9.400,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -2632,7 +2628,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Summe 80 + 200 + 30 = 310,00 €, Rabatt 10 %, Endpreis 310 · 0,90 = 279,00 €"
+       "Summe 80,00 € + 200,00 € + 30,00 € = 310,00 €, Rabatt 10 %, Endpreis 310,00 € · 0,90 = 279,00 €"
       ],
       "hinweise": [
        {
@@ -2656,7 +2652,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "rabatt prüft zuerst summe > 100 und liefert 5 %: 310 · 0,95 = 294,50 €"
+       "rabatt prüft zuerst summe > 100 und liefert 5 %: 310,00 € · 0,95 = 294,50 €"
       ],
       "hinweise": [
        {
@@ -2825,7 +2821,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Das Team behebt pro Woche 30 Altbefunde. Berechnen Sie in Wochen, nach wie vielen Wochen alle Altbefunde behoben sind."
+       "Das Team behebt pro Woche 30 Altbefunde. Berechnen Sie, nach wie vielen Wochen alle Altbefunde behoben sind."
       ],
       "punkte": 2,
       "antwort": {
@@ -3191,7 +3187,7 @@
        "1"
       ],
       "loesung": [
-       "3 · 200 + 2 · 1.000 + 4 · 4.000 + 3 · 10.000 = 600 + 2.000 + 16.000 + 30.000 = 48.600,00 €"
+       "3 · 200,00 € + 2 · 1.000,00 € + 4 · 4.000,00 € + 3 · 10.000,00 € = 600,00 € + 2.000,00 € + 16.000,00 € + 30.000,00 € = 48.600,00 €"
       ],
       "hinweise": [
        {
@@ -3223,8 +3219,8 @@
        "1"
       ],
       "loesung": [
-       "Kosten bei Entdeckung in der Anforderungsprüfung: 12 · 200 = 2.400,00 €",
-       "48.600 − 2.400 = 46.200,00 €, das 20,25-Fache",
+       "Kosten bei Entdeckung in der Anforderungsprüfung: 12 · 200,00 € = 2.400,00 €",
+       "48.600,00 € − 2.400,00 € = 46.200,00 €, das 20,25-Fache",
        "Mit dem Ersatzwert ergeben sich 47.600,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -3351,7 +3347,7 @@
       ],
       "loesung": [
        "59,00 € · 12 Monate = 708,00 € je Platz und Jahr",
-       "708 · 12 Plätze · 4 Jahre = 33.984,00 €"
+       "708,00 € · 12 Plätze · 4 Jahre = 33.984,00 €"
       ],
       "hinweise": [
        {
@@ -3379,10 +3375,10 @@
        "1"
       ],
       "loesung": [
-       "12 · 1.490 = 17.880,00 €",
-       "Wartung je Jahr 25 % von 17.880 = 4.470,00 €, Jahre 2 bis 4: 3 · 4.470 = 13.410,00 €",
-       "17.880 + 13.410 = 31.290,00 €",
-       "33.984 − 31.290 = 2.694,00 €",
+       "12 · 1.490,00 € = 17.880,00 €",
+       "Wartung je Jahr 25 % von 17.880,00 € = 4.470,00 €, Jahre 2 bis 4: 3 · 4.470,00 € = 13.410,00 €",
+       "17.880,00 € + 13.410,00 € = 31.290,00 €",
+       "33.984,00 € − 31.290,00 € = 2.694,00 €",
        "Mit dem Ersatzwert ergeben sich 2.710,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -3408,7 +3404,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie in Jahren, nach wie vielen Jahren Nutzung die Kauflizenz erstmals günstiger ist als das Abonnement (Wartung jährlich bezahlt)."
+       "Ermitteln Sie, nach wie vielen Jahren Nutzung die Kauflizenz erstmals günstiger ist als das Abonnement (Wartung jährlich bezahlt)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3422,7 +3418,7 @@
        "1"
       ],
       "loesung": [
-       "Je Platz nach n Jahren: Abonnement 708 · n, Kauf 1 490 + 372,50 · (n − 1).",
+       "Je Platz nach n Jahren: Abonnement 708,00 € · n, Kauf 1.490,00 € + 372,50 € · (n − 1).",
        "Nach 3 Jahren: Abonnement 2.124,00 €, Kauf 2.235,00 €; nach 4 Jahren: Abonnement 2.832,00 €, Kauf 2.607,50 €.",
        "Die Kauflizenz ist ab dem 4. Jahr günstiger (rechnerischer Schnittpunkt n = 3,33)."
       ],
@@ -3998,7 +3994,7 @@
       ],
       [
        "WARN",
-       "Zahlungsdienst langsam (2 400 ms)"
+       "Zahlungsdienst langsam (2.400 ms)"
       ],
       [
        "ERROR",
@@ -4023,7 +4019,7 @@
     "titel": "Protokollierung im Ticketsystem mit einer Logging-Bibliothek",
     "punkte": 25,
     "einleitung": [
-     "An einem Spitzentag gibt es 2 000 000 Anfragen. Pro Anfrage entstehen auf der Stufe INFO 6 Protokollzeilen von je 180 Byte. Bei 2 % der Anfragen entsteht zusätzlich eine Zeile der Stufe WARN, ebenfalls mit 180 Byte. Die Protokolle werden 30 Tage aufbewahrt (1 GB = 1 000 000 000 Byte). Anlage 1 zeigt die Meldungen eines Testlaufs."
+     "An einem Spitzentag gibt es 2.000.000 Anfragen. Pro Anfrage entstehen auf der Stufe INFO 6 Protokollzeilen von je 180 Byte. Bei 2 % der Anfragen entsteht zusätzlich eine Zeile der Stufe WARN, ebenfalls mit 180 Byte. Die Protokolle werden 30 Tage aufbewahrt (1 GB = 1.000.000.000 Byte). Anlage 1 zeigt die Meldungen eines Testlaufs."
     ],
     "teile": [
      {
@@ -4114,7 +4110,7 @@
        "optionen": [
         "Warenkorb geladen",
         "Ticket reserviert",
-        "Zahlungsdienst langsam (2 400 ms)",
+        "Zahlungsdienst langsam (2.400 ms)",
         "Zahlung abgelehnt",
         "Ticket freigegeben",
         "Datenbank nicht erreichbar",
@@ -4130,7 +4126,7 @@
        "1"
       ],
       "loesung": [
-       "Ab WARN aufwärts: „Zahlungsdienst langsam (2 400 ms)“, „Zahlung abgelehnt“ und „Datenbank nicht erreichbar“, also 3 der 7 Meldungen."
+       "Ab WARN aufwärts: „Zahlungsdienst langsam (2.400 ms)“, „Zahlung abgelehnt“ und „Datenbank nicht erreichbar“, also 3 der 7 Meldungen."
       ]
      },
      {
@@ -4148,8 +4144,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "INFO: 2 000 000 · 6 · 180 Byte = 2 160 000 000 Byte = 2,16 GB",
-       "WARN: 2 % von 2 000 000 = 40 000 Zeilen, 40 000 · 180 Byte = 7 200 000 Byte = 7,2 MB",
+       "INFO: 2.000.000 · 6 · 180 Byte = 2.160.000.000 Byte = 2,16 GB",
+       "WARN: 2 % von 2.000.000 = 40.000 Zeilen, 40.000 · 180 Byte = 7.200.000 Byte = 7,2 MB",
        "2,16 GB + 0,0072 GB = 2,1672 GB pro Tag"
       ],
       "hinweise": [
@@ -4178,7 +4174,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 000 Zeilen · 180 Byte = 7 200 000 Byte = 7,2 MB"
+       "40.000 Zeilen · 180 Byte = 7.200.000 Byte = 7,2 MB"
       ],
       "hinweise": [
        {
@@ -4374,20 +4370,19 @@
          {
           "loesung": [
            "163,00",
-           "163,00 €",
            "163",
+           "163,00 €",
+           "163 €",
            "163.00",
            "163.0",
            "163,0",
            "163,00 Euro",
-           "163,00 € €",
            "163,00Euro",
            "163,00€",
            "163,00 EUR",
            "163,00EUR",
            "163 Euro",
            "163Euro",
-           "163 €",
            "163€",
            "163 EUR",
            "163EUR",
@@ -4424,7 +4419,6 @@
            "202.20",
            "202.2",
            "202,20 Euro",
-           "202,20 € €",
            "202,20Euro",
            "202,20€",
            "202,20 EUR",
@@ -4457,20 +4451,19 @@
          {
           "loesung": [
            "145,00",
-           "145,00 €",
            "145",
+           "145,00 €",
+           "145 €",
            "145.00",
            "145.0",
            "145,0",
            "145,00 Euro",
-           "145,00 € €",
            "145,00Euro",
            "145,00€",
            "145,00 EUR",
            "145,00EUR",
            "145 Euro",
            "145Euro",
-           "145 €",
            "145€",
            "145 EUR",
            "145EUR",
@@ -4502,9 +4495,9 @@
        "1"
       ],
       "loesung": [
-       "300 m² mit Wasser: 40 + 300 · 0,35 + 18 = 40 + 105 + 18 = 163,00 €",
-       "412 m² mit Wasser: 40 + 144,20 + 18 = 202,20 €",
-       "300 m² ohne Wasser: 40 + 105 = 145,00 €"
+       "300 m² mit Wasser: 40,00 € + 300 · 0,35 € + 18,00 € = 40,00 € + 105,00 € + 18,00 € = 163,00 €",
+       "412 m² mit Wasser: 40,00 € + 144,20 € + 18,00 € = 202,20 €",
+       "300 m² ohne Wasser: 40,00 € + 105,00 € = 145,00 €"
       ]
      },
      {
@@ -4902,7 +4895,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 40 · 3,2 MB = 3 200 MB"
+       "25 · 40 · 3,2 MB = 3.200 MB"
       ],
       "hinweise": [
        {
@@ -4950,7 +4943,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 600 MB = 18 000 MB = 18 GB pro Tag"
+       "30 · 600 MB = 18.000 MB = 18 GB pro Tag"
       ],
       "hinweise": [
        {
@@ -4975,8 +4968,8 @@
        "ersatz_ergebnis": 1000
       },
       "loesung": [
-       "5 % von 18 000 MB = 900 MB pro Tag, Ersparnis 17,1 GB pro Tag",
-       "Mit dem Ersatzwert ergeben sich 1 000 MB; auch dieses Ergebnis wird anerkannt."
+       "5 % von 18.000 MB = 900 MB pro Tag, Ersparnis 17,1 GB pro Tag",
+       "Mit dem Ersatzwert ergeben sich 1.000 MB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -4986,7 +4979,7 @@
       ],
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht gelöst haben, rechnen Sie mit 20 000 MB."
+       "text": "Falls Sie da) nicht gelöst haben, rechnen Sie mit 20.000 MB."
       }
      },
      {
@@ -5502,7 +5495,7 @@
    "herkunft": 23,
    "firma": "Hofladen Möhrenwinkel",
    "ausgangssituation": [
-    "Der Hofladen Möhrenwinkel liefert Gemüsekisten aus und lässt seine Bestell-App von einem kleinen Team weiterentwickeln. Änderungen kommen über Pull Requests in den Branch main. Ein Entwickler hat einen Pull Request mit 1 200 geänderten Zeilen erstellt."
+    "Der Hofladen Möhrenwinkel liefert Gemüsekisten aus und lässt seine Bestell-App von einem kleinen Team weiterentwickeln. Änderungen kommen über Pull Requests in den Branch main. Ein Entwickler hat einen Pull Request mit 1.200 geänderten Zeilen erstellt."
    ],
    "aufgabe": {
     "titel": "Größe der Pull Requests begrenzen",
@@ -5558,7 +5551,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 / 100 · 0,5 = 6 Fehler"
+       "1.200 Zeilen / 100 Zeilen · 0,5 Fehler = 6 Fehler"
       ],
       "hinweise": [
        {
@@ -5584,7 +5577,7 @@
       },
       "loesung": [
        "40 % von 6 = 2,4 gefundene Fehler, 3,6 bleiben übrig",
-       "3,6 · 800 = 2.880,00 €",
+       "3,6 · 800,00 € = 2.880,00 €",
        "Mit dem Ersatzwert ergeben sich 2.400,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -5619,8 +5612,8 @@
       },
       "loesung": [
        "je 400 / 100 · 0,5 = 2 Fehler, 75 % gefunden: 3 · 1,5 = 4,5 gefundene Fehler, 1,5 bleiben übrig",
-       "1,5 · 800 = 1.200,00 €",
-       "2.880 − 1.200 = 1.680,00 €",
+       "1,5 · 800,00 € = 1.200,00 €",
+       "2.880,00 € − 1.200,00 € = 1.680,00 €",
        "Mit dem Ersatzwert ergeben sich 1.400,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -5725,7 +5718,7 @@
    "herkunft": 24,
    "firma": "Motorrad Ostermann",
    "ausgangssituation": [
-    "Die Kfz-Werkstatt Motorrad Ostermann nutzt eine selbst entwickelte Software für Werkstattaufträge mit 26 000 Codezeilen. Vor einer Erweiterung lässt sie den Code mit einem Werkzeug zur statischen Codeanalyse untersuchen."
+    "Die Kfz-Werkstatt Motorrad Ostermann nutzt eine selbst entwickelte Software für Werkstattaufträge mit 26.000 Codezeilen. Vor einer Erweiterung lässt sie den Code mit einem Werkzeug zur statischen Codeanalyse untersuchen."
    ],
    "anlagen": [
     {
@@ -5828,7 +5821,7 @@
        "1"
       ],
       "loesung": [
-       "14 · 30 + 52 · 10 + 6 · 60 = 420 + 520 + 360 = 1 300 min = 21,67 h"
+       "14 · 30 + 52 · 10 + 6 · 60 = 420 + 520 + 360 = 1.300 min = 21,67 h"
       ],
       "hinweise": [
        {
@@ -5836,7 +5829,7 @@
         "punkte": 1
        },
        {
-        "text": "1 300 min in Stunden umgerechnet",
+        "text": "1.300 min in Stunden umgerechnet",
         "punkte": 1
        }
       ]
@@ -5856,12 +5849,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Entwicklungsaufwand: 26 000 · 30 min = 780 000 min",
-       "1 300 / 780 000 = 0,17 %"
+       "Entwicklungsaufwand: 26.000 · 30 min = 780.000 min",
+       "1.300 / 780.000 = 0,17 %"
       ],
       "hinweise": [
        {
-        "text": "Entwicklungsaufwand 780 000 min",
+        "text": "Entwicklungsaufwand 780.000 min",
         "punkte": 1
        }
       ]
@@ -5908,11 +5901,11 @@
        "1"
       ],
       "loesung": [
-       "8,4 % von 26 000 = 2 184 Zeilen"
+       "8,4 % von 26.000 = 2.184 Zeilen"
       ],
       "hinweise": [
        {
-        "text": "8,4 % von 26 000",
+        "text": "8,4 % von 26.000",
         "punkte": 1
        }
       ]
@@ -5994,7 +5987,7 @@
    "herkunft": 25,
    "firma": "Stadtbibliothek Lesewiese",
    "ausgangssituation": [
-    "Die Stadtbibliothek Lesewiese prüft jede Nacht alle offenen Ausleihen. Der Lauf dauert inzwischen 50 Minuten. gesperrte ist eine Python-Liste mit 8 000 Leser-Nummern. Es gibt 50 000 offene Ausleihen."
+    "Die Stadtbibliothek Lesewiese prüft jede Nacht alle offenen Ausleihen. Der Lauf dauert inzwischen 50 Minuten. Die Variable gesperrte ist eine Python-Liste mit 8.000 Leser-Nummern. Es gibt 50.000 offene Ausleihen."
    ],
    "anlagen": [
     {
@@ -6016,13 +6009,13 @@
       ],
       [
        "ist_gesperrt",
-       "50 000",
+       "50.000",
        "35,0 min",
        "70 %"
       ],
       [
        "berechne_gebuehr",
-       "12 000",
+       "12.000",
        "10,0 min",
        "20 %"
       ],
@@ -6116,7 +6109,7 @@
        "2"
       ],
       "loesung": [
-       "Im ungünstigsten Fall durchsucht der Operator „in“ die Liste vollständig: 50 000 · 8 000 = 400 000 000 Vergleiche."
+       "Im ungünstigsten Fall durchsucht der Operator „in“ die Liste vollständig: 50.000 · 8.000 = 400.000.000 Vergleiche."
       ],
       "hinweise": [
        {
@@ -6205,7 +6198,7 @@
        ]
       },
       "loesung": [
-       "vorher O(n) mit n = 8 000, nachher im Mittel O(1), Umwandlung einmalig O(n)"
+       "vorher O(n) mit n = 8.000, nachher im Mittel O(1), Umwandlung einmalig O(n)"
       ]
      },
      {
@@ -6304,7 +6297,7 @@
    "herkunft": 26,
    "firma": "Windpark Küstenwind GmbH",
    "ausgangssituation": [
-    "Die Windpark Küstenwind GmbH zeichnet mit einer eigenen Software die Leistung ihrer Anlagen auf. In der Version 3.1.0 (Tag v3.1.0) wurden die Werte richtig umgerechnet. Im aktuellen Stand auf main sind die Leistungen um den Faktor 1 000 zu klein."
+    "Die Windpark Küstenwind GmbH zeichnet mit einer eigenen Software die Leistung ihrer Anlagen auf. In der Version 3.1.0 (Tag v3.1.0) wurden die Werte richtig umgerechnet. Im aktuellen Stand auf main sind die Leistungen um den Faktor 1.000 zu klein."
    ],
    "aufgabe": {
     "titel": "Fehlerhaften Commit mit git bisect finden",
@@ -6404,7 +6397,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "200 · 6 min = 1 200 min = 20 Stunden; git bisect ist 25-mal schneller"
+       "200 · 6 min = 1.200 min = 20 Stunden; git bisect ist 25-mal schneller"
       ],
       "hinweise": [
        {
@@ -6629,7 +6622,7 @@
        "ersatz_ergebnis": 75.0
       },
       "loesung": [
-       "30 · 145 = 4 350 min = 72,5 Stunden",
+       "30 · 145 = 4.350 min = 72,5 Stunden",
        "Mit dem Ersatzwert ergeben sich 75,0 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -6647,7 +6640,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Stunden im Jahr der Umstieg auf das Monorepo spart. Runden Sie. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie viele Stunden im Jahr der Umstieg auf das Monorepo spart. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -6662,7 +6655,7 @@
        "1"
       ],
       "loesung": [
-       "Monorepo: 30 · 35 = 1 050 min = 17,5 Stunden",
+       "Monorepo: 30 · 35 = 1.050 min = 17,5 Stunden",
        "72,5 − 17,5 = 55,0 Stunden",
        "Mit dem Ersatzwert ergeben sich 57,5 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
@@ -6835,7 +6828,7 @@
        "3 · 2.900,00 € = 8.700,00 €",
        "Einarbeitung 24 h · 80,00 € = 1.920,00 €",
        "zusammen 10.620,00 €",
-       "17.600 − 10.620 = 6.980,00 €",
+       "17.600,00 € − 10.620,00 € = 6.980,00 €",
        "Mit dem Ersatzwert ergeben sich 7.380,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -7077,101 +7070,109 @@
          "zwei native Apps",
          {
           "loesung": [
-           "63 000,00",
            "63.000,00",
+           "63 000,00",
            "63000,00",
-           "63.000,00 €",
-           "63 000",
-           "63000",
            "63.000",
+           "63000",
+           "63.000,00 €",
+           "63000,00 €",
+           "63.000 €",
+           "63000 €",
+           "63 000",
            "63000.00",
            "63 000 Euro",
-           "63000,00 €",
-           "63.000,00 € €",
+           "63.000 Euro",
+           "63000 Euro",
            "63 000Euro",
+           "63.000Euro",
+           "63000Euro",
            "63 000 €",
            "63 000€",
-           "63 000 EUR",
-           "63 000EUR",
-           "63000 Euro",
-           "63000Euro",
-           "63000 €",
-           "63000€",
-           "63000 EUR",
-           "63000EUR",
-           "63.000 Euro",
-           "63.000Euro",
-           "63.000 €",
            "63.000€",
+           "63000€",
+           "63 000 EUR",
            "63.000 EUR",
+           "63000 EUR",
+           "63 000EUR",
            "63.000EUR",
+           "63000EUR",
            "63 000,00 Euro",
+           "63.000,00 Euro",
+           "63000,00 Euro",
            "63 000,00Euro",
+           "63.000,00Euro",
+           "63000,00Euro",
            "63 000,00 €",
            "63 000,00€",
+           "63.000,00€",
+           "63000,00€",
            "63 000,00 EUR",
+           "63.000,00 EUR",
+           "63000,00 EUR",
            "63 000,00EUR",
+           "63.000,00EUR",
+           "63000,00EUR",
            "63000.00 Euro",
            "63000.00Euro",
            "63000.00 €",
            "63000.00€",
            "63000.00 EUR",
-           "63000.00EUR",
-           "63000,00 Euro",
-           "63000,00Euro",
-           "63000,00€",
-           "63000,00 EUR",
-           "63000,00EUR"
+           "63000.00EUR"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "81 900,00",
            "81.900,00",
+           "81 900,00",
            "81900,00",
-           "81.900,00 €",
-           "81 900",
-           "81900",
            "81.900",
+           "81900",
+           "81.900,00 €",
+           "81900,00 €",
+           "81.900 €",
+           "81900 €",
+           "81 900",
            "81900.00",
            "81 900 Euro",
-           "81900,00 €",
-           "81.900,00 € €",
+           "81.900 Euro",
+           "81900 Euro",
            "81 900Euro",
+           "81.900Euro",
+           "81900Euro",
            "81 900 €",
            "81 900€",
-           "81 900 EUR",
-           "81 900EUR",
-           "81900 Euro",
-           "81900Euro",
-           "81900 €",
-           "81900€",
-           "81900 EUR",
-           "81900EUR",
-           "81.900 Euro",
-           "81.900Euro",
-           "81.900 €",
            "81.900€",
+           "81900€",
+           "81 900 EUR",
            "81.900 EUR",
+           "81900 EUR",
+           "81 900EUR",
            "81.900EUR",
+           "81900EUR",
            "81 900,00 Euro",
+           "81.900,00 Euro",
+           "81900,00 Euro",
            "81 900,00Euro",
+           "81.900,00Euro",
+           "81900,00Euro",
            "81 900,00 €",
            "81 900,00€",
+           "81.900,00€",
+           "81900,00€",
            "81 900,00 EUR",
+           "81.900,00 EUR",
+           "81900,00 EUR",
            "81 900,00EUR",
+           "81.900,00EUR",
+           "81900,00EUR",
            "81900.00 Euro",
            "81900.00Euro",
            "81900.00 €",
            "81900.00€",
            "81900.00 EUR",
-           "81900.00EUR",
-           "81900,00 Euro",
-           "81900,00Euro",
-           "81900,00€",
-           "81900,00 EUR",
-           "81900,00EUR"
+           "81900.00EUR"
           ],
           "punkte": 2
          }
@@ -7180,101 +7181,109 @@
          "plattformübergreifend",
          {
           "loesung": [
-           "39 000,00",
            "39.000,00",
+           "39 000,00",
            "39000,00",
-           "39.000,00 €",
-           "39 000",
-           "39000",
            "39.000",
+           "39000",
+           "39.000,00 €",
+           "39000,00 €",
+           "39.000 €",
+           "39000 €",
+           "39 000",
            "39000.00",
            "39 000 Euro",
-           "39000,00 €",
-           "39.000,00 € €",
+           "39.000 Euro",
+           "39000 Euro",
            "39 000Euro",
+           "39.000Euro",
+           "39000Euro",
            "39 000 €",
            "39 000€",
-           "39 000 EUR",
-           "39 000EUR",
-           "39000 Euro",
-           "39000Euro",
-           "39000 €",
-           "39000€",
-           "39000 EUR",
-           "39000EUR",
-           "39.000 Euro",
-           "39.000Euro",
-           "39.000 €",
            "39.000€",
+           "39000€",
+           "39 000 EUR",
            "39.000 EUR",
+           "39000 EUR",
+           "39 000EUR",
            "39.000EUR",
+           "39000EUR",
            "39 000,00 Euro",
+           "39.000,00 Euro",
+           "39000,00 Euro",
            "39 000,00Euro",
+           "39.000,00Euro",
+           "39000,00Euro",
            "39 000,00 €",
            "39 000,00€",
+           "39.000,00€",
+           "39000,00€",
            "39 000,00 EUR",
+           "39.000,00 EUR",
+           "39000,00 EUR",
            "39 000,00EUR",
+           "39.000,00EUR",
+           "39000,00EUR",
            "39000.00 Euro",
            "39000.00Euro",
            "39000.00 €",
            "39000.00€",
            "39000.00 EUR",
-           "39000.00EUR",
-           "39000,00 Euro",
-           "39000,00Euro",
-           "39000,00€",
-           "39000,00 EUR",
-           "39000,00EUR"
+           "39000.00EUR"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "50 700,00",
            "50.700,00",
+           "50 700,00",
            "50700,00",
-           "50.700,00 €",
-           "50 700",
-           "50700",
            "50.700",
+           "50700",
+           "50.700,00 €",
+           "50700,00 €",
+           "50.700 €",
+           "50700 €",
+           "50 700",
            "50700.00",
            "50 700 Euro",
-           "50700,00 €",
-           "50.700,00 € €",
+           "50.700 Euro",
+           "50700 Euro",
            "50 700Euro",
+           "50.700Euro",
+           "50700Euro",
            "50 700 €",
            "50 700€",
-           "50 700 EUR",
-           "50 700EUR",
-           "50700 Euro",
-           "50700Euro",
-           "50700 €",
-           "50700€",
-           "50700 EUR",
-           "50700EUR",
-           "50.700 Euro",
-           "50.700Euro",
-           "50.700 €",
            "50.700€",
+           "50700€",
+           "50 700 EUR",
            "50.700 EUR",
+           "50700 EUR",
+           "50 700EUR",
            "50.700EUR",
+           "50700EUR",
            "50 700,00 Euro",
+           "50.700,00 Euro",
+           "50700,00 Euro",
            "50 700,00Euro",
+           "50.700,00Euro",
+           "50700,00Euro",
            "50 700,00 €",
            "50 700,00€",
+           "50.700,00€",
+           "50700,00€",
            "50 700,00 EUR",
+           "50.700,00 EUR",
+           "50700,00 EUR",
            "50 700,00EUR",
+           "50.700,00EUR",
+           "50700,00EUR",
            "50700.00 Euro",
            "50700.00Euro",
            "50700.00 €",
            "50700.00€",
            "50700.00 EUR",
-           "50700.00EUR",
-           "50700,00 Euro",
-           "50700,00Euro",
-           "50700,00€",
-           "50700,00 EUR",
-           "50700,00EUR"
+           "50700.00EUR"
           ],
           "punkte": 2
          }
@@ -7283,101 +7292,109 @@
          "PWA",
          {
           "loesung": [
-           "28 500,00",
            "28.500,00",
+           "28 500,00",
            "28500,00",
-           "28.500,00 €",
-           "28 500",
-           "28500",
            "28.500",
+           "28500",
+           "28.500,00 €",
+           "28500,00 €",
+           "28.500 €",
+           "28500 €",
+           "28 500",
            "28500.00",
            "28 500 Euro",
-           "28500,00 €",
-           "28.500,00 € €",
+           "28.500 Euro",
+           "28500 Euro",
            "28 500Euro",
+           "28.500Euro",
+           "28500Euro",
            "28 500 €",
            "28 500€",
-           "28 500 EUR",
-           "28 500EUR",
-           "28500 Euro",
-           "28500Euro",
-           "28500 €",
-           "28500€",
-           "28500 EUR",
-           "28500EUR",
-           "28.500 Euro",
-           "28.500Euro",
-           "28.500 €",
            "28.500€",
+           "28500€",
+           "28 500 EUR",
            "28.500 EUR",
+           "28500 EUR",
+           "28 500EUR",
            "28.500EUR",
+           "28500EUR",
            "28 500,00 Euro",
+           "28.500,00 Euro",
+           "28500,00 Euro",
            "28 500,00Euro",
+           "28.500,00Euro",
+           "28500,00Euro",
            "28 500,00 €",
            "28 500,00€",
+           "28.500,00€",
+           "28500,00€",
            "28 500,00 EUR",
+           "28.500,00 EUR",
+           "28500,00 EUR",
            "28 500,00EUR",
+           "28.500,00EUR",
+           "28500,00EUR",
            "28500.00 Euro",
            "28500.00Euro",
            "28500.00 €",
            "28500.00€",
            "28500.00 EUR",
-           "28500.00EUR",
-           "28500,00 Euro",
-           "28500,00Euro",
-           "28500,00€",
-           "28500,00 EUR",
-           "28500,00EUR"
+           "28500.00EUR"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "37 050,00",
            "37.050,00",
+           "37 050,00",
            "37050,00",
-           "37.050,00 €",
-           "37 050",
-           "37050",
            "37.050",
+           "37050",
+           "37.050,00 €",
+           "37050,00 €",
+           "37.050 €",
+           "37050 €",
+           "37 050",
            "37050.00",
            "37 050 Euro",
-           "37050,00 €",
-           "37.050,00 € €",
+           "37.050 Euro",
+           "37050 Euro",
            "37 050Euro",
+           "37.050Euro",
+           "37050Euro",
            "37 050 €",
            "37 050€",
-           "37 050 EUR",
-           "37 050EUR",
-           "37050 Euro",
-           "37050Euro",
-           "37050 €",
-           "37050€",
-           "37050 EUR",
-           "37050EUR",
-           "37.050 Euro",
-           "37.050Euro",
-           "37.050 €",
            "37.050€",
+           "37050€",
+           "37 050 EUR",
            "37.050 EUR",
+           "37050 EUR",
+           "37 050EUR",
            "37.050EUR",
+           "37050EUR",
            "37 050,00 Euro",
+           "37.050,00 Euro",
+           "37050,00 Euro",
            "37 050,00Euro",
+           "37.050,00Euro",
+           "37050,00Euro",
            "37 050,00 €",
            "37 050,00€",
+           "37.050,00€",
+           "37050,00€",
            "37 050,00 EUR",
+           "37.050,00 EUR",
+           "37050,00 EUR",
            "37 050,00EUR",
+           "37.050,00EUR",
+           "37050,00EUR",
            "37050.00 Euro",
            "37050.00Euro",
            "37050.00 €",
            "37050.00€",
            "37050.00 EUR",
-           "37050.00EUR",
-           "37050,00 Euro",
-           "37050,00Euro",
-           "37050,00€",
-           "37050,00 EUR",
-           "37050,00EUR"
+           "37050.00EUR"
           ],
           "punkte": 2
          }
@@ -7388,9 +7405,9 @@
        "1"
       ],
       "loesung": [
-       "Nativ: 2 · 420 h = 840 h, 840 · 75 = 63.000,00 €, Pflege 15 % = 9.450,00 € je Jahr, gesamt 63.000 + 2 · 9.450 = 81.900,00 €",
-       "Framework: 520 · 75 = 39.000,00 €, Pflege 5.850,00 € je Jahr, gesamt 39.000 + 2 · 5.850 = 50.700,00 €",
-       "PWA: 380 · 75 = 28.500,00 €, Pflege 4.275,00 € je Jahr, gesamt 28.500 + 2 · 4.275 = 37.050,00 €"
+       "Nativ: 2 · 420 h = 840 h, 840 · 75,00 € = 63.000,00 €, Pflege 15 % = 9.450,00 € je Jahr, gesamt 63.000,00 € + 2 · 9.450,00 € = 81.900,00 €",
+       "Framework: 520 · 75,00 € = 39.000,00 €, Pflege 5.850,00 € je Jahr, gesamt 39.000,00 € + 2 · 5.850,00 € = 50.700,00 €",
+       "PWA: 380 · 75,00 € = 28.500,00 €, Pflege 4.275,00 € je Jahr, gesamt 28.500,00 € + 2 · 4.275,00 € = 37.050,00 €"
       ]
      },
      {
@@ -7642,7 +7659,7 @@
    "herkunft": 31,
    "firma": "Lichtspiel Forum",
    "ausgangssituation": [
-    "Die Kinokette Lichtspiel Forum hat die Sitzplatzreservierung ihrer Website neu geschrieben. Täglich reservieren etwa 120 000 Besucher online. Die neue Fassung soll stufenweise freigeschaltet werden: zuerst für 5 %, dann für 25 % und zuletzt für alle Besucher. Dafür wird eine Bibliothek für Feature-Schalter eingesetzt."
+    "Die Kinokette Lichtspiel Forum hat die Sitzplatzreservierung ihrer Website neu geschrieben. Täglich reservieren etwa 120.000 Besucher online. Die neue Fassung soll stufenweise freigeschaltet werden: zuerst für 5 %, dann für 25 % und zuletzt für alle Besucher. Dafür wird eine Bibliothek für Feature-Schalter eingesetzt."
    ],
    "anlagen": [
     {
@@ -7717,11 +7734,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 % von 120 000 = 6 000 Besucher"
+       "5 % von 120.000 = 6.000 Besucher"
       ],
       "hinweise": [
        {
-        "text": "5 % von 120 000",
+        "text": "5 % von 120.000",
         "punkte": 1
        }
       ]
@@ -7741,11 +7758,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 % von 120 000 = 30 000 Besucher"
+       "25 % von 120.000 = 30.000 Besucher"
       ],
       "hinweise": [
        {
-        "text": "25 % von 120 000",
+        "text": "25 % von 120.000",
         "punkte": 1
        }
       ]
@@ -7867,7 +7884,7 @@
        "ersatz_ergebnis": 1.2
       },
       "loesung": [
-       "Erwartet wären 0,4 % von 6 000 = 24 Fehlschläge. Tatsächlich 90 von 6 000 = 1,5 %, fast das Vierfache (3,75-fach).",
+       "Erwartet wären 0,4 % von 6.000 = 24 Fehlschläge. Tatsächlich 90 von 6.000 = 1,5 %, fast das Vierfache (3,75-fach).",
        "Mit dem Ersatzwert ergeben sich 1,2 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -7878,7 +7895,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 7 500 Besuchern."
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 7.500 Besuchern."
       }
      },
      {
@@ -8245,51 +8262,55 @@
          "R1",
          {
           "loesung": [
-           "12 000,00",
            "12.000,00",
+           "12 000,00",
            "12000,00",
-           "12.000,00 €",
-           "12 000",
-           "12000",
            "12.000",
+           "12000",
+           "12.000,00 €",
+           "12000,00 €",
+           "12.000 €",
+           "12000 €",
+           "12 000",
            "12000.00",
            "12 000 Euro",
-           "12000,00 €",
-           "12.000,00 € €",
+           "12.000 Euro",
+           "12000 Euro",
            "12 000Euro",
+           "12.000Euro",
+           "12000Euro",
            "12 000 €",
            "12 000€",
-           "12 000 EUR",
-           "12 000EUR",
-           "12000 Euro",
-           "12000Euro",
-           "12000 €",
-           "12000€",
-           "12000 EUR",
-           "12000EUR",
-           "12.000 Euro",
-           "12.000Euro",
-           "12.000 €",
            "12.000€",
+           "12000€",
+           "12 000 EUR",
            "12.000 EUR",
+           "12000 EUR",
+           "12 000EUR",
            "12.000EUR",
+           "12000EUR",
            "12 000,00 Euro",
+           "12.000,00 Euro",
+           "12000,00 Euro",
            "12 000,00Euro",
+           "12.000,00Euro",
+           "12000,00Euro",
            "12 000,00 €",
            "12 000,00€",
+           "12.000,00€",
+           "12000,00€",
            "12 000,00 EUR",
+           "12.000,00 EUR",
+           "12000,00 EUR",
            "12 000,00EUR",
+           "12.000,00EUR",
+           "12000,00EUR",
            "12000.00 Euro",
            "12000.00Euro",
            "12000.00 €",
            "12000.00€",
            "12000.00 EUR",
-           "12000.00EUR",
-           "12000,00 Euro",
-           "12000,00Euro",
-           "12000,00€",
-           "12000,00 EUR",
-           "12000,00EUR"
+           "12000.00EUR"
           ],
           "punkte": 2
          },
@@ -8304,51 +8325,55 @@
          "R2",
          {
           "loesung": [
-           "15 000,00",
            "15.000,00",
+           "15 000,00",
            "15000,00",
-           "15.000,00 €",
-           "15 000",
-           "15000",
            "15.000",
+           "15000",
+           "15.000,00 €",
+           "15000,00 €",
+           "15.000 €",
+           "15000 €",
+           "15 000",
            "15000.00",
            "15 000 Euro",
-           "15000,00 €",
-           "15.000,00 € €",
+           "15.000 Euro",
+           "15000 Euro",
            "15 000Euro",
+           "15.000Euro",
+           "15000Euro",
            "15 000 €",
            "15 000€",
-           "15 000 EUR",
-           "15 000EUR",
-           "15000 Euro",
-           "15000Euro",
-           "15000 €",
-           "15000€",
-           "15000 EUR",
-           "15000EUR",
-           "15.000 Euro",
-           "15.000Euro",
-           "15.000 €",
            "15.000€",
+           "15000€",
+           "15 000 EUR",
            "15.000 EUR",
+           "15000 EUR",
+           "15 000EUR",
            "15.000EUR",
+           "15000EUR",
            "15 000,00 Euro",
+           "15.000,00 Euro",
+           "15000,00 Euro",
            "15 000,00Euro",
+           "15.000,00Euro",
+           "15000,00Euro",
            "15 000,00 €",
            "15 000,00€",
+           "15.000,00€",
+           "15000,00€",
            "15 000,00 EUR",
+           "15.000,00 EUR",
+           "15000,00 EUR",
            "15 000,00EUR",
+           "15.000,00EUR",
+           "15000,00EUR",
            "15000.00 Euro",
            "15000.00Euro",
            "15000.00 €",
            "15000.00€",
            "15000.00 EUR",
-           "15000.00EUR",
-           "15000,00 Euro",
-           "15000,00Euro",
-           "15000,00€",
-           "15000,00 EUR",
-           "15000,00EUR"
+           "15000.00EUR"
           ],
           "punkte": 2
          },
@@ -8363,51 +8388,55 @@
          "R3",
          {
           "loesung": [
-           "4 000,00",
            "4.000,00",
+           "4 000,00",
            "4000,00",
-           "4.000,00 €",
-           "4 000",
-           "4000",
            "4.000",
+           "4000",
+           "4.000,00 €",
+           "4000,00 €",
+           "4.000 €",
+           "4000 €",
+           "4 000",
            "4000.00",
            "4 000 Euro",
-           "4000,00 €",
-           "4.000,00 € €",
+           "4.000 Euro",
+           "4000 Euro",
            "4 000Euro",
+           "4.000Euro",
+           "4000Euro",
            "4 000 €",
            "4 000€",
-           "4 000 EUR",
-           "4 000EUR",
-           "4000 Euro",
-           "4000Euro",
-           "4000 €",
-           "4000€",
-           "4000 EUR",
-           "4000EUR",
-           "4.000 Euro",
-           "4.000Euro",
-           "4.000 €",
            "4.000€",
+           "4000€",
+           "4 000 EUR",
            "4.000 EUR",
+           "4000 EUR",
+           "4 000EUR",
            "4.000EUR",
+           "4000EUR",
            "4 000,00 Euro",
+           "4.000,00 Euro",
+           "4000,00 Euro",
            "4 000,00Euro",
+           "4.000,00Euro",
+           "4000,00Euro",
            "4 000,00 €",
            "4 000,00€",
+           "4.000,00€",
+           "4000,00€",
            "4 000,00 EUR",
+           "4.000,00 EUR",
+           "4000,00 EUR",
            "4 000,00EUR",
+           "4.000,00EUR",
+           "4000,00EUR",
            "4000.00 Euro",
            "4000.00Euro",
            "4000.00 €",
            "4000.00€",
            "4000.00 EUR",
-           "4000.00EUR",
-           "4000,00 Euro",
-           "4000,00Euro",
-           "4000,00€",
-           "4000,00 EUR",
-           "4000,00EUR"
+           "4000.00EUR"
           ],
           "punkte": 2
          },
@@ -8425,9 +8454,9 @@
       ],
       "loesung": [
        "Erwartungswert = Wahrscheinlichkeit mal Schaden",
-       "R1: 0,30 · 40.000 = 12.000,00 €",
-       "R2: 0,10 · 150.000 = 15.000,00 €",
-       "R3: 0,50 · 8.000 = 4.000,00 €",
+       "R1: 0,30 · 40.000,00 € = 12.000,00 €",
+       "R2: 0,10 · 150.000,00 € = 15.000,00 €",
+       "R3: 0,50 · 8.000,00 € = 4.000,00 €",
        "Rangfolge: R2, R1, R3; Summe 31.000,00 €"
       ]
      },
@@ -8449,7 +8478,7 @@
        "1"
       ],
       "loesung": [
-       "0,02 · 150.000 = 3.000,00 €"
+       "0,02 · 150.000,00 € = 3.000,00 €"
       ],
       "hinweise": [
        {
@@ -8474,8 +8503,8 @@
        "ersatz_ergebnis": 2400.00
       },
       "loesung": [
-       "15.000 − 3.000 = 12.000,00 € weniger erwarteter Schaden",
-       "12.000 − 9.000 = 3.000,00 €, der Prototyp lohnt sich",
+       "15.000,00 € − 3.000,00 € = 12.000,00 € weniger erwarteter Schaden",
+       "12.000,00 € − 9.000,00 € = 3.000,00 €, der Prototyp lohnt sich",
        "Mit dem Ersatzwert ergeben sich 2.400,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -8827,7 +8856,7 @@
    "herkunft": 35,
    "firma": "Hochschule Bergland",
    "ausgangssituation": [
-    "Die Hochschule Bergland baut ihre Campus-App jede Nacht vollständig und führt 1 400 automatische Tests aus. Der Build ist oft rot, obwohl am Code nichts falsch ist."
+    "Die Hochschule Bergland baut ihre Campus-App jede Nacht vollständig und führt 1.400 automatische Tests aus. Der Build ist oft rot, obwohl am Code nichts falsch ist."
    ],
    "anlagen": [
     {
@@ -9536,12 +9565,12 @@
      "zeilen": [
       [
        "Tarife",
-       "1 500",
-       "1 200"
+       "1.500",
+       "1.200"
       ],
       [
        "Zaehlerstaende",
-       "1 000",
+       "1.000",
        "800"
       ],
       [
@@ -9649,8 +9678,8 @@
        "1"
       ],
       "loesung": [
-       "Tarife: 1 200 / 1 500 = 80 %",
-       "Zaehlerstaende: 800 / 1 000 = 80 %",
+       "Tarife: 1.200 / 1.500 = 80 %",
+       "Zaehlerstaende: 800 / 1.000 = 80 %",
        "Rechnungsdruck: 300 / 900 = 33,3 %",
        "Mahnwesen: 450 / 600 = 75 %"
       ]
@@ -9673,7 +9702,7 @@
        "1"
       ],
       "loesung": [
-       "(1 200 + 800 + 300 + 450) / (1 500 + 1 000 + 900 + 600) = 2 750 / 4 000 = 68,75 %"
+       "(1.200 + 800 + 300 + 450) / (1.500 + 1.000 + 900 + 600) = 2.750 / 4.000 = 68,75 %"
       ],
       "hinweise": [
        {
@@ -9690,7 +9719,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den einfachen Mittelwert der vier ungerundeten Prozentwerte in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den einfachen Mittelwert der vier ungerundeten Prozentwerte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9750,11 +9779,11 @@
        "1"
       ],
       "loesung": [
-       "75 % von 4 000 = 3 000 Zeilen, fehlend 3 000 − 2 750 = 250 Zeilen"
+       "75 % von 4.000 = 3.000 Zeilen, fehlend 3.000 − 2.750 = 250 Zeilen"
       ],
       "hinweise": [
        {
-        "text": "3 000 benötigte Zeilen",
+        "text": "3.000 benötigte Zeilen",
         "punkte": 1
        }
       ]
@@ -13288,7 +13317,7 @@
    "herkunft": 52,
    "firma": "Stadtwerke Nebelstein-Nord",
    "ausgangssituation": [
-    "Die Stadtwerke Nebelstein-Nord betreiben 18 000 intelligente Stromzähler. Jeder Zähler liefert alle 15 Minuten einen Messwert. Für die neue Messdatenbank soll das Mengengerüst ins Pflichtenheft. Den Aufbau eines Datensatzes zeigt Anlage 1.",
+    "Die Stadtwerke Nebelstein-Nord betreiben 18.000 intelligente Stromzähler. Jeder Zähler liefert alle 15 Minuten einen Messwert. Für die neue Messdatenbank soll das Mengengerüst ins Pflichtenheft. Den Aufbau eines Datensatzes zeigt Anlage 1.",
     "Für Indizes werden 40 % auf die Datenmenge aufgeschlagen. Rechnen Sie mit 365 Tagen pro Jahr und 1 GB = 10^9 Byte."
    ],
    "anlagen": [
@@ -13374,7 +13403,7 @@
       },
       "loesung": [
        "Messwerte pro Zähler und Tag: 24 · 4 = 96",
-       "Datensätze pro Tag: 18 000 · 96 = 1 728 000"
+       "Datensätze pro Tag: 18.000 · 96 = 1.728.000"
       ],
       "hinweise": [
        {
@@ -13399,18 +13428,18 @@
        "ersatz_ergebnis": 25
       },
       "loesung": [
-       "1 728 000 / 86 400 s = 20 Datensätze pro Sekunde",
+       "1.728.000 / 86.400 s = 20 Datensätze pro Sekunde",
        "Mit dem Ersatzwert ergeben sich 25 Datensätze pro Sekunde; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Division durch 86 400 Sekunden",
+        "text": "Division durch 86.400 Sekunden",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 2 160 000 Datensätzen pro Tag."
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 2.160.000 Datensätzen pro Tag."
       }
      },
      {
@@ -13429,9 +13458,9 @@
        "ersatz_ergebnis": 27.59
       },
       "loesung": [
-       "Pro Tag ohne Index: 1 728 000 · 32 Byte = 55 296 000 Byte",
-       "Pro Jahr ohne Index: 55 296 000 Byte · 365 = 20 183 040 000 Byte",
-       "Mit 40 % Index: 20 183 040 000 Byte · 1,4 = 28 256 256 000 Byte, rund 28,26 GB",
+       "Pro Tag ohne Index: 1.728.000 · 32 Byte = 55.296.000 Byte",
+       "Pro Jahr ohne Index: 55.296.000 Byte · 365 = 20.183.040.000 Byte",
+       "Mit 40 % Index: 20.183.040.000 Byte · 1,4 = 28.256.256.000 Byte, rund 28,26 GB",
        "Mit dem Ersatzwert ergeben sich 27,59 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -13450,7 +13479,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1 800 000 Datensätzen pro Tag."
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1.800.000 Datensätzen pro Tag."
       }
      },
      {
@@ -13499,9 +13528,9 @@
        "ersatz_ergebnis": 7.63
       },
       "loesung": [
-       "Viertelstundenwerte für 90 Tage: 1 728 000 · 90 · 32 Byte · 1,4 = 6 967 296 000 Byte",
-       "Tageswerte für 3 Jahre: 18 000 · 365 · 3 · 32 Byte · 1,4 = 883 008 000 Byte",
-       "Zusammen: 6 967 296 000 + 883 008 000 = 7 850 304 000 Byte, rund 7,85 GB",
+       "Viertelstundenwerte für 90 Tage: 1.728.000 · 90 · 32 Byte · 1,4 = 6.967.296.000 Byte",
+       "Tageswerte für 3 Jahre: 18.000 · 365 · 3 · 32 Byte · 1,4 = 883.008.000 Byte",
+       "Zusammen: 6.967.296.000 + 883.008.000 = 7.850.304.000 Byte, rund 7,85 GB",
        "Mit dem Ersatzwert ergeben sich 7,63 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -13520,7 +13549,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1 800 000 Datensätzen pro Tag."
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1.800.000 Datensätzen pro Tag."
       }
      },
      {
@@ -13538,7 +13567,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(84 768 768 000 - 7 850 304 000) / 84 768 768 000 · 100 % = 90,74 %"
+       "(84.768.768.000 - 7.850.304.000) / 84.768.768.000 · 100 % = 90,74 %"
       ],
       "hinweise": [
        {
@@ -13972,7 +14001,7 @@
       ],
       [
        "Normalarbeitszeit",
-       "9 750 Minuten"
+       "9.750 Minuten"
       ],
       [
        "Überstunden",
@@ -14047,7 +14076,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Normalstunden von Frau Arslan in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Normalstunden von Frau Arslan. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -14061,7 +14090,7 @@
        "1"
       ],
       "loesung": [
-       "9 750 min / 60 = 162,5 Stunden, in der Datei 162,50"
+       "9.750 min / 60 = 162,5 Stunden, in der Datei 162,50"
       ],
       "hinweise": [
        {
@@ -14074,7 +14103,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Überstunden von Frau Arslan in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Überstunden von Frau Arslan. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15848,9 +15877,9 @@
    "herkunft": 64,
    "firma": "Maklerbüro Ostwind",
    "ausgangssituation": [
-    "Das Maklerbüro Ostwind stellt jährlich etwa 1 200 Immobilien mit je 25 Fotos auf sein neues Portal. Die Objekte bleiben 3 Jahre gespeichert. Die Größen je Foto stehen in Anlage 1.",
+    "Das Maklerbüro Ostwind stellt jährlich etwa 1.200 Immobilien mit je 25 Fotos auf sein neues Portal. Die Objekte bleiben 3 Jahre gespeichert. Die Größen je Foto stehen in Anlage 1.",
     "Die Daten werden auf dem Server und in zwei Sicherungskopien gehalten. Die Makler laden die Originale eines Objekts von unterwegs über einen Mobilfunkanschluss mit 40 Mbit/s Upload hoch.",
-    "Rechnen Sie mit 1 GB = 1 000 MB und 1 TB = 1 000 GB."
+    "Rechnen Sie mit 1 GB = 1.000 MB und 1 TB = 1.000 GB."
    ],
    "anlagen": [
     {
@@ -15931,8 +15960,8 @@
        "ersatz_ergebnis": 180.0
       },
       "loesung": [
-       "Fotos pro Jahr: 1 200 · 25 = 30 000",
-       "30 000 · 5,58 MB = 167 400 MB = 167,4 GB",
+       "Fotos pro Jahr: 1.200 · 25 = 30.000",
+       "30.000 · 5,58 MB = 167.400 MB = 167,4 GB",
        "Mit dem Ersatzwert ergeben sich 180,0 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -15996,7 +16025,7 @@
        "ersatz_ergebnis": 1.62
       },
       "loesung": [
-       "Die Daten liegen dreimal vor: 502,2 GB · 3 = 1 506,6 GB, rund 1,51 TB",
+       "Die Daten liegen dreimal vor: 502,2 GB · 3 = 1.506,6 GB, rund 1,51 TB",
        "Mit dem Ersatzwert ergeben sich 1,62 TB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -16026,7 +16055,7 @@
       },
       "loesung": [
        "Je Foto: 2,4 + 0,6 + 0,15 + 0,03 = 3,18 MB",
-       "3 Jahre: 30 000 · 3 · 3,18 MB = 286 200 MB = 286,2 GB",
+       "3 Jahre: 30.000 · 3 · 3,18 MB = 286.200 MB = 286,2 GB",
        "Mit Sicherungen: 286,2 GB · 3 = 858,6 GB"
       ],
       "hinweise": [
@@ -16060,7 +16089,7 @@
        "ersatz_ergebnis": 720
       },
       "loesung": [
-       "1 506,6 GB - 858,6 GB = 648 GB",
+       "1.506,6 GB - 858,6 GB = 648 GB",
        "Mit dem Ersatzwert ergeben sich 720 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -16071,7 +16100,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 1 620 GB und 900 GB."
+       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 1.620 GB und 900 GB."
       }
      },
      {
@@ -16154,7 +16183,7 @@
      "zeilen": [
       "2,4 Millionen Anfragen pro Tag.",
       "In der stärksten Stunde des Tages kommen 18 % aller Tagesanfragen.",
-      "Eine Antwort ist im Mittel 12 KB groß (1 KB = 1 000 Byte).",
+      "Eine Antwort ist im Mittel 12 KB groß (1 KB = 1.000 Byte).",
       "Für Sonderlagen wie Streik oder Unwetter soll die Spitzenlast mit dem Faktor 2 abgesichert werden.",
       "Etwa 60 % der Anfragen betreffen Abfahrten, die sich innerhalb von 30 Sekunden nicht ändern."
      ],
@@ -16172,7 +16201,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittliche Zahl der Anfragen pro Sekunde in Anfragen pro Sekunde. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die durchschnittliche Zahl der Anfragen pro Sekunde. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16186,11 +16215,11 @@
        "1"
       ],
       "loesung": [
-       "2 400 000 / 86 400 s = 27,78 Anfragen pro Sekunde"
+       "2.400.000 / 86.400 s = 27,78 Anfragen pro Sekunde"
       ],
       "hinweise": [
        {
-        "text": "Tagesanfragen durch 86 400 s",
+        "text": "Tagesanfragen durch 86.400 s",
         "punkte": 1
        }
       ]
@@ -16199,7 +16228,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Anfragen pro Sekunde in der stärksten Stunde in Anfragen pro Sekunde."
+       "Berechnen Sie die Zahl der Anfragen pro Sekunde in der stärksten Stunde."
       ],
       "punkte": 3,
       "antwort": {
@@ -16213,8 +16242,8 @@
        "1"
       ],
       "loesung": [
-       "Stärkste Stunde: 2 400 000 · 0,18 = 432 000 Anfragen",
-       "432 000 / 3 600 s = 120 Anfragen pro Sekunde"
+       "Stärkste Stunde: 2.400.000 · 0,18 = 432.000 Anfragen",
+       "432.000 / 3.600 s = 120 Anfragen pro Sekunde"
       ],
       "hinweise": [
        {
@@ -16222,7 +16251,7 @@
         "punkte": 1
        },
        {
-        "text": "durch 3 600 s",
+        "text": "durch 3.600 s",
         "punkte": 1
        }
       ]
@@ -16279,8 +16308,8 @@
        "1"
       ],
       "loesung": [
-       "240 · 12 000 Byte = 2 880 000 Byte pro Sekunde",
-       "2 880 000 · 8 Bit = 23 040 000 Bit/s = 23,04 Mbit/s",
+       "240 · 12.000 Byte = 2.880.000 Byte pro Sekunde",
+       "2.880.000 · 8 Bit = 23.040.000 Bit/s = 23,04 Mbit/s",
        "Dazu kommen Protokollaufschläge, die Leitung sollte also mit Reserve geplant werden.",
        "Mit dem Ersatzwert ergeben sich 28,80 Mbit/s; auch dieses Ergebnis wird anerkannt."
       ],
@@ -16329,7 +16358,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Anfragen pro Sekunde die Anfragen pro Sekunde, die bei Auslegungslast noch das Fahrplansystem erreichen. Nehmen Sie vereinfacht an, dass alle Abfahrtsanfragen aus dem Cache beantwortet werden."
+       "Berechnen Sie die Anfragen pro Sekunde, die bei Auslegungslast noch das Fahrplansystem erreichen. Nehmen Sie vereinfacht an, dass alle Abfahrtsanfragen aus dem Cache beantwortet werden."
       ],
       "punkte": 2,
       "antwort": {
@@ -17032,7 +17061,7 @@
       ],
       "loesung": [
        "Warenwert unter 75,00 €; über 10 kg liegen 2,3 kg, das sind 3 angefangene Kilogramm.",
-       "4,95 + 3 · 0,50 = 6,45 €"
+       "4,95 € + 3 · 0,50 € = 6,45 €"
       ],
       "hinweise": [
        {
@@ -17129,9 +17158,9 @@
    "herkunft": 70,
    "firma": "Hausnotrufdienst Lebensnah",
    "ausgangssituation": [
-    "Der Hausnotrufdienst Lebensnah betreut 3 500 ältere Menschen, die per Knopfdruck Hilfe rufen können. Die Software der Notrufzentrale wird neu entwickelt. Im Lastenheft steht: „Das System muss immer verfügbar sein.“",
+    "Der Hausnotrufdienst Lebensnah betreut 3.500 ältere Menschen, die per Knopfdruck Hilfe rufen können. Die Software der Notrufzentrale wird neu entwickelt. Im Lastenheft steht: „Das System muss immer verfügbar sein.“",
     "Geplant sind zwei gleiche Anwendungsserver mit je 99,5 % Verfügbarkeit, die sich gegenseitig ersetzen, und dahinter eine Datenbank mit 99,9 %. Ausfälle der Bauteile sind unabhängig voneinander.",
-    "Rechnen Sie mit 8 760 Stunden pro Jahr und 720 Stunden pro Monat."
+    "Rechnen Sie mit 8.760 Stunden pro Jahr und 720 Stunden pro Monat."
    ],
    "aufgabe": {
     "titel": "Verfügbarkeit für die Notrufzentrale spezifizieren",
@@ -17177,7 +17206,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 760 h · 0,005 = 43,8 h; 43,8 · 60 = 2 628 Minuten"
+       "8.760 h · 0,005 = 43,8 h; 43,8 · 60 = 2.628 Minuten"
       ],
       "hinweise": [
        {
@@ -17201,7 +17230,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 760 h · 0,001 = 8,76 h; 8,76 · 60 = 525,6 Minuten"
+       "8.760 h · 0,001 = 8,76 h; 8,76 · 60 = 525,6 Minuten"
       ],
       "hinweise": [
        {
@@ -17297,7 +17326,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 760 h · (1 - 0,998975025) = 8,98 Stunden pro Jahr"
+       "8.760 h · (1 - 0,998975025) = 8,98 Stunden pro Jahr"
       ],
       "hinweise": [
        {
@@ -18845,7 +18874,7 @@
       ],
       "loesung": [
        "170 Minuten; nach der ersten Stunde bleiben 110 Minuten, 110 / 30 = 3,67, also 4 angefangene halbe Stunden",
-       "2,00 + 4 · 0,80 = 5,20 €"
+       "2,00 € + 4 · 0,80 € = 5,20 €"
       ],
       "hinweise": [
        {
@@ -18873,7 +18902,7 @@
       ],
       "loesung": [
        "600 Minuten; es bleiben 540 Minuten, also 18 halbe Stunden",
-       "2,00 + 18 · 0,80 = 16,40 €, gedeckelt auf 15,00 €"
+       "2,00 € + 18 · 0,80 € = 16,40 €, gedeckelt auf 15,00 €"
       ],
       "hinweise": [
        {
@@ -18999,7 +19028,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in € den Euro-Preis für 2 Personen zum genannten Kurs. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Euro-Preis für 2 Personen zum genannten Kurs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19010,7 +19039,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 250,00 CHF · 2 = 2 500,00 CHF",
+       "1.250,00 CHF · 2 = 2.500,00 CHF",
        "2.500,00 / 0,94 = 2.659,574…, gerundet 2.659,57 €"
       ],
       "hinweise": [
@@ -19187,7 +19216,7 @@
       ],
       "loesung": [
        "310 Minuten; gebührenpflichtig 310 - 240 = 70 Minuten",
-       "70 · 0,10 = 7,00 €"
+       "70 · 0,10 € = 7,00 €"
       ],
       "hinweise": [
        {
@@ -19214,7 +19243,7 @@
        "1"
       ],
       "loesung": [
-       "510 Minuten; gebührenpflichtig 510 - 240 = 270 Minuten, 270 · 0,10 = 27,00 €",
+       "510 Minuten; gebührenpflichtig 510 - 240 = 270 Minuten, 270 · 0,10 € = 27,00 €",
        "gedeckelt auf 12,00 €"
       ],
       "hinweise": [
@@ -19278,7 +19307,7 @@
    "herkunft": 79,
    "firma": "Online-Druckerei Papierflug",
    "ausgangssituation": [
-    "Die Online-Druckerei Papierflug nimmt täglich bis zu 1 800 Druckaufträge über ihren Webshop an. Jede hochgeladene PDF-Datei wird in der Druckvorstufe automatisch geprüft (Auflösung, Beschnitt, Farbraum). Eine Prüfung dauert im Mittel 40 Sekunden.",
+    "Die Online-Druckerei Papierflug nimmt täglich bis zu 1.800 Druckaufträge über ihren Webshop an. Jede hochgeladene PDF-Datei wird in der Druckvorstufe automatisch geprüft (Auflösung, Beschnitt, Farbraum). Eine Prüfung dauert im Mittel 40 Sekunden.",
     "Bisher prüft der Webshop sofort nach dem Hochladen, Kunden warten dabei und brechen bei Lastspitzen ab. Den neuen Ablauf beschreibt Anlage 1."
    ],
    "anlagen": [
@@ -19486,7 +19515,7 @@
        "1"
       ],
       "loesung": [
-       "8 · 3 600 s / 40 s = 720 Aufträge"
+       "8 · 3.600 s / 40 s = 720 Aufträge"
       ],
       "hinweise": [
        {
@@ -19514,7 +19543,7 @@
        "1"
       ],
       "loesung": [
-       "1 800 / 720 = 2,5, also mindestens 3 Prüfdienste",
+       "1.800 / 720 = 2,5, also mindestens 3 Prüfdienste",
        "Weil die Warteschlange Lastspitzen ausgleicht, reicht die Auslegung auf die Tagesmenge.",
        "Mit dem Ersatzwert ergeben sich 4 Prüfdienste; auch dieses Ergebnis wird anerkannt."
       ],
@@ -19841,7 +19870,7 @@
    "herkunft": 81,
    "firma": "Fitnessstudio Kraftwerk",
    "ausgangssituation": [
-    "Das Fitnessstudio Kraftwerk mit 1 400 Mitgliedern führt ein Check-in mit Mitgliedskarte ein. Die Wünsche der Geschäftsführung und die Mengen stehen in Anlage 1."
+    "Das Fitnessstudio Kraftwerk mit 1.400 Mitgliedern führt ein Check-in mit Mitgliedskarte ein. Die Wünsche der Geschäftsführung und die Mengen stehen in Anlage 1."
    ],
    "anlagen": [
     {
@@ -19965,7 +19994,7 @@
        "1"
       ],
       "loesung": [
-       "650 · 30 · 48 Byte = 936 000 Byte, rund 0,94 MB"
+       "650 · 30 · 48 Byte = 936.000 Byte, rund 0,94 MB"
       ],
       "hinweise": [
        {
@@ -19993,8 +20022,8 @@
       ],
       "loesung": [
        "Öffnungsstunden pro Tag: 23 - 6 = 17",
-       "17 · 362 · 12 Byte = 73 848 Byte, rund 74 KB",
-       "Zum Vergleich: alle Rohdaten eines Jahres 650 · 362 · 48 Byte = 11 294 400 Byte; nicht die Größe ist das Problem, sondern der Personenbezug."
+       "17 · 362 · 12 Byte = 73.848 Byte, rund 74 KB",
+       "Zum Vergleich: alle Rohdaten eines Jahres 650 · 362 · 48 Byte = 11.294.400 Byte; nicht die Größe ist das Problem, sondern der Personenbezug."
       ],
       "hinweise": [
        {
@@ -21051,7 +21080,7 @@
    "firma": "Lieferdienst Pfannenglück",
    "ausgangssituation": [
     "Der Lieferdienst Pfannenglück zeigt seine Gerichte als Karten. Die Seite soll auf Smartphone, Tablet und PC gut bedienbar sein; die Vorgaben der Designerin stehen in Anlage 1.",
-    "Bisher hat die Seite eine feste Breite von 1 024 px. Auf Smartphones müssen die Nutzer seitlich wischen und zoomen."
+    "Bisher hat die Seite eine feste Breite von 1.024 px. Auf Smartphones müssen die Nutzer seitlich wischen und zoomen."
    ],
    "anlagen": [
     {
@@ -21059,11 +21088,11 @@
      "art": "text",
      "titel": "Vorgaben der Designerin",
      "zeilen": [
-      "Der Inhaltsbereich ist höchstens 1 200 px breit und hat links und rechts je 16 px Innenabstand.",
+      "Der Inhaltsbereich ist höchstens 1.200 px breit und hat links und rechts je 16 px Innenabstand.",
       "Eine Karte ist mindestens 260 px breit. Zwischen zwei Karten liegen 20 px Abstand.",
       "Die Karten teilen sich die verfügbare Breite gleichmäßig.",
       "Spaltenzahl: n = abrunden((B + 20) / (260 + 20)).",
-      "B ist die verfügbare Breite: Fensterbreite (höchstens 1 200 px) minus 32 px."
+      "B ist die verfügbare Breite: Fensterbreite (höchstens 1.200 px) minus 32 px."
      ],
      "spalten": []
     }
@@ -21125,7 +21154,7 @@
          }
         ],
         [
-         "1 024 px",
+         "1.024 px",
          {
           "loesung": [
            "992",
@@ -21142,14 +21171,17 @@
          }
         ],
         [
-         "1 440 px",
+         "1.440 px",
          {
           "loesung": [
            "1 168",
+           "1.168",
            "1168",
            "1 168 px",
-           "1 168px",
+           "1.168 px",
            "1168 px",
+           "1 168px",
+           "1.168px",
            "1168px"
           ],
           "punkte": 1
@@ -21169,8 +21201,8 @@
       "loesung": [
        "360 px: B = 328, (328 + 20) / 280 = 1,24, also 1 Spalte",
        "768 px: B = 736, (736 + 20) / 280 = 2,7, also 2 Spalten",
-       "1 024 px: B = 992, (992 + 20) / 280 = 3,61, also 3 Spalten",
-       "1 440 px: Breite auf 1 200 px begrenzt, B = 1 168, (1 168 + 20) / 280 = 4,24, also 4 Spalten"
+       "1.024 px: B = 992, (992 + 20) / 280 = 3,61, also 3 Spalten",
+       "1.440 px: Breite auf 1.200 px begrenzt, B = 1.168, (1.168 + 20) / 280 = 4,24, also 4 Spalten"
       ]
      },
      {
@@ -21238,7 +21270,7 @@
       ],
       "loesung": [
        ".karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; box-sizing: border-box; max-width: 1200px; padding: 0 16px; margin: 0 auto; }",
-       "Mit box-sizing: border-box zählt der Innenabstand zur Höchstbreite von 1 200 px, so wie in der Rechnung."
+       "Mit box-sizing: border-box zählt der Innenabstand zur Höchstbreite von 1.200 px, so wie in der Rechnung."
       ],
       "hinweise": [
        {
@@ -21254,7 +21286,7 @@
         "punkte": 1
        },
        {
-        "text": "Höchstbreite 1 200 px mit 16 px Innenabstand",
+        "text": "Höchstbreite 1.200 px mit 16 px Innenabstand",
         "punkte": 1
        }
       ]
@@ -21585,7 +21617,7 @@
        "Aufwandsentschädigung: 8 · 40,00 € = 320,00 €",
        "Sitzungen: 2 · 8 · 1,5 h · 55,00 € = 1.320,00 €",
        "Auswertung: 12 h · 55,00 € = 660,00 €",
-       "Gesamt: 320 + 1.320 + 660 + 150 = 2.450,00 €"
+       "Gesamt: 320,00 € + 1.320,00 € + 660,00 € + 150,00 € = 2.450,00 €"
       ],
       "hinweise": [
        {
@@ -22163,8 +22195,8 @@
       },
       "loesung": [
        "Je Vorgang: 9 · 1,5 s = 13,5 s",
-       "Je Jahr: 13,5 s · 80 · 5 · 220 = 1 188 000 s",
-       "In Stunden: 1 188 000 s / 3 600 = 330 Stunden pro Jahr"
+       "Je Jahr: 13,5 s · 80 · 5 · 220 = 1.188.000 s",
+       "In Stunden: 1.188.000 s / 3.600 = 330 Stunden pro Jahr"
       ],
       "hinweise": [
        {
@@ -22207,15 +22239,15 @@
      "zeilen": [
       [
        "Katalogsuche",
-       "4 200"
+       "4.200"
       ],
       [
        "Mein Konto und Verlängern",
-       "2 600"
+       "2.600"
       ],
       [
        "Öffnungszeiten und Anfahrt",
-       "1 500"
+       "1.500"
       ],
       [
        "Veranstaltungen",
@@ -22379,7 +22411,7 @@
        "1"
       ],
       "loesung": [
-       "Summe aller Aufrufe: 4 200 + 2 600 + 1 500 + 900 + 600 + 200 = 10 000",
+       "Summe aller Aufrufe: 4.200 + 2.600 + 1.500 + 900 + 600 + 200 = 10.000",
        "Katalogsuche 42 %, Mein Konto 26 %, Öffnungszeiten 15 %, Veranstaltungen 9 %, Digitale Ausleihe 6 %, Über uns 2 %"
       ]
      },
@@ -22459,7 +22491,7 @@
    "herkunft": 92,
    "firma": "Onlineshop Speichenwerk",
    "ausgangssituation": [
-    "Der Onlineshop Speichenwerk verkauft 1 800 Fahrradteile. Alle 60 Kategorien stehen bisher in einer einzigen, alphabetisch sortierten Liste am linken Rand, z. B. „Bremsbeläge Scheibe“, „Bremsbeläge Felge“, „Bremshebel“, „Kassetten“, „Ketten“, „Kettenblätter“. Kunden finden Teile nicht, die im Shop vorhanden sind.",
+    "Der Onlineshop Speichenwerk verkauft 1.800 Fahrradteile. Alle 60 Kategorien stehen bisher in einer einzigen, alphabetisch sortierten Liste am linken Rand, z. B. „Bremsbeläge Scheibe“, „Bremsbeläge Felge“, „Bremshebel“, „Kassetten“, „Ketten“, „Kettenblätter“. Kunden finden Teile nicht, die im Shop vorhanden sind.",
     "Geplant ist ein Kategoriebaum mit 6 Hauptkategorien (Antrieb, Bremsen, Laufräder, Cockpit, Rahmen und Gabel, Zubehör) und je 8 Unterkategorien. Die Produkte sollen sich gleichmäßig verteilen. Ein Produkt wird von der Startseite über Hauptkategorie und Unterkategorie aufgerufen."
    ],
    "aufgabe": {
@@ -22485,7 +22517,7 @@
       },
       "loesung": [
        "Unterkategorien: 6 · 8 = 48",
-       "1 800 / 48 = 37,5 Produkte je Unterkategorie"
+       "1.800 / 48 = 37,5 Produkte je Unterkategorie"
       ],
       "hinweise": [
        {
@@ -23785,23 +23817,23 @@
      "zeilen": [
       [
        "Formular begonnen",
-       "2 000"
+       "2.000"
       ],
       [
        "S1 abgeschlossen",
-       "1 700"
+       "1.700"
       ],
       [
        "S2 abgeschlossen",
-       "1 200"
+       "1.200"
       ],
       [
        "S3 abgeschlossen",
-       "1 100"
+       "1.100"
       ],
       [
        "S4 abgesendet",
-       "1 050"
+       "1.050"
       ]
      ]
     }
@@ -23892,10 +23924,10 @@
        "1"
       ],
       "loesung": [
-       "S1: (2 000 - 1 700) / 2 000 = 15,0 %",
-       "S2: (1 700 - 1 200) / 1 700 = 29,4 %",
-       "S3: (1 200 - 1 100) / 1 200 = 8,3 %",
-       "S4: (1 100 - 1 050) / 1 100 = 4,5 %"
+       "S1: (2.000 - 1.700) / 2.000 = 15,0 %",
+       "S2: (1.700 - 1.200) / 1.700 = 29,4 %",
+       "S3: (1.200 - 1.100) / 1.200 = 8,3 %",
+       "S4: (1.100 - 1.050) / 1.100 = 4,5 %"
       ]
      },
      {
@@ -23916,7 +23948,7 @@
        "1"
       ],
       "loesung": [
-       "1 050 / 2 000 = 52,5 %"
+       "1.050 / 2.000 = 52,5 %"
       ],
       "hinweise": [
        {
@@ -24058,9 +24090,9 @@
      "art": "text",
      "titel": "Bildschirm und Vorgaben",
      "zeilen": [
-      "Touchscreen mit 15,6 Zoll Diagonale und einer Auflösung von 1 920 x 1 080 Pixeln.",
+      "Touchscreen mit 15,6 Zoll Diagonale und einer Auflösung von 1.920 x 1.080 Pixeln.",
       "Jede Bedienfläche ist mindestens 9 mm breit und hoch, zwischen den Flächen liegen mindestens 8 Pixel Abstand.",
-      "Für die Artikelknöpfe steht ein Bereich von 1 200 x 800 Pixeln zur Verfügung.",
+      "Für die Artikelknöpfe steht ein Bereich von 1.200 x 800 Pixeln zur Verfügung.",
       "1 Zoll = 25,4 mm. Pixeldichte = Diagonale in Pixeln / Diagonale in Zoll.",
       "Die Zahl der Spalten (bzw. Zeilen) ist abrunden((Breite + Abstand) / (Knopfgröße + Abstand))."
      ],
@@ -24092,8 +24124,8 @@
        "1"
       ],
       "loesung": [
-       "Diagonale in Pixeln: Wurzel aus (1 920² + 1 080²) = Wurzel aus 4 852 800 = 2 202,91 Pixel",
-       "Pixeldichte: 2 202,91 / 15,6 = 141,21 Pixel je Zoll"
+       "Diagonale in Pixeln: Wurzel aus (1.920² + 1.080²) = Wurzel aus 4.852.800 = 2.202,91 Pixel",
+       "Pixeldichte: 2.202,91 / 15,6 = 141,21 Pixel je Zoll"
       ],
       "hinweise": [
        {
@@ -24186,7 +24218,7 @@
       ],
       "loesung": [
        "Ein Knopf braucht mit Abstand 100 + 8 = 108 Pixel.",
-       "Spalten: abrunden((1 200 + 8) / 108) = 11; Zeilen: abrunden((800 + 8) / 108) = 7",
+       "Spalten: abrunden((1.200 + 8) / 108) = 11; Zeilen: abrunden((800 + 8) / 108) = 7",
        "11 · 7 = 77 Knöpfe"
       ],
       "hinweise": [
@@ -24570,13 +24602,12 @@
          {
           "loesung": [
            "910,00",
-           "910,00 €",
            "910",
+           "910,00 €",
+           "910 €",
            "910.00",
            "910 Euro",
-           "910,00 € €",
            "910Euro",
-           "910 €",
            "910€",
            "910 EUR",
            "910EUR",
@@ -24609,44 +24640,55 @@
          },
          {
           "loesung": [
-           "3 360,00",
            "3.360,00",
+           "3 360,00",
            "3360,00",
-           "3.360,00 €",
-           "3 360",
+           "3.360",
            "3360",
+           "3.360,00 €",
+           "3360,00 €",
+           "3.360 €",
+           "3360 €",
+           "3 360",
            "3360.00",
            "3 360 Euro",
-           "3360,00 €",
-           "3.360,00 € €",
+           "3.360 Euro",
+           "3360 Euro",
            "3 360Euro",
+           "3.360Euro",
+           "3360Euro",
            "3 360 €",
            "3 360€",
-           "3 360 EUR",
-           "3 360EUR",
-           "3360 Euro",
-           "3360Euro",
-           "3360 €",
+           "3.360€",
            "3360€",
+           "3 360 EUR",
+           "3.360 EUR",
            "3360 EUR",
+           "3 360EUR",
+           "3.360EUR",
            "3360EUR",
            "3 360,00 Euro",
+           "3.360,00 Euro",
+           "3360,00 Euro",
            "3 360,00Euro",
+           "3.360,00Euro",
+           "3360,00Euro",
            "3 360,00 €",
            "3 360,00€",
+           "3.360,00€",
+           "3360,00€",
            "3 360,00 EUR",
+           "3.360,00 EUR",
+           "3360,00 EUR",
            "3 360,00EUR",
+           "3.360,00EUR",
+           "3360,00EUR",
            "3360.00 Euro",
            "3360.00Euro",
            "3360.00 €",
            "3360.00€",
            "3360.00 EUR",
-           "3360.00EUR",
-           "3360,00 Euro",
-           "3360,00Euro",
-           "3360,00€",
-           "3360,00 EUR",
-           "3360,00EUR"
+           "3360.00EUR"
           ],
           "punkte": 1
          }
@@ -24665,44 +24707,55 @@
          },
          {
           "loesung": [
-           "13 440,00",
            "13.440,00",
+           "13 440,00",
            "13440,00",
-           "13.440,00 €",
-           "13 440",
+           "13.440",
            "13440",
+           "13.440,00 €",
+           "13440,00 €",
+           "13.440 €",
+           "13440 €",
+           "13 440",
            "13440.00",
            "13 440 Euro",
-           "13440,00 €",
-           "13.440,00 € €",
+           "13.440 Euro",
+           "13440 Euro",
            "13 440Euro",
+           "13.440Euro",
+           "13440Euro",
            "13 440 €",
            "13 440€",
-           "13 440 EUR",
-           "13 440EUR",
-           "13440 Euro",
-           "13440Euro",
-           "13440 €",
+           "13.440€",
            "13440€",
+           "13 440 EUR",
+           "13.440 EUR",
            "13440 EUR",
+           "13 440EUR",
+           "13.440EUR",
            "13440EUR",
            "13 440,00 Euro",
+           "13.440,00 Euro",
+           "13440,00 Euro",
            "13 440,00Euro",
+           "13.440,00Euro",
+           "13440,00Euro",
            "13 440,00 €",
            "13 440,00€",
+           "13.440,00€",
+           "13440,00€",
            "13 440,00 EUR",
+           "13.440,00 EUR",
+           "13440,00 EUR",
            "13 440,00EUR",
+           "13.440,00EUR",
+           "13440,00EUR",
            "13440.00 Euro",
            "13440.00Euro",
            "13440.00 €",
            "13440.00€",
            "13440.00 EUR",
-           "13440.00EUR",
-           "13440,00 Euro",
-           "13440,00Euro",
-           "13440,00€",
-           "13440,00 EUR",
-           "13440,00EUR"
+           "13440.00EUR"
           ],
           "punkte": 1
          }
@@ -25032,8 +25085,8 @@
      "art": "text",
      "titel": "Zahlen des Tests",
      "zeilen": [
-      "Variante A: 4 800 Besucher, 192 Bestellungen",
-      "Variante B: 5 000 Besucher, 260 Bestellungen",
+      "Variante A: 4.800 Besucher, 192 Bestellungen",
+      "Variante B: 5.000 Besucher, 260 Bestellungen",
       "Im Monat besuchen etwa 60.000 Personen den Shop. Ein Auftrag bringt im Mittel 45,00 € Umsatz."
      ],
      "spalten": []
@@ -25072,7 +25125,7 @@
       "nr": "ab",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Konversionsraten in Prozent und der relativen Steigerung von B gegenüber A in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Tabelle mit den Konversionsraten und der relativen Steigerung von B gegenüber A, jeweils in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -25136,8 +25189,8 @@
        "1"
       ],
       "loesung": [
-       "A: 192 / 4 800 = 4,0 %",
-       "B: 260 / 5 000 = 5,2 %",
+       "A: 192 / 4.800 = 4,0 %",
+       "B: 260 / 5.000 = 5,2 %",
        "Steigerung: (5,2 % - 4,0 %) / 4,0 % = 30 %"
       ]
      },
@@ -25159,7 +25212,7 @@
        "1"
       ],
       "loesung": [
-       "60 000 · (0,052 - 0,040) = 60 000 · 0,012 = 720 Bestellungen pro Monat"
+       "60.000 · (0,052 - 0,040) = 60.000 · 0,012 = 720 Bestellungen pro Monat"
       ],
       "hinweise": [
        {
@@ -25167,7 +25220,7 @@
         "punkte": 1
        },
        {
-        "text": "mal 60 000 Besucher",
+        "text": "mal 60.000 Besucher",
         "punkte": 1
        }
       ]
@@ -25368,13 +25421,13 @@
        "1"
       ],
       "loesung": [
-       "Fehlbedienungen pro Jahr: 400 · 2 · 46 = 36 800",
-       "Zeit: 36 800 · 4 min = 147 200 min",
-       "147 200 min / 60 = 2 453,333... h, rund 2 453,33 Stunden"
+       "Fehlbedienungen pro Jahr: 400 · 2 · 46 = 36.800",
+       "Zeit: 36.800 · 4 min = 147.200 min",
+       "147.200 min / 60 = 2.453,333... h, rund 2.453,33 Stunden"
       ],
       "hinweise": [
        {
-        "text": "36 800 Fehlbedienungen",
+        "text": "36.800 Fehlbedienungen",
         "punkte": 1
        },
        {
@@ -25403,11 +25456,11 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 2 500,00 Stunden."
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 2.500 Stunden."
       },
       "loesung": [
        "2.453,33 h · 45,00 € = 110.399,85 € pro Jahr",
-       "Mit dem Ersatzwert 2.500,00 Stunden ergeben sich 112.500,00 €; auch dieses Ergebnis wird anerkannt."
+       "Mit dem Ersatzwert 2.500 Stunden ergeben sich 112.500,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -25468,7 +25521,7 @@
        "1"
       ],
       "loesung": [
-       "60.000,00 € / 88.320,00 € · 12 Monate = 8,15 Monate, also nach etwa 9 Monaten",
+       "60.000,00 € / 88.319,88 € · 12 Monate = 8,15 Monate, also nach etwa 9 Monaten",
        "Mit dem Ersatzwert ergeben sich 9,00 Monate; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -25515,7 +25568,7 @@
    "firma": "Steuerkanzlei Albers und Partner",
    "ausgangssituation": [
     "Die Steuerkanzlei Albers und Partner erstellt mit einer selbst entwickelten Desktop-Anwendung Monatsberichte für ihre Mandanten. Nach dem Klick auf „Bericht erstellen“ friert das Fenster ein: Es zeigt keinen Fortschritt und lässt sich nicht verschieben.",
-    "Viele Mitarbeitende klicken mehrmals oder beenden das Programm über den Task-Manager; dann entstehen doppelte oder halbe Berichte. Ein großer Bericht verarbeitet 1 800 Buchungen, das Programm schafft gleichmäßig 20 Buchungen pro Sekunde. Den bisherigen Code zeigt Anlage 1."
+    "Viele Mitarbeitende klicken mehrmals oder beenden das Programm über den Task-Manager; dann entstehen doppelte oder halbe Berichte. Ein großer Bericht verarbeitet 1.800 Buchungen, das Programm schafft gleichmäßig 20 Buchungen pro Sekunde. Den bisherigen Code zeigt Anlage 1."
    ],
    "anlagen": [
     {
@@ -25624,7 +25677,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 800 / 20 = 90 Sekunden"
+       "1.800 / 20 = 90 Sekunden"
       ],
       "hinweise": [
        {
@@ -25649,7 +25702,7 @@
       },
       "loesung": [
        "36 · 20 = 720 Buchungen",
-       "720 / 1 800 = 40 %"
+       "720 / 1.800 = 40 %"
       ],
       "hinweise": [
        {
@@ -26134,7 +26187,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verbesserung der mittleren Zeit vom 1 in Prozent. zum 3. Versuch in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Verbesserung der mittleren Zeit vom 1. zum 3. Versuch in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -26233,7 +26286,7 @@
    "herkunft": 108,
    "firma": "Fahrschule Spurwechsel",
    "ausgangssituation": [
-    "Die Fahrschule Spurwechsel bietet ihren Schülern eine eigene App zum Üben der Theoriefragen an. Im letzten Halbjahr wurde die App 1 200 Mal installiert. Nach 7 Tagen nutzten sie noch 420 Personen, nach 30 Tagen noch 180.",
+    "Die Fahrschule Spurwechsel bietet ihren Schülern eine eigene App zum Üben der Theoriefragen an. Im letzten Halbjahr wurde die App 1.200 Mal installiert. Nach 7 Tagen nutzten sie noch 420 Personen, nach 30 Tagen noch 180.",
     "Viele Schüler sagen, die App sei langweilig, und sie wüssten nicht, wie weit sie schon sind. Ein Mitarbeiter macht Vorschläge (Anlage 1). Die Fahrschule möchte, dass nach 30 Tagen mindestens 25 % der Installationen aktiv sind."
    ],
    "anlagen": [
@@ -26316,7 +26369,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "420 / 1 200 = 35 %"
+       "420 / 1.200 = 35 %"
       ],
       "hinweise": [
        {
@@ -26340,11 +26393,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "180 / 1 200 = 15 %"
+       "180 / 1.200 = 15 %"
       ],
       "hinweise": [
        {
-        "text": "Bezug auf 1 200 Installationen",
+        "text": "Bezug auf 1.200 Installationen",
         "punkte": 1
        }
       ]
@@ -26364,7 +26417,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 · 0,25 = 300 aktive Personen",
+       "1.200 · 0,25 = 300 aktive Personen",
        "300 - 180 = 120 Personen mehr als heute"
       ],
       "hinweise": [
@@ -26643,8 +26696,8 @@
       },
       "loesung": [
        "Ersparnis je Buchung: 70 s - 30 s = 40 s",
-       "Je Jahr: 40 s · 2 · 60 · 220 = 1 056 000 s",
-       "1 056 000 s / 3 600 = 293,33 Stunden"
+       "Je Jahr: 40 s · 2 · 60 · 220 = 1.056.000 s",
+       "1.056.000 s / 3.600 = 293,33 Stunden"
       ],
       "hinweise": [
        {
@@ -26674,11 +26727,11 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 300,00 Stunden."
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 300 Stunden."
       },
       "loesung": [
        "293,33 h · 42,00 € = 12.319,86 € pro Jahr",
-       "Mit dem Ersatzwert 300,00 Stunden ergeben sich 12.600,00 €; auch dieses Ergebnis wird anerkannt."
+       "Mit dem Ersatzwert 300 Stunden ergeben sich 12.600,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -27167,7 +27220,7 @@
    "herkunft": 112,
    "firma": "Wohnungsgenossenschaft Rosenranke",
    "ausgangssituation": [
-    "Die Wohnungsgenossenschaft Rosenranke zeigt ihren 1 400 Mieterhaushalten im Mieterportal den monatlichen Verbrauch an Heizung, Warmwasser und Kaltwasser als Liniendiagramm.",
+    "Die Wohnungsgenossenschaft Rosenranke zeigt ihren 1.400 Mieterhaushalten im Mieterportal den monatlichen Verbrauch an Heizung, Warmwasser und Kaltwasser als Liniendiagramm.",
     "Die Linien unterscheiden sich nur durch die Farbe: Heizung Orange #FFA500, Warmwasser Rot #D32F2F, Kaltwasser Grün #8BC34A. Alle Linien sind 1 Pixel dick und liegen auf weißem Grund. Die Legende steht unter dem Diagramm.",
     "Annahmen und Leuchtdichten stehen in Anlage 1."
    ],
@@ -27202,7 +27255,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Personen",
+       "einheit": "Nutzer",
        "ergebnis": 59.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1
@@ -27412,7 +27465,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Vergrößerung in Prozent, bei der ein Fenster mit 1 280 CSS-Pixeln Breite nur noch 320 CSS-Pixel breit ist."
+       "Berechnen Sie die Vergrößerung in Prozent, bei der ein Fenster mit 1.280 CSS-Pixeln Breite nur noch 320 CSS-Pixel breit ist."
       ],
       "punkte": 2,
       "antwort": {
@@ -27426,7 +27479,7 @@
        "1"
       ],
       "loesung": [
-       "1 280 / 320 = 4, also 400 %"
+       "1.280 / 320 = 4, also 400 %"
       ],
       "hinweise": [
        {
@@ -27959,7 +28012,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 500 · 0,02 = 30 Fehlchargen je Monat",
+       "1.500 · 0,02 = 30 Fehlchargen je Monat",
        "30 · 12 = 360 Fehlchargen je Jahr"
       ],
       "hinweise": [
@@ -28015,7 +28068,7 @@
        "ersatz_ergebnis": 10850.00
       },
       "loesung": [
-       "1 500 · 0,005 · 12 = 90 Fehlchargen je Jahr",
+       "1.500 · 0,005 · 12 = 90 Fehlchargen je Jahr",
        "90 · 35,00 € = 3.150,00 €",
        "12.600,00 € - 3.150,00 € = 9.450,00 € Ersparnis je Jahr",
        "Mit dem Ersatzwert ergeben sich 10.850,00 €; auch dieses Ergebnis wird anerkannt."
@@ -28098,7 +28151,7 @@
    "firma": "Landmaschinenhändler Feldmann",
    "ausgangssituation": [
     "Der Landmaschinenhändler Feldmann bietet 250 Werkstätten einen Ersatzteilkatalog im Web an. Das Suchfeld soll beim Tippen passende Teile vorschlagen. In der ersten Version sendet der Browser nach jedem getippten Zeichen eine Anfrage an den Server.",
-    "Die Werkstätten suchen meist mit Teilenummern wie „AL-204 778“ oder mit Begriffen wie „Zapfwellenschutz“.",
+    "Die Werkstätten suchen meist mit Teilenummern wie „AL-204.778“ oder mit Begriffen wie „Zapfwellenschutz“.",
     "Messwerte: Jede Werkstatt sucht täglich im Mittel 16-mal. Ein Suchbegriff hat im Mittel 12 Zeichen. Zwischen zwei Zeichen liegen im Mittel 200 Millisekunden.",
     "Geplant ist eine Verzögerung (Debounce): Die Anfrage wird erst gesendet, wenn 300 Millisekunden lang kein Zeichen getippt wurde, und erst ab 3 Zeichen."
    ],
@@ -28124,8 +28177,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "250 · 16 = 4 000 Suchen je Tag",
-       "4 000 · 12 = 48 000 Anfragen je Tag"
+       "250 · 16 = 4.000 Suchen je Tag",
+       "4.000 · 12 = 48.000 Anfragen je Tag"
       ],
       "hinweise": [
        {
@@ -28150,7 +28203,7 @@
       },
       "loesung": [
        "Zwischen den Zeichen liegen nur 200 ms, die 300 ms werden erst nach dem letzten Zeichen erreicht.",
-       "Je Suche eine Anfrage: 250 · 16 = 4 000 Anfragen je Tag"
+       "Je Suche eine Anfrage: 250 · 16 = 4.000 Anfragen je Tag"
       ],
       "hinweise": [
        {
@@ -28175,7 +28228,7 @@
        "ersatz_ergebnis": 90.0
       },
       "loesung": [
-       "(48 000 - 4 000) / 48 000 = 0,91666...",
+       "(48.000 - 4.000) / 48.000 = 0,91666...",
        "Einsparung 91,7 %",
        "Mit dem Ersatzwert ergeben sich 90,0 %; auch dieses Ergebnis wird anerkannt."
       ],
@@ -28187,7 +28240,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 50 000 und 5 000 Anfragen pro Tag."
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 50.000 und 5.000 Anfragen pro Tag."
       }
      },
      {
@@ -28279,7 +28332,7 @@
        "zeilen": 7
       },
       "loesung": [
-       "Teilenummern werden ohne Leerzeichen, Bindestriche und Groß- und Kleinschreibung verglichen, damit „al204778“ das Teil „AL-204 778“ findet.",
+       "Teilenummern werden ohne Leerzeichen, Bindestriche und Groß- und Kleinschreibung verglichen, damit „al204778“ das Teil „AL-204.778“ findet.",
        "Kleine Tippfehler werden toleriert, z. B. „Zapfwelenschutz“.",
        "Synonyme und alte Teilenummern führen zum aktuellen Teil, z. B. „Gelenkwellenschutz“.",
        "Die Vorschläge zeigen Teilenummer, Name, passende Maschinen und ein kleines Bild."
@@ -28587,7 +28640,7 @@
    "herkunft": 118,
    "firma": "Umzugsunternehmen Kistenweg",
    "ausgangssituation": [
-    "Das Umzugsunternehmen Kistenweg verwaltet seine Aufträge in einer Webanwendung. Die Auftragsliste lädt alle 2 350 Aufträge der letzten Jahre auf einmal und zeigt 14 Spalten, u. a. Auftragsnummer, Umzugstermin, Kunde, Start- und Zieladresse, Status, Zahl der Packer und Rechnungsbetrag. Das Laden dauert über 20 Sekunden.",
+    "Das Umzugsunternehmen Kistenweg verwaltet seine Aufträge in einer Webanwendung. Die Auftragsliste lädt alle 2.350 Aufträge der letzten Jahre auf einmal und zeigt 14 Spalten, u. a. Auftragsnummer, Umzugstermin, Kunde, Start- und Zieladresse, Status, Zahl der Packer und Rechnungsbetrag. Das Laden dauert über 20 Sekunden.",
     "Die Disponenten suchen fast immer offene Aufträge der nächsten zwei Wochen. Offene Aufträge machen 18 % des Bestands aus. Sortieren ist nur über die Spalte Auftragsnummer möglich.",
     "Die Packer im Außendienst öffnen die Liste am Smartphone und müssen seitlich scrollen.",
     "Geplant ist eine Anzeige von 25 Aufträgen je Seite."
@@ -28614,7 +28667,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 350 / 25 = 94 Seiten"
+       "2.350 / 25 = 94 Seiten"
       ],
       "hinweise": [
        {
@@ -28638,7 +28691,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 350 · 0,18 = 423 offene Aufträge"
+       "2.350 · 0,18 = 423 offene Aufträge"
       ],
       "hinweise": [
        {
@@ -28692,7 +28745,7 @@
       },
       "loesung": [
        "Die Datenbank liefert nur die 25 Datensätze der Seite, z. B. mit LIMIT 25 OFFSET 50; Ladezeit und Datenmenge sinken stark.",
-       "Der Browser muss nicht alle 2 350 Datensätze im Speicher halten; das entlastet besonders Smartphones.",
+       "Der Browser muss nicht alle 2.350 Datensätze im Speicher halten; das entlastet besonders Smartphones.",
        "Filter und Sortierung laufen mit Index in der Datenbank und gelten für den ganzen Bestand."
       ],
       "hinweise": [
@@ -29133,7 +29186,7 @@
    "ausgangssituation": [
     "Der Lebensmittelgroßhandel Frischkontor kommissioniert Ware im Kühlhaus bei minus 22 °C. Die Mitarbeitenden tragen dicke Handschuhe und nutzen Handscanner mit kleinem Touchscreen und Hardwaretasten. Im Kühlhaus ist es laut durch Aggregate und Stapler.",
     "Die App zeigt nach jedem Scan einen kurzen grünen Haken oder ein rotes Kreuz an, ein Ton fehlt. Die Mitarbeitenden schauen beim Scannen auf die Ware, nicht auf den Bildschirm. Bei falscher Menge muss man auf eine kleine Zahl tippen und eine Bildschirmtastatur nutzen.",
-    "Messwerte: Am Tag gibt es 9 000 Scans. 1,2 % führen zu einer Fehlbuchung, die später im Büro korrigiert werden muss, im Mittel 5 Minuten je Fall. Mit einer neuen Oberfläche soll die Quote auf 0,3 % sinken. Es wird mit 250 Arbeitstagen gerechnet."
+    "Messwerte: Am Tag gibt es 9.000 Scans. 1,2 % führen zu einer Fehlbuchung, die später im Büro korrigiert werden muss, im Mittel 5 Minuten je Fall. Mit einer neuen Oberfläche soll die Quote auf 0,3 % sinken. Es wird mit 250 Arbeitstagen gerechnet."
    ],
    "aufgabe": {
     "titel": "Scanner-App für das Kühlhaus gestalten",
@@ -29190,7 +29243,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 000 · 0,012 = 108 Fehlbuchungen",
+       "9.000 · 0,012 = 108 Fehlbuchungen",
        "108 · 5 min = 540 min = 9 Stunden je Tag"
       ],
       "hinweise": [
@@ -29215,7 +29268,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 000 · 0,003 = 27 Fehlbuchungen",
+       "9.000 · 0,003 = 27 Fehlbuchungen",
        "27 · 5 min = 135 min = 2,25 Stunden je Tag"
       ],
       "hinweise": [
@@ -29242,8 +29295,8 @@
       },
       "loesung": [
        "9 h - 2,25 h = 6,75 h je Tag",
-       "6,75 h · 250 = 1 687,5 Stunden je Jahr",
-       "Mit dem Ersatzwert ergeben sich 1 500,0 Stunden; auch dieses Ergebnis wird anerkannt."
+       "6,75 h · 250 = 1.687,5 Stunden je Jahr",
+       "Mit dem Ersatzwert ergeben sich 1.500,0 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -29773,7 +29826,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Flesch-Wert des Mustertextes mit dem gerundeten ASW aus bc) und der ungerundeten ASL. Runden Sie. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Flesch-Wert des Mustertextes mit dem gerundeten ASW aus bc) und der ungerundeten ASL. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -30063,7 +30116,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nutzwert von Prototyp A. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Nutzwert von Prototyp A in Punkten. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -30090,7 +30143,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nutzwert von Prototyp B. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Nutzwert von Prototyp B in Punkten. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -30269,7 +30322,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "180 · 12 min = 2 160 min = 36 h",
+       "180 · 12 min = 2.160 min = 36 h",
        "30 % von 180 = 54 Testfälle, 54 · 12 min = 648 min = 10,8 h",
        "36 h + 10,8 h = 46,8 h"
       ],
@@ -30345,7 +30398,7 @@
    "firma": "Spedition Hagedorn",
    "ausgangssituation": [
     "Die Spedition Hagedorn hat ihre Lagerverwaltung von einem kleinen Softwarehaus entwickeln lassen. Die Zahlen aus dem Systemtest stehen in Anlage 1.",
-    "Die Spedition verlangt für die Freigabe eines Moduls eine Fehlerdichte von höchstens 2,0 Fehlern je 1 000 Codezeilen (KLOC)."
+    "Die Spedition verlangt für die Freigabe eines Moduls eine Fehlerdichte von höchstens 2,0 Fehlern je 1.000 Codezeilen (KLOC)."
    ],
    "anlagen": [
     {
@@ -30360,17 +30413,17 @@
      "zeilen": [
       [
        "Wareneingang",
-       "12 500",
+       "12.500",
        "30"
       ],
       [
        "Kommissionierung",
-       "8 000",
+       "8.000",
        "36"
       ],
       [
        "Versand",
-       "20 000",
+       "20.000",
        "22"
       ]
      ]
@@ -30433,10 +30486,10 @@
        "1"
       ],
       "loesung": [
-       "Fehlerdichte = Fehler / Codezeilen · 1 000",
-       "Wareneingang: 30 / 12 500 · 1 000 = 2,4",
-       "Kommissionierung: 36 / 8 000 · 1 000 = 4,5",
-       "Versand: 22 / 20 000 · 1 000 = 1,1"
+       "Fehlerdichte = Fehler / Codezeilen · 1.000",
+       "Wareneingang: 30 / 12.500 · 1.000 = 2,4",
+       "Kommissionierung: 36 / 8.000 · 1.000 = 4,5",
+       "Versand: 22 / 20.000 · 1.000 = 1,1"
       ]
      },
      {
@@ -30457,7 +30510,7 @@
        "1"
       ],
       "loesung": [
-       "88 Fehler / 40 500 Zeilen · 1 000 = 2,1728...",
+       "88 Fehler / 40.500 Zeilen · 1.000 = 2,1728...",
        "rund 2,17 Fehler je KLOC"
       ],
       "hinweise": [
@@ -30521,7 +30574,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie, um wie viele Fehler die Kommissionierung über der Fehlerzahl liegt, die der Zielwert zulässt."
@@ -30538,7 +30591,7 @@
        "1"
       ],
       "loesung": [
-       "zulässig: 2,0 · 8 000 / 1 000 = 16 Fehler",
+       "zulässig: 2,0 · 8.000 / 1.000 = 16 Fehler",
        "36 - 16 = 20 Fehler zu viel"
       ],
       "hinweise": [
@@ -31048,7 +31101,7 @@
       "loesung": [
        "prozent = 5, dann 5 + 3 = 8, dann 8 + 10 = 18",
        "die Schleife senkt auf 15",
-       "120 · 15 / 100 = 18,00 €"
+       "120,00 € · 15 / 100 = 18,00 €"
       ],
       "hinweise": [
        {
@@ -31080,7 +31133,7 @@
       ],
       "loesung": [
        "prozent bleibt 0, dann 0 + 3 = 3; der Gutschein ist ungültig",
-       "60 · 3 / 100 = 1,80 €"
+       "60,00 € · 3 / 100 = 1,80 €"
       ],
       "hinweise": [
        {
@@ -31353,10 +31406,10 @@
        "1"
       ],
       "loesung": [
-       "80 · 1,2 = 96",
-       "96 + 15 = 111",
-       "111 + 2 · 10 = 131",
-       "131 · 0,9 = 117,90 €"
+       "80,00 € · 1,2 = 96,00 €",
+       "96,00 € + 15,00 € = 111,00 €",
+       "111,00 € + 2 · 10,00 € = 131,00 €",
+       "131,00 € · 0,9 = 117,90 €"
       ],
       "hinweise": [
        {
@@ -31699,7 +31752,7 @@
    "ausgangssituation": [
     "Das Analyselabor Probenhof entwickelt sein Laborinformationssystem selbst weiter. Vor jedem Release läuft ein Werkzeug zur statischen Codeanalyse. Die Befunde für den neuen Stand stehen in Anlage 1.",
     "Die zwei Blocker: Bei einem Fehler zeigt die Weboberfläche den vollständigen Stacktrace mit Tabellen- und Servernamen an, und ein Datenbankpasswort steht im Quelltext, der in der Versionsverwaltung liegt.",
-    "Das Quality Gate des Labors verlangt: kein Blocker, kein kritischer Befund und höchstens 3 % duplizierte Zeilen im neuen Code. Im neuen Code mit 2 400 Zeilen meldet das Werkzeug 60 duplizierte Zeilen."
+    "Das Quality Gate des Labors verlangt: kein Blocker, kein kritischer Befund und höchstens 3 % duplizierte Zeilen im neuen Code. Im neuen Code mit 2.400 Zeilen meldet das Werkzeug 60 duplizierte Zeilen."
    ],
    "anlagen": [
     {
@@ -31760,8 +31813,8 @@
        "1"
       ],
       "loesung": [
-       "2 · 60 + 5 · 30 + 18 · 20 + 120 · 5 = 120 + 150 + 360 + 600 = 1 230 Minuten",
-       "1 230 / 60 = 20,5 Stunden"
+       "2 · 60 + 5 · 30 + 18 · 20 + 120 · 5 = 120 + 150 + 360 + 600 = 1.230 Minuten",
+       "1.230 / 60 = 20,5 Stunden"
       ],
       "hinweise": [
        {
@@ -31816,7 +31869,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 / 2 400 = 0,025 = 2,5 %"
+       "60 / 2.400 = 0,025 = 2,5 %"
       ],
       "hinweise": [
        {
@@ -32250,7 +32303,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 120 · 0,8 + 60 · 0,8 = 192 + 48 = 240,00 €"
+       "2 · 120,00 € · 0,8 + 60,00 € · 0,8 = 192,00 € + 48,00 € = 240,00 €"
       ],
       "hinweise": [
        {
@@ -32274,7 +32327,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 120 + 60 = 300,00 €"
+       "2 · 120,00 € + 60,00 € = 300,00 €"
       ],
       "hinweise": [
        {
@@ -32299,8 +32352,8 @@
        "ersatz_ergebnis": 3150.00
       },
       "loesung": [
-       "300 - 240 = 60,00 € je Familie",
-       "45 · 60 = 2.700,00 €",
+       "300,00 € - 240,00 € = 60,00 € je Familie",
+       "45 · 60,00 € = 2.700,00 €",
        "Mit dem Ersatzwert ergeben sich 3.150,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -32580,7 +32633,7 @@
        "1"
       ],
       "loesung": [
-       "F1 12 · 10 = 120, F2 40 · 0,5 = 20, F3 6 · 15 = 90, F4 1 · 5 = 5, F5 300 · 0,1 = 30",
+       "F1 12 · 10 = 120, F2 40 · 0,5 = 20, F3 6 · 15 = 90, F4 1 · 5 = 5, F5.300 · 0,1 = 30",
        "Reihenfolge nach Mehrarbeit: F1, F3, F5, F2, F4"
       ]
      },
@@ -32753,7 +32806,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "320 · 6 min = 1 920 min = 32 Stunden"
+       "320 · 6 min = 1.920 min = 32 Stunden"
       ],
       "hinweise": [
        {
@@ -32922,7 +32975,7 @@
    "herkunft": 135,
    "firma": "Freibad Kieselgrund",
    "ausgangssituation": [
-    "Das Freibad Kieselgrund verkauft Eintrittskarten nur noch online mit festen Zeitfenstern. Im Pflichtenheft steht: Die mittlere Antwortzeit beträgt höchstens 800 ms, 95 % aller Anfragen sind in höchstens 1 500 ms beantwortet. An heißen Tagen werden bis zu 200 gleichzeitige Nutzer erwartet.",
+    "Das Freibad Kieselgrund verkauft Eintrittskarten nur noch online mit festen Zeitfenstern. Im Pflichtenheft steht: Die mittlere Antwortzeit beträgt höchstens 800 ms, 95 % aller Anfragen sind in höchstens 1.500 ms beantwortet. An heißen Tagen werden bis zu 200 gleichzeitige Nutzer erwartet.",
     "Ein erster Lasttest mit 50 gleichzeitigen Nutzern lieferte für den Schritt Bezahlen 20 Antwortzeiten, siehe Anlage 1. Das 95. Perzentil wird nach dem Rangverfahren bestimmt: Rang = aufgerundet (0,95 · Anzahl der Werte); das Perzentil ist der Wert an diesem Rang."
    ],
    "anlagen": [
@@ -32932,7 +32985,7 @@
      "titel": "Antwortzeiten Bezahlen in ms (sortiert)",
      "zeilen": [
       "310, 340, 360, 380, 400, 420, 450, 470, 500, 520,",
-      "560, 600, 640, 700, 780, 900, 1 100, 1 350, 1 700, 2 600"
+      "560, 600, 640, 700, 780, 900, 1.100, 1.350, 1.700, 2.600"
      ],
      "spalten": []
     }
@@ -32962,8 +33015,8 @@
        "1"
       ],
       "loesung": [
-       "Summe 15 080 ms",
-       "15 080 / 20 = 754 ms"
+       "Summe 15.080 ms",
+       "15.080 / 20 = 754 ms"
       ],
       "hinweise": [
        {
@@ -33022,7 +33075,7 @@
       ],
       "loesung": [
        "0,95 · 20 = 19, aufgerundet 19",
-       "der 19. Wert ist 1 700 ms"
+       "der 19. Wert ist 1.700 ms"
       ],
       "hinweise": [
        {
@@ -33055,7 +33108,7 @@
          }
         ],
         [
-         "95 % in höchstens 1 500 ms",
+         "95 % in höchstens 1.500 ms",
          {
           "loesung": [
            "nein"
@@ -33079,7 +33132,7 @@
       ],
       "loesung": [
        "Mittelwert 754 ms ≤ 800 ms: ja",
-       "95. Perzentil 1 700 ms > 1 500 ms: nein",
+       "95. Perzentil 1.700 ms > 1.500 ms: nein",
        "50 statt 200 gleichzeitige Nutzer: nein"
       ]
      },
@@ -33607,7 +33660,7 @@
    "herkunft": 138,
    "firma": "Stadtbibliothek Bücherbrunn",
    "ausgangssituation": [
-    "Die Stadtbibliothek Bücherbrunn zieht ihren Katalog und die laufenden Ausleihen aus einem alten System in eine neue SQL-Datenbank (SQLite) um. Im alten System gab es 48 210 Medien und 3 105 offene Ausleihen. Nach der Migration zählt die neue Datenbank 48 210 Medien und 3 098 Ausleihen.",
+    "Die Stadtbibliothek Bücherbrunn zieht ihren Katalog und die laufenden Ausleihen aus einem alten System in eine neue SQL-Datenbank (SQLite) um. Im alten System gab es 48.210 Medien und 3.105 offene Ausleihen. Nach der Migration zählt die neue Datenbank 48.210 Medien und 3.098 Ausleihen.",
     "Ein Ausschnitt der neuen Tabellen steht in Anlage 1."
    ],
    "anlagen": [
@@ -33742,7 +33795,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 105 - 3 098 = 7 Ausleihen"
+       "3.105 - 3.098 = 7 Ausleihen"
       ],
       "hinweise": [
        {
@@ -33767,7 +33820,7 @@
        "ersatz_ergebnis": 0.29
       },
       "loesung": [
-       "7 / 3 105 = 0,002254",
+       "7 / 3.105 = 0,002254",
        "rund 0,23 %",
        "Mit dem Ersatzwert ergeben sich 0,29 %; auch dieses Ergebnis wird anerkannt."
       ],
@@ -34145,13 +34198,12 @@
          {
           "loesung": [
            "320,00",
-           "320,00 €",
            "320",
+           "320,00 €",
+           "320 €",
            "320.00",
            "320 Euro",
-           "320,00 € €",
            "320Euro",
-           "320 €",
            "320€",
            "320 EUR",
            "320EUR",
@@ -34174,44 +34226,55 @@
          "Entwurf",
          {
           "loesung": [
-           "1 440,00",
            "1.440,00",
+           "1 440,00",
            "1440,00",
-           "1.440,00 €",
-           "1 440",
+           "1.440",
            "1440",
+           "1.440,00 €",
+           "1440,00 €",
+           "1.440 €",
+           "1440 €",
+           "1 440",
            "1440.00",
            "1 440 Euro",
-           "1440,00 €",
-           "1.440,00 € €",
+           "1.440 Euro",
+           "1440 Euro",
            "1 440Euro",
+           "1.440Euro",
+           "1440Euro",
            "1 440 €",
            "1 440€",
-           "1 440 EUR",
-           "1 440EUR",
-           "1440 Euro",
-           "1440Euro",
-           "1440 €",
+           "1.440€",
            "1440€",
+           "1 440 EUR",
+           "1.440 EUR",
            "1440 EUR",
+           "1 440EUR",
+           "1.440EUR",
            "1440EUR",
            "1 440,00 Euro",
+           "1.440,00 Euro",
+           "1440,00 Euro",
            "1 440,00Euro",
+           "1.440,00Euro",
+           "1440,00Euro",
            "1 440,00 €",
            "1 440,00€",
+           "1.440,00€",
+           "1440,00€",
            "1 440,00 EUR",
+           "1.440,00 EUR",
+           "1440,00 EUR",
            "1 440,00EUR",
+           "1.440,00EUR",
+           "1440,00EUR",
            "1440.00 Euro",
            "1440.00Euro",
            "1440.00 €",
            "1440.00€",
            "1440.00 EUR",
-           "1440.00EUR",
-           "1440,00 Euro",
-           "1440,00Euro",
-           "1440,00€",
-           "1440,00 EUR",
-           "1440,00EUR"
+           "1440.00EUR"
           ],
           "punkte": 1
          }
@@ -34220,44 +34283,55 @@
          "Programmierung",
          {
           "loesung": [
-           "4 800,00",
            "4.800,00",
+           "4 800,00",
            "4800,00",
-           "4.800,00 €",
-           "4 800",
+           "4.800",
            "4800",
+           "4.800,00 €",
+           "4800,00 €",
+           "4.800 €",
+           "4800 €",
+           "4 800",
            "4800.00",
            "4 800 Euro",
-           "4800,00 €",
-           "4.800,00 € €",
+           "4.800 Euro",
+           "4800 Euro",
            "4 800Euro",
+           "4.800Euro",
+           "4800Euro",
            "4 800 €",
            "4 800€",
-           "4 800 EUR",
-           "4 800EUR",
-           "4800 Euro",
-           "4800Euro",
-           "4800 €",
+           "4.800€",
            "4800€",
+           "4 800 EUR",
+           "4.800 EUR",
            "4800 EUR",
+           "4 800EUR",
+           "4.800EUR",
            "4800EUR",
            "4 800,00 Euro",
+           "4.800,00 Euro",
+           "4800,00 Euro",
            "4 800,00Euro",
+           "4.800,00Euro",
+           "4800,00Euro",
            "4 800,00 €",
            "4 800,00€",
+           "4.800,00€",
+           "4800,00€",
            "4 800,00 EUR",
+           "4.800,00 EUR",
+           "4800,00 EUR",
            "4 800,00EUR",
+           "4.800,00EUR",
+           "4800,00EUR",
            "4800.00 Euro",
            "4800.00Euro",
            "4800.00 €",
            "4800.00€",
            "4800.00 EUR",
-           "4800.00EUR",
-           "4800,00 Euro",
-           "4800,00Euro",
-           "4800,00€",
-           "4800,00 EUR",
-           "4800,00EUR"
+           "4800.00EUR"
           ],
           "punkte": 1
          }
@@ -34266,44 +34340,55 @@
          "Test",
          {
           "loesung": [
-           "16 800,00",
            "16.800,00",
+           "16 800,00",
            "16800,00",
-           "16.800,00 €",
-           "16 800",
+           "16.800",
            "16800",
+           "16.800,00 €",
+           "16800,00 €",
+           "16.800 €",
+           "16800 €",
+           "16 800",
            "16800.00",
            "16 800 Euro",
-           "16800,00 €",
-           "16.800,00 € €",
+           "16.800 Euro",
+           "16800 Euro",
            "16 800Euro",
+           "16.800Euro",
+           "16800Euro",
            "16 800 €",
            "16 800€",
-           "16 800 EUR",
-           "16 800EUR",
-           "16800 Euro",
-           "16800Euro",
-           "16800 €",
+           "16.800€",
            "16800€",
+           "16 800 EUR",
+           "16.800 EUR",
            "16800 EUR",
+           "16 800EUR",
+           "16.800EUR",
            "16800EUR",
            "16 800,00 Euro",
+           "16.800,00 Euro",
+           "16800,00 Euro",
            "16 800,00Euro",
+           "16.800,00Euro",
+           "16800,00Euro",
            "16 800,00 €",
            "16 800,00€",
+           "16.800,00€",
+           "16800,00€",
            "16 800,00 EUR",
+           "16.800,00 EUR",
+           "16800,00 EUR",
            "16 800,00EUR",
+           "16.800,00EUR",
+           "16800,00EUR",
            "16800.00 Euro",
            "16800.00Euro",
            "16800.00 €",
            "16800.00€",
            "16800.00 EUR",
-           "16800.00EUR",
-           "16800,00 Euro",
-           "16800,00Euro",
-           "16800,00€",
-           "16800,00 EUR",
-           "16800,00EUR"
+           "16800.00EUR"
           ],
           "punkte": 1
          }
@@ -34312,44 +34397,55 @@
          "Betrieb",
          {
           "loesung": [
-           "28 800,00",
            "28.800,00",
+           "28 800,00",
            "28800,00",
-           "28.800,00 €",
-           "28 800",
+           "28.800",
            "28800",
+           "28.800,00 €",
+           "28800,00 €",
+           "28.800 €",
+           "28800 €",
+           "28 800",
            "28800.00",
            "28 800 Euro",
-           "28800,00 €",
-           "28.800,00 € €",
+           "28.800 Euro",
+           "28800 Euro",
            "28 800Euro",
+           "28.800Euro",
+           "28800Euro",
            "28 800 €",
            "28 800€",
-           "28 800 EUR",
-           "28 800EUR",
-           "28800 Euro",
-           "28800Euro",
-           "28800 €",
+           "28.800€",
            "28800€",
+           "28 800 EUR",
+           "28.800 EUR",
            "28800 EUR",
+           "28 800EUR",
+           "28.800EUR",
            "28800EUR",
            "28 800,00 Euro",
+           "28.800,00 Euro",
+           "28800,00 Euro",
            "28 800,00Euro",
+           "28.800,00Euro",
+           "28800,00Euro",
            "28 800,00 €",
            "28 800,00€",
+           "28.800,00€",
+           "28800,00€",
            "28 800,00 EUR",
+           "28.800,00 EUR",
+           "28800,00 EUR",
            "28 800,00EUR",
+           "28.800,00EUR",
+           "28800,00EUR",
            "28800.00 Euro",
            "28800.00Euro",
            "28800.00 €",
            "28800.00€",
            "28800.00 EUR",
-           "28800.00EUR",
-           "28800,00 Euro",
-           "28800,00Euro",
-           "28800,00€",
-           "28800,00 EUR",
-           "28800,00EUR"
+           "28800.00EUR"
           ],
           "punkte": 1
          }
@@ -34360,11 +34456,11 @@
        "1"
       ],
       "loesung": [
-       "Anforderungen 4 · 80 = 320",
-       "Entwurf 6 · 240 = 1 440",
-       "Programmierung 10 · 480 = 4 800",
-       "Test 14 · 1 200 = 16 800",
-       "Betrieb 6 · 4 800 = 28 800"
+       "Anforderungen 4 · 80,00 € = 320,00 €",
+       "Entwurf 6 · 240,00 € = 1.440,00 €",
+       "Programmierung 10 · 480,00 € = 4.800,00 €",
+       "Test 14 · 1.200,00 € = 16.800,00 €",
+       "Betrieb 6 · 4.800,00 € = 28.800,00 €"
       ]
      },
      {
@@ -34385,7 +34481,7 @@
        "1"
       ],
       "loesung": [
-       "320 + 1.440 + 4.800 + 16.800 + 28.800 = 52.160,00 €"
+       "320,00 € + 1.440,00 € + 4.800,00 € + 16.800,00 € + 28.800,00 € = 52.160,00 €"
       ],
       "hinweise": [
        {
@@ -34413,7 +34509,7 @@
       ],
       "loesung": [
        "Neue Verteilung: Anforderungen 4 + 12 = 16, Test 14 - 8 = 6, Betrieb 6 - 4 = 2",
-       "16 · 80 + 1.440 + 4.800 + 6 · 1.200 + 2 · 4.800 = 1.280 + 1.440 + 4.800 + 7.200 + 9.600 = 24.320,00 €"
+       "16 · 80,00 € + 1.440,00 € + 4.800,00 € + 6 · 1.200,00 € + 2 · 4.800,00 € = 1.280,00 € + 1.440,00 € + 4.800,00 € + 7.200,00 € + 9.600,00 € = 24.320,00 €"
       ],
       "hinweise": [
        {
@@ -34441,7 +34537,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 · 8 · 70 = 1.680,00 €"
+       "3 · 8 h · 70,00 € = 1.680,00 €"
       ],
       "hinweise": [
        {
@@ -34466,7 +34562,7 @@
        "ersatz_ergebnis": 26300.00
       },
       "loesung": [
-       "52.160 - 24.320 - 1.680 = 26.160,00 €",
+       "52.160,00 € - 24.320,00 € - 1.680,00 € = 26.160,00 €",
        "Mit dem Ersatzwert ergeben sich 26.300,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -34548,7 +34644,7 @@
    "firma": "Getränkegroßhandel Bergmann",
    "ausgangssituation": [
     "Der Getränkegroßhandel Bergmann nutzt seit 15 Jahren eine selbst geschriebene Bestellverwaltung. Jede kleine Änderung dauert lange und erzeugt neue Fehler.",
-    "Ein Analysewerkzeug liefert für die zentrale Klasse Bestellung: 1 850 Codezeilen in 42 Methoden, durchschnittliche McCabe-Zahl je Methode 14, 18 % duplizierte Zeilen, Testabdeckung 12 %. Die McCabe-Zahl ist die Höchstzahl der Testfälle, die für eine Zweigüberdeckung einer Methode nötig sind.",
+    "Ein Analysewerkzeug liefert für die zentrale Klasse Bestellung: 1.850 Codezeilen in 42 Methoden, durchschnittliche McCabe-Zahl je Methode 14, 18 % duplizierte Zeilen, Testabdeckung 12 %. Die McCabe-Zahl ist die Höchstzahl der Testfälle, die für eine Zweigüberdeckung einer Methode nötig sind.",
     "Drei Möglichkeiten mit Aufwand in Personentagen (PT) stehen in Anlage 1."
    ],
    "anlagen": [
@@ -34650,7 +34746,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 850 / 42 = 44,05 Zeilen"
+       "1.850 / 42 = 44,05 Zeilen"
       ],
       "hinweise": [
        {
@@ -34674,7 +34770,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 % von 1 850 = 333 Zeilen"
+       "18 % von 1.850 = 333 Zeilen"
       ],
       "hinweise": [
        {
@@ -34987,7 +35083,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 · 380 = 1.140,00 €"
+       "3 · 380,00 € = 1.140,00 €"
       ],
       "hinweise": [
        {
@@ -35687,7 +35783,7 @@
        "ersatz_ergebnis": 3900.00
       },
       "loesung": [
-       "64 · 65 = 4.160,00 €",
+       "64 · 65,00 € = 4.160,00 €",
        "Mit dem Ersatzwert ergeben sich 3.900,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -35717,7 +35813,7 @@
        "ersatz_ergebnis": 125.00
       },
       "loesung": [
-       "4.160 / 32 = 130,00 €",
+       "4.160,00 € / 32 = 130,00 €",
        "Mit dem Ersatzwert ergeben sich 125,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -36165,7 +36261,7 @@
       },
       "loesung": [
        "<script>alert(1)</script>: Ablehnung, die Eingabe erscheint nirgends ungefiltert auf der Seite.",
-       "Eingabe mit 10 000 Zeichen: Ablehnung mit Meldung, kein Absturz, keine lange Antwortzeit.",
+       "Eingabe mit 10.000 Zeichen: Ablehnung mit Meldung, kein Absturz, keine lange Antwortzeit.",
        "Ort Ost (nicht in der Liste): Ablehnung mit verständlicher Meldung.",
        "leere Eingabe: Ablehnung mit Meldung, keine Liste aller Kurse.",
        "Nord' (mit Anführungszeichen): kein Datenbankfehler auf der Seite, Ablehnung."
@@ -36871,7 +36967,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie drei Angaben, die ein Antrag auf Verlängerung der Frist für eine Schwachstelle enthalten muss."
@@ -37299,7 +37395,7 @@
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "nennen",
       "text": [
        "Nennen Sie vier Anforderungen an die Testumgebung."
@@ -37382,8 +37478,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "730 · 0,38 = 277,40 €",
-       "277,40 + 18,00 = 295,40 € je Monat"
+       "730 · 0,38 € = 277,40 €",
+       "277,40 € + 18,00 € = 295,40 € je Monat"
       ],
       "hinweise": [
        {
@@ -37412,8 +37508,8 @@
       },
       "loesung": [
        "21 · 10 = 210 Stunden",
-       "210 · 0,38 = 79,80 €",
-       "79,80 + 18,00 = 97,80 € je Monat"
+       "210 · 0,38 € = 79,80 €",
+       "79,80 € + 18,00 € = 97,80 € je Monat"
       ],
       "hinweise": [
        {
@@ -37442,8 +37538,8 @@
        "ersatz_ergebnis": 2400.00
       },
       "loesung": [
-       "295,40 - 97,80 = 197,60 € je Monat",
-       "197,60 · 12 = 2.371,20 € im Jahr",
+       "295,40 € - 97,80 € = 197,60 € je Monat",
+       "197,60 € · 12 = 2.371,20 € im Jahr",
        "Mit dem Ersatzwert ergeben sich 2.400,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -37491,7 +37587,7 @@
    "firma": "Privatbrauerei Sudkessel",
    "ausgangssituation": [
     "Die Privatbrauerei Sudkessel nutzt eine selbst entwickelte Software, die aus Rezepturen die Mengen von Malz, Hopfen und Wasser für jeden Sud berechnet. Der Braumeister klagt: Die Software ist manchmal falsch, und das Erstellen eines Sudprotokolls dauert zu lange.",
-    "Messungen der letzten drei Monate: 1 500 Berechnungen, davon 6 mit falscher Menge. Dauer für ein Sudprotokoll bei sechs beobachteten Suden: 14, 10, 8, 15, 9 und 10 Minuten.",
+    "Messungen der letzten drei Monate: 1.500 Berechnungen, davon 6 mit falscher Menge. Dauer für ein Sudprotokoll bei sechs beobachteten Suden: 14, 10, 8, 15, 9 und 10 Minuten.",
     "Die Geschäftsführung wünscht für das nächste Jahr höchstens 0,1 % falsche Berechnungen und im Mittel höchstens 8 Minuten je Sudprotokoll."
    ],
    "aufgabe": {
@@ -37569,7 +37665,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(1 500 - 6) / 1 500 = 1 494 / 1 500 = 0,996",
+       "(1.500 - 6) / 1.500 = 1.494 / 1.500 = 0,996",
        "99,6 %"
       ],
       "hinweise": [
@@ -37607,7 +37703,7 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele falsche Berechnungen bei 1 500 Berechnungen höchstens erlaubt sind, um den Wunsch zu erfüllen."
+       "Ermitteln Sie, wie viele falsche Berechnungen bei 1.500 Berechnungen höchstens erlaubt sind, um den Wunsch zu erfüllen."
       ],
       "punkte": 2,
       "antwort": {
@@ -37618,12 +37714,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "0,1 % von 1 500 = 1,5",
+       "0,1 % von 1.500 = 1,5",
        "höchstens 1 falsche Berechnung (ganze Zahl, abgerundet)"
       ],
       "hinweise": [
        {
-        "text": "0,1 % von 1 500",
+        "text": "0,1 % von 1.500",
         "punkte": 1
        }
       ]
@@ -37689,7 +37785,7 @@
    "firma": "Spielwarenhandel Kreiselwerk",
    "ausgangssituation": [
     "Der Spielwarenhandel Kreiselwerk entwickelt seinen Onlineshop mit einem Team aus sechs Personen. Jede Änderung wird in einer CI-Pipeline geprüft. Die Prüfschritte stehen mit ihrer Dauer in Anlage 1.",
-    "Unit-Tests und statische Analyse laufen nach dem Build. Integrations- und End-to-End-Tests starten nur, wenn Unit-Tests und Analyse erfolgreich sind. Der CI-Dienst berechnet jede Minute eines gestarteten Prüfschritts mit 0,008 €.",
+    "Unit-Tests und statische Analyse laufen nach dem Build. Integrations- und End-to-End-Tests starten nur, wenn Unit-Tests und Analyse erfolgreich sind. Der CI-Dienst berechnet für gestartete Prüfschritte 8,00 € je 1.000 Minuten.",
     "Im letzten Monat liefen 200 Pipelines. 30 davon scheiterten an den Unit-Tests oder an der Analyse; dabei liefen Build, Unit-Tests und Analyse jeweils vollständig. Die übrigen Läufe durchliefen alle Schritte."
    ],
    "anlagen": [
@@ -37802,7 +37898,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Minuten die berechneten Minuten eines Laufs, der an den Unit-Tests oder an der Analyse scheitert."
+       "Berechnen Sie die berechneten Minuten eines Laufs, der an den Unit-Tests oder an der Analyse scheitert."
       ],
       "punkte": 2,
       "antwort": {
@@ -37829,7 +37925,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die berechneten Minuten aller Läufe im letzten Monat in Minuten."
+       "Berechnen Sie die berechneten Minuten aller Läufe im letzten Monat."
       ],
       "punkte": 3,
       "antwort": {
@@ -37845,10 +37941,10 @@
       ],
       "loesung": [
        "vollständiger Lauf: 4 + 7 + 5 + 14 + 21 = 51 Minuten",
-       "170 · 51 = 8 670 Minuten",
+       "170 · 51 = 8.670 Minuten",
        "30 · 16 = 480 Minuten",
-       "8 670 + 480 = 9 150 Minuten",
-       "Mit dem Ersatzwert ergeben sich 9 210 Minuten; auch dieses Ergebnis wird anerkannt."
+       "8.670 + 480 = 9.150 Minuten",
+       "Mit dem Ersatzwert ergeben sich 9.210 Minuten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -37881,25 +37977,25 @@
        "ersatz_ergebnis": 72.00
       },
       "loesung": [
-       "9.150 · 0,008 = 73,20 €",
+       "9.150 Minuten / 1.000 · 8,00 € = 73,20 €",
        "Mit dem Ersatzwert ergeben sich 72,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Minuten mal 0,008 €",
+        "text": "Minuten durch 1.000 mal 8,00 €",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 9 000 Minuten."
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 9.000 Minuten."
       }
      },
      {
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Minuten die Minuten, die der Abbruch nach Unit-Tests und Analyse im letzten Monat eingespart hat."
+       "Berechnen Sie die Minuten, die der Abbruch nach Unit-Tests und Analyse im letzten Monat eingespart hat."
       ],
       "punkte": 2,
       "antwort": {
@@ -37914,7 +38010,7 @@
       ],
       "loesung": [
        "je abgebrochenem Lauf entfallen 14 + 21 = 35 Minuten",
-       "30 · 35 = 1 050 Minuten"
+       "30 · 35 = 1.050 Minuten"
       ],
       "hinweise": [
        {
@@ -38052,7 +38148,7 @@
        "    if gesamt >= 4000:",
        "        return 0",
        "    return 395",
-       "versand_cent([1849, 1411, 740]) liefert 0, weil die Summe genau 4000 Cent ist."
+       "versand_cent([1849, 1411, 740]) liefert 0, weil die Summe genau 4.000 Cent ist."
       ],
       "hinweise": [
        {
@@ -38060,7 +38156,7 @@
         "punkte": 2
        },
        {
-        "text": "Vergleich mit 4000 Cent",
+        "text": "Vergleich mit 4.000 Cent",
         "punkte": 1
        },
        {
@@ -38082,11 +38178,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ganze Zahlen werden exakt gespeichert; Addition und Vergleich liefern deshalb genau 4000 und nicht einen Wert knapp darunter."
+       "Ganze Zahlen werden exakt gespeichert; Addition und Vergleich liefern deshalb genau 4.000 Cent und nicht einen Wert knapp darunter."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Ganzzahlen exakt, Vergleich mit genau 4000",
+        "text": "je stichhaltiges Argument, z. B. Ganzzahlen exakt, Vergleich mit genau 4.000 Cent",
         "punkte": 3
        }
       ]
@@ -38106,7 +38202,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3,95 + 5,50 = 9,45 €"
+       "3,95 € + 5,50 € = 9,45 €"
       ],
       "hinweise": [
        {
@@ -38131,7 +38227,7 @@
        "ersatz_ergebnis": 520.00
       },
       "loesung": [
-       "52 · 9,45 = 491,40 €",
+       "52 · 9,45 € = 491,40 €",
        "Mit dem Ersatzwert ergeben sich 520,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -38627,12 +38723,12 @@
      "zeilen": [
       [
        "Android",
-       "15 000",
+       "15.000",
        "50"
       ],
       [
        "iOS",
-       "9 000",
+       "9.000",
        "6"
       ]
      ]
@@ -38698,14 +38794,14 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Abstürzen je 1 000 Sitzungen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit den Abstürzen je 1.000 Sitzungen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Plattform",
-        "Abstürze je 1 000 Sitzungen"
+        "Abstürze je 1.000 Sitzungen"
        ],
        "zeilen": [
         [
@@ -38734,8 +38830,8 @@
        "1"
       ],
       "loesung": [
-       "Android: 50 / 15 000 · 1 000 = 3,33",
-       "iOS: 6 / 9 000 · 1 000 = 0,67"
+       "Android: 50 / 15.000 · 1.000 = 3,33",
+       "iOS: 6 / 9.000 · 1.000 = 0,67"
       ]
      },
      {
@@ -38756,7 +38852,7 @@
        "1"
       ],
       "loesung": [
-       "(24 000 - 56) / 24 000 = 23 944 / 24 000 = 0,99766...",
+       "(24.000 - 56) / 24.000 = 23.944 / 24.000 = 0,99766...",
        "rund 99,77 %"
       ],
       "hinweise": [
@@ -38812,7 +38908,7 @@
       ],
       "loesung": [
        "verbleibende Abstürze: 56 - 37 = 19",
-       "(24 000 - 19) / 24 000 = 23 981 / 24 000 = 0,999208...",
+       "(24.000 - 19) / 24.000 = 23.981 / 24.000 = 0,999208...",
        "rund 99,92 %, das Ziel von 99,8 % wäre erreicht"
       ],
       "hinweise": [
@@ -38859,8 +38955,8 @@
    "herkunft": 160,
    "firma": "Fitnessstudio Hantelhain",
    "ausgangssituation": [
-    "Das Fitnessstudio Hantelhain mit 2 800 Mitgliedern betreibt ein Portal für Kursbuchungen. Beim Code-Review fällt die Funktion in Anlage 1 auf.",
-    "Annahmen für einen Angreifer, der die Datenbank erbeutet (vereinfacht): Die Passwörter haben 8 Zeichen aus den 26 Kleinbuchstaben. Eine Grafikkarte berechnet 40 Milliarden MD5-Werte je Sekunde, aber nur 25 000 bcrypt-Werte (Kostenfaktor 12) je Sekunde. Ein Tag hat 86 400 Sekunden."
+    "Das Fitnessstudio Hantelhain mit 2.800 Mitgliedern betreibt ein Portal für Kursbuchungen. Beim Code-Review fällt die Funktion in Anlage 1 auf.",
+    "Annahmen für einen Angreifer, der die Datenbank erbeutet (vereinfacht): Die Passwörter haben 8 Zeichen aus den 26 Kleinbuchstaben. Eine Grafikkarte berechnet 40 Milliarden MD5-Werte je Sekunde, aber nur 25.000 bcrypt-Werte (Kostenfaktor 12) je Sekunde. Ein Tag hat 86.400 Sekunden."
    ],
    "anlagen": [
     {
@@ -38927,7 +39023,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "26 hoch 8 = 208 827 064 576"
+       "26 hoch 8 = 208.827.064.576"
       ],
       "hinweise": [
        {
@@ -38952,7 +39048,7 @@
        "ersatz_ergebnis": 5.00
       },
       "loesung": [
-       "208 827 064 576 / 40 000 000 000 = 5,2206...",
+       "208.827.064.576 / 40.000.000.000 = 5,2206...",
        "rund 5,22 Sekunden",
        "Mit dem Ersatzwert ergeben sich 5,00 Sekunden; auch dieses Ergebnis wird anerkannt."
       ],
@@ -38964,7 +39060,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200 000 000 000 Passwörtern."
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200.000.000.000 Passwörtern."
       }
      },
      {
@@ -38983,14 +39079,14 @@
        "ersatz_ergebnis": 92.59
       },
       "loesung": [
-       "208 827 064 576 / 25 000 = 8 353 082,58 Sekunden",
-       "8 353 082,58 / 86 400 = 96,679...",
+       "208.827.064.576 / 25.000 = 8.353.082,58 Sekunden",
+       "8.353.082,58 / 86.400 = 96,679...",
        "rund 96,68 Tage",
        "Mit dem Ersatzwert ergeben sich 92,59 Tage; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Anzahl durch 25 000",
+        "text": "Anzahl durch 25.000",
         "punkte": 1
        },
        {
@@ -39000,7 +39096,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200 000 000 000 Passwörtern."
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200.000.000.000 Passwörtern."
       }
      },
      {
@@ -39298,11 +39394,11 @@
        "1"
       ],
       "loesung": [
-       "Das Team kommt im Ganzen nach: Die Zahl offener Fehler schwankt zwischen 12 und 18 und steigt nicht dauerhaft. In R1 und R3 kamen mehr Fehler hinzu, als behoben wurden, in R2 und R4 sank der Bestand jeweils wieder; nach R4 sind 13 Fehler offen, nur 3 mehr als vor R1."
+       "Das Team kommt im Ganzen nach: Die Zahl offener Fehler schwankt zwischen 12 und 18 und steigt nicht dauerhaft. In R1 und R3 kamen mehr Fehler hinzu, als behoben wurden, in R2 und R4 sank der Bestand jeweils wieder (R2 baute 4 der 6 zusätzlichen Fehler ab, R4 5 der 6); nach R4 sind 13 Fehler offen, nur 3 mehr als vor R1."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltige Begründung mit Zahlen, z. B. Bestand schwankt zwischen 12 und 18 ohne dauerhaften Anstieg, Zunahme in R1 und R3 wieder abgebaut",
+        "text": "je stichhaltige Begründung mit Zahlen, z. B. Bestand schwankt zwischen 12 und 18 ohne dauerhaften Anstieg, Zunahmen aus R1 und R3 im nächsten Release größtenteils abgebaut",
         "punkte": 3
        }
       ]
@@ -39323,7 +39419,7 @@
       ],
       "loesung": [
        "Überschrift: Offene Fehler bleiben stabil",
-       "Satz: Nach vier Releases sind 13 Fehler offen, nur 3 mehr als vor R1; Zunahmen in R1 und R3 wurden im jeweils nächsten Release wieder abgebaut."
+       "Satz: Nach vier Releases sind 13 Fehler offen, nur 3 mehr als vor R1; Zunahmen in R1 und R3 wurden im jeweils nächsten Release größtenteils abgebaut."
       ],
       "hinweise": [
        {
@@ -39331,7 +39427,7 @@
         "punkte": 2
        },
        {
-        "text": "Satz mit Zahlen zum Verlauf der offenen Fehler",
+        "text": "ein einziger, für die Folie knapper Satz, der die Überschrift stützt und zur Aussage aus c) passt",
         "punkte": 2
        }
       ]
@@ -39770,9 +39866,9 @@
        "1"
       ],
       "loesung": [
-       "150 · 0,04 = 6 s, 80 · 3 = 240 s, 160 · 40 = 6 400 s",
-       "zusammen 6 646 s",
-       "6 646 / 60 = 110,77 Minuten"
+       "150 · 0,04 = 6 s, 80 · 3 = 240 s, 160 · 40 = 6.400 s",
+       "zusammen 6.646 s",
+       "6.646 / 60 = 110,77 Minuten"
       ],
       "hinweise": [
        {
@@ -39803,9 +39899,9 @@
        "1"
       ],
       "loesung": [
-       "900 · 0,04 = 36 s, 140 · 3 = 420 s, 25 · 40 = 1 000 s",
-       "zusammen 1 456 s",
-       "1 456 / 60 = 24,27 Minuten"
+       "900 · 0,04 = 36 s, 140 · 3 = 420 s, 25 · 40 = 1.000 s",
+       "zusammen 1.456 s",
+       "1.456 / 60 = 24,27 Minuten"
       ],
       "hinweise": [
        {
@@ -39833,7 +39929,7 @@
        "1"
       ],
       "loesung": [
-       "6 400 / 6 646 = 0,96298...",
+       "6.400 / 6.646 = 0,96298...",
        "rund 96,30 %",
        "Mit dem Ersatzwert ergeben sich 91,43 %; auch dieses Ergebnis wird anerkannt."
       ],
@@ -39845,7 +39941,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit einer heutigen Gesamtlaufzeit von 7 000 Sekunden."
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit einer heutigen Gesamtlaufzeit von 7.000 Sekunden."
       }
      },
      {
@@ -40154,7 +40250,7 @@
    "ausgangssituation": [
     "Der Kletterwald Wipfelgrat verkauft Eintrittskarten über einen Webshop. Jede Karte erhält einen QR-Code, der am Einlass gescannt wird. Dafür soll eine fertige Bibliothek eingebunden werden. Die Lizenzen der drei Kandidaten in Anlage 1 sind bereits geprüft und erlauben die Nutzung.",
     "Vorgaben der Projektleitung: Die letzte Version ist höchstens 12 Monate alt, es gibt keine offene Sicherheitsmeldung der Stufe kritisch, und die Bibliothek erzeugt mindestens das Zehnfache des Bedarfs an Codes je Sekunde.",
-    "Zum Saisonstart rechnet der Kletterwald mit 10 800 verkauften Karten in den ersten 20 Minuten."
+    "Zum Saisonstart rechnet der Kletterwald mit 10.800 verkauften Karten in den ersten 20 Minuten."
    ],
    "anlagen": [
     {
@@ -40166,7 +40262,7 @@
       "letzte Version vor",
       "offene Meldungen kritisch",
       "Mitwirkende im letzten Jahr",
-      "Zeit für 1 000 Codes im Messlauf"
+      "Zeit für 1.000 Codes im Messlauf"
      ],
      "zeilen": [
       [
@@ -40256,8 +40352,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "20 Minuten = 1 200 Sekunden",
-       "10 800 / 1 200 = 9 Codes je Sekunde"
+       "20 Minuten = 1.200 Sekunden",
+       "10.800 / 1.200 = 9 Codes je Sekunde"
       ],
       "hinweise": [
        {
@@ -40318,9 +40414,9 @@
        "1"
       ],
       "loesung": [
-       "QRzack: 1 000 / 7,5 = 133,33",
-       "Pixelkachel: 1 000 / 4 = 250,00",
-       "Matrixflink: 1 000 / 12,5 = 80,00"
+       "QRzack: 1.000 / 7,5 = 133,33",
+       "Pixelkachel: 1.000 / 4 = 250,00",
+       "Matrixflink: 1.000 / 12,5 = 80,00"
       ]
      },
      {
@@ -40346,7 +40442,7 @@
        "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 10 Codes je Sekunde."
       },
       "loesung": [
-       "Rechenzeit je Code: 7,5 s / 1 000 = 0,0075 s",
+       "Rechenzeit je Code: 7,5 s / 1.000 = 0,0075 s",
        "9 Codes · 0,0075 s = 0,0675 s Rechenzeit je Sekunde",
        "0,0675 = 6,75 %",
        "Mit dem Ersatzwert: 10 · 0,0075 s = 0,075 s, also 7,50 %; auch dieses Ergebnis wird anerkannt."
@@ -40863,7 +40959,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Schulungstage in Tagen."
+       "Berechnen Sie die Zahl der Schulungstage."
       ],
       "punkte": 2,
       "antwort": {
@@ -40910,8 +41006,8 @@
       },
       "loesung": [
        "21 · 1,5 Stunden = 31,5 Stunden",
-       "31,5 · 90,00 = 2.835,00 €",
-       "Mit dem Ersatzwert: 24 · 1,5 · 90,00 = 3.240,00 €; auch dieses Ergebnis wird anerkannt."
+       "31,5 · 90,00 € = 2.835,00 €",
+       "Mit dem Ersatzwert: 24 · 1,5 · 90,00 € = 3.240,00 €; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -40936,7 +41032,7 @@
       },
       "loesung": [
        "252 · 1,5 Stunden = 378 Stunden",
-       "378 · 34,00 = 12.852,00 €"
+       "378 · 34,00 € = 12.852,00 €"
       ],
       "hinweise": [
        {
@@ -40946,7 +41042,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Maßnahmen, damit die Schulungen die Produktion nicht stören."
@@ -41076,11 +41172,11 @@
        "2"
       ],
       "loesung": [
-       "50 Minuten = 4 angefangene Viertelstunden: 4 · 18,00 = 72,00 €",
-       "Rabatt der Stammkundin nur auf den Arbeitslohn: 72,00 · 0,9 = 64,80 €",
-       "Teile: 24,90 + 10,00 = 34,90 €",
-       "Leihrad für Tag 2 und 3: 2 · 6,00 = 12,00 €",
-       "64,80 + 34,90 + 12,00 = 111,70 €"
+       "50 Minuten = 4 angefangene Viertelstunden: 4 · 18,00 € = 72,00 €",
+       "Rabatt der Stammkundin nur auf den Arbeitslohn: 72,00 € · 0,9 = 64,80 €",
+       "Teile: 24,90 € + 10,00 € = 34,90 €",
+       "Leihrad für Tag 2 und 3: 2 · 6,00 € = 12,00 €",
+       "64,80 € + 34,90 € + 12,00 € = 111,70 €"
       ],
       "hinweise": [
        {
@@ -41098,7 +41194,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "erstellen",
       "text": [
        "Erstellen Sie den Pseudocode einer Funktion endpreis, die den Endpreis nach den Regeln aus Anlage 1 berechnet."
@@ -41164,7 +41260,7 @@
        "T1: 15 Minuten, keine Teile, keine Stammkundin, 1 Tag, kein Leihrad: genau 1 Viertelstunde, 18,00 €.",
        "T2: 16 Minuten, keine Teile, keine Stammkundin, 1 Tag, kein Leihrad: 2 angefangene Viertelstunden, 36,00 €.",
        "T3: 30 Minuten, keine Teile, keine Stammkundin, 1 Tag, Leihrad gewünscht: kein Leihradpreis, 36,00 €.",
-       "T4: 30 Minuten, keine Teile, keine Stammkundin, 2 Tage, Leihrad gewünscht: 36,00 + 6,00 = 42,00 €."
+       "T4: 30 Minuten, keine Teile, keine Stammkundin, 2 Tage, Leihrad gewünscht: 36,00 € + 6,00 € = 42,00 €."
       ],
       "hinweise": [
        {
@@ -41419,8 +41515,8 @@
        "text": "Falls Sie bc) nicht gelöst haben, rechnen Sie mit 80 Minuten."
       },
       "loesung": [
-       "180 · 70 = 12 600 Minuten",
-       "12 600 / 60 = 210 Stunden",
+       "180 · 70 = 12.600 Minuten",
+       "12.600 / 60 = 210 Stunden",
        "Mit dem Ersatzwert: 180 · 80 / 60 = 240 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
@@ -41448,7 +41544,7 @@
        "2"
       ],
       "loesung": [
-       "1.650,00 - 280,00 - 184,40 = 1.185,60 €"
+       "1.650,00 € - 280,00 € - 184,40 € = 1.185,60 €"
       ],
       "hinweise": [
        {
@@ -41472,7 +41568,7 @@
        "2"
       ],
       "loesung": [
-       "1.200,00 - 870,00 - 330,00 = 0,00 €",
+       "1.200,00 € - 870,00 € - 330,00 € = 0,00 €",
        "Weder [Betrag > 0] noch [Betrag < 0] trifft zu; der Ablauf bleibt an der Verzweigung stehen."
       ],
       "hinweise": [
@@ -41765,7 +41861,7 @@
    "firma": "Ferienhausvermittlung Dünenkiel",
    "ausgangssituation": [
     "Die Ferienhausvermittlung Dünenkiel bietet 240 Ferienhäuser über ein Webportal an. Besucher setzen Filter für Personenzahl, Haustiere, Sauna und Strandnähe und schicken die Suche danach mit „Suchen“ ab. Die Filter klappen nach dem Suchen zu. Passt kein Haus, erscheint nur eine leere Seite „Keine Treffer“.",
-    "Im letzten Monat gab es 12 000 Suchen, davon 2 760 mit leerer Ergebnisliste. Nach einer leeren Ergebnisliste verlassen 60 % der Besucher das Portal.",
+    "Im letzten Monat gab es 12.000 Suchen, davon 2.760 mit leerer Ergebnisliste. Nach einer leeren Ergebnisliste verlassen 60 % der Besucher das Portal.",
     "Das neue Portal soll neben jeder Filteroption anzeigen, wie viele Häuser bei dieser Wahl übrig bleiben. Anlage 1 zeigt die Häuser der Region Nordstrand."
    ],
    "anlagen": [
@@ -41903,7 +41999,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 760 / 12 000 = 0,23 = 23 %"
+       "2.760 / 12.000 = 0,23 = 23 %"
       ],
       "hinweise": [
        {
@@ -41927,7 +42023,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 % von 2 760 = 1 656 Besucher"
+       "60 % von 2.760 = 1.656 Besucher"
       ],
       "hinweise": [
        {
@@ -41940,7 +42036,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzlichen Buchungen im Monat, wenn mit der neuen Suche 2 000 leere Ergebnislisten wegfallen und von den Besuchern, die deshalb bleiben, 3 % buchen."
+       "Berechnen Sie die zusätzlichen Buchungen im Monat, wenn mit der neuen Suche 2.000 leere Ergebnislisten wegfallen und von den Besuchern, die deshalb bleiben, 3 % buchen."
       ],
       "punkte": 2,
       "antwort": {
@@ -41951,12 +42047,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 · 60 % = 1 200 Besucher bleiben",
-       "1 200 · 3 % = 36 Buchungen"
+       "2.000 · 60 % = 1.200 Besucher bleiben",
+       "1.200 · 3 % = 36 Buchungen"
       ],
       "hinweise": [
        {
-        "text": "bleibende Besucher aus 2 000 mit 60 %",
+        "text": "bleibende Besucher aus 2.000 mit 60 %",
         "punkte": 1
        }
       ]
