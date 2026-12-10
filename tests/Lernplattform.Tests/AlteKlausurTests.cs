@@ -141,6 +141,62 @@ public class AlteKlausurTests
         Assert.False(AlteKlausur.Offen(g.Werte));
     }
 
+    /// <summary>
+    /// U525 (Weisung UP-18 Frage 3 = a): ein offener alter Lauf, dessen Aufgabe inzwischen entfernt ist, wird als „abgebrochen“
+    /// gebucht; die entfernte Aufgabe zaehlt 0 Punkte, die uebrigen genau wie bisher (Gegenrechnung: Gesamt des unveraenderten Laufs
+    /// minus Punkte der entfernten Aufgabe). Gegenprobe ohne Fix: Beenden wirft, der Lauf bliebe fuer immer stehen.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void OffenerAlterLauf_MitEntfernterAufgabe_WirdMitNullPunktenGebucht(int welche)
+    {
+        var lauf = AlteLaeufe().First(z => Json.Text(z["art"]) != Klausur.Wiso && z["aufgaben"] is JsonArray { Count: >= 2 }
+            && z["punkte"] is JsonObject { Count: > 0 });
+        var vorher = lauf.DeepClone().AsObject();
+        if (Json.Text(vorher["phase"]) != Klausur.Bewertung)
+        {
+            Klausur.Abgeben(vorher, Klausur.Sekunden(Jetzt), KlausurTests.Berlin);
+        }
+        var soll = Bewertung.Auswerten(KlausurTests.Klausurinhalte, vorher);
+        var sollZeilen = (List<object?>)soll.Daten["aufgaben"]!;
+        var weg = Convert.ToInt64(((PyObjekt)sollZeilen[welche]!)["punkte"], System.Globalization.CultureInfo.InvariantCulture);
+
+        // die Aufgabe "welche" gibt es nicht mehr (Stelle hinter dem Ende der Liste)
+        var mitEntfernter = lauf.DeepClone().AsObject();
+        mitEntfernter["aufgaben"]![welche]!["index"] = 999_999;
+        Assert.Equal([welche], AlteKlausur.Entfernte(KlausurTests.Klausurinhalte, mitEntfernter));
+        Assert.Empty(AlteKlausur.Entfernte(KlausurTests.Klausurinhalte, lauf));
+        using var g = new Geraet();
+        g.Werte = new JsonObject { [LaufendePruefung.Schluessel] = mitEntfernter.DeepClone() };
+
+        var ergebnis = g.Beenden();
+        Assert.NotNull(ergebnis);
+        Assert.Equal(soll.Punkte - weg, ergebnis.Punkte);
+        Assert.Equal(soll.Dauer, ergebnis.Dauer);
+        var zeilen = (List<object?>)ergebnis.Daten["aufgaben"]!;
+        Assert.Equal(sollZeilen.Count, zeilen.Count);
+        for (var i = 0; i < zeilen.Count; i++)
+        {
+            var z = (PyObjekt)zeilen[i]!;
+            if (i == welche)
+            {
+                Assert.Equal(0L, z["punkte"]);
+                Assert.Equal(0L, z["max"]);
+                Assert.Equal(true, z[AlteKlausur.EntferntFeld]);
+                Assert.Equal(999_999L, Convert.ToInt64(z["index"], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                Assert.Equal(PythonDump.Text((PyObjekt)sollZeilen[i]!), PythonDump.Text(z));
+            }
+        }
+        Assert.Equal(1, g.Zeilen("pruefungen"));
+        Assert.False(AlteKlausur.Offen(g.Werte));
+        Assert.True(EchtArten.Abgebrochen(Assert.Single(Gesamtstand.Verlauf(g.Lernstand))));
+        Assert.Null(g.Beenden());
+    }
+
     /// <summary>Der Start ruft den Abbruch auf (Unit-Tests kennen die App nicht; Quelltext-Beleg wie bei Sammelliste 51).</summary>
     [Fact]
     public void Start_RuftDenAbbruchAuf_UndDieAlteProbeklausurIstEntfernt()
