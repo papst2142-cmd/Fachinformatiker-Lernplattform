@@ -186,7 +186,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 367.2,
+       "ergebnis": 367.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -615,7 +615,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 10.5,
+       "ergebnis": 10.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -642,7 +642,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 27.3,
+       "ergebnis": 27.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -669,7 +669,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 39.0,
+       "ergebnis": 39.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -696,7 +696,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 4.0,
+       "ergebnis": 4.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -1823,18 +1823,18 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in Jahren (Jahr mit 365 Tagen, auf ganze Jahre gerundet)."
+       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in ganzen Jahren (Jahr mit 365 Tagen, Nachkommaanteil abgeschnitten)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "Jahre",
        "ergebnis": 292471,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = etwa 292 471 Jahre"
+       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = 292 471,2 Jahre, abgeschnitten 292 471 Jahre"
       ],
       "hinweise": [
        {
@@ -3246,7 +3246,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 4.4,
+       "ergebnis": 4.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -3300,7 +3300,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 3.6,
+       "ergebnis": 3.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4536,7 +4536,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 196.0,
+       "ergebnis": 196.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4625,7 +4625,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 84.0,
+       "ergebnis": 84.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4883,7 +4883,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 16.4,
+       "ergebnis": 16.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5082,7 +5082,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 12.2,
+       "ergebnis": 12.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6136,7 +6136,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 259200,
+       "ergebnis": 259200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6921,7 +6921,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 4,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6945,7 +6945,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 15.5,
+       "ergebnis": 15.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7022,7 +7022,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 6.5,
+       "ergebnis": 6.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7468,7 +7468,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 280.1,
+       "ergebnis": 280.10,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -8026,7 +8026,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 67.5,
+       "ergebnis": 67.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -12005,7 +12005,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 2048,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16426,7 +16426,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 805,
+       "ergebnis": 805.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -16768,7 +16768,7 @@
        "form": "rechnen",
        "einheit": "Abfahrten",
        "ergebnis": 54,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16882,7 +16882,7 @@
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 890,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17625,7 +17625,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 1036,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -20334,7 +20334,7 @@
        "form": "rechnen",
        "einheit": "°C",
        "ergebnis": 123,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -20717,7 +20717,7 @@
        "form": "rechnen",
        "einheit": "Multiplikationen",
        "ergebnis": 39,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -21235,7 +21235,7 @@
        "form": "rechnen",
        "einheit": "Verschiebungen",
        "ergebnis": 498,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -21604,7 +21604,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 47.5,
+       "ergebnis": 47.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -22304,7 +22304,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 95.5,
+       "ergebnis": 95.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -22614,7 +22614,7 @@
        "form": "rechnen",
        "einheit": "Pfade",
        "ergebnis": 8,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23037,7 +23037,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "CHF",
-       "ergebnis": 47.9,
+       "ergebnis": 47.90,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -24106,7 +24106,7 @@
        "einheit": "€",
        "ergebnis": 153.72,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 153.3,
+       "ersatz_ergebnis": 153.30,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -25040,7 +25040,7 @@
        "form": "rechnen",
        "einheit": "Testfälle",
        "ergebnis": 27,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -27197,7 +27197,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 8.5,
+       "ergebnis": 8.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -27377,7 +27377,7 @@
        "form": "rechnen",
        "einheit": "Pfade",
        "ergebnis": 8,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -28374,7 +28374,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 119.8,
+       "ergebnis": 119.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -29302,7 +29302,7 @@
        "form": "rechnen",
        "einheit": "Testfälle",
        "ergebnis": 18,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -29326,7 +29326,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 216,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "ersatz_ergebnis": 96,
        "punkte_ergebnis": 1
       },
@@ -29404,9 +29404,9 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 1.6,
+       "ergebnis": 1.60,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 2.0,
+       "ersatz_ergebnis": 2.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -29776,7 +29776,7 @@
        "form": "rechnen",
        "einheit": "Kartons",
        "ergebnis": 10,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -30373,7 +30373,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 675,
+       "ergebnis": 675.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -30611,7 +30611,7 @@
        "form": "rechnen",
        "einheit": "Byte",
        "ergebnis": 5242880,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -30639,7 +30639,7 @@
        "einheit": "%",
        "ergebnis": 4.86,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 4.0,
+       "ersatz_ergebnis": 4.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -30913,7 +30913,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 50,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "ersatz_ergebnis": 75,
        "punkte_ergebnis": 1
       },
@@ -31897,9 +31897,9 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "je KLOC",
-       "ergebnis": 2.5,
+       "ergebnis": 2.50,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 2.0,
+       "ersatz_ergebnis": 2.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -31927,7 +31927,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 80,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "ersatz_ergebnis": 75,
        "punkte_ergebnis": 1
       },
@@ -32194,7 +32194,7 @@
        "form": "rechnen",
        "einheit": "Kennzeichen",
        "ergebnis": 7019298,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -36605,7 +36605,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 50,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -37736,7 +37736,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 84.0,
+       "ergebnis": 84.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -38333,7 +38333,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 530.0,
+       "ergebnis": 530.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -39420,7 +39420,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 308.0,
+       "ergebnis": 308.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -41006,7 +41006,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 433.6,
+       "ergebnis": 433.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -41673,7 +41673,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 19,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -42082,7 +42082,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 260.0,
+       "ergebnis": 260.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -42289,7 +42289,7 @@
        "einheit": "s",
        "ergebnis": 5.02,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 5.0,
+       "ersatz_ergebnis": 5.00,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
@@ -42903,7 +42903,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 26.0,
+       "ergebnis": 26.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -43216,9 +43216,9 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 28.5,
+       "ergebnis": 28.50,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 28.0,
+       "ersatz_ergebnis": 28.00,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
@@ -44602,7 +44602,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 173.0,
+       "ergebnis": 173.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -45231,7 +45231,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 50.0,
+       "ergebnis": 50.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -45256,7 +45256,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 75.0,
+       "ergebnis": 75.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -46710,7 +46710,7 @@
        "form": "rechnen",
        "einheit": "Byte",
        "ergebnis": 20,
-       "toleranz": 0.005,
+       "toleranz": 0,
        "ersatz_ergebnis": 16,
        "punkte_ergebnis": 2
       },
