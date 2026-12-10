@@ -46010,6 +46010,2957 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u1040",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 1040,
+   "firma": "Rollwerk eG Musterstadt",
+   "ausgangssituation": [
+    "Die Rollwerk eG verleiht in Musterstadt Lastenräder. Für die Verleih-App sollen Sie Auswertungsmethoden in Pseudocode schreiben. Vorgegeben sind die Klassen Rad (nummer: Text, typ: Text) und Ausleihe (nummer: Text, rad: Rad, kundenNr: Ganzzahl, minuten: Ganzzahl, zurueck: Wahrheitswert).",
+    "Die Methoden erhalten die Liste ausleihen: Liste von Ausleihe; auf Attribute wird mit Punkt zugegriffen (a.rad.typ). Ein Wörterbuch entsteht mit leeres Wörterbuch und bietet enthält(schlüssel), lesen mit w[schlüssel], schreiben mit w[schlüssel] = wert und schlüssel(). Eine Liste entsteht mit leere Liste und bietet hinzufügen(wert); sortiere(liste) sortiert Ganzzahlen aufsteigend. Noch nicht zurückgegebene Ausleihen haben zurueck = falsch. Die Testdaten zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testdaten der Ausleihen",
+     "spalten": [
+      "nummer",
+      "rad.nummer",
+      "rad.typ",
+      "kundenNr",
+      "minuten",
+      "zurueck"
+     ],
+     "zeilen": [
+      [
+       "A1",
+       "R1",
+       "E-Lastenrad",
+       "501",
+       "95",
+       "wahr"
+      ],
+      [
+       "A2",
+       "R2",
+       "Lastenrad",
+       "502",
+       "40",
+       "wahr"
+      ],
+      [
+       "A3",
+       "R3",
+       "E-Lastenrad",
+       "501",
+       "120",
+       "falsch"
+      ],
+      [
+       "A4",
+       "R4",
+       "Kinderanhänger",
+       "503",
+       "60",
+       "wahr"
+      ],
+      [
+       "A5",
+       "R1",
+       "E-Lastenrad",
+       "504",
+       "30",
+       "wahr"
+      ],
+      [
+       "A6",
+       "R2",
+       "Lastenrad",
+       "501",
+       "75",
+       "wahr"
+      ],
+      [
+       "A7",
+       "R3",
+       "E-Lastenrad",
+       "502",
+       "95",
+       "wahr"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausleihen eines Lastenradverleihs mit Methoden über Objektlisten auswerten",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode minutenJeTyp(ausleihen): Wörterbuch von Text nach Ganzzahl in Pseudocode. Sie summiert je Radtyp die Minuten aller zurückgegebenen Ausleihen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "FUNKTION minutenJeTyp(ausleihen): Wörterbuch",
+       "  summen = leeres Wörterbuch",
+       "  FÜR JEDE a IN ausleihen",
+       "    WENN a.zurueck DANN",
+       "      typ = a.rad.typ",
+       "      WENN summen.enthält(typ) DANN summen[typ] = summen[typ] + a.minuten",
+       "      SONST summen[typ] = a.minuten",
+       "    ENDE WENN",
+       "  ENDE FÜR",
+       "  RÜCKGABE summen"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über alle Ausleihen mit Filter auf zurueck",
+        "punkte": 2
+       },
+       {
+        "text": "Schlüssel beim ersten Auftreten anlegen, sonst Minuten addieren",
+        "punkte": 3
+       },
+       {
+        "text": "Rückgabe des Wörterbuchs",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Ergebnis von minutenJeTyp für die Testdaten aus Anlage 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Radtyp",
+        "Minuten"
+       ],
+       "zeilen": [
+        [
+         "E-Lastenrad",
+         {
+          "loesung": [
+           "220"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Lastenrad",
+         {
+          "loesung": [
+           "115"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kinderanhänger",
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "E-Lastenrad: 95 + 30 + 95 = 220 (A3 ist noch nicht zurückgegeben)",
+       "Lastenrad: 40 + 75 = 115",
+       "Kinderanhänger: 60"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode vielnutzer(ausleihen, min: Ganzzahl): Liste von Ganzzahl in Pseudocode. Sie liefert jede Kundennummer mit mindestens min Ausleihen (auch offene) genau einmal, aufsteigend sortiert."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 14
+      },
+      "loesung": [
+       "FUNKTION vielnutzer(ausleihen, min): Liste",
+       "  anzahl = leeres Wörterbuch",
+       "  FÜR JEDE a IN ausleihen",
+       "    WENN anzahl.enthält(a.kundenNr) DANN anzahl[a.kundenNr] = anzahl[a.kundenNr] + 1",
+       "    SONST anzahl[a.kundenNr] = 1",
+       "  ENDE FÜR",
+       "  ergebnis = leere Liste",
+       "  FÜR JEDEN k IN anzahl.schlüssel()",
+       "    WENN anzahl[k] >= min DANN ergebnis.hinzufügen(k)",
+       "  ENDE FÜR",
+       "  sortiere(ergebnis)",
+       "  RÜCKGABE ergebnis"
+      ],
+      "hinweise": [
+       {
+        "text": "Zählen je Kundennummer in einem Wörterbuch",
+        "punkte": 3
+       },
+       {
+        "text": "Filter mit größer gleich min über die Schlüssel, dadurch keine Doppelung",
+        "punkte": 2
+       },
+       {
+        "text": "Sortieren und Rückgabe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kundennummern, die vielnutzer für die Testdaten aus Anlage 1 mit min = 2 liefert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kundennummern für min = 2",
+         "art": "text",
+         "loesung": [
+          "501, 502",
+          "501,502",
+          "[501, 502]",
+          "[501,502]",
+          "501 und 502",
+          "501; 502"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Zählung: 501 dreimal (auch die offene A3), 502 zweimal, 503 und 504 je einmal.",
+       "Ergebnis: [501, 502]"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Minuten die durchschnittliche Dauer der zurückgegebenen Ausleihen aus Anlage 1 (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 65.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "95 + 40 + 60 + 30 + 75 + 95 = 395 Minuten",
+       "395 / 6 = 65,83 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Minuten der sechs zurückgegebenen Ausleihen durch sechs",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1041",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 1041,
+   "firma": "Bäckerei Krume Musterstadt",
+   "ausgangssituation": [
+    "Die Bäckerei Krume in Musterstadt vergibt in ihrer Kunden-App Bonuspunkte: je volle Euro einen Punkt, und jeder dritte Einkauf in Folge ab 10,00 Euro zählt doppelt. Ein Kollege hat die Berechnung in Pseudocode entworfen (Anlage 1).",
+    "Die Beträge werden in Cent übergeben, div ist die ganzzahlige Division (der Rest wird abgeschnitten). Testliste L1 = [1250, 480, 1000, 2399, 1500, 990], Testliste L2 = [1000, 1000, 1000, 1000, 1000, 1000].",
+    "Die Fachabteilung ändert später die Regel: In einer Folge von Einkäufen ab 10,00 Euro soll jeder Einkauf ab dem dritten doppelt zählen, bis die Folge abreißt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Entwurf der Bonusberechnung",
+     "zeilen": [
+      "FUNKTION bonus(betraege: Liste von Ganzzahl): Ganzzahl",
+      "  summe = 0",
+      "  serie = 0",
+      "  FÜR i = 0 BIS länge(betraege) - 1",
+      "    p = betraege[i] div 100",
+      "    WENN betraege[i] >= 1000 DANN",
+      "      serie = serie + 1",
+      "      WENN serie = 3 DANN",
+      "        p = p * 2",
+      "        serie = 0",
+      "      ENDE WENN",
+      "    SONST",
+      "      serie = 0",
+      "    ENDE WENN",
+      "    summe = summe + p",
+      "  ENDE FÜR",
+      "  RÜCKGABE summe"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bonuspunkte der Kunden-App einer Bäckerei prüfen und die Regel ändern",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Rückgabewert der Funktion aus Anlage 1 für L1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rückgabewert für L1",
+         "art": "zahl",
+         "loesung": [
+          "88"
+         ],
+         "punkte": 4
+        }
+       ]
+      },
+      "loesung": [
+       "Punkte je Einkauf: 12, 4, 10, 23, 15 und 9.",
+       "Bei 1500 Cent ist serie zum dritten Mal in Folge erhöht: p wird von 15 auf 30 verdoppelt, serie auf 0 gesetzt.",
+       "12 + 4 + 10 + 23 + 30 + 9 = 88; 2399 div 100 ergibt 23, weil der Rest abgeschnitten wird."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rückgabewerte der Funktion aus Anlage 1 für L2 und für eine leere Liste."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rückgabewert für L2",
+         "art": "zahl",
+         "loesung": [
+          "80"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Rückgabewert für die leere Liste",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "L2: 10 + 10 + 20 + 10 + 10 + 20 = 80 (der dritte und der sechste Einkauf zählen doppelt).",
+       "Leere Liste: 0"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie oft die Schleife bei einer leeren Liste durchlaufen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "länge(betraege) - 1 ergibt -1; die Schleife FÜR i = 0 BIS -1 hat keinen gültigen Durchlauf und wird 0-mal ausgeführt.",
+       "Die Funktion gibt den Startwert von summe zurück; fachlich richtig, weil ohne Einkauf keine Punkte entstehen."
+      ],
+      "hinweise": [
+       {
+        "text": "länge - 1 ergibt -1; FÜR i = 0 BIS -1 hat keinen gültigen Durchlauf, die Schleife läuft 0-mal und summe bleibt beim Startwert",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den geänderten Teil des Pseudocodes für die neue Regel aus der Ausgangssituation."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "    WENN betraege[i] >= 1000 DANN",
+       "      serie = serie + 1",
+       "      WENN serie >= 3 DANN",
+       "        p = p * 2",
+       "      ENDE WENN",
+       "    SONST",
+       "      serie = 0",
+       "    ENDE WENN"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung serie >= 3 statt serie = 3",
+        "punkte": 2
+       },
+       {
+        "text": "serie wird nach dem Verdoppeln nicht mehr zurückgesetzt, nur bei einem Einkauf unter 10,00 Euro",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rückgabewerte nach der neuen Regel aus der Ausgangssituation für L1 und L2."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "neuer Rückgabewert für L1",
+         "art": "zahl",
+         "loesung": [
+          "88"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neuer Rückgabewert für L2",
+         "art": "zahl",
+         "loesung": [
+          "100"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "L1: weiterhin 88, nach dem dritten Einkauf in Folge reißt die Folge mit 990 Cent ab.",
+       "L2: 10 + 10 + 20 + 20 + 20 + 20 = 100"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum L1 den Unterschied zwischen alter und neuer Regel nicht zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In L1 folgt auf den dritten Einkauf ab 10,00 Euro ein Einkauf unter 10,00 Euro; die Folge reißt ab.",
+       "Alte und neue Regel unterscheiden sich erst ab dem vierten Einkauf in Folge; ein Test der Änderung braucht deshalb Daten wie L2."
+      ],
+      "hinweise": [
+       {
+        "text": "in L1 gibt es keine Folge von mehr als drei Einkäufen ab 10,00 Euro; der Unterschied zeigt sich erst ab vier Einkäufen in Folge, wie in L2",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1042",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 1042,
+   "firma": "Agrarwetterdienst Heidefeld Musterstadt",
+   "ausgangssituation": [
+    "Der Agrarwetterdienst Heidefeld in Musterstadt betreibt 250 Wetterstationen auf Feldern. Jede Station sendet alle 5 Minuten einen Messdatensatz, der in C# als Struktur ohne Füllbytes in einer Binärdatei abgelegt wird. Sie wählen je Feld den kleinsten passenden Typ aus Anlage 1.",
+    "Für Index und Verwaltung kommt ein Aufschlag von 30 % hinzu. Ein Jahr hat 365 Tage, 1 GiB sind 2^30 Byte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Verfügbare Datentypen",
+     "spalten": [
+      "Typ",
+      "Wertebereich",
+      "Größe in Byte"
+     ],
+     "zeilen": [
+      [
+       "byte",
+       "0 bis 255",
+       "1"
+      ],
+      [
+       "short",
+       "-32 768 bis 32 767",
+       "2"
+      ],
+      [
+       "int",
+       "-2 147 483 648 bis 2 147 483 647",
+       "4"
+      ],
+      [
+       "long",
+       "etwa -9,2 · 10^18 bis 9,2 · 10^18",
+       "8"
+      ],
+      [
+       "float",
+       "Gleitkommazahl mit etwa 7 gültigen Stellen",
+       "4"
+      ],
+      [
+       "double",
+       "Gleitkommazahl mit etwa 15 bis 16 gültigen Stellen",
+       "8"
+      ],
+      [
+       "bool",
+       "wahr oder falsch",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datentypen und Speicherbedarf der Messreihen eines Agrarwetterdienstes bestimmen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem jeweils kleinsten passenden Datentyp aus Anlage 1."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Feld",
+        "Inhalt",
+        "Datentyp"
+       ],
+       "zeilen": [
+        [
+         "stationsNr",
+         "ganze Zahl von 1 bis 40 000",
+         {
+          "loesung": [
+           "int"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeitstempel",
+         "Sekunden seit dem 1. Januar 1970, muss bis ins Jahr 2200 reichen",
+         {
+          "loesung": [
+           "long"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "temperatur",
+         "Zehntelgrad als ganze Zahl von -500 bis 600",
+         {
+          "loesung": [
+           "short"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "luftfeuchte",
+         "ganze Prozent von 0 bis 100",
+         {
+          "loesung": [
+           "byte"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wind",
+         "Gleitkommazahl in m/s mit höchstens 4 gültigen Stellen",
+         {
+          "loesung": [
+           "float"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "sensorFehler",
+         "ja oder nein",
+         {
+          "loesung": [
+           "bool"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "stationsNr: short reicht nur bis 32 767, also int.",
+       "zeitstempel: bis 2200 rund 7,26 · 10^9 Sekunden; int reicht nur bis etwa 2,1 · 10^9 (Jahr 2038), also long.",
+       "temperatur short, luftfeuchte byte, wind float, sensorFehler bool."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Typwahl für das Feld zeitstempel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bis zum Jahr 2200 vergehen rund 230 Jahre, also etwa 230 · 365,25 · 86 400 ≈ 7,26 · 10^9 Sekunden.",
+       "int reicht nur bis etwa 2,1 · 10^9; diese Grenze wäre schon im Jahr 2038 erreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "bis 2200 vergehen rund 7,26 · 10^9 Sekunden; ein 4-Byte-Ganzzahltyp reicht nur bis etwa 2,1 · 10^9 (Jahr 2038), nötig ist der 8-Byte-Ganzzahltyp",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Byte mit Ihren Typen aus Teil a den Speicherbedarf eines Datensatzes."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 20,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 16,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a für zeitstempel int gewählt hat, erhält 4 + 4 + 2 + 1 + 4 + 1 = 16 Byte."
+      },
+      "loesung": [
+       "4 + 8 + 2 + 1 + 4 + 1 = 20 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Größen der sechs Typen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in GiB mit Ihrem Wert aus Teil c den Speicherbedarf aller Datensätze eines Jahres einschließlich Aufschlag (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GiB",
+       "ergebnis": 0.64,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 0.51,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgefehler: Mit 16 Byte aus Teil c ergeben sich 26 280 000 · 16 · 1,3 = 546 624 000 Byte = 0,51 GiB."
+      },
+      "loesung": [
+       "250 Stationen · 288 Messungen am Tag · 365 Tage = 26 280 000 Datensätze",
+       "26 280 000 · 20 Byte · 1,3 = 683 280 000 Byte",
+       "683 280 000 / 1 073 741 824 = 0,64 GiB"
+      ],
+      "hinweise": [
+       {
+        "text": "Datensätze je Jahr 250 · 288 · 365",
+        "punkte": 1
+       },
+       {
+        "text": "mal Byte je Datensatz mal 1,3, geteilt durch 2^30",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Ein Kollege schlägt vor, alle sechs Felder als double zu speichern. Berechnen Sie in GiB mit Ihrem Wert aus Teil c den Mehrbedarf für ein Jahr einschließlich Aufschlag (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GiB",
+       "ergebnis": 0.89,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 1.02,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgefehler: Mit 16 Byte aus Teil c ist der Mehrbedarf 32 Byte: 26 280 000 · 32 · 1,3 = 1 093 248 000 Byte = 1,02 GiB."
+      },
+      "loesung": [
+       "6 · 8 Byte = 48 Byte, Mehrbedarf 48 - 20 = 28 Byte je Datensatz",
+       "26 280 000 · 28 · 1,3 = 956 592 000 Byte = 0,89 GiB"
+      ],
+      "hinweise": [
+       {
+        "text": "Mehrbedarf je Datensatz 6 · 8 Byte minus eigener Wert, hochgerechnet wie zuvor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Nachteile des Vorschlags, alle Felder als double zu speichern."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ganzzahlen werden zu Gleitkommazahlen, Gleichheitsvergleiche werden fehleranfällig",
+       "der Typ drückt die Bedeutung nicht mehr aus, falsche Werte wie 0,5 bei sensorFehler sind möglich",
+       "mehr Übertragung von den Stationen",
+       "längere Sicherungen",
+       "schlechtere Ausnutzung des Prozessor-Caches",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1043",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 1043,
+   "firma": "Tierheim Pfotenhof Musterstadt",
+   "ausgangssituation": [
+    "Das Tierheim Pfotenhof in Musterstadt lässt seine Verwaltungssoftware in C# erweitern. Sie übernehmen Methoden der Klasse Tierheim. Vorgegeben ist:",
+    "class Tier { public string Name; public string Art; public DateTime Aufnahme; public bool Vermittelt; public int AlterJahre; } und class Tierheim { private List<Tier> tiere = new List<Tier>(); ... }. Die Testdaten der Liste tiere zeigt Anlage 1. Der Code darf in C# oder in Pseudocode geschrieben werden; LINQ ist in den Teilen a und c nicht erlaubt.",
+    "Ein Kollege hat diese Methode geschrieben: public void VermittelteEntfernen() { foreach (Tier t in tiere) { if (t.Vermittelt) tiere.Remove(t); } }"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testdaten der Liste tiere",
+     "spalten": [
+      "Name",
+      "Art",
+      "Aufnahme",
+      "Vermittelt",
+      "AlterJahre"
+     ],
+     "zeilen": [
+      [
+       "Bello",
+       "Hund",
+       "14.03.2026",
+       "nein",
+       "7"
+      ],
+      [
+       "Mimi",
+       "Katze",
+       "05.01.2026",
+       "ja",
+       "3"
+      ],
+      [
+       "Rex",
+       "Hund",
+       "20.11.2025",
+       "nein",
+       "11"
+      ],
+      [
+       "Luna",
+       "Katze",
+       "02.06.2026",
+       "nein",
+       "1"
+      ],
+      [
+       "Fips",
+       "Kaninchen",
+       "18.02.2026",
+       "nein",
+       "2"
+      ],
+      [
+       "Nala",
+       "Katze",
+       "30.10.2025",
+       "ja",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vermittlungsliste eines Tierheims mit Methoden einer C#-Klasse pflegen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode Tier LaengsteWartezeit(). Sie liefert das noch nicht vermittelte Tier mit dem frühesten Aufnahmedatum oder null, wenn kein Tier wartet."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "public Tier LaengsteWartezeit() {",
+       "  Tier ergebnis = null;",
+       "  foreach (Tier t in tiere) {",
+       "    if (t.Vermittelt) continue;",
+       "    if (ergebnis == null || t.Aufnahme < ergebnis.Aufnahme) ergebnis = t;",
+       "  }",
+       "  return ergebnis;",
+       "}"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über tiere, vermittelte Tiere überspringen",
+        "punkte": 2
+       },
+       {
+        "text": "Minimum über Aufnahme mit Startwert null",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe, null bei leerer Liste oder nur vermittelten Tieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Tier, das LaengsteWartezeit für die Testdaten aus Anlage 1 liefert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Name des Tieres",
+         "art": "text",
+         "loesung": [
+          "Rex"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Rex (Aufnahme 20.11.2025).",
+       "Nala wurde früher aufgenommen (30.10.2025), ist aber vermittelt und wird übersprungen."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode List<Tier> Vorschlaege(string art, int maxAlter). Sie liefert alle nicht vermittelten Tiere der Art mit höchstens maxAlter Jahren, nach Aufnahmedatum aufsteigend sortiert; Sort mit einem Lambda-Vergleich ist erlaubt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "public List<Tier> Vorschlaege(string art, int maxAlter) {",
+       "  List<Tier> liste = new List<Tier>();",
+       "  foreach (Tier t in tiere) {",
+       "    if (!t.Vermittelt && t.Art == art && t.AlterJahre <= maxAlter) liste.Add(t);",
+       "  }",
+       "  liste.Sort((a, b) => a.Aufnahme.CompareTo(b.Aufnahme));",
+       "  return liste;",
+       "}",
+       "Sortiert wird die neue Liste, damit die Reihenfolge in tiere unverändert bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Ergebnisliste mit den drei Bedingungen",
+        "punkte": 3
+       },
+       {
+        "text": "Sortierung aufsteigend nach Aufnahme mit CompareTo",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ergebnisse von Vorschlaege(\"Hund\", 12) und Vorschlaege(\"Katze\", 4) für die Testdaten aus Anlage 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vorschlaege(\"Hund\", 12)",
+         "art": "text",
+         "loesung": [
+          "Rex, Bello",
+          "Rex,Bello",
+          "Rex und Bello",
+          "Rex; Bello"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vorschlaege(\"Katze\", 4)",
+         "art": "text",
+         "loesung": [
+          "Luna"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Hund: Rex (20.11.2025) vor Bello (14.03.2026).",
+       "Katze: nur Luna; Mimi ist 3 Jahre alt, aber vermittelt, Nala ist vermittelt und 5 Jahre alt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was beim Aufruf der Methode VermittelteEntfernen mit den Testdaten aus Anlage 1 geschieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim ersten vermittelten Tier (Mimi) entfernt Remove ein Element aus der Liste, die foreach gerade durchläuft.",
+       "Beim nächsten Schritt erkennt List<T> die Änderung und wirft eine InvalidOperationException; Nala wird nicht mehr erreicht, die Methode bricht ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Remove beim ersten vermittelten Tier ändert die Liste, die foreach durchläuft; der nächste Schritt wirft eine InvalidOperationException, die Methode bricht ab",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei richtige Fassungen der Methode VermittelteEntfernen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "public void VermittelteEntfernen() { tiere.RemoveAll(t => t.Vermittelt); }",
+       "public void VermittelteEntfernen() { for (int i = tiere.Count - 1; i >= 0; i--) { if (tiere[i].Vermittelt) tiere.RemoveAt(i); } }",
+       "Gleichwertig: eine neue Liste nur mit den nicht vermittelten Tieren aufbauen und tiere damit ersetzen.",
+       "Eine Vorwärtsschleife mit Index wäre fehlerhaft: nach RemoveAt(i) rückt das nächste Element auf i nach und wird übersprungen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Fassung, z. B. tiere.RemoveAll(t => t.Vermittelt) oder Rückwärtsschleife mit RemoveAt oder neue Liste ohne vermittelte Tiere",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Fassung, z. B. for (int i = tiere.Count - 1; i >= 0; i--) mit RemoveAt(i)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1044",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 1044,
+   "firma": "Freibad Musterstadt",
+   "ausgangssituation": [
+    "Die Stadtwerke Musterstadt lassen für ihr Freibad eine Kassensoftware entwickeln. Sie testen die Funktion eintritt(alter, minuten) aus Anlage 1. alter ist eine ganze Zahl in Jahren, minuten die Uhrzeit des Einlasses in Minuten seit Mitternacht (ganze Zahl).",
+    "Fachliche Regeln: Einlass ist von 9:00 Uhr (540) bis einschließlich 19:30 Uhr (1170) möglich, sonst Fehler. Gültiges Alter: 0 bis 120 Jahre, sonst Fehler. Preise: 0 bis 5 Jahre 0,00 Euro; 6 bis 17 Jahre 2,00 Euro; 18 bis 64 Jahre 4,50 Euro; ab 65 Jahre 3,00 Euro. Feierabendtarif: Bei Einlass ab 18:00 Uhr (1080) gilt der halbe Preis."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion eintritt",
+     "zeilen": [
+      "FUNKTION eintritt(alter: Ganzzahl, minuten: Ganzzahl): Kommazahl",
+      "  WENN alter < 0 ODER alter > 120 ODER minuten < 540 ODER minuten > 1170 DANN MELDE Fehler",
+      "  WENN alter <= 5 DANN preis = 0,00",
+      "  SONST WENN alter < 17 DANN preis = 2,00",
+      "  SONST WENN alter < 65 DANN preis = 4,50",
+      "  SONST preis = 3,00",
+      "  WENN minuten > 1080 DANN preis = preis / 2",
+      "  RÜCKGABE preis"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Eintrittspreise eines Freibads mit Grenzwerten testen und Fehler im Code finden",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem fachlich erwarteten Ergebnis in Euro oder Fehler."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "alter",
+        "minuten",
+        "erwartetes Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "3",
+         "600",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "10",
+         "1100",
+         {
+          "loesung": [
+           "1,00",
+           "1.00",
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "64",
+         "1080",
+         {
+          "loesung": [
+           "2,25",
+           "2.25"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "65",
+         "1079",
+         {
+          "loesung": [
+           "3,00",
+           "3.00",
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "70",
+         "1170",
+         {
+          "loesung": [
+           "1,50",
+           "1.50",
+           "1,5",
+           "1.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "30",
+         "1171",
+         {
+          "loesung": [
+           "Fehler"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "3 Jahre um 10:00 Uhr: 0,00 Euro",
+       "10 Jahre ab 18:00 Uhr: 2,00 / 2 = 1,00 Euro",
+       "64 Jahre genau um 18:00 Uhr: 4,50 / 2 = 2,25 Euro",
+       "65 Jahre um 17:59 Uhr: 3,00 Euro",
+       "70 Jahre um 19:30 Uhr (letzter Einlass): 3,00 / 2 = 1,50 Euro",
+       "Einlass um 19:31 Uhr: Fehler"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Ergebnis, das die Funktion aus Anlage 1 in Euro liefert."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "alter",
+        "minuten",
+        "Ergebnis der Funktion"
+       ],
+       "zeilen": [
+        [
+         "5",
+         "600",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "17",
+         "600",
+         {
+          "loesung": [
+           "4,50",
+           "4.50",
+           "4,5",
+           "4.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "18",
+         "1080",
+         {
+          "loesung": [
+           "4,50",
+           "4.50",
+           "4,5",
+           "4.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "12",
+         "1100",
+         {
+          "loesung": [
+           "1,00",
+           "1.00",
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "120",
+         "1170",
+         {
+          "loesung": [
+           "1,50",
+           "1.50",
+           "1,5",
+           "1.5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "5 Jahre: alter <= 5, 0,00 Euro",
+       "17 Jahre: alter < 17 ist falsch, alter < 65 wahr, also 4,50 Euro",
+       "18 Jahre um genau 1080: minuten > 1080 ist falsch, kein halber Preis, 4,50 Euro",
+       "12 Jahre um 1100: 2,00 / 2 = 1,00 Euro",
+       "120 Jahre um 1170: 3,00 / 2 = 1,50 Euro"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Fehler im Code aus Anlage 1 jeweils mit der richtigen Bedingung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Fehler 1: alter < 17 schließt das Alter 17 aus; 17-Jährige zahlen 4,50 statt 2,00 Euro. Richtig ist alter <= 17 (oder alter < 18).",
+       "Fehler 2: minuten > 1080 gewährt den halben Preis erst ab 18:01 Uhr. Richtig ist minuten >= 1080."
+      ],
+      "hinweise": [
+       {
+        "text": "alter < 17 schließt die 17-Jährigen aus, sie zahlen den Erwachsenenpreis; richtig alter <= 17",
+        "punkte": 3
+       },
+       {
+        "text": "minuten > 1080 gibt den Feierabendtarif erst ab 18:01 Uhr; richtig minuten >= 1080",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Testdaten 10 und 1100 keinen der beiden Fehler aufdecken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "10 Jahre und 18:20 Uhr liegen mitten in ihrer Klasse; dort rechnen falscher und richtiger Code gleich.",
+       "Die Fehler stecken in den Vergleichen an den Grenzen 17 und 1080; nur Testwerte genau an der Grenze zeigen sie."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Werte liegen mitten in ihrer Klasse; die Fehler stecken an der Grenze (17, 1080) und zeigen sich nur mit Grenzwerten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1045",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 1045,
+   "firma": "Schachclub Springerhof Musterstadt",
+   "ausgangssituation": [
+    "Der Schachclub Springerhof in Musterstadt lässt seine Turniersoftware überarbeiten. Die Tabelle wird mit sortiere(spieler, vergleiche) erzeugt; vergleiche(a, b) liefert eine negative Ganzzahl, wenn a vor b steht, 0 bei Gleichstand und sonst eine positive Ganzzahl. Klasse Spieler: name: Text, punkte: Kommazahl, buchholz: Kommazahl (jeweils in Schritten von 0,5).",
+    "Fachliche Ordnung: punkte absteigend, bei Gleichstand buchholz absteigend, danach name alphabetisch aufsteigend. In der Umsetzung des Kollegen (Anlage 1) wird die Rückgabe einer Kommazahl in eine Ganzzahl umgewandelt; dabei werden die Nachkommastellen abgeschnitten (Rundung in Richtung 0).",
+    "Testdaten (name | punkte | buchholz): Abel | 4,5 | 14,0; Brandt | 4,0 | 15,5; Celik | 4,5 | 12,5; Dorn | 3,0 | 16,0; Ernst | 4,0 | 15,5."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Umsetzung des Kollegen",
+     "zeilen": [
+      "FUNKTION vergleiche(a, b): Ganzzahl",
+      "  WENN a.punkte <> b.punkte DANN RÜCKGABE b.punkte - a.punkte",
+      "  WENN a.buchholz <> b.buchholz DANN RÜCKGABE a.buchholz - b.buchholz",
+      "  RÜCKGABE vergleicheText(a.name, b.name)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vergleichsfunktion für die Turniertabelle eines Schachclubs testen und korrigieren",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die richtige Tabellenreihenfolge der Testdaten nach der fachlichen Ordnung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Reihenfolge der Namen",
+         "art": "text",
+         "loesung": [
+          "Abel, Celik, Brandt, Ernst, Dorn",
+          "Abel,Celik,Brandt,Ernst,Dorn",
+          "Abel; Celik; Brandt; Ernst; Dorn",
+          "Abel - Celik - Brandt - Ernst - Dorn"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Abel (4,5 | 14,0) vor Celik (4,5 | 12,5) wegen der höheren Buchholz-Wertung.",
+       "Brandt und Ernst (4,0 | 15,5) sind gleich, der Name entscheidet; Dorn hat 3,0 Punkte."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Rückgabewert der Umsetzung aus Anlage 1 für die Paare."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Paar (a, b)",
+        "Rückgabewert",
+        "erwartetes Vorzeichen"
+       ],
+       "zeilen": [
+        [
+         "Abel, Brandt",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         "negativ"
+        ],
+        [
+         "Abel, Celik",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         "negativ"
+        ],
+        [
+         "Ernst, Brandt",
+         {
+          "loesung": [
+           "positiv"
+          ],
+          "punkte": 1
+         },
+         "positiv"
+        ],
+        [
+         "Dorn, Abel",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         "positiv"
+        ]
+       ]
+      },
+      "loesung": [
+       "Abel, Brandt: 4,0 - 4,5 = -0,5, abgeschnitten 0",
+       "Abel, Celik: Punkte gleich, 14,0 - 12,5 = 1,5, abgeschnitten 1",
+       "Ernst, Brandt: Punkte und Buchholz gleich, vergleicheText liefert eine positive Zahl (E nach B)",
+       "Dorn, Abel: 4,5 - 3,0 = 1,5, abgeschnitten 1"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Fehler der Umsetzung aus Anlage 1."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Fehler 1: Die Differenz wird beim Umwandeln abgeschnitten; bei 0,5 Punkten Unterschied kommt 0 heraus, Abel und Brandt gelten als gleich.",
+       "Fehler 2: Die Buchholz-Wertung wird mit a - b aufsteigend verglichen; Celik käme vor Abel."
+      ],
+      "hinweise": [
+       {
+        "text": "die Differenz halber Punkte wird abgeschnitten: bei 0,5 Unterschied meldet die Funktion Gleichstand",
+        "punkte": 3
+       },
+       {
+        "text": "buchholz wird aufsteigend statt absteigend verglichen (a - b statt b - a)",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine korrigierte Vergleichsfunktion in Pseudocode, die nur -1, 0 oder 1 zurückgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "loesung": [
+       "FUNKTION vergleiche(a, b): Ganzzahl",
+       "  WENN a.punkte > b.punkte DANN RÜCKGABE -1",
+       "  WENN a.punkte < b.punkte DANN RÜCKGABE 1",
+       "  WENN a.buchholz > b.buchholz DANN RÜCKGABE -1",
+       "  WENN a.buchholz < b.buchholz DANN RÜCKGABE 1",
+       "  t = vergleicheText(a.name, b.name)",
+       "  WENN t < 0 DANN RÜCKGABE -1",
+       "  WENN t > 0 DANN RÜCKGABE 1",
+       "  RÜCKGABE 0",
+       "Mit Vergleichen statt Differenzen geht kein Unterschied durch Abschneiden verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "Punkte mit Vergleichen statt Differenz, größere Punkte zuerst",
+        "punkte": 2
+       },
+       {
+        "text": "Buchholz ebenso absteigend",
+        "punkte": 2
+       },
+       {
+        "text": "Name über vergleicheText, auf -1, 0, 1 abgebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Eigenschaften, die jede korrekte Vergleichsfunktion erfüllen muss und die ein Test prüfen kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vergleiche(a, a) liefert 0",
+       "vergleiche(a, b) und vergleiche(b, a) haben entgegengesetzte Vorzeichen",
+       "transitiv: a vor b und b vor c ergibt a vor c",
+       "gleiche Eingaben liefern immer dasselbe Ergebnis",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1046",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 1046,
+   "firma": "Getränkehandel Spritzig Musterstadt",
+   "ausgangssituation": [
+    "Der Getränkehandel Spritzig in Musterstadt liefert Kisten an Gastronomie und Büros. Ein Lieferwagen fasst 40 Kisten. Klasse Bestellung: nr: Text, bezirk: Text, kisten: Ganzzahl. Klasse Tour: rest: Ganzzahl (freie Kisten), liste: Liste von Bestellung.",
+    "Für jeden Bezirk wird das Verfahren in Anlage 1 aufgerufen; sortiereAbsteigend ordnet nach kisten von groß nach klein. Die Touren werden in der Reihenfolge ihrer Anlage T1, T2 und so weiter genannt.",
+    "Bestellungen des Tages (nr | bezirk | kisten): B01 | Nord | 18; B02 | Süd | 25; B03 | Nord | 30; B04 | Nord | 12; B05 | Süd | 15; B06 | Nord | 9; B07 | Süd | 22; B08 | Nord | 7."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Verfahren planeTouren",
+     "zeilen": [
+      "FUNKTION planeTouren(bestellungen: Liste von Bestellung): Liste von Tour",
+      "  touren = leere Liste",
+      "  sortiereAbsteigend(bestellungen)",
+      "  FÜR JEDE b IN bestellungen",
+      "    gefunden = falsch",
+      "    FÜR JEDE t IN touren",
+      "      WENN NICHT gefunden UND t.rest >= b.kisten DANN",
+      "        t.liste.hinzufügen(b)",
+      "        t.rest = t.rest - b.kisten",
+      "        gefunden = wahr",
+      "      ENDE WENN",
+      "    ENDE FÜR",
+      "    WENN NICHT gefunden DANN",
+      "      neu = neue Tour mit rest = 40 - b.kisten und liste = [b]",
+      "      touren.hinzufügen(neu)",
+      "    ENDE WENN",
+      "  ENDE FÜR",
+      "  RÜCKGABE touren"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lieferungen eines Getränkehändlers auf Touren verteilen und das Verfahren bewerten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für den Bezirk Nord mit der Tour, in die die Bestellung kommt, und den freien Kisten von T1 danach."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bestellung (sortiert)",
+        "kisten",
+        "Tour",
+        "freie Kisten T1 danach"
+       ],
+       "zeilen": [
+        [
+         "B03",
+         "30",
+         {
+          "loesung": [
+           "T1"
+          ],
+          "punkte": 1
+         },
+         "10"
+        ],
+        [
+         "B01",
+         "18",
+         {
+          "loesung": [
+           "T2"
+          ],
+          "punkte": 1
+         },
+         "10"
+        ],
+        [
+         "B04",
+         "12",
+         {
+          "loesung": [
+           "T2"
+          ],
+          "punkte": 1
+         },
+         "10"
+        ],
+        [
+         "B06",
+         "9",
+         {
+          "loesung": [
+           "T1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B08",
+         "7",
+         {
+          "loesung": [
+           "T2"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ]
+       ]
+      },
+      "loesung": [
+       "B03 eröffnet T1 (Rest 10); B01 passt nicht in T1, neue T2 (Rest 22); B04 in T2 (Rest 10).",
+       "B06 passt in T1 (Rest 1); B08 passt nicht in T1, kommt in T2 (Rest 3).",
+       "Nord: T1 = [B03, B06], T2 = [B01, B04, B08]."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Touren, die das Verfahren für den Bezirk Süd bildet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Touren Süd (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Sortiert: B02 (25), B07 (22), B05 (15).",
+       "T1 = [B02, B05] mit 40 Kisten, T2 = [B07] mit 22 Kisten: 2 Touren."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für einen Bezirk mit den Kistenmengen 20, 25, 15, 20 (in dieser Reihenfolge bestellt) die Zahl der Touren mit und ohne die Sortierung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Touren ohne Sortierung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Touren mit Sortierung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ohne Sortierung: 20 in T1 (Rest 20), 25 neue T2 (Rest 15), 15 in T1 (Rest 5), 20 passt nirgends, T3: 3 Touren.",
+       "Mit Sortierung (25, 20, 20, 15): 25 in T1 (Rest 15), 20 in T2 (Rest 20), 20 in T2 (Rest 0), 15 in T1 (Rest 0): 2 Touren."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Sortierung vor der Verteilung meist Touren spart."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Werden große Mengen zuerst verteilt, entstehen die nötigen Wagen früh; die kleinen Mengen füllen danach die Lücken.",
+       "Ohne Sortierung bleiben oft Lücken, in die eine später kommende große Menge nicht mehr passt. Das Verfahren heißt First Fit Decreasing."
+      ],
+      "hinweise": [
+       {
+        "text": "große Mengen zuerst belegen die Wagen, die kleinen passen danach in die Lücken (First Fit Decreasing)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was das Verfahren aus Anlage 1 mit einer Bestellung von 45 Kisten macht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Keine Tour hat 45 freie Kisten; das Verfahren legt eine neue Tour mit rest = 40 - 45 = -5 an.",
+       "Der Wagen wäre überladen, ohne dass ein Fehler gemeldet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Tour hat genug Platz, es entsteht eine neue Tour mit rest = -5; der Wagen wäre überladen, ohne dass ein Fehler gemeldet wird",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Ergänzung in Pseudocode, die Bestellungen über 40 Kisten vor der Verteilung in Teillieferungen von höchstens 40 Kisten aufteilt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "loesung": [
+       "neueListe = leere Liste",
+       "FÜR JEDE b IN bestellungen",
+       "  rest = b.kisten",
+       "  SOLANGE rest > 40",
+       "    neueListe.hinzufügen(neue Bestellung mit nr = b.nr, bezirk = b.bezirk, kisten = 40)",
+       "    rest = rest - 40",
+       "  ENDE SOLANGE",
+       "  neueListe.hinzufügen(neue Bestellung mit nr = b.nr, bezirk = b.bezirk, kisten = rest)",
+       "ENDE FÜR",
+       "bestellungen = neueListe"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung kisten > 40 vor der Verteilung",
+        "punkte": 1
+       },
+       {
+        "text": "Schleife, die Teillieferungen zu 40 Kisten abspaltet, bis der Rest höchstens 40 ist",
+        "punkte": 2
+       },
+       {
+        "text": "Teillieferungen in die Liste aufnehmen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1047",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 1047,
+   "firma": "Volkshochschule Musterstadt",
+   "ausgangssituation": [
+    "Die Volkshochschule Musterstadt verwaltet Kursanmeldungen bisher in einer einzigen Tabelle (Anlage 1). Sie sollen das Datenmodell für eine neue Datenbank normalisieren. Alle Werte sind atomar, die Tabelle ist also in der 1. Normalform.",
+    "Eine Postleitzahl gehört im Bestand immer zu genau einem Ort, jeder Kurs hat genau eine Dozentin oder einen Dozenten. Eine Person kann mehrere Kurse belegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle anmeldung_alt (1. Normalform)",
+     "heute": "2026-09-10",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "anmeldung_alt",
+       "spalten": [
+        {
+         "name": "kurs_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kurs_titel",
+         "typ": "TEXT"
+        },
+        {
+         "name": "dozent_nr",
+         "typ": "TEXT"
+        },
+        {
+         "name": "dozent_name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tn_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "tn_name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tn_plz",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tn_ort",
+         "typ": "TEXT"
+        },
+        {
+         "name": "angemeldet_am",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bezahlt",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "K10",
+         "Tabellenkalkulation für Einsteiger",
+         "D1",
+         "Albers",
+         "T501",
+         "Jonas Weber",
+         "34117",
+         "Musterstadt",
+         "2026-09-01",
+         "ja"
+        ],
+        [
+         "K10",
+         "Tabellenkalkulation für Einsteiger",
+         "D1",
+         "Albers",
+         "T502",
+         "Mia Kraus",
+         "34121",
+         "Musterstadt",
+         "2026-09-03",
+         "nein"
+        ],
+        [
+         "K11",
+         "Italienisch A1",
+         "D2",
+         "Conti",
+         "T501",
+         "Jonas Weber",
+         "34117",
+         "Musterstadt",
+         "2026-09-02",
+         "ja"
+        ],
+        [
+         "K12",
+         "Töpfern am Abend",
+         "D1",
+         "Albers",
+         "T503",
+         "Lea Brandt",
+         "34225",
+         "Neudorf",
+         "2026-09-05",
+         "ja"
+        ],
+        [
+         "K11",
+         "Italienisch A1",
+         "D2",
+         "Conti",
+         "T504",
+         "Paul Ilse",
+         "34225",
+         "Neudorf",
+         "2026-09-06",
+         "nein"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kursanmeldungen einer Volkshochschule bis zur dritten Normalform zerlegen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Arten von Anomalien mit je einem Beispiel aus Anlage 1."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Änderungsanomalie: Ändert sich der Name von Albers (D1), muss er in drei Zeilen geändert werden; wird eine vergessen, ist der Bestand widersprüchlich.",
+       "Einfügeanomalie: Ein neuer Kurs ohne Anmeldung kann nicht gespeichert werden, weil tn_nr als Teil des Primärschlüssels einen Wert braucht.",
+       "Löschanomalie: Meldet sich Lea Brandt von K12 ab und wird die Zeile gelöscht, gehen auch der Kurs Töpfern am Abend und seine Zuordnung zu D1 verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungsanomalie: Name von Albers steht in drei Zeilen, eine vergessene Änderung macht den Bestand widersprüchlich",
+        "punkte": 2
+       },
+       {
+        "text": "Einfügeanomalie: neuer Kurs ohne Anmeldung kann nicht gespeichert werden, weil tn_nr als Schlüsselteil fehlt",
+        "punkte": 2
+       },
+       {
+        "text": "Löschanomalie: Abmeldung von Lea Brandt löscht auch den Kurs Töpfern am Abend und seine Dozentenzuordnung",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Spalten des Primärschlüssels der Tabelle anmeldung_alt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Primärschlüssel",
+         "art": "text",
+         "loesung": [
+          "kurs_nr, tn_nr",
+          "kurs_nr,tn_nr",
+          "(kurs_nr, tn_nr)",
+          "kurs_nr und tn_nr",
+          "tn_nr, kurs_nr",
+          "tn_nr und kurs_nr",
+          "(tn_nr, kurs_nr)"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "(kurs_nr, tn_nr): eine Person kann mehrere Kurse belegen, ein Kurs hat mehrere Teilnehmende."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Tabellen der 2. Normalform als Textzeilen mit Primärschlüssel (PK) und Fremdschlüsseln (FK)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Partiell abhängig (nur von einem Teil des Schlüssels) sind die Kurs- und die Teilnehmerdaten:",
+       "kurs (kurs_nr PK, kurs_titel, dozent_nr, dozent_name)",
+       "teilnehmer (tn_nr PK, tn_name, tn_plz, tn_ort)",
+       "anmeldung (kurs_nr PK und FK, tn_nr PK und FK, angemeldet_am, bezahlt)"
+      ],
+      "hinweise": [
+       {
+        "text": "Tabelle für die Kursdaten mit kurs_nr als PK",
+        "punkte": 2
+       },
+       {
+        "text": "Tabelle für die Teilnehmerdaten mit tn_nr als PK",
+        "punkte": 2
+       },
+       {
+        "text": "Anmeldung mit beiden Schlüsseln als PK und FK und den Anmeldedaten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Tabellen der 3. Normalform als Textzeilen mit PK und FK sowie eine Zeile mit den beseitigten transitiven Abhängigkeiten."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Transitive Abhängigkeiten: kurs_nr -> dozent_nr -> dozent_name und tn_nr -> tn_plz -> tn_ort.",
+       "dozent (dozent_nr PK, dozent_name)",
+       "kurs (kurs_nr PK, kurs_titel, dozent_nr FK)",
+       "ort (plz PK, ort)",
+       "teilnehmer (tn_nr PK, tn_name, tn_plz FK)",
+       "anmeldung (kurs_nr PK und FK, tn_nr PK und FK, angemeldet_am, bezahlt)"
+      ],
+      "hinweise": [
+       {
+        "text": "transitive Abhängigkeiten kurs_nr -> dozent_nr -> dozent_name und tn_nr -> tn_plz -> tn_ort",
+        "punkte": 2
+       },
+       {
+        "text": "eigene Tabellen dozent und ort mit FK aus kurs und teilnehmer",
+        "punkte": 2
+       },
+       {
+        "text": "anmeldung unverändert mit zusammengesetztem PK",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage, die aus anmeldung_alt die Zeilen für die Tabelle dozent (dozent_nr, dozent_name) liefert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT DISTINCT dozent_nr, dozent_name FROM anmeldung_alt",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT dozent_nr, dozent_name FROM anmeldung_alt",
+        "SELECT DISTINCT kurs_nr, dozent_nr, dozent_name FROM anmeldung_alt"
+       ]
+      },
+      "loesung": [
+       "SELECT DISTINCT dozent_nr, dozent_name FROM anmeldung_alt;",
+       "Ergebnis: D1 Albers, D2 Conti.",
+       "DISTINCT ist nötig, weil D1 in drei und D2 in zwei Zeilen vorkommt; ohne DISTINCT verletzte ein INSERT mit dieser Abfrage den Primärschlüssel von dozent."
+      ],
+      "hinweise": [
+       {
+        "text": "SELECT DISTINCT auf die beiden Spalten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1048",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 1048,
+   "firma": "Tanzschule Wirbelwind Musterstadt",
+   "ausgangssituation": [
+    "Die Tanzschule Wirbelwind in Musterstadt speichert Kurse, Buchungen und Interessenten aus Probestunden in einer SQLite-Datenbank (Anlage 1). Der Status einer Buchung ist bezahlt, offen oder storniert. Das Datum ist als Text im Format JJJJ-MM-TT gespeichert.",
+    "Sie schreiben die Anweisungen für Bericht, Bereinigung und Newsletter. Die Zahlungsfrist für offene Buchungen endet mit dem 14.08.2026. E-Mail-Adressen gelten unabhängig von Groß- und Kleinschreibung als gleich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Datenbank der Tanzschule",
+     "heute": "2026-08-24",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kurs",
+       "spalten": [
+        {
+         "name": "kurs_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        },
+        {
+         "name": "max_plaetze",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Salsa Einsteiger",
+         89.0,
+         12
+        ],
+        [
+         2,
+         "Discofox",
+         79.0,
+         10
+        ],
+        [
+         3,
+         "Tango Argentino",
+         119.0,
+         8
+        ],
+        [
+         4,
+         "Hip-Hop Teens",
+         69.0,
+         15
+        ],
+        [
+         5,
+         "Walzer am Nachmittag",
+         59.0,
+         10
+        ]
+       ]
+      },
+      {
+       "name": "schueler",
+       "spalten": [
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "email",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Anna Roth",
+         "anna@example.com"
+        ],
+        [
+         2,
+         "Ben Yilmaz",
+         "ben@example.com"
+        ],
+        [
+         3,
+         "Clara Fuchs",
+         "clara@example.com"
+        ],
+        [
+         4,
+         "David Haas",
+         "david@example.com"
+        ],
+        [
+         5,
+         "Eva Lind",
+         "eva@example.com"
+        ]
+       ]
+      },
+      {
+       "name": "buchung",
+       "spalten": [
+        {
+         "name": "buchung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kurs_id",
+         "typ": "INTEGER",
+         "fk": "kurs.kurs_id"
+        },
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "fk": "schueler.schueler_id"
+        },
+        {
+         "name": "gebucht_am",
+         "typ": "TEXT"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         1,
+         1,
+         "2026-08-02",
+         "bezahlt"
+        ],
+        [
+         102,
+         1,
+         2,
+         "2026-08-05",
+         "bezahlt"
+        ],
+        [
+         103,
+         1,
+         3,
+         "2026-08-07",
+         "offen"
+        ],
+        [
+         104,
+         2,
+         1,
+         "2026-08-10",
+         "bezahlt"
+        ],
+        [
+         105,
+         2,
+         4,
+         "2026-08-11",
+         "storniert"
+        ],
+        [
+         106,
+         3,
+         5,
+         "2026-08-12",
+         "bezahlt"
+        ],
+        [
+         107,
+         3,
+         2,
+         "2026-08-15",
+         "bezahlt"
+        ],
+        [
+         108,
+         1,
+         4,
+         "2026-08-20",
+         "storniert"
+        ],
+        [
+         109,
+         2,
+         5,
+         "2026-08-21",
+         "offen"
+        ],
+        [
+         110,
+         3,
+         3,
+         "2026-08-14",
+         "offen"
+        ],
+        [
+         111,
+         5,
+         4,
+         "2026-08-18",
+         "storniert"
+        ]
+       ]
+      },
+      {
+       "name": "interessent",
+       "spalten": [
+        {
+         "name": "email",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "lara@example.com",
+         "Lara Brück"
+        ],
+        [
+         "clara@example.com",
+         "Clara Fuchs"
+        ],
+        [
+         "tom@example.com",
+         "Tom Sauer"
+        ],
+        [
+         "Ben@example.com",
+         "Ben Yilmaz"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kursbuchungen einer Tanzschule auswerten, bereinigen und Interessenten finden",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Kurs Bezeichnung, Zahl der nicht stornierten Buchungen und Umsatz der bezahlten Buchungen ausgibt; nur Kurse mit mindestens zwei nicht stornierten Buchungen, nach Buchungszahl absteigend und bei Gleichstand nach Bezeichnung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, k.bezeichnung",
+       "reihenfolge": true,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, k.bezeichnung",
+        "SELECT k.bezeichnung, COUNT(*), SUM(k.preis) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, k.bezeichnung",
+        "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY k.bezeichnung"
+       ]
+      },
+      "loesung": [
+       "SELECT k.bezeichnung, COUNT(*) AS buchungen, SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) AS umsatz",
+       "FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id",
+       "WHERE b.status <> 'storniert'",
+       "GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2",
+       "ORDER BY buchungen DESC, k.bezeichnung;",
+       "Ergebnis: Salsa Einsteiger 3, 178,00 €; Tango Argentino 3, 238,00 €; Discofox 2, 79,00 €.",
+       "Fallen der Testdaten: offene Buchungen zählen mit, tragen aber keinen Umsatz bei; Salsa und Tango haben gleich viele Buchungen, die Bezeichnung entscheidet."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbund kurs und buchung, stornierte vor dem Gruppieren entfernen",
+        "punkte": 1
+       },
+       {
+        "text": "COUNT und bedingte Summe für den Umsatz",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING und Sortierung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine UPDATE-Anweisung, die alle offenen Buchungen mit abgelaufener Zahlungsfrist auf storniert setzt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "UPDATE buchung SET status = 'storniert' WHERE status = 'offen' AND gebucht_am <= '2026-08-14'",
+       "pruefe": [
+        "buchung"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "UPDATE buchung SET status = 'storniert' WHERE status = 'offen' AND gebucht_am < '2026-08-14'",
+        "UPDATE buchung SET status = 'storniert' WHERE gebucht_am <= '2026-08-14'"
+       ]
+      },
+      "loesung": [
+       "UPDATE buchung SET status = 'storniert'",
+       "WHERE status = 'offen' AND gebucht_am <= '2026-08-14';",
+       "Ergebnis: Buchungen 103 und 110 werden storniert; 109 vom 21.08.2026 bleibt offen.",
+       "Fallen der Testdaten: Buchung 110 ist genau am letzten Tag der Frist gebucht (mit < bliebe sie offen); ohne Status-Bedingung würden auch bezahlte Buchungen storniert."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung offen und Datum bis einschließlich 14.08.2026",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine DELETE-Anweisung, die alle Kurse ohne jede Buchung löscht."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "DELETE FROM kurs WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.kurs_id = kurs.kurs_id)",
+       "pruefe": [
+        "kurs"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "DELETE FROM kurs WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.kurs_id = kurs.kurs_id AND b.status <> 'storniert')",
+        "DELETE FROM kurs WHERE kurs_id NOT IN (SELECT kurs_id FROM buchung WHERE status = 'bezahlt')"
+       ]
+      },
+      "loesung": [
+       "DELETE FROM kurs WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.kurs_id = kurs.kurs_id);",
+       "Ergebnis: Kurs 4 Hip-Hop Teens wird gelöscht.",
+       "Falle der Testdaten: Kurs 5 Walzer am Nachmittag hat nur eine stornierte Buchung; er hat eine Buchung und bleibt erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "NOT EXISTS mit korrelierter Unterabfrage auf buchung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum es für das Ergebnis der DELETE-Anweisung keine Rolle spielt, ob vorher die UPDATE-Anweisung ausgeführt wurde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das UPDATE ändert nur den Status, es löscht keine Buchung.",
+       "Die DELETE-Anweisung fragt nur, ob es überhaupt eine Buchung gibt; daran ändert der Status nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "das UPDATE ändert nur den Status und löscht keine Buchung; ein Kurs mit stornierten Buchungen hat weiterhin Buchungen und bleibt erhalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die Name und E-Mail aller Interessenten ausgibt, die noch nicht als Schüler gespeichert sind."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT i.name, i.email FROM interessent i WHERE NOT EXISTS (SELECT 1 FROM schueler s WHERE LOWER(s.email) = LOWER(i.email))",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT i.name, i.email FROM interessent i WHERE NOT EXISTS (SELECT 1 FROM schueler s WHERE s.email = i.email)",
+        "SELECT i.name, i.email FROM interessent i WHERE NOT EXISTS (SELECT 1 FROM schueler s WHERE s.name = i.name AND s.email = i.email)"
+       ]
+      },
+      "loesung": [
+       "SELECT i.name, i.email FROM interessent i",
+       "WHERE NOT EXISTS (SELECT 1 FROM schueler s WHERE LOWER(s.email) = LOWER(i.email));",
+       "Ergebnis: Lara Brück und Tom Sauer.",
+       "Falle der Testdaten: Ben Yilmaz steht als Interessent mit Ben@example.com; ohne LOWER erschiene er, obwohl er schon Schüler ist."
+      ],
+      "hinweise": [
+       {
+        "text": "NOT EXISTS (oder EXCEPT) gegen schueler",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich der E-Mail ohne Groß- und Kleinschreibung (LOWER)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u1049",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 1049,
+   "firma": "Aufzugsdienst Hebewerk Musterstadt",
+   "ausgangssituation": [
+    "Der Aufzugsdienst Hebewerk in Musterstadt muss jeden Aufzug spätestens 12 Monate nach der letzten Wartung erneut warten. Die Einsatzplanung nutzt eine SQLite-Datenbank (Anlage 1); Datumswerte stehen als Text im Format JJJJ-MM-TT.",
+    "In SQLite liefert date(d, '+12 months') das Datum 12 Monate nach d und julianday(d) eine Tageszahl, deren Differenz die Tage zwischen zwei Daten ergibt. Stichtag ist der 01.12.2026; eine am Stichtag fällige Wartung ist noch nicht überfällig. Die auftrag_id vergibt die Datenbank selbst."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Datenbank der Einsatzplanung",
+     "heute": "2026-12-01",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "aufzug",
+       "spalten": [
+        {
+         "name": "aufzug_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "standort",
+         "typ": "TEXT"
+        },
+        {
+         "name": "baujahr",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "A1",
+         "Rathaus Nord",
+         2004
+        ],
+        [
+         "A2",
+         "Klinik Westflügel",
+         2015
+        ],
+        [
+         "A3",
+         "Parkhaus Markt",
+         2011
+        ],
+        [
+         "A4",
+         "Seniorenwohnen Ahornweg",
+         2026
+        ],
+        [
+         "A5",
+         "Bürgerhaus Süd",
+         2009
+        ]
+       ]
+      },
+      {
+       "name": "wartung",
+       "spalten": [
+        {
+         "name": "wartung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "aufzug_id",
+         "typ": "TEXT",
+         "fk": "aufzug.aufzug_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "techniker",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "A1",
+         "2025-06-10",
+         "Petersen"
+        ],
+        [
+         2,
+         "A1",
+         "2026-05-20",
+         "Petersen"
+        ],
+        [
+         3,
+         "A2",
+         "2025-11-15",
+         "Yildiz"
+        ],
+        [
+         4,
+         "A3",
+         "2024-12-03",
+         "Petersen"
+        ],
+        [
+         5,
+         "A3",
+         "2025-11-28",
+         "Yildiz"
+        ],
+        [
+         6,
+         "A2",
+         "2024-11-02",
+         "Yildiz"
+        ],
+        [
+         7,
+         "A5",
+         "2025-12-01",
+         "Petersen"
+        ]
+       ]
+      },
+      {
+       "name": "auftrag",
+       "spalten": [
+        {
+         "name": "auftrag_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "aufzug_id",
+         "typ": "TEXT",
+         "fk": "aufzug.aufzug_id"
+        },
+        {
+         "name": "faellig_am",
+         "typ": "TEXT"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": []
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Überfällige Wartungen eines Aufzugsdienstes mit Datumsfunktionen in Aufträge übernehmen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für jeden Aufzug ID, Standort und das Datum der letzten Wartung ausgibt, auch für Aufzüge ohne Wartung."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.aufzug_id, a.standort, MAX(w.datum) FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT a.aufzug_id, a.standort, MAX(w.datum) FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort",
+        "SELECT a.aufzug_id, a.standort, MIN(w.datum) FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort"
+       ]
+      },
+      "loesung": [
+       "SELECT a.aufzug_id, a.standort, MAX(w.datum) AS letzte_wartung",
+       "FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id",
+       "GROUP BY a.aufzug_id, a.standort;",
+       "Ergebnis: A1 2026-05-20, A2 2025-11-15, A3 2025-11-28, A4 ohne Datum (NULL), A5 2025-12-01.",
+       "Der Textvergleich der Daten funktioniert, weil JJJJ-MM-TT alphabetisch gleich chronologisch sortiert."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN von aufzug auf wartung",
+        "punkte": 1
+       },
+       {
+        "text": "MAX(datum) mit Gruppierung je Aufzug",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Aufzüge mit überfälliger Wartung mit ID, Standort, Fälligkeitsdatum und Verzug in ganzen Tagen absteigend nach Verzug ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.aufzug_id, a.standort, date(MAX(w.datum), '+12 months'), CAST(julianday('2026-12-01') - julianday(date(MAX(w.datum), '+12 months')) AS INTEGER) AS verzug FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort HAVING date(MAX(w.datum), '+12 months') < '2026-12-01' ORDER BY verzug DESC",
+       "reihenfolge": true,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT a.aufzug_id, a.standort, date(MAX(w.datum), '+12 months'), CAST(julianday('2026-12-01') - julianday(date(MAX(w.datum), '+12 months')) AS INTEGER) AS verzug FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort HAVING date(MAX(w.datum), '+12 months') <= '2026-12-01' ORDER BY verzug DESC",
+        "SELECT a.aufzug_id, a.standort, date(MIN(w.datum), '+12 months'), CAST(julianday('2026-12-01') - julianday(date(MIN(w.datum), '+12 months')) AS INTEGER) AS verzug FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort HAVING date(MIN(w.datum), '+12 months') < '2026-12-01' ORDER BY verzug DESC",
+        "SELECT a.aufzug_id, a.standort, date(MAX(w.datum), '+1 year', '-1 day'), CAST(julianday('2026-12-01') - julianday(date(MAX(w.datum), '+1 year', '-1 day')) AS INTEGER) AS verzug FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort HAVING date(MAX(w.datum), '+1 year', '-1 day') < '2026-12-01' ORDER BY verzug DESC"
+       ]
+      },
+      "loesung": [
+       "SELECT a.aufzug_id, a.standort, date(MAX(w.datum), '+12 months') AS faellig_am,",
+       "  CAST(julianday('2026-12-01') - julianday(date(MAX(w.datum), '+12 months')) AS INTEGER) AS verzug",
+       "FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id, a.standort",
+       "HAVING date(MAX(w.datum), '+12 months') < '2026-12-01' ORDER BY verzug DESC;",
+       "Ergebnis: A2 Klinik Westflügel 2026-11-15 16 Tage; A3 Parkhaus Markt 2026-11-28 3 Tage.",
+       "Fallen der Testdaten: A5 ist genau am Stichtag fällig (mit <= erschiene er); mit MIN statt MAX gälte bei A1 die alte Wartung."
+      ],
+      "hinweise": [
+       {
+        "text": "Fälligkeit mit date(MAX(datum), '+12 months')",
+        "punkte": 1
+       },
+       {
+        "text": "Verzug mit julianday als ganze Tage",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING auf den Gruppenwert mit echtem kleiner, Sortierung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Aufzug A4 im Ergebnis der Überfälligkeitsabfrage nicht erscheint, obwohl er nie gewartet wurde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der innere Verbund liefert nur Aufzüge mit mindestens einer Wartung.",
+       "Ohne letzte Wartung lässt sich keine Fälligkeit berechnen; date(NULL, ...) ergibt NULL, und ein Vergleich mit NULL ist nie wahr."
+      ],
+      "hinweise": [
+       {
+        "text": "innerer Verbund liefert nur Aufzüge mit Wartung; ohne letzte Wartung keine Fälligkeit, date(NULL, ...) ergibt NULL und der Vergleich ist nie wahr",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Anweisung, die mit einer einzigen Abfrage für jeden überfälligen Aufzug einen Auftrag der Art Nachholwartung und für jeden Aufzug ohne Wartung einen Auftrag der Art Erstwartung mit faellig_am = 2026-12-01 einfügt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') < '2026-12-01'",
+       "pruefe": [
+        "auftrag"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING date(MAX(w.datum), '+12 months') < '2026-12-01'",
+        "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') <= '2026-12-01'"
+       ]
+      },
+      "loesung": [
+       "INSERT INTO auftrag (aufzug_id, faellig_am, art)",
+       "SELECT a.aufzug_id, '2026-12-01',",
+       "  CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END",
+       "FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id",
+       "GROUP BY a.aufzug_id",
+       "HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') < '2026-12-01';",
+       "Ergebnis: 3 Aufträge, A2 und A3 als Nachholwartung, A4 als Erstwartung."
+      ],
+      "hinweise": [
+       {
+        "text": "INSERT mit Spaltenliste ohne auftrag_id und SELECT",
+        "punkte": 1
+       },
+       {
+        "text": "LEFT JOIN mit Gruppierung und CASE für die Art",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING mit beiden Fällen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Maßnahme, die verhindert, dass ein zweiter Lauf der Anweisung am selben Tag doppelte Aufträge anlegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zum Beispiel: in der Abfrage zusätzlich NOT EXISTS (SELECT 1 FROM auftrag x WHERE x.aufzug_id = a.aufzug_id AND x.faellig_am = '2026-12-01') prüfen.",
+       "Gleichwertig: ein eindeutiger Index UNIQUE (aufzug_id, faellig_am), der doppelte Zeilen ablehnt."
+      ],
+      "hinweise": [
+       {
+        "text": "NOT EXISTS auf auftrag mit gleichem Aufzug und Fälligkeitsdatum in der Abfrage oder eindeutiger Index UNIQUE (aufzug_id, faellig_am), der den zweiten Lauf ablehnt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
