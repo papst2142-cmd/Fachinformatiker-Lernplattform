@@ -30,6 +30,7 @@ public partial class Haupt
     private Func<int, ShaderMaterial>? _bewegtMaterial;
     private int _bewegtNetzNr = -1000;
     private readonly List<BewegtGruppe> _bewegtGruppen = [];
+    private readonly HashSet<ShaderMaterial> _bewegtMaterialien = [];
     private LichtUhr? _lichtUhr;
     private float[]? _lichtSpiel;
     private readonly float[] _lichtPuffer = new float[8];
@@ -220,7 +221,10 @@ public partial class Haupt
         m.SetShaderParameter("uTanneH", 0f);
         m.SetShaderParameter("uTanneFuss", 0f);
         m.SetShaderParameter("uLaubH", 0f);
+        // Fund F2 (P12-792): kein gebackenes Licht auf Bewegtem, wie das Auto-Programm der App (Fest-Fassung _bewegtFest)
+        m.SetShaderParameter("uSchattenAn", 0f);
         _instanzMaterialien.Add(m);
+        _bewegtMaterialien.Add(m);
         _bewegtNeueMaterialien = true;
         return m;
     };

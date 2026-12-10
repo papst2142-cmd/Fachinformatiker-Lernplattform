@@ -128,7 +128,7 @@ public partial class Haupt
             foreach (var m in _materialien)
             {
                 var teil = _g.OhneTeile || !_matTeil.TryGetValue(m, out var t) ? 0 : t;
-                var basis = ShaderFuer(_instanzMaterialien.Contains(m), teil);
+                var basis = ShaderFuer(_instanzMaterialien.Contains(m), teil, _bewegtMaterialien.Contains(m));
                 var soll = v3 ? Licht(basis) : basis;
                 if (!v3 && _g.ShaderProbe > 0)
                 {
