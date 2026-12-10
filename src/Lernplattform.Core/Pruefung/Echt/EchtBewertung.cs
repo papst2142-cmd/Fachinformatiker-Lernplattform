@@ -50,7 +50,8 @@ public static class EchtBewertung
     /// <summary>
     /// Ein Wert in genormter Form zum Vergleich, null = passt nicht zur Art. ip: vier Zahlen 0 bis 255;
     /// maske: wie ip oder "/27" (wird zur Punktschreibweise); zahl: Komma oder Punkt als Dezimalzeichen;
-    /// text: klein, Leerraum zusammengefasst.
+    /// ipv6 (U525, P12-773 A1): IPv6-Adresse oder -Praefix in der kurzen Form nach RFC 5952 ("2001:db8:a::/64"),
+    /// <see cref="Ipv6"/>; text: klein, Leerraum zusammengefasst.
     /// </summary>
     public static string? Normal(string art, string? wert)
     {
@@ -67,6 +68,8 @@ public static class EchtBewertung
                     return string.Create(CultureInfo.InvariantCulture, $"{bits >> 24}.{(bits >> 16) & 255}.{(bits >> 8) & 255}.{bits & 255}");
                 }
                 return Ip(roh) is { } maske && IstMaske(maske) ? maske : null;
+            case EchtSaetze.ArtIpv6:
+                return Ipv6(roh);
             case "zahl":
                 return Dezimal(roh) is { } zahl ? zahl.ToString("R", CultureInfo.InvariantCulture) : null;
             default:
@@ -91,6 +94,36 @@ public static class EchtBewertung
             zahlen.Add(z);
         }
         return string.Join('.', zahlen.Select(z => z.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// U525 (Weisung P12-773 A1): IPv6-Adresse oder -Praefix in genormter Form, null = keine gueltige Angabe. Kurz, lang
+    /// und gemischt (fuehrende Nullen, "::", eingebettete IPv4-Form) sowie Gross/Klein ergeben dieselbe Form; Leerraum
+    /// zaehlt nicht ("2001:db8:: /64"). Eine Praefixlaenge "/0" bis "/128" bleibt Teil der Form, darum muss sie mit der
+    /// Loesung uebereinstimmen; ohne Laenge ist es eine Adresse. Zonen ("%eth0"), Klammern und IPv4 allein sind ungueltig.
+    /// </summary>
+    public static string? Ipv6(string? eingabe)
+    {
+        var roh = OhneLeerraum(eingabe).Replace("\t", "", StringComparison.Ordinal);
+        string? laenge = null;
+        if (roh.IndexOf('/', StringComparison.Ordinal) is var strich and >= 0)
+        {
+            if (!int.TryParse(roh.AsSpan(strich + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var bits) || bits > 128
+                || roh.Length - strich - 1 > 3)
+            {
+                return null;
+            }
+            laenge = "/" + bits.ToString(CultureInfo.InvariantCulture);
+            roh = roh[..strich];
+        }
+        if (!roh.Contains(':', StringComparison.Ordinal) || roh.Any(z => !(char.IsAsciiHexDigit(z) || z is ':' or '.'))
+            || roh.Split(':').Any(gruppe => gruppe.Length > 4 && !gruppe.Contains('.', StringComparison.Ordinal))
+            || !System.Net.IPAddress.TryParse(roh, out var adresse)
+            || adresse.AddressFamily != System.Net.Sockets.AddressFamily.InterNetworkV6)
+        {
+            return null;
+        }
+        return adresse.ToString() + laenge;
     }
 
     private static bool IstMaske(string maske)
@@ -218,7 +251,7 @@ public static class EchtBewertung
                     {
                         if (a.Tabelle[z][s] is { Offen: true } zelle)
                         {
-                            var ok = Passt("text", Antwort(zustand, Feld(aufgabe, teil.Nr, Zelle(z, s))), zelle.Loesung);
+                            var ok = Passt(zelle.Art, Antwort(zustand, Feld(aufgabe, teil.Nr, Zelle(z, s))), zelle.Loesung);
                             felder.Add(ok);
                             programm += ok ? zelle.Punkte : 0;
                         }

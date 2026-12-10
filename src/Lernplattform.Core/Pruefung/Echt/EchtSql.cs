@@ -8,7 +8,14 @@ using Microsoft.Data.Sqlite;
 namespace Lernplattform.Core.Pruefung.Echt;
 
 /// <summary>Eine Spalte einer Datenbank-Anlage (Format 7): Name, Typ (INTEGER, TEXT, REAL, DATE), Primaerschluessel, Fremdschluessel "Tabelle.Spalte".</summary>
-public sealed record EchtDbSpalte(string Name, string Typ, bool Pk, string Fk);
+public sealed record EchtDbSpalte(string Name, string Typ, bool Pk, string Fk)
+{
+    /// <summary>
+    /// U525 (Weisung P12-783 Frage 1 = a): Geldspalte, Merkmal "geld": true in der Anlage (nur INTEGER oder REAL). Ihre Werte
+    /// zeigt <see cref="EchtSql.Anzeige"/> immer mit zwei Nachkommastellen ("3,80"); ohne Merkmal bleibt "0.##".
+    /// </summary>
+    public bool Geld { get; init; }
+}
 
 /// <summary>Eine Tabelle einer Datenbank-Anlage; Werte je Zeile: long, double, string oder null.</summary>
 public sealed record EchtDbTabelle(string Name, IReadOnlyList<EchtDbSpalte> Spalten, IReadOnlyList<IReadOnlyList<object?>> Zeilen);
@@ -43,6 +50,20 @@ public static class EchtSql
 {
     public const string Art = "datenbank";
     public static readonly IReadOnlyList<string> Typen = ["INTEGER", "TEXT", "REAL", "DATE"];
+
+    /// <summary>
+    /// Wert einer Datenbank-Tabelle wie in der Pruefung (einzige Stelle fuer die Anzeige): NULL, ganze Zahl, Kommazahl
+    /// "0.##" mit Komma; in einer Geldspalte (<see cref="EchtDbSpalte.Geld"/>, U525 P12-783 Frage 1 = a) jede Zahl mit
+    /// genau zwei Nachkommastellen ("3,80", "12,00").
+    /// </summary>
+    public static string Anzeige(object? wert, bool geld = false) => wert switch
+    {
+        null => "NULL",
+        double d => d.ToString(geld ? "0.00" : "0.##", CultureInfo.GetCultureInfo("de-DE")),
+        long l when geld => ((double)l).ToString("0.00", CultureInfo.GetCultureInfo("de-DE")),
+        long l => l.ToString(CultureInfo.InvariantCulture),
+        _ => Convert.ToString(wert, CultureInfo.InvariantCulture) ?? "",
+    };
     public static readonly IReadOnlyList<string> Zeigen = ["modell", "modell_und_daten"];
     public const int TabellenMax = 8;
     public const int SpaltenMax = 12;
@@ -88,7 +109,17 @@ public static class EchtSql
                 {
                     throw new EchtLadefehler(tw + ": Spalte " + sn + ": Typ muss INTEGER, TEXT, REAL oder DATE sein");
                 }
-                return new EchtDbSpalte(sn, typ, s["pk"] is JsonValue p && p.TryGetValue<bool>(out var pk) && pk, Text(s["fk"]) ?? "");
+                var geld = s["geld"] switch
+                {
+                    null => false,
+                    JsonValue g when g.TryGetValue<bool>(out var ja) => ja,
+                    _ => throw new EchtLadefehler(tw + ": Spalte " + sn + ": \"geld\" muss true oder false sein"),
+                };
+                if (geld && typ is not ("INTEGER" or "REAL"))
+                {
+                    throw new EchtLadefehler(tw + ": Spalte " + sn + ": \"geld\" nur bei INTEGER oder REAL");
+                }
+                return new EchtDbSpalte(sn, typ, s["pk"] is JsonValue p && p.TryGetValue<bool>(out var pk) && pk, Text(s["fk"]) ?? "") { Geld = geld };
             }).ToList();
             Eindeutig(spalten.Select(s => s.Name), tw, "Spalte");
             if (!spalten.Any(s => s.Pk))

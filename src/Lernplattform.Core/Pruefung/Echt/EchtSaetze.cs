@@ -52,6 +52,12 @@ public sealed record EchtHinweis(string Text, int Punkte);
 public sealed record EchtZelle(string? Fest, IReadOnlyList<string> Loesung, int Punkte)
 {
     public bool Offen => Fest is null;
+
+    /// <summary>
+    /// U525 (Weisung P12-773 A1): Vergleichsart einer offenen Zelle, "text" (Vorgabe) oder ab Format 7 "ipv6"
+    /// (<see cref="EchtBewertung.Normal"/>).
+    /// </summary>
+    public string Art { get; init; } = "text";
 }
 
 /// <summary>Ein Lueckenfeld (IP-Adresse, Maske, Zahl, Text) mit erlaubten Loesungen und Punkten.</summary>
@@ -341,6 +347,15 @@ public static partial class EchtSaetze
 
     /// <summary>Arten der Lueckenfelder.</summary>
     public static readonly IReadOnlyList<string> FeldArten = ["ip", "maske", "zahl", "text"];
+
+    /// <summary>
+    /// U525 (Weisung P12-773 A1): Feldart fuer IPv6-Adressen und -Praefixe, erlaubt ab Format 7 in Lueckenfeldern und
+    /// offenen Tabellenzellen (Vergleich in genormter Form, <see cref="EchtBewertung.Normal"/>).
+    /// </summary>
+    public const string ArtIpv6 = "ipv6";
+
+    /// <summary>Arten der Lueckenfelder ab Format 7: dazu IPv6.</summary>
+    public static readonly IReadOnlyList<string> FeldArten7 = [.. FeldArten, ArtIpv6];
 
     /// <summary>Arten der Anlagen in Welle 1 (Format 1).</summary>
     public static readonly IReadOnlyList<string> AnlagenArten = ["text", "tabelle", "code", "englisch"];
@@ -1158,7 +1173,7 @@ public static partial class EchtSaetze
             case FormTabelle:
                 var spalten = Zeilen(a["spalten"], wo + " spalten");
                 var tabelle = Liste(a["zeilen"], wo + " zeilen", ohneObjekt: true).Select(z => (IReadOnlyList<EchtZelle>)(z is JsonArray zellen
-                    ? zellen.Select(c => Zelle(c, wo)).ToList()
+                    ? zellen.Select(c => Zelle(c, wo, format)).ToList()
                     : throw new EchtLadefehler(wo + ": Tabellenzeile ist keine Liste"))).ToList();
                 if (tabelle.Count == 0 || tabelle.Any(z => z.Count != spalten.Count))
                 {
@@ -1169,7 +1184,7 @@ public static partial class EchtSaetze
                 var felder = Liste(a["felder"], wo + " felder").Select(f =>
                 {
                     var art = Pflicht(f, "art");
-                    if (!FeldArten.Contains(art))
+                    if (!(format >= 7 ? FeldArten7 : FeldArten).Contains(art))
                     {
                         throw new EchtLadefehler(wo + ": unbekannte Feldart \"" + art + "\"");
                     }
@@ -1271,13 +1286,29 @@ public static partial class EchtSaetze
         }
     }
 
-    internal static EchtZelle Zelle(JsonNode? c, string wo) => c switch
+    internal static EchtZelle Zelle(JsonNode? c, string wo, int format = 0) => c switch
     {
         JsonValue v when v.TryGetValue<string>(out var fest) => new EchtZelle(fest, [], 0),
-        JsonObject o => new EchtZelle(null, Zeilen(o["loesung"], wo + " Zelle"), Ganz(o["punkte"]) ?? 1) is { } z
-            && z.Loesung.Count > 0 && z.Punkte >= 1 ? z : throw new EchtLadefehler(wo + ": offene Zelle ohne Lösung oder Punkte"),
+        JsonObject o => new EchtZelle(null, Zeilen(o["loesung"], wo + " Zelle"), Ganz(o["punkte"]) ?? 1) { Art = ZellArt(o, wo, format) } is { } z
+            && z.Loesung.Count > 0 && z.Punkte >= 1 ? ZelleGeprueft(z, wo) : throw new EchtLadefehler(wo + ": offene Zelle ohne Lösung oder Punkte"),
         _ => throw new EchtLadefehler(wo + ": Zelle ist weder Text noch offen"),
     };
+
+    /// <summary>U525 (P12-773 A1): "art" einer offenen Zelle; ohne Angabe "text", ab Format 7 auch "ipv6", sonst Ladefehler.</summary>
+    private static string ZellArt(JsonObject o, string wo, int format)
+    {
+        if (o["art"] is null)
+        {
+            return "text";
+        }
+        var art = Text(o["art"]);
+        return art == "text" || (format >= 7 && art == ArtIpv6) ? art! : throw new EchtLadefehler(wo + ": unbekannte Zellenart \"" + art + "\"");
+    }
+
+    private static EchtZelle ZelleGeprueft(EchtZelle z, string wo) =>
+        z.Loesung.FirstOrDefault(l => EchtBewertung.Normal(z.Art, l) is null) is { } kaputt
+            ? throw new EchtLadefehler(wo + ": Lösung \"" + kaputt + "\" passt nicht zur Zellenart " + z.Art)
+            : z;
 
     /// <summary>Punkte der Antwortform muessen genau die Punkte der Teilaufgabe ergeben.</summary>
     private static void FormPruefen(string wo, EchtTeil t)
