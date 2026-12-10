@@ -7494,7 +7494,8 @@
          "name": "Lesezugriffe in IOPS",
          "art": "zahl",
          "loesung": [
-          "4200"
+          "4200",
+          "4.200"
          ],
          "punkte": 1
         },
@@ -7502,7 +7503,8 @@
          "name": "Schreibzugriffe in IOPS",
          "art": "zahl",
          "loesung": [
-          "1800"
+          "1800",
+          "1.800"
          ],
          "punkte": 1
         },
@@ -7510,7 +7512,8 @@
          "name": "Plattenlast RAID 10 in IOPS",
          "art": "zahl",
          "loesung": [
-          "7800"
+          "7800",
+          "7.800"
          ],
          "punkte": 2
         },
@@ -7518,7 +7521,8 @@
          "name": "Plattenlast RAID 5 in IOPS",
          "art": "zahl",
          "loesung": [
-          "11400"
+          "11400",
+          "11.400"
          ],
          "punkte": 2
         },
@@ -7526,7 +7530,8 @@
          "name": "Plattenlast RAID 6 in IOPS",
          "art": "zahl",
          "loesung": [
-          "15000"
+          "15000",
+          "15.000"
          ],
          "punkte": 2
         }
@@ -8035,7 +8040,8 @@
          "name": "10 GbE in MB/s",
          "art": "zahl",
          "loesung": [
-          "1125,0"
+          "1125,0",
+          "1.125,0"
          ],
          "punkte": 2
         },
@@ -8043,7 +8049,8 @@
          "name": "25 GbE in MB/s",
          "art": "zahl",
          "loesung": [
-          "2812,5"
+          "2812,5",
+          "2.812,5"
          ],
          "punkte": 2
         }
@@ -8943,7 +8950,8 @@
          "name": "nutzbarer Arbeitsspeicher der drei Hosts in GB",
          "art": "zahl",
          "loesung": [
-          "1104"
+          "1104",
+          "1.104"
          ],
          "punkte": 1
         }
@@ -9162,7 +9170,8 @@
          "name": "Arbeitsspeicher gesamt in GB",
          "art": "zahl",
          "loesung": [
-          "2048"
+          "2048",
+          "2.048"
          ],
          "punkte": 1
         },
@@ -9170,7 +9179,8 @@
          "name": "für VMs nutzbar in GB",
          "art": "zahl",
          "loesung": [
-          "1536"
+          "1536",
+          "1.536"
          ],
          "punkte": 1
         },
@@ -9212,7 +9222,8 @@
          "name": "Arbeitsspeicher gesamt in GB",
          "art": "zahl",
          "loesung": [
-          "2560"
+          "2560",
+          "2.560"
          ],
          "punkte": 1
         },
@@ -9220,7 +9231,8 @@
          "name": "für VMs nutzbar in GB",
          "art": "zahl",
          "loesung": [
-          "2048"
+          "2048",
+          "2.048"
          ],
          "punkte": 1
         },
@@ -11812,7 +11824,8 @@
          "name": "vorher: Energie im Jahr in kWh",
          "art": "zahl",
          "loesung": [
-          "94608"
+          "94608",
+          "94.608"
          ],
          "punkte": 1
         },
@@ -11837,7 +11850,8 @@
          "name": "nachher: Energie im Jahr in kWh",
          "art": "zahl",
          "loesung": [
-          "37843,2"
+          "37843,2",
+          "37.843,2"
          ],
          "punkte": 1
         },
@@ -12548,7 +12562,8 @@
          "name": "Dokumente nach zehn Jahren (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "108000"
+          "108000",
+          "108.000"
          ],
          "punkte": 1
         },
@@ -18132,7 +18147,8 @@
          "name": "Replikation: Bruttobedarf in TB",
          "art": "zahl",
          "loesung": [
-          "1800,00"
+          "1800,00",
+          "1.800,00"
          ],
          "punkte": 2
         },
@@ -18424,7 +18440,9 @@
          "art": "zahl",
          "loesung": [
           "1642,50",
-          "1898,00"
+          "1.642,50",
+          "1898,00",
+          "1.898,00"
          ],
          "punkte": 2
         },
@@ -18432,7 +18450,8 @@
          "name": "zulässige Schreibmenge einer 1-DWPD-SSD in vier Jahren in TB",
          "art": "zahl",
          "loesung": [
-          "5606,40"
+          "5606,40",
+          "5.606,40"
          ],
          "punkte": 2
         }
@@ -19626,7 +19645,8 @@
          "name": "geplante Einträge je Arbeitstag (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "750000"
+          "750000",
+          "750.000"
          ],
          "punkte": 1
         },
@@ -21211,7 +21231,8 @@
          "name": "Datenmenge aller Server in GB",
          "art": "zahl",
          "loesung": [
-          "1550,00"
+          "1550,00",
+          "1.550,00"
          ],
          "punkte": 1
         },
@@ -21676,7 +21697,8 @@
          "name": "Warnschwelle in GB",
          "art": "zahl",
          "loesung": [
-          "6400,00"
+          "6400,00",
+          "6.400,00"
          ],
          "punkte": 1
         },
@@ -21684,7 +21706,8 @@
          "name": "Belegung heute in der Spitze in GB",
          "art": "zahl",
          "loesung": [
-          "5700,00"
+          "5700,00",
+          "5.700,00"
          ],
          "punkte": 1
         },
@@ -21811,7 +21834,8 @@
          "name": "verfügbarer RAM in GB",
          "art": "zahl",
          "loesung": [
-          "1000"
+          "1000",
+          "1.000"
          ],
          "punkte": 1
         },
@@ -22849,7 +22873,8 @@
          "name": "eingesparter Strom je Jahr in kWh",
          "art": "zahl",
          "loesung": [
-          "18000,00"
+          "18000,00",
+          "18.000,00"
          ],
          "punkte": 1
         },
@@ -22986,7 +23011,8 @@
          "name": "CO2 je Jahr vorher in kg",
          "art": "zahl",
          "loesung": [
-          "9880,0"
+          "9880,0",
+          "9.880,0"
          ],
          "punkte": 1
         },
@@ -22994,7 +23020,8 @@
          "name": "CO2 je Jahr nachher in kg",
          "art": "zahl",
          "loesung": [
-          "3040,0"
+          "3040,0",
+          "3.040,0"
          ],
          "punkte": 1
         },
@@ -24096,7 +24123,8 @@
          "name": "nicht abgeholte Seiten je Jahr (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "12960"
+          "12960",
+          "12.960"
          ],
          "punkte": 1
         },
@@ -24427,7 +24455,8 @@
          "name": "Daten je Arbeitstag in MB",
          "art": "zahl",
          "loesung": [
-          "41600,0"
+          "41600,0",
+          "41.600,0"
          ],
          "punkte": 1
         },
@@ -25631,7 +25660,8 @@
          "name": "eingesparte Energie je Jahr in kWh",
          "art": "zahl",
          "loesung": [
-          "3139,00"
+          "3139,00",
+          "3.139,00"
          ],
          "punkte": 2
         },
@@ -25755,7 +25785,8 @@
          "name": "CPU Ready je vCPU in ms",
          "art": "zahl",
          "loesung": [
-          "1500,0"
+          "1500,0",
+          "1.500,0"
          ],
          "punkte": 1
         },
@@ -28576,7 +28607,8 @@
          "name": "Rahmen je Sekunde bei MTU 1.500 (Kennzahl)",
          "art": "zahl",
          "loesung": [
-          "812744"
+          "812744",
+          "812.744"
          ],
          "punkte": 1
         },
@@ -28584,7 +28616,8 @@
          "name": "Rahmen je Sekunde bei MTU 9.000 (Kennzahl)",
          "art": "zahl",
          "loesung": [
-          "138305"
+          "138305",
+          "138.305"
          ],
          "punkte": 1
         }
@@ -30001,7 +30034,8 @@
          "name": "Last des Speichersystems in IOPS",
          "art": "zahl",
          "loesung": [
-          "5540"
+          "5540",
+          "5.540"
          ],
          "punkte": 2
         }
@@ -30396,7 +30430,8 @@
          "name": "Speicherbedarf mit gemeinsamen Schichten in MB",
          "art": "zahl",
          "loesung": [
-          "9500"
+          "9500",
+          "9.500"
          ],
          "punkte": 2
         },
@@ -30404,7 +30439,8 @@
          "name": "Speicherbedarf, wenn jedes Image vollständig gespeichert würde, in MB",
          "art": "zahl",
          "loesung": [
-          "162400"
+          "162400",
+          "162.400"
          ],
          "punkte": 2
         }
@@ -30429,7 +30465,8 @@
          "name": "je Knoten mit dem heutigen Image in MB",
          "art": "zahl",
          "loesung": [
-          "1940"
+          "1940",
+          "1.940"
          ],
          "punkte": 2
         },
@@ -30437,7 +30474,8 @@
          "name": "im ganzen Cluster mit dem schlanken Image in MB",
          "art": "zahl",
          "loesung": [
-          "12480"
+          "12480",
+          "12.480"
          ],
          "punkte": 2
         }
@@ -30710,7 +30748,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Shares gelten für den ganzen Pool und werden unter seinen VMs aufgeteilt. Eine Test-VM erhält dadurch mehr als doppelt so viel Leistung wie eine Produktions-VM, obwohl die Produktion Vorrang haben soll."
+       "Die Shares gelten für den ganzen Pool und werden unter seinen VMs aufgeteilt. Eine Test-VM erhält dadurch doppelt so viel Leistung wie eine Produktions-VM, obwohl die Produktion Vorrang haben soll."
       ],
       "hinweise": [
        {
@@ -35404,7 +35442,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen der Testbetrieb noch vor der Kampagne abgeschlossen werden kann."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Landwirte und Speditionen vor KW 38 auf das Slotbuchungssystem vorbereiten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -35413,16 +35451,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Testfälle nach Risiko ordnen und vor der Kampagne nur die Kernabläufe (Buchen, Ankunft an der Waage, Entladen) testen; Randfälle danach.",
-       "Mitarbeitende der Fachabteilung als zusätzliche Tester einplanen und den Testbetrieb mit simulierten Buchungen parallel zur Abnahme der Schnittstelle beginnen."
+       "Zugänge vorab anlegen und mit einer bebilderten Kurzanleitung per Brief verschicken; in einer Probewoche können alle eine Testbuchung anlegen, Anmeldeprobleme fallen so vor der Kampagne auf.",
+       "Das System auf den Versammlungen des Rübenanbauerverbands vorstellen und für die ersten Kampagnentage eine Hotline für Fragen zur Buchung besetzen."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme, z. B. Testfälle nach Risiko ordnen",
+        "text": "je richtige Maßnahme, z. B. Zugänge mit Kurzanleitung und Testbuchung vorab",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme, z. B. zusätzliche Tester aus der Fachabteilung",
+        "text": "je richtige Maßnahme, z. B. Vorstellung beim Verband und Hotline",
         "punkte": 2
        }
       ]
@@ -38937,7 +38975,8 @@
          "name": "Tipps über die Canary-Version (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "4500"
+          "4500",
+          "4.500"
          ],
          "punkte": 2
         },
@@ -40434,7 +40473,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie Sie nach dem Einspielen nachweisen, dass alle Dateien vollständig und unverändert beim Dienstleister angekommen sind."
+       "Erläutern Sie, wie Sie nachweisbar machen, dass keine Box auf dem Transport geöffnet oder vertauscht wurde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40443,15 +40482,15 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Dienstleister berechnet nach dem Einspielen für jede Datei erneut die SHA-256-Prüfsumme; die Liste wird mit der Liste vom NAS verglichen. Gleiche Zahl der Dateien und gleiche Prüfsummen belegen Vollständigkeit und Unverändertheit; Abweichungen werden nachgeliefert."
+       "Jede Box mit nummerierten Sicherheitssiegeln verschließen und Siegel- und Seriennummern in einem Übergabeprotokoll festhalten, das bei jeder Übergabe (Abholung, Ankunft) unterschrieben wird. Der Dienstleister prüft bei Ankunft Siegel und Nummern vor dem Einspielen; bei einer Abweichung wird die Box nicht verwendet und sofort gemeldet."
       ],
       "hinweise": [
        {
-        "text": "Prüfsummen erneut berechnen und mit der Liste vergleichen",
+        "text": "Siegel und Seriennummern im Übergabeprotokoll",
         "punkte": 2
        },
        {
-        "text": "Abweichungen nachliefern",
+        "text": "Prüfung bei Ankunft vor dem Einspielen",
         "punkte": 1
        }
       ]
@@ -40470,7 +40509,7 @@
       "loesung": [
        "nachweisliches Löschen der Boxen nach einem anerkannten Verfahren",
        "schriftliche Bestätigung der Löschung",
-       "Auftragsverarbeitungsvertrag vor dem Einspielen, falls Grundstücke Personen zuzuordnen sind",
+       "Zugriff auf die Daten beim Dienstleister nur für benannte Personen, mit Protokollierung",
        "Standort der Rechenzentren und Übermittlung in Drittländer klären",
        "Löschung der Daten beim Dienstleister nach der Auswertung",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -40533,7 +40572,8 @@
          "name": "Größe nach 3 Jahren ohne Löschen in GB",
          "art": "zahl",
          "loesung": [
-          "2866"
+          "2866",
+          "2.866"
          ],
          "punkte": 2
         },
@@ -40815,7 +40855,8 @@
          "name": "WAL-Segmente je Tag (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "1535"
+          "1535",
+          "1.535"
          ],
          "punkte": 2
         }
@@ -40870,7 +40911,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Ein Sachbearbeiter hat um 10:40 Uhr versehentlich Zulassungsdaten gelöscht. Nennen Sie drei Schritte der Wiederherstellung auf den Stand kurz davor."
+       "Nennen Sie drei Prüfungen, mit denen Sie regelmäßig sicherstellen, dass die WAL-Archivierung lückenlos funktioniert."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -40878,11 +40919,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Dienst stoppen und die letzte Basissicherung in ein leeres Datenverzeichnis zurückspielen",
-       "restore_command auf das WAL-Archiv setzen",
-       "recovery_target_time auf kurz vor 10:40 Uhr setzen",
-       "Datei recovery.signal anlegen und den Server starten",
-       "nach Prüfung des Stands die Wiederherstellung abschließen (pg_wal_replay_resume oder promote)",
+       "in pg_stat_archiver die Zahl der Fehler (failed_count) und den Zeitpunkt der letzten Archivierung überwachen, Warnung nach 5 Minuten ohne Archivierung",
+       "freien Platz auf dem Sicherungsserver überwachen",
+       "jede Basissicherung mit pg_verifybackup gegen ihr Manifest prüfen",
+       "regelmäßig eine Test-Wiederherstellung auf einem Testserver durchführen und die Dauer mit dem RTO vergleichen",
+       "Serverprotokoll auf Fehler des archive_command prüfen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -40941,7 +40982,8 @@
          "name": "fehlende Transaktionen auf Replikat 2 (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "13500"
+          "13500",
+          "13.500"
          ],
          "punkte": 2
         }
@@ -41258,8 +41300,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "New-ADGroup -Name \"GG_Abrechnung\" -GroupScope Global -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,OU=Gehwohl,DC=gehwohl,DC=local\"",
-       "New-ADGroup -Name \"DL_Kundenakten_F1_Aendern\" -GroupScope DomainLocal -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,OU=Gehwohl,DC=gehwohl,DC=local\"",
+       "New-ADGroup -Name \"GG_Abrechnung\" -GroupScope Global -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,DC=gehwohl,DC=local\"",
+       "New-ADGroup -Name \"DL_Kundenakten_F1_Aendern\" -GroupScope DomainLocal -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,DC=gehwohl,DC=local\"",
        "Add-ADGroupMember -Identity \"DL_Kundenakten_F1_Aendern\" -Members \"GG_Filiale1\", \"GG_Abrechnung\"",
        "Danach erhält DL_Kundenakten_F1_Aendern auf dem Ordner das NTFS-Recht Ändern."
       ],
@@ -41552,13 +41594,13 @@
       },
       "loesung": [
        "sudo groupadd bodenlabor",
-       "sudo useradd -m -s /bin/bash -G bodenlabor cvogel",
+       "sudo useradd -m -s /bin/bash -G bodenlabor cvogel (gleichwertig: -g bodenlabor als Hauptgruppe)",
        "sudo passwd cvogel und sudo chage -d 0 cvogel (Kennwort gilt als abgelaufen)",
        "sudo usermod -aG bodenlabor bdemir; ohne -a ersetzt -G alle Zusatzgruppen"
       ],
       "hinweise": [
        {
-        "text": "groupadd und useradd mit -m, -s, -G",
+        "text": "groupadd und useradd mit -m, -s, -G oder -g",
         "punkte": 2
        },
        {
@@ -42088,7 +42130,8 @@
          "name": "nachzuladende Datensätze (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "3780"
+          "3780",
+          "3.780"
          ],
          "punkte": 2
         },
@@ -42229,7 +42272,7 @@
       },
       "loesung": [
        "WSUS: Computergruppen Server-Pilot und Server-Produktion, Zuordnung per GPO (clientseitige Zielzuordnung); Updates zuerst nur für die Pilotgruppe genehmigen, nach einer Woche ohne Fehler für Produktion.",
-       "GPO Automatische Updates konfigurieren mit Option 3 (herunterladen, Installation nur nach Benachrichtigung); installiert wird im Fenster durch die Administration oder ein geplantes Skript."
+       "GPO Automatische Updates konfigurieren mit Option 3 (herunterladen, Installation nur nach Benachrichtigung); installiert wird im Fenster durch die Administration oder ein geplantes Skript. Gleichwertig: Option 4 (geplante Installation) mit festem Tag und fester Uhrzeit im Wartungsfenster."
       ],
       "hinweise": [
        {
@@ -42237,7 +42280,7 @@
         "punkte": 2
        },
        {
-        "text": "GPO Option herunterladen ohne automatische Installation",
+        "text": "GPO Option herunterladen ohne automatische Installation oder geplante Installation zu festem Termin im Fenster",
         "punkte": 2
        }
       ]
@@ -42525,7 +42568,7 @@
     "Die Orgelbauwerkstatt Tiefenwind GmbH speichert Baupläne, Fotos und 3D-Scans von Orgelpfeifen auf dem Linux-Archivserver arch01. Das Datenvolumen /srv/archiv hat 4.000 GB. Vor einem Jahr lief es unbemerkt voll. Das Monitoring meldet heute erst ab 95 % Belegung eine Warnung und ab 98 % einen kritischen Zustand."
    ],
    "aufgabe": {
-    "titel": "Schwellwerte des Archivservers an die Beschaffungszeit anpassen",
+    "titel": "Speicherplatz und Schwellwerte des Archivservers planen",
     "punkte": 20,
     "einleitung": [
      "Belegung am Monatsersten: April 2.240 GB, Mai 2.300 GB, Juni 2.360 GB, Juli 2.420 GB, August 2.480 GB, September 2.540 GB, Oktober 2.600 GB.",
@@ -42562,45 +42605,44 @@
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie, wie viele Monate der freie Platz noch reicht, wenn die Warnung bei 95 % und wenn der kritische Zustand bei 98 % gemeldet wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat. Runden Sie die Monate auf eine Nachkommastelle. Alle Werte werden in Monaten angegeben."
+       "Das Volumen soll so erweitert werden, dass es 24 Monate nach Oktober höchstens zu 80 % belegt ist. Berechnen Sie die dafür nötige Größe des Volumens in GB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
       ],
       "punkte": 4,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Restlaufzeit bei Warnung in Monaten",
-         "art": "zahl",
-         "loesung": [
-          "3,3",
-          "4,0"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "Restlaufzeit bei kritischem Zustand in Monaten",
-         "art": "zahl",
-         "loesung": [
-          "1,3",
-          "1,6"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 5050,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4750
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "bei 95 % frei 5 % von 4.000 GB = 200 GB; 200 / 60 = 3,3 Monate",
-       "bei 98 % frei 80 GB; 80 / 60 = 1,3 Monate",
-       "mit dem Vorgabewert: 200 / 50 = 4,0 Monate; 80 / 50 = 1,6 Monate"
+       "Belegung nach 24 Monaten: 2.600 GB + 24 · 60 GB = 4.040 GB",
+       "nötige Größe: 4.040 GB / 0,8 = 5.050 GB",
+       "mit dem Vorgabewert: 2.600 GB + 24 · 50 GB = 3.800 GB; 3.800 GB / 0,8 = 4.750 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Belegung nach 24 Monaten aus Wachstum und heutigem Stand",
+        "punkte": 2
+       },
+       {
+        "text": "geteilt durch den Anteil von 80 %",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die heutigen Schwellwerte zu spät warnen."
+       "Begründen Sie, warum das Volumen nicht bis zur vollen Größe belegt werden soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42609,11 +42651,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Beim kritischen Zustand reicht der freie Platz kürzer als die Beschaffung von rund 2 Monaten; bei der Warnung bleibt kaum mehr Zeit, ohne Vorlauf für Budget, Bestellung und Störungen."
+       "Bei sehr hoher Belegung wird das Dateisystem langsamer und legt neue Dateien zerstückelt ab; große Scans brauchen kurzfristig Platz, und eine weitere Erweiterung braucht rund 2 Monate für Lieferung und Einbau. Der freie Rest ist der Puffer für diese Zeit."
       ],
       "hinweise": [
        {
-        "text": "Restlaufzeit kürzer oder kaum länger als die Beschaffung",
+        "text": "Leistung, Platz für Spitzen und Vorlauf der Beschaffung",
         "punkte": 3
        }
       ]
@@ -42622,7 +42664,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Warnung soll 6 Monate vor dem Vollaufen kommen. Berechnen Sie die Belegung in Prozent, ab der gewarnt wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
+       "Bis zur Erweiterung soll die Warnung 6 Monate vor dem Vollaufen des heutigen Volumens kommen. Berechnen Sie die Belegung in Prozent, ab der gewarnt wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
       ],
       "punkte": 3,
       "antwort": {
@@ -43246,7 +43288,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Maßnahmen, mit denen Sie solche Ausfälle grundsätzlich verhindern."
+       "Nennen Sie drei Informationen, die Sie den Schichtleitungen während der Störung geben."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -43254,11 +43296,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Zertifikate nur über Vorlagen mit automatischer Registrierung",
-       "Zertifikatsinventar mit Ablaufdatum und Verantwortlichen",
-       "Skript wöchentlich als geplante Aufgabe",
-       "Monitoring der Ablaufdaten mit Warnung ab 30 und kritisch ab 7 Tagen",
-       "Ablauf der Zertifizierungsstellen und Sperrlisten überwachen",
+       "an den Terminals normal weiter buchen; die Buchungen bleiben gespeichert und werden später übernommen",
+       "die Zeitkonten in der Software zeigen bis zur Behebung nicht den aktuellen Stand",
+       "keine Buchungen von Hand nachtragen, sonst entstehen doppelte Einträge",
+       "Ansprechpartner der IT und voraussichtliche Behebung",
+       "sofort melden, wenn ein Terminal einen vollen Speicher anzeigt",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -43273,7 +43315,7 @@
    "herkunft": 311,
    "firma": "Spedition Moorbrück GmbH",
    "ausgangssituation": [
-    "Die Spedition Moorbrück GmbH mit 70 Lkw betreibt zwei Domänencontroller als VMs auf Hyper-V; DC01 ist PDC-Emulator. Der Linux-Server tms01 (Telematik, Tourenplanung) ist über SSSD Mitglied der Domäne. Seit Montag können sich Disponenten nicht mehr per SSH mit ihrem Domänenkonto an tms01 anmelden; im Journal steht \"Clock skew too great\". Die Windows-Anmeldungen funktionieren."
+    "Die Spedition Moorbrück GmbH mit 70 Lkw betreibt zwei Domänencontroller als VMs auf Hyper-V; DC01 ist PDC-Emulator. Der Linux-Server tms01 (Telematik, Tourenplanung) ist über SSSD Mitglied der Domäne. Seit einiger Zeit können sich Disponenten nicht mehr per SSH mit ihrem Domänenkonto an tms01 anmelden; im Journal steht \"Clock skew too great\". Die Windows-Anmeldungen funktionieren."
    ],
    "aufgabe": {
     "titel": "Zeitabweichung zwischen Domäne und Telematikserver beheben",
@@ -43659,7 +43701,7 @@
     "punkte": 20,
     "einleitung": [
      "Kontosperrungsrichtlinie: Schwellenwert 5 ungültige Anmeldeversuche, Zähler zurücksetzen nach 15 Minuten, Sperrdauer 30 Minuten.",
-     "Auf dem PDC-Emulator stehen Ereignisse 4740 (Konto gesperrt), als Aufruferrechner meist EX01, einmal KASSE-TAL02. Auf EX01 zeigen Ereignisse 4625 im Abstand von 5 Minuten jeweils 2 Fehlversuche für jschulz mit dem Unterstatus 0xC000006A (falsches Kennwort)."
+     "Auf dem PDC-Emulator stehen Ereignisse mit der Ereignis-ID 4740 (Konto gesperrt), als Aufruferrechner meist EX01, einmal KASSE-TAL02. Auf EX01 zeigen Ereignisse mit der Ereignis-ID 4625 im Abstand von 5 Minuten jeweils 2 Fehlversuche für jschulz mit dem Unterstatus 0xC000006A (falsches Kennwort)."
     ],
     "teile": [
      {
@@ -43712,7 +43754,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Das Diensthandy versucht ab 08:00 Uhr alle 5 Minuten zu synchronisieren. Berechnen Sie die Zahl der Sperren des Kontos bis 16:00 Uhr. Gehen Sie vereinfacht davon aus, dass Versuche während der Sperre nicht zählen und nach der Sperre neu gezählt wird."
+       "Das Diensthandy versucht ab 08:00 Uhr alle 5 Minuten zu synchronisieren. Berechnen Sie die Zahl der Sperren des Kontos bis 16:00 Uhr. Gehen Sie vereinfacht davon aus, dass Versuche während der Sperre nicht zählen und nach der Sperre neu gezählt wird; ein Versuch genau zum Ende der Sperre zählt bereits wieder."
       ],
       "punkte": 4,
       "antwort": {
@@ -43755,7 +43797,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Auf dem Diensthandy das neue Kennwort eintragen oder das Postfach neu einrichten; an KASSE-TAL02 gespeicherte Anmeldeinformationen löschen und alte Sitzungen abmelden; dann Unlock-ADAccount -Identity jschulz und beobachten, ob neue Ereignisse 4740 kommen."
+       "Auf dem Diensthandy das neue Kennwort eintragen oder das Postfach neu einrichten; an KASSE-TAL02 gespeicherte Anmeldeinformationen löschen und alte Sitzungen abmelden; dann Unlock-ADAccount -Identity jschulz und beobachten, ob neue Ereignisse mit der Ereignis-ID 4740 kommen."
       ],
       "hinweise": [
        {
@@ -43834,26 +43876,27 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viel Speicher Sie mit dem geplanten Modell insgesamt in GB zusagen."
+       "Berechnen Sie, ab welcher Belegung ihres Basisordners in MB eine ehrenamtliche Person gewarnt wird. Rechnen Sie mit 1 GB = 1.024 MB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 425,
-       "toleranz": 0.0,
+       "einheit": "MB",
+       "ergebnis": 1740.8,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "35 · 5 GB + 125 · 2 GB = 175 GB + 250 GB = 425 GB"
+       "Kontingent: 2 · 1.024 MB = 2.048 MB",
+       "Warnung: 2.048 MB · 0,85 = 1.740,8 MB"
       ],
       "hinweise": [
        {
-        "text": "Hauptamtliche",
+        "text": "Kontingent in MB",
         "punkte": 1
        },
        {
-        "text": "Ehrenamtliche",
+        "text": "85 % davon",
         "punkte": 1
        }
       ]
@@ -43890,7 +43933,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Ehrenamtlichen nicht ebenfalls 5 GB erhalten sollen."
+       "Begründen Sie, warum Sie für die Basisordner harte und keine weichen Kontingente einrichten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43899,11 +43942,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Mit 5 GB für alle 160 Konten wären 800 GB zugesagt, mehr als die 600 GB von E:; das Volume wäre überbucht und könnte wieder volllaufen. Ehrenamtliche brauchen im Basisordner wenig, Medien gehören auf F:."
+       "Ein weiches Kontingent warnt nur und lässt weiteres Speichern zu; die 38 GB Videos hätten E: trotzdem gefüllt. Ein hartes Kontingent lehnt das Speichern über der Grenze ab und schützt so das Volume für alle anderen Konten."
       ],
       "hinweise": [
        {
-        "text": "Zusage über der Größe von E:, überbucht",
+        "text": "weich nur Warnung, hart verhindert das Überschreiten, Schutz des Volumes",
         "punkte": 3
        }
       ]
@@ -44226,7 +44269,8 @@
          "name": "Unkomprimierte Protokolle der letzten 7 Tage in MB",
          "art": "zahl",
          "loesung": [
-          "6300"
+          "6300",
+          "6.300"
          ],
          "punkte": 2
         },
@@ -44234,7 +44278,8 @@
          "name": "Komprimierte Protokolle der Tage 8 bis 90 in MB",
          "art": "zahl",
          "loesung": [
-          "8964"
+          "8964",
+          "8.964"
          ],
          "punkte": 2
         }
@@ -46014,7 +46059,8 @@
          "name": "Zeit vom ersten Versuch von 198.51.100.44 bis zum Ende seiner Sperre in Sekunden",
          "art": "zahl",
          "loesung": [
-          "3618"
+          "3618",
+          "3.618"
          ],
          "punkte": 2
         },
