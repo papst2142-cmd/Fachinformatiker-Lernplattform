@@ -384,7 +384,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 6720,
+       "ergebnis": 6720.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -1450,7 +1450,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 240,
+       "ergebnis": 240.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -2281,7 +2281,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 11830,
+       "ergebnis": 11830.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -2311,10 +2311,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 9230,
+       "ergebnis": 9230.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 9400
+       "ersatz_ergebnis": 9400.00
       },
       "loesung": [
        "Einmaliger Aufwand: 40 h · 65 Euro = 2 600 Euro",
@@ -2631,7 +2631,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 279.0,
+       "ergebnis": 279.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -2655,7 +2655,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 294.5,
+       "ergebnis": 294.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -2967,49 +2967,36 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tägliche Wartezeit mit AOT in Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele Minuten Wartezeit pro Tag der Umstieg auf AOT einspart. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 2.76,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "552 · 0,3 s = 165,6 s = 2,76 min"
-      ],
-      "hinweise": [
-       {
-        "text": "552 Starts mit 0,3 s",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Ersparnis in Minuten pro Tag. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 13.8,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 15.2
       },
       "loesung": [
-       "993,6 − 165,6 = 828 s = 13,8 min pro Tag über alle Filialen"
+       "Wartezeit mit AOT: 552 · 0,3 s = 165,6 s",
+       "993,6 − 165,6 = 828 s = 13,8 min pro Tag über alle Filialen (gleichwertig: 552 · 1,5 s = 828 s)",
+       "Mit dem Ersatzwert ergeben sich 15,2 Minuten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Differenz gebildet",
+        "text": "Wartezeit mit AOT 165,6 s oder Zeitgewinn 1,5 s je Start",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied in Minuten umgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit einer täglichen Wartezeit mit JIT von 18,00 Minuten."
+      }
      },
      {
       "nr": "c",
@@ -3200,7 +3187,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 48600,
+       "ergebnis": 48600.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -3225,57 +3212,38 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten, wenn alle 12 Fehler schon in der Anforderungsprüfung gefunden worden wären (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Mehrkosten durch die späte Entdeckung gegenüber einer Entdeckung aller 12 Fehler in der Anforderungsprüfung (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2400,
+       "ergebnis": 46200.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 47600.00
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "12 · 200 = 2 400 Euro"
-      ],
-      "hinweise": [
-       {
-        "text": "12 · 200 Euro",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Mehrkosten durch die späte Entdeckung (in Euro). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 46200,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 47500
-      },
-      "loesung": [
+       "Kosten bei Entdeckung in der Anforderungsprüfung: 12 · 200 = 2 400 Euro",
        "48 600 − 2 400 = 46 200 Euro, das 20,25-Fache",
-       "Mit dem Ersatzwert ergeben sich 47 500,00 Euro; auch dieses Ergebnis wird anerkannt."
+       "Mit dem Ersatzwert ergeben sich 47 600,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Differenz gebildet",
+        "text": "Kosten bei früher Entdeckung 2 400 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied zu den tatsächlichen Kosten gebildet",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1cb",
-       "text": "Falls Sie ca) oder cb) nicht gelöst haben, rechnen Sie mit 50 000 Euro und 2 500 Euro."
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 50 000 Euro."
       }
      },
      {
@@ -3378,7 +3346,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 33984,
+       "ergebnis": 33984.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -3400,15 +3368,16 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Kauflizenz für 12 Plätze über vier Jahre (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel die Kauflizenz für 12 Plätze über vier Jahre günstiger ist als das Abonnement (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 5,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 31290,
+       "ergebnis": 2694.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 2710.00
       },
       "anlagen": [
        "1"
@@ -3416,7 +3385,9 @@
       "loesung": [
        "12 · 1 490 = 17 880 Euro",
        "Wartung je Jahr 25 % von 17 880 = 4 470 Euro, Jahre 2 bis 4: 3 · 4 470 = 13 410 Euro",
-       "17 880 + 13 410 = 31 290 Euro"
+       "17 880 + 13 410 = 31 290 Euro",
+       "33 984 − 31 290 = 2 694 Euro",
+       "Mit dem Ersatzwert ergeben sich 2 710,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -3426,37 +3397,15 @@
        {
         "text": "Wartung nur für drei Jahre",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, um wie viel die Kauflizenz über vier Jahre günstiger ist (in Euro). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 2694,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3000
-      },
-      "loesung": [
-       "33 984 − 31 290 = 2 694 Euro",
-       "Mit dem Ersatzwert ergeben sich 3 000,00 Euro; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz gebildet",
+        "text": "Unterschied zum Abonnement gebildet",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 34 000 Euro und 31 000 Euro."
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 34 000 Euro."
       }
      },
      {
@@ -3912,18 +3861,21 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im ersten Jahr mit Generator (in Stunden). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie viele Stunden der Generator im ersten Jahr gegenüber der Arbeit von Hand spart. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 3,
+      "punkte": 5,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 22.4,
+       "ergebnis": 153.6,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 157.6
       },
       "loesung": [
-       "12 h + 64 · 0,1 h = 18,4 h, dazu 4 · 1 h = 4 h, zusammen 22,4 h"
+       "mit Generator: 12 h + 64 · 0,1 h = 18,4 h, dazu 4 · 1 h = 4 h, zusammen 22,4 h",
+       "176 − 22,4 = 153,6 h",
+       "Mit dem Ersatzwert ergeben sich 157,6 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -3933,31 +3885,9 @@
        {
         "text": "4 h für Änderungen",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Ersparnis im ersten Jahr (in Stunden). Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 153.6,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 157.6
-      },
-      "loesung": [
-       "176 − 22,4 = 153,6 h",
-       "Mit dem Ersatzwert ergeben sich 157,6 Stunden; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz gebildet",
+        "text": "Unterschied zum Aufwand von Hand gebildet",
         "punkte": 1
        }
       ],
@@ -4274,7 +4204,7 @@
        "ergebnis": 65.016,
        "toleranz": 0.0005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 66.0
+       "ersatz_ergebnis": 66.000
       },
       "loesung": [
        "30 · 2,1672 GB = 65,016 GB",
@@ -5648,10 +5578,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2880,
+       "ergebnis": 2880.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2400
+       "ersatz_ergebnis": 2400.00
       },
       "loesung": [
        "40 % von 6 = 2,4 gefundene Fehler, 3,6 bleiben übrig",
@@ -5677,19 +5607,22 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwarteten Kosten im Betrieb bei drei Pull Requests zu je 400 Zeilen (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete Ersparnis an Kosten im Betrieb, wenn der Pull Request in drei Pull Requests zu je 400 Zeilen aufgeteilt wird (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 5,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1440,
+       "ergebnis": 1440.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 960.00
       },
       "loesung": [
        "je 400 / 100 · 0,5 = 2 Fehler, 70 % gefunden: 3 · 1,4 = 4,2 gefundene Fehler, 1,8 bleiben übrig",
-       "1,8 · 800 = 1 440 Euro"
+       "1,8 · 800 = 1 440 Euro",
+       "2 880 − 1 440 = 1 440 Euro",
+       "Mit dem Ersatzwert ergeben sich 960,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -5697,39 +5630,17 @@
         "punkte": 1
        },
        {
-        "text": "1,8 verbleibende Fehler",
+        "text": "1,8 verbleibende Fehler mit 800 Euro bewertet",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bd",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die erwartete Ersparnis durch die Aufteilung (in Euro). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 1440,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1200
-      },
-      "loesung": [
-       "2 880 − 1 440 = 1 440 Euro",
-       "Mit dem Ersatzwert ergeben sich 1 200,00 Euro; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz gebildet",
+        "text": "Unterschied zu bb) gebildet",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1bc",
-       "text": "Falls Sie bb) oder bc) nicht gelöst haben, rechnen Sie mit 2 400 Euro und 1 200 Euro."
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 2 400 Euro."
       }
      },
      {
@@ -6339,7 +6250,7 @@
        "ergebnis": 3.26,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.5
+       "ersatz_ergebnis": 2.50
       },
       "loesung": [
        "50 / 15,35 = 3,26-fach",
@@ -6716,7 +6627,7 @@
        "ergebnis": 72.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 75
+       "ersatz_ergebnis": 75.0
       },
       "loesung": [
        "30 · 145 = 4 350 min = 72,5 Stunden",
@@ -6737,57 +6648,38 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im Monorepo für ein Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie viele Stunden im Jahr der Umstieg auf das Monorepo spart."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 17.5,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "30 · 35 = 1 050 min = 17,5 Stunden"
-      ],
-      "hinweise": [
-       {
-        "text": "30 · 35 min, in Stunden umgerechnet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cd",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Ersparnis im Jahr in Stunden."
-      ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 55,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 60
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 57.5
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
+       "Monorepo: 30 · 35 = 1 050 min = 17,5 Stunden",
        "72,5 − 17,5 = 55 Stunden",
-       "Mit dem Ersatzwert ergeben sich 60 Stunden; auch dieses Ergebnis wird anerkannt."
+       "Mit dem Ersatzwert ergeben sich 57,5 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Differenz gebildet",
+        "text": "Monorepo 17,5 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied zum Polyrepo gebildet",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1cc",
-       "text": "Falls Sie cb) oder cc) nicht gelöst haben, rechnen Sie mit 75 Stunden und 15 Stunden."
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht gelöst haben, rechnen Sie mit 75 Stunden."
       }
      },
      {
@@ -6899,7 +6791,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 17600,
+       "ergebnis": 17600.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6926,15 +6818,16 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der kommerziellen Bibliothek über drei Jahre (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel die kommerzielle Bibliothek über drei Jahre günstiger ist als die Eigenentwicklung (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 5,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 10620,
+       "ergebnis": 6980.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 7380.00
       },
       "anlagen": [
        "1"
@@ -6942,7 +6835,9 @@
       "loesung": [
        "3 · 2 900 Euro = 8 700 Euro",
        "Einarbeitung 24 h · 80 Euro = 1 920 Euro",
-       "zusammen 10 620 Euro"
+       "zusammen 10 620 Euro",
+       "17 600 − 10 620 = 6 980 Euro",
+       "Mit dem Ersatzwert ergeben sich 7 380,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -6952,37 +6847,15 @@
        {
         "text": "Einarbeitung 1 920 Euro",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, um wie viel die kommerzielle Bibliothek günstiger ist (in Euro). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 6980,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8000
-      },
-      "loesung": [
-       "17 600 − 10 620 = 6 980 Euro",
-       "Mit dem Ersatzwert ergeben sich 8 000,00 Euro; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz gebildet",
+        "text": "Unterschied zur Eigenentwicklung gebildet",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 18 000 Euro und 10 000 Euro."
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 18 000 Euro."
       }
      },
      {
@@ -7025,7 +6898,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2400,
+       "ergebnis": 2400.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8542,7 +8415,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 3000,
+       "ergebnis": 3000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8569,10 +8442,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 3000,
+       "ergebnis": 3000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2400
+       "ersatz_ergebnis": 2400.00
       },
       "loesung": [
        "15 000 − 3 000 = 12 000 Euro weniger erwarteter Schaden",
@@ -9030,7 +8903,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.7,
+       "ergebnis": 99.70,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13248,7 +13121,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 26455,
+       "ergebnis": 26455.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13285,10 +13158,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 455,
+       "ergebnis": 455.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 600
+       "ersatz_ergebnis": 600.00
       },
       "loesung": [
        "26 455 Euro - 26 000 Euro = 455 Euro",
@@ -14132,7 +14005,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Stunden",
-       "ergebnis": 162.5,
+       "ergebnis": 162.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -16343,7 +16216,7 @@
        "ergebnis": 23.04,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 28.8
+       "ersatz_ergebnis": 28.80
       },
       "anlagen": [
        "1"
@@ -17118,7 +16991,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 0,
+       "ergebnis": 0.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -18897,7 +18770,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 5.2,
+       "ergebnis": 5.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -18925,7 +18798,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 15,
+       "ergebnis": 15.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -19237,7 +19110,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 7,
+       "ergebnis": 7.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -19265,7 +19138,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 12,
+       "ergebnis": 12.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -20794,7 +20667,7 @@
        "ergebnis": 71.67,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 70
+       "ersatz_ergebnis": 70.00
       },
       "loesung": [
        "(80 + 52,5 + 82,5) / 3 = 215 / 3 = 71,67",
@@ -21621,7 +21494,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2450,
+       "ergebnis": 2450.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -23299,7 +23172,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 3000,
+       "ergebnis": 3000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25213,10 +25086,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 32400,
+       "ergebnis": 32400.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 36000
+       "ersatz_ergebnis": 36000.00
       },
       "anlagen": [
        "1"
@@ -25423,7 +25296,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 110400,
+       "ergebnis": 110400.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 110399.85
@@ -25456,7 +25329,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 88320,
+       "ergebnis": 88320.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 88319.88
@@ -25492,7 +25365,7 @@
        "ergebnis": 8.15,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 9
+       "ersatz_ergebnis": 9.00
       },
       "anlagen": [
        "1"
@@ -25839,7 +25712,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 214,
+       "ergebnis": 214.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25872,10 +25745,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 7704,
+       "ergebnis": 7704.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 7200
+       "ersatz_ergebnis": 7200.00
       },
       "anlagen": [
        "1"
@@ -26195,7 +26068,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2850,
+       "ergebnis": 2850.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -26693,7 +26566,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 12320,
+       "ergebnis": 12320.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12319.86
@@ -27802,7 +27675,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 42.5,
+       "ergebnis": 42.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 42.48
@@ -27981,10 +27854,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 12600,
+       "ergebnis": 12600.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 14000
+       "ersatz_ergebnis": 14000.00
       },
       "loesung": [
        "360 · 35 Euro = 12 600,00 Euro je Jahr",
@@ -28011,10 +27884,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 9450,
+       "ergebnis": 9450.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10850
+       "ersatz_ergebnis": 10850.00
       },
       "loesung": [
        "1 500 · 0,005 · 12 = 90 Fehlchargen je Jahr",
@@ -28174,7 +28047,7 @@
        "ergebnis": 91.7,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 90
+       "ersatz_ergebnis": 90.0
       },
       "loesung": [
        "(48 000 - 4 000) / 48 000 = 0,91666...",
@@ -30297,7 +30170,7 @@
        "ergebnis": 6.24,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 6.0
+       "ersatz_ergebnis": 6.00
       },
       "loesung": [
        "46,8 h / 7,5 h = 6,24 Personentage",
@@ -31066,7 +30939,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 18,
+       "ergebnis": 18.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31099,7 +30972,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1.8,
+       "ergebnis": 1.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31280,7 +31153,7 @@
        "ergebnis": 87.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 70
+       "ersatz_ergebnis": 70.0
       },
       "anlagen": [
        "1",
@@ -31372,7 +31245,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 117.9,
+       "ergebnis": 117.90,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31623,7 +31496,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 360,
+       "ergebnis": 360.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31647,10 +31520,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 45,
+       "ergebnis": 45.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 50
+       "ersatz_ergebnis": 50.00
       },
       "loesung": [
        "360 Euro / 8 = 45,00 Euro",
@@ -31677,7 +31550,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 5200,
+       "ergebnis": 5200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -32138,7 +32011,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1200,
+       "ergebnis": 1200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -32271,7 +32144,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 240,
+       "ergebnis": 240.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -32295,7 +32168,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 300,
+       "ergebnis": 300.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -32319,10 +32192,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2700,
+       "ergebnis": 2700.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3150
+       "ersatz_ergebnis": 3150.00
       },
       "loesung": [
        "300 - 240 = 60 Euro je Familie",
@@ -34043,7 +33916,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 7700,
+       "ergebnis": 7700.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -34383,7 +34256,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 52160,
+       "ergebnis": 52160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -34410,7 +34283,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 24320,
+       "ergebnis": 24320.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -34442,7 +34315,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1680,
+       "ergebnis": 1680.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -34466,10 +34339,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 26160,
+       "ergebnis": 26160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 26300
+       "ersatz_ergebnis": 26300.00
       },
       "loesung": [
        "52 160 - 24 320 - 1 680 = 26 160,00 Euro",
@@ -34988,7 +34861,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1140,
+       "ergebnis": 1140.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -35200,7 +35073,7 @@
        "ergebnis": 3.38,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3.0
+       "ersatz_ergebnis": 3.00
       },
       "loesung": [
        "4,5 · 0,75 = 3,375",
@@ -35686,10 +35559,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 4160,
+       "ergebnis": 4160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3900
+       "ersatz_ergebnis": 3900.00
       },
       "loesung": [
        "64 · 65 = 4 160,00 Euro",
@@ -35716,10 +35589,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 130,
+       "ergebnis": 130.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 125
+       "ersatz_ergebnis": 125.00
       },
       "loesung": [
        "4 160 / 32 = 130,00 Euro",
@@ -36851,7 +36724,7 @@
        "ergebnis": 33.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 50
+       "ersatz_ergebnis": 50.00
       },
       "anlagen": [
        "1"
@@ -37407,7 +37280,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 295.4,
+       "ergebnis": 295.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -37436,7 +37309,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 97.8,
+       "ergebnis": 97.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -37466,10 +37339,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2371.2,
+       "ergebnis": 2371.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2400
+       "ersatz_ergebnis": 2400.00
       },
       "loesung": [
        "295,40 - 97,80 = 197,60 Euro je Monat",
@@ -37905,10 +37778,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 73.2,
+       "ergebnis": 73.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 72
+       "ersatz_ergebnis": 72.00
       },
       "loesung": [
        "9 150 · 0,008 = 73,20 Euro",
@@ -38155,10 +38028,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 491.4,
+       "ergebnis": 491.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 520
+       "ersatz_ergebnis": 520.00
       },
       "loesung": [
        "52 · 9,45 = 491,40 Euro",
@@ -39006,7 +38879,7 @@
        "ergebnis": 5.22,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5
+       "ersatz_ergebnis": 5.00
       },
       "loesung": [
        "208 827 064 576 / 40 000 000 000 = 5,2206...",
@@ -39630,7 +39503,7 @@
        "ergebnis": 61.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 75
+       "ersatz_ergebnis": 75.0
       },
       "anlagen": [
        "1"
@@ -39891,7 +39764,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 96.3,
+       "ergebnis": 96.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 91.43
@@ -40401,7 +40274,7 @@
        "ergebnis": 6.75,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 7.5
+       "ersatz_ergebnis": 7.50
       },
       "anlagen": [
        "1"
@@ -40964,10 +40837,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 2835,
+       "ergebnis": 2835.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3240
+       "ersatz_ergebnis": 3240.00
       },
       "ersatzwert": {
        "bezug": "1ba",
@@ -40995,7 +40868,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 12852,
+       "ergebnis": 12852.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -41131,7 +41004,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 111.7,
+       "ergebnis": 111.70,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -41503,7 +41376,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1185.6,
+       "ergebnis": 1185.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
