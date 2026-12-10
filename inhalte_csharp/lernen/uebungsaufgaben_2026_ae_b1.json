@@ -21797,6 +21797,2261 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u90",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 90,
+   "firma": "Versicherungsagentur Brandt",
+   "ausgangssituation": [
+    "In der Versicherungsagentur Brandt erfassen fünf Mitarbeitende Schadensmeldungen am Telefon. Die Maske hat 14 Felder. Bei einer Beobachtung fallen Mängel auf (Anlage 1).",
+    "Im Mittel wechseln die Mitarbeitenden je Vorgang 9 Mal zwischen Tastatur und Maus. Ein Wechsel kostet etwa 1,5 Sekunden. Jede Person erfasst 80 Vorgänge am Tag an 220 Arbeitstagen im Jahr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Beobachtete Mängel der Schadensmaske",
+     "spalten": [
+      "Nr.",
+      "Beobachtung"
+     ],
+     "zeilen": [
+      [
+       "M1",
+       "Mit der Tabulatortaste springt der Fokus vom Namen zuerst zum Knopf „Löschen“ und danach zur Straße."
+      ],
+      [
+       "M2",
+       "Es ist nicht zu sehen, welches Feld gerade den Fokus hat."
+      ],
+      [
+       "M3",
+       "Das Schadensdatum lässt sich nur über einen Kalender mit der Maus wählen."
+      ],
+      [
+       "M4",
+       "Gespeichert wird nur über einen Klick auf den Knopf „Speichern“."
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schadenserfassung vollständig per Tastatur bedienbar machen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie verbessern die Tastaturbedienung der Maske."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für die drei Mängel M1, M2 und M3 aus Anlage 1 je einen verletzten Grundsatz der DIN EN ISO 9241-110."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1: Erwartungskonformität, weil Nutzer erwarten, dass der Fokus der Leserichtung folgt.",
+       "M2: Selbstbeschreibungsfähigkeit, weil der aktuelle Zustand nicht erkennbar ist.",
+       "M3: Aufgabenangemessenheit, weil die Arbeit am Telefon schnelle Eingabe per Tastatur verlangt (auch Steuerbarkeit vertretbar)."
+      ],
+      "hinweise": [
+       {
+        "text": "M1: passender Grundsatz mit Begründung (2 P.), z. B. Erwartungskonformität",
+        "punkte": 2
+       },
+       {
+        "text": "M2: passender Grundsatz mit Begründung (2 P.), z. B. Selbstbeschreibungsfähigkeit",
+        "punkte": 2
+       },
+       {
+        "text": "M3: passender Grundsatz mit Begründung (2 P.), z. B. Aufgabenangemessenheit oder Steuerbarkeit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anforderungen der WCAG, gegen die die Mängel in Anlage 1 verstoßen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Fokusreihenfolge muss Sinn und Bedienung erhalten.",
+       "Der Tastaturfokus muss sichtbar sein.",
+       "Jede Funktion muss per Tastatur bedienbar sein."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Konzept für die Tastaturbedienung der Maske mit vier Festlegungen zu Fokusreihenfolge, Fokusanzeige, Datumsfeld und Tastenkürzeln."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fokusreihenfolge: folgt der Anordnung der Felder von oben links nach unten rechts und dem Gesprächsablauf; „Löschen“ steht am Ende, getrennt von „Speichern“.",
+       "Fokusanzeige: das fokussierte Feld bekommt einen deutlich sichtbaren Rahmen mit mindestens 3 : 1 Kontrast.",
+       "Datumsfeld: das Datum kann als Text TT.MM.JJJJ eingetippt werden, „h“ für heute und Pfeiltasten für Tage helfen; der Kalender bleibt zusätzlich nutzbar.",
+       "Tastenkürzel: Strg+S speichert, Esc bricht mit Rückfrage ab; die Kürzel stehen als Tooltip am Knopf und in der Hilfe."
+      ],
+      "hinweise": [
+       {
+        "text": "Fokusreihenfolge nach Anordnung bzw. Gesprächsablauf, Löschen am Ende",
+        "punkte": 2
+       },
+       {
+        "text": "deutlich sichtbare Fokusanzeige",
+        "punkte": 2
+       },
+       {
+        "text": "Datum per Tastatur eingebbar",
+        "punkte": 2
+       },
+       {
+        "text": "Tastenkürzel zum Speichern und Abbrechen, sichtbar erklärt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit in Stunden, die die Agentur pro Jahr spart, wenn keine Wechsel zur Maus mehr nötig sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 330,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Je Vorgang: 9 · 1,5 s = 13,5 s",
+       "Je Jahr: 13,5 s · 80 · 5 · 220 = 1 188 000 s",
+       "In Stunden: 1 188 000 s / 3 600 = 330 Stunden pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "13,5 s je Vorgang",
+        "punkte": 1
+       },
+       {
+        "text": "mal Vorgänge, Personen und Arbeitstage",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u91",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 91,
+   "firma": "Gemeindebücherei Ostrach",
+   "ausgangssituation": [
+    "Die Gemeindebücherei Ostrach bekommt eine neue Webseite. Die bisherige Startseite zeigt oben ein großes Foto des Gebäudes, darunter einen langen Text zur Geschichte der Bücherei. Die Katalogsuche ist nur über das Menü „Service“ erreichbar.",
+    "Die Zugriffsstatistik eines Monats steht in Anlage 1. Die Leiterin möchte zuerst einen groben Entwurf sehen, bevor Farben und Bilder festgelegt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufrufe der Webseite in einem Monat",
+     "spalten": [
+      "Bereich",
+      "Aufrufe"
+     ],
+     "zeilen": [
+      [
+       "Katalogsuche",
+       "4 200"
+      ],
+      [
+       "Mein Konto und Verlängern",
+       "2 600"
+      ],
+      [
+       "Öffnungszeiten und Anfahrt",
+       "1 500"
+      ],
+      [
+       "Veranstaltungen",
+       "900"
+      ],
+      [
+       "Digitale Ausleihe",
+       "600"
+      ],
+      [
+       "Über uns",
+       "200"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wireframe für die Startseite in Textform",
+    "punkte": 26,
+    "einleitung": [
+     "Sie entwerfen die neue Startseite."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe Wireframe, Mockup und Prototyp."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Wireframe ist ein grober Entwurf mit Anordnung und Inhalt der Bereiche, ohne Farben, Bilder und Schriften.",
+       "Ein Mockup zeigt die Seite mit der fertigen Gestaltung, ist aber nicht bedienbar.",
+       "Ein Prototyp ist bedienbar, z. B. klickbar, und dient zum Testen von Abläufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Wireframe: grobe Anordnung ohne Gestaltung",
+        "punkte": 2
+       },
+       {
+        "text": "Mockup: fertige Gestaltung, nicht bedienbar",
+        "punkte": 2
+       },
+       {
+        "text": "Prototyp: bedienbar zum Testen von Abläufen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum hier zuerst ein Wireframe passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Wireframe ist schnell erstellt und billig zu ändern. Die Leiterin kann über Inhalt und Rangfolge entscheiden, ohne von Farben abgelenkt zu werden."
+      ],
+      "hinweise": [
+       {
+        "text": "schnell und billig änderbar, Entscheidung über Inhalt ohne Ablenkung durch Gestaltung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Anteil jedes Bereichs an allen Aufrufen in Prozent."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bereich",
+        "Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "Katalogsuche",
+         {
+          "loesung": [
+           "42",
+           "42 %",
+           "42%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mein Konto und Verlängern",
+         {
+          "loesung": [
+           "26",
+           "26 %",
+           "26%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Öffnungszeiten und Anfahrt",
+         {
+          "loesung": [
+           "15",
+           "15 %",
+           "15%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Veranstaltungen",
+         {
+          "loesung": [
+           "9",
+           "9 %",
+           "9%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Digitale Ausleihe",
+         {
+          "loesung": [
+           "6",
+           "6 %",
+           "6%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Über uns",
+         {
+          "loesung": [
+           "2",
+           "2 %",
+           "2%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Summe aller Aufrufe: 4 200 + 2 600 + 1 500 + 900 + 600 + 200 = 10 000",
+       "Katalogsuche 42 %, Mein Konto 26 %, Öffnungszeiten 15 %, Veranstaltungen 9 %, Digitale Ausleihe 6 %, Über uns 2 %"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Rangfolge der Inhalte auf der Startseite."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Katalogsuche und Konto machen zusammen 68 % der Aufrufe aus und gehören ganz nach oben. Öffnungszeiten folgen direkt darunter. Die Geschichte der Bücherei gehört auf die Unterseite „Über uns“, die nur 2 % der Aufrufe hat."
+      ],
+      "hinweise": [
+       {
+        "text": "häufigste Bereiche oben, Geschichte auf Unterseite",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Wireframe der Startseite für den PC in Textform mit den Bereichen von oben nach unten und ihrem Inhalt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kopfzeile: Logo links, Hauptmenü mit Katalog, Mein Konto, Veranstaltungen, Digitale Ausleihe, Über uns; rechts ein Link „Anmelden“.",
+       "Suchbereich über die ganze Breite: großes Suchfeld „Titel, Autor oder Stichwort“ mit Knopf „Suchen“ und Link „Erweiterte Suche“.",
+       "Darunter drei gleich große Kacheln: „Ausleihen verlängern“, „Heute geöffnet bis ...“ mit Link zur Anfahrt, „Digitale Ausleihe“.",
+       "Bereich „Nächste Veranstaltungen“ mit drei Einträgen aus Datum, Titel und Link.",
+       "Fußzeile: Adresse, Telefon, Öffnungszeiten, Impressum, Datenschutz, Erklärung zur Barrierefreiheit.",
+       "Bilder erscheinen im Wireframe nur als Rahmen mit Kreuz."
+      ],
+      "hinweise": [
+       {
+        "text": "Kopfzeile mit Hauptmenü und Anmeldung",
+        "punkte": 1
+       },
+       {
+        "text": "Suchfeld groß ganz oben",
+        "punkte": 2
+       },
+       {
+        "text": "Konto und Öffnungszeiten direkt darunter",
+        "punkte": 2
+       },
+       {
+        "text": "Veranstaltungen in einem eigenen Bereich",
+        "punkte": 1
+       },
+       {
+        "text": "Fußzeile mit Kontakt und Pflichtangaben",
+        "punkte": 1
+       },
+       {
+        "text": "Bilder nur als Platzhalter",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u92",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 92,
+   "firma": "Onlineshop Speichenwerk",
+   "ausgangssituation": [
+    "Der Onlineshop Speichenwerk verkauft 1 800 Fahrradteile. Alle 60 Kategorien stehen bisher in einer einzigen, alphabetisch sortierten Liste am linken Rand, z. B. „Bremsbeläge Scheibe“, „Bremsbeläge Felge“, „Bremshebel“, „Kassetten“, „Ketten“, „Kettenblätter“. Kunden finden Teile nicht, die im Shop vorhanden sind.",
+    "Geplant ist ein Kategoriebaum mit 6 Hauptkategorien (Antrieb, Bremsen, Laufräder, Cockpit, Rahmen und Gabel, Zubehör) und je 8 Unterkategorien. Die Produkte sollen sich gleichmäßig verteilen. Ein Produkt wird von der Startseite über Hauptkategorie und Unterkategorie aufgerufen."
+   ],
+   "aufgabe": {
+    "titel": "Kategoriebaum und Navigation für Fahrradteile entwerfen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie entwerfen die Navigation des Shops."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Zahl der Produkte je Unterkategorie. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Produkte",
+       "ergebnis": 37.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Unterkategorien: 6 · 8 = 48",
+       "1 800 / 48 = 37,5 Produkte je Unterkategorie"
+      ],
+      "hinweise": [
+       {
+        "text": "48 Unterkategorien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Klicks, mit denen ein Produkt von der Startseite aus über den Baum erreicht wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Klicks",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Hauptkategorie, Unterkategorie, Produkt: 3 Klicks"
+      ],
+      "hinweise": [
+       {
+        "text": "Hauptkategorie, Unterkategorie und Produkt gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der geplante Baum für die Kunden überschaubar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Baum ist flach genug, ein Produkt ist mit wenigen Klicks erreichbar, und jede Ebene bietet mit 6 bzw. 8 Einträgen eine überschaubare Auswahl statt 60 Einträgen in einer Liste."
+      ],
+      "hinweise": [
+       {
+        "text": "flach, je Ebene nur 6 bzw. 8 Einträge statt 60",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Formen offenes und geschlossenes Card Sorting."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim offenen Card Sorting erhalten Testpersonen Karten mit den Namen der Teile, bilden selbst Gruppen und benennen diese.",
+       "Beim geschlossenen Card Sorting ordnen sie die Karten vorgegebenen Kategorien zu."
+      ],
+      "hinweise": [
+       {
+        "text": "offen: Gruppen selbst bilden und benennen",
+        "punkte": 2
+       },
+       {
+        "text": "geschlossen: Zuordnung zu vorgegebenen Kategorien",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie mit Card Sorting die geplante Einteilung mit echten Kunden prüfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst wird offen mit etwa 15 Kunden sortiert, um Gruppen und Begriffe der Kunden kennenzulernen. Danach wird der geplante Baum geschlossen geprüft. Karten, die oft unterschiedlich zugeordnet werden, deuten auf unklare Kategorien hin; sie erhalten bessere Namen oder werden an mehreren Stellen verlinkt."
+      ],
+      "hinweise": [
+       {
+        "text": "offen, dann geschlossen mit dem Baum; abweichende Zuordnungen zeigen unklare Kategorien",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Navigationshilfen, mit denen Kunden ein Teil in einer Unterkategorie schnell finden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Filter nach Merkmalen wie Marke, Preis, Laufradgröße, Schaltstufen und Verfügbarkeit, mit Trefferzahl.",
+       "Brotkrumennavigation wie „Start > Antrieb > Ketten“ zeigt den Ort im Baum und erlaubt den Sprung zurück.",
+       "Suche mit Vorschlägen beim Tippen, die Tippfehler und Synonyme wie „Bremsklötze“ für „Bremsbeläge“ erkennt.",
+       "Teilefinder, der nach Eingabe des Fahrradmodells nur passende Teile zeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Navigationshilfe mit Beschreibung (2 P.), z. B. Filter nach Merkmalen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Navigationshilfe mit Beschreibung (2 P.), z. B. Brotkrumennavigation",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Navigationshilfe mit Beschreibung (2 P.), z. B. Suche mit Vorschlägen und Synonymen oder Teilefinder",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u93",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 93,
+   "firma": "Wasserverband Obere Lahn",
+   "ausgangssituation": [
+    "Der Wasserverband Obere Lahn lässt die Wasserzähler von 25 Ablesern auf Smartphones erfassen. Die Ableser arbeiten oft in Kellern ohne Mobilfunk. Sie fotografieren den Zähler, scannen den Barcode und tragen den Stand ein.",
+    "Genutzt werden Android-Geräte und einige iPhones. Drei Lösungen werden mit einer Nutzwertanalyse verglichen (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Nutzwertanalyse (Punkte 1 bis 10)",
+     "spalten": [
+      "Kriterium (Gewicht)",
+      "Native App",
+      "Web-App (PWA)",
+      "Plattformübergreifend"
+     ],
+     "zeilen": [
+      [
+       "Offline-Fähigkeit (30 %)",
+       "9",
+       "6",
+       "8"
+      ],
+      [
+       "Kamera und Barcode (20 %)",
+       "9",
+       "7",
+       "8"
+      ],
+      [
+       "Entwicklungskosten (25 %)",
+       "4",
+       "8",
+       "6"
+      ],
+      [
+       "Verteilung und Updates (15 %)",
+       "5",
+       "9",
+       "6"
+      ],
+      [
+       "Plattformunabhängigkeit (10 %)",
+       "4",
+       "9",
+       "8"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "App-Art für die Zählerablesung auswählen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten die Entscheidung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Lösungsarten Native App, Web-App (PWA) und plattformübergreifende App mit je einem Vorteil und einem Nachteil."
+      ],
+      "punkte": 9,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "Native App: je Betriebssystem eigens entwickelt, z. B. Kotlin für Android und Swift für iOS. Vorteil: voller Zugriff auf Kamera, Speicher und Leistung. Nachteil: zwei Codebasen und höhere Kosten.",
+       "Web-App (PWA): läuft im Browser und kann auf dem Startbildschirm abgelegt werden. Vorteil: eine Codebasis, Updates ohne App-Store. Nachteil: eingeschränkter Zugriff auf Gerätefunktionen, besonders unter iOS.",
+       "Plattformübergreifende App: eine Codebasis mit einem Framework wie .NET MAUI oder Flutter, übersetzt für Android und iOS. Vorteil: fast nativer Zugriff bei einer Codebasis. Nachteil: Abhängigkeit vom Framework und Verteilung über App-Stores."
+      ],
+      "hinweise": [
+       {
+        "text": "Native App mit Vorteil und Nachteil",
+        "punkte": 3
+       },
+       {
+        "text": "Web-App mit Vorteil und Nachteil",
+        "punkte": 3
+       },
+       {
+        "text": "plattformübergreifende App mit Vorteil und Nachteil",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Nutzwert und dem Rang jeder Lösung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Lösung",
+        "Nutzwert",
+        "Rang"
+       ],
+       "zeilen": [
+        [
+         "Native App",
+         {
+          "loesung": [
+           "6,65",
+           "6.65"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Web-App (PWA)",
+         {
+          "loesung": [
+           "7,45",
+           "7.45"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Plattformübergreifende App",
+         {
+          "loesung": [
+           "7,2",
+           "7,20",
+           "7.2",
+           "7.20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Native App: 0,30 · 9 + 0,20 · 9 + 0,25 · 4 + 0,15 · 5 + 0,10 · 4 = 6,65",
+       "Web-App: 0,30 · 6 + 0,20 · 7 + 0,25 · 8 + 0,15 · 9 + 0,10 · 9 = 7,45",
+       "Plattformübergreifend: 0,30 · 8 + 0,20 · 8 + 0,25 · 6 + 0,15 · 6 + 0,10 · 8 = 7,2",
+       "Rangfolge: Web-App, plattformübergreifende App, native App"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des Ergebnisses im Hinblick auf die Arbeit in Kellern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Abstand zwischen Web-App und plattformübergreifender App ist sehr klein. Die Offline-Fähigkeit ist für die Keller entscheidend, und dort hat die Web-App nur 6 Punkte. Vor der Entscheidung sollte ein kleiner Prototyp im Keller getestet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "knapper Abstand, schwache Offline-Fähigkeit der Web-App, Test im Keller",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in drei Schritten, wie die Web-App Zählerstände ohne Netz speichert und später überträgt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Service Worker hält die Seiten der App im Cache, damit sie ohne Netz startet.",
+       "Zählerstände und Fotos werden in IndexedDB auf dem Gerät gespeichert und als „nicht übertragen“ markiert.",
+       "Sobald wieder Netz da ist, sendet die App die offenen Einträge an den Server. Erst nach der Bestätigung des Servers wird ein Eintrag als übertragen markiert; die Oberfläche zeigt die Zahl der offenen Ablesungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Service Worker mit Cache für den Start ohne Netz",
+        "punkte": 2
+       },
+       {
+        "text": "Speicherung in IndexedDB mit Markierung",
+        "punkte": 2
+       },
+       {
+        "text": "Übertragung bei Netz, Markierung erst nach Bestätigung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u94",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 94,
+   "firma": "Gesamtschule Am Wiesengrund",
+   "ausgangssituation": [
+    "Die Gesamtschule Am Wiesengrund plant ein Elternportal. Eltern sollen ihr Kind krankmelden, Elternbriefe lesen und bestätigen sowie Termine für den Elternsprechtag buchen.",
+    "Ergebnisse aus Interviews mit zwölf Eltern stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ergebnisse der Elterninterviews",
+     "zeilen": [
+      "Viele Eltern arbeiten im Schichtdienst und melden ihr Kind morgens zwischen 6 und 7 Uhr krank, meist am Smartphone; das Sekretariat ist erst ab 7:30 Uhr erreichbar.",
+      "Mehrere Eltern haben zwei oder drei Kinder an der Schule.",
+      "Einige Eltern sprechen nur wenig Deutsch.",
+      "Elternbriefe als PDF sind auf dem Smartphone schwer zu lesen.",
+      "Beim Sprechtag ärgern sich Eltern über Lücken von einer Stunde zwischen den Terminen bei verschiedenen Lehrkräften."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Persona und User Stories für das Elternportal",
+    "punkte": 22,
+    "einleitung": [
+     "Sie bereiten die Anforderungen nutzerzentriert auf."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Persona."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Persona ist eine erfundene, aber typische Nutzerin oder ein typischer Nutzer, die aus echten Daten der Zielgruppe gebildet wird. Sie hilft dem Team, bei Entscheidungen an die Bedürfnisse der Nutzer zu denken statt an eigene Vorlieben."
+      ],
+      "hinweise": [
+       {
+        "text": "erfundene typische Person aus echten Daten, lenkt Entscheidungen auf Nutzerbedürfnisse",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Bestandteile einer Persona."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name und Foto oder Skizze",
+       "Alter und Lebenssituation",
+       "Beruf und Tagesablauf",
+       "Erfahrung mit Technik und genutzte Geräte",
+       "Ziele",
+       "Probleme und Frustrationen",
+       "typisches Zitat"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie aus den Interviews in Anlage 1 eine Persona für das Elternportal."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Name: Svetlana Kranich, 38 Jahre, Pflegefachkraft im Schichtdienst",
+       "Familie: zwei Kinder an der Schule, Klasse 6 und Klasse 9",
+       "Technik: nutzt fast nur das Smartphone",
+       "Sprache: spricht gut Deutsch, liest lange Amtstexte aber langsam",
+       "Ziele: Krankmeldung in einer Minute vor Schichtbeginn, alle Infos zu beiden Kindern an einer Stelle",
+       "Frustrationen: Sekretariat erst ab 7:30 Uhr erreichbar, PDF-Briefe auf dem Handy unlesbar, verstreute Sprechtagtermine",
+       "Zitat: „Ich habe morgens genau fünf Minuten, dann muss ich los.“"
+      ],
+      "hinweise": [
+       {
+        "text": "Name, Alter und Beruf mit Schichtdienst",
+        "punkte": 1
+       },
+       {
+        "text": "mehrere Kinder an der Schule",
+        "punkte": 1
+       },
+       {
+        "text": "Smartphone als Hauptgerät",
+        "punkte": 1
+       },
+       {
+        "text": "Ziele passend zum Portal",
+        "punkte": 1
+       },
+       {
+        "text": "Frustrationen aus den Interviews",
+        "punkte": 1
+       },
+       {
+        "text": "typisches Zitat",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei User Stories für Ihre Persona mit je zwei Akzeptanzkriterien."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "User Story 1: Als berufstätige Mutter mit Frühschicht möchte ich mein Kind vor 7 Uhr am Smartphone krankmelden, damit ich nicht im Sekretariat anrufen muss.",
+       "Kriterien: Die Krankmeldung ist nach der Anmeldung mit höchstens drei Schritten abgeschlossen. Bei mehreren Kindern wird das Kind aus einer Liste gewählt, und es erscheint eine Bestätigung mit Datum und Namen.",
+       "User Story 2: Als Mutter von zwei Kindern möchte ich meine Sprechtagtermine bei mehreren Lehrkräften hintereinander buchen, damit ich keine langen Wartezeiten habe.",
+       "Kriterien: Das Portal schlägt eine Terminfolge mit höchstens 15 Minuten Pause zwischen zwei Terminen vor. Alle gebuchten Termine erscheinen in einer Übersicht und können einzeln abgesagt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Story mit Rolle, Ziel und Nutzen",
+        "punkte": 2
+       },
+       {
+        "text": "zwei prüfbare Kriterien zur ersten Story",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Story mit Rolle, Ziel und Nutzen",
+        "punkte": 2
+       },
+       {
+        "text": "zwei prüfbare Kriterien zur zweiten Story",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u95",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 95,
+   "firma": "Teehaus Grünblatt",
+   "ausgangssituation": [
+    "Das Teehaus Grünblatt verkauft über einen Webshop an Privatkunden. Es hat 14 Beschäftigte und einen Jahresumsatz von 2,6 Millionen Euro. Eine befreundete Töpferei mit 6 Beschäftigten und 0,4 Millionen Euro Umsatz betreibt ebenfalls einen kleinen Shop.",
+    "Vereinfacht gilt: Das Barrierefreiheitsstärkungsgesetz (BFSG) gilt seit dem 28. Juni 2025 unter anderem für Dienstleistungen im elektronischen Geschäftsverkehr mit Verbrauchern. Kleinstunternehmen, die Dienstleistungen erbringen, sind ausgenommen: weniger als 10 Beschäftigte und Jahresumsatz oder Jahresbilanzsumme höchstens 2 Millionen Euro.",
+    "Die Mängel aus einer ersten Sichtung des Teeshops stehen in Anlage 1, die Planung der Prüfung in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mängel aus der ersten Sichtung",
+     "spalten": [
+      "Nr.",
+      "Mangel"
+     ],
+     "zeilen": [
+      [
+       "M1",
+       "Produktbilder haben keinen Alternativtext."
+      ],
+      [
+       "M2",
+       "Die Anmeldung verlangt ein Bilder-Captcha ohne Alternative."
+      ],
+      [
+       "M3",
+       "Artikel kommen nur per Ziehen mit der Maus in den Warenkorb."
+      ],
+      [
+       "M4",
+       "Die Bezahlseite bricht nach 2 Minuten ohne Warnung ab."
+      ],
+      [
+       "M5",
+       "Pflichtfelder sind nur durch rote Rahmen markiert."
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Planung der Prüfung des ganzen Shops",
+     "zeilen": [
+      "12 Seitenvorlagen mit je 2,5 Stunden manueller Prüfung",
+      "6 Stunden Test mit Screenreader",
+      "4 Stunden für den Bericht",
+      "Stundensatz 75 Euro"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Barrierefreiheit des Webshops nach dem BFSG prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen den Shop auf Barrierefreiheit."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das BFSG für den Teeshop gilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Teeshop ist eine Dienstleistung im elektronischen Geschäftsverkehr mit Verbrauchern. Mit 14 Beschäftigten und 2,6 Millionen Euro Umsatz ist das Teehaus kein Kleinstunternehmen; das BFSG gilt."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbrauchergeschäft, kein Kleinstunternehmen (14 Beschäftigte, 2,6 Mio. Euro): BFSG gilt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das BFSG für den Shop der Töpferei gilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Töpferei hat weniger als 10 Beschäftigte und höchstens 2 Millionen Euro Umsatz. Sie ist ein Kleinstunternehmen und als Dienstleister ausgenommen. Barrierefreiheit ist trotzdem sinnvoll, weil sie mehr Kunden erreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Kleinstunternehmen (6 Beschäftigte, 0,4 Mio. Euro), als Dienstleister ausgenommen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Prinzip der WCAG, gegen das jeder Mangel aus Anlage 1 verstößt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mangel",
+        "Prinzip der WCAG"
+       ],
+       "zeilen": [
+        [
+         "M1 Alternativtext fehlt",
+         {
+          "loesung": [
+           "Wahrnehmbar",
+           "Wahrnehmbarkeit",
+           "Perceivable"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M2 Bilder-Captcha",
+         {
+          "loesung": [
+           "Wahrnehmbar",
+           "Wahrnehmbarkeit",
+           "Perceivable"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M3 nur Ziehen mit der Maus",
+         {
+          "loesung": [
+           "Bedienbar",
+           "Bedienbarkeit",
+           "Operable"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M4 Zeitlimit ohne Warnung",
+         {
+          "loesung": [
+           "Bedienbar",
+           "Bedienbarkeit",
+           "Operable"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M5 Pflichtfeld nur rot",
+         {
+          "loesung": [
+           "Wahrnehmbar",
+           "Wahrnehmbarkeit",
+           "Perceivable",
+           "Verständlich",
+           "Verständlichkeit"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1 wahrnehmbar, M2 wahrnehmbar (Alternative in anderer Sinnesform), M3 bedienbar, M4 bedienbar, M5 wahrnehmbar (Information nicht nur über Farbe; verständlich als Beschriftung vertretbar)"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für drei der Mängel aus Anlage 1 je eine Behebung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1: Jedes Produktbild erhält einen kurzen beschreibenden Alternativtext.",
+       "M2: eine Audio-Alternative oder besser eine unsichtbare Prüfung oder ein Code per E-Mail.",
+       "M3: Ein Knopf „In den Warenkorb“ bietet die gleiche Funktion per Klick und per Tastatur.",
+       "M4: Vor Ablauf wird gewarnt, und die Zeit lässt sich verlängern.",
+       "M5: Pflichtfelder bekommen den Text „Pflichtfeld“ oder ein Sternchen mit Erklärung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Behebung mit Bezug zum Mangel (2 P.), z. B. M1 Alternativtext",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Behebung mit Bezug zum Mangel (2 P.), z. B. M3 Knopf per Klick und Tastatur",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Behebung mit Bezug zum Mangel (2 P.), z. B. M4 Warnung mit Verlängerung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Prüfung des ganzen Shops."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 3000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Manuelle Prüfung: 12 · 2,5 h = 30 h",
+       "Gesamt: 30 h + 6 h + 4 h = 40 h",
+       "Kosten: 40 h · 75 Euro = 3 000 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "30 h manuelle Prüfung",
+        "punkte": 1
+       },
+       {
+        "text": "40 h insgesamt",
+        "punkte": 1
+       },
+       {
+        "text": "mal Stundensatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum automatische Prüfwerkzeuge allein nicht ausreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Automatische Werkzeuge finden nur einen Teil der Mängel, z. B. fehlende Alternativtexte oder zu geringe Kontraste. Sie können nicht beurteilen, ob ein Alternativtext sinnvoll ist, ob die Fokusreihenfolge logisch ist oder ob ein Ablauf mit Screenreader verständlich ist."
+      ],
+      "hinweise": [
+       {
+        "text": "nur ein Teil erkennbar, Sinn und Abläufe nur manuell bzw. mit Hilfsmitteln prüfbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u96",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 96,
+   "firma": "Volkshochschule Rheinaue",
+   "ausgangssituation": [
+    "Die Volkshochschule Rheinaue lässt ihr Anmeldeformular für Kurse überarbeiten. Bisher werden Fehler erst von der Sachbearbeitung bemerkt. Felder und Regeln stehen in Anlage 1.",
+    "Ein Entwickler schlägt vor: „Die Prüfung im Browser mit JavaScript reicht, dann sparen wir uns die Prüfung auf dem Server.“"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Felder und Regeln des Anmeldeformulars",
+     "zeilen": [
+      "Kursnummer: zwei Ziffern für das Jahr, F oder H für Frühjahr oder Herbst, Bindestrich, vier Ziffern, z. B. 27F-0412",
+      "Postleitzahl: genau fünf Ziffern",
+      "E-Mail-Adresse: Pflichtfeld, die Bestätigung wird dorthin geschickt",
+      "Geburtsdatum: Für Kurse mit Kennzeichen „ab 16“ muss die Person am Kursbeginn mindestens 16 Jahre alt sein."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Eingabeprüfung im Anmeldeformular mit Altersgrenze",
+    "punkte": 23,
+    "einleitung": [
+     "Sie legen die Eingabeprüfung fest."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des Vorschlags des Entwicklers."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Vorschlag ist abzulehnen. Die Prüfung im Browser kann abgeschaltet oder umgangen werden, z. B. durch eine direkte Anfrage an den Server."
+      ],
+      "hinweise": [
+       {
+        "text": "abgelehnt, weil die Prüfung im Browser umgangen werden kann",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Aufgaben der Prüfung im Browser und der Prüfung auf dem Server."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Prüfung im Browser dient der Bedienung: Sie meldet Fehler sofort am Feld und spart Wartezeit.",
+       "Die Prüfung auf dem Server sichert die Daten: Nur dort ist sicher, dass keine ungültigen oder schädlichen Daten gespeichert werden. Beide nutzen dieselben Regeln."
+      ],
+      "hinweise": [
+       {
+        "text": "Browser: sofortige Rückmeldung am Feld",
+        "punkte": 2
+       },
+       {
+        "text": "Server: sichert, dass nur gültige Daten gespeichert werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie reguläre Ausdrücke für die Kursnummer und die Postleitzahl."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kursnummer: ^[0-9]{2}[FH]-[0-9]{4}$",
+       "Postleitzahl: ^[0-9]{5}$",
+       "Gleichwertig mit \\d statt [0-9]."
+      ],
+      "hinweise": [
+       {
+        "text": "Kursnummer mit Ziffern, F oder H, Bindestrich und vier Ziffern",
+        "punkte": 2
+       },
+       {
+        "text": "Postleitzahl genau fünf Ziffern mit Anfangs- und Endeanker",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Funktion alter_am(geburt, stichtag) in Python oder Pseudocode, die das Alter einer Person an einem Stichtag in vollen Jahren berechnet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "def alter_am(geburt, stichtag):",
+       "    jahre = stichtag.year - geburt.year",
+       "    if (stichtag.month, stichtag.day) < (geburt.month, geburt.day):",
+       "        jahre = jahre - 1",
+       "    return jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Jahre",
+        "punkte": 1
+       },
+       {
+        "text": "ein Jahr weniger, wenn der Geburtstag im Stichjahr noch nicht erreicht ist",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe des Alters",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Alter am Kursbeginn 01.02.2027 und der Zulässigkeit der Anmeldung zu einem Kurs „ab 16“."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Geburtsdatum",
+        "Alter am Kursbeginn",
+        "Anmeldung zulässig"
+       ],
+       "zeilen": [
+        [
+         "01.02.2011",
+         {
+          "loesung": [
+           "16"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja",
+           "zulässig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "02.02.2011",
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein",
+           "nicht zulässig",
+           "unzulässig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "31.01.2011",
+         {
+          "loesung": [
+           "16"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja",
+           "zulässig"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "01.02.2011: 16, zulässig, der Geburtstag fällt genau auf den Kursbeginn.",
+       "02.02.2011: 15, nicht zulässig, der 16. Geburtstag ist erst einen Tag nach Kursbeginn.",
+       "31.01.2011: 16, zulässig."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl dieser drei Testwerte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es sind Grenzwerte direkt an der Grenze und je einen Tag daneben. Genau dort entstehen typische Fehler, z. B. wenn mit > statt mit >= verglichen wird oder nur die Jahre abgezogen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Grenzwerte an der Grenze und daneben, typische Vergleichsfehler",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u97",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 97,
+   "firma": "Verkehrsverbund Mittelfranken-Süd",
+   "ausgangssituation": [
+    "Der Verkehrsverbund Mittelfranken-Süd erneuert die Software seiner Fahrkartenautomaten. Den heutigen Ablauf, die Beobachtungen und die geplante Schnellwahl beschreibt Anlage 1.",
+    "An einem Automaten im Hauptbahnhof werden in der Stoßzeit 40 Fahrkarten pro Stunde gekauft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Heutiger Ablauf und geplante Schnellwahl",
+     "zeilen": [
+      "Heute führt der Automat in sieben Bildschirmen zur Fahrkarte: Sprache, Fahrkartenart, Start, Ziel, Personenzahl, Ermäßigung, Bezahlung. Jeder Bildschirm dauert im Mittel 6 Sekunden.",
+      "Ein Schritt zurück ist nicht möglich. Bei einer falschen Eingabe muss man ganz von vorne beginnen.",
+      "Nach 30 Sekunden ohne Eingabe springt der Automat ohne Warnung zum Start, auch während der Bezahlung.",
+      "Neu: Auf dem ersten Bildschirm stehen Schnellwahlknöpfe für die sechs häufigsten Ziele und die Sprachwahl. Der Startbahnhof ist der Standort des Automaten.",
+      "Mit Schnellwahl sind nur noch vier Bildschirme nötig: Auswahl, Personenzahl, Ermäßigung, Bezahlung. Ohne Schnellwahl folgt auf die Auswahl die Zielwahl."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Dialogablauf eines Fahrkartenautomaten als Zustandsmodell",
+    "punkte": 24,
+    "einleitung": [
+     "Sie entwerfen den neuen Dialogablauf."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den neuen Dialogablauf mit Schnellwahl als Zustandsmodell in Textform mit Zuständen, Ereignissen und Übergängen, einschließlich Zurück, Abbrechen und Zeitlimit."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zustände: Bereit (Ruhebild), Auswahl (Sprache, Schnellwahl oder anderes Ziel), Ziel, Personen, Ermäßigung, Bezahlung, Druck, Abbruch.",
+       "Bereit, Ereignis Berührung: nach Auswahl; im Zustand Bereit gibt es kein Zeitlimit.",
+       "Auswahl, Ereignis Schnellwahl gedrückt: nach Personen; Ereignis anderes Ziel: nach Ziel. Ziel, Ereignis Ziel gewählt: nach Personen.",
+       "Personen, Ereignis Weiter: nach Ermäßigung; Ermäßigung, Ereignis Weiter: nach Bezahlung; Bezahlung, Ereignis Betrag vollständig: nach Druck; Druck, Ereignis Karte ausgegeben: nach Bereit.",
+       "Jeder Zustand außer Bereit, Auswahl und Druck, Ereignis Zurück: in den vorherigen Zustand, die Eingaben bleiben erhalten.",
+       "Jeder Zustand außer Bereit und Druck, Ereignis Abbrechen oder Zeitlimit abgelaufen: nach Abbruch, danach nach Bereit."
+      ],
+      "hinweise": [
+       {
+        "text": "Zustände vollständig",
+        "punkte": 2
+       },
+       {
+        "text": "Schnellwahl direkt zu Personen, anderes Ziel über Ziel",
+        "punkte": 2
+       },
+       {
+        "text": "Hauptweg bis Druck und zurück nach Bereit",
+        "punkte": 2
+       },
+       {
+        "text": "Zurück in den vorherigen Zustand mit Erhalt der Eingaben",
+        "punkte": 1
+       },
+       {
+        "text": "Abbrechen und Zeitlimit über Abbruch nach Bereit",
+        "punkte": 2
+       },
+       {
+        "text": "kein Zeitlimit im Zustand Bereit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Steuerbarkeit nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Steuerbarkeit heißt, dass Nutzer Richtung und Tempo des Dialogs bestimmen, bis das Ziel erreicht ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Nutzer bestimmen Richtung und Tempo",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie nach diesem Grundsatz drei Festlegungen: für Zurück und Abbrechen, für das Zeitlimit und für bereits eingeworfenes Geld."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Auf jedem Bildschirm gibt es an gleicher Stelle die Knöpfe „Zurück“ und „Abbrechen“.",
+       "Das Zeitlimit wird nicht ohne Warnung ausgelöst: Nach 45 Sekunden ohne Eingabe fragt der Automat „Brauchen Sie mehr Zeit?“ und zählt 15 Sekunden sichtbar herunter; ein Tipp verlängert die Zeit.",
+       "Nach einem Abbruch oder Zeitlimit während der Bezahlung wird das eingeworfene Geld immer vollständig zurückgegeben, und der Automat zeigt den Betrag an."
+      ],
+      "hinweise": [
+       {
+        "text": "Zurück und Abbrechen immer an gleicher Stelle",
+        "punkte": 2
+       },
+       {
+        "text": "Warnung mit Verlängerung vor Ablauf des Zeitlimits",
+        "punkte": 2
+       },
+       {
+        "text": "Geld vollständig zurück mit Anzeige des Betrags",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeitersparnis je Kauf mit Schnellwahl in Sekunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bisher: 7 · 6 s = 42 s",
+       "Mit Schnellwahl: 4 · 6 s = 24 s",
+       "Ersparnis: 42 s - 24 s = 18 s"
+      ],
+      "hinweise": [
+       {
+        "text": "bisher 42 s",
+        "punkte": 1
+       },
+       {
+        "text": "mit Schnellwahl 24 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeitersparnis je Stoßzeitstunde an diesem Automaten in Minuten, wenn alle Käufer die Schnellwahl nutzen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 18 s = 720 s = 12 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "40 Käufe mal Ersparnis je Kauf",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u98",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 98,
+   "firma": "Wohnungsgenossenschaft Talblick",
+   "ausgangssituation": [
+    "Die Wohnungsgenossenschaft Talblick bietet ihren Mietern eine Reparaturmeldung im Internet an. Das Formular hat vier Schritte: S1 Wohnung und Kontakt, S2 Art des Schadens, S3 Fotos hochladen, S4 Termine für den Handwerker wählen und absenden.",
+    "Ein Fortschritt wird nicht angezeigt, eine Zwischenspeicherung gibt es nicht. In S1 müssen die Mieter ihre 12-stellige Vertragsnummer eintippen, obwohl sie angemeldet sind. In S2 müssen sie aus 48 Schadensarten in einer langen Liste wählen.",
+    "Die Zahlen eines Monats stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zahlen eines Monats",
+     "spalten": [
+      "Stand",
+      "Mieter"
+     ],
+     "zeilen": [
+      [
+       "Formular begonnen",
+       "2 000"
+      ],
+      [
+       "S1 abgeschlossen",
+       "1 700"
+      ],
+      [
+       "S2 abgeschlossen",
+       "1 200"
+      ],
+      [
+       "S3 abgeschlossen",
+       "1 100"
+      ],
+      [
+       "S4 abgesendet",
+       "1 050"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mehrstufige Reparaturmeldung mit Abbruchquoten verbessern",
+    "punkte": 26,
+    "einleitung": [
+     "Sie werten das Formular aus und verbessern es."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Abbruchquote jedes Schritts in Prozent, bezogen auf die Mieter, die den Schritt begonnen haben. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Abbruchquote in %"
+       ],
+       "zeilen": [
+        [
+         "S1",
+         {
+          "loesung": [
+           "15,0",
+           "15",
+           "15.0",
+           "15,0 %",
+           "15,0%",
+           "15 %",
+           "15%",
+           "15.0 %",
+           "15.0%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S2",
+         {
+          "loesung": [
+           "29,4",
+           "29.4",
+           "29,4 %",
+           "29,4%",
+           "29.4 %",
+           "29.4%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S3",
+         {
+          "loesung": [
+           "8,3",
+           "8.3",
+           "8,3 %",
+           "8,3%",
+           "8.3 %",
+           "8.3%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S4",
+         {
+          "loesung": [
+           "4,5",
+           "4.5",
+           "4,5 %",
+           "4,5%",
+           "4.5 %",
+           "4.5%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S1: (2 000 - 1 700) / 2 000 = 15,0 %",
+       "S2: (1 700 - 1 200) / 1 700 = 29,4 %",
+       "S3: (1 200 - 1 100) / 1 200 = 8,3 %",
+       "S4: (1 100 - 1 050) / 1 100 = 4,5 %"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abschlussquote des ganzen Formulars in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 52.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 050 / 2 000 = 52,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "abgesendete durch begonnene Formulare",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche zwei Schritte am meisten verbessert werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "S2 und S1 haben die höchsten Abbruchquoten; dort gehen die meisten Mieter verloren. In S1 stört die unnötige Vertragsnummer, in S2 die lange Liste."
+      ],
+      "hinweise": [
+       {
+        "text": "S2 und S1 wegen der höchsten Abbruchquoten, mit Ursache",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Änderungen für Schritt S1."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Vertragsnummer wird aus der Anmeldung übernommen und nicht mehr abgefragt.",
+       "Kontaktdaten werden vorausgefüllt und nur bestätigt oder geändert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Änderung mit Beschreibung (2 P.), z. B. Vertragsnummer aus der Anmeldung übernehmen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung (2 P.), z. B. Kontaktdaten vorausfüllen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Änderungen für Schritt S2."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die 48 Schadensarten werden in wenige Bereiche wie Wasser, Heizung, Elektrik, Fenster und Türen gegliedert, jeweils mit Symbol.",
+       "Zusätzlich gibt es ein Suchfeld und die Auswahl „Weiß ich nicht, ich beschreibe es“ mit freiem Text."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Änderung mit Beschreibung (2 P.), z. B. Gliederung in wenige Bereiche mit Symbol",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung (2 P.), z. B. Suchfeld oder freie Beschreibung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere allgemeine Gestaltungsregeln für mehrstufige Formulare mit je einem passenden Grundsatz der DIN EN ISO 9241-110."
+      ],
+      "punkte": 9,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "Eine Fortschrittsanzeige wie „Schritt 2 von 4: Art des Schadens“ zeigt, wo man steht und was noch kommt. Grundsatz: Selbstbeschreibungsfähigkeit.",
+       "Zurück ist ohne Datenverlust möglich, und ein halb ausgefülltes Formular wird zwischengespeichert. Grundsatz: Steuerbarkeit.",
+       "Vor dem Absenden zeigt eine Zusammenfassung alle Angaben mit Links zum Ändern. Grundsatz: Robustheit gegen Benutzungsfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel mit passendem Grundsatz (3 P.), z. B. Fortschrittsanzeige: Selbstbeschreibungsfähigkeit",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Regel mit passendem Grundsatz (3 P.), z. B. Zurück ohne Datenverlust, Zwischenspeichern: Steuerbarkeit",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Regel mit passendem Grundsatz (3 P.), z. B. Zusammenfassung vor dem Absenden: Robustheit gegen Benutzungsfehler",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u99",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 99,
+   "firma": "Bäckerei Sonnenkorn",
+   "ausgangssituation": [
+    "Die Bäckerei Sonnenkorn mit acht Filialen bekommt neue Kassen mit Touchscreen. In der alten Software sind die Artikelknöpfe 32 x 32 Pixel groß. Die Verkäuferinnen tippen oft daneben, vor allem mit mehlbestaubten Fingern.",
+    "Das Sortiment umfasst 120 Artikel. Eine Kassiererin wünscht sich, dass die zwölf meistverkauften Artikel immer an derselben Stelle stehen. Bildschirmdaten und Vorgaben stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bildschirm und Vorgaben",
+     "zeilen": [
+      "Touchscreen mit 15,6 Zoll Diagonale und einer Auflösung von 1 920 x 1 080 Pixeln.",
+      "Jede Bedienfläche ist mindestens 9 mm breit und hoch, zwischen den Flächen liegen mindestens 8 Pixel Abstand.",
+      "Für die Artikelknöpfe steht ein Bereich von 1 200 x 800 Pixeln zur Verfügung.",
+      "1 Zoll = 25,4 mm. Pixeldichte = Diagonale in Pixeln / Diagonale in Zoll.",
+      "Die Zahl der Spalten (bzw. Zeilen) ist abrunden((Breite + Abstand) / (Knopfgröße + Abstand))."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Touch-Kasse mit ausreichend großen Bedienflächen entwerfen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie entwerfen die Oberfläche der neuen Kasse."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Pixeldichte des Bildschirms in Pixeln je Zoll. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ppi",
+       "ergebnis": 141.21,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Diagonale in Pixeln: Wurzel aus (1 920² + 1 080²) = Wurzel aus 4 852 800 = 2 202,91 Pixel",
+       "Pixeldichte: 2 202,91 / 15,6 = 141,21 Pixel je Zoll"
+      ],
+      "hinweise": [
+       {
+        "text": "Diagonale in Pixeln nach Pythagoras",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Diagonale in Zoll geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit der ungerundeten Pixeldichte die Kantenlänge der alten Knöpfe in Millimetern. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 5.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "32 / 141,212 · 25,4 mm = 5,76 mm; das ist deutlich kleiner als 9 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Pixel durch Pixeldichte mal 25,4 mm",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Mindestkantenlänge einer Bedienfläche in ganzen Pixeln."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pixel",
+       "ergebnis": 51,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "9 mm / 25,4 · 141,21 = 50,04 Pixel",
+       "Bei einer Mindestgröße wird aufgerundet: mindestens 51 Pixel (50 Pixel wären nur 8,99 mm)"
+      ],
+      "hinweise": [
+       {
+        "text": "9 mm in Zoll mal Pixeldichte",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Pixel aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Knöpfe von 100 x 100 Pixeln mit 8 Pixeln Abstand in den Bereich für die Artikelknöpfe passen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Knöpfe",
+       "ergebnis": 77,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Knopf braucht mit Abstand 100 + 8 = 108 Pixel.",
+       "Spalten: abrunden((1 200 + 8) / 108) = 11; Zeilen: abrunden((800 + 8) / 108) = 7",
+       "11 · 7 = 77 Knöpfe"
+      ],
+      "hinweise": [
+       {
+        "text": "108 Pixel je Knopf mit Abstand",
+        "punkte": 1
+       },
+       {
+        "text": "Spalten und Zeilen abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung, ob alle 120 Artikel auf eine Seite passen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für 120 Artikel reicht eine Seite nicht. Kleinere Knöpfe wären möglich, sind aber schwerer zu lesen und zu treffen. Besser ist eine Einteilung in Warengruppen."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht nicht, kleinere Knöpfe ungeeignet, Warengruppen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Aufteilung des Kassenbildschirms in Textform mit den festen Plätzen der häufigen Artikel, den übrigen Artikeln, dem Bon und der Rückmeldung nach einem Tipp."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Oben eine Leiste mit Warengruppen als Reiter: Brot, Brötchen, Kuchen, Snacks, Getränke.",
+       "Links ein fester Bereich mit den zwölf häufigsten Artikeln in 3 x 4 Knöpfen, der sich beim Wechsel der Warengruppe nicht ändert.",
+       "In der Mitte die Artikel der gewählten Warengruppe mit Name in großer Schrift und Preis.",
+       "Rechts der Bon mit den gebuchten Artikeln, Menge, Summe und großen Knöpfen „Bar“, „Karte“ und „Storno letzte Position“.",
+       "Rückmeldung: Ein getippter Knopf ändert kurz die Farbe, und der Artikel erscheint sofort oben im Bon; so ist ein doppelter Tipp sofort sichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Warengruppen als Reiter",
+        "punkte": 1
+       },
+       {
+        "text": "fester Bereich für die zwölf häufigsten Artikel",
+        "punkte": 2
+       },
+       {
+        "text": "übrige Artikel der gewählten Gruppe",
+        "punkte": 1
+       },
+       {
+        "text": "Bon mit Summe und Bezahlknöpfen",
+        "punkte": 1
+       },
+       {
+        "text": "sichtbare Rückmeldung nach dem Tipp",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
