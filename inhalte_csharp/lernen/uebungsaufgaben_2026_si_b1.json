@@ -25799,6 +25799,1028 @@
    }
   },
   {
+   "kennung": "si_b1_u213",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 213,
+   "firma": "Hotelgruppe Daunenfeder GmbH",
+   "ausgangssituation": [
+    "Die Hotelgruppe Daunenfeder GmbH mit 14 Hotels erneuert die Rezeptions-PCs (3 je Hotel) und kauft 24 Notebooks für die Verwaltung. Die Geräte werden in 3 gleich großen Wellen im Abstand von 4 Monaten ausgeliefert."
+   ],
+   "aufgabe": {
+    "titel": "Rahmenvertrag mit Staffelpreisen für neue Rezeptions-PCs",
+    "punkte": 20,
+    "einleitung": [
+     "Angebot Ihres Systemhauses: PC 780 €, Notebook 1.050 € (netto). Staffelrabatt je Bestellung: ab 25 Geräten 6 %, ab 50 Geräten 9 %.",
+     "Alternative: Rahmenvertrag über 12 Monate mit Mindestabnahme von 60 Geräten; alle Abrufe erhalten 9 % und werden bei Lieferung bezahlt. Wird die Mindestmenge verfehlt, gilt nachträglich der Rabatt der tatsächlich abgerufenen Menge.",
+     "Die Einkäuferin schlägt vor, alle Geräte sofort in einer Bestellung zu kaufen und sofort zu bezahlen (ebenfalls 9 %). Die Hotelgruppe rechnet mit 5 % Zinsen im Jahr für gebundenes Kapital."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des Angebots (Angaben als Anzahl und in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Geräte je Welle (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "22"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten bei Einzelbestellungen in €",
+         "art": "zahl",
+         "loesung": [
+          "57960,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten mit dem Rahmenvertrag in €",
+         "art": "zahl",
+         "loesung": [
+          "52743,60"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "42 PCs + 24 Notebooks = 66 Geräte; 66 / 3 = 22 je Welle, unter 25, also kein Rabatt",
+       "42 · 780 € + 24 · 1.050 € = 32.760 € + 25.200 € = 57.960,00 €",
+       "57.960 € · 0,91 = 52.743,60 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zinskosten der Sofortbestellung gegenüber dem Rahmenvertrag in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 48.000,00 € für alle Geräte mit dem Rahmenvertrag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 879.06,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 800
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "je Welle 52.743,60 € / 3 = 17.581,20 €",
+       "Welle 2 wird 4 Monate, Welle 3 8 Monate früher bezahlt: 17.581,20 € · 0,05 · 4/12 + 17.581,20 € · 0,05 · 8/12 = 293,02 € + 586,04 € = 879,06 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Betrag je Welle",
+        "punkte": 1
+       },
+       {
+        "text": "Zinsen für 4 und 8 Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Nachteile der Sofortbestellung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Garantie und Gewährleistung laufen schon, während die Geräte im Lager stehen.",
+       "Lagerplatz und Diebstahlrisiko für die Geräte der späteren Wellen.",
+       "Die Geräte der dritten Welle sind bei der Auslieferung schon älter; Änderungen am Bedarf sind nicht mehr möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Nachteil mit Beschreibung, z. B. Garantie läuft im Lager ab",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Nachteil mit Beschreibung, z. B. Lagerplatz und Diebstahlrisiko",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Die Hotelgruppe ruft nur 42 PCs und 12 Notebooks ab. Berechnen Sie die Nachzahlung an das Systemhaus in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1360.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "42 · 780 € + 12 · 1.050 € = 45.360 €",
+       "54 Geräte: Rabatt nur 6 % statt 9 %; 45.360 € · 0,03 = 1.360,80 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Wert der abgerufenen Geräte",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied von 3 Prozentpunkten angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Regelungen, die in den Rahmenvertrag gehören."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "feste Preise für die Laufzeit",
+       "Lieferzeit je Abruf",
+       "gleichwertiges Nachfolgemodell zum selben Preis bei Modellwechsel",
+       "vorinstalliertes Image und Beschriftung",
+       "Lieferung an die einzelnen Hotels",
+       "Garantiebeginn ab Lieferung",
+       "Zahlungsbedingungen",
+       "Kündigung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Hotelgruppe den Rahmenvertrag trotz der Nachzahlungsregel abschließen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Geplant sind 66 Geräte, die Mindestmenge von 60 wird mit kleinem Puffer erreicht. Der Rahmenvertrag hat denselben Preis wie die Sofortbestellung, aber keine Zinskosten und keine Lagerrisiken; das Risiko der Nachzahlung ist gering."
+      ],
+      "hinweise": [
+       {
+        "text": "Mindestmenge mit Puffer erreichbar, gleicher Preis ohne Zinsen und Lagerrisiko",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u214",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 214,
+   "firma": "Brauerei Hopfenkessel GmbH",
+   "ausgangssituation": [
+    "Die Brauerei Hopfenkessel GmbH führt ein neues ERP-System ein. Der Go-Live muss spätestens in Kalenderwoche (KW) 31 liegen, ab KW 32 beginnt die Hochsaison. Die Projektleitung meldet alle 4 Wochen die erwarteten Termine der Meilensteine (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Berichte der Projektleitung (erwartete Termine)",
+     "spalten": [
+      "Berichtstermin",
+      "Pflichtenheft",
+      "Testmigration",
+      "Go-Live"
+     ],
+     "zeilen": [
+      [
+       "KW 2",
+       "KW 8",
+       "KW 16",
+       "KW 26"
+      ],
+      [
+       "KW 6",
+       "KW 8",
+       "KW 17",
+       "KW 26"
+      ],
+      [
+       "KW 10",
+       "erreicht in KW 8",
+       "KW 18",
+       "KW 27"
+      ],
+      [
+       "KW 14",
+       "–",
+       "KW 19",
+       "KW 29"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Meilensteintrendanalyse bei einer ERP-Einführung",
+    "punkte": 21,
+    "einleitung": [
+     "Solange das alte System parallel weiterläuft, kostet es 2.300 € je Woche. Sie bereiten die nächste Sitzung des Lenkungsausschusses vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie man eine Meilensteintrendanalyse liest."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auf der waagerechten Achse stehen die Berichtstermine, auf der senkrechten die erwarteten Termine, eine Linie je Meilenstein. Waagerecht heißt: Der Termin hält. Steigt die Linie, verschiebt sich der Meilenstein; fällt sie, wird er früher erreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Berichtstermine gegen erwartete Termine; waagerecht hält, steigend Verzug",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Verlauf der drei Meilensteine."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Pflichtenheft: waagerecht, in KW 8 pünktlich erreicht.",
+       "Testmigration: steigt gleichmäßig um eine Woche je Bericht.",
+       "Go-Live: zuerst stabil, dann um eine und um zwei Wochen verschoben; der Puffer ist aufgebraucht."
+      ],
+      "hinweise": [
+       {
+        "text": "Pflichtenheft waagerecht und pünktlich erreicht",
+        "punkte": 2
+       },
+       {
+        "text": "Testmigration steigt um eine Woche je Bericht",
+        "punkte": 2
+       },
+       {
+        "text": "Go-Live erst stabil, dann zunehmender Verzug",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Setzen Sie den Trend der Testmigration fort und nehmen Sie an, dass der Abstand zwischen Testmigration und Go-Live wie im letzten Bericht bleibt. Ergänzen Sie die Termine in KW."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Testmigration im nächsten Bericht in KW",
+         "art": "zahl",
+         "loesung": [
+          "20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erwarteter Go-Live in KW",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Testmigration steigt je Bericht um 1: KW 19 + 1 = KW 20",
+       "Abstand im letzten Bericht: 29 − 19 = 10 Wochen; KW 20 + 10 = KW 30"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mehrkosten des Parallelbetriebs durch die bisherige Verschiebung des Go-Live in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 6900,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Go-Live von KW 26 auf KW 29: 3 Wochen",
+       "3 · 2.300 € = 6.900,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Verschiebung aus dem ersten und letzten Bericht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Go-Live nicht in die Hochsaison fallen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Hochsaison laufen die meisten Bestellungen und Lieferungen. Fehler eines neuen ERP-Systems träfen dann das Hauptgeschäft, und für Schulung und Fehlerbehebung fehlt den Mitarbeitern die Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Hauptgeschäft wäre von Anlauffehlern betroffen, keine Zeit für Schulung und Fehlerbehebung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, die Sie dem Lenkungsausschuss vorschlagen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ursache des Verzugs bei der Testmigration klären",
+       "zusätzliche Kapazität für die Datenbereinigung",
+       "Aufgaben parallelisieren, z. B. Schulungen schon während der Tests",
+       "Umfang zum Go-Live auf das Nötige begrenzen",
+       "Entscheidungstermin festlegen, ab dem der Go-Live nach die Hochsaison verschoben wird",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u215",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 215,
+   "firma": "Filmpalast Leinwandglanz GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus stattet den Filmpalast Leinwandglanz GmbH mit Kassensystem, Netzwerk und digitalen Werbedisplays aus (Werkvertrag). Auftragswert: 84.000 € netto. Zahlungsplan: 30 % bei Auftrag, 40 % nach der Installation, der Rest nach der Abnahme. Der Kunde behält 5 % der Schlusssumme als Sicherheit für 2 Jahre Gewährleistung ein; gegen eine Bankbürgschaft (Kosten 1,5 % der Summe je Jahr) gibt er den Einbehalt frei."
+   ],
+   "aufgabe": {
+    "titel": "Zahlungsplan und Abnahme bei der Ausstattung eines Kinos",
+    "punkte": 22,
+    "einleitung": [
+     "Während des Projekts bestellt der Kunde 4 weitere Displays für 6.000 € netto nach. Beim Abnahmetermin zeigen sich zwei Mängel: Die Kasse in Saal 2 druckt keine Tickets. An einem Display sitzt die Halterung schief."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahlungen netto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zahlung bei Auftrag in €",
+         "art": "zahl",
+         "loesung": [
+          "25200,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zahlung nach der Installation in €",
+         "art": "zahl",
+         "loesung": [
+          "33600,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einbehalt in €",
+         "art": "zahl",
+         "loesung": [
+          "4500,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlusszahlung nach der Abnahme in €",
+         "art": "zahl",
+         "loesung": [
+          "26700,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "84.000 € · 0,30 = 25.200,00 €",
+       "84.000 € · 0,40 = 33.600,00 €",
+       "Schlusssumme 84.000 € + 6.000 € = 90.000 €; · 0,05 = 4.500,00 €",
+       "90.000 € − 25.200 € − 33.600 € − 4.500 € = 26.700,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Bürgschaft für 2 Jahre in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem Einbehalt von 4.000,00 €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 135,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 120
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "4.500 € · 0,015 · 2 = 135,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Satz für zwei Jahre auf den Einbehalt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich die Bürgschaft für Ihr Systemhaus lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für geringe Kosten erhält das Systemhaus den Einbehalt zwei Jahre früher. Das lohnt sich, wenn die Liquidität wichtig ist oder das Geld mehr als 1,5 % im Jahr einbringt bzw. Kredit mit höheren Zinsen ersetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "Geld zwei Jahre früher gegen geringe Kosten, lohnt bei Liquiditätsbedarf oder Zinsen über 1,5 %",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Mängel, ob der Kunde deshalb die Abnahme verweigern darf."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Kasse: wesentlicher Mangel, weil ein Saal keine Tickets verkaufen kann; der Kunde darf die Abnahme verweigern.",
+       "Halterung: unwesentlicher Mangel, der die Nutzung kaum beeinträchtigt; er berechtigt nicht zur Verweigerung und kommt mit Frist ins Abnahmeprotokoll."
+      ],
+      "hinweise": [
+       {
+        "text": "Kasse wesentlicher Mangel, Verweigerung erlaubt",
+        "punkte": 3
+       },
+       {
+        "text": "Halterung unwesentlich, keine Verweigerung, Protokoll mit Frist",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Folgen der Abnahme."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schlusszahlung wird fällig",
+       "Gewährleistungsfrist beginnt",
+       "Gefahr geht auf den Kunden über",
+       "Kunde muss spätere Mängel beweisen (Beweislast)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Nachbestellung der Displays festhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Schriftlicher Nachtrag zum Vertrag mit Leistung (4 Displays mit Montage), Preis, Termin und Wirkung auf den Zahlungsplan, von beiden Seiten unterschrieben."
+      ],
+      "hinweise": [
+       {
+        "text": "schriftlicher Nachtrag mit Leistung, Preis, Termin, beidseitig unterschrieben",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u216",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 216,
+   "firma": "Netzwerkbau Kabelschacht GmbH",
+   "ausgangssituation": [
+    "Die Netzwerkbau Kabelschacht GmbH soll in sechs Feuerwachen der Stadt Talbrunn die Netzwerkverkabelung erneuern. Anschlüsse je Wache: 42, 38, 55, 30, 47 und 36. Die Wachen mit 55 und 30 Anschlüssen sind Altbauten mit schwierigen Wanddurchbrüchen."
+   ],
+   "aufgabe": {
+    "titel": "Verkabelung von Feuerwachen parametrisch schätzen",
+    "punkte": 20,
+    "einleitung": [
+     "Im letzten vergleichbaren Projekt brauchte das Team 540 Stunden für 180 Anschlüsse. Für Altbauten gilt 20 % Mehraufwand. Die Projektleitung kommt mit 10 % der Technikerstunden dazu. Es arbeiten 3 Techniker mit je 8 produktiven Stunden am Tag. Technikerstunde: 62 €, Projektleitung: 85 € je Stunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Stunden der parametrischen Schätzung in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Technikerstunden in h",
+         "art": "zahl",
+         "loesung": [
+          "795,0"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Stunden der Projektleitung in h",
+         "art": "zahl",
+         "loesung": [
+          "79,5"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "540 h / 180 = 3 h je Anschluss; 248 Anschlüsse, davon 85 im Altbau",
+       "163 · 3 h + 85 · 3 h · 1,2 = 489 h + 306 h = 795 h",
+       "795 h · 0,1 = 79,5 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Arbeitstage, die das Team braucht. Falls Sie a) nicht lösen konnten, rechnen Sie mit 900 Technikerstunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 34,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 38
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "3 · 8 h = 24 h je Tag",
+       "795 h / 24 h = 33,13, aufgerundet 34 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Teamstunden je Tag",
+        "punkte": 1
+       },
+       {
+        "text": "geteilt und aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Personalkosten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 900 Technikerstunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 56047.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 63450
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "795 h · 62 € = 49.290,00 €",
+       "79,5 h · 85 € = 6.757,50 €",
+       "zusammen 56.047,50 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Technikerkosten",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten der Projektleitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: eine Stärke und eine Grenze der parametrischen Schätzung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Stärke: schnell und nachvollziehbar, sie beruht auf echten Erfahrungswerten.",
+       "Grenze: Sie gilt nur bei wirklich vergleichbaren Projekten; Besonderheiten wie Asbest, Brandschotts oder lange Kabelwege erfasst sie nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Stärke: schnell, nachvollziehbar, Erfahrungswerte",
+        "punkte": 2
+       },
+       {
+        "text": "Grenze: nur bei vergleichbaren Projekten, Besonderheiten fehlen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Besonderheiten, die Sie bei Arbeiten in einer Feuerwache beachten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wache bleibt rund um die Uhr einsatzbereit",
+       "Alarmierung, Funk und Toröffnung dürfen nicht ausfallen",
+       "abschnittsweise arbeiten, Umschaltungen mit der Wachleitung abstimmen",
+       "Fahrzeughalle und Ausfahrt freihalten",
+       "Zutritt nur mit Begleitung und Sicherheitsunterweisung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie die Wachen vor dem Angebot begehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schätzung kennt nur die Zahl der Anschlüsse. Bei der Begehung zeigen sich Kabelwege, Durchbrüche, Brandabschnitte oder Schadstoffe; so lässt sich die Schätzung prüfen und eine passende Reserve festlegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Begehung zeigt Besonderheiten, die die Schätzung nicht erfasst; Schätzung prüfen und Reserve festlegen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u217",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 217,
+   "firma": "Ausstellungstechnik Vitrine GmbH",
+   "ausgangssituation": [
+    "Die Ausstellungstechnik Vitrine GmbH installiert in einem Museum Medienstationen, WLAN und ein Besucherleitsystem. Das Projektteam hat 5 Personen und liegt 3 Wochen hinter dem Plan. Bis zur Eröffnung bleiben 6 Wochen, es fehlen noch 42 Personenwochen Arbeit. Die Geschäftsführung will 4 zusätzliche Mitarbeiter einsetzen."
+   ],
+   "aufgabe": {
+    "titel": "Zusätzliche Mitarbeiter im verspäteten Museumsprojekt",
+    "punkte": 20,
+    "einleitung": [
+     "Annahmen: Neue Mitarbeiter arbeiten in den ersten 2 Wochen mit 50 % Leistung, danach voll. Während dieser 2 Wochen bindet jeder Neue ein erfahrenes Teammitglied zu 25 %. Jeder Kommunikationsweg zwischen zwei Personen kostet 0,6 Stunden je Woche. Eine Personenwoche hat 40 Stunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte der Kommunikation (Angaben als Anzahl und in Stunden). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kommunikationswege heute (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kommunikationswege mit 9 Personen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "36"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zusätzliche Kommunikationszeit je Woche in h",
+         "art": "zahl",
+         "loesung": [
+          "15,6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "n · (n − 1) / 2: 5 · 4 / 2 = 10",
+       "9 · 8 / 2 = 36",
+       "(36 − 10) · 0,6 h = 15,6 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kapazität in den 6 Wochen in Personenwochen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Stunden zusätzlicher Kommunikation je Woche. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Leistung eines neuen Mitarbeiters in Personenwochen",
+         "art": "zahl",
+         "loesung": [
+          "5,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einarbeitung durch das Team in Personenwochen",
+         "art": "zahl",
+         "loesung": [
+          "2,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zusätzliche Kommunikation in Personenwochen",
+         "art": "zahl",
+         "loesung": [
+          "2,34",
+          "3,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kapazität des ganzen Teams in Personenwochen",
+         "art": "zahl",
+         "loesung": [
+          "45,66",
+          "45,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "2 · 0,5 + 4 · 1 = 5 Personenwochen",
+       "4 · 0,25 · 2 = 2 Personenwochen",
+       "15,6 h · 6 = 93,6 h = 2,34 Personenwochen",
+       "5 · 6 + 4 · 5 − 2 − 2,34 = 45,66 Personenwochen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Kapazität mit vier Neuen für die fehlende Arbeit reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja, aber knapp: Die Kapazität liegt nur wenige Personenwochen über den 42 fehlenden. Jede weitere Störung (Krankheit, Lieferverzug) zehrt den Puffer auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität mit den 42 Personenwochen verglichen, nur knapper Puffer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kapazität des Teams in Personenwochen, wenn nur 2 zusätzliche Mitarbeiter kommen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12 Kommunikationswegen heute. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personenwochen",
+       "ergebnis": 38.01,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 38.19
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "7 Personen: 7 · 6 / 2 = 21 Wege, 11 mehr als heute; 11 · 0,6 h · 6 = 39,6 h = 0,99 Personenwochen",
+       "5 · 6 + 2 · 5 − 2 · 0,25 · 2 − 0,99 = 30 + 10 − 1 − 0,99 = 38,01 Personenwochen"
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzliche Kommunikation mit 7 Personen",
+        "punkte": 1
+       },
+       {
+        "text": "Leistung der Neuen, Einarbeitung abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Voraussetzungen, damit zusätzliche Mitarbeiter ein verspätetes Projekt beschleunigen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Arbeit lässt sich in unabhängige Pakete teilen, z. B. Montage der Medienstationen je Saal.",
+       "Die Neuen haben passende Vorkenntnisse und klar beschriebene Aufgaben.",
+       "Es gibt feste Ansprechpartner, damit die Einarbeitung das Team nicht ständig unterbricht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Voraussetzung mit Beschreibung, z. B. unabhängige Arbeitspakete",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Voraussetzung mit Beschreibung, z. B. passende Vorkenntnisse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei andere Möglichkeiten, den Eröffnungstermin zu halten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Umfang zur Eröffnung reduzieren, Rest nachrüsten",
+       "zeitlich begrenzte Mehrarbeit",
+       "einzelne Pakete an einen Subunternehmer vergeben",
+       "Vorarbeiten in der Werkstatt statt vor Ort",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u228",
    "fachrichtung": "si",
    "bereich": "b1",
