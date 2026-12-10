@@ -36621,6 +36621,4635 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dv_b1_u791",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 791,
+   "firma": "Gärtnerei Taufeld",
+   "ausgangssituation": [
+    "Die Gärtnerei Taufeld betreibt zwei Gewächshäuser. Sensoren, Ventilknoten und ein Regelprogramm tauschen ihre Daten über einen MQTT-Broker auf einem Kleinrechner aus. Das Regelprogramm (Benutzer steuerung) liest die Klimawerte und schreibt die set-Befehle, die Ventilknoten (Benutzer aktor) führen sie aus und melden ihren Zustand auf gh/status.",
+    "Der Broker lauscht auf Port 1883, erlaubt anonyme Anmeldungen und ist über eine Portweiterleitung aus dem Internet erreichbar, damit der Inhaber mit einer App die Klimawerte sehen kann. Nachts öffnete sich mehrfach das Bewässerungsventil von Haus 1, ohne dass das Regelprogramm das veranlasst hatte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Broker-Protokoll",
+     "spalten": [
+      "Zeit",
+      "Client",
+      "Aktion"
+     ],
+     "zeilen": [
+      [
+       "00:58",
+       "unbekannt (anonym)",
+       "Anmeldung aus dem Internet"
+      ],
+      [
+       "00:59",
+       "unbekannt (anonym)",
+       "abonniert #"
+      ],
+      [
+       "01:12",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 1"
+      ],
+      [
+       "01:42",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 0"
+      ],
+      [
+       "02:30",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 1"
+      ],
+      [
+       "03:15",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 0"
+      ],
+      [
+       "04:05",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 1"
+      ],
+      [
+       "04:20",
+       "unbekannt (anonym)",
+       "gh/haus1/bewaesserung/ventil/set = 0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Offener MQTT-Broker steuert die Bewässerung",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt einen Auszug aus dem Broker-Protokoll. Ein Ventil lässt geöffnet 1,8 m³ Wasser je Stunde durch."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der Angreifer vorgegangen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Angreifer hat den Broker im Internet gefunden, etwa über eine Suche nach offenen Ports 1883. Er hat sich ohne Kennwort angemeldet und mit dem Platzhalter # alle Topics abonniert. So hat er die Topic-Struktur gelernt und danach selbst Befehle auf das set-Topic des Ventils gesendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Broker im Internet gefunden, ohne Kennwort angemeldet, mit # alle Topics abonniert und so die Struktur gelernt, dann selbst Befehle auf das set-Topic gesendet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Sicherheitsmängel, die der Angreifer ausgenutzt hat."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Erreichbarkeit aus dem Internet über die Portweiterleitung",
+       "anonyme Anmeldung erlaubt",
+       "keine Zugriffsregeln für Topics",
+       "unverschlüsselte Übertragung auf Port 1883",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus Anlage 1, wie viele Minuten das Ventil durch den Angreifer insgesamt geöffnet war."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 90,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "01:12 bis 01:42 = 30 min, 02:30 bis 03:15 = 45 min, 04:05 bis 04:20 = 15 min, zusammen 90 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Öffnungsdauern einzeln bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wassermenge in Kubikmetern, die dabei geflossen ist. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m³",
+       "ergebnis": 2.7,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 3,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 100 Minuten."
+      },
+      "loesung": [
+       "90 min = 1,5 h",
+       "1,5 h · 1,8 m³/h = 2,7 m³"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für eine Zugriffsliste nach dem Prinzip der geringsten Rechte, ob der Benutzer das jeweilige Recht erhält (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Benutzer und Recht",
+        "erlaubt"
+       ],
+       "zeilen": [
+        [
+         "app: Klimawerte lesen",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "app: set-Befehle schreiben",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "steuerung: set-Befehle schreiben",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "aktor: set-Befehle schreiben",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "aktor: gh/status schreiben",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "sensor: Klimawerte lesen",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "app liest nur Klimawerte. steuerung liest Klimawerte und gh/status und schreibt set-Befehle. aktor liest set-Befehle und schreibt nur gh/status. sensor schreibt nur Klimawerte und liest nichts."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Maßnahmen, um den Broker abzusichern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Portweiterleitung wird entfernt. Die App greift über ein VPN oder einen gesicherten Cloud-Dienst zu.",
+       "Die anonyme Anmeldung wird abgeschaltet, jeder Teilnehmer erhält einen eigenen Benutzer mit eigenem Kennwort.",
+       "Der Broker bietet nur noch Port 8883 mit TLS an. Anmeldungen unbekannter Clients werden aus dem Protokoll gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Portweiterleitung entfernen, die App greift über ein VPN oder einen gesicherten Dienst zu",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. anonyme Anmeldung abschalten und Benutzer mit eigenen Kennwörtern anlegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. nur noch Port 8883 mit TLS anbieten und unbekannte Anmeldungen im Protokoll melden",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u792",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 792,
+   "firma": "Brauerei Malzwinkel",
+   "ausgangssituation": [
+    "Die Brauerei Malzwinkel stellt die Daten von Sudhaus und Gärkeller über einen OPC-UA-Server im Steuerungsnetz bereit. Künftig sollen ein Dashboard im Büronetz und ein Energieberater außerhalb der Brauerei darauf zugreifen.",
+    "Die Prüfung der Serverkonfiguration ergibt: ein Endpunkt mit Sicherheitsmodus None und anonymer Anmeldung, ein Endpunkt mit Sign und der veralteten Richtlinie Basic128Rsa15, alle Client-Zertifikate werden automatisch als vertrauenswürdig übernommen."
+   ],
+   "aufgabe": {
+    "titel": "Externen Zugriff auf den OPC-UA-Server einer Brauerei absichern",
+    "punkte": 23,
+    "einleitung": [
+     "Der Energieberater benötigt 240 Messwerte im Takt von 15 Minuten. Ein Wert belegt im Export 16 Byte, 1 MB = 1 000 000 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die drei Sicherheitsmodi von OPC UA, welchen Schutz sie bieten (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Sicherheitsmodus",
+        "Veränderung wird erkannt",
+        "vor Mitlesen geschützt"
+       ],
+       "zeilen": [
+        [
+         "None",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sign",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SignAndEncrypt",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "None: weder Signatur noch Verschlüsselung. Sign: Nachrichten werden signiert, Veränderungen fallen auf, der Inhalt bleibt lesbar. SignAndEncrypt: signiert und verschlüsselt."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gefahr, die vom automatischen Vertrauen in alle Client-Zertifikate ausgeht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wird jedem Client-Zertifikat automatisch vertraut, kann sich jeder Angreifer mit einem selbst erstellten Zertifikat verbinden. Die Prüfung, wer zugreift, entfällt damit, auch wenn die Verbindung signiert und verschlüsselt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "jeder kann sich mit einem selbst erstellten Zertifikat verbinden; die Prüfung, wer zugreift, entfällt, auch bei SignAndEncrypt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der vorhandene Endpunkt mit Sign für die neuen Zugriffe nicht genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit Sign bleiben die Daten lesbar, obwohl sie das Steuerungsnetz verlassen und der Energieberater sogar von außen zugreift. Zudem gilt die Richtlinie Basic128Rsa15 als veraltet und unsicher. Nötig ist SignAndEncrypt mit einer aktuellen Richtlinie."
+      ],
+      "hinweise": [
+       {
+        "text": "Inhalt bleibt lesbar, Daten verlassen das Steuerungsnetz bis nach außen; Basic128Rsa15 gilt als veraltet und unsicher, nötig ist SignAndEncrypt mit aktueller Richtlinie",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Energieberater angebunden werden sollte, ohne direkt auf den Server im Steuerungsnetz zuzugreifen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Energieberater greift nicht direkt auf den Server im Steuerungsnetz zu. Ein Aggregationsserver oder ein Datenexport in einer DMZ holt die benötigten Werte und stellt sie dem Berater nur lesend bereit."
+      ],
+      "hinweise": [
+       {
+        "text": "Anbindung mit Beschreibung, z. B. Aggregationsserver oder Datenexport in einer DMZ, der nur Lesezugriffe nach außen weitergibt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Werte, die je Tag an den Energieberater gehen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Werte je Tag",
+       "ergebnis": 23040,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 h · 4 = 96 Zeitpunkte",
+       "240 · 96 = 23 040 Werte"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkte je Tag bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge des Exports für 30 Tage in MB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 11.06,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 9.6,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 20 000 Werten je Tag."
+      },
+      "loesung": [
+       "23 040 · 16 Byte · 30 = 11 059 200 Byte = 11,06 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Werte mal Byte mal Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln für Benutzer und Rechte am OPC-UA-Server."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die anonyme Anmeldung wird abgeschaltet, Dashboard und Berater erhalten eigene Benutzer.",
+       "Beide erhalten nur Leserechte auf die Knoten, die sie brauchen. Sollwerte der Gärtanks darf nur die Bedienstation schreiben."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. anonyme Anmeldung abschalten, eigene Benutzer für Dashboard und Berater",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. Dashboard und Berater nur mit Leserechten auf die benötigten Knoten, Sollwerte schreibt nur die Bedienstation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u793",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 793,
+   "firma": "Paketzentrum Lindenkreuz",
+   "ausgangssituation": [
+    "Im Paketzentrum Lindenkreuz sortiert eine Anlage mit 14 SPS die Sendungen. Die Firewall zwischen Sorternetz und Firmennetz zählt stündlich die Datenmenge, die das Sorternetz verlässt. Zwischen 02:00 und 03:00 Uhr läuft nur die Datensicherung der Sortierprotokolle.",
+    "In der aktuellen Nacht stammt ein großer Zuwachs von einem Bedienrechner, der Verbindungen auf Port 443 zu einer unbekannten Adresse im Internet aufgebaut hat. Die Firewall lässt Port 443 aus dem Sorternetz seit einem Supportfall pauschal zu."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenmenge von 02:00 bis 03:00 Uhr",
+     "spalten": [
+      "Nacht",
+      "Datenmenge in MB"
+     ],
+     "zeilen": [
+      [
+       "Mo",
+       "40"
+      ],
+      [
+       "Di",
+       "39"
+      ],
+      [
+       "Mi",
+       "43"
+      ],
+      [
+       "Do",
+       "40"
+      ],
+      [
+       "Fr",
+       "42"
+      ],
+      [
+       "Sa",
+       "40"
+      ],
+      [
+       "So (aktuell)",
+       "118"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nächtlichen Datenabfluss aus dem Sorternetz erkennen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die Datenmengen der Stunde von 02:00 bis 03:00 Uhr. Die Standardabweichung wird für eine Stichprobe (Teiler n − 1) berechnet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der sechs Vergleichsnächte in MB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 40.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(40 + 39 + 43 + 40 + 42 + 40) / 6 = 244 / 6 = 40,67 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "nur die sechs Vergleichsnächte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Standardabweichung der sechs Vergleichsnächte in MB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 1.51,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 1.67,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 40,00 MB."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Abweichungen vom Mittelwert 40,667: −0,667, −1,667, 2,333, −0,667, 1,333, −0,667, Summe der Quadrate 11,333",
+       "11,333 / 5 = 2,267, Wurzel = 1,51 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Quadratsumme der Abweichungen",
+        "punkte": 1
+       },
+       {
+        "text": "durch 5 geteilt und Wurzel gezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Schwellenwert aus Mittelwert plus dreifacher Standardabweichung in MB. Rechnen Sie mit den gerundeten Werten aus aa) und ab). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 45.2,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 46,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 40,00 MB und 2,00 MB."
+      },
+      "loesung": [
+       "40,67 + 3 · 1,51 = 45,20 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "dreifache Standardabweichung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung der aktuellen Nacht vom Mittelwert in Prozent. Rechnen Sie mit dem gerundeten Wert aus aa). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 190.14,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 195,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 40,00 MB."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(118 − 40,67) / 40,67 · 100 % = 190,14 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch Mittelwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein Sicherheitsvorfall vorliegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Der Wert der aktuellen Nacht liegt weit über dem Schwellenwert. Ein Bedienrechner hat keinen Grund, nachts große Datenmengen ins Internet zu senden. Das ist ein starkes Anzeichen für einen Datenabfluss oder eine Verbindung zu einem Steuerungsserver eines Angreifers."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, starkes Anzeichen für Datenabfluss oder Verbindung zu einem Steuerserver: der Wert liegt weit über dem Schwellenwert, ein Bedienrechner sendet nachts ohne Grund große Mengen ins Internet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Sofortmaßnahmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Verbindung zur unbekannten Adresse wird an der Firewall gesperrt, der Bedienrechner wird vom Netz getrennt, aber nicht ausgeschaltet.",
+       "Firewallprotokolle und ein Mitschnitt werden gesichert, und es wird geprüft, ob weitere Rechner diese Adresse ansprechen.",
+       "Der Vorfall wird nach dem Meldeweg an die IT-Sicherheit gemeldet. Die pauschale Freigabe für Port 443 wird entfernt, nötige Ziele werden einzeln freigegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Verbindung an der Firewall sperren und den Bedienrechner vom Netz trennen, ohne ihn auszuschalten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Firewallprotokolle sichern und prüfen, ob weitere Rechner die Adresse ansprechen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Vorfall nach Meldeweg an die IT-Sicherheit melden und die pauschale Freigabe für Port 443 entfernen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Vergleichswert je Stunde und Wochentag gebildet werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Verkehr hängt stark von Uhrzeit und Wochentag ab: tagsüber Sortierung und Auswertungen, nachts nur die Sicherung, am Wochenende kaum etwas. Eine Grenze für den ganzen Tag wäre nachts zu hoch und würde nichts melden oder tagsüber zu niedrig und würde ständig Fehlalarme auslösen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkehr hängt stark von Uhrzeit und Wochentag ab; eine Tagesgrenze wäre nachts zu hoch und meldet nichts oder tagsüber zu niedrig und löst ständig Fehlalarme aus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Merkmale, die zur Erkennung von Auffälligkeiten im Sorternetz überwacht werden sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "neue Verbindungen zwischen bisher unbekannten Quellen, Zielen und Ports",
+       "Schreibbefehle und Programmänderungen an den SPS außerhalb von Wartungsfenstern",
+       "Anmeldungen an Bedienrechnern außerhalb der Schichtzeiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u794",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 794,
+   "firma": "Gasnetz Weidenmark",
+   "ausgangssituation": [
+    "Die Gasnetz Weidenmark überwacht ihre Gasdruckregelstationen aus der Netzleitstelle. Der Ausgangsdruck der Station Südring soll 50 mbar betragen. Die Leitstelle erhält jede Minute einen Messwert, ein Alarm kommt bisher erst bei 65 mbar.",
+    "Im Ereignisprotokoll des Fernwirkgeräts steht um 08:04 Uhr ein Schreibbefehl auf den Sollwert des Druckreglers, gesendet von einer Adresse, die keiner Leitstellenstation gehört. Anlage 1 zeigt die Messwerte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausgangsdruck der Station Südring",
+     "spalten": [
+      "Uhrzeit",
+      "Druck in mbar"
+     ],
+     "zeilen": [
+      [
+       "08:02",
+       "49,8"
+      ],
+      [
+       "08:03",
+       "50,1"
+      ],
+      [
+       "08:04",
+       "50,0"
+      ],
+      [
+       "08:05",
+       "53,6"
+      ],
+      [
+       "08:06",
+       "57,3"
+      ],
+      [
+       "08:07",
+       "61,0"
+      ],
+      [
+       "08:08",
+       "60,8"
+      ],
+      [
+       "08:09",
+       "61,2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Manipulierten Sollwert einer Gasdruckregelstation früher erkennen",
+    "punkte": 21,
+    "einleitung": [
+     "Zur Auswahl stehen drei Alarmregeln: R1 Einzelwert über 55 mbar, R2 Anstieg um mehr als 2 mbar gegenüber dem Vorwert, R3 die bisherige Grenze von 65 mbar."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Druckanstieg je Minute zwischen 08:04 und 08:07 Uhr in mbar je Minute. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mbar je Minute",
+       "ergebnis": 3.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(61,0 − 50,0) mbar / 3 min = 3,67 mbar je Minute"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch drei Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent der Druck um 08:09 Uhr über dem Sollwert liegt. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 22.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(61,2 − 50) / 50 · 100 % = 22,40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichung durch Sollwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für jede Alarmregel die Uhrzeit des ersten Alarms (oder „kein Alarm“)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Alarmregel",
+        "erster Alarm"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "08:06",
+           "8:06",
+           "08:06 Uhr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "08:05",
+           "8:05",
+           "08:05 Uhr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "kein Alarm",
+           "keiner"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1: 57,3 mbar um 08:06 liegt zuerst über 55 mbar. R2: 08:05 steigt der Druck um 3,6 mbar. R3: Der Höchstwert 61,2 mbar bleibt unter 65 mbar, kein Alarm."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Kombination der Regeln Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "R2 meldet einen Sprung am frühesten, kann aber bei Messrauschen fehlalarmieren und braucht deshalb zum Beispiel zwei Werte in Folge. R1 bleibt als feste Grenze dazu. R3 ist zu hoch, der Druck liegt schon deutlich über dem Sollwert, ohne dass ein Alarm kommt."
+      ],
+      "hinweise": [
+       {
+        "text": "R2 meldet einen Sollwertsprung am frühesten, braucht aber eine Bestätigung gegen Messrauschen; R1 als feste Grenze dazu, R3 ist zu hoch, der Druck liegt schon weit über dem Sollwert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Daten, die die Leitstelle zur Aufklärung sichern sollte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ereignisprotokoll des Fernwirkgeräts",
+       "Firewall- oder Verbindungsprotokolle mit der fremden Adresse",
+       "Mitschnitt des Fernwirkverkehrs",
+       "Verlauf der Messwerte und Sollwerte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Angriffsszenario der Protokolleintrag nahelegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Eintrag legt nahe, dass ein Unbefugter über das Fernwirknetz einen Steuerbefehl gesendet und den Sollwert verändert hat. Er nutzte dafür möglicherweise ein übernommenes Gerät oder einen ungesicherten Zugang."
+      ],
+      "hinweise": [
+       {
+        "text": "Unbefugter hat über das Fernwirknetz einen Steuerbefehl gesendet und den Sollwert manipuliert, etwa über ein übernommenes Gerät oder einen ungesicherten Zugang",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schutzmaßnahmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der Sollwert wird sofort zurückgesetzt, die Station vor Ort geprüft und die fremde Adresse gesperrt.",
+       "Schreibbefehle auf Sollwerte werden nur von festgelegten Leitstellenstationen angenommen, jede Sollwertänderung wird in der Leitstelle gemeldet.",
+       "Das Fernwirknetz wird verschlüsselt und authentifiziert, zum Beispiel über VPN-Tunnel. Im Regler werden Grenzen für erlaubte Sollwerte hinterlegt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Schutzmaßnahme mit Beschreibung, z. B. Sollwert zurücksetzen, Station vor Ort prüfen und die fremde Adresse sperren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Schutzmaßnahme mit Beschreibung, z. B. Schreibbefehle nur von festgelegten Leitstellenstationen annehmen und jede Sollwertänderung melden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Schutzmaßnahme mit Beschreibung, z. B. Fernwirknetz verschlüsseln und authentifizieren, etwa VPN-Tunnel, und erlaubte Sollwertgrenzen im Regler hinterlegen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u795",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 795,
+   "firma": "Hallenbad Wellenring",
+   "ausgangssituation": [
+    "Im Hallenbad Wellenring wird die Chlordosierung über ein Bedienpanel mit Weboberfläche eingestellt. Die Anmeldung erfolgt mit einer gemeinsamen vierstelligen Zahlen-PIN. Das Panel schickt seine Meldungen per Syslog an einen Protokollserver (Anlage 1).",
+    "Die Adresse 10.8.2.30 gehört dem Schwimmmeisterbüro, 10.8.2.77 ist ein Gerät im WLAN des Kassenbereichs. Um 23:06 Uhr wurde die Dosierleistung auf den Höchstwert gestellt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Anmeldungen am Panel je Minute",
+     "spalten": [
+      "Minute",
+      "Quelle",
+      "fehlgeschlagen",
+      "erfolgreich"
+     ],
+     "zeilen": [
+      [
+       "21:14",
+       "10.8.2.30",
+       "1",
+       "1"
+      ],
+      [
+       "23:02",
+       "10.8.2.77",
+       "20",
+       "0"
+      ],
+      [
+       "23:03",
+       "10.8.2.77",
+       "20",
+       "0"
+      ],
+      [
+       "23:04",
+       "10.8.2.77",
+       "20",
+       "0"
+      ],
+      [
+       "23:05",
+       "10.8.2.77",
+       "19",
+       "1"
+      ],
+      [
+       "23:06",
+       "10.8.2.77",
+       "0",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Durchprobierte PIN am Bedienpanel der Chlordosierung",
+    "punkte": 25,
+    "einleitung": [
+     "Der Angreifer schafft 20 Versuche je Minute. Geplant ist eine Sperre: Nach 5 Fehlversuchen nimmt das Panel 15 Minuten lang keine Anmeldung an."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Fehlversuche von 10.8.2.77."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehlversuche",
+       "ergebnis": 79,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 20 + 20 + 19 = 79 Fehlversuche"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Minuten der Quelle addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ob eine Regel „mehr als 5 Fehlversuche je Minute und Quelle“ in der jeweiligen Minute anschlägt (ja oder nein)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Minute und Quelle",
+        "Regel schlägt an"
+       ],
+       "zeilen": [
+        [
+         "21:14, 10.8.2.30",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "23:02, 10.8.2.77",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "23:05, 10.8.2.77",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "23:06, 10.8.2.77",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "21:14: ein Fehlversuch, nein. 23:02: 20, ja. 23:05: 19, ja. 23:06: keiner, nein."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der möglichen vierstelligen Zahlen-PINs."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "PINs",
+       "ergebnis": 10000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 Ziffern je Stelle, 10 hoch 4 = 10 000 PINs"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Möglichkeiten je Stelle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Minuten der Angreifer ohne Sperre im Mittel die PIN gefunden hat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 250,
+       "toleranz": 0,
+       "ersatz_ergebnis": 200,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 8 000 PINs."
+      },
+      "loesung": [
+       "im Mittel nach der Hälfte: 5 000 Versuche",
+       "5 000 / 20 je Minute = 250 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Hälfte der Möglichkeiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Tage das Durchprobieren aller PINs mit der geplanten Sperre höchstens dauert. Rechnen Sie nur mit den Sperrzeiten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 20.83,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 16.67,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 8 000 PINs."
+      },
+      "loesung": [
+       "10 000 / 5 = 2 000 Sperren",
+       "2 000 · 15 min = 30 000 min = 20,83 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Sperren mal 15 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gefährdung, die von dem Vorfall ausgeht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine zu hohe Chlorzufuhr kann bei Badegästen Reizungen von Augen, Haut und Atemwegen verursachen. Der Angriff gefährdet damit Menschen und nicht nur die Anlage."
+      ],
+      "hinweise": [
+       {
+        "text": "zu viel Chlor reizt Augen, Haut und Atemwege der Badegäste; der Angriff gefährdet Menschen, nicht nur die Anlage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Sofortmaßnahmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Dosierung wird auf den Sollwert zurückgestellt, der Chlorwert vor Ort gemessen und das Becken bei einer Überschreitung gesperrt.",
+       "Das Gerät 10.8.2.77 wird aus dem WLAN entfernt, die PIN wird geändert.",
+       "Die Protokolle werden gesichert, der Vorfall wird dokumentiert und gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Dosierung auf den Sollwert zurückstellen, Chlorwert vor Ort messen und das Becken bei Überschreitung sperren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Gerät 10.8.2.77 aus dem WLAN entfernen und die PIN ändern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Protokolle sichern, Vorfall dokumentieren und melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die die Anmeldung am Panel dauerhaft absichern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Das Panel wird nur aus dem Schwimmmeisterbüro erreichbar, das Kassen-WLAN wird vom Technik-Netz getrennt.",
+       "Statt einer gemeinsamen PIN erhält jede Person ein eigenes Konto mit langem Kennwort, nach mehreren Fehlversuchen wird gesperrt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Panel nur aus dem Schwimmmeisterbüro erreichbar machen, Kassen-WLAN vom Technik-Netz trennen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. persönliche Konten mit langen Kennwörtern statt einer gemeinsamen PIN, Sperre nach Fehlversuchen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u796",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 796,
+   "firma": "Sägewerk Fichtenrode",
+   "ausgangssituation": [
+    "Das Sägewerk Fichtenrode modernisiert seine Anlagen. Heute hängen alle Systeme in einem flachen Netz: Büro-PCs und ERP-Server, MES-Server, Leitstand mit zwei Bedien-PCs und einem Engineering-PC, SPS Einschnittlinie, SPS Hobelwerk, SPS Trockenkammern und die Sicherheitssteuerung der Absauganlage. Der Maschinenlieferant wartet die SPS der Einschnittlinie über das Internet.",
+    "Datenflüsse: Das ERP schickt Aufträge an das MES, das MES gibt sie an den Leitstand weiter. Der Leitstand bedient alle drei SPS und liest den Status der Sicherheitssteuerung."
+   ],
+   "aufgabe": {
+    "titel": "Zonen und Conduits nach IEC 62443 festlegen",
+    "punkte": 22,
+    "einleitung": [
+     "Geplante Zonen: Z0 Internet, Z1 Büro, Z2 DMZ mit MES-Server und Sprungserver für die Fernwartung, Z3 Leitebene, Z4 Produktion, Z5 Sicherheitstechnik. Verbindungen gibt es nur zwischen Zonen mit einem Datenfluss, die Fernwartung läuft über den Sprungserver."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten die Begriffe Zone und Conduit nach IEC 62443."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Eine Zone ist eine Gruppe von Systemen mit gleichem Schutzbedarf und gleichen Sicherheitsanforderungen.",
+       "Ein Conduit ist der festgelegte und kontrollierte Kommunikationsweg zwischen zwei Zonen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zone: Gruppe von Systemen mit gleichem Schutzbedarf und gleichen Sicherheitsanforderungen",
+        "punkte": 2
+       },
+       {
+        "text": "Conduit: festgelegter und kontrollierter Kommunikationsweg zwischen zwei Zonen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck dieser Einteilung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Angriff in einer Zone soll sich nicht ungehindert ausbreiten. Jede Verbindung wird bewusst festgelegt und überwacht, und für jede Zone kann ein passendes Schutzniveau bestimmt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Angriff in einer Zone breitet sich nicht ungehindert aus, jede Verbindung wird bewusst festgelegt und überwacht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zone, zu der das System gehört."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "System",
+        "Zone"
+       ],
+       "zeilen": [
+        [
+         "ERP-Server",
+         {
+          "loesung": [
+           "Z1",
+           "Z 1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "MES-Server",
+         {
+          "loesung": [
+           "Z2",
+           "Z 2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Engineering-PC",
+         {
+          "loesung": [
+           "Z3",
+           "Z 3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SPS Trockenkammern",
+         {
+          "loesung": [
+           "Z4",
+           "Z 4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sicherheitssteuerung der Absauganlage",
+         {
+          "loesung": [
+           "Z5",
+           "Z 5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sprungserver",
+         {
+          "loesung": [
+           "Z2",
+           "Z 2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Büro und ERP in Z1, MES und Sprungserver in der DMZ Z2, Bedien- und Engineering-PCs in Z3, alle drei SPS in Z4, die Sicherheitssteuerung in Z5."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Conduits in der geplanten Einteilung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Conduits",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Z0–Z2 Fernwartung, Z1–Z2 Aufträge, Z2–Z3 Aufträge und Fernwartungssitzung, Z3–Z4 Bedienung, Z3–Z5 Status lesen: 5 Conduits"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenflüsse den Zonenpaaren zugeordnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für den Conduit Z3–Z5, welche Kommunikation erlaubt ist und wie sie technisch abgesichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Leitstand darf den Status der Sicherheitssteuerung nur lesen. Eine Firewall mit Protokollprüfung lässt nur Lesebefehle zu, Schreibbefehle und Programmänderungen sind gesperrt. Änderungen an der Sicherheitssteuerung erfolgen nur vor Ort."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Lesen des Status durch den Leitstand; Firewall mit Protokollprüfung lässt nur Lesebefehle zu, Schreiben und Programmänderung gesperrt, Änderungen nur vor Ort",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Fernwartung nicht direkt aus dem Internet auf die SPS der Einschnittlinie zugreifen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein direkter Weg aus dem Internet in die Produktion würde alle Kontrollen umgehen, und jede Schwachstelle der SPS wäre von außen angreifbar. Über den Sprungserver in der DMZ werden Sitzungen nur bei Bedarf freigeschaltet, protokolliert und auf die eine SPS begrenzt."
+      ],
+      "hinweise": [
+       {
+        "text": "ein direkter Weg Z0–Z4 umgeht alle Kontrollen; über den Sprungserver in der DMZ werden Sitzungen freigeschaltet, protokolliert und auf die eine SPS begrenzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die für jeden Conduit dokumentiert werden sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "verbundene Zonen",
+       "erlaubte Protokolle und Ports",
+       "Richtung der Verbindung",
+       "Schutzmaßnahme, etwa Firewall-Regel",
+       "verantwortliche Person",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u797",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 797,
+   "firma": "Schleuse Reiherwerder",
+   "ausgangssituation": [
+    "Die Schleuse Reiherwerder verbindet einen Binnenhafen mit einem Kanal an einer wichtigen Wasserstraße. Für Angreifer mit Kenntnissen über Steuerungstechnik gilt sie als lohnendes Ziel.",
+    "Die Betreiberin hat die Anlage in Zonen eingeteilt (Anlage 1) und legt nun je Zone eine Zielsicherheitsstufe (SL-T) nach IEC 62443 fest."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zonen der Schleuse",
+     "spalten": [
+      "Zone",
+      "Inhalt",
+      "mögliche Folgen eines Angriffs"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Torsteuerung und Pumpen der Schleusenkammer",
+       "Schiffe und Personen gefährdet, Kanal gesperrt"
+      ],
+      [
+       "B",
+       "Leitstand mit Bedienplätzen",
+       "Fehlbedienung der Tore, Ausfall der Überwachung"
+      ],
+      [
+       "C",
+       "Anzeigetafeln für Wartezeiten an der Einfahrt",
+       "falsche Anzeige, Ärger bei Schiffsführern"
+      ],
+      [
+       "D",
+       "Videoüberwachung der Schleusenkammer",
+       "Bilder fehlen oder werden eingesehen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zielsicherheitsstufen für die Zonen einer Schleusenanlage begründen",
+    "punkte": 22,
+    "einleitung": [
+     "Für Zone D wird eine Kamera angeboten, deren Komponentensicherheitsstufe (SL-C) nur 1 beträgt. Die Betreiberin hat für Zone D SL-T 2 festgelegt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Security Level, gegen dessen Angreifer der beschriebene Schutz wirkt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schutz gegen",
+        "Security Level"
+       ],
+       "zeilen": [
+        [
+         "gezielte Angriffe mit mittleren Ressourcen und speziellem Wissen über Automatisierungstechnik",
+         {
+          "loesung": [
+           "SL 3",
+           "SL3",
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zufällige oder unbeabsichtigte Fehlbedienung",
+         {
+          "loesung": [
+           "SL 1",
+           "SL1",
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Angriffe mit umfangreichen Ressourcen, etwa staatlich unterstützter Gruppen",
+         {
+          "loesung": [
+           "SL 4",
+           "SL4",
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "absichtliche Angriffe mit einfachen Mitteln und allgemeinen Kenntnissen",
+         {
+          "loesung": [
+           "SL 2",
+           "SL2",
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "SL 1 Fehlbedienung, SL 2 einfache Mittel, SL 3 gezielt mit Steuerungswissen, SL 4 umfangreiche Ressourcen."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Zielsicherheitsstufe für Zone A."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Für Zone A gilt SL 3, weil Menschenleben und eine wichtige Wasserstraße betroffen sind und Angreifer mit Wissen über Steuerungstechnik erwartet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "SL 3: Menschenleben und eine wichtige Wasserstraße sind betroffen, Angreifer mit Steuerungswissen werden erwartet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Zone B dieselbe Zielsicherheitsstufe wie Zone A erhalten sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vom Leitstand aus wird die Torsteuerung bedient. Eine schwächer geschützte Zone B wäre für Angreifer der leichte Weg in Zone A."
+      ],
+      "hinweise": [
+       {
+        "text": "vom Leitstand aus wird die Torsteuerung bedient; eine schwächere Zone B wäre der leichte Weg in Zone A",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Zielsicherheitsstufe für Zone C unter Angabe der Voraussetzung, die dafür gelten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Für Zone C reicht SL 1, weil eine falsche Anzeige nur Unannehmlichkeiten verursacht. Voraussetzung ist, dass Zone C keine Verbindung zu den Zonen A und B hat."
+      ],
+      "hinweise": [
+       {
+        "text": "SL 1: falsche Anzeige verursacht nur Unannehmlichkeiten; Voraussetzung: keine Verbindung von Zone C zu A und B",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen SL-T, SL-C und SL-A."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "SL-T ist die Zielstufe, die für eine Zone gefordert wird. SL-C ist die Stufe, die eine Komponente von sich aus erreichen kann. SL-A ist die Stufe, die in der fertigen Anlage tatsächlich erreicht wird."
+      ],
+      "hinweise": [
+       {
+        "text": "SL-T Zielstufe der Zone, SL-C Stufe, die eine Komponente von sich aus erreicht, SL-A in der fertigen Anlage tatsächlich erreichte Stufe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei ausgleichende Maßnahmen, wenn die Kamera mit SL-C 1 in Zone D eingesetzt wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Kameras laufen in einem eigenen Netz hinter einer Firewall, nur der Videorekorder darf sie ansprechen.",
+       "Zugriffe auf Kameras und Rekorder werden überwacht und protokolliert, Werkskonten werden gesperrt und Kennwörter geändert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Kameras in einem eigenen Netz hinter einer Firewall, nur der Videorekorder als Gegenstelle",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Zugriffe auf Kameras und Rekorder überwachen und protokollieren, Konten und Kennwörter härten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anforderungen, die die Betreiberin künftig in die Ausschreibung von Kameras aufnehmen sollte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "SL-C 2 nach IEC 62443-4-2",
+       "verschlüsselte Übertragung der Bilder",
+       "Sicherheitsupdates über die Nutzungsdauer",
+       "keine festen Werkskennwörter",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u798",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 798,
+   "firma": "Regallager Hohenbrück",
+   "ausgangssituation": [
+    "Das Hochregallager Hohenbrück wird vom Lagerrechner im OT-Netz gesteuert. Bisher greift das ERP direkt auf die Datenbank des Lagerrechners zu. Nun wird eine DMZ mit zwei Firewalls verschiedener Hersteller eingerichtet (Anlage 1).",
+    "Anforderungen: Das ERP stellt Aufträge per HTTPS beim Auftragsdienst ein. Der Lagerrechner holt sie dort per HTTPS ab und liefert seine Rückmeldungen auf demselben Weg. Updates bezieht er vom Update-Server per HTTPS. Zwischen IT-Netz und OT-Netz gibt es keine direkte Verbindung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Netze und Systeme",
+     "spalten": [
+      "Netz",
+      "Adressbereich",
+      "Systeme"
+     ],
+     "zeilen": [
+      [
+       "IT-Netz",
+       "10.1.0.0/16",
+       "ERP-Server 10.1.4.20"
+      ],
+      [
+       "DMZ",
+       "172.20.0.0/24",
+       "Auftragsdienst 172.20.0.10, Update-Server 172.20.0.20"
+      ],
+      [
+       "OT-Netz",
+       "192.168.50.0/24",
+       "Lagerrechner 192.168.50.5, Regalbediengeräte 192.168.50.100 bis 192.168.50.120"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Begonnene Regeltabelle",
+     "spalten": [
+      "Regel",
+      "Firewall",
+      "Quelle",
+      "Ziel",
+      "Dienst",
+      "Aktion"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "außen",
+       "10.1.4.20",
+       "172.20.0.10",
+       "TCP 443",
+       "erlauben"
+      ],
+      [
+       "R2",
+       "innen",
+       "?",
+       "?",
+       "?",
+       "erlauben"
+      ],
+      [
+       "R3",
+       "innen",
+       "?",
+       "?",
+       "?",
+       "erlauben"
+      ],
+      [
+       "R4",
+       "außen und innen",
+       "any",
+       "any",
+       "any",
+       "verwerfen und protokollieren"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Regeltabelle für die DMZ zwischen ERP und Lagerrechner ergänzen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 2 zeigt die begonnene Regeltabelle. Beide Firewalls arbeiten zustandsorientiert."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die DMZ die Sicherheit gegenüber dem direkten Zugriff verbessert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit der DMZ gibt es keine direkte Verbindung zwischen IT und OT mehr. Wer das ERP oder einen Büro-PC übernimmt, erreicht nur die Dienste in der DMZ und nicht den Lagerrechner. Der Lagerrechner baut seine Verbindungen selbst auf, zu ihm muss keine Verbindung von außen erlaubt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "keine direkte Verbindung IT–OT mehr: wer ERP oder Büro-PC übernimmt, erreicht nur die DMZ; der Lagerrechner baut seine Verbindungen selbst auf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zwei Firewalls verschiedener Hersteller sinnvoll sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zwei Firewalls verschiedener Hersteller haben nicht dieselben Schwachstellen. Eine einzelne Lücke oder ein einzelner Konfigurationsfehler öffnet deshalb nicht beide Grenzen gleichzeitig."
+      ],
+      "hinweise": [
+       {
+        "text": "eine einzige Schwachstelle oder ein Konfigurationsfehler öffnet nicht beide Grenzen gleichzeitig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Quelle, Ziel und Dienst der Regeln R2 und R3 der inneren Firewall."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Quelle",
+        "Ziel",
+        "Dienst"
+       ],
+       "zeilen": [
+        [
+         "R2 Aufträge und Rückmeldungen",
+         {
+          "loesung": [
+           "192.168.50.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "172.20.0.10"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "TCP 443",
+           "TCP/443",
+           "443",
+           "HTTPS"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3 Updates",
+         {
+          "loesung": [
+           "192.168.50.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "172.20.0.20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "TCP 443",
+           "TCP/443",
+           "443",
+           "HTTPS"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "R2: innen, 192.168.50.5 nach 172.20.0.10, TCP 443, erlauben. R3: innen, 192.168.50.5 nach 172.20.0.20, TCP 443, erlauben. Beide Verbindungen baut der Lagerrechner vom OT-Netz in die DMZ auf."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für die Rückmeldungen des Lagerrechners und die Antworten der Server keine eigene Regel in Gegenrichtung nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Lagerrechner baut jede Verbindung selbst auf und sendet auch die Rückmeldungen über diese Verbindung. Antworten der Server gehören zur bestehenden Verbindung, die zustandsorientierte Firewall lässt sie automatisch zu. R4 verwirft alles andere."
+      ],
+      "hinweise": [
+       {
+        "text": "Lagerrechner baut die Verbindung auf und sendet die Rückmeldungen darüber; Antworten gehören zur bestehenden Verbindung und lässt die zustandsorientierte Firewall zu",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Hersteller der Regalbediengeräte zur Fehlersuche direkt aus dem IT-Netz auf die Geräte zugreifen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Ein direkter Zugriff würde die Trennung aufheben und das OT-Netz für jeden Angreifer im IT-Netz öffnen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: ein direkter Zugriff hebt die Trennung auf und öffnet das OT-Netz für jeden Angreifer im IT-Netz",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Lösung, mit der der Hersteller trotzdem Fehler suchen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Sprungserver in der DMZ mit persönlichen Konten und Mehr-Faktor-Anmeldung wird nur auf Anfrage für ein Zeitfenster freigeschaltet. Von dort ist nur die Diagnoseschnittstelle der Regalbediengeräte erreichbar, alle Sitzungen werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Lösung mit Beschreibung, z. B. Sprungserver in der DMZ mit persönlichen Konten und Mehr-Faktor-Anmeldung, nur auf Anfrage freigeschaltet, nur zur Diagnoseschnittstelle, Sitzungen protokolliert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u799",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 799,
+   "firma": "Triebwagenwerk Schienenbogen",
+   "ausgangssituation": [
+    "Im Triebwagenwerk Schienenbogen werden Triebzüge mit Diagnose-Notebooks im Netz 10.30.5.0/24 gewartet, Fremdfirmen nutzen das Netz 10.30.7.0/24. Im Servernetz stehen der Diagnoseserver 10.30.9.20, der Wartungsrechner 10.30.9.40 und der Zeitserver 10.30.9.5.",
+    "Die Firewall prüft die Regeln aus Anlage 1 von oben nach unten, die erste passende Regel entscheidet. Die Fremdfirmen brauchen nur den Zeitserver."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Regelwerk der Firewall",
+     "spalten": [
+      "Regel",
+      "Protokoll",
+      "Quelle",
+      "Ziel",
+      "Port",
+      "Aktion"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "TCP",
+       "10.30.5.0/24",
+       "10.30.9.20",
+       "443",
+       "erlauben"
+      ],
+      [
+       "R2",
+       "alle",
+       "10.30.5.0/24",
+       "any",
+       "any",
+       "verwerfen"
+      ],
+      [
+       "R3",
+       "TCP",
+       "10.30.5.15",
+       "10.30.9.40",
+       "22",
+       "erlauben"
+      ],
+      [
+       "R4",
+       "TCP",
+       "any",
+       "10.30.9.20",
+       "443",
+       "erlauben"
+      ],
+      [
+       "R5",
+       "UDP",
+       "any",
+       "10.30.9.5",
+       "123",
+       "erlauben"
+      ],
+      [
+       "R6",
+       "alle",
+       "any",
+       "any",
+       "any",
+       "verwerfen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verdeckte Freigabe im Regelwerk einer Werkstatt finden",
+    "punkte": 22,
+    "einleitung": [
+     "Zu prüfen sind die Verbindungen P1 TCP 10.30.5.15 nach 10.30.9.40 Port 22, P2 TCP 10.30.7.8 nach 10.30.9.20 Port 443, P3 UDP 10.30.5.21 nach 10.30.9.5 Port 123 und P4 TCP 10.30.7.8 nach 10.30.9.40 Port 22."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für P1 bis P4 die entscheidende Regel und das Ergebnis (erlaubt oder verworfen)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Verbindung",
+        "entscheidende Regel",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "P1",
+         {
+          "loesung": [
+           "R2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verworfen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P2",
+         {
+          "loesung": [
+           "R4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "erlaubt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P3",
+         {
+          "loesung": [
+           "R2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verworfen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P4",
+         {
+          "loesung": [
+           "R6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verworfen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "P1: R2 passt zuerst, verworfen. P2: R4 passt, erlaubt. P3: R2 passt, verworfen. P4: erst R6 passt, verworfen."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Regel verdeckt ist und was daraus folgt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R3 wird von R2 verdeckt, denn die Quelle 10.30.5.15 liegt im Netz 10.30.5.0/24. R3 kann nie greifen, der Wartungszugang funktioniert nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "R3 wird von R2 verdeckt, weil 10.30.5.15 im Netz 10.30.5.0/24 liegt; R3 greift nie, der Wartungszugang funktioniert nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Regel zu breit ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R4 ist zu breit. Mit der Quelle any erreichen auch die Fremdfirmen den Diagnoseserver."
+      ],
+      "hinweise": [
+       {
+        "text": "R4 mit Quelle any: auch Fremdfirmen erreichen den Diagnoseserver",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge des Regelwerks für die Uhren der Diagnose-Notebooks."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wegen R2 erhalten die Diagnose-Notebooks keine Zeit vom Zeitserver. Abweichende Uhren verfälschen die Zeitstempel in den Diagnoseprotokollen und können Zertifikatsprüfungen scheitern lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "wegen R2 keine Zeit vom Zeitserver; abweichende Uhren verfälschen Zeitstempel in Diagnoseprotokollen und können Zertifikatsprüfungen scheitern lassen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Grundsätze, nach denen das Regelwerk neu aufgebaut wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Spezielle Regeln stehen vor allgemeinen, damit keine Regel verdeckt wird.",
+       "Erlaubt werden nur benötigte Verbindungen mit genauer Quelle, etwa die Fremdfirmen nur zum Zeitserver. Am Ende verwirft eine Regel alles Übrige und protokolliert es."
+      ],
+      "hinweise": [
+       {
+        "text": "spezielle Regeln vor allgemeinen, damit keine Regel verdeckt wird",
+        "punkte": 2
+       },
+       {
+        "text": "nur benötigte Verbindungen mit genauer Quelle erlauben, am Ende alles Übrige verwerfen und protokollieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das neue Regelwerk vor der Inbetriebnahme geprüft wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "P1 bis P4 sowie weitere erlaubte und verbotene Verbindungen werden gezielt getestet. Jedes Ergebnis wird mit dem Soll verglichen und dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "P1 bis P4 und weitere erlaubte und verbotene Verbindungen gezielt testen, Ergebnis mit dem Soll vergleichen und dokumentieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u800",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 800,
+   "firma": "Klinikum Lindenhöhe",
+   "ausgangssituation": [
+    "Im Klinikum Lindenhöhe regelt eine Gebäudeleittechnik die Lüftung der sechs OP-Säle. Druckstufen und Luftwechsel sind hygienisch vorgeschrieben. Heute melden sich alle Beteiligten mit demselben Konto haustechnik an, das alle Rechte hat.",
+    "Beteiligt sind Haustechniker im Schichtdienst (überwachen, auf Alarme reagieren), der Leiter Haustechnik (verantwortet die Anlage, gibt Änderungen frei), eine Fremdfirma (Wartung zweimal im Jahr, Anpassung der Regelprogramme), die Hygienefachkraft (prüft Druckstufen und Protokolle) und die IT-Administration (betreibt Server und Benutzerverwaltung)."
+   ],
+   "aufgabe": {
+    "titel": "Rollen und Rechte für die Lüftung der OP-Säle",
+    "punkte": 21,
+    "einleitung": [
+     "Mögliche Rechte: Werte ansehen, Alarme quittieren, Sollwerte ändern, Regelprogramme ändern, Benutzer verwalten, Protokolle exportieren."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gefahren des gemeinsamen Kontos."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Niemand kann nachvollziehen, wer Sollwerte oder Programme geändert hat.",
+       "Jeder hat alle Rechte, auch solche, die er nicht braucht. Ein Fehler oder ein Angriff über das Konto wirkt auf die gesamte Anlage, eine falsche Druckstufe im OP kann Patienten durch Keime gefährden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. niemand kann nachvollziehen, wer Sollwerte oder Programme geändert hat",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. jeder hat alle Rechte, ein Fehler oder Angriff über das Konto wirkt auf die ganze Anlage, falsche Druckstufen gefährden Patienten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Ereignisse, die im Änderungsprotokoll der Gebäudeleittechnik mit Benutzer und Zeit erfasst werden sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Änderung eines Sollwerts",
+       "Änderung eines Regelprogramms",
+       "Quittierung eines Alarms",
+       "Anmeldung und fehlgeschlagene Anmeldung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie nach dem Prinzip der geringsten Rechte, ob die Rolle das Recht erhält (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rolle und Recht",
+        "erhält das Recht"
+       ],
+       "zeilen": [
+        [
+         "Haustechniker: Alarme quittieren",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Haustechniker: Sollwerte ändern",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Leiter Haustechnik: Sollwerte ändern",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Fremdfirma: Regelprogramme ändern",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hygienefachkraft: Protokolle exportieren",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IT-Administration: Sollwerte ändern",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Der Schichtdienst muss reagieren, aber keine Sollwerte verstellen. Der Leiter verantwortet Sollwerte. Die Fremdfirma ändert Programme nach Freigabe. Die Hygienefachkraft exportiert Protokolle. Die IT verwaltet Konten, greift aber nicht in die Anlage ein."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die IT-Administration keine Rechte an der Anlage erhält, obwohl sie die Benutzer verwaltet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Benutzerverwaltung und Anlagenänderung liegen bewusst in verschiedenen Händen. Sonst könnte eine Person sich selbst unbemerkt alle Rechte geben. Für ihre Aufgabe braucht die IT die Anlagenrechte nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Funktionstrennung: wer Konten anlegt, soll nicht selbst Anlagenrechte haben, sonst könnte eine Person sich unbemerkt alle Rechte geben; sie braucht die Anlagenrechte für ihre Aufgabe nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Zugang der Fremdfirma zeitlich begrenzt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Konto der Fremdfirma ist persönlich und standardmäßig gesperrt. Der Leiter Haustechnik schaltet es für den Wartungstermin frei, danach läuft es automatisch ab. Alle Änderungen werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "persönliches Konto, standardmäßig gesperrt; Leiter schaltet es für den Wartungstermin frei, danach läuft es automatisch ab; Änderungen werden protokolliert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Notfallzugang für den Fall, dass die Benutzerverwaltung ausfällt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Für den Notfall gibt es ein lokales Notfallkonto mit langem Kennwort, das versiegelt im Tresor der Haustechnik liegt. Jede Nutzung wird dokumentiert, danach wird das Kennwort geändert."
+      ],
+      "hinweise": [
+       {
+        "text": "lokales Notfallkonto mit langem Kennwort, versiegelt hinterlegt; jede Nutzung wird dokumentiert, danach Kennwort ändern",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u801",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 801,
+   "firma": "Parkhausbetrieb Kastanienhof",
+   "ausgangssituation": [
+    "Der Parkhausbetrieb Kastanienhof betreibt 40 Ladepunkte mit je 22 kW. Die Ladesäulen sind über OCPP mit einem Betreiberportal verbunden, in dem man Säulen neu starten, Preise ändern, Firmware verteilen, Ladekarten sperren und die maximale Ladeleistung des Parkhauses festlegen kann.",
+    "Alle zwölf Portalkonten haben volle Rechte: drei Personen der Kundenhotline, zwei Elektrofachkräfte eines Servicepartners, eine Person aus der Buchhaltung, der technische Leiter und fünf ehemalige Projektmitarbeitende, deren Konten nie gelöscht wurden."
+   ],
+   "aufgabe": {
+    "titel": "Rechtevergabe im Betreiberportal der Ladesäulen",
+    "punkte": 22,
+    "einleitung": [
+     "Für das Laden stehen 480 kW Anschlussleistung zur Verfügung. Wird die maximale Ladeleistung im Portal höher eingestellt, löst bei voller Belegung die Hauptsicherung aus und das ganze Parkhaus ist ohne Strom."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung in kW, wenn alle Ladepunkte gleichzeitig mit voller Leistung laden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 880,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 22 kW = 880 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "Ladepunkte mal Leistung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent diese Leistung die Anschlussleistung für das Laden übersteigt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 83.33,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 66.67,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 800 kW."
+      },
+      "loesung": [
+       "(880 − 480) / 480 · 100 % = 83,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Überschreitung durch Anschlussleistung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung in kW, die jedem Ladepunkt bei voller Belegung höchstens zugeteilt werden darf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "480 kW / 40 = 12 kW je Ladepunkt"
+      ],
+      "hinweise": [
+       {
+        "text": "Anschlussleistung durch Ladepunkte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Angriffsszenarien, die sich aus der aktuellen Rechtevergabe ergeben."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Ein ehemaliger Projektmitarbeiter oder ein Angreifer mit dessen Zugangsdaten setzt die maximale Ladeleistung herauf. Die Hauptsicherung löst aus, das Parkhaus mit Schranken, Licht und Aufzügen fällt aus.",
+       "Über das Konto einer Hotline-Mitarbeiterin, etwa nach einer Phishing-Mail, verteilt ein Angreifer manipulierte Firmware auf alle 40 Säulen. Die Säulen fallen aus oder werden selbst zum Angriffswerkzeug."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Angriffsszenario mit Beschreibung, z. B. ehemaliger Mitarbeiter oder Angreifer mit dessen Zugangsdaten setzt die maximale Ladeleistung herauf, die Hauptsicherung löst aus, das Parkhaus fällt aus",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Angriffsszenario mit Beschreibung, z. B. über ein Hotline-Konto, etwa nach Phishing, wird manipulierte Firmware auf alle Säulen verteilt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie mit den fünf Konten der ehemaligen Projektmitarbeitenden umzugehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Konten werden sofort gesperrt, weil niemand sie mehr braucht und ihre Zugangsdaten nicht mehr kontrolliert werden können. Nach Prüfung der Protokolle, ob sie zuletzt noch genutzt wurden, werden sie gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "sofort sperren, weil niemand sie mehr braucht und ihre Zugangsdaten unkontrolliert sein können; nach Prüfung der Protokolle auf frühere Nutzung löschen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei organisatorische Regeln für den dauerhaften Betrieb der Rechteverwaltung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Beim Ausscheiden oder bei Vertragsende wird das Konto am selben Tag gesperrt, das ist Teil der Austrittscheckliste.",
+       "Halbjährlich prüft der technische Leiter alle Konten und Rechte und dokumentiert das Ergebnis."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. Konto beim Ausscheiden oder Vertragsende am selben Tag sperren, als Punkt der Austrittscheckliste",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. halbjährliche Prüfung aller Konten und Rechte durch den technischen Leiter mit Dokumentation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine technische Absicherung gegen eine zu hoch eingestellte Ladeleistung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein lokales Lastmanagement im Parkhaus begrenzt die Summe der Ladeleistung unabhängig vom Portal auf die Anschlussleistung. Gleichwertig ist eine Bestätigung jeder Änderung der Ladeleistung durch eine zweite Person."
+      ],
+      "hinweise": [
+       {
+        "text": "Absicherung mit Erläuterung, z. B. lokales Lastmanagement begrenzt die Leistung unabhängig vom Portal auf die Anschlussleistung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u802",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 802,
+   "firma": "Spritzguss Kieferngrund",
+   "ausgangssituation": [
+    "Die Spritzguss Kieferngrund fertigt auf 40 Maschinen. Jede Maschine hat eine SPS, an 12 Linien gibt es zusätzlich Bedienpanels, drei Roboterzellen haben eigene Steuerungen. Programme werden bisher auf den Notebooks der Instandhalter gesichert.",
+    "Nach dem Defekt einer SPS fand niemand die aktuelle Programmversion, die Maschine stand zwei Tage. Alle Sicherungen sollen künftig zusätzlich als Kopie auf einem getrennten Datenträger liegen, der nicht ständig mit dem Netz verbunden ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenmengen je Gerät",
+     "spalten": [
+      "Gerätetyp",
+      "Anzahl",
+      "Größe je Sicherung",
+      "aufzubewahrende Stände"
+     ],
+     "zeilen": [
+      [
+       "SPS-Projekt",
+       "40",
+       "25 MB",
+       "10"
+      ],
+      [
+       "Abbild Bedienpanel",
+       "12",
+       "300 MB",
+       "3"
+      ],
+      [
+       "Robotersteuerung",
+       "3",
+       "80 MB",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherungskonzept für SPS-Programme und Bedienpanels",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Datenmengen. 1 GB = 1 000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf aller aufzubewahrenden Stände je Gerätetyp in MB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gerätetyp",
+        "Speicherbedarf in MB"
+       ],
+       "zeilen": [
+        [
+         "SPS-Projekt",
+         {
+          "loesung": [
+           "10 000",
+           "10000"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abbild Bedienpanel",
+         {
+          "loesung": [
+           "10 800",
+           "10800"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Robotersteuerung",
+         {
+          "loesung": [
+           "2 400",
+           "2400"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SPS: 40 · 25 MB · 10 = 10 000 MB. Bedienpanels: 12 · 300 MB · 3 = 10 800 MB. Robotersteuerungen: 3 · 80 MB · 10 = 2 400 MB."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Speicherbedarf einschließlich der zusätzlichen Kopie in GB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 46.4,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 40,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20 000 MB für alle Stände ohne Kopie."
+      },
+      "loesung": [
+       "10 000 + 10 800 + 2 400 = 23 200 MB = 23,2 GB",
+       "mit Kopie: 2 · 23,2 GB = 46,4 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Kopie verdoppelt den Bedarf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in vier Punkten das Sicherungskonzept mit Zeitpunkt, Ablageort, Versionierung und Zugriffsrechten."
+      ],
+      "punkte": 8,
+      "angaben": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "Zeitpunkt: Gesichert wird nach jeder Programmänderung, bevor die Maschine wieder produziert, und zusätzlich monatlich automatisch, um unbemerkte Änderungen zu erfassen.",
+       "Ablageort: Ein zentraler Sicherungsserver in der OT-Zone ersetzt die Notebooks, dazu kommt die Kopie auf dem getrennten Datenträger.",
+       "Versionierung: Jede Sicherung erhält Gerät, Datum, Version und Änderungsgrund. Der freigegebene Stand ist gekennzeichnet.",
+       "Zugriffsrechte: Nur Instandhaltung und Automatisierungstechnik dürfen Sicherungen ablegen und zurückspielen, löschen darf nur die verantwortliche Person."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt: nach jeder Programmänderung vor dem Produktionsstart und zusätzlich regelmäßig automatisch",
+        "punkte": 2
+       },
+       {
+        "text": "Ablageort: zentraler Sicherungsserver in der OT-Zone statt Notebooks, dazu die getrennte Kopie",
+        "punkte": 2
+       },
+       {
+        "text": "Versionierung: Gerät, Datum, Version und Änderungsgrund je Stand, freigegebener Stand gekennzeichnet",
+        "punkte": 2
+       },
+       {
+        "text": "Zugriffsrechte: nur Instandhaltung und Automatisierung sichern und spielen zurück, löschen nur die verantwortliche Person",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Konzept regelmäßig getestet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mindestens einmal im Jahr und nach größeren Änderungen wird ein zufällig gewählter Stand auf eine Ersatz-SPS oder in eine Testumgebung zurückgespielt. Danach wird geprüft, ob das Programm vollständig ist und mit dem Stand in der Maschine übereinstimmt."
+      ],
+      "hinweise": [
+       {
+        "text": "mindestens jährlich und nach größeren Änderungen einen zufällig gewählten Stand auf eine Ersatz-SPS oder in eine Testumgebung zurückspielen und mit dem Stand in der Maschine vergleichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die zu jeder Sicherung dokumentiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prüfsumme der Datei",
+       "Person, die gesichert hat",
+       "Datum und Uhrzeit",
+       "Programmversion und Änderungsgrund",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die zusätzliche Kopie nicht ständig mit dem Netz verbunden sein darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Schadsoftware im Netz, etwa ein Verschlüsselungstrojaner, könnte sonst auch die Kopie verschlüsseln oder löschen. Nur eine getrennte Kopie bleibt bei einem solchen Angriff sicher erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Schadsoftware im Netz könnte sonst auch die Kopie verschlüsseln oder löschen; nur eine getrennte Kopie bleibt bei einem Angriff sicher erhalten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u803",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 803,
+   "firma": "Molkerei Butterwiese",
+   "ausgangssituation": [
+    "In der Molkerei Butterwiese hat eine Schadsoftware in der Nacht die 12 Bedienrechner der Abfüllung und Pasteurisierung verschlüsselt. Die SPS laufen weiter, können aber nicht mehr bedient werden. Die Geschäftsführung hat eine Wiederanlaufzeit (RTO) von 4 Stunden festgelegt.",
+    "Für jeden Bedienrechner gibt es ein geprüftes Abbild auf dem nicht betroffenen Sicherungsserver der OT-Zone. Die Schadsoftware kam vermutlich über ein Konto aus dem Büronetz, das per Fernzugriff auf die Bedienrechner zugreifen konnte."
+   ],
+   "aufgabe": {
+    "titel": "Verschlüsselte Bedienrechner innerhalb der Wiederanlaufzeit herstellen",
+    "punkte": 22,
+    "einleitung": [
+     "Das Einspielen eines Abbilds dauert je Rechner 35 Minuten und braucht durchgehend einen Techniker. Nach dem Einspielen aller Rechner dauert die gemeinsame Prüfung der Verbindung zu den SPS 40 Minuten. Zwei Techniker sind vor Ort, ein dritter kann gerufen werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Wiederherstellung mit zwei Technikern in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 / 2 = 6 Rechner je Techniker",
+       "6 · 35 min + 40 min = 250 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Rechner je Techniker",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Wiederherstellung mit drei Technikern in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 180,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 / 3 = 4 Rechner je Techniker",
+       "4 · 35 min + 40 min = 180 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung von 40 Minuten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Rechner ein Techniker höchstens einspielen kann, damit die RTO noch eingehalten wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Rechner",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(240 min − 40 min) / 35 min = 5,7",
+       "abgerundet 5 Rechner je Techniker"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Rechner abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie viele Techniker eingesetzt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit zwei Technikern wird die RTO von 240 Minuten überschritten. Mit drei Technikern bleibt eine Reserve von einer Stunde. Der dritte Techniker muss deshalb sofort gerufen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "drei: mit zwei Technikern wird die RTO überschritten, mit drei bleibt eine Reserve, der dritte muss sofort gerufen werden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Schritte vom Erkennen des Vorfalls bis zur Wiederaufnahme der Produktion die richtige Reihenfolge (1 bis 5)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Reihenfolge"
+       ],
+       "zeilen": [
+        [
+         "Abbilder einspielen, Kennwörter neu setzen, Rechner zunächst nur im OT-Netz betreiben",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Notfallplan auslösen und die Verbindung zwischen Büronetz und OT-Netz trennen",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Funktionstest an der Anlage und Freigabe durch die Produktionsleitung",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "prüfen, ob die Abbilder vor dem Zeitpunkt der Infektion erstellt wurden",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "betroffene Rechner vom Netz nehmen, Spuren sichern, verdächtiges Konto sperren",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 Notfallplan auslösen und Netze trennen, 2 Rechner vom Netz nehmen, Spuren sichern, Konto sperren, 3 Abbilder prüfen, 4 Abbilder einspielen, 5 Funktionstest und Freigabe."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, die eine Wiederholung verhindern oder die Wiederherstellung beschleunigen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Aus dem Büronetz gibt es keinen direkten Fernzugriff mehr, nur über einen Sprungserver in einer DMZ mit Mehr-Faktor-Anmeldung.",
+       "Ein oder zwei vorbereitete Ersatzrechner mit aktuellem Abbild werden bei einem Ausfall sofort getauscht.",
+       "Die Wiederherstellung wird jährlich geübt, die gemessenen Zeiten werden mit der RTO verglichen. Sicherungen werden zusätzlich offline aufbewahrt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. kein direkter Fernzugriff aus dem Büronetz, nur über Sprungserver in einer DMZ mit Mehr-Faktor-Anmeldung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. vorbereitete Ersatzrechner mit aktuellem Abbild bereithalten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Wiederherstellung jährlich üben, Zeiten mit der RTO vergleichen, Sicherungen zusätzlich offline aufbewahren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die der Bericht über den Vorfall enthalten muss."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zeitpunkt der Erkennung und des Wiederanlaufs",
+       "betroffene Systeme",
+       "vermuteter Infektionsweg",
+       "ergriffene Maßnahmen",
+       "Prüfung möglicher Meldepflichten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u804",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 804,
+   "firma": "Zementwerk Mergelhang",
+   "ausgangssituation": [
+    "Im Zementwerk Mergelhang verbindet ein verwalteter Industrial Switch mit 16 Ports die Steuerungen des Mahlwerks. Er wurde vor sechs Jahren mit den Werkseinstellungen in Betrieb genommen.",
+    "Anlage 1 zeigt die Einstellungen laut Prüfbericht. Das Mahlwerk läuft rund um die Uhr, ein Stillstand ist nur in abgestimmten Wartungsfenstern möglich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Einstellungen laut Prüfbericht",
+     "spalten": [
+      "Dienst",
+      "Zustand"
+     ],
+     "zeilen": [
+      [
+       "Weboberfläche HTTP",
+       "ein, Benutzer admin, Kennwort aus dem Handbuch"
+      ],
+      [
+       "Weboberfläche HTTPS",
+       "aus"
+      ],
+      [
+       "Telnet",
+       "ein"
+      ],
+      [
+       "SSH",
+       "aus"
+      ],
+      [
+       "SNMP",
+       "Version 1, Community public mit Schreibrecht"
+      ],
+      [
+       "Ports",
+       "alle 16 aktiv"
+      ],
+      [
+       "Firmware",
+       "Stand von vor sechs Jahren, mehrere bekannte Schwachstellen"
+      ],
+      [
+       "Protokollierung",
+       "nur lokal, wird nach Neustart gelöscht"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Industrial Switch im Mahlwerk härten",
+    "punkte": 22,
+    "einleitung": [
+     "Belegt sind 9 der 16 Ports."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Gefahren, die von den Einstellungen ausgehen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "HTTP und Telnet übertragen Kennwörter im Klartext. Wer im Netz mitliest, erhält die Zugangsdaten.",
+       "Das Werkskennwort steht im Handbuch, jeder kann sich als Administrator anmelden und zum Beispiel Ports abschalten.",
+       "SNMP Version 1 mit Community public und Schreibrecht erlaubt jedem im Netz, die Konfiguration ohne Anmeldung zu ändern. Gleichwertig: freie aktive Ports, alte Firmware, nur lokale Protokolle."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. HTTP und Telnet übertragen Kennwörter im Klartext, wer mitliest, erhält die Zugangsdaten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. Werkskennwort aus dem Handbuch: jeder kann sich als Administrator anmelden und Ports abschalten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. SNMP v1 mit Community public und Schreibrecht: jeder im Netz ändert die Konfiguration ohne Anmeldung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie vier Härtungsmaßnahmen für den Switch."
+      ],
+      "punkte": 8,
+      "angaben": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Werkskennwort wird durch ein langes eigenes Kennwort ersetzt, persönliche Konten machen Änderungen zuordenbar.",
+       "HTTP und Telnet werden abgeschaltet, verwaltet wird nur noch über HTTPS und SSH.",
+       "SNMP wird auf Version 3 mit Authentifizierung und Verschlüsselung umgestellt, nur lesend und nur von der Überwachungsstation.",
+       "Die 7 freien Ports werden abgeschaltet. Gleichwertig: Firmware nach Freigabe aktualisieren oder Protokolle per Syslog an einen zentralen Server senden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. Werkskennwort ersetzen, persönliche Konten anlegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. HTTP und Telnet abschalten, nur HTTPS und SSH",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. SNMP v3 mit Authentifizierung und Verschlüsselung, nur lesend, nur von der Überwachungsstation",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. die 7 freien Ports abschalten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Änderungen an Zugängen und Diensten im laufenden Betrieb durchführen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst wird die Konfiguration gesichert. Änderungen an Kennwörtern, Telnet, SNMP und freien Ports beeinflussen den Datenverkehr der Steuerungen nicht. Jeder neue Zugang wird getestet, bevor der alte abgeschaltet wird. Nach jedem Schritt wird geprüft, ob alle Steuerungen erreichbar sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Konfiguration zuerst sichern; Zugangsänderungen beeinflussen den Steuerungsverkehr nicht, neuen Zugang jeweils testen, bevor der alte abgeschaltet wird; danach Erreichbarkeit aller Steuerungen prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Firmware-Update nur in einem Wartungsfenster erfolgen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Update erfordert einen Neustart, währenddessen verlieren alle Steuerungen des Mahlwerks die Verbindung. Im Wartungsfenster steht die Anlage ohnehin, und mit Ersatzgerät und gesicherter Konfiguration gibt es einen Rückweg."
+      ],
+      "hinweise": [
+       {
+        "text": "Update braucht einen Neustart, alle Steuerungen des Mahlwerks verlieren kurz die Verbindung; mit Ersatzgerät und gesicherter Konfiguration gibt es einen Rückweg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die nach der Härtung dokumentiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Stand der Firmware",
+       "gesicherte Konfiguration mit Datum",
+       "abgeschaltete Ports und Dienste",
+       "angelegte Konten und ihre Rechte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u805",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 805,
+   "firma": "Hof Kleeacker",
+   "ausgangssituation": [
+    "Der Milchviehbetrieb Hof Kleeacker sammelt Daten von Melkroboter, Futtermischer und Stallklima auf einem Kleinrechner mit Linux. Ein Bekannter hat das Gateway eingerichtet. Eine Portweiterleitung des Internetrouters leitet alle Ports aus Anlage 1 an das Gateway weiter.",
+    "Der Landwirt nutzt unterwegs nur das Grafana-Dashboard auf dem Smartphone."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Offene Dienste des Gateways",
+     "spalten": [
+      "Port",
+      "Dienst",
+      "Bemerkung"
+     ],
+     "zeilen": [
+      [
+       "22",
+       "SSH",
+       "Anmeldung mit Kennwort, Benutzer pi"
+      ],
+      [
+       "1880",
+       "Node-RED",
+       "Editor ohne Anmeldung"
+      ],
+      [
+       "1883",
+       "MQTT-Broker",
+       "anonyme Anmeldung"
+      ],
+      [
+       "3000",
+       "Grafana",
+       "Benutzer admin, Kennwort admin"
+      ],
+      [
+       "5900",
+       "VNC",
+       "Bildschirmfreigabe ohne Kennwort"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Offene Dienste auf dem Edge-Gateway eines Milchviehbetriebs schließen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die offenen Dienste laut Befehl ss -tlnp."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welcher Dienst die größte Gefahr darstellt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Node-RED ohne Anmeldung ist am gefährlichsten. Mit dem Editor kann jeder eigene Abläufe anlegen und darüber beliebige Befehle auf dem Gateway ausführen, Daten verändern und Befehle an angeschlossene Geräte senden."
+      ],
+      "hinweise": [
+       {
+        "text": "Node-RED ohne Anmeldung: jeder kann Abläufe anlegen, darüber beliebige Befehle auf dem Gateway ausführen und Befehle an die angeschlossenen Geräte senden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Portweiterleitung die Lage verschärft."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Durch die Portweiterleitung sind alle Dienste aus dem ganzen Internet erreichbar. Automatische Scanner finden offene Dienste wie Node-RED oder VNC in kurzer Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Dienste sind weltweit erreichbar, automatische Scanner finden sie in kurzer Zeit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie vier Maßnahmen für die Dienste des Gateways."
+      ],
+      "punkte": 8,
+      "angaben": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SSH wird nur mit Schlüssel erlaubt, die Kennwortanmeldung abgeschaltet und der Benutzer pi durch einen eigenen ersetzt.",
+       "Node-RED wird mit Anmeldung abgesichert und nur im Stallnetz angeboten.",
+       "VNC wird deinstalliert, weil es nicht gebraucht wird.",
+       "Das Grafana-Kennwort wird geändert, der Landwirt erhält ein Konto nur mit Leserecht. Gleichwertig: MQTT ohne anonyme Anmeldung mit Zugriffsliste."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. SSH nur mit Schlüssel, Kennwortanmeldung abschalten, eigenen Benutzer statt pi",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Node-RED mit Anmeldung absichern und nur im Stallnetz anbieten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. VNC deinstallieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Grafana-Kennwort ändern, Konto für den Landwirt nur mit Leserecht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für den Paketfilter des Gateways, ob der Dienst nach der Härtung aus dem Stallnetz erreichbar bleibt (ja oder nein)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Port und Dienst",
+        "aus dem Stallnetz erreichbar"
+       ],
+       "zeilen": [
+        [
+         "22 SSH",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1880 Node-RED",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1883 MQTT",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3000 Grafana",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5900 VNC",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aus dem Stallnetz bleiben 22, 1880, 1883 und 3000 erreichbar, VNC ist deinstalliert. Alle anderen eingehenden Verbindungen werden verworfen, die Portweiterleitung im Router wird gelöscht."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine sichere Lösung für den Zugriff des Landwirts von unterwegs."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Landwirt verbindet sich von unterwegs über ein VPN mit dem Hofnetz, etwa über die VPN-Funktion des Internetrouters, und öffnet dann Grafana. Aus dem Internet ist kein Dienst des Gateways mehr direkt erreichbar. Gleichwertig: Das Gateway sendet die Daten verschlüsselt an einen Cloud-Dienst mit Mehr-Faktor-Anmeldung."
+      ],
+      "hinweise": [
+       {
+        "text": "Lösung mit Beschreibung, z. B. VPN zum Hofnetz über den Internetrouter, danach Grafana öffnen; kein Dienst mehr direkt aus dem Internet erreichbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u806",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 806,
+   "firma": "Stadtwerke Talbrücke",
+   "ausgangssituation": [
+    "Die Stadtwerke Talbrücke versorgen rund 30 000 Haushalte mit Fernwärme und fallen nach eigener Prüfung unter die Meldepflichten aus der NIS2-Umsetzung im BSI-Gesetz. Am 14.03.2026 um 22:40 Uhr stellt die Bereitschaft fest, dass Bedienstationen der Fernwärme-Leitstelle Befehle ausführen, die niemand gegeben hat.",
+    "Die Leitstelle wird abgeschaltet, das Netz wird vor Ort im Handbetrieb gefahren. Ein Teil der Haushalte hat für mehrere Stunden keine Wärme. Die Ursache ist noch unklar."
+   ],
+   "aufgabe": {
+    "titel": "Erhebliche Störung der Fernwärme-Leitstelle fristgerecht melden",
+    "punkte": 22,
+    "einleitung": [
+     "Vereinfacht gilt für erhebliche Sicherheitsvorfälle ein gestuftes Meldeverfahren an das BSI: Erstmeldung innerhalb von 24 Stunden nach Kenntnis, Meldung mit erster Bewertung innerhalb von 72 Stunden nach Kenntnis, Abschlussbericht spätestens einen Monat nach der Meldung mit erster Bewertung. Die genauen Inhalte und Wege ergeben sich aus dem Gesetz und den Vorgaben des BSI."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum es sich vermutlich um einen erheblichen Sicherheitsvorfall handelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Vorfall hat einen wichtigen Versorgungsdienst für viele Haushalte unterbrochen und kann Menschen bei Kälte gefährden. Fremde Befehle in der Leitstelle deuten auf einen Angriff hin, der sich wiederholen oder ausweiten kann. Die endgültige Einstufung trifft das Stadtwerk nach seinen Kriterien, im Zweifel wird gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "wichtiger Versorgungsdienst für viele Haushalte unterbrochen, Gefahr für Menschen bei Kälte; fremde Befehle deuten auf einen Angriff, der sich ausweiten kann",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Erstmeldung abgegeben wird, obwohl die Ursache noch unklar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Frist läuft ab Kenntnis des Vorfalls und nicht erst ab seiner Aufklärung. Die Erstmeldung soll früh warnen, damit das BSI andere Betreiber informieren und helfen kann. Einzelheiten folgen in den späteren Meldungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Frist läuft ab Kenntnis, nicht ab Klärung; die Erstmeldung soll früh warnen, Einzelheiten folgen in den späteren Meldungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Fristen für die drei Meldungen, wenn die Meldung mit erster Bewertung am letzten zulässigen Tag abgegeben wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Meldung",
+        "spätester Zeitpunkt"
+       ],
+       "zeilen": [
+        [
+         "Erstmeldung",
+         {
+          "loesung": [
+           "15.03.2026, 22:40",
+           "15.03.2026 22:40",
+           "15.03.2026, 22:40 Uhr",
+           "15.03.2026 22:40 Uhr",
+           "15.03.2026 um 22:40 Uhr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Meldung mit erster Bewertung",
+         {
+          "loesung": [
+           "17.03.2026, 22:40",
+           "17.03.2026 22:40",
+           "17.03.2026, 22:40 Uhr",
+           "17.03.2026 22:40 Uhr",
+           "17.03.2026 um 22:40 Uhr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abschlussbericht",
+         {
+          "loesung": [
+           "17.04.2026"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Kenntnis am 14.03.2026 um 22:40 Uhr. Erstmeldung bis 15.03.2026, 22:40 Uhr. Meldung mit erster Bewertung bis 17.03.2026, 22:40 Uhr. Abschlussbericht einen Monat danach, also bis 17.04.2026."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Inhalte der Erstmeldung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "dass ein erheblicher Vorfall vorliegt",
+       "Verdacht auf einen Angriff",
+       "betroffener Dienst, hier die Fernwärme-Leitstelle",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Inhalte des Abschlussberichts."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ausführliche Beschreibung des Vorfalls und seiner Ursache",
+       "getroffene und laufende Abhilfemaßnahmen",
+       "Auswirkungen, etwa Zahl der Haushalte und Dauer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Stadtwerk die Zeit bis zur Meldung mit erster Bewertung nutzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Stadtwerk sichert Spuren, grenzt den Angriffsweg ein und erfasst die Auswirkungen, etwa Zahl der betroffenen Haushalte und Dauer. Alles wird in einem Vorfalltagebuch mit Zeitstempeln festgehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Spuren sichern, Angriffsweg eingrenzen und Auswirkungen erfassen, etwa betroffene Haushalte und Dauer, alles in einem Vorfalltagebuch mit Zeitstempeln festhalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Vorbereitungen, damit die Meldungen im Ernstfall pünktlich und vollständig gelingen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Kriterien für einen erheblichen Vorfall werden vorab im Notfallplan festgelegt.",
+       "Zuständige Personen und Vertretungen sind rund um die Uhr erreichbar und dürfen melden, die Registrierung und der Meldeweg beim BSI sind eingerichtet.",
+       "Vorlagen für die Meldungen liegen bereit, das Meldeverfahren wird jährlich geübt."
+      ],
+      "hinweise": [
+       {
+        "text": "Kriterien für einen erheblichen Vorfall vorab im Notfallplan festlegen",
+        "punkte": 2
+       },
+       {
+        "text": "zuständige Personen und Vertretungen rund um die Uhr erreichbar, Registrierung und Meldeweg beim BSI eingerichtet",
+        "punkte": 2
+       },
+       {
+        "text": "Vorlagen für die Meldungen bereithalten und das Meldeverfahren jährlich üben",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u807",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 807,
+   "firma": "Pressenwerk Formbach",
+   "ausgangssituation": [
+    "Das Pressenwerk Formbach betreibt eine Pressenlinie mit vier Pressen. Lichtgitter und Not-Halt wertet eine Sicherheitssteuerung aus, die die Pressen bei Gefahr stoppt. Die Sicherheitssteuerung hängt im selben Netz wie die Bedien-PCs und erhält auch Befehle von dort.",
+    "Für Umrüstungen will die Instandhaltung die Lichtgitter künftig über die Bedienoberfläche überbrücken können, damit Einrichter schneller arbeiten. Ein Mitarbeiter sagt: „Die Anlage ist doch sicher, sie hat eine Sicherheitssteuerung.“"
+   ],
+   "aufgabe": {
+    "titel": "Sicherheitssteuerung einer Pressenlinie gegen Netzangriffe abgrenzen",
+    "punkte": 22,
+    "einleitung": [
+     "Das Lastenheft unterscheidet funktionale Sicherheit (Safety) nach den Normen für Maschinen und Informationssicherheit (Security) nach IEC 62443."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten die Begriffe Safety und Security."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Safety schützt Menschen und Umwelt vor Gefahren, die von der Maschine ausgehen, zum Beispiel vor dem Schließen der Presse bei einem Eingriff.",
+       "Security schützt die Anlage vor absichtlichen Angriffen und unbefugten Zugriffen, zum Beispiel vor manipulierten Befehlen über das Netz."
+      ],
+      "hinweise": [
+       {
+        "text": "Safety schützt Menschen und Umwelt vor Gefahren, die von der Maschine ausgehen",
+        "punkte": 2
+       },
+       {
+        "text": "Security schützt die Anlage vor absichtlichen Angriffen und unbefugten Zugriffen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Aussage des Mitarbeiters zu kurz greift."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Sicherheitssteuerung erfüllt Safety-Aufgaben, ist aber nicht automatisch gegen Angriffe geschützt. Kann ein Angreifer Parameter oder Programm über das Netz ändern, ist auch die Safety-Funktion nicht mehr gewährleistet. Safety setzt also Security voraus."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherheitssteuerung erfüllt Safety, ist aber nicht automatisch gegen Angriffe geschützt; wer sie über das Netz verändert, hebelt die Safety aus; Safety setzt Security voraus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie aus Sicht der Safety, ob die Lichtgitter über die Bedienoberfläche überbrückt werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Einrichtbetrieb erfordert eine sichere Betriebsart, die die Risikobeurteilung abdeckt. Eine Überbrückung per Bedienoberfläche hebt den Schutz der Einrichter auf."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: Einrichtbetrieb braucht eine sichere Betriebsart aus der Risikobeurteilung, eine Überbrückung per Oberfläche hebt den Schutz der Einrichter auf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie aus Sicht der Security, ob die Lichtgitter über die Bedienoberfläche überbrückt werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Es entsteht ein neuer Angriffspunkt: Wer die Bedienoberfläche übernimmt, kann die Schutzfunktion abschalten und damit Menschen gefährden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: neuer Angriffspunkt, wer die Bedienoberfläche übernimmt, kann die Schutzfunktion abschalten und Menschen gefährden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Lösung für das schnellere Einrichten, die beide Bereiche erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine sichere Betriebsart Einrichten mit Schlüsselschalter, reduzierter Geschwindigkeit und Zustimmtaster wird nur vor Ort gewählt. Sie ist in der Risikobeurteilung abgedeckt und über das Netz nicht erreichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Lösung mit Beschreibung, z. B. sichere Betriebsart Einrichten mit Schlüsselschalter, reduzierter Geschwindigkeit und Zustimmtaster, nur vor Ort wählbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Regeln, mit denen die Sicherheitssteuerung netzseitig abgegrenzt und Änderungen an ihr geregelt werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Sicherheitssteuerung kommt in eine eigene Zone. Eine Firewall lässt nur das Lesen von Zuständen und Diagnosen zu.",
+       "Sicherheitsfunktionen werden nur über festverdrahtete oder sichere Signale ausgelöst, nicht über Befehle vom Bedien-PC.",
+       "Programm und Parameter sind mit Kennwort geschützt. Änderungen erfolgen nur vor Ort nach Freigabe, die Prüfsumme wird dokumentiert, danach werden die Schutzfunktionen geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. eigene Zone, Firewall lässt nur Lesen von Zuständen und Diagnosen zu",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. Sicherheitsfunktionen nur über festverdrahtete oder sichere Signale, nicht über Befehle vom Bedien-PC",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. Programm mit Kennwort geschützt, Änderungen nur vor Ort nach Freigabe, Prüfsumme dokumentiert, Schutzfunktionen danach geprüft",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u808",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 808,
+   "firma": "Mühle Kornwehr",
+   "ausgangssituation": [
+    "Die Mühle Kornwehr läuft rund um die Uhr. Die IT-Abteilung der Unternehmensgruppe möchte ihre Büro-Regeln auf die sechs Bedienrechner der Mühlensteuerung übertragen: automatische Updates mit Neustart jeden Dienstag um 03:00 Uhr, vollständiger Virenscan täglich um 12:00 Uhr, Bildschirmsperre nach 5 Minuten und Austausch der Rechner nach vier Jahren.",
+    "Die Produktionsleitung lehnt alles ab: Die Bedienrechner müssen jederzeit verfügbar sein, die Software des Anlagenbauers ist nur für einen bestimmten Betriebssystemstand freigegeben, und die Anlage soll 25 Jahre laufen."
+   ],
+   "aufgabe": {
+    "titel": "Streit um Neustarts und Virenscans an den Bedienrechnern",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die übliche Rangfolge der Schutzziele in der OT (1 = höchste Priorität)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schutzziel",
+        "Rang in der OT"
+       ],
+       "zeilen": [
+        [
+         "Vertraulichkeit",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Verfügbarkeit",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Integrität",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "In der OT steht die Verfügbarkeit vorn, gefolgt von der Integrität, weil ein Stillstand oder falsche Steuerbefehle direkt Produktion, Anlagen und Menschen betreffen. Die Vertraulichkeit folgt danach, in der Büro-IT steht sie oft vorn."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Besonderheiten von OT-Systemen gegenüber Büro-Rechnern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "OT-Systeme laufen oft viele Jahre und sind vom Hersteller nur in bestimmten Ständen freigegeben.",
+       "Sie arbeiten in Echtzeit und können nicht beliebig neu gestartet werden, ohne die Produktion zu unterbrechen."
+      ],
+      "hinweise": [
+       {
+        "text": "laufen viele Jahre und sind vom Hersteller nur in bestimmten Ständen freigegeben",
+        "punkte": 2
+       },
+       {
+        "text": "arbeiten in Echtzeit und können nicht beliebig neu gestartet werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die automatischen Updates mit Neustart für die Bedienrechner geeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Ein ungeplanter Neustart unterbricht die Bedienung der laufenden Mühle, und ein nicht freigegebenes Update kann die Software des Anlagenbauers stören."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: ungeplanter Neustart unterbricht die Bedienung, ein nicht freigegebenes Update kann die Software des Anlagenbauers stören",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der tägliche Vollscan um 12:00 Uhr geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Die Last des Vollscans kann die Bedienung mitten im Betrieb verlangsamen. Ein Virenschutz bleibt trotzdem sinnvoll, wenn er vom Anlagenbauer freigegeben ist."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: die Last kann die Bedienung verlangsamen; ein vom Anlagenbauer freigegebener Virenschutz bleibt aber sinnvoll",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Bildschirmsperre nach 5 Minuten geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Eine Sperre nach 5 Minuten behindert die Bedienung im Störfall. Persönliche Anmeldungen sind sinnvoll, aber mit einer an den Betrieb angepassten Sperre."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: sie behindert die Bedienung im Störfall; persönliche Anmeldungen sind sinnvoll, aber mit angepasster Sperre",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Austausch der Rechner nach vier Jahren passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Der feste Austausch passt nicht zur Lebensdauer der Anlage und zur Freigabe der Software. Nötig sind ein Ersatzteilplan und ein geregelter Austausch zusammen mit dem Anlagenbauer."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, passt nicht zur Lebensdauer der Anlage; nötig sind ein Ersatzteilplan und ein geregelter Austausch zusammen mit dem Anlagenbauer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte einer abgestimmten Sicherheitsregelung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Updates werden nur nach Freigabe durch den Anlagenbauer eingespielt, zuerst an einem Testrechner, dann im Wartungsfenster mit Rückweg.",
+       "Ein freigegebener Virenschutz prüft in Echtzeit, eine Positivliste lässt nur erlaubte Programme zu, Vollscans laufen bei Stillständen.",
+       "Wo Updates nicht möglich sind, gelten ausgleichende Maßnahmen: eigene Zone hinter einer Firewall, gesperrte USB-Anschlüsse und Überwachung. Die Regelung wird schriftlich zwischen IT und Produktion vereinbart."
+      ],
+      "hinweise": [
+       {
+        "text": "Updates nur nach Freigabe des Anlagenbauers, zuerst am Testrechner, dann im Wartungsfenster mit Rückweg",
+        "punkte": 2
+       },
+       {
+        "text": "freigegebener Virenschutz mit Echtzeitprüfung und Positivliste der erlaubten Programme, Scans bei Stillständen",
+        "punkte": 2
+       },
+       {
+        "text": "wo Updates nicht möglich sind, ausgleichende Maßnahmen wie eigene Zone hinter einer Firewall und gesperrte USB-Anschlüsse",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u809",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 809,
+   "firma": "Lackiererei Glanzwerk",
+   "ausgangssituation": [
+    "In der Lackiererei Glanzwerk sollen 30 Bedienrechner ein vom Anlagenbauer freigegebenes Sicherheitsupdate erhalten. Die Anlage steht nur sonntags zwischen 06:00 und 10:00 Uhr still. Für die Schwachstelle ist ein Angriff über das Netz bekannt, die Rechner sind über eine Firewall nur aus dem Leitstand erreichbar.",
+    "Eine Softwareverteilung spielt das Update in jedem Fenster auf alle vorgesehenen Rechner gleichzeitig ein, das dauert einschließlich Neustart 40 Minuten. Danach testet ein Techniker jeden Rechner von Hand, je Rechner 12 Minuten. Am Ende jedes Fensters bleiben 30 Minuten Reserve für einen möglichen Rückweg."
+   ],
+   "aufgabe": {
+    "titel": "Sicherheitsupdates für Bedienrechner in Wartungsfenstern einplanen",
+    "punkte": 23,
+    "einleitung": [
+     "Die Freigabe des Anlagenbauers kommt an einem Mittwoch."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Rechner in einem Wartungsfenster höchstens aktualisiert und getestet werden können."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Rechner",
+       "ergebnis": 14,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 min − 40 min − 30 min = 170 min für Tests",
+       "170 / 12 = 14,2, also 14 Rechner"
+      ],
+      "hinweise": [
+       {
+        "text": "Einspielen und Reserve abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Sonntage für alle 30 Rechner nötig sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sonntage",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "ersatz_ergebnis": 2,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 16 Rechnern je Fenster."
+      },
+      "loesung": [
+       "30 / 14 = 2,1, also 3 Sonntage"
+      ],
+      "hinweise": [
+       {
+        "text": "aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Tage nach der Freigabe die letzten Rechner aktualisiert sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "ersatz_ergebnis": 11,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 2 Sonntagen."
+      },
+      "loesung": [
+       "Mittwoch bis zum ersten Sonntag 4 Tage",
+       "dritter Sonntag: 4 + 2 · 7 = 18 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Abstand zum ersten Sonntag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Reihenfolge der Schritte eines geordneten Patchprozesses (1 bis 5)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Reihenfolge"
+       ],
+       "zeilen": [
+        [
+         "Update einspielen, Funktionstest, Freigabe durch die Produktion",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Schwachstellenmeldung bewerten, betroffene Geräte aus dem Bestandsverzeichnis ermitteln",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "neuen Stand je Rechner im Bestandsverzeichnis dokumentieren",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Update an einem Testrechner prüfen",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rechner sichern und Wartungsfenster mit Rückweg planen",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 Meldung bewerten und betroffene Geräte ermitteln, 2 Update am Testrechner prüfen, 3 Sichern und Fenster planen, 4 Einspielen, Test und Freigabe, 5 Dokumentation."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Update nur mit Freigabe des Anlagenbauers eingespielt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur vom Anlagenbauer geprüfte Stände sind sicher mit der Anlagensoftware verträglich. Ein ungeprüftes Update kann die Bedienung stören und die Gewährleistung gefährden."
+      ],
+      "hinweise": [
+       {
+        "text": "nur geprüfte Stände sind mit der Anlagensoftware verträglich; ein ungeprüftes Update kann die Bedienung stören und die Gewährleistung gefährden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Rechner zuerst aktualisiert werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst werden die Rechner mit dem höchsten Risiko aktualisiert, etwa solche mit Verbindung zum Leitstand oder mit Fernwartung, und die für die Produktion wichtigsten."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechner mit dem höchsten Risiko zuerst, etwa mit Verbindung zum Leitstand oder Fernwartung, dazu die für die Produktion wichtigsten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei ausgleichende Maßnahmen bis zum Abschluss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Firewallregeln werden auf das Nötigste beschränkt.",
+       "Betroffene Dienste werden, wenn möglich, abgeschaltet, und die Rechner werden mit der Angriffserkennung besonders überwacht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Firewallregeln auf das Nötigste beschränken",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. betroffene Dienste wenn möglich abschalten und die Rechner besonders überwachen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die nach dem Update je Rechner im Bestandsverzeichnis stehen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "neuer Softwarestand",
+       "Datum des Updates",
+       "Person, die getestet hat",
+       "Ergebnis des Funktionstests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
