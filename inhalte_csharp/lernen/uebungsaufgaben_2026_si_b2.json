@@ -1295,7 +1295,7 @@
    "firma": "Versicherungsmakler Tannberg",
    "ausgangssituation": [
     "Das Bürogebäude des Versicherungsmaklers Tannberg hat drei Etagen und 120 Beschäftigte. Es soll flächendeckendes WLAN bekommen.",
-    "Die Beschäftigten melden sich mit ihren persönlichen Zugangsdaten aus dem Active Directory an. Besucher nutzen ein getrenntes Gäste-WLAN. Viele Beschäftigte telefonieren über Softphones und gehen dabei durch das Gebäude.",
+    "Die Beschäftigten melden sich mit ihren persönlichen Zugangsdaten aus dem Active Directory an. Besucher nutzen ein getrenntes Gäste-WLAN.",
     "Geplant sind 12 Access Points nach 802.3at (je höchstens 25,5 W). Der PoE-Switch stellt ein PoE-Budget von 370 W bereit."
    ],
    "aufgabe": {
@@ -1398,7 +1398,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, damit Gespräche beim Wechsel zwischen Access Points nicht abbrechen."
+       "Beschreiben Sie zwei Maßnahmen, damit die Geräte der Beschäftigten ihre Zugangsdaten nicht an einen gefälschten Access Point mit gleicher SSID preisgeben."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1407,16 +1407,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Schnelles Roaming nach IEEE 802.11r (Fast Transition), ergänzt um 802.11k/v: Beim Wechsel wird die 802.1X-Anmeldung nicht vollständig wiederholt, das Gespräch hat keine spürbare Unterbrechung.",
-       "Gleiche SSID und gleiches VLAN auf allen Access Points, zentral verwaltet, mit ausreichender Überlappung der Funkzellen (etwa 15 bis 20 %), damit das Gerät rechtzeitig wechselt und seine Adresse behält."
+       "Auf allen Geräten wird die Prüfung des RADIUS-Serverzertifikats fest eingestellt (Servername und ausstellende CA). Ohne diese Prüfung meldet sich das Gerät auch bei einem fremden Server an und gibt dort z. B. bei PEAP sein Kennwort preis.",
+       "EAP-TLS mit Gerätezertifikaten statt Benutzername und Kennwort: Ein gefälschter Access Point erbeutet keine wiederverwendbaren Zugangsdaten. Auch richtig: Erkennung fremder Access Points durch den WLAN-Controller (WIPS)."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. schnelles Roaming (IEEE 802.11r Fast Transition, dazu 802.11k/v): die 802.1X-Anmeldung muss beim Wechsel nicht neu durchlaufen werden",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. auf allen Geräten die Prüfung des RADIUS-Serverzertifikats fest einstellen (Servername und ausstellende CA), sonst meldet sich das Gerät auch bei einem fremden Server an",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. gleiche SSID und gleiches VLAN auf allen Access Points, zentrale Verwaltung (Controller) und ausreichende Überlappung der Funkzellen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. EAP-TLS mit Gerätezertifikaten statt Benutzername und Kennwort, ein gefälschter Access Point erbeutet dann keine wiederverwendbaren Zugangsdaten",
         "punkte": 2
        }
       ]
@@ -1967,7 +1967,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Regel, die der Router bei mehreren passenden Einträgen anwendet."
+       "Erläutern Sie, wie R1 ein Paket tatsächlich an den Next Hop 10.255.0.6 übergibt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -1979,11 +1979,11 @@
        "1"
       ],
       "loesung": [
-       "Longest Prefix Match: Von allen passenden Routen gewinnt die spezifischste mit dem längsten Präfix. Für 10.1.20.15 gewinnt deshalb /24 vor /16."
+       "Der Next Hop 10.255.0.6 muss in einem direkt angeschlossenen Netz von R1 liegen, z. B. einem Transfernetz. R1 ermittelt per ARP die MAC-Adresse von 10.255.0.6 und schickt den Rahmen an diese MAC-Adresse. Die Ziel-IP-Adresse im Paket bleibt unverändert."
       ],
       "hinweise": [
        {
-        "text": "Longest Prefix Match: die spezifischste Route mit dem längsten Präfix gewinnt, z. B. /24 vor /16",
+        "text": "10.255.0.6 muss in einem direkt angeschlossenen Netz liegen; R1 ermittelt per ARP dessen MAC-Adresse und schickt den Rahmen dorthin, die Ziel-IP im Paket bleibt unverändert",
         "punkte": 3
        }
       ]
@@ -2302,7 +2302,7 @@
       },
       "loesung": [
        "Die Regeln müssen für IPv4 und IPv6 getrennt gepflegt werden und die gleiche Schutzwirkung haben; eine Lücke im IPv6-Regelwerk umgeht sonst die IPv4-Regeln.",
-       "ICMPv6 darf nicht pauschal gesperrt werden: Neighbor Discovery und Packet Too Big sind für IPv6 nötig, weil Router nicht fragmentieren."
+       "IPv6-Tunnel wie 6in4 oder Teredo werden an der Firewall gesperrt. Sonst gelangt IPv6-Verkehr in IPv4-Paketen verpackt an den IPv6-Regeln vorbei."
       ],
       "hinweise": [
        {
@@ -2310,7 +2310,7 @@
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung, z. B. ICMPv6 gezielt erlauben (Neighbor Discovery, Packet Too Big), weil IPv6 ohne diese Nachrichten nicht funktioniert; nicht pauschal alles ICMP sperren",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. IPv6-Tunnel (z. B. 6in4, Teredo) an der Firewall sperren, sonst gelangt IPv6-Verkehr in IPv4 verpackt an den Regeln vorbei",
         "punkte": 3
        }
       ]
@@ -2571,7 +2571,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Authentifizierung sich für das WLAN der Beschäftigten eignet."
+       "Begründen Sie, warum der Internetverkehr der Gäste über eine eigene öffentliche IP-Adresse bzw. einen eigenen Anschluss läuft."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2580,11 +2580,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "WPA2- oder WPA3-Enterprise mit 802.1X und RADIUS: Jede Person meldet sich mit persönlichen Zugangsdaten an. Einzelne Konten können gesperrt werden, ohne ein gemeinsames Kennwort zu ändern."
+       "Rechtsverstöße oder Spam von Gästen würden sonst auf die öffentliche Adresse des Hotels zurückfallen. Landet sie auf einer Sperrliste, sind auch Mail und Buchungssystem des Hotels betroffen. Zudem belastet der Gästeverkehr nicht die Leitung des Betriebs."
       ],
       "hinweise": [
        {
-        "text": "WPA2/WPA3-Enterprise mit 802.1X und RADIUS: persönliche Zugangsdaten, Sperre einzelner Konten ohne Kennwortwechsel für alle",
+        "text": "Rechtsverstöße oder Spam von Gästen fallen sonst auf die Adresse des Hotels zurück, Sperrlisten treffen dann auch Mail und Buchungssystem; der Gästeverkehr belastet nicht die Leitung des Betriebs",
         "punkte": 3
        }
       ]
@@ -3648,7 +3648,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, was beim Ändern der Referenzbandbreite zu beachten ist."
+       "Beschreiben Sie, wie Sie einen bestimmten Weg bevorzugen, ohne die Referenzbandbreite zu ändern."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3657,11 +3657,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Referenzbandbreite muss auf allen Routern gleich hoch eingestellt werden. Sonst rechnen die Router mit unterschiedlichen Kosten und wählen ungünstige Wege."
+       "Die OSPF-Kosten der Schnittstellen auf dem gewünschten Weg werden von Hand niedriger gesetzt, z. B. mit ip ospf cost. Das geschieht auf beiden Seiten der Leitung, weil jeder Router die Kosten seiner ausgehenden Schnittstelle zählt."
       ],
       "hinweise": [
        {
-        "text": "auf allen Routern gleich hoch einstellen, sonst passen die Kosten nicht zusammen und es entstehen ungünstige Wege",
+        "text": "die OSPF-Kosten der Schnittstellen auf diesem Weg von Hand niedriger setzen (z. B. ip ospf cost), auf beiden Seiten der Leitung, weil jeder Router nur ausgehend zählt",
         "punkte": 3
        }
       ]
@@ -4476,7 +4476,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum alle Standorte gleich große, zusammenhängende Blöcke erhalten."
+       "Begründen Sie, warum das Gateway in allen VLAN-Netzen aller Standorte dieselbe Hostadresse erhält (z. B. immer .1)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -4485,11 +4485,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Jeder Standort ist mit einer einzigen Route (/20) erreichbar. Das hält die Routingtabellen klein und das Schema leicht verständlich."
+       "Eine einheitliche Regel erleichtert Konfiguration, Dokumentation und Fehlersuche: Techniker erkennen das Gateway jedes Netzes sofort, Tippfehler bei festen Einträgen werden seltener."
       ],
       "hinweise": [
        {
-        "text": "jeder Standort lässt sich mit einer Route (/20) erreichen, einfache Zusammenfassung und klares Schema",
+        "text": "eine einheitliche Regel erleichtert Konfiguration, Dokumentation und Fehlersuche; Techniker erkennen das Gateway sofort, Tippfehler bei festen Einträgen werden seltener",
         "punkte": 3
        }
       ]
@@ -7648,7 +7648,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie die Reihenfolge in zwei Punkten."
+       "Begründen Sie in zwei Punkten, warum die erweiterte Access-Liste nah an der Quelle und in eingehender Richtung (in) gebunden wird."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7657,16 +7657,16 @@
        "zeilen": 8
       },
       "loesung": [
-       "Die Einträge werden von oben nach unten geprüft, der erste Treffer entscheidet. Die spezielle Erlaubnis muss vor dem Verbot für den Server stehen.",
-       "Am Ende steht ein implizites deny any, daher ist das abschließende permit nötig. Erweiterte ACLs setzt man möglichst nah an der Quelle ein."
+       "Nah an der Quelle wird unerwünschter Verkehr früh verworfen und belastet keine weiteren Leitungen und Router. Weil eine erweiterte ACL Quelle, Ziel und Dienst prüft, trifft sie dort keinen anderen Verkehr.",
+       "In eingehender Richtung werden die Pakete schon vor der Routingentscheidung geprüft; verworfene Pakete kosten den Router keine weitere Arbeit."
       ],
       "hinweise": [
        {
-        "text": "Einträge werden von oben geprüft, der erste Treffer entscheidet: die Erlaubnis muss vor dem Verbot für den Server stehen",
+        "text": "nah an der Quelle: unerwünschter Verkehr wird früh verworfen und belastet keine weiteren Leitungen und Router; die erweiterte ACL prüft Quelle, Ziel und Dienst und trifft keinen anderen Verkehr",
         "punkte": 3
        },
        {
-        "text": "am Ende steht ein implizites deny any, daher ist das abschließende permit nötig",
+        "text": "eingehend: Pakete werden vor der Routingentscheidung geprüft, verworfene Pakete kosten den Router keine weitere Arbeit",
         "punkte": 3
        }
       ]
@@ -9476,7 +9476,7 @@
    ],
    "aufgabe": {
     "titel": "Volles Kamera-Subnetz ohne Umnummerierung erweitern",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie erweitern das Kameranetz."
     ],
@@ -9557,7 +9557,7 @@
       "text": [
        "Lösung A: Die Drucker ziehen nach 192.168.63.0/24, das Kameranetz behält seine Netzadresse und erhält die Maske 255.255.254.0. Ergänzen Sie die Werte."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -9592,20 +9592,11 @@
           ],
           "punkte": 1
          }
-        ],
-        [
-         "freie Hostadressen nach Kameras und Gateway (Anzahl)",
-         {
-          "loesung": [
-           "109"
-          ],
-          "punkte": 1
-         }
         ]
        ]
       },
       "loesung": [
-       "Kameranetz 192.168.60.0/23, Maske 255.255.254.0, Broadcast 192.168.61.255, Hosts 192.168.60.1 bis 192.168.61.254 (510). Frei nach 400 Kameras und Gateway: 510 − 401 = 109. Die 250 Kameras behalten Adresse und Gateway, nur die Maske ändert sich."
+       "Kameranetz 192.168.60.0/23, Maske 255.255.254.0, Broadcast 192.168.61.255, Hosts 192.168.60.1 bis 192.168.61.254 (510). Die 250 Kameras behalten Adresse und Gateway, nur die Maske ändert sich."
       ]
      },
      {
@@ -10573,7 +10564,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Sperrregel am Ende stehen muss."
+       "Begründen Sie, warum die Freigaben als Ziel die einzelnen Server und nicht das ganze Servernetz nennen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -10582,11 +10573,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Firewall prüft die Regeln von oben nach unten und wendet die erste passende an. Stünde die Sperrregel oben, würden auch HTTPS und DNS verworfen. Am Ende setzt sie das Prinzip der geringsten Rechte um."
+       "Mit dem ganzen Servernetz als Ziel könnte ein übernommener oder verlorener Scanner alle Server und Dienste dort erreichen. Freigegeben wird nur das Nötige: die Lagerverwaltung und der DNS-Server (Prinzip der geringsten Rechte)."
       ],
       "hinweise": [
        {
-        "text": "die Firewall prüft von oben nach unten und wendet die erste passende Regel an; stünde die Sperre oben, würden die Freigaben nie erreicht",
+        "text": "ein übernommener Scanner erreicht sonst alle Server und deren Dienste im Servernetz; nur das Nötige freigeben (geringste Rechte)",
         "punkte": 3
        }
       ]
@@ -12088,8 +12079,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Anschaffung 6 500 + 50 · 420 = 27.500,00 €",
-       "Wartung 6 500 · 0,12 · 5 = 3.900,00 €",
+       "Anschaffung 6.500 + 50 · 420 = 27.500,00 €",
+       "Wartung 6.500 · 0,12 · 5 = 3.900,00 €",
        "Betreuung 60 · 70 · 5 = 21.000,00 €",
        "Summe 52.400,00 €"
       ],
@@ -12408,7 +12399,7 @@
       },
       "loesung": [
        "240 · 220 = 52.800,00 €",
-       "52 800 + 3 000 = 55.800,00 €"
+       "52.800 + 3.000 = 55.800,00 €"
       ],
       "hinweise": [
        {
@@ -12432,7 +12423,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 2 800 + 1 200 = 6.800,00 €",
+       "2 · 2.800 + 1.200 = 6.800,00 €",
        "Wartung 5 · 300 = 1.500,00 €",
        "Summe 8.300,00 €"
       ],
@@ -12459,7 +12450,7 @@
       },
       "loesung": [
        "390 · 60 = 23.400,00 €",
-       "1 500 + 23 400 = 24.900,00 €"
+       "1.500 + 23.400 = 24.900,00 €"
       ],
       "hinweise": [
        {
@@ -12497,24 +12488,31 @@
      },
      {
       "nr": "c",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie mit den Ergebnissen aus Teil a, welche Kombination aus zwei Varianten über 5 Jahre am günstigsten ist."
+       "Für Variante B wird die Wartung mit 25,00 € pro Monat angesetzt. Berechnen Sie die kleinste Zahl voller Monate, nach der Variante B insgesamt günstiger ist als Variante C. Geben Sie das Ergebnis in Monaten an."
       ],
       "punkte": 3,
-      "angaben": 1,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "A + B = 64.100,00 €, A + C = 80.700,00 €, B + C = 33.200,00 €.",
-       "Am günstigsten ist die Kombination B + C mit 33.200,00 € über 5 Jahre."
+       "B einmalig 2 · 2.800,00 € + 1.200,00 € = 6.800,00 €, danach 25,00 € je Monat; C einmalig 1.500,00 €, danach 390,00 € je Monat",
+       "6.800 + 25 · n < 1.500 + 390 · n (Beträge in €), also 365 · n > 5.300 und n > 14,52",
+       "kleinste ganze Zahl: 15 Monate (nach 14 Monaten B 7.150,00 €, C 6.960,00 €; nach 15 Monaten B 7.175,00 €, C 7.350,00 €)"
       ],
       "hinweise": [
        {
-        "text": "B + C mit Begründung: alle drei Paare aus den Kosten der Teilaufgabe a gebildet und verglichen, B + C ist das günstigste Paar",
-        "punkte": 3
+        "text": "Kosten beider Varianten in Abhängigkeit von den Monaten aufgestellt",
+        "punkte": 1
+       },
+       {
+        "text": "auf den nächsten vollen Monat aufgerundet",
+        "punkte": 1
        }
       ]
      },
@@ -12703,7 +12701,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 14,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "ersatz_ergebnis": 53,
        "punkte_ergebnis": 1
       },
@@ -12756,16 +12754,16 @@
        "zeilen": 8
       },
       "loesung": [
-       "Zwei Core-Switches in getrennten Brandabschnitten, jeder Access-Switch mit je einer Leitung an beide Cores (MLAG), Gateway-Redundanz per VRRP.",
-       "Server mit zwei Netzwerkkarten an zwei Switches, doppelte Netzteile an getrennten Stromkreisen; die Arbeitsplätze der Stationen werden auf zwei Access-Switches verteilt."
+       "Die Server des KIS erhalten zwei Netzwerkkarten an zwei verschiedenen Switches (Teaming). Fällt ein Switch aus, läuft der Verkehr über die andere Karte weiter.",
+       "Die Switches erhalten doppelte Netzteile an getrennten Stromkreisen bzw. an einer USV; die Arbeitsplätze einer Station werden auf zwei Access-Switches verteilt."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. zwei Core-Switches in getrennten Brandabschnitten, jeder Access-Switch mit je einer Leitung an beide (MLAG), Gateway-Redundanz per VRRP",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Server des KIS mit zwei Netzwerkkarten an zwei verschiedenen Switches (Teaming), fällt ein Switch aus, läuft der Verkehr über die andere Karte",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Server mit zwei Netzwerkkarten an zwei Switches, doppelte Netzteile an getrennten Stromkreisen, Arbeitsplätze auf zwei Access-Switches verteilt",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. doppelte Netzteile der Switches an getrennten Stromkreisen bzw. USV, die Arbeitsplätze einer Station auf zwei Access-Switches verteilt",
         "punkte": 3
        }
       ]
@@ -14651,7 +14649,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 4 000 m."
       },
       "loesung": [
-       "4 280 · 45 = 192.600,00 €"
+       "4.280 · 45 = 192.600,00 €"
       ],
       "hinweise": [
        {
@@ -14704,7 +14702,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 1 400 m."
       },
       "loesung": [
-       "1 360 · 45 = 61.200,00 €"
+       "1.360 · 45 = 61.200,00 €"
       ],
       "hinweise": [
        {
@@ -15707,7 +15705,7 @@
        "form": "rechnen",
        "einheit": "Jahre",
        "ergebnis": 584942,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -19319,107 +19317,50 @@
    "herkunft": 25,
    "firma": "Bergbahnen Gipfelblick",
    "ausgangssituation": [
-    "Die Bergbahnen Gipfelblick betreiben einen Webserver (10.0.50.10) und ein Mail-Relay (10.0.50.20) in der DMZ. Das interne Netz ist 10.0.10.0/24, der interne Mailserver hat 10.0.10.25.",
-    "Mails aus dem Internet nimmt das Relay an, prüft sie und leitet sie an den internen Mailserver weiter. Die Firewall wendet die erste passende Regel an."
+    "Die Bergbahnen Gipfelblick betreiben ein Mail-Relay (10.0.50.20) in der DMZ. Es nimmt Mails aus dem Internet für die Domain gipfelblick.example an, prüft sie und leitet sie an den internen Mailserver (10.0.10.25) weiter. Ausgehende Mails gibt der interne Mailserver an das Relay, das sie ins Internet zustellt.",
+    "Seit einem Update nimmt das Relay Mails von jedem Absender an jede Domain an. Kurz darauf steht seine IP-Adresse auf mehreren Sperrlisten, Kunden erhalten Mails der Bergbahnen nicht mehr.",
+    "Es gehen täglich 12 000 Mails aus dem Internet ein, davon werden 35 % als Spam in die Quarantäne gelegt. Eine Mail ist im Mittel 60 KB groß, die Quarantäne bewahrt Mails 30 Tage auf. Es gilt 1 GB = 1 000 MB und 1 MB = 1 000 KB."
    ],
    "aufgabe": {
-    "titel": "Regelwerk für Webserver und Mail-Relay in der DMZ",
-    "punkte": 21,
+    "titel": "Mail-Relay in der DMZ gegen Missbrauch absichern",
+    "punkte": 22,
     "einleitung": [
-     "Sie erstellen das Regelwerk."
+     "Sie sichern das Relay ab."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "ermitteln",
       "text": [
-       "Ergänzen Sie das Regelwerk für den Zugriff aus dem Internet und den Mailweg nach innen."
+       "Ermitteln Sie die drei Zustellungen, die das Relay annehmen bzw. ausführen soll."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Nr.",
-        "Quelle",
-        "Ziel",
-        "Dienst",
-        "Aktion"
+       "form": "auswahl",
+       "optionen": [
+        "Ein Server im Internet liefert eine Mail an kasse@gipfelblick.example ein.",
+        "Ein Server im Internet liefert eine Mail an info@talhotel.example zur Weiterleitung ein.",
+        "Der interne Mailserver 10.0.10.25 übergibt eine Mail an kunde@urlaubsplan.example zum Versand.",
+        "Das Relay leitet eine geprüfte Mail an den internen Mailserver 10.0.10.25 weiter.",
+        "Das Relay liefert eine Mail aus dem Internet direkt an einen Arbeitsplatz-PC im Netz 10.0.10.0/24.",
+        "Ein Notebook im Gäste-WLAN versendet ohne Anmeldung über das Relay Mails an beliebige Domains."
        ],
-       "zeilen": [
-        [
-         "1",
-         "Internet",
-         "10.0.50.10",
-         {
-          "loesung": [
-           "TCP 443",
-           "HTTPS",
-           "443"
-          ],
-          "punkte": 1
-         },
-         "erlauben"
-        ],
-        [
-         "2",
-         "Internet",
-         "10.0.50.20",
-         {
-          "loesung": [
-           "TCP 25",
-           "SMTP",
-           "25"
-          ],
-          "punkte": 1
-         },
-         "erlauben"
-        ],
-        [
-         "3",
-         {
-          "loesung": [
-           "10.0.50.20"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "10.0.10.25"
-          ],
-          "punkte": 1
-         },
-         "TCP 25",
-         "erlauben"
-        ],
-        [
-         "4",
-         "beliebig",
-         "beliebig",
-         "alle",
-         {
-          "loesung": [
-           "verweigern",
-           "verwerfen",
-           "sperren",
-           "ablehnen"
-          ],
-          "punkte": 1
-         }
-        ]
+       "richtig": [
+        0,
+        2,
+        3
        ]
       },
       "loesung": [
-       "1: Internet zum Webserver HTTPS (TCP 443)",
-       "2: Internet zum Relay SMTP (TCP 25)",
-       "3: Relay 10.0.50.20 zum internen Mailserver 10.0.10.25, TCP 25",
-       "4: alles Übrige verweigern"
+       "Annehmen bzw. ausführen: eingehende Mail für die eigene Domain, ausgehende Mail vom internen Mailserver und die Weiterleitung geprüfter Mails an den internen Mailserver.",
+       "Abweisen: Weiterleitung für fremde Domains aus dem Internet oder ohne Anmeldung (Open Relay) und die direkte Zustellung an Arbeitsplätze."
       ]
      },
      {
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Mails aus dem Internet zuerst beim Relay in der DMZ ankommen und nicht direkt beim internen Mailserver."
+       "Begründen Sie, warum die Mails der Bergbahnen seit dem Update nicht mehr ankommen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19428,20 +19369,50 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Relay prüft die Mails auf Spam und Schadsoftware, bevor sie ins interne Netz gelangen. Aus dem Internet ist damit kein Server im internen Netz direkt erreichbar."
+       "Das Relay nimmt Mails an jede Domain an und ist damit ein Open Relay. Spammer haben darüber massenhaft Mails versendet. Fremde Mailserver fragen Sperrlisten ab und weisen Mails von dieser IP-Adresse ab, auch die echten Mails der Bergbahnen."
       ],
       "hinweise": [
        {
-        "text": "das Relay prüft Mails auf Spam und Schadsoftware, bevor sie ins interne Netz gelangen; aus dem Internet ist kein Server im internen Netz erreichbar",
+        "text": "das Relay ist ein Open Relay geworden, Spammer versenden darüber massenhaft Mails; seine IP-Adresse steht deshalb auf Sperrlisten, die fremde Mailserver abfragen und Mails von ihr abweisen",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der Quarantäne in GB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 7.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 000 · 0,35 = 4 200 Mails pro Tag",
+       "4 200 · 60 KB = 252 000 KB = 252 MB pro Tag",
+       "30 · 252 MB = 7 560 MB = 7,56 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Spam-Mails pro Tag bestimmt",
+        "punkte": 1
+       },
+       {
+        "text": "Datenmenge pro Tag bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Gefahren, wenn die DMZ beliebig ins interne Netz zugreifen darf."
+       "Erläutern Sie zwei Prüfungen, die das Relay vor der Weiterleitung einer eingehenden Mail durchführt."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -19450,82 +19421,46 @@
        "zeilen": 8
       },
       "loesung": [
-       "Ein übernommener Server in der DMZ dient als Sprungbrett zu internen Servern und Clients.",
-       "Schadsoftware breitet sich aus der DMZ ins interne Netz aus, oder interne Daten werden abgezogen."
+       "Empfängerprüfung gegen das Verzeichnis: Mails an nicht vorhandene Postfächer werden schon beim Einliefern abgewiesen.",
+       "Viren- und Anhangprüfung: Schadsoftware und ausführbare Anhänge werden erkannt und in die Quarantäne gelegt.",
+       "Auch richtig: Abfrage von Sperrlisten (DNSBL) oder Greylisting, bekannte Spam-Absender werden abgewiesen, unbekannte Server müssen die Zustellung später wiederholen."
       ],
       "hinweise": [
        {
-        "text": "je richtige Gefahr mit Erläuterung, z. B. ein übernommener Server dient als Sprungbrett zu internen Servern und Clients",
+        "text": "je richtige Prüfung mit Erläuterung, z. B. Empfängerprüfung gegen das Verzeichnis: Mails an nicht vorhandene Postfächer werden schon beim Einliefern abgewiesen",
         "punkte": 3
        },
        {
-        "text": "je richtige Gefahr mit Erläuterung, z. B. Schadsoftware breitet sich aus der DMZ ins interne Netz aus oder Daten werden abgezogen",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "begruenden",
-      "text": [
-       "Ein Kollege schlägt vor, in Regel 2 als Ziel 10.0.50.0/24 einzutragen. Begründen Sie, warum das ungünstig ist."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Die Freigabe gälte dann für alle Server der DMZ, auch für solche, die keinen Maildienst anbieten sollen. Freigaben werden nur so weit wie nötig erteilt (Least Privilege)."
-      ],
-      "hinweise": [
-       {
-        "text": "die Freigabe gälte für alle Server der DMZ, auch für solche ohne Maildienst; Freigaben nur so weit wie nötig (Least Privilege)",
+        "text": "je richtige Prüfung mit Erläuterung, z. B. Viren- und Anhangprüfung: Schadsoftware und ausführbare Anhänge werden erkannt und in die Quarantäne gelegt",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "ermitteln",
+      "operator": "beschreiben",
       "text": [
-       "Ermitteln Sie die Regel, die eine Verbindung von 198.51.100.7 zu 10.0.50.20 auf TCP 22 behandelt."
+       "Beschreiben Sie in zwei Punkten, wie die Verbindung zwischen fremden Mailservern und dem Relay verschlüsselt wird und welche Schwäche dieses Verfahren hat."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Regel 1",
-        "Regel 2",
-        "Regel 3",
-        "Regel 4"
-       ],
-       "richtig": [
-        3
-       ]
-      },
-      "loesung": [
-       "Regel 2 gilt nur für TCP 25, Regel 3 nur für das Relay als Quelle: erst Regel 4 passt und verweigert."
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie zwei Angaben, die zu jeder Regel dokumentiert werden."
-      ],
-      "punkte": 2,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 6
       },
       "loesung": [
-       "Zweck bzw. Begründung",
-       "Antragsteller bzw. Verantwortlicher",
-       "Datum und Ablaufdatum",
-       "Ticketnummer",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Mit STARTTLS bietet der Server nach dem Verbindungsaufbau Verschlüsselung an, beide Seiten schalten dann auf TLS um.",
+       "Schwäche: Das Angebot wird unverschlüsselt übertragen. Ein Angreifer dazwischen kann es unterdrücken, dann wird die Mail unverschlüsselt zugestellt. Abhilfe z. B. MTA-STS, das TLS für die Domain verbindlich macht."
+      ],
+      "hinweise": [
+       {
+        "text": "STARTTLS: der Server bietet nach dem Verbindungsaufbau Verschlüsselung an, beide Seiten schalten auf TLS um",
+        "punkte": 2
+       },
+       {
+        "text": "Schwäche: das Angebot geht unverschlüsselt über die Leitung, ein Angreifer kann es unterdrücken und die Mail läuft unverschlüsselt",
+        "punkte": 2
+       }
       ]
      }
     ]
@@ -19657,7 +19592,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Techniker des Herstellers persönliche Konten statt des gemeinsamen Kontos erhalten."
+       "Begründen Sie, warum Sicherheitsupdates auf dem Steuerungsrechner erst nach Freigabe durch den Hersteller eingespielt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19666,11 +19601,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Jede Anmeldung ist dann einer Person zuzuordnen. Scheidet ein Techniker aus, wird nur sein Konto gesperrt."
+       "Ein ungeprüftes Update kann die Maschinensteuerung stören und damit die Produktion stoppen; zudem können Gewährleistung oder Zulassung der Maschine entfallen. Bis zur Freigabe schützt die Abschottung des Produktionsnetzes den Rechner."
       ],
       "hinweise": [
        {
-        "text": "jede Anmeldung ist einer Person zuzuordnen (Nachvollziehbarkeit); ausgeschiedene Techniker lassen sich einzeln sperren",
+        "text": "ein ungeprüftes Update kann die Maschinensteuerung stören und die Produktion stoppen, Gewährleistung bzw. Zulassung der Maschine können entfallen; bis zur Freigabe schützt die Abschottung des Produktionsnetzes",
         "punkte": 3
        }
       ]
@@ -19768,11 +19703,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ungenutzte Ports werden abgeschaltet oder in ein Gäste-VLAN gelegt, das nur ins Internet darf. Eigene Geräte erhalten über 802.1X ihr VLAN."
+       "Ungenutzte Ports werden abgeschaltet oder in ein Gäste-VLAN gelegt, das nur ins Internet darf. Besucher nutzen statt der Dose das Gäste-WLAN."
       ],
       "hinweise": [
        {
-        "text": "je richtige Behandlung mit Beschreibung, z. B. ungenutzte Ports abschalten bzw. ins Gäste-VLAN mit nur Internetzugang, eigene Geräte per 802.1X",
+        "text": "je richtige Behandlung mit Beschreibung, z. B. ungenutzte Ports abschalten bzw. ins Gäste-VLAN mit nur Internetzugang legen, Besucher nutzen das Gäste-WLAN",
         "punkte": 3
        }
       ]
@@ -20015,7 +19950,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Sie vor p=reject prüfen, von welchen Servern die nicht bestandenen Mails stammen."
+       "Begründen Sie, warum DMARC nicht vor Mails mit der Absenderdomain torbogen-verwaltunq.example (q statt g) schützt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20024,11 +19959,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Darunter können legitime Absender sein, z. B. ein vergessener Dienst für den Rechnungsversand. Ihre Mails würden mit p=reject abgewiesen."
+       "DMARC schützt nur Mails, die die eigene Domain als Absender tragen. Die ähnlich aussehende Domain gehört dem Angreifer; er kann für sie eigene gültige SPF- und DKIM-Einträge setzen, die Mails bestehen die Prüfung."
       ],
       "hinweise": [
        {
-        "text": "darunter können legitime Absender sein, z. B. ein vergessener Dienst für den Rechnungsversand, deren Mails sonst abgewiesen würden",
+        "text": "DMARC prüft nur Mails mit der eigenen Domain; die ähnliche Domain gehört dem Angreifer, der für sie eigene gültige SPF- und DKIM-Einträge setzen kann",
         "punkte": 3
        }
       ]
@@ -20085,7 +20020,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Punkten, wie Sie die Geräte netzwerktechnisch trennen."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Geräte netzwerktechnisch trennen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -20099,11 +20034,11 @@
       ],
       "hinweise": [
        {
-        "text": "eigene VLANs je Geräteart (Heizung, Zutritt, Kameras), Verkehr zwischen den Netzen nur über die Firewall",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. eigene VLANs je Geräteart (Heizung, Zutritt, Kameras), Verkehr zwischen den Netzen nur über die Firewall",
         "punkte": 3
        },
        {
-        "text": "die Firewall erlaubt nur nötige Verbindungen, z. B. Kameras nur zum Videoserver, Verwaltung der Geräte nur von Admin-PCs",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. die Firewall erlaubt nur nötige Verbindungen, z. B. Kameras nur zum Videoserver, Verwaltung der Geräte nur von Admin-PCs",
         "punkte": 3
        }
       ]
@@ -20505,7 +20440,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Punkten, wie die Disponenten künftig von zu Hause auf den Terminalserver zugreifen."
+       "Beschreiben Sie zwei Maßnahmen, mit denen die Disponenten künftig sicher von zu Hause auf den Terminalserver zugreifen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -20519,11 +20454,11 @@
       ],
       "hinweise": [
        {
-        "text": "Verbindung nur über VPN mit MFA, der Terminalserver ist aus dem Internet nicht mehr erreichbar",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Verbindung nur über VPN mit MFA, der Terminalserver ist aus dem Internet nicht mehr erreichbar",
         "punkte": 2
        },
        {
-        "text": "Zugang nur für berechtigte Disponenten, Anmeldungen werden überwacht und Häufungen lösen einen Alarm aus",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Zugang nur für berechtigte Disponenten, Anmeldungen werden überwacht und Häufungen lösen einen Alarm aus",
         "punkte": 2
        }
       ]
@@ -20586,7 +20521,7 @@
        "form": "rechnen",
        "einheit": "Millionen Jahre",
        "ergebnis": 256,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -20660,31 +20595,26 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie ein WLAN-Konzept für drei Gruppen: Mitarbeiter, Erntehelfer und Gäste sowie die Technik."
+       "Die Steuerung der Kühlräume beherrscht nur WPA2. Der Hersteller empfiehlt deshalb den WPA3-Übergangsmodus (WPA2 und WPA3 in einer SSID). Beschreiben Sie zwei Schwächen dieses Modus mit je einer Abhilfe."
       ],
       "punkte": 6,
-      "angaben": 3,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 8
       },
       "loesung": [
-       "Mitarbeiter: WPA2- oder WPA3-Enterprise mit persönlicher Anmeldung (802.1X), eigenes VLAN.",
-       "Erntehelfer und Gäste: eigene SSID mit Captive Portal oder befristeten Zugangsdaten, nur Internet, Client-Isolation.",
-       "Technik: eigene SSID oder Kabel in einem getrennten VLAN, Zugriff nur auf die nötigen Server."
+       "Downgrade: Ein gefälschter Access Point mit derselben SSID bietet nur WPA2 an. Geräte melden sich dann per WPA2 an, der mitgeschnittene Handshake ist wieder offline angreifbar. Abhilfe: Alle WPA3-fähigen Geräte kommen in eine eigene SSID nur mit WPA3.",
+       "PMF (802.11w) ist im Übergangsmodus nur optional. Gefälschte Abmelderahmen (Deauthentication) trennen WPA2-Geräte vom Netz, z. B. um einen neuen Handshake zu erzwingen. Abhilfe: Altgeräte wie die Kühlraumsteuerung per Kabel oder über eine eigene SSID in einem getrennten VLAN anbinden."
       ],
       "hinweise": [
        {
-        "text": "Mitarbeiter: WPA2- bzw. WPA3-Enterprise mit persönlicher Anmeldung (802.1X), eigenes VLAN",
-        "punkte": 2
+        "text": "je richtige Schwäche mit Abhilfe, z. B. Downgrade: ein gefälschter Access Point mit derselben SSID bringt Geräte dazu, sich per WPA2 anzumelden, der Handshake ist wieder offline angreifbar; Abhilfe: WPA3-fähige Geräte in eine SSID nur mit WPA3",
+        "punkte": 3
        },
        {
-        "text": "Erntehelfer und Gäste: eigene SSID mit Captive Portal oder befristeten Zugangsdaten, nur Internet, Client-Isolation",
-        "punkte": 2
-       },
-       {
-        "text": "Kasse, Warenwirtschaft und Kühlräume: eigene SSID oder Kabel in getrenntem VLAN, Zugriff nur auf die nötigen Server",
-        "punkte": 2
+        "text": "je richtige Schwäche mit Abhilfe, z. B. Geschützte Verwaltungsrahmen (PMF, 802.11w) sind im Übergangsmodus nur optional, gefälschte Abmelderahmen trennen WPA2-Geräte vom Netz; Abhilfe: Altgeräte über Kabel oder eigene SSID in einem getrennten VLAN anbinden",
+        "punkte": 3
        }
       ]
      },
@@ -20718,9 +20648,9 @@
    "herkunft": 200,
    "firma": "Pflanzenversand Grünzweig",
    "ausgangssituation": [
-    "Der Pflanzenversand Grünzweig macht in den 5 Tagen vor dem Valentinstag 1,2 Mio. € Umsatz, rund um die Uhr gleich verteilt. Der Deckungsbeitrag beträgt 35 % des Umsatzes. Der Webshop läuft bei einem Hoster mit 1 Gbit/s Anbindung.",
+    "Der Pflanzenversand Grünzweig macht in den 5 Tagen vor dem Valentinstag 1.200.000,00 € Umsatz, rund um die Uhr gleich verteilt. Der Deckungsbeitrag beträgt 35 % des Umsatzes. Der Webshop läuft bei einem Hoster mit 1 Gbit/s Anbindung.",
     "Am 12. Februar war der Shop 6 Stunden nicht erreichbar. Die Analyse zeigt: 40 Gbit/s DNS-Antworten aus dem Internet trafen den Shop. Kurz vorher kam eine E-Mail mit einer Lösegeldforderung.",
-    "Eine DNS-Anfrage ist 64 Byte groß, die Antwort 3 200 Byte. Ein DDoS-Schutzdienst des Hosters kostet 490,00 € pro Monat."
+    "Eine DNS-Anfrage ist 64 Byte groß, die Antwort 3.200 Byte. Ein DDoS-Schutzdienst des Hosters kostet 490,00 € pro Monat."
    ],
    "aufgabe": {
     "titel": "DDoS-Angriff vor dem Valentinstag",
@@ -21048,11 +20978,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen. Schadsoftware kann so Daten abfließen lassen oder Befehle holen. Das Ziel wird auf den Zahlungsdienstleister begrenzt."
+       "Die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen. Schadsoftware auf einem Automaten kann so unbemerkt Daten abfließen lassen oder Befehle von einem fremden Server holen."
       ],
       "hinweise": [
        {
-        "text": "die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen, Schadsoftware kann Daten abfließen lassen oder Befehle holen; Ziel auf den Zahlungsdienstleister begrenzen",
+        "text": "die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen; Schadsoftware auf einem Automaten kann so Daten abfließen lassen oder Befehle von einem fremden Server holen",
         "punkte": 3
        }
       ]
