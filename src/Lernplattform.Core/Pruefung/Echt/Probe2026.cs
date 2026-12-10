@@ -13,14 +13,15 @@ public sealed record ProbeLauf(string Fachrichtung, string Rolle, IReadOnlyList<
 /// U525 (Weisung P12-802, Nico 10.12.2026 19:05 MEZ „Ja, so bauen“, Entwurf U525-15): Probeklausur aus den Übungsaufgaben 2026.
 /// Abnahmesaetze aus Meldung U525-15:
 /// <list type="number">
-/// <item>„Starten“ zieht je Thema des Bereichs (AP1 ohne WiSo) eine Übungsaufgabe der Sicht per Zufall; die Aufgaben der zuletzt
-/// gezogenen Probeklausur desselben Bereichs werden gemieden, solange das Thema andere hat (<see cref="Ziehen"/>).</item>
+/// <item>„Starten“ zieht per Zufall genau 4 Übungsaufgaben der Sicht (AP1 ohne WiSo) mit zusammen genau 100 Punkten (Strukturblatt
+/// 2026, Weisung P12-812/813): ab 4 Themen 4 verschiedene, Themen und Aufgaben der zuletzt gezogenen Probeklausur desselben Bereichs
+/// nachrangig (<see cref="Ziehen"/>).</item>
 /// <item>Ablauf, Uhr (Minuten des Bereichs), Anlagen, Abgabe, Selbstbewertung und Ergebnisseite wie beim echten Format: die Aufgaben
 /// werden zu einem Satz zusammengesetzt (<see cref="Bauen"/>, Anlagen fortlaufend nummeriert), der im Ablauf der Pruefung laeuft.</item>
 /// <item>Eigene Art <see cref="Art"/> ohne Note, nicht im Gesamtergebnis; jede Aufgabe zaehlt als bearbeitete Übung ueber ihre
 /// Kennung (<see cref="Aufgaben"/>, gelesen von <see cref="Uebung2026.Letzte"/>).</item>
-/// <item>Ohne Übungen im Bereich ist „Starten“ ausgegraut (<see cref="Themen"/> = 0).</item>
-/// <item>Minuten = Pruefungszeit des Bereichs, Aufgaben = Zahl der Themen mit Übungen.</item>
+/// <item>Ohne 100er-Kombination ist „Starten“ ausgegraut (<see cref="Startbar"/>), ohne Übungen ebenso.</item>
+/// <item>Minuten = Pruefungszeit des Bereichs, Aufgaben = <see cref="AufgabenJeLauf"/>.</item>
 /// </list>
 /// </summary>
 public static class Probe2026
@@ -64,26 +65,233 @@ public static class Probe2026
     public static IReadOnlyList<Uebungsaufgabe> Pool(IReadOnlyList<Uebungsaufgabe> uebungen, int alteVerbleibend, bool probe = false) =>
         Uebung2026.Sichtbar(uebungen.Count, alteVerbleibend, probe) ? uebungen : [];
 
-    /// <summary>Abnahmesatz 4: „Starten“ nur mit mindestens einem Thema mit Übungen.</summary>
-    public static bool Startbar(IReadOnlyList<Uebungsaufgabe> pool) => pool.Count > 0;
+    /// <summary>Strukturblatt 2026 Abschnitt 1 (Weisung P12-812, Nico 10.12.2026 21:04 MEZ): offene Bereiche immer 4 Aufgaben.</summary>
+    public const int AufgabenJeLauf = 4;
+
+    /// <summary>Strukturblatt 2026 Abschnitt 1: Summe genau 100 Punkte.</summary>
+    public const int Summe = 100;
+
+    /// <summary>
+    /// P12-812 Abnahmesatz 3: „Starten“ nur, wenn es 4 Übungsaufgaben nach der Themenregel mit zusammen genau 100 Punkten gibt
+    /// (sonst ausgegraut, nie still weniger oder mehr).
+    /// </summary>
+    public static bool Startbar(IReadOnlyList<Uebungsaufgabe> pool) => Kombinationen(pool) > 0;
 
     /// <summary>Die Übungsaufgaben je Thema, Themen in der Reihenfolge ihres ersten Auftretens (Reihenfolge der Datei).</summary>
     public static IReadOnlyList<IReadOnlyList<Uebungsaufgabe>> Themen(IReadOnlyList<Uebungsaufgabe> pool) =>
         [.. pool.GroupBy(a => a.Thema, StringComparer.Ordinal).Select(g => (IReadOnlyList<Uebungsaufgabe>)[.. g])];
 
     /// <summary>
-    /// Abnahmesatz 1: je Thema eine Aufgabe per Zufall; Aufgaben aus <paramref name="zuletzt"/> nur, wenn das Thema keine andere hat.
+    /// Erlaubte Themenwahlen (P12-812 Abnahmesatz 1) als Vielfachheit je Thema (Index in <see cref="Themen"/>): ab 4 Themen 4
+    /// verschiedene; mit weniger Themen jedes Thema einmal und die fehlenden Plaetze mit verschiedenen Themen ein zweites Mal
+    /// (FISI B2 mit 3 Themen: ein Thema zweimal).
+    /// </summary>
+    internal static IEnumerable<int[]> Themenwahlen(int themen)
+    {
+        if (themen == 0)
+        {
+            yield break;
+        }
+        var zusatz = Math.Max(0, AufgabenJeLauf - themen);
+        var grund = themen >= AufgabenJeLauf ? 0 : 1;
+        var auswahl = themen >= AufgabenJeLauf ? AufgabenJeLauf : zusatz;
+        foreach (var teil in Teilmengen(themen, auswahl))
+        {
+            var wahl = Enumerable.Repeat(grund, themen).ToArray();
+            foreach (var i in teil)
+            {
+                wahl[i]++;
+            }
+            yield return wahl;
+        }
+    }
+
+    private static IEnumerable<int[]> Teilmengen(int n, int k)
+    {
+        if (k > n)
+        {
+            yield break;
+        }
+        var idx = Enumerable.Range(0, k).ToArray();
+        while (true)
+        {
+            yield return [.. idx];
+            var i = k - 1;
+            while (i >= 0 && idx[i] == n - k + i)
+            {
+                i--;
+            }
+            if (i < 0)
+            {
+                yield break;
+            }
+            idx[i]++;
+            for (var j = i + 1; j < k; j++)
+            {
+                idx[j] = idx[j - 1] + 1;
+            }
+        }
+    }
+
+    /// <summary>Zahl der Wege, aus den Aufgaben eines Themas k verschiedene mit Punktsumme s zu waehlen (Index s, 0..Summe).</summary>
+    private static long[] Wege(IReadOnlyList<Uebungsaufgabe> aufgaben, int k)
+    {
+        var dp = new long[k + 1, Summe + 1];
+        dp[0, 0] = 1;
+        foreach (var a in aufgaben)
+        {
+            var p = a.Aufgabe.Punkte;
+            for (var j = k; j >= 1; j--)
+            {
+                for (var s = Summe; s >= p; s--)
+                {
+                    dp[j, s] = checked(dp[j, s] + dp[j - 1, s - p]);
+                }
+            }
+        }
+        return [.. Enumerable.Range(0, Summe + 1).Select(s => dp[k, s])];
+    }
+
+    /// <summary>Zahl der 100er-Kombinationen einer Themenwahl (je Thema verschiedene Aufgaben, ungeordnet).</summary>
+    private static long Kombinationen(IReadOnlyList<IReadOnlyList<Uebungsaufgabe>> themen, int[] wahl)
+    {
+        var summe = new long[Summe + 1];
+        summe[0] = 1;
+        for (var t = 0; t < themen.Count; t++)
+        {
+            if (wahl[t] == 0)
+            {
+                continue;
+            }
+            var w = Wege(themen[t], wahl[t]);
+            var neu = new long[Summe + 1];
+            for (var s = 0; s <= Summe; s++)
+            {
+                for (var x = 0; s + x <= Summe && summe[s] != 0; x++)
+                {
+                    neu[s + x] = checked(neu[s + x] + summe[s] * w[x]);
+                }
+            }
+            summe = neu;
+        }
+        return summe[Summe];
+    }
+
+    /// <summary>P12-812 Abnahmesatz 3: alle 100er-Kombinationen eines Pools ueber alle erlaubten Themenwahlen (fuer Meldung und Tests).</summary>
+    public static long Kombinationen(IReadOnlyList<Uebungsaufgabe> pool)
+    {
+        var themen = Themen(pool);
+        return Themenwahlen(themen.Count).Aggregate(0L, (n, wahl) => checked(n + Kombinationen(themen, wahl)));
+    }
+
+    /// <summary>
+    /// P12-812 (Nico 21:04 MEZ „genau nach dem Strukturblatt“): immer 4 Aufgaben mit zusammen genau 100 Punkten, Punkte nie
+    /// umgerechnet. Themenwahl per Zufall, Themen der zuletzt gezogenen Probeklausur nachrangig (ueber mehrere Laeufe kommt jedes
+    /// dran); je Wahl gleich verteilt eine Kombination mit 100 Punkten, Aufgaben aus <paramref name="zuletzt"/> nur, wenn es ohne sie
+    /// keine Kombination gibt. Keine Kombination: leere Liste (der Aufrufer startet nicht, die Zeile ist ausgegraut).
     /// </summary>
     public static IReadOnlyList<Uebungsaufgabe> Ziehen(IReadOnlyList<Uebungsaufgabe> pool, IReadOnlySet<string> zuletzt, Random zufall)
     {
-        var gezogen = new List<Uebungsaufgabe>();
-        foreach (var thema in Themen(pool))
+        var themen = Themen(pool);
+        // je Thema ohne die zuletzt gezogenen Aufgaben, solange das Thema andere hat
+        var ohneZuletzt = themen.Select(t => t.Where(a => !zuletzt.Contains(a.Kennung)).ToList() is { Count: > 0 } neu
+            ? (IReadOnlyList<Uebungsaufgabe>)neu : t).ToList();
+        var zuletztThemen = themen.Select(t => t.Any(a => zuletzt.Contains(a.Kennung))).ToList();
+        // Themenwahlen gemischt, dann die mit weniger zuletzt gezogenen Themen zuerst (stabil sortiert)
+        var wahlen = Themenwahlen(themen.Count).OrderBy(_ => zufall.Next())
+            .OrderBy(w => Enumerable.Range(0, w.Length).Sum(i => w[i] > 0 && zuletztThemen[i] ? 1 : 0)).ToList();
+        foreach (var quelle in new[] { ohneZuletzt, themen })
         {
-            var neu = thema.Where(a => !zuletzt.Contains(a.Kennung)).ToList();
-            var kandidaten = neu.Count > 0 ? neu : [.. thema];
-            gezogen.Add(kandidaten[zufall.Next(kandidaten.Count)]);
+            foreach (var wahl in wahlen)
+            {
+                if (Kombinationen(quelle, wahl) > 0)
+                {
+                    return Waehlen(quelle, wahl, zufall);
+                }
+            }
         }
-        return gezogen;
+        return [];
+    }
+
+    /// <summary>Eine der 100er-Kombinationen der Themenwahl, jede gleich wahrscheinlich; Reihenfolge der Themen wie in der Datei.</summary>
+    private static List<Uebungsaufgabe> Waehlen(IReadOnlyList<IReadOnlyList<Uebungsaufgabe>> themen, int[] wahl, Random zufall)
+    {
+        var genutzt = Enumerable.Range(0, themen.Count).Where(t => wahl[t] > 0).ToList();
+        var wege = genutzt.Select(t => Wege(themen[t], wahl[t])).ToList();
+        // rest[i][s]: Wege, mit den Themen i.. genau s Punkte zu erreichen
+        var rest = new long[genutzt.Count + 1][];
+        rest[genutzt.Count] = new long[Summe + 1];
+        rest[genutzt.Count][0] = 1;
+        for (var i = genutzt.Count - 1; i >= 0; i--)
+        {
+            rest[i] = new long[Summe + 1];
+            for (var s = 0; s <= Summe; s++)
+            {
+                for (var x = 0; x <= s; x++)
+                {
+                    rest[i][s] = checked(rest[i][s] + wege[i][x] * rest[i + 1][s - x]);
+                }
+            }
+        }
+        var ergebnis = new List<Uebungsaufgabe>();
+        var offen = Summe;
+        for (var i = 0; i < genutzt.Count; i++)
+        {
+            var ziel = Gewichtet(Enumerable.Range(0, offen + 1).Select(x => wege[i][x] * rest[i + 1][offen - x]).ToList(), zufall);
+            ergebnis.AddRange(Teilmenge(themen[genutzt[i]], wahl[genutzt[i]], ziel, zufall));
+            offen -= ziel;
+        }
+        return ergebnis;
+    }
+
+    /// <summary>Index mit Wahrscheinlichkeit proportional zum Gewicht.</summary>
+    private static int Gewichtet(IReadOnlyList<long> gewichte, Random zufall)
+    {
+        var wurf = zufall.NextInt64(gewichte.Sum());
+        for (var i = 0; i < gewichte.Count; i++)
+        {
+            if (wurf < gewichte[i])
+            {
+                return i;
+            }
+            wurf -= gewichte[i];
+        }
+        throw new InvalidOperationException("Gewichte leer");
+    }
+
+    /// <summary>k verschiedene Aufgaben des Themas mit Punktsumme s, jede solche Auswahl gleich wahrscheinlich (Reihenfolge der Datei).</summary>
+    private static List<Uebungsaufgabe> Teilmenge(IReadOnlyList<Uebungsaufgabe> aufgaben, int k, int s, Random zufall)
+    {
+        // ab[i][j, x]: Wege mit den Aufgaben i.. genau j Stueck und x Punkte
+        var ab = new long[aufgaben.Count + 1][,];
+        ab[aufgaben.Count] = new long[k + 1, s + 1];
+        ab[aufgaben.Count][0, 0] = 1;
+        for (var i = aufgaben.Count - 1; i >= 0; i--)
+        {
+            var p = aufgaben[i].Aufgabe.Punkte;
+            ab[i] = (long[,])ab[i + 1].Clone();
+            for (var j = 1; j <= k; j++)
+            {
+                for (var x = p; x <= s; x++)
+                {
+                    ab[i][j, x] = checked(ab[i][j, x] + ab[i + 1][j - 1, x - p]);
+                }
+            }
+        }
+        var gewaehlt = new List<Uebungsaufgabe>();
+        int jr = k, xr = s;
+        for (var i = 0; i < aufgaben.Count && jr > 0; i++)
+        {
+            var p = aufgaben[i].Aufgabe.Punkte;
+            var mit = p <= xr ? ab[i + 1][jr - 1, xr - p] : 0;
+            if (mit > 0 && zufall.NextInt64(ab[i][jr, xr]) < mit)
+            {
+                gewaehlt.Add(aufgaben[i]);
+                jr--;
+                xr -= p;
+            }
+        }
+        return gewaehlt;
     }
 
     /// <summary>Kennungen der zuletzt gezogenen Probeklausur dieses Bereichs (AP1 gilt fuer alle Fachrichtungen); Verlauf neueste zuerst.</summary>

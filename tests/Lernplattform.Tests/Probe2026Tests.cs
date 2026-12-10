@@ -16,16 +16,20 @@ namespace Lernplattform.Tests;
 /// <summary>
 /// U525 (Weisung P12-802, Nico 10.12.2026 19:05 MEZ „Ja, so bauen“, Entwurf U525-15): Probeklausur aus den Übungsaufgaben 2026.
 /// Abnahmesaetze (Meldung U525-15), je mit Gegenprobe:
-/// (1) je Thema eine Übungsaufgabe per Zufall, die der letzten Probeklausur desselben Bereichs gemieden, solange das Thema andere hat;
+/// (1) genau 4 Übungsaufgaben mit zusammen genau 100 Punkten per Zufall (Strukturblatt 2026, P12-812/813), die der letzten
+/// Probeklausur desselben Bereichs nachrangig;
 /// (2) Ablauf, Uhr, Anlagen, Abgabe und Selbstbewertung wie im echten Format (ein zusammengesetzter Satz im Ablauf der Pruefung);
 /// (3) eigene Art probe_2026 ohne Note, nicht im Gesamtergebnis, jede Aufgabe zaehlt als bearbeitete Übung (DEIN STAND, Dashboard);
-/// (4) ohne Übungen (oder solange der Teil noch alte zeigt) ausgegraut; (5) Minuten des Bereichs, Aufgaben = Themen mit Übungen.
+/// (4) ohne Übungen (oder solange der Teil noch alte zeigt) oder ohne 100er-Kombination ausgegraut; (5) Minuten des Bereichs.
 /// </summary>
 public class Probe2026Tests
 {
     private const string Fr = "dv";
 
-    /// <summary>Sechs Übungsaufgaben DV Bereich 1 aus der Probe DV-1: Themen A (701, 702), B (703, zwei Anlagen), C (704, Ersatzwert), D (705, 706).</summary>
+    /// <summary>
+    /// Sechs Übungsaufgaben DV Bereich 1 aus der Probe DV-1: Themen A (701 24 P., 702 26 P.), B (703 25 P., zwei Anlagen), C (704 25 P.,
+    /// Ersatzwert), D (705 26 P., 706 24 P.).
+    /// </summary>
     private static byte[] Datei()
     {
         var json = (JsonObject)JsonNode.Parse(Uebung2026.ProbeDatei())!;
@@ -38,6 +42,15 @@ public class Probe2026Tests
             u["herkunft"] = n;
             u["thema"] = "Thema " + thema;
             u["firma"] = "Firma " + n.ToString(CultureInfo.InvariantCulture);
+            // P12-812: Punkte 24/26 (A), 25 (B), 25 (C), 26/24 (D) -> genau zwei 100er-Kombinationen 701+703+704+705, 702+703+704+706
+            var teile = (JsonArray)u["aufgabe"]!["teile"]!;
+            if (n is 702 or 705 or 703 or 704)
+            {
+                var angaben = n is 702 or 705 ? 4 : 3;                    // f (Nennen, 1 Punkt je Angabe): 4 oder 3 statt 2 Angaben
+                teile[7]!["angaben"] = angaben;
+                teile[7]!["punkte"] = angaben;
+                u["aufgabe"]!["punkte"] = 22 + angaben;
+            }
             if (n == 703)
             {
                 var zweite = u["anlagen"]![0]!.DeepClone().AsObject();
@@ -82,24 +95,68 @@ public class Probe2026Tests
     // -- (1) Ziehen -----------------------------------------------------------------------------------
 
     [Fact]
-    public void A1_Ziehen_JeThemaEine_PerZufall_OhneDirekteWiederholung()
+    public void A1_Ziehen_VierAufgaben_Genau100_PerZufall_OhneDirekteWiederholung()
     {
         var pool = Bestand.Fuer(Fr, EchtSaetze.B1);
         var leer = new HashSet<string>(StringComparer.Ordinal);
+        Assert.Equal(2, Probe2026.Kombinationen(pool));
         var gezogen = Probe2026.Ziehen(pool, leer, new Random(1));
         Assert.Equal(["Thema A", "Thema B", "Thema C", "Thema D"], gezogen.Select(a => a.Thema));
-        // Zufall: ueber viele Zuege kommt jede Aufgabe von A und D vor
-        var alle = Enumerable.Range(0, 60).SelectMany(s => Probe2026.Ziehen(pool, leer, new Random(s))).Select(a => a.Kennung).ToHashSet();
-        Assert.Equal(6, alle.Count);
-        // ohne direkte Wiederholung: 701 und 705 der letzten Probeklausur kommen nie, solange A und D andere haben; B und C haben nur eine
+        Assert.Equal(100, gezogen.Sum(a => a.Aufgabe.Punkte));
+        // Zufall: beide 100er-Kombinationen kommen vor, nie eine andere (701+706 waeren 98, 702+705 waeren 102)
+        var zuege = Enumerable.Range(0, 200).Select(s => string.Join("+", Probe2026.Ziehen(pool, leer, new Random(s)).Select(a => a.Herkunft))).ToHashSet();
+        Assert.Equal(["701+703+704+705", "702+703+704+706"], zuege.Order());
+        // ohne direkte Wiederholung: nach 701/705 kommt immer die andere Kombination
         var zuletzt = new HashSet<string>(["dv_b1_u701", "dv_b1_u703", "dv_b1_u704", "dv_b1_u705"], StringComparer.Ordinal);
         foreach (var s in Enumerable.Range(0, 60))
         {
             Assert.Equal(["dv_b1_u702", "dv_b1_u703", "dv_b1_u704", "dv_b1_u706"], Probe2026.Ziehen(pool, zuletzt, new Random(s)).Select(a => a.Kennung));
         }
-        // Gegenprobe: ohne Meiden kommen 701 und 705 vor
-        Assert.Contains("dv_b1_u701", alle);
-        Assert.Contains("dv_b1_u705", alle);
+        // Gegenprobe: ohne 100er-Kombination (nur die 24er) zieht nichts und ist ausgegraut, nie still weniger oder mehr
+        var ohne = pool.Where(a => a.Aufgabe.Punkte != 26).ToList();
+        Assert.Equal(0, Probe2026.Kombinationen(ohne));
+        Assert.Empty(Probe2026.Ziehen(ohne, leer, new Random(1)));
+        Assert.False(Probe2026.Startbar(ohne));
+    }
+
+    /// <summary>
+    /// P12-812 Abnahmesatz 1: mit 7 Themen 4 verschiedene, die zuletzt gezogenen nachrangig (ueber zwei Laeufe kommt jedes dran); mit 3
+    /// Themen ein Thema zweimal, nie dieselbe Aufgabe zweimal. Synthetische Pools (nur Thema und Punkte zaehlen).
+    /// </summary>
+    [Fact]
+    public void A1_Themenwahl_SiebenUndDreiThemen()
+    {
+        var vorlage = A(701);
+        Uebungsaufgabe U(string thema, int nr, int punkte)
+        {
+            var aufgabe = vorlage.Aufgabe with { Punkte = punkte };
+            return vorlage with { Kennung = $"t{thema}{nr}", Thema = thema, Satz = vorlage.Satz with { Aufgaben = [aufgabe] } };
+        }
+        var sieben = (from th in "ABCDEFG" from nr in Enumerable.Range(0, 4) select U(th.ToString(), nr, 25)).ToList();
+        Assert.Equal(35 * 256, Probe2026.Kombinationen(sieben));       // 35 Themenwahlen, je 4^4 Kombinationen
+        var leer = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var s in Enumerable.Range(0, 200))
+        {
+            var z = Probe2026.Ziehen(sieben, leer, new Random(s));
+            Assert.Equal(4, z.Select(a => a.Thema).Distinct().Count());
+            Assert.Equal(100, z.Sum(a => a.Aufgabe.Punkte));
+            // naechster Lauf: von den 3 anderen Themen fehlt keines
+            var danach = Probe2026.Ziehen(sieben, z.Select(a => a.Kennung).ToHashSet(StringComparer.Ordinal), new Random(s + 1000));
+            Assert.Equal(7, z.Concat(danach).Select(a => a.Thema).Distinct().Count());
+        }
+        var drei = (from th in "ABC" from nr in Enumerable.Range(0, 3) select U(th.ToString(), nr, 25)).ToList();
+        // je Doppel-Thema 3 Paare * 3 * 3 = 27, drei Doppel-Themen
+        Assert.Equal(81, Probe2026.Kombinationen(drei));
+        foreach (var s in Enumerable.Range(0, 200))
+        {
+            var z = Probe2026.Ziehen(drei, leer, new Random(s));
+            Assert.Equal(4, z.Count);
+            Assert.Equal(4, z.Select(a => a.Kennung).Distinct().Count());
+            Assert.Equal(3, z.Select(a => a.Thema).Distinct().Count());
+        }
+        // Gegenprobe: Thema A nur mit einer Aufgabe -> A kann nicht doppelt, B oder C schon
+        var einA = drei.Where(a => a.Thema != "A" || a.Kennung == "tA0").ToList();
+        Assert.Equal(2 * 3 * 3, Probe2026.Kombinationen(einA));
     }
 
     private static KlausurEintrag Eintrag(string art, string fr, string rolle, params string[] kennungen) => new("2026-12-10 10:00:00", art, 50, "",
@@ -395,6 +452,49 @@ public class Probe2026Tests
         if (echt.FuerAp1(wiso: false) is { Count: > 0 } ap1)
         {
             Assert.Equal(4, Probe2026.Themen(ap1).Count);
+        }
+    }
+
+    /// <summary>
+    /// P12-812 Abnahmesatz 3 (Strukturblatt 2026: 4 Aufgaben, genau 100 Punkte): echte Dateien, alle Bereiche. Gibt es 100er-Kombinationen,
+    /// haben 1 000 Laeufe (fester Samen, mit „zuletzt“ des Laufs davor) je 4 Aufgaben, 100 Punkte, keine Aufgabe doppelt und nie die
+    /// direkt davor gezogene Kombination; gibt es keine, zieht der Bereich nichts und ist ausgegraut (Gegenprobe: nie still weniger
+    /// oder mehr). Die Zahl je Bereich steht in der Meldung (Ausgabe „PROBE100“).
+    /// </summary>
+    [Fact]
+    public void EchteDateien_JederBereich_VierAufgaben_Genau100Punkte()
+    {
+        var echt = Uebung2026.LadenAlle(LernenLesen);
+        var bereiche = new List<(string Name, IReadOnlyList<Uebungsaufgabe> Pool)> { ("ap1", echt.FuerAp1(wiso: false)) };
+        foreach (var fr in new[] { "ae", "dpa", "dv", "si" })
+        {
+            bereiche.Add((fr + "_b1", echt.Fuer(fr, EchtSaetze.B1)));
+            bereiche.Add((fr + "_b2", echt.Fuer(fr, EchtSaetze.B2)));
+        }
+        foreach (var (name, pool) in bereiche.Where(b => b.Pool.Count > 0))
+        {
+            var kombinationen = Probe2026.Kombinationen(pool);
+            Console.WriteLine($"PROBE100 {name}: {pool.Count} Aufgaben, {Probe2026.Themen(pool).Count} Themen, {kombinationen} Kombinationen");
+            var zufall = new Random(812);
+            var zuletzt = new HashSet<string>(StringComparer.Ordinal);
+            if (kombinationen == 0)
+            {
+                Assert.False(Probe2026.Startbar(pool), name);
+                Assert.Empty(Probe2026.Ziehen(pool, zuletzt, zufall));
+                continue;
+            }
+            Assert.True(Probe2026.Startbar(pool), name);
+            for (var i = 0; i < 1000; i++)
+            {
+                var z = Probe2026.Ziehen(pool, zuletzt, zufall);
+                Assert.Equal(Probe2026.AufgabenJeLauf, z.Count);
+                Assert.Equal(Probe2026.Summe, z.Sum(a => a.Aufgabe.Punkte));
+                Assert.Equal(4, z.Select(a => a.Kennung).Distinct().Count());
+                Assert.Equal(Math.Min(4, Probe2026.Themen(pool).Count), z.Select(a => a.Thema).Distinct().Count());
+                var neu = z.Select(a => a.Kennung).ToHashSet(StringComparer.Ordinal);
+                Assert.False(neu.SetEquals(zuletzt), name + " Lauf " + i);
+                zuletzt = neu;
+            }
         }
     }
 }

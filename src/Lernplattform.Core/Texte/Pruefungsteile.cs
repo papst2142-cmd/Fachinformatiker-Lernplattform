@@ -270,6 +270,9 @@ public static class Pruefungsteile
     public const string ProbeklausurZeile = "Probeklausur";
     /// <summary>U525 (P12-802, Entwurf U525-15): Zeile „Probeklausur“ (AP2 je Bereich) und Karte PROBEKLAUSUR (AP1): Minuten, Aufgaben.</summary>
     public const string ProbeAngabe2026 = "%d min · %d Aufgaben (je Thema eine Übungsaufgabe) · Bewertung wie in der Prüfung, ohne Note";
+
+    /// <summary>P12-812/813: Grund fuer die ausgegraute Probeklausur, wenn es keine 4 Übungsaufgaben mit zusammen 100 Punkten gibt.</summary>
+    public const string ProbeOhne100 = "%d min · noch nicht startbar: es gibt noch keine %d Übungsaufgaben mit zusammen genau %d Punkten";
     public const string EchtesFormatZeile = "Echtes Format";
 
     // -- Pruefung 2026 (Weisungen L-03, L-06, L-08 Nico 4a; Entwurf Meldung L-02): unter „Prüfen“ nur noch das echte Format ------

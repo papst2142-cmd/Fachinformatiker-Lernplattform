@@ -404,9 +404,8 @@ public sealed class PruefungsteilSeite : UserControl
             // U525 (P12-802, Entwurf U525-15 Bild 1): Zeile „Probeklausur“ je Bereich, WiSo ohne
             var pool = ProbePool(d, t);
             var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(t, pool), Pruefungsteile.ProbeklausurZeile + " " + name);
-            var themen = Probe2026.Themen(pool).Count;
             starten.IsEnabled = Probe2026.Startbar(pool);
-            zeilen.Add(UebenZeile(Pruefungsteile.ProbeklausurZeile, Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, bereich.Minuten, themen), starten));
+            zeilen.Add(UebenZeile(Pruefungsteile.ProbeklausurZeile, ProbeAngabe(pool, bereich.Minuten), starten));
         }
         return zeilen;
     }
@@ -510,12 +509,19 @@ public sealed class PruefungsteilSeite : UserControl
         }
         // U525 (P12-802, Entwurf U525-15 Bild 2): Karte PROBEKLAUSUR mit gruenem Akzent, AP1-Themen ohne WiSo
         var pool = ProbePool(d, _seite);
-        var themen = Probe2026.Themen(pool).Count;
         var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(_seite, pool), Pruefungsteile.ProbeklausurZeile);
         starten.IsEnabled = Probe2026.Startbar(pool);
-        _inhalt.Children.Add(PruefKarte(Pruefungsteile.Probeklausur, "Pinsel.green",
-            Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, bereich.Minuten, themen), starten));
+        _inhalt.Children.Add(PruefKarte(Pruefungsteile.Probeklausur, "Pinsel.green", ProbeAngabe(pool, bereich.Minuten), starten));
     }
+
+    /// <summary>
+    /// P12-812/813: Angabe der Probeklausur (immer 4 Aufgaben); gibt es Übungen, aber keine 4 mit zusammen genau 100 Punkten, sagt die
+    /// Zeile den Grund fuer das Ausgrauen (nie still weniger oder mehr Aufgaben).
+    /// </summary>
+    internal static string ProbeAngabe(IReadOnlyList<Uebungsaufgabe> pool, int minuten) =>
+        pool.Count > 0 && !Probe2026.Startbar(pool)
+            ? Beschriftungen.Einsetzen(Pruefungsteile.ProbeOhne100, minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe)
+            : Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, minuten, Probe2026.AufgabenJeLauf);
 
     /// <summary>Karte ohne Namen (Prüfen-Reiter AP1): Kopf, Angabe, Knoepfe; breit in einer Zeile, schmal untereinander.</summary>
     private Border PruefKarte(string titel, string akzent, string angabe, params Button[] knoepfe)
