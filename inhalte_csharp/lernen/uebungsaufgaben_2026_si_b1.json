@@ -14407,7 +14407,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die beiden Stufen der Rechte der Praxis in der Reihenfolge, in der sie sie geltend machen kann."
+       "Beschreiben Sie zwei Punkte: welches Recht die Praxis zuerst geltend machen muss und wann sie zu weiteren Rechten wechseln darf."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -14416,16 +14416,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zuerst Nacherfüllung: Die Praxis wählt Reparatur oder Lieferung eines neuen Geräts.",
-       "Erst wenn die Nacherfüllung fehlschlägt (in der Regel nach dem zweiten erfolglosen Versuch), verweigert wird oder eine gesetzte Frist abläuft: Rücktritt vom Vertrag oder Minderung des Preises; Schadensersatz zusätzlich, wenn das Systemhaus den Mangel zu vertreten hat."
+       "Zuerst Nacherfüllung: Die Praxis wählt Reparatur oder Lieferung eines neuen Geräts; Geld zurück kann sie noch nicht verlangen.",
+       "Erst wenn die Nacherfüllung fehlschlägt (in der Regel nach dem zweiten erfolglosen Versuch), verweigert wird oder eine gesetzte angemessene Frist erfolglos abläuft, darf sie weitere Rechte geltend machen."
       ],
       "hinweise": [
        {
-        "text": "Nacherfüllung (Reparatur oder Ersatz) zuerst",
+        "text": "Nacherfüllung (Reparatur oder Ersatz) zuerst, Wahl der Praxis",
         "punkte": 2
        },
        {
-        "text": "Rücktritt oder Minderung erst nach gescheiterter Nacherfüllung",
+        "text": "Wechsel erst nach Fehlschlagen, Verweigerung oder Fristablauf",
         "punkte": 2
        }
       ]
