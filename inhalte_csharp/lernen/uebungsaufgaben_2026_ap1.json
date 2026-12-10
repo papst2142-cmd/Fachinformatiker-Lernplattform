@@ -1349,7 +1349,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf aller Sicherungen einer Woche nach dem Plan in Anlage 1."
+       "Berechnen Sie den Speicherbedarf aller Sicherungen einer Woche nach dem Plan in Anlage 1 in GB."
       ],
       "punkte": 3,
       "antwort": {
@@ -1382,7 +1382,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf einer Woche, wenn dienstags bis freitags statt inkrementell differenziell gesichert würde."
+       "Berechnen Sie den Speicherbedarf einer Woche, wenn dienstags bis freitags statt inkrementell differenziell gesichert würde, in GB."
       ],
       "punkte": 3,
       "antwort": {
@@ -2003,7 +2003,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer des Pfads A-B-D."
+       "Berechnen Sie die Dauer des Pfads A-B-D in Tagen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2030,7 +2030,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer des Pfads C-D."
+       "Berechnen Sie die Dauer des Pfads C-D in Tagen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2108,7 +2108,7 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie nach der Verzögerung aus f den Gesamtpuffer des Pfads A-B."
+       "Ermitteln Sie nach der Verzögerung aus f den Gesamtpuffer des Pfads A-B in Tagen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2953,7 +2953,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis von Vertrag B gegenüber Vertrag A für die geplante Nutzungsdauer (zwei Nachkommastellen)."
+       "Berechnen Sie die Ersparnis von Vertrag B gegenüber Vertrag A für die geplante Nutzungsdauer in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -2983,7 +2983,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittlichen Kosten je Monat für Vertrag B bei 36 Monaten, auf ganze Cent gerundet (zwei Nachkommastellen)."
+       "Berechnen Sie die durchschnittlichen Kosten je Monat für Vertrag B bei 36 Monaten in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4197,7 +4197,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die voraussichtlichen Projektkosten aus Hardware und Einrichtung (zwei Nachkommastellen)."
+       "Berechnen Sie die voraussichtlichen Projektkosten aus Hardware und Einrichtung in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -4312,7 +4312,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter A (zwei Nachkommastellen)."
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter A in € (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -4350,7 +4350,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter B (zwei Nachkommastellen)."
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter B in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -4383,7 +4383,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Unterschied der beiden Bezugspreise (zwei Nachkommastellen)."
+       "Berechnen Sie den Unterschied der beiden Bezugspreise in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4407,7 +4407,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis je Monitor beim Anbieter A (zwei Nachkommastellen)."
+       "Berechnen Sie den Bezugspreis je Monitor beim Anbieter A in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4480,7 +4480,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für Anbieter A den Jahreszinssatz des Skontos mit der vereinfachten Formel Skontosatz · 360 / (Zahlungsziel − Skontofrist)."
+       "Berechnen Sie für Anbieter A den Jahreszinssatz des Skontos mit der vereinfachten Formel Skontosatz · 360 / (Zahlungsziel − Skontofrist) in Prozent."
       ],
       "punkte": 3,
       "antwort": {
@@ -6317,7 +6317,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Stromkosten von PC 1 (zwei Nachkommastellen)."
+       "Berechnen Sie die jährlichen Stromkosten von PC 1 in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -7284,7 +7284,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Projektkosten aus PCs und Arbeitszeit (zwei Nachkommastellen)."
+       "Berechnen Sie die Projektkosten aus PCs und Arbeitszeit in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -7461,7 +7461,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die internen Personalkosten für den Aufwand mit Puffer (zwei Nachkommastellen)."
+       "Berechnen Sie die internen Personalkosten für den Aufwand mit Puffer in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -7942,7 +7942,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Arbeitszeit, die für Tims Woche anzurechnen ist."
+       "Berechnen Sie die Arbeitszeit, die für Tims Woche anzurechnen ist, in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -8131,7 +8131,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abzug für die Sozialversicherung (zwei Nachkommastellen)."
+       "Berechnen Sie den Abzug für die Sozialversicherung in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8155,7 +8155,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abzug für die Lohnsteuer einschließlich Zuschläge (zwei Nachkommastellen)."
+       "Berechnen Sie den Abzug für die Lohnsteuer einschließlich Zuschläge in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8179,7 +8179,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettolohn (zwei Nachkommastellen)."
+       "Berechnen Sie den Nettolohn in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8273,7 +8273,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Personalkosten des Arbeitgebers für die Kollegin (zwei Nachkommastellen)."
+       "Berechnen Sie die monatlichen Personalkosten des Arbeitgebers für die Kollegin in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8328,7 +8328,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Die Kollegin erhält 4 % mehr Brutto. Berechnen Sie ihren neuen Nettolohn bei denselben Prozentsätzen (zwei Nachkommastellen)."
+       "Die Kollegin erhält 4 % mehr Brutto. Berechnen Sie ihren neuen Nettolohn bei denselben Prozentsätzen in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8473,7 +8473,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag, der bei der Anmeldung mindestens eingezahlt sein muss (zwei Nachkommastellen)."
+       "Berechnen Sie den Betrag, der bei der Anmeldung mindestens eingezahlt sein muss, in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -10082,7 +10082,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate je Gerät, wenn alle 20 Geräte gleichzeitig senden."
+       "Berechnen Sie die Datenrate je Gerät, wenn alle 20 Geräte gleichzeitig senden, in Mbit/s."
       ],
       "punkte": 2,
       "antwort": {
@@ -10391,7 +10391,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Laufzeit der drei Messungen zu Hop 2 aus Anlage 1."
+       "Berechnen Sie die mittlere Laufzeit der drei Messungen zu Hop 2 aus Anlage 1 in ms."
       ],
       "punkte": 2,
       "antwort": {
@@ -10750,7 +10750,7 @@
       "nr": "h",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten für Toner und Papier mit dem ungerundeten Wert aus g (zwei Nachkommastellen)."
+       "Berechnen Sie die monatlichen Kosten für Toner und Papier mit dem ungerundeten Wert aus g in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12862,7 +12862,7 @@
       "nr": "i",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die internen Kosten der geplanten Awareness-Schulung (zwei Nachkommastellen)."
+       "Berechnen Sie die internen Kosten der geplanten Awareness-Schulung in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14563,7 +14563,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtleistung der Geräte."
+       "Berechnen Sie die Gesamtleistung der Geräte in Watt."
       ],
       "punkte": 2,
       "antwort": {
@@ -14587,7 +14587,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die benötigte Scheinleistung ohne Reserve (zwei Nachkommastellen)."
+       "Berechnen Sie die benötigte Scheinleistung ohne Reserve in VA (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14611,7 +14611,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Scheinleistung mit 25 % Reserve mit dem ungerundeten Wert aus b (zwei Nachkommastellen)."
+       "Berechnen Sie die Scheinleistung mit 25 % Reserve mit dem ungerundeten Wert aus b in VA (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14805,7 +14805,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der SSD pro TB (zwei Nachkommastellen)."
+       "Berechnen Sie den Preis der SSD pro TB in Euro (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14829,7 +14829,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der HDD pro TB (zwei Nachkommastellen)."
+       "Berechnen Sie den Preis der HDD pro TB in Euro (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14877,7 +14877,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für ein Archiv aus SSDs (zwei Nachkommastellen)."
+       "Berechnen Sie die Kosten für ein Archiv aus SSDs in Euro (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14901,7 +14901,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für ein Archiv aus HDDs (zwei Nachkommastellen)."
+       "Berechnen Sie die Kosten für ein Archiv aus HDDs in Euro (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15468,7 +15468,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gesamtdauer des Umbaus."
+       "Ermitteln Sie die Gesamtdauer des Umbaus in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -15522,7 +15522,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Puffer von Vorgang C."
+       "Berechnen Sie den Puffer von Vorgang C in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -15573,7 +15573,7 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gesamtdauer, wenn Vorgang B eine Stunde länger dauert."
+       "Ermitteln Sie die Gesamtdauer, wenn Vorgang B eine Stunde länger dauert, in Stunden."
       ],
       "punkte": 3,
       "antwort": {
@@ -17393,7 +17393,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Arbeitsspeicher von Variante A."
+       "Berechnen Sie den Arbeitsspeicher von Variante A in GB."
       ],
       "punkte": 2,
       "antwort": {
@@ -17417,7 +17417,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Teil des Arbeitsspeichers von Variante A, der im Dual-Channel läuft."
+       "Berechnen Sie den Teil des Arbeitsspeichers von Variante A, der im Dual-Channel läuft, in GB."
       ],
       "punkte": 2,
       "antwort": {
@@ -17441,7 +17441,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Arbeitsspeicher von Variante B."
+       "Berechnen Sie den Arbeitsspeicher von Variante B in GB."
       ],
       "punkte": 2,
       "antwort": {
@@ -18212,7 +18212,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die maximale Leistungsaufnahme aller Bauteile."
+       "Berechnen Sie die maximale Leistungsaufnahme aller Bauteile in Watt."
       ],
       "punkte": 3,
       "antwort": {
@@ -18243,7 +18243,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Leistung mit 30 % Reserve (eine Nachkommastelle)."
+       "Berechnen Sie die Leistung mit 30 % Reserve in Watt (eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18293,7 +18293,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Leistungsaufnahme von Netzteil A aus der Steckdose (zwei Nachkommastellen)."
+       "Berechnen Sie die Leistungsaufnahme von Netzteil A aus der Steckdose in Watt (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18317,7 +18317,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Leistungsaufnahme von Netzteil B aus der Steckdose (zwei Nachkommastellen)."
+       "Berechnen Sie die Leistungsaufnahme von Netzteil B aus der Steckdose in Watt (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18370,7 +18370,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis mit Netzteil B mit dem ungerundeten Wert aus f (zwei Nachkommastellen)."
+       "Berechnen Sie die jährliche Ersparnis mit Netzteil B mit dem ungerundeten Wert aus f in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -18531,7 +18531,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Stromkosten während der Arbeitszeit je Jahr (zwei Nachkommastellen)."
+       "Berechnen Sie die Stromkosten während der Arbeitszeit je Jahr in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -18584,7 +18584,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Stromkosten außerhalb der Arbeitszeit je Jahr (zwei Nachkommastellen)."
+       "Berechnen Sie die Stromkosten außerhalb der Arbeitszeit je Jahr in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -18614,7 +18614,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis durch den Energiesparmodus (zwei Nachkommastellen)."
+       "Berechnen Sie die jährliche Ersparnis durch den Energiesparmodus in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -18844,7 +18844,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von Drucker A nach einem Jahr mit dem ungerundeten Seitenpreis aus a (zwei Nachkommastellen)."
+       "Berechnen Sie die Gesamtkosten von Drucker A nach einem Jahr mit dem ungerundeten Seitenpreis aus a in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18876,7 +18876,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von Drucker B nach einem Jahr (zwei Nachkommastellen)."
+       "Berechnen Sie die Gesamtkosten von Drucker B nach einem Jahr in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18903,7 +18903,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von Drucker A nach drei Jahren mit dem ungerundeten Seitenpreis aus a (zwei Nachkommastellen)."
+       "Berechnen Sie die Gesamtkosten von Drucker A nach drei Jahren mit dem ungerundeten Seitenpreis aus a in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18935,7 +18935,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von Drucker B nach drei Jahren (zwei Nachkommastellen)."
+       "Berechnen Sie die Gesamtkosten von Drucker B nach drei Jahren in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -19686,7 +19686,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Temperatur zum Rohwert 0xF6."
+       "Berechnen Sie die Temperatur zum Rohwert 0xF6 in °C."
       ],
       "punkte": 4,
       "antwort": {
@@ -19803,7 +19803,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Temperatur zum Rohwert 0x1E."
+       "Berechnen Sie die Temperatur zum Rohwert 0x1E in °C."
       ],
       "punkte": 2,
       "antwort": {
@@ -19827,7 +19827,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Temperatur zum Rohwert 0x80."
+       "Berechnen Sie die Temperatur zum Rohwert 0x80 in °C."
       ],
       "punkte": 2,
       "antwort": {
@@ -19873,7 +19873,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Temperaturunterschied zwischen den Rohwerten 0x1E und 0xF6."
+       "Berechnen Sie den Temperaturunterschied zwischen den Rohwerten 0x1E und 0xF6 in Kelvin."
       ],
       "punkte": 2,
       "antwort": {
@@ -20513,7 +20513,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die heutige Kapazität des Akkus."
+       "Berechnen Sie die heutige Kapazität des Akkus in Wh."
       ],
       "punkte": 2,
       "antwort": {
@@ -20561,7 +20561,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Energiebedarf für einen Arbeitstag."
+       "Berechnen Sie den Energiebedarf für einen Arbeitstag in Wh."
       ],
       "punkte": 2,
       "antwort": {
@@ -20585,7 +20585,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Energie, die für einen Arbeitstag fehlt."
+       "Berechnen Sie die Energie, die für einen Arbeitstag fehlt, in Wh."
       ],
       "punkte": 2,
       "antwort": {
@@ -20609,7 +20609,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nutzbare Energie der Powerbank (eine Nachkommastelle)."
+       "Berechnen Sie die nutzbare Energie der Powerbank in Wh (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
