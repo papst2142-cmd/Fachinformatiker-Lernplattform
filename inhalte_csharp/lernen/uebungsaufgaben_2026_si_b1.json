@@ -16718,6 +16718,913 @@
    }
   },
   {
+   "kennung": "si_b1_u133",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 133,
+   "firma": "Onlineversand Klickstrom GmbH",
+   "ausgangssituation": [
+    "Die Onlineversand Klickstrom GmbH führt eine Business-Impact-Analyse durch. Für den Webshop gilt: Je Stunde Ausfall entgehen 720 € Gewinn. Dauert ein Ausfall länger als 4 Stunden, fordert ein Marktplatzbetreiber pauschal 5.000 € Vertragsstrafe.",
+    "Die Datenbank wird jede Nacht um 1:00 Uhr gesichert. Im Durchschnitt gehen 45 Bestellungen je Stunde ein."
+   ],
+   "aufgabe": {
+    "titel": "Wiederanlaufziele für einen Onlinehändler festlegen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Datenbank fällt um 16:00 Uhr aus; die Wiederherstellung aus der nächtlichen Sicherung dauert 8 Stunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe RTO, RPO und maximal tolerierbare Ausfallzeit (MTA)."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "RTO (Recovery Time Objective): Zeit, bis ein System nach einem Ausfall wieder läuft.",
+       "RPO (Recovery Point Objective): maximal tolerierbarer Datenverlust als Zeitraum vor dem Ausfall.",
+       "MTA: Zeit, nach der ein Ausfall existenzbedrohende Folgen hat; das RTO muss darunter liegen."
+      ],
+      "hinweise": [
+       {
+        "text": "RTO als Zeit bis zum Wiederanlauf",
+        "punkte": 2
+       },
+       {
+        "text": "RPO als tolerierbarer Datenverlust in Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "MTA als Grenze zu existenzbedrohenden Folgen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Schaden durch den Ausfall in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 10760,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "entgangener Gewinn: 8 · 720 € = 5.760 €",
+       "Vertragsstrafe, weil länger als 4 Stunden: 5.000 €",
+       "zusammen 10.760,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "entgangener Gewinn aus 8 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Vertragsstrafe wegen mehr als 4 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Bestellungen, die durch die Rücksicherung verloren gehen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bestellungen",
+       "ergebnis": 675,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Sicherung 1:00 Uhr, Ausfall 16:00 Uhr: 15 Stunden",
+       "15 · 45 = 675 Bestellungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum seit der letzten Sicherung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Die Geschäftsleitung legt ein RTO von 2 Stunden und ein RPO von 15 Minuten fest. Beschreiben Sie zwei technische Maßnahmen, je eine für das RTO und für das RPO."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "RTO 2 Stunden: Standby-Datenbank bzw. Cluster und regelmäßig geübte Rücksicherung.",
+       "RPO 15 Minuten: Transaktionsprotokolle alle 15 Minuten sichern oder laufend auf ein zweites System replizieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (eine je Ziel), z. B. Standby-Datenbank bzw. Cluster für das RTO",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (eine je Ziel), z. B. Sicherung der Transaktionsprotokolle alle 15 Minuten für das RPO",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, in welcher Reihenfolge die Systeme wieder angefahren werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach Abhängigkeiten: Netzwerk und Firewall, Verzeichnisdienst und DNS, Datenbank, Anwendungsserver, Webshop, danach weniger kritische Systeme."
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge nach Abhängigkeiten von Netz über Datenbank bis Webshop",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Inhalte des Notfallhandbuchs für den Webshop."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wiederanlaufreihenfolge",
+       "Ansprechpartner und Erreichbarkeiten",
+       "Schritt-für-Schritt-Anleitung der Rücksicherung",
+       "Zugangsdaten bzw. Ablageort der Zugangsdaten",
+       "Meldewege"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u134",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 134,
+   "firma": "Logistikdienst Palettenwerk GmbH",
+   "ausgangssituation": [
+    "Die Logistikdienst Palettenwerk GmbH ist als wichtige Einrichtung nach dem NIS2-Umsetzungsgesetz beim BSI registriert. Am Freitag, 02.10.2026, um 22:40 Uhr stellt die IT fest, dass Angreifer die Lagerverwaltung verschlüsselt und Kundendaten (Namen, Adressen) abgezogen haben."
+   ],
+   "aufgabe": {
+    "titel": "Meldefristen nach einem Angriff bei einem NIS2-Unternehmen",
+    "punkte": 22,
+    "einleitung": [
+     "Vereinfacht gelten: frühe Erstmeldung an das BSI innerhalb von 24 Stunden nach Kenntnis, Meldung mit erster Bewertung innerhalb von 72 Stunden nach Kenntnis, Abschlussmeldung spätestens einen Monat nach der Meldung.",
+     "Die Erstmeldung wurde am Samstag, 03.10.2026, um 11:00 Uhr abgegeben, die Meldung mit erster Bewertung am Montag, 05.10.2026, um 15:00 Uhr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Fristende für die Erstmeldung, die Meldung und die Abschlussmeldung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Erstmeldung: Samstag, 03.10.2026, 22:40 Uhr",
+       "Meldung: Montag, 05.10.2026, 22:40 Uhr",
+       "Abschlussmeldung: 05.11.2026 (ein Monat nach der Meldung)"
+      ],
+      "hinweise": [
+       {
+        "text": "Erstmeldung 03.10.2026, 22:40 Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "Meldung 05.10.2026, 22:40 Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "Abschlussmeldung 05.11.2026",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Erstmeldung und die Meldung rechtzeitig abgegeben wurden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beide wurden rechtzeitig abgegeben: 11:00 Uhr liegt vor 22:40 Uhr am 03.10., 15:00 Uhr vor 22:40 Uhr am 05.10."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Zeitpunkte vor dem jeweiligen Fristende",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Feiertag am 3. Oktober die Frist nicht verlängert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Fristen laufen in Stunden ab Kenntnis des Vorfalls; Wochenenden und Feiertage werden nicht ausgenommen, weil Angriffe auch dann weiterlaufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Stundenfrist ab Kenntnis ohne Ausnahme für Feiertage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die weitere Meldepflicht wegen der Kundendaten mit Empfänger und Frist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Verletzung des Schutzes personenbezogener Daten: Meldung an die zuständige Datenschutzaufsichtsbehörde innerhalb von 72 Stunden nach Bekanntwerden (Art. 33 DSGVO), unabhängig von der Meldung an das BSI."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenschutzaufsicht binnen 72 Stunden nach Art. 33 DSGVO",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann zusätzlich die Kunden selbst benachrichtigt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Besteht voraussichtlich ein hohes Risiko für die Betroffenen (z. B. Betrug, Phishing mit den Adressen), sind sie unverzüglich zu benachrichtigen (Art. 34 DSGVO)."
+      ],
+      "hinweise": [
+       {
+        "text": "bei hohem Risiko für die Betroffenen unverzüglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Vorbereitungen, damit die Fristen auch am Wochenende eingehalten werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Notfallplan mit Meldewegen",
+       "Vorlagen und Zugangsdaten für das Meldeportal",
+       "Rufbereitschaft mit klaren Zuständigkeiten",
+       "Kontaktdaten von Forensik-Dienstleistern",
+       "Entscheidungsbefugnis für Meldungen",
+       "lückenloses Protokoll aller Zeitpunkte",
+       "regelmäßige Übungen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u135",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 135,
+   "firma": "Elektrohandel Kabeltrommel GmbH",
+   "ausgangssituation": [
+    "In der Warenwirtschaft der Elektrohandel Kabeltrommel GmbH haben viele Mitarbeiter über Jahre Rechte angesammelt. Eine Prüfung ergab: Von 180 Konten gehören 12 zu ausgeschiedenen Mitarbeitern, und 9 Mitarbeiter dürfen sowohl Lieferanten anlegen als auch Zahlungen freigeben."
+   ],
+   "aufgabe": {
+    "titel": "Rollen und Funktionstrennung im Berechtigungskonzept",
+    "punkte": 21,
+    "einleitung": [
+     "Sie überarbeiten das Berechtigungskonzept."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die rollenbasierte Zugriffskontrolle (RBAC)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rechte werden nicht einzelnen Personen, sondern Rollen zugeordnet; Mitarbeiter erhalten Rollen. Das macht die Vergabe einheitlich und nachvollziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechte an Rollen statt an Personen, einheitlich und nachvollziehbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip der minimalen Rechte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jeder erhält nur die Rechte bzw. Rollen, die seine Aufgabe erfordert, und nicht mehr; das begrenzt Fehler und Missbrauch."
+      ],
+      "hinweise": [
+       {
+        "text": "nur die für die Aufgabe nötigen Rechte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Rollen, die Sie für Einkauf und Buchhaltung bilden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Einkäufer",
+       "Wareneingang",
+       "Rechnungsprüfung",
+       "Zahlungsfreigabe",
+       "Stammdatenpflege Lieferanten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kombination „Lieferant anlegen“ und „Zahlung freigeben“ gefährlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wer beide Rechte hat, kann einen Scheinlieferanten mit eigenem Konto anlegen und Zahlungen an ihn freigeben, ohne dass eine zweite Person beteiligt ist. Funktionstrennung verteilt solche Schritte auf verschiedene Personen."
+      ],
+      "hinweise": [
+       {
+        "text": "Scheinlieferant und Zahlung ohne zweite Person möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der verwaisten Konten in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 6.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 / 180 = 0,0667 = 6,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "verwaiste Konten durch alle Konten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, damit die Rechte künftig aktuell bleiben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Geregelter Prozess für Eintritt, Wechsel und Austritt, gekoppelt mit der Personalabteilung.",
+       "Unvereinbare Rollen im System hinterlegen und automatisch prüfen.",
+       "Führungskräfte bestätigen regelmäßig die Rechte ihrer Mitarbeiter (Rezertifizierung)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Eintritts-, Wechsel- und Austrittsprozess",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Prüfung unvereinbarer Rollen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. regelmäßige Rezertifizierung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u136",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 136,
+   "firma": "Energieberatung Dämmplan GmbH",
+   "ausgangssituation": [
+    "Die Energieberatung Dämmplan GmbH betreibt ein Kundenportal bei einem Hosting-Anbieter. Vor einer größeren Werbekampagne soll ein externer Dienstleister einen Penetrationstest durchführen.",
+    "Angebot: 6 Personentage Test, 2 Personentage Bericht, 1,5 Personentage Nachtest nach der Behebung, Tagessatz 1.400 € netto. Die Umsatzsteuer beträgt 19 %."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Befunde des Penetrationstests",
+     "spalten": [
+      "Nr.",
+      "Befund",
+      "CVSS"
+     ],
+     "zeilen": [
+      [
+       "B1",
+       "SQL-Injection im Login",
+       "9,8"
+      ],
+      [
+       "B2",
+       "veraltete TLS-Version",
+       "5,3"
+      ],
+      [
+       "B3",
+       "Passwort-Richtlinie ohne Mindestlänge",
+       "6,5"
+      ],
+      [
+       "B4",
+       "fehlende Sicherheits-Header",
+       "3,1"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Penetrationstest für ein Kundenportal beauftragen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Befunde des Berichts."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Black-Box-, Grey-Box- und White-Box-Test hinsichtlich der Vorabinformationen des Testers."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Black Box: keine Vorabinformationen, wie ein externer Angreifer.",
+       "Grey Box: Teilinformationen, z. B. Testzugänge und Übersicht der Anwendung.",
+       "White Box: voller Einblick, auch in Quellcode und Konfiguration."
+      ],
+      "hinweise": [
+       {
+        "text": "Black Box ohne Vorabinformationen",
+        "punkte": 2
+       },
+       {
+        "text": "Grey Box mit Testzugängen bzw. Teilinformationen",
+        "punkte": 2
+       },
+       {
+        "text": "White Box mit Quellcode und Konfiguration",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Testvariante Sie hier empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Grey Box mit Testkonten für verschiedene Rollen: Die begrenzte Zeit wird für die Suche nach Schwachstellen genutzt, auch im angemeldeten Bereich."
+      ],
+      "hinweise": [
+       {
+        "text": "Grey Box, begrenzte Zeit auch für den angemeldeten Bereich nutzbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die vor Testbeginn schriftlich geregelt sein müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Umfang (Adressen, URLs, ausgeschlossene Systeme)",
+       "Zeitfenster",
+       "erlaubte Methoden",
+       "Ansprechpartner und Notfallabbruch",
+       "Umgang mit gefundenen Daten und Vertraulichkeit",
+       "Haftung"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Angebots netto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 13300,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 + 2 + 1,5 = 9,5 Personentage",
+       "9,5 · 1.400 € = 13.300,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Personentage",
+        "punkte": 1
+       },
+       {
+        "text": "mal Tagessatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Angebots brutto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 15827,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13.300 € · 1,19 = 15.827,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Netto mal 1,19",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Hosting-Anbieter dem Test zustimmen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Test greift auch Systeme des Hosting-Anbieters an; ohne Zustimmung wäre das ein unerlaubter Angriff, und seine Schutzsysteme könnten den Test als echten Angriff behandeln."
+      ],
+      "hinweise": [
+       {
+        "text": "Test trifft fremde Systeme, ohne Zustimmung unerlaubt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Befund aus Anlage 1 Sie zuerst beheben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B1, die SQL-Injection im Login: kritisch (CVSS 9,8), direkt aus dem Internet ausnutzbar und Kundendaten gefährdet; möglichst vor dem Start der Kampagne beheben."
+      ],
+      "hinweise": [
+       {
+        "text": "SQL-Injection wegen kritischem Wert und direkter Ausnutzbarkeit",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u137",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 137,
+   "firma": "Maschinenbau Fräswerk GmbH",
+   "ausgangssituation": [
+    "Die Maschinenbau Fräswerk GmbH mit 120 Mitarbeitern will eine Cyberversicherung abschließen (Prämie 6.800 € je Jahr, Selbstbehalt 5.000 € je Schadenfall). Für die Betriebsunterbrechung gilt eine zeitliche Selbstbeteiligung von 12 Stunden.",
+    "Der Versicherer verlangt als Obliegenheiten: MFA für alle Fernzugriffe und Admin-Konten, offline oder unveränderbar gespeicherte Backups und das Einspielen kritischer Sicherheitsupdates innerhalb von 14 Tagen.",
+    "Ist-Zustand: MFA nur für das VPN, Backups auf einem NAS im Firmennetz, ein Server mit einem Betriebssystem ohne Herstellerunterstützung."
+   ],
+   "aufgabe": {
+    "titel": "Anforderungen einer Cyberversicherung prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Nach einem Angriff entstehen: Forensik 25.000 €, Wiederherstellung 40.000 €, Betriebsunterbrechung 30 Stunden bei 3.000 € Ertragsausfall je Stunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Lücken zu den Obliegenheiten mit ihrer Behebung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "MFA fehlt für Admin-Konten und andere Fernzugriffe: für alle privilegierten Konten und Cloud-Dienste einführen.",
+       "Backup im selben Netz kann mitverschlüsselt werden: eine Kopie offline oder unveränderbar ablegen.",
+       "Server ohne Herstellerunterstützung erhält keine Updates: ersetzen oder bis dahin streng isolieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lücke mit Behebung, z. B. MFA für Admin-Konten ergänzen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lücke mit Behebung, z. B. Backup offline bzw. unveränderbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lücke mit Behebung, z. B. Server ohne Updates ersetzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den versicherten Schaden aus der Betriebsunterbrechung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 54000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(30 h − 12 h) · 3.000 € = 54.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "12 Stunden zeitliche Selbstbeteiligung abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Versicherungsleistung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 114000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25.000 € + 40.000 € + 54.000 € = 119.000 €",
+       "119.000 € − 5.000 € = 114.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der versicherten Schäden",
+        "punkte": 1
+       },
+       {
+        "text": "abzüglich Selbstbehalt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Betrag, den das Unternehmen aus diesem Schaden selbst trägt, in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 41000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ertragsausfall der ersten 12 Stunden: 12 · 3.000 € = 36.000 €",
+       "36.000 € + 5.000 € = 41.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Ertragsausfall der ersten 12 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "plus Selbstbehalt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Gründen, warum eine Cyberversicherung kein Sicherheitskonzept ersetzt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sie überträgt nur einen Teil des finanziellen Schadens; Ausfall, Datenverlust und Imageschaden bleiben.",
+       "Werden Obliegenheiten verletzt, kann sie die Leistung kürzen oder verweigern; die Pflichten der Geschäftsleitung bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund, z. B. nur finanzielle Teilübertragung",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Grund, z. B. Leistungskürzung bei verletzten Obliegenheiten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schäden, die eine Cyberversicherung oft nicht oder nur begrenzt deckt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Imageschaden",
+       "verlorene Kunden",
+       "Bußgelder",
+       "Wertverlust gestohlener Daten"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u146",
    "fachrichtung": "si",
    "bereich": "b1",
@@ -17543,6 +18450,212 @@
        "größere SSDs",
        "mehr SSDs je Knoten",
        "Kompression bzw. Deduplizierung nutzen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u157",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 157,
+   "firma": "Pflegeheim Herbstzeit GmbH",
+   "ausgangssituation": [
+    "Die Pflegeheim Herbstzeit GmbH verlegt ihre IT aus einem Abstellraum in einen eigenen Serverraum. Dort laufen 3 Server mit je 450 W, 1 Speichersystem mit 500 W, 2 Switches mit je 120 W und 1 Firewall mit 80 W (gemessene Dauerleistung)."
+   ],
+   "aufgabe": {
+    "titel": "Neuen Serverraum eines Pflegeheims absichern",
+    "punkte": 22,
+    "einleitung": [
+     "Vorgesehen sind ein Klimagerät mit 2,5 kW Kühlleistung und eine USV, deren Batterien am Ausgang 1,2 kWh nutzbare Energie liefern. Die Kühlung soll 20 % Reserve haben. Vereinfacht wird die gesamte elektrische Leistung zu Wärme. Das Klimagerät hängt nicht an der USV."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei bauliche Maßnahmen zum Schutz des Raums."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Tür mit Sicherheitsschloss oder Kartenleser",
+       "Rauchmelder mit Alarmweiterleitung",
+       "geeigneter Feuerlöscher (CO2)",
+       "keine Wasserleitungen über den Racks",
+       "Wasser- und Temperaturfühler",
+       "abschließbare Racks"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei organisatorische Maßnahmen zum Schutz des Raums."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zutritt nur für Berechtigte",
+       "Zutrittsprotokoll",
+       "keine Nutzung als Lager",
+       "fremde Techniker nur in Begleitung"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wärmelast im Raum in kW. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 2.17,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 450 W + 500 W + 2 · 120 W + 80 W = 2.170 W = 2,17 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Dauerleistungen addiert und in kW umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Kühlleistung mit Reserve in kW. Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 2.604,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,17 kW · 1,2 = 2,604 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "Wärmelast mal 1,2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das vorgesehene Klimagerät ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es reicht nicht: 2,5 kW liegen unter der nötigen Kühlleistung mit Reserve. Nötig ist ein größeres Gerät oder besser zwei Geräte, damit beim Ausfall eines Geräts nicht sofort Überhitzung droht."
+      ],
+      "hinweise": [
+       {
+        "text": "Kühlleistung kleiner als der Bedarf mit Reserve",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange die USV einen Stromausfall überbrückt, in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 33.18,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,2 kWh / 2,17 kW = 0,5530 h",
+       "0,5530 h · 60 = 33,18 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Energie durch Leistung",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Einrichtungen, damit die Systeme bei einem Stromausfall geordnet herunterfahren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "USV per Netzwerkkarte überwachen und Shutdown-Software auf Servern bzw. Hypervisor einrichten.",
+       "Reihenfolge und Auslöser festlegen: zuerst VMs und Server, dann Speicher, zuletzt Netz; z. B. nach 10 Minuten Batteriebetrieb, mit Alarm."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Einrichtung mit Beschreibung, z. B. Shutdown-Software über USV-Netzwerkkarte",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Einrichtung mit Beschreibung, z. B. Reihenfolge und Auslösezeit festlegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Temperatur im Raum während eines Stromausfalls zusätzlich steigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Geräte laufen über die USV weiter und erzeugen Wärme, das Klimagerät hängt aber nicht an der USV und fällt aus; die Wärme wird nicht abgeführt."
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte heizen weiter, Kühlung ohne USV fällt aus",
+        "punkte": 3
+       }
       ]
      }
     ]
