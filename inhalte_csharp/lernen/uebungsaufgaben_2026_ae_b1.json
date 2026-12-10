@@ -9757,7 +9757,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abdeckung dieses Moduls nach 250 zusätzlich getesteten Zeilen (in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Abdeckung dieses Moduls, wenn dort die in ca) ermittelte Zahl von Zeilen zusätzlich getestet wird (in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19578,7 +19578,9 @@
          {
           "loesung": [
            "18,240",
-           "18.240"
+           "18,24",
+           "18.240",
+           "18.24"
           ],
           "punkte": 1
          }
@@ -20925,7 +20927,9 @@
          "360 px",
          {
           "loesung": [
-           "328"
+           "328",
+           "328 px",
+           "328px"
           ],
           "punkte": 1
          },
@@ -20940,7 +20944,9 @@
          "768 px",
          {
           "loesung": [
-           "736"
+           "736",
+           "736 px",
+           "736px"
           ],
           "punkte": 1
          },
@@ -20955,7 +20961,9 @@
          "1 024 px",
          {
           "loesung": [
-           "992"
+           "992",
+           "992 px",
+           "992px"
           ],
           "punkte": 1
          },
@@ -20971,7 +20979,11 @@
          {
           "loesung": [
            "1 168",
-           "1168"
+           "1168",
+           "1 168 px",
+           "1 168px",
+           "1168 px",
+           "1168px"
           ],
           "punkte": 1
          },
@@ -22235,10 +22247,9 @@
       "loesung": [
        "Kopfzeile: Logo links, Hauptmenü mit Katalog, Mein Konto, Veranstaltungen, Digitale Ausleihe, Über uns; rechts ein Link „Anmelden“.",
        "Suchbereich über die ganze Breite: großes Suchfeld „Titel, Autor oder Stichwort“ mit Knopf „Suchen“ und Link „Erweiterte Suche“.",
-       "Darunter drei gleich große Kacheln: „Ausleihen verlängern“, „Heute geöffnet bis ...“ mit Link zur Anfahrt, „Digitale Ausleihe“.",
-       "Bereich „Nächste Veranstaltungen“ mit drei Einträgen aus Datum, Titel und Link.",
-       "Fußzeile: Adresse, Telefon, Öffnungszeiten, Impressum, Datenschutz, Erklärung zur Barrierefreiheit.",
-       "Bilder erscheinen im Wireframe nur als Rahmen mit Kreuz."
+       "Darunter zwei große Kacheln: „Mein Konto und Verlängern“ und „Heute geöffnet bis ...“ mit Link zur Anfahrt.",
+       "Weiter unten: Bereich „Nächste Veranstaltungen“ mit drei Einträgen und eine Kachel „Digitale Ausleihe“; „Über uns“ nur im Menü.",
+       "Ebenso möglich: Fußzeile mit Kontakt und Pflichtangaben; Bilder nur als Rahmen mit Kreuz."
       ],
       "hinweise": [
        {
@@ -24346,7 +24357,7 @@
        "form": "tabelle",
        "spalten": [
         "Variante",
-        "Gesamtstunden",
+        "Gesamtstunden in h",
         "Gesamtkosten in Euro"
        ],
        "zeilen": [
@@ -24354,7 +24365,11 @@
          "Papierprototyp",
          {
           "loesung": [
-           "12"
+           "12",
+           "12 h",
+           "12h",
+           "12 Stunden",
+           "12Stunden"
           ],
           "punkte": 1
          },
@@ -24389,7 +24404,11 @@
          "Klickbarer Prototyp",
          {
           "loesung": [
-           "48"
+           "48",
+           "48 h",
+           "48h",
+           "48 Stunden",
+           "48Stunden"
           ],
           "punkte": 1
          },
@@ -24438,7 +24457,11 @@
          "Kein Prototyp",
          {
           "loesung": [
-           "192"
+           "192",
+           "192 h",
+           "192h",
+           "192 Stunden",
+           "192Stunden"
           ],
           "punkte": 1
          },
@@ -24515,11 +24538,11 @@
       ],
       "hinweise": [
        {
-        "text": "Rechnung: Papier zuerst als günstigste Variante, Fehler früh gefunden",
+        "text": "je stichhaltiges Argument zur Rechnung, z. B. Papier zuerst als günstigste Variante, Fehler früh gefunden (3 P.)",
         "punkte": 3
        },
        {
-        "text": "Geselle: danach klickbar auf dem Tablet, Bedienung im Einsatz prüfbar",
+        "text": "je stichhaltiges Argument zur Aussage des Gesellen, z. B. danach klickbar auf dem Tablet, Bedienung im Einsatz prüfbar (3 P.)",
         "punkte": 3
        }
       ]
@@ -24661,7 +24684,7 @@
       ],
       "hinweise": [
        {
-        "text": "helles Grün zu schwach, Dunkelgrün als Ersatz",
+        "text": "je stichhaltiges Argument, z. B. helles Grün unter 4,5 : 1, Dunkelgrün als Ersatz geeignet (3 P.)",
         "punkte": 3
        }
       ]
@@ -25424,15 +25447,15 @@
       ],
       "hinweise": [
        {
-        "text": "Hintergrund, Knopf während der Arbeit gesperrt",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Oberfläche bleibt bedienbar (2 P.)",
         "punkte": 2
        },
        {
-        "text": "Fortschritt mit Prozent und Restzeit",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Fortschritt mit Prozent und Restzeit (2 P.)",
         "punkte": 2
        },
        {
-        "text": "Abbrechen ohne halbe Berichte",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Abbrechen ohne halbe Berichte (2 P.)",
         "punkte": 2
        }
       ]
@@ -25474,16 +25497,12 @@
         "punkte": 2
        },
        {
-        "text": "Fortschritt über Progress",
-        "punkte": 1
-       },
-       {
-        "text": "Abbruch über CancellationToken, dann nichts gespeichert",
+        "text": "Progress<int> an den Generator übergeben",
         "punkte": 2
        },
        {
-        "text": "Knopf gesperrt und wieder freigegeben",
-        "punkte": 1
+        "text": "CancellationToken übergeben und OperationCanceledException abgefangen",
+        "punkte": 2
        }
       ]
      }
@@ -25666,7 +25685,7 @@
       "nr": "cb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Text einer Rückfrage für Ihr Lösch-Konzept mit passenden Knopfbeschriftungen."
+       "Erstellen Sie den Text einer Rückfrage für Ihr Lösch-Konzept, der die Akte und die Folge nennt, mit passenden Knopfbeschriftungen und einem vorausgewählten Knopf."
       ],
       "punkte": 4,
       "antwort": {
@@ -25797,7 +25816,11 @@
          "1. Versuch",
          {
           "loesung": [
-           "270"
+           "270",
+           "270 s",
+           "270s",
+           "270 Sekunden",
+           "270Sekunden"
           ],
           "punkte": 1
          }
@@ -25806,7 +25829,11 @@
          "2. Versuch",
          {
           "loesung": [
-           "120"
+           "120",
+           "120 s",
+           "120s",
+           "120 Sekunden",
+           "120Sekunden"
           ],
           "punkte": 1
          }
@@ -25815,7 +25842,11 @@
          "3. Versuch",
          {
           "loesung": [
-           "65"
+           "65",
+           "65 s",
+           "65s",
+           "65 Sekunden",
+           "65Sekunden"
           ],
           "punkte": 1
          }
@@ -26078,7 +26109,7 @@
       "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit Ihrer Entscheidung, ob die Vorschläge V1 bis V4 aus Anlage 1 umgesetzt werden."
+       "Ergänzen Sie die Tabelle mit Ihrer Entscheidung, ob die Vorschläge V1 bis V4 aus Anlage 1 ohne manipulative Gestaltung (Dark Patterns) umgesetzt werden können."
       ],
       "punkte": 4,
       "antwort": {
@@ -26177,7 +26208,7 @@
    "herkunft": 109,
    "firma": "Bauunternehmung Steinmetz und Söhne",
    "ausgangssituation": [
-    "Die Bauunternehmung Steinmetz und Söhne hat 60 gewerbliche Mitarbeitende. Sie buchen ihre Arbeitszeit am Smartphone zweimal am Tag: bei Arbeitsbeginn auf der Baustelle und bei Arbeitsende. Die Felder der Buchungsmaske stehen in Anlage 1.",
+    "Die Bauunternehmung Steinmetz und Söhne hat 60 gewerbliche Mitarbeitende. Sie buchen ihre Arbeitszeit am Smartphone zweimal am Tag: bei Arbeitsbeginn auf der Baustelle und bei Arbeitsende. Die Felder der Buchungsmaske stehen in Anlage 1. Jede Person ist für den ganzen Tag einer Baustelle zugeteilt, die Kostenstelle ergibt sich eindeutig aus der Baustelle, und das Smartphone liefert Datum und Uhrzeit.",
     "Eine Buchung dauert im Mittel 70 Sekunden. Nach einem Umbau soll sie 30 Sekunden dauern. Es wird mit 220 Arbeitstagen und 42 Euro je Stunde gerechnet."
    ],
    "anlagen": [
@@ -27175,7 +27206,9 @@
          "Zeilenhöhe",
          {
           "loesung": [
-           "24"
+           "24",
+           "24 px",
+           "24px"
           ],
           "punkte": 1
          }
@@ -27184,7 +27217,9 @@
          "Absatzabstand",
          {
           "loesung": [
-           "32"
+           "32",
+           "32 px",
+           "32px"
           ],
           "punkte": 1
          }
@@ -27194,7 +27229,11 @@
          {
           "loesung": [
            "1,92",
-           "1.92"
+           "1.92",
+           "1,92 px",
+           "1,92px",
+           "1.92 px",
+           "1.92px"
           ],
           "punkte": 1
          }
@@ -27204,7 +27243,11 @@
          {
           "loesung": [
            "2,56",
-           "2.56"
+           "2.56",
+           "2,56 px",
+           "2,56px",
+           "2.56 px",
+           "2.56px"
           ],
           "punkte": 1
          }
@@ -28242,7 +28285,7 @@
    "herkunft": 118,
    "firma": "Umzugsunternehmen Kistenweg",
    "ausgangssituation": [
-    "Das Umzugsunternehmen Kistenweg verwaltet seine Aufträge in einer Webanwendung. Die Auftragsliste lädt alle 2 350 Aufträge der letzten Jahre auf einmal und zeigt 14 Spalten. Das Laden dauert über 20 Sekunden.",
+    "Das Umzugsunternehmen Kistenweg verwaltet seine Aufträge in einer Webanwendung. Die Auftragsliste lädt alle 2 350 Aufträge der letzten Jahre auf einmal und zeigt 14 Spalten, u. a. Auftragsnummer, Umzugstermin, Kunde, Start- und Zieladresse, Status, Zahl der Packer und Rechnungsbetrag. Das Laden dauert über 20 Sekunden.",
     "Die Disponenten suchen fast immer offene Aufträge der nächsten zwei Wochen. Offene Aufträge machen 18 % des Bestands aus. Sortieren ist nur über die Spalte Auftragsnummer möglich.",
     "Die Packer im Außendienst öffnen die Liste am Smartphone und müssen seitlich scrollen.",
     "Geplant ist eine Anzeige von 25 Aufträgen je Seite."
@@ -28433,15 +28476,15 @@
         "punkte": 1
        },
        {
-        "text": "Termin hervorgehoben",
+        "text": "je richtige Angabe auf der Karte, z. B. Termin hervorgehoben (1 P.)",
         "punkte": 1
        },
        {
-        "text": "Kunde und antippbare Zieladresse",
+        "text": "je richtige Angabe auf der Karte, z. B. Zieladresse antippbar (1 P.)",
         "punkte": 1
        },
        {
-        "text": "Status und Packer, Details per Tipp",
+        "text": "je richtige Angabe auf der Karte, z. B. Status und Packer (1 P.)",
         "punkte": 1
        }
       ]
@@ -28530,7 +28573,7 @@
    ],
    "aufgabe": {
     "titel": "Anmeldeportal für Kitaplätze heuristisch bewerten",
-    "punkte": 27,
+    "punkte": 22,
     "einleitung": [
      "Sie planen und werten die Evaluation aus."
     ],
@@ -28674,15 +28717,14 @@
       "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Priorität als Produkt aus Schwere und Häufigkeit und dem Rang jedes Fundes."
+       "Ergänzen Sie die Tabelle mit der Priorität als Produkt aus Schwere und Häufigkeit für jeden Fund."
       ],
-      "punkte": 10,
+      "punkte": 5,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Fund",
-        "Priorität",
-        "Rang"
+        "Priorität"
        ],
        "zeilen": [
         [
@@ -28690,12 +28732,6 @@
          {
           "loesung": [
            "9"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "2"
           ],
           "punkte": 1
          }
@@ -28707,12 +28743,6 @@
            "8"
           ],
           "punkte": 1
-         },
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
          }
         ],
         [
@@ -28720,12 +28750,6 @@
          {
           "loesung": [
            "6"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "4"
           ],
           "punkte": 1
          }
@@ -28737,12 +28761,6 @@
            "12"
           ],
           "punkte": 1
-         },
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
          }
         ],
         [
@@ -28750,12 +28768,6 @@
          {
           "loesung": [
            "3"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "5"
           ],
           "punkte": 1
          }
@@ -28774,7 +28786,7 @@
       "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie für die beiden Funde mit der höchsten Priorität je eine Lösung."
+       "Beschreiben Sie für die zwei Funde F4 und F1 je eine Lösung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -28791,11 +28803,11 @@
       ],
       "hinweise": [
        {
-        "text": "F4: Warnung mit Verlängerung und Zwischenspeichern",
+        "text": "je richtige Lösung für F4, z. B. Warnung mit Verlängerung und Zwischenspeichern (2 P.)",
         "punkte": 2
        },
        {
-        "text": "F1: Bilder annehmen, Formate am Feld nennen",
+        "text": "je richtige Lösung für F1, z. B. Bilder annehmen, Formate am Feld nennen (2 P.)",
         "punkte": 2
        }
       ]
@@ -28934,7 +28946,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Gestaltungsmaßnahmen für die Scanner-App im Kühlhaus."
+       "Beschreiben Sie drei Gestaltungsmaßnahmen für Eingabe und Anzeige der Scanner-App im Kühlhaus, ohne die Rückmeldung nach dem Scan."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -28943,7 +28955,6 @@
        "zeilen": 7
       },
       "loesung": [
-       "Rückmeldung über mehrere Sinne: verschiedene Töne und Vibration für richtig und falsch.",
        "Bei einem Fehler bleibt die Meldung stehen, bis sie mit einer großen Taste bestätigt wird; ein Text nennt das Problem.",
        "Wenige, sehr große Bedienflächen oder Bedienung über die fühlbaren Hardwaretasten.",
        "Die Menge wird mit großen Knöpfen „minus“ und „plus“ geändert, die erwartete Menge ist vorbelegt.",
@@ -28951,7 +28962,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Ton und Vibration (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. große Bedienflächen (2 P.)",
         "punkte": 2
        },
        {
@@ -28959,7 +28970,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. große Flächen, Hardwaretasten oder Knöpfe für die Menge (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Hardwaretasten oder Knöpfe für die Menge (2 P.)",
         "punkte": 2
        }
       ]
@@ -28968,7 +28979,7 @@
       "nr": "cb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Rückmeldung nach dem Zwei-Sinne-Prinzip gestaltet werden soll."
+       "Begründen Sie, warum die Rückmeldung nach dem Scan zusätzlich über Ton und Vibration erfolgen soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29070,7 +29081,9 @@
          {
           "loesung": [
            "14,20",
-           "14.20"
+           "14,2",
+           "14.20",
+           "14.2"
           ],
           "punkte": 1
          },
@@ -29295,7 +29308,7 @@
    ],
    "aufgabe": {
     "titel": "Online-Antrag in Leichte Sprache übertragen",
-    "punkte": 23,
+    "punkte": 27,
     "einleitung": [
      "Sie machen den Antrag verständlicher."
     ],
@@ -29365,7 +29378,32 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Flesch-Wert des bisherigen Textes. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie ASW des bisherigen Textes. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ASW = 91 / 39 = 2,3333...",
+       "gerundet 2,33"
+      ],
+      "hinweise": [
+       {
+        "text": "Silben durch Wörter",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Flesch-Wert des bisherigen Textes mit dem ungerundeten ASW. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -29373,22 +29411,51 @@
        "einheit": "",
        "ergebnis": 4.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4.7
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie mit dem gerundeten Wert aus ba), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "ASL = 39 / 1 = 39",
-       "ASW = 91 / 39 = 2,333",
-       "FRE = 180 - 39 - 58,5 · 2,333 = 180 - 39 - 136,5 = 4,5, sehr schwer"
+       "FRE = 180 - 39 - 58,5 · 91 / 39 = 180 - 39 - 136,5 = 4,5, sehr schwer"
       ],
       "hinweise": [
        {
-        "text": "ASL und ASW richtig",
+        "text": "ASL = 39",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "bb",
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie ASW des Mustertextes. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1.62,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ASW = 105 / 65 = 1,6154",
+       "gerundet 1,62"
+      ],
+      "hinweise": [
+       {
+        "text": "Silben durch Wörter",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Flesch-Wert des Mustertextes mit ungerundeten Zwischenwerten. Runden Sie auf eine Nachkommastelle."
@@ -29399,22 +29466,26 @@
        "einheit": "",
        "ergebnis": 78.3,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 78.0
+      },
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Rechnen Sie mit dem gerundeten Wert aus bc), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "ASL = 65 / 9 = 7,222",
-       "ASW = 105 / 65 = 1,615",
-       "FRE = 180 - 7,222 - 58,5 · 1,615 = 180 - 7,222 - 94,5 = 78,3, leicht verständlich"
+       "FRE = 180 - 7,222 - 58,5 · 1,6154 = 180 - 7,222 - 94,5 = 78,3, leicht verständlich"
       ],
       "hinweise": [
        {
-        "text": "ASL und ASW richtig",
+        "text": "ASL = 65 / 9",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "bc",
+      "nr": "be",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie eine Grenze dieser Kennzahl."
@@ -29507,27 +29578,27 @@
      ],
      "zeilen": [
       [
-       "Benutzbarkeit",
-       "40 %",
-       "4",
-       "3"
-      ],
-      [
        "Sicherheit",
        "30 %",
        "3",
        "5"
       ],
       [
-       "Leistungseffizienz",
-       "20 %",
-       "5",
-       "4"
-      ],
-      [
        "Wartbarkeit",
        "10 %",
        "2",
+       "4"
+      ],
+      [
+       "Benutzbarkeit",
+       "40 %",
+       "4",
+       "3"
+      ],
+      [
+       "Leistungseffizienz",
+       "20 %",
+       "5",
        "4"
       ]
      ]
@@ -29569,7 +29640,11 @@
           "loesung": [
            "Erlernbarkeit",
            "Bedienbarkeit",
-           "Erkennbarkeit der Brauchbarkeit"
+           "Erkennbarkeit der Brauchbarkeit",
+           "Barrierefreiheit",
+           "Inklusivität",
+           "Benutzerfehlerschutz",
+           "Selbstbeschreibungsfähigkeit"
           ],
           "punkte": 1
          }
@@ -29578,7 +29653,8 @@
          "W2",
          {
           "loesung": [
-           "Sicherheit"
+           "Sicherheit",
+           "Informationssicherheit"
           ],
           "punkte": 1
          },
@@ -29829,7 +29905,7 @@
       ],
       "hinweise": [
        {
-        "text": "eigene Umgebung mit echter Hardware, Test-TSE und anonymisierter Warenwirtschaft",
+        "text": "Kassenhardware mit Bondrucker und Schublade, Kopie der Warenwirtschaft mit anonymisierten Daten",
         "punkte": 3
        }
       ]
@@ -29838,7 +29914,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie zwei Anforderungen an diese Testumgebung."
+       "Begründen Sie die zwei Anforderungen, dass die Testumgebung produktionsnah und zugleich von der Produktion getrennt ist."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -29852,11 +29928,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. produktionsnah wegen Hardwarefehlern (3 P.)",
+        "text": "produktionsnah: Fehler mit Hardware und Treibern fallen schon im Test auf",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. getrennt wegen Kassensicherungsverordnung (3 P.)",
+        "text": "getrennt: keine Testbuchungen in echte TSE, Umsätze oder Daten für das Finanzamt",
         "punkte": 3
        }
       ]
@@ -34902,7 +34978,11 @@
          },
          {
           "loesung": [
-           "36"
+           "36",
+           "36 h",
+           "36h",
+           "36 Stunden",
+           "36Stunden"
           ],
           "punkte": 1
          }
@@ -34917,7 +34997,11 @@
          },
          {
           "loesung": [
-           "48"
+           "48",
+           "48 h",
+           "48h",
+           "48 Stunden",
+           "48Stunden"
           ],
           "punkte": 1
          }
@@ -34932,7 +35016,11 @@
          },
          {
           "loesung": [
-           "24"
+           "24",
+           "24 h",
+           "24h",
+           "24 Stunden",
+           "24Stunden"
           ],
           "punkte": 1
          }
@@ -34947,7 +35035,11 @@
          },
          {
           "loesung": [
-           "12"
+           "12",
+           "12 h",
+           "12h",
+           "12 Stunden",
+           "12Stunden"
           ],
           "punkte": 1
          }
