@@ -10,7 +10,7 @@
    "firma": "Brauerei Hopfenkessel",
    "ausgangssituation": [
     "Die Brauerei Hopfenkessel lässt eine neue Abfüllanlage mit Füller, Verschließer, Etikettierer und Palettierer bauen. Der Anlagenbauer prüft die Anlage zuerst in seiner Werkshalle, danach wird sie in der Brauerei aufgestellt und an das Leitsystem und das Netz der Brauerei angeschlossen.",
-    "Laut Vertrag gilt für die Leistung: mindestens 12 000 Flaschen je Stunde, Toleranz 2 % nach unten."
+    "Laut Vertrag gilt für die Leistung: mindestens 12.000 Flaschen je Stunde, Toleranz 2 % nach unten."
    ],
    "anlagen": [
     {
@@ -165,7 +165,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Beim Leistungsnachweis in der Brauerei wurden in 30 Minuten 5 820 Flaschen abgefüllt. Berechnen Sie die erreichte Leistung je Stunde in Flaschen je Stunde."
+       "Beim Leistungsnachweis in der Brauerei wurden in 30 Minuten 5.820 Flaschen abgefüllt. Berechnen Sie die erreichte Leistung je Stunde in Flaschen je Stunde."
       ],
       "punkte": 2,
       "antwort": {
@@ -176,7 +176,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 820 Flaschen / 0,5 h = 11 640 Flaschen je Stunde"
+       "5.820 Flaschen / 0,5 h = 11.640 Flaschen je Stunde"
       ],
       "hinweise": [
        {
@@ -200,7 +200,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 000 · (1 − 0,02) = 11 760 Flaschen je Stunde"
+       "12.000 · (1 − 0,02) = 11.760 Flaschen je Stunde"
       ],
       "hinweise": [
        {
@@ -222,7 +222,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Da 11 640 kleiner als 11 760 ist, ist der Leistungsnachweis nicht bestanden. Es fehlen 120 Flaschen je Stunde."
+       "Da 11.640 kleiner als 11.760 ist, ist der Leistungsnachweis nicht bestanden. Es fehlen 120 Flaschen je Stunde."
       ],
       "hinweise": [
        {
@@ -1324,7 +1324,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 100 Byte · 8 bit / 1 ms = 19 200 bit je ms = 19,2 Mbit/s je Richtung"
+       "24 · 100 Byte · 8 bit / 1 ms = 19.200 bit je ms = 19,2 Mbit/s je Richtung"
       ],
       "hinweise": [
        {
@@ -2109,13 +2109,13 @@
    "firma": "Logistikzentrum Hafenkante",
    "ausgangssituation": [
     "Das Logistikzentrum Hafenkante erhält einen neuen Paketsorter mit 40 Zielrutschen. Bevor die echte Anlage aufgebaut ist, wird das Steuerungsprogramm an einem digitalen Zwilling getestet: Ein Simulationsprogramm bildet Förderbänder, Weichen, Lichtschranken und Scanner nach und ist über eine virtuelle Schnittstelle mit der echten Steuerung verbunden.",
-    "Anforderungen aus dem Pflichtenheft: mindestens 5 800 sortierte Pakete je Stunde, höchstens 2 % der eingeschleusten Pakete in der Fehlerrutsche."
+    "Anforderungen aus dem Pflichtenheft: mindestens 5.800 sortierte Pakete je Stunde, höchstens 2 % der eingeschleusten Pakete in der Fehlerrutsche."
    ],
    "aufgabe": {
     "titel": "Sorter-Test am digitalen Zwilling",
     "punkte": 21,
     "einleitung": [
-     "Ein Simulationslauf über 2 Stunden ergab: 11 750 eingeschleuste Pakete, davon 11 520 richtig sortiert und 230 in der Fehlerrutsche."
+     "Ein Simulationslauf über 2 Stunden ergab: 11.750 eingeschleuste Pakete, davon 11.520 richtig sortiert und 230 in der Fehlerrutsche."
     ],
     "teile": [
      {
@@ -2177,7 +2177,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "11 520 Pakete / 2 h = 5 760 Pakete je Stunde"
+       "11.520 Pakete / 2 h = 5.760 Pakete je Stunde"
       ],
       "hinweise": [
        {
@@ -2201,7 +2201,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "230 / 11 750 · 100 % = 1,96 %"
+       "230 / 11.750 · 100 % = 1,96 %"
       ],
       "hinweise": [
        {
@@ -2223,11 +2223,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Fehlerquote hält die Vorgabe von höchstens 2 % ein. Die Leistung liegt 40 Pakete je Stunde unter der Vorgabe von 5 800. Der Test ist nicht bestanden. Ursachen werden im Zwilling gesucht, zum Beispiel Lücken zwischen den Paketen oder zu lange Schaltzeiten der Weichen."
+       "Die Fehlerquote hält die Vorgabe von höchstens 2 % ein. Die Leistung liegt 40 Pakete je Stunde unter der Vorgabe von 5.800. Der Test ist nicht bestanden. Ursachen werden im Zwilling gesucht, zum Beispiel Lücken zwischen den Paketen oder zu lange Schaltzeiten der Weichen."
       ],
       "hinweise": [
        {
-        "text": "nicht bestanden: Fehlerquote eingehalten, aber Leistung unter 5 800 Paketen je Stunde",
+        "text": "nicht bestanden: Fehlerquote eingehalten, aber Leistung unter 5.800 Paketen je Stunde",
         "punkte": 3
        }
       ]
@@ -3779,9 +3779,9 @@
        "1"
       ],
       "loesung": [
-       "mögliche Zeit: 20 · 720 h = 14 400 h",
+       "mögliche Zeit: 20 · 720 h = 14.400 h",
        "Ausfall: 9 + 18 + 4,5 = 31,5 h",
-       "(14 400 − 31,5) / 14 400 · 100 % = 99,78 %; die Vorgabe von 99,5 % ist erfüllt"
+       "(14.400 − 31,5) / 14.400 · 100 % = 99,78 %; die Vorgabe von 99,5 % ist erfüllt"
       ],
       "hinweise": [
        {
@@ -4187,7 +4187,7 @@
        "1"
       ],
       "loesung": [
-       "0x0A57 = 10 · 256 + 5 · 16 + 7 = 2 647"
+       "0x0A57 = 10 · 256 + 5 · 16 + 7 = 2.647"
       ],
       "hinweise": [
        {
@@ -4296,9 +4296,9 @@
        "1"
       ],
       "loesung": [
-       "A: 0x0960 = 2 400, 2 400 >> 2 = 600, also 6,00 bar; Bit 0 und Bit 1 sind 0, SSC1 aus, SSC2 aus.",
-       "B: 2 647 >> 2 = 661, also 6,61 bar; 2 647 AND 3 = 3, SSC1 ein, SSC2 ein.",
-       "C: 0x0A00 = 2 560, Druck 640, also 6,40 bar; Bits 0, SSC1 aus, SSC2 aus."
+       "A: 0x0960 = 2.400, 2.400 >> 2 = 600, also 6,00 bar; Bit 0 und Bit 1 sind 0, SSC1 aus, SSC2 aus.",
+       "B: 2.647 >> 2 = 661, also 6,61 bar; 2.647 AND 3 = 3, SSC1 ein, SSC2 ein.",
+       "C: 0x0A00 = 2.560, Druck 640, also 6,40 bar; Bits 0, SSC1 aus, SSC2 aus."
       ]
      },
      {
@@ -4487,7 +4487,7 @@
        "1"
       ],
       "loesung": [
-       "8 · 100/s + 6 · 20/s + 20 · 10/s = 800 + 120 + 200 = 1 120 Nachrichten je Sekunde"
+       "8 · 100/s + 6 · 20/s + 20 · 10/s = 800 + 120 + 200 = 1.120 Nachrichten je Sekunde"
       ],
       "hinweise": [
        {
@@ -4517,11 +4517,11 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 000 Nachrichten je Sekunde."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1.000 Nachrichten je Sekunde."
       },
       "loesung": [
-       "1 120 · 130 bit = 145 600 bit/s",
-       "145 600 / 250 000 · 100 % = 58,24 %"
+       "1.120 · 130 bit = 145.600 bit/s",
+       "145.600 / 250.000 · 100 % = 58,24 %"
       ],
       "hinweise": [
        {
@@ -4547,11 +4547,11 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 000 Nachrichten je Sekunde vor dem Ausbau."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1.000 Nachrichten je Sekunde vor dem Ausbau."
       },
       "loesung": [
-       "zusätzlich 4 · 100/s = 400, zusammen 1 520 Nachrichten je Sekunde",
-       "1 520 · 130 bit = 197 600 bit/s, Buslast 79,04 %"
+       "zusätzlich 4 · 100/s = 400, zusammen 1.520 Nachrichten je Sekunde",
+       "1.520 · 130 bit = 197.600 bit/s, Buslast 79,04 %"
       ],
       "hinweise": [
        {
@@ -5213,7 +5213,7 @@
    "herkunft": 678,
    "firma": "Prüfstelle Kornfeld",
    "ausgangssituation": [
-    "Im Reinraumlabor der Prüfstelle Kornfeld misst ein Messumformer den Differenzdruck zum Flur. Messbereich 0 bis 100 Pa, Ausgang 4 bis 20 mA. Der Analogeingang der Steuerung liefert einen Rohwert von 0 bis 4 095 für 0 bis 20 mA.",
+    "Im Reinraumlabor der Prüfstelle Kornfeld misst ein Messumformer den Differenzdruck zum Flur. Messbereich 0 bis 100 Pa, Ausgang 4 bis 20 mA. Der Analogeingang der Steuerung liefert einen Rohwert von 0 bis 4.095 für 0 bis 20 mA.",
     "Unter 15 Pa soll ein Alarm „Druckhaltung gestört“ kommen."
    ],
    "anlagen": [
@@ -5234,12 +5234,12 @@
       ],
       [
        "12,00 mA",
-       "2 457",
+       "2.457",
        "60,0 Pa"
       ],
       [
        "14,00 mA",
-       "2 867",
+       "2.867",
        "70,0 Pa"
       ],
       [
@@ -5352,11 +5352,11 @@
        "1"
       ],
       "loesung": [
-       "Die Anzeige entspricht Rohwert / 4 095 · 100 Pa. Die Skalierung nimmt also 0 mA als Nullpunkt und berücksichtigt den Live Zero bei 4 mA nicht."
+       "Die Anzeige entspricht Rohwert / 4.095 · 100 Pa. Die Skalierung nimmt also 0 mA als Nullpunkt und berücksichtigt den Live Zero bei 4 mA nicht."
       ],
       "hinweise": [
        {
-        "text": "Anzeige = Rohwert / 4 095 · 100 Pa",
+        "text": "Anzeige = Rohwert / 4.095 · 100 Pa",
         "punkte": 1
        },
        {
@@ -5378,7 +5378,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "p = (Rohwert − 819) / (4 095 − 819) · 100 Pa = (Rohwert − 819) / 3 276 · 100 Pa"
+       "p = (Rohwert − 819) / (4.095 − 819) · 100 Pa = (Rohwert − 819) / 3.276 · 100 Pa"
       ],
       "hinweise": [
        {
@@ -5386,7 +5386,7 @@
         "punkte": 1
        },
        {
-        "text": "durch die Spanne 4 095 − 819 = 3 276 geteilt und mit 100 Pa multipliziert",
+        "text": "durch die Spanne 4.095 − 819 = 3.276 geteilt und mit 100 Pa multipliziert",
         "punkte": 2
        }
       ]
@@ -5395,7 +5395,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die richtige Anzeige für den Rohwert 1 638 in Pascal. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die richtige Anzeige für den Rohwert 1.638 in Pascal. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -5406,7 +5406,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(1 638 − 819) / 3 276 · 100 = 25,0 Pa"
+       "(1.638 − 819) / 3.276 · 100 = 25,0 Pa"
       ],
       "hinweise": [
        {
@@ -6651,7 +6651,7 @@
        "2"
       ],
       "loesung": [
-       "0x0901 = 2 305, mal 0,1 V ergibt 230,5 V; die Anzeige ist richtig"
+       "0x0901 = 2.305, mal 0,1 V ergibt 230,5 V; die Anzeige ist richtig"
       ],
       "hinweise": [
        {
@@ -6704,7 +6704,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "36 · 45 ms = 1 620 ms = 1,62 s"
+       "36 · 45 ms = 1.620 ms = 1,62 s"
       ],
       "hinweise": [
        {
@@ -6777,7 +6777,7 @@
       ],
       "loesung": [
        "höherwertiges Wort zuerst: 0x00061E68",
-       "0x00061E68 = 6 · 65 536 + 7 784 = 401 000 W = 401 kW"
+       "0x00061E68 = 6 · 65.536 + 7.784 = 401.000 W = 401 kW"
       ],
       "hinweise": [
        {
@@ -7486,7 +7486,7 @@
    "herkunft": 686,
    "firma": "Solarpark Heideblick",
    "ausgangssituation": [
-    "Im Solarpark Heideblick fragt ein Datenlogger fünf Wechselrichter über eine RS-485-Linie per Modbus RTU ab. Eingestellt sind 19 200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit, also 11 Bit je Zeichen. Der Logger steht am Anfang der Linie, WR5 am Ende.",
+    "Im Solarpark Heideblick fragt ein Datenlogger fünf Wechselrichter über eine RS-485-Linie per Modbus RTU ab. Eingestellt sind 19.200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit, also 11 Bit je Zeichen. Der Logger steht am Anfang der Linie, WR5 am Ende.",
     "Ein Empfänger erkennt die Pegel laut Norm sicher ab einer Differenzspannung von 0,2 V. WR5 wurde nachträglich aufgestellt; die Linie wurde dafür mit einer vorhandenen, nicht verdrillten Steuerleitung mit kleinem Querschnitt um 300 m verlängert."
    ],
    "anlagen": [
@@ -7562,7 +7562,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 / 19 200 Bit/s = 52,08 µs"
+       "1 / 19.200 Bit/s = 52,08 µs"
       ],
       "hinweise": [
        {
@@ -7586,7 +7586,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "11 / 19 200 Bit/s = 572,92 µs"
+       "11 / 19.200 Bit/s = 572,92 µs"
       ],
       "hinweise": [
        {
@@ -7737,11 +7737,11 @@
        "1"
       ],
       "loesung": [
-       "WR3 sendet mit 104 µs, das entspricht 1 / 104 µs = etwa 9 600 Bit/s. Er ist auf eine falsche Übertragungsrate eingestellt und versteht die Anfragen nicht."
+       "WR3 sendet mit 104 µs, das entspricht 1 / 104 µs = etwa 9.600 Bit/s. Er ist auf eine falsche Übertragungsrate eingestellt und versteht die Anfragen nicht."
       ],
       "hinweise": [
        {
-        "text": "104 µs entspricht etwa 9 600 Bit/s",
+        "text": "104 µs entspricht etwa 9.600 Bit/s",
         "punkte": 2
        },
        {
@@ -7793,12 +7793,12 @@
        "zeilen": 6
       },
       "loesung": [
-       "WR3 auf 19 200 Bit/s, 8 Datenbits, gerade Parität und 1 Stoppbit einstellen.",
+       "WR3 auf 19.200 Bit/s, 8 Datenbits, gerade Parität und 1 Stoppbit einstellen.",
        "Die Verlängerung zu WR5 durch eine geeignete, paarig verdrillte und geschirmte RS-485-Leitung ersetzen."
       ],
       "hinweise": [
        {
-        "text": "WR3 auf 19 200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit einstellen",
+        "text": "WR3 auf 19.200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit einstellen",
         "punkte": 2
        },
        {
@@ -9211,7 +9211,7 @@
    "herkunft": 692,
    "firma": "Messe Flussaue",
    "ausgangssituation": [
-    "Die Messe Flussaue sammelt Daten von 1 800 Sensoren (Besucherzählung, Raumklima, Licht) über einen MQTT-Broker. Jeder Sensor sendet im Normalbetrieb alle 5 s eine Nachricht mit QoS 1. Bei großen Messen verdreifacht sich die Rate. Vereinfacht angenommen ist jede Nachricht 260 Byte groß einschließlich aller Kopfdaten.",
+    "Die Messe Flussaue sammelt Daten von 1.800 Sensoren (Besucherzählung, Raumklima, Licht) über einen MQTT-Broker. Jeder Sensor sendet im Normalbetrieb alle 5 s eine Nachricht mit QoS 1. Bei großen Messen verdreifacht sich die Rate. Vereinfacht angenommen ist jede Nachricht 260 Byte groß einschließlich aller Kopfdaten.",
     "Anforderung: Der Broker muss das 1,5-Fache der Spitzenlast mit einer Laufzeit p95 von höchstens 200 ms und ohne verworfene Nachrichten schaffen."
    ],
    "anlagen": [
@@ -9233,19 +9233,19 @@
        "0"
       ],
       [
-       "1 000",
+       "1.000",
        "35 %",
        "25 ms",
        "0"
       ],
       [
-       "1 500",
+       "1.500",
        "61 %",
        "150 ms",
        "0"
       ],
       [
-       "2 000",
+       "2.000",
        "97 %",
        "900 ms",
        "0,8 %"
@@ -9275,7 +9275,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 800 / 5 s = 360 Nachrichten je Sekunde"
+       "1.800 / 5 s = 360 Nachrichten je Sekunde"
       ],
       "hinweise": [
        {
@@ -9304,7 +9304,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 400 Nachrichten je Sekunde."
       },
       "loesung": [
-       "3 · 360 = 1 080 Nachrichten je Sekunde"
+       "3 · 360 = 1.080 Nachrichten je Sekunde"
       ],
       "hinweise": [
        {
@@ -9330,10 +9330,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1 200 Nachrichten je Sekunde."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.200 Nachrichten je Sekunde."
       },
       "loesung": [
-       "1,5 · 1 080 = 1 620 Nachrichten je Sekunde"
+       "1,5 · 1.080 = 1.620 Nachrichten je Sekunde"
       ],
       "hinweise": [
        {
@@ -9359,10 +9359,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1 200 Nachrichten je Sekunde."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.200 Nachrichten je Sekunde."
       },
       "loesung": [
-       "1 080 · 260 Byte · 8 bit = 2 246 400 bit/s = 2,25 Mbit/s; für das Netz gering, die Last liegt in der Verarbeitung"
+       "1.080 · 260 Byte · 8 bit = 2.246.400 bit/s = 2,25 Mbit/s; für das Netz gering, die Last liegt in der Verarbeitung"
       ],
       "hinweise": [
        {
@@ -9391,12 +9391,12 @@
        "1"
       ],
       "loesung": [
-       "Gemessen wurde bei 1 500 und 2 000 Nachrichten je Sekunde, nicht bei 1 620. Bei 1 500 ist die Anforderung erfüllt, bei 2 000 nicht.",
-       "Wie sich der Broker bei 1 620 verhält, ist offen, denn zwischen 61 % und 97 % CPU steigt die Laufzeit stark an. Der Nachweis ist daher nicht erbracht. Es muss gezielt bei 1 620 Nachrichten je Sekunde über längere Zeit gemessen werden."
+       "Gemessen wurde bei 1.500 und 2.000 Nachrichten je Sekunde, nicht bei 1.620. Bei 1.500 ist die Anforderung erfüllt, bei 2.000 nicht.",
+       "Wie sich der Broker bei 1.620 verhält, ist offen, denn zwischen 61 % und 97 % CPU steigt die Laufzeit stark an. Der Nachweis ist daher nicht erbracht. Es muss gezielt bei 1.620 Nachrichten je Sekunde über längere Zeit gemessen werden."
       ],
       "hinweise": [
        {
-        "text": "gemessen wurde nur bei 1 500 und 2 000, nicht beim berechneten Wert; bei 1 500 erfüllt, bei 2 000 nicht",
+        "text": "gemessen wurde nur bei 1.500 und 2.000, nicht beim berechneten Wert; bei 1.500 erfüllt, bei 2.000 nicht",
         "punkte": 3
        },
        {
@@ -9418,12 +9418,12 @@
        "zeilen": 6
       },
       "loesung": [
-       "Der Lastgenerator soll 1 800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße nachbilden, nicht wenige Verbindungen mit hoher Rate.",
+       "Der Lastgenerator soll 1.800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße nachbilden, nicht wenige Verbindungen mit hoher Rate.",
        "Die Last läuft mindestens eine Stunde, damit sich Speicher und Warteschlangen zeigen. Gemessen wird beim Empfänger mit synchronisierten Uhren."
       ],
       "hinweise": [
        {
-        "text": "1 800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße statt weniger Verbindungen mit hoher Rate",
+        "text": "1.800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße statt weniger Verbindungen mit hoher Rate",
         "punkte": 2
        },
        {
@@ -9487,8 +9487,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "ein Bild: 5 000 000 Pixel · 1 Byte = 5 000 000 Byte",
-       "5 000 000 Byte · 6 / s · 8 bit = 240 Mbit/s"
+       "ein Bild: 5.000.000 Pixel · 1 Byte = 5.000.000 Byte",
+       "5.000.000 Byte · 6 / s · 8 bit = 240 Mbit/s"
       ],
       "hinweise": [
        {
@@ -9550,7 +9550,7 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 600 Mbit/s."
       },
       "loesung": [
-       "720 Mbit/s / 1 000 Mbit/s · 100 % = 72 %"
+       "720 Mbit/s / 1.000 Mbit/s · 100 % = 72 %"
       ],
       "hinweise": [
        {
@@ -9645,7 +9645,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 · 5 000 000 Byte · 5 / s · 8 bit = 600 Mbit/s, also 60 %; hält die Vorgabe ein, wenn die Prüfgeschwindigkeit der Linie reicht"
+       "3 · 5.000.000 Byte · 5 / s · 8 bit = 600 Mbit/s, also 60 %; hält die Vorgabe ein, wenn die Prüfgeschwindigkeit der Linie reicht"
       ],
       "hinweise": [
        {
@@ -9691,7 +9691,7 @@
    "herkunft": 694,
    "firma": "Futtermittelwerk Kornkammer",
    "ausgangssituation": [
-    "Das Futtermittelwerk Kornkammer dosiert Rohstoffe mit einer Behälterwaage auf drei Wägezellen. Messbereich 0 bis 2 000 kg.",
+    "Das Futtermittelwerk Kornkammer dosiert Rohstoffe mit einer Behälterwaage auf drei Wägezellen. Messbereich 0 bis 2.000 kg.",
     "Abnahmekriterien: Abweichung an jedem Prüfpunkt höchstens 0,1 % vom Messbereichsendwert, Standardabweichung bei fünf Wiederholungen höchstens 0,5 kg."
    ],
    "anlagen": [
@@ -9713,16 +9713,16 @@
        "501,2 kg"
       ],
       [
-       "1 000 kg",
-       "1 002,0 kg"
+       "1.000 kg",
+       "1.002,0 kg"
       ],
       [
-       "1 500 kg",
-       "1 503,6 kg"
+       "1.500 kg",
+       "1.503,6 kg"
       ],
       [
-       "2 000 kg",
-       "2 001,0 kg"
+       "2.000 kg",
+       "2.001,0 kg"
       ]
      ]
     }
@@ -9731,7 +9731,7 @@
     "titel": "Prüfung der Behälterwaage",
     "punkte": 30,
     "einleitung": [
-     "Anlage 1 zeigt die Prüfung mit geeichten Prüfgewichten. Wiederholung mit 1 000 kg: 1 002,0; 1 001,6; 1 002,4; 1 001,8; 1 002,7 kg."
+     "Anlage 1 zeigt die Prüfung mit geeichten Prüfgewichten. Wiederholung mit 1.000 kg: 1.002,0; 1.001,6; 1.002,4; 1.001,8; 1.002,7 kg."
     ],
     "teile": [
      {
@@ -9749,7 +9749,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "0,1 % von 2 000 kg = 2,0 kg"
+       "0,1 % von 2.000 kg = 2,0 kg"
       ],
       "hinweise": [
        {
@@ -9762,7 +9762,7 @@
       "nr": "ab",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die Prüfpunkte 500 kg und 1 000 kg die Abweichung in kg, in Prozent vom Endwert und die Bewertung."
+       "Ergänzen Sie für die Prüfpunkte 500 kg und 1.000 kg die Abweichung in kg, in Prozent vom Endwert und die Bewertung."
       ],
       "punkte": 6,
       "antwort": {
@@ -9804,7 +9804,7 @@
          }
         ],
         [
-         "1 000 kg",
+         "1.000 kg",
          {
           "loesung": [
            "2,0",
@@ -9846,14 +9846,14 @@
        "1"
       ],
       "loesung": [
-       "500 kg: 1,2 kg, 0,06 %, bestanden. 1 000 kg: 2,0 kg, 0,10 %, bestanden, die Grenze ist genau erreicht."
+       "500 kg: 1,2 kg, 0,06 %, bestanden. 1.000 kg: 2,0 kg, 0,10 %, bestanden, die Grenze ist genau erreicht."
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die Prüfpunkte 1 500 kg und 2 000 kg die Abweichung in kg, in Prozent vom Endwert und die Bewertung."
+       "Ergänzen Sie für die Prüfpunkte 1.500 kg und 2.000 kg die Abweichung in kg, in Prozent vom Endwert und die Bewertung."
       ],
       "punkte": 6,
       "antwort": {
@@ -9866,7 +9866,7 @@
        ],
        "zeilen": [
         [
-         "1 500 kg",
+         "1.500 kg",
          {
           "loesung": [
            "3,6",
@@ -9895,7 +9895,7 @@
          }
         ],
         [
-         "2 000 kg",
+         "2.000 kg",
          {
           "loesung": [
            "1,0",
@@ -9931,7 +9931,7 @@
        "1"
       ],
       "loesung": [
-       "1 500 kg: 3,6 kg, 0,18 %, nicht bestanden. 2 000 kg: 1,0 kg, 0,05 %, bestanden. Der Nullpunkt stimmt."
+       "1.500 kg: 3,6 kg, 0,18 %, nicht bestanden. 2.000 kg: 1,0 kg, 0,05 %, bestanden. Der Nullpunkt stimmt."
       ]
      },
      {
@@ -9949,7 +9949,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(1 002,0 + 1 001,6 + 1 002,4 + 1 001,8 + 1 002,7) / 5 = 1 002,1 kg"
+       "(1.002,0 + 1.001,6 + 1.002,4 + 1.001,8 + 1.002,7) / 5 = 1.002,1 kg"
       ],
       "hinweise": [
        {
@@ -10018,7 +10018,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei mögliche Ursachen für das Ergebnis bei 1 500 kg."
+       "Nennen Sie drei mögliche Ursachen für das Ergebnis bei 1.500 kg."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -10103,7 +10103,7 @@
       [
        "P7",
        "E/A der Spritzeinheit",
-       "1 840",
+       "1.840",
        "23",
        "neben Motorleitung des Frequenzumrichters, Schirm nicht aufgelegt"
       ],
@@ -10142,7 +10142,7 @@
        "1"
       ],
       "loesung": [
-       "1 840 / 8 h = 230 Fehler je Stunde"
+       "1.840 / 8 h = 230 Fehler je Stunde"
       ],
       "hinweise": [
        {
@@ -10166,7 +10166,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 · 3 600 s / 0,002 s = 14 400 000 Rahmen"
+       "8 · 3.600 s / 0,002 s = 14.400.000 Rahmen"
       ],
       "hinweise": [
        {
@@ -10192,10 +10192,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 16 000 000 Rahmen."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 16.000.000 Rahmen."
       },
       "loesung": [
-       "1 840 / 14 400 000 · 100 % = 0,0128 %"
+       "1.840 / 14.400.000 · 100 % = 0,0128 %"
       ],
       "hinweise": [
        {
@@ -10783,7 +10783,7 @@
    "firma": "Weingut Rebenhang",
    "ausgangssituation": [
     "Das Weingut Rebenhang testet Funksensoren für die Bodenfeuchte. Anforderung: Batterielaufzeit mindestens 3 Jahre. Mit einem Strommessgerät mit hoher Abtastrate wurde ein Messzyklus aufgezeichnet (Anlage 1).",
-    "Sendeintervall: 15 Minuten. Batterie: 2 600 mAh, wegen Kälte und Alterung sind vereinfacht angenommen 80 % nutzbar. 1 Jahr = 8 760 h."
+    "Sendeintervall: 15 Minuten. Batterie: 2.600 mAh, wegen Kälte und Alterung sind vereinfacht angenommen 80 % nutzbar. 1 Jahr = 8.760 h."
    ],
    "anlagen": [
     {
@@ -10902,8 +10902,8 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 70 µA."
       },
       "loesung": [
-       "nutzbar: 2 600 mAh · 0,8 = 2 080 mAh",
-       "2 080 mAh / 0,062432 mA = 33 316 h, / 8 760 h = 3,80 Jahre"
+       "nutzbar: 2.600 mAh · 0,8 = 2.080 mAh",
+       "2.080 mAh / 0,062432 mA = 33.316 h, / 8.760 h = 3,80 Jahre"
       ],
       "hinweise": [
        {
@@ -10965,7 +10965,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 160 µA."
       },
       "loesung": [
-       "2 080 mAh / 0,171296 mA = 12 143 h, / 8 760 h = 1,39 Jahre"
+       "2.080 mAh / 0,171296 mA = 12.143 h, / 8.760 h = 1,39 Jahre"
       ],
       "hinweise": [
        {
@@ -11075,7 +11075,7 @@
    "firma": "Wärmeversorgung Talblick",
    "ausgangssituation": [
     "Das Heizwerk der Wärmeversorgung Talblick nutzt zwei Steuerungen im Hot-Standby. Eine arbeitet als Primärsystem, die zweite läuft synchron mit und übernimmt bei einem Fehler. Beide sind über eine Synchronisationsleitung verbunden und greifen auf gemeinsame Ein- und Ausgangsbaugruppen zu.",
-    "Angenommene Verfügbarkeit je Steuerung: 99,5 %, der gemeinsamen E/A-Ebene: 99,8 %. Anforderung: Umschaltung in höchstens 300 ms, ohne Sprung der Ausgänge. 1 Jahr = 8 760 h."
+    "Angenommene Verfügbarkeit je Steuerung: 99,5 %, der gemeinsamen E/A-Ebene: 99,8 %. Anforderung: Umschaltung in höchstens 300 ms, ohne Sprung der Ausgänge. 1 Jahr = 8.760 h."
    ],
    "anlagen": [
     {
@@ -11186,7 +11186,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,20 %."
       },
       "loesung": [
-       "8 760 h · (1 − 0,99301) = 61,23 h"
+       "8.760 h · (1 − 0,99301) = 61,23 h"
       ],
       "hinweise": [
        {
@@ -11215,7 +11215,7 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,90 %."
       },
       "loesung": [
-       "8 760 h · (1 − 0,99797505) = 17,74 h"
+       "8.760 h · (1 − 0,99797505) = 17,74 h"
       ],
       "hinweise": [
        {
@@ -11384,7 +11384,7 @@
    "herkunft": 700,
    "firma": "Containerterminal Nordmole",
    "ausgangssituation": [
-    "Am Containerterminal Nordmole misst ein Inkrementaldrehgeber an der Seiltrommel die Höhe des Hubwerks. Der Geber hat 2 048 Striche je Umdrehung, die Zählerbaugruppe wertet mit Vierfachauswertung aus. Der Umfang der Seiltrommel beträgt 1,6 m.",
+    "Am Containerterminal Nordmole misst ein Inkrementaldrehgeber an der Seiltrommel die Höhe des Hubwerks. Der Geber hat 2.048 Striche je Umdrehung, die Zählerbaugruppe wertet mit Vierfachauswertung aus. Der Umfang der Seiltrommel beträgt 1,6 m.",
     "Die Höchstgeschwindigkeit beträgt 2 m/s. Am Zählereingang ist ein Eingangsfilter von 2 kHz eingestellt. Vorgabe für die Position: ±5 mm."
    ],
    "anlagen": [
@@ -11403,13 +11403,13 @@
        "F1",
        "0,2 m/s",
        "10,000 m",
-       "51 200"
+       "51.200"
       ],
       [
        "F2",
        "2,0 m/s",
        "10,000 m",
-       "51 000"
+       "51.000"
       ]
      ]
     }
@@ -11436,7 +11436,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 048 · 4 = 8 192 Inkremente je Umdrehung"
+       "2.048 · 4 = 8.192 Inkremente je Umdrehung"
       ],
       "hinweise": [
        {
@@ -11462,10 +11462,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4 096 Inkrementen."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4.096 Inkrementen."
       },
       "loesung": [
-       "1 600 mm / 8 192 = 0,1953 mm"
+       "1.600 mm / 8.192 = 0,1953 mm"
       ],
       "hinweise": [
        {
@@ -11491,13 +11491,13 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8 000 Inkrementen."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8.000 Inkrementen."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "51 000 · 1 600 mm / 8 192 = 9 960,94 mm"
+       "51.000 · 1.600 mm / 8.192 = 9.960,94 mm"
       ],
       "hinweise": [
        {
@@ -11523,10 +11523,10 @@
       },
       "ersatzwert": {
        "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 9 950,00 mm."
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 9.950,00 mm."
       },
       "loesung": [
-       "9 960,9375 mm − 10 000 mm = −39,06 mm (mit dem gerundeten Weg 9 960,94 mm ebenso −39,06 mm)"
+       "9.960,9375 mm − 10.000 mm = −39,06 mm (mit dem gerundeten Weg 9.960,94 mm ebenso −39,06 mm)"
       ],
       "hinweise": [
        {
@@ -11555,7 +11555,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit −50 mm."
       },
       "loesung": [
-       "−39,06 mm / 10 000 mm · 100 % = −0,39 %"
+       "−39,06 mm / 10.000 mm · 100 % = −0,39 %"
       ],
       "hinweise": [
        {
@@ -11580,7 +11580,7 @@
       },
       "loesung": [
        "2 m/s / 1,6 m = 1,25 Umdrehungen je Sekunde",
-       "2 048 · 1,25 = 2 560 Hz"
+       "2.048 · 1,25 = 2.560 Hz"
       ],
       "hinweise": [
        {
@@ -11652,7 +11652,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Behebung: Eingangsfilter auf einen Wert deutlich über 2 560 Hz einstellen, zum Beispiel 10 kHz, und geschirmte Leitung prüfen.",
+       "Behebung: Eingangsfilter auf einen Wert deutlich über 2.560 Hz einstellen, zum Beispiel 10 kHz, und geschirmte Leitung prüfen.",
        "Nachtest: F1 und F2 wiederholen, zusätzlich eine Fahrt bei mittlerer Geschwindigkeit und mehrere Fahrten auf und ab. Erwartet ist eine Abweichung innerhalb von ±5 mm, Ergebnisse und Filtereinstellung werden protokolliert."
       ],
       "hinweise": [
@@ -12580,7 +12580,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Summe 1 865 ms / 10 = 186,5 ms"
+       "Summe 1.865 ms / 10 = 186,5 ms"
       ],
       "hinweise": [
        {
@@ -12999,7 +12999,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "86 400 s · 40 / 1 000 000 = 3,456 s"
+       "86.400 s · 40 / 1.000.000 = 3,456 s"
       ],
       "hinweise": [
        {
@@ -13227,17 +13227,17 @@
      "zeilen": [
       [
        "Umrichter 1",
-       "1 200",
+       "1.200",
        "0"
       ],
       [
        "Umrichter 4",
-       "1 200",
+       "1.200",
        "6"
       ],
       [
        "Umrichter 8",
-       "1 200",
+       "1.200",
        "54"
       ]
      ]
@@ -13315,7 +13315,7 @@
        "1"
       ],
       "loesung": [
-       "Fehlerrate = CRC-Fehler / Telegramme · 100 %. Umrichter 1: 0,00 %, Umrichter 4: 6 / 1 200 = 0,50 %, Umrichter 8: 54 / 1 200 = 4,50 %."
+       "Fehlerrate = CRC-Fehler / Telegramme · 100 %. Umrichter 1: 0,00 %, Umrichter 4: 6 / 1.200 = 0,50 %, Umrichter 8: 54 / 1.200 = 4,50 %."
       ]
      },
      {
@@ -13502,7 +13502,7 @@
      ],
      "zeilen": [
       [
-       "1 000 kbit/s",
+       "1.000 kbit/s",
        "25 m"
       ],
       [
@@ -13519,7 +13519,7 @@
       ],
       [
        "50 kbit/s",
-       "1 000 m"
+       "1.000 m"
       ]
      ]
     }
@@ -13564,7 +13564,7 @@
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "1 000 kbit/s",
+        "1.000 kbit/s",
         "500 kbit/s",
         "250 kbit/s",
         "125 kbit/s",
@@ -13596,7 +13596,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "320 m · 5 ns/m = 1 600 ns = 1,6 µs"
+       "320 m · 5 ns/m = 1.600 ns = 1,6 µs"
       ],
       "hinweise": [
        {
@@ -13718,7 +13718,7 @@
    "herkunft": 709,
    "firma": "Holzverarbeitung Fichtelwerk",
    "ausgangssituation": [
-    "In der Holzverarbeitung Fichtelwerk wird der Anschlag einer Plattensäge über einen Seilzug-Wegsensor überwacht. Der Sensor liefert 0 bis 10 V für 0 bis 2 000 mm.",
+    "In der Holzverarbeitung Fichtelwerk wird der Anschlag einer Plattensäge über einen Seilzug-Wegsensor überwacht. Der Sensor liefert 0 bis 10 V für 0 bis 2.000 mm.",
     "Die Signalleitung ist 25 m lang, ungeschirmt und liegt im selben Kabelkanal wie die Motorleitung des Sägeantriebs, der über einen Frequenzumrichter läuft. Seit einem Umbau des Kabelkanals springen die angezeigten Positionen, sobald die Säge läuft."
    ],
    "anlagen": [
@@ -13771,8 +13771,8 @@
        "1"
       ],
       "loesung": [
-       "Position = U / 10 V · 2 000 mm = U · 200 mm/V",
-       "5,02 · 200 mm = 1 004 mm"
+       "Position = U / 10 V · 2.000 mm = U · 200 mm/V",
+       "5,02 · 200 mm = 1.004 mm"
       ],
       "hinweise": [
        {
@@ -13820,7 +13820,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5,50 · 200 mm = 1 100 mm"
+       "5,50 · 200 mm = 1.100 mm"
       ],
       "hinweise": [
        {
@@ -13846,10 +13846,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) oder ac) nicht lösen konnten, rechnen Sie mit 900 mm und 1 120 mm."
+       "text": "Falls Sie ab) oder ac) nicht lösen konnten, rechnen Sie mit 900 mm und 1.120 mm."
       },
       "loesung": [
-       "1 100 mm − 920 mm = 180 mm; für den Anschlag einer Säge völlig unbrauchbar"
+       "1.100 mm − 920 mm = 180 mm; für den Anschlag einer Säge völlig unbrauchbar"
       ],
       "hinweise": [
        {
@@ -14208,19 +14208,19 @@
      "zeilen": [
       [
        "07:00",
-       "63 220"
+       "63.220"
       ],
       [
        "08:00",
-       "64 980"
+       "64.980"
       ],
       [
        "09:00",
-       "1 204"
+       "1.204"
       ],
       [
        "10:00",
-       "2 964"
+       "2.964"
       ]
      ]
     }
@@ -14248,12 +14248,12 @@
        "1"
       ],
       "loesung": [
-       "Ein vorzeichenloses 16-Bit-Register kann Werte von 0 bis 65 535 speichern. Nach 65 535 springt es auf 0 und zählt weiter (Überlauf).",
-       "Zwischen 08:00 und 09:00 Uhr ist das Register übergelaufen, daher ergibt neu − alt = 1 204 − 64 980 = −63 776."
+       "Ein vorzeichenloses 16-Bit-Register kann Werte von 0 bis 65.535 speichern. Nach 65.535 springt es auf 0 und zählt weiter (Überlauf).",
+       "Zwischen 08:00 und 09:00 Uhr ist das Register übergelaufen, daher ergibt neu − alt = 1.204 − 64.980 = −63.776."
       ],
       "hinweise": [
        {
-        "text": "16-Bit-Register speichert 0 bis 65 535, springt danach auf 0 (Überlauf); zwischen 08:00 und 09:00 übergelaufen, neu − alt = 1 204 − 64 980 = −63 776",
+        "text": "16-Bit-Register speichert 0 bis 65.535, springt danach auf 0 (Überlauf); zwischen 08:00 und 09:00 übergelaufen, neu − alt = 1.204 − 64.980 = −63.776",
         "punkte": 3
        }
       ]
@@ -14276,11 +14276,11 @@
        "1"
       ],
       "loesung": [
-       "1 204 − 64 980 + 65 536 = 1 760 Impulse"
+       "1.204 − 64.980 + 65.536 = 1.760 Impulse"
       ],
       "hinweise": [
        {
-        "text": "65 536 addiert",
+        "text": "65.536 addiert",
         "punkte": 1
        }
       ]
@@ -14302,10 +14302,10 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 1 500 Impulsen."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 1.500 Impulsen."
       },
       "loesung": [
-       "1 760 · 10 l = 17 600 l = 17,6 m³"
+       "1.760 · 10 l = 17.600 l = 17,6 m³"
       ],
       "hinweise": [
        {
@@ -14327,11 +14327,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Auch die Stunden davor und danach haben je 1 760 Impulse (64 980 − 63 220 und 2 964 − 1 204), der Wert ist also plausibel."
+       "Auch die Stunden davor und danach haben je 1.760 Impulse (64.980 − 63.220 und 2.964 − 1.204), der Wert ist also plausibel."
       ],
       "hinweise": [
        {
-        "text": "Stunden davor und danach haben ebenfalls dieselbe Impulszahl (64 980 − 63 220 und 2 964 − 1 204)",
+        "text": "Stunden davor und danach haben ebenfalls dieselbe Impulszahl (64.980 − 63.220 und 2.964 − 1.204)",
         "punkte": 3
        }
       ]
@@ -14353,14 +14353,14 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 1 500 Impulsen je Stunde."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 1.500 Impulsen je Stunde."
       },
       "loesung": [
-       "65 536 / 1 760 h = 37,24 h"
+       "65.536 / 1.760 h = 37,24 h"
       ],
       "hinweise": [
        {
-        "text": "65 536 Stände durch Impulse je Stunde",
+        "text": "65.536 Stände durch Impulse je Stunde",
         "punkte": 1
        }
       ]
@@ -14402,7 +14402,7 @@
       "loesung": [
        "def verbrauch(alt, neu, bits=16):",
        "    return (neu - alt) % (2 ** bits)",
-       "Für 64 980 und 1 204 liefert sie 1 760, für 63 220 und 64 980 ebenfalls die einfache Differenz 1 760."
+       "Für 64.980 und 1.204 liefert sie 1.760, für 63.220 und 64.980 ebenfalls die einfache Differenz 1.760."
       ],
       "hinweise": [
        {
@@ -14410,7 +14410,7 @@
         "punkte": 1
        },
        {
-        "text": "Differenz modulo 2 hoch 16 (65 536)",
+        "text": "Differenz modulo 2 hoch 16 (65.536)",
         "punkte": 2
        }
       ]
@@ -14428,7 +14428,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Den Zähler im Datensammler als 32-Bit-Wert führen (Überlauf erst nach 4 294 967 296 Impulsen) oder den Zählerstand mindestens alle paar Stunden lesen.",
+       "Den Zähler im Datensammler als 32-Bit-Wert führen (Überlauf erst nach 4.294.967.296 Impulsen) oder den Zählerstand mindestens alle paar Stunden lesen.",
        "Das Programm löst einen Plausibilitätsalarm aus, wenn ein Stundenverbrauch außerhalb eines erwarteten Bereichs liegt. Die Korrektur der falschen Abrechnungswerte wird dokumentiert."
       ],
       "hinweise": [
@@ -15128,7 +15128,7 @@
    "herkunft": 715,
    "firma": "Druckerei Federkiel",
    "ausgangssituation": [
-    "In der Druckerei Federkiel steuert eine SPS die Bahnspannung einer Rollendruckmaschine. Für die neue Qualitätsauswertung wurde im zyklischen Programm eine Schleife ergänzt, die immer dann, wenn der Messpuffer voll ist, in einem Zyklus alle 2 000 Datensätze durchrechnet (Anlage 2).",
+    "In der Druckerei Federkiel steuert eine SPS die Bahnspannung einer Rollendruckmaschine. Für die neue Qualitätsauswertung wurde im zyklischen Programm eine Schleife ergänzt, die immer dann, wenn der Messpuffer voll ist, in einem Zyklus alle 2.000 Datensätze durchrechnet (Anlage 2).",
     "Seit der Änderung geht die SPS mehrmals pro Schicht in STOP. Die maximale Zykluszeit (Zyklusüberwachung) ist auf 150 ms eingestellt. Anlage 1 zeigt Diagnosepuffer und Zykluszeitstatistik."
    ],
    "anlagen": [
@@ -15209,7 +15209,7 @@
        "2"
       ],
       "loesung": [
-       "22 ms + 2 000 · 0,07 ms = 22 ms + 140 ms = 162 ms"
+       "22 ms + 2.000 · 0,07 ms = 22 ms + 140 ms = 162 ms"
       ],
       "hinweise": [
        {
@@ -15282,7 +15282,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 / 500 = 4 Zyklen"
+       "2.000 / 500 = 4 Zyklen"
       ],
       "hinweise": [
        {
@@ -15714,7 +15714,7 @@
       [
        "3",
        "Füller",
-       "1 500 000",
+       "1.500.000",
        "45",
        "0",
        "100 Mbit/s voll"
@@ -15722,15 +15722,15 @@
       [
        "5",
        "Etikettierer",
-       "2 400 000",
-       "9 600",
-       "1 250",
+       "2.400.000",
+       "9.600",
+       "1.250",
        "100 Mbit/s halb"
       ],
       [
        "7",
        "Waage",
-       "800 000",
+       "800.000",
        "160",
        "0",
        "100 Mbit/s voll"
@@ -16231,7 +16231,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 600 s · 1 % = 36 s"
+       "3.600 s · 1 % = 36 s"
       ],
       "hinweise": [
        {
@@ -17032,7 +17032,7 @@
       ],
       [
        "QT2 Schwefelwasserstoff",
-       "0 bis 1 000 ppm",
+       "0 bis 1.000 ppm",
        "3,70 mA"
       ],
       [
@@ -17367,7 +17367,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "86 400 s / 60 s = 1 440 Pings"
+       "86.400 s / 60 s = 1.440 Pings"
       ],
       "hinweise": [
        {
@@ -17380,7 +17380,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzliche Datenmenge je Ladepunkt und Monat (30 Tage) in MB, wenn ein Ping mit Antwort 100 Byte verbraucht (1 MB = 1 000 000 Byte). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die zusätzliche Datenmenge je Ladepunkt und Monat (30 Tage) in MB, wenn ein Ping mit Antwort 100 Byte verbraucht (1 MB = 1.000.000 Byte). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17393,10 +17393,10 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1 500 Pings pro Tag."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1.500 Pings pro Tag."
       },
       "loesung": [
-       "1 440 · 30 = 43 200 Pings; 43 200 · 100 Byte = 4 320 000 Byte = 4,32 MB"
+       "1.440 · 30 = 43.200 Pings; 43.200 · 100 Byte = 4.320.000 Byte = 4,32 MB"
       ],
       "hinweise": [
        {
@@ -17438,7 +17438,7 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil am Datenvolumen von 1 GB (1 000 MB) in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Anteil am Datenvolumen von 1 GB (1.000 MB) in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17454,11 +17454,11 @@
        "text": "Falls Sie cc) nicht lösen konnten, rechnen Sie mit 40 MB."
       },
       "loesung": [
-       "34,56 MB / 1 000 MB · 100 % = 3,46 %, unkritisch"
+       "34,56 MB / 1.000 MB · 100 % = 3,46 %, unkritisch"
       ],
       "hinweise": [
        {
-        "text": "auf 1 000 MB bezogen",
+        "text": "auf 1.000 MB bezogen",
         "punkte": 1
        }
       ]
@@ -18138,7 +18138,7 @@
      "zeilen": [
       [
        "Broadcast-Rahmen",
-       "95 000 pro Sekunde"
+       "95.000 pro Sekunde"
       ],
       [
        "typische Rahmengröße",
@@ -18254,7 +18254,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 640 Bit."
       },
       "loesung": [
-       "95 000 / s · 672 Bit = 63 840 000 Bit/s = 63,84 Mbit/s"
+       "95.000 / s · 672 Bit = 63.840.000 Bit/s = 63,84 Mbit/s"
       ],
       "hinweise": [
        {
@@ -18371,7 +18371,7 @@
    "herkunft": 727,
    "firma": "Faltwerk",
    "ausgangssituation": [
-    "In der Verpackungsanlage der Firma Faltwerk prüft ein optischer Abstandssensor mit IO-Link, ob ein Karton auf dem Band liegt. Er sitzt 1 000 mm über dem leeren Band. Ein Karton ist mindestens 300 mm hoch. Der Schaltpunkt war auf 800 mm eingestellt: Ist der gemessene Abstand kleiner, setzt der Sensor das Bit „Karton erkannt“.",
+    "In der Verpackungsanlage der Firma Faltwerk prüft ein optischer Abstandssensor mit IO-Link, ob ein Karton auf dem Band liegt. Er sitzt 1.000 mm über dem leeren Band. Ein Karton ist mindestens 300 mm hoch. Der Schaltpunkt war auf 800 mm eingestellt: Ist der gemessene Abstand kleiner, setzt der Sensor das Bit „Karton erkannt“.",
     "Gestern wurde der Sensor gegen ein neues Gerät desselben Typs getauscht. Seitdem stoppt die Anlage, weil sie dauernd einen Karton erkennt. Anlage 1 zeigt die Prozessdaten des neuen Sensors bei leerem Band."
    ],
    "anlagen": [
@@ -18407,7 +18407,7 @@
     "titel": "Getauschter IO-Link-Sensor meldet ständig einen Karton",
     "punkte": 22,
     "einleitung": [
-     "Laut Handbuch hat der Sensor im Auslieferungszustand den Schaltpunkt 1 200 mm. Am IO-Link-Master ist für den Port die Datenhaltung (Data Storage) ausgeschaltet."
+     "Laut Handbuch hat der Sensor im Auslieferungszustand den Schaltpunkt 1.200 mm. Am IO-Link-Master ist für den Port die Datenhaltung (Data Storage) ausgeschaltet."
     ],
     "teile": [
      {
@@ -18428,6 +18428,7 @@
          "Prozessdaten dezimal",
          {
           "loesung": [
+           "3.213",
            "3 213",
            "3213"
           ],
@@ -18458,7 +18459,7 @@
        "1"
       ],
       "loesung": [
-       "0x0C8D = 3 213 = 0000 1100 1000 1101: Bit 0 = 1, Karton erkannt; Bit 1 = 0, keine Verschmutzung."
+       "0x0C8D = 3.213 = 0000 1100 1000 1101: Bit 0 = 1, Karton erkannt; Bit 1 = 0, keine Verschmutzung."
       ]
      },
      {
@@ -18479,8 +18480,8 @@
        "1"
       ],
       "loesung": [
-       "0x0C8D = 3 213",
-       "Bits 2 bis 15: um 2 Stellen nach rechts verschoben, 3 213 / 4 = 803 (ganzzahlig), also 803 mm"
+       "0x0C8D = 3.213",
+       "Bits 2 bis 15: um 2 Stellen nach rechts verschoben, 3.213 / 4 = 803 (ganzzahlig), also 803 mm"
       ],
       "hinweise": [
        {
@@ -18502,11 +18503,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Sensor arbeitet mit dem Werkswert 1 200 mm als Schaltpunkt. 803 mm ist kleiner als 1 200 mm, deshalb setzt er das Bit Karton erkannt, obwohl das Band leer ist."
+       "Der Sensor arbeitet mit dem Werkswert 1.200 mm als Schaltpunkt. 803 mm ist kleiner als 1.200 mm, deshalb setzt er das Bit Karton erkannt, obwohl das Band leer ist."
       ],
       "hinweise": [
        {
-        "text": "Sensor arbeitet mit dem Werkswert 1 200 mm; der gemessene Abstand ist kleiner, deshalb wird das Bit gesetzt",
+        "text": "Sensor arbeitet mit dem Werkswert 1.200 mm; der gemessene Abstand ist kleiner, deshalb wird das Bit gesetzt",
         "punkte": 3
        }
       ]
@@ -18551,12 +18552,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Über dem leeren Band müsste der Sensor etwa 1 000 mm messen, er misst aber 803 mm. Entweder ist er tiefer oder schräg montiert, oder etwas liegt im Strahl.",
+       "Über dem leeren Band müsste der Sensor etwa 1.000 mm messen, er misst aber 803 mm. Entweder ist er tiefer oder schräg montiert, oder etwas liegt im Strahl.",
        "Mit 803 mm läge der Wert nur 3 mm über dem alten Schaltpunkt, die Erkennung wäre auch nach dem Zurücksetzen unsicher."
       ],
       "hinweise": [
        {
-        "text": "leeres Band müsste etwa 1 000 mm ergeben, gemessen deutlich weniger: Sensor tiefer oder schräg montiert oder etwas im Strahl; nur knapp über 800 mm, Erkennung auch mit altem Schaltpunkt unsicher",
+        "text": "leeres Band müsste etwa 1.000 mm ergeben, gemessen deutlich weniger: Sensor tiefer oder schräg montiert oder etwas im Strahl; nur knapp über 800 mm, Erkennung auch mit altem Schaltpunkt unsicher",
         "punkte": 3
        }
       ]
@@ -18574,11 +18575,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Montage nach Zeichnung korrigieren, bis bei leerem Band etwa 1 000 mm gemessen werden. Schaltpunkt mit dem Parametrierwerkzeug auf 800 mm setzen. Danach die Datenhaltung am Port einschalten, damit der Master die richtigen Parameter speichert."
+       "Montage nach Zeichnung korrigieren, bis bei leerem Band etwa 1.000 mm gemessen werden. Schaltpunkt mit dem Parametrierwerkzeug auf 800 mm setzen. Danach die Datenhaltung am Port einschalten, damit der Master die richtigen Parameter speichert."
       ],
       "hinweise": [
        {
-        "text": "Montage korrigieren bis etwa 1 000 mm gemessen werden, Schaltpunkt auf 800 mm setzen, Datenhaltung am Port einschalten",
+        "text": "Montage korrigieren bis etwa 1.000 mm gemessen werden, Schaltpunkt auf 800 mm setzen, Datenhaltung am Port einschalten",
         "punkte": 3
        }
       ]
@@ -19126,7 +19127,7 @@
       ],
       [
        "Lebensdauer des Schützes laut Datenblatt",
-       "1 000 000 Schaltspiele"
+       "1.000.000 Schaltspiele"
       ]
      ]
     }
@@ -19266,7 +19267,7 @@
        "1"
       ],
       "loesung": [
-       "1 000 000 / 100 = 10 000 h, etwa 417 Tage Dauerbetrieb"
+       "1.000.000 / 100 = 10.000 h, etwa 417 Tage Dauerbetrieb"
       ],
       "hinweise": [
        {
@@ -19356,7 +19357,7 @@
        "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 12 Schaltspielen pro Stunde."
       },
       "loesung": [
-       "1 000 000 / 10 = 100 000 h"
+       "1.000.000 / 10 = 100.000 h"
       ],
       "hinweise": [
        {
@@ -19378,7 +19379,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die kleine Hysterese verzehnfacht die Belastung des Schützes. 10 000 h sind rund 417 Tage Dauerbetrieb, das passt zum Verschleiß nach gut einem Jahr. Lichtbögen beim Schalten verkürzen die Lebensdauer in der Praxis zusätzlich."
+       "Die kleine Hysterese verzehnfacht die Belastung des Schützes. 10.000 h sind rund 417 Tage Dauerbetrieb, das passt zum Verschleiß nach gut einem Jahr. Lichtbögen beim Schalten verkürzen die Lebensdauer in der Praxis zusätzlich."
       ],
       "hinweise": [
        {
@@ -19531,7 +19532,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 Bit: 4 096 Stufen, 100 Pa / 4 096 = 0,0244 Pa"
+       "12 Bit: 4.096 Stufen, 100 Pa / 4.096 = 0,0244 Pa"
       ],
       "hinweise": [
        {
@@ -19712,7 +19713,7 @@
    "herkunft": 732,
    "firma": "Abwasserpumpwerk Lippeau",
    "ausgangssituation": [
-    "Im Abwasserpumpwerk Lippeau überwacht ein Edge-Gerät die Lager einer großen Kreiselpumpe mit einem dreiachsigen Beschleunigungssensor. Die Abtastrate ist auf 1 000 Hz eingestellt, ein Filter vor dem Wandler ist nicht vorhanden.",
+    "Im Abwasserpumpwerk Lippeau überwacht ein Edge-Gerät die Lager einer großen Kreiselpumpe mit einem dreiachsigen Beschleunigungssensor. Die Abtastrate ist auf 1.000 Hz eingestellt, ein Filter vor dem Wandler ist nicht vorhanden.",
     "Das Spektrum zeigt seit Wochen einen wachsenden Ausschlag, für dessen Frequenz die Instandhaltung keine passende Schadensfrequenz findet. Ein Servicetechniker misst mit einem tragbaren Analysator (Abtastrate 20 kHz) einen deutlichen Ausschlag bei 780 Hz. Laut Lagerdatenblatt entspricht 780 Hz einem Schaden am Außenring."
    ],
    "aufgabe": {
@@ -19748,7 +19749,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, bei welcher Frequenz die 780-Hz-Schwingung bei 1 000 Hz Abtastrate erscheint."
+       "Berechnen Sie, bei welcher Frequenz die 780-Hz-Schwingung bei 1.000 Hz Abtastrate erscheint."
       ],
       "punkte": 2,
       "antwort": {
@@ -19759,7 +19760,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "|780 Hz − 1 000 Hz| = 220 Hz"
+       "|780 Hz − 1.000 Hz| = 220 Hz"
       ],
       "hinweise": [
        {
@@ -19805,7 +19806,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "mehr als 2 · 780 Hz = 1 560 Hz"
+       "mehr als 2 · 780 Hz = 1.560 Hz"
       ],
       "hinweise": [
        {
@@ -19827,11 +19828,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "In der Praxis wählt man deutlich mehr, zum Beispiel 5 000 Hz, damit auch Oberschwingungen bis etwa 2 000 Hz erfasst werden und der Filter Platz hat."
+       "In der Praxis wählt man deutlich mehr, zum Beispiel 5.000 Hz, damit auch Oberschwingungen bis etwa 2.000 Hz erfasst werden und der Filter Platz hat."
       ],
       "hinweise": [
        {
-        "text": "sinnvolle Abtastrate mit Begründung, z. B. etwa 5 000 Hz, damit Oberschwingungen bis etwa 2 000 Hz erfasst werden und der Filter Platz hat",
+        "text": "sinnvolle Abtastrate mit Begründung, z. B. etwa 5.000 Hz, damit Oberschwingungen bis etwa 2.000 Hz erfasst werden und der Filter Platz hat",
         "punkte": 3
        }
       ]
@@ -19862,7 +19863,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate bei 5 000 Hz Abtastrate in Byte je Sekunde."
+       "Berechnen Sie die Datenrate bei 5.000 Hz Abtastrate in Byte je Sekunde."
       ],
       "punkte": 2,
       "antwort": {
@@ -19873,7 +19874,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 000 Werte/s · 3 Achsen · 2 Byte = 30 000 Byte/s"
+       "5.000 Werte/s · 3 Achsen · 2 Byte = 30.000 Byte/s"
       ],
       "hinweise": [
        {
@@ -19886,7 +19887,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge je Messung in kB (1 kB = 1 000 Byte)."
+       "Berechnen Sie die Datenmenge je Messung in kB (1 kB = 1.000 Byte)."
       ],
       "punkte": 2,
       "antwort": {
@@ -19899,10 +19900,10 @@
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 25 000 Byte/s."
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 25.000 Byte/s."
       },
       "loesung": [
-       "30 000 Byte/s · 10 s = 300 000 Byte = 300 kB"
+       "30.000 Byte/s · 10 s = 300.000 Byte = 300 kB"
       ],
       "hinweise": [
        {
@@ -19915,7 +19916,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge pro Tag in MB (1 MB = 1 000 000 Byte). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Datenmenge pro Tag in MB (1 MB = 1.000.000 Byte). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -19931,7 +19932,7 @@
        "text": "Falls Sie db) nicht lösen konnten, rechnen Sie mit 250 kB."
       },
       "loesung": [
-       "24 · 300 000 Byte = 7 200 000 Byte = 7,2 MB, für ein Edge-Gerät gut speicherbar"
+       "24 · 300.000 Byte = 7.200.000 Byte = 7,2 MB, für ein Edge-Gerät gut speicherbar"
       ],
       "hinweise": [
        {
@@ -20294,8 +20295,8 @@
       ],
       [
        "Außentemperatur",
-       "65 483",
-       "65 483 °C"
+       "65.483",
+       "65.483 °C"
       ],
       [
        "Anlagendruck",
@@ -20353,11 +20354,11 @@
        "1"
       ],
       "loesung": [
-       "Die Außentemperatur wird als vorzeichenlose Zahl gedeutet. Bei einer vorzeichenbehafteten 16-Bit-Zahl (Zweierkomplement) sind Werte ab 32 768 negativ, Wert = Rohwert − 65 536."
+       "Die Außentemperatur wird als vorzeichenlose Zahl gedeutet. Bei einer vorzeichenbehafteten 16-Bit-Zahl (Zweierkomplement) sind Werte ab 32.768 negativ, Wert = Rohwert − 65.536."
       ],
       "hinweise": [
        {
-        "text": "Wert wird vorzeichenlos gedeutet; im Zweierkomplement sind Werte ab 32 768 negativ, Wert = Rohwert − 65 536",
+        "text": "Wert wird vorzeichenlos gedeutet; im Zweierkomplement sind Werte ab 32.768 negativ, Wert = Rohwert − 65.536",
         "punkte": 3
        }
       ]
@@ -20407,7 +20408,7 @@
        "1"
       ],
       "loesung": [
-       "65 483 − 65 536 = −53",
+       "65.483 − 65.536 = −53",
        "−53 · 0,1 = −5,3 °C"
       ],
       "hinweise": [
@@ -20469,7 +20470,7 @@
       ],
       "hinweise": [
        {
-        "text": "bei vorzeichenbehaftet und Rohwert ab 32 768 wird 65 536 abgezogen",
+        "text": "bei vorzeichenbehaftet und Rohwert ab 32.768 wird 65.536 abgezogen",
         "punkte": 2
        },
        {
@@ -20592,7 +20593,7 @@
     "titel": "Fahrerlose Transportfahrzeuge halten am Hallenübergang",
     "punkte": 24,
     "einleitung": [
-     "Am AP3 wurden in einer Stunde 12 000 Datenrahmen an die Fahrzeuge gesendet, davon mussten 1 800 wiederholt werden. AP3 wurde von einem Fremdunternehmen eingerichtet. Er nutzt eine andere Sicherheitseinstellung ohne schnelles Roaming und denselben Kanal wie AP2."
+     "Am AP3 wurden in einer Stunde 12.000 Datenrahmen an die Fahrzeuge gesendet, davon mussten 1.800 wiederholt werden. AP3 wurde von einem Fremdunternehmen eingerichtet. Er nutzt eine andere Sicherheitseinstellung ohne schnelles Roaming und denselben Kanal wie AP2."
     ],
     "teile": [
      {
@@ -20610,7 +20611,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 800 / 12 000 · 100 % = 15 %"
+       "1.800 / 12.000 · 100 % = 15 %"
       ],
       "hinweise": [
        {
@@ -20850,7 +20851,7 @@
     "titel": "Voller Speicher am Edge-Gateway",
     "punkte": 28,
     "einleitung": [
-     "Rechnen Sie mit 1 GB = 1 000 MB = 1 000 000 000 Byte und einem Tag mit 86 400 s."
+     "Rechnen Sie mit 1 GB = 1.000 MB = 1.000.000.000 Byte und einem Tag mit 86.400 s."
     ],
     "teile": [
      {
@@ -20871,7 +20872,7 @@
        "1"
       ],
       "loesung": [
-       "120 · 86 400 s = 10 368 000 Werte"
+       "120 · 86.400 s = 10.368.000 Werte"
       ],
       "hinweise": [
        {
@@ -20897,13 +20898,13 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 10 000 000 Werten."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 10.000.000 Werten."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "10 368 000 · 16 Byte = 165 888 000 Byte = 165,888 MB"
+       "10.368.000 · 16 Byte = 165.888.000 Byte = 165,888 MB"
       ],
       "hinweise": [
        {
@@ -20967,7 +20968,7 @@
        "1"
       ],
       "loesung": [
-       "10 000 MB / 665,888 MB pro Tag = 15,02 Tage"
+       "10.000 MB / 665,888 MB pro Tag = 15,02 Tage"
       ],
       "hinweise": [
        {
@@ -21072,7 +21073,7 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 160 MB."
       },
       "loesung": [
-       "30 · 165,888 MB = 4 976,64 MB, etwa 4,98 GB; das passt mit Reserve in 10 GB"
+       "30 · 165,888 MB = 4.976,64 MB, etwa 4,98 GB; das passt mit Reserve in 10 GB"
       ],
       "hinweise": [
        {
@@ -22240,7 +22241,7 @@
     "titel": "Bienenstockwaage hängt wegen gestörtem I2C-Bus",
     "punkte": 23,
     "einleitung": [
-     "Mit dem Oszilloskop sehen Sie, dass die steigenden Flanken an SDA und SCL stark abgerundet sind. Die Pull-up-Widerstände haben 10 kOhm, die Buskapazität schätzen Sie mit der langen Leitung auf 400 pF. Für I2C mit 100 kHz darf die Anstiegszeit höchstens 1 000 ns betragen.",
+     "Mit dem Oszilloskop sehen Sie, dass die steigenden Flanken an SDA und SCL stark abgerundet sind. Die Pull-up-Widerstände haben 10 kOhm, die Buskapazität schätzen Sie mit der langen Leitung auf 400 pF. Für I2C mit 100 kHz darf die Anstiegszeit höchstens 1.000 ns betragen.",
      "Rechnen Sie für die Anstiegszeit mit t = 0,8473 · R · C. Der Ausgang eines Teilnehmers darf höchstens 3 mA aufnehmen, dabei liegt am Ausgang noch 0,4 V an."
     ],
     "teile": [
@@ -22259,11 +22260,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "t = 0,8473 · 10 000 Ohm · 400 · 10⁻¹² F = 3,389 · 10⁻⁶ s = 3 389 ns"
+       "t = 0,8473 · 10.000 Ohm · 400 · 10⁻¹² F = 3,389 · 10⁻⁶ s = 3.389 ns"
       ],
       "hinweise": [
        {
-        "text": "Einheiten umgerechnet: 10 000 Ohm und 400 · 10⁻¹² F",
+        "text": "Einheiten umgerechnet: 10.000 Ohm und 400 · 10⁻¹² F",
         "punkte": 1
        }
       ]
@@ -22281,11 +22282,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "3 389 ns sind mehr als das Dreifache der zulässigen 1 000 ns. Die Pegel erreichen die Schaltschwelle zu spät, Bits werden falsch gelesen."
+       "3.389 ns sind mehr als das Dreifache der zulässigen 1.000 ns. Die Pegel erreichen die Schaltschwelle zu spät, Bits werden falsch gelesen."
       ],
       "hinweise": [
        {
-        "text": "nicht zulässig: mehr als das Dreifache von 1 000 ns, Pegel erreichen die Schaltschwelle zu spät, Bits werden falsch gelesen",
+        "text": "nicht zulässig: mehr als das Dreifache von 1.000 ns, Pegel erreichen die Schaltschwelle zu spät, Bits werden falsch gelesen",
         "punkte": 3
        }
       ]
@@ -22329,11 +22330,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "t = 0,8473 · 2 200 Ohm · 400 · 10⁻¹² F = 745,62 ns"
+       "t = 0,8473 · 2.200 Ohm · 400 · 10⁻¹² F = 745,62 ns"
       ],
       "hinweise": [
        {
-        "text": "2 200 Ohm eingesetzt",
+        "text": "2.200 Ohm eingesetzt",
         "punkte": 1
        }
       ]
@@ -22351,11 +22352,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "2,2 kOhm ist geeignet: Der Wert liegt über dem kleinsten zulässigen Widerstand von 966,67 Ohm, und die Anstiegszeit liegt unter 1 000 ns."
+       "2,2 kOhm ist geeignet: Der Wert liegt über dem kleinsten zulässigen Widerstand von 966,67 Ohm, und die Anstiegszeit liegt unter 1.000 ns."
       ],
       "hinweise": [
        {
-        "text": "geeignet: liegt über dem kleinsten zulässigen Widerstand und die Anstiegszeit liegt unter 1 000 ns",
+        "text": "geeignet: liegt über dem kleinsten zulässigen Widerstand und die Anstiegszeit liegt unter 1.000 ns",
         "punkte": 3
        }
       ]
@@ -23593,12 +23594,12 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 120 min."
       },
       "loesung": [
-       "geplante Betriebszeit 5 · 16 h = 80 h = 4 800 min",
-       "4 800 − 140 = 4 660 min, 4 660 min / 6 = 776,67 min = 12,94 h"
+       "geplante Betriebszeit 5 · 16 h = 80 h = 4.800 min",
+       "4.800 − 140 = 4.660 min, 4.660 min / 6 = 776,67 min = 12,94 h"
       ],
       "hinweise": [
        {
-        "text": "Betriebszeit ohne Störung 4 800 min − Ausfallzeit",
+        "text": "Betriebszeit ohne Störung 4.800 min − Ausfallzeit",
         "punkte": 1
        },
        {
@@ -23656,7 +23657,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 120 min."
       },
       "loesung": [
-       "4 660 / 4 800 · 100 % = 97,08 %"
+       "4.660 / 4.800 · 100 % = 97,08 %"
       ],
       "hinweise": [
        {
@@ -23774,7 +23775,7 @@
       ],
       "loesung": [
        "Etikettierer 35 min statt 70 min, Ausfallzeit 140 − 35 = 105 min",
-       "(4 800 − 105) / 4 800 · 100 % = 97,81 %"
+       "(4.800 − 105) / 4.800 · 100 % = 97,81 %"
       ],
       "hinweise": [
        {
@@ -23843,11 +23844,11 @@
       ],
       [
        "gedruckte Exemplare",
-       "175 500"
+       "175.500"
       ],
       [
        "davon Makulatur (fehlerhaft)",
-       "7 020"
+       "7.020"
       ]
      ]
     }
@@ -23915,8 +23916,8 @@
        "1"
       ],
       "loesung": [
-       "390 · 500 = 195 000 Exemplare möglich",
-       "175 500 / 195 000 · 100 % = 90 %"
+       "390 · 500 = 195.000 Exemplare möglich",
+       "175.500 / 195.000 · 100 % = 90 %"
       ],
       "hinweise": [
        {
@@ -23943,8 +23944,8 @@
        "1"
       ],
       "loesung": [
-       "Gutteile 175 500 − 7 020 = 168 480",
-       "168 480 / 175 500 · 100 % = 96 %"
+       "Gutteile 175.500 − 7.020 = 168.480",
+       "168.480 / 175.500 · 100 % = 96 %"
       ],
       "hinweise": [
        {
@@ -24077,7 +24078,7 @@
    "herkunft": 747,
    "firma": "Lagerlogistik Kranichwiese",
    "ausgangssituation": [
-    "Das Hochregallager der Lagerlogistik Kranichwiese hat drei Regalbediengeräte (RBG). Alle werden bisher fest alle drei Monate gewartet. Der Hersteller gibt für Fahr- und Hubantrieb eine Wartung nach 60 000 Doppelspielen vor, spätestens aber nach 12 Monaten.",
+    "Das Hochregallager der Lagerlogistik Kranichwiese hat drei Regalbediengeräte (RBG). Alle werden bisher fest alle drei Monate gewartet. Der Hersteller gibt für Fahr- und Hubantrieb eine Wartung nach 60.000 Doppelspielen vor, spätestens aber nach 12 Monaten.",
     "Das Lagerverwaltungssystem zählt die Doppelspiele je Gerät. Anlage 1 zeigt die Doppelspiele je Betriebstag."
    ],
    "anlagen": [
@@ -24092,11 +24093,11 @@
      "zeilen": [
       [
        "RBG 1 (Gasse mit Schnelldrehern)",
-       "2 000"
+       "2.000"
       ],
       [
        "RBG 2",
-       "1 000"
+       "1.000"
       ],
       [
        "RBG 3 (Gasse mit Langsamdrehern)",
@@ -24130,6 +24131,7 @@
          "RBG 1",
          {
           "loesung": [
+           "150.000",
            "150 000",
            "150000"
           ],
@@ -24140,6 +24142,7 @@
          "RBG 2",
          {
           "loesung": [
+           "75.000",
            "75 000",
            "75000"
           ],
@@ -24150,6 +24153,7 @@
          "RBG 3",
          {
           "loesung": [
+           "11.250",
            "11 250",
            "11250"
           ],
@@ -24162,7 +24166,7 @@
        "1"
       ],
       "loesung": [
-       "Drei Monate sind 75 Betriebstage. RBG 1: 75 · 2 000 = 150 000. RBG 2: 75 · 1 000 = 75 000. RBG 3: 75 · 150 = 11 250."
+       "Drei Monate sind 75 Betriebstage. RBG 1: 75 · 2.000 = 150.000. RBG 2: 75 · 1.000 = 75.000. RBG 3: 75 · 150 = 11.250."
       ]
      },
      {
@@ -24178,16 +24182,16 @@
        "zeilen": 8
       },
       "loesung": [
-       "Bei RBG 1 und RBG 2 wird die Herstellervorgabe von 60 000 Doppelspielen deutlich überschritten, RBG 1 erreicht das 2,5-Fache. Das erhöht das Ausfallrisiko.",
+       "Bei RBG 1 und RBG 2 wird die Herstellervorgabe von 60.000 Doppelspielen deutlich überschritten, RBG 1 erreicht das 2,5-Fache. Das erhöht das Ausfallrisiko.",
        "RBG 3 wird dagegen viel zu früh gewartet."
       ],
       "hinweise": [
        {
-        "text": "RBG 1 und RBG 2 überschreiten 60 000 Doppelspiele deutlich, RBG 1 sogar das 2,5-Fache: erhöhtes Ausfallrisiko",
+        "text": "RBG 1 und RBG 2 überschreiten 60.000 Doppelspiele deutlich, RBG 1 sogar das 2,5-Fache: erhöhtes Ausfallrisiko",
         "punkte": 3
        },
        {
-        "text": "RBG 3 wird weit unter 60 000 Doppelspielen und damit viel zu früh gewartet",
+        "text": "RBG 3 wird weit unter 60.000 Doppelspielen und damit viel zu früh gewartet",
         "punkte": 3
        }
       ]
@@ -24196,14 +24200,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jedes Gerät das Intervall bis 60 000 Doppelspiele in Betriebstagen und die Zahl der Wartungen je Jahr nach Herstellervorgabe."
+       "Ergänzen Sie für jedes Gerät das Intervall bis 60.000 Doppelspiele in Betriebstagen und die Zahl der Wartungen je Jahr nach Herstellervorgabe."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Gerät",
-        "Betriebstage bis 60 000 Doppelspiele",
+        "Betriebstage bis 60.000 Doppelspiele",
         "Wartungen je Jahr"
        ],
        "zeilen": [
@@ -24258,7 +24262,7 @@
        "1"
       ],
       "loesung": [
-       "RBG 1: 60 000 / 2 000 = 30 Betriebstage, 300 / 30 = 10 Wartungen. RBG 2: 60 Betriebstage, 5 Wartungen. RBG 3: 60 000 / 150 = 400 Betriebstage, das liegt über der Höchstgrenze von 12 Monaten (300 Betriebstage), also 1 Wartung je Jahr."
+       "RBG 1: 60.000 / 2.000 = 30 Betriebstage, 300 / 30 = 10 Wartungen. RBG 2: 60 Betriebstage, 5 Wartungen. RBG 3: 60.000 / 150 = 400 Betriebstage, das liegt über der Höchstgrenze von 12 Monaten (300 Betriebstage), also 1 Wartung je Jahr."
       ]
      },
      {
@@ -24320,12 +24324,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Instandhaltungssystem liest täglich die Zählerstände aus dem Lagerverwaltungssystem. Erreicht ein Gerät 90 % des Intervalls, also 54 000 Doppelspiele seit der letzten Wartung, erzeugt es automatisch einen Wartungsauftrag.",
+       "Das Instandhaltungssystem liest täglich die Zählerstände aus dem Lagerverwaltungssystem. Erreicht ein Gerät 90 % des Intervalls, also 54.000 Doppelspiele seit der letzten Wartung, erzeugt es automatisch einen Wartungsauftrag.",
        "Nach der Wartung wird der Zähler im Auftrag quittiert und neu gestartet. Spätestens nach 12 Monaten wird unabhängig vom Zähler gewartet. Für eine zustandsorientierte Wartung eignet sich zusätzlich der Motorstrom des Fahrantriebs bei gleicher Fahrt."
       ],
       "hinweise": [
        {
-        "text": "Instandhaltungssystem liest täglich die Zählerstände und erzeugt vor Erreichen des Intervalls automatisch einen Wartungsauftrag, z. B. ab 54 000 Doppelspielen",
+        "text": "Instandhaltungssystem liest täglich die Zählerstände und erzeugt vor Erreichen des Intervalls automatisch einen Wartungsauftrag, z. B. ab 54.000 Doppelspielen",
         "punkte": 2
        },
        {
@@ -24637,7 +24641,7 @@
     "titel": "Telegramme der Funk-Klimasensoren senken",
     "punkte": 22,
     "einleitung": [
-     "Vereinfachte Energiewerte je Sensor: Batterie 2 400 mAh, Grundverbrauch 0,2 mAh je Tag, je Telegramm 0,003 mAh. 1 MB = 1 000 000 Byte, 1 Jahr = 365 Tage.",
+     "Vereinfachte Energiewerte je Sensor: Batterie 2.400 mAh, Grundverbrauch 0,2 mAh je Tag, je Telegramm 0,003 mAh. 1 MB = 1.000.000 Byte, 1 Jahr = 365 Tage.",
      "Neues Verfahren: Jede Minute wird gemessen, gesendet wird nur bei einer Änderung um mindestens 0,2 K. Zusätzlich sendet jeder Sensor alle 15 Minuten ein Lebenszeichen. Rechnen Sie vereinfacht Änderungs-Telegramme und Lebenszeichen zusammen."
     ],
     "teile": [
@@ -24656,7 +24660,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "86 400 s / 10 s = 8 640 Telegramme"
+       "86.400 s / 10 s = 8.640 Telegramme"
       ],
       "hinweise": [
        {
@@ -24682,10 +24686,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8 000 Telegrammen."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8.000 Telegrammen."
       },
       "loesung": [
-       "120 · 8 640 · 40 Byte = 41 472 000 Byte = 41,47 MB"
+       "120 · 8.640 · 40 Byte = 41.472.000 Byte = 41,47 MB"
       ],
       "hinweise": [
        {
@@ -24711,10 +24715,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8 000 Telegrammen."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 8.000 Telegrammen."
       },
       "loesung": [
-       "0,2 + 8 640 · 0,003 = 26,12 mAh je Tag"
+       "0,2 + 8.640 · 0,003 = 26,12 mAh je Tag"
       ],
       "hinweise": [
        {
@@ -24743,7 +24747,7 @@
        "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 25 mAh je Tag."
       },
       "loesung": [
-       "2 400 / 26,12 = 91,88 Tage, das passt zu den beobachteten drei Monaten"
+       "2.400 / 26,12 = 91,88 Tage, das passt zu den beobachteten drei Monaten"
       ],
       "hinweise": [
        {
@@ -24767,12 +24771,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 440 Messungen · 30 % = 432 Telegramme",
+       "1.440 Messungen · 30 % = 432 Telegramme",
        "24 · 4 = 96 Lebenszeichen, zusammen 528"
       ],
       "hinweise": [
        {
-        "text": "30 % von 1 440 Messungen",
+        "text": "30 % von 1.440 Messungen",
         "punkte": 1
        },
        {
@@ -24802,7 +24806,7 @@
       },
       "loesung": [
        "0,2 + 528 · 0,003 = 1,784 mAh je Tag",
-       "2 400 / 1,784 = 1 345,29 Tage = 3,69 Jahre"
+       "2.400 / 1,784 = 1.345,29 Tage = 3,69 Jahre"
       ],
       "hinweise": [
        {
@@ -24922,7 +24926,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 Achsen · 10 000 Werte je s · 2 Byte = 60 000 Byte je s"
+       "3 Achsen · 10.000 Werte je s · 2 Byte = 60.000 Byte je s"
       ],
       "hinweise": [
        {
@@ -24948,11 +24952,11 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 000 Byte je s."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50.000 Byte je s."
       },
       "loesung": [
-       "40 · 60 000 = 2 400 000 Byte je s",
-       "2 400 000 · 8 / 10⁶ = 19,2 Mbit/s"
+       "40 · 60.000 = 2.400.000 Byte je s",
+       "2.400.000 · 8 / 10⁶ = 19,2 Mbit/s"
       ],
       "hinweise": [
        {
@@ -24982,14 +24986,14 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 000 Byte je s."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50.000 Byte je s."
       },
       "loesung": [
-       "2 400 000 · 20 · 3 600 = 172,8 · 10⁹ Byte = 172,8 GB"
+       "2.400.000 · 20 · 3.600 = 172,8 · 10⁹ Byte = 172,8 GB"
       ],
       "hinweise": [
        {
-        "text": "20 h · 3 600 s Laufzeit",
+        "text": "20 h · 3.600 s Laufzeit",
         "punkte": 1
        }
       ]
@@ -25065,12 +25069,12 @@
        "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
-       "20 · 3 600 = 72 000 s",
-       "40 · 56 · 72 000 = 161 280 000 Byte = 161,28 MB"
+       "20 · 3.600 = 72.000 s",
+       "40 · 56 · 72.000 = 161.280.000 Byte = 161,28 MB"
       ],
       "hinweise": [
        {
-        "text": "72 000 s Laufzeit je Tag",
+        "text": "72.000 s Laufzeit je Tag",
         "punkte": 1
        }
       ]
@@ -25095,7 +25099,7 @@
        "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
-       "60 000 / 56 = 1 071,43"
+       "60.000 / 56 = 1.071,43"
       ],
       "hinweise": [
        {
@@ -25188,19 +25192,19 @@
      "zeilen": [
       [
        "Kräuterquark",
-       "1 800"
+       "1.800"
       ],
       [
        "Tzatziki",
-       "3 400"
+       "3.400"
       ],
       [
        "Remoulade",
-       "3 800"
+       "3.800"
       ],
       [
        "Senfdip",
-       "4 400"
+       "4.400"
       ]
      ]
     },
@@ -25325,7 +25329,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(200 ms − 25 ms) / 0,05 ms = 3 500 Einträge"
+       "(200 ms − 25 ms) / 0,05 ms = 3.500 Einträge"
       ],
       "hinweise": [
        {
@@ -25436,7 +25440,7 @@
        "1"
       ],
       "loesung": [
-       "4 400 / 500 = 8,8, aufgerundet 9 Zyklen"
+       "4.400 / 500 = 8,8, aufgerundet 9 Zyklen"
       ],
       "hinweise": [
        {
@@ -25575,7 +25579,7 @@
     "titel": "Schwingende Chlorregelung durch Totzeit",
     "punkte": 21,
     "einleitung": [
-     "Totzeit = Volumen der Leitung / Durchfluss. 1 l = 1 000 cm³."
+     "Totzeit = Volumen der Leitung / Durchfluss. 1 l = 1.000 cm³."
     ],
     "teile": [
      {
@@ -25677,7 +25681,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,4500 cm²."
       },
       "loesung": [
-       "0,50265 cm² · 2 400 cm = 1 206,37 cm³ = 1,206 l (mit 0,5027 cm² ebenso 1,206 l)"
+       "0,50265 cm² · 2.400 cm = 1.206,37 cm³ = 1,206 l (mit 0,5027 cm² ebenso 1,206 l)"
       ],
       "hinweise": [
        {
@@ -25882,7 +25886,7 @@
     "titel": "Druckhaltung eines Operationssaals bewerten",
     "punkte": 30,
     "einleitung": [
-     "Weitere Daten: Zuluft-Volumenstrom normal 2 400 m³/h, während der Ereignisse um 10:05 und 13:15 nur 1 900 m³/h. Filterdifferenzdruck an diesem Tag bei 2 400 m³/h 285 bis 292 Pa, während der beiden Ereignisse 179 bis 183 Pa."
+     "Weitere Daten: Zuluft-Volumenstrom normal 2.400 m³/h, während der Ereignisse um 10:05 und 13:15 nur 1.900 m³/h. Filterdifferenzdruck an diesem Tag bei 2.400 m³/h 285 bis 292 Pa, während der beiden Ereignisse 179 bis 183 Pa."
     ],
     "teile": [
      {
@@ -25956,7 +25960,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(2 400 − 1 900) / 2 400 · 100 % = 20,83 %"
+       "(2.400 − 1.900) / 2.400 · 100 % = 20,83 %"
       ],
       "hinweise": [
        {
@@ -26162,7 +26166,7 @@
    "firma": "Energiegenossenschaft Sonnenacker",
    "ausgangssituation": [
     "Die Energiegenossenschaft Sonnenacker betreibt einen Ladepark mit 24 Ladepunkten. Die Ladepunkte 1 bis 12 stehen auf dem Außenparkplatz, die Ladepunkte 13 bis 24 in einer Tiefgarage. Alle senden ihre Statusmeldungen über Mobilfunk an das Backend.",
-    "In 30 Tagen gab es 2 400 Ladevorgänge. Anlage 1 zeigt die gemeldeten Störungen."
+    "In 30 Tagen gab es 2.400 Ladevorgänge. Anlage 1 zeigt die gemeldeten Störungen."
    ],
    "anlagen": [
     {
@@ -26262,7 +26266,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 100 Störungen."
       },
       "loesung": [
-       "90 / 2 400 · 100 = 3,75 Störungen je 100 Ladevorgänge"
+       "90 / 2.400 · 100 = 3,75 Störungen je 100 Ladevorgänge"
       ],
       "hinweise": [
        {
@@ -26504,7 +26508,7 @@
    "herkunft": 755,
    "firma": "Parkhaus Brückentor",
    "ausgangssituation": [
-    "Das Parkhaus Brückentor hat an der Ausfahrt eine Schranke mit 1 200 Öffnungen je Tag. Bisher wird das Getriebe einmal im Jahr zu einem festen Termin gewartet.",
+    "Das Parkhaus Brückentor hat an der Ausfahrt eine Schranke mit 1.200 Öffnungen je Tag. Bisher wird das Getriebe einmal im Jahr zu einem festen Termin gewartet.",
     "Die Steuerung speichert zusätzlich den Spitzenstrom des Motors beim Öffnen. Ab 2,6 A soll laut Hersteller die Mechanik geprüft werden. Anlage 1 zeigt die Monatsmittelwerte."
    ],
    "anlagen": [
@@ -26874,12 +26878,12 @@
        "1"
       ],
       "loesung": [
-       "je 10-Stunden-Abschnitt 4 000 Teile",
-       "4 000 · 0,005 + 4 000 · 0,005 + 4 000 · 0,006 = 20 + 20 + 24 = 64 Teile"
+       "je 10-Stunden-Abschnitt 4.000 Teile",
+       "4.000 · 0,005 + 4.000 · 0,005 + 4.000 · 0,006 = 20 + 20 + 24 = 64 Teile"
       ],
       "hinweise": [
        {
-        "text": "4 000 Teile je Abschnitt mit der Quote des Abschnitts",
+        "text": "4.000 Teile je Abschnitt mit der Quote des Abschnitts",
         "punkte": 1
        }
       ]
@@ -26907,7 +26911,7 @@
        "1"
       ],
       "loesung": [
-       "64 + 4 000 · 0,012 = 64 + 48 = 112 Teile"
+       "64 + 4.000 · 0,012 = 64 + 48 = 112 Teile"
       ],
       "hinweise": [
        {
@@ -27254,8 +27258,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 · 20 = 1 200 Telegramme alle 900 s",
-       "1 200 / 900 = 1,33 Telegramme je Sekunde"
+       "60 · 20 = 1.200 Telegramme alle 900 s",
+       "1.200 / 900 = 1,33 Telegramme je Sekunde"
       ],
       "hinweise": [
        {
@@ -27357,7 +27361,7 @@
       },
       "loesung": [
        "Bei einer Netzstörung ändern sich viele Werte gleichzeitig, dann entsteht kurzzeitig eine Lastspitze.",
-       "Sie wird in einem Lasttest geprüft, zum Beispiel mit allen 1 200 Werten innerhalb einer Sekunde. Die Stationen sollen Telegramme puffern, statt sie zu verwerfen."
+       "Sie wird in einem Lasttest geprüft, zum Beispiel mit allen 1.200 Werten innerhalb einer Sekunde. Die Stationen sollen Telegramme puffern, statt sie zu verwerfen."
       ],
       "hinweise": [
        {
@@ -27365,7 +27369,7 @@
         "punkte": 1
        },
        {
-        "text": "Lasttest z. B. mit allen 1 200 Werten in einer Sekunde; Stationen puffern Telegramme statt sie zu verwerfen",
+        "text": "Lasttest z. B. mit allen 1.200 Werten in einer Sekunde; Stationen puffern Telegramme statt sie zu verwerfen",
         "punkte": 2
        }
       ]
@@ -27397,56 +27401,56 @@
      "zeilen": [
       [
        "TW 1",
-       "42 000",
+       "42.000",
        "3"
       ],
       [
        "TW 2",
-       "38 000",
+       "38.000",
        "2"
       ],
       [
        "TW 3",
-       "45 000",
+       "45.000",
        "4"
       ],
       [
        "TW 4",
-       "40 000",
+       "40.000",
        "11"
       ],
       [
        "TW 5",
-       "36 000",
+       "36.000",
        "2"
       ],
       [
        "TW 6",
-       "44 000",
+       "44.000",
        "3"
       ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Türstörungen einer Triebwagenflotte je 10 000 Türzyklen vergleichen",
+    "titel": "Türstörungen einer Triebwagenflotte je 10.000 Türzyklen vergleichen",
     "punkte": 23,
     "einleitung": [
-     "Die Fahrzeuge sollen nach Störungen je 10 000 Türzyklen verglichen werden."
+     "Die Fahrzeuge sollen nach Störungen je 10.000 Türzyklen verglichen werden."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jedes Fahrzeug die Störungen je 10 000 Türzyklen (zwei Nachkommastellen)."
+       "Ergänzen Sie für jedes Fahrzeug die Störungen je 10.000 Türzyklen (zwei Nachkommastellen)."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Fahrzeug",
-        "Störungen je 10 000 Zyklen"
+        "Störungen je 10.000 Zyklen"
        ],
        "zeilen": [
         [
@@ -27515,19 +27519,19 @@
        "1"
       ],
       "loesung": [
-       "TW 1: 3 / 42 000 · 10 000 = 0,71. TW 2: 0,53. TW 3: 0,89. TW 4: 11 / 40 000 · 10 000 = 2,75. TW 5: 0,56. TW 6: 0,68."
+       "TW 1: 3 / 42.000 · 10.000 = 0,71. TW 2: 0,53. TW 3: 0,89. TW 4: 11 / 40.000 · 10.000 = 2,75. TW 5: 0,56. TW 6: 0,68."
       ]
      },
      {
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Störungen je 10 000 Türzyklen der gesamten Flotte. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Störungen je 10.000 Türzyklen der gesamten Flotte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Störungen je 10 000 Türzyklen",
+       "einheit": "Störungen je 10.000 Türzyklen",
        "ergebnis": 1.02,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -27536,8 +27540,8 @@
        "1"
       ],
       "loesung": [
-       "25 Störungen bei 245 000 Zyklen",
-       "25 / 245 000 · 10 000 = 1,02"
+       "25 Störungen bei 245.000 Zyklen",
+       "25 / 245.000 · 10.000 = 1,02"
       ],
       "hinweise": [
        {
@@ -27550,12 +27554,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Störungen je 10 000 Türzyklen der Flotte ohne TW 4. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Störungen je 10.000 Türzyklen der Flotte ohne TW 4. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Störungen je 10 000 Türzyklen",
+       "einheit": "Störungen je 10.000 Türzyklen",
        "ergebnis": 0.68,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -27564,8 +27568,8 @@
        "1"
       ],
       "loesung": [
-       "14 Störungen bei 205 000 Zyklen",
-       "14 / 205 000 · 10 000 = 0,68"
+       "14 Störungen bei 205.000 Zyklen",
+       "14 / 205.000 · 10.000 = 0,68"
       ],
       "hinweise": [
        {
@@ -27578,7 +27582,7 @@
       "nr": "bc",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Rate je 10 000 Zyklen aussagekräftiger ist als die reine Störungszahl."
+       "Erläutern Sie, warum die Rate je 10.000 Zyklen aussagekräftiger ist als die reine Störungszahl."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27658,12 +27662,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Auswerteskript berechnet täglich die Störungen je 10 000 Zyklen für jede einzelne Tür über die letzten 30 Tage.",
+       "Ein Auswerteskript berechnet täglich die Störungen je 10.000 Zyklen für jede einzelne Tür über die letzten 30 Tage.",
        "Liegt eine Tür über dem Doppelten des Flottenmittels, wird automatisch ein Werkstattauftrag mit den Fehlercodes erzeugt."
       ],
       "hinweise": [
        {
-        "text": "täglich je Tür die Störungen je 10 000 Zyklen über die letzten 30 Tage berechnen",
+        "text": "täglich je Tür die Störungen je 10.000 Zyklen über die letzten 30 Tage berechnen",
         "punkte": 2
        },
        {
@@ -27690,7 +27694,7 @@
     "titel": "Speicherkarte eines Datenloggers für einen Langzeitversuch dimensionieren",
     "punkte": 22,
     "einleitung": [
-     "Die Klimakammer ändert ihre Werte mit einer Zeitkonstante von etwa 10 Minuten. 1 MB = 1 000 000 Byte, 1 Tag = 86 400 s."
+     "Die Klimakammer ändert ihre Werte mit einer Zeitkonstante von etwa 10 Minuten. 1 MB = 1.000.000 Byte, 1 Tag = 86.400 s."
     ],
     "teile": [
      {
@@ -27737,7 +27741,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
-       "86 400 · 40 Byte = 3 456 000 Byte = 3,456 MB"
+       "86.400 · 40 Byte = 3.456.000 Byte = 3,456 MB"
       ],
       "hinweise": [
        {
@@ -27846,8 +27850,8 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
-       "86 400 / 5 = 17 280 Datensätze je Tag",
-       "17 280 · 40 Byte · 180 = 124 416 000 Byte = 124,42 MB"
+       "86.400 / 5 = 17.280 Datensätze je Tag",
+       "17.280 · 40 Byte · 180 = 124.416.000 Byte = 124,42 MB"
       ],
       "hinweise": [
        {
@@ -27942,18 +27946,18 @@
      "zeilen": [
       [
        "Januar",
-       "92 000",
-       "2 000"
+       "92.000",
+       "2.000"
       ],
       [
        "Februar",
-       "84 000",
-       "2 400"
+       "84.000",
+       "2.400"
       ],
       [
        "März",
-       "70 200",
-       "2 600"
+       "70.200",
+       "2.600"
       ]
      ]
     }
@@ -28012,7 +28016,7 @@
        "1"
       ],
       "loesung": [
-       "Januar: 92 000 / 2 000 = 46 kWh. Februar: 84 000 / 2 400 = 35 kWh. März: 70 200 / 2 600 = 27 kWh."
+       "Januar: 92.000 / 2.000 = 46 kWh. Februar: 84.000 / 2.400 = 35 kWh. März: 70.200 / 2.600 = 27 kWh."
       ]
      },
      {
@@ -28055,7 +28059,7 @@
        "1"
       ],
       "loesung": [
-       "92 000 kWh · 0,36 = 33 120 kWh"
+       "92.000 kWh · 0,36 = 33.120 kWh"
       ],
       "hinweise": [
        {
@@ -28081,10 +28085,10 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 30 000 kWh."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 30.000 kWh."
       },
       "loesung": [
-       "33 120 kWh · 0,40 = 13 248 kWh"
+       "33.120 kWh · 0,40 = 13.248 kWh"
       ],
       "hinweise": [
        {
@@ -28110,10 +28114,10 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 12 000 kWh."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 12.000 kWh."
       },
       "loesung": [
-       "13 248 kWh · 0,12 € = 1.589,76 €"
+       "13.248 kWh · 0,12 € = 1.589,76 €"
       ],
       "hinweise": [
        {
@@ -28139,13 +28143,13 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 12 000 kWh."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 12.000 kWh."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "13 248 / 92 000 · 100 % = 14,40 %"
+       "13.248 / 92.000 · 100 % = 14,40 %"
       ],
       "hinweise": [
        {
@@ -28223,7 +28227,7 @@
    "herkunft": 761,
    "firma": "Gesamtschule Birkenweg",
    "ausgangssituation": [
-    "Die Gesamtschule Birkenweg hat in allen Klassenräumen vernetzte CO2-Sensoren mit Ampelanzeige. Vereinfacht gelten folgende Stufen: unter 1 000 ppm grün, 1 000 bis 2 000 ppm gelb, über 2 000 ppm rot.",
+    "Die Gesamtschule Birkenweg hat in allen Klassenräumen vernetzte CO2-Sensoren mit Ampelanzeige. Vereinfacht gelten folgende Stufen: unter 1.000 ppm grün, 1.000 bis 2.000 ppm gelb, über 2.000 ppm rot.",
     "Für Raum B 12 liegt eine Doppelstunde mit 28 Personen vor. Nach 40 Minuten wurde einmal gelüftet. Anlage 1 zeigt die Messreihe."
    ],
    "anlagen": [
@@ -28246,15 +28250,15 @@
       ],
       [
        "20",
-       "1 250"
+       "1.250"
       ],
       [
        "30",
-       "1 500"
+       "1.500"
       ],
       [
        "40",
-       "1 720"
+       "1.720"
       ],
       [
        "50",
@@ -28262,19 +28266,19 @@
       ],
       [
        "60",
-       "1 150"
+       "1.150"
       ],
       [
        "70",
-       "1 480"
+       "1.480"
       ],
       [
        "80",
-       "1 830"
+       "1.830"
       ],
       [
        "90",
-       "2 050"
+       "2.050"
       ]
      ]
     }
@@ -28333,14 +28337,14 @@
        "1"
       ],
       "loesung": [
-       "Grün: 650, 980 und 900 ppm, also 3 Werte. Gelb: 1 250, 1 500, 1 720, 1 150, 1 480 und 1 830 ppm, also 6 Werte. Rot: 2 050 ppm, also 1 Wert."
+       "Grün: 650, 980 und 900 ppm, also 3 Werte. Gelb: 1.250, 1.500, 1.720, 1.150, 1.480 und 1.830 ppm, also 6 Werte. Rot: 2.050 ppm, also 1 Wert."
       ]
      },
      {
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Werte ab 1 000 ppm in Prozent."
+       "Berechnen Sie den Anteil der Werte ab 1.000 ppm in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -28358,7 +28362,7 @@
       ],
       "hinweise": [
        {
-        "text": "Werte ab 1 000 ppm gezählt",
+        "text": "Werte ab 1.000 ppm gezählt",
         "punkte": 1
        }
       ]
@@ -28381,7 +28385,7 @@
        "1"
       ],
       "loesung": [
-       "(1 720 − 650) / 4 = 267,5 ppm je 10 Minuten"
+       "(1.720 − 650) / 4 = 267,5 ppm je 10 Minuten"
       ],
       "hinweise": [
        {
@@ -28408,7 +28412,7 @@
        "1"
       ],
       "loesung": [
-       "(2 050 − 900) / 4 = 287,5 ppm je 10 Minuten"
+       "(2.050 − 900) / 4 = 287,5 ppm je 10 Minuten"
       ],
       "hinweise": [
        {
@@ -28421,7 +28425,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem Anstieg nach dem Lüften, wie viele Minuten es ab 900 ppm dauert, bis 1 000 ppm erreicht sind. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit dem Anstieg nach dem Lüften, wie viele Minuten es ab 900 ppm dauert, bis 1.000 ppm erreicht sind. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28437,7 +28441,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 250 ppm je 10 Minuten."
       },
       "loesung": [
-       "1 000 − 900 = 100 ppm",
+       "1.000 − 900 = 100 ppm",
        "100 / 287,5 · 10 min = 3,48 min"
       ],
       "hinweise": [
@@ -28504,12 +28508,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das System meldet der Lehrkraft auf der Raumanzeige, wenn 1 000 ppm überschritten werden.",
-       "Gleichwertig ist eine Meldung an die Haustechnik, wenn ein Raum an einem Tag mehr als 60 Minuten über 1 500 ppm liegt."
+       "Das System meldet der Lehrkraft auf der Raumanzeige, wenn 1.000 ppm überschritten werden.",
+       "Gleichwertig ist eine Meldung an die Haustechnik, wenn ein Raum an einem Tag mehr als 60 Minuten über 1.500 ppm liegt."
       ],
       "hinweise": [
        {
-        "text": "Benachrichtigung mit Empfänger und Auslöser, z. B. Meldung an die Lehrkraft auf der Raumanzeige ab 1 000 ppm",
+        "text": "Benachrichtigung mit Empfänger und Auslöser, z. B. Meldung an die Lehrkraft auf der Raumanzeige ab 1.000 ppm",
         "punkte": 3
        }
       ]
@@ -28527,11 +28531,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Anteil der Unterrichtszeit über 1 000 ppm in Prozent, je Raum und Woche."
+       "Anteil der Unterrichtszeit über 1.000 ppm in Prozent, je Raum und Woche."
       ],
       "hinweise": [
        {
-        "text": "Kennzahl mit Beschreibung, z. B. Anteil der Unterrichtszeit über 1 000 ppm je Raum und Woche oder mittlerer CO2-Wert während des Unterrichts",
+        "text": "Kennzahl mit Beschreibung, z. B. Anteil der Unterrichtszeit über 1.000 ppm je Raum und Woche oder mittlerer CO2-Wert während des Unterrichts",
         "punkte": 2
        }
       ]
@@ -28572,7 +28576,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 60 − 3 · 20 = 1 440 − 60 = 1 380 min"
+       "24 · 60 − 3 · 20 = 1.440 − 60 = 1.380 min"
       ],
       "hinweise": [
        {
@@ -28598,10 +28602,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 400 min."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1.400 min."
       },
       "loesung": [
-       "2 · 1 380 / 7,0 = 394,29 Melkungen"
+       "2 · 1.380 / 7,0 = 394,29 Melkungen"
       ],
       "hinweise": [
        {
@@ -28680,10 +28684,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 400 min."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1.400 min."
       },
       "loesung": [
-       "2 · 1 380 / 6,5 = 424,615 Melkungen je Tag"
+       "2 · 1.380 / 6,5 = 424,615 Melkungen je Tag"
       ],
       "hinweise": [
        {
@@ -29234,8 +29238,8 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 25,0 s."
       },
       "loesung": [
-       "8 · 3 600 s = 28 800 s",
-       "28 800 / 24,46 = 1 177,4, also 1 177 Teile"
+       "8 · 3.600 s = 28.800 s",
+       "28.800 / 24,46 = 1.177,4, also 1.177 Teile"
       ],
       "hinweise": [
        {
@@ -29259,7 +29263,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "28 800 / 24,1 = 1 195,0, also 1 195 Teile"
+       "28.800 / 24,1 = 1.195,0, also 1.195 Teile"
       ],
       "hinweise": [
        {
@@ -29285,10 +29289,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1 180 Teilen."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.180 Teilen."
       },
       "loesung": [
-       "1 195 − 1 177 = 18 Teile"
+       "1.195 − 1.177 = 18 Teile"
       ],
       "hinweise": [
        {
@@ -29476,7 +29480,7 @@
     "titel": "Leckage im Fernwärmenetz aus Nachspeisemengen und Druckdaten eingrenzen",
     "punkte": 22,
     "einleitung": [
-     "Vereinfacht gilt: spezifische Wärmekapazität von Wasser 4,19 kJ/(kg · K), 1 m³ Wasser = 1 000 kg, 1 kWh = 3 600 kJ, Aufbereitung 8,00 € je m³."
+     "Vereinfacht gilt: spezifische Wärmekapazität von Wasser 4,19 kJ/(kg · K), 1 m³ Wasser = 1.000 kg, 1 kWh = 3.600 kJ, Aufbereitung 8,00 € je m³."
     ],
     "teile": [
      {
@@ -29604,9 +29608,9 @@
        "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6,50 m³."
       },
       "loesung": [
-       "7,1 m³ = 7 100 kg",
-       "7 100 kg · 4,19 kJ/(kg · K) · 80 K = 2 379 920 kJ",
-       "2 379 920 kJ / 3 600 = 661,09 kWh"
+       "7,1 m³ = 7.100 kg",
+       "7.100 kg · 4,19 kJ/(kg · K) · 80 K = 2.379.920 kJ",
+       "2.379.920 kJ / 3.600 = 661,09 kWh"
       ],
       "hinweise": [
        {
@@ -29614,7 +29618,7 @@
         "punkte": 1
        },
        {
-        "text": "kJ durch 3 600 in kWh",
+        "text": "kJ durch 3.600 in kWh",
         "punkte": 1
        }
       ]
@@ -29865,7 +29869,7 @@
        "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 200 kWh je Woche."
       },
       "loesung": [
-       "240 kWh · 52 = 12 480 kWh"
+       "240 kWh · 52 = 12.480 kWh"
       ],
       "hinweise": [
        {
@@ -29891,10 +29895,10 @@
       },
       "ersatzwert": {
        "bezug": "1ad",
-       "text": "Falls Sie ad) nicht lösen konnten, rechnen Sie mit 10 000 kWh."
+       "text": "Falls Sie ad) nicht lösen konnten, rechnen Sie mit 10.000 kWh."
       },
       "loesung": [
-       "12 480 kWh · 0,25 € = 3.120,00 €"
+       "12.480 kWh · 0,25 € = 3.120,00 €"
       ],
       "hinweise": [
        {
@@ -30270,7 +30274,7 @@
     "titel": "Kurzzeitige Temperaturabweichungen im Kühlraum trotz 15-Minuten-Logger erkennen",
     "punkte": 22,
     "einleitung": [
-     "Ein Tag hat 1 440 Minuten."
+     "Ein Tag hat 1.440 Minuten."
     ],
     "teile": [
      {
@@ -30317,11 +30321,11 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 60 Minuten."
       },
       "loesung": [
-       "72 / 1 440 · 100 % = 5,00 %"
+       "72 / 1.440 · 100 % = 5,00 %"
       ],
       "hinweise": [
        {
-        "text": "Minuten durch 1 440",
+        "text": "Minuten durch 1.440",
         "punkte": 1
        }
       ]
@@ -30494,7 +30498,7 @@
    "firma": "Bürohaus Glockenhof",
    "ausgangssituation": [
     "Im Bürohaus Glockenhof gibt es zwei Personenaufzüge A und B, die sich gegenseitig vertreten. Beide sind an eine Fernüberwachung angeschlossen, die Störungen mit Beginn und Ende speichert.",
-    "Anlage 1 zeigt die Daten der letzten sechs Monate (4 380 Stunden). Die Hausverwaltung möchte wissen, wie oft das Gebäude ganz ohne Aufzug ist."
+    "Anlage 1 zeigt die Daten der letzten sechs Monate (4.380 Stunden). Die Hausverwaltung möchte wissen, wie oft das Gebäude ganz ohne Aufzug ist."
    ],
    "anlagen": [
     {
@@ -30527,7 +30531,7 @@
     "titel": "Verfügbarkeit zweier Aufzüge einzeln und als Gruppe berechnen",
     "punkte": 24,
     "einleitung": [
-     "Rechnen Sie mit unabhängigen Ausfällen. 1 Jahr = 8 760 h."
+     "Rechnen Sie mit unabhängigen Ausfällen. 1 Jahr = 8.760 h."
     ],
     "teile": [
      {
@@ -30601,8 +30605,8 @@
        "1"
       ],
       "loesung": [
-       "A: (4 380 − 54) / 4 380 · 100 % = 98,77 %, Nichtverfügbarkeit 54 / 4 380 · 100 % = 1,23 %.",
-       "B: (4 380 − 10) / 4 380 · 100 % = 99,77 %, Nichtverfügbarkeit 10 / 4 380 · 100 % = 0,23 %."
+       "A: (4.380 − 54) / 4.380 · 100 % = 98,77 %, Nichtverfügbarkeit 54 / 4.380 · 100 % = 1,23 %.",
+       "B: (4.380 − 10) / 4.380 · 100 % = 99,77 %, Nichtverfügbarkeit 10 / 4.380 · 100 % = 0,23 %."
       ]
      },
      {
@@ -30625,8 +30629,8 @@
        "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Nichtverfügbarkeiten von 2,00 % für A und 0,50 % für B."
       },
       "loesung": [
-       "Nichtverfügbarkeit A: 54 / 4 380 = 0,012329",
-       "Nichtverfügbarkeit B: 10 / 4 380 = 0,002283",
+       "Nichtverfügbarkeit A: 54 / 4.380 = 0,012329",
+       "Nichtverfügbarkeit B: 10 / 4.380 = 0,002283",
        "beide stehen: 0,012329 · 0,002283 = 0,0000281",
        "1 − 0,0000281 = 99,9972 %"
       ],
@@ -30661,7 +30665,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 99,9950 %."
       },
       "loesung": [
-       "0,0000281 · 8 760 h = 0,25 h, also etwa 15 Minuten"
+       "0,0000281 · 8.760 h = 0,25 h, also etwa 15 Minuten"
       ],
       "hinweise": [
        {
@@ -30762,7 +30766,7 @@
        "1"
       ],
       "loesung": [
-       "18 / 4 380 · 10 / 4 380 = 0,0000094",
+       "18 / 4.380 · 10 / 4.380 = 0,0000094",
        "1 − 0,0000094 = 99,9991 %"
       ],
       "hinweise": [
@@ -31424,32 +31428,32 @@
       [
        "WR 1",
        "100",
-       "11 800"
+       "11.800"
       ],
       [
        "WR 2",
        "100",
-       "11 650"
+       "11.650"
       ],
       [
        "WR 3",
        "100",
-       "9 560"
+       "9.560"
       ],
       [
        "WR 4",
        "80",
-       "9 400"
+       "9.400"
       ],
       [
        "WR 5",
        "80",
-       "9 480"
+       "9.480"
       ],
       [
        "WR 6",
        "100",
-       "11 720"
+       "11.720"
       ]
      ]
     }
@@ -31542,7 +31546,7 @@
        "1"
       ],
       "loesung": [
-       "WR 1: 11 800 / 100 = 118,0. WR 2: 116,5. WR 3: 95,6. WR 4: 9 400 / 80 = 117,5. WR 5: 118,5. WR 6: 117,2 kWh je kWp."
+       "WR 1: 11.800 / 100 = 118,0. WR 2: 116,5. WR 3: 95,6. WR 4: 9.400 / 80 = 117,5. WR 5: 118,5. WR 6: 117,2 kWh je kWp."
       ]
      },
      {
@@ -31643,7 +31647,7 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 118,00 kWh je kWp."
       },
       "loesung": [
-       "(117,54 − 95,6) · 100 kWp = 2 194 kWh"
+       "(117,54 − 95,6) · 100 kWp = 2.194 kWh"
       ],
       "hinweise": [
        {
@@ -31669,10 +31673,10 @@
       },
       "ersatzwert": {
        "bezug": "1bc",
-       "text": "Falls Sie bc) nicht lösen konnten, rechnen Sie mit 2 000 kWh."
+       "text": "Falls Sie bc) nicht lösen konnten, rechnen Sie mit 2.000 kWh."
       },
       "loesung": [
-       "2 194 kWh · 0,08 € = 175,52 €"
+       "2.194 kWh · 0,08 € = 175,52 €"
       ],
       "hinweise": [
        {
@@ -31775,17 +31779,17 @@
      "zeilen": [
       [
        "Montag",
-       "4 800",
+       "4.800",
        "52 %"
       ],
       [
        "Dienstag",
-       "5 100",
+       "5.100",
        "54 %"
       ],
       [
        "Mittwoch",
-       "4 500",
+       "4.500",
        "50 %"
       ],
       [
@@ -31795,7 +31799,7 @@
       ],
       [
        "Freitag",
-       "5 000",
+       "5.000",
        "53 %"
       ]
      ]
@@ -31853,8 +31857,8 @@
        "1"
       ],
       "loesung": [
-       "4 800 · 0,52 + 5 100 · 0,54 + 4 500 · 0,50 + 5 000 · 0,53",
-       "= 2 496 + 2 754 + 2 250 + 2 650 = 10 150 m³"
+       "4.800 · 0,52 + 5.100 · 0,54 + 4.500 · 0,50 + 5.000 · 0,53",
+       "= 2.496 + 2.754 + 2.250 + 2.650 = 10.150 m³"
       ],
       "hinweise": [
        {
@@ -31880,14 +31884,14 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 10 000 m³ Methan."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 10.000 m³ Methan."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Gasmenge gesamt 19 400 m³",
-       "10 150 / 19 400 · 100 % = 52,32 %"
+       "Gasmenge gesamt 19.400 m³",
+       "10.150 / 19.400 · 100 % = 52,32 %"
       ],
       "hinweise": [
        {
@@ -31936,7 +31940,7 @@
        "1"
       ],
       "loesung": [
-       "(4 500 + 5 000) / 2 = 4 750 m³"
+       "(4.500 + 5.000) / 2 = 4.750 m³"
       ],
       "hinweise": [
        {
@@ -32066,26 +32070,26 @@
      "zeilen": [
       [
        "KW 40",
-       "52 000",
-       "33 800",
+       "52.000",
+       "33.800",
        "22"
       ],
       [
        "KW 41",
-       "50 000",
-       "32 500",
+       "50.000",
+       "32.500",
        "23"
       ],
       [
        "KW 42",
-       "51 000",
-       "42 330",
+       "51.000",
+       "42.330",
        "36"
       ],
       [
        "KW 43",
-       "49 000",
-       "40 670",
+       "49.000",
+       "40.670",
        "38"
       ]
      ]
@@ -32158,7 +32162,7 @@
        "1"
       ],
       "loesung": [
-       "KW 40: 33 800 / 52 000 = 0,65. KW 41: 32 500 / 50 000 = 0,65. KW 42: 42 330 / 51 000 = 0,83. KW 43: 40 670 / 49 000 = 0,83 kWh je kg."
+       "KW 40: 33.800 / 52.000 = 0,65. KW 41: 32.500 / 50.000 = 0,65. KW 42: 42.330 / 51.000 = 0,83. KW 43: 40.670 / 49.000 = 0,83 kWh je kg."
       ]
      },
      {
@@ -32239,7 +32243,7 @@
        "1"
       ],
       "loesung": [
-       "49 000 kg · (0,83 − 0,65) kWh je kg = 8 820 kWh"
+       "49.000 kg · (0,83 − 0,65) kWh je kg = 8.820 kWh"
       ],
       "hinweise": [
        {
@@ -32265,10 +32269,10 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 8 000 kWh."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 8.000 kWh."
       },
       "loesung": [
-       "8 820 kWh · 0,09 € = 793,80 €"
+       "8.820 kWh · 0,09 € = 793,80 €"
       ],
       "hinweise": [
        {
@@ -32339,7 +32343,7 @@
    "firma": "Verkehrsbetriebe Steinflur",
    "ausgangssituation": [
     "Die Verkehrsbetriebe Steinflur werten die Störungen der Rolltreppen am Hauptbahnhof aus. Eine Rolltreppe steht still, sobald eine ihrer Baugruppen ausfällt.",
-    "Anlage 1 zeigt für eine Rolltreppe die Zahl der Störungen der letzten drei Jahre und die mittlere Reparaturdauer je Störung. Die Rolltreppe läuft durchgehend, das Jahr hat 8 760 Stunden."
+    "Anlage 1 zeigt für eine Rolltreppe die Zahl der Störungen der letzten drei Jahre und die mittlere Reparaturdauer je Störung. Die Rolltreppe läuft durchgehend, das Jahr hat 8.760 Stunden."
    ],
    "anlagen": [
     {
@@ -32487,7 +32491,7 @@
        "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 30 Stunden Stillstand."
       },
       "loesung": [
-       "(8 760 − 24) / 8 760 · 100 % = 99,726 %"
+       "(8.760 − 24) / 8.760 · 100 % = 99,726 %"
       ],
       "hinweise": [
        {
@@ -32545,7 +32549,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 99,50 %."
       },
       "loesung": [
-       "(1 − 0,99294) · 8 760 h = 61,84 h, gerundet 62 h (mit 99,29 % ebenso 62 h)"
+       "(1 − 0,99294) · 8.760 h = 61,84 h, gerundet 62 h (mit 99,29 % ebenso 62 h)"
       ],
       "hinweise": [
        {
@@ -32637,7 +32641,7 @@
    "herkunft": 776,
    "firma": "Stadt Laternfeld",
    "ausgangssituation": [
-    "Die Stadt Laternfeld betreibt 2 400 LED-Straßenleuchten. Seit sechs Jahren meldet ein Funkknoten in jeder Leuchte Ausfälle an das Lichtmanagementsystem (Anlage 1).",
+    "Die Stadt Laternfeld betreibt 2.400 LED-Straßenleuchten. Seit sechs Jahren meldet ein Funkknoten in jeder Leuchte Ausfälle an das Lichtmanagementsystem (Anlage 1).",
     "Bisher fährt bei jedem Ausfall sofort ein Trupp mit Hubwagen los, ein Einsatz kostet 180,00 €, ein neuer Treiber 120,00 €. Laut Vertrag muss ein Ausfall innerhalb von 10 Werktagen behoben sein."
    ],
    "anlagen": [
@@ -32702,7 +32706,7 @@
        "1"
       ],
       "loesung": [
-       "78 / 2 400 · 100 % = 3,25 %"
+       "78 / 2.400 · 100 % = 3,25 %"
       ],
       "hinweise": [
        {
@@ -33215,7 +33219,7 @@
     "titel": "Leckageverluste im Druckluftnetz aus Kompressorlaufzeiten bestimmen",
     "punkte": 22,
     "einleitung": [
-     "Vereinfacht tritt die Leckage rund um die Uhr an 8 760 Stunden im Jahr auf, die Leerlaufleistung wird vernachlässigt. Strom kostet 0,20 € je kWh."
+     "Vereinfacht tritt die Leckage rund um die Uhr an 8.760 Stunden im Jahr auf, die Leerlaufleistung wird vernachlässigt. Strom kostet 0,20 € je kWh."
     ],
     "teile": [
      {
@@ -33337,11 +33341,11 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 20 kWh je Stunde."
       },
       "loesung": [
-       "21 kWh · 8 760 = 183 960 kWh"
+       "21 kWh · 8.760 = 183.960 kWh"
       ],
       "hinweise": [
        {
-        "text": "Stundenwert mal 8 760",
+        "text": "Stundenwert mal 8.760",
         "punkte": 1
        }
       ]
@@ -33363,10 +33367,10 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 180 000 kWh."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 180.000 kWh."
       },
       "loesung": [
-       "183 960 kWh · 0,20 € = 36.792,00 €"
+       "183.960 kWh · 0,20 € = 36.792,00 €"
       ],
       "hinweise": [
        {
@@ -33782,7 +33786,7 @@
    "herkunft": 780,
    "firma": "Behälterglaswerk Sandbogen",
    "ausgangssituation": [
-    "Im Behälterglaswerk Sandbogen liest ein Visualisierungsrechner in der Leitwarte 2 000 Variablen vom OPC-UA-Server der Schmelzwannensteuerung. Er fragt alle 100 ms alle Variablen mit Read-Anfragen ab. Jeder gelesene Wert belegt in der Antwort etwa 20 Byte.",
+    "Im Behälterglaswerk Sandbogen liest ein Visualisierungsrechner in der Leitwarte 2.000 Variablen vom OPC-UA-Server der Schmelzwannensteuerung. Er fragt alle 100 ms alle Variablen mit Read-Anfragen ab. Jeder gelesene Wert belegt in der Antwort etwa 20 Byte.",
     "Die Leitwarte ist über eine Richtfunkstrecke angebunden, die nutzbar höchstens 2 Mbit/s überträgt. Die Bediener klagen über stockende Anzeigen. Für die Bediener reicht eine Aktualisierung jede Sekunde. Eine Auswertung zeigt, dass sich im Mittel nur 10 % der Variablen je Sekunde um mehr als den gewünschten Totbereich ändern."
    ],
    "aufgabe": {
@@ -33807,7 +33811,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 Variablen · 10 Abfragen je Sekunde = 20 000 Werte je Sekunde"
+       "2.000 Variablen · 10 Abfragen je Sekunde = 20.000 Werte je Sekunde"
       ],
       "hinweise": [
        {
@@ -33833,10 +33837,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 18 000 Werten je Sekunde."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 18.000 Werten je Sekunde."
       },
       "loesung": [
-       "20 000 · 20 Byte = 400 000 Byte je Sekunde"
+       "20.000 · 20 Byte = 400.000 Byte je Sekunde"
       ],
       "hinweise": [
        {
@@ -33849,7 +33853,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate der gelesenen Werte in kbit/s (1 kbit = 1 000 bit)."
+       "Berechnen Sie die Datenrate der gelesenen Werte in kbit/s (1 kbit = 1.000 bit)."
       ],
       "punkte": 2,
       "antwort": {
@@ -33862,10 +33866,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 360 000 Byte je Sekunde."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 360.000 Byte je Sekunde."
       },
       "loesung": [
-       "400 000 Byte/s · 8 = 3 200 000 bit/s = 3 200 kbit/s"
+       "400.000 Byte/s · 8 = 3.200.000 bit/s = 3.200 kbit/s"
       ],
       "hinweise": [
        {
@@ -33911,7 +33915,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 · 0,10 = 200 Wertmeldungen je Sekunde"
+       "2.000 · 0,10 = 200 Wertmeldungen je Sekunde"
       ],
       "hinweise": [
        {
@@ -33940,7 +33944,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 220 Wertmeldungen je Sekunde."
       },
       "loesung": [
-       "200 · 20 Byte = 4 000 Byte je Sekunde"
+       "200 · 20 Byte = 4.000 Byte je Sekunde"
       ],
       "hinweise": [
        {
@@ -33966,10 +33970,10 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 5 000 Byte je Sekunde."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 5.000 Byte je Sekunde."
       },
       "loesung": [
-       "4 000 Byte/s · 8 = 32 000 bit/s = 32 kbit/s"
+       "4.000 Byte/s · 8 = 32.000 bit/s = 32 kbit/s"
       ],
       "hinweise": [
        {
@@ -34037,7 +34041,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 000 ms / 250 ms = 4 Abtastungen je Veröffentlichung, Warteschlange mindestens 4 Werte"
+       "1.000 ms / 250 ms = 4 Abtastungen je Veröffentlichung, Warteschlange mindestens 4 Werte"
       ],
       "hinweise": [
        {
@@ -34337,8 +34341,8 @@
    "herkunft": 782,
    "firma": "Präzisionsteile Feinschliff",
    "ausgangssituation": [
-    "Die Präzisionsteile Feinschliff fertigt Teile für die Medizintechnik auf zwei Fräsmaschinen A und B. Die Spindellager werden bisher nach 10 000 Betriebsstunden getauscht.",
-    "Der Spindelhersteller gibt vereinfacht 10 000 äquivalente Stunden an und gewichtet die Laufzeit nach Drehzahl: bis 6 000 1/min mit Faktor 0,5, über 6 000 bis 12 000 1/min mit Faktor 1,0 und über 12 000 1/min mit Faktor 2,0. Die Steuerungen erfassen die Laufzeit je Drehzahlband (Anlage 1)."
+    "Die Präzisionsteile Feinschliff fertigt Teile für die Medizintechnik auf zwei Fräsmaschinen A und B. Die Spindellager werden bisher nach 10.000 Betriebsstunden getauscht.",
+    "Der Spindelhersteller gibt vereinfacht 10.000 äquivalente Stunden an und gewichtet die Laufzeit nach Drehzahl: bis 6.000 1/min mit Faktor 0,5, über 6.000 bis 12.000 1/min mit Faktor 1,0 und über 12.000 1/min mit Faktor 2,0. Die Steuerungen erfassen die Laufzeit je Drehzahlband (Anlage 1)."
    ],
    "anlagen": [
     {
@@ -34347,21 +34351,21 @@
      "titel": "Laufzeit je Drehzahlband und Jahr",
      "spalten": [
       "Maschine",
-      "bis 6 000 1/min",
-      "über 6 000 bis 12 000 1/min",
-      "über 12 000 1/min"
+      "bis 6.000 1/min",
+      "über 6.000 bis 12.000 1/min",
+      "über 12.000 1/min"
      ],
      "zeilen": [
       [
        "A",
-       "1 200 h",
-       "1 800 h",
+       "1.200 h",
+       "1.800 h",
        "900 h"
       ],
       [
        "B",
-       "2 500 h",
-       "1 000 h",
+       "2.500 h",
+       "1.000 h",
        "100 h"
       ]
      ]
@@ -34393,6 +34397,7 @@
          "A",
          {
           "loesung": [
+           "3.900",
            "3 900",
            "3900"
           ],
@@ -34400,6 +34405,7 @@
          },
          {
           "loesung": [
+           "4.200",
            "4 200",
            "4200"
           ],
@@ -34410,6 +34416,7 @@
          "B",
          {
           "loesung": [
+           "3.600",
            "3 600",
            "3600"
           ],
@@ -34417,6 +34424,7 @@
          },
          {
           "loesung": [
+           "2.450",
            "2 450",
            "2450"
           ],
@@ -34429,7 +34437,7 @@
        "1"
       ],
       "loesung": [
-       "A: 1 200 + 1 800 + 900 = 3 900 h; 1 200 · 0,5 + 1 800 · 1,0 + 900 · 2,0 = 4 200 h. B: 2 500 + 1 000 + 100 = 3 600 h; 1 250 + 1 000 + 200 = 2 450 h."
+       "A: 1.200 + 1.800 + 900 = 3.900 h; 1.200 · 0,5 + 1.800 · 1,0 + 900 · 2,0 = 4.200 h. B: 2.500 + 1.000 + 100 = 3.600 h; 1.250 + 1.000 + 200 = 2.450 h."
       ]
      },
      {
@@ -34449,10 +34457,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4 000 äquivalenten Stunden."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4.000 äquivalenten Stunden."
       },
       "loesung": [
-       "4 200 / 3 900 · 100 % − 100 % = 7,69 %"
+       "4.200 / 3.900 · 100 % − 100 % = 7,69 %"
       ],
       "hinweise": [
        {
@@ -34535,7 +34543,7 @@
        ]
       },
       "loesung": [
-       "A: 10 000 / 3 900 = 2,56 Jahre, 10 000 / 4 200 = 2,38 Jahre. B: 10 000 / 3 600 = 2,78 Jahre, 10 000 / 2 450 = 4,08 Jahre."
+       "A: 10.000 / 3.900 = 2,56 Jahre, 10.000 / 4.200 = 2,38 Jahre. B: 10.000 / 3.600 = 2,78 Jahre, 10.000 / 2.450 = 4,08 Jahre."
       ]
      },
      {
@@ -34564,7 +34572,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Monaten ab einem Lagerwechsel Maschine A 9 000 äquivalente Stunden erreicht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, nach wie vielen Monaten ab einem Lagerwechsel Maschine A 9.000 äquivalente Stunden erreicht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -34577,10 +34585,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4 000 äquivalenten Stunden je Jahr."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4.000 äquivalenten Stunden je Jahr."
       },
       "loesung": [
-       "9 000 h / 4 200 h je Jahr · 12 = 25,71 Monate"
+       "9.000 h / 4.200 h je Jahr · 12 = 25,71 Monate"
       ],
       "hinweise": [
        {
@@ -34603,7 +34611,7 @@
       },
       "loesung": [
        "Ein Auswerteprogramm liest monatlich die Laufzeiten je Drehzahlband aus den Steuerungen, zum Beispiel über OPC UA, und berechnet die äquivalenten Stunden seit dem letzten Lagerwechsel.",
-       "Bei 90 % des Grenzwerts, also 9 000 äquivalenten Stunden, wird ein Wartungsauftrag erzeugt und ein Termin in einer auftragsarmen Zeit vorgeschlagen.",
+       "Bei 90 % des Grenzwerts, also 9.000 äquivalenten Stunden, wird ein Wartungsauftrag erzeugt und ein Termin in einer auftragsarmen Zeit vorgeschlagen.",
        "Nach dem Tausch wird der Zähler zurückgesetzt und der Tausch dokumentiert."
       ],
       "hinweise": [
@@ -35458,12 +35466,12 @@
      "zeilen": [
       [
        "Port 5",
-       "1 487 500",
+       "1.487.500",
        "Broadcast"
       ],
       [
        "Port 1 (SPS)",
-       "2 500",
+       "2.500",
        "Unicast"
       ]
      ]
@@ -35494,7 +35502,7 @@
        "1"
       ],
       "loesung": [
-       "1 487 500 Frames / 10 s = 148 750 Frames je Sekunde"
+       "1.487.500 Frames / 10 s = 148.750 Frames je Sekunde"
       ],
       "hinweise": [
        {
@@ -35520,10 +35528,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 140 000 Frames je Sekunde."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 140.000 Frames je Sekunde."
       },
       "loesung": [
-       "148 750 Frames je s · 0,004 s = 595 Frames"
+       "148.750 Frames je s · 0,004 s = 595 Frames"
       ],
       "hinweise": [
        {
@@ -35986,7 +35994,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 24 Bit."
       },
       "loesung": [
-       "2 hoch 32 = 4 294 967 296 Versuche"
+       "2 hoch 32 = 4.294.967.296 Versuche"
       ],
       "hinweise": [
        {
@@ -36012,10 +36020,10 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 4 000 000 000 Versuchen."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 4.000.000.000 Versuchen."
       },
       "loesung": [
-       "4 294 967 296 / 10 000 000 = 429,4967 s",
+       "4.294.967.296 / 10.000.000 = 429,4967 s",
        "429,4967 s / 60 = 7,16 min"
       ],
       "hinweise": [
@@ -36168,7 +36176,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "365 · 24 h = 8 760 h"
+       "365 · 24 h = 8.760 h"
       ],
       "hinweise": [
        {
@@ -36221,7 +36229,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 120 h."
       },
       "loesung": [
-       "(8 760 h − 144 h) / 8 760 h · 100 % = 98,36 %"
+       "(8.760 h − 144 h) / 8.760 h · 100 % = 98,36 %"
       ],
       "hinweise": [
        {
@@ -36813,7 +36821,7 @@
     "titel": "Externen Zugriff auf den OPC-UA-Server einer Brauerei absichern",
     "punkte": 23,
     "einleitung": [
-     "Der Energieberater benötigt 240 Messwerte im Takt von 15 Minuten. Ein Wert belegt im Export 16 Byte, 1 MB = 1 000 000 Byte."
+     "Der Energieberater benötigt 240 Messwerte im Takt von 15 Minuten. Ein Wert belegt im Export 16 Byte, 1 MB = 1.000.000 Byte."
     ],
     "teile": [
      {
@@ -36964,7 +36972,7 @@
       },
       "loesung": [
        "24 h · 4 = 96 Zeitpunkte",
-       "240 · 96 = 23 040 Werte"
+       "240 · 96 = 23.040 Werte"
       ],
       "hinweise": [
        {
@@ -36990,10 +36998,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 20 000 Werten je Tag."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 20.000 Werten je Tag."
       },
       "loesung": [
-       "23 040 · 16 Byte · 30 = 11 059 200 Byte = 11,06 MB"
+       "23.040 · 16 Byte · 30 = 11.059.200 Byte = 11,06 MB"
       ],
       "hinweise": [
        {
@@ -37557,7 +37565,7 @@
    "herkunft": 795,
    "firma": "Hallenbad Wellenring",
    "ausgangssituation": [
-    "Im Hallenbad Wellenring wird die Chlordosierung über ein Bedienpanel mit Weboberfläche eingestellt. Die Anmeldung erfolgt mit einer gemeinsamen vierstelligen Zahlen-PIN, es gibt 10 000 mögliche PINs. Das Panel schickt seine Meldungen per Syslog an einen Protokollserver (Anlage 1).",
+    "Im Hallenbad Wellenring wird die Chlordosierung über ein Bedienpanel mit Weboberfläche eingestellt. Die Anmeldung erfolgt mit einer gemeinsamen vierstelligen Zahlen-PIN, es gibt 10.000 mögliche PINs. Das Panel schickt seine Meldungen per Syslog an einen Protokollserver (Anlage 1).",
     "Die Adresse 10.8.2.30 gehört dem Schwimmmeisterbüro, 10.8.2.77 ist ein Gerät im WLAN des Kassenbereichs. Um 23:06 Uhr wurde die Dosierleistung auf den Höchstwert gestellt."
    ],
    "anlagen": [
@@ -37749,11 +37757,11 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 150 PINs."
       },
       "loesung": [
-       "160 / 10 000 · 100 % = 1,6 %"
+       "160 / 10.000 · 100 % = 1,6 %"
       ],
       "hinweise": [
        {
-        "text": "durch 10 000 Möglichkeiten geteilt",
+        "text": "durch 10.000 Möglichkeiten geteilt",
         "punkte": 1
        }
       ]
@@ -39386,7 +39394,7 @@
     "titel": "Sicherungskonzept für SPS-Programme und Bedienpanels",
     "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt die Datenmengen. 1 GB = 1 000 MB."
+     "Anlage 1 zeigt die Datenmengen. 1 GB = 1.000 MB."
     ],
     "teile": [
      {
@@ -39407,6 +39415,7 @@
          "SPS-Projekt",
          {
           "loesung": [
+           "10.000",
            "10 000",
            "10000"
           ],
@@ -39417,6 +39426,7 @@
          "Abbild Bedienpanel",
          {
           "loesung": [
+           "10.800",
            "10 800",
            "10800"
           ],
@@ -39427,6 +39437,7 @@
          "Robotersteuerung",
          {
           "loesung": [
+           "2.400",
            "2 400",
            "2400"
           ],
@@ -39439,7 +39450,7 @@
        "1"
       ],
       "loesung": [
-       "SPS: 40 · 25 MB · 10 = 10 000 MB. Bedienpanels: 12 · 300 MB · 3 = 10 800 MB. Robotersteuerungen: 3 · 80 MB · 10 = 2 400 MB."
+       "SPS: 40 · 25 MB · 10 = 10.000 MB. Bedienpanels: 12 · 300 MB · 3 = 10.800 MB. Robotersteuerungen: 3 · 80 MB · 10 = 2.400 MB."
       ]
      },
      {
@@ -39459,10 +39470,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20 000 MB für alle Stände ohne Kopie."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20.000 MB für alle Stände ohne Kopie."
       },
       "loesung": [
-       "10 000 + 10 800 + 2 400 = 23 200 MB = 23,2 GB",
+       "10.000 + 10.800 + 2.400 = 23.200 MB = 23,2 GB",
        "mit Kopie: 2 · 23,2 GB = 46,4 GB"
       ],
       "hinweise": [
@@ -40261,7 +40272,7 @@
    "herkunft": 806,
    "firma": "Stadtwerke Talbrücke",
    "ausgangssituation": [
-    "Die Stadtwerke Talbrücke versorgen rund 30 000 Haushalte mit Fernwärme und fallen nach eigener Prüfung unter die Meldepflichten aus der NIS2-Umsetzung im BSI-Gesetz. Am 14.03.2026 um 22:40 Uhr stellt die Bereitschaft fest, dass Bedienstationen der Fernwärme-Leitstelle Befehle ausführen, die niemand gegeben hat.",
+    "Die Stadtwerke Talbrücke versorgen rund 30.000 Haushalte mit Fernwärme und fallen nach eigener Prüfung unter die Meldepflichten aus der NIS2-Umsetzung im BSI-Gesetz. Am 14.03.2026 um 22:40 Uhr stellt die Bereitschaft fest, dass Bedienstationen der Fernwärme-Leitstelle Befehle ausführen, die niemand gegeben hat.",
     "Die Leitstelle wird abgeschaltet, das Netz wird vor Ort im Handbetrieb gefahren. Ein Teil der Haushalte hat für mehrere Stunden keine Wärme. Die Ursache ist noch unklar."
    ],
    "aufgabe": {
@@ -41078,7 +41089,7 @@
     "titel": "Messwerte eines Umspannwerks über eine Datendiode in die Cloud senden",
     "punkte": 23,
     "einleitung": [
-     "Es werden 600 Messpunkte übertragen, je Messwert mit 8 Byte (Wert und Zeitstempel). Jeder Messpunkt wird 10-mal je Sekunde gesendet. Die Datendiode überträgt in eine Richtung mit 100 Mbit/s. 1 kbit/s = 1 000 bit/s, 1 Mbit/s = 1 000 000 bit/s."
+     "Es werden 600 Messpunkte übertragen, je Messwert mit 8 Byte (Wert und Zeitstempel). Jeder Messpunkt wird 10-mal je Sekunde gesendet. Die Datendiode überträgt in eine Richtung mit 100 Mbit/s. 1 kbit/s = 1.000 bit/s, 1 Mbit/s = 1.000.000 bit/s."
     ],
     "teile": [
      {
@@ -41140,7 +41151,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "600 · 8 Byte · 10 je Sekunde = 48 000 Byte je Sekunde"
+       "600 · 8 Byte · 10 je Sekunde = 48.000 Byte je Sekunde"
       ],
       "hinweise": [
        {
@@ -41166,10 +41177,10 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 50 000 Byte je Sekunde."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 50.000 Byte je Sekunde."
       },
       "loesung": [
-       "48 000 Byte/s · 8 = 384 000 bit/s = 384 kbit/s"
+       "48.000 Byte/s · 8 = 384.000 bit/s = 384 kbit/s"
       ],
       "hinweise": [
        {
@@ -41198,7 +41209,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 500 kbit/s."
       },
       "loesung": [
-       "384 000 bit/s / 100 000 000 bit/s · 100 % = 0,384 %, gerundet 0,38 %"
+       "384.000 bit/s / 100.000.000 bit/s · 100 % = 0,384 %, gerundet 0,38 %"
       ],
       "hinweise": [
        {
@@ -41820,7 +41831,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Zwei Meldungen eines Stadtbusses liegen 30 s auseinander, die Positionen 1 200 m. Berechnen Sie die Geschwindigkeit in km/h."
+       "Zwei Meldungen eines Stadtbusses liegen 30 s auseinander, die Positionen 1.200 m. Berechnen Sie die Geschwindigkeit in km/h."
       ],
       "punkte": 2,
       "antwort": {
@@ -41831,7 +41842,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 m / 30 s = 40 m/s",
+       "1.200 m / 30 s = 40 m/s",
        "40 m/s · 3,6 = 144 km/h"
       ],
       "hinweise": [
@@ -41891,13 +41902,13 @@
      "zeilen": [
       [
        "0x000",
-       "3 000",
-       "3 000",
+       "3.000",
+       "3.000",
        "Diagnoseadapter"
       ],
       [
        "0x050 bis 0x0FF",
-       "1 000",
+       "1.000",
        "etwa 680",
        "Antrieb, Akku, Rechner"
       ],
@@ -41914,7 +41925,7 @@
     "titel": "Hochpriorer Telegrammsturm auf dem CAN-Bus fahrerloser Transportfahrzeuge",
     "punkte": 21,
     "einleitung": [
-     "Der Bus arbeitet mit 500 kbit/s (500 000 bit/s). Ein Telegramm mit 8 Datenbyte belegt einschließlich Bitstopfen vereinfacht 135 Bit. Der Fahrzeugrechner hält das Fahrzeug an, wenn länger als 30 ms kein Telegramm des Laserscanners ankommt. Bei CAN gewinnt bei gleichzeitigem Sendebeginn der kleinere Identifier."
+     "Der Bus arbeitet mit 500 kbit/s (500.000 bit/s). Ein Telegramm mit 8 Datenbyte belegt einschließlich Bitstopfen vereinfacht 135 Bit. Der Fahrzeugrechner hält das Fahrzeug an, wenn länger als 30 ms kein Telegramm des Laserscanners ankommt. Bei CAN gewinnt bei gleichzeitigem Sendebeginn der kleinere Identifier."
     ],
     "teile": [
      {
@@ -41932,7 +41943,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "135 bit / 500 000 bit/s = 0,00027 s = 270 µs"
+       "135 bit / 500.000 bit/s = 0,00027 s = 270 µs"
       ],
       "hinweise": [
        {
@@ -41986,7 +41997,7 @@
        "1"
       ],
       "loesung": [
-       "1 000 ms / 20 = 50 ms"
+       "1.000 ms / 20 = 50 ms"
       ],
       "hinweise": [
        {
@@ -42035,7 +42046,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "500 000 bit/s / 135 bit = 3 703,7, abgerundet 3 703 Telegramme je Sekunde"
+       "500.000 bit/s / 135 bit = 3.703,7, abgerundet 3.703 Telegramme je Sekunde"
       ],
       "hinweise": [
        {
@@ -42146,7 +42157,7 @@
      "zeilen": [
       [
        "vor der Anpassung (28 Tage)",
-       "1 240",
+       "1.240",
        "31",
        "0"
       ],
@@ -42184,7 +42195,7 @@
        "1"
       ],
       "loesung": [
-       "31 / 1 240 · 100 % = 2,5 %"
+       "31 / 1.240 · 100 % = 2,5 %"
       ],
       "hinweise": [
        {
@@ -42266,7 +42277,7 @@
        "1"
       ],
       "loesung": [
-       "1 240 / 28 = 44,29 Alarme je Tag"
+       "1.240 / 28 = 44,29 Alarme je Tag"
       ],
       "hinweise": [
        {
@@ -43849,7 +43860,7 @@
       },
       "loesung": [
        "6 Werte je Stunde · 24 h = 144 Werte je Tag",
-       "144 · 18 Tage = 2 592 Messwerte"
+       "144 · 18 Tage = 2.592 Messwerte"
       ],
       "hinweise": [
        {
@@ -44880,7 +44891,7 @@
    "herkunft": 1011,
    "firma": "Tiefkühllager Eisgrund",
    "ausgangssituation": [
-    "Das Tiefkühllager Eisgrund betreibt eine Kälteanlage, deren Steuerschrank an einer USV (1 000 VA / 600 W) hängt. Sie sind im Werksteam für den jährlichen Netzausfalltest zuständig.",
+    "Das Tiefkühllager Eisgrund betreibt eine Kälteanlage, deren Steuerschrank an einer USV (1.000 VA / 600 W) hängt. Sie sind im Werksteam für den jährlichen Netzausfalltest zuständig.",
     "Im Schrank arbeiten: SPS 45 W, Industrie-PC mit Visualisierung 120 W, Switch 25 W, Gateway zur Kältesteuerung 30 W, Router 20 W. Anlage 1 zeigt die Überbrückungszeiten laut Datenblatt, Anlage 2 das Protokoll des heutigen Tests."
    ],
    "anlagen": [
@@ -45786,8 +45797,8 @@
    "herkunft": 1014,
    "firma": "Karosserielack Wiesentau",
    "ausgangssituation": [
-    "Im Lackierwerk von Karosserielack Wiesentau stoppen die Lackierroboter seit einer Woche mehrmals täglich mit einer Kommunikationsstörung. Sie sind als Fachkraft der Instandhaltung zuständig und haben die Zähler des Hallenswitches nach 24 Stunden (86 400 s) Betrieb ausgelesen (Anlage 1).",
-    "Am Roboter 2 wurde bei einem Umbau der Stecker der Netzwerkleitung neu angeschlagen, seine Schnittstelle kann 1 000 Mbit/s. Das Kamerasystem wurde in einen Anbau versetzt, seine Leitung ist jetzt 118 m lang. Roboter 3 hat einen M12-Steckverbinder am beweglichen Arm."
+    "Im Lackierwerk von Karosserielack Wiesentau stoppen die Lackierroboter seit einer Woche mehrmals täglich mit einer Kommunikationsstörung. Sie sind als Fachkraft der Instandhaltung zuständig und haben die Zähler des Hallenswitches nach 24 Stunden (86.400 s) Betrieb ausgelesen (Anlage 1).",
+    "Am Roboter 2 wurde bei einem Umbau der Stecker der Netzwerkleitung neu angeschlagen, seine Schnittstelle kann 1.000 Mbit/s. Das Kamerasystem wurde in einen Anbau versetzt, seine Leitung ist jetzt 118 m lang. Roboter 3 hat einen M12-Steckverbinder am beweglichen Arm."
    ],
    "anlagen": [
     {
@@ -45807,8 +45818,8 @@
       [
        "P1",
        "Uplink",
-       "1 000 Mbit/s voll",
-       "48 210 000",
+       "1.000 Mbit/s voll",
+       "48.210.000",
        "0",
        "0",
        "0"
@@ -45817,17 +45828,17 @@
        "P4",
        "Roboter 2",
        "100 Mbit/s voll",
-       "3 120 400",
+       "3.120.400",
        "0",
-       "18 640",
+       "18.640",
        "0"
       ],
       [
        "P7",
        "Kamerasystem Lackprüfung",
-       "1 000 Mbit/s voll",
-       "25 600 000",
-       "38 400",
+       "1.000 Mbit/s voll",
+       "25.600.000",
+       "38.400",
        "0",
        "0"
       ],
@@ -45835,7 +45846,7 @@
        "P9",
        "Roboter 3",
        "100 Mbit/s voll",
-       "2 980 000",
+       "2.980.000",
        "0",
        "0",
        "23"
@@ -45868,8 +45879,8 @@
        "1"
       ],
       "loesung": [
-       "23 · 80 s = 1 840 s",
-       "1 840 s / 60 = 30,67 min"
+       "23 · 80 s = 1.840 s",
+       "1.840 s / 60 = 30,67 min"
       ],
       "hinweise": [
        {
@@ -45898,7 +45909,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 30 min."
       },
       "loesung": [
-       "(86 400 s − 1 840 s) / 86 400 s · 100 % = 97,87 %"
+       "(86.400 s − 1.840 s) / 86.400 s · 100 % = 97,87 %"
       ],
       "hinweise": [
        {
@@ -45925,7 +45936,7 @@
        "1"
       ],
       "loesung": [
-       "38 400 / 25 600 000 · 100 % = 0,15 %"
+       "38.400 / 25.600.000 · 100 % = 0,15 %"
       ],
       "hinweise": [
        {
@@ -45950,11 +45961,11 @@
        "1"
       ],
       "loesung": [
-       "P4 läuft nur mit 100 statt 1 000 Mbit/s und verwirft viele Rahmen am Ausgang. Der Link hat heruntergeschaltet, weil am neu angeschlagenen Stecker ein Adernpaar fehlt oder defekt ist; 1 000 Mbit/s braucht alle vier Paare. Datenspitzen vom schnelleren Uplink passen nicht mehr durch, der Ausgangspuffer läuft über."
+       "P4 läuft nur mit 100 statt 1.000 Mbit/s und verwirft viele Rahmen am Ausgang. Der Link hat heruntergeschaltet, weil am neu angeschlagenen Stecker ein Adernpaar fehlt oder defekt ist; 1.000 Mbit/s braucht alle vier Paare. Datenspitzen vom schnelleren Uplink passen nicht mehr durch, der Ausgangspuffer läuft über."
       ],
       "hinweise": [
        {
-        "text": "nur 100 statt 1 000 Mbit/s und viele verworfene Rahmen: der Link hat heruntergeschaltet, weil am neu angeschlagenen Stecker ein Adernpaar fehlt oder defekt ist (1 000 Mbit/s braucht alle vier Paare); Datenspitzen vom schnelleren Uplink lassen den Ausgangspuffer überlaufen",
+        "text": "nur 100 statt 1.000 Mbit/s und viele verworfene Rahmen: der Link hat heruntergeschaltet, weil am neu angeschlagenen Stecker ein Adernpaar fehlt oder defekt ist (1.000 Mbit/s braucht alle vier Paare); Datenspitzen vom schnelleren Uplink lassen den Ausgangspuffer überlaufen",
         "punkte": 3
        }
       ]
@@ -46049,11 +46060,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Stecker wird mit allen vier Adernpaaren neu angeschlagen und mit einem Kabeltester geprüft. Danach muss der Link wieder mit 1 000 Mbit/s stehen und der Zähler der verworfenen Rahmen bleibt bei 0."
+       "Der Stecker wird mit allen vier Adernpaaren neu angeschlagen und mit einem Kabeltester geprüft. Danach muss der Link wieder mit 1.000 Mbit/s stehen und der Zähler der verworfenen Rahmen bleibt bei 0."
       ],
       "hinweise": [
        {
-        "text": "Stecker mit allen vier Adernpaaren neu anschlagen, mit einem Kabeltester prüfen und kontrollieren, dass der Link wieder mit 1 000 Mbit/s steht",
+        "text": "Stecker mit allen vier Adernpaaren neu anschlagen, mit einem Kabeltester prüfen und kontrollieren, dass der Link wieder mit 1.000 Mbit/s steht",
         "punkte": 2
        }
       ]
@@ -46088,7 +46099,7 @@
    "herkunft": 1015,
    "firma": "Staudengärtnerei Moosbühl",
    "ausgangssituation": [
-    "Die Staudengärtnerei Moosbühl misst in ihren Gewächshäusern mit 180 Funksensoren die Bodenfeuchte. Defekte Sensoren werden nicht repariert, sondern getauscht. Die Sensoren laufen das ganze Jahr (8 760 h).",
+    "Die Staudengärtnerei Moosbühl misst in ihren Gewächshäusern mit 180 Funksensoren die Bodenfeuchte. Defekte Sensoren werden nicht repariert, sondern getauscht. Die Sensoren laufen das ganze Jahr (8.760 h).",
     "Sie sind beim betreuenden Systemhaus und sollen den Jahresbedarf an Ersatzsensoren und den Meldebestand für die Nachbestellung planen. Anlage 1 zeigt einen Auszug aus dem englischen Datenblatt."
    ],
    "anlagen": [
@@ -46149,7 +46160,7 @@
        "1"
       ],
       "loesung": [
-       "180 · 8 760 h / 150 000 h = 10,51 Ausfälle je Jahr"
+       "180 · 8.760 h / 150.000 h = 10,51 Ausfälle je Jahr"
       ],
       "hinweise": [
        {
@@ -46176,8 +46187,8 @@
        "1"
       ],
       "loesung": [
-       "10 K über 25 °C halbiert die MTTF auf 75 000 h",
-       "180 · 8 760 h / 75 000 h = 21,02 Ausfälle je Jahr"
+       "10 K über 25 °C halbiert die MTTF auf 75.000 h",
+       "180 · 8.760 h / 75.000 h = 21,02 Ausfälle je Jahr"
       ],
       "hinweise": [
        {
@@ -46293,7 +46304,7 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum aus einer MTTF von 75 000 h nicht folgt, dass jeder Sensor etwa achteinhalb Jahre hält."
+       "Erläutern Sie, warum aus einer MTTF von 75.000 h nicht folgt, dass jeder Sensor etwa achteinhalb Jahre hält."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46394,8 +46405,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 24 · 60 min = 43 200 min",
-       "43 200 min · (1 − 0,995) = 216 min"
+       "30 · 24 · 60 min = 43.200 min",
+       "43.200 min · (1 − 0,995) = 216 min"
       ],
       "hinweise": [
        {
@@ -46486,7 +46497,7 @@
        "1"
       ],
       "loesung": [
-       "(43 200 − 260) / 43 200 · 100 % = 99,398 %"
+       "(43.200 − 260) / 43.200 · 100 % = 99,398 %"
       ],
       "hinweise": [
        {
@@ -47282,8 +47293,8 @@
       [
        "Leitrechner (IP-Endung .10)",
        "03 Read Holding Registers",
-       "3 600",
-       "3 598"
+       "3.600",
+       "3.598"
       ],
       [
        "Leitrechner (IP-Endung .10)",
