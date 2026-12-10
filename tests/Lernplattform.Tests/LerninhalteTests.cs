@@ -49,7 +49,10 @@ public class LerninhalteTests
     /// <summary>Immer frisch geladen: MitLernen setzt die Zugehoerigkeit der bisherigen Eintraege.</summary>
     private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), Ordner(Lernen));
 
-    private static Lerninhalte MitProbe() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), Ordner(Probe, Lernen));
+    private static Lerninhalte MitProbe() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), Ordner(Probe, U525Vorher.Ordner));
+
+    /// <summary>U525 (P12-819): Stand vor dem Einmischen der Uebungsaufgaben 2026 (<see cref="U525Vorher"/>); die Zaehl- und Sichttests der Wellen davor rechnen darauf.</summary>
+    private static Lerninhalte EchtVorU525() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), U525Vorher.Lesen);
 
     private static List<string> Texte(JsonElement liste) => [.. liste.EnumerateArray().Select(e => e.GetString()!)];
 
@@ -222,7 +225,7 @@ public class LerninhalteTests
     [Fact]
     public void SiBisherigeUnveraendert_NeueSiInhalteNurAngehaengt()
     {
-        var alle = Echt();
+        var alle = EchtVorU525();
         var vorher = Lerninhalte.Laden(Pfade.Inhalte);
         foreach (var fr in new string?[] { "si", null, "xx" })
         {
@@ -266,7 +269,7 @@ public class LerninhalteTests
         var ziel = Einstellungen.Ziel(new JsonObject());
         string Lies(Lerninhalte inhalte) => JsonSerializer.Serialize(
             DashboardWerte.Lesen(pfad, heute, new DashboardInhalte(inhalte), ziel, null, Path.Combine(ordner.Pfad, "fehler.log")));
-        var alle = Echt();
+        var alle = EchtVorU525();
         // FISI wie Python mit den bisherigen Inhalten (die Probe-Inhalte haben keine neuen FISI-Eintraege); seit A 0.53.0
         // (Weisung P12-97) zaehlt die echte FISI-Sicht die angehaengten FISI-Inhalte mit (Gegenprobe: mehr Inhalte)
         Assert.Equal(Lies(Lerninhalte.Laden(Pfade.Inhalte)), Lies(MitProbe().Fuer("si")));
@@ -610,7 +613,7 @@ public class LerninhalteTests
     public void AePruefung477_ZahlenJeArt_AndereBleibenGleich()
     {
         var vorher = VorFiae();
-        var heute = Echt();
+        var heute = EchtVorU525();
         var neu = (Karten: heute.Karteikarten.Skip(vorher.Karteikarten.Count).ToList(),
             Fragen: heute.Quizfragen.Skip(vorher.Quizfragen.Count).ToList(),
             Ap2: heute.Ap2Szenarien.Skip(vorher.Ap2Szenarien.Count).ToList());
@@ -976,7 +979,7 @@ public class LerninhalteTests
         // (der Hinweis "noch keine Aufgaben" kommt bei keiner Fachrichtung mehr)
         foreach (var fr in new[] { "ae", "dpa", "dv" })
         {
-            var echt = new KlausurInhalte(Echt().Fuer(fr));
+            var echt = new KlausurInhalte(EchtVorU525().Fuer(fr));
             foreach (var art in Fachrichtung.Nach(fr).Bereiche.Where(b => b.Rolle is "b1" or "b2"))
             {
                 Assert.True(echt.Spielbar(art.Art), fr + " " + art.Art);
@@ -985,7 +988,7 @@ public class LerninhalteTests
         }
         foreach (var (fr, arten) in new[] { ("ae", new[] { "softwareprodukt", "algorithmen" }), ("dpa", new[] { "prozessanalyse", "datenqualitaet" }), ("dv", new[] { "diagnose", "betrieb" }) })
         {
-            var echt = new KlausurInhalte(Echt().Fuer(fr));
+            var echt = new KlausurInhalte(EchtVorU525().Fuer(fr));
             foreach (var art in arten)
             {
                 var zustand = KlausurTests.AlterLauf(echt, art);

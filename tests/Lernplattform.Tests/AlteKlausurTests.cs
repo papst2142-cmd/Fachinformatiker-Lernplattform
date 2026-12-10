@@ -263,8 +263,7 @@ public class AlteKlausurTests
     {
         var stelle = U525EntferntTests.Stellen("ae", 1)[0];
         var mitPlatzhalter = new KlausurInhalte(U525EntferntTests.Laden(U525EntferntTests.MitPlatzhalter([stelle]), "ae"));
-        var ohne = new KlausurInhalte(U525EntferntTests.Laden(name =>
-            Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", name + ".json") is var p && File.Exists(p) ? File.ReadAllBytes(p) : null, "ae"));
+        var ohne = new KlausurInhalte(U525EntferntTests.Laden(U525Vorher.Lesen, "ae"));   // U525: Stand vor dem Einmischen (U525Vorher)
         var index = mitPlatzhalter.Quelle("ap2_ae").Select((e, i) => (e, i)).Single(x => x.e.Entfernt).i;
         var lauf = LaufMitZweiAufgaben().DeepClone().AsObject();
         lauf["aufgaben"]![1]!["quelle"] = "ap2_ae";

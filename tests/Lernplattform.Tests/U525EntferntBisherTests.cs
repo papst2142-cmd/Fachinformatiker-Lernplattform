@@ -42,7 +42,7 @@ public sealed class U525EntferntBisherTests : IDisposable
 
     private static Func<string, byte[]?> Repo(byte[]? entfernt) => name =>
         name == Lerninhalte.EntferntBisherDatei ? entfernt
-        : Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", name + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null;
+        : U525Vorher.Lesen(name);   // die uebrigen Dateien im Stand vor dem Einmischen (sonst sind alle alten ae/dpa/dv schon entfernt)
 
     private static byte[] Datei(IEnumerable<(string Datei, int Stelle, string? Hash)> eintraege)
     {

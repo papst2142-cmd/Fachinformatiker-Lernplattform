@@ -17,7 +17,6 @@ namespace Lernplattform.Tests;
 /// </summary>
 public sealed class U525EntferntTests : IDisposable
 {
-    private static readonly string Lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
     private readonly string _tmp = Path.Combine(Path.GetTempPath(), "u525_entfernt_" + Guid.NewGuid().ToString("N"));
 
     public U525EntferntTests() => Directory.CreateDirectory(_tmp);
@@ -33,8 +32,7 @@ public sealed class U525EntferntTests : IDisposable
         }
     }
 
-    private static Func<string, byte[]?> Repo => name =>
-        Path.Combine(Lernen, name + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null;
+    private static Func<string, byte[]?> Repo => U525Vorher.Lesen;   // U525: Stand vor dem Einmischen (U525Vorher)
 
     private static readonly Lazy<Lerninhalte> Bisher = new(() => Lerninhalte.Laden(Pfade.Inhalte));
 

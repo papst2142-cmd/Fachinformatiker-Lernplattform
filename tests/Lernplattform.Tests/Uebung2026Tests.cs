@@ -222,7 +222,7 @@ public class Uebung2026Tests
     [Fact]
     public void Herkunft_IstAlteUebungsaufgabe_GleicheFachrichtungUndThemaDesBereichs()
     {
-        var alt = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "szenarien_ap2.json")))!.AsArray();
+        var alt = JsonNode.Parse(File.ReadAllBytes(U525Vorher.Datei))!.AsArray();   // U525: Stand vor dem Einmischen (U525Vorher)
         var zusatz = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "rahmenplan_zusatz.json")))!["pruefungsbereiche"]!;
         // P12-764: FISI und AP1 ersetzen Stellen der bisherigen Inhalte (inhalte/, bytegleich Python); FISI-Bereiche wie die Probeklausuren
         var bisher = Path.Combine(Pfade.Wurzel, "inhalte");

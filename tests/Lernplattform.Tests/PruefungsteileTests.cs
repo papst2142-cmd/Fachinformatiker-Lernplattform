@@ -14,8 +14,7 @@ namespace Lernplattform.Tests;
 public class PruefungsteileTests
 {
     private static readonly Lazy<Lerninhalte> Alle = new(() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte),
-        new LernenOrdner(n => Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", n + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null),
-        null));
+        new LernenOrdner(U525Vorher.Lesen), null));   // U525: Stand vor dem Einmischen (U525Vorher)
 
     /// <summary>Deckblatt der IHK (FIAusbV 2020): Teil 1, Bereich 1, Bereich 2, WiSo je Fachrichtung.</summary>
     public static TheoryData<string, string, string, string, string> Deckblatt => new()
