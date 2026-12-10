@@ -42,7 +42,7 @@ public class Uebung2026Tests
     {
         Assert.Empty(Echt.Fehler);
         Assert.Equal(EchtSaetze.Format, (int)ProbeJson["format"]!);
-        Assert.Equal(6, Uebung2026.Teile.Count);
+        Assert.Equal(9, Uebung2026.Teile.Count);
         foreach (var teil in Uebung2026.Teile)
         {
             var datei = Lesen(Uebung2026.DateiName(teil));
@@ -65,9 +65,38 @@ public class Uebung2026Tests
         var doppelt = Uebung2026.LadenAlle(n => n == Uebung2026.DateiName("dv_b1") ? probe : null);
         Assert.Single(doppelt.Aufgaben);
         Assert.Empty(doppelt.Fehler);
+        // P12-764: AP1 (fuer alle Fachrichtungen, 24 bis 26 Punkte wie AP1 bisher) laedt nur in der Datei ap1
+        var ap1 = Ap1Probe();
+        var ap1Bestand = Uebung2026.Laden(ap1, Uebung2026.Ap1Teil);
+        Assert.Empty(ap1Bestand.Fehler);
+        Assert.Equal((Uebung2026.Alle, "ap1", Uebung2026.Ap1Teil), (ap1Bestand.Aufgaben[0].Fachrichtung, ap1Bestand.Aufgaben[0].Bereich, Uebung2026.TeilVon(ap1Bestand.Aufgaben[0])));
+        Assert.Single(Uebung2026.Laden(ap1, "dv_b1").Fehler);
+        // Gegenprobe: AP1 mit einer Fachrichtung statt "alle" und mit 27 Punkten
+        Assert.Single(Uebung2026.Laden(Ap1Probe(u => u["fachrichtung"] = "dv"), Uebung2026.Ap1Teil).Fehler);
+        Assert.Single(Uebung2026.Laden(Ap1Probe(u => u["aufgabe"]!["punkte"] = 27), Uebung2026.Ap1Teil).Fehler);
         var zweimal = Uebung2026.LadenAlle(n => n == Uebung2026.DateiName("dv_b1") || n == Uebung2026.DateiName("dv_b2") ? probe : null);
         Assert.Single(zweimal.Aufgaben);
         Assert.Contains("uebungsaufgaben_2026_dv_b2.json", Assert.Single(zweimal.Fehler).Meldung);
+    }
+
+    /// <summary>AP1-Übungsaufgabe aus der dritten Aufgabe (24 Punkte, ohne Anlage) des ersten echten AP1-Satzes (Aufbau AP1 unveraendert).</summary>
+    private static byte[] Ap1Probe(Action<JsonObject>? aendern = null)
+    {
+        var saetze = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "pruefungssaetze.json")))!;
+        var liste = (saetze as JsonArray ?? saetze["saetze"]!.AsArray()).Select(x => x!.AsObject()).First(x => (string?)x["bereich"] == "ap1");
+        var u = new JsonObject
+        {
+            ["kennung"] = "ap1_u3",
+            ["fachrichtung"] = Uebung2026.Alle,
+            ["bereich"] = "ap1",
+            ["thema"] = "Rechnernetze Grundlagen",
+            ["herkunft"] = 3,
+            ["firma"] = (string?)liste["firma"],
+            ["ausgangssituation"] = liste["ausgangssituation"]!.DeepClone(),
+            ["aufgabe"] = liste["aufgaben"]![2]!.DeepClone(),
+        };
+        aendern?.Invoke(u);
+        return Encoding.UTF8.GetBytes(new JsonObject { ["format"] = 7, ["aufgaben"] = new JsonArray(u) }.ToJsonString());
     }
 
     [Fact]
@@ -146,15 +175,39 @@ public class Uebung2026Tests
     {
         var alt = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "szenarien_ap2.json")))!.AsArray();
         var zusatz = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "rahmenplan_zusatz.json")))!["pruefungsbereiche"]!;
+        // P12-764: FISI und AP1 ersetzen Stellen der bisherigen Inhalte (inhalte/, bytegleich Python); FISI-Bereiche wie die Probeklausuren
+        var bisher = Path.Combine(Pfade.Wurzel, "inhalte");
+        var siAlt = JsonNode.Parse(File.ReadAllBytes(Path.Combine(bisher, "szenarien_ap2.json")))!.AsArray();
+        var ap1Alt = JsonNode.Parse(File.ReadAllBytes(Path.Combine(bisher, "szenarien_ap1.json")))!.AsArray();
+        var siThemen = new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["b1"] = Klausur.Art(Klausur.Konzeption)!.Pool!,
+            ["b2"] = [.. Klausur.Art(Klausur.Netzwerke)!.Themen!.SelectMany(t => t).Distinct()],
+        };
         var alle = Echt.Aufgaben.Concat(Probe.Aufgaben).ToList();
         Assert.NotEmpty(alle);
         foreach (var a in alle)
         {
+            if (a.Bereich == Uebung2026.Ap1Teil)
+            {
+                Assert.Equal(a.Thema, (string?)ap1Alt[a.Herkunft]!["theme"]);
+                continue;
+            }
+            if (a.Fachrichtung == "si")
+            {
+                Assert.InRange(a.Herkunft, 0, 329);
+                Assert.Equal(a.Thema, (string?)siAlt[a.Herkunft]!["theme"]);
+                Assert.Contains(a.Thema, siThemen[a.Bereich]);
+                continue;
+            }
             var eintrag = alt[a.Herkunft]!;
             Assert.Equal(a.Fachrichtung, (string?)eintrag["fachrichtung"]);
             Assert.Equal(a.Thema, (string?)eintrag["theme"]);
             Assert.Contains(a.Thema, zusatz[a.Fachrichtung]![a.Bereich]!["themen"]!.AsArray().Select(x => (string?)x));
         }
+        // IT-Sicherheit steht in beiden FISI-Bereichen: jede alte Stelle hoechstens einmal ersetzt (P12-764 Frage 1 = a)
+        var si = alle.Where(a => a.Fachrichtung == "si").Select(a => a.Herkunft).ToList();
+        Assert.Equal(si.Count, si.Distinct().Count());
     }
 
     // -- (5) Sichtbar ------------------------------------------------------------------------------

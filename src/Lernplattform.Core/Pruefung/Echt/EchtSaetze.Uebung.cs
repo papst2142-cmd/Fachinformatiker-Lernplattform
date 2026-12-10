@@ -30,7 +30,9 @@ public static partial class EchtSaetze
         {
             throw new EchtLadefehler("\"aufgabe\" fehlt");
         }
-        var aufgabe = Aufgabe(roh, 1, anlagen, format, false, true, SpanneUebung);
+        // P12-764: AP1 wie bisher (Spanne null = 24 bis 26 Punkte, Aufbau unveraendert), sonst Spanne der Übungsaufgabe 2026
+        var ap1 = bereich == Ap1;
+        var aufgabe = Aufgabe(roh, 1, anlagen, format, false, !ap1, ap1 ? null : SpanneUebung);
         var frueher = new HashSet<string>(StringComparer.Ordinal);
         foreach (var teil in aufgabe.Teile)
         {
@@ -44,6 +46,13 @@ public static partial class EchtSaetze
         if (anlagen.FirstOrDefault(a => !benutzt.Contains(a.Nr)) is { } frei)
         {
             throw new EchtLadefehler("Anlage " + frei.Nr + " wird von keiner Teilaufgabe benutzt");
+        }
+        if (ap1)
+        {
+            return new EchtSatz(kennung, fachrichtung, bereich, firma, 0, ausgang, [aufgabe], anlagen, new EchtZeitfrage("", []))
+            {
+                Themen = [thema],
+            };
         }
         Regeln2026(SpanneUebung, anlagen, [.. aufgabe.Teile]);
         return new EchtSatz(kennung, fachrichtung, bereich, firma, 0, ausgang, [aufgabe], anlagen, new EchtZeitfrage("", []))

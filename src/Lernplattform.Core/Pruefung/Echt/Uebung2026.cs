@@ -53,8 +53,8 @@ public sealed record UebungStand(int Bearbeitet, int Alle, int Prozent, int Alte
 public static class Uebung2026
 {
     public const string Art = "uebung_2026";
-    /// <summary>Teile mit eigener Datei (P12-760: je Fachrichtung und Bereich ein Teil-Thread, Dateikreise ohne Ueberschneidung; FISI und AP1 nach Plan U525-07).</summary>
-    public static readonly IReadOnlyList<string> Teile = ["ae_b1", "ae_b2", "dpa_b1", "dpa_b2", "dv_b1", "dv_b2"];
+    /// <summary>Teile mit eigener Datei (P12-760: je Fachrichtung und Bereich ein Teil-Thread, Dateikreise ohne Ueberschneidung; P12-764: FISI si_b1/si_b2 und AP1 dazu).</summary>
+    public static readonly IReadOnlyList<string> Teile = ["ae_b1", "ae_b2", "dpa_b1", "dpa_b2", "dv_b1", "dv_b2", "si_b1", "si_b2", Ap1Teil];
 
     /// <summary>Name der Datei eines Teils ohne Endung (in <c>inhalte_csharp/lernen/</c>).</summary>
     public static string DateiName(string teil) => "uebungsaufgaben_2026_" + teil;
@@ -84,7 +84,20 @@ public static class Uebung2026
     /// <summary>Schluessel der laufenden Übung in einstellungen.json (getrennt von der laufenden Pruefung).</summary>
     public const string Ablage = "laufende_uebung_2026";
 
-    private static readonly Regex KennungMuster = new("^(si|ae|dpa|dv)_(b1|b2)_u[0-9]{1,4}$", RegexOptions.CultureInvariant);
+    private static readonly Regex KennungMuster = new("^(?:(si|ae|dpa|dv)_(b1|b2)|(ap1))_u[0-9]{1,4}$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// P12-764 (Plan U525-07, Frage 3 = a): AP1 ist fuer alle Fachrichtungen gleich. Kennung <c>ap1_u&lt;n&gt;</c>, Feld "fachrichtung" =
+    /// <see cref="Alle"/>, "bereich" = <c>ap1</c>, Herkunft = Stelle in <c>inhalte/szenarien_ap1.json</c>; Aufbau wie AP1 unveraendert
+    /// (24 bis 26 Punkte, Formatblatt 2026 Abschnitt 3).
+    /// </summary>
+    public const string Ap1Teil = "ap1";
+
+    /// <summary>Fachrichtung einer AP1-Übungsaufgabe (gilt fuer alle).</summary>
+    public const string Alle = "alle";
+
+    /// <summary>Teil einer Aufgabe (Name der Datei ohne Vorsilbe): <c>&lt;fr&gt;_&lt;b&gt;</c> oder <c>ap1</c>.</summary>
+    public static string TeilVon(Uebungsaufgabe a) => a.Bereich == Ap1Teil ? Ap1Teil : a.Fachrichtung + "_" + a.Bereich;
 
     public static bool IstUebung(string? art) => art == Art;
 
@@ -137,7 +150,7 @@ public static class Uebung2026
             try
             {
                 var eintrag = Eintrag(kennung, knoten ?? throw new EchtLadefehler("Eintrag ist kein Objekt"), format.Value, aufgaben, herkunft);
-                if (teil is not null && eintrag.Fachrichtung + "_" + eintrag.Bereich != teil)
+                if (teil is not null && TeilVon(eintrag) != teil)
                 {
                     throw new EchtLadefehler("gehört nicht in die Datei " + Datei);
                 }
@@ -160,11 +173,12 @@ public static class Uebung2026
         var treffer = KennungMuster.Match(kennung);
         if (!treffer.Success)
         {
-            throw new EchtLadefehler("Kennung muss wie \"dv_b1_u701\" aufgebaut sein");
+            throw new EchtLadefehler("Kennung muss wie \"dv_b1_u701\" oder \"ap1_u12\" aufgebaut sein");
         }
         var fachrichtung = EchtSaetze.Pflicht(u, "fachrichtung");
         var bereich = EchtSaetze.Pflicht(u, "bereich");
-        if (fachrichtung != treffer.Groups[1].Value || bereich != treffer.Groups[2].Value)
+        var ap1 = treffer.Groups[3].Success;
+        if (ap1 ? fachrichtung != Alle || bereich != Ap1Teil : fachrichtung != treffer.Groups[1].Value || bereich != treffer.Groups[2].Value)
         {
             throw new EchtLadefehler("Fachrichtung und Bereich passen nicht zur Kennung");
         }
