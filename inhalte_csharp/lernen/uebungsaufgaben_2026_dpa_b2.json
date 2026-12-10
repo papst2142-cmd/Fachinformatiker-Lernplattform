@@ -301,7 +301,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Rohdatenvolumen pro Jahr in GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Rohdatenvolumen pro Jahr in GB. Falls Sie da nicht gelöst haben, rechnen Sie mit 5 000 000 Messwerten pro Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -309,12 +309,14 @@
        "einheit": "GB",
        "ergebnis": 67.28,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 73.0
       },
       "loesung": [
        "Messwerte pro Jahr: 4 608 000 · 365 = 1 681 920 000",
        "Volumen pro Tag: 4 608 000 · 40 Byte = 184 320 000 Byte = 184,32 MB",
-       "Volumen pro Jahr: 184 320 000 Byte · 365 = 67 276 800 000 Byte, also etwa 67,28 GB"
+       "Volumen pro Jahr: 184 320 000 Byte · 365 = 67 276 800 000 Byte, also etwa 67,28 GB",
+       "Mit dem Vorgabewert (5 000 000 Messwerten pro Tag): 5 000 000 · 40 Byte · 365 = 73 000 000 000 Byte = 73,00 GB."
       ],
       "hinweise": [
        {
@@ -325,7 +327,11 @@
         "text": "mit 365 Tagen hochgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Mit dem Vorgabewert (5 000 000 Messwerten pro Tag): 5 000 000 · 40 Byte · 365 = 73 000 000 000 Byte = 73,00 GB."
+      }
      },
      {
       "nr": "e",
@@ -1488,7 +1494,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Lösung mit Beschreibung, z. B. zwei Dateien über die Sendungsnummer oder Fracht nur einmal je Sendung; Regel in der Schnittstellenbeschreibung festhalten",
+        "text": "richtige Lösung mit Beschreibung, z. B. zwei Dateien über die Sendungsnummer oder Fracht nur einmal je Sendung",
         "punkte": 3
        }
       ]
@@ -2146,7 +2152,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf pro Jahr für CSV in GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Speicherbedarf pro Jahr für CSV in GB. Falls Sie ba nicht gelöst haben, rechnen Sie mit 25 000 000 Zeilen pro Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2154,11 +2160,13 @@
        "einheit": "GB",
        "ergebnis": 359.51,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 346.75
       },
       "loesung": [
        "CSV pro Tag: 25 920 000 · 38 Byte = 984 960 000 Byte, also etwa 0,98 GB",
-       "CSV pro Jahr: 984 960 000 · 365 = 359 510 400 000 Byte, also etwa 359,51 GB"
+       "CSV pro Jahr: 984 960 000 · 365 = 359 510 400 000 Byte, also etwa 359,51 GB",
+       "Mit dem Vorgabewert (25 000 000 Zeilen pro Tag): 25 000 000 · 38 Byte · 365 = 346 750 000 000 Byte = 346,75 GB."
       ],
       "hinweise": [
        {
@@ -2169,7 +2177,11 @@
         "text": "mit 365 Tagen hochgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (25 000 000 Zeilen pro Tag): 25 000 000 · 38 Byte · 365 = 346 750 000 000 Byte = 346,75 GB."
+      }
      },
      {
       "nr": "bc",
@@ -3535,7 +3547,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherzuwachs der Fotos pro Jahr in GB."
+       "Berechnen Sie den Speicherzuwachs der Fotos pro Jahr in GB. Falls Sie ca nicht gelöst haben, rechnen Sie mit 14 GB pro Monat."
       ],
       "punkte": 2,
       "antwort": {
@@ -3543,17 +3555,23 @@
        "einheit": "GB",
        "ergebnis": 162,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 168
       },
       "loesung": [
-       "13,5 GB · 12 = 162 GB"
+       "13,5 GB · 12 = 162 GB",
+       "Mit dem Vorgabewert (14 GB pro Monat): 14 GB · 12 = 168 GB."
       ],
       "hinweise": [
        {
         "text": "Monatswert mal 12",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Mit dem Vorgabewert (14 GB pro Monat): 14 GB · 12 = 168 GB."
+      }
      },
      {
       "nr": "d",
@@ -4045,7 +4063,7 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, in wie vielen Minutenfenstern der Abruf beim Limit pro Minute mindestens läuft, und ob das Tageslimit reicht."
+       "Ermitteln Sie, in wie vielen Minutenfenstern der Abruf beim Limit pro Minute mindestens läuft, und ob das Tageslimit reicht. Falls Sie bb nicht gelöst haben, rechnen Sie mit 100 Abrufen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4053,21 +4071,27 @@
        "einheit": "Minutenfenster",
        "ergebnis": 3,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "159 / 60 = 2,65, aufgerundet 3; es werden drei Minutenfenster mit 60, 60 und 39 Abrufen gebraucht, der Abruf reicht also in die dritte Minute.",
-       "Das Tageslimit von 1 000 Abrufen reicht aus; später genügt täglich ein Abruf je Standort (24 Werte), also 3 Abrufe pro Tag."
+       "Das Tageslimit von 1 000 Abrufen reicht aus; später genügt täglich ein Abruf je Standort (24 Werte), also 3 Abrufe pro Tag.",
+       "Mit dem Vorgabewert (100 Abrufen): 100 / 60 = 1,67, aufgerundet 2 Minutenfenster."
       ],
       "hinweise": [
        {
         "text": "Tageslimit reicht (159 kleiner als 1 000)",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (100 Abrufen): 100 / 60 = 1,67, aufgerundet 2 Minutenfenster."
+      }
      },
      {
       "nr": "c",
@@ -4320,7 +4344,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Lösung mit Beschreibung, z. B. Variante A speichern, 7,88 GB im Jahr sind unproblematisch; zusätzlich verdichtete Tabelle nach Variante B",
+        "text": "richtige Lösung mit Beschreibung, z. B. Variante A speichern, 7,88 GB im Jahr sind unproblematisch",
         "punkte": 3
        }
       ]
@@ -6189,7 +6213,7 @@
       ],
       "hinweise": [
        {
-        "text": "Auslastung braucht nur Gerät, Zeitpunkt, Dauer; Bilder tragen nichts bei (Datenminimierung)",
+        "text": "Datenminimierung: Auslastung braucht nur Gerät, Zeitpunkt und Dauer, die Bilder tragen nichts bei",
         "punkte": 3
        }
       ]
@@ -6906,7 +6930,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Übertragungsdauer in Minuten für eine normale Nacht."
+       "Berechnen Sie die Übertragungsdauer in Minuten für eine normale Nacht. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
       ],
       "punkte": 2,
       "antwort": {
@@ -6914,23 +6938,29 @@
        "einheit": "min",
        "ergebnis": 75,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 60
       },
       "loesung": [
-       "45 GB = 45 000 MB; 45 000 MB / 10 MB/s = 4 500 s = 75 Minuten"
+       "45 GB = 45 000 MB; 45 000 MB / 10 MB/s = 4 500 s = 75 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 45 000 MB / 12,5 MB/s = 3 600 s = 60 Minuten."
       ],
       "hinweise": [
        {
         "text": "45 000 MB durch 10 MB/s",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (12,5 MB/s): 45 000 MB / 12,5 MB/s = 3 600 s = 60 Minuten."
+      }
      },
      {
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Übertragungsdauer in Minuten am Monatsende."
+       "Berechnen Sie die Übertragungsdauer in Minuten am Monatsende. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
       ],
       "punkte": 2,
       "antwort": {
@@ -6938,17 +6968,23 @@
        "einheit": "min",
        "ergebnis": 450,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 360
       },
       "loesung": [
-       "6 · 45 GB = 270 GB = 270 000 MB; 270 000 / 10 = 27 000 s = 450 Minuten"
+       "6 · 45 GB = 270 GB = 270 000 MB; 270 000 / 10 = 27 000 s = 450 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 270 000 MB / 12,5 MB/s = 21 600 s = 360 Minuten."
       ],
       "hinweise": [
        {
         "text": "270 GB am Monatsende",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (12,5 MB/s): 270 000 MB / 12,5 MB/s = 21 600 s = 360 Minuten."
+      }
      },
      {
       "nr": "bc",
@@ -6976,7 +7012,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Die Daten lassen sich verlustfrei auf ein Drittel komprimieren. Berechnen Sie die Dauer am Monatsende mit Kompression in Minuten."
+       "Die Daten lassen sich verlustfrei auf ein Drittel komprimieren. Berechnen Sie die Dauer am Monatsende mit Kompression in Minuten. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
       ],
       "punkte": 2,
       "antwort": {
@@ -6984,17 +7020,23 @@
        "einheit": "min",
        "ergebnis": 150,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 120
       },
       "loesung": [
-       "270 GB / 3 = 90 GB; 90 000 MB / 10 MB/s = 9 000 s = 150 Minuten, das passt in 240 Minuten"
+       "270 GB / 3 = 90 GB; 90 000 MB / 10 MB/s = 9 000 s = 150 Minuten, das passt in 240 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 90 000 MB / 12,5 MB/s = 7 200 s = 120 Minuten."
       ],
       "hinweise": [
        {
         "text": "90 GB nach Kompression",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (12,5 MB/s): 90 000 MB / 12,5 MB/s = 7 200 s = 120 Minuten."
+      }
      },
      {
       "nr": "cb",
@@ -7193,7 +7235,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Positionen pro Jahr."
+       "Berechnen Sie die Zahl der Positionen pro Jahr. Falls Sie ba nicht gelöst haben, rechnen Sie mit 6 000 Aufträgen pro Jahr."
       ],
       "punkte": 2,
       "antwort": {
@@ -7201,11 +7243,17 @@
        "einheit": "Positionen",
        "ergebnis": 26250,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 25200
       },
       "loesung": [
-       "6 250 · 4,2 = 26 250"
-      ]
+       "6 250 · 4,2 = 26 250",
+       "Mit dem Vorgabewert (6 000 Aufträgen pro Jahr): 6 000 · 4,2 = 25 200 Positionen."
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (6 000 Aufträgen pro Jahr): 6 000 · 4,2 = 25 200 Positionen."
+      }
      },
      {
       "nr": "bc",
@@ -8703,7 +8751,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mengengewichteten Fettgehalt in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den mengengewichteten Fettgehalt in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtmenge von 11 000 kg. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -8711,13 +8759,15 @@
        "einheit": "%",
        "ergebnis": 4.09,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4.17
       },
       "anlagen": [
        "2"
       ],
       "loesung": [
-       "(4 326 · 4,1 + 3 860 · 3,9 + 3 038,5 · 4,3) / 11 224,5 = 45 856,15 / 11 224,5 = 4,09 %"
+       "(4 326 · 4,1 + 3 860 · 3,9 + 3 038,5 · 4,3) / 11 224,5 = 45 856,15 / 11 224,5 = 4,09 %",
+       "Mit dem Vorgabewert (einer Gesamtmenge von 11 000 kg): 45 856,15 / 11 000 = 4,17 %."
       ],
       "hinweise": [
        {
@@ -8728,7 +8778,11 @@
         "text": "durch die Gesamtmenge geteilt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (einer Gesamtmenge von 11 000 kg): 45 856,15 / 11 000 = 4,17 %."
+      }
      },
      {
       "nr": "da",
@@ -9031,7 +9085,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Regel mit Beschreibung, z. B. Speicherung in UTC, Ortszeit nur für Anzeige berechnet; Quellen künftig mit Zeitzone oder in UTC",
+        "text": "richtige Regel mit Beschreibung, z. B. Speicherung in UTC, Ortszeit nur für Anzeige berechnet",
         "punkte": 3
        }
       ]
@@ -10936,7 +10990,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf der bereinigten Schicht pro Monat in GB, wenn das Spaltenformat die Daten auf ein Sechstel verkleinert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Speicherbedarf der bereinigten Schicht pro Monat in GB, wenn das Spaltenformat die Daten auf ein Sechstel verkleinert. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2,4 GB pro Monat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10944,17 +10998,23 @@
        "einheit": "GB",
        "ergebnis": 0.3,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.4
       },
       "loesung": [
-       "1,8 GB / 6 = 0,3 GB pro Monat"
+       "1,8 GB / 6 = 0,3 GB pro Monat",
+       "Mit dem Vorgabewert (2,4 GB pro Monat): 2,4 GB / 6 = 0,40 GB."
       ],
       "hinweise": [
        {
         "text": "Rohschicht durch 6",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Mit dem Vorgabewert (2,4 GB pro Monat): 2,4 GB / 6 = 0,40 GB."
+      }
      },
      {
       "nr": "cc",
@@ -12024,7 +12084,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. normalisiert speichern und eindeutiger Index; Prüfung bei der Registrierung",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. normalisiert speichern und eindeutiger Index",
         "punkte": 3
        }
       ]
@@ -13138,19 +13198,20 @@
       "loesung": [
        "R1: Eine Buchung ohne Nacht oder mit vertauschten Daten blockiert das Zimmer falsch oder gar nicht, die Rechnung stimmt nicht.",
        "R2: Für die Gäste fehlen Betten; das Hotel muss umbuchen oder Zusatzbetten stellen.",
-       "R3: Zwei Gäste erhalten dasselbe Zimmer; einer steht bei der Anreise vor einem belegten Zimmer und muss umgebucht werden."
+       "R3: Zwei Gäste erhalten dasselbe Zimmer; einer steht bei der Anreise vor einem belegten Zimmer und muss umgebucht werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "R1: Zimmer falsch blockiert oder Rechnung falsch",
+        "text": "richtige Folge für R1, z. B. Zimmer falsch blockiert oder Rechnung falsch",
         "punkte": 2
        },
        {
-        "text": "R2: Betten fehlen, Umbuchung oder Zusatzbett",
+        "text": "richtige Folge für R2, z. B. Betten fehlen, Umbuchung oder Zusatzbett",
         "punkte": 2
        },
        {
-        "text": "R3: Doppelbelegung, Gast muss umgebucht werden",
+        "text": "richtige Folge für R3, z. B. Doppelbelegung, Gast muss umgebucht werden",
         "punkte": 2
        }
       ]
@@ -13630,7 +13691,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Prüfung mit Beschreibung, z. B. Dublettenprüfung der IBAN mit Klärungsaufgabe; Kontoinhaber im SEPA-Mandat abgleichen",
+        "text": "richtige Prüfung mit Beschreibung, z. B. Dublettenprüfung der IBAN mit Klärungsaufgabe",
         "punkte": 3
        }
       ]
@@ -13931,7 +13992,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Änderung mit Beschreibung, z. B. Referenztabelle fach mit Fremdschlüssel in noten; Auswahlliste statt Freitext",
+        "text": "richtige Änderung mit Beschreibung, z. B. Referenztabelle fach mit Fremdschlüssel in noten",
         "punkte": 3
        }
       ]
@@ -14144,7 +14205,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die hochgerechnete Zahl der veralteten Anschriften für alle 480 Mitglieder."
+       "Berechnen Sie die hochgerechnete Zahl der veralteten Anschriften für alle 480 Mitglieder. Falls Sie ab nicht gelöst haben, rechnen Sie mit einer Quote von 40 %."
       ],
       "punkte": 2,
       "antwort": {
@@ -14152,23 +14213,29 @@
        "einheit": "Anschriften",
        "ergebnis": 240,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 192
       },
       "loesung": [
-       "480 · 50 % = 240 veraltete Anschriften"
+       "480 · 50 % = 240 veraltete Anschriften",
+       "Mit dem Vorgabewert (einer Quote von 40 %): 480 · 40 % = 192 veraltete Anschriften."
       ],
       "hinweise": [
        {
         "text": "480 mal Anteil veraltet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (einer Quote von 40 %): 480 · 40 % = 192 veraltete Anschriften."
+      }
      },
      {
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die hochgerechnete Zahl der Rückläufer je Versand für alle 480 Mitglieder."
+       "Berechnen Sie die hochgerechnete Zahl der Rückläufer je Versand für alle 480 Mitglieder. Falls Sie b nicht gelöst haben, rechnen Sie mit einer Quote von 20 %."
       ],
       "punkte": 2,
       "antwort": {
@@ -14176,23 +14243,29 @@
        "einheit": "Hefte",
        "ergebnis": 120,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 96
       },
       "loesung": [
-       "480 · 25 % = 120 Rückläufer je Versand"
+       "480 · 25 % = 120 Rückläufer je Versand",
+       "Mit dem Vorgabewert (einer Quote von 20 %): 480 · 20 % = 96 Rückläufer je Versand."
       ],
       "hinweise": [
        {
         "text": "480 mal Rücklaufquote",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Mit dem Vorgabewert (einer Quote von 20 %): 480 · 20 % = 96 Rückläufer je Versand."
+      }
      },
      {
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen (Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen (Angabe in Euro). Falls Sie cb nicht gelöst haben, rechnen Sie mit 100 Heften je Versand. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -14200,17 +14273,23 @@
        "einheit": "Euro",
        "ergebnis": 456,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 380
       },
       "loesung": [
-       "120 · 4 · 0,95 Euro = 456 Euro im Jahr"
+       "120 · 4 · 0,95 Euro = 456 Euro im Jahr",
+       "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 Euro = 380,00 Euro."
       ],
       "hinweise": [
        {
         "text": "vier Versände mit 0,95 Euro",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 Euro = 380,00 Euro."
+      }
      },
      {
       "nr": "cd",
@@ -15235,7 +15314,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Index, wenn Aktualität und Vollständigkeit 100 % erreichen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Index, wenn Aktualität und Vollständigkeit 100 % erreichen. Falls Sie ab nicht gelöst haben, rechnen Sie mit einem Index von 88 %. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15243,17 +15322,23 @@
        "einheit": "%",
        "ergebnis": 98.1,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 95.4
       },
       "loesung": [
-       "90,7 + 5,0 + 2,4 = 98,1 % und damit über dem Zielwert"
+       "90,7 + 5,0 + 2,4 = 98,1 % und damit über dem Zielwert",
+       "Mit dem Vorgabewert (einem Index von 88 %): 88,0 + 5,0 + 2,4 = 95,4 %."
       ],
       "hinweise": [
        {
         "text": "beide Steigerungen zum Index addiert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (einem Index von 88 %): 88,0 + 5,0 + 2,4 = 95,4 %."
+      }
      },
      {
       "nr": "c",
@@ -15435,7 +15520,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1, Angabe in Jahren). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1, Angabe in Jahren). Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Mittelwert von 40 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15443,11 +15528,13 @@
        "einheit": "Jahre",
        "ergebnis": 13.43,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 14.11
       },
       "loesung": [
        "Abweichungsquadrate zum Mittelwert 36: 169, 25, 81, 81, 676, 49, 1; Summe 1 082.",
-       "Varianz = 1 082 / 6 = 180,33, Standardabweichung = 13,43 Jahre"
+       "Varianz = 1 082 / 6 = 180,33, Standardabweichung = 13,43 Jahre",
+       "Mit dem Vorgabewert (einem Mittelwert von 40 Jahren): Abweichungsquadrate zu 40: 289, 81, 25, 169, 484, 121, 25; Summe 1 194; Varianz 1 194 / 6 = 199; Standardabweichung 14,11 Jahre."
       ],
       "hinweise": [
        {
@@ -15458,7 +15545,11 @@
         "text": "Division durch 6 und Wurzel",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Mit dem Vorgabewert (einem Mittelwert von 40 Jahren): Abweichungsquadrate zu 40: 289, 81, 25, 169, 484, 121, 25; Summe 1 194; Varianz 1 194 / 6 = 199; Standardabweichung 14,11 Jahre."
+      }
      },
      {
       "nr": "bb",
@@ -15917,7 +16008,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. wöchentliche Verbrauchsprüfung; Klärung mit Beleg durch Fuhrparkleitung; Korrektur mit Grund, Originalwert bleibt",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. wöchentliche Verbrauchsprüfung",
         "punkte": 3
        }
       ]
@@ -16359,7 +16450,7 @@
       ],
       "hinweise": [
        {
-        "text": "erster zutreffender Zweig zählt; ohne Ende sonst 'ok'",
+        "text": "der erste zutreffende Zweig zählt, spätere Zweige werden nicht mehr geprüft",
         "punkte": 2
        }
       ]
@@ -16467,7 +16558,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Regel mit Beschreibung: Grenze je Leistung; eigene Grenze für Nachtwachen, z. B. 600 Minuten; Grenzen in einer Tabelle je Leistung",
+        "text": "richtige Regel mit Beschreibung, z. B. Grenze je Leistung",
         "punkte": 3
        }
       ]
@@ -17983,7 +18074,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. matrikel als Primärschlüssel; Vergabe durch das System statt von Hand; Warnung bei gleicher Person",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. matrikel als Primärschlüssel",
         "punkte": 3
        }
       ]
@@ -19220,7 +19311,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Lösung mit Beschreibung, z. B. Einheit als Pflichtfeld von der Geräteschnittstelle; Umrechnung je Gerät, Originalwert bleibt; ohne Einheit keine Übernahme, Fehlermeldung",
+        "text": "richtige Lösung mit Beschreibung, z. B. Einheit als Pflichtfeld von der Geräteschnittstelle",
         "punkte": 3
        }
       ]
@@ -20185,7 +20276,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Verbesserung mit Beschreibung, z. B. PLZ zuerst, Prüfung gegen Verzeichnis; nur passende Orte zur Auswahl; Freitext nur nach Bestätigung",
+        "text": "richtige Verbesserung mit Beschreibung, z. B. PLZ zuerst, Prüfung gegen Verzeichnis",
         "punkte": 3
        }
       ]
@@ -20855,7 +20946,7 @@
       ],
       "hinweise": [
        {
-        "text": "größere Tonne fasst mehr; gemeinsame Grenze übersieht Fehler kleiner Tonnen oder meldet richtige große als Fehler",
+        "text": "größere Tonne fasst mehr Gewicht, eine gemeinsame Grenze übersieht Fehler kleiner Tonnen oder meldet richtige große als Fehler",
         "punkte": 3
        }
       ]
@@ -21573,7 +21664,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Grenze für Schnellklicker. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Grenze für Schnellklicker. Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Median von 300 s. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21581,17 +21672,23 @@
        "einheit": "s",
        "ergebnis": 95.83,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 100
       },
       "loesung": [
-       "287,5 / 3 = 95,83 s"
+       "287,5 / 3 = 95,83 s",
+       "Mit dem Vorgabewert (einem Median von 300 s): 300 / 3 = 100,00 s."
       ],
       "hinweise": [
        {
         "text": "Median durch 3",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Mit dem Vorgabewert (einem Median von 300 s): 300 / 3 = 100,00 s."
+      }
      },
      {
       "nr": "b",
@@ -25869,7 +25966,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Verlust in kWh."
+       "Berechnen Sie den richtigen Verlust in kWh. Falls Sie bc nicht gelöst haben, rechnen Sie mit 9 500 000 kWh."
       ],
       "punkte": 2,
       "antwort": {
@@ -25877,10 +25974,12 @@
        "einheit": "kWh",
        "ergebnis": 450000,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 950000
       },
       "loesung": [
        "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung",
+       "Mit dem Vorgabewert (9 500 000 kWh): 9 500 000 kWh - 8 550 000 kWh = 950 000 kWh.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -25888,7 +25987,11 @@
         "text": "richtige Einspeisung minus Verbrauch",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Mit dem Vorgabewert (9 500 000 kWh): 9 500 000 kWh - 8 550 000 kWh = 950 000 kWh."
+      }
      },
      {
       "nr": "c",
@@ -28051,7 +28154,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf im eingeschwungenen Zustand nach 8 Jahren in GB. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Speicherbedarf im eingeschwungenen Zustand nach 8 Jahren in GB. Falls Sie ba nicht gelöst haben, rechnen Sie mit 250 GB je Jahr. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -28059,23 +28162,29 @@
        "einheit": "GB",
        "ergebnis": 1814.4,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2000
       },
       "loesung": [
-       "8 · 226,8 GB = 1 814,4 GB"
+       "8 · 226,8 GB = 1 814,4 GB",
+       "Mit dem Vorgabewert (250 GB je Jahr): 8 · 250 GB = 2 000,0 GB."
       ],
       "hinweise": [
        {
         "text": "Jahresbedarf mal Aufbewahrungsfrist",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (250 GB je Jahr): 8 · 250 GB = 2 000,0 GB."
+      }
      },
      {
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in Euro. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28083,26 +28192,32 @@
        "einheit": "Euro",
        "ergebnis": 2177.28,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2400
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "1 814,4 GB · 0,10 Euro · 12 = 2 177,28 Euro"
+       "1 814,4 GB · 0,10 Euro · 12 = 2 177,28 Euro",
+       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 Euro · 12 = 2 400,00 Euro."
       ],
       "hinweise": [
        {
         "text": "Bestand mal Preis je Monat mal 12",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 Euro · 12 = 2 400,00 Euro."
+      }
      },
      {
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in Euro. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28110,21 +28225,27 @@
        "einheit": "Euro",
        "ergebnis": 217.73,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 240
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "1 814,4 GB · 0,01 Euro · 12 = 217,728 Euro, rund 217,73 Euro",
-       "Die Auslagerung spart rund 1 959,55 Euro je Jahr; zusätzlich werden Sicherungen kleiner und schneller."
+       "Die Auslagerung spart rund 1 959,55 Euro je Jahr; zusätzlich werden Sicherungen kleiner und schneller.",
+       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 Euro · 12 = 240,00 Euro."
       ],
       "hinweise": [
        {
         "text": "Archivpreis 0,01 Euro je GB und Monat verwendet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 Euro · 12 = 240,00 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -28965,7 +29086,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen."
+       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie da nicht gelöst haben, rechnen Sie mit 4 000 Messwerten je Tag."
       ],
       "punkte": 2,
       "antwort": {
@@ -28973,23 +29094,29 @@
        "einheit": "Messwerte",
        "ergebnis": 1471680,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1460000
       },
       "loesung": [
-       "4 032 · 365 = 1 471 680 Messwerte"
+       "4 032 · 365 = 1 471 680 Messwerte",
+       "Mit dem Vorgabewert (4 000 Messwerten je Tag): 4 000 · 365 = 1 460 000 Messwerte."
       ],
       "hinweise": [
        {
         "text": "Tageswert mal 365",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Mit dem Vorgabewert (4 000 Messwerten je Tag): 4 000 · 365 = 1 460 000 Messwerte."
+      }
      },
      {
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Falls Sie db nicht gelöst haben, rechnen Sie mit 1 500 000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -28997,18 +29124,24 @@
        "einheit": "MB",
        "ergebnis": 176.6,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 180
       },
       "loesung": [
        "1 471 680 · 120 Byte = 176 601 600 Byte, also rund 176,6 MB je Jahr.",
-       "Die Datenmenge ist klein, ein Archiv aller Jahre kann ohne Weiteres angeboten werden."
+       "Die Datenmenge ist klein, ein Archiv aller Jahre kann ohne Weiteres angeboten werden.",
+       "Mit dem Vorgabewert (1 500 000 Messwerten je Jahr): 1 500 000 · 120 Byte = 180 000 000 Byte = 180,0 MB."
       ],
       "hinweise": [
        {
         "text": "Messwerte je Jahr mal 120 Byte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1db",
+       "text": "Mit dem Vorgabewert (1 500 000 Messwerten je Jahr): 1 500 000 · 120 Byte = 180 000 000 Byte = 180,0 MB."
+      }
      }
     ]
    }
@@ -29999,7 +30132,7 @@
       ],
       "hinweise": [
        {
-        "text": "zeigt echte Suchbegriffe; ohne Treffer oder Klick wird etwas nicht gefunden",
+        "text": "echte Suchbegriffe ohne Treffer oder ohne Klick zeigen, was nicht gefunden wird",
         "punkte": 2
        }
       ]
@@ -30341,7 +30474,7 @@
       ],
       "hinweise": [
        {
-        "text": "regelmäßige Bestätigung, dass Konto und Recht noch nötig sind; keine angesammelten Rechte oder Konten nach Austritt",
+        "text": "regelmäßige Bestätigung, dass Konto und Recht noch nötig sind, damit sich keine Rechte ansammeln",
         "punkte": 3
        }
       ]
@@ -30754,11 +30887,12 @@
        "2"
       ],
       "loesung": [
-       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 Euro gleichen den Schaden für Kunden und Ruf nicht aus."
+       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 Euro gleichen den Schaden für Kunden und Ruf nicht aus.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Wartung in der Hauptzeit zählt nicht; Monatsprozent bildet Abendnutzung nicht ab",
+        "text": "richtiger Grund, z. B. Wartung in der Hauptzeit zählt nicht als Ausfall",
         "punkte": 3
        }
       ]
@@ -30945,7 +31079,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit des Erfassungssystems in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit des Erfassungssystems in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -30953,23 +31087,29 @@
        "einheit": "%",
        "ergebnis": 99.66,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.67
       },
       "loesung": [
-       "1 455 / (1 455 + 5) = 0,996575, also rund 99,66 %"
+       "1 455 / (1 455 + 5) = 0,996575, also rund 99,66 %",
+       "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 505 = 0,996678, also 99,67 %."
       ],
       "hinweise": [
        {
         "text": "Formel mit MTBF und MTTR angewendet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 505 = 0,996678, also 99,67 %."
+      }
      },
      {
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt (Angabe in Prozent). Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -30977,17 +31117,23 @@
        "einheit": "%",
        "ergebnis": 99.86,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.87
       },
       "loesung": [
-       "1 455 / 1 457 = 0,998627, also rund 99,86 %"
+       "1 455 / 1 457 = 0,998627, also rund 99,86 %",
+       "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 502 = 0,998668, also 99,87 %."
       ],
       "hinweise": [
        {
         "text": "MTTR 2 Stunden eingesetzt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 502 = 0,998668, also 99,87 %."
+      }
      },
      {
       "nr": "ca",
@@ -31200,20 +31346,20 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit der ungerundeten Gesamtverfügbarkeit die erwartete Ausfallzeit je Monat in Minuten. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit aus bb die erwartete Ausfallzeit je Monat in Minuten. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Minuten",
-       "ergebnis": 155.4,
+       "ergebnis": 155.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 155.5
+       "ersatz_ergebnis": 216
       },
       "loesung": [
-       "30 · 24 · 60 = 43 200 Minuten; (1 - 0,996404) · 43 200 = rund 155,4 Minuten; die Vorgabe von 120 Minuten wird um etwa 35 Minuten überschritten.",
-       "Mit der gerundeten Gesamtverfügbarkeit 99,64 %: 0,0036 · 43 200 = 155,5 Minuten (ebenfalls richtig)."
+       "30 · 24 · 60 = 43 200 Minuten; (1 - 0,9964) · 43 200 = 155,52, also rund 155,5 Minuten; die Vorgabe von 120 Minuten wird um etwa 35 Minuten überschritten.",
+       "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 43 200 = 216,0 Minuten."
       ],
       "hinweise": [
        {
@@ -31227,7 +31373,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit der gerundeten Gesamtverfügbarkeit 99,64 % ergeben sich 155,5 Minuten."
+       "text": "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 43 200 = 216,0 Minuten."
       }
      },
      {
@@ -31377,7 +31523,7 @@
       ],
       "hinweise": [
        {
-        "text": "drei Generationen täglich, wöchentlich, monatlich; ältere Stände mit abnehmender Dichte",
+        "text": "Sicherungen in Generationen (täglich, wöchentlich, monatlich), ältere Stände mit abnehmender Dichte",
         "punkte": 3
        }
       ]
@@ -31441,7 +31587,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten Speicherbedarf in GB."
+       "Berechnen Sie den gesamten Speicherbedarf in GB. Falls Sie ba nicht gelöst haben, rechnen Sie mit 25 Medien."
       ],
       "punkte": 2,
       "antwort": {
@@ -31449,17 +31595,23 @@
        "einheit": "GB",
        "ergebnis": 1600,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2000
       },
       "loesung": [
-       "20 · 80 GB = 1 600 GB"
+       "20 · 80 GB = 1 600 GB",
+       "Mit dem Vorgabewert (25 Medien): 25 · 80 GB = 2 000 GB."
       ],
       "hinweise": [
        {
         "text": "Medien mal 80 GB",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (25 Medien): 25 · 80 GB = 2 000 GB."
+      }
      },
      {
       "nr": "bd",
@@ -31642,7 +31794,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Nächte, die die erste Vollsicherung braucht."
+       "Ermitteln Sie die Zahl der Nächte, die die erste Vollsicherung braucht. Falls Sie ba nicht gelöst haben, rechnen Sie mit 95 Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -31650,17 +31802,23 @@
        "einheit": "Nächte",
        "ergebnis": 12,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10
       },
       "loesung": [
-       "Das Fenster hat 10 Stunden je Nacht; 111,1 / 10 = 11,1, also 12 Nächte"
+       "Das Fenster hat 10 Stunden je Nacht; 111,1 / 10 = 11,1, also 12 Nächte",
+       "Mit dem Vorgabewert (95 Stunden): 95 / 10 = 9,5, also 10 Nächte."
       ],
       "hinweise": [
        {
         "text": "10 Stunden je Nacht, auf ganze Nächte aufgerundet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (95 Stunden): 95 / 10 = 9,5, also 10 Nächte."
+      }
      },
      {
       "nr": "bc",
@@ -31903,7 +32061,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gewichteten Mittelwert der Durchlaufzeit in Tagen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den gewichteten Mittelwert der Durchlaufzeit in Tagen. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 2 Tagen und 4 Tagen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -31911,20 +32069,26 @@
        "einheit": "Tage",
        "ergebnis": 2.3,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.8
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "0,6 · 1,5 + 0,4 · 3,5 = 0,9 + 1,4 = 2,3 Tage"
+       "0,6 · 1,5 + 0,4 · 3,5 = 0,9 + 1,4 = 2,3 Tage",
+       "Mit dem Vorgabewert (2 Tagen und 4 Tagen): 0,6 · 2 + 0,4 · 4 = 1,2 + 1,6 = 2,8 Tage."
       ],
       "hinweise": [
        {
         "text": "Gewichte 0,6 und 0,4",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (2 Tagen und 4 Tagen): 0,6 · 2 + 0,4 · 4 = 1,2 + 1,6 = 2,8 Tage."
+      }
      },
      {
       "nr": "ca",
@@ -33137,7 +33301,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis je Jahr in Euro. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 1 300 Euro und 300 Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -33145,17 +33309,23 @@
        "einheit": "Euro",
        "ergebnis": 11376,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12000
       },
       "loesung": [
-       "(1 200 - 252) · 12 = 948 · 12 = 11 376 Euro je Jahr"
+       "(1 200 - 252) · 12 = 948 · 12 = 11 376 Euro je Jahr",
+       "Mit dem Vorgabewert (1 300 Euro und 300 Euro): (1 300 - 300) · 12 = 12 000,00 Euro."
       ],
       "hinweise": [
        {
         "text": "monatliche Differenz mal 12",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (1 300 Euro und 300 Euro): (1 300 - 300) · 12 = 12 000,00 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -35466,15 +35636,16 @@
       },
       "loesung": [
        "Auflösen: Für jeden Konflikt wird eine der beiden Rollen entzogen und einer anderen Person übertragen; die Führungskraft entscheidet, welche Rolle zur Stelle passt.",
-       "Verhindern: Das Berechtigungssystem prüft bei jeder Vergabe gegen die Tabelle konflikt und lehnt ein unvereinbares Paar ab oder verlangt eine dokumentierte Ausnahmegenehmigung."
+       "Verhindern: Das Berechtigungssystem prüft bei jeder Vergabe gegen die Tabelle konflikt und lehnt ein unvereinbares Paar ab oder verlangt eine dokumentierte Ausnahmegenehmigung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Auflösen: eine Rolle entziehen und anderer Person geben",
+        "text": "richtige Maßnahme zum Auflösen, z. B. eine Rolle entziehen und einer anderen Person geben",
         "punkte": 2
        },
        {
-        "text": "Verhindern: Prüfung gegen konflikt bei der Vergabe, sonst Ablehnung",
+        "text": "richtige Maßnahme zum Verhindern, z. B. Prüfung gegen die Tabelle konflikt bei jeder Vergabe",
         "punkte": 2
        }
       ]
@@ -35649,7 +35820,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit bezogen auf die Servicezeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit bezogen auf die Servicezeit in Prozent. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 240 Stunden Servicezeit und 4 Stunden Ausfall. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -35657,23 +35828,29 @@
        "einheit": "%",
        "ergebnis": 98.81,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 98.33
       },
       "loesung": [
-       "1 - 3 / 252 = 0,98810, also 98,81 %; die Zusage von 99 % ist nicht eingehalten"
+       "1 - 3 / 252 = 0,98810, also 98,81 %; die Zusage von 99 % ist nicht eingehalten",
+       "Mit dem Vorgabewert (240 Stunden Servicezeit und 4 Stunden Ausfall): 1 - 4 / 240 = 0,98333, also 98,33 %."
       ],
       "hinweise": [
        {
         "text": "1 minus Ausfall durch Servicezeit",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (240 Stunden Servicezeit und 4 Stunden Ausfall): 1 - 4 / 240 = 0,98333, also 98,33 %."
+      }
      },
      {
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die in der Servicezeit erlaubte Ausfallzeit in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die in der Servicezeit erlaubte Ausfallzeit in Stunden. Falls Sie ba nicht gelöst haben, rechnen Sie mit 240 Stunden Servicezeit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -35681,17 +35858,23 @@
        "einheit": "Stunden",
        "ergebnis": 2.52,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.4
       },
       "loesung": [
-       "1 % von 252 Stunden = 2,52 Stunden"
+       "1 % von 252 Stunden = 2,52 Stunden",
+       "Mit dem Vorgabewert (240 Stunden Servicezeit): 1 % von 240 Stunden = 2,40 Stunden."
       ],
       "hinweise": [
        {
         "text": "1 % der Servicezeit",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (240 Stunden Servicezeit): 1 % von 240 Stunden = 2,40 Stunden."
+      }
      },
      {
       "nr": "cb",
@@ -35886,7 +36069,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das monatliche Übertragungsvolumen der Änderungen je Tablet in MB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das monatliche Übertragungsvolumen der Änderungen je Tablet in MB. Falls Sie bb nicht gelöst haben, rechnen Sie mit 250 KB je Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -35894,17 +36077,23 @@
        "einheit": "MB",
        "ergebnis": 4.75,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.5
       },
       "loesung": [
-       "216 KB · 22 = 4 752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen"
+       "216 KB · 22 = 4 752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen",
+       "Mit dem Vorgabewert (250 KB je Tag): 250 KB · 22 = 5 500 KB = 5,50 MB."
       ],
       "hinweise": [
        {
         "text": "tägliche Menge mal 22 Arbeitstage",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (250 KB je Tag): 250 KB · 22 = 5 500 KB = 5,50 MB."
+      }
      },
      {
       "nr": "ca",
@@ -36169,7 +36358,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB."
+       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB. Falls Sie ca nicht gelöst haben, rechnen Sie mit 80 GB je Tag."
       ],
       "punkte": 2,
       "antwort": {
@@ -36177,17 +36366,23 @@
        "einheit": "GB",
        "ergebnis": 1512,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1680
       },
       "loesung": [
-       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1 512 GB; inkrementell wären es nur 6 · 72 = 432 GB"
+       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1 512 GB; inkrementell wären es nur 6 · 72 = 432 GB",
+       "Mit dem Vorgabewert (80 GB je Tag): 80 · 21 = 1 680 GB."
       ],
       "hinweise": [
        {
         "text": "Summe der sechs Tagesmengen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Mit dem Vorgabewert (80 GB je Tag): 80 · 21 = 1 680 GB."
+      }
      },
      {
       "nr": "da",
@@ -36281,15 +36476,16 @@
       },
       "loesung": [
        "Die Vollsicherung wird aus einem Snapshot der Datenbank erstellt, der in Sekunden entsteht; die Kopie läuft dann ohne Belastung des Betriebs.",
-       "Das Fenster am Wochenende wird verlängert, z. B. von Samstag 20:00 Uhr bis Sonntag 8:00 Uhr, oder die Verbindung zum Sicherungssystem wird beschleunigt."
+       "Das Fenster am Wochenende wird verlängert, z. B. von Samstag 20:00 Uhr bis Sonntag 8:00 Uhr, oder die Verbindung zum Sicherungssystem wird beschleunigt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Snapshot, Kopie ohne Last",
+        "text": "richtige Möglichkeit mit Beschreibung, z. B. Snapshot, Kopie ohne Last",
         "punkte": 2
        },
        {
-        "text": "längeres Fenster am Wochenende oder schnellere Verbindung",
+        "text": "richtige Möglichkeit mit Beschreibung, z. B. längeres Fenster am Wochenende oder schnellere Verbindung",
         "punkte": 2
        }
       ]
@@ -36814,7 +37010,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf je Kunde und Jahr in MB bei 20 Byte je Messpunkt (1 MB = 10^6 Byte). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Speicherbedarf je Kunde und Jahr in MB bei 20 Byte je Messpunkt (1 MB = 10^6 Byte). Falls Sie ba nicht gelöst haben, rechnen Sie mit 1 000 000 Messpunkten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -36822,17 +37018,23 @@
        "einheit": "MB",
        "ergebnis": 19.71,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20
       },
       "loesung": [
-       "985 500 · 20 Byte = 19 710 000 Byte = 19,71 MB"
+       "985 500 · 20 Byte = 19 710 000 Byte = 19,71 MB",
+       "Mit dem Vorgabewert (1 000 000 Messpunkten): 1 000 000 · 20 Byte = 20 000 000 Byte = 20,00 MB."
       ],
       "hinweise": [
        {
         "text": "Messpunkte mal 20 Byte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (1 000 000 Messpunkten): 1 000 000 · 20 Byte = 20 000 000 Byte = 20,00 MB."
+      }
      },
      {
       "nr": "bc",
@@ -38204,8 +38406,12 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. keine Rangliste mit Namen, nur Teams, eigene Werte; Risikowert sinkt deutlich unter 9",
-        "punkte": 3
+        "text": "richtige Maßnahme mit Beschreibung, z. B. keine Rangliste mit Namen, Auswertung nur für Teams",
+        "punkte": 2
+       },
+       {
+        "text": "passende Einschätzung des neuen Risikowerts, z. B. sinkt deutlich unter 9",
+        "punkte": 1
        }
       ]
      },
@@ -38512,7 +38718,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Zeitfenster aller Standorte zusammen."
+       "Berechnen Sie die Zahl der Zeitfenster aller Standorte zusammen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2 500 Zeitfenstern je Standort."
       ],
       "punkte": 2,
       "antwort": {
@@ -38520,23 +38726,29 @@
        "einheit": "Zeitfenster",
        "ergebnis": 7020,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7500
       },
       "loesung": [
-       "2 340 · 3 = 7 020 Zeitfenster"
+       "2 340 · 3 = 7 020 Zeitfenster",
+       "Mit dem Vorgabewert (2 500 Zeitfenstern je Standort): 2 500 · 3 = 7 500 Zeitfenster."
       ],
       "hinweise": [
        {
         "text": "mal drei Standorte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Mit dem Vorgabewert (2 500 Zeitfenstern je Standort): 2 500 · 3 = 7 500 Zeitfenster."
+      }
      },
      {
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittliche Zahl der Termine je Zeitfenster aller Standorte. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die durchschnittliche Zahl der Termine je Zeitfenster aller Standorte. Falls Sie cb nicht gelöst haben, rechnen Sie mit 7 500 Zeitfenstern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -38544,17 +38756,23 @@
        "einheit": "",
        "ergebnis": 5.41,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.07
       },
       "loesung": [
-       "38 000 / 7 020 = 5,41 Termine je Zeitfenster"
+       "38 000 / 7 020 = 5,41 Termine je Zeitfenster",
+       "Mit dem Vorgabewert (7 500 Zeitfenstern): 38 000 / 7 500 = 5,07 Termine je Zeitfenster."
       ],
       "hinweise": [
        {
         "text": "Termine durch alle Zeitfenster",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Mit dem Vorgabewert (7 500 Zeitfenstern): 38 000 / 7 500 = 5,07 Termine je Zeitfenster."
+      }
      },
      {
       "nr": "d",
@@ -38827,7 +39045,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil des streng vertraulichen Umfangs in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil des streng vertraulichen Umfangs in Prozent. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2 500 GB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -38835,20 +39053,26 @@
        "einheit": "%",
        "ergebnis": 98.8,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 96
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "1 800 + 600 = 2 400 GB; 2 400 / 2 430 = 0,9877, also 98,8 %"
+       "1 800 + 600 = 2 400 GB; 2 400 / 2 430 = 0,9877, also 98,8 %",
+       "Mit dem Vorgabewert (2 500 GB): 2 400 / 2 500 = 0,96, also 96,0 %."
       ],
       "hinweise": [
        {
         "text": "B4 und B7 als streng vertraulich summiert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Mit dem Vorgabewert (2 500 GB): 2 400 / 2 500 = 0,96, also 96,0 %."
+      }
      },
      {
       "nr": "cc",
