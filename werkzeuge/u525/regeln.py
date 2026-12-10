@@ -166,6 +166,8 @@ MECHANIK = {
     "Kosten vorher/nachher": r"kosten (?:ohne|mit|heute|bisher|vorher|nachher)|(?:jährlichen|monatlichen) kosten|fehlerkosten",
     "DPMO/Sigma": r"dpmo|million möglichkeiten|sigma",
     "Fehlerquote": r"fehlermöglichkeit|fehler je|fehlerquote|\bdpu\b|fehlerhafte[nr]? (?:anträge|aufträge|datensätze|teile)",
+    # UP-55 Auflage 1: Rechenform Reihung/Auswahl nach Kennzahl (u431 "nach Amortisation reihen" ~ u479 "im Budget auswaehlen")
+    "Reihung/Auswahl nach Kennzahl": r"\breihen\b|gereiht|rangfolge|priorisier|im budget|budget von|budgetgrenze|innerhalb des budgets",
     "Gewinnschwelle/Gleichsetzen": r"gewinnschwelle|break[- ]even|gleichsetz|kostengleich",
     "Median": r"\bmedian",
     "Auslastung": r"auslastung|planungsgrenze|spitzenlast",

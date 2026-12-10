@@ -308,5 +308,15 @@ def lauf():
         print("FEHLER: erlaubter Fall gefunden: UP-50 2 nur eine gemeinsame Mechanik: " + F["UP-50 2/6 gleiche Mechanik"][0])
     else:
         print("gut  UP-50 2 nur eine gemeinsame Mechanik (Kontrollsumme): kein Fund")
+    liste = [probe()]
+    _mechanikdoppel(liste)
+    liste[0]["aufgabe"]["teile"][1]["text"] = "Nennen Sie zwei Vorschläge und reihen Sie sie nach der Amortisationszeit."
+    liste[1]["aufgabe"]["teile"][1]["text"] = "Nennen Sie die Maßnahmen, die im Budget nach dem Nutzen-Kosten-Verhältnis umgesetzt werden."
+    F, _ = regeln.pruefe(liste, "dv_b1")
+    if any("Reihung/Auswahl nach Kennzahl" in f for f in F["UP-50 2/6 gleiche Mechanik"]):
+        print("gut  UP-55 1 Reihung/Auswahl nach Kennzahl (reihen ~ im Budget): " + F["UP-50 2/6 gleiche Mechanik"][0])
+    else:
+        fehler += 1
+        print(f"FEHLER: Gegenprobe ohne Fund: UP-55 1 Reihung/Auswahl nach Kennzahl ({F['UP-50 2/6 gleiche Mechanik']})")
     print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {len(NEGATIV)} erlaubte Faelle, {fehler} Fehler")
     return 1 if fehler else 0

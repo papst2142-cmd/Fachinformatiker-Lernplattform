@@ -177,13 +177,18 @@ public static class EchtBewertung
     /// <summary>
     /// Zahl aus einer Eingabe: Komma oder Punkt als Dezimalzeichen; mit beiden ist der Punkt ein Tausenderpunkt.
     /// U525 (Weisung UP-50 Punkt 4): mehrere Punkte ohne Komma sind immer Tausenderpunkte ("1.250.000"); Tausenderpunkte
-    /// gelten nur in gueltigen Dreiergruppen ("1.250.000,50" ja, "1.25.000" und "1.25.000,50" sind keine Zahl).
+    /// gelten nur in gueltigen Dreiergruppen ("1.250.000,50" ja, "1.25.000" und "1.25.000,50" sind keine Zahl); ein Punkt hinter dem
+    /// Komma ist keine Zahl ("1,250.5", Weisung UP-55 Auflage 2).
     /// Die Gegenprobe <see cref="TausenderAltFuerTests"/> liest mehrere Punkte ohne Komma wie bis A 0.81.1 (keine Zahl).
     /// </summary>
     public static double? Dezimal(string? eingabe)
     {
         var roh = OhneLeerraum(eingabe);
         var komma = roh.Contains(',', StringComparison.Ordinal);
+        if (komma && roh.IndexOf('.', roh.IndexOf(',')) >= 0)
+        {
+            return null;    // UP-55 Auflage 2: Punkt hinter dem Komma ("1,250.5") ist keine Zahl
+        }
         if (roh.Contains('.', StringComparison.Ordinal) && (komma || (!TausenderAlt.Value && roh.IndexOf('.') != roh.LastIndexOf('.'))))
         {
             var ganz = (komma ? roh[..roh.IndexOf(',')] : roh).TrimStart('-', '+');
