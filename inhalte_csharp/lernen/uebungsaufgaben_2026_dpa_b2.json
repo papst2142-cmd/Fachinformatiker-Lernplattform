@@ -5370,9 +5370,9 @@
          "2026-04",
          {
           "loesung": [
-           "1040",
+           "1.040",
            "1 040",
-           "1.040"
+           "1040"
           ],
           "punkte": 1
          }
@@ -5996,28 +5996,29 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit Strukturgrad und intern/extern der Quellen 1 bis 3."
+       "Ergänzen Sie die Tabelle für die Quellen 1 bis 3 mit dem Bereitstellungsweg (Datenbankabfrage, FHIR-Schnittstelle, Texterkennung, Metadaten auslesen oder CSV-Export) und mit der Angabe, ob die Quelle Zeitpunkte der Raum- oder Gerätenutzung enthält (ja/nein)."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Quelle",
-        "Strukturgrad",
-        "intern/extern"
+        "Bereitstellungsweg",
+        "Zeitpunkte der Raum- oder Gerätenutzung"
        ],
        "zeilen": [
         [
          "1 Praxisverwaltung",
          {
           "loesung": [
-           "strukturiert"
+           "Datenbankabfrage",
+           "Datenbank"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "intern"
+           "ja"
           ],
           "punkte": 1
          }
@@ -6026,13 +6027,15 @@
          "2 Laborbefunde (FHIR-JSON)",
          {
           "loesung": [
-           "semistrukturiert"
+           "FHIR-Schnittstelle",
+           "Schnittstelle",
+           "FHIR"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "extern"
+           "nein"
           ],
           "punkte": 1
          }
@@ -6041,13 +6044,14 @@
          "3 Arztbriefe (PDF)",
          {
           "loesung": [
-           "unstrukturiert"
+           "Texterkennung",
+           "OCR"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "intern"
+           "nein"
           ],
           "punkte": 1
          }
@@ -6058,36 +6062,38 @@
        "1"
       ],
       "loesung": [
-       "Praxisverwaltung: strukturiert, intern. Laborbefunde als FHIR-JSON: semistrukturiert, extern geliefert. Arztbriefe als PDF: unstrukturiert, intern."
+       "Praxisverwaltung: Datenbankabfrage; die Termine enthalten Raum, Arzt, Beginn und Ende, also ja.",
+       "Laborbefunde: über die FHIR-Schnittstelle; der Befundzeitpunkt des externen Labors sagt nichts über Räume oder Geräte im Zentrum, also nein.",
+       "Arztbriefe: Texterkennung; Fließtext ohne verlässliche Raum- oder Gerätezeiten, also nein."
       ]
      },
      {
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit Strukturgrad und intern/extern der Quellen 4 und 5."
+       "Ergänzen Sie die Tabelle für die Quellen 4 und 5 mit dem Bereitstellungsweg und der Angabe zu den Zeitpunkten der Raum- oder Gerätenutzung (ja/nein)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Quelle",
-        "Strukturgrad",
-        "intern/extern"
+        "Bereitstellungsweg",
+        "Zeitpunkte der Raum- oder Gerätenutzung"
        ],
        "zeilen": [
         [
          "4 DICOM-Bilder",
          {
           "loesung": [
-           "unstrukturiert",
-           "unstrukturiert mit strukturierten Metadaten"
+           "Metadaten auslesen",
+           "DICOM-Metadaten auslesen"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "intern"
+           "ja"
           ],
           "punkte": 1
          }
@@ -6096,13 +6102,14 @@
          "5 Online-Terminbuchung (CSV)",
          {
           "loesung": [
-           "strukturiert"
+           "CSV-Export",
+           "Export"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "extern"
+           "ja"
           ],
           "punkte": 1
          }
@@ -6113,7 +6120,8 @@
        "1"
       ],
       "loesung": [
-       "DICOM-Bilder: Bilddaten unstrukturiert, die eingebetteten Metadaten strukturiert, intern. Online-Terminbuchung: strukturiert (CSV), extern, weil die Termine beim Dienstleister liegen."
+       "DICOM-Bilder: Metadaten auslesen; Gerät und Zeitpunkt der Aufnahme stehen im Kopf der Datei, also ja.",
+       "Online-Terminbuchung: CSV-Export des Dienstleisters; gebuchte Termine mit Beginn und Ende, also ja (nur die online gebuchten Termine)."
       ]
      },
      {
@@ -7753,8 +7761,8 @@
          "R-3",
          {
           "loesung": [
-           "1250",
-           "1.250"
+           "1.250",
+           "1250"
           ],
           "punkte": 1
          },
@@ -7795,7 +7803,7 @@
        "1"
       ],
       "loesung": [
-       "Zielwerte: (R-1, 899, 2, 1), (R-2, 640, 2, 0), (R-3, 1250, 2, 2), (R-4, 410, 1, NULL)."
+       "Zielwerte: (R-1, 899, 2, 1), (R-2, 640, 2, 0), (R-3, 1.250, 2, 2), (R-4, 410, 1, NULL)."
       ]
      },
      {
@@ -8437,7 +8445,7 @@
        "zeilen": [
         [
          "Moorhausen",
-         "5000",
+         "5.000",
          {
           "loesung": [
            "2"
@@ -8456,7 +8464,7 @@
         ],
         [
          "Ammerdorf",
-         "12400",
+         "12.400",
          {
           "loesung": [
            "3"
@@ -8473,7 +8481,7 @@
         ],
         [
          "Birkenfeld",
-         "8600",
+         "8.600",
          {
           "loesung": [
            "1"
@@ -8490,7 +8498,7 @@
         ],
         [
          "Heidekamp (Beispiel)",
-         "3100",
+         "3.100",
          "0",
          "0,00"
         ]
@@ -9227,7 +9235,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie das Inventar für die Quellen 1 bis 3 mit Strukturgrad und intern/extern. Aktualisierung und Zugriffsweg sind vorgegeben."
+       "Ergänzen Sie das Inventar für die Quellen 1 bis 3 mit der Aktualisierung und dem Zugriffsweg. Strukturgrad und intern/extern sind vorgegeben."
       ],
       "punkte": 6,
       "antwort": {
@@ -9242,54 +9250,66 @@
        "zeilen": [
         [
          "1 Mieterverwaltung",
+         "strukturiert",
+         "intern",
          {
           "loesung": [
-           "strukturiert"
+           "laufend",
+           "fortlaufend",
+           "ständig"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "intern"
+           "Datenbankverbindung",
+           "Datenbankzugriff",
+           "Datenbank",
+           "SQL"
           ],
           "punkte": 1
-         },
-         "laufend",
-         "Datenbankverbindung"
+         }
         ],
         [
          "2 Heizkostenabrechnung",
+         "strukturiert",
+         "extern",
          {
           "loesung": [
-           "strukturiert"
+           "jährlich",
+           "einmal im Jahr"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "extern"
+           "Dateiübergabe",
+           "CSV-Datei",
+           "Datei"
           ],
           "punkte": 1
-         },
-         "jährlich",
-         "Dateiübergabe"
+         }
         ],
         [
          "3 Handwerkeraufträge",
+         "unstrukturiert",
+         "intern",
          {
           "loesung": [
-           "unstrukturiert"
+           "laufend",
+           "fortlaufend",
+           "ständig"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "intern"
+           "Postfach",
+           "E-Mail-Postfach",
+           "Export aus dem Postfach"
           ],
           "punkte": 1
-         },
-         "laufend",
-         "Postfach bzw. Export"
+         }
         ]
        ]
       },
@@ -9297,16 +9317,16 @@
        "1"
       ],
       "loesung": [
-       "Mieterverwaltung: strukturiert, intern, laufend aktualisiert, Zugriff über Datenbankverbindung.",
-       "Heizkostenabrechnung: strukturiert (CSV), extern vom Messdienst, jährlich, Zugriff per Dateiübergabe.",
-       "Handwerkeraufträge: unstrukturiert (Text und PDF), intern, laufend, Zugriff über das Postfach bzw. einen Export."
+       "Mieterverwaltung: laufend aktualisiert, Zugriff über eine Datenbankverbindung.",
+       "Heizkostenabrechnung: jährlich, Zugriff per Dateiübergabe der CSV-Datei.",
+       "Handwerkeraufträge: laufend mit jedem Auftrag, Zugriff über das Postfach bzw. einen Export daraus."
       ]
      },
      {
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie das Inventar für die Quellen 4 und 5 mit Strukturgrad und intern/extern. Aktualisierung und Zugriffsweg sind vorgegeben."
+       "Ergänzen Sie das Inventar für die Quellen 4 und 5 mit der Aktualisierung und dem Zugriffsweg."
       ],
       "punkte": 4,
       "antwort": {
@@ -9321,39 +9341,43 @@
        "zeilen": [
         [
          "4 Fernablesung Wasserzähler",
+         "semistrukturiert",
+         "extern",
          {
           "loesung": [
-           "semistrukturiert"
+           "stündlich",
+           "jede Stunde"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "extern"
+           "REST-Schnittstelle",
+           "Schnittstelle",
+           "API"
           ],
           "punkte": 1
-         },
-         "stündlich",
-         "REST-Schnittstelle"
+         }
         ],
         [
          "5 Mieterbefragung",
+         "strukturiert und Freitext",
+         "extern",
          {
           "loesung": [
-           "strukturiert bis semistrukturiert",
-           "semistrukturiert",
-           "strukturiert"
+           "einmalig",
+           "einmal"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "extern"
+           "Export",
+           "Datenexport",
+           "Export beim Anbieter"
           ],
           "punkte": 1
-         },
-         "einmalig",
-         "Export"
+         }
         ]
        ]
       },
@@ -9361,8 +9385,8 @@
        "1"
       ],
       "loesung": [
-       "Fernablesung Wasserzähler: semistrukturiert (JSON), extern über den Anbieter der Zähler, stündlich, Zugriff über REST-Schnittstelle.",
-       "Mieterbefragung: strukturiert bis semistrukturiert (Antwortfelder und Freitext), extern beim Formulardienst, einmalig, Zugriff per Export."
+       "Fernablesung Wasserzähler: stündlich, Zugriff über die Schnittstelle des Ablesedienstes (REST).",
+       "Mieterbefragung: einmalig, Zugriff per Export aus dem Formulardienst."
       ]
      },
      {
@@ -9487,7 +9511,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die zwei Quellen Q1 und Q2, ob und unter welchen Bedingungen der Verband sie nutzen darf."
+       "Erläutern Sie zwei Rechte, die der Verband vor dem Abdruck eines Gästefotos aus Q2 in der Broschüre beachten muss."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -9499,16 +9523,16 @@
        "1"
       ],
       "loesung": [
-       "Q1: Nutzung nur im Rahmen der Nutzungsbedingungen der Schnittstelle; da Beiträge personenbezogen sind, braucht der Verband eine Rechtsgrundlage (z. B. berechtigtes Interesse nach Art. 6 Abs. 1 Buchst. f DSGVO mit Abwägung) und sollte nur verdichtete Zählwerte je Ort speichern.",
-       "Q2: Fotos sind urheberrechtlich geschützt, und abgebildete Personen haben ein Recht am eigenen Bild; eine Verwendung in der Broschüre braucht die Zustimmung der Urheber und gegebenenfalls der Abgebildeten."
+       "Urheberrecht: Das Foto ist ein Werk der Person, die es aufgenommen hat; der Verband braucht von ihr ein Nutzungsrecht für den Abdruck (Lizenz nach § 31 UrhG) und nennt sie als Urheber.",
+       "Recht am eigenen Bild: Erkennbar abgebildete Personen müssen dem Abdruck zustimmen (§ 22 KUG); ohne Zustimmung nur, wenn sie bloß Beiwerk neben einer Landschaft sind (§ 23 KUG)."
       ],
       "hinweise": [
        {
-        "text": "Q1: Nutzungsbedingungen, Rechtsgrundlage nach Art. 6 DSGVO, nur verdichtete Zählwerte",
+        "text": "Urheberrecht: Nutzungsrecht der fotografierenden Person, Namensnennung",
         "punkte": 3
        },
        {
-        "text": "Q2: Urheberrecht und Recht am eigenen Bild, Zustimmung nötig",
+        "text": "Recht am eigenen Bild: Zustimmung der Abgebildeten, Ausnahme Beiwerk",
         "punkte": 3
        }
       ]
@@ -9517,7 +9541,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die zwei Quellen Q3 und Q4, ob und unter welchen Bedingungen der Verband sie nutzen darf."
+       "Erläutern Sie für die zwei Quellen Q3 und Q4 je eine Bedingung, unter der der Verband die Ergebnisse in der Broschüre veröffentlichen darf."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -9529,16 +9553,16 @@
        "1"
       ],
       "loesung": [
-       "Q3: Nutzung erlaubt im Rahmen des Kaufvertrags; die Daten sind verdichtet und enthalten keine Einzelpersonen, die Lizenz kann aber Weitergabe oder Veröffentlichung einschränken.",
-       "Q4: Nutzung erlaubt für den Zweck, der in der Einwilligung genannt wurde."
+       "Q3: Der Kaufvertrag bzw. die Lizenz des Mobilfunkanbieters muss die Veröffentlichung erlauben; oft ist nur die interne Nutzung gekauft, dann braucht der Verband eine erweiterte Lizenz und nennt die Quelle.",
+       "Q4: Die Einwilligung muss die Veröffentlichung abdecken; veröffentlicht werden nur zusammengefasste Ergebnisse, aus denen keine einzelne befragte Person erkennbar ist."
       ],
       "hinweise": [
        {
-        "text": "Q3: erlaubt nach Kaufvertrag, Lizenz kann Veröffentlichung einschränken",
+        "text": "Q3: Lizenz muss Veröffentlichung erlauben, sonst nur interne Nutzung",
         "punkte": 2
        },
        {
-        "text": "Q4: erlaubt für den Zweck der Einwilligung",
+        "text": "Q4: Einwilligung deckt Veröffentlichung, nur zusammengefasste Ergebnisse",
         "punkte": 2
        }
       ]
@@ -27170,9 +27194,10 @@
    ],
    "aufgabe": {
     "titel": "Verfügbarkeit der Sendungsverfolgung einer Spedition in Reihenschaltung berechnen",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt die Jahresverfügbarkeiten. Ein Großkunde verlangt im Vertrag eine Verfügbarkeit von mindestens 99,0 %. Rechnen Sie mit 8.760 Stunden je Jahr."
+     "Anlage 1 zeigt die Jahresverfügbarkeiten. Ein Großkunde verlangt im Vertrag eine Verfügbarkeit von mindestens 99,0 %. Rechnen Sie mit 8.760 Stunden je Jahr.",
+     "Jede Stunde Ausfall kostet die Spedition durch Anrufe im Kundendienst und Vertragsstrafen 200,00 €. Ein Wartungsvertrag mit Ersatzteilvorhaltung hebt die Verfügbarkeit des Applikationsservers auf 99,9 % und kostet 6.000,00 € je Jahr."
     ],
     "teile": [
      {
@@ -27302,25 +27327,25 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Der Applikationsserver wird durch einen zweiten, gleich guten Server parallel ergänzt. Berechnen Sie die Verfügbarkeit des Serverpaars in Prozent. Runden Sie auf vier Nachkommastellen."
+       "Berechnen Sie die Gesamtverfügbarkeit mit Wartungsvertrag in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.9975,
-       "toleranz": 5e-05,
+       "ergebnis": 99.30,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "1 - (1 - 0,995)² = 1 - 0,000025 = 0,999975, also 99,9975 %"
+       "0,998 · 0,999 · 0,999 · 0,997 = 0,99302, also rund 99,30 %"
       ],
       "hinweise": [
        {
-        "text": "1 minus Produkt der Ausfallwahrscheinlichkeiten",
+        "text": "Applikationsserver mit 99,9 % im Produkt",
         "punkte": 1
        }
       ]
@@ -27329,64 +27354,59 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die neue Gesamtverfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit den auf zwei Nachkommastellen gerundeten Verfügbarkeiten aus ba und ca die jährliche Ersparnis an Ausfallkosten durch den Wartungsvertrag in €. Falls Sie ba und ca nicht gelöst haben, rechnen Sie mit 98,80 % und 99,40 %. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 99.40,
+       "einheit": "€",
+       "ergebnis": 7008.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "0,998 · 0,999 · 0,999975 · 0,997 = 0,99399, also rund 99,40 %"
-      ],
-      "hinweise": [
-       {
-        "text": "Serverpaar statt Einzelserver im Produkt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie mit der ungerundeten neuen Gesamtverfügbarkeit die erwartete Ausfallzeit je Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Stunden",
-       "ergebnis": 52.7,
-       "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 52.6
+       "ersatz_ergebnis": 10512.00
       },
       "loesung": [
-       "(1 - 0,99399) · 8.760 h = 52,7 Stunden je Jahr; die Anforderung ist damit erfüllt.",
-       "Mit der gerundeten Gesamtverfügbarkeit 99,40 %: 0,006 · 8.760 h = 52,6 Stunden (ebenfalls richtig)."
+       "(0,9930 - 0,9890) · 8.760 h = 35,04 Stunden weniger Ausfall; 35,04 · 200,00 € = 7.008,00 € je Jahr",
+       "Mit dem Vorgabewert (98,80 % und 99,40 %): (0,9940 - 0,9880) · 8.760 · 200,00 € = 10.512,00 €."
       ],
       "hinweise": [
        {
-        "text": "(1 - neue Verfügbarkeit) mal 8.760 h",
+        "text": "Unterschied der Ausfallstunden mal 200,00 €",
         "punkte": 1
        }
       ],
       "ersatzwert": {
-       "bezug": "1cb",
-       "text": "Wer mit dem gerundeten Ergebnis aus cb weiterrechnet, erhält ebenfalls die volle Punktzahl."
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba und ca nicht gelöst hat, rechnet mit 98,80 % und 99,40 % und erhält die volle Punktzahl."
       }
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihrem Ergebnis aus cb, ob sich der Wartungsvertrag wirtschaftlich lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Die Ersparnis von 7.008,00 € je Jahr ist größer als die Kosten des Vertrags von 6.000,00 € je Jahr; zusätzlich erfüllt die Spedition mit 99,30 % die Vertragsanforderung von 99,0 %. Eine folgerichtige Begründung mit einem anderen eigenen Ergebnis aus cb zählt ebenso."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich der eigenen Ersparnis mit den Vertragskosten von 6.000,00 € und Folgerung",
+        "punkte": 3
+       }
+      ]
      },
      {
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Voraussetzungen, damit die Rechnung für das Serverpaar gilt."
+       "Nennen Sie zwei Voraussetzungen, damit die Rechnung mit dem Produkt der Verfügbarkeiten gilt."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -27394,9 +27414,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "die beiden Server fallen unabhängig voneinander aus, etwa keine gemeinsame Stromversorgung",
-       "ein Lastverteiler schaltet bei Ausfall eines Servers automatisch um",
-       "jeder Server allein kann die volle Last tragen",
+       "die Komponenten fallen unabhängig voneinander aus",
+       "jede Komponente ist für die Funktion nötig, es gibt keinen Umweg",
+       "alle Verfügbarkeiten beziehen sich auf denselben Zeitraum",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -27593,7 +27613,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Ausfallzeit je Monat in Minuten bei zwei Servern. Falls Sie ba nicht gelöst haben, rechnen Sie mit einem Ausfall von 0,05 % bei zwei Servern. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete Ausfallzeit je Monat in Minuten bei zwei Servern. Falls Sie ba nicht gelöst haben, rechnen Sie mit einem Ausfall von 0,005 % bei zwei Servern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -27602,11 +27622,11 @@
        "ergebnis": 17.28,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 21.60
+       "ersatz_ergebnis": 2.16
       },
       "loesung": [
        "0,0004 · 43.200 = 17,28 Minuten, das Vierfache des erlaubten Werts",
-       "Mit dem Vorgabewert (einem Ausfall von 0,05 % bei zwei Servern): 0,0005 · 43.200 = 21,60 Minuten."
+       "Mit dem Vorgabewert (einem Ausfall von 0,005 % bei zwei Servern): 0,00005 · 43.200 = 2,16 Minuten."
       ],
       "hinweise": [
        {
@@ -27616,7 +27636,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit einem Ausfall von 0,05 % bei zwei Servern und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit einem Ausfall von 0,005 % bei zwei Servern und erhält die volle Punktzahl."
       }
      },
      {
@@ -28997,9 +29017,9 @@
    ],
    "aufgabe": {
     "titel": "Belegungsdaten städtischer Parkhäuser als Open Data mit Lizenz und Formatwahl veröffentlichen",
-    "punkte": 22,
+    "punkte": 23,
     "einleitung": [
-     "Anlage 1 zeigt die diskutierten Bereitstellungen; alle stehen unter einer offenen Lizenz. Ein Messwert umfasst Parkhaus, Zeitpunkt, freie Plätze und Gesamtplätze und belegt etwa 120 Byte."
+     "Anlage 1 zeigt die diskutierten Bereitstellungen; alle stehen unter einer offenen Lizenz. Ein Messwert umfasst Parkhaus, Zeitpunkt, freie Plätze und Gesamtplätze."
     ],
     "teile": [
      {
@@ -29172,22 +29192,22 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Messwerte je Tag für alle Parkhäuser."
+       "Die CSV-Datei B3 mit dem aktuellen Stand hat eine Kopfzeile mit 60 Byte und je Parkhaus eine Zeile mit 40 Byte. Berechnen Sie die Größe der Datei für alle Parkhäuser in Byte."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Messwerte",
-       "ergebnis": 4032,
+       "einheit": "Byte",
+       "ergebnis": 620,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 60 / 5 = 288 Messungen je Parkhaus und Tag; 14 · 288 = 4.032 Messwerte"
+       "60 Byte + 14 · 40 Byte = 620 Byte"
       ],
       "hinweise": [
        {
-        "text": "288 Messungen je Parkhaus und Tag",
+        "text": "Kopfzeile plus 14 Zeilen",
         "punkte": 1
        }
       ]
@@ -29196,62 +29216,53 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 4.000 Messwerten je Tag."
+       "Die Schnittstelle B4 liefert je Parkhaus eine Antwort mit 310 Byte. Berechnen Sie, um wie viel Prozent die Antworten für alle Parkhäuser größer sind als die CSV-Datei. Falls Sie ca nicht gelöst haben, rechnen Sie mit einer CSV-Datei von 700 Byte. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Messwerte",
-       "ergebnis": 1471680,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 600.0,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1460000
+       "ersatz_ergebnis": 520.0
       },
       "loesung": [
-       "4.032 · 365 = 1.471.680 Messwerte",
-       "Mit dem Vorgabewert (4.000 Messwerten je Tag): 4.000 · 365 = 1.460.000 Messwerte."
+       "14 · 310 Byte = 4.340 Byte; 4.340 / 620 = 7, also 600,0 % größer",
+       "Mit dem Vorgabewert (einer CSV-Datei von 700 Byte): 4.340 / 700 = 6,2, also 520,0 % größer."
       ],
       "hinweise": [
        {
-        "text": "Tageswert mal 365",
+        "text": "Antworten aller Parkhäuser durch die Größe der CSV-Datei",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 4.000 Messwerten je Tag und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit einer CSV-Datei von 700 Byte und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "cc",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1.000.000 Byte). Falls Sie cb nicht gelöst haben, rechnen Sie mit 1.500.000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
+       "Begründen Sie, warum die Stadt die Schnittstelle B4 trotz der größeren Datenmenge anbieten sollte."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "MB",
-       "ergebnis": 176.6,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 180.0
+       "form": "zeilen",
+       "zeilen": 3
       },
       "loesung": [
-       "1.471.680 · 120 Byte = 176.601.600 Byte, also rund 176,6 MB je Jahr.",
-       "Die Datenmenge ist klein, ein Archiv aller Jahre kann ohne Weiteres angeboten werden.",
-       "Mit dem Vorgabewert (1.500.000 Messwerten je Jahr): 1.500.000 · 120 Byte = 180.000.000 Byte = 180,0 MB."
+       "Jedes Parkhaus hat eine dauerhafte Adresse und ist mit anderen Daten verknüpfbar (fünf Sterne); die App fragt nur die Parkhäuser ab, die sie braucht. Die zusätzliche Datenmenge von wenigen Kilobyte ist unerheblich."
       ],
       "hinweise": [
        {
-        "text": "Messwerte je Jahr mal 120 Byte",
-        "punkte": 1
+        "text": "Verknüpfbarkeit über dauerhafte Adressen wiegt die kleine zusätzliche Datenmenge auf",
+        "punkte": 3
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1cb",
-       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1.500.000 Messwerten je Jahr und erhält die volle Punktzahl."
-      }
+      ]
      }
     ]
    }
