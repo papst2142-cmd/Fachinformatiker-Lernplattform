@@ -43037,6 +43037,1205 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u645",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 645,
+   "firma": "Carsharing Flinkrad GmbH",
+   "ausgangssituation": [
+    "Die Carsharing Flinkrad GmbH betreibt Carsharing in der Stadt Eulenbrink. Die Stadtplanung möchte wissen, zwischen welchen Stadtteilen und zu welchen Tageszeiten die Fahrzeuge genutzt werden."
+   ],
+   "aufgabe": {
+    "titel": "Fahrtdaten eines Carsharing-Anbieters räumlich vergröbert an die Stadtplanung geben",
+    "punkte": 20,
+    "einleitung": [
+     "Die Rohdaten enthalten je Fahrt die Kundennummer, Start- und Zielkoordinate mit sechs Nachkommastellen und Start- und Endzeit auf die Sekunde. Im Monat gibt es 46 080 Fahrten. Das Geschäftsgebiet ist ein Rechteck von 12 km mal 8 km. Ein Grad geografischer Breite entspricht vereinfacht 111 km."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Strecke in Nord-Süd-Richtung, der eine Einheit der sechsten Nachkommastelle der Breitenangabe entspricht (Angabe in cm). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "cm",
+       "ergebnis": 11.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,000001 Grad · 111 km = 0,000111 km = 0,111 m, also 11,1 cm"
+      ],
+      "hinweise": [
+       {
+        "text": "0,000001 Grad mal 111 km",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Strecke, der eine Einheit der dritten Nachkommastelle entspricht (Angabe in km). Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "km",
+       "ergebnis": 0.111,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,001 Grad · 111 km = 0,111 km, also rund 111 m"
+      ],
+      "hinweise": [
+       {
+        "text": "0,001 Grad mal Länge eines Grades",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Stadtplanung für ihre Frage keine Koordinaten in der vollen Genauigkeit der Rohdaten braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Stadtplanung fragt nach Verbindungen zwischen Stadtteilen; dafür genügt eine Genauigkeit von einigen hundert Metern. Zentimetergenaue Punkte zeigen dagegen Hauseingänge und damit Wohnung oder Arbeitsplatz einzelner Kunden; nach dem Grundsatz der Datenminimierung werden sie vergröbert."
+      ],
+      "hinweise": [
+       {
+        "text": "Stadtteile brauchen nur einige hundert Meter, genaue Punkte zeigen Hauseingänge, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Zellen eines Rasters mit Zellen von 500 m mal 500 m über das Geschäftsgebiet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zellen",
+       "ergebnis": 384,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 000 m / 500 m = 24 Spalten; 8 000 m / 500 m = 16 Zeilen; 24 · 16 = 384 Zellen"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Zellen je Richtung bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Zahl der Fahrten je Startzelle und Monat. Falls Sie ba nicht gelöst haben, rechnen Sie mit 360 Zellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fahrten je Startzelle",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 128
+      },
+      "loesung": [
+       "46 080 / 384 = 120 Fahrten je Startzelle und Monat",
+       "Mit dem Vorgabewert (360 Zellen): 46 080 / 360 = 128 Fahrten je Startzelle."
+      ],
+      "hinweise": [
+       {
+        "text": "Fahrten durch Zellen",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (360 Zellen): 46 080 / 360 = 128 Fahrten je Startzelle."
+      }
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein hoher Mittelwert der Fahrten je Zelle allein nicht ausreicht, um einzelne Fahrten zu schützen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Fahrten verteilen sich ungleich: In Randzellen oder nachts gibt es Zellen und Verbindungen mit nur einer oder zwei Fahrten. Wer dort wohnt, ist trotz Raster erkennbar; der Mittelwert sagt über diese kleinen Gruppen nichts aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Verteilung ungleich, einzelne Zellen und Zeiten mit sehr wenigen Fahrten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Daten für die Stadtplanung aufbereitet werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Start und Ziel werden der Rasterzelle oder dem Stadtteil zugeordnet, die Koordinaten entfallen.",
+       "Die Zeiten werden auf die volle Stunde gerundet, die Kundennummer entfällt.",
+       "Verbindungen mit weniger als zehn Fahrten im Monat werden nicht ausgewiesen oder zusammengefasst.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Start und Ziel auf Zelle oder Stadtteil",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Zeit auf die Stunde, ohne Kundennummer",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. kleine Verbindungen unterdrücken oder zusammenfassen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u646",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 646,
+   "firma": "Apotheke am Lindwachtplatz",
+   "ausgangssituation": [
+    "Die Apotheke am Lindwachtplatz soll für eine Marktstudie Daten aus ihrem Kundenkartenprogramm an ein Marktforschungsinstitut geben. Namen und Kartennummern wurden entfernt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Probe kunde",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "plz",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geburtsdatum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geschlecht",
+         "typ": "TEXT"
+        },
+        {
+         "name": "praeparat",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "K1",
+         "70173",
+         "1984-03-12",
+         "w",
+         "Insulin"
+        ],
+        [
+         "K2",
+         "70173",
+         "1984-07-30",
+         "w",
+         "Schmerzmittel"
+        ],
+        [
+         "K3",
+         "70173",
+         "1984-03-12",
+         "m",
+         "Blutdrucksenker"
+        ],
+        [
+         "K4",
+         "70174",
+         "1991-11-02",
+         "m",
+         "Asthmaspray"
+        ],
+        [
+         "K5",
+         "70174",
+         "1991-05-19",
+         "m",
+         "Insulin"
+        ],
+        [
+         "K6",
+         "70174",
+         "1990-01-08",
+         "w",
+         "Schmerzmittel"
+        ],
+        [
+         "K7",
+         "70173",
+         "1987-09-21",
+         "w",
+         "Antidepressivum"
+        ],
+        [
+         "K8",
+         "70174",
+         "1993-12-14",
+         "w",
+         "Blutdrucksenker"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kundenkartendaten einer Apotheke vor der Weitergabe an ein Marktforschungsinstitut prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Das Institut wünscht Postleitzahl, Geburtsdatum, Geschlecht und gekauftes Präparat. Anlage 1 zeigt eine Probe als Tabelle kunde."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Art jedes Merkmals (direkter Identifikator, Quasi-Identifikator oder sensibles Merkmal)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Merkmal",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "Name (entfernt) (Beispiel)",
+         "direkter Identifikator (Beispiel)"
+        ],
+        [
+         "Postleitzahl",
+         {
+          "loesung": [
+           "Quasi-Identifikator",
+           "Quasiidentifikator",
+           "quasi-identifizierend"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Geburtsdatum",
+         {
+          "loesung": [
+           "Quasi-Identifikator",
+           "Quasiidentifikator",
+           "quasi-identifizierend"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Präparat",
+         {
+          "loesung": [
+           "sensibles Merkmal",
+           "sensibel"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Name und Kartennummer sind direkte Identifikatoren. PLZ, Geburtsdatum und Geschlecht identifizieren erst zusammen und mit Zusatzwissen (Quasi-Identifikatoren). Das Präparat ist das sensible Merkmal."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Präparat besonders schutzbedürftig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Präparat lässt auf Krankheiten wie Diabetes oder Depression schließen und ist damit ein Gesundheitsdatum. Gesundheitsdaten gehören zu den besonderen Kategorien, deren Verarbeitung grundsätzlich verboten ist und nur mit engen Ausnahmen erlaubt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückschluss auf Krankheiten, Gesundheitsdatum, besondere Kategorie mit engen Ausnahmen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der Datensätze ausgibt, deren Kombination aus plz, geburtsdatum und geschlecht nur einmal vorkommt (Spalte eindeutig)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, geburtsdatum, geschlecht FROM kunde GROUP BY plz, geburtsdatum, geschlecht HAVING COUNT(*) = 1)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, geburtsdatum FROM kunde GROUP BY plz, geburtsdatum HAVING COUNT(*) = 1)",
+        "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, geburtsdatum, geschlecht FROM kunde GROUP BY plz, geburtsdatum, geschlecht HAVING COUNT(*) > 1)",
+        "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, substr(geburtsdatum, 1, 4) AS jahr, geschlecht FROM kunde GROUP BY plz, jahr, geschlecht HAVING COUNT(*) = 1)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(*) AS eindeutig FROM (",
+       "  SELECT plz, geburtsdatum, geschlecht FROM kunde",
+       "  GROUP BY plz, geburtsdatum, geschlecht HAVING COUNT(*) = 1);",
+       "Ergebnis: 8. Auch K1 und K3 mit gleicher PLZ und gleichem Geburtsdatum unterscheiden sich im Geschlecht; jeder Datensatz ist eindeutig."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung über alle drei Merkmale",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING COUNT(*) = 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Abfrage aus ba so, dass statt des Geburtsdatums nur das Geburtsjahr (substr(geburtsdatum, 1, 4)) verwendet wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, substr(geburtsdatum, 1, 4) AS jahr, geschlecht FROM kunde GROUP BY plz, substr(geburtsdatum, 1, 4), geschlecht HAVING COUNT(*) = 1)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, geburtsdatum, geschlecht FROM kunde GROUP BY plz, geburtsdatum, geschlecht HAVING COUNT(*) = 1)",
+        "SELECT COUNT(*) AS eindeutig FROM (SELECT plz, substr(geburtsdatum, 1, 4) AS jahr FROM kunde GROUP BY plz, substr(geburtsdatum, 1, 4) HAVING COUNT(*) = 1)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(*) AS eindeutig FROM (",
+       "  SELECT plz, substr(geburtsdatum, 1, 4) AS jahr, geschlecht FROM kunde",
+       "  GROUP BY plz, substr(geburtsdatum, 1, 4), geschlecht HAVING COUNT(*) = 1);",
+       "Ergebnis: 6. Nur K1 und K2 (70173, 1984, w) fallen zusammen; alle übrigen bleiben eindeutig."
+      ],
+      "hinweise": [
+       {
+        "text": "Geburtsjahr in Auswahl und Gruppierung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Apotheke die Daten mit Geburtsjahr statt Geburtsdatum weitergeben darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die meisten Datensätze sind auch mit dem Geburtsjahr eindeutig, mit Zusatzwissen (Nachbar, Kollege) ist die Person und damit ihr Präparat erkennbar. Die Daten sind nicht anonym, und für Gesundheitsdaten fehlt eine Rechtsgrundlage für die Weitergabe zur Marktforschung."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, weiter überwiegend eindeutig, nicht anonym, keine Grundlage für Gesundheitsdaten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Möglichkeiten, wie das Institut trotzdem brauchbare Ergebnisse erhält."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Apotheke gibt nur zusammengefasste Zahlen weiter, z. B. Käufe je Präparategruppe, Altersgruppe und PLZ-Bereich mit Mindestzahl je Feld.",
+       "Die Merkmale werden stark verallgemeinert (Altersgruppe von zehn Jahren, nur die ersten drei Ziffern der PLZ, Präparategruppe statt Präparat), bis jede Kombination mehrfach vorkommt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Möglichkeit mit Beschreibung, z. B. zusammengefasste Zahlen mit Mindestzahl",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Möglichkeit mit Beschreibung, z. B. starke Verallgemeinerung bis keine Kombination einmalig ist",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u647",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 647,
+   "firma": "Rehaklinik Ahornfeld",
+   "ausgangssituation": [
+    "Die Rehaklinik Ahornfeld hat für eine Studie zur Therapiedauer eine Tabelle vorbereitet. Alter und Postleitzahl wurden so verallgemeinert, dass jede Gruppe mit gleichem Alter und gleicher PLZ mindestens drei Datensätze hat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorbereitete Tabelle",
+     "spalten": [
+      "Nr",
+      "Alter",
+      "PLZ",
+      "Diagnose"
+     ],
+     "zeilen": [
+      [
+       "P1",
+       "20-29",
+       "72***",
+       "Kreuzbandriss"
+      ],
+      [
+       "P2",
+       "20-29",
+       "72***",
+       "Kreuzbandriss"
+      ],
+      [
+       "P3",
+       "20-29",
+       "72***",
+       "Kreuzbandriss"
+      ],
+      [
+       "P4",
+       "30-39",
+       "72***",
+       "Bandscheibenvorfall"
+      ],
+      [
+       "P5",
+       "30-39",
+       "72***",
+       "Hüftprothese"
+      ],
+      [
+       "P6",
+       "30-39",
+       "72***",
+       "Kreuzbandriss"
+      ],
+      [
+       "P7",
+       "40-49",
+       "73***",
+       "Hüftprothese"
+      ],
+      [
+       "P8",
+       "40-49",
+       "73***",
+       "Hüftprothese"
+      ],
+      [
+       "P9",
+       "40-49",
+       "73***",
+       "Schulterverletzung"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "l-Diversität einer bereits verallgemeinerten Tabelle einer Rehaklinik beurteilen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Diagnose ist das sensible Merkmal (Anlage 1). Eine Tabelle ist l-divers, wenn jede Gruppe mindestens l verschiedene Werte des sensiblen Merkmals enthält. Die Studie verlangt l mindestens 2."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Zahl verschiedener Diagnosen je Gruppe."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gruppe",
+        "verschiedene Diagnosen"
+       ],
+       "zeilen": [
+        [
+         "20-29, 72***",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "30-39, 72***",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "40-49, 73***",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20-29: nur Kreuzbandriss, also 1. 30-39: Bandscheibenvorfall, Hüftprothese, Kreuzbandriss, also 3. 40-49: Hüftprothese und Schulterverletzung, also 2."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Wert l der Tabelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die kleinste Zahl verschiedener Diagnosen je Gruppe ist 1 (Gruppe 20-29), also l = 1."
+      ],
+      "hinweise": [
+       {
+        "text": "kleinster Wert über alle Gruppen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an der Gruppe 20-29, welches Risiko trotz der Mindestgröße der Gruppen besteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle drei Personen der Gruppe haben dieselbe Diagnose. Wer weiß, dass eine 25-jährige Person aus dem Gebiet 72 in der Studie ist, kennt ihre Diagnose, ohne ihren Datensatz finden zu müssen."
+      ],
+      "hinweise": [
+       {
+        "text": "alle drei gleiche Diagnose, Wissen über Teilnahme verrät die Diagnose",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Verallgemeinerung des Alters, mit der die Studie l mindestens 2 erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Altersgruppen 20-29 und 30-39 werden zu 20-39 zusammengefasst. Die neue Gruppe (20-39, 72***) hat sechs Datensätze mit drei verschiedenen Diagnosen; die Gruppe 40-49 bleibt mit zwei Diagnosen."
+      ],
+      "hinweise": [
+       {
+        "text": "20-29 und 30-39 zu 20-39 zusammenfassen oder gleichwertig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob es genügt, nur die Postleitzahl weiter zu verallgemeinern (7****), um l mindestens 2 zu erreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die Gruppen werden nach Alter und PLZ gebildet. Auch mit 7**** bleibt die Gruppe 20-29 bei drei Datensätzen mit nur einer Diagnose, l bleibt 1; die PLZ trennt diese Gruppe von keiner anderen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Gruppe 20-29 bleibt mit einer Diagnose, l bleibt 1",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Nachteil die Verallgemeinerung für die Studie zur Therapiedauer hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Altersspanne wird doppelt so groß. Unterschiede in der Therapiedauer zwischen Zwanzig- und Dreißigjährigen sind nicht mehr auswertbar; die Aussagekraft sinkt."
+      ],
+      "hinweise": [
+       {
+        "text": "Informationsverlust, Altersunterschiede nicht mehr auswertbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum auch l = 2 bei der Gruppe 40-49 nur begrenzt schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zwei der drei Personen haben eine Hüftprothese. Wer eine Person der Gruppe kennt, kann mit zwei Dritteln Wahrscheinlichkeit auf die Hüftprothese schließen; verschiedene Werte schützen wenig, wenn ein Wert stark überwiegt."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Wert überwiegt (zwei von drei), hohe Trefferwahrscheinlichkeit",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u648",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 648,
+   "firma": "Steuerkanzlei Lerchenfeld",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Lerchenfeld erstellt für ihre Mandanten monatliche Auswertungen mit Umsätzen, Gehältern und Kontoständen. Bisher gehen die PDF-Dateien als normaler E-Mail-Anhang hinaus. Ein Mandant hat kürzlich eine gefälschte E-Mail im Namen der Kanzlei mit geänderter Bankverbindung erhalten."
+   ],
+   "aufgabe": {
+    "titel": "Monatsauswertungen einer Steuerkanzlei signiert und verschlüsselt an Mandanten senden",
+    "punkte": 22,
+    "einleitung": [
+     "Die Kanzlei möchte sicherstellen, dass niemand die Auswertungen mitlesen kann und dass Mandanten Fälschungen erkennen. Kanzlei und Mandanten haben je ein Schlüsselpaar mit Zertifikat."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Schutzziele, um die es der Kanzlei geht."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Vertraulichkeit",
+       "Integrität",
+       "Authentizität",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welches Verfahren welches dieser Schutzziele sichert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Verschlüsselung sichert die Vertraulichkeit. Die digitale Signatur sichert Integrität und Authentizität."
+      ],
+      "hinweise": [
+       {
+        "text": "Verschlüsselung für Vertraulichkeit",
+        "punkte": 1
+       },
+       {
+        "text": "Signatur für Integrität und Authentizität",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Schlüssel, mit dem die Kanzlei die Auswertung signiert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "privater Schlüssel der Kanzlei",
+        "öffentlicher Schlüssel der Kanzlei",
+        "privater Schlüssel des Mandanten",
+        "öffentlicher Schlüssel des Mandanten"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Signiert wird mit dem privaten Schlüssel der Kanzlei; nur sie besitzt ihn, jeder kann mit ihrem öffentlichen Schlüssel prüfen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Schlüssel, mit dem die Kanzlei die Auswertung für den Mandanten verschlüsselt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "privater Schlüssel der Kanzlei",
+        "öffentlicher Schlüssel der Kanzlei",
+        "privater Schlüssel des Mandanten",
+        "öffentlicher Schlüssel des Mandanten"
+       ],
+       "richtig": [
+        3
+       ]
+      },
+      "loesung": [
+       "Verschlüsselt wird mit dem öffentlichen Schlüssel des Mandanten (in der Praxis ein zufälliger Sitzungsschlüssel, der damit verschlüsselt wird); entschlüsseln kann nur der Mandant mit seinem privaten Schlüssel."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Schritte, mit denen der Mandant die Signatur prüft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Mandant berechnet selbst den Hashwert der Datei. Er entschlüsselt die Signatur mit dem öffentlichen Schlüssel der Kanzlei aus ihrem Zertifikat und erhält den Hashwert der Kanzlei. Stimmen beide überein, ist die Datei unverändert und stammt von der Kanzlei."
+      ],
+      "hinweise": [
+       {
+        "text": "eigenen Hashwert der Datei berechnen",
+        "punkte": 1
+       },
+       {
+        "text": "Signatur mit öffentlichem Schlüssel der Kanzlei prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich der Hashwerte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Signatur allein den Mandanten vor der gefälschten E-Mail mit geänderter Bankverbindung geschützt hätte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur, wenn der Mandant jede Nachricht der Kanzlei auf eine gültige Signatur mit ihrem Zertifikat prüft und unsignierte Nachrichten nicht beachtet. Die Fälschung hätte keine gültige Signatur der Kanzlei gehabt; ohne diese Prüfung hilft die Signatur nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "nur wenn der Mandant jede Nachricht prüft und unsignierte ablehnt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Zertifikat der Kanzlei von einer vertrauenswürdigen Stelle stammen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Zertifikat bestätigt, dass der öffentliche Schlüssel wirklich zur Kanzlei gehört. Könnte jeder ein Zertifikat im Namen der Kanzlei ausstellen, könnte ein Fälscher eigene Schlüssel unterschieben und gültige Signaturen erzeugen."
+      ],
+      "hinweise": [
+       {
+        "text": "bestätigt Zugehörigkeit des öffentlichen Schlüssels, sonst Schlüssel unterschiebbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Kanzlei die Auswertung zuerst signiert und danach verschlüsselt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Signatur bezieht sich auf den lesbaren Inhalt, den die Kanzlei erstellt hat. Der Mandant entschlüsselt zuerst und prüft dann die Signatur über genau diesen Inhalt; zugleich bleibt die Signatur für Dritte unsichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Signatur über den lesbaren Inhalt, Prüfung nach dem Entschlüsseln",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u649",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 649,
+   "firma": "Molkereigenossenschaft Weidenquell eG",
+   "ausgangssituation": [
+    "Die Molkereigenossenschaft Weidenquell eG erhält jeden Tag von 140 Höfen eine CSV-Datei mit den gelieferten Milchmengen. Nach diesen Mengen wird das Milchgeld bezahlt. Die Dateien werden per SFTP auf einen Server geladen und von einer Ladestrecke in das Abrechnungssystem übernommen."
+   ],
+   "aufgabe": {
+    "titel": "Milchmengen-Lieferungen einer Molkereigenossenschaft gegen Manipulation absichern",
+    "punkte": 22,
+    "einleitung": [
+     "Bisher legt jeder Hof eine zweite Datei mit dem MD5-Wert der CSV-Datei daneben. Ein Prüfbericht schlägt vor, auf SHA-256 umzustellen oder einen HMAC mit einem geheimen Schlüssel je Hof zu verwenden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Eigenschaften einer kryptografischen Hashfunktion."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausgabe fester Länge für beliebig lange Eingaben",
+       "Einwegfunktion: aus dem Hashwert ist die Eingabe nicht berechenbar",
+       "kollisionsresistent: zwei Eingaben mit gleichem Wert sind praktisch nicht zu finden",
+       "kleine Änderung der Eingabe ergibt einen völlig anderen Wert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum MD5 nicht mehr verwendet werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für MD5 lassen sich Kollisionen heute in kurzer Zeit erzeugen. Ein Angreifer kann zwei Dateien mit gleichem MD5-Wert herstellen; die Kollisionsresistenz ist gebrochen."
+      ],
+      "hinweise": [
+       {
+        "text": "Kollisionen in kurzer Zeit erzeugbar, gilt als gebrochen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Hexadezimalzeichen ein SHA-256-Wert hat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeichen",
+       "ergebnis": 64,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "256 Bit / 4 Bit je Hexadezimalzeichen = 64 Zeichen"
+      ],
+      "hinweise": [
+       {
+        "text": "4 Bit je Hexadezimalzeichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein SHA-256-Wert in einer Datei neben der CSV-Datei vor absichtlicher Manipulation auf dem Server schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Wer die CSV-Datei auf dem Server ändern kann, kann auch den SHA-256-Wert neu berechnen und die zweite Datei ersetzen. Der Wert schützt nur vor zufälligen Übertragungsfehlern."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Angreifer berechnet den Wert neu und ersetzt beide Dateien",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein HMAC mit geheimem Schlüssel je Hof diesen Angriff verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "In den HMAC geht ein geheimer Schlüssel ein, den nur der Hof und die Molkerei kennen. Wer die Datei ändert, kann ohne den Schlüssel keinen passenden HMAC berechnen; die Ladestrecke erkennt die Änderung."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne geheimen Schlüssel kein passender Wert, Änderung wird erkannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Prüfungen die Ladestrecke im Jahr mit 365 Tagen ausführt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Prüfungen",
+       "ergebnis": 51100,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "140 Höfe · 365 Tage = 51 100 Prüfungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Höfe mal Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Ladestrecke mit einer Datei umgeht, deren HMAC nicht passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Datei wird nicht übernommen, sondern in einen Quarantäneordner verschoben. Die Ladestrecke protokolliert den Fall und meldet ihn an Hof und Abrechnung; der Hof liefert die Datei neu, erst dann wird abgerechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht übernehmen, Quarantäne, protokollieren und melden, Neulieferung abwarten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum jeder Hof einen eigenen Schlüssel erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit einem gemeinsamen Schlüssel könnte ein Hof auch gültige Werte für Dateien anderer Höfe erzeugen und deren Mengen ändern. Bei Verlust eines Schlüssels muss nur dieser eine Hof einen neuen erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Hof kann Werte für andere erzeugen, Verlust betrifft nur einen Hof",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
