@@ -54,16 +54,19 @@ public static class EchtSql
     /// <summary>
     /// Wert einer Datenbank-Tabelle wie in der Pruefung (einzige Stelle fuer die Anzeige): NULL, ganze Zahl, Kommazahl
     /// "0.##" mit Komma; in einer Geldspalte (<see cref="EchtDbSpalte.Geld"/>, U525 P12-783 Frage 1 = a) jede Zahl mit
-    /// genau zwei Nachkommastellen ("3,80", "12,00").
+    /// genau zwei Nachkommastellen und ab 1.000 mit Tausenderpunkt ("3,80", "12,00", "1.250,50", "-1.050,00"; Nico 10.12.2026
+    /// 16:37 MEZ, Weisung UP-17). Mehr als zwei Nachkommastellen in einer Geldspalte sind ein Ladefehler (UP-13 Auflage 2),
+    /// darum rundet diese Anzeige nie still.
     /// </summary>
     public static string Anzeige(object? wert, bool geld = false) => wert switch
     {
         null => "NULL",
-        double d => d.ToString(geld ? "0.00" : "0.##", CultureInfo.GetCultureInfo("de-DE")),
-        long l when geld => ((double)l).ToString("0.00", CultureInfo.GetCultureInfo("de-DE")),
+        double d => d.ToString(geld ? GeldFormat : "0.##", CultureInfo.GetCultureInfo("de-DE")),
+        long l when geld => ((double)l).ToString(GeldFormat, CultureInfo.GetCultureInfo("de-DE")),
         long l => l.ToString(CultureInfo.InvariantCulture),
         _ => Convert.ToString(wert, CultureInfo.InvariantCulture) ?? "",
     };
+    private const string GeldFormat = "#,##0.00";
     public static readonly IReadOnlyList<string> Zeigen = ["modell", "modell_und_daten"];
     public const int TabellenMax = 8;
     public const int SpaltenMax = 12;
@@ -137,7 +140,17 @@ public static class EchtSql
                 {
                     throw new EchtLadefehler(tw + ": jede Zeile braucht so viele Werte wie Spalten");
                 }
-                zeilen.Add(werte.Select((w, i) => Wert(w, spalten[i], tw)).ToList());
+                var zeile = werte.Select((w, i) => Wert(w, spalten[i], tw)).ToList();
+                for (var i = 0; i < spalten.Count; i++)
+                {
+                    // UP-13 Auflage 2: Geld nie still runden; mehr als zwei Nachkommastellen = Ladefehler
+                    if (spalten[i].Geld && zeile[i] is double betrag && (decimal)betrag != Math.Round((decimal)betrag, 2))
+                    {
+                        throw new EchtLadefehler(tw + ": Spalte " + spalten[i].Name + ": Geldbetrag "
+                            + betrag.ToString("R", CultureInfo.InvariantCulture) + " hat mehr als zwei Nachkommastellen");
+                    }
+                }
+                zeilen.Add(zeile);
             }
             var schluessel = new HashSet<string>(StringComparer.Ordinal);
             var pks = spalten.Select((s, i) => (s, i)).Where(x => x.s.Pk).Select(x => x.i).ToList();

@@ -129,6 +129,7 @@ GEGENPROBEN = {
         antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
         hinweise=[{"text": "Schirmung", "punkte": 2}, {"text": "Filter", "punkte": 2}]),
     "P12-783 Frage 1 Geldspalten": lambda u: u["anlagen"][0]["tabellen"][1]["spalten"][1].pop("geld"),
+    "UP-17 Geld mit Tausenderpunkt": _set(["ausgangssituation"], ["Die Wartung kostet 1250,50 €."]),
     "Lader-Form": lambda u: teil(u, "a")["hinweise"][0].update(punkte=1),
 }
 
@@ -181,6 +182,8 @@ ZUSATZ = [
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Tage in Tagen."), _set(["aufgabe", "a", "antwort", "ergebnis"], 2.0),
         _set(["aufgabe", "a", "antwort", "einheit"], "Tage"), _set(["aufgabe", "a", "antwort", "toleranz"], 0),
         _set(["aufgabe", "a", "antwort", "_stellen"], {"ergebnis": 2}))),
+    ("UP-17 Geld mit Tausenderpunkt", "UP-17 Leerzeichen als Tausendertrenner", _set(["ausgangssituation"], ["Budget 1 893,00 €."])),
+    ("UP-17 Geld mit Tausenderpunkt", "UP-17 Euro statt €", _set(["ausgangssituation"], ["Die Wartung kostet 380,00 Euro."])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Zelle 2,00 ohne Vorgabe", _zwei_zellen(["2,00", "2.00"])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Lueckenfeld 2,00 Tage ohne Vorgabe", lambda u: (u["aufgabe"]["teile"].append(_luecke("2,00 Tage")),
                                                                                          u["aufgabe"].update(punkte=22))),

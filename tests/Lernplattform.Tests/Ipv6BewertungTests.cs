@@ -29,6 +29,12 @@ public class Ipv6BewertungTests
     [InlineData("::ffff:192.0.2.1", "::ffff:192.0.2.1")]
     [InlineData("0:0:0:0:0:ffff:c000:0201", "::ffff:192.0.2.1")]
     [InlineData("2001:db8:0:0:1:0:0:1", "2001:db8::1:0:0:1")]
+    // UP-13 Auflage 4 (RFC 5952): eine einzelne Nullgruppe wird nie zu "::", die laengste Nullfolge gewinnt,
+    // eine gemappte Adresse in Grossschrift gleicht der kleinen Form
+    [InlineData("2001:db8:0:1:1:1:1:1", "2001:db8:0:1:1:1:1:1")]
+    [InlineData("2001:0:0:1:0:0:0:1", "2001:0:0:1::1")]
+    [InlineData("::FFFF:C000:201", "::ffff:192.0.2.1")]
+    [InlineData("::FFFF:C000:201/128", "::ffff:192.0.2.1/128")]
     public void Normal_KurzLangGemischtUndGrossKlein_GleicheForm(string eingabe, string erwartet) =>
         Assert.Equal(erwartet, EchtBewertung.Normal(EchtSaetze.ArtIpv6, eingabe));
 
@@ -46,6 +52,9 @@ public class Ipv6BewertungTests
     [InlineData("2001:db8::/-1")]
     [InlineData("2001:db8::/64/64")]
     [InlineData("2001:db8::/0064")]
+    [InlineData("2001:db8::/064")]               // UP-13 Auflage 3: fuehrende Null in der Laenge immer abweisen
+    [InlineData("2001:db8::/00")]
+    [InlineData("1:2:3:4:5:6:7::8")]              // "::" fuer null Gruppen bei schon acht Gruppen
     public void Normal_Ungueltig_IstNull(string eingabe) => Assert.Null(EchtBewertung.Normal(EchtSaetze.ArtIpv6, eingabe));
 
     [Fact]

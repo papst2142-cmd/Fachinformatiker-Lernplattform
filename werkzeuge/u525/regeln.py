@@ -84,6 +84,8 @@ REGELN = {
     "P12-782 A3 zwei Antworten je Haekchen": (False, "Haekchen mit zwei Antworten ('; '/'sowie') nur, wenn der Teiltext zwei/je/beide verlangt"),
     "P12-782 A3/R-A7 feste Massnahme": (False, "offene Frage (Massnahme, Vorteil, Grund, Risiko ...) mit Haekchen ohne 'richtige ..., z. B.'"),
     "P12-783 Frage 1 Geldspalten": (False, "Datenbank-Anlage: Spalte mit Geldnamen (Preis, Betrag, Kosten, Umsatz, Gehalt ...) und Zahlentyp ohne \"geld\": true"),
+    "UP-17 Geld mit Tausenderpunkt": (False, "Betrag mit Euro in Lage, Anlagen-Text, Teiltext, Musterloesung, Ersatztext und Haekchen: Einheit '€' (nicht Euro/EUR), "
+                                              "ab 1.000 mit Tausenderpunkt und zwei Stellen ('1.250,50 €'), kein Leerzeichen als Tausendertrenner"),
     "Lader-Form": (True, "jedes Haekchen >= 1 P., Rechenteil: Haekchen + Ergebnis = Punkte"),
 }
 HART = [r for r, (h, _) in REGELN.items() if h]
@@ -149,6 +151,27 @@ def themen_paare(alle, selten=3, mind=3):
             if len(tp) >= mind:
                 paare[(a, b)] = sorted({w for p in tp for w in p[2]})
     return paare
+
+
+GELD_BETRAG = re.compile(r"(?<![\d.,])(-?\d[\d.\u00a0\u202f ]*\d(?:,\d+)?|-?\d(?:,\d+)?)\s?(€|Euro\b|EUR\b)")
+
+
+def geld_betraege(text):
+    """UP-17: Fundtexte fuer Betraege, die nicht "1.250,50 €" (ab 1.000) bzw. "€" schreiben."""
+    funde = []
+    for m in GELD_BETRAG.finditer(text):
+        zahl, einheit = m.group(1), m.group(2)
+        if einheit != "€":
+            funde.append(f"{zahl} {einheit} statt €")
+            continue
+        if re.search(r"\d[\u00a0\u202f ]\d{3}\b", zahl):
+            funde.append(f"{zahl} € Leerzeichen als Tausendertrenner")
+            continue
+        ganz = zahl.split(",")[0].replace(".", "").lstrip("-")
+        if ganz.isdigit() and int(ganz) >= 1000 and not re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+,\d{2}", zahl):
+            funde.append(f"{zahl} € " + ("ohne zwei Nachkommastellen" if re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+(?:,\d*)?", zahl)
+                                         else "ohne Tausenderpunkt"))
+    return funde
 
 
 def tx(x):
@@ -462,6 +485,12 @@ def aufgabe(u, teil, F):
             if n1 != n2 and len(w1) >= 3 and len(w2) >= 3 and len(w1 & w2) / len(w1 | w2) >= 0.6:
                 F["P12-781 A2 Doppelbewertung"].append(f"{k} {n1}/{n2}: fast gleiche Haekchen")
     sql_fallen(u, F)
+    geldtexte = [("Lage", lage)] + [(t["nr"], tx(t.get("text")) + " " + tx(t.get("loesung")) + " "
+                                     + tx((t.get("ersatzwert") or {}).get("text")) + " " + " ".join(h["text"] for h in t.get("hinweise", [])))
+                                    for t in au["teile"]]
+    for wo, gt in geldtexte:  # UP-17 (Nico 16:37 MEZ)
+        for f in geld_betraege(gt):
+            F["UP-17 Geld mit Tausenderpunkt"].append(f"{k} {wo}: {f}")
     for x in u.get("anlagen", []):  # P12-783 Frage 1, UP-08 5
         if x.get("art") == "datenbank":
             for tb in x.get("tabellen", []):

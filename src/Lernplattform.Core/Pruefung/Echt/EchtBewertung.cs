@@ -99,7 +99,7 @@ public static class EchtBewertung
     /// <summary>
     /// U525 (Weisung P12-773 A1): IPv6-Adresse oder -Praefix in genormter Form, null = keine gueltige Angabe. Kurz, lang
     /// und gemischt (fuehrende Nullen, "::", eingebettete IPv4-Form) sowie Gross/Klein ergeben dieselbe Form; Leerraum
-    /// zaehlt nicht ("2001:db8:: /64"). Eine Praefixlaenge "/0" bis "/128" bleibt Teil der Form, darum muss sie mit der
+    /// zaehlt nicht ("2001:db8:: /64"). Eine Praefixlaenge "/0" bis "/128" (ohne fuehrende Null) bleibt Teil der Form, darum muss sie mit der
     /// Loesung uebereinstimmen; ohne Laenge ist es eine Adresse. Zonen ("%eth0"), Klammern und IPv4 allein sind ungueltig.
     /// </summary>
     public static string? Ipv6(string? eingabe)
@@ -109,7 +109,7 @@ public static class EchtBewertung
         if (roh.IndexOf('/', StringComparison.Ordinal) is var strich and >= 0)
         {
             if (!int.TryParse(roh.AsSpan(strich + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var bits) || bits > 128
-                || roh.Length - strich - 1 > 3)
+                || roh.Length - strich - 1 > 3 || (roh.Length - strich - 1 > 1 && roh[strich + 1] == '0'))   // UP-13 Auflage 3: "/064" wie "/0064"
             {
                 return null;
             }
