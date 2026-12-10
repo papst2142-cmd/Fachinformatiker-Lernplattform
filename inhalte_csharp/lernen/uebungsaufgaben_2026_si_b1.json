@@ -11412,6 +11412,3962 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u125",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 125,
+   "firma": "Getränkelogistik Quellgrund GmbH",
+   "ausgangssituation": [
+    "Die Getränkelogistik Quellgrund GmbH zieht mit ihren Servern in einen neuen Serverraum. Die Vorgänge stehen in Anlage 1 (Dauer in Arbeitstagen)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge des Umzugs",
+     "spalten": [
+      "Vorgang",
+      "Beschreibung",
+      "Dauer in Arbeitstagen",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Planung",
+       "5",
+       "keiner"
+      ],
+      [
+       "B",
+       "Hardware bestellen und liefern",
+       "12",
+       "A"
+      ],
+      [
+       "C",
+       "Racks und Stromversorgung einrichten",
+       "6",
+       "A"
+      ],
+      [
+       "D",
+       "Netzwerk im neuen Raum aufbauen",
+       "8",
+       "C"
+      ],
+      [
+       "E",
+       "Servermigration vorbereiten",
+       "6",
+       "A"
+      ],
+      [
+       "F",
+       "Umzug der Server",
+       "4",
+       "B, D, E"
+      ],
+      [
+       "G",
+       "Test und Abnahme",
+       "3",
+       "F"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Serverraumumzug mit dem Netzplan beschleunigen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen den Umzug mit einem Netzplan."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zeitpunkte des Netzplans in Arbeitstagen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "frühestes Ende von B in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "17"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frühestes Ende von D in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "19"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frühestes Ende von E in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "11"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frühester Anfang von F in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "19"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Projektdauer in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "26"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 0 bis 5; B: 5 bis 17; C: 5 bis 11; D: 11 bis 19; E: 5 bis 11",
+       "F beginnt nach dem spätesten Vorgänger (D) bei 19 und endet bei 23",
+       "G: 23 bis 26; Projektdauer 26 Arbeitstage"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie alle Vorgänge auf dem kritischen Pfad."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+       ],
+       "richtig": [
+        0,
+        2,
+        3,
+        5,
+        6
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "kritischer Pfad A - C - D - F - G (längster Weg, 26 Tage)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Gesamtpuffer und freien Puffer der Vorgänge B und E in Arbeitstagen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gesamtpuffer von B in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "freier Puffer von B in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gesamtpuffer von E in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "freier Puffer von E in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B: spätestes Ende 19 (Anfang von F), frühestes Ende 17: Gesamtpuffer 2; F beginnt frühestens bei 19: freier Puffer 2",
+       "E: 19 − 11 = 8 Tage Gesamtpuffer, freier Puffer ebenfalls 8"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500 €). Ergänzen Sie die günstigste Lösung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Verkürzung von C in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verkürzung von D in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verkürzung von F in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Mehrkosten in €",
+         "art": "zahl",
+         "loesung": [
+          "2700"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 Tage einsparen. Günstigster Schritt: C um 2 Tage (1.200 €); der Weg über C und D endet dann bei 17, gleich lang wie der Weg über B: Projektdauer 24.",
+       "Eine Verkürzung von D bringt jetzt nichts, weil B (nicht verkürzbar) ebenfalls kritisch ist. F um 1 Tag (1.500 €) wirkt auf beide Wege: 23 Tage.",
+       "Mehrkosten 1.200 € + 1.500 € = 2.700 €"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Verkürzung von D nach der Verkürzung von C keinen Zeitgewinn mehr bringt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach der Verkürzung von C sind die Wege über B und über C und D gleich lang (beide 17 Tage bis F). F wartet auf beide Vorgänger; solange B nicht kürzer wird, beginnt F nicht früher, auch wenn D kürzer ist."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei gleich lange kritische Wege, B nicht verkürzbar, F wartet auf den späteren Vorgänger",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u126",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 126,
+   "firma": "Elektrogeräte Schwanenhof GmbH",
+   "ausgangssituation": [
+    "Die Elektrogeräte Schwanenhof GmbH tauscht alle Arbeitsplatzrechner aus (Client-Rollout, Budget 45.000 €). Am Stichtag liegt der Stand aus Anlage 1 vor. Der Fortschritt wird nach der 50/50-Regel bewertet: begonnen = 50 %, fertig = 100 %."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Stand der Arbeitspakete am Stichtag",
+     "spalten": [
+      "Arbeitspaket",
+      "Plankosten",
+      "Stand laut Plan",
+      "tatsächlicher Stand",
+      "Istkosten"
+     ],
+     "zeilen": [
+      [
+       "AP1 Konzept",
+       "8.000 €",
+       "fertig",
+       "fertig",
+       "9.000 €"
+      ],
+      [
+       "AP2 Image erstellen",
+       "6.000 €",
+       "fertig",
+       "fertig",
+       "5.500 €"
+      ],
+      [
+       "AP3 Pilotphase",
+       "4.000 €",
+       "fertig",
+       "begonnen",
+       "3.000 €"
+      ],
+      [
+       "AP4 Rollout Welle 1",
+       "12.000 €",
+       "begonnen",
+       "begonnen",
+       "7.000 €"
+      ],
+      [
+       "AP5 Rollout Welle 2",
+       "12.000 €",
+       "nicht begonnen",
+       "nicht begonnen",
+       "0 €"
+      ],
+      [
+       "AP6 Abschluss",
+       "3.000 €",
+       "nicht begonnen",
+       "nicht begonnen",
+       "0 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fertigstellungswert mit der 50/50-Regel ermitteln",
+    "punkte": 20,
+    "einleitung": [
+     "Sie werten den Projektstand aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte zum Stichtag in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Planwert in €",
+         "art": "zahl",
+         "loesung": [
+          "24000"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Fertigstellungswert in €",
+         "art": "zahl",
+         "loesung": [
+          "22000"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Istkosten in €",
+         "art": "zahl",
+         "loesung": [
+          "24500"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Planwert: AP1 8.000 + AP2 6.000 + AP3 4.000 + 50 % von AP4 6.000 = 24.000 €",
+       "Fertigstellungswert: 8.000 + 6.000 + 50 % von 4.000 = 2.000 + 50 % von 12.000 = 6.000, zusammen 22.000 €",
+       "Istkosten: 9.000 + 5.500 + 3.000 + 7.000 = 24.500 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Abweichungen in Euro mit Vorzeichen und die beiden Indizes. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kostenabweichung in € in €",
+         "art": "zahl",
+         "loesung": [
+          "-2500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Terminabweichung in € in €",
+         "art": "zahl",
+         "loesung": [
+          "-2000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kostenindex in €",
+         "art": "zahl",
+         "loesung": [
+          "0,90"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Terminindex in €",
+         "art": "zahl",
+         "loesung": [
+          "0,92"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Kostenabweichung: 22.000 € − 24.500 € = −2.500 €",
+       "Terminabweichung: 22.000 € − 24.000 € = −2.000 €",
+       "Kostenindex: 22.000 / 24.500 = 0,898 ≈ 0,90",
+       "Terminindex: 22.000 / 24.000 = 0,917 ≈ 0,92"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Werten die Prognose der Gesamtkosten in Euro, wenn die Kostenentwicklung so bleibt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 50113.64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50000
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie mit dem gerundeten Kostenindex aus b), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "45.000 € / (22.000 / 24.500) = 45.000 € · 24.500 / 22.000 = 50.113,64 €",
+       "(mit dem gerundeten Index 0,90: 50.000,00 €)"
+      ],
+      "hinweise": [
+       {
+        "text": "Budget durch den Kostenindex geteilt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum man den Fortschritt mit festen Regeln wie 50/50 bewertet statt mit geschätzten Prozentwerten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Geschätzte Prozentwerte sind subjektiv; Arbeitspakete stehen oft lange bei \"90 % fertig\", der Fortschritt wirkt zu gut. Feste Regeln sind einfach und nachprüfbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Schätzungen subjektiv und zu optimistisch, feste Regeln nachprüfbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Fertigstellungswert nach der 0/100-Regel in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 14000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "nur fertige Pakete zählen: AP1 8.000 € + AP2 6.000 € = 14.000 €"
+      ],
+      "hinweise": [
+       {
+        "text": "nur fertige Arbeitspakete gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Projekt nach dem Stand am Stichtag im Budget bleibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: Der Kostenindex liegt unter 1, für jeden Euro Fortschritt wird mehr ausgegeben als geplant. Bleibt es so, kostet das Projekt rund 50.100 € und überschreitet das Budget von 45.000 € um gut 5.000 €."
+      ],
+      "hinweise": [
+       {
+        "text": "Kostenindex unter 1 bzw. Prognose über 45.000 €, also Budget überschritten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u127",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 127,
+   "firma": "Holzhandel Eichenried GmbH",
+   "ausgangssituation": [
+    "Die Holzhandel Eichenried GmbH migriert ihre Warenwirtschaft auf ein neues ERP-System. Für das Projekt wurden die Risiken und Maßnahmen aus Anlage 1 ermittelt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Risiken der ERP-Migration",
+     "spalten": [
+      "Risiko",
+      "Wahrscheinlichkeit",
+      "Schaden",
+      "Maßnahme",
+      "Kosten der Maßnahme",
+      "Wahrscheinlichkeit danach"
+     ],
+     "zeilen": [
+      [
+       "R1 Datenmigration fehlerhaft",
+       "30 %",
+       "40.000 €",
+       "Probemigration",
+       "5.500 €",
+       "10 %"
+      ],
+      [
+       "R2 Schlüsselperson fällt aus",
+       "20 %",
+       "25.000 €",
+       "Vertretung einarbeiten",
+       "4.200 €",
+       "5 %"
+      ],
+      [
+       "R3 Hardware kommt zu spät",
+       "40 %",
+       "10.000 €",
+       "früher bestellen",
+       "500 €",
+       "10 %"
+      ],
+      [
+       "R4 Anwender lehnen das System ab",
+       "50 %",
+       "15.000 €",
+       "Schulungen",
+       "3.200 €",
+       "20 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Risikoreserve für eine ERP-Migration berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Der Risikowert ist der Erwartungswert: Eintrittswahrscheinlichkeit · Schaden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Risikowerte ohne Maßnahmen und die Risikoreserve in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Risikowert R1 in €",
+         "art": "zahl",
+         "loesung": [
+          "12000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikowert R2 in €",
+         "art": "zahl",
+         "loesung": [
+          "5000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikowert R3 in €",
+         "art": "zahl",
+         "loesung": [
+          "4000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikowert R4 in €",
+         "art": "zahl",
+         "loesung": [
+          "7500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikoreserve in €",
+         "art": "zahl",
+         "loesung": [
+          "28500"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1: 0,3 · 40.000 € = 12.000 €",
+       "R2: 0,2 · 25.000 € = 5.000 €",
+       "R3: 0,4 · 10.000 € = 4.000 €",
+       "R4: 0,5 · 15.000 € = 7.500 €",
+       "Reserve: 28.500 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Nutzen jeder Maßnahme in Euro (Senkung des Risikowerts minus Maßnahmenkosten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzen Maßnahme R1 in €",
+         "art": "zahl",
+         "loesung": [
+          "2500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzen Maßnahme R2 in €",
+         "art": "zahl",
+         "loesung": [
+          "-450"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Nutzen Maßnahme R3 in €",
+         "art": "zahl",
+         "loesung": [
+          "2500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzen Maßnahme R4 in €",
+         "art": "zahl",
+         "loesung": [
+          "1300"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1: 12.000 € − 0,1 · 40.000 € = 8.000 €; minus 5.500 € = 2.500 €",
+       "R2: 5.000 € − 0,05 · 25.000 € = 3.750 €; minus 4.200 € = −450 €",
+       "R3: 4.000 € − 0,1 · 10.000 € = 3.000 €; minus 500 € = 2.500 €",
+       "R4: 7.500 € − 0,2 · 15.000 € = 4.500 €; minus 3.200 € = 1.300 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Beträge in Euro, wenn nur die Maßnahmen mit positivem Nutzen umgesetzt werden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "neue Risikoreserve in €",
+         "art": "zahl",
+         "loesung": [
+          "13000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikoreserve plus Maßnahmenkosten in €",
+         "art": "zahl",
+         "loesung": [
+          "22200"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "neue Reserve: R1 4.000 € + R2 5.000 € + R3 1.000 € + R4 3.000 € = 13.000 €",
+       "Maßnahmen: 5.500 € + 500 € + 3.200 € = 9.200 €; zusammen 22.200 € statt 28.500 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier grundsätzlichen Strategien im Umgang mit Risiken."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vermeiden (Ursache beseitigen)",
+       "vermindern (Wahrscheinlichkeit oder Schaden senken)",
+       "übertragen (z. B. Versicherung, Vertrag mit Dienstleister)",
+       "akzeptieren (bewusst tragen, Reserve bilden)"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Maßnahme gegen R2 trotz des negativen Nutzens sinnvoll sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Verlust ist klein und beruht auf Schätzungen. Hängt das Wissen an einer Person, bleibt das Unternehmen auch nach dem Projekt verwundbar; eine eingearbeitete Vertretung verbessert dauerhaft die Betriebssicherheit."
+      ],
+      "hinweise": [
+       {
+        "text": "Schätzwerte und dauerhafter Nutzen der Vertretung über das Projekt hinaus",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u128",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 128,
+   "firma": "Fensterbau Hollmann KG",
+   "ausgangssituation": [
+    "Die Fensterbau Hollmann KG führt ein Ticketsystem für den IT-Support ein. Die gesammelten Arbeitspakete mit ihrem Aufwand in Personentagen (PT) stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gesammelte Arbeitspakete",
+     "spalten": [
+      "Arbeitspaket",
+      "Aufwand in PT"
+     ],
+     "zeilen": [
+      [
+       "Ist-Aufnahme der Supportprozesse",
+       "3"
+      ],
+      [
+       "Anforderungen festlegen",
+       "4"
+      ],
+      [
+       "Produktauswahl",
+       "3"
+      ],
+      [
+       "Server bereitstellen",
+       "2"
+      ],
+      [
+       "Installation und Konfiguration",
+       "5"
+      ],
+      [
+       "Anbindung an das Active Directory",
+       "2"
+      ],
+      [
+       "E-Mail-Anbindung",
+       "1"
+      ],
+      [
+       "Test",
+       "3"
+      ],
+      [
+       "Schulung der Supportmitarbeiter",
+       "2"
+      ],
+      [
+       "Anleitung für Anwender",
+       "1"
+      ],
+      [
+       "Inbetriebnahme und Abnahme",
+       "1"
+      ],
+      [
+       "Dokumentation",
+       "2"
+      ],
+      [
+       "Projektmanagement",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Projektstrukturplan für die Einführung eines Ticketsystems",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Personentag hat 8 Stunden, eine Stunde kostet 75 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen phasenorientierten, nummerierten Projektstrukturplan mit den fünf Teilprojekten Projektmanagement, Analyse, Realisierung, Einführung und Abschluss."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 Projektmanagement: 1.1 Projektmanagement",
+       "2 Analyse: 2.1 Ist-Aufnahme, 2.2 Anforderungen festlegen, 2.3 Produktauswahl",
+       "3 Realisierung: 3.1 Server bereitstellen, 3.2 Installation und Konfiguration, 3.3 Anbindung an das Active Directory, 3.4 E-Mail-Anbindung",
+       "4 Einführung: 4.1 Test, 4.2 Schulung der Supportmitarbeiter, 4.3 Anleitung für Anwender, 4.4 Inbetriebnahme und Abnahme",
+       "5 Abschluss: 5.1 Dokumentation"
+      ],
+      "hinweise": [
+       {
+        "text": "fünf Teilprojekte nummeriert",
+        "punkte": 2
+       },
+       {
+        "text": "alle 13 Arbeitspakete dem passenden Teilprojekt zugeordnet",
+        "punkte": 2
+       },
+       {
+        "text": "Arbeitspakete mit Teilnummern, z. B. 2.1",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Aufwand der Teilprojekte in Personentagen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Analyse in PT",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Realisierung in PT",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einführung in PT",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "gesamtes Projekt in PT",
+         "art": "zahl",
+         "loesung": [
+          "32"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Projektmanagement 3 PT; Analyse 3 + 4 + 3 = 10 PT; Realisierung 2 + 5 + 2 + 1 = 10 PT",
+       "Einführung 3 + 2 + 1 + 1 = 7 PT; Abschluss 2 PT; gesamt 32 PT"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Personalkosten des Projekts in Euro mit 15 % Risikozuschlag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 22080,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 PT · 8 h · 75 € = 19.200 €",
+       "19.200 € · 1,15 = 22.080 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Personentage in Stunden und Euro umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "15 % Zuschlag aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Inhalte einer Arbeitspaketbeschreibung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Nummer und Name",
+       "Verantwortlicher",
+       "Ziel und Ergebnis",
+       "Tätigkeiten",
+       "Aufwand und Kosten",
+       "Voraussetzungen und Schnittstellen",
+       "Abnahmekriterien"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie den Projektstrukturplan mit dem Ablaufplan."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Inhalt: Der Projektstrukturplan zeigt vollständig, was zu tun ist (alle Arbeitspakete); der Ablaufplan (z. B. Netzplan, Gantt-Diagramm) zeigt, wann und in welcher Reihenfolge.",
+       "Abhängigkeiten und Zeit: Der Projektstrukturplan enthält keine Reihenfolge und keine Termine; der Ablaufplan legt Abhängigkeiten und Dauer fest."
+      ],
+      "hinweise": [
+       {
+        "text": "Inhalt verglichen: was zu tun ist gegen zeitliche Ordnung",
+        "punkte": 2
+       },
+       {
+        "text": "Reihenfolge und Termine nur im Ablaufplan",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u129",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 129,
+   "firma": "Logistikpark Ostwind GmbH",
+   "ausgangssituation": [
+    "Bei der Logistikpark Ostwind GmbH arbeitet ein einziger Netzwerkadministrator. Er arbeitet 40 Stunden in der Woche, davon 30 % im Tagesgeschäft. Zwei Projekte brauchen ihn:"
+   ],
+   "aufgabe": {
+    "titel": "Ressourcenkonflikt um den einzigen Netzwerkspezialisten",
+    "punkte": 21,
+    "einleitung": [
+     "Projekt A (Firewallmigration): 70 Stunden, geplant gleichmäßig in KW 10 und KW 11. Die Lizenz der alten Firewall läuft Ende KW 12 ab.",
+     "Projekt B (WLAN-Ausbau): 42 Stunden, geplant gleichmäßig in KW 10 bis KW 12. Fertig sein muss es Ende KW 13."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des ursprünglichen Plans in Stunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Projektkapazität je Woche in h",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Bedarf beider Projekte in KW 10 in h",
+         "art": "zahl",
+         "loesung": [
+          "49"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Überlast in KW 10 in h",
+         "art": "zahl",
+         "loesung": [
+          "21"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "freie Kapazität in KW 12 in h",
+         "art": "zahl",
+         "loesung": [
+          "14"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Projektkapazität: 40 h · 0,7 = 28 h",
+       "Bedarf A: 70 h / 2 = 35 h je Woche (KW 10, 11); Bedarf B: 42 h / 3 = 14 h je Woche (KW 10 bis 12)",
+       "KW 10 und KW 11: 35 h + 14 h = 49 h, Überlast 21 h",
+       "KW 12: Bedarf 14 h, frei 14 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Projekt A erhält Vorrang und wird so früh wie möglich bearbeitet. Ergänzen Sie den Einsatzplan nach dem Kapazitätsabgleich in Stunden."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Projekt A in KW 10 in h",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Projekt A in KW 11 in h",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Projekt A in KW 12 in h",
+         "art": "zahl",
+         "loesung": [
+          "14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Projekt B in KW 12 in h",
+         "art": "zahl",
+         "loesung": [
+          "14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Projekt B in KW 13 in h",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "A: KW 10 28 h, KW 11 28 h, KW 12 14 h (zusammen 70 h, fertig Ende KW 12)",
+       "B: Restkapazität KW 12 14 h, KW 13 28 h (zusammen 42 h, fertig Ende KW 13)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Projekt A Vorrang erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "A hat den härteren Termin: Läuft die Lizenz der alten Firewall Ende KW 12 ab, ist das Netz ungeschützt oder ohne Updates. B hat eine Woche mehr Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "fester Termin durch das Lizenzende mit Folgen für die Sicherheit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der neue Plan riskant ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Plan nutzt die ganze Kapazität von 4 · 28 = 112 Stunden; es gibt keinen Puffer. Eine Störung im Tagesgeschäft, Krankheit oder ein Mehraufwand verschiebt sofort einen Termin."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Reserve, jede Störung verschiebt einen Termin",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Möglichkeiten, den Konflikt zu lösen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "externe Unterstützung einkaufen",
+       "Tagesgeschäft zeitweise an Kollegen abgeben",
+       "Umfang von B verringern oder in Stufen umsetzen",
+       "begrenzte Mehrarbeit im Rahmen des Arbeitszeitgesetzes",
+       "einen zweiten Mitarbeiter einarbeiten"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wer über die Priorität der Projekte entscheidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nicht der Mitarbeiter, sondern der Auftraggeber bzw. das Multiprojektmanagement oder der Lenkungsausschuss. Die Projektleiter melden den Konflikt früh und legen eine Entscheidungsvorlage vor."
+      ],
+      "hinweise": [
+       {
+        "text": "Auftraggeber bzw. Lenkungsausschuss entscheidet nach Meldung der Projektleiter",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u130",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 130,
+   "firma": "Kurierdienst Blitzrad GmbH",
+   "ausgangssituation": [
+    "Bei der Kurierdienst Blitzrad GmbH arbeitet ein Scrum-Team aus fünf Entwicklern in Sprints von zwei Wochen (10 Arbeitstage). In den letzten drei Sprints wurden 34, 27 und 32 Story Points erledigt."
+   ],
+   "aufgabe": {
+    "titel": "Sprintplanung mit Velocity und Teamkapazität",
+    "punkte": 20,
+    "einleitung": [
+     "Im nächsten Sprint hat ein Entwickler 3 Tage Urlaub, außerdem fällt ein Feiertag in den Sprint. Das Product Backlog ist geordnet: Story A (8 Story Points), B (5), C (13), D (3), E (5), F (8)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Velocity in Story Points."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Story Points",
+       "ergebnis": 31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(34 + 27 + 32) / 3 = 93 / 3 = 31 Story Points"
+      ],
+      "hinweise": [
+       {
+        "text": "Story Points der drei Sprints addiert",
+        "punkte": 1
+       },
+       {
+        "text": "durch drei geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kapazität des Teams in Personentagen und den Anteil des nächsten Sprints an einem normalen Sprint in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "normaler Sprint in PT in %",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nächster Sprint in PT in %",
+         "art": "zahl",
+         "loesung": [
+          "42"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anteil in % in %",
+         "art": "zahl",
+         "loesung": [
+          "84"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "normal: 5 · 10 = 50 PT",
+       "nächster Sprint: 50 − 3 (Urlaub) − 5 (Feiertag für alle) = 42 PT",
+       "42 / 50 = 84 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Story Points, die das Team einplanen sollte, abgerundet auf ganze Story Points."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Story Points",
+       "ergebnis": 26,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "31 · 0,84 = 26,04, abgerundet 26 Story Points"
+      ],
+      "hinweise": [
+       {
+        "text": "Velocity mit dem Anteil 84 % multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Punkte abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stories, die das Team in der Reihenfolge des Backlogs in den Sprint aufnimmt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+       ],
+       "richtig": [
+        0,
+        1,
+        2
+       ]
+      },
+      "loesung": [
+       "A (8) + B (5) + C (13) = 26 Story Points; D würde die Grenze überschreiten und bleibt im Backlog."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wer entscheidet, wie viel in den Sprint kommt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Product Owner ordnet das Backlog; die Entwickler entscheiden selbst, wie viel sie im Sprint schaffen, und formulieren mit ihm ein Sprint-Ziel. Die Prognose ist ein Richtwert, keine Zusage."
+      ],
+      "hinweise": [
+       {
+        "text": "Product Owner ordnet, Entwickler bestimmen die Menge",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Story C ist zu groß und unklar. Beschreiben Sie zwei Schritte, mit denen das Team damit umgeht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Story vor dem Sprint verfeinern (Refinement) und in kleinere Stories mit eigenem Nutzen teilen.",
+       "Erfüllt sie die Definition of Ready nicht, kommt sie noch nicht in den Sprint; D und E rücken nach.",
+       "Offene Fragen mit dem Product Owner klären und Akzeptanzkriterien ergänzen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Story verfeinern und teilen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Definition of Ready, nächste Stories rücken nach",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u131",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 131,
+   "firma": "Systemhaus Weitblick GmbH",
+   "ausgangssituation": [
+    "Sie arbeiten bei der Systemhaus Weitblick GmbH. Das Systemhaus modernisiert zum Festpreis von 38.000 € netto das WLAN in den Büros der Steuerberatung Hartlieb. In der dritten Projektwoche bittet der Kunde den Techniker vor Ort, \"schnell noch\" das Lager mit WLAN zu versorgen."
+   ],
+   "aufgabe": {
+    "titel": "Nachforderung des Kunden im Festpreisprojekt",
+    "punkte": 20,
+    "einleitung": [
+     "Für das Lager wären nötig: 6 Access Points (Einkauf je 420 €, Aufschlag 20 %), 6 Netzwerkdosen durch einen Elektro-Subunternehmer (je 180 €, Aufschlag 10 %) und 2,5 Personentage Arbeit zu je 8 Stunden zu 95 € je Stunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Techniker den Wunsch nicht sofort umsetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Wunsch gehört nicht zum vereinbarten Festpreisumfang. Auf Zuruf umgesetzt, trägt das Systemhaus die Kosten, Termine geraten in Gefahr, und es fehlt eine Entscheidung des Kunden über Preis und Umfang. Der Techniker nimmt den Wunsch auf und gibt ihn an die Projektleitung."
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung außerhalb des Festpreisumfangs, Entscheidung über Projektleitung und Kunde",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte eines Änderungsantrags (Change Request) in ihrer Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Änderungsantrag schriftlich erfassen.",
+       "Auswirkungen auf Kosten, Termine, Qualität und Risiken prüfen und ein Nachtragsangebot erstellen.",
+       "Entscheidung durch den Kunden bzw. das Änderungsgremium; bei Zustimmung Vertrag, Pflichtenheft und Projektplan anpassen und dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge mit Beschreibung, z. B. Antrag schriftlich erfassen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge mit Beschreibung, z. B. Auswirkungen prüfen und Nachtrag anbieten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge mit Beschreibung, z. B. Entscheidung und Anpassung der Pläne",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Nachtrag netto und den neuen Auftragswert in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Access Points in €",
+         "art": "zahl",
+         "loesung": [
+          "3024"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Netzwerkdosen in €",
+         "art": "zahl",
+         "loesung": [
+          "1188"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Arbeit in €",
+         "art": "zahl",
+         "loesung": [
+          "1900"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nachtrag in €",
+         "art": "zahl",
+         "loesung": [
+          "6112"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neuer Auftragswert in €",
+         "art": "zahl",
+         "loesung": [
+          "44112"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Access Points: 420 € · 1,2 = 504 €; 6 · 504 € = 3.024 €",
+       "Dosen: 180 € · 1,1 = 198 €; 6 · 198 € = 1.188 €",
+       "Arbeit: 2,5 · 8 h · 95 € = 1.900 €",
+       "Nachtrag: 3.024 € + 1.188 € + 1.900 € = 6.112 € netto",
+       "neuer Auftragswert: 38.000 € + 6.112 € = 44.112 € netto"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Folgen, wenn solche Wünsche regelmäßig ohne Verfahren umgesetzt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "der Umfang wächst schleichend (Scope Creep)",
+       "Gewinn sinkt, weil das Systemhaus die Mehrkosten trägt",
+       "Termine geraten in Gefahr",
+       "Gewährleistung und Abnahme sind für nicht vereinbarte Leistungen unklar",
+       "die Dokumentation stimmt nicht mehr",
+       "der Kunde erwartet weitere kostenlose Zusatzleistungen"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum beim Festpreis das Systemhaus die Kosten ungeplanter Zusatzleistungen trägt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim Festpreis zahlt der Kunde für den vereinbarten Umfang einen festen Betrag, unabhängig vom Aufwand. Leistungen ohne Nachtrag sind darin nicht enthalten und können nachträglich kaum berechnet werden; der Mehraufwand geht zulasten des Systemhauses."
+      ],
+      "hinweise": [
+       {
+        "text": "fester Betrag für vereinbarten Umfang, Mehraufwand ohne Nachtrag geht zulasten des Systemhauses",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u132",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 132,
+   "firma": "Zweckverband Abfallwirtschaft Talgrund",
+   "ausgangssituation": [
+    "Beim Zweckverband Abfallwirtschaft Talgrund ist das Projekt zur Erneuerung der Serverlandschaft abgeschlossen. Plan- und Istwerte stehen in Anlage 1. Eine Stunde interne Arbeitszeit kostet 60 €."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Plan- und Istwerte des Projekts",
+     "spalten": [
+      "Posten",
+      "Plan",
+      "Ist"
+     ],
+     "zeilen": [
+      [
+       "Hardware",
+       "42.000 €",
+       "44.100 €"
+      ],
+      [
+       "externe Dienstleistung",
+       "18.000 €",
+       "21.600 €"
+      ],
+      [
+       "interne Arbeitszeit",
+       "240 h",
+       "290 h"
+      ],
+      [
+       "Schulung",
+       "3.200 €",
+       "2.400 €"
+      ],
+      [
+       "Dauer",
+       "12 Wochen",
+       "14 Wochen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Soll-Ist-Vergleich im Projektabschlussbericht",
+    "punkte": 22,
+    "einleitung": [
+     "Sie erstellen den Soll-Ist-Vergleich für den Projektabschlussbericht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Abweichungen der Kostenarten in Euro mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Hardware in €",
+         "art": "zahl",
+         "loesung": [
+          "2100"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "externe Dienstleistung in €",
+         "art": "zahl",
+         "loesung": [
+          "3600"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "interne Arbeitszeit in €",
+         "art": "zahl",
+         "loesung": [
+          "3000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schulung in €",
+         "art": "zahl",
+         "loesung": [
+          "-800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gesamtabweichung in €",
+         "art": "zahl",
+         "loesung": [
+          "7900"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Hardware: 44.100 € − 42.000 € = +2.100 €",
+       "externe Dienstleistung: 21.600 € − 18.000 € = +3.600 €",
+       "interne Arbeitszeit: Plan 240 h · 60 € = 14.400 €, Ist 290 h · 60 € = 17.400 €: +3.000 €",
+       "Schulung: 2.400 € − 3.200 € = −800 €",
+       "gesamt: Plan 77.600 €, Ist 85.500 €: +7.900 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Abweichungen in Prozent der Planwerte mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Hardware in % in %",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "externe Dienstleistung in % in %",
+         "art": "zahl",
+         "loesung": [
+          "20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "interne Arbeitszeit in % in %",
+         "art": "zahl",
+         "loesung": [
+          "20,83"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schulung in % in %",
+         "art": "zahl",
+         "loesung": [
+          "-25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "gesamt in % in %",
+         "art": "zahl",
+         "loesung": [
+          "10,18"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Hardware: 2.100 / 42.000 = +5 %",
+       "extern: 3.600 / 18.000 = +20 %",
+       "intern: 3.000 / 14.400 = +20,83 %",
+       "Schulung: −800 / 3.200 = −25 %",
+       "gesamt: 7.900 / 77.600 = +10,18 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Terminabweichung in Prozent der geplanten Dauer. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 16.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(14 − 12) / 12 = 0,1667 = +16,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verzug durch die geplante Dauer geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Kostenarten der Bericht näher erklären sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vor allem externe Dienstleistung und interne Arbeitszeit: je rund 20 % über Plan, zusammen 6.600 € der 7.900 € Mehrkosten, wahrscheinlich durch die zwei Wochen Verzug. Auch die Einsparung bei der Schulung ist zu erklären (z. B. weniger Teilnehmer oder verschobene Schulung)."
+      ],
+      "hinweise": [
+       {
+        "text": "die beiden großen Überschreitungen mit Anteil an der Gesamtabweichung und Bezug zum Verzug",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Inhalte des Projektabschlussberichts."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausgangslage und Ziele",
+       "erreichte Ergebnisse und offene Punkte",
+       "Abnahmeprotokoll",
+       "Ursachen der Abweichungen",
+       "Übergabe an den Betrieb (Dokumentation, Zuständigkeiten, Wartungsverträge)",
+       "Bewertung der Zusammenarbeit",
+       "Lessons Learned"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Team die Lessons Learned sinnvoll sammelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In einem gemeinsamen Abschlussworkshop: Was lief gut, was schlecht, was machen wir künftig anders? Die Ergebnisse werden so abgelegt, dass künftige Projekte sie finden (z. B. Wissensdatenbank)."
+      ],
+      "hinweise": [
+       {
+        "text": "gemeinsamer Workshop mit gut/schlecht/künftig und auffindbarer Ablage",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u146",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 146,
+   "firma": "Archivdienst Pergamenta GmbH",
+   "ausgangssituation": [
+    "Die Archivdienst Pergamenta GmbH baut einen Objektspeicher für Backups und Archivdaten mit 600 TB Nutzdaten. Bruttospeicher kostet 25 € je TB."
+   ],
+   "aufgabe": {
+    "titel": "Erasure Coding oder dreifache Replikation im Objektspeicher",
+    "punkte": 21,
+    "einleitung": [
+     "Zur Wahl stehen dreifache Replikation (jedes Objekt liegt dreimal auf verschiedenen Knoten) und Erasure Coding 8+3 (8 Datenfragmente und 3 Paritätsfragmente auf verschiedenen Knoten)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide Verfahren den Bruttobedarf in TB und den Nutzungsgrad in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Replikation: Bruttobedarf in TB",
+         "art": "zahl",
+         "loesung": [
+          "1800"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Replikation: Nutzungsgrad in % in TB",
+         "art": "zahl",
+         "loesung": [
+          "33,33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Erasure Coding: Bruttobedarf in TB",
+         "art": "zahl",
+         "loesung": [
+          "825"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Erasure Coding: Nutzungsgrad in % in TB",
+         "art": "zahl",
+         "loesung": [
+          "72,73"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Replikation: 600 TB · 3 = 1.800 TB; 1 / 3 = 33,33 %",
+       "Erasure Coding 8+3: 600 TB · 11 / 8 = 825 TB; 8 / 11 = 72,73 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Speicherkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Replikation in €",
+         "art": "zahl",
+         "loesung": [
+          "45000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Erasure Coding in €",
+         "art": "zahl",
+         "loesung": [
+          "20625"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis durch Erasure Coding in €",
+         "art": "zahl",
+         "loesung": [
+          "24375"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Replikation: 1.800 TB · 25 € = 45.000 €",
+       "Erasure Coding: 825 TB · 25 € = 20.625 €",
+       "Ersparnis 24.375 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Anzahl der sicher verkrafteten Ausfälle und die Mindestzahl der Knoten für Erasure Coding 8+3."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anzahl verkrafteter Ausfälle bei Replikation",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl verkrafteter Ausfälle bei Erasure Coding",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Mindestzahl der Knoten bei Erasure Coding",
+         "art": "zahl",
+         "loesung": [
+          "11"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Replikation: zwei der drei Kopien dürfen ausfallen",
+       "Erasure Coding 8+3: aus 8 beliebigen der 11 Fragmente lassen sich die Daten herstellen, also 3 Ausfälle",
+       "11 Fragmente auf verschiedenen Knoten: mindestens 11 Knoten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für Erasure Coding 8+3 besser 12 als 11 Knoten eingeplant werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit genau 11 Knoten kann nach dem Ausfall eines Knotens das fehlende Fragment nirgends neu angelegt werden; die Daten bleiben mit verringerter Redundanz. Ein zwölfter Knoten erlaubt, sofort wieder vollständig zu verteilen."
+      ],
+      "hinweise": [
+       {
+        "text": "nach einem Ausfall wieder vollständig verteilen können",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nachteile von Erasure Coding gegenüber Replikation."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Paritätsberechnung beim Schreiben kostet Rechenleistung",
+       "Lesen braucht Fragmente von vielen Knoten (höhere Latenz)",
+       "Wiederherstellung erzeugt viel Netzlast",
+       "mehr Knoten nötig",
+       "kleine Objekte werden ineffizient gespeichert"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, für welche Daten eher Replikation geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für kleine Objekte mit vielen Zugriffen und niedrigen Latenzanforderungen (z. B. Datenbanken, aktive VM-Speicher): Eine vollständige Kopie wird direkt gelesen, ohne Fragmente von vielen Knoten zu sammeln und zu berechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "Daten mit vielen Zugriffen bzw. niedriger Latenz, weil eine Kopie direkt gelesen wird",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u147",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 147,
+   "firma": "Ticketbörse Eventhafen GmbH",
+   "ausgangssituation": [
+    "Der Datenbankserver der Ticketbörse Eventhafen GmbH schreibt am Tag 3 TB Daten in kleinen, zufällig verteilten Zugriffen. Geplant sind 8 SSDs zu je 3,84 TB mit 5 Jahren Garantie. Zur Wahl stehen SSDs mit 1 DWPD (leseintensiv) und mit 3 DWPD (gemischte Last). DWPD (Drive Writes Per Day) gibt an, wie oft die ganze Kapazität einer SSD täglich über die Garantiezeit beschrieben werden darf."
+   ],
+   "aufgabe": {
+    "titel": "Schreiblast von SSDs im RAID in DWPD umrechnen",
+    "punkte": 21,
+    "einleitung": [
+     "RAID 10 schreibt jeden Block zweimal. Bei RAID 6 schreibt jeder Schreibvorgang den Datenblock und zwei Paritätsblöcke. Rechnen Sie mit 365 Tagen im Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Schreibmenge je Tag in TB für beide RAID-Level. Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 10: gesamt in TB",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10: je SSD in TB",
+         "art": "zahl",
+         "loesung": [
+          "0,75"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: gesamt in TB",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: je SSD in TB",
+         "art": "zahl",
+         "loesung": [
+          "1,125"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 10: 3 TB · 2 = 6 TB; je SSD 6 TB / 8 = 0,75 TB",
+       "RAID 6: 3 TB · 3 = 9 TB; je SSD 9 TB / 8 = 1,125 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte in DWPD und die Schreibmengen in TB über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 10 in DWPD in TB",
+         "art": "zahl",
+         "loesung": [
+          "0,20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6 in DWPD in TB",
+         "art": "zahl",
+         "loesung": [
+          "0,29"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: Schreibmenge je SSD in fünf Jahren in TB",
+         "art": "zahl",
+         "loesung": [
+          "2053,13"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "zulässige Schreibmenge einer 1-DWPD-SSD in fünf Jahren in TB",
+         "art": "zahl",
+         "loesung": [
+          "7008"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 10: 0,75 / 3,84 = 0,20 DWPD",
+       "RAID 6: 1,125 / 3,84 = 0,29 DWPD",
+       "RAID 6 in fünf Jahren: 1,125 TB · 365 · 5 = 2.053,13 TB",
+       "1-DWPD-SSD: 3,84 TB · 365 · 5 = 7.008 TB (TBW)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Die Schreiblast soll sich in der Nutzungsdauer verdreifachen. Berechnen Sie mit ungerundeten Werten die Last je SSD bei RAID 6 in DWPD. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "DWPD",
+       "ergebnis": 0.88,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,125 TB · 3 / 3,84 TB = 0,88 DWPD"
+      ],
+      "hinweise": [
+       {
+        "text": "dreifache Schreibmenge durch die Kapazität geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche SSD Sie für RAID 6 empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "SSDs mit 3 DWPD: 0,88 DWPD liegt knapp unter 1 DWPD und lässt kaum Reserve, z. B. für Rebuilds oder die interne Schreibverstärkung der SSD. (Auch RAID 10 mit geringerer Last je SSD ist eine richtige Lösung.)"
+      ],
+      "hinweise": [
+       {
+        "text": "3 DWPD wegen fehlender Reserve bei 0,88 DWPD",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei RAID 6 jede SSD mehr schreibt als bei RAID 10."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei RAID 10 wird jeder Block nur auf die beiden Spiegel geschrieben. Bei RAID 6 müssen für jeden kleinen Schreibvorgang auch die beiden Paritätsblöcke neu berechnet und geschrieben werden; die Gesamtmenge steigt von zweifach auf dreifach."
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzliche Paritätsblöcke bei jedem Schreibvorgang (dreifach statt zweifach)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, mit denen der Betrieb den Verschleiß der SSDs im Blick behält oder verringert."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verschleiß über SMART-Werte überwachen",
+       "SSDs mit höherem DWPD-Wert einsetzen",
+       "RAID 10 statt RAID 6",
+       "Überprovisionierung (Teil der Kapazität frei lassen)",
+       "Warnung bei Grenzwert einrichten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u148",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 148,
+   "firma": "Möbelhaus Wohnfein GmbH",
+   "ausgangssituation": [
+    "Das Möbelhaus Wohnfein GmbH betreibt einen Cluster aus zwei Hosts mit je 32 Kernen und 512 GB RAM; der Hypervisor belegt je Host 32 GB. Laut Planung ist der Cluster voll, der Kauf eines dritten Hosts für 18.000 € steht an."
+   ],
+   "aufgabe": {
+    "titel": "Überdimensionierte VMs anhand von Messwerten verkleinern",
+    "punkte": 21,
+    "einleitung": [
+     "Eine Auswertung über 30 Tage zeigt: Gruppe 1 hat 12 VMs mit je 8 vCPU und 32 GB RAM, Spitze 3 vCPU und 12 GB. Gruppe 2 hat 20 VMs mit je 4 vCPU und 16 GB RAM, Spitze 1 vCPU und 5 GB. Neue Größen: Gruppe 1 auf 4 vCPU und 16 GB, Gruppe 2 auf 2 vCPU und 8 GB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "vorher: vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "176"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vorher: RAM in GB",
+         "art": "zahl",
+         "loesung": [
+          "704"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "nachher: vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "88"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nachher: RAM in GB",
+         "art": "zahl",
+         "loesung": [
+          "352"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "vorher: 12 · 8 + 20 · 4 = 176 vCPU; 12 · 32 GB + 20 · 16 GB = 704 GB",
+       "nachher: 12 · 4 + 20 · 2 = 88 vCPU; 12 · 16 GB + 20 · 8 GB = 352 GB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die physischen Kerne und das Verhältnis vCPU je physischem Kern. Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anzahl physischer Kerne",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verhältnis vorher",
+         "art": "zahl",
+         "loesung": [
+          "2,75"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verhältnis nachher",
+         "art": "zahl",
+         "loesung": [
+          "1,375"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "2 · 32 = 64 Kerne",
+       "vorher 176 / 64 = 2,75 : 1",
+       "nachher 88 / 64 = 1,375 : 1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum zu viele vCPUs eine VM sogar langsamer machen können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Hypervisor muss für eine VM gleichzeitig genug freie physische Kerne finden. Eine VM mit vielen vCPUs wartet länger darauf (CPU Ready) und bremst andere VMs aus; kleine, passende VMs werden schneller eingeplant."
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeit auf gleichzeitig freie Kerne (CPU Ready)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Arbeitsspeicher in GB für den Fall, dass ein Host ausfällt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "verfügbarer RAM eines Hosts für VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "480"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Reserve nach der Anpassung in GB",
+         "art": "zahl",
+         "loesung": [
+          "128"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "512 GB − 32 GB = 480 GB",
+       "480 GB − 352 GB = 128 GB Reserve"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der dritte Host nach der Anpassung noch nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nicht nötig: Fällt ein Host aus, trägt der andere alle VMs; 352 GB passen in 480 GB, und 88 vCPU auf 32 Kernen (2,75 : 1) sind vertretbar. Der Kauf für 18.000 € kann entfallen oder verschoben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall eines Hosts mit RAM und CPU geprüft, Kauf kann entfallen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, auf die Sie bei der Umsetzung achten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Spitzen über einen repräsentativen Zeitraum mit Monats- und Jahresabschluss prüfen",
+       "Reserve einplanen",
+       "Änderungen mit den Verantwortlichen der Anwendungen abstimmen",
+       "in Wartungsfenstern umsetzen (Neustart nötig)",
+       "danach die Leistung beobachten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u149",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 149,
+   "firma": "Ingenieurgesellschaft Brückner & Wald",
+   "ausgangssituation": [
+    "Die Ingenieurgesellschaft Brückner & Wald plant einen hyperkonvergenten Cluster (HCI) aus vier Knoten. Jeder Knoten hat sechs SSDs zu je 3,84 TB für den gemeinsamen Speicher. Die Daten werden mit Replikationsfaktor 2 (RF2) gespeichert."
+   ],
+   "aufgabe": {
+    "titel": "Hyperkonvergenten Cluster mit Replikationsfaktor planen",
+    "punkte": 20,
+    "einleitung": [
+     "Nach dem Ausfall eines Knotens sollen alle Daten wieder vollständig redundant verteilt werden können. Der Speicher soll höchstens zu 80 % gefüllt werden. Benötigt werden 25 TB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie eine hyperkonvergente Infrastruktur mit Hosts an einem zentralen SAN."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Aufbau: Bei HCI stecken Rechenleistung und Speicher in denselben Servern; eine Software fasst die lokalen Platten zu einem gemeinsamen Speicher zusammen und verteilt Kopien über das Netz. Beim klassischen Aufbau greifen die Hosts über iSCSI oder Fibre Channel auf ein eigenes Speichersystem zu.",
+       "Erweiterung: HCI wächst durch weitere Knoten (Rechenleistung und Speicher zugleich); beim SAN werden Hosts und Speicher getrennt erweitert."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufbau verglichen: lokaler, verteilter Speicher gegen zentrales Speichersystem",
+        "punkte": 2
+       },
+       {
+        "text": "Erweiterung verglichen: Knoten gegen getrennte Erweiterung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kapazitäten bei RF2 in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Bruttokapazität aller Knoten in TB",
+         "art": "zahl",
+         "loesung": [
+          "92,16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nettokapazität bei RF2 in TB",
+         "art": "zahl",
+         "loesung": [
+          "46,08"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nettokapazität nach Ausfall eines Knotens in TB",
+         "art": "zahl",
+         "loesung": [
+          "34,56"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nutzbar mit der 80-%-Grenze in TB",
+         "art": "zahl",
+         "loesung": [
+          "27,65"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "je Knoten 6 · 3,84 TB = 23,04 TB; gesamt 4 · 23,04 TB = 92,16 TB",
+       "RF2: 92,16 TB / 2 = 46,08 TB",
+       "nach Ausfall: 3 · 23,04 TB / 2 = 34,56 TB",
+       "80 %: 34,56 TB · 0,8 = 27,65 TB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Kapazität bei RF2 ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: 27,65 TB nutzbar nach Knotenausfall und mit 80-%-Grenze reichen für 25 TB. Die Reserve von rund 2,6 TB ist aber gering; Wachstum muss beobachtet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "27,65 TB gegen 25 TB verglichen, geringe Reserve erkannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kapazitäten bei RF3 in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nettokapazität bei RF3 in TB",
+         "art": "zahl",
+         "loesung": [
+          "30,72"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nettokapazität nach Ausfall eines Knotens in TB",
+         "art": "zahl",
+         "loesung": [
+          "23,04"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nutzbar mit der 80-%-Grenze in TB",
+         "art": "zahl",
+         "loesung": [
+          "18,43"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RF3: 92,16 TB / 3 = 30,72 TB",
+       "nach Ausfall: 69,12 TB / 3 = 23,04 TB",
+       "80 %: 23,04 TB · 0,8 = 18,43 TB; reicht nicht für 25 TB"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was trotz der geringeren Kapazität für RF3 spricht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RF3 verkraftet zwei gleichzeitige Ausfälle, z. B. einen Knoten in Wartung und einen defekten Datenträger. Für geschäftskritische Daten ist das wichtig."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei gleichzeitige Ausfälle, z. B. Wartung plus Defekt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, mit RF3 die benötigte Kapazität zu erreichen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "weitere Knoten",
+       "größere SSDs",
+       "mehr SSDs je Knoten",
+       "Kompression bzw. Deduplizierung nutzen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u169",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 169,
+   "firma": "Architekturbüro Kranzberg & Liebig",
+   "ausgangssituation": [
+    "Das NAS der Architekturbüro Kranzberg & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Varianten der Erweiterung",
+     "spalten": [
+      "Variante",
+      "Maßnahme"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "vier weitere 8-TB-Platten, RAID 5 auf acht Platten erweitern"
+      ],
+      [
+       "B",
+       "vier weitere 8-TB-Platten, Umbau auf RAID 6 mit acht Platten"
+      ],
+      [
+       "C",
+       "alle Platten durch acht Platten zu 16 TB im RAID 6 ersetzen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Volles NAS eines Architekturbüros erweitern",
+    "punkte": 20,
+    "einleitung": [
+     "Drei Varianten stehen zur Wahl (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzkapazität heute und nach jeder Variante sowie die belegte Datenmenge in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzkapazität heute in TB",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "belegte Datenmenge in TB",
+         "art": "zahl",
+         "loesung": [
+          "22,08"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante A: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "56"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante B: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante C: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "heute: (4 − 1) · 8 TB = 24 TB; belegt 24 TB · 0,92 = 22,08 TB",
+       "A: (8 − 1) · 8 TB = 56 TB",
+       "B: (8 − 2) · 8 TB = 48 TB",
+       "C: (8 − 2) · 16 TB = 96 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Plattenkosten jeder Variante in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Variante A in €",
+         "art": "zahl",
+         "loesung": [
+          "760"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante B in €",
+         "art": "zahl",
+         "loesung": [
+          "760"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante C in €",
+         "art": "zahl",
+         "loesung": [
+          "2640"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A und B: 4 · 190 € = 760 €",
+       "C: 8 · 330 € = 2.640 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Variante die Zeit in Jahren, bis die 80-%-Grenze erreicht ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Variante A in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "7,57"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante B in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "5,44"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Variante C in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "18,24"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 80 % von 56 TB = 44,8 TB; (44,8 − 22,08) / 3 = 7,57 Jahre",
+       "B: 38,4 TB; (38,4 − 22,08) / 3 = 5,44 Jahre",
+       "C: 76,8 TB; (76,8 − 22,08) / 3 = 18,24 Jahre"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Variante B: RAID 6 verkraftet zwei Ausfälle; bei acht großen Platten dauert ein Rebuild viele Stunden, ein zweiter Ausfall oder Lesefehler wäre bei RAID 5 (A) der Totalverlust. B reicht über fünf Jahre und ist günstig; C bietet Platz, der vermutlich nie gebraucht wird, bevor die Platten veraltet sind. (Eine andere schlüssig begründete Wahl ist auch richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "Empfehlung mit Ausfallsicherheit beim Rebuild und Reichweite bzw. Kosten begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Das NAS baut das Array im laufenden Betrieb um und schichtet die belegten Daten mit 60 MB/s um. Berechnen Sie die Dauer des Umbaus in Stunden. Rechnen Sie mit 1 TB = 1.000.000 MB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 102.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "22,08 TB = 22.080.000 MB",
+       "22.080.000 MB / 60 MB/s = 368.000 s",
+       "368.000 s / 3.600 s/h = 102,22 h (gut vier Tage)"
+      ],
+      "hinweise": [
+       {
+        "text": "belegte Daten in MB umgerechnet und durch 60 MB/s geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen vor oder während des Umbaus."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vorher vollständige Sicherung mit Rücksicherungstest",
+       "prüfen, ob das NAS die Migration von RAID 5 zu RAID 6 unterstützt",
+       "Firmware aktualisieren",
+       "Platten gleichen Typs einsetzen",
+       "NAS an der USV betreiben",
+       "große Schreibvorgänge vermeiden und Nutzer über langsamere Zugriffe informieren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u170",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 170,
+   "firma": "Landschaftsplanung Grünzug GmbH",
+   "ausgangssituation": [
+    "Die Landschaftsplanung Grünzug GmbH sichert ihren Fileserver (4,5 TB) jede Nacht verschlüsselt und unveränderbar in eine Cloud; eine Kopie vor Ort gibt es nicht. Laut Notfallplan darf der Fileserver nach einem Totalausfall höchstens 12 Stunden ausfallen (RTO). Der Internetanschluss hat 500 Mbit/s im Download, nutzbar sind 90 %. Rechnen Sie mit 1 TB = 1.000.000 MB."
+   ],
+   "aufgabe": {
+    "titel": "Wiederherstellung aus dem Cloud-Backup gegen das RTO prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Zusätzlich soll ein NAS vor Ort eine Kopie aufnehmen; es liest mit 400 MB/s."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer vollständigen Wiederherstellung aus der Cloud in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 22.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "nutzbar 500 Mbit/s · 0,9 = 450 Mbit/s",
+       "4,5 TB = 4.500.000 MB = 36.000.000 Mbit",
+       "36.000.000 Mbit / 450 Mbit/s = 80.000 s = 22,22 h"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Bandbreite mit 90 % angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Megabyte in Megabit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das RTO bei einer Wiederherstellung aus der Cloud eingehalten wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: 22,22 Stunden liegen deutlich über 12 Stunden, und Zeit für Ersatzhardware und Prüfung kommt noch hinzu."
+      ],
+      "hinweise": [
+       {
+        "text": "22,22 h gegen 12 h verglichen, dazu Zeit für Hardware und Prüfung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Wiederherstellung vom NAS in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 3.13,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4.500.000 MB / 400 MB/s = 11.250 s = 3,13 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch 400 MB/s geteilt und in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Cloudkopie trotz des NAS bleiben soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei Brand, Wasser oder Diebstahl ist das NAS vor Ort mit betroffen. Die unveränderbare Kopie außer Haus schützt dann und auch vor Ransomware (3-2-1-Regel)."
+      ],
+      "hinweise": [
+       {
+        "text": "Kopie außer Haus gegen Schäden am Standort bzw. Ransomware",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen das NAS vor Ort geschützt wird."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nicht Mitglied der Domäne",
+       "eigene Zugangsdaten mit MFA",
+       "nur die Backupsoftware darf schreiben",
+       "Snapshots oder unveränderbarer Speicherbereich",
+       "Aufstellung in einem anderen Brandabschnitt als der Server"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Phasen eines Wiederherstellungstests: Planung, Durchführung und Dokumentation."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Planung: Ziel, Umfang (Vollwiederherstellung oder Stichprobe), Termin, Zielsystem und Verantwortliche festlegen.",
+       "Durchführung: in eine isolierte Testumgebung wiederherstellen, Zeit messen, Vollständigkeit und Lesbarkeit prüfen (Stichproben, Berechtigungen).",
+       "Dokumentation: Dauer gegen RTO, Alter der Daten gegen RPO, Probleme und Maßnahmen; Test regelmäßig wiederholen."
+      ],
+      "hinweise": [
+       {
+        "text": "Planung mit Ziel, Umfang und Verantwortlichen",
+        "punkte": 2
+       },
+       {
+        "text": "Durchführung isoliert mit Zeitmessung und Prüfung",
+        "punkte": 2
+       },
+       {
+        "text": "Dokumentation mit Vergleich gegen RTO bzw. RPO",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u171",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 171,
+   "firma": "Sanitärgroßhandel Rohrbach KG",
+   "ausgangssituation": [
+    "Die Sanitärgroßhandel Rohrbach KG mit 120 Postfächern will ihre E-Mails revisionssicher nach den GoBD archivieren. Je Postfach fallen am Arbeitstag im Mittel 30 MB ein- und ausgehende Mails an; das Jahr hat 250 Arbeitstage."
+   ],
+   "aufgabe": {
+    "titel": "Revisionssichere E-Mail-Archivierung für einen Großhandel",
+    "punkte": 20,
+    "einleitung": [
+     "Deduplizierung und Komprimierung sparen 40 % Speicher. Vereinfacht werden alle Mails zehn Jahre aufbewahrt, dazu kommen 20 % Reserve. Rechnen Sie mit 1 GB = 1.000 MB und 1 TB = 1.000 GB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Anforderungen der GoBD an die Archivierung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vollständig",
+       "unveränderbar",
+       "geordnet",
+       "jederzeit lesbar",
+       "maschinell auswertbar",
+       "Änderungen und Löschungen verhindert oder protokolliert"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei technische Maßnahmen, mit denen Sie diese Anforderungen umsetzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Journalarchivierung direkt am Mailserver, damit Mails archiviert werden, bevor Benutzer sie löschen können.",
+       "Speicherung auf WORM-fähigem Speicher bzw. mit Objektsperre, Prüfsummen und Protokoll.",
+       "Rollen- und Rechtekonzept für den Zugriff, Verfahrensdokumentation und Sicherung des Archivs."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Journalarchivierung am Mailserver",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. WORM-Speicher bzw. Objektsperre",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf des Archivs. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rohdaten je Jahr in GB",
+         "art": "zahl",
+         "loesung": [
+          "900"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nach Einsparung je Jahr in GB",
+         "art": "zahl",
+         "loesung": [
+          "540"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zehn Jahre in TB",
+         "art": "zahl",
+         "loesung": [
+          "5,4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zehn Jahre mit Reserve in TB",
+         "art": "zahl",
+         "loesung": [
+          "6,48"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "120 · 30 MB · 250 = 900.000 MB = 900 GB",
+       "900 GB · 0,6 = 540 GB",
+       "10 · 540 GB = 5.400 GB = 5,4 TB",
+       "5,4 TB · 1,2 = 6,48 TB"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die pauschale Aufbewahrung aller Mails für zehn Jahre aus Datenschutzsicht problematisch ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nicht jede Mail ist aufbewahrungspflichtig; je nach Art gelten verschiedene Fristen (z. B. 6 Jahre Handelsbriefe, 8 Jahre Buchungsbelege, 10 Jahre Bücher und Abschlüsse). Nach der DSGVO dürfen personenbezogene Daten nur so lange gespeichert werden, wie es nötig ist (Speicherbegrenzung)."
+      ],
+      "hinweise": [
+       {
+        "text": "unterschiedliche Fristen und Speicherbegrenzung der DSGVO",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen für ein datenschutzgerechtes Löschkonzept im Archiv."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mails nach Kategorien einordnen, Fristen im Archiv hinterlegen und nach Ablauf automatisch löschen.",
+       "Private Nutzung des dienstlichen Postfachs verbieten, weil private Mails sonst mit archiviert würden.",
+       "Löschkonzept mit dem Datenschutzbeauftragten abstimmen und dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Fristen je Kategorie mit automatischer Löschung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Verbot privater Nutzung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u172",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 172,
+   "firma": "Autovermietung Fahrwerk GmbH",
+   "ausgangssituation": [
+    "Bei der Autovermietung Fahrwerk GmbH meldet das Monitoring an einem Server: RAID 5 aus vier SAS-Festplatten zu je 4 TB, Platte in Schacht 2 ausgefallen, Array im Zustand \"degraded\"."
+   ],
+   "aufgabe": {
+    "titel": "Falsche Festplatte aus einem degradierten RAID gezogen",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Kollege soll die Platte tauschen und zieht versehentlich die Platte aus Schacht 3. Sofort geht das Volume offline, die Anwendung auf dem Server stürzt ab. Der Controller baut nach dem Tausch unter Last mit 120 MB/s neu auf. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Volume offline ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID 5 verkraftet den Ausfall genau einer Platte. Schacht 2 war schon ausgefallen; mit der gezogenen Platte aus Schacht 3 fehlen zwei Platten, die Parität reicht zur Rekonstruktion nicht mehr."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei fehlende Platten, RAID 5 verkraftet nur eine",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie die Daten jetzt retten und den Fehler beheben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Keine Initialisierung und keinen Neuaufbau des Arrays starten.",
+       "Die Platte sofort wieder in Schacht 3 stecken und die fremde Konfiguration (Foreign Configuration) importieren; das Array ist dann wieder degraded, aber lesbar. Dateisystem und Anwendung prüfen.",
+       "Die richtige Platte in Schacht 2 per Locate-LED und Seriennummer bestimmen und tauschen; gelingt der Import nicht, aus der letzten Sicherung wiederherstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. keine Initialisierung starten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Platte zurückstecken und Konfiguration importieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. richtige Platte per Locate-LED tauschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzkapazität für RAID 5 und RAID 6 aus denselben Platten in TB und die Dauer des Rebuilds nach dem richtigen Tausch in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 5: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer des Rebuilds in h",
+         "art": "zahl",
+         "loesung": [
+          "9,26"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 5: (4 − 1) · 4 TB = 12 TB",
+       "RAID 6: (4 − 2) · 4 TB = 8 TB",
+       "4.000.000 MB / 120 MB/s = 33.333 s = 9,26 h"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was ein RAID 6 an der Situation geändert hätte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID 6 verkraftet zwei fehlende Platten. Das Volume wäre trotz der falsch gezogenen Platte online geblieben; die Anwendung wäre nicht abgestürzt."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Ausfälle verkraftet, Volume wäre online geblieben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier organisatorische Maßnahmen, die solche Fehler künftig verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "schriftliche Arbeitsanweisung für den Plattentausch",
+       "vor dem Ziehen Locate-LED einschalten und Seriennummer abgleichen",
+       "Schächte beschriften",
+       "Vier-Augen-Prinzip an produktiven Systemen",
+       "Hot-Spare-Platte, damit der Rebuild automatisch startet",
+       "Ersatzplatten vorrätig halten",
+       "vor dem Eingriff die letzte Sicherung prüfen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u173",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 173,
+   "firma": "Altstadtgarage Weißenfurt GmbH",
+   "ausgangssituation": [
+    "Die Altstadtgarage Weißenfurt GmbH lässt in ihrem Parkhaus 48 Kameras installieren, die rund um die Uhr mit je 6 Mbit/s aufzeichnen. Der Datenschutzbeauftragte empfiehlt eine Speicherdauer von 72 Stunden. Der Rekorder nimmt Festplatten zu je 4 TB auf, die im RAID 6 laufen sollen."
+   ],
+   "aufgabe": {
+    "titel": "Aufzeichnungsspeicher für die Videoüberwachung eines Parkhauses",
+    "punkte": 20,
+    "einleitung": [
+     "Es werden 20 % Reserve eingeplant. Rechnen Sie mit 1 Byte = 8 Bit und 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie mit ungerundeten Werten den Speicherbedarf für 72 Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datenrate aller Kameras in Mbit/s",
+         "art": "zahl",
+         "loesung": [
+          "288"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Bedarf für 72 Stunden in TB",
+         "art": "zahl",
+         "loesung": [
+          "9,33"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Bedarf mit Reserve in TB",
+         "art": "zahl",
+         "loesung": [
+          "11,20"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "48 · 6 Mbit/s = 288 Mbit/s",
+       "72 h = 259.200 s; 288 Mbit/s · 259.200 s = 74.649.600 Mbit; / 8 = 9.331.200 MB = 9,33 TB",
+       "9,3312 TB · 1,2 = 11,20 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anzahl Datenplatten",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl Platten gesamt",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "11,20 TB / 4 TB = 2,8, also 3 Datenplatten",
+       "plus 2 Platten für die Parität = 5 Platten",
+       "nutzbar 3 · 4 TB = 12 TB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Der Betreiber möchte die Aufnahmen \"sicherheitshalber\" 30 Tage speichern. Berechnen Sie mit ungerundeten Werten den Bedarf ohne Reserve in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 93.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 Tage = 720 h, das Zehnfache von 72 h",
+       "9,3312 TB · 10 = 93,31 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "30 Tage als 720 h bzw. Zehnfaches angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "ohne Reserve in TB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Sie dem Betreiber die 30 Tage empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: Nach der DSGVO dürfen Aufnahmen nur so lange gespeichert werden, wie es für den Zweck nötig ist; ein Schaden fällt in der Regel innerhalb weniger Tage auf. Bei 72 Stunden bleiben und im Bedarfsfall den betroffenen Ausschnitt gezielt sichern. Außerdem bräuchte es ein Vielfaches an Platten."
+      ],
+      "hinweise": [
+       {
+        "text": "Speicherbegrenzung nach DSGVO, Ausschnitt im Bedarfsfall gezielt sichern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, mit denen Sie die Kameras sicher ins Netz einbinden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eigenes VLAN ohne Internetzugang und ohne Verbindung ins Büronetz",
+       "nur der Rekorder darf auf die Kameras zugreifen",
+       "Standardpasswörter ändern",
+       "Firmware aktuell halten",
+       "Cloud-Funktionen und UPnP abschalten",
+       "Switchports mit Port-Security oder 802.1X absichern",
+       "Switch und Rekorder an die USV"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum RAID 6 für den Rekorder sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Rekorder schreibt ständig; ein Rebuild unter Dauerlast dauert lange. RAID 6 verkraftet in dieser Zeit einen weiteren Ausfall, ohne dass Aufnahmen verloren gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dauerlast und langer Rebuild, zweiter Ausfall wird verkraftet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u174",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 174,
+   "firma": "Callcenter Stimmenhaus GmbH",
+   "ausgangssituation": [
+    "Die Callcenter Stimmenhaus GmbH hat 180 Mitarbeitende in zwei Schichten; gleichzeitig arbeiten höchstens 120 an festen Arbeitsplätzen. Die Anwendungen laufen auf Terminalservern (Remotedesktop-Sitzungshosts) als VMs. Messwerte je Sitzung: 0,2 vCPU und 0,4 GB RAM."
+   ],
+   "aufgabe": {
+    "titel": "Terminalserver für ein Callcenter dimensionieren",
+    "punkte": 20,
+    "einleitung": [
+     "Jede VM erhält 8 vCPU und 36 GB RAM, davon 4 GB für das Betriebssystem. Eine VM soll ausfallen oder gewartet werden dürfen (N+1). Vereinfacht kostet eine Zugriffslizenz (RDS-CAL) 110 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Anzahl der Sitzungen je VM."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anzahl Sitzungen je VM nach CPU",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl Sitzungen je VM nach RAM",
+         "art": "zahl",
+         "loesung": [
+          "80"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl Sitzungen je VM",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "CPU: 8 / 0,2 = 40 Sitzungen",
+       "RAM: (36 GB − 4 GB) / 0,4 GB = 80 Sitzungen",
+       "die CPU begrenzt: 40 Sitzungen je VM"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anzahl VMs ohne Reserve",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl VMs mit N+1",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "32"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAM gesamt in GB",
+         "art": "zahl",
+         "loesung": [
+          "144"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "120 / 40 = 3 VMs; mit N+1 4 VMs",
+       "4 · 8 = 32 vCPU; 4 · 36 GB = 144 GB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Lizenzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "mit Benutzer-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "19800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "mit Geräte-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "13200"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis mit Geräte-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "6600"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Benutzer-CALs: 180 · 110 € = 19.800 €",
+       "Geräte-CALs: 120 · 110 € = 13.200 €",
+       "Ersparnis 6.600 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, unter welcher Bedingung die Geräte-CALs günstig bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zwei Schichten teilen sich dieselben festen Arbeitsplätze. Das bleibt nur günstig, solange niemand von weiteren Geräten zugreift (z. B. aus dem Homeoffice); dann wären zusätzliche Lizenzen nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "nur feste, geteilte Geräte, keine Zugriffe von weiteren Geräten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Updates der VMs ohne Unterbrechung für die Mitarbeitenden möglich sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Verbindungsbroker verteilt die Anmeldungen. Vor Updates wird eine VM für neue Anmeldungen gesperrt (Drain-Modus); sind ihre Sitzungen beendet, wird sie aktualisiert und neu gestartet, dann folgt die nächste. Durch N+1 reicht die Kapazität auch währenddessen; Profile liegen zentral (z. B. Profilcontainer)."
+      ],
+      "hinweise": [
+       {
+        "text": "VM für neue Anmeldungen sperren, nacheinander aktualisieren, Kapazität durch N+1",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen die Terminalserver abgesichert werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "keine Adminrechte für Benutzer",
+       "erlaubte Anwendungen per Richtlinie festlegen",
+       "Laufwerks- und Zwischenablageumleitung nur wenn nötig",
+       "getrennte Sitzungen nach Leerlaufzeit abmelden",
+       "Virenschutz für den Mehrbenutzerbetrieb konfigurieren"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
