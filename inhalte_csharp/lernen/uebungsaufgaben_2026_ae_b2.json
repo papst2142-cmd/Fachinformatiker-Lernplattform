@@ -663,7 +663,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -690,7 +690,7 @@
       "nr": "dd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1091,7 +1091,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für eine Bestellung über 86,40 € bei Kartenzahlung. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühr für eine Bestellung über 86,40 € bei Kartenzahlung. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -1110,7 +1110,7 @@
         "punkte": 1
        },
        {
-        "text": "kaufmännisch gerundet, nicht abgeschnitten",
+        "text": "Rundung im Code kaufmännisch mit RoundingMode.HALF_UP, nicht abgeschnitten",
         "punkte": 1
        }
       ]
@@ -1139,8 +1139,8 @@
            "1.50",
            "1.50 €",
            "1.50€",
-           "1,5 €",
            "1,5",
+           "1,5 €",
            "1,5€",
            "1.5",
            "1.5 €",
@@ -1159,8 +1159,8 @@
            "0.00",
            "0.00 €",
            "0.00€",
-           "0 €",
            "0",
+           "0 €",
            "0€"
           ],
           "punkte": 1
@@ -4524,7 +4524,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze)."
+       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4613,7 +4613,7 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW."
+       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6124,7 +6124,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Schaden, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt."
+       "Berechnen Sie den Schaden, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -8240,12 +8240,12 @@
            "6,00€",
            "6.00 €",
            "6.00€",
+           "6 €",
+           "6€",
            "6,00 Euro",
            "6,00Euro",
            "6.00 Euro",
            "6.00Euro",
-           "6 €",
-           "6€",
            "6 Euro",
            "6Euro"
           ],
@@ -8260,12 +8260,12 @@
            "8,00€",
            "8.00 €",
            "8.00€",
+           "8 €",
+           "8€",
            "8,00 Euro",
            "8,00Euro",
            "8.00 Euro",
            "8.00Euro",
-           "8 €",
-           "8€",
            "8 Euro",
            "8Euro"
           ],
@@ -8283,12 +8283,12 @@
            "4,00€",
            "4.00 €",
            "4.00€",
+           "4 €",
+           "4€",
            "4,00 Euro",
            "4,00Euro",
            "4.00 Euro",
            "4.00Euro",
-           "4 €",
-           "4€",
            "4 Euro",
            "4Euro"
           ],
@@ -8303,12 +8303,12 @@
            "6,00€",
            "6.00 €",
            "6.00€",
+           "6 €",
+           "6€",
            "6,00 Euro",
            "6,00Euro",
            "6.00 Euro",
            "6.00Euro",
-           "6 €",
-           "6€",
            "6 Euro",
            "6Euro"
           ],
@@ -9309,7 +9309,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Rabattbetrag für eine Kiste zu 34,90 € im Testfall (1). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Rabattbetrag für eine Kiste zu 34,90 € im Testfall (1). Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -9329,7 +9329,7 @@
         "punkte": 1
        },
        {
-        "text": "kaufmännisch gerundet (MidpointRounding.AwayFromZero, nicht zur geraden Ziffer)",
+        "text": "Rundung im Code mit MidpointRounding.AwayFromZero statt der Standardrundung zur geraden Ziffer",
         "punkte": 1
        }
       ]
@@ -9714,12 +9714,12 @@
            "380,00€",
            "380.00 €",
            "380.00€",
+           "380 €",
+           "380€",
            "380,00 Euro",
            "380,00Euro",
            "380.00 Euro",
            "380.00Euro",
-           "380 €",
-           "380€",
            "380 Euro",
            "380Euro"
           ],
@@ -9734,12 +9734,12 @@
            "420,00€",
            "420.00 €",
            "420.00€",
+           "420 €",
+           "420€",
            "420,00 Euro",
            "420,00Euro",
            "420.00 Euro",
            "420.00Euro",
-           "420 €",
-           "420€",
            "420 Euro",
            "420Euro"
           ],
@@ -9757,12 +9757,12 @@
            "430,00€",
            "430.00 €",
            "430.00€",
+           "430 €",
+           "430€",
            "430,00 Euro",
            "430,00Euro",
            "430.00 Euro",
            "430.00Euro",
-           "430 €",
-           "430€",
            "430 Euro",
            "430Euro"
           ],
@@ -9777,12 +9777,12 @@
            "370,00€",
            "370.00 €",
            "370.00€",
+           "370 €",
+           "370€",
            "370,00 Euro",
            "370,00Euro",
            "370.00 Euro",
            "370.00Euro",
-           "370 €",
-           "370€",
            "370 Euro",
            "370Euro"
           ],
@@ -9800,12 +9800,12 @@
            "30,00€",
            "30.00 €",
            "30.00€",
+           "30 €",
+           "30€",
            "30,00 Euro",
            "30,00Euro",
            "30.00 Euro",
            "30.00Euro",
-           "30 €",
-           "30€",
            "30 Euro",
            "30Euro"
           ],
@@ -9820,12 +9820,12 @@
            "770,00€",
            "770.00 €",
            "770.00€",
+           "770 €",
+           "770€",
            "770,00 Euro",
            "770,00Euro",
            "770.00 Euro",
            "770.00Euro",
-           "770 €",
-           "770€",
            "770 Euro",
            "770Euro"
           ],
@@ -9843,12 +9843,12 @@
            "30,00€",
            "30.00 €",
            "30.00€",
+           "30 €",
+           "30€",
            "30,00 Euro",
            "30,00Euro",
            "30.00 Euro",
            "30.00Euro",
-           "30 €",
-           "30€",
            "30 Euro",
            "30Euro"
           ],
@@ -9863,12 +9863,12 @@
            "770,00€",
            "770.00 €",
            "770.00€",
+           "770 €",
+           "770€",
            "770,00 Euro",
            "770,00Euro",
            "770.00 Euro",
            "770.00Euro",
-           "770 €",
-           "770€",
            "770 Euro",
            "770Euro"
           ],
@@ -9889,7 +9889,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gesamtsumme beider Salden am Ende."
+       "Ermitteln Sie die Gesamtsumme beider Salden am Ende. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9904,7 +9904,7 @@
       ],
       "hinweise": [
        {
-        "text": "30,00 € + 770,00 €, gleich wie am Anfang",
+        "text": "Endsalden aus Teil d addiert: 30,00 € + 770,00 €",
         "punkte": 1
        }
       ]
@@ -10251,14 +10251,14 @@
            "470,40€",
            "470.40 €",
            "470.40€",
-           "470,40 Euro",
-           "470,40Euro",
-           "470.40 Euro",
-           "470.40Euro",
            "470,4 €",
            "470,4€",
            "470.4 €",
            "470.4€",
+           "470,40 Euro",
+           "470,40Euro",
+           "470.40 Euro",
+           "470.40Euro",
            "470,4 Euro",
            "470,4Euro",
            "470.4 Euro",
@@ -10288,12 +10288,12 @@
            "950,00€",
            "950.00 €",
            "950.00€",
+           "950 €",
+           "950€",
            "950,00 Euro",
            "950,00Euro",
            "950.00 Euro",
            "950.00Euro",
-           "950 €",
-           "950€",
            "950 Euro",
            "950Euro"
           ],
@@ -10322,12 +10322,12 @@
            "2366,00€",
            "2366.00 €",
            "2366.00€",
+           "2366 €",
+           "2366€",
            "2366,00 Euro",
            "2366,00Euro",
            "2366.00 Euro",
            "2366.00Euro",
-           "2366 €",
-           "2366€",
            "2366 Euro",
            "2366Euro"
           ],
@@ -10356,14 +10356,14 @@
            "126,90€",
            "126.90 €",
            "126.90€",
-           "126,90 Euro",
-           "126,90Euro",
-           "126.90 Euro",
-           "126.90Euro",
            "126,9 €",
            "126,9€",
            "126.9 €",
            "126.9€",
+           "126,90 Euro",
+           "126,90Euro",
+           "126.90 Euro",
+           "126.90Euro",
            "126,9 Euro",
            "126,9Euro",
            "126.9 Euro",
@@ -11840,7 +11840,6 @@
           "loesung": [
            "18, 52",
            "[18, 52]",
-           "18,52",
            "18 52"
           ],
           "punkte": 1
@@ -11852,7 +11851,6 @@
           "loesung": [
            "7, 33",
            "[7, 33]",
-           "7,33",
            "7 33"
           ],
           "punkte": 1
@@ -11876,7 +11874,6 @@
           "loesung": [
            "4, 61",
            "[4, 61]",
-           "4,61",
            "4 61"
           ],
           "punkte": 1
@@ -11888,7 +11885,6 @@
           "loesung": [
            "15, 29",
            "[15, 29]",
-           "15,29",
            "15 29"
           ],
           "punkte": 1
@@ -13751,7 +13747,7 @@
    ],
    "aufgabe": {
     "titel": "Laufzeitklassen im Warenkorbdienst vergleichen",
-    "punkte": 22,
+    "punkte": 24,
     "einleitung": [],
     "teile": [
      {
@@ -13911,7 +13907,31 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 (mit ungerundeten Logarithmen). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie log2(200 000). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 17.61,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "log2(200 000) = ln(200 000) / ln(2) = 12,2061 / 0,6931 = 17,61"
+      ],
+      "hinweise": [
+       {
+        "text": "log2(200 000) = ln(200 000) / ln(2)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -13919,14 +13939,20 @@
        "einheit": "ms",
        "ergebnis": 530.1,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 530.0,
        "punkte_ergebnis": 1
       },
+      "ersatzwert": {
+       "bezug": "1db",
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit log2(200 000) = 17,61 und log2(10 000) = 13,29."
+      },
       "loesung": [
-       "C: 20 ms * 20 * log2(200 000) / log2(10 000) = 20 ms * 20 * 17,61 / 13,29, das sind 530,1 ms (mit ungerundeten Logarithmen)"
+       "C: 20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,6096 / 13,2877 = 530,1 ms",
+       "Mit den Ersatzwerten 17,61 und 13,29 ergeben sich 20 ms · 20 · 17,61 / 13,29 = 530,0 ms."
       ],
       "hinweise": [
        {
-        "text": "20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,61 / 13,29",
+        "text": "20 ms · 20 · log2(200 000) / log2(10 000)",
         "punkte": 1
        }
       ]
@@ -14701,7 +14727,6 @@
           "loesung": [
            "7, 3",
            "[7, 3]",
-           "7,3",
            "7 3"
           ],
           "punkte": 1
@@ -14725,7 +14750,6 @@
           "loesung": [
            "7, 6",
            "[7, 6]",
-           "7,6",
            "7 6"
           ],
           "punkte": 1
@@ -14747,7 +14771,6 @@
           "loesung": [
            "13, 8",
            "[13, 8]",
-           "13,8",
            "13 8"
           ],
           "punkte": 1
@@ -14771,7 +14794,6 @@
           "loesung": [
            "13, 2",
            "[13, 2]",
-           "13,2",
            "13 2"
           ],
           "punkte": 1
@@ -14813,7 +14835,11 @@
          "name": "Postfix",
          "art": "text",
          "loesung": [
-          "5 3 + 6 2 - * 4 /"
+          "5 3 + 6 2 - * 4 /",
+          "53+62-*4/",
+          "5, 3, +, 6, 2, -, *, 4, /",
+          "5 3 + 6 2 − * 4 /",
+          "5 3 + 6 2 - × 4 :"
          ],
          "punkte": 2
         },
@@ -14837,7 +14863,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum bei - und / die Reihenfolge der vom Stack geholten Werte wichtig ist."
+       "Erläutern Sie an einem Beispiel aus P2, warum bei - und / die Reihenfolge der vom Stack geholten Werte wichtig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15064,7 +15090,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Ein Kollege möchte die Nummern künftig aus einer sortierten Datei einfügen. Erläutern Sie die beiden Folgen für Form und Suchzeit des Baums."
+       "Ein Kollege möchte die Nummern künftig aus einer aufsteigend sortierten Datei einfügen. Erläutern Sie die zwei Folgen für die Form und für die Suchzeit des Baums."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -15370,7 +15396,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum ein gelöschter Eintrag nicht einfach geleert werden darf."
+       "Erläutern Sie, warum ein gelöschter Eintrag nicht einfach geleert werden darf und wie er stattdessen behandelt wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15667,7 +15693,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten den Fehler, wenn jemand ein Recht mit rechte = rechte + 4 vergibt."
+       "Erläutern Sie zwei Punkte: den Fehler, wenn jemand ein Recht mit rechte = rechte + 4 vergibt, und wie ein Recht richtig gesetzt wird."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -15722,7 +15748,7 @@
    ],
    "aufgabe": {
     "titel": "Endlosschleife in der Bestandsprognose beheben",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
@@ -15822,7 +15848,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten die Endlosschleife."
+       "Erläutern Sie zwei Punkte: warum die Schleife für die neue Sorte nicht endet und warum der Fehler bei den alten Sorten nicht auffiel."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -15853,7 +15879,7 @@
       "nr": "c",
       "operator": "korrigieren",
       "text": [
-       "Korrigieren Sie die Schleife so, dass sie für beliebige Werte endet."
+       "Korrigieren Sie die Schleife so, dass sie bei positivem Verbrauch für jeden Anfangsbestand endet."
       ],
       "punkte": 2,
       "antwort": {
@@ -15878,25 +15904,25 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Ausgabe der korrigierten Schleife für die Testdaten aus Anlage 1 und für bestand = 52, verbrauch = 7."
+       "Ermitteln Sie den ausgegebenen Tag der korrigierten Schleife für die Testdaten aus Anlage 1 und für bestand = 52, verbrauch = 7."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "41 und 6",
-         "art": "text",
+         "name": "Tag der Nachbestellung bei 41 und 6",
+         "art": "zahl",
          "loesung": [
-          "Nachbestellen an Tag 6"
+          "6"
          ],
          "punkte": 1
         },
         {
-         "name": "52 und 7",
-         "art": "text",
+         "name": "Tag der Nachbestellung bei 52 und 7",
+         "art": "zahl",
          "loesung": [
-          "Nachbestellen an Tag 6"
+          "6"
          ],
          "punkte": 1
         }
@@ -15916,7 +15942,7 @@
       "text": [
        "Das Programm soll den Tag ohne Schleife berechnen. Erstellen Sie eine Formel mit dem Rechenweg für 41 und 6."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 4
@@ -15930,10 +15956,6 @@
        {
         "text": "tag = aufrunden((bestand - meldebestand) / verbrauch)",
         "punkte": 2
-       },
-       {
-        "text": "bei Anfangsbestand höchstens 10 gilt tag = 0",
-        "punkte": 1
        },
        {
         "text": "Rechenweg: (41 - 10) / 6 = 5,17, aufgerundet 6",
@@ -16039,7 +16061,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Verzweigungen Ihrer Funktion als Struktogramm in Textform in drei Punkten (Blöcke, Bedingungen, Ja- und Nein-Zweig)."
+       "Beschreiben Sie die drei Verzweigungen Ihrer Funktion als Struktogramm in Textform (Bedingung, Ja- und Nein-Zweig)."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -16057,15 +16079,15 @@
       ],
       "hinweise": [
        {
-        "text": "Verzweigung feiertag: Ja-Zweig zuschlag = 125, Nein-Zweig mit innerer Verzweigung sonntag (Ja 50, Nein leer)",
+        "text": "je eine richtige Verzweigung mit Beschreibung, z. B. feiertag: Ja-Zweig zuschlag = 125, Nein-Zweig enthält die Verzweigung sonntag",
         "punkte": 2
        },
        {
-        "text": "danach eigene Verzweigung nacht: Ja-Zweig zuschlag + 25, Nein-Zweig leer, weil mit beiden Zweigen kombiniert",
+        "text": "je eine richtige Verzweigung mit Beschreibung, z. B. sonntag (im Nein-Zweig von feiertag): Ja-Zweig zuschlag = 50, Nein-Zweig leer",
         "punkte": 2
        },
        {
-        "text": "Anweisungsblöcke zuschlag = 0 am Anfang und Rückgabe am Ende",
+        "text": "je eine richtige Verzweigung mit Beschreibung, z. B. nacht (danach, eigene Verzweigung): Ja-Zweig zuschlag + 25, Nein-Zweig leer",
         "punkte": 2
        }
       ]
@@ -16093,14 +16115,24 @@
           "loesung": [
            "18,40",
            "18.40",
+           "18,4",
+           "18.4",
            "18,40 €",
            "18,40€",
            "18.40 €",
            "18.40€",
+           "18,4 €",
+           "18,4€",
+           "18.4 €",
+           "18.4€",
            "18,40 Euro",
            "18,40Euro",
            "18.40 Euro",
-           "18.40Euro"
+           "18.40Euro",
+           "18,4 Euro",
+           "18,4Euro",
+           "18.4 Euro",
+           "18.4Euro"
           ],
           "punkte": 1
          },
@@ -16108,14 +16140,24 @@
           "loesung": [
            "147,20",
            "147.20",
+           "147,2",
+           "147.2",
            "147,20 €",
            "147,20€",
            "147.20 €",
            "147.20€",
+           "147,2 €",
+           "147,2€",
+           "147.2 €",
+           "147.2€",
            "147,20 Euro",
            "147,20Euro",
            "147.20 Euro",
-           "147.20Euro"
+           "147.20Euro",
+           "147,2 Euro",
+           "147,2Euro",
+           "147.2 Euro",
+           "147.2Euro"
           ],
           "punkte": 1
          }
@@ -16127,14 +16169,24 @@
           "loesung": [
            "41,40",
            "41.40",
+           "41,4",
+           "41.4",
            "41,40 €",
            "41,40€",
            "41.40 €",
            "41.40€",
+           "41,4 €",
+           "41,4€",
+           "41.4 €",
+           "41.4€",
            "41,40 Euro",
            "41,40Euro",
            "41.40 Euro",
-           "41.40Euro"
+           "41.40Euro",
+           "41,4 Euro",
+           "41,4Euro",
+           "41.4 Euro",
+           "41.4Euro"
           ],
           "punkte": 1
          },
@@ -16142,14 +16194,24 @@
           "loesung": [
            "289,80",
            "289.80",
+           "289,8",
+           "289.8",
            "289,80 €",
            "289,80€",
            "289.80 €",
            "289.80€",
+           "289,8 €",
+           "289,8€",
+           "289.8 €",
+           "289.8€",
            "289,80 Euro",
            "289,80Euro",
            "289.80 Euro",
-           "289.80Euro"
+           "289.80Euro",
+           "289,8 Euro",
+           "289,8Euro",
+           "289.8 Euro",
+           "289.8Euro"
           ],
           "punkte": 1
          }
@@ -16166,12 +16228,12 @@
            "23,00€",
            "23.00 €",
            "23.00€",
+           "23 €",
+           "23€",
            "23,00 Euro",
            "23,00Euro",
            "23.00 Euro",
            "23.00Euro",
-           "23 €",
-           "23€",
            "23 Euro",
            "23Euro"
           ],
@@ -16186,12 +16248,12 @@
            "138,00€",
            "138.00 €",
            "138.00€",
+           "138 €",
+           "138€",
            "138,00 Euro",
            "138,00Euro",
            "138.00 Euro",
            "138.00Euro",
-           "138 €",
-           "138€",
            "138 Euro",
            "138Euro"
           ],
@@ -16205,14 +16267,24 @@
           "loesung": [
            "27,60",
            "27.60",
+           "27,6",
+           "27.6",
            "27,60 €",
            "27,60€",
            "27.60 €",
            "27.60€",
+           "27,6 €",
+           "27,6€",
+           "27.6 €",
+           "27.6€",
            "27,60 Euro",
            "27,60Euro",
            "27.60 Euro",
-           "27.60Euro"
+           "27.60Euro",
+           "27,6 Euro",
+           "27,6Euro",
+           "27.6 Euro",
+           "27.6Euro"
           ],
           "punkte": 1
          },
@@ -16220,14 +16292,24 @@
           "loesung": [
            "165,60",
            "165.60",
+           "165,6",
+           "165.6",
            "165,60 €",
            "165,60€",
            "165.60 €",
            "165.60€",
+           "165,6 €",
+           "165,6€",
+           "165.6 €",
+           "165.6€",
            "165,60 Euro",
            "165,60Euro",
            "165.60 Euro",
-           "165.60Euro"
+           "165.60Euro",
+           "165,6 Euro",
+           "165,6Euro",
+           "165.6 Euro",
+           "165.6Euro"
           ],
           "punkte": 1
          }
@@ -16239,14 +16321,24 @@
           "loesung": [
            "32,20",
            "32.20",
+           "32,2",
+           "32.2",
            "32,20 €",
            "32,20€",
            "32.20 €",
            "32.20€",
+           "32,2 €",
+           "32,2€",
+           "32.2 €",
+           "32.2€",
            "32,20 Euro",
            "32,20Euro",
            "32.20 Euro",
-           "32.20Euro"
+           "32.20Euro",
+           "32,2 Euro",
+           "32,2Euro",
+           "32.2 Euro",
+           "32.2Euro"
           ],
           "punkte": 1
          },
@@ -16254,14 +16346,24 @@
           "loesung": [
            "64,40",
            "64.40",
+           "64,4",
+           "64.4",
            "64,40 €",
            "64,40€",
            "64.40 €",
            "64.40€",
+           "64,4 €",
+           "64,4€",
+           "64.4 €",
+           "64.4€",
            "64,40 Euro",
            "64,40Euro",
            "64.40 Euro",
-           "64.40Euro"
+           "64.40Euro",
+           "64,4 Euro",
+           "64,4Euro",
+           "64.4 Euro",
+           "64.4Euro"
           ],
           "punkte": 1
          }
@@ -16282,7 +16384,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Wochenlohn von Frau Kowalczyk."
+       "Berechnen Sie den Wochenlohn von Frau Kowalczyk. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16490,7 +16592,7 @@
       ],
       "hinweise": [
        {
-        "text": "fast gleich: 52 = 3 · 17 + 1, eine Gruppe erhält eine Nachtschichtwoche mehr; Ausgleich durch jährliches Verschieben des Startwerts",
+        "text": "fast gleich: 52 = 3 · 17 + 1, eine Gruppe erhält eine Nachtschichtwoche mehr",
         "punkte": 3
        }
       ]
@@ -16518,7 +16620,7 @@
         "punkte": 2
        },
        {
-        "text": "Jahreswechsel: Nacht in KW 52 Gruppe 1, KW 53 Gruppe 0, KW 1 wieder Gruppe 1, Gruppe 2 übersprungen; Abhilfe durchlaufende Wochennummer",
+        "text": "Jahreswechsel: Nacht in KW 52 Gruppe 1, KW 53 Gruppe 0, KW 1 wieder Gruppe 1, Gruppe 2 übersprungen",
         "punkte": 2
        }
       ],
@@ -16871,7 +16973,9 @@
            "15:10",
            "15:10 Uhr",
            "15.10",
-           "15,10"
+           "15,10",
+           "15,1",
+           "15.1"
           ],
           "punkte": 1
          }
@@ -19202,12 +19306,12 @@
            "0,00€",
            "0.00 €",
            "0.00€",
+           "0 €",
+           "0€",
            "0,00 Euro",
            "0,00Euro",
            "0.00 Euro",
            "0.00Euro",
-           "0 €",
-           "0€",
            "0 Euro",
            "0Euro"
           ],
@@ -19220,14 +19324,24 @@
           "loesung": [
            "1,50",
            "1.50",
+           "1,5",
+           "1.5",
            "1,50 €",
            "1,50€",
            "1.50 €",
            "1.50€",
+           "1,5 €",
+           "1,5€",
+           "1.5 €",
+           "1.5€",
            "1,50 Euro",
            "1,50Euro",
            "1.50 Euro",
-           "1.50Euro"
+           "1.50Euro",
+           "1,5 Euro",
+           "1,5Euro",
+           "1.5 Euro",
+           "1.5Euro"
           ],
           "punkte": 1
          }
@@ -19243,12 +19357,12 @@
            "3,00€",
            "3.00 €",
            "3.00€",
+           "3 €",
+           "3€",
            "3,00 Euro",
            "3,00Euro",
            "3.00 Euro",
            "3.00Euro",
-           "3 €",
-           "3€",
            "3 Euro",
            "3Euro"
           ],
@@ -19261,14 +19375,24 @@
           "loesung": [
            "1,50",
            "1.50",
+           "1,5",
+           "1.5",
            "1,50 €",
            "1,50€",
            "1.50 €",
            "1.50€",
+           "1,5 €",
+           "1,5€",
+           "1.5 €",
+           "1.5€",
            "1,50 Euro",
            "1,50Euro",
            "1.50 Euro",
-           "1.50Euro"
+           "1.50Euro",
+           "1,5 Euro",
+           "1,5Euro",
+           "1.5 Euro",
+           "1.5Euro"
           ],
           "punkte": 1
          }
@@ -19284,12 +19408,12 @@
            "12,00€",
            "12.00 €",
            "12.00€",
+           "12 €",
+           "12€",
            "12,00 Euro",
            "12,00Euro",
            "12.00 Euro",
            "12.00Euro",
-           "12 €",
-           "12€",
            "12 Euro",
            "12Euro"
           ],
@@ -19307,12 +19431,12 @@
            "6,00€",
            "6.00 €",
            "6.00€",
+           "6 €",
+           "6€",
            "6,00 Euro",
            "6,00Euro",
            "6.00 Euro",
            "6.00Euro",
-           "6 €",
-           "6€",
            "6 Euro",
            "6Euro"
           ],
