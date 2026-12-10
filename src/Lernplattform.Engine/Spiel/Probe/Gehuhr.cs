@@ -23,7 +23,7 @@ public readonly record struct Gehuhr(long Minuten, long Schritte)
     /// <summary>Schluessel des Nenners in der Uhr der Stadt-Datei (<c>stadtdaten.uhr</c>, ab Formatversion 8 der Stadt-Datei).</summary>
     public const string NennerSchluessel = "schritte_je_minuten";
 
-    /// <summary>Hat die Uhr dieser Stadtdaten einen Nenner (dann braucht die Datei Formatversion 8, das Projekt 10)?</summary>
+    /// <summary>Hat die Uhr dieser Stadtdaten einen Nenner (dann braucht die Stadt-Datei Formatversion 8)?</summary>
     public static bool HatNenner(PyObjekt? stadtdaten) =>
         stadtdaten is not null && Py.Hat(stadtdaten, "uhr") && stadtdaten["uhr"] is PyObjekt uhr && Py.Hat(uhr, NennerSchluessel);
 

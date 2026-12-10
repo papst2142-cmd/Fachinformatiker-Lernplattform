@@ -201,6 +201,16 @@ public class SenkeBrueckeTests
     [Fact]
     public void Formate_NurMitSenke_Fistadt7_Fisbau9()
     {
+        // S 0.81.0: mit der neuen Uhr (Nenner) bekommt die Stadt-Datei 8, auch mit Senke; das Projekt einer leeren Stadt speichert
+        // die Uhr nicht (sie kommt beim Oeffnen aus der Vorgabe des Werkzeugs) und bleibt bei 9
+        var mitNenner = MitSenke();
+        Assert.Contains("\"formatversion\": 8,", Encoding.UTF8.GetString(mitNenner.Exportieren(new DateTime(2026, 12, 4, 6, 0, 0, DateTimeKind.Utc))), StringComparison.Ordinal);
+        mitNenner.Speichern(vonHand: true);
+        Assert.Contains("\"formatversion\": 9,", File.ReadAllText(mitNenner.Datei), StringComparison.Ordinal);
+        Assert.DoesNotContain(Lernplattform.Core.Spiel.Probe.Gehuhr.NennerSchluessel, File.ReadAllText(mitNenner.Datei), StringComparison.Ordinal);
+        Assert.False(Projekt.Oeffnen(mitNenner.Datei, D, Daten.NeueAblage()).NurLesen);
+        // ohne Nenner (Uhr wie bis S 0.80.4) gilt die Regel der Senke wie bisher
+        using var uhr = new UhrEineMinute();
         var p = MitSenke();
         Assert.Contains("\"formatversion\": 7,", Encoding.UTF8.GetString(p.Exportieren(new DateTime(2026, 12, 4, 6, 0, 0, DateTimeKind.Utc))), StringComparison.Ordinal);
         p.Speichern(vonHand: true);

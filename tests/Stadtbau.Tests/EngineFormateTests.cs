@@ -43,7 +43,15 @@ public class EngineFormateTests
     [Fact]
     public void Fistadt_NeuereNummerFehler_EchteDateienLesbar()
     {
-        Assert.Equal(7, StadtFassung.FormatVersion);
+        Assert.Equal(8, StadtFassung.FormatVersion);
+        // S 0.81.0 (Weisungen P12-747/753, Nenner der Uhr): echte Datei der Nummer 7 (Senke, mit dem Code von S 0.80.4, main
+        // d972378, geschrieben) liest sich und bleibt bitgleich
+        var sieben = Testdatei("stadt_S0.80.4_senke.fistadt");
+        Assert.Contains("\"formatversion\": 7,", Encoding.UTF8.GetString(sieben), StringComparison.Ordinal);
+        Assert.Contains("Fachinformatiker Stadtbau S 0.80.4", Encoding.UTF8.GetString(sieben), StringComparison.Ordinal);
+        var f7 = StadtFassung.Lesen(sieben);
+        Assert.Equal(7, StadtFassung.FormatFuer(f7.Stadtdaten, f7.Karte, f7.Innenraeume, f7.Licht is not null));
+        Assert.Equal(sieben, f7.Schreiben());
         // S 0.78.0 (G5c): echte Datei der Nummer 6 (Stadt 1 Fassung 3 mit Licht, S 0.77.0) liest sich und bleibt bitgleich
         var sechs = Testdatei("stadt1_fassung3_S0.77.0.fistadt");
         Assert.Contains("\"formatversion\": 6,", Encoding.UTF8.GetString(sechs), StringComparison.Ordinal);
@@ -73,7 +81,7 @@ public class EngineFormateTests
         var zwei = Testdatei("stadt_S0.53.0_arbeitsort.fistadt");
         Assert.Contains("\"formatversion\": 2,", Encoding.UTF8.GetString(zwei), StringComparison.Ordinal);
         Assert.Equal(2, StadtFassung.FormatFuer(StadtFassung.Lesen(zwei).Stadtdaten, StadtFassung.Lesen(zwei).Karte));
-        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 8,");
+        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 9,");
         var fehler = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neuer)));
         Assert.Contains(fehler.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
     }
