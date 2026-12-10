@@ -1,1 +1,5077 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "si_b1_u2",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 2,
+   "firma": "Steuerkanzlei Albrecht & Partner",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Albrecht & Partner speichert alle Mandantenakten auf einem Dateiserver. Die Daten liegen in einem RAID 5 aus sechs Festplatten zu je 2 TB. Ein Hot-Spare-Laufwerk ist nicht eingebaut. Der RAID-Controller baut ein neues Laufwerk mit 100 MB/s neu auf. Rechnen Sie mit 1 TB = 1.000.000 MB."
+   ],
+   "aufgabe": {
+    "titel": "Plattenausfall im RAID-5-Verbund des Dateiservers",
+    "punkte": 22,
+    "einleitung": [
+     "Am Montagmorgen meldet der Controller den Ausfall einer Festplatte. Der Server läuft weiter."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die sechs Platten zu je 2 TB die Nutzkapazität in TB und die Zahl der Plattenausfälle, die der Verbund sicher verkraftet."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 5: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 5: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 5: (6 − 1) · 2 TB = 10 TB, ein Ausfall.",
+       "RAID 6: (6 − 2) · 2 TB = 8 TB, zwei Ausfälle.",
+       "RAID 10: 6 · 2 TB / 2 = 6 TB, sicher ein Ausfall (im günstigen Fall einer je Spiegelpaar)."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Mandantendaten nach dem Ausfall der einen Festplatte gefährdet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es sind noch keine Daten verloren: RAID 5 verkraftet den Ausfall einer Platte, die fehlenden Daten werden aus der Parität berechnet. Der Verbund läuft aber im eingeschränkten Zustand (degraded) ohne Redundanz; fällt jetzt eine zweite Platte aus, sind alle Daten des Verbunds verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Datenverlust, aber keine Redundanz mehr bis zum Ende des Rebuilds",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Rebuilds für das neue Laufwerk in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 5.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2 TB = 2.000.000 MB",
+       "2.000.000 MB / 100 MB/s = 20.000 s",
+       "20.000 s / 3.600 s/h = 5,56 h"
+      ],
+      "hinweise": [
+       {
+        "text": "2.000.000 MB durch 100 MB/s geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Risiken, die während des Rebuilds bestehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Während des Rebuilds werden alle übrigen Platten stark belastet; Platten aus derselben Charge und mit gleichem Alter fallen dann eher aus. Ein zweiter Ausfall bedeutet Totalverlust.",
+       "Ein nicht lesbarer Sektor auf einer der übrigen Platten (Lesefehler) kann den Rebuild abbrechen lassen, weil die Parität fehlt.",
+       "Der Server antwortet während des Rebuilds langsamer, weil der Controller einen großen Teil seiner Leistung braucht."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Risiko beschrieben (z. B. zweiter Plattenausfall durch hohe Last)",
+        "punkte": 2
+       },
+       {
+        "text": "zweites Risiko beschrieben (z. B. Lesefehler oder Leistungseinbruch)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen die Kanzlei das Risiko bei künftigen Plattenausfällen verringert."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hot-Spare-Laufwerk einbauen, damit der Rebuild sofort startet",
+       "RAID 6 statt RAID 5 einsetzen",
+       "Platten aus verschiedenen Chargen verwenden",
+       "Plattenzustand (SMART) überwachen und Warnungen per E-Mail senden",
+       "vor dem Rebuild prüfen, dass die letzte Datensicherung vollständig ist"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das RAID die tägliche Datensicherung der Kanzlei nicht ersetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID schützt nur gegen den Ausfall einzelner Platten. Gelöschte oder durch Schadsoftware verschlüsselte Dateien werden sofort auf alle Platten übernommen; auch ein Brand oder Diebstahl trifft den ganzen Server. Dagegen hilft nur eine getrennte Datensicherung mit mehreren Ständen."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID spiegelt Löschen, Verschlüsselung und Fehler sofort mit; Schutz nur gegen Plattenausfall",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u5",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 5,
+   "firma": "Druckerei Kessler KG",
+   "ausgangssituation": [
+    "Die Druckerei Kessler KG braucht einen neuen Server für die Auftragsverwaltung. Der Server läuft rund um die Uhr (8.760 Stunden im Jahr) und soll fünf Jahre genutzt werden. Der Strompreis beträgt 0,30 € je kWh."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote für den Server der Auftragsverwaltung",
+     "spalten": [
+      "Angebot",
+      "Kaufpreis",
+      "Leistungsaufnahme im Mittel",
+      "Garantie",
+      "Wartungsvertrag nach der Garantie"
+     ],
+     "zeilen": [
+      [
+       "Server A",
+       "6.000 €",
+       "450 W",
+       "1 Jahr",
+       "600 € je Jahr"
+      ],
+      [
+       "Server B",
+       "7.800 €",
+       "280 W",
+       "5 Jahre",
+       "nicht nötig"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zwei Serverangebote nach Gesamtkosten vergleichen",
+    "punkte": 23,
+    "einleitung": [
+     "Zwei Angebote liegen vor (Anlage 1). Kosten für Kühlung und Einrichtung sind bei beiden gleich und bleiben unberücksichtigt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Kaufpreis allein für die Entscheidung nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Kaufpreis ist nur ein Teil der Kosten über die Nutzungsdauer. Strom, Wartung nach Ablauf der Garantie und Ausfälle fallen fünf Jahre lang an und können den Preisvorteil eines günstigen Geräts aufzehren."
+      ],
+      "hinweise": [
+       {
+        "text": "laufende Kosten über die Nutzungsdauer können den Preisvorteil übersteigen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Kostenarten, die neben Kaufpreis und Strom in eine Betrachtung der Gesamtkosten (TCO) gehören."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wartung und Support",
+       "Kühlung bzw. Klimatisierung",
+       "Einrichtung und Installation",
+       "Schulung des Personals",
+       "Kosten durch Ausfallzeiten",
+       "Software-Lizenzen",
+       "Entsorgung bzw. Restwert",
+       "Stellfläche im Serverraum"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide Angebote die Kosten in Euro über fünf Jahre."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Server A: Stromkosten je Jahr",
+         "art": "zahl",
+         "loesung": [
+          "1182,60"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server A: Stromkosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "5913"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server A: Wartungskosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "2400"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server A: Gesamtkosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "14313"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Server B: Stromkosten je Jahr",
+         "art": "zahl",
+         "loesung": [
+          "735,84"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server B: Stromkosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "3679,20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server B: Wartungskosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Server B: Gesamtkosten in fünf Jahren",
+         "art": "zahl",
+         "loesung": [
+          "11479,20"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Server A: 0,45 kW · 8.760 h = 3.942 kWh; 3.942 kWh · 0,30 €/kWh = 1.182,60 € je Jahr; fünf Jahre 5.913,00 €",
+       "Server A: Garantie ein Jahr, danach 4 · 600 € = 2.400 € Wartung; gesamt 6.000 + 5.913 + 2.400 = 14.313,00 €",
+       "Server B: 0,28 kW · 8.760 h = 2.452,8 kWh; · 0,30 €/kWh = 735,84 € je Jahr; fünf Jahre 3.679,20 €",
+       "Server B: Garantie fünf Jahre, keine Wartungskosten; gesamt 7.800 + 3.679,20 = 11.479,20 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit den Ergebnissen aus c), welches Angebot Sie der Druckerei empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Empfehlung Server B: Er kostet beim Kauf 1.800 € mehr, über fünf Jahre aber 2.833,80 € weniger (14.313,00 € gegen 11.479,20 €), weil er weniger Strom braucht und fünf Jahre Garantie hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Server B mit dem Kostenunterschied über fünf Jahre begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Rolle das Lastenheft der Druckerei bei der Auswahl spielt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Lastenheft legt fest, was der Server leisten muss (Leistung, Verfügbarkeit, Speicher, Budget). Nur Angebote, die diese Anforderungen erfüllen, kommen in den Kostenvergleich; so wird nicht ein billiges, aber ungeeignetes Gerät gewählt."
+      ],
+      "hinweise": [
+       {
+        "text": "Lastenheft als verbindliche Anforderung, an der beide Angebote gemessen werden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u10",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 10,
+   "firma": "Logistikzentrum Nordheide GmbH",
+   "ausgangssituation": [
+    "Die Logistikzentrum Nordheide GmbH führt alle Lagerbewegungen in einer Datenbank, die ständig viele kleine Schreibzugriffe erzeugt. Für einen neuen Datenbankserver stehen acht gleiche Festplatten zu je 4 TB bereit. Gefordert sind hohe Ausfallsicherheit und gute Schreibleistung; die Hälfte der Rohkapazität darf für Redundanz verbraucht werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kenndaten",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Festplatte",
+       "4 TB, 200 IOPS je Platte"
+      ],
+      [
+       "Schreibaufwand RAID 10",
+       "2 Plattenzugriffe je Schreibvorgang"
+      ],
+      [
+       "Schreibaufwand RAID 5",
+       "4 Plattenzugriffe je Schreibvorgang"
+      ],
+      [
+       "Schreibaufwand RAID 6",
+       "6 Plattenzugriffe je Schreibvorgang"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Speicher für eine schreibintensive Lagerdatenbank",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Kenndaten der Platten und den Schreibaufwand je RAID-Level."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die acht Platten die Nutzkapazität in TB und die Zahl der sicher verkrafteten Plattenausfälle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 5: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 5: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10: Nutzkapazität in TB",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10: sicher verkraftete Ausfälle",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "RAID 5: 7 · 4 TB = 28 TB, ein Ausfall",
+       "RAID 6: 6 · 4 TB = 24 TB, zwei Ausfälle",
+       "RAID 10: 8 · 4 TB / 2 = 16 TB, sicher ein Ausfall"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schreibleistung des Verbunds in IOPS bei RAID 10."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "IOPS",
+       "ergebnis": 800,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 200 IOPS / 2 = 800 IOPS"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohleistung 1.600 IOPS durch Schreibaufwand 2 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schreibleistung des Verbunds in IOPS bei RAID 5."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "IOPS",
+       "ergebnis": 400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 200 IOPS / 4 = 400 IOPS"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohleistung durch Schreibaufwand 4 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches RAID-Level Sie für die Lagerdatenbank empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID 10: Es schreibt ohne Paritätsberechnung doppelt so schnell wie RAID 5 (800 gegen 400 IOPS), der Rebuild ist kurz, weil nur eine Spiegelplatte kopiert wird, und der Verlust von 50 % Kapazität ist ausdrücklich erlaubt."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID 10 mit Schreibleistung und erlaubtem Kapazitätsverlust begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was in RAID 10 nach dem Ausfall einer Platte bis zum Ende des Rebuilds geschieht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Spiegelplatte des betroffenen Paars liefert alle Daten allein weiter; der Betrieb läuft ohne Unterbrechung. Bis das Ersatzlaufwerk aus dieser Spiegelplatte kopiert ist, hat das Paar keine Redundanz."
+      ],
+      "hinweise": [
+       {
+        "text": "Spiegelplatte arbeitet allein weiter, Paar ohne Redundanz bis zum Ende der Kopie",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Hot-Spare-Laufwerk die Zeit ohne Redundanz verkürzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Hot-Spare-Laufwerk steckt bereits im Server und ist keinem Verbund zugeordnet. Fällt eine Platte aus, nimmt der Controller es sofort auf und startet den Rebuild, ohne auf den Austausch durch einen Techniker zu warten."
+      ],
+      "hinweise": [
+       {
+        "text": "Rebuild startet automatisch sofort, ohne Wartezeit auf den Plattentausch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Maßnahmen, die die Verfügbarkeit des Datenbankspeichers erhöhen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "redundante Netzteile",
+       "USV",
+       "Controller-Cache mit Akku- oder Flash-Schutz",
+       "Überwachung der Plattenwerte (SMART) mit Alarm",
+       "regelmäßige Datensicherung",
+       "Wartungsvertrag mit kurzer Reaktionszeit"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u11",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 11,
+   "firma": "Autohaus Brenner GmbH",
+   "ausgangssituation": [
+    "Die Autohaus Brenner GmbH betreibt fünf ältere physische Server, die kaum ausgelastet sind (Anlage 1). Die Garantie aller Server läuft aus. Die Geschäftsführung möchte die Dienste auf neuer Hardware zusammenlegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bisherige Server",
+     "spalten": [
+      "Server",
+      "Aufgabe",
+      "CPU-Kerne",
+      "mittlere CPU-Auslastung",
+      "genutzter Arbeitsspeicher"
+     ],
+     "zeilen": [
+      [
+       "SRV1",
+       "Anmeldedienst (Domain Controller)",
+       "8",
+       "10 %",
+       "6 GB"
+      ],
+      [
+       "SRV2",
+       "Dateiablage",
+       "8",
+       "15 %",
+       "12 GB"
+      ],
+      [
+       "SRV3",
+       "Warenwirtschaft mit Datenbank",
+       "16",
+       "30 %",
+       "40 GB"
+      ],
+      [
+       "SRV4",
+       "E-Mail",
+       "8",
+       "20 %",
+       "20 GB"
+      ],
+      [
+       "SRV5",
+       "Druckdienste",
+       "4",
+       "10 %",
+       "4 GB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fünf Server auf einen Virtualisierungshost zusammenlegen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Konsolidierung als virtuelle Maschinen (VMs)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Typ-1-Hypervisor die Konsolidierung der fünf Server ermöglicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Typ-1-Hypervisor läuft direkt auf der Hardware und teilt CPU, Arbeitsspeicher, Speicher und Netzwerk auf mehrere VMs auf. Jeder bisherige Server wird eine VM mit eigenem Betriebssystem; die schwach ausgelasteten Server teilen sich so eine gemeinsame Hardware."
+      ],
+      "hinweise": [
+       {
+        "text": "Hypervisor direkt auf der Hardware verteilt die Ressourcen auf mehrere VMs",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Vorteile der Konsolidierung für das Autohaus."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "weniger Stromverbrauch",
+       "weniger Platz und Kühlung im Serverraum",
+       "geringere Hardware- und Wartungskosten",
+       "Snapshots vor Änderungen",
+       "neue Server schneller bereitstellen",
+       "VMs lassen sich leicht auf neue Hardware verschieben"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die tatsächlich genutzte Rechenleistung aller fünf Server in voll ausgelasteten Kernen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kerne",
+       "ergebnis": 8.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 0,10 + 8 · 0,15 + 16 · 0,30 + 8 · 0,20 + 4 · 0,10",
+       "= 0,8 + 1,2 + 4,8 + 1,6 + 0,4 = 8,8 Kerne"
+      ],
+      "hinweise": [
+       {
+        "text": "Kerne je Server mit der Auslastung multipliziert und addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Arbeitsspeicher in GB, den der neue Host mindestens für die VMs braucht, wenn auf den genutzten Speicher 25 % Reserve kommen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 102.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "genutzt: 6 + 12 + 40 + 20 + 4 = 82 GB",
+       "mit Reserve: 82 GB · 1,25 = 102,5 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "genutzten Arbeitsspeicher 82 GB addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum vor dem Update der Warenwirtschaft ein Snapshot der VM angelegt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Snapshot hält den Zustand der VM vor dem Update fest. Schlägt das Update fehl, wird die VM in wenigen Minuten auf diesen Stand zurückgesetzt, statt das System neu zu installieren und aus der Sicherung zurückzuholen."
+      ],
+      "hinweise": [
+       {
+        "text": "schnelles Zurücksetzen auf den Stand vor dem Update",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Risiko, das entsteht, wenn alle fünf Dienste auf einem einzigen Host laufen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Host wird zum Single Point of Failure: Fällt seine Hardware aus, stehen alle fünf Dienste gleichzeitig still, nicht nur einer wie bisher."
+      ],
+      "hinweise": [
+       {
+        "text": "Single Point of Failure: Ausfall des Hosts trifft alle Dienste zugleich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die dieses Risiko verringern."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zweiter Host im Cluster",
+       "gemeinsamer Speicher (SAN/NAS) für beide Hosts",
+       "Hochverfügbarkeit mit automatischem Neustart der VMs (HA/Failover)",
+       "Replikation der VMs auf einen zweiten Host",
+       "regelmäßige Sicherung der VMs",
+       "redundante Netzteile und USV"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u12",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 12,
+   "firma": "Labor Dr. Hagedorn MVZ",
+   "ausgangssituation": [
+    "Im Labor Dr. Hagedorn MVZ läuft das Laborinformationssystem auf einem physischen Server. Jede Nacht um 22:00 Uhr wird eine Vollsicherung (1,2 TB) auf ein NAS geschrieben. Ein baugleicher Ersatzserver steht ausgeschaltet als Kaltreserve bereit. Für den Dienst gelten die Vorgaben RTO = 4 Stunden und RPO = 4 Stunden. Rechnen Sie mit 1 TB = 1.000.000 MB."
+   ],
+   "aufgabe": {
+    "titel": "Wiederanlauf des Laborservers nach einem Mainboard-Defekt",
+    "punkte": 23,
+    "einleitung": [
+     "Am Dienstag um 15:30 Uhr fällt der Server wegen eines Mainboard-Defekts komplett aus. Die Daten auf seinen Platten sind nicht mehr erreichbar.",
+     "Für den Wiederanlauf gilt: Ersatzserver vorbereiten 45 Minuten, Sicherung zurückspielen mit 200 MB/s, Funktionstest 30 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Kennzahlen RTO und RPO am Beispiel des Laborservers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "RTO (Recovery Time Objective): Zeit, nach der der Dienst spätestens wieder laufen muss; hier 4 Stunden nach dem Ausfall.",
+       "RPO (Recovery Point Objective): wie weit der wiederhergestellte Datenstand höchstens zurückliegen darf; hier dürfen höchstens die Daten der letzten 4 Stunden verloren gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "RTO als höchste Ausfallzeit bis zum Wiederanlauf erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "RPO als höchster zulässiger Datenverlust in Zeit erläutert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Stunden an Daten bei diesem Ausfall verloren gehen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 17.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "letzte Sicherung Montag 22:00 Uhr, Ausfall Dienstag 15:30 Uhr: 17,5 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum von der letzten Sicherung bis zum Ausfall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Wiederanlaufs in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 175,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Zurückspielen: 1.200.000 MB / 200 MB/s = 6.000 s = 100 min",
+       "gesamt: 45 + 100 + 30 = 175 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Zurückspielen mit 100 Minuten berechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Vorgaben, ob sie bei diesem Ausfall eingehalten werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "RTO eingehalten: 175 Minuten sind weniger als 4 Stunden (240 Minuten).",
+       "RPO verletzt: 17,5 Stunden Datenverlust sind deutlich mehr als 4 Stunden; die nächtliche Sicherung reicht für die Vorgabe nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "RTO mit 175 min gegen 240 min als eingehalten begründet",
+        "punkte": 3
+       },
+       {
+        "text": "RPO mit 17,5 h gegen 4 h als verletzt begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie den Dienst auf dem Ersatzserver wiederherstellen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ersatzserver einschalten, Betriebssystem bzw. Wiederherstellungsumgebung starten und die Netzwerkeinstellungen (Name, IP-Adresse) des alten Servers übernehmen.",
+       "Die letzte Vollsicherung vom NAS zurückspielen und den Datenbestand prüfen.",
+       "Funktionstest mit dem Laborinformationssystem durchführen, danach den Dienst für die Mitarbeiter freigeben und den Ausfall dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Ersatzserver vorbereiten und Netzwerk übernehmen",
+        "punkte": 2
+       },
+       {
+        "text": "Sicherung zurückspielen und prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Funktionstest und Freigabe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, mit denen das Labor die RPO-Vorgabe künftig einhält."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mindestens alle 4 Stunden sichern (inkrementell)",
+       "Snapshots in kurzen Abständen",
+       "laufende Sicherung der Datenbank-Transaktionsprotokolle",
+       "Replikation auf einen zweiten Server",
+       "Cluster mit gemeinsamem Speicher"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u13",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 13,
+   "firma": "Ingenieurbüro Falk & Sohn",
+   "ausgangssituation": [
+    "Das Ingenieurbüro Falk & Sohn braucht 20 neue Arbeitsplatzrechner. Ein Rechner kostet 950 €. Die Geräte sollen drei Jahre genutzt werden; danach haben gekaufte Rechner noch einen Restwert von 10 % des Kaufpreises."
+   ],
+   "aufgabe": {
+    "titel": "20 Arbeitsplatzrechner kaufen oder leasen",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Leasinggeber bietet einen Vertrag über 36 Monate an. Die monatliche Rate beträgt 2,9 % des gesamten Kaufpreises; nach 36 Monaten gehen die Geräte zurück. Wartung und Versicherung kosten in beiden Fällen gleich viel."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei wirtschaftliche Vorteile des Kaufs."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geräte gehören dem Büro und können länger genutzt oder verkauft werden",
+       "keine Zinsanteile bzw. Gebühren des Leasinggebers",
+       "Restwert bleibt beim Büro",
+       "keine Bindung an einen Vertrag"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei wirtschaftliche Vorteile des Leasings."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "keine hohe einmalige Ausgabe, Kapital bleibt frei",
+       "gleichbleibende, planbare Raten",
+       "Raten sind als Aufwand absetzbar",
+       "nach Vertragsende leicht neue Geräte"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatliche Leasingrate in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 551,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kaufpreis gesamt: 20 · 950 € = 19.000 €",
+       "Rate: 2,9 % von 19.000 € = 551 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtkaufpreis 19.000 € als Grundlage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 19836,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "551 € · 36 = 19.836 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Rate mit 36 Monaten multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Kaufs nach Abzug des Restwerts in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 17100,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Restwert: 10 % von 19.000 € = 1.900 €",
+       "19.000 € − 1.900 € = 17.100 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Restwert 1.900 € abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, welche Variante Sie dem Büro empfehlen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Kosten: Der Kauf ist über drei Jahre 2.736 € günstiger (17.100 € gegen 19.836 €).",
+       "Liquidität: Hat das Büro die 19.000 € nicht frei oder braucht es das Geld für Aufträge, kann Leasing trotz höherer Kosten sinnvoll sein; sonst Kauf."
+      ],
+      "hinweise": [
+       {
+        "text": "Kostenvergleich mit den Ergebnissen aus b) und c) begründet",
+        "punkte": 3
+       },
+       {
+        "text": "zweites Argument (z. B. Liquidität, Planbarkeit, Nutzungsdauer) begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie sich die Entscheidung ändert, wenn die Rechner fünf statt drei Jahre genutzt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei längerer Nutzung verteilt sich der Kaufpreis auf mehr Jahre und es fallen keine neuen Raten an; der Kauf wird noch günstiger. Leasing passt eher bei kurzer Nutzung und schnellem technischem Wandel, weil die Geräte regelmäßig getauscht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "längere Nutzung macht den Kauf günstiger, Leasing passt zu kurzer Nutzung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Kosten, die in einen vollständigen Vergleich der Gesamtkosten gehören."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Einrichtung und Verteilung der Software",
+       "Support und Reparatur",
+       "Entsorgung bzw. Datenlöschung am Ende",
+       "Zinsen bzw. entgangene Zinsen auf das eingesetzte Geld",
+       "Versicherung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u14",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 14,
+   "firma": "Zweckverband Wasserversorgung Elsetal",
+   "ausgangssituation": [
+    "Der Zweckverband Wasserversorgung Elsetal schreibt eine neue Serverumgebung für seine Verwaltung aus. Ihr Unternehmen, ein IT-Systemhaus, soll ein Angebot abgeben. Der Zweckverband hat ein Lastenheft geschickt (Auszug in Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Lastenheft",
+     "spalten": [
+      "Nr.",
+      "Anforderung"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Es arbeiten 85 Benutzer gleichzeitig am Fachverfahren."
+      ],
+      [
+       "2",
+       "Die Anmeldung soll schnell gehen."
+      ],
+      [
+       "3",
+       "Es soll ausreichend Speicher vorhanden sein."
+      ],
+      [
+       "4",
+       "Die Server sollen hochverfügbar sein."
+      ],
+      [
+       "5",
+       "Die Datensicherung läuft täglich auf ein Band, das außer Haus gelagert wird."
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Angebot für eine neue Serverumgebung vorbereiten",
+    "punkte": 20,
+    "einleitung": [
+     "Vor dem Angebot planen Sie eine Ist-Analyse vor Ort."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Aussagen auf das Pflichtenheft zutreffen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Es wird vom Auftragnehmer erstellt.",
+        "Es beschreibt, wie und womit die Anforderungen umgesetzt werden.",
+        "Es wird vom Auftraggeber erstellt.",
+        "Es enthält nur die Wünsche des Kunden ohne technische Lösung.",
+        "Es wird nach der Freigabe Teil des Vertrags."
+       ],
+       "richtig": [
+        0,
+        1,
+        4
+       ]
+      },
+      "loesung": [
+       "Pflichtenheft: vom Auftragnehmer, beschreibt das Wie und Womit, wird nach Freigabe Vertragsbestandteil. Das Lastenheft schreibt der Auftraggeber (Was und Wofür)."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum vor der Abgabe des Angebots eine Ist-Analyse beim Zweckverband nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ist-Analyse zeigt die vorhandene Hardware, Software, Netzwerk und die tatsächlichen Abläufe. Nur so passt das Angebot zu den echten Anforderungen; Fehlplanungen und teure Nachträge nach Auftragsvergabe werden vermieden."
+      ],
+      "hinweise": [
+       {
+        "text": "vorhandene Umgebung und echte Anforderungen erfassen, Fehlplanung und Nachträge vermeiden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die drei Anforderungen aus Anlage 1, die nicht messbar sind, so dass sie messbar werden."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nr. 2: Die Anmeldung am Fachverfahren dauert höchstens 3 Sekunden.",
+       "Nr. 3: Die Server stellen mindestens 8 TB Nutzkapazität bereit, ausbaubar auf 16 TB.",
+       "Nr. 4: Die Verfügbarkeit beträgt mindestens 99,5 % im Jahr während der Geschäftszeiten.",
+       "(Die Werte sind Beispiele; jede messbare, zur Verwaltung passende Angabe ist richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "Nr. 2 mit messbarer Zeitangabe",
+        "punkte": 2
+       },
+       {
+        "text": "Nr. 3 mit messbarer Kapazität",
+        "punkte": 2
+       },
+       {
+        "text": "Nr. 4 mit messbarer Verfügbarkeit oder Ausfallzeit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen, die ein unklares Lastenheft für das spätere Projekt haben kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auftraggeber und Auftragnehmer verstehen die Anforderungen unterschiedlich; das Ergebnis passt nicht und muss nachgebessert werden.",
+       "Es entstehen Nachträge (Change Requests), Streit über Mehrkosten sowie Überschreitungen von Budget und Termin."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Folge erläutert (z. B. Missverständnis, Nachbesserung)",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Folge erläutert (z. B. Nachträge, Kosten, Termin)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Bestandteile, die Ihr Angebot an den Zweckverband enthält."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Leistungsbeschreibung",
+       "Preise bzw. Kosten je Position",
+       "Liefer- und Ausführungszeit",
+       "Zahlungsbedingungen",
+       "Gültigkeit des Angebots (Bindefrist)",
+       "Gewährleistung bzw. Wartung",
+       "Ansprechpartner"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u15",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 15,
+   "firma": "Spedition Holtkamp GmbH",
+   "ausgangssituation": [
+    "Das IT-Team der Spedition Holtkamp GmbH entwickelt ein Portal zur Sendungsverfolgung. Bisher wurde nach dem Wasserfallmodell gearbeitet; die Fachabteilung ändert ihre Wünsche aber häufig. Künftig arbeitet das Team nach Scrum mit Sprints von zwei Wochen."
+   ],
+   "aufgabe": {
+    "titel": "Scrum im IT-Team einer Spedition einführen",
+    "punkte": 22,
+    "einleitung": [
+     "In den ersten drei Sprints hat das Team 21, 24 und 27 Story Points fertiggestellt. Im Product Backlog stehen noch 168 Story Points."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Rollen, die in Scrum besetzt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Product Owner",
+       "Scrum Master",
+       "Entwicklungsteam (Developers)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jede der drei Rollen eine wesentliche Aufgabe."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Product Owner: pflegt und priorisiert das Product Backlog und vertritt die Wünsche der Fachabteilung.",
+       "Scrum Master: sorgt dafür, dass Scrum eingehalten wird, moderiert die Meetings und räumt Hindernisse aus dem Weg.",
+       "Entwicklungsteam: plant den Sprint selbst und setzt die Einträge des Sprint Backlogs bis zum fertigen Inkrement um."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufgabe des Product Owners",
+        "punkte": 2
+       },
+       {
+        "text": "Aufgabe des Scrum Masters",
+        "punkte": 2
+       },
+       {
+        "text": "Aufgabe des Entwicklungsteams",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Scrum bei den häufig geänderten Wünschen der Fachabteilung besser passt als das Wasserfallmodell."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Wasserfallmodell stehen die Anforderungen am Anfang fest; spätere Änderungen sind teuer. In Scrum wird das Backlog vor jedem Sprint neu priorisiert, und nach zwei Wochen liegt ein nutzbares Ergebnis vor, zu dem die Fachabteilung Rückmeldung gibt."
+      ],
+      "hinweise": [
+       {
+        "text": "Neupriorisierung je Sprint und frühe Rückmeldung gegen starre Phasen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Velocity des Teams in Story Points je Sprint."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Story Points",
+       "ergebnis": 24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(21 + 24 + 27) / 3 = 24 Story Points je Sprint"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert der drei Sprints gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Sprints das Team für das restliche Backlog voraussichtlich braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sprints",
+       "ergebnis": 7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "168 / 24 = 7 Sprints"
+      ],
+      "hinweise": [
+       {
+        "text": "Restbacklog durch Velocity geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die voraussichtliche Restdauer in Wochen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 Sprints · 2 Wochen = 14 Wochen"
+      ],
+      "hinweise": [
+       {
+        "text": "Sprints mit zwei Wochen multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für beide Besprechungen, Sprint Review und Sprint Retrospektive, wozu sie dienen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sprint Review: Das Team zeigt den Beteiligten (Fachabteilung, Product Owner) das fertige Inkrement; die Rückmeldungen fließen in das Product Backlog.",
+       "Sprint Retrospektive: Das Scrum-Team bespricht intern seine Zusammenarbeit und Arbeitsweise und beschließt Verbesserungen für den nächsten Sprint."
+      ],
+      "hinweise": [
+       {
+        "text": "Review: Ergebnis vorstellen und Rückmeldung zum Produkt",
+        "punkte": 2
+       },
+       {
+        "text": "Retrospektive: eigene Arbeitsweise verbessern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u20",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 20,
+   "firma": "Raumausstattung Pfeiffer GmbH",
+   "ausgangssituation": [
+    "Die Raumausstattung Pfeiffer GmbH erhält eine neue Firewall. Drei Angebote liegen vor. Gemeinsam mit der Geschäftsführung wurden die Kriterien gewichtet und mit Punkten von 1 (schlecht) bis 10 (sehr gut) bewertet (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bewertung der Angebote",
+     "spalten": [
+      "Kriterium",
+      "Gewichtung",
+      "Anbieter A",
+      "Anbieter B",
+      "Anbieter C"
+     ],
+     "zeilen": [
+      [
+       "Preis",
+       "30 %",
+       "6",
+       "9",
+       "7"
+      ],
+      [
+       "Funktionsumfang",
+       "40 %",
+       "9",
+       "6",
+       "8"
+      ],
+      [
+       "Support",
+       "20 %",
+       "7",
+       "6",
+       "9"
+      ],
+      [
+       "Bedienbarkeit",
+       "10 %",
+       "8",
+       "7",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Firewall per Nutzwertanalyse auswählen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie werten die Bewertung aus und bereiten eine Empfehlung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den gewichteten Nutzwert jedes Anbieters."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzwert Anbieter A",
+         "art": "zahl",
+         "loesung": [
+          "7,6"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Nutzwert Anbieter B",
+         "art": "zahl",
+         "loesung": [
+          "7,0"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Nutzwert Anbieter C",
+         "art": "zahl",
+         "loesung": [
+          "7,7"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 0,3 · 6 + 0,4 · 9 + 0,2 · 7 + 0,1 · 8 = 1,8 + 3,6 + 1,4 + 0,8 = 7,6",
+       "B: 0,3 · 9 + 0,4 · 6 + 0,2 · 6 + 0,1 · 7 = 2,7 + 2,4 + 1,2 + 0,7 = 7,0",
+       "C: 0,3 · 7 + 0,4 · 8 + 0,2 · 9 + 0,1 · 6 = 2,1 + 3,2 + 1,8 + 0,6 = 7,7"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Anbieter Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Anbieter C hat mit 7,7 den höchsten Nutzwert, knapp vor A (7,6); er überzeugt vor allem mit dem besten Support bei gutem Funktionsumfang. B ist am günstigsten, bietet aber am wenigsten Funktionen."
+      ],
+      "hinweise": [
+       {
+        "text": "Anbieter C mit dem höchsten Nutzwert und seinen Stärken begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Geschäftsführung möchte den Preis mit 40 % und den Funktionsumfang mit 30 % gewichten; die übrigen Gewichte bleiben. Ergänzen Sie die neuen Nutzwerte."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "neuer Nutzwert Anbieter A",
+         "art": "zahl",
+         "loesung": [
+          "7,3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neuer Nutzwert Anbieter B",
+         "art": "zahl",
+         "loesung": [
+          "7,3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neuer Nutzwert Anbieter C",
+         "art": "zahl",
+         "loesung": [
+          "7,6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 2,4 + 2,7 + 1,4 + 0,8 = 7,3",
+       "B: 3,6 + 1,8 + 1,2 + 0,7 = 7,3",
+       "C: 2,8 + 2,4 + 1,8 + 0,6 = 7,6",
+       "C bleibt vorn."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die wichtigste Schwäche der Nutzwertanalyse."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Gewichte und Punkte sind subjektiv. Bei knappen Ergebnissen wie 7,7 zu 7,6 kann schon eine andere Gewichtung die Reihenfolge ändern; das Ergebnis wirkt genauer, als es ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Subjektivität von Gewichten und Punkten, knappe Ergebnisse unsicher",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, die diese Schwäche verringern."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Gewichte vor der Bewertung mit dem Kunden festlegen",
+       "Punkteskala mit klaren Kriterien beschreiben",
+       "mehrere Personen bewerten lassen",
+       "Sensitivitätsbetrachtung mit anderen Gewichten",
+       "Bewertung schriftlich begründen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Kriterien, die bei der Auswahl einer Firewall wichtig sein können."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Durchsatz mit aktivierten Schutzfunktionen",
+       "VPN-Funktionen und Zahl der VPN-Verbindungen",
+       "Angriffserkennung (IPS)",
+       "Hochverfügbarkeit (Cluster)",
+       "Laufzeit der Sicherheitsupdates bzw. Lizenzen",
+       "Protokollierung und Berichte",
+       "zentrale Verwaltung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u21",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 21,
+   "firma": "Architekturbüro Brandt + Lohse",
+   "ausgangssituation": [
+    "Der Dateiserver des Architekturbüros Brandt + Lohse enthält 2 TB Daten; täglich ändern sich etwa 5 % davon. Geplant sind eine Vollsicherung am Sonntag und inkrementelle Sicherungen von Montag bis Samstag, jeweils abends. Alle Sicherungen werden vier Wochen aufbewahrt. Gesichert wird über ein Netzwerk mit 1 Gbit/s. Rechnen Sie mit 1 TB = 1.000 GB = 1.000.000 MB und ohne Kompression und Deduplizierung."
+   ],
+   "aufgabe": {
+    "titel": "Backupkonzept für den Dateiserver berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie berechnen Speicherbedarf und Dauer und prüfen die Wiederherstellung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der Sicherungen einer Woche in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 2.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "inkrementell: 5 % von 2 TB = 0,1 TB = 100 GB je Tag",
+       "Woche: 2 TB + 6 · 0,1 TB = 2,6 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "inkrementelle Sicherung mit 100 GB je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf für die gesamte Aufbewahrung von vier Wochen in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 10.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 2,6 TB = 10,4 TB (zuzüglich Reserve für Wachstum)"
+      ],
+      "hinweise": [
+       {
+        "text": "Wochenbedarf mit vier multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Mindestdauer der Vollsicherung in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 Gbit/s = 125 MB/s",
+       "2.000.000 MB / 125 MB/s = 16.000 s",
+       "16.000 s / 3.600 = 4,44 h"
+      ],
+      "hinweise": [
+       {
+        "text": "1 Gbit/s in 125 MB/s umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "16.000 Sekunden berechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Mindestdauer einer inkrementellen Sicherung in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 13.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "100.000 MB / 125 MB/s = 800 s",
+       "800 s / 60 = 13,33 min"
+      ],
+      "hinweise": [
+       {
+        "text": "800 Sekunden berechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Am Donnerstagmorgen soll der Stand vom Mittwochabend wiederhergestellt werden. Ermitteln Sie alle Sicherungen, die dafür benötigt werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Vollsicherung vom Sonntag",
+        "inkrementelle Sicherung vom Montag",
+        "inkrementelle Sicherung vom Dienstag",
+        "inkrementelle Sicherung vom Mittwoch",
+        "Vollsicherung vom Sonntag der Vorwoche",
+        "inkrementelle Sicherung vom Samstag der Vorwoche"
+       ],
+       "richtig": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      "loesung": [
+       "Vollsicherung vom Sonntag, danach die inkrementellen Sicherungen von Montag, Dienstag und Mittwoch in dieser Reihenfolge."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Datenmenge in GB, die im schlimmsten Fall verloren gehen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 100,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Gesichert wird einmal täglich; im schlimmsten Fall gehen die Änderungen eines Tages verloren: 5 % von 2 TB = 100 GB (RPO 24 Stunden)."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungen eines Tages als größter Verlust erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die inkrementelle mit der differenziellen Sicherung hinsichtlich Speicherbedarf und Wiederherstellung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Speicherbedarf: inkrementell sichert nur die Änderungen seit der letzten Sicherung und braucht am wenigsten Platz; differenziell sichert alle Änderungen seit der letzten Vollsicherung, die Sicherungen wachsen bis zur nächsten Vollsicherung.",
+       "Wiederherstellung: inkrementell braucht die Vollsicherung und alle folgenden Teilsicherungen (aufwendiger, fehleranfälliger); differenziell nur die Vollsicherung und die letzte differenzielle Sicherung."
+      ],
+      "hinweise": [
+       {
+        "text": "Speicherbedarf beider Verfahren gegenübergestellt",
+        "punkte": 2
+       },
+       {
+        "text": "Aufwand der Wiederherstellung beider Verfahren gegenübergestellt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die echte Sicherung länger dauert als in b) berechnet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die 1 Gbit/s werden nie ganz erreicht: Protokoll-Overhead, andere Datenverkehre im Netz, Lesegeschwindigkeit der Platten und viele kleine Dateien bremsen die Übertragung."
+      ],
+      "hinweise": [
+       {
+        "text": "Overhead bzw. Grenzen von Netz, Platten oder Dateien als Grund",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u28",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 28,
+   "firma": "Versandapotheke Sonnentau",
+   "ausgangssituation": [
+    "Die Versandapotheke Sonnentau erhält einen neuen Datenbankserver für den Onlineshop. Für die Daten stehen acht SSDs zu je 1,92 TB zur Verfügung. Die Datenbank schreibt sehr viel und muss hochverfügbar sein. Heute ist sie 6 TB groß und wächst um 20 % im Jahr."
+   ],
+   "aufgabe": {
+    "titel": "RAID-Level für einen SSD-Datenbankserver wählen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie wählen das RAID-Level aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzkapazität der acht SSDs in TB."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 5",
+         "art": "zahl",
+         "loesung": [
+          "13,44"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAID 6",
+         "art": "zahl",
+         "loesung": [
+          "11,52"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAID 10",
+         "art": "zahl",
+         "loesung": [
+          "7,68"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 5: 7 · 1,92 TB = 13,44 TB",
+       "RAID 6: 6 · 1,92 TB = 11,52 TB",
+       "RAID 10: 4 · 1,92 TB = 7,68 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum Sie RAID 10 für die Datenbank empfehlen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Leistung: RAID 10 braucht keine Paritätsberechnung und schreibt deshalb deutlich schneller als RAID 5 oder 6; das ist für die schreibintensive Datenbank entscheidend.",
+       "Ausfallsicherheit: Nach einem Ausfall wird nur die Spiegelplatte kopiert; der Rebuild ist kurz und belastet die übrigen SSDs wenig."
+      ],
+      "hinweise": [
+       {
+        "text": "Schreibleistung ohne Parität als Argument",
+        "punkte": 3
+       },
+       {
+        "text": "schneller, schonender Rebuild bzw. Ausfallsicherheit als Argument",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie viele SSDs bei RAID 10 ausfallen dürfen, ohne dass Daten verloren gehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sicher ist nur ein Ausfall. Im günstigen Fall dürfen bis zu vier SSDs ausfallen, wenn es je Spiegelpaar nur eine ist. Fallen beide SSDs desselben Spiegelpaars aus, sind die Daten verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "mindestens eine, im günstigen Fall vier; beide eines Paars bedeutet Verlust",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe der Datenbank nach zwei Jahren in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 8.64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 TB · 1,2² = 6 TB · 1,44 = 8,64 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Wachstum zweimal mit 1,2 bzw. mit 1,2² gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit dem Ergebnis aus d), ob RAID 10 für die nächsten zwei Jahre ausreicht, und was die Apotheke tun sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: 8,64 TB sind mehr als die 7,68 TB Nutzkapazität (schon nach einem Jahr 7,2 TB, fast voll). Die Apotheke sollte größere SSDs (z. B. 3,84 TB) wählen oder eine Erweiterung um weitere SSDs fest einplanen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich 8,64 TB mit 7,68 TB und passende Maßnahme",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u29",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 29,
+   "firma": "Fotostudio Lichtblick",
+   "ausgangssituation": [
+    "Das Fotostudio Lichtblick speichert heute 6 TB Bilddaten. Die Datenmenge wächst jedes Jahr um 25 %. Ein neues Speichersystem soll vier Jahre reichen und dann höchstens zu 80 % gefüllt sein. Geplant sind Festplatten zu je 8 TB im RAID 6."
+   ],
+   "aufgabe": {
+    "titel": "Speichersystem für vier Jahre Datenwachstum planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie berechnen die nötige Größe des Systems."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge nach vier Jahren in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 14.65,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "6 TB · 1,25⁴ = 6 TB · 2,4414 = 14,65 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Potenz 1,25⁴ angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem ungerundeten Wert aus a) die Nutzkapazität in TB, die das System mindestens haben muss. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 18.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14,648 TB / 0,8 = 18,31 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 0,8 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Festplatten zu 8 TB das RAID 6 mindestens braucht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Platten",
+       "ergebnis": 5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "(n − 2) · 8 TB ≥ 18,31 TB, also n − 2 ≥ 2,29",
+       "n − 2 = 3 Datenplatten, n = 5 Platten (24 TB Nutzkapazität)"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Paritätsplatten berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Füllgrad des Systems aus ca) nach vier Jahren in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 61.04,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14,648 TB / 24 TB = 0,6104 = 61,04 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch 24 TB Nutzkapazität geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Speichersystem nicht bis 100 % gefüllt werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Volle Systeme werden langsamer, Snapshots und temporäre Dateien brauchen Platz, und unerwartetes Wachstum hätte keinen Puffer; die Beschaffung neuer Platten braucht Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve für Leistung, Snapshots und unerwartetes Wachstum",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie RAID 5 und RAID 6 bei Festplatten mit 8 TB hinsichtlich Ausfallsicherheit und Kapazität."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ausfallsicherheit: RAID 5 verkraftet einen Ausfall; der Rebuild einer 8-TB-Platte dauert viele Stunden, ein zweiter Ausfall oder Lesefehler in dieser Zeit führt zum Verlust. RAID 6 verkraftet zwei Ausfälle und bleibt auch während des Rebuilds geschützt.",
+       "Kapazität: RAID 5 verliert eine Platte an Parität, RAID 6 zwei; bei fünf Platten 32 TB gegen 24 TB."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallsicherheit beim langen Rebuild verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Kapazitätsverlust verglichen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Möglichkeiten, das Wachstum der gespeicherten Daten zu bremsen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "abgeschlossene Aufträge archivieren (z. B. auf Band oder in einen günstigen Speicher)",
+       "Löschfristen festlegen und alte Daten löschen",
+       "Deduplizierung",
+       "Kompression",
+       "Speicher-Tiering",
+       "doppelte Dateien suchen und entfernen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u30",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 30,
+   "firma": "Nordlicht Hosting GmbH",
+   "ausgangssituation": [
+    "Die Nordlicht Hosting GmbH plant einen neuen Virtualisierungscluster für 30 VMs. Jede VM bekommt im Durchschnitt 4 vCPU und 12 GB Arbeitsspeicher. Ein Host hat 32 physische Kerne und 256 GB Arbeitsspeicher."
+   ],
+   "aufgabe": {
+    "titel": "Hypervisor-Hosts für 30 VMs dimensionieren",
+    "punkte": 21,
+    "einleitung": [
+     "Vorgaben: Der Cluster muss den Ausfall eines Hosts verkraften (N+1). Arbeitsspeicher wird nicht überbucht, CPU im Verhältnis 3 vCPU zu 1 Kern."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Bedarf aller 30 VMs."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Arbeitsspeicher gesamt in GB",
+         "art": "zahl",
+         "loesung": [
+          "360"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "physische Kerne bei 3:1",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "30 · 12 GB = 360 GB",
+       "30 · 4 vCPU = 120 vCPU",
+       "120 / 3 = 40 physische Kerne"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Hosts, die allein für den Arbeitsspeicher nötig ist (ohne Ausfallreserve)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 GB / 256 GB = 1,41, also 2 Hosts"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Hosts aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Hosts, die allein für die CPU-Leistung nötig ist (ohne Ausfallreserve)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 Kerne / 32 Kerne = 1,25, also 2 Hosts"
+      ],
+      "hinweise": [
+       {
+        "text": "Kernbedarf durch 32 geteilt und aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Hosts mit der Vorgabe N+1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "größerer Bedarf 2 Hosts, dazu ein Host Reserve: 3 Hosts"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Reserve-Host zum größeren Bedarf addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Vorgabe N+1 für den Betrieb des Clusters bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "N Hosts reichen für alle VMs; ein zusätzlicher Host ist Reserve. Fällt ein beliebiger Host aus oder wird gewartet, starten bzw. laufen seine VMs auf den übrigen Hosts weiter, ohne dass Ressourcen fehlen."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Host als Reserve, Ausfall oder Wartung ohne Ressourcenmangel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Arbeitsspeicher in produktiven Umgebungen möglichst nicht überbucht wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehlt Arbeitsspeicher, muss der Hypervisor auslagern oder Speicher von VMs zurückholen; das bremst alle VMs stark. CPU-Zeit lässt sich dagegen gut teilen, weil selten alle VMs gleichzeitig voll rechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "Auslagern bei RAM-Mangel bremst alle VMs, CPU lässt sich besser teilen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Arbeitsspeichers im Normalbetrieb mit drei Hosts in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 46.88,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 GB / (3 · 256 GB) = 360 / 768 = 46,88 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf durch 768 GB geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Arbeitsspeichers nach dem Ausfall eines Hosts in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 70.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 GB / (2 · 256 GB) = 360 / 512 = 70,31 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf durch 512 GB geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Reserven, die bei der Planung des Arbeitsspeichers berücksichtigt werden sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Arbeitsspeicher für den Hypervisor selbst",
+       "Wachstum bzw. neue VMs",
+       "Spitzenlast einzelner VMs",
+       "Reserve für Wartung eines zweiten Hosts"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u34",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 34,
+   "firma": "Hausverwaltung Kranich & Söhne",
+   "ausgangssituation": [
+    "Die Hausverwaltung Kranich & Söhne hat 25 Mitarbeiter, die alle mit der Verwaltungssoftware arbeiten. Sie vergleicht für die nächsten drei Jahre einen eigenen Server mit einem Cloud-Dienst (Anlage 1). In der Software stehen Namen, Bankverbindungen und Verbrauchsdaten der Mieter."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote im Vergleich",
+     "spalten": [
+      "Lösung",
+      "einmalig",
+      "laufend"
+     ],
+     "zeilen": [
+      [
+       "eigener Server",
+       "7.500 € Anschaffung, 1.200 € Einrichtung",
+       "900 € je Jahr für Wartung und Strom"
+      ],
+      [
+       "Cloud-Dienst",
+       "600 € Migration",
+       "14 € je Benutzer und Monat"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Eigenen Server und Cloud-Dienst über drei Jahre vergleichen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bereiten den Kostenvergleich und eine Empfehlung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkosten beider Lösungen in Euro für drei Jahre."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "eigener Server",
+         "art": "zahl",
+         "loesung": [
+          "11400"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Cloud-Dienst",
+         "art": "zahl",
+         "loesung": [
+          "13200"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "eigener Server: 7.500 + 1.200 + 3 · 900 = 11.400 €",
+       "Cloud: 25 · 14 € · 36 Monate = 12.600 €, plus 600 € Migration = 13.200 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die günstigere Lösung über drei Jahre billiger ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1800,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13.200 € − 11.400 € = 1.800 €; der eigene Server ist günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Ergebnisse aus a) gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste Zahl an Benutzern, bei der der Cloud-Dienst über drei Jahre noch günstiger ist als der eigene Server."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Benutzer",
+       "ergebnis": 21,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Cloud: n · 14 € · 36 + 600 € = 504 € · n + 600 €",
+       "504 · n + 600 < 11.400, also n < 21,43",
+       "bis 21 Benutzer ist die Cloud günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten je Benutzer für drei Jahre mit 504 € angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kriterien ohne Geldwert, die in die Entscheidung einfließen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenschutz und Serverstandort",
+       "Verfügbarkeit und Datensicherung",
+       "eigener Aufwand und Wissen für die Administration",
+       "Skalierbarkeit",
+       "Abhängigkeit vom Anbieter",
+       "Internetanbindung als Voraussetzung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Empfehlung für die Hausverwaltung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Kosten: Der eigene Server ist über drei Jahre 1.800 € günstiger.",
+       "Gegenargument bzw. zweites Argument: Die Hausverwaltung hat keinen eigenen Administrator; beim Cloud-Dienst übernimmt der Anbieter Updates, Sicherung und Verfügbarkeit. Je nachdem, ob eigenes Personal vorhanden ist, kann die Cloud trotz höherer Kosten sinnvoll sein. (Jede schlüssig begründete Empfehlung ist richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Argument mit Bezug auf die Ergebnisse aus a) bis c)",
+        "punkte": 3
+       },
+       {
+        "text": "zweites Argument (z. B. Aufwand, Sicherheit, Wachstum)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Hausverwaltung beim Cloud-Dienst wegen der Mieterdaten vertraglich regeln muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Anbieter verarbeitet personenbezogene Daten im Auftrag; nach DSGVO ist ein Vertrag zur Auftragsverarbeitung (AV-Vertrag) nötig. Darin stehen unter anderem Zweck, technische und organisatorische Maßnahmen, Ort der Verarbeitung (möglichst EU) und Löschung nach Vertragsende."
+      ],
+      "hinweise": [
+       {
+        "text": "Auftragsverarbeitungsvertrag mit Inhalten wie Maßnahmen und Ort der Verarbeitung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u35",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 35,
+   "firma": "Schreinerei Wolters",
+   "ausgangssituation": [
+    "Der Inhaber der Schreinerei Wolters ruft an: „Unsere Computer sind zu langsam, wir brauchen was Neues.“ Sie vereinbaren ein Beratungsgespräch vor Ort. Ihre Notizen aus dem Gespräch stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Notizen aus dem Gespräch",
+     "zeilen": [
+      "6 Arbeitsplätze, Rechner sieben Jahre alt",
+      "je 4 GB Arbeitsspeicher, Festplatte (HDD) mit 500 GB",
+      "Windows 10; die Prozessoren erfüllen nicht die Anforderungen von Windows 11",
+      "zwei Arbeitsplätze nutzen ein CAD-Programm, Hersteller empfiehlt 16 GB Arbeitsspeicher",
+      "Datensicherung: gelegentlich auf eine USB-Festplatte"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bedarf eines Handwerksbetriebs im Kundengespräch ermitteln",
+    "punkte": 21,
+    "einleitung": [
+     "Sie ermitteln den Bedarf und bereiten ein Angebot vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier offene Fragen, die Sie zur Bedarfsermittlung stellen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Bei welchen Tätigkeiten merken Sie die Langsamkeit besonders?",
+       "Mit welchen Programmen arbeiten Sie täglich?",
+       "Wie viele Mitarbeiter arbeiten an den Geräten?",
+       "Welche Pläne haben Sie für die nächsten Jahre?",
+       "Wie sichern Sie heute Ihre Daten?"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Frageformen, offene und geschlossene Fragen, jeweils mit einem Beispiel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Offene Fragen (W-Fragen) laden zum Erzählen ein und liefern Informationen, z. B. „Wie sichern Sie Ihre Daten?“",
+       "Geschlossene Fragen lassen sich mit Ja oder Nein beantworten und dienen der Bestätigung, z. B. „Haben Sie eine Datensicherung?“"
+      ],
+      "hinweise": [
+       {
+        "text": "offene Frage mit Wirkung und Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "geschlossene Frage mit Wirkung und Beispiel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Ursachen für die langsamen Rechner, die sich aus Anlage 1 ergeben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "nur 4 GB Arbeitsspeicher, das CAD-Programm braucht 16 GB",
+       "Festplatte (HDD) statt SSD",
+       "Rechner sind sieben Jahre alt",
+       "Windows 10 ohne Sicherheitsupdates"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie neue Rechner statt einer Aufrüstung empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Prozessoren erfüllen nicht die Anforderungen von Windows 11; Windows 10 erhält keine Sicherheitsupdates mehr. Selbst mit mehr Arbeitsspeicher und SSD blieben die Rechner unsicher und alt; eine Aufrüstung lohnt sich nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlende Eignung für Windows 11 bzw. Updates und Alter als Grund",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Der Inhaber hält Ihr Angebot für zu teuer. Beschreiben Sie zwei Möglichkeiten, wie Sie im Gespräch reagieren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach den Gründen fragen und den Nutzen erklären, z. B. weniger Wartezeit beim CAD, keine Sicherheitslücken, weniger Ausfälle.",
+       "Alternativen anbieten, z. B. schrittweiser Austausch, zuerst die CAD-Arbeitsplätze, oder Leasing, statt vorschnell den Preis zu senken."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Reaktion beschrieben (z. B. Nutzen erklären)",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Reaktion beschrieben (z. B. Alternative anbieten)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 9424.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Rechner: 6 · 1.150 € = 6.900 €",
+       "Einrichtung: 6 · 2 h · 85 € = 1.020 €",
+       "netto 7.920 €, Umsatzsteuer 1.504,80 €, brutto 9.424,80 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Einrichtung mit 1.020 € berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "19 % Umsatzsteuer auf den Nettobetrag",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u36",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 36,
+   "firma": "Velomobil Fahrradverleih GmbH",
+   "ausgangssituation": [
+    "Die Velomobil Fahrradverleih GmbH lässt von ihrem fünfköpfigen IT-Team eine App für die Ausleihe entwickeln. Die Geschäftsführung weiß noch nicht genau, welche Funktionen die Kunden brauchen. Ein Sprint dauert zehn Arbeitstage."
+   ],
+   "aufgabe": {
+    "titel": "Eine Verleih-App agil mit Scrum entwickeln",
+    "punkte": 20,
+    "einleitung": [
+     "Je Entwickler und Arbeitstag stehen sechs Stunden für die Projektarbeit zur Verfügung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich hier ein agiles Vorgehen besser eignet als das Wasserfallmodell."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Anforderungen sind unklar und werden sich ändern. Agil entstehen in kurzen Abständen nutzbare Zwischenstände; die Geschäftsführung gibt früh Rückmeldung, und Änderungen werden im nächsten Sprint eingeplant."
+      ],
+      "hinweise": [
+       {
+        "text": "unklare Anforderungen, frühe Rückmeldung und Anpassung je Sprint",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier Ereignisse innerhalb eines Sprints."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Sprint Planning",
+       "Daily Scrum",
+       "Sprint Review",
+       "Sprint Retrospektive"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Ereignisse Sprint Planning und Daily Scrum."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sprint Planning: Zu Beginn wählt das Team mit dem Product Owner Einträge aus dem Product Backlog, legt das Sprint-Ziel fest und plant die Arbeit im Sprint Backlog.",
+       "Daily Scrum: tägliches Treffen des Teams von höchstens 15 Minuten; es prüft den Fortschritt zum Sprint-Ziel und plant den nächsten Arbeitstag."
+      ],
+      "hinweise": [
+       {
+        "text": "Sprint Planning mit Auswahl der Einträge und Sprint-Ziel",
+        "punkte": 2
+       },
+       {
+        "text": "Daily Scrum mit Dauer und Zweck",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe des Product Owners in diesem Projekt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Product Owner vertritt die Geschäftsführung und die Kunden, pflegt und priorisiert das Product Backlog und entscheidet, welche Funktion als Nächstes den größten Nutzen bringt."
+      ],
+      "hinweise": [
+       {
+        "text": "vertritt Auftraggeber, priorisiert das Product Backlog",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Arbeitszeit des Teams in einem Sprint in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 300,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 · 10 Tage · 6 h = 300 h"
+      ],
+      "hinweise": [
+       {
+        "text": "fünf Entwickler, zehn Tage, sechs Stunden multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Für die Ereignisse des Sprints werden 10 % der Arbeitszeit abgezogen. Berechnen Sie die verbleibende Zeit für die Umsetzung in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 270,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "300 h · 0,9 = 270 h"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Artefakte von Scrum."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Product Backlog",
+       "Sprint Backlog",
+       "Inkrement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u69",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 69,
+   "firma": "Stadtwerke Hennefeld",
+   "ausgangssituation": [
+    "Die Stadtwerke Hennefeld bauen einen Virtualisierungscluster aus drei Hosts, die ein gemeinsames Speichersystem per iSCSI nutzen. Jeder Host hat vier Ports mit 10 Gbit/s; zwei davon sind für iSCSI vorgesehen. Das Speichersystem hat zwei Controller mit je zwei Ports zu 10 Gbit/s."
+   ],
+   "aufgabe": {
+    "titel": "iSCSI-Speichernetz für drei Virtualisierungshosts",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen das Speichernetz."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der iSCSI-Verkehr vom übrigen Netzwerkverkehr getrennt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Speicherverkehr braucht geringe Latenz und darf nicht durch Benutzerverkehr gestört werden; außerdem sollen Clients keinen Zugriff auf das Speichernetz haben, weil iSCSI-Daten sonst mitgelesen oder angegriffen werden können."
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung (Latenz) und Sicherheit als Gründe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Möglichkeiten, den iSCSI-Verkehr zu trennen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eigene Switches für iSCSI",
+       "eigene VLANs für iSCSI",
+       "eigene Subnetze ohne Routing ins LAN",
+       "eigene physische Netzwerkports"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu Multipath I/O (MPIO) dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "MPIO nutzt mehrere Wege zwischen Host und Speicher gleichzeitig oder als Ersatz. Fällt ein Port, Kabel, Switch oder Controller aus, läuft der Verkehr über den anderen Weg weiter; gleichzeitig kann die Last verteilt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "mehrere Wege für Ausfallsicherheit und Lastverteilung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Verkabelung eines Hosts für MPIO."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die beiden iSCSI-Ports des Hosts gehen an zwei getrennte Switches; jeder Switch ist mit beiden Controllern des Speichersystems verbunden. Jeder Pfad liegt in einem eigenen Subnetz."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Ports an zwei Switches, Verbindung zu beiden Controllern, getrennte Subnetze",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische iSCSI-Datenrate eines Hosts über beide Ports in MB/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB/s",
+       "ergebnis": 2500,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 10 Gbit/s = 20.000 Mbit/s",
+       "20.000 Mbit/s / 8 = 2.500 MB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 8 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent der gleichzeitigen Höchstlast aller drei Hosts das Speichersystem über seine Ports aufnehmen kann. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Hosts: 3 · 20 Gbit/s = 60 Gbit/s",
+       "Speicher: 4 · 10 Gbit/s = 40 Gbit/s",
+       "40 / 60 = 66,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Hosts und des Speichersystems gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Einstellungen, die Leistung oder Sicherheit des iSCSI-Netzes verbessern."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Jumbo Frames (MTU 9000) auf Hosts, Switches und Speicher",
+       "Flow Control nach Herstellerempfehlung",
+       "CHAP-Authentifizierung",
+       "Zugriff auf die LUNs nur für die IQNs der Hosts",
+       "Verwaltungszugang des Speichersystems in einem eigenen Netz"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u70",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 70,
+   "firma": "Messebau Kröger GmbH",
+   "ausgangssituation": [
+    "Bei der Messebau Kröger GmbH laufen auf zwei Hypervisor-Hosts VMs in den VLANs 10 (Server), 20 (DMZ) und 30 (Test). Dazu kommt Verkehr für die Verwaltung der Hosts und für die Live-Migration. Jeder Host hat vier Netzwerkports zu 10 Gbit/s; im Serverraum stehen zwei Switches."
+   ],
+   "aufgabe": {
+    "titel": "Virtuelle Netzwerke auf zwei Hypervisor-Hosts planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Anbindung der Hosts."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie mehrere VLANs über wenige physische Ports zu den VMs gelangen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Switchports zum Host werden als Trunk nach IEEE 802.1Q eingerichtet. Im virtuellen Switch des Hypervisors bekommt jede Portgruppe bzw. VM-Netzwerkkarte ihre VLAN-ID; der virtuelle Switch setzt und entfernt die VLAN-Tags."
+      ],
+      "hinweise": [
+       {
+        "text": "Trunk nach 802.1Q und VLAN-ID je Portgruppe im virtuellen Switch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Aufteilung der vier Netzwerkports je Host."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ports 1 und 2 als Team für den VM-Verkehr (Trunk mit VLAN 10, 20, 30).",
+       "Ports 3 und 4 als Team für Verwaltung und Live-Migration in getrennten VLANs.",
+       "Die beiden Ports jedes Teams gehen an verschiedene physische Switches."
+      ],
+      "hinweise": [
+       {
+        "text": "Team für VM-Verkehr mit den drei VLANs",
+        "punkte": 2
+       },
+       {
+        "text": "Team für Verwaltung und Live-Migration getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "Ports eines Teams auf beide Switches verteilt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die DMZ-VM keinen direkten Weg in das Server-VLAN haben darf, obwohl sie auf demselben Host läuft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die DMZ ist aus dem Internet erreichbar und eine eigene Sicherheitszone. Wird die DMZ-VM übernommen, darf der Angreifer nicht direkt an die Server gelangen; Verkehr zwischen den Zonen muss über die Firewall laufen und kontrolliert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "DMZ als gefährdete Zone, Übergänge nur über die Firewall",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei technische Maßnahmen, die das sicherstellen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hypervisor routet nicht zwischen den VLANs",
+       "DMZ-VM hat nur eine Netzwerkkarte im VLAN 20",
+       "Verkehr zwischen VLANs nur über die Firewall",
+       "Verwaltungsnetz für VMs nicht erreichbar"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Live-Migration einer VM mit 64 GB Arbeitsspeicher in Sekunden, wenn 80 % von 10 Gbit/s nutzbar sind. Rechnen Sie mit 1 GB = 1.000 MB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 GB = 64.000 MB = 512.000 Mbit",
+       "nutzbar: 0,8 · 10.000 Mbit/s = 8.000 Mbit/s",
+       "512.000 / 8.000 = 64 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitsspeicher in Mbit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "nutzbare Datenrate 8.000 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Live-Migration ein eigenes VLAN bekommt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei der Migration wird der Inhalt des Arbeitsspeichers meist unverschlüsselt übertragen und kann Passwörter enthalten; außerdem erzeugt sie hohe Last, die den VM-Verkehr stören würde."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz der unverschlüsselten Speicherinhalte bzw. Trennung der hohen Last",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u71",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 71,
+   "firma": "Saatzucht Wernersgrün GmbH",
+   "ausgangssituation": [
+    "Die Saatzucht Wernersgrün GmbH repliziert ihren Dateiserver (2 TB) jede Nacht an ihren zweiten Standort. Täglich ändern sich etwa 3 % der Daten. Die Replikation soll in einem Zeitfenster von 6 Stunden abgeschlossen sein. Rechnen Sie mit 1 TB = 1.000 GB und 1 GB = 8.000 Mbit."
+   ],
+   "aufgabe": {
+    "titel": "Dateiserver nachts an einen zweiten Standort replizieren",
+    "punkte": 20,
+    "einleitung": [
+     "Der Internetanschluss des Hauptstandorts hat einen Upload von 50 Mbit/s; nachts dürfen 70 % davon für die Replikation genutzt werden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge in GB, die pro Nacht übertragen wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 60,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2.000 GB · 0,03 = 60 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "3 % von 2.000 GB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate in Mbit/s, die ohne Overhead mindestens nötig ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 22.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 GB · 8.000 = 480.000 Mbit",
+       "6 h = 21.600 s",
+       "480.000 / 21.600 = 22,22 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in Mbit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitfenster in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Werten die Dauer der Übertragung über den vorhandenen Anschluss in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 3.81,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "nutzbar: 0,7 · 50 Mbit/s = 35 Mbit/s",
+       "480.000 Mbit / 35 Mbit/s = 13.714 s = 3,81 h"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Datenrate 35 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum die Replikation keine Datensicherung ersetzt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Replikation überträgt auch Fehler: Gelöschte oder von Ransomware verschlüsselte Dateien sind nach der nächsten Replikation auch am zweiten Standort unbrauchbar.",
+       "Es gibt nur den letzten Stand und keine älteren Versionen; ein Fehler, der erst nach Tagen auffällt, lässt sich nicht zurückholen."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler und Verschlüsselung werden mit übertragen",
+        "punkte": 3
+       },
+       {
+        "text": "keine älteren Stände bzw. Versionen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Verfahren, synchrone und asynchrone Replikation."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Synchron: Ein Schreibvorgang gilt erst als fertig, wenn beide Standorte ihn gespeichert haben; kein Datenverlust, braucht aber schnelle Leitung mit geringer Latenz.",
+       "Asynchron: Die Änderungen werden zeitversetzt übertragen (wie hier nachts); die Leitung kann langsamer sein, bei einem Ausfall fehlen die Änderungen seit der letzten Übertragung."
+      ],
+      "hinweise": [
+       {
+        "text": "synchron: Bestätigung erst nach Schreiben an beiden Standorten",
+        "punkte": 2
+       },
+       {
+        "text": "asynchron: zeitversetzt, möglicher Datenverlust",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Voraussetzungen, damit die Mitarbeiter im Notfall mit den Daten am zweiten Standort arbeiten können."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Freigaben und Berechtigungen sind dort eingerichtet",
+       "Anmeldedienst (z. B. Domain Controller) ist dort erreichbar",
+       "Netzverbindung der Arbeitsplätze zum zweiten Standort",
+       "Umschaltung ist dokumentiert",
+       "Umschaltung wird regelmäßig getestet"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u72",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 72,
+   "firma": "Möbelwerkstatt Lenz",
+   "ausgangssituation": [
+    "Die Netzservice Hellwig GmbH betreibt das Netz der Möbelwerkstatt Lenz für 3.200 € im Monat. Das SLA garantiert 99,8 % Verfügbarkeit je Monat, gerechnet mit 30 Tagen. Wird der Wert unterschritten, erhält der Kunde 10 % der Monatsgebühr gutgeschrieben. Angekündigte Wartungsfenster zählen nicht als Ausfall."
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit nach SLA prüfen und Gutschrift berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Im Juni fiel das Netz durch Störungen insgesamt 2,5 Stunden aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Minuten Ausfall das SLA im Monat erlaubt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 86.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 Tage = 43.200 Minuten",
+       "0,2 % von 43.200 min = 86,4 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Monat in Minuten umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "0,2 % als erlaubter Ausfall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die im Juni erreichte Verfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.65,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,5 h = 150 min",
+       "(43.200 − 150) / 43.200 = 99,65 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall in Minuten umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Formel (Gesamtzeit − Ausfall) / Gesamtzeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gutschrift für Juni in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 320,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "99,65 % liegt unter 99,8 %; 10 % von 3.200 € = 320 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterschreitung der 99,8 % erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Punkte, die neben der Verfügbarkeit in einem SLA geregelt sein sollten."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Servicezeiten",
+       "Reaktionszeiten nach Priorität",
+       "Wiederherstellungszeiten",
+       "Messmethode und Berichte",
+       "Wartungsfenster",
+       "Ansprechpartner und Eskalation",
+       "Mitwirkungspflichten des Kunden",
+       "Laufzeit und Kündigung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Im Juli gab es 70 Minuten Störung und eine angekündigte Wartung von 60 Minuten. Begründen Sie, ob dem Kunden für Juli eine Gutschrift zusteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: Die Wartung zählt nicht als Ausfall; 70 Minuten liegen unter den erlaubten 86,4 Minuten, die Verfügbarkeit von 99,8 % ist eingehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "nur 70 min gezählt und mit 86,4 min verglichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Zeiten, Reaktionszeit und Wiederherstellungszeit, die ein SLA für Störungen festlegt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Reaktionszeit: Zeit von der Meldung der Störung, bis der Dienstleister mit der Bearbeitung beginnt.",
+       "Wiederherstellungszeit: Zeit, bis der Dienst wieder läuft (Störung behoben oder umgangen)."
+      ],
+      "hinweise": [
+       {
+        "text": "Reaktionszeit: bis zum Beginn der Bearbeitung",
+        "punkte": 2
+       },
+       {
+        "text": "Wiederherstellungszeit: bis der Dienst wieder läuft",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u73",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 73,
+   "firma": "Ortmann IT-Systemhaus",
+   "ausgangssituation": [
+    "Das Ortmann IT-Systemhaus erstellt für einen Kunden ein Angebot über zwei Firewalls im Hochverfügbarkeitsverbund. Die Kalkulationsdaten stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kalkulationsdaten",
+     "spalten": [
+      "Position",
+      "Angabe"
+     ],
+     "zeilen": [
+      [
+       "Firewall",
+       "Einkaufspreis 4.200 € netto je Gerät, Aufschlag 25 %"
+      ],
+      [
+       "Sicherheitslizenz",
+       "1.100 € netto je Gerät und Jahr, Laufzeit 3 Jahre, ohne Aufschlag"
+      ],
+      [
+       "Dienstleistung",
+       "16 Stunden zu 110 € netto"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Angebot für zwei Firewalls im Hochverfügbarkeitsverbund kalkulieren",
+    "punkte": 22,
+    "einleitung": [
+     "Die Umsatzsteuer beträgt 19 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Angebotspositionen netto in Euro."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Hardware (Verkaufspreis beider Firewalls)",
+         "art": "zahl",
+         "loesung": [
+          "10500"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Sicherheitslizenzen für die gesamte Laufzeit",
+         "art": "zahl",
+         "loesung": [
+          "6600"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dienstleistung",
+         "art": "zahl",
+         "loesung": [
+          "1760"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Hardware: 2 · 4.200 € = 8.400 €, mit 25 % Aufschlag 8.400 € · 1,25 = 10.500 €",
+       "Lizenzen: 2 · 1.100 € · 3 Jahre = 6.600 €",
+       "Dienstleistung: 16 h · 110 € = 1.760 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Summen des Angebots in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nettobetrag",
+         "art": "zahl",
+         "loesung": [
+          "18860"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Umsatzsteuer",
+         "art": "zahl",
+         "loesung": [
+          "3583,40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Bruttobetrag",
+         "art": "zahl",
+         "loesung": [
+          "22443,40"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "netto: 10.500 + 6.600 + 1.760 = 18.860 €",
+       "Umsatzsteuer: 18.860 € · 0,19 = 3.583,40 €",
+       "brutto: 22.443,40 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Betrag in Euro, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2100,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "10.500 € − 8.400 € = 2.100 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Einkaufspreis vom Verkaufspreis abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 21321.23,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18.860 € · 0,95 = 17.917 €",
+       "17.917 € · 1,19 = 21.321,23 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Nachlass vom Nettobetrag abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "Umsatzsteuer erst danach aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie dem Kunden mit zwei Argumenten, warum zwei Firewalls statt einer angeboten werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eine einzelne Firewall ist ein Single Point of Failure: Fällt sie aus, sind Internet, VPN und Standortverbindungen weg; im Verbund übernimmt die zweite automatisch.",
+       "Updates können nacheinander ohne Unterbrechung eingespielt werden; die Mehrkosten sind meist geringer als ein Tag Stillstand."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallsicherheit (kein Single Point of Failure)",
+        "punkte": 3
+       },
+       {
+        "text": "Wartung ohne Ausfall bzw. Kosten eines Stillstands",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie im Aktiv-Passiv-Betrieb die zweite Firewall die Arbeit übernimmt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die passive Firewall überwacht die aktive über eine eigene Verbindung (Heartbeat) und übernimmt laufend ihren Zustand (Sitzungen, Konfiguration). Fällt die aktive aus, übernimmt die passive die gemeinsame virtuelle IP-Adresse; bestehende Verbindungen laufen weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "Überwachung per Heartbeat, Zustandsabgleich und Übernahme der virtuellen IP-Adresse",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u74",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 74,
+   "firma": "Glaserei Brückner GmbH",
+   "ausgangssituation": [
+    "Die Glaserei Brückner GmbH eröffnet einen zweiten Standort, der an das Firmennetz angebunden wird. Sie leiten das Projekt; die Vorgänge stehen in Anlage 1 (Dauer in Arbeitstagen)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge der Standortanbindung",
+     "spalten": [
+      "Vorgang",
+      "Beschreibung",
+      "Dauer",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Bestandsaufnahme",
+       "3",
+       "-"
+      ],
+      [
+       "B",
+       "Konzept",
+       "4",
+       "A"
+      ],
+      [
+       "C",
+       "Hardware bestellen und liefern",
+       "10",
+       "B"
+      ],
+      [
+       "D",
+       "Leitung beauftragen und schalten",
+       "15",
+       "B"
+      ],
+      [
+       "E",
+       "Konfiguration vorbereiten",
+       "5",
+       "B"
+      ],
+      [
+       "F",
+       "Installation vor Ort",
+       "3",
+       "C, E"
+      ],
+      [
+       "G",
+       "Inbetriebnahme und Test",
+       "2",
+       "D, F"
+      ],
+      [
+       "H",
+       "Dokumentation und Abnahme",
+       "2",
+       "G"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anbindung eines neuen Standorts mit dem Netzplan steuern",
+    "punkte": 22,
+    "einleitung": [
+     "Sie ermitteln Projektdauer, kritischen Pfad und Puffer."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Dauer der drei Wege durch den Netzplan in Arbeitstagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Weg A-B-C-F-G-H",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Weg A-B-E-F-G-H",
+         "art": "zahl",
+         "loesung": [
+          "19"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Weg A-B-D-G-H",
+         "art": "zahl",
+         "loesung": [
+          "26"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A-B-C-F-G-H: 3 + 4 + 10 + 3 + 2 + 2 = 24",
+       "A-B-E-F-G-H: 3 + 4 + 5 + 3 + 2 + 2 = 19",
+       "A-B-D-G-H: 3 + 4 + 15 + 2 + 2 = 26; Projektdauer 26 Arbeitstage"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie alle Vorgänge auf dem kritischen Pfad."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "richtig": [
+        0,
+        1,
+        3,
+        6,
+        7
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kritischer Pfad A-B-D-G-H (längster Weg, 26 Tage)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Gesamtpuffer der Vorgänge C, E und F in Arbeitstagen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gesamtpuffer C",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gesamtpuffer E",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gesamtpuffer F",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "G beginnt frühestens nach Tag 22 (Ende von D); F muss spätestens an Tag 22 enden, spätestens an Tag 19 beginnen.",
+       "F: frühester Anfang nach Tag 17 (Ende von C), spätester nach Tag 19: Puffer 2",
+       "C: frühestes Ende Tag 17, spätestes Tag 19: Puffer 2",
+       "E: frühestes Ende Tag 12, spätestes Tag 19: Puffer 7"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Leitung (Vorgang D) wird vier Tage später geschaltet. Erläutern Sie die Auswirkung auf das Projekt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "D liegt auf dem kritischen Pfad und hat keinen Puffer; das Projektende verschiebt sich um vier Tage auf 30 Arbeitstage."
+      ],
+      "hinweise": [
+       {
+        "text": "D kritisch ohne Puffer, Projekt dauert 30 Tage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen Sie auf die Verzögerung reagieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Übergangslösung mit LTE- oder 5G-Router",
+       "beim Anbieter eskalieren",
+       "Auftraggeber informieren und Termine anpassen",
+       "künftig die Leitung früher beauftragen (parallel zum Konzept)",
+       "Inbetriebnahme so weit wie möglich vorbereiten"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Pufferarten, Gesamtpuffer und freien Puffer."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gesamtpuffer: Zeit, um die sich ein Vorgang verschieben darf, ohne das Projektende zu verschieben.",
+       "Freier Puffer: Zeit, um die sich ein Vorgang verschieben darf, ohne den frühesten Anfang eines Nachfolgers zu verschieben."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtpuffer mit Bezug auf das Projektende",
+        "punkte": 2
+       },
+       {
+        "text": "freier Puffer mit Bezug auf den Nachfolger",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u75",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 75,
+   "firma": "Medienarchiv Rheinblick GmbH",
+   "ausgangssituation": [
+    "Die Medienarchiv Rheinblick GmbH speichert Videos von Fernsehproduktionen. Für ein neues Archiv stehen zwölf Festplatten zu je 16 TB bereit. Der Controller baut eine Platte mit 100 MB/s neu auf. Rechnen Sie mit 1 TB = 1.000.000 MB."
+   ],
+   "aufgabe": {
+    "titel": "RAID 6, RAID 50 oder RAID 60 für ein Videoarchiv",
+    "punkte": 20,
+    "einleitung": [
+     "Zur Wahl stehen ein RAID 6 über alle zwölf Platten, ein RAID 50 aus zwei RAID-5-Gruppen mit je sechs Platten und ein RAID 60 aus zwei RAID-6-Gruppen mit je sechs Platten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Nutzkapazität in TB und Nutzungsgrad in Prozent (auf zwei Nachkommastellen) jeder Variante."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 6: Nutzkapazität",
+         "art": "zahl",
+         "loesung": [
+          "160"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6: Nutzungsgrad",
+         "art": "zahl",
+         "loesung": [
+          "83,33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 50: Nutzkapazität",
+         "art": "zahl",
+         "loesung": [
+          "160"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 50: Nutzungsgrad",
+         "art": "zahl",
+         "loesung": [
+          "83,33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 60: Nutzkapazität",
+         "art": "zahl",
+         "loesung": [
+          "128"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 60: Nutzungsgrad",
+         "art": "zahl",
+         "loesung": [
+          "66,67"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Brutto 12 · 16 TB = 192 TB",
+       "RAID 6: (12 − 2) · 16 = 160 TB; 160 / 192 = 83,33 %",
+       "RAID 50: 2 · (6 − 1) · 16 = 160 TB; 83,33 %",
+       "RAID 60: 2 · (6 − 2) · 16 = 128 TB; 128 / 192 = 66,67 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, wie viele Plattenausfälle jede Variante im ungünstigsten und im günstigsten Fall verkraftet."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 6 ungünstig",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6 günstig",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 50 ungünstig",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 50 günstig",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 60 ungünstig",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 60 günstig",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 6: genau zwei beliebige",
+       "RAID 50: ungünstig 1 (zwei in derselben Gruppe zerstören den Verbund), günstig 2 (je eine pro Gruppe)",
+       "RAID 60: ungünstig 2 beliebige, günstig 4 (je zwei pro Gruppe)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Rebuilds einer 16-TB-Platte in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 44.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16.000.000 MB / 100 MB/s = 160.000 s",
+       "160.000 s / 3.600 = 44,44 h"
+      ],
+      "hinweise": [
+       {
+        "text": "ganze Platte mit 100 MB/s beschrieben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit dem Ergebnis aus c), warum RAID 50 für das Archiv ausscheidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID 50 hat dieselbe Kapazität wie RAID 6, verkraftet im ungünstigen Fall aber nur einen Ausfall. Während des fast zweitägigen Rebuilds wäre ein zweiter Ausfall oder Lesefehler in derselben Gruppe fatal."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Kapazität wie RAID 6, aber nur ein sicherer Ausfall während langem Rebuild",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche der beiden übrigen Varianten Sie für das Archiv empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID 6: höchste Kapazität (160 TB) bei doppelter Parität; für ein Archiv mit überwiegend Lesezugriffen genügt die Schreibleistung. (Auch RAID 60 ist richtig, wenn Schreibleistung und kürzere Rebuilds in kleineren Gruppen wichtiger sind als 32 TB Kapazität.)"
+      ],
+      "hinweise": [
+       {
+        "text": "schlüssige Empfehlung mit Kapazität, Ausfallsicherheit oder Leistung begründet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u76",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 76,
+   "firma": "Zahntechnik Petersen",
+   "ausgangssituation": [
+    "Das Dentallabor Zahntechnik Petersen speichert Scans und Konstruktionen auf einem NAS. Es arbeitet mit RAID 5 aus fünf Festplatten zu je 18 TB und hat zusätzlich eine Hot-Spare-Platte. Der Controller schafft beim Rebuild ohne Last 150 MB/s, im laufenden Betrieb nur 60 MB/s. Rechnen Sie mit 1 TB = 1.000.000 MB."
+   ],
+   "aufgabe": {
+    "titel": "Rebuild-Zeit großer Festplatten im NAS abschätzen",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Kollege schlägt vor, die Hot-Spare-Platte stattdessen in ein RAID 6 aus sechs Platten einzubinden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nutzkapazität des RAID 5 in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(5 − 1) · 18 TB = 72 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "eine Platte für Parität abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe der Hot-Spare-Platte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Hot-Spare-Platte ist eingebaut, aber unbenutzt. Fällt eine Platte aus, nimmt der Controller sie automatisch auf und startet sofort den Rebuild, ohne dass jemand vor Ort eine Platte tauschen muss."
+      ],
+      "hinweise": [
+       {
+        "text": "automatischer, sofortiger Ersatz ohne Eingriff vor Ort",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Rebuilds ohne Last in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 33.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18.000.000 MB / 150 MB/s = 120.000 s = 33,33 h"
+      ],
+      "hinweise": [
+       {
+        "text": "ganze Platte durch 150 MB/s geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Rebuilds im laufenden Betrieb in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 83.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18.000.000 MB / 60 MB/s = 300.000 s = 83,33 h (etwa 3,5 Tage)"
+      ],
+      "hinweise": [
+       {
+        "text": "ganze Platte durch 60 MB/s geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nutzkapazität des vorgeschlagenen RAID 6 aus sechs Platten in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(6 − 2) · 18 TB = 72 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Platten für Parität abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie RAID 5 mit Hot-Spare und RAID 6 aus sechs Platten."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ausfallsicherheit: RAID 6 verkraftet zwei Ausfälle; während eines Rebuilds von bis zu 3,5 Tagen darf eine weitere Platte ausfallen oder ein Lesefehler auftreten. Bei RAID 5 wäre das der Totalverlust.",
+       "Ersatz: RAID 5 mit Hot-Spare startet den Rebuild automatisch; bei RAID 6 muss eine Platte von Hand getauscht werden.",
+       "Leistung und Kapazität: gleiche Nutzkapazität (72 TB); RAID 6 schreibt langsamer (Schreibaufwand 6 statt 4)."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallsicherheit während des Rebuilds verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "automatischer Ersatz gegen Tausch von Hand verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Kapazität oder Schreibleistung verglichen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Voraussetzungen, unter denen der Vorschlag des Kollegen sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ersatzplatte liegt im Lager",
+       "Überwachung meldet Ausfälle sofort",
+       "jemand kann die Platte zeitnah tauschen",
+       "Schreibleistung reicht für die Anwendungen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u77",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 77,
+   "firma": "Lesezeichen Online-Buchhandel GmbH",
+   "ausgangssituation": [
+    "Die Datenbank der Lesezeichen Online-Buchhandel GmbH erzeugt in der Spitze 6.000 IOPS, davon 70 % Lese- und 30 % Schreibzugriffe. Eine SAS-Festplatte mit 15.000 U/min liefert etwa 200 IOPS. Schreibaufwand (Write Penalty): RAID 10 = 2, RAID 5 = 4, RAID 6 = 6."
+   ],
+   "aufgabe": {
+    "titel": "IOPS-Bedarf eines Datenbankspeichers berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Datenbank ist 6 TB groß. Alternativ stehen Enterprise-SSDs mit 3,84 TB und über 50.000 IOPS zur Verfügung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Lese- und Schreibzugriffe sowie die IOPS, die die Platten bei den drei RAID-Levels leisten müssen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Lesezugriffe in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "4200"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schreibzugriffe in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "1800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Plattenlast RAID 10",
+         "art": "zahl",
+         "loesung": [
+          "7800"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Plattenlast RAID 5",
+         "art": "zahl",
+         "loesung": [
+          "11400"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Plattenlast RAID 6",
+         "art": "zahl",
+         "loesung": [
+          "15000"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Lesen: 6.000 · 0,7 = 4.200 IOPS; Schreiben: 6.000 · 0,3 = 1.800 IOPS",
+       "RAID 10: 4.200 + 1.800 · 2 = 7.800",
+       "RAID 5: 4.200 + 1.800 · 4 = 11.400",
+       "RAID 6: 4.200 + 1.800 · 6 = 15.000"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Festplatten, die jeweils mindestens nötig ist."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 10",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAID 5",
+         "art": "zahl",
+         "loesung": [
+          "57"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6",
+         "art": "zahl",
+         "loesung": [
+          "75"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 10: 7.800 / 200 = 39, wegen der Spiegelpaare 40 Platten",
+       "RAID 5: 11.400 / 200 = 57 Platten",
+       "RAID 6: 15.000 / 200 = 75 Platten"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein Schreibzugriff bei RAID 5 vier Plattenzugriffe auslöst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Controller liest den alten Datenblock und den alten Paritätsblock, berechnet die neue Parität und schreibt neuen Datenblock und neue Parität: zwei Lese- und zwei Schreibzugriffe."
+      ],
+      "hinweise": [
+       {
+        "text": "alte Daten und Parität lesen, neue Daten und Parität schreiben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was die Leistung der SSDs für die Planung bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit Festplatten bestimmt die Leistung die Plattenzahl, nicht die Kapazität; das wäre teuer, laut und stromhungrig. Schon wenige SSDs decken den IOPS-Bedarf mehrfach; ihre Zahl ergibt sich dann aus Kapazität und Ausfallsicherheit."
+      ],
+      "hinweise": [
+       {
+        "text": "SSD-Zahl richtet sich nach Kapazität, nicht nach IOPS",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der SSDs, die für die Datenbank in einem RAID 10 mindestens nötig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "SSDs",
+       "ergebnis": 4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Nutzkapazität je Spiegelpaar 3,84 TB",
+       "6 TB / 3,84 TB = 1,56, also 2 Spiegelpaare = 4 SSDs (7,68 TB)"
+      ],
+      "hinweise": [
+       {
+        "text": "Spiegelpaare aus der Kapazität ermittelt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
