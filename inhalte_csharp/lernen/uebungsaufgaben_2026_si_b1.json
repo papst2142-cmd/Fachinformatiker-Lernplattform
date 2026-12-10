@@ -31766,6 +31766,611 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u254",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 254,
+   "firma": "Carsharing Stadtflitzer GmbH",
+   "ausgangssituation": [
+    "Ein Scrum-Team entwickelt die App der Carsharing Stadtflitzer GmbH. Sprints dauern 2 Wochen. Für das erste Release waren zu Beginn 360 Story Points geschätzt. Durch neue Anforderungen umfasst das Release nach 6 Sprints 402 Story Points; es wird angenommen, dass der Umfang weiter so wächst wie bisher."
+   ],
+   "aufgabe": {
+    "titel": "Releasetermin trotz wachsendem Backlog prognostizieren",
+    "punkte": 23,
+    "einleitung": [
+     "In den 6 Sprints hat das Team erledigt: 28, 34, 30, 26, 36 und 32 Story Points. Das Marketing hat das Release in 8 Sprints fest eingeplant. Der Product Owner schätzt, dass die unverzichtbaren Stories (Must-haves) noch 150 Story Points umfassen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die offenen Story Points und das bisherige Wachstum des Umfangs je Sprint."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "offene Story Points (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "216"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Story Points, um die der Umfang je Sprint wächst (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "erledigt 28 + 34 + 30 + 26 + 36 + 32 = 186; offen 402 − 186 = 216",
+       "(402 − 360) / 6 = 7 Story Points je Sprint"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Sprints das Team mit dem bisherigen Wachstum noch braucht. Falls Sie a) nicht lösen konnten, rechnen Sie mit 240 offenen Story Points und 6 Story Points Wachstum je Sprint."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sprints",
+       "ergebnis": 9,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Velocity 186 / 6 = 31 Story Points",
+       "netto 31 − 7 = 24 je Sprint; 216 / 24 = 9 Sprints",
+       "mit den Vorgabewerten: 240 / 25 = 9,6, also 10 Sprints"
+      ],
+      "hinweise": [
+       {
+        "text": "durchschnittliche Velocity",
+        "punkte": 1
+       },
+       {
+        "text": "Wachstum abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie eine optimistische Prognose (Mittel der drei besten Sprints) und eine pessimistische (Mittel der drei schwächsten Sprints), jeweils mit Wachstum, als Anzahl ganzer Sprints. Falls Sie a) nicht lösen konnten, rechnen Sie mit 240 offenen Story Points und 6 Story Points Wachstum je Sprint."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Sprints nach optimistischer Prognose (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8",
+          "9"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Sprints nach pessimistischer Prognose (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "11"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "optimistisch (36 + 34 + 32) / 3 = 34, netto 27; 216 / 27 = 8 Sprints",
+       "pessimistisch (26 + 28 + 30) / 3 = 28, netto 21; 216 / 21 = 10,29, also 11 Sprints",
+       "mit den Vorgabewerten: 240 / 28 = 8,57, also 9; 240 / 22 = 10,91, also 11"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, was Sie dem Marketing zum Termin nach 8 Sprints sagen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Das ganze Release ist nach 8 Sprints nur im günstigsten Fall fertig; realistisch sind 9, pessimistisch 11 Sprints.",
+       "Die Must-haves schafft das Team auch pessimistisch: 150 / 21 = 7,14, also 8 Sprints. Release-Umfang auf die Must-haves festlegen und neue Wünsche nach hinten priorisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. ganzes Release nur im günstigsten Fall",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Must-haves passen in 8 Sprints",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein Burn-up-Chart die Lage hier besser zeigt als ein Burndown-Chart."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Burndown-Chart zeigt nur die offene Arbeit; wächst der Umfang, sieht es aus, als arbeite das Team zu langsam. Ein Burn-up-Chart zeigt erledigte Arbeit und Gesamtumfang als zwei Linien; das Wachstum des Umfangs wird sichtbar und getrennt steuerbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Burn-up zeigt Gesamtumfang und Erledigtes getrennt, Wachstum wird sichtbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Die Geschäftsführung schlägt vor, kurz vor dem Termin zwei weitere Entwickler dazuzuholen. Begründen Sie Ihre Einschätzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Neue Entwickler bringen nicht sofort mehr Velocity: Einarbeitung bindet erfahrene Teammitglieder, die Abstimmung wird aufwendiger; kurz vor dem Termin verlangsamt das eher. Sinnvoller ist es, den Umfang zu steuern."
+      ],
+      "hinweise": [
+       {
+        "text": "Einarbeitung und Abstimmung bremsen kurzfristig, Umfang steuern",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u255",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 255,
+   "firma": "Pflanzenmarkt Rankhilfe GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus erneuert in 10 Märkten der Pflanzenmarkt Rankhilfe GmbH das WLAN und die Infrastruktur für Handscanner. Budget (BAC) 240.000 €, Laufzeit 20 Wochen. Jeder Markt ist gleich viel wert, die Planung verläuft gleichmäßig.",
+    "In den ersten drei Märkten mussten unerwartet alte Kabeltrassen ersetzt werden. In den übrigen Märkten sind die Trassen laut Begehung in Ordnung."
+   ],
+   "aufgabe": {
+    "titel": "WLAN-Erneuerung mit Prognose und TCPI bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Stand am Ende von Woche 12: 5 Märkte sind fertig, Markt 6 ist zu 40 % fertig. Die Istkosten (AC) betragen 151.200 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Planwert (PV) und Fertigstellungswert (EV) in Euro sowie Kostenindex (CPI) und Terminindex (SPI). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Planwert PV in €",
+         "art": "zahl",
+         "loesung": [
+          "144000,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fertigstellungswert EV in €",
+         "art": "zahl",
+         "loesung": [
+          "129600,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kostenindex CPI (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "0,86"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Terminindex SPI (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "0,90"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "PV = 240.000 € · 12 / 20 = 144.000 €",
+       "EV = 5 · 24.000 € + 0,4 · 24.000 € = 129.600 €",
+       "CPI = 129.600 / 151.200 = 0,86",
+       "SPI = 129.600 / 144.000 = 0,90"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkostenprognose (EAC) in Euro, wenn die Kostenentwicklung so weitergeht (typisch, EAC = BAC · AC / EV) und wenn die Restarbeit wie geplant kostet (atypisch, EAC = AC + BAC − EV). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000 €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "EAC typisch in €",
+         "art": "zahl",
+         "loesung": [
+          "280000,00",
+          "302400,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "EAC atypisch in €",
+         "art": "zahl",
+         "loesung": [
+          "261600,00",
+          "271200,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "typisch: 240.000 € · 151.200 € / 129.600 € = 280.000,00 €",
+       "atypisch: 151.200 € + 110.400 € = 261.600,00 €",
+       "mit EV 120.000 €: 302.400,00 € und 271.200,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche der beiden Prognosen hier besser passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die atypische, wenn die Ursache wirklich einmalig war (Kabeltrassen der ersten drei Märkte) und die Begehung stimmt; das am nächsten Markt prüfen. Unsicher bleibt, ob auch die Arbeitsweise zu teuer ist."
+      ],
+      "hinweise": [
+       {
+        "text": "atypisch, weil die Mehrkosten eine einmalige Ursache haben, am nächsten Markt prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den TCPI = (BAC − EV) / (BAC − AC), die Kosteneffizienz, die das Restprojekt braucht, um im Budget zu bleiben. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000 €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1.24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.35
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "(240.000 − 129.600) / (240.000 − 151.200) = 110.400 / 88.800 = 1,24",
+       "mit EV 120.000 €: 120.000 / 88.800 = 1,35"
+      ],
+      "hinweise": [
+       {
+        "text": "Restwert der Arbeit durch Restbudget",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, die Sie mit diesen Zahlen im Gespräch mit dem Kunden ansprechen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Budget ist kaum zu halten, denn die Restarbeit müsste rund ein Viertel effizienter laufen als geplant; früh mit Zahlen und Ursache informieren.",
+       "Klären, wer die Mehrkosten trägt: beim Festpreis das Systemhaus, bei unvorhersehbaren Trassenschäden kann ein Nachtrag begründet sein.",
+       "Maßnahmen vorstellen: Ablauf der restlichen Märkte straffen, Material bündeln, wöchentlich berichten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Budget kaum zu halten, früh informieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Klärung der Mehrkosten oder Nachtrag",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die voraussichtliche Dauer des Projekts in Wochen (Laufzeit / SPI). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem SPI von 0,8. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 22.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 25.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "20 Wochen / 0,9 = 22,22 Wochen",
+       "mit SPI 0,8: 25,00 Wochen"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit durch SPI",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u256",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 256,
+   "firma": "Bowlingcenter Neunerpasch GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus hat in 8 Bowlingcentern der Bowlingcenter Neunerpasch GmbH ein neues Kassen- und Bahnreservierungssystem eingeführt. Nach dem Go-Live ist eine Hypercare-Phase von 4 Wochen vereinbart: Das Projektteam betreut die Center selbst, an allen 7 Tagen der Woche. Danach übernimmt der reguläre Support. Übergabekriterien: weniger als 10 neue Tickets je Woche und kein offenes Ticket der Priorität 1."
+   ],
+   "aufgabe": {
+    "titel": "Hypercare und Übergabe in den Betrieb",
+    "punkte": 20,
+    "einleitung": [
+     "In Woche 1 gehen 64 Tickets ein; vereinfacht halbiert sich die Zahl jede Woche. Ein Ticket kostet im Mittel 25 Minuten. Samstags, am stärksten Tag, fallen 37,5 % der Tickets einer Woche an. Kalkuliert waren für die Hypercare 4 Personentage (PT) zu 8 Stunden, interner Kostensatz 720 € je PT. Ein Techniker kann an einem Tag 8 Stunden Tickets bearbeiten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tickets der 4 Wochen und den Aufwand in Stunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Tickets in 4 Wochen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Aufwand in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "64 + 32 + 16 + 8 = 120 Tickets",
+       "120 · 25 min = 3.000 min = 50 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mehrkosten gegenüber der Kalkulation in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1620.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 720.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "50 h / 8 h = 6,25 PT; 6,25 PT − 4 PT = 2,25 PT",
+       "2,25 · 720 € = 1.620,00 €",
+       "mit 40 h: 5 PT, 1 PT mehr, 720,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand in PT umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Mehraufwand mit dem Kostensatz bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Übergabe an den Support nach 4 Wochen möglich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Woche 3 hat noch 16 Tickets, erst Woche 4 liegt mit 8 Tickets unter 10. Die Übergabe ist frühestens am Ende von Woche 4 möglich und nur, wenn dann kein Ticket der Priorität 1 offen ist; sonst wird die Hypercare verlängert."
+      ],
+      "hinweise": [
+       {
+        "text": "Zahlenkriterium erst in Woche 4, zusätzlich kein offenes Priorität-1-Ticket",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für den Samstag der ersten Woche die Tickets und die nötigen Techniker."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Tickets am Samstag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nötige Techniker am Samstag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "0,375 · 64 = 24 Tickets",
+       "24 · 25 min = 600 min = 10 h; ein Techniker schafft 8 h, also 2 Techniker"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Unterlagen oder Informationen, die das Projektteam an den regulären Support übergibt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Betriebsdokumentation: Netzplan, Konfigurationen, Zugangsdaten sicher hinterlegt.",
+       "Bekannte Fehler mit Workarounds und offene Restpunkte mit Verantwortlichen und Terminen.",
+       "Ansprechpartner und Eskalationswege beim Hersteller, vereinbartes SLA."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Unterlage, z. B. Betriebsdokumentation",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Unterlage, z. B. bekannte Fehler mit Workarounds",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Support schon in der letzten Woche der Hypercare Tickets mitbearbeiten sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "So lernt der Support das System an echten Fällen kennen, solange das Projektteam noch helfen kann; Wissen geht bei der Übergabe nicht verloren, und die Kunden merken keinen Bruch."
+      ],
+      "hinweise": [
+       {
+        "text": "Einarbeitung an echten Fällen mit Hilfe des Projektteams",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
