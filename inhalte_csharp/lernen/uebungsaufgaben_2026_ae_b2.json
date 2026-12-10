@@ -33011,6 +33011,3122 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u290",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 290,
+   "firma": "Turnverein Grünwiesen Musterstadt",
+   "ausgangssituation": [
+    "Der Turnverein Grünwiesen Musterstadt verwaltet Mitglieder und Jahresbeiträge in einer SQLite-Datenbank (Anlage 1). Ein Mitglied ist aktiv, solange austritt NULL ist.",
+    "Stichtag aller Auswertungen ist der 30.10.2026. Altersklassen: Jugend unter 18 Jahren, Erwachsene von 18 bis 64 Jahren, Senioren ab 65 Jahren. Das Alter wird in ganzen Jahren am Stichtag gerechnet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Datenbank des Vereins",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mitglied",
+       "spalten": [
+        {
+         "name": "mitglied_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geburt",
+         "typ": "TEXT"
+        },
+        {
+         "name": "eintritt",
+         "typ": "TEXT"
+        },
+        {
+         "name": "austritt",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Lena Vogt",
+         "2010-03-14",
+         "2018-01-01",
+         null
+        ],
+        [
+         2,
+         "Karl Behr",
+         "1958-11-02",
+         "1990-05-01",
+         null
+        ],
+        [
+         3,
+         "Mia Ortlieb",
+         "2008-10-31",
+         "2020-02-01",
+         null
+        ],
+        [
+         4,
+         "Jonas Pfeil",
+         "1985-06-20",
+         "2005-04-01",
+         "2014-12-31"
+        ],
+        [
+         5,
+         "Ute Sommer",
+         "1961-10-30",
+         "2001-01-01",
+         null
+        ],
+        [
+         6,
+         "Timo Raab",
+         "1999-01-15",
+         "2012-09-01",
+         "2015-06-30"
+        ],
+        [
+         7,
+         "Sven Wolf",
+         "1990-02-02",
+         "2019-01-01",
+         null
+        ]
+       ]
+      },
+      {
+       "name": "beitrag",
+       "spalten": [
+        {
+         "name": "mitglied_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "mitglied.mitglied_id"
+        },
+        {
+         "name": "jahr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        },
+        {
+         "name": "bezahlt_am",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         2026,
+         60.0,
+         "2026-02-01"
+        ],
+        [
+         2,
+         2026,
+         120.0,
+         "2026-01-20"
+        ],
+        [
+         3,
+         2026,
+         60.0,
+         null
+        ],
+        [
+         5,
+         2026,
+         120.0,
+         "2026-03-02"
+        ],
+        [
+         7,
+         2025,
+         120.0,
+         "2025-01-10"
+        ],
+        [
+         4,
+         2014,
+         120.0,
+         "2014-01-15"
+        ],
+        [
+         6,
+         2015,
+         120.0,
+         "2015-02-01"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Altersklassen und offene Beiträge im Sportverein ermitteln",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für alle aktiven Mitglieder die Zahl der Mitglieder je Altersklasse am Stichtag ausgibt. Das Alter soll den Geburtstag genau berücksichtigen."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH a AS (SELECT strftime('%Y', '2026-10-30') - strftime('%Y', geburt) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+        "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') <= strftime('%m-%d', geburt)) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+        "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j FROM mitglied) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse"
+       ]
+      },
+      "loesung": [
+       "WITH a AS (",
+       "  SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt))",
+       "    - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j",
+       "  FROM mitglied WHERE austritt IS NULL)",
+       "SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) AS anzahl",
+       "FROM a GROUP BY klasse;",
+       "Ergebnis: Erwachsene 1, Jugend 2, Senioren 2.",
+       "Fallen der Testdaten: Mia Ortlieb wird erst am 31.10. 18 Jahre alt (Jugend), Ute Sommer hat am Stichtag Geburtstag und ist 65 (Senioren); zwei Mitglieder sind ausgetreten."
+      ],
+      "hinweise": [
+       {
+        "text": "Alter aus der Differenz der Jahre, 1 weniger, wenn der Geburtstag im Stichtagsjahr noch nicht erreicht ist",
+        "punkte": 2
+       },
+       {
+        "text": "nur aktive Mitglieder, Klasse mit CASE, Zählung je Klasse",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle aktiven Mitglieder ausgibt, für die kein bezahlter Beitrag für 2026 vorliegt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.mitglied_id, m.name FROM mitglied m WHERE m.austritt IS NULL AND NOT EXISTS (SELECT 1 FROM beitrag b WHERE b.mitglied_id = m.mitglied_id AND b.jahr = 2026 AND b.bezahlt_am IS NOT NULL)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT m.mitglied_id, m.name FROM mitglied m WHERE m.austritt IS NULL AND m.mitglied_id NOT IN (SELECT mitglied_id FROM beitrag WHERE jahr = 2026)",
+        "SELECT m.mitglied_id, m.name FROM mitglied m JOIN beitrag b ON b.mitglied_id = m.mitglied_id WHERE m.austritt IS NULL AND b.jahr = 2026 AND b.bezahlt_am IS NULL",
+        "SELECT m.mitglied_id, m.name FROM mitglied m WHERE NOT EXISTS (SELECT 1 FROM beitrag b WHERE b.mitglied_id = m.mitglied_id AND b.jahr = 2026 AND b.bezahlt_am IS NOT NULL)"
+       ]
+      },
+      "loesung": [
+       "SELECT m.mitglied_id, m.name FROM mitglied m",
+       "WHERE m.austritt IS NULL",
+       "  AND NOT EXISTS (SELECT 1 FROM beitrag b",
+       "    WHERE b.mitglied_id = m.mitglied_id AND b.jahr = 2026 AND b.bezahlt_am IS NOT NULL);",
+       "Ergebnis: Mia Ortlieb (Beitrag angelegt, nicht bezahlt) und Sven Wolf (für 2026 kein Datensatz).",
+       "Fallen der Testdaten: Ein Mitglied hat einen offenen Beitrag, eines gar keinen Datensatz für 2026; beide Fälle muss die Abfrage finden."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterabfrage (z. B. NOT EXISTS) auf bezahlte Beiträge 2026 desselben Mitglieds",
+        "punkte": 2
+       },
+       {
+        "text": "nur aktive Mitglieder",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Alter nicht als eigene Spalte in der Tabelle mitglied gespeichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Alter ändert sich mit jedem Geburtstag, eine gespeicherte Spalte müsste ständig nachgeführt werden und wäre schnell falsch.",
+       "Es lässt sich jederzeit aus dem Geburtsdatum für den gewünschten Stichtag berechnen; gespeichert wäre es redundant."
+      ],
+      "hinweise": [
+       {
+        "text": "das Alter ändert sich mit jedem Geburtstag und lässt sich jederzeit aus geburt berechnen; eine gespeicherte Spalte wäre redundant und schnell veraltet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Mitglieder, die vor dem 01.01.2016 ausgetreten sind, sollen samt ihren Beiträgen gelöscht werden. Erstellen Sie die SQL-Anweisungen in der richtigen Reihenfolge."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "DELETE FROM beitrag WHERE mitglied_id IN (SELECT mitglied_id FROM mitglied WHERE austritt < '2016-01-01');",
+       "DELETE FROM mitglied WHERE austritt < '2016-01-01';",
+       "Beide Anweisungen laufen in einer Transaktion. Der Fremdschlüssel von beitrag auf mitglied verhindert die umgekehrte Reihenfolge, sonst blieben verwaiste Beiträge.",
+       "Gleichwertig: ON DELETE CASCADE, wenn es bewusst so festgelegt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst die Beiträge dieser Mitglieder löschen (Unterabfrage auf austritt < '2016-01-01')",
+        "punkte": 2
+       },
+       {
+        "text": "danach die Mitglieder mit austritt < '2016-01-01' löschen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Beiträge aus 2014 und 2015 gelöscht werden dürfen, die Beiträge aus 2025 aber noch aufbewahrt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beitragsbuchungen sind Buchungsbelege und acht Jahre ab Ende des Kalenderjahres aufzubewahren (§ 147 AO).",
+       "Für 2014 und 2015 ist die Frist abgelaufen; nicht mehr benötigte personenbezogene Daten sind dann nach der DSGVO zu löschen. Die Beiträge 2025 liegen noch in der Frist."
+      ],
+      "hinweise": [
+       {
+        "text": "Beitragsbuchungen sind Buchungsbelege mit Aufbewahrungsfrist (acht Jahre ab Ende des Kalenderjahres); für 2014 und 2015 ist sie abgelaufen, danach verlangt die DSGVO das Löschen nicht mehr benötigter Daten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u291",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 291,
+   "firma": "Hotel Uferhaus Musterstadt",
+   "ausgangssituation": [
+    "Das Hotel Uferhaus in Musterstadt hat sechs Zimmer. Für die Rezeption entwickeln Sie Abfragen auf der Buchungsdatenbank (Anlage 1, SQLite). Eine Buchung belegt das Zimmer von der Anreise bis zur Abreise; am Abreisetag kann schon der nächste Gast anreisen. Der Preis gilt je Nacht.",
+    "Eine Kollegin hat für freie Zimmer bisher nur geprüft, ob die Anreise einer Buchung im gewünschten Zeitraum liegt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Buchungsdatenbank",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "zimmer",
+       "spalten": [
+        {
+         "name": "zimmer_nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kategorie",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         "EZ",
+         79.0
+        ],
+        [
+         102,
+         "DZ",
+         109.0
+        ],
+        [
+         103,
+         "DZ",
+         109.0
+        ],
+        [
+         201,
+         "Suite",
+         189.0
+        ],
+        [
+         202,
+         "DZ",
+         119.0
+        ],
+        [
+         203,
+         "DZ",
+         119.0
+        ]
+       ]
+      },
+      {
+       "name": "buchung",
+       "spalten": [
+        {
+         "name": "buchung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "zimmer_nr",
+         "typ": "INTEGER",
+         "fk": "zimmer.zimmer_nr"
+        },
+        {
+         "name": "gast",
+         "typ": "TEXT"
+        },
+        {
+         "name": "anreise",
+         "typ": "TEXT"
+        },
+        {
+         "name": "abreise",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         101,
+         "Arendt",
+         "2026-11-02",
+         "2026-11-06"
+        ],
+        [
+         2,
+         102,
+         "Lindqvist",
+         "2026-11-05",
+         "2026-11-07"
+        ],
+        [
+         3,
+         103,
+         "Haas",
+         "2026-11-08",
+         "2026-11-12"
+        ],
+        [
+         4,
+         201,
+         "Okafor",
+         "2026-11-07",
+         "2026-11-09"
+        ],
+        [
+         5,
+         202,
+         "Meier",
+         "2026-11-01",
+         "2026-11-03"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Freie Zimmer und Auslastung eines Seehotels abfragen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Ein Gast fragt für die Anreise am 06.11.2026 und die Abreise am 08.11.2026. Erstellen Sie eine SQL-Abfrage, die alle freien Zimmer mit Kategorie ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT z.zimmer_nr, z.kategorie FROM zimmer z WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.zimmer_nr = z.zimmer_nr AND b.anreise < '2026-11-08' AND b.abreise > '2026-11-06')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT z.zimmer_nr, z.kategorie FROM zimmer z WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.zimmer_nr = z.zimmer_nr AND b.anreise BETWEEN '2026-11-06' AND '2026-11-08')",
+        "SELECT z.zimmer_nr, z.kategorie FROM zimmer z WHERE NOT EXISTS (SELECT 1 FROM buchung b WHERE b.zimmer_nr = z.zimmer_nr AND b.anreise <= '2026-11-08' AND b.abreise >= '2026-11-06')",
+        "SELECT z.zimmer_nr, z.kategorie FROM zimmer z JOIN buchung b ON b.zimmer_nr = z.zimmer_nr WHERE NOT (b.anreise < '2026-11-08' AND b.abreise > '2026-11-06')"
+       ]
+      },
+      "loesung": [
+       "SELECT z.zimmer_nr, z.kategorie FROM zimmer z",
+       "WHERE NOT EXISTS (SELECT 1 FROM buchung b",
+       "  WHERE b.zimmer_nr = z.zimmer_nr AND b.anreise < '2026-11-08' AND b.abreise > '2026-11-06');",
+       "Ergebnis: Zimmer 101 (EZ), 103 (DZ), 202 (DZ) und 203 (DZ).",
+       "Fallen der Testdaten: Zimmer 101 wird am 06.11. frei, Zimmer 103 erst am 08.11. belegt (echte Vergleiche < und >); Zimmer 102 ist ab 05.11. belegt; Zimmer 203 hat keine Buchung und fehlt bei einem einfachen JOIN."
+      ],
+      "hinweise": [
+       {
+        "text": "Überschneidung: Anreise der Buchung vor der gewünschten Abreise und Abreise der Buchung nach der gewünschten Anreise",
+        "punkte": 2
+       },
+       {
+        "text": "Zimmer ohne überschneidende Buchung mit NOT EXISTS oder LEFT JOIN",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an Buchung 2, warum die bisherige Prüfung der Kollegin ein Zimmer doppelt vergeben würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Buchung 2 beginnt am 05.11., also vor dem gewünschten Zeitraum, und wird deshalb nicht gefunden.",
+       "Der Gast ist aber bis zum 07.11. im Zimmer 102, das Zimmer würde doppelt vergeben."
+      ],
+      "hinweise": [
+       {
+        "text": "die Anreise am 05.11. liegt vor dem gewünschten Zeitraum, der Gast ist aber bis 07.11. im Zimmer 102; die Prüfung nur der Anreise übersieht laufende Aufenthalte",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Kategorie die Zahl der gebuchten Nächte und den Umsatz aller Buchungen ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT z.kategorie, SUM(julianday(b.abreise) - julianday(b.anreise)), SUM((julianday(b.abreise) - julianday(b.anreise)) * z.preis) FROM buchung b JOIN zimmer z ON z.zimmer_nr = b.zimmer_nr GROUP BY z.kategorie",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT z.kategorie, COUNT(*), SUM(z.preis) FROM buchung b JOIN zimmer z ON z.zimmer_nr = b.zimmer_nr GROUP BY z.kategorie",
+        "SELECT z.kategorie, SUM(julianday(b.abreise) - julianday(b.anreise) + 1), SUM((julianday(b.abreise) - julianday(b.anreise) + 1) * z.preis) FROM buchung b JOIN zimmer z ON z.zimmer_nr = b.zimmer_nr GROUP BY z.kategorie"
+       ]
+      },
+      "loesung": [
+       "SELECT z.kategorie, SUM(julianday(b.abreise) - julianday(b.anreise)) AS naechte,",
+       "  SUM((julianday(b.abreise) - julianday(b.anreise)) * z.preis) AS umsatz",
+       "FROM buchung b JOIN zimmer z ON z.zimmer_nr = b.zimmer_nr GROUP BY z.kategorie;",
+       "Ergebnis: DZ 8 Nächte 892,00 Euro, EZ 4 Nächte 316,00 Euro, Suite 2 Nächte 378,00 Euro.",
+       "Falle: Der Abreisetag ist keine Nacht, + 1 wäre falsch."
+      ],
+      "hinweise": [
+       {
+        "text": "Nächte mit julianday(abreise) - julianday(anreise)",
+        "punkte": 2
+       },
+       {
+        "text": "Umsatz = Nächte · Preis, gruppiert nach Kategorie",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung vom 01.11. bis zum 10.11.2026 (9 Nächte) in Prozent. Buchungen, die über den Zeitraum hinausgehen, zählen nur mit den Nächten im Zeitraum. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 22.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kapazität: 6 · 9 = 54 Zimmernächte",
+       "belegt: 4 + 2 + 2 (Buchung 3 nur 08. bis 10.11.) + 2 + 2 = 12",
+       "12 / 54 · 100 = 22,22 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität 6 Zimmer · 9 Nächte",
+        "punkte": 1
+       },
+       {
+        "text": "belegte Nächte je Buchung auf den Zeitraum gekappt und summiert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum in einer SQLite-Abfrage für die Auslastung mit 100.0 statt mit 100 multipliziert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sind beide Werte ganze Zahlen, teilt SQLite ganzzahlig und schneidet die Nachkommastellen ab, aus 1 200 / 54 würde 22.",
+       "Mit 100.0 wird der Zähler zur Gleitkommazahl, die Division liefert die Nachkommastellen."
+      ],
+      "hinweise": [
+       {
+        "text": "SQLite teilt zwei ganze Zahlen ganzzahlig und schneidet die Nachkommastellen ab; mit 100.0 wird als Gleitkommazahl gerechnet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u292",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 292,
+   "firma": "Teekontor Lindenblatt",
+   "ausgangssituation": [
+    "Das Teekontor Lindenblatt möchte für das Monatsgespräch eine Rangliste der Produkte je Kategorie und den laufenden Umsatz im Oktober 2026 sehen. Die Datenbank (Anlage 1) unterstützt Fensterfunktionen (SQLite ab Version 3.25)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Bestelldatenbank",
+     "heute": "2026-10-31",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "produkt",
+       "spalten": [
+        {
+         "name": "produkt_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "kategorie",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Sencha",
+         "grün"
+        ],
+        [
+         2,
+         "Matcha",
+         "grün"
+        ],
+        [
+         3,
+         "Assam",
+         "schwarz"
+        ],
+        [
+         4,
+         "Darjeeling",
+         "schwarz"
+        ],
+        [
+         5,
+         "Earl Grey",
+         "schwarz"
+        ]
+       ]
+      },
+      {
+       "name": "bestellung",
+       "spalten": [
+        {
+         "name": "bestell_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-10-01"
+        ],
+        [
+         2,
+         "2026-10-01"
+        ],
+        [
+         3,
+         "2026-10-02"
+        ],
+        [
+         4,
+         "2026-10-04"
+        ]
+       ]
+      },
+      {
+       "name": "bestellposition",
+       "spalten": [
+        {
+         "name": "bestell_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "bestellung.bestell_id"
+        },
+        {
+         "name": "produkt_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "produkt.produkt_id"
+        },
+        {
+         "name": "menge",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "einzelpreis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         2,
+         8.0
+        ],
+        [
+         1,
+         3,
+         1,
+         6.0
+        ],
+        [
+         2,
+         2,
+         1,
+         19.0
+        ],
+        [
+         2,
+         4,
+         2,
+         7.5
+        ],
+        [
+         3,
+         5,
+         2,
+         7.5
+        ],
+        [
+         3,
+         1,
+         1,
+         8.0
+        ],
+        [
+         4,
+         3,
+         2,
+         6.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Produktrangliste und laufender Tagesumsatz eines Teeversands",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Produkt Kategorie, Name, Umsatz und den Rang innerhalb seiner Kategorie ausgibt (höchster Umsatz zuerst, gleicher Umsatz gleicher Rang)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT p.kategorie, p.name, SUM(bp.menge * bp.einzelpreis), RANK() OVER (PARTITION BY p.kategorie ORDER BY SUM(bp.menge * bp.einzelpreis) DESC) FROM produkt p JOIN bestellposition bp ON bp.produkt_id = p.produkt_id GROUP BY p.produkt_id, p.kategorie, p.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT p.kategorie, p.name, SUM(bp.menge * bp.einzelpreis), ROW_NUMBER() OVER (PARTITION BY p.kategorie ORDER BY SUM(bp.menge * bp.einzelpreis) DESC) FROM produkt p JOIN bestellposition bp ON bp.produkt_id = p.produkt_id GROUP BY p.produkt_id, p.kategorie, p.name",
+        "SELECT p.kategorie, p.name, SUM(bp.menge * bp.einzelpreis), RANK() OVER (ORDER BY SUM(bp.menge * bp.einzelpreis) DESC) FROM produkt p JOIN bestellposition bp ON bp.produkt_id = p.produkt_id GROUP BY p.produkt_id, p.kategorie, p.name",
+        "SELECT p.kategorie, p.name, SUM(bp.einzelpreis), RANK() OVER (PARTITION BY p.kategorie ORDER BY SUM(bp.einzelpreis) DESC) FROM produkt p JOIN bestellposition bp ON bp.produkt_id = p.produkt_id GROUP BY p.produkt_id, p.kategorie, p.name"
+       ]
+      },
+      "loesung": [
+       "SELECT p.kategorie, p.name, SUM(bp.menge * bp.einzelpreis) AS umsatz,",
+       "  RANK() OVER (PARTITION BY p.kategorie ORDER BY SUM(bp.menge * bp.einzelpreis) DESC) AS rang",
+       "FROM produkt p JOIN bestellposition bp ON bp.produkt_id = p.produkt_id",
+       "GROUP BY p.produkt_id, p.kategorie, p.name;",
+       "Ergebnis: grün Sencha 24,00 Rang 1, Matcha 19,00 Rang 2; schwarz Assam 18,00 Rang 1, Darjeeling und Earl Grey je 15,00 Rang 2.",
+       "Fallen der Testdaten: Gleichstand bei 15,00 (ROW_NUMBER wäre falsch), Mengen größer 1 (SUM ohne menge wäre falsch)."
+      ],
+      "hinweise": [
+       {
+        "text": "Umsatz je Produkt mit SUM(menge · einzelpreis) und GROUP BY",
+        "punkte": 1
+       },
+       {
+        "text": "RANK() OVER mit PARTITION BY kategorie und ORDER BY Umsatz absteigend",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ein weiteres schwarzes Produkt Ceylon hätte einen Umsatz von 12,00 Euro. Ergänzen Sie die Tabelle mit dem Rang von Ceylon in der Kategorie schwarz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fensterfunktion",
+        "Rang von Ceylon"
+       ],
+       "zeilen": [
+        [
+         "RANK()",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "DENSE_RANK()",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ROW_NUMBER()",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "RANK vergibt bei Gleichstand denselben Rang und lässt danach eine Lücke: 1, 2, 2, 4.",
+       "DENSE_RANK lässt keine Lücke: 1, 2, 2, 3.",
+       "ROW_NUMBER nummeriert immer eindeutig: 1, 2, 3, 4."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Bestelltag den Umsatz und die laufende Summe seit Monatsbeginn ausgibt, sortiert nach Datum."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH tag AS (SELECT b.datum, SUM(bp.menge * bp.einzelpreis) AS umsatz FROM bestellung b JOIN bestellposition bp ON bp.bestell_id = b.bestell_id GROUP BY b.datum) SELECT datum, umsatz, SUM(umsatz) OVER (ORDER BY datum) FROM tag ORDER BY datum",
+       "reihenfolge": true,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH tag AS (SELECT b.datum, SUM(bp.menge * bp.einzelpreis) AS umsatz FROM bestellung b JOIN bestellposition bp ON bp.bestell_id = b.bestell_id GROUP BY b.datum) SELECT datum, umsatz, SUM(umsatz) OVER () FROM tag ORDER BY datum",
+        "WITH tag AS (SELECT b.datum, SUM(bp.menge * bp.einzelpreis) AS umsatz FROM bestellung b JOIN bestellposition bp ON bp.bestell_id = b.bestell_id GROUP BY b.datum) SELECT datum, umsatz, SUM(umsatz) OVER (ORDER BY datum DESC) FROM tag ORDER BY datum",
+        "SELECT b.datum, SUM(bp.menge * bp.einzelpreis), SUM(SUM(bp.menge * bp.einzelpreis)) OVER (ORDER BY b.bestell_id) FROM bestellung b JOIN bestellposition bp ON bp.bestell_id = b.bestell_id GROUP BY b.bestell_id ORDER BY b.datum"
+       ]
+      },
+      "loesung": [
+       "WITH tag AS (",
+       "  SELECT b.datum, SUM(bp.menge * bp.einzelpreis) AS umsatz",
+       "  FROM bestellung b JOIN bestellposition bp ON bp.bestell_id = b.bestell_id GROUP BY b.datum)",
+       "SELECT datum, umsatz, SUM(umsatz) OVER (ORDER BY datum) AS laufend FROM tag ORDER BY datum;",
+       "Ergebnis: 01.10. 56,00 / 56,00; 02.10. 23,00 / 79,00; 04.10. 12,00 / 91,00.",
+       "Falle: Am 01.10. gibt es zwei Bestellungen, die Summe gehört zum Tag, nicht zur Bestellung."
+      ],
+      "hinweise": [
+       {
+        "text": "Umsatz je Tag mit GROUP BY datum",
+        "punkte": 1
+       },
+       {
+        "text": "laufende Summe mit SUM(...) OVER (ORDER BY datum)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der 03.10. im Ergebnis von Teil c fehlt und wie er mit 0 Euro erscheinen würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Am 03.10. gibt es keine Bestellung, die Gruppierung erzeugt deshalb keine Zeile.",
+       "Eine Kalendertabelle mit allen Tagen des Monats wird per LEFT JOIN mit den Umsätzen verbunden, COALESCE(umsatz, 0) setzt fehlende Tage auf 0."
+      ],
+      "hinweise": [
+       {
+        "text": "an diesem Tag gibt es keine Bestellung, also keine Zeile; eine Kalendertabelle mit allen Tagen per LEFT JOIN verbinden und mit COALESCE 0 setzen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Die Geschäftsführung will nur das umsatzstärkste Produkt je Kategorie sehen. Begründen Sie, warum die Bedingung auf den Rang nicht im WHERE derselben Abfrage stehen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fensterfunktionen werden erst nach WHERE, GROUP BY und HAVING berechnet, im WHERE ist der Rang noch unbekannt.",
+       "Der Rang wird deshalb in einer CTE oder Unterabfrage berechnet und in der äußeren Abfrage mit WHERE rang = 1 gefiltert."
+      ],
+      "hinweise": [
+       {
+        "text": "Fensterfunktionen werden erst nach WHERE, GROUP BY und HAVING berechnet; der Rang wird in einer CTE oder Unterabfrage berechnet und außen gefiltert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u293",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 293,
+   "firma": "Energieversorgung Musterstadt",
+   "ausgangssituation": [
+    "Die Energieversorgung Musterstadt liest Stromzähler vierteljährlich ab, teils durch Ableser, teils durch Selbstablesung der Kunden im Portal. Vor der Abrechnung soll ein Bericht unplausible Werte finden (Anlage 1, Stand in kWh).",
+    "Ein Zählerstand wird im normalen Betrieb nie kleiner. Zähler 3 gehört zu einem Ferienhaus, das im ersten Quartal leer stand."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ablesedatenbank",
+     "heute": "2026-07-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "zaehler",
+       "spalten": [
+        {
+         "name": "zaehler_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tarif",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Familie Kurz",
+         "Haushalt"
+        ],
+        [
+         2,
+         "Bäckerei Sonnleitner",
+         "Gewerbe"
+        ],
+        [
+         3,
+         "Weber",
+         "Haushalt"
+        ]
+       ]
+      },
+      {
+       "name": "ablesung",
+       "spalten": [
+        {
+         "name": "zaehler_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "zaehler.zaehler_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "stand",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-01-01",
+         10200
+        ],
+        [
+         1,
+         "2026-04-01",
+         11100
+        ],
+        [
+         1,
+         "2026-07-01",
+         11700
+        ],
+        [
+         2,
+         "2026-01-01",
+         50300
+        ],
+        [
+         2,
+         "2026-04-01",
+         54800
+        ],
+        [
+         2,
+         "2026-07-01",
+         54200
+        ],
+        [
+         3,
+         "2026-01-01",
+         800
+        ],
+        [
+         3,
+         "2026-04-01",
+         800
+        ],
+        [
+         3,
+         "2026-07-01",
+         1890
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zählerstände eines Stadtwerks mit LAG auf Plausibilität prüfen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die zu jeder Ablesung Zähler, Datum, Stand und den Verbrauch seit der vorherigen Ablesung desselben Zählers ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT zaehler_id, datum, stand, stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) FROM ablesung",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT zaehler_id, datum, stand, stand - LAG(stand) OVER (ORDER BY zaehler_id, datum) FROM ablesung",
+        "SELECT zaehler_id, datum, stand, LEAD(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) - stand FROM ablesung"
+       ]
+      },
+      "loesung": [
+       "SELECT zaehler_id, datum, stand,",
+       "  stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) AS verbrauch",
+       "FROM ablesung;",
+       "Ergebnis: Zähler 1 NULL, 900, 600; Zähler 2 NULL, 4 500, -600; Zähler 3 NULL, 0, 1 090.",
+       "Die erste Ablesung je Zähler hat keinen Vorgänger, der Verbrauch ist dort NULL."
+      ],
+      "hinweise": [
+       {
+        "text": "LAG(stand) OVER (... ORDER BY datum) für den vorherigen Stand",
+        "punkte": 2
+       },
+       {
+        "text": "PARTITION BY zaehler_id, damit nicht über Zählergrenzen gerechnet wird",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die nur die unplausiblen Ablesungen mit Zähler, Datum und Verbrauch ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH v AS (SELECT zaehler_id, datum, stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) AS verbrauch FROM ablesung) SELECT zaehler_id, datum, verbrauch FROM v WHERE verbrauch < 0",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "WITH v AS (SELECT zaehler_id, datum, stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) AS verbrauch FROM ablesung) SELECT zaehler_id, datum, verbrauch FROM v WHERE verbrauch <= 0",
+        "WITH v AS (SELECT zaehler_id, datum, stand - LAG(stand) OVER (ORDER BY zaehler_id, datum) AS verbrauch FROM ablesung) SELECT zaehler_id, datum, verbrauch FROM v WHERE verbrauch < 0"
+       ]
+      },
+      "loesung": [
+       "WITH v AS (SELECT zaehler_id, datum,",
+       "  stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) AS verbrauch FROM ablesung)",
+       "SELECT zaehler_id, datum, verbrauch FROM v WHERE verbrauch < 0;",
+       "Ergebnis: Zähler 2 am 01.07.2026 mit -600 kWh.",
+       "Fallen der Testdaten: Verbrauch 0 beim leeren Ferienhaus ist plausibel (<= 0 wäre falsch); ohne PARTITION BY entstünde beim Zählerwechsel ein falscher negativer Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "Fensterfunktion in einer CTE oder Unterabfrage, Filter in der äußeren Abfrage",
+        "punkte": 2
+       },
+       {
+        "text": "nur negativer Verbrauch, Verbrauch 0 ist plausibel",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen für einen negativen Verbrauch."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zahlendreher bei der Selbstablesung",
+       "nicht erfasster Zählertausch",
+       "Ablesung dem falschen Zähler zugeordnet",
+       "falsches Ablesedatum, Reihenfolge vertauscht",
+       "Übertragungs- oder Erfassungsfehler im Handgerät",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den durchschnittlichen Tagesverbrauch von Zähler 1 zwischen dem 01.01.2026 und dem 01.07.2026 (Ergebnis in kWh je Tag). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh je Tag",
+       "ergebnis": 8.29,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Tage: 31 + 28 + 31 + 30 + 31 + 30 = 181",
+       "Verbrauch: 11 700 - 10 200 = 1 500 kWh",
+       "1 500 / 181 = 8,29 kWh je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage vom 01.01. bis 01.07.2026: 31 + 28 + 31 + 30 + 31 + 30",
+        "punkte": 1
+       },
+       {
+        "text": "Verbrauch zwischen erster und letzter Ablesung / Tage",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Maßnahme, mit der das Kundenportal solche Werte schon bei der Eingabe abfängt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Portal vergleicht den eingegebenen Stand mit dem letzten gespeicherten Stand.",
+       "Ein kleinerer Stand wird nur nach Bestätigung oder mit der Angabe eines Zählertauschs angenommen; ein Zählertausch wird als eigener Vorgang mit neuem Zähler erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. den eingegebenen Stand mit dem letzten Stand vergleichen und einen kleineren Stand nur mit Bestätigung oder Angabe eines Zählertauschs annehmen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u294",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 294,
+   "firma": "Berufskolleg Am Lindenhof Musterstadt",
+   "ausgangssituation": [
+    "Das Berufskolleg Am Lindenhof Musterstadt speichert Noten der Fachinformatik-Klassen in einer SQLite-Datenbank (Anlage 1). Die Klassenleitungen sollen vor der Zeugniskonferenz einen Bericht bekommen.",
+    "Noten gehen von 1 (sehr gut) bis 6 (ungenügend). Die Klassenleitungen sollen nur lesen dürfen und keinen Zugriff auf die Tabellen selbst bekommen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Notendatenbank",
+     "heute": "2026-11-20",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "schueler",
+       "spalten": [
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "klasse",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Aylin Kaya",
+         "FI1A"
+        ],
+        [
+         2,
+         "Ben Hofer",
+         "FI1A"
+        ],
+        [
+         3,
+         "Clara Nies",
+         "FI1A"
+        ],
+        [
+         4,
+         "David Lenz",
+         "FI1B"
+        ],
+        [
+         5,
+         "Emil Graf",
+         "FI1B"
+        ],
+        [
+         6,
+         "Frida Ost",
+         "FI1B"
+        ]
+       ]
+      },
+      {
+       "name": "fach",
+       "spalten": [
+        {
+         "name": "fach_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Anwendungsentwicklung"
+        ],
+        [
+         2,
+         "Datenbanken"
+        ]
+       ]
+      },
+      {
+       "name": "note",
+       "spalten": [
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "schueler.schueler_id"
+        },
+        {
+         "name": "fach_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "fach.fach_id"
+        },
+        {
+         "name": "note",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         2
+        ],
+        [
+         1,
+         2,
+         1
+        ],
+        [
+         2,
+         1,
+         4
+        ],
+        [
+         2,
+         2,
+         5
+        ],
+        [
+         3,
+         1,
+         3
+        ],
+        [
+         3,
+         2,
+         2
+        ],
+        [
+         4,
+         1,
+         1
+        ],
+        [
+         4,
+         2,
+         2
+        ],
+        [
+         5,
+         1,
+         6
+        ],
+        [
+         5,
+         2,
+         4
+        ],
+        [
+         6,
+         1,
+         3
+        ],
+        [
+         6,
+         2,
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Notenbericht mit View und Klassenvergleich an einem Berufskolleg",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Klasse und Fach den Notendurchschnitt auf zwei Nachkommastellen gerundet ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.klasse, f.bezeichnung, ROUND(AVG(n.note), 2) FROM note n JOIN schueler s ON s.schueler_id = n.schueler_id JOIN fach f ON f.fach_id = n.fach_id GROUP BY s.klasse, f.bezeichnung",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT s.klasse, f.bezeichnung, ROUND(AVG(n.note), 2) FROM note n JOIN schueler s ON s.schueler_id = n.schueler_id JOIN fach f ON f.fach_id = n.fach_id GROUP BY s.klasse",
+        "SELECT s.klasse, f.bezeichnung, SUM(n.note) / COUNT(*) FROM note n JOIN schueler s ON s.schueler_id = n.schueler_id JOIN fach f ON f.fach_id = n.fach_id GROUP BY s.klasse, f.bezeichnung"
+       ]
+      },
+      "loesung": [
+       "SELECT s.klasse, f.bezeichnung, ROUND(AVG(n.note), 2) AS schnitt",
+       "FROM note n JOIN schueler s ON s.schueler_id = n.schueler_id",
+       "JOIN fach f ON f.fach_id = n.fach_id",
+       "GROUP BY s.klasse, f.bezeichnung;",
+       "Ergebnis: FI1A Anwendungsentwicklung 3,00; FI1A Datenbanken 2,67; FI1B Anwendungsentwicklung 3,33; FI1B Datenbanken 3,00.",
+       "Falle: SUM / COUNT teilt in SQLite ganzzahlig."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung von note, schueler und fach",
+        "punkte": 1
+       },
+       {
+        "text": "GROUP BY Klasse und Fach mit ROUND(AVG(note), 2)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit einer korrelierten Unterabfrage, die alle Schülerinnen und Schüler mit Name und Klasse ausgibt, deren persönlicher Durchschnitt besser ist als der Durchschnitt aller Noten ihrer Klasse."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.name, s.klasse FROM schueler s JOIN note n ON n.schueler_id = s.schueler_id GROUP BY s.schueler_id, s.name, s.klasse HAVING AVG(n.note) < (SELECT AVG(n2.note) FROM note n2 JOIN schueler s2 ON s2.schueler_id = n2.schueler_id WHERE s2.klasse = s.klasse)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT s.name, s.klasse FROM schueler s JOIN note n ON n.schueler_id = s.schueler_id GROUP BY s.schueler_id, s.name, s.klasse HAVING AVG(n.note) > (SELECT AVG(n2.note) FROM note n2 JOIN schueler s2 ON s2.schueler_id = n2.schueler_id WHERE s2.klasse = s.klasse)",
+        "SELECT s.name, s.klasse FROM schueler s JOIN note n ON n.schueler_id = s.schueler_id GROUP BY s.schueler_id, s.name, s.klasse HAVING AVG(n.note) < (SELECT AVG(note) FROM note)"
+       ]
+      },
+      "loesung": [
+       "SELECT s.name, s.klasse FROM schueler s JOIN note n ON n.schueler_id = s.schueler_id",
+       "GROUP BY s.schueler_id, s.name, s.klasse",
+       "HAVING AVG(n.note) < (SELECT AVG(n2.note) FROM note n2 JOIN schueler s2 ON s2.schueler_id = n2.schueler_id",
+       "                     WHERE s2.klasse = s.klasse);",
+       "Ergebnis: Aylin Kaya, Clara Nies, David Lenz und Frida Ost.",
+       "Falle der Testdaten: Frida Ost hat 3,0 und liegt nur unter dem Schnitt ihrer Klasse (3,17), nicht unter dem Schnitt aller Noten (3,0); ohne Korrelation fehlt sie."
+      ],
+      "hinweise": [
+       {
+        "text": "persönlicher Durchschnitt je Schüler mit GROUP BY und HAVING",
+        "punkte": 1
+       },
+       {
+        "text": "Unterabfrage auf die Klasse der äußeren Zeile, besser heißt kleiner",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Durchschnitt aller Noten der Klasse FI1A. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(2 + 1 + 4 + 5 + 3 + 2) / 6 = 17 / 6 = 2,83"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der sechs Noten / 6",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung für eine View zeugnisliste mit Name, Klasse, Fach, Note und einem Vermerk: gefährdet ab Note 5, sonst ok."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "CREATE VIEW zeugnisliste AS",
+       "SELECT s.name, s.klasse, f.bezeichnung AS fach, n.note,",
+       "  CASE WHEN n.note >= 5 THEN 'gefährdet' ELSE 'ok' END AS vermerk",
+       "FROM note n JOIN schueler s ON s.schueler_id = n.schueler_id",
+       "JOIN fach f ON f.fach_id = n.fach_id;"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE VIEW zeugnisliste AS mit Verknüpfung der drei Tabellen und den verlangten Spalten",
+        "punkte": 2
+       },
+       {
+        "text": "CASE WHEN note >= 5 THEN 'gefährdet' ELSE 'ok' END",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile der View für die Klassenleitungen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Klassenleitungen bekommen nur Leserechte auf die View (in einem Server-Datenbanksystem GRANT SELECT), die Tabellen bleiben verborgen. SQLite kennt keine Benutzerrechte, dort regelt das die Anwendung.",
+       "Verknüpfung und Regel für den Vermerk stehen an einer Stelle; ändert sich die Grenze, wird nur die View angepasst.",
+       "Gleichwertig: Die View zeigt immer den aktuellen Stand, ohne Daten doppelt zu speichern."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Rechte nur auf die View (GRANT SELECT), die Tabellen selbst bleiben verborgen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Verknüpfung und Regel für den Vermerk stehen an einer Stelle und werden nur dort geändert",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u295",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 295,
+   "firma": "Umweltlabor Kalkgrund",
+   "ausgangssituation": [
+    "Das Umweltlabor Kalkgrund untersucht Wasserproben für Gemeinden und Betriebe. Die Probendatenbank (SQLite, Fremdschlüsselprüfung mit PRAGMA foreign_keys = ON eingeschaltet) wurde mit den Anweisungen aus Anlage 1 angelegt, den Datenbestand zeigt Anlage 2.",
+    "Ein Testskript führt nacheinander die Anweisungen aus Anlage 3 aus."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Tabellendefinition",
+     "zeilen": [
+      "CREATE TABLE auftraggeber (",
+      "  ag_id INTEGER PRIMARY KEY,",
+      "  name TEXT NOT NULL UNIQUE);",
+      "CREATE TABLE probe (",
+      "  probe_id INTEGER PRIMARY KEY,",
+      "  ag_id INTEGER NOT NULL REFERENCES auftraggeber(ag_id),",
+      "  eingang TEXT NOT NULL,",
+      "  ph REAL CHECK (ph BETWEEN 0 AND 14),",
+      "  status TEXT NOT NULL DEFAULT 'neu' CHECK (status IN ('neu', 'in_arbeit', 'fertig')));"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbestand",
+     "heute": "2026-10-23",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "auftraggeber",
+       "spalten": [
+        {
+         "name": "ag_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Gemeinde Musterstadt"
+        ],
+        [
+         2,
+         "Fischzucht Rauscher"
+        ],
+        [
+         3,
+         "Brunnenverband Nord"
+        ]
+       ]
+      },
+      {
+       "name": "probe",
+       "spalten": [
+        {
+         "name": "probe_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "ag_id",
+         "typ": "INTEGER",
+         "fk": "auftraggeber.ag_id"
+        },
+        {
+         "name": "eingang",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ph",
+         "typ": "REAL"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-10-20",
+         7.2,
+         "fertig"
+        ],
+        [
+         2,
+         2,
+         "2026-10-21",
+         6.8,
+         "in_arbeit"
+        ],
+        [
+         3,
+         2,
+         "2026-10-22",
+         null,
+         "neu"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "code",
+     "titel": "Anweisungen des Testskripts",
+     "zeilen": [
+      "S1: INSERT INTO probe (probe_id, ag_id, eingang, ph) VALUES (10, 2, '2026-10-23', 6.9);",
+      "S2: INSERT INTO probe (probe_id, ag_id, eingang, ph) VALUES (11, 9, '2026-10-23', 7.0);",
+      "S3: INSERT INTO probe (probe_id, ag_id, eingang, ph) VALUES (12, 1, '2026-10-23', 15.1);",
+      "S4: INSERT INTO auftraggeber (ag_id, name) VALUES (4, 'Gemeinde Musterstadt');",
+      "S5: INSERT INTO probe (probe_id, ag_id, eingang, status) VALUES (13, 1, '2026-10-23', 'erledigt');",
+      "S6: INSERT INTO probe (probe_id, ag_id, eingang) VALUES (14, 3, '2026-10-23');"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Constraints einer Probendatenbank im Umweltlabor gezielt testen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle, ob die Datenbank die Anweisungen S1 bis S5 annimmt oder ablehnt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anweisung",
+        "angenommen oder abgelehnt"
+       ],
+       "zeilen": [
+        [
+         "S1",
+         {
+          "loesung": [
+           "angenommen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S2",
+         {
+          "loesung": [
+           "abgelehnt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S3",
+         {
+          "loesung": [
+           "abgelehnt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S4",
+         {
+          "loesung": [
+           "abgelehnt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S5",
+         {
+          "loesung": [
+           "abgelehnt"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "S1: angenommen, status bekommt den Standardwert neu",
+       "S2: abgelehnt, Auftraggeber 9 gibt es nicht (Fremdschlüssel)",
+       "S3: abgelehnt, CHECK auf ph mit 15,1 verletzt",
+       "S4: abgelehnt, der Name ist UNIQUE und schon vorhanden",
+       "S5: abgelehnt, erledigt ist kein erlaubter Status"
+      ],
+      "anlagen": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Anweisung S6 legt eine Probe ohne pH-Wert an und wird angenommen. Erläutern Sie, warum der CHECK auf ph sie nicht ablehnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne Angabe ist ph NULL. Der Vergleich NULL BETWEEN 0 AND 14 ergibt UNKNOWN, nicht FALSE.",
+       "Ein CHECK lehnt eine Zeile nur ab, wenn die Bedingung FALSE ergibt. Soll ph Pflicht sein, braucht die Spalte zusätzlich NOT NULL."
+      ],
+      "hinweise": [
+       {
+        "text": "ph ist NULL, NULL BETWEEN 0 AND 14 ergibt UNKNOWN; ein CHECK lehnt nur bei FALSE ab; soll ph Pflicht sein, braucht die Spalte NOT NULL",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, was beim Löschen des Auftraggebers 1 passiert und warum ON DELETE CASCADE hier ungeeignet wäre."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Löschen wird abgelehnt, weil Probe 1 auf den Auftraggeber verweist; ohne Angabe gilt NO ACTION, das wirkt wie RESTRICT.",
+       "ON DELETE CASCADE würde alle Proben des Auftraggebers mitlöschen. Messergebnisse, die das Labor nachweisen muss, gingen verloren. Besser wird der Auftraggeber als inaktiv gekennzeichnet."
+      ],
+      "hinweise": [
+       {
+        "text": "das Löschen wird abgelehnt, weil Probe 1 auf den Auftraggeber verweist (NO ACTION wirkt wie RESTRICT)",
+        "punkte": 2
+       },
+       {
+        "text": "CASCADE löschte alle Proben des Auftraggebers mit, Messergebnisse, die das Labor nachweisen muss, gingen verloren; besser als inaktiv kennzeichnen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für eine neue Tabelle probe_neu zwei Tabellenregeln: Eine fertige Probe braucht einen pH-Wert, und ein Ergebnisdatum (Spalte ergebnis) darf nicht vor dem Eingang liegen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "CHECK (status <> 'fertig' OR ph IS NOT NULL),",
+       "CHECK (ergebnis IS NULL OR ergebnis >= eingang)",
+       "Der Textvergleich der Daten klappt wegen des Formats JJJJ-MM-TT. Gleichwertig: CASE-Ausdrücke mit derselben Wirkung."
+      ],
+      "hinweise": [
+       {
+        "text": "CHECK (status <> 'fertig' OR ph IS NOT NULL)",
+        "punkte": 2
+       },
+       {
+        "text": "CHECK (ergebnis IS NULL OR ergebnis >= eingang)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für jeden Auftraggeber aus Anlage 2 den Namen und die Zahl seiner Proben ausgibt, auch für Auftraggeber ohne Probe."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT a.name, COUNT(p.probe_id) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT a.name, COUNT(*) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
+        "SELECT a.name, COUNT(p.probe_id) FROM auftraggeber a JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
+        "SELECT a.name, COUNT(p.ph) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name"
+       ]
+      },
+      "loesung": [
+       "SELECT a.name, COUNT(p.probe_id) AS proben",
+       "FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id",
+       "GROUP BY a.ag_id, a.name;",
+       "Ergebnis: Gemeinde Musterstadt 1, Fischzucht Rauscher 2, Brunnenverband Nord 0.",
+       "Fallen der Testdaten: Brunnenverband Nord ohne Probe (COUNT(*) ergäbe 1), Probe 3 ohne pH-Wert (COUNT(ph) ergäbe zu wenig)."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN von auftraggeber auf probe",
+        "punkte": 1
+       },
+       {
+        "text": "COUNT über eine Spalte von probe (nicht COUNT(*)), gruppiert je Auftraggeber",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u296",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 296,
+   "firma": "Lagerlogistik Nordkai",
+   "ausgangssituation": [
+    "Die Lagerlogistik Nordkai bucht Ware zwischen Lagerplätzen um. Die Bestände liegen in einer SQLite-Datenbank (Anlage 1), eine Python-Anwendung führt die Umbuchung mit der Funktion aus Anlage 2 aus. Die Spalte soll ist der Bestand laut Warenwirtschaft.",
+    "Ein Lagerist ruft umbuchen(con, 'Palettenwickler', 'A-01', 'A-03', 25) auf. Für den Platz A-03 gibt es noch keine Zeile in bestand."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Lagerdatenbank",
+     "heute": "2026-11-02",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "artikel",
+       "spalten": [
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "soll",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "Palettenwickler",
+         40
+        ],
+        [
+         "Kantenschutz",
+         150
+        ],
+        [
+         "Klebeband",
+         25
+        ],
+        [
+         "Klemmen",
+         60
+        ]
+       ]
+      },
+      {
+       "name": "bestand",
+       "spalten": [
+        {
+         "name": "platz",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT",
+         "pk": true,
+         "fk": "artikel.bezeichnung"
+        },
+        {
+         "name": "menge",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "A-01",
+         "Palettenwickler",
+         40
+        ],
+        [
+         "B-07",
+         "Kantenschutz",
+         120
+        ],
+        [
+         "B-08",
+         "Kantenschutz",
+         30
+        ],
+        [
+         "C-02",
+         "Klemmen",
+         55
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Funktion umbuchen (Python)",
+     "zeilen": [
+      "def umbuchen(con, bezeichnung, von, nach, menge):",
+      "    con.execute('UPDATE bestand SET menge = menge - ? WHERE platz = ? AND bezeichnung = ?',",
+      "                (menge, von, bezeichnung))",
+      "    con.execute('UPDATE bestand SET menge = menge + ? WHERE platz = ? AND bezeichnung = ?',",
+      "                (menge, nach, bezeichnung))",
+      "    con.commit()"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Umbuchung im Lager mit einer Transaktion im Programmcode absichern",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was der Aufruf in der Datenbank bewirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das erste UPDATE senkt den Bestand auf A-01 von 40 auf 15.",
+       "Das zweite UPDATE findet keine Zeile für A-03 und ändert 0 Zeilen, ohne einen Fehler zu melden.",
+       "commit schreibt den halben Vorgang fest, 25 Palettenwickler sind aus dem Bestand verschwunden."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes UPDATE senkt den Bestand auf A-01, zweites findet keine Zeile für A-03 und ändert ohne Fehler nichts, commit schreibt den halben Vorgang fest; 25 Stück verschwinden",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Schwachstellen der Funktion."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Zahl der geänderten Zeilen (rowcount) wird nicht geprüft.",
+       "Es gibt kein Rollback; bei einem Fehler im zweiten UPDATE kann die halbe Änderung später mit festgeschrieben werden.",
+       "Ob am Quellplatz genug Ware liegt, wird nicht geprüft, der Bestand kann negativ werden; ein CHECK (menge >= 0) fehlt.",
+       "Gleichwertig: eine negative oder 0-Menge wird nicht abgewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Schwachstelle mit Erläuterung, z. B. die Zahl der geänderten Zeilen wird nicht geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Schwachstelle mit Erläuterung, z. B. kein Rollback, eine halbe Änderung kann festgeschrieben werden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Schwachstelle mit Erläuterung, z. B. der Bestand am Quellplatz wird nicht geprüft und kann negativ werden",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion umbuchen in Python neu, sodass die Umbuchung ganz oder gar nicht ausgeführt wird. Zu wenig Bestand am Quellplatz wird abgelehnt, ein fehlender Zielplatz wird angelegt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "def umbuchen(con, bezeichnung, von, nach, menge):",
+       "    if menge <= 0:",
+       "        raise ValueError('Menge muss positiv sein')",
+       "    with con:",
+       "        cur = con.execute('UPDATE bestand SET menge = menge - ? WHERE platz = ? AND bezeichnung = ? AND menge >= ?',",
+       "                          (menge, von, bezeichnung, menge))",
+       "        if cur.rowcount != 1:",
+       "            raise ValueError('Quellplatz fehlt oder zu wenig Bestand')",
+       "        cur = con.execute('UPDATE bestand SET menge = menge + ? WHERE platz = ? AND bezeichnung = ?', (menge, nach, bezeichnung))",
+       "        if cur.rowcount == 0:",
+       "            con.execute('INSERT INTO bestand (platz, bezeichnung, menge) VALUES (?, ?, ?)', (nach, bezeichnung, menge))",
+       "with con macht bei Erfolg commit und bei einer Ausnahme rollback."
+      ],
+      "hinweise": [
+       {
+        "text": "Transaktion: Commit nur bei Erfolg, sonst Rollback (z. B. with con)",
+        "punkte": 2
+       },
+       {
+        "text": "Abbuchen nur bei ausreichendem Bestand, geänderte Zeilen prüfen und sonst abbrechen",
+        "punkte": 2
+       },
+       {
+        "text": "Zielplatz aktualisieren oder per INSERT neu anlegen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Bestandsbericht in SQL für den Datenbestand aus Anlage 1, der je Artikel Soll, Ist und Differenz (Ist minus Soll) ausgibt und nur Artikel mit Abweichung zeigt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.bezeichnung, a.soll, COALESCE(SUM(b.menge), 0), COALESCE(SUM(b.menge), 0) - a.soll FROM artikel a LEFT JOIN bestand b ON b.bezeichnung = a.bezeichnung GROUP BY a.bezeichnung, a.soll HAVING COALESCE(SUM(b.menge), 0) <> a.soll",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT a.bezeichnung, a.soll, SUM(b.menge), SUM(b.menge) - a.soll FROM artikel a JOIN bestand b ON b.bezeichnung = a.bezeichnung GROUP BY a.bezeichnung, a.soll HAVING SUM(b.menge) <> a.soll",
+        "SELECT a.bezeichnung, a.soll, COALESCE(b.menge, 0), COALESCE(b.menge, 0) - a.soll FROM artikel a LEFT JOIN bestand b ON b.bezeichnung = a.bezeichnung WHERE COALESCE(b.menge, 0) <> a.soll"
+       ]
+      },
+      "loesung": [
+       "SELECT a.bezeichnung, a.soll, COALESCE(SUM(b.menge), 0) AS ist, COALESCE(SUM(b.menge), 0) - a.soll AS differenz",
+       "FROM artikel a LEFT JOIN bestand b ON b.bezeichnung = a.bezeichnung",
+       "GROUP BY a.bezeichnung, a.soll HAVING COALESCE(SUM(b.menge), 0) <> a.soll;",
+       "Ergebnis: Klebeband 25 / 0 / -25, Klemmen 60 / 55 / -5.",
+       "Fallen der Testdaten: Klebeband hat keinen Lagerplatz (fehlt beim JOIN), Kantenschutz liegt auf zwei Plätzen und stimmt nur in der Summe."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN von artikel auf bestand, fehlender Bestand als 0 (COALESCE)",
+        "punkte": 2
+       },
+       {
+        "text": "Summe je Artikel und nur Abweichungen (HAVING)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u297",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 297,
+   "firma": "Bäckerei Mehlwerk",
+   "ausgangssituation": [
+    "Die Bäckerei Mehlwerk hat sechs Filialen. Die Zentrale exportiert jeden Abend die Datei artikel.csv (UTF-8, Trennzeichen Semikolon, Dezimalkomma, Anlage 1). Die Kassen arbeiten mit einer eigenen SQLite-Datenbank, die abgeglichen werden muss.",
+    "Die Datei ist bereits in die Hilfstabelle import_artikel geladen (Anlage 2). In artikel bedeutet aktiv 1 verkaufbar. Verkäufe in der Tabelle kassenbon verweisen per Fremdschlüssel auf artikel."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Datei artikel.csv",
+     "zeilen": [
+      "artnr;bezeichnung;preis",
+      "1001;Roggenbrot;3,80",
+      "1002;Dinkelbrötchen;0,65",
+      "1004;Laugenstange groß;0,95",
+      "1005;Apfeltasche;1,90"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Kassendatenbank mit Hilfstabelle",
+     "heute": "2026-11-05",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "artikel",
+       "spalten": [
+        {
+         "name": "artnr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        },
+        {
+         "name": "aktiv",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1001,
+         "Roggenbrot",
+         3.6,
+         1
+        ],
+        [
+         1002,
+         "Dinkelbrötchen",
+         0.65,
+         1
+        ],
+        [
+         1003,
+         "Mohnzopf",
+         2.4,
+         1
+        ],
+        [
+         1004,
+         "Laugenstange",
+         0.95,
+         1
+        ]
+       ]
+      },
+      {
+       "name": "import_artikel",
+       "spalten": [
+        {
+         "name": "artnr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1001,
+         "Roggenbrot",
+         3.8
+        ],
+        [
+         1002,
+         "Dinkelbrötchen",
+         0.65
+        ],
+        [
+         1004,
+         "Laugenstange groß",
+         0.95
+        ],
+        [
+         1005,
+         "Apfeltasche",
+         1.9
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Artikelliste als CSV in die Kassendatenbank einer Bäckerei übernehmen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Datei sicher in die Hilfstabelle import_artikel geladen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Datei wird in die leere Hilfstabelle geladen, erst nach dem Abgleich ändern sich die echten Daten.",
+       "Ein Programm liest sie zeilenweise mit Trennzeichen Semikolon und Kodierung UTF-8, wandelt das Dezimalkomma um und schreibt alle Zeilen in einer Transaktion mit einem parametrisierten INSERT."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst in die leere Hilfstabelle, zeilenweise mit Trennzeichen Semikolon und Kodierung UTF-8 lesen, Dezimalkomma umwandeln, parametrisiertes INSERT in einer Transaktion",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen beim Einlesen der Datei."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kopfzeile und Spaltenzahl stimmen",
+       "Artikelnummer ist eine ganze Zahl",
+       "Preis ist eine positive Zahl",
+       "keine doppelten Artikelnummern",
+       "Bezeichnung nicht leer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die in einem Ergebnis alle neuen, geänderten (Bezeichnung oder Preis) und entfallenen Artikel mit Artikelnummer und einem Kennzeichen (neu, geändert, entfallen) ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT a.artnr, 'entfallen' FROM artikel a WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = a.artnr) UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT a.artnr, 'entfallen' FROM artikel a WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = a.artnr) UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis",
+        "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung"
+       ]
+      },
+      "loesung": [
+       "SELECT i.artnr, 'neu' AS befund FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL",
+       "UNION ALL",
+       "SELECT a.artnr, 'entfallen' FROM artikel a WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = a.artnr)",
+       "UNION ALL",
+       "SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung;",
+       "Ergebnis: 1001 geändert, 1003 entfallen, 1004 geändert, 1005 neu.",
+       "Falle der Testdaten: Bei 1004 ändert sich nur die Bezeichnung, ein Vergleich nur des Preises übersieht sie."
+      ],
+      "hinweise": [
+       {
+        "text": "je ein Teil für neu, entfallen und geändert mit passender Verknüpfung",
+        "punkte": 2
+       },
+       {
+        "text": "Zusammenführung mit UNION ALL und Kennzeichen als Textspalte",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Entfallene Artikel sollen nicht gelöscht, sondern auf inaktiv gesetzt werden. Erstellen Sie die SQL-Anweisung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "UPDATE artikel SET aktiv = 0 WHERE artnr NOT IN (SELECT artnr FROM import_artikel)",
+       "pruefe": [
+        "artikel"
+       ],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "DELETE FROM artikel WHERE artnr NOT IN (SELECT artnr FROM import_artikel)",
+        "UPDATE artikel SET aktiv = 0"
+       ]
+      },
+      "loesung": [
+       "UPDATE artikel SET aktiv = 0 WHERE artnr NOT IN (SELECT artnr FROM import_artikel);",
+       "Gleichwertig: WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = artikel.artnr).",
+       "NOT IN ist hier sicher, weil artnr in import_artikel Primärschlüssel und nie NULL ist."
+      ],
+      "hinweise": [
+       {
+        "text": "aktiv = 0 nur für Artikel, die in import_artikel fehlen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum entfallene Artikel nicht gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Alte Kassenbons verweisen per Fremdschlüssel auf die Artikel. Das Löschen würde abgelehnt oder die Belege verlören ihren Bezug.",
+       "Verkäufe müssen für die Buchhaltung nachvollziehbar bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "alte Kassenbons verweisen per Fremdschlüssel auf die Artikel; Löschen würde scheitern oder die Belege unvollständig machen, sie müssen nachvollziehbar bleiben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisungen, mit denen neue Artikel eingefügt und geänderte Artikel aktualisiert werden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "INSERT INTO artikel (artnr, bezeichnung, preis, aktiv)",
+       "SELECT artnr, bezeichnung, preis, 1 FROM import_artikel WHERE true",
+       "ON CONFLICT(artnr) DO UPDATE SET bezeichnung = excluded.bezeichnung, preis = excluded.preis, aktiv = 1;",
+       "Gleichwertig: ein INSERT ... SELECT mit NOT EXISTS für neue Artikel und ein UPDATE mit Unterabfrage für geänderte, beides in einer Transaktion."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Artikel aus import_artikel einfügen, aktiv = 1 (INSERT ... SELECT mit NOT EXISTS oder ON CONFLICT)",
+        "punkte": 2
+       },
+       {
+        "text": "geänderte Artikel mit Bezeichnung und Preis aus import_artikel aktualisieren",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u298",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 298,
+   "firma": "Bücherei am Eichplatz Musterstadt",
+   "ausgangssituation": [
+    "Die Bücherei am Eichplatz in Musterstadt hat in der Tabelle ausleihe rund 2 000 000 Zeilen aus zwölf Jahren, bisher ohne Index außer dem Primärschlüssel. Die Ausleihtheke zeigt beim Scannen des Leseausweises alle offenen Ausleihen an, das dauert inzwischen mehrere Sekunden.",
+    "Einen Ausschnitt der Daten zeigt Anlage 1, die beiden langsamen Abfragen Anlage 2. Offene Ausleihen haben rueckgabe NULL. Stichtag ist der 30.10.2026."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Tabelle ausleihe",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "ausleihe",
+       "spalten": [
+        {
+         "name": "ausleihe_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "leser_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "medium_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "ausleihdatum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "rueckgabe",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4711,
+         880,
+         "2025-11-03",
+         "2025-11-24"
+        ],
+        [
+         2,
+         4711,
+         913,
+         "2026-09-30",
+         null
+        ],
+        [
+         3,
+         5120,
+         880,
+         "2026-10-02",
+         null
+        ],
+        [
+         4,
+         4711,
+         207,
+         "2026-10-20",
+         null
+        ],
+        [
+         5,
+         6003,
+         455,
+         "2025-03-14",
+         "2025-04-01"
+        ],
+        [
+         6,
+         5120,
+         301,
+         "2026-09-15",
+         null
+        ],
+        [
+         7,
+         6003,
+         512,
+         "2025-12-31",
+         "2026-01-20"
+        ],
+        [
+         8,
+         7001,
+         640,
+         "2025-01-01",
+         "2025-01-22"
+        ],
+        [
+         9,
+         5120,
+         302,
+         "2026-09-20",
+         null
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Langsame Abfragen",
+     "zeilen": [
+      "Theke:",
+      "SELECT medium_id, ausleihdatum FROM ausleihe WHERE leser_id = 4711 AND rueckgabe IS NULL;",
+      "Jahresstatistik:",
+      "SELECT medium_id, ausleihdatum FROM ausleihe WHERE strftime('%Y', ausleihdatum) = '2025';"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Langsame Ausleihabfrage einer Stadtbibliothek mit Indizes beschleunigen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung für einen Index, der die Thekenabfrage aus Anlage 2 beschleunigt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "CREATE INDEX idx_ausleihe_leser ON ausleihe (leser_id, rueckgabe);",
+       "Gleichwertig: ein Index nur auf leser_id, er bringt den größten Teil der Beschleunigung."
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE INDEX auf ausleihe mit leser_id an erster Stelle",
+        "punkte": 2
+       },
+       {
+        "text": "rueckgabe als zweite Spalte",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, woran Sie im Ergebnis von EXPLAIN QUERY PLAN erkennen, dass die Thekenabfrage den Index aus Teil a nutzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vorher meldet der Plan SCAN ausleihe, also einen Durchlauf über alle Zeilen.",
+       "Nachher meldet er SEARCH ausleihe USING INDEX idx_ausleihe_leser (leser_id=? AND rueckgabe=?), die Datenbank springt direkt zu den passenden Einträgen."
+      ],
+      "hinweise": [
+       {
+        "text": "vorher SCAN ausleihe (Durchlauf über alle Zeilen), nachher SEARCH ausleihe USING INDEX mit den Bedingungen auf leser_id und rueckgabe",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Reihenfolge der Spalten im zusammengesetzten Index wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein zusammengesetzter Index ist zuerst nach der ersten Spalte sortiert, wie ein Telefonbuch nach Nachname und dann Vorname.",
+       "Er hilft nur, wenn die Abfrage die erste Spalte einschränkt. Deshalb kommt die Spalte zuerst, nach der immer gesucht wird, hier leser_id."
+      ],
+      "hinweise": [
+       {
+        "text": "der Index ist zuerst nach der ersten Spalte sortiert wie ein Telefonbuch nach Nachname; er hilft nur, wenn die Abfrage die erste Spalte einschränkt; deshalb kommt die Spalte zuerst, nach der immer gesucht wird",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Statistikabfrage aus Anlage 2 so neu, dass ein Index auf ausleihdatum genutzt werden kann. Sie liefert Medium und Ausleihdatum aller Ausleihen des Jahres 2025."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT medium_id, ausleihdatum FROM ausleihe WHERE ausleihdatum >= '2025-01-01' AND ausleihdatum < '2026-01-01'",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT medium_id, ausleihdatum FROM ausleihe WHERE ausleihdatum > '2025-01-01' AND ausleihdatum < '2026-01-01'",
+        "SELECT medium_id, ausleihdatum FROM ausleihe WHERE ausleihdatum >= '2025-01-01' AND ausleihdatum < '2025-12-31'"
+       ]
+      },
+      "loesung": [
+       "SELECT medium_id, ausleihdatum FROM ausleihe",
+       "WHERE ausleihdatum >= '2025-01-01' AND ausleihdatum < '2026-01-01';",
+       "Die Funktion strftime auf der Spalte verhindert die Nutzung des Index, weil er nach dem Wert der Spalte sortiert ist, nicht nach dem Ergebnis der Funktion.",
+       "Ergebnis: Medien 640, 455, 880 und 512. Fallen der Testdaten: Ausleihen am 01.01.2025 und am 31.12.2025. Gleichwertig: BETWEEN '2025-01-01' AND '2025-12-31'."
+      ],
+      "hinweise": [
+       {
+        "text": "Bereich auf der unveränderten Spalte ausleihdatum statt einer Funktion auf der Spalte",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Leser die Zahl der offenen Ausleihen ausgibt, die am Stichtag seit mehr als 28 Tagen ausgeliehen sind."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT leser_id, COUNT(*) FROM ausleihe WHERE rueckgabe IS NULL AND julianday('2026-10-30') - julianday(ausleihdatum) > 28 GROUP BY leser_id",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT leser_id, COUNT(*) FROM ausleihe WHERE rueckgabe IS NULL AND julianday('2026-10-30') - julianday(ausleihdatum) >= 28 GROUP BY leser_id",
+        "SELECT leser_id, COUNT(*) FROM ausleihe WHERE julianday('2026-10-30') - julianday(ausleihdatum) > 28 GROUP BY leser_id"
+       ]
+      },
+      "loesung": [
+       "SELECT leser_id, COUNT(*) AS ueberfaellig FROM ausleihe",
+       "WHERE rueckgabe IS NULL AND julianday('2026-10-30') - julianday(ausleihdatum) > 28",
+       "GROUP BY leser_id;",
+       "Ergebnis: Leser 4711 mit 1, Leser 5120 mit 2 Ausleihen.",
+       "Fallen der Testdaten: Ausleihe 3 ist genau 28 Tage alt und zählt nicht; zurückgegebene alte Ausleihen zählen nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "nur offene Ausleihen (rueckgabe IS NULL)",
+        "punkte": 1
+       },
+       {
+        "text": "Dauer mit julianday ab dem Stichtag, mehr als 28 Tage, Zählung je Leser",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile zusätzlicher Indizes."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "jeder INSERT, UPDATE und DELETE muss auch die Indizes ändern und wird langsamer",
+       "zusätzlicher Speicherplatz",
+       "der Optimierer kann einen ungünstigen Index wählen",
+       "mehr Pflegeaufwand, ungenutzte Indizes fallen nicht auf",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u299",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 299,
+   "firma": "Elektro Funkenflug Musterstadt",
+   "ausgangssituation": [
+    "Der Elektrobetrieb Funkenflug in Musterstadt zeigt Kunden im Auftragsportal ihre Aufträge. Die Sortierung wählt der Kunde über den URL-Parameter sort (z. B. sort=termin). Den Java-Code zeigt Anlage 1, die Datenbank Anlage 2.",
+    "Der Entwickler meint, das Portal sei sicher, weil es ein PreparedStatement verwendet. Stichtag ist der 30.10.2026."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auftragsliste (Java)",
+     "zeilen": [
+      "String sql = \"SELECT nr, ort, termin, status FROM auftrag WHERE kunde_id = ? ORDER BY \" + sort;",
+      "PreparedStatement ps = con.prepareStatement(sql);",
+      "ps.setInt(1, kundeId);",
+      "ResultSet rs = ps.executeQuery();"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Auftragsdatenbank",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "auftrag",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        },
+        {
+         "name": "termin",
+         "typ": "TEXT"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         501,
+         7,
+         "Am Hang 3",
+         "2026-11-04",
+         "offen"
+        ],
+        [
+         502,
+         7,
+         "Lindenweg 12",
+         null,
+         "offen"
+        ],
+        [
+         503,
+         9,
+         "Bahnstraße 1",
+         "2026-11-02",
+         "offen"
+        ],
+        [
+         504,
+         7,
+         "Am Hang 3",
+         "2026-10-20",
+         "erledigt"
+        ],
+        [
+         505,
+         7,
+         "Feldweg 8",
+         "2026-11-02",
+         "offen"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "SQL-Injection im Auftragsportal eines Elektrobetriebs mit Prepared Statements beheben",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Code aus Anlage 1 trotz PreparedStatement angreifbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Wert von sort wird mit + an den SQL-Text angehängt, bevor die Anweisung vorbereitet wird. Ein Angreifer kann so beliebigen SQL-Text einschleusen.",
+       "Der Platzhalter ? schützt nur den Wert kundeId; Spaltennamen und die Sortierung können nicht als Parameter übergeben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "der Wert von sort wird an den SQL-Text angehängt, bevor er vorbereitet wird; Platzhalter schützen nur Werte wie kundeId, nicht Spaltennamen oder die Sortierung",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie den Code so, dass nur erlaubte Sortierungen möglich sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Map<String, String> erlaubt = Map.of(\"termin\", \"termin\", \"ort\", \"ort\", \"nr\", \"nr\");",
+       "String spalte = erlaubt.getOrDefault(sort, \"nr\");",
+       "String sql = \"SELECT nr, ort, termin, status FROM auftrag WHERE kunde_id = ? ORDER BY \" + spalte;",
+       "PreparedStatement ps = con.prepareStatement(sql);",
+       "ps.setInt(1, kundeId);"
+      ],
+      "hinweise": [
+       {
+        "text": "Liste oder Map der erlaubten Sortierspalten (z. B. termin, ort, nr) im Code",
+        "punkte": 2
+       },
+       {
+        "text": "unbekannter Wert führt zu einer festen Standardsortierung, nur Werte aus der Liste gelangen in den SQL-Text",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für Kunde 7 Nummer, Ort und Termin der offenen Aufträge nach Termin aufsteigend ausgibt. Aufträge ohne Termin stehen am Ende."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT nr, ort, termin FROM auftrag WHERE kunde_id = 7 AND status = 'offen' ORDER BY termin IS NULL, termin",
+       "reihenfolge": true,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT nr, ort, termin FROM auftrag WHERE kunde_id = 7 AND status = 'offen' ORDER BY termin",
+        "SELECT nr, ort, termin FROM auftrag WHERE kunde_id = 7 ORDER BY termin IS NULL, termin",
+        "SELECT nr, ort, termin FROM auftrag WHERE status = 'offen' ORDER BY termin IS NULL, termin"
+       ]
+      },
+      "loesung": [
+       "SELECT nr, ort, termin FROM auftrag",
+       "WHERE kunde_id = 7 AND status = 'offen'",
+       "ORDER BY termin IS NULL, termin;",
+       "Ergebnis: 505, 501, 502.",
+       "Falle der Testdaten: SQLite sortiert NULL aufsteigend zuerst; gleichwertig: ORDER BY CASE WHEN termin IS NULL THEN 1 ELSE 0 END, termin oder NULLS LAST."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf Kunde 7 und offene Aufträge",
+        "punkte": 1
+       },
+       {
+        "text": "Sortierung nach Termin mit Aufträgen ohne Termin am Ende",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Angreifer über den Parameter sort Daten herausfinden kann, obwohl die Seite nur die eigenen Aufträge anzeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Angreifer setzt in sort einen Ausdruck ein, etwa CASE WHEN (SELECT substr(passwort, 1, 1) FROM benutzer WHERE id = 1) = 'a' THEN termin ELSE ort END.",
+       "Aus der geänderten Reihenfolge der eigenen Aufträge schließt er, ob die Bedingung wahr war, und liest so Zeichen für Zeichen geheime Daten aus (blinde SQL-Injection)."
+      ],
+      "hinweise": [
+       {
+        "text": "er setzt einen Ausdruck wie CASE WHEN (Unterabfrage auf geheime Daten) THEN termin ELSE ort END ein und schließt aus der geänderten Reihenfolge Bit für Bit auf die Daten (blinde Injection)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Stellen in einer SQL-Anweisung, an denen kein Platzhalter (?) verwendet werden kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Spaltennamen",
+       "Tabellennamen",
+       "Sortierrichtung ASC oder DESC",
+       "SQL-Schlüsselwörter und Operatoren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen automatisierten Test, der die Korrektur aus Teil b absichert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Test ruft die Auftragsliste mit einem schädlichen sort-Wert auf, etwa „termin; DROP TABLE auftrag“ oder einem CASE-Ausdruck.",
+       "Erwartet wird die Liste in der Standardsortierung nach nr, kein Fehler und keine Meldung mit SQL-Text; ein zweiter Fall prüft, dass sort=termin weiter nach Termin sortiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufruf mit schädlichem sort-Wert (z. B. mit CASE oder Semikolon); erwartet: Ergebnis in Standardsortierung, kein Fehler und keine SQL-Meldung",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
