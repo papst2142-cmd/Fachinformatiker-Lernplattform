@@ -44575,6 +44575,688 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u318",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 318,
+   "firma": "Wertstoffhof Kesselgrund",
+   "ausgangssituation": [
+    "Am Wertstoffhof Kesselgrund wiegen Terminals an der Einfahrt jede Anlieferung. Die Terminals senden die Wiegedaten an den Dienst waage auf einem Linux-Server. Fällt der Dienst aus, staut sich die Einfahrt. Ein Kollege hat das Wachskript aus Anlage 1 geschrieben; cron startet es zu jeder durch 5 teilbaren Minute (07:00, 07:05, 07:10 usw.)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wachskript dienstwacht.sh",
+     "zeilen": [
+      "#!/bin/bash",
+      "DIENST=waage",
+      "ZAEHLER=/var/lib/dienstwacht/neustarts",
+      "[ -f \"$ZAEHLER\" ] || echo 0 > \"$ZAEHLER\"",
+      "n=$(cat \"$ZAEHLER\")",
+      "if systemctl is-active --quiet \"$DIENST\"; then",
+      "echo 0 > \"$ZAEHLER\"; exit 0",
+      "fi",
+      "if [ \"$n\" -lt 2 ]; then",
+      "systemctl restart \"$DIENST\"",
+      "echo $((n + 1)) > \"$ZAEHLER\"",
+      "logger -t dienstwacht \"Neustart $((n + 1)) von $DIENST\"",
+      "else",
+      "echo \"$DIENST startet nicht\" | mail -s \"ALARM $DIENST\" it@kesselgrund.example",
+      "exit 2",
+      "fi"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wachskript für den Dienst der Wiegeterminals im Schreibtischtest prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Ablauf am Dienstag: Um 07:12 Uhr stürzt der Dienst ab, weil seine Datenbank gesperrt ist. Jeder Neustart scheitert. Um 07:49 Uhr löst ein Administrator die Sperre und startet den Dienst von Hand; danach läuft er."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Zeilen: die Bedingung mit is-active --quiet und die Zeile mit $((n + 1))."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "systemctl is-active --quiet gibt nichts aus und liefert den Rückgabecode 0, wenn der Dienst läuft, sonst einen Wert ungleich 0; if wertet diesen Rückgabecode aus.",
+       "$((n + 1)) ist die Arithmetik der Bash: der gelesene Zählerstand plus 1 wird in die Zählerdatei zurückgeschrieben."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückgabecode 0 bei laufendem Dienst, if wertet ihn aus",
+        "punkte": 2
+       },
+       {
+        "text": "Rechnen in der Bash, Zähler plus 1",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Ergebnis eines Schreibtischtests für die Läufe von 07:00 bis 08:00 Uhr."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Neustartversuche durch das Skript (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Verschickte Alarm-Mails (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Inhalt der Zählerdatei nach dem Lauf um 07:50 Uhr (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "07:00 und 07:05, 07:10: Dienst läuft, Zähler 0",
+       "07:15: n = 0 < 2, Neustart, Zähler 1; 07:20: n = 1 < 2, Neustart, Zähler 2",
+       "07:25, 07:30, 07:35, 07:40, 07:45: n = 2, Alarm-Mail, Zähler bleibt 2: 5 Mails",
+       "07:50: Dienst läuft wieder, Zähler 0"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Minuten nach dem Absturz die erste Alarm-Mail verschickt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 13,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Absturz 07:12 Uhr, erste Mail beim Lauf um 07:25 Uhr: 25 − 12 = 13 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt der ersten Mail",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schwächen des Skripts, darunter das Verhalten bei einer leeren Zählerdatei."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ist die Zählerdatei leer, ist n leer; der Vergleich [ \"\" -lt 2 ] bricht mit einem Fehler ab und gilt als falsch, das Skript verschickt sofort Alarm-Mails statt neu zu starten.",
+       "Ob der Neustart gelungen ist, prüft und protokolliert das Skript nicht; die Alarm-Mail kommt danach bei jedem Lauf erneut und die Ursache (gesperrte Datenbank) erfährt niemand."
+      ],
+      "hinweise": [
+       {
+        "text": "leere Datei, Vergleich scheitert, sofort Alarm",
+        "punkte": 2
+       },
+       {
+        "text": "Erfolg nicht geprüft, Mail bei jedem Lauf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den geänderten else-Zweig des Skripts so, dass die Alarm-Mail nur einmal je Ausfall verschickt wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "elif [ \"$n\" -eq 2 ]; then",
+       "echo \"$DIENST startet nicht\" | mail -s \"ALARM $DIENST\" it@kesselgrund.example",
+       "echo 3 > \"$ZAEHLER\"",
+       "logger -t dienstwacht \"Alarm für $DIENST verschickt\"; exit 2",
+       "else",
+       "exit 2",
+       "fi"
+      ],
+      "hinweise": [
+       {
+        "text": "Mail nur beim Zählerstand 2",
+        "punkte": 1
+       },
+       {
+        "text": "Zähler danach erhöhen",
+        "punkte": 1
+       },
+       {
+        "text": "späteren Läufen ohne Mail beenden",
+        "punkte": 1
+       },
+       {
+        "text": "Alarm protokollieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen der Ausfall künftig schneller bemerkt wird."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dienst in die zentrale Überwachung aufnehmen (Port oder Prüfadresse des Dienstes)",
+       "Alarm zusätzlich per SMS oder an die Rufbereitschaft",
+       "schon beim ersten Ausfall eine Meldung schicken",
+       "Ereignisse im Journal des Dienstes auswerten und alarmieren",
+       "Terminals melden fehlende Antworten an die Überwachung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u319",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 319,
+   "firma": "Physiotherapiepraxis Wellengang",
+   "ausgangssituation": [
+    "Die Physiotherapiepraxis Wellengang speichert Behandlungsakten und die Praxissoftware unter /srv/praxis auf einem Linux-Server. Jeden Abend um 22:00 Uhr startet cron das Sicherungsskript aus Anlage 1 und sichert auf ein NAS. Die Zeile mit ls, tail und xargs wurde neu eingefügt, damit das NAS nicht vollläuft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Sicherungsskript sicherung.sh",
+     "zeilen": [
+      "#!/bin/bash",
+      "ZIEL=/mnt/nas/sicherung",
+      "DATUM=$(date +%F)",
+      "tar -czf \"$ZIEL/praxis_$DATUM.tar.gz\" /srv/praxis",
+      "ls -1t \"$ZIEL\"/praxis_*.tar.gz | tail -n +8 | xargs -r rm --",
+      "echo \"Sicherung fertig\"",
+      "exit 0"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherungsskript mit gefährlicher Rotation verbessern",
+    "punkte": 25,
+    "einleitung": [
+     "Vor dem Lauf am 10.05.2027 liegen auf dem NAS die Sicherungen praxis_2027-05-01.tar.gz bis praxis_2027-05-09.tar.gz. Die Daten umfassen 135 GB, eine Sicherung ist komprimiert 42 GB groß, tar mit gzip schafft 70 MB/s (1 GB = 1.000 MB). Das NAS hat 2 TB Nutzkapazität."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Teile der Rotationszeile."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ls -1t listet die Sicherungen eine je Zeile, die neueste zuerst.",
+       "tail -n +8 gibt alles ab der achten Zeile aus, also alle außer den sieben neuesten.",
+       "xargs -r rm -- löscht diese Dateien; -r verhindert einen Aufruf ohne Dateien, -- verhindert, dass ein Dateiname als Option gilt."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste nach Zeit, neueste zuerst",
+        "punkte": 2
+       },
+       {
+        "text": "alle außer den sieben neuesten",
+        "punkte": 2
+       },
+       {
+        "text": "Löschen, ohne leeren Aufruf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für den Lauf am 10.05.2027. Runden Sie auf ganze Minuten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Beim Lauf gelöschte Sicherungen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer einer Sicherung in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "32"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "nach tar liegen 10 Dateien (01. bis 10.05.), die drei ältesten (01. bis 03.05.) werden gelöscht",
+       "135.000 MB / 70 MB/s = 1.928,57 s = 32,14 min, also 32 Minuten"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Ab dem 11.05. ist das NAS voll; tar bricht jeden Abend ab und hinterlässt eine unvollständige Datei. Beschreiben Sie zwei Punkte: was nach sieben solchen Abenden mit den Sicherungen geschehen ist und was das Skript an cron meldet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jede unvollständige Datei ist die neueste und zählt bei der Rotation mit; dafür wird jeden Abend die älteste gute Sicherung gelöscht. Nach sieben Abenden sind alle sieben aufbewahrten Dateien unbrauchbar.",
+       "Das Skript gibt trotzdem „Sicherung fertig“ aus und endet mit 0; cron und eine Überwachung sehen einen Erfolg."
+      ],
+      "hinweise": [
+       {
+        "text": "gute Sicherungen nach und nach gelöscht, keine brauchbare mehr",
+        "punkte": 2
+       },
+       {
+        "text": "Meldung fertig und Rückgabecode 0",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Zeilen, die das Skript zwischen dem Ermitteln von DATUM und der Rotation absichern."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "mountpoint -q /mnt/nas || { logger -t sicherung \"NAS fehlt\"; exit 1; }",
+       "DATEI=\"$ZIEL/praxis_$DATUM.tar.gz\"",
+       "tar -czf \"$DATEI\" /srv/praxis; rc=$?",
+       "if [ $rc -ge 2 ]; then rm -f \"$DATEI\"; logger -t sicherung \"tar Fehler $rc\"; exit 1; fi",
+       "gzip -t \"$DATEI\" || { rm -f \"$DATEI\"; logger -t sicherung \"Archiv defekt\"; exit 1; }",
+       "danach die Rotation, am Ende logger -t sicherung \"Sicherung OK\"; exit 0"
+      ],
+      "hinweise": [
+       {
+        "text": "NAS eingehängt prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "Rückgabecode von tar auswerten",
+        "punkte": 1
+       },
+       {
+        "text": "unvollständige Datei löschen",
+        "punkte": 1
+       },
+       {
+        "text": "Archiv prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "Abbruch mit Rückgabecode ungleich 0 vor der Rotation",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Die Praxis will künftig 7 Tages-, 4 Wochen- und 12 Monatssicherungen aufbewahren. Berechnen Sie, wie viel Prozent der Nutzkapazität des NAS dafür nötig sind. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 48.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 + 4 + 12 = 23 Sicherungen · 42 GB = 966 GB",
+       "966 GB / 2.000 GB = 48,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Sicherungen mal Größe",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil an 2 TB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die der Praxis für eine gute Datensicherung außerdem fehlen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eine Kopie außer Haus oder offline (3-2-1-Regel)",
+       "regelmäßige Rücksicherungstests",
+       "Verschlüsselung der Sicherungen mit Gesundheitsdaten",
+       "Überwachung des Alters der neuesten Sicherung",
+       "Schutz des NAS vor Ransomware (unveränderliche Snapshots, eigenes Konto)",
+       "dokumentiertes Wiederherstellungsverfahren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u320",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 320,
+   "firma": "Amt Wiesengrund",
+   "ausgangssituation": [
+    "Das Amt Wiesengrund will 2027 alte Arbeitsplatzrechner ersetzen und schwache Geräte mit Arbeitsspeicher aufrüsten. Die Inventarisierungssoftware exportiert den Bestand als Datei geraete.csv mit Semikolon als Trennzeichen; Anlage 1 zeigt einen Auszug."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus geraete.csv",
+     "zeilen": [
+      "Inventarnr;Typ;Standort;Kaufdatum;RAM_GB",
+      "INV-201;PC;Rathaus;2019-04-02;8",
+      "INV-202;PC;Rathaus;2021-08-17;8",
+      "INV-203;Notebook;Rathaus;2020-02-11;16",
+      "INV-204;PC;Rathaus;2023-01-30;16",
+      "INV-205;PC;Bauhof;2018-11-05;4",
+      "INV-206;PC;Bauhof;2022-05-23;8",
+      "INV-207;Notebook;Bauhof;2021-03-09;12",
+      "INV-208;PC;Bürgerbüro;2020-12-14;16",
+      "INV-209;PC;Bürgerbüro;2024-06-03;32",
+      "INV-210;PC;Bürgerbüro;2022-10-28;16"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gerätebestand mit PowerShell auswerten und Ersatz planen",
+    "punkte": 20,
+    "einleitung": [
+     "Regel: Geräte mit Kaufdatum vor dem 01.01.2021 werden ersetzt. Jüngere Geräte mit weniger als 16 GB Arbeitsspeicher werden aufgerüstet."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, die aus der Datei alle zu ersetzenden Geräte nach Standort sortiert in die Datei ersatz.csv schreiben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "$geraete = Import-Csv -Path .\\geraete.csv -Delimiter ';'",
+       "$grenze = [datetime]'2021-01-01'",
+       "$geraete | Where-Object { [datetime]$_.Kaufdatum -lt $grenze } | Sort-Object Standort | Export-Csv -Path .\\ersatz.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8"
+      ],
+      "hinweise": [
+       {
+        "text": "Einlesen mit Semikolon",
+        "punkte": 1
+       },
+       {
+        "text": "Filter auf das Kaufdatum als Datum",
+        "punkte": 1
+       },
+       {
+        "text": "Sortieren nach Standort",
+        "punkte": 1
+       },
+       {
+        "text": "Ausgabe als CSV",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Ergebnisse für den Auszug aus Anlage 1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zu ersetzende Geräte (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Aufzurüstende Geräte (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ersetzen: INV-201, INV-203, INV-205, INV-208",
+       "aufrüsten: INV-202 (8 GB), INV-206 (8 GB), INV-207 (12 GB)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege filtert mit Where-Object { $_.RAM_GB -lt 16 } und erhält falsche Treffer. Erläutern Sie die Ursache und die Abhilfe."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Import-Csv liefert alle Werte als Zeichenketten; verglichen wird dann Zeichen für Zeichen, \"8\" ist nicht kleiner als \"16\", weil 8 nach 1 kommt. Abhilfe: den Wert umwandeln, [int]$_.RAM_GB -lt 16."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich als Zeichenkette, Umwandlung in Zahl",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Für den ganzen Bestand ergibt das Skript 38 zu ersetzende und 27 aufzurüstende Geräte. Ein neuer Rechner kostet 890,00 €, eine Aufrüstung 65,00 €. Berechnen Sie die Gesamtkosten in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 35575.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "38 · 890,00 € = 33.820,00 €",
+       "27 · 65,00 € = 1.755,00 €",
+       "33.820,00 € + 1.755,00 € = 35.575,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Ersatz",
+        "punkte": 1
+       },
+       {
+        "text": "Aufrüstung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den PowerShell-Befehl, der die Zahl der zu ersetzenden Geräte je Standort ausgibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "$geraete | Where-Object { [datetime]$_.Kaufdatum -lt $grenze } | Group-Object -Property Standort | Select-Object Name, Count"
+      ],
+      "hinweise": [
+       {
+        "text": "Filter wie in a)",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppieren nach Standort",
+        "punkte": 1
+       },
+       {
+        "text": "Name und Anzahl ausgeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Prüfungen der exportierten Datei, bevor Sie die Auswertung der Leitung vorlegen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "doppelte Inventarnummern suchen",
+       "leere oder unplausible Werte für Kaufdatum und Arbeitsspeicher",
+       "einheitliches Datumsformat",
+       "Zeilenzahl mit dem Bestand der Inventarisierung vergleichen",
+       "Stichprobe an einem Gerät vor Ort",
+       "ausgemusterte Geräte noch in der Liste",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
