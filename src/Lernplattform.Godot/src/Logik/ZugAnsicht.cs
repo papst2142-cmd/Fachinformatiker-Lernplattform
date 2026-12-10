@@ -12,10 +12,10 @@ namespace Lernplattform.GodotTeil;
 /// <see cref="Zugbahn.Lagen"/> an der Front <see cref="BewegtTakt.ZugVorne"/>; drinnen oder ohne Front kein Zug.</item>
 /// <item><b>Schranke</b> (Nico P12-777, Bilder <c>A1.59.0_P3_Schranke_v2</c>): je Stelle der Baum <see cref="Bahnuebergang.BaumNetz"/>
 /// an <see cref="Bahnuebergang.Kreuz.BaumLage"/>(Zu) und die zwei Lichter <see cref="Bahnuebergang.LichterNetz"/> an
-/// <see cref="Bahnuebergang.Kreuz.Lage"/>. Leuchten die Lichter (<see cref="Schranken.Stelle.LichtAn"/>), zeigt die Stelle das
-/// helle Netz <see cref="LichterAn"/> (Lampenrot der Ampel mit Nachtmarke: tags hellrot, nachts rot leuchtend, gleicher Shader wie
-/// die Ampeln), sonst das dunkle <see cref="LichterAus"/> (dunkelrot ohne Marke: tags dunkelrot, nachts dunkel, auch bei offener
-/// Schranke).</item>
+/// <see cref="Bahnuebergang.Kreuz.Lage"/>. Leuchten die Lichter (<see cref="Schranken.Stelle.LichtAn"/>), zeigt die Stelle tags das
+/// hellrote Netz <see cref="LichterAnTag"/> (<see cref="TagRot"/> ohne Marke) und nachts <see cref="LichterAnNacht"/> (Farbe
+/// <see cref="Bahnuebergang.Licht"/> mit Nachtmarke: rot leuchtend wie heute), wie im Entwurf v2; sonst das dunkle
+/// <see cref="LichterAus"/> (dunkelrot ohne Marke: tags dunkelrot, nachts dunkel, auch bei offener Schranke).</item>
 /// </list>
 /// Je Bild keine neuen Objekte (alle Felder beim Anlegen, Mono unter Android).
 /// </summary>
@@ -62,7 +62,8 @@ public sealed class ZugAnsicht
         _anLagen = new Matrix4x4[stellen.Count];
         _ausLagen = new Matrix4x4[stellen.Count];
         LichterAus = Bahnuebergang.LichterNetz();
-        LichterAn = Leuchtend(LichterAus);
+        LichterAnTag = Umgefaerbt(LichterAus, TagRot, false);
+        LichterAnNacht = Umgefaerbt(LichterAus, Bahnuebergang.Licht, true);
     }
 
     /// <summary>Die Stadt.</summary>
@@ -80,8 +81,17 @@ public sealed class ZugAnsicht
     /// <summary>Die zwei Lichter dunkel (<see cref="Bahnuebergang.Licht"/>, ohne Marke).</summary>
     public Netz LichterAus { get; }
 
-    /// <summary>Die zwei Lichter leuchtend (<see cref="Ampeln.LichtRot"/> mit <see cref="Nachtlicht.Marke"/>), gleiche Form.</summary>
-    public Netz LichterAn { get; }
+    /// <summary>Hellrot der blinkenden Lichter am Tag (Entwurf v2, Nico P12-777: "tags hellrot").</summary>
+    public static readonly Vector3 TagRot = new(1.0f, 0.16f, 0.10f);
+
+    /// <summary>Ab diesem Nachtanteil (uNacht des Lichts) zeigen leuchtende Lichter das Nacht-Netz.</summary>
+    public const float NachtAb = 0.5f;
+
+    /// <summary>Die zwei Lichter leuchtend am Tag (<see cref="TagRot"/> ohne Marke), gleiche Form wie <see cref="LichterAus"/>.</summary>
+    public Netz LichterAnTag { get; }
+
+    /// <summary>Die zwei Lichter leuchtend in der Nacht (<see cref="Bahnuebergang.Licht"/> mit <see cref="Nachtlicht.Marke"/>), gleiche Form.</summary>
+    public Netz LichterAnNacht { get; }
 
     /// <summary>Zahl der sichtbaren Wagen nach <see cref="Rechnen"/> (0 = kein Zug).</summary>
     public int WagenZahl { get; private set; }
@@ -159,10 +169,11 @@ public sealed class ZugAnsicht
     public void Rechnen(BewegtTakt takt) => Rechnen(takt.ZugVorne, takt.Schranken, takt.Spiel?.ImInnenraum != true);
 
     /// <summary>
-    /// Dieselben Quader wie <paramref name="aus"/> (gleiche Ecken, gleiche Reihenfolge) in <see cref="Ampeln.LichtRot"/> mit der
-    /// Nachtmarke: der Shader zeigt diese Farbe auch tags hell (wie die Lampen der Ampel) und nachts leuchtend.
+    /// Dieselben Quader wie <paramref name="aus"/> (gleiche Ecken, gleiche Reihenfolge) in der Farbe <paramref name="farbe"/>, mit
+    /// <paramref name="marke"/> zusaetzlich mit der Nachtmarke (der Shader laesst dann genau die Farbe <see cref="Bahnuebergang.Licht"/>
+    /// nachts rot leuchten).
     /// </summary>
-    public static Netz Leuchtend(Netz aus)
+    public static Netz Umgefaerbt(Netz aus, Vector3 farbe, bool marke)
     {
         var an = new Netz();
         for (var q = 0; q + QuaderEcken <= aus.AnzahlEcken; q += QuaderEcken)
@@ -174,9 +185,12 @@ public sealed class ZugAnsicht
                 min = Vector3.Min(min, aus.Ort(e));
                 max = Vector3.Max(max, aus.Ort(e));
             }
-            an.Hinzu(new Teil(TeilArt.Quader, min.X, min.Y, min.Z, max.X, max.Y, max.Z, Ampeln.LichtRot));
+            an.Hinzu(new Teil(TeilArt.Quader, min.X, min.Y, min.Z, max.X, max.Y, max.Z, farbe));
         }
-        an.Leuchten(0, an.AnzahlEcken);
+        if (marke)
+        {
+            an.Leuchten(0, an.AnzahlEcken);
+        }
         return an;
     }
 }

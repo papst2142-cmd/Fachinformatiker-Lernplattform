@@ -10,7 +10,8 @@ namespace Lernplattform.GodotSpiel;
 /// <list type="bullet">
 /// <item>je Wagen eine Gruppe (ein Stueck, Lage aus <see cref="ZugAnsicht.WagenLagen"/>), Zuglicht nachts kommt mit der Nachtmarke im
 /// Netz wie in der App;</item>
-/// <item>je Laenge des Schrankenbaums eine Gruppe (alle Baeume der Stadt), dazu die Lichter dunkel und leuchtend (je eine Gruppe);</item>
+/// <item>je Laenge des Schrankenbaums eine Gruppe (alle Baeume der Stadt), dazu die Lichter dunkel, leuchtend am Tag und leuchtend
+/// in der Nacht (je eine Gruppe; sichtbar ist hoechstens eine der beiden leuchtenden);</item>
 /// <item>die Ebene der Zugszene "Zug nach ..." (Ab- und Aufblenden, zwei Zeilen, Balken) wie <c>SpielSeite.Zug.cs</c>; sie faengt
 /// waehrend der Szene jedes Tippen und Klicken ab.</item>
 /// </list>
@@ -24,7 +25,10 @@ public partial class Haupt
     private ZugAnsicht? _zugAnsicht;
     private BewegtGruppe?[] _zugWagen = [];
     private BewegtGruppe?[] _zugBaeume = [];
-    private BewegtGruppe? _zugLichtAn;
+    private BewegtGruppe? _zugLichtAnTag;
+    private BewegtGruppe? _zugLichtAnNacht;
+    private int _zugLichtMinute = -1;
+    private bool _zugNacht;
     private BewegtGruppe? _zugLichtAus;
     private CanvasLayer? _zugEbene;
     private ColorRect? _zugDunkel;
@@ -48,7 +52,9 @@ public partial class Haupt
         {
             _zugBaeume[g] = BewegtGruppeAnlegen("Schrankenbaum" + g, a.Baeume[g], a.BaumHoechstens(g));
         }
-        _zugLichtAn = BewegtGruppeAnlegen("SchrankenLichtAn", a.LichterAn, a.LichterHoechstens);
+        _zugLichtAnTag = BewegtGruppeAnlegen("SchrankenLichtAnTag", a.LichterAnTag, a.LichterHoechstens);
+        _zugLichtAnNacht = BewegtGruppeAnlegen("SchrankenLichtAnNacht", a.LichterAnNacht, a.LichterHoechstens);
+        _zugLichtMinute = -1;
         _zugLichtAus = BewegtGruppeAnlegen("SchrankenLichtAus", a.LichterAus, a.LichterHoechstens);
     }
 
@@ -64,7 +70,14 @@ public partial class Haupt
         {
             Zeigen(_zugBaeume[g], a.BaumLagen(g));
         }
-        Zeigen(_zugLichtAn, a.AnLagen);
+        // tags hellrot, nachts rot leuchtend (Entwurf v2): Nachtanteil des Lichts nur neu holen, wenn sich die Minute aendert
+        if (_minute != _zugLichtMinute && _d is not null)
+        {
+            _zugLichtMinute = _minute;
+            _zugNacht = _d.LichtUm(_minute)[4] >= ZugAnsicht.NachtAb;
+        }
+        Zeigen(_zugNacht ? _zugLichtAnNacht : _zugLichtAnTag, a.AnLagen);
+        Zeigen(_zugNacht ? _zugLichtAnTag : _zugLichtAnNacht, []);
         Zeigen(_zugLichtAus, a.AusLagen);
         ZugEbeneSetzen(takt.Spiel);
     }
@@ -75,7 +88,8 @@ public partial class Haupt
         _zugAnsicht = null;
         _zugWagen = [];
         _zugBaeume = [];
-        _zugLichtAn = null;
+        _zugLichtAnTag = null;
+        _zugLichtAnNacht = null;
         _zugLichtAus = null;
         if (_zugEbene is not null)
         {

@@ -10,8 +10,8 @@ namespace Lernplattform.Tests;
 /// die Netze sind die der App (<see cref="StadtSzene.ZugNetze"/>, mit Zuglicht); Z2 ohne Front oder drinnen kein Zug; Z3 der Baum jeder
 /// Stelle steht an <see cref="Bahnuebergang.Kreuz.BaumLage"/>(Zu) der Engine, ueber einen ganzen Stundenzug plus Grenze und an
 /// mehreren Spieltagen; Z4 die Lichter leuchten genau, wenn die Engine <see cref="Schranken.Stelle.LichtAn"/> sagt, sonst dunkel (auch
-/// nachts bei offener Schranke); Z5 leuchtende und dunkle Lichter haben dieselbe Form, leuchtend in Lampenrot mit Nachtmarke, dunkel
-/// dunkelrot ohne Marke; Z6 je Bild keine neuen Objekte.
+/// nachts bei offener Schranke); Z5 leuchtende und dunkle Lichter haben dieselbe Form, leuchtend tags hellrot ohne Marke und nachts mit
+/// Nachtmarke (Entwurf v2), dunkel dunkelrot ohne Marke; Z6 je Bild keine neuen Objekte.
 /// </summary>
 public sealed class GodotP3ZugTests
 {
@@ -188,29 +188,32 @@ public sealed class GodotP3ZugTests
     }
 
     [Fact]
-    public void Lichter_GleicheForm_AnHellMitMarke_AusDunkelOhneMarke()
+    public void Lichter_GleicheForm_TagHellrot_NachtMitMarke_AusDunkelOhneMarke()
     {
         var a = new ZugAnsicht(SchrankenTests.SzeneNeu.Value);
         var aus = a.LichterAus;
-        var an = a.LichterAn;
         Assert.Equal(Bahnuebergang.LichterNetz().Ecken, aus.Ecken);
-        Assert.Equal(aus.AnzahlEcken, an.AnzahlEcken);
-        Assert.Equal(aus.Indizes, an.Indizes);
-        Assert.Equal(2 * ZugAnsicht.QuaderEcken, an.AnzahlEcken);
-        for (var e = 0; e < an.AnzahlEcken; e++)
+        foreach (var (an, farbe) in new[] { (a.LichterAnTag, ZugAnsicht.TagRot), (a.LichterAnNacht, Bahnuebergang.Licht + new Vector3(Nachtlicht.Marke)) })
         {
-            // gleiche Form (Ort und Normale bitgleich)
-            for (var z = 0; z < 6; z++)
+            Assert.Equal(aus.AnzahlEcken, an.AnzahlEcken);
+            Assert.Equal(aus.Indizes, an.Indizes);
+            Assert.Equal(2 * ZugAnsicht.QuaderEcken, an.AnzahlEcken);
+            for (var e = 0; e < an.AnzahlEcken; e++)
             {
-                Assert.Equal(Bits(aus.Ecken[(e * Netz.Zahlen) + z]), Bits(an.Ecken[(e * Netz.Zahlen) + z]));
+                // gleiche Form (Ort und Normale bitgleich)
+                for (var z = 0; z < 6; z++)
+                {
+                    Assert.Equal(Bits(aus.Ecken[(e * Netz.Zahlen) + z]), Bits(an.Ecken[(e * Netz.Zahlen) + z]));
+                }
+                Assert.Equal(farbe, new Vector3(an.Ecken[(e * Netz.Zahlen) + 6], an.Ecken[(e * Netz.Zahlen) + 7], an.Ecken[(e * Netz.Zahlen) + 8]));
+                // dunkel: Farbe des Bahnuebergangs ohne Marke (nachts nicht leuchtend)
+                Assert.Equal(Bahnuebergang.Licht, new Vector3(aus.Ecken[(e * Netz.Zahlen) + 6], aus.Ecken[(e * Netz.Zahlen) + 7], aus.Ecken[(e * Netz.Zahlen) + 8]));
             }
-            var farbeAn = new Vector3(an.Ecken[(e * Netz.Zahlen) + 6], an.Ecken[(e * Netz.Zahlen) + 7], an.Ecken[(e * Netz.Zahlen) + 8]);
-            var farbeAus = new Vector3(aus.Ecken[(e * Netz.Zahlen) + 6], aus.Ecken[(e * Netz.Zahlen) + 7], aus.Ecken[(e * Netz.Zahlen) + 8]);
-            Assert.Equal(Ampeln.LichtRot + new Vector3(Nachtlicht.Marke), farbeAn);
-            Assert.Equal(Bahnuebergang.Licht, farbeAus);
         }
+        // die Tagfarbe traegt keine Marke und ist nicht die Lichtfarbe (sonst wuerde sie nachts anders leuchten)
+        Assert.True(ZugAnsicht.TagRot.X < 3.5f && Vector3.Distance(ZugAnsicht.TagRot, Bahnuebergang.Licht) > 0.02f);
         // Gegenprobe: ein Netz mit anderer Form faellt auf
-        var anders = ZugAnsicht.Leuchtend(Bahnuebergang.BaumNetz(0.5f));
+        var anders = ZugAnsicht.Umgefaerbt(Bahnuebergang.BaumNetz(0.5f), ZugAnsicht.TagRot, false);
         Assert.NotEqual(aus.AnzahlEcken, anders.AnzahlEcken);
     }
 
