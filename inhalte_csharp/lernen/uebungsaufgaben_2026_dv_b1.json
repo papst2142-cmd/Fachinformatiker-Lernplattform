@@ -18850,6 +18850,9 @@
        "form": "zeilen",
        "zeilen": 6
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
        "Kp wieder auf den bewährten Wert 20 %/K setzen.",
        "Nach jeder Übertragung werden alle Parameter mit der gesicherten Parameterliste der alten Steuerung verglichen. Eine zweite Person bestätigt den Abgleich, bevor die Anlage freigegeben wird."
