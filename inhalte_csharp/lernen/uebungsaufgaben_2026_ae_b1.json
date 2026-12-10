@@ -127,7 +127,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem berechneten Nutzwert und dem Rang jeder IDE."
+       "Ergänzen Sie die Tabelle mit dem berechneten Nutzwert und dem Rang jeder IDE. Runden Sie den Nutzwert auf zwei Nachkommastellen."
       ],
       "punkte": 9,
       "antwort": {
@@ -143,9 +143,7 @@
          {
           "loesung": [
            "7,40",
-           "7.40",
-           "7,4",
-           "7.4"
+           "7.40"
           ],
           "punkte": 2
          },
@@ -177,9 +175,7 @@
          {
           "loesung": [
            "7,80",
-           "7.80",
-           "7,8",
-           "7.8"
+           "7.80"
           ],
           "punkte": 2
          },
@@ -207,7 +203,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Die Geschäftsführung möchte die Kosten stärker gewichten: Kosten 30 %, Unterstützung C# 20 %, alle anderen Gewichte bleiben. Ergänzen Sie die Tabelle mit den neu berechneten Nutzwerten."
+       "Die Geschäftsführung möchte die Kosten stärker gewichten: Kosten 30 %, Unterstützung C# 20 %, alle anderen Gewichte bleiben. Ergänzen Sie die Tabelle mit den neu berechneten Nutzwerten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -222,9 +218,7 @@
          {
           "loesung": [
            "6,90",
-           "6.90",
-           "6,9",
-           "6.9"
+           "6.90"
           ],
           "punkte": 2
          }
@@ -244,9 +238,7 @@
          {
           "loesung": [
            "7,50",
-           "7.50",
-           "7,5",
-           "7.5"
+           "7.50"
           ],
           "punkte": 2
          }
@@ -2040,7 +2032,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 33,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -2067,7 +2059,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 22,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -2124,7 +2116,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 165,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -2943,7 +2935,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 16.56,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -2972,7 +2964,7 @@
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 13.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 2,
@@ -3608,7 +3600,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 500,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -3642,7 +3634,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 600,
        "toleranz": 0,
        "punkte_ergebnis": 1,
@@ -3838,7 +3830,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 176,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -3866,7 +3858,7 @@
       "punkte": 5,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 153.6,
        "toleranz": 0.05,
        "punkte_ergebnis": 2,
@@ -4736,7 +4728,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 4.25,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -4765,7 +4757,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 7.4,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
@@ -5509,7 +5501,7 @@
     "titel": "Größe der Pull Requests begrenzen",
     "punkte": 24,
     "einleitung": [
-     "Aus Erfahrung gilt (vereinfacht angenommen): Im Mittel enthält der Code 0,5 Fehler je 100 geänderte Zeilen. Bei Pull Requests bis 400 Zeilen findet das Review 70 % der Fehler, bei größeren nur 40 %. Ein Fehler, der erst im Betrieb auffällt, kostet im Mittel 800 Euro."
+     "Aus Erfahrung gilt (vereinfacht angenommen): Im Mittel enthält der Code 0,5 Fehler je 100 geänderte Zeilen. Bei Pull Requests bis 400 Zeilen findet das Review 75 % der Fehler, bei größeren nur 40 %. Ein Fehler, der erst im Betrieb auffällt, kostet im Mittel 800 Euro."
     ],
     "teile": [
      {
@@ -5613,24 +5605,24 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1440.00,
+       "ergebnis": 1680.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 960.00
+       "ersatz_ergebnis": 1400.00
       },
       "loesung": [
-       "je 400 / 100 · 0,5 = 2 Fehler, 70 % gefunden: 3 · 1,4 = 4,2 gefundene Fehler, 1,8 bleiben übrig",
-       "1,8 · 800 = 1 440 Euro",
-       "2 880 − 1 440 = 1 440 Euro",
-       "Mit dem Ersatzwert ergeben sich 960,00 Euro; auch dieses Ergebnis wird anerkannt."
+       "je 400 / 100 · 0,5 = 2 Fehler, 75 % gefunden: 3 · 1,5 = 4,5 gefundene Fehler, 1,5 bleiben übrig",
+       "1,5 · 800 = 1 200 Euro",
+       "2 880 − 1 200 = 1 680 Euro",
+       "Mit dem Ersatzwert ergeben sich 1 400,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "2 Fehler je Pull Request mit 70 %",
+        "text": "2 Fehler je Pull Request mit 75 %",
         "punkte": 1
        },
        {
-        "text": "1,8 verbleibende Fehler mit 800 Euro bewertet",
+        "text": "1,5 verbleibende Fehler mit 800 Euro bewertet",
         "punkte": 1
        },
        {
@@ -5640,7 +5632,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 2 400 Euro."
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 2 600 Euro."
       }
      },
      {
@@ -5820,7 +5812,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 21.67,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -6218,7 +6210,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 15.35,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -6276,7 +6268,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 45,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -6369,7 +6361,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 48,
        "toleranz": 0,
        "punkte_ergebnis": 1,
@@ -6399,7 +6391,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 1200,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -6596,7 +6588,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 145,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -6623,7 +6615,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 72.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
@@ -6653,7 +6645,7 @@
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
+       "einheit": "Stunden",
        "ergebnis": 55.0,
        "toleranz": 0.05,
        "punkte_ergebnis": 2,
@@ -9445,7 +9437,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 6.25,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -21336,7 +21328,7 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Erfolgsquote in Prozent je Aufgabe."
+       "Ergänzen Sie die Tabelle mit der Erfolgsquote in Prozent je Aufgabe. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -21364,9 +21356,12 @@
          "B Abholzeit wählen",
          {
           "loesung": [
-           "100",
-           "100 %",
-           "100%"
+           "100,0",
+           "100.0",
+           "100,0 %",
+           "100,0%",
+           "100.0 %",
+           "100.0%"
           ],
           "punkte": 1
          }
@@ -22637,7 +22632,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Nutzwert und dem Rang jeder Lösung."
+       "Ergänzen Sie die Tabelle mit dem Nutzwert und dem Rang jeder Lösung. Runden Sie den Nutzwert auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -22684,9 +22679,7 @@
          "Plattformübergreifende App",
          {
           "loesung": [
-           "7,2",
            "7,20",
-           "7.2",
            "7.20"
           ],
           "punkte": 1
@@ -24976,7 +24969,7 @@
       "nr": "ab",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Konversionsraten in Prozent und der relativen Steigerung von B gegenüber A in Prozent."
+       "Ergänzen Sie die Tabelle mit den Konversionsraten in Prozent und der relativen Steigerung von B gegenüber A in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -24991,12 +24984,9 @@
          {
           "loesung": [
            "4,0",
-           "4",
            "4.0",
            "4,0 %",
            "4,0%",
-           "4 %",
-           "4%",
            "4.0 %",
            "4.0%"
           ],
@@ -25021,11 +25011,8 @@
          "relative Steigerung B gegenüber A",
          {
           "loesung": [
-           "30",
            "30,0",
            "30.0",
-           "30 %",
-           "30%",
            "30,0 %",
            "30,0%",
            "30.0 %",
@@ -27360,7 +27347,7 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Werten der Textabstände in px bei 16 px Schrift."
+       "Ergänzen Sie die Tabelle mit den Werten der Textabstände in px bei 16 px Schrift. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -27374,9 +27361,12 @@
          "Zeilenhöhe",
          {
           "loesung": [
-           "24",
-           "24 px",
-           "24px"
+           "24,00",
+           "24.00",
+           "24,00 px",
+           "24,00px",
+           "24.00 px",
+           "24.00px"
           ],
           "punkte": 1
          }
@@ -27385,9 +27375,12 @@
          "Absatzabstand",
          {
           "loesung": [
-           "32",
-           "32 px",
-           "32px"
+           "32,00",
+           "32.00",
+           "32,00 px",
+           "32,00px",
+           "32.00 px",
+           "32.00px"
           ],
           "punkte": 1
          }
@@ -34731,7 +34724,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 45,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -34836,7 +34829,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 108,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -35146,7 +35139,7 @@
       "nr": "cb",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei ergänzende Ausstiegskriterien."
+       "Nennen Sie zwei Angaben, die der Testabschlussbericht des Systemtests für die Freigabeentscheidung enthalten soll."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -35154,10 +35147,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "alle Testfälle mit hoher Priorität bestanden",
-       "jede Anforderung durch mindestens einen bestandenen Testfall abgedeckt",
-       "Zweigüberdeckung der Komponenten erreicht",
-       "kein offener Fehler der Klasse mittel in Kernfunktionen",
+       "Zahl der durchgeführten, bestandenen und fehlgeschlagenen Testfälle",
+       "Übersicht der bekannten, noch nicht behobenen Fehlermeldungen",
+       "nicht oder nur teilweise getestete Bereiche und Abweichungen vom Testkonzept",
+       "getestete Programmversion und Testumgebung",
+       "Empfehlung des Testteams zur Freigabe",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -37491,7 +37485,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 11,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -37710,7 +37704,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 16,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -37737,7 +37731,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 9150,
        "toleranz": 0,
        "punkte_ergebnis": 1,
@@ -37807,7 +37801,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 1050,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -38698,66 +38692,39 @@
      },
      {
       "nr": "ca",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie, wie viele Abstürze bei gleicher Sitzungszahl höchstens erlaubt sind."
+       "Berechnen Sie den Anteil absturzfreier Sitzungen über beide Plattformen, der nach Behebung der Abstürze auf Geräten mit wenig Arbeitsspeicher zu erwarten ist (in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Abstürze",
-       "ergebnis": 48,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "einheit": "%",
+       "ergebnis": 99.93,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "0,2 % von 24 000 = 48 Abstürze"
+       "verbleibende Abstürze: 56 - 38 = 18",
+       "(24 000 - 18) / 24 000 = 23 982 / 24 000 = 0,99925",
+       "rund 99,93 %, das Ziel von 99,8 % wäre erreicht"
       ],
       "hinweise": [
        {
-        "text": "0,2 % aller Sitzungen",
+        "text": "verbleibende Abstürze 18",
+        "punkte": 1
+       },
+       {
+        "text": "absturzfreie durch alle Sitzungen",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "cb",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie, um wie viele Abstürze die Zahl mindestens sinken muss."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Abstürze",
-       "ergebnis": 8,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 6
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "56 - 48 = 8 Abstürze",
-       "Mit dem Ersatzwert ergeben sich 6 Abstürze; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
-       {
-        "text": "Abstürze minus erlaubte",
-        "punkte": 1
-       }
-      ],
-      "ersatzwert": {
-       "bezug": "1ca",
-       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 50 Abstürzen."
-      }
-     },
-     {
-      "nr": "cc",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie eine gezielte Maßnahme gegen die häufigste Absturzursache."
@@ -39020,123 +38987,70 @@
    "herkunft": 161,
    "firma": "Druckerei Letternblau",
    "ausgangssituation": [
-    "Die Druckerei Letternblau entwickelt ihre Software für Angebote und Druckaufträge mit einem kleinen eigenen Team. Die Inhaberin fragt in der Quartalsrunde, ob die Qualität besser geworden ist. Die Zahlen stehen in Anlage 1.",
-    "Gezählt werden alle Fehler, die seit der Auslieferung des jeweiligen Releases im Betrieb gemeldet wurden."
+    "Die Druckerei Letternblau entwickelt ihre Software für Angebote und Druckaufträge mit einem kleinen eigenen Team. Die Inhaberin fragt in der Quartalsrunde, ob das Team mit dem Beheben der Fehler nachkommt. Die Zahlen stehen in Anlage 1.",
+    "Vor Release R1 waren 10 Fehler offen."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Zahlen je Release",
+     "titel": "Fehler je Release",
      "spalten": [
       "Release",
-      "Fehler im Betrieb",
-      "Wochen im Betrieb"
+      "neu gemeldete Fehler",
+      "behobene Fehler"
      ],
      "zeilen": [
       [
        "R1",
        "30",
-       "13"
+       "24"
       ],
       [
        "R2",
        "21",
-       "13"
+       "25"
       ],
       [
        "R3",
        "26",
-       "13"
+       "20"
       ],
       [
        "R4",
        "18",
-       "6"
+       "23"
       ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Fehlertrend über vier Releases richtig bewerten",
+    "titel": "Fehlertrend über vier Releases präsentieren",
     "punkte": 21,
     "einleitung": [
-     "Sie bereiten die Antwort für die Quartalsrunde vor."
+     "Sie bereiten eine Folie für die Quartalsrunde vor."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Abnahme der Fehlerzahl von R3 zu R4 (in Prozent). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 30.77,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "(26 - 18) / 26 = 0,30769...",
-       "rund 30,77 % weniger Fehler"
-      ],
-      "hinweise": [
-       {
-        "text": "Differenz durch den Wert von R3",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum der Vergleich der reinen Fehlerzahlen von R3 und R4 nicht aussagekräftig ist."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "R4 ist erst sechs Wochen im Betrieb, R3 dagegen 13 Wochen; in der kürzeren Zeit konnten weniger Fehler auftreten und gemeldet werden, die Abnahme ist deshalb zum Teil nur eine Folge des kürzeren Zeitraums."
-      ],
-      "hinweise": [
-       {
-        "text": "je stichhaltiges Argument, z. B. unterschiedlich lange Zeit im Betrieb, weniger Zeit für Meldungen",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den gemeldeten Fehlern je Woche im Betrieb. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit der Veränderung der Zahl offener Fehler je Release (neu gemeldete minus behobene Fehler)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Release",
-        "Fehler je Woche"
+        "Veränderung offener Fehler"
        ],
        "zeilen": [
         [
          "R1",
          {
           "loesung": [
-           "2,31",
-           "2.31"
+           "+6",
+           "6"
           ],
           "punkte": 1
          }
@@ -39145,8 +39059,8 @@
          "R2",
          {
           "loesung": [
-           "1,62",
-           "1.62"
+           "-4",
+           "−4"
           ],
           "punkte": 1
          }
@@ -39155,8 +39069,8 @@
          "R3",
          {
           "loesung": [
-           "2,00",
-           "2.00"
+           "+6",
+           "6"
           ],
           "punkte": 1
          }
@@ -39165,8 +39079,8 @@
          "R4",
          {
           "loesung": [
-           "3,00",
-           "3.00"
+           "-5",
+           "−5"
           ],
           "punkte": 1
          }
@@ -39177,45 +39091,72 @@
        "1"
       ],
       "loesung": [
-       "R1 30 / 13 = 2,31",
-       "R2 21 / 13 = 1,62",
-       "R3 26 / 13 = 2,00",
-       "R4 18 / 6 = 3,00"
+       "R1: 30 − 24 = +6",
+       "R2: 21 − 25 = −4",
+       "R3: 26 − 20 = +6",
+       "R4: 18 − 23 = −5"
       ]
      },
      {
-      "nr": "bb",
+      "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Fehlerzahl, die für R4 nach 13 Wochen im Betrieb zu erwarten ist, wenn die Fehler im gleichen Takt weiter gemeldet werden."
+       "Berechnen Sie den Anteil der behobenen an allen neu gemeldeten Fehlern über die vier Releases (in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Fehler",
-       "ergebnis": 39,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 96.84,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "18 / 6 = 3 Fehler je Woche",
-       "3 · 13 = 39 Fehler"
+       "gemeldet 30 + 21 + 26 + 18 = 95",
+       "behoben 24 + 25 + 20 + 23 = 92",
+       "92 / 95 = 0,968421... = 96,84 %"
       ],
       "hinweise": [
        {
-        "text": "Fehler je Woche mal 13 Wochen",
+        "text": "Summe der behobenen Fehler 92",
+        "punkte": 1
+       },
+       {
+        "text": "Summe der gemeldeten Fehler 95",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "ca",
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Liniendiagramm für den Verlauf der offenen Fehler über die Releases geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Releases folgen zeitlich aufeinander; eine Linie zeigt den Verlauf und die Richtung (Anstieg oder Rückgang) auf einen Blick, Ausreißer wie R3 fallen sofort auf."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. zeitliche Folge der Releases, Richtung des Verlaufs auf einen Blick",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Gründe, warum in den ersten Wochen nach einer Auslieferung mehr Fehler je Woche gemeldet werden können als später."
+       "Erläutern Sie zwei Gestaltungsfehler, durch die ein Diagramm einen Trend verfälscht darstellt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -39224,25 +39165,25 @@
        "zeilen": 5
       },
       "loesung": [
-       "Neue Funktionen werden am Anfang besonders häufig und in vielen Varianten benutzt; Fehler darin fallen deshalb gleich zu Beginn auf.",
-       "Fehler, die schon behoben sind, werden später nicht mehr gemeldet; im Lauf der Zeit bleiben nur noch selten auftretende Fehler übrig."
+       "Die senkrechte Achse beginnt nicht bei 0 oder ist abgeschnitten; kleine Änderungen wirken dadurch groß.",
+       "Die Abstände der Releases auf der waagerechten Achse sind ungleich oder Werte fehlen; der Verlauf wirkt dadurch steiler oder flacher, als er ist."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. neue Funktionen anfangs viel benutzt",
+        "text": "je richtiger Gestaltungsfehler mit Wirkung, z. B. Achse nicht bei 0, ungleiche Abstände, räumliche Effekte",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. behobene Fehler fallen später weg",
+        "text": "je richtiger Gestaltungsfehler mit Wirkung, z. B. Achse nicht bei 0, ungleiche Abstände, räumliche Effekte",
         "punkte": 2
        }
       ]
      },
      {
-      "nr": "cb",
+      "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie eine Antwort auf die Frage der Inhaberin."
+       "Begründen Sie Ihre Antwort auf die Frage der Inhaberin mit den Zahlen aus Anlage 1."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39254,34 +39195,41 @@
        "1"
       ],
       "loesung": [
-       "Eine klare Verbesserung lässt sich nicht belegen: Die reine Fehlerzahl sinkt, je Woche im Betrieb hat R4 aber den höchsten Wert, und R2 lag am niedrigsten. Ein sicheres Urteil ist erst möglich, wenn R4 ebenso lange im Betrieb ist."
+       "Das Team kommt im Ganzen nach: Über vier Releases wurden 92 von 95 gemeldeten Fehlern behoben, die Zahl offener Fehler schwankt zwischen 12 und 18 und steigt nicht dauerhaft. Nur in R3 kamen mit 26 neuen Fehlern mehr hinzu, als behoben wurden; in R4 sank der Bestand wieder auf 13."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument mit Bezug auf die Werte je Woche, z. B. R4 mit dem höchsten Wert, Urteil erst nach gleich langer Zeit",
+        "text": "je stichhaltige Begründung mit Zahlen, z. B. 92 von 95 behoben, Bestand ohne dauerhaften Anstieg, R3 als Ausreißer",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "cc",
-      "operator": "beschreiben",
+      "nr": "d",
+      "operator": "erstellen",
       "text": [
-       "Beschreiben Sie eine Maßnahme, damit die Fehlerzahlen künftig einem Release sicher zugeordnet werden können."
+       "Erstellen Sie die Kernaussage der Folie als einen Satz mit Überschrift."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Jede Fehlermeldung erhält die Versionsnummer der Software, in der der Fehler auftrat; die Anwendung zeigt die Versionsnummer an oder überträgt sie automatisch mit der Meldung."
+       "Überschrift: Offene Fehler bleiben stabil",
+       "Satz: In vier Releases wurden 92 von 95 gemeldeten Fehlern behoben; offen sind nach R4 13 Fehler, 3 mehr als vor R1."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Versionsnummer automatisch in jeder Fehlermeldung",
-        "punkte": 3
+        "text": "Überschrift nennt die Aussage, nicht nur das Thema",
+        "punkte": 2
+       },
+       {
+        "text": "Satz mit den wichtigsten Zahlen aus der Tabelle",
+        "punkte": 2
        }
       ]
      }
@@ -39701,7 +39649,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 110.77,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -39734,7 +39682,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 24.27,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -41105,15 +41053,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. 15 und 16 Minuten",
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. 15 Minuten (genau eine Viertelstunde)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. Leihrad bei 1 Tag",
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. 16 Minuten (zwei angefangene Viertelstunden)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. Leihrad bei 2 Tagen",
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. Leihrad bei 1 Tag oder bei 2 Tagen",
         "punkte": 2
        }
       ]
@@ -41258,7 +41206,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 105,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -41290,7 +41238,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 115,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -41317,7 +41265,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 70,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -41561,7 +41509,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 12.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1
@@ -41616,7 +41564,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
+       "einheit": "Minuten",
        "ergebnis": 28.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1
@@ -41636,46 +41584,33 @@
       ]
      },
      {
-      "nr": "bd",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie zwei Lösungen, mit denen Personen, die länger brauchen, ihre Eingaben nicht verlieren."
-      ],
-      "punkte": 2,
-      "angaben": 2,
-      "antwort": {
-       "form": "angaben"
-      },
-      "loesung": [
-       "Zeitbegrenzung für das Formular abschaltbar oder verlängerbar machen",
-       "Warnung vor Ablauf mit einfacher Verlängerung",
-       "Eingaben regelmäßig als Entwurf zwischenspeichern",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Festlegungen für einen Entwurf: wie die Eingaben gespeichert und wie sie nach einer neuen Anmeldung wiederhergestellt werden."
+       "Beschreiben Sie drei Festlegungen für einen Entwurf: wann die Eingaben gespeichert werden, wie sie nach einer neuen Anmeldung wiederhergestellt werden und wann der Entwurf gelöscht wird."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 7
       },
       "loesung": [
        "Speichern: Das Formular sendet die Eingaben jede Minute und beim Verlassen eines Abschnitts im Hintergrund an den Server, der sie als Entwurf zum Konto der Person ablegt.",
-       "Wiederherstellen: Nach der nächsten Anmeldung fragt das Formular „Anmeldung fortsetzen?“ und füllt alle Felder aus dem Entwurf; nach dem Abschicken wird der Entwurf gelöscht."
+       "Wiederherstellen: Nach der nächsten Anmeldung fragt das Formular „Anmeldung fortsetzen?“ und füllt alle Felder aus dem Entwurf.",
+       "Löschen: Nach dem erfolgreichen Abschicken wird der Entwurf sofort gelöscht, ein nicht abgeschickter Entwurf nach einer festen Frist (z. B. 30 Tage)."
       ],
       "hinweise": [
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. Speichern im Hintergrund in festen Abständen zum Konto",
+        "text": "je richtige Festlegung zum Speichern mit Beschreibung, z. B. im Hintergrund in festen Abständen zum Konto",
         "punkte": 2
        },
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. nach Anmeldung fortsetzen und Entwurf danach löschen",
+        "text": "je richtige Festlegung zum Wiederherstellen mit Beschreibung, z. B. nach Anmeldung fortsetzen und Felder füllen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Festlegung zum Löschen mit Beschreibung, z. B. nach Abschicken oder nach fester Frist",
         "punkte": 2
        }
       ]
@@ -41713,269 +41648,108 @@
    "herkunft": 1036,
    "firma": "Ferienhausvermittlung Dünenkiel",
    "ausgangssituation": [
-    "Die Ferienhausvermittlung Dünenkiel bietet Ferienhäuser über ein Webportal an. Die Ergebnisseite der Suche enthält die Grafiken aus Anlage 1.",
-    "Die Tabulatortaste erreicht die Elemente in dieser Reihenfolge: Logo, 24 Links des Hauptmenüs, Suchfeld, 10 Filterelemente, Sortierfeld, danach das erste „Details“ der Ergebnisliste.",
-    "Beim Test nur mit der Tastatur fiel außerdem auf: Ist der Fokus in der eingebetteten Umgebungskarte, kommt man mit Tab oder Esc nicht mehr heraus. Der Fokus ist nirgends zu sehen, weil im Stylesheet outline: none gesetzt ist."
+    "Die Ferienhausvermittlung Dünenkiel bietet 240 Ferienhäuser über ein Webportal an. Besucher setzen Filter für Personenzahl, Haustiere, Sauna und Strandnähe und schicken die Suche danach mit „Suchen“ ab. Die Filter klappen nach dem Suchen zu. Passt kein Haus, erscheint nur eine leere Seite „Keine Treffer“.",
+    "Im letzten Monat gab es 12 000 Suchen, davon 2 760 mit leerer Ergebnisliste. Nach einer leeren Ergebnisliste verlassen 60 % der Besucher das Portal.",
+    "Das neue Portal soll neben jeder Filteroption anzeigen, wie viele Häuser bei dieser Wahl übrig bleiben. Anlage 1 zeigt die Häuser der Region Nordstrand."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Grafiken auf der Ergebnisseite",
+     "titel": "Häuser der Region Nordstrand",
      "spalten": [
-      "Grafik",
-      "Inhalt"
+      "Haus",
+      "Personen",
+      "Haustiere erlaubt",
+      "Sauna",
+      "Strandnähe"
      ],
      "zeilen": [
       [
-       "Logo als Link zur Startseite",
-       "Schriftzug der Ferienhausvermittlung Dünenkiel"
+       "H1",
+       "4",
+       "ja",
+       "nein",
+       "ja"
       ],
       [
-       "Foto des Hauses",
-       "Holzhaus mit Reetdach, im Garten ein Strandkorb"
+       "H2",
+       "6",
+       "ja",
+       "ja",
+       "nein"
       ],
       [
-       "Zierlinie in Wellenform",
-       "trennt die Ergebnisse optisch"
+       "H3",
+       "2",
+       "nein",
+       "nein",
+       "ja"
       ],
       [
-       "Belegungskalender als Bild",
-       "belegte Tage rot markiert"
+       "H4",
+       "8",
+       "ja",
+       "nein",
+       "ja"
+      ],
+      [
+       "H5",
+       "6",
+       "nein",
+       "ja",
+       "ja"
+      ],
+      [
+       "H6",
+       "4",
+       "ja",
+       "ja",
+       "ja"
+      ],
+      [
+       "H7",
+       "5",
+       "ja",
+       "nein",
+       "nein"
+      ],
+      [
+       "H8",
+       "10",
+       "nein",
+       "ja",
+       "nein"
+      ],
+      [
+       "H9",
+       "6",
+       "ja",
+       "nein",
+       "ja"
+      ],
+      [
+       "H10",
+       "4",
+       "nein",
+       "nein",
+       "ja"
       ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Grafiken und Sprunglink im Ferienhausportal verbessern",
-    "punkte": 24,
+    "titel": "Filter der Ferienhaussuche ohne leere Ergebnislisten gestalten",
+    "punkte": 23,
     "einleitung": [
-     "Sie verbessern die Ergebnisseite."
+     "Sie gestalten die Filter der neuen Suche."
     ],
     "teile": [
      {
-      "nr": "aa",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle mit der Art jeder Grafik (informativ, funktional oder schmückend)."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Grafik",
-        "Art"
-       ],
-       "zeilen": [
-        [
-         "Logo als Link zur Startseite",
-         {
-          "loesung": [
-           "funktional"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Foto des Hauses",
-         {
-          "loesung": [
-           "informativ"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Zierlinie in Wellenform",
-         {
-          "loesung": [
-           "schmückend"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Belegungskalender als Bild",
-         {
-          "loesung": [
-           "informativ"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Logo: funktional, weil es ein Link ist",
-       "Foto: informativ",
-       "Zierlinie: schmückend",
-       "Belegungskalender: informativ (komplex)"
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie die Alternativtexte für das Logo und für das Foto des Hauses."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Logo: alt=\"Ferienhausvermittlung Dünenkiel, Startseite\"",
-       "Foto: alt=\"Holzhaus mit Reetdach und Strandkorb im Garten\""
-      ],
-      "hinweise": [
-       {
-        "text": "Logo: Ziel des Links statt Bildbeschreibung",
-        "punkte": 2
-       },
-       {
-        "text": "Foto: das Wesentliche kurz, ohne „Bild von“",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine barrierefreie Lösung für den Belegungskalender."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Die Belegung wird zusätzlich als Text oder Tabelle angeboten, z. B. „belegt vom 03.07. bis 17.07.“, und belegte Tage werden nicht nur durch Farbe gekennzeichnet."
-      ],
-      "hinweise": [
-       {
-        "text": "je richtige Lösung mit Beschreibung, z. B. Belegung als Text oder Tabelle, nicht nur Farbe",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Zahl der Tab-Drücke bis zum ersten „Details“."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tab-Drücke",
-       "ergebnis": 38,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "1 + 24 + 1 + 10 + 1 + 1 = 38 Tab-Drücke"
-      ],
-      "hinweise": [
-       {
-        "text": "alle Elemente bis einschließlich des ersten Details gezählt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Zahl der Tab-Drücke bis zum ersten „Details“ mit einem Sprunglink „Direkt zu den Ergebnissen“ als erstem fokussierbaren Element (Tab, Eingabetaste, Tab; die Eingabetaste zählt nicht mit)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tab-Drücke",
-       "ergebnis": 2,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "1 Tab auf den Sprunglink, Eingabetaste springt zur Ergebnisliste, 1 Tab auf das erste Details",
-       "zusammen 2 Tab-Drücke"
-      ],
-      "hinweise": [
-       {
-        "text": "Sprunglink und erstes Details gezählt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Ersparnis an Tab-Drücken für eine Person, die sechs Ergebnisseiten nacheinander aufruft."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tab-Drücke",
-       "ergebnis": 216,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 234
-      },
-      "ersatzwert": {
-       "bezug": "1bb",
-       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 42 Tab-Drücken ohne und 3 Tab-Drücken mit Sprunglink."
-      },
-      "loesung": [
-       "38 - 2 = 36 je Seite",
-       "36 · 6 = 216 Tab-Drücke",
-       "Mit den Ersatzwerten: (42 - 3) · 6 = 234 Tab-Drücke; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
-       {
-        "text": "Differenz je Seite mal sechs",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bd",
+      "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was beim Sprungziel des Sprunglinks beachtet werden muss."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Das Ziel muss den Fokus wirklich übernehmen, z. B. eine Überschrift der Ergebnisliste mit tabindex=\"-1\" oder ein ohnehin fokussierbares Element; sonst springt nur die Ansicht, und der nächste Tab beginnt wieder oben."
-      ],
-      "hinweise": [
-       {
-        "text": "Ziel übernimmt den Fokus (z. B. tabindex=\"-1\" oder fokussierbares Element) oder Hinweis, dass sonst die Tab-Folge wieder oben beginnt",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "ca",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie für die zwei weiteren Beobachtungen aus dem Tastaturtest je die Behebung."
+       "Erläutern Sie zwei Gründe, warum Besucher die Ursache einer leeren Ergebnisliste im heutigen Portal schwer erkennen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -41984,17 +41758,192 @@
        "zeilen": 5
       },
       "loesung": [
-       "Karte: so einbinden, dass Tab sie wieder verlässt, oder erst nach einem Knopf „Karte bedienen“ aktivieren und mit Esc beenden; die Orte zusätzlich als Liste anbieten.",
-       "Fokus: outline: none entfernen oder eine gut sichtbare eigene Fokusmarkierung mit ausreichendem Kontrast setzen, z. B. mit :focus-visible."
+       "Es sind meist mehrere Filter zugleich gesetzt; die Seite sagt nicht, welcher Filter alle Häuser ausschließt.",
+       "Die Filter sind nach dem Suchen zugeklappt, die gewählten Werte sind auf der leeren Seite nicht zu sehen."
       ],
       "hinweise": [
        {
-        "text": "je richtige Behebung für die Karte, z. B. Tab verlässt die Karte, Aktivierung per Knopf",
+        "text": "je richtiger Grund mit Erläuterung, z. B. nicht erkennbar, welcher von mehreren Filtern alle Häuser ausschließt",
         "punkte": 2
        },
        {
-        "text": "je richtige Behebung für den Fokus, z. B. sichtbare Fokusmarkierung statt outline: none",
+        "text": "je richtiger Grund mit Erläuterung, z. B. gewählte Filter auf der leeren Seite nicht sichtbar",
         "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Suchen mit leerer Ergebnisliste (in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 23,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 760 / 12 000 = 0,23 = 23 %"
+      ],
+      "hinweise": [
+       {
+        "text": "leere Suchen durch alle Suchen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Besucher im Monat, die das Portal nach einer leeren Ergebnisliste verlassen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Besucher",
+       "ergebnis": 1656,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 % von 2 760 = 1 656 Besucher"
+      ],
+      "hinweise": [
+       {
+        "text": "60 % der leeren Suchen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zusätzlichen Buchungen im Monat, wenn mit der neuen Suche 2 000 leere Ergebnislisten wegfallen und von den Besuchern, die deshalb bleiben, 3 % buchen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Buchungen",
+       "ergebnis": 36,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 000 · 60 % = 1 200 Besucher bleiben",
+       "1 200 · 3 % = 36 Buchungen"
+      ],
+      "hinweise": [
+       {
+        "text": "bleibende Besucher aus 2 000 mit 60 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie außer der Anzeige der Trefferzahl zwei Gestaltungsregeln für die Filter, damit keine leere Ergebnisliste entsteht oder Besucher schnell wieder Treffer finden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Optionen, die zu 0 Treffern führen würden, werden ausgegraut und können nicht gewählt werden.",
+       "Ergibt eine Suche doch keine Treffer, nennt die Seite den Filter, der alle Häuser ausschließt, und bietet an, ihn mit einem Klick zu entfernen; die gesetzten Filter stehen oben als einzeln entfernbare Felder."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Gestaltungsregel mit Beschreibung, z. B. Optionen ohne Treffer ausgrauen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gestaltungsregel mit Beschreibung, z. B. ausschließenden Filter nennen und mit einem Klick entfernen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Trefferzahlen, die in der Region Nordstrand neben den Optionen stehen, wenn „Haustiere erlaubt“ schon gewählt ist."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Option",
+        "Trefferzahl"
+       ],
+       "zeilen": [
+        [
+         "Sauna",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Strandnähe",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "mindestens 6 Personen",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit Haustieren: H1, H2, H4, H6, H7, H9",
+       "Sauna: H2, H6 = 2",
+       "Strandnähe: H1, H4, H6, H9 = 4",
+       "mindestens 6 Personen: H2, H4, H9 = 3"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Trefferzahlen bei jeder Änderung eines Filters neu berechnet werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Zahl neben einer Option hängt von allen schon gesetzten Filtern ab; nach jeder Änderung bleibt eine andere Menge von Häusern übrig, alte Zahlen wären falsch und könnten wieder zu leeren Ergebnislisten führen."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Zahl hängt von der Kombination aller gesetzten Filter ab, alte Zahlen wären falsch",
+        "punkte": 3
        }
       ]
      }
