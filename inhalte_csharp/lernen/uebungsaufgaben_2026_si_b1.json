@@ -727,7 +727,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit den Ergebnissen aus c), welches Angebot Sie der Druckerei empfehlen."
+       "Begründen Sie mit den Ergebnissen aus c), welches Angebot Sie der Druckerei empfehlen. Falls Sie c) nicht lösen konnten, rechnen Sie mit Gesamtkosten von 14.000,00 € (Server A) und 11.800,00 € (Server B)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -736,7 +736,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Empfehlung Server B: Er kostet beim Kauf 1.800,00 € mehr, über fünf Jahre aber 2.833,80 € weniger (14.313,00 € gegen 11.479,20 €), weil er weniger Strom braucht und fünf Jahre Garantie hat."
+       "Empfehlung Server B: Er kostet beim Kauf 1.800,00 € mehr, über fünf Jahre aber 2.833,80 € weniger (14.313,00 € gegen 11.479,20 €), weil er weniger Strom braucht und fünf Jahre Garantie hat.",
+       "mit den Vorgabewerten: Server B ist über fünf Jahre 2.200,00 € günstiger (14.000,00 € gegen 11.800,00 €); Empfehlung Server B"
       ],
       "hinweise": [
        {
@@ -1256,7 +1257,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welches RAID-Level Sie für die Lagerdatenbank empfehlen."
+       "Begründen Sie, welches RAID-Level Sie für die Lagerdatenbank empfehlen. Falls Sie ba) oder bb) nicht lösen konnten, rechnen Sie mit 700 IOPS bei RAID 10 und 350 IOPS bei RAID 5."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -1265,7 +1266,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "RAID 10: Es schreibt ohne Paritätsberechnung doppelt so schnell wie RAID 5 (800 gegen 400 IOPS), der Rebuild ist kurz, weil nur eine Spiegelplatte kopiert wird, und der Verlust von 50 % Kapazität ist ausdrücklich erlaubt."
+       "RAID 10: Es schreibt ohne Paritätsberechnung doppelt so schnell wie RAID 5 (800 gegen 400 IOPS), der Rebuild ist kurz, weil nur eine Spiegelplatte kopiert wird, und der Verlust von 50 % Kapazität ist ausdrücklich erlaubt.",
+       "mit den Vorgabewerten: RAID 10 schreibt doppelt so schnell (700 gegen 350 IOPS); Empfehlung RAID 10"
       ],
       "hinweise": [
        {
@@ -1675,7 +1677,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie für beide Vorgaben, ob sie bei diesem Ausfall eingehalten werden."
+       "Begründen Sie für beide Vorgaben, ob sie bei diesem Ausfall eingehalten werden. Falls Sie b) oder c) nicht lösen konnten, rechnen Sie mit 16,0 Stunden Datenverlust und 190 Minuten Wiederanlauf."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -1685,7 +1687,8 @@
       },
       "loesung": [
        "RTO eingehalten: 175 Minuten sind weniger als 4 Stunden (240 Minuten).",
-       "RPO verletzt: 17,5 Stunden Datenverlust sind deutlich mehr als 4 Stunden; die nächtliche Sicherung reicht für die Vorgabe nicht."
+       "RPO verletzt: 17,5 Stunden Datenverlust sind deutlich mehr als 4 Stunden; die nächtliche Sicherung reicht für die Vorgabe nicht.",
+       "mit den Vorgabewerten: RTO eingehalten (190 Minuten unter 240 Minuten); RPO verletzt (16,0 Stunden über 4 Stunden)"
       ],
       "hinweise": [
        {
@@ -1891,7 +1894,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit zwei Argumenten, welche Variante Sie dem Büro empfehlen."
+       "Begründen Sie mit zwei Argumenten, welche Variante Sie dem Büro empfehlen. Falls Sie bb) oder c) nicht lösen konnten, rechnen Sie mit 20.000,00 € für das Leasing und 17.500,00 € für den Kauf."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -1901,7 +1904,8 @@
       },
       "loesung": [
        "Kosten: Der Kauf ist über drei Jahre 2.736,00 € günstiger (17.100,00 € gegen 19.836,00 €).",
-       "Liquidität: Hat das Büro die 19.000,00 € nicht frei oder braucht es das Geld für Aufträge, kann Leasing trotz höherer Kosten sinnvoll sein; sonst Kauf."
+       "Liquidität: Hat das Büro die 19.000,00 € nicht frei oder braucht es das Geld für Aufträge, kann Leasing trotz höherer Kosten sinnvoll sein; sonst Kauf.",
+       "mit den Vorgabewerten: Der Kauf ist 2.500,00 € günstiger; Leasing nur, wenn die Liquidität fehlt"
       ],
       "hinweise": [
        {
@@ -2454,7 +2458,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welchen Anbieter Sie empfehlen."
+       "Begründen Sie, welchen Anbieter Sie empfehlen. Falls Sie a) nicht lösen konnten, rechnen Sie mit den Nutzwerten 7,5 (A), 7,1 (B) und 7,8 (C)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2463,7 +2467,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Anbieter C hat mit 7,7 den höchsten Nutzwert, knapp vor A (7,6); er überzeugt vor allem mit dem besten Support bei gutem Funktionsumfang. B ist am günstigsten, bietet aber am wenigsten Funktionen."
+       "Anbieter C hat mit 7,7 den höchsten Nutzwert, knapp vor A (7,6); er überzeugt vor allem mit dem besten Support bei gutem Funktionsumfang. B ist am günstigsten, bietet aber am wenigsten Funktionen.",
+       "mit den Vorgabewerten: Anbieter C hat mit 7,8 den höchsten Nutzwert vor A (7,5)"
       ],
       "hinweise": [
        {
@@ -3275,7 +3280,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus d), ob RAID 10 für die nächsten zwei Jahre ausreicht, und was die Apotheke tun sollte."
+       "Begründen Sie mit dem Ergebnis aus d), ob RAID 10 für die nächsten zwei Jahre ausreicht, und was die Apotheke tun sollte. Falls Sie a) oder d) nicht lösen konnten, rechnen Sie mit 7,50 TB Nutzkapazität bei RAID 10 und 8,50 TB Datenbankgröße nach zwei Jahren."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3284,7 +3289,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: 8,64 TB sind mehr als die 7,68 TB Nutzkapazität (schon nach einem Jahr 7,2 TB, fast voll). Die Apotheke sollte größere SSDs (z. B. 3,84 TB) wählen oder eine Erweiterung um weitere SSDs fest einplanen."
+       "Nein: 8,64 TB sind mehr als die 7,68 TB Nutzkapazität (schon nach einem Jahr 7,2 TB, fast voll). Die Apotheke sollte größere SSDs (z. B. 3,84 TB) wählen oder eine Erweiterung um weitere SSDs fest einplanen.",
+       "mit den Vorgabewerten: 8,50 TB sind mehr als 7,50 TB; RAID 10 reicht nicht, größere SSDs oder eine Erweiterung einplanen"
       ],
       "hinweise": [
        {
@@ -6224,7 +6230,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der Übertragung über den vorhandenen Anschluss in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Dauer der Übertragung über den vorhandenen Anschluss in Stunden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6232,11 +6238,17 @@
        "einheit": "h",
        "ergebnis": 3.81,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.17
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "nutzbar: 0,7 · 50 Mbit/s = 35 Mbit/s",
-       "480.000 Mbit / 35 Mbit/s = 13.714 s = 3,81 h"
+       "480.000 Mbit / 35 Mbit/s = 13.714 s = 3,81 h",
+       "mit dem Vorgabewert: 50 GB · 8.000 = 400.000 Mbit; 400.000 Mbit / 35 Mbit/s = 11.428,57 s = 3,17 h"
       ],
       "hinweise": [
        {
@@ -6454,7 +6466,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Im Juli gab es 70 Minuten Störung und eine angekündigte Wartung von 60 Minuten. Begründen Sie, ob dem Kunden für Juli eine Gutschrift zusteht."
+       "Im Juli gab es 70 Minuten Störung und eine angekündigte Wartung von 60 Minuten. Begründen Sie, ob dem Kunden für Juli eine Gutschrift zusteht. Falls Sie a) nicht lösen konnten, rechnen Sie mit 90 Minuten erlaubtem Ausfall im Monat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -6463,7 +6475,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: Die Wartung zählt nicht als Ausfall; 70 Minuten liegen unter den erlaubten 86,4 Minuten, die Verfügbarkeit von 99,8 % ist eingehalten."
+       "Nein: Die Wartung zählt nicht als Ausfall; 70 Minuten liegen unter den erlaubten 86,4 Minuten, die Verfügbarkeit von 99,8 % ist eingehalten.",
+       "mit dem Vorgabewert: 70 Minuten liegen unter 90 Minuten; keine Gutschrift"
       ],
       "hinweise": [
        {
@@ -7232,7 +7245,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche der beiden übrigen Varianten Sie für das Archiv empfehlen."
+       "Begründen Sie, welche der beiden übrigen Varianten Sie für das Archiv empfehlen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 TB Nutzkapazität bei RAID 6 und 120 TB bei RAID 60."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -7241,7 +7254,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "RAID 6: höchste Kapazität (160 TB) bei doppelter Parität; für ein Archiv mit überwiegend Lesezugriffen genügt die Schreibleistung. (Auch RAID 60 ist richtig, wenn die höhere Ausfallsicherheit mit bis zu zwei Ausfällen je Gruppe wichtiger ist als 32 TB Kapazität.)"
+       "RAID 6: höchste Kapazität (160 TB) bei doppelter Parität; für ein Archiv mit überwiegend Lesezugriffen genügt die Schreibleistung. (Auch RAID 60 ist richtig, wenn die höhere Ausfallsicherheit mit bis zu zwei Ausfällen je Gruppe wichtiger ist als 32 TB Kapazität.)",
+       "mit den Vorgabewerten: RAID 6 hat mit 150 TB die höhere Kapazität bei doppelter Parität (RAID 60 mit Begründung Ausfallsicherheit ebenfalls richtig)"
       ],
       "hinweise": [
        {
@@ -8801,7 +8815,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus c), ob ein 10-GbE-Anschluss des Backupservers ausreicht."
+       "Begründen Sie mit dem Ergebnis aus c), ob ein 10-GbE-Anschluss des Backupservers ausreicht. Falls Sie c) nicht lösen konnten, rechnen Sie mit 8,8 Gbit/s."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -8810,7 +8824,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: 9,6 Gbit/s würden den Anschluss schon ohne Protokoll-Overhead fast vollständig auslasten; besser 25 GbE oder mehrere Anschlüsse."
+       "Nein: 9,6 Gbit/s würden den Anschluss schon ohne Protokoll-Overhead fast vollständig auslasten; besser 25 GbE oder mehrere Anschlüsse.",
+       "mit dem Vorgabewert: 8,8 Gbit/s lasten 10 GbE zu 88 % aus, mit Overhead zu knapp; besser 25 GbE oder mehrere Anschlüsse"
       ],
       "hinweise": [
        {
@@ -9018,7 +9033,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie für beide Vorgaben, CPU-Verhältnis und Arbeitsspeicher, ob sie beim Ausfall eines Hosts eingehalten werden."
+       "Begründen Sie für beide Vorgaben, CPU-Verhältnis und Arbeitsspeicher, ob sie beim Ausfall eines Hosts eingehalten werden. Falls Sie a) oder c) nicht lösen konnten, rechnen Sie mit 900 GB Arbeitsspeicher der VMs, einem Verhältnis von 3,40 : 1 und 750 GB nutzbarem Arbeitsspeicher."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -9028,7 +9043,8 @@
       },
       "loesung": [
        "CPU: 3,56 : 1 liegt über der Grenze 3 : 1, die Vorgabe ist verletzt.",
-       "Arbeitsspeicher: 736 GB reichen nicht für 912 GB; nach einem Ausfall könnten nicht alle VMs neu starten. N+1 ist nicht erfüllt."
+       "Arbeitsspeicher: 736 GB reichen nicht für 912 GB; nach einem Ausfall könnten nicht alle VMs neu starten. N+1 ist nicht erfüllt.",
+       "mit den Vorgabewerten: 3,40 : 1 über 3 : 1, CPU-Vorgabe verletzt; 750 GB reichen nicht für 900 GB, N+1 nicht erfüllt"
       ],
       "hinweise": [
        {
@@ -10408,7 +10424,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Test- und Build-Server nicht reserviert werden."
+       "Begründen Sie, warum Test- und Build-Server nicht reserviert werden. Falls Sie a) oder ba) nicht lösen konnten, rechnen Sie mit 40,00 € (Testserver), 15,00 € (Build-Server) und 90,00 € für eine reservierte VM."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -10417,7 +10433,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sie laufen nur 220 bzw. 60 Stunden im Monat, weniger als die 438 Stunden, ab denen sich die Reservierung lohnt; reserviert würden sie 87,60 € statt 44,00 € bzw. 12,00 € kosten."
+       "Sie laufen nur 220 bzw. 60 Stunden im Monat, weniger als die 438 Stunden, ab denen sich die Reservierung lohnt; reserviert würden sie 87,60 € statt 44,00 € bzw. 12,00 € kosten.",
+       "mit den Vorgabewerten: 40,00 € und 15,00 € liegen unter 90,00 €; die Reservierung lohnt sich nicht"
       ],
       "hinweise": [
        {
@@ -11102,7 +11119,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtverfügbarkeit mit doppeltem Internetanschluss und zwei Servern in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gesamtverfügbarkeit mit doppeltem Internetanschluss und zwei Servern in Prozent. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 99,99 % für jede doppelt vorhandene Komponente (Internetanschluss und Server). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11110,10 +11127,16 @@
        "einheit": "%",
        "ergebnis": 99.85,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.83
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "0,999975 · 0,999 · 0,9995 · 0,999975 = 0,998451 = 99,85 %"
+       "0,999975 · 0,999 · 0,9995 · 0,999975 = 0,998451 = 99,85 %",
+       "mit dem Vorgabewert: 0,9999 · 0,999 · 0,9995 · 0,9999 = 0,998301 = 99,83 %"
       ],
       "hinweise": [
        {
@@ -12163,7 +12186,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Empfehlung für die Gartenbau Immergrün GmbH."
+       "Begründen Sie Ihre Empfehlung für die Gartenbau Immergrün GmbH. Falls Sie b) oder c) nicht lösen konnten, rechnen Sie mit 1.700,00 € Ersparnis im Jahr und einer Grenze von 3,44 Stunden je Woche."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -12172,7 +12195,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Managed Service: Er ist 1.160,00 € im Jahr günstiger, sobald der eigene Aufwand über 3,61 Stunden je Woche liegt, und bringt Fachwissen, Vertretung und vertraglich zugesicherte Wiederherstellung. (Eigenbetrieb ist richtig, wenn mit Kontrolle und weniger Aufwand begründet.)"
+       "Managed Service: Er ist 1.160,00 € im Jahr günstiger, sobald der eigene Aufwand über 3,61 Stunden je Woche liegt, und bringt Fachwissen, Vertretung und vertraglich zugesicherte Wiederherstellung. (Eigenbetrieb ist richtig, wenn mit Kontrolle und weniger Aufwand begründet.)",
+       "mit den Vorgabewerten: Managed Service, 1.700,00 € im Jahr günstiger, sobald der eigene Aufwand über 3,44 Stunden je Woche liegt"
       ],
       "hinweise": [
        {
@@ -12318,7 +12342,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Bedeutung der beiden Indizes für dieses Projekt."
+       "Erläutern Sie die Bedeutung der beiden Indizes für dieses Projekt. Falls Sie b) nicht lösen konnten, rechnen Sie mit einem Kostenindex von 0,75 und einem Terminindex von 0,85."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -12328,7 +12352,8 @@
       },
       "loesung": [
        "Kostenindex unter 1: Für jeden ausgegebenen Euro wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
-       "Terminindex unter 1: Es wurde nur 90 % der geplanten Leistung erbracht; das Projekt liegt hinter dem Zeitplan."
+       "Terminindex unter 1: Es wurde nur 90 % der geplanten Leistung erbracht; das Projekt liegt hinter dem Zeitplan.",
+       "mit den Vorgabewerten: je ausgegebenem Euro nur 0,75 € Arbeit, das Projekt wird teurer; nur 85 % der geplanten Leistung, es liegt hinter dem Plan"
       ],
       "hinweise": [
        {
@@ -14732,7 +14757,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das Systemhaus den Auftrag des Neukunden annehmen soll."
+       "Begründen Sie, ob das Systemhaus den Auftrag des Neukunden annehmen soll. Falls Sie b) oder d) nicht lösen konnten, rechnen Sie mit 35,00 € variablen Kosten, 840,00 € zusätzlichem Deckungsbeitrag im Monat und 45,00 € langfristiger Preisuntergrenze."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -14741,7 +14766,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Annehmen, aber befristet: 42,00 € liegen über der kurzfristigen Preisuntergrenze von 33,00 €, der Auftrag bringt 1.080,00 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43,00 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
+       "Annehmen, aber befristet: 42,00 € liegen über der kurzfristigen Preisuntergrenze von 33,00 €, der Auftrag bringt 1.080,00 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43,00 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)",
+       "mit den Vorgabewerten: 42,00 € liegen über 35,00 € (840,00 € zusätzlicher Deckungsbeitrag), aber unter 45,00 €; nur befristet annehmen"
       ],
       "hinweise": [
        {
@@ -15061,7 +15087,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welches Angebot den Zuschlag erhält."
+       "Begründen Sie, welches Angebot den Zuschlag erhält. Falls Sie b) nicht lösen konnten, rechnen Sie mit den Kennzahlen 7,40 (A), 7,60 (B) und 7,30 (D)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15070,7 +15096,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Angebot D hat mit 7,69 das beste Verhältnis von Leistung zu Preis. Öffentliche Auftraggeber müssen das wirtschaftlichste Angebot wählen, nicht das billigste; deshalb zählen die Leistungspunkte mit."
+       "Angebot D hat mit 7,69 das beste Verhältnis von Leistung zu Preis. Öffentliche Auftraggeber müssen das wirtschaftlichste Angebot wählen, nicht das billigste; deshalb zählen die Leistungspunkte mit.",
+       "mit den Vorgabewerten: Angebot B erhält mit 7,60 den Zuschlag"
       ],
       "hinweise": [
        {
@@ -17072,7 +17099,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Kostenarten der Bericht näher erklären sollte."
+       "Begründen Sie, welche Kostenarten der Bericht näher erklären sollte. Falls Sie a) nicht lösen konnten, rechnen Sie mit +2.000,00 € (Hardware), +3.500,00 € (externe Dienstleistung), +3.200,00 € (interne Arbeitszeit) und −700,00 € (Schulung)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -17081,7 +17108,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Vor allem externe Dienstleistung und interne Arbeitszeit: je rund 20 % über Plan, zusammen 6.600,00 € der 7.900,00 € Mehrkosten, wahrscheinlich durch die zwei Wochen Verzug. Auch die Einsparung bei der Schulung ist zu erklären (z. B. weniger Teilnehmer oder verschobene Schulung)."
+       "Vor allem externe Dienstleistung und interne Arbeitszeit: je rund 20 % über Plan, zusammen 6.600,00 € der 7.900,00 € Mehrkosten, wahrscheinlich durch die zwei Wochen Verzug. Auch die Einsparung bei der Schulung ist zu erklären (z. B. weniger Teilnehmer oder verschobene Schulung).",
+       "mit den Vorgabewerten: externe Dienstleistung und interne Arbeitszeit, zusammen 6.700,00 € der 8.000,00 € Mehrkosten; die Einsparung bei der Schulung ebenfalls erklären"
       ],
       "hinweise": [
        {
@@ -18433,7 +18461,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche SSD Sie für RAID 6 empfehlen."
+       "Begründen Sie, welche SSD Sie für RAID 6 empfehlen. Falls Sie c) nicht lösen konnten, rechnen Sie mit 0,95 DWPD."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18442,7 +18470,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "SSDs mit 3 DWPD: 0,88 DWPD liegt knapp unter 1 DWPD und lässt kaum Reserve, z. B. für Rebuilds oder die interne Schreibverstärkung der SSD. (Auch RAID 10 mit geringerer Last je SSD ist eine richtige Lösung.)"
+       "SSDs mit 3 DWPD: 0,88 DWPD liegt knapp unter 1 DWPD und lässt kaum Reserve, z. B. für Rebuilds oder die interne Schreibverstärkung der SSD. (Auch RAID 10 mit geringerer Last je SSD ist eine richtige Lösung.)",
+       "mit dem Vorgabewert: 0,95 DWPD liegt knapp unter 1 DWPD, kaum Reserve; SSDs mit 3 DWPD"
       ],
       "hinweise": [
        {
@@ -18666,7 +18695,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der dritte Host nach der Anpassung noch nötig ist."
+       "Begründen Sie, ob der dritte Host nach der Anpassung noch nötig ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 92 vCPU und 360 GB RAM nach der Anpassung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18675,7 +18704,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nicht nötig: Fällt ein Host aus, trägt der andere alle VMs; 352 GB passen in 480 GB, und 88 vCPU auf 32 Kernen (2,75 : 1) sind vertretbar. Der Kauf für 18.000,00 € kann entfallen oder verschoben werden."
+       "Nicht nötig: Fällt ein Host aus, trägt der andere alle VMs; 352 GB passen in 480 GB, und 88 vCPU auf 32 Kernen (2,75 : 1) sind vertretbar. Der Kauf für 18.000,00 € kann entfallen oder verschoben werden.",
+       "mit den Vorgabewerten: 360 GB passen in 480 GB, 92 vCPU auf 32 Kernen (2,88 : 1) vertretbar; der dritte Host ist nicht nötig"
       ],
       "hinweise": [
        {
@@ -18805,7 +18835,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Kapazität bei RF2 ausreicht."
+       "Begründen Sie, ob die Kapazität bei RF2 ausreicht. Falls Sie b) nicht lösen konnten, rechnen Sie mit 28,00 TB nutzbar nach Ausfall eines Knotens mit der 80-%-Grenze."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18814,7 +18844,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja: 27,65 TB nutzbar nach Knotenausfall und mit 80-%-Grenze reichen für 25 TB. Die Reserve von rund 2,6 TB ist aber gering; Wachstum muss beobachtet werden."
+       "Ja: 27,65 TB nutzbar nach Knotenausfall und mit 80-%-Grenze reichen für 25 TB. Die Reserve von rund 2,6 TB ist aber gering; Wachstum muss beobachtet werden.",
+       "mit dem Vorgabewert: 28,00 TB reichen für 25 TB, Reserve 3 TB gering"
       ],
       "hinweise": [
        {
@@ -20250,7 +20281,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das RTO bei einer Wiederherstellung aus der Cloud eingehalten wird."
+       "Begründen Sie, ob das RTO bei einer Wiederherstellung aus der Cloud eingehalten wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Stunden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20259,7 +20290,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: 22,22 Stunden liegen deutlich über 12 Stunden, und Zeit für Ersatzhardware und Prüfung kommt noch hinzu."
+       "Nein: 22,22 Stunden liegen deutlich über 12 Stunden, und Zeit für Ersatzhardware und Prüfung kommt noch hinzu.",
+       "mit dem Vorgabewert: 20 Stunden liegen über 12 Stunden; RTO nicht eingehalten"
       ],
       "hinweise": [
        {
@@ -21059,7 +21091,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Ressource nach dem Ausfall einer VM zum Engpass wird."
+       "Begründen Sie, welche Ressource nach dem Ausfall einer VM zum Engpass wird. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 45 Sitzungen je VM nach CPU, 90 Sitzungen je VM nach RAM und vier VMs."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21068,7 +21100,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die übrigen drei VMs tragen dann je 40 Sitzungen und erreichen damit die volle CPU-Leistung; für Lastspitzen bleibt keine Reserve, der Arbeitsspeicher wäre dagegen nur etwa zur Hälfte belegt."
+       "Die übrigen drei VMs tragen dann je 40 Sitzungen und erreichen damit die volle CPU-Leistung; für Lastspitzen bleibt keine Reserve, der Arbeitsspeicher wäre dagegen nur etwa zur Hälfte belegt.",
+       "mit den Vorgabewerten: drei VMs tragen je 40 Sitzungen, die CPU ist zu 89 % belegt, der RAM nur etwa zur Hälfte; Engpass ist die CPU"
       ],
       "hinweise": [
        {
@@ -22034,7 +22067,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zinskosten für die Skontozahlung bei Angebot A in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zinskosten für die Skontozahlung bei Angebot A in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem Bareinkaufspreis von 5.700,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -22042,10 +22075,16 @@
        "einheit": "€",
        "ergebnis": 28.44,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 28.50
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "5.688,90 € · 0,09 · 20 / 360 = 28,44 €"
+       "5.688,90 € · 0,09 · 20 / 360 = 28,44 €",
+       "mit dem Vorgabewert: 5.700,00 € · 0,09 · 20 / 360 = 28,50 €"
       ],
       "hinweise": [
        {
@@ -27338,7 +27377,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Kapazität mit vier Neuen für die fehlende Arbeit reicht."
+       "Begründen Sie, ob die Kapazität mit vier Neuen für die fehlende Arbeit reicht. Falls Sie b) nicht lösen konnten, rechnen Sie mit 2,70 Personenwochen zusätzlicher Kommunikation."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27347,7 +27386,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja, aber knapp: Die Kapazität beträgt 5 · 6 + 4 · 5 − 2 − 2,34 = 45,66 Personenwochen und liegt nur wenige Personenwochen über den 42 fehlenden. Jede weitere Störung (Krankheit, Lieferverzug) zehrt den Puffer auf."
+       "Ja, aber knapp: Die Kapazität beträgt 5 · 6 + 4 · 5 − 2 − 2,34 = 45,66 Personenwochen und liegt nur wenige Personenwochen über den 42 fehlenden. Jede weitere Störung (Krankheit, Lieferverzug) zehrt den Puffer auf.",
+       "mit dem Vorgabewert: 30 + 20 − 2 − 2,70 = 45,30 Personenwochen, knapp über 42"
       ],
       "hinweise": [
        {
@@ -29400,7 +29440,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen der Vorverkaufsstart ohne Überlast gelingt."
+       "Beschreiben Sie zwei Maßnahmen, mit denen der Vorverkaufsstart ohne Überlast gelingt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 28 Frontend-Pods."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -29411,7 +29451,8 @@
       "loesung": [
        "maxReplicas auf mindestens 24 anheben, damit der HPA die nötigen Pods starten darf.",
        "Vor dem bekannten Termin per Zeitplan vorab auf die nötigen Pods und Knoten skalieren, weil neue Knoten einige Minuten brauchen.",
-       "Eine Warteschlange (Wartezimmer) vor den Kartenkauf legen und das Verhalten vorher mit einem Lasttest prüfen."
+       "Eine Warteschlange (Wartezimmer) vor den Kartenkauf legen und das Verhalten vorher mit einem Lasttest prüfen.",
+       "mit dem Vorgabewert: maxReplicas auf mindestens 28 anheben"
       ],
       "hinweise": [
        {
@@ -29461,7 +29502,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das Update auch gelingt, wenn gerade ein Knoten ausgefallen ist."
+       "Begründen Sie, ob das Update auch gelingt, wenn gerade ein Knoten ausgefallen ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 9 Frontend-Pods je Knoten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29470,7 +29511,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Das Update gelingt, dauert aber länger: Auf drei Knoten passen nur 3 · 8 = 24 Pods, also können nur 4 statt 10 zusätzliche Pods gleichzeitig starten; die übrigen bleiben im Zustand Pending, bis alte Pods beendet sind. Wegen maxUnavailable 0 wird kein alter Pod vorzeitig beendet, der Verkauf läuft weiter."
+       "Das Update gelingt, dauert aber länger: Auf drei Knoten passen nur 3 · 8 = 24 Pods, also können nur 4 statt 10 zusätzliche Pods gleichzeitig starten; die übrigen bleiben im Zustand Pending, bis alte Pods beendet sind. Wegen maxUnavailable 0 wird kein alter Pod vorzeitig beendet, der Verkauf läuft weiter.",
+       "mit dem Vorgabewert: drei Knoten tragen 27 Pods, also nur 7 statt 10 zusätzliche gleichzeitig; das Update gelingt langsamer"
       ],
       "hinweise": [
        {
@@ -29744,7 +29786,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie unter Berücksichtigung der Nacharbeit, welche Variante in das Fenster passt."
+       "Begründen Sie unter Berücksichtigung der Nacharbeit, welche Variante in das Fenster passt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 14 Stunden über 1 GbE (belegte Daten) und 3,5 Stunden über 10 GbE."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29753,7 +29795,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Nacharbeit dauert 26 · 20 min = 520 min = 8,67 h. Über 1 GbE wären es mindestens 15 h + 8,67 h = 23,67 h, mehr als die 16 Stunden des Fensters. Nur über 10 GbE mit den belegten Daten passt es: 3 h + 8,67 h = 11,67 h, gut 4 Stunden Reserve."
+       "Die Nacharbeit dauert 26 · 20 min = 520 min = 8,67 h. Über 1 GbE wären es mindestens 15 h + 8,67 h = 23,67 h, mehr als die 16 Stunden des Fensters. Nur über 10 GbE mit den belegten Daten passt es: 3 h + 8,67 h = 11,67 h, gut 4 Stunden Reserve.",
+       "mit den Vorgabewerten: 14 h + 8,67 h = 22,67 h passt nicht in 16 Stunden; 3,5 h + 8,67 h = 12,17 h passt"
       ],
       "hinweise": [
        {
@@ -31427,7 +31470,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Leistung des Servers vor dem Festival reicht."
+       "Begründen Sie, ob die Leistung des Servers vor dem Festival reicht. Falls Sie c) nicht lösen konnten, rechnen Sie mit 500 Stunden je Jahr und 14 Stunden je Festivaltag."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31436,7 +31479,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja, wenn Aufträge auch abends und nachts laufen: Der Normalbetrieb braucht 480 h / 365 Tage = 1,3 Stunden je Tag, dazu kommen 12 Stunden; zusammen 13,3 Stunden passen in 24 Stunden. Eine Warteschlange muss die Arbeit verteilen; viel Reserve für einen Ausfall bleibt nicht."
+       "Ja, wenn Aufträge auch abends und nachts laufen: Der Normalbetrieb braucht 480 h / 365 Tage = 1,3 Stunden je Tag, dazu kommen 12 Stunden; zusammen 13,3 Stunden passen in 24 Stunden. Eine Warteschlange muss die Arbeit verteilen; viel Reserve für einen Ausfall bleibt nicht.",
+       "mit den Vorgabewerten: 500 h / 365 = 1,37 h + 14 h = 15,37 h je Tag, passt in 24 Stunden"
       ],
       "hinweise": [
        {
@@ -31638,7 +31682,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit zwei Argumenten, welchen Weg Sie der Segelschule empfehlen."
+       "Begründen Sie mit zwei Argumenten, welchen Weg Sie der Segelschule empfehlen. Falls Sie d) nicht lösen konnten, rechnen Sie mit 2.970,00 € Unterschied."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -31648,7 +31692,8 @@
       },
       "loesung": [
        "Selbstvornahme: Die Minderung kostet insgesamt 2.700,00 € weniger (13.500,00 € gegen 16.200,00 €), aber die Mängel bleiben bestehen; der Unterschied entspricht etwa dem Wertverlust der Software.",
-       "Gutscheine und Kalenderexport sind für den Betrieb wichtig; nur mit der Selbstvornahme funktioniert die Software danach vollständig. (Auch eine begründete Minderung ist richtig.)"
+       "Gutscheine und Kalenderexport sind für den Betrieb wichtig; nur mit der Selbstvornahme funktioniert die Software danach vollständig. (Auch eine begründete Minderung ist richtig.)",
+       "mit dem Vorgabewert: Die Minderung ist 2.970,00 € günstiger, die Mängel bleiben; Selbstvornahme (begründete Minderung ebenfalls richtig)"
       ],
       "hinweise": [
        {
@@ -32639,7 +32684,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit zwei Argumenten, was Sie dem Marketing zum Termin nach 8 Sprints sagen."
+       "Begründen Sie mit zwei Argumenten, was Sie dem Marketing zum Termin nach 8 Sprints sagen. Falls Sie c) nicht lösen konnten, rechnen Sie mit 9 Sprints (optimistisch) und 12 Sprints (pessimistisch)."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -32649,7 +32694,8 @@
       },
       "loesung": [
        "Das ganze Release ist nach 8 Sprints nur im günstigsten Fall fertig; realistisch sind 9, pessimistisch 11 Sprints.",
-       "Die Must-haves schafft das Team auch pessimistisch: 150 / 21 = 7,14, also 8 Sprints. Release-Umfang auf die Must-haves festlegen und neue Wünsche nach hinten priorisieren."
+       "Die Must-haves schafft das Team auch pessimistisch: 150 / 21 = 7,14, also 8 Sprints. Release-Umfang auf die Must-haves festlegen und neue Wünsche nach hinten priorisieren.",
+       "mit den Vorgabewerten: 8 Sprints reichen nicht einmal im günstigsten Fall; Umfang auf die Must-haves festlegen"
       ],
       "hinweise": [
        {
@@ -33322,7 +33368,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Tranchen und den Kostenplan in Einklang bringen."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Tranchen und den Kostenplan in Einklang bringen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40.000,00 € Kostensumme am Ende von Monat 3."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -33333,7 +33379,8 @@
       "loesung": [
        "Beim Verwaltungsrat beantragen, die erste Tranche auf mindestens 39.000,00 € zu erhöhen, mit Kostenplan als Begründung.",
        "Zahlungen aus Monat 3 hinter den Meilenstein legen, z. B. Zahlungsziel für Lizenzen mit dem Hersteller verhandeln.",
-       "Den Meilenstein so legen, dass er vor den großen Ausgaben erreicht wird, oder Arbeitspakete zeitlich tauschen."
+       "Den Meilenstein so legen, dass er vor den großen Ausgaben erreicht wird, oder Arbeitspakete zeitlich tauschen.",
+       "mit dem Vorgabewert: erste Tranche auf mindestens 40.000,00 € erhöhen"
       ],
       "hinweise": [
        {
@@ -34372,7 +34419,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was die Veränderung zwischen den beiden Runden zeigt."
+       "Erläutern Sie, was die Veränderung zwischen den beiden Runden zeigt. Falls Sie c) nicht lösen konnten, rechnen Sie mit Spannweiten von 75,00 PT (Runde 1) und 30,00 PT (Runde 2)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34381,7 +34428,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Schätzungen nähern sich deutlich an (Spannweite 80 auf 27 PT). Der Ausreißer von 210 PT hat den Mittelwert in Runde 1 nach oben gezogen; nach dem Austausch der Begründungen sind die Kollegen sich einiger. Die Anonymität verhindert, dass sich alle nach der ranghöchsten Person richten."
+       "Die Schätzungen nähern sich deutlich an (Spannweite 80 auf 27 PT). Der Ausreißer von 210 PT hat den Mittelwert in Runde 1 nach oben gezogen; nach dem Austausch der Begründungen sind die Kollegen sich einiger. Die Anonymität verhindert, dass sich alle nach der ranghöchsten Person richten.",
+       "mit den Vorgabewerten: Die Spannweite sinkt von 75 auf 30 PT, die Schätzungen nähern sich an"
       ],
       "hinweise": [
        {
@@ -39269,7 +39317,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, was die synchrone Spiegelung für die Anwendungen bedeutet."
+       "Begründen Sie, was die synchrone Spiegelung für die Anwendungen bedeutet. Falls Sie c) nicht lösen konnten, rechnen Sie mit 800 Commits je Sekunde mit Spiegelung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39278,7 +39326,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Zahl der nacheinander möglichen Commits sinkt von 1.666 auf 1.000 je Sekunde, also um 40 %; Anwendungen mit vielen kleinen Commits werden spürbar langsamer, parallele Zugriffe gleichen das teilweise aus. Dafür ist jeder bestätigte Schreibzugriff an beiden Standorten vorhanden."
+       "Die Zahl der nacheinander möglichen Commits sinkt von 1.666 auf 1.000 je Sekunde, also um 40 %; Anwendungen mit vielen kleinen Commits werden spürbar langsamer, parallele Zugriffe gleichen das teilweise aus. Dafür ist jeder bestätigte Schreibzugriff an beiden Standorten vorhanden.",
+       "mit dem Vorgabewert: von 1.666 auf 800 Commits je Sekunde, also um 52 %"
       ],
       "hinweise": [
        {
