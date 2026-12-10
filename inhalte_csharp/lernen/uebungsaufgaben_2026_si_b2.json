@@ -21301,11 +21301,11 @@
    "bereich": "b2",
    "thema": "IT-Sicherheit",
    "herkunft": 9000,
-   "firma": "Landmaschinenhandel Pflugschar",
+   "firma": "Agrartechnik Furchenwerk",
    "ausgangssituation": [
-    "Der Landmaschinenhandel Pflugschar nimmt über seinen Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
+    "Die Agrartechnik Furchenwerk nimmt über seinen Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
     "Hinter der Firewall soll ein Intrusion-Prevention-System (IPS) den Verkehr zwischen Internet und internem Netz prüfen. In einer Testwoche lief es nur im Erkennungsmodus.",
-    "Ergebnis der Testwoche: 4.200 Alarme, davon 3.900 Fehlalarme, meist ausgelöst durch die nächtliche Datensicherung zu einem Rechenzentrum. Die Prüfung eines Alarms dauert im Mittel 4 Minuten."
+    "Ergebnis der Testwoche: 4.200 Alarme, davon 3.900 Fehlalarme, meist ausgelöst durch die nächtliche Datensicherung zu einem Rechenzentrum. Die Prüfung eines Alarms dauert im Mittel 4 Minuten. Nach dem Tuning rechnet der Hersteller mit 1.000 Alarmen pro Woche."
    ],
    "aufgabe": {
     "titel": "Intrusion Prevention an der Internetgrenze einführen",
@@ -21367,22 +21367,23 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Fehlalarme in der Testwoche. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
+       "Berechnen Sie, wie viele Alarme in der Testwoche im Mittel pro Stunde anfielen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 92.86,
-       "toleranz": 0.005,
+       "einheit": "Alarme/h",
+       "ergebnis": 25,
+       "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "3.900 / 4.200 · 100 % = 92,86 %"
+       "1 Woche = 7 · 24 h = 168 h",
+       "4.200 / 168 h = 25 Alarme pro Stunde"
       ],
       "hinweise": [
        {
-        "text": "Fehlalarme auf alle Alarme bezogen",
+        "text": "Woche in Stunden umgerechnet",
         "punkte": 1
        }
       ]
@@ -21445,24 +21446,23 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Nach dem Tuning sinken die Fehlalarme um 85 %, die echten Alarme bleiben gleich. Berechnen Sie, wie viele Alarme pro Woche insgesamt bleiben."
+       "Das IPS verzögert jedes Paket um 0,15 ms. Eine Bestellung im Webshop braucht 40 Round Trips zwischen Werkstatt und Webshop. Berechnen Sie die zusätzliche Wartezeit je Bestellung. Geben Sie das Ergebnis in Millisekunden an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Alarme",
-       "ergebnis": 885,
+       "einheit": "ms",
+       "ergebnis": 12,
        "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "4.200 − 3.900 = 300 echte Alarme",
-       "3.900 · 0,15 = 585 Fehlalarme",
-       "300 + 585 = 885 Alarme"
+       "je Round Trip zwei Durchgänge durch das IPS (hin und zurück)",
+       "40 · 2 · 0,15 ms = 12 ms"
       ],
       "hinweise": [
        {
-        "text": "echte Alarme unverändert übernommen",
+        "text": "beide Richtungen je Round Trip gezählt",
         "punkte": 1
        }
       ]
@@ -21477,22 +21477,17 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Analysten",
-       "ergebnis": 2,
+       "ergebnis": 3,
        "toleranz": 0,
-       "ersatz_ergebnis": 3,
        "punkte_ergebnis": 2
       },
-      "ersatzwert": {
-       "bezug": "1ea",
-       "text": "Rechnen Sie, falls Sie in Teil ea kein Ergebnis haben, mit 1.200 Alarmen."
-      },
       "loesung": [
-       "885 · 4 min / 60 = 59 h",
-       "59 h / 30 h = 1,97, aufgerundet 2 Analysten"
+       "1.000 · 4 min = 4.000 min = 66,67 h",
+       "66,67 h / 30 h = 2,22, aufgerundet 3 Analysten"
       ],
       "hinweise": [
        {
-        "text": "Prüfaufwand in Stunden bestimmt",
+        "text": "Aufwand durch die Stunden je Analyst geteilt",
         "punkte": 1
        }
       ]
@@ -21574,7 +21569,7 @@
       },
       "loesung": [
        "3DES verschlüsselt in Blöcken von nur 64 Bit. Bei großen Datenmengen wiederholen sich Blöcke, daraus lassen sich Teile des Klartexts gewinnen (Sweet32); außerdem ist 3DES langsam.",
-       "Bei SHA-1 wurden Kollisionen praktisch erzeugt: Zwei verschiedene Daten mit gleichem Prüfwert lassen sich herstellen. Der Schutz vor Veränderung ist damit nicht mehr sicher."
+       "Bei SHA-1 wurden Kollisionen praktisch erzeugt. Das gilt als Zeichen nachlassender Sicherheit, auch wenn HMAC-SHA-1 in IPsec dadurch nicht direkt gebrochen ist. Das BSI empfiehlt SHA-1 nicht mehr; Ersatz sind SHA-2 bzw. AES-GCM."
       ],
       "hinweise": [
        {
@@ -21582,7 +21577,7 @@
         "punkte": 3
        },
        {
-        "text": "bei SHA-1 wurden Kollisionen praktisch erzeugt; zwei verschiedene Daten mit gleichem Prüfwert lassen sich herstellen, der Schutz vor Veränderung ist nicht mehr sicher",
+        "text": "bei SHA-1 wurden Kollisionen praktisch erzeugt; das gilt als Zeichen nachlassender Sicherheit, auch wenn HMAC-SHA-1 in IPsec dadurch nicht direkt gebrochen ist, das BSI empfiehlt SHA-1 nicht mehr (Ersatz SHA-2 bzw. AES-GCM)",
         "punkte": 3
        }
       ]
@@ -21661,7 +21656,7 @@
       "nr": "db",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Angaben, die das Zertifikat eines Gateways enthält."
+       "Nennen Sie zwei Freigaben, die die Firewall vor dem Gateway für den IPsec-Tunnel braucht."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -21669,10 +21664,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Name bzw. Kennung des Gateways",
-       "öffentlicher Schlüssel",
-       "Gültigkeitszeitraum",
-       "Aussteller (Zertifizierungsstelle) und dessen Signatur",
+       "UDP 500 (IKE)",
+       "UDP 4500 (NAT-Traversal)",
+       "ESP (IP-Protokoll 50)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -21705,7 +21699,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Schlüsselwechsel an einem Arbeitstag mit 12 Stunden Tagesbetrieb stattfinden."
+       "Berechnen Sie, wie oft die Lebensdauer nach Datenmenge an einem Arbeitstag mit 12 Stunden Tagesbetrieb abläuft (Zahl der Schlüsselwechsel)."
       ],
       "punkte": 3,
       "antwort": {
@@ -21746,7 +21740,7 @@
       "loesung": [
        "Den Tunnelstatus überwachen, z. B. per SNMP oder Syslog; ein Ausfall oder häufige Neuaufbauten lösen einen Alarm aus.",
        "Die Laufzeit der Gateway-Zertifikate überwachen und die Zertifikate rechtzeitig erneuern.",
-       "Auch richtig: Firmware der Gateways aktuell halten und Sicherheitswarnungen des Herstellers verfolgen.",
+       "Auch richtig: Firmware der Gateways aktuell halten und Sicherheitswarnungen des Herstellers verfolgen. Auch richtig: IKEv2 statt IKEv1 einsetzen.",
        "Andere fachlich richtige Antworten sind gleichwertig."
       ],
       "hinweise": [
@@ -21771,8 +21765,8 @@
    "herkunft": 9002,
    "firma": "Laborbedarf Glaskolben",
    "ausgangssituation": [
-    "In einem Forum werden Kundendaten des Laborbedarfs Glaskolben angeboten. Die IT vermutet einen Abfluss über das Internet und will den Verkehr am Internet-Uplink mitschneiden.",
-    "Der Uplink hat 1 Gbit/s im Vollduplex, die mittlere Auslastung beträgt 30 % je Richtung. Für den Mitschnitt steht ein Speicher mit 20 TB bereit (1 TB = 1.000 GB, 1 GB = 1.000 MB).",
+    "In einem Forum werden Kundendaten des Laborbedarfs Glaskolben angeboten. Die IT vermutet einen Abfluss über das Internet und will den Verkehr zwischen Firewall und Core-Switch mitschneiden, also auf der Innenseite der Firewall.",
+    "Die Verbindung hat 1 Gbit/s im Vollduplex, die mittlere Auslastung beträgt 30 % je Richtung. Für den Mitschnitt steht ein Speicher mit 20 TB bereit (1 TB = 1.000 GB, 1 GB = 1.000 MB).",
     "Anlage 1 zeigt eine Auswertung der Verbindungen eines Tages (Auszug)."
    ],
    "anlagen": [
@@ -21849,12 +21843,12 @@
        "zeilen": 6
       },
       "loesung": [
-       "Vollständigkeit: Der TAP kopiert passiv alle Pakete beider Richtungen, auch fehlerhafte. Der Spiegelport kann bei hoher Last Pakete verwerfen.",
+       "Vollständigkeit: Der TAP kopiert ohne Rückwirkung auf den Verkehr alle Pakete beider Richtungen, auch fehlerhafte. Der Spiegelport kann bei hoher Last Pakete verwerfen.",
        "Rückwirkung: Der TAP belastet kein Gerät im Netz. Der Spiegelport belastet den Switch, und eine falsche Einstellung kann den Betrieb stören."
       ],
       "hinweise": [
        {
-        "text": "Vollständigkeit: der TAP kopiert passiv alle Pakete beider Richtungen, auch fehlerhafte; der Spiegelport kann bei hoher Last Pakete verwerfen",
+        "text": "Vollständigkeit: der TAP kopiert ohne Rückwirkung auf den Verkehr alle Pakete beider Richtungen, auch fehlerhafte; der Spiegelport kann bei hoher Last Pakete verwerfen",
         "punkte": 2
        },
        {
@@ -21923,7 +21917,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Mitschnittgerät eine genaue Uhrzeit (z. B. per NTP) braucht."
+       "Begründen Sie, warum auf der Innenseite der Firewall und nicht zwischen Firewall und Provider mitgeschnitten wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21932,11 +21926,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nur mit genauer Zeit lassen sich die Pakete mit den Protokollen von Firewall, Servern und Anmeldungen zusammenführen. Erst dann sind sie als Beweis einem Zeitraum und einem Gerät sicher zuzuordnen."
+       "Die Firewall übersetzt die internen Adressen per NAT auf ihre öffentliche Adresse. Nur auf der Innenseite sind die Adressen der einzelnen Rechner zu sehen, und jede Verbindung lässt sich einem Rechner zuordnen."
       ],
       "hinweise": [
        {
-        "text": "nur mit genauer Zeit lassen sich die Pakete mit den Protokollen von Firewall, Servern und Anmeldungen zusammenführen und als Beweis einem Zeitraum und einem Gerät zuordnen",
+        "text": "die Firewall übersetzt die internen Adressen per NAT auf ihre öffentliche Adresse; nur auf der Innenseite sind die Adressen der einzelnen Rechner zu sehen und Verbindungen einem Rechner zuzuordnen",
         "punkte": 3
        }
       ]
@@ -22228,7 +22222,7 @@
       },
       "loesung": [
        "Im losen Modus muss es für den Absender irgendeine Route geben; über welche Schnittstelle das Paket kam, spielt keine Rolle.",
-       "Ein Kunde kann so weiter fremde Adressen vortäuschen, die in der Tabelle stehen, z. B. die Adressen anderer Kunden."
+       "Ein Kunde kann so weiter fremde Adressen vortäuschen, die in der Tabelle stehen, z. B. die Adressen anderer Kunden. Die Standardroute 0.0.0.0/0 zählt dabei nicht, sonst bestünde jede Adresse die Prüfung."
       ],
       "hinweise": [
        {
@@ -22274,7 +22268,7 @@
       "nr": "eb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Pakete mit einer Absenderadresse aus den eigenen Kundenbereichen am Uplink verworfen werden."
+       "Begründen Sie, warum der Provider gefälschte Absender an seinen Kundenschnittstellen verwirft, obwohl die Angriffe nicht ihm selbst gelten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22283,11 +22277,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Verkehr der eigenen Kunden kommt immer über die Kundenschnittstellen. Ein solches Paket aus dem Internet ist gefälscht, z. B. um Filter zu umgehen, die den eigenen Adressen vertrauen."
+       "Mit gefälschten Absendern greifen Kunden Dritte an, z. B. per Reflection, und die Angriffe lassen sich nicht zurückverfolgen. Nur der Provider sieht an der Kundenschnittstelle, welche Absender echt sein können (Filter am Netzrand, BCP 38)."
       ],
       "hinweise": [
        {
-        "text": "Verkehr der eigenen Kunden kommt immer über die Kundenschnittstellen; ein solches Paket aus dem Internet ist gefälscht, z. B. um Filter zu umgehen, die eigenen Adressen vertrauen",
+        "text": "mit gefälschten Absendern greifen Kunden Dritte an, z. B. per Reflection, und die Angriffe lassen sich nicht zurückverfolgen; nur der Provider sieht an der Kundenschnittstelle, welche Absender echt sein können",
         "punkte": 3
        }
       ]
@@ -22352,7 +22346,7 @@
        "1"
       ],
       "loesung": [
-       "/27: 32 Adressen - Netz- und Broadcast-Adresse = 30 Hostadressen"
+       "/27: 32 Adressen − Netz- und Broadcast-Adresse = 30 Hostadressen"
       ]
      }
     ]
@@ -22367,8 +22361,8 @@
    "firma": "Versandlager Paketblitz",
    "ausgangssituation": [
     "Im Versandlager Paketblitz hängen alle Geräte in einem einzigen Netz 10.60.0.0/20: Handscanner im WLAN, PCs, Drucker und Waagen, zusammen 3.200 Geräte.",
-    "Jedes Gerät sendet im Mittel 6 Broadcasts pro Minute (ARP, DHCP, Geräteerkennung) mit je 80 Byte. Die Handscanner verlieren seit dem Ausbau des Lagers auffällig schnell Akku, und das WLAN wirkt träge.",
-    "Geplant ist, den Bereich in gleich große /23-Netze zu teilen und je Halle ein Netz zu vergeben. Ein Layer-3-Switch routet zwischen den Netzen."
+    "Jedes Gerät sendet im Mittel 6 Broadcasts pro Minute (ARP, DHCP, Geräteerkennung) mit je 80 Byte. Seit dem Ausbau des Lagers klagen die Beschäftigten über Probleme mit den Handscannern.",
+    "Geplant ist, den Bereich in gleich große /23-Netze zu teilen und jeder der 8 Hallen ein Netz zu vergeben. Ein Layer-3-Switch routet zwischen den Netzen."
    ],
    "aufgabe": {
     "titel": "Zu großes Netz im Versandlager aufteilen",
@@ -22386,7 +22380,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Broadcasts",
+       "einheit": "Broadcasts/s",
        "ergebnis": 320,
        "toleranz": 0,
        "punkte_ergebnis": 2
@@ -22405,7 +22399,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate, die diese Broadcasts bei jedem Gerät erzeugen. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in kbit/s an."
+       "Berechnen Sie die Datenrate, die diese Broadcasts bei jedem Gerät erzeugen (1 kbit = 1.000 bit). Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in kbit/s an."
       ],
       "punkte": 3,
       "antwort": {
@@ -22459,47 +22453,18 @@
       ]
      },
      {
-      "nr": "ca",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie, wie viele /23-Netze der Bereich 10.60.0.0/20 enthält."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "/23-Netze (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "8"
-         ],
-         "punkte": 2
-        }
-       ]
-      },
-      "loesung": [
-       "23 − 20 = 3 Bit, 2^3 = 8 Netze"
-      ]
-     },
-     {
-      "nr": "cb",
+      "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Die Geräte verteilen sich gleichmäßig auf alle /23-Netze. Berechnen Sie, wie viele Broadcasts jedes Gerät danach pro Sekunde empfangen muss."
+       "Die Geräte verteilen sich gleichmäßig auf die 8 Hallen. Berechnen Sie, wie viele Broadcasts jedes Gerät danach pro Sekunde empfangen muss."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Broadcasts",
+       "einheit": "Broadcasts/s",
        "ergebnis": 40,
        "toleranz": 0,
-       "ersatz_ergebnis": 80,
        "punkte_ergebnis": 2
-      },
-      "ersatzwert": {
-       "bezug": "1ca",
-       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 4 Netzen."
       },
       "loesung": [
        "3.200 / 8 = 400 Geräte je Netz",
@@ -22516,14 +22481,14 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Halle 5 erhält das fünfte /23-Netz des Bereichs. Ermitteln Sie die Adressen dieses Netzes."
+       "Die Hallen erhalten die /23-Netze des Bereichs der Reihe nach. Ermitteln Sie die Adressen der Netze von Halle 5 und Halle 8."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Netzadresse",
+         "name": "Netzadresse Halle 5",
          "art": "ip",
          "loesung": [
           "10.60.8.0"
@@ -22531,10 +22496,18 @@
          "punkte": 2
         },
         {
-         "name": "Broadcast-Adresse",
+         "name": "Broadcast-Adresse Halle 5",
          "art": "ip",
          "loesung": [
           "10.60.9.255"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Netzadresse Halle 8",
+         "art": "ip",
+         "loesung": [
+          "10.60.14.0"
          ],
          "punkte": 2
         }
@@ -22542,8 +22515,9 @@
       },
       "loesung": [
        "Schrittweite /23: 2 im dritten Oktett",
-       "Netze: 10.60.0.0, 10.60.2.0, 10.60.4.0, 10.60.6.0, 10.60.8.0",
-       "fünftes Netz: 10.60.8.0/23, Broadcast 10.60.9.255"
+       "Netze: 10.60.0.0, 10.60.2.0, 10.60.4.0, 10.60.6.0, 10.60.8.0, 10.60.10.0, 10.60.12.0, 10.60.14.0",
+       "Halle 5: 10.60.8.0/23, Broadcast 10.60.9.255",
+       "Halle 8: 10.60.14.0/23"
       ]
      },
      {
@@ -22610,13 +22584,13 @@
    "ausgangssituation": [
     "Der Fliesenhandel Kachelwerk richtet einen neuen Hauptverteiler ein. Geplante Leistungsaufnahme: 2 Core-Switches je 350 W, 4 Access-Switches je 120 W (ohne PoE), PoE-Last aller Endgeräte (Telefone, Access Points, Kameras) zusammen 900 W, 2 Firewalls je 90 W und 2 Server je 400 W.",
     "Die USV wird nach Scheinleistung (VA) ausgewählt; der Leistungsfaktor beträgt 0,9 (1 VA entspricht 0,9 W). Es sind 25 % Reserve einzuplanen.",
-    "Die Akkus des vorgesehenen Modells stellen 1.530 Wh nutzbare Energie bereit. Die Endgeräte mit PoE stehen außerhalb des Verteilerraums."
+    "Der Verteilerraum ist heute über einen Stromkreis mit 230 V und einer Absicherung von 16 A angeschlossen. Rechnen Sie vereinfacht ohne Anlaufströme."
    ],
    "aufgabe": {
-    "titel": "Stromversorgung und Kühlung für einen Hauptverteiler planen",
+    "titel": "Stromversorgung für einen Hauptverteiler planen",
     "punkte": 30,
     "einleitung": [
-     "Sie planen USV und Kühlung."
+     "Sie planen die Stromversorgung."
     ],
     "teile": [
      {
@@ -22669,7 +22643,7 @@
       ],
       "hinweise": [
        {
-        "text": "Reserve vor der Umrechnung in VA angesetzt",
+        "text": "Reserve und Leistungsfaktor berücksichtigt",
         "punkte": 1
        }
       ]
@@ -22678,28 +22652,28 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Überbrückungszeit bei voller Last. Geben Sie das Ergebnis in Minuten an."
+       "Berechnen Sie den Strom, den die USV bei voller Ausnutzung der Scheinleistung aus Teil ab am 230-V-Netz aufnimmt. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Ampere an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 30,
-       "toleranz": 0,
-       "ersatz_ergebnis": 27,
+       "einheit": "A",
+       "ergebnis": 18.48,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 17.39,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 3.400 W."
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 4.000 VA."
       },
       "loesung": [
-       "1.530 Wh / 3.060 W = 0,5 h",
-       "0,5 h · 60 = 30 min"
+       "I = S / U",
+       "4.250 VA / 230 V = 18,48 A"
       ],
       "hinweise": [
        {
-        "text": "Stunden in Minuten umgerechnet",
+        "text": "Scheinleistung durch die Spannung geteilt",
         "punkte": 1
        }
       ]
@@ -22708,7 +22682,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Die Überbrückung soll 45 Minuten betragen. Berechnen Sie die nötige nutzbare Energie der Akkus. Geben Sie das Ergebnis in Wh an."
+       "Die Überbrückung soll bei der Last aus Teil aa 45 Minuten betragen. Berechnen Sie die nötige nutzbare Energie der Akkus. Geben Sie das Ergebnis in Wh an."
       ],
       "punkte": 3,
       "antwort": {
@@ -22736,26 +22710,23 @@
      },
      {
       "nr": "ca",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie die Wärmeleistung, die im Verteilerraum abgeführt werden muss. Geben Sie das Ergebnis in W an."
+       "Begründen Sie mit Ihrem Ergebnis aus ba, ob die USV an den vorhandenen Stromkreis angeschlossen werden kann."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "W",
-       "ergebnis": 2160,
-       "toleranz": 0,
-       "punkte_ergebnis": 2
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "700 W + 480 W + 180 W + 800 W = 2.160 W",
-       "Die PoE-Last zählt nicht: Sie wird erst an den Endgeräten außerhalb des Raums zu Wärme."
+       "Nein. Die USV kann mehr als 16 A aufnehmen; die Sicherung würde bei hoher Last oder beim Laden der Akkus auslösen. Nötig ist ein eigener Stromkreis mit höherer Absicherung, den eine Elektrofachkraft plant."
       ],
       "hinweise": [
        {
-        "text": "PoE-Last weggelassen",
-        "punkte": 1
+        "text": "nein: die USV kann mehr als 16 A aufnehmen, die Sicherung würde bei hoher Last oder beim Laden der Akkus auslösen; nötig ist ein eigener Stromkreis mit höherer Absicherung, geplant von einer Elektrofachkraft",
+        "punkte": 3
        }
       ]
      },
@@ -22763,28 +22734,27 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nötige Kühlleistung mit 20 % Reserve. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in kW an."
+       "Die USV arbeitet mit einem Wirkungsgrad von 94 %. Berechnen Sie die Leistung, die sie bei der Last aus Teil aa aus dem Netz aufnimmt. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in W an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "kW",
-       "ergebnis": 2.59,
+       "einheit": "W",
+       "ergebnis": 3255.32,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 3.00,
+       "ersatz_ergebnis": 3617.02,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
-       "bezug": "1ca",
-       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 2.500 W."
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 3.400 W."
       },
       "loesung": [
-       "2.160 W · 1,2 = 2.592 W",
-       "2.592 W = 2,59 kW"
+       "3.060 W / 0,94 = 3.255,32 W"
       ],
       "hinweise": [
        {
-        "text": "Watt in Kilowatt umgerechnet",
+        "text": "durch den Wirkungsgrad geteilt",
         "punkte": 1
        }
       ]
@@ -22793,7 +22763,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, damit ein langer Stromausfall keine Daten zerstört und wichtige Dienste möglichst lange laufen."
+       "Beschreiben Sie zwei Maßnahmen, damit ein Defekt oder die Wartung der USV den Verteiler nicht lahmlegt."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -22802,18 +22772,18 @@
        "zeilen": 8
       },
       "loesung": [
-       "Die USV meldet den Ausfall über ihre Netzwerkkarte; die Server fahren bei einer festgelegten Restlaufzeit geordnet herunter.",
-       "Weniger wichtige PoE-Geräte werden bei Akkubetrieb abgeschaltet, damit Firewall und Core-Switches länger laufen.",
-       "Auch richtig: Geräte mit zwei Netzteilen an zwei getrennte Stromkreise bzw. zwei USVs anschließen.",
+       "Geräte mit zwei Netzteilen an zwei getrennte Versorgungen anschließen, z. B. zwei USVs oder USV und getrennter Stromkreis (A/B-Einspeisung).",
+       "Einen Wartungsbypass einplanen: Die USV lässt sich zur Wartung oder bei einem Defekt überbrücken, ohne die Geräte abzuschalten.",
+       "Auch richtig: Akkus regelmäßig testen und nach Herstellerangabe tauschen.",
        "Andere fachlich richtige Antworten sind gleichwertig."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. die USV meldet den Ausfall über ihre Netzwerkkarte, die Server fahren bei einer festgelegten Restlaufzeit geordnet herunter",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Geräte mit zwei Netzteilen an zwei getrennte Versorgungen anschließen (zwei USVs oder USV und getrennter Stromkreis, A/B-Einspeisung)",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. weniger wichtige PoE-Geräte (z. B. Telefone in Lagerräumen) bei Akkubetrieb abschalten, damit Firewall und Core länger laufen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Wartungsbypass einplanen: die USV lässt sich zur Wartung oder bei einem Defekt überbrücken, ohne die Geräte abzuschalten",
         "punkte": 3
        }
       ]
