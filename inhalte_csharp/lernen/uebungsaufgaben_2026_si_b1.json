@@ -45873,6 +45873,662 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u324",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 324,
+   "firma": "Versandbuchhandlung Lesezeichen",
+   "ausgangssituation": [
+    "Der Shopserver der Versandbuchhandlung Lesezeichen ist per SSH aus dem Internet erreichbar. Sie sollen die fehlgeschlagenen Anmeldungen der letzten Nacht auswerten. Anlage 1 zeigt alle Zeilen mit Failed password aus /var/log/auth.log; die Spalten sind durch Leerzeichen getrennt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Zeilen mit Failed password aus /var/log/auth.log",
+     "zeilen": [
+      "Mar 3 01:20:03 shop sshd[2101]: Failed password for root from 198.51.100.44 port 40112 ssh2",
+      "Mar 3 01:20:07, 01:20:12, 01:20:16, 01:20:21 und 01:20:25: dieselbe Zeile für root von 198.51.100.44 (zusammen 6 Zeilen)",
+      "Mar 3 01:40:00 shop sshd[2190]: Failed password for invalid user admin from 203.0.113.81 port 51234 ssh2",
+      "von 203.0.113.81 außerdem um 01:44:30 (test), 01:49:00 (admin), 01:53:30 (oracle), 01:58:00 (admin) und 02:02:30 (ubuntu), jeweils invalid user",
+      "Mar 3 03:10:41 shop sshd[2304]: Failed password for invalid user support from 203.0.113.150 port 60311 ssh2",
+      "Mar 3 03:10:47 shop sshd[2304]: Failed password for invalid user support from 203.0.113.150 port 60311 ssh2",
+      "Mar 3 07:58:02 shop sshd[2412]: Failed password for mlorenz from 192.0.2.10 port 50022 ssh2"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fehlgeschlagene SSH-Anmeldungen am Shopserver auswerten",
+    "punkte": 22,
+    "einleitung": [
+     "Ein Kollege hat diese Befehlskette geschrieben: grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head -3",
+     "Geplant ist fail2ban mit maxretry = 5, findtime = 10m und bantime = 1h, also 600 und 3.600 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Teile der Befehlskette: awk '{print $11}', sort | uniq -c und sort -rn | head -3."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "awk zerlegt jede Zeile an Leerzeichen in Felder (mehrere Leerzeichen zählen als ein Trenner) und gibt Feld 11 aus.",
+       "sort stellt gleiche Werte untereinander, uniq -c fasst gleiche aufeinanderfolgende Zeilen zusammen und schreibt die Anzahl davor.",
+       "sort -rn sortiert numerisch absteigend nach der Anzahl, head -3 zeigt die ersten drei Zeilen."
+      ],
+      "hinweise": [
+       {
+        "text": "Feld 11 jeder Zeile",
+        "punkte": 2
+       },
+       {
+        "text": "sortieren und gleiche Zeilen zählen",
+        "punkte": 2
+       },
+       {
+        "text": "absteigend, nur die ersten drei",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe der Befehlskette für den Auszug aus Anlage 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 198.51.100.44",
+       "3 admin",
+       "2 support",
+       "Bei Zeilen mit invalid user steht in Feld 11 der Benutzername, nicht die Adresse."
+      ],
+      "hinweise": [
+       {
+        "text": "6 198.51.100.44",
+        "punkte": 1
+       },
+       {
+        "text": "3 admin",
+        "punkte": 1
+       },
+       {
+        "text": "2 support",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Ausgabe nicht die gewünschten Adressen zeigt und wie Sie den awk-Teil ändern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei invalid user verschieben die zwei zusätzlichen Wörter die Felder; Feld 11 ist dann der Benutzername. Die Adresse steht immer an vierter Stelle von hinten (Adresse, port, Portnummer, ssh2): awk '{print $(NF-3)}'."
+      ],
+      "hinweise": [
+       {
+        "text": "Felder verschoben, Adresse mit $(NF-3) von hinten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte zur Wirkung von fail2ban für den Auszug aus Anlage 1. Die Werte werden in Sekunden angegeben, Anzahlen ohne Einheit."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeit vom ersten Versuch von 198.51.100.44 bis zum Ende seiner Sperre in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "3618"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Größte Zahl von Fehlversuchen von 203.0.113.81 in 600 Sekunden (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "198.51.100.44: fünfter Versuch um 01:20:21 Uhr, 18 Sekunden nach dem ersten; Sperre bis 02:20:21 Uhr: 18 s + 3.600 s = 3.618 s",
+       "203.0.113.81: Abstand 4,5 Minuten = 270 s; in 600 s passen die Versuche bei 0, 270 und 540 s, also höchstens 3; keine Sperre"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Verhalten von 203.0.113.81 trotz fehlender Sperre bedenklich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Angreifer rät langsam unter der Schwelle von fail2ban weiter; er wird nie gesperrt und kann rund 320 Versuche am Tag unbemerkt durchführen. Gezielte Namen wie admin und oracle zeigen ein automatisiertes Wörterbuch."
+      ],
+      "hinweise": [
+       {
+        "text": "langsames Raten unter der Schwelle, nie gesperrt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die den SSH-Zugang besser schützen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anmeldung mit Kennwort abschalten, nur Schlüssel (PasswordAuthentication no)",
+       "Anmeldung als root verbieten (PermitRootLogin no)",
+       "SSH nur über VPN oder nur von bekannten Adressen erreichbar",
+       "zweiten Faktor für SSH verlangen",
+       "fail2ban mit längerer findtime oder Jail recidive für Wiederholer",
+       "AllowUsers auf wenige Konten beschränken",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u325",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 325,
+   "firma": "Hörakustik Klangreich",
+   "ausgangssituation": [
+    "Die Hörakustik Klangreich scannt Ohrabdrücke in 3D, um Ohrpassstücke zu fertigen. Die Scans liegen auf dem Werkstatt-PC unter D:\\Scans und werden jede Nacht von der Aufgabenplanung mit dem Skript aus Anlage 1 auf das NAS kopiert. Seit Wochen zeigt die Aufgabenplanung als letztes Ergebnis 0x0. Bei einer Wiederherstellung fehlen 25 Scans der letzten Tage auf dem NAS; im Protokoll steht für sie ERROR 32 (Datei von einem anderen Prozess verwendet)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript scans_kopieren.ps1",
+     "zeilen": [
+      "try {",
+      "robocopy D:\\Scans \\\\nas01\\scans /MIR /R:3 /W:10 /NP /LOG:C:\\Logs\\scans.log",
+      "Write-Output \"Kopie erfolgreich\"",
+      "}",
+      "catch {",
+      "Write-Output \"Fehler: $($_.Exception.Message)\"",
+      "exit 1",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nächtliche Kopie der Ohrabdruck-Scans meldet nie einen Fehler",
+    "punkte": 23,
+    "einleitung": [
+     "Rückgabecodes von robocopy (Bits, werden addiert): 1 = Dateien kopiert, 2 = zusätzliche Dateien im Ziel, 4 = abweichende Dateien, 8 = einige Dateien nicht kopiert, 16 = schwerer Fehler, nichts kopiert.",
+     "Ohne /R und /W wiederholt robocopy eine gesperrte Datei 1.000.000-mal und wartet vorher jeweils 30 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum der catch-Block nie ausgeführt wird und wo PowerShell den Rückgabecode von robocopy ablegt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "try/catch fängt nur Ausnahmen (terminierende Fehler) von PowerShell ab; robocopy ist ein externes Programm und löst keine Ausnahme aus, das Skript läuft immer bis „Kopie erfolgreich“ und endet mit 0.",
+       "Der Rückgabecode eines externen Programms steht nach dem Aufruf in der Variablen $LASTEXITCODE."
+      ],
+      "hinweise": [
+       {
+        "text": "externes Programm löst keine Ausnahme aus",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabecode in $LASTEXITCODE",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Bedeutung der Rückgabecodes 3, 9 und 16 und den Wert, ab dem ein Lauf als Fehler gilt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "3 = 1 + 2: Dateien kopiert, zusätzliche Dateien im Ziel gefunden (bei /MIR gelöscht)",
+       "9 = 8 + 1: Dateien kopiert, einige konnten nicht kopiert werden",
+       "16: schwerer Fehler, nichts kopiert",
+       "ab 8 ist der Lauf als Fehler zu werten"
+      ],
+      "hinweise": [
+       {
+        "text": "3",
+        "punkte": 1
+       },
+       {
+        "text": "9",
+        "punkte": 1
+       },
+       {
+        "text": "16",
+        "punkte": 1
+       },
+       {
+        "text": "Fehler ab 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Wartezeiten von robocopy. Runden Sie auf ganze Tage. Die Werte werden in Sekunden und Tagen angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Höchste Wartezeit für die 25 gesperrten Dateien mit dem Skript in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "750"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Wartezeit mit den Standardwerten für eine gesperrte Datei in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "347"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "25 · 3 Wiederholungen · 10 s = 750 s",
+       "1.000.000 · 30 s = 30.000.000 s; 30.000.000 / 86.400 = 347,22 Tage, also 347 Tage"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Zeilen, die das Skript ersetzen und einen Fehler an Aufgabenplanung und Ereignisprotokoll melden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "robocopy D:\\Scans \\\\nas01\\scans /MIR /R:3 /W:10 /NP /LOG:C:\\Logs\\scans.log",
+       "$rc = $LASTEXITCODE",
+       "if ($rc -ge 8) { Write-EventLog -LogName Application -Source ScanKopie -EventId 901 -EntryType Error -Message \"robocopy Code $rc\"; exit 1 }",
+       "Write-EventLog -LogName Application -Source ScanKopie -EventId 100 -EntryType Information -Message \"robocopy Code $rc\"; exit 0"
+      ],
+      "hinweise": [
+       {
+        "text": "Rückgabecode sichern",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung ab 8",
+        "punkte": 1
+       },
+       {
+        "text": "Eintrag im Ereignisprotokoll",
+        "punkte": 1
+       },
+       {
+        "text": "exit-Code für die Aufgabenplanung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Die Festplatte D: wird getauscht und ist zunächst leer. Beschreiben Sie zwei Punkte: was /MIR dann mit dem NAS macht und welche Schutzprüfung Sie einbauen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "/MIR spiegelt die Quelle; was dort fehlt, löscht robocopy im Ziel. Bei leerem D:\\Scans würden alle Scans auf dem NAS gelöscht.",
+       "Vor dem Kopieren die Dateien der Quelle zählen (Get-ChildItem -Recurse | Measure-Object) und bei weniger als einem Mindestwert mit Fehler abbrechen; zusätzlich Versionen oder Snapshots auf dem NAS."
+      ],
+      "hinweise": [
+       {
+        "text": "Spiegelung löscht alles im Ziel",
+        "punkte": 2
+       },
+       {
+        "text": "Mindestzahl prüfen, Abbruch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen gegen die gesperrten Dateien."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Scan-Software vor der Kopie beenden oder Kopie nach Arbeitsende planen",
+       "Kopie aus einer Schattenkopie (VSS) des Volumes",
+       "Scans direkt auf dem NAS speichern",
+       "zweiten Lauf am Morgen für übersprungene Dateien",
+       "gesperrte Dateien im Protokoll auswerten und melden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u326",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 326,
+   "firma": "Volkshochschule Brunnental",
+   "ausgangssituation": [
+    "Die Volkshochschule Brunnental hat in ihren Kursräumen Linux-PCs, auf denen Teilnehmende Kursunterlagen vom Server kursserver öffnen. Damit neu installierte PCs sich selbst einrichten, startet bei jedem Systemstart das Skript aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript einrichten.sh",
+     "zeilen": [
+      "#!/bin/bash",
+      "set -e",
+      "echo \"10.8.0.15 kursserver\" >> /etc/hosts",
+      "useradd -m -s /bin/bash teilnehmer",
+      "mkdir /mnt/kurs",
+      "echo \"//kursserver/kurs /mnt/kurs cifs credentials=/etc/kurs.cred,ro,_netdev 0 0\" >> /etc/fstab",
+      "mount -a"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einrichtungsskript der Kursraum-PCs für wiederholte Läufe umbauen",
+    "punkte": 22,
+    "einleitung": [
+     "Ein PC wurde eingerichtet (erster Lauf) und danach 11-mal neu gestartet. Dann zieht kursserver von 10.8.0.15 auf 10.8.0.25 um; der Hausmeister ändert im Skript nur die Adresse in der echo-Zeile. Danach wird der PC noch 4-mal neu gestartet. useradd meldet bei einem vorhandenen Benutzer den Rückgabecode 9."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was set -e bewirkt und was beim zweiten Lauf des Skripts passiert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "set -e beendet das Skript, sobald ein Befehl mit einem Rückgabecode ungleich 0 endet.",
+       "Beim zweiten Lauf wird die hosts-Zeile erneut angehängt (echo mit >> gelingt immer), dann scheitert useradd mit 9 und das Skript bricht ab; mkdir, fstab und mount laufen nicht mehr."
+      ],
+      "hinweise": [
+       {
+        "text": "Abbruch beim ersten Fehler",
+        "punkte": 2
+       },
+       {
+        "text": "hosts-Zeile doppelt, Abbruch bei useradd",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zustand des PCs nach dem letzten Neustart. Die Werte werden in /etc/hosts und /etc/fstab angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeilen mit kursserver in /etc/hosts (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Einträge für /mnt/kurs in /etc/fstab (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "jeder Lauf hängt eine hosts-Zeile an: 1 + 11 = 12 Zeilen mit 10.8.0.15, dazu 4 mit 10.8.0.25: 16 Zeilen",
+       "die fstab-Zeile schreibt nur der erste Lauf: 1 Eintrag"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Nach dem Umzug können die Teilnehmenden die Unterlagen nicht öffnen, obwohl die neue Adresse in /etc/hosts steht. Erläutern Sie die Ursache."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Auflösung über /etc/hosts nimmt die erste passende Zeile von oben; das sind die alten Zeilen mit 10.8.0.15. Die neuen Zeilen stehen weiter unten und werden nie benutzt."
+      ],
+      "hinweise": [
+       {
+        "text": "erste passende Zeile gilt, alte Adresse steht oben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Skript so neu, dass jeder weitere Lauf denselben Zustand herstellt und nichts verdoppelt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "#!/bin/bash",
+       "set -e",
+       "sed -i '/[[:space:]]kursserver$/d' /etc/hosts",
+       "echo \"10.8.0.25 kursserver\" >> /etc/hosts",
+       "id teilnehmer > /dev/null 2>&1 || useradd -m -s /bin/bash teilnehmer",
+       "mkdir -p /mnt/kurs",
+       "grep -q '[[:space:]]/mnt/kurs[[:space:]]' /etc/fstab || echo \"//kursserver/kurs /mnt/kurs cifs credentials=/etc/kurs.cred,ro,_netdev 0 0\" >> /etc/fstab",
+       "mount -a"
+      ],
+      "hinweise": [
+       {
+        "text": "alte hosts-Zeilen entfernen, eine neue",
+        "punkte": 1
+       },
+       {
+        "text": "Benutzer nur anlegen, wenn er fehlt",
+        "punkte": 1
+       },
+       {
+        "text": "mkdir ohne Fehler bei vorhandenem Verzeichnis",
+        "punkte": 1
+       },
+       {
+        "text": "fstab-Zeile nur, wenn sie fehlt",
+        "punkte": 1
+       },
+       {
+        "text": "Einbinden am Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Adresse des Servers besser über DNS als über /etc/hosts auf jedem PC aufgelöst wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein DNS-Eintrag wird an einer Stelle geändert und gilt sofort für alle PCs; Einträge in /etc/hosts müssen auf jedem der Rechner einzeln gepflegt werden und veralten, wie der Umzug zeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "zentrale Änderung statt Pflege auf jedem PC",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen die Volkshochschule die Einrichtung vieler PCs künftig sicherer verwaltet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Konfigurationsmanagement-Werkzeug (Ansible, Salt) mit Zielzustand",
+       "einheitliches Abbild (Image) für alle Kursraum-PCs",
+       "Skript und Konfiguration in der Versionsverwaltung",
+       "Einrichtung nur einmal ausführen (Markerdatei oder ConditionPathExists in systemd)",
+       "Zugangsdatei /etc/kurs.cred nur für root lesbar (chmod 600)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
