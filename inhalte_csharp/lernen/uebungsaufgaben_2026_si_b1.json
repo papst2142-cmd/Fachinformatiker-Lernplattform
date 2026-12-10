@@ -1451,7 +1451,7 @@
        "form": "rechnen",
        "einheit": "Kerne",
        "ergebnis": 8.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1479,7 +1479,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 102.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1620,7 +1620,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 17.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2594,7 +2594,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 2.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2619,7 +2619,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 10.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6259,7 +6259,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 86.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8074,7 +8074,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 87.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -8214,7 +8214,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 0.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8238,7 +8238,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 2.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8606,7 +8606,7 @@
        "form": "rechnen",
        "einheit": "Gbit/s",
        "ergebnis": 9.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12.8
       },
@@ -9188,7 +9188,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 51.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13078,9 +13078,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 117,
-   "firma": "Teehaus Morgentau GmbH",
+   "firma": "Teehaus Frühnebel GmbH",
    "ausgangssituation": [
-    "Ein Dienstleister betreut die Server der Teehaus Morgentau GmbH für 4.800 € im Monat. Die Regeln des SLA stehen in Anlage 1, die Störungen des Monats in Anlage 2."
+    "Ein Dienstleister betreut die Server der Teehaus Frühnebel GmbH für 4.800 € im Monat. Die Regeln des SLA stehen in Anlage 1, die Störungen des Monats in Anlage 2."
    ],
    "anlagen": [
     {
@@ -13541,9 +13541,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 119,
-   "firma": "Planungsbüro Wiesengrund GmbH",
+   "firma": "Planungsbüro Feldlinie GmbH",
    "ausgangssituation": [
-    "Bei der Planungsbüro Wiesengrund GmbH läuft die Herstellergarantie des zentralen Speichersystems aus. Das Büro rechnet im Mittel mit 0,5 Hardwareausfällen im Jahr. Jede Stunde Stillstand kostet vereinfacht 400 €."
+    "Bei der Planungsbüro Feldlinie GmbH läuft die Herstellergarantie des zentralen Speichersystems aus. Das Büro rechnet im Mittel mit 0,5 Hardwareausfällen im Jahr. Jede Stunde Stillstand kostet vereinfacht 400 €."
    ],
    "anlagen": [
     {
@@ -14393,9 +14393,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 123,
-   "firma": "Systemhaus Brückenkopf GmbH",
+   "firma": "Systemhaus Ankerpunkt GmbH",
    "ausgangssituation": [
-    "Sie arbeiten bei der Systemhaus Brückenkopf GmbH. Das Systemhaus hat der Arztpraxis Dr. Seidel ein NAS mit vier Laufwerksschächten für 2.200 € netto verkauft. Vertraglich gilt die gesetzliche Gewährleistung von zwei Jahren. Die Praxis ist Unternehmerin, aber kein Kaufmann; ein Verbrauchsgüterkauf liegt nicht vor."
+    "Sie arbeiten bei der Systemhaus Ankerpunkt GmbH. Das Systemhaus hat der Arztpraxis Dr. Seidel ein NAS mit vier Laufwerksschächten für 2.200 € netto verkauft. Vertraglich gilt die gesetzliche Gewährleistung von zwei Jahren. Die Praxis ist Unternehmerin, aber kein Kaufmann; ein Verbrauchsgüterkauf liegt nicht vor."
    ],
    "aufgabe": {
     "titel": "Defektes NAS nach zehn Monaten reklamiert",
@@ -14761,9 +14761,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 125,
-   "firma": "Getränkelogistik Quellgrund GmbH",
+   "firma": "Getränkelogistik Sprudelhof GmbH",
    "ausgangssituation": [
-    "Die Getränkelogistik Quellgrund GmbH zieht mit ihren Servern in einen neuen Serverraum. Die Vorgänge stehen in Anlage 1 (Dauer in Arbeitstagen)."
+    "Die Getränkelogistik Sprudelhof GmbH zieht mit ihren Servern in einen neuen Serverraum. Die Vorgänge stehen in Anlage 1 (Dauer in Arbeitstagen)."
    ],
    "anlagen": [
     {
@@ -16101,7 +16101,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 26,
-       "toleranz": 0.005,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 25
       },
@@ -16209,9 +16209,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 131,
-   "firma": "Systemhaus Weitblick GmbH",
+   "firma": "Systemhaus Fernsicht GmbH",
    "ausgangssituation": [
-    "Sie arbeiten bei der Systemhaus Weitblick GmbH. Das Systemhaus modernisiert zum Festpreis von 38.000 € netto das WLAN in den Büros der Steuerberatung Hartlieb. In der dritten Projektwoche bittet der Kunde den Techniker vor Ort, \"schnell noch\" das Lager mit WLAN zu versorgen."
+    "Sie arbeiten bei der Systemhaus Fernsicht GmbH. Das Systemhaus modernisiert zum Festpreis von 38.000 € netto das WLAN in den Büros der Steuerberatung Hartlieb. In der dritten Projektwoche bittet der Kunde den Techniker vor Ort, \"schnell noch\" das Lager mit WLAN zu versorgen."
    ],
    "aufgabe": {
     "titel": "Nachforderung des Kunden im Festpreisprojekt",
@@ -17965,9 +17965,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 148,
-   "firma": "Möbelhaus Wohnfein GmbH",
+   "firma": "Möbelhaus Eichenbank GmbH",
    "ausgangssituation": [
-    "Das Möbelhaus Wohnfein GmbH betreibt einen Cluster aus zwei Hosts mit je 32 Kernen und 512 GB RAM; der Hypervisor belegt je Host 32 GB. Laut Planung ist der Cluster voll, der Kauf eines dritten Hosts für 18.000 € steht an."
+    "Das Möbelhaus Eichenbank GmbH betreibt einen Cluster aus zwei Hosts mit je 32 Kernen und 512 GB RAM; der Hypervisor belegt je Host 32 GB. Laut Planung ist der Cluster voll, der Kauf eines dritten Hosts für 18.000 € steht an."
    ],
    "aufgabe": {
     "titel": "Überdimensionierte VMs anhand von Messwerten verkleinern",
@@ -18176,9 +18176,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 149,
-   "firma": "Ingenieurgesellschaft Brückner & Wald",
+   "firma": "Ingenieurgesellschaft Hangwerk & Partner",
    "ausgangssituation": [
-    "Die Ingenieurgesellschaft Brückner & Wald plant einen hyperkonvergenten Cluster (HCI) aus vier Knoten. Jeder Knoten hat sechs SSDs zu je 3,84 TB für den gemeinsamen Speicher. Die Daten werden mit Replikationsfaktor 2 (RF2) gespeichert."
+    "Die Ingenieurgesellschaft Hangwerk & Partner plant einen hyperkonvergenten Cluster (HCI) aus vier Knoten. Jeder Knoten hat sechs SSDs zu je 3,84 TB für den gemeinsamen Speicher. Die Daten werden mit Replikationsfaktor 2 (RF2) gespeichert."
    ],
    "aufgabe": {
     "titel": "Hyperkonvergenten Cluster mit Replikationsfaktor planen",
@@ -19269,7 +19269,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 69.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 60
       },
@@ -20769,10 +20769,10 @@
          "punkte": 1
         },
         {
-         "name": "Grafikkarten ohne Reserve (Anzahl)",
+         "name": "Hosts ohne Reserve (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "3"
+          "2"
          ],
          "punkte": 1
         },
@@ -20796,7 +20796,7 @@
       },
       "loesung": [
        "48 GB / 3 GB = 16 Benutzer je Karte",
-       "40 / 16 = 2,5, also 3 Karten in 2 Hosts",
+       "40 / (2 · 16) = 1,25, also 2 Hosts",
        "Ausfallreserve: ein dritter Host, 3 Hosts mit 6 Karten",
        "Ausfall eines Hosts: 4 Karten · 16 = 64 Plätze für 40 Benutzer"
       ]
@@ -21007,7 +21007,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 162.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -21131,9 +21131,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 178,
-   "firma": "Softwarehaus Quelltextgarten GmbH",
+   "firma": "Softwarehaus Codewerkstatt GmbH",
    "ausgangssituation": [
-    "Die Softwarehaus Quelltextgarten GmbH betreibt einen Cluster aus 2 Hosts mit je einer CPU zu 24 Kernen und 512 GB RAM. Der Hypervisor braucht je Host 12 GB RAM. Die Produktions-VMs belegen zusammen 96 vCPU und 380 GB RAM.",
+    "Die Softwarehaus Codewerkstatt GmbH betreibt einen Cluster aus 2 Hosts mit je einer CPU zu 24 Kernen und 512 GB RAM. Der Hypervisor braucht je Host 12 GB RAM. Die Produktions-VMs belegen zusammen 96 vCPU und 380 GB RAM.",
     "Die Entwickler wünschen 10 Test-VMs mit je 2 vCPU und 24 GB RAM auf demselben Cluster."
    ],
    "aufgabe": {
@@ -22072,7 +22072,7 @@
        "form": "rechnen",
        "einheit": "Mbit/s",
        "ergebnis": 1.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -22698,7 +22698,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 37.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -24292,9 +24292,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 205,
-   "firma": "Landschaftsarchitektur Gartenplan GmbH",
+   "firma": "Landschaftsarchitektur Grünanlage GmbH",
    "ausgangssituation": [
-    "Die Landschaftsarchitektur Gartenplan GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet werktags von 7 bis 18 Uhr; der Umzug muss in einer Nacht zwischen 18 und 7 Uhr fertig sein, einschließlich etwa 3 Stunden für Tests und die Umstellung der Laufwerke. Ein Kollege will am Umzugsabend um 18 Uhr einfach alles kopieren."
+    "Die Landschaftsarchitektur Grünanlage GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet werktags von 7 bis 18 Uhr; der Umzug muss in einer Nacht zwischen 18 und 7 Uhr fertig sein, einschließlich etwa 3 Stunden für Tests und die Umstellung der Laufwerke. Ein Kollege will am Umzugsabend um 18 Uhr einfach alles kopieren."
    ],
    "aufgabe": {
     "titel": "Fileserver über Nacht auf ein neues NAS umziehen",
@@ -24395,7 +24395,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Aufwand je Datei (Öffnen, Metadaten, Schließen) bestimmt die Dauer, nicht die Datenmenge; Gegenmaßnahme: mehrere Kopierstränge parallel, z. B. robocopy mit /MT, oder Vorab-Kopie.",
+       "Der Aufwand je Datei (Öffnen, Metadaten, Schließen) bestimmt die Dauer, nicht die Datenmenge; Gegenmaßnahme: mehrere Kopierstränge parallel, z. B. mit einem Kopierwerkzeug mit Mehrfach-Threads, oder Vorab-Kopie.",
        "Einzelne Dateien brechen ab, z. B. wegen zu langer Pfade oder geöffneter Dateien; Gegenmaßnahme: Kopierprotokoll auswerten und die Fehler gezielt nachkopieren."
       ],
       "hinweise": [
@@ -24850,37 +24850,37 @@
    ],
    "aufgabe": {
     "titel": "Virtualisierungshosts nachts in Standby schalten",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Geplant ist eine automatische Energieverwaltung: Nachts werden die VMs per Live-Migration zusammengelegt und nicht benötigte Hosts in Standby versetzt. Auch nachts muss der Ausfall eines Hosts verkraftet werden. Ein Host braucht 8 Minuten, bis er wieder bereit ist.",
-     "Ein Host nimmt im Leerlauf 180 W auf, im Standby 8 W. Das Rechenzentrum hat eine PUE von 1,6. Strompreis: 0,30 € je kWh. Rechnen Sie mit 365 Nächten im Jahr."
+     "Die Energieverwaltung lässt nachts 3 Hosts laufen. Ein Host nimmt im Leerlauf 180 W auf, im Standby 8 W. Strompreis: 0,30 € je kWh. Rechnen Sie mit 365 Nächten im Jahr."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie die Zahl der Hosts, die nachts mit Ausfallreserve laufen müssen."
+       "Berechnen Sie die Auslastung des Arbeitsspeichers der nachts laufenden Hosts in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Hosts",
-       "ergebnis": 3,
+       "einheit": "%",
+       "ergebnis": 58.59,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "900 GB / 512 GB = 1,76, also 2 Hosts für den Arbeitsspeicher",
-       "dazu ein Host als Ausfallreserve (N+1): 3 Hosts"
+       "3 · 512 GB = 1.536 GB",
+       "900 GB / 1.536 GB · 100 = 58,59 %"
       ],
       "hinweise": [
        {
-        "text": "RAM-Bedarf durch 512 GB geteilt und aufgerundet",
+        "text": "Arbeitsspeicher der laufenden Hosts",
         "punkte": 1
        },
        {
-        "text": "ein Host als Ausfallreserve addiert",
+        "text": "Belegung durch verfügbaren Speicher",
         "punkte": 1
        }
       ]
@@ -24889,7 +24889,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby (Angaben in W, kWh und Euro). Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Falls Sie a) nicht lösen konnten, rechnen Sie mit vier laufenden Hosts. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby (Angaben in W, kWh und Euro). Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -24899,17 +24899,15 @@
          "name": "eingesparte Leistung aller Hosts im Standby in W",
          "art": "zahl",
          "loesung": [
-          "860,00",
-          "688,00"
+          "860,00"
          ],
          "punkte": 1
         },
         {
-         "name": "eingesparte Energie je Jahr einschließlich PUE in kWh",
+         "name": "eingesparte Energie je Jahr in kWh",
          "art": "zahl",
          "loesung": [
-          "5022,40",
-          "4017,92"
+          "3139,00"
          ],
          "punkte": 2
         },
@@ -24917,8 +24915,7 @@
          "name": "Einsparung je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "1506,72",
-          "1205,38"
+          "941,70"
          ],
          "punkte": 1
         }
@@ -24926,39 +24923,8 @@
       },
       "loesung": [
        "8 − 3 = 5 Hosts im Standby; 5 · (180 W − 8 W) = 860 W",
-       "0,86 kW · 10 h · 365 = 3.139 kWh; 3.139 kWh · 1,6 = 5.022,4 kWh",
-       "5.022,4 kWh · 0,30 € = 1.506,72 €",
-       "mit vier laufenden Hosts: 688 W, 4.017,92 kWh, 1.205,38 €"
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den freien Arbeitsspeicher in GB, der nachts nach dem Ausfall eines laufenden Hosts bleibt. Falls Sie a) nicht lösen konnten, rechnen Sie mit vier laufenden Hosts."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 124,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 636
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
-      },
-      "loesung": [
-       "Nach dem Ausfall bleiben 2 Hosts: 2 · 512 GB = 1.024 GB",
-       "1.024 GB − 900 GB = 124 GB"
-      ],
-      "hinweise": [
-       {
-        "text": "verbleibende Hosts mal 512 GB, Bedarf abgezogen",
-        "punkte": 1
-       }
+       "0,86 kW · 10 h · 365 = 3.139 kWh",
+       "3.139 kWh · 0,30 € = 941,70 €"
       ]
      },
      {
@@ -24997,7 +24963,7 @@
       },
       "loesung": [
        "Nächtliche Lastspitzen (Datensicherung, Batchläufe) treffen auf zu wenige Hosts: diese Jobs in die Planung einbeziehen und eine Mindestzahl aktiver Hosts fest einstellen.",
-       "Das Aufwecken über die Managementkarte (IPMI, iLO, iDRAC) schlägt fehl: das Wecken regelmäßig testen und im Monitoring überwachen.",
+       "Das Aufwecken über die Managementkarte (z. B. per IPMI) schlägt fehl: das Wecken regelmäßig testen und im Monitoring überwachen.",
        "Häufiges Ein- und Ausschalten belastet die Hardware: Hosts höchstens einmal je Nacht schalten."
       ],
       "hinweise": [
@@ -25015,17 +24981,17 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei technische Voraussetzungen, damit Hosts automatisch in Standby gehen und wieder starten."
+       "Nennen Sie vier technische Voraussetzungen, damit Hosts automatisch in Standby gehen und wieder starten."
       ],
-      "punkte": 3,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "Wecken über Netz bzw. Managementkarte (Wake-on-LAN, IPMI, iLO, iDRAC)",
+       "Wecken über Netz bzw. Managementkarte (Wake-on-LAN oder IPMI)",
        "Live-Migration mit gemeinsamem Speicher aller Hosts",
-       "Energieverwaltung im Cluster (z. B. DPM) eingerichtet",
+       "Energieverwaltung im Cluster eingerichtet",
        "Standby wird von BIOS bzw. Firmware unterstützt",
        "Lastverteilung im Cluster automatisch",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -25040,41 +25006,19 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 209,
-   "firma": "Lohnbüro Taktzahl GmbH",
+   "firma": "Lohnbüro Stundenzettel GmbH",
    "ausgangssituation": [
-    "Die Lohnbüro Taktzahl GmbH betreibt alle Server auf einem Host mit 2 CPUs zu je 10 Kernen. Die VMs haben zusammen 64 vCPU. Zum Monatsende ist die Abrechnungs-VM mit 8 vCPU sehr langsam, obwohl ihre CPU-Auslastung im Mittel nur 15 % beträgt."
+    "Die Lohnbüro Stundenzettel GmbH betreibt alle Server auf einem Host mit 2 CPUs zu je 10 Kernen. Die VMs haben zusammen 64 vCPU. Zum Monatsende ist die Abrechnungs-VM mit 8 vCPU sehr langsam, obwohl ihre CPU-Auslastung im Mittel nur 15 % beträgt."
    ],
    "aufgabe": {
     "titel": "Hohe CPU-Ready-Werte bei der Abrechnungs-VM",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
-     "Das Monitoring zeigt für die Abrechnungs-VM einen CPU-Ready-Wert von 8.000 ms je Messintervall von 20 Sekunden (Summe aller vCPUs). Als problematisch gelten mehr als 5 % je vCPU. Drei Test-VMs mit je 8 vCPU laufen dauerhaft, werden aber nur selten gebraucht."
+     "Das Monitoring zeigt für die Abrechnungs-VM einen CPU-Ready-Wert von 12.000 ms je Messintervall von 20 Sekunden (Summe aller vCPUs). Als problematisch gelten mehr als 5 % je vCPU. Drei Test-VMs mit je 8 vCPU laufen dauerhaft, werden aber nur selten gebraucht."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie den Messwert CPU Ready."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "CPU Ready ist die Zeit, in der eine vCPU arbeiten will, aber auf einen freien physischen Kern warten muss. Ein hoher Wert zeigt, dass sich zu viele vCPUs die Kerne teilen."
-      ],
-      "hinweise": [
-       {
-        "text": "Wartezeit einer arbeitsbereiten vCPU auf einen freien physischen Kern",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "b",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts (Angaben in ms, Prozent und vCPU). Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
@@ -25087,7 +25031,7 @@
          "name": "CPU Ready je vCPU in ms",
          "art": "zahl",
          "loesung": [
-          "1000,0"
+          "1500,0"
          ],
          "punkte": 1
         },
@@ -25095,7 +25039,7 @@
          "name": "CPU Ready je vCPU in %",
          "art": "zahl",
          "loesung": [
-          "5,0"
+          "7,5"
          ],
          "punkte": 1
         },
@@ -25118,14 +25062,14 @@
        ]
       },
       "loesung": [
-       "8.000 ms / 8 = 1.000 ms",
-       "1.000 ms / 20.000 ms = 5 %",
+       "12.000 ms / 8 = 1.500 ms",
+       "1.500 ms / 20.000 ms = 7,5 %, über der Grenze von 5 %",
        "8 · 0,15 = 1,2 vCPU",
        "64 vCPU / 20 Kerne = 3,2"
       ]
      },
      {
-      "nr": "c",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum die geringe CPU-Auslastung der VM nicht beweist, dass sie genug Rechenleistung hat."
@@ -25147,58 +25091,79 @@
       ]
      },
      {
-      "nr": "d",
-      "operator": "begruenden",
+      "nr": "c",
+      "operator": "erlaeutern",
       "text": [
-       "Das Team schlägt vor, der Abrechnungs-VM 4 vCPU zu geben. Begründen Sie, ob diese Größe ausreicht."
+       "Erläutern Sie zwei Punkte: wie Anteile (Shares) und wie eine CPU-Reservierung die Abrechnungs-VM am Monatsende bevorzugen."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Ja: Im Mittel nutzt die VM nur gut eine vCPU; 4 vCPU lassen genug Reserve für die Spitzen am Monatsende. Nach der Änderung werden CPU Ready und Auslastung erneut gemessen."
+       "Shares wirken nur bei Engpass: Die VM erhält im Verhältnis ihrer Anteile mehr Rechenzeit als andere VMs.",
+       "Eine Reservierung garantiert der VM eine feste Rechenleistung, auch wenn der Host ausgelastet ist; diese Leistung fehlt dann den übrigen VMs."
       ],
       "hinweise": [
        {
-        "text": "genutzte Leistung aus b mit Reserve für das Monatsende verglichen, Nachmessung",
-        "punkte": 3
+        "text": "Shares: relativer Vorrang nur bei Engpass",
+        "punkte": 2
+       },
+       {
+        "text": "Reservierung: feste zugesicherte Leistung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele der Test-VMs höchstens dauerhaft laufen dürfen, damit die Überbuchung höchstens 2,5 beträgt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Test-VMs",
+       "ergebnis": 1,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,5 · 20 Kerne = 50 vCPU erlaubt; 64 − 50 = 14 vCPU zu viel",
+       "14 / 8 = 1,75, also 2 Test-VMs abschalten; 1 Test-VM darf laufen"
+      ],
+      "hinweise": [
+       {
+        "text": "erlaubte vCPU aus 2,5 je Kern",
+        "punkte": 1
+       },
+       {
+        "text": "abzuschaltende Test-VMs aufgerundet",
+        "punkte": 1
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "ergaenzen",
+      "operator": "nennen",
       "text": [
-       "Ergänzen Sie die Überbuchung des Hosts (vCPU je physischem Kern) nach den Änderungen. Runden Sie auf eine Nachkommastelle."
+       "Nennen Sie drei Messwerte, die Sie nach den Änderungen am Monatsende überwachen."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Kennzahl Überbuchung mit verkleinerter Abrechnungs-VM",
-         "art": "zahl",
-         "loesung": [
-          "3,0"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Kennzahl Überbuchung, zusätzlich ohne laufende Testsysteme",
-         "art": "zahl",
-         "loesung": [
-          "1,8"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "angaben"
       },
       "loesung": [
-       "64 − 4 = 60 vCPU; 60 / 20 = 3,0",
-       "60 − 3 · 8 = 36 vCPU; 36 / 20 = 1,8"
+       "CPU Ready der Abrechnungs-VM",
+       "Co-Stop bzw. Wartezeit beim gemeinsamen Einplanen der vCPUs",
+       "CPU-Auslastung des Hosts",
+       "Laufzeit des Abrechnungslaufs",
+       "Antwortzeiten für die Benutzer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -25215,10 +25180,10 @@
       "loesung": [
        "Test-VMs nur bei Bedarf starten",
        "Test-VMs auf einen anderen Host verlagern",
-       "der Abrechnungs-VM höhere Anteile (Shares) oder eine CPU-Reservierung geben",
-       "weitere überdimensionierte VMs anhand von Messwerten verkleinern",
        "zweiten Host beschaffen, der auch als Ausfallreserve dient",
        "Abrechnungsläufe zeitlich verteilen",
+       "Lastverteilung auf andere Zeiten für Sicherungen und Wartung",
+       "Host mit mehr Kernen beschaffen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -25423,9 +25388,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 211,
-   "firma": "Ingenieurgesellschaft Lotfaden mbH",
+   "firma": "Ingenieurgesellschaft Messlatte mbH",
    "ausgangssituation": [
-    "Die Ingenieurgesellschaft Lotfaden mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400 € je Jahr, der Batterietausch der USV 3.600 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
+    "Die Ingenieurgesellschaft Messlatte mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400 € je Jahr, der Batterietausch der USV 3.600 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
    ],
    "aufgabe": {
     "titel": "Server in ein Colocation-Rechenzentrum auslagern",
@@ -25918,19 +25883,19 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Hotelgruppe ruft nur 42 PCs und 12 Notebooks ab. Berechnen Sie die Nachzahlung an das Systemhaus in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Die Hotelgruppe ruft nur 30 PCs und 12 Notebooks ab. Berechnen Sie die Nachzahlung an das Systemhaus in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1360.8,
+       "ergebnis": 1080.0,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "42 · 780 € + 12 · 1.050 € = 45.360 €",
-       "54 Geräte: Rabatt nur 6 % statt 9 %; 45.360 € · 0,03 = 1.360,80 €"
+       "30 · 780 € + 12 · 1.050 € = 23.400 € + 12.600 € = 36.000 €",
+       "42 Geräte: Rabatt nur 6 % statt 9 %; 36.000 € · 0,03 = 1.080,00 €"
       ],
       "hinweise": [
        {
@@ -25997,9 +25962,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 214,
-   "firma": "Brauerei Hopfenkessel GmbH",
+   "firma": "Brauerei Malzdarre GmbH",
    "ausgangssituation": [
-    "Die Brauerei Hopfenkessel GmbH führt ein neues ERP-System ein. Der Go-Live muss spätestens in Kalenderwoche (KW) 31 liegen, ab KW 32 beginnt die Hochsaison. Die Projektleitung meldet alle 4 Wochen die erwarteten Termine der Meilensteine (Anlage 1)."
+    "Die Brauerei Malzdarre GmbH führt ein neues ERP-System ein. Der Go-Live muss spätestens in Kalenderwoche (KW) 31 liegen, ab KW 32 beginnt die Hochsaison. Die Projektleitung meldet alle 4 Wochen die erwarteten Termine der Meilensteine (Anlage 1)."
    ],
    "anlagen": [
     {
@@ -26087,7 +26052,7 @@
       "loesung": [
        "Pflichtenheft: waagerecht, in KW 8 pünktlich erreicht.",
        "Testmigration: steigt gleichmäßig um eine Woche je Bericht.",
-       "Go-Live: zuerst stabil, dann um eine und um zwei Wochen verschoben; der Puffer ist aufgebraucht."
+       "Go-Live: zuerst stabil, dann um eine und um zwei Wochen verschoben; der Puffer bis KW 31 schrumpft auf zwei Wochen."
       ],
       "hinweise": [
        {
@@ -26198,7 +26163,7 @@
        "zusätzliche Kapazität für die Datenbereinigung",
        "Aufgaben parallelisieren, z. B. Schulungen schon während der Tests",
        "Umfang zum Go-Live auf das Nötige begrenzen",
-       "Entscheidungstermin festlegen, ab dem der Go-Live nach die Hochsaison verschoben wird",
+       "Entscheidungstermin festlegen, ab dem der Go-Live hinter die Hochsaison verschoben wird",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -26392,9 +26357,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 216,
-   "firma": "Netzwerkbau Kabelschacht GmbH",
+   "firma": "Netzwerkbau Leitungsweg GmbH",
    "ausgangssituation": [
-    "Die Netzwerkbau Kabelschacht GmbH soll in sechs Feuerwachen der Stadt Talbrunn die Netzwerkverkabelung erneuern. Anschlüsse je Wache: 42, 38, 55, 30, 47 und 36. Die Wachen mit 55 und 30 Anschlüssen sind Altbauten mit schwierigen Wanddurchbrüchen."
+    "Die Netzwerkbau Leitungsweg GmbH soll in sechs Feuerwachen der Stadt Talbrunn die Netzwerkverkabelung erneuern. Anschlüsse je Wache: 42, 38, 55, 30, 47 und 36. Die Wachen mit 55 und 30 Anschlüssen sind Altbauten mit schwierigen Wanddurchbrüchen."
    ],
    "aufgabe": {
     "titel": "Verkabelung von Feuerwachen parametrisch schätzen",
@@ -26821,7 +26786,7 @@
        "08:52:47",
        "m.krause",
        "Anmeldung erfolgreich",
-       "Lissabon (PT)",
+       "Marivel (Ausland)",
        "durch Sitzungstoken erfüllt"
       ],
       [
@@ -26852,7 +26817,7 @@
     "titel": "Unmögliche Reise im Anmeldeprotokoll einer Immobilienverwaltung",
     "punkte": 26,
     "einleitung": [
-     "Entfernungen laut Geodatenbank: Birkenstadt bis Lissabon 2.200 km, Möwenstedt bis Westerau 490 km. Die SIEM-Regel alarmiert ab einer rechnerischen Reisegeschwindigkeit von 900 km/h. Die Regel prüft täglich 1.300 Anmeldungen; 0,8 % davon lösen Fehlalarme aus, drei Viertel der Fehlalarme entstehen durch das VPN."
+     "Entfernungen laut Geodatenbank: Birkenstadt bis Marivel 2.200 km, Möwenstedt bis Westerau 490 km. Die SIEM-Regel alarmiert ab einer rechnerischen Reisegeschwindigkeit von 900 km/h. Die Regel prüft täglich 1.300 Anmeldungen; 0,8 % davon lösen Fehlalarme aus, drei Viertel der Fehlalarme entstehen durch das VPN."
     ],
     "teile": [
      {
@@ -26866,7 +26831,7 @@
        "form": "rechnen",
        "einheit": "km/h",
        "ergebnis": 3408,
-       "toleranz": 0.005,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -26931,7 +26896,7 @@
        "1"
       ],
       "loesung": [
-       "Fall Krause ist echt: Drei Minuten nach der Anmeldung aus Lissabon wird eine Posteingangsregel angelegt, die Mails mit \"Kaution\" oder \"IBAN\" versteckt; das tut kein normaler Benutzer.",
+       "Fall Krause ist echt: Drei Minuten nach der Anmeldung aus Marivel wird eine Posteingangsregel angelegt, die Mails mit \"Kaution\" oder \"IBAN\" versteckt; das tut kein normaler Benutzer.",
        "Fall Berg ist ein Fehlalarm: Westerau ist der Internetausgang des Firmen-VPN, Herr Berg hat seinen Arbeitsplatz nicht verlassen."
       ],
       "hinweise": [
@@ -27002,7 +26967,7 @@
        "form": "rechnen",
        "einheit": "Fehlalarme",
        "ergebnis": 10.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -27026,7 +26991,7 @@
        "form": "rechnen",
        "einheit": "Fehlalarme",
        "ergebnis": 2.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 3
       },
@@ -27080,9 +27045,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 229,
-   "firma": "Logistikzentrum Palettenhof GmbH",
+   "firma": "Logistikzentrum Stapelplatz GmbH",
    "ausgangssituation": [
-    "Die Logistikzentrum Palettenhof GmbH arbeitet im Zweischichtbetrieb von Montag bis Freitag. Ihre zweistufige PKI hat eine Root-CA, die nur zum Signieren eingeschaltet wird, und eine ausstellende CA (Issuing CA). Handscanner und PCs melden sich per 802.1X mit Zertifikat (EAP-TLS) am WLAN an.",
+    "Die Logistikzentrum Stapelplatz GmbH arbeitet im Zweischichtbetrieb von Montag bis Freitag. Ihre zweistufige PKI hat eine Root-CA, die nur zum Signieren eingeschaltet wird, und eine ausstellende CA (Issuing CA). Handscanner und PCs melden sich per 802.1X mit Zertifikat (EAP-TLS) am WLAN an.",
     "Die Root-CA hat ihre Sperrliste (CRL) am Samstag, 14.03.2026, um 10:00 Uhr veröffentlicht, Gültigkeit 26 Wochen. Danach wurde die Root-CA nicht mehr eingeschaltet. Am Montag, 14.09.2026, melden die Mitarbeiter der Frühschicht, dass sich kein Gerät mehr am WLAN anmelden kann."
    ],
    "aufgabe": {
@@ -27273,7 +27238,7 @@
    "herkunft": 232,
    "firma": "Einrichtungshaus Sesselruh GmbH",
    "ausgangssituation": [
-    "Die Warenwirtschaft der Einrichtungshaus Sesselruh GmbH läuft auf einem Datenbankserver mit Hardware-RAID-Controller. Das RAID 6 besteht aus 10 SAS-Festplatten mit je 1,2 TB und je 200 IOPS. Der nächtliche Inventurabgleich dauerte bisher 35 Minuten, seit Dienstag braucht er deutlich länger. Anlage 1 zeigt das Ereignisprotokoll des Controllers."
+    "Die Warenwirtschaft der Einrichtungshaus Sesselruh GmbH läuft auf einem Datenbankserver mit Hardware-RAID-Controller. Das RAID 6 besteht aus 10 SAS-Festplatten mit je 1,2 TB. Der nächtliche Inventurabgleich dauerte bisher 35 Minuten, seit Dienstag braucht er deutlich länger. Anlage 1 zeigt das Ereignisprotokoll des Controllers."
    ],
    "anlagen": [
     {
@@ -27298,9 +27263,9 @@
    ],
    "aufgabe": {
     "titel": "Ausgefallene Controllerbatterie bremst die Warenwirtschaft",
-    "punkte": 23,
+    "punkte": 20,
     "einleitung": [
-     "Der Abgleich erzeugt 4,8 Millionen I/O-Vorgänge, davon 70 % Lesen und 30 % Schreiben. Write Penalty ohne Schreibcache: RAID 6 = 6, RAID 10 = 2. Die Datenbank ist 3,1 TB groß und wächst um 20 % je Jahr."
+     "Der Abgleich erzeugt 4,8 Millionen I/O-Vorgänge, davon 30 % Schreibvorgänge, und arbeitet in 16 parallelen Strängen. Ein Schreibvorgang dauert im Mittel mit Schreibcache 0,5 ms, ohne Schreibcache 12 ms. Die Datenbank ist 3,1 TB groß und wächst um 20 % je Jahr."
     ],
     "teile": [
      {
@@ -27337,84 +27302,41 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte des RAID 6 ohne Schreibcache (Angaben in IOPS und Minuten)."
+       "Ergänzen Sie die Schreibzeit des Abgleichs je Strang in Minuten (Angaben in min). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Rohleistung aller Platten in IOPS",
+         "name": "Schreibzeit mit Schreibcache in min",
          "art": "zahl",
          "loesung": [
-          "2000"
+          "0,75"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
-         "name": "effektive Leistung des RAID 6 in IOPS",
+         "name": "Schreibzeit ohne Schreibcache in min",
          "art": "zahl",
          "loesung": [
-          "800"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Laufzeit des Abgleichs in Minuten",
-         "art": "zahl",
-         "loesung": [
-          "100"
+          "18,00"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "10 · 200 IOPS = 2.000 IOPS",
-       "2.000 IOPS / (0,7 + 0,3 · 6) = 2.000 / 2,5 = 800 IOPS",
-       "4.800.000 / 800 IOPS = 6.000 s = 100 min"
+       "4.800.000 · 0,3 = 1.440.000 Schreibvorgänge; je Strang 1.440.000 / 16 = 90.000",
+       "mit Cache: 90.000 · 0,5 ms = 45 s = 0,75 min",
+       "ohne Cache: 90.000 · 12 ms = 1.080 s = 18 min"
       ]
      },
      {
       "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Laufzeit des Abgleichs auf einem RAID 10 aus denselben Platten ohne Schreibcache in Minuten. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Rohleistung von 2.600 IOPS."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 52,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 40
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
-      },
-      "loesung": [
-       "2.000 IOPS / (0,7 + 0,3 · 2) = 2.000 / 1,3 = 1.538,46 IOPS",
-       "4.800.000 / 1.538,46 IOPS = 3.120 s = 52 min",
-       "mit 2.600 IOPS: 4.800.000 · 1,3 / 2.600 = 2.400 s = 40 min"
-      ],
-      "hinweise": [
-       {
-        "text": "effektive IOPS mit Write Penalty 2",
-        "punkte": 1
-       },
-       {
-        "text": "I/O-Vorgänge durch IOPS geteilt und in Minuten umgerechnet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Nutzkapazitäten in TB und das Jahr, in dem die Datenbank auf einem RAID 10 die Grenze von 80 % der Nutzkapazität überschreitet. Rechnen Sie jahresweise. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Nutzkapazitäten in TB und die heutige Belegung eines RAID 10 aus denselben Platten in Prozent mit zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -27432,15 +27354,15 @@
          "name": "Nutzkapazität des RAID 10 in TB",
          "art": "zahl",
          "loesung": [
-          "6,0"
+          "6"
          ],
          "punkte": 1
         },
         {
-         "name": "Jahr, in dem die 80-%-Grenze überschritten wird (Anzahl)",
+         "name": "Belegung des RAID 10 durch die Datenbank heute in %",
          "art": "zahl",
          "loesung": [
-          "3"
+          "51,67"
          ],
          "punkte": 1
         }
@@ -27449,11 +27371,11 @@
       "loesung": [
        "RAID 6: (10 − 2) · 1,2 TB = 9,6 TB",
        "RAID 10: 10 / 2 · 1,2 TB = 6 TB",
-       "80 % von 6 TB = 4,8 TB; 3,1 TB · 1,2 = 3,72 TB; · 1,2 = 4,46 TB; · 1,2 = 5,36 TB: im 3. Jahr überschritten"
+       "3,1 TB / 6 TB · 100 = 51,67 %"
       ]
      },
      {
-      "nr": "e",
+      "nr": "d",
       "operator": "begruenden",
       "text": [
        "Ein Kollege schlägt vor, den Cache mit der Einstellung „Always WriteBack“ wieder einzuschalten. Begründen Sie, warum Sie davon abraten."
@@ -27475,7 +27397,7 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "begruenden",
       "text": [
        "Begründen Sie mit zwei Argumenten, ob ein Umbau auf RAID 10 mit den vorhandenen Platten sinnvoll ist."
@@ -27488,7 +27410,7 @@
       },
       "loesung": [
        "Die Störung behebt schon der Tausch der Batterie; der Umbau ist dafür nicht nötig.",
-       "RAID 10 wäre schneller, die Datenbank überschreitet aber schon im 3. Jahr die 80-%-Grenze. Mittelfristig ist ein neues Speichersystem, z. B. mit SSDs, sinnvoller."
+       "RAID 10 wäre schneller, wäre aber heute schon zur Hälfte belegt, und die Datenbank wächst um 20 % je Jahr. Mittelfristig ist ein neues Speichersystem, z. B. mit SSDs, sinnvoller."
       ],
       "hinweise": [
        {
@@ -27512,7 +27434,7 @@
    "herkunft": 233,
    "firma": "Grabungsdienst Spatenstich GmbH",
    "ausgangssituation": [
-    "Die Grabungsdienst Spatenstich GmbH fotografiert jedes Fundstück. Je Jahr kommen 5.000 Fundstücke mit je 80 Fotos zu 35 MB dazu. Der alte Server mit ZFS ist fast voll; auf dem Pool liegen 30 TB. Anlage 1 zeigt den Zustand des Pools. Der letzte Scrub meldet: „scrub repaired 1.2M in 09:15:12 with 0 errors“."
+    "Die Grabungsdienst Spatenstich GmbH fotografiert jedes Fundstück. Je Jahr kommen 5.000 Fundstücke mit je 80 Fotos zu 35 MB dazu. Der alte Server mit ZFS ist fast voll; auf dem Pool liegen 30 TB, die in den neuen Pool übernommen werden. Anlage 1 zeigt den Zustand des Pools. Der letzte Scrub meldet: „scrub repaired 1.2M in 09:15:12 with 0 errors“."
    ],
    "anlagen": [
     {
@@ -28249,11 +28171,11 @@
       ],
       "hinweise": [
        {
-        "text": "Seeding mit Datenträger, danach inkrementell",
+        "text": "je richtiger Punkt, z. B. Seeding mit Datenträger, danach inkrementell",
         "punkte": 2
        },
        {
-        "text": "Gesundheitsdaten: Verschlüsselung und dokumentierte Übergabe",
+        "text": "je richtiger Punkt, z. B. Verschlüsselung und dokumentierte Übergabe der Gesundheitsdaten",
         "punkte": 2
        }
       ]
@@ -28267,9 +28189,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 236,
-   "firma": "Vermessungsbüro Lotpunkt GmbH",
+   "firma": "Vermessungsbüro Fluchtstab GmbH",
    "ausgangssituation": [
-    "Die Vermessungsbüro Lotpunkt GmbH fliegt Baustellen und Steinbrüche mit Drohnen ab. Die Daten liegen auf einem Linux-Server mit einem Software-RAID 6 aus 8 Festplatten zu je 8 TB (Dateisystem XFS). Anlage 1 zeigt die Ausgabe von df -h."
+    "Die Vermessungsbüro Fluchtstab GmbH fliegt Baustellen und Steinbrüche mit Drohnen ab. Die Daten liegen auf einem Linux-Server mit einem Software-RAID 6 aus 8 Festplatten zu je 8 TB (Dateisystem XFS). Anlage 1 zeigt die Ausgabe von df -h."
    ],
    "anlagen": [
     {
@@ -28304,7 +28226,7 @@
       "GRENZE=90",
       "BELEGT=$(df /daten | tail -1 | awk '{print $5}')",
       "if [ $BELEGT -gt $GRENZE ]; then",
-      "echo \"/daten ist zu $BELEGT belegt\" | mail -s \"Speicherwarnung\" it@lotpunkt.example",
+      "echo \"/daten ist zu $BELEGT belegt\" | mail -s \"Speicherwarnung\" it@fluchtstab.example",
       "fi"
      ]
     }
@@ -28386,27 +28308,25 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zeit in Wochen bis zur 90-%-Grenze und bis der Speicher voll ist. Rechnen Sie mit den gerundeten Werten aus Anlage 1. Falls Sie b) nicht lösen konnten, rechnen Sie mit einem Zuwachs von 2,50 TiB je Woche. Runden Sie auf eine Nachkommastelle."
+       "Abgeschlossene Projekte mit zusammen 9 TiB werden ins Archiv verschoben. Ergänzen Sie die Werte danach (Angaben in TiB und in Prozent mit zwei Nachkommastellen). Rechnen Sie mit den gerundeten Werten aus Anlage 1."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Zeit bis zur 90-%-Grenze in Wochen",
+         "name": "belegter Speicher nach dem Verschieben in TiB",
          "art": "zahl",
          "loesung": [
-          "0,8",
-          "0,6"
+          "29"
          ],
          "punkte": 2
         },
         {
-         "name": "Zeit bis der Speicher voll ist in Wochen",
+         "name": "Belegung nach dem Verschieben in %",
          "art": "zahl",
          "loesung": [
-          "3,1",
-          "2,4"
+          "65,91"
          ],
          "punkte": 2
         }
@@ -28416,9 +28336,8 @@
        "1"
       ],
       "loesung": [
-       "90 % von 44 TiB = 39,6 TiB; (39,6 TiB − 38 TiB) / 1,96 TiB = 0,8 Wochen",
-       "6,0 TiB / 1,96 TiB = 3,1 Wochen",
-       "mit 2,50 TiB: 0,6 und 2,4 Wochen"
+       "38 TiB − 9 TiB = 29 TiB",
+       "29 TiB / 44 TiB · 100 = 65,91 %"
       ]
      },
      {
