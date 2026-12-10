@@ -33871,7 +33871,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.500 Byte + 14 Byte + 4 Byte = 1.518 Byte",
+       "MTU 1500 Byte + 14 Byte + 4 Byte = 1.518 Byte",
        "1.518 Byte + 8 Byte + 12 Byte = 1.538 Byte"
       ],
       "hinweise": [
@@ -34699,7 +34699,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 6.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 7.68
       },
@@ -38435,7 +38435,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 225.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 231.25
       },
