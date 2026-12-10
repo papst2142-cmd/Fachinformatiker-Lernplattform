@@ -516,11 +516,11 @@
       ],
       "hinweise": [
        {
-        "text": "neue Versandart verlangt Änderung der bestehenden Methode, bestehende Fälle können beschädigt werden",
+        "text": "je ein richtiger Nachteil mit Beschreibung (2 P.), z. B. neue Versandart verlangt Änderung der bestehenden Methode, bestehende Fälle können beschädigt werden",
         "punkte": 2
        },
        {
-        "text": "Fallunterscheidung über Zeichenketten fehleranfällig, Tippfehler erst zur Laufzeit",
+        "text": "je ein richtiger Nachteil mit Beschreibung (2 P.), z. B. Fallunterscheidung über Zeichenketten fehleranfällig, Tippfehler erst zur Laufzeit",
         "punkte": 2
        }
       ],
@@ -546,11 +546,11 @@
       ],
       "hinweise": [
        {
-        "text": "jede Berechnung in eigener Klasse mit gemeinsamem Interface",
+        "text": "je ein richtiger Weg mit Erläuterung (2 P.), z. B. jede Berechnung in eigener Klasse mit gemeinsamem Interface",
         "punkte": 2
        },
        {
-        "text": "Bestellung kennt nur das Interface, neue Versandart ist neue Klasse ohne Änderung am Bestand",
+        "text": "je ein richtiger Weg mit Erläuterung (2 P.), z. B. Bestellung kennt nur das Interface, neue Versandart ist neue Klasse ohne Änderung am Bestand",
         "punkte": 2
        }
       ]
@@ -997,11 +997,11 @@
       ],
       "hinweise": [
        {
-        "text": "Erzeugung mehrfach verteilt, bei neuer Zahlungsart alle Stellen ändern",
+        "text": "je ein richtiges Problem mit Erläuterung (2 P.), z. B. Erzeugung mehrfach verteilt, bei neuer Zahlungsart alle Stellen ändern",
         "punkte": 2
        },
        {
-        "text": "Bestellcode hängt von allen konkreten Klassen und Konstruktorparametern ab",
+        "text": "je ein richtiges Problem mit Erläuterung (2 P.), z. B. Bestellcode hängt von allen konkreten Klassen und Konstruktorparametern ab",
         "punkte": 2
        }
       ],
@@ -1135,12 +1135,16 @@
           "loesung": [
            "1,50 €",
            "1,50",
-           "1.50 €",
+           "1,50€",
            "1.50",
+           "1.50 €",
+           "1.50€",
            "1,5 €",
            "1,5",
+           "1,5€",
+           "1.5",
            "1.5 €",
-           "1.5"
+           "1.5€"
           ],
           "punkte": 1
          }
@@ -1151,10 +1155,13 @@
           "loesung": [
            "0,00 €",
            "0,00",
-           "0.00 €",
+           "0,00€",
            "0.00",
+           "0.00 €",
+           "0.00€",
            "0 €",
-           "0"
+           "0",
+           "0€"
           ],
           "punkte": 1
          }
@@ -1165,8 +1172,10 @@
           "loesung": [
            "0,35 €",
            "0,35",
+           "0,35€",
+           "0.35",
            "0.35 €",
-           "0.35"
+           "0.35€"
           ],
           "punkte": 1
          }
@@ -1512,11 +1521,11 @@
       ],
       "hinweise": [
        {
-        "text": "float binär: 2,675 liegt intern knapp darunter, round rundet ab (bei exakter Hälfte zur geraden Ziffer)",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. float binär: 2,675 liegt intern knapp darunter, round rundet ab (bei exakter Hälfte zur geraden Ziffer)",
         "punkte": 2
        },
        {
-        "text": "0,1 binär nicht exakt, zehn Fehler addieren sich; Gleitkomma nie mit == vergleichen, ungeeignet für Geld",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 0,1 binär nicht exakt, zehn Fehler addieren sich; Gleitkomma nie mit == vergleichen, ungeeignet für Geld",
         "punkte": 2
        }
       ],
@@ -1854,11 +1863,11 @@
       ],
       "hinweise": [
        {
-        "text": "Rechnen mit Math.addExact, wirft bei Überlauf ArithmeticException",
+        "text": "je ein richtiger Weg mit Beschreibung (2 P.), z. B. Rechnen mit Math.addExact, wirft bei Überlauf ArithmeticException",
         "punkte": 2
        },
        {
-        "text": "Unit-Test mit Wert knapp unter der Grenze",
+        "text": "je ein richtiger Weg mit Beschreibung (2 P.), z. B. Unit-Test mit Wert knapp unter der Grenze",
         "punkte": 2
        }
       ]
@@ -1963,11 +1972,11 @@
       ],
       "hinweise": [
        {
-        "text": "Liste behält alle 6 Einträge mit Reihenfolge und Doppelten",
+        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Liste behält alle 6 Einträge mit Reihenfolge und Doppelten",
         "punkte": 2
        },
        {
-        "text": "Menge enthält jedes Element einmal (4 Kurse, 5 Paare), ohne feste Reihenfolge",
+        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Menge enthält jedes Element einmal (4 Kurse, 5 Paare), ohne feste Reihenfolge",
         "punkte": 2
        }
       ],
@@ -2823,15 +2832,15 @@
       ],
       "hinweise": [
        {
-        "text": "erste Maßnahme",
+        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. eigenes Datenbankkonto mit minimalen Rechten (nur SELECT auf medien)",
         "punkte": 2
        },
        {
-        "text": "zweite Maßnahme",
+        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Eingaben serverseitig prüfen (Länge, erlaubte Zeichen)",
         "punkte": 2
        },
        {
-        "text": "dritte Maßnahme",
+        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Fehlermeldungen ohne SQL-Details, Fehler intern protokollieren, oder Sicherheitstests und Code-Reviews nach OWASP",
         "punkte": 2
        }
       ]
@@ -2890,15 +2899,15 @@
       ],
       "hinweise": [
        {
-        "text": "MD5 schnell und gebrochen, sehr viele Versuche pro Sekunde",
+        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. MD5 schnell und gebrochen, sehr viele Versuche pro Sekunde",
         "punkte": 2
        },
        {
-        "text": "ohne Salt gleicher Hash bei gleichem Passwort, Rainbow Tables wirken",
+        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. ohne Salt gleicher Hash bei gleichem Passwort, Rainbow Tables wirken",
         "punkte": 2
        },
        {
-        "text": "Vergleich mit == bricht beim ersten Unterschied ab, Laufzeit verrät Hinweise",
+        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. Vergleich mit == bricht beim ersten Unterschied ab, Laufzeit verrät Hinweise",
         "punkte": 2
        }
       ],
@@ -4448,15 +4457,15 @@
       ],
       "hinweise": [
        {
-        "text": "erste Schwäche mit Risiko",
+        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. duplizierter Code: Änderung an allen Stellen nötig",
         "punkte": 2
        },
        {
-        "text": "zweite Schwäche mit Risiko",
+        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. magische Zahlen: Bedeutung unklar",
         "punkte": 2
        },
        {
-        "text": "dritte Schwäche mit Risiko",
+        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. Typ als Zeichenkette oder return 0: Fehler fallen spät oder nie auf",
         "punkte": 2
        }
       ],
@@ -4694,11 +4703,11 @@
       ],
       "hinweise": [
        {
-        "text": "abstrakte Klasse: Attribute, Konstruktoren, fertige Methoden; nur eine Oberklasse",
+        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. abstrakte Klasse: Attribute, Konstruktoren, fertige Methoden; nur eine Oberklasse",
         "punkte": 2
        },
        {
-        "text": "Interface: Vertrag aus Methoden ohne Zustand; mehrere Interfaces je Klasse",
+        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Interface: Vertrag aus Methoden ohne Zustand; mehrere Interfaces je Klasse",
         "punkte": 2
        }
       ]
@@ -6044,15 +6053,15 @@
       ],
       "hinweise": [
        {
-        "text": "Cookie: HttpOnly verhindert das Lesen durch JavaScript, dazu Secure und SameSite",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Cookie: HttpOnly verhindert das Lesen durch JavaScript, dazu Secure und SameSite",
         "punkte": 2
        },
        {
-        "text": "Browser: Content-Security-Policy, nur eigene Skripte, keine Inline-Skripte",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Browser: Content-Security-Policy, nur eigene Skripte, keine Inline-Skripte",
         "punkte": 2
        },
        {
-        "text": "Eingabe: Länge begrenzen, erwartete Zeichen, Template-Engine mit automatischer Kodierung",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Eingabe: Länge begrenzen, erwartete Zeichen, Template-Engine mit automatischer Kodierung",
         "punkte": 2
        }
       ]
@@ -6069,7 +6078,7 @@
    "firma": "Fahrradverleih Kuhlmann",
    "ausgangssituation": [
     "Der Fahrradverleih Kuhlmann zeigt in seiner App das Wetter an. Dafür wird ein kostenpflichtiger Wetterdienst genutzt. Bei einem Code-Review fällt in der Datei wetter.py der Code aus Anlage 1 auf.",
-    "Die Datei liegt seit acht Monaten in einem Git-Repository, das auch eine externe Agentur lesen darf. Der Wetterdienst berechnet vereinfacht angenommen 0,002 € je Anfrage."
+    "Die Datei liegt seit acht Monaten in einem Git-Repository, das auch eine externe Agentur lesen darf. Der Wetterdienst berechnet vereinfacht angenommen 0,002 € je Anfrage. Er nimmt den Schlüssel auch im Kopf der Anfrage an (Authorization: Bearer <Schlüssel>)."
    ],
    "anlagen": [
     {
@@ -6111,15 +6120,15 @@
       ],
       "hinweise": [
        {
-        "text": "Schlüssel für alle mit Lesezugriff sichtbar, bleibt auch nach dem Löschen in der Git-Historie",
+        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Schlüssel für alle mit Lesezugriff sichtbar, bleibt auch nach dem Löschen in der Git-Historie",
         "punkte": 2
        },
        {
-        "text": "Schlüssel in der URL landet in Protokollen von Proxys und Servern",
+        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Schlüssel in der URL landet in Protokollen von Proxys und Servern",
         "punkte": 2
        },
        {
-        "text": "Fremde stellen Anfragen auf Kosten des Verleihs oder brauchen das Kontingent auf",
+        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Fremde stellen Anfragen auf Kosten des Verleihs oder brauchen das Kontingent auf",
         "punkte": 2
        }
       ],
@@ -6209,10 +6218,10 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Schritte, die nach dem Fund nötig sind."
+       "Beschreiben Sie drei Schritte, die nach dem Fund nötig sind."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -6224,15 +6233,15 @@
       ],
       "hinweise": [
        {
-        "text": "Schlüssel sofort widerrufen und neu erzeugen",
+        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. Schlüssel sofort widerrufen und neu erzeugen",
         "punkte": 2
        },
        {
-        "text": "Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen",
+        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen",
         "punkte": 2
        },
        {
-        "text": "neuen Schlüssel nur in Umgebung oder Geheimnisspeicher ablegen",
+        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. neuen Schlüssel nur in Umgebung oder Geheimnisspeicher ablegen",
         "punkte": 2
        }
       ]
@@ -6478,11 +6487,11 @@
         "punkte": 2
        },
        {
-        "text": "int(anzahl) in try, ValueError als Fehler anzahl",
+        "text": "int(anzahl) in try",
         "punkte": 2
        },
        {
-        "text": "Ergebnis: (3) [name, plz], (4) [anzahl]",
+        "text": "ValueError als Fehler anzahl in die Liste, kein Abbruch",
         "punkte": 2
        }
       ],
@@ -6787,11 +6796,11 @@
       ],
       "hinweise": [
        {
-        "text": "400 und 404: Anfrage bzw. Ressource fehlerhaft, Wiederholung liefert dasselbe",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 400 und 404: Anfrage bzw. Ressource fehlerhaft, Wiederholung liefert dasselbe",
         "punkte": 2
        },
        {
-        "text": "401: zuerst Token erneuern; wiederholt werden nur vorübergehende Fehler (429, 5xx)",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 401: zuerst Token erneuern; wiederholt werden nur vorübergehende Fehler (429, 5xx)",
         "punkte": 2
        }
       ]
@@ -6848,7 +6857,10 @@
           "loesung": [
            "0,5",
            "0.5",
-           "0,5 s"
+           "0,5 s",
+           "0,5s",
+           "0.5 s",
+           "0.5s"
           ],
           "punkte": 1
          }
@@ -6861,7 +6873,8 @@
            "1",
            "1,0",
            "1.0",
-           "1 s"
+           "1 s",
+           "1s"
           ],
           "punkte": 1
          }
@@ -6872,7 +6885,8 @@
          {
           "loesung": [
            "5",
-           "5 s"
+           "5 s",
+           "5s"
           ],
           "punkte": 1
          }
@@ -6957,7 +6971,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Ablauf in Python mit einer Obergrenze von 3 s je Wartezeit; nach dem letzten Versuch wird nicht mehr gewartet."
+       "Erstellen Sie den Ablauf in Python mit einer Obergrenze von 3 s je Wartezeit, auch bei Retry-After; nach dem letzten Versuch wird nicht mehr gewartet."
       ],
       "punkte": 7,
       "antwort": {
@@ -6976,7 +6990,7 @@
        "      raise RuntimeError(f\"Fehler {antwort.status}\")",
        "    if versuch == max_versuche:",
        "      break",
-       "    warte = antwort.retry_after or min(3.0, 0.5 * 2 ** (versuch - 1))",
+       "    warte = min(3.0, antwort.retry_after or 0.5 * 2 ** (versuch - 1))",
        "    time.sleep(warte)",
        "  raise RuntimeError(\"aufgegeben\")"
       ],
@@ -6994,7 +7008,7 @@
         "punkte": 1
        },
        {
-        "text": "Wartezeit Retry-After oder min(3, 0,5 · 2^(versuch − 1))",
+        "text": "Wartezeit min(3, Retry-After oder 0,5 · 2^(versuch − 1))",
         "punkte": 2
        }
       ],
@@ -7087,7 +7101,8 @@
          "name": "Ausgabe",
          "art": "text",
          "loesung": [
-          "{\"nr\": 17, \"name\": \"Jörg Brandt\", \"eintritt\": \"2019-11-15\", \"beitrag\": \"96.00\", \"trainer\": true, \"email\": null}"
+          "{\"nr\": 17, \"name\": \"Jörg Brandt\", \"eintritt\": \"2019-11-15\", \"beitrag\": \"96.00\", \"trainer\": true, \"email\": null}",
+          "{\"nr\":17,\"name\":\"Jörg Brandt\",\"eintritt\":\"2019-11-15\",\"beitrag\":\"96.00\",\"trainer\":true,\"email\":null}"
          ],
          "punkte": 3
         }
@@ -7131,10 +7146,10 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Arten der API-Versionierung, mit denen die inkompatible Änderung (Breaking Change) des Verbands abgefangen wird."
+       "Erläutern Sie drei Punkte: warum die Änderung des Verbands eine inkompatible Änderung (Breaking Change) ist und zwei Arten der API-Versionierung."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -7434,7 +7449,7 @@
       },
       "loesung": [
        "Speziell gebaute Dateien mit verschachtelten Entitäten können den Speicher füllen (Billion Laughs) oder externe Dateien nachladen (XXE).",
-       "Für Dateien aus fremden Quellen wird deshalb eine abgesicherte Bibliothek wie defusedxml genutzt und vorher gegen die XSD geprüft."
+       "Für Dateien aus fremden Quellen werden deshalb DTD und Entitäten verboten, zum Beispiel mit der abgesicherten Bibliothek defusedxml. Eine Prüfung gegen die XSD hilft dagegen nicht, weil die Entitäten schon beim Einlesen aufgelöst werden."
       ],
       "hinweise": [
        {
@@ -7442,7 +7457,7 @@
         "punkte": 2
        },
        {
-        "text": "Abhilfe: defusedxml, vorher gegen die XSD prüfen",
+        "text": "Abhilfe: DTD und Entitäten verbieten, zum Beispiel mit defusedxml",
         "punkte": 1
        }
       ]
@@ -7534,15 +7549,15 @@
       ],
       "hinweise": [
        {
-        "text": "magische Zahlen, Bedeutung nur im Kommentar",
+        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. magische Zahlen, Bedeutung nur im Kommentar",
         "punkte": 2
        },
        {
-        "text": "ungültige Werte wie 7 möglich",
+        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. ungültige Werte wie 7 möglich",
         "punkte": 2
        },
        {
-        "text": "keine Regeln für Übergänge, jeder Code setzt beliebig",
+        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. keine Regeln für Übergänge, jeder Code setzt beliebig",
         "punkte": 2
        }
       ],
@@ -7643,14 +7658,17 @@
          "wechsle(IN_ARBEIT)",
          {
           "loesung": [
-           "ja"
+           "ja",
+           "gelingt"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "IN_ARBEIT",
-           "in Arbeit"
+           "in Arbeit",
+           "IN ARBEIT",
+           "Status.IN_ARBEIT"
           ],
           "punkte": 1
          }
@@ -7659,14 +7677,17 @@
          "wechsle(ABGEHOLT)",
          {
           "loesung": [
-           "nein"
+           "nein",
+           "Ausnahme"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "IN_ARBEIT",
-           "in Arbeit"
+           "in Arbeit",
+           "IN ARBEIT",
+           "Status.IN_ARBEIT"
           ],
           "punkte": 1
          }
@@ -7675,14 +7696,15 @@
          "wechsle(FERTIG)",
          {
           "loesung": [
-           "ja"
+           "ja",
+           "gelingt"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "FERTIG",
-           "fertig"
+           "Status.FERTIG"
           ],
           "punkte": 1
          }
@@ -7691,14 +7713,15 @@
          "wechsle(STORNIERT)",
          {
           "loesung": [
-           "nein"
+           "nein",
+           "Ausnahme"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "FERTIG",
-           "fertig"
+           "Status.FERTIG"
           ],
           "punkte": 1
          }
@@ -7707,14 +7730,15 @@
          "wechsle(ABGEHOLT)",
          {
           "loesung": [
-           "ja"
+           "ja",
+           "gelingt"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "ABGEHOLT",
-           "abgeholt"
+           "Status.ABGEHOLT"
           ],
           "punkte": 1
          }
@@ -8218,18 +8242,24 @@
          {
           "loesung": [
            "6,00",
+           "6.00",
            "6",
            "6,00 €",
-           "6.00"
+           "6,00€",
+           "6.00 €",
+           "6.00€"
           ],
           "punkte": 2
          },
          {
           "loesung": [
            "8,00",
+           "8.00",
            "8",
            "8,00 €",
-           "8.00"
+           "8,00€",
+           "8.00 €",
+           "8.00€"
           ],
           "punkte": 2
          }
@@ -8239,18 +8269,24 @@
          {
           "loesung": [
            "4,00",
+           "4.00",
            "4",
            "4,00 €",
-           "4.00"
+           "4,00€",
+           "4.00 €",
+           "4.00€"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "6,00",
+           "6.00",
            "6",
            "6,00 €",
-           "6.00"
+           "6,00€",
+           "6.00 €",
+           "6.00€"
           ],
           "punkte": 1
          }
@@ -8592,7 +8628,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden."
+       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden. Zählen Sie dabei im k-ten Durchlauf die 10 · k Zeichen des neuen Gesamttexts."
       ],
       "punkte": 4,
       "antwort": {
@@ -8842,7 +8878,8 @@
          "(2)",
          {
           "loesung": [
-           "NullReferenceException"
+           "NullReferenceException",
+           "System.NullReferenceException"
           ],
           "punkte": 1
          }
@@ -8853,7 +8890,10 @@
           "loesung": [
            "\"\"",
            "leer",
-           "leere Zeichenkette"
+           "leere Zeichenkette",
+           "leerer String",
+           "''",
+           "string.Empty"
           ],
           "punkte": 1
          }
@@ -8862,7 +8902,8 @@
          "(4)",
          {
           "loesung": [
-           "NullReferenceException"
+           "NullReferenceException",
+           "System.NullReferenceException"
           ],
           "punkte": 1
          }
@@ -8884,7 +8925,7 @@
       "nr": "b",
       "operator": "korrigieren",
       "text": [
-       "Korrigieren Sie OrtAnzeige mit dem Operator ?. und einer geeigneten Prüfung so, dass statt eines Absturzes UNBEKANNT angezeigt wird, auch bei leerem Ort."
+       "Korrigieren Sie OrtAnzeige mit dem Operator ?., einer geeigneten Prüfung und einem als nullable gekennzeichneten Parameter so, dass statt eines Absturzes UNBEKANNT angezeigt wird, auch bei leerem Ort."
       ],
       "punkte": 5,
       "antwort": {
@@ -8981,10 +9022,10 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Punkten, wie Nullable Reference Types (string?) in C# solche Fehler schon beim Übersetzen sichtbar machen."
+       "Beschreiben Sie in drei Punkten, wie Nullable Reference Types (string?) in C# solche Fehler schon beim Übersetzen sichtbar machen."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -9124,7 +9165,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie ein Interface IBestellungen, passen Sie RabattDienst mit Konstruktorinjektion an und erstellen Sie eine Fake-Klasse für Tests."
+       "Erstellen Sie ein Interface IBestellungen, die mit Konstruktorinjektion angepasste Klasse RabattDienst und eine Fake-Klasse für Tests. Die SQL-Klasse soll das Interface ebenfalls umsetzen und ihre Verbindung aus der Konfiguration lesen."
       ],
       "punkte": 8,
       "antwort": {
@@ -9197,7 +9238,8 @@
            "5 %",
            "5",
            "5%",
-           "0,05"
+           "0,05",
+           "0.05"
           ],
           "punkte": 1
          }
@@ -9211,7 +9253,9 @@
            "10",
            "10%",
            "0,10",
-           "0,1"
+           "0.10",
+           "0,1",
+           "0.1"
           ],
           "punkte": 1
          }
@@ -9298,20 +9342,20 @@
    ],
    "aufgabe": {
     "titel": "Speicherüberlauf in einer Bildbearbeitung beheben",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Punkte: wie der Garbage Collector entscheidet, ob ein Objekt entfernt werden kann, und warum die Bilder im Verlauf nie freigegeben werden."
+       "Erläutern Sie drei Punkte: wie der Garbage Collector entscheidet, ob ein Objekt entfernt werden kann, warum die Bilder im Verlauf nie freigegeben werden und was das Schlüsselwort static für mehrere gleichzeitige Bearbeitungen bedeutet."
       ],
-      "punkte": 5,
-      "angaben": 2,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 6
+       "zeilen": 7
       },
       "loesung": [
        "Ein Objekt wird entfernt, wenn es von keiner Wurzel (lokale Variablen, statische Felder, aktive Threads) mehr erreichbar ist.",
@@ -9329,8 +9373,8 @@
         "punkte": 2
        },
        {
-        "text": "alle Bearbeitungen teilen denselben Verlauf",
-        "punkte": 1
+        "text": "static: alle Bearbeitungen teilen denselben Verlauf",
+        "punkte": 2
        }
       ],
       "anlagen": [
@@ -9371,7 +9415,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele vollständige Kopien in den Heap passen."
+       "Berechnen Sie, wie viele vollständige Kopien in den Heap passen. Das bearbeitete Bild selbst wird dabei nicht betrachtet."
       ],
       "punkte": 3,
       "antwort": {
@@ -9448,12 +9492,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "MiB",
-       "ergebnis": 457.76,
+       "ergebnis": 457.755,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, 457,76 MiB."
+       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, 457,76 MiB (mit gerundetem Wert aus ba) 5 · 91,55 = 457,75 MiB, beides zählt)."
       ],
       "hinweise": [
        {
@@ -9594,7 +9638,7 @@
        "  }",
        "}",
        "Beide Threads sperren immer zuerst das Konto mit der kleineren Nummer 1001, damit ist zyklisches Warten ausgeschlossen.",
-       "Überweisungen auf dasselbe Konto sollten vorher abgelehnt werden."
+       "Bei einer Überweisung auf dasselbe Konto blockiert synchronized nicht, weil Java-Sperren wiedereintrittsfähig (reentrant) sind; fachlich sollte sie trotzdem vorher abgelehnt werden."
       ],
       "hinweise": [
        {
@@ -9610,7 +9654,7 @@
         "punkte": 1
        },
        {
-        "text": "zyklisches Warten ausgeschlossen, Überweisung auf dasselbe Konto abgelehnt",
+        "text": "zyklisches Warten ausgeschlossen, weil alle Threads in derselben Reihenfolge sperren",
         "punkte": 1
        }
       ],
@@ -9638,16 +9682,16 @@
          {
           "loesung": [
            "380,00",
-           "380",
-           "380.00"
+           "380.00",
+           "380"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "420,00",
-           "420",
-           "420.00"
+           "420.00",
+           "420"
           ],
           "punkte": 1
          }
@@ -9657,16 +9701,16 @@
          {
           "loesung": [
            "430,00",
-           "430",
-           "430.00"
+           "430.00",
+           "430"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "370,00",
-           "370",
-           "370.00"
+           "370.00",
+           "370"
           ],
           "punkte": 1
          }
@@ -9676,16 +9720,16 @@
          {
           "loesung": [
            "30,00",
-           "30",
-           "30.00"
+           "30.00",
+           "30"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "770,00",
-           "770",
-           "770.00"
+           "770.00",
+           "770"
           ],
           "punkte": 1
          }
@@ -9695,16 +9739,16 @@
          {
           "loesung": [
            "30,00",
-           "30",
-           "30.00"
+           "30.00",
+           "30"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "770,00",
-           "770",
-           "770.00"
+           "770.00",
+           "770"
           ],
           "punkte": 1
          }
@@ -9807,8 +9851,7 @@
          "(1)",
          {
           "loesung": [
-           "/srv/portal/mandanten/m-087/bilanz.pdf",
-           "/srv/portal/mandanten/m-114/../m-087/bilanz.pdf"
+           "/srv/portal/mandanten/m-087/bilanz.pdf"
           ],
           "punkte": 1
          }
@@ -9927,11 +9970,11 @@
       ],
       "hinweise": [
        {
-        "text": "Dateien nur über eine Kennung aus der Datenbank ausliefern, Pfad intern ermitteln",
+        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Dateien nur über eine Kennung aus der Datenbank ausliefern, Pfad intern ermitteln",
         "punkte": 2
        },
        {
-        "text": "Webdienst mit minimalen Rechten (nur Lesen auf Mandantenordner) oder Protokollierung jedes Downloads mit Warnung bei Auffälligkeiten",
+        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Webdienst mit minimalen Rechten (nur Lesen auf Mandantenordner) oder Protokollierung jedes Downloads mit Warnung bei Auffälligkeiten",
         "punkte": 2
        }
       ]
@@ -10080,7 +10123,8 @@
           "loesung": [
            "470,40",
            "470.40",
-           "470,4"
+           "470,4",
+           "470.4"
           ],
           "punkte": 1
          }
@@ -10100,8 +10144,8 @@
          {
           "loesung": [
            "950,00",
-           "950",
-           "950.00"
+           "950.00",
+           "950"
           ],
           "punkte": 1
          }
@@ -10121,8 +10165,8 @@
          {
           "loesung": [
            "2366,00",
-           "2366",
            "2366.00",
+           "2366",
            "2.366,00"
           ],
           "punkte": 1
@@ -10144,7 +10188,8 @@
           "loesung": [
            "126,90",
            "126.90",
-           "126,9"
+           "126,9",
+           "126.9"
           ],
           "punkte": 1
          }
@@ -10335,7 +10380,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ergänzen Sie die Tabelle mit den Luhn-Summen beider Eingaben."
+       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ergänzen Sie die Tabelle mit den Luhn-Summen beider Eingaben und ob die Eingabe gültig ist."
       ],
       "punkte": 4,
       "antwort": {
@@ -10544,7 +10589,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Eine Kassiererin tippt bei einem anderen Artikel statt ...16... versehentlich ...61... ein. Die 1 stand an einer Stelle mit Gewicht 1, die 6 an einer Stelle mit Gewicht 3. Berechnen Sie, um wie viel sich die gewichtete Summe ändert."
+       "Eine Kassiererin tippt bei einem anderen Artikel statt ...16... versehentlich ...61... ein. Die 1 stand an einer Stelle mit Gewicht 1, die 6 an einer Stelle mit Gewicht 3. Berechnen Sie, um wie viel die gewichtete Summe dadurch kleiner wird."
       ],
       "punkte": 3,
       "antwort": {
@@ -10557,7 +10602,7 @@
       "loesung": [
        "Vorher beträgt der Beitrag 1 * 1 + 6 * 3 = 19.",
        "Nach der Vertauschung beträgt er 6 * 1 + 1 * 3 = 9.",
-       "Die Summe ändert sich um 10."
+       "Die Summe wird um 10 kleiner."
       ],
       "hinweise": [
        {
@@ -11258,15 +11303,15 @@
       ],
       "hinweise": [
        {
-        "text": "neuer Patient zu sortierter Liste: nur dieses Element wandert an seine Stelle",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. neuer Patient zu sortierter Liste: nur dieses Element wandert an seine Stelle",
         "punkte": 2
        },
        {
-        "text": "bei fast sortierten Daten nur wenige Verschiebungen",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. bei fast sortierten Daten nur wenige Verschiebungen",
         "punkte": 2
        },
        {
-        "text": "stabil und ohne zusätzlichen Speicher, reicht für die kleine Liste",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. stabil und ohne zusätzlichen Speicher, reicht für die kleine Liste",
         "punkte": 2
        }
       ]
@@ -11618,6 +11663,7 @@
            "18, 52",
            "[18, 52]",
            "18,52",
+           "18.52",
            "18 52"
           ],
           "punkte": 1
@@ -11630,6 +11676,7 @@
            "7, 33",
            "[7, 33]",
            "7,33",
+           "7.33",
            "7 33"
           ],
           "punkte": 1
@@ -11654,6 +11701,7 @@
            "4, 61",
            "[4, 61]",
            "4,61",
+           "4.61",
            "4 61"
           ],
           "punkte": 1
@@ -11666,6 +11714,7 @@
            "15, 29",
            "[15, 29]",
            "15,29",
+           "15.29",
            "15 29"
           ],
           "punkte": 1
@@ -11785,13 +11834,13 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 51.27,
-       "toleranz": 0.005,
+       "ergebnis": 51.26,
+       "toleranz": 0.01,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Bei O(n log n) wächst die Zeit um 64 * log2(64 000) / log2(1 000), das sind etwa 64 * 15,97 / 9,97 = 102,5.",
-       "Mergesort braucht damit 0,5 s * 102,53 = 51,27 Sekunden (mit ungerundeten Logarithmen)."
+       "Mergesort braucht damit 0,5 s * 102,53 = 51,27 Sekunden (mit ungerundeten Logarithmen); mit gerundeten Zwischenwerten entstehen 51,25 oder 51,26, auch das zählt."
       ],
       "hinweise": [
        {
@@ -12808,7 +12857,8 @@
           "loesung": [
            "1200",
            "1 200",
-           "1.200"
+           "1.200",
+           "1,200"
           ],
           "punkte": 1
          }
@@ -13057,11 +13107,11 @@
       ],
       "hinweise": [
        {
-        "text": "jeder Aufruf erzeugt zwei weitere, dieselben Werte werden immer wieder neu berechnet (wege(3) dreimal für n = 6)",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. jeder Aufruf erzeugt zwei weitere, dieselben Werte werden immer wieder neu berechnet (wege(3) dreimal für n = 6)",
         "punkte": 2
        },
        {
-        "text": "Aufrufe wachsen wie die Fibonacci-Zahlen, etwa 1,6^n, für n = 40 über 100 Millionen",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. Aufrufe wachsen wie die Fibonacci-Zahlen, etwa 1,6^n, für n = 40 über 100 Millionen",
         "punkte": 2
        }
       ],
