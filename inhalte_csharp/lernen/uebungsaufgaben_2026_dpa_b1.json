@@ -4765,11 +4765,11 @@
        "ergebnis": 6.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 7.2
+       "ersatz_ergebnis": 7.6
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 9 Übergaben."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 9,5 Übergaben."
       },
       "loesung": [
        "8,5 · 0,8 = 6,8 Arbeitstage"
@@ -4823,11 +4823,11 @@
        "ergebnis": 4.4,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4.8
+       "ersatz_ergebnis": 5.2
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 6 Übergaben."
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 6,5 Übergaben."
       },
       "loesung": [
        "5,5 · 0,8 = 4,4 Arbeitstage (Ersparnis 6,8 − 4,4 = 2,4 Arbeitstage je Auftrag)"
@@ -6526,11 +6526,11 @@
        "ergebnis": 53,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 55
+       "ersatz_ergebnis": 54
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 4, 24, 16, 8 und 3 min."
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 4, 24, 16, 8 und 2 min."
       },
       "loesung": [
        "3 + 25 + 15 + 7 + 3 = 53 min"
@@ -7950,11 +7950,11 @@
        "ergebnis": 19.34,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 21.80
+       "ersatz_ergebnis": 23.00
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit den Anteilen 0,6, 0,3 und 0,1 und den Zeiten 8, 30 und 80 min."
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit den Anteilen 0,6, 0,3 und 0,1 und den Zeiten 9, 32 und 80 min."
       },
       "loesung": [
        "0,65 · 8 + 0,28 · 30 + 0,07 · 82 = 5,2 + 8,4 + 5,74 = 19,34 min"
@@ -8573,13 +8573,13 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe in PT (Personentagen)."
+       "Das Reisebüro schätzt A6 nachträglich auf 8 PT, alle anderen Schätzungen bleiben. Passt eine Anforderung nicht mehr ins Budget, wird die nächste geprüft. Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe in PT (Personentagen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "PT",
-       "ergebnis": 29,
+       "ergebnis": 28,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -8587,11 +8587,12 @@
        "1"
       ],
       "loesung": [
-       "8 + 3 + 5 + 4 + 3 + 6 = 29 PT"
+       "Must und Should 8 + 3 + 5 + 4 + 3 = 23 PT",
+       "A6 mit 8 PT passt nicht mehr (31 PT), A7 mit 5 PT passt: 23 + 5 = 28 PT"
       ],
       "hinweise": [
        {
-        "text": "Summe A1 bis A6",
+        "text": "A6 passt nicht mehr, A7 passt",
         "punkte": 1
        }
       ]
@@ -8600,7 +8601,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Buchungsprozess der ersten Ausbaustufe in BPMN-Textform mit den Pools Verein und Reisebüro, sodass alle Anforderungen der ersten Ausbaustufe (A1 bis A6) sichtbar sind."
+       "Erstellen Sie den Buchungsprozess der ersten Ausbaustufe in BPMN-Textform mit den Pools Verein und Reisebüro, sodass die Must- und Should-Anforderungen A1 bis A5 sichtbar sind."
       ],
       "punkte": 9,
       "antwort": {
@@ -8608,7 +8609,7 @@
        "zeilen": 8
       },
       "loesung": [
-       "Pool Verein: (Start: Reise beschlossen) → [Gruppe online anmelden (A1)] → [Sitzplätze wählen (A6)] → (Nachricht: Anzahlungsaufforderung erhalten) → [Anzahlung überweisen] → (Nachricht: Erinnerung Restzahlung erhalten) → [Restzahlung überweisen] → (Ende: Reise gebucht und bezahlt)",
+       "Pool Verein: (Start: Reise beschlossen) → [Gruppe online anmelden (A1)] → (Nachricht: Anzahlungsaufforderung erhalten) → [Anzahlung überweisen] → (Nachricht: Erinnerung Restzahlung erhalten) → [Restzahlung überweisen] → (Ende: Reise gebucht und bezahlt)",
        "Pool Reisebüro: (Start, Nachricht: Gruppenanmeldung eingegangen) → [Anzahlung automatisch anfordern (A3)] → [Teilnehmerliste an Busunternehmen senden (A2)] → [Zimmerliste an Hotel senden (A4)] → (Zwischenereignis, Zeit: 4 Wochen vor Abreise) → [Erinnerung Restzahlung senden (A5)] → (Ende: Buchung abgeschlossen)",
        "Nachrichtenflüsse: Anmeldung Verein → Reisebüro, Anzahlungsaufforderung und Erinnerung Reisebüro → Verein, Zahlungen Verein → Reisebüro."
       ],
@@ -8618,7 +8619,7 @@
         "punkte": 2
        },
        {
-        "text": "A1 bis A3 und A6 als Aufgaben sichtbar",
+        "text": "A1 bis A3 als Aufgaben sichtbar",
         "punkte": 2
        },
        {
@@ -10302,7 +10303,7 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit einer Durchlaufzeit von 26 Arbeitstagen."
+       "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit einer Bearbeitungszeit von 1,5 Arbeitstagen und einer Durchlaufzeit von 28 Arbeitstagen."
       },
       "loesung": [
        "1,3125 / 21,3125 = 0,06158, also 6 % (mit den gerundeten Werten 1,31 / 21,31 ergibt sich 6,15 %, gerundet ebenfalls 6 %)"
@@ -10326,7 +10327,12 @@
        "einheit": "Arbeitstage",
        "ergebnis": 16.31,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16.50
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Bearbeitungszeit von 1,5 Arbeitstagen."
       },
       "loesung": [
        "Wartezeit 2 + 5 + 4 + 1 + 3 = 15 Arbeitstage; 15 + 1,3125 = 16,3125, gerundet 16,31 Arbeitstage"
@@ -10351,11 +10357,11 @@
        "ergebnis": 8.0,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8.2
+       "ersatz_ergebnis": 9.4
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit einer neuen Durchlaufzeit von 16 Arbeitstagen."
+       "text": "Falls Sie ca) oder da) nicht lösen konnten, rechnen Sie mit einer Bearbeitungszeit von 1,5 Arbeitstagen und einer neuen Durchlaufzeit von 16 Arbeitstagen."
       },
       "loesung": [
        "1,3125 / 16,3125 = 0,08046, also 8,0 % (mit den gerundeten Werten 1,31 / 16,31 ergibt sich 8,03 %, gerundet ebenfalls 8,0 %)"
@@ -11128,11 +11134,11 @@
        "ergebnis": 40.52,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 36.30
+       "ersatz_ergebnis": 35.00
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 75 Stunden."
+       "text": "Falls Sie cb) oder da) nicht lösen konnten, rechnen Sie mit 110 Stunden heute und 75 Stunden nach der Umstellung."
       },
       "loesung": [
        "6.678 − 4.247 = 2.431 min = 40,52 h"
@@ -15260,7 +15266,7 @@
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum G3 und G4 im Ergebnis fehlen."
+       "Erläutern Sie, warum im Ergebnis nicht alle Geräte aus Anlage 1 erscheinen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15336,7 +15342,12 @@
        "einheit": "%",
        "ergebnis": 4.2,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie für G2 mit einem Mittelwert von 52,6 mg/l."
       },
       "anlagen": [
        "1"
@@ -18964,11 +18975,11 @@
        "ergebnis": 0.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 0.30
+       "ersatz_ergebnis": 0.41
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie für K1 mit 0,50 und 0,30 und für K3 mit 0,20 und 0,30."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie für K1 mit 0,55 und 0,35 und für K3 mit 0,15 und 0,25."
       },
       "loesung": [
        "Wurzel(0,2² + 0²) = 0,20; beide Merkmale tragen jetzt vergleichbar bei"
@@ -19314,11 +19325,11 @@
        "ergebnis": 0.213,
        "toleranz": 0.0005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 0.180
+       "ersatz_ergebnis": 0.150
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,3."
+       "text": "Falls Sie a) oder ba) nicht lösen konnten, rechnen Sie mit 0,45 für den Wurzelknoten und 0,3 für den Split."
       },
       "loesung": [
        "0,48 − 0,267 = 0,213 (beim Kundentyp nur 0,08)"
@@ -19629,11 +19640,11 @@
        "ergebnis": 25.6,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 27.8
+       "ersatz_ergebnis": 28.6
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.200 Buch-, 100 DVD- und 500 E-Book-Ausleihen."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.150 Buch-, 100 DVD- und 500 E-Book-Ausleihen."
       },
       "anlagen": [
        "1"
@@ -19664,7 +19675,12 @@
        "einheit": "%",
        "ergebnis": 50,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 60
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 110 E-Book-Ausleihen im Januar und 176 im März."
       },
       "anlagen": [
        "1"
@@ -20227,7 +20243,12 @@
        "einheit": "Kisten",
        "ergebnis": 47.8,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 47.5
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit den Prognosen 505,00, 500,00 und 515,00 Kisten für die Wochen 2 bis 4."
       },
       "anlagen": [
        "1"
@@ -20258,7 +20279,12 @@
        "einheit": "Kisten",
        "ergebnis": 46.2,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 43.8
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit den Prognosen 510,00, 495,00 und 540,00 Kisten für die Wochen 2 bis 4."
       },
       "anlagen": [
        "1"
@@ -21118,11 +21144,11 @@
        "ergebnis": 0.886,
        "toleranz": 0.0005,
        "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 0.829
+       "ersatz_ergebnis": 0.771
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit Summe d² = 6."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit Summe d² = 8."
       },
       "anlagen": [
        "1"
@@ -25735,11 +25761,11 @@
        "ergebnis": 88.9,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 80.0
+       "ersatz_ergebnis": 85.7
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit einer Bindekapazität von 80 Büchern pro Tag."
+       "text": "Falls Sie a) oder da) nicht lösen konnten, rechnen Sie mit einer Ausbringung von 60 Büchern und einer Bindekapazität von 70 Büchern pro Tag."
       },
       "loesung": [
        "Neue Ausbringung = kleinste Tageskapazität = Druck mit 64 Büchern",
@@ -26326,31 +26352,35 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Amortisationszeit des Scanner-Abgleichs in Quartalen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Prozent der Scanner-Abgleich die Zahl aller Reklamationen voraussichtlich senkt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Quartalen",
-       "ergebnis": 2.29,
+       "einheit": "%",
+       "ergebnis": 21.84,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.25
+       "ersatz_ergebnis": 22.00
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Einsparung von 4.000,00 € je Quartal."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 220 vermiedenen Fällen je Quartal."
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "9.000 / 3.931,20 = 2,29 Quartale, also knapp sieben Monate"
+       "vermiedene Fälle 312 · 0,7 = 218,4",
+       "218,4 / 1.000 = 0,2184, also 21,84 %"
       ],
       "hinweise": [
        {
-        "text": "Investition durch Einsparung je Quartal",
+        "text": "vermiedene Fälle 218,4",
         "punkte": 1
        },
        {
-        "text": "Ergebnis in Quartalen",
+        "text": "bezogen auf alle 1.000 Reklamationen",
         "punkte": 1
        }
       ]
@@ -26368,11 +26398,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja: Die Investition setzt bei der größten Ursache an und hat sich nach gut zwei Quartalen bezahlt. Weil die 70 % eine Schätzung sind, wird die Wirkung nach einem Quartal neu gemessen."
+       "Ja: Die Investition setzt bei der größten Ursache an, senkt die Reklamationen insgesamt um gut ein Fünftel und spart 3.931,20 € je Quartal, sodass die 9.000,00 € nach gut zwei Quartalen wieder eingespielt sind. Weil die 70 % eine Schätzung sind, wird die Wirkung nach einem Quartal neu gemessen."
       ],
       "hinweise": [
        {
-        "text": "Entscheidung mit stichhaltiger Begründung, z. B. ja, weil die Investition bei der größten Ursache ansetzt und sich schnell bezahlt macht",
+        "text": "Entscheidung mit stichhaltiger Begründung, z. B. ja, weil die Investition bei der größten Ursache ansetzt, viele Reklamationen vermeidet und die Kosten schnell wieder einspielt",
         "punkte": 3
        }
       ]
@@ -26683,7 +26713,7 @@
      "zeilen": [
       [
        "vorher",
-       "35 | 42 | 28 | 56 | 38 | 45 | 31 | 40 | 47 | 34"
+       "35 | 42 | 28 | 57 | 38 | 45 | 31 | 40 | 47 | 34"
       ],
       [
        "nachher",
@@ -26763,7 +26793,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für beide Messungen Mittelwert und Median in Minuten (Anlage 1), auf eine Nachkommastelle gerundet."
+       "Berechnen Sie für beide Messungen den Mittelwert und die Spannweite in Minuten (Anlage 1), auf eine Nachkommastelle gerundet."
       ],
       "punkte": 4,
       "antwort": {
@@ -26771,43 +26801,43 @@
        "spalten": [
         "Messung",
         "Mittelwert in min",
-        "Median in min"
+        "Spannweite in min"
        ],
        "zeilen": [
         [
          "vorher",
          {
           "loesung": [
-           "39,6",
-           "39.6",
-           "39,6 min",
-           "39,6min",
-           "39,6 Minuten",
-           "39,6Minuten",
-           "39.6 min",
-           "39.6min",
-           "39.6 Minuten",
-           "39.6Minuten"
+           "39,7",
+           "39.7",
+           "39,7 min",
+           "39,7min",
+           "39,7 Minuten",
+           "39,7Minuten",
+           "39.7 min",
+           "39.7min",
+           "39.7 Minuten",
+           "39.7Minuten"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "39,0",
-           "39.0",
-           "39,0 min",
-           "39,0min",
-           "39,0 Minuten",
-           "39,0Minuten",
-           "39.0 min",
-           "39.0min",
-           "39.0 Minuten",
-           "39.0Minuten",
-           "39",
-           "39 min",
-           "39min",
-           "39 Minuten",
-           "39Minuten"
+           "29,0",
+           "29.0",
+           "29,0 min",
+           "29,0min",
+           "29,0 Minuten",
+           "29,0Minuten",
+           "29.0 min",
+           "29.0min",
+           "29.0 Minuten",
+           "29.0Minuten",
+           "29",
+           "29 min",
+           "29min",
+           "29 Minuten",
+           "29Minuten"
           ],
           "punkte": 1
          }
@@ -26831,16 +26861,21 @@
          },
          {
           "loesung": [
-           "23,5",
-           "23.5",
-           "23,5 min",
-           "23,5min",
-           "23,5 Minuten",
-           "23,5Minuten",
-           "23.5 min",
-           "23.5min",
-           "23.5 Minuten",
-           "23.5Minuten"
+           "16,0",
+           "16.0",
+           "16,0 min",
+           "16,0min",
+           "16,0 Minuten",
+           "16,0Minuten",
+           "16.0 min",
+           "16.0min",
+           "16.0 Minuten",
+           "16.0Minuten",
+           "16",
+           "16 min",
+           "16min",
+           "16 Minuten",
+           "16Minuten"
           ],
           "punkte": 1
          }
@@ -26851,8 +26886,8 @@
        "1"
       ],
       "loesung": [
-       "vorher: Summe 396, Mittelwert 39,6; sortiert 28, 31, 34, 35, 38, 40, 42, 45, 47, 56, Median (38 + 40) / 2 = 39",
-       "nachher: Summe 228, Mittelwert 22,8; sortiert 15, 18, 19, 20, 23, 24, 25, 26, 27, 31, Median (23 + 24) / 2 = 23,5"
+       "vorher: Summe 397, Mittelwert 39,7; Spannweite 57 − 28 = 29",
+       "nachher: Summe 228, Mittelwert 22,8; Spannweite 31 − 15 = 16"
       ]
      },
      {
@@ -26865,7 +26900,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 42.4,
+       "ergebnis": 42.6,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 40.0
@@ -26875,11 +26910,11 @@
        "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit Mittelwerten von 40 und 24 Minuten."
       },
       "loesung": [
-       "(39,6 − 22,8) / 39,6 = 0,4242, also 42,4 %"
+       "(39,7 − 22,8) / 39,7 = 0,4257, also 42,6 %"
       ],
       "hinweise": [
        {
-        "text": "Differenz 16,8 Minuten",
+        "text": "Differenz 16,9 Minuten",
         "punkte": 1
        },
        {
@@ -26919,7 +26954,7 @@
       "nr": "db",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Praxis neben dem Mittelwert auch den Median betrachten sollte."
+       "Erläutern Sie, warum die Praxis ihr Ziel nicht allein über die mittlere Wartezeit festlegen sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -26928,11 +26963,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Mittelwert reagiert stark auf einzelne sehr lange Wartezeiten, etwa bei einem Notfall. Der Median ist robust gegen solche Ausreißer und zeigt, wie lange die typische Patientin oder der typische Patient wartet; weichen beide stark ab, gibt es Ausreißer."
+       "Der Mittelwert gleicht lange Wartezeiten durch kurze aus: Nach dem Versuch liegt er unter 25 Minuten, trotzdem warten noch 30 % der Patientinnen und Patienten länger, einer 31 Minuten. Für die Zufriedenheit zählt die einzelne lange Wartezeit; die Praxis sollte zusätzlich einen Höchstanteil über 25 Minuten oder eine Obergrenze festlegen."
       ],
       "hinweise": [
        {
-        "text": "Mittelwert ausreißerempfindlich, Median robust und zeigt die typische Wartezeit",
+        "text": "Mittelwert gleicht aus, sodass einzelne lange Wartezeiten verborgen bleiben",
         "punkte": 3
        }
       ]
@@ -27389,11 +27424,11 @@
        "ergebnis": 22.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 22.0
+       "ersatz_ergebnis": 22.2
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 20, 35, 15, 30 und 10 Tagen."
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 20, 36, 15, 30 und 10 Tagen."
       },
       "loesung": [
        "(21 + 37 + 14 + 33 + 9) / 5 = 114 / 5 = 22,8 Tage"
@@ -27422,11 +27457,11 @@
        "ergebnis": 20.3,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 17.5
+       "ersatz_ergebnis": 18.0
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 20, 35, 15, 30 und 10 Tagen."
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 20, 36, 15, 30 und 10 Tagen."
       },
       "loesung": [
        "Mit Nachforderung (B2, B4): (37 + 33) / 2 = 35 Tage; ohne Nachforderung (B1, B3, B5): (21 + 14 + 9) / 3 = 14,67 Tage",
@@ -27711,16 +27746,16 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Amortisationszeit der Einrichtung in Monaten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Einsparung im ersten Jahr nach Abzug der einmaligen Einrichtung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Monaten",
-       "ergebnis": 3.32,
+       "einheit": "€",
+       "ergebnis": 25125.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3.84
+       "ersatz_ergebnis": 20400.00
       },
       "ersatzwert": {
        "bezug": "1ba",
@@ -27731,7 +27766,7 @@
       ],
       "loesung": [
        "monatliche Einsparung 4.275,00 − 1.381,25 = 2.893,75 €",
-       "9.600 / 2.893,75 = 3,32 Monate, also im vierten Monat"
+       "12 · 2.893,75 = 34.725,00 €; 34.725,00 − 9.600,00 = 25.125,00 €"
       ],
       "hinweise": [
        {
@@ -27739,7 +27774,7 @@
         "punkte": 1
        },
        {
-        "text": "Einrichtung durch monatliche Einsparung",
+        "text": "Jahreseinsparung minus Einrichtung",
         "punkte": 1
        }
       ]
@@ -28887,8 +28922,8 @@
    "herkunft": 426,
    "firma": "SV Eintracht Wacholderfeld",
    "ausgangssituation": [
-    "Der SV Eintracht Wacholderfeld hat jährlich etwa 120 Neuaufnahmen; die Aufnahme läuft ehrenamtlich nach Anlage 1. Je Aufnahme fallen insgesamt 35 Minuten Arbeit an.",
-    "Bei jedem zehnten Antrag ist die IBAN unleserlich; jede Rückfrage kostet 15 Minuten. Ein Online-Formular mit Anbindung an eine Vereinssoftware senkt die Arbeit je Aufnahme auf 8 Minuten; Rückfragen zur IBAN entfallen. Die Software kostet 300,00 € im Jahr."
+    "Der SV Eintracht Wacholderfeld hat jährlich etwa 120 Neuaufnahmen; die Aufnahme läuft ehrenamtlich nach Anlage 1. Je Aufnahme fallen im Mittel 35 Minuten Arbeit an, Rückfragen eingerechnet.",
+    "Bei jedem zehnten Antrag ist die IBAN unleserlich und muss beim neuen Mitglied erfragt werden. Ein Online-Formular mit Anbindung an eine Vereinssoftware senkt die Arbeit je Aufnahme auf 8 Minuten; Rückfragen zur IBAN entfallen. Die Software kostet 300,00 € im Jahr."
    ],
    "anlagen": [
     {
@@ -28981,7 +29016,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Zeitaufwand für die Aufnahmen heute ohne Rückfragen in Stunden."
+       "Berechnen Sie den jährlichen Zeitaufwand für die Aufnahmen heute in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -29005,22 +29040,22 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Zeitaufwand für Rückfragen wegen unleserlicher IBAN in Stunden."
+       "Berechnen Sie, um wie viel Prozent das Online-Formular die Arbeit je Aufnahme senkt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 3,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 77.14,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "120 / 10 = 12 Rückfragen · 15 = 180 Minuten = 3 Stunden"
+       "(35 − 8) / 35 = 0,7714, also 77,14 %"
       ],
       "hinweise": [
        {
-        "text": "12 Rückfragen",
+        "text": "Ersparnis je Aufnahme bezogen auf 35 Minuten",
         "punkte": 1
        }
       ]
@@ -29029,52 +29064,19 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Zeitersparnis je Aufnahme durch das Online-Formular in Minuten, Rückfragen eingerechnet. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 28.5,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Rückfragen je Aufnahme im Mittel 15 / 10 = 1,5 Minuten; heute 35 + 1,5 = 36,5 Minuten; Ersparnis 36,5 − 8 = 28,5 Minuten"
-      ],
-      "hinweise": [
-       {
-        "text": "Rückfragen anteilig je Aufnahme",
-        "punkte": 1
-       },
-       {
-        "text": "heutiger Aufwand mit Rückfragen minus 8 Minuten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cd",
-      "operator": "berechnen",
-      "text": [
        "Berechnen Sie die Softwarekosten je eingesparter Stunde in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 5.26,
+       "ergebnis": 5.56,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5.00
-      },
-      "ersatzwert": {
-       "bezug": "1cc",
-       "text": "Falls Sie cc) nicht lösen konnten, rechnen Sie mit 30 Minuten Ersparnis je Aufnahme."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Ersparnis im Jahr 120 · 28,5 = 3.420 Minuten = 57 Stunden",
-       "300 / 57 = 5,26 € je Stunde"
+       "Ersparnis im Jahr 120 · (35 − 8) = 3.240 Minuten = 54 Stunden",
+       "300 / 54 = 5,555…, gerundet 5,56 € je Stunde"
       ],
       "hinweise": [
        {
@@ -29083,6 +29085,36 @@
        },
        {
         "text": "Jahreskosten durch eingesparte Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "berechnen",
+      "text": [
+       "Der Verein erwartet mehr Neuaufnahmen, wenn die Anmeldung online möglich ist. Berechnen Sie, wie viele Neuaufnahmen im Jahr mindestens nötig sind, damit die Softwarekosten je eingesparter Stunde höchstens 2,00 € betragen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Neuaufnahmen",
+       "ergebnis": 334,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ersparnis je Aufnahme 35 − 8 = 27 Minuten",
+       "nötige Ersparnis 300 / 2 = 150 Stunden = 9.000 Minuten",
+       "9.000 / 27 = 333,3…, also mindestens 334 Neuaufnahmen"
+      ],
+      "hinweise": [
+       {
+        "text": "nötige Ersparnis 150 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Minuten je Aufnahme geteilt und aufgerundet",
         "punkte": 1
        }
       ]
@@ -33090,27 +33122,32 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Amortisationszeit der Investition in Monaten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten je vermiedenem Fehler im ersten Jahr (Investition und Wartung) in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Monate",
-       "ergebnis": 7.11,
+       "einheit": "€",
+       "ergebnis": 21.90,
        "toleranz": 0.005,
-       "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 7.50
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 23.00
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit einer Einsparung von 3.200,00 € pro Monat."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 100 vermiedenen Fehlern pro Monat."
       },
       "loesung": [
-       "24.000 / 3.375 = 7,11 Monate"
+       "Kosten im ersten Jahr 24.000 + 12 · 300 = 27.600,00 €",
+       "vermiedene Fehler 12 · 105 = 1.260; 27.600 / 1.260 = 21,904…, gerundet 21,90 €"
       ],
       "hinweise": [
        {
-        "text": "einmalige Kosten durch monatliche Einsparung",
+        "text": "Kosten des ersten Jahres mit Wartung",
+        "punkte": 1
+       },
+       {
+        "text": "durch die vermiedenen Fehler eines Jahres",
         "punkte": 1
        }
       ]
@@ -33128,11 +33165,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja: Die Investition rechnet sich nach gut sieben Monaten, schon ohne den Schutz der Gesundheit, der in einer Apotheke besonders schwer wiegt. Die versprochene Fehlerquote sollte vertraglich zugesichert und nach der Einführung gemessen werden."
+       "Ja: Ein vermiedener Fehler kostet schon im ersten Jahr weniger als die 35,00 €, die ein Fehler verursacht, und ab dem zweiten Jahr fällt nur noch die Wartung an. Dazu kommt der Schutz der Gesundheit, der in einer Apotheke besonders schwer wiegt. Die versprochene Fehlerquote sollte vertraglich zugesichert und nach der Einführung gemessen werden."
       ],
       "hinweise": [
        {
-        "text": "Entscheidung mit stichhaltiger Begründung, z. B. ja, wegen kurzer Amortisation und Schutz der Gesundheit",
+        "text": "Entscheidung mit stichhaltiger Begründung, z. B. ja, weil ein vermiedener Fehler weniger kostet als ein Fehler und wegen des Schutzes der Gesundheit",
         "punkte": 3
        }
       ]
@@ -35531,7 +35568,7 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit den Anteilen 40 %, 20 %, 22 % und 8 %."
+       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit den Anteilen 40 %, 25 %, 16 % und 9 %."
       },
       "loesung": [
        "kumuliert 41 %, 63 %, 76 %, 84 %; erst mit V4 wird die 80-%-Grenze überschritten, also 4 von 12 Varianten."
@@ -37178,11 +37215,11 @@
        "ergebnis": 34.2,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 30.0
+       "ersatz_ergebnis": 27.5
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit 40 und 12 Stunden."
+       "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit 40 und 11 Stunden."
       },
       "loesung": [
        "13 / 38 = 0,3421, also 34,2 %"
@@ -37234,11 +37271,11 @@
        "ergebnis": 8580.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 7920.00
+       "ersatz_ergebnis": 7260.00
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 12 Stunden."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 11 Stunden."
       },
       "anlagen": [
        "1"
@@ -37890,11 +37927,11 @@
        "ergebnis": 0.90,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1.09
+       "ersatz_ergebnis": 1.15
       },
       "ersatzwert": {
        "bezug": "1d",
-       "text": "Falls Sie d) nicht lösen konnten, rechnen Sie mit 190 Erledigungen je Woche."
+       "text": "Falls Sie cb) oder d) nicht lösen konnten, rechnen Sie mit 130 Erledigungen je Woche heute und 190 Erledigungen je Woche nach d)."
       },
       "loesung": [
        "zusätzlich 180 − 133,33 = 46,67 Erledigungen je Woche; 46,67 · 45 = 2.100 Minuten = 35 Stunden; 35 / 39 = 0,90 Vollzeitkräfte"
@@ -39536,7 +39573,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten einer Rechnung ohne und mit Klärfall einschließlich Umlage. Rechnen Sie mit dem ungerundeten Umlagesatz und runden Sie erst das Ergebnis auf zwei Nachkommastellen. Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit Prozesskosten von 9,50 € je Rechnung ohne Klärfall und 39,50 € je Rechnung mit Klärfall sowie einem Umlagesatz von 16 %."
+       "Berechnen Sie die Gesamtkosten einer Rechnung ohne und mit Klärfall einschließlich Umlage. Rechnen Sie mit dem ungerundeten Umlagesatz und runden Sie erst das Ergebnis auf zwei Nachkommastellen. Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit Prozesskosten von 9,50 € je Rechnung ohne Klärfall und 38,50 € je Rechnung mit Klärfall sowie einem Umlagesatz von 16 %."
       ],
       "punkte": 2,
       "antwort": {
@@ -39600,20 +39637,20 @@
            "46.15Euro",
            "46.15 EUR",
            "46.15EUR",
-           "45,82",
-           "45.82",
-           "45,82 €",
-           "45,82€",
-           "45,82 Euro",
-           "45,82Euro",
-           "45,82 EUR",
-           "45,82EUR",
-           "45.82 €",
-           "45.82€",
-           "45.82 Euro",
-           "45.82Euro",
-           "45.82 EUR",
-           "45.82EUR"
+           "44,66",
+           "44.66",
+           "44,66 €",
+           "44,66€",
+           "44,66 Euro",
+           "44,66Euro",
+           "44,66 EUR",
+           "44,66EUR",
+           "44.66 €",
+           "44.66€",
+           "44.66 Euro",
+           "44.66Euro",
+           "44.66 EUR",
+           "44.66EUR"
           ],
           "punkte": 1
          }
@@ -39629,7 +39666,7 @@
       ]
      },
      {
-      "nr": "da",
+      "nr": "d",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die jährliche Nettoeinsparung durch die E-Rechnung in €. Runden Sie auf zwei Nachkommastellen."
@@ -39847,7 +39884,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jede Fehlerart, ob nach der Regel des Teams eine Maßnahme Pflicht ist (ja oder nein). Falls Sie b) nicht lösen konnten, rechnen Sie mit einer RPZ von 200 für F1, 100 für F2, 110 für F3 und 30 für F4."
+       "Ergänzen Sie für jede Fehlerart, ob nach der Regel des Teams eine Maßnahme Pflicht ist (ja oder nein). Falls Sie b) nicht lösen konnten, rechnen Sie mit einer RPZ von 195 für F1, 100 für F2, 115 für F3 und 35 für F4."
       ],
       "punkte": 4,
       "antwort": {
@@ -39940,7 +39977,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Team bei F2 trotz der niedrigeren RPZ handeln muss."
+       "Begründen Sie, warum die Regel des Teams neben der RPZ auch die Bedeutung allein prüft."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39949,11 +39986,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Wird ein Schreiben dem Vertrag eines anderen Kunden zugeordnet, gelangen personenbezogene Daten an Fremde; das ist eine Datenschutzverletzung mit Meldepflicht. Eine so schwere Folge darf nicht durch ein seltenes Auftreten ausgeglichen werden, deshalb gilt die Regel Bedeutung ab 9."
+       "In der RPZ kann eine sehr schwere Folge durch seltenes Auftreten oder gute Entdeckung ausgeglichen werden. Bei F2 gelangen personenbezogene Daten an fremde Kunden, eine Datenschutzverletzung mit Meldepflicht; solche Folgen sollen immer eine Maßnahme auslösen, deshalb gilt zusätzlich die Bedeutung ab 9."
       ],
       "hinweise": [
        {
-        "text": "Datenschutzverletzung, schwere Folge darf nicht durch Seltenheit ausgeglichen werden",
+        "text": "schwere Folge würde in der RPZ durch Seltenheit ausgeglichen, z. B. Datenschutzverletzung bei F2",
         "punkte": 3
        }
       ]
@@ -41363,7 +41400,7 @@
       ]
      },
      {
-      "nr": "da",
+      "nr": "d",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, wie viele Patienten der Kategorie orange in diesem Monat zusätzlich innerhalb der Zielzeit hätten gesehen werden müssen, um 95 % zu erreichen."
@@ -41878,7 +41915,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit jeder Komponente in Prozent. Runden Sie auf zwei Nachkommastellen. Falls Sie ba) nicht lösen konnten, rechnen Sie mit MTBF und MTTR von 700 h und 2 h, 500 h und 6 h sowie 1.000 h und 1 h."
+       "Berechnen Sie die Verfügbarkeit jeder Komponente in Prozent. Runden Sie auf zwei Nachkommastellen. Falls Sie ba) nicht lösen konnten, rechnen Sie mit MTBF und MTTR von 700 h und 3 h, 500 h und 5 h sowie 1.000 h und 2 h."
       ],
       "punkte": 3,
       "antwort": {
@@ -41893,11 +41930,17 @@
          {
           "loesung": [
            "99,72",
+           "99,57",
            "99.72",
+           "99.57",
            "99,72 %",
            "99,72%",
            "99.72 %",
-           "99.72%"
+           "99.72%",
+           "99,57 %",
+           "99,57%",
+           "99.57 %",
+           "99.57%"
           ],
           "punkte": 1
          }
@@ -41907,17 +41950,17 @@
          {
           "loesung": [
            "98,89",
-           "98,81",
+           "99,01",
            "98.89",
-           "98.81",
+           "99.01",
            "98,89 %",
            "98,89%",
            "98.89 %",
            "98.89%",
-           "98,81 %",
-           "98,81%",
-           "98.81 %",
-           "98.81%"
+           "99,01 %",
+           "99,01%",
+           "99.01 %",
+           "99.01%"
           ],
           "punkte": 1
          }
@@ -41927,17 +41970,17 @@
          {
           "loesung": [
            "99,91",
-           "99,90",
+           "99,80",
            "99.91",
-           "99.90",
+           "99.80",
            "99,91 %",
            "99,91%",
            "99.91 %",
            "99.91%",
-           "99,90 %",
-           "99,90%",
-           "99.90 %",
-           "99.90%"
+           "99,80 %",
+           "99,80%",
+           "99.80 %",
+           "99.80%"
           ],
           "punkte": 1
          }
@@ -42222,33 +42265,6 @@
      },
      {
       "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Reklamationsquote des ganzen Betriebs in %. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 4.7,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "22 / 464 = 4,7 %"
-      ],
-      "hinweise": [
-       {
-        "text": "alle Reklamationen durch alle Aufträge",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob der Schluss des Meisters zu den Sonderanfertigungen richtig ist."
@@ -42270,20 +42286,21 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Regeln für den Bericht von Quoten aus kleinen Mengen."
+       "Beschreiben Sie drei Regeln für den Bericht von Quoten aus kleinen Mengen."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
       },
       "loesung": [
        "Neben der Quote werden immer die absoluten Zahlen angegeben.",
-       "Es wird ein längerer Zeitraum betrachtet, z. B. gleitende zwölf Monate, und eine Quote erst ab einer Mindestzahl an Aufträgen berichtet.",
+       "Es wird ein längerer Zeitraum betrachtet, z. B. gleitende zwölf Monate.",
+       "Eine Quote wird erst ab einer Mindestzahl an Aufträgen berichtet; kleinere Gruppen werden mit ähnlichen zusammengefasst.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -42292,13 +42309,17 @@
         "punkte": 2
        },
        {
-        "text": "je richtig beschriebener Punkt, z. B. längerer Zeitraum oder Mindestzahl",
+        "text": "je richtig beschriebener Punkt, z. B. längerer Zeitraum",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebener Punkt, z. B. Mindestzahl oder Gruppen zusammenfassen",
         "punkte": 2
        }
       ]
      },
      {
-      "nr": "ea",
+      "nr": "da",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Reklamationskosten je Produktgruppe (Anlage 1)."
@@ -42496,7 +42517,7 @@
       ]
      },
      {
-      "nr": "eb",
+      "nr": "db",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Anteil der Küchen an den gesamten Reklamationskosten in %. Runden Sie auf eine Nachkommastelle."
@@ -42511,8 +42532,8 @@
        "ersatz_ergebnis": 50.0
       },
       "ersatzwert": {
-       "bezug": "1ea",
-       "text": "Falls Sie ea) nicht lösen konnten, rechnen Sie mit 5.000,00 € für die Küchen und 10.000,00 € insgesamt."
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 5.000,00 € für die Küchen und 10.000,00 € insgesamt."
       },
       "anlagen": [
        "1"
@@ -42532,7 +42553,7 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, bei welcher Produktgruppe die Ursachenanalyse beginnen sollte."
@@ -43436,7 +43457,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Der Großhandel sagt den Versand innerhalb von 16 Stunden nach Anlage der Bestellung zu. Ergänzen Sie für jeden Fall, ob die Zusage eingehalten ist (ja oder nein), einmal gerechnet in Kalenderstunden und einmal in Arbeitsstunden. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 31 h für F1, 52 h für F2, 8 h für F3 und 144 h für F4 in Kalenderstunden sowie 15 h für F1, 23 h für F2, 8 h für F3 und 32 h für F4 in Arbeitsstunden."
+       "Der Großhandel sagt den Versand innerhalb von 16 Stunden nach Anlage der Bestellung zu. Ergänzen Sie für jeden Fall, ob die Zusage eingehalten ist (ja oder nein), einmal gerechnet in Kalenderstunden und einmal in Arbeitsstunden. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 31 h für F1, 52 h für F2, 9 h für F3 und 144 h für F4 in Kalenderstunden sowie 15 h für F1, 23 h für F2, 9 h für F3 und 32 h für F4 in Arbeitsstunden."
       ],
       "punkte": 8,
       "antwort": {
@@ -44281,29 +44302,29 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abschriftenquote aller Filialen zusammen in %. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, um wie viel Euro die monatlichen Abschriften der Filiale Gewerbegebiet sinken, wenn sie ihre Abschriftenquote bei gleicher Liefermenge auf 6 % senkt in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 8.8,
-       "toleranz": 0.05,
+       "einheit": "€",
+       "ergebnis": 540.00,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "(960 + 1.080 + 750 + 900) / (12.000 + 9.000 + 15.000 + 6.000) = 3.690 / 42.000 = 8,8 %"
+       "6 % von 6.000,00 € = 360,00 €; 900,00 € − 360,00 € = 540,00 €"
       ],
       "hinweise": [
        {
-        "text": "Summe unverkauft",
+        "text": "Abschrift bei 6 % der gelieferten Ware",
         "punkte": 1
        },
        {
-        "text": "durch Summe geliefert",
+        "text": "Differenz zur heutigen Abschrift",
         "punkte": 1
        }
       ]
@@ -44320,12 +44341,7 @@
        "einheit": "€",
        "ergebnis": 1476.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1600.00
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit unverkaufter Ware von 4.000,00 € zu Verkaufspreisen."
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
@@ -46208,7 +46224,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Maßnahme nach der Kapitalwertmethode umgesetzt werden sollte und ob dieselbe Maßnahme auch das eingesetzte Geld schneller zurückbringt."
+       "Begründen Sie mit Ihren Ergebnissen, welche Maßnahme nach der Kapitalwertmethode umgesetzt werden sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46217,11 +46233,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "A hat mit 4.625,00 € den höheren Kapitalwert und wird umgesetzt. Schneller zurück bringt das Geld aber B: B bringt in den ersten Jahren mehr zurück, aber ihre Rückflüsse fallen schnell ab; A bringt über die ganze Laufzeit deutlich mehr, das gleicht die spätere Zahlung trotz Abzinsung mehr als aus."
+       "A hat mit 4.625,00 € den höheren Kapitalwert als B mit 2.620,00 € und wird umgesetzt. Beide Kapitalwerte sind positiv, A verzinst das eingesetzte Geld bei 8 % aber um mehr als B, weil ihre höheren späteren Rückflüsse die Abzinsung ausgleichen."
       ],
       "hinweise": [
        {
-        "text": "A höherer Kapitalwert, höhere spätere Rückflüsse gleichen die Abzinsung aus",
+        "text": "A höherer Kapitalwert, beide positiv, A wird umgesetzt",
         "punkte": 3
        }
       ]
