@@ -5814,6 +5814,6311 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u25",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 25,
+   "firma": "Stadtbibliothek Wiesental",
+   "ausgangssituation": [
+    "Die Stadtbibliothek Wiesental prüft jede Nacht alle offenen Ausleihen. Der Lauf dauert inzwischen 50 Minuten. gesperrte ist eine Python-Liste mit 8 000 Leser-Nummern. Es gibt 50 000 offene Ausleihen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis des Profilers",
+     "spalten": [
+      "Funktion",
+      "Aufrufe",
+      "Zeit gesamt",
+      "Anteil"
+     ],
+     "zeilen": [
+      [
+       "pruefe_ausleihen",
+       "1",
+       "50,0 min",
+       "100 %"
+      ],
+      [
+       "ist_gesperrt",
+       "50 000",
+       "35,0 min",
+       "70 %"
+      ],
+      [
+       "berechne_gebuehr",
+       "12 000",
+       "10,0 min",
+       "20 %"
+      ],
+      [
+       "schreibe_bericht",
+       "1",
+       "5,0 min",
+       "10 %"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Funktion ist_gesperrt",
+     "zeilen": [
+      "def ist_gesperrt(leser_id, gesperrte):",
+      "    return leser_id in gesperrte"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Langsame Mahnungsprüfung per Profiler beschleunigen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt das Ergebnis eines Profilers für einen Lauf, Anlage 2 die Funktion ist_gesperrt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was ein Profiler misst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Profiler misst während der Ausführung, wie oft jede Funktion aufgerufen wird und wie viel Zeit in ihr verbracht wird, manche auch den Speicherverbrauch. So sieht man, wo die Zeit wirklich verloren geht, statt zu raten."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufrufe und Zeit je Funktion während der Ausführung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Funktion zuerst verbessert werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ist_gesperrt verbraucht 70 % der Zeit; dort ist der größte Gewinn möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "ist_gesperrt wegen 70 % Zeitanteil",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Vergleiche im ungünstigsten Fall für alle Aufrufe von ist_gesperrt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Vergleiche",
+       "ergebnis": 400000000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Im ungünstigsten Fall durchsucht in die Liste vollständig: 50 000 · 8 000 = 400 000 000 Vergleiche."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufrufe mal Länge der Liste",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Verbesserung des Codes."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "gesperrte_menge = set(gesperrte)",
+       "def ist_gesperrt(leser_id, gesperrte_menge):",
+       "    return leser_id in gesperrte_menge",
+       "Die Liste wird einmal in eine Menge (Hashtabelle) umgewandelt."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste einmal in eine Menge (Hashtabelle) umgewandelt",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung mit in auf der Menge",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Laufzeitklassen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Laufzeitklasse"
+       ],
+       "zeilen": [
+        [
+         "ist_gesperrt je Aufruf vorher (Liste)",
+         {
+          "loesung": [
+           "O(n)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ist_gesperrt je Aufruf nachher (Menge, im Mittel)",
+         {
+          "loesung": [
+           "O(1)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "einmalige Umwandlung der Liste in eine Menge",
+         {
+          "loesung": [
+           "O(n)"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "vorher O(n) mit n = 8 000, nachher im Mittel O(1), Umwandlung einmalig O(n)"
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "berechnen",
+      "text": [
+       "Nach der Änderung braucht ist_gesperrt nur noch 1 % der bisherigen Zeit. Berechnen Sie die neue Gesamtdauer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 15.35,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 % von 35 min = 0,35 min",
+       "0,35 + 10 + 5 = 15,35 min"
+      ],
+      "hinweise": [
+       {
+        "text": "0,35 min für ist_gesperrt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Beschleunigungsfaktor."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3.26,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "50 / 15,35 = 3,26-fach"
+      ],
+      "hinweise": [
+       {
+        "text": "alte durch neue Dauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie zum Vergleich die Gesamtdauer, wenn stattdessen berechne_gebuehr doppelt so schnell geworden wäre."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 45,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "35 + 5 + 5 = 45 min, nur 10 % schneller. Optimierung lohnt nur an der Stelle mit dem größten Zeitanteil (Gesetz von Amdahl); danach wird erneut gemessen."
+      ],
+      "hinweise": [
+       {
+        "text": "berechne_gebuehr mit 5 min angesetzt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u26",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 26,
+   "firma": "Windpark Küstenwind GmbH",
+   "ausgangssituation": [
+    "Die Windpark Küstenwind GmbH zeichnet mit einer eigenen Software die Leistung ihrer Anlagen auf. In der Version 3.1.0 (Tag v3.1.0) wurden die Werte richtig umgerechnet. Im aktuellen Stand auf main sind die Leistungen um den Faktor 1 000 zu klein."
+   ],
+   "aufgabe": {
+    "titel": "Fehlerhaften Commit mit git bisect finden",
+    "punkte": 20,
+    "einleitung": [
+     "Seit v3.1.0 gab es 200 Commits. Ein automatischer Test tests/test_umrechnung.py erkennt den Fehler. Ein Testlauf dauert einschließlich Build 6 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip von git bisect."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "git bisect sucht den ersten fehlerhaften Commit durch Halbieren: Man nennt einen guten und einen schlechten Commit, Git checkt den Commit in der Mitte aus, man testet und meldet gut oder schlecht. Der Suchbereich halbiert sich bei jedem Schritt, bis ein Commit übrig ist (binäre Suche über die Historie)."
+      ],
+      "hinweise": [
+       {
+        "text": "binäre Suche zwischen gutem und schlechtem Commit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Testläufe git bisect höchstens braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Testläufe",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "aufgerundet log2(200): 2 hoch 7 = 128 ist zu klein, 2 hoch 8 = 256 reicht, also 8 Testläufe"
+      ],
+      "hinweise": [
+       {
+        "text": "Zweierpotenz bzw. log2 angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Suche mit git bisect."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 · 6 min = 48 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Testläufe mal 6 min",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer beim Durchprobieren aller Commits im ungünstigsten Fall."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 1200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200 · 6 min = 1 200 min = 20 Stunden; git bisect ist 25-mal schneller"
+      ],
+      "hinweise": [
+       {
+        "text": "200 Commits mal 6 min",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen die Suche automatisch mit dem Test durchgeführt wird."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "git bisect start",
+       "git bisect bad main",
+       "git bisect good v3.1.0",
+       "git bisect run python -m pytest tests/test_umrechnung.py",
+       "git bisect reset"
+      ],
+      "hinweise": [
+       {
+        "text": "start",
+        "punkte": 1
+       },
+       {
+        "text": "bad main",
+        "punkte": 1
+       },
+       {
+        "text": "good v3.1.0",
+        "punkte": 1
+       },
+       {
+        "text": "run mit dem Test",
+        "punkte": 1
+       },
+       {
+        "text": "reset am Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie git bisect run das Ergebnis des Tests auswertet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "git bisect run wertet den Rückgabecode des Tests aus: 0 heißt gut, andere Werte heißen schlecht. Am Ende nennt Git den ersten schlechten Commit."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückgabecode 0 gut, sonst schlecht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der gefundene Fehler behoben und künftig verhindert wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit git show <hash> die Änderung ansehen (z. B. falsche Umrechnung von kW in MW); Korrektur in einem neuen Commit auf einem Fix-Branch oder git revert <hash>, wenn der ganze Commit falsch war.",
+       "Der Test wird fest in die CI-Pipeline aufgenommen, damit der Fehler nicht wiederkommt."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderung ansehen und per neuem Commit bzw. revert beheben",
+        "punkte": 2
+       },
+       {
+        "text": "Test fest in die CI",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u27",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 27,
+   "firma": "Verkehrsbetriebe Talstadt",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Talstadt entwickeln fünf Anwendungen: Fahrplan-App, Ticket-Backend, Störungsanzeige, Kundenportal und Fahrerterminal. Alle verwenden eine gemeinsame Bibliothek für Haltestellen und Tarife. Heute liegt jede Anwendung und die Bibliothek in einem eigenen Repository (Polyrepo). Im Jahr gibt es etwa 30 Änderungen an der Bibliothek."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufwand einer Änderung an der Bibliothek",
+     "spalten": [
+      "Aufbau",
+      "Ablauf und Dauer"
+     ],
+     "zeilen": [
+      [
+       "Polyrepo",
+       "Bibliothek ändern, testen und als Paket veröffentlichen 20 min, dann in jeder der 5 Anwendungen die Version anheben, testen und zusammenführen je 25 min"
+      ],
+      [
+       "Monorepo",
+       "eine gemeinsame Änderung an Bibliothek und allen Anwendungen in einem Pull Request, 35 min"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Monorepo oder getrennte Repositories für die Fahrgast-Apps",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt den Aufwand einer Änderung an der Bibliothek."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Monorepo und Polyrepo."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Monorepo: Alle Anwendungen und Bibliotheken liegen in einem gemeinsamen Repository.",
+       "Polyrepo: Jede Anwendung hat ein eigenes Repository mit eigener Versionierung."
+      ],
+      "hinweise": [
+       {
+        "text": "Monorepo",
+        "punkte": 2
+       },
+       {
+        "text": "Polyrepo",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie je zwei Vorteile von Monorepo und Polyrepo."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Monorepo: Änderungen über mehrere Teile in einem Commit (atomar)",
+       "Monorepo: alle verwenden immer denselben Stand der Bibliothek",
+       "Polyrepo: klare Zuständigkeiten und Rechte je Team",
+       "Polyrepo: kleinere Repositories",
+       "Polyrepo: unabhängige Auslieferungen"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand für eine Änderung im Polyrepo."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 145,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 5 · 25 = 145 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Paket plus fünf Anwendungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand im Polyrepo für ein Jahr in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 72.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 145 = 4 350 min = 72,5 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "30 Änderungen, in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand im Monorepo für ein Jahr in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 17.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30 · 35 = 1 050 min = 17,5 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "30 · 35 min, in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis im Jahr in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 55,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "72,5 − 17,5 = 55 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Werkzeuge oder Regeln, die bei einem Wechsel zum Monorepo nötig sind."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Build-Werkzeug erkennt, welche Teile von einer Änderung betroffen sind, und baut und testet nur diese (die Pipeline darf nicht bei jeder Änderung alles bauen).",
+       "Eine Datei mit Code-Verantwortlichen je Ordner legt fest, welches Team das Review macht.",
+       "Die Historie der fünf Repositories bleibt beim Umzug erhalten; eine Änderung an der Bibliothek muss alle Anwendungen sofort mitziehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Teilbuilds nur der betroffenen Teile",
+        "punkte": 2
+       },
+       {
+        "text": "Code-Verantwortliche je Ordner",
+        "punkte": 2
+       },
+       {
+        "text": "Historie erhalten bzw. Pflicht zum Mitziehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich der Wechsel zum Monorepo lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei fünf eng gekoppelten Anwendungen mit häufigen Änderungen an der gemeinsamen Bibliothek lohnt sich das Monorepo (55 Stunden im Jahr), wenn die Werkzeuge für Teilbuilds eingerichtet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis und enge Kopplung abgewogen, Bedingung Teilbuilds genannt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u28",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 28,
+   "firma": "Hartmann & Kolleginnen",
+   "ausgangssituation": [
+    "Die Steuerberatungskanzlei Hartmann & Kolleginnen lässt ihre Mandantensoftware erweitern. Künftig sollen Bescheide und Auswertungen als barrierefreie PDF-Dateien erzeugt werden. Die Mandantensoftware wird auch als Webanwendung für Mandanten angeboten. Betrachtet werden drei Jahre, der Stundensatz beträgt vereinfacht angenommen 80 Euro."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geprüfte Wege",
+     "spalten": [
+      "Weg",
+      "Kosten und Aufwand"
+     ],
+     "zeilen": [
+      [
+       "Selbst entwickeln",
+       "160 Stunden einmalig, danach 20 Stunden Pflege je Jahr"
+      ],
+      [
+       "Kommerzielle Bibliothek",
+       "2 900 Euro Lizenz je Jahr für das Team, 24 Stunden Einarbeitung einmalig"
+      ],
+      [
+       "Open-Source-Bibliothek unter AGPL-3.0",
+       "kostenlos, 30 Stunden Einarbeitung einmalig"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "PDF-Bibliothek für Bescheide selbst entwickeln oder kaufen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die drei geprüften Wege."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Eigenentwicklung über drei Jahre."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 17600,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "160 h · 80 Euro = 12 800 Euro",
+       "Pflege 3 · 20 h · 80 Euro = 4 800 Euro",
+       "zusammen 17 600 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Entwicklung 12 800 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Pflege für drei Jahre 4 800 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der kommerziellen Bibliothek über drei Jahre."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 10620,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 · 2 900 Euro = 8 700 Euro",
+       "Einarbeitung 24 h · 80 Euro = 1 920 Euro",
+       "zusammen 10 620 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Lizenz für drei Jahre",
+        "punkte": 1
+       },
+       {
+        "text": "Einarbeitung 1 920 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel die kommerzielle Bibliothek günstiger ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 6980,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "17 600 − 10 620 = 6 980 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Folgen die AGPL-3.0 für die Webanwendung der Kanzlei hätte."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die AGPL ist ein starkes Copyleft wie die GPL und gilt zusätzlich, wenn Nutzer über ein Netzwerk mit dem Programm arbeiten.",
+       "Weil die Mandanten die Webanwendung nutzen, müsste die Kanzlei ihnen den gesamten Quelltext einschließlich eigener Änderungen unter der AGPL anbieten; ohne Offenlegung wäre die Nutzung ein Lizenzverstoß."
+      ],
+      "hinweise": [
+       {
+        "text": "Copyleft gilt auch bei Nutzung über das Netzwerk",
+        "punkte": 2
+       },
+       {
+        "text": "gesamter Quelltext müsste den Mandanten angeboten werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Open-Source-Bibliothek über drei Jahre."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2400,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30 h · 80 Euro = 2 400 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "nur Einarbeitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie die drei Wege anhand der Kosten und weiterer Gesichtspunkte und begründen Sie Ihre Empfehlung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Open-Source-Bibliothek ist am günstigsten, scheidet aber wegen der AGPL aus, sofern der Hersteller keine kommerzielle Lizenz anbietet. Die Eigenentwicklung ist am teuersten, erzeugt Wartungsaufwand und birgt das Risiko, dass Barrierefreiheit (PDF/UA) unvollständig umgesetzt wird.",
+       "Die kommerzielle Bibliothek ist günstiger, sofort einsetzbar und wird vom Hersteller gepflegt; Nachteile sind Herstellerabhängigkeit und laufende Kosten. Empfehlung: kommerzielle Bibliothek."
+      ],
+      "hinweise": [
+       {
+        "text": "Open Source wegen AGPL und Eigenentwicklung wegen Kosten und Risiko verworfen",
+        "punkte": 3
+       },
+       {
+        "text": "kommerzielle Bibliothek mit Vor- und Nachteilen empfohlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die vor dem Kauf geprüft oder im Code vorgesehen werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lizenzbedingungen",
+       "Unterstützung von PDF/UA",
+       "Kündigungsfristen",
+       "Zugriff hinter einer eigenen Schnittstelle kapseln, damit ein Wechsel einfach bleibt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u29",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 29,
+   "firma": "Tierschutzverein Pfotenhilfe",
+   "ausgangssituation": [
+    "Der Tierschutzverein Pfotenhilfe möchte eine App, in der Interessenten Tiere ansehen, Fotos hochladen und Besuchstermine buchen. Die App soll auf Android und iOS laufen. Wichtig sind Kamera-Zugriff, Benachrichtigungen und geringe Kosten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebotene Wege",
+     "spalten": [
+      "Weg",
+      "Aufwand"
+     ],
+     "zeilen": [
+      [
+       "zwei native Apps (Kotlin und Swift)",
+       "je 420 Stunden"
+      ],
+      [
+       "eine plattformübergreifende App mit einem Framework",
+       "520 Stunden"
+      ],
+      [
+       "eine progressive Web-App (PWA)",
+       "380 Stunden"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Framework für die Vermittlungs-App auswählen",
+    "punkte": 27,
+    "einleitung": [
+     "Ein Dienstleister bietet drei Wege an (Anlage 1, Stundensatz vereinfacht angenommen 75 Euro). Die jährliche Pflege beträgt 15 % des Erstellungsaufwands."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Wege."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Native Apps werden je Plattform mit deren Sprache und Werkzeugen gebaut.",
+       "Eine plattformübergreifende App wird einmal geschrieben und für beide Plattformen übersetzt.",
+       "Eine PWA ist eine Webanwendung, die sich wie eine App installieren lässt."
+      ],
+      "hinweise": [
+       {
+        "text": "native Apps",
+        "punkte": 2
+       },
+       {
+        "text": "plattformübergreifende App",
+        "punkte": 2
+       },
+       {
+        "text": "PWA",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie für jeden Weg einen Vorteil und einen Nachteil."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Nativ Vorteil: volle Leistung, Zugriff auf alle Gerätefunktionen",
+       "Nativ Nachteil: zwei Codebasen, doppelter Aufwand",
+       "Framework Vorteil: gemeinsamer Code, geringere Kosten",
+       "Framework Nachteil: neue Gerätefunktionen oft verzögert, zusätzliche Abhängigkeit",
+       "PWA Vorteil: eine Codebasis, Verteilung ohne App-Store",
+       "PWA Nachteil: eingeschränkter Zugriff auf Gerätefunktionen, auf iOS begrenzt"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie für jeden Weg die Erstellungskosten und die Gesamtkosten für Erstellung und zwei Jahre Pflege. Ergänzen Sie die Tabelle (Euro)."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Weg",
+        "Erstellungskosten",
+        "Gesamtkosten mit zwei Jahren Pflege"
+       ],
+       "zeilen": [
+        [
+         "zwei native Apps",
+         {
+          "loesung": [
+           "63 000",
+           "63000",
+           "63.000"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "81 900",
+           "81900",
+           "81.900"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "plattformübergreifend",
+         {
+          "loesung": [
+           "39 000",
+           "39000",
+           "39.000"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "50 700",
+           "50700",
+           "50.700"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "PWA",
+         {
+          "loesung": [
+           "28 500",
+           "28500",
+           "28.500"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "37 050",
+           "37050",
+           "37.050"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nativ: 2 · 420 h = 840 h, 840 · 75 = 63 000 Euro, Pflege 15 % = 9 450 Euro je Jahr, gesamt 63 000 + 2 · 9 450 = 81 900 Euro",
+       "Framework: 520 · 75 = 39 000 Euro, Pflege 5 850 Euro je Jahr, gesamt 39 000 + 2 · 5 850 = 50 700 Euro",
+       "PWA: 380 · 75 = 28 500 Euro, Pflege 4 275 Euro je Jahr, gesamt 28 500 + 2 · 4 275 = 37 050 Euro"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie die Wege für das Tierheim und begründen Sie Ihre Empfehlung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die native Lösung ist mit 81 900 Euro für einen Verein zu teuer und bietet keinen nötigen Mehrwert. Die PWA ist am günstigsten, aber Benachrichtigungen funktionieren auf iOS nur eingeschränkt (nur installierte PWA, neuere Systeme); für Terminerinnerungen sind sie wichtig.",
+       "Die plattformübergreifende App erfüllt alle Anforderungen mit einer Codebasis und kostet 31 200 Euro weniger als nativ. Empfehlung: plattformübergreifendes Framework; bei der Auswahl Lizenz, Verbreitung, Pflegezustand und Kenntnisse des Dienstleisters prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Nativ zu teuer, PWA wegen Benachrichtigungen auf iOS schwach",
+        "punkte": 3
+       },
+       {
+        "text": "Framework mit Kosten und Anforderungen empfohlen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u30",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 30,
+   "firma": "Klangwelt Hörsysteme GmbH",
+   "ausgangssituation": [
+    "Die Klangwelt Hörsysteme GmbH entwickelt eine App, mit der Hörgeräte eingestellt werden. Als Hersteller eines Medizinprodukts muss sie nach der europäischen Medizinprodukteverordnung (MDR) auch die Cybersicherheit nachweisen und deshalb wissen, welche Fremdkomponenten in der App stecken. Für 3 Komponenten sind bekannte Sicherheitslücken gemeldet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Lizenzen der 20 Komponenten",
+     "spalten": [
+      "Lizenz",
+      "Anzahl"
+     ],
+     "zeilen": [
+      [
+       "MIT",
+       "9"
+      ],
+      [
+       "Apache-2.0",
+       "5"
+      ],
+      [
+       "BSD-3-Clause",
+       "2"
+      ],
+      [
+       "LGPL-2.1",
+       "1"
+      ],
+      [
+       "GPL-3.0",
+       "1"
+      ],
+      [
+       "unbekannt",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Stückliste der Software für die Hörgeräte-App erstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Abhängigkeitsanalyse liefert 20 Komponenten (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was eine SBOM (Software Bill of Materials) ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine maschinenlesbare Liste aller Bestandteile einer Software, auch der transitiven Abhängigkeiten, ähnlich einer Zutatenliste. Übliche Formate sind CycloneDX und SPDX; zusätzlich wird festgehalten, welche Komponente von welcher abhängt."
+      ],
+      "hinweise": [
+       {
+        "text": "maschinenlesbare Liste aller (auch transitiven) Bestandteile",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die eine SBOM je Komponente enthält."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name",
+       "genaue Version",
+       "Hersteller bzw. Herkunft",
+       "Lizenz",
+       "eindeutige Kennung (z. B. Paket-URL)",
+       "Prüfsumme"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil freizügiger Lizenzen (MIT, Apache, BSD) in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 80,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "9 + 5 + 2 = 16 von 20 = 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "16 freizügige Komponenten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Komponenten, die vor der Auslieferung zu klären sind (Copyleft und unbekannt), in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "LGPL 1 + GPL 1 + unbekannt 2 = 4 von 20 = 20 %"
+      ],
+      "hinweise": [
+       {
+        "text": "4 zu klärende Komponenten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die GPL-Komponente und die Komponenten mit unbekannter Lizenz vor der Auslieferung zu klären sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die GPL-3.0-Komponente kann in einer geschlossenen App nicht ohne Offenlegung verwendet werden. (Die LGPL-Komponente muss austauschbar eingebunden sein, was in mobilen Apps schwierig sein kann.)",
+       "Bei unbekannter Lizenz darf die Komponente nicht verwendet werden, bis die Lizenz geklärt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "GPL verlangt Offenlegung",
+        "punkte": 3
+       },
+       {
+        "text": "unbekannte Lizenz: keine Nutzungserlaubnis",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die SBOM automatisch erzeugt und genutzt wird, um auf neue Sicherheitsmeldungen zu reagieren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Werkzeug in der Build-Pipeline erzeugt bei jedem Release die SBOM aus den Lockdateien und dem fertigen Paket und speichert sie mit dem Release.",
+       "Eine Plattform liest die SBOMs aller ausgelieferten Versionen ein und gleicht sie täglich mit Datenbanken für Sicherheitslücken ab; bei einer neuen Meldung sieht das Team sofort, welche Versionen betroffen sind, bewertet das Risiko und liefert ein Update aus. Die 3 gemeldeten Lücken werden vor der nächsten Auslieferung bewertet, behoben und dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Erzeugung in der Pipeline bei jedem Release",
+        "punkte": 2
+       },
+       {
+        "text": "täglicher Abgleich mit Lückendatenbanken, betroffene Versionen erkennen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u31",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 31,
+   "firma": "Lichtspiel Forum",
+   "ausgangssituation": [
+    "Die Kinokette Lichtspiel Forum hat die Sitzplatzreservierung ihrer Website neu geschrieben. Täglich reservieren etwa 120 000 Besucher online. Die neue Fassung soll stufenweise freigeschaltet werden: zuerst für 5 %, dann für 25 % und zuletzt für alle Besucher. Dafür wird eine Bibliothek für Feature-Schalter eingesetzt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Zuordnung eines Besuchers",
+     "zeilen": [
+      "def neue_reservierung_aktiv(nutzer_id, prozent):",
+      "    return nutzer_id % 100 < prozent"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Neue Sitzplatzreservierung mit Feature-Schaltern freischalten",
+    "punkte": 28,
+    "einleitung": [
+     "Anlage 1 zeigt die vereinfachte Zuordnung eines Besuchers. Mit der alten Fassung scheitern 0,4 % der Reservierungen. Am ersten Tag mit 5 % scheitern bei der neuen Fassung 90 Reservierungen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was ein Feature-Schalter ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Bedingung im Code, die über eine Konfiguration zur Laufzeit entscheidet, ob eine Funktion aktiv ist. Der neue Code ist schon ausgeliefert, wird aber erst durch den Schalter eingeschaltet."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung, über Konfiguration zur Laufzeit geschaltet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile einer stufenweisen Freischaltung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehler treffen zunächst nur wenige Besucher",
+       "bei Problemen sofort abschalten ohne neue Auslieferung",
+       "Auslieferung und Freischaltung zeitlich getrennt"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Besucher pro Tag in Stufe 1 (5 %) die neue Fassung erhalten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Besucher",
+       "ergebnis": 6000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 % von 120 000 = 6 000 Besucher"
+      ],
+      "hinweise": [
+       {
+        "text": "5 % von 120 000",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Besucher pro Tag in Stufe 2 (25 %) die neue Fassung erhalten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Besucher",
+       "ergebnis": 30000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 % von 120 000 = 30 000 Besucher"
+      ],
+      "hinweise": [
+       {
+        "text": "25 % von 120 000",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie für die Nutzer-IDs, wer bei 5 % und wer bei 25 % die neue Fassung sieht. Ergänzen Sie „ja“ oder „nein“."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Nutzer-ID",
+        "bei 5 %",
+        "bei 25 %"
+       ],
+       "zeilen": [
+        [
+         "1017",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2250",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3349",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4499",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5008",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Reste bei Division durch 100: 1017 → 17, 2250 → 50, 3349 → 49, 4499 → 99, 5008 → 8.",
+       "Bei 5 % ist bei keiner ID der Rest kleiner als 5. Bei 25 % sehen 1017 (17) und 5008 (8) die neue Fassung.",
+       "Weil der Rest fest an der ID hängt, bleibt ein Besucher immer in derselben Gruppe; wer bei 5 % dabei ist, ist auch bei 25 % dabei."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerquote der neuen Fassung am ersten Tag in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 1.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Erwartet wären 0,4 % von 6 000 = 24 Fehlschläge. Tatsächlich 90 von 6 000 = 1,5 %, fast das Vierfache (3,75-fach)."
+      ],
+      "hinweise": [
+       {
+        "text": "90 auf 6 000 Reservierungen bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das weitere Vorgehen nach dem ersten Tag."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Schalter wird sofort auf 0 % gestellt, alle erhalten wieder die alte Fassung.",
+       "Protokolle der Fehlschläge auswerten, Fehler beheben, Test ergänzen und erneut mit 5 % starten; erst wenn die Fehlerquote mindestens so gut wie bei der alten Fassung ist, auf 25 % gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "sofort auf 0 % zurückschalten",
+        "punkte": 2
+       },
+       {
+        "text": "Fehler beheben, neu mit 5 % starten, Quote als Bedingung für die nächste Stufe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Feature-Schalter nach der vollständigen Freischaltung wieder aus dem Code entfernt werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jeder Schalter erzeugt zusätzliche Zweige, die getestet werden müssen; alte Schalter und alter Code machen den Code unübersichtlich (technische Schulden)."
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzliche Zweige und Testaufwand bzw. technische Schulden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u32",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 32,
+   "firma": "Wohnungsbaugenossenschaft Heimstatt",
+   "ausgangssituation": [
+    "Die Wohnungsbaugenossenschaft Heimstatt betreut mit drei Entwicklern ihre Mieterportal-Software. Es kommen laufend kleine Aufträge: Fehler, Textänderungen, neue Felder. Feste Sprints passen schlecht, weil dringende Fehler sofort bearbeitet werden müssen."
+   ],
+   "aufgabe": {
+    "titel": "Kanban-Tafel für das Wartungsteam einrichten",
+    "punkte": 24,
+    "einleitung": [
+     "Messwerte der letzten Wochen: durchschnittlich 12 Aufträge gleichzeitig in Arbeit, Durchsatz 4 erledigte Aufträge pro Arbeitstag, aktueller Rückstand 18 Aufträge, die noch nicht begonnen sind."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Grundprinzipien von Kanban."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Arbeit sichtbar machen.",
+       "Die Menge paralleler Arbeit (Work in Progress, WIP) begrenzen; neue Arbeit wird erst gezogen, wenn Platz frei ist (Pull-Prinzip).",
+       "Den Fluss messen und verbessern; Regeln ausdrücklich festhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Prinzip",
+        "punkte": 2
+       },
+       {
+        "text": "zweites Prinzip",
+        "punkte": 2
+       },
+       {
+        "text": "drittes Prinzip",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Entwurf einer Tafel mit Spalten und WIP-Grenzen für das Team."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eingang (ohne Grenze)",
+       "Bereit, geprüft und priorisiert (WIP 5)",
+       "In Arbeit (WIP 3, einer je Entwickler)",
+       "Review (WIP 2)",
+       "Test (WIP 2)",
+       "Erledigt"
+      ],
+      "hinweise": [
+       {
+        "text": "sinnvolle Spalten von Eingang bis Erledigt",
+        "punkte": 2
+       },
+       {
+        "text": "WIP-Grenzen je Arbeitsspalte",
+        "punkte": 2
+       },
+       {
+        "text": "Grenze für In Arbeit passt zu drei Entwicklern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem Gesetz von Little die mittlere Durchlaufzeit eines Auftrags."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Durchlaufzeit = Menge in Arbeit / Durchsatz = 12 / 4 = 3 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel von Little angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Durchlaufzeit, wenn die Zahl paralleler Aufträge bei gleichem Durchsatz auf 8 begrenzt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 / 4 = 2 Arbeitstage, ein Drittel schneller; weniger Wechsel zwischen Aufgaben"
+      ],
+      "hinweise": [
+       {
+        "text": "8 durch 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange der Rückstand bei gleichem Durchsatz reicht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 4.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 / 4 = 4,5 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "18 durch 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Kanban mit Scrum für dieses Team."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Scrum arbeitet in festen Sprints mit Planung, Review und Retrospektive; der Inhalt eines Sprints soll während des Sprints nicht geändert werden.",
+       "Kanban kennt keine festen Zeitabschnitte und keine festen Rollen, Aufträge fließen einzeln durch. Für ein Wartungsteam mit vielen kleinen, unplanbaren Aufträgen passt Kanban besser; kurze Treffen an der Tafel und eine Rückschau alle zwei Wochen ersetzen die Ereignisse von Scrum."
+      ],
+      "hinweise": [
+       {
+        "text": "Scrum: feste Sprints, Inhalt fest",
+        "punkte": 2
+       },
+       {
+        "text": "Kanban: fließend, passt zu unplanbaren Aufträgen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie dringende Fehler auf der Tafel behandelt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dringende Fehler laufen über eine eigene Expressspur oben auf der Tafel mit eigener WIP-Grenze von 1; sie werden sofort gezogen und dürfen die übrige Grenze kurz überschreiten."
+      ],
+      "hinweise": [
+       {
+        "text": "Expressspur mit eigener Grenze, sofort gezogen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u33",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 33,
+   "firma": "Abwasserverband Mühlbach",
+   "ausgangssituation": [
+    "Der Abwasserverband Mühlbach lässt eine Software entwickeln, die Pumpen und Belüftung einer Kläranlage steuert. Viele technische Fragen sind noch offen. Der Dienstleister schlägt das Spiralmodell vor."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geschätzte Risiken der ersten Runde",
+     "spalten": [
+      "Risiko",
+      "Wahrscheinlichkeit",
+      "Schaden"
+     ],
+     "zeilen": [
+      [
+       "R1 Schnittstelle zur alten Steuerung unklar",
+       "30 %",
+       "40 000 Euro"
+      ],
+      [
+       "R2 Regelung reagiert zu langsam auf Starkregen",
+       "10 %",
+       "150 000 Euro"
+      ],
+      [
+       "R3 Bedienoberfläche wird nicht angenommen",
+       "50 %",
+       "8 000 Euro"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Risiken der Kläranlagen-Steuerung im Spiralmodell bewerten",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die für die erste Runde geschätzten Risiken. Ein Prototyp der Regelung kostet 9 000 Euro und senkt die Wahrscheinlichkeit von R2 auf 2 %."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier Abschnitte einer Runde im Spiralmodell."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ziele, Alternativen und Randbedingungen festlegen",
+       "Risiken erkennen, bewerten und durch Prototypen, Simulationen oder Analysen verringern",
+       "den nächsten Teil entwickeln und prüfen",
+       "die nächste Runde planen und mit dem Auftraggeber abstimmen"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle der Risikoanalyse im Spiralmodell."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Risikoanalyse bestimmt, was als Nächstes gemacht wird; mit jeder Runde wächst das Produkt, und die Kosten steigen."
+      ],
+      "hinweise": [
+       {
+        "text": "Risikoanalyse steuert den nächsten Schritt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie für jedes Risiko den Erwartungswert des Schadens und die Rangfolge. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Risiko",
+        "Erwartungswert in Euro",
+        "Rang"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "12 000",
+           "12000",
+           "12.000"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "15 000",
+           "15000",
+           "15.000"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "4 000",
+           "4000",
+           "4.000"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Erwartungswert = Wahrscheinlichkeit mal Schaden",
+       "R1: 0,30 · 40 000 = 12 000 Euro",
+       "R2: 0,10 · 150 000 = 15 000 Euro",
+       "R3: 0,50 · 8 000 = 4 000 Euro",
+       "Rangfolge: R2, R1, R3; Summe 31 000 Euro"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Erwartungswert von R2 mit Prototyp."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 3000,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,02 · 150 000 = 3 000 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "2 % angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel der Nutzen des Prototyps seine Kosten übersteigt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 3000,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 000 − 3 000 = 12 000 Euro weniger erwarteter Schaden",
+       "12 000 − 9 000 = 3 000 Euro, der Prototyp lohnt sich"
+      ],
+      "hinweise": [
+       {
+        "text": "Senkung um 12 000 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten 9 000 Euro abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Spiralmodell für die Kläranlage geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Spiralmodell eignet sich für große, neuartige oder sicherheitskritische Projekte mit vielen Unsicherheiten, weil Risiken früh und gezielt verringert werden. Für die Kläranlage passt es, weil Fehler Umweltschäden und hohe Kosten verursachen können."
+      ],
+      "hinweise": [
+       {
+        "text": "viele Unsicherheiten und hohes Schadensrisiko passen zum Modell",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile des Spiralmodells."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "hoher Planungs- und Verwaltungsaufwand",
+       "Erfahrung in der Risikoanalyse nötig",
+       "Kosten und Dauer am Anfang schwer abzuschätzen",
+       "für kleine Projekte mit klaren Anforderungen zu aufwendig"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u34",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 34,
+   "firma": "Safran & Co.",
+   "ausgangssituation": [
+    "Der Gewürzimporteur Safran & Co. stellt seinen Partnern eine eigene Python-Bibliothek zur Berechnung von Zöllen bereit. Die aktuelle Version ist 2.7.3. Das Team vergibt Versionen nach Semantic Versioning. Für später ist geplant, die veraltete Funktion alter_tarif() zu entfernen. Vor der großen Version sollen Partner Vorabversionen testen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Änderungen seit Version 2.7.3",
+     "spalten": [
+      "Nr.",
+      "Änderung"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Rundungsfehler bei Beträgen unter 1 Euro behoben"
+      ],
+      [
+       "2",
+       "neue Funktion zoll_fuer_land(land, betrag), bestehende Funktionen unverändert"
+      ],
+      [
+       "3",
+       "optionaler Parameter waehrung=\"EUR\" in berechne_zoll() ergänzt"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Geplante Vorabversionen (ungeordnet)",
+     "zeilen": [
+      "3.0.0-rc.1",
+      "3.0.0-beta.2",
+      "3.0.0-beta.10",
+      "3.0.0-alpha"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Versionsnummern der Zollberechnungsbibliothek festlegen",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die Änderungen seit 2.7.3, Anlage 2 die geplanten Vorabversionen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die nächste Versionsnummer für die Änderungen 1 bis 3 zusammen und die Version, in der alter_tarif() entfernt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nächste Version",
+         "art": "text",
+         "loesung": [
+          "2.8.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Version ohne alter_tarif()",
+         "art": "text",
+         "loesung": [
+          "3.0.0"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2.8.0 und 3.0.0"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie beide Versionsnummern."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Änderung 1 allein wäre eine Patch-Änderung; 2 und 3 fügen abwärtskompatibel neue Funktionen hinzu, das verlangt eine neue Minor-Version. Die höchste Stufe entscheidet, die Patch-Stelle wird auf 0 gesetzt: 2.8.0.",
+       "Das Entfernen von alter_tarif() bricht Code, der die Funktion aufruft; das ist inkompatibel, also neue Major-Version 3.0.0."
+      ],
+      "hinweise": [
+       {
+        "text": "Minor wegen abwärtskompatibler Erweiterung, Patch auf 0",
+        "punkte": 3
+       },
+       {
+        "text": "Major wegen inkompatibler Änderung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Bringen Sie die Vorabversionen und 3.0.0 in die richtige Reihenfolge (1 = kleinste). Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rang",
+        "Version"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "3.0.0-alpha"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "3.0.0-beta.2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "3.0.0-beta.10"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "3.0.0-rc.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "3.0.0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "3.0.0-alpha < 3.0.0-beta.2 < 3.0.0-beta.10 < 3.0.0-rc.1 < 3.0.0",
+       "Hinweis: Die Python-Paketquelle schreibt Vorabversionen nach PEP 440 kürzer (3.0.0a0, 3.0.0b2, 3.0.0b10, 3.0.0rc1), die Reihenfolge bleibt gleich."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Regeln, nach denen Sie in b) geordnet haben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Vorabversion ist immer kleiner als die zugehörige normale Version.",
+       "Die Teile nach dem Bindestrich werden einzeln verglichen: Zahlen als Zahlen, Text nach dem Alphabet; beta.10 ist größer als beta.2, weil 10 > 2 als Zahl verglichen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorabversion kleiner als normale Version",
+        "punkte": 2
+       },
+       {
+        "text": "Teile einzeln, Zahlen numerisch, Text alphabetisch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Partner vor dem Entfernen von alter_tarif() gewarnt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Funktion wird in einer Minor-Version als veraltet markiert, bleibt aber nutzbar. Im Änderungsprotokoll und in der Dokumentation steht, ab welcher Version sie entfällt und was stattdessen zu verwenden ist. Partner können die Warnungen in ihren Tests als Fehler behandeln und rechtzeitig umstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "als veraltet markiert, nutzbar, Hinweis auf Ersatz und Version",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Python-Code für die Warnung in alter_tarif()."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "import warnings",
+       "def alter_tarif(betrag):",
+       "    warnings.warn(\"alter_tarif() entfällt in Version 3.0.0, bitte berechne_zoll() verwenden\",",
+       "                  DeprecationWarning, stacklevel=2)",
+       "    return berechne_zoll(betrag)",
+       "stacklevel=2 sorgt dafür, dass die Warnung die Zeile im Code des Partners anzeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "warnings importiert",
+        "punkte": 1
+       },
+       {
+        "text": "warn mit verständlichem Text",
+        "punkte": 1
+       },
+       {
+        "text": "DeprecationWarning",
+        "punkte": 1
+       },
+       {
+        "text": "stacklevel=2",
+        "punkte": 1
+       },
+       {
+        "text": "Funktion bleibt nutzbar (Ersatz aufgerufen)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u35",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 35,
+   "firma": "Hochschule Bergland",
+   "ausgangssituation": [
+    "Die Hochschule Bergland baut ihre Campus-App jede Nacht vollständig und führt 1 400 automatische Tests aus. Der Build ist oft rot, obwohl am Code nichts falsch ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Unzuverlässige Tests",
+     "spalten": [
+      "Test",
+      "Fehlschläge",
+      "Ursache"
+     ],
+     "zeilen": [
+      [
+       "test_mensa_plan",
+       "2 % der Läufe",
+       "abhängig von der Uhrzeit"
+      ],
+      [
+       "test_raumbuchung",
+       "5 % der Läufe",
+       "wartet fest 1 Sekunde auf einen Dienst"
+      ],
+      [
+       "test_login",
+       "1 % der Läufe",
+       "gemeinsame Testdaten mit anderen Tests"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unzuverlässige Tests im nächtlichen Build eindämmen",
+    "punkte": 22,
+    "einleitung": [
+     "Die Auswertung zeigt drei unzuverlässige Tests (flaky tests), die zufällig fehlschlagen (Anlage 1). Alle übrigen Tests sind stabil. Die Fehlschläge sind voneinander unabhängig."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass ein nächtlicher Build ohne echten Fehler grün ist."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 92.17,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Grün nur, wenn kein unzuverlässiger Test fehlschlägt: 0,98 · 0,95 · 0,99 = 0,9217, also 92,17 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Gegenwahrscheinlichkeiten je Test",
+        "punkte": 1
+       },
+       {
+        "text": "multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl roter Nächte in 30 Nächten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nächte",
+       "ergebnis": 2.35,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Rot ohne echten Fehler: 7,83 %; 30 · 0,0783 = 2,35 rote Nächte. Jede rote Nacht kostet Zeit für die Suche nach einem Fehler, den es nicht gibt, und das Team gewöhnt sich daran, rote Builds zu ignorieren."
+      ],
+      "hinweise": [
+       {
+        "text": "7,83 % mit 30 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Die Pipeline soll einen fehlgeschlagenen Test einmal wiederholen. Berechnen Sie die Wahrscheinlichkeit in Prozent für einen grünen Build."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.7,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Test scheitert nur noch, wenn beide Versuche scheitern: 0,02 · 0,02 = 0,0004, 0,05 · 0,05 = 0,0025, 0,01 · 0,01 = 0,0001",
+       "Grün: 0,9996 · 0,9975 · 0,9999 = 0,9970, also 99,70 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlschlag nur bei zwei Fehlversuchen (quadriert)",
+        "punkte": 1
+       },
+       {
+        "text": "Gegenwahrscheinlichkeiten multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwarteten roten Nächte in 30 Nächten mit Wiederholung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nächte",
+       "ergebnis": 0.09,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 0,0030 = 0,09 rote Nächte"
+      ],
+      "hinweise": [
+       {
+        "text": "0,30 % mit 30 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie die Wiederholung als Lösung. Begründen Sie Ihre Bewertung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Wiederholung beseitigt die Störung fast vollständig, behebt aber keine Ursache; sie kann echte Fehler verdecken, die nur manchmal auftreten (z. B. bei gleichzeitigem Zugriff).",
+       "Deshalb nur Übergangslösung: wiederholte Tests werden im Bericht gesondert markiert und in eine Liste zur Behebung aufgenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "wirksam, aber keine Ursache behoben bzw. echte Fehler verdeckt",
+        "punkte": 3
+       },
+       {
+        "text": "nur als markierte Übergangslösung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jeden der drei Tests, wie die Ursache behoben werden kann."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "test_mensa_plan: Die Uhrzeit wird nicht vom System gelesen, sondern über eine austauschbare Uhr übergeben; der Test setzt eine feste Uhrzeit.",
+       "test_raumbuchung: Statt fester Wartezeit auf ein Ereignis warten (mit Zeitlimit), besser den externen Dienst im Unit-Test durch einen Stub oder Mock ersetzen.",
+       "test_login: Jeder Test legt eigene Testdaten an und räumt sie am Ende auf, damit die Reihenfolge keine Rolle spielt."
+      ],
+      "hinweise": [
+       {
+        "text": "test_mensa_plan",
+        "punkte": 2
+       },
+       {
+        "text": "test_raumbuchung",
+        "punkte": 2
+       },
+       {
+        "text": "test_login",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u36",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 36,
+   "firma": "Reisebüro Fernweh",
+   "ausgangssituation": [
+    "Das Reisebüro Fernweh betreibt eine Buchungssoftware in ASP.NET Core. Es gibt die Umgebungen Development, Staging und Production. Die Konfiguration wird in dieser Reihenfolge geladen, spätere Quellen überschreiben frühere: appsettings.json, appsettings.<Umgebung>.json, Umgebungsvariablen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Konfigurationsdateien",
+     "zeilen": [
+      "appsettings.json:",
+      "{ \"Datenbank\": { \"Server\": \"localhost\", \"Zeitlimit\": 30 },",
+      "  \"Logging\": { \"Stufe\": \"Debug\" },",
+      "  \"Buchung\": { \"MaxReisende\": 9 } }",
+      "appsettings.Production.json:",
+      "{ \"Datenbank\": { \"Server\": \"db-prod.fernweh.intern\" },",
+      "  \"Logging\": { \"Stufe\": \"Warning\" } }"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Konfiguration je Umgebung für die Buchungssoftware auflösen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Konfigurationsdateien. Auf dem Produktivserver ist die Umgebungsvariable Datenbank__Zeitlimit=60 gesetzt. Eine Datei appsettings.Staging.json gibt es nicht. Auf dem Staging-Server ist keine Umgebungsvariable gesetzt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum man getrennte Umgebungen für Entwicklung, Test und Betrieb verwendet."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "In der Entwicklungsumgebung wird gearbeitet und ausprobiert, ohne echte Daten zu gefährden.",
+       "Die Testumgebung (Staging) soll dem Betrieb möglichst gleichen, damit Fehler vor der Auslieferung auffallen.",
+       "Die Produktivumgebung bedient die echten Kunden und erhält nur geprüfte Versionen; derselbe Programmstand läuft überall, nur die Konfiguration unterscheidet sich."
+      ],
+      "hinweise": [
+       {
+        "text": "Entwicklung",
+        "punkte": 2
+       },
+       {
+        "text": "Test bzw. Staging",
+        "punkte": 2
+       },
+       {
+        "text": "Betrieb",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die wirksamen Werte in Production und in Staging. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Einstellung",
+        "Production",
+        "Staging"
+       ],
+       "zeilen": [
+        [
+         "Datenbank:Server",
+         {
+          "loesung": [
+           "db-prod.fernweh.intern"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "localhost"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datenbank:Zeitlimit",
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "30"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Logging:Stufe",
+         {
+          "loesung": [
+           "Warning"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Debug"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Buchung:MaxReisende",
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Production: Server db-prod.fernweh.intern (appsettings.Production.json), Zeitlimit 60 (Umgebungsvariable, der doppelte Unterstrich trennt die Ebenen), Stufe Warning (appsettings.Production.json), MaxReisende 9 (nur in appsettings.json).",
+       "Staging: nur die Werte aus appsettings.json: localhost, 30, Debug, 9."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Das Kennwort der Produktivdatenbank soll ergänzt werden. Beschreiben Sie, wo es abgelegt wird und wo nicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nicht in appsettings.json oder einer anderen Datei im Repository.",
+       "In der Entwicklung über einen lokalen Speicher für Geheimnisse (User Secrets), im Betrieb über eine Umgebungsvariable wie Datenbank__Kennwort oder einen Tresor für Geheimnisse, auf den nur der Server Zugriff hat."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht in Dateien im Repository",
+        "punkte": 2
+       },
+       {
+        "text": "User Secrets bzw. Umgebungsvariable oder Tresor",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie, dass Staging mit localhost arbeitet. Begründen Sie Ihre Bewertung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Staging mit localhost ist ein Fehler in der Konfiguration: Die Testumgebung prüft gegen eine Datenbank, die anders eingerichtet ist als im Betrieb, oder findet keine; außerdem läuft Staging mit Debug-Protokollen.",
+       "Es fehlt eine Datei appsettings.Staging.json mit eigenem Testdatenbank-Server und betriebsnaher Logging-Stufe."
+      ],
+      "hinweise": [
+       {
+        "text": "Staging weicht vom Betrieb ab (Datenbank, Debug)",
+        "punkte": 3
+       },
+       {
+        "text": "fehlende appsettings.Staging.json als Abhilfe",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u37",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 37,
+   "firma": "Gärtnerei Blütenreich",
+   "ausgangssituation": [
+    "Die Gärtnerei Blütenreich lässt ihre Bestellverwaltung in C# von einem Auszubildenden erweitern. Eine neue Methode soll die durchschnittliche Bestellmenge der letzten Bestellungen anzeigen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Code des Auszubildenden",
+     "zeilen": [
+      "Z1: int[] mengen = { 12, 7, 0, 6 };",
+      "Z2: int summe = 0;",
+      "Z3: for (int i = 0; i <= mengen.Length; i++)",
+      "Z4:     summe += mengen[i];",
+      "Z5: double schnitt = summe / mengen.Length;",
+      "Z6: string text = schnitt;",
+      "Z7: Console.WriteLine(text);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Übersetzungs- und Laufzeitfehler in der Bestellverwaltung unterscheiden",
+    "punkte": 29,
+    "einleitung": [
+     "Anlage 1 zeigt den Code des Auszubildenden mit Zeilennummern."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Übersetzungsfehler (Compilerfehler), Laufzeitfehler und logischem Fehler."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Übersetzungsfehler verstößt gegen die Regeln der Sprache (z. B. falsche Typen); der Compiler meldet ihn, es entsteht kein lauffähiges Programm.",
+       "Ein Laufzeitfehler tritt erst bei der Ausführung auf, in C# als Ausnahme, und bricht das Programm ab, wenn sie nicht behandelt wird.",
+       "Ein logischer Fehler lässt das Programm normal laufen, das Ergebnis ist aber falsch; ihn finden nur Tests oder genaues Nachrechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "Übersetzungsfehler",
+        "punkte": 2
+       },
+       {
+        "text": "Laufzeitfehler",
+        "punkte": 2
+       },
+       {
+        "text": "logischer Fehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die drei Fehler im Code je einer Fehlerart zu. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Fehlerart"
+       ],
+       "zeilen": [
+        [
+         "Z3 und Z4",
+         {
+          "loesung": [
+           "Laufzeitfehler"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Z5",
+         {
+          "loesung": [
+           "logischer Fehler",
+           "Logikfehler"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Z6",
+         {
+          "loesung": [
+           "Übersetzungsfehler",
+           "Compilerfehler"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Z3/Z4 Laufzeitfehler, Z5 logischer Fehler, Z6 Übersetzungsfehler"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache jedes der drei Fehler."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Z6: Ein double lässt sich nicht ohne Umwandlung einem string zuweisen.",
+       "Z3/Z4: Durch i <= mengen.Length wird beim letzten Durchlauf mengen[4] gelesen, das Feld hat nur die Indizes 0 bis 3; es entsteht eine IndexOutOfRangeException.",
+       "Z5: summe und mengen.Length sind int, also wird ganzzahlig geteilt und erst danach in double umgewandelt."
+      ],
+      "hinweise": [
+       {
+        "text": "Z6 Typen",
+        "punkte": 2
+       },
+       {
+        "text": "Z3/Z4 Index außerhalb",
+        "punkte": 2
+       },
+       {
+        "text": "Z5 ganzzahlige Division",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, in welcher Reihenfolge die Fehler dem Auszubildenden auffallen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst meldet der Compiler Z6. Nach dessen Behebung bricht das Programm bei Z4 ab. Erst danach liefert es ein Ergebnis, und der logische Fehler fällt nur beim Vergleich mit dem erwarteten Wert auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Compiler, dann Abbruch zur Laufzeit, dann falsches Ergebnis",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die drei fehlerhaften Zeilen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Z3: for (int i = 0; i < mengen.Length; i++)",
+       "Z5: double schnitt = (double)summe / mengen.Length;",
+       "Z6: string text = schnitt.ToString();"
+      ],
+      "hinweise": [
+       {
+        "text": "Z3 mit <",
+        "punkte": 2
+       },
+       {
+        "text": "Z5 mit Umwandlung vor der Division",
+        "punkte": 2
+       },
+       {
+        "text": "Z6 mit ToString()",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Wert von schnitt nach der Korrektur."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 6.25,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Summe: 12 + 7 + 0 + 6 = 25, Durchschnitt 25 / 4 = 6,25; Ausgabe 6,25 (mit deutscher Ländereinstellung, sonst 6.25). Mit dem alten Z5 wäre 6 herausgekommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 25 durch 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was passiert, wenn das Feld leer ist, und wie das abgefangen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei einem leeren Feld ist mengen.Length gleich 0. (double)0 / 0 löst keine Ausnahme aus, sondern ergibt NaN (keine Zahl), die Ausgabe wäre unsinnig. Abfangen: if (mengen.Length == 0) { Console.WriteLine(\"Keine Bestellungen\"); return; } vor der Berechnung."
+      ],
+      "hinweise": [
+       {
+        "text": "Ergebnis NaN statt Ausnahme und Prüfung auf Länge 0 vorher",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u38",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 38,
+   "firma": "Energie Rheintal AG",
+   "ausgangssituation": [
+    "Die Energie Rheintal AG entwickelt ihre Abrechnungssoftware in Java. Künftig soll die CI-Pipeline jeden Pull Request ablehnen, wenn die Zeilenabdeckung durch Unit-Tests unter 75 % liegt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Abdeckung je Modul",
+     "spalten": [
+      "Modul",
+      "ausführbare Zeilen",
+      "davon getestet"
+     ],
+     "zeilen": [
+      [
+       "Tarife",
+       "1 500",
+       "1 200"
+      ],
+      [
+       "Zaehlerstaende",
+       "1 000",
+       "800"
+      ],
+      [
+       "Rechnungsdruck",
+       "900",
+       "300"
+      ],
+      [
+       "Mahnwesen",
+       "600",
+       "450"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mindestabdeckung der Tests als Prüftor festlegen",
+    "punkte": 28,
+    "einleitung": [
+     "Ein Werkzeug zur Messung der Abdeckung liefert für die vier Module die Werte in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie die Abdeckung je Modul in Prozent. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Modul",
+        "Abdeckung in %"
+       ],
+       "zeilen": [
+        [
+         "Tarife",
+         {
+          "loesung": [
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zaehlerstaende",
+         {
+          "loesung": [
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rechnungsdruck",
+         {
+          "loesung": [
+           "33,3",
+           "33,33",
+           "33.3",
+           "33.33",
+           "33"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mahnwesen",
+         {
+          "loesung": [
+           "75"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Tarife: 1 200 / 1 500 = 80 %",
+       "Zaehlerstaende: 800 / 1 000 = 80 %",
+       "Rechnungsdruck: 300 / 900 = 33,3 %",
+       "Mahnwesen: 450 / 600 = 75 %"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtabdeckung in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 68.75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(1 200 + 800 + 300 + 450) / (1 500 + 1 000 + 900 + 600) = 2 750 / 4 000 = 68,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "getestete Zeilen summiert",
+        "punkte": 1
+       },
+       {
+        "text": "durch alle ausführbaren Zeilen geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den einfachen Mittelwert der vier Prozentwerte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 67.08,
+       "toleranz": 0.02,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(80 + 80 + 33,33 + 75) / 4 = 67,08 %"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Werte gemittelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher der beiden Werte für das Prüftor maßgeblich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Mittelwert ist falsch, weil er kleine und große Module gleich gewichtet; maßgeblich ist der Wert über alle Zeilen (68,75 %)."
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichtung nach Zeilen, Gesamtwert maßgeblich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Zeilen zusätzlich getestet werden müssen, damit das Prüftor bestanden wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "75 % von 4 000 = 3 000 Zeilen, fehlend 3 000 − 2 750 = 250 Zeilen"
+      ],
+      "hinweise": [
+       {
+        "text": "3 000 benötigte Zeilen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, in welchem Modul die zusätzlichen Tests am sinnvollsten entstehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Im Modul Rechnungsdruck: es erreicht nur 33,3 % und hat noch 600 ungetestete Zeilen."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnungsdruck wegen geringster Abdeckung und meisten ungetesteten Zeilen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abdeckung dieses Moduls nach 250 zusätzlich getesteten Zeilen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 61.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "550 / 900 = 61,1 %"
+      ],
+      "hinweise": [
+       {
+        "text": "300 + 250 Zeilen auf 900 bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie eine reine Zeilenabdeckung als Prüftor. Begründen Sie Ihre Bewertung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eine hohe Zeilenabdeckung sagt nur, dass Zeilen ausgeführt wurden, nicht dass die Ergebnisse geprüft werden; Tests ohne sinnvolle Zusicherungen erhöhen die Zahl, ohne Fehler zu finden.",
+       "Die Zweigabdeckung ist aussagekräftiger, weil jede Bedingung in beide Richtungen getestet werden muss; deshalb ergänzt man die Grenze um Code-Reviews der Tests und bewertet vor allem den neuen Code."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausführung ist keine Prüfung der Ergebnisse",
+        "punkte": 3
+       },
+       {
+        "text": "Ergänzung durch Zweigabdeckung bzw. Reviews",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Werkzeug in den Build eingebunden wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Werkzeug wird als Plugin im Build-Werkzeug (Maven oder Gradle) eingetragen, misst beim Testlauf und erzeugt einen Bericht. Eine Prüfregel lässt den Build fehlschlagen, wenn die Grenze unterschritten wird; die Pipeline verhindert dann das Zusammenführen."
+      ],
+      "hinweise": [
+       {
+        "text": "Plugin im Build, Prüfregel lässt Build bei Unterschreitung scheitern",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u39",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 39,
+   "firma": "Klinikum Am Stadtpark",
+   "ausgangssituation": [
+    "Das Klinikum Am Stadtpark betreibt eine selbst entwickelte Anzeige, die Patienten in den Wartebereichen aufruft. Wir haben Oktober 2026. Das Klinikum erlaubt Änderungen an der Software nur in festen Wartungsfenstern im Januar, April, Juli und Oktober. Das Oktober-Fenster ist schon vorbei."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestandteile und Ende der Unterstützung",
+     "spalten": [
+      "Bestandteil",
+      "Ende der Unterstützung"
+     ],
+     "zeilen": [
+      [
+       "Laufzeit Nova 8 (LTS, im Einsatz)",
+       "November 2026"
+      ],
+      [
+       "Webframework Rahmen 4 (im Einsatz)",
+       "Juni 2027"
+      ],
+      [
+       "Datenbanktreiber Quelle 2 (im Einsatz)",
+       "März 2027"
+      ],
+      [
+       "Laufzeit Nova 10 (LTS, Nachfolger)",
+       "November 2028"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unterstützungsende für die Patientenaufrufanzeige planen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Bestandteile und das Ende ihrer Unterstützung mit Sicherheitsupdates (vereinfacht angenommen, Ende jeweils zum Monatsende)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was LTS bedeutet, und warum Software mit abgelaufener Unterstützung im Klinikum ein Risiko ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "LTS (Long Term Support) ist eine Version, die der Hersteller über einen langen, vorher festgelegten Zeitraum mit Fehler- und Sicherheitsupdates versorgt, typisch mehrere Jahre.",
+       "Nach dem Ende werden neue Sicherheitslücken nicht mehr geschlossen; die Anzeige läuft im Netz mit sensiblen Systemen, eine offene Lücke kann ein Einfallstor sein. IT-Sicherheitsvorgaben für Krankenhäuser verlangen gepflegte Software."
+      ],
+      "hinweise": [
+       {
+        "text": "LTS: lange, festgelegte Versorgung mit Updates",
+        "punkte": 2
+       },
+       {
+        "text": "Risiko: offene Lücken im sensiblen Kliniknetz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie für jeden Bestandteil, wie viele Monate Unterstützung ab Ende Oktober 2026 noch bleiben. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bestandteil",
+        "Monate"
+       ],
+       "zeilen": [
+        [
+         "Nova 8",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Quelle 2",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rahmen 4",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Nova 10",
+         {
+          "loesung": [
+           "25"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nova 8: November 2026, noch 1 Monat",
+       "Quelle 2: März 2027, noch 5 Monate",
+       "Rahmen 4: Juni 2027, noch 8 Monate",
+       "Nova 10: November 2028, noch 25 Monate"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welcher Bestandteil vor dem nächsten regulären Wartungsfenster (Januar 2027) ausläuft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Laufzeit Nova 8",
+        "Webframework Rahmen 4",
+        "Datenbanktreiber Quelle 2",
+        "Laufzeit Nova 10"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nova 8 läuft schon Ende November 2026 aus, rund einen Monat vor dem Januar-Fenster."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Datenbanktreiber spätestens im Januar-Fenster umgestellt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Quelle 2 läuft Ende März 2027 aus, also vor dem April-Fenster; das letzte reguläre Fenster davor ist der Januar."
+      ],
+      "hinweise": [
+       {
+        "text": "Ablauf Ende März liegt vor dem April-Fenster",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Plan für die Umstellung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Sofort einen Branch für Nova 10 anlegen, Projekt umstellen und alle Tests ausführen; prüfen, ob Rahmen 4 und Quelle 2 unter Nova 10 laufen oder gleich mit aktualisiert werden.",
+       "Mit dem Klinikum ein außerordentliches Wartungsfenster im November 2026 für Nova 10 vereinbaren.",
+       "Im Januar-Fenster den Datenbanktreiber auf den Nachfolger von Quelle 2 umstellen, im April das Webframework.",
+       "Vor jedem Fenster läuft die Software auf einer betriebsgleichen Testumgebung, es gibt einen Rückfallplan."
+      ],
+      "hinweise": [
+       {
+        "text": "Umstellung auf Nova 10 mit Tests vorbereitet",
+        "punkte": 1
+       },
+       {
+        "text": "Verträglichkeit der übrigen Bestandteile geprüft",
+        "punkte": 1
+       },
+       {
+        "text": "außerordentliches Fenster im November",
+        "punkte": 2
+       },
+       {
+        "text": "Januar Treiber, April Framework",
+        "punkte": 1
+       },
+       {
+        "text": "Testumgebung und Rückfallplan",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, damit solche Termine künftig nicht übersehen werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Liste aller Bestandteile mit Unterstützungsende pflegen (z. B. aus der SBOM) und mindestens zwei Wartungsfenster vorher prüfen",
+       "Werkzeug in der Pipeline warnt automatisch vor veralteten Versionen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u40",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 40,
+   "firma": "Landhandel Ackermann",
+   "ausgangssituation": [
+    "Der Landhandel Ackermann betreibt an fünf Standorten Viehwaagen mit eigener Software. Bei Fehlermeldungen weiß niemand, welcher Stand auf welcher Waage läuft. Künftig soll der Build die Version automatisch aus Git ableiten und jedes Paket mit einer Prüfsumme veröffentlichen."
+   ],
+   "aufgabe": {
+    "titel": "Build-Nummern aus Git-Tags für die Viehwaagen erzeugen",
+    "punkte": 22,
+    "einleitung": [
+     "Auf dem Build-Server liefert der Befehl git describe --tags --dirty die Ausgabe v4.2.0-7-g3f9a1c2. Das Paket ist 84 MB groß. Die Waage im Außenlager ist mit 16 Mbit/s angebunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bestandteile der Ausgabe v4.2.0-7-g3f9a1c2."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "v4.2.0 ist der letzte erreichbare Tag.",
+       "7 ist die Zahl der Commits seit diesem Tag.",
+       "g3f9a1c2 besteht aus g für Git und dem abgekürzten Hashwert 3f9a1c2 des aktuellen Commits; damit ist der Stand eindeutig bestimmt."
+      ],
+      "hinweise": [
+       {
+        "text": "letzter Tag",
+        "punkte": 2
+       },
+       {
+        "text": "Zahl der Commits seit dem Tag",
+        "punkte": 2
+       },
+       {
+        "text": "abgekürzter Hashwert des Commits",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was der Zusatz -dirty bedeuten würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "-dirty würde angehängt, wenn es im Arbeitsverzeichnis nicht eingecheckte Änderungen gibt. Ein solcher Build darf nicht ausgeliefert werden, weil er sich nicht aus Git nachbauen lässt."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht eingecheckte Änderungen, Build nicht nachbaubar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Die 7 Commits enthalten nur Fehlerbehebungen. Ermitteln Sie eine Versionsangabe nach Semantic Versioning mit Build-Metadaten für diesen Stand und die Version des nächsten Releases."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Versionsangabe dieses Stands",
+         "art": "text",
+         "loesung": [
+          "4.2.0+7.g3f9a1c2",
+          "4.2.1-dev.7+g3f9a1c2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nächstes Release",
+         "art": "text",
+         "loesung": [
+          "4.2.1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Build-Metadaten stehen nach einem Pluszeichen: 4.2.0+7.g3f9a1c2; besser als Vorabversion der nächsten Version: 4.2.1-dev.7+g3f9a1c2. Beide Schreibweisen sind richtig.",
+       "Da nur Fehler behoben wurden, ist das nächste Release 4.2.1 (Tag v4.2.1)."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Vorabversion der nächsten Version hier besser ist als reine Build-Metadaten."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Build-Metadaten spielen für die Reihenfolge keine Rolle; 4.2.0+7.g3f9a1c2 ist nach SemVer gleichrangig mit 4.2.0, obwohl er neuer ist. 4.2.1-dev.7+g3f9a1c2 wird nach 4.2.0 und vor 4.2.1 einsortiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Metadaten zählen nicht für die Reihenfolge, Vorabversion wird richtig einsortiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Übertragungszeit des Pakets zur Waage im Außenlager."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 42,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "84 MB · 8 = 672 Mbit, 672 / 16 = 42 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Megabyte in Megabit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen die Prüfsumme des Pakets waage-4.2.1.zip erzeugt und auf der Waage geprüft wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "sha256sum waage-4.2.1.zip > waage-4.2.1.zip.sha256",
+       "sha256sum -c waage-4.2.1.zip.sha256",
+       "Der erste Befehl läuft auf dem Build-Server, der zweite auf der Waage und meldet OK, wenn die Datei unverändert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfsumme erzeugen",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfsumme prüfen (-c)",
+        "punkte": 1
+       },
+       {
+        "text": "Erzeugen auf dem Build-Server, Prüfen auf der Waage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wogegen Prüfsumme und Signatur schützen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Prüfsumme erkennt beschädigte oder abgebrochene Übertragungen; gegen absichtlich veränderte Pakete schützt sie nur, wenn sie über einen sicheren Weg kommt, denn ein Angreifer könnte Paket und Prüfsumme zugleich austauschen.",
+       "Eine digitale Signatur mit dem privaten Schlüssel des Landhandels belegt zusätzlich die Herkunft, die Waage prüft sie mit dem öffentlichen Schlüssel."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfsumme: Übertragungsfehler, nicht sicher gegen Austausch",
+        "punkte": 2
+       },
+       {
+        "text": "Signatur: Herkunft mit Schlüsselpaar belegt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u41",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 41,
+   "firma": "Physiotherapiepraxis Lindenhof",
+   "ausgangssituation": [
+    "Die Physiotherapiepraxis Lindenhof mit sechs Therapeutinnen möchte eine Online-Terminbuchung. Ihr Ausbildungsbetrieb soll die Software entwickeln."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Notiz aus dem ersten Gespräch",
+     "zeilen": [
+      "A) Patienten sollen freie Termine nach Therapieart und Therapeutin suchen können.",
+      "B) Die Seite soll schnell laden.",
+      "C) Eine Buchung wird per E-Mail bestätigt und einen Tag vorher erinnert.",
+      "D) Gesundheitsdaten werden nur verschlüsselt übertragen und gespeichert.",
+      "E) Die Anmeldung am Empfang soll Termine verschieben und absagen können.",
+      "F) Die Bedienung soll auch auf dem Smartphone einfach sein.",
+      "G) Die Software soll an 6 Tagen pro Woche zwischen 7 und 21 Uhr verfügbar sein.",
+      "H) Am Monatsende druckt die Praxis eine Liste aller ausgefallenen Termine."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anforderungen für die Online-Terminbuchung ordnen",
+    "punkte": 23,
+    "einleitung": [
+     "Aus dem ersten Gespräch mit der Praxisinhaberin Frau Kessler liegt die Notiz in Anlage 1 vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Aussagen B bis H den funktionalen oder den nichtfunktionalen Anforderungen zu. Zeile A ist ein Beispiel."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aussage",
+        "Art der Anforderung"
+       ],
+       "zeilen": [
+        [
+         "A",
+         "funktional"
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "nichtfunktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "funktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "nichtfunktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E",
+         {
+          "loesung": [
+           "funktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F",
+         {
+          "loesung": [
+           "nichtfunktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "G",
+         {
+          "loesung": [
+           "nichtfunktional"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "H",
+         {
+          "loesung": [
+           "funktional"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Funktional (was das System tut): A, C, E, H.",
+       "Nichtfunktional (wie gut das System etwas tut): B, D, F, G."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie zu den nichtfunktionalen Anforderungen das passende Qualitätsmerkmal nach ISO/IEC 25010."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aussage",
+        "Qualitätsmerkmal"
+       ],
+       "zeilen": [
+        [
+         "B",
+         {
+          "loesung": [
+           "Leistungseffizienz",
+           "Effizienz",
+           "Zeitverhalten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "Sicherheit",
+           "Vertraulichkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F",
+         {
+          "loesung": [
+           "Benutzbarkeit",
+           "Bedienbarkeit",
+           "Interaktionskapazität",
+           "Übertragbarkeit",
+           "Flexibilität"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "G",
+         {
+          "loesung": [
+           "Zuverlässigkeit",
+           "Verfügbarkeit"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B: Leistungseffizienz (Zeitverhalten)",
+       "D: Sicherheit (Vertraulichkeit)",
+       "F: Benutzbarkeit (Bedienbarkeit), die Nutzung auf verschiedenen Geräten zusätzlich Übertragbarkeit (Anpassbarkeit); in ISO/IEC 25010:2023 Interaktionskapazität und Flexibilität",
+       "G: Zuverlässigkeit (Verfügbarkeit)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Die Aussagen B und F sind so nicht prüfbar. Formulieren Sie beide Anforderungen so um, dass bei der Abnahme eindeutig entschieden werden kann, ob sie erfüllt sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B: Die Startseite und die Ergebnisliste der Terminsuche werden bei einer Verbindung mit 10 Mbit/s in 95 % der Aufrufe in höchstens 2 Sekunden vollständig angezeigt.",
+       "F: Auf Smartphones ab 360 Pixel Bildschirmbreite ist keine waagerechte Bildlaufleiste nötig, alle Schaltflächen sind mindestens 44 mal 44 Pixel groß; ergänzend schaffen in einem Usability-Test mindestens 8 von 10 Testpersonen ohne Hilfe eine Buchung in unter 3 Minuten.",
+       "Jede Anforderung enthält eine Messgröße, einen Grenzwert und eine Messbedingung."
+      ],
+      "hinweise": [
+       {
+        "text": "B mit Messgröße, Grenzwert und Messbedingung",
+        "punkte": 2
+       },
+       {
+        "text": "F mit Messgröße, Grenzwert und Messbedingung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Lastenheft und Pflichtenheft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Lastenheft beschreibt aus Sicht des Auftraggebers, was die Software leisten soll und warum.",
+       "Das Pflichtenheft beschreibt, wie der Auftragnehmer die Anforderungen umsetzt; es wird vom Auftraggeber bestätigt und ist Grundlage der Abnahme."
+      ],
+      "hinweise": [
+       {
+        "text": "Lastenheft: was und wofür aus Sicht des Auftraggebers",
+        "punkte": 2
+       },
+       {
+        "text": "Pflichtenheft: wie umgesetzt, Grundlage der Abnahme",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie, wer hier welches Dokument erstellt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lastenheft: der Auftraggeber, hier die Praxis",
+       "Pflichtenheft: der Auftragnehmer, hier der Ausbildungsbetrieb"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, in welches Dokument die umformulierten Anforderungen aus c) gehören."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Lastenheft",
+        "Pflichtenheft"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Pflichtenheft, weil sie die konkrete Umsetzung und die Abnahmekriterien festlegen."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u42",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 42,
+   "firma": "Ruderverein Wasserburg",
+   "ausgangssituation": [
+    "Der Ruderverein Wasserburg mit 240 Mitgliedern verwaltet seine Boote bisher über eine Liste im Bootshaus. Eine App soll entstehen. Das Team arbeitet mit Scrum."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wünsche der Vorsitzenden",
+     "zeilen": [
+      "Mitglieder sollen ein Boot für eine Uhrzeit reservieren.",
+      "Der Bootswart soll ein beschädigtes Boot sperren können, damit niemand damit fährt.",
+      "Jede Fahrt soll ins Fahrtenbuch, mit Strecke in Kilometern.",
+      "Jugendliche unter 16 Jahren dürfen nur mit Betreuer reservieren."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "User Stories mit Akzeptanzkriterien für die Vereins-App",
+    "punkte": 21,
+    "einleitung": [
+     "Die Vorsitzende hat Wünsche notiert (Anlage 1). Der Product Owner hat als erste Story geschrieben: „Das System braucht eine Tabelle Reservierung mit Boot, Datum und Mitglied.“"
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Satz des Product Owners keine gute User Story ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Satz beschreibt eine technische Lösung (eine Tabelle) und keinen Nutzen für eine Rolle; es fehlen Rolle, Ziel aus Sicht des Anwenders und Grund. Eine User Story beschreibt eine Anforderung aus Nutzersicht, die Umsetzung entscheidet das Entwicklungsteam."
+      ],
+      "hinweise": [
+       {
+        "text": "technische Lösung statt Nutzen, Rolle und Grund fehlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Bestandteile des üblichen Satzmusters einer User Story."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Als <Rolle>",
+       "möchte ich <Funktion>",
+       "damit <Nutzen>"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zum Wunsch „Boot reservieren“ eine User Story nach dem Satzmuster."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Als Vereinsmitglied möchte ich ein freies Boot für einen Zeitraum reservieren, damit ich sicher sein kann, dass das Boot bei meiner Ankunft bereitsteht."
+      ],
+      "hinweise": [
+       {
+        "text": "Rolle",
+        "punkte": 1
+       },
+       {
+        "text": "Funktion",
+        "punkte": 1
+       },
+       {
+        "text": "Nutzen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zum Wunsch „Boot sperren“ eine User Story nach dem Satzmuster."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Als Bootswart möchte ich ein beschädigtes Boot sperren, damit kein Mitglied es reservieren oder damit fahren kann, bis es repariert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Rolle",
+        "punkte": 1
+       },
+       {
+        "text": "Funktion",
+        "punkte": 1
+       },
+       {
+        "text": "Nutzen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Story „Boot reservieren“ drei Akzeptanzkriterien im Format Gegeben, Wenn, Dann. Eines davon soll die Altersregel für Jugendliche abdecken."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kriterium 1: Gegeben ist ein freies Boot am Samstag von 9 bis 11 Uhr. Wenn ein volljähriges Mitglied das Boot für diesen Zeitraum reserviert, dann wird die Reservierung gespeichert und das Boot ist für diesen Zeitraum belegt.",
+       "Kriterium 2: Gegeben ist ein Boot, das am Samstag von 10 bis 12 Uhr reserviert ist. Wenn ein anderes Mitglied es von 9 bis 11 Uhr reservieren will, dann lehnt die App ab und zeigt den Hinweis, dass sich die Zeiten überschneiden.",
+       "Kriterium 3: Gegeben ist ein Mitglied mit 15 Jahren. Wenn es ohne Angabe eines Betreuers reserviert, dann wird die Reservierung nicht gespeichert und die App fordert die Auswahl eines Betreuers.",
+       "Jedes Kriterium ist als Testfall prüfbar und beschreibt Ausgangslage, Handlung und erwartetes Ergebnis."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Kriterium vollständig (Gegeben, Wenn, Dann)",
+        "punkte": 3
+       },
+       {
+        "text": "zweites Kriterium vollständig",
+        "punkte": 3
+       },
+       {
+        "text": "Kriterium zur Altersregel unter 16",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u43",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 43,
+   "firma": "Kfz-Werkstatt Brenner",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Brenner mit 12 Beschäftigten bekommt eine neue Auftragssoftware."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Abläufe aus den Interviews",
+     "zeilen": [
+      "Der Kundendienstberater legt einen Werkstattauftrag an. Dazu sucht er immer zuerst das Fahrzeug über das Kennzeichen.",
+      "Ist das Fahrzeug neu, erfasst er es beim Anlegen des Auftrags. Das passiert nur manchmal.",
+      "Der Mechaniker meldet Arbeitszeiten und verbaute Teile zum Auftrag zurück.",
+      "Der Kundendienstberater erstellt die Rechnung. Dabei wird immer der Teilepreis aus dem Großhandelssystem abgefragt.",
+      "Der Meister darf alles, was der Kundendienstberater darf, und gibt zusätzlich Kulanzrabatte frei.",
+      "Das Großhandelssystem ist ein fremdes System außerhalb der Werkstatt."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anwendungsfalldiagramm für die Auftragssoftware",
+    "punkte": 24,
+    "einleitung": [
+     "Aus den Interviews sind die Abläufe in Anlage 1 bekannt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie alle Akteure."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kundendienstberater",
+       "Meister",
+       "Mechaniker",
+       "Großhandelssystem"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Großhandelssystem ein Akteur ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ja: Es liegt außerhalb der Systemgrenze und tauscht mit dem System Daten aus."
+      ],
+      "hinweise": [
+       {
+        "text": "außerhalb der Systemgrenze und tauscht Daten aus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Beziehung zwischen Meister und Kundendienstberater."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Meister ist eine Spezialisierung des Kundendienstberaters (Generalisierung zwischen Akteuren); er erbt alle Anwendungsfälle des Kundendienstberaters."
+      ],
+      "hinweise": [
+       {
+        "text": "Generalisierung, Meister erbt die Anwendungsfälle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "zeichnen",
+      "text": [
+       "Zeichnen Sie das UML-Anwendungsfalldiagramm mit Systemgrenze, allen Anwendungsfällen und allen Beziehungen. Systemgrenze, Kundendienstberater und „Auftrag anlegen“ sind vorgegeben."
+      ],
+      "punkte": 11,
+      "antwort": {
+       "form": "zeichnen",
+       "diagramm": "usecase",
+       "vorgabe": {
+        "art": "usecase",
+        "grenze": {
+         "name": "Auftragssoftware Werkstatt Brenner",
+         "x": 1,
+         "y": 0,
+         "breite": 5,
+         "hoehe": 10
+        },
+        "elemente": [
+         {
+          "id": "kdb",
+          "typ": "akteur",
+          "text": "Kundendienstberater",
+          "x": 0,
+          "y": 1
+         },
+         {
+          "id": "auftrag",
+          "typ": "anwendungsfall",
+          "text": "Auftrag anlegen",
+          "x": 2,
+          "y": 0
+         }
+        ],
+        "verbindungen": [
+         {
+          "von": "kdb",
+          "nach": "auftrag",
+          "typ": "assoziation"
+         }
+        ]
+       },
+       "muster": {
+        "art": "usecase",
+        "grenze": {
+         "name": "Auftragssoftware Werkstatt Brenner",
+         "x": 1,
+         "y": 0,
+         "breite": 5,
+         "hoehe": 10
+        },
+        "elemente": [
+         {
+          "id": "kdb",
+          "typ": "akteur",
+          "text": "Kundendienstberater",
+          "x": 0,
+          "y": 1
+         },
+         {
+          "id": "auftrag",
+          "typ": "anwendungsfall",
+          "text": "Auftrag anlegen",
+          "x": 2,
+          "y": 0
+         },
+         {
+          "id": "meister",
+          "typ": "akteur",
+          "text": "Meister",
+          "x": 0,
+          "y": 4
+         },
+         {
+          "id": "mechaniker",
+          "typ": "akteur",
+          "text": "Mechaniker",
+          "x": 0,
+          "y": 8
+         },
+         {
+          "id": "grosshandel",
+          "typ": "akteur",
+          "text": "Großhandelssystem",
+          "x": 7,
+          "y": 4
+         },
+         {
+          "id": "suchen",
+          "typ": "anwendungsfall",
+          "text": "Fahrzeug suchen",
+          "x": 4,
+          "y": 0
+         },
+         {
+          "id": "erfassen",
+          "typ": "anwendungsfall",
+          "text": "Fahrzeug erfassen",
+          "x": 4,
+          "y": 2
+         },
+         {
+          "id": "rechnung",
+          "typ": "anwendungsfall",
+          "text": "Rechnung erstellen",
+          "x": 2,
+          "y": 4
+         },
+         {
+          "id": "preis",
+          "typ": "anwendungsfall",
+          "text": "Teilepreis abfragen",
+          "x": 4,
+          "y": 4
+         },
+         {
+          "id": "kulanz",
+          "typ": "anwendungsfall",
+          "text": "Kulanzrabatt freigeben",
+          "x": 2,
+          "y": 6
+         },
+         {
+          "id": "rueckmelden",
+          "typ": "anwendungsfall",
+          "text": "Arbeit zurückmelden",
+          "x": 2,
+          "y": 8
+         }
+        ],
+        "verbindungen": [
+         {
+          "von": "kdb",
+          "nach": "auftrag",
+          "typ": "assoziation"
+         },
+         {
+          "von": "kdb",
+          "nach": "rechnung",
+          "typ": "assoziation"
+         },
+         {
+          "von": "mechaniker",
+          "nach": "rueckmelden",
+          "typ": "assoziation"
+         },
+         {
+          "von": "meister",
+          "nach": "kdb",
+          "typ": "generalisierung"
+         },
+         {
+          "von": "meister",
+          "nach": "kulanz",
+          "typ": "assoziation"
+         },
+         {
+          "von": "auftrag",
+          "nach": "suchen",
+          "typ": "include"
+         },
+         {
+          "von": "erfassen",
+          "nach": "auftrag",
+          "typ": "extend"
+         },
+         {
+          "von": "rechnung",
+          "nach": "preis",
+          "typ": "include"
+         },
+         {
+          "von": "grosshandel",
+          "nach": "preis",
+          "typ": "assoziation"
+         }
+        ]
+       }
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Systemgrenze: Auftragssoftware Werkstatt Brenner.",
+       "Anwendungsfälle: Auftrag anlegen, Fahrzeug suchen, Fahrzeug erfassen, Arbeit zurückmelden, Rechnung erstellen, Teilepreis abfragen, Kulanzrabatt freigeben.",
+       "Kundendienstberater – Auftrag anlegen, Rechnung erstellen; Mechaniker – Arbeit zurückmelden; Meister ist Generalisierung von Kundendienstberater, Meister – Kulanzrabatt freigeben.",
+       "Auftrag anlegen ..> Fahrzeug suchen <<include>>; Fahrzeug erfassen ..> Auftrag anlegen <<extend>> (Bedingung: Fahrzeug unbekannt); Rechnung erstellen ..> Teilepreis abfragen <<include>>; Teilepreis abfragen – Großhandelssystem."
+      ],
+      "hinweise": [
+       {
+        "text": "alle sieben Anwendungsfälle in der Systemgrenze",
+        "punkte": 2
+       },
+       {
+        "text": "include von Auftrag anlegen zu Fahrzeug suchen",
+        "punkte": 2
+       },
+       {
+        "text": "extend von Fahrzeug erfassen zu Auftrag anlegen",
+        "punkte": 2
+       },
+       {
+        "text": "include von Rechnung erstellen zu Teilepreis abfragen",
+        "punkte": 1
+       },
+       {
+        "text": "Großhandelssystem außerhalb an Teilepreis abfragen",
+        "punkte": 1
+       },
+       {
+        "text": "Meister als Generalisierung mit Kulanzrabatt freigeben",
+        "punkte": 2
+       },
+       {
+        "text": "Mechaniker mit Arbeit zurückmelden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen include und extend am Beispiel dieser Werkstatt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei include wird der eingebundene Anwendungsfall immer ausgeführt; der Pfeil zeigt vom Basisfall zum eingebundenen Fall. Beispiel: Auftrag anlegen schließt Fahrzeug suchen jedes Mal ein.",
+       "Bei extend erweitert ein Anwendungsfall den Basisfall nur unter einer Bedingung an einem Erweiterungspunkt; der Pfeil zeigt von der Erweiterung zum Basisfall. Beispiel: Fahrzeug erfassen läuft nur, wenn das Fahrzeug noch nicht gespeichert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "include: immer, mit Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "extend: nur unter Bedingung, mit Beispiel",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u44",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 44,
+   "firma": "Getränkegroßhandel Quellmann",
+   "ausgangssituation": [
+    "Der Getränkegroßhandel Quellmann beliefert Gaststätten. Für die neue Lagerverwaltung sind fachliche Anforderungen bekannt (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Fachliche Anforderungen",
+     "zeilen": [
+      "Ein Artikel hat eine Artikelnummer, eine Bezeichnung, einen Pfandbetrag und einen Verkaufspreis.",
+      "Das Lager besteht aus Lagerplätzen. Ein Lagerplatz hat eine Kennung wie „R03-E2“ und eine Höchstmenge an Kisten.",
+      "Auf einem Lagerplatz liegt höchstens ein Artikel. Ein Artikel kann auf mehreren Lagerplätzen liegen oder auf keinem.",
+      "Wird das Lager aufgelöst, gibt es auch die Lagerplätze nicht mehr.",
+      "Der Bestand eines Lagerplatzes kann erhöht und verringert werden. Der Bestand darf nie negativ werden und nie die Höchstmenge überschreiten."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klassendiagramm für die Lagerverwaltung",
+    "punkte": 25,
+    "einleitung": [
+     "Sie entwerfen das Klassenmodell."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "zeichnen",
+      "text": [
+       "Zeichnen Sie ein UML-Klassendiagramm mit den Klassen Lager, Lagerplatz und Artikel mit Attributen, Datentypen, Sichtbarkeiten, sinnvollen Methoden und den Beziehungen mit Multiplizitäten."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "zeichnen",
+       "diagramm": "klasse",
+       "muster": {
+        "art": "klasse",
+        "elemente": [
+         {
+          "id": "lager",
+          "typ": "klasse",
+          "text": "Lager",
+          "x": 0,
+          "y": 0,
+          "attribute": [
+           "- name: String"
+          ],
+          "methoden": [
+           "+ platzSuchen(kennung: String): Lagerplatz",
+           "+ gesamtbestand(artikel: Artikel): Integer"
+          ]
+         },
+         {
+          "id": "platz",
+          "typ": "klasse",
+          "text": "Lagerplatz",
+          "x": 0,
+          "y": 4,
+          "attribute": [
+           "- kennung: String",
+           "- hoechstmenge: Integer",
+           "- bestand: Integer"
+          ],
+          "methoden": [
+           "+ erhoehen(menge: Integer): void",
+           "+ verringern(menge: Integer): void",
+           "+ getBestand(): Integer"
+          ]
+         },
+         {
+          "id": "artikel",
+          "typ": "klasse",
+          "text": "Artikel",
+          "x": 5,
+          "y": 0,
+          "attribute": [
+           "- artikelNr: String",
+           "- bezeichnung: String",
+           "- pfand: Decimal",
+           "- preis: Decimal"
+          ],
+          "methoden": [
+           "+ getPreis(): Decimal"
+          ]
+         }
+        ],
+        "verbindungen": [
+         {
+          "von": "platz",
+          "nach": "lager",
+          "typ": "komposition",
+          "mult_von": "1..*",
+          "mult_nach": "1"
+         },
+         {
+          "von": "platz",
+          "nach": "artikel",
+          "typ": "assoziation",
+          "mult_von": "0..*",
+          "mult_nach": "0..1"
+         }
+        ]
+       }
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Artikel: - artikelNr: String, - bezeichnung: String, - pfand: Decimal, - preis: Decimal, + getPreis(): Decimal",
+       "Lagerplatz: - kennung: String, - hoechstmenge: Integer, - bestand: Integer, + erhoehen(menge: Integer): void, + verringern(menge: Integer): void, + getBestand(): Integer",
+       "Lager: - name: String, + platzSuchen(kennung: String): Lagerplatz, + gesamtbestand(artikel: Artikel): Integer",
+       "Komposition Lager (Raute) 1 —— 1..* Lagerplatz; Assoziation Lagerplatz 0..* —— 0..1 Artikel"
+      ],
+      "hinweise": [
+       {
+        "text": "Artikel mit vier Attributen und Datentypen",
+        "punkte": 2
+       },
+       {
+        "text": "Lagerplatz mit Kennung, Höchstmenge und Bestand",
+        "punkte": 2
+       },
+       {
+        "text": "Methoden erhöhen und verringern",
+        "punkte": 2
+       },
+       {
+        "text": "Klasse Lager mit sinnvoller Methode",
+        "punkte": 1
+       },
+       {
+        "text": "Attribute privat, Methoden öffentlich",
+        "punkte": 1
+       },
+       {
+        "text": "Komposition Lager – Lagerplatz mit 1 und 1..*",
+        "punkte": 2
+       },
+       {
+        "text": "Assoziation Lagerplatz – Artikel mit 0..* und 0..1",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl der beiden Beziehungsarten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lager – Lagerplatz ist eine Komposition: ein Lagerplatz gehört genau zu einem Lager und existiert nicht ohne dieses (wird das Lager aufgelöst, gibt es die Plätze nicht mehr).",
+       "Lagerplatz – Artikel ist eine Assoziation: ein Platz trägt höchstens einen Artikel, ein Artikel liegt auf beliebig vielen Plätzen; beide haben unabhängige Lebensdauern."
+      ],
+      "hinweise": [
+       {
+        "text": "Komposition wegen abhängiger Lebensdauer",
+        "punkte": 3
+       },
+       {
+        "text": "Assoziation wegen unabhängiger Lebensdauer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Klasse Lagerplatz durch Kapselung sicherstellt, dass der Bestand gültig bleibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Attribut bestand ist privat und hat keinen öffentlichen Setter; es wird nur über erhoehen und verringern geändert. Beide Methoden prüfen die Regel, bevor sie den Wert ändern, und lösen sonst eine Ausnahme aus."
+      ],
+      "hinweise": [
+       {
+        "text": "privates Attribut, Änderung nur über prüfende Methoden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode verringern als Pseudocode."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "methode verringern(menge)",
+       "  wenn menge <= 0 dann wirf Ausnahme(\"Menge ungültig\")",
+       "  wenn bestand - menge < 0 dann wirf Ausnahme(\"Bestand zu klein\")",
+       "  bestand = bestand - menge",
+       "ende"
+      ],
+      "hinweise": [
+       {
+        "text": "ungültige Menge abgewiesen",
+        "punkte": 1
+       },
+       {
+        "text": "negativer Bestand verhindert",
+        "punkte": 1
+       },
+       {
+        "text": "Ausnahme statt stiller Änderung",
+        "punkte": 1
+       },
+       {
+        "text": "Bestand verringert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u45",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 45,
+   "firma": "Teeversand Morgentau",
+   "ausgangssituation": [
+    "Der Teeversand Morgentau verkauft über einen Webshop. Beim Absenden einer Bestellung läuft der Ablauf in Anlage 1. Der Kunde bekommt die Antwort auf der Seite, ohne auf die E-Mail zu warten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ablauf beim Absenden einer Bestellung",
+     "zeilen": [
+      "Der Webshop (Frontend) sendet die Bestellung an den Bestellservice.",
+      "Der Bestellservice fragt beim Lagerservice synchron, ob alle Artikel vorrätig sind.",
+      "Sind alle Artikel vorrätig, beauftragt der Bestellservice synchron den externen Zahlungsdienst. Ist die Zahlung erfolgreich, speichert er die Bestellung und sendet asynchron eine Nachricht an den Mailservice, der die Bestätigung verschickt.",
+      "Fehlt ein Artikel, antwortet der Bestellservice sofort mit einer Fehlermeldung."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sequenzdiagramm für den Bestellablauf",
+    "punkte": 26,
+    "einleitung": [
+     "Sie spezifizieren den Ablauf für das Entwicklungsteam."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Lebenslinien des Sequenzdiagramms."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kunde",
+       "Webshop",
+       "Bestellservice",
+       "Lagerservice",
+       "Zahlungsdienst",
+       "Mailservice"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer synchronen und einer asynchronen Nachricht in der UML-Darstellung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Synchrone Nachricht: gefüllte Pfeilspitze; der Sender wartet auf die Antwort, die als gestrichelter Pfeil zurückkommt.",
+       "Asynchrone Nachricht: offene Pfeilspitze; der Sender arbeitet sofort weiter und wartet nicht auf eine Antwort."
+      ],
+      "hinweise": [
+       {
+        "text": "synchron: gefüllte Spitze, Sender wartet",
+        "punkte": 2
+       },
+       {
+        "text": "asynchron: offene Spitze, Sender wartet nicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "zeichnen",
+      "text": [
+       "Zeichnen Sie das Sequenzdiagramm. Verwenden Sie ein alt-Fragment für die Fälle „vorrätig“ und „nicht vorrätig“. Die Lebenslinien und die ersten beiden Nachrichten sind vorgegeben."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeichnen",
+       "diagramm": "sequenz",
+       "vorgabe": {
+        "art": "sequenz",
+        "teilnehmer": [
+         {
+          "id": "k",
+          "typ": "akteur",
+          "text": "Kunde"
+         },
+         {
+          "id": "w",
+          "typ": "objekt",
+          "text": ":Webshop"
+         },
+         {
+          "id": "b",
+          "typ": "objekt",
+          "text": ":Bestellservice"
+         },
+         {
+          "id": "l",
+          "typ": "objekt",
+          "text": ":Lagerservice"
+         },
+         {
+          "id": "z",
+          "typ": "objekt",
+          "text": ":Zahlungsdienst"
+         },
+         {
+          "id": "m",
+          "typ": "objekt",
+          "text": ":Mailservice"
+         }
+        ],
+        "nachrichten": [
+         {
+          "von": "k",
+          "nach": "w",
+          "text": "bestellungAbsenden()",
+          "typ": "synchron"
+         },
+         {
+          "von": "w",
+          "nach": "b",
+          "text": "bestellen(warenkorb)",
+          "typ": "synchron"
+         }
+        ]
+       },
+       "muster": {
+        "art": "sequenz",
+        "teilnehmer": [
+         {
+          "id": "k",
+          "typ": "akteur",
+          "text": "Kunde"
+         },
+         {
+          "id": "w",
+          "typ": "objekt",
+          "text": ":Webshop"
+         },
+         {
+          "id": "b",
+          "typ": "objekt",
+          "text": ":Bestellservice"
+         },
+         {
+          "id": "l",
+          "typ": "objekt",
+          "text": ":Lagerservice"
+         },
+         {
+          "id": "z",
+          "typ": "objekt",
+          "text": ":Zahlungsdienst"
+         },
+         {
+          "id": "m",
+          "typ": "objekt",
+          "text": ":Mailservice"
+         }
+        ],
+        "nachrichten": [
+         {
+          "von": "k",
+          "nach": "w",
+          "text": "bestellungAbsenden()",
+          "typ": "synchron"
+         },
+         {
+          "von": "w",
+          "nach": "b",
+          "text": "bestellen(warenkorb)",
+          "typ": "synchron"
+         },
+         {
+          "von": "b",
+          "nach": "l",
+          "text": "pruefeVorrat(positionen)",
+          "typ": "synchron"
+         },
+         {
+          "von": "l",
+          "nach": "b",
+          "text": "ergebnis",
+          "typ": "antwort"
+         },
+         {
+          "von": "b",
+          "nach": "z",
+          "text": "zahlen(betrag)",
+          "typ": "synchron"
+         },
+         {
+          "von": "z",
+          "nach": "b",
+          "text": "zahlungOk",
+          "typ": "antwort"
+         },
+         {
+          "von": "b",
+          "nach": "m",
+          "text": "sendeBestaetigung(bestellNr)",
+          "typ": "asynchron"
+         },
+         {
+          "von": "b",
+          "nach": "w",
+          "text": "bestellNr",
+          "typ": "antwort"
+         },
+         {
+          "von": "b",
+          "nach": "w",
+          "text": "fehler(\"nicht vorrätig\")",
+          "typ": "antwort"
+         },
+         {
+          "von": "w",
+          "nach": "k",
+          "text": "Ergebnisseite",
+          "typ": "antwort"
+         }
+        ],
+        "fragmente": [
+         {
+          "typ": "alt",
+          "bedingung": "[alle Artikel vorrätig]",
+          "von": 4,
+          "bis": 8,
+          "sonst_ab": 8,
+          "sonst_bedingung": "[Artikel fehlt]"
+         }
+        ]
+       }
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kunde -> Webshop: bestellungAbsenden(); Webshop -> Bestellservice: bestellen(warenkorb) (synchron)",
+       "Bestellservice -> Lagerservice: pruefeVorrat(positionen) (synchron), Antwort ergebnis",
+       "alt [alle Artikel vorrätig]: Bestellservice -> Zahlungsdienst: zahlen(betrag) (synchron), Antwort zahlungOk; Bestellung speichern; Bestellservice ->> Mailservice: sendeBestaetigung(bestellNr) (asynchron); Antwort bestellNr an den Webshop",
+       "else [Artikel fehlt]: Bestellservice --> Webshop: fehler(\"nicht vorrätig\")",
+       "Webshop --> Kunde: Ergebnisseite"
+      ],
+      "hinweise": [
+       {
+        "text": "Vorratsprüfung synchron mit Antwort",
+        "punkte": 2
+       },
+       {
+        "text": "alt-Fragment mit beiden Bedingungen",
+        "punkte": 2
+       },
+       {
+        "text": "Zahlung synchron mit Antwort im Fall vorrätig",
+        "punkte": 2
+       },
+       {
+        "text": "Mail asynchron, ohne Warten",
+        "punkte": 2
+       },
+       {
+        "text": "Fehlerantwort im else-Zweig",
+        "punkte": 1
+       },
+       {
+        "text": "Ergebnis an den Kunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Der Zahlungsdienst antwortet manchmal erst nach 20 Sekunden. Beschreiben Sie zwei Festlegungen, die in die Spezifikation der Schnittstelle zum Zahlungsdienst gehören."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Zeitüberschreitung festlegen, z. B. 10 Sekunden; danach gilt die Zahlung als offen, der Kunde sieht den Hinweis, dass die Zahlung geprüft wird.",
+       "Jede Zahlungsanfrage bekommt eine eindeutige Kennung (Idempotenzschlüssel); eine Wiederholung nach einer Zeitüberschreitung bucht dadurch nicht doppelt ab.",
+       "Zusätzlich kann der Zahlungsdienst das endgültige Ergebnis später über einen Webhook melden."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Festlegung",
+        "punkte": 3
+       },
+       {
+        "text": "zweite Festlegung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u46",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 46,
+   "firma": "Umweltlabor Rheintal",
+   "ausgangssituation": [
+    "Das Umweltlabor Rheintal untersucht Wasserproben. Der Probeneingang soll in einer neuen Laborsoftware abgebildet werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ablauf des Probeneingangs",
+     "zeilen": [
+      "Eine Probe wird angenommen und mit einem Barcode-Etikett versehen.",
+      "Ist der Probenbehälter beschädigt oder die Kühlkette unterbrochen, wird die Probe abgelehnt und der Auftraggeber informiert. Dann endet der Ablauf.",
+      "Sonst werden zwei Dinge gleichzeitig erledigt: Ein Teil der Probe geht in die chemische Analyse, ein anderer Teil in die mikrobiologische Analyse.",
+      "Erst wenn beide Analysen fertig sind, wird der Prüfbericht erstellt.",
+      "Liegt ein Grenzwert über dem zulässigen Wert, wird zusätzlich das Gesundheitsamt benachrichtigt. Danach wird der Bericht versendet."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Aktivitätsdiagramm für den Probeneingang",
+    "punkte": 24,
+    "einleitung": [
+     "Die Laborleiterin beschreibt den Ablauf (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Elemente eines Aktivitätsdiagramms, die Sie für diesen Ablauf brauchen."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Startknoten",
+       "Endknoten",
+       "Aktion",
+       "Entscheidungsknoten",
+       "Zusammenführungsknoten",
+       "Gabelung (Fork)",
+       "Vereinigung (Join)"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung von Gabelung und Vereinigung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Gabelungsknoten (Fork, Balken) startet parallele Abläufe, der Vereinigungsknoten (Join, Balken) wartet auf alle parallelen Abläufe."
+      ],
+      "hinweise": [
+       {
+        "text": "Fork startet parallel, Join wartet auf alle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Aktivitätsdiagramm in Textform mit Start, Aktionen, Verzweigungen, Parallelisierung, Synchronisation und Ende."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Start -> Probe annehmen -> Etikett anbringen -> Entscheidung",
+       "[Behälter beschädigt oder Kühlkette unterbrochen] -> Probe ablehnen -> Auftraggeber informieren -> Ende",
+       "[Probe in Ordnung] -> Fork: Zweig 1 Chemische Analyse, Zweig 2 Mikrobiologische Analyse",
+       "Join -> Prüfbericht erstellen -> Entscheidung",
+       "[Grenzwert überschritten] -> Gesundheitsamt benachrichtigen -> Zusammenführung; [kein Grenzwert überschritten] -> Zusammenführung",
+       "Zusammenführung -> Bericht versenden -> Ende"
+      ],
+      "hinweise": [
+       {
+        "text": "Start, Annahme und Etikett",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung mit Ablehnung, Information und Ende",
+        "punkte": 2
+       },
+       {
+        "text": "Fork mit beiden Analysen",
+        "punkte": 2
+       },
+       {
+        "text": "Join vor dem Prüfbericht",
+        "punkte": 2
+       },
+       {
+        "text": "Entscheidung Grenzwert mit Gesundheitsamt",
+        "punkte": 2
+       },
+       {
+        "text": "Zusammenführung, Versand und Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Synchronisation vor dem Prüfbericht nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Prüfbericht braucht die Ergebnisse beider Analysen. Der Join gibt den Ablauf erst frei, wenn beide Zweige angekommen sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Bericht braucht beide Ergebnisse, Join wartet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was passieren würde, wenn dort stattdessen ein einfacher Zusammenführungsknoten stünde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Zusammenführungsknoten leitet jedes ankommende Token sofort weiter. Der Prüfbericht würde dann zweimal erstellt, das erste Mal schon nach der schnelleren Analyse und mit unvollständigen Ergebnissen."
+      ],
+      "hinweise": [
+       {
+        "text": "Bericht doppelt und unvollständig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u47",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 47,
+   "firma": "Netzwerk Ost",
+   "ausgangssituation": [
+    "Die Firma Netzwerk Ost betreut die IT von Arztpraxen. Für das neue Ticketsystem gelten die Regeln in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln für Störungstickets",
+     "zeilen": [
+      "Ein neues Ticket ist „offen“. Sobald ein Techniker es übernimmt, ist es „in Bearbeitung“.",
+      "Braucht der Techniker eine Rückmeldung der Praxis, wird es „wartend“. Antwortet die Praxis, geht es zurück in „in Bearbeitung“.",
+      "Antwortet die Praxis 14 Tage lang nicht, wird das Ticket automatisch „geschlossen“.",
+      "Ist das Problem behoben, wird es „gelöst“. Bestätigt die Praxis die Lösung oder vergehen 5 Tage ohne Einspruch, wird es „geschlossen“.",
+      "Meldet die Praxis innerhalb der 5 Tage, dass der Fehler noch besteht, geht das Ticket wieder in „in Bearbeitung“.",
+      "Ein geschlossenes Ticket kann nicht mehr geändert werden."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zustandsdiagramm für Störungstickets",
+    "punkte": 23,
+    "einleitung": [
+     "Sie spezifizieren den Lebenslauf eines Tickets."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Zustandsdiagramm in Textform. Geben Sie jeden Übergang als „Zustand -> Zustand: Ereignis [Bedingung]“ an."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Start -> offen",
+       "offen -> in Bearbeitung: übernehmen",
+       "in Bearbeitung -> wartend: Rückfrage stellen",
+       "wartend -> in Bearbeitung: Antwort der Praxis",
+       "wartend -> geschlossen: after(14 Tage)",
+       "in Bearbeitung -> gelöst: Lösung melden",
+       "gelöst -> geschlossen: Lösung bestätigt",
+       "gelöst -> geschlossen: after(5 Tage) [kein Einspruch]",
+       "gelöst -> in Bearbeitung: Einspruch [innerhalb von 5 Tagen]",
+       "geschlossen -> Ende"
+      ],
+      "hinweise": [
+       {
+        "text": "Start und offen -> in Bearbeitung",
+        "punkte": 1
+       },
+       {
+        "text": "Rückfrage nach wartend",
+        "punkte": 1
+       },
+       {
+        "text": "Antwort zurück nach in Bearbeitung",
+        "punkte": 1
+       },
+       {
+        "text": "nach 14 Tagen geschlossen",
+        "punkte": 1
+       },
+       {
+        "text": "Lösung melden nach gelöst",
+        "punkte": 1
+       },
+       {
+        "text": "Bestätigung nach geschlossen",
+        "punkte": 1
+       },
+       {
+        "text": "nach 5 Tagen ohne Einspruch geschlossen",
+        "punkte": 1
+       },
+       {
+        "text": "Einspruch zurück nach in Bearbeitung",
+        "punkte": 1
+       },
+       {
+        "text": "geschlossen ist Endzustand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zustandsübergangstabelle um den Folgezustand."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zustand",
+        "Ereignis",
+        "Folgezustand"
+       ],
+       "zeilen": [
+        [
+         "offen",
+         "übernehmen",
+         {
+          "loesung": [
+           "in Bearbeitung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "in Bearbeitung",
+         "Rückfrage stellen",
+         {
+          "loesung": [
+           "wartend"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "in Bearbeitung",
+         "Lösung melden",
+         {
+          "loesung": [
+           "gelöst"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wartend",
+         "Antwort der Praxis",
+         {
+          "loesung": [
+           "in Bearbeitung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wartend",
+         "14 Tage ohne Antwort",
+         {
+          "loesung": [
+           "geschlossen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gelöst",
+         "Bestätigung oder 5 Tage ohne Einspruch",
+         {
+          "loesung": [
+           "geschlossen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gelöst",
+         "Einspruch",
+         {
+          "loesung": [
+           "in Bearbeitung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "offen | übernehmen | in Bearbeitung",
+       "in Bearbeitung | Rückfrage stellen | wartend",
+       "in Bearbeitung | Lösung melden | gelöst",
+       "wartend | Antwort der Praxis | in Bearbeitung",
+       "wartend | 14 Tage ohne Antwort | geschlossen",
+       "gelöst | Bestätigung oder 5 Tage ohne Einspruch | geschlossen",
+       "gelöst | Einspruch | in Bearbeitung"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das System auf das Ereignis „Lösung melden“ im Zustand „wartend“ reagieren soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für „wartend“ und „Lösung melden“ gibt es keinen Eintrag. Das System lehnt das Ereignis ab, der Zustand bleibt „wartend“, und der Techniker sieht eine Meldung, dass er das Ticket zuerst wieder in Bearbeitung nehmen muss."
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignis abgelehnt, Zustand bleibt, Hinweis an den Techniker",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Zustände im Programm abgebildet werden und wie verhindert wird, dass ein unzulässiger Übergang gespeichert wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Zustände werden als Aufzählungstyp (enum) mit den fünf Werten abgebildet und in der Datenbank als Spalte gespeichert.",
+       "Die erlaubten Übergänge stehen in einer festen Tabelle oder in einer Methode wechsleZu(ereignis); der Zustand wird nur über diese Methode geändert, ein nicht erlaubter Übergang löst eine Ausnahme aus und wird nicht gespeichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufzählungstyp mit Speicherung",
+        "punkte": 2
+       },
+       {
+        "text": "Übergänge nur über prüfende Methode mit Ausnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u48",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 48,
+   "firma": "Volkshochschule Talstadt",
+   "ausgangssituation": [
+    "Die Volkshochschule Talstadt verwaltet ihre Kurse bisher in einer Tabellenkalkulation. Für die neue Anwendung gelten die Anforderungen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Anforderungen an die Kursverwaltung",
+     "zeilen": [
+      "Ein Kurs hat eine Kursnummer, einen Titel, ein Startdatum, eine Gebühr und eine Höchstzahl an Teilnehmenden.",
+      "Jeder Kurs wird von genau einer Kursleitung gehalten. Eine Kursleitung kann mehrere Kurse halten.",
+      "Ein Kurs findet in genau einem Raum statt. In einem Raum finden viele Kurse statt.",
+      "Teilnehmende melden sich zu beliebig vielen Kursen an. Zu jeder Anmeldung werden das Anmeldedatum und der Bezahlstatus gespeichert.",
+      "Ermäßigte Teilnehmende zahlen die halbe Gebühr. Die Ermäßigung gilt für die Person, nicht für den Kurs."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "ER-Modell und Tabellen für die Kursverwaltung",
+    "punkte": 24,
+    "einleitung": [
+     "Sie entwerfen das Datenmodell."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier Entitätstypen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kurs",
+       "Kursleitung",
+       "Raum",
+       "Teilnehmende"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kardinalitäten der Beziehungen in Chen-Notation."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Beziehung",
+        "Kardinalität"
+       ],
+       "zeilen": [
+        [
+         "Kursleitung hält Kurs",
+         {
+          "loesung": [
+           "1:n",
+           "1:N"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Raum beherbergt Kurs",
+         {
+          "loesung": [
+           "1:n",
+           "1:N"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Teilnehmende melden sich an Kurs",
+         {
+          "loesung": [
+           "m:n",
+           "n:m",
+           "M:N",
+           "N:M"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kursleitung – Kurs 1:n, Raum – Kurs 1:n, Teilnehmende – Kurs m:n mit den Attributen Anmeldedatum und Bezahlstatus"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Beziehung zwischen Teilnehmenden und Kursen in Tabellen umgesetzt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die m:n-Beziehung wird durch eine eigene Tabelle Anmeldung aufgelöst. Sie enthält die Fremdschlüssel beider Seiten, die zusammen den Primärschlüssel bilden, dazu Anmeldedatum und Bezahlstatus."
+      ],
+      "hinweise": [
+       {
+        "text": "eigene Tabelle mit beiden Fremdschlüsseln als zusammengesetztem Primärschlüssel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das relationale Modell mit Primär- und Fremdschlüsseln. Die Tabelle Kursleitung ist vorgegeben."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "relational",
+       "muster": [
+        {
+         "name": "Kursleitung",
+         "attribute": [
+          {
+           "name": "LeitungsID",
+           "pk": true
+          },
+          {
+           "name": "Name"
+          },
+          {
+           "name": "EMail"
+          }
+         ]
+        },
+        {
+         "name": "Raum",
+         "attribute": [
+          {
+           "name": "RaumNr",
+           "pk": true
+          },
+          {
+           "name": "Gebaeude"
+          },
+          {
+           "name": "Plaetze"
+          }
+         ]
+        },
+        {
+         "name": "Kurs",
+         "attribute": [
+          {
+           "name": "Kursnummer",
+           "pk": true
+          },
+          {
+           "name": "Titel"
+          },
+          {
+           "name": "Startdatum"
+          },
+          {
+           "name": "Gebuehr"
+          },
+          {
+           "name": "MaxTeilnehmende"
+          },
+          {
+           "name": "LeitungsID",
+           "fk": "Kursleitung"
+          },
+          {
+           "name": "RaumNr",
+           "fk": "Raum"
+          }
+         ]
+        },
+        {
+         "name": "Teilnehmende",
+         "attribute": [
+          {
+           "name": "TeilnehmerID",
+           "pk": true
+          },
+          {
+           "name": "Name"
+          },
+          {
+           "name": "Anschrift"
+          },
+          {
+           "name": "Ermaessigt"
+          }
+         ]
+        },
+        {
+         "name": "Anmeldung",
+         "attribute": [
+          {
+           "name": "TeilnehmerID",
+           "pk": true,
+           "fk": "Teilnehmende"
+          },
+          {
+           "name": "Kursnummer",
+           "pk": true,
+           "fk": "Kurs"
+          },
+          {
+           "name": "Anmeldedatum"
+          },
+          {
+           "name": "Bezahlstatus"
+          }
+         ]
+        }
+       ],
+       "vorgabe": [
+        {
+         "name": "Kursleitung",
+         "attribute": [
+          {
+           "name": "LeitungsID",
+           "pk": true
+          },
+          {
+           "name": "Name"
+          },
+          {
+           "name": "EMail"
+          }
+         ]
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kursleitung(LeitungsID PK, Name, EMail)",
+       "Raum(RaumNr PK, Gebaeude, Plaetze)",
+       "Kurs(Kursnummer PK, Titel, Startdatum, Gebuehr, MaxTeilnehmende, LeitungsID FK, RaumNr FK)",
+       "Teilnehmende(TeilnehmerID PK, Name, Anschrift, Ermaessigt)",
+       "Anmeldung(TeilnehmerID PK/FK, Kursnummer PK/FK, Anmeldedatum, Bezahlstatus)"
+      ],
+      "hinweise": [
+       {
+        "text": "Raum mit Primärschlüssel",
+        "punkte": 1
+       },
+       {
+        "text": "Kurs mit Fremdschlüsseln auf Kursleitung und Raum",
+        "punkte": 2
+       },
+       {
+        "text": "Teilnehmende mit Ermäßigung",
+        "punkte": 1
+       },
+       {
+        "text": "Anmeldung mit zusammengesetztem Schlüssel aus zwei Fremdschlüsseln",
+        "punkte": 2
+       },
+       {
+        "text": "Anmeldedatum und Bezahlstatus in Anmeldung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, in welcher Tabelle das Merkmal „ermäßigt“ und in welcher der Bezahlstatus steht."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Das Merkmal ermäßigt hängt nur von der Person ab und steht deshalb in Teilnehmende.",
+       "Der Bezahlstatus hängt von Person und Kurs gemeinsam ab und steht deshalb in Anmeldung. So bleibt das Modell in der dritten Normalform."
+      ],
+      "hinweise": [
+       {
+        "text": "ermäßigt hängt nur von der Person ab",
+        "punkte": 3
+       },
+       {
+        "text": "Bezahlstatus hängt von Person und Kurs ab",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u49",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 49,
+   "firma": "Landhotel Birkenhof",
+   "ausgangssituation": [
+    "Das Landhotel Birkenhof mit 38 Zimmern bekommt eine neue Buchungssoftware. Eine Smartphone-App und die Webseite des Hotels sollen über eine gemeinsame REST-Schnittstelle zugreifen. Eine Buchung enthält Zimmernummer, Anreise, Abreise, Name des Gastes, E-Mail und die Zahl der Personen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Geforderte Funktionen",
+     "zeilen": [
+      "freie Zimmer für einen Zeitraum und eine Personenzahl suchen",
+      "eine Buchung anlegen",
+      "eine Buchung über ihre Buchungsnummer anzeigen",
+      "die Abreise einer Buchung ändern",
+      "eine Buchung stornieren"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "REST-Schnittstelle für die Zimmerbuchung festlegen",
+    "punkte": 21,
+    "einleitung": [
+     "Die geforderten Funktionen stehen in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Anforderung die HTTP-Methode zum vorgesehenen Pfad."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anforderung",
+        "HTTP-Methode",
+        "Pfad"
+       ],
+       "zeilen": [
+        [
+         "freie Zimmer suchen",
+         {
+          "loesung": [
+           "GET"
+          ],
+          "punkte": 1
+         },
+         "/api/v1/zimmer?anreise=…&abreise=…&personen=…"
+        ],
+        [
+         "Buchung anlegen",
+         {
+          "loesung": [
+           "POST"
+          ],
+          "punkte": 1
+         },
+         "/api/v1/buchungen"
+        ],
+        [
+         "Buchung anzeigen",
+         {
+          "loesung": [
+           "GET"
+          ],
+          "punkte": 1
+         },
+         "/api/v1/buchungen/{buchungsnr}"
+        ],
+        [
+         "Abreise ändern",
+         {
+          "loesung": [
+           "PATCH"
+          ],
+          "punkte": 1
+         },
+         "/api/v1/buchungen/{buchungsnr}"
+        ],
+        [
+         "Buchung stornieren",
+         {
+          "loesung": [
+           "DELETE"
+          ],
+          "punkte": 1
+         },
+         "/api/v1/buchungen/{buchungsnr}"
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Suchen: GET /api/v1/zimmer?anreise=2026-07-10&abreise=2026-07-13&personen=2",
+       "Anlegen: POST /api/v1/buchungen",
+       "Anzeigen: GET /api/v1/buchungen/{buchungsnr}",
+       "Abreise ändern: PATCH /api/v1/buchungen/{buchungsnr}",
+       "Stornieren: DELETE /api/v1/buchungen/{buchungsnr}"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl der Methode beim Ändern der Abreise."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "PATCH passt, weil nur ein Feld der Buchung geändert wird. PUT würde die ganze Ressource ersetzen und alle Felder verlangen."
+      ],
+      "hinweise": [
+       {
+        "text": "PATCH ändert Teile, PUT ersetzt alles",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den JSON-Körper der Anfrage zum Anlegen einer Buchung für Zimmer 214 vom 10. bis 13.07.2026 für zwei Personen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "{\"zimmer\": 214, \"anreise\": \"2026-07-10\", \"abreise\": \"2026-07-13\",",
+       " \"gast\": {\"name\": \"Lena Vogt\", \"email\": \"lena.vogt@example.org\"}, \"personen\": 2}",
+       "Datumswerte im Format ISO 8601, damit beide Programme sie gleich lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Felder der Buchung",
+        "punkte": 2
+       },
+       {
+        "text": "Datum im Format ISO 8601",
+        "punkte": 1
+       },
+       {
+        "text": "gültiges JSON",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Statuscode bei Erfolg und einen sinnvollen Antwortkopf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Statuscode",
+         "art": "zahl",
+         "loesung": [
+          "201"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Antwortkopf",
+         "art": "text",
+         "loesung": [
+          "Location"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "201 Created mit dem Antwortkopf Location: /api/v1/buchungen/B-2026-0815",
+       "Antwortkörper z. B. {\"buchungsnr\": \"B-2026-0815\", \"zimmer\": 214, \"anreise\": \"2026-07-10\", \"abreise\": \"2026-07-13\", \"naechte\": 3, \"status\": \"bestaetigt\"}"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Statuscodes für die Fehlerfälle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fehlerfall",
+        "Statuscode"
+       ],
+       "zeilen": [
+        [
+         "fehlerhaftes Datum, etwa Abreise vor Anreise",
+         {
+          "loesung": [
+           "400"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "unbekannte Buchungsnummer",
+         {
+          "loesung": [
+           "404"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zimmer im Zeitraum schon belegt",
+         {
+          "loesung": [
+           "409"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "400 Bad Request (mit Fehlerbeschreibung im JSON-Körper)",
+       "404 Not Found",
+       "409 Conflict, weil die Anfrage mit dem aktuellen Zustand der Ressource kollidiert"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche der verwendeten Methoden idempotent sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Idempotent sind GET, PUT und DELETE: Mehrfaches Senden hat dieselbe Wirkung wie einmaliges Senden; PATCH ist hier idempotent, weil die Abreise auf einen festen Wert gesetzt wird.",
+       "POST ist nicht idempotent, weil jede Wiederholung eine weitere Buchung anlegen würde."
+      ],
+      "hinweise": [
+       {
+        "text": "GET, DELETE (und PATCH hier) idempotent mit Begriff erklärt",
+        "punkte": 2
+       },
+       {
+        "text": "POST nicht idempotent mit Grund",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
