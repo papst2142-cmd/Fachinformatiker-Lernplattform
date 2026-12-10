@@ -41102,6 +41102,641 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u300",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 300,
+   "firma": "Sanitätshaus Gehwohl GmbH",
+   "ausgangssituation": [
+    "Die Sanitätshaus Gehwohl GmbH hat eine Zentrale und 6 Filialen. In jeder Filiale arbeiten 11 Beschäftigte in Beratung, Orthopädietechnik und Verkauf. In der Zentrale arbeiten 4 Personen im Qualitätsmanagement (QM) und 9 Personen in der Abrechnung mit den Krankenkassen. Alle Benutzerkonten liegen bisher im Standardcontainer \"Users\" der Domäne gehwohl.local."
+   ],
+   "aufgabe": {
+    "titel": "Domäne nach OU-Struktur und AGDLP aufräumen",
+    "punkte": 24,
+    "einleitung": [
+     "Auf dem Dateiserver gibt es je Filiale einen Ordner Kundenakten_F1 bis Kundenakten_F6. Die NTFS-Rechte wurden bisher jedem Benutzer einzeln gegeben: die Beschäftigten der eigenen Filiale Ändern, die Abrechnung Ändern auf allen Filialordnern, das QM Lesen auf allen Filialordnern.",
+     "Ihr Ausbilder möchte die Domäne aufräumen und die Rechte nach dem Prinzip AGDLP vergeben: Konten in globale Gruppen nach Rolle, globale Gruppen in domänenlokale Gruppen je Ordner und Recht, nur die domänenlokalen Gruppen erhalten Rechte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Geplant ist eine OU-Struktur nach Standorten: OU Zentrale und OU Filialen mit je einer OU F1 bis F6, darin Unter-OUs für Benutzer, Computer und Gruppen. Beschreiben Sie zwei Vorteile dieser Struktur gegenüber dem Container \"Users\"."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorteile: Gruppenrichtlinien lassen sich mit OUs verknüpfen, nicht mit dem Container Users (eigene Einstellungen für Filial-PCs); Verwaltungsrechte lassen sich je OU delegieren (z. B. Filialleitung setzt Kennwörter zurück); die Domäne wird übersichtlich."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Vorteil, z. B. GPOs je Standort verknüpfbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil, z. B. Verwaltung je OU delegierbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Berechtigungseinträge (ACE) auf den Filialordnern heute und nach AGDLP sowie die Zahl der globalen und der domänenlokalen Gruppen nach AGDLP. Je Ordner gibt es eine domänenlokale Gruppe für Ändern und eine für Lesen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "ACE heute (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "144"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ACE nach AGDLP (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "globale Gruppen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "domänenlokale Gruppen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "heute je Ordner 11 + 9 + 4 = 24 ACE; 6 · 24 = 144 ACE",
+       "nach AGDLP je Ordner 2 ACE (Ändern- und Lesen-Gruppe): 6 · 2 = 12 ACE",
+       "globale Gruppen: GG_Filiale1 bis GG_Filiale6, GG_Abrechnung, GG_QM = 8",
+       "domänenlokale Gruppen: je Ordner DL_..._Aendern und DL_..._Lesen = 12"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Konten in den globalen Gruppen und die Zahl der Verschachtelungen globaler Gruppen in domänenlokalen Gruppen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Konten in globalen Gruppen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "79"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Verschachtelungen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "18"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Konten: 6 · 11 + 9 + 4 = 79",
+       "Verschachtelungen je Ordner: GG_Filiale und GG_Abrechnung in der Ändern-Gruppe, GG_QM in der Lesen-Gruppe = 3; 6 · 3 = 18"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Eine neue Person fängt in der Abrechnung an. Begründen Sie mit der Zahl der nötigen Änderungen heute und nach AGDLP, warum AGDLP die Verwaltung vereinfacht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Heute sind 6 neue ACE nötig, eine je Filialordner; nach AGDLP genügt 1 Mitgliedschaft in GG_Abrechnung. Die Rechte auf den Ordnern bleiben unverändert, das senkt Fehler und ist leicht zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "6 ACE gegen 1 Mitgliedschaft, Rechte bleiben unverändert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, mit denen Sie die globale Gruppe der Abrechnung und die domänenlokale Ändern-Gruppe für Kundenakten_F1 anlegen und verschachteln."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "New-ADGroup -Name \"GG_Abrechnung\" -GroupScope Global -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,OU=Gehwohl,DC=gehwohl,DC=local\"",
+       "New-ADGroup -Name \"DL_Kundenakten_F1_Aendern\" -GroupScope DomainLocal -GroupCategory Security -Path \"OU=Gruppen,OU=Zentrale,OU=Gehwohl,DC=gehwohl,DC=local\"",
+       "Add-ADGroupMember -Identity \"DL_Kundenakten_F1_Aendern\" -Members \"GG_Filiale1\", \"GG_Abrechnung\"",
+       "Danach erhält DL_Kundenakten_F1_Aendern auf dem Ordner das NTFS-Recht Ändern."
+      ],
+      "hinweise": [
+       {
+        "text": "globale Gruppe mit GroupScope Global",
+        "punkte": 1
+       },
+       {
+        "text": "domänenlokale Gruppe mit GroupScope DomainLocal",
+        "punkte": 1
+       },
+       {
+        "text": "Verschachtelung mit Add-ADGroupMember",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Eine Mitarbeiterin wechselt von Filiale 2 nach Filiale 5. Erläutern Sie zwei Punkte: die nötigen Schritte und warum sie die neuen Rechte erst nach einer neuen Anmeldung erhält."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Schritte: aus GG_Filiale2 entfernen (zuerst, damit sie nicht die Rechte beider Filialen hat), in GG_Filiale5 aufnehmen, das Konto in die OU Benutzer von F5 verschieben (Move-ADObject), damit die GPO der neuen Filiale gilt, und den Wechsel dokumentieren.",
+       "Die Gruppenmitgliedschaften stehen im Zugriffstoken (Kerberos-Ticket), das bei der Anmeldung ausgestellt wird; erst ein neues Token nach der Anmeldung enthält die neuen Gruppen."
+      ],
+      "hinweise": [
+       {
+        "text": "alte Gruppe entfernen, neue Gruppe, Konto in neue OU",
+        "punkte": 3
+       },
+       {
+        "text": "Gruppen im Token der Anmeldung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u301",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 301,
+   "firma": "Kreishandwerkerschaft Moorfelde",
+   "ausgangssituation": [
+    "Die Kreishandwerkerschaft Moorfelde betreut 40 Innungen. In der Geschäftsstelle melden die Mitarbeitenden, dass sich die Bildschirme unterschiedlich schnell sperren. Der Empfang beschwert sich, dass USB-Sticks von Besuchern nicht lesbar sind. Die Gruppenrichtlinien zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Gruppenrichtlinien der Kreishandwerkerschaft",
+     "zeilen": [
+      "Lokale Richtlinie auf allen PCs: Bildschirmsperre nach 30 Minuten",
+      "Standort-GPO S-Hauptsitz: Ruhezustand nach 60 Minuten",
+      "Domänen-GPO D-Basis: Bildschirmsperre nach 15 Minuten, Ruhezustand nach 180 Minuten",
+      "Domänen-GPO D-Sicherheit (Erzwungen): USB-Speicher gesperrt",
+      "OU Geschaeftsstelle, GPO OU-GS: Bildschirmsperre nach 10 Minuten, USB-Speicher erlaubt",
+      "Unter-OU Empfang (Vererbung deaktiviert), GPO OU-Empfang: Bildschirmsperre nach 5 Minuten, Laufwerk P: verbinden (Benutzerkonfiguration)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Widersprüchliche Gruppenrichtlinien auflösen",
+    "punkte": 22,
+    "einleitung": [
+     "Der PC GS-BUCH01 liegt in der OU Geschaeftsstelle, der PC EMP01 in deren Unter-OU Empfang. Die Benutzerkonten liegen in einer eigenen OU Mitarbeitende.",
+     "Clients aktualisieren Gruppenrichtlinien im Hintergrund alle 90 Minuten mit einer zufälligen Verzögerung von bis zu 30 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: die Verarbeitungsreihenfolge LSDOU und die Wirkung der Einstellungen Erzwungen und Vererbung deaktivieren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "LSDOU: Lokal, Standort, Domäne, OU von oben nach unten; was später verarbeitet wird, überschreibt frühere Werte, die OU am nächsten am Objekt gewinnt.",
+       "Vererbung deaktivieren blockiert die GPOs von Standort, Domäne und übergeordneten OUs; eine erzwungene GPO kann weder blockiert noch überschrieben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge, Spätere überschreibt",
+        "punkte": 2
+       },
+       {
+        "text": "Erzwungen und Vererbung deaktivieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für GS-BUCH01 und EMP01 jeweils die wirksame Bildschirmsperre, den Ruhezustand und die USB-Einstellung mit der gewinnenden Richtlinie."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "GS-BUCH01: Sperre 10 Minuten (OU-GS schlägt D-Basis und lokal), Ruhezustand 180 Minuten (D-Basis schlägt S-Hauptsitz, OU-GS setzt keinen Wert), USB gesperrt (D-Sicherheit ist erzwungen).",
+       "EMP01: Vererbung blockiert, es wirken lokale Richtlinie, OU-Empfang und erzwungene GPOs: Sperre 5 Minuten, Ruhezustand nicht per GPO gesetzt (Standard des PCs), USB gesperrt durch D-Sicherheit; darum lesen Besucher-Sticks am Empfang nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "GS-BUCH01 Sperre und Ruhezustand",
+        "punkte": 2
+       },
+       {
+        "text": "GS-BUCH01 USB gesperrt wegen Erzwungen",
+        "punkte": 1
+       },
+       {
+        "text": "EMP01 Sperre und Ruhezustand",
+        "punkte": 2
+       },
+       {
+        "text": "EMP01 USB gesperrt trotz Blockierung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Die Buchhaltung braucht USB-Sticks für die Bank. Beschreiben Sie zwei Punkte: eine Lösung, ohne D-Sicherheit für alle aufzuweichen, und warum eine Einstellung in OU-GS nicht hilft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Einstellung in einer OU-GPO hilft nicht, weil die erzwungene GPO gewinnt. Lösung: eine Gruppe mit den Computerkonten der Buchhaltung anlegen und ihr in der Sicherheitsfilterung von D-Sicherheit \"Gruppenrichtlinie übernehmen: Verweigern\" geben; besser eine eigene GPO, die nur die Bank-Sticks über ihre Geräte-IDs freigibt. Die Ausnahme genehmigen und dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausnahme per Sicherheitsfilterung oder Geräte-IDs",
+        "punkte": 2
+       },
+       {
+        "text": "nicht über die OU, weil Erzwungen gewinnt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum Laufwerk P: am Empfang nicht verbunden wird und eine Abhilfe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Laufwerk P: ist eine Benutzereinstellung; sie wirkt nur, wenn das Benutzerkonto in der OU liegt, mit der die GPO verknüpft ist. Die Konten liegen in Mitarbeitende, also greift OU-Empfang für Benutzer nicht.",
+       "Abhilfe: die Zuordnung in einer GPO an der OU Mitarbeitende mit Zielgruppenadressierung auf den Empfang oder in OU-Empfang die Loopback-Verarbeitung im Modus Zusammenführen."
+      ],
+      "hinweise": [
+       {
+        "text": "Benutzereinstellung wirkt nur in der OU des Kontos",
+        "punkte": 2
+       },
+       {
+        "text": "Abhilfe Zielgruppenadressierung oder Loopback",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Sie ändern OU-GS. Der Domänencontroller kennt die Änderung sofort. Berechnen Sie, nach wie vielen Minuten sie spätestens auf einem laufenden PC gilt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 120,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 min Intervall + 30 min zufällige Verzögerung = 120 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Intervall plus größte Verzögerung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Befehle, mit denen Sie die Anwendung der Richtlinien erzwingen oder prüfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gpupdate /force",
+       "gpresult /r",
+       "gpresult /h bericht.html",
+       "Invoke-GPUpdate -Computer GS-BUCH01 -Force",
+       "Gruppenrichtlinienergebnisse (RSoP)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u302",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 302,
+   "firma": "Institut für Bodenkunde Heidrode",
+   "ausgangssituation": [
+    "Das Institut für Bodenkunde Heidrode betreibt einen Laborserver mit Ubuntu Server. Messgeräte legen Ergebnisse in /srv/messdaten ab. Drei Laborkräfte (akrause, bdemir, cvogel) sollen dort gemeinsam arbeiten. Der Dienst messerfassung.service holt die Daten von den Geräten. Die Haustechnik (Gruppe laborit) soll den Dienst neu starten und sein Protokoll lesen dürfen, aber keine anderen Rootrechte haben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausschnitt aus ls -ld und ls -l",
+     "zeilen": [
+      "drwxr-xr-x root root /srv/messdaten",
+      "-rw-r----- akrause akrause /srv/messdaten/probe_0815.csv"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Messdatenverzeichnis und sudo-Rechte auf dem Laborserver einrichten",
+    "punkte": 25,
+    "einleitung": [
+     "Den heutigen Stand zeigt Anlage 1. Das Konto cvogel gibt es noch nicht, akrause und bdemir haben bereits weitere Gruppen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle: Gruppe bodenlabor erzeugen, Konto cvogel mit Heimatverzeichnis, Bash und Gruppe bodenlabor erzeugen, Kennwortwechsel bei der ersten Anmeldung erzwingen und bdemir zusätzlich in bodenlabor aufnehmen, ohne andere Gruppen zu verlieren."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "sudo groupadd bodenlabor",
+       "sudo useradd -m -s /bin/bash -G bodenlabor cvogel",
+       "sudo passwd cvogel und sudo chage -d 0 cvogel (Kennwort gilt als abgelaufen)",
+       "sudo usermod -aG bodenlabor bdemir; ohne -a ersetzt -G alle Zusatzgruppen"
+      ],
+      "hinweise": [
+       {
+        "text": "groupadd und useradd mit -m, -s, -G",
+        "punkte": 2
+       },
+       {
+        "text": "chage -d 0 oder passwd -e",
+        "punkte": 1
+       },
+       {
+        "text": "usermod -aG mit Begründung für -a",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die heutigen Rechte aus Anlage 1 als Oktalzahl."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rechte des Verzeichnisses (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "755"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Rechte der Datei (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "640"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "drwxr-xr-x: rwx = 4 + 2 + 1 = 7, r-x = 4 + 1 = 5, also 755",
+       "-rw-r-----: 6, 4, 0, also 640"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bdemir die Datei probe_0815.csv nicht lesen kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Datei gehört der Gruppe akrause, nicht bodenlabor; bdemir fällt unter die anderen und hat dort keine Rechte (0)."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppe akrause, bdemir unter andere ohne Recht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle mit der Wirkung der gesetzten Sonderrechte, mit denen nur Besitzer und Gruppe bodenlabor auf /srv/messdaten zugreifen, neue Dateien automatisch der Gruppe bodenlabor gehören und niemand fremde Dateien löschen darf."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "sudo chown root:bodenlabor /srv/messdaten und sudo chgrp -R bodenlabor /srv/messdaten",
+       "sudo chmod 3770 /srv/messdaten (Anzeige drwxrws--T)",
+       "SetGID (2): neue Dateien erben die Gruppe bodenlabor; Sticky Bit (1): löschen dürfen nur der Besitzer der Datei, der Besitzer des Verzeichnisses und root."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppe bodenlabor setzen",
+        "punkte": 1
+       },
+       {
+        "text": "chmod 3770 oder g+s, +t, o-rwx",
+        "punkte": 2
+       },
+       {
+        "text": "SetGID und Sticky Bit erläutert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Laborkräfte arbeiten mit einer umask von 0007. Ergänzen Sie die Rechte neuer Dateien und neuer Verzeichnisse als Oktalzahl."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rechte neuer Dateien (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "660"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Rechte neuer Verzeichnisse (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "770"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Dateien 666 ohne 007 = 660 (rw-rw----)",
+       "Verzeichnisse 777 ohne 007 = 770 (rwxrwx---)"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die sudo-Regel für die Haustechnik mit dem sicheren Weg zum Speichern und einem Kommentar, warum journalctl nicht ohne Einschränkung erlaubt wird."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "sudo visudo -f /etc/sudoers.d/laborit mit:",
+       "%laborit ALL=(root) /usr/bin/systemctl restart messerfassung.service, /usr/bin/journalctl -u messerfassung.service --no-pager",
+       "visudo prüft die Syntax vor dem Speichern; ein Fehler könnte sonst jede sudo-Nutzung blockieren. Befehle mit vollem Pfad und Argumenten erlauben nur genau diesen Aufruf.",
+       "journalctl ohne Einschränkung zeigt alle Protokolle und öffnet den Pager less; aus less startet !sh eine Shell als root. Darum -u und --no-pager (minimale Rechte)."
+      ],
+      "hinweise": [
+       {
+        "text": "Regel mit vollem Pfad und Argumenten",
+        "punkte": 2
+       },
+       {
+        "text": "visudo prüft die Syntax",
+        "punkte": 1
+       },
+       {
+        "text": "Pager-Ausbruch und alle Protokolle",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
