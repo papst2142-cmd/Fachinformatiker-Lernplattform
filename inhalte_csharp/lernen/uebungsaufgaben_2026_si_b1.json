@@ -40437,6 +40437,623 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u290",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 290,
+   "firma": "Radverleih Speichenwind",
+   "ausgangssituation": [
+    "Der Radverleih Speichenwind mit 9.000 Leihrädern betreibt seine App mit einer PostgreSQL-Datenbank. Die Tabelle positionen speichert die GPS-Positionen der Räder während der Fahrten, die Tabelle buchungen die Ausleihen. Der Datenbankserver soll ersetzt werden und 3 Jahre halten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Gemessene Tabellengrößen",
+     "zeilen": [
+      "Tag | Tabelle | Größe in GB",
+      "01.06.2026 | positionen | 410",
+      "01.09.2026 | positionen | 590",
+      "01.06.2026 | buchungen | 38",
+      "01.09.2026 | buchungen | 44"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenbankserver für die Ausleih-App dimensionieren",
+    "punkte": 28,
+    "einleitung": [
+     "Ein Überwachungsskript hat die Tabellengrößen gemessen (Anlage 1); beide Tabellen wachsen gleichmäßig. Häufig genutzt werden alle Buchungen, die Positionen des laufenden Monats und die Indizes mit 20 GB. Der neue Server wird in Schritten von 64 GB mit RAM bestückt.",
+     "In der Spitze sind 6.000 Räder gleichzeitig unterwegs; jedes meldet alle 10 Sekunden seine Position, jeder Eintrag verursacht 3 Schreibzugriffe (Tabelle und zwei Indizes). Die App stellt 400 Kartenabfragen je Sekunde mit je 20 gelesenen Seiten; 10 % davon sind nicht im Cache."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zuwachs der Datenbank je Monat und ihre Größe nach 3 Jahren ohne Löschen und mit einer Aufbewahrung der Positionen von 6 Monaten in GB."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zuwachs je Monat in GB",
+         "art": "zahl",
+         "loesung": [
+          "62"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Größe nach 3 Jahren ohne Löschen in GB",
+         "art": "zahl",
+         "loesung": [
+          "2866"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Größe nach 3 Jahren mit 6 Monaten Aufbewahrung in GB",
+         "art": "zahl",
+         "loesung": [
+          "476"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zuwachs in 3 Monaten: Positionen 590 − 410 = 180 GB, Buchungen 44 − 38 = 6 GB; je Monat 60 GB + 2 GB = 62 GB",
+       "heute 590 GB + 44 GB = 634 GB; ohne Löschen 634 GB + 36 · 62 GB = 2.866 GB",
+       "mit 6 Monaten: Positionen 6 · 60 GB = 360 GB, Buchungen 44 GB + 36 · 2 GB = 116 GB; zusammen 476 GB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie das Löschen der Positionen nach 6 Monaten technisch umsetzen und warum dieser Weg schneller ist als ein DELETE."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Tabelle positionen nach Monaten partitionieren (PARTITION BY RANGE auf die Zeitspalte); eine abgelaufene Partition wird jeden Monat mit DETACH PARTITION und DROP TABLE entfernt, z. B. per geplantem Auftrag.",
+       "Ein DELETE löscht Millionen Zeilen einzeln, schreibt dafür viel Transaktionslog und hinterlässt Lücken, die VACUUM aufräumen muss; das Entfernen einer Partition löscht ganze Dateien in Sekunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Partitionierung nach Monaten, alte Partition entfernen",
+        "punkte": 3
+       },
+       {
+        "text": "DELETE zeilenweise mit Log und VACUUM, Partition als Ganzes",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Die häufig genutzten Daten sollen mit 30 % Reserve in den RAM passen. Ergänzen Sie den Bedarf in GB, die RAM-Ausstattung in GB und die Größe von shared_buffers nach der Faustregel 25 % des RAM in GB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 55 GB Positionen je Monat. Runden Sie den Bedarf auf eine Nachkommastelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Bedarf der häufig genutzten Daten mit Reserve in GB",
+         "art": "zahl",
+         "loesung": [
+          "161,2",
+          "154,7"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAM-Ausstattung in GB",
+         "art": "zahl",
+         "loesung": [
+          "192"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "shared_buffers in GB",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "häufig genutzt: 44 GB + 60 GB + 20 GB = 124 GB; mit Reserve 124 GB · 1,3 = 161,2 GB",
+       "nächster Schritt von 64 GB: 3 · 64 GB = 192 GB RAM",
+       "shared_buffers: 25 % von 192 GB = 48 GB",
+       "mit dem Vorgabewert: (44 GB + 55 GB + 20 GB) · 1,3 = 154,7 GB; ebenfalls 192 GB RAM und 48 GB shared_buffers"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der übrige RAM neben shared_buffers nicht verschwendet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Den übrigen RAM nutzt das Betriebssystem als Dateicache; PostgreSQL liest seine Datendateien über diesen Cache, häufig gelesene Seiten liegen deshalb auch dort im RAM. Zu große shared_buffers würden dieselben Seiten doppelt halten."
+      ],
+      "hinweise": [
+       {
+        "text": "Dateicache des Betriebssystems, den PostgreSQL mitnutzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele IOPS der Speicher in der Spitze für Schreiben und Lesen zusammen liefern muss."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "IOPS",
+       "ergebnis": 2600,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Schreiben: 6.000 / 10 s = 600 Einträge je Sekunde; · 3 = 1.800 Schreibzugriffe je Sekunde",
+       "Lesen: 400 · 20 · 0,1 = 800 Lesezugriffe je Sekunde",
+       "zusammen 2.600 IOPS"
+      ],
+      "hinweise": [
+       {
+        "text": "Schreibzugriffe aus Einträgen und Indizes",
+        "punkte": 1
+       },
+       {
+        "text": "Lesezugriffe außerhalb des Caches",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Empfehlungen für den Speicher des neuen Datenbankservers."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "SSDs mit Stromausfallschutz",
+       "Transaktionslog (WAL) auf einem eigenen Volume",
+       "Füllstand höchstens 70 bis 80 %",
+       "Latenz und Wachstum überwachen",
+       "RAID 10 statt RAID 5",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u291",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 291,
+   "firma": "Zulassungsstelle Landkreis Brachfeld",
+   "ausgangssituation": [
+    "Die Kfz-Zulassungsstelle des Landkreises Brachfeld betreibt ihr Fachverfahren mit PostgreSQL 16. Die Datenbank ist 180 GB groß. Gefordert sind ein RPO von 5 Minuten und ein RTO von 2 Stunden. Bisher läuft nur jede Nacht um 23:00 Uhr ein pg_dump; eine Test-Wiederherstellung daraus dauerte 3,5 Stunden, weil alle Indizes neu aufgebaut werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus postgresql.conf",
+     "zeilen": [
+      "wal_level = replica",
+      "archive_mode = on",
+      "archive_command = 'cp %p /var/lib/pgsql/archiv/%f' # Verzeichnis auf derselben Platte",
+      "archive_timeout = 900"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fachverfahren mit WAL-Archiv gegen Datenverlust absichern",
+    "punkte": 23,
+    "einleitung": [
+     "Ein Kollege hat das Archivieren des Transaktionslogs (WAL) bereits begonnen (Anlage 1). Die Datenbank erzeugt in den 10 Öffnungsstunden 2,4 GB WAL je Stunde, in den übrigen 14 Stunden 0,2 GB je Stunde. Ein WAL-Segment ist 16 MB groß. Rechnen Sie mit 1 GB = 1.000 MB.",
+     "Geplant ist sonntags eine Basissicherung mit pg_basebackup; WAL und Basissicherungen werden 14 Tage aufbewahrt, wegen der Überlappung liegen bis zu 3 Basissicherungen gleichzeitig auf dem Sicherungsziel."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum der nächtliche Dump das RPO und warum er das RTO nicht erfüllt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "RPO: Alle Änderungen seit 23:00 Uhr gehen verloren, im schlimmsten Fall fast 24 Stunden statt höchstens 5 Minuten.",
+       "RTO: Das Einspielen des Dumps dauert 3,5 Stunden, weil alle Indizes neu aufgebaut werden; erlaubt sind 2 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenverlust bis fast 24 Stunden gegen 5 Minuten",
+        "punkte": 3
+       },
+       {
+        "text": "Einspielen 3,5 Stunden gegen 2 Stunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Fehler der Konfiguration in Anlage 1."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Archiv liegt auf derselben Platte wie die Datenbank: Fallen Platte oder Server aus, sind Datenbank und Archiv gemeinsam verloren; das Archiv gehört auf einen getrennten Sicherungsserver.",
+       "archive_timeout = 900 archiviert in ruhigen Zeiten ein Segment erst nach 15 Minuten; für das RPO von 5 Minuten höchstens 300 oder das WAL laufend streamen (z. B. pg_receivewal)."
+      ],
+      "hinweise": [
+       {
+        "text": "Archiv auf derselben Platte, getrennt ablegen",
+        "punkte": 3
+       },
+       {
+        "text": "archive_timeout 15 Minuten über dem RPO, höchstens 300 Sekunden oder streamen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die WAL-Menge je Tag in GB und die Zahl der WAL-Segmente je Tag. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "WAL je Tag in GB",
+         "art": "zahl",
+         "loesung": [
+          "26,8"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "WAL-Segmente je Tag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1675"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "10 h · 2,4 GB + 14 h · 0,2 GB = 24 GB + 2,8 GB = 26,8 GB",
+       "26.800 MB / 16 MB = 1.675 Segmente"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf des Sicherungsziels mit 20 % Reserve in GB. Falls Sie c) nicht lösen konnten, rechnen Sie mit 30 GB WAL je Tag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1098.24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1152.00
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "WAL für 14 Tage: 14 · 26,8 GB = 375,2 GB",
+       "Basissicherungen: 3 · 180 GB = 540 GB",
+       "mit Reserve: (375,2 GB + 540 GB) · 1,2 = 1.098,24 GB",
+       "mit dem Vorgabewert: (14 · 30 GB + 540 GB) · 1,2 = 1.152,00 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "WAL für 14 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "drei Basissicherungen",
+        "punkte": 1
+       },
+       {
+        "text": "Reserve aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen Sie prüfen, dass die Sicherung im Ernstfall funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "regelmäßige Wiederherstellungstests mit Zeitmessung",
+       "Überwachung fehlgeschlagener Archivierungen (pg_stat_archiver) mit Alarm",
+       "Prüfsummen der Sicherungen kontrollieren (z. B. pg_verifybackup)",
+       "Wiederherstellung auf einen Zeitpunkt (recovery_target_time) üben",
+       "Dokumentierter Wiederanlaufplan",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u292",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 292,
+   "firma": "Blutspendedienst Lindmark",
+   "ausgangssituation": [
+    "Der Blutspendedienst Lindmark verwaltet Spender, Termine und Spenden in einer MySQL-8.4-Datenbank. Die Hauptdatenbank (Primary) läuft im Rechenzentrum. Replikat 1 steht im selben Rechenzentrum (RTT 0,3 ms), Replikat 2 in der Außenstelle (RTT 12 ms) und wird für Berichte genutzt. Beide replizieren asynchron."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Status von Replikat 2",
+     "zeilen": [
+      "mysql> SHOW REPLICA STATUS\\G",
+      "Replica_IO_Running: Yes",
+      "Replica_SQL_Running: Yes",
+      "Seconds_Behind_Source: 540"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Spenderdatenbank auf Replikate verteilen",
+    "punkte": 26,
+    "einleitung": [
+     "In der Spitze schreibt die Anwendung 25 Transaktionen je Sekunde. Replikat 1 liegt 2 Sekunden zurück, den Stand von Replikat 2 zeigt Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Primary fällt in der Spitze aus. Ergänzen Sie die Zahl der Transaktionen, die auf den beiden Replikaten fehlen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fehlende Transaktionen auf Replikat 1 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "fehlende Transaktionen auf Replikat 2 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "13500"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Replikat 1: 2 s · 25 = 50 Transaktionen",
+       "Replikat 2: 540 s · 25 = 13.500 Transaktionen"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Replikat Sie zum neuen Primary machen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Replikat 1: Es hat den aktuellsten Stand (nur 2 Sekunden zurück) und steht im Rechenzentrum; Replikat 2 wird danach auf den neuen Primary umgehängt, mit GTIDs lässt sich prüfen, welche Transaktionen es schon hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Replikat 1 mit dem aktuellsten Stand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was semisynchrone Replikation am Commit ändert und was sie bei einem Ausfall des Primary bewirkt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Commit wartet, bis mindestens ein Replikat den Empfang der Transaktion bestätigt hat; jeder Commit dauert dadurch mindestens eine RTT länger.",
+       "Bestätigte Transaktionen liegen bei einem Ausfall des Primary schon auf einem Replikat und gehen nicht verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "Commit wartet auf die Bestätigung eines Replikats",
+        "punkte": 3
+       },
+       {
+        "text": "bestätigte Transaktionen gehen beim Ausfall nicht verloren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ein Import schreibt 20.000 Einträge, jeder wird einzeln bestätigt. Ergänzen Sie, wie viele Sekunden der Import mit semisynchroner Replikation länger dauert, wenn Replikat 1 bestätigt und wenn Replikat 2 bestätigt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Mehrdauer mit Replikat 1 in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Mehrdauer mit Replikat 2 in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "240"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Replikat 1: 20.000 · 0,3 ms = 6.000 ms = 6 s",
+       "Replikat 2: 20.000 · 12 ms = 240.000 ms = 240 s"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, mit welchem Replikat Sie die semisynchrone Replikation betreiben. Falls Sie d) nicht lösen konnten, rechnen Sie mit 8 Sekunden (Replikat 1) und 200 Sekunden (Replikat 2)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit Replikat 1: Die Mehrdauer beträgt nur 6 Sekunden statt 240 Sekunden; das ferne Replikat 2 würde jeden Commit um 12 ms bremsen. Replikat 2 bleibt asynchron für die Berichte.",
+       "mit den Vorgabewerten: 8 Sekunden gegen 200 Sekunden, Replikat 1"
+      ],
+      "hinweise": [
+       {
+        "text": "nahes Replikat 1 wegen der kleinen Mehrdauer (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: worauf Nutzer der Berichte auf Replikat 2 achten müssen und wie Sie verhindern, dass dort versehentlich geschrieben wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Daten auf Replikat 2 können bis zu 540 Sekunden (9 Minuten) alt sein; im Bericht gehört der Stand der Daten angegeben, für tagesaktuelle Zahlen reicht das.",
+       "super_read_only = ON auf den Replikaten setzen und den Berichtsbenutzer nur mit SELECT-Rechten anlegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Daten bis 9 Minuten alt, Stand im Bericht angeben",
+        "punkte": 3
+       },
+       {
+        "text": "super_read_only und Benutzer nur mit Leserechten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
