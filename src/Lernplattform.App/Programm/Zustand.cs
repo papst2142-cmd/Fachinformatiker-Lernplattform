@@ -443,7 +443,7 @@ public static class Zustand
             }
             try
             {
-                return new DashboardInhalte(t.Result, EingebauteDatei("spiel/balancing"));
+                return new DashboardInhalte(t.Result, EingebauteDatei("spiel/balancing"), UebungBestand);
             }
             catch (Exception fehler)
             {
