@@ -7704,7 +7704,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Besucher",
+       "einheit": "Besucher pro Tag",
        "ergebnis": 6000,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -7728,7 +7728,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Besucher",
+       "einheit": "Besucher pro Tag",
        "ergebnis": 30000,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24698,7 +24698,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Alarme",
+       "einheit": "Alarme je Stunde",
        "ergebnis": 22.5,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -24725,7 +24725,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Alarme",
+       "einheit": "Alarme je Stunde",
        "ergebnis": 9,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24753,7 +24753,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Alarme",
+       "einheit": "Alarme je Schicht",
        "ergebnis": 24,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24947,7 +24947,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Bestellungen",
+       "einheit": "Bestellungen pro Monat",
        "ergebnis": 720,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27857,7 +27857,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Anfragen",
+       "einheit": "Anfragen pro Tag",
        "ergebnis": 48000,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27882,7 +27882,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Anfragen",
+       "einheit": "Anfragen pro Tag",
        "ergebnis": 4000,
        "toleranz": 0,
        "punkte_ergebnis": 1
