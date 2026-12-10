@@ -6914,22 +6914,23 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit dieses Ablaufs. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Wartezeit nach dem vierten Versuch in Sekunden, wenn dieser statt 201 die Antwort 503 ohne Retry-After geliefert hätte."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 6.5,
+       "ergebnis": 4,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Gesamte Wartezeit: 0,5 s + 1,0 s + 5 s = 6,5 s, die Sendung wird genau einmal angelegt."
+       "0,5 s · 2 hoch 3 = 4 s",
+       "Der Retry-After-Wert aus dem dritten Versuch gilt nur für diesen Versuch."
       ],
       "hinweise": [
        {
-        "text": "0,5 + 1,0 + 5",
+        "text": "0,5 · 2 hoch (4 - 1)",
         "punkte": 1
        }
       ]
@@ -9600,7 +9601,7 @@
    ],
    "aufgabe": {
     "titel": "Verklemmung bei Umbuchungen auflösen",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [],
     "teile": [
      {
@@ -9896,25 +9897,24 @@
      },
      {
       "nr": "e",
-      "operator": "ermitteln",
+      "operator": "begruenden",
       "text": [
-       "Ermitteln Sie die Gesamtsumme beider Salden am Ende (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Begründen Sie, warum ein Test nach jeder Umbuchung die Summe beider Salden prüfen sollte."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 800,
-       "toleranz": 0.001,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "Ende: A 30,00 €, B 770,00 €, Summe 800,00 € wie am Anfang"
+       "Eine Umbuchung verschiebt Geld nur zwischen den Konten, die Summe beider Salden muss deshalb gleich bleiben.",
+       "Weicht sie ab, ist Geld verloren gegangen oder doppelt gebucht, auch wenn jeder einzelne Saldo plausibel aussieht. Die Prüfung ist eine einfache Invariante für jeden Testfall."
       ],
       "hinweise": [
        {
-        "text": "Endsalden aus Teil d addiert: 30,00 € + 770,00 €",
-        "punkte": 1
+        "text": "eine Umbuchung verschiebt Geld nur, die Summe muss gleich bleiben; weicht sie ab, ist Geld verloren gegangen oder doppelt gebucht, auch wenn jeder einzelne Saldo plausibel aussieht",
+        "punkte": 3
        }
       ]
      }
@@ -26712,7 +26712,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeitersparnis der Auswahl gegenüber allen Suiten in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Zeitersparnis der Auswahl gegenüber allen Suiten in Prozent mit den Laufzeiten aus Teil c. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -26720,7 +26720,12 @@
        "einheit": "%",
        "ergebnis": 52.7,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 49.0,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgefehler: Wer in Teil c für alle Suiten 51 Minuten ermittelt hat, erhält (51 - 26) / 51 · 100 = 49,0 %."
       },
       "loesung": [
        "Ersparnis: 55 - 26 = 29 Minuten",
@@ -27185,22 +27190,22 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mahngebühr insgesamt (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Mahngebühr für ein weiteres Medium, das 17 Tage überfällig ist (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 12.5,
+       "ergebnis": 8.5,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2,50 + 10,00 + 0,00 = 12,50 €"
+       "17 · 0,50 € = 8,50 €, die Obergrenze von 10,00 € wird nicht erreicht."
       ],
       "hinweise": [
        {
-        "text": "Summe der Gebühren aus Teil a",
+        "text": "17 · 0,50 €, unter der Obergrenze",
         "punkte": 1
        }
       ]
@@ -29101,7 +29106,12 @@
        "einheit": "%",
        "ergebnis": 98.7,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 95.5,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a als ausgeführte Tests 245 ermittelt hat, erhält 234 / 245 · 100 = 95,5 %."
       },
       "loesung": [
        "234 / 237 · 100 = 98,7 %"
@@ -29128,7 +29138,12 @@
        "einheit": "%",
        "ergebnis": 3.3,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 3.4,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a als Tests insgesamt 237 ermittelt hat, erhält 8 / 237 · 100 = 3,4 %."
       },
       "loesung": [
        "8 / 245 · 100 = 3,3 %"
@@ -29311,7 +29326,12 @@
        "einheit": "min",
        "ergebnis": 216,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 96,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a 8 Testfälle (3 + 3 + 2) ermittelt hat, erhält 8 · 12 = 96 Minuten."
       },
       "loesung": [
        "18 · 12 = 216 Minuten, also 3 Stunden 36 Minuten"
@@ -29409,7 +29429,12 @@
        "einheit": "h",
        "ergebnis": 1.8,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 2.4,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Folgefehler: Wer in Teil da 6 Testfälle ermittelt hat, erhält (216 - 72) / 60 = 2,40 Stunden."
       },
       "loesung": [
        "Paarweise: 9 · 12 = 108 Minuten",
@@ -30201,22 +30226,23 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Betrag auf dem Bon (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ein weiterer Testkunde gibt einen Kasten mit nur 17 Glasflaschen zurück. Berechnen Sie das Pfand für diesen Kasten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 4.65,
+       "ergebnis": 2.86,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1,25 + 3,10 + 0,30 + 0,00 = 4,65 €"
+       "1,50 € + 17 · 0,08 € = 1,50 € + 1,36 € = 2,86 €",
+       "Ein Kasten mit fehlenden Flaschen ist ein eigener Testfall, weil die Flaschen einzeln gezählt werden."
       ],
       "hinweise": [
        {
-        "text": "Summe der Positionen aus Teil c",
+        "text": "leerer Kasten 1,50 € + 17 · 0,08 €",
         "punkte": 1
        }
       ],
@@ -32091,7 +32117,12 @@
        "einheit": "je KLOC",
        "ergebnis": 2.5,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 2.0,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgefehler: Wer in Teil b die gefundenen 48 Fehler statt der geschätzten verwendet, erhält 48 / 24 = 2,00 Fehler je KLOC."
       },
       "loesung": [
        "60 / 24 = 2,50 Fehler je KLOC"
