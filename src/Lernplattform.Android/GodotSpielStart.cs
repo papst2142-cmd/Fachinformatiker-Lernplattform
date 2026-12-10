@@ -91,17 +91,14 @@ internal static class GodotSpielStart
         i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz]);
         app.StartActivity(i);
         var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
-        var ohneProzess = System.Diagnostics.Stopwatch.StartNew();
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         var waechter = new GodotTeil.Waechter();
         // bis ende.txt da ist; laeuft 20 s lang kein Prozess ":spiel"/":phoenix" (Absturz), Ende. Lauf 48089091411: der Neustart
-        // fuer die Messung brauchte im Emulator 14 s ohne Spielprozess (10 s reichten nicht)
-        while (!File.Exists(ende) && ohneProzess.Elapsed < TimeSpan.FromSeconds(20))
+        // fuer die Messung brauchte im Emulator 14 s ohne Spielprozess (10 s reichten nicht). GP-85: gezaehlt wird nur Zeit, in der
+        // die App prueft (SpielWarten; eingefroren zaehlt nicht), und immer erst nach der Frage nach dem Prozess.
+        var warten = new GodotTeil.SpielWarten();
+        while (!File.Exists(ende) && !warten.Aufgeben(uhr.Elapsed, SpielLaeuft(app)))
         {
-            if (SpielLaeuft(app))
-            {
-                ohneProzess.Restart();
-            }
             // GP-36 Punkt 4: Messung haengt (20 s ohne Fortschritt) -> Godot-Teil beenden; GodotStart.Runde startet ihn neu
             if (Lernplattform.Spiel.Godot.GodotStart.WaechterSchritt(waechter, ordner, uhr.Elapsed))
             {
@@ -110,6 +107,14 @@ internal static class GodotSpielStart
             }
             await Task.Delay(250).ConfigureAwait(false);
         }
+        // GP-85: erst zurueck, wenn der Spielprozess weg ist (hoechstens 5 s); sonst landet ein Neustart im sterbenden Prozess
+        // (Laeufe 48410686568, 48427372527: "spiel_start" in derselben pid, danach "app died", Runde ohne Rueckgabe)
+        var nachlauf = System.Diagnostics.Stopwatch.StartNew();
+        while (GodotTeil.SpielWarten.NachlaufWarten(nachlauf.Elapsed, SpielLaeuft(app)))
+        {
+            await Task.Delay(100).ConfigureAwait(false);
+        }
+        global::Android.Util.Log.Info("LPSPIEL", $"spiel_weg nachlauf_ms={nachlauf.ElapsedMilliseconds} ohne_prozess_ms={(long)warten.OhneProzess.TotalMilliseconds}");
     }
 
     private static IEnumerable<ActivityManager.RunningAppProcessInfo> SpielProzesse(Context app) =>
