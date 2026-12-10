@@ -609,7 +609,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die Versandkosten einer Sendung von 24 kg als Paket. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -636,7 +636,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg als Express. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -663,7 +663,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg per Spedition. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -690,7 +690,7 @@
       "nr": "dd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg über die Abholstation. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2334,7 +2334,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie in Euro die Rückgabe Ihrer Funktion für die gezeigte Antwort. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4530,7 +4530,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze) (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Sollwert des Regressionstests PKW mit 20 AW (Grenze). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4557,7 +4557,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für PKW mit 21 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Sollwert für PKW mit 21 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4588,7 +4588,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Sollwert für TRANSPORTER mit 30 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4619,7 +4619,7 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Sollwert für MOTORRAD mit 10 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4829,7 +4829,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4853,7 +4853,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Preis derselben Fahrt mit dem Elektroauto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4877,7 +4877,7 @@
       "nr": "ec",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5076,7 +5076,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis dieses Gerichts (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Preis dieses Gerichts. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7263,7 +7263,7 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Ihrer Funktion die vollen Mitgliedsjahre zum 30.10.2026 (in Jahren) für den Eintritt am 15.11.2019 und am 01.04.2019."
+       "Ermitteln Sie mit Ihrer Funktion in Jahren die vollen Mitgliedsjahre zum 30.10.2026 für den Eintritt am 15.11.2019 und am 01.04.2019."
       ],
       "punkte": 2,
       "antwort": {
@@ -7462,7 +7462,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bestellwert (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Bestellwert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13676,7 +13676,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie B(4) (Zahl der Bewegungen)."
+       "Berechnen Sie die Zahl der Bewegungen B(4)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13963,7 +13963,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen (Ergebnis in Millisekunden). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Millisekunden die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -16420,7 +16420,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Wochenlohn von Frau Kowalczyk (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den Wochenlohn von Frau Kowalczyk. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16568,7 +16568,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Nachtschichtwochen (in Wochen) jede Gruppe in den Kalenderwochen 1 bis 52 hat."
+       "Ermitteln Sie in Wochen, wie viele Nachtschichtwochen jede Gruppe in den Kalenderwochen 1 bis 52 hat."
       ],
       "punkte": 3,
       "antwort": {
@@ -19950,7 +19950,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Tag und Menge (in Packungen) der Bestellung sowie den Tag des Wareneingangs."
+       "Ermitteln Sie Tag und Menge der Bestellung in Packungen sowie den Tag des Wareneingangs."
       ],
       "punkte": 3,
       "antwort": {
@@ -21598,7 +21598,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Endpreis für diesen Testfall (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro den erwarteten Endpreis für diesen Testfall. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -22298,7 +22298,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Summe des Testlaufs (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die erwartete Summe des Testlaufs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24098,7 +24098,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Der Grundpreis beträgt 0,42 Euro je Tag. Berechnen Sie den Grundpreis für diesen Zeitraum (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Der Grundpreis beträgt 0,42 Euro je Tag. Berechnen Sie den Grundpreis für diesen Zeitraum. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24185,7 +24185,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bestehensquote bezogen auf die durchgeführten Testfälle (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent die Bestehensquote bezogen auf die durchgeführten Testfälle. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -24217,7 +24217,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bestehensquote bezogen auf die geplanten Testfälle (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent die Bestehensquote bezogen auf die geplanten Testfälle. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -27191,7 +27191,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mahngebühr für ein weiteres Medium, das 17 Tage überfällig ist (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Euro die Mahngebühr für ein weiteres Medium, das 17 Tage überfällig ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28368,7 +28368,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Retourniert werden 2 Paar Schuhe zu je 59,90 Euro, bestellt mit Versandkosten. Berechnen Sie die Erstattung (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Retourniert werden 2 Paar Schuhe zu je 59,90 Euro, bestellt mit Versandkosten. Berechnen Sie die Erstattung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29099,7 +29099,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Quote der bestandenen Tests bezogen auf die ausgeführten Tests (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent die Quote der bestandenen Tests bezogen auf die ausgeführten Tests. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -29131,7 +29131,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der übersprungenen Tests an allen Tests (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent den Anteil der übersprungenen Tests an allen Tests. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -30206,7 +30206,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Laut Lastenheft muss der Automat mindestens 98 % der pfandpflichtigen Behälter erkennen. Im Abnahmetest wurden von 750 eingelegten Behältern 731 erkannt. Berechnen Sie die Erkennungsquote (Ergebnis in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Laut Lastenheft muss der Automat mindestens 98 % der pfandpflichtigen Behälter erkennen. Im Abnahmetest wurden von 750 eingelegten Behältern 731 erkannt. Berechnen Sie in Prozent die Erkennungsquote. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -30631,7 +30631,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die Grenze aus Teil c über der Grenze der Schule liegt (Ergebnis in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Prozent die Grenze aus Teil c über der Grenze der Schule liegt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -30906,7 +30906,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mutationsscore der Testfälle T1 bis T4 mit Ihrem Ergebnis aus Teil c (Ergebnis in Prozent)."
+       "Berechnen Sie in Prozent den Mutationsscore der Testfälle T1 bis T4 mit Ihrem Ergebnis aus Teil c."
       ],
       "punkte": 2,
       "antwort": {
@@ -31787,7 +31787,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wahrscheinlichkeit, dass unter 40 Datensätzen mindestens ein Name doppelt vorkommt (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent die Wahrscheinlichkeit, dass unter 40 Datensätzen mindestens ein Name doppelt vorkommt. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -31891,7 +31891,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die geschätzte Fehlerdichte (Ergebnis in Fehlern je KLOC). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Fehlern je KLOC die geschätzte Fehlerdichte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31920,7 +31920,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Fehlerentdeckungsrate des Systemtests bezogen auf die geschätzten echten Fehler aus Teil b (Ergebnis in Prozent)."
+       "Berechnen Sie in Prozent die Fehlerentdeckungsrate des Systemtests bezogen auf die geschätzten echten Fehler aus Teil b."
       ],
       "punkte": 2,
       "antwort": {
@@ -34240,7 +34240,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den durchschnittlichen Tagesverbrauch von Zähler 1 zwischen dem 01.01.2026 und dem 01.07.2026 (Ergebnis in kWh je Tag). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in kWh je Tag den durchschnittlichen Tagesverbrauch von Zähler 1 zwischen dem 01.01.2026 und dem 01.07.2026. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -36598,7 +36598,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der erschienenen Termine, zu denen ein Beleg vorliegt (Ergebnis in Prozent)."
+       "Berechnen Sie in Prozent den Anteil der erschienenen Termine, zu denen ein Beleg vorliegt."
       ],
       "punkte": 3,
       "antwort": {
