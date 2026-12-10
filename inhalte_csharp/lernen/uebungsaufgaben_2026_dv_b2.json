@@ -2343,7 +2343,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 1.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8739,7 +8739,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 4782,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
