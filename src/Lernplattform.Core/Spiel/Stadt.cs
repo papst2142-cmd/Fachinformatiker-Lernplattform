@@ -1,5 +1,6 @@
 using System.Globalization;
 using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel.Probe;
 using static Lernplattform.Core.Spiel.SpielDaten;
 
 namespace Lernplattform.Core.Spiel;
@@ -48,7 +49,8 @@ public sealed record StadtWeg(IReadOnlyList<(long X, long Y)> Zellen)
 /// rechnet <see cref="OrtFrei"/> und <see cref="Orte"/> wie Python (place_unlocked, map_places,
 /// Vergleichswerte G48 Teil Stadt).
 /// Regeln der Tagesuhr: Jeder Arbeitstag beginnt zu Hause um <see cref="Beginn"/>. Ein Weg kostet
-/// Schritte mal <see cref="MinutenJeSchritt"/>. Seit W10 (Weisung P8-34, Nico 2c) geht jeder Weg auch abends
+/// Minuten nach der <see cref="Gehuhr"/> (seit A 1.58.0 13 je 105 Schritte ohne Drift, Weisung P12-747; bis dahin
+/// Schritte mal <see cref="MinutenJeSchritt"/>). Seit W10 (Weisung P8-34, Nico 2c) geht jeder Weg auch abends
 /// weiter; um <see cref="UhrSteht"/> (23:00) bleibt die Uhr stehen (Minuten eines Wegs werden darauf gekappt),
 /// bis die Figur zu Hause schlafen geht. Betreten geht nur, solange der Ort offen ist; vor einem Ort, der heute
 /// noch (bis zum <see cref="Abend"/>) oeffnet, kann man bis zur Oeffnung warten.
@@ -88,6 +90,9 @@ public sealed partial class Stadt : Probe.IStadtSicht
         Beginn = Py.Int(uhr["beginn"]);
         Abend = Py.Int(uhr["abend"]);
         MinutenJeSchritt = Py.Int(uhr["minuten_je_schritt"]);
+        // Welle A 1.58.0 (Weisung P12-747): Nenner der Gehuhr; fehlt er (alle Fassungen bis 6), gilt 1 wie bisher
+        SchritteJeMinuten = Py.Hat(uhr, SchritteJeMinutenSchluessel) ? Py.Int(uhr[SchritteJeMinutenSchluessel]) : 1;
+        Gehuhr = new Gehuhr(MinutenJeSchritt, SchritteJeMinuten);
         Heim = Py.Str(uhr["heim"]);
         var karte = Objekt(inhalt["orte"]);
         var welt = Objekt(karte["welt"]);
@@ -303,7 +308,31 @@ public sealed partial class Stadt : Probe.IStadtSicht
     /// <summary>Minuten eines Wegs, gekappt auf die Zeit bis <see cref="UhrSteht"/> (danach 0).</summary>
     private static long Gekappt(long uhr, long minuten) => Math.Max(0, Math.Min(minuten, checked(UhrSteht - uhr)));
 
+    /// <summary>Zaehler der <see cref="Gehuhr"/>: Spielminuten je <see cref="SchritteJeMinuten"/> Schritte (bis Fassung 6: je Schritt).</summary>
     public long MinutenJeSchritt { get; }
+
+    /// <summary>Schluessel des Nenners in der Uhr der Stadt-Datei (ab Formatversion 7).</summary>
+    public const string SchritteJeMinutenSchluessel = "schritte_je_minuten";
+
+    /// <summary>Welle A 1.58.0 (Weisung P12-747): Nenner der Gehuhr (Stadt 1 neu 105; ohne Eintrag 1).</summary>
+    public long SchritteJeMinuten { get; }
+
+    /// <summary>Welle A 1.58.0 (Weisung P12-747): was Gehen kostet, ohne Rundungsdrift (<see cref="Probe.Gehuhr"/>).</summary>
+    public Gehuhr Gehuhr { get; }
+
+    /// <summary>Minuten fuer <paramref name="schritte"/> Schritte nach <paramref name="vorher"/> heute schon gegangenen (<see cref="Probe.Gehuhr.Kosten"/>).</summary>
+    public long Gehminuten(long vorher, long schritte) => Gehuhr.Kosten(vorher, schritte);
+
+    /// <summary>
+    /// Welle A 1.58.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (Feld "schritte" der Wege, frei gegangenen
+    /// Strecken und des Fussanteils einer Busfahrt), aus demselben Durchlauf wie <see cref="Stand"/>. Damit rechnet ein neuer
+    /// Weg seine Minuten ohne Drift (<see cref="Gehminuten"/>).
+    /// </summary>
+    public long SchritteHeute(Spielstand stand) => GlobalUndHerkunftVoll(stand).Schritte;
+
+    /// <summary>Darf ein Weg mit <paramref name="schritte"/> Schritten ueberhaupt gelten (nicht mehr Minuten als ein ganzer Tag)?</summary>
+    private bool SchritteImTag(long schritte) =>
+        schritte <= checked(TagMinuten * SchritteJeMinuten) && Gehminuten(0, schritte) <= TagMinuten;
 
     /// <summary>Der Ort, an dem jeder Tag beginnt und der abends noch erreichbar ist.</summary>
     public string Heim { get; }
@@ -525,7 +554,9 @@ public sealed partial class Stadt : Probe.IStadtSicht
     /// Vorsatz zaehlt wie bisher nur, wenn Stadt 1 ihn kennt. Vor A 0.88.0 gab es weder Vorsatz noch Zugfahrt: alte Verlaeufe
     /// rechnen bitgleich (Fingerabdruecke).
     /// </summary>
-    private (StadtStand Stand, bool Fremd) GlobalUndHerkunft(Spielstand stand)
+    private (StadtStand Stand, bool Fremd) GlobalUndHerkunft(Spielstand stand) => GlobalUndHerkunftVoll(stand).Ergebnis;
+
+    private ((StadtStand Stand, bool Fremd) Ergebnis, long Schritte) GlobalUndHerkunftVoll(Spielstand stand)
     {
         // Patch A 1.19.1 (Sammelliste 473): der Stand haengt nur am Verlauf (angehaengte Zeilen), am Tag und an der Zuordnung
         // der Geraete. Die Spielseite fragt ihn bei jedem Beschriften mehrmals ab (Kopfzeile, Betreten, Warten, Ortszeile); jede
@@ -538,17 +569,17 @@ public sealed partial class Stadt : Probe.IStadtSicht
             && m.Anzahl == verlauf.Count && ReferenceEquals(m.Letzte, letzte) && m.Tag == stand.Tag && ReferenceEquals(m.Zuordnung, zuordnungJetzt))
         {
             StandGerechnet = m.Gerechnet;
-            return m.Ergebnis;
+            return (m.Ergebnis, m.Schritte);
         }
-        var ergebnis = GlobalUndHerkunftRechnen(stand);
+        var (ergebnis, schritte) = GlobalUndHerkunftRechnen(stand);
         var gerechnet = (_standMerker?.Gerechnet ?? 0) + 1;
-        _standMerker = new StandMerker(stand, verlauf, verlauf.Count, letzte, stand.Tag, zuordnungJetzt, ergebnis, gerechnet);
+        _standMerker = new StandMerker(stand, verlauf, verlauf.Count, letzte, stand.Tag, zuordnungJetzt, ergebnis, schritte, gerechnet);
         StandGerechnet = gerechnet;
-        return ergebnis;
+        return (ergebnis, schritte);
     }
 
     private sealed record StandMerker(Spielstand Stand, List<SpielEreignis> Verlauf, int Anzahl, SpielEreignis? Letzte, long Tag,
-        SpielGeraete? Zuordnung, (StadtStand Stand, bool Fremd) Ergebnis, long Gerechnet);
+        SpielGeraete? Zuordnung, (StadtStand Stand, bool Fremd) Ergebnis, long Schritte, long Gerechnet);
 
     // eine Referenz, die nur als Ganzes ersetzt wird (auch aus einem Hintergrund-Faden sicher zu lesen)
     private StandMerker? _standMerker;
@@ -561,13 +592,13 @@ public sealed partial class Stadt : Probe.IStadtSicht
     /// <summary>Nur Gegenprobe (Patch A 1.19.1): jede Abfrage rechnet den Stand neu durch den ganzen Verlauf (wie bis A 1.19.0).</summary>
     public static bool StandOhneMerkerFuerTests { get => OhneMerker.Value; set => OhneMerker.Value = value; }
 
-    private (StadtStand Stand, bool Fremd) GlobalUndHerkunftRechnen(Spielstand stand)
+    private ((StadtStand Stand, bool Fremd) Ergebnis, long Schritte) GlobalUndHerkunftRechnen(Spielstand stand)
     {
         var haupt = Haupt ?? this;
         var tag = stand.Tag;
         var zuordnung = SpielGeraete.Von(stand);
         var geraete = zuordnung?.Durchlauf();
-        var je = new Dictionary<string, (string Ort, long Uhr, int Letzter)>(StringComparer.Ordinal);
+        var je = new Dictionary<string, (string Ort, long Uhr, int Letzter, long Schritte)>(StringComparer.Ordinal);
         var nummer = 0;
         foreach (var e in stand.Verlauf)
         {
@@ -587,7 +618,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
             {
                 continue;
             }
-            var (ort, uhr, _) = je.TryGetValue(geraet, out var bisher) ? bisher : (haupt.Heim, haupt.Beginn, 0);
+            var (ort, uhr, _, schritte) = je.TryGetValue(geraet, out var bisher) ? bisher : (haupt.Heim, haupt.Beginn, 0, 0L);
             // FW8 (Sammelliste 119): vom Stand eines anderen Geraets aus (Merker), sonst ab dem eigenen
             if (Get(e.Daten, AbUhr) is var ab && Py.IstNurInt(ab) && Py.Int(ab) >= haupt.Beginn && Py.Int(ab) <= TagMinuten
                 && Get(e.Daten, e.Art == Gegangen ? "von" : "ort") is string abOrt)
@@ -603,14 +634,20 @@ public sealed partial class Stadt : Probe.IStadtSicht
                 }
                 ort = nach;
             }
-            je[geraet] = (ort, checked(uhr + Py.Int(minuten)), nummer);
+            // Welle A 1.58.0 (Weisung P12-747): Fussschritte des Tages fuer die Gehuhr ohne Drift (Wege, frei gegangen, Bus zu Fuss)
+            if (e.Art is Gegangen or Gelaufen && Get(e.Daten, "schritte") is var s && Py.IstNurInt(s) && Py.Int(s) > 0)
+            {
+                schritte = checked(schritte + Py.Int(s));
+            }
+            je[geraet] = (ort, checked(uhr + Py.Int(minuten)), nummer, schritte);
         }
         if (je.Count == 0)
         {
-            return (new StadtStand(tag, haupt.Heim, haupt.Beginn), false);
+            return ((new StadtStand(tag, haupt.Heim, haupt.Beginn), false), 0);
         }
         var weitester = je.MaxBy(g => (g.Value.Uhr, g.Value.Letzter));
-        return (new StadtStand(tag, weitester.Value.Ort, weitester.Value.Uhr), zuordnung is not null && weitester.Key != zuordnung.Eigenes);
+        return ((new StadtStand(tag, weitester.Value.Ort, weitester.Value.Uhr), zuordnung is not null && weitester.Key != zuordnung.Eigenes),
+            weitester.Value.Schritte);
     }
 
     /// <summary>FW8 (Sammelliste 119): die Daten eines neuen Schritts; geht er vom Stand eines anderen Geraets aus, mit dem Merker.</summary>
@@ -658,7 +695,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         long anzahl;
         if (schritte is { } frei)
         {
-            if (frei < 0 || checked(frei * MinutenJeSchritt) > TagMinuten || Tuer(ziel) is null)
+            if (frei < 0 || !SchritteImTag(frei) || Tuer(ziel) is null)
             {
                 return new(StadtGrund.KeinWeg);
             }
@@ -676,7 +713,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
             }
             anzahl = weg.Schritte;
         }
-        var minuten = Gekappt(jetzt.Uhr, checked(anzahl * MinutenJeSchritt));
+        var minuten = Gekappt(jetzt.Uhr, Gehminuten(SchritteHeute(stand), anzahl));
         return new(StadtGrund.Ok, Gegangen, MitHerkunft(new PyObjekt
         {
             { "tag", jetzt.Tag }, { "von", Global(jetzt.Ort) }, { "nach", Global(ziel) }, { "schritte", anzahl }, { "minuten", minuten },
@@ -720,7 +757,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
 
     /// <summary>
     /// Kann die Figur <paramref name="schritte"/> frei durch die Stadt gehen (nicht zu einem Ort)? Wie
-    /// ein Weg kostet jeder Schritt <see cref="MinutenJeSchritt"/>, ab <see cref="UhrSteht"/> nichts mehr.
+    /// ein Weg kosten die Schritte Minuten nach der <see cref="Gehuhr"/> (seit A 1.58.0 ohne Drift), ab <see cref="UhrSteht"/> nichts mehr.
     /// </summary>
     public StadtErgebnis LaufenPruefen(Spielstand stand, long schritte)
     {
@@ -728,7 +765,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         {
             return new(StadtGrund.KeinProfil);
         }
-        if (schritte <= 0 || checked(schritte * MinutenJeSchritt) > TagMinuten)
+        if (schritte <= 0 || !SchritteImTag(schritte))
         {
             return new(StadtGrund.KeinWeg);
         }
@@ -738,7 +775,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         {
             return new(StadtGrund.AndereStadt);
         }
-        var minuten = Gekappt(jetzt.Uhr, checked(schritte * MinutenJeSchritt));
+        var minuten = Gekappt(jetzt.Uhr, Gehminuten(SchritteHeute(stand), schritte));
         return new(StadtGrund.Ok, Gelaufen, MitHerkunft(new PyObjekt
         {
             { "tag", jetzt.Tag }, { "ort", Global(jetzt.Ort) }, { "schritte", schritte }, { "minuten", minuten },
@@ -973,7 +1010,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         {
             fehler.Add("heim muss ein Ort ohne Oeffnungszeit sein");
         }
-        if (Beginn < 0 || Beginn >= Abend || Abend > TagMinuten || MinutenJeSchritt < 1)
+        if (Beginn < 0 || Beginn >= Abend || Abend > TagMinuten || !Gehuhr.Gueltig)
         {
             fehler.Add("uhr ungueltig");
         }
@@ -981,7 +1018,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         {
             // auch der laengste Heimweg nach dem Abend endet vor Mitternacht
             var weiteste = ids.Where(id => id != Heim).Select(id => Weg(id, Heim)?.Schritte ?? 0).DefaultIfEmpty(0).Max();
-            if (checked(Abend + weiteste * MinutenJeSchritt) >= TagMinuten)
+            if (checked(Abend + Gehminuten(0, weiteste)) >= TagMinuten)
             {
                 fehler.Add("Heimweg nach dem Abend endet nach Mitternacht");
             }

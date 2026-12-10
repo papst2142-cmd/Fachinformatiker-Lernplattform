@@ -232,7 +232,7 @@ public sealed partial class StadtSpiel
         if (draussen)
         {
             _freiStrecke += schritt.Weg;
-            if (HaltAlt.Value || Math.Ceiling(_freiStrecke / Stadt.Zelle) * Stadt.MinutenJeSchritt >= Stadt.TagMinuten / 2)
+            if (HaltAlt.Value || Stadt.Gehminuten(0, (long)Math.Ceiling(_freiStrecke / Stadt.Zelle)) >= Stadt.TagMinuten / 2)
             {
                 // sehr lange ohne Halt (oder Gegenprobe): zwischendurch schreiben, die Figur geht weiter
                 FreiHalt(ohneTuer: true);

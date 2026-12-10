@@ -259,7 +259,8 @@ public sealed class Verkehr
         }
         if (FahrbahnAltFuerTests)
         {
-            return FuerStrassen.Any(s => Kurve.Abstand(figur, s) < StadtSzene.StrassenBreite / 2);
+            // Welle A 1.58.0: Lambda in eigener Methode (sonst legte jeder Aufruf das Objekt fuer die gefangene Figur an)
+            return AufFahrbahnAlt(FuerStrassen, figur);
         }
         // V3 (Weisung P12-460): Strassen, deren Umriss (um die halbe Breite groesser) die Figur nicht enthaelt, sind weiter als die
         // halbe Breite weg und werden uebersprungen (gleiches Ergebnis; bei jedem Schritt der Autos gerechnet)
@@ -365,6 +366,7 @@ public sealed class Verkehr
             v0.FuerTag = spieltag;
             v0.Zebras.AddRange(szene.Zebras);
             v0.Ampeln.AddRange(szene.Ampeln);
+            v0.Schranken = Lernplattform.Core.Spiel.Probe.Schranken.Fuer(szene);
             BusDazu(v0, szene, tempo, bogen);
             return v0;
         }
@@ -372,6 +374,7 @@ public sealed class Verkehr
         v.Kreuzungen.AddRange(KreuzungenAus(szene.Strassen));
         v.Zebras.AddRange(szene.Zebras);
         v.Ampeln.AddRange(szene.Ampeln);
+        v.Schranken = Lernplattform.Core.Spiel.Probe.Schranken.Fuer(szene);
         for (var nr = 0; nr < Strecken.Length; nr++)
         {
             var (modell, punkte, start) = Strecken[nr];
@@ -700,7 +703,9 @@ public sealed class Verkehr
                 && RingAutoAuf(a, Kreuzungen[feldVoraus]);
             // Welle A 0.60.0: vor der Haltelinie einer Ampel, die fuer diese Fahrtrichtung nicht Gruen zeigt
             var rot = ampelnAn && VorRot(ort, richtung);
-            a.Haelt = figur || vorne || kreuzung || anfang || vorfahrt || rot;
+            // Welle A 1.58.0 (Nico 3b): vor einer Schranke, die nicht ganz offen ist (nur bewegliche Schranken, Godot-Spiel)
+            var schranke = Schranken is { } sch && sch.Sperrt(ort, richtung);
+            a.Haelt = figur || vorne || kreuzung || anfang || vorfahrt || rot || schranke;
             if (a.Haelt)
             {
                 continue;
@@ -765,14 +770,40 @@ public sealed class Verkehr
         return false;
     }
 
+    /// <summary>
+    /// Welle A 1.58.0 (Plan P3 T3): die beweglichen Schranken der Stadt (null = keine, z. B. im Spiel der App: dort stehen sie offen
+    /// wie bisher). Wer den Verkehr bewegt, bewegt vorher die Schranken mit der Lage des Zugs (<see cref="Lernplattform.Core.Spiel.Probe.Schranken.Weiter"/>).
+    /// </summary>
+    public Schranken? Schranken { get; set; }
+
+    /// <summary>Gegenprobe <see cref="FahrbahnAltFuerTests"/>: wie bis V3 ueber alle Strassen.</summary>
+    private static bool AufFahrbahnAlt(IReadOnlyList<IReadOnlyList<Vector2>> strassen, Vector2 figur) =>
+        strassen.Any(s => Kurve.Abstand(figur, s) < StadtSzene.StrassenBreite / 2);
+
     /// <summary>Welle A 0.60.0: Zeit des Takts setzen (Start-Test, Fotos, Tests).</summary>
     public void ZeitSetzen(double zeit) => Zeit = zeit;
 
     /// <summary>Welle K3b: liegt der Punkt auf der Fahrbahn eines Rings?</summary>
-    private bool ImRing(Vector2 p) => Ringe.Any(r => MathF.Abs(Vector2.Distance(p, r.Mitte) - r.Radius) < StadtSzene.StrassenBreite / 2);
+    private bool ImRing(Vector2 p) => NaheRing(p, StadtSzene.StrassenBreite / 2);
 
     /// <summary>Welle K3b: liegt das Feld auf einem Ring?</summary>
-    private bool AmRing(Vector2 feld) => Ringe.Any(r => MathF.Abs(Vector2.Distance(feld, r.Mitte) - r.Radius) < 0.1f);
+    private bool AmRing(Vector2 feld) => NaheRing(feld, 0.1f);
+
+    /// <summary>
+    /// Welle A 1.58.0 (Plan P3 T0, je Schritt keine neuen Objekte): liegt <paramref name="p"/> naeher als <paramref name="weite"/> an
+    /// der Mittellinie eines Rings? Gleiche Rechnung wie vorher mit Any und Lambda (das legte je Aufruf ein Objekt an).
+    /// </summary>
+    private bool NaheRing(Vector2 p, float weite)
+    {
+        foreach (var r in Ringe)
+        {
+            if (MathF.Abs(Vector2.Distance(p, r.Mitte) - r.Radius) < weite)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>Faehrt das Auto im naechsten Schritt (<paramref name="sekunden"/>) ueber das Ende seiner Strecke?</summary>
     private static bool AmEnde(Auto a, double sekunden) => a.Weg + (float)(sekunden * a.Tempo) + a.Halb >= a.Laenge;
@@ -784,8 +815,10 @@ public sealed class Verkehr
     private static (float Weg, int Nr)? HaltVoraus(Auto a, float schritt)
     {
         var front = a.Weg + a.Halb;
-        foreach (var (h, nr) in a.Halte)
+        // Welle A 1.58.0: mit Index (foreach ueber die Schnittstelle legte je Aufruf einen Aufzaehler an)
+        for (var i = 0; i < a.Halte.Count; i++)
         {
+            var (h, nr) = a.Halte[i];
             // Patch A 0.72.1 (Sammelliste 329): die eben bediente Haltestelle erst nach dem Weiterfahren wieder zaehlen
             if (nr == a.ZuletztGehalten && a.SeitHalt < HaltWiederAb && !HaltAlt.Value)
             {

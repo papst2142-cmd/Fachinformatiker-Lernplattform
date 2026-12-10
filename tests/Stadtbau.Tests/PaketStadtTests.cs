@@ -25,6 +25,8 @@ public class PaketStadtTests
     [Fact]
     public void NeueStadtAlsPaket_Anlegen_Speichern_Oeffnen_Exportieren()
     {
+        // S 0.81.0: Ziel dieses Tests ist nicht die Uhr; ohne Nenner wie bis S 0.80.4 (Nenner pruefen W4bTests und die Formattests)
+        using var uhr = new UhrEineMinute();
         var ablage = Daten.NeueAblage();
         var p = Projekt.Neu("Lindenau", Daten.Spiel, ablage, leer: (32, 24), paket: ("lindenau", "Lindenau am See"));
         Assert.Equal(("lindenau", "Lindenau am See"), p.Paket);

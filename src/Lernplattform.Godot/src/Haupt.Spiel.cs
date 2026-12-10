@@ -64,6 +64,8 @@ public partial class Haupt
         }
         SpielBildTakt(dt);
         InnenraumTakt(dt);
+        // Phase 3 T0: Zug, Schranken, Verkehr, Mitfahrt in festen Schritten, dann zeichnen die Teile (Haupt.Bewegt.cs)
+        BewegtSchritt(dt);
     }
 
     /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>

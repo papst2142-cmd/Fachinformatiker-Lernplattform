@@ -19,6 +19,16 @@ public partial class Haupt
     private string _testZiel = "";
     private int _testBilder;
 
+    // Phase 3 Welle 3a (P12-792 Frage 3 = ja): zweiter Teil "Zug faehrt" im echten Spielweg (Kern, Takt, Zeichnen der Teile)
+    private bool _testZug;
+    private string _testErster = "";
+    private int _zugBilder, _zugSichtbar, _zugAuf;
+    private double _zugSekunden;
+    private float _zugVorneMin = float.MaxValue, _zugVorneMax = float.MinValue;
+    private bool _zugGestartet, _zugWarDa;
+    private readonly HashSet<int> _zugStellenZu = [];
+    private readonly HashSet<int> _zugStellenBlinken = [];
+
     private string? SpieltestOrdner()
     {
         var a = AlleArgs();
@@ -63,6 +73,11 @@ public partial class Haupt
     /// <summary>Je Bild: der Weg laeuft ueber den Takt wie im Spiel; am Ziel Ende und neu lesen.</summary>
     private void SpieltestSchritt(double dt)
     {
+        if (_testZug)
+        {
+            SpieltestZug(dt);
+            return;
+        }
         if (_test?.Spiel is not { } spiel)
         {
             return;
@@ -79,9 +94,16 @@ public partial class Haupt
             var neu = SpielAnbindung.Oeffnen(SpieltestOrdner()!, "PC", SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute);
             var lageNeu = neu.Spiel is { } n ? n.Jetzt.Ort + " | " + n.Kopfzeile : "kein Spiel";
             _test = null;
-            SpieltestEnde(spiel.Jetzt.Ort == _testZiel && lage == lageNeu && neu.Schreibfehler == 0
-                ? $"OK {lage} nach {_testBilder} Bildern, neu gelesen gleich"
-                : $"FEHLER Ziel {_testZiel}, vorher '{lage}', neu gelesen '{lageNeu}'");
+            if (!(spiel.Jetzt.Ort == _testZiel && lage == lageNeu && neu.Schreibfehler == 0))
+            {
+                SpieltestEnde($"FEHLER Ziel {_testZiel}, vorher '{lage}', neu gelesen '{lageNeu}'");
+                return;
+            }
+            _testErster = $"{lage} nach {_testBilder} Bildern, neu gelesen gleich";
+            GD.Print("SPIELTEST Teil 1 OK " + _testErster);
+            // Teil 2: der neu gelesene Stand ist das Spiel (wie aus der App), dann faehrt ein Stundenzug
+            _kern = neu;
+            _testZug = true;
         }
         catch (Exception f)
         {
@@ -89,9 +111,75 @@ public partial class Haupt
         }
     }
 
+    /// <summary>
+    /// Teil 2 "Zug faehrt": Stundenzug sofort (<see cref="StadtSpiel.StundenzugJetzt"/>), dann je Bild ueber den echten Weg
+    /// (<see cref="BewegtSchritt"/> aus <see cref="SpielHakenTakt"/>) pruefen: der Zug faehrt ganz durch (Front steigt bis hinter das
+    /// Gleisende), seine Wagen sind sichtbar, jede Schranke am Zug blinkt und ist ganz zu, danach alle offen; "Bewegtes ms" gemessen.
+    /// </summary>
+    private void SpieltestZug(double dt)
+    {
+        if (_kern?.Spiel is not { } spiel || Bewegt is not { } takt)
+        {
+            if (++_zugBilder > 600)
+            {
+                SpieltestEnde("FEHLER Zug: kein Takt fuer Bewegtes nach 600 Bildern");
+            }
+            return;
+        }
+        if (!_zugGestartet)
+        {
+            _zugGestartet = true;
+            _zugBilder = 0;
+            spiel.StundenzugJetzt();
+            return;
+        }
+        _zugBilder++;
+        _zugSekunden += dt;
+        if (takt.ZugVorne is { } vorne)
+        {
+            _zugWarDa = true;
+            _zugVorneMin = Math.Min(_zugVorneMin, vorne);
+            _zugVorneMax = Math.Max(_zugVorneMax, vorne);
+            if (_zugWagen.Any(w => w is { Knoten.Visible: true }))
+            {
+                _zugSichtbar++;
+            }
+        }
+        var stellen = takt.Schranken?.Stellen ?? [];
+        for (var i = 0; i < stellen.Count; i++)
+        {
+            if (stellen[i].Zu >= 1f)
+            {
+                _zugStellenZu.Add(i);
+            }
+            if (stellen[i].Warnt)
+            {
+                _zugStellenBlinken.Add(i);
+            }
+        }
+        var alleOffen = stellen.All(st => st.Offen);
+        if (_zugWarDa && takt.ZugVorne is null && alleOffen)
+        {
+            _zugAuf++;
+        }
+        if (_zugAuf < 30 && _zugSekunden < 240)
+        {
+            return;
+        }
+        var amZug = Enumerable.Range(0, stellen.Count).Where(i => stellen[i].AmZug).ToList();
+        var gleis = spiel.Szene.Zug?.GleisLaenge ?? 0;
+        var (mitte, p95) = takt.Messwerte();
+        var text = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Zug faehrt: {_zugBilder} Bilder in {_zugSekunden:0.0} s, Front {_zugVorneMin:0.0} bis {_zugVorneMax:0.0} (Gleis {gleis:0.0}), Wagen sichtbar in {_zugSichtbar} Bildern, Schranken am Zug {amZug.Count} von {stellen.Count}, geblinkt {amZug.Count(_zugStellenBlinken.Contains)}, zu {amZug.Count(_zugStellenZu.Contains)}, danach offen {(alleOffen ? "ja" : "nein")}, Bewegtes Mitte {mitte:0.000} ms, 95 % {p95:0.000} ms");
+        var ok = _zugWarDa && _zugVorneMin < 0 && _zugVorneMax > gleis && _zugSichtbar > 0 && amZug.Count > 0
+            && amZug.All(_zugStellenZu.Contains) && amZug.All(_zugStellenBlinken.Contains) && alleOffen && takt.Gemessen > 0;
+        SpieltestEnde((ok ? "OK " : "FEHLER ") + _testErster + " | " + text);
+    }
+
     private void SpieltestEnde(string text)
     {
         _test = null;
+        _testZug = false;
         GD.Print("SPIELTEST " + text);
         GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }

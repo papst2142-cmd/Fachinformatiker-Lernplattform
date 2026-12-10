@@ -231,6 +231,54 @@ public sealed class Zugbahn
         return Weg(s) ? null : s;
     }
 
+    /// <summary>Welle A 1.58.0 (Nico P12-736): Tempo des Stundenzugs ohne Halt (Einheiten je Sekunde; 4 = 20 m/s).</summary>
+    public const float StundenzugTempo = 4f;
+
+    /// <summary>
+    /// Welle A 1.58.0 (Nico P12-736 "jede volle Spielstunde ein Zug", ohne Halt): Weg der Front <paramref name="sekunden"/> nach dem
+    /// Start. Der Zug kommt von ausserhalb (Front <see cref="StundenzugAnlauf"/> vor dem Anfang der Linie, geradeaus verlaengert),
+    /// damit die Schranke eines Uebergangs nahe am Anfang rechtzeitig unten ist, und faehrt mit festem Tempo
+    /// <see cref="StundenzugTempo"/> ueber die ganze Linie, bis er hinter dem Ende weg ist (null). Nur an einem Durchgangsbahnhof
+    /// (<see cref="Durchgehend"/>); sonst null (der Aufrufer nimmt die Durchfahrt mit Halt). Nur Darstellung.
+    /// </summary>
+    public float? Durchzug(double sekunden)
+    {
+        if (!Durchgehend || sekunden < 0)
+        {
+            return null;
+        }
+        var s = (float)(sekunden * StundenzugTempo) - StundenzugAnlauf;
+        return s - Laenge > GleisLaenge + 0.5f ? null : s;
+    }
+
+    /// <summary>Anlauf des Stundenzugs vor dem Anfang der Linie: so weit, wie er in der Vorlaufzeit der Schranken faehrt, plus 1.</summary>
+    public const float StundenzugAnlauf = (float)(Schranken.Vorlauf * StundenzugTempo) + 1f;
+
+    /// <summary>
+    /// Welle A 1.58.0: Weg auf der Linie am Lot von <paramref name="p"/> und der Abstand dorthin (z. B. fuer einen Bahnuebergang).
+    /// </summary>
+    public (float Weg, float Abstand) WegBei(Vector2 p)
+    {
+        float s = 0, bester = float.MaxValue;
+        for (var i = 0; i + 1 < Gleis.Count; i++)
+        {
+            var d = Gleis[i + 1] - Gleis[i];
+            var l = _weg[i + 1] - _weg[i];
+            if (l < 1e-6f)
+            {
+                continue;
+            }
+            var t = Math.Clamp(Vector2.Dot(p - Gleis[i], d) / (l * l), 0, 1);
+            var a = Vector2.Distance(p, Gleis[i] + (d * t));
+            if (a < bester)
+            {
+                bester = a;
+                s = _weg[i] + (t * l);
+            }
+        }
+        return (s, bester);
+    }
+
     /// <summary>Ist der Zug mit der Front beim Weg <paramref name="vorne"/> ganz hinter einem Ende der Linie (nicht mehr da)?</summary>
     public bool Weg(float vorne) => vorne - Laenge > GleisLaenge + 0.5f || vorne < -0.5f;
 
