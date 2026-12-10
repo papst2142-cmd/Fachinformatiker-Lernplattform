@@ -3218,7 +3218,8 @@
        ]
       },
       "loesung": [
-       "Auf der Firewall: 10.50.0.0/24 über 10.0.0.254, dazu die Firewall-Regeln anpassen."
+       "Auf der Firewall: 10.50.0.0/24 über 10.0.0.254, dazu die Firewall-Regeln anpassen.",
+       "Achtung asymmetrisches Routing: Anfragen aus dem Labor gehen über den Router direkt zum Server, die Antworten der Server laufen über die Firewall. Eine zustandsbehaftete Firewall sieht so nur eine Richtung und kann Verbindungen verwerfen; besser das Labor direkt an die Firewall anbinden oder auf den Servern eine Route über 10.0.0.254 eintragen."
       ]
      },
      {
