@@ -7905,15 +7905,15 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Überbuchungsverhältnis als Wert x in x : 1."
+       "Die Überbuchung (Server-Seite zu Uplinks) soll höchstens 2,5 : 1 betragen. Berechnen Sie, wie viele Server-Ports zu 25 Gbit/s ein Leaf-Switch dann höchstens nutzen darf."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": ": 1",
-       "ergebnis": 3,
+       "einheit": "Ports",
+       "ergebnis": 40,
        "toleranz": 0,
-       "ersatz_ergebnis": 4,
+       "ersatz_ergebnis": 30,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -7921,11 +7921,13 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 300 Gbit/s."
       },
       "loesung": [
-       "1.200 : 400 = 3 : 1"
+       "erlaubte Server-Bandbreite 2,5 · 400 Gbit/s = 1.000 Gbit/s",
+       "1.000 Gbit/s / 25 Gbit/s = 40 Ports",
+       "mit dem Vorgabewert: 2,5 · 300 Gbit/s / 25 Gbit/s = 30 Ports"
       ],
       "hinweise": [
        {
-        "text": "Server-Seite durch Uplinks geteilt",
+        "text": "Uplink-Bandbreite mit dem Verhältnis 2,5 multipliziert",
         "punkte": 1
        }
       ]
@@ -8707,15 +8709,15 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Einsparung über 36 Monate in Prozent der MPLS-Kosten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, was SD-WAN über die 36 Monate im Mittel je Filiale und Monat kostet, zum Vergleich mit den 450,00 € je MPLS-Leitung. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 34.01,
+       "einheit": "€",
+       "ergebnis": 296.94,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 33.13,
+       "ersatz_ergebnis": 300.93,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -8723,11 +8725,12 @@
        "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 130.000,00 €."
       },
       "loesung": [
-       "(194.400,00 € − 128.280,00 €) / 194.400,00 € · 100 % = 34,01 %"
+       "128.280,00 € / (12 Filialen · 36 Monate) = 128.280,00 € / 432 = 296,94 €",
+       "mit dem Vorgabewert: 130.000,00 € / 432 = 300,93 €"
       ],
       "hinweise": [
        {
-        "text": "Einsparung auf die MPLS-Kosten bezogen",
+        "text": "Gesamtkosten durch Filialen und Monate geteilt",
         "punkte": 1
        }
       ]
@@ -8972,15 +8975,15 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last je Access Point. Geben Sie das Ergebnis in Mbit/s an."
+       "Geplant werden mit Reserve 8 Access Points. Berechnen Sie die mittlere Last je Access Point. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Mbit/s",
-       "ergebnis": 120,
+       "ergebnis": 90,
        "toleranz": 0,
-       "ersatz_ergebnis": 100,
+       "ersatz_ergebnis": 75,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -8988,11 +8991,12 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 600 Mbit/s."
       },
       "loesung": [
-       "720 / 6 = 120 Mbit/s"
+       "720 Mbit/s / 8 = 90 Mbit/s",
+       "mit dem Vorgabewert: 600 Mbit/s / 8 = 75 Mbit/s"
       ],
       "hinweise": [
        {
-        "text": "durch die Zahl der Access Points geteilt",
+        "text": "Gesamtbandbreite durch die 8 Access Points geteilt",
         "punkte": 1
        }
       ]
@@ -10051,7 +10055,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der nötigen öffentlichen Adressen."
+       "Die Firewall gibt je öffentlicher Adresse vereinfacht nur 60.000 Ports für PAT frei, die übrigen braucht sie selbst. Berechnen Sie die Zahl der nötigen öffentlichen Adressen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10067,8 +10071,9 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 130.000 Verbindungen."
       },
       "loesung": [
-       "101.250 / 64.512 ≈ 1,57",
-       "aufgerundet 2 Adressen (129.024 Ports)"
+       "101.250 / 60.000 ≈ 1,69",
+       "aufgerundet 2 Adressen (120.000 Ports)",
+       "mit dem Vorgabewert: 130.000 / 60.000 ≈ 2,17, aufgerundet 3 Adressen"
       ],
       "hinweise": [
        {
@@ -13351,24 +13356,25 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Stunden ab 9 Uhr der Pool erschöpft ist. Runden Sie auf eine Nachkommastelle."
+       "Am Eröffnungstag kommen in den ersten Stunden 400 Geräte pro Stunde an. Berechnen Sie, nach wie vielen Stunden ab 9 Uhr der Pool dann erschöpft ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 3.2,
+       "ergebnis": 2.6,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 3.4,
+       "ersatz_ergebnis": 2.5,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 300 Geräten pro Stunde."
+       "bezug": "1ac",
+       "text": "Rechnen Sie, falls Sie in Teil ac kein Ergebnis haben, mit 1.000 Adressen."
       },
       "loesung": [
        "Jede Belegung dauert 3 + 8 = 11 Stunden, bis zum Abend wird keine Adresse frei",
-       "1.021 / 320 = 3,2 Stunden, also gegen 12:10 Uhr"
+       "1.021 / 400 ≈ 2,553, gerundet 2,6 Stunden, also gegen 11:33 Uhr",
+       "mit dem Vorgabewert: 1.000 / 400 = 2,5 Stunden"
       ],
       "hinweise": [
        {
@@ -14884,15 +14890,15 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Mit N+1 läuft ein Server mehr als in Teil ab. Berechnen Sie die Auslastung je Server in der Spitze, wenn alle Server laufen. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
+       "Mit N+1 läuft ein Server mehr als in Teil ab. Berechnen Sie die nutzbare Leistung aller Server bei höchstens 70 % Auslastung. Geben Sie das Ergebnis in Anfragen pro Sekunde an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 57.14,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 66.67,
+       "einheit": "Anfragen/s",
+       "ergebnis": 1225,
+       "toleranz": 0,
+       "ersatz_ergebnis": 1050,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14900,8 +14906,8 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 5 Servern."
       },
       "loesung": [
-       "7 Server · 250 Anfragen/s = 1.750 Anfragen/s",
-       "1.000 / 1.750 · 100 % = 57,14 %"
+       "7 Server · 250 Anfragen/s · 0,7 = 1.225 Anfragen/s",
+       "mit dem Vorgabewert: 6 Server · 250 Anfragen/s · 0,7 = 1.050 Anfragen/s"
       ],
       "hinweise": [
        {
@@ -14938,15 +14944,15 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Es sind 8 Server in der Verteilung. Berechnen Sie, wie viele Anfragen in dieser Zeit bei dem hängenden Server landen."
+       "Außerhalb der Spitze erhält jeder Server 100 Anfragen pro Sekunde. Berechnen Sie, wie viele Anfragen in dieser Zeit bei dem hängenden Server landen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Anfragen",
-       "ergebnis": 1875,
+       "ergebnis": 1500,
        "toleranz": 0,
-       "ersatz_ergebnis": 2500,
+       "ersatz_ergebnis": 2000,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14954,12 +14960,12 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 20 s."
       },
       "loesung": [
-       "1.000 / 8 = 125 Anfragen pro Sekunde je Server",
-       "125 · 15 s = 1.875 Anfragen"
+       "100 Anfragen/s · 15 s = 1.500 Anfragen",
+       "mit dem Vorgabewert: 100 Anfragen/s · 20 s = 2.000 Anfragen"
       ],
       "hinweise": [
        {
-        "text": "Anteil eines von 8 Servern",
+        "text": "Anfragen je Sekunde mit der Zeit bis zur Herausnahme multipliziert",
         "punkte": 1
        }
       ]
@@ -21303,7 +21309,7 @@
    "neu": true,
    "firma": "Agrartechnik Furchenwerk",
    "ausgangssituation": [
-    "Die Agrartechnik Furchenwerk nimmt über seinen Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
+    "Die Agrartechnik Furchenwerk nimmt über ihren Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
     "Hinter der Firewall soll ein Intrusion-Prevention-System (IPS) den Verkehr zwischen Internet und internem Netz prüfen. In einer Testwoche lief es nur im Erkennungsmodus.",
     "Ergebnis der Testwoche: 4.200 Alarme, davon 3.900 Fehlalarme, meist ausgelöst durch die nächtliche Datensicherung zu einem Rechenzentrum. Die Prüfung eines Alarms dauert im Mittel 4 Minuten. Nach dem Tuning rechnet der Hersteller mit 1.000 Alarmen pro Woche."
    ],
@@ -21446,19 +21452,19 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Das IPS verzögert jedes Paket um 0,15 ms. Eine Bestellung im Webshop braucht 40 Round Trips zwischen Werkstatt und Webshop. Berechnen Sie die zusätzliche Wartezeit je Bestellung. Geben Sie das Ergebnis in Millisekunden an."
+       "Das IPS verzögert jedes Paket um 0,15 ms. Eine Bestellung im Webshop braucht 30 Round Trips zwischen Werkstatt und Webshop. Berechnen Sie die zusätzliche Wartezeit je Bestellung. Geben Sie das Ergebnis in Millisekunden an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "ms",
-       "ergebnis": 12,
+       "ergebnis": 9,
        "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
        "je Round Trip zwei Durchgänge durch das IPS (hin und zurück)",
-       "40 · 2 · 0,15 ms = 12 ms"
+       "30 · 2 · 0,15 ms = 9 ms"
       ],
       "hinweise": [
        {
@@ -21546,7 +21552,7 @@
    "ausgangssituation": [
     "Die Zentrale und die Werkstatt des Orgelbaus Pfeifenklang sind seit 2015 über einen IPsec-Tunnel (Site-to-Site) verbunden. Eingestellt sind IKEv1, ein gemeinsamer Schlüssel (Pre-Shared Key), 3DES, SHA-1 und eine veraltete Diffie-Hellman-Gruppe, ohne Perfect Forward Secrecy (PFS).",
     "Der Pre-Shared Key wurde nie geändert. Zwei frühere Dienstleister kennen ihn.",
-    "Für die neue Konfiguration gilt eine Lebensdauer der Schlüssel (SA) von 4,5 GB Daten oder 8 Stunden, je nachdem, was zuerst eintritt (1 GB = 1.000 MB). Im Tagesbetrieb laufen im Mittel 80 Mbit/s durch den Tunnel."
+    "Für die neue Konfiguration gilt eine Lebensdauer der Schlüssel (SA) von 3,6 GB Daten oder 8 Stunden, je nachdem, was zuerst eintritt (1 GB = 1.000 MB). Im Tagesbetrieb laufen im Mittel 80 Mbit/s durch den Tunnel."
    ],
    "aufgabe": {
     "titel": "Veralteten IPsec-Tunnel zwischen zwei Standorten erneuern",
@@ -21627,7 +21633,8 @@
       },
       "loesung": [
        "AES-256-GCM (verschlüsselt und sichert die Unversehrtheit in einem Schritt)",
-       "DH-Gruppe 19 (ECDH mit 256 Bit, heute als sicher eingestuft)"
+       "DH-Gruppe 19 (ECDH mit 256 Bit, heute als sicher eingestuft)",
+       "Ergänzend gehört zur neuen Konfiguration IKEv2 statt IKEv1."
       ]
      },
      {
@@ -21680,13 +21687,13 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 450,
+       "ergebnis": 360,
        "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "4,5 GB = 4.500 MB = 36.000 Mbit",
-       "36.000 Mbit / 80 Mbit/s = 450 s"
+       "3,6 GB = 3.600 MB = 28.800 Mbit",
+       "28.800 Mbit / 80 Mbit/s = 360 s"
       ],
       "hinweise": [
        {
@@ -21705,7 +21712,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Schlüsselwechsel",
-       "ergebnis": 96,
+       "ergebnis": 120,
        "toleranz": 0,
        "ersatz_ergebnis": 72,
        "punkte_ergebnis": 2
@@ -21716,7 +21723,7 @@
       },
       "loesung": [
        "12 h · 3.600 s = 43.200 s",
-       "43.200 s / 450 s = 96 Schlüsselwechsel"
+       "43.200 s / 360 s = 120 Schlüsselwechsel"
       ],
       "hinweise": [
        {
@@ -21740,7 +21747,7 @@
       "loesung": [
        "Den Tunnelstatus überwachen, z. B. per SNMP oder Syslog; ein Ausfall oder häufige Neuaufbauten lösen einen Alarm aus.",
        "Die Laufzeit der Gateway-Zertifikate überwachen und die Zertifikate rechtzeitig erneuern.",
-       "Auch richtig: Firmware der Gateways aktuell halten und Sicherheitswarnungen des Herstellers verfolgen. Auch richtig: IKEv2 statt IKEv1 einsetzen.",
+       "Auch richtig: Firmware der Gateways aktuell halten und Sicherheitswarnungen des Herstellers verfolgen.",
        "Andere fachlich richtige Antworten sind gleichwertig."
       ],
       "hinweise": [
@@ -22652,7 +22659,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom, den die USV bei voller Ausnutzung der Scheinleistung aus Teil ab am 230-V-Netz aufnimmt. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Ampere an."
+       "Berechnen Sie vereinfacht ohne Verluste der USV den Strom, den die USV bei voller Ausnutzung der Scheinleistung aus Teil ab am 230-V-Netz aufnimmt. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Ampere an."
       ],
       "punkte": 3,
       "antwort": {
@@ -22682,7 +22689,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Die Überbrückung soll bei der Last aus Teil aa 45 Minuten betragen. Berechnen Sie die nötige nutzbare Energie der Akkus. Geben Sie das Ergebnis in Wh an."
+       "Die Überbrückung soll bei der Last aus Teil aa 45 Minuten betragen. Berechnen Sie vereinfacht ohne Verluste der USV die nötige nutzbare Energie der Akkus. Geben Sie das Ergebnis in Wh an."
       ],
       "punkte": 3,
       "antwort": {
@@ -22712,7 +22719,7 @@
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit Ihrem Ergebnis aus ba, ob die USV an den vorhandenen Stromkreis angeschlossen werden kann."
+       "Begründen Sie mit Ihrem Ergebnis aus ba, ob die USV an den vorhandenen Stromkreis angeschlossen werden kann. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 18,00 A."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22721,7 +22728,9 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Die USV kann mehr als 16 A aufnehmen; die Sicherung würde bei hoher Last oder beim Laden der Akkus auslösen. Nötig ist ein eigener Stromkreis mit höherer Absicherung, den eine Elektrofachkraft plant."
+       "Nein. Die USV kann mehr als 16 A aufnehmen; die Sicherung würde bei hoher Last oder beim Laden der Akkus auslösen. Nötig ist ein eigener Stromkreis mit höherer Absicherung, den eine Elektrofachkraft plant.",
+       "Mit dem Vorgabewert 18,00 A gilt dasselbe: 18,00 A liegen über 16 A.",
+       "Auch richtig: Schon die Last aus aa braucht mit den Verlusten der USV 3.060 W / 0,94 / 230 V = 14,15 A, das sind 88 % der 16-A-Absicherung als Dauerlast; das ist zu knapp."
       ],
       "hinweise": [
        {
