@@ -971,14 +971,17 @@
            "2001:0db8:acad:0010:0000:0000:0000:0000/64",
            "2001:db8:acad:10:0:0:0:0/64",
            "2001:0db8:acad:0010::/64",
+           "2001:0db8:acad:0010:0:0:0:0/64",
            "2001:db8:acad:10:: /64",
            "2001:0db8:acad:0010:0000:0000:0000:0000 /64",
            "2001:db8:acad:10:0:0:0:0 /64",
            "2001:0db8:acad:0010:: /64",
+           "2001:0db8:acad:0010:0:0:0:0 /64",
            "2001:db8:acad:10::",
            "2001:0db8:acad:0010:0000:0000:0000:0000",
            "2001:db8:acad:10:0:0:0:0",
-           "2001:0db8:acad:0010::"
+           "2001:0db8:acad:0010::",
+           "2001:0db8:acad:0010:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -991,14 +994,17 @@
            "2001:0db8:acad:0020:0000:0000:0000:0000/64",
            "2001:db8:acad:20:0:0:0:0/64",
            "2001:0db8:acad:0020::/64",
+           "2001:0db8:acad:0020:0:0:0:0/64",
            "2001:db8:acad:20:: /64",
            "2001:0db8:acad:0020:0000:0000:0000:0000 /64",
            "2001:db8:acad:20:0:0:0:0 /64",
            "2001:0db8:acad:0020:: /64",
+           "2001:0db8:acad:0020:0:0:0:0 /64",
            "2001:db8:acad:20::",
            "2001:0db8:acad:0020:0000:0000:0000:0000",
            "2001:db8:acad:20:0:0:0:0",
-           "2001:0db8:acad:0020::"
+           "2001:0db8:acad:0020::",
+           "2001:0db8:acad:0020:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -1011,14 +1017,17 @@
            "2001:0db8:acad:0030:0000:0000:0000:0000/64",
            "2001:db8:acad:30:0:0:0:0/64",
            "2001:0db8:acad:0030::/64",
+           "2001:0db8:acad:0030:0:0:0:0/64",
            "2001:db8:acad:30:: /64",
            "2001:0db8:acad:0030:0000:0000:0000:0000 /64",
            "2001:db8:acad:30:0:0:0:0 /64",
            "2001:0db8:acad:0030:: /64",
+           "2001:0db8:acad:0030:0:0:0:0 /64",
            "2001:db8:acad:30::",
            "2001:0db8:acad:0030:0000:0000:0000:0000",
            "2001:db8:acad:30:0:0:0:0",
-           "2001:0db8:acad:0030::"
+           "2001:0db8:acad:0030::",
+           "2001:0db8:acad:0030:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -1031,14 +1040,17 @@
            "2001:0db8:acad:0099:0000:0000:0000:0000/64",
            "2001:db8:acad:99:0:0:0:0/64",
            "2001:0db8:acad:0099::/64",
+           "2001:0db8:acad:0099:0:0:0:0/64",
            "2001:db8:acad:99:: /64",
            "2001:0db8:acad:0099:0000:0000:0000:0000 /64",
            "2001:db8:acad:99:0:0:0:0 /64",
            "2001:0db8:acad:0099:: /64",
+           "2001:0db8:acad:0099:0:0:0:0 /64",
            "2001:db8:acad:99::",
            "2001:0db8:acad:0099:0000:0000:0000:0000",
            "2001:db8:acad:99:0:0:0:0",
-           "2001:0db8:acad:0099::"
+           "2001:0db8:acad:0099::",
+           "2001:0db8:acad:0099:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -1069,7 +1081,10 @@
           "2001:db8:acad:10::1",
           "2001:0db8:acad:0010:0000:0000:0000:0001",
           "2001:db8:acad:10:0:0:0:1",
-          "2001:0db8:acad:0010::0001"
+          "2001:0db8:acad:0010::0001",
+          "2001:0db8:acad:0010::1",
+          "2001:db8:acad:10::0001",
+          "2001:0db8:acad:0010:0:0:0:0001"
          ],
          "punkte": 2
         }
@@ -1548,7 +1563,7 @@
          "punkte": 2
         },
         {
-         "name": "Adressen je Subnetz",
+         "name": "Adressen je Subnetz (Anzahl)",
          "art": "zahl",
          "loesung": [
           "128"
@@ -2033,14 +2048,17 @@
            "2001:0db8:4c00:0010:0000:0000:0000:0000/64",
            "2001:db8:4c00:10:0:0:0:0/64",
            "2001:0db8:4c00:0010::/64",
+           "2001:0db8:4c00:0010:0:0:0:0/64",
            "2001:db8:4c00:10:: /64",
            "2001:0db8:4c00:0010:0000:0000:0000:0000 /64",
            "2001:db8:4c00:10:0:0:0:0 /64",
            "2001:0db8:4c00:0010:: /64",
+           "2001:0db8:4c00:0010:0:0:0:0 /64",
            "2001:db8:4c00:10::",
            "2001:0db8:4c00:0010:0000:0000:0000:0000",
            "2001:db8:4c00:10:0:0:0:0",
-           "2001:0db8:4c00:0010::"
+           "2001:0db8:4c00:0010::",
+           "2001:0db8:4c00:0010:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2053,14 +2071,17 @@
            "2001:0db8:4c00:0020:0000:0000:0000:0000/64",
            "2001:db8:4c00:20:0:0:0:0/64",
            "2001:0db8:4c00:0020::/64",
+           "2001:0db8:4c00:0020:0:0:0:0/64",
            "2001:db8:4c00:20:: /64",
            "2001:0db8:4c00:0020:0000:0000:0000:0000 /64",
            "2001:db8:4c00:20:0:0:0:0 /64",
            "2001:0db8:4c00:0020:: /64",
+           "2001:0db8:4c00:0020:0:0:0:0 /64",
            "2001:db8:4c00:20::",
            "2001:0db8:4c00:0020:0000:0000:0000:0000",
            "2001:db8:4c00:20:0:0:0:0",
-           "2001:0db8:4c00:0020::"
+           "2001:0db8:4c00:0020::",
+           "2001:0db8:4c00:0020:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2073,14 +2094,17 @@
            "2001:0db8:4c00:0099:0000:0000:0000:0000/64",
            "2001:db8:4c00:99:0:0:0:0/64",
            "2001:0db8:4c00:0099::/64",
+           "2001:0db8:4c00:0099:0:0:0:0/64",
            "2001:db8:4c00:99:: /64",
            "2001:0db8:4c00:0099:0000:0000:0000:0000 /64",
            "2001:db8:4c00:99:0:0:0:0 /64",
            "2001:0db8:4c00:0099:: /64",
+           "2001:0db8:4c00:0099:0:0:0:0 /64",
            "2001:db8:4c00:99::",
            "2001:0db8:4c00:0099:0000:0000:0000:0000",
            "2001:db8:4c00:99:0:0:0:0",
-           "2001:0db8:4c00:0099::"
+           "2001:0db8:4c00:0099::",
+           "2001:0db8:4c00:0099:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2177,14 +2201,17 @@
           "2001:0db8:4c00:0030:0000:0000:0000:0000/64",
           "2001:db8:4c00:30:0:0:0:0/64",
           "2001:0db8:4c00:0030::/64",
+          "2001:0db8:4c00:0030:0:0:0:0/64",
           "2001:db8:4c00:30:: /64",
           "2001:0db8:4c00:0030:0000:0000:0000:0000 /64",
           "2001:db8:4c00:30:0:0:0:0 /64",
           "2001:0db8:4c00:0030:: /64",
+          "2001:0db8:4c00:0030:0:0:0:0 /64",
           "2001:db8:4c00:30::",
           "2001:0db8:4c00:0030:0000:0000:0000:0000",
           "2001:db8:4c00:30:0:0:0:0",
-          "2001:0db8:4c00:0030::"
+          "2001:0db8:4c00:0030::",
+          "2001:0db8:4c00:0030:0:0:0:0"
          ],
          "punkte": 2
         }
@@ -3402,7 +3429,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Weg 1",
+         "name": "Weg 1 (Kosten)",
          "art": "zahl",
          "loesung": [
           "20"
@@ -3410,7 +3437,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg 2",
+         "name": "Weg 2 (Kosten)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -3418,7 +3445,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg 3",
+         "name": "Weg 3 (Kosten)",
          "art": "zahl",
          "loesung": [
           "100"
@@ -3466,7 +3493,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Weg 1",
+         "name": "Weg 1 (Kosten)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -3474,7 +3501,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg 2",
+         "name": "Weg 2 (Kosten)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -3482,7 +3509,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg 3",
+         "name": "Weg 3 (Kosten)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -3790,14 +3817,17 @@
           "2001:0db8:004a:7300:0000:0000:0000:0000/64",
           "2001:db8:4a:7300:0:0:0:0/64",
           "2001:0db8:004a:7300::/64",
+          "2001:0db8:004a:7300:0:0:0:0/64",
           "2001:db8:4a:7300:: /64",
           "2001:0db8:004a:7300:0000:0000:0000:0000 /64",
           "2001:db8:4a:7300:0:0:0:0 /64",
           "2001:0db8:004a:7300:: /64",
+          "2001:0db8:004a:7300:0:0:0:0 /64",
           "2001:db8:4a:7300::",
           "2001:0db8:004a:7300:0000:0000:0000:0000",
           "2001:db8:4a:7300:0:0:0:0",
-          "2001:0db8:004a:7300::"
+          "2001:0db8:004a:7300::",
+          "2001:0db8:004a:7300:0:0:0:0"
          ],
          "punkte": 2
         },
@@ -3809,14 +3839,17 @@
           "2001:0db8:004a:73ff:0000:0000:0000:0000/64",
           "2001:db8:4a:73ff:0:0:0:0/64",
           "2001:0db8:004a:73ff::/64",
+          "2001:0db8:004a:73ff:0:0:0:0/64",
           "2001:db8:4a:73ff:: /64",
           "2001:0db8:004a:73ff:0000:0000:0000:0000 /64",
           "2001:db8:4a:73ff:0:0:0:0 /64",
           "2001:0db8:004a:73ff:: /64",
+          "2001:0db8:004a:73ff:0:0:0:0 /64",
           "2001:db8:4a:73ff::",
           "2001:0db8:004a:73ff:0000:0000:0000:0000",
           "2001:db8:4a:73ff:0:0:0:0",
-          "2001:0db8:004a:73ff::"
+          "2001:0db8:004a:73ff::",
+          "2001:0db8:004a:73ff:0:0:0:0"
          ],
          "punkte": 2
         }
@@ -3848,14 +3881,17 @@
            "2001:0db8:004a:7310:0000:0000:0000:0000/64",
            "2001:db8:4a:7310:0:0:0:0/64",
            "2001:0db8:004a:7310::/64",
+           "2001:0db8:004a:7310:0:0:0:0/64",
            "2001:db8:4a:7310:: /64",
            "2001:0db8:004a:7310:0000:0000:0000:0000 /64",
            "2001:db8:4a:7310:0:0:0:0 /64",
            "2001:0db8:004a:7310:: /64",
+           "2001:0db8:004a:7310:0:0:0:0 /64",
            "2001:db8:4a:7310::",
            "2001:0db8:004a:7310:0000:0000:0000:0000",
            "2001:db8:4a:7310:0:0:0:0",
-           "2001:0db8:004a:7310::"
+           "2001:0db8:004a:7310::",
+           "2001:0db8:004a:7310:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -3868,14 +3904,17 @@
            "2001:0db8:004a:7320:0000:0000:0000:0000/64",
            "2001:db8:4a:7320:0:0:0:0/64",
            "2001:0db8:004a:7320::/64",
+           "2001:0db8:004a:7320:0:0:0:0/64",
            "2001:db8:4a:7320:: /64",
            "2001:0db8:004a:7320:0000:0000:0000:0000 /64",
            "2001:db8:4a:7320:0:0:0:0 /64",
            "2001:0db8:004a:7320:: /64",
+           "2001:0db8:004a:7320:0:0:0:0 /64",
            "2001:db8:4a:7320::",
            "2001:0db8:004a:7320:0000:0000:0000:0000",
            "2001:db8:4a:7320:0:0:0:0",
-           "2001:0db8:004a:7320::"
+           "2001:0db8:004a:7320::",
+           "2001:0db8:004a:7320:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -3888,14 +3927,17 @@
            "2001:0db8:004a:7330:0000:0000:0000:0000/64",
            "2001:db8:4a:7330:0:0:0:0/64",
            "2001:0db8:004a:7330::/64",
+           "2001:0db8:004a:7330:0:0:0:0/64",
            "2001:db8:4a:7330:: /64",
            "2001:0db8:004a:7330:0000:0000:0000:0000 /64",
            "2001:db8:4a:7330:0:0:0:0 /64",
            "2001:0db8:004a:7330:: /64",
+           "2001:0db8:004a:7330:0:0:0:0 /64",
            "2001:db8:4a:7330::",
            "2001:0db8:004a:7330:0000:0000:0000:0000",
            "2001:db8:4a:7330:0:0:0:0",
-           "2001:0db8:004a:7330::"
+           "2001:0db8:004a:7330::",
+           "2001:0db8:004a:7330:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -3908,14 +3950,17 @@
            "2001:0db8:004a:7399:0000:0000:0000:0000/64",
            "2001:db8:4a:7399:0:0:0:0/64",
            "2001:0db8:004a:7399::/64",
+           "2001:0db8:004a:7399:0:0:0:0/64",
            "2001:db8:4a:7399:: /64",
            "2001:0db8:004a:7399:0000:0000:0000:0000 /64",
            "2001:db8:4a:7399:0:0:0:0 /64",
            "2001:0db8:004a:7399:: /64",
+           "2001:0db8:004a:7399:0:0:0:0 /64",
            "2001:db8:4a:7399::",
            "2001:0db8:004a:7399:0000:0000:0000:0000",
            "2001:db8:4a:7399:0:0:0:0",
-           "2001:0db8:004a:7399::"
+           "2001:0db8:004a:7399::",
+           "2001:0db8:004a:7399:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -4265,7 +4310,7 @@
          "punkte": 2
         },
         {
-         "name": "Zahl der Standorte",
+         "name": "Standorte (Anzahl)",
          "art": "zahl",
          "loesung": [
           "16"
@@ -5331,7 +5376,7 @@
       },
       "loesung": [
        "Die Telefone kommen in ein eigenes Voice-VLAN, das per LLDP-MED zugewiesen wird.",
-       "Sprachpakete werden mit DSCP EF (46) bzw. CoS 5 markiert.",
+       "Sprachpakete werden im IP-Kopf (DSCP) und im VLAN-Tag (CoS) als Sprache markiert.",
        "Switches und Router bedienen diese Pakete in einer Priority Queue, QoS wird auch am Internetanschluss im Upload eingerichtet."
       ],
       "hinweise": [
@@ -5340,7 +5385,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Markierung der Sprachpakete mit DSCP EF bzw. CoS 5",
+        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Markierung der Sprachpakete im IP-Kopf (DSCP) und im VLAN-Tag (CoS)",
         "punkte": 2
        },
        {
@@ -5700,7 +5745,7 @@
    "firma": "Klinikverbund Auental",
    "ausgangssituation": [
     "Im Netz des Klinikverbunds Auental gibt es zwei Core-Switches und acht Access-Switches. Spanning Tree läuft mit Standardeinstellungen.",
-    "Ein alter Access-Switch im Keller wurde Root Bridge, und PCs brauchen nach dem Einschalten 30 Sekunden bis zur Verbindung. Anlage 1 zeigt die geplanten Bridge-IDs nach der Änderung."
+    "Ein alter Access-Switch im Keller, der nur mit 1 Gbit/s angebunden ist (die Core-Switches untereinander mit 10 Gbit/s), wurde Root Bridge, und PCs brauchen nach dem Einschalten 30 Sekunden bis zur Verbindung. Anlage 1 zeigt die geplanten Bridge-IDs nach der Änderung."
    ],
    "anlagen": [
     {
@@ -5738,7 +5783,7 @@
    ],
    "aufgabe": {
     "titel": "Spanning Tree gezielt einstellen",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Sie stellen Spanning Tree gezielt ein."
     ],
@@ -5833,26 +5878,26 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Punkten, wie die Root Bridge festgelegt wird."
+       "Beschreiben Sie zwei Maßnahmen, die verhindern, dass später erneut ein Access-Switch Root Bridge wird."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 8
       },
       "loesung": [
-       "Auf dem ersten Core-Switch wird die Bridge-Priorität gesenkt, z. B. auf 4096, auf dem zweiten etwas höher, z. B. 8192, als Ersatz-Root.",
-       "Mit RSTP bzw. MSTP konvergiert das Netz schneller."
+       "Root Guard an den Ports der Core-Switches zu den Access-Switches: Treffen dort BPDUs mit besserer Bridge-ID ein, sperrt der Port, statt die Root-Rolle abzugeben.",
+       "Die Bridge-Priorität aller Access-Switches wird auf einen hohen Wert gesetzt, z. B. 61440, auch in der Konfigurationsvorlage für neue Switches."
       ],
       "hinweise": [
        {
-        "text": "auf dem ersten Core-Switch die Bridge-Priorität senken (z. B. 4096), auf dem zweiten etwas höher (z. B. 8192) als Ersatz-Root",
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Root Guard an den Ports der Core-Switches zu den Access-Switches: treffen dort bessere BPDUs ein, sperrt der Port, statt die Root-Rolle abzugeben",
         "punkte": 3
        },
        {
-        "text": "RSTP bzw. MSTP einsetzen, um schneller zu konvergieren",
-        "punkte": 2
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Bridge-Priorität aller Access-Switches auf einen hohen Wert (z. B. 61440) setzen, auch in der Vorlage für neue Switches",
+        "punkte": 3
        }
       ]
      },
@@ -5898,7 +5943,7 @@
    ],
    "aufgabe": {
     "titel": "Netzwerk-Monitoring aufbauen",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "Sie planen das Monitoring."
     ],
@@ -6001,21 +6046,21 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Schwelle der WAN-Auslastung erst nach 10 Minuten über 80 % auslöst."
+       "Erläutern Sie, warum ein Alarm für die WAN-Auslastung erst auslösen soll, wenn sie 10 Minuten lang über 80 % liegt."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Kurze Lastspitzen sind normal. Erst eine anhaltende hohe Auslastung deutet auf ein Problem hin, die Dauer verhindert Fehlalarme."
       ],
       "hinweise": [
        {
-        "text": "kurze Spitzen sind normal, die Dauer verhindert Fehlalarme",
-        "punkte": 2
+        "text": "kurze Lastspitzen sind normal, erst eine anhaltend hohe Auslastung zeigt ein Problem, die Dauer verhindert Fehlalarme",
+        "punkte": 3
        }
       ]
      }
@@ -6309,7 +6354,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die erste und die letzte Adresse des Bereichs 100.64.0.0/10."
+       "Ermitteln Sie die erste und die letzte Adresse des Netzes, in dem 100.72.13.5/10 liegt."
       ],
       "punkte": 2,
       "antwort": {
@@ -6334,7 +6379,8 @@
        ]
       },
       "loesung": [
-       "100.64.0.0 bis 100.127.255.255 (/10: 64 Werte im zweiten Oktett, 64 bis 127)"
+       "/10: Blockgröße 64 im zweiten Oktett, 72 liegt im Block 64 bis 127.",
+       "100.64.0.0 bis 100.127.255.255"
       ]
      },
      {
@@ -6385,9 +6431,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 67,
-   "firma": "Gemeindewerke Birkenau",
+   "firma": "Gemeindewerke Erlenquell",
    "ausgangssituation": [
-    "Nach dem Ausscheiden des einzigen Administrators der Gemeindewerke Birkenau findet der neue Dienstleister keine Dokumentation vor. Beim Aufräumen findet er nur die Patchliste aus Anlage 1."
+    "Nach dem Ausscheiden des einzigen Administrators der Gemeindewerke Erlenquell findet der neue Dienstleister keine Dokumentation vor. Beim Aufräumen findet er nur die Patchliste aus Anlage 1."
    ],
    "anlagen": [
     {
@@ -6425,7 +6471,7 @@
    ],
    "aufgabe": {
     "titel": "Netzwerkdokumentation erstellen",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Sie bauen die Dokumentation auf."
     ],
@@ -6556,19 +6602,19 @@
       "text": [
        "Erläutern Sie den Zweck eines Notfallzugangs zum Passworttresor."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Ein Notfallzugang, z. B. ein versiegelter Umschlag im Safe, sichert den Zugriff, wenn der Tresor selbst nicht erreichbar ist."
       ],
       "hinweise": [
        {
-        "text": "versiegelter Umschlag im Safe für den Fall, dass der Tresor nicht erreichbar ist",
-        "punkte": 2
+        "text": "Zugriff auf die Zugangsdaten bleibt möglich, wenn Tresor oder Administrator ausfallen (z. B. versiegelter Umschlag im Safe), jede Nutzung fällt auf",
+        "punkte": 3
        }
       ]
      }
@@ -6584,11 +6630,12 @@
    "firma": "Holzbau Tannenfels",
    "ausgangssituation": [
     "Die Holzbau Tannenfels GmbH hat die Active-Directory-Domäne tannenfels.local, einen extern gehosteten Webshop unter shop.tannenfels.de und einen Mailserver im eigenen Haus.",
-    "Der Mailserver soll intern und extern als mail.tannenfels.de erreichbar sein. Er hat intern die Adresse 10.1.1.25 und ist von außen über 203.0.113.25 erreichbar."
+    "Der Mailserver soll intern und extern als mail.tannenfels.de erreichbar sein. Er hat intern die Adresse 10.1.1.25 und ist von außen über 203.0.113.25 erreichbar.",
+    "Kerberos lässt standardmäßig höchstens 5 Minuten Zeitabweichung zu. Die Uhr eines Clients ohne Zeitsynchronisation geht täglich 4 Sekunden vor."
    ],
    "aufgabe": {
     "titel": "DNS und Zeitsynchronisation im Firmennetz",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "Sie richten DNS und Zeitsynchronisation ein."
     ],
@@ -6666,34 +6713,24 @@
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Ermitteln Sie die Antwort auf eine Anfrage nach mail.tannenfels.de."
+       "Erläutern Sie, was ohne Split-DNS geschieht, wenn ein interner Client mail.tannenfels.de aufruft."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Anfrage eines internen Clients",
-         "art": "ip",
-         "loesung": [
-          "10.1.1.25"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Anfrage aus dem Internet",
-         "art": "ip",
-         "loesung": [
-          "203.0.113.25"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "intern 10.1.1.25, aus dem Internet 203.0.113.25"
+       "Ohne Split-DNS erhält der Client die öffentliche Adresse 203.0.113.25 und schickt die Pakete an die Firewall. Die Verbindung klappt nur, wenn die Firewall NAT-Loopback (Hairpin-NAT) beherrscht, sonst gar nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Client erhält die öffentliche Adresse 203.0.113.25 und schickt die Pakete an die Firewall; die Verbindung klappt nur, wenn die Firewall NAT-Loopback (Hairpin-NAT) beherrscht",
+        "punkte": 3
+       }
       ]
      },
      {
@@ -6730,26 +6767,27 @@
      },
      {
       "nr": "f",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie die höchste Zeitabweichung, die Kerberos standardmäßig zulässt."
+       "Berechnen Sie, nach wie vielen Tagen die Abweichung dieses Clients die Kerberos-Grenze erreicht."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Abweichung in Minuten",
-         "art": "zahl",
-         "loesung": [
-          "5"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kerberos lässt standardmäßig höchstens 5 Minuten Abweichung zu. Gleiche Zeit ist auch für Zertifikate und nachvollziehbare Logs wichtig."
+       "5 min = 300 s",
+       "300 s / 4 s je Tag = 75 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze in Sekunden umgerechnet",
+        "punkte": 1
+       }
       ]
      }
     ]
@@ -6886,60 +6924,55 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Bereich, in dem das Gateway liegen muss."
+       "Ermitteln Sie die längste Präfixlänge, bei der 10.14.37.200 und das Gateway 10.14.40.1 im selben Netz lägen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "von",
-         "art": "ip",
+         "name": "Präfix",
+         "art": "maske",
          "loesung": [
-          "10.14.32.1"
+          "255.255.240.0"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "bis",
-         "art": "ip",
-         "loesung": [
-          "10.14.39.254"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Das Gateway muss im Bereich 10.14.32.1 bis 10.14.39.254 liegen, z. B. die Adresse der Router-Schnittstelle (häufig 10.14.32.1)."
+       "drittes Oktett: 37 = 0010 0101, 40 = 0010 1000, die ersten 4 Bit sind gleich",
+       "8 + 8 + 4 = /20 (255.255.240.0), Netz 10.14.32.0/20 mit 10.14.32.0 bis 10.14.47.255"
       ]
      },
      {
       "nr": "ea",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, ob der zweite Server im selben Netz liegt."
+       "Ermitteln Sie, wie der erste Server ein Paket an den zweiten Server zustellt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "ja",
-        "nein"
+        "direkt, nach ARP-Anfrage nach der MAC-Adresse von 10.14.39.10",
+        "über das Standardgateway 10.14.40.1",
+        "gar nicht, weil das Gateway falsch ist",
+        "per Broadcast an alle Netze"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "Ja, 10.14.39.10 liegt im Bereich 10.14.32.0 bis 10.14.39.255."
+       "10.14.39.10 liegt im eigenen Netz 10.14.32.0/21. Der Server ermittelt per ARP die MAC-Adresse der Gegenstelle und stellt direkt zu."
       ]
      },
      {
       "nr": "eb",
-      "operator": "beschreiben",
+      "operator": "begruenden",
       "text": [
-       "Beschreiben Sie, wie die beiden Server miteinander kommunizieren."
+       "Begründen Sie, warum der Fehler bisher nur bei Zugriffen auf andere Netze auffiel."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -6948,11 +6981,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Server stellen Pakete direkt zu: Sie ermitteln die MAC-Adresse der Gegenstelle per ARP und senden ohne Router."
+       "Pakete ins eigene Netz stellt der Server direkt zu. Das Standardgateway wird nur für Ziele in fremden Netzen gebraucht, nur dort wirkt der Fehler."
       ],
       "hinweise": [
        {
-        "text": "direkte Zustellung: MAC-Adresse der Gegenstelle per ARP ermitteln, ohne Router senden",
+        "text": "Pakete ins eigene Netz werden ohne Router direkt zugestellt, das Gateway wird nur für fremde Netze gebraucht",
         "punkte": 3
        }
       ]
@@ -7515,7 +7548,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Adressen",
+         "name": "Adressen (Anzahl)",
          "art": "zahl",
          "loesung": [
           "4096"
@@ -7947,7 +7980,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie das Netz in den beiden Fällen mehr Bandbreite und mehr Server-Ports wächst."
+       "Beschreiben Sie, wie das Netz in den beiden Fällen „mehr Bandbreite je Leaf“ und „mehr Server-Ports“ erweitert wird."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -8146,7 +8179,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Anbindung der Filiale abgesichert wird."
+       "Beschreiben Sie, wie die Filiale bei einem Ausfall des Internetanschlusses weiterarbeiten kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -8318,7 +8351,7 @@
    "firma": "Vermessungsbüro Lotrecht",
    "ausgangssituation": [
     "Eine Außenstelle des Vermessungsbüros Lotrecht ist über eine 100-Mbit/s-Leitung angebunden, die Round-Trip-Time (RTT) beträgt 40 ms.",
-    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65 535 Byte nutzt. Die Übertragung erreicht nur etwa 13 Mbit/s, obwohl die Leitung frei ist."
+    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65 535 Byte nutzt. Die Übertragung bleibt weit unter der Leitungsgeschwindigkeit, obwohl die Leitung frei ist."
    ],
    "aufgabe": {
     "titel": "Langsame Dateiübertragung über eine WAN-Strecke",
@@ -8549,18 +8582,18 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von MPLS über 36 Monate."
+       "Berechnen Sie die Kosten von MPLS über 36 Monate. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 194400,
-       "toleranz": 0,
+       "ergebnis": 194400.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 · 450 € · 36 = 194 400 €"
+       "12 · 450,00 € · 36 = 194 400,00 €"
       ],
       "hinweise": [
        {
@@ -8573,20 +8606,20 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate."
+       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 128280,
-       "toleranz": 0,
+       "ergebnis": 128280.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "monatlich 12 · (2 · 90 € + 60 €) = 2 880 €, über 36 Monate 103 680 €",
-       "einmalig 12 · 800 € + 15 000 € = 24 600 €",
-       "gesamt 128 280 €"
+       "monatlich 12 · (2 · 90,00 € + 60,00 €) = 2 880,00 €, über 36 Monate 103 680,00 €",
+       "einmalig 12 · 800,00 € + 15 000,00 € = 24 600,00 €",
+       "gesamt 128 280,00 €"
       ],
       "hinweise": [
        {
@@ -8603,18 +8636,18 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Einsparung durch SD-WAN."
+       "Berechnen Sie die Einsparung durch SD-WAN. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 66120,
-       "toleranz": 0,
+       "ergebnis": 66120.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "194 400 € − 128 280 € = 66 120 €"
+       "194 400,00 € − 128 280,00 € = 66 120,00 €"
       ],
       "hinweise": [
        {
@@ -8688,10 +8721,31 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 139,
-   "firma": "Stadthalle Rosenberg",
+   "firma": "Stadthalle Wiesentau",
    "ausgangssituation": [
-    "Der Saal der Stadthalle Rosenberg soll für 600 Besucher WLAN erhalten. Erfahrungswerte: 80 % der Besucher nutzen das WLAN, jeder mit durchschnittlich 1,5 Geräten.",
-    "Gleichzeitig aktiv sind 50 % der Geräte, jedes mit etwa 2 Mbit/s. Ein Access Point soll im 5-GHz-Band höchstens 60 aktive Geräte versorgen."
+    "Der Saal der Stadthalle Wiesentau soll für 600 Besucher WLAN erhalten. Erfahrungswerte: 80 % der Besucher nutzen das WLAN, jeder mit durchschnittlich 1,5 Geräten.",
+    "Gleichzeitig aktiv sind 50 % der Geräte, jedes mit etwa 2 Mbit/s. Ein Access Point soll im 5-GHz-Band höchstens 60 aktive Geräte versorgen. Anlage 1 zeigt die in Europa nutzbaren 5-GHz-Kanäle."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Nutzbare 20-MHz-Kanäle im 5-GHz-Band (Europa)",
+     "spalten": [
+      "Bereich",
+      "Kanalnummern"
+     ],
+     "zeilen": [
+      [
+       "Bereich 1 (5 150 bis 5 350 MHz)",
+       "36, 40, 44, 48, 52, 56, 60, 64 (ab 52 mit DFS)"
+      ],
+      [
+       "Bereich 2 (5 470 bis 5 725 MHz)",
+       "von 100 bis 140 jede vierte Nummer (100, 104, 108, …, 140), alle mit DFS"
+      ]
+     ]
+    }
    ],
    "aufgabe": {
     "titel": "WLAN-Kapazität für einen Veranstaltungssaal planen",
@@ -8919,14 +8973,14 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der überschneidungsfreien 20-MHz-Kanäle im 5-GHz-Band in Europa."
+       "Ermitteln Sie mit Anlage 1 die Zahl der überschneidungsfreien 20-MHz-Kanäle im 5-GHz-Band."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Kanäle",
+         "name": "Kanäle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "19"
@@ -8935,8 +8989,13 @@
         }
        ]
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "19 Kanäle (36 bis 64 und 100 bis 140), einige davon mit DFS."
+       "Bereich 1: 36 bis 64 in Viererschritten = 8 Kanäle",
+       "Bereich 2: 100 bis 140 in Viererschritten = 11 Kanäle",
+       "zusammen 19 Kanäle, einige davon mit DFS"
       ]
      }
     ]
@@ -9062,7 +9121,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Hostadressen /27",
+         "name": "Hostadressen /27 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "30"
@@ -9070,7 +9129,7 @@
          "punkte": 1
         },
         {
-         "name": "frei",
+         "name": "freie Adressen (Anzahl)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -9101,7 +9160,7 @@
       ],
       "hinweise": [
        {
-        "text": "/26 mit 62 Hostadressen, weil ein /27 nur 3 Adressen Reserve lässt",
+        "text": "Präfix mit ausreichender Reserve, z. B. /26 mit 62 Hostadressen, weil ein /27 nur 3 Adressen Reserve lässt",
         "punkte": 3
        }
       ]
@@ -9396,7 +9455,7 @@
    ],
    "aufgabe": {
     "titel": "Volles Kamera-Subnetz ohne Umnummerierung erweitern",
-    "punkte": 24,
+    "punkte": 22,
     "einleitung": [
      "Sie erweitern das Kameranetz."
     ],
@@ -9438,11 +9497,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "192.168.60.0/23 umfasst 192.168.60.0 bis 192.168.61.255 und überschneidet sich mit dem Druckernetz. Die Erweiterung geht nur, wenn das Druckernetz vorher umzieht."
+       "Das /23 schließt das Druckernetz 192.168.61.0/24 ein. Die Erweiterung geht erst, wenn die Drucker vorher umziehen."
       ],
       "hinweise": [
        {
-        "text": "192.168.60.0/23 umfasst 192.168.60.0 bis 192.168.61.255 und überschneidet sich mit dem Druckernetz",
+        "text": "das /23 schließt das Druckernetz 192.168.61.0/24 ein, die Erweiterung geht erst nach dem Umzug der Drucker",
         "punkte": 3
        }
       ]
@@ -9614,26 +9673,21 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten, warum 192.168.60.255 und 192.168.61.0 im /23 gültige Hostadressen sind und warum man sie trotzdem nicht vergibt."
+       "Erläutern Sie, warum man die im /23 gültigen Hostadressen 192.168.60.255 und 192.168.61.0 trotzdem nicht vergibt."
       ],
-      "punkte": 5,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 5
       },
       "loesung": [
-       "Im /23 ist nur 192.168.60.0 die Netzadresse und 192.168.61.255 der Broadcast. Die Adressen dazwischen, auch .60.255 und .61.0, sind normale Hosts.",
-       "Manche ältere Geräte oder Software halten Adressen mit .0 oder .255 am Ende für ungültig. Deshalb schließt man sie vom DHCP-Bereich aus."
+       "Manche ältere Geräte oder Software halten Adressen mit .0 oder .255 am Ende für Netz- oder Broadcast-Adressen und lehnen sie ab. Deshalb schließt man sie vom DHCP-Bereich aus."
       ],
       "hinweise": [
        {
-        "text": "im /23 ist nur 192.168.60.0 Netzadresse und 192.168.61.255 Broadcast, dazwischen normale Hosts",
+        "text": "manche ältere Geräte oder Software halten Adressen mit .0 oder .255 am Ende für ungültig, darum vom DHCP-Bereich ausschließen",
         "punkte": 3
-       },
-       {
-        "text": "ältere Geräte oder Software halten .0 oder .255 für ungültig, darum vom DHCP-Bereich ausschließen",
-        "punkte": 2
        }
       ]
      }
@@ -9786,7 +9840,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "VLAN 10",
+         "name": "VLAN 10 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "490"
@@ -9794,7 +9848,7 @@
          "punkte": 1
         },
         {
-         "name": "VLAN 20",
+         "name": "VLAN 20 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "234"
@@ -9802,7 +9856,7 @@
          "punkte": 1
         },
         {
-         "name": "VLAN 30",
+         "name": "VLAN 30 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1002"
@@ -9874,7 +9928,7 @@
    "ausgangssituation": [
     "Das Callcenter Stimmenfang mit 900 Arbeitsplätzen geht über eine Firewall mit einer einzigen öffentlichen IPv4-Adresse ins Internet (PAT). Zu Stoßzeiten brechen Verbindungen ab, im Log steht „NAT port allocation failed“.",
     "In der Spitze gibt es 90 gleichzeitige Verbindungen je Arbeitsplatz. Für PAT nutzt die Firewall die Quellports 1024 bis 65535. Vereinfacht werden Ports nicht je Ziel mehrfach genutzt.",
-    "Der Provider bietet das Netz 203.0.113.8/29 an, sein Router nutzt die erste Hostadresse."
+    "Der Provider bietet das Netz 203.0.113.8/29 an. Sein Router nutzt die erste Hostadresse, die WAN-Schnittstelle der Firewall die zweite. Die Schnittstellenadresse der Firewall soll nicht im NAT-Pool liegen."
    ],
    "aufgabe": {
     "titel": "Portknappheit bei PAT mit einer öffentlichen Adresse",
@@ -10037,10 +10091,10 @@
          "punkte": 1
         },
         {
-         "name": "für den NAT-Pool frei",
+         "name": "für den NAT-Pool freie Adressen (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "5"
+          "4"
          ],
          "punkte": 1
         }
@@ -10048,7 +10102,7 @@
       },
       "loesung": [
        "Hostadressen 203.0.113.9 bis 203.0.113.14 (6 Stück), Broadcast 203.0.113.15.",
-       "Nach Abzug des Provider-Routers (.9) bleiben 5 Adressen, .10 bis .14. Zwei davon kommen in den NAT-Pool, das reicht."
+       "Nach Abzug des Provider-Routers (.9) und der Firewall-Schnittstelle (.10) bleiben 4 Adressen, .11 bis .14. Zwei davon kommen in den NAT-Pool, das reicht."
       ]
      },
      {
@@ -10201,7 +10255,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nutzbaren Pod-Adressen je Knoten."
+       "Berechnen Sie die Hostadressen je Knoten ohne Netz- und Broadcast-Adresse."
       ],
       "punkte": 2,
       "antwort": {
@@ -11076,7 +11130,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Bits für die Standorte",
+         "name": "Bits für die Standorte (Anzahl)",
          "art": "zahl",
          "loesung": [
           "8"
@@ -11092,7 +11146,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl /64-Netze je Standort",
+         "name": "/64-Netze je Standort (Anzahl)",
          "art": "zahl",
          "loesung": [
           "256"
@@ -11146,10 +11200,12 @@
           "2001:0db8:7a00:0c00:0000:0000:0000:0000/56",
           "2001:db8:7a00:c00:0:0:0:0/56",
           "2001:0db8:7a00:0c00::/56",
+          "2001:0db8:7a00:0c00:0:0:0:0/56",
           "2001:db8:7a00:c00:: /56",
           "2001:0db8:7a00:0c00:0000:0000:0000:0000 /56",
           "2001:db8:7a00:c00:0:0:0:0 /56",
-          "2001:0db8:7a00:0c00:: /56"
+          "2001:0db8:7a00:0c00:: /56",
+          "2001:0db8:7a00:0c00:0:0:0:0 /56"
          ],
          "punkte": 2
         },
@@ -11161,10 +11217,12 @@
           "2001:0db8:7a00:0c78:0000:0000:0000:0000/64",
           "2001:db8:7a00:c78:0:0:0:0/64",
           "2001:0db8:7a00:0c78::/64",
+          "2001:0db8:7a00:0c78:0:0:0:0/64",
           "2001:db8:7a00:c78:: /64",
           "2001:0db8:7a00:0c78:0000:0000:0000:0000 /64",
           "2001:db8:7a00:c78:0:0:0:0 /64",
-          "2001:0db8:7a00:0c78:: /64"
+          "2001:0db8:7a00:0c78:: /64",
+          "2001:0db8:7a00:0c78:0:0:0:0 /64"
          ],
          "punkte": 2
         },
@@ -11175,7 +11233,10 @@
           "2001:db8:7a00:c78::1",
           "2001:0db8:7a00:0c78:0000:0000:0000:0001",
           "2001:db8:7a00:c78:0:0:0:1",
-          "2001:0db8:7a00:0c78::0001"
+          "2001:0db8:7a00:0c78::0001",
+          "2001:0db8:7a00:0c78::1",
+          "2001:db8:7a00:c78::0001",
+          "2001:0db8:7a00:0c78:0:0:0:0001"
          ],
          "punkte": 2
         }
@@ -11205,10 +11266,12 @@
           "2001:0db8:7a00:0800:0000:0000:0000:0000/53",
           "2001:db8:7a00:800:0:0:0:0/53",
           "2001:0db8:7a00:0800::/53",
+          "2001:0db8:7a00:0800:0:0:0:0/53",
           "2001:db8:7a00:800:: /53",
           "2001:0db8:7a00:0800:0000:0000:0000:0000 /53",
           "2001:db8:7a00:800:0:0:0:0 /53",
-          "2001:0db8:7a00:0800:: /53"
+          "2001:0db8:7a00:0800:: /53",
+          "2001:0db8:7a00:0800:0:0:0:0 /53"
          ],
          "punkte": 3
         }
@@ -12004,21 +12067,21 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot A über 5 Jahre."
+       "Berechnen Sie die Kosten von Angebot A über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 52400,
-       "toleranz": 0,
+       "ergebnis": 52400.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Anschaffung 6 500 + 50 · 420 = 27 500 Euro",
-       "Wartung 6 500 · 0,12 · 5 = 3 900 Euro",
-       "Betreuung 60 · 70 · 5 = 21 000 Euro",
-       "Summe 52 400 Euro"
+       "Anschaffung 6 500 + 50 · 420 = 27 500,00 Euro",
+       "Wartung 6 500 · 0,12 · 5 = 3 900,00 Euro",
+       "Betreuung 60 · 70 · 5 = 21 000,00 Euro",
+       "Summe 52 400,00 Euro"
       ],
       "hinweise": [
        {
@@ -12035,21 +12098,21 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot B über 5 Jahre."
+       "Berechnen Sie die Kosten von Angebot B über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 54750,
-       "toleranz": 0,
+       "ergebnis": 54750.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Anschaffung 50 · 480 = 24 000 Euro",
-       "Lizenzen 50 · 95 · 5 = 23 750 Euro",
-       "Betreuung 20 · 70 · 5 = 7 000 Euro",
-       "Summe 54 750 Euro"
+       "Anschaffung 50 · 480 = 24 000,00 Euro",
+       "Lizenzen 50 · 95 · 5 = 23 750,00 Euro",
+       "Betreuung 20 · 70 · 5 = 7 000,00 Euro",
+       "Summe 54 750,00 Euro"
       ],
       "hinweise": [
        {
@@ -12321,19 +12384,19 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante A über 5 Jahre."
+       "Berechnen Sie die Kosten von Variante A über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 55800,
-       "toleranz": 0,
+       "ergebnis": 55800.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "240 · 220 = 52 800 Euro",
-       "52 800 + 3 000 = 55 800 Euro"
+       "240 · 220 = 52 800,00 Euro",
+       "52 800 + 3 000 = 55 800,00 Euro"
       ],
       "hinweise": [
        {
@@ -12346,20 +12409,20 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B über 5 Jahre."
+       "Berechnen Sie die Kosten von Variante B über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 8300,
-       "toleranz": 0,
+       "ergebnis": 8300.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 2 800 + 1 200 = 6 800 Euro",
-       "Wartung 5 · 300 = 1 500 Euro",
-       "Summe 8 300 Euro"
+       "2 · 2 800 + 1 200 = 6 800,00 Euro",
+       "Wartung 5 · 300 = 1 500,00 Euro",
+       "Summe 8 300,00 Euro"
       ],
       "hinweise": [
        {
@@ -12372,19 +12435,19 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante C über 5 Jahre."
+       "Berechnen Sie die Kosten von Variante C über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 24900,
-       "toleranz": 0,
+       "ergebnis": 24900.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "390 · 60 = 23 400 Euro",
-       "1 500 + 23 400 = 24 900 Euro"
+       "390 · 60 = 23 400,00 Euro",
+       "1 500 + 23 400 = 24 900,00 Euro"
       ],
       "hinweise": [
        {
@@ -12424,7 +12487,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Kombination Sie für eine ausfallsichere Anbindung empfehlen."
+       "Begründen Sie, welche Kombination für eine ausfallsichere Anbindung zu empfehlen ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -12446,18 +12509,18 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Kombination aus B und C über 5 Jahre."
+       "Berechnen Sie die Kosten der Kombination aus B und C über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 33200,
-       "toleranz": 0,
+       "ergebnis": 33200.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 300 + 24 900 = 33 200 Euro"
+       "8 300 + 24 900 = 33 200,00 Euro"
       ],
       "hinweise": [
        {
@@ -12750,7 +12813,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl der Netze im /21",
+         "name": "Netze im /21 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "32"
@@ -12758,7 +12821,7 @@
          "punkte": 1
         },
         {
-         "name": "Netze in Reserve",
+         "name": "Netze in Reserve (Anzahl)",
          "art": "zahl",
          "loesung": [
           "8"
@@ -13086,15 +13149,15 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Trommeln."
+       "Berechnen Sie die Kosten der Trommeln. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 3040,
-       "toleranz": 0,
-       "ersatz_ergebnis": 2660,
+       "ergebnis": 3040.0,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 2660.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -13102,7 +13165,7 @@
        "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 7 Trommeln."
       },
       "loesung": [
-       "8 · 380 = 3 040 Euro"
+       "8 · 380 = 3 040,00 Euro"
       ],
       "hinweise": [
        {
@@ -13483,7 +13546,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Netze im /20",
+         "name": "Netze im /20 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "128"
@@ -14551,15 +14614,15 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des redundanten Sterns."
+       "Berechnen Sie die Kosten des redundanten Sterns. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 192600,
-       "toleranz": 0,
-       "ersatz_ergebnis": 180000,
+       "ergebnis": 192600.0,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 180000.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14567,7 +14630,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 4 000 m."
       },
       "loesung": [
-       "4 280 · 45 = 192 600 Euro"
+       "4 280 · 45 = 192 600,00 Euro"
       ],
       "hinweise": [
        {
@@ -14604,15 +14667,15 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Rings."
+       "Berechnen Sie die Kosten des Rings. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 61200,
-       "toleranz": 0,
-       "ersatz_ergebnis": 63000,
+       "ergebnis": 61200.0,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 63000.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14620,7 +14683,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 1 400 m."
       },
       "loesung": [
-       "1 360 · 45 = 61 200 Euro"
+       "1 360 · 45 = 61 200,00 Euro"
       ],
       "hinweise": [
        {
@@ -15389,22 +15452,23 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Ein Bagger beschädigt die Glasfaser zwischen R3 und R2, der Port an R3 bleibt wegen eines Medienkonverters aktiv. Berechnen Sie die längste Zeit, bis OSPF umschaltet."
+       "Ein Bagger beschädigt die Glasfaser zwischen R3 und R2, der Port an R3 bleibt wegen eines Medienkonverters aktiv. Das letzte Hello von R2 traf 4 s vor dem Schaden bei R3 ein. Berechnen Sie die Zeit vom Schaden bis zur Umschaltung."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 40,
+       "ergebnis": 36,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Der Port bleibt aktiv, der Ausfall wird erst nach dem Dead-Intervall von 40 s erkannt."
+       "Der Port bleibt aktiv, der Ausfall wird erst nach dem Dead-Intervall von 40 s seit dem letzten Hello erkannt.",
+       "40 s − 4 s = 36 s"
       ],
       "hinweise": [
        {
-        "text": "Dead-Intervall als Grenze erkannt",
+        "text": "Dead-Intervall ab dem letzten Hello angesetzt",
         "punkte": 1
        }
       ]
@@ -15419,7 +15483,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Datensätze",
-       "ergebnis": 120,
+       "ergebnis": 108,
        "toleranz": 0,
        "ersatz_ergebnis": 90,
        "punkte_ergebnis": 1
@@ -15429,7 +15493,7 @@
        "text": "Rechnen Sie, falls Sie in Teil fa kein Ergebnis haben, mit 30 s."
       },
       "loesung": [
-       "6 · 40 s / 2 s = 120 Datensätze"
+       "6 · 36 s / 2 s = 108 Datensätze"
       ],
       "hinweise": [
        {
@@ -15529,7 +15593,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl /64-Netze",
+         "name": "/64-Netze (Anzahl)",
          "art": "zahl",
          "loesung": [
           "256"
@@ -15544,10 +15608,12 @@
           "2001:0db8:4a00:3714:0000:0000:0000:0000/64",
           "2001:db8:4a00:3714:0:0:0:0/64",
           "2001:0db8:4a00:3714::/64",
+          "2001:0db8:4a00:3714:0:0:0:0/64",
           "2001:db8:4a00:3714:: /64",
           "2001:0db8:4a00:3714:0000:0000:0000:0000 /64",
           "2001:db8:4a00:3714:0:0:0:0 /64",
-          "2001:0db8:4a00:3714:: /64"
+          "2001:0db8:4a00:3714:: /64",
+          "2001:0db8:4a00:3714:0:0:0:0 /64"
          ],
          "punkte": 2
         }
@@ -15906,7 +15972,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Hostadressen",
+         "name": "Hostadressen (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1022"
@@ -16175,7 +16241,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für die folgenden Pakete die Zeile, die greift. Geben Sie 0 an, wenn nur das implizite deny am Ende greift."
+       "Ermitteln Sie für die folgenden Pakete die Zeile, die greift (0, wenn nur das implizite deny am Ende greift)."
       ],
       "punkte": 4,
       "antwort": {
@@ -16375,7 +16441,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Sicherung 10.30.5.20 an 10.30.6.40",
+         "name": "Sicherung 10.30.5.20 an 10.30.6.40 (Leitung)",
          "art": "zahl",
          "loesung": [
           "0"
@@ -16383,7 +16449,7 @@
          "punkte": 1
         },
         {
-         "name": "Redaktionssystem 10.30.5.21 an 10.30.6.41",
+         "name": "Redaktionssystem 10.30.5.21 an 10.30.6.41 (Leitung)",
          "art": "zahl",
          "loesung": [
           "0"
@@ -16391,7 +16457,7 @@
          "punkte": 1
         },
         {
-         "name": "Bildarchiv 10.30.5.22 an 10.30.6.40",
+         "name": "Bildarchiv 10.30.5.22 an 10.30.6.40 (Leitung)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -17808,19 +17874,19 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B pro Jahr."
+       "Berechnen Sie die Kosten von Variante B pro Jahr. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 8640,
-       "toleranz": 0,
+       "ergebnis": 8640.0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "4 · 2 = 8 Sockel",
-       "8 · 90 · 12 = 8 640 Euro"
+       "8 · 90 · 12 = 8 640,00 Euro"
       ],
       "hinweise": [
        {
