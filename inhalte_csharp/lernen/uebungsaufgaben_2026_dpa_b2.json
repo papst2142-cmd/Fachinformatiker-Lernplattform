@@ -40671,6 +40671,1062 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u635",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 635,
+   "firma": "Lauf-App Schrittmacher",
+   "ausgangssituation": [
+    "Die App Schrittmacher speichert Laufstrecken, Zeiten und Profilangaben ihrer Nutzer. Frau Sander kündigt ihr Konto und verlangt die Löschung aller Daten."
+   ],
+   "aufgabe": {
+    "titel": "Löschanspruch einer Nutzerin in Datenbank, Sicherungen und Analysebestand einer Lauf-App",
+    "punkte": 22,
+    "einleitung": [
+     "Ihre Daten liegen an vier Stellen: Produktivdatenbank mit Profil und Läufen; nächtliche Vollsicherungen um 02:00 Uhr, jede Sicherung wird am 35. Tag nach ihrer Erstellung gelöscht; Analyse-Datenbank mit pseudonymisierten Läufen (Pseudonym statt Nutzer-ID, Zuordnungstabelle beim Datenschutzteam); ein Empfehlungsmodell, das monatlich mit den Analysedaten neu trainiert wird. Die Löschung in der Produktivdatenbank wird am 05.11.2026 um 10:00 Uhr ausgeführt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Fälle, in denen ein Recht auf Löschung besteht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Daten sind für den Zweck, für den sie erhoben wurden, nicht mehr nötig, z. B. nach Kündigung des Kontos.",
+       "Die Person widerruft ihre Einwilligung, und es gibt keine andere Rechtsgrundlage; weitere Fälle: erfolgreicher Widerspruch oder unrechtmäßige Verarbeitung (Art. 17 DSGVO).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Fall mit Beschreibung: Zweck entfallen, z. B. Kontokündigung",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Fall mit Beschreibung, z. B. Einwilligung widerrufen ohne andere Rechtsgrundlage",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, aus denen ein Unternehmen Daten trotz Löschverlangen behalten darf."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gesetzliche Aufbewahrungspflicht, z. B. Rechnungen",
+       "Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen",
+       "Ausübung der Meinungs- und Informationsfreiheit",
+       "Gründe des öffentlichen Interesses, z. B. Gesundheit oder Archivzwecke",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für die Sicherungen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Angabe",
+        "Tag"
+       ],
+       "zeilen": [
+        [
+         "letzte Sicherung, die noch Daten von Frau Sander enthält",
+         {
+          "loesung": [
+           "05.11.2026",
+           "5.11.2026",
+           "2026-11-05"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Tag, an dem diese Sicherung gelöscht wird",
+         {
+          "loesung": [
+           "10.12.2026",
+           "2026-12-10"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Die Sicherung vom 05.11.2026 um 02:00 Uhr entsteht vor der Löschung um 10:00 Uhr und enthält die Daten noch.",
+       "Sie wird am 35. Tag gelöscht: 05.11.2026 + 35 Tage = 10.12.2026."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was bei einer Rücksicherung vor dem 10.12.2026 zu beachten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nach jeder Rücksicherung werden alle Löschungen seit dem Stand der Sicherung erneut ausgeführt, z. B. über eine Löschliste mit den Nutzer-IDs. Bis dahin sind die Sicherungen gesperrt und werden nur für die Wiederherstellung verwendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Löschliste nach der Rücksicherung erneut anwenden, Sicherungen bis dahin gesperrt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen für die Analyse-Datenbank."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Datenschutzteam sucht in der Zuordnungstabelle das Pseudonym von Frau Sander. Alle Läufe mit diesem Pseudonym werden in der Analyse-Datenbank gelöscht, danach der Eintrag in der Zuordnungstabelle."
+      ],
+      "hinweise": [
+       {
+        "text": "Pseudonym über die Zuordnungstabelle finden, Läufe löschen, danach den Zuordnungseintrag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Empfehlungsmodell sofort neu trainiert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Das Modell enthält keine einzelnen Läufe, sondern daraus gelernte Gewichte. Beim nächsten monatlichen Training fehlen ihre Daten, damit ist die Löschung umgesetzt; der Termin wird dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Modell enthält keine Einzeldaten, nächstes Training ohne ihre Daten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Lauf-App die Löschung nachweisbar dokumentiert, ohne die gelöschten Daten aufzubewahren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Löschprotokoll hält Vorgangsnummer, Eingang des Antrags, betroffene Systeme, Datum der Löschung und den Termin der letzten Sicherung fest. Statt Name und E-Mail steht dort nur die Vorgangsnummer."
+      ],
+      "hinweise": [
+       {
+        "text": "Löschprotokoll mit Vorgangsnummer, Systemen und Datum, ohne die gelöschten Daten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u636",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 636,
+   "firma": "Buchhandelskette Eselsohr",
+   "ausgangssituation": [
+    "Die Buchhandelskette Eselsohr verschickt einen Newsletter an 22 000 Abonnenten. Die Buchempfehlungen werden für jeden Abonnenten anhand seiner Käufe der letzten zwei Jahre berechnet (Profiling) und auf berechtigte Interessen gestützt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten abonnent",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "abonnent",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "email",
+         "typ": "TEXT"
+        },
+        {
+         "name": "widerspruch_profiling",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "a.berg@example.org",
+         0
+        ],
+        [
+         2,
+         "k.dorn@example.org",
+         1
+        ],
+        [
+         3,
+         "m.esch@example.org",
+         null
+        ],
+        [
+         4,
+         "l.funk@example.org",
+         0
+        ],
+        [
+         5,
+         "s.gast@example.org",
+         1
+        ],
+        [
+         6,
+         "t.hahn@example.org",
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Widerspruch gegen Profiling im Newsletter einer Buchhandelskette umsetzen",
+    "punkte": 21,
+    "einleitung": [
+     "Nach einem Pressebericht haben 1 540 Abonnenten dem Profiling widersprochen, möchten den Newsletter aber weiter erhalten. Die Abonnenten liegen in der Tabelle abonnent; widerspruch_profiling = 1 bedeutet Widerspruch, 0 oder NULL (noch keine Angabe) bedeutet kein Widerspruch. Anlage 1 zeigt Testdaten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Widerspruchsrecht nach der DSGVO."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Betroffene können einer Verarbeitung widersprechen, die auf berechtigte Interessen oder ein öffentliches Interesse gestützt ist (Art. 21 DSGVO). Danach darf der Verantwortliche die Daten dafür nicht mehr verarbeiten, außer er weist zwingende schutzwürdige Gründe nach."
+      ],
+      "hinweise": [
+       {
+        "text": "Widerspruch gegen Verarbeitung aus berechtigten Interessen, danach Stopp außer zwingenden Gründen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Fälle Widerspruch gegen Direktwerbung und Widerspruch gegen andere Verarbeitungen aus berechtigtem Interesse."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Direktwerbung einschließlich des zugehörigen Profilings: Der Widerspruch gilt immer und ohne Begründung, eine Abwägung findet nicht statt.",
+       "Andere Verarbeitungen: Die Person nennt Gründe aus ihrer besonderen Situation; der Verantwortliche darf nur weitermachen, wenn er zwingende schutzwürdige Gründe nachweist."
+      ],
+      "hinweise": [
+       {
+        "text": "Direktwerbung: immer wirksam, ohne Begründung, keine Abwägung",
+        "punkte": 2
+       },
+       {
+        "text": "andere: Gründe aus besonderer Situation, Abwägung mit zwingenden Gründen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Abonnenten mit Widerspruch in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 540 / 22 000 = 0,07, also 7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Widersprüche durch alle Abonnenten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Abonnenten, die weiter personalisierte Empfehlungen erhalten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Abonnenten",
+       "ergebnis": 20460,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "22 000 - 1 540 = 20 460 Abonnenten"
+      ],
+      "hinweise": [
+       {
+        "text": "Widersprüche abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage, die die Empfänger der personalisierten Ausgabe liefert (Spalten id, email)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT id, email FROM abonnent WHERE COALESCE(widerspruch_profiling, 0) = 0",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT id, email FROM abonnent WHERE widerspruch_profiling = 0",
+        "SELECT id, email FROM abonnent WHERE widerspruch_profiling <> 1",
+        "SELECT id, email FROM abonnent"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT id, email FROM abonnent",
+       "WHERE COALESCE(widerspruch_profiling, 0) = 0;",
+       "Gleichwertig: WHERE widerspruch_profiling IS NULL OR widerspruch_profiling = 0.",
+       "Ergebnis: 1, 3, 4 und 6. Die Abonnenten 3 und 6 ohne Angabe haben nicht widersprochen und erhalten die personalisierte Ausgabe."
+      ],
+      "hinweise": [
+       {
+        "text": "Abonnenten ohne Angabe (NULL) eingeschlossen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Kette den Widerspruch im gesamten Ablauf umsetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Widerspruch wird sofort in der Tabelle vermerkt und gilt für alle Systeme. Für diese Abonnenten werden keine Profile mehr berechnet, vorhandene Profile werden gelöscht, und sie erhalten den Newsletter mit allgemeinen Empfehlungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vermerk für alle Systeme, keine Profilberechnung, vorhandene Profile löschen, allgemeiner Newsletter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann und wie die Kette auf das Widerspruchsrecht hinweisen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Spätestens bei der ersten Kommunikation mit dem Abonnenten, z. B. im ersten Newsletter oder bei der Anmeldung. Der Hinweis muss ausdrücklich, verständlich und getrennt von anderen Informationen erfolgen."
+      ],
+      "hinweise": [
+       {
+        "text": "spätestens bei der ersten Kommunikation, ausdrücklich und getrennt von anderen Informationen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u637",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 637,
+   "firma": "Pflegedienst Morgentau",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Morgentau möchte die Touren seiner Pflegekräfte auswerten. Ziel ist, je Tour und Wochentag die durchschnittliche Fahrzeit und die Einsatzdauer zu ermitteln und Touren mit langen Fahrzeiten neu zu planen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Spalten des bisherigen Exports",
+     "zeilen": [
+      "Name, Vorname, Geburtsdatum, Straße, PLZ, Pflegegrad, Diagnosen, Medikation, Krankenkasse, Versichertennummer, Einsatzbeginn, Einsatzende, Fahrzeit, Pflegekraft-ID"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Benötigte Spalten für die Tourenanalyse eines ambulanten Pflegedienstes auswählen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Pflegesoftware liefert einen Export mit 14 Spalten (Anlage 1). Die Tournummer ist darin nicht enthalten, sie kann aber zusätzlich als Spalte Tour-Nr exportiert werden. Der Wochentag lässt sich aus dem Einsatzbeginn bestimmen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Datenminimierung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Personenbezogene Daten müssen dem Zweck angemessen und erheblich sein und auf das für den Zweck notwendige Maß beschränkt werden (Art. 5 Abs. 1 lit. c DSGVO). Was für die Auswertung nicht gebraucht wird, wird nicht übernommen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur die für den Zweck notwendigen Daten verarbeiten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Spalten, die für die Auswertung erforderlich sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Name",
+        "Geburtsdatum",
+        "Straße",
+        "PLZ",
+        "Pflegegrad",
+        "Diagnosen",
+        "Krankenkasse",
+        "Einsatzbeginn",
+        "Einsatzende",
+        "Fahrzeit",
+        "Pflegekraft-ID",
+        "Tour-Nr"
+       ],
+       "richtig": [
+        7,
+        8,
+        9,
+        11
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Erforderlich sind Einsatzbeginn (auch für den Wochentag), Einsatzende, Fahrzeit und die zusätzliche Tour-Nr. Alle anderen Spalten werden für Fahrzeit und Einsatzdauer je Tour nicht gebraucht."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der 14 Spalten des bisherigen Exports, die entfallen (Angabe in Prozent). Falls Sie ab nicht gelöst haben, rechnen Sie mit 4 übernommenen Spalten des bisherigen Exports. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 78.57,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 71.43
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aus dem bisherigen Export bleiben Einsatzbeginn, Einsatzende und Fahrzeit; 11 von 14 Spalten entfallen: 11 / 14 = 0,785714, also 78,57 %",
+       "Mit dem Vorgabewert (4 übernommenen Spalten des bisherigen Exports): 10 / 14 = 0,714286, also 71,43 %."
+      ],
+      "hinweise": [
+       {
+        "text": "entfallende Spalten durch 14",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (4 übernommenen Spalten des bisherigen Exports): 10 / 14 = 0,714286, also 71,43 %."
+      }
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Verzicht auf die Pflegekraft-ID."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ausgewertet wird je Tour, nicht je Person. Mit der Pflegekraft-ID ließe sich die Leistung einzelner Beschäftigter vergleichen; das wäre eine Leistungskontrolle, die für den Zweck nicht nötig ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Auswertung je Tour, ID ermöglicht Leistungskontrolle der Beschäftigten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Verzicht auf die Diagnosen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Diagnosen sind Gesundheitsdaten und besonders geschützt (Art. 9 DSGVO). Für Fahrzeit und Einsatzdauer je Tour tragen sie nichts bei."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesundheitsdaten besonders geschützt, für die Fahrzeit ohne Nutzen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Maßnahmen, mit denen der Analysedatensatz noch datensparsamer wird, ohne das Ziel zu gefährden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Einsatzbeginn wird auf Wochentag und Uhrzeit auf die Viertelstunde vergröbert; das genaue Datum wird nicht übernommen.",
+       "Statt Beginn und Ende wird nur die Einsatzdauer in Minuten übernommen.",
+       "Der Datensatz wird nur für den Auswertungszeitraum aufbewahrt und danach gelöscht oder zu Durchschnitten je Tour verdichtet.",
+       "Nur das Planungsteam erhält Zugriff.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Zeitangaben vergröbern",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur Dauer statt Beginn und Ende",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. kurze Aufbewahrung oder Verdichtung je Tour",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u638",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 638,
+   "firma": "Spedition Talbrücke",
+   "ausgangssituation": [
+    "Die Spedition Talbrücke verlagert ihre Auswertungen in ein Data Warehouse bei einem Cloud-Anbieter in der EU. Gespeichert werden Sendungsdaten mit Empfängeradressen und Fahrerdaten mit Lenkzeiten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wege und Speicherorte",
+     "zeilen": [
+      "W1: Telematikboxen der Lkw senden Positionen an eine Schnittstelle des Data Warehouse.",
+      "W2: Die drei Standorte laden nachts Dateien aus dem Lagerverwaltungssystem hoch.",
+      "W3: Analysten greifen mit einem BI-Werkzeug im Browser auf Berichte zu.",
+      "S1: Tabellen des Data Warehouse auf den Speichersystemen des Anbieters.",
+      "S2: Tägliche Sicherungen im Objektspeicher eines zweiten Rechenzentrums."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verschlüsselung im Ruhezustand und bei der Übertragung für das Cloud-Data-Warehouse einer Spedition",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Wege und Speicherorte. Der Anbieter bietet eine Schlüsselverwaltung (Key Management Service, KMS) an, in der er auf Wunsch auch die Schlüssel erzeugt und verwahrt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Begriffe Verschlüsselung im Ruhezustand (at rest) und bei der Übertragung (in transit)."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Ruhezustand: Gespeicherte Daten auf Datenträgern, in Datenbanken und Sicherungen liegen verschlüsselt vor.",
+       "Bei der Übertragung: Daten werden auf dem Weg durch ein Netz verschlüsselt, z. B. mit TLS."
+      ],
+      "hinweise": [
+       {
+        "text": "at rest: gespeicherte Daten verschlüsselt",
+        "punkte": 2
+       },
+       {
+        "text": "in transit: Daten auf dem Weg durch das Netz verschlüsselt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beide Arten nötig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie schützen vor verschiedenen Angriffen: Transportverschlüsselung gegen Mitlesen im Netz, Verschlüsselung im Ruhezustand gegen Diebstahl oder Fehlentsorgung von Datenträgern und gegen Zugriff auf Sicherungen. Fehlt eine, bleibt diese Lücke offen."
+      ],
+      "hinweise": [
+       {
+        "text": "schützen gegen verschiedene Angriffe, Mitlesen im Netz und Zugriff auf Datenträger",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie je ein geeignetes Verfahren für die zwei Wege W1 und W2."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "W1: TLS 1.3 mit einem Zertifikat je Telematikbox; die Schnittstelle nimmt nur Geräte mit gültigem Zertifikat an.",
+       "W2: SFTP oder HTTPS-Upload mit TLS und Anmeldung über Schlüssel bzw. Zertifikat des Standorts.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiges Verfahren für W1, z. B. TLS mit Gerätezertifikat",
+        "punkte": 2
+       },
+       {
+        "text": "richtiges Verfahren für W2, z. B. SFTP oder HTTPS-Upload",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie je ein geeignetes Verfahren für die zwei Speicherorte S1 und S2."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S1: Verschlüsselung der Datenbankdateien mit AES-256, Schlüssel im KMS, getrennt von den Daten.",
+       "S2: Die Sicherungsobjekte werden mit eigenem Schlüssel verschlüsselt, z. B. schon vor dem Hochladen (clientseitig mit AES-256).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiges Verfahren für S1, z. B. AES-256 der Datenbank mit Schlüssel im KMS",
+        "punkte": 2
+       },
+       {
+        "text": "richtiges Verfahren für S2, z. B. AES-256 der Sicherungen mit eigenem Schlüssel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Regeln für die Verwaltung der Schlüssel."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schlüssel getrennt von den Daten aufbewahren",
+       "Schlüssel regelmäßig wechseln (Rotation)",
+       "Zugriff nur für wenige Rollen, Vier-Augen-Prinzip",
+       "jeden Zugriff auf Schlüssel protokollieren",
+       "Schlüssel sicher sichern, damit Daten nicht verloren gehen",
+       "kompromittierte Schlüssel sofort sperren und ersetzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Spedition die Schlüssel vollständig dem Cloud-Anbieter überlassen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur eingeschränkt: Vom Anbieter verwaltete Schlüssel schützen gegen den Diebstahl von Datenträgern, aber nicht gegen Zugriffe des Anbieters selbst. Für Empfängeradressen und Lenkzeiten sollte die Spedition eigene Schlüssel einbringen und kontrollieren (Bring Your Own Key) und den Zugriff vertraglich regeln."
+      ],
+      "hinweise": [
+       {
+        "text": "nur eingeschränkt, Anbieterschlüssel schützen nicht vor dem Anbieter, eigene Schlüssel einbringen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u639",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 639,
+   "firma": "Sportverband Talaue",
+   "ausgangssituation": [
+    "Ein Mitarbeiter der Geschäftsstelle des Sportverbands Talaue hat einen unverschlüsselten USB-Stick in der Bahn verloren. Darauf liegt eine Excel-Auswertung mit 3 400 Mitgliedern: Name, Anschrift, Geburtsdatum, IBAN und Beitragsgruppe."
+   ],
+   "aufgabe": {
+    "titel": "Verlorener USB-Stick mit Mitgliederdaten eines Sportverbands als Datenpanne behandeln",
+    "punkte": 21,
+    "einleitung": [
+     "Bei 120 Mitgliedern steht in der Beitragsgruppe „Rehasport“ mit dem Grad der Behinderung. Der Mitarbeiter meldet den Verlust am Montag, 02.11.2026, um 08:15 Uhr der Geschäftsführung; damit ist die Panne dem Verband bekannt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Meldepflicht gegenüber der Aufsichtsbehörde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Verletzung des Schutzes personenbezogener Daten muss unverzüglich und möglichst binnen 72 Stunden nach Bekanntwerden der Aufsichtsbehörde gemeldet werden (Art. 33 DSGVO), außer sie führt voraussichtlich nicht zu einem Risiko für die Betroffenen. Eine spätere Meldung ist zu begründen."
+      ],
+      "hinweise": [
+       {
+        "text": "unverzüglich, binnen 72 Stunden ab Bekanntwerden, außer kein Risiko",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem spätesten Zeitpunkt der Meldung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Angabe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "Wochentag",
+         {
+          "loesung": [
+           "Donnerstag",
+           "Do"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datum",
+         {
+          "loesung": [
+           "05.11.2026",
+           "5.11.2026",
+           "2026-11-05"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Uhrzeit",
+         {
+          "loesung": [
+           "08:15",
+           "8:15",
+           "08:15 Uhr",
+           "8:15 Uhr",
+           "8.15 Uhr"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "02.11.2026, 08:15 Uhr plus 72 Stunden = Donnerstag, 05.11.2026, 08:15 Uhr."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Mitglieder mit Gesundheitsangaben in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 3.53,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 / 3 400 = 0,035294, also 3,53 %"
+      ],
+      "hinweise": [
+       {
+        "text": "120 durch 3 400",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die betroffenen Mitglieder benachrichtigt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Es besteht ein hohes Risiko (Art. 34 DSGVO). Der Stick war unverschlüsselt, mit Name, Anschrift und IBAN sind Betrug und Lastschriftmissbrauch möglich, und bei 120 Mitgliedern sind Gesundheitsdaten betroffen."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, hohes Risiko: unverschlüsselt, IBAN mit Anschrift, Gesundheitsdaten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte der Benachrichtigung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Art der Verletzung in klarer und einfacher Sprache",
+       "Name und Kontakt des Datenschutzbeauftragten",
+       "wahrscheinliche Folgen",
+       "ergriffene und geplante Maßnahmen",
+       "Empfehlungen für die Betroffenen, z. B. Kontoauszüge auf fremde Lastschriften prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie der Fall zu bewerten wäre, wenn der Stick nach dem Stand der Technik verschlüsselt gewesen wäre."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ohne den Schlüssel kann der Finder die Daten nicht lesen; ein Risiko für die Mitglieder besteht dann voraussichtlich nicht. Eine Benachrichtigung der Mitglieder entfällt (Art. 34 Abs. 3 DSGVO), meist auch die Meldung; der Vorfall wird trotzdem intern dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Risiko ohne Schlüssel, Benachrichtigung entfällt, interne Dokumentation bleibt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Maßnahmen, mit denen der Verband solche Pannen künftig verhindert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mitgliederdaten werden nur noch im zentralen System bearbeitet; Auswertungen enthalten keine IBAN und keine Gesundheitsangaben.",
+       "USB-Anschlüsse der Dienstrechner lassen nur verschlüsselte, vom Verband ausgegebene Sticks zu.",
+       "Beschäftigte werden regelmäßig zum Umgang mit mobilen Datenträgern geschult.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur Daten ohne IBAN und Gesundheitsangaben auswerten",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur verschlüsselte Dienst-Sticks zulassen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
