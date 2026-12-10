@@ -38803,7 +38803,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "Termine je Zeitfenster",
        "ergebnis": 5.41,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
