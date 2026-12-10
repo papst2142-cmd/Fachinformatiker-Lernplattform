@@ -42894,6 +42894,575 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u309",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 309,
+   "firma": "Steuerberatung Kornblum & Partner",
+   "ausgangssituation": [
+    "Die Steuerberatung Kornblum & Partner mit 46 Beschäftigten druckt über den Windows-Druckserver PRT01. Im 2. Obergeschoss stehen drei baugleiche Laserdrucker mit je 50 Seiten je Minute, jeder mit eigener Warteschlange."
+   ],
+   "aufgabe": {
+    "titel": "Druckserver vor der Abschluss-Saison stabilisieren",
+    "punkte": 21,
+    "einleitung": [
+     "Seit einem Windows-Update erhalten Beschäftigte beim Verbinden eines Druckers die Meldung, dass für den Treiber Administratorrechte nötig sind. Ein Kollege schlägt vor, den Registrierungswert RestrictDriverInstallationToAdministrators auf 0 zu setzen.",
+     "Mehrmals je Woche hängt die Warteschlange eines Druckers: Ein Auftrag mit dem Status \"Fehler - Wird gelöscht\" bleibt stehen, alle folgenden warten. Laut Protokoll PrintService/Admin ist der Spooler beim Verarbeiten des Treibers abgestürzt.",
+     "In der Abschluss-Saison drucken morgens 30 Beschäftigte je 160 Seiten; heute nutzen fast alle denselben Drucker."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, mit denen Sie eine hängende Warteschlange auf PRT01 auflösen, auch wenn sich der Auftrag nicht löschen lässt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Get-PrintJob -ComputerName PRT01 -PrinterName \"OG2-Laser1\" | Remove-PrintJob",
+       "hängt der Auftrag weiter: Stop-Service -Name Spooler -Force; Remove-Item -Path \"C:\\Windows\\System32\\spool\\PRINTERS\\*\" -Force; Start-Service -Name Spooler",
+       "Dabei gehen alle wartenden Aufträge verloren, die Benutzer vorher informieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufträge mit Get-PrintJob und Remove-PrintJob löschen",
+        "punkte": 2
+       },
+       {
+        "text": "Spooler stoppen, Spool-Dateien löschen, starten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Sie verhindern, dass ein fehlerhafter Treiber den ganzen Spooler mitreißt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Druckverwaltung für den Treiber die Treiberisolation \"Isoliert\" einstellen: Der Treiber läuft in einem eigenen Prozess (PrintIsolationHost), ein Absturz trifft nur diesen Prozess. Zusätzlich den aktuellen, getesteten Treiber des Herstellers installieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Treiberisolation, eigener Prozess",
+        "punkte": 2
+       },
+       {
+        "text": "aktueller getesteter Treiber",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie den Vorschlag des Kollegen ablehnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Einschränkung schützt seit 2021 gegen die Lücke PrintNightmare. Mit dem Wert 0 dürfen normale Benutzer Treiber von einem Server installieren; ein Angreifer kann darüber Schadcode mit Systemrechten ausführen."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz gegen PrintNightmare, Schadcode mit Systemrechten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie die Treiber und wie Sie die Drucker stattdessen bereitstellen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Treiber vorab auf den Clients installieren, z. B. per Softwareverteilung mit pnputil /add-driver \"C:\\Treiber\\x64\\*.inf\" /install und Add-PrinterDriver; der Client muss beim Verbinden nichts installieren.",
+       "Drucker per Gruppenrichtlinieneinstellungen verbinden, mit Zielgruppenadressierung nach Gruppe oder Etage; Point-and-Print auf PRT01 beschränken."
+      ],
+      "hinweise": [
+       {
+        "text": "Treiber vorab verteilen",
+        "punkte": 2
+       },
+       {
+        "text": "Drucker per GPO mit Zielgruppenadressierung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, wie lange der morgendliche Druck mit einem Drucker und mit einem Druckerpool aus allen drei Druckern dauert. Alle Werte werden in Minuten angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dauer mit einem Drucker in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer mit dem Druckerpool in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "32"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "30 · 160 = 4.800 Seiten",
+       "ein Drucker: 4.800 / 50 = 96 Minuten",
+       "Pool: 4.800 / (3 · 50) = 32 Minuten"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die bei einem Druckerpool zu beachten sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gleicher Treiber, also baugleiche oder kompatible Geräte",
+       "Drucker stehen nebeneinander, weil der Ausdruck an jedem landen kann",
+       "ausgefallenen Drucker aus dem Pool nehmen",
+       "bei vertraulichen Unterlagen sicheres Drucken mit PIN oder Karte",
+       "in der Warteschlange Druckerpool aktivieren und alle Anschlüsse wählen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u310",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 310,
+   "firma": "Spritzgießerei Formkant GmbH",
+   "ausgangssituation": [
+    "Die Spritzgießerei Formkant GmbH mit 210 Beschäftigten im Dreischichtbetrieb nutzt 12 Zeiterfassungsterminals. Die Zeiterfassungssoftware auf zeit01 übernimmt die Buchungen und prüft die Mitarbeitenden per LDAPS (Port 636) gegen den Domänencontroller dc01.formkant.local. Seit dem Morgen des 6. Oktober 2026 schlägt die Übernahme mit \"certificate has expired\" fehl."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Prüfung des Zertifikats",
+     "zeilen": [
+      "openssl s_client -connect dc01.formkant.local:636 </dev/null | openssl x509 -noout -subject -issuer -dates",
+      "subject=CN = dc01.formkant.local",
+      "issuer=CN = Formkant-Issuing-CA",
+      "notBefore=Oct 6 05:12:40 2025 GMT",
+      "notAfter=Oct 6 05:12:40 2026 GMT"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abgelaufenes LDAPS-Zertifikat der Zeiterfassung ersetzen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Terminals speichern bis zu 6.000 Buchungen; jede Person bucht im Schnitt 4-mal am Tag. Ihre Prüfung mit openssl zeigt Anlage 1. Das Zertifikat hatte ein Kollege vor einem Jahr mit einer Kopie der Vorlage \"Webserver\" von Hand angefordert; eine automatische Registrierung gibt es nicht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gültigkeitsdauer des Zertifikats in Tagen und den Ablaufzeitpunkt nach deutscher Uhrzeit."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6.10.2025 bis 6.10.2026 = 365 Tage",
+       "GMT entspricht UTC; im Oktober gilt bis zum letzten Sonntag MESZ = UTC + 2, abgelaufen also am 6. Oktober 2026 um 07:12:40 Uhr"
+      ],
+      "hinweise": [
+       {
+        "text": "365 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "GMT = UTC, MESZ + 2 Stunden, 07:12:40 Uhr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Tage der Speicher der Terminals ab dem Ablauf reicht. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 7.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "210 · 4 = 840 Buchungen je Tag",
+       "6.000 / 840 = 7,1 Tage; es eilt, aber noch gehen keine Buchungen verloren"
+      ],
+      "hinweise": [
+       {
+        "text": "Buchungen je Tag",
+        "punkte": 1
+       },
+       {
+        "text": "Speicher durch Buchungen je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, mit denen Sie die Störung dauerhaft beheben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Vorlage Kerberos-Authentifizierung (für Domänencontroller, auch für LDAPS) auf der Zertifizierungsstelle veröffentlichen und den Domänencontrollern Registrieren und Automatisch registrieren erlauben.",
+       "Per GPO für die Domänencontroller \"Zertifikatdienstclient - Automatische Registrierung\" mit Erneuerung aktivieren, mit gpupdate /force und certutil -pulse anstoßen und das alte Zertifikat entfernen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. passende Vorlage für Domänencontroller",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. automatische Registrierung per GPO",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Sie nach dem Austausch prüfen, dass die Übernahme wieder funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit dem openssl-Befehl aus Anlage 1 die neuen Daten (notAfter, Aussteller, Name) prüfen und auf zeit01 eine Übernahme der Buchungen testen; danach den Speicher der Terminals beobachten, bis er geleert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Gültigkeit mit openssl prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "Übernahme testen und Speicher beobachten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein PowerShell-Skript, das auf allen Servern der Domäne die Zertifikate im Computerspeicher findet, die in den nächsten 45 Tagen ablaufen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "$server = Get-ADComputer -Filter 'OperatingSystem -like \"*Server*\"' | Select-Object -ExpandProperty Name",
+       "Invoke-Command -ComputerName $server -ScriptBlock { Get-ChildItem Cert:\\LocalMachine\\My | Where-Object { $_.NotAfter -lt (Get-Date).AddDays(45) } | Select-Object Subject, NotAfter }",
+       "Voraussetzung: PowerShell-Remoting (WinRM) auf den Servern."
+      ],
+      "hinweise": [
+       {
+        "text": "Server aus dem AD ermitteln",
+        "punkte": 1
+       },
+       {
+        "text": "Remote-Aufruf auf allen Servern",
+        "punkte": 2
+       },
+       {
+        "text": "Filter NotAfter kleiner heute plus 45 Tage",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen Sie solche Ausfälle grundsätzlich verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zertifikate nur über Vorlagen mit automatischer Registrierung",
+       "Zertifikatsinventar mit Ablaufdatum und Verantwortlichen",
+       "Skript wöchentlich als geplante Aufgabe",
+       "Monitoring der Ablaufdaten mit Warnung ab 30 und kritisch ab 7 Tagen",
+       "Ablauf der Zertifizierungsstellen und Sperrlisten überwachen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u311",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 311,
+   "firma": "Spedition Moorbrück GmbH",
+   "ausgangssituation": [
+    "Die Spedition Moorbrück GmbH mit 70 Lkw betreibt zwei Domänencontroller als VMs auf Hyper-V; DC01 ist PDC-Emulator. Der Linux-Server tms01 (Telematik, Tourenplanung) ist über SSSD Mitglied der Domäne. Seit Montag können sich Disponenten nicht mehr per SSH mit ihrem Domänenkonto an tms01 anmelden; im Journal steht \"Clock skew too great\". Die Windows-Anmeldungen funktionieren."
+   ],
+   "aufgabe": {
+    "titel": "Zeitabweichung zwischen Domäne und Telematikserver beheben",
+    "punkte": 22,
+    "einleitung": [
+     "DC01: w32tm /query /source liefert \"VM IC Time Synchronization Provider\"; ein Vergleich mit der PTB zeigt, dass DC01 deutlich nachgeht. tms01: chronyc tracking zeigt eine Synchronisation mit pool.ntp.org, Versatz nahezu 0.",
+     "Der Hyper-V-Host ist nicht in der Domäne. Seine Uhr wurde vor 102 Tagen zuletzt von Hand gestellt; die Hardwareuhr weicht um 42 ppm (Millionstel) ab. Kerberos erlaubt standardmäßig höchstens 300 Sekunden Unterschied."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum nur die Anmeldung an tms01 scheitert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Windows-Clients holen ihre Zeit vom DC und gehen genauso falsch, untereinander passt es. tms01 hat die richtige Zeit aus dem Internet und liegt mehr als 300 Sekunden neben dem DC; DC01 übernimmt die falsche Zeit des Hosts über den Integrationsdienst."
+      ],
+      "hinweise": [
+       {
+        "text": "Windows folgt dem falschen DC, tms01 hat richtige Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache Integrationsdienst des Hosts",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Abweichung des Hosts in Sekunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 3.63,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "42 / 1.000.000 · 86.400 s = 3,63 s je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "ppm als Faktor",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Versatz nach 102 Tagen in Minuten und den Tag, an dem die Grenze von Kerberos überschritten wurde, in angefangenen Tagen. Falls Sie b) nicht lösen konnten, rechnen Sie mit 3,4 Sekunden je Tag. Runden Sie den Versatz auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Versatz nach 102 Tagen in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "6,2",
+          "5,8"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Tag des Überschreitens (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "83",
+          "89"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "102 · 3,63 s = 370 s; 370 / 60 = 6,2 Minuten",
+       "300 / 3,63 = 82,6, also am 83. Tag",
+       "mit dem Vorgabewert: 102 · 3,4 s = 346,8 s = 5,8 Minuten; 300 / 3,4 = 88,2, also am 89. Tag"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte der richtigen Zeithierarchie der Domäne."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der PDC-Emulator holt die Zeit von verlässlichen externen Quellen (z. B. PTB); alle anderen DCs, Server und Clients folgen der Domänenhierarchie.",
+       "Die Zeitsynchronisierung des Hyper-V-Integrationsdienstes für die DCs abschalten; der Host selbst synchronisiert per NTP."
+      ],
+      "hinweise": [
+       {
+        "text": "PDC-Emulator extern, Rest Domänenhierarchie",
+        "punkte": 2
+       },
+       {
+        "text": "Integrationsdienst für DCs aus, Host per NTP",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle für den Hyper-V-Host und für DC01."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Host: Disable-VMIntegrationService -VMName \"DC01\" -Name \"Time Synchronization\" (ebenso DC02)",
+       "DC01: w32tm /config /manualpeerlist:\"ptbtime1.ptb.de,0x8 ptbtime2.ptb.de,0x8\" /syncfromflags:manual /reliable:yes /update, dann w32tm /resync /rediscover; prüfen mit w32tm /query /status",
+       "UDP 123 ausgehend für DC01 freigeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Integrationsdienst auf dem Host abschalten",
+        "punkte": 2
+       },
+       {
+        "text": "w32tm mit externer Quelle und reliable",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie tms01 an die Domänenzeit anbinden und wie Sie den Erfolg prüfen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In /etc/chrony/chrony.conf die pool-Zeile durch server dc01.moorbrueck.local iburst und server dc02.moorbrueck.local iburst ersetzen, dann sudo systemctl restart chrony.",
+       "chronyc sources -v zeigt die DCs (Zeichen * = gewählte Quelle), chronyc tracking den Versatz; danach eine SSH-Anmeldung mit Domänenkonto testen."
+      ],
+      "hinweise": [
+       {
+        "text": "chrony auf die DCs umstellen",
+        "punkte": 2
+       },
+       {
+        "text": "chronyc sources/tracking und Anmeldetest",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
