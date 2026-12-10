@@ -1,0 +1,421 @@
+"""U525 (P12-766 R-A9, P12-769 A1, P12-771 A1, P12-778 A2, P12-782 A1): gemeinsame Skript-Pruefung je A-Regel.
+
+Wird von u525.py gerufen (Befehle "pruefen" und "regeln"), nie allein. Grundlage: die Regel-Skripte der Teil-Threads
+(U4 regelpruef.py/fallen.py, U6 Ortsliste), hier fuer alle neun Teile zusammengefasst. Jede Regel hat eine Gegenprobe im
+Selbsttest (u525.py selbsttest): ein Fehler, den genau diese Regel findet.
+
+HART (Befehl "pruefen", FEHLER = rot): Toleranz (R-A1, P12-769 A1, P12-782 A1), Punkte je Teilaufgabe (R-A8), Ersatzwert
+ungleich Ergebnis (P12-772 A2), Vorgabewert ungleich Ergebnis (P12-775 A1), Haekchen beginnt nicht mit "z. B." (P12-775 A3),
+Punkte nicht im Haekchentext (P12-770 A6, P12-779 A3), doppelte Einheit (P12-772 A1).
+TABELLE (Befehl "regeln"): alle Regeln mit Zahl; Treffer der weichen Regeln prueft der Thread von Hand und traegt den Grund
+in seine eigene Ausnahmedatei ein (--ok <datei.json>, {"<Fundtext>": "<Grund>"}), nie ins Repo.
+"""
+import json
+import re
+import sqlite3
+
+ZW = {"eine": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4}
+ZAHLWORT = {"einem": 1, "einer": 1, "einen": 1, "eine": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7,
+            "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12}
+STELLEN_RX = re.compile(r"(?:Runden Sie (?:auf|das Ergebnis auf)|[Mm]it|auf|\()\s*(eine[r]?|zwei|drei|vier) Nachkommastellen?")
+GELD_RX = re.compile(r"Euro|€|\bEUR\b")
+VERB = re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]+(?:en|ern|eln)) Sie\b")
+VERB_OHNE = {"Runden", "Gehen", "Rechnen", "Beachten", "Verwenden", "Nutzen", "Nehmen"}
+ORTE = ["Berlin", "Hamburg", "München", "Köln", "Frankfurt", "Stuttgart", "Düsseldorf", "Leipzig", "Dortmund", "Essen", "Bremen",
+        "Dresden", "Hannover", "Nürnberg", "Duisburg", "Bochum", "Wuppertal", "Bielefeld", "Bonn", "Münster", "Mannheim", "Karlsruhe",
+        "Augsburg", "Wiesbaden", "Kiel", "Rostock", "Erfurt", "Mainz", "Kassel", "Freiburg", "Lübeck", "Magdeburg", "Potsdam",
+        "Saarbrücken", "Regensburg", "Würzburg", "Ulm", "Heidelberg", "Göttingen", "Osnabrück", "Oldenburg", "Wien", "Zürich",
+        "Gera", "Jena", "Suhl", "Weimar", "Halle", "Chemnitz", "Zwickau", "Ortlieb"]
+BETRIEB = re.compile(r"Hotel|Klinikum|Verband|Stadtwerke|Krankenhaus|Sparkasse|Volksbank")
+NICHT_DATIV = ["Jahre", "Tage", "Aufträge", "Paare", "Arbeitstage", "Monate", "Stücke", "Fälle", "Geräte", "Pakete", "Schritte"]
+EINHEIT_WORT = {"%": r"Prozent|%", "Euro": r"Euro|€", "€": r"Euro|€", "EUR": r"Euro|€|EUR", "min": r"Minute|\bmin\b", "Minuten": "Minute",
+                "Stunden": "Stunde", "Tage": "Tag", "Jahre": "Jahr", "s": r"Sekunde|\bs\b", "ms": r"Millisekunde|\bms\b",
+                "h": r"Stunde|\bh\b", "d": r"Tag|\bd\b", "mA": r"Milliampere|\bmA\b", "A": r"Ampere|\bA\b", "V": r"Volt|\bV\b",
+                "W": r"Watt|\bW\b", "kW": r"Kilowatt|\bkW\b", "kWh": r"Kilowattstunde|\bkWh\b", "m": r"Meter|\bm\b",
+                "km": r"Kilometer|\bkm\b", "kg": r"Kilogramm|\bkg\b", "t": r"Tonne|\bt\b", "°C": r"Grad|°C",
+                "MB": r"Megabyte|\bMB\b", "GB": r"Gigabyte|\bGB\b", "TB": r"Terabyte|\bTB\b", "KB": r"Kilobyte|\bKB\b"}
+
+
+def einheit_im_text(e, text):
+    """P12-773 A3: die Einheit (oder ihr Wort) steht im Text; zusammengesetzte ("Flaschen/h") je Teil."""
+    if re.search(EINHEIT_WORT.get(e, re.escape(e)), text):
+        return True
+    teile = [x for x in re.split(r"/| je ", e) if x]
+    return len(teile) > 1 and all(re.search(EINHEIT_WORT.get(x, re.escape(x)), text) for x in teile)
+
+
+ZEITLICH = re.compile(r"\d{4}-\d{2}-\d{2}|\d+\^\d+|\b\d{1,2}:\d{2}\b")
+
+# Regel -> (hart, Beschreibung des Skripts). Reihenfolge = Tabelle der Meldung (P12-782 A2: jede A-Regel mit Zahl).
+REGELN = {
+    "R-A1/P12-769 A1/UP-01 A1 Toleranz": (True, "Toleranz = halbe letzte VERLANGTE Stelle aus dem Fragetext (eine 0,05, zwei 0,005 ...; Geld immer 2 Stellen; Kommazahl ohne Vorgabe 0,005; ganze Zahl ohne Vorgabe 0 bis 0,005), nie aus dem gespeicherten Wert"),
+    "P12-782 A1 Toleranz 0 bei Kommazahl": (True, "Rechenfeld mit Komma-Ergebnis oder Rundungsvorgabe und Toleranz 0"),
+    "R-A8 Punkte je TA": (True, "Teilaufgabe (Buchstabe) 2 bis Hoechstwert des Formatblatts je Fachrichtung/Bereich, Aufgabe 20-30 (AP1 24-26, Eintrag 2-9), 3-6 TA"),
+    "R-A10/P12-771 A2 Rundungsvorgabe": (False, "nicht ganzes Ergebnis oder Geldbetrag (auch 805 ohne Stellen) ohne Vorgabe 'zwei Nachkommastellen' im Text"),
+    "P12-779 A5/UP-02 A1 gespeicherte Stellen": (True, "ergebnis und ersatz_ergebnis stehen in der Datei mit genau den verlangten Stellen (13.50, 70.00; Werkzeug: u525.py stellen <teil>)"),
+    "R-A10 Haekchen wiederholt Ergebnis": (False, "Ergebnis des Rechenfelds (Komma/Punkt) im Haekchentext desselben Teils"),
+    "R-A10 Inhalt doppelt": (False, "zwei Rechenfelder einer Aufgabe mit gleichem Ergebnis"),
+    "R-A5 ein Operator": (False, "genau ein '<Verb> Sie' je Teiltext (ohne Runden/Rechnen/Gehen/Beachten/Verwenden/Nutzen/Nehmen Sie)"),
+    "R-A6 Zahlwort": (False, "angaben > 1 -> Zahlwort oder 'je' im Text"),
+    "P12-770 A5/P12-767 Komma+Punkt": (False, "Zahlenzelle mit Dezimalkomma auch in Punktform (nicht bei Tausendern/Listen)"),
+    "P12-770 A6/P12-779 A3 Punkte im Haekchen": (True, "kein '(n P.)' oder 'n Punkte' im Haekchentext"),
+    "P12-770 A8/P12-773 A2/P12-775 A6 Orte": (False, "echter Ort (Liste) zusammen mit Betrieb (Hotel, Klinikum, Verband, Stadtwerke ...) oder echte Marke in Firma/Lage"),
+    "P12-771 A3 Ergebnis in Lage": (False, "Rechen-/Zellenergebnis (>= 10 oder mit Komma) steht schon in Lage, Einleitung oder Anlage"),
+    "P12-771 A4 je richtige gleichwertig": (False, "Haekchen 'richtige ...' einer Teilaufgabe mit gleichen Punkten"),
+    "P12-772 A1 doppelte Einheit": (True, "keine doppelte Einheit ('in € in €') in Einheit, Feld- oder Spaltennamen"),
+    "P12-772 A2 Ersatzwert": (True, "ersatz_ergebnis ungleich ergebnis"),
+    "P12-773 A3/P12-778 A2c Einheit im Fragetext": (False, "Rechenfeld mit Einheit nennt sie im Teiltext ausserhalb von Klammerwerten (Zaehlwort 'Zahl/wie viele' genuegt)"),
+    "P12-773 A4 Tausender nicht als Dezimal": (False, "Zelle mit Tausenderform (1.050) nimmt keine Dezimalform (1,05/1.05) an"),
+    "P12-775 A1 Vorgabewert": (True, "'Falls Sie ... nicht ..., rechnen Sie mit X': X lesbar, ungleich Ergebnis des Vorteils, Rechenteil mit ersatz_ergebnis"),
+    "P12-775 A3 Haekchen-Kern": (True, "kein Haekchen beginnt mit 'z. B.'"),
+    "P12-775 A5/P12-781 A4 Themendoppel": (False, "zwei Aufgaben des Teils mit mindestens drei gleichen Rechenergebnissen (ohne 0-5 und 100)"),
+    "P12-778 A2a verraten": (False, "Rechenergebnis/Zellenwert (Zahl >= 10 oder mit Komma, Text >= 6 Zeichen) woertlich in Text eines anderen Teils oder Lage"),
+    "P12-778 A2b erste/zweite": (False, "kein Haekchen 'erste/zweite/dritte ... z. B.' statt 'richtige ..., z. B.'"),
+    "P12-778 A2d Trennschaerfe": (False, "Tabellenspalte mit >= 3 offenen Zellen nicht nur ein Loesungswert; Auswahl nicht alle oder keine Option richtig"),
+    "P12-778 A4 gleichwertig": (False, "offene Angaben ('angaben' oder Haekchen 'richtige') mit Satz '... oder gleichwertige' in der Musterloesung"),
+    "P12-779 A1 Einheit im Dativ": (False, "Zusatz 'in <Einheit>' im Dativ (in Jahren, Tagen, Auftraegen ...)"),
+    "P12-779 A2 SQL-Fallen": (False, "je SQL-Teil: Mutationen des Musters (ohne ABS, Ganzzahldivision, INNER statt LEFT JOIN, ohne DISTINCT, > statt >=) liefern ein anderes Ergebnis und stehen als Gegenprobe drin"),
+    "P12-779 A4 Stellen in Zellen": (False, "Zelle bei 'n Nachkommastellen': alle angenommenen Formen mit genau n Stellen"),
+    "P12-781 A1/P12-782 A4 Ersatzwert Folgeteil": (False, "Text 'ungerundet' oder Rechenteil, dessen Musterloesung ein Ergebnis eines Vorteils nutzt -> ersatz_ergebnis bzw. Vorgabe"),
+    "P12-781 A2 Doppelbewertung": (False, "Haekchen nennt Ergebnis eines anderen Teils; fast gleiche Haekchen in zwei Teilen; Summenfeld aus zwei bewerteten Ergebnissen"),
+    "P12-781 A3 vorausgefuellte Zeilen": (False, "Tabellenzeile ohne offene Zelle nur mit Beschriftung 'Beispiel'"),
+    "P12-782 A3 zwei Antworten je Haekchen": (False, "Haekchen mit zwei Antworten ('; '/'sowie') nur, wenn der Teiltext zwei/je/beide verlangt"),
+    "P12-782 A3/R-A7 feste Massnahme": (False, "offene Frage (Massnahme, Vorteil, Grund, Risiko ...) mit Haekchen ohne 'richtige ..., z. B.'"),
+    "Lader-Form": (True, "jedes Haekchen >= 1 P., Rechenteil: Haekchen + Ergebnis = Punkte"),
+}
+HART = [r for r, (h, _) in REGELN.items() if h]
+
+# A-Regeln ohne Skript (UP-01 A2: jede Zeile mit Zahl, "0" nur mit Skriptbeleg): die Tabelle zeigt sie mit "-" und
+# "von Hand"; der Thread nennt seine Zahl aus der Handpruefung selbst.
+VON_HAND = {
+    "R-A2 Folgefehler aus Rundung": "Text 'mit ungerundeten Werten' oder Ersatzwert (Skriptteil: P12-781 A1)",
+    "R-A3 jedes Haekchen gefragt": "Haekchen gegen Fragetext lesen",
+    "R-A4 alles Noetige in Lage/Anlage": "Musterloesung gegen Lage/Anlagen lesen",
+    "R-A7 Schreibweisen weder zu eng noch zu weit": "Formenlisten lesen (Skriptteil: P12-770 A5, P12-773 A4, P12-779 A4)",
+    "P12-770 A1/A2 Rundungs-Folgewert, Vorgabe in Klammern": "Skriptteil: R-A10, P12-781 A1 ('(zwei Nachkommastellen)' wird erkannt)",
+    "P12-770 A3 SQL-Haekchen": "Haekchen nur fuer Merkmale des Wegs, nie 'Ergebnis erkannt'",
+    "P12-770 A4/P12-775 A4 Einheit im Feldnamen, Raten": "Feldnamen lesen (Skriptteil: P12-772 A1)",
+    "P12-770 A7/P12-773 A1 IPv6": "Feld-/Zellenart ipv6 (A 1.58.0); Listen der Schreibweisen entfallen",
+    "P12-771 A5 Trennschaerfe Auswahl/Zellen": "Skriptteil: P12-778 A2d",
+    "P12-772 A3 feste Nummern in Anlagen": "Verweise lesen",
+    "P12-772 A4 Grenzfall eindeutig": "Grenzfall-Fragen lesen",
+    "P12-773 A5 Teilaufgaben 3-6": "Skriptteil: R-A8",
+    "P12-778 A1 README gelesen": "vor jeder Meldung",
+    "P12-778 A3 Gesetzesauszuege": "verlangte Werte nicht woertlich im Auszug (Skriptteil: P12-778 A2a)",
+    "P12-778 A5 Saetze nach Korrektur ganz gelesen": "geaenderte Saetze lesen",
+    "P12-781 A5 AP1 flach": "nur AP1 (Skriptteil: R-A8 je Eintrag 2-9)",
+    "P12-782 A2 Abschnitte A abgearbeitet": "README bis zur juengsten Weisung",
+    "P12-783 Frage 1 Geldspalten": "Datenbank-Anlage: Geldspalte mit \"geld\": true (A 1.58.0)",
+}
+
+# Formatblatt Abschnitt 3 (EchtSaetze.Spanne2026/SpannePaar, TaPunkteMax), fuer Uebungen hoechstens 14 (SpanneUebung)
+TA_MAX = {"ae_b1": 14, "ae_b2": 14, "dpa_b1": 14, "dpa_b2": 9, "dv_b1": 9, "dv_b2": 8, "si_b1": 12, "si_b2": 7, "ap1": 9}
+
+
+def tx(x):
+    return " ".join(tx(y) for y in x) if isinstance(x, list) else str(x or "")
+
+
+def komma(v):
+    s = repr(float(v))
+    return (s[:-2] if s.endswith(".0") else s).replace(".", ",")
+
+
+def stellen(v):
+    s = repr(float(v))
+    return 0 if s.endswith(".0") or "e" in s else len(s.split(".")[1])
+
+
+def zahl_rx(v):
+    """Zahl als Suchmuster: Komma oder Punkt, nicht Teil einer laengeren Zahl."""
+    return r"(?<![\d,.])" + re.escape(komma(v)).replace(",", "[,.]") + r"(?![\d]|[,.]\d)"
+
+
+def vorgabe(text):
+    """Verlangte Nachkommastellen aus dem Teiltext, sonst None."""
+    m = STELLEN_RX.search(text)
+    return ZW[m.group(1)] if m else None
+
+
+def toleranz_soll(an, text):
+    """(soll, stellen): halbe letzte Stelle der Anzeige (P12-769 A1), nie aus dem gespeicherten Wert."""
+    n = vorgabe(text)
+    if n is None and GELD_RX.search(an.get("einheit", "")):
+        n = 2
+    if n is not None:
+        return 0.5 * 10 ** -n, n
+    return (0.005, None) if stellen(an["ergebnis"]) else (0.0, None)
+
+
+def _db(anl):
+    c = sqlite3.connect(":memory:")
+    for t in anl["tabellen"]:
+        sp = ", ".join('"%s" %s' % (s["name"], "TEXT" if s["typ"] == "DATE" else s["typ"]) for s in t["spalten"])
+        c.execute('CREATE TABLE "%s" (%s)' % (t["name"], sp))
+        for z in t["zeilen"]:
+            c.execute('INSERT INTO "%s" VALUES (%s)' % (t["name"], ",".join("?" * len(z))), z)
+    return c
+
+
+def _lauf(c, q, ordnung):
+    try:
+        r = [tuple(x) for x in c.execute(q).fetchall()]
+    except Exception:  # noqa: BLE001 - jede fehlerhafte Mutation zaehlt als "anderes Ergebnis"
+        return None
+    return r if ordnung else sorted(r, key=repr)
+
+
+SQL_MUT = [("ohne ABS", r"\bABS\(", "("), ("Ganzzahldivision", r"(?<![\d.])(\d+)\.0\b", r"\1"),
+           ("INNER statt LEFT JOIN", r"\bLEFT (?:OUTER )?JOIN\b", "JOIN"), ("ohne DISTINCT", r"COUNT\(DISTINCT ", "COUNT("),
+           ("> statt >=", r">=", ">"), ("< statt <=", r"<=", "<")]
+
+
+def sql_fallen(u, F):
+    dbs = {x["nr"]: x for x in u.get("anlagen", []) if x.get("art") == "datenbank"}
+    for t in u["aufgabe"]["teile"]:
+        an = t["antwort"]
+        if an["form"] != "sql" or an.get("datenbank") not in dbs:
+            continue
+        c = _db(dbs[an["datenbank"]])
+        o = an.get("reihenfolge", False)
+        soll = _lauf(c, an["muster"], o)
+        if soll is None:
+            F["P12-779 A2 SQL-Fallen"].append(f"{u['kennung']} {t['nr']}: Muster laeuft nicht")
+            continue
+        for name, rx, ers in SQL_MUT:
+            m = re.sub(rx, ers, an["muster"])
+            if m == an["muster"] or (name == "Ganzzahldivision" and "/" not in an["muster"]):
+                continue
+            r = _lauf(c, m, o)
+            if r == soll:
+                F["P12-779 A2 SQL-Fallen"].append(f"{u['kennung']} {t['nr']}: Falle fehlt ({name})")
+            elif r is not None and m not in an.get("gegenproben", []):
+                F["P12-779 A2 SQL-Fallen"].append(f"{u['kennung']} {t['nr']}: Gegenprobe fehlt ({name})")
+
+
+def _wortmenge(x):
+    return {w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß_]{4,}", x)} - {"richtige", "richtiger", "richtiges", "beschreibung",
+                                                                           "erläuterung", "begründung", "nicht", "werden", "wird"}
+
+
+def aufgabe(u, teil, F):
+    k, au = u["kennung"], u["aufgabe"]
+    lage = (tx(u.get("ausgangssituation")) + " " + tx(au.get("einleitung")) + " "
+            + json.dumps(u.get("anlagen", []), ensure_ascii=False)).replace(" ", " ")
+    lage_n = ZEITLICH.sub(" ", lage)
+    texte = {t["nr"]: tx(t.get("text")) for t in au["teile"]}
+    ap1 = teil == "ap1"
+
+    def andere(nr):
+        return ZEITLICH.sub(" ", " ".join(v for n, v in texte.items() if n != nr).replace(" ", " "))
+
+    # Orte (P12-770 A8, P12-773 A2, P12-775 A6)
+    kopf = (u.get("firma") or "") + " " + tx(u.get("ausgangssituation"))
+    for o in ORTE:
+        if re.search(r"\b" + o + r"\b", kopf) and (BETRIEB.search(kopf) or o == "Ortlieb"):
+            F["P12-770 A8/P12-773 A2/P12-775 A6 Orte"].append(f"{k}: {o}")
+    # Punkte (R-A8)
+    spanne = (24, 26) if ap1 else (20, 30)
+    if not spanne[0] <= au["punkte"] <= spanne[1]:
+        F["R-A8 Punkte je TA"].append(f"{k}: Aufgabe {au['punkte']} P.")
+    ta = {}
+    for t in au["teile"]:
+        b = t["nr"] if ap1 else t["nr"][0]
+        ta[b] = ta.get(b, 0) + t["punkte"]
+    for b, p in ta.items():
+        if not 2 <= p <= TA_MAX[teil]:
+            F["R-A8 Punkte je TA"].append(f"{k}: TA {b} {p} P. (2-{TA_MAX[teil]})")
+    if not ap1 and not 3 <= len(ta) <= 6:
+        F["R-A8 Punkte je TA"].append(f"{k}: {len(ta)} TA")
+
+    erg, vorerg = {}, []
+    for t in au["teile"]:
+        n, text, an, hs = t["nr"], texte[t["nr"]], t["antwort"], t.get("hinweise", [])
+        verben = [v for v in VERB.findall(re.sub(r"Geben Sie (?:das Ergebnis|den Wert|die Zahl)", " ", text)) if v not in VERB_OHNE]
+        if len(verben) != 1 and not (not verben and an["form"] == "sql"):
+            F["R-A5 ein Operator"].append(f"{k} {n}: {verben}")
+        if t.get("angaben", 1) > 1 and not re.search(r"\b(zwei|drei|vier|fünf|sechs|je|beide[nr]?)\b", text):
+            F["R-A6 Zahlwort"].append(f"{k} {n}: angaben {t['angaben']}")
+        for h in hs:
+            ht = h["text"]
+            if re.search(r"\(\s*\d+\s*P\.\s*\)|\(\s*\d+\s*Punkte?\s*\)\s*$|\b\d+\s*P\.\s*$", ht):
+                F["P12-770 A6/P12-779 A3 Punkte im Haekchen"].append(f"{k} {n}: {ht[:50]}")
+            if h["punkte"] < 1:
+                F["Lader-Form"].append(f"{k} {n}: Haekchen {h['punkte']} P.")
+            if ht.lstrip().startswith("z. B."):
+                F["P12-775 A3 Haekchen-Kern"].append(f"{k} {n}: {ht[:50]}")
+            if re.match(r"(erste|zweite|dritte|vierte)[rsn]?\b", ht, re.I) and re.search(r"z\. B\.|andere", ht):
+                F["P12-778 A2b erste/zweite"].append(f"{k} {n}: {ht[:50]}")
+            if (not re.search(r"\b(zwei|drei|vier|je|beide[nr]?|und)\b", text) and re.search(r"; |\bsowie\b", ht)
+                    and not re.match(r"(ja|nein|nicht|kein)\b", ht)):
+                F["P12-782 A3 zwei Antworten je Haekchen"].append(f"{k} {n}: {ht[:50]}")
+        richtige = [h["punkte"] for h in hs if h["text"].startswith("richtig")]
+        if len(set(richtige)) > 1:
+            F["P12-771 A4 je richtige gleichwertig"].append(f"{k} {n}: {richtige}")
+        if (re.search(r"\b(?:eine[nr]?|ein|zwei|drei|vier|je)\s+(?:\w+e[nr]?\s+)?(Maßnahmen?|Vorteile?|Nachteile?|Gründe?|Risiken|Risiko|"
+                      r"Ursachen?|Vorschläge?|Möglichkeiten?|Verbesserung(?:en)?)\b", text)
+                and an["form"] in ("zeilen", "angaben") and hs and not all(re.match(r"richtig|passend", h["text"]) for h in hs)
+                and not text.startswith("Begründen")):
+            F["P12-782 A3/R-A7 feste Massnahme"].append(f"{k} {n}: {text[:50]}")
+        if (an["form"] == "angaben" or any(h["text"].startswith("richtig") for h in hs)) and not any("gleichwertig" in x for x in t.get("loesung", [])):
+            F["P12-778 A4 gleichwertig"].append(f"{k} {n}")
+        for mw in re.finditer(r"\bin ([A-ZÄÖÜ][a-zäöüß]+e)\b(?! [a-zäöü])", text):
+            if mw.group(1) in NICHT_DATIV:
+                F["P12-779 A1 Einheit im Dativ"].append(f"{k} {n}: in {mw.group(1)}")
+        if an["form"] == "auswahl" and (not an["richtig"] or len(an["richtig"]) == len(an["optionen"])):
+            F["P12-778 A2d Trennschaerfe"].append(f"{k} {n}: Auswahl {len(an['richtig'])}/{len(an['optionen'])}")
+        namen = [f.get("name", "") for f in an.get("felder", [])] + list(an.get("spalten", [])) + [an.get("einheit", "")]
+        for s in namen:
+            if re.search(r"\bin (\S+).*\bin \1(?!\w)|(€|%)\s*in\s*\2", s):
+                F["P12-772 A1 doppelte Einheit"].append(f"{k} {n}: {s}")
+        if "Falls Sie" in text:
+            mf = re.search(r"Falls Sie (\w+)\)?(?: (?:und|oder) (\w+)\)?)? nicht [^,]*, rechnen Sie mit (?:[^\d]{0,40}?)(-?\d[\d.,\u00a0 ]*)", text)
+            mw = re.search(r"Falls Sie (\w+)\)?(?: (?:und|oder) (\w+)\)?)? nicht [^,]*, rechnen Sie mit (?:\S+ ){0,3}?(" + "|".join(ZAHLWORT) + r")\b", text)
+            vor = {x["nr"]: x for x in au["teile"]}
+            if not (mf or mw) or (mf or mw).group(1) not in vor:
+                F["P12-775 A1 Vorgabewert"].append(f"{k} {n}: Vorgabe nicht lesbar")
+            else:
+                if mf:
+                    roh = re.sub(r"[\u00a0 ]", "", mf.group(3)).rstrip(".,")
+                    roh = roh.replace(".", "") if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", roh) else roh
+                    xv = float(roh.replace(",", "."))
+                else:
+                    xv = float(ZAHLWORT[mw.group(3)])
+                mf = mf or mw
+                if abs(xv - vor[mf.group(1)]["antwort"].get("ergebnis", 1e300)) < 1e-9:
+                    F["P12-775 A1 Vorgabewert"].append(f"{k} {n}: Vorgabe {komma(xv)} = Ergebnis {mf.group(1)}")
+                if an["form"] == "rechnen" and "ersatz_ergebnis" not in an:
+                    F["P12-775 A1 Vorgabewert"].append(f"{k} {n}: Vorgabe ohne ersatz_ergebnis")
+        if an["form"] == "rechnen":
+            v, tol, e = an["ergebnis"], an.get("toleranz", 0), an.get("einheit", "")
+            soll, n_st = toleranz_soll(an, text)
+            if abs(tol - soll) > 1e-12 and not (soll == 0 and tol <= 0.005):
+                F["R-A1/P12-769 A1/UP-01 A1 Toleranz"].append(f"{k} {n}: toleranz {tol}, soll {soll}")
+            if tol == 0 and (stellen(v) or n_st):
+                F["P12-782 A1 Toleranz 0 bei Kommazahl"].append(f"{k} {n}: {komma(v)}")
+            if (stellen(v) and n_st is None) or (GELD_RX.search(e) and vorgabe(text) != 2):
+                F["R-A10/P12-771 A2 Rundungsvorgabe"].append(f"{k} {n}: {komma(v)} {e}, Vorgabe {n_st if n_st is not None else '-'}")
+            if n_st is not None:
+                for feld in ("ergebnis", "ersatz_ergebnis"):
+                    gesp = an.get("_stellen", {}).get(feld)
+                    if feld in an and (gesp if gesp is not None else stellen(an[feld])) != n_st:
+                        F["P12-779 A5/UP-02 A1 gespeicherte Stellen"].append(f"{k} {n}: {feld} {an[feld]} statt {n_st} Stellen")
+            for h in hs:
+                ht = h["text"].replace(" ", " ")
+                if abs(v) >= 1 and re.search(r"(?<![\d,.])" + re.escape(komma(v)) + r"(?!\d)", ht):
+                    F["R-A10 Haekchen wiederholt Ergebnis"].append(f"{k} {n}: {ht[:50]}")
+            if v in erg:
+                F["R-A10 Inhalt doppelt"].append(f"{k} {n} = {erg[v]}: {komma(v)}")
+            erg[v] = n
+            if (abs(v) >= 10 or stellen(v)) and re.search(zahl_rx(v), lage_n):
+                F["P12-771 A3 Ergebnis in Lage"].append(f"{k} {n}: {komma(v)}")
+            if (abs(v) >= 10 or stellen(v)) and re.search(zahl_rx(v), andere(n)):
+                F["P12-778 A2a verraten"].append(f"{k} {n}: {komma(v)} in anderem Teil")
+            zaehl = bool(re.fullmatch(r"[A-ZÄÖÜ][a-zäöüß]+", e)) and e not in EINHEIT_WORT
+            ohne_klammer = re.sub(r"\([^)]*\d[^)]*\)", " ", text)  # P12-784: Klammerwerte ("(-3 dBm)") zaehlen nicht
+            if e and not einheit_im_text(e, ohne_klammer) and not (zaehl and re.search(r"Zahl|[Ww]ie viele|Anzahl", text)):
+                F["P12-773 A3/P12-778 A2c Einheit im Fragetext"].append(f"{k} {n}: {e}")
+            if "ersatz_ergebnis" in an and an["ersatz_ergebnis"] == v:
+                F["P12-772 A2 Ersatzwert"].append(f"{k} {n}: {komma(v)}")
+            if t["punkte"] != an["punkte_ergebnis"] + sum(h["punkte"] for h in hs):
+                F["Lader-Form"].append(f"{k} {n}: Punktesumme")
+            loes = re.sub(r"(?<=\d)[   ](?=\d{3}\b)", "", tx(t.get("loesung")))
+            if re.search(r"ungerundet", text) and "ersatz_ergebnis" not in an:
+                F["P12-781 A1/P12-782 A4 Ersatzwert Folgeteil"].append(f"{k} {n}: 'ungerundet' ohne ersatz_ergebnis")
+            for n0, v0 in vorerg:
+                if ((abs(v0) >= 3 or stellen(v0)) and re.search(zahl_rx(v0), loes) and not re.search(zahl_rx(v0), lage_n)
+                        and "ersatz_ergebnis" not in an and "Falls Sie" not in text):
+                    F["P12-781 A1/P12-782 A4 Ersatzwert Folgeteil"].append(f"{k} {n}: nutzt {komma(v0)} aus {n0}")
+            summanden = [n2 for n2, v2 in vorerg if (abs(v2) >= 3 or stellen(v2)) and re.search(zahl_rx(v2) + r"\s*[+]", loes)]
+            if len(summanden) >= 2 and an["punkte_ergebnis"] > 1:
+                F["P12-781 A2 Doppelbewertung"].append(f"{k} {n}: Summe aus {summanden}")
+            vorerg.append((n, v))
+        if an["form"] == "tabelle":
+            n_st = vorgabe(text)
+            offene = [c for z in an["zeilen"] for c in z if isinstance(c, dict)]
+            alle_zellen = [c["loesung"][0] if isinstance(c, dict) else str(c) for z in an["zeilen"] for c in z]
+            for c in offene:
+                lo = c["loesung"]
+                for x in lo:
+                    if n_st is not None:
+                        z2 = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)", "", x)
+                        z2 = z2.replace(".", "") if "," in z2 and "." in z2 else z2
+                        mz = re.fullmatch(r"[+\-−]?\d+(?:[,.](\d+))?(?:\s?\D.*)?", z2)
+                        if mz and len(mz.group(1) or "") != n_st:
+                            F["P12-779 A4 Stellen in Zellen"].append(f"{k} {n}: {x}")
+                    if re.fullmatch(r"[+\-−]?\d+,\d+", x) and x.replace(",", ".") not in lo and not re.fullmatch(r"\d{1,3},\d{3}", x):
+                        F["P12-770 A5/P12-767 Komma+Punkt"].append(f"{k} {n}: {x}")
+                for x in lo:
+                    mt = re.fullmatch(r"(\d{1,3}(?:\.\d{3})+)(?:\s?\S+)?", x)
+                    if mt and any(re.fullmatch(r"\d+[,.]\d+", y) and not re.fullmatch(r"\d{1,3}(?:\.\d{3})+", y) and abs(float(y.replace(",", ".")) * 1000 - int(mt.group(1).replace(".", ""))) < 1e-6
+                                  for y in lo):
+                        F["P12-773 A4 Tausender nicht als Dezimal"].append(f"{k} {n}: {x}")
+                x0 = lo[0]
+                if re.fullmatch(r"\d+,\d+|\d{2,}", x0) and len(x0) >= 3 and re.search(r"(?<![\d,.])" + re.escape(x0) + r"(?![\d]|,\d)", lage_n):
+                    F["P12-771 A3 Ergebnis in Lage"].append(f"{k} {n}: Zelle {x0}")
+                if ((re.fullmatch(r"\d+,\d+|\d{2,}", x0) and len(x0) >= 3 and re.search(r"(?<![\d,.])" + re.escape(x0) + r"(?![\d]|,\d)", andere(n)))
+                        or (len(x0) >= 6 and not re.search(r"\d", x0) and x0 not in text and alle_zellen.count(x0) < 2
+                            and re.search(r"(?<!\w)" + re.escape(x0) + r"(?!\w)", andere(n)))):
+                    F["P12-778 A2a verraten"].append(f"{k} {n}: Zelle {x0}")
+            for ci, sp in enumerate(an["spalten"]):
+                werte = [z[ci]["loesung"][0].lower() for z in an["zeilen"] if ci < len(z) and isinstance(z[ci], dict)]
+                if len(werte) >= 3 and len(set(werte)) == 1:
+                    F["P12-778 A2d Trennschaerfe"].append(f"{k} {n}: Spalte {sp} nur '{werte[0]}'")
+            for z in an["zeilen"]:
+                if not any(isinstance(c, dict) for c in z) and not re.search(r"Beispiel", str(z[0])):
+                    F["P12-781 A3 vorausgefuellte Zeilen"].append(f"{k} {n}: Zeile {z[0]}")
+    # Doppelbewertung ueber Teile (P12-781 A2)
+    hk = [(t["nr"], h["text"]) for t in au["teile"] for h in t.get("hinweise", [])]
+    rechen = {t["nr"]: t["antwort"]["ergebnis"] for t in au["teile"] if t["antwort"]["form"] == "rechnen"}
+    for nr, ht in hk:
+        for n2, v2 in rechen.items():
+            if n2 != nr and (abs(v2) >= 10 or stellen(v2)) and re.search(zahl_rx(v2), ht.replace(" ", " ")):
+                F["P12-781 A2 Doppelbewertung"].append(f"{k} {nr}: Haekchen nennt Ergebnis {komma(v2)} aus {n2}")
+    for i in range(len(hk)):
+        for j in range(i + 1, len(hk)):
+            (n1, t1), (n2, t2) = hk[i], hk[j]
+            w1, w2 = _wortmenge(t1), _wortmenge(t2)
+            if n1 != n2 and len(w1) >= 3 and len(w2) >= 3 and len(w1 & w2) / len(w1 | w2) >= 0.6:
+                F["P12-781 A2 Doppelbewertung"].append(f"{k} {n1}/{n2}: fast gleiche Haekchen")
+    sql_fallen(u, F)
+
+
+def pruefe(alle, teil, von=None, bis=None):
+    """Alle Regeln fuer die Aufgaben des Teils (wahlweise nur Herkunft von..bis); Rueckgabe Regel -> Liste der Funde."""
+    F = {r: [] for r in REGELN}
+    auswahl = [u for u in alle if (von is None or u.get("herkunft", -1) >= von) and (bis is None or u.get("herkunft", -1) <= bis)]
+    for u in auswahl:
+        aufgabe(u, teil, F)
+    erg = {u["kennung"]: {t["antwort"]["ergebnis"] for t in u["aufgabe"]["teile"]
+                          if t["antwort"]["form"] == "rechnen" and t["antwort"]["ergebnis"] not in (0, 1, 2, 3, 4, 5, 100)} for u in alle}
+    for u in auswahl:
+        for k2, e2 in erg.items():
+            gleich = erg[u["kennung"]] & e2
+            if k2 != u["kennung"] and len(gleich) >= 3:
+                F["P12-775 A5/P12-781 A4 Themendoppel"].append(f"{u['kennung']} ~ {k2}: {sorted(gleich)}")
+    return F, len(auswahl)
+
+
+def tabelle(F, anzahl, teil, ok, von=None, bis=None):
+    """Markdown-Tabelle fuer die Meldung (P12-771 A1, P12-782 A2); Rueckgabe Zahl der offenen Funde."""
+    geprueft = []
+    for r in F:
+        geprueft += [(r, f, ok[f]) for f in F[r] if f in ok]
+        F[r] = [f for f in F[r] if f not in ok]
+    bereich = f" {von}-{bis}" if von is not None else ""
+    print(f"Skript-Pruefung {teil}{bereich} ({anzahl} Aufgaben, werkzeuge/u525/regeln.py)\n")
+    print("| Regel | hart | Funde | von Hand geprueft | Skript |\n|---|---|---|---|---|")
+    for r, (hart, s) in REGELN.items():
+        print(f"| {r} | {'ja' if hart else 'nein'} | {len(F[r])} | {sum(1 for g in geprueft if g[0] == r)} | {s} |")
+    for r, b in VON_HAND.items():
+        print(f"| {r} | nein | - | von Hand | kein Skript: {b} |")
+    if geprueft:
+        print(f"\nVon Hand geprueft, kein Verstoss: {len(geprueft)}")
+        for r, f, g in geprueft:
+            print(f"- {r}: {f} ({g})")
+    offen = [(r, f) for r in F for f in F[r]]
+    if offen:
+        print("\nFunde:")
+        for r, f in offen:
+            print(f"- {r}: {f}")
+    return len(offen)
