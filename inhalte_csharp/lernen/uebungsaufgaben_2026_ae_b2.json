@@ -516,11 +516,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Nachteil mit Beschreibung (2 P.), z. B. neue Versandart verlangt Änderung der bestehenden Methode, bestehende Fälle können beschädigt werden",
+        "text": "je ein richtiger Nachteil mit Beschreibung, z. B. neue Versandart verlangt Änderung der bestehenden Methode, bestehende Fälle können beschädigt werden",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Nachteil mit Beschreibung (2 P.), z. B. Fallunterscheidung über Zeichenketten fehleranfällig, Tippfehler erst zur Laufzeit",
+        "text": "je ein richtiger Nachteil mit Beschreibung, z. B. Fallunterscheidung über Zeichenketten fehleranfällig, Tippfehler erst zur Laufzeit",
         "punkte": 2
        }
       ],
@@ -546,11 +546,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Weg mit Erläuterung (2 P.), z. B. jede Berechnung in eigener Klasse mit gemeinsamem Interface",
+        "text": "je ein richtiger Weg mit Erläuterung, z. B. jede Berechnung in eigener Klasse mit gemeinsamem Interface",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Weg mit Erläuterung (2 P.), z. B. Bestellung kennt nur das Interface, neue Versandart ist neue Klasse ohne Änderung am Bestand",
+        "text": "je ein richtiger Weg mit Erläuterung, z. B. Bestellung kennt nur das Interface, neue Versandart ist neue Klasse ohne Änderung am Bestand",
         "punkte": 2
        }
       ]
@@ -997,11 +997,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiges Problem mit Erläuterung (2 P.), z. B. Erzeugung mehrfach verteilt, bei neuer Zahlungsart alle Stellen ändern",
+        "text": "je ein richtiges Problem mit Erläuterung, z. B. Erzeugung mehrfach verteilt, bei neuer Zahlungsart alle Stellen ändern",
         "punkte": 2
        },
        {
-        "text": "je ein richtiges Problem mit Erläuterung (2 P.), z. B. Bestellcode hängt von allen konkreten Klassen und Konstruktorparametern ab",
+        "text": "je ein richtiges Problem mit Erläuterung, z. B. Bestellcode hängt von allen konkreten Klassen und Konstruktorparametern ab",
         "punkte": 2
        }
       ],
@@ -1521,11 +1521,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. float binär: 2,675 liegt intern knapp darunter, round rundet ab (bei exakter Hälfte zur geraden Ziffer)",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. float binär: 2,675 liegt intern knapp darunter, round rundet ab (bei exakter Hälfte zur geraden Ziffer)",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 0,1 binär nicht exakt, zehn Fehler addieren sich; Gleitkomma nie mit == vergleichen, ungeeignet für Geld",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. 0,1 binär nicht exakt, zehn Fehler addieren sich; Gleitkomma nie mit == vergleichen, ungeeignet für Geld",
         "punkte": 2
        }
       ],
@@ -1862,11 +1862,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Weg mit Beschreibung (2 P.), z. B. Rechnen mit Math.addExact, wirft bei Überlauf ArithmeticException",
+        "text": "je ein richtiger Weg mit Beschreibung, z. B. Rechnen mit Math.addExact, wirft bei Überlauf ArithmeticException",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Weg mit Beschreibung (2 P.), z. B. Unit-Test mit Wert knapp unter der Grenze",
+        "text": "je ein richtiger Weg mit Beschreibung, z. B. Unit-Test mit Wert knapp unter der Grenze",
         "punkte": 2
        }
       ]
@@ -1971,11 +1971,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Liste behält alle 6 Einträge mit Reihenfolge und Doppelten",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Liste behält alle 6 Einträge mit Reihenfolge und Doppelten",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Menge enthält jedes Element einmal (4 Kurse, 5 Paare), ohne feste Reihenfolge",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Menge enthält jedes Element einmal (4 Kurse, 5 Paare), ohne feste Reihenfolge",
         "punkte": 2
        }
       ],
@@ -2831,15 +2831,15 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. eigenes Datenbankkonto mit minimalen Rechten (nur SELECT auf medien)",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. eigenes Datenbankkonto mit minimalen Rechten (nur SELECT auf medien)",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Eingaben serverseitig prüfen (Länge, erlaubte Zeichen)",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Eingaben serverseitig prüfen (Länge, erlaubte Zeichen)",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Fehlermeldungen ohne SQL-Details, Fehler intern protokollieren, oder Sicherheitstests und Code-Reviews nach OWASP",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Fehlermeldungen ohne SQL-Details, Fehler intern protokollieren, oder Sicherheitstests und Code-Reviews nach OWASP",
         "punkte": 2
        }
       ]
@@ -2898,15 +2898,15 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. MD5 schnell und gebrochen, sehr viele Versuche pro Sekunde",
+        "text": "je eine richtige Schwäche mit Beschreibung, z. B. MD5 schnell und gebrochen, sehr viele Versuche pro Sekunde",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. ohne Salt gleicher Hash bei gleichem Passwort, Rainbow Tables wirken",
+        "text": "je eine richtige Schwäche mit Beschreibung, z. B. ohne Salt gleicher Hash bei gleichem Passwort, Rainbow Tables wirken",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schwäche mit Beschreibung (2 P.), z. B. Vergleich mit == bricht beim ersten Unterschied ab, Laufzeit verrät Hinweise",
+        "text": "je eine richtige Schwäche mit Beschreibung, z. B. Vergleich mit == bricht beim ersten Unterschied ab, Laufzeit verrät Hinweise",
         "punkte": 2
        }
       ],
@@ -3035,7 +3035,7 @@
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Rechnen Sie, falls Sie in da) kein Ergebnis haben, mit 20 000 s für MD5."
+       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 20 000 s für MD5."
       },
       "loesung": [
        "PBKDF2: 21 834 s · 600 000 = etwa 13,1 Milliarden s",
@@ -3171,15 +3171,11 @@
       ],
       "hinweise": [
        {
-        "text": "kompiliert: vor dem Start vollständig übersetzt, Fehler früh",
-        "punkte": 1
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Zeitpunkt der Übersetzung: kompiliert vollständig vor dem Start, interpretiert Schritt für Schritt zur Laufzeit, JIT übersetzt Bytecode bzw. IL erst zur Laufzeit in Maschinencode",
+        "punkte": 2
        },
        {
-        "text": "interpretiert: zur Laufzeit Schritt für Schritt",
-        "punkte": 1
-       },
-       {
-        "text": "JIT: Bytecode bzw. IL wird zur Laufzeit von der virtuellen Maschine in Maschinencode übersetzt (Java, C#)",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Fehler: kompiliert fallen Typfehler schon beim Übersetzen auf, interpretiert erst beim Ausführen der Stelle",
         "punkte": 2
        }
       ]
@@ -4457,15 +4453,15 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. duplizierter Code: Änderung an allen Stellen nötig",
+        "text": "je eine richtige Schwäche mit Erläuterung, z. B. duplizierter Code: Änderung an allen Stellen nötig",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. magische Zahlen: Bedeutung unklar",
+        "text": "je eine richtige Schwäche mit Erläuterung, z. B. magische Zahlen: Bedeutung unklar",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schwäche mit Erläuterung (2 P.), z. B. Typ als Zeichenkette oder return 0: Fehler fallen spät oder nie auf",
+        "text": "je eine richtige Schwäche mit Erläuterung, z. B. Typ als Zeichenkette oder return 0: Fehler fallen spät oder nie auf",
         "punkte": 2
        }
       ],
@@ -4703,11 +4699,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. abstrakte Klasse: Attribute, Konstruktoren, fertige Methoden; nur eine Oberklasse",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. abstrakte Klasse: Attribute, Konstruktoren, fertige Methoden; nur eine Oberklasse",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Unterschied mit Erläuterung (2 P.), z. B. Interface: Vertrag aus Methoden ohne Zustand; mehrere Interfaces je Klasse",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Interface: Vertrag aus Methoden ohne Zustand; mehrere Interfaces je Klasse",
         "punkte": 2
        }
       ]
@@ -4946,11 +4942,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. jede Kombination eigene Klasse, Zahl wächst exponentiell (Klassenexplosion)",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. jede Kombination eigene Klasse, Zahl wächst exponentiell (Klassenexplosion)",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. mehrfache und neue Extras nur mit noch mehr Klassen",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. mehrfache und neue Extras nur mit noch mehr Klassen",
         "punkte": 2
        }
       ]
@@ -5919,20 +5915,12 @@
       ],
       "hinweise": [
        {
-        "text": "gespeichertes (persistentes) Cross-Site-Scripting",
-        "punkte": 1
-       },
-       {
-        "text": "Skript gespeichert und unverändert eingefügt, jeder Browser führt es aus",
+        "text": "Art: gespeichertes Cross-Site-Scripting, das Skript läuft im Kontext der Seite",
         "punkte": 2
        },
        {
-        "text": "Skript sendet die Cookies an den Server des Angreifers",
-        "punkte": 1
-       },
-       {
-        "text": "Skript läuft im Kontext der Seite, der Browser hält es für vertrauenswürdig",
-        "punkte": 1
+        "text": "Ablauf: Skript wird gespeichert, unverändert in die Seite eingefügt, im Browser jedes Besuchers ausgeführt und sendet die Cookies an den Angreifer",
+        "punkte": 3
        }
       ],
       "anlagen": [
@@ -6049,15 +6037,15 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Cookie: HttpOnly verhindert das Lesen durch JavaScript, dazu Secure und SameSite",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung, z. B. Cookie: HttpOnly verhindert das Lesen durch JavaScript, dazu Secure und SameSite",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Browser: Content-Security-Policy, nur eigene Skripte, keine Inline-Skripte",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung, z. B. Browser: Content-Security-Policy, nur eigene Skripte, keine Inline-Skripte",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Schutzmaßnahme mit Beschreibung (2 P.), z. B. Eingabe: Länge begrenzen, erwartete Zeichen, Template-Engine mit automatischer Kodierung",
+        "text": "je eine richtige Schutzmaßnahme mit Beschreibung, z. B. Eingabe: Länge begrenzen, erwartete Zeichen, Template-Engine mit automatischer Kodierung",
         "punkte": 2
        }
       ]
@@ -6116,15 +6104,15 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Schlüssel für alle mit Lesezugriff sichtbar, bleibt auch nach dem Löschen in der Git-Historie",
+        "text": "je ein richtiges Risiko mit Beschreibung, z. B. Schlüssel für alle mit Lesezugriff sichtbar, bleibt auch nach dem Löschen in der Git-Historie",
         "punkte": 2
        },
        {
-        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Schlüssel in der URL landet in Protokollen von Proxys und Servern",
+        "text": "je ein richtiges Risiko mit Beschreibung, z. B. Schlüssel in der URL landet in Protokollen von Proxys und Servern",
         "punkte": 2
        },
        {
-        "text": "je ein richtiges Risiko mit Beschreibung (2 P.), z. B. Fremde stellen Anfragen auf Kosten des Verleihs oder brauchen das Kontingent auf",
+        "text": "je ein richtiges Risiko mit Beschreibung, z. B. Fremde stellen Anfragen auf Kosten des Verleihs oder brauchen das Kontingent auf",
         "punkte": 2
        }
       ],
@@ -6229,15 +6217,15 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. Schlüssel sofort widerrufen und neu erzeugen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Schlüssel sofort widerrufen und neu erzeugen",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit Beschreibung (2 P.), z. B. neuen Schlüssel nur in Umgebung oder Geheimnisspeicher ablegen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. neuen Schlüssel nur in Umgebung oder Geheimnisspeicher ablegen",
         "punkte": 2
        }
       ]
@@ -6792,11 +6780,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 400 und 404: Anfrage bzw. Ressource fehlerhaft, Wiederholung liefert dasselbe",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. 400 und 404: Anfrage bzw. Ressource fehlerhaft, Wiederholung liefert dasselbe",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. 401: zuerst Token erneuern; wiederholt werden nur vorübergehende Fehler (429, 5xx)",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. 401: zuerst Token erneuern; wiederholt werden nur vorübergehende Fehler (429, 5xx)",
         "punkte": 2
        }
       ]
@@ -6870,7 +6858,11 @@
            "1,0",
            "1.0",
            "1 s",
-           "1s"
+           "1s",
+           "1,0 s",
+           "1,0s",
+           "1.0 s",
+           "1.0s"
           ],
           "punkte": 1
          }
@@ -7270,7 +7262,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Eintritt 15.11.2019",
+         "name": "Eintritt 15.11.2019 in Jahren",
          "art": "zahl",
          "loesung": [
           "6"
@@ -7278,7 +7270,7 @@
          "punkte": 1
         },
         {
-         "name": "Eintritt 01.04.2019",
+         "name": "Eintritt 01.04.2019 in Jahren",
          "art": "zahl",
          "loesung": [
           "7"
@@ -7545,15 +7537,15 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. magische Zahlen, Bedeutung nur im Kommentar",
+        "text": "je ein richtiger Nachteil mit Erläuterung, z. B. magische Zahlen, Bedeutung nur im Kommentar",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. ungültige Werte wie 7 möglich",
+        "text": "je ein richtiger Nachteil mit Erläuterung, z. B. ungültige Werte wie 7 möglich",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Nachteil mit Erläuterung (2 P.), z. B. keine Regeln für Übergänge, jeder Code setzt beliebig",
+        "text": "je ein richtiger Nachteil mit Erläuterung, z. B. keine Regeln für Übergänge, jeder Code setzt beliebig",
         "punkte": 2
        }
       ],
@@ -7674,7 +7666,9 @@
          {
           "loesung": [
            "nein",
-           "Ausnahme"
+           "Ausnahme",
+           "IllegalStateException",
+           "nein, IllegalStateException"
           ],
           "punkte": 1
          },
@@ -7710,7 +7704,9 @@
          {
           "loesung": [
            "nein",
-           "Ausnahme"
+           "Ausnahme",
+           "IllegalStateException",
+           "nein, IllegalStateException"
           ],
           "punkte": 1
          },
@@ -8672,11 +8668,11 @@
       ],
       "hinweise": [
        {
-        "text": "beim k-ten Durchlauf 10 · k Zeichen",
+        "text": "Summe 10 · (1 + 2 + ... + 1 000) aufgestellt",
         "punkte": 1
        },
        {
-        "text": "10 · 1 000 · 1 001 / 2",
+        "text": "Summenformel 1 000 · 1 001 / 2 angewendet",
         "punkte": 1
        }
       ],
@@ -9520,13 +9516,18 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "MiB",
-       "ergebnis": 457.755,
+       "ergebnis": 457.76,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 457.75,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 91,55 MiB je Kopie."
       },
       "loesung": [
        "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte = 457,76 MiB.",
-       "Wer mit dem gerundeten Wert aus ba rechnet, erhält 5 · 91,55 = 457,75 MiB; auch das zählt."
+       "Mit dem Ersatzwert 91,55 MiB ergeben sich 5 · 91,55 = 457,75 MiB."
       ],
       "hinweise": [
        {
@@ -9676,11 +9677,11 @@
        },
        {
         "text": "beide Sperren in dieser Reihenfolge",
-        "punkte": 2
+        "punkte": 3
        },
        {
         "text": "fachliche Prüfung und Buchung unverändert innerhalb beider Sperren",
-        "punkte": 2
+        "punkte": 1
        }
       ],
       "anlagen": [
@@ -10091,11 +10092,11 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Dateien nur über eine Kennung aus der Datenbank ausliefern, Pfad intern ermitteln",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Dateien nur über eine Kennung aus der Datenbank ausliefern, Pfad intern ermitteln",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung (2 P.), z. B. Webdienst mit minimalen Rechten (nur Lesen auf Mandantenordner) oder Protokollierung jedes Downloads mit Warnung bei Auffälligkeiten",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Webdienst mit minimalen Rechten (nur Lesen auf Mandantenordner) oder Protokollierung jedes Downloads mit Warnung bei Auffälligkeiten",
         "punkte": 2
        }
       ]
@@ -11480,15 +11481,15 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. neuer Patient zu sortierter Liste: nur dieses Element wandert an seine Stelle",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. neuer Patient zu sortierter Liste: nur dieses Element wandert an seine Stelle",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. bei fast sortierten Daten nur wenige Verschiebungen",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. bei fast sortierten Daten nur wenige Verschiebungen",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. stabil und ohne zusätzlichen Speicher, reicht für die kleine Liste",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. stabil und ohne zusätzlichen Speicher, reicht für die kleine Liste",
         "punkte": 2
        }
       ]
@@ -11791,7 +11792,7 @@
    ],
    "aufgabe": {
     "titel": "Mergesort für Messreihen nachvollziehen",
-    "punkte": 22,
+    "punkte": 24,
     "einleitung": [],
     "teile": [
      {
@@ -11840,7 +11841,6 @@
            "18, 52",
            "[18, 52]",
            "18,52",
-           "18.52",
            "18 52"
           ],
           "punkte": 1
@@ -11853,7 +11853,6 @@
            "7, 33",
            "[7, 33]",
            "7,33",
-           "7.33",
            "7 33"
           ],
           "punkte": 1
@@ -11878,7 +11877,6 @@
            "4, 61",
            "[4, 61]",
            "4,61",
-           "4.61",
            "4 61"
           ],
           "punkte": 1
@@ -11891,7 +11889,6 @@
            "15, 29",
            "[15, 29]",
            "15,29",
-           "15.29",
            "15 29"
           ],
           "punkte": 1
@@ -12005,23 +12002,52 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen; mit ungerundeten Logarithmen). Runden Sie auf zwei Nachkommastellen."
+       "Mergesort (O(n log n)) braucht für 1 000 Werte ebenfalls 0,5 Sekunden (vereinfacht angenommen). Berechnen Sie den Faktor, um den die Zeit bei 64 000 Werten wächst, mit ungerundeten Logarithmen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 102.53,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Bei O(n log n) wächst die Zeit um 64 · log2(64 000) / log2(1 000) = 64 · 15,9658 / 9,9658 = 102,53."
+      ],
+      "hinweise": [
+       {
+        "text": "64 · log2(64 000) / log2(1 000)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort mit dem ungerundeten Faktor aus Teil db. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 51.26,
-       "toleranz": 0.01,
+       "ergebnis": 51.27,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 51.26,
        "punkte_ergebnis": 1
       },
+      "ersatzwert": {
+       "bezug": "1db",
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Faktor 102,52."
+      },
       "loesung": [
-       "Bei O(n log n) wächst die Zeit um 64 * log2(64 000) / log2(1 000), das sind etwa 64 * 15,97 / 9,97 = 102,5.",
-       "Mergesort braucht damit 0,5 s * 102,53 = 51,27 Sekunden (mit ungerundeten Logarithmen); mit gerundeten Zwischenwerten entstehen 51,25 oder 51,26, auch das zählt."
+       "Mergesort braucht 0,5 s · 102,5318 = 51,27 Sekunden.",
+       "Mit dem Ersatzfaktor 102,52 ergeben sich 0,5 s · 102,52 = 51,26 Sekunden."
       ],
       "hinweise": [
        {
-        "text": "Faktor 64 · log2(64 000) / log2(1 000) = 64 · 15,97 / 9,97, etwa 102,5",
+        "text": "0,5 s · Faktor aus db",
         "punkte": 1
        }
       ]
@@ -12256,7 +12282,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Bewertung der Pivot-Wahl mit zwei Argumenten."
+       "Begründen Sie zwei Punkte: Ihre Bewertung der Pivot-Wahl und eine bessere Pivot-Wahl."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -12571,7 +12597,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "1 000 Teile",
+         "name": "Vergleiche bei 1 000 Teilen",
          "art": "zahl",
          "loesung": [
           "10"
@@ -12579,7 +12605,7 @@
          "punkte": 1
         },
         {
-         "name": "1 000 000 Teile",
+         "name": "Vergleiche bei 1 000 000 Teilen",
          "art": "zahl",
          "loesung": [
           "20"
@@ -13045,12 +13071,9 @@
            "1200",
            "1 200",
            "1.200",
-           "1,200",
            "1200 MB",
            "1200MB",
            "1.200 MB",
-           "1,200 MB",
-           "1,200MB",
            "1.200MB"
           ],
           "punkte": 1
@@ -13300,11 +13323,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. jeder Aufruf erzeugt zwei weitere, dieselben Werte werden immer wieder neu berechnet (wege(3) dreimal für n = 6)",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. jeder Aufruf erzeugt zwei weitere, dieselben Werte werden immer wieder neu berechnet (wege(3) dreimal für n = 6)",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. Aufrufe wachsen wie die Fibonacci-Zahlen, etwa 1,6^n, für n = 40 über 100 Millionen",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. Aufrufe wachsen wie die Fibonacci-Zahlen, etwa 1,6^n, für n = 40 über 100 Millionen",
         "punkte": 2
        }
       ],
@@ -14679,7 +14702,6 @@
            "7, 3",
            "[7, 3]",
            "7,3",
-           "7.3",
            "7 3"
           ],
           "punkte": 1
@@ -14704,7 +14726,6 @@
            "7, 6",
            "[7, 6]",
            "7,6",
-           "7.6",
            "7 6"
           ],
           "punkte": 1
@@ -14727,7 +14748,6 @@
            "13, 8",
            "[13, 8]",
            "13,8",
-           "13.8",
            "13 8"
           ],
           "punkte": 1
@@ -14752,7 +14772,6 @@
            "13, 2",
            "[13, 2]",
            "13,2",
-           "13.2",
            "13 2"
           ],
           "punkte": 1
@@ -16565,6 +16584,970 @@
       "loesung": [
        "Tag 300: (300 - 1 + 3) MOD 7 = 302 MOD 7 = 1, also Dienstag.",
        "Tag 300 ist der 27. Oktober 2026, ein Dienstag."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u230",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 230,
+   "firma": "Verkehrsbetriebe Lindhorst",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Lindhorst stellen an den Haltestellen der Linie 7 neue Anzeigen auf. Sie zeigen die nächste Abfahrt und die Ankunftszeiten an den folgenden Haltestellen. Die Software rechnet intern mit Minuten seit Mitternacht (0 bis 1 439).",
+    "Fahrplan und Fahrzeiten stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Fahrplan der Linie 7 (vereinfacht angenommen)",
+     "zeilen": [
+      "erste Abfahrt am Betriebshof: 5:10 Uhr",
+      "Takt: alle 20 Minuten",
+      "letzte Abfahrt: spätestens 23:00 Uhr",
+      "Fahrzeiten vom Betriebshof zu H1, von H1 zu H2 usw. bis H5 in Minuten: 4, 3, 6, 2, 5",
+      "Die Fahrzeiten stehen im Array fahrzeit[0] bis fahrzeit[4]."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nächste Abfahrt für die Haltestellenanzeige berechnen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Abfahrten am Betriebshof je Tag."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Abfahrten",
+       "ergebnis": 54,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5:10 Uhr entspricht 5 · 60 + 10 = 310 Minuten, 23:00 Uhr entspricht 1 380 Minuten.",
+       "Zahl der Abfahrten = (1 380 − 310) DIV 20 + 1 = 53 + 1 = 54."
+      ],
+      "hinweise": [
+       {
+        "text": "5:10 Uhr = 310 Minuten, 23:00 Uhr = 1 380 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "(1 380 − 310) DIV 20 + 1",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die letzte Abfahrt in Minuten seit Mitternacht und als Uhrzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Minuten seit Mitternacht",
+         "art": "zahl",
+         "loesung": [
+          "1370"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Uhrzeit",
+         "art": "text",
+         "loesung": [
+          "22:50",
+          "22:50 Uhr",
+          "22.50",
+          "22.50 Uhr"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die letzte Abfahrt liegt bei 310 + 53 · 20 = 1 370 Minuten, also um 22:50 Uhr.",
+       "Eine weitere Abfahrt um 23:10 Uhr läge nach der Grenze von 23:00 Uhr."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion naechsteAbfahrt(jetzt: Ganzzahl): Ganzzahl in Pseudocode. Sie liefert die Minute der nächsten Abfahrt am Betriebshof oder -1, wenn heute kein Bus mehr fährt. Eine Abfahrt genau zur Minute jetzt zählt noch."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION naechsteAbfahrt(jetzt: Ganzzahl): Ganzzahl",
+       "  erste = 310",
+       "  letzte = 1370",
+       "  WENN jetzt <= erste DANN RÜCKGABE erste",
+       "  WENN jetzt > letzte DANN RÜCKGABE -1",
+       "  schritte = aufrunden((jetzt - erste) / 20)",
+       "  RÜCKGABE erste + schritte * 20",
+       "Statt aufrunden geht auch (jetzt - erste + 19) DIV 20."
+      ],
+      "hinweise": [
+       {
+        "text": "vor der ersten Abfahrt: Rückgabe 310",
+        "punkte": 1
+       },
+       {
+        "text": "nach der letzten Abfahrt (1 370): Rückgabe -1",
+        "punkte": 1
+       },
+       {
+        "text": "Schritte = aufrunden((jetzt − 310) / 20)",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe 310 + schritte · 20",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit Ihrer Funktion die nächste Abfahrt für 14:37 Uhr in Minuten seit Mitternacht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 890,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14:37 Uhr entspricht 14 · 60 + 37 = 877 Minuten.",
+       "(877 − 310) / 20 = 28,35, aufgerundet 29 Schritte.",
+       "310 + 29 · 20 = 890 Minuten, die nächste Abfahrt ist um 14:50 Uhr."
+      ],
+      "hinweise": [
+       {
+        "text": "14:37 Uhr = 877 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "(877 − 310) / 20 = 28,35, aufgerundet 29 Schritte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Schleife in Pseudocode, die für eine Abfahrt am Betriebshof die Ankunftszeiten an H1 bis H5 im Format hh:mm ausgibt. Die Minuten sollen immer zweistellig erscheinen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "zeit = abfahrt",
+       "FÜR i = 0 BIS 4",
+       "  zeit = zeit + fahrzeit[i]",
+       "  stunde = zeit DIV 60",
+       "  minute = zeit MOD 60",
+       "  WENN minute < 10 DANN mtext = '0' + minute SONST mtext = '' + minute",
+       "  AUSGABE 'H', i + 1, ': ', stunde, ':', mtext",
+       "Ohne führende Null erschiene 15:03 als 15:3."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über fahrzeit[0] bis fahrzeit[4], Zeit wird aufaddiert",
+        "punkte": 2
+       },
+       {
+        "text": "Stunde = zeit DIV 60, Minute = zeit MOD 60",
+        "punkte": 1
+       },
+       {
+        "text": "Minute mit führender Null zweistellig",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Ankunftszeiten für die Abfahrt um 14:50 Uhr."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Haltestelle",
+        "Ankunft (hh:mm)"
+       ],
+       "zeilen": [
+        [
+         "H1",
+         {
+          "loesung": [
+           "14:54",
+           "14:54 Uhr",
+           "14.54",
+           "14,54"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "H2",
+         {
+          "loesung": [
+           "14:57",
+           "14:57 Uhr",
+           "14.57",
+           "14,57"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "H3",
+         {
+          "loesung": [
+           "15:03",
+           "15:03 Uhr",
+           "15.03",
+           "15,03"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "H4",
+         {
+          "loesung": [
+           "15:05",
+           "15:05 Uhr",
+           "15.05",
+           "15,05"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "H5",
+         {
+          "loesung": [
+           "15:10",
+           "15:10 Uhr",
+           "15.10",
+           "15,10"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "H1: 890 + 4 = 894, also 14:54 Uhr",
+       "H2: 894 + 3 = 897, also 14:57 Uhr",
+       "H3: 897 + 6 = 903, also 15:03 Uhr",
+       "H4: 903 + 2 = 905, also 15:05 Uhr",
+       "H5: 905 + 5 = 910, also 15:10 Uhr"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u231",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 231,
+   "firma": "Kleinkunstbühne Rabenschlag",
+   "ausgangssituation": [
+    "Die Kleinkunstbühne Rabenschlag verkauft Karten online. Der Saal hat 5 Reihen mit je 8 Plätzen und wird als zweidimensionales Array saal[reihe][platz] gespeichert. Beide Indizes beginnen bei 0, der Wert 1 bedeutet belegt, 0 bedeutet frei.",
+    "Den aktuellen Stand zeigt Anlage 1. Reihe 1 entspricht saal[0], Platz 1 entspricht saal[reihe][0]. Auf der Webseite werden Reihen und Plätze ab 1 gezählt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Saalplan, aktueller Stand",
+     "spalten": [
+      "Reihe",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7",
+      "P8"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "3",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "4",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1"
+      ],
+      [
+       "5",
+       "0",
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Freie Plätze im Saalplan als zweidimensionales Array suchen",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion freiePlaetze(saal): Ganzzahl mit zwei geschachtelten Schleifen in Pseudocode."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "FUNKTION freiePlaetze(saal): Ganzzahl",
+       "  anzahl = 0",
+       "  FÜR r = 0 BIS 4",
+       "    FÜR p = 0 BIS 7",
+       "      WENN saal[r][p] = 0 DANN anzahl = anzahl + 1",
+       "  RÜCKGABE anzahl"
+      ],
+      "hinweise": [
+       {
+        "text": "äußere Schleife r = 0 bis 4, innere p = 0 bis 7",
+        "punkte": 2
+       },
+       {
+        "text": "Zähler erhöhen, wenn saal[r][p] = 0",
+        "punkte": 1
+       },
+       {
+        "text": "Rückgabe des Zählers",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle je Reihe mit der Zahl der freien Plätze und der Zahl der Möglichkeiten für zwei freie Plätze nebeneinander (überlappende Paare zählen einzeln)."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Reihe",
+        "freie Plätze",
+        "freie Paare"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Reihe 1: 2 frei, 1 Paar (Plätze 3 und 4)",
+       "Reihe 2: 4 frei, 2 Paare (4 und 5, 5 und 6)",
+       "Reihe 3: 4 frei, 2 Paare (1 und 2, 2 und 3)",
+       "Reihe 4: 0 frei, 0 Paare",
+       "Reihe 5: 6 frei, 3 Paare (3 und 4, 4 und 5, 5 und 6)",
+       "Insgesamt 16 freie Plätze und 8 Paare."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Bei der Paarsuche wird saal[r][p] = 0 UND saal[r][p + 1] = 0 geprüft. Begründen Sie, warum der Platzindex p dabei nur von 0 bis 6 laufen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei p = 7 würde saal[r][8] gelesen, das Array hat aber nur die Indizes 0 bis 7.",
+       "Je nach Sprache folgt ein Absturz (Indexfehler) oder ein falscher Wert aus dem Speicher."
+      ],
+      "hinweise": [
+       {
+        "text": "bei p = 7 wäre p + 1 = 8 außerhalb des Arrays (Indizes 0 bis 7), Indexfehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion ersteDreierGruppe(saal): Text in Pseudocode, die Reihe und ersten Platz der ersten drei freien Plätze nebeneinander in der Zählung der Webseite liefert, sonst den Text keine Dreiergruppe frei."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION ersteDreierGruppe(saal): Text",
+       "  FÜR r = 0 BIS 4",
+       "    FÜR p = 0 BIS 5",
+       "      WENN saal[r][p] = 0 UND saal[r][p + 1] = 0 UND saal[r][p + 2] = 0 DANN",
+       "        RÜCKGABE 'Reihe ' + (r + 1) + ', ab Platz ' + (p + 1)",
+       "  RÜCKGABE 'keine Dreiergruppe frei'"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleifen r = 0 bis 4 und p = 0 bis 5",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung p, p + 1 und p + 2 auf 0",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe mit r + 1 und p + 1",
+        "punkte": 1
+       },
+       {
+        "text": "nach den Schleifen Rückgabe keine Dreiergruppe frei",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ergebnis von ersteDreierGruppe für den aktuellen Stand."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Reihe",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ab Platz",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ergebnis: Reihe 2, ab Platz 4.",
+       "Reihe 1 hat nur zwei freie Plätze nebeneinander, in Reihe 2 sind die Plätze 4, 5 und 6 frei."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u232",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 232,
+   "firma": "Eismanufaktur Fiorella",
+   "ausgangssituation": [
+    "Die Eismanufaktur Fiorella hat drei Filialen. Die Quartalsumsätze in Tausend Euro liegen in der Matrix umsatz[filiale][quartal], beide Indizes beginnen bei 0 (Anlage 1).",
+    "Die Matrix liegt zeilenweise im Speicher, jeder Wert belegt 4 Byte, die Startadresse ist 1000."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Matrix umsatz in Tausend Euro",
+     "spalten": [
+      "Filiale",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "zeilen": [
+      [
+       "0 Altstadt",
+       "42",
+       "85",
+       "97",
+       "38"
+      ],
+      [
+       "1 Hafen",
+       "51",
+       "77",
+       "110",
+       "45"
+      ],
+      [
+       "2 Bahnhof",
+       "29",
+       "64",
+       "81",
+       "22"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Quartalsumsätze in einer Matrix auswerten",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie Pseudocode, der die Zeilensummen (Jahresumsatz je Filiale) im Array zeile und die Spaltensummen (Umsatz je Quartal) im Array spalte mit einem einzigen Durchlauf der Matrix berechnet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "zeile = [0, 0, 0]",
+       "spalte = [0, 0, 0, 0]",
+       "FÜR f = 0 BIS 2",
+       "  FÜR q = 0 BIS 3",
+       "    zeile[f] = zeile[f] + umsatz[f][q]",
+       "    spalte[q] = spalte[q] + umsatz[f][q]"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Arrays vorher mit 0 belegt",
+        "punkte": 1
+       },
+       {
+        "text": "geschachtelte Schleifen f = 0 bis 2, q = 0 bis 3",
+        "punkte": 1
+       },
+       {
+        "text": "zeile[f] = zeile[f] + umsatz[f][q]",
+        "punkte": 1
+       },
+       {
+        "text": "spalte[q] = spalte[q] + umsatz[f][q] in derselben Schleife",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit allen Summen (in Tausend Euro)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Summe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "zeile[0] Altstadt",
+         {
+          "loesung": [
+           "262"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeile[1] Hafen",
+         {
+          "loesung": [
+           "283"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeile[2] Bahnhof",
+         {
+          "loesung": [
+           "196"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "spalte[0] Q1",
+         {
+          "loesung": [
+           "122"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "spalte[1] Q2",
+         {
+          "loesung": [
+           "226"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "spalte[2] Q3",
+         {
+          "loesung": [
+           "288"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "spalte[3] Q4",
+         {
+          "loesung": [
+           "105"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gesamtumsatz",
+         {
+          "loesung": [
+           "741"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeilensummen: Altstadt 262, Hafen 283, Bahnhof 196",
+       "Spaltensummen: Q1 122, Q2 226, Q3 288, Q4 105",
+       "Gesamtumsatz 741, die Summe der Zeilensummen und die Summe der Spaltensummen sind gleich."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Die Geschäftsführung möchte die Quartale als Zeilen sehen. Erstellen Sie die Transponierung in die neue Matrix neu in Pseudocode."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "neu = Matrix mit 4 Zeilen und 3 Spalten",
+       "FÜR f = 0 BIS 2",
+       "  FÜR q = 0 BIS 3",
+       "    neu[q][f] = umsatz[f][q]"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Matrix mit 4 Zeilen und 3 Spalten",
+        "punkte": 1
+       },
+       {
+        "text": "neu[q][f] = umsatz[f][q] in geschachtelten Schleifen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Größe der neuen Matrix und den Wert an der Stelle neu[2][1]."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeilen",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Spalten",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neu[2][1]",
+         "art": "zahl",
+         "loesung": [
+          "110"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die neue Matrix hat 4 Zeilen (Quartale) und 3 Spalten (Filialen).",
+       "neu[2][1] = umsatz[1][2] = 110, der Umsatz der Filiale Hafen im dritten Quartal."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Speicheradresse von umsatz[2][1]."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1036,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Adresse = Start + (zeile · Spaltenzahl + spalte) · 4",
+       "1000 + (2 · 4 + 1) · 4 = 1000 + 36 = 1036"
+      ],
+      "hinweise": [
+       {
+        "text": "Adresse = Start + (zeile · Spaltenzahl + spalte) · 4",
+        "punkte": 1
+       },
+       {
+        "text": "(2 · 4 + 1) · 4 = 36",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das zeilenweise Durchlaufen dieser Matrix schneller sein kann als das spaltenweise."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim zeilenweisen Durchlauf liegen die gelesenen Werte direkt hintereinander im Speicher.",
+       "Der Prozessor lädt ganze Speicherblöcke in den Cache, die nächsten Werte sind dann schon vorhanden.",
+       "Beim spaltenweisen Durchlauf springt der Zugriff jedes Mal um eine ganze Zeile weiter, bei großen Matrizen gibt es mehr Cache-Fehlzugriffe."
+      ],
+      "hinweise": [
+       {
+        "text": "zeilenweise liegen die Werte hintereinander, der Prozessor lädt ganze Speicherblöcke in den Cache",
+        "punkte": 2
+       },
+       {
+        "text": "spaltenweise springt jeder Zugriff um eine ganze Zeile, bei großen Matrizen mehr Cache-Fehlzugriffe",
+        "punkte": 1
+       }
       ]
      }
     ]
