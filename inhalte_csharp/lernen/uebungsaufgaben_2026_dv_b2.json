@@ -41059,7 +41059,7 @@
        "form": "angaben"
       },
       "loesung": [
-       "K1 ausschalten und prüfen, ob Prüfstände und Kameras ohne Unterbrechung weiterarbeiten",
+       "K1 ausschalten und prüfen, ob Prüfstände und Kameras nach kurzer Umschaltzeit (wenige Sekunden) weiterarbeiten",
        "Leitung vom Hallen-Switch zu K1 ziehen und die Umschaltung prüfen",
        "auf K2 den VRRP-Zustand Master prüfen",
        "Gateway 10.40.2.1 von einem Prüfstand aus während der Umschaltung dauernd anpingen",
