@@ -37984,6 +37984,560 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u278",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 278,
+   "firma": "Schokoladenmanufaktur Kakaohof",
+   "ausgangssituation": [
+    "Die Schokoladenmanufaktur Kakaohof betreibt ihren Onlineshop auf einem eigenen Cluster mit 8 Web-VMs; die Datenbank läuft ebenfalls im eigenen Rechenzentrum. Vor Ostern (6 Wochen) und vor Weihnachten (8 Wochen) steigt die Last auf das Dreifache, dann sind 24 Web-VMs nötig.",
+    "Ein Seitenaufruf löst 12 Datenbankabfragen nacheinander aus. Zwischen einem Cloud-Rechenzentrum und dem eigenen Rechenzentrum beträgt die Round-Trip-Time 18 ms, intern 0,5 ms."
+   ],
+   "aufgabe": {
+    "titel": "Saisonlast des Onlineshops in die Cloud auslagern",
+    "punkte": 22,
+    "einleitung": [
+     "Betrachtet werden 5 Jahre.",
+     "Variante A: 2 zusätzliche Hosts für je 14.000,00 €, dazu je Host 1.800,00 € je Jahr für Strom und Wartung.",
+     "Variante B (Hybrid Cloud): In der Saison laufen die 16 zusätzlichen Web-VMs rund um die Uhr bei einem Cloud-Anbieter, vereinfacht 0,19 € je VM und Stunde. Die VPN-Anbindung kostet ganzjährig 150,00 € je Monat. Rechnen Sie mit 168 Stunden je Woche und 52 Wochen je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten über 5 Jahre in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten Variante A über 5 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "46000,00",
+          "46.000,00",
+          "46.000",
+          "46000"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "Kosten Variante B über 5 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "44750,40",
+          "44.750,40"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "A: 2 · 14.000,00 € = 28.000,00 € + 2 · 1.800,00 € · 5 = 18.000,00 €; zusammen 46.000,00 €",
+       "B: 6 + 8 = 14 Wochen; 16 · 0,19 € = 3,04 € je Stunde; 3,04 € · 168 · 14 = 7.150,08 €; VPN 12 · 150,00 € = 1.800,00 €",
+       "B je Jahr 8.950,08 €, über 5 Jahre 44.750,40 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, an welchem Anteil des Jahres die zusätzlichen Hosts der Variante A gebraucht werden, in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 26.92,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 Wochen / 52 Wochen = 26,92 %; den Rest des Jahres stehen die Hosts ungenutzt"
+      ],
+      "hinweise": [
+       {
+        "text": "Saisonwochen auf die Wochen des Jahres bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viele Millisekunden ein Seitenaufruf länger dauert, wenn eine Web-VM in der Cloud auf die Datenbank im eigenen Rechenzentrum zugreift."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 210,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 18 ms = 216 ms statt 12 · 0,5 ms = 6 ms; 216 ms − 6 ms = 210 ms länger"
+      ],
+      "hinweise": [
+       {
+        "text": "alle 12 Abfragen nacheinander mit der Round-Trip-Time gerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "interne Dauer abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Lösungen, mit denen die Web-VMs in der Cloud schnell antworten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Lese-Replikat der Datenbank und ein Cache, z. B. für Produktseiten, laufen in der Cloud direkt neben den Web-VMs.",
+       "Abfragen bündeln, sodass ein Seitenaufruf nur wenige Umläufe braucht, oder in der Saison den ganzen Shop samt Datenbank in der Cloud betreiben; Anwendungen gehören nahe zu ihren Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lösung, z. B. Lese-Replikat und Cache in der Cloud",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lösung, z. B. Abfragen bündeln oder den ganzen Shop in die Cloud verlegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie empfehlen. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 47.000,00 € für Variante A, 45.000,00 € für Variante B und einem Anteil von 25 %."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Variante B: Sie ist über 5 Jahre 1.249,60 € günstiger, und die eigenen Hosts aus A stünden rund drei Viertel des Jahres ungenutzt. B passt sich an, wenn die Saison stärker oder schwächer ausfällt; Voraussetzung ist, dass die Verzögerung aus c) gelöst wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten und Auslastung verglichen, Empfehlung passend begründet (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die vor dem ersten Einsatz der Variante B geregelt oder vorbereitet sein müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Auftragsverarbeitungsvertrag mit dem Cloud-Anbieter",
+       "Rechenzentrum in der EU",
+       "Kosten für ausgehenden Datenverkehr klären",
+       "Site-to-Site-VPN ohne überschneidende Adressbereiche",
+       "gleiche VM-Vorlage in beiden Umgebungen, am besten per Infrastructure as Code",
+       "Lastverteiler, der beide Umgebungen kennt",
+       "Lasttest mit 24 VMs",
+       "Kostenwarnungen (Budget-Alarme)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u279",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 279,
+   "firma": "Obstbrennerei Kirschgrund",
+   "ausgangssituation": [
+    "Die Obstbrennerei Kirschgrund verkauft Brände und Liköre über einen Onlineshop. Alles läuft mit Docker Compose auf einer Linux-VM mit 4 vCPU und 8 GB RAM. Das Betriebssystem braucht vereinfacht 1 GB.",
+    "Die Festplatte der VM hat 60 GB. Das Volume dbdaten belegt 18 GB und wächst um 1,5 GB je Monat. Images belegen 14 GB, Logs 6 GB."
+   ],
+   "aufgabe": {
+    "titel": "Abstürze der Suche im Container-Shop beheben",
+    "punkte": 21,
+    "einleitung": [
+     "Auszug aus der docker-compose.yml:",
+     "shop: image shop:2.4, 3 Replikate, Speicherlimit je Replikat 1g",
+     "db: image mariadb:11, mem_limit 3g, Volume dbdaten:/var/lib/mysql",
+     "suche: image opensearch:2, mem_limit 2g, OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g",
+     "cache: image redis:7, mem_limit 512m",
+     "Die Suche fällt mehrmals täglich aus:",
+     "$ docker ps -a --filter name=suche → suche Exited (137) 3 minutes ago",
+     "$ docker inspect suche --format '{{.State.OOMKilled}}' → true"
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Angaben, den Exit-Code 137 und OOMKilled true."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Exit-Code 137 = 128 + 9: Der Prozess wurde mit Signal 9 (SIGKILL) hart beendet.",
+       "OOMKilled true: Der Container hat sein Speicherlimit überschritten, und der Kernel hat ihn beendet (Out of Memory)."
+      ],
+      "hinweise": [
+       {
+        "text": "137: Prozess mit Signal 9 (SIGKILL) beendet",
+        "punkte": 2
+       },
+       {
+        "text": "OOMKilled: Speicherlimit überschritten, vom Kernel beendet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum gerade die Suche ihr Speicherlimit überschreitet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Java-Heap ist mit 2 GB genau so groß wie das Limit. Java braucht zusätzlich Speicher außerhalb des Heaps, z. B. für Threads, Puffer und Metaspace; damit liegt der Container über 2 GB."
+      ],
+      "hinweise": [
+       {
+        "text": "Heap so groß wie das Limit, Java braucht zusätzlich Speicher außerhalb des Heaps",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Suche erhält ein Speicherlimit von 4 GB, der Heap bleibt bei 2 GB. Ergänzen Sie die Summe der Speicherlimits aller Container vor der Änderung und den RAM-Bedarf der VM nach der Änderung einschließlich Betriebssystem in GB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Summe der Speicherlimits vor der Änderung in GB",
+         "art": "zahl",
+         "loesung": [
+          "8,5"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAM-Bedarf der VM nach der Änderung in GB",
+         "art": "zahl",
+         "loesung": [
+          "11,5"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "vorher: 3 · 1 GB + 3 GB + 2 GB + 0,5 GB = 8,5 GB; mit Betriebssystem 9,5 GB, schon heute mehr als die 8 GB der VM",
+       "nachher: 3 GB + 3 GB + 4 GB + 0,5 GB + 1 GB = 11,5 GB; empfehlenswert ist eine VM mit 16 GB, damit Reserve für Seitencache und Lastspitzen bleibt"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Monaten die Festplatte voll ist, wenn nur das Volume dbdaten wächst. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 14.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "frei: 60 GB − 18 GB − 14 GB − 6 GB = 22 GB",
+       "22 GB / 1,5 GB je Monat = 14,67 Monate"
+      ],
+      "hinweise": [
+       {
+        "text": "freien Platz ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "durch das Wachstum je Monat geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege hat zum Aufräumen docker compose down -v ausgeführt. Erläutern Sie, was dabei mit den Daten des Shops passiert ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "docker compose down entfernt die Container, die Option -v zusätzlich die benannten Volumes. Das Volume dbdaten mit der Datenbank samt allen Bestellungen ist gelöscht; Container lassen sich neu erzeugen, Volumes nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "-v löscht die benannten Volumes, damit die Datenbank samt Bestellungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Daten des Shops künftig richtig sichern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Täglich mit mariadb-dump oder mariabackup aus dem laufenden Container sichern und die Sicherung außerhalb der VM ablegen.",
+       "Zusätzlich die ganze VM sichern und die Rücksicherung regelmäßig testen; Befehle mit -v nur bewusst einsetzen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. tägliche Datenbanksicherung außerhalb der VM",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. VM sichern und Rücksicherung testen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u280",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 280,
+   "firma": "Studierendenwerk Hochwiesental",
+   "ausgangssituation": [
+    "Das Studierendenwerk Hochwiesental betreibt Wohnheimverwaltung, Antragsportal und Mensakassen auf 3 Hosts mit je 384 GB RAM. Der Hypervisor belegt je Host 12 GB. Die VMs sind zusammen mit 1.450 GB RAM konfiguriert, zum Semesterstart werden davon 820 GB aktiv genutzt. Die 4 Datenbank-VMs haben je 64 GB RAM, voll reserviert.",
+    "Zum Semesterstart ist das Antragsportal sehr langsam."
+   ],
+   "aufgabe": {
+    "titel": "Auslagerung des Arbeitsspeichers bremst das Antragsportal",
+    "punkte": 21,
+    "einleitung": [
+     "Auszug aus esxtop (Speicheransicht) auf Host 2:",
+     "MCTLSZ (Balloon): 38.912 MB",
+     "ZIP (komprimiert): 6.144 MB",
+     "SWCUR (ausgelagert): 21.504 MB",
+     "Alle VMs sollen auf einen neuen Datenspeicher mit 4.000 GB umziehen. Ihre virtuellen Festplatten belegen 2.900 GB. Für jede VM legt der Hypervisor eine Auslagerungsdatei an, so groß wie der konfigurierte RAM abzüglich der Reservierung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Verfahren, die hinter den Werten MCTLSZ, ZIP und SWCUR stehen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ballooning (MCTLSZ): Ein Treiber in der VM fordert RAM an und gibt ihn an den Host zurück; die VM lagert dafür selbst aus.",
+       "Kompression (ZIP): Der Host komprimiert Speicherseiten im RAM, statt sie auszulagern.",
+       "Swapping (SWCUR): Der Host lagert Speicherseiten der VM auf den Datenspeicher aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Ballooning: Treiber in der VM gibt RAM an den Host zurück",
+        "punkte": 2
+       },
+       {
+        "text": "Kompression: Speicherseiten im RAM komprimiert",
+        "punkte": 2
+       },
+       {
+        "text": "Swapping: Host lagert Speicherseiten auf den Datenspeicher aus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher der drei Werte für das langsame Antragsportal am kritischsten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "SWCUR: 21.504 MB = 21 GB liegen auf dem Datenspeicher statt im RAM. Zugriffe darauf sind um ein Vielfaches langsamer als RAM-Zugriffe, die VM muss bei jedem Zugriff warten."
+      ],
+      "hinweise": [
+       {
+        "text": "SWCUR, weil Zugriffe auf ausgelagerte Seiten um ein Vielfaches langsamer sind",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent des konfigurierten RAM die VMs zum Semesterstart aktiv nutzen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 56.55,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "820 GB / 1.450 GB = 56,55 %; fast die Hälfte des konfigurierten RAM wird nicht genutzt"
+      ],
+      "hinweise": [
+       {
+        "text": "aktiv genutzten RAM auf den konfigurierten RAM bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Platz, den alle Auslagerungsdateien zusammen auf dem neuen Datenspeicher brauchen, in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1194,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "reserviert: 4 · 64 GB = 256 GB",
+       "Auslagerungsdateien: 1.450 GB − 256 GB = 1.194 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Reservierung der Datenbank-VMs ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "vom konfigurierten RAM abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob alle VMs auf den neuen Datenspeicher passen. Falls Sie d) nicht lösen konnten, rechnen Sie mit 1.200 GB für die Auslagerungsdateien."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "2.900 GB + 1.194 GB = 4.094 GB; das sind 94 GB mehr als die 4.000 GB des Datenspeichers, und für Snapshots bliebe keine Reserve. Die VMs passen so nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Festplatten und Auslagerungsdateien mit der Größe des Datenspeichers verglichen (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen der Umzug gelingt und das Portal wieder schnell wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Den konfigurierten RAM der VMs anhand der Messwerte verkleinern; das senkt die Auslagerungsdateien und die Überbuchung.",
+       "Die Auslagerungsdateien auf lokale SSDs der Hosts legen oder einen größeren Datenspeicher nehmen; für Produktions-VMs keine Überbuchung zulassen und Swapping im Monitoring als Alarm melden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. konfigurierten RAM nach Messwerten verkleinern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Auslagerungsdateien auf lokale SSDs legen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
