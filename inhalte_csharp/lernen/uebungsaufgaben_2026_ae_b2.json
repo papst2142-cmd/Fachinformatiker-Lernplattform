@@ -3045,7 +3045,8 @@
       "loesung": [
        "PBKDF2: 21 834 s · 600 000 = etwa 13,1 Milliarden s",
        "13 100 406 335 s / 3 600 / 24 / 365 = 415,41 Jahre",
-       "Das langsame Verfahren macht das vollständige Durchprobieren praktisch unmöglich."
+       "Das langsame Verfahren macht das vollständige Durchprobieren praktisch unmöglich.",
+       "Mit dem Vorgabewert: 20 000 s · 600 000 = 12 000 000 000 s; 12 000 000 000 / 3 600 / 24 / 365 = 380,52 Jahre."
       ],
       "hinweise": [
        {
@@ -9519,28 +9520,29 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB mit ungerundeten Werten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in GiB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "MiB",
-       "ergebnis": 457.76,
+       "einheit": "GiB",
+       "ergebnis": 0.45,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 457.75,
+       "ersatz_ergebnis": 0.49,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 91,55 MiB je Kopie."
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 100 MiB je Kopie."
       },
       "loesung": [
-       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte = 457,76 MiB.",
-       "Mit dem Ersatzwert 91,55 MiB ergeben sich 5 · 91,55 = 457,75 MiB."
+       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte",
+       "480 000 000 / 1 073 741 824 = 0,45 GiB (ebenso 5 · 91,55 MiB / 1 024 = 0,45 GiB).",
+       "Mit dem Vorgabewert: 5 · 100 MiB = 500 MiB; 500 / 1 024 = 0,49 GiB."
       ],
       "hinweise": [
        {
-        "text": "5 · 96 000 000 Byte = 480 000 000 Byte",
+        "text": "5 Kopien · Speicherbedarf eines Bildes, umgerechnet in GiB",
         "punkte": 1
        }
       ]
@@ -12051,24 +12053,24 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort mit dem ungerundeten Faktor aus Teil db. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Sekunden die zu erwartende Zeit für 64 000 Werte mit Mergesort mit dem Faktor aus Teil db. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 51.27,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 51.26,
+       "ergebnis": 51.3,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 50.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1db",
-       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Faktor 102,52."
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Faktor 100."
       },
       "loesung": [
-       "Mergesort braucht 0,5 s · 102,5318 = 51,27 Sekunden.",
-       "Mit dem Ersatzfaktor 102,52 ergeben sich 0,5 s · 102,52 = 51,26 Sekunden."
+       "Mergesort braucht 0,5 s · 102,53 = 51,3 Sekunden (mit dem ungerundeten Faktor ebenso 51,3 s).",
+       "Mit dem Vorgabewert: 0,5 s · 100 = 50,0 Sekunden."
       ],
       "hinweise": [
        {
@@ -13963,7 +13965,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Millisekunden die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Millisekunden die erwartete Laufzeit von C für n = 200 000 mit log2(10 000) = 13,2877. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -13971,16 +13973,16 @@
        "einheit": "ms",
        "ergebnis": 530.1,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 530.0,
+       "ersatz_ergebnis": 541.9,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1db",
-       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit log2(200 000) = 17,61 und log2(10 000) = 13,29."
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Wert 18 für log2(200 000)."
       },
       "loesung": [
-       "C: 20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,6096 / 13,2877 = 530,1 ms",
-       "Mit den Ersatzwerten 17,61 und 13,29 ergeben sich 20 ms · 20 · 17,61 / 13,29 = 530,0 ms."
+       "C: 20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,61 / 13,2877 = 530,1 ms (mit ungerundetem Logarithmus ebenso 530,1 ms)",
+       "Mit dem Vorgabewert: 20 ms · 20 · 18 / 13,2877 = 541,9 ms."
       ],
       "hinweise": [
        {
@@ -19327,14 +19329,19 @@
           "loesung": [
            "0,00",
            "0.00",
+           "0",
            "0,00 €",
            "0,00€",
            "0.00 €",
            "0.00€",
+           "0 €",
+           "0€",
            "0,00 Euro",
            "0,00Euro",
            "0.00 Euro",
-           "0.00Euro"
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
           ],
           "punkte": 1
          }
@@ -19363,14 +19370,19 @@
           "loesung": [
            "3,00",
            "3.00",
+           "3",
            "3,00 €",
            "3,00€",
            "3.00 €",
            "3.00€",
+           "3 €",
+           "3€",
            "3,00 Euro",
            "3,00Euro",
            "3.00 Euro",
-           "3.00Euro"
+           "3.00Euro",
+           "3 Euro",
+           "3Euro"
           ],
           "punkte": 1
          }
@@ -19399,14 +19411,19 @@
           "loesung": [
            "12,00",
            "12.00",
+           "12",
            "12,00 €",
            "12,00€",
            "12.00 €",
            "12.00€",
+           "12 €",
+           "12€",
            "12,00 Euro",
            "12,00Euro",
            "12.00 Euro",
-           "12.00Euro"
+           "12.00Euro",
+           "12 Euro",
+           "12Euro"
           ],
           "punkte": 1
          }
@@ -19417,14 +19434,19 @@
           "loesung": [
            "6,00",
            "6.00",
+           "6",
            "6,00 €",
            "6,00€",
            "6.00 €",
            "6.00€",
+           "6 €",
+           "6€",
            "6,00 Euro",
            "6,00Euro",
            "6.00 Euro",
-           "6.00Euro"
+           "6.00Euro",
+           "6 Euro",
+           "6Euro"
           ],
           "punkte": 1
          }
@@ -21837,14 +21859,19 @@
           "loesung": [
            "45,00",
            "45.00",
+           "45",
            "45,00 €",
            "45,00€",
            "45.00 €",
            "45.00€",
+           "45 €",
+           "45€",
            "45,00 Euro",
            "45,00Euro",
            "45.00 Euro",
-           "45.00Euro"
+           "45.00Euro",
+           "45 Euro",
+           "45Euro"
           ],
           "punkte": 1
          }
@@ -21855,14 +21882,19 @@
           "loesung": [
            "96,00",
            "96.00",
+           "96",
            "96,00 €",
            "96,00€",
            "96.00 €",
            "96.00€",
+           "96 €",
+           "96€",
            "96,00 Euro",
            "96,00Euro",
            "96.00 Euro",
-           "96.00Euro"
+           "96.00Euro",
+           "96 Euro",
+           "96Euro"
           ],
           "punkte": 1
          }
@@ -21873,14 +21905,19 @@
           "loesung": [
            "70,00",
            "70.00",
+           "70",
            "70,00 €",
            "70,00€",
            "70.00 €",
            "70.00€",
+           "70 €",
+           "70€",
            "70,00 Euro",
            "70,00Euro",
            "70.00 Euro",
-           "70.00Euro"
+           "70.00Euro",
+           "70 Euro",
+           "70Euro"
           ],
           "punkte": 1
          }
@@ -24111,10 +24148,11 @@
       },
       "ersatzwert": {
        "bezug": "1e",
-       "text": "Folgefehler: Wer in Teil e 365 Tage ermittelt hat, erhält 365 · 0,42 € = 153,30 €."
+       "text": "Rechnen Sie, falls Sie in Teil e kein Ergebnis haben, mit 365 Tagen."
       },
       "loesung": [
-       "366 · 0,42 € = 153,72 €"
+       "366 · 0,42 € = 153,72 €",
+       "Mit dem Vorgabewert: 365 · 0,42 € = 153,30 €."
       ],
       "hinweise": [
        {
@@ -26721,16 +26759,17 @@
        "einheit": "%",
        "ergebnis": 52.7,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 49.0,
+       "ersatz_ergebnis": 50.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Folgefehler: Wer in Teil c für alle Suiten 51 Minuten ermittelt hat, erhält (51 - 26) / 51 · 100 = 49,0 %."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 25 Minuten für die Auswahl und 50 Minuten für alle Suiten."
       },
       "loesung": [
        "Ersparnis: 55 - 26 = 29 Minuten",
-       "29 / 55 · 100 = 52,7 %"
+       "29 / 55 · 100 = 52,7 %",
+       "Mit dem Vorgabewert: (50 - 25) / 50 · 100 = 50,0 %."
       ],
       "hinweise": [
        {
@@ -28717,7 +28756,8 @@
          {
           "loesung": [
            "0,0",
-           "0.0"
+           "0.0",
+           "0"
           ],
           "punkte": 1
          }
@@ -28727,7 +28767,8 @@
          {
           "loesung": [
            "100,0",
-           "100.0"
+           "100.0",
+           "100"
           ],
           "punkte": 1
          }
@@ -28738,6 +28779,7 @@
           "loesung": [
            "-40,0",
            "-40.0",
+           "-40",
            "−40,0"
           ],
           "punkte": 1
@@ -28748,7 +28790,8 @@
          {
           "loesung": [
            "10,0",
-           "10.0"
+           "10.0",
+           "10"
           ],
           "punkte": 1
          }
@@ -28758,7 +28801,8 @@
          {
           "loesung": [
            "37,0",
-           "37.0"
+           "37.0",
+           "37"
           ],
           "punkte": 1
          }
@@ -29107,15 +29151,16 @@
        "einheit": "%",
        "ergebnis": 98.7,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 95.5,
+       "ersatz_ergebnis": 95.8,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a als ausgeführte Tests 245 ermittelt hat, erhält 234 / 245 · 100 = 95,5 %."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 230 bestandenen und 240 ausgeführten Tests."
       },
       "loesung": [
-       "234 / 237 · 100 = 98,7 %"
+       "234 / 237 · 100 = 98,7 %",
+       "Mit dem Vorgabewert: 230 / 240 · 100 = 95,8 %."
       ],
       "hinweise": [
        {
@@ -29139,15 +29184,16 @@
        "einheit": "%",
        "ergebnis": 3.3,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 3.4,
+       "ersatz_ergebnis": 4.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a als Tests insgesamt 237 ermittelt hat, erhält 8 / 237 · 100 = 3,4 %."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 200 Tests insgesamt."
       },
       "loesung": [
-       "8 / 245 · 100 = 3,3 %"
+       "8 / 245 · 100 = 3,3 %",
+       "Mit dem Vorgabewert: 8 / 200 · 100 = 4,0 %."
       ],
       "hinweise": [
        {
@@ -29327,15 +29373,16 @@
        "einheit": "min",
        "ergebnis": 216,
        "toleranz": 0,
-       "ersatz_ergebnis": 96,
+       "ersatz_ergebnis": 240,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a 8 Testfälle (3 + 3 + 2) ermittelt hat, erhält 8 · 12 = 96 Minuten."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 20 Testfällen."
       },
       "loesung": [
-       "18 · 12 = 216 Minuten, also 3 Stunden 36 Minuten"
+       "18 · 12 = 216 Minuten, also 3 Stunden 36 Minuten",
+       "Mit dem Vorgabewert: 20 · 12 = 240 Minuten."
       ],
       "hinweise": [
        {
@@ -29406,16 +29453,17 @@
        "einheit": "h",
        "ergebnis": 1.60,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 2.00,
+       "ersatz_ergebnis": 3.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit einer Dauer von 240 Minuten. Dann ergibt sich (240 - 120) / 60 = 2,00 Stunden."
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 300 Minuten."
       },
       "loesung": [
        "Paarweise: 10 · 12 = 120 Minuten",
-       "Ersparnis: (216 - 120) / 60 = 1,60 Stunden"
+       "Ersparnis: (216 - 120) / 60 = 1,60 Stunden",
+       "Mit dem Vorgabewert: (300 - 120) / 60 = 3,00 Stunden."
       ],
       "hinweise": [
        {
@@ -29971,7 +30019,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Angaben, die ein Testfall für kartons im Testfallkatalog enthält."
+       "Nennen Sie drei weitere Aufrufe mit Verschnitt 0, bei denen der Code aus Anlage 1 einen Karton zu viel liefert."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -29979,14 +30027,16 @@
        "form": "angaben"
       },
       "loesung": [
-       "eindeutige Testfallnummer",
-       "Ziel oder geprüfte Anforderung",
-       "Vorbedingung",
-       "Eingabewerte (Fläche, Verschnitt)",
-       "erwartetes Ergebnis oder erwartete Ausnahme",
-       "Nachbedingung",
-       "Priorität",
+       "kartons(1.5, 0)",
+       "kartons(4.5, 0)",
+       "kartons(6, 0)",
+       "kartons(7.5, 0)",
+       "kartons(9, 0)",
+       "jede Fläche, die ein ganzes Vielfaches von 1,5 m² ist (außer 3, siehe Teil b)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "anlagen": [
+       "1"
       ]
      }
     ]
@@ -30067,11 +30117,11 @@
       ],
       "hinweise": [
        {
-        "text": "A1: Dose ohne Pfandzeichen einlegen, erwartet Ausgabe der Dose und unveränderter Betrag",
+        "text": "für A1 ein richtiger Testfall mit Ziel, Eingabe und erwartetem Ergebnis, z. B. Dose ohne Pfandzeichen einlegen, erwartet Ausgabe der Dose und unveränderter Betrag",
         "punkte": 3
        },
        {
-        "text": "A2: Sammelbehälter im Testmodus als voll melden, erwartet „Bitte Personal rufen“ und keine Annahme",
+        "text": "für A2 ein richtiger Testfall mit Ziel, Eingabe und erwartetem Ergebnis, z. B. Sammelbehälter im Testmodus als voll melden, erwartet „Bitte Personal rufen“ und keine Annahme",
         "punkte": 3
        }
       ],
@@ -30644,10 +30694,11 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 5 200 000 Byte. Dann ergibt sich (5 200 000 - 5 000 000) / 5 000 000 · 100 = 4,00 %."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 5 200 000 Byte."
       },
       "loesung": [
-       "(5 242 880 - 5 000 000) / 5 000 000 · 100 = 4,86 %"
+       "(5 242 880 - 5 000 000) / 5 000 000 · 100 = 4,86 %",
+       "Mit dem Vorgabewert: (5 200 000 - 5 000 000) / 5 000 000 · 100 = 4,00 %."
       ],
       "hinweise": [
        {
@@ -30919,10 +30970,11 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 3 getöteten Mutanten. Dann ergibt sich 3 / 4 · 100 = 75 %."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 3 getöteten Mutanten."
       },
       "loesung": [
-       "2 getötete von 4 Mutanten: 2 / 4 · 100 = 50 %"
+       "2 getötete von 4 Mutanten: 2 / 4 · 100 = 50 %",
+       "Mit dem Vorgabewert: 3 / 4 · 100 = 75 %."
       ],
       "hinweise": [
        {
@@ -30938,19 +30990,19 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Zwei neue Testfälle sollen die überlebenden Mutanten töten. Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis und dem Ergebnis des Mutanten (in Euro)."
+       "Zwei neue Testfälle T5 und T6 kommen hinzu. Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis und allen Mutanten aus Anlage 2, die der Testfall tötet."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Testfall",
-        "erwartet",
-        "Ergebnis des Mutanten"
+        "erwartet in Euro",
+        "getötete Mutanten"
        ],
        "zeilen": [
         [
-         "T5: praemie(25, 3) gegen M1",
+         "T5: praemie(25, 3)",
          {
           "loesung": [
            "450,00",
@@ -30973,27 +31025,18 @@
          },
          {
           "loesung": [
-           "675,00",
-           "675.00",
-           "675",
-           "675,00 €",
-           "675,00€",
-           "675.00 €",
-           "675.00€",
-           "675 €",
-           "675€",
-           "675,00 Euro",
-           "675,00Euro",
-           "675.00 Euro",
-           "675.00Euro",
-           "675 Euro",
-           "675Euro"
+           "M1, M4",
+           "M1 und M4",
+           "M4, M1",
+           "M4 und M1",
+           "M1,M4",
+           "M1 M4"
           ],
           "punkte": 1
          }
         ],
         [
-         "T6: praemie(30, 2) gegen M2",
+         "T6: praemie(30, 2)",
          {
           "loesung": [
            "300,00",
@@ -31016,21 +31059,8 @@
          },
          {
           "loesung": [
-           "450,00",
-           "450.00",
-           "450",
-           "450,00 €",
-           "450,00€",
-           "450.00 €",
-           "450.00€",
-           "450 €",
-           "450€",
-           "450,00 Euro",
-           "450,00Euro",
-           "450.00 Euro",
-           "450.00Euro",
-           "450 Euro",
-           "450Euro"
+           "M2",
+           "nur M2"
           ],
           "punkte": 1
          }
@@ -31038,9 +31068,9 @@
        ]
       },
       "loesung": [
-       "T5: erwartet 300 · 1,5 = 450,00 Euro, M1 rechnet (300 + 150) · 1,5 = 675,00 Euro und wird getötet",
-       "T6: erwartet 300,00 Euro, M2 rechnet 300 · 1,5 = 450,00 Euro und wird getötet",
-       "Neuer Mutationsscore: 4 von 4, also 100 %."
+       "T5: erwartet 300 · 1,5 = 450,00 Euro; M1 rechnet (300 + 150) · 1,5 = 675,00 Euro, M4 rechnet 300 · 1,0 = 300,00 Euro, beide werden getötet; M2 und M3 liefern 450,00 Euro.",
+       "T6: erwartet 300,00 Euro; nur M2 rechnet 300 · 1,5 = 450,00 Euro und wird getötet.",
+       "Zusammen mit T1 bis T4 sind damit alle vier Mutanten getötet."
       ],
       "anlagen": [
        "1",
@@ -31051,7 +31081,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Art von Testfällen den bisherigen Tests gefehlt hat."
+       "Begründen Sie, ob ein Mutationsscore von 100 % beweist, dass die Funktion praemie fehlerfrei ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31060,12 +31090,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Es fehlten Grenzwerttests.",
-       "M1 und M2 ändern das Verhalten nur genau auf den Grenzen alter = 25 und schaeden = 2, die bisher kein Test verwendet hat."
+       "Nein. Der Mutationsscore zeigt nur, dass die Tests alle vom Werkzeug erzeugten Mutanten erkennen.",
+       "Fehler, für die kein Mutant erzeugt wurde, oder eine falsche Anforderung (z. B. falscher Zuschlag in der Vorgabe) bleiben unentdeckt; Tests zeigen die Anwesenheit von Fehlern, nicht ihre Abwesenheit."
       ],
       "hinweise": [
        {
-        "text": "Grenzwerttests: M1 und M2 ändern nur das Verhalten genau auf den Grenzen 25 und 2, die bisher kein Test verwendet",
+        "text": "nein: der Score misst nur, ob die Tests die erzeugten Mutanten erkennen; Fehler anderer Art (falsche Anforderung, fehlende Regel) und nicht erzeugte Mutanten bleiben unentdeckt",
         "punkte": 3
        }
       ]
@@ -31272,7 +31302,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Lücken der Regeln aus Anlage 1, die weitere Testfälle zeigen würden."
+       "Nach Teil c sind alle Tests grün. Erläutern Sie zwei Verbesserungen, die im Schritt Refactor an Ihrem Pseudocode sinnvoll sind."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31281,16 +31311,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben, die Regel legt das Ergebnis nicht fest.",
-       "Für Doppelnamen mit Bindestrich oder Leerzeichen und für Buchstaben mit Akzent wie é fehlt eine Regel."
+       "Die doppelte Umwandlung (Großbuchstaben, Umlaute ersetzen) wird in eine Hilfsfunktion ausgelagert; so gibt es die Regel nur an einer Stelle.",
+       "Die Suche nach der kleinsten freien Zahl wird eine eigene Funktion mit sprechendem Namen; kuerzel liest sich dann wie die Regeln aus Anlage 1.",
+       "Nach jedem Umbau laufen alle Tests erneut und müssen grün bleiben, das Verhalten ändert sich nicht. Gleichwertig: sprechende Variablennamen, Kommentare zu den Regeln."
       ],
       "hinweise": [
        {
-        "text": "je richtige Lücke mit Erläuterung, z. B. ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben",
+        "text": "je richtige Verbesserung mit Erläuterung, z. B. die doppelte Umwandlung von Vor- und Nachname in eine Hilfsfunktion normalisiere(name) auslagern",
         "punkte": 2
        },
        {
-        "text": "je richtige Lücke mit Erläuterung, z. B. Doppelnamen mit Bindestrich oder Buchstaben mit Akzent wie é",
+        "text": "je richtige Verbesserung mit Erläuterung, z. B. die Suche nach der freien Zahl als eigene Funktion naechsteFreieZahl(basis, vergeben) mit sprechendem Namen",
         "punkte": 2
        }
       ],
@@ -31899,15 +31930,16 @@
        "einheit": "je KLOC",
        "ergebnis": 2.50,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 2.00,
+       "ersatz_ergebnis": 2.08,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Folgefehler: Wer in Teil b die gefundenen 48 Fehler statt der geschätzten verwendet, erhält 48 / 24 = 2,00 Fehler je KLOC."
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 50 geschätzten echten Fehlern."
       },
       "loesung": [
-       "60 / 24 = 2,50 Fehler je KLOC"
+       "60 / 24 = 2,50 Fehler je KLOC",
+       "Mit dem Vorgabewert: 50 / 24 = 2,08 Fehler je KLOC."
       ],
       "hinweise": [
        {
@@ -31928,15 +31960,16 @@
        "einheit": "%",
        "ergebnis": 80,
        "toleranz": 0,
-       "ersatz_ergebnis": 75,
+       "ersatz_ergebnis": 96,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 64 geschätzten echten Fehlern. Dann ergibt sich 48 / 64 · 100 = 75 %."
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 50 geschätzten echten Fehlern."
       },
       "loesung": [
-       "48 / 60 · 100 = 80 %"
+       "48 / 60 · 100 = 80 %",
+       "Mit dem Vorgabewert: 48 / 50 · 100 = 96 %."
       ],
       "hinweise": [
        {
@@ -33022,7 +33055,7 @@
    "firma": "Turnverein Grünwiesen Musterstadt",
    "ausgangssituation": [
     "Der Turnverein Grünwiesen Musterstadt verwaltet Mitglieder und Jahresbeiträge in einer SQLite-Datenbank (Anlage 1). Ein Mitglied ist aktiv, solange austritt NULL ist.",
-    "Stichtag aller Auswertungen ist der 30.10.2026. Altersklassen: Jugend unter 18 Jahren, Erwachsene von 18 bis 64 Jahren, Senioren ab 65 Jahren. Das Alter wird in ganzen Jahren am Stichtag gerechnet."
+    "Stichtag aller Auswertungen ist der 30.10.2026. Altersklassen nach der Jahrgangsregel des Verbands: Maßgeblich ist das Alter, das ein Mitglied im Kalenderjahr 2026 erreicht. Jugend unter 18 Jahren, Erwachsene von 18 bis 64 Jahren, Senioren ab 65 Jahren."
    ],
    "anlagen": [
     {
@@ -33189,34 +33222,33 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die für alle aktiven Mitglieder die Zahl der Mitglieder je Altersklasse am Stichtag ausgibt. Das Alter soll den Geburtstag genau berücksichtigen."
+       "Erstellen Sie eine SQL-Abfrage, die für alle aktiven Mitglieder die Zahl der Mitglieder je Altersklasse nach der Jahrgangsregel ausgibt."
       ],
       "punkte": 7,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+       "muster": "WITH a AS (SELECT 2026 - CAST(strftime('%Y', geburt) AS INTEGER) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
        "reihenfolge": false,
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "WITH a AS (SELECT strftime('%Y', '2026-10-30') - strftime('%Y', geburt) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
-        "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') <= strftime('%m-%d', geburt)) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
-        "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j FROM mitglied) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse"
+        "WITH a AS (SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt)) - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+        "WITH a AS (SELECT 2026 - CAST(strftime('%Y', geburt) AS INTEGER) AS j FROM mitglied WHERE austritt IS NULL) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j <= 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse",
+        "WITH a AS (SELECT 2026 - CAST(strftime('%Y', geburt) AS INTEGER) AS j FROM mitglied) SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) FROM a GROUP BY klasse"
        ]
       },
       "loesung": [
        "WITH a AS (",
-       "  SELECT (strftime('%Y', '2026-10-30') - strftime('%Y', geburt))",
-       "    - (strftime('%m-%d', '2026-10-30') < strftime('%m-%d', geburt)) AS j",
+       "  SELECT 2026 - CAST(strftime('%Y', geburt) AS INTEGER) AS j",
        "  FROM mitglied WHERE austritt IS NULL)",
        "SELECT CASE WHEN j < 18 THEN 'Jugend' WHEN j < 65 THEN 'Erwachsene' ELSE 'Senioren' END AS klasse, COUNT(*) AS anzahl",
        "FROM a GROUP BY klasse;",
-       "Ergebnis: Erwachsene 1, Jugend 2, Senioren 2.",
-       "Fallen der Testdaten: Mia Ortlieb wird erst am 31.10. 18 Jahre alt (Jugend), Ute Sommer hat am Stichtag Geburtstag und ist 65 (Senioren); zwei Mitglieder sind ausgetreten."
+       "Ergebnis: Erwachsene 2, Jugend 1, Senioren 2.",
+       "Fallen der Testdaten: Mia Ortlieb ist am Stichtag noch 17, erreicht 2026 aber 18 Jahre und zählt nach dem Jahrgang zu den Erwachsenen; Ute Sommer erreicht 2026 genau 65 (Senioren); zwei Mitglieder sind ausgetreten."
       ],
       "hinweise": [
        {
-        "text": "Alter aus der Differenz der Jahre, 1 weniger, wenn der Geburtstag im Stichtagsjahr noch nicht erreicht ist",
+        "text": "Alter nach Jahrgang: 2026 minus Geburtsjahr, ohne Monat und Tag",
         "punkte": 2
        },
        {
@@ -33534,7 +33566,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie an Buchung 2, warum die bisherige Prüfung der Kollegin ein Zimmer doppelt vergeben würde."
+       "Erläutern Sie an einer Buchung aus Anlage 1, warum die bisherige Prüfung der Kollegin ein Zimmer doppelt vergeben würde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33548,7 +33580,7 @@
       ],
       "hinweise": [
        {
-        "text": "die Anreise am 05.11. liegt vor dem gewünschten Zeitraum, der Gast ist aber bis 07.11. im Zimmer 102; die Prüfung nur der Anreise übersieht laufende Aufenthalte",
+        "text": "eine Buchung, die vor dem gewünschten Zeitraum anreist und erst danach abreist (Buchung 2, Zimmer 102, 05.11. bis 07.11.), wird nicht gefunden; die Prüfung nur der Anreise übersieht laufende Aufenthalte",
         "punkte": 3
        }
       ],
@@ -33632,7 +33664,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum in einer SQLite-Abfrage für die Auslastung mit 100.0 statt mit 100 multipliziert wird."
+       "Zwei Mitarbeiter der Rezeption prüfen gleichzeitig dieselbe Anfrage und sehen beide ein Zimmer als frei. Erläutern Sie, wie das Programm verhindert, dass das Zimmer doppelt gebucht wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33641,12 +33673,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sind beide Werte ganze Zahlen, teilt SQLite ganzzahlig und schneidet die Nachkommastellen ab, aus 1 200 / 54 würde 22.",
-       "Mit 100.0 wird der Zähler zur Gleitkommazahl, die Division liefert die Nachkommastellen."
+       "Prüfung auf Überschneidung und Speichern der Buchung laufen in einer Transaktion, die die Datenbank für andere Schreibvorgänge sperrt (in SQLite z. B. BEGIN IMMEDIATE).",
+       "Der zweite Vorgang wartet, prüft danach erneut, sieht die erste Buchung und wird abgelehnt.",
+       "Gleichwertig: die Überschneidung beim Speichern noch einmal prüfen (z. B. INSERT ... SELECT ... WHERE NOT EXISTS) und bei 0 geänderten Zeilen eine Meldung ausgeben."
       ],
       "hinweise": [
        {
-        "text": "SQLite teilt zwei ganze Zahlen ganzzahlig und schneidet die Nachkommastellen ab; mit 100.0 wird als Gleitkommazahl gerechnet",
+        "text": "Prüfen und Speichern in einer Transaktion mit Schreibsperre (z. B. BEGIN IMMEDIATE) oder erneute Prüfung beim Speichern; der zweite Vorgang sieht die erste Buchung und wird abgelehnt",
         "punkte": 3
        }
       ]
@@ -35501,7 +35534,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum entfallene Artikel nicht gelöscht werden."
+       "Begründen Sie, warum der Abgleich über die Artikelnummer und nicht über die Bezeichnung läuft."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -35510,12 +35543,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Alte Kassenbons verweisen per Fremdschlüssel auf die Artikel. Das Löschen würde abgelehnt oder die Belege verlören ihren Bezug.",
-       "Verkäufe müssen für die Buchhaltung nachvollziehbar bleiben."
+       "Die Artikelnummer ist der Primärschlüssel: eindeutig und dauerhaft gleich.",
+       "Die Bezeichnung kann sich ändern oder bei zwei Artikeln gleich sein; über sie würde ein umbenannter Artikel wie 1004 als entfallen und zugleich als neu erkannt, alte Kassenbons verlören den Bezug."
       ],
       "hinweise": [
        {
-        "text": "alte Kassenbons verweisen per Fremdschlüssel auf die Artikel; Löschen würde scheitern oder die Belege unvollständig machen, sie müssen nachvollziehbar bleiben",
+        "text": "die Artikelnummer ist eindeutig und bleibt gleich, die Bezeichnung kann sich ändern (Laugenstange groß) oder doppelt vorkommen; über die Bezeichnung würde ein umbenannter Artikel als entfallen und neu erkannt",
         "punkte": 3
        }
       ]
@@ -37076,30 +37109,27 @@
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "korrigieren",
       "text": [
-       "Freikarten sollen mit 0 Euro in den Durchschnitt eingehen. Berechnen Sie den durchschnittlichen Erlös je Ticket in Euro (zwei Nachkommastellen)."
+       "Freikarten sollen mit 0 Euro in den Durchschnitt eingehen. Korrigieren Sie den Ausdruck AVG(preis) aus Anlage 2 entsprechend."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 7.25,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 2
       },
       "loesung": [
-       "101,50 € / 14 = 7,25 €",
-       "Passende Abfrage: SELECT AVG(COALESCE(preis, 0)) FROM ticket;"
+       "AVG(COALESCE(preis, 0)) ersetzt NULL durch 0, damit zählen die Freikarten im Durchschnitt mit.",
+       "Gleichwertig: SUM(preis) / COUNT(*) oder AVG(IFNULL(preis, 0)). Mit den Testdaten ergibt sich 101,50 € / 14 = 7,25 €."
       ],
       "hinweise": [
        {
-        "text": "Summe der Preise geteilt durch die Zahl aller Tickets einschließlich Freikarten",
-        "punkte": 1
+        "text": "AVG(COALESCE(preis, 0)) oder SUM(preis) / COUNT(*), damit NULL als 0 zählt",
+        "punkte": 2
        }
       ],
       "anlagen": [
-       "1"
+       "2"
       ]
      },
      {
@@ -37759,7 +37789,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "In der Nacht zum 25.10.2026 endet die Sommerzeit. Erläutern Sie das Problem, das ein Einsatz von 01:30 bis 03:30 Uhr in dieser Nacht bei der Speicherung als Ortszeit-Text verursacht, mit einer Abhilfe."
+       "Für die Tabelle einsatz soll die Regel CHECK (ende > beginn) gelten. Erläutern Sie, warum die Regel mit dem gespeicherten Format auch Einsatz 8 richtig annimmt und warum sie mit einer Uhrzeit ohne Datum (HH:MM) falsch prüfen würde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37768,17 +37798,17 @@
        "zeilen": 4
       },
       "loesung": [
-       "Um 03:00 Uhr Sommerzeit wird die Uhr auf 02:00 Uhr zurückgestellt, die Stunde von 02:00 bis 03:00 Uhr kommt zweimal vor.",
-       "Die Differenz der Ortszeit-Texte ergibt 2 Stunden, tatsächlich wurden 3 Stunden gearbeitet; die Zeit ist zudem nicht eindeutig.",
-       "Abhilfe: Zeitpunkte in UTC speichern oder mit dem Abstand zur UTC (2026-10-25T01:30+02:00) und erst für die Anzeige in Ortszeit umrechnen."
+       "Im Format JJJJ-MM-TT HH:MM stehen Jahr, Monat, Tag, Stunde und Minute von links nach rechts mit fester Länge, der Textvergleich ordnet deshalb wie die Zeit.",
+       "Einsatz 8 endet am Folgetag um 00:12 Uhr; das Datum ist größer, also ist ende > beginn erfüllt.",
+       "Mit HH:MM allein wäre '00:12' < '22:30', die Regel würde den gültigen Einsatz über Mitternacht ablehnen."
       ],
       "hinweise": [
        {
-        "text": "die Uhr wird von 03:00 auf 02:00 Uhr zurückgestellt, die Stunde von 02:00 bis 03:00 Uhr gibt es zweimal; der Text ergibt 2 Stunden, gearbeitet wurden 3 Stunden",
+        "text": "Texte im Format JJJJ-MM-TT HH:MM sind von links nach rechts nach Größe geordnet, der Textvergleich entspricht dem Zeitvergleich; Einsatz 8 endet am Folgetag und ist damit größer",
         "punkte": 2
        },
        {
-        "text": "Abhilfe: Zeitpunkte in UTC oder mit Abstand zur UTC speichern",
+        "text": "ohne Datum wäre '00:12' kleiner als '22:30', der gültige Einsatz über Mitternacht würde abgelehnt",
         "punkte": 1
        }
       ]
@@ -38089,7 +38119,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die UPDATE-Anweisung vor der DELETE-Anweisung und beide in einer Transaktion laufen müssen."
+       "Begründen Sie, warum die Anweisungen aus Teil c und d gemeinsam in einer Transaktion laufen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -38098,12 +38128,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Würde zuerst gelöscht, verwiesen die Bestellungen auf nicht mehr vorhandene Kunden; ein Fremdschlüssel würde das Löschen ablehnen.",
-       "In einer Transaktion bleibt bei einem Fehler kein halber Stand zurück (umgehängt, aber nicht gelöscht oder umgekehrt)."
+       "Bricht der Vorgang zwischen den Anweisungen ab (Fehler, Absturz), bliebe ein halber Stand: Bestellungen umgehängt, Dubletten aber nicht gelöscht.",
+       "In einer Transaktion werden beide Anweisungen ganz oder gar nicht wirksam (Atomarität); bei einem Fehler macht ROLLBACK alles rückgängig."
       ],
       "hinweise": [
        {
-        "text": "erst löschen verliert die Zuordnung der Bestellungen (ein Fremdschlüssel lehnt das Löschen ab); die Transaktion verhindert einen halben Stand bei einem Fehler",
+        "text": "bricht der Vorgang nach c ab, wären Bestellungen umgehängt, die Dubletten aber noch da (oder umgekehrt); die Transaktion führt beide ganz oder gar nicht aus (Atomarität)",
         "punkte": 3
        }
       ]
@@ -38739,11 +38769,11 @@
       ],
       "hinweise": [
        {
-        "text": "vorgesetzter_id als Fremdschlüssel auf ma_id derselben Tabelle, kein Verweis auf eine nicht vorhandene Person",
+        "text": "je richtige Regel mit Beschreibung, z. B. vorgesetzter_id als Fremdschlüssel auf ma_id derselben Tabelle, kein Verweis auf eine nicht vorhandene Person",
         "punkte": 2
        },
        {
-        "text": "CHECK (vorgesetzter_id <> ma_id) gegen Selbstverweis; längere Kreise prüft das Programm vor dem Speichern mit der rekursiven Abfrage",
+        "text": "je richtige Regel mit Beschreibung, z. B. CHECK (vorgesetzter_id <> ma_id) gegen den Verweis auf sich selbst",
         "punkte": 2
        }
       ]
@@ -38947,7 +38977,7 @@
    ],
    "aufgabe": {
     "titel": "Kursbelegung einer Musikschule mit Mindestteilnehmern und Division abfragen",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [],
     "teile": [
      {
@@ -39028,63 +39058,75 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine CREATE-TABLE-Anweisung für eine neue Tabelle belegung_neu, die doppelte Belegungen verhindert und beide Verweise als Fremdschlüssel sichert."
+       "Erstellen Sie eine SQL-Abfrage, die je Lehrkraft die Zahl ihrer Kurse und die Zahl der verschiedenen Schüler in ihren Kursen ausgibt."
       ],
       "punkte": 5,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 8
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(DISTINCT b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(DISTINCT b.schueler_id) FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
+        "SELECT k.lehrkraft, COUNT(k.kurs_id), COUNT(DISTINCT b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
+        "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft"
+       ]
       },
       "loesung": [
-       "CREATE TABLE belegung_neu (",
-       "  schueler_id INTEGER NOT NULL REFERENCES schueler(schueler_id) ON DELETE CASCADE,",
-       "  kurs_id INTEGER NOT NULL REFERENCES kurs(kurs_id) ON DELETE RESTRICT,",
-       "  PRIMARY KEY (schueler_id, kurs_id));",
-       "Ein zweites Einfügen von (1, 1) wird mit einem Fehler zum Primärschlüssel abgelehnt."
+       "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id) AS kurse, COUNT(DISTINCT b.schueler_id) AS schueler",
+       "FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id",
+       "GROUP BY k.lehrkraft;",
+       "Ergebnis: Moser 3 Kurse 4 Schüler; Yıldız 2 Kurse 3 Schüler.",
+       "Fallen der Testdaten: Ukulele hat keine Belegung und fehlt beim JOIN; ohne DISTINCT zählt jede Belegungszeile (Moser 9 statt 3 Kurse bzw. 4 Schüler)."
       ],
       "hinweise": [
        {
-        "text": "zusammengesetzter Primärschlüssel (schueler_id, kurs_id) oder UNIQUE auf beiden Spalten",
-        "punkte": 2
+        "text": "LEFT JOIN, damit Kurse ohne Belegung mitzählen",
+        "punkte": 1
        },
        {
-        "text": "Fremdschlüssel auf schueler und kurs, beide Spalten NOT NULL",
-        "punkte": 2
-       },
-       {
-        "text": "passendes Löschverhalten angegeben",
+        "text": "beide Zahlen mit COUNT(DISTINCT ...), gruppiert je Lehrkraft",
         "punkte": 1
        }
+      ],
+      "anlagen": [
+       "1"
       ]
      },
      {
       "nr": "d",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie das Löschverhalten CASCADE für den Verweis auf schueler und RESTRICT für den Verweis auf kurs."
+       "Die Lehrkraft steht bisher als Text in der Tabelle kurs. Erläutern Sie zwei Vorteile einer eigenen Tabelle lehrkraft mit Fremdschlüssel in kurs."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Wird ein Schüler gelöscht, hat seine Belegung keine Bedeutung mehr und darf mitgelöscht werden (CASCADE).",
-       "Ein Kurs mit Belegungen soll nicht still verschwinden (RESTRICT); die Teilnehmenden müssen erst informiert und umgebucht werden."
+       "Name, Telefon und E-Mail der Lehrkraft stehen nur einmal; eine Änderung wirkt sofort in allen ihren Kursen, Widersprüche entstehen nicht.",
+       "Der Fremdschlüssel lässt nur vorhandene Lehrkräfte zu, Schreibvarianten wie „Mosr“ würden eine Auswertung je Lehrkraft wie in Teil c sonst still verfälschen.",
+       "Gleichwertig: Lehrkräfte ohne Kurs können erfasst werden; Auswertungen je Lehrkraft werden einfacher. Zulässig sind die Vorteile der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Belegung ohne Schüler hat keine Bedeutung und darf mit gelöscht werden; ein Kurs mit Teilnehmenden soll nicht still verschwinden, sie müssen erst informiert und umgebucht werden",
-        "punkte": 3
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Name und Kontaktdaten nur einmal gespeichert, eine Änderung wirkt in allen Kursen (keine Änderungsanomalie)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Tippfehler wie Moser/Mosr sind ausgeschlossen, weil nur vorhandene Lehrkräfte verwiesen werden können",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "erlaeutern",
+      "operator": "begruenden",
       "text": [
-       "Erläutern Sie, wie der Import aus dem alten Anmeldeformular mit der neuen Tabelle umgehen soll, damit er an doppelten Belegungen nicht abbricht."
+       "Begründen Sie, warum die Mindestzahl als Spalte in der Tabelle kurs und nicht als feste Zahl im Programm gespeichert wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39093,12 +39135,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Import nutzt INSERT OR IGNORE oder INSERT ... ON CONFLICT DO NOTHING; doppelte Belegungen werden übersprungen statt den Import abzubrechen.",
-       "Die übersprungenen Zeilen werden gezählt und im Importprotokoll gemeldet, damit die Ursache im alten Formular geklärt werden kann."
+       "Die Mindestzahl ist je Kurs verschieden (2 bis 5); eine feste Zahl im Programm könnte das nicht abbilden.",
+       "Als Spalte lässt sie sich ohne neue Programmversion ändern, und Abfragen wie in Teil b vergleichen direkt mit k.min_teilnehmer."
       ],
       "hinweise": [
        {
-        "text": "INSERT OR IGNORE (oder ON CONFLICT DO NOTHING) überspringt Doppel; übersprungene Zeilen zählen und im Protokoll melden",
+        "text": "die Mindestzahl ist je Kurs verschieden (2 bis 5), sie lässt sich ohne Programmänderung pflegen und die Abfragen können direkt mit ihr vergleichen",
         "punkte": 3
        }
       ]
@@ -40364,10 +40406,11 @@
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a für Herrn Hartmann einen Rückstand von 1 000,00 € ermittelt hat, erhält 1 000 / 720 = 1,39 Monatsmieten."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit einem Rückstand von 1 000,00 €."
       },
       "loesung": [
-       "940 € / 720 € = 1,3056, also 1,31 Monatsmieten"
+       "940 € / 720 € = 1,3056, also 1,31 Monatsmieten",
+       "Mit dem Vorgabewert: 1 000 € / 720 € = 1,39 Monatsmieten."
       ],
       "hinweise": [
        {
@@ -40696,7 +40739,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Die Studioleitung möchte in der Liste je Wochentag auch Tage ohne Besuch mit 0 sehen. Erläutern Sie, wie die Abfrage dafür erweitert wird."
+       "Die Check-ins sind personenbezogene Daten. Erläutern Sie, wie die Auswertung der Stoßzeiten aus Teil a und b datensparsam gestaltet werden kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40705,12 +40748,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine Tabelle oder CTE mit den Nummern 0 bis 6 und den Namen der Wochentage liefert alle Tage.",
-       "Darauf folgt ein LEFT JOIN auf checkin über strftime('%w', zeit); gezählt wird checkin_id, damit Tage ohne Besuch 0 statt 1 erhalten."
+       "Für die Personalplanung genügen Zählwerte je Wochentag und Stunde; die mitglied_id wird dafür nicht gebraucht (Datenminimierung, Art. 5 DSGVO).",
+       "Die einzelnen Check-ins werden nach einer festen Frist gelöscht oder vorher zu anonymen Zählwerten verdichtet, die keinen Rückschluss auf ein Mitglied zulassen.",
+       "Gleichwertig: Auswertung nur über eine Sicht ohne personenbezogene Spalten, Zugriff darauf nur für die Studioleitung."
       ],
       "hinweise": [
        {
-        "text": "Tabelle (oder CTE) mit allen sieben Wochentagen und LEFT JOIN auf die Besuche, Zählung einer Spalte der Besuche statt COUNT(*)",
+        "text": "für Stoßzeiten genügt die Zahl der Besuche je Wochentag und Stunde ohne Bezug zur Person; Einzel-Check-ins nach einer festen Frist löschen oder nur verdichtet (anonym) aufbewahren",
         "punkte": 3
        }
       ]
@@ -42289,15 +42333,16 @@
        "einheit": "s",
        "ergebnis": 5.02,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 5.00,
+       "ersatz_ergebnis": 6.00,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a für Am Hafen 250 Abfragen ermittelt hat, erhält 250 · 20 ms = 5,00 s."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 300 Abfragen."
       },
       "loesung": [
-       "251 · 20 ms = 5 020 ms = 5,02 s"
+       "251 · 20 ms = 5 020 ms = 5,02 s",
+       "Mit dem Vorgabewert: 300 · 20 ms = 6 000 ms = 6,00 s."
       ],
       "hinweise": [
        {
@@ -43218,15 +43263,16 @@
        "einheit": "h",
        "ergebnis": 28.50,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 28.00,
+       "ersatz_ergebnis": 27.00,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Folgefehler: Wer in Teil b 24 und 32 Stunden ermittelt hat, erhält (24 + 32) / 2 = 28,00 Stunden."
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 24 und 30 Stunden."
       },
       "loesung": [
-       "(25 + 32) / 2 = 28,50 Stunden"
+       "(25 + 32) / 2 = 28,50 Stunden",
+       "Mit dem Vorgabewert: (24 + 30) / 2 = 27,00 Stunden."
       ],
       "hinweise": [
        {
@@ -43297,7 +43343,7 @@
       "nr": "f",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Tabellenregel, die zwei Einträge desselben Auftrags mit gleichem Zeitpunkt in status_log verhindert."
+       "Erstellen Sie eine Tabellenregel, die in status_log nur die Statuswerte angenommen, Druck und versendet zulässt."
       ],
       "punkte": 3,
       "antwort": {
@@ -43305,13 +43351,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "UNIQUE (auftrag_nr, zeit) in der Tabellendefinition",
-       "oder: CREATE UNIQUE INDEX ux_log ON status_log (auftrag_nr, zeit);",
-       "Sonst gäbe es zu einem Zeitpunkt zwei aktuelle Status."
+       "CHECK (status IN ('angenommen', 'Druck', 'versendet')) in der Tabellendefinition von status_log.",
+       "Ein Eintrag mit einem Tippfehler wie 'Drcuk' wird dann abgelehnt, die Auswertungen in Teil b und d übersehen keinen Auftrag.",
+       "Gleichwertig: eigene Tabelle der Statuswerte mit Fremdschlüssel aus status_log."
       ],
       "hinweise": [
        {
-        "text": "UNIQUE (auftrag_nr, zeit) oder eindeutiger Index auf beiden Spalten",
+        "text": "CHECK-Bedingung auf status mit IN und genau den drei Werten",
         "punkte": 3
        }
       ]
@@ -46711,15 +46757,16 @@
        "einheit": "Byte",
        "ergebnis": 20,
        "toleranz": 0,
-       "ersatz_ergebnis": 16,
+       "ersatz_ergebnis": 24,
        "punkte_ergebnis": 2
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Folgefehler: Wer in Teil a für zeitstempel int gewählt hat, erhält 4 + 4 + 2 + 1 + 4 + 1 = 16 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit int für alle sechs Felder."
       },
       "loesung": [
-       "4 + 8 + 2 + 1 + 4 + 1 = 20 Byte"
+       "4 + 8 + 2 + 1 + 4 + 1 = 20 Byte",
+       "Mit dem Vorgabewert: 6 · 4 Byte = 24 Byte."
       ],
       "hinweise": [
        {
@@ -46745,12 +46792,13 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Folgefehler: Mit 16 Byte aus Teil c ergeben sich 26 280 000 · 16 · 1,3 = 546 624 000 Byte = 0,51 GiB."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 16 Byte je Datensatz."
       },
       "loesung": [
        "250 Stationen · 288 Messungen am Tag · 365 Tage = 26 280 000 Datensätze",
        "26 280 000 · 20 Byte · 1,3 = 683 280 000 Byte",
-       "683 280 000 / 1 073 741 824 = 0,64 GiB"
+       "683 280 000 / 1 073 741 824 = 0,64 GiB",
+       "Mit dem Vorgabewert: 26 280 000 · 16 Byte · 1,3 = 546 624 000 Byte = 0,51 GiB."
       ],
       "hinweise": [
        {
@@ -46780,11 +46828,12 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Folgefehler: Mit 16 Byte aus Teil c ist der Mehrbedarf 32 Byte: 26 280 000 · 32 · 1,3 = 1 093 248 000 Byte = 1,02 GiB."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 16 Byte je Datensatz."
       },
       "loesung": [
        "6 · 8 Byte = 48 Byte, Mehrbedarf 48 - 20 = 28 Byte je Datensatz",
-       "26 280 000 · 28 · 1,3 = 956 592 000 Byte = 0,89 GiB"
+       "26 280 000 · 28 · 1,3 = 956 592 000 Byte = 0,89 GiB",
+       "Mit dem Vorgabewert: Mehrbedarf 48 - 16 = 32 Byte; 26 280 000 · 32 Byte · 1,3 = 1 093 248 000 Byte = 1,02 GiB."
       ],
       "hinweise": [
        {
@@ -48940,7 +48989,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie eine Maßnahme, die verhindert, dass ein zweiter Lauf der Anweisung am selben Tag doppelte Aufträge anlegt."
+       "Erläutern Sie, wie die Anweisung aus Teil d ergänzt wird, damit ein zweiter Lauf am selben Tag keine doppelten Aufträge anlegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48949,12 +48998,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "Zum Beispiel: in der Abfrage zusätzlich NOT EXISTS (SELECT 1 FROM auftrag x WHERE x.aufzug_id = a.aufzug_id AND x.faellig_am = '2026-12-01') prüfen.",
-       "Gleichwertig: ein eindeutiger Index UNIQUE (aufzug_id, faellig_am), der doppelte Zeilen ablehnt."
+       "In der Abfrage wird zusätzlich NOT EXISTS (SELECT 1 FROM auftrag x WHERE x.aufzug_id = a.aufzug_id AND x.faellig_am = '2026-12-01') geprüft.",
+       "Beim zweiten Lauf gibt es diese Aufträge schon, die Bedingung schließt alle Aufzüge aus und es wird nichts eingefügt.",
+       "Gleichwertig: LEFT JOIN auf auftrag mit derselben Bedingung und IS NULL."
       ],
       "hinweise": [
        {
-        "text": "NOT EXISTS auf auftrag mit gleichem Aufzug und Fälligkeitsdatum in der Abfrage oder eindeutiger Index UNIQUE (aufzug_id, faellig_am), der den zweiten Lauf ablehnt",
+        "text": "zusätzliche Bedingung NOT EXISTS auf auftrag mit gleichem Aufzug und Fälligkeitsdatum 2026-12-01; beim zweiten Lauf findet sie die Aufträge des ersten Laufs und fügt nichts ein",
         "punkte": 3
        }
       ]
