@@ -24096,9 +24096,9 @@
    "bereich": "ap1",
    "thema": "Projektplanung",
    "herkunft": 85,
-   "firma": "Steuerbüro Quandt",
+   "firma": "Steuerbüro Wendrich",
    "ausgangssituation": [
-    "Das Steuerbüro Quandt zieht in neue Büroräume. Für den Umzug der IT sind die Vorgänge in Anlage 1 geplant. Ein Tag zählt als ganze Einheit; das Projekt beginnt zum Zeitpunkt 0."
+    "Das Steuerbüro Wendrich zieht in neue Büroräume. Für den Umzug der IT sind die Vorgänge in Anlage 1 geplant. Ein Tag zählt als ganze Einheit; das Projekt beginnt zum Zeitpunkt 0."
    ],
    "anlagen": [
     {
@@ -24800,7 +24800,7 @@
       [
        "Versand",
        "frei Haus",
-       "Pauschale 49,00 €"
+       "Pauschale 59,00 €"
       ],
       [
        "Lieferzeit",
@@ -24842,14 +24842,24 @@
          {
           "loesung": [
            "5 670,00",
-           "5 670"
+           "5 670",
+           "5670,00",
+           "5.670,00",
+           "5670.00",
+           "5670",
+           "5.670"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "5 160,00",
-           "5 160"
+           "5 160",
+           "5160,00",
+           "5.160,00",
+           "5160.00",
+           "5160",
+           "5.160"
           ],
           "punkte": 1
          }
@@ -24858,14 +24868,22 @@
          "Zieleinkaufspreis",
          {
           "loesung": [
-           "4 819,50"
+           "4 819,50",
+           "4819,50",
+           "4.819,50",
+           "4819.50"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "4 902,00",
-           "4 902"
+           "4 902",
+           "4902,00",
+           "4.902,00",
+           "4902.00",
+           "4902",
+           "4.902"
           ],
           "punkte": 1
          }
@@ -24874,14 +24892,22 @@
          "Bezugspreis",
          {
           "loesung": [
-           "4 723,11"
+           "4 723,11",
+           "4723,11",
+           "4.723,11",
+           "4723.11"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "4 951,00",
-           "4 951"
+           "4 961,00",
+           "4 961",
+           "4961,00",
+           "4.961,00",
+           "4961.00",
+           "4961",
+           "4.961"
           ],
           "punkte": 1
          }
@@ -24893,7 +24919,7 @@
       ],
       "loesung": [
        "A: 30 · 189,00 € = 5.670,00 €; Rabatt 15 % = 850,50 €; Zieleinkaufspreis 4.819,50 €; Skonto 2 % = 96,39 €; Bareinkaufspreis 4.723,11 €; frei Haus, Bezugspreis 4.723,11 €",
-       "B: 30 · 172,00 € = 5.160,00 €; Rabatt 5 % = 258,00 €; Zieleinkaufspreis 4.902,00 €; kein Skonto; Versand 49,00 €; Bezugspreis 4.951,00 €"
+       "B: 30 · 172,00 € = 5.160,00 €; Rabatt 5 % = 258,00 €; Zieleinkaufspreis 4.902,00 €; kein Skonto; Versand 59,00 €; Bezugspreis 4.961,00 €"
       ]
      },
      {
@@ -24907,7 +24933,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 4.82,
+       "ergebnis": 5.04,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 6.38
@@ -24920,8 +24946,8 @@
        "1"
       ],
       "loesung": [
-       "Mehrpreis: 4.951,00 € − 4.723,11 € = 227,89 €",
-       "227,89 € / 4.723,11 € · 100 % = 4,83 %",
+       "Mehrpreis: 4.961,00 € − 4.723,11 € = 237,89 €",
+       "237,89 € / 4.723,11 € · 100 % = 5,04 %",
        "Mit dem Vorgabewert (Bezugspreisen von 4.700,00 € für A und 5.000,00 € für B): 300,00 € / 4.700,00 € · 100 % = 6,38 %"
       ],
       "hinweise": [
@@ -24973,7 +24999,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 5311.00,
+       "ergebnis": 5321.00,
        "toleranz": 0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 5360.00
@@ -24987,7 +25013,7 @@
       ],
       "loesung": [
        "30 · 12,00 € = 360,00 €",
-       "4.951,00 € + 360,00 € = 5.311,00 €",
+       "4.961,00 € + 360,00 € = 5.321,00 €",
        "Mit dem Vorgabewert (einem Bezugspreis von Anbieter B von 5.000,00 €): 5.000,00 € + 360,00 € = 5.360,00 €"
       ],
       "hinweise": [
@@ -25668,7 +25694,7 @@
    "firma": "Rechenzentrum Nordlicht",
    "ausgangssituation": [
     "Ein Systemadministrator (28 Jahre) des Rechenzentrums Nordlicht hat eine Woche Rufbereitschaft. Er muss telefonisch erreichbar sein und kann seinen Aufenthaltsort frei wählen.",
-    "Am Montag arbeitet er von 8:00 bis 16:45 Uhr mit 45 Minuten Pause. Von 22:30 bis 0:30 Uhr behebt er von zu Hause per Fernzugriff eine Serverstörung. Normalerweise beginnt er um 8:00 Uhr. Einsätze werden mit 32,00 € je Stunde und einem Nachtzuschlag von 25 % vergütet."
+    "Am Montag arbeitet er von 8:00 bis 16:45 Uhr mit 45 Minuten Pause. Von 22:30 bis 0:30 Uhr behebt er von zu Hause per Fernzugriff eine Serverstörung. Normalerweise beginnt er um 8:00 Uhr. Einsätze werden mit 32,00 € je Stunde vergütet; für Einsätze, die nach 22:00 Uhr beginnen, gilt für den ganzen Einsatz ein Nachtzuschlag von 25 %."
    ],
    "aufgabe": {
     "titel": "Rufbereitschaft und nächtlicher Störungseinsatz",
@@ -25976,11 +26002,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das verbindliche Angebot ist der Antrag. Die Bestellung innerhalb der Gültigkeit und ohne Änderungen ist die Annahme; zwei übereinstimmende Willenserklärungen schließen den Vertrag."
+       "Ein Kaufvertrag entsteht durch zwei übereinstimmende Willenserklärungen. Die Bestellung geht innerhalb der Gültigkeit des Angebots ein und übernimmt dessen Bedingungen ohne Änderung; damit stimmen beide Erklärungen überein."
       ],
       "hinweise": [
        {
-        "text": "das verbindliche Angebot des Distributors ist der Antrag",
+        "text": "zwei übereinstimmende Willenserklärungen liegen vor",
         "punkte": 1
        },
        {
@@ -26189,9 +26215,9 @@
    "bereich": "ap1",
    "thema": "Wirtschafts- und Sozialkunde",
    "herkunft": 92,
-   "firma": "Elektronikversand Funkwerk",
+   "firma": "Elektronikversand Bergmoos",
    "ausgangssituation": [
-    "Paul (19 Jahre) ist Auszubildender beim Elektronikversand Funkwerk und erhält 1.050,00 € Ausbildungsvergütung im Monat. Vereinfacht gelten diese Arbeitnehmeranteile: Krankenversicherung 8,75 %, Rentenversicherung 9,3 %, Arbeitslosenversicherung 1,3 %, Pflegeversicherung 1,8 %. Lohnsteuer fällt in diesem Beispiel nicht an.",
+    "Paul (19 Jahre) ist Auszubildender beim Elektronikversand Bergmoos und erhält 1.060,00 € Ausbildungsvergütung im Monat. Vereinfacht gelten diese Arbeitnehmeranteile: Krankenversicherung 8,75 %, Rentenversicherung 9,3 %, Arbeitslosenversicherung 1,3 %, Pflegeversicherung 1,8 %. Lohnsteuer fällt in diesem Beispiel nicht an.",
     "Auf dem Weg zur Berufsschule hat Paul einen Fahrradunfall und ist danach 8 Wochen arbeitsunfähig."
    ],
    "aufgabe": {
@@ -26219,8 +26245,8 @@
          "Krankenversicherung",
          {
           "loesung": [
-           "91,88",
-           "91.88"
+           "92,75",
+           "92.75"
           ],
           "punkte": 1
          }
@@ -26229,8 +26255,8 @@
          "Rentenversicherung",
          {
           "loesung": [
-           "97,65",
-           "97.65"
+           "98,58",
+           "98.58"
           ],
           "punkte": 1
          }
@@ -26239,8 +26265,8 @@
          "Arbeitslosenversicherung",
          {
           "loesung": [
-           "13,65",
-           "13.65"
+           "13,78",
+           "13.78"
           ],
           "punkte": 1
          }
@@ -26249,8 +26275,8 @@
          "Pflegeversicherung",
          {
           "loesung": [
-           "18,90",
-           "18.90"
+           "19,08",
+           "19.08"
           ],
           "punkte": 1
          }
@@ -26258,7 +26284,7 @@
        ]
       },
       "loesung": [
-       "KV: 1.050,00 € · 8,75 % = 91,88 €; RV: 1.050,00 € · 9,3 % = 97,65 €; AV: 1.050,00 € · 1,3 % = 13,65 €; PV: 1.050,00 € · 1,8 % = 18,90 €"
+       "KV: 1.060,00 € · 8,75 % = 92,75 €; RV: 1.060,00 € · 9,3 % = 98,58 €; AV: 1.060,00 € · 1,3 % = 13,78 €; PV: 1.060,00 € · 1,8 % = 19,08 €"
       ]
      },
      {
@@ -26271,14 +26297,14 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 827.92,
+       "ergebnis": 835.81,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Gesamtsatz: 8,75 % + 9,3 % + 1,3 % + 1,8 % = 21,15 %",
-       "1.050,00 € · 21,15 % = 222,08 €",
-       "1.050,00 € − 222,08 € = 827,92 €"
+       "1.060,00 € · 21,15 % = 224,19 €",
+       "1.060,00 € − 224,19 € = 835,81 €"
       ],
       "hinweise": [
        {
@@ -26286,7 +26312,7 @@
         "punkte": 1
        },
        {
-        "text": "Abzug 222,08 €",
+        "text": "Abzug 224,19 €",
         "punkte": 1
        }
       ]
@@ -26369,7 +26395,7 @@
        ]
       },
       "loesung": [
-       "Die ersten 6 Wochen zahlt der Betrieb weiter (§ 19 BBiG, Entgeltfortzahlung); die restlichen 2 Wochen zahlt ein anderer Träger."
+       "Die ersten 6 Wochen zahlt der Betrieb weiter (Entgeltfortzahlung im Krankheitsfall nach § 3 EFZG, der nach § 1 Abs. 2 EFZG auch für Auszubildende gilt); die restlichen 2 Wochen zahlt ein anderer Träger."
       ]
      },
      {
@@ -26382,24 +26408,24 @@
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "Verletztengeld der Berufsgenossenschaft",
-        "Krankengeld der Krankenkasse",
-        "Übergangsgeld der Rentenversicherung",
-        "Arbeitslosengeld der Agentur für Arbeit"
+        "Verletztengeld",
+        "Krankengeld",
+        "Übergangsgeld",
+        "Arbeitslosengeld"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "Verletztengeld der Berufsgenossenschaft, weil es ein Wegeunfall ist."
+       "Verletztengeld vom Träger aus c, weil es ein Wegeunfall ist."
       ]
      },
      {
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was nach dem Ende der Zahlung durch den Betrieb bei einer gewöhnlichen Krankheit gegolten hätte."
+       "Erläutern Sie, welche Leistung Paul nach dem Ende der Zahlung durch den Betrieb erhalten hätte, wenn er ohne Unfall erkrankt wäre."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -26467,9 +26493,9 @@
    "bereich": "ap1",
    "thema": "Wirtschafts- und Sozialkunde",
    "herkunft": 93,
-   "firma": "IT-Dienstleister Saalfeld",
+   "firma": "IT-Dienstleister Brakelmann",
    "ausgangssituation": [
-    "Jonas ist am 10.11.2009 geboren und Auszubildender zum Fachinformatiker beim IT-Dienstleister Saalfeld. Im Betrieb gilt die 5-Tage-Woche (Montag bis Freitag). Sein Vertrag sieht nur den gesetzlichen Mindesturlaub vor, ein Tarifvertrag gilt nicht.",
+    "Jonas ist am 10.11.2009 geboren und Auszubildender zum Fachinformatiker beim IT-Dienstleister Brakelmann. Im Betrieb gilt die 5-Tage-Woche (Montag bis Freitag). Sein Vertrag sieht nur den gesetzlichen Mindesturlaub vor, ein Tarifvertrag gilt nicht.",
     "Der Betrieb rechnet Werktage (Montag bis Samstag) mit dem Faktor 5/6 in Arbeitstage um und rundet Bruchteile ab einem halben Tag auf.",
     "2026 nimmt Jonas zum ersten Mal Urlaub, und zwar 10 Arbeitstage. An 3 dieser Tage ist er krank und legt eine ärztliche Bescheinigung vor."
    ],
@@ -27359,7 +27385,7 @@
    "firma": "Softwarehaus Elbtal",
    "ausgangssituation": [
     "Das Softwarehaus Elbtal ist Mitglied im Arbeitgeberverband. Ein neuer Entgelttarifvertrag sieht vor (angenommene Werte): Entgeltgruppe E5 bisher 3.300,00 € im Monat, ab dem 01.01.2027 plus 4,5 %. Die Ausbildungsvergütung im 3. Ausbildungsjahr steigt von 1.180,00 € um 80,00 € fest.",
-    "Sara ist Gewerkschaftsmitglied und wird nach E5 bezahlt. Tom ist kein Gewerkschaftsmitglied; sein Arbeitsvertrag verweist nicht auf den Tarifvertrag. Er verdient 3.600,00 € im Monat."
+    "Sara ist Gewerkschaftsmitglied und wird nach E5 bezahlt. Tom ist kein Gewerkschaftsmitglied; sein Arbeitsvertrag verweist nicht auf den Tarifvertrag. Seine Tätigkeit entspräche ebenfalls der Entgeltgruppe E5. Er verdient 3.600,00 € im Monat."
    ],
    "aufgabe": {
     "titel": "Neuer Entgelttarifvertrag",
@@ -27875,7 +27901,7 @@
       "nr": "i",
       "operator": "ermitteln",
       "text": [
-       "Leon kann die Überstunden stattdessen als Freizeit nehmen; je Überstunde gibt es 1,25 Stunden frei. Ermitteln Sie seine Freizeit."
+       "Leon kann die Überstunden stattdessen als Freizeit nehmen; je Überstunde gibt es 1,25 Stunden frei. Ermitteln Sie seine Freizeit in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -27983,7 +28009,10 @@
          "art": "zahl",
          "loesung": [
           "120000,00",
-          "120000.00"
+          "120000.00",
+          "120.000,00",
+          "120000",
+          "120.000"
          ],
          "punkte": 2
         },
@@ -27992,7 +28021,8 @@
          "art": "zahl",
          "loesung": [
           "0,00",
-          "0.00"
+          "0.00",
+          "0"
          ],
          "punkte": 1
         },
@@ -28001,7 +28031,10 @@
          "art": "zahl",
          "loesung": [
           "20000,00",
-          "20000.00"
+          "20000.00",
+          "20.000,00",
+          "20000",
+          "20.000"
          ],
          "punkte": 1
         }
@@ -28027,13 +28060,9 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Kommanditist haftet den Gläubigern unmittelbar bis zur Höhe seiner Einlage. Soweit er die Einlage geleistet hat, ist seine Haftung ausgeschlossen (§ 171 HGB); verlangt werden kann nur der noch nicht eingezahlte Teil."
+       "Soweit der Kommanditist die Einlage geleistet hat, ist seine Haftung ausgeschlossen (§ 171 HGB); verlangt werden kann nur der noch nicht eingezahlte Teil. Wird ihm die Einlage später zurückgezahlt, lebt die Haftung insoweit wieder auf (§ 172 Abs. 4 HGB)."
       ],
       "hinweise": [
-       {
-        "text": "der Kommanditist haftet den Gläubigern unmittelbar bis zur Höhe seiner Einlage",
-        "punkte": 1
-       },
        {
         "text": "soweit die Einlage eingezahlt ist, ist die Haftung ausgeschlossen",
         "punkte": 1
@@ -28041,36 +28070,33 @@
        {
         "text": "nur der noch nicht eingezahlte Teil kann verlangt werden",
         "punkte": 1
+       },
+       {
+        "text": "wird die Einlage zurückgezahlt, lebt die Haftung wieder auf (§ 172 Abs. 4 HGB)",
+        "punkte": 1
        }
       ]
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Carla zahlt den von ihr verlangten Betrag. Ermitteln Sie den Betrag, für den danach nur noch Anna haftet in € (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem offenen Betrag von 130.000,00 € und einer Zahlung von Carla über 25.000,00 €."
+       "Berechnen Sie den Anteil der Forderung des Lieferanten, der durch das Gesellschaftsvermögen gedeckt wurde, in Prozent (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 100000.00,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 105000.00
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (einem offenen Betrag von 130.000,00 € und einer Zahlung von Carla über 25.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "einheit": "%",
+       "ergebnis": 33.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "120.000,00 € − 20.000,00 € = 100.000,00 €",
-       "Mit dem Vorgabewert (einem offenen Betrag von 130.000,00 € und einer Zahlung von Carla über 25.000,00 €): 130.000,00 € − 25.000,00 € = 105.000,00 €"
+       "60.000,00 € / 180.000,00 € · 100 % = 33,33 %"
       ],
       "hinweise": [
        {
-        "text": "Zahlung von Carla vom offenen Betrag abgezogen",
+        "text": "Gesellschaftsvermögen durch die Forderung geteilt",
         "punkte": 1
        }
       ]
@@ -28113,15 +28139,19 @@
       ],
       "punkte": 2,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "GmbH & Co. KG",
-        "KG",
-        "GmbH",
-        "KGaA"
-       ],
-       "richtig": [
-        0
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rechtsformzusatz",
+         "art": "text",
+         "loesung": [
+          "GmbH & Co. KG",
+          "GmbH & Co KG",
+          "GmbH und Co. KG",
+          "GmbH und Co KG"
+         ],
+         "punkte": 2
+        }
        ]
       },
       "loesung": [
@@ -28878,7 +28908,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verzugszinsen vom 02.09. bis einschließlich 30.11.2026 (90 Zinstage, 365 Tage im Jahr) in € (zwei Nachkommastellen)."
+       "Berechnen Sie die Verzugszinsen für 90 Zinstage ab Verzugsbeginn (365 Tage im Jahr) in € (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -29191,7 +29221,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob Mias Wochenarbeitszeit ohne den Messeeinsatz zulässig ist."
+       "Der Betrieb setzt Mia am Montagnachmittag nicht ein. Begründen Sie, ob ihre Wochenarbeitszeit dann ohne den Messeeinsatz zulässig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29394,9 +29424,9 @@
    "bereich": "ap1",
    "thema": "Projektplanung",
    "herkunft": 103,
-   "firma": "Systemhaus Kronberg Netzwerktechnik",
+   "firma": "Systemhaus Felsmann Netzwerktechnik",
    "ausgangssituation": [
-    "Das Systemhaus Kronberg Netzwerktechnik erneuert die Etagenverteiler eines Kunden und braucht 6 Netzwerkschränke (42 HE). Drei Angebote liegen vor (Anlage 1, alle Preise netto). Fracht und Zuschläge werden nicht rabattiert und nicht skontiert.",
+    "Das Systemhaus Felsmann Netzwerktechnik erneuert die Etagenverteiler eines Kunden und braucht 6 Netzwerkschränke (42 HE). Drei Angebote liegen vor (Anlage 1, alle Preise netto). Fracht und Zuschläge werden nicht rabattiert und nicht skontiert.",
     "Das Geschäftskonto ist gerade leer. Für die Zahlung bei Anbieter B innerhalb der Skontofrist müsste ein Kontokorrentkredit zu 12 % im Jahr aufgenommen werden (360 Zinstage)."
    ],
    "anlagen": [
@@ -29469,7 +29499,10 @@
          "A",
          {
           "loesung": [
-           "4 156,03"
+           "4 156,03",
+           "4156,03",
+           "4.156,03",
+           "4156.03"
           ],
           "punkte": 2
          }
@@ -29478,7 +29511,10 @@
          "B",
          {
           "loesung": [
-           "4 088,88"
+           "4 088,88",
+           "4088,88",
+           "4.088,88",
+           "4088.88"
           ],
           "punkte": 2
          }
@@ -29488,7 +29524,12 @@
          {
           "loesung": [
            "4 200,00",
-           "4 200"
+           "4 200",
+           "4200,00",
+           "4.200,00",
+           "4200.00",
+           "4200",
+           "4.200"
           ],
           "punkte": 2
          }
@@ -29991,7 +30032,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Y liegt vorn: Y kommt auf 7,20, Z auf 6,90. Y ist im Funktionsumfang stärker, der jetzt höher gewichtet ist; Z verliert, weil die Kosten weniger zählen."
+       "Y liegt vorn. Y ist im Funktionsumfang stärker als Z, und dieses Kriterium zählt jetzt mehr; der Vorteil von Z bei den Kosten zählt dagegen weniger."
       ],
       "hinweise": [
        {
@@ -29999,11 +30040,11 @@
         "punkte": 1
        },
        {
-        "text": "Y erreicht 7,20 und Z nur 6,90",
+        "text": "Y ist im Funktionsumfang stärker als Z, und der Funktionsumfang zählt jetzt mehr",
         "punkte": 1
        },
        {
-        "text": "Y ist im Funktionsumfang stärker, der jetzt mehr zählt",
+        "text": "Z ist bei den Kosten besser, und die Kosten zählen jetzt weniger",
         "punkte": 1
        }
       ]
@@ -30178,7 +30219,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Anlage 1 den spätesten Anfang (SAZ) von Vorgang H, ohne dass sich das Projekt verlängert in Arbeitstagen."
+       "Ermitteln Sie mit Anlage 1 den spätesten Anfang (SAZ) von Vorgang H, bei dem sich das Projekt nicht verlängert in Arbeitstagen."
       ],
       "punkte": 3,
       "antwort": {
@@ -30304,34 +30345,26 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Unabhängig davon verzögert sich die Lieferung (B) um 3 Arbeitstage. Ermitteln Sie die neue Projektdauer.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Projektdauer von 14 Arbeitstagen."
+       "Unabhängig davon verzögert sich die Lieferung (B) um 3 Arbeitstage. Ermitteln Sie mit Anlage 1 den Tag, an dem das Projekt dann endet."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Arbeitstage",
-       "ergebnis": 18,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 17
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einer Projektdauer von 14 Arbeitstagen) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "auswahl",
+       "optionen": [
+        "Mittwoch, 24.03.2027",
+        "Montag, 22.03.2027",
+        "Dienstag, 23.03.2027",
+        "Donnerstag, 25.03.2027"
+       ],
+       "richtig": [
+        0
+       ]
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "B liegt auf dem kritischen Pfad und hat keinen Puffer: 15 + 3 = 18 Arbeitstage (Ende Mittwoch, 24.03.2027)",
-       "Mit dem Vorgabewert (einer Projektdauer von 14 Arbeitstagen): 14 + 3 = 17 Arbeitstage"
-      ],
-      "hinweise": [
-       {
-        "text": "Verzögerung voll auf die Projektdauer aufgeschlagen",
-        "punkte": 1
-       }
+       "B liegt auf dem kritischen Pfad ohne Puffer; das Projekt dauert 18 Arbeitstage. AT 1 bis 15 reichen bis Freitag, 19.03.2027; AT 16 bis 18 sind Montag bis Mittwoch, Ende Mittwoch, 24.03.2027."
       ]
      },
      {
@@ -30863,7 +30896,12 @@
          {
           "loesung": [
            "3 000,00",
-           "3 000"
+           "3 000",
+           "3000,00",
+           "3.000,00",
+           "3000.00",
+           "3000",
+           "3.000"
           ],
           "punkte": 1
          }
@@ -30873,7 +30911,12 @@
          {
           "loesung": [
            "3 968,00",
-           "3 968"
+           "3 968",
+           "3968,00",
+           "3.968,00",
+           "3968.00",
+           "3968",
+           "3.968"
           ],
           "punkte": 1
          }
@@ -30883,7 +30926,12 @@
          {
           "loesung": [
            "2 240,00",
-           "2 240"
+           "2 240",
+           "2240,00",
+           "2.240,00",
+           "2240.00",
+           "2240",
+           "2.240"
           ],
           "punkte": 1
          }
@@ -30893,7 +30941,12 @@
          {
           "loesung": [
            "2 640,00",
-           "2 640"
+           "2 640",
+           "2640,00",
+           "2.640,00",
+           "2640.00",
+           "2640",
+           "2.640"
           ],
           "punkte": 1
          }
@@ -30903,7 +30956,12 @@
          {
           "loesung": [
            "7 000,00",
-           "7 000"
+           "7 000",
+           "7000,00",
+           "7.000,00",
+           "7000.00",
+           "7000",
+           "7.000"
           ],
           "punkte": 1
          }
@@ -30963,17 +31021,17 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel die Gesamtkosten das Budget überschreiten in € (zwei Nachkommastellen).",
+       "Berechnen Sie, um wie viel Prozent die Gesamtkosten das Budget überschreiten (zwei Nachkommastellen).",
        "Falls Sie b nicht gelöst haben, rechnen Sie mit Gesamtkosten von 21.000,00 €."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 732.80,
+       "einheit": "%",
+       "ergebnis": 3.66,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1000.00
+       "ersatz_ergebnis": 5.00
       },
       "ersatzwert": {
        "bezug": "1b",
@@ -30981,15 +31039,16 @@
       },
       "loesung": [
        "20.732,80 € − 20.000,00 € = 732,80 €",
-       "Mit dem Vorgabewert (Gesamtkosten von 21.000,00 €): 21.000,00 € − 20.000,00 € = 1.000,00 €"
+       "732,80 € / 20.000,00 € · 100 % = 3,66 %",
+       "Mit dem Vorgabewert (Gesamtkosten von 21.000,00 €): 1.000,00 € / 20.000,00 € · 100 % = 5,00 %"
       ],
       "hinweise": [
        {
-        "text": "Gesamtkosten aus b verwendet",
+        "text": "Überschreitung 732,80 €",
         "punkte": 1
        },
        {
-        "text": "Budget abgezogen",
+        "text": "durch das Budget geteilt",
         "punkte": 1
        }
       ]
@@ -31377,7 +31436,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettostundensatz mit Gewinnzuschlag in € (zwei Nachkommastellen).",
+       "Berechnen Sie den Nettostundensatz mit Gewinnzuschlag mit dem auf zwei Nachkommastellen gerundeten Wert aus e in €.",
        "Falls Sie e nicht gelöst haben, rechnen Sie mit Selbstkosten je Stunde von 70,00 €."
       ],
       "punkte": 3,
@@ -31415,7 +31474,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttostundensatz für Privatkunden mit 19 % Umsatzsteuer in € (zwei Nachkommastellen).",
+       "Berechnen Sie den Bruttostundensatz für Privatkunden mit 19 % Umsatzsteuer mit dem auf zwei Nachkommastellen gerundeten Wert aus f in €.",
        "Falls Sie f nicht gelöst haben, rechnen Sie mit einem Nettostundensatz von 80,00 €."
       ],
       "punkte": 2,
@@ -31540,7 +31599,10 @@
          "Selbstkosten",
          {
           "loesung": [
-           "2 829,84"
+           "2 829,84",
+           "2829,84",
+           "2.829,84",
+           "2829.84"
           ],
           "punkte": 1
          }
@@ -31559,7 +31621,10 @@
          "Barverkaufspreis",
          {
           "loesung": [
-           "3 169,42"
+           "3 169,42",
+           "3169,42",
+           "3.169,42",
+           "3169.42"
           ],
           "punkte": 1
          }
