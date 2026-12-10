@@ -225,7 +225,8 @@
       "loesung": [
        "Tracking der Primärroute, z. B. per IP SLA mit Ping zum Zentralrouter",
        "dynamisches Routingprotokoll über beide Wege, das den Ausfall des Nachbarn erkennt",
-       "BFD zur schnellen Erkennung des Ausfalls"
+       "BFD zur schnellen Erkennung des Ausfalls",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -300,11 +301,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. VLANs trennen Broadcast-Domänen",
+        "text": "je richtiger Grund mit Erläuterung, z. B. VLANs trennen Broadcast-Domänen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. Segmentierung erhöht die Sicherheit, Verkehr zwischen den Bereichen nur über kontrollierbares Routing",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Segmentierung erhöht die Sicherheit, Verkehr zwischen den Bereichen nur über kontrollierbares Routing",
         "punkte": 2
        }
       ]
@@ -322,7 +323,8 @@
       },
       "loesung": [
        "Router (z. B. als Router-on-a-Stick)",
-       "Layer-3-Switch"
+       "Layer-3-Switch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -554,11 +556,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. eigene SSID im Gäste-VLAN 30",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. eigene SSID im Gäste-VLAN 30",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Firewall-Regeln: aus VLAN 30 nur Internet, kein Zugriff auf VLAN 10 und 20",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Firewall-Regeln: aus VLAN 30 nur Internet, kein Zugriff auf VLAN 10 und 20",
         "punkte": 2
        }
       ]
@@ -653,11 +655,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Konzept mit Erläuterung (3 P.), z. B. Tracking (z. B. IP SLA): Erreichbarkeit der Gegenstelle wird geprüft, bei Ausfall wird die Route über den Tunnel entfernt",
+        "text": "je richtiges Konzept mit Erläuterung, z. B. Tracking (z. B. IP SLA): Erreichbarkeit der Gegenstelle wird geprüft, bei Ausfall wird die Route über den Tunnel entfernt",
         "punkte": 3
        },
        {
-        "text": "je richtiges Konzept mit Erläuterung (3 P.), z. B. dynamisches Routing (z. B. OSPF oder BGP) über beide Tunnel: Ausfall des Nachbarn wird erkannt, Route wechselt automatisch",
+        "text": "je richtiges Konzept mit Erläuterung, z. B. dynamisches Routing (z. B. OSPF oder BGP) über beide Tunnel: Ausfall des Nachbarn wird erkannt, Route wechselt automatisch",
         "punkte": 3
        }
       ]
@@ -1226,15 +1228,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. SLAAC: Adresse aus dem Präfix der Router Advertisements",
+        "text": "je richtiger Weg mit Erläuterung, z. B. SLAAC: Adresse aus dem Präfix der Router Advertisements",
         "punkte": 2
        },
        {
-        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. DHCPv6 verteilt zusätzlich z. B. die DNS-Server",
+        "text": "je richtiger Weg mit Erläuterung, z. B. DHCPv6 verteilt zusätzlich z. B. die DNS-Server",
         "punkte": 2
        },
        {
-        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. Server erhalten feste, statisch eingetragene Adressen",
+        "text": "je richtiger Weg mit Erläuterung, z. B. Server erhalten feste, statisch eingetragene Adressen",
         "punkte": 2
        }
       ]
@@ -1280,7 +1282,8 @@
       "loesung": [
        "Netz und VLAN sind an der Adresse sofort zu erkennen",
        "einfachere Fehlersuche und Dokumentation",
-       "Firewall-Regeln sind leichter zu lesen"
+       "Firewall-Regeln sind leichter zu lesen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1341,7 +1344,8 @@
       "loesung": [
        "Kanal 1",
        "Kanal 6",
-       "Kanal 11"
+       "Kanal 11",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1384,11 +1388,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Erläuterung (3 P.), z. B. persönliche Zugangsdaten: RADIUS-Server prüft gegen das Active Directory, Zugriffe sind einer Person zuzuordnen",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. persönliche Zugangsdaten: RADIUS-Server prüft gegen das Active Directory, Zugriffe sind einer Person zuzuordnen",
         "punkte": 3
        },
        {
-        "text": "je richtiger Vorteil mit Erläuterung (3 P.), z. B. ausscheidende Beschäftigte werden im Active Directory gesperrt, kein gemeinsames Kennwort muss geändert werden",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. ausscheidende Beschäftigte werden im Active Directory gesperrt, kein gemeinsames Kennwort muss geändert werden",
         "punkte": 3
        }
       ]
@@ -1411,11 +1415,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. eigene SSID in eigenem VLAN, Firewall erlaubt nur Internet",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. eigene SSID in eigenem VLAN, Firewall erlaubt nur Internet",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Client-Isolation, Bandbreitenbegrenzung oder Captive Portal mit Nutzungsbedingungen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Client-Isolation, Bandbreitenbegrenzung oder Captive Portal mit Nutzungsbedingungen",
         "punkte": 2
        }
       ]
@@ -1721,12 +1725,11 @@
       "text": [
        "Ergänzen Sie die Adressen des 1. Subnetzes."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Subnetz",
-        "Netzadresse",
         "erster Host",
         "letzter Host",
         "Broadcast"
@@ -1734,12 +1737,6 @@
        "zeilen": [
         [
          "1",
-         {
-          "loesung": [
-           "10.40.0.0"
-          ],
-          "punkte": 1
-         },
          {
           "loesung": [
            "10.40.0.1"
@@ -1821,11 +1818,11 @@
       "text": [
        "Beschreiben Sie den Rechenweg zur Netzadresse des 6. Subnetzes."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Jedes Subnetz umfasst 128 Adressen. Subnetz 6 beginnt 5 · 128 = 640 Adressen nach 10.40.0.0. 640 = 2 · 256 + 128, die Netzadresse ist also 10.40.2.128."
@@ -1837,7 +1834,7 @@
        },
        {
         "text": "640 = 2 · 256 + 128, also 10.40.2.128",
-        "punkte": 1
+        "punkte": 2
        }
       ]
      },
@@ -1892,7 +1889,7 @@
    "herkunft": 23,
    "firma": "Hotel Seeblick Wellental",
    "ausgangssituation": [
-    "Der Router R1 im Hotel Seeblick Wellental hat die Einträge aus Anlage 1. Das Netz 10.1.20.0/24 ist die Haustechnik, die über eine eigene Leitung an 10.255.0.6 angebunden ist."
+    "Der Router R1 im Hotel Seeblick Wellental hat die Einträge aus Anlage 1. Das Netz 10.1.20.0/24 ist die Haustechnik, die über eine eigene Leitung angebunden ist."
    ],
    "anlagen": [
     {
@@ -2025,7 +2022,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Die Leitung zu 10.255.0.6 fällt aus, die Schnittstelle bleibt aber aktiv. Beschreiben Sie, wie der Verkehr zu 10.1.20.0/24 ohne dynamisches Routingprotokoll automatisch weiterlaufen kann."
+       "Die eigene Leitung der Haustechnik fällt aus, die Schnittstelle bleibt aber aktiv. Beschreiben Sie, wie der Verkehr zu 10.1.20.0/24 ohne dynamisches Routingprotokoll automatisch weiterlaufen kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2037,11 +2034,11 @@
        "1"
       ],
       "loesung": [
-       "Solange die Schnittstelle aktiv ist, bleibt die /24-Route in der Tabelle. Mit Tracking, z. B. per IP SLA mit Ping an 10.255.0.6, wird der Ausfall erkannt und die Route entfernt; dann greift ein anderer passender Eintrag."
+       "Solange die Schnittstelle aktiv ist, bleibt die /24-Route in der Tabelle. Mit Tracking, z. B. per IP SLA mit Ping an den Next Hop der Haustechnik, wird der Ausfall erkannt und die Route entfernt; dann greift ein anderer passender Eintrag."
       ],
       "hinweise": [
        {
-        "text": "Route bleibt sonst aktiv, weil die Schnittstelle aktiv ist; Tracking (z. B. IP SLA mit Ping an 10.255.0.6) erkennt den Ausfall und entfernt die /24-Route",
+        "text": "Route bleibt sonst aktiv, weil die Schnittstelle aktiv ist; Tracking (z. B. IP SLA mit Ping an den Next Hop der Haustechnik) erkennt den Ausfall und entfernt die /24-Route",
         "punkte": 3
        }
       ]
@@ -2244,7 +2241,8 @@
       "loesung": [
        "SLAAC (Router Advertisements)",
        "DHCPv6",
-       "statisch eingetragene Adressen (z. B. für Server)"
+       "statisch eingetragene Adressen (z. B. für Server)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2287,11 +2285,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. Regeln für IPv4 und IPv6 getrennt pflegen, gleiche Schutzwirkung",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Regeln für IPv4 und IPv6 getrennt pflegen, gleiche Schutzwirkung",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. eingehend standardmäßig blockieren, da IPv6-Adressen global erreichbar sind",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. eingehend standardmäßig blockieren, da IPv6-Adressen global erreichbar sind",
         "punkte": 3
        }
       ]
@@ -2395,7 +2393,8 @@
       },
       "loesung": [
        "Spanning Tree (RSTP/MSTP)",
-       "Link Aggregation (LACP) bzw. Multi-Chassis-LAG"
+       "Link Aggregation (LACP) bzw. Multi-Chassis-LAG",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2505,7 +2504,8 @@
       "loesung": [
        "neue Arbeitsplätze ohne Umbau anschließen",
        "defekte Ports sofort ersetzen",
-       "Platz für zusätzliche Geräte wie Drucker oder Access Points"
+       "Platz für zusätzliche Geräte wie Drucker oder Access Points",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2546,11 +2546,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zwei SSIDs, jede einem eigenen VLAN zugeordnet, Access Points an Trunk-Ports",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. zwei SSIDs, jede einem eigenen VLAN zugeordnet, Access Points an Trunk-Ports",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Firewall lässt aus dem Gäste-VLAN nur Internet zu, kein Zugriff auf interne Netze",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Firewall lässt aus dem Gäste-VLAN nur Internet zu, kein Zugriff auf interne Netze",
         "punkte": 3
        }
       ]
@@ -2615,7 +2615,8 @@
        "Bandbreitenbegrenzung je Gast",
        "Nutzungsbedingungen im Portal",
        "Inhaltsfilter",
-       "Protokollierung nach rechtlichen Vorgaben"
+       "Protokollierung nach rechtlichen Vorgaben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2710,11 +2711,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zweite Leitung eines anderen Providers oder Mobilfunk (5G)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. zweite Leitung eines anderen Providers oder Mobilfunk (5G)",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zwei VPN-Tunnel mit automatischer Umschaltung, z. B. SD-WAN oder dynamisches Routing über die Tunnel",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. zwei VPN-Tunnel mit automatischer Umschaltung, z. B. SD-WAN oder dynamisches Routing über die Tunnel",
         "punkte": 3
        }
       ]
@@ -2729,13 +2730,14 @@
       "antwort": {
        "form": "auswahl",
        "optionen": [
+        "Zentrale",
         "Filiale 1",
         "Filiale 2",
         "Filiale 3"
        ],
        "richtig": [
-        0,
-        1
+        1,
+        2
        ]
       },
       "loesung": [
@@ -3376,7 +3378,8 @@
       "loesung": [
        "dynamisches Routingprotokoll zwischen Router und Firewall",
        "Labor als eigenes Interface direkt an die Firewall anbinden",
-       "auf den Servern eine Route zu 10.50.0.0/24 über 10.0.0.254 eintragen"
+       "auf den Servern eine Route zu 10.50.0.0/24 über 10.0.0.254 eintragen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3397,11 +3400,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Werkzeug mit erwartetem Befund (3 P.), z. B. Mitschnitt (tcpdump/Wireshark) auf der Firewall: Antworten der Server an 10.50.0.x kommen dort an und werden Richtung Internet geleitet",
+        "text": "je richtiges Werkzeug mit erwartetem Befund, z. B. Mitschnitt (tcpdump/Wireshark) auf der Firewall: Antworten der Server an 10.50.0.x kommen dort an und werden Richtung Internet geleitet",
         "punkte": 3
        },
        {
-        "text": "je richtiges Werkzeug mit erwartetem Befund (3 P.), z. B. tracert vom Server zum Labor endet an der Firewall, Routingtabelle der Firewall zeigt die fehlende Route",
+        "text": "je richtiges Werkzeug mit erwartetem Befund, z. B. tracert vom Server zum Labor endet an der Firewall, Routingtabelle der Firewall zeigt die fehlende Route",
         "punkte": 3
        }
       ]
@@ -3776,7 +3779,8 @@
       "loesung": [
        "kleinere Routingtabellen",
        "weniger Konfiguration",
-       "Hinzufügen oder Ausfall einzelner Außenstellen erfordert keine Änderung an anderen Routern"
+       "Hinzufügen oder Ausfall einzelner Außenstellen erfordert keine Änderung an anderen Routern",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3829,11 +3833,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Regel mit Beschreibung (3 P.), z. B. neue Außenstellen wieder in zusammenhängenden Blöcken an Blockgrenzen (z. B. 10.8.8.0/21)",
+        "text": "je richtige Regel mit Beschreibung, z. B. neue Außenstellen wieder in zusammenhängenden Blöcken an Blockgrenzen (z. B. 10.8.8.0/21)",
         "punkte": 3
        },
        {
-        "text": "je richtige Regel mit Beschreibung (3 P.), z. B. Netze aus 10.8.0.0/21 nirgends sonst verwenden, sonst falsche Routen",
+        "text": "je richtige Regel mit Beschreibung, z. B. Netze aus 10.8.0.0/21 nirgends sonst verwenden, sonst falsche Routen",
         "punkte": 3
        }
       ]
@@ -3842,7 +3846,7 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Netze, die von der Sammelroute 10.8.0.0/21 erfasst werden."
+       "Ermitteln Sie die Netze, die von der Sammelroute aus Teil a erfasst werden."
       ],
       "punkte": 2,
       "antwort": {
@@ -4165,7 +4169,7 @@
    "herkunft": 43,
    "firma": "Reisebüro Fernweh",
    "ausgangssituation": [
-    "Das Reisebüro Fernweh betreibt einen Webserver mit der internen Adresse 192.168.10.20. Er soll aus dem Internet erreichbar sein. Der Router hat die öffentliche Adresse 198.51.100.7, alle Clients surfen über dieselbe öffentliche Adresse.",
+    "Das Reisebüro Fernweh betreibt einen Webserver mit der internen Adresse 192.168.10.20. Er nimmt HTTPS intern auf Port 8443 und HTTP auf Port 8080 an und soll aus dem Internet erreichbar sein. Der Router hat die öffentliche Adresse 198.51.100.7, alle Clients surfen über dieselbe öffentliche Adresse.",
     "Anlage 1 zeigt einen Ausschnitt der Übersetzungstabelle des Routers."
    ],
    "anlagen": [
@@ -4299,44 +4303,34 @@
        "zeilen": [
         [
          "198.51.100.7, TCP 443",
+         "192.168.10.20",
          {
           "loesung": [
-           "192.168.10.20"
+           "8443",
+           "TCP 8443",
+           "8443/TCP",
+           "TCP/8443"
           ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "443",
-           "TCP 443",
-           "443/TCP",
-           "TCP/443"
-          ],
-          "punkte": 1
+          "punkte": 2
          }
         ],
         [
          "198.51.100.7, TCP 80 (Umleitung auf HTTPS)",
+         "192.168.10.20",
          {
           "loesung": [
-           "192.168.10.20"
+           "8080",
+           "TCP 8080",
+           "8080/TCP",
+           "TCP/8080"
           ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "80",
-           "TCP 80",
-           "80/TCP",
-           "TCP/80"
-          ],
-          "punkte": 1
+          "punkte": 2
          }
         ]
        ]
       },
       "loesung": [
-       "Anfragen an 198.51.100.7 auf TCP 443 und 80 werden an 192.168.10.20 auf die gleichen Ports weitergeleitet."
+       "Anfragen an 198.51.100.7 auf TCP 443 gehen an 192.168.10.20 Port 8443, Anfragen auf TCP 80 an 192.168.10.20 Port 8080."
       ]
      },
      {
@@ -4934,7 +4928,9 @@
         "0.0.0.0/0",
         "10.0.0.0/8",
         "10.20.0.0/16",
-        "10.20.5.0/24"
+        "10.20.5.0/24",
+        "10.20.4.0/24",
+        "10.21.0.0/16"
        ],
        "richtig": [
         0,
@@ -4994,11 +4990,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund (3 P.), z. B. die Gegenstelle muss die Netze kennen und den Rückweg haben, sonst kommen Antworten nicht zurück",
+        "text": "je richtiger Grund, z. B. die Gegenstelle muss die Netze kennen und den Rückweg haben, sonst kommen Antworten nicht zurück",
         "punkte": 3
        },
        {
-        "text": "je richtiger Grund (3 P.), z. B. Bandbreite und Sicherheitsregeln des VPN-Tunnels sind evtl. nicht für diesen Verkehr ausgelegt",
+        "text": "je richtiger Grund, z. B. Bandbreite und Sicherheitsregeln des VPN-Tunnels sind evtl. nicht für diesen Verkehr ausgelegt",
         "punkte": 3
        }
       ]
@@ -5017,7 +5013,8 @@
       "loesung": [
        "Null-Route (Blackhole) für 10.20.0.0/16 mit höherer Administrative Distance",
        "Firewall-Regel am VPN-Tunnel, die diesen Verkehr sperrt",
-       "Route für 10.20.0.0/16 nur dynamisch lernen und Zusammenfassung prüfen"
+       "Route für 10.20.0.0/16 nur dynamisch lernen und Zusammenfassung prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5132,11 +5129,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund (3 P.), z. B. Metallregale, Waren (z. B. Flüssigkeiten) und Gabelstapler dämpfen und reflektieren stark und ändern sich mit dem Lagerbestand",
+        "text": "je richtiger Grund, z. B. Metallregale, Waren (z. B. Flüssigkeiten) und Gabelstapler dämpfen und reflektieren stark und ändern sich mit dem Lagerbestand",
         "punkte": 3
        },
        {
-        "text": "je richtiger Grund (3 P.), z. B. nur eine Messung zeigt Funklöcher und Überlappungen",
+        "text": "je richtiger Grund, z. B. nur eine Messung zeigt Funklöcher und Überlappungen",
         "punkte": 3
        }
       ]
@@ -5160,15 +5157,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. schnelles Roaming mit 802.11r, k und v",
+        "text": "je richtige Einstellung mit Erläuterung, z. B. schnelles Roaming mit 802.11r, k und v",
         "punkte": 2
        },
        {
-        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. ausreichende Überlappung der Funkzellen, z. B. −67 dBm an der Zellgrenze",
+        "text": "je richtige Einstellung mit Erläuterung, z. B. ausreichende Überlappung der Funkzellen, z. B. −67 dBm an der Zellgrenze",
         "punkte": 2
        },
        {
-        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. Sendeleistung nicht zu hoch, damit Geräte rechtzeitig wechseln",
+        "text": "je richtige Einstellung mit Erläuterung, z. B. Sendeleistung nicht zu hoch, damit Geräte rechtzeitig wechseln",
         "punkte": 2
        }
       ]
@@ -5187,7 +5184,8 @@
       "loesung": [
        "einheitliche SSID in der ganzen Halle",
        "nicht überlappende Kanäle benachbarter Access Points",
-       "Access Points über den Gängen statt über den Regalen"
+       "Access Points über den Gängen statt über den Regalen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5308,15 +5306,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. Budget je Switch bzw. Netzteil, nicht nur im Stack",
+        "text": "je richtiger Prüfpunkt mit Erläuterung, z. B. Budget je Switch bzw. Netzteil, nicht nur im Stack",
         "punkte": 2
        },
        {
-        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. Kabelqualität und Wärme im Kabelbündel",
+        "text": "je richtiger Prüfpunkt mit Erläuterung, z. B. Kabelqualität und Wärme im Kabelbündel",
         "punkte": 2
        },
        {
-        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. USV-Leistung, damit Telefone und Kameras bei Stromausfall laufen",
+        "text": "je richtiger Prüfpunkt mit Erläuterung, z. B. USV-Leistung, damit Telefone und Kameras bei Stromausfall laufen",
         "punkte": 2
        }
       ]
@@ -5494,15 +5492,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. eigenes Voice-VLAN für die Telefone (LLDP-MED)",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. eigenes Voice-VLAN für die Telefone (LLDP-MED)",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Markierung der Sprachpakete im IP-Kopf (DSCP) und im VLAN-Tag (CoS)",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Markierung der Sprachpakete im IP-Kopf (DSCP) und im VLAN-Tag (CoS)",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Priority Queue in Switches und Router, QoS auch im Upload des Internetanschlusses",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Priority Queue in Switches und Router, QoS auch im Upload des Internetanschlusses",
         "punkte": 2
        }
       ]
@@ -5843,7 +5841,8 @@
        "gleiche Geschwindigkeit und Duplex",
        "gleiche VLAN-Konfiguration auf beiden Ports",
        "LACP auf beiden Seiten aktiv",
-       "beide Leitungen enden am gleichen Switch bzw. Stack"
+       "beide Leitungen enden am gleichen Switch bzw. Stack",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5855,9 +5854,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 63,
-   "firma": "Klinikverbund Auental",
+   "firma": "Klinikverbund Heilquell",
    "ausgangssituation": [
-    "Im Netz des Klinikverbunds Auental gibt es zwei Core-Switches und acht Access-Switches. Spanning Tree läuft mit Standardeinstellungen.",
+    "Im Netz des Klinikverbunds Heilquell gibt es zwei Core-Switches und acht Access-Switches. Spanning Tree läuft mit Standardeinstellungen.",
     "Ein alter Access-Switch im Keller, der nur mit 1 Gbit/s angebunden ist (die Core-Switches untereinander mit 10 Gbit/s), wurde Root Bridge, und PCs brauchen nach dem Einschalten 30 Sekunden bis zur Verbindung. Anlage 1 zeigt die geplanten Bridge-IDs nach der Änderung."
    ],
    "anlagen": [
@@ -6005,11 +6004,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Root Guard an den Ports der Core-Switches zu den Access-Switches: treffen dort bessere BPDUs ein, sperrt der Port, statt die Root-Rolle abzugeben",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Root Guard an den Ports der Core-Switches zu den Access-Switches: treffen dort bessere BPDUs ein, sperrt der Port, statt die Root-Rolle abzugeben",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Bridge-Priorität aller Access-Switches auf einen hohen Wert (z. B. 61440) setzen, auch in der Vorlage für neue Switches",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Bridge-Priorität aller Access-Switches auf einen hohen Wert (z. B. 61440) setzen, auch in der Vorlage für neue Switches",
         "punkte": 3
        }
       ]
@@ -6077,7 +6076,8 @@
        "Syslog für Meldungen",
        "NetFlow bzw. IPFIX für Verkehrsanalysen",
        "ICMP und Dienstprüfungen (HTTP, DNS) für Erreichbarkeit",
-       "Agenten auf Servern"
+       "Agenten auf Servern",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6098,7 +6098,8 @@
        "CPU und Speicher der Firewalls (über 90 %)",
        "freier Plattenplatz der Server (unter 15 %)",
        "Ablaufdatum von Zertifikaten (30 Tage vorher)",
-       "Temperatur und USV-Status"
+       "Temperatur und USV-Status",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6120,15 +6121,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Abhängigkeiten abbilden: keine Einzelalarme für Geräte hinter einem ausgefallenen Router",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Abhängigkeiten abbilden: keine Einzelalarme für Geräte hinter einem ausgefallenen Router",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Warn- und Kritisch-Stufen mit Eskalation nach Priorität",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Warn- und Kritisch-Stufen mit Eskalation nach Priorität",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Wartungsfenster unterdrücken Alarme, Schwellwerte regelmäßig anpassen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Wartungsfenster unterdrücken Alarme, Schwellwerte regelmäßig anpassen",
         "punkte": 2
        }
       ]
@@ -6291,7 +6292,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum für die 2,5 km Multimode nicht mehr reicht."
+       "Begründen Sie, warum für die 2,5-km-Strecke eine andere Faserart nötig ist als für die 180-m-Strecke."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -6431,11 +6432,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Weg mit Beschreibung (2 P.), z. B. Policy-Based Routing oder SD-WAN: Gäste-WLAN und Updates über Kabel, Geschäftsanwendungen über Glasfaser",
+        "text": "je richtiger Weg mit Beschreibung, z. B. Policy-Based Routing oder SD-WAN: Gäste-WLAN und Updates über Kabel, Geschäftsanwendungen über Glasfaser",
         "punkte": 2
        },
        {
-        "text": "je richtiger Weg mit Beschreibung (2 P.), z. B. Lastverteilung nach Auslastung",
+        "text": "je richtiger Weg mit Beschreibung, z. B. Lastverteilung nach Auslastung",
         "punkte": 2
        }
       ]
@@ -6532,7 +6533,8 @@
       "loesung": [
        "IPv6 nutzen",
        "eine öffentliche IPv4-Adresse beim Provider buchen",
-       "VPN-Verbindungen von innen aufbauen"
+       "VPN-Verbindungen von innen aufbauen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -6608,7 +6610,8 @@
        "Geräteinventar mit Seriennummern, Firmware und Wartungsverträgen",
        "Konfigurationssicherungen",
        "Firewall-Regelwerk mit Begründung",
-       "Ansprechpartner und Notfallhandbuch"
+       "Ansprechpartner und Notfallhandbuch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6674,15 +6677,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Dokumentation ist Teil jedes Changes",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Dokumentation ist Teil jedes Changes",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. automatische Werkzeuge wie Netzwerk-Scanner, IPAM und Konfigurationsbackups",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Werkzeuge wie Netzwerk-Scanner, IPAM und Konfigurationsbackups",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. regelmäßige Überprüfung und eindeutige Beschriftung",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. regelmäßige Überprüfung und eindeutige Beschriftung",
         "punkte": 2
        }
       ]
@@ -7212,7 +7215,7 @@
        ],
        "zeilen": [
         [
-         "10.255.0.0/31",
+         "1. Netz",
          {
           "loesung": [
            "10.255.0.0"
@@ -7227,7 +7230,7 @@
          }
         ],
         [
-         "10.255.0.2/31",
+         "2. Netz",
          {
           "loesung": [
            "10.255.0.2"
@@ -7242,7 +7245,7 @@
          }
         ],
         [
-         "10.255.0.4/31",
+         "3. Netz",
          {
           "loesung": [
            "10.255.0.4"
@@ -7365,27 +7368,19 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Adressbereich von 192.168.16.0/21."
+       "Ermitteln Sie die letzte Adresse von 192.168.16.0/21."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "erste Adresse",
-         "art": "ip",
-         "loesung": [
-          "192.168.16.0"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "letzte Adresse",
          "art": "ip",
          "loesung": [
           "192.168.23.255"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -7571,7 +7566,7 @@
    ],
    "aufgabe": {
     "titel": "Wildcard-Masken für Access-Listen bestimmen",
-    "punkte": 23,
+    "punkte": 22,
     "einleitung": [
      "Sie erstellen die Access-Liste."
     ],
@@ -7638,20 +7633,12 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Bereich, den 10.20.32.0 0.0.15.255 erfasst."
+       "Ermitteln Sie den Bereich, den ein ACL-Eintrag für 10.20.32.0 mit der Wildcard-Maske aus Teil a erfasst."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
-        {
-         "name": "erste Adresse",
-         "art": "ip",
-         "loesung": [
-          "10.20.32.0"
-         ],
-         "punkte": 1
-        },
         {
          "name": "letzte Adresse",
          "art": "ip",
@@ -7797,7 +7784,9 @@
        "form": "auswahl",
        "optionen": [
         "192.168.2.0/24",
-        "10.30.0.0/24"
+        "10.30.0.0/24",
+        "beide Netze",
+        "keines der Netze"
        ],
        "richtig": [
         0
@@ -7881,7 +7870,8 @@
        "DNS muss für A die übersetzten Adressen liefern",
        "Protokolle mit eingebetteten IP-Adressen (z. B. SIP, aktives FTP) machen Probleme",
        "Logs und Fehlersuche werden unübersichtlich",
-       "die Übersetzung muss sauber dokumentiert werden"
+       "die Übersetzung muss sauber dokumentiert werden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7903,15 +7893,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. neuen Bereich außerhalb aller Netze von A festlegen (z. B. 10.30.0.0/16)",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. neuen Bereich außerhalb aller Netze von A festlegen (z. B. 10.30.0.0/16)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. DHCP-Lease-Zeit vorher verkürzen, neuen DHCP-Bereich anlegen, statische Adressen erfassen",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. DHCP-Lease-Zeit vorher verkürzen, neuen DHCP-Bereich anlegen, statische Adressen erfassen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. DNS-Einträge, Firewall-Regeln und VPN-Netzdefinitionen anpassen, schrittweise umstellen, IPAM aktualisieren",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. DNS-Einträge, Firewall-Regeln und VPN-Netzdefinitionen anpassen, schrittweise umstellen, IPAM aktualisieren",
         "punkte": 2
        }
       ]
@@ -8076,15 +8066,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. gleicher Weg Leaf, Spine, Leaf für alle Server, gleichmäßige Latenz",
+        "text": "je richtiger Grund mit Erläuterung, z. B. gleicher Weg Leaf, Spine, Leaf für alle Server, gleichmäßige Latenz",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. ECMP nutzt alle Uplinks gleichzeitig, Spanning Tree blockiert keine Leitungen",
+        "text": "je richtiger Grund mit Erläuterung, z. B. ECMP nutzt alle Uplinks gleichzeitig, Spanning Tree blockiert keine Leitungen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. fällt ein Spine aus, sinkt die Bandbreite nur um ein Viertel",
+        "text": "je richtiger Grund mit Erläuterung, z. B. fällt ein Spine aus, sinkt die Bandbreite nur um ein Viertel",
         "punkte": 2
        }
       ]
@@ -8443,11 +8433,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Peer-Link aus mindestens zwei Leitungen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Peer-Link aus mindestens zwei Leitungen",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zusätzlicher Keepalive-Link über einen anderen Weg, bei Ausfall des Peer-Links schaltet ein Switch seine MLAG-Ports ab",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. zusätzlicher Keepalive-Link über einen anderen Weg, bei Ausfall des Peer-Links schaltet ein Switch seine MLAG-Ports ab",
         "punkte": 3
        }
       ]
@@ -8588,7 +8578,8 @@
        "mehrere parallele Übertragungen (z. B. robocopy /MT)",
        "Paketverluste prüfen",
        "häufig genutzte Dateien in der Außenstelle zwischenspeichern oder replizieren",
-       "den Weg prüfen, ob die RTT durch ungünstiges Routing unnötig hoch ist"
+       "den Weg prüfen, ob die RTT durch ungünstiges Routing unnötig hoch ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8812,15 +8803,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. keine zugesicherte Ende-zu-Ende-Qualität: zwei Anbieter mit unterschiedlicher Technik, anwendungsbezogene Pfadwahl",
+        "text": "je richtiges Risiko mit Gegenmaßnahme, z. B. keine zugesicherte Ende-zu-Ende-Qualität: zwei Anbieter mit unterschiedlicher Technik, anwendungsbezogene Pfadwahl",
         "punkte": 2
        },
        {
-        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. Filialen direkt am Internet: Firewall-Funktion und gehärtete Konfiguration je Filiale",
+        "text": "je richtiges Risiko mit Gegenmaßnahme, z. B. Filialen direkt am Internet: Firewall-Funktion und gehärtete Konfiguration je Filiale",
         "punkte": 2
        },
        {
-        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. zentraler Controller als neuer kritischer Punkt: redundant und gesichert betreiben, schrittweise Umstellung mit Pilotfiliale",
+        "text": "je richtiges Risiko mit Gegenmaßnahme, z. B. zentraler Controller als neuer kritischer Punkt: redundant und gesichert betreiben, schrittweise Umstellung mit Pilotfiliale",
         "punkte": 2
        }
       ]
@@ -9171,7 +9162,8 @@
        "Konsolenserver mit seriellen Verbindungen",
        "Fernwartungskarten (BMC) der Server",
        "eigener Zugang über Mobilfunk oder separate Leitung",
-       "eigene Stromversorgung über USV"
+       "eigene Stromversorgung über USV",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9297,15 +9289,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Zugang nur über VPN mit MFA für wenige Administratoren, keine bzw. streng gefilterte Verbindung zum Produktivnetz",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Zugang nur über VPN mit MFA für wenige Administratoren, keine bzw. streng gefilterte Verbindung zum Produktivnetz",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Standardpasswörter der BMCs und Konsolenserver ändern, Firmware aktuell, Anmeldungen zentral protokollieren",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Standardpasswörter der BMCs und Konsolenserver ändern, Firmware aktuell, Anmeldungen zentral protokollieren",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Mobilfunkzugang nur ausgehende VPN-Verbindungen oder feste Gegenstellen, Notzugang regelmäßig testen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Mobilfunkzugang nur ausgehende VPN-Verbindungen oder feste Gegenstellen, Notzugang regelmäßig testen",
         "punkte": 2
        }
       ]
@@ -9539,15 +9531,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. neuen Switch vorab im Labor mit vollständiger Konfiguration testen und Firmware aktualisieren",
+        "text": "je richtige Vorbereitung mit Erläuterung, z. B. neuen Switch vorab im Labor mit vollständiger Konfiguration testen und Firmware aktualisieren",
         "punkte": 2
        },
        {
-        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. Kabel und Ports beschriften, Zuordnungstabelle alt zu neu erstellen",
+        "text": "je richtige Vorbereitung mit Erläuterung, z. B. Kabel und Ports beschriften, Zuordnungstabelle alt zu neu erstellen",
         "punkte": 2
        },
        {
-        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. Testliste wichtiger Dienste, Nutzer und Bereitschaft informieren, Change genehmigen lassen",
+        "text": "je richtige Vorbereitung mit Erläuterung, z. B. Testliste wichtiger Dienste, Nutzer und Bereitschaft informieren, Change genehmigen lassen",
         "punkte": 2
        }
       ]
@@ -9568,7 +9560,7 @@
    ],
    "aufgabe": {
     "titel": "Volles Kamera-Subnetz ohne Umnummerierung erweitern",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Sie erweitern das Kameranetz."
     ],
@@ -9601,7 +9593,7 @@
       "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Kameranetz nicht einfach auf 192.168.60.0/23 erweitert werden kann."
+       "Begründen Sie, warum das Kameranetz nicht einfach durch ein kürzeres Präfix vergrößert werden kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -9647,7 +9639,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Lösung A: Die Drucker ziehen nach 192.168.63.0/24, das Kameranetz wird 192.168.60.0/23. Ergänzen Sie die Werte."
+       "Lösung A: Die Drucker ziehen nach 192.168.63.0/24, das Kameranetz behält seine Netzadresse und erhält das Präfix aus Teil aa. Ergänzen Sie die Werte."
       ],
       "punkte": 4,
       "antwort": {
@@ -9676,10 +9668,11 @@
          }
         ],
         [
-         "erster Host",
+         "Hostadressen (Anzahl)",
          {
           "loesung": [
-           "192.168.60.1"
+           "510",
+           "510 Hostadressen"
           ],
           "punkte": 1
          }
@@ -9703,9 +9696,9 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Lösung B: Die Kameras ziehen komplett in 192.168.62.0/23. Ergänzen Sie die Werte."
+       "Lösung B: Die Kameras ziehen komplett in das zweite mögliche Netz aus Teil b. Ergänzen Sie die Werte."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -9713,15 +9706,6 @@
         "Lösung B"
        ],
        "zeilen": [
-        [
-         "Netzadresse",
-         {
-          "loesung": [
-           "192.168.62.0"
-          ],
-          "punkte": 1
-         }
-        ],
         [
          "Broadcast",
          {
@@ -10234,7 +10218,8 @@
        "Proxy nutzen, der Verbindungen bündelt",
        "auffällige Clients mit ungewöhnlich vielen Verbindungen prüfen (Schadsoftware)",
        "IPv6 einführen",
-       "Auslastung der NAT-Tabelle ins Monitoring aufnehmen"
+       "Auslastung der NAT-Tabelle ins Monitoring aufnehmen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10263,27 +10248,19 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Adressbereich von 10.96.0.0/12."
+       "Ermitteln Sie die letzte Adresse von 10.96.0.0/12."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "erste Adresse",
-         "art": "ip",
-         "loesung": [
-          "10.96.0.0"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "letzte Adresse",
          "art": "ip",
          "loesung": [
           "10.111.255.255"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -10947,7 +10924,8 @@
        "Backupserver nicht in der Domäne, eigene Zugangsdaten mit MFA",
        "unveränderbare Kopie (Immutable Storage oder Band außer Haus)",
        "Firewall-Regeln nur für die nötigen Backup-Ports",
-       "regelmäßige Wiederherstellungstests"
+       "regelmäßige Wiederherstellungstests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11179,11 +11157,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Regel mit Erläuterung (3 P.), z. B. kein direkter Zugriff vom Büro auf Steuerungen und HMI, Schadsoftware kann sich nicht ausbreiten; kein Internetzugang für die Produktion",
+        "text": "je richtige Regel mit Erläuterung, z. B. kein direkter Zugriff vom Büro auf Steuerungen und HMI, Schadsoftware kann sich nicht ausbreiten; kein Internetzugang für die Produktion",
         "punkte": 3
        },
        {
-        "text": "je richtige Regel mit Erläuterung (3 P.), z. B. Datenaustausch nur über einen Datenserver in eigener Zone; Fernwartung nur über Jump-Host mit MFA, zeitlich begrenzt und protokolliert",
+        "text": "je richtige Regel mit Erläuterung, z. B. Datenaustausch nur über einen Datenserver in eigener Zone; Fernwartung nur über Jump-Host mit MFA, zeitlich begrenzt und protokolliert",
         "punkte": 3
        }
       ]
@@ -11207,11 +11185,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung (2 P.), z. B. Bestandsaufnahme aller OT-Geräte mit Adressen und Kommunikationsbeziehungen; Verkehr einige Tage an der Firewall protokollieren",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Bestandsaufnahme aller OT-Geräte mit Adressen und Kommunikationsbeziehungen; Verkehr einige Tage an der Firewall protokollieren",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung (2 P.), z. B. Umstellung maschinenweise im geplanten Stillstand mit Rückfallplan und Funktionstest, danach Regeln auf Sperren umstellen",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Umstellung maschinenweise im geplanten Stillstand mit Rückfallplan und Funktionstest, danach Regeln auf Sperren umstellen",
         "punkte": 2
        }
       ]
@@ -11418,11 +11396,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. zustandsbehaftete Firewall verwirft eingehende Verbindungen standardmäßig, nur Antworten und freigegebene Dienste",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. zustandsbehaftete Firewall verwirft eingehende Verbindungen standardmäßig, nur Antworten und freigegebene Dienste",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. ICMPv6 nicht pauschal sperren, Neighbor Discovery und Packet Too Big werden gebraucht; Regeln für IPv4 und IPv6 gleichwertig pflegen",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. ICMPv6 nicht pauschal sperren, Neighbor Discovery und Packet Too Big werden gebraucht; Regeln für IPv4 und IPv6 gleichwertig pflegen",
         "punkte": 3
        }
       ]
@@ -11748,7 +11726,8 @@
       "loesung": [
        "10.10.0.0/22 (fasst 10.10.0.0/24 bis 10.10.3.0/24 zusammen)",
        "10.10.8.0/24 (schließt nicht an, bleibt einzeln)",
-       "172.20.0.0/22"
+       "172.20.0.0/22",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11814,11 +11793,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. Endpoint-Schutz mit EDR oder DNS- bzw. Cloud-Webfilter auf dem Gerät, weil der Internetverkehr an Proxy und Firewall der Firma vorbeigeht",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Endpoint-Schutz mit EDR oder DNS- bzw. Cloud-Webfilter auf dem Gerät, weil der Internetverkehr an Proxy und Firewall der Firma vorbeigeht",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. Always-on-VPN mit Gerätezertifikat und nur verwaltete Geräte; oder nur bekannte Cloud-Dienste direkt, alles andere durch den Tunnel",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Always-on-VPN mit Gerätezertifikat und nur verwaltete Geräte; oder nur bekannte Cloud-Dienste direkt, alles andere durch den Tunnel",
         "punkte": 3
        }
       ]
@@ -12057,11 +12036,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Gäste-VLAN 40 nicht auf dem Switch routen, sondern an der Firewall enden lassen (oder eigene VRF), dort nur Internet erlauben",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Gäste-VLAN 40 nicht auf dem Switch routen, sondern an der Firewall enden lassen (oder eigene VRF), dort nur Internet erlauben",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Access-Listen zwischen den internen VLANs auf dem Switch, z. B. Plotter nur aus dem Client-Netz; oder Verkehr zwischen den VLANs über die Firewall führen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Access-Listen zwischen den internen VLANs auf dem Switch, z. B. Plotter nur aus dem Client-Netz; oder Verkehr zwischen den VLANs über die Firewall führen",
         "punkte": 3
        }
       ]
@@ -12267,11 +12246,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Bestandteil mit Erläuterung (3 P.), z. B. getrennte SSIDs für Lehrkräfte/Verwaltung (WPA2/WPA3-Enterprise, 802.1X), Schüler (persönliche Anmeldung oder Gerätezertifikat) und Gäste (Captive Portal)",
+        "text": "je richtiger Bestandteil mit Erläuterung, z. B. getrennte SSIDs für Lehrkräfte/Verwaltung (WPA2/WPA3-Enterprise, 802.1X), Schüler (persönliche Anmeldung oder Gerätezertifikat) und Gäste (Captive Portal)",
         "punkte": 3
        },
        {
-        "text": "je richtiger Bestandteil mit Erläuterung (3 P.), z. B. jede SSID in ein eigenes VLAN, kein Zugriff der Schüler auf das Verwaltungsnetz, Inhaltsfilter und Client-Isolation",
+        "text": "je richtiger Bestandteil mit Erläuterung, z. B. jede SSID in ein eigenes VLAN, kein Zugriff der Schüler auf das Verwaltungsnetz, Inhaltsfilter und Client-Isolation",
         "punkte": 3
        }
       ]
@@ -12290,7 +12269,8 @@
       "loesung": [
        "Speicherort der Verwaltungs- und Nutzungsdaten (Gerätenamen, MAC-Adressen), möglichst in der EU",
        "Auftragsverarbeitungsvertrag nach Art. 28 DSGVO",
-       "Einbindung des Datenschutzbeauftragten des Schulträgers"
+       "Einbindung des Datenschutzbeauftragten des Schulträgers",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12478,7 +12458,8 @@
        "Snapshots gegen versehentliches Löschen",
        "Sicherung des NAS",
        "Überwachung der Uplink-Auslastung",
-       "Internet für die Schnittplätze nur kontrolliert über die Firewall"
+       "Internet für die Schnittplätze nur kontrolliert über die Firewall",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12672,11 +12653,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. Verschlüsselung der Strecke (AES der Richtfunkeinheiten, MACsec oder IPsec), weil Funk mitgehört werden kann bzw. die Daten durch das Providernetz laufen",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Verschlüsselung der Strecke (AES der Richtfunkeinheiten, MACsec oder IPsec), weil Funk mitgehört werden kann bzw. die Daten durch das Providernetz laufen",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. Richtfunkeinheiten auf dem Dach und Übergabepunkte des Providers gegen Zugriff und Manipulation sichern, Management-Zugang absichern",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Richtfunkeinheiten auf dem Dach und Übergabepunkte des Providers gegen Zugriff und Manipulation sichern, Management-Zugang absichern",
         "punkte": 3
        }
       ]
@@ -12870,11 +12851,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zwei Core-Switches in getrennten Brandabschnitten, jeder Access-Switch mit je einer Leitung an beide (MLAG), Gateway-Redundanz per VRRP",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. zwei Core-Switches in getrennten Brandabschnitten, jeder Access-Switch mit je einer Leitung an beide (MLAG), Gateway-Redundanz per VRRP",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Server mit zwei Netzwerkkarten an zwei Switches, doppelte Netzteile an getrennten Stromkreisen, Arbeitsplätze auf zwei Access-Switches verteilt",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Server mit zwei Netzwerkkarten an zwei Switches, doppelte Netzteile an getrennten Stromkreisen, Arbeitsplätze auf zwei Access-Switches verteilt",
         "punkte": 3
        }
       ]
@@ -12894,7 +12875,8 @@
        "Switch-Stack verhält sich bei Firmware-Updates wie ein einziges Gerät",
        "beide Leitungen liegen im selben Kabelkanal",
        "Umschaltung wird nie getestet",
-       "Konfigurationsfehler wird auf beide Geräte gleichzeitig übertragen"
+       "Konfigurationsfehler wird auf beide Geräte gleichzeitig übertragen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -13175,7 +13157,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die längste Strecke, wenn der Verteiler in der Hallenmitte steht."
+       "Berechnen Sie die längste Strecke, wenn der Verteiler in der Hallenmitte steht. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13339,11 +13321,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Besonderheit mit Beschreibung (3 P.), z. B. geschirmtes Kabel (S/FTP Kat. 6A) mit Erdung und Potenzialausgleich gegen Störungen von Maschinen und Umrichtern, Abstand zu Starkstrom, Glasfaser in stark gestörten Bereichen",
+        "text": "je richtige Besonderheit mit Beschreibung, z. B. geschirmtes Kabel (S/FTP Kat. 6A) mit Erdung und Potenzialausgleich gegen Störungen von Maschinen und Umrichtern, Abstand zu Starkstrom, Glasfaser in stark gestörten Bereichen",
         "punkte": 3
        },
        {
-        "text": "je richtige Besonderheit mit Beschreibung (3 P.), z. B. Dosen und Stecker mit hoher Schutzart (IP67) gegen Staub, Öl und Wasser; Abnahme mit Messung jeder Strecke als Permanent Link und Messprotokoll",
+        "text": "je richtige Besonderheit mit Beschreibung, z. B. Dosen und Stecker mit hoher Schutzart (IP67) gegen Staub, Öl und Wasser; Abnahme mit Messung jeder Strecke als Permanent Link und Messprotokoll",
         "punkte": 3
        }
       ]
@@ -13872,11 +13854,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Einstellung mit Beschreibung (3 P.), z. B. QoS mit Vorrang für die Betriebsdaten, Kameras auf einen Strom mit geringer Auflösung begrenzen",
+        "text": "je richtige Einstellung mit Beschreibung, z. B. QoS mit Vorrang für die Betriebsdaten, Kameras auf einen Strom mit geringer Auflösung begrenzen",
         "punkte": 3
        },
        {
-        "text": "je richtige Einstellung mit Beschreibung (3 P.), z. B. Umschaltung und Rückschaltung überwachen und melden; LTE-Router ohne eingehende Freigaben, Zugang nur über VPN zur Leitwarte",
+        "text": "je richtige Einstellung mit Beschreibung, z. B. Umschaltung und Rückschaltung überwachen und melden; LTE-Router ohne eingehende Freigaben, Zugang nur über VPN zur Leitwarte",
         "punkte": 3
        }
       ]
@@ -14288,11 +14270,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. eindeutiges, unübliches Netz wählen (z. B. 10.61.34.0/24) und den DHCP-Bereich anpassen",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. eindeutiges, unübliches Netz wählen (z. B. 10.61.34.0/24) und den DHCP-Bereich anpassen",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. die 23 festen Adressen vorher erfassen, Freigaben und Firewallregeln anpassen, Umstellung außerhalb der Sprechzeiten mit Rückfallplan und Funktionstest",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. die 23 festen Adressen vorher erfassen, Freigaben und Firewallregeln anpassen, Umstellung außerhalb der Sprechzeiten mit Rückfallplan und Funktionstest",
         "punkte": 3
        }
       ]
@@ -14511,7 +14493,8 @@
        "Monitoring",
        "DNS-Einträge",
        "Firewallregeln",
-       "Adressbereiche im IP-Adressmanagement freigeben"
+       "Adressbereiche im IP-Adressmanagement freigeben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -14680,11 +14663,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Einstellung mit Beschreibung (3 P.), z. B. IPTV in eigenes VLAN nur an den Wohnungsports, nicht an Access Points; IGMP-Snooping auf allen Switches mit IGMP-Querier (z. B. am Core), Fast Leave",
+        "text": "je richtige Einstellung mit Beschreibung, z. B. IPTV in eigenes VLAN nur an den Wohnungsports, nicht an Access Points; IGMP-Snooping auf allen Switches mit IGMP-Querier (z. B. am Core), Fast Leave",
         "punkte": 3
        },
        {
-        "text": "je richtige Einstellung mit Beschreibung (3 P.), z. B. QoS mit Vorrang für das Notruf-VLAN, Notrufsystem regelmäßig testen und überwachen",
+        "text": "je richtige Einstellung mit Beschreibung, z. B. QoS mit Vorrang für das Notruf-VLAN, Notrufsystem regelmäßig testen und überwachen",
         "punkte": 3
        }
       ]
@@ -14901,7 +14884,8 @@
        "Stromversorgung über USV",
        "Trennung vom Büronetz per Firewall",
        "Fernwartung nur über gesicherten Zugang",
-       "Dokumentation der Trassen"
+       "Dokumentation der Trassen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15081,11 +15065,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung mit Beschreibung (3 P.), z. B. kürzeres Prüfintervall (z. B. 2 s) und Health Check auf eine Seite, die Anwendung und Datenbank prüft statt nur den Port",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. kürzeres Prüfintervall (z. B. 2 s) und Health Check auf eine Seite, die Anwendung und Datenbank prüft statt nur den Port",
         "punkte": 3
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung (3 P.), z. B. passive Prüfung: Server nach mehreren Fehlerantworten sofort herausnehmen, Anfrage automatisch auf einem anderen Server wiederholen",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. passive Prüfung: Server nach mehreren Fehlerantworten sofort herausnehmen, Anfrage automatisch auf einem anderen Server wiederholen",
         "punkte": 3
        }
       ]
@@ -15348,11 +15332,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Besonderheit mit Erläuterung (3 P.), z. B. Diebstahl: abschließbarer Schrank, Geräte inventarisieren, Daten nicht nur lokal speichern",
+        "text": "je richtige Besonderheit mit Erläuterung, z. B. Diebstahl: abschließbarer Schrank, Geräte inventarisieren, Daten nicht nur lokal speichern",
         "punkte": 3
        },
        {
-        "text": "je richtige Besonderheit mit Erläuterung (3 P.), z. B. Staub und Temperatur: Geräte für erweiterte Temperaturbereiche, USV für Router und Server; Gäste-WLAN für Nachunternehmer getrennt",
+        "text": "je richtige Besonderheit mit Erläuterung, z. B. Staub und Temperatur: Geräte für erweiterte Temperaturbereiche, USV für Router und Server; Gäste-WLAN für Nachunternehmer getrennt",
         "punkte": 3
        }
       ]
@@ -16266,9 +16250,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 222,
-   "firma": "Stadtwerke Hohenbruck",
+   "firma": "Stadtwerke Lerchenmoos",
    "ausgangssituation": [
-    "Die Stadtwerke Hohenbruck schützen ihr Fernwirknetz 10.40.32.0/24 mit einer erweiterten Zugriffsliste (Anlage 1), ausgehend gebunden am VLAN-Interface des Fernwirknetzes auf dem Layer-3-Switch. Netze: Verwaltung 10.40.0.0/21, Technik 10.40.8.0/22, Leitstelle 10.40.20.0/24. Der Visualisierungsserver hat 10.40.32.10, der Jump-Host der Techniker 10.40.9.25.",
+    "Die Stadtwerke Lerchenmoos schützen ihr Fernwirknetz 10.40.32.0/24 mit einer erweiterten Zugriffsliste (Anlage 1), ausgehend gebunden am VLAN-Interface des Fernwirknetzes auf dem Layer-3-Switch. Netze: Verwaltung 10.40.0.0/21, Technik 10.40.8.0/22, Leitstelle 10.40.20.0/24. Der Visualisierungsserver hat 10.40.32.10, der Jump-Host der Techniker 10.40.9.25.",
     "Vorgaben: Verwaltung und Leitstelle dürfen nur per HTTPS auf den Visualisierungsserver. Aus dem Technik-Netz darf nur der Jump-Host per SSH auf das ganze Fernwirknetz. Ping (ICMP) ist aus allen internen Netzen 10.40.0.0/16 erlaubt. Alles andere ist verboten.",
     "Die Leitstelle meldet, dass die Visualisierung nicht lädt. Die Techniker kommen nicht per SSH auf die Stationen."
    ],
@@ -16465,7 +16449,7 @@
        "20 permit tcp 10.40.0.0 0.0.7.255 host 10.40.32.10 eq 443",
        "30 permit tcp 10.40.20.0 0.0.0.255 host 10.40.32.10 eq 443",
        "40 permit icmp 10.40.0.0 0.0.255.255 10.40.32.0 0.0.0.255",
-       "50 deny ip any any log",
+       "50 deny ip any any log (oder ohne Zeile 50 das implizite deny am Ende; die eigene Zeile protokolliert verworfene Pakete)",
        "Eine eigene deny-Zeile für das Technik-Netz ist nicht nötig, weil es außer bei ICMP in keiner permit-Zeile vorkommt."
       ],
       "hinweise": [
@@ -16478,7 +16462,7 @@
         "punkte": 2
        },
        {
-        "text": "ICMP aus 10.40.0.0 0.0.255.255 und am Ende deny ip any any log",
+        "text": "ICMP aus 10.40.0.0 0.0.255.255, am Ende deny ip any any log oder das implizite deny",
         "punkte": 2
        }
       ]
@@ -16692,11 +16676,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Verteilung zusätzlich nach Ports (Layer 3 und 4), z. B. src-dst-ip-port am Switch bzw. xmit_hash_policy layer3+4 unter Linux",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Verteilung zusätzlich nach Ports (Layer 3 und 4), z. B. src-dst-ip-port am Switch bzw. xmit_hash_policy layer3+4 unter Linux",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. mehrere parallele Datenströme in der Sicherungssoftware (z. B. 8), jeder mit eigenem Quellport",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. mehrere parallele Datenströme in der Sicherungssoftware (z. B. 8), jeder mit eigenem Quellport",
         "punkte": 3
        }
       ]
@@ -16737,7 +16721,8 @@
       "loesung": [
        "jedes Gerät verteilt nur seinen eigenen Sendeverkehr: Backupserver, Switch und Speicher passend einstellen",
        "beide Seiten eines Bündels mit gleichen Einstellungen (LACP, Geschwindigkeit, VLANs)",
-       "Änderung im Wartungsfenster, danach Portstatistik erneut prüfen"
+       "Änderung im Wartungsfenster, danach Portstatistik erneut prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -16880,11 +16865,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Anforderung mit Erläuterung (3 P.), z. B. sehr geringe, gleichmäßige Laufzeiten ohne Paketverlust, sonst Aussetzer und Knackser",
+        "text": "je richtige Anforderung mit Erläuterung, z. B. sehr geringe, gleichmäßige Laufzeiten ohne Paketverlust, sonst Aussetzer und Knackser",
         "punkte": 3
        },
        {
-        "text": "je richtige Anforderung mit Erläuterung (3 P.), z. B. alle Geräte laufen im selben Takt, der über das Precision Time Protocol (PTP) verteilt wird",
+        "text": "je richtige Anforderung mit Erläuterung, z. B. alle Geräte laufen im selben Takt, der über das Precision Time Protocol (PTP) verteilt wird",
         "punkte": 3
        }
       ]
@@ -16905,14 +16890,15 @@
        "QoS nach DSCP mit strikter Priorität: PTP vor Audio vor allem anderen",
        "IGMP-Snooping mit Querier",
        "Energy Efficient Ethernet (EEE) abschalten",
-       "nur verwaltete Switches"
+       "nur verwaltete Switches",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Strecke, die der Schall in 1 ms zurücklegt. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die Strecke, die der Schall in 1 ms zurücklegt. Runden Sie auf drei Nachkommastellen. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16980,7 +16966,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die EIRP der geplanten Geräte."
+       "Berechnen Sie die EIRP der geplanten Geräte. Geben Sie das Ergebnis in dBm an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17026,7 +17012,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die höchste zulässige Sendeleistung."
+       "Berechnen Sie die höchste zulässige Sendeleistung. Geben Sie das Ergebnis in dBm an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17132,7 +17118,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Radius der ersten Fresnelzone in der Mitte. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Radius der ersten Fresnelzone in der Mitte. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17156,7 +17142,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie hoch die Sichtlinie in der Mitte mindestens über den Baumkronen liegen muss, wenn 60 % der Zone frei bleiben sollen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie hoch die Sichtlinie in der Mitte mindestens über den Baumkronen liegen muss, wenn 60 % der Zone frei bleiben sollen. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17199,11 +17185,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. belaubte Bäume dämpfen im Sommer stärker und wachsen, Messung im Winter ist zu optimistisch; DFS wechselt bei Radar den Kanal, kurze Unterbrechung",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. belaubte Bäume dämpfen im Sommer stärker und wachsen, Messung im Winter ist zu optimistisch; DFS wechselt bei Radar den Kanal, kurze Unterbrechung",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. Strecke verschlüsseln, Verwaltung der Funkgeräte in eigenem VLAN, Blitz- und Überspannungsschutz an den Masten, Ausrichtung nach Stürmen prüfen",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Strecke verschlüsseln, Verwaltung der Funkgeräte in eigenem VLAN, Blitz- und Überspannungsschutz an den Masten, Ausrichtung nach Stürmen prüfen",
         "punkte": 3
        }
       ]
@@ -17370,11 +17356,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Anforderung mit Erläuterung (3 P.), z. B. geringe Latenz und geringer Jitter, schon wenige Millisekunden fallen im Spiel auf",
+        "text": "je richtige Anforderung mit Erläuterung, z. B. geringe Latenz und geringer Jitter, schon wenige Millisekunden fallen im Spiel auf",
         "punkte": 3
        },
        {
-        "text": "je richtige Anforderung mit Erläuterung (3 P.), z. B. keine Paketverluste: kurze Wege, keine überlasteten Uplinks, Spieler nur per Kabel, kein WLAN",
+        "text": "je richtige Anforderung mit Erläuterung, z. B. keine Paketverluste: kurze Wege, keine überlasteten Uplinks, Spieler nur per Kabel, kein WLAN",
         "punkte": 3
        }
       ]
@@ -17397,11 +17383,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. getrennte VLANs für Spieler, Server, Regie und Kameras, Organisation und Kasse, Zuschauer-WLAN mit Client-Isolation, dazwischen eine Firewall",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. getrennte VLANs für Spieler, Server, Regie und Kameras, Organisation und Kasse, Zuschauer-WLAN mit Client-Isolation, dazwischen eine Firewall",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. QoS: Spielverkehr höchste Priorität, dann Livestream, dann der Rest; Update-Verkehr und Zuschauer-WLAN in der Bandbreite begrenzt",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. QoS: Spielverkehr höchste Priorität, dann Livestream, dann der Rest; Update-Verkehr und Zuschauer-WLAN in der Bandbreite begrenzt",
         "punkte": 3
        }
       ]
@@ -17439,9 +17425,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 227,
-   "firma": "Genossenschaftsbank Auental",
+   "firma": "Genossenschaftsbank Saatkorn",
    "ausgangssituation": [
-    "Die Genossenschaftsbank Auental hat an den Switchports ihrer 35 Filialen die Anmeldung nach 802.1X eingeführt. PCs melden sich mit Zertifikat an (EAP-TLS). Drucker werden über ihre MAC-Adresse zugelassen (MAB). Der RADIUS-Server weist das VLAN zu.",
+    "Die Genossenschaftsbank Saatkorn hat an den Switchports ihrer 35 Filialen die Anmeldung nach 802.1X eingeführt. PCs melden sich mit Zertifikat an (EAP-TLS). Drucker werden über ihre MAC-Adresse zugelassen (MAB). Der RADIUS-Server weist das VLAN zu.",
     "Anlage 1 zeigt die Konfiguration eines Druckerports, Anlage 2 das Protokoll des Switches nach dem Einschalten eines Druckers. Der Drucker gibt nach 60 s ohne DHCP-Antwort auf und nutzt dann eine Adresse aus 169.254.0.0/16."
    ],
    "anlagen": [
@@ -17463,7 +17449,6 @@
      "art": "text",
      "titel": "Protokoll des Switches",
      "zeilen": [
-      "07:58:12 %LINK-3-UPDOWN: Interface Gi1/0/5, changed state to up",
       "07:59:42 %DOT1X-5-FAIL: Authentication failed for client (0017.c8a4.12b0) on Interface Gi1/0/5",
       "07:59:43 %MAB-5-SUCCESS: Authentication successful for client (0017.c8a4.12b0) on Interface Gi1/0/5",
       "07:59:43 %AUTHMGR-5-VLANASSIGN: VLAN 30 assigned to Interface Gi1/0/5"
@@ -17481,7 +17466,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wartezeit vom Einschalten bis zur MAC-Prüfung. Geben Sie das Ergebnis in Sekunden an."
+       "Berechnen Sie mit Anlage 1 die Wartezeit vom Einschalten bis zur MAC-Prüfung. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17492,12 +17477,10 @@
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "1",
-       "2"
+       "1"
       ],
       "loesung": [
-       "(2 Wiederholungen + 1 Erstversuch) · 30 s = 90 s",
-       "passt zum Protokoll: 07:58:12 bis 07:59:42"
+       "(2 Wiederholungen + 1 Erstversuch) · 30 s = 90 s"
       ],
       "hinweise": [
        {
@@ -17534,36 +17517,9 @@
      },
      {
       "nr": "c",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie zwei Lösungen."
-      ],
-      "punkte": 6,
-      "angaben": 2,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 8
-      },
-      "loesung": [
-       "Lösung A: an Druckerports authentication order mab dot1x, die MAC-Adresse wird sofort geprüft.",
-       "Lösung B: dot1x timeout tx-period auf 10 s senken."
-      ],
-      "hinweise": [
-       {
-        "text": "Reihenfolge an Druckerports umdrehen (authentication order mab dot1x): MAC wird sofort geprüft",
-        "punkte": 3
-       },
-       {
-        "text": "tx-period senken, z. B. auf 10 s, damit 802.1X vor dem DHCP-Abbruch aufgibt",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wartezeit bis zur MAC-Prüfung mit tx-period 10 s. Geben Sie das Ergebnis in Sekunden an."
+       "Ein Kollege senkt die tx-period auf 10 s. Berechnen Sie die neue Wartezeit bis zur MAC-Prüfung. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17584,6 +17540,33 @@
       ]
      },
      {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Lösungen, ohne die tx-period zu ändern."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "An den Druckerports die Reihenfolge umdrehen (authentication order mab dot1x): Die MAC-Adresse wird sofort geprüft.",
+       "An den Druckerports nur MAB einrichten, oder am Drucker eine feste Adresse bzw. eine längere DHCP-Wiederholung einstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. Reihenfolge an den Druckerports umdrehen (authentication order mab dot1x), die MAC-Adresse wird sofort geprüft",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. an den Druckerports nur MAB einrichten, oder am Drucker eine feste Adresse bzw. längere DHCP-Wiederholung einstellen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
       "nr": "e",
       "operator": "nennen",
       "text": [
@@ -17597,14 +17580,15 @@
       "loesung": [
        "Tunnel-Type = VLAN (13)",
        "Tunnel-Medium-Type = 802 (6)",
-       "Tunnel-Private-Group-ID = 30"
+       "Tunnel-Private-Group-ID = 30",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Maßnahmen, die das Risiko der schwachen MAC-Anmeldung und eines RADIUS-Ausfalls begrenzen."
+       "Erläutern Sie zwei Maßnahmen, je eine gegen das Risiko der schwachen MAC-Anmeldung und eine für einen RADIUS-Ausfall."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -17618,11 +17602,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. Drucker-VLAN erreicht nur Druckserver und nötige Ports, Profiling und Alarm bei doppelter oder wandernder Drucker-MAC, ungenutzte Ports abschalten",
+        "text": "richtige Maßnahme gegen die schwache MAC-Anmeldung mit Erläuterung, z. B. Drucker-VLAN erreicht nur Druckserver und nötige Ports, Profiling und Alarm bei doppelter oder wandernder Drucker-MAC",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Erläuterung (3 P.), z. B. mindestens zwei RADIUS-Server an verschiedenen Standorten und ein kritisches VLAN mit eingeschränkten Rechten bei Ausfall aller RADIUS-Server",
+        "text": "richtige Maßnahme für einen RADIUS-Ausfall mit Erläuterung, z. B. zwei RADIUS-Server an verschiedenen Standorten oder ein kritisches VLAN mit eingeschränkten Rechten",
         "punkte": 3
        }
       ]
@@ -17814,7 +17798,7 @@
       ],
       "hinweise": [
        {
-        "text": "Hub-and-Spoke mit dynamischen Direkttunneln bei Bedarf (DMVPN Phase 3 oder SD-WAN): nur 14 Tunnel konfigurieren, direkte Wege entstehen automatisch",
+        "text": "begründete Empfehlung mit Bezug auf Aufwand, Auslastung und Laufzeit, z. B. Hub-and-Spoke mit dynamischen Direkttunneln bei Bedarf (DMVPN Phase 3 oder SD-WAN): nur 14 Tunnel konfigurieren, direkte Wege entstehen automatisch",
         "punkte": 3
        }
       ]
@@ -17837,11 +17821,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. dynamisches Routingprotokoll über die Tunnel, Filialnetze aus einem zusammenhängenden Block (z. B. 10.20.0.0/16 mit je einem /24) zum Zusammenfassen",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. dynamisches Routingprotokoll über die Tunnel, Filialnetze aus einem zusammenhängenden Block (z. B. 10.20.0.0/16 mit je einem /24) zum Zusammenfassen",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. zweiter Hub bzw. zweiter Anschluss der Zentrale, LTE-Ersatzweg in den Filialen, QoS für Sprache",
+        "text": "je richtiger Punkt mit Beschreibung, z. B. zweiter Hub bzw. zweiter Anschluss der Zentrale, LTE-Ersatzweg in den Filialen, QoS für Sprache",
         "punkte": 3
        }
       ]
@@ -18062,11 +18046,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. VMs nach Anwendung und Schutzbedarf gruppieren (Tags statt IP-Adressen), Regeln für die 46 Verbindungen zunächst nur protokollieren (Monitor-Modus)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. VMs nach Anwendung und Schutzbedarf gruppieren (Tags statt IP-Adressen), Regeln für die 46 Verbindungen zunächst nur protokollieren (Monitor-Modus)",
         "punkte": 3
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. nach einigen Wochen ohne unerwartete Treffer Standardregel auf Verweigern; neue Verbindungen nur per Änderungsantrag, Regeln dokumentieren und prüfen",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. nach einigen Wochen ohne unerwartete Treffer Standardregel auf Verweigern; neue Verbindungen nur per Änderungsantrag, Regeln dokumentieren und prüfen",
         "punkte": 3
        }
       ]
@@ -18083,8 +18067,8 @@
    "firma": "Yachtwerft Möwenkai",
    "ausgangssituation": [
     "Die Yachtwerft Möwenkai mit 280 Beschäftigten trennt mit einer Firewall Büro, Konstruktion, Server und die Produktionsnetze. Die einzelne Firewall soll durch ein HA-Paar im Aktiv/Passiv-Betrieb ersetzt werden.",
-    "Spitzenlast: 1 Gbit/s Internet und 2,5 Gbit/s zwischen den internen Zonen, alles mit IPS. Für die nächsten 5 Jahre werden 30 % Wachstum erwartet. Sitzungen: je Beschäftigtem 150, je Produktionsgerät 20, es gibt 400 Produktionsgeräte. In der Spitze entstehen 12 000 neue Sitzungen pro Sekunde.",
-    "Datenblatt je Gerät: Modell A mit Threat Protection 1,8 Gbit/s, 2 Millionen Sitzungen, 60 000 neue Sitzungen pro Sekunde; Modell B mit Threat Protection 6 Gbit/s, 8 Millionen Sitzungen. Eine Sitzungsänderung belegt auf der Synchronisationsleitung vereinfacht 256 Byte.",
+    "Spitzenlast: 1 Gbit/s Internet und 2,5 Gbit/s zwischen den internen Zonen, alles mit IPS. Für die nächsten 5 Jahre werden 30 % Wachstum erwartet. Sitzungen: je Beschäftigtem 150, je Produktionsgerät 20, es gibt 400 Produktionsgeräte. In der Spitze entstehen 15 000 neue Sitzungen pro Sekunde.",
+    "Datenblatt je Gerät: Modell A mit Threat Protection 1,8 Gbit/s, 2 Millionen Sitzungen, 60 000 neue Sitzungen pro Sekunde; Modell B mit Threat Protection 6 Gbit/s, 8 Millionen Sitzungen, 150 000 neue Sitzungen pro Sekunde. Eine Sitzungsänderung belegt auf der Synchronisationsleitung vereinfacht 256 Byte.",
     "Anlage 1 zeigt das Protokoll eines Umschalttests."
    ],
    "anlagen": [
@@ -18197,7 +18181,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei Aktiv/Passiv arbeitet immer nur ein Gerät. Auch bei Aktiv/Aktiv muss nach einem Ausfall ein Gerät alles allein tragen, deshalb zählt nie die Summe beider Geräte."
+       "Bei Aktiv/Passiv arbeitet immer nur ein Gerät. Nach einem Ausfall trägt das verbleibende Gerät alles allein, deshalb zählt nie die Summe beider Geräte."
       ],
       "hinweise": [
        {
@@ -18216,12 +18200,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Mbit/s",
-       "ergebnis": 24.58,
+       "ergebnis": 30.72,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 000 · 256 Byte = 3 072 000 Byte/s = 24,58 Mbit/s"
+       "15 000 · 256 Byte · 8 = 30 720 000 bit/s = 30,72 Mbit/s"
       ],
       "hinweise": [
        {
@@ -18234,22 +18218,22 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Synchronisation beim Datenblattmaximum von Modell A. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
+       "Berechnen Sie die Bandbreite der Synchronisation beim Datenblattmaximum von Modell B. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Mbit/s",
-       "ergebnis": 122.88,
-       "toleranz": 0.005,
+       "ergebnis": 307.2,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 000 · 256 Byte · 8 = 122,88 Mbit/s, passt in 1 GbE"
+       "150 000 · 256 Byte · 8 = 307 200 000 bit/s = 307,2 Mbit/s, passt in eine 1-GbE-Synchronisationsleitung"
       ],
       "hinweise": [
        {
-        "text": "60 000 neue Sitzungen pro Sekunde angesetzt",
+        "text": "150 000 neue Sitzungen pro Sekunde angesetzt",
         "punkte": 1
        }
       ]
@@ -18300,7 +18284,8 @@
        "Überwachung der Datenschnittstellen (Interface Monitoring)",
        "Synchronisation auf eigener Leitung mit Reserve, direkt gesteckt",
        "gleiche Firmwarestände",
-       "Umschalten regelmäßig im Wartungsfenster testen"
+       "Umschalten regelmäßig im Wartungsfenster testen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18398,11 +18383,11 @@
        "1"
       ],
       "loesung": [
-       "Die Datensicherung des NAS läuft offenbar ab 17 Uhr und füllt die Leitung. Die Videokonferenzen bekommen nur 9,6 statt 8 · 2,5 = 20 Mbit/s, Pakete werden verworfen, das Bild friert ein."
+       "Die Datensicherung des NAS läuft offenbar ab 17 Uhr und füllt die Leitung. Die Videokonferenzen bekommen zu wenig Bandbreite, Pakete werden verworfen, das Bild friert ein."
       ],
       "hinweise": [
        {
-        "text": "die Cloud-Sicherung des NAS läuft am Abend und füllt den Upload; die Videokonferenzen erhalten nur 9,6 statt 20 Mbit/s, Pakete werden verworfen",
+        "text": "die Cloud-Sicherung des NAS läuft am Abend und füllt den Upload; die Videokonferenzen erhalten zu wenig Bandbreite, Pakete werden verworfen",
         "punkte": 3
        }
       ]
@@ -18569,7 +18554,7 @@
    "herkunft": 297,
    "firma": "Getreidemühle Kornfeld",
    "ausgangssituation": [
-    "Die Getreidemühle Kornfeld hat drei Router: R1 in der Verwaltung, R2 an der Siloanlage und R3 an der Verladung. R2 und R3 melden ihre Netze per OSPF an R1. Während eines Umbaus hing die Siloanlage an einem provisorischen Router 10.40.255.6, der inzwischen abgebaut ist.",
+    "Die Getreidemühle Kornfeld hat drei Router: R1 in der Verwaltung, R2 an der Siloanlage und R3 an der Verladung. R2 und R3 melden ihre Netze per OSPF an R1. Während eines Umbaus hing die Siloanlage an einem provisorischen Router 10.40.255.6, der inzwischen abgebaut ist. Das Transfernetz 10.40.255.4/30 dorthin ist auf R1 weiter eingerichtet, die Schnittstelle ist aktiv (Switchport).",
     "Statische Routen auf R1: 10.40.8.0/22 über 10.40.255.6 und 0.0.0.0/0 über 10.40.255.14. R1 lernt per OSPF: 10.40.8.0/22 über 10.40.255.2 (R2), 10.40.10.64/26 über 10.40.255.10 (R3), 10.40.12.0/22 über 10.40.255.10 (R3).",
     "Administrative Distanz: direkt verbunden 0, statisch 1, OSPF 110.",
     "An der Verladung sollen aus 10.40.12.0/22 drei Netze entstehen: Labor 200 Geräte, Waagen und Sensorik 60 Geräte, Kameras 25 Geräte, je mit einer Gatewayadresse, der Größe nach ab der ersten Adresse."
@@ -18700,11 +18685,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine Floating Static Route mit einer Distanz größer als 110: ip route 10.40.8.0 255.255.252.0 10.40.255.18 130. Solange OSPF die Route liefert, gewinnt OSPF. Auf R2 braucht es die passende Rückroute über den Richtfunk."
+       "Eine Floating Static Route mit einer Distanz größer als 110: ip route 10.40.8.0 255.255.252.0 10.40.255.18 130. Solange OSPF die Route liefert, gewinnt OSPF."
       ],
       "hinweise": [
        {
-        "text": "Floating Static Route mit Distanz über 110, z. B. ip route 10.40.8.0 255.255.252.0 10.40.255.18 130; auf R2 passende Rückroute über den Richtfunk",
+        "text": "Floating Static Route mit Distanz über 110, z. B. ip route 10.40.8.0 255.255.252.0 10.40.255.18 130; solange OSPF die Route liefert, gewinnt OSPF",
         "punkte": 3
        }
       ]
@@ -18794,7 +18779,8 @@
       "loesung": [
        "10.40.13.96/27",
        "10.40.13.128/25",
-       "10.40.14.0/23"
+       "10.40.14.0/23",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18810,7 +18796,7 @@
    "ausgangssituation": [
     "Der Teehandel Blattgold verkauft fast nur online und betreibt Shop, Mail und VPN im eigenen Serverraum. Künftig soll ein zweiter Provider die Erreichbarkeit sichern, mit denselben öffentlichen Adressen. Der Teehandel hat das providerunabhängige Präfix 198.51.100.0/24 und das AS 64510; Provider A hat AS 64500, Provider B AS 64505 (Beispielnummern).",
     "Provider A liefert 1 Gbit/s, Provider B 500 Mbit/s. In der Spitze fließen 900 Mbit/s aus dem Shop ins Internet. Anlage 1 zeigt die geplante Konfiguration.",
-    "Das /24 wird nach VLSM aufgeteilt, größtes Netz zuerst ab der ersten Adresse: Webserver-DMZ 50 Hosts, virtuelle Adressen des Lastverteilers 20, Mail und VPN 10, Management 5 (je mit einer Gatewayadresse)."
+    "Die virtuellen Adressen des Lastverteilers liegen in 198.51.100.64/27. Gateway und die beiden Lastverteiler-Geräte belegen dort je eine Adresse."
    ],
    "anlagen": [
     {
@@ -18909,88 +18895,52 @@
      },
      {
       "nr": "d",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Netzen."
+       "Erläutern Sie in zwei Punkten, warum der Teehandel sein /24 nicht in kleinere Präfixe aufgeteilt ankündigt."
       ],
       "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Netz",
-        "Netzadresse mit Präfix"
-       ],
-       "zeilen": [
-        [
-         "Webserver-DMZ",
-         {
-          "loesung": [
-           "198.51.100.0/26",
-           "198.51.100.0 /26"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Lastverteiler",
-         {
-          "loesung": [
-           "198.51.100.64/27",
-           "198.51.100.64 /27"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Mail und VPN",
-         {
-          "loesung": [
-           "198.51.100.96/28",
-           "198.51.100.96 /28"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Management",
-         {
-          "loesung": [
-           "198.51.100.112/29",
-           "198.51.100.112 /29"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 6
       },
       "loesung": [
-       "DMZ 51 Adressen: /26 (.0 bis .63)",
-       "Lastverteiler 21: /27 (.64 bis .95)",
-       "Mail/VPN 11: /28 (.96 bis .111)",
-       "Management 6: /29 (.112 bis .119)"
+       "Provider nehmen in der Regel keine Präfixe an, die länger als /24 sind; kleinere Ankündigungen würden verworfen.",
+       "Deshalb wird das /24 als Ganzes angekündigt und nur intern aufgeteilt, z. B. per VLSM."
+      ],
+      "hinweise": [
+       {
+        "text": "Provider filtern Präfixe, die länger als /24 sind; kleinere Ankündigungen würden verworfen",
+        "punkte": 2
+       },
+       {
+        "text": "das /24 wird als Ganzes angekündigt und intern beliebig aufgeteilt, z. B. per VLSM",
+        "punkte": 2
+       }
       ]
      },
      {
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Adressen des /24 frei bleiben."
+       "Berechnen Sie, wie viele virtuelle Adressen im Netz des Lastverteilers für Dienste frei bleiben."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Adressen",
-       "ergebnis": 136,
+       "ergebnis": 27,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "belegt 64 + 32 + 16 + 8 = 120",
-       "frei 256 - 120 = 136 (198.51.100.120/29 und 198.51.100.128/25)"
+       "/27: 32 - 2 = 30 Hostadressen",
+       "30 - 1 (Gateway) - 2 (Geräte) = 27"
       ],
       "hinweise": [
        {
-        "text": "belegte Blockgrößen addiert",
+        "text": "Netz- und Broadcast-Adresse abgezogen",
         "punkte": 1
        }
       ]
@@ -19050,9 +19000,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 299,
-   "firma": "Güterverkehrszentrum Elbtor",
+   "firma": "Güterverkehrszentrum Kranhafen",
    "ausgangssituation": [
-    "Die Betreibergesellschaft des Güterverkehrszentrums Elbtor stellt den Firmen auf dem Gelände ein gemeinsames Netz bereit: einem Kühllogistiker, einem Paketdienst und der Zollstelle. Kühllogistiker und Paketdienst nutzen beide 192.168.10.0/24. Alle sollen das Torportal 10.60.15.20 erreichen, aber sich gegenseitig nicht.",
+    "Die Betreibergesellschaft des Güterverkehrszentrums Kranhafen stellt den Firmen auf dem Gelände ein gemeinsames Netz bereit: einem Kühllogistiker, einem Paketdienst und der Zollstelle. Kühllogistiker und Paketdienst nutzen beide 192.168.10.0/24. Alle sollen das Torportal 10.60.15.20 erreichen, aber sich gegenseitig nicht. Die Zollstelle nutzt 10.60.8.0/24 in einer eigenen VRF, zwischen den Mieter-VRFs und der VRF des Portals steht eine Firewall.",
     "Auf dem Core-Switch sind VRFs eingerichtet (Anlage 1).",
     "Ein neuer Mieter, eine Werkstatt, erhält 10.60.4.0/23: Büro 120 Geräte, Kameras 45, Steuerungen 30, jedes Netz zusätzlich mit Gatewayadresse, größtes Netz zuerst.",
     "Für den Zugriff auf das Portal wird der Paketdienst per 1:1-NAT auf 10.99.2.0/24 und der Kühllogistiker auf 10.99.1.0/24 umgesetzt, der Hostteil bleibt gleich."
@@ -19139,22 +19089,23 @@
        "form": "tabelle",
        "spalten": [
         "Netz",
-        "Netzadresse mit Präfix",
-        "Broadcast-Adresse"
+        "Präfixlänge",
+        "Gatewayadresse (erste Hostadresse)"
        ],
        "zeilen": [
         [
          "Büro",
          {
           "loesung": [
-           "10.60.4.0/25",
-           "10.60.4.0 /25"
+           "/25",
+           "25",
+           "255.255.255.128"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.60.4.127"
+           "10.60.4.1"
           ],
           "punkte": 1
          }
@@ -19163,14 +19114,15 @@
          "Kameras",
          {
           "loesung": [
-           "10.60.4.128/26",
-           "10.60.4.128 /26"
+           "/26",
+           "26",
+           "255.255.255.192"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.60.4.191"
+           "10.60.4.129"
           ],
           "punkte": 1
          }
@@ -19179,14 +19131,15 @@
          "Steuerungen",
          {
           "loesung": [
-           "10.60.4.192/26",
-           "10.60.4.192 /26"
+           "/26",
+           "26",
+           "255.255.255.192"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.60.4.255"
+           "10.60.4.193"
           ],
           "punkte": 1
          }
@@ -19194,9 +19147,9 @@
        ]
       },
       "loesung": [
-       "Büro 121 Adressen: /25",
-       "Kameras 46: /26",
-       "Steuerungen 31 Adressen: ein /27 hat nur 30 nutzbare, also /26",
+       "Büro 121 Adressen: 10.60.4.0/25, Gateway 10.60.4.1",
+       "Kameras 46: 10.60.4.128/26, Gateway 10.60.4.129",
+       "Steuerungen 31 Adressen: ein /27 hat nur 30 nutzbare, also 10.60.4.192/26, Gateway 10.60.4.193",
        "frei bleibt 10.60.5.0/24"
       ]
      },
@@ -19259,11 +19212,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "In der VRF des Portals gibt es nur Routen zu 10.99.1.0/24 und 10.99.2.0/24, nicht zwischen den Mietern. Eine Firewall zwischen Mietern und Portal erlaubt nur die nötigen Ports."
+       "In der VRF des Portals gibt es nur Routen zu 10.99.1.0/24, 10.99.2.0/24 und zum Netz der Zollstelle 10.60.8.0/24, aber keine Routen zwischen den Mietern. Die Firewall zwischen Mietern und Portal erlaubt nur die nötigen Ports."
       ],
       "hinweise": [
        {
-        "text": "in der VRF des Portals nur Routen zu 10.99.1.0/24 und 10.99.2.0/24, nicht zwischen den Mietern; Firewall zwischen Mietern und Portal erlaubt nur die nötigen Ports",
+        "text": "in der VRF des Portals nur Routen zu 10.99.1.0/24, 10.99.2.0/24 und zur Zollstelle 10.60.8.0/24, keine Routen zwischen den Mietern; die Firewall erlaubt nur die nötigen Ports zum Portal",
         "punkte": 3
        }
       ]
