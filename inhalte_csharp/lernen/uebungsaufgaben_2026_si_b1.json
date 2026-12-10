@@ -28413,6 +28413,1364 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u237",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 237,
+   "firma": "Freizeitpark Achterbahnland GmbH",
+   "ausgangssituation": [
+    "Die Freizeitpark Achterbahnland GmbH verkauft Tickets und Hotelübernachtungen über eine Buchungsdatenbank auf einem SQL-Datenbankserver (Wiederherstellungsmodell FULL). Gesichert wird so: Vollsicherung sonntags um 22:00 Uhr, differenzielle Sicherung Montag bis Samstag um 22:00 Uhr, Protokollsicherung alle 15 Minuten, jeweils um :10, :25, :40 und :55 Uhr.",
+    "Am Mittwoch um 14:37 Uhr hat ein fehlerhaftes Wartungsskript alle Buchungen für Juli gelöscht. Der Fehler wird um 15:05 Uhr bemerkt. Im Mittel gehen 180 Buchungen je Stunde ein, auch nach 14:37 Uhr kamen neue Buchungen hinzu."
+   ],
+   "aufgabe": {
+    "titel": "Buchungsdatenbank auf einen Zeitpunkt zurücksetzen",
+    "punkte": 25,
+    "einleitung": [
+     "Größen: Vollsicherung 400 GB, differenzielle Sicherung von Dienstag 60 GB, jede Protokollsicherung im Mittel 0,5 GB. Zurückgespielt wird mit 250 MB/s. Rechnen Sie mit 1 GB = 1.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in drei Schritten die Reihenfolge, in der Sie die Sicherungen zurückspielen, um den Stand kurz vor dem Löschen zu erreichen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Zuerst die Vollsicherung vom Sonntag, danach die differenzielle Sicherung vom Dienstag 22:00 Uhr, beide ohne die Datenbank freizugeben (NORECOVERY).",
+       "Dann alle Protokollsicherungen ab Dienstag 22:10 Uhr bis einschließlich Mittwoch 14:40 Uhr in zeitlicher Reihenfolge.",
+       "Die letzte Protokollsicherung nur bis 14:36:59 Uhr einspielen (Wiederherstellung auf einen Zeitpunkt, STOPAT), damit der Löschvorgang fehlt; erst dann die Datenbank freigeben (RECOVERY)."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung Sonntag, dann differenzielle Sicherung Dienstag",
+        "punkte": 2
+       },
+       {
+        "text": "Protokollsicherungen ab Dienstag 22:10 Uhr bis Mittwoch 14:40 Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "letzte Protokollsicherung nur bis vor 14:37 Uhr einspielen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anzahl der Protokollsicherungen, die Sie zurückspielen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Protokollsicherungen",
+       "ergebnis": 67,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Dienstag 22:10 Uhr bis Mittwoch 14:40 Uhr = 16 Stunden 30 Minuten = 66 Abstände von 15 Minuten",
+       "66 + 1 = 67 Protokollsicherungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum in Abständen von 15 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "erste Sicherung mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Zurückspielens aller Sicherungen in Minuten. Falls Sie b) nicht lösen konnten, rechnen Sie mit 60 Protokollsicherungen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 32.9,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 32.7
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "400.000 MB + 60.000 MB + 67 · 500 MB = 493.500 MB",
+       "493.500 MB / 250 MB/s = 1.974 s = 32,9 min",
+       "mit 60 Protokollsicherungen: 490.000 MB / 250 MB/s = 1.960 s = 32,7 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge aller Sicherungen in MB",
+        "punkte": 1
+       },
+       {
+        "text": "Dauer in Sekunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Buchungen verloren wären, wenn es nur die nächtlichen Sicherungen gäbe. Runden Sie auf ganze Buchungen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Buchungen",
+       "ergebnis": 2991,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Stand der letzten nächtlichen Sicherung: Dienstag 22:00 Uhr",
+       "bis Mittwoch 14:37 Uhr: 16 Stunden 37 Minuten = 997 Minuten",
+       "180 / 60 · 997 = 2.991 Buchungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum seit der differenziellen Sicherung in Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "Buchungen je Minute mit dem Zeitraum multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum Sie die Sicherungen in eine zweite Datenbank zurückspielen, statt die Produktivdatenbank zu überschreiben."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Beim Überschreiben gingen alle Buchungen nach 14:37 Uhr verloren, also die bis zur Entdeckung und die während der Wiederherstellung.",
+       "Der Verkauf kann während der Wiederherstellung weiterlaufen; nur die gelöschten Juli-Buchungen werden später übernommen.",
+       "Die wiederhergestellten Daten lassen sich vor der Übernahme in Ruhe prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. Buchungen nach dem Löschen bleiben erhalten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Verkauf läuft während der Wiederherstellung weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, mit denen Sie die gelöschten Buchungen aus der zweiten Datenbank sicher in die Produktivdatenbank übernehmen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorher das Wartungsskript stoppen, damit es nicht erneut löscht.",
+       "Nur die Juli-Buchungen per SQL übernehmen (INSERT ... SELECT mit Filter auf Juli) und dabei doppelte Schlüssel ausschließen.",
+       "Danach Anzahl und Summen der Juli-Buchungen mit der zweiten Datenbank vergleichen und den Eingriff als Change dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt, z. B. Wartungsskript vorher stoppen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt, z. B. nur Juli-Buchungen ohne doppelte Schlüssel übernehmen und prüfen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u238",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 238,
+   "firma": "Freilichttheater Mondscheinbühne e. V.",
+   "ausgangssituation": [
+    "Das Freilichttheater Mondscheinbühne e. V. verkauft seine Karten über eine eigene Webanwendung. Das Frontend läuft als Deployment in einem gemieteten Kubernetes-Cluster, die Datenbank ist ein verwalteter Dienst des Anbieters.",
+    "Ein Frontend-Pod schafft laut Lasttest höchstens 100 Anfragen je Sekunde und soll im Betrieb höchstens zu 75 % ausgelastet sein. Jeder Pod fordert (Requests) 400m CPU und 768 MiB RAM an. Ein Worker-Knoten stellt 3.500m CPU und 13.312 MiB RAM für Pods bereit; davon belegen DaemonSets für Logging und Monitoring je Knoten 300m CPU und 512 MiB RAM."
+   ],
+   "aufgabe": {
+    "titel": "Kartenverkauf auf Kubernetes skalieren",
+    "punkte": 23,
+    "einleitung": [
+     "Im Normalbetrieb kommen 200 Anfragen je Sekunde, beim Start des Vorverkaufs für die Sommersaison 1.800 Anfragen je Sekunde. Der Cluster soll den Ausfall eines Knotens verkraften (N+1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für den Vorverkaufsstart."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Frontend-Pods beim Vorverkaufsstart (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Frontend-Pods je Knoten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Knoten mit Reserve für N+1 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "nutzbar je Pod: 100 · 0,75 = 75 Anfragen je Sekunde; 1.800 / 75 = 24 Pods",
+       "frei je Knoten: 3.500m − 300m = 3.200m CPU und 13.312 MiB − 512 MiB = 12.800 MiB RAM",
+       "CPU: 3.200m / 400m = 8 Pods; RAM: 12.800 / 768 = 16,67, also 16 Pods; die CPU begrenzt auf 8 Pods je Knoten",
+       "24 / 8 = 3 Knoten für die Last, mit Reserve für einen Ausfall 4 Knoten"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Ein Horizontal Pod Autoscaler (HPA) regelt nach Anfragen je Pod mit dem Zielwert 75. In seiner Einstellung steht maxReplicas: 20. Berechnen Sie die Auslastung eines Frontend-Pods in Prozent, wenn der HPA beim Vorverkaufsstart bei dieser Grenze stehen bleibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.800 Anfragen / 20 Pods = 90 Anfragen je Pod",
+       "90 / 100 · 100 = 90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anfragen je Pod",
+        "punkte": 1
+       },
+       {
+        "text": "bezogen auf die Höchstlast eines Pods",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen der Vorverkaufsstart ohne Überlast gelingt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "maxReplicas auf mindestens 30 anheben, damit der HPA die nötigen Pods starten darf.",
+       "Vor dem bekannten Termin per Zeitplan vorab auf die nötigen Pods und Knoten skalieren, weil neue Knoten einige Minuten brauchen.",
+       "Eine Warteschlange (Wartezimmer) vor den Kartenkauf legen und das Verhalten vorher mit einem Lasttest prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. maxReplicas anheben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. vorab per Zeitplan hochskalieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Während der Saison laufen 20 Pods; ein Update wird mit maxSurge 50 % und maxUnavailable 0 ausgerollt. Eine Runde dauert 80 Sekunden. Ergänzen Sie die höchste Zahl gleichzeitig laufender Pods und die Dauer des Updates in Sekunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "gleichzeitig laufende Pods höchstens (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer des Updates in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "160"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "maxSurge 50 % von 20 = 10 zusätzliche Pods; maxUnavailable 0: höchstens 20 + 10 = 30 Pods",
+       "20 / 10 = 2 Runden · 80 s = 160 s"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Update auch gelingt, wenn gerade ein Knoten ausgefallen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Update gelingt, dauert aber länger: Auf drei Knoten passen nur 3 · 8 = 24 Pods, also können nur 4 statt 10 zusätzliche Pods gleichzeitig starten; die übrigen bleiben im Zustand Pending, bis alte Pods beendet sind. Wegen maxUnavailable 0 wird kein alter Pod vorzeitig beendet, der Verkauf läuft weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "gelingt langsamer, weil nur wenige zusätzliche Pods Platz finden; Verkauf läuft weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu eine Readiness-Probe beim Update dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein neuer Pod erhält erst Anfragen, wenn die Probe meldet, dass er bereit ist. Erst dann wird der nächste alte Pod beendet; so gehen beim Update keine Anfragen an halb gestartete Pods."
+      ],
+      "hinweise": [
+       {
+        "text": "neuer Pod erhält erst Anfragen, wenn er bereit ist",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u239",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 239,
+   "firma": "Heimtiergroßhandel Napfvoll GmbH",
+   "ausgangssituation": [
+    "Die Heimtiergroßhandel Napfvoll GmbH betreibt 42 VMs auf 3 Hosts. Die VMs belegen zusammen 14 TB. Die Sicherungssoftware sichert die VMs über den Hypervisor auf ein Backup-Repository und erreicht vereinfacht 600 MB/s. Das Backup-Fenster liegt zwischen 22 und 5 Uhr. Täglich ändern sich etwa 3 % der Datenblöcke.",
+    "Zu den VMs gehören ein SQL-Server mit der Warenwirtschaft und ein Dateiserver mit 4,5 TB. Für den Dateiserver gilt ein RTO von 1 Stunde."
+   ],
+   "aufgabe": {
+    "titel": "VM-Sicherung ins Nachtfenster bringen",
+    "punkte": 22,
+    "einleitung": [
+     "Rechnen Sie vereinfacht mit 1 TB = 1.000 GB = 1.000.000 MB. Ohne Changed Block Tracking (CBT) muss die Software jede Nacht alle Blöcke lesen; der Speicher liefert dabei 800 MB/s."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Dauer der Sicherungen in Stunden und Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vollsicherung aller VMs in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "6,48"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "inkrementelle Sicherung mit CBT in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "11,67"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "nächtliches Lesen aller Blöcke ohne CBT in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "4,86"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Vollsicherung: 14.000.000 MB / 600 MB/s = 23.333 s = 6,48 h; das Fenster hat 7 h, es bleibt wenig Reserve",
+       "mit CBT: 3 % von 14 TB = 420 GB = 420.000 MB / 600 MB/s = 700 s = 11,67 min",
+       "ohne CBT: 14.000.000 MB / 800 MB/s = 17.500 s = 4,86 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Changed Block Tracking die nächtliche Sicherung verkürzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Hypervisor merkt sich, welche Blöcke einer virtuellen Festplatte sich seit der letzten Sicherung geändert haben. Die Sicherungssoftware liest nur diese Blöcke, statt die ganze Platte zu lesen und zu vergleichen; der Produktivspeicher wird kaum belastet."
+      ],
+      "hinweise": [
+       {
+        "text": "Hypervisor merkt sich geänderte Blöcke, nur diese werden gelesen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Aufbewahrt werden 30 Tage: eine Vollsicherung und 29 inkrementelle Sicherungen. Kompression und Deduplizierung sparen vereinfacht 50 %, dazu kommen 20 % Reserve. Berechnen Sie den Platzbedarf des Repositorys in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 15.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14.000 GB + 29 · 420 GB = 26.180 GB",
+       "· 0,5 = 13.090 GB; · 1,2 = 15.708 GB = 15,71 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohdaten aus Voll- und inkrementellen Sicherungen",
+        "punkte": 1
+       },
+       {
+        "text": "Einsparung und Reserve angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Bestandteile eines vollständigen Sicherungskonzepts."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zweite Kopie an einem anderen Ort (3-2-1-Regel)",
+       "mindestens eine Kopie unveränderbar oder offline gegen Ransomware",
+       "eigenes Konto für die Sicherung ohne Domänen-Admin-Rechte",
+       "Überwachung der Sicherungsjobs",
+       "regelmäßige Wiederherstellungstests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer normalen Rücksicherung des Dateiservers in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 2.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4.500.000 MB / 600 MB/s = 7.500 s",
+       "7.500 s / 3.600 = 2,08 h; das RTO von 1 Stunde wird überschritten"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch Durchsatz",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen: eine, mit der der Dateiserver das RTO einhält, und eine, die eine saubere Wiederherstellung der SQL-Server-VM sichert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Dateiserver: Instant Recovery – die VM startet direkt aus dem Repository und ist nach wenigen Minuten erreichbar; danach wird sie im laufenden Betrieb auf den Produktivspeicher verschoben. Einzelne Dateien lassen sich auch direkt aus der Sicherung holen.",
+       "SQL-Server-VM: anwendungskonsistent sichern (VSS im Gast), Transaktionsprotokolle sichern und die Wiederherstellung der Datenbank regelmäßig testen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Dateiserver per Instant Recovery aus dem Repository starten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. SQL-Server-VM anwendungskonsistent mit VSS sichern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u240",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 240,
+   "firma": "Großwäscherei Mangelglanz GmbH",
+   "ausgangssituation": [
+    "Die Großwäscherei Mangelglanz GmbH arbeitet von Montag bis Samstag rund um die Uhr. Für den Wechsel auf einen neuen Hypervisor steht nur der Sonntag von 6 bis 22 Uhr zur Verfügung. Umziehen sollen 26 VMs; ihre virtuellen Festplatten sind mit 9,6 TB provisioniert, belegt sind 5,4 TB. Die größte VM ist das ERP-System mit 1,2 TB belegten Daten.",
+    "Das Konvertierungswerkzeug überträgt die VMs nacheinander. Über das 1-GbE-Managementnetz erreicht es vereinfacht 100 MB/s, über ein eigenes 10-GbE-Netz 500 MB/s. Kopiert es Thick-Disks, überträgt es die volle provisionierte Größe. Nach jeder VM fallen 20 Minuten Nacharbeit und Test an."
+   ],
+   "aufgabe": {
+    "titel": "VMs am Sonntag auf einen neuen Hypervisor umziehen",
+    "punkte": 24,
+    "einleitung": [
+     "Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die reine Übertragungsdauer aller VMs in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "über 1 GbE, nur belegte Daten, in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "15,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "über 1 GbE, volle provisionierte Größe, in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "26,67"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "über 10 GbE, nur belegte Daten, in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "3,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "5.400.000 MB / 100 MB/s = 54.000 s = 15,00 h",
+       "9.600.000 MB / 100 MB/s = 96.000 s = 26,67 h",
+       "5.400.000 MB / 500 MB/s = 10.800 s = 3,00 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie unter Berücksichtigung der Nacharbeit, welche Variante in das Fenster passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Nacharbeit dauert 26 · 20 min = 520 min = 8,67 h. Über 1 GbE wären es mindestens 15 h + 8,67 h = 23,67 h, mehr als die 16 Stunden des Fensters. Nur über 10 GbE mit den belegten Daten passt es: 3 h + 8,67 h = 11,67 h, gut 4 Stunden Reserve."
+      ],
+      "hinweise": [
+       {
+        "text": "nur 10 GbE mit belegten Daten passt einschließlich Nacharbeit, 1 GbE nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vorbereitungen, die Sie vor dem Sonntag treffen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zielcluster aufbauen und testen, Netze (VLANs) und Speicher wie bisher benennen.",
+       "Sicherung aller VMs prüfen und die Freigabe der Hersteller von ERP und Datenbank für den neuen Hypervisor einholen.",
+       "Paravirtualisierte Treiber des neuen Hypervisors vorab in den Windows-VMs installieren und einen Probelauf mit einer Test-VM an einem früheren Sonntag machen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Vorbereitung, z. B. Probelauf mit einer Test-VM",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Vorbereitung, z. B. Treiber vorab installieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Probleme, die nach der Konvertierung von Windows-VMs typischerweise auftreten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die VM bekommt eine neue Netzwerkkarte mit anderer MAC-Adresse; die feste IP-Adresse fehlt.",
+       "Ohne passenden Festplattentreiber startet Windows nicht.",
+       "Windows oder Software verlangen eine neue Aktivierung; alte Gastwerkzeuge des bisherigen Hypervisors müssen entfernt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Problem, z. B. neue Netzwerkkarte ohne feste IP-Adresse",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Problem, z. B. Bootfehler ohne Festplattentreiber",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange das ERP-System bei der Übertragung über 10 GbE mindestens nicht verfügbar ist, in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 60,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.200.000 MB / 500 MB/s = 2.400 s = 40 min",
+       "40 min + 20 min Nacharbeit = 60 min; die VM ist während der Übertragung ausgeschaltet"
+      ],
+      "hinweise": [
+       {
+        "text": "Übertragung der belegten Daten in Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "Nacharbeit dazugerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln für die Reihenfolge, in der Sie die VMs umziehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst unkritische VMs umziehen, um Erfahrung zu sammeln; das ERP-System erst, wenn das Verfahren sicher läuft, aber früh genug für Tests und Rückfall.",
+       "Anwendungsserver jeweils zusammen mit ihren Datenbanken umziehen, damit sie nicht über beide Systeme verteilt laufen.",
+       "Domänencontroller nicht konvertieren, sondern auf dem Zielsystem neu aufsetzen und die alten herabstufen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel, z. B. unkritische VMs zuerst",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel, z. B. Anwendung und Datenbank gemeinsam",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u241",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 241,
+   "firma": "Rehazentrum Birkenpfad GmbH",
+   "ausgangssituation": [
+    "Die Rehazentrum Birkenpfad GmbH stellt dem Pflege- und Therapiepersonal 150 nicht persistente virtuelle Desktops bereit. Nach der Abmeldung wird jeder Desktop auf den Stand des Masterimages zurückgesetzt. Die Benutzereinstellungen liegen in Profilcontainern auf einem Dateiserver.",
+    "Das Speichersystem schafft vereinfacht 6.000 IOPS. Ein Desktop erzeugt im Betrieb 12 IOPS. Während einer Anmeldung erzeugt er 90 Sekunden lang 80 IOPS, ein Neustart erzeugt 3 Minuten lang 200 IOPS."
+   ],
+   "aufgabe": {
+    "titel": "Anmeldesturm beim Schichtwechsel",
+    "punkte": 21,
+    "einleitung": [
+     "Beim Schichtwechsel um 6 Uhr melden sich 110 Personen innerhalb von 3 Minuten an; rechnen Sie mit gleichmäßig verteilten Anmeldungen. Das Masterimage hat 60 GB, jeder verknüpfte Klon braucht höchstens 8 GB zusätzlich."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für den Schichtwechsel die Zahl der Desktops in der Anmeldung und die Last in IOPS."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Desktops gleichzeitig in der Anmeldung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "55"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Last des Speichersystems in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "5540"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "110 Anmeldungen / 180 s · 90 s = 55 Desktops gleichzeitig",
+       "55 · 80 IOPS = 4.400 IOPS; übrige 150 − 55 = 95 Desktops · 12 IOPS = 1.140 IOPS",
+       "zusammen 5.540 IOPS"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Speichersystem den Schichtwechsel trägt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es reicht nur knapp: Es bleiben 460 IOPS (etwa 7,7 %) Reserve. Schon wenige Anmeldungen mehr oder ein Virenscan führen zu langen Anmeldezeiten."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht knapp, kaum Reserve für Spitzen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie den Anmeldesturm entschärfen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Desktops vor Schichtbeginn vorab starten, damit der Start nicht mit der Anmeldung zusammenfällt.",
+       "Anmeldeskripte und Profile schlank halten, damit die Anmeldung kürzer dauert und weniger I/O erzeugt.",
+       "Einen Lese-Cache im Host für das Masterimage nutzen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Desktops vorab starten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Anmeldung und Profile verschlanken",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Nach einem Update des Masterimages müssen nachts 120 Desktops neu starten, 30 weitere sind durch die Nachtschicht belegt. Das Speichersystem soll höchstens zu 80 % ausgelastet werden. Ergänzen Sie die Zahl gleichzeitiger Neustarts und die Dauer in Minuten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Desktops, die gleichzeitig starten dürfen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "22"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer des Neustarts aller 120 Desktops in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "18"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Grenze 6.000 · 0,8 = 4.800 IOPS; Nachtschicht 30 · 12 = 360 IOPS; frei 4.440 IOPS",
+       "4.440 / 200 = 22,2, also 22 Desktops gleichzeitig",
+       "120 / 22 = 5,45, also 6 Durchgänge · 3 min = 18 min"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent Speicherplatz verknüpfte Klone gegenüber vollständigen Klonen für die 150 Desktops sparen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 86,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "vollständige Klone: 150 · 60 GB = 9.000 GB",
+       "verknüpfte Klone: 60 GB + 150 · 8 GB = 1.260 GB",
+       "(9.000 − 1.260) / 9.000 · 100 = 86 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Speicherbedarf vollständiger Klone",
+        "punkte": 1
+       },
+       {
+        "text": "Speicherbedarf verknüpfter Klone",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Profilcontainer gesichert werden müssen, die Desktops aber nicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Desktops entstehen bei jeder Anmeldung neu aus dem Masterimage; gesichert wird nur das Masterimage. Die Profilcontainer enthalten die persönlichen Einstellungen und Daten jeder Person und gehen sonst verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "Desktops entstehen neu aus dem Masterimage, nur Profile enthalten persönliche Daten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u242",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 242,
+   "firma": "Lokalsender Talwelle GmbH",
+   "ausgangssituation": [
+    "Die Lokalsender Talwelle GmbH konsolidiert ihre Server. Die VMs brauchen zusammen 180 vCPU und 1.400 GB RAM. CPU wird im Verhältnis 3:1 überbucht, RAM nicht. Der Hypervisor belegt je Host 16 GB RAM. Der Cluster soll den Ausfall eines Hosts verkraften (N+1)."
+   ],
+   "aufgabe": {
+    "titel": "Wenige große oder viele kleine Hosts",
+    "punkte": 23,
+    "einleitung": [
+     "Angebot A: 3 Hosts mit je 2 CPUs zu 24 Kernen und 1.024 GB RAM, je 21.000 €, Leistungsaufnahme je 650 W.",
+     "Angebot B: 5 Hosts mit je 2 CPUs zu 12 Kernen und 512 GB RAM, je 9.500 €, Leistungsaufnahme je 400 W.",
+     "Die Virtualisierungssoftware kostet vereinfacht 150 € je Kern und Jahr. Strom wird mit 0,30 € je kWh im Dauerbetrieb (8.760 Stunden je Jahr) angesetzt. Betrachtet werden 5 Jahre."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Bedarf an Kernen und den RAM, der nach dem Ausfall eines Hosts für VMs bleibt, in GB."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "benötigte physische Kerne (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "60"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAM für VMs bei Angebot A nach Ausfall eines Hosts in GB",
+         "art": "zahl",
+         "loesung": [
+          "2016"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "RAM für VMs bei Angebot B nach Ausfall eines Hosts in GB",
+         "art": "zahl",
+         "loesung": [
+          "1984"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "180 vCPU / 3 = 60 Kerne",
+       "A: 2 · (1.024 − 16) GB = 2.016 GB, dazu 2 · 48 = 96 Kerne",
+       "B: 4 · (512 − 16) GB = 1.984 GB, dazu 4 · 24 = 96 Kerne; beide Angebote reichen"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Auslastung von Kernen und RAM im Normalbetrieb in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 64 benötigten Kernen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Auslastung der Kerne bei Angebot A in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "41,67",
+          "44,44"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Auslastung der Kerne bei Angebot B in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "50,00",
+          "53,33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Auslastung des RAM bei Angebot A in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "46,30"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Auslastung des RAM bei Angebot B in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "56,45"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "A: 3 · 48 = 144 Kerne, 60 / 144 = 41,67 %; RAM 3 · 1.008 GB = 3.024 GB, 1.400 / 3.024 = 46,30 %",
+       "B: 5 · 24 = 120 Kerne, 60 / 120 = 50,00 %; RAM 5 · 496 GB = 2.480 GB, 1.400 / 2.480 = 56,45 %",
+       "mit 64 Kernen: 44,44 % und 53,33 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Angebote über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten von Angebot A über 5 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "196623,00"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "Kosten von Angebot B über 5 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "163780,00"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "A: Kauf 3 · 21.000 € = 63.000 €; Software 144 · 150 € · 5 = 108.000 €; Strom 1,95 kW · 8.760 h · 0,30 € = 5.124,60 € je Jahr, 5 Jahre 25.623,00 €; zusammen 196.623,00 €",
+       "B: Kauf 5 · 9.500 € = 47.500 €; Software 120 · 150 € · 5 = 90.000 €; Strom 2,0 kW · 8.760 h · 0,30 € = 5.256,00 € je Jahr, 5 Jahre 26.280,00 €; zusammen 163.780,00 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Die Sendeablaufsteuerung (Playout) braucht eine VM mit 28 vCPU und 256 GB RAM. Begründen Sie, was das für die Auswahl bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine VM sollte nicht mehr vCPU haben, als ihr Host physische Kerne hat. Ein Host in B hat nur 24 Kerne, die Playout-VM passt dort nicht sinnvoll. In A hat ein Host 48 Kerne. B scheidet in dieser Form aus; entweder A wählen oder B mit größeren CPUs neu anfragen."
+      ],
+      "hinweise": [
+       {
+        "text": "B hat zu wenige Kerne je Host für die VM, A passt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Eigenschaften vieler kleiner Hosts: einen weiteren Vorteil und einen Nachteil."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorteile: Ein Ausfall trifft weniger VMs, die Reserve für N+1 ist kleiner, die Wartung eines Hosts nimmt weniger Kapazität weg.",
+       "Nachteile: mehr Rackplatz, Switchports und Verkabelung, mehr Firmware-Updates und Verwaltung, große VMs finden schwerer Platz."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Eigenschaft, z. B. Vorteil: ein Ausfall trifft weniger VMs",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Eigenschaft, z. B. Nachteil: mehr Rackplatz und Verwaltung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u243",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 243,
+   "firma": "Pollenwetterdienst Blütenstaub GmbH",
+   "ausgangssituation": [
+    "Die Pollenwetterdienst Blütenstaub GmbH berechnet Pollenflug-Vorhersagen für Allergiker-Apps. Sie betreibt 14 Dienste als Container auf 12 Knoten. Die Images liegen in einer eigenen Registry; je Dienst werden die letzten 10 Versionen aufbewahrt.",
+    "Jedes Image besteht aus drei Schichten: Basisimage einer vollständigen Linux-Distribution (780 MB), Laufzeitumgebung (320 MB) und Anwendung (60 MB). Alle Dienste nutzen dieselben Basis- und Laufzeitschichten; je Version ändert sich nur die Anwendungsschicht."
+   ],
+   "aufgabe": {
+    "titel": "Container-Images verschlanken",
+    "punkte": 24,
+    "einleitung": [
+     "Ein Sicherheitsscan meldet für das Basisimage 142 Schwachstellen, davon 3 kritisch. Ein schlankes Basisimage hätte 80 MB, die passende Laufzeitschicht 120 MB; der Scan meldet dafür 9 Schwachstellen, keine kritische.",
+     "Bei einer Prüfung fällt auf: Die Container laufen als root, das Passwort der Messdatenbank steht als ENV-Zeile im Dockerfile, und alle Deployments nutzen den Tag latest."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf der Registry in MB."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Speicherbedarf mit gemeinsamen Schichten in MB",
+         "art": "zahl",
+         "loesung": [
+          "9500"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Speicherbedarf, wenn jedes Image vollständig gespeichert würde, in MB",
+         "art": "zahl",
+         "loesung": [
+          "162400"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "gemeinsame Schichten einmal: 780 + 320 = 1.100 MB; Anwendungsschichten 14 · 10 · 60 MB = 8.400 MB; zusammen 9.500 MB",
+       "ohne gemeinsame Schichten: 140 Images · 1.160 MB = 162.400 MB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Das Basisimage wird jeden Monat mit Sicherheitsupdates neu gebaut; dabei ändern sich alle Schichten. Ergänzen Sie die Datenmenge, die für alle 14 Dienste geladen wird, in MB."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "je Knoten mit dem heutigen Image in MB",
+         "art": "zahl",
+         "loesung": [
+          "1940"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "im ganzen Cluster mit dem schlanken Image in MB",
+         "art": "zahl",
+         "loesung": [
+          "12480"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "heute je Knoten: 780 + 320 + 14 · 60 = 1.940 MB",
+       "schlank je Knoten: 80 + 120 + 840 = 1.040 MB; im Cluster 12 · 1.040 = 12.480 MB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile des schlanken Basisimages, die über den geringeren Speicherbedarf hinausgehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kleinere Angriffsfläche: deutlich weniger Schwachstellen, keine kritische, weniger Patchaufwand.",
+       "Werkzeuge, die im Image fehlen (Shell, Paketmanager), helfen auch einem Angreifer nicht.",
+       "Neue Knoten und Container starten schneller, weil weniger geladen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Vorteil, z. B. kleinere Angriffsfläche",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil, z. B. schnellerer Start neuer Container",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für jeden der drei Befunde der Prüfung das Risiko."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "root: Bricht ein Angreifer aus der Anwendung aus, hat er im Container volle Rechte und bessere Chancen auf den Host.",
+       "Passwort im Dockerfile: Es steckt in einer Imageschicht und ist für alle mit Zugriff auf die Registry lesbar.",
+       "Tag latest: Es ist nicht nachvollziehbar, welche Version läuft; ein Neustart kann ungeplant eine neue Version laden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko, z. B. root: volle Rechte nach einem Ausbruch",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko, z. B. Passwort: aus der Registry lesbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko, z. B. latest: laufende Version unklar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jeden der drei Befunde eine Abhilfe."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "root: eigenen Benutzer im Dockerfile anlegen (USER), Rechte im Deployment einschränken, Dateisystem möglichst nur lesbar.",
+       "Passwort: sofort ändern, zur Laufzeit als Secret übergeben, betroffene Images löschen.",
+       "latest: feste Versionsnummern oder Digest verwenden und Versionen über die Pipeline freigeben."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Abhilfe, z. B. root: eigener Benutzer im Dockerfile",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Abhilfe, z. B. Passwort: ändern und als Secret übergeben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Abhilfe, z. B. latest: feste Versionsnummern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
