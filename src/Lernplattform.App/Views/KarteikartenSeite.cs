@@ -130,8 +130,10 @@ public sealed class KarteikartenSeite : UserControl
             Teilzeiten.Add(("Aufbau im Hintergrund (Dauer)", aufbau));
             Teilzeiten.Add(("davon Uebersetzen (Dauer)", uebersetzen));
             Teilzeiten.Add(("Speicherbereinigung bis hier (Dauer)", (GC.GetTotalPauseDuration() - _gcBeginn).TotalMilliseconds));
+            // Weisung L-49/L-50 Punkt 3: als benannte Arbeit gemessen; zwei Bilder zeigten eine leere Flaeche (Meldung L-25, Frage)
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                using var messung = OberflaechenArbeit.Messen("Karteikarten aufbauen");
                 Teilzeiten.Add(("Oberflaeche frei", _uhr.Elapsed.TotalMilliseconds));
                 _k = karten;
                 Aufbauen(inhalte);

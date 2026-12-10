@@ -192,6 +192,10 @@ public sealed class DiagnoseTeil
             });
             if (text is not null)
             {
+                // Weisung L-49 (Plan P): erst nach dem naechsten Bild einsetzen (das Bild, in dem sich die Seite oder "Problem
+                // melden" oeffnet, wartet nicht auf den langen Text) und als eigene Arbeit in lernteil_bilder.log vermerken
+                await OberflaechenArbeit.NachDemBildAsync(_bericht);
+                using var messung = OberflaechenArbeit.Messen("Problembericht ins Textfeld");
                 _schluessel = schluessel;
                 _bericht.Text = text;
             }

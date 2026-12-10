@@ -31,6 +31,12 @@ public sealed class NotizblockSeite : UserControl
     private Lerninhalte? _inhalte;
     private Notizblock _notiz = null!;
     private StatusBuch? _buch;
+
+    /// <summary>Weisung L-55: im Hintergrund vorab gerechnet (erste Liste mit den Standard-Filtern und Uebersicht).</summary>
+    private sealed record Vorab(List<NotizEintrag> Start, Dictionary<string, Dictionary<string, int>> Uebersicht);
+
+    /// <summary>Nur waehrend des ersten Aufbaus gesetzt (<see cref="LadenAsync"/>).</summary>
+    private Vorab? _vorab;
     private List<NotizEintrag> _alle = [];
     private List<NotizEintrag> _eintraege = [];
     private string _anfrage = "";
@@ -81,20 +87,28 @@ public sealed class NotizblockSeite : UserControl
                 return;
             }
             var notiz = new Notizblock(inhalte);
-            var buch = await Task.Run(() =>
+            // Weisung L-55 (Lenovo A 1.55.4: ein Bild 403,6 ms im Notizblock kurz nach dem Oeffnen): alles Rechnen ueber den
+            // Lernstand im Hintergrund (erste Liste und Uebersicht vor dem Aufbau, Liste fuer den Suchtext danach, damit die Liste
+            // nicht spaeter erscheint); im Oberflaechen-Faden bleibt nur der Aufbau der Seite in EINEM Bild (L-53). Vorher lief die
+            // Liste "Alle" (Sortieren nach Zeit, Linux 58 ms) nach dem Aufbau im Oberflaechen-Faden und die Uebersicht im Aufbau.
+            var (buch, vorab) = await Task.Run(() =>
             {
                 _stand = Stand();   // vor dem Lesen: was danach gespeichert wird, ergibt einen neuen Stand
                 var b = Zustand.BuchLesen();
-                _ = notiz.Eintraege(b);
-                return b;
+                return (b, new Vorab(notiz.Eintraege(b), notiz.Uebersicht(b)));
             });
+            // Weisung L-49/L-50 Punkt 3: als benannte Arbeit gemessen; die Teilung in zwei Bilder zeigte einen Sprung der
+            // Bildlaufleiste (Meldung L-25, Nico L-53: ein Bild) und bleibt darum aus
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                using var messung = OberflaechenArbeit.Messen("Notizblock aufbauen");
                 _inhalte = inhalte;
                 _notiz = notiz;
                 _buch = buch;
+                _vorab = vorab;
                 Aufbauen(inhalte);
                 Neu();
+                _vorab = null;
                 foreach (var schritt in _wartend)
                 {
                     schritt();
@@ -103,10 +117,9 @@ public sealed class NotizblockSeite : UserControl
                 InhaltMs = _uhr.Elapsed.TotalMilliseconds;
             });
             // Suchtext je Frage im Hintergrund vorbereiten (die erste Suche baut sonst alle Musterantworten)
-            var alle = _notiz.Eintraege(buch, FragenStatus.Alle);
             await Task.Run(() =>
             {
-                foreach (var eintrag in alle)
+                foreach (var eintrag in notiz.Eintraege(buch, FragenStatus.Alle))
                 {
                     lock (_notiz)
                     {
@@ -304,7 +317,10 @@ public sealed class NotizblockSeite : UserControl
         var fach = _fachbereich.Wert;
         var thema = Thema;
         var quelle = _bereich.Wert;
-        _alle = _notiz.Eintraege(_buch, _status.Wert, fach, thema, quelle == FragenStatus.Alle ? null : [quelle]);
+        // Weisung L-55: beim ersten Aufbau mit den Standard-Filtern die im Hintergrund gerechnete Liste und Uebersicht
+        var vorab = _vorab is { } v && _status.Wert == FragenStatus.Ueben && fach == FragenStatus.Alle && thema == FragenStatus.Alle
+            && quelle == FragenStatus.Alle ? v : null;
+        _alle = vorab?.Start ?? _notiz.Eintraege(_buch, _status.Wert, fach, thema, quelle == FragenStatus.Alle ? null : [quelle]);
         lock (_notiz)
         {
             _eintraege = _notiz.Suchen(_alle, _anfrage);
@@ -317,7 +333,7 @@ public sealed class NotizblockSeite : UserControl
         {
             _seitenNr = 0;
         }
-        UebersichtZeigen(fach, thema);
+        UebersichtZeigen(vorab?.Uebersicht ?? _notiz.Uebersicht(_buch, fach, thema));
         UebenZeigen();
         Zeichnen();
     }
@@ -345,10 +361,9 @@ public sealed class NotizblockSeite : UserControl
         Zeichnen();
     }
 
-    private void UebersichtZeigen(string fach, string thema)
+    private void UebersichtZeigen(Dictionary<string, Dictionary<string, int>> uebersicht)
     {
         _kacheln.Children.Clear();
-        var uebersicht = _notiz.Uebersicht(_buch!, fach, thema);
         foreach (var quelle in Quellen.Alle)
         {
             var werte = uebersicht[quelle];

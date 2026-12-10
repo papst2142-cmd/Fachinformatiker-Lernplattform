@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.56.2
+Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach dem Start und beim ersten Öffnen einzelner Seiten.
+
+- Rechner und Optionen werden nach dem Start nur noch vorbereitet, wenn du gerade nichts tust (zwei Sekunden ohne Tippen, Rollen oder Seitenwechsel), und in kleinen Stücken statt in einem großen. Tippst oder rollst du, wartet die Vorbereitung.
+- Die Karten des Rechners (Subnetting, RAID, USV und die anderen) werden dabei schon einmal vermessen. Der Wechsel zum Rechner und das erste Zeigen einer anderen Rechner-Karte gehen dadurch schneller.
+- Der Problembericht wird erst nach dem Öffnen in das Textfeld gesetzt, damit sich die Seite ohne Hänger öffnet.
+- Der Notizblock rechnet seine Listen und die Übersicht beim ersten Öffnen ganz im Hintergrund. Kurz nach dem Öffnen gibt es beim Rollen dadurch keinen langen Hänger mehr; die Seite erscheint weiter in einem Stück.
+- Der Problembericht zeigt bei langsamen Bildern im Lernteil jetzt auch, was die App in diesem Moment getan hat (zum Beispiel Layout, eine bestimmte Seite vorbereiten, eine neue Fenstergröße), dazu jede längere Arbeit der Oberfläche. Unter Windows stehen dort zusätzlich die Bildraten aller Bildschirme und der Takt der Windows-Uhr.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.56.1
 Fehlerbehebung an den Türen der Stadt (im Spiel, in der neuen Darstellung und im Stadtbau-Werkzeug).
 

@@ -255,6 +255,28 @@ public partial class MainView : UserControl
         // behalten ihr Esc
         AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.AddHandler(KeyDownEvent, EscVollbild, Avalonia.Interactivity.RoutingStrategies.Bubble);
         DetachedFromVisualTree += (_, e) => (e.RootVisual as TopLevel)?.RemoveHandler(KeyDownEvent, EscVollbild);
+        // Weisung L-49 (Plan V): jede Eingabe (Zeiger, Taste, Rad) beendet die Ruhe, in der vorgebaut wird
+        AttachedToVisualTree += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is { } oben)
+            {
+                const Avalonia.Interactivity.RoutingStrategies Wege = Avalonia.Interactivity.RoutingStrategies.Tunnel | Avalonia.Interactivity.RoutingStrategies.Bubble;
+                oben.AddHandler(PointerPressedEvent, EingabeUnruhe, Wege, handledEventsToo: true);
+                oben.AddHandler(PointerMovedEvent, EingabeUnruhe, Wege, handledEventsToo: true);
+                oben.AddHandler(PointerWheelChangedEvent, EingabeUnruhe, Wege, handledEventsToo: true);
+                oben.AddHandler(KeyDownEvent, EingabeUnruhe, Wege, handledEventsToo: true);
+            }
+        };
+        DetachedFromVisualTree += (_, e) =>
+        {
+            if (e.RootVisual is TopLevel oben)
+            {
+                oben.RemoveHandler(PointerPressedEvent, EingabeUnruhe);
+                oben.RemoveHandler(PointerMovedEvent, EingabeUnruhe);
+                oben.RemoveHandler(PointerWheelChangedEvent, EingabeUnruhe);
+                oben.RemoveHandler(KeyDownEvent, EingabeUnruhe);
+            }
+        };
         // Patch A 0.41.1 (Sammelliste 218): am Handy den Wunsch "Systemleisten aus" an Avalonia geben, damit er nach dem
         // Start und nach der Rueckkehr aus dem Hintergrund bleibt (Lernplattform.Spiel.Vollbild.Leisten). Am PC hat
         // Avalonia keinen InsetsManager (Windows, X11, macOS: null), dort aendert sich nichts.
@@ -264,7 +286,13 @@ public partial class MainView : UserControl
             Lernplattform.Spiel.Vollbild.LeistenMerken();
         };
 
-        SizeChanged += (_, e) => AufbauWaehlen(e.NewSize.Width);
+        SizeChanged += (_, e) =>
+        {
+            // Weisung L-49: neue Fenstergroesse (z. B. Bildschirmtastatur) steht beim naechsten langsamen Bild in lernteil_bilder.log
+            Programm.OberflaechenArbeit.Ereignis(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"Fenstergröße {e.PreviousSize.Width:F0}×{e.PreviousSize.Height:F0} -> {e.NewSize.Width:F0}×{e.NewSize.Height:F0}"));
+            AufbauWaehlen(e.NewSize.Width);
+        };
         Schrift.Geaendert += SchriftGeaendert;
         DetachedFromVisualTree += (_, _) => Schrift.Geaendert -= SchriftGeaendert;
         AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ =>
@@ -295,6 +323,8 @@ public partial class MainView : UserControl
     }
 
     public bool Breit => _breit ?? true;
+
+    private static void EingabeUnruhe(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Programm.Vorbauen.Unruhe();
 
     private static void EscVollbild(object? sender, KeyEventArgs e)
     {
@@ -831,6 +861,9 @@ public partial class MainView : UserControl
     /// <summary>
     /// Weisung L-46 Frage 2a: nach dem ersten Bild und erst nach dem Laden der Lerninhalte Rechner und Optionen einzeln im
     /// Leerlauf bauen und unsichtbar in den Stapel legen; nie bei knappem Speicher (<see cref="Programm.Vorbauen.SpeicherKnapp"/>).
+    /// Weisung L-49 (Plan V): jedes Stueck nur in Ruhe (<see cref="Programm.Vorbauen.Ruhig"/>) und als eigener Auftrag: Bauen
+    /// (Optionen je Gruppe), Einhaengen, Vorvermessen (Rechner je Karte). Oeffnet jemand die Seite vorher, baut sie sich wie
+    /// immer und das Vorbauen hoert auf.
     /// </summary>
     private async Task VorbauenAsync()
     {
@@ -839,37 +872,135 @@ public partial class MainView : UserControl
             await Programm.Zustand.Inhalte;
             foreach (var id in (string[])[Seiten.Rechner, Seiten.Optionen])
             {
-                // zwischen den Seiten Luft fuer Eingaben lassen, dann bis zum Leerlauf warten
-                await Task.Delay(TimeSpan.FromSeconds(1));
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    if (_seiten.ContainsKey(id))
-                    {
-                        return;
-                    }
-                    if (Programm.Vorbauen.SpeicherKnapp())
-                    {
-                        Programm.Vorbauen.Notiere("Vorbauen " + id + " ausgelassen: Speicher knapp");
-                        return;
-                    }
-                    var speicher = Programm.Vorbauen.Speicher();
-                    var uhr = Stopwatch.StartNew();
-                    var seite = Seite(id);
-                    if (!_stapel.Children.Contains(seite))
-                    {
-                        SeitenSicht.AlsSeite(seite);
-                        seite.IsVisible = false;
-                        _stapel.Children.Add(seite);
-                    }
-                    _vorgebaut.Add(id);
-                    Programm.Vorbauen.Notiere(Programm.Vorbauen.Zeile(id, uhr.Elapsed.TotalMilliseconds, speicher, Programm.Vorbauen.Speicher()));
-                }, DispatcherPriority.ApplicationIdle);
+                await VorbauenSeiteAsync(id);
             }
         }
         catch (Exception fehler)
         {
             Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
         }
+    }
+
+    private async Task VorbauenSeiteAsync(string id)
+    {
+        var teile = new List<(string Teil, double Ms, double Jit)>();
+        (double Arbeit, double Verwaltet) speicher = default;
+        Control? seite = null;
+        OptionenSeite? optionen = null;
+        var ok = await VorbauStueckAsync(id, "bauen", teile, () =>
+        {
+            if (_seiten.ContainsKey(id))
+            {
+                return false;
+            }
+            if (Programm.Vorbauen.SpeicherKnapp())
+            {
+                Programm.Vorbauen.Notiere("Vorbauen " + id + " ausgelassen: Speicher knapp");
+                return false;
+            }
+            speicher = Programm.Vorbauen.Speicher();
+            seite = id == Seiten.Optionen
+                ? optionen = new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe),
+                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true)
+                : new RechnerSeite(stueckweise: true);
+            (seite as RechnerSeite)?.TeileLoesen();   // Karten kommen einzeln beim Vorvermessen zurueck
+            return true;
+        });
+        // Rechner: erste USV-Aufgabe und Empfehlung als eigenes Stueck
+        if (ok && seite is RechnerSeite nachholen)
+        {
+            ok = await VorbauStueckAsync(id, "rechnen", teile, () =>
+            {
+                nachholen.Nachholen();
+                return !_seiten.ContainsKey(id);
+            });
+        }
+        var weiter = optionen is not null;
+        while (ok && weiter)
+        {
+            ok = await VorbauStueckAsync(id, "Gruppe", teile, () =>
+            {
+                weiter = optionen!.GruppeBauen();
+                return !_seiten.ContainsKey(id);
+            });
+        }
+        ok = ok && await VorbauStueckAsync(id, "einhaengen", teile, () =>
+        {
+            if (_seiten.ContainsKey(id) || seite is null)
+            {
+                return false;
+            }
+            _seiten[id] = seite;
+            SeitenSicht.AlsSeite(seite);
+            seite.IsVisible = false;
+            _stapel.Children.Add(seite);
+            _vorgebaut.Add(id);
+            return true;
+        });
+        var zahl = seite is RechnerSeite r ? r.VorvermessenTeile : 1;
+        for (var i = 0; ok && i < zahl; i++)
+        {
+            var teil = i;
+            ok = await VorbauStueckAsync(id, "vorvermessen", teile, () =>
+            {
+                var groesse = _stapel.Bounds.Size;
+                if (seite is null || seite.IsVisible || !_stapel.Children.Contains(seite) || groesse.Width <= 0 || groesse.Height <= 0)
+                {
+                    return false;
+                }
+                if (seite is RechnerSeite rechner)
+                {
+                    rechner.Vorvermessen(teil, groesse);
+                }
+                else
+                {
+                    try
+                    {
+                        seite.IsVisible = true;
+                        seite.Measure(groesse);
+                        seite.Arrange(new Rect(groesse));
+                    }
+                    finally
+                    {
+                        seite.IsVisible = false;
+                    }
+                }
+                return true;
+            });
+        }
+        if (teile.Count > 0)
+        {
+            Programm.Vorbauen.Notiere(Programm.Vorbauen.Zeile(id, teile, speicher, Programm.Vorbauen.Speicher())
+                + (ok ? "" : " (abgebrochen: Seite vorher geoeffnet)"));
+        }
+    }
+
+    /// <summary>
+    /// Weisung L-49: ein Stueck Vorbauen als eigener Auftrag im Oberflaechen-Faden, erst nach einer kurzen Pause und in Ruhe;
+    /// Dauer kommt in <paramref name="teile"/> und als benannte Arbeit in lernteil_bilder.log. Rueckgabe des Schritts: false =
+    /// aufhoeren.
+    /// </summary>
+    private static async Task<bool> VorbauStueckAsync(string id, string teil, List<(string Teil, double Ms, double Jit)> teile, Func<bool> schritt)
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(250));
+        await Programm.Vorbauen.RuheAbwartenAsync();
+        return await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            var ab = Stopwatch.GetTimestamp();
+            var jit = System.Runtime.JitInfo.GetCompilationTime(currentThread: true);
+            Programm.Vorbauen.ImStueck = true;
+            try
+            {
+                return schritt();
+            }
+            finally
+            {
+                Programm.Vorbauen.ImStueck = false;
+                var ms = Stopwatch.GetElapsedTime(ab).TotalMilliseconds;
+                teile.Add((teil, ms, (System.Runtime.JitInfo.GetCompilationTime(currentThread: true) - jit).TotalMilliseconds));
+                Programm.OberflaechenArbeit.Fertig("Vorbauen " + id + " " + teil, ms);
+            }
+        }, DispatcherPriority.ApplicationIdle);
     }
 
     /// <summary>Unsichtbare Seiten im Stapel (Gegenprobe L-46 im Start-Test).</summary>
