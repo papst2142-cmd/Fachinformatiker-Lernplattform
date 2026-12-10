@@ -14819,7 +14819,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die benötigte Scheinleistung ohne Reserve in VA (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 450 W."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 400 W."
       ],
       "punkte": 2,
       "antwort": {
@@ -14828,15 +14828,15 @@
        "ergebnis": 538.89,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 500.00
+       "ersatz_ergebnis": 444.44
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (450 W) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (400 W) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "485 W / 0,9 = 538,89 VA",
-       "Mit dem Vorgabewert (450 W): 450 W / 0,9 = 500,00 VA"
+       "Mit dem Vorgabewert (400 W): 400 W / 0,9 = 444,44 VA"
       ],
       "hinweise": [
        {
@@ -14906,7 +14906,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die rechnerische Überbrückungszeit in Minuten (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 450 W."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 400 W."
       ],
       "punkte": 3,
       "antwort": {
@@ -14915,15 +14915,15 @@
        "ergebnis": 30.93,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 33.33
+       "ersatz_ergebnis": 37.50
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (450 W) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (400 W) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "250 Wh / 485 W = 0,51546 h; 0,51546 h · 60 = 30,93 min",
-       "Mit dem Vorgabewert (450 W): 250 Wh / 450 W · 60 = 33,33 min (ohne Zwischenrunden)"
+       "Mit dem Vorgabewert (400 W): 250 Wh / 400 W = 0,625 h; 0,625 h · 60 = 37,50 min"
       ],
       "hinweise": [
        {
@@ -32270,7 +32270,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die kritische Menge, ab der die Eigenleistung günstiger ist als die Fremdleistung, auf ganze Geräte aufgerundet.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 48,00 € je Gerät."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 50,00 € je Gerät."
       ],
       "punkte": 3,
       "antwort": {
@@ -32279,16 +32279,16 @@
        "ergebnis": 156,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 175
+       "ersatz_ergebnis": 191
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Technikerkosten von 48,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Ersparnis je Gerät: 72,00 € − 45,00 € = 27,00 €",
        "4.200,00 € / 27,00 € = 155,6, aufgerundet also 156 Geräte",
-       "Mit dem Vorgabewert (Technikerkosten von 48,00 € je Gerät): 4.200,00 € / (72,00 € − 48,00 €) = 175 Geräte"
+       "Mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät): 4.200,00 € / (72,00 € − 50,00 €) = 190,9, aufgerundet 191 Geräte"
       ],
       "hinweise": [
        {
@@ -32306,7 +32306,7 @@
       "operator": "berechnen",
       "text": [
        "Im nächsten Jahr kommen 100 Geräte dazu. Berechnen Sie für insgesamt 220 Geräte die Ersparnis der Eigenleistung in Prozent der Kosten der Fremdleistung (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 48,00 € je Gerät."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 50,00 € je Gerät."
       ],
       "punkte": 4,
       "antwort": {
@@ -32315,17 +32315,17 @@
        "ergebnis": 10.98,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 6.82
+       "ersatz_ergebnis": 4.04
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Technikerkosten von 48,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Eigenleistung: 4.200,00 € + 220 · 45,00 € = 14.100,00 €",
        "Fremdleistung: 220 · 72,00 € = 15.840,00 €",
        "Ersparnis: 15.840,00 € − 14.100,00 € = 1.740,00 €; 1.740,00 € / 15.840,00 € · 100 % = 10,98 %",
-       "Mit dem Vorgabewert (Technikerkosten von 48,00 € je Gerät): 4.200,00 € + 220 · 48,00 € = 14.760,00 €; (15.840,00 € − 14.760,00 €) / 15.840,00 € · 100 % = 6,82 %"
+       "Mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät): 4.200,00 € + 220 · 50,00 € = 15.200,00 €; (15.840,00 € − 15.200,00 €) / 15.840,00 € · 100 % = 4,04 %"
       ],
       "hinweise": [
        {
@@ -34701,7 +34701,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Festplattenkosten je Sicherung im ersten Jahr in € (zwei Nachkommastellen).",
-       "Falls Sie b oder c nicht gelöst haben, rechnen Sie mit 24 Festplatten zu je 75,00 €."
+       "Falls Sie b oder c nicht gelöst haben, rechnen Sie mit 24 Festplatten zu je 80,00 €."
       ],
       "punkte": 3,
       "antwort": {
@@ -34710,16 +34710,16 @@
        "ergebnis": 6.00,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 7.20
+       "ersatz_ergebnis": 7.68
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Wer mit den Vorgabewerten (24 Festplatten zu je 75,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (24 Festplatten zu je 80,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Festplattenkosten: 20 · 75,00 € = 1.500,00 €",
        "1.500,00 € / 250 Sicherungen = 6,00 €",
-       "Mit den Vorgabewerten (24 Festplatten zu je 75,00 €): 24 · 75,00 € = 1.800,00 €; 1.800,00 € / 250 = 7,20 €"
+       "Mit den Vorgabewerten (24 Festplatten zu je 80,00 €): 24 · 80,00 € = 1.920,00 €; 1.920,00 € / 250 = 7,68 €"
       ],
       "hinweise": [
        {
@@ -36113,7 +36113,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für 10 Jahre in GB (zwei Nachkommastellen).",
+       "Berechnen Sie den Speicherbedarf für 10 Jahre in GB mit dem ungerundeten Wert aus a (zwei Nachkommastellen).",
        "Falls Sie a nicht gelöst haben, rechnen Sie mit 16.000.000 Byte je Bild."
       ],
       "punkte": 3,
@@ -36552,7 +36552,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Kabel wird gegen ein für 5 A ausgelegtes Kabel getauscht. Verschwindet die Meldung und zeigt das Notebook bzw. ein USB-Messgerät eine höhere Ladeleistung, war das Kabel die Ursache. Das Ergebnis wird im Ticket dokumentiert."
+       "Das Kabel wird gegen ein für 5 A ausgelegtes Kabel getauscht. Zeigt das Notebook bzw. ein USB-Messgerät danach eine höhere Ladeleistung (bis zu 65 W statt höchstens 60 W), war das Kabel die Ursache. Die Meldung kann bleiben, weil auch 65 W unter der Leistung des Original-Netzteils liegen. Das Ergebnis wird im Ticket dokumentiert."
       ],
       "hinweise": [
        {
@@ -36560,7 +36560,7 @@
         "punkte": 1
        },
        {
-        "text": "die Meldung und die angezeigte Ladeleistung vorher und nachher vergleichen",
+        "text": "die angezeigte Ladeleistung vorher und nachher vergleichen: sie steigt von höchstens 60 W auf bis zu 65 W",
         "punkte": 1
        },
        {
@@ -37166,7 +37166,7 @@
    "firma": "Zweiradhandel Pedalwerk",
    "ausgangssituation": [
     "Der Zweiradhandel Pedalwerk ersetzt seine alte Registrierkasse durch ein PC-Kassensystem mit Kassen-PC und Touchscreen, Bondrucker, Kassenschublade, Barcodescanner, Kundendisplay und dem vorhandenen Kartenterminal.",
-    "Beim Test lehnt die Software einen Artikel mit dem Etikett 4.006.381.333.937 (EAN-13) ab. Die Prüfziffer (13. Stelle) wird so gebildet: Die ersten 12 Ziffern werden abwechselnd mit 1 und 3 gewichtet, beginnend mit 1. Die Prüfziffer ergänzt die Summe zum nächsten Vielfachen von 10."
+    "Beim Test lehnt die Software einen Artikel mit dem Etikett 2174509362847 (EAN-13) ab. Die Prüfziffer (13. Stelle) wird so gebildet: Die ersten 12 Ziffern werden abwechselnd mit 1 und 3 gewichtet, beginnend mit 1. Die Prüfziffer ergänzt die Summe zum nächsten Vielfachen von 10."
    ],
    "aufgabe": {
     "titel": "PC-Kasse mit Barcodescanner einrichten",
@@ -37185,13 +37185,13 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 89,
+       "ergebnis": 79,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 · 1 + 0 · 3 + 0 · 1 + 6 · 3 + 3 · 1 + 8 · 3 + 1 · 1 + 3 · 3 + 3 · 1 + 3 · 3 + 9 · 1 + 3 · 3",
-       "4 + 0 + 0 + 18 + 3 + 24 + 1 + 9 + 3 + 9 + 9 + 9 = 89"
+       "2 · 1 + 1 · 3 + 7 · 1 + 4 · 3 + 5 · 1 + 0 · 3 + 9 · 1 + 3 · 3 + 6 · 1 + 2 · 3 + 8 · 1 + 4 · 3",
+       "2 + 3 + 7 + 12 + 5 + 0 + 9 + 9 + 6 + 6 + 8 + 12 = 79"
       ],
       "hinweise": [
        {
@@ -37225,7 +37225,7 @@
        "text": "Wer mit dem Vorgabewert (einer gewichteten Summe von 94) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "nächstes Vielfaches von 10 nach 89 ist 90: 90 − 89 = 1",
+       "nächstes Vielfaches von 10 nach 79 ist 80: 80 − 79 = 1",
        "Mit dem Vorgabewert (einer gewichteten Summe von 94): nächstes Vielfaches von 10 ist 100: 100 − 94 = 6"
       ],
       "hinweise": [
