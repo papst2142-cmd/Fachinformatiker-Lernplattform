@@ -2241,7 +2241,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Sprints das Team für das restliche Backlog voraussichtlich braucht."
+       "Berechnen Sie, wie viele Sprints das Team für das restliche Backlog voraussichtlich braucht. Falls Sie da) nicht lösen konnten, rechnen Sie mit 21 Story Points je Sprint."
       ],
       "punkte": 2,
       "antwort": {
@@ -2249,7 +2249,12 @@
        "einheit": "Sprints",
        "ergebnis": 7,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "168 / 24 = 7 Sprints"
@@ -2265,7 +2270,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die voraussichtliche Restdauer in Wochen."
+       "Berechnen Sie die voraussichtliche Restdauer in Wochen. Falls Sie db) nicht lösen konnten, rechnen Sie mit 6 Sprints."
       ],
       "punkte": 2,
       "antwort": {
@@ -2273,7 +2278,12 @@
        "einheit": "Wochen",
        "ergebnis": 14,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
+      },
+      "ersatzwert": {
+       "bezug": "1db",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "7 Sprints · 2 Wochen = 14 Wochen"
@@ -3504,7 +3514,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Hosts, die allein für den Arbeitsspeicher nötig ist (ohne Ausfallreserve)."
+       "Ermitteln Sie die Zahl der Hosts, die allein für den Arbeitsspeicher nötig ist (ohne Ausfallreserve). Falls Sie a) nicht lösen konnten, rechnen Sie mit 600 GB Arbeitsspeicher."
       ],
       "punkte": 2,
       "antwort": {
@@ -3512,7 +3522,12 @@
        "einheit": "Hosts",
        "ergebnis": 2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "360 GB / 256 GB = 1,41, also 2 Hosts"
@@ -4785,7 +4800,7 @@
     "titel": "Credential Stuffing am Kundenportal abwehren",
     "punkte": 20,
     "einleitung": [
-     "Jede Kombination aus der Liste wurde genau einmal versucht. Das Portal sperrt ein Konto nach fünf Fehlversuchen für 15 Minuten."
+     "Die Liste enthält je E-Mail-Adresse ein Passwort; jede Kombination wurde genau einmal versucht. Die meisten Adressen haben kein Konto im Portal. Das Portal sperrt ein Konto nach fünf Fehlversuchen für 15 Minuten."
     ],
     "teile": [
      {
@@ -4865,11 +4880,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Jede Kombination wird nur einmal versucht; je Konto fallen also kaum Fehlversuche an. Die Sperre greift erst nach fünf Fehlversuchen am selben Konto und wird deshalb fast nie ausgelöst."
+       "Jede Adresse wird nur mit einem einzigen Passwort versucht, die meisten Versuche treffen gar kein Konto. Je bestehendem Konto fällt also höchstens ein Fehlversuch an; die Sperre greift erst nach fünf Fehlversuchen am selben Konto und wird deshalb nie ausgelöst."
       ],
       "hinweise": [
        {
-        "text": "je Konto nur ein Versuch, Sperrgrenze wird nicht erreicht",
+        "text": "je Konto höchstens ein Versuch, Sperrgrenze wird nicht erreicht",
         "punkte": 3
        }
       ]
@@ -4921,7 +4936,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Sofortmaßnahmen für die übernommenen Konten."
+       "Nennen Sie vier Angaben, mit denen Sie die betroffenen Kunden informieren."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -4929,11 +4944,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Passwörter zurücksetzen bzw. Konten sperren",
-       "alle Sitzungen beenden",
-       "Änderungen an Adresse und Zahlungsdaten prüfen",
-       "betroffene Kunden informieren",
-       "beteiligte IP-Adressen sperren",
+       "Art der Verletzung: Konto mit Zugangsdaten aus einem fremden Datenleck übernommen",
+       "Name und Kontaktdaten des Datenschutzbeauftragten oder einer Anlaufstelle",
+       "wahrscheinliche Folgen, z. B. Einsicht in Bestellungen und Adressdaten",
+       "ergriffene Maßnahmen, z. B. Passwort zurückgesetzt und Sitzungen beendet",
+       "Empfehlung: Passwort bei allen Diensten ändern, an denen es ebenfalls genutzt wurde",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -5184,7 +5199,7 @@
       "nr": "b",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Gestaltungsregeln, damit die Kampagne wirkt und niemanden bloßstellt, außer der Lernseite nach einem Klick."
+       "Nennen Sie außer der Lernseite nach einem Klick drei Gestaltungsregeln, damit die Kampagne wirkt und niemanden bloßstellt."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -7533,22 +7548,13 @@
          "loesung": [
           "6,0"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "HDD-Stufe für die übrigen Daten in TB",
-         "art": "zahl",
-         "loesung": [
-          "35,2"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "heiß: 40 TB · 0,12 = 4,8 TB",
-       "SSD-Stufe: 4,8 TB · 1,25 = 6 TB",
-       "HDD-Stufe: 40 TB − 4,8 TB = 35,2 TB"
+       "SSD-Stufe: 4,8 TB · 1,25 = 6 TB"
       ]
      },
      {
@@ -7588,7 +7594,7 @@
        ]
       },
       "loesung": [
-       "Tiering: 6 · 180 € + 35,2 · 30 € = 1.080 € + 1.056 € = 2.136 €",
+       "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080 € + 1.056 € = 2.136 €",
        "All-Flash: 40 · 180 € = 7.200 €",
        "Einsparung 5.064 €; 5.064 / 7.200 = 70,33 %"
       ]
@@ -9518,7 +9524,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Kernlizenzen für zehn VMs je Host."
+       "Ergänzen Sie die Zahl der Kernlizenzen für zehn VMs je Host. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Kernlizenzen je Host für eine vollständige Lizenzierung."
       ],
       "punkte": 4,
       "antwort": {
@@ -9528,7 +9534,8 @@
          "name": "Standard: Kernlizenzen je Host (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "120"
+          "120",
+          "100"
          ],
          "punkte": 2
         },
@@ -9536,7 +9543,8 @@
          "name": "Standard: Kernlizenzen für den Cluster (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "240"
+          "240",
+          "200"
          ],
          "punkte": 1
         },
@@ -9544,7 +9552,8 @@
          "name": "Datacenter: Kernlizenzen für den Cluster (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "48"
+          "48",
+          "40"
          ],
          "punkte": 1
         }
@@ -9626,7 +9635,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Kernlizenzen je Host für eine vollständige Lizenzierung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9634,11 +9643,16 @@
        "einheit": "€",
        "ergebnis": 23520,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 19600
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
        "14 / 2 = 7 Lizenzierungen je Host, 7 · 24 = 168 je Host, 336 für beide",
        "336 · 70 € = 23.520 €"
@@ -11756,7 +11770,7 @@
    ],
    "aufgabe": {
     "titel": "Datensicherung selbst betreiben oder als Managed Service",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "Ein Jahr hat 46 Arbeitswochen."
     ],
@@ -11785,15 +11799,7 @@
          "loesung": [
           "11960,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Eigenbetrieb: gesamt in €",
-         "art": "zahl",
-         "loesung": [
-          "17960,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Managed Service: gesamt in €",
@@ -11811,7 +11817,6 @@
       "loesung": [
        "Abschreibung: 18.000 € / 5 = 3.600 €",
        "Aufwand: 4 h · 46 · 65 € = 11.960 €",
-       "Eigenbetrieb: 3.600 + 2.400 + 11.960 = 17.960 €",
        "Managed Service: 1.350 € · 12 = 16.200 €, plus 3.000 € / 5 = 600 €, gesamt 16.800 €"
       ]
      },
@@ -11821,7 +11826,7 @@
       "text": [
        "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
@@ -11830,9 +11835,14 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
+       "Eigenbetrieb: 3.600 € + 2.400 € + 11.960 € = 17.960 €",
        "17.960 € − 16.800 € = 1.160 €; der Managed Service ist günstiger"
       ],
       "hinweise": [
+       {
+        "text": "Eigenbetrieb gesamt einschließlich Wartung",
+        "punkte": 1
+       },
        {
         "text": "Differenz gebildet",
         "punkte": 1
@@ -14315,15 +14325,7 @@
          "loesung": [
           "1080,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "neues Betriebsergebnis im Monat in €",
-         "art": "zahl",
-         "loesung": [
-          "3000,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "langfristige Preisuntergrenze je Arbeitsplatz in €",
@@ -14337,8 +14339,7 @@
       },
       "loesung": [
        "42 € − 33 € = 9 €",
-       "120 · 9 € = 1.080 €",
-       "1.920 € + 1.080 € = 3.000 €",
+       "120 · 9 € = 1.080 € (neues Betriebsergebnis 1.920 € + 1.080 € = 3.000 €)",
        "langfristig: 33 € + 6.400 € / 640 = 33 € + 10 € = 43 €"
       ]
      },
@@ -14434,7 +14435,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Die Praxis behält das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie die Beträge netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Die Praxis behält das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie den geminderten Preis netto in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -14446,21 +14447,12 @@
          "loesung": [
           "1760,00"
          ],
-         "punkte": 2
-        },
-        {
-         "name": "Erstattung an die Praxis in €",
-         "art": "zahl",
-         "loesung": [
-          "440,00"
-         ],
-         "punkte": 1
+         "punkte": 3
         }
        ]
       },
       "loesung": [
-       "geminderter Preis = Kaufpreis · Wert mit Mangel / Wert ohne Mangel = 2.200 € · 2.000 / 2.500 = 1.760 €",
-       "Erstattung: 2.200 € − 1.760 € = 440 €"
+       "geminderter Preis = Kaufpreis · Wert mit Mangel / Wert ohne Mangel = 2.200 € · 2.000 / 2.500 = 1.760,00 €"
       ]
      },
      {
@@ -14987,41 +14979,33 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500 €). Ergänzen Sie die günstigste Lösung. Runden Sie auf zwei Nachkommastellen."
+       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500 €). Ergänzen Sie die günstigste Lösung."
       ],
       "punkte": 5,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Verkürzung von C in Arbeitstagen",
+         "name": "verkürzte Arbeitstage bei C (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "2,00"
+          "2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "verkürzte Arbeitstage bei D (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "0"
          ],
          "punkte": 1
         },
         {
-         "name": "Verkürzung von D in Arbeitstagen",
+         "name": "verkürzte Arbeitstage bei F (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "0,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Verkürzung von F in Arbeitstagen",
-         "art": "zahl",
-         "loesung": [
-          "1,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Mehrkosten in €",
-         "art": "zahl",
-         "loesung": [
-          "2700,00"
+          "1"
          ],
          "punkte": 2
         }
@@ -15530,10 +15514,10 @@
          "punkte": 1
         },
         {
-         "name": "Risikoreserve plus Maßnahmenkosten in €",
+         "name": "Kosten der umgesetzten Maßnahmen in €",
          "art": "zahl",
          "loesung": [
-          "22200,00"
+          "9200,00"
          ],
          "punkte": 2
         }
@@ -15544,7 +15528,7 @@
       ],
       "loesung": [
        "neue Reserve: R1 4.000 € + R2 5.000 € + R3 1.000 € + R4 3.000 € = 13.000 €",
-       "Maßnahmen: 5.500 € + 500 € + 3.200 € = 9.200 €; zusammen 22.200 € statt 28.500 €"
+       "Maßnahmen: 5.500 € + 500 € + 3.200 € = 9.200 €"
       ]
      },
      {
@@ -16077,27 +16061,19 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kapazität des Teams in Personentagen und den Anteil des nächsten Sprints an einem normalen Sprint in Prozent."
+       "Ergänzen Sie die Kapazität des nächsten Sprints in Personentagen und seinen Anteil an einem normalen Sprint in Prozent."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "normaler Sprint in PT",
-         "art": "zahl",
-         "loesung": [
-          "50"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "nächster Sprint in PT",
          "art": "zahl",
          "loesung": [
           "42"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Anteil in %",
@@ -16110,16 +16086,15 @@
        ]
       },
       "loesung": [
-       "normal: 5 · 10 = 50 PT",
-       "nächster Sprint: 50 − 3 (Urlaub) − 5 (Feiertag für alle) = 42 PT",
-       "42 / 50 = 84 %"
+       "nächster Sprint: 5 · 10 − 3 (Urlaub) − 5 (Feiertag für alle) = 42 PT",
+       "normal 5 · 10 = 50 PT; 42 / 50 = 84 %"
       ]
      },
      {
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Story Points, die das Team einplanen sollte, abgerundet auf ganze Story Points."
+       "Berechnen Sie die Story Points, die das Team einplanen sollte, abgerundet auf ganze Story Points. Falls Sie a) nicht lösen konnten, rechnen Sie mit 30 Story Points."
       ],
       "punkte": 3,
       "antwort": {
@@ -16127,7 +16102,12 @@
        "einheit": "Story Points",
        "ergebnis": 26,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 25
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "31 · 0,84 = 26,04, abgerundet 26 Story Points"
@@ -16298,7 +16278,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Nachtrag netto und den neuen Auftragswert in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Positionen des Nachtrags netto in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -16310,7 +16290,7 @@
          "loesung": [
           "3024,00"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Netzwerkdosen in €",
@@ -16326,32 +16306,14 @@
          "loesung": [
           "1900,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Nachtrag in €",
-         "art": "zahl",
-         "loesung": [
-          "6112,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "neuer Auftragswert in €",
-         "art": "zahl",
-         "loesung": [
-          "44112,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "Access Points: 420 € · 1,2 = 504 €; 6 · 504 € = 3.024 €",
        "Dosen: 180 € · 1,1 = 198 €; 6 · 198 € = 1.188 €",
-       "Arbeit: 2,5 · 8 h · 95 € = 1.900 €",
-       "Nachtrag: 3.024 € + 1.188 € + 1.900 € = 6.112 € netto",
-       "neuer Auftragswert: 38.000 € + 6.112 € = 44.112 € netto"
+       "Arbeit: 2,5 · 8 h · 95 € = 1.900 € (Nachtrag zusammen 6.112 € netto, neuer Auftragswert 44.112 € netto)"
       ]
      },
      {
@@ -18133,7 +18095,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Arbeitsspeicher in GB für den Fall, dass ein Host ausfällt."
+       "Ergänzen Sie die Werte für den Fall, dass ein Host ausfällt (Angaben in GB und Prozent, Prozent mit zwei Nachkommastellen). Falls Sie a) nicht lösen konnten, rechnen Sie mit 400 GB RAM nach der Anpassung."
       ],
       "punkte": 3,
       "antwort": {
@@ -18148,10 +18110,11 @@
          "punkte": 1
         },
         {
-         "name": "Reserve nach der Anpassung in GB",
+         "name": "RAM-Auslastung des verbleibenden Hosts nach der Anpassung in %",
          "art": "zahl",
          "loesung": [
-          "128"
+          "73,33",
+          "83,33"
          ],
          "punkte": 2
         }
@@ -18159,7 +18122,7 @@
       },
       "loesung": [
        "512 GB − 32 GB = 480 GB",
-       "480 GB − 352 GB = 128 GB Reserve"
+       "352 GB / 480 GB · 100 = 73,33 %"
       ]
      },
      {
@@ -18720,7 +18683,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis der Automatisierung ab dem zweiten Jahr gegenüber der Erneuerung von Hand bei 47 Tagen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährliche Ersparnis der Automatisierung ab dem zweiten Jahr gegenüber der Erneuerung von Hand bei 47 Tagen in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € Kosten je Jahr bei 47 Tagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18728,7 +18691,12 @@
        "einheit": "€",
        "ergebnis": 12090,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10440
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "13.650 € − 1.560 € = 12.090,00 €"
@@ -18912,7 +18880,7 @@
       ],
       "hinweise": [
        {
-        "text": "verschlüsseltes, automatisierbares Verfahren mit Schlüsselanmeldung begründet",
+        "text": "verschlüsseltes, automatisierbares Verfahren begründet, z. B. SFTP, HTTPS-Upload oder VPN",
         "punkte": 3
        }
       ]
@@ -19030,21 +18998,21 @@
     "titel": "Proxy-Protokolle speichern und datenschutzkonform auswerten",
     "punkte": 21,
     "einleitung": [
-     "Je Beschäftigtem fallen je Arbeitstag etwa 3.000 Protokolleinträge mit durchschnittlich 350 Byte an. Die Protokolle sollen 60 Arbeitstage aufbewahrt und im Verhältnis 8 zu 1 komprimiert werden. Rechnen Sie mit 1 MB = 1.000.000 Byte und 1 GB = 1.000 MB."
+     "Geplant sind je Beschäftigtem etwa 3.000 Protokolleinträge je Arbeitstag. An einem Testtag zählte der Proxy 720.000 Einträge; davon waren 2.880 blockierte Aufrufe, und 234.000 Einträge fielen in der ersten Arbeitsstunde an. Die Protokolle sollen 60 Arbeitstage aufbewahrt werden."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Protokollmengen (Angaben in MB und GB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kennzahlen (Angaben als Anzahl, in Prozent mit zwei Nachkommastellen und in Anfragen je Sekunde mit zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Einträge je Arbeitstag (Anzahl)",
+         "name": "geplante Einträge je Arbeitstag (Anzahl)",
          "art": "zahl",
          "loesung": [
           "750000"
@@ -19052,26 +19020,26 @@
          "punkte": 1
         },
         {
-         "name": "Protokollmenge je Arbeitstag in MB",
+         "name": "Anteil blockierter Aufrufe am Testtag in %",
          "art": "zahl",
          "loesung": [
-          "262,50"
+          "0,40"
          ],
          "punkte": 1
         },
         {
-         "name": "Speicher für 60 Arbeitstage unkomprimiert in GB",
+         "name": "Anteil der ersten Arbeitsstunde am Testtag in %",
          "art": "zahl",
          "loesung": [
-          "15,75"
+          "32,50"
          ],
          "punkte": 1
         },
         {
-         "name": "Speicher für 60 Arbeitstage komprimiert in GB",
+         "name": "Anfragen je Sekunde in der ersten Arbeitsstunde (Kennzahl)",
          "art": "zahl",
          "loesung": [
-          "1,97"
+          "65,00"
          ],
          "punkte": 1
         }
@@ -19079,16 +19047,16 @@
       },
       "loesung": [
        "250 · 3.000 = 750.000 Einträge",
-       "750.000 · 350 Byte = 262.500.000 Byte = 262,5 MB",
-       "262,5 MB · 60 = 15.750 MB = 15,75 GB",
-       "15,75 GB / 8 = 1,97 GB"
+       "2.880 / 720.000 · 100 = 0,40 %",
+       "234.000 / 720.000 · 100 = 32,50 %",
+       "234.000 / 3.600 s = 65,00 Anfragen je Sekunde"
       ]
      },
      {
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Betriebsrat der Protokollierung zustimmen muss."
+       "Erläutern Sie, auf welche Rechtsgrundlage die Großbäckerei die Protokollierung stützen kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19097,11 +19065,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Proxy ist geeignet, Verhalten und Leistung der Beschäftigten zu überwachen; dafür hat der Betriebsrat ein Mitbestimmungsrecht (§ 87 Abs. 1 Nr. 6 BetrVG), am besten in einer Betriebsvereinbarung geregelt."
+       "Die Verarbeitung lässt sich auf das berechtigte Interesse an der IT-Sicherheit stützen (Art. 6 Abs. 1 lit. f DSGVO), wenn Zweck, Umfang und Speicherdauer begrenzt sind. Alternativ regelt eine Betriebsvereinbarung als Kollektivvereinbarung die Verarbeitung (Art. 88 DSGVO); sie muss die Grundsätze der DSGVO einhalten."
       ],
       "hinweise": [
        {
-        "text": "Eignung zur Verhaltens- und Leistungskontrolle, Mitbestimmungsrecht",
+        "text": "Rechtsgrundlage genannt und erläutert, z. B. berechtigtes Interesse IT-Sicherheit nach Art. 6 Abs. 1 lit. f DSGVO oder Betriebsvereinbarung nach Art. 88 DSGVO",
         "punkte": 3
        }
       ]
@@ -19122,7 +19090,7 @@
        "Eintrag im Verzeichnis der Verarbeitungstätigkeiten",
        "Speicherdauer festlegen",
        "Beschäftigte informieren",
-       "Rechtsgrundlage festhalten",
+       "Datenschutzbeauftragten beteiligen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -20621,10 +20589,10 @@
          "punkte": 1
         },
         {
-         "name": "Dauer mit Anpassungen und Tests in h",
+         "name": "Dauer der Anpassungen und Tests aller VMs in h",
          "art": "zahl",
          "loesung": [
-          "10,78"
+          "6,00"
          ],
          "punkte": 1
         },
@@ -20641,8 +20609,8 @@
       "loesung": [
        "300 + 1.100 + 150 = 1.550 GB = 1.550.000 MB",
        "1.550.000 MB / 90 MB/s = 17.222 s = 4,78 h",
-       "Tests 3 · 2 h = 6 h; zusammen 10,78 h",
-       "Samstag 14:00 bis Montag 9:00 = 43 h; Puffer 43 h − 10,78 h = 32,22 h"
+       "Anpassungen und Tests 3 · 2 h = 6 h",
+       "Samstag 14:00 bis Montag 9:00 = 43 h; das reicht mit großem Puffer"
       ]
      },
      {
@@ -20773,13 +20741,13 @@
    "herkunft": 176,
    "firma": "Ingenieurbüro Lotlinie GmbH",
    "ausgangssituation": [
-    "Die Ingenieurbüro Lotlinie GmbH will ihre 40 CAD-Arbeitsplätze als virtuelle Desktops mit virtuellen GPUs (vGPU) bereitstellen. Eine Grafikkarte hat 48 GB Grafikspeicher, jeder Benutzer erhält ein Profil mit 3 GB. Ein Host nimmt 2 Grafikkarten auf. Fällt ein Host aus, sollen alle Benutzer weiterarbeiten können."
+    "Die Ingenieurbüro Lotlinie GmbH will ihre 40 CAD-Arbeitsplätze als virtuelle Desktops mit virtuellen GPUs (vGPU) bereitstellen. Eine Grafikkarte hat 48 GB Grafikspeicher, jeder Benutzer erhält ein Profil mit 3 GB. Jeder Host wird voll mit 2 Grafikkarten bestückt. Fällt ein Host aus, sollen alle Benutzer weiterarbeiten können."
    ],
    "aufgabe": {
     "titel": "CAD-Arbeitsplätze mit virtuellen GPUs bereitstellen",
-    "punkte": 20,
+    "punkte": 23,
     "einleitung": [
-     "Das Bildübertragungsprotokoll braucht je Benutzer in der Spitze 15 Mbit/s. 25 Mitarbeitende arbeiten zeitweise im Homeoffice. Vereinfacht kostet die vGPU-Lizenz 450 € je Benutzer und Jahr."
+     "Das Bildübertragungsprotokoll braucht je Benutzer in der Spitze 15 Mbit/s. 25 Mitarbeitende arbeiten zeitweise im Homeoffice. Die CAD-Modelle sind oft mehrere GB groß und liegen auf dem Fileserver. Vereinfacht kostet die vGPU-Lizenz 450 € je Benutzer und Jahr."
     ],
     "teile": [
      {
@@ -20879,20 +20847,25 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Hosts Netzwerkanschlüsse mit 10 Gbit/s erhalten sollten."
+       "Begründen Sie mit zwei Argumenten, warum die Hosts Netzwerkanschlüsse mit 10 Gbit/s erhalten sollten."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 7
       },
       "loesung": [
-       "Die Bildübertragung aller Benutzer läuft über die Hosts; zusammen mit Speicher-, Sicherungs- und Verwaltungsverkehr wäre ein 1-Gbit/s-Anschluss in der Spitze ausgelastet."
+       "Die Bildübertragung ist nicht der Engpass: Nach dem Ausfall eines Hosts trägt jeder verbliebene Host 20 Benutzer, also etwa 20 · 15 Mbit/s = 300 Mbit/s.",
+       "Engpass ist das Laden und Speichern der mehrere GB großen CAD-Modelle vom Fileserver; dazu kommen Live-Migration und Sicherung. Mit 1 Gbit/s dauerte das Öffnen eines Modells zu lange."
       ],
       "hinweise": [
        {
-        "text": "Spitzenlast aller Benutzer plus weiterer Verkehr übersteigt 1 Gbit/s",
+        "text": "Bildübertragung je Host nach Ausfall nur etwa 300 Mbit/s",
+        "punkte": 3
+       },
+       {
+        "text": "Engpass große CAD-Modelle, Migration und Sicherung",
         "punkte": 3
        }
       ]
@@ -21160,14 +21133,14 @@
    "herkunft": 178,
    "firma": "Softwarehaus Quelltextgarten GmbH",
    "ausgangssituation": [
-    "Die Softwarehaus Quelltextgarten GmbH betreibt einen Cluster aus 2 Hosts mit je 2 CPUs zu 16 Kernen und 384 GB RAM. Der Hypervisor braucht je Host 8 GB RAM. Die Produktions-VMs belegen zusammen 72 vCPU und 260 GB RAM.",
-    "Die Entwickler wünschen 12 Test-VMs mit je 4 vCPU und 16 GB RAM auf demselben Cluster."
+    "Die Softwarehaus Quelltextgarten GmbH betreibt einen Cluster aus 2 Hosts mit je einer CPU zu 24 Kernen und 512 GB RAM. Der Hypervisor braucht je Host 12 GB RAM. Die Produktions-VMs belegen zusammen 96 vCPU und 380 GB RAM.",
+    "Die Entwickler wünschen 10 Test-VMs mit je 2 vCPU und 24 GB RAM auf demselben Cluster."
    ],
    "aufgabe": {
     "titel": "Entwicklungs-VMs sicher neben der Produktion betreiben",
     "punkte": 20,
     "einleitung": [
-     "Hausregeln: höchstens 3 vCPU je physischem Kern, kein RAM-Overcommitment, bei Ausfall eines Hosts muss die Produktion vollständig weiterlaufen."
+     "Hausregeln: höchstens 4 vCPU je physischem Kern, kein RAM-Overcommitment, bei Ausfall eines Hosts muss die Produktion vollständig weiterlaufen."
     ],
     "teile": [
      {
@@ -21184,7 +21157,7 @@
          "name": "physische Kerne (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "64"
+          "48"
          ],
          "punkte": 1
         },
@@ -21192,7 +21165,7 @@
          "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "120"
+          "116"
          ],
          "punkte": 1
         },
@@ -21200,7 +21173,7 @@
          "name": "Verhältnis in vCPU je Kern",
          "art": "zahl",
          "loesung": [
-          "1,88"
+          "2,42"
          ],
          "punkte": 1
         },
@@ -21208,7 +21181,7 @@
          "name": "verfügbarer RAM in GB",
          "art": "zahl",
          "loesung": [
-          "752,00"
+          "1000,00"
          ],
          "punkte": 1
         },
@@ -21216,25 +21189,25 @@
          "name": "RAM-Bedarf mit Test-VMs in GB",
          "art": "zahl",
          "loesung": [
-          "452,00"
+          "620,00"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "2 · 2 · 16 = 64 Kerne",
-       "72 + 12 · 4 = 120 vCPU",
-       "120 / 64 = 1,88 (zulässig)",
-       "2 · (384 GB − 8 GB) = 752 GB",
-       "260 GB + 12 · 16 GB = 452 GB (passt)"
+       "2 · 24 = 48 Kerne",
+       "96 + 10 · 2 = 116 vCPU",
+       "116 / 48 = 2,42 (zulässig)",
+       "2 · (512 GB − 12 GB) = 1.000 GB",
+       "380 GB + 10 · 24 GB = 620 GB (passt)"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts (Angaben in GB und vCPU je Kern). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts (Angaben in GB, Prozent und vCPU je Kern)."
       ],
       "punkte": 3,
       "antwort": {
@@ -21244,15 +21217,15 @@
          "name": "verfügbarer RAM eines Hosts in GB",
          "art": "zahl",
          "loesung": [
-          "376,00"
+          "500"
          ],
          "punkte": 1
         },
         {
-         "name": "fehlender RAM für Produktion und Tests in GB",
+         "name": "RAM-Auslastung nur durch die Produktion in %",
          "art": "zahl",
          "loesung": [
-          "76,00"
+          "76"
          ],
          "punkte": 1
         },
@@ -21260,16 +21233,16 @@
          "name": "Verhältnis nur der Produktion in vCPU je Kern",
          "art": "zahl",
          "loesung": [
-          "2,25"
+          "4"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "384 GB − 8 GB = 376 GB",
-       "452 GB − 376 GB = 76 GB fehlen; die Produktion allein (260 GB) passt",
-       "72 / 32 = 2,25 (zulässig)"
+       "512 GB − 12 GB = 500 GB",
+       "380 GB / 500 GB = 76 %",
+       "96 / 24 = 4,00 (genau an der Grenze)"
       ]
      },
      {
@@ -21285,11 +21258,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Test-VMs erhalten keine Neustartpriorität (deaktiviert): Nach einem Hostausfall passt nur die Produktion auf den verbliebenen Host, sie muss vollständig neu starten können. Zusätzlich ein Ressourcenpool mit niedrigen Anteilen und Limits für die Tests."
+       "Die Test-VMs erhalten keine Neustartpriorität (deaktiviert): Der freie RAM reichte zwar für einige Test-VMs, aber die Produktion allein erreicht auf einem Host schon 4 vCPU je Kern; jede Test-VM würde die Hausregel verletzen. Zusätzlich ein Ressourcenpool mit niedrigen Anteilen und Limits für die Tests."
       ],
       "hinweise": [
        {
-        "text": "Tests ohne Neustart nach Hostausfall, weil nur die Produktion Platz hat",
+        "text": "Tests ohne Neustart nach Hostausfall, weil die Produktion die CPU-Grenze schon ausschöpft",
         "punkte": 3
        }
       ]
@@ -21425,10 +21398,10 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Angebot A: Bareinkaufspreis in €",
+         "name": "Angebot A: Skontobetrag in €",
          "art": "zahl",
          "loesung": [
-          "5688,90"
+          "116,10"
          ],
          "punkte": 1
         },
@@ -21511,7 +21484,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Vorteil der Skontozahlung bei Angebot A nach Abzug der Zinskosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Vorteil der Skontozahlung bei Angebot A nach Abzug der Zinskosten in Euro. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 120,00 € Skonto und 30,00 € Zinskosten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21519,7 +21492,12 @@
        "einheit": "€",
        "ergebnis": 87.66,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "Skonto 116,10 € − 28,44 € = 87,66 €"
@@ -21617,7 +21595,7 @@
    ],
    "aufgabe": {
     "titel": "Rund-um-die-Uhr-Überwachung selbst leisten oder einkaufen",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "Eigenes Security Operations Center (SOC): 8.760 Stunden im Jahr besetzt; eine Vollzeitkraft steht 1.600 Stunden im Jahr zur Verfügung und kostet 72.000 € im Jahr; SIEM-Lizenz 30.000 € im Jahr; Hardware 15.000 € (Nutzung 5 Jahre, lineare Abschreibung).",
      "Externer Dienst (Managed Detection and Response): 8.500 € je Monat, einmalig 12.000 € Einrichtung; intern wird eine halbe Stelle (Kosten wie eine halbe Vollzeitkraft) für die Koordination benötigt."
@@ -21655,7 +21633,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 Vollzeitkräften. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -21665,7 +21643,8 @@
          "name": "eigenes SOC je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "465000,00"
+          "465000,00",
+          "393000,00"
          ],
          "punkte": 1
         },
@@ -21688,7 +21667,7 @@
        ]
       },
       "loesung": [
-       "6 · 72.000 € + 30.000 € + 15.000 € / 5 = 432.000 € + 30.000 € + 3.000 € = 465.000,00 €",
+       "6 · 72.000 € + 30.000 € + 15.000 € / 5 = 432.000 € + 30.000 € + 3.000 € = 465.000,00 € (mit Vorgabe 5 Vollzeitkräfte: 393.000,00 €)",
        "8.500 € · 12 = 102.000 €; halbe Stelle 36.000 €; Einrichtung 12.000 €: 150.000,00 €",
        "102.000 € + 36.000 € = 138.000,00 €"
       ]
@@ -21740,21 +21719,26 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum zusätzlich ein Auftragsverarbeitungsvertrag nötig ist."
+       "Erläutern Sie zwei Unterschiede zwischen einem SIEM-System und einem Dienst für Managed Detection and Response."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Die Protokolle enthalten personenbezogene Daten der Beschäftigten; der Dienstleister verarbeitet sie im Auftrag. Art. 28 DSGVO verlangt dafür einen Vertrag mit Regeln zu Speicherort, Unterauftragnehmern und Schutzmaßnahmen."
+       "Ein SIEM ist ein Werkzeug: Es sammelt Protokolle vieler Systeme, verknüpft sie und erzeugt Alarme; bewerten und reagieren müssen eigene Mitarbeiter.",
+       "Managed Detection and Response ist eine Dienstleistung: Analysten des Anbieters werten die Alarme rund um die Uhr aus und greifen nach vereinbarten Regeln selbst ein, z. B. durch Isolieren eines Rechners."
       ],
       "hinweise": [
        {
-        "text": "Verarbeitung personenbezogener Protokolldaten im Auftrag nach Art. 28 DSGVO",
-        "punkte": 3
+        "text": "SIEM als Werkzeug zum Sammeln und Verknüpfen, Bewertung durch eigene Leute",
+        "punkte": 2
+       },
+       {
+        "text": "MDR als Dienstleistung mit Analysten, die rund um die Uhr bewerten und reagieren",
+        "punkte": 2
        }
       ]
      },
@@ -21801,7 +21785,7 @@
    ],
    "aufgabe": {
     "titel": "Handwerksbetrieb auf E-Rechnungen umstellen",
-    "punkte": 20,
+    "punkte": 23,
     "einleitung": [
      "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39 € im Monat, Einrichtung und Schulung einmalig 1.400 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
      "Rechtslage vereinfacht: Seit 1.1.2025 müssen alle Unternehmen E-Rechnungen empfangen können. Papier- und PDF-Rechnungen an Unternehmen sind bis Ende 2026 erlaubt, im Jahr 2027 nur noch bei höchstens 800.000 € Vorjahresumsatz, ab 2028 für niemanden mehr."
@@ -21951,20 +21935,26 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum ein Ausdruck der E-Rechnung für die Archivierung nicht genügt."
+       "Begründen Sie mit zwei Gründen, warum der Betrieb schon im Jahr 2026 umstellen sollte, obwohl die Pflicht für ihn erst später beginnt."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 7
       },
       "loesung": [
-       "Die XML-Datei ist das Original der Rechnung; ein Ausdruck ist nur eine Darstellung. Aufbewahrt werden muss das elektronische Original in unveränderter Form."
+       "Die Ersparnis beim Versand beginnt früher.",
+       "Abläufe lassen sich ohne Zeitdruck mit ersten Geschäftskunden testen und Fehler beheben, bevor Papier- und PDF-Rechnungen nicht mehr erlaubt sind.",
+       "Kurz vor dem Fristende sind Softwareanbieter und Dienstleister stark ausgelastet."
       ],
       "hinweise": [
        {
-        "text": "die XML-Datei ist das aufbewahrungspflichtige Original",
+        "text": "je richtiger Grund, z. B. Ersparnis beginnt früher",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Grund, z. B. Abläufe ohne Zeitdruck testen",
         "punkte": 3
        }
       ]
@@ -22008,7 +21998,7 @@
    ],
    "aufgabe": {
     "titel": "Telefonanlage eines Autohauses durch Cloud-Telefonie ersetzen",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "In der Spitze führt das Autohaus 15 Gespräche gleichzeitig. Ein Gespräch mit G.711 braucht einschließlich Overhead etwa 100 kbit/s je Richtung. Der Internetanschluss hat 100 Mbit/s Download und 40 Mbit/s Upload. Rechnen Sie mit 1 Mbit/s = 1.000 kbit/s."
     ],
@@ -22019,7 +22009,7 @@
       "text": [
        "Ergänzen Sie die Kosten beider Varianten über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -22029,23 +22019,15 @@
          "loesung": [
           "23900,00"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
-         "name": "Cloud-Telefonie: monatliche Gebühren in €",
-         "art": "zahl",
-         "loesung": [
-          "21330,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Cloud-Telefonie gesamt in €",
+         "name": "Cloud-Telefonie in €",
          "art": "zahl",
          "loesung": [
           "23670,00"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -22054,8 +22036,7 @@
       ],
       "loesung": [
        "vor Ort: 9.500 € + (180 € + 60 €) · 60 = 9.500 € + 14.400 € = 23.900,00 €",
-       "Cloud: 45 · 7,90 € · 60 = 21.330,00 €",
-       "21.330 € + 1.500 € + 6 · 140 € = 23.670,00 €"
+       "Cloud: 45 · 7,90 € · 60 + 1.500 € + 6 · 140 € = 21.330 € + 2.340 € = 23.670,00 €"
       ]
      },
      {
@@ -22621,7 +22602,7 @@
    "herkunft": 185,
    "firma": "Großbäckerei Krustenglück GmbH",
    "ausgangssituation": [
-    "Die Großbäckerei Krustenglück GmbH mit 600 Beschäftigten führt für alle Konten die Mehrfaktor-Anmeldung mit einer Authenticator-App ein. Je Arbeitstag wird eine Welle von Beschäftigten umgestellt."
+    "Die Großbäckerei Krustenglück GmbH mit 600 Beschäftigten führt für alle Konten die Mehrfaktor-Anmeldung mit einer Authenticator-App ein. Je Arbeitstag wird eine Welle von Beschäftigten umgestellt. Viele Beschäftigte in der Produktion haben kein dienstliches Smartphone."
    ],
    "aufgabe": {
     "titel": "Einführung der Mehrfaktor-Anmeldung in Wellen planen",
@@ -22788,7 +22769,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die zwei wichtigsten Schritte, wenn ein Beschäftigter sein Smartphone verloren hat und sich nicht mehr anmelden kann."
+       "Beschreiben Sie zwei Punkte zum Umgang mit Beschäftigten ohne dienstliches Smartphone: die technische Lösung und die Regelung zum privaten Smartphone."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -22797,16 +22778,16 @@
        "zeilen": 7
       },
       "loesung": [
-       "Identität sicher prüfen, z. B. persönlich mit Dienstausweis oder Rückruf über die hinterlegte Nummer der Führungskraft; eine Bitte per Mail oder Anruf allein reicht nicht (Social Engineering).",
-       "Alte Registrierung löschen, damit das verlorene Gerät nicht mehr nutzbar ist; zeitlich begrenzten Einmalcode ausgeben, mit dem ein neues Gerät registriert wird; Vorgang protokollieren."
+       "Technik: Diese Beschäftigten erhalten einen Hardware-Schlüssel (FIDO2) oder ein Hardware-Token als zweiten Faktor; an gemeinsam genutzten Schicht-PCs funktioniert das ohne eigenes Telefon.",
+       "Privates Smartphone: Niemand darf zur Nutzung des privaten Geräts verpflichtet werden; freiwillige Nutzung wird mit dem Betriebsrat geregelt."
       ],
       "hinweise": [
        {
-        "text": "Identität sicher prüfen, nicht nur per Mail oder Anruf",
+        "text": "Hardware-Schlüssel oder Token als zweiter Faktor",
         "punkte": 3
        },
        {
-        "text": "alte Registrierung löschen, Einmalcode für neues Gerät",
+        "text": "keine Pflicht zum privaten Smartphone, Regelung mit dem Betriebsrat",
         "punkte": 3
        }
       ]
@@ -22822,7 +22803,7 @@
    "herkunft": 186,
    "firma": "Netzwerkbau Kabelkanal GmbH",
    "ausgangssituation": [
-    "Die Netzwerkbau Kabelkanal GmbH hat in einer Gesamtschule die Netzwerkverkabelung erneuert (Werkvertrag, Auftragssumme 64.000 € netto). Fertigstellung war für Freitag, 31.07.2026, vereinbart; abnahmebereit war die Anlage erst am Freitag, 14.08.2026. Dieser Tag zählt als Verzugstag mit."
+    "Die Netzwerkbau Kabelkanal GmbH hat in einer Gesamtschule die Netzwerkverkabelung erneuert (Werkvertrag nach VOB/B, Auftragssumme 64.000 € netto). Fertigstellung war für Freitag, 31.07.2026, vereinbart; abnahmebereit war die Anlage erst am Freitag, 14.08.2026. Dieser Tag zählt als Verzugstag mit."
    ],
    "aufgabe": {
     "titel": "Vertragsstrafe nach verspäteter Schulverkabelung prüfen",
@@ -22908,12 +22889,12 @@
        "zeilen": 7
       },
       "loesung": [
-       "Für die Tage ohne Zugang zu den Räumen trifft die Netzwerkbau Kabelkanal GmbH kein Verschulden; insoweit liegt kein Verzug vor (§ 286 Abs. 4 BGB) und die Vertragsstrafe sinkt. Die Firma muss die Behinderung aber beweisen.",
-       "Der Projektleiter hätte die Behinderung sofort schriftlich beim Auftraggeber (Schulträger) anzeigen müssen; eine mündliche Absprache mit dem Hausmeister lässt sich kaum beweisen."
+       "Für die Tage ohne Zugang zu den Räumen trifft die Netzwerkbau Kabelkanal GmbH kein Verschulden; insoweit liegt kein Verzug vor (§ 286 Abs. 4 BGB) und die Vertragsstrafe sinkt.",
+       "Der Projektleiter hätte die Behinderung nach § 6 Abs. 1 VOB/B unverzüglich schriftlich beim Auftraggeber (Schulträger) anzeigen müssen; eine mündliche Absprache mit dem Hausmeister lässt sich kaum beweisen."
       ],
       "hinweise": [
        {
-        "text": "kein Verzug ohne Verschulden, Strafe sinkt, Beweislast bei der Firma",
+        "text": "kein Verzug ohne Verschulden, Strafe sinkt",
         "punkte": 3
        },
        {
@@ -22924,29 +22905,25 @@
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Vertragsstrafe sinkt, wenn die 4 Werktage anerkannt werden. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie, ab wie vielen Werktagen Verzug die Obergrenze der Vertragsstrafe erreicht ist."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 512,
+       "einheit": "Werktage",
+       "ergebnis": 25,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 · 0,2 % von 64.000 € = 4 · 128 € = 512,00 €"
+       "5 % / 0,2 % je Werktag = 25 Werktage"
       ],
       "hinweise": [
        {
-        "text": "Zahl der anerkannten Werktage",
-        "punkte": 1
-       },
-       {
-        "text": "mal 0,2 % der Auftragssumme",
-        "punkte": 1
+        "text": "Obergrenze 5 % durch Satz 0,2 % je Werktag geteilt",
+        "punkte": 2
        }
       ]
      },
@@ -22981,9 +22958,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 187,
-   "firma": "Systemhaus Taktgeber GmbH",
+   "firma": "Systemhaus Schaltwerk GmbH",
    "ausgangssituation": [
-    "Das Support-Team der Systemhaus Taktgeber GmbH (vier Personen) arbeitet mit einem Kanban-Board (Neu, In Arbeit, Warten auf Kunde, Erledigt). Kunden beschweren sich über lange Bearbeitungszeiten."
+    "Das Support-Team der Systemhaus Schaltwerk GmbH (vier Personen) arbeitet mit einem Kanban-Board (Neu, In Arbeit, Warten auf Kunde, Erledigt). Kunden beschweren sich über lange Bearbeitungszeiten."
    ],
    "aufgabe": {
     "titel": "Rückstau im Support-Team mit Kanban abbauen",
@@ -23081,7 +23058,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Durch Self-Service sinkt der Zufluss auf 13 Tickets je Arbeitstag. Berechnen Sie, in wie vielen Arbeitstagen das Team einen Rückstau von 33 Tickets abbaut."
+       "Nach Verbesserungen sinkt der Zufluss auf 13 Tickets je Arbeitstag. Berechnen Sie, in wie vielen Arbeitstagen das Team einen Rückstau von 33 Tickets abbaut."
       ],
       "punkte": 3,
       "antwort": {
@@ -23260,9 +23237,9 @@
      },
      {
       "nr": "c",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie die beiden Schritte eines hybriden Verfahrens beim Sender."
+       "Erläutern Sie zwei Probleme, die eine rein symmetrische Verschlüsselung im Verbund bei der Verwaltung der Schlüssel verursacht."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -23271,16 +23248,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Sender erzeugt einen zufälligen Sitzungsschlüssel und verschlüsselt den Befund damit symmetrisch (schnell).",
-       "Nur den kurzen Sitzungsschlüssel verschlüsselt er asymmetrisch mit dem öffentlichen Schlüssel des Empfängers (sicherer Austausch)."
+       "Jedes Paar von Teilnehmern braucht einen eigenen Schlüssel, der vorher auf sicherem Weg übergeben werden muss; die Zahl wächst mit jedem Teilnehmer stark an.",
+       "Scheidet eine Praxis aus oder wird ein Schlüssel bekannt, müssen alle Schlüssel dieser Praxis bei allen Partnern ersetzt werden."
       ],
       "hinweise": [
        {
-        "text": "Befund symmetrisch mit zufälligem Sitzungsschlüssel",
+        "text": "je richtiges Problem mit Erläuterung, z. B. sichere Übergabe jedes Paarschlüssels",
         "punkte": 2
        },
        {
-        "text": "Sitzungsschlüssel mit dem öffentlichen Schlüssel des Empfängers",
+        "text": "je richtiges Problem mit Erläuterung, z. B. Austausch aller Schlüssel beim Ausscheiden",
         "punkte": 2
        }
       ]
@@ -23365,7 +23342,7 @@
    "firma": "Kanzlei Paragrafenreiter & Partner",
    "ausgangssituation": [
     "Die Kanzlei Paragrafenreiter & Partner mit 60 Beschäftigten druckt auf 4 Multifunktionsgeräten im Flur, in dem auch Mandanten warten. Bei einer Prüfung lagen Schriftsätze stundenlang im Ausgabefach.",
-    "Laut Auswertung werden 12 % der Druckaufträge nie abgeholt. Je Monat werden 9.000 Seiten gedruckt, eine Seite kostet 2,7 Cent (Toner, Papier, Wartung)."
+    "Laut Auswertung werden 12 % der Druckaufträge nie abgeholt; vereinfacht entfallen auf sie auch 12 % der Seiten. Je Monat werden 9.000 Seiten gedruckt, eine Seite kostet 2,7 Cent (Toner, Papier, Wartung)."
    ],
    "aufgabe": {
     "titel": "Liegengebliebene Ausdrucke in einer Anwaltskanzlei",
@@ -23603,7 +23580,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für diese Laufzeit in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten für diese Laufzeit in Euro. Falls Sie ab) nicht lösen konnten, rechnen Sie mit 70 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23611,7 +23588,12 @@
        "einheit": "€",
        "ergebnis": 9672,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8680
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "40 · 3,10 € · 78 h = 9.672,00 €"
@@ -23848,7 +23830,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das RAID 6 allein die Bilder nicht sicher aufbewahrt."
+       "Begründen Sie, warum die Praxis nur eine verlustfreie Kompression einsetzen darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -23857,11 +23839,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "RAID schützt nur gegen Plattenausfälle, nicht gegen Löschen, Schadsoftware, Brand oder einen Defekt des Controllers. Nötig ist mindestens eine zweite Kopie an einem anderen Ort."
+       "Die Aufnahmen sind die Grundlage der Befunde. Eine verlustbehaftete Kompression verändert Bildpunkte; kleine Veränderungen wie feine Brüche oder Herde könnten verschwinden, und das archivierte Bild entspräche nicht mehr dem Original, das zehn Jahre nachprüfbar bleiben muss."
       ],
       "hinweise": [
        {
-        "text": "RAID schützt nur vor Plattenausfall, zweite Kopie an anderem Ort nötig",
+        "text": "verlustbehaftete Kompression verändert befundrelevante Details, Original muss nachprüfbar bleiben",
         "punkte": 3
        }
       ]
@@ -24015,7 +23997,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Risiko aus b in der Praxis höher ist."
+       "Begründen Sie, wie sich das Risiko aus b) ändert, wenn keine Ersatzplatte vorrätig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -24024,11 +24006,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Platten einer Gruppe stammen oft aus derselben Charge, sind gleich alt und werden beim Rebuild stark belastet; dazu kommen Lesefehler auf den verbleibenden Platten."
+       "Ohne Vorrat läuft die Gruppe die drei Wochen Lieferzeit plus Rebuild mit verringerter Redundanz statt nur 30 Stunden. Der gefährdete Zeitraum wird etwa 18-mal so lang, das Risiko steigt entsprechend."
       ],
       "hinweise": [
        {
-        "text": "gleiche Charge und Alter, Last beim Rebuild, Lesefehler",
+        "text": "Gruppe läuft während der Lieferzeit degradiert, gefährdeter Zeitraum um ein Vielfaches länger",
         "punkte": 3
        }
       ]
@@ -24046,11 +24028,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ausfälle treten zufällig und gehäuft auf; der Mittelwert sagt nichts über eine ungünstige Woche. Zudem kommen die auffälligen Platten hinzu, die vorbeugend getauscht werden."
+       "Die Rechnung liefert nur einen Mittelwert. Ausfälle treten zufällig und oft gehäuft auf; in einer ungünstigen Woche fallen mehr Platten aus, als der Mittelwert erwarten lässt, und die Lieferzeit lässt sich nicht verkürzen."
       ],
       "hinweise": [
        {
-        "text": "Ausfälle zufällig gehäuft, auffällige Platten kommen hinzu",
+        "text": "Mittelwert reicht nicht, Ausfälle zufällig und gehäuft bei fester Lieferzeit",
         "punkte": 3
        }
       ]
@@ -24117,18 +24099,18 @@
    ],
    "aufgabe": {
     "titel": "Kontingente für die Home-Laufwerke einer Hochschule einrichten",
-    "punkte": 20,
+    "punkte": 22,
     "einleitung": [
-     "Die Auswertung zeigt: Studierende belegen im Mittel 2,3 GB, Beschäftigte 35 % ihres Kontingents. Snapshots benötigen zusätzlich 20 % der belegten Daten. Die Datenmenge wächst jährlich um 15 %. Ab 85 % Belegung soll erweitert werden. Rechnen Sie mit 1 TB = 1.000 GB."
+     "Die Auswertung zeigt: Studierende belegen im Mittel 2,3 GB, Beschäftigte 35 % ihres Kontingents. Snapshots benötigen zusätzlich 20 % der belegten Daten. Der Studierendenrat fordert, das Kontingent der Studierenden auf 25 GB zu erhöhen; erfahrungsgemäß belegen Studierende dann im Mittel 4 GB. Rechnen Sie mit 1 TB = 1.000 GB."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte des Speichersystems (Angaben in TB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte des Speichersystems heute (Angaben in TB). Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -24136,7 +24118,7 @@
          "name": "zugesagte Kontingente in TB",
          "art": "zahl",
          "loesung": [
-          "100,00"
+          "100,0"
          ],
          "punkte": 1
         },
@@ -24144,7 +24126,7 @@
          "name": "belegt durch Studierende in TB",
          "art": "zahl",
          "loesung": [
-          "13,80"
+          "13,8"
          ],
          "punkte": 1
         },
@@ -24152,15 +24134,7 @@
          "name": "belegt durch Beschäftigte in TB",
          "art": "zahl",
          "loesung": [
-          "14,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "belegt einschließlich Snapshots in TB",
-         "art": "zahl",
-         "loesung": [
-          "33,36"
+          "14,0"
          ],
          "punkte": 1
         }
@@ -24169,30 +24143,34 @@
       "loesung": [
        "6.000 · 10 GB + 800 · 50 GB = 60 TB + 40 TB = 100 TB",
        "6.000 · 2,3 GB = 13,8 TB",
-       "800 · 50 GB · 0,35 = 14 TB",
-       "(13,8 + 14) TB · 1,2 = 33,36 TB"
+       "800 · 50 GB · 0,35 = 14 TB"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Belegung des Speichersystems heute in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Platzbedarf der Snapshots heute in TB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25 TB belegten Daten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 83.4,
+       "einheit": "TB",
+       "ergebnis": 5.56,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "33,36 TB / 40 TB = 83,4 %"
+       "(13,8 TB + 14 TB) · 0,2 = 5,56 TB"
       ],
       "hinweise": [
        {
-        "text": "belegte durch vorhandene Kapazität",
+        "text": "belegte Daten beider Gruppen mal 20 %",
         "punkte": 1
        }
       ]
@@ -24201,27 +24179,32 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Belegung des Speichersystems in einem Jahr in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Belegung des Speichersystems in Prozent, wenn das Kontingent der Studierenden erhöht wird. Falls Sie a) nicht lösen konnten, rechnen Sie für die Beschäftigten mit 12 TB."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 95.91,
+       "ergebnis": 114,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 108
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "33,36 TB · 1,15 = 38,364 TB",
-       "38,364 TB / 40 TB = 95,91 %"
+       "Studierende 6.000 · 4 GB = 24 TB",
+       "(24 TB + 14 TB) · 1,2 = 45,6 TB; 45,6 TB / 40 TB = 114 %"
       ],
       "hinweise": [
        {
-        "text": "Wachstum um 15 %",
+        "text": "neue Belegung der Studierenden",
         "punkte": 1
        },
        {
-        "text": "durch vorhandene Kapazität",
+        "text": "mit Snapshots durch vorhandene Kapazität",
         "punkte": 1
        }
       ]
@@ -24230,20 +24213,25 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Erweiterung schon jetzt geplant werden muss."
+       "Begründen Sie mit zwei Argumenten, ob die Hochschule die Forderung des Studierendenrats sofort umsetzen kann."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 7
       },
       "loesung": [
-       "Die Schwelle von 85 % wird schon nach wenigen Wochen des Jahres überschritten; Planung, Beschaffung und Einbau dauern länger. Zudem sind mehr Kontingente zugesagt als Kapazität vorhanden ist."
+       "Nein: Die Belegung läge über der vorhandenen Kapazität; das Speichersystem liefe voll, und Schreibvorgänge aller Nutzer schlügen fehl.",
+       "Vorher muss erweitert werden, oder der Platz für Snapshots wird durch kürzere Aufbewahrung verringert; erst dann kann das Kontingent schrittweise erhöht werden."
       ],
       "hinweise": [
        {
-        "text": "Schwelle bald überschritten, Beschaffung dauert",
+        "text": "Belegung über der Kapazität, Speicher liefe voll",
+        "punkte": 3
+       },
+       {
+        "text": "erst erweitern oder Snapshots verringern, dann erhöhen",
         "punkte": 3
        }
       ]
@@ -24306,13 +24294,13 @@
    "herkunft": 205,
    "firma": "Landschaftsarchitektur Gartenplan GmbH",
    "ausgangssituation": [
-    "Die Landschaftsarchitektur Gartenplan GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet von Montag bis Freitag. Ein Kollege will am Freitag um 18 Uhr einfach alles kopieren."
+    "Die Landschaftsarchitektur Gartenplan GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet werktags von 7 bis 18 Uhr; der Umzug muss in einer Nacht zwischen 18 und 7 Uhr fertig sein, einschließlich etwa 3 Stunden für Tests und die Umstellung der Laufwerke. Ein Kollege will am Umzugsabend um 18 Uhr einfach alles kopieren."
    ],
    "aufgabe": {
-    "titel": "Fileserver am Wochenende auf ein neues NAS umziehen",
+    "titel": "Fileserver über Nacht auf ein neues NAS umziehen",
     "punkte": 20,
     "einleitung": [
-     "Die Verbindung liefert 110 MB/s; jede Datei kostet zusätzlich 4 ms Verwaltungsaufwand. Alternative: Eine Vorab-Kopie läuft unter der Woche, am Freitag werden nur die Änderungen abgeglichen. Je Woche ändern sich 1,5 % der Datenmenge; beim Abgleich wird jede Datei geprüft, das kostet 1 ms je Datei. Rechnen Sie mit 1 TB = 1.000.000 MB."
+     "Die Verbindung liefert 110 MB/s; jede Datei kostet zusätzlich 4 ms Verwaltungsaufwand. Alternative: Eine Vorab-Kopie läuft in den Nächten davor, am Umzugsabend werden nur die Änderungen abgeglichen. Seit der Vorab-Kopie ändern sich 1,5 % der Datenmenge; beim Abgleich wird jede Datei geprüft, das kostet 1 ms je Datei. Rechnen Sie mit 1 TB = 1.000.000 MB."
     ],
     "teile": [
      {
@@ -24349,7 +24337,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer des Abgleichs am Freitag in Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Dauer des Abgleichs am Umzugsabend in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24387,10 +24375,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "kurze Umstellung am Freitag",
-       "Fehler der Kopie (zu lange Pfade, Zugriff verweigert) fallen schon unter der Woche auf",
-       "Umstellung kann bei Problemen verschoben werden",
-       "mehr Spielraum für Tests am Wochenende",
+       "kurze Umstellung am Umzugsabend",
+       "großer Zeitpuffer in der Nacht für Tests und Nacharbeiten",
+       "Umstellung kann bei Problemen ohne Ausfall am Morgen verschoben werden",
+       "Netz und alter Server werden in der Umzugsnacht kaum belastet",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -24398,7 +24386,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen beim Kopieren: je eine für die Berechtigungen und für den letzten Abgleich."
+       "Beschreiben Sie zwei Probleme beim Kopieren vieler kleiner Dateien mit je einer Gegenmaßnahme."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -24407,16 +24395,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Berechtigungen, Besitzer und Zeitstempel mitkopieren (z. B. robocopy mit /COPYALL bzw. /SEC) und das Protokoll auf Fehler prüfen.",
-       "Vor dem letzten Abgleich den alten Server schreibgeschützt schalten, damit keine Änderungen verloren gehen."
+       "Der Aufwand je Datei (Öffnen, Metadaten, Schließen) bestimmt die Dauer, nicht die Datenmenge; Gegenmaßnahme: mehrere Kopierstränge parallel, z. B. robocopy mit /MT, oder Vorab-Kopie.",
+       "Einzelne Dateien brechen ab, z. B. wegen zu langer Pfade oder geöffneter Dateien; Gegenmaßnahme: Kopierprotokoll auswerten und die Fehler gezielt nachkopieren."
       ],
       "hinweise": [
        {
-        "text": "Berechtigungen mitkopieren, Protokoll prüfen",
+        "text": "je richtiges Problem mit Gegenmaßnahme, z. B. Aufwand je Datei, Kopierstränge parallel",
         "punkte": 2
        },
        {
-        "text": "alten Server vor dem letzten Abgleich schreibgeschützt",
+        "text": "je richtiges Problem mit Gegenmaßnahme, z. B. Abbrüche bei langen Pfaden, Protokoll auswerten",
         "punkte": 2
        }
       ]
@@ -24457,7 +24445,7 @@
       "loesung": [
        "Stichproben der Dateien prüfen",
        "Test mit einem Fachanwender",
-       "alten Server einige Wochen als Rückfall aufheben",
+       "Berechtigungen stichprobenartig prüfen",
        "Datensicherung auf das NAS umstellen und testen",
        "Kopierprotokoll auswerten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -24560,9 +24548,9 @@
      },
      {
       "nr": "d",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie eine neue Größe der VM mit zwei Angaben, der Zahl der vCPU und dem RAM, jeweils passend für einen NUMA-Knoten."
+       "Erläutern Sie zwei Punkte: wie der Hypervisor eine VM über zwei Knoten dem Gastbetriebssystem darstellt und was eine NUMA-fähige Datenbank damit erreicht."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -24571,16 +24559,16 @@
        "zeilen": 7
       },
       "loesung": [
-       "vCPU: In der Spitze sind 24 · 0,45 = 10,8 vCPU genutzt; mit etwas Reserve z. B. 12 vCPU, höchstens 16 je Knoten.",
-       "RAM: Die Datenbank nutzt höchstens 210 GB; mit Reserve für das Betriebssystem z. B. 224 GB, höchstens 240 GB je Knoten. Dann sind alle Speicherzugriffe lokal."
+       "Der Hypervisor zeigt dem Gast zwei virtuelle NUMA-Knoten (vNUMA), die zu den physischen Knoten passen; der Gast sieht, welche vCPU und welcher Speicher zusammengehören.",
+       "Eine NUMA-fähige Datenbank hält ihre Threads und deren Speicher im selben Knoten und senkt so den Anteil entfernter Zugriffe; ganz vermeiden lassen sie sich nur, wenn die VM in einen Knoten passt."
       ],
       "hinweise": [
        {
-        "text": "vCPU aus der Spitzenlast mit Reserve, höchstens 16",
+        "text": "Hypervisor zeigt dem Gast passende virtuelle NUMA-Knoten",
         "punkte": 3
        },
        {
-        "text": "RAM aus 210 GB mit Reserve, höchstens 240 GB",
+        "text": "Datenbank hält Threads und Speicher je Knoten zusammen, weniger entfernte Zugriffe",
         "punkte": 3
        }
       ]
@@ -24742,7 +24730,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Jahren sich die Migration gegenüber dem Abonnement amortisiert hat. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, nach wie vielen Jahren sich die Migration gegenüber dem Abonnement amortisiert hat. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € Ersparnis je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24750,7 +24738,12 @@
        "einheit": "Jahre",
        "ergebnis": 1.44,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.46
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "18.240 € − 6.120 € = 12.120 € Ersparnis je Jahr",
@@ -24807,15 +24800,15 @@
       ],
       "hinweise": [
        {
-        "text": "Testumgebung und Pilot mit unkritischen VMs",
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Testumgebung und Pilot mit unkritischen VMs",
         "punkte": 2
        },
        {
-        "text": "Hosts nacheinander frei räumen und neu installieren",
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Hosts nacheinander frei räumen und neu installieren",
         "punkte": 2
        },
        {
-        "text": "VMs mit Sicherung, Wartungsfenster und Funktionstest umziehen",
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. VMs mit Sicherung und Funktionstest umziehen",
         "punkte": 2
        }
       ]
@@ -25135,7 +25128,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum weniger vCPU die Abrechnungs-VM schneller machen können."
+       "Begründen Sie, warum die geringe CPU-Auslastung der VM nicht beweist, dass sie genug Rechenleistung hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -25144,11 +25137,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Hypervisor muss für die vCPUs einer VM freie physische Kerne finden. Je mehr vCPUs eine VM hat, desto öfter wartet sie, bis genug Kerne frei sind; weniger vCPUs senken die Wartezeit (CPU Ready)."
+       "Die Auslastung misst nur die Zeit, in der die vCPUs tatsächlich rechnen. Die Wartezeit auf einen freien Kern ist darin nicht enthalten; die VM ist langsam, weil sie wartet, nicht weil ihr Rechenleistung fehlt."
       ],
       "hinweise": [
        {
-        "text": "mehr vCPUs müssen auf mehr freie Kerne warten, weniger vCPUs senken CPU Ready",
+        "text": "Auslastung zeigt nur Rechenzeit, Wartezeit fehlt; die VM wartet statt zu rechnen",
         "punkte": 3
        }
       ]
@@ -25348,7 +25341,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Für den Server ist eine Nutzungsdauer von einem Jahr oder von drei Jahren möglich. Ergänzen Sie die Werte des ersten Jahres in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Für den Server ist eine Nutzungsdauer von einem Jahr oder von drei Jahren möglich. Ergänzen Sie die Werte des ersten Jahres bei drei Jahren Nutzungsdauer in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25363,10 +25356,10 @@
          "punkte": 1
         },
         {
-         "name": "geringere Steuer bei einem Jahr Nutzungsdauer in €",
+         "name": "Steuerersparnis durch diese Abschreibung in €",
          "art": "zahl",
          "loesung": [
-          "1050,00"
+          "210,00"
          ],
          "punkte": 2
         }
@@ -25374,7 +25367,7 @@
       },
       "loesung": [
        "4.200 € / 3 · 6 / 12 = 700,00 €",
-       "(4.200 € − 700 €) · 0,30 = 1.050,00 €"
+       "700 € · 0,30 = 210,00 €"
       ]
      },
      {
@@ -26115,27 +26108,19 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Setzen Sie den Trend der Testmigration fort und nehmen Sie an, dass der Abstand zwischen Testmigration und Go-Live wie im letzten Bericht bleibt. Ergänzen Sie die Termine in KW."
+       "Setzen Sie den Trend der Testmigration fort und nehmen Sie an, dass der Abstand zwischen Testmigration und Go-Live wie im letzten Bericht bleibt. Ergänzen Sie den erwarteten Go-Live in KW."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Testmigration im nächsten Bericht in KW",
-         "art": "zahl",
-         "loesung": [
-          "20"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "erwarteter Go-Live in KW",
          "art": "zahl",
          "loesung": [
           "30"
          ],
-         "punkte": 2
+         "punkte": 3
         }
        ]
       },
@@ -26269,23 +26254,14 @@
          "loesung": [
           "4500,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Schlusszahlung nach der Abnahme in €",
-         "art": "zahl",
-         "loesung": [
-          "26700,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "84.000 € · 0,30 = 25.200,00 €",
        "84.000 € · 0,40 = 33.600,00 €",
-       "Schlusssumme 84.000 € + 6.000 € = 90.000 €; · 0,05 = 4.500,00 €",
-       "90.000 € − 25.200 € − 33.600 € − 4.500 € = 26.700,00 €"
+       "Schlusssumme 84.000 € + 6.000 € = 90.000 €; · 0,05 = 4.500,00 €"
       ]
      },
      {
@@ -26646,10 +26622,10 @@
          "punkte": 1
         },
         {
-         "name": "zusätzliche Kommunikationszeit je Woche in h",
+         "name": "Kommunikationszeit je Woche mit 9 Personen in h",
          "art": "zahl",
          "loesung": [
-          "15,6"
+          "21,6"
          ],
          "punkte": 1
         }
@@ -26658,14 +26634,14 @@
       "loesung": [
        "n · (n − 1) / 2: 5 · 4 / 2 = 10",
        "9 · 8 / 2 = 36",
-       "(36 − 10) · 0,6 h = 15,6 h"
+       "36 · 0,6 h = 21,6 h"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kapazität in den 6 Wochen in Personenwochen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20 Stunden zusätzlicher Kommunikation je Woche. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kapazität in den 6 Wochen in Personenwochen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Stunden Kommunikationszeit je Woche mit 9 Personen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -26692,26 +26668,16 @@
          "art": "zahl",
          "loesung": [
           "2,34",
-          "3,00"
+          "2,70"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Kapazität des ganzen Teams in Personenwochen",
-         "art": "zahl",
-         "loesung": [
-          "45,66",
-          "45,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "2 · 0,5 + 4 · 1 = 5 Personenwochen",
        "4 · 0,25 · 2 = 2 Personenwochen",
-       "15,6 h · 6 = 93,6 h = 2,34 Personenwochen",
-       "5 · 6 + 4 · 5 − 2 − 2,34 = 45,66 Personenwochen"
+       "heute 10 · 0,6 h = 6 h; (21,6 h − 6 h) · 6 = 93,6 h = 2,34 Personenwochen"
       ]
      },
      {
@@ -26727,7 +26693,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja, aber knapp: Die Kapazität liegt nur wenige Personenwochen über den 42 fehlenden. Jede weitere Störung (Krankheit, Lieferverzug) zehrt den Puffer auf."
+       "Ja, aber knapp: Die Kapazität beträgt 5 · 6 + 4 · 5 − 2 − 2,34 = 45,66 Personenwochen und liegt nur wenige Personenwochen über den 42 fehlenden. Jede weitere Störung (Krankheit, Lieferverzug) zehrt den Puffer auf."
       ],
       "hinweise": [
        {
@@ -26829,7 +26795,7 @@
    "firma": "Immobilienverwaltung Schlüsselbrett GmbH",
    "ausgangssituation": [
     "Die Immobilienverwaltung Schlüsselbrett GmbH betreut 4.000 Mietwohnungen. Die Mitarbeiter melden sich an einem Cloud-Dienst für E-Mail und Dateien an. Das SIEM zeigt die Einträge aus Anlage 1.",
-    "Frau Krause arbeitet in Hamburg. Herr Berg arbeitet in Kiel und nutzt das Firmen-VPN, dessen Internetausgang in einem Rechenzentrum in Frankfurt liegt."
+    "Frau Krause arbeitet in der Geschäftsstelle Birkenstadt. Herr Berg arbeitet in der Geschäftsstelle Möwenstedt und nutzt das Firmen-VPN, dessen Internetausgang im Rechenzentrum Westerau liegt."
    ],
    "anlagen": [
     {
@@ -26848,7 +26814,7 @@
        "08:14:03",
        "m.krause",
        "Anmeldung erfolgreich",
-       "Hamburg (DE)",
+       "Birkenstadt (DE)",
        "per App bestätigt"
       ],
       [
@@ -26869,14 +26835,14 @@
        "09:10:00",
        "j.berg",
        "Anmeldung erfolgreich",
-       "Kiel (DE)",
+       "Möwenstedt (DE)",
        "per App bestätigt"
       ],
       [
        "09:40:00",
        "j.berg",
        "Anmeldung erfolgreich",
-       "Frankfurt (DE)",
+       "Westerau (DE)",
        "per App bestätigt"
       ]
      ]
@@ -26884,16 +26850,16 @@
    ],
    "aufgabe": {
     "titel": "Unmögliche Reise im Anmeldeprotokoll einer Immobilienverwaltung",
-    "punkte": 23,
+    "punkte": 26,
     "einleitung": [
-     "Entfernungen laut Geodatenbank: Hamburg bis Lissabon 2.200 km, Kiel bis Frankfurt 490 km. Die SIEM-Regel alarmiert ab einer rechnerischen Reisegeschwindigkeit von 900 km/h. Die Regel prüft täglich 1.300 Anmeldungen; 0,8 % davon lösen Fehlalarme aus, drei Viertel der Fehlalarme entstehen durch das VPN."
+     "Entfernungen laut Geodatenbank: Birkenstadt bis Lissabon 2.200 km, Möwenstedt bis Westerau 490 km. Die SIEM-Regel alarmiert ab einer rechnerischen Reisegeschwindigkeit von 900 km/h. Die Regel prüft täglich 1.300 Anmeldungen; 0,8 % davon lösen Fehlalarme aus, drei Viertel der Fehlalarme entstehen durch das VPN."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nötige Reisegeschwindigkeit im Fall Krause in km/h. Runden Sie auf ganze km/h."
+       "Berechnen Sie die nötige Reisegeschwindigkeit im Fall Krause in km/h. Rechnen Sie mit der Zeitdifferenz in Sekunden und runden Sie das Ergebnis auf ganze km/h."
       ],
       "punkte": 3,
       "antwort": {
@@ -26907,12 +26873,12 @@
        "1"
       ],
       "loesung": [
-       "08:14:03 bis 08:52:47 = 38 min 44 s = 2.324 s = 0,6456 h",
-       "2.200 km / 0,6456 h = 3.408 km/h"
+       "08:14:03 bis 08:52:47 = 38 min 44 s = 2.324 s",
+       "2.200 km / 2.324 s · 3.600 s/h = 3.408 km/h"
       ],
       "hinweise": [
        {
-        "text": "Zeitdifferenz in Stunden umgerechnet",
+        "text": "Zeitdifferenz in Sekunden oder Stunden",
         "punkte": 1
        },
        {
@@ -26953,7 +26919,37 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit den Einträgen aus Anlage 1, welcher Alarm echt ist."
+       "Begründen Sie für beide Fälle mit den Einträgen aus Anlage 1, ob der Alarm echt ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fall Krause ist echt: Drei Minuten nach der Anmeldung aus Lissabon wird eine Posteingangsregel angelegt, die Mails mit \"Kaution\" oder \"IBAN\" versteckt; das tut kein normaler Benutzer.",
+       "Fall Berg ist ein Fehlalarm: Westerau ist der Internetausgang des Firmen-VPN, Herr Berg hat seinen Arbeitsplatz nicht verlassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Krause echt wegen der versteckenden Posteingangsregel",
+        "punkte": 3
+       },
+       {
+        "text": "Berg Fehlalarm, Westerau ist der VPN-Ausgang",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der Angreifer im Fall Krause die Mehrfaktor-Anmeldung umgangen hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -26965,33 +26961,11 @@
        "1"
       ],
       "loesung": [
-       "Fall Krause: Die zweite Anmeldung erfüllt MFA nur durch ein Sitzungstoken, kurz danach wird eine Posteingangsregel angelegt, die Mails versteckt. Fall Berg ist ein Fehlalarm: Frankfurt ist der Internetausgang des Firmen-VPN."
+       "Phishing über einen zwischengeschalteten Proxy (Adversary in the Middle): Frau Krause hat sich auf einer gefälschten Seite angemeldet, die alles an den echten Dienst weiterleitet, und die MFA selbst bestätigt. Der Proxy hat das ausgestellte Sitzungstoken abgegriffen; damit meldet sich der Angreifer ohne eigene MFA an (Anlage 1: \"durch Sitzungstoken erfüllt\")."
       ],
       "hinweise": [
        {
-        "text": "Krause echt wegen Sitzungstoken und versteckender Regel, Berg über den VPN-Ausgang erklärt",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie den Angriff, der vermutlich hinter dem Fall Krause steckt, obwohl MFA aktiv ist."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Phishing über einen zwischengeschalteten Proxy (Adversary in the Middle): Frau Krause hat sich auf einer gefälschten Seite angemeldet und die MFA bestätigt; der Angreifer hat das Sitzungstoken abgegriffen und nutzt es ohne eigene MFA. Die Regel soll Mails zu Kautionen und Bankdaten verbergen (Rechnungsbetrug)."
-      ],
-      "hinweise": [
-       {
-        "text": "Adversary in the Middle mit gestohlenem Sitzungstoken",
+        "text": "gefälschte Seite als Proxy leitet Anmeldung und MFA weiter und greift das Sitzungstoken ab",
         "punkte": 3
        }
       ]
@@ -27000,7 +26974,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Sofortmaßnahmen im Fall Krause."
+       "Nennen Sie vier Punkte, die Sie in den Protokollen prüfen, um den Schaden im Fall Krause abzuschätzen."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -27008,13 +26982,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Sitzungen beenden und Tokens widerrufen",
-       "Passwort zurücksetzen",
-       "hinterlegte MFA-Methoden prüfen",
-       "Posteingangsregel und Weiterleitungen löschen",
-       "Protokolle sichern und auswerten",
-       "Buchhaltung und Mieter vor Kontoänderungen per Mail warnen",
-       "Datenschutzbeauftragten einbinden",
+       "welche Mails der Angreifer gelesen oder heruntergeladen hat",
+       "welche Mails aus dem Konto verschickt wurden",
+       "welche Dateien geöffnet oder geteilt wurden",
+       "ob neue Weiterleitungen oder Regeln angelegt wurden",
+       "ob sich dieselbe IP-Adresse an weiteren Konten angemeldet hat",
+       "ob neue MFA-Methoden registriert wurden",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -27046,7 +27019,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Fehlalarme je Tag, wenn die VPN-Fehlalarme entfallen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Zahl der Fehlalarme je Tag, wenn die durch das VPN verursachten Fehlalarme entfallen. Falls Sie ea) nicht lösen konnten, rechnen Sie mit 12 Fehlalarmen je Tag. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -27054,7 +27027,12 @@
        "einheit": "Fehlalarme",
        "ergebnis": 2.6,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3
+      },
+      "ersatzwert": {
+       "bezug": "1ea",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "10,4 · 0,25 = 2,6 Fehlalarme"
@@ -27070,7 +27048,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Anpassungen der Regel."
+       "Beschreiben Sie zwei Maßnahmen, mit denen die Firma Mieter und Buchhaltung vor dem vermuteten Rechnungsbetrug schützt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -27079,16 +27057,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bekannte Internetausgänge der Firma (VPN, Rechenzentrum) als vertrauenswürdige Standorte hinterlegen und nicht in die Geschwindigkeitsrechnung einbeziehen.",
-       "Den Alarm höher bewerten, wenn weitere Merkmale dazukommen, etwa Anmeldung ohne neue MFA, unbekanntes Gerät oder neue Posteingangsregel."
+       "Mieter werden gewarnt, dass sich die Bankverbindung der Firma nicht per Mail ändert, und erhalten eine feste Telefonnummer für Rückfragen.",
+       "Änderungen von Bankverbindungen werden in der Buchhaltung nur nach Rückruf über eine bekannte Nummer und im Vier-Augen-Prinzip ausgeführt."
       ],
       "hinweise": [
        {
-        "text": "je richtige Anpassung mit Beschreibung, z. B. VPN-Ausgang als vertrauenswürdig hinterlegen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Mieter warnen und Rückrufnummer nennen",
         "punkte": 2
        },
        {
-        "text": "je richtige Anpassung mit Beschreibung, z. B. weitere Merkmale einbeziehen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Rückruf und Vier-Augen-Prinzip bei Kontoänderungen",
         "punkte": 2
        }
       ]
@@ -27102,13 +27080,13 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 229,
-   "firma": "Messtechnik Nonius GmbH",
+   "firma": "Logistikzentrum Palettenhof GmbH",
    "ausgangssituation": [
-    "Die Messtechnik Nonius GmbH betreibt eine zweistufige PKI. Die Root-CA ist offline und wird nur zum Signieren eingeschaltet; die ausstellende CA (Issuing CA) ist online. PCs melden sich per 802.1X mit Zertifikat (EAP-TLS) am WLAN an.",
-    "Die Root-CA hat ihre Sperrliste (CRL) am Samstag, 14.03.2026, um 10:00 Uhr veröffentlicht, Gültigkeit 26 Wochen. Danach wurde die Root-CA nicht mehr eingeschaltet. Am Montag, 14.09.2026, melden die ersten Mitarbeiter, dass sich kein PC mehr am WLAN anmelden kann."
+    "Die Logistikzentrum Palettenhof GmbH arbeitet im Zweischichtbetrieb von Montag bis Freitag. Ihre zweistufige PKI hat eine Root-CA, die nur zum Signieren eingeschaltet wird, und eine ausstellende CA (Issuing CA). Handscanner und PCs melden sich per 802.1X mit Zertifikat (EAP-TLS) am WLAN an.",
+    "Die Root-CA hat ihre Sperrliste (CRL) am Samstag, 14.03.2026, um 10:00 Uhr veröffentlicht, Gültigkeit 26 Wochen. Danach wurde die Root-CA nicht mehr eingeschaltet. Am Montag, 14.09.2026, melden die Mitarbeiter der Frühschicht, dass sich kein Gerät mehr am WLAN anmelden kann."
    ],
    "aufgabe": {
-    "titel": "Abgelaufene Sperrliste legt das WLAN eines Messtechnikherstellers lahm",
+    "titel": "Abgelaufene Sperrliste legt das WLAN eines Logistikzentrums lahm",
     "punkte": 22,
     "einleitung": [
      "Der RADIUS-Server protokolliert: \"Die Sperrfunktion konnte die Sperrung nicht überprüfen, da der Sperrserver offline war. (0x80092013)\". Das Zertifikat der Issuing CA ist bis 01.02.2027 gültig. Neue PC-Zertifikate werden mit 2 Jahren Laufzeit beantragt."
@@ -27135,7 +27113,7 @@
         "punkte": 1
        },
        {
-        "text": "Samstag, 12.09.2026, 10:00 Uhr",
+        "text": "12.09.2026, 10:00 Uhr",
         "punkte": 1
        }
       ]
@@ -27144,7 +27122,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Zusammenhang zwischen der abgelaufenen Root-CRL und dem Fehler."
+       "Erläutern Sie, warum der Fehler erst am Montag gemeldet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27153,11 +27131,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der RADIUS-Server prüft die ganze Kette: das PC-Zertifikat gegen die CRL der Issuing CA und das Zertifikat der Issuing CA gegen die CRL der Root-CA. Ist eine CRL abgelaufen, kann er die Sperrung nicht prüfen und lehnt die Anmeldung ab."
+       "Die Sperrliste lief am Samstag ab, am Wochenende arbeitet niemand. Bereits verbundene Geräte bleiben bis zur nächsten Anmeldung im WLAN; erst die Frühschicht am Montag meldet ihre Geräte neu an und wird abgewiesen."
       ],
       "hinweise": [
        {
-        "text": "Prüfung der ganzen Kette, abgelaufene CRL führt zur Ablehnung",
+        "text": "Ablauf am Wochenende ohne Betrieb, erst neue Anmeldungen am Montag scheitern",
         "punkte": 3
        }
       ]
@@ -27166,7 +27144,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Abschalten der Sperrprüfung keine Lösung ist."
+       "Begründen Sie, warum ein Neustart des RADIUS-Servers den Fehler nicht behebt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27175,11 +27153,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ohne Sperrprüfung würde auch ein gestohlenes, gesperrtes Zertifikat angenommen; genau diese Lücke soll die Prüfung schließen."
+       "Nach dem Neustart lädt der RADIUS-Server dieselbe abgelaufene Sperrliste der Root-CA; die Prüfung der Kette scheitert weiter. Nur eine neue, von der Root-CA signierte Sperrliste behebt den Fehler."
       ],
       "hinweise": [
        {
-        "text": "gesperrte Zertifikate würden wieder angenommen",
+        "text": "dieselbe abgelaufene Sperrliste wird wieder geladen, nur eine neue Root-CRL hilft",
         "punkte": 3
        }
       ]
@@ -27282,6 +27260,1236 @@
         "text": "Restlaufzeit der CA länger als die Laufzeit der ausgestellten Zertifikate",
         "punkte": 3
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u232",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 232,
+   "firma": "Einrichtungshaus Sesselruh GmbH",
+   "ausgangssituation": [
+    "Die Warenwirtschaft der Einrichtungshaus Sesselruh GmbH läuft auf einem Datenbankserver mit Hardware-RAID-Controller. Das RAID 6 besteht aus 10 SAS-Festplatten mit je 1,2 TB und je 200 IOPS. Der nächtliche Inventurabgleich dauerte bisher 35 Minuten, seit Dienstag braucht er deutlich länger. Anlage 1 zeigt das Ereignisprotokoll des Controllers."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ereignisprotokoll des RAID-Controllers",
+     "spalten": [
+      "Zeit",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "Mo 23:41",
+       "BBU: Battery capacity below threshold, replace battery"
+      ],
+      [
+       "Mo 23:41",
+       "VD 0: Current cache policy changed from WriteBack to WriteThrough (reason: BBU bad)"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausgefallene Controllerbatterie bremst die Warenwirtschaft",
+    "punkte": 23,
+    "einleitung": [
+     "Der Abgleich erzeugt 4,8 Millionen I/O-Vorgänge, davon 70 % Lesen und 30 % Schreiben. Write Penalty ohne Schreibcache: RAID 6 = 6, RAID 10 = 2. Die Datenbank ist 3,1 TB groß und wächst um 20 % je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie mit Anlage 1 zwei Punkte: was passiert ist und warum der Abgleich dadurch langsamer läuft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Batterie (BBU) des Controllers ist zu schwach. Sie schützt den Schreibcache bei Stromausfall; ohne sie schaltet der Controller auf Write-Through.",
+       "Jeder Schreibvorgang wird erst bestätigt, wenn er auf den Platten steht, und kostet bei RAID 6 sechs Plattenzugriffe. Der Cache fängt das nicht mehr ab, die Leistung bricht ein."
+      ],
+      "hinweise": [
+       {
+        "text": "Batterie zu schwach, Controller schaltet auf Write-Through",
+        "punkte": 2
+       },
+       {
+        "text": "Schreibvorgänge ohne Cache mit voller Write Penalty",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des RAID 6 ohne Schreibcache (Angaben in IOPS und Minuten)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rohleistung aller Platten in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "2000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "effektive Leistung des RAID 6 in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Laufzeit des Abgleichs in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "100"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "10 · 200 IOPS = 2.000 IOPS",
+       "2.000 IOPS / (0,7 + 0,3 · 6) = 2.000 / 2,5 = 800 IOPS",
+       "4.800.000 / 800 IOPS = 6.000 s = 100 min"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit des Abgleichs auf einem RAID 10 aus denselben Platten ohne Schreibcache in Minuten. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Rohleistung von 2.600 IOPS."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 52,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 40
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "2.000 IOPS / (0,7 + 0,3 · 2) = 2.000 / 1,3 = 1.538,46 IOPS",
+       "4.800.000 / 1.538,46 IOPS = 3.120 s = 52 min",
+       "mit 2.600 IOPS: 4.800.000 · 1,3 / 2.600 = 2.400 s = 40 min"
+      ],
+      "hinweise": [
+       {
+        "text": "effektive IOPS mit Write Penalty 2",
+        "punkte": 1
+       },
+       {
+        "text": "I/O-Vorgänge durch IOPS geteilt und in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzkapazitäten in TB und das Jahr, in dem die Datenbank auf einem RAID 10 die Grenze von 80 % der Nutzkapazität überschreitet. Rechnen Sie jahresweise. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzkapazität des RAID 6 in TB",
+         "art": "zahl",
+         "loesung": [
+          "9,6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzkapazität des RAID 10 in TB",
+         "art": "zahl",
+         "loesung": [
+          "6,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Jahr, in dem die 80-%-Grenze überschritten wird (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RAID 6: (10 − 2) · 1,2 TB = 9,6 TB",
+       "RAID 10: 10 / 2 · 1,2 TB = 6 TB",
+       "80 % von 6 TB = 4,8 TB; 3,1 TB · 1,2 = 3,72 TB; · 1,2 = 4,46 TB; · 1,2 = 5,36 TB: im 3. Jahr überschritten"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Ein Kollege schlägt vor, den Cache mit der Einstellung „Always WriteBack“ wieder einzuschalten. Begründen Sie, warum Sie davon abraten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne funktionierende Batterie gehen bei einem Stromausfall die bestätigten, aber noch nicht geschriebenen Daten im Cache verloren. Die Datenbank hält sie für gespeichert; sie wird inkonsistent oder beschädigt. Erst die Batterie tauschen, dann schaltet der Controller selbst zurück."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenverlust im Cache bei Stromausfall, Datenbank beschädigt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, ob ein Umbau auf RAID 10 mit den vorhandenen Platten sinnvoll ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Störung behebt schon der Tausch der Batterie; der Umbau ist dafür nicht nötig.",
+       "RAID 10 wäre schneller, die Datenbank überschreitet aber schon im 3. Jahr die 80-%-Grenze. Mittelfristig ist ein neues Speichersystem, z. B. mit SSDs, sinnvoller."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. Batterietausch behebt die Störung",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Kapazität des RAID 10 reicht nur kurz",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u233",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 233,
+   "firma": "Grabungsdienst Spatenstich GmbH",
+   "ausgangssituation": [
+    "Die Grabungsdienst Spatenstich GmbH fotografiert jedes Fundstück. Je Jahr kommen 5.000 Fundstücke mit je 80 Fotos zu 35 MB dazu. Der alte Server mit ZFS ist fast voll; auf dem Pool liegen 30 TB. Anlage 1 zeigt den Zustand des Pools. Der letzte Scrub meldet: „scrub repaired 1.2M in 09:15:12 with 0 errors“."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausgabe von zpool status (Pool bilder, RAIDZ2)",
+     "spalten": [
+      "NAME",
+      "STATE",
+      "READ",
+      "WRITE",
+      "CKSUM"
+     ],
+     "zeilen": [
+      [
+       "bilder",
+       "ONLINE",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "raidz2-0",
+       "ONLINE",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "sda",
+       "ONLINE",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "sdb",
+       "ONLINE",
+       "0",
+       "0",
+       "23"
+      ],
+      [
+       "sdc bis sdf",
+       "ONLINE",
+       "0",
+       "0",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "ZFS-Speicher für Fundfotos planen",
+    "punkte": 23,
+    "einleitung": [
+     "Der neue Server bekommt 8 Festplatten mit je 16 TB. Zur Wahl stehen 4 Spiegel aus je 2 Platten oder ein RAIDZ2 aus allen 8 Platten. Ein ZFS-Pool soll höchstens zu 80 % gefüllt sein. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die 23 Prüfsummenfehler bei sdb in Anlage 1 bedeuten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Platte sdb hat beim Lesen falsche Daten geliefert, ohne einen Lesefehler zu melden (stille Datenfehler). ZFS hat das über die Prüfsummen erkannt und die richtigen Daten aus der Parität des RAIDZ2 wiederhergestellt; deshalb „0 errors“."
+      ],
+      "hinweise": [
+       {
+        "text": "falsche Daten ohne Lesefehler erkannt und aus der Parität repariert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, mit denen Sie mit sdb umgehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "S.M.A.R.T.-Werte von sdb, Kabel und Controller prüfen, Fehlerzähler zurücksetzen und erneut einen Scrub starten.",
+       "Treten wieder Fehler auf, sdb vorsorglich tauschen und den Pool neu aufbauen lassen (Resilvering)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt, z. B. Ursache mit S.M.A.R.T. und Kabel prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt, z. B. Platte tauschen und Resilvering",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zuwachs und die Nutzkapazitäten in TB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zuwachs je Jahr in TB",
+         "art": "zahl",
+         "loesung": [
+          "14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzkapazität mit 4 Spiegeln in TB",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzkapazität des RAIDZ2 in TB",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "5.000 · 80 · 35 MB = 14.000.000 MB = 14 TB",
+       "4 · 16 TB = 64 TB",
+       "(8 − 2) · 16 TB = 96 TB"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide Varianten die Zeit, bis die 80-%-Grenze erreicht ist, in Jahren. Falls Sie c) nicht lösen konnten, rechnen Sie mit einem Zuwachs von 10 TB je Jahr. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeit bei 4 Spiegeln in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "1,5",
+          "2,1"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Zeit beim RAIDZ2 in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "3,3",
+          "4,7"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Spiegel: 80 % von 64 TB = 51,2 TB; (51,2 TB − 30 TB) / 14 TB = 1,5 Jahre",
+       "RAIDZ2: 80 % von 96 TB = 76,8 TB; (76,8 TB − 30 TB) / 14 TB = 3,3 Jahre",
+       "mit 10 TB: 2,1 und 4,7 Jahre"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, welche Variante Sie empfehlen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "RAIDZ2 reicht mehr als doppelt so lange wie die Spiegel.",
+       "RAIDZ2 verkraftet den Ausfall von zwei beliebigen Platten; bei Spiegeln ist der Pool verloren, wenn beide Platten eines Spiegels ausfallen. Fotos werden einmal geschrieben und oft gelesen, dafür reicht die Leistung des RAIDZ2."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. RAIDZ2 reicht deutlich länger",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. zwei beliebige Platten dürfen ausfallen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Scrubs in Stunden, wenn der neue Pool 70 TB enthält und der Scrub so schnell wie der letzte läuft. Rechnen Sie mit der Dauer in Sekunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 21.59,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9:15:12 h = 33.312 s für 30 TB",
+       "33.312 s · 70 / 30 = 77.728 s = 21,59 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer des letzten Scrubs in Sekunden",
+        "punkte": 1
+       },
+       {
+        "text": "Dauer im Verhältnis der Datenmengen hochgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u234",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 234,
+   "firma": "Kelterei Apfelpresse GmbH",
+   "ausgangssituation": [
+    "Die Kelterei Apfelpresse GmbH betreibt den Datenbankserver für Abfüllung und Versand mit Speicher aus einem iSCSI-SAN. Der Server hat zwei Pfade über zwei getrennte Switches: Pfad A (10.50.1.0/24) und Pfad B (10.50.2.0/24). Multipath (MPIO) verteilt die Last im Round-Robin-Verfahren. Server und SAN nutzen eine MTU von 9.000 Byte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Tests vom Datenbankserver",
+     "spalten": [
+      "Befehl",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "ping -f -l 8972 10.50.1.10",
+       "Antwort von 10.50.1.10: Bytes=8972 Zeit<1ms TTL=64"
+      ],
+      [
+       "ping -f -l 8972 10.50.2.10",
+       "Zeitüberschreitung der Anforderung."
+      ],
+      [
+       "ping -f -l 1472 10.50.2.10",
+       "Antwort von 10.50.2.10: Bytes=1472 Zeit<1ms TTL=64"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "iSCSI-Pfad verliert nach Switchtausch Pakete",
+    "punkte": 20,
+    "einleitung": [
+     "Nach dem Tausch des defekten Switches B hängt die Datenbank immer wieder für einige Sekunden. Anlage 1 zeigt Tests vom Server aus. Beide Pfade haben 10 Gbit/s. Je Ethernet-Rahmen kommen 38 Byte auf der Leitung dazu (Header, Prüfsumme, Präambel und Pause). IP- und TCP-Header haben je 20 Byte, der ICMP-Header 8 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie mit Anlage 1 zwei Punkte: was die Tests zeigen und wie sich die Werte 8.972 und 1.472 ergeben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Pfad A überträgt große Rahmen, Pfad B nur Standardrahmen: Der neue Switch B arbeitet mit einer MTU von 1.500 Byte und verwirft größere Rahmen.",
+       "-f verbietet das Zerlegen, -l gibt die Nutzdaten an: 9.000 − 20 (IP) − 8 (ICMP) = 8.972 Byte und 1.500 − 20 − 8 = 1.472 Byte."
+      ],
+      "hinweise": [
+       {
+        "text": "Switch B nur MTU 1.500, große Rahmen werden verworfen",
+        "punkte": 2
+       },
+       {
+        "text": "MTU minus IP- und ICMP-Header",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Datenbank immer wieder hängt, statt nur langsamer zu werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Anmeldung und kleine Pakete funktionieren über Pfad B, deshalb hält MPIO den Pfad für gesund und schickt weiter jede zweite Anfrage darüber. Große Datenpakete gehen verloren; erst nach einer Zeitüberschreitung wird wiederholt, so lange wartet die Datenbank."
+      ],
+      "hinweise": [
+       {
+        "text": "MPIO hält Pfad B für gesund, große Pakete gehen verloren, Warten auf Zeitüberschreitung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide MTU-Größen den Anteil der TCP-Nutzdaten auf der Leitung und die Rahmen je Sekunde bei voller Auslastung von 10 Gbit/s (Angaben in Prozent mit zwei Nachkommastellen und in Rahmen je Sekunde, auf ganze Rahmen gerundet)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzdatenanteil bei MTU 1.500 in %",
+         "art": "zahl",
+         "loesung": [
+          "94,93"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzdatenanteil bei MTU 9.000 in %",
+         "art": "zahl",
+         "loesung": [
+          "99,14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rahmen je Sekunde bei MTU 1.500 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "812744"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rahmen je Sekunde bei MTU 9.000 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "138305"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "(1.500 − 40) / (1.500 + 38) = 1.460 / 1.538 = 94,93 %",
+       "8.960 / 9.038 = 99,14 %",
+       "10.000.000.000 bit/s / (1.538 · 8 bit) = 812.744 Rahmen",
+       "10.000.000.000 bit/s / (9.038 · 8 bit) = 138.305 Rahmen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich Jumbo Frames hier lohnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Der Durchsatz steigt nur um gut 4 Prozentpunkte, aber Server und SAN verarbeiten fast sechsmal weniger Rahmen. Das senkt die CPU-Last und die Unterbrechungen für Netzwerkkarte und Speicher deutlich."
+      ],
+      "hinweise": [
+       {
+        "text": "wenig mehr Durchsatz, aber viel weniger Rahmen und CPU-Last",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schritte, mit denen Sie den Fehler beheben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Pfad B im MPIO vorübergehend deaktivieren",
+       "an Switch B für die iSCSI-Ports Jumbo Frames einstellen, z. B. MTU 9.216",
+       "mit ping -f -l 8972 von beiden Seiten testen",
+       "Pfad B wieder zuschalten und beobachten",
+       "Switch-Konfiguration sichern, damit ein Ersatzgerät gleich eingerichtet ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie eine Überwachung den Fehler gleich nach dem Switchtausch erkannt hätte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Überwachung prüft jeden Pfad regelmäßig mit großen, nicht zerlegbaren Paketen (z. B. ping -f -l 8972). Zusätzlich meldet sie Neuübertragungen und Antwortzeiten je Pfad; Pfad B wäre sofort aufgefallen, obwohl MPIO ihn für gesund hielt."
+      ],
+      "hinweise": [
+       {
+        "text": "Pfade mit großen Paketen bzw. Neuübertragungen und Antwortzeiten je Pfad überwacht",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u235",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 235,
+   "firma": "Hörakustik Klangbogen GmbH",
+   "ausgangssituation": [
+    "Die Hörakustik Klangbogen GmbH mit 25 Filialen sichert jede Nacht die Filialserver mit Kunden- und Messdaten in die Zentrale. Die Sicherungssoftware schreibt jedes Ergebnis in die Tabelle backup_jobs (job_id, filiale_id, ende_zeit, status, datenmenge_gb); status ist 'OK' oder 'FEHLER'. Die Tabelle filialen (filiale_id, name) enthält alle Filialen, auch die neue Filiale 26."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Abfrage des Kollegen",
+     "zeilen": [
+      "SELECT filiale_id, MAX(ende_zeit) AS letzte",
+      "FROM backup_jobs",
+      "WHERE status = 'OK' AND ende_zeit < NOW() - INTERVAL 24 HOUR",
+      "GROUP BY filiale_id;"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Testdaten filialen",
+     "spalten": [
+      "filiale_id",
+      "name"
+     ],
+     "zeilen": [
+      [
+       "11",
+       "Filiale Lindenplatz"
+      ],
+      [
+       "12",
+       "Filiale Mühlweg"
+      ],
+      [
+       "26",
+       "Filiale Gartenstadt"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Testdaten backup_jobs",
+     "spalten": [
+      "job_id",
+      "filiale_id",
+      "ende_zeit",
+      "status",
+      "datenmenge_gb"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "11",
+       "07.09.2026 23:30",
+       "OK",
+       "41"
+      ],
+      [
+       "2",
+       "11",
+       "09.09.2026 23:40",
+       "OK",
+       "42"
+      ],
+      [
+       "3",
+       "12",
+       "08.09.2026 23:55",
+       "OK",
+       "38"
+      ],
+      [
+       "4",
+       "12",
+       "09.09.2026 23:50",
+       "FEHLER",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherungsberichte per SQL auswerten",
+    "punkte": 22,
+    "einleitung": [
+     "Ein Kollege will jeden Morgen wissen, welche Filialen seit mehr als 24 Stunden keine erfolgreiche Sicherung haben. Er nutzt die Abfrage aus Anlage 1. Die Anlagen 2 und 3 zeigen Testdaten; die Abfrage läuft am 10.09.2026 um 07:00 Uhr.",
+     "Im September gab es 750 Sicherungsjobs, 27 davon mit Status FEHLER. Der Dienstleister sichert 98 % erfolgreiche Sicherungen zu. Die Filialen haben 50 Mbit/s im Upload, davon sind 80 % nutzbar. Das Sicherungsfenster reicht von 20 bis 6 Uhr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie mit den Testdaten die zwei Fehler der Abfrage aus Anlage 1."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1",
+       "2",
+       "3"
+      ],
+      "loesung": [
+       "Die Bedingung auf ende_zeit wirkt im WHERE vor dem Gruppieren: Es zählen nur alte Sicherungen. Filiale 11 erscheint mit dem 07.09., obwohl sie am 09.09. erfolgreich gesichert wurde. Die Bedingung muss auf MAX(ende_zeit) wirken, also in HAVING.",
+       "Filialen ohne erfolgreiche Sicherung stehen nicht in backup_jobs mit Status OK. Filiale 26 erscheint deshalb nie; nötig ist ein LEFT JOIN, der von filialen ausgeht."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitbedingung vor dem Gruppieren, Filiale 11 erscheint falsch; gehört in HAVING",
+        "punkte": 2
+       },
+       {
+        "text": "Filialen ohne Sicherung fehlen, Filiale 26; LEFT JOIN von filialen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine korrekte SQL-Abfrage, die Kennung und Name aller Filialen ohne erfolgreiche Sicherung in den letzten 24 Stunden ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "SELECT f.filiale_id, f.name, MAX(b.ende_zeit) AS letzte",
+       "FROM filialen f",
+       "LEFT JOIN backup_jobs b ON b.filiale_id = f.filiale_id AND b.status = 'OK'",
+       "GROUP BY f.filiale_id, f.name",
+       "HAVING MAX(b.ende_zeit) IS NULL OR MAX(b.ende_zeit) < NOW() - INTERVAL 24 HOUR;",
+       "Ergebnis mit den Testdaten: Filialen 12 und 26."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN ausgehend von filialen",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung status = 'OK' in der JOIN-Bedingung",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung je Filiale mit MAX(ende_zeit)",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING mit MAX älter als 24 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Filialen ohne Sicherung über IS NULL erfasst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege schreibt in Ihre Abfrage die Bedingung status = 'OK' in die WHERE-Klausel statt in die JOIN-Bedingung. Erläutern Sie mit den Testdaten, welche Filiale dadurch fehlt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "2",
+       "3"
+      ],
+      "loesung": [
+       "Filiale 26 fehlt: Der LEFT JOIN liefert für sie eine Zeile mit NULL in allen Spalten von backup_jobs. WHERE b.status = 'OK' ist für NULL nicht wahr und entfernt diese Zeile; der LEFT JOIN wirkt dann wie ein INNER JOIN."
+      ],
+      "hinweise": [
+       {
+        "text": "Filiale 26 fehlt, NULL-Zeile durch WHERE entfernt, LEFT wirkt wie INNER JOIN",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für September (Angaben in Prozent mit zwei Nachkommastellen und als Anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Erfolgsquote im September in %",
+         "art": "zahl",
+         "loesung": [
+          "96,40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "höchstens erlaubte Fehler bei 98 % Zusage (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "(750 − 27) / 750 · 100 = 96,40 %",
+       "2 % von 750 = 15 Fehler; die Zusage wurde nicht eingehalten"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Filiale 26 hat 800 GB Daten. Berechnen Sie die Dauer der ersten Vollsicherung über die Leitung in Stunden. Rechnen Sie mit 1 GB = 1.000.000.000 Byte. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 44.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "50 Mbit/s · 0,8 = 40 Mbit/s",
+       "800 · 10^9 Byte · 8 / (40 · 10^6 bit/s) = 160.000 s = 44,44 h"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Bandbreite 40 Mbit/s",
+        "punkte": 1
+       },
+       {
+        "text": "Datenmenge in Bit durch Bandbreite, in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte für die erste Vollsicherung von Filiale 26."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Vollsicherung passt nicht in das Fenster von 10 Stunden. Sie wird vor Ort auf eine verschlüsselte Festplatte geschrieben, per Kurier in die Zentrale gebracht und dort eingespielt (Seeding); danach laufen nur inkrementelle Sicherungen über die Leitung.",
+       "Es sind Gesundheitsdaten (Art. 9 DSGVO): Datenträger und Übertragung verschlüsseln, Übergabe dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Seeding mit Datenträger, danach inkrementell",
+        "punkte": 2
+       },
+       {
+        "text": "Gesundheitsdaten: Verschlüsselung und dokumentierte Übergabe",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u236",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 236,
+   "firma": "Vermessungsbüro Lotpunkt GmbH",
+   "ausgangssituation": [
+    "Die Vermessungsbüro Lotpunkt GmbH fliegt Baustellen und Steinbrüche mit Drohnen ab. Die Daten liegen auf einem Linux-Server mit einem Software-RAID 6 aus 8 Festplatten zu je 8 TB (Dateisystem XFS). Anlage 1 zeigt die Ausgabe von df -h."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausgabe von df -h",
+     "spalten": [
+      "Dateisystem",
+      "Größe",
+      "Benutzt",
+      "Verf.",
+      "Verw%",
+      "Eingehängt auf"
+     ],
+     "zeilen": [
+      [
+       "/dev/md0",
+       "44T",
+       "38T",
+       "6,0T",
+       "87%",
+       "/daten"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Skript speicherwarnung.sh",
+     "zeilen": [
+      "#!/bin/bash",
+      "GRENZE=90",
+      "BELEGT=$(df /daten | tail -1 | awk '{print $5}')",
+      "if [ $BELEGT -gt $GRENZE ]; then",
+      "echo \"/daten ist zu $BELEGT belegt\" | mail -s \"Speicherwarnung\" it@lotpunkt.example",
+      "fi"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Speicher für Drohnenbilder läuft voll",
+    "punkte": 20,
+    "einleitung": [
+     "In der Saison gibt es 9 Flüge je Woche. Jeder Flug erzeugt 180 GB Rohbilder und 60 GB berechnete Ergebnisse. Das Skript aus Anlage 2 soll täglich per Cronjob warnen, wenn /daten zu 90 % oder mehr belegt ist. Es hat noch nie eine Mail geschickt; der Cronjob meldet jeden Tag: „[: 87%: Ganzzahliger Ausdruck erwartet“. Rechnen Sie mit 1 TB = 10^12 Byte und 1 TiB = 2^40 Byte; df -h zeigt T für TiB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzkapazität des RAID (Angaben in TB und TiB). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzkapazität des RAID 6 in TB",
+         "art": "zahl",
+         "loesung": [
+          "48,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzkapazität des RAID 6 in TiB",
+         "art": "zahl",
+         "loesung": [
+          "43,66"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "(8 − 2) · 8 TB = 48 TB",
+       "48 · 10^12 Byte / 2^40 Byte = 43,66 TiB; df -h zeigt gerundet 44T, es fehlt kein Speicher"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zuwachs je Woche (Angaben in TB und TiB). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zuwachs je Woche in TB",
+         "art": "zahl",
+         "loesung": [
+          "2,16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zuwachs je Woche in TiB",
+         "art": "zahl",
+         "loesung": [
+          "1,96"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "9 · (180 GB + 60 GB) = 2.160 GB = 2,16 TB",
+       "2,16 · 10^12 Byte / 2^40 Byte = 1,96 TiB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zeit in Wochen bis zur 90-%-Grenze und bis der Speicher voll ist. Rechnen Sie mit den gerundeten Werten aus Anlage 1. Falls Sie b) nicht lösen konnten, rechnen Sie mit einem Zuwachs von 2,50 TiB je Woche. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeit bis zur 90-%-Grenze in Wochen",
+         "art": "zahl",
+         "loesung": [
+          "0,8",
+          "0,6"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Zeit bis der Speicher voll ist in Wochen",
+         "art": "zahl",
+         "loesung": [
+          "3,1",
+          "2,4"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "90 % von 44 TiB = 39,6 TiB; (39,6 TiB − 38 TiB) / 1,96 TiB = 0,8 Wochen",
+       "6,0 TiB / 1,96 TiB = 3,1 Wochen",
+       "mit 2,50 TiB: 0,6 und 2,4 Wochen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die zwei Fehler im Skript aus Anlage 2."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "awk liefert den Wert mit Prozentzeichen („87%“); der Vergleich erwartet eine ganze Zahl und ist nie wahr. Korrektur: BELEGT=$(df --output=pcent /daten | tail -1 | tr -dc '0-9')",
+       "-gt warnt erst über 90 %, verlangt ist 90 % oder mehr. Korrektur: if [ \"$BELEGT\" -ge \"$GRENZE\" ]; then"
+      ],
+      "hinweise": [
+       {
+        "text": "Prozentzeichen entfernt, nur die Zahl verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "-ge statt -gt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine feste Warnschwelle von 90 % hier nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zwischen 90 % und voll liegen nur etwa 4,4 TiB, also gut zwei Wochen Zuwachs in der Saison. Das reicht kaum für eine Erweiterung. Besser wertet das Monitoring den Trend aus und meldet das voraussichtliche Datum, an dem der Speicher voll ist."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze Zeit zwischen Schwelle und voll, Trend statt fester Schwelle",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen gegen das Volllaufen von /daten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "abgeschlossene Projekte auf ein Archivsystem oder Band auslagern",
+       "Rohbilder nach der Abnahme komprimiert archivieren",
+       "Speicher rechtzeitig erweitern",
+       "Aufbewahrungsfristen je Projekt festlegen und danach löschen",
+       "Kontingente je Projekt einrichten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
