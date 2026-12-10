@@ -17247,7 +17247,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wann und worüber die Beschäftigten über die neue Software informiert werden müssen."
+       "Erläutern Sie, wann und in welcher Form die Beschäftigten über die neue Software informiert werden müssen."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -17256,7 +17256,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Beschäftigten müssen vor Beginn der Erfassung informiert werden (Art. 13 DSGVO). Die Information nennt den Zweck, die erfassten Daten, die Rechtsgrundlage (z. B. die Betriebsvereinbarung), die Speicherdauer und ihre Rechte wie Auskunft und Widerspruch."
+       "Die Beschäftigten müssen vor Beginn der Erfassung informiert werden (Art. 13 DSGVO). Die Information muss präzise, verständlich und leicht zugänglich sein, z. B. als schriftliches Merkblatt oder im Intranet (Art. 12 Abs. 1 DSGVO); dazu gehört der Hinweis auf ihre Rechte wie Auskunft, Berichtigung und Löschung."
       ],
       "hinweise": [
        {
@@ -17264,7 +17264,7 @@
         "punkte": 1
        },
        {
-        "text": "über Zweck, erfasste Daten, Rechtsgrundlage, Speicherdauer und ihre Rechte, z. B. Auskunft",
+        "text": "in präziser, verständlicher und leicht zugänglicher Form, z. B. schriftlich oder im Intranet (Art. 12 DSGVO)",
         "punkte": 1
        }
       ]
@@ -30593,7 +30593,7 @@
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie mit Anlage 1 den freien Puffer von Vorgang H in Arbeitstagen.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem frühesten Ende von H bei Arbeitstag 10."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem frühesten Ende von H bei Arbeitstag 10 und einem frühesten Anfang von I bei Arbeitstag 16."
       ],
       "punkte": 2,
       "antwort": {
@@ -30602,11 +30602,11 @@
        "ergebnis": 5,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4
+       "ersatz_ergebnis": 6
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10 und einem frühesten Anfang von I bei Arbeitstag 16) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "anlagen": [
        "1"
@@ -30614,7 +30614,7 @@
       "loesung": [
        "H endet frühestens bei 9, I beginnt frühestens bei 14",
        "freier Puffer H = 14 − 9 = 5 Arbeitstage",
-       "Mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10): I beginnt frühestens bei 14; freier Puffer von H = 14 − 10 = 4 Arbeitstage"
+       "Mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10 und einem frühesten Anfang von I bei Arbeitstag 16): freier Puffer von H = 16 − 10 = 6 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -31029,7 +31029,8 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum diese Verschiebung den Endtermin nicht verändert."
+       "Begründen Sie, warum die Verschiebung aus d den Endtermin nicht verändert.",
+       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Verschiebung von D auf AT 9."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31041,7 +31042,8 @@
        "1"
       ],
       "loesung": [
-       "D hat genug Puffer, denn er wird erst vor F benötigt. An AT 7 wartet das Projekt ohnehin auf die Lieferung der Displays; Kai ist an diesem Tag frei."
+       "D hat genug Puffer, denn er wird erst vor F benötigt. An AT 7 wartet das Projekt ohnehin auf die Lieferung der Displays; Kai ist an diesem Tag frei.",
+       "Mit dem Vorgabewert (einer Verschiebung von D auf AT 9): D an AT 9 ist vor F fertig; F beginnt weiter erst nach dem Ende von E an AT 11, der Endtermin bleibt."
       ],
       "hinweise": [
        {
@@ -31053,7 +31055,7 @@
         "punkte": 1
        },
        {
-        "text": "an diesem Tag wartet das Projekt ohnehin auf die Lieferung",
+        "text": "Begründung passend zum Ergebnis aus d (mit dem Ergebnis aus d: an AT 7 wartet das Projekt ohnehin auf die Lieferung)",
         "punkte": 1
        }
       ]
@@ -33660,7 +33662,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei /23 umfasst ein Netz zwei aufeinanderfolgende Werte im dritten Oktett und beginnt bei einer geraden Zahl. 192.168.9.0 ist deshalb keine Netzadresse, sondern eine Hostadresse im Netz 192.168.8.0/23. Richtig ist 192.168.8.0/23."
+       "Bei /23 umfasst ein Netz zwei aufeinanderfolgende Werte im dritten Oktett und beginnt bei einer geraden Zahl. 192.168.9.0 ist deshalb keine Netzadresse, sondern eine Hostadresse im Netz 192.168.8.0/23. Die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe."
       ],
       "hinweise": [
        {
@@ -33672,7 +33674,7 @@
         "punkte": 1
        },
        {
-        "text": "richtig ist 192.168.8.0/23",
+        "text": "die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe",
         "punkte": 1
        }
       ]
@@ -33762,23 +33764,23 @@
       "nr": "h",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Adresse, die einem Tablet im neuen Netz zugewiesen werden darf."
+       "In fünf Jahren erwartet die Schule 600 Geräte in einem gemeinsamen Netz. Ermitteln Sie die größte Präfixlänge, die dafür ausreicht."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "192.168.8.255",
-        "192.168.10.1",
-        "192.168.7.254",
-        "192.168.11.0"
+        "/22",
+        "/23",
+        "/21",
+        "/24"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "192.168.8.255 liegt im /23-Netz mitten im Hostbereich und ist nutzbar. 192.168.10.1, 192.168.7.254 und 192.168.11.0 liegen außerhalb des Netzes."
+       "/23 bietet 2⁹ − 2 = 510 nutzbare Adressen, zu wenig. /22 bietet 2¹⁰ − 2 = 1.022 Adressen und reicht; /21 reicht auch, ist aber unnötig groß."
       ]
      }
     ]
@@ -33792,7 +33794,7 @@
    "herkunft": 116,
    "firma": "Gießerei Glutwerk",
    "ausgangssituation": [
-    "Ein Mitarbeiter der Gießerei Glutwerk kopiert eine 3-GB-Datei über Gigabit-Ethernet (1.000 Mbit/s) vom Server. Der Explorer zeigt etwa 112 MB/s an. Er beschwert sich: „1.000 Mbit/s sind doch 125 MB/s!“",
+    "Ein Mitarbeiter der Gießerei Glutwerk kopiert eine 3-GB-Datei über Gigabit-Ethernet (1.000 Mbit/s) vom Server. Der Explorer zeigt etwa 112 MB/s an. Er beschwert sich: „Bei Gigabit müssten doch mehr als 112 MB/s gehen!“",
     "Je Frame gilt: MTU 1.500 Byte, IPv4-Header 20 Byte, TCP-Header 20 Byte, Ethernet-Header 14 Byte, Prüfsumme (FCS) 4 Byte, Präambel mit Startzeichen 8 Byte, Pause zwischen zwei Frames (Interframe Gap) 12 Byte. Rechnen Sie mit 1 MB = 1.000.000 Byte."
    ],
    "aufgabe": {
@@ -33960,13 +33962,13 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Frames je Sekunde bei voller Auslastung der Leitung, auf ganze Frames abgerundet.",
+       "Berechnen Sie die Framerate in Frames/s bei voller Auslastung der Leitung, auf ganze Frames abgerundet.",
        "Falls Sie c nicht gelöst haben, rechnen Sie mit 1.550 Byte je Frame auf der Leitung."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Frames",
+       "einheit": "Frames/s",
        "ergebnis": 81274,
        "toleranz": 0,
        "punkte_ergebnis": 1,
@@ -33978,8 +33980,8 @@
       },
       "loesung": [
        "1.000 Mbit/s = 125.000.000 Byte/s",
-       "125.000.000 Byte/s / 1.538 Byte = 81.274,4, also 81.274 Frames",
-       "Mit dem Vorgabewert (1.550 Byte je Frame auf der Leitung): 125.000.000 Byte/s / 1.550 Byte = 80.645,2, also 80.645 Frames"
+       "125.000.000 Byte/s / 1.538 Byte = 81.274,4, also 81.274 Frames/s",
+       "Mit dem Vorgabewert (1.550 Byte je Frame auf der Leitung): 125.000.000 Byte/s / 1.550 Byte = 80.645,2, also 80.645 Frames/s"
       ],
       "hinweise": [
        {
@@ -35012,23 +35014,23 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ein Mitarbeiter verlässt das Unternehmen. Ermitteln Sie, wann sein Eintrag von der Teamseite entfernt werden muss."
+       "Die Einwilligungen werden ausdrücklich für die Dauer der Beschäftigung erteilt. Ein Mitarbeiter verlässt das Unternehmen. Ermitteln Sie, wann sein Eintrag von der Teamseite entfernt werden muss."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "mit dem Ausscheiden, weil der Zweck der Veröffentlichung entfällt",
+        "mit dem Ausscheiden, weil seine Einwilligung nur für die Dauer der Beschäftigung gilt",
         "erst wenn er die Entfernung verlangt",
         "ein Jahr nach dem Ausscheiden",
-        "gar nicht, die Einwilligung gilt weiter"
+        "gar nicht, die Einwilligung gilt unbefristet weiter"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "Die Teamseite stellt die aktuellen Beschäftigten vor. Mit dem Ausscheiden entfällt der Zweck; der Eintrag muss entfernt werden."
+       "Die Einwilligung wurde nur für die Dauer der Beschäftigung erteilt. Mit dem Ausscheiden endet sie; ohne Rechtsgrundlage muss der Eintrag entfernt werden. Ohne eine solche Befristung würde eine Einwilligung nach dem Kunsturhebergesetz nicht automatisch erlöschen."
       ]
      },
      {
