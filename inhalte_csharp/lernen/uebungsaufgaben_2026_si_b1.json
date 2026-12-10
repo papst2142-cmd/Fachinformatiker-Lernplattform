@@ -41737,6 +41737,603 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u303",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 303,
+   "firma": "Tragwerksplanung Steinbogen GmbH",
+   "ausgangssituation": [
+    "Die Tragwerksplanung Steinbogen GmbH speichert alle Projekte auf dem Windows-Dateiserver FS01 unter D:\\Projekte. Der Ordner ist als \\\\FS01\\Projekte freigegeben. Drei Mitarbeitende melden Probleme beim Zugriff."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Rechte auf FS01",
+     "zeilen": [
+      "Freigabe Projekte: Jeder Lesen, G_Planung Ändern, G_Leitung Vollzugriff",
+      "NTFS D:\\Projekte (vererbt an Unterordner): G_Planung Ändern, G_Buero Lesen, G_Leitung Vollzugriff",
+      "NTFS D:\\Projekte\\Honorare (Vererbung deaktiviert): G_Leitung Vollzugriff, G_Buchhaltung Ändern",
+      "NTFS D:\\Projekte\\Wettbewerbe: zusätzlich ausdrücklich G_Praktikum Schreiben verweigern"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Effektive Zugriffsrechte auf dem Projektlaufwerk klären",
+    "punkte": 21,
+    "einleitung": [
+     "Die Freigabe- und NTFS-Rechte zeigt Anlage 1. Mitgliedschaften: Frau Albers (G_Planung, G_Buero), Herr Bauer (G_Buero, G_Buchhaltung), Herr Cetin (G_Planung, G_Praktikum)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie sich Rechte innerhalb der Freigabe und innerhalb von NTFS ergeben und wie Freigabe und NTFS beim Zugriff über das Netzwerk zusammenwirken."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Innerhalb der Freigabe und innerhalb von NTFS addieren sich die Rechte aller Gruppen (das höchste zählt); ein ausdrückliches Verweigern geht vor Zulassen.",
+       "Beim Zugriff über das Netzwerk gilt von Freigabe und NTFS das restriktivere Ergebnis (Schnittmenge)."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechte addieren sich, Verweigern vor Zulassen",
+        "punkte": 2
+       },
+       {
+        "text": "das restriktivere aus Freigabe und NTFS",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die effektiven Rechte beim Zugriff über das Netzwerk: Frau Albers auf Wettbewerbe, Herr Bauer auf Honorare und Herr Cetin auf Wettbewerbe."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Frau Albers: Freigabe Jeder Lesen + G_Planung Ändern = Ändern; NTFS G_Planung Ändern + G_Buero Lesen = Ändern; effektiv Ändern.",
+       "Herr Bauer: Freigabe nur Jeder Lesen (seine Gruppen stehen nicht in der Freigabe); NTFS auf Honorare G_Buchhaltung Ändern (G_Buero zählt dort nicht, Vererbung deaktiviert); effektiv Lesen, darum kann er keine Rechnungen speichern.",
+       "Herr Cetin: Freigabe Ändern; NTFS Ändern, aber Schreiben verweigert; effektiv Lesen und Ausführen, dazu Löschen, weil Schreiben verweigern das Löschrecht aus Ändern nicht entfernt."
+      ],
+      "hinweise": [
+       {
+        "text": "Albers Ändern",
+        "punkte": 2
+       },
+       {
+        "text": "Bauer Lesen wegen der Freigabe",
+        "punkte": 2
+       },
+       {
+        "text": "Cetin Lesen, Löschen bleibt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Herr Bauer meldet sich per Remotedesktop direkt an FS01 an und öffnet D:\\Projekte\\Honorare. Erläutern Sie, welche Rechte er dort hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei lokaler Anmeldung (auch per Remotedesktop) wird die Freigabe nicht durchlaufen, es gelten nur die NTFS-Rechte: Herr Bauer hat Ändern. Normale Benutzer sollen sich deshalb nicht am Dateiserver anmelden dürfen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur NTFS, also Ändern",
+        "punkte": 2
+       },
+       {
+        "text": "Anmeldung am Dateiserver unterbinden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Frau Albers soll den Ordner Honorare gar nicht sehen. Beschreiben Sie, wie Sie das erreichen, ohne Rechte zu ändern."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zugriffsbasierte Aufzählung (ABE) an der Freigabe aktivieren: Jeder sieht nur Ordner, auf die er mindestens Lesen hat. Frau Albers hat auf Honorare kein NTFS-Recht, der Ordner verschwindet aus ihrer Ansicht."
+      ],
+      "hinweise": [
+       {
+        "text": "zugriffsbasierte Aufzählung, Ordner ohne Leserecht unsichtbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den icacls-Befehl, mit dem G_Buchhaltung auf Honorare das Recht Ändern für den Ordner, die Unterordner und die Dateien erhält."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "icacls \"D:\\Projekte\\Honorare\" /grant \"STEINBOGEN\\G_Buchhaltung:(OI)(CI)M\"",
+       "(OI) Vererbung an Dateien, (CI) Vererbung an Unterordner, M = Ändern; vorher sichern mit icacls \"D:\\Projekte\" /save C:\\Temp\\rechte.txt /t."
+      ],
+      "hinweise": [
+       {
+        "text": "icacls /grant mit M",
+        "punkte": 2
+       },
+       {
+        "text": "(OI)(CI) für Dateien und Unterordner",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Ihr Ausbilder empfiehlt, die Freigabe einfacher zu gestalten und nur noch mit NTFS zu steuern. Beschreiben Sie das Vorgehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Freigabe: Authentifizierte Benutzer (oder eine Gruppe aller Mitarbeitenden) Ändern oder Vollzugriff, Jeder entfernen. Gesteuert wird nur über NTFS nach AGDLP mit domänenlokalen Gruppen; es gibt nur eine Stelle zum Rechnen und Dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Freigabe weit für Authentifizierte Benutzer, Jeder entfernen",
+        "punkte": 2
+       },
+       {
+        "text": "Steuerung nur über NTFS",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u304",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 304,
+   "firma": "Verkehrsbetriebe Kranichtal",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Kranichtal haben 140 Busse mit Fahrgastzählern. Jeder Zähler sendet alle 5 Minuten einen Datensatz von 2 KiB an den Linux-Server fgz-srv01. Dort schreibt der Dienst fgz-sync.service die Daten in eine Datenbank für die Verkehrsplanung. Am Montag um 08:13 Uhr meldet die Planung, dass seit dem frühen Morgen keine Daten ankommen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus Unit-Datei und Journal",
+     "zeilen": [
+      "/etc/systemd/system/fgz-sync.service:",
+      "[Unit]",
+      "StartLimitIntervalSec=30",
+      "StartLimitBurst=5",
+      "[Service]",
+      "User=fgz",
+      "ExecStart=/opt/fgz/bin/fgz-sync --config /etc/fgz/sync.conf",
+      "Restart=on-failure",
+      "RestartSec=2",
+      "journalctl (erster Absturz):",
+      "fgz-srv01 fgz-sync[2311]: PermissionError: [Errno 13] Permission denied: '/var/lib/fgz/puffer.db'",
+      "fgz-srv01 systemd[1]: fgz-sync.service: Main process exited, code=exited, status=1/FAILURE"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abgestürzten Dienst der Fahrgastzähler wieder in Betrieb nehmen",
+    "punkte": 21,
+    "einleitung": [
+     "Am Sonntagabend hat ein Kollege die Datei /var/lib/fgz/puffer.db als root aus der Sicherung zurückgespielt. Der Dienst wurde um 05:58 Uhr gestartet und stürzt jeweils 3 Sekunden nach dem Start ab. Unit-Datei und Journal zeigt Anlage 1; zuletzt meldet systemd \"start-limit-hit\"."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Befehle, mit denen Sie die Ursache untersuchen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "systemctl status fgz-sync.service",
+       "journalctl -u fgz-sync.service -b (mit -p err nur Fehler)",
+       "ls -l /var/lib/fgz/puffer.db",
+       "id fgz",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Sekunden nach dem ersten Start systemd keinen weiteren Start mehr zulässt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 25,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Absturz nach 3 s, neuer Start 2 s später: Starts bei 0, 5, 10, 15 und 20 s",
+       "der sechste Start bei 25 s wären 6 Starts in 30 s, erlaubt sind 5: systemd gibt nach 25 s auf"
+      ],
+      "hinweise": [
+       {
+        "text": "Abstand 5 s je Start",
+        "punkte": 1
+       },
+       {
+        "text": "sechster Start überschreitet StartLimitBurst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: die Ursache der Abstürze und warum Restart=on-failure nicht geholfen hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die zurückgespielte Datei gehört root (z. B. Rechte 600), der Dienst läuft als fgz und darf sie nicht öffnen (Permission denied).",
+       "Ein Neustart hilft nur bei vorübergehenden Fehlern; bei einer dauerhaften Ursache stürzt jeder Start erneut ab, bis das Startlimit erreicht ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei gehört root, Dienst läuft als fgz",
+        "punkte": 2
+       },
+       {
+        "text": "dauerhafte Ursache, Neustart läuft ins Startlimit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen Sie die Ursache beheben und den Dienst wieder starten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "sudo chown fgz:fgz /var/lib/fgz/puffer.db",
+       "sudo systemctl reset-failed fgz-sync.service (setzt den Startzähler zurück)",
+       "sudo systemctl start fgz-sync.service, prüfen mit systemctl status"
+      ],
+      "hinweise": [
+       {
+        "text": "Besitzer auf fgz setzen",
+        "punkte": 2
+       },
+       {
+        "text": "reset-failed und start",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Zähler puffern ihre Daten 48 Stunden. Ergänzen Sie die Zahl der Datensätze und das Datenvolumen in MiB, die von 05:58 bis 08:13 Uhr nachgeladen werden müssen. Rechnen Sie mit 1 MiB = 1.024 KiB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nachzuladende Datensätze (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3780"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "nachzuladendes Datenvolumen in MiB",
+         "art": "zahl",
+         "loesung": [
+          "7,38"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "05:58 bis 08:13 Uhr = 135 Minuten = 27 Intervalle zu 5 Minuten",
+       "140 · 27 = 3.780 Datensätze",
+       "3.780 · 2 KiB = 7.560 KiB; 7.560 / 1.024 = 7,38 MiB"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, damit der Fehler beim nächsten Zurückspielen nicht auftritt oder ein Ausfall sofort bemerkt wird."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "beim Zurückspielen Besitzer und Rechte erhalten (z. B. tar --same-owner) und prüfen",
+       "StateDirectory=fgz in der Unit",
+       "Monitoring auf systemctl is-active und das Alter des letzten Datensatzes",
+       "OnFailure= mit Alarm an die Bereitschaft",
+       "Rücksicherung mit Prüfschritt im Betriebshandbuch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u305",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 305,
+   "firma": "Baugenossenschaft Kiefernhain eG",
+   "ausgangssituation": [
+    "Die Baugenossenschaft Kiefernhain eG betreibt 14 virtuelle Windows-Server: DC01, DC02, FS01, FS02, PRT01, SQL01, APP01 (Mieterverwaltung, nutzt SQL01), APP02 (Handwerkerportal, nutzt SQL01), WEB01, RDS01, RDS02, WSUS01, BKP01 und MAIL01. Die monatlichen Updates kommen über WSUS. Bisher hat jeder Server Updates installiert und neu gestartet, wann er wollte; letzten Monat fiel die Mieterverwaltung am Vormittag aus."
+   ],
+   "aufgabe": {
+    "titel": "Wartungsfenster für Serverupdates planen",
+    "punkte": 22,
+    "einleitung": [
+     "Künftig gilt ein Wartungsfenster am zweiten Samstag nach dem Patchday von 22:00 bis 02:00 Uhr. Je Server: Prüfpunkt (Snapshot) 3 Minuten, Updates installieren 25 Minuten, Neustart 8 Minuten, Funktionstest 6 Minuten.",
+     "Höchstens 4 Server dürfen gleichzeitig aktualisiert werden. DC01 und DC02 sowie RDS01 und RDS02 dürfen nie gleichzeitig ausfallen. SQL01 muss vor APP01 und APP02 fertig sein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Dauer bei Aktualisierung aller Server nacheinander und die Dauer in Wellen zu je 4 Servern in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dauer nacheinander in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "588"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer in Wellen in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "168"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "je Server 3 + 25 + 8 + 6 = 42 Minuten; nacheinander 14 · 42 = 588 Minuten, passt nicht in das Fenster",
+       "14 / 4 = 3,5, also 4 Wellen · 42 = 168 Minuten"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Wellenplan mit Uhrzeiten, der alle Bedingungen erfüllt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Welle 1 (22:00 bis 22:42): WSUS01, DC02, RDS02, FS02",
+       "Welle 2 (22:42 bis 23:24): SQL01, DC01, PRT01, BKP01",
+       "Welle 3 (23:24 bis 00:06): APP01, APP02, RDS01, FS01",
+       "Welle 4 (00:06 bis 00:48): WEB01, MAIL01",
+       "Die Paare liegen in verschiedenen Wellen, SQL01 ist vor den Anwendungsservern fertig; Sicherungsjobs während Welle 2 verschieben."
+      ],
+      "hinweise": [
+       {
+        "text": "Uhrzeiten der Wellen",
+        "punkte": 2
+       },
+       {
+        "text": "DC- und RDS-Paare getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "SQL01 vor APP01 und APP02",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie WSUS einrichten, damit nur getestete Updates installiert werden, und welche Gruppenrichtlinie die Installation auf das Fenster beschränkt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "WSUS: Computergruppen Server-Pilot und Server-Produktion, Zuordnung per GPO (clientseitige Zielzuordnung); Updates zuerst nur für die Pilotgruppe genehmigen, nach einer Woche ohne Fehler für Produktion.",
+       "GPO Automatische Updates konfigurieren mit Option 3 (herunterladen, Installation nur nach Benachrichtigung); installiert wird im Fenster durch die Administration oder ein geplantes Skript."
+      ],
+      "hinweise": [
+       {
+        "text": "Pilot- und Produktionsgruppe mit Genehmigung",
+        "punkte": 2
+       },
+       {
+        "text": "GPO Option herunterladen ohne automatische Installation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Nach dem Update startet die Anwendung auf APP02 nicht mehr. Beschreiben Sie das Vorgehen beim Rollback."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehler im Ereignisprotokoll und in der Anwendung prüfen, Zeitgrenze für die Fehlersuche setzen; ohne Lösung die VM auf den Prüfpunkt von 23:24 Uhr zurücksetzen und den Funktionstest wiederholen oder nur das Update mit wusa /uninstall entfernen; das Update in WSUS für APP02 zurückhalten und dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitgrenze, dann Prüfpunkt oder Update entfernen",
+        "punkte": 2
+       },
+       {
+        "text": "Update zurückhalten und dokumentieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Ein Rollback dauert 13 Minuten. Berechnen Sie, wie viele Rollbacks nacheinander in die Reserve des Fensters nach den Wellen passen. Falls Sie a) nicht lösen konnten, rechnen Sie mit einer Dauer in Wellen von 180 Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Rollbacks",
+       "ergebnis": 5,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Fenster 22:00 bis 02:00 Uhr = 240 Minuten; Reserve 240 − 168 = 72 Minuten",
+       "72 / 13 = 5,5, also 5 Rollbacks",
+       "mit dem Vorgabewert: 240 − 180 = 60 Minuten; 60 / 13 = 4,6, also 4 Rollbacks"
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve aus Fenster und Wellen",
+        "punkte": 1
+       },
+       {
+        "text": "geteilt und abgerundet auf ganze Rollbacks",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie DC01 nach einem fehlerhaften Update nicht einfach auf den Snapshot zurücksetzen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein zurückgesetzter Domänencontroller kennt Änderungen nicht mehr, die er nach dem Snapshot an DC02 repliziert hat (Kennwörter, Konten); es drohen Inkonsistenzen. Besser das Update deinstallieren oder den DC neu hochstufen und aus DC02 replizieren lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Replikationsstand geht verloren, Inkonsistenz",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
