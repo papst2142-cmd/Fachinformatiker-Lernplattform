@@ -3046,9 +3046,9 @@
    "bereich": "b1",
    "thema": "Entwicklungsumgebungen und Bibliotheken",
    "herkunft": 13,
-   "firma": "Tierklinik Am Eichenhain",
+   "firma": "Tierklinik Am Farnbogen",
    "ausgangssituation": [
-    "Die Tierklinik Am Eichenhain lässt einen Dosierungsrechner für Narkosemittel entwickeln. Die Anforderungen stehen fest und werden von den Tierärzten vorgegeben. Jeder Rechenweg muss nachweisbar getestet und dokumentiert sein. Der Projektleiter schlägt Scrum vor, die Klinikleitung wünscht ein Modell mit klar dokumentierten Prüfungen."
+    "Die Tierklinik Am Farnbogen lässt einen Dosierungsrechner für Narkosemittel entwickeln. Die Anforderungen stehen fest und werden von den Tierärzten vorgegeben. Jeder Rechenweg muss nachweisbar getestet und dokumentiert sein. Der Projektleiter schlägt Scrum vor, die Klinikleitung wünscht ein Modell mit klar dokumentierten Prüfungen."
    ],
    "anlagen": [
     {
@@ -3996,9 +3996,9 @@
    "bereich": "b1",
    "thema": "Entwicklungsumgebungen und Bibliotheken",
    "herkunft": 17,
-   "firma": "Freizeitpark Abenteuerland",
+   "firma": "Freizeitpark Purzelberg",
    "ausgangssituation": [
-    "Der Freizeitpark Abenteuerland verkauft Eintrittskarten online. Das Ticketsystem schreibt bisher Meldungen mit print in die Konsole. Künftig soll eine Logging-Bibliothek eingesetzt werden."
+    "Der Freizeitpark Purzelberg verkauft Eintrittskarten online. Das Ticketsystem schreibt bisher Meldungen mit print in die Konsole. Künftig soll eine Logging-Bibliothek eingesetzt werden."
    ],
    "anlagen": [
     {
@@ -5498,9 +5498,9 @@
    "bereich": "b1",
    "thema": "Entwicklungsumgebungen und Bibliotheken",
    "herkunft": 23,
-   "firma": "Hofladen Lindenhof",
+   "firma": "Hofladen Möhrenwinkel",
    "ausgangssituation": [
-    "Der Hofladen Lindenhof liefert Gemüsekisten aus und lässt seine Bestell-App von einem kleinen Team weiterentwickeln. Änderungen kommen über Pull Requests in den Branch main. Ein Entwickler hat einen Pull Request mit 1 200 geänderten Zeilen erstellt."
+    "Der Hofladen Möhrenwinkel liefert Gemüsekisten aus und lässt seine Bestell-App von einem kleinen Team weiterentwickeln. Änderungen kommen über Pull Requests in den Branch main. Ein Entwickler hat einen Pull Request mit 1 200 geänderten Zeilen erstellt."
    ],
    "aufgabe": {
     "titel": "Größe der Pull Requests begrenzen",
@@ -9838,9 +9838,9 @@
    "bereich": "b1",
    "thema": "Entwicklungsumgebungen und Bibliotheken",
    "herkunft": 39,
-   "firma": "Klinikum Am Stadtpark",
+   "firma": "Klinikum Federwolke",
    "ausgangssituation": [
-    "Das Klinikum Am Stadtpark betreibt eine selbst entwickelte Anzeige, die Patienten in den Wartebereichen aufruft. Wir haben Oktober 2026. Das Klinikum erlaubt Änderungen an der Software nur in festen Wartungsfenstern im Januar, April, Juli und Oktober. Das Oktober-Fenster ist schon vorbei. In dringenden Fällen kann die Klinikleitung ein außerordentliches Wartungsfenster freigeben."
+    "Das Klinikum Federwolke betreibt eine selbst entwickelte Anzeige, die Patienten in den Wartebereichen aufruft. Wir haben Oktober 2026. Das Klinikum erlaubt Änderungen an der Software nur in festen Wartungsfenstern im Januar, April, Juli und Oktober. Das Oktober-Fenster ist schon vorbei. In dringenden Fällen kann die Klinikleitung ein außerordentliches Wartungsfenster freigeben."
    ],
    "anlagen": [
     {
@@ -10294,9 +10294,9 @@
    "bereich": "b1",
    "thema": "Programmspezifikation",
    "herkunft": 41,
-   "firma": "Physiotherapiepraxis Lindenhof",
+   "firma": "Physiotherapiepraxis Federleicht",
    "ausgangssituation": [
-    "Die Physiotherapiepraxis Lindenhof mit sechs Therapeutinnen möchte eine Online-Terminbuchung. Ihr Ausbildungsbetrieb soll die Software entwickeln."
+    "Die Physiotherapiepraxis Federleicht mit sechs Therapeutinnen möchte eine Online-Terminbuchung. Ihr Ausbildungsbetrieb soll die Software entwickeln."
    ],
    "anlagen": [
     {
@@ -12430,9 +12430,9 @@
    "bereich": "b1",
    "thema": "Programmspezifikation",
    "herkunft": 49,
-   "firma": "Landhotel Birkenhof",
+   "firma": "Landhotel Wolkenwiese",
    "ausgangssituation": [
-    "Das Landhotel Birkenhof mit 38 Zimmern bekommt eine neue Buchungssoftware. Eine Smartphone-App und die Webseite des Hotels sollen über eine gemeinsame REST-Schnittstelle zugreifen. Eine Buchung enthält Zimmernummer, Anreise, Abreise, Name des Gastes, E-Mail und die Zahl der Personen."
+    "Das Landhotel Wolkenwiese mit 38 Zimmern bekommt eine neue Buchungssoftware. Eine Smartphone-App und die Webseite des Hotels sollen über eine gemeinsame REST-Schnittstelle zugreifen. Eine Buchung enthält Zimmernummer, Anreise, Abreise, Name des Gastes, E-Mail und die Zahl der Personen."
    ],
    "anlagen": [
     {
@@ -15081,9 +15081,9 @@
    "bereich": "b1",
    "thema": "Programmspezifikation",
    "herkunft": 61,
-   "firma": "Wohnungsgenossenschaft Eichengrund",
+   "firma": "Wohnungsgenossenschaft Eichelkranz",
    "ausgangssituation": [
-    "Die Wohnungsgenossenschaft Eichengrund betreibt ein Mieterportal für Schadensmeldungen und Nebenkostenabrechnungen. Die Anmeldung ist in Anlage 1 spezifiziert."
+    "Die Wohnungsgenossenschaft Eichelkranz betreibt ein Mieterportal für Schadensmeldungen und Nebenkostenabrechnungen. Die Anmeldung ist in Anlage 1 spezifiziert."
    ],
    "anlagen": [
     {
@@ -16032,9 +16032,9 @@
    "bereich": "b1",
    "thema": "Programmspezifikation",
    "herkunft": 65,
-   "firma": "Verkehrsverbund Mittelland",
+   "firma": "Verkehrsverbund Wiesenring",
    "ausgangssituation": [
-    "Der Verkehrsverbund Mittelland lässt seine Fahrplanauskunft neu entwickeln. App, Webseite und Anzeigetafeln fragen dieselbe REST-Schnittstelle ab. Die Zugriffszahlen des alten Systems stehen in Anlage 1."
+    "Der Verkehrsverbund Wiesenring lässt seine Fahrplanauskunft neu entwickeln. App, Webseite und Anzeigetafeln fragen dieselbe REST-Schnittstelle ab. Die Zugriffszahlen des alten Systems stehen in Anlage 1."
    ],
    "anlagen": [
     {
@@ -18035,9 +18035,9 @@
    "bereich": "b1",
    "thema": "Programmspezifikation",
    "herkunft": 74,
-   "firma": "Biohof Wiesengrund",
+   "firma": "Biohof Rübenglück",
    "ausgangssituation": [
-    "Der Biohof Wiesengrund liefert wöchentlich Gemüsekisten an 900 Haushalte. Eine neue Kunden-App soll entstehen. Im Product Backlog steht ein großer Eintrag (Epic): „Als Abonnent möchte ich mein Abo selbst verwalten, damit ich nicht anrufen muss.“",
+    "Der Biohof Rübenglück liefert wöchentlich Gemüsekisten an 900 Haushalte. Eine neue Kunden-App soll entstehen. Im Product Backlog steht ein großer Eintrag (Epic): „Als Abonnent möchte ich mein Abo selbst verwalten, damit ich nicht anrufen muss.“",
     "Was aus Gesprächen bekannt ist, steht in Anlage 1.",
     "Das Team schlägt vor, das Epic so zu teilen: Story 1 Datenbanktabellen anlegen, Story 2 Programmlogik schreiben, Story 3 Oberfläche bauen."
    ],
@@ -20659,9 +20659,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 85,
-   "firma": "Turnverein Eichenhain",
+   "firma": "Turnverein Grünspecht",
    "ausgangssituation": [
-    "Der Turnverein Eichenhain hat ein Mitgliederportal, in dem Mitglieder Kurse buchen und ihre Bankverbindung ändern. Viele Mitglieder sind über 60 Jahre alt.",
+    "Der Turnverein Grünspecht hat ein Mitgliederportal, in dem Mitglieder Kurse buchen und ihre Bankverbindung ändern. Viele Mitglieder sind über 60 Jahre alt.",
     "Die Geschäftsstelle klagt über Anrufe wegen unverständlicher Meldungen (Anlage 1). Sie zählt 120 solcher Anrufe im Monat, je Anruf rund 6 Minuten. Bessere Meldungen sollen 75 % dieser Anrufe vermeiden."
    ],
    "anlagen": [
@@ -22012,9 +22012,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 91,
-   "firma": "Gemeindebücherei Lindenhain",
+   "firma": "Gemeindebücherei Blätterwald",
    "ausgangssituation": [
-    "Die Gemeindebücherei Lindenhain bekommt eine neue Webseite. Die bisherige Startseite zeigt oben ein großes Foto des Gebäudes, darunter einen langen Text zur Geschichte der Bücherei. Die Katalogsuche ist nur über das Menü „Service“ erreichbar.",
+    "Die Gemeindebücherei Blätterwald bekommt eine neue Webseite. Die bisherige Startseite zeigt oben ein großes Foto des Gebäudes, darunter einen langen Text zur Geschichte der Bücherei. Die Katalogsuche ist nur über das Menü „Service“ erreichbar.",
     "Die Zugriffsstatistik eines Monats steht in Anlage 1. Die Leiterin möchte zuerst einen groben Entwurf sehen, bevor Farben und Bilder festgelegt werden."
    ],
    "anlagen": [
@@ -22679,9 +22679,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 94,
-   "firma": "Gesamtschule Am Wiesengrund",
+   "firma": "Gesamtschule Am Sternenbogen",
    "ausgangssituation": [
-    "Die Gesamtschule Am Wiesengrund plant ein Elternportal. Eltern sollen ihr Kind krankmelden, Elternbriefe lesen und bestätigen sowie Termine für den Elternsprechtag buchen.",
+    "Die Gesamtschule Am Sternenbogen plant ein Elternportal. Eltern sollen ihr Kind krankmelden, Elternbriefe lesen und bestätigen sowie Termine für den Elternsprechtag buchen.",
     "Ergebnisse aus Interviews mit zwölf Eltern stehen in Anlage 1."
    ],
    "anlagen": [
@@ -25066,9 +25066,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 104,
-   "firma": "Stadtverwaltung Brückenfeld",
+   "firma": "Stadtverwaltung Laternenbrück",
    "ausgangssituation": [
-    "Die Stadtverwaltung Brückenfeld nutzt 14 selbst entwickelte Fachanwendungen. In einigen steht in Rückfragen „OK“ links und „Abbrechen“ rechts, in anderen umgekehrt. Manche Anwendungen speichern mit F2, andere mit Strg+S. Die Bezeichnungen wechseln zwischen „Übernehmen“, „Sichern“ und „Speichern“.",
+    "Die Stadtverwaltung Laternenbrück nutzt 14 selbst entwickelte Fachanwendungen. In einigen steht in Rückfragen „OK“ links und „Abbrechen“ rechts, in anderen umgekehrt. Manche Anwendungen speichern mit F2, andere mit Strg+S. Die Bezeichnungen wechseln zwischen „Übernehmen“, „Sichern“ und „Speichern“.",
     "Die IT-Abteilung schlägt einen verbindlichen Styleguide mit gemeinsamer Bibliothek von Bedienelementen vor. Zahlen der Erhebung und Kosten stehen in Anlage 1."
    ],
    "anlagen": [
@@ -25085,7 +25085,7 @@
    ],
    "aufgabe": {
     "titel": "Einheitliche Dialogknöpfe in den Fachanwendungen",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
      "Sie bewerten den Vorschlag."
     ],
@@ -25143,13 +25143,13 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit ungerundeten Zwischenwerten die jährlichen Kosten der Fehlbedienungen (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zeit, die pro Jahr für die Korrektur der Fehlbedienungen anfällt (in Stunden). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 110400,
+       "einheit": "Stunden",
+       "ergebnis": 2453.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25159,7 +25159,7 @@
       "loesung": [
        "Fehlbedienungen pro Jahr: 400 · 2 · 46 = 36 800",
        "Zeit: 36 800 · 4 min = 147 200 min",
-       "Kosten: 147 200 min / 60 · 45 Euro = 110 400 Euro pro Jahr"
+       "147 200 min / 60 = 2 453,333... h, rund 2 453,33 Stunden"
       ],
       "hinweise": [
        {
@@ -25167,17 +25167,45 @@
         "punkte": 1
        },
        {
-        "text": "Zeit in Stunden",
-        "punkte": 1
-       },
-       {
-        "text": "mal 45 Euro",
+        "text": "Minuten in Stunden umgerechnet",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem ungerundeten Wert aus ba) die jährlichen Kosten der Fehlbedienungen (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 110400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 110399.85
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie mit dem gerundeten Wert aus ba), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "2 453,333... h · 45 Euro = 110 400,00 Euro pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden mal 45 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die jährliche Einsparung durch den Styleguide (in Euro). Runden Sie auf zwei Nachkommastellen."
@@ -25188,13 +25216,18 @@
        "einheit": "Euro",
        "ergebnis": 88320,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 88319.88
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Rechnen Sie mit dem Ersatzergebnis aus bb) (110 399,85 Euro), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
       "loesung": [
-       "110 400 Euro · 0,80 = 88 320 Euro pro Jahr"
+       "110 400,00 Euro · 0,80 = 88 320,00 Euro pro Jahr"
       ],
       "hinweise": [
        {
@@ -25204,7 +25237,7 @@
       ]
      },
      {
-      "nr": "bc",
+      "nr": "bd",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Zeit bis zur Amortisation in Monaten. Runden Sie auf zwei Nachkommastellen."
@@ -26893,9 +26926,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 112,
-   "firma": "Wohnungsgenossenschaft Rosenhöhe",
+   "firma": "Wohnungsgenossenschaft Rosenranke",
    "ausgangssituation": [
-    "Die Wohnungsgenossenschaft Rosenhöhe zeigt ihren 1 400 Mieterhaushalten im Mieterportal den monatlichen Verbrauch an Heizung, Warmwasser und Kaltwasser als Liniendiagramm.",
+    "Die Wohnungsgenossenschaft Rosenranke zeigt ihren 1 400 Mieterhaushalten im Mieterportal den monatlichen Verbrauch an Heizung, Warmwasser und Kaltwasser als Liniendiagramm.",
     "Die Linien unterscheiden sich nur durch die Farbe: Heizung Orange #FFA500, Warmwasser Rot #D32F2F, Kaltwasser Grün #8BC34A. Alle Linien sind 1 Pixel dick und liegen auf weißem Grund. Die Legende steht unter dem Diagramm.",
     "Annahmen und Leuchtdichten stehen in Anlage 1."
    ],
@@ -30311,9 +30344,9 @@
    "bereich": "b1",
    "thema": "Qualitätskontrolle",
    "herkunft": 126,
-   "firma": "Stadtwerke Talbrück",
+   "firma": "Stadtwerke Kesselbogen",
    "ausgangssituation": [
-    "Die Stadtwerke Talbrück haben die neue Software für die Verbrauchsabrechnung vor 90 Tagen eingeführt. Die Qualitätssicherung hat alle Fehler je Teststufe gezählt, siehe Anlage 1.",
+    "Die Stadtwerke Kesselbogen haben die neue Software für die Verbrauchsabrechnung vor 90 Tagen eingeführt. Die Qualitätssicherung hat alle Fehler je Teststufe gezählt, siehe Anlage 1.",
     "Die Fehlerbeseitigungsquote (Defect Removal Efficiency) ist der Anteil der vor der Inbetriebnahme gefundenen Fehler an allen Fehlern. Die Wirksamkeit einer Teststufe ist der Anteil der in ihr gefundenen Fehler an allen Fehlern, die zu diesem Zeitpunkt noch im System waren.",
     "Für das nächste Release wird eine Fehlerbeseitigungsquote von mindestens 95 % verlangt."
    ],
@@ -34759,7 +34792,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Fehlerzahl in Woche 8 mit dem ungerundeten Wert aus ba). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete Fehlerzahl in Woche 8 mit dem Wert aus ba). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -35119,9 +35152,9 @@
    "bereich": "b1",
    "thema": "Qualitätskontrolle",
    "herkunft": 145,
-   "firma": "Stadtverwaltung Fliederhain",
+   "firma": "Stadtverwaltung Fliederbogen",
    "ausgangssituation": [
-    "Für das neue Fachverfahren der Stadtverwaltung Fliederhain (Anträge für Sondernutzungen wie Baustellen und Café-Tische) liegt ein Pflichtenheft mit 60 Seiten vor. Bevor programmiert wird, soll es in einer Inspektion geprüft werden.",
+    "Für das neue Fachverfahren der Stadtverwaltung Fliederbogen (Anträge für Sondernutzungen wie Baustellen und Café-Tische) liegt ein Pflichtenheft mit 60 Seiten vor. Bevor programmiert wird, soll es in einer Inspektion geprüft werden.",
     "Geplant sind 5 Teilnehmer (Moderator, Autor, zwei Gutachter, Protokollant), Vorbereitung mit 6 Seiten je Stunde je Teilnehmer, eine Sitzung von 2 Stunden mit allen und 4 Stunden für Nachbereitung und Nachprüfung durch den Moderator. Der Stundensatz beträgt 65 Euro.",
     "In der Inspektion werden 32 Mängel gefunden, davon 5 schwere (widersprüchliche Gebührenregeln)."
    ],
@@ -35568,9 +35601,9 @@
    "bereich": "b1",
    "thema": "Qualitätskontrolle",
    "herkunft": 147,
-   "firma": "Volkshochschule Brunnenfeld",
+   "firma": "Volkshochschule Kreidebrunn",
    "ausgangssituation": [
-    "Die Volkshochschule Brunnenfeld bietet eine Kurssuche an. Interne Kurse sind mit sichtbar = 0 markiert und sollen nicht erscheinen. Die Suche gibt es nur für die Orte Nord und Süd.",
+    "Die Volkshochschule Kreidebrunn bietet eine Kurssuche an. Interne Kurse sind mit sichtbar = 0 markiert und sollen nicht erscheinen. Die Suche gibt es nur für die Orte Nord und Süd.",
     "Code und Tabelleninhalt stehen in Anlage 1."
    ],
    "anlagen": [
