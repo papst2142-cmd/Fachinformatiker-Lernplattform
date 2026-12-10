@@ -39822,6 +39822,621 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u287",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 287,
+   "firma": "Pfandhaus Silberwaage",
+   "ausgangssituation": [
+    "Das Pfandhaus Silberwaage betreibt in drei Geschäftsstellen alle VMs auf einem gemeinsamen Flash-Speicher. Laut Datenblatt liefert er bis zu 20.000 IOPS bei 1 ms Latenz; darüber steigt die Latenz stark an. Seit zwei Wochen dauert jede Pfandannahme am Schalter zwischen 8:15 und 9:15 Uhr quälend lange."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Leistungsansicht des Speichers um 8:45 Uhr",
+     "zeilen": [
+      "VM | IOPS | Latenz",
+      "pfand-db | 1.200 | 25 ms",
+      "foto-archiv | 400 | 25 ms",
+      "bi-bericht | 18.400 | 25 ms"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lauter Nachbar am gemeinsamen Flash-Speicher",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt die Leistungsansicht des Speichers um 8:45 Uhr. Die VM bi-bericht erstellt Auswertungen für die Geschäftsführung; ihr Bericht liest 330 GB in Blöcken zu 8 KB und wurde bei einer Umstellung versehentlich von 2:00 Uhr auf 8:15 Uhr verlegt. Eine Pfandannahme löst 40 Lesezugriffe nacheinander aus.",
+     "Nach dem Gesetz von Little gilt: ausstehende I/Os = IOPS · Latenz. Der Speicher unterstützt Storage-QoS: Je VM lassen sich ein Höchstwert (Limit) und ein Mindestwert (Reservierung) an IOPS festlegen. Rechnen Sie mit 1 GB = 1.000 MB und 1 MB = 1.000 KB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie mit dem Gesetz von Little die ausstehenden I/Os von pfand-db und bi-bericht."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "ausstehende I/Os von pfand-db (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "ausstehende I/Os von bi-bericht (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "460"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "pfand-db: 1.200 IOPS · 0,025 s = 30",
+       "bi-bericht: 18.400 IOPS · 0,025 s = 460"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die Pfandverwaltung leidet, obwohl sie selbst wenig Last erzeugt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zusammen 1.200 + 400 + 18.400 = 20.000 IOPS: Der Speicher arbeitet an seiner Grenze, die Latenz steigt für alle VMs auf 25 ms.",
+       "Alle VMs teilen dieselben Warteschlangen; der Bericht füllt sie mit Hunderten Anfragen, jede Anfrage der Datenbank stellt sich hinten an (lauter Nachbar, Noisy Neighbor)."
+      ],
+      "hinweise": [
+       {
+        "text": "Speicher an seiner Grenze von 20.000 IOPS, Latenz steigt für alle VMs",
+        "punkte": 2
+       },
+       {
+        "text": "gemeinsame Warteschlangen: der Bericht verdrängt die Datenbank",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viele Sekunden sich eine Pfandannahme durch die Wartezeit auf den Speicher gegenüber dem Normalbetrieb mit 1 ms Latenz verlängert. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 0.96,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "heute: 40 · 25 ms = 1.000 ms = 1,00 s",
+       "Normalbetrieb: 40 · 1 ms = 0,04 s",
+       "Verlängerung: 1,00 s − 0,04 s = 0,96 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeit heute und im Normalbetrieb",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Die VM bi-bericht erhält ein Limit von 5.000 IOPS. Ergänzen Sie die Gesamtlast des Speichers mit Limit in IOPS und die Dauer des Berichts ohne und mit Limit in Minuten. Runden Sie die Dauer auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gesamtlast mit Limit in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "6600,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer des Berichts ohne Limit in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "37,36"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer des Berichts mit Limit in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "137,50"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gesamtlast: 1.200 + 400 + 5.000 = 6.600 IOPS, ein Drittel der Grenze; die Latenz fällt wieder auf etwa 1 ms",
+       "ohne Limit: 18.400 · 8 KB = 147.200 KB/s = 147,2 MB/s; 330.000 MB / 147,2 MB/s = 2.241,85 s = 37,36 min",
+       "mit Limit: 5.000 · 8 KB = 40 MB/s; 330.000 MB / 40 MB/s = 8.250 s = 137,50 min"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie den Bericht trotz des Limits wieder auf 2:00 Uhr legen. Falls Sie d) nicht lösen konnten, rechnen Sie mit 140 Minuten Berichtsdauer mit Limit."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit Limit dauert der Bericht 137,50 Minuten und liefe bis weit in die Öffnungszeit; die Geschäftsführung wartet länger auf ihre Auswertung, und der Speicher bleibt mit 5.000 IOPS belastet. Nachts um 2:00 Uhr stört der Bericht niemanden und ist ohne Limit nach rund 37 Minuten fertig.",
+       "mit dem Vorgabewert: 140 Minuten am Vormittag sind zu lang; nachts stört der Bericht niemanden"
+      ],
+      "hinweise": [
+       {
+        "text": "lange Laufzeit am Tag gegen ungestörten Lauf in der Nacht (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Werte, die Sie künftig überwachen, damit ein solcher Engpass früh auffällt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Latenz je VM mit Alarm, z. B. ab 5 ms: zeigt sofort, wenn eine VM auf den Speicher wartet.",
+       "Gesamt-IOPS gegen die Grenze von 20.000 IOPS mit Alarm, z. B. ab 80 %.",
+       "ausstehende I/Os je VM: zeigt, welche VM die Warteschlangen füllt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Wert mit Alarmschwelle, z. B. Latenz je VM ab 5 ms",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Wert mit Alarmschwelle, z. B. Gesamt-IOPS ab 80 % der Grenze",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u288",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 288,
+   "firma": "Sinfonieorchester Lindenhall",
+   "ausgangssituation": [
+    "Das Sinfonieorchester Lindenhall archiviert Mehrspur-Mitschnitte und Videos seiner Konzerte. Heute sind es 220 TB auf einem alten NAS, jedes Jahr kommen 18 TB hinzu; der Bestand wächst gleichmäßig. Für Rundfunkübertragungen und CD-Produktionen werden je Jahr etwa 10 TB abgerufen. Rechnen Sie mit 1 TB = 1.000 GB und 30 Tagen je Monat."
+   ],
+   "aufgabe": {
+    "titel": "Konzertmitschnitte in einen Cloud-Archivspeicher legen",
+    "punkte": 26,
+    "einleitung": [
+     "Variante A: neues NAS für 38.000,00 €, dazu 2.400,00 € je Jahr für Strom und Wartung.",
+     "Variante B: Archivspeicher (Archive Tier) eines Cloud-Anbieters für 0,0018 € je GB und Monat. Abrufen kostet 0,02 € je GB und dauert bis zu 12 Stunden; abgerufene Daten verlassen die Cloud, ausgehender Datenverkehr kostet 0,07 € je GB. Jede Datei wird mindestens 180 Tage berechnet. Der Standardspeicher (Hot Tier) kostet 0,02 € je GB und Monat.",
+     "Betrachtet werden 5 Jahre."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie sich der Archivspeicher vom Standardspeicher unterscheidet und für welche Daten des Orchesters er sich eignet."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Archivspeicher: sehr günstiger Speicher (0,0018 € statt 0,02 € je GB und Monat), aber ein Abruf dauert Stunden, kostet Gebühren, und es gilt eine Mindestspeicherdauer; Standardspeicher ist sofort verfügbar.",
+       "Geeignet für ältere Mitschnitte, die selten und planbar gebraucht werden; die aktuelle Saison bleibt im Standardspeicher oder lokal."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterschied Preis gegen Abrufdauer, Abrufkosten und Mindestdauer",
+        "punkte": 3
+       },
+       {
+        "text": "selten und planbar genutzte, ältere Mitschnitte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Monatskosten von Variante B heute und nach 5 Jahren in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Monatskosten heute in €",
+         "art": "zahl",
+         "loesung": [
+          "396,00",
+          "396"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Monatskosten nach 5 Jahren in €",
+         "art": "zahl",
+         "loesung": [
+          "558,00",
+          "558"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "heute: 220.000 GB · 0,0018 € = 396,00 €",
+       "nach 5 Jahren: 220 TB + 5 · 18 TB = 310 TB; 310.000 GB · 0,0018 € = 558,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten von Variante B über 5 Jahre einschließlich der Abrufe in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 400,00 € heute und 560,00 € nach 5 Jahren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 33120.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 33300.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Speicher: im Mittel (396,00 € + 558,00 €) / 2 = 477,00 € je Monat; 60 · 477,00 € = 28.620,00 €",
+       "Abrufe: 5 · 10.000 GB · (0,02 € + 0,07 €) = 4.500,00 €",
+       "zusammen: 28.620,00 € + 4.500,00 € = 33.120,00 €",
+       "mit den Vorgabewerten: (400,00 € + 560,00 €) / 2 · 60 = 28.800,00 €; 28.800,00 € + 4.500,00 € = 33.300,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Speicher über 60 Monate mit dem Mittelwert",
+        "punkte": 1
+       },
+       {
+        "text": "Abrufe mit Abrufgebühr und ausgehendem Verkehr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie dem Orchester empfehlen. Falls Sie c) nicht lösen konnten, rechnen Sie mit 34.000,00 € für Variante B."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Variante A kostet 38.000,00 € + 5 · 2.400,00 € = 50.000,00 €; B ist mit 33.120,00 € um 16.880,00 € günstiger und braucht keine eigene Hardware. Abrufe dauern bis zu 12 Stunden; für planbare Rundfunk- und CD-Produktionen reicht das. (A ist richtig, wenn mit sofortigem Zugriff und Unabhängigkeit vom Anbieter begründet.)",
+       "mit dem Vorgabewert: 50.000,00 € gegen 34.000,00 €, B ist 16.000,00 € günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten von A berechnet und mit B verglichen, Empfehlung (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Eine 3 TB große Datei wird nach 30 Tagen gelöscht. Berechnen Sie die Kosten in €, die für die Zeit nach dem Löschen noch berechnet werden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 27.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Mindestdauer 180 Tage, gespeichert 30 Tage: 150 Tage = 5 Monate werden nachberechnet",
+       "3.000 GB · 0,0018 € · 5 = 27,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Restdauer bis zur Mindestdauer",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten der Restdauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Risiken des Archivspeichers mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Abhängigkeit vom Anbieter: Alle Daten zurückzuholen kostet Abruf und ausgehenden Verkehr und dauert Tage; die Ausstiegskosten in die Entscheidung einbeziehen und offene Dateiformate wählen.",
+       "Die Cloud ist nur eine Kopie: Für die 3-2-1-Regel eine zweite Kopie (z. B. das alte NAS oder Bänder) behalten und Prüfsummen regelmäßig prüfen.",
+       "Ohne Metadaten sind gezielte Abrufe schwer: einen eigenen Katalog (Werk, Datum, Dirigent) pflegen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Gegenmaßnahme, z. B. Abhängigkeit vom Anbieter und Ausstiegskosten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko mit Gegenmaßnahme, z. B. nur eine Kopie, zweite Kopie behalten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u289",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 289,
+   "firma": "Deichverband Marschwinkel",
+   "ausgangssituation": [
+    "Der Deichverband Marschwinkel hat seine Deiche per Flugzeug mit Laserscannern (LiDAR) vermessen lassen, um Setzungen und Schäden zu erkennen. Die Punktwolken umfassen 180 TB und liegen auf einem NAS in der Geschäftsstelle; ein Dienstleister wertet sie in einem Cloud-Rechenzentrum aus. Rechnen Sie mit 1 TB = 1.000 GB = 1.000.000 MB und 1 Byte = 8 Bit."
+   ],
+   "aufgabe": {
+    "titel": "Laserscandaten per Leitung oder Transportbox in die Cloud bringen",
+    "punkte": 22,
+    "einleitung": [
+     "Der Internetanschluss hat 1 Gbit/s symmetrisch, 70 % sind für den Upload nutzbar. Tagsüber braucht der Betrieb die Leitung; dann bleiben nur die 12 Nachtstunden.",
+     "Der Anbieter verleiht Transportboxen mit je 100 TB für 300,00 € je Box zuzüglich 90,00 € Versand je Box. Die leeren Boxen sind nach 3 Tagen da; das NAS schreibt über 10 GbE mit zusammen 1.200 MB/s auf die Boxen. Der Rücktransport dauert 2 Tage, das Einspielen beim Anbieter 1 Tag. Danach entstehen jeden Monat 6 TB neue Daten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Dauer des Uploads über die Leitung in Tagen, wenn rund um die Uhr und wenn nur nachts übertragen wird. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dauer rund um die Uhr in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "23,81"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer nur nachts in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "47,62"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "nutzbar: 1.000 Mbit/s · 0,7 = 700 Mbit/s",
+       "180 TB · 8.000.000 Mbit je TB = 1.440.000.000 Mbit; 1.440.000.000 Mbit / 700 Mbit/s = 2.057.142,86 s",
+       "rund um die Uhr: 2.057.142,86 s / 86.400 s = 23,81 Tage",
+       "nur nachts: 2.057.142,86 s / 43.200 s = 47,62 Tage"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Übertragung mit Transportboxen von der Bestellung bis zum Einspielen in Tagen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 7.74,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 TB / 100 TB = 1,8, also 2 Boxen",
+       "Kopieren: 180.000.000 MB / 1.200 MB/s = 150.000 s = 1,74 Tage",
+       "3 + 1,74 + 2 + 1 = 7,74 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Kopierzeit auf die Boxen",
+        "punkte": 1
+       },
+       {
+        "text": "alle Schritte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Weg Sie für die Erstübertragung empfehlen. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 25 Tagen rund um die Uhr, 50 Tagen nur nachts und 8 Tagen mit Transportboxen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Transportboxen: gut eine Woche (7,74 Tage) statt 47,62 Tagen nur nachts; selbst rund um die Uhr (23,81 Tage) wäre der Betrieb wochenlang gestört. Die Kosten von 2 · (300,00 € + 90,00 €) = 780,00 € sind gering.",
+       "mit den Vorgabewerten: 8 Tage gegen 25 bis 50 Tage, Transportboxen"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer verglichen, Transportboxen empfohlen (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Stunden die Übertragung der monatlichen 6 TB über die Leitung dauert. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 19.05,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "nutzbar: 1.000 Mbit/s · 0,7 = 700 Mbit/s",
+       "6.000.000 MB · 8 = 48.000.000 Mbit; 48.000.000 Mbit / 700 Mbit/s = 68.571,43 s = 19,05 h; das passt in zwei Nächte"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in Mbit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch die nutzbare Datenrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Daten beim Transport der Boxen schützen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Daten vor dem Kopieren verschlüsseln (z. B. AES-256) und den Schlüssel getrennt von der Box übermitteln.",
+       "Für jede Datei eine Prüfsumme (z. B. SHA-256) erstellen und nach dem Einspielen vergleichen.",
+       "Übergaben dokumentieren und die Boxen verplomben."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Verschlüsselung mit getrennt übermitteltem Schlüssel",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Prüfsummen vor und nach dem Transport",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie mit dem Anbieter für die Zeit nach dem Einspielen vereinbaren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nachweisliches Löschen der Boxen nach einem anerkannten Verfahren",
+       "schriftliche Bestätigung der Löschung",
+       "Auftragsverarbeitungsvertrag, falls Grundstücke Personen zuzuordnen sind",
+       "Speicherort der Daten in der EU",
+       "Löschung der Daten beim Dienstleister nach der Auswertung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
