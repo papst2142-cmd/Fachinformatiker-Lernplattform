@@ -16640,7 +16640,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 26,
-       "toleranz": 0.5,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 25
       },
@@ -22274,7 +22274,7 @@
        "form": "rechnen",
        "einheit": "Vollzeitkräfte",
        "ergebnis": 6,
-       "toleranz": 0.5,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
