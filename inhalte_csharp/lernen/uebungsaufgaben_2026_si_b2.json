@@ -21300,7 +21300,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "IT-Sicherheit",
-   "herkunft": 9000,
+   "neu": true,
    "firma": "Agrartechnik Furchenwerk",
    "ausgangssituation": [
     "Die Agrartechnik Furchenwerk nimmt über seinen Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
@@ -21541,7 +21541,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "IT-Sicherheit",
-   "herkunft": 9001,
+   "neu": true,
    "firma": "Orgelbau Pfeifenklang",
    "ausgangssituation": [
     "Die Zentrale und die Werkstatt des Orgelbaus Pfeifenklang sind seit 2015 über einen IPsec-Tunnel (Site-to-Site) verbunden. Eingestellt sind IKEv1, ein gemeinsamer Schlüssel (Pre-Shared Key), 3DES, SHA-1 und eine veraltete Diffie-Hellman-Gruppe, ohne Perfect Forward Secrecy (PFS).",
@@ -21762,7 +21762,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "IT-Sicherheit",
-   "herkunft": 9002,
+   "neu": true,
    "firma": "Laborbedarf Glaskolben",
    "ausgangssituation": [
     "In einem Forum werden Kundendaten des Laborbedarfs Glaskolben angeboten. Die IT vermutet einen Abfluss über das Internet und will den Verkehr zwischen Firewall und Core-Switch mitschneiden, also auf der Innenseite der Firewall.",
@@ -22053,7 +22053,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "Subnetting & Routing",
-   "herkunft": 9003,
+   "neu": true,
    "firma": "Glasfasernetz Talwind",
    "ausgangssituation": [
     "Der regionale Provider Glasfasernetz Talwind schließt Geschäftskunden an den Router PE1 an. Aus dem Netz eines Kunden wurden Angriffe mit gefälschten Absenderadressen gestartet.",
@@ -22357,7 +22357,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "Subnetting & Routing",
-   "herkunft": 9004,
+   "neu": true,
    "firma": "Versandlager Paketblitz",
    "ausgangssituation": [
     "Im Versandlager Paketblitz hängen alle Geräte in einem einzigen Netz 10.60.0.0/20: Handscanner im WLAN, PCs, Drucker und Waagen, zusammen 3.200 Geräte.",
@@ -22579,7 +22579,7 @@
    "fachrichtung": "si",
    "bereich": "b2",
    "thema": "Netzwerkdesign",
-   "herkunft": 9005,
+   "neu": true,
    "firma": "Fliesenhandel Kachelwerk",
    "ausgangssituation": [
     "Der Fliesenhandel Kachelwerk richtet einen neuen Hauptverteiler ein. Geplante Leistungsaufnahme: 2 Core-Switches je 350 W, 4 Access-Switches je 120 W (ohne PoE), PoE-Last aller Endgeräte (Telefone, Access Points, Kameras) zusammen 900 W, 2 Firewalls je 90 W und 2 Server je 400 W.",
