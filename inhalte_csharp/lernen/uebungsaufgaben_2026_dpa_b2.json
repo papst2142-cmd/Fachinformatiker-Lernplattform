@@ -35503,6 +35503,1210 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u615",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 615,
+   "firma": "Autohaus Ringlicht",
+   "ausgangssituation": [
+    "Das Autohaus Ringlicht vergibt Werkstatttermine über ein Online-Terminsystem eines Dienstleisters. Vereinbart ist eine Verfügbarkeit von 99 % innerhalb der Servicezeit Montag bis Freitag von 7:00 bis 19:00 Uhr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausfälle im Monat",
+     "spalten": [
+      "Tag",
+      "von",
+      "bis"
+     ],
+     "zeilen": [
+      [
+       "Dienstag",
+       "10:00",
+       "12:00"
+      ],
+      [
+       "Mittwoch",
+       "18:00",
+       "19:30"
+      ],
+      [
+       "Samstag",
+       "06:00",
+       "18:00"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit des Terminsystems eines Autohauses bezogen auf Servicezeit und Rund-um-die-Uhr-Betrieb vergleichen",
+    "punkte": 23,
+    "einleitung": [
+     "Der betrachtete Monat hat 30 Tage, davon 21 Arbeitstage. Viele Kunden buchen ihre Termine abends und am Wochenende. Anlage 1 zeigt die Ausfälle des Monats."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer Verfügbarkeit bezogen auf die Servicezeit und einer Verfügbarkeit rund um die Uhr."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bezogen auf die Servicezeit zählen nur Ausfälle innerhalb der vereinbarten Zeiten; Ausfälle nachts oder am Wochenende bleiben unberücksichtigt. Rund um die Uhr ist jede Stunde des Zeitraums Bezugszeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Servicezeit: nur Ausfälle in vereinbarten Zeiten; rund um die Uhr: jede Stunde zählt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum jede Vereinbarung die Bezugszeit nennen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Dieselbe Prozentzahl erlaubt je nach Bezugszeit sehr verschiedene Ausfallzeiten, z. B. 1 % von 252 Stunden oder von 720 Stunden. Ohne Bezugszeit ist eine Zusage nicht überprüfbar."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Prozentzahl, verschiedene erlaubte Ausfallzeit, sonst nicht prüfbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Servicezeit des Monats in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 252,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "21 Arbeitstage · 12 Stunden = 252 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitstage mal 12 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Ausfall innerhalb der Servicezeit in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Dienstag 2 Stunden, Mittwoch nur 18:00 bis 19:00 Uhr (1 Stunde), Samstag 0 Stunden; zusammen 3 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittwoch nur bis 19:00 Uhr, Samstag nicht gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit bezogen auf die Servicezeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.81,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 - 3 / 252 = 0,98810, also 98,81 %; die Zusage von 99 % ist nicht eingehalten"
+      ],
+      "hinweise": [
+       {
+        "text": "1 minus Ausfall durch Servicezeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die in der Servicezeit erlaubte Ausfallzeit in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 2.52,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 % von 252 Stunden = 2,52 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "1 % der Servicezeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit rund um die Uhr in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 97.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30 · 24 = 720 Stunden, Ausfall 2 + 1,5 + 12 = 15,5 Stunden; 1 - 15,5 / 720 = 0,97847, also 97,85 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall 15,5 Stunden, Bezugszeit 720 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die vereinbarte Servicezeit zum Buchungsverhalten der Kunden passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die Servicezeit deckt die Arbeitszeit der Werkstatt ab, nicht die Zeiten, in denen Kunden online buchen. Der zwölfstündige Ausfall am Samstag hat viele Buchungen verhindert, zählt aber für die Zusage nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Kunden buchen abends und am Wochenende, Samstagsausfall zählt nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte einer angepassten Vereinbarung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Verfügbarkeit wird rund um die Uhr vereinbart, z. B. 99,5 % je Monat, mit Wartungen nur nachts zwischen 1:00 und 5:00 Uhr.",
+       "Das Autohaus misst die Erreichbarkeit zusätzlich selbst, oder es gibt eine zweite Bezugszeit für Abende und Wochenenden mit eigener Zusage.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. Verfügbarkeit rund um die Uhr mit Wartungsfenster nachts",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. eigene Messung oder zweite Bezugszeit für Abende und Wochenenden",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u616",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 616,
+   "firma": "Agrarhandel Kornblume",
+   "ausgangssituation": [
+    "Der Agrarhandel Kornblume beschäftigt 35 Außendienstmitarbeiter, die Landwirte auf den Höfen beraten. Dort gibt es oft keinen Mobilfunkempfang. Künftig sollen sie auf dem Tablet offline auf Kundendaten, Bestellhistorie und Preise zugreifen."
+   ],
+   "aufgabe": {
+    "titel": "Kundendaten für den Außendienst eines Agrarhandels offline bereitstellen und synchronisieren",
+    "punkte": 21,
+    "einleitung": [
+     "Jeder Mitarbeiter betreut ein Gebiet mit durchschnittlich 1 800 Kunden. Ein Kundendatensatz mit Historie umfasst etwa 4 KB. Täglich ändern sich 3 % der Datensätze eines Gebiets. Rechnen Sie mit 1 MB = 1 000 KB und 22 Arbeitstagen je Monat."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie eine Offline-Synchronisation funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Tablet hält eine lokale Kopie der benötigten Daten in einer kleinen Datenbank. Änderungen werden lokal mit Zeitstempel gespeichert; sobald eine Verbindung besteht, sendet das Tablet seine Änderungen an den Server und erhält die Änderungen der anderen."
+      ],
+      "hinweise": [
+       {
+        "text": "lokale Kopie, Änderungen mit Zeitstempel, Abgleich in beide Richtungen bei Verbindung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum jedes Tablet nur die Kunden des eigenen Gebiets erhalten soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jeder Mitarbeiter braucht nur diese Daten für seine Arbeit (Need-to-know). Die Datenmenge und die Übertragungszeit bleiben klein, und bei Verlust eines Tablets sind weniger Daten betroffen."
+      ],
+      "hinweise": [
+       {
+        "text": "Need-to-know, weniger Daten, geringerer Schaden bei Verlust",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge der ersten vollständigen Übertragung je Tablet in MB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 7.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 800 · 4 KB = 7 200 KB = 7,2 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Kunden mal 4 KB, in MB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Änderungsmenge je Tablet in KB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "KB",
+       "ergebnis": 216,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 % von 1 800 = 54 Datensätze; 54 · 4 KB = 216 KB"
+      ],
+      "hinweise": [
+       {
+        "text": "54 geänderte Datensätze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das monatliche Übertragungsvolumen der Änderungen je Tablet in MB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 4.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "216 KB · 22 = 4 752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen"
+      ],
+      "hinweise": [
+       {
+        "text": "tägliche Menge mal 22 Arbeitstage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Zwei Personen ändern offline dieselbe Telefonnummer eines Kunden unterschiedlich. Erläutern Sie zwei Regeln, nach denen solche Konflikte aufgelöst werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Letzte Änderung gewinnt: Die Änderung mit dem jüngsten Zeitstempel wird übernommen; das ist einfach, kann aber eine richtige Änderung verwerfen.",
+       "Konflikt melden: Beide Werte werden gespeichert, und eine verantwortliche Person, z. B. der Gebietsbetreuer, entscheidet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. letzte Änderung gewinnt, einfach, kann Richtiges verwerfen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Konflikt melden, Person entscheidet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Regel für Bestellungen, die offline erfasst werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bestellungen werden nie überschrieben, sondern immer als neue Datensätze angehängt; Preise und Verfügbarkeit bestätigt der Server bei der Synchronisation. So geht keine Bestellung verloren, und niemand verkauft zu veralteten Preisen."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestellungen nur anhängen, Server bestätigt Preise, keine geht verloren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schutzmaßnahmen für den Fall, dass ein Tablet verloren geht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verschlüsselung des Geräts mit PIN oder Passwort",
+       "Fernlöschung über eine Geräteverwaltung",
+       "automatische Sperre nach kurzer Zeit ohne Nutzung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u617",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 617,
+   "firma": "Versandapotheke Salbeigrund",
+   "ausgangssituation": [
+    "Die Versandapotheke Salbeigrund sichert ihre Bestell- und Kundendatenbank (1,8 TB) jede Nacht zwischen 23:00 und 5:00 Uhr. Die Übertragung zum Sicherungssystem erreicht 100 MB/s."
+   ],
+   "aufgabe": {
+    "titel": "Sicherungsfenster und Wahl zwischen differenzieller und inkrementeller Sicherung für eine Versandapotheke",
+    "punkte": 27,
+    "einleitung": [
+     "Der Datenbestand wächst um 30 % je Jahr. Sonntags läuft eine Vollsicherung. Täglich ändern sich 4 % des Bestands, vereinfacht jeden Tag andere Daten. Rechnen Sie mit 1 TB = 10^12 Byte, 1 GB = 10^9 Byte und 1 MB = 10^6 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Sicherungsfenster und warum eine Sicherung innerhalb dieses Fensters fertig sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Sicherungsfenster ist der Zeitraum, in dem eine Sicherung laufen darf, meist nachts bei geringer Nutzung. Eine Sicherung belastet Datenbank und Netz; läuft sie in die Betriebszeit hinein, werden Bestellungen langsamer, und ohne technische Absicherung kann sie einen uneinheitlichen Stand enthalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum geringer Nutzung; sonst Last im Betrieb oder uneinheitlicher Stand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer Vollsicherung heute in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,8 · 10^12 Byte / 100 · 10^6 Byte/s = 18 000 Sekunden = 5 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand durch Übertragungsrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer Vollsicherung in einem Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 6.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,8 TB · 1,3 = 2,34 TB; 23 400 Sekunden = 6,5 Stunden, das Fenster von 6 Stunden reicht nicht mehr"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand mal 1,3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge, die im Sicherungsfenster höchstens übertragen werden kann, in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 2.16,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 Stunden · 3 600 s · 100 · 10^6 Byte/s = 2,16 · 10^12 Byte = 2,16 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Fenster 6 Stunden in Sekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Änderungsmenge in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 72,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 % von 1 800 GB = 72 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Sicherungsmenge der differenziellen Sicherung in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Tag",
+        "differenziell in GB"
+       ],
+       "zeilen": [
+        [
+         "Dienstag",
+         {
+          "loesung": [
+           "144",
+           "144 GB",
+           "144GB"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Donnerstag",
+         {
+          "loesung": [
+           "288",
+           "288 GB",
+           "288GB"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Samstag",
+         {
+          "loesung": [
+           "432",
+           "432 GB",
+           "432GB"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Differenziell wird alles seit der Vollsicherung gesichert: Montag 72, Dienstag 144, Mittwoch 216, Donnerstag 288, Freitag 360, Samstag 432 GB."
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1512,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1 512 GB; inkrementell wären es nur 6 · 72 = 432 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der sechs Tagesmengen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für eine Wiederherstellung am Samstagabend."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Verfahren",
+        "Zahl der Sicherungen",
+        "einzuspielende Menge in GB"
+       ],
+       "zeilen": [
+        [
+         "inkrementell",
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2232",
+           "2232 GB",
+           "2232GB"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "differenziell",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2232",
+           "2232 GB",
+           "2232GB"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Inkrementell: Vollsicherung plus sechs Inkremente, 7 Sicherungen, 1 800 + 432 = 2 232 GB.",
+       "Differenziell: Vollsicherung plus Samstagssicherung, 2 Sicherungen, ebenfalls 2 232 GB, weil jeden Tag andere Daten geändert werden."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Verfahren bei der Wiederherstellung robuster ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die differenzielle Sicherung: Sie braucht nur zwei Sicherungen. Bei der inkrementellen macht ein defektes Inkrement alle späteren unbrauchbar. Dafür braucht die differenzielle mehr Speicher."
+      ],
+      "hinweise": [
+       {
+        "text": "differenziell, nur zwei Sicherungen, defektes Inkrement macht spätere unbrauchbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Möglichkeiten, wie die Apotheke das Problem mit dem Sicherungsfenster löst."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Vollsicherung wird aus einem Snapshot der Datenbank erstellt, der in Sekunden entsteht; die Kopie läuft dann ohne Belastung des Betriebs.",
+       "Das Fenster am Wochenende wird verlängert, z. B. von Samstag 20:00 Uhr bis Sonntag 8:00 Uhr, oder die Verbindung zum Sicherungssystem wird beschleunigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Snapshot, Kopie ohne Last",
+        "punkte": 2
+       },
+       {
+        "text": "längeres Fenster am Wochenende oder schnellere Verbindung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u618",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 618,
+   "firma": "Gartenversand Rankenhof GmbH",
+   "ausgangssituation": [
+    "Die Gartenversand Rankenhof GmbH verkauft Pflanzen und Gartengeräte über einen Onlineshop. Die Bestelldaten werden bisher nur für Bestellung, Versand und Rechnung genutzt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorhaben des Marketings",
+     "zeilen": [
+      "V1: Warenkorbanalyse mit Assoziationsregeln, welche Artikel häufig zusammen gekauft werden. Ergebnis sind nur Regeln wie „Rosenschere -> Handschuhe“.",
+      "V2: Personalisierte Empfehlungs-E-Mails an einzelne Kunden auf Grundlage ihrer bisherigen Käufe."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zweckänderung bei der Warenkorbanalyse eines Gartenversands datenschutzrechtlich prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Das Marketing plant zwei Vorhaben (Anlage 1). Bestand: 48 000 Kundenkonten; 31 200 Kunden haben ausdrücklich in personalisierte E-Mail-Werbung auf Grundlage ihrer Käufe eingewilligt, der Einwilligungstext nennt diese Auswertung. Die Geschäftsführung legt fest, dass E-Mail-Werbung nur mit ausdrücklicher Einwilligung verschickt wird."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Zweckbindung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Personenbezogene Daten werden nur für festgelegte, eindeutige und legitime Zwecke erhoben (Art. 5 Abs. 1 lit. b DSGVO). Eine Weiterverarbeitung für einen anderen Zweck ist nur zulässig, wenn sie mit dem ursprünglichen Zweck vereinbar ist oder eine eigene Rechtsgrundlage besteht."
+      ],
+      "hinweise": [
+       {
+        "text": "festgelegte Zwecke, andere Zwecke nur wenn vereinbar oder eigene Rechtsgrundlage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kriterien, nach denen die Vereinbarkeit eines neuen Zwecks geprüft wird."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verbindung zwischen altem und neuem Zweck",
+       "Zusammenhang der Erhebung und Erwartung der Betroffenen",
+       "Art der Daten",
+       "mögliche Folgen für die Betroffenen",
+       "vorhandene Garantien wie Pseudonymisierung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Vorhaben V1 mit dem ursprünglichen Zweck vereinbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1 ist vereinbar: Es besteht eine enge Verbindung zum Verkauf, Kunden eines Onlineshops rechnen mit einer Auswertung ihres Sortiments, es werden keine besonderen Kategorien verarbeitet, und das Ergebnis sind nur Regeln ohne Bezug zu einzelnen Personen; mit Pseudonymisierung sind die Folgen gering."
+      ],
+      "hinweise": [
+       {
+        "text": "vereinbar: enge Verbindung, erwartbar, Ergebnis ohne Personenbezug, geringe Folgen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei passende Rechtsgrundlagen, je eine für V1 und für V2."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO), weil das Sortiment verbessert wird und der Eingriff gering ist.",
+       "V2: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO); es ist Werbung mit Profilbildung, die Geschäftsführung verlangt die Einwilligung, und ihr Text umfasst die Auswertung der Käufe ausdrücklich."
+      ],
+      "hinweise": [
+       {
+        "text": "V1: berechtigtes Interesse, Nutzen für Sortiment, geringer Eingriff",
+        "punkte": 3
+       },
+       {
+        "text": "V2: Einwilligung, Werbung mit Profil, Text deckt die Auswertung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Kunden, die Empfehlungs-E-Mails erhalten dürfen, in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 65,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "31 200 / 48 000 = 0,65 = 65 %; die übrigen 16 800 Kunden erhalten keine Empfehlungs-E-Mails"
+      ],
+      "hinweise": [
+       {
+        "text": "Kunden mit Einwilligung durch alle Kundenkonten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Warenkorbanalyse datensparsam umgesetzt wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Für die Analyse werden nur Bestellnummer, Artikelnummern und das auf den Monat gekürzte Bestelldatum übernommen; Name, Adresse und E-Mail bleiben im Shopsystem.",
+       "Die Kundennummer wird durch ein Pseudonym ersetzt, der Schlüssel liegt nur bei der Shop-Administration.",
+       "Regeln werden nur ausgegeben, wenn sie auf einer Mindestzahl von Bestellungen beruhen; der Analysedatensatz wird nach der Auswertung gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur nötige Felder übernehmen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Pseudonym statt Kundennummer",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Mindestzahl je Regel oder Löschen nach der Auswertung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u619",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 619,
+   "firma": "Fitnessverbund Schwungrad",
+   "ausgangssituation": [
+    "Der Fitnessverbund Schwungrad betreibt vier Studios mit zusammen 2 400 Mitgliedern. Die Geschäftsleitung möchte vorhersagen, welche Mitglieder bald kündigen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geplante Daten",
+     "spalten": [
+      "Nr.",
+      "Datenart",
+      "Quelle"
+     ],
+     "zeilen": [
+      [
+       "D1",
+       "Vertragsdaten (Tarif, Laufzeit, Beitrag)",
+       "Mitgliederverwaltung"
+      ],
+      [
+       "D2",
+       "Check-ins je Woche",
+       "Zugangssystem"
+      ],
+      [
+       "D3",
+       "Herzfrequenz und Kalorienverbrauch",
+       "Trainingsgeräte mit Brustgurt"
+      ],
+      [
+       "D4",
+       "Angaben zu Vorerkrankungen",
+       "Gesundheitsfragebogen bei Vertragsschluss"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gesundheitsdaten für eine Kündigungsprognose in einem Fitnessverbund datenschutzrechtlich prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die Daten, die in ein Prognosemodell einfließen sollen. Eine Einwilligung zur Nutzung der Gesundheitsangaben für Auswertungen liegt von 1 380 Mitgliedern vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Datenarten, die zu den besonderen Kategorien personenbezogener Daten gehören."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+       ],
+       "richtig": [
+        2,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "D3 und D4 sind Gesundheitsdaten und damit besondere Kategorien nach Art. 9 Abs. 1 DSGVO; D1 und D2 sind gewöhnliche personenbezogene Daten."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folgen für die Verarbeitung dieser Datenarten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ihre Verarbeitung ist grundsätzlich verboten und nur erlaubt, wenn eine Ausnahme nach Art. 9 Abs. 2 DSGVO greift, hier praktisch nur die ausdrückliche Einwilligung. Zusätzlich sind strenge Schutzmaßnahmen nötig, und eine Datenschutz-Folgenabschätzung ist zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "grundsätzlich verboten, nur mit Ausnahme (ausdrückliche Einwilligung), strenger Schutz, DSFA prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Mitglieder mit Einwilligung in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 57.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 380 / 2 400 = 0,575 = 57,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Mitglieder mit Einwilligung durch alle Mitglieder",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein Modell, das nur mit diesen Mitgliedern trainiert wird, für alle Mitglieder aussagekräftig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Wer einwilligt, unterscheidet sich wahrscheinlich systematisch von den anderen, etwa weil er motivierter ist oder häufiger trainiert. Das Modell ist verzerrt (Auswahlverzerrung) und überträgt sich nicht sicher auf die übrigen Mitglieder."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Einwilligende systematisch anders, Auswahlverzerrung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Anforderungen an eine wirksame Einwilligung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Freiwillig: Ohne Druck und ohne Nachteil bei Ablehnung.",
+       "Für einen bestimmten Zweck und informiert: Das Mitglied weiß, wofür seine Daten genutzt werden.",
+       "Unmissverständlich und bei Gesundheitsdaten ausdrücklich erklärt; ein Widerruf ist so einfach wie die Erteilung, und das Studio kann die Einwilligung nachweisen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Anforderung mit Beschreibung, z. B. freiwillig",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Anforderung mit Beschreibung, z. B. bestimmt und informiert",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Anforderung mit Beschreibung, z. B. ausdrücklich, widerrufbar oder nachweisbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Verbund den Vertragsschluss nicht von der Einwilligung abhängig machen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Hängt der Vertrag von der Einwilligung ab, ist sie nicht mehr freiwillig (Kopplungsverbot); die Gesundheitsdaten werden für den Vertrag selbst nicht gebraucht. Die Einwilligung wäre unwirksam."
+      ],
+      "hinweise": [
+       {
+        "text": "Kopplung nimmt die Freiwilligkeit, Daten für Vertrag nicht nötig, Einwilligung unwirksam",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine datensparsame Alternative für die Kündigungsprognose."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Prognose nutzt nur Vertragsdaten und die Zahl der Check-ins je Woche, denn ein Rückgang der Besuche ist ein starkes Kündigungssignal. Diese Daten liegen ohnehin zur Vertragserfüllung vor und werden für das Modell pseudonymisiert."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Vertragsdaten und Check-ins, pseudonymisiert, ohne Gesundheitsdaten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
