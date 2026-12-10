@@ -301,12 +301,21 @@ public sealed class DashboardInhalte
     /// <summary>U525: Uebungen 2026 der AP1 (mit WiSo) als Kennung -> Themenblock; null = keine, dann alte Szenarien.</summary>
     internal OrderedDictionary<string, string>? UebungenAp1 { get; }
 
+    /// <summary>
+    /// P12-799 A2: Themenbloecke der Uebungen, die das Dashboard nicht zeigt (nicht in den AP1- bzw. AP2-Themen der Sicht). Muss leer
+    /// sein (Test ueber alle Uebungsdateien), sonst fiele ihr Anteil still weg.
+    /// </summary>
+    public IReadOnlyList<string> UebungBloeckeOhneKarte() =>
+        [.. (UebungenAp1?.Values.AsEnumerable() ?? []).Where(b => !Fachbereiche.Ap1Themen.Contains(b))
+            .Concat((UebungenAp2?.Values.AsEnumerable() ?? []).Where(b => !Ap2Themen.Contains(b))).Distinct()];
+
     private static OrderedDictionary<string, string>? UebungBlock(IEnumerable<Uebungsaufgabe> aufgaben)
     {
         var bloecke = new OrderedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var a in aufgaben)
         {
-            bloecke[a.Kennung] = Fachbereiche.Block(a.Thema)!;
+            // P12-799 A1: Block nie null (Block liefert fuer ein Thema ohne Zuordnung das Thema selbst), sonst klarer Fehler
+            bloecke[a.Kennung] = Fachbereiche.Block(a.Thema) ?? throw new InvalidDataException("Uebung " + a.Kennung + " ohne Thema");
         }
         return bloecke.Count == 0 ? null : bloecke;
     }

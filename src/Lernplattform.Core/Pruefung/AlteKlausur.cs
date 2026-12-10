@@ -98,7 +98,13 @@ public static class AlteKlausur
             foreach (var (schluessel, wert) in alt ?? [])
             {
                 var teil = schluessel.Split('-');
-                if (teil.Length == 2 && teil[0] == nummer.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                if (teil.Length != 2 || !int.TryParse(teil[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _)
+                    || !int.TryParse(teil[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _))
+                {
+                    // P12-799 A3: nie still verlieren; der Lauf bleibt dann stehen (Beenden scheitert, naechster Start versucht es wieder)
+                    throw new InvalidDataException("Punkte-Schluessel " + schluessel + " hat nicht die Form <Aufgabe>-<Teil>");
+                }
+                if (teil[0] == nummer.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 {
                     punkte[neueNummer.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + teil[1]] = wert?.DeepClone();
                 }

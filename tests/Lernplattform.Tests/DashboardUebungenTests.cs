@@ -121,4 +121,38 @@ public class DashboardUebungenTests
         // Gegenprobe: die beiden Karten unterscheiden sich wirklich
         Assert.NotEqual(JsonSerializer.Serialize(ohne.Kennzahlen[3]), JsonSerializer.Serialize(mit.Kennzahlen[3]));
     }
+
+    /// <summary>
+    /// P12-799 A2: jeder Themenblock der echten Uebungsdateien (alle neun) kommt in den AP1- bzw. AP2-Themen der Sicht vor, fuer jede
+    /// Fachrichtung; Gegenprobe: eine Uebung mit einem Thema ausserhalb der Liste wird gefunden.
+    /// </summary>
+    [Fact]
+    public void A2_JederUebungsblockHatSeineKarte_Gegenprobe_FremdesThema()
+    {
+        var lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
+        var alle = Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), LerninhalteTests.Ordner(lernen));
+        var bestand = Uebung2026.LadenAlle(LerninhalteTests.Ordner(lernen));
+        Assert.Empty(bestand.Fehler);
+        var balancing = File.ReadAllBytes(Path.Combine(Pfade.Inhalte, "spiel", "balancing.json"));
+        foreach (var fr in new[] { "si", "ae", "dpa", "dv" })
+        {
+            Assert.Empty(new DashboardInhalte(alle.Fuer(fr), balancing, bestand).UebungBloeckeOhneKarte());
+        }
+        var fremd = new UebungBestand([U("ae9", "ae", "b1", "Gibt es nicht"), U("ap9", "ap1", "ap1", "Auch nicht")], []);
+        Assert.Equal(["Auch nicht", "Gibt es nicht"],
+            new DashboardInhalte(alle.Fuer("ae"), balancing, fremd).UebungBloeckeOhneKarte().Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>P12-799 A1: eine Uebung ohne Thema ist ein klarer Fehler, nie ein null-Schluessel oder still uebersprungen.</summary>
+    [Fact]
+    public void A1_UebungOhneThema_KlarerFehler()
+    {
+        var balancing = File.ReadAllBytes(Path.Combine(Pfade.Inhalte, "spiel", "balancing.json"));
+        var kaputt = new UebungBestand([U("si9", "si", "b1", null!)], []);
+        var f = Assert.Throws<InvalidDataException>(() => new DashboardInhalte(Lerninhalte.Laden(Pfade.Inhalte), balancing, kaputt));
+        Assert.Contains("si9", f.Message, StringComparison.Ordinal);
+        // jedes Thema hat einen Block (ohne Zuordnung das Thema selbst)
+        Assert.Equal("Storage & RAID", Fachbereiche.Block("Virtualisierung"));
+        Assert.Equal("Gibt es nicht", Fachbereiche.Block("Gibt es nicht"));
+    }
 }
