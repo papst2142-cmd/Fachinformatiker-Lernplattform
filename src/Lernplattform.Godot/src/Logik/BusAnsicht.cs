@@ -23,6 +23,9 @@ public sealed class BusAnsicht(GrafikModell modell)
 
     private readonly Vector3 _anker = new((modell.Min.X + modell.Max.X) / 2, modell.Min.Y, (modell.Min.Z + modell.Max.Z) / 2);
 
+    /// <summary>A 1.58.1 (Sammelliste 575): Kasten des Busmodells (Raum des Modells, wie <see cref="Lagen"/>) fuer den Kamera-Schutz.</summary>
+    public FahrzeugKasten Kasten { get; } = new(modell.Min, modell.Max);
+
     /// <summary>Lagen des letzten <see cref="Rechnen"/> (Matrix der Engine), die ersten <see cref="Anzahl"/> gelten.</summary>
     public Matrix4x4[] Lagen { get; } = new Matrix4x4[Hoechstens];
 

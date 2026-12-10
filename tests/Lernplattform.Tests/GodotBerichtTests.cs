@@ -72,7 +72,7 @@ public class GodotBerichtTests
             // 60 Bilder je Sekunde, jedes 100. Bild doppelt so lang (= ein Ruckler)
             var abstand = i % 100 == 99 ? 33.4 : 16.7;
             t += abstand / 1000;
-            log.Aufnehmen(t, abstand, 4, 6, i == 500 ? 1 : 0, 0, 0, 1000, 16.7);
+            log.Aufnehmen(t, abstand, 1, 4, 6, i == 500 ? 1 : 0, 0, 0, 1000, 16.7);
         }
         var text = log.Text();
         // Kopf (Godot-Version) vor den Probe-Zeilen und den Bildzeiten je 10 s

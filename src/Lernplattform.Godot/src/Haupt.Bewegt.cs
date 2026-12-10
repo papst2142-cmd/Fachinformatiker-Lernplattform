@@ -102,21 +102,33 @@ public partial class Haupt
 
     /// <summary>
     /// Licht nach der Spieluhr wie die App (P12-790 C Frage 2 = a, <see cref="LichtUhr"/>); die Uniforms nur, wenn sich das Licht
-    /// aendert (beim Ueberblenden je Bild, sonst nie).
+    /// sichtbar aendert. A 1.58.1 (Weisung P12-814 Punkt 1 (2), Sammelliste 577): beim Gehen laeuft die Uhr, das Licht blendet dann
+    /// fast jedes Bild um winzige Werte ueber; gesetzt wird nur, wenn ein Wert um mindestens <see cref="LichtUhr.SichtbarAb"/> vom
+    /// zuletzt gesetzten abweicht, und sobald das Licht steht, genau der Endwert (gleiches Bild wie vorher). Gegenprobe
+    /// <c>--licht-je-bild</c> (jede Aenderung wie bis A 1.58.0).
     /// </summary>
     private void BewegtLicht(double dt)
     {
         _bewegtZeit += dt;
         var l = _lichtUhr!.Takt(_bewegtZeit);
-        if (_lichtSpiel is not null && l == _lichtZuletzt)
+        var stabil = l == _lichtZuletzt;
+        _lichtZuletzt = l;
+        if (_lichtSpiel is not null && l == _lichtGesetzt)
         {
             return;
         }
-        _lichtZuletzt = l;
+        if (_lichtSpiel is not null && !stabil && !LichtUhr.Sichtbar(l, _lichtGesetzt) && !_lichtJeBild)
+        {
+            return;
+        }
+        _lichtGesetzt = l;
         LichtUhr.Schreiben(l, _lichtPuffer);
         _lichtSpiel = _lichtPuffer;
         LichtSetzen();
     }
+
+    private Tageslicht.Licht _lichtGesetzt;
+    private readonly bool _lichtJeBild = OS.GetCmdlineUserArgs().Contains("--licht-je-bild");
 
     /// <summary>
     /// Figur zentral zeigen oder verstecken (Wunsch P3-B): weg, solange der Bus oder der Zug sie faehrt (wie <c>l.FigurWeg</c> der

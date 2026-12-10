@@ -240,8 +240,9 @@ public sealed partial class StadtFlaeche
             (l.NachladenMitteX, l.NachladenMitteZ) = NachladenMitte(spiel);
         }
         // Welle A 0.92.0: grosse Karte in der Ich-Sicht: nah voll, weiter Fernformen, hinter der Sichtweite (Dunst) nichts
-        _ichFern = kam.IchAnteil > 0f && nachladen && !IchSichtweiteAusFuerTests ? new Vector2(kam.IchAuge.X, kam.IchAuge.Z) : null;
-        _ichAnteil = kam.IchAnteil;
+        // A 1.58.1: was das Bild zeigt (gesperrte Ich-Sicht = Sicht hinter der Figur, IchSchutzRechnen)
+        _ichFern = kam.IchAnteilBild > 0f && nachladen && !IchSichtweiteAusFuerTests ? new Vector2(kam.IchAuge.X, kam.IchAuge.Z) : null;
+        _ichAnteil = kam.IchAnteilBild;
         // Weisung P8-52 (nur Leistungsprobe der Probe-APK): die Stadt mehrfach an derselben Stelle (sonst einmal)
         l.Mehrfach = spiel.ImInnenraum ? 1 : ProbeMehrfach;
         l.Gruen = !nachladen && !spiel.ImInnenraum && _gruen is not null && _gw.Gruen(kam.Abstand) ? _gruen : null;
@@ -251,12 +252,23 @@ public sealed partial class StadtFlaeche
         l.AmpelZeit = _verkehr?.Zeit ?? 0;
         VerkehrRechnen(l, spiel, kam, jetzt, dt, sichtProj);
         ZugRechnen(l, spiel);
+        if (IchSchutzRechnen(l, spiel, kam))
+        {
+            // A 1.58.1 (Sammelliste 575): die Sperre der Ich-Sicht hat sich in diesem Bild geaendert: Sicht und Auge neu
+            l.Auge = kam.Auge;
+            _bildAuge = kam.Auge;
+            sichtProj = kam.Sicht * kam.Projektion(l.Breite, l.Hoehe);
+            l.SichtProj = sichtProj;
+            LetzteSichtProj = sichtProj;
+            _ichFern = kam.IchAnteilBild > 0f && nachladen && !IchSichtweiteAusFuerTests ? new Vector2(kam.IchAuge.X, kam.IchAuge.Z) : null;
+            _ichAnteil = kam.IchAnteilBild;
+        }
         l.ZielMarke = spiel.Ziel is { } ziel ? Matrix4x4.CreateTranslation((float)ziel.X, spiel.ImInnenraum ? 0.03f
             : MathF.Max(StadtSzene.Hoehe.Uebergang + 0.012f, spiel.Szene.BodenHoehe((float)ziel.X, (float)ziel.Y) + 0.012f), (float)ziel.Y) : null;
         FigurRechnen(l, spiel, kam);
         var innen = spiel.Innen;
         l.Innen = innen;
-        l.IchNah = IchNah(kam);
+        l.IchNah = IchNahBild(kam);
         if (innen is not null)
         {
             PersonenRechnen(l, spiel, innen);
@@ -364,7 +376,7 @@ public sealed partial class StadtFlaeche
         l.AltGestalten = _gestalten;
         l.AltLagen = _autoLagen;
         l.NeuLagen = _autoLagenNeu;
-        l.AltAnzahl = AutoLagenRechnen(_gestalten, l.AltVorlage, zeigen, l.AutoFern, grafikA, _autoLagen, imBus);
+        l.AltAnzahl = AutoLagenRechnen(_gestalten, l.AltVorlage, zeigen, l.AutoFern, grafikA, _autoLagen, imBus, _autoKaesten);
         l.NeuVorlage = null;
         l.NeuGestalten = null;
         l.NeuAnzahl = 0;
@@ -372,22 +384,26 @@ public sealed partial class StadtFlaeche
         {
             l.NeuVorlage = u3.NeuVerkehr;
             l.NeuGestalten = _neuGestalten;
-            l.NeuAnzahl = AutoLagenRechnen(_neuGestalten, u3.NeuVerkehr, zeigen, l.AutoFern, grafikA, _autoLagenNeu, imBus);
+            l.NeuAnzahl = AutoLagenRechnen(_neuGestalten, u3.NeuVerkehr, zeigen, l.AutoFern, grafikA, _autoLagenNeu, imBus, _autoKaestenNeu);
         }
     }
 
     /// <summary>
     /// Lagen der Autos oder Festgestalten eines Satzes (wie vor G2a in <c>SatzZeichnen</c>); <paramref name="vorlage"/> = Verkehr
     /// des Satzes (gleiche Reihenfolge wie die Netze), <paramref name="zeigen"/> = nur diese Fahrzeuge zeigen. Gibt die Zahl der
-    /// Lagen zurueck; der erste Bus der Linie faehrt die Figur (<see cref="_busMitFigur"/>).
+    /// Lagen zurueck; der erste Bus der Linie faehrt die Figur (<see cref="_busMitFigur"/>). A 1.58.1: <paramref name="kaesten"/>
+    /// bekommt je Lage den Kasten des Fahrzeugs (Schutz der Ich-Sicht, <see cref="IchSchutzRechnen"/>; Wartende: leer).
     /// </summary>
     private int AutoLagenRechnen(List<FestVerkehr.Gestalt>? gestalten, Verkehr vorlage, Func<Verkehr.Auto, bool>? zeigen, bool fern,
-        GrafikBibliothek grafik, Matrix4x4[] lagen, bool imBus)
+        GrafikBibliothek grafik, Matrix4x4[] lagen, bool imBus, FahrzeugKasten[] kaesten)
     {
         if (gestalten is not null)
         {
             // W11: Festgestalten im selben Zeichenaufruf wie die Autos (nah alle Schrittbilder, das gezeigte je Gestalt)
-            return FestVerkehr.Lagen(FestVerkehr.Gezeigt(gestalten, _gw.AutosHalb), vorlage, fern, lagen, zeigen);
+            var gezeigt = FestVerkehr.Gezeigt(gestalten, _gw.AutosHalb);
+            var zahl = FestVerkehr.Lagen(gezeigt, vorlage, fern, lagen, zeigen);
+            GestaltKaesten(gezeigt, fern, kaesten, zahl);
+            return zahl;
         }
         // Welle Grafik G1: bei „halb“ nur jedes zweite Auto (gleiche Auswahl wie die Netze)
         var autos = FestVerkehr.Gezeigt(vorlage, _gw.AutosHalb);
@@ -396,6 +412,7 @@ public sealed partial class StadtFlaeche
         for (var i = autos.Count; i < anzahl; i++)
         {
             var w = vorlage.Wartende[i - autos.Count];
+            kaesten[i] = FahrzeugKasten.Leer;
             if (!vorlage.Sichtbar(w) || (zeigen is not null && _uebergang is not null) || grafik.Modell(FestVerkehr.WartendModell) is not { } fm)
             {
                 lagen[i] = Matrix4x4.CreateScale(0) * Matrix4x4.CreateTranslation(0, -1000, 0);
@@ -407,6 +424,7 @@ public sealed partial class StadtFlaeche
         for (var i = 0; i < Math.Min(autos.Count, anzahl); i++)
         {
             var auto = autos[i];
+            kaesten[i] = FahrzeugKasten.Leer;
             if (zeigen is not null && !zeigen(auto))
             {
                 lagen[i] = Matrix4x4.CreateScale(0) * Matrix4x4.CreateTranslation(0, -1000, 0);
@@ -424,6 +442,7 @@ public sealed partial class StadtFlaeche
                     (ort, richtung) = (new Vector2(mitfahrt.FigurX, mitfahrt.FigurZ), new Vector2(MathF.Sin(winkel), MathF.Cos(winkel)));
                 }
                 var anker = new Vector3((am.Min.X + am.Max.X) / 2, am.Min.Y, (am.Min.Z + am.Max.Z) / 2);
+                kaesten[i] = new FahrzeugKasten(am.Min, am.Max);
                 lagen[i] = StadtSzene.Lage(am, anker, new Vector3(StadtSzene.Meter * 1.1f), new Vector3(ort.X, StadtSzene.Hoehe.Strasse, ort.Y), richtung);
             }
         }
@@ -475,8 +494,8 @@ public sealed partial class StadtFlaeche
             // Welle A 0.93.0 (Weisung P12-303): geduckt, kriechend oder im Sprung das Modell der Haltung (Tabelle Figur.HaltungBild),
             // im Sprung um die Sprunghoehe angehoben; die Figur steht logisch weiter an ihrer Stelle
             l.Spieler = spiel.HaltungModell is { } modell
-                ? new FigurWahl("#spieler", aussehen, spiel.Kleidung, modell, spiel.HaltungBildNummer, IchNah(kamera))
-                : new FigurWahl("#spieler", aussehen, spiel.Kleidung, spiel.Bewegung, bild, IchNah(kamera));
+                ? new FigurWahl("#spieler", aussehen, spiel.Kleidung, modell, spiel.HaltungBildNummer, IchNahBild(kamera))
+                : new FigurWahl("#spieler", aussehen, spiel.Kleidung, spiel.Bewegung, bild, IchNahBild(kamera));
             // Welle A 0.99.0 (Sammelliste 400): geduckt oder kriechend gehend wiegt sich die Figur leicht im Schritt (die Haltung
             // hat kein eigenes Gehbild; Wiegen um die Laengsachse und kleines Heben nach dem Weg, nur Darstellung)
             // Welle A 1.7.0 (Sammelliste 447): robbend bewegt sich die Figur selbst, sie wiegt sich nicht

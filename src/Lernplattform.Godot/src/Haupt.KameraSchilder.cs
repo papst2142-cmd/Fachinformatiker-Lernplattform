@@ -54,7 +54,8 @@ public partial class Haupt
         {
             SchilderAnlegen(f);
         }
-        var aus = TafelOffen || HudHandyOffen;
+        // A 1.58.1 (P12-814 Punkt 1 (4)): mit dem Messschalter „Bedienelemente aus“ auch die Schilder aus
+        var aus = TafelOffen || HudHandyOffen || HudMessAus;
         _schildEbene!.Visible = !aus;
         if (aus)
         {

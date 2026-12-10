@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.58.1
+Die neue Darstellung des Spiels läuft ruhiger, und die Kamera der Ich-Sicht landet nicht mehr in Fahrzeugen.
+
+- Die Bedienelemente (Kopfzeile, runde Knöpfe, Sticks) werden nur noch neu aufgebaut, wenn sich an ihnen etwas ändert, und nicht mehr in jedem Bild. Beim Stehen und Gehen braucht das Spiel dadurch deutlich weniger Arbeit und Speicher je Bild. Aussehen und Bedienung bleiben gleich.
+- Das Licht der Tageszeit wird beim Gehen nur noch dann neu gesetzt, wenn man den Unterschied sehen kann.
+- Ich-Sicht: Stehst du auf dem Gleis oder auf der Straße, während ein Zug, ein Bus oder ein Auto durch dich hindurchfährt, springt die Kamera für diese Zeit hinter die Figur und danach wieder in die Ich-Sicht. Vorher sah man das Innere des Fahrzeugs. Das gilt im bisherigen Spiel und in der neuen Darstellung.
+- Im Problembericht zeigt die neue Darstellung die Rechenzeit des Spiels und die Zeit fürs Zeichnen getrennt. Für Messungen lassen sich die Bedienelemente ausblenden: drei Sekunden lang auf die Kopfzeile drücken (noch einmal drei Sekunden blendet sie wieder ein).
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.58.0
 In der neuen Darstellung des Spiels lebt die Stadt jetzt: Autos, Bus und Zug fahren, und am Bahnübergang senkt sich die Schranke.
 

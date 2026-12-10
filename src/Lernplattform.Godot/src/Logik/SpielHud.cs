@@ -131,10 +131,32 @@ public sealed class SpielHud
     /// <summary>Der ganze Text des Hinweises (leer = keiner).</summary>
     public string HinweisText => _hinweis.Text;
 
-    /// <summary>Wie die Zeile jetzt aussieht (wie <c>HinweisObenZeigen</c> der App).</summary>
+    /// <summary>Stufe des Hinweises jetzt (A 1.58.1: fuer <see cref="HudStand"/>, ohne neue Objekte).</summary>
+    public HinweisOben.Stufe HinweisStufe => _hinweis.Jetzt;
+
+    private HinweisBild? _hinweisBild;
+
+    /// <summary>
+    /// Wie die Zeile jetzt aussieht (wie <c>HinweisObenZeigen</c> der App). A 1.58.1 (P12-814 Punkt 1 (3)): dasselbe Objekt, solange
+    /// Stufe und Text gleich sind (vorher je Bild neue Texte).
+    /// </summary>
     public HinweisBild Hinweis
     {
         get
+        {
+            if (_hinweisBild is { } b && b.Stufe == _hinweis.Jetzt && ReferenceEquals(_hinweisBildText, _hinweis.Text))
+            {
+                return b;
+            }
+            _hinweisBildText = _hinweis.Text;
+            return _hinweisBild = HinweisNeu();
+        }
+    }
+
+    private string? _hinweisBildText;
+
+    private HinweisBild HinweisNeu()
+    {
         {
             var stufe = _hinweis.Jetzt;
             var text = _hinweis.Text;

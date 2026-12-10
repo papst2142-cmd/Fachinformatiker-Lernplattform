@@ -31,6 +31,7 @@ public partial class Haupt : Node3D
     private Vector3? _kamZiel;
     private double _zeit;
     private readonly Stopwatch _uhr = Stopwatch.StartNew();
+    private long _logikAb;
     private double _letztes;
     private Messung _laufend = new();
     private readonly List<Messung.Ergebnis> _ergebnisse = [];
@@ -423,6 +424,8 @@ public partial class Haupt : Node3D
 
     public override void _Process(double delta)
     {
+        // A 1.58.1 (P12-814 Punkt 1 (1)): Beginn der Spiel-Logik dieses Bilds (Spalte "Logik" im Godot-Bericht)
+        _logikAb = Stopwatch.GetTimestamp();
         LebtSchritt();
         if (UebergabeSchritt())
         {
@@ -511,7 +514,7 @@ public partial class Haupt : Node3D
         {
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
-        BildLogSchritt(jetzt, abstand, cpu, gpu);
+        BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         if (_messlauf)
