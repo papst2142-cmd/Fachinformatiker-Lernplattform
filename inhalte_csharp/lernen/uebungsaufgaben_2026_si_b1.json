@@ -1196,7 +1196,7 @@
        "form": "rechnen",
        "einheit": "IOPS",
        "ergebnis": 800,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1223,7 +1223,7 @@
        "form": "rechnen",
        "einheit": "IOPS",
        "ergebnis": 400,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1644,7 +1644,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 175,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -2224,7 +2224,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 24,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2248,7 +2248,7 @@
        "form": "rechnen",
        "einheit": "Sprints",
        "ergebnis": 7,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 8
       },
@@ -2277,7 +2277,7 @@
        "form": "rechnen",
        "einheit": "Wochen",
        "ergebnis": 14,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12
       },
@@ -2726,7 +2726,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 100,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3342,7 +3342,7 @@
        "form": "rechnen",
        "einheit": "Platten",
        "ergebnis": 5,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -3521,7 +3521,7 @@
        "form": "rechnen",
        "einheit": "Hosts",
        "ergebnis": 2,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 3
       },
@@ -3550,7 +3550,7 @@
        "form": "rechnen",
        "einheit": "Hosts",
        "ergebnis": 2,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 3
       },
@@ -3579,7 +3579,7 @@
        "form": "rechnen",
        "einheit": "Hosts",
        "ergebnis": 3,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 5
       },
@@ -3727,9 +3727,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 34,
-   "firma": "Hausverwaltung Kranich & Söhne",
+   "firma": "Hausverwaltung Mietspiegel & Söhne",
    "ausgangssituation": [
-    "Die Hausverwaltung Kranich & Söhne hat 25 Mitarbeiter, die alle mit der Verwaltungssoftware arbeiten. Sie vergleicht für die nächsten drei Jahre einen eigenen Server mit einem Cloud-Dienst (Anlage 1). In der Software stehen Namen, Bankverbindungen und Verbrauchsdaten der Mieter. Einen eigenen Administrator hat die Hausverwaltung nicht; ein externer Dienstleister kommt bisher nur bei Störungen."
+    "Die Hausverwaltung Mietspiegel & Söhne hat 25 Mitarbeiter, die alle mit der Verwaltungssoftware arbeiten. Sie vergleicht für die nächsten drei Jahre einen eigenen Server mit einem Cloud-Dienst (Anlage 1). In der Software stehen Namen, Bankverbindungen und Verbrauchsdaten der Mieter. Einen eigenen Administrator hat die Hausverwaltung nicht; ein externer Dienstleister kommt bisher nur bei Störungen."
    ],
    "anlagen": [
     {
@@ -3833,7 +3833,7 @@
        "form": "rechnen",
        "einheit": "Benutzer",
        "ergebnis": 21,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 2
       },
       "anlagen": [
@@ -4226,7 +4226,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 300,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4250,7 +4250,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 270,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5095,7 +5095,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 108,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5828,7 +5828,7 @@
        "form": "rechnen",
        "einheit": "MB/s",
        "ergebnis": 2500,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6014,7 +6014,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 64,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6086,7 +6086,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 60,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7157,7 +7157,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 72,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7251,7 +7251,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 72,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7490,7 +7490,7 @@
        "form": "rechnen",
        "einheit": "SSDs",
        "ergebnis": 4,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7678,7 +7678,7 @@
        "form": "rechnen",
        "einheit": "TB",
        "ergebnis": 9,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8525,7 +8525,7 @@
        "form": "rechnen",
        "einheit": "Bänder",
        "ergebnis": 3,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8578,7 +8578,7 @@
        "form": "rechnen",
        "einheit": "Laufwerke",
        "ergebnis": 3,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8829,7 +8829,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 736,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8880,7 +8880,7 @@
        "form": "rechnen",
        "einheit": "Hosts",
        "ergebnis": 4,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -9504,7 +9504,7 @@
        "form": "rechnen",
        "einheit": "Kernlizenzen",
        "ergebnis": 24,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 2
       },
       "anlagen": [
@@ -9801,7 +9801,7 @@
        "form": "rechnen",
        "einheit": "Hosts",
        "ergebnis": 3,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 5
       },
@@ -10173,7 +10173,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 438,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -10531,7 +10531,7 @@
        "form": "rechnen",
        "einheit": "VMs",
        "ergebnis": 4,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -12777,7 +12777,7 @@
        "form": "rechnen",
        "einheit": "Jahr",
        "ergebnis": 5,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -14099,7 +14099,7 @@
        "form": "rechnen",
        "einheit": "Installationen",
        "ergebnis": 246,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -14288,7 +14288,7 @@
        "form": "rechnen",
        "einheit": "Arbeitsplätze",
        "ergebnis": 400,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15704,7 +15704,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 256,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -16040,7 +16040,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 31,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16101,7 +16101,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 26,
-       "toleranz": 0.0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 25
       },
@@ -16721,7 +16721,7 @@
        "form": "rechnen",
        "einheit": "Bestellungen",
        "ergebnis": 675,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -21131,9 +21131,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 178,
-   "firma": "Softwarehaus Codewerkstatt GmbH",
+   "firma": "Softwarehaus Klammeraffe GmbH",
    "ausgangssituation": [
-    "Die Softwarehaus Codewerkstatt GmbH betreibt einen Cluster aus 2 Hosts mit je einer CPU zu 24 Kernen und 512 GB RAM. Der Hypervisor braucht je Host 12 GB RAM. Die Produktions-VMs belegen zusammen 96 vCPU und 380 GB RAM.",
+    "Die Softwarehaus Klammeraffe GmbH betreibt einen Cluster aus 2 Hosts mit je einer CPU zu 24 Kernen und 512 GB RAM. Der Hypervisor braucht je Host 12 GB RAM. Die Produktions-VMs belegen zusammen 96 vCPU und 380 GB RAM.",
     "Die Entwickler wünschen 10 Test-VMs mit je 2 vCPU und 24 GB RAM auf demselben Cluster."
    ],
    "aufgabe": {
@@ -21147,7 +21147,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für den Normalbetrieb mit Test-VMs. Alle Werte werden in GB und vCPU je Kern angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für den Normalbetrieb mit Test-VMs. Die RAM-Werte werden in GB angegeben."
       ],
       "punkte": 5,
       "antwort": {
@@ -21170,18 +21170,10 @@
          "punkte": 1
         },
         {
-         "name": "Verhältnis in vCPU je Kern",
-         "art": "zahl",
-         "loesung": [
-          "2,42"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "verfügbarer RAM in GB",
          "art": "zahl",
          "loesung": [
-          "1000,00"
+          "1000"
          ],
          "punkte": 1
         },
@@ -21189,16 +21181,15 @@
          "name": "RAM-Bedarf mit Test-VMs in GB",
          "art": "zahl",
          "loesung": [
-          "620,00"
+          "620"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "2 · 24 = 48 Kerne",
-       "96 + 10 · 2 = 116 vCPU",
-       "116 / 48 = 2,42 (zulässig)",
+       "96 + 10 · 2 = 116 vCPU (116 / 48 = 2,42 je Kern, zulässig)",
        "2 · (512 GB − 12 GB) = 1.000 GB",
        "380 GB + 10 · 24 GB = 620 GB (passt)"
       ]
@@ -21605,14 +21596,14 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Anzahl der Vollzeitkräfte, die das eigene SOC mindestens braucht (ganze Personen)."
+       "Ermitteln Sie die Anzahl der Vollzeitkräfte, die das eigene SOC mindestens braucht. Runden Sie auf ganze Personen auf."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Vollzeitkräfte",
        "ergebnis": 6,
-       "toleranz": 0.005,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -22664,7 +22655,7 @@
        "form": "rechnen",
        "einheit": "Wellen",
        "ergebnis": 7,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 8
       },
@@ -22914,7 +22905,7 @@
        "form": "rechnen",
        "einheit": "Werktage",
        "ergebnis": 25,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23065,7 +23056,7 @@
        "form": "rechnen",
        "einheit": "Arbeitstage",
        "ergebnis": 11,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23198,7 +23189,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 80,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23558,7 +23549,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 78,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23808,7 +23799,7 @@
        "form": "rechnen",
        "einheit": "Festplatten",
        "ergebnis": 6,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -24093,9 +24084,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 204,
-   "firma": "Fachhochschule Zirkelschlag",
+   "firma": "Fachhochschule Auenwald",
    "ausgangssituation": [
-    "Die Fachhochschule Zirkelschlag stellt Home-Laufwerke auf einem Speichersystem mit 40 TB Nutzkapazität bereit. 6.000 Studierende erhalten ein Kontingent (Quota) von je 10 GB, 800 Beschäftigte je 50 GB."
+    "Die Fachhochschule Auenwald stellt Home-Laufwerke auf einem Speichersystem mit 40 TB Nutzkapazität bereit. 6.000 Studierende erhalten ein Kontingent (Quota) von je 10 GB, 800 Beschäftigte je 50 GB."
    ],
    "aufgabe": {
     "titel": "Kontingente für die Home-Laufwerke einer Hochschule einrichten",
@@ -24186,7 +24177,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 114,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 108
       },
@@ -24292,9 +24283,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 205,
-   "firma": "Landschaftsarchitektur Grünanlage GmbH",
+   "firma": "Landschaftsarchitektur Wegerich GmbH",
    "ausgangssituation": [
-    "Die Landschaftsarchitektur Grünanlage GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet werktags von 7 bis 18 Uhr; der Umzug muss in einer Nacht zwischen 18 und 7 Uhr fertig sein, einschließlich etwa 3 Stunden für Tests und die Umstellung der Laufwerke. Ein Kollege will am Umzugsabend um 18 Uhr einfach alles kopieren."
+    "Die Landschaftsarchitektur Wegerich GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet werktags von 7 bis 18 Uhr; der Umzug muss in einer Nacht zwischen 18 und 7 Uhr fertig sein, einschließlich etwa 3 Stunden für Tests und die Umstellung der Laufwerke. Ein Kollege will am Umzugsabend um 18 Uhr einfach alles kopieren."
    ],
    "aufgabe": {
     "titel": "Fileserver über Nacht auf ein neues NAS umziehen",
@@ -24504,7 +24495,7 @@
        "form": "rechnen",
        "einheit": "ns",
        "ergebnis": 114,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -24928,7 +24919,7 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "c",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, warum die Hosts morgens nach Zeitplan geweckt werden und nicht erst, wenn die Last steigt."
@@ -24950,7 +24941,7 @@
       ]
      },
      {
-      "nr": "e",
+      "nr": "d",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei weitere Risiken des Verfahrens mit je einer Gegenmaßnahme."
@@ -24978,7 +24969,7 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "nennen",
       "text": [
        "Nennen Sie vier technische Voraussetzungen, damit Hosts automatisch in Standby gehen und wieder starten."
@@ -25128,7 +25119,7 @@
        "form": "rechnen",
        "einheit": "Test-VMs",
        "ergebnis": 1,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -26413,7 +26404,7 @@
        "form": "rechnen",
        "einheit": "Arbeitstage",
        "ergebnis": 34,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 38
       },
@@ -26831,7 +26822,7 @@
        "form": "rechnen",
        "einheit": "km/h",
        "ergebnis": 3408,
-       "toleranz": 0.0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -26863,7 +26854,7 @@
        "form": "rechnen",
        "einheit": "km/h",
        "ergebnis": 980,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -27192,7 +27183,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 140,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -28532,7 +28523,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Buchungen verloren wären, wenn es nur die nächtlichen Sicherungen gäbe. Runden Sie auf ganze Buchungen."
+       "Berechnen Sie, wie viele Buchungen verloren wären, wenn es nur die nächtlichen Sicherungen gäbe."
       ],
       "punkte": 3,
       "antwort": {
@@ -29154,7 +29145,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 60,
-       "toleranz": 0.005,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -29766,6 +29757,1390 @@
        {
         "text": "je richtige Abhilfe, z. B. latest: feste Versionsnummern",
         "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u244",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 244,
+   "firma": "Senfmühle Körnchen GmbH",
+   "ausgangssituation": [
+    "Die Senfmühle Körnchen GmbH betreibt alle Server auf einem Host mit 2 CPUs zu je 10 Kernen und 2,0 GHz. Der Hypervisor braucht vereinfacht 4 GHz, der Rest steht den VMs zur Verfügung.",
+    "Die VMs sind in drei Ressourcenpools eingeteilt: Produktion (Abfüllsteuerung, Qualitätsmessung) mit 8.000 Shares, Büro mit 4.000 Shares und Test mit 2.000 Shares."
+   ],
+   "aufgabe": {
+    "titel": "CPU-Engpass mit Ressourcenpools steuern",
+    "punkte": 21,
+    "einleitung": [
+     "Zu Spitzenzeiten fordern die Pools an: Produktion 14 GHz, Büro 16 GHz, Test 12 GHz. Bei einem Engpass erhält jeder Pool einen Anteil nach seinen Shares. Braucht ein Pool weniger, geht der Rest an die anderen Pools, wieder im Verhältnis ihrer Shares."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rechenleistung, die allen VMs zusammen zur Verfügung steht, in GHz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GHz",
+       "ergebnis": 36,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Host: 2 · 10 · 2,0 GHz = 40 GHz",
+       "für VMs: 40 GHz − 4 GHz = 36 GHz; angefordert sind 42 GHz, es gibt also einen Engpass"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung des Hosts aus CPUs, Kernen und Takt",
+        "punkte": 1
+       },
+       {
+        "text": "Bedarf des Hypervisors abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zuteilung an die Pools Büro und Test zur Spitzenzeit in GHz. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 GHz für alle VMs. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zuteilung an den Pool Büro in GHz",
+         "art": "zahl",
+         "loesung": [
+          "14,67",
+          "17,33"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Zuteilung an den Pool Test in GHz",
+         "art": "zahl",
+         "loesung": [
+          "7,33",
+          "8,67"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Anteil Produktion: 36 · 8.000 / 14.000 = 20,57 GHz; sie braucht nur 14 GHz und erhält diese",
+       "Rest 36 − 14 = 22 GHz im Verhältnis 4.000 : 2.000: Büro 22 · 2/3 = 14,67 GHz, Test 22 · 1/3 = 7,33 GHz",
+       "mit 40 GHz: Rest 26 GHz, Büro 17,33 GHz, Test 8,67 GHz"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Der Test-Pool bekommt ein Limit von 5 GHz. Berechnen Sie die Rechenleistung in GHz, die zur Spitzenzeit dann ungenutzt bleibt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 GHz für alle VMs."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GHz",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Produktion 14 GHz, Test höchstens 5 GHz: für das Büro bleiben 36 − 14 − 5 = 17 GHz",
+       "das Büro braucht 16 GHz und ist voll versorgt; 17 − 16 = 1 GHz bleibt ungenutzt",
+       "mit 40 GHz: 40 − 14 − 5 − 16 = 5 GHz"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung für das Büro nach Produktion und Limit",
+        "punkte": 1
+       },
+       {
+        "text": "Bedarf des Büros abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Produktion wächst auf 40 VMs, im Test-Pool bleiben 4 VMs, das Limit entfällt. Alle VMs aller Pools erzeugen volle Last. Ergänzen Sie die Leistung je VM in GHz. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 GHz für alle VMs. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Leistung je VM im Pool Produktion in GHz",
+         "art": "zahl",
+         "loesung": [
+          "0,51",
+          "0,57"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Leistung je VM im Pool Test in GHz",
+         "art": "zahl",
+         "loesung": [
+          "1,29",
+          "1,43"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Produktion: 36 · 8 / 14 = 20,57 GHz; je VM 20,57 / 40 = 0,51 GHz",
+       "Test: 36 · 2 / 14 = 5,14 GHz; je VM 5,14 / 4 = 1,29 GHz",
+       "mit 40 GHz: 0,57 GHz und 1,43 GHz"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Problem, das sich dabei zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Shares gelten für den ganzen Pool und werden unter seinen VMs aufgeteilt. Eine Test-VM erhält dadurch mehr als doppelt so viel Leistung wie eine Produktions-VM, obwohl die Produktion Vorrang haben soll."
+      ],
+      "hinweise": [
+       {
+        "text": "Pool-Shares werden unter den VMs geteilt, Test-VM erhält mehr als Produktions-VM",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen die Produktion wieder Vorrang erhält."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Shares der Pools an die Zahl der VMs anpassen und regelmäßig prüfen.",
+       "Für kritische Produktions-VMs (z. B. Qualitätsmessung) eine Reservierung setzen.",
+       "Test-VMs auf einen anderen Host verlagern oder mehr Kapazität schaffen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Shares an die Zahl der VMs anpassen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Reservierung für kritische VMs",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u245",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 245,
+   "firma": "Patentkanzlei Erfindergeist & Partner",
+   "ausgangssituation": [
+    "Die Patentkanzlei Erfindergeist & Partner betreibt ihre Kanzleisoftware mit Fristenverwaltung und das Aktenarchiv auf einem Cluster aus zwei Hosts mit einem Open-Source-Hypervisor. Jeder Host hat lokalen ZFS-Speicher. Die VMs werden alle 15 Minuten auf den anderen Host repliziert, Hochverfügbarkeit (HA) ist eingerichtet.",
+    "Die Hosts sind über ein Netz für die Clusterkommunikation und ein 1-GbE-Netz für die Replikation verbunden. Die Replikation erreicht vereinfacht 100 MB/s."
+   ],
+   "aufgabe": {
+    "titel": "Zwei-Knoten-Cluster verliert das Quorum",
+    "punkte": 24,
+    "einleitung": [
+     "Nach Bauarbeiten ist Host 2 ausgefallen. Die VMs auf Host 1 laufen weiter. Die VMs von Host 2 starten aber nicht automatisch auf Host 1, und in der Weboberfläche lassen sich keine Änderungen speichern.",
+     "Die Datenbank der Kanzleisoftware ändert sich um etwa 2 GB je Stunde (1 GB = 1.000 MB). Je Stunde werden etwa 36 Fristen und Aktenvermerke erfasst."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Verhalten von Host 1 mit dem Quorum."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Cluster arbeitet nur weiter, wenn die Mehrheit der Stimmen erreichbar ist. Host 1 hat allein nur 1 von 2 Stimmen, also keine Mehrheit. Er schützt sich, indem er keine Änderungen und keine HA-Neustarts zulässt; laufende VMs laufen weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Mehrheit der Stimmen keine Änderungen und keine HA-Neustarts",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für Cluster mit 3, 4 und 5 Knoten die Stimmen für das Quorum und die Zahl der Hosts, die ausfallen dürfen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Stimmen für das Quorum bei 3 Knoten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ausfallende Hosts bei 3 Knoten höchstens (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Stimmen für das Quorum bei 4 Knoten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ausfallende Hosts bei 4 Knoten höchstens (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Stimmen für das Quorum bei 5 Knoten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ausfallende Hosts bei 5 Knoten höchstens (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Quorum = abgerundet (Stimmen / 2) + 1",
+       "3 Knoten: 2, ein Ausfall; 4 Knoten: 3, ein Ausfall; 5 Knoten: 3, zwei Ausfälle"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein QDevice dem Zwei-Knoten-Cluster hilft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein QDevice ist eine dritte Stimme auf einem kleinen externen System, z. B. dem Backup-Server. Dann gibt es 3 Stimmen, das Quorum ist 2; Host 1 und das QDevice erreichen es gemeinsam und dürfen die VMs von Host 2 starten."
+      ],
+      "hinweise": [
+       {
+        "text": "dritte Stimme außerhalb, Host 1 behält mit ihr die Mehrheit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für einen Replikationslauf und den höchsten Verlust bei einem Ausfall; die Dauer geben Sie in Sekunden an. Alle Werte werden in MB angegeben."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datenmenge je Replikationslauf in MB",
+         "art": "zahl",
+         "loesung": [
+          "500"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer eines Replikationslaufs in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "höchstens verlorene Einträge (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "2.000 MB / 4 = 500 MB je 15 Minuten",
+       "500 MB / 100 MB/s = 5 s",
+       "verloren sind höchstens die Änderungen seit dem letzten Lauf: 36 / 4 = 9 Einträge"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was ein Split-Brain ist und warum das Quorum es verhindert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Split-Brain: Beide Hosts halten den anderen für ausgefallen und starten dieselben VMs; beide schreiben unabhängig in ihre Kopie, die Daten laufen auseinander.",
+       "Ohne Mehrheit darf kein Host VMs übernehmen. Da höchstens eine Seite die Mehrheit hat, startet nie dieselbe VM zweimal."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Seiten starten dieselben VMs, Daten laufen auseinander",
+        "punkte": 2
+       },
+       {
+        "text": "nur die Seite mit Mehrheit darf VMs übernehmen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Verbesserungen für den Cluster."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zwei getrennte Verbindungen für die Clusterkommunikation",
+       "Replikationsintervall verkürzen",
+       "USV und Überwachung mit Alarm",
+       "regelmäßiger Test des Ausfalls",
+       "dritter vollwertiger Knoten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u246",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 246,
+   "firma": "Trampolinhallen Sprungfeder GmbH",
+   "ausgangssituation": [
+    "Die Trampolinhallen Sprungfeder GmbH möchte in ihren 6 Hallen an jedem Eingang 2 Check-in-Terminals mit Kartenleser. Die Geschäftsführung nennt eine Obergrenze: 2.300,00 € netto je Terminal nach Abzug des Rabatts, aber vor Skonto (Zielverkaufspreis). Der bevorzugte Hersteller Ihres Systemhauses verlangt einen Listeneinkaufspreis von 2.050,00 € je Terminal."
+   ],
+   "aufgabe": {
+    "titel": "Check-in-Terminals zum Zielpreis anbieten",
+    "punkte": 24,
+    "einleitung": [
+     "Ihr Systemhaus kalkuliert mit: Kundenrabatt 5 %, Kundenskonto 2 %, Gewinnzuschlag 10 %, Handlungskostenzuschlag 25 %, Bezugskosten 18,00 € je Terminal, Lieferantenskonto 2 %, Lieferantenrabatt 15 %. Rechnen Sie jeden Schritt auf Cent gerundet."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie mit der Rückwärtskalkulation die Selbstkosten und den höchsten Listeneinkaufspreis, bei dem der volle Gewinnzuschlag erreicht wird, in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Selbstkosten je Terminal in €",
+         "art": "zahl",
+         "loesung": [
+          "2049,09"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "höchster Listeneinkaufspreis je Terminal in €",
+         "art": "zahl",
+         "loesung": [
+          "1946,31"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Barverkaufspreis: 2.300,00 € · 0,98 = 2.254,00 €",
+       "Selbstkosten: 2.254,00 € / 1,10 = 2.049,09 €",
+       "Bezugspreis: 2.049,09 € / 1,25 = 1.639,27 €; minus 18,00 € = 1.621,27 € Bareinkaufspreis",
+       "Zieleinkaufspreis: 1.621,27 € / 0,98 = 1.654,36 €; Listeneinkaufspreis: 1.654,36 € / 0,85 = 1.946,31 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Listenverkaufspreis je Terminal in Euro, der im Angebot steht. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2421.05,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2.300,00 € / 0,95 = 2.421,05 €; davon 5 % Rabatt"
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt im Hundert herausgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Sie kaufen beim bevorzugten Hersteller und halten den Zielverkaufspreis. Ergänzen Sie mit der Differenzkalkulation den Bezugspreis, den Gewinn je Terminal in Euro und den Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Bezugspreis je Terminal in €",
+         "art": "zahl",
+         "loesung": [
+          "1725,65"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gewinn je Terminal in €",
+         "art": "zahl",
+         "loesung": [
+          "96,94"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gewinn in Prozent der Selbstkosten in €",
+         "art": "zahl",
+         "loesung": [
+          "4,49"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "2.050,00 € − 15 % = 1.742,50 €; − 2 % = 1.707,65 €; + 18,00 € = 1.725,65 € Bezugspreis",
+       "+ 25 % = 2.157,06 € Selbstkosten",
+       "Gewinn: 2.254,00 € − 2.157,06 € = 96,94 €",
+       "96,94 € / 2.157,06 € · 100 = 4,49 %"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, ob Ihr Systemhaus das Angebot mit dem bevorzugten Hersteller abgeben sollte."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Auftrag bringt noch Gewinn, wenn auch deutlich unter dem geplanten Zuschlag; alle Kosten sind gedeckt.",
+       "Er kann Folgegeschäft bringen (Wartung, weitere Hallen) und bindet einen Kunden; dauerhaft darf der niedrige Zuschlag aber nicht werden. (Auch eine begründete Ablehnung ist richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. Kosten gedeckt, Gewinn bleibt positiv",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Folgegeschäft mit Wartung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Möglichkeiten, den vollen Gewinnzuschlag doch noch zu erreichen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim Hersteller wegen der Abnahme von 12 Terminals einen höheren Rabatt verhandeln.",
+       "Ein günstigeres Modell oder einen anderen Hersteller anbieten.",
+       "Einen Wartungsvertrag mit anbieten, der den Gewinn über die Laufzeit erhöht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Möglichkeit, z. B. höheren Lieferantenrabatt verhandeln",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Möglichkeit, z. B. günstigeres Modell anbieten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u247",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 247,
+   "firma": "Eventbau Traverse GmbH",
+   "ausgangssituation": [
+    "Die Eventbau Traverse GmbH hat drei Bereiche: Konstruktion mit 14 Arbeitsplätzen (CAD), Werkstatt mit 10 und Verwaltung mit 16 Arbeitsplätzen. Die IT kostet je Jahr 216.000 €. Bisher wird sie gleichmäßig nach Arbeitsplätzen auf die Bereiche umgelegt.",
+    "Die Konstruktion hat 14 Mitarbeitende mit je 1.500 verrechenbaren Stunden je Jahr. Ihr Stundensatz für Kundenprojekte enthält einen Anteil für IT-Kosten."
+   ],
+   "aufgabe": {
+    "titel": "IT-Kosten verursachungsgerecht auf Bereiche verteilen",
+    "punkte": 25,
+    "einleitung": [
+     "Die IT-Kosten setzen sich zusammen: Grundkosten für Arbeitsplätze (Geräte, Office, Support) 96.000 €, CAD-Lizenzen und Workstations 72.000 €, Server und Speicher 48.000 €. Die CAD-Kosten entstehen nur in der Konstruktion. Den Speicher belegt die Konstruktion zu 60 %, die Werkstatt zu 10 % und die Verwaltung zu 30 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die IT-Kosten, die Konstruktion und Werkstatt heute tragen, in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "IT-Kosten der Konstruktion heute in €",
+         "art": "zahl",
+         "loesung": [
+          "75600,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "IT-Kosten der Werkstatt heute in €",
+         "art": "zahl",
+         "loesung": [
+          "54000,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "216.000 € / 40 Arbeitsplätze = 5.400 € je Arbeitsplatz",
+       "Konstruktion 14 · 5.400 € = 75.600 €; Werkstatt 10 · 5.400 € = 54.000 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die IT-Kosten je Bereich in Euro bei verursachungsgerechter Verteilung: Grundkosten nach Arbeitsplätzen, CAD direkt, Server und Speicher nach Belegung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "IT-Kosten der Konstruktion neu in €",
+         "art": "zahl",
+         "loesung": [
+          "134400,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "IT-Kosten der Werkstatt neu in €",
+         "art": "zahl",
+         "loesung": [
+          "28800,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "IT-Kosten der Verwaltung neu in €",
+         "art": "zahl",
+         "loesung": [
+          "52800,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Grundkosten 96.000 € / 40 = 2.400 € je Arbeitsplatz",
+       "Konstruktion: 14 · 2.400 € + 72.000 € + 60 % von 48.000 € = 33.600 € + 72.000 € + 28.800 € = 134.400 €",
+       "Werkstatt: 24.000 € + 4.800 € = 28.800 €",
+       "Verwaltung: 38.400 € + 14.400 € = 52.800 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den IT-Anteil je verrechenbarer Konstruktionsstunde in Euro. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 70.000 € bisher und 140.000 € neu. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "IT-Anteil je Konstruktionsstunde bisher in €",
+         "art": "zahl",
+         "loesung": [
+          "3,60",
+          "3,33"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "IT-Anteil je Konstruktionsstunde neu in €",
+         "art": "zahl",
+         "loesung": [
+          "6,40",
+          "6,67"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "14 · 1.500 h = 21.000 h",
+       "bisher 75.600 € / 21.000 h = 3,60 €",
+       "neu 134.400 € / 21.000 h = 6,40 €",
+       "mit den Vorgabewerten 3,33 € und 6,67 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Folge die alte Umlage für die Angebote der Konstruktion hatte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Konstruktion verursacht viel mehr IT-Kosten, als ihr angerechnet wurde. Ihre Projekte wurden deshalb zu niedrig kalkuliert und zu billig angeboten; Werkstatt und Verwaltung wurden zu hoch belastet."
+      ],
+      "hinweise": [
+       {
+        "text": "Konstruktionsprojekte zu niedrig kalkuliert, andere Bereiche zu hoch belastet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Begriffe an je einem Beispiel aus der Lage: Einzelkosten und Gemeinkosten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Einzelkosten lassen sich einem Bereich direkt zuordnen, z. B. die CAD-Lizenzen der Konstruktion.",
+       "Gemeinkosten entstehen für mehrere Bereiche gemeinsam, z. B. Server und Speicher; sie werden über einen Schlüssel verteilt, hier die Speicherbelegung."
+      ],
+      "hinweise": [
+       {
+        "text": "Einzelkosten direkt zuordenbar, Beispiel aus der Lage",
+        "punkte": 2
+       },
+       {
+        "text": "Gemeinkosten über einen Schlüssel verteilt, Beispiel aus der Lage",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Eigenschaften einer sehr genauen Verrechnung der IT-Kosten: einen Vorteil und einen Nachteil."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorteile: richtige Preise und Stundensätze, Kostenbewusstsein in den Bereichen, bessere Entscheidungen.",
+       "Nachteile: Erfassung kostet Aufwand, Schlüssel führen zu Streit; zu hohe interne Preise verleiten Bereiche, eigene Lösungen ohne die IT zu kaufen (Schatten-IT)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Eigenschaft, z. B. Vorteil: richtige Stundensätze",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Eigenschaft, z. B. Nachteil: Aufwand für die Erfassung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u248",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 248,
+   "firma": "Untertitelstudio Lippensynchron GmbH",
+   "ausgangssituation": [
+    "Die Untertitelstudio Lippensynchron GmbH erstellt Untertitel für Filme und Serien. Die Tonspuren werden zuerst automatisch transkribiert. Heute nutzt sie einen Cloud-Dienst zu vereinfacht 0,022 € je Audiominute. Sie verarbeitet 1.000 Stunden Audio je Monat.",
+    "Die Auftraggeber sind Filmstudios; das Material ist oft unveröffentlicht und vertraglich streng vertraulich."
+   ],
+   "aufgabe": {
+    "titel": "Transkription in der Cloud oder auf eigener GPU",
+    "punkte": 25,
+    "einleitung": [
+     "Alternative: ein eigener GPU-Server mit einem Open-Source-Sprachmodell. Anschaffung 15.000 €, Nutzungsdauer 4 Jahre (linear), kalkulatorische Zinsen 6 % auf den halben Anschaffungswert, Wartung und Betrieb 1.800 € je Jahr. Der Strom kostet vereinfacht 0,002 € je Audiominute.",
+     "Der Server transkribiert 25-mal schneller als Echtzeit. Vor einem Filmfestival kommen einmal im Jahr zusätzlich 90.000 Audiominuten, die innerhalb von 5 Tagen fertig sein müssen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die fixen Kosten des eigenen Servers je Jahr in Euro und die kritische Menge in Audiominuten je Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fixe Kosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "6000,00"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "kritische Menge in Audiominuten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "300000,00"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Abschreibung 15.000 € / 4 = 3.750 €; Zinsen 15.000 € / 2 · 0,06 = 450 €; Fixkosten 3.750 € + 450 € + 1.800 € = 6.000 €",
+       "kritische Menge = 6.000 € / (0,022 € − 0,002 €) = 300.000 Audiominuten je Jahr"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten bei der heutigen Menge je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten des Cloud-Dienstes je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "15840,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kosten des eigenen Servers je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "7440,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "1.000 h · 60 · 12 = 720.000 Audiominuten je Jahr",
+       "Cloud: 720.000 · 0,022 € = 15.840 €",
+       "eigener Server: 6.000 € + 720.000 · 0,002 € = 7.440 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Rechenzeit des Servers in Stunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rechenzeit im Normalbetrieb je Jahr in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "480"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "zusätzliche Rechenzeit je Festivaltag in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "720.000 min / 25 = 28.800 min = 480 h je Jahr",
+       "90.000 min / 25 = 3.600 min = 60 h in 5 Tagen = 12 h je Tag"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Leistung des Servers vor dem Festival reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja, wenn Aufträge auch abends und nachts laufen: Zum Normalbetrieb von etwa 2 Stunden je Tag kommen 12 Stunden dazu; das passt in 24 Stunden. Eine Warteschlange muss die Arbeit verteilen; viel Reserve für einen Ausfall bleibt nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht bei Betrieb auch nachts, wenig Reserve",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gesichtspunkte außer den Kosten, die für den eigenen Server sprechen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das vertrauliche Material verlässt das Haus nicht; keine Übermittlung an einen Anbieter, womöglich in einem Drittland.",
+       "Keine Abhängigkeit von Preisänderungen oder Bedingungen des Cloud-Anbieters."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Gesichtspunkt, z. B. vertrauliches Material bleibt im Haus",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Gesichtspunkt, z. B. keine Abhängigkeit vom Anbieter",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Risiken des eigenen Servers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fällt der Server aus, steht die Transkription still; es gibt nur einen Server.",
+       "Betrieb und Updates des Modells brauchen eigenes Wissen; die Erkennungsqualität muss geprüft werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko, z. B. Ausfall stoppt die Arbeit",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko, z. B. eigenes Wissen für Betrieb und Modell nötig",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u249",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 249,
+   "firma": "Segelschule Kreuzkurs GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus betreut die Segelschule Kreuzkurs GmbH. Sie hat bei einer Agentur ein Online-Buchungssystem für Kurse und Bootsvermietung als Werkvertrag bestellt. Vereinbart ist eine Vergütung von 16.200 € netto, ein Abschlag von 50 % ist bezahlt.",
+    "Nach der Abnahme zeigen sich zwei Mängel: Gutscheincodes werden nicht verrechnet, und der Kalenderexport für die Skipper fehlt, obwohl er im Pflichtenheft steht. Die Agentur reagiert auf E-Mails nur ausweichend."
+   ],
+   "aufgabe": {
+    "titel": "Mangelhafte Buchungssoftware nachbessern lassen",
+    "punkte": 22,
+    "einleitung": [
+     "Ein anderer Entwickler könnte die Mängel mit 26 Stunden zu 95 € netto beheben. Ein Gutachter schätzt den Wert der Software ohne Mängel auf 18.000 €, mit den Mängeln auf 15.000 €. Alle Beträge sind netto."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Schritten, wie die Segelschule wegen der Mängel vorgeht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst Nacherfüllung verlangen (§ 634, § 635 BGB): die Mängel genau beschreiben und schriftlich eine angemessene Frist setzen; die Agentur wählt, ob sie nachbessert oder neu herstellt.",
+       "Erst nach erfolglosem Fristablauf eines der weiteren Rechte wählen."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst Nacherfüllung mit angemessener Frist verlangen",
+        "punkte": 2
+       },
+       {
+        "text": "erst nach Fristablauf weitere Rechte wählen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Rechte, die der Segelschule nach erfolglosem Fristablauf zustehen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mangel selbst beseitigen lassen und Kosten verlangen (Selbstvornahme, auch als Vorschuss)",
+       "Vergütung mindern",
+       "bei erheblichem Mangel zurücktreten",
+       "Schadensersatz, wenn die Agentur den Mangel zu vertreten hat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Die Agentur lässt die Frist ohne Ergebnis verstreichen, die Segelschule lässt die Mängel selbst beheben und verrechnet die Kosten. Berechnen Sie, wie viel Euro sie der Agentur dann noch zahlen muss. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 5630.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kosten der Selbstvornahme: 26 · 95 € = 2.470,00 € (§ 637 BGB)",
+       "offen: 16.200 € − 8.100 € = 8.100,00 €",
+       "Restzahlung: 8.100,00 € − 2.470,00 € = 5.630,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten der Selbstvornahme",
+        "punkte": 1
+       },
+       {
+        "text": "offener Teil der Vergütung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Die Segelschule überlegt stattdessen, die Vergütung zu mindern. Berechnen Sie die Restzahlung in Euro nach der Minderung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 5400.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "geminderte Vergütung = 16.200 € · 15.000 € / 18.000 € = 13.500,00 €",
+       "Restzahlung: 13.500,00 € − 8.100,00 € = 5.400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Vergütung im Verhältnis der Werte gemindert",
+        "punkte": 1
+       },
+       {
+        "text": "Abschlag abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, welchen Weg Sie der Segelschule empfehlen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Selbstvornahme: Die Minderung spart nur wenig mehr Geld, aber die Mängel bleiben bestehen.",
+       "Gutscheine und Kalenderexport sind für den Betrieb wichtig; nur mit der Selbstvornahme funktioniert die Software danach vollständig. (Auch eine begründete Minderung ist richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. Minderung spart kaum, Mängel bleiben",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Funktionen für den Betrieb nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Segelschule nicht sofort einen anderen Entwickler beauftragen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim Werkvertrag hat die Agentur zuerst das Recht zur Nacherfüllung. Lässt die Segelschule ohne Fristsetzung selbst beheben, kann sie die Kosten in der Regel nicht von der Agentur verlangen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorrang der Nacherfüllung, sonst keine Kostenerstattung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u250",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 250,
+   "firma": "Privatschule Eulenhorst gGmbH",
+   "ausgangssituation": [
+    "Die Privatschule Eulenhorst gGmbH hat mit einem IT-Dienstleister einen Wartungsvertrag für Netzwerk und Server über 1.450,00 € netto im Monat. Der Vertrag enthält eine Preisklausel: Der Preis kann jährlich entsprechend der Veränderung eines vereinbarten Index der Arbeitskosten angepasst werden, höchstens um 5 % je Jahr. Die Anpassung wird zum Monatsersten nach Ablauf von sechs Wochen nach Zugang der schriftlichen Mitteilung wirksam. Bei einer Erhöhung über 3 % hat die Schule ein Sonderkündigungsrecht."
+   ],
+   "aufgabe": {
+    "titel": "Preiserhöhung im Wartungsvertrag prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Der Index ist vereinfacht von 118,0 auf 124,1 gestiegen. Der Dienstleister kündigt mit einem Schreiben, das am 2. Dezember 2026 zugeht, eine Erhöhung um 7,2 % ab 1. Januar 2027 an. Ein anderer Anbieter bietet 1.480,00 € im Monat fest für 24 Monate, dazu eine Einrichtungspauschale von 2.400,00 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anstieg des Index in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 5.17,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(124,1 − 118,0) / 118,0 · 100 = 5,17 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anstieg auf den Ausgangswert bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den geforderten und den nach der Klausel zulässigen Monatspreis in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "geforderter Monatspreis in €",
+         "art": "zahl",
+         "loesung": [
+          "1554,40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zulässiger Monatspreis in €",
+         "art": "zahl",
+         "loesung": [
+          "1522,50"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "gefordert: 1.450,00 € · 1,072 = 1.554,40 €",
+       "der Index steigt um mehr als 5 %, die Klausel begrenzt auf 5 %: 1.450,00 € · 1,05 = 1.522,50 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ab welchem Tag der neue Preis gilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zugang am 2. Dezember 2026 plus sechs Wochen = 13. Januar 2027; wirksam zum nächsten Monatsersten, also ab 1. Februar 2027. Im Januar gilt noch der alte Preis."
+      ],
+      "hinweise": [
+       {
+        "text": "sechs Wochen ab Zugang, dann nächster Monatserster: 1. Februar 2027",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, was die Schule im Jahr 2027 für die Wartung zahlt, in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 18197.50,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 17950.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Januar alter Preis: 1.450,00 €",
+       "Februar bis Dezember: 11 · 1.522,50 € = 16.747,50 €",
+       "zusammen 18.197,50 €",
+       "mit 1.500,00 €: 1.450,00 € + 16.500,00 € = 17.950,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Monate mit altem und neuem Preis richtig gezählt",
+        "punkte": 1
+       },
+       {
+        "text": "Summe der Monatspreise",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Schule prüft das Sonderkündigungsrecht und vergleicht 24 Monate ab Februar 2027. Beim bisherigen Dienstleister steigt der Preis im ungünstigsten Fall nach 12 Monaten um weitere 5 %; runden Sie diesen Monatspreis auf Cent. Ergänzen Sie die Kosten beider Anbieter über 24 Monate in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1.500,00 € je Monat. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "bisheriger Dienstleister über 24 Monate höchstens in €",
+         "art": "zahl",
+         "loesung": [
+          "37453,56",
+          "36900,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "anderer Anbieter über 24 Monate in €",
+         "art": "zahl",
+         "loesung": [
+          "37920,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "bisher: 12 · 1.522,50 € = 18.270,00 €; zweites Jahr 1.522,50 € · 1,05 = 1.598,63 €, 12 · 1.598,63 € = 19.183,56 €; zusammen 37.453,56 €",
+       "anderer Anbieter: 24 · 1.480,00 € + 2.400,00 € = 37.920,00 €",
+       "mit 1.500,00 €: 18.000,00 € + 18.900,00 € = 36.900,00 €"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, ob die Schule kündigen sollte."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der bisherige Dienstleister ist selbst im ungünstigsten Fall günstiger als der andere Anbieter.",
+       "Ein Wechsel bringt Einarbeitung, Übergabe der Dokumentation und das Risiko von Störungen. Empfehlung: nicht kündigen, nur die zulässigen 5 % akzeptieren und vor dem nächsten Jahr neu verhandeln."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument, z. B. bisheriger Dienstleister bleibt günstiger",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument, z. B. Aufwand und Risiko eines Wechsels",
+        "punkte": 3
        }
       ]
      }
