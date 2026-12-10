@@ -300,11 +300,11 @@
       ],
       "hinweise": [
        {
-        "text": "VLANs trennen Broadcast-Domänen, weniger Broadcast-Last je Netz",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. VLANs trennen Broadcast-Domänen",
         "punkte": 2
        },
        {
-        "text": "Segmentierung erhöht die Sicherheit, Verkehr zwischen den Bereichen nur über kontrollierbares Routing",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. Segmentierung erhöht die Sicherheit, Verkehr zwischen den Bereichen nur über kontrollierbares Routing",
         "punkte": 2
        }
       ]
@@ -441,11 +441,11 @@
       ],
       "hinweise": [
        {
-        "text": "eigene SSID im Gäste-VLAN 30",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. eigene SSID im Gäste-VLAN 30",
         "punkte": 2
        },
        {
-        "text": "Firewall-Regeln: aus VLAN 30 nur Internet, kein Zugriff auf VLAN 10 und 20",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Firewall-Regeln: aus VLAN 30 nur Internet, kein Zugriff auf VLAN 10 und 20",
         "punkte": 2
        }
       ]
@@ -540,11 +540,11 @@
       ],
       "hinweise": [
        {
-        "text": "Floating Static Routes: Backup-Route mit höherer Administrative Distance wird erst bei Ausfall aktiv",
+        "text": "je richtiges Konzept mit Erläuterung (3 P.), z. B. Floating Static Routes: Backup-Route mit höherer Administrative Distance wird erst bei Ausfall aktiv",
         "punkte": 3
        },
        {
-        "text": "dynamisches Routing (z. B. OSPF) über beide Tunnel bzw. Tracking: Ausfall wird erkannt, Route wechselt automatisch",
+        "text": "je richtiges Konzept mit Erläuterung (3 P.), z. B. dynamisches Routing (z. B. OSPF) über beide Tunnel bzw. Tracking: Ausfall wird erkannt, Route wechselt automatisch",
         "punkte": 3
        }
       ]
@@ -1066,15 +1066,15 @@
       ],
       "hinweise": [
        {
-        "text": "SLAAC: Clients bilden ihre Adresse selbst aus dem Präfix der Router Advertisements",
+        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. SLAAC: Adresse aus dem Präfix der Router Advertisements",
         "punkte": 2
        },
        {
-        "text": "DHCPv6 verteilt zusätzlich z. B. die DNS-Server",
+        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. DHCPv6 verteilt zusätzlich z. B. die DNS-Server",
         "punkte": 2
        },
        {
-        "text": "Server erhalten feste, statisch eingetragene Adressen",
+        "text": "je richtiger Weg mit Erläuterung (2 P.), z. B. Server erhalten feste, statisch eingetragene Adressen",
         "punkte": 2
        }
       ]
@@ -1140,7 +1140,7 @@
    ],
    "aufgabe": {
     "titel": "Unternehmens-WLAN mit 802.1X",
-    "punkte": 22,
+    "punkte": 23,
     "einleitung": [
      "Sie planen das WLAN."
     ],
@@ -1212,11 +1212,11 @@
       "text": [
        "Erläutern Sie zwei Punkte der Anmeldung der Beschäftigten mit WPA3-Enterprise und IEEE 802.1X."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 8
       },
       "loesung": [
        "Der Access Point leitet die Anmeldung an einen RADIUS-Server weiter. Dieser prüft die persönlichen Zugangsdaten gegen das Active Directory.",
@@ -1224,12 +1224,12 @@
       ],
       "hinweise": [
        {
-        "text": "Access Point leitet die Anmeldung an einen RADIUS-Server weiter, der die Zugangsdaten gegen das Active Directory prüft",
+        "text": "je richtiger Punkt mit Erläuterung (3 P.), z. B. Access Point leitet die Anmeldung an einen RADIUS-Server weiter, der gegen das Active Directory prüft",
         "punkte": 3
        },
        {
-        "text": "ausscheidende Beschäftigte werden einfach im Active Directory gesperrt, kein gemeinsames Kennwort",
-        "punkte": 2
+        "text": "je richtiger Punkt mit Erläuterung (3 P.), z. B. ausscheidende Beschäftigte werden im Active Directory gesperrt, kein gemeinsames Kennwort",
+        "punkte": 3
        }
       ]
      },
@@ -1251,11 +1251,11 @@
       ],
       "hinweise": [
        {
-        "text": "eigene SSID in eigenem VLAN, Firewall erlaubt nur Internet",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. eigene SSID in eigenem VLAN, Firewall erlaubt nur Internet",
         "punkte": 2
        },
        {
-        "text": "Client-Isolation, Bandbreitenbegrenzung oder Captive Portal mit Nutzungsbedingungen",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Client-Isolation, Bandbreitenbegrenzung oder Captive Portal mit Nutzungsbedingungen",
         "punkte": 2
        }
       ]
@@ -2102,11 +2102,11 @@
       ],
       "hinweise": [
        {
-        "text": "Regeln für IPv4 und IPv6 getrennt pflegen, gleiche Schutzwirkung",
+        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. Regeln für IPv4 und IPv6 getrennt pflegen, gleiche Schutzwirkung",
         "punkte": 3
        },
        {
-        "text": "eingehend standardmäßig blockieren, da IPv6-Adressen global erreichbar sind",
+        "text": "je richtiger Punkt mit Beschreibung (3 P.), z. B. eingehend standardmäßig blockieren, da IPv6-Adressen global erreichbar sind",
         "punkte": 3
        }
       ]
@@ -3092,7 +3092,7 @@
    ],
    "aufgabe": {
     "titel": "Fehlende Rückroute finden",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Sie suchen den Fehler."
     ],
@@ -3183,11 +3183,11 @@
       "text": [
        "Beschreiben Sie zwei Werkzeuge, mit denen Sie die Ursache nachweisen."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 8
       },
       "loesung": [
        "Mitschnitt mit tcpdump oder Wireshark auf einem Server: Anfragen aus 10.50.0.x kommen an, die Antworten gehen an die MAC-Adresse der Firewall.",
@@ -3195,12 +3195,12 @@
       ],
       "hinweise": [
        {
-        "text": "Mitschnitt (tcpdump/Wireshark) auf einem Server: Anfragen aus 10.50.0.x kommen an, Antworten gehen an die MAC der Firewall",
+        "text": "je richtiges Werkzeug mit erwartetem Befund (3 P.), z. B. Mitschnitt (tcpdump/Wireshark) auf einem Server: Anfragen aus 10.50.0.x kommen an, Antworten gehen an die MAC der Firewall",
         "punkte": 3
        },
        {
-        "text": "tracert vom Server zum Labor endet an der Firewall bzw. geht Richtung Internet, Routingtabelle der Firewall zeigt die fehlende Route",
-        "punkte": 2
+        "text": "je richtiges Werkzeug mit erwartetem Befund (3 P.), z. B. tracert vom Server zum Labor endet an der Firewall, Routingtabelle der Firewall zeigt die fehlende Route",
+        "punkte": 3
        }
       ]
      },
@@ -3646,11 +3646,11 @@
       ],
       "hinweise": [
        {
-        "text": "neue Außenstellen wieder in zusammenhängenden Blöcken an Blockgrenzen (z. B. 10.8.8.0/21)",
+        "text": "je richtige Regel mit Beschreibung (3 P.), z. B. neue Außenstellen wieder in zusammenhängenden Blöcken an Blockgrenzen (z. B. 10.8.8.0/21)",
         "punkte": 3
        },
        {
-        "text": "Netze aus 10.8.0.0/21 nirgends sonst verwenden, sonst falsche Routen",
+        "text": "je richtige Regel mit Beschreibung (3 P.), z. B. Netze aus 10.8.0.0/21 nirgends sonst verwenden, sonst falsche Routen",
         "punkte": 3
        }
       ]
@@ -4910,15 +4910,15 @@
       ],
       "hinweise": [
        {
-        "text": "schnelles Roaming mit 802.11r, k und v",
+        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. schnelles Roaming mit 802.11r, k und v",
         "punkte": 2
        },
        {
-        "text": "ausreichende Überlappung der Funkzellen, z. B. −67 dBm an der Zellgrenze",
+        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. ausreichende Überlappung der Funkzellen, z. B. −67 dBm an der Zellgrenze",
         "punkte": 2
        },
        {
-        "text": "Sendeleistung nicht zu hoch, damit Geräte rechtzeitig wechseln",
+        "text": "je richtige Einstellung mit Erläuterung (2 P.), z. B. Sendeleistung nicht zu hoch, damit Geräte rechtzeitig wechseln",
         "punkte": 2
        }
       ]
@@ -4965,7 +4965,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten PoE-Bedarf."
+       "Berechnen Sie den gesamten PoE-Bedarf. Geben Sie das Ergebnis mit einer Nachkommastelle an."
       ],
       "punkte": 3,
       "antwort": {
@@ -4992,7 +4992,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf mit 20 % Reserve. Rechnen Sie mit dem ungerundeten Gesamtbedarf."
+       "Berechnen Sie den Bedarf mit 20 % Reserve. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5058,15 +5058,15 @@
       ],
       "hinweise": [
        {
-        "text": "Budget je Switch bzw. Netzteil, nicht nur im Stack",
+        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. Budget je Switch bzw. Netzteil, nicht nur im Stack",
         "punkte": 2
        },
        {
-        "text": "Kabelqualität und Wärme im Kabelbündel",
+        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. Kabelqualität und Wärme im Kabelbündel",
         "punkte": 2
        },
        {
-        "text": "USV-Leistung für den Switch, damit Telefone und Kameras bei Stromausfall laufen",
+        "text": "je richtiger Prüfpunkt mit Erläuterung (2 P.), z. B. USV-Leistung, damit Telefone und Kameras bei Stromausfall laufen",
         "punkte": 2
        }
       ]
@@ -5130,7 +5130,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Leistung, die ohne Reserve bis zum PoE-Budget übrig bleibt."
+       "Berechnen Sie die Leistung, die ohne Reserve bis zum PoE-Budget übrig bleibt. Geben Sie das Ergebnis mit einer Nachkommastelle an."
       ],
       "punkte": 3,
       "antwort": {
@@ -5147,6 +5147,5047 @@
        {
         "text": "Budget minus Gesamtbedarf",
         "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u61",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 61,
+   "firma": "Spedition Hafenkante",
+   "ausgangssituation": [
+    "Die Spedition Hafenkante stellt auf VoIP um. Es sollen bis zu 25 Gespräche gleichzeitig nach außen möglich sein. Ein Gespräch mit G.711 benötigt einschließlich Overhead etwa 100 kbit/s je Richtung.",
+    "Der Internetanschluss hat 50 Mbit/s Download und 10 Mbit/s Upload. Sprache soll höchstens 40 % des Uploads belegen."
+   ],
+   "aufgabe": {
+    "titel": "VoIP mit QoS einführen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Einführung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite für 25 Gespräche je Richtung in Mbit/s. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 2.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 · 100 kbit/s = 2 500 kbit/s = 2,5 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "in Mbit/s umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil dieser Bandbreite am Upload."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 25,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,5 Mbit/s / 10 Mbit/s · 100 % = 25 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf den Upload bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Maßnahmen, mit denen Sprache im Netz Vorrang erhält."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Telefone kommen in ein eigenes Voice-VLAN, das per LLDP-MED zugewiesen wird.",
+       "Sprachpakete werden mit DSCP EF (46) bzw. CoS 5 markiert.",
+       "Switches und Router bedienen diese Pakete in einer Priority Queue, QoS wird auch am Internetanschluss im Upload eingerichtet."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. eigenes Voice-VLAN für die Telefone (LLDP-MED)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Markierung der Sprachpakete mit DSCP EF bzw. CoS 5",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Erläuterung (2 P.), z. B. Priority Queue in Switches und Router, QoS auch im Upload des Internetanschlusses",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Werte der Markierung für Sprachpakete."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "DSCP-Wert für EF (dezimal)",
+         "art": "zahl",
+         "loesung": [
+          "46"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "CoS-Wert",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "DSCP EF = 46, CoS 5"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die reine Bandbreite für gute Sprachqualität nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sprache ist empfindlich gegenüber Verzögerung, Schwankung (Jitter) und Paketverlust. Ist die Leitung ausgelastet, verschlechtern sich diese Werte, wenn nicht priorisiert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Sprache ist empfindlich gegen Verzögerung, Schwankung und Verlust; ohne Priorisierung verschlechtern sie sich bei ausgelasteter Leitung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Richtwerte für gute Sprachqualität."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Wert",
+        "Richtwert"
+       ],
+       "zeilen": [
+        [
+         "Latenz (eine Richtung)",
+         {
+          "loesung": [
+           "150 ms",
+           "unter 150 ms",
+           "< 150 ms",
+           "150",
+           "höchstens 150 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Jitter",
+         {
+          "loesung": [
+           "30 ms",
+           "unter 30 ms",
+           "< 30 ms",
+           "30",
+           "höchstens 30 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Paketverlust",
+         {
+          "loesung": [
+           "1 %",
+           "unter 1 %",
+           "< 1 %",
+           "1",
+           "1%",
+           "höchstens 1 %"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Latenz unter 150 ms (eine Richtung), Jitter unter 30 ms, Paketverlust unter 1 %."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Gespräche gleichzeitig möglich sind, wenn Sprache höchstens 40 % des Uploads belegen darf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gespräche",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 Mbit/s · 0,4 = 4 Mbit/s",
+       "4 000 kbit/s / 100 kbit/s = 40 Gespräche"
+      ],
+      "hinweise": [
+       {
+        "text": "40 % des Uploads bestimmt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u62",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 62,
+   "firma": "Planungsbüro Zirkelbach",
+   "ausgangssituation": [
+    "Im Planungsbüro Zirkelbach wird ein Access-Switch mit 48 Ports zu je 1 Gbit/s über zwei 10-Gbit/s-Leitungen per LACP an den Core-Switch angebunden."
+   ],
+   "aufgabe": {
+    "titel": "Uplinks mit Link Aggregation planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten die Anbindung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Bandbreite der Access-Ports."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 · 1 Gbit/s = 48 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Ports mal Bandbreite",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite des Uplinks."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 10 Gbit/s = 20 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Leitungen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Überbuchungsverhältnis (Oversubscription) als Wert x in x : 1. Geben Sie x mit einer Nachkommastelle an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": ": 1",
+       "ergebnis": 2.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 : 20 = 2,4 : 1"
+      ],
+      "hinweise": [
+       {
+        "text": "Access durch Uplink geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Verhältnis für Büro-Arbeitsplätze vertretbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Büro-Arbeitsplätze nutzen ihre Bandbreite nur zeitweise, im Access-Bereich gelten Verhältnisse bis etwa 20 : 1 als üblich. 2,4 : 1 ist großzügig."
+      ],
+      "hinweise": [
+       {
+        "text": "ja: Büroarbeitsplätze nutzen ihre Bandbreite nur zeitweise, bis etwa 20 : 1 üblich, 2,4 : 1 großzügig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine einzelne Datei-Kopie trotzdem nicht 20 Gbit/s erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "LACP verteilt Verbindungen per Hash, z. B. über Adressen und Ports, auf die Leitungen. Eine einzelne Verbindung nutzt immer nur eine Leitung, also höchstens 10 Gbit/s."
+      ],
+      "hinweise": [
+       {
+        "text": "LACP verteilt Verbindungen per Hash (Adressen, Ports) auf die Leitungen, eine einzelne Verbindung nutzt immer nur eine Leitung, also höchstens 10 Gbit/s",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was beim Ausfall einer Leitung des Bündels passiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fällt eine Leitung aus, läuft der gesamte Verkehr ohne Unterbrechung über die andere weiter, mit halber Kapazität."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkehr läuft ohne Unterbrechung über die andere Leitung weiter, mit halber Kapazität",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Überbuchungsverhältnis während des Ausfalls als Wert x in x : 1. Geben Sie x mit einer Nachkommastelle an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": ": 1",
+       "ergebnis": 4.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 : 10 = 4,8 : 1"
+      ],
+      "hinweise": [
+       {
+        "text": "nur noch 10 Gbit/s Uplink angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Voraussetzungen, damit beide Leitungen als LACP-Bündel arbeiten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gleiche Geschwindigkeit und Duplex",
+       "gleiche VLAN-Konfiguration auf beiden Ports",
+       "LACP auf beiden Seiten aktiv",
+       "beide Leitungen enden am gleichen Switch bzw. Stack"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u63",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 63,
+   "firma": "Klinikverbund Auental",
+   "ausgangssituation": [
+    "Im Netz des Klinikverbunds Auental gibt es zwei Core-Switches und acht Access-Switches. Spanning Tree läuft mit Standardeinstellungen.",
+    "Ein alter Access-Switch im Keller wurde Root Bridge, und PCs brauchen nach dem Einschalten 30 Sekunden bis zur Verbindung. Anlage 1 zeigt die geplanten Bridge-IDs nach der Änderung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geplante Bridge-IDs",
+     "spalten": [
+      "Switch",
+      "Priorität",
+      "MAC-Adresse"
+     ],
+     "zeilen": [
+      [
+       "Core1",
+       "4096",
+       "6c:2b:59:10:00:01"
+      ],
+      [
+       "Core2",
+       "8192",
+       "6c:2b:59:10:00:02"
+      ],
+      [
+       "Keller",
+       "32768",
+       "00:00:0c:12:34:56"
+      ],
+      [
+       "Access1 bis Access7",
+       "32768",
+       "6c:2b:59:20:00:01 bis 6c:2b:59:20:00:07"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Spanning Tree gezielt einstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie stellen Spanning Tree gezielt ein."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der alte Switch Root Bridge wurde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei gleicher Priorität gewinnt die niedrigste MAC-Adresse, und ältere Geräte haben oft niedrige MAC-Adressen."
+      ],
+      "hinweise": [
+       {
+        "text": "bei gleicher Priorität gewinnt die niedrigste MAC-Adresse, ältere Geräte haben oft niedrige MAC-Adressen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das ungünstig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Spanning Tree richtet sich nach der Root Bridge aus. Der Verkehr fließt dann über den langsamen Keller-Switch statt über die Core-Switches."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkehr fließt über den langsamen Keller-Switch statt über die Core-Switches",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Root Bridge und den Switch, der sie bei ihrem Ausfall ersetzt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Root Bridge",
+         "art": "text",
+         "loesung": [
+          "Core1",
+          "Core 1",
+          "Core-Switch 1",
+          "CORE1"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Ersatz-Root",
+         "art": "text",
+         "loesung": [
+          "Core2",
+          "Core 2",
+          "Core-Switch 2",
+          "CORE2"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Core1 hat mit 4096 die kleinste Priorität und wird Root Bridge.",
+       "Fällt Core1 aus, gewinnt Core2 mit 8192."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie die Root Bridge festgelegt wird."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Auf dem ersten Core-Switch wird die Bridge-Priorität gesenkt, z. B. auf 4096, auf dem zweiten etwas höher, z. B. 8192, als Ersatz-Root.",
+       "Mit RSTP bzw. MSTP konvergiert das Netz schneller."
+      ],
+      "hinweise": [
+       {
+        "text": "auf dem ersten Core-Switch die Bridge-Priorität senken (z. B. 4096), auf dem zweiten etwas höher (z. B. 8192) als Ersatz-Root",
+        "punkte": 3
+       },
+       {
+        "text": "RSTP bzw. MSTP einsetzen, um schneller zu konvergieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Funktionen PortFast und BPDU Guard an den Ports zu Endgeräten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "PortFast schaltet Ports zu Endgeräten sofort in den Weiterleitungszustand, die Wartezeit entfällt.",
+       "BPDU Guard schaltet einen solchen Port ab, wenn dort Spanning-Tree-Pakete eintreffen, z. B. weil jemand einen Switch anschließt. So entstehen keine Schleifen."
+      ],
+      "hinweise": [
+       {
+        "text": "PortFast schaltet Endgeräte-Ports sofort in den Weiterleitungszustand, die Wartezeit von 30 s entfällt",
+        "punkte": 3
+       },
+       {
+        "text": "BPDU Guard schaltet einen solchen Port ab, wenn dort Spanning-Tree-Pakete eintreffen (z. B. angeschlossener Switch), so entstehen keine Schleifen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u64",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 64,
+   "firma": "Systemhaus Netzwerkstatt",
+   "ausgangssituation": [
+    "Das Systemhaus Netzwerkstatt richtet für einen Kunden mit drei Standorten, 20 Switches, 2 Firewalls und 15 Servern ein Monitoring ein. Bisher fallen Störungen erst auf, wenn Beschäftigte anrufen."
+   ],
+   "aufgabe": {
+    "titel": "Netzwerk-Monitoring aufbauen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen das Monitoring."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Protokolle bzw. Datenquellen für die Überwachung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "SNMPv3 für Gerätewerte",
+       "Syslog für Meldungen",
+       "NetFlow bzw. IPFIX für Verkehrsanalysen",
+       "ICMP und Dienstprüfungen (HTTP, DNS) für Erreichbarkeit",
+       "Agenten auf Servern"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Werte, die überwacht werden sollten, jeweils mit sinnvoller Alarmschwelle."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Erreichbarkeit der Geräte (Ausfall sofort)",
+       "Auslastung der WAN-Leitungen (über 80 % für 10 Minuten)",
+       "Fehler und Verwerfungen an Ports",
+       "CPU und Speicher der Firewalls (über 90 %)",
+       "freier Plattenplatz der Server (unter 15 %)",
+       "Ablaufdatum von Zertifikaten (30 Tage vorher)",
+       "Temperatur und USV-Status"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, damit das Team nicht in Alarmen untergeht."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Abhängigkeiten abbilden: Fällt der Standort-Router aus, kommen keine Einzelalarme für alle Geräte dahinter.",
+       "Warn- und Kritisch-Stufen mit Eskalation nach Priorität.",
+       "Wartungsfenster unterdrücken Alarme, Schwellwerte werden regelmäßig angepasst."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Abhängigkeiten abbilden: keine Einzelalarme für Geräte hinter einem ausgefallenen Router",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Warn- und Kritisch-Stufen mit Eskalation nach Priorität",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Wartungsfenster unterdrücken Alarme, Schwellwerte regelmäßig anpassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Einsatz von SNMPv3 statt SNMPv2c."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "SNMPv3 bietet Authentifizierung und Verschlüsselung. SNMPv2c überträgt die Community als Kennwort im Klartext."
+      ],
+      "hinweise": [
+       {
+        "text": "SNMPv3 bietet Authentifizierung und Verschlüsselung, v2c überträgt die Community im Klartext",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Schwelle der WAN-Auslastung erst nach 10 Minuten über 80 % auslöst."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kurze Lastspitzen sind normal. Erst eine anhaltende hohe Auslastung deutet auf ein Problem hin, die Dauer verhindert Fehlalarme."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze Spitzen sind normal, die Dauer verhindert Fehlalarme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u65",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 65,
+   "firma": "Druckerei Letternwerk",
+   "ausgangssituation": [
+    "Die Druckerei Letternwerk verbindet einen neuen Serverraum mit dem Hauptverteiler. Die Strecke im Gebäude ist 180 m lang. Zusätzlich soll ein zweites Gebäude in 2,5 km Entfernung angebunden werden. Geplant sind jeweils 10 Gbit/s.",
+    "Für die 2,5-km-Strecke gilt: Dämpfung der Faser 0,4 dB je km, vier Steckverbindungen mit je 0,5 dB."
+   ],
+   "aufgabe": {
+    "titel": "Glasfaseranbindung eines Serverraums",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Glasfaserstrecken."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Faserart und Transceiver für beide Strecken."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Strecke",
+        "Faserart",
+        "Transceiver"
+       ],
+       "zeilen": [
+        [
+         "180 m im Gebäude",
+         {
+          "loesung": [
+           "Multimode",
+           "Multimode OM4",
+           "OM4",
+           "MMF",
+           "Multimode (OM4)",
+           "OM3",
+           "Multimode OM3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10GBASE-SR",
+           "SR",
+           "10GBASE-SR (SFP+)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2,5 km zum zweiten Gebäude",
+         {
+          "loesung": [
+           "Singlemode",
+           "Singlemode OS2",
+           "OS2",
+           "SMF",
+           "Monomode",
+           "Singlemode (OS2)"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10GBASE-LR",
+           "LR",
+           "10GBASE-LR (SFP+)"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "180 m: Multimode OM4 (oder OM3) mit 10GBASE-SR-Transceivern (SFP+), LC-Duplex-Stecker.",
+       "2,5 km: Singlemode OS2 mit 10GBASE-LR-Transceivern (bis etwa 10 km)."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl für die 180-m-Strecke."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Multimode OM4 reicht bei 10 Gbit/s bis etwa 400 m. Die 180 m liegen deutlich darunter, und SR-Transceiver sind günstiger."
+      ],
+      "hinweise": [
+       {
+        "text": "OM4 reicht bei 10 Gbit/s bis etwa 400 m, Multimode-Transceiver sind günstiger",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für die 2,5 km Multimode nicht mehr reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Multimode überträgt 10 Gbit/s nur über wenige hundert Meter. Nötig ist Singlemode OS2 mit LR-Transceivern, die bis etwa 10 km reichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Multimode bei 10 Gbit/s nur wenige hundert Meter, Singlemode mit LR bis etwa 10 km",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtdämpfung der 2,5-km-Strecke."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "dB",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Faser 2,5 km · 0,4 dB/km = 1,0 dB",
+       "Stecker 4 · 0,5 dB = 2,0 dB",
+       "gesamt 3,0 dB"
+      ],
+      "hinweise": [
+       {
+        "text": "Dämpfung der Faser aus Länge mal 0,4 dB/km",
+        "punkte": 1
+       },
+       {
+        "text": "Dämpfung der Stecker addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum zwei getrennt verlegte Leitungen empfohlen werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Ein einzelner Kabelweg ist ein Single Point of Failure, z. B. durch Bauarbeiten.",
+       "Mit zwei Trassen auf verschiedenen Wegen und Link Aggregation oder Routing bleibt die Verbindung bei Beschädigung einer Trasse erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "ein einzelner Kabelweg ist Single Point of Failure, z. B. durch Bauarbeiten",
+        "punkte": 3
+       },
+       {
+        "text": "mit zwei Trassen auf verschiedenen Wegen und Link Aggregation oder Routing bleibt die Verbindung bei Beschädigung einer Trasse erhalten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u66",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 66,
+   "firma": "Architekturbüro Lichtachse",
+   "ausgangssituation": [
+    "Das Architekturbüro Lichtachse hat einen Glasfaseranschluss (500 Mbit/s) und als Ersatz einen Kabelanschluss (250 Mbit/s). Der Kabelanschluss hat die WAN-Adresse 100.72.13.5/10."
+   ],
+   "aufgabe": {
+    "titel": "Zwei Internetleitungen sinnvoll nutzen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Nutzung beider Leitungen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie bei Ausfall der Glasfaser automatisch die zweite Leitung genutzt wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Router bzw. Firewall mit zwei WAN-Anschlüssen: Standardroute über die Glasfaser, zweite Standardroute mit schlechterer Distanz über den Kabelanschluss (Floating Static Route).",
+       "Eine Verbindungsprüfung, z. B. ein Ping auf ein Ziel im Internet, erkennt den Ausfall und schaltet um. VPN-Tunnel müssen ebenfalls umschalten können."
+      ],
+      "hinweise": [
+       {
+        "text": "Standardroute über die Glasfaser, zweite Standardroute mit schlechterer Distanz über den Kabelanschluss (Floating Static Route)",
+        "punkte": 3
+       },
+       {
+        "text": "Verbindungsprüfung (z. B. Ping auf ein Ziel im Internet) erkennt den Ausfall und schaltet um, VPN-Tunnel schalten mit um",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Wege, die zweite Leitung auch im Normalbetrieb zu nutzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Per Policy-Based Routing oder SD-WAN: Gäste-WLAN und Updates laufen über die Kabelleitung, Geschäftsanwendungen über die Glasfaser.",
+       "Oder Lastverteilung nach Auslastung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Weg mit Beschreibung (2 P.), z. B. Policy-Based Routing oder SD-WAN: Gäste-WLAN und Updates über Kabel, Geschäftsanwendungen über Glasfaser",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Weg mit Beschreibung (2 P.), z. B. Lastverteilung nach Auslastung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, zu welchem Adressbereich die WAN-Adresse 100.72.13.5 gehört."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "öffentliche Adresse",
+        "private Adresse nach RFC 1918",
+        "Shared Address Space für Carrier-Grade NAT",
+        "Link-Local-Adresse"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "100.64.0.0/10 ist der Shared Address Space (RFC 6598) für Carrier-Grade NAT, 100.72.13.5 liegt darin."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die erste und die letzte Adresse des Bereichs 100.64.0.0/10."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Adresse",
+         "art": "ip",
+         "loesung": [
+          "100.64.0.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte Adresse",
+         "art": "ip",
+         "loesung": [
+          "100.127.255.255"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "100.64.0.0 bis 100.127.255.255 (/10: 64 Werte im zweiten Oktett, 64 bis 127)"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Adresse für die Erreichbarkeit von außen bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Leitung liegt hinter Carrier-Grade NAT. Über IPv4 sind von außen keine Portweiterleitungen und keine eingehenden VPN-Verbindungen möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "Leitung hinter Carrier-Grade NAT: über IPv4 keine Portweiterleitungen oder eingehenden VPN-Verbindungen möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Abhilfen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "IPv6 nutzen",
+       "eine öffentliche IPv4-Adresse beim Provider buchen",
+       "VPN-Verbindungen von innen aufbauen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u67",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 67,
+   "firma": "Gemeindewerke Birkenau",
+   "ausgangssituation": [
+    "Nach dem Ausscheiden des einzigen Administrators der Gemeindewerke Birkenau findet der neue Dienstleister keine Dokumentation vor. Beim Aufräumen findet er nur die Patchliste aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gefundene Patchliste",
+     "spalten": [
+      "Dose",
+      "Patchfeld-Port",
+      "Switchport"
+     ],
+     "zeilen": [
+      [
+       "1.05",
+       "PF1-05",
+       "SW1 Gi0/17"
+      ],
+      [
+       "1.07",
+       "PF1-07",
+       "SW1 Gi0/19"
+      ],
+      [
+       "1.12",
+       "PF1-12",
+       "SW2 Gi0/3"
+      ],
+      [
+       "1.14",
+       "PF1-14",
+       "frei"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkdokumentation erstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bauen die Dokumentation auf."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Pläne oder Listen, die zu einer vollständigen Netzwerkdokumentation gehören."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "logischer Netzplan (VLANs, Subnetze, Routing, Firewall-Zonen)",
+       "physischer Plan (Räume, Schränke, Kabelwege)",
+       "IP-Adressliste bzw. IPAM",
+       "Patchliste (Dose, Patchfeld, Switchport)",
+       "Geräteinventar mit Seriennummern, Firmware und Wartungsverträgen",
+       "Konfigurationssicherungen",
+       "Firewall-Regelwerk mit Begründung",
+       "Ansprechpartner und Notfallhandbuch"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 den Switchport der Dosen 1.07 und 1.12."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dose 1.07",
+         "art": "text",
+         "loesung": [
+          "SW1 Gi0/19",
+          "SW1 Gi 0/19",
+          "SW1, Gi0/19",
+          "SW1 Port Gi0/19",
+          "SW1/Gi0/19"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dose 1.12",
+         "art": "text",
+         "loesung": [
+          "SW2 Gi0/3",
+          "SW2 Gi 0/3",
+          "SW2, Gi0/3",
+          "SW2 Port Gi0/3",
+          "SW2/Gi0/3"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Dose 1.07 → Patchfeld PF1 Port 7 → SW1 Gi0/19",
+       "Dose 1.12 → Patchfeld PF1 Port 12 → SW2 Gi0/3"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, damit die Dokumentation aktuell bleibt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Dokumentation ist Teil jedes Changes: keine Änderung ohne Aktualisierung.",
+       "Automatische Werkzeuge wie Netzwerk-Scanner, IPAM und Konfigurationsbackups.",
+       "Regelmäßige Überprüfung und eindeutige Beschriftung von Kabeln und Geräten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Dokumentation ist Teil jedes Changes",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. automatische Werkzeuge wie Netzwerk-Scanner, IPAM und Konfigurationsbackups",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. regelmäßige Überprüfung und eindeutige Beschriftung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wo und wie Zugangsdaten dokumentiert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In einem Passwortmanager bzw. Tresor mit Rollen und Protokollierung, nicht im Klartext in der Dokumentation. So sehen nur Berechtigte die Daten, und jeder Zugriff ist nachvollziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwortmanager bzw. Tresor mit Rollen und Protokollierung, nicht im Klartext in der Dokumentation",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck eines Notfallzugangs zum Passworttresor."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Notfallzugang, z. B. ein versiegelter Umschlag im Safe, sichert den Zugriff, wenn der Tresor selbst nicht erreichbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "versiegelter Umschlag im Safe für den Fall, dass der Tresor nicht erreichbar ist",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u68",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 68,
+   "firma": "Holzbau Tannenfels",
+   "ausgangssituation": [
+    "Die Holzbau Tannenfels GmbH hat die Active-Directory-Domäne tannenfels.local, einen extern gehosteten Webshop unter shop.tannenfels.de und einen Mailserver im eigenen Haus.",
+    "Der Mailserver soll intern und extern als mail.tannenfels.de erreichbar sein. Er hat intern die Adresse 10.1.1.25 und ist von außen über 203.0.113.25 erreichbar."
+   ],
+   "aufgabe": {
+    "titel": "DNS und Zeitsynchronisation im Firmennetz",
+    "punkte": 20,
+    "einleitung": [
+     "Sie richten DNS und Zeitsynchronisation ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Clients nur die internen DNS-Server (Domänencontroller) nutzen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur die internen DNS-Server der Domänencontroller kennen die Zone tannenfels.local. Nutzen Clients externe DNS-Server, funktionieren Domänenanmeldung und Gruppenrichtlinien nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "sonst funktionieren Domänenanmeldung und Gruppenrichtlinien nicht, nur die DCs kennen die AD-Zone",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Anfragen nach Internetnamen beantwortet werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die DNS-Server der Domänencontroller leiten externe Anfragen an einen Forwarder weiter, z. B. beim Provider oder auf der Firewall."
+      ],
+      "hinweise": [
+       {
+        "text": "DC-DNS-Server leiten externe Anfragen an einen Forwarder weiter (Provider oder Firewall)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie interne Clients den Mailserver über die interne Adresse erreichen (Split-DNS)."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mit Split-DNS: Intern gibt es eine Zone tannenfels.de oder nur einen Eintrag mail.tannenfels.de mit der internen Adresse.",
+       "Einträge wie shop.tannenfels.de müssen intern dann ebenfalls gepflegt werden, oder man legt nur eine Zone für mail.tannenfels.de an."
+      ],
+      "hinweise": [
+       {
+        "text": "intern eine Zone tannenfels.de oder nur einen Eintrag mail.tannenfels.de mit der internen Adresse",
+        "punkte": 3
+       },
+       {
+        "text": "Einträge wie shop.tannenfels.de müssen dann intern mitgepflegt werden, oder nur eine Zone für mail.tannenfels.de anlegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Antwort auf eine Anfrage nach mail.tannenfels.de."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anfrage eines internen Clients",
+         "art": "ip",
+         "loesung": [
+          "10.1.1.25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anfrage aus dem Internet",
+         "art": "ip",
+         "loesung": [
+          "203.0.113.25"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "intern 10.1.1.25, aus dem Internet 203.0.113.25"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau der Zeitsynchronisation in drei Stufen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der PDC-Emulator holt die Zeit von zuverlässigen externen NTP-Servern.",
+       "Alle Domänencontroller synchronisieren vom PDC-Emulator.",
+       "Clients und Server synchronisieren von ihrem DC, Netzwerkgeräte nutzen dieselbe Quelle."
+      ],
+      "hinweise": [
+       {
+        "text": "PDC-Emulator holt die Zeit von zuverlässigen externen NTP-Servern",
+        "punkte": 2
+       },
+       {
+        "text": "alle DCs synchronisieren vom PDC-Emulator",
+        "punkte": 2
+       },
+       {
+        "text": "Clients und Server von ihrem DC, Netzwerkgeräte nutzen dieselbe Quelle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste Zeitabweichung, die Kerberos standardmäßig zulässt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Abweichung in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Kerberos lässt standardmäßig höchstens 5 Minuten Abweichung zu. Gleiche Zeit ist auch für Zertifikate und nachvollziehbare Logs wichtig."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u95",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 95,
+   "firma": "Tiefbau Erdreich",
+   "ausgangssituation": [
+    "Ein Server der Tiefbau Erdreich GmbH ist mit 10.14.37.200/21 und dem Standardgateway 10.14.40.1 konfiguriert. Er erreicht Rechner im eigenen Netz, aber keine anderen Netze.",
+    "Ein zweiter Server hat die Adresse 10.14.39.10/21."
+   ],
+   "aufgabe": {
+    "titel": "Gateway außerhalb des eigenen Subnetzes",
+    "punkte": 20,
+    "einleitung": [
+     "Sie suchen den Fehler."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressdaten des Netzes von 10.14.37.200/21."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Subnetzmaske",
+         "art": "maske",
+         "loesung": [
+          "255.255.248.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "10.14.32.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcast-Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.14.39.255"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erste nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.14.32.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.14.39.254"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "/21 = 255.255.248.0, Blockgröße im dritten Oktett 8, 37 liegt im Block 32 bis 39.",
+       "Netz 10.14.32.0, Broadcast 10.14.39.255, erste 10.14.32.1, letzte 10.14.39.254"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl nutzbarer Adressen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 2046,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "32 − 21 = 11 Hostbit",
+       "2^11 − 2 = 2 046 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "Hostbit bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum das Gateway nicht funktioniert."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "10.14.40.1 liegt im Netz 10.14.40.0/21, also außerhalb des eigenen Netzes.",
+       "Der Server kann die MAC-Adresse des Gateways nicht per ARP ermitteln und Pakete in fremde Netze deshalb nicht zustellen."
+      ],
+      "hinweise": [
+       {
+        "text": "10.14.40.1 liegt im Netz 10.14.40.0/21, also außerhalb des eigenen Netzes",
+        "punkte": 2
+       },
+       {
+        "text": "Server kann die MAC-Adresse des Gateways nicht per ARP ermitteln und Pakete in fremde Netze nicht zustellen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Bereich, in dem das Gateway liegen muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "von",
+         "art": "ip",
+         "loesung": [
+          "10.14.32.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "bis",
+         "art": "ip",
+         "loesung": [
+          "10.14.39.254"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Das Gateway muss im Bereich 10.14.32.1 bis 10.14.39.254 liegen, z. B. die Adresse der Router-Schnittstelle (häufig 10.14.32.1)."
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ob der zweite Server im selben Netz liegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "ja",
+        "nein"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Ja, 10.14.39.10 liegt im Bereich 10.14.32.0 bis 10.14.39.255."
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die beiden Server miteinander kommunizieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Server stellen Pakete direkt zu: Sie ermitteln die MAC-Adresse der Gegenstelle per ARP und senden ohne Router."
+      ],
+      "hinweise": [
+       {
+        "text": "direkte Zustellung: MAC-Adresse der Gegenstelle per ARP ermitteln, ohne Router senden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u96",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 96,
+   "firma": "Rechenzentrum Nordstern",
+   "ausgangssituation": [
+    "Im Rechenzentrum Nordstern gibt es 24 Punkt-zu-Punkt-Verbindungen zwischen Routern. Für Transfernetze ist der Block 10.255.0.0/25 reserviert, bisher wurden /30-Netze verwendet.",
+    "Künftig werden /31-Netze ab 10.255.0.0 vergeben. Jeder der 12 Router braucht außerdem eine Loopback-Adresse aus dem letzten /28 des Blocks."
+   ],
+   "aufgabe": {
+    "titel": "Transfernetze mit /31 im Rechenzentrum",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Transfernetze neu."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Adressen 24 Transfernetze mit /30 belegen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 96,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 4 = 96 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "4 Adressen je /30",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Adressen 24 Transfernetze mit /31 belegen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 2 = 48 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "2 Adressen je /31",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele /31-Netze in den Block passen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Netze",
+       "ergebnis": 64,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "/25 = 128 Adressen, 128 / 2 = 64 Netze"
+      ],
+      "hinweise": [
+       {
+        "text": "Größe des Blocks bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die ersten drei /31-Netze mit den Adressen beider Router."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Netz",
+        "Router 1",
+        "Router 2"
+       ],
+       "zeilen": [
+        [
+         "10.255.0.0/31",
+         {
+          "loesung": [
+           "10.255.0.0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.255.0.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "10.255.0.2/31",
+         {
+          "loesung": [
+           "10.255.0.2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.255.0.3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "10.255.0.4/31",
+         {
+          "loesung": [
+           "10.255.0.4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.255.0.5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "10.255.0.0/31: 10.255.0.0 und 10.255.0.1",
+       "10.255.0.2/31: 10.255.0.2 und 10.255.0.3",
+       "10.255.0.4/31: 10.255.0.4 und 10.255.0.5"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum /31-Netze ohne Netz- und Broadcast-Adresse funktionieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auf einer Punkt-zu-Punkt-Verbindung gibt es nur zwei Teilnehmer, ein Broadcast ist nicht nötig. Nach RFC 3021 sind beide Adressen als Hostadressen nutzbar, die Geräte müssen das unterstützen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur zwei Teilnehmer, kein Broadcast nötig; nach RFC 3021 beide Adressen als Host nutzbar, Geräte müssen das unterstützen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Präfix der Loopback-Adressen und die Netzadresse des letzten /28 im Block."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfix je Loopback",
+         "art": "maske",
+         "loesung": [
+          "/32"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Netzadresse letztes /28",
+         "art": "ip",
+         "loesung": [
+          "10.255.0.112"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Loopbacks erhalten /32. Die Transfernetze belegen 10.255.0.0 bis 10.255.0.47, das letzte /28 ist 10.255.0.112/28 (z. B. 10.255.0.113/32 bis 10.255.0.124/32)."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Router eine Loopback-Adresse erhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Loopback-Adresse hängt an keiner einzelnen Leitung und bleibt erreichbar, solange irgendein Weg zum Router besteht. Sie dient als Router-ID und Management-Adresse."
+      ],
+      "hinweise": [
+       {
+        "text": "bleibt erreichbar, solange irgendein Weg zum Router besteht; dient als Router-ID und Management-Adresse",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u97",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 97,
+   "firma": "Kinokette Lichtspiel",
+   "ausgangssituation": [
+    "Bei der Kinokette Lichtspiel nutzt Standort Nord die Netze 192.168.16.0/24 bis 192.168.21.0/24 (6 Netze). Ein Kollege hat in der Zentrale die Sammelroute 192.168.16.0/21 Richtung Nord eingetragen.",
+    "Standort Süd nutzt 192.168.22.0/24 und 192.168.23.0/24, dafür gibt es in der Zentrale zwei /24-Routen Richtung Süd."
+   ],
+   "aufgabe": {
+    "titel": "Zu grobe Sammelroute korrigieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie prüfen die Sammelroute."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Adressbereich von 192.168.16.0/21."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.16.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.23.255"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "192.168.16.0 bis 192.168.23.255"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum die Sammelroute problematisch ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "192.168.16.0/21 umfasst auch die beiden Netze von Süd.",
+       "Die Route behauptet, Nord sei für Netze zuständig, die dort gar nicht existieren."
+      ],
+      "hinweise": [
+       {
+        "text": "sie umfasst auch die Netze 192.168.22.0 und 192.168.23.0 von Süd",
+        "punkte": 2
+       },
+       {
+        "text": "die Route behauptet, Nord sei für Netze zuständig, die dort gar nicht existieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die knappste Zusammenfassung der Netze von Nord ohne fremde Netze."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Route",
+        "Netz mit Präfix"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "192.168.16.0/22",
+           "192.168.16.0 /22"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "192.168.20.0/23",
+           "192.168.20.0 /23"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "192.168.16.0/22 (16 bis 19) und 192.168.20.0/23 (20 und 21): zwei Routen statt sechs, ohne fremde Netze."
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wohin Pakete an 192.168.22.5 heute gehen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Richtung Nord",
+        "Richtung Süd",
+        "sie werden verworfen"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Richtung Süd: die /24-Route ist spezifischer als die /21-Route."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Antwort."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach Longest Prefix Match gewinnt die spezifischere /24-Route Richtung Süd gegen die /21-Route."
+      ],
+      "hinweise": [
+       {
+        "text": "Longest Prefix Match: /24 Richtung Süd gewinnt gegen /21 Richtung Nord",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten das Risiko, das bleibt."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Fällt die Süd-Route weg, z. B. weil der VPN-Tunnel ausfällt, greift die /21-Route. Pakete für Süd laufen dann nach Nord und werden dort verworfen oder kreisen, falls Nord sie per Standardroute zurückschickt.",
+       "Die Fehlersuche wird dadurch schwer."
+      ],
+      "hinweise": [
+       {
+        "text": "fällt die Süd-Route weg (z. B. VPN-Tunnel down), greift die /21-Route, Pakete für Süd laufen nach Nord und werden verworfen oder kreisen",
+        "punkte": 3
+       },
+       {
+        "text": "Fehlersuche wird dadurch schwer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele /24-Netze die Sammelroute /21 umfasst."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Netze",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 − 21 = 3 Bit, 2^3 = 8 Netze"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Präfixe",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u98",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 98,
+   "firma": "Sportartikel Laufwerk",
+   "ausgangssituation": [
+    "Auf einem Router der Sportartikel Laufwerk GmbH sollen erweiterte Access-Listen (ACL) mit Wildcard-Masken eingerichtet werden:",
+    "Nur das Netz 10.20.32.0/20 darf per HTTPS auf den Server 10.50.1.10 zugreifen. Das Netz 172.16.8.0/22 darf das Managementnetz 10.99.0.0/24 nicht erreichen. Aller übrige Verkehr ist erlaubt."
+   ],
+   "aufgabe": {
+    "titel": "Wildcard-Masken für Access-Listen bestimmen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie erstellen die Access-Liste."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Wildcard-Masken."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Netz oder Host",
+        "Wildcard-Maske"
+       ],
+       "zeilen": [
+        [
+         "10.20.32.0/20",
+         {
+          "loesung": [
+           "0.0.15.255"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "172.16.8.0/22",
+         {
+          "loesung": [
+           "0.0.3.255"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "10.99.0.0/24",
+         {
+          "loesung": [
+           "0.0.0.255"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Host 10.50.1.10",
+         {
+          "loesung": [
+           "0.0.0.0",
+           "host"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Wildcard = 255.255.255.255 minus Subnetzmaske.",
+       "/20: 0.0.15.255, /22: 0.0.3.255, /24: 0.0.0.255, einzelner Host: 0.0.0.0 bzw. Schlüsselwort host"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Bereich, den 10.20.32.0 0.0.15.255 erfasst."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.20.32.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.20.47.255"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anzahl Adressen",
+         "art": "zahl",
+         "loesung": [
+          "4096"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "10.20.32.0 bis 10.20.47.255, 4 096 Adressen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, was passiert, wenn versehentlich 255.255.240.0 als Wildcard eingetragen wird."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mit 255.255.240.0 als Wildcard werden die ersten 20 Bit ignoriert, die letzten 12 Bit müssen passen.",
+       "Dann treffen alle Adressen zu, deren letzte 12 Bit 0 sind, z. B. 8.8.16.0 in beliebigen Netzen. Das gewünschte Netz wird fast nicht erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "die ersten 20 Bit werden ignoriert, die letzten 12 Bit müssen passen",
+        "punkte": 2
+       },
+       {
+        "text": "es treffen alle Adressen mit den letzten 12 Bit 0 in beliebigen Netzen zu (z. B. 8.8.16.0), das gewünschte Netz fast nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die ACL-Einträge in der richtigen Reihenfolge."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "permit tcp 10.20.32.0 0.0.15.255 host 10.50.1.10 eq 443",
+       "deny ip any host 10.50.1.10",
+       "deny ip 172.16.8.0 0.0.3.255 10.99.0.0 0.0.0.255",
+       "permit ip any any"
+      ],
+      "hinweise": [
+       {
+        "text": "permit tcp 10.20.32.0 0.0.15.255 host 10.50.1.10 eq 443",
+        "punkte": 2
+       },
+       {
+        "text": "deny ip any host 10.50.1.10",
+        "punkte": 1
+       },
+       {
+        "text": "deny ip 172.16.8.0 0.0.3.255 10.99.0.0 0.0.0.255",
+        "punkte": 1
+       },
+       {
+        "text": "permit ip any any am Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Reihenfolge in zwei Punkten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Einträge werden von oben nach unten geprüft, der erste Treffer entscheidet. Die spezielle Erlaubnis muss vor dem Verbot für den Server stehen.",
+       "Am Ende steht ein implizites deny any, daher ist das abschließende permit nötig. Erweiterte ACLs setzt man möglichst nah an der Quelle ein."
+      ],
+      "hinweise": [
+       {
+        "text": "Einträge werden von oben geprüft, der erste Treffer entscheidet: die Erlaubnis muss vor dem Verbot für den Server stehen",
+        "punkte": 3
+       },
+       {
+        "text": "am Ende steht ein implizites deny any, daher ist das abschließende permit nötig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u99",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 99,
+   "firma": "Haustechnik Wärmewerk",
+   "ausgangssituation": [
+    "Die Haustechnik Wärmewerk (A) hat die Firma Kältebau (B) übernommen. A nutzt 192.168.0.0/22 (vier /24-VLANs). B nutzt 192.168.2.0/24 für Clients (Gateway 192.168.2.1) und 10.30.0.0/24 für Server.",
+    "Beide Standorte sollen per Site-to-Site-VPN verbunden werden. Übergangsweise soll das Client-Netz von B aus Sicht von A als 10.130.2.0/24 erscheinen (1:1-NAT für das ganze Netz, der Hostanteil bleibt gleich)."
+   ],
+   "aufgabe": {
+    "titel": "Überschneidende Adressbereiche nach einer Firmenübernahme",
+    "punkte": 20,
+    "einleitung": [
+     "Sie lösen die Überschneidung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Netze von B, die sich mit den Netzen von A überschneiden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "192.168.2.0/24",
+        "10.30.0.0/24"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "192.168.2.0/24 liegt vollständig in 192.168.0.0/22 (192.168.0.0 bis 192.168.3.255). 10.30.0.0/24 überschneidet sich nicht."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum das VPN so nicht funktioniert."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Router in A hält 192.168.2.x für ein eigenes, direkt angeschlossenes Netz und schickt Pakete nie in den Tunnel.",
+       "Umgekehrt halten Clients in B Ziele in 192.168.2.x für lokal und fragen per ARP im eigenen Netz."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Router in A hält 192.168.2.x für ein eigenes, direkt angeschlossenes Netz und schickt nie in den Tunnel",
+        "punkte": 3
+       },
+       {
+        "text": "Clients in B halten Ziele in 192.168.2.x für lokal und fragen per ARP im eigenen Netz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressen, die A für zwei Geräte aus B sieht."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Client 192.168.2.57",
+         "art": "ip",
+         "loesung": [
+          "10.130.2.57"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gateway 192.168.2.1",
+         "art": "ip",
+         "loesung": [
+          "10.130.2.1"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "10.130.2.57 und 10.130.2.1: Der Hostanteil bleibt gleich."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nachteile dieser Lösung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "DNS muss für A die übersetzten Adressen liefern",
+       "Protokolle mit eingebetteten IP-Adressen (z. B. SIP, aktives FTP) machen Probleme",
+       "Logs und Fehlersuche werden unübersichtlich",
+       "die Übersetzung muss sauber dokumentiert werden"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte, die bei der späteren Neuadressierung von B zu beachten sind."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Neuen Bereich außerhalb aller Netze von A festlegen, z. B. 10.30.0.0/16 mit Clients in 10.30.10.0/24.",
+       "DHCP-Lease-Zeit vorher verkürzen und neuen DHCP-Bereich anlegen; statische Adressen erfassen (Drucker, Server, Lizenzserver, Konfigurationsdateien).",
+       "DNS-Einträge, Firewall-Regeln und VPN-Netzdefinitionen anpassen, schrittweise umstellen, testen und die IP-Adressverwaltung aktualisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. neuen Bereich außerhalb aller Netze von A festlegen (z. B. 10.30.0.0/16)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. DHCP-Lease-Zeit vorher verkürzen, neuen DHCP-Bereich anlegen, statische Adressen erfassen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung (2 P.), z. B. DNS-Einträge, Firewall-Regeln und VPN-Netzdefinitionen anpassen, schrittweise umstellen, IPAM aktualisieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u106",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 106,
+   "firma": "Cloudanbieter Wolkenhafen",
+   "ausgangssituation": [
+    "Der Cloudanbieter Wolkenhafen baut ein neues Rechenzentrumsnetz als Spine-Leaf auf. Es gibt 4 Spine-Switches mit je 32 Ports zu 100 Gbit/s.",
+    "Jeder Leaf-Switch hat 48 Server-Ports zu 25 Gbit/s und ist mit je einem 100-Gbit/s-Uplink an jeden Spine angeschlossen."
+   ],
+   "aufgabe": {
+    "titel": "Spine-Leaf-Architektur für ein Rechenzentrum",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten die Architektur."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite der Server-Seite eines Leaf-Switches."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 1200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 · 25 Gbit/s = 1 200 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Ports mal Bandbreite",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite der Uplinks eines Leaf-Switches."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 400,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 100 Gbit/s = 400 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Uplink je Spine",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Überbuchungsverhältnis als Wert x in x : 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": ": 1",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 : 400 = 3 : 1"
+      ],
+      "hinweise": [
+       {
+        "text": "Server-Seite durch Uplinks geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchste Zahl an Leaf-Switches."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Leaf-Switches",
+       "ergebnis": 32,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "jeder Leaf belegt an jedem Spine einen Port: höchstens 32 Leafs"
+      ],
+      "hinweise": [
+       {
+        "text": "Portzahl des Spines als Grenze erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Server-Ports bei voller Ausbaustufe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ports",
+       "ergebnis": 1536,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 · 48 = 1 536 Server-Ports"
+      ],
+      "hinweise": [
+       {
+        "text": "Leafs mal Server-Ports",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Gründe, warum Spine-Leaf für Verkehr zwischen Servern (Ost-West) besser geeignet ist als ein klassisches dreistufiges Design."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Jeder Server erreicht jeden anderen über genau denselben Weg Leaf, Spine, Leaf. Die Latenz ist gleichmäßig und vorhersehbar.",
+       "Die Uplinks werden per Layer-3-Routing mit ECMP alle gleichzeitig genutzt, Spanning Tree blockiert keine Leitungen.",
+       "Fällt ein Spine aus, sinkt die Bandbreite nur um ein Viertel."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. gleicher Weg Leaf, Spine, Leaf für alle Server, gleichmäßige Latenz",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. ECMP nutzt alle Uplinks gleichzeitig, Spanning Tree blockiert keine Leitungen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. fällt ein Spine aus, sinkt die Bandbreite nur um ein Viertel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Netz in den beiden Fällen mehr Bandbreite und mehr Server-Ports wächst."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Mehr Bandbreite gibt es durch zusätzliche Spines (mehr Uplinks je Leaf).",
+       "Mehr Server-Ports gibt es durch zusätzliche Leafs, bis die Ports der Spines belegt sind."
+      ],
+      "hinweise": [
+       {
+        "text": "mehr Bandbreite: zusätzliche Spines",
+        "punkte": 2
+       },
+       {
+        "text": "mehr Ports: zusätzliche Leafs",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u107",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 107,
+   "firma": "Brillenmanufaktur Klarsicht",
+   "ausgangssituation": [
+    "Eine Filiale der Brillenmanufaktur Klarsicht mit 40 Beschäftigten nutzt künftig nur noch Cloud-Dienste. In der Spitze werden erwartet:",
+    "Office, Mail und Dateiablage: je Person 0,5 Mbit/s Download und 0,2 Mbit/s Upload. 12 gleichzeitige Videokonferenzen mit je 2,5 Mbit/s in beide Richtungen. 20 gleichzeitige VoIP-Gespräche mit je 0,1 Mbit/s in beide Richtungen.",
+    "Auf die Summe kommen 30 % Reserve. Angebote: A mit 100/40 Mbit/s, B mit 150/75 Mbit/s (Download/Upload)."
+   ],
+   "aufgabe": {
+    "titel": "Internetbandbreite einer Filiale nach dem Cloud-Umstieg",
+    "punkte": 20,
+    "einleitung": [
+     "Sie wählen den Internetanschluss."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf im Download ohne Reserve."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 52,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "40 · 0,5 + 12 · 2,5 + 20 · 0,1 = 20 + 30 + 2 = 52 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "alle drei Anteile berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf im Download mit Reserve. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 67.6,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 67.6,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "52 Mbit/s"
+      },
+      "loesung": [
+       "52 · 1,3 = 67,6 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "30 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf im Upload ohne Reserve."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 0,2 + 30 + 2 = 40 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "alle drei Anteile berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf im Upload mit Reserve."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 52,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 1,3 = 52 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "30 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Wahl zwischen Angebot A und B."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Angebot A reicht im Download, aber der Upload von 40 Mbit/s liegt unter 52 Mbit/s. Videokonferenzen würden ruckeln. Angebot B erfüllt beide Richtungen."
+      ],
+      "hinweise": [
+       {
+        "text": "A reicht im Download, aber 40 Mbit/s Upload liegen unter 52 Mbit/s, Videokonferenzen würden ruckeln; B erfüllt beide Richtungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, ob der Cloud-Verkehr über die Zentrale oder direkt von der Filiale ins Internet gehen soll."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein direkter Internetzugang in der Filiale (Local Breakout) entlastet die Leitung der Zentrale und senkt die Latenz für Videokonferenzen.",
+       "Die Sicherheit muss dann in der Filiale oder über einen Cloud-Sicherheitsdienst gewährleistet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "direkter Internetzugang (Local Breakout) entlastet die Leitung der Zentrale und senkt die Latenz für Videokonferenzen",
+        "punkte": 3
+       },
+       {
+        "text": "Sicherheit dann in der Filiale oder über einen Cloud-Sicherheitsdienst",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Anbindung der Filiale abgesichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Internet kann niemand arbeiten. Die Filiale braucht eine Zweitleitung, z. B. über Mobilfunk (LTE oder 5G), mit automatischer Umschaltung und QoS für Sprache und Video."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Internet kann niemand arbeiten: Zweitleitung über Mobilfunk (LTE/5G) mit automatischer Umschaltung und QoS für Sprache und Video",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u108",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 108,
+   "firma": "Versandapotheke Heilkraut",
+   "ausgangssituation": [
+    "Zwei neue Core-Switches der Versandapotheke Heilkraut sollen redundant zusammenarbeiten. Jeder Access-Switch wird mit zwei Uplinks angebunden, einer zu jedem Core-Switch, und beide Uplinks sollen als LACP-Bündel aktiv sein.",
+    "Firmware-Updates der Core-Switches sollen ohne Ausfall möglich sein."
+   ],
+   "aufgabe": {
+    "titel": "Core-Switches per Stacking oder MLAG koppeln",
+    "punkte": 20,
+    "einleitung": [
+     "Sie wählen die Kopplung der Core-Switches."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Stacking und MLAG (Multi-Chassis Link Aggregation)."
+      ],
+      "punkte": 6,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Beim Stacking werden die Switches über Stack-Kabel zu einem logischen Switch mit einer gemeinsamen Steuerung (Control Plane) und einer Konfiguration.",
+       "Bei MLAG bleiben es zwei eigenständige Switches mit eigener Steuerung und Konfiguration. Sie tauschen über einen Peer-Link ihre Zustände aus und treten gegenüber den Access-Switches wie ein gemeinsamer LACP-Partner auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Stacking: über Stack-Kabel ein logischer Switch mit gemeinsamer Steuerung (Control Plane) und einer Konfiguration",
+        "punkte": 3
+       },
+       {
+        "text": "MLAG: zwei eigenständige Switches mit eigener Steuerung, Abgleich über Peer-Link, gegenüber Access-Switches wie ein LACP-Partner",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante für Firmware-Updates ohne Ausfall besser geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "MLAG: Die Switches lassen sich nacheinander aktualisieren und neu starten, der andere übernimmt in der Zeit den Verkehr. Bei einem Stack erfordert ein Update oft einen Neustart des ganzen Stacks. Dafür ist ein Stack einfacher zu verwalten."
+      ],
+      "hinweise": [
+       {
+        "text": "MLAG: Switches nacheinander aktualisieren und neu starten, der andere übernimmt; beim Stack oft Neustart des ganzen Stacks",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Aussage, die für beide Varianten gilt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Beide haben eine gemeinsame Konfiguration.",
+        "Beide vermeiden durch Spanning Tree blockierte Leitungen.",
+        "Beide brauchen keinen Link zwischen den Core-Switches.",
+        "Beide erlauben unterschiedliche Firmware ohne Einschränkung."
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Beide Varianten vermeiden blockierte Leitungen durch Spanning Tree, weil die Access-Switches beide Uplinks als ein LACP-Bündel nutzen."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was man bei MLAG unter Split-Brain versteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fällt der Peer-Link aus, halten sich beide Switches für allein zuständig und leiten Verkehr widersprüchlich weiter. Schleifen und Paketverluste sind die Folge."
+      ],
+      "hinweise": [
+       {
+        "text": "fällt der Peer-Link aus, halten sich beide Switches für allein zuständig und leiten widersprüchlich weiter, Schleifen und Paketverluste",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die Split-Brain verhindern."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der Peer-Link besteht aus mindestens zwei Leitungen.",
+       "Ein zusätzlicher Keepalive-Link läuft über einen anderen Weg, z. B. das Managementnetz. Fällt nur der Peer-Link aus, erkennt ein Switch das und schaltet seine MLAG-Ports gezielt ab."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Peer-Link aus mindestens zwei Leitungen",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. zusätzlicher Keepalive-Link über einen anderen Weg, bei Ausfall des Peer-Links schaltet ein Switch seine MLAG-Ports ab",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u109",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 109,
+   "firma": "Vermessungsbüro Lotrecht",
+   "ausgangssituation": [
+    "Eine Außenstelle des Vermessungsbüros Lotrecht ist über eine 100-Mbit/s-Leitung angebunden, die Round-Trip-Time (RTT) beträgt 40 ms.",
+    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65 535 Byte nutzt. Die Übertragung erreicht nur etwa 13 Mbit/s, obwohl die Leitung frei ist."
+   ],
+   "aufgabe": {
+    "titel": "Langsame Dateiübertragung über eine WAN-Strecke",
+    "punkte": 20,
+    "einleitung": [
+     "Sie suchen die Ursache."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den höchsten möglichen Durchsatz mit diesem TCP-Fenster. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 13.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "höchstens ein Fenster unbestätigter Daten je RTT",
+       "65 535 Byte · 8 = 524 280 Bit",
+       "524 280 Bit / 0,04 s = 13 107 000 Bit/s ≈ 13,1 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Fenster in Bit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch die RTT geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Bandbreite-Verzögerungs-Produkt in Byte."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 500000,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "100 000 000 Bit/s · 0,04 s = 4 000 000 Bit",
+       "4 000 000 Bit / 8 = 500 000 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "Bandbreite mal RTT",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie groß das TCP-Fenster für 100 Mbit/s sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Fenster muss mindestens so groß sein wie das Bandbreite-Verzögerungs-Produkt, also etwa 500 KB. Sonst wartet der Sender auf Bestätigungen, und die Leitung bleibt ungenutzt."
+      ],
+      "hinweise": [
+       {
+        "text": "mindestens so groß wie das Bandbreite-Verzögerungs-Produkt, etwa 500 KB, sonst wartet der Sender auf Bestätigungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie TCP Window Scaling das Problem löst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Window Scaling wird beim Verbindungsaufbau ausgehandelt und vergrößert das Fenster über 65 535 Byte hinaus. Aktuelle Programme und Betriebssysteme nutzen das automatisch."
+      ],
+      "hinweise": [
+       {
+        "text": "Option beim Verbindungsaufbau vergrößert das Fenster über 65 535 Byte hinaus, aktuelle Programme/Betriebssysteme handeln große Fenster aus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Maßnahmen, die die Übertragung beschleunigen."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "TCP Window Scaling bzw. aktuelles Programm und Betriebssystem",
+       "mehrere parallele Übertragungen (z. B. robocopy /MT)",
+       "Paketverluste prüfen",
+       "häufig genutzte Dateien in der Außenstelle zwischenspeichern oder replizieren",
+       "den Weg prüfen, ob die RTT durch ungünstiges Routing unnötig hoch ist"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele parallele Übertragungen mit dem alten Fenster mindestens nötig sind, um 100 Mbit/s zu erreichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Übertragungen",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "100 / 13,1 ≈ 7,6",
+       "aufgerundet 8 Übertragungen"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Übertragungen aufgerundet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u138",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 138,
+   "firma": "Schuhhandel Trittfest",
+   "ausgangssituation": [
+    "Der Schuhhandel Trittfest verbindet 12 Filialen per MPLS mit der Zentrale, jede Leitung kostet 450 € je Monat.",
+    "Alternative SD-WAN: je Filiale zwei Internetanschlüsse verschiedener Anbieter zu je 90 € je Monat, Lizenz für die SD-WAN-Appliance 60 € je Monat, Appliance einmalig 800 € je Filiale, Projektkosten einmalig 15 000 €. Betrachtet werden 36 Monate."
+   ],
+   "aufgabe": {
+    "titel": "MPLS-Verbund durch SD-WAN ablösen",
+    "punkte": 26,
+    "einleitung": [
+     "Sie bewerten den Umstieg."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie SD-WAN funktioniert."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "SD-WAN baut über mehrere Leitungen verschlüsselte Tunnel als Overlay auf. Ein zentraler Controller verteilt Richtlinien an alle Standorte.",
+       "Die Geräte messen laufend Latenz, Jitter und Paketverlust jeder Leitung und wählen je Anwendung den besten Weg, z. B. Telefonie über die Leitung mit geringster Latenz."
+      ],
+      "hinweise": [
+       {
+        "text": "verschlüsselte Tunnel über mehrere Leitungen als Overlay, zentraler Controller verteilt Richtlinien an alle Standorte",
+        "punkte": 3
+       },
+       {
+        "text": "Geräte messen laufend Latenz, Jitter und Paketverlust je Leitung und wählen je Anwendung den besten Weg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie SD-WAN mit klassischen VPN-Tunneln."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Klassische VPN-Tunnel werden einzeln konfiguriert, SD-WAN zentral über Richtlinien.",
+       "Klassische VPN-Tunnel schalten meist nur bei Totalausfall um, SD-WAN wählt laufend je Anwendung nach Messwerten."
+      ],
+      "hinweise": [
+       {
+        "text": "klassische VPN-Tunnel werden einzeln konfiguriert, SD-WAN zentral über Richtlinien",
+        "punkte": 2
+       },
+       {
+        "text": "VPN schaltet meist nur bei Totalausfall um, SD-WAN wählt laufend je Anwendung nach Messwerten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten von MPLS über 36 Monate."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 194400,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 450 € · 36 = 194 400 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Filialen, Monatspreis und Laufzeit multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 128280,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "monatlich 12 · (2 · 90 € + 60 €) = 2 880 €, über 36 Monate 103 680 €",
+       "einmalig 12 · 800 € + 15 000 € = 24 600 €",
+       "gesamt 128 280 €"
+      ],
+      "hinweise": [
+       {
+        "text": "laufende Kosten über 36 Monate richtig",
+        "punkte": 1
+       },
+       {
+        "text": "einmalige Kosten richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Einsparung durch SD-WAN."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 66120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "194 400 € − 128 280 € = 66 120 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Einsparung in Prozent der MPLS-Kosten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 34.01,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "66 120 € / 194 400 € · 100 % = 34,01 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf die MPLS-Kosten bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Risiken des Umstiegs mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Internetanschlüsse haben keine zugesicherte Ende-zu-Ende-Qualität wie MPLS. Abhilfe: zwei Anbieter mit unterschiedlicher Technik und anwendungsbezogene Pfadwahl.",
+       "Die Filialen hängen direkt am Internet. Jede braucht eine Firewall-Funktion und eine gehärtete Konfiguration.",
+       "Der zentrale Controller ist ein neuer kritischer Punkt und muss redundant und gesichert sein. Die Umstellung erfolgt schrittweise mit Pilotfiliale."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. keine zugesicherte Ende-zu-Ende-Qualität: zwei Anbieter mit unterschiedlicher Technik, anwendungsbezogene Pfadwahl",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. Filialen direkt am Internet: Firewall-Funktion und gehärtete Konfiguration je Filiale",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko mit Gegenmaßnahme (2 P.), z. B. zentraler Controller als neuer kritischer Punkt: redundant und gesichert betreiben, schrittweise Umstellung mit Pilotfiliale",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u139",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 139,
+   "firma": "Stadthalle Rosenberg",
+   "ausgangssituation": [
+    "Der Saal der Stadthalle Rosenberg soll für 600 Besucher WLAN erhalten. Erfahrungswerte: 80 % der Besucher nutzen das WLAN, jeder mit durchschnittlich 1,5 Geräten.",
+    "Gleichzeitig aktiv sind 50 % der Geräte, jedes mit etwa 2 Mbit/s. Ein Access Point soll im 5-GHz-Band höchstens 60 aktive Geräte versorgen."
+   ],
+   "aufgabe": {
+    "titel": "WLAN-Kapazität für einen Veranstaltungssaal planen",
+    "punkte": 26,
+    "einleitung": [
+     "Sie planen die Kapazität."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Nutzer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nutzer",
+       "ergebnis": 480,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 · 0,8 = 480"
+      ],
+      "hinweise": [
+       {
+        "text": "Anteil der Nutzer angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Geräte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Geräte",
+       "ergebnis": 720,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "480 · 1,5 = 720"
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte je Nutzer angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der gleichzeitig aktiven Geräte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Geräte",
+       "ergebnis": 360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "720 · 0,5 = 360"
+      ],
+      "hinweise": [
+       {
+        "text": "Anteil der aktiven Geräte angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der benötigten Access Points."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Access Points",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 / 60 = 6 Access Points"
+      ],
+      "hinweise": [
+       {
+        "text": "aktive Geräte durch 60 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was hier die Zahl der Access Points bestimmt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Saal bestimmt die Zahl der Geräte die Anzahl der Access Points, nicht die Fläche."
+      ],
+      "hinweise": [
+       {
+        "text": "die Zahl der aktiven Geräte (Kapazität), nicht die Fläche",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtbandbreite."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 720,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 · 2 Mbit/s = 720 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "aktive Geräte mal 2 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Last je Access Point."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "720 / 6 = 120 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "durch die Zahl der Access Points geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Folgen für die beiden Bereiche Uplinks und Internetanschluss."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Ein 1-Gbit/s-Uplink je Access Point reicht aus. Die Access Points hängen an einem Switch, der mit mindestens 10 Gbit/s angebunden ist.",
+       "Der Internetanschluss braucht mindestens 1 Gbit/s. Ein Bandbreitenlimit je Gerät verhindert, dass einzelne Nutzer alles belegen."
+      ],
+      "hinweise": [
+       {
+        "text": "1-Gbit/s-Uplink je Access Point reicht, der Switch ist mit mindestens 10 Gbit/s angebunden",
+        "punkte": 3
+       },
+       {
+        "text": "Internetanschluss mindestens 1 Gbit/s, Bandbreitenlimit je Gerät",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum in dichten Umgebungen schmale Kanäle (20 MHz) im 5-GHz-Band genutzt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei vielen Access Points auf engem Raum stören sich Geräte auf demselben Kanal. Schmale Kanäle ergeben mehr getrennte Kanäle, sodass benachbarte Access Points sich nicht überlagern."
+      ],
+      "hinweise": [
+       {
+        "text": "viele Access Points auf engem Raum stören sich auf demselben Kanal; schmale Kanäle ergeben mehr getrennte Kanäle",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der überschneidungsfreien 20-MHz-Kanäle im 5-GHz-Band in Europa."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kanäle",
+         "art": "zahl",
+         "loesung": [
+          "19"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "19 Kanäle (36 bis 64 und 100 bis 140), einige davon mit DFS."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u140",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 140,
+   "firma": "Energieversorger Wendelstrom",
+   "ausgangssituation": [
+    "Beim Energieversorger Wendelstrom war nach einer fehlerhaften Firewall-Konfiguration das gesamte Netz nicht erreichbar, ein Techniker musste nachts ins Rechenzentrum fahren. Künftig soll ein Out-of-Band-Management (OOB) Zugriff auch bei gestörtem Produktivnetz ermöglichen.",
+    "Vorhanden: 2 Core-Switches, 12 Access-Switches, 2 Firewalls, 6 Server mit Fernwartungskarte (BMC), ein Speichersystem mit 2 Controllern.",
+    "Jedes Netzwerkgerät erhält einen Konsolenport am Konsolenserver und einen Management-Ethernet-Port im OOB-Netz. Dazu kommen BMCs, Speicher-Controller, Konsolenserver und ein Mobilfunkrouter ins OOB-Netz. Das Gateway des OOB-Netzes belegt eine eigene Adresse."
+   ],
+   "aufgabe": {
+    "titel": "Out-of-Band-Management für Netzwerk und Server",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen das OOB-Netz."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip von OOB-Management."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Verwaltung läuft über ein eigenes, physisch getrenntes Netz, das nicht von Produktivswitches und Firewall abhängt."
+      ],
+      "hinweise": [
+       {
+        "text": "Verwaltung über ein eigenes, physisch getrenntes Netz, das nicht von Produktivswitches und Firewall abhängt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Bestandteile eines OOB-Managements."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eigener Management-Switch",
+       "Konsolenserver mit seriellen Verbindungen",
+       "Fernwartungskarten (BMC) der Server",
+       "eigener Zugang über Mobilfunk oder separate Leitung",
+       "eigene Stromversorgung über USV"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Konsolenports."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ports",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 + 12 + 2 = 16"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Netzwerkgeräte gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Switchports im OOB-Netz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ports",
+       "ergebnis": 26,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "16 Netzwerkgeräte + 6 BMCs + 2 Controller + 1 Konsolenserver + 1 Mobilfunkrouter = 26",
+       "ein 24-Port-Switch reicht nicht, nötig ist ein 48-Port-Switch oder zwei kleinere"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Gerätegruppen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Hostadressen eines /27 und die freien Adressen nach Belegung durch alle Geräte und das Gateway."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Hostadressen /27",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frei",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "/27: 2^5 − 2 = 30 Hostadressen",
+       "belegt 26 + 1 Gateway = 27, frei 3"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Präfix Sie für das OOB-Netz wählen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Besser ist ein /26 mit 62 Hostadressen, weil ein /27 nur 3 Adressen Reserve lässt."
+      ],
+      "hinweise": [
+       {
+        "text": "/26 mit 62 Hostadressen, weil ein /27 nur 3 Adressen Reserve lässt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen das OOB-Netz selbst abgesichert wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Zugang nur über VPN mit MFA für wenige Administratoren, keine Verbindung zum Produktivnetz bzw. nur streng gefiltert.",
+       "Standardpasswörter der BMCs und Konsolenserver ändern, Firmware aktuell halten, alle Anmeldungen zentral protokollieren.",
+       "Der Mobilfunkzugang erlaubt nur ausgehende VPN-Verbindungen oder feste Gegenstellen. Regelmäßig testen, ob der Notzugang funktioniert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Zugang nur über VPN mit MFA für wenige Administratoren, keine bzw. streng gefilterte Verbindung zum Produktivnetz",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Standardpasswörter der BMCs und Konsolenserver ändern, Firmware aktuell, Anmeldungen zentral protokollieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Mobilfunkzugang nur ausgehende VPN-Verbindungen oder feste Gegenstellen, Notzugang regelmäßig testen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u141",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 141,
+   "firma": "Zeitarbeit Brückenschlag",
+   "ausgangssituation": [
+    "Der zentrale Core-Switch der Zeitarbeit Brückenschlag soll am Samstag zwischen 22:00 und 02:00 Uhr getauscht werden. Geplante Schritte für einen Techniker, beginnend um 22:00 Uhr:",
+    "Konfiguration sichern und vorbereiten 20 Minuten; alten Switch ausbauen, neuen einbauen und Grundkonfiguration einspielen 60 Minuten; 12 Access-Switches mit je 2 Uplinks umstecken, 3 Minuten je Uplink; 20 Serververbindungen umstecken, 2 Minuten je Verbindung; Funktionstests 30 Minuten.",
+    "Ein Rückbau auf den alten Switch dauert 45 Minuten und muss bis 02:00 Uhr abgeschlossen sein."
+   ],
+   "aufgabe": {
+    "titel": "Core-Switch im Wartungsfenster tauschen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen den Zeitplan."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit für das Umstecken der Uplinks."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 72,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 2 · 3 min = 72 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Uplinks bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit für das Umstecken der Server."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 · 2 min = 40 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindungen mal Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtdauer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 222,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 + 60 + 72 + 40 + 30 = 222 min"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Schritte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ende der Arbeiten und den spätesten Zeitpunkt für die Entscheidung über den Rückbau."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ende der Arbeiten",
+         "art": "text",
+         "loesung": [
+          "01:42",
+          "1:42",
+          "01:42 Uhr",
+          "1:42 Uhr",
+          "01.42"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "späteste Entscheidung",
+         "art": "text",
+         "loesung": [
+          "01:15",
+          "1:15",
+          "01:15 Uhr",
+          "1:15 Uhr",
+          "01.15"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "222 min nach 22:00 Uhr: Ende 01:42 Uhr",
+       "240 − 45 = 195 min nach Beginn: Entscheidung spätestens 01:15 Uhr"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Plan in das Wartungsfenster passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Die Tests enden erst um 01:42 Uhr, nach dem Entscheidungszeitpunkt 01:15 Uhr. Ein Rückbau würde dann bis 02:27 Uhr dauern."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: Tests enden erst 01:42 Uhr nach dem Entscheidungszeitpunkt 01:15 Uhr, ein Rückbau dauerte bis 02:27 Uhr",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Ein zweiter Techniker übernimmt die Hälfte des Umsteckens. Berechnen Sie die neue Gesamtdauer."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 166,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Umstecken (72 + 40) / 2 = 56 min",
+       "20 + 60 + 56 + 30 = 166 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Umstecken halbiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das neue Ende der Arbeiten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ende",
+         "art": "text",
+         "loesung": [
+          "00:46",
+          "0:46",
+          "00:46 Uhr",
+          "0:46 Uhr",
+          "00.46"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "166 min nach 22:00 Uhr: 00:46 Uhr, vor 01:15 Uhr, der Rückbau bleibt möglich."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Vorbereitungen, die das Risiko des Umbaus senken."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Neuen Switch vorab im Labor mit der vollständigen Konfiguration testen, Firmware vorher aktualisieren.",
+       "Kabel und Ports vorher beschriften und eine Zuordnungstabelle alt zu neu erstellen.",
+       "Testliste mit wichtigen Diensten vorbereiten, Nutzer und Bereitschaft informieren, Change im Änderungsmanagement genehmigen lassen. Wo möglich, Redundanz nutzen, z. B. einen zweiten Core-Switch."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. neuen Switch vorab im Labor mit vollständiger Konfiguration testen und Firmware aktualisieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. Kabel und Ports beschriften, Zuordnungstabelle alt zu neu erstellen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Vorbereitung mit Erläuterung (2 P.), z. B. Testliste wichtiger Dienste, Nutzer und Bereitschaft informieren, Change genehmigen lassen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u142",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 142,
+   "firma": "Parkhausbetrieb Stellwerk",
+   "ausgangssituation": [
+    "Im VLAN der Überwachungskameras des Parkhausbetriebs Stellwerk (192.168.60.0/24, Gateway 192.168.60.1) sind 250 Kameras in Betrieb. Es kommen 150 Kameras hinzu.",
+    "Das Druckernetz nutzt 192.168.61.0/24 mit 40 Geräten. Die Bereiche 192.168.62.0/24 und 192.168.63.0/24 sind frei."
+   ],
+   "aufgabe": {
+    "titel": "Volles Kamera-Subnetz ohne Umnummerierung erweitern",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erweitern das Kameranetz."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Präfixlänge, die für 400 Kameras mindestens nötig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfix",
+         "art": "maske",
+         "loesung": [
+          "/23"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "400 Kameras plus Gateway passen nicht in ein /24 mit 254 Hostadressen. Ein /23 bietet 2^9 − 2 = 510."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Kameranetz nicht einfach auf 192.168.60.0/23 erweitert werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "192.168.60.0/23 umfasst 192.168.60.0 bis 192.168.61.255 und überschneidet sich mit dem Druckernetz. Die Erweiterung geht nur, wenn das Druckernetz vorher umzieht."
+      ],
+      "hinweise": [
+       {
+        "text": "192.168.60.0/23 umfasst 192.168.60.0 bis 192.168.61.255 und überschneidet sich mit dem Druckernetz",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressen, an denen ein /23 beginnen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "192.168.59.0",
+        "192.168.60.0",
+        "192.168.61.0",
+        "192.168.62.0"
+       ],
+       "richtig": [
+        1,
+        3
+       ]
+      },
+      "loesung": [
+       "Ein /23 beginnt an einer geraden Zahl im dritten Oktett: 192.168.60.0 und 192.168.62.0."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Lösung A: Die Drucker ziehen nach 192.168.63.0/24, das Kameranetz wird 192.168.60.0/23. Ergänzen Sie die Werte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Wert",
+        "Lösung A"
+       ],
+       "zeilen": [
+        [
+         "Subnetzmaske",
+         {
+          "loesung": [
+           "255.255.254.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Broadcast",
+         {
+          "loesung": [
+           "192.168.61.255"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "erster Host",
+         {
+          "loesung": [
+           "192.168.60.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "letzter Host",
+         {
+          "loesung": [
+           "192.168.61.254"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Kameranetz 192.168.60.0/23, Maske 255.255.254.0, Broadcast 192.168.61.255, Hosts 192.168.60.1 bis 192.168.61.254. Die 250 Kameras behalten Adresse und Gateway, nur die Maske ändert sich."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Lösung B: Die Kameras ziehen komplett in 192.168.62.0/23. Ergänzen Sie die Werte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Wert",
+        "Lösung B"
+       ],
+       "zeilen": [
+        [
+         "Netzadresse",
+         {
+          "loesung": [
+           "192.168.62.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Broadcast",
+         {
+          "loesung": [
+           "192.168.63.255"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "erster Host",
+         {
+          "loesung": [
+           "192.168.62.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "letzter Host",
+         {
+          "loesung": [
+           "192.168.63.254"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Kameranetz 192.168.62.0/23: Broadcast 192.168.63.255, Hosts 192.168.62.1 bis 192.168.63.254. Alle 250 Kameras bekommen neue Adressen."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie den Aufwand der Lösungen A und B."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Lösung A: Nur die 40 Drucker ziehen um, die Kameras behalten Adresse und Gateway, nur die Maske ändert sich.",
+       "Lösung B: Alle 250 Kameras bekommen neue Adressen, Aufzeichnungsserver und Firewallregeln müssen angepasst werden. Lösung A ist deutlich weniger Aufwand."
+      ],
+      "hinweise": [
+       {
+        "text": "A: nur 40 Drucker ziehen um, Kameras behalten Adresse und Gateway, nur die Maske ändert sich",
+        "punkte": 2
+       },
+       {
+        "text": "B: alle 250 Kameras neu, Aufzeichnungsserver und Firewallregeln anpassen; A deutlich weniger Aufwand",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum 192.168.60.255 und 192.168.61.0 im /23 gültige Hostadressen sind und warum man sie trotzdem nicht vergibt."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Im /23 ist nur 192.168.60.0 die Netzadresse und 192.168.61.255 der Broadcast. Die Adressen dazwischen, auch .60.255 und .61.0, sind normale Hosts.",
+       "Manche ältere Geräte oder Software halten Adressen mit .0 oder .255 am Ende für ungültig. Deshalb schließt man sie vom DHCP-Bereich aus."
+      ],
+      "hinweise": [
+       {
+        "text": "im /23 ist nur 192.168.60.0 Netzadresse und 192.168.61.255 Broadcast, dazwischen normale Hosts",
+        "punkte": 3
+       },
+       {
+        "text": "ältere Geräte oder Software halten .0 oder .255 für ungültig, darum vom DHCP-Bereich ausschließen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u143",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 143,
+   "firma": "Hochschule Lindenau",
+   "ausgangssituation": [
+    "In der Hochschule Lindenau routet ein Layer-3-Switch zwischen den VLANs. Der zentrale DHCP-Server hat die Adresse 10.20.10.10/24 im Server-VLAN.",
+    "Client-VLANs: VLAN 10 Clients 10.20.0.0/23, Gateway 10.20.0.1; VLAN 20 Telefonie 10.20.2.0/24, Gateway 10.20.2.1; VLAN 30 WLAN 10.20.4.0/22, Gateway 10.20.4.1. In jedem VLAN sind die ersten 20 Hostadressen für Gateway und feste Geräte reserviert."
+   ],
+   "aufgabe": {
+    "titel": "DHCP-Bereiche für geroutete VLANs mit Relay",
+    "punkte": 24,
+    "einleitung": [
+     "Sie richten DHCP ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Clients ohne weitere Konfiguration keine Adresse erhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "DHCP-Discover ist ein Broadcast, und Router leiten Broadcasts nicht in andere Netze weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "DHCP-Discover ist ein Broadcast, Router leiten Broadcasts nicht in andere Netze weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie ein DHCP-Relay das Problem löst und woher der Server weiß, aus welchem Bereich er vergeben muss."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Auf jeder VLAN-Schnittstelle des Layer-3-Switches wird ein DHCP-Relay eingerichtet (z. B. ip helper-address 10.20.10.10). Es nimmt den Broadcast an und schickt ihn als Unicast an den Server.",
+       "Dabei trägt es die eigene Schnittstellenadresse im Feld giaddr ein, z. B. 10.20.0.1. Der Server wählt den Bereich, zu dem diese Adresse gehört."
+      ],
+      "hinweise": [
+       {
+        "text": "Relay (z. B. ip helper-address 10.20.10.10) auf jeder VLAN-Schnittstelle nimmt den Broadcast an und schickt ihn als Unicast an den Server",
+        "punkte": 3
+       },
+       {
+        "text": "Relay trägt die eigene Schnittstellenadresse in giaddr ein (z. B. 10.20.0.1), der Server wählt den passenden Bereich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jedes VLAN den DHCP-Bereich."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "VLAN",
+        "erste Adresse",
+        "letzte Adresse"
+       ],
+       "zeilen": [
+        [
+         "10",
+         {
+          "loesung": [
+           "10.20.0.21"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.20.1.254"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20",
+         {
+          "loesung": [
+           "10.20.2.21"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.20.2.254"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "30",
+         {
+          "loesung": [
+           "10.20.4.21"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.20.7.254"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "VLAN 10: Hosts 10.20.0.1 bis 10.20.1.254, Bereich 10.20.0.21 bis 10.20.1.254",
+       "VLAN 20: Bereich 10.20.2.21 bis 10.20.2.254",
+       "VLAN 30: Hosts 10.20.4.1 bis 10.20.7.254, Bereich 10.20.4.21 bis 10.20.7.254"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anzahl vergebbarer Adressen je VLAN."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "VLAN 10",
+         "art": "zahl",
+         "loesung": [
+          "490"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "VLAN 20",
+         "art": "zahl",
+         "loesung": [
+          "234"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "VLAN 30",
+         "art": "zahl",
+         "loesung": [
+          "1002"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "VLAN 10: 510 − 20 = 490",
+       "VLAN 20: 254 − 20 = 234",
+       "VLAN 30: 1 022 − 20 = 1 002"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine kurze Lease-Dauer im WLAN."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im WLAN wechseln Geräte häufig. Eine kurze Lease-Dauer von einigen Stunden, z. B. 4 Stunden, gibt Adressen schnell wieder frei."
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte wechseln häufig, kurze Lease (z. B. 4 Stunden) gibt Adressen schnell wieder frei",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der DHCP-Dienst ausfallsicher wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein zweiter DHCP-Server mit DHCP-Failover (Lastverteilung oder Hot Standby), beide Server als Relay-Ziel eintragen. Der Dienst wird überwacht, damit volle Bereiche früh auffallen."
+      ],
+      "hinweise": [
+       {
+        "text": "zweiter DHCP-Server mit DHCP-Failover (Lastverteilung oder Hot Standby), beide als Relay-Ziel eintragen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u144",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 144,
+   "firma": "Callcenter Stimmenfang",
+   "ausgangssituation": [
+    "Das Callcenter Stimmenfang mit 900 Arbeitsplätzen geht über eine Firewall mit einer einzigen öffentlichen IPv4-Adresse ins Internet (PAT). Zu Stoßzeiten brechen Verbindungen ab, im Log steht „NAT port allocation failed“.",
+    "In der Spitze gibt es 90 gleichzeitige Verbindungen je Arbeitsplatz. Für PAT nutzt die Firewall die Quellports 1024 bis 65535. Vereinfacht werden Ports nicht je Ziel mehrfach genutzt.",
+    "Der Provider bietet das Netz 203.0.113.8/29 an, sein Router nutzt die erste Hostadresse."
+   ],
+   "aufgabe": {
+    "titel": "Portknappheit bei PAT mit einer öffentlichen Adresse",
+    "punkte": 20,
+    "einleitung": [
+     "Sie beheben die Portknappheit."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der gleichzeitigen Verbindungen je öffentlicher Adresse."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Verbindungen",
+       "ergebnis": 64512,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "65 535 − 1 024 + 1 = 64 512 Ports"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Grenzen mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf an gleichzeitigen Verbindungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Verbindungen",
+       "ergebnis": 81000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "900 · 90 = 81 000"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitsplätze mal Verbindungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Fehlermeldung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Firewall muss jeder ausgehenden Verbindung einen eigenen Quellport der öffentlichen Adresse zuordnen. Sind alle Ports belegt, kann sie keine neue Übersetzung anlegen, und Verbindungen schlagen fehl."
+      ],
+      "hinweise": [
+       {
+        "text": "jede ausgehende Verbindung braucht einen eigenen Quellport der öffentlichen Adresse; sind alle belegt, kann keine neue Übersetzung angelegt werden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf mit 25 % Reserve."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Verbindungen",
+       "ergebnis": 101250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "81 000 · 1,25 = 101 250"
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der nötigen öffentlichen Adressen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "101 250 / 64 512 ≈ 1,57",
+       "aufgerundet 2 Adressen (129 024 Ports)"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Adressen aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressen des Netzes 203.0.113.8/29."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Hostadresse",
+         "art": "ip",
+         "loesung": [
+          "203.0.113.9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte Hostadresse",
+         "art": "ip",
+         "loesung": [
+          "203.0.113.14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcast",
+         "art": "ip",
+         "loesung": [
+          "203.0.113.15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "für den NAT-Pool frei",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Hostadressen 203.0.113.9 bis 203.0.113.14 (6 Stück), Broadcast 203.0.113.15.",
+       "Nach Abzug des Provider-Routers (.9) bleiben 5 Adressen, .10 bis .14. Zwei davon kommen in den NAT-Pool, das reicht."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Maßnahmen gegen die Portknappheit."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Timeouts für inaktive Verbindungen verkürzen (besonders UDP und DNS)",
+       "Proxy nutzen, der Verbindungen bündelt",
+       "auffällige Clients mit ungewöhnlich vielen Verbindungen prüfen (Schadsoftware)",
+       "IPv6 einführen",
+       "Auslastung der NAT-Tabelle ins Monitoring aufnehmen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u145",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 145,
+   "firma": "Mobilitätsdienst Radwerk",
+   "ausgangssituation": [
+    "Der Mobilitätsdienst Radwerk richtet einen Kubernetes-Cluster ein. Die Installation schlägt als Standard vor: Pod-Netz 10.244.0.0/16 und Service-Netz 10.96.0.0/12.",
+    "Im Firmennetz werden genutzt: Zentrale 10.10.0.0/16, Filialen 10.100.0.0/16, VPN-Clients 172.16.0.0/20.",
+    "Geplant wird stattdessen: Pod-Netz 172.20.0.0/16 mit je Knoten einem /24 und Service-Netz 172.21.0.0/20."
+   ],
+   "aufgabe": {
+    "titel": "Adressbereiche für einen Container-Cluster abstimmen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie stimmen die Adressbereiche ab."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Adressbereich von 10.96.0.0/12."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.96.0.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.111.255.255"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "10.96.0.0 bis 10.111.255.255"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die vorhandenen Netze, die sich mit den Standardbereichen überschneiden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "10.10.0.0/16",
+        "10.100.0.0/16",
+        "172.16.0.0/20"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "10.96.0.0/12 enthält das Filialnetz 10.100.0.0/16. Das Pod-Netz 10.244.0.0/16 überschneidet sich mit keinem vorhandenen Netz."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten die Folge einer Überschneidung."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Knoten leiten Verkehr an Adressen im Service-Netz an interne Dienste des Clusters. Ein Container, der einen Server in einer Filiale (z. B. 10.100.4.20) erreichen will, landet nicht in der Filiale, sondern wird umgeleitet oder verworfen.",
+       "Solche Fehler sind schwer zu finden. Das Service-Netz lässt sich nach der Installation nur mit großem Aufwand ändern, deshalb vorher planen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkehr an Adressen im Service-Netz leiten die Knoten an Cluster-Dienste; ein Container erreicht einen Filialserver (z. B. 10.100.4.20) nicht, sondern wird umgeleitet oder verworfen",
+        "punkte": 3
+       },
+       {
+        "text": "schwer zu finden; das Service-Netz lässt sich nach der Installation nur mit großem Aufwand ändern, deshalb vorher planen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der möglichen Knoten im neuen Pod-Netz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Knoten",
+       "ergebnis": 256,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2^(24 − 16) = 256 Knoten"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Präfixe als Exponent",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nutzbaren Pod-Adressen je Knoten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 254,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "/24: 2^8 − 2 = 254"
+      ],
+      "hinweise": [
+       {
+        "text": "Netz- und Broadcast-Adresse abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Adressen im neuen Service-Netz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 4096,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "/20: 2^12 = 4 096"
+      ],
+      "hinweise": [
+       {
+        "text": "12 Hostbit bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich der neue Plan mit den vorhandenen Netzen überschneidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Keine Überschneidung: 172.16.0.0/20 reicht nur bis 172.16.15.255. 172.20.0.0/16 und 172.21.0.0/20 liegen außerhalb von 10.10.0.0/16, 10.100.0.0/16 und 172.16.0.0/20 und überschneiden sich auch nicht miteinander."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Überschneidung: 172.16.0.0/20 endet bei 172.16.15.255, 172.20.0.0/16 und 172.21.0.0/20 liegen außerhalb aller vorhandenen Netze und überschneiden sich nicht miteinander",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie verhindert wird, dass die Bereiche später erneut vergeben werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Bereiche werden im zentralen Adressplan (IPAM) eingetragen, damit sie später nicht erneut vergeben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Bereiche im zentralen Adressplan (IPAM) eintragen",
+        "punkte": 2
        }
       ]
      }
