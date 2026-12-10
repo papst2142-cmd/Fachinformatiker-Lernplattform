@@ -232,6 +232,11 @@ public static class Kriterien
     /// <summary>scenario_parts: null, wenn Aufgaben und Loesungen nicht zusammenpassen.</summary>
     public static Aufgabe? Teile(Lerninhalt szenario)
     {
+        // U525: ein entfernter Eintrag hat keine Teile (AlteKlausur zaehlt ihn als entfernt)
+        if (szenario.Entfernt)
+        {
+            return null;
+        }
         var (einleitung, aufgaben) = Aufteilen(szenario.Text("text") ?? "");
         var (_, loesungen) = Aufteilen(szenario.Text("solution") ?? "");
         if (aufgaben.Count == 0 || aufgaben.Count != loesungen.Count)

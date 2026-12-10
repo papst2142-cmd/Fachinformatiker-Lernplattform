@@ -254,6 +254,27 @@ public class AlteKlausurTests
         Assert.Equal([1], AlteKlausur.Entfernte(inhalte, mit));
     }
 
+    /// <summary>
+    /// U525 Schritt 5 (Uebergabe Bau 5): ein echter Platzhalter "entfernt" in szenarien_ap2.json hat keine Aufgabenteile, ein alter Lauf
+    /// mit dieser Aufgabe zaehlt sie als entfernt; Gegenprobe: ohne Platzhalter ist dieselbe Stelle eine Aufgabe.
+    /// </summary>
+    [Fact]
+    public void U525_EchterPlatzhalterEntfernt_ZaehltAlsEntfernt()
+    {
+        var stelle = U525EntferntTests.Stellen("ae", 1)[0];
+        var mitPlatzhalter = new KlausurInhalte(U525EntferntTests.Laden(U525EntferntTests.MitPlatzhalter([stelle]), "ae"));
+        var ohne = new KlausurInhalte(U525EntferntTests.Laden(name =>
+            Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", name + ".json") is var p && File.Exists(p) ? File.ReadAllBytes(p) : null, "ae"));
+        var index = mitPlatzhalter.Quelle("ap2_ae").Select((e, i) => (e, i)).Single(x => x.e.Entfernt).i;
+        var lauf = LaufMitZweiAufgaben().DeepClone().AsObject();
+        lauf["aufgaben"]![1]!["quelle"] = "ap2_ae";
+        lauf["aufgaben"]![1]!["index"] = index;
+        Assert.Null(mitPlatzhalter.Teile("ap2_ae", index));
+        Assert.Equal([1], AlteKlausur.Entfernte(mitPlatzhalter, lauf));
+        Assert.NotNull(ohne.Teile("ap2_ae", index));
+        Assert.Empty(AlteKlausur.Entfernte(ohne, lauf));
+    }
+
     /// <summary>Der Start ruft den Abbruch auf (Unit-Tests kennen die App nicht; Quelltext-Beleg wie bei Sammelliste 51).</summary>
     [Fact]
     public void Start_RuftDenAbbruchAuf_UndDieAlteProbeklausurIstEntfernt()
