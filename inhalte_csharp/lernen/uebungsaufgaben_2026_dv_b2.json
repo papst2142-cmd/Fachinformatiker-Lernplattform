@@ -19923,7 +19923,7 @@
        "form": "rechnen",
        "einheit": "Fahrräder",
        "ergebnis": 281,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20007,7 +20007,7 @@
        "form": "rechnen",
        "einheit": "Fahrräder",
        "ergebnis": 306,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -22760,7 +22760,7 @@
        "form": "rechnen",
        "einheit": "Datensätze",
        "ergebnis": 23483365,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -24138,7 +24138,7 @@
    ],
    "aufgabe": {
     "titel": "Schwellenwerte und Eskalation für die Kühlschränke eines Blutdepots prüfen",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie prüfen die Einstellungen des Monitorings für einen Ausfall des Kühlaggregats (Anlage 1)."
     ],
@@ -24188,36 +24188,6 @@
       "hinweise": [
        {
         "text": "Temperaturdifferenz durch Anstieg je Minute",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, wie viele Minuten nach dem Ausfall der Alarm ausgelöst wird."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 13,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 15
-      },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 10 Minuten bis zur Lagergrenze."
-      },
-      "loesung": [
-       "8 Minuten bis 6,0 °C, dazu 5 Minuten Verzögerung: 13 Minuten",
-       "Mit dem Ersatzwert: 10 + 5 = 15 Minuten"
-      ],
-      "hinweise": [
-       {
-        "text": "Verzögerung addiert",
         "punkte": 1
        }
       ]
@@ -24331,10 +24301,10 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Ereignisse, die das Monitoring des Blutdepots melden soll."
+       "Nennen Sie drei weitere Ereignisse, die das Monitoring des Blutdepots melden soll."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -28040,7 +28010,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Werte, die nach der Umstellung am Uplink weiter überwacht werden."
+       "Nennen Sie zwei Bauteile, die für einen 10-Gbit/s-Glasfaser-Uplink beschafft werden müssen."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -28048,11 +28018,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Auslastung des Uplinks",
-       "verworfene Pakete",
-       "Fehlerzähler der Ports",
-       "Spitzenlast je Halle",
-       "Portstatus",
+       "SFP+-Module (z. B. 10GBASE-SR) für beide Switches",
+       "Glasfaser-Patchkabel oder Glasfaserstrecke mit passenden Steckern (z. B. LC)",
+       "Uplink-Modul oder Switch mit SFP+-Schacht, falls keiner frei ist",
+       "Patchfeld oder Spleißbox für die Glasfaser",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -28175,57 +28144,36 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die künftige Leistungsaufnahme nach Messwert mit den sechs Schwenkkameras in W (eine Nachkommastelle)."
+       "Berechnen Sie die künftige Auslastung des PoE-Budgets nach Messwert mit den sechs Schwenkkameras in Prozent (zwei Nachkommastellen)."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "W",
-       "ergebnis": 337.0,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 343.0
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 190 W."
-      },
-      "loesung": [
-       "6 · 25,5 W = 153 W",
-       "184 + 153 = 337,0 W",
-       "Mit dem Ersatzwert: 190 + 153 = 343,0 W"
-      ],
-      "hinweise": [
-       {
-        "text": "Leistung der neuen Kameras addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ad",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die künftige Auslastung des PoE-Budgets in Prozent (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 91.08,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 91.89
+       "ersatz_ergebnis": 92.70
       },
       "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 340,0 W."
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 190 W."
       },
       "loesung": [
+       "neue Kameras: 6 · 25,5 W = 153 W",
+       "künftig: 184 W + 153 W = 337 W",
        "337 / 370 = 91,08 %",
-       "Mit dem Ersatzwert: 340 / 370 = 91,89 %"
+       "Mit dem Ersatzwert: (190 + 153) / 370 = 92,70 %"
       ],
       "hinweise": [
+       {
+        "text": "Leistung der neuen Kameras berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "zur heutigen Leistung addiert",
+        "punkte": 1
+       },
        {
         "text": "künftige Leistung durch Budget",
         "punkte": 1
@@ -30422,16 +30370,16 @@
     ],
     "teile": [
      {
-      "nr": "aa",
-      "operator": "ermitteln",
+      "nr": "a",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie, um wie viel Kelvin der Prozessor über der Schaltschranktemperatur liegt."
+       "Berechnen Sie mit Anlage 1 die zu erwartende Prozessortemperatur im Hochsommer in °C."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "K",
-       "ergebnis": 39,
+       "einheit": "°C",
+       "ergebnis": 96,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -30439,43 +30387,15 @@
        "1"
       ],
       "loesung": [
-       "In jedem Monat liegt der Prozessor 39 K über dem Schaltschrank, z. B. 87 − 48 = 39 K."
+       "Der Prozessor liegt in jedem Monat 39 K über dem Schaltschrank, z. B. 87 − 48 = 39 K.",
+       "Schaltschrank im Hochsommer: 48 °C + 9 K = 57 °C",
+       "Prozessor: 57 °C + 39 K = 96 °C"
       ],
       "hinweise": [
        {
-        "text": "Differenz in jedem Monat gleich",
+        "text": "gleichbleibender Abstand von 39 K erkannt",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie mit dem Wert aus aa) die zu erwartende Prozessortemperatur im Hochsommer in °C."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "°C",
-       "ergebnis": 96,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 95
-      },
-      "anlagen": [
-       "1"
-      ],
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 38 K Abstand."
-      },
-      "loesung": [
-       "Schaltschrank im Hochsommer: 48 °C + 9 K = 57 °C",
-       "Prozessor: 57 °C + 39 K = 96 °C",
-       "Mit dem Ersatzwert: 57 + 38 = 95 °C"
-      ],
-      "hinweise": [
+       },
        {
         "text": "Schaltschranktemperatur im Hochsommer",
         "punkte": 1
@@ -30490,29 +30410,30 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die höchste Schaltschranktemperatur in °C, wenn eine Reserve von 5 K zur Drosselgrenze gefordert ist."
+       "Berechnen Sie mit Anlage 1 die höchste Schaltschranktemperatur in °C, wenn eine Reserve von 5 K zur Drosselgrenze gefordert ist."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "°C",
        "ergebnis": 51,
        "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 52
+       "punkte_ergebnis": 1
       },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 38 K Abstand."
-      },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
        "Prozessor höchstens 95 − 5 = 90 °C",
-       "90 − 39 = 51 °C",
-       "Mit dem Ersatzwert: 90 − 38 = 52 °C"
+       "Abstand Prozessor zu Schaltschrank 39 K: 90 − 39 = 51 °C"
       ],
       "hinweise": [
        {
         "text": "Drosselgrenze minus Reserve",
+        "punkte": 1
+       },
+       {
+        "text": "Abstand Prozessor zu Schaltschrank abgezogen",
         "punkte": 1
        }
       ]
@@ -30610,7 +30531,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Werte oder Ereignisse, die das Monitoring des Industrie-PCs erfassen soll."
+       "Nennen Sie zwei Angaben aus dem Datenblatt des Industrie-PCs, die neben der zulässigen Umgebungstemperatur für den Einbau im Schaltschrank wichtig sind."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -30618,11 +30539,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Drosselung als eigenes Ereignis",
-       "Drehzahl oder Ausfall des Lüfters",
-       "Prozessorlast",
-       "Zahl der nicht geprüften Teile",
-       "Temperaturverlauf im monatlichen Statusbericht",
+       "Verlustleistung (Wärmeabgabe) in W",
+       "Mindestabstände für die Belüftung",
+       "zulässige Einbaulage",
+       "Schutzart gegen Staub (IP-Code)",
+       "zulässige Luftfeuchte",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -34497,36 +34418,6 @@
      },
      {
       "nr": "ca",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, nach wie vielen Tagen der 16-Bit-Zähler eines ABP-Sensors überläuft (eine Nachkommastelle)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 455.1,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Telegramme je Tag: 24 · 6 = 144",
-       "2^16 = 65.536 Zählerstände",
-       "65.536 / 144 = 455,1 Tage"
-      ],
-      "hinweise": [
-       {
-        "text": "Telegramme je Tag",
-        "punkte": 1
-       },
-       {
-        "text": "65.536 Zählerstände durch Telegramme je Tag",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cb",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum ein ABP-Sensor nach einem Batteriewechsel keine Daten mehr liefert."
@@ -34547,6 +34438,35 @@
        },
        {
         "text": "Zähler ab 0 nach Wechsel, Telegramme verworfen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Ein ABP-Sensor stand vor dem Batteriewechsel beim Zählerstand 30.240. Berechnen Sie, nach wie vielen Tagen der Zähler ohne Eingriff wieder den alten Stand erreicht, ab dem der Netzserver die Telegramme annimmt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 210,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Telegramme je Tag: 24 · 6 = 144",
+       "30.240 / 144 = 210 Tage; erst danach werden die Telegramme wieder angenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Telegramme je Tag",
+        "punkte": 1
+       },
+       {
+        "text": "alter Zählerstand durch Telegramme je Tag",
         "punkte": 1
        }
       ]
@@ -39421,17 +39341,18 @@
      },
      {
       "nr": "d",
-      "operator": "erstellen",
+      "operator": "erlaeutern",
       "text": [
-       "Erstellen Sie in Textform die Kette der Zeitsynchronisation von der Zeitquelle bis zu den SPS."
+       "Erläutern Sie, über welche Stationen die Uhrzeit von der Zeitquelle zu den SPS gelangt."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 2
+       "zeilen": 3
       },
       "loesung": [
-       "GNSS-Empfänger (Zeitquelle) -> NTP-Zeitserver in der Leitwarte -> Switch -> SPS Kammer 1, SPS Kammer 2 und Leitrechner als NTP-Clients"
+       "Ein GNSS-Empfänger liefert als Zeitquelle die genaue Zeit an den NTP-Zeitserver in der Leitwarte. Über den Switch fragen SPS Kammer 1, SPS Kammer 2 und der Leitrechner als NTP-Clients diesen Server regelmäßig ab und stellen ihre Uhren danach."
       ],
       "hinweise": [
        {
@@ -40336,85 +40257,21 @@
    "herkunft": 983,
    "firma": "Abwasserverband Rohrdommel",
    "ausgangssituation": [
-    "Der Abwasserverband Rohrdommel sammelt die Daten seiner 14 Regenüberlaufbecken (rueb) und 8 Pumpwerke (pw) über einen MQTT-Broker. Jede Station veröffentlicht ihre Werte unter einem eigenen Topic. Ein Dashboard der Betriebsstelle Süd, ein Alarmdienst und ein Archiv abonnieren die Daten.",
-    "Bisher darf jeder angemeldete Client alle Topics lesen und beschreiben. Jedes Becken sendet seinen Füllstand alle 30 Sekunden und eine Statusmeldung alle 5 Minuten. Die 22 Pumpen der Becken und Pumpwerke senden ihren Strom alle 10 Sekunden."
-   ],
-   "anlagen": [
-    {
-     "nr": "1",
-     "art": "tabelle",
-     "titel": "Topics im Broker (Auszug)",
-     "spalten": [
-      "Kennung",
-      "Topic"
-     ],
-     "zeilen": [
-      [
-       "T1",
-       "abwasser/nord/rueb1/fuellstand"
-      ],
-      [
-       "T2",
-       "abwasser/nord/rueb1/pumpe/1/strom"
-      ],
-      [
-       "T3",
-       "abwasser/sued/rueb4/fuellstand"
-      ],
-      [
-       "T4",
-       "abwasser/nord/pw2/pumpe/2/strom"
-      ],
-      [
-       "T5",
-       "abwasser/sued/rueb4/status"
-      ],
-      [
-       "T6",
-       "abwasser/nord"
-      ]
-     ]
-    },
-    {
-     "nr": "2",
-     "art": "tabelle",
-     "titel": "Abonnierte Filter",
-     "spalten": [
-      "Kennung",
-      "Filter"
-     ],
-     "zeilen": [
-      [
-       "F1",
-       "abwasser/sued/+/fuellstand"
-      ],
-      [
-       "F2",
-       "abwasser/nord/#"
-      ],
-      [
-       "F3",
-       "abwasser/+/+/pumpe/+/strom"
-      ],
-      [
-       "F4",
-       "abwasser/sued/rueb4/+"
-      ]
-     ]
-    }
+    "Der Abwasserverband Rohrdommel sammelt die Daten seiner 14 Regenüberlaufbecken und 8 Pumpwerke über einen MQTT-Broker. Ein Dashboard der Betriebsstelle Süd, ein Alarmdienst und ein Archiv abonnieren die Daten.",
+    "Bisher melden sich alle Clients mit demselben Benutzer und demselben Passwort an. Das Passwort hat 6 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 mögliche Zeichen). Der Broker beantwortet bis zu 1.000 Anmeldeversuche je Sekunde und sperrt bisher keinen Benutzer."
    ],
    "aufgabe": {
-    "titel": "Topic-Filter und Zugriffsrechte am MQTT-Broker eines Abwasserverbands festlegen",
-    "punkte": 28,
+    "titel": "Zugänge am MQTT-Broker eines Abwasserverbands absichern",
+    "punkte": 20,
     "einleitung": [
-     "Sie prüfen die Filter mit den Anlagen 1 und 2 und legen Filter und Zugriffsrechte für die Clients fest."
+     "Sie prüfen die Anmeldung am Broker und schlagen Verbesserungen vor."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Bedeutung der beiden Platzhalter + und # in einem Topic-Filter."
+       "Erläutern Sie zwei Risiken des gemeinsamen Benutzers."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -40423,117 +40280,60 @@
        "zeilen": 5
       },
       "loesung": [
-       "+ ersetzt genau eine Ebene des Topics an beliebiger Stelle.",
-       "# steht nur am Ende und ersetzt beliebig viele Ebenen, auch keine; der Filter erfasst damit auch die Elternebene selbst."
+       "Mit einem einzigen gestohlenen Zugang kann ein Angreifer unter fremden Topics falsche Füllstände veröffentlichen, Fehlalarme auslösen oder einen echten Überlauf verdecken.",
+       "Weil alle denselben Benutzer haben, lässt sich nicht feststellen, von welchem Client eine Nachricht stammt, und ein verlorener Zugang kann nur gesperrt werden, wenn alle Clients neu eingerichtet werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "+ genau eine Ebene",
+        "text": "je richtiges Risiko mit Erläuterung, z. B. falsche Werte unter fremden Topics",
         "punkte": 2
        },
        {
-        "text": "# am Ende, beliebig viele Ebenen auch keine",
+        "text": "je richtiges Risiko mit Erläuterung, z. B. Absender nicht feststellbar",
         "punkte": 2
        }
       ]
      },
      {
-      "nr": "b",
-      "operator": "ergaenzen",
+      "nr": "ba",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie, ob die Filter F2 und F4 die Topics T5 und T6 erhalten (ja/nein)."
+       "Berechnen Sie, wie viele Tage ein Angreifer höchstens braucht, um am Broker alle möglichen Passwörter durchzuprobieren (eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Topic",
-        "F2",
-        "F4"
-       ],
-       "zeilen": [
-        [
-         "T5",
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "T6",
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 657.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1",
-       "2"
-      ],
       "loesung": [
-       "T5: F2 nein (Bereich sued statt nord), F4 ja (+ ersetzt die Ebene status)",
-       "T6: F2 ja, weil # auch die Elternebene abwasser/nord selbst einschließt; F4 nein"
+       "62^6 = 56.800.235.584 mögliche Passwörter",
+       "56.800.235.584 / 1.000 je Sekunde = 56.800.235,6 s",
+       "56.800.235,6 s / 86.400 s = 657,4 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "62 hoch 6 Möglichkeiten",
+        "punkte": 1
+       },
+       {
+        "text": "durch 1.000 Versuche je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "in Tage umgerechnet",
+        "punkte": 1
+       }
       ]
      },
      {
-      "nr": "ca",
-      "operator": "ermitteln",
-      "text": [
-       "Der Alarmdienst soll alle Füllstände und alle Statusmeldungen erhalten, aber keine Ströme. Ermitteln Sie die beiden nötigen Filter."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Filter für die Füllstände",
-         "art": "text",
-         "loesung": [
-          "abwasser/+/+/fuellstand"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "Filter für die Statusmeldungen",
-         "art": "text",
-         "loesung": [
-          "abwasser/+/+/status"
-         ],
-         "punkte": 2
-        }
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "abwasser/+/+/fuellstand",
-       "abwasser/+/+/status"
-      ]
-     },
-     {
-      "nr": "cb",
+      "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum ein einziger Filter mit # über alle Stationen für den Alarmdienst ungeeignet ist."
+       "Begründen Sie mit Ihrem Ergebnis aus ba), ob das Passwort ausreichend sicher ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40542,179 +40342,96 @@
        "zeilen": 3
       },
       "loesung": [
-       "Ein Filter mit # über alle Stationen liefert auch alle Stromwerte der Pumpen. MQTT kennt keine Ausnahmen in Filtern; der Alarmdienst müsste die vielen unnötigen Nachrichten selbst verwerfen und würde unnötig belastet."
+       "Nein. Gut 657 Tage sind die längste Dauer; im Mittel ist das Passwort nach der Hälfte gefunden, mit mehreren Rechnern noch schneller. Das Passwort gilt seit Jahren unverändert, ein Angriff ist also in dieser Zeit möglich."
       ],
       "hinweise": [
        {
-        "text": "liefert auch die Ströme",
+        "text": "Mittel bei der Hälfte, mehrere Rechner schneller",
         "punkte": 1
        },
        {
-        "text": "keine Ausnahmen in Filtern",
+        "text": "Passwort lange unverändert",
         "punkte": 1
        },
        {
-        "text": "unnötige Last beim Alarmdienst",
+        "text": "Ergebnis: nicht ausreichend",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "da",
+      "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Füllstands- und Statusnachrichten aller Becken der Alarmdienst je Stunde erhält (Anzahl Nachrichten)."
+       "Künftig sperrt der Broker einen Benutzer nach 5 Fehlversuchen für 15 Minuten. Berechnen Sie, wie viele Anmeldeversuche ein Angreifer je Benutzer und Tag höchstens machen kann (Anzahl Versuche)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Nachrichten",
-       "ergebnis": 1848,
+       "einheit": "Versuche",
+       "ergebnis": 480,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Füllstände: 14 · 3.600 s / 30 s = 1.680",
-       "Statusmeldungen: 14 · 60 min / 5 min = 168",
-       "zusammen 1.848 Nachrichten je Stunde"
+       "24 · 60 min / 15 min = 96 Sperrzeiten je Tag",
+       "96 · 5 Versuche = 480 Versuche je Tag"
       ],
       "hinweise": [
        {
-        "text": "Füllstände und Statusmeldungen addiert",
+        "text": "Sperrzeiten je Tag mal 5 Versuche",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "db",
-      "operator": "berechnen",
+      "nr": "d",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie den Anteil der unnötigen Stromnachrichten an allen Nachrichten, die der Alarmdienst mit einem Filter über alle Topics je Stunde erhielte, in % (zwei Nachkommastellen)."
+       "Begründen Sie, warum jeder Client eigene Zugangsdaten erhalten soll."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 81.08,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 79.84
-      },
-      "ersatzwert": {
-       "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 2.000 Nachrichten je Stunde."
+       "form": "zeilen",
+       "zeilen": 3
       },
       "loesung": [
-       "Ströme: 22 · 3.600 s / 10 s = 7.920 Nachrichten je Stunde",
-       "7.920 / (1.848 + 7.920) · 100 % = 81,08 %",
-       "Mit dem Ersatzwert: 7.920 / (2.000 + 7.920) · 100 % = 79,84 %"
+       "Nur mit eigenen Zugangsdaten kann der Broker jedem Client eigene Rechte zuweisen. Jede Nachricht lässt sich einem Client zuordnen, und bei einem verlorenen Zugang wird nur dieser gesperrt, ohne dass alle anderen Clients neu eingerichtet werden müssen."
       ],
       "hinweise": [
        {
-        "text": "Stromnachrichten je Stunde",
+        "text": "Rechte je Client nur mit eigenen Zugangsdaten",
         "punkte": 1
        },
        {
-        "text": "Anteil an der Summe",
+        "text": "Nachrichten einem Client zuordenbar",
+        "punkte": 1
+       },
+       {
+        "text": "einzelner Zugang sperrbar",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "ergaenzen",
+      "operator": "nennen",
       "text": [
-       "Ergänzen Sie die Zugriffsrechte (ACL) mit Filter und Recht (lesen oder schreiben) nach dem Prinzip der geringsten Rechte."
+       "Nennen Sie vier Angaben, die der Broker zu einer abgewiesenen Anmeldung protokollieren soll."
       ],
-      "punkte": 6,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Client",
-        "Filter",
-        "Recht"
-       ],
-       "zeilen": [
-        [
-         "Station rueb4",
-         {
-          "loesung": [
-           "abwasser/sued/rueb4/#"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "schreiben"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Dashboard Betriebsstelle Süd",
-         {
-          "loesung": [
-           "abwasser/sued/#"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "lesen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Archiv",
-         {
-          "loesung": [
-           "abwasser/#"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "lesen"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Station rueb4: abwasser/sued/rueb4/#, nur schreiben",
-       "Dashboard Süd: abwasser/sued/#, nur lesen",
-       "Archiv: abwasser/#, nur lesen"
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie, welchen Angriff die bisherige Einstellung ermöglicht."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
+       "form": "angaben"
       },
       "loesung": [
-       "Mit einem einzigen gestohlenen Zugang kann ein Angreifer unter fremden Topics falsche Füllstände veröffentlichen. Er kann damit Fehlalarme auslösen oder einen echten Überlauf verdecken, weil der Broker jeden Client überall schreiben lässt."
-      ],
-      "hinweise": [
-       {
-        "text": "mit einem gestohlenen Zugang falsche Werte unter fremden Topics",
-        "punkte": 1
-       },
-       {
-        "text": "Fehlalarm oder verdeckter Überlauf",
-        "punkte": 1
-       }
+       "Zeitpunkt",
+       "Benutzername bzw. Client-ID",
+       "IP-Adresse des Clients",
+       "Grund der Abweisung (z. B. falsches Passwort, Benutzer gesperrt)",
+       "Zahl der Fehlversuche in Folge",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -40728,44 +40445,12 @@
    "herkunft": 984,
    "firma": "Kommissionierlager Hagebutte",
    "ausgangssituation": [
-    "Im Kommissionierlager Hagebutte hängen Plattformwaagen an einem RS-485-Strang, den eine SPS als Master abfragt. Es sollen weitere Waagen angeschlossen werden. Die RS-485-Norm begrenzt einen Strang auf 32 Lastfaktoren (Unit Loads, UL).",
-    "Die Leitung wird durch die Erweiterung 950 m lang. Bisher arbeitet der Strang mit 115.200 Bit/s. Die SPS fragt alle Waagen nacheinander ab; eine Abfrage dauert bei 115.200 Bit/s 8 ms und wird bei halber Bitrate doppelt so lang. Ein Abfragezyklus über alle Waagen darf höchstens 1,5 Sekunden dauern."
+    "Im Kommissionierlager Hagebutte hängen Plattformwaagen an einem RS-485-Strang, den eine SPS als Master abfragt. Für einen neuen Hallenteil wird der Strang verlängert.",
+    "Die Leitung wird durch die Erweiterung 950 m lang. Bisher arbeitet der Strang mit 115.200 Bit/s."
    ],
    "anlagen": [
     {
      "nr": "1",
-     "art": "tabelle",
-     "titel": "Teilnehmer nach der Erweiterung",
-     "spalten": [
-      "Teilnehmer",
-      "Anzahl",
-      "Lastfaktor je Gerät"
-     ],
-     "zeilen": [
-      [
-       "SPS als Master",
-       "1",
-       "1 UL"
-      ],
-      [
-       "ältere Waagen",
-       "20",
-       "1 UL"
-      ],
-      [
-       "neue Waagen",
-       "30",
-       "1/2 UL"
-      ],
-      [
-       "Ersatztyp für ältere Waagen",
-       "–",
-       "1/8 UL"
-      ]
-     ]
-    },
-    {
-     "nr": "2",
      "art": "text",
      "titel": "Faustregel des Herstellers",
      "zeilen": [
@@ -40775,127 +40460,17 @@
     }
    ],
    "aufgabe": {
-    "titel": "RS-485-Strang der Waagen eines Kommissionierlagers nach Lastfaktoren erweitern",
-    "punkte": 21,
+    "titel": "Bitrate eines RS-485-Strangs im Kommissionierlager an die Leitungslänge anpassen",
+    "punkte": 20,
     "einleitung": [
-     "Sie prüfen die Erweiterung mit den Anlagen 1 und 2 und legen die Bitrate fest."
+     "Sie prüfen die Verlängerung mit Anlage 1 und legen die Bitrate fest."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Lastfaktoren nach der Erweiterung in UL."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "UL",
-       "ergebnis": 36,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "1 · 1 UL + 20 · 1 UL + 30 · 0,5 UL = 1 + 20 + 15 = 36 UL"
-      ],
-      "hinweise": [
-       {
-        "text": "alle drei Gruppen mit ihrem Lastfaktor",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, ob der Strang nach der Erweiterung so betrieben werden kann."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "loesung": [
-       "Nein. 36 UL liegen über der Grenze von 32 UL. Jeder Empfänger belastet die Leitung; die Pegel werden zu schwach und die Übertragung wird unsicher."
-      ],
-      "hinweise": [
-       {
-        "text": "Vergleich mit 32 UL",
-        "punkte": 1
-       },
-       {
-        "text": "Pegel zu schwach",
-        "punkte": 1
-       },
-       {
-        "text": "Ergebnis: nicht zulässig",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Summe der Lastfaktoren in UL, wenn die 20 älteren Waagen durch den Ersatztyp ersetzt werden (eine Nachkommastelle)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "UL",
-       "ergebnis": 18.5,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "1 + 20 · 0,125 + 30 · 0,5 = 1 + 2,5 + 15 = 18,5 UL"
-      ],
-      "hinweise": [
-       {
-        "text": "Ersatztyp mit 1/8 UL eingesetzt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine Lösung ohne Gerätetausch und ihre Wirkung auf die Grenze von 32 UL."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "loesung": [
-       "Ein RS-485-Repeater teilt den Strang in zwei Segmente. Jedes Segment darf wieder 32 UL haben; der Repeater zählt in jedem Segment selbst als ein Teilnehmer."
-      ],
-      "hinweise": [
-       {
-        "text": "Repeater teilt in Segmente",
-        "punkte": 1
-       },
-       {
-        "text": "je Segment wieder 32 UL",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "da",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie mit Anlage 2 die höchste Bitrate in Bit/s, die bei 950 m zulässig ist, auf eine ganze Zahl gerundet."
+       "Berechnen Sie mit Anlage 1 die höchste Bitrate in Bit/s, die bei 950 m zulässig ist, auf eine ganze Zahl gerundet."
       ],
       "punkte": 2,
       "antwort": {
@@ -40906,7 +40481,7 @@
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
        "100.000.000 / 950 m = 105.263 Bit/s"
@@ -40919,10 +40494,10 @@
       ]
      },
      {
-      "nr": "db",
+      "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die höchste wählbare Bitrate in Bit/s, die die Faustregel einhält."
+       "Ermitteln Sie die höchste wählbare Bitrate in Bit/s, die die Faustregel bei 950 m einhält."
       ],
       "punkte": 2,
       "antwort": {
@@ -40940,52 +40515,147 @@
        ]
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
        "115.200 Bit/s liegt über der Grenze, gewählt wird 57.600 Bit/s."
       ]
      },
      {
-      "nr": "dc",
-      "operator": "berechnen",
+      "nr": "ba",
+      "operator": "ergaenzen",
       "text": [
-       "Berechnen Sie die Dauer eines Abfragezyklus über alle 50 Waagen mit der Bitrate aus db) in Millisekunden."
+       "Ergänzen Sie für die wählbaren Bitraten die größte zulässige Leitungslänge in m, auf ganze Meter abgerundet."
       ],
       "punkte": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "ms",
-       "ergebnis": 800,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1200
+       "form": "tabelle",
+       "spalten": [
+        "Bitrate",
+        "größte Leitungslänge in m"
+       ],
+       "zeilen": [
+        [
+         "115.200 Bit/s (Beispiel)",
+         "868"
+        ],
+        [
+         "57.600 Bit/s",
+         {
+          "loesung": [
+           "1.736",
+           "1736",
+           "1.736 m",
+           "1.736m",
+           "1736 m",
+           "1736m"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "38.400 Bit/s",
+         {
+          "loesung": [
+           "2.604",
+           "2604",
+           "2.604 m",
+           "2.604m",
+           "2604 m",
+           "2604m"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "19.200 Bit/s",
+         {
+          "loesung": [
+           "5.208",
+           "5208",
+           "5.208 m",
+           "5.208m",
+           "5208 m",
+           "5208m"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
-      "ersatzwert": {
-       "bezug": "1db",
-       "text": "Falls Sie db) nicht lösen konnten, rechnen Sie mit 38.400 Bit/s."
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "100.000.000 / 115.200 = 868,06, abgerundet 868 m",
+       "100.000.000 / 57.600 = 1.736,11, abgerundet 1.736 m",
+       "100.000.000 / 38.400 = 2.604,17, abgerundet 2.604 m",
+       "100.000.000 / 19.200 = 5.208,33, abgerundet 5.208 m"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Die Leitung soll später auf 1.800 m wachsen. Ermitteln Sie die dann höchste wählbare Bitrate in Bit/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Bitrate bei 1.800 m in Bit/s",
+         "art": "zahl",
+         "loesung": [
+          "38.400",
+          "38400"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "100.000.000 / 1.800 m = 55.556 Bit/s; 57.600 Bit/s ist zu hoch, gewählt wird 38.400 Bit/s."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Produkt aus Leitungslänge und Bitrate begrenzt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
       },
       "loesung": [
-       "57.600 Bit/s ist die halbe Bitrate: 8 ms · 2 = 16 ms je Abfrage",
-       "50 · 16 ms = 800 ms, das liegt unter 1,5 Sekunden",
-       "Mit dem Ersatzwert: 8 ms · 3 = 24 ms, 50 · 24 ms = 1.200 ms"
+       "Mit der Länge steigen Dämpfung und Leitungskapazität, die Signalflanken werden flacher. Bei hoher Bitrate ist ein Bit kurz, die Flanke füllt dann einen zu großen Teil der Bitzeit. Der Empfänger kann die Pegel nicht mehr sicher unterscheiden, deshalb muss bei langer Leitung die Bitrate sinken."
       ],
       "hinweise": [
        {
-        "text": "Abfragedauer an die Bitrate angepasst",
+        "text": "Dämpfung und Kapazität steigen mit der Länge",
         "punkte": 1
        },
        {
-        "text": "mit der Zahl der Waagen multipliziert",
+        "text": "kurze Bitzeit bei hoher Bitrate",
+        "punkte": 1
+       },
+       {
+        "text": "Folge: Bits nicht mehr sicher erkannt",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "e",
-      "operator": "beschreiben",
+      "nr": "d",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie zwei Regeln für die Verdrahtung des Strangs."
+       "Erläutern Sie zwei Lösungen, mit denen der Strang trotz 950 m Leitung mit 115.200 Bit/s weiterlaufen kann."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -40994,19 +40664,39 @@
        "zeilen": 5
       },
       "loesung": [
-       "Linientopologie ohne lange Stichleitungen, Abschlusswiderstände von 120 Ohm nur an den beiden Enden.",
-       "Verdrilltes, geschirmtes Leiterpaar verwenden, Schirm und Bezugsleiter nach Herstellervorgabe anschließen.",
+       "Ein RS-485-Repeater in der Mitte teilt die Leitung in zwei Segmente unter 868 m; jedes Segment hält die Faustregel für sich ein.",
+       "Die lange Strecke wird mit einem Medienwandler über Lichtwellenleiter überbrückt; dort gilt die Faustregel nicht, RS-485 bleibt nur auf kurzen Stücken an beiden Enden.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "je richtige Regel mit Beschreibung, z. B. Linie mit Abschluss an beiden Enden",
+        "text": "je richtige Lösung mit Erläuterung, z. B. Repeater teilt in Segmente unter 868 m",
         "punkte": 2
        },
        {
-        "text": "je richtige Regel mit Beschreibung, z. B. verdrilltes geschirmtes Leiterpaar",
+        "text": "je richtige Lösung mit Erläuterung, z. B. Lichtwellenleiter mit Medienwandlern",
         "punkte": 2
        }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben aus dem Datenblatt einer neuen Waage, die Sie für den Anschluss an den Strang brauchen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unterstützte Bitraten",
+       "Protokoll und Adressbereich, z. B. Modbus RTU mit einstellbarer Adresse",
+       "Anschlussbelegung A, B und Bezugsleiter",
+       "eingebauter, abschaltbarer Abschlusswiderstand",
+       "Versorgungsspannung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -41102,16 +40792,16 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Einsparung durch vermiedene Einsätze in € (zwei Nachkommastellen)."
+       "Berechnen Sie die jährliche Nettoeinsparung, also die Einsparung durch vermiedene Einsätze nach Abzug der laufenden Kosten, in € (zwei Nachkommastellen)."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 3220.00,
+       "ergebnis": 2920.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3500.00
+       "ersatz_ergebnis": 3200.00
       },
       "anlagen": [
        "1"
@@ -41121,46 +40811,22 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 250,00 € je Einsatz."
       },
       "loesung": [
-       "14 · 230,00 € = 3.220,00 €",
-       "Mit dem Ersatzwert: 14 · 250,00 € = 3.500,00 €"
+       "Einsparung: 14 · 230,00 € = 3.220,00 €",
+       "laufende Kosten: 12 · 25,00 € = 300,00 €",
+       "Nettoeinsparung: 3.220,00 € − 300,00 € = 2.920,00 €",
+       "Mit dem Ersatzwert: 14 · 250,00 € − 300,00 € = 3.200,00 €"
       ],
       "hinweise": [
        {
         "text": "lösbare Einsätze mal Kosten je Einsatz",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die jährliche Nettoeinsparung nach Abzug der laufenden Kosten in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2920.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2700.00
-      },
-      "anlagen": [
-       "1"
-      ],
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 3.000,00 € Einsparung je Jahr."
-      },
-      "loesung": [
-       "laufende Kosten: 12 · 25,00 € = 300,00 €",
-       "3.220,00 € − 300,00 € = 2.920,00 €",
-       "Mit dem Ersatzwert: 3.000,00 € − 300,00 € = 2.700,00 €"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "laufende Kosten für 12 Monate abgezogen",
+        "text": "laufende Kosten für 12 Monate",
+        "punkte": 1
+       },
+       {
+        "text": "laufende Kosten abgezogen",
         "punkte": 1
        }
       ]
@@ -41178,19 +40844,19 @@
        "ergebnis": 9.9,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 9.0
+       "ersatz_ergebnis": 9.6
       },
       "anlagen": [
        "1"
       ],
       "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 3.200,00 € Nettoeinsparung je Jahr."
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 3.000,00 € Nettoeinsparung je Jahr."
       },
       "loesung": [
        "2.400,00 € / 2.920,00 € = 0,822 Jahre",
        "0,822 · 12 = 9,9 Monate",
-       "Mit dem Ersatzwert: 2.400,00 € / 3.200,00 € · 12 = 9,0 Monate"
+       "Mit dem Ersatzwert: 2.400,00 € / 3.000,00 € · 12 = 9,6 Monate"
       ],
       "hinweise": [
        {
@@ -41326,7 +40992,7 @@
     }
    ],
    "aufgabe": {
-    "titel": "Uplinks mit Link Aggregation für Kameras und Prüfstände einer Bahnwerkstatt bemessen",
+    "titel": "Ausfallsicheren Uplink mit LACP für Kameras und Prüfstände einer Bahnwerkstatt bemessen",
     "punkte": 20,
     "einleitung": [
      "Sie bemessen mit Anlage 1 den Uplink der Halle vor und nach dem Ausbau."
@@ -41459,30 +41125,26 @@
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie mit dem Wert aus b) die Auslastung der verbleibenden Leitung in % (eine Nachkommastelle), wenn nach dem Ausbau eine der beiden gebündelten Leitungen ausfällt."
+       "Begründen Sie mit einer Rechnung, ob das Bündel nach dem Ausbau die Planungsregel auch dann einhält, wenn eine der beiden Leitungen ausfällt."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 77.0,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 80.0
+       "form": "zeilen",
+       "zeilen": 3
       },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 800 Mbit/s."
-      },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "770 / 1.000 · 100 % = 77,0 %, über der Planungsregel von 70 %",
-       "Mit dem Ersatzwert: 800 / 1.000 · 100 % = 80,0 %"
+       "Nach dem Ausfall trägt eine Leitung mit 1.000 Mbit/s die ganzen 770 Mbit/s: 770 / 1.000 · 100 % = 77,0 %.",
+       "Das liegt über der Planungsregel von 70 %. Die Regel ist beim Ausfall nicht eingehalten; der Uplink ist so nicht ausfallsicher bemessen."
       ],
       "hinweise": [
        {
-        "text": "nur eine Leitung mit 1.000 Mbit/s",
+        "text": "Auslastung einer Leitung mit der Datenrate nach dem Ausbau berechnet (77,0 %)",
         "punkte": 1
        },
        {
@@ -41490,7 +41152,7 @@
         "punkte": 1
        },
        {
-        "text": "Folge: Ausfall führt über die Planungsgrenze",
+        "text": "Ergebnis: beim Ausfall nicht eingehalten",
         "punkte": 1
        }
       ]
@@ -41529,10 +41191,10 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Voraussetzungen, damit zwei Leitungen per LACP gebündelt werden können."
+       "Nennen Sie vier Voraussetzungen, damit zwei Leitungen per LACP gebündelt werden können."
       ],
-      "punkte": 3,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
@@ -41541,6 +41203,7 @@
        "LACP auf beiden Switches für dieselben Ports eingerichtet",
        "alle Leitungen zwischen denselben zwei Switches",
        "gleiche VLAN-Einstellungen auf allen Ports des Bündels",
+       "Ports des Bündels in derselben Gruppe (Port-Channel) zusammengefasst",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -41793,9 +41456,9 @@
      },
      {
       "nr": "c",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie ein Schema für die Gerätenamen mit einem Beispiel."
+       "Erläutern Sie, warum die Netze im Adressplan der Größe nach absteigend vergeben werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41804,19 +41467,19 @@
        "zeilen": 3
       },
       "loesung": [
-       "Schema standort-bereich-geraeteart-nummer, zum Beispiel mg-z1-sps-01 oder mg-qs-cam-07; nur Kleinbuchstaben, Ziffern und Bindestriche."
+       "Ein Netz muss an einer Adresse beginnen, die ein Vielfaches seiner Blockgröße ist, z. B. ein /26 bei .0, .64, .128 oder .192. Werden die großen Netze zuerst vergeben, liegen alle folgenden kleineren Netze automatisch an passenden Grenzen; es entstehen keine Lücken, und der Adressraum wird lückenlos genutzt."
       ],
       "hinweise": [
        {
-        "text": "Aufbau aus festen Bestandteilen",
+        "text": "Netz beginnt an einem Vielfachen seiner Blockgröße",
         "punkte": 1
        },
        {
-        "text": "passendes Beispiel",
+        "text": "große Netze zuerst, kleinere passen an die Grenzen danach",
         "punkte": 1
        },
        {
-        "text": "erlaubte Zeichen",
+        "text": "keine Lücken im Adressraum",
         "punkte": 1
        }
       ]
@@ -41927,7 +41590,7 @@
        "form": "rechnen",
        "einheit": "Teilnehmer",
        "ergebnis": 51,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -42152,8 +41815,8 @@
    "herkunft": 989,
    "firma": "Galvanik Chromglanz",
    "ausgangssituation": [
-    "Die Galvanik Chromglanz überwacht den pH-Wert des Spülwassers, bevor es in die Abwasserbehandlung geht. Ein Edge-Gerät liest jede Minute einen Messwert und sendet ihn an die Leitwarte. Der Sensor liefert unruhige Werte mit einzelnen Ausreißern; das Funknetz zur Leitwarte soll entlastet werden.",
-    "Geplant ist ein gleitender Mittelwert über die letzten 3 Messwerte, auf zwei Nachkommastellen gerundet. Gesendet wird nur, wenn sich der Mittelwert um mindestens 0,05 vom zuletzt gesendeten Wert unterscheidet (Totband). Der erste vollständige Mittelwert wird immer gesendet."
+    "Die Galvanik Chromglanz überwacht den pH-Wert des Spülwassers, bevor es in die Abwasserbehandlung geht. Ein Edge-Gerät liest jede Minute einen Messwert und sendet ihn an die Leitwarte. Der Sensor liefert unruhige Werte mit einzelnen Ausreißern, die in der Leitwarte nicht als echte Änderung erscheinen sollen.",
+    "Verglichen werden zwei Filter über die letzten 3 Messwerte: der gleitende Mittelwert, auf zwei Nachkommastellen gerundet, und der gleitende Median (der mittlere der drei der Größe nach sortierten Werte). Beide liefern erst ab dem dritten Messwert ein Ergebnis."
    ],
    "anlagen": [
     {
@@ -42205,7 +41868,7 @@
     }
    ],
    "aufgabe": {
-    "titel": "pH-Werte eines Galvanikbetriebs mit gleitendem Mittelwert und Totband übertragen",
+    "titel": "pH-Werte eines Galvanikbetriebs mit gleitendem Mittelwert und Median filtern",
     "punkte": 21,
     "einleitung": [
      "Sie programmieren die Vorverarbeitung im Edge-Gerät und prüfen sie mit Anlage 1."
@@ -42215,7 +41878,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die beiden Verfahren gleitender Mittelwert und Totband jeweils den Zweck und einen Nachteil."
+       "Erläutern Sie für die beiden Filter gleitender Mittelwert und gleitender Median jeweils die Wirkung auf einen einzelnen Ausreißer und einen Nachteil."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -42224,17 +41887,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Gleitender Mittelwert: glättet Rauschen und schwächt einzelne Ausreißer ab; Nachteil: reagiert verzögert auf echte Änderungen.",
-       "Totband: unterdrückt kleine Änderungen und spart Nachrichten; Nachteil: langsame Änderungen unter 0,05 werden erst spät sichtbar.",
+       "Gleitender Mittelwert: der Ausreißer geht mit einem Drittel in drei aufeinanderfolgende Ergebnisse ein und verschiebt sie; Nachteil: reagiert verzögert auf echte Änderungen und wird von Ausreißern verfälscht.",
+       "Gleitender Median: ein einzelner Ausreißer liegt nach dem Sortieren außen und fällt ganz heraus; Nachteil: die Werte müssen sortiert werden, und zwei Ausreißer kurz hintereinander kommen durch.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtiger Zweck und Nachteil des Mittelwerts, z. B. glättet, aber verzögert",
+        "text": "richtige Wirkung und Nachteil des Mittelwerts, z. B. Ausreißer verschiebt drei Ergebnisse, verzögert",
         "punkte": 2
        },
        {
-        "text": "richtiger Zweck und Nachteil des Totbands, z. B. spart Nachrichten, langsame Änderungen spät sichtbar",
+        "text": "richtige Wirkung und Nachteil des Medians, z. B. Ausreißer fällt heraus, zwei Ausreißer kommen durch",
         "punkte": 2
        }
       ]
@@ -42243,28 +41906,24 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Python-Funktion verarbeite(messwert), die die letzten 3 Werte speichert und den zu sendenden Mittelwert oder None zurückgibt."
+       "Erstellen Sie eine Python-Funktion verarbeite(messwert), die die letzten 3 Werte speichert und Mittelwert und Median zurückgibt, solange noch keine 3 Werte vorliegen aber None."
       ],
       "punkte": 6,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 15
+       "zeilen": 12
       },
       "loesung": [
        "werte = []",
-       "zuletzt = None",
        "def verarbeite(messwert):",
-       "→ global zuletzt",
        "→ werte.append(messwert)",
        "→ if len(werte) > 3:",
        "→ → werte.pop(0)",
        "→ if len(werte) < 3:",
        "→ → return None",
        "→ mittel = round(sum(werte) / 3, 2)",
-       "→ if zuletzt is None or abs(mittel - zuletzt) >= 0.05:",
-       "→ → zuletzt = mittel",
-       "→ → return mittel",
-       "→ return None",
+       "→ median = sorted(werte)[1]",
+       "→ return mittel, median",
        "(→ steht für eine Einrückungsebene von vier Leerzeichen.)"
       ],
       "hinweise": [
@@ -42281,15 +41940,15 @@
         "punkte": 1
        },
        {
-        "text": "Totband-Vergleich mit 0,05",
+        "text": "Werte für den Median sortiert",
         "punkte": 1
        },
        {
-        "text": "ohne bisher gesendeten Wert wird immer gesendet",
+        "text": "mittleres Element als Median",
         "punkte": 1
        },
        {
-        "text": "zuletzt gesendeten Wert gemerkt",
+        "text": "beide Werte zurückgegeben",
         "punkte": 1
        }
       ]
@@ -42298,7 +41957,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die Minuten 6 bis 9 den gleitenden Mittelwert und ob er gesendet wird (ja/nein)."
+       "Ergänzen Sie für die Minuten 6 bis 9 den gleitenden Mittelwert und den gleitenden Median."
       ],
       "punkte": 8,
       "antwort": {
@@ -42306,23 +41965,23 @@
        "spalten": [
         "Minute",
         "Mittelwert",
-        "gesendet"
+        "Median"
        ],
        "zeilen": [
         [
          "3 (Beispiel)",
          "7,11",
-         "ja"
+         "7,10"
         ],
         [
          "4 (Beispiel)",
          "7,17",
-         "ja"
+         "7,14"
         ],
         [
          "5 (Beispiel)",
          "7,17",
-         "nein"
+         "7,12"
         ],
         [
          "6",
@@ -42335,7 +41994,8 @@
          },
          {
           "loesung": [
-           "nein"
+           "7,16",
+           "7.16"
           ],
           "punkte": 1
          }
@@ -42351,7 +42011,8 @@
          },
          {
           "loesung": [
-           "nein"
+           "7,16",
+           "7.16"
           ],
           "punkte": 1
          }
@@ -42367,7 +42028,8 @@
          },
          {
           "loesung": [
-           "nein"
+           "7,22",
+           "7.22"
           ],
           "punkte": 1
          }
@@ -42383,7 +42045,8 @@
          },
          {
           "loesung": [
-           "ja"
+           "7,26",
+           "7.26"
           ],
           "punkte": 1
          }
@@ -42394,43 +42057,41 @@
        "1"
       ],
       "loesung": [
-       "Minute 6: (7,30 + 7,12 + 7,16) / 3 = 7,19, Abstand zu 7,17 nur 0,02",
-       "Minute 7: 7,17",
-       "Minute 8: 7,21, Abstand 0,04, nicht gesendet",
-       "Minute 9: 7,25, Abstand 0,08, gesendet"
+       "Minute 6: (7,30 + 7,12 + 7,16) / 3 = 7,19; sortiert 7,12 7,16 7,30, Median 7,16",
+       "Minute 7: 7,17 und 7,16",
+       "Minute 8: 7,21 und 7,22",
+       "Minute 9: 7,25 und 7,26"
       ]
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die Zahl der Nachrichten in den Minuten 1 bis 9 gegenüber dem Senden jedes Messwerts sinkt, in % (zwei Nachkommastellen)."
+       "Begründen Sie mit den Werten der Minuten 4 bis 9, welchen Filter Sie für das Spülwasser empfehlen."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 66.67,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 55.56
+       "form": "zeilen",
+       "zeilen": 3
       },
-      "ersatzwert": {
-       "bezug": "1c",
-       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit 4 gesendeten Nachrichten."
-      },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "gesendet werden 3 statt 9 Nachrichten",
-       "(9 − 3) / 9 · 100 % = 66,67 %",
-       "Mit dem Ersatzwert: (9 − 4) / 9 · 100 % = 55,56 %"
+       "Der Ausreißer 7,30 aus Minute 4 hebt den Mittelwert in den Minuten 4 bis 6 auf 7,17 bis 7,19, obwohl die übrigen Messwerte bei etwa 7,10 bis 7,16 liegen; der Median bleibt dort bei 7,12 bis 7,16. Den echten Anstieg ab Minute 7 zeigen beide. Empfohlen wird der Median, weil er einzelne Ausreißer ausblendet und echte Änderungen trotzdem zeigt."
       ],
       "hinweise": [
        {
-        "text": "Zahl der gesendeten Nachrichten",
+        "text": "Mittelwert durch den Ausreißer in den Minuten 4 bis 6 erhöht",
         "punkte": 1
        },
        {
-        "text": "Abnahme auf 9 bezogen",
+        "text": "Median unbeeinflusst, echter Anstieg ab Minute 7 bei beiden",
+        "punkte": 1
+       },
+       {
+        "text": "Empfehlung: Median",
         "punkte": 1
        }
       ]
@@ -42527,9 +42188,9 @@
    ],
    "aufgabe": {
     "titel": "Datentypen und Klasse für das Waagen-Gateway eines Futtermittelwerks festlegen",
-    "punkte": 26,
+    "punkte": 21,
     "einleitung": [
-     "Sie legen mit Anlage 1 die Datentypen fest, berechnen den Speicherbedarf und erklären die Klasse aus Anlage 2."
+     "Sie legen mit Anlage 1 die Datentypen fest, prüfen die Speicherkarte und erklären die Klasse aus Anlage 2."
     ],
     "teile": [
      {
@@ -42651,69 +42312,6 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf eines Datensatzes in Byte mit den kleinsten passenden Datentypen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Byte",
-       "ergebnis": 16,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "1 + 4 + 4 + 1 + 2 + 4 = 16 Byte"
-      ],
-      "hinweise": [
-       {
-        "text": "Speicherbedarf der sechs Größen addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Speicherbedarf aller sechs Waagen für ein Jahr mit 365 Tagen in GiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "GiB",
-       "ergebnis": 1.41,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1.76
-      },
-      "ersatzwert": {
-       "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 20 Byte je Datensatz."
-      },
-      "loesung": [
-       "6 · 86.400 s / 2 s · 365 = 94.608.000 Datensätze",
-       "94.608.000 · 16 Byte = 1.513.728.000 Byte",
-       "1.513.728.000 / 1.073.741.824 = 1,41 GiB",
-       "Mit dem Ersatzwert: 94.608.000 · 20 Byte / 1.073.741.824 = 1,76 GiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Datensätze je Jahr",
-        "punkte": 1
-       },
-       {
-        "text": "durch 2 hoch 30 geteilt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "da",
-      "operator": "berechnen",
-      "text": [
        "Das Gateway hat eine Speicherkarte mit der Herstellerangabe 32 GB. Berechnen Sie, wie viele GiB das sind (zwei Nachkommastellen)."
       ],
       "punkte": 2,
@@ -42735,33 +42333,35 @@
       ]
      },
      {
-      "nr": "db",
+      "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Betriebssystem eine kleinere Zahl als 32 anzeigt."
+       "Erläutern Sie zwei Gründe, warum das Betriebssystem eine kleinere Zahl als 32 anzeigt."
       ],
-      "punkte": 2,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 5
       },
       "loesung": [
-       "Der Hersteller rechnet dezimal (1 GB = 10^9 Byte), das Betriebssystem binär (1 GiB = 2^30 Byte) und zeigt die Einheit oft nur als GB an; zusätzlich belegen Partitionstabelle und Dateisystem Platz."
+       "Der Hersteller rechnet dezimal (1 GB = 10^9 Byte), das Betriebssystem binär (1 GiB = 2^30 Byte) und zeigt die Einheit oft nur als GB an.",
+       "Partitionstabelle und Dateisystem belegen selbst Platz, der nicht für Daten zur Verfügung steht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Hersteller dezimal, Betriebssystem binär",
-        "punkte": 1
+        "text": "je richtiger Grund mit Erläuterung, z. B. Hersteller dezimal, Betriebssystem binär",
+        "punkte": 2
        },
        {
-        "text": "Dateisystem belegt zusätzlich Platz",
-        "punkte": 1
+        "text": "je richtiger Grund mit Erläuterung, z. B. Dateisystem belegt Platz",
+        "punkte": 2
        }
       ]
      },
      {
-      "nr": "ea",
+      "nr": "da",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie am Beispiel aus Anlage 2 den Unterschied zwischen einer Klasse und einem Objekt."
@@ -42790,7 +42390,7 @@
       ]
      },
      {
-      "nr": "eb",
+      "nr": "db",
       "operator": "nennen",
       "text": [
        "Nennen Sie aus Anlage 2 zwei Angaben: ein Attribut und eine Methode."
@@ -42807,7 +42407,7 @@
       ]
      },
      {
-      "nr": "ec",
+      "nr": "dc",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, was der Unterstrich bei _tara ausdrücken soll und welches Prinzip damit gemeint ist."
@@ -42834,35 +42434,6 @@
         "punkte": 1
        }
       ]
-     },
-     {
-      "nr": "ed",
-      "operator": "beschreiben",
-      "text": [
-       "Für eine Fahrzeugwaage soll eine Klasse Fahrzeugwaage entstehen, die zusätzlich das Kfz-Kennzeichen speichert. Beschreiben Sie, wie Sie dafür Vererbung nutzen."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "anlagen": [
-       "2"
-      ],
-      "loesung": [
-       "Fahrzeugwaage wird Unterklasse von Waage und erbt Attribute und Methoden. Ihr Konstruktor ruft super().__init__ auf und ergänzt nur das Attribut kennzeichen."
-      ],
-      "hinweise": [
-       {
-        "text": "Unterklasse erbt von Waage",
-        "punkte": 1
-       },
-       {
-        "text": "super().__init__ und neues Attribut",
-        "punkte": 1
-       }
-      ]
      }
     ]
    }
@@ -42884,7 +42455,7 @@
      "art": "text",
      "titel": "Auszug aus dem Datenblatt der Kamera (englisch)",
      "zeilen": [
-      "Sensor resolution: 1.920 x 1.200 pixels (2.3 MP)",
+      "Sensor resolution: 1920 x 1200 pixels (2.3 MP)",
       "Pixel formats: Mono8, Mono12 packed",
       "Max. frame rate at full resolution: 40 fps (Mono8), 34 fps (Mono12 packed)",
       "Interface: Gigabit Ethernet (GigE Vision), Power over Ethernet (IEEE 802.3af)",
@@ -43253,7 +42824,7 @@
    ],
    "aufgabe": {
     "titel": "Zählerüberlauf der Durchflussmesser einer Mosterei im Python-Gateway abfangen",
-    "punkte": 28,
+    "punkte": 26,
     "einleitung": [
      "Sie vervollständigen die Funktion aus Anlage 1, prüfen den Wertebereich der Zähler und die Messabweichung."
     ],
@@ -43421,35 +42992,10 @@
       ]
      },
      {
-      "nr": "da",
-      "operator": "berechnen",
-      "text": [
-       "Neue Durchflussmesser liefern den Zählerstand als uint32 in zwei Registern. Berechnen Sie, nach wie vielen Jahren mit 365 Tagen ein solcher Zähler bei größtem Dauerdurchfluss überläuft (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Jahre",
-       "ergebnis": 68.10,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "4.294.967.296 l / 7.200 l/h = 596.523,24 h",
-       "596.523,24 h / 24 / 365 = 68,10 Jahre"
-      ],
-      "hinweise": [
-       {
-        "text": "2 hoch 32 Liter über Stunden und Tage in Jahre umgerechnet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "db",
+      "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Punkte, die beim Zusammensetzen der beiden Register zu beachten sind."
+       "Neue Durchflussmesser liefern den Zählerstand als uint32 in zwei Registern zu je 16 Bit. Beschreiben Sie zwei Punkte, die beim Zusammensetzen der beiden Register zu beachten sind."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -43642,74 +43188,22 @@
       "  quote = ___(D)___      // Ausschussquote in Prozent",
       "  rückgabe gut, nacharbeit, ausschuss, quote"
      ]
-    },
-    {
-     "nr": "3",
-     "art": "tabelle",
-     "titel": "Datentypen",
-     "spalten": [
-      "Datentyp",
-      "Wertebereich",
-      "Speicherbedarf"
-     ],
-     "zeilen": [
-      [
-       "uint8",
-       "0 bis 255",
-       "1 Byte"
-      ],
-      [
-       "int8",
-       "−128 bis 127",
-       "1 Byte"
-      ],
-      [
-       "uint16",
-       "0 bis 65.535",
-       "2 Byte"
-      ],
-      [
-       "int16",
-       "−32.768 bis 32.767",
-       "2 Byte"
-      ],
-      [
-       "uint32",
-       "0 bis 4.294.967.295",
-       "4 Byte"
-      ],
-      [
-       "int32",
-       "−2.147.483.648 bis 2.147.483.647",
-       "4 Byte"
-      ],
-      [
-       "float64",
-       "Gleitkommazahl, etwa 15 gültige Stellen",
-       "8 Byte"
-      ],
-      [
-       "Vorgabe",
-       "Bei gleichem Speicherbedarf den vorzeichenlosen Typ wählen, wenn keine negativen Werte vorkommen.",
-       "–"
-      ]
-     ]
     }
    ],
    "aufgabe": {
     "titel": "Wellendurchmesser einer Getriebefertigung gegen das Toleranzband prüfen und an das MES melden",
-    "punkte": 28,
+    "punkte": 21,
     "einleitung": [
-     "Sie werten die Stichprobe aus Anlage 1 aus, vervollständigen die Bewertung aus Anlage 2 und legen mit Anlage 3 Datentypen fest."
+     "Sie werten die Stichprobe aus Anlage 1 aus und vervollständigen die Bewertung aus Anlage 2."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Höchstmaß, Mindestmaß und Maßtoleranz des Lagersitzes in mm."
+       "Ermitteln Sie Höchstmaß und Mindestmaß des Lagersitzes in mm."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -43730,22 +43224,12 @@
           "24.97"
          ],
          "punkte": 1
-        },
-        {
-         "name": "Maßtoleranz in mm",
-         "art": "zahl",
-         "loesung": [
-          "0,05",
-          "0.05"
-         ],
-         "punkte": 1
         }
        ]
       },
       "loesung": [
        "Höchstmaß = 25,00 mm + 0,02 mm = 25,02 mm",
-       "Mindestmaß = 25,00 mm − 0,03 mm = 24,97 mm",
-       "Toleranz = 25,02 mm − 24,97 mm = 0,05 mm"
+       "Mindestmaß = 25,00 mm − 0,03 mm = 24,97 mm"
       ]
      },
      {
@@ -43963,97 +43447,6 @@
         "punkte": 1
        }
       ]
-     },
-     {
-      "nr": "fa",
-      "operator": "ergaenzen",
-      "text": [
-       "Künftig werden ganze Zahlen in Mikrometern übertragen. Ergänzen Sie mit Anlage 3 den kleinsten passenden Datentyp."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Größe",
-        "Datentyp"
-       ],
-       "zeilen": [
-        [
-         "Durchmesser 0 bis 50.000 µm",
-         {
-          "loesung": [
-           "uint16"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Teilezähler bis 120.000 Wellen am Tag",
-         {
-          "loesung": [
-           "uint32"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Abweichung vom Nennmaß −100 µm bis +100 µm",
-         {
-          "loesung": [
-           "int8"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "3"
-      ],
-      "loesung": [
-       "Durchmesser: uint16 (50.000 ≤ 65.535, int16 reicht nur bis 32.767)",
-       "Teilezähler: uint32 (120.000 > 65.535)",
-       "Abweichung: int8 (−128 bis 127, Vorzeichen nötig)"
-      ]
-     },
-     {
-      "nr": "fb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, wie viele KiB am Tag gespart werden, wenn bei 120.000 Wellen der Durchmesser statt als float64 im Typ aus fa) gespeichert wird (eine Nachkommastelle)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "KiB",
-       "ergebnis": 703.1,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 585.9
-      },
-      "anlagen": [
-       "3"
-      ],
-      "ersatzwert": {
-       "bezug": "1fa",
-       "text": "Falls Sie fa) nicht lösen konnten, rechnen Sie mit 3 Byte je Durchmesser."
-      },
-      "loesung": [
-       "Ersparnis je Wert: 8 Byte − 2 Byte = 6 Byte",
-       "120.000 · 6 Byte = 720.000 Byte",
-       "720.000 / 1.024 = 703,1 KiB",
-       "Mit dem Ersatzwert: 120.000 · 5 Byte / 1.024 = 585,9 KiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Ersparnis je Wert",
-        "punkte": 1
-       },
-       {
-        "text": "in KiB umgerechnet",
-        "punkte": 1
-       }
-      ]
      }
     ]
    }
@@ -44104,16 +43497,16 @@
    ],
    "aufgabe": {
     "titel": "Englische API-Beschreibung der Wetterstation eines Segelflugplatzes in ein Abfrageprogramm umsetzen",
-    "punkte": 27,
+    "punkte": 25,
     "einleitung": [
      "Sie werten die Dokumentation aus Anlage 1 aus und vervollständigen das Programm aus Anlage 2."
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Temperatur nach Anlage 1 übertragen wird."
+       "Beschreiben Sie, in welcher Form die Temperatur nach Anlage 1 übertragen wird."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -44125,42 +43518,15 @@
        "1"
       ],
       "loesung": [
-       "Die Temperatur kommt als ganze Zahl in Zehntelgrad Celsius, ohne Komma; für °C wird durch 10 geteilt."
+       "Die Temperatur kommt als ganze Zahl (Integer) ohne Komma; ihre Einheit ist Zehntelgrad Celsius."
       ],
       "hinweise": [
        {
-        "text": "ganze Zahl in Zehntelgrad",
+        "text": "ganze Zahl ohne Komma",
         "punkte": 1
        },
        {
-        "text": "durch 10 teilen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Temperatur für das Beispiel aus Anlage 1 in °C (eine Nachkommastelle)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "°C",
-       "ergebnis": 12.5,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "125 / 10 = 12,5 °C"
-      ],
-      "hinweise": [
-       {
-        "text": "durch 10 geteilt",
+        "text": "Einheit Zehntelgrad Celsius",
         "punkte": 1
        }
       ]
@@ -44434,7 +43800,7 @@
    ],
    "aufgabe": {
     "titel": "Image der Bedienpanels einer Bergstation über die Mobilfunkstrecke übertragen und blockweise prüfen",
-    "punkte": 28,
+    "punkte": 26,
     "einleitung": [
      "Sie berechnen die Übertragungszeiten und vervollständigen die Funktion aus Anlage 1."
     ],
@@ -44518,32 +43884,7 @@
       ]
      },
      {
-      "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, um wie viel Prozent 1 GiB größer ist als 1 GB, in % (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 7.37,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "1.073.741.824 / 1.000.000.000 = 1,0737",
-       "1 GiB ist um 7,37 % größer"
-      ],
-      "hinweise": [
-       {
-        "text": "Verhältnis binär zu dezimal",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "da",
+      "nr": "ca",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die tägliche Übertragungszeit der Protokolle ins Tal in Minuten (eine Nachkommastelle)."
@@ -44572,7 +43913,7 @@
       ]
      },
      {
-      "nr": "db",
+      "nr": "cb",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob das nächtliche Zeitfenster für die Protokolle ausreicht."
@@ -44602,7 +43943,7 @@
       ]
      },
      {
-      "nr": "ea",
+      "nr": "da",
       "operator": "berechnen",
       "text": [
        "Die Protokolle lassen sich etwa im Verhältnis 4 : 1 komprimieren. Berechnen Sie die neue Übertragungszeit in Minuten (eine Nachkommastelle)."
@@ -44627,7 +43968,7 @@
       ]
      },
      {
-      "nr": "eb",
+      "nr": "db",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie einen Nachteil der Kompression auf dem Rechner der Bergstation."
@@ -44654,7 +43995,7 @@
       ]
      },
      {
-      "nr": "fa",
+      "nr": "ea",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie, wie viele Blöcke für das Image nötig sind (Anzahl Blöcke)."
@@ -44679,7 +44020,7 @@
       ]
      },
      {
-      "nr": "fb",
+      "nr": "eb",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie die Lücken A bis C in Anlage 1 so, dass jeder Block höchstens dreimal gesendet wird und die Übertragung abbricht, wenn ein Block auch beim dritten Versuch fehlschlägt."
@@ -44741,7 +44082,7 @@
    ],
    "aufgabe": {
     "titel": "RAID-Stufe für den Videospeicher der Kaianlagen eines Binnenhafens auswählen",
-    "punkte": 28,
+    "punkte": 24,
     "einleitung": [
      "Sie vergleichen die RAID-Stufen, berechnen den Speicherbedarf und planen den Betrieb des Plattenverbunds."
     ],
@@ -44821,7 +44162,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Datenmenge aller Kameras je Tag in TB (zwei Nachkommastellen)."
@@ -44846,34 +44187,10 @@
       ]
      },
      {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie dieselbe Datenmenge in TiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "TiB",
-       "ergebnis": 0.94,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "1.036.800.000.000 Byte / 1.099.511.627.776 = 0,94 TiB"
-      ],
-      "hinweise": [
-       {
-        "text": "durch 2 hoch 40",
-        "punkte": 1
-       }
-      ]
-     },
-     {
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem gerundeten TB-Wert aus ba) die benötigte Kapazität für 30 Tage einschließlich 10 % Reserve in TB (zwei Nachkommastellen)."
+       "Berechnen Sie mit dem gerundeten TB-Wert aus b) die benötigte Kapazität für 30 Tage einschließlich 10 % Reserve in TB (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -44885,8 +44202,8 @@
        "ersatz_ergebnis": 36.30
       },
       "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 1,10 TB je Tag."
+       "bezug": "1b",
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 1,10 TB je Tag."
       },
       "loesung": [
        "1,04 TB · 30 · 1,1 = 34,32 TB",
@@ -44930,38 +44247,7 @@
       ]
      },
      {
-      "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Der NVR zeigt für ein RAID 6 aus diesen Platten nur etwa 43,7 \"TB\" an. Berechnen Sie die Nutzkapazität des RAID 6 in TiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "TiB",
-       "ergebnis": 43.66,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 45.47
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 TB Nutzkapazität."
-      },
-      "loesung": [
-       "48 · 10^12 Byte / 2^40 = 43,66 TiB",
-       "Mit dem Ersatzwert: 50 · 10^12 / 2^40 = 45,47 TiB",
-       "Der Hersteller rechnet dezimal, der NVR binär und zeigt die Einheit nur als TB an."
-      ],
-      "hinweise": [
-       {
-        "text": "dezimale TB in Byte und durch 2 hoch 40",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ea",
+      "nr": "da",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Mindestdauer des Rebuilds einer 8-TB-Platte in Stunden (eine Nachkommastelle)."
@@ -44990,7 +44276,7 @@
       ]
      },
      {
-      "nr": "eb",
+      "nr": "db",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie mit Bezug auf die Rebuild-Dauer, warum bei großen Platten RAID 6 gegenüber RAID 5 vorzuziehen ist."
@@ -45020,10 +44306,10 @@
       ]
      },
      {
-      "nr": "ec",
+      "nr": "dc",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Werte, die das Monitoring an den Platten überwachen sollte."
+       "Nennen Sie zwei Maßnahmen, die das Risiko eines Datenverlusts während eines Rebuilds verringern."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -45031,16 +44317,16 @@
        "form": "angaben"
       },
       "loesung": [
-       "neu zugewiesene Sektoren (SMART)",
-       "schwebende Sektoren",
-       "Temperatur",
-       "Status des Verbunds (degraded)",
-       "Lesefehler",
+       "Hot-Spare-Platte, damit der Rebuild sofort beginnt",
+       "Ersatzplatten vorrätig halten",
+       "Platten aus verschiedenen Fertigungschargen einsetzen",
+       "vor dem Rebuild die Sicherung prüfen",
+       "Rebuild-Priorität im Controller erhöhen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "begruenden",
       "text": [
        "Der Hafenmeister meint, wegen des RAIDs brauche man keine Sicherung der Beweisaufnahmen. Begründen Sie, warum das falsch ist."
@@ -45081,7 +44367,7 @@
    "firma": "Zuckerfabrik Rübenhorst",
    "ausgangssituation": [
     "Die Zuckerfabrik Rübenhorst verarbeitet in der Rübenkampagne an 120 Tagen rund um die Uhr. Ein Archivserver (Historian) speichert dabei 4.800 Messstellen jeweils einmal je Sekunde.",
-    "Je Messwert wird ein Datensatz angelegt: Zeitstempel in Millisekunden seit dem 01.01.1970, vorzeichenbehaftet wie im übrigen Leitsystem; Messwert mit bis zu sechs gültigen Stellen; Qualitätscode 0 bis 255; Nummer der Messstelle. Der Datenträger ist ein RAID 5 aus vier Platten mit je 2 TB (Herstellerangabe). Belegt sind vor der Kampagne 4,30 TiB; ab 90 % Belegung muss das Archiv ausgelagert werden."
+    "Je Messwert wird ein Datensatz angelegt: Zeitstempel in Millisekunden seit dem 01.01.1970, vorzeichenbehaftet wie im übrigen Leitsystem; Messwert mit bis zu sechs gültigen Stellen; Qualitätscode 0 bis 255; Nummer der Messstelle. Festgelegt sind die Datentypen int64 (Zeitstempel), float32 (Messwert), uint8 (Qualitätscode) und uint16 (Messstelle). Der Datenträger ist ein RAID 5 aus vier Platten mit je 2 TB (Herstellerangabe). Belegt sind vor der Kampagne 4,30 TiB; ab 90 % Belegung muss das Archiv ausgelagert werden."
    ],
    "anlagen": [
     {
@@ -45162,136 +44448,47 @@
    ],
    "aufgabe": {
     "titel": "Wachstum des Prozessdatenarchivs einer Zuckerfabrik in der Rübenkampagne überwachen",
-    "punkte": 28,
+    "punkte": 23,
     "einleitung": [
-     "Sie legen mit Anlage 1 die Datentypen fest, prüfen den Speicher und vervollständigen das Skript aus Anlage 2."
+     "Sie begründen mit Anlage 1 die Datentypen, prüfen den Speicher und vervollständigen das Skript aus Anlage 2."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie für die vier Größen den kleinsten passenden Datentyp aus Anlage 1."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Größe",
-        "Datentyp"
-       ],
-       "zeilen": [
-        [
-         "Zeitstempel",
-         {
-          "loesung": [
-           "int64"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Messwert",
-         {
-          "loesung": [
-           "float32"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Qualitätscode",
-         {
-          "loesung": [
-           "uint8"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Nummer der Messstelle (1 bis 4.800)",
-         {
-          "loesung": [
-           "uint16"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Zeitstempel: int64 (vorzeichenbehaftet, Millisekunden)",
-       "Messwert: float32 (etwa 7 Stellen reichen für 6)",
-       "Qualitätscode: uint8",
-       "Messstelle: uint16 (4.800 > 255)"
-      ]
-     },
-     {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Ein Kollege schlägt für den Zeitstempel uint32 vor. Berechnen Sie, nach wie vielen Tagen ein Millisekundenzähler in uint32 überläuft (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 49.71,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "2^32 ms = 4.294.967.296 ms = 4.294.967,296 s",
-       "4.294.967,296 s / 86.400 s = 49,71 Tage"
-      ],
-      "hinweise": [
-       {
-        "text": "2 hoch 32 Millisekunden in Tage",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit Ihrem Ergebnis aus ba), ob ein Zeitstempel in uint32 für das Archiv genügt."
+       "Begründen Sie mit Anlage 1 die beiden festgelegten Datentypen: int64 für den Zeitstempel und float32 für den Messwert."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 5
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Nein. Der Zähler liefe schon nach knapp 50 Tagen über und könnte Millisekunden seit 1970 gar nicht darstellen; außerdem fehlt das geforderte Vorzeichen. Es bleibt bei int64."
+       "Zeitstempel int64: Millisekunden seit 1970 sind heute etwa 1,8 · 10^12 und passen nicht in 32 Bit (höchstens etwa 4,3 · 10^9); das Leitsystem verlangt ein Vorzeichen, deshalb int64 statt uint64.",
+       "Messwert float32: Werte mit Nachkommastellen brauchen eine Gleitkommazahl; float32 hat etwa 7 gültige Stellen und reicht für sechs Stellen, float64 bräuchte doppelt so viel Speicher ohne Nutzen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Überlauf nach knapp 50 Tagen",
-        "punkte": 1
+        "text": "je richtige Begründung, z. B. int64: Wertebereich über 32 Bit und Vorzeichen verlangt",
+        "punkte": 3
        },
        {
-        "text": "kein Vorzeichen",
-        "punkte": 1
-       },
-       {
-        "text": "Ergebnis: ungeeignet",
-        "punkte": 1
+        "text": "je richtige Begründung, z. B. float32: 7 Stellen reichen für 6, halber Speicher",
+        "punkte": 3
        }
       ]
      },
      {
-      "nr": "bc",
+      "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf eines Datensatzes in Byte mit den kleinsten passenden Datentypen."
+       "Berechnen Sie den Speicherbedarf eines Datensatzes in Byte mit den festgelegten Datentypen."
       ],
       "punkte": 2,
       "antwort": {
@@ -45330,8 +44527,8 @@
        "ersatz_ergebnis": 6.18
       },
       "ersatzwert": {
-       "bezug": "1bc",
-       "text": "Falls Sie bc) nicht lösen konnten, rechnen Sie mit 16 Byte je Datensatz."
+       "bezug": "1b",
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 16 Byte je Datensatz."
       },
       "loesung": [
        "4.800 · 86.400 · 15 Byte = 6.220.800.000 Byte",
@@ -45347,76 +44544,35 @@
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Nutzkapazität des RAID 5 in TiB und den Platz bis zur Grenze von 90 % in GiB (jeweils zwei Nachkommastellen, mit gerundeten Werten weiterrechnen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Nutzkapazität in TiB",
-         "art": "zahl",
-         "loesung": [
-          "5,46",
-          "5.46"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Platz bis zur Grenze in GiB",
-         "art": "zahl",
-         "loesung": [
-          "624,64",
-          "624.64"
-         ],
-         "punkte": 1
-        }
-       ]
-      },
-      "loesung": [
-       "RAID 5: (4 − 1) · 2 TB = 6 · 10^12 Byte / 2^40 = 5,46 TiB",
-       "90 %: 5,46 · 0,9 = 4,91 TiB",
-       "Platz: 4,91 − 4,30 = 0,61 TiB = 624,64 GiB"
-      ]
-     },
-     {
-      "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem Zuwachs aus c) und dem Platz aus d), wie viele volle Tage der Kampagne bis zur Grenze vergehen."
+       "Das RAID 5 hat eine Nutzkapazität von 5,46 TiB. Berechnen Sie den Platz bis zur Grenze von 90 % in GiB (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 107,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 100
-      },
-      "ersatzwert": {
-       "bezug": "1c",
-       "text": "Falls Sie c) oder d) nicht lösen konnten, rechnen Sie mit 6,00 GiB je Tag und 600,00 GiB Platz."
+       "einheit": "GiB",
+       "ergebnis": 628.74,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "624,64 GiB / 5,79 GiB = 107,9",
-       "107 volle Tage",
-       "Mit den Ersatzwerten: 600,00 / 6,00 = 100 volle Tage"
+       "90 %: 5,46 TiB · 0,9 = 4,914 TiB",
+       "Platz: 4,914 TiB − 4,30 TiB = 0,614 TiB",
+       "0,614 · 1.024 = 628,74 GiB"
       ],
       "hinweise": [
        {
-        "text": "Platz durch Zuwachs, auf volle Tage abgerundet",
+        "text": "Grenze minus Belegung, in GiB umgerechnet",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "eb",
+      "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der Speicher für die Kampagne reicht."
+       "Begründen Sie mit den Ergebnissen aus c) und d), warum das Skript neben der Belegung in Prozent auch die Tage bis zur Grenze melden soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45425,19 +44581,19 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein. Die Kampagne dauert 120 Tage; vorher muss ausgelagert oder erweitert werden, z. B. ältere Kampagnen in ein Langzeitarchiv verschieben oder größere Platten einbauen."
+       "Mit rund 5,79 GiB Zuwachs je Tag ist der Platz von 628,74 GiB nach gut 100 Tagen verbraucht, also noch während der 120 Tage der Kampagne. Die Belegung in Prozent zeigt nur den Stand, nicht wann die Grenze erreicht wird; die Restzeit in Tagen zeigt, ob die Auslagerung rechtzeitig geplant werden kann."
       ],
       "hinweise": [
        {
-        "text": "Vergleich mit 120 Tagen",
+        "text": "Restzeit aus Platz und Zuwachs, gut 100 Tage",
         "punkte": 1
        },
        {
-        "text": "Ergebnis: reicht nicht",
+        "text": "Vergleich mit den 120 Tagen der Kampagne",
         "punkte": 1
        },
        {
-        "text": "passende Maßnahme",
+        "text": "Prozentwert zeigt keinen Zeitpunkt, Auslagerung planbar",
         "punkte": 1
        }
       ]
@@ -45842,14 +44998,14 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Ein Alarm soll ausgelöst werden, sobald die wahre Oberflächentemperatur 200 °C erreichen kann. Berechnen Sie den höchsten Anzeigewert für die Alarmschwelle in °C (eine Nachkommastelle, abgerundet)."
+       "Ein Alarm soll ausgelöst werden, sobald die wahre Oberflächentemperatur 200 °C erreichen kann. Berechnen Sie den höchsten Anzeigewert für die Alarmschwelle in °C, auf ganze Grad abgerundet."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "°C",
-       "ergebnis": 196.0,
-       "toleranz": 0.05,
+       "ergebnis": 196,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -45857,7 +45013,7 @@
       ],
       "loesung": [
        "Die Anzeige kann bis zu 2 % unter der wahren Temperatur liegen: x · 1,02 = 200 °C",
-       "x = 200 / 1,02 = 196,078 °C, abgerundet 196,0 °C"
+       "x = 200 / 1,02 = 196,08 °C, abgerundet 196 °C"
       ],
       "hinweise": [
        {
@@ -45908,7 +45064,7 @@
    "firma": "Containerterminal Pollerkante",
    "ausgangssituation": [
     "Das Containerterminal Pollerkante schlägt Container um. Kräne, Torsysteme und Kameras hängen an 40 Industrial Switches. Ein Inventarskript in Python soll Switches, Ports und VLANs erfassen.",
-    "Die Daten sollen später in einer Datenbank mit festen Datentypen abgelegt werden. Das Skript soll auch die MAC-Adresstabellen sichern: jeder Switch hat bis zu 2.000 Einträge; ein Eintrag besteht aus MAC-Adresse, VLAN-ID, Portnummer und einem Zeitstempel als uint32."
+    "Je Port wird auch das zugeordnete VLAN nach IEEE 802.1Q erfasst; zulässig sind VLAN-IDs von 1 bis 4094."
    ],
    "anlagen": [
     {
@@ -45948,60 +45104,13 @@
       "for g in geraete:",
       "    print(g.beschreibung())"
      ]
-    },
-    {
-     "nr": "2",
-     "art": "tabelle",
-     "titel": "Datentypen",
-     "spalten": [
-      "Datentyp",
-      "Wertebereich",
-      "Speicherbedarf"
-     ],
-     "zeilen": [
-      [
-       "uint8",
-       "0 bis 255",
-       "1 Byte"
-      ],
-      [
-       "int8",
-       "−128 bis 127",
-       "1 Byte"
-      ],
-      [
-       "uint16",
-       "0 bis 65.535",
-       "2 Byte"
-      ],
-      [
-       "uint32",
-       "0 bis 4.294.967.295",
-       "4 Byte"
-      ],
-      [
-       "int32",
-       "−2.147.483.648 bis 2.147.483.647",
-       "4 Byte"
-      ],
-      [
-       "uint64",
-       "0 bis etwa 1,8 · 10^19",
-       "8 Byte"
-      ],
-      [
-       "Vorgabe",
-       "Bei gleichem Speicherbedarf den vorzeichenlosen Typ wählen, wenn keine negativen Werte vorkommen.",
-       "–"
-      ]
-     ]
     }
    ],
    "aufgabe": {
-    "titel": "Switch-Inventar eines Containerterminals mit Python-Klassen und passenden Datentypen erfassen",
-    "punkte": 27,
+    "titel": "Switch-Inventar eines Containerterminals mit Python-Klassen erfassen",
+    "punkte": 21,
     "einleitung": [
-     "Sie erklären und vervollständigen das Skript aus Anlage 1 und legen mit Anlage 2 die Datentypen fest."
+     "Sie erklären und vervollständigen das Skript aus Anlage 1."
     ],
     "teile": [
      {
@@ -46194,59 +45303,7 @@
       ]
      },
      {
-      "nr": "ea",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie mit Anlage 2 den kleinsten passenden Datentyp, wenn alle drei Größen als ganze Zahl gespeichert werden."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Größe",
-        "Datentyp"
-       ],
-       "zeilen": [
-        [
-         "VLAN-ID nach IEEE 802.1Q (nutzbar 1 bis 4094)",
-         {
-          "loesung": [
-           "uint16"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Portnummer (1 bis 52)",
-         {
-          "loesung": [
-           "uint8"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "MAC-Adresse (48 Bit)",
-         {
-          "loesung": [
-           "uint64"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "2"
-      ],
-      "loesung": [
-       "VLAN-ID: uint16 (größer als 255)",
-       "Portnummer: uint8",
-       "MAC-Adresse: uint64 (48 Bit passen nicht in 32 Bit, kein Typ mit 6 Byte)"
-      ]
-     },
-     {
-      "nr": "eb",
+      "nr": "e",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie mit der Bitzahl der VLAN-ID im 802.1Q-Tag die Obergrenze 4094."
@@ -46267,42 +45324,6 @@
        },
        {
         "text": "0 und 4095 reserviert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Speicherbedarf der MAC-Adresstabellen aller 40 Switches in MiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "MiB",
-       "ergebnis": 1.14,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1.22
-      },
-      "ersatzwert": {
-       "bezug": "1ea",
-       "text": "Falls Sie ea) nicht lösen konnten, rechnen Sie mit 16 Byte je Eintrag."
-      },
-      "loesung": [
-       "Eintrag: 8 + 2 + 1 + 4 = 15 Byte",
-       "40 · 2.000 · 15 Byte = 1.200.000 Byte",
-       "1.200.000 / 1.048.576 = 1,14 MiB",
-       "Mit dem Ersatzwert: 40 · 2.000 · 16 Byte / 1.048.576 = 1,22 MiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Größe eines Eintrags",
-        "punkte": 1
-       },
-       {
-        "text": "alle Einträge, durch 2 hoch 20",
         "punkte": 1
        }
       ]
