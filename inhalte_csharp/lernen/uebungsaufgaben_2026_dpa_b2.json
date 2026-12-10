@@ -34113,6 +34113,1396 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u610",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 610,
+   "firma": "Fitnesskette Pulsschlag",
+   "ausgangssituation": [
+    "Die Fitnesskette Pulsschlag sammelt Check-in-Daten, Trainingsdaten der Geräte und App-Nutzungsdaten in einem Data Lake. Heute belegen die Daten 4 TB."
+   ],
+   "aufgabe": {
+    "titel": "Wachstum des Data Lake einer Fitnessstudio-Kette vorausberechnen und die Kapazität planen",
+    "punkte": 24,
+    "einleitung": [
+     "Durch neue Studios und vernetzte Geräte wächst die Datenmenge jeden Monat um 5 % bezogen auf den Vormonat. Der Data Lake hat 20 TB nutzbare Kapazität; intern wird jede Datei dreifach gespeichert, damit der Ausfall einer Festplatte keine Daten vernichtet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Kapazitätsplanung nicht nur den heutigen Datenbestand betrachten darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Speicher muss für die ganze geplante Nutzungsdauer reichen, und eine Erweiterung braucht Vorlauf für Beschaffung und Einrichtung. Bei prozentualem Wachstum nimmt die Menge jeden Monat um einen größeren Betrag zu; wer nur den heutigen Bestand betrachtet, bemerkt den Engpass zu spät."
+      ],
+      "hinweise": [
+       {
+        "text": "ganze Nutzungsdauer, Vorlauf für Erweiterung, Wachstum nimmt zu",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rohspeicher, den die nutzbare Kapazität bei dreifacher Speicherung belegt (Angabe in TB)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 TB · 3 = 60 TB Rohspeicher"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Kapazität mal Zahl der Kopien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Datenbestand. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "nach Monaten",
+        "Bestand in TB"
+       ],
+       "zeilen": [
+        [
+         "12",
+         {
+          "loesung": [
+           "7,18",
+           "7.18"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "24",
+         {
+          "loesung": [
+           "12,90",
+           "12.90"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "36",
+         {
+          "loesung": [
+           "23,17",
+           "23.17"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Bestand nach n Monaten = 4 TB · 1,05^n.",
+       "12 Monate: 4 · 1,79586 = 7,18 TB. 24 Monate: 4 · 3,22510 = 12,90 TB. 36 Monate: 4 · 5,79182 = 23,17 TB."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, nach wie vielen vollen Monaten die nutzbare Kapazität erstmals überschritten wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 33,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 1,05^n > 20, also 1,05^n > 5; nach 32 Monaten 19,06 TB, nach 33 Monaten 20,01 TB, also nach 33 Monaten"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung 1,05^n > 5 aufgestellt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Fortschreibung mit dem gleichbleibenden Zuwachs des ersten Monats (0,2 TB je Monat) den Engpass zu spät erwartet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei gleichbleibendem Zuwachs wären 20 TB erst nach 80 Monaten erreicht. Tatsächlich wächst der Bestand um 5 % des jeweils größeren Vormonats, der monatliche Zuwachs steigt also ständig; die Grenze ist schon nach 33 Monaten erreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Zuwachs steigt mit dem Bestand (exponentiell), lineare Rechnung unterschätzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Kette das Wachstum begrenzt, ohne wichtige Auswertungen zu verlieren."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Rohdaten der Geräte werden nach einer festen Frist zu Tages- oder Wochenwerten verdichtet, die Einzelmessungen danach gelöscht.",
+       "Daten werden komprimiert im Spaltenformat (z. B. Parquet) statt als JSON oder CSV gespeichert.",
+       "Für jede Datenquelle wird geprüft, ob sie ausgewertet wird; nicht genutzte Daten werden nicht mehr gesammelt (Datensparsamkeit). Selten genutzte ältere Daten wandern in eine günstigere Speicherklasse.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Verdichtung nach Frist",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. komprimiertes Spaltenformat",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nicht genutzte Daten nicht mehr sammeln oder günstigere Speicherklasse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Datenbestand nach 48 Monaten in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 41.61,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 1,05^48 = 4 · 10,40127 = 41,61 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel 4 · 1,05^48",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Die IT schlägt vor, die nutzbare Kapazität jetzt auf 40 TB zu verdoppeln, damit sie für die nächsten 48 Monate reicht. Begründen Sie, ob der Vorschlag ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Vorschlag reicht nicht ganz: Nach 48 Monaten liegen 41,61 TB vor, also mehr als 40 TB. Die Kapazität ist schon nach 47 bis 48 Monaten erschöpft; ohne Maßnahmen gegen das Wachstum muss die Kette mehr planen oder rechtzeitig nachrüsten."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht nicht, Bestand nach 48 Monaten über 40 TB",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u611",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 611,
+   "firma": "Energiegenossenschaft Wolkenhof",
+   "ausgangssituation": [
+    "Die Energiegenossenschaft Wolkenhof speichert im Data Warehouse die Historie der Tarife ihrer Mitglieder als Dimension mit Gültigkeitszeitraum (Slowly Changing Dimension Typ 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Dimension dim_mitglied",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "dim_mitglied",
+       "spalten": [
+        {
+         "name": "sk",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "mitglied_nr",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tarif",
+         "typ": "TEXT"
+        },
+        {
+         "name": "gueltig_von",
+         "typ": "TEXT"
+        },
+        {
+         "name": "gueltig_bis",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         501,
+         "Ahrens",
+         "Basis",
+         "2025-01-01",
+         "2026-02-28"
+        ],
+        [
+         2,
+         501,
+         "Ahrens",
+         "Öko",
+         "2026-03-01",
+         "9999-12-31"
+        ],
+        [
+         3,
+         502,
+         "Bergmann",
+         "Öko",
+         "2025-06-01",
+         "9999-12-31"
+        ],
+        [
+         4,
+         503,
+         "Claasen",
+         "Basis",
+         "2025-03-01",
+         "2026-03-31"
+        ],
+        [
+         5,
+         503,
+         "Claasen",
+         "Wärme",
+         "2026-04-01",
+         "9999-12-31"
+        ],
+        [
+         6,
+         504,
+         "Dietz",
+         "Wärme",
+         "2026-03-31",
+         "9999-12-31"
+        ],
+        [
+         7,
+         505,
+         "Engel",
+         "Basis",
+         "2026-05-10",
+         "9999-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Tarifstand der Mitglieder einer Energiegenossenschaft zum Stichtag aus der Historie abfragen",
+    "punkte": 23,
+    "einleitung": [
+     "Bei einer Tarifänderung wird die alte Zeile beendet und eine neue angelegt. Beide Grenzen gehören zum Gültigkeitszeitraum; die aktuell gültige Zeile hat gueltig_bis = 9999-12-31. Anlage 1 zeigt die Dimension."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Historisierung nach Typ 2 für die Nachvollziehbarkeit von Berichten wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei Typ 2 bleibt jeder frühere Zustand mit seinem Gültigkeitszeitraum erhalten. Ein Bericht über einen vergangenen Monat liefert deshalb auch später dieselben Zahlen, und Tarifwechsel lassen sich auswerten."
+      ],
+      "hinweise": [
+       {
+        "text": "frühere Zustände bleiben erhalten, alte Berichte wiederholbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge, wenn der Tarif stattdessen einfach überschrieben wird (Typ 1)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der alte Wert geht verloren. Alle Auswertungen zeigen rückwirkend den heutigen Tarif; frühere Berichte lassen sich nicht mehr nachvollziehen, und Tarifwechsel sind nicht mehr erkennbar."
+      ],
+      "hinweise": [
+       {
+        "text": "alter Wert verloren, Auswertungen zeigen rückwirkend den heutigen Tarif",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der Mitglieder je Tarif zum Stichtag 2026-03-31 liefert (Spalten tarif, mitglieder)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_von <= '2026-03-31' AND gueltig_bis >= '2026-03-31' GROUP BY tarif",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied GROUP BY tarif",
+        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_bis = '9999-12-31' GROUP BY tarif",
+        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_von <= '2026-03-31' AND gueltig_bis > '2026-03-31' GROUP BY tarif",
+        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_von < '2026-03-31' AND gueltig_bis >= '2026-03-31' GROUP BY tarif"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT tarif, COUNT(*) AS mitglieder",
+       "FROM dim_mitglied",
+       "WHERE gueltig_von <= '2026-03-31' AND gueltig_bis >= '2026-03-31'",
+       "GROUP BY tarif;",
+       "Gleichwertig: WHERE '2026-03-31' BETWEEN gueltig_von AND gueltig_bis.",
+       "Ergebnis: Basis 1 (Claasen, letzter Tag), Öko 2 (Ahrens, Bergmann), Wärme 1 (Dietz, erster Tag). Engel ist erst ab Mai Mitglied."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung auf beide Grenzen des Gültigkeitszeitraums",
+        "punkte": 1
+       },
+       {
+        "text": "Grenzen eingeschlossen (<= und >=)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der Mitglieder je Tarif für den aktuellen Stand liefert (Spalten tarif, mitglieder)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_bis = '9999-12-31' GROUP BY tarif",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied GROUP BY tarif"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT tarif, COUNT(*) AS mitglieder",
+       "FROM dim_mitglied",
+       "WHERE gueltig_bis = '9999-12-31'",
+       "GROUP BY tarif;",
+       "Ergebnis: Basis 1 (Engel), Öko 2 (Ahrens, Bergmann), Wärme 2 (Claasen, Dietz)."
+      ],
+      "hinweise": [
+       {
+        "text": "nur die aktuell gültigen Zeilen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ein Analyst zählt alle Zeilen je Tarif ohne Bedingung auf den Gültigkeitszeitraum. Ermitteln Sie die Zahl der Zeilen, die er insgesamt zählt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Basis 3, Öko 2, Wärme 2, zusammen 7 Zeilen bei nur 5 Mitgliedern"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler des Analysten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jede historische Zeile zählt mit. Mitglieder mit Tarifwechsel wie Ahrens und Claasen werden doppelt gezählt, frühere Tarife erscheinen als heutige Kunden."
+      ],
+      "hinweise": [
+       {
+        "text": "historische Zeilen zählen mit, Mitglieder mit Wechsel doppelt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine View v_mitglied_aktuell, die Fachanwendern nur den aktuellen Tarif jedes Mitglieds zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "CREATE VIEW v_mitglied_aktuell AS",
+       "SELECT mitglied_nr, name, tarif, gueltig_von",
+       "FROM dim_mitglied",
+       "WHERE gueltig_bis = '9999-12-31';"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE VIEW v_mitglied_aktuell AS SELECT",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung gueltig_bis = '9999-12-31'",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u612",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 612,
+   "firma": "Buchhandlung Leseinsel",
+   "ausgangssituation": [
+    "In der Buchhandlung Leseinsel nennen Vertrieb und Marketing in derselben Sitzung verschiedene Zahlen für „aktive Kunden“."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kunden und Käufe",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kd",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "newsletter",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         0
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         7,
+         0
+        ]
+       ]
+      },
+      {
+       "name": "kauf",
+       "spalten": [
+        {
+         "name": "kauf_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kd",
+         "typ": "INTEGER",
+         "fk": "kunde.kd"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-08-10"
+        ],
+        [
+         2,
+         2,
+         "2025-07-01"
+        ],
+        [
+         3,
+         3,
+         "2026-02-15"
+        ],
+        [
+         4,
+         3,
+         "2026-09-20"
+        ],
+        [
+         5,
+         5,
+         "2025-11-30"
+        ],
+        [
+         6,
+         6,
+         "2025-09-15"
+        ],
+        [
+         7,
+         7,
+         "2025-10-01"
+        ],
+        [
+         8,
+         6,
+         "2026-04-01"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unterschiedliche Definitionen von aktiven Kunden in einer Buchhandlung per SQL sichtbar machen",
+    "punkte": 22,
+    "einleitung": [
+     "Der Vertrieb zählt Kunden mit mindestens einem Kauf in den letzten 12 Monaten, also ab 2025-10-01. Das Marketing zählt Kunden mit Newsletter-Abo oder mit einem Kauf in den letzten 6 Monaten, also ab 2026-04-01. Stichtag ist der 2026-10-01; Käufe am ersten Tag eines Zeitraums zählen mit. Anlage 1 zeigt die Daten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Geschäftsglossar zur Vergleichbarkeit und Wiederverwendung von Kennzahlen beiträgt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Geschäftsglossar ist ein verbindliches Verzeichnis fachlicher Begriffe mit Definition, Berechnungsregel, verantwortlicher Person und Datenquelle. Gilt überall dieselbe Definition, lassen sich Zahlen verschiedener Berichte vergleichen, und eine Kennzahl wird einmal festgelegt und überall wiederverwendet."
+      ],
+      "hinweise": [
+       {
+        "text": "verbindliche Definition mit Regel und Verantwortlichem, Berichte vergleichbar, einmal festlegen und wiederverwenden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beide Abteilungen trotz verschiedener Zahlen richtig rechnen können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Beide verwenden denselben Begriff für verschiedene Dinge: Der Vertrieb meint kaufende Kunden, das Marketing erreichbare Kunden. Jede Zahl ist nach ihrer eigenen Definition richtig; der Widerspruch entsteht nur durch den gemeinsamen Namen."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Begriff, verschiedene Definitionen, jede Zahl für sich richtig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der aktiven Kunden nach der Definition des Vertriebs liefert (Spalte anzahl)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COUNT(DISTINCT kd) AS anzahl FROM kauf WHERE datum >= '2025-10-01'",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT COUNT(DISTINCT kd) AS anzahl FROM kauf WHERE datum >= '2026-04-01'",
+        "SELECT COUNT(kd) AS anzahl FROM kauf WHERE datum >= '2025-10-01'",
+        "SELECT COUNT(DISTINCT kd) AS anzahl FROM kauf WHERE datum > '2025-10-01'"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(DISTINCT kd) AS anzahl",
+       "FROM kauf",
+       "WHERE datum >= '2025-10-01';",
+       "Ergebnis: 5 (Kunden 1, 3, 5, 6 und 7). Kunde 3 hat zwei Käufe und zählt durch DISTINCT nur einmal; Kunde 7 kaufte am ersten Tag des Zeitraums."
+      ],
+      "hinweise": [
+       {
+        "text": "DISTINCT, damit Kunden mit mehreren Käufen einmal zählen",
+        "punkte": 1
+       },
+       {
+        "text": "Datumsgrenze eingeschlossen (>=)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der aktiven Kunden nach der Definition des Marketings liefert (Spalte anzahl)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COUNT(*) AS anzahl FROM kunde k WHERE k.newsletter = 1 OR EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum >= '2026-04-01')",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT COUNT(*) AS anzahl FROM kunde k WHERE k.newsletter = 1 AND EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum >= '2026-04-01')",
+        "SELECT COUNT(*) AS anzahl FROM kunde k JOIN kauf f ON f.kd = k.kd WHERE k.newsletter = 1 OR f.datum >= '2026-04-01'",
+        "SELECT COUNT(*) AS anzahl FROM kunde k WHERE k.newsletter = 1 OR EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum > '2026-04-01')"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(*) AS anzahl",
+       "FROM kunde k",
+       "WHERE k.newsletter = 1",
+       "   OR EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum >= '2026-04-01');",
+       "Gleichwertig: COUNT(DISTINCT k.kd) mit LEFT JOIN auf kauf.",
+       "Ergebnis: 5 (Kunden 1, 2, 3, 4 und 6)."
+      ],
+      "hinweise": [
+       {
+        "text": "ODER-Verknüpfung von Newsletter und Kauf",
+        "punkte": 1
+       },
+       {
+        "text": "jeder Kunde nur einmal gezählt (EXISTS oder DISTINCT)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kunden, die nur nach einer der beiden Definitionen aktiv sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+       ],
+       "richtig": [
+        1,
+        3,
+        4,
+        6
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nur Vertrieb: Kunden 5 und 7 (Kauf im Zeitraum, kein Newsletter, kein Kauf seit April). Nur Marketing: Kunden 2 und 4 (Newsletter, aber kein Kauf in den letzten 12 Monaten). Kunden 1, 3 und 6 sind nach beiden aktiv."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, wie die Buchhandlung zu einheitlichen Begriffen kommt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Data Steward bringt Vertrieb und Marketing zusammen; sie legen getrennte Begriffe fest, z. B. „kaufaktiver Kunde (12 Monate)“ und „erreichbarer Kunde (Newsletter)“.",
+       "Die Begriffe werden mit Berechnungsregel und verantwortlicher Person ins Glossar eingetragen und als gemeinsame Views umgesetzt; Berichte verwenden nur noch diese Views.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. getrennte Begriffe gemeinsam festlegen",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. ins Glossar eintragen und als gemeinsame Views umsetzen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u613",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 613,
+   "firma": "Reiseveranstalter Wanderkompass",
+   "ausgangssituation": [
+    "Beim Reiseveranstalter Wanderkompass liefert das Team Buchungssysteme jeden Morgen das Datenprodukt „buchungen_tag“ an das Controlling. Daraus entsteht um 6:30 Uhr der Tagesbericht für die Geschäftsführung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Lieferprotokoll",
+     "spalten": [
+      "Tag",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+     ],
+     "zeilen": [
+      [
+       "Ankunft",
+       "05:40",
+       "05:52",
+       "06:25",
+       "05:30",
+       "06:00",
+       "07:10",
+       "05:45",
+       "05:50",
+       "06:05",
+       "05:35"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Liefertreue des täglichen Buchungsdatenprodukts eines Reiseveranstalters mit einem Datenvertrag absichern",
+    "punkte": 21,
+    "einleitung": [
+     "Mündlich ist vereinbart, dass die Daten bis einschließlich 6:00 Uhr bereitstehen; geplant ist eine schriftliche Zusage von 95 % pünktlicher Lieferungen. Im Oktober wurde ohne Ankündigung die Spalte „reisepreis“ in „preis_brutto“ umbenannt, der Bericht brach ab. Anlage 1 zeigt das Lieferprotokoll der letzten 10 Arbeitstage."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Datenvertrag (Data Contract) zwischen Lieferant und Abnehmer eines Datenprodukts ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Datenvertrag ist eine schriftliche, möglichst maschinenlesbare Vereinbarung über ein Datenprodukt. Er legt fest, was der Lieferant zusagt und worauf sich der Abnehmer verlassen kann."
+      ],
+      "hinweise": [
+       {
+        "text": "schriftliche, maschinenlesbare Vereinbarung über Zusagen des Lieferanten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Inhalte eines Datenvertrags."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schema mit Spaltennamen, Datentypen und Bedeutung",
+       "Bereitstellungszeit und Aktualität",
+       "Qualitätsregeln",
+       "Verantwortliche auf beiden Seiten",
+       "Verfahren und Fristen für Änderungen",
+       "Zugriffsrechte und Klassifizierung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Liefertreue als Anteil pünktlicher Lieferungen in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 70,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Pünktlich bis einschließlich 6:00 Uhr: Tage 1, 2, 4, 5, 7, 8 und 10, also 7 von 10 = 70 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Tag 5 mit 06:00 als pünktlich gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Verspätung der verspäteten Lieferungen in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 33.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Tag 3: 25 Minuten, Tag 6: 70 Minuten, Tag 9: 5 Minuten; (25 + 70 + 5) / 3 = rund 33,3 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "nur die drei verspäteten Tage gemittelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Team die geplante Zusage jetzt unterschreiben sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die Liefertreue liegt deutlich unter 95 %, an Tag 6 kam die Lieferung sogar erst nach dem Berichtstermin. Erst wenn die Ursachen der Verspätungen behoben sind, z. B. lange Ladeprozesse, ist die Zusage einzuhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, deutlich unter der Zusage, erst Ursachen beheben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln, nach denen Schemaänderungen wie die Umbenennung künftig ablaufen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Änderungen werden mit fester Frist vorher angekündigt, z. B. vier Wochen.",
+       "Nicht abwärtskompatible Änderungen erhalten eine neue Version des Datenprodukts; die alte Spalte bleibt eine Übergangszeit parallel bestehen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Ankündigung mit Frist",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. neue Version, alte Spalte bleibt übergangsweise",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine technische Prüfung, die einen Bruch des Vertrags vor der Bereitstellung erkennt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Vor jeder Bereitstellung vergleicht ein automatischer Test das tatsächliche Schema und die Qualitätsregeln mit dem Datenvertrag. Weicht etwas ab, wird die Lieferung angehalten und beide Teams werden benachrichtigt, statt fehlerhafte Daten bereitzustellen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Prüfung mit Beschreibung, z. B. automatischer Vergleich mit dem Vertrag vor Bereitstellung, bei Abweichung anhalten und melden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u614",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 614,
+   "firma": "Maschinenbau Spindelwerk GmbH",
+   "ausgangssituation": [
+    "Die Maschinenbau Spindelwerk GmbH hat bei einer Prüfung erfahren, dass eine Person Lieferanten anlegen und zugleich Zahlungen freigeben konnte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Rollen und Konflikte",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "zuordnung",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "benutzer",
+         "typ": "TEXT"
+        },
+        {
+         "name": "rolle",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "meier",
+         "lieferant_anlegen"
+        ],
+        [
+         2,
+         "meier",
+         "bestellung_anlegen"
+        ],
+        [
+         3,
+         "schulz",
+         "zahlung_freigeben"
+        ],
+        [
+         4,
+         "schulz",
+         "lieferant_anlegen"
+        ],
+        [
+         5,
+         "otto",
+         "bestellung_anlegen"
+        ],
+        [
+         6,
+         "otto",
+         "wareneingang_buchen"
+        ],
+        [
+         7,
+         "kaya",
+         "rechnung_pruefen"
+        ],
+        [
+         8,
+         "kaya",
+         "zahlung_freigeben"
+        ],
+        [
+         9,
+         "lang",
+         "zahlung_freigeben"
+        ]
+       ]
+      },
+      {
+       "name": "konflikt",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "rolle_a",
+         "typ": "TEXT"
+        },
+        {
+         "name": "rolle_b",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "lieferant_anlegen",
+         "zahlung_freigeben"
+        ],
+        [
+         2,
+         "bestellung_anlegen",
+         "wareneingang_buchen"
+        ],
+        [
+         3,
+         "rechnung_pruefen",
+         "zahlung_freigeben"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unvereinbare Rollen im Einkauf eines Maschinenbauers per SQL aufdecken",
+    "punkte": 20,
+    "einleitung": [
+     "Unvereinbare Rollenpaare sollen nie bei derselben Person liegen (Funktionstrennung). Anlage 1 zeigt die Rollenzuordnung und die unvereinbaren Paare."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip der Funktionstrennung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Kritische Schritte eines Vorgangs werden von verschiedenen Personen ausgeführt, damit sie sich gegenseitig kontrollieren. So fallen Betrug und unbeabsichtigte Fehler auf."
+      ],
+      "hinweise": [
+       {
+        "text": "kritische Schritte auf verschiedene Personen verteilt, gegenseitige Kontrolle",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie am Beispiel „Lieferant anlegen und Zahlung freigeben“, welches Risiko die Funktionstrennung verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Wer beides darf, kann einen erfundenen Lieferanten mit eigener Bankverbindung anlegen und an ihn zahlen, ohne dass eine zweite Person beteiligt ist. Die Trennung verhindert diesen Betrug."
+      ],
+      "hinweise": [
+       {
+        "text": "erfundener Lieferant mit eigener Bankverbindung, Zahlung ohne zweite Person",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Benutzer mit einem unvereinbaren Rollenpaar und das Paar liefert (Spalten benutzer, rolle_a, rolle_b)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT z1.benutzer, k.rolle_a, k.rolle_b FROM konflikt k JOIN zuordnung z1 ON z1.rolle = k.rolle_a JOIN zuordnung z2 ON z2.rolle = k.rolle_b AND z2.benutzer = z1.benutzer",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT z1.benutzer, k.rolle_a, k.rolle_b FROM konflikt k JOIN zuordnung z1 ON z1.rolle = k.rolle_a JOIN zuordnung z2 ON z2.rolle = k.rolle_b",
+        "SELECT z1.benutzer, k.rolle_a, k.rolle_b FROM konflikt k JOIN zuordnung z1 ON z1.rolle = k.rolle_a"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT z1.benutzer, k.rolle_a, k.rolle_b",
+       "FROM konflikt k",
+       "JOIN zuordnung z1 ON z1.rolle = k.rolle_a",
+       "JOIN zuordnung z2 ON z2.rolle = k.rolle_b AND z2.benutzer = z1.benutzer;",
+       "Ergebnis: kaya (rechnung_pruefen, zahlung_freigeben), otto (bestellung_anlegen, wareneingang_buchen), schulz (lieferant_anlegen, zahlung_freigeben)."
+      ],
+      "hinweise": [
+       {
+        "text": "zuordnung zweimal verbunden (je Rolle des Paars)",
+        "punkte": 1
+       },
+       {
+        "text": "gleicher Benutzer in beiden Zuordnungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Benutzer mit Konflikt in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "kaya, otto und schulz von fünf Benutzern (meier, schulz, otto, kaya, lang): 3 / 5 = 60 %"
+      ],
+      "hinweise": [
+       {
+        "text": "fünf verschiedene Benutzer als Grundwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, je eine zum Auflösen der gefundenen Konflikte und zum Verhindern neuer Konflikte schon bei der Vergabe einer Rolle."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auflösen: Für jeden Konflikt wird eine der beiden Rollen entzogen und einer anderen Person übertragen; die Führungskraft entscheidet, welche Rolle zur Stelle passt.",
+       "Verhindern: Das Berechtigungssystem prüft bei jeder Vergabe gegen die Tabelle konflikt und lehnt ein unvereinbares Paar ab oder verlangt eine dokumentierte Ausnahmegenehmigung."
+      ],
+      "hinweise": [
+       {
+        "text": "Auflösen: eine Rolle entziehen und anderer Person geben",
+        "punkte": 2
+       },
+       {
+        "text": "Verhindern: Prüfung gegen konflikt bei der Vergabe, sonst Ablehnung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie ein Vorgehen für ein kleines Team, in dem nicht genug Personal für eine Trennung aller Rollen da ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Statt Rollen zu trennen, wird jeder kritische Vorgang nach dem Vier-Augen-Prinzip bestätigt: Eine Zahlung wird erst wirksam, wenn eine zweite Person sie freigibt. Zusätzlich prüft die Leitung regelmäßig alle Vorgänge, bei denen dieselbe Person beide Schritte ausgeführt hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Vier-Augen-Prinzip je Vorgang oder nachträgliche Kontrolle durch die Leitung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
