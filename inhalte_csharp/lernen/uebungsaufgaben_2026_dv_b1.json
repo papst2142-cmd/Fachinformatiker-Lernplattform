@@ -1236,12 +1236,12 @@
        "einheit": "Fenster",
        "ergebnis": 3,
        "toleranz": 0,
-       "ersatz_ergebnis": 3,
+       "ersatz_ergebnis": 4,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ea",
-       "text": "Falls Sie ea) nicht lösen konnten, rechnen Sie mit 8 Anlagen je Fenster."
+       "text": "Falls Sie ea) nicht lösen konnten, rechnen Sie mit 5 Anlagen je Fenster."
       },
       "loesung": [
        "Pilot 1 Anlage, danach 13 Anlagen in 9 + 4: 3 Wartungsfenster (ohne Pilot würden 2 Fenster mit 9 + 5 reichen)"
@@ -4136,7 +4136,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "dezimal",
        "ergebnis": 2645,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -5113,12 +5113,12 @@
        "einheit": "Arbeitstage",
        "ergebnis": 2,
        "toleranz": 0,
-       "ersatz_ergebnis": 2,
+       "ersatz_ergebnis": 3,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 20 h."
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 30 h."
       },
       "loesung": [
        "Kapazität: 2 Personen · 6 h = 12 h je Tag",
@@ -11904,7 +11904,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "TEC",
        "ergebnis": 136,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -11953,7 +11953,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "TEC",
        "ergebnis": 126,
        "toleranz": 0,
        "ersatz_ergebnis": 130,
@@ -12004,7 +12004,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "Sendefehler",
        "ergebnis": 17,
        "toleranz": 0,
        "ersatz_ergebnis": 16,
@@ -12371,7 +12371,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "dezimal",
        "ergebnis": 101,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -18756,7 +18756,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "WKC",
        "ergebnis": 16,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -19629,7 +19629,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "Stufe",
        "ergebnis": 30,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -19656,7 +19656,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "Stufe",
        "ergebnis": 31,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -25114,7 +25114,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
+       "einheit": "Faktor",
        "ergebnis": 1071.43,
        "toleranz": 0,
        "ersatz_ergebnis": 1000,
