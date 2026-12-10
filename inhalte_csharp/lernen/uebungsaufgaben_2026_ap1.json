@@ -599,31 +599,32 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Ein Modul DDR4-3200 führt 3.200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte) (eine Nachkommastelle)."
+       "Auf dem neuen Modul steht „DDR4-3200 CL22“: 3.200 Millionen Übertragungen je Sekunde, zwei Übertragungen je Takt und 22 Takte Wartezeit bis zur ersten Antwort. Berechnen Sie diese Wartezeit in ns (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "GB/s",
-       "ergebnis": 25.6,
-       "toleranz": 0.05,
+       "einheit": "ns",
+       "ergebnis": 13.75,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "64 Bit = 8 Byte",
-       "3.200 · 10⁶ /s · 8 Byte = 25,6 · 10⁹ Byte/s = 25,6 GB/s"
+       "Takt: 3200 MT/s / 2 = 1600 MHz",
+       "Dauer eines Takts: 1 / (1.600 · 10⁶ /s) = 0,625 ns",
+       "22 · 0,625 ns = 13,75 ns"
       ],
       "hinweise": [
        {
-        "text": "64 Bit in 8 Byte umgerechnet",
+        "text": "Taktfrequenz 1600 MHz",
         "punkte": 1
        },
        {
-        "text": "Übertragungen je Sekunde mit 8 Byte malgenommen",
+        "text": "Dauer eines Takts",
         "punkte": 1
        },
        {
-        "text": "Byte je Sekunde mit 10⁹ in GB/s umgerechnet",
+        "text": "mit 22 Takten multipliziert",
         "punkte": 1
        }
       ]
@@ -19701,22 +19702,23 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Stufen je Farbkanal."
+       "Berechnen Sie die Anzahl der Farben, die mit drei Farbkanälen zu je 8 Bit darstellbar sind."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Stufen",
-       "ergebnis": 256,
+       "einheit": "Farben",
+       "ergebnis": 16777216,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 Bit je Kanal: 2⁸ = 256 Stufen (0 bis 255)"
+       "je Kanal 2⁸ = 256 Stufen",
+       "256 · 256 · 256 = 2²⁴ = 16.777.216 Farben"
       ],
       "hinweise": [
        {
-        "text": "8 Bit je Kanal",
+        "text": "Stufen je Kanal hoch drei bzw. 2²⁴",
         "punkte": 1
        }
       ]
@@ -32269,34 +32271,38 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die kritische Menge, ab der die Eigenleistung günstiger ist als die Fremdleistung, auf ganze Geräte aufgerundet.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 50,00 € je Gerät."
+       "Die Geräte sollen in 5 Arbeitstagen zu je 8 Stunden bereitstehen. Berechnen Sie die Anzahl der Techniker, die dafür gleichzeitig arbeiten müssen.",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit einer gesamten Technikerzeit von 130 h."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Geräte",
-       "ergebnis": 156,
+       "einheit": "Techniker",
+       "ergebnis": 3,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 191
+       "ersatz_ergebnis": 4
       },
       "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (einer gesamten Technikerzeit von 130 h) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "Ersparnis je Gerät: 72,00 € − 45,00 € = 27,00 €",
-       "4.200,00 € / 27,00 € = 155,6, aufgerundet also 156 Geräte",
-       "Mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät): 4.200,00 € / (72,00 € − 50,00 €) = 190,9, aufgerundet 191 Geräte"
+       "Arbeitszeit eines Technikers in 5 Tagen: 5 · 8 h = 40 h",
+       "90 h / 40 h = 2,25, aufgerundet 3 Techniker",
+       "Mit dem Vorgabewert (einer gesamten Technikerzeit von 130 h): 130 h / 40 h = 3,25, aufgerundet 4 Techniker"
       ],
       "hinweise": [
        {
-        "text": "Ersparnis je Gerät 27,00 €",
+        "text": "Arbeitszeit eines Technikers 40 h",
         "punkte": 1
        },
        {
-        "text": "einmalige Kosten durch die Ersparnis je Gerät geteilt",
+        "text": "gesamte Technikerzeit durch diese Arbeitszeit geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Techniker aufgerundet",
         "punkte": 1
        }
       ]
@@ -32305,39 +32311,33 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Im nächsten Jahr kommen 100 Geräte dazu. Berechnen Sie für insgesamt 220 Geräte die Ersparnis der Eigenleistung in Prozent der Kosten der Fremdleistung (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Technikerkosten von 50,00 € je Gerät."
+       "Berechnen Sie den Anteil der einmaligen Kosten an den Kosten der Eigenleistung in Prozent (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit Kosten der Eigenleistung von 10.500,00 €."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 10.98,
+       "ergebnis": 43.75,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4.04
+       "ersatz_ergebnis": 40.00
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (Kosten der Eigenleistung von 10.500,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "Eigenleistung: 4.200,00 € + 220 · 45,00 € = 14.100,00 €",
-       "Fremdleistung: 220 · 72,00 € = 15.840,00 €",
-       "Ersparnis: 15.840,00 € − 14.100,00 € = 1.740,00 €; 1.740,00 € / 15.840,00 € · 100 % = 10,98 %",
-       "Mit dem Vorgabewert (Technikerkosten von 50,00 € je Gerät): 4.200,00 € + 220 · 50,00 € = 15.200,00 €; (15.840,00 € − 15.200,00 €) / 15.840,00 € · 100 % = 4,04 %"
+       "4.200,00 € / 9.600,00 € · 100 % = 43,75 %",
+       "Mit dem Vorgabewert (Kosten der Eigenleistung von 10.500,00 €): 4.200,00 € / 10.500,00 € · 100 % = 40,00 %"
       ],
       "hinweise": [
        {
-        "text": "Kosten der Eigenleistung für 220 Geräte",
+        "text": "einmalige Kosten durch die Kosten der Eigenleistung geteilt",
         "punkte": 1
        },
        {
-        "text": "Kosten der Fremdleistung für 220 Geräte",
-        "punkte": 1
-       },
-       {
-        "text": "Ersparnis durch die Kosten der Fremdleistung geteilt",
+        "text": "in Prozent umgerechnet",
         "punkte": 1
        }
       ]
@@ -32359,7 +32359,6 @@
        "Know-how bleibt im Haus",
        "Qualität und Einheitlichkeit der Einrichtung",
        "Abhängigkeit vom Händler",
-       "Datenschutz, wenn der Händler Zugangsdaten oder Lizenzschlüssel erhält",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -32376,7 +32375,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit der Deployment-Lösung lassen sich später Neuinstallationen und Ersatzgeräte schnell einrichten. Alle Geräte erhalten dasselbe geprüfte Image. Die einmaligen Kosten verteilen sich auf jedes weitere Gerät, die Lösung wird mit jeder Installation günstiger."
+       "Mit der Deployment-Lösung lassen sich später Neuinstallationen und Ersatzgeräte schnell einrichten. Alle Geräte erhalten dasselbe geprüfte Image. Updates und neue Programme lassen sich zentral auf alle Geräte verteilen."
       ],
       "hinweise": [
        {
@@ -32388,7 +32387,7 @@
         "punkte": 1
        },
        {
-        "text": "die einmaligen Kosten verteilen sich auf mehr Geräte, die Lösung wird mit jeder Installation günstiger",
+        "text": "Updates und neue Programme lassen sich zentral auf alle Geräte verteilen",
         "punkte": 1
        }
       ]
@@ -32397,7 +32396,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Begriff kritische Menge bei einem Kostenvergleich."
+       "Erläutern Sie, was die Kanzlei mit dem Händler regeln muss, wenn er die Geräte mit Zugangsdaten und Lizenzschlüsseln der Kanzlei einrichtet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32406,15 +32405,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die kritische Menge ist die Stückzahl, bei der beide Varianten gleich viel kosten. Oberhalb dieser Menge ist die Variante mit einmaligen Kosten und niedrigeren Kosten je Stück günstiger, unterhalb die Variante ohne einmalige Kosten."
+       "Der Händler erhält nur die Zugangsdaten, die er für das Staging braucht, z. B. ein eigenes, befristetes Konto für die Aufnahme in die Domäne, das danach gesperrt wird. Schriftlich wird vereinbart, dass er Zugangsdaten und Lizenzschlüssel vertraulich behandelt und nach dem Auftrag löscht."
       ],
       "hinweise": [
        {
-        "text": "Menge, bei der beide Varianten gleich viel kosten",
+        "text": "der Händler erhält nur die nötigen Zugangsdaten, z. B. ein eigenes befristetes Konto für die Aufnahme in die Domäne",
         "punkte": 2
        },
        {
-        "text": "darüber ist die Variante mit Fixkosten und niedrigeren Kosten je Stück günstiger",
+        "text": "Vertraulichkeit und Löschung der Daten nach dem Auftrag werden schriftlich vereinbart",
         "punkte": 1
        }
       ]
@@ -32458,9 +32457,9 @@
    "bereich": "ap1",
    "thema": "Projektplanung",
    "herkunft": 111,
-   "firma": "Bauplanung Westerholt",
+   "firma": "Tragwerksbüro Lotwinkel",
    "ausgangssituation": [
-    "Die Bauplanung Westerholt braucht einen neuen Server mit Speichersystem für 4 Jahre (48 Monate). Zwei Varianten stehen zur Wahl:",
+    "Das Tragwerksbüro Lotwinkel braucht einen neuen Server mit Speichersystem für 4 Jahre (48 Monate). Zwei Varianten stehen zur Wahl:",
     "Kauf: 14.000,00 €, Wartungsvertrag 600,00 € im Jahr. Das Geld läge sonst auf einem Konto mit 3 % Zinsen im Jahr (vereinfacht ohne Zinseszins). Nach 4 Jahren wird der Server für 1.000,00 € verkauft.",
     "Leasing: Sonderzahlung 1.400,00 € zu Beginn, danach 48 Monatsraten zu 290,00 € einschließlich Wartung. Am Ende wird der Server zurückgegeben."
    ],
@@ -32534,29 +32533,22 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittlichen Kosten des Kaufs je Monat in € (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Gesamtkosten des Kaufs von 18.000,00 €."
+       "Berechnen Sie den Leasingfaktor, also die Monatsrate in Prozent des Kaufpreises (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 355.83,
+       "einheit": "%",
+       "ergebnis": 2.07,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 375.00
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Gesamtkosten des Kaufs von 18.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "17.080,00 € / 48 = 355,83 €",
-       "Mit dem Vorgabewert (Gesamtkosten des Kaufs von 18.000,00 €): 18.000,00 € / 48 = 375,00 €"
+       "290,00 € / 14.000,00 € · 100 % = 2,07 %"
       ],
       "hinweise": [
        {
-        "text": "Gesamtkosten durch 48 Monate geteilt",
+        "text": "Monatsrate durch den Kaufpreis geteilt",
         "punkte": 1
        }
       ]
@@ -32601,7 +32593,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wer beim Leasing Eigentümer des Servers ist und was das für das Bauplanung bedeutet."
+       "Erläutern Sie, wer beim Leasing Eigentümer des Servers ist und was das für das Tragwerksbüro bedeutet."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -32610,7 +32602,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eigentümer bleibt die Leasinggesellschaft; das Bauplanung ist nur Besitzer und Nutzer. Es darf den Server nicht verkaufen oder verpfänden und muss ihn am Ende der Laufzeit zurückgeben."
+       "Eigentümer bleibt die Leasinggesellschaft; das Tragwerksbüro ist nur Besitzer und Nutzer. Es darf den Server nicht verkaufen oder verpfänden und muss ihn am Ende der Laufzeit zurückgeben."
       ],
       "hinweise": [
        {
@@ -32676,7 +32668,7 @@
       "nr": "h",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, was die Bauplanung vor der Rückgabe des Servers an die Leasinggesellschaft tun muss und wie sie es belegt."
+       "Beschreiben Sie, was das Tragwerksbüro vor der Rückgabe des Servers an die Leasinggesellschaft tun muss und wie es das belegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32706,7 +32698,7 @@
       "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Punkte, die das Bauplanung im Leasingvertrag prüfen sollte."
+       "Nennen Sie drei Punkte, die das Tragwerksbüro im Leasingvertrag prüfen sollte."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -32992,7 +32984,7 @@
    "firma": "Wohnungsverwaltung Lindgraf",
    "ausgangssituation": [
     "Die Wohnungsverwaltung Lindgraf will ihre Daten (600 GB) künftig in ein Cloud-Backup sichern. Der Internetanschluss hat 250 Mbit/s im Download und 40 Mbit/s im Upload.",
-    "Damit das Büro weiterarbeiten kann, darf das Backup höchstens 80 % der Upload-Bandbreite nutzen. Täglich ändern sich etwa 2 % der Daten. Rechnen Sie mit 1 GB = 1.000 MB und ohne Protokoll-Overhead."
+    "Für Telefonie und Fernwartung braucht das Büro im Upload ständig 12 Mbit/s; nur der Rest steht dem Backup zur Verfügung. Täglich ändern sich etwa 2 % der Daten. Rechnen Sie mit 1 GB = 1.000 MB und ohne Protokoll-Overhead."
    ],
    "aufgabe": {
     "titel": "Erstsicherung in die Cloud über eine schmale Leitung",
@@ -33005,23 +32997,23 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die für das Backup nutzbare Upload-Rate in MB/s."
+       "Berechnen Sie die für das Backup nutzbare Upload-Rate in MB/s (eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB/s",
-       "ergebnis": 4,
-       "toleranz": 0,
+       "ergebnis": 3.5,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "80 % von 40 Mbit/s = 32 Mbit/s",
-       "32 Mbit/s / 8 = 4 MB/s"
+       "40 Mbit/s − 12 Mbit/s = 28 Mbit/s",
+       "28 Mbit/s / 8 = 3,5 MB/s"
       ],
       "hinweise": [
        {
-        "text": "80 % der Upload-Bandbreite",
+        "text": "reservierte 12 Mbit/s abgezogen",
         "punkte": 1
        }
       ]
@@ -33037,7 +33029,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 41.67,
+       "ergebnis": 47.62,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 33.33
@@ -33048,8 +33040,8 @@
       },
       "loesung": [
        "600 GB = 600.000 MB",
-       "600.000 MB / 4 MB/s = 150.000 s",
-       "150.000 s / 3.600 = 41,67 h",
+       "600.000 MB / 3,5 MB/s = 171.428,57 s",
+       "171.428,57 s / 3.600 = 47,62 h",
        "Mit dem Vorgabewert (einer nutzbaren Upload-Rate von 5 MB/s): 600.000 MB / 5 MB/s = 120.000 s = 33,33 h"
       ],
       "hinweise": [
@@ -33085,7 +33077,7 @@
       },
       "loesung": [
        "Zeitfenster je Nacht: 22:00 bis 6:00 Uhr = 8 h",
-       "41,67 h / 8 h = 5,21, also 6 Nächte",
+       "47,62 h / 8 h = 5,95, also 6 Nächte",
        "Mit dem Vorgabewert (einer Dauer von 50,00 Stunden): 50,00 h / 8 h = 6,25, also 7 Nächte"
       ],
       "hinweise": [
@@ -33103,17 +33095,17 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der täglichen Sicherung der geänderten Daten in Minuten.",
+       "Berechnen Sie die Dauer der täglichen Sicherung der geänderten Daten in Minuten (zwei Nachkommastellen).",
        "Falls Sie a nicht gelöst haben, rechnen Sie mit einer nutzbaren Upload-Rate von 5 MB/s."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 50,
-       "toleranz": 0,
+       "ergebnis": 57.14,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 40
+       "ersatz_ergebnis": 40.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -33121,8 +33113,8 @@
       },
       "loesung": [
        "2 % von 600 GB = 12 GB = 12.000 MB",
-       "12.000 MB / 4 MB/s = 3.000 s = 50 min",
-       "Mit dem Vorgabewert (einer nutzbaren Upload-Rate von 5 MB/s): 12.000 MB / 5 MB/s = 2.400 s = 40 min"
+       "12.000 MB / 3,5 MB/s = 3.428,57 s = 57,14 min",
+       "Mit dem Vorgabewert (einer nutzbaren Upload-Rate von 5 MB/s): 12.000 MB / 5 MB/s = 2.400 s = 40,00 min"
       ],
       "hinweise": [
        {
@@ -33158,7 +33150,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Backup höchstens 80 % der Upload-Bandbreite nutzen darf."
+       "Begründen Sie, warum für das Büro ein fester Teil des Uploads freigehalten wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33167,7 +33159,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Büro braucht den Upload weiter, z. B. für E-Mails mit Anhängen, Cloud-Dienste und Telefonie. Nutzt das Backup die volle Bandbreite, staut sich der übrige Verkehr; Anwendungen reagieren langsam und Gespräche brechen ab."
+       "Das Büro braucht den Upload weiter, z. B. für E-Mails mit Anhängen, Cloud-Dienste und Telefonie. Nutzt das Backup den ganzen Upload, staut sich der übrige Verkehr; Anwendungen reagieren langsam und Gespräche brechen ab."
       ],
       "hinweise": [
        {
@@ -33370,26 +33362,25 @@
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die rechnerische Datenrate je PC in Mbit/s, wenn alle drei PCs am Hub gleichzeitig Daten übertragen (zwei Nachkommastellen)."
+       "Ermitteln Sie die Betriebsart, in der die PCs am Hub senden und empfangen."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Mbit/s",
-       "ergebnis": 33.33,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "auswahl",
+       "optionen": [
+        "Halbduplex",
+        "Vollduplex",
+        "Simplex",
+        "Vollduplex mit Flusssteuerung"
+       ],
+       "richtig": [
+        0
+       ]
       },
       "loesung": [
-       "100 Mbit/s / 3 = 33,33 Mbit/s"
-      ],
-      "hinweise": [
-       {
-        "text": "Bandbreite durch die Zahl der PCs geteilt",
-        "punkte": 1
-       }
+       "Halbduplex: Am Hub teilen sich alle Anschlüsse ein Medium; ein PC kann nur senden oder empfangen, nicht beides gleichzeitig."
       ]
      },
      {
@@ -33482,7 +33473,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum eine versehentlich gesteckte Schleife zwischen zwei Switches an Schnittstelle 2 nur diese Broadcastdomäne lahmlegt."
+       "Ein Patchkabel verbindet versehentlich zwei Ports von Switch S2. Erläutern Sie, warum diese Schleife nur die Broadcastdomäne an Schnittstelle 2 lahmlegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33799,9 +33790,9 @@
    "bereich": "ap1",
    "thema": "Rechnernetze Grundlagen",
    "herkunft": 116,
-   "firma": "Gießerei Anholt",
+   "firma": "Gießerei Glutwerk",
    "ausgangssituation": [
-    "Ein Mitarbeiter der Gießerei Anholt kopiert eine 3-GB-Datei über Gigabit-Ethernet (1.000 Mbit/s) vom Server. Der Explorer zeigt etwa 112 MB/s an. Er beschwert sich: „1.000 Mbit/s sind doch 125 MB/s!“",
+    "Ein Mitarbeiter der Gießerei Glutwerk kopiert eine 3-GB-Datei über Gigabit-Ethernet (1.000 Mbit/s) vom Server. Der Explorer zeigt etwa 112 MB/s an. Er beschwert sich: „1.000 Mbit/s sind doch 125 MB/s!“",
     "Je Frame gilt: MTU 1.500 Byte, IPv4-Header 20 Byte, TCP-Header 20 Byte, Ethernet-Header 14 Byte, Prüfsumme (FCS) 4 Byte, Präambel mit Startzeichen 8 Byte, Pause zwischen zwei Frames (Interframe Gap) 12 Byte. Rechnen Sie mit 1 MB = 1.000.000 Byte."
    ],
    "aufgabe": {
@@ -35123,7 +35114,7 @@
    ],
    "aufgabe": {
     "titel": "Speicherbedarf für Gesprächsaufzeichnungen in der Hotline",
-    "punkte": 25,
+    "punkte": 24,
     "einleitung": [
      "Sie planen den Speicher für die Aufzeichnungen."
     ],
@@ -35228,32 +35219,33 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Ein Sprachcodec speichert die Gespräche mit 16 kbit/s. Berechnen Sie, wie viele volle Jahre Aufzeichnungen damit auf ein Speichersystem mit 2 TB (2.000 GB) passen."
+       "Ein Sprachcodec speichert die Gespräche mit 16 kbit/s. Berechnen Sie, auf wie viel Prozent der Datenrate der unkomprimierten Aufzeichnung der Codec die Datenrate senkt (eine Nachkommastelle).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Datenrate von 100 kbit/s."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Jahre",
-       "ergebnis": 21,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "einheit": "%",
+       "ergebnis": 12.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16.0
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einer Datenrate von 100 kbit/s) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "16.000 bit/s · 3.600 s / 8 = 7.200.000 Byte = 7,2 MB je Stunde",
-       "12 · 5 h · 220 = 13.200 h; 13.200 · 7,2 MB = 95.040 MB = 95,04 GB im Jahr",
-       "2.000 GB / 95,04 GB = 21,04, also 21 volle Jahre"
+       "16 kbit/s / 128 kbit/s · 100 % = 12,5 %",
+       "Mit dem Vorgabewert (einer Datenrate von 100 kbit/s): 16 kbit/s / 100 kbit/s · 100 % = 16,0 %"
       ],
       "hinweise": [
        {
-        "text": "Speicherbedarf je Stunde mit dem Codec",
+        "text": "Datenrate des Codecs durch die unkomprimierte Datenrate geteilt",
         "punkte": 1
        },
        {
-        "text": "Bedarf im Jahr",
-        "punkte": 1
-       },
-       {
-        "text": "Kapazität durch den Jahresbedarf geteilt und abgerundet",
+        "text": "in Prozent umgerechnet",
         "punkte": 1
        }
       ]
@@ -35288,7 +35280,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Maßnahmen außer einem Sprachcodec, mit denen der Speicherbedarf sinkt."
+       "Nennen Sie zwei Fälle, in denen eine einzelne Aufzeichnung schon vor Ablauf der Löschfrist gelöscht werden muss."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -35296,10 +35288,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Aufzeichnungen nach einer festen Frist löschen",
-       "nur eine Stichprobe der Gespräche aufzeichnen",
-       "Gesprächspausen nicht speichern",
-       "nur Gespräche neuer Beschäftigter für die Schulung aufzeichnen",
+       "der Anrufer widerruft seine Einwilligung",
+       "der Anrufer verlangt die Löschung",
+       "die Aufzeichnung wurde ohne wirksame Einwilligung gestartet",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -35405,26 +35396,24 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
+      "operator": "beschreiben",
       "text": [
-       "Ermitteln Sie den Wert F6 im Dezimalsystem."
+       "Beschreiben Sie, wie Sie in einem Texteditor prüfen, in welcher Kodierung die CSV-Datei gespeichert ist."
       ],
       "punkte": 2,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "dezimal",
-         "art": "zahl",
-         "loesung": [
-          "246"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "F6 = 15 · 16 + 6 = 246"
+       "Die Datei wird in einem Texteditor wie dem Windows-Editor oder Notepad++ geöffnet. Die Statusleiste zeigt die erkannte Kodierung an, z. B. UTF-8 oder UTF-8 mit BOM; in Notepad++ steht sie auch im Menü Kodierung."
+      ],
+      "hinweise": [
+       {
+        "text": "die Datei im Editor öffnen und die angezeigte Kodierung in der Statusleiste ablesen, z. B. UTF-8 oder UTF-8 mit BOM",
+        "punkte": 2
+       }
       ]
      },
      {
@@ -35684,7 +35673,8 @@
    "herkunft": 123,
    "firma": "Speditionskontor Rehmer",
    "ausgangssituation": [
-    "Der Mailfilter des Speditionskontors Rehmer hat drei Anhänge in Quarantäne verschoben. Sie sehen sich jeweils die ersten Byte im Hex-Editor an (Anlage 1)."
+    "Der Mailfilter des Speditionskontors Rehmer hat drei Anhänge in Quarantäne verschoben. Sie sehen sich jeweils die ersten Byte im Hex-Editor an (Anlage 1).",
+    "Im letzten Monat hat der Filter 40 Anhänge in Quarantäne verschoben; 14 davon waren tatsächlich schädlich, die übrigen wurden nach Prüfung freigegeben."
    ],
    "anlagen": [
     {
@@ -35779,53 +35769,31 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie mit Anlage 1 das zweite bis fünfte Byte von Anhang 1 im Dezimalsystem."
+       "Berechnen Sie den Anteil der Fehlalarme an allen zurückgehaltenen Anhängen des letzten Monats in Prozent."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Byte 2",
-         "art": "zahl",
-         "loesung": [
-          "80"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Byte 3",
-         "art": "zahl",
-         "loesung": [
-          "68"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Byte 4",
-         "art": "zahl",
-         "loesung": [
-          "70"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Byte 5",
-         "art": "zahl",
-         "loesung": [
-          "45"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 65,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "50 = 5 · 16 = 80; 44 = 4 · 16 + 4 = 68; 46 = 4 · 16 + 6 = 70; 2D = 2 · 16 + 13 = 45"
+       "Fehlalarme: 40 − 14 = 26",
+       "26 / 40 · 100 % = 65 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Fehlalarme",
+        "punkte": 1
+       },
+       {
+        "text": "durch alle zurückgehaltenen Anhänge geteilt",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -35858,37 +35826,28 @@
      },
      {
       "nr": "c",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Ermitteln Sie die Byte 4D und 5A im Binärsystem."
+       "Erläutern Sie, warum Anhang 1 trotz passender Signatur schädlich sein kann."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "4D binär",
-         "art": "text",
-         "loesung": [
-          "01001101",
-          "0100 1101"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "5A binär",
-         "art": "text",
-         "loesung": [
-          "01011010",
-          "0101 1010"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "4 = 0100, D = 1101: 01001101",
-       "5 = 0101, A = 1010: 01011010"
+       "Die Signatur zeigt nur, dass die Datei ein PDF ist, nicht ob ihr Inhalt harmlos ist. Auch ein echtes PDF kann schädliche Inhalte enthalten, z. B. eingebettete Skripte oder Links auf Phishing-Seiten."
+      ],
+      "hinweise": [
+       {
+        "text": "auch ein echtes PDF kann schädliche Inhalte enthalten, z. B. Skripte oder Links auf Phishing-Seiten",
+        "punkte": 2
+       },
+       {
+        "text": "die Signatur zeigt nur das Format, nicht ob der Inhalt harmlos ist",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -36070,87 +36029,110 @@
    "herkunft": 124,
    "firma": "Tierarztpraxis Wiesengrund",
    "ausgangssituation": [
-    "Die Tierarztpraxis Wiesengrund richtet im Behandlungsraum einen Arbeitsplatz für digitale Röntgenbilder ein. Der Röntgendetektor liefert Graustufenbilder mit 3.072 × 2.560 Pixeln und 16 Bit je Pixel. Die Bilder werden unkomprimiert gespeichert; Zusatzdaten im Dateikopf werden vernachlässigt.",
-    "Im Schnitt entstehen 18 Aufnahmen am Tag an 250 Praxistagen im Jahr. Der Inhaber will die Bilder 10 Jahre im Arbeitsplatz-PC speichern und plant dafür eine SSD mit 1 TB. Rechnen Sie mit 1 MB = 10⁶ Byte, 1 GB = 10⁹ Byte und 1 TB = 10¹² Byte."
+    "Die Tierarztpraxis Wiesengrund richtet im Behandlungsraum einen Arbeitsplatz für digitale Röntgenbilder ein. Der Röntgendetektor liefert Graustufenbilder mit 16 Bit je Pixel; jede Aufnahme wird als Datei mit 15.728.640 Byte gespeichert. Rechnen Sie mit 1 MB = 10⁶ Byte.",
+    "Ein üblicher Büromonitor stellt 8 Bit je Pixel dar. Für die Befundung schafft die Praxis einen Befundmonitor an, der 10 Bit je Pixel darstellt. Schwierige Fälle sendet die Praxis per E-Mail an eine Fachtierärztin. Die Bilder werden 10 Jahre aufbewahrt."
    ],
    "aufgabe": {
     "titel": "Röntgenbilder speichern und versenden",
     "punkte": 24,
     "einleitung": [
-     "Sie planen Speicherung und Versand der Bilder."
+     "Sie planen Darstellung, Speicherung und Versand der Bilder."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die Größe eines Bildes in MB (zwei Nachkommastellen)."
+       "Ermitteln Sie die Zahl der Graustufen, die ein Pixel mit 16 Bit darstellen kann."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "MB",
-       "ergebnis": 15.73,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "auswahl",
+       "optionen": [
+        "65.536",
+        "32.768",
+        "65.535",
+        "4.096"
+       ],
+       "richtig": [
+        0
+       ]
       },
       "loesung": [
-       "3.072 · 2.560 = 7.864.320 Pixel",
-       "16 Bit = 2 Byte: 7.864.320 · 2 Byte = 15.728.640 Byte = 15,73 MB"
-      ],
-      "hinweise": [
-       {
-        "text": "Pixelzahl",
-        "punkte": 1
-       },
-       {
-        "text": "2 Byte je Pixel",
-        "punkte": 1
-       }
+       "2¹⁶ = 65.536 Graustufen (Werte 0 bis 65.535)."
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für 10 Jahre in GB mit dem ungerundeten Wert aus a (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 16.000.000 Byte je Bild."
+       "Berechnen Sie, wie viele Graustufen des Bildes auf eine Graustufe eines Büromonitors fallen, wenn der ganze Wertebereich des Bildes gezeigt wird.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 16.384 Graustufen des Bildes."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 707.79,
-       "toleranz": 0.005,
+       "einheit": "Graustufen",
+       "ergebnis": 256,
+       "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 720.00
+       "ersatz_ergebnis": 64
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (16.000.000 Byte je Bild) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (16.384 Graustufen des Bildes) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "18 · 250 · 10 = 45.000 Bilder",
-       "45.000 · 15.728.640 Byte = 707.788.800.000 Byte = 707,79 GB",
-       "Mit dem Vorgabewert (16.000.000 Byte je Bild): 45.000 · 16.000.000 Byte = 720.000.000.000 Byte = 720,00 GB"
+       "Büromonitor: 2⁸ = 256 Graustufen",
+       "65.536 / 256 = 256 Graustufen des Bildes je Stufe des Monitors",
+       "Mit dem Vorgabewert (16.384 Graustufen des Bildes): 16.384 / 256 = 64"
       ],
       "hinweise": [
        {
-        "text": "Zahl der Bilder in 10 Jahren",
+        "text": "Graustufen des Büromonitors",
         "punkte": 1
        },
        {
-        "text": "mit der Bildgröße multipliziert und umgerechnet",
+        "text": "Graustufen des Bildes durch die des Monitors geteilt",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie, ob die geplante SSD für die Bilder ausreicht.",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem Bedarf von 950 GB für die Bilder."
+       "Für Knochen zeigt die Software auf dem Befundmonitor nur das Fenster der Grauwerte von 20.480 bis 40.959. Berechnen Sie, wie viele Grauwerte des Fensters auf eine Graustufe des Befundmonitors fallen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Grauwerte",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Breite des Fensters: 40.959 − 20.480 + 1 = 20.480 Grauwerte",
+       "Befundmonitor: 2¹⁰ = 1.024 Graustufen",
+       "20.480 / 1.024 = 20 Grauwerte je Stufe"
+      ],
+      "hinweise": [
+       {
+        "text": "Breite des Fensters",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Graustufen des Befundmonitors geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Software nur ein Fenster der Grauwerte auf den Monitor verteilt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36159,30 +36141,24 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Bilder aus b belegen gut 70 % der SSD. Betriebssystem, Röntgensoftware und Updates brauchen zusätzlich Platz, und eine fast volle SSD wird langsamer. Die SSD ist knapp; besser ist eine größere SSD oder ein eigener Speicher für die Bilder.",
-       "Mit dem Vorgabewert (einem Bedarf von 950 GB für die Bilder): 950 GB belegen 95 % der SSD; mit Betriebssystem und Programmen reicht sie nicht, eine größere SSD oder ein eigener Speicher ist nötig."
+       "Der Monitor kann weit weniger Stufen zeigen, als das Bild enthält. Verteilt die Software nur einen Ausschnitt der Grauwerte auf alle Stufen des Monitors, fallen weniger Grauwerte auf eine Stufe, und feine Unterschiede, z. B. im Knochen, werden sichtbar. Werte außerhalb des Fensters erscheinen nur schwarz oder weiß; für Weichteile wird deshalb ein anderes Fenster gewählt."
       ],
       "hinweise": [
        {
-        "text": "Speicherbedarf aus b mit der Kapazität der SSD verglichen",
-        "punkte": 1
+        "text": "nur ein Ausschnitt der Grauwerte wird auf alle Stufen des Monitors verteilt, feine Unterschiede z. B. im Knochen werden sichtbar",
+        "punkte": 2
        },
        {
-        "text": "Platz für Betriebssystem, Programme und Updates berücksichtigt",
-        "punkte": 1
-       },
-       {
-        "text": "Entscheidung passend zum Ergebnis aus b (mit dem Ergebnis aus b: zu knapp, besser größerer oder eigener Speicher)",
+        "text": "Werte außerhalb des Fensters erscheinen nur schwarz oder weiß, für Weichteile wird ein anderes Fenster gewählt",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "d",
+      "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Beim E-Mail-Versand wird ein Anhang mit Base64 kodiert und dadurch um den Faktor 4/3 größer. Berechnen Sie die Größe eines Bildes als Anhang in MB (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 16.000.000 Byte je Bild."
+       "Beim E-Mail-Versand wird ein Anhang mit Base64 kodiert und dadurch um den Faktor 4/3 größer. Berechnen Sie die Größe eines Bildes als Anhang in MB (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -36190,16 +36166,10 @@
        "einheit": "MB",
        "ergebnis": 20.97,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 21.33
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (16.000.000 Byte je Bild) rechnet, erhält bei richtigem Weg volle Punkte."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "15.728.640 Byte · 4/3 = 20.971.520 Byte = 20,97 MB",
-       "Mit dem Vorgabewert (16.000.000 Byte je Bild): 16.000.000 Byte · 4/3 = 21.333.333 Byte = 21,33 MB"
+       "15.728.640 Byte · 4/3 = 20.971.520 Byte = 20,97 MB"
       ],
       "hinweise": [
        {
@@ -36213,7 +36183,37 @@
       ]
      },
      {
-      "nr": "e",
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für die Befundung ein Befundmonitor statt eines Büromonitors verwendet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit 10 Bit stellt der Befundmonitor viermal so viele Graustufen dar wie ein Büromonitor mit 8 Bit; feine Unterschiede bleiben sichtbar. Befundmonitore sind besonders hell, werden kalibriert und zeigen die Grauwerte gleichmäßig abgestuft. So wird eine Fehldiagnose wegen nicht sichtbarer Details vermieden."
+      ],
+      "hinweise": [
+       {
+        "text": "er stellt viermal so viele Graustufen dar, feine Unterschiede bleiben sichtbar",
+        "punkte": 1
+       },
+       {
+        "text": "Befundmonitore sind hell, kalibriert und zeigen die Grauwerte gleichmäßig abgestuft",
+        "punkte": 1
+       },
+       {
+        "text": "so wird eine Fehldiagnose wegen nicht sichtbarer Details vermieden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
       "operator": "nennen",
       "text": [
        "Nennen Sie zwei Angaben, die mit jedem Röntgenbild gespeichert werden müssen, damit es eindeutig zugeordnet werden kann."
@@ -36233,7 +36233,7 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "h",
       "operator": "nennen",
       "text": [
        "Nennen Sie drei Nachteile, wenn die Bilder nur auf dem Arbeitsplatz-PC gespeichert werden."
@@ -36244,60 +36244,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "bei einem Defekt der SSD sind alle Bilder verloren",
+       "bei einem Defekt des Datenträgers sind alle Bilder verloren",
        "Diebstahl oder Schadsoftware trifft alle Bilder",
        "andere Arbeitsplätze können nicht auf die Bilder zugreifen",
        "keine automatische Sicherung",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "g",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie, warum die Bilder nur verlustfrei komprimiert werden dürfen."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Verlustbehaftete Verfahren wie JPEG entfernen feine Bilddetails und Graustufen. Gerade feine Haarrisse oder Schatten können für die Diagnose entscheidend sein; deshalb nur verlustfrei komprimieren."
-      ],
-      "hinweise": [
-       {
-        "text": "bei verlustbehafteter Kompression gehen feine Bilddetails verloren",
-        "punkte": 2
-       },
-       {
-        "text": "diese können für die Diagnose entscheidend sein",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "h",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Zahl der Graustufen, die ein Pixel mit 16 Bit darstellen kann."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "65.536",
-        "32.768",
-        "65.535",
-        "256"
-       ],
-       "richtig": [
-        0
-       ]
-      },
-      "loesung": [
-       "2¹⁶ = 65.536 Graustufen (Werte 0 bis 65.535)."
       ]
      },
      {
@@ -36581,7 +36532,7 @@
    "firma": "Grundschule Am Mühlbach",
    "ausgangssituation": [
     "Die Grundschule Am Mühlbach will nur noch bekannte Geräte ins Verwaltungs-WLAN lassen. Der Hausmeister hat eine Liste mit MAC-Adressen und Namen erstellt, die als MAC-Filter im Access Point eingetragen wird (Anlage 1).",
-    "Nach einiger Zeit kommt das Smartphone von Herrn Yilmaz nicht mehr ins WLAN. In den WLAN-Einstellungen des Smartphones ist „Private WLAN-Adresse“ eingeschaltet.",
+    "Nach einiger Zeit kommt das Smartphone von Herrn Yilmaz nicht mehr ins WLAN.",
     "Hinweis: Ist im ersten Byte einer MAC-Adresse das zweitniedrigste Bit gesetzt, ist die Adresse lokal verwaltet (nicht vom Hersteller vergeben)."
    ],
    "anlagen": [
@@ -36615,7 +36566,7 @@
    ],
    "aufgabe": {
     "titel": "Geräteliste für den MAC-Filter einer Grundschule",
-    "punkte": 25,
+    "punkte": 24,
     "einleitung": [
      "Sie helfen dem Hausmeister."
     ],
@@ -36643,61 +36594,33 @@
        "1"
       ],
       "loesung": [
-       "Das erste Byte DA hat das zweitniedrigste Bit gesetzt; die Adresse ist lokal verwaltet und stammt von der Funktion „Private WLAN-Adresse“."
+       "Das erste Byte DA = 1101 1010 hat das zweitniedrigste Bit gesetzt; die Adresse ist lokal verwaltet. Bei 00 (Drucker) und 3C = 0011 1100 (Notebook) ist dieses Bit 0."
       ]
      },
      {
       "nr": "b",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Ermitteln Sie das erste Byte der Adressen des Smartphones und des Notebooks binär und den Wert des zweitniedrigsten Bits."
+       "Erläutern Sie, woher die lokal verwaltete Adresse des Smartphones stammt."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "DA binär",
-         "art": "text",
-         "loesung": [
-          "11011010",
-          "1101 1010"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "zweitniedrigstes Bit von DA",
-         "art": "zahl",
-         "loesung": [
-          "1"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "3C binär",
-         "art": "text",
-         "loesung": [
-          "00111100",
-          "0011 1100"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "zweitniedrigstes Bit von 3C",
-         "art": "zahl",
-         "loesung": [
-          "0"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "D = 1101, A = 1010: 11011010, zweitniedrigstes Bit 1",
-       "3 = 0011, C = 1100: 00111100, zweitniedrigstes Bit 0"
+       "Smartphones haben die Funktion „Private WLAN-Adresse“: Statt der vom Hersteller vergebenen Hardware-Adresse senden sie eine zufällig erzeugte, lokal verwaltete Adresse. Der Hausmeister hat deshalb eine zufällige Adresse in Anlage 1 eingetragen, nicht die Hardware-Adresse des Smartphones."
+      ],
+      "hinweise": [
+       {
+        "text": "die Funktion „Private WLAN-Adresse“ des Smartphones erzeugt statt der Hardware-Adresse eine zufällige Adresse",
+        "punkte": 2
+       },
+       {
+        "text": "in Anlage 1 steht deshalb eine zufällige Adresse, nicht die Hardware-Adresse des Smartphones",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -37572,33 +37495,33 @@
      },
      {
       "nr": "e",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die Pixelzahl von Variante B in Megapixeln (zwei Nachkommastellen)."
+       "Im Buchhaltungsprogramm ist eine Tabellenspalte 96 Pixel breit. Ermitteln Sie die Anzahl der ganzen Spalten, die bei Variante B nebeneinander sichtbar sind."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Megapixel",
-       "ergebnis": 7.37,
-       "toleranz": 0.005,
+       "einheit": "Spalten",
+       "ergebnis": 53,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5.120 · 1.440 = 7.372.800 Pixel = 7,37 Megapixel"
+       "5.120 Pixel / 96 Pixel = 53,3, also 53 ganze Spalten"
       ],
       "hinweise": [
        {
-        "text": "Breite mal Höhe in Pixeln",
+        "text": "Breite in Pixeln durch die Spaltenbreite geteilt und abgerundet",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie einen Vorteil von Variante B für die Arbeit mit breiten Tabellen in der Buchhaltung."
+       "Der Monitor von Variante B hat einen eingebauten KVM-Switch. Erläutern Sie, wozu er in der Buchhaltung genutzt werden kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37607,19 +37530,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei Variante B gibt es keinen Gehäusesteg in der Mitte. Breite Tabellen lassen sich ohne Unterbrechung über die ganze Fläche ziehen; lange Zeilen sind leichter zu lesen."
+       "Über den KVM-Switch können zwei Rechner, z. B. der Buchhaltungs-PC und ein Notebook, gemeinsam Monitor, Tastatur und Maus nutzen. Per Tastendruck wird zwischen ihnen gewechselt, oder der Monitor zeigt beide Bilder nebeneinander."
       ],
       "hinweise": [
        {
-        "text": "es gibt keinen Gehäusesteg in der Bildmitte",
-        "punkte": 1
+        "text": "zwei Rechner, z. B. PC und Notebook, nutzen gemeinsam Monitor, Tastatur und Maus",
+        "punkte": 2
        },
        {
-        "text": "breite Tabellen lassen sich ohne Unterbrechung über die ganze Fläche ziehen",
-        "punkte": 1
-       },
-       {
-        "text": "das erleichtert das Lesen langer Zeilen",
+        "text": "per Tastendruck wird zwischen ihnen gewechselt oder beide werden nebeneinander angezeigt",
         "punkte": 1
        }
       ]
@@ -37656,7 +37575,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei einer Bildbreite von rund 120 cm muss der Sehabstand groß genug sein, damit die ganze Fläche ohne starke Kopfdrehung überblickt werden kann. Die Monitore werden deshalb weit nach hinten gestellt oder an einem Monitorarm befestigt; der obere Bildrand liegt etwas unter Augenhöhe."
+       "Bei der großen Bildbreite muss der Sehabstand groß genug sein, damit die ganze Fläche ohne starke Kopfdrehung überblickt werden kann. Die Monitore werden deshalb weit nach hinten gestellt oder an einem Monitorarm befestigt; der obere Bildrand liegt etwas unter Augenhöhe."
       ],
       "hinweise": [
        {
@@ -38050,34 +37969,33 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil des Uploads, den 8 gleichzeitige externe Gespräche belegen, in Prozent (eine Nachkommastelle).",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit 100 kbit/s je Gespräch."
+       "Berechnen Sie, um wie viel Prozent die Datenrate eines Gesprächs auf IP-Ebene über der reinen Sprachdatenrate von 64 kbit/s liegt.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit 96 kbit/s je Gespräch."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 6.4,
-       "toleranz": 0.05,
+       "ergebnis": 25,
+       "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8.0
+       "ersatz_ergebnis": 50
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Wer mit dem Vorgabewert (100 kbit/s je Gespräch) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (96 kbit/s je Gespräch) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "8 · 80 kbit/s = 640 kbit/s",
-       "640 kbit/s / 10.000 kbit/s · 100 % = 6,4 %",
-       "Mit dem Vorgabewert (100 kbit/s je Gespräch): 8 · 100 kbit/s = 800 kbit/s; 800 / 10.000 · 100 % = 8,0 %"
+       "(80 kbit/s − 64 kbit/s) / 64 kbit/s · 100 % = 25 %",
+       "Mit dem Vorgabewert (96 kbit/s je Gespräch): (96 kbit/s − 64 kbit/s) / 64 kbit/s · 100 % = 50 %"
       ],
       "hinweise": [
        {
-        "text": "Datenrate von 8 Gesprächen",
+        "text": "Zuschlag durch die Header",
         "punkte": 1
        },
        {
-        "text": "durch den Upload geteilt",
+        "text": "auf die Sprachdatenrate bezogen",
         "punkte": 1
        }
       ]
@@ -38086,34 +38004,34 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Gespräche, die rechnerisch in 20 % des Uploads passen.",
+       "Für Sprache werden 15 % des Uploads reserviert. Berechnen Sie die Anzahl der Gespräche, die gleichzeitig in diese Reserve passen, auf ganze Gespräche abgerundet.",
        "Falls Sie c nicht gelöst haben, rechnen Sie mit 100 kbit/s je Gespräch."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Gespräche",
-       "ergebnis": 25,
+       "ergebnis": 18,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 20
+       "ersatz_ergebnis": 15
       },
       "ersatzwert": {
        "bezug": "1c",
        "text": "Wer mit dem Vorgabewert (100 kbit/s je Gespräch) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "20 % von 10.000 kbit/s = 2.000 kbit/s",
-       "2.000 kbit/s / 80 kbit/s = 25 Gespräche",
-       "Mit dem Vorgabewert (100 kbit/s je Gespräch): 2.000 kbit/s / 100 kbit/s = 20 Gespräche"
+       "15 % von 10.000 kbit/s = 1.500 kbit/s",
+       "1.500 kbit/s / 80 kbit/s = 18,75, abgerundet 18 Gespräche",
+       "Mit dem Vorgabewert (100 kbit/s je Gespräch): 1.500 kbit/s / 100 kbit/s = 15 Gespräche"
       ],
       "hinweise": [
        {
-        "text": "20 % des Uploads",
+        "text": "15 % des Uploads",
         "punkte": 1
        },
        {
-        "text": "durch die Datenrate eines Gesprächs geteilt",
+        "text": "durch die Datenrate eines Gesprächs geteilt und abgerundet",
         "punkte": 1
        }
       ]
@@ -38224,87 +38142,22 @@
    "herkunft": 132,
    "firma": "Fahrlehrerbetrieb Lenkrad & Co.",
    "ausgangssituation": [
-    "Die Fahrlehrerbetrieb Lenkrad & Co. hat ein Büro mit Schulungsraum. Es gibt nur ein WLAN für Beschäftigte und Fahrschüler; das Passwort hängt im Schulungsraum aus.",
-    "Als Router und DHCP-Server dient eine Internet-Box mit dem Netz 192.168.10.0/24. Der DHCP-Bereich reicht von 192.168.10.100 bis 192.168.10.150, die Lease-Zeit beträgt 7 Tage. Dauerhaft im Netz sind 18 Geräte der Fahrschule mit dynamischer Adresse.",
-    "An jedem Öffnungstag (Montag bis Samstag) verbinden sich im Schnitt 9 neue Smartphones von Fahrschülern. Der Router wurde am Montagmorgen neu gestartet; dabei wurden alle Leases gelöscht."
+    "Der Fahrlehrerbetrieb Lenkrad & Co. hat ein Büro mit Schulungsraum. Es gibt nur ein WLAN für Beschäftigte und Fahrschüler; das Passwort hängt im Schulungsraum aus.",
+    "Als Router und DHCP-Server dient eine Internet-Box. Ihr DHCP-Bereich umfasst 60 Adressen, die Lease-Zeit beträgt 7 Tage. Dauerhaft im Netz sind 18 Geräte der Fahrschule mit dynamischer Adresse.",
+    "An jedem Öffnungstag (Montag bis Samstag) verbinden sich im Schnitt 9 neue Smartphones von Fahrschülern. Die Box wurde am Montagmorgen neu gestartet; seit Donnerstag melden Fahrschüler, dass ihr Smartphone keine Verbindung bekommt."
    ],
    "aufgabe": {
     "titel": "Fahrschul-WLAN vergibt keine Adressen mehr",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [
-     "Sie untersuchen das Problem."
+     "Sie untersuchen das Problem und stellen den Zugang um."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Adressen, die nach dem Neustart für Fahrschüler frei sind."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Adressen",
-       "ergebnis": 33,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Bereich: 150 − 100 + 1 = 51 Adressen",
-       "51 − 18 = 33 Adressen für Fahrschüler"
-      ],
-      "hinweise": [
-       {
-        "text": "Größe des Bereichs 51 Adressen",
-        "punkte": 1
-       },
-       {
-        "text": "Geräte der Fahrschule abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie den wievielten Öffnungstag nach dem Neustart, an dem die ersten Fahrschüler keine Adresse mehr erhalten.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 40 freien Adressen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Öffnungstag",
-       "ergebnis": 4,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (40 freien Adressen) rechnet, erhält bei richtigem Weg volle Punkte."
-      },
-      "loesung": [
-       "nach 3 Tagen: 3 · 9 = 27 Leases, nach 4 Tagen wären es 36",
-       "33 / 9 = 3,67: am 4. Öffnungstag (Donnerstag) ist der Bereich voll",
-       "Mit dem Vorgabewert (40 freien Adressen): 40 / 9 = 4,44: am 5. Öffnungstag ist der Bereich voll"
-      ],
-      "hinweise": [
-       {
-        "text": "freie Adressen durch neue Geräte je Tag geteilt",
-        "punkte": 1
-       },
-       {
-        "text": "auf den nächsten Öffnungstag aufgerundet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Anzahl der Leases, die bei 7 Tagen Lease-Zeit nach einer vollen Woche gleichzeitig gebraucht würden."
+       "Berechnen Sie die Anzahl der Leases, die bei 7 Tagen Lease-Zeit am Samstagabend gleichzeitig gebraucht würden, wenn jedes Gerät eine Adresse erhalten hätte."
       ],
       "punkte": 3,
       "antwort": {
@@ -38315,7 +38168,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Fahrschüler der letzten 6 Öffnungstage: 6 · 9 = 54",
+       "Fahrschüler der 6 Öffnungstage: 6 · 9 = 54",
        "54 + 18 = 72 Leases"
       ],
       "hinweise": [
@@ -38330,10 +38183,74 @@
       ]
      },
      {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent dieser Bedarf die Größe des DHCP-Bereichs übersteigt.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 78 Leases."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 30
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (78 Leases) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "(72 − 60) / 60 · 100 % = 20 %",
+       "Mit dem Vorgabewert (78 Leases): (78 − 60) / 60 · 100 % = 30 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf über der Bereichsgröße",
+        "punkte": 1
+       },
+       {
+        "text": "auf die 60 Adressen bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Gehen Sie davon aus, dass bei einer Lease-Zeit von n Tagen die Smartphones der letzten n Öffnungstage gleichzeitig eine Adresse belegen. Ermitteln Sie die längste Lease-Zeit in ganzen Tagen, bei der der Bereich nicht überläuft."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "für Fahrschüler frei: 60 − 18 = 42 Adressen",
+       "42 / 9 = 4,67, abgerundet höchstens 4 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Adressen für Fahrschüler",
+        "punkte": 1
+       },
+       {
+        "text": "durch die neuen Geräte je Tag geteilt und abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Smartphones mit eingeschalteter privater WLAN-Adresse den DHCP-Bereich zusätzlich füllen können."
+       "Erläutern Sie, warum für die Smartphones der Fahrschüler eine Lease-Zeit von wenigen Stunden besser passt als eine von mehreren Tagen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -38342,24 +38259,24 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit privater WLAN-Adresse kann sich ein Smartphone, z. B. nach dem Zurücksetzen der Netzwerkeinstellungen, mit einer neuen zufälligen MAC-Adresse melden. Der DHCP-Server hält es für ein neues Gerät und vergibt eine weitere Adresse; die alte Lease bleibt bis zum Ablauf der 7 Tage belegt."
+       "Fahrschüler sind meist nur für eine Unterrichtsstunde im Haus. Mit einer Lease von wenigen Stunden wird ihre Adresse kurz nach dem Gehen wieder frei, statt tagelang belegt zu bleiben. Der Bereich reicht dann auch an Tagen mit vielen Fahrschülern; dass die Geräte ihre Lease öfter verlängern, belastet die Box kaum."
       ],
       "hinweise": [
        {
-        "text": "ein Smartphone kann sich mit einer neuen zufälligen MAC-Adresse melden",
-        "punkte": 1
+        "text": "Fahrschüler sind nur für den Unterricht im Haus, ihre Adresse wird kurz danach wieder frei",
+        "punkte": 2
        },
        {
-        "text": "der DHCP-Server hält es für ein neues Gerät und vergibt eine weitere Adresse, die alte Lease bleibt bis zum Ablauf belegt",
-        "punkte": 2
+        "text": "der Bereich reicht dann auch an Tagen mit vielen Fahrschülern",
+        "punkte": 1
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, warum der Neustart des Routers das Problem nur für kurze Zeit behebt."
+       "Die Internet-Box kann für Fahrschüler Zugangscodes ausdrucken, die nur einen Tag gelten. Erläutern Sie den Vorteil gegenüber dem ausgehängten Passwort."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -38368,77 +38285,77 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Neustart werden alle Leases gelöscht; der Bereich ist wieder frei. Jeden Tag kommen neue Fahrschüler dazu. Weil die Leases 7 Tage gelten, werden die Adressen nicht rechtzeitig frei, und der Bereich ist nach wenigen Tagen wieder voll."
+       "Jeder Fahrschüler erhält einen eigenen Code, der am Ende des Tages abläuft. Wer nicht mehr zum Unterricht kommt, gelangt nicht mehr ins Netz, ohne dass die Fahrschule ein Passwort ändern und neu verteilen muss."
       ],
       "hinweise": [
        {
-        "text": "beim Neustart werden alle Leases gelöscht, der Bereich ist wieder frei",
-        "punkte": 1
+        "text": "jeder Fahrschüler erhält einen eigenen Code, der nach Ablauf des Tages nicht mehr gilt",
+        "punkte": 2
        },
        {
-        "text": "neue Fahrschüler belegen jeden Tag weitere Adressen",
-        "punkte": 1
-       },
-       {
-        "text": "wegen der langen Lease-Zeit werden die Adressen nicht rechtzeitig frei, der Bereich ist nach wenigen Tagen wieder voll",
+        "text": "ehemalige Fahrschüler kommen nicht mehr ins Netz, ohne dass ein Passwort geändert werden muss",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie das Sicherheitsrisiko des gemeinsamen WLANs."
+       "Nennen Sie drei Angaben, die auf dem ausgedruckten Zugangscode stehen sollten."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Die Fahrschüler sind im selben Netz wie die Büro-PCs und der Drucker mit Kundendaten. Sie können Freigaben und Geräte im Netz finden und angreifen; das ausgehängte Passwort kennt jeder, auch ehemalige Schüler."
-      ],
-      "hinweise": [
-       {
-        "text": "Fahrschüler sind im selben Netz wie die Büro-PCs mit Kundendaten",
-        "punkte": 2
-       },
-       {
-        "text": "sie können Geräte im Netz finden und angreifen, das ausgehängte Passwort kennt jeder",
-        "punkte": 1
-       }
+       "Name des WLANs (SSID)",
+       "der Code selbst",
+       "Gültigkeit bis Datum und Uhrzeit",
+       "Hinweis auf die Nutzungsbedingungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "g",
-      "operator": "beschreiben",
+      "operator": "ermitteln",
       "text": [
-       "Beschreiben Sie, wie ein getrenntes WLAN für Fahrschüler eingerichtet und abgesichert wird."
+       "Nach der Umstellung erhält ein Smartphone um 17:30 Uhr eine Lease mit 2 Stunden. Es verlängert die Lease beim gleichen DHCP-Server nach der Hälfte der Lease-Zeit; antwortet dieser nicht, fragt es nach 87,5 % der Lease-Zeit jeden DHCP-Server im Netz. Ermitteln Sie beide Uhrzeiten."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste Verlängerung",
+         "art": "text",
+         "loesung": [
+          "18:30",
+          "18:30 Uhr",
+          "18.30",
+          "18.30 Uhr",
+          "18 Uhr 30"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Anfrage an jeden Server",
+         "art": "text",
+         "loesung": [
+          "19:15",
+          "19:15 Uhr",
+          "19.15",
+          "19.15 Uhr",
+          "19 Uhr 15"
+         ],
+         "punkte": 2
+        }
+       ]
       },
       "loesung": [
-       "Die Internet-Box erhält ein eigenes Gäste-WLAN mit eigenem Namen (SSID) und eigenem Netz. Es erlaubt nur den Zugang ins Internet, nicht ins Büronetz, und die Geräte der Gäste sehen sich nicht gegenseitig. Das Gästenetz bekommt einen eigenen DHCP-Bereich mit kurzer Lease-Zeit."
-      ],
-      "hinweise": [
-       {
-        "text": "eigenes WLAN mit eigenem Namen (SSID) und eigenem Netz",
-        "punkte": 1
-       },
-       {
-        "text": "Zugriff nur ins Internet und nicht auf das Büronetz, Gäste untereinander getrennt",
-        "punkte": 1
-       },
-       {
-        "text": "eigener DHCP-Bereich mit kurzer Lease-Zeit",
-        "punkte": 1
-       }
+       "Hälfte von 2 Stunden = 60 min: 17:30 Uhr + 60 min = 18:30 Uhr",
+       "87,5 % von 120 min = 105 min: 17:30 Uhr + 105 min = 19:15 Uhr"
       ]
      },
      {
@@ -38703,28 +38620,22 @@
      },
      {
       "nr": "i",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie, warum an Dose 7 links eine Verbindung mit 100 Mbit/s noch zustande kommen kann, mit 1 Gbit/s aber nicht."
+       "Nennen Sie drei Unterlagen, die bei der Abnahme übergeben oder erstellt werden sollten."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Fast Ethernet (100BASE-TX) nutzt nur die Paare an den Pins 1/2 und 3/6; Ader 8 wird nicht gebraucht. Gigabit-Ethernet (1000BASE-T) überträgt über alle vier Paare und braucht deshalb auch das Paar 7/8."
-      ],
-      "hinweise": [
-       {
-        "text": "100BASE-TX nutzt nur die Paare an den Pins 1/2 und 3/6, Ader 8 wird nicht gebraucht",
-        "punkte": 2
-       },
-       {
-        "text": "1000BASE-T überträgt über alle vier Paare und braucht deshalb auch Ader 8",
-        "punkte": 1
-       }
+       "Messprotokolle aller Anschlüsse",
+       "Belegungs- bzw. Dosenplan mit Beschriftung",
+       "Abnahmeprotokoll mit den festgestellten Mängeln und einer Frist zur Beseitigung",
+       "Liste der verbauten Bauteile",
+       "Herstellerzusage (Systemgarantie), falls vereinbart",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -38739,7 +38650,7 @@
    "firma": "Augenoptik Klarsicht",
    "ausgangssituation": [
     "Die Augenoptik Klarsicht eröffnet in 4 Wochen eine zweite Filiale. Dort laufen ein Cloud-Kassensystem, das Kartenterminal, 3 PCs mit einer Branchensoftware in der Cloud und ein Gerät zur 3D-Vermessung des Gesichts.",
-    "Jede Vermessung erzeugt 250 MB (1 MB = 10⁶ Byte) und wird sofort zum Brillenglashersteller hochgeladen. Im Schnitt gibt es 12 Vermessungen am Tag. Für das Hochladen sind 80 % der Uploadrate nutzbar.",
+    "Jede Vermessung erzeugt 250 MB (1 MB = 10⁶ Byte) und wird sofort zum Brillenglashersteller hochgeladen. Im Schnitt gibt es 12 Vermessungen am Tag. Ein Upload soll höchstens 60 Sekunden dauern, damit die Kundin oder der Kunde nicht warten muss. Rechnen Sie ohne Protokoll-Overhead.",
     "Angebote (netto, Mindestlaufzeit 24 Monate) stehen in Anlage 1."
    ],
    "anlagen": [
@@ -38798,23 +38709,19 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer des Uploads einer Vermessung bei Angebot A in Sekunden (eine Nachkommastelle)."
+       "Berechnen Sie die Uploadrate in Mbit/s, die eine Vermessung mindestens braucht, um in 60 Sekunden übertragen zu werden (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 62.5,
-       "toleranz": 0.05,
+       "einheit": "Mbit/s",
+       "ergebnis": 33.33,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
        "250 MB · 8 = 2.000 Mbit",
-       "nutzbar: 40 Mbit/s · 80 % = 32 Mbit/s",
-       "2.000 Mbit / 32 Mbit/s = 62,5 s"
+       "2.000 Mbit / 60 s = 33,33 Mbit/s"
       ],
       "hinweise": [
        {
@@ -38822,7 +38729,7 @@
         "punkte": 1
        },
        {
-        "text": "nutzbare Uploadrate",
+        "text": "durch 60 Sekunden geteilt",
         "punkte": 1
        }
       ]
@@ -38831,22 +38738,29 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte tägliche Uploadzeit aller Vermessungen bei Angebot B in Minuten."
+       "Berechnen Sie die Anzahl der Vermessungen, die Angebot B in einer Stunde höchstens hochladen kann, auf ganze Vermessungen abgerundet.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Datenmenge von 2.400 Mbit je Vermessung."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 20,
+       "einheit": "Vermessungen",
+       "ergebnis": 45,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 37
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einer Datenmenge von 2.400 Mbit je Vermessung) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "je Vermessung: 2.000 Mbit / (25 Mbit/s · 80 %) = 2.000 Mbit / 20 Mbit/s = 100 s",
-       "12 · 100 s = 1.200 s = 20 min"
+       "je Vermessung: 2.000 Mbit / 25 Mbit/s = 80 s",
+       "3.600 s / 80 s = 45 Vermessungen",
+       "Mit dem Vorgabewert (einer Datenmenge von 2.400 Mbit je Vermessung): 2.400 Mbit / 25 Mbit/s = 96 s; 3.600 s / 96 s = 37,5, abgerundet 37 Vermessungen"
       ],
       "hinweise": [
        {
@@ -38854,7 +38768,7 @@
         "punkte": 1
        },
        {
-        "text": "mit 12 Vermessungen multipliziert",
+        "text": "eine Stunde durch diese Dauer geteilt",
         "punkte": 1
        }
       ]
