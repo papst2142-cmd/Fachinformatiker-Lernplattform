@@ -41741,6 +41741,1302 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u640",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 640,
+   "firma": "Maklerbüro Giebelhaus",
+   "ausgangssituation": [
+    "Das Maklerbüro Giebelhaus in Moorwinkel hat am 07.09.2026 von einem Adresshändler 5 000 Datensätze gekauft: Name, Anschrift, Baujahr des Hauses und geschätzte Wohnfläche von Eigentümern in der Region. Eigentümer älterer Häuser sollen per Brief angeschrieben werden, um ihnen einen Verkauf anzubieten."
+   ],
+   "aufgabe": {
+    "titel": "Gekaufte Eigentümeradressen für die Werbung eines Maklerbüros prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Bei der Bereinigung zeigte sich: 6 % der Anschriften sind nicht zustellbar, und 240 der zustellbaren Personen stehen in der Werbesperrliste des Händlers. Der erste Werbebrief soll am 20.10.2026 verschickt werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Prüfungen, die das Maklerbüro vor der Nutzung zur Herkunft der gekauften Daten vornehmen muss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rechtsgrundlage und Quelle: Der Händler muss nachweisen, auf welcher Grundlage und aus welcher Quelle er die Daten erhoben hat und dass er sie für Werbung weitergeben darf.",
+       "Vertragliche Zusicherung: Der Kaufvertrag hält Herkunft, Stand der Daten und die Pflicht zur Mitteilung von Widersprüchen fest; das Maklerbüro bewahrt den Nachweis auf.",
+       "Richtigkeit und Aktualität: Das Maklerbüro prüft, wie alt die Daten sind und wie die geschätzten Angaben entstanden sind.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Prüfung mit Beschreibung, z. B. Rechtsgrundlage und Quelle der Erhebung beim Händler nachweisen lassen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Prüfung mit Beschreibung, z. B. Herkunft und Stand der Daten vertraglich zusichern lassen und Nachweis aufbewahren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die das Maklerbüro den Eigentümern mitteilen muss, weil es die Daten nicht bei ihnen selbst erhoben hat."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Quelle der Daten (Adresshändler)",
+       "Zweck der Verarbeitung (Werbung für den Hausverkauf)",
+       "Kategorien der Daten (Name, Anschrift, Baujahr, Wohnfläche)",
+       "Recht auf Widerspruch gegen Werbung",
+       "Name und Kontakt des Verantwortlichen",
+       "Dauer der Speicherung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Die Angaben müssen spätestens einen Monat nach Erhalt der Daten mitgeteilt werden, bei einem früheren ersten Brief spätestens mit diesem. Ermitteln Sie den spätesten Tag für die Mitteilung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Angabe",
+        "Tag"
+       ],
+       "zeilen": [
+        [
+         "spätester Tag der Mitteilung",
+         {
+          "loesung": [
+           "07.10.2026",
+           "7.10.2026",
+           "2026-10-07"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Erhalt am 07.09.2026 plus ein Monat ergibt den 07.10.2026; der erste Brief am 20.10.2026 liegt später, also gilt der 07.10.2026."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Datensätze, die nach der Bereinigung für den Werbebrief übrig bleiben."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Datensätze",
+       "ergebnis": 4460,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 000 · 0,94 = 4 700 zustellbare Anschriften; 4 700 - 240 = 4 460 Datensätze"
+      ],
+      "hinweise": [
+       {
+        "text": "6 % von 5 000 abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein erster Brief am 20.10.2026 die Frist für die Mitteilung einhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die Monatsfrist endet vorher. Das Maklerbüro muss die Eigentümer vorher gesondert informieren oder den ersten Brief vorziehen; der Brief selbst genügt nur, wenn er innerhalb der Frist ankommt."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Frist endet vorher, gesondert informieren oder Brief vorziehen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Verwendung der geschätzten Wohnfläche für die Auswahl der Eigentümer nach dem Grundsatz der Richtigkeit bedenklich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Wohnfläche ist nur geschätzt und kann deutlich falsch sein. Werden Eigentümer danach ausgewählt oder angesprochen, beruht die Entscheidung auf unrichtigen Daten. Der Wert muss als Schätzung gekennzeichnet oder für die Auswahl weggelassen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nur geschätzt, Auswahl auf unrichtigen Daten, als Schätzung kennzeichnen oder weglassen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Maklerbüro mit den 240 Personen der Werbesperrliste umgeht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Diese Personen werden nicht angeschrieben. Ihre Daten werden nicht vollständig gelöscht, sondern auf einen Sperrvermerk mit Name und Anschrift reduziert, damit sie bei einem späteren Adresskauf wieder ausgeschlossen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht anschreiben, Sperrvermerk statt vollständiger Löschung behalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann das Maklerbüro die Daten der Eigentümer löschen muss, die auf den Brief nicht reagieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sobald der Zweck erfüllt ist, also nach Abschluss der Werbeaktion. Das Maklerbüro legt dafür vorher eine feste Frist fest, z. B. drei Monate nach dem letzten Brief, und löscht dann alle Datensätze ohne Antwort."
+      ],
+      "hinweise": [
+       {
+        "text": "nach Abschluss der Aktion, vorher feste Frist festlegen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u641",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 641,
+   "firma": "Berghotel Enzianhang",
+   "ausgangssituation": [
+    "Das Berghotel Enzianhang möchte Gästebewertungen zusammen mit Aufenthaltsdaten auswerten. Gäste konnten dafür einwilligen; dieselbe Tabelle enthält auch Einwilligungen für andere Zwecke."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle einwilligung",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "einwilligung",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "gast_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "zweck",
+         "typ": "TEXT"
+        },
+        {
+         "name": "erteilt_am",
+         "typ": "TEXT"
+        },
+        {
+         "name": "widerrufen_am",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         101,
+         "auswertung",
+         "2026-01-10",
+         null
+        ],
+        [
+         2,
+         102,
+         "auswertung",
+         "2026-02-01",
+         "2026-05-03"
+        ],
+        [
+         3,
+         103,
+         "newsletter",
+         "2026-03-01",
+         null
+        ],
+        [
+         4,
+         104,
+         "auswertung",
+         "2026-03-15",
+         "2026-11-02"
+        ],
+        [
+         5,
+         105,
+         "auswertung",
+         "2026-10-20",
+         null
+        ],
+        [
+         6,
+         106,
+         "auswertung",
+         "2026-04-01",
+         "2026-10-15"
+        ],
+        [
+         7,
+         107,
+         "auswertung",
+         "2026-02-10",
+         null
+        ],
+        [
+         8,
+         107,
+         "auswertung",
+         "2026-06-01",
+         null
+        ],
+        [
+         9,
+         108,
+         "auswertung",
+         "2026-05-05",
+         "2026-06-01"
+        ],
+        [
+         10,
+         108,
+         "auswertung",
+         "2026-07-01",
+         null
+        ],
+        [
+         11,
+         109,
+         "auswertung",
+         "2026-10-15",
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gültige Einwilligungen für die Auswertung von Gästebewertungen in einem Hotel abfragen",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabelle einwilligung. Ein Widerruf wird mit Datum eingetragen und gilt ab diesem Tag. Ein Gast kann mehrere Einträge haben, z. B. nach einem Widerruf eine neue Einwilligung. Stichtag der Auswertung ist der 15.10.2026."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Bedingungen, unter denen eine Einwilligung nach der DSGVO wirksam ist."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "freiwillig, ohne Nachteil bei Ablehnung",
+       "für einen bestimmten Zweck",
+       "informiert, in verständlicher Sprache",
+       "unmissverständlich durch eine eindeutige Handlung, z. B. Ankreuzen",
+       "jederzeit widerrufbar, darauf wird hingewiesen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Wirkung ein Widerruf auf Auswertungen hat, die vor dem Widerruf erstellt wurden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Widerruf wirkt nur für die Zukunft: Auswertungen vor dem Widerruf bleiben rechtmäßig. Ab dem Widerruf dürfen die Daten des Gastes nicht mehr ausgewertet werden und sind aus künftigen Auswertungen herauszunehmen."
+      ],
+      "hinweise": [
+       {
+        "text": "wirkt nur für die Zukunft, frühere Auswertungen bleiben rechtmäßig, künftig herausnehmen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die gast_id aller Gäste mit einer am Stichtag gültigen Einwilligung für den Zweck auswertung ausgibt, jede Nummer einmal."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT DISTINCT gast_id FROM einwilligung WHERE zweck = 'auswertung' AND erteilt_am <= '2026-10-15' AND (widerrufen_am IS NULL OR widerrufen_am > '2026-10-15')",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT DISTINCT gast_id FROM einwilligung WHERE zweck = 'auswertung' AND erteilt_am <= '2026-10-15' AND widerrufen_am IS NULL",
+        "SELECT gast_id FROM einwilligung WHERE zweck = 'auswertung' AND erteilt_am <= '2026-10-15' AND (widerrufen_am IS NULL OR widerrufen_am > '2026-10-15')",
+        "SELECT DISTINCT gast_id FROM einwilligung WHERE zweck = 'auswertung' AND erteilt_am <= '2026-10-15' AND (widerrufen_am IS NULL OR widerrufen_am >= '2026-10-15')",
+        "SELECT DISTINCT gast_id FROM einwilligung WHERE erteilt_am <= '2026-10-15' AND (widerrufen_am IS NULL OR widerrufen_am > '2026-10-15')",
+        "SELECT DISTINCT gast_id FROM einwilligung WHERE zweck = 'auswertung' AND erteilt_am < '2026-10-15' AND (widerrufen_am IS NULL OR widerrufen_am > '2026-10-15')"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT DISTINCT gast_id FROM einwilligung",
+       "WHERE zweck = 'auswertung' AND erteilt_am <= '2026-10-15'",
+       "  AND (widerrufen_am IS NULL OR widerrufen_am > '2026-10-15');",
+       "Ergebnis: 101, 104, 107, 108 und 109. Gast 104 hat erst nach dem Stichtag widerrufen, Gast 106 genau am Stichtag (nicht mehr gültig), Gast 105 hat erst danach eingewilligt; 107 steht wegen DISTINCT nur einmal da, 108 hat neu eingewilligt."
+      ],
+      "hinweise": [
+       {
+        "text": "Widerruf nach dem Stichtag zählt als gültig (NULL oder späteres Datum)",
+        "punkte": 1
+       },
+       {
+        "text": "Zweck auswertung und erteilt_am bis zum Stichtag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Bedingung geändert werden muss, wenn ein Widerruf erst am Tag nach dem eingetragenen Datum wirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Widerruf am Stichtag lässt die Einwilligung an diesem Tag noch gelten. Die Bedingung lautet dann widerrufen_am IS NULL OR widerrufen_am >= '2026-10-15'."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich auf widerrufen_am >= Stichtag ändern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Hotel sicherstellt, dass ein Widerruf auch in der monatlich erzeugten Auswertungsdatei wirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Auswertungsdatei wird bei jedem Lauf neu aus der Tabelle erzeugt und nicht fortgeschrieben. Ältere Auswertungsdateien mit Daten widerrufener Gäste werden nach einer festen Frist gelöscht oder nur noch zusammengefasst ohne Gastbezug aufbewahrt."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei bei jedem Lauf neu erzeugen, alte Dateien mit Gastbezug nach Frist löschen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Hotel die Einwilligung nicht als einfache Spalte ja/nein in der Gästetabelle speichern sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Hotel muss die Einwilligung nachweisen können: wann sie erteilt wurde, für welchen Zweck und mit welchem Einwilligungstext. Eine Spalte ja/nein verliert Zeitpunkt, Zweck und Widerrufsdatum, und mehrere Zwecke lassen sich nicht getrennt führen."
+      ],
+      "hinweise": [
+       {
+        "text": "Nachweis mit Zeitpunkt, Zweck, Text und Widerruf nötig, ja/nein verliert das",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u642",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 642,
+   "firma": "Gästekarte Uferland",
+   "ausgangssituation": [
+    "Drei Gemeinden, die Bergbahn Reetkopf und die Schifffahrt Schilfhaven geben gemeinsam die Gästekarte Uferland aus. Mit der Karte fahren Gäste kostenlos und erhalten freien Eintritt. Alle Partner haben gemeinsam beschlossen, die Scans der Karte zentral zu speichern und auszuwerten, um Angebote und Fahrpläne abzustimmen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Scans im Sommer je Partner",
+     "spalten": [
+      "Partner",
+      "Scans"
+     ],
+     "zeilen": [
+      [
+       "Gemeinde Moorwinkel",
+       "12 800"
+      ],
+      [
+       "Gemeinde Reetbach",
+       "9 600"
+      ],
+      [
+       "Gemeinde Schilfhaven",
+       "6 400"
+      ],
+      [
+       "Bergbahn Reetkopf",
+       "19 200"
+      ],
+      [
+       "Schifffahrt Schilfhaven",
+       "16 000"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gemeinsame Verantwortlichkeit für die Auswertung einer regionalen Gästekarte",
+    "punkte": 22,
+    "einleitung": [
+     "Im letzten Sommer wurden 64 000 Scans von 9 200 Karten erfasst (Anlage 1). Die zentrale Auswertung kostet im Jahr 18 000 € und wird nach der Zahl der Scans auf die Partner umgelegt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Partner gemeinsam Verantwortliche nach Art. 26 DSGVO sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Partner haben Zweck (Abstimmung von Angeboten und Fahrplänen) und Mittel (zentrale Speicherung und Auswertung der Scans) gemeinsam festgelegt. Wer Zwecke und Mittel gemeinsam bestimmt, ist gemeinsam verantwortlich."
+      ],
+      "hinweise": [
+       {
+        "text": "Zweck und Mittel gemeinsam festgelegt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte der Vereinbarung zwischen den Partnern nach Art. 26 DSGVO."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "wer welche Informationspflichten erfüllt",
+       "wer Anträge von Betroffenen bearbeitet",
+       "wer Datenpannen meldet",
+       "wer die technischen Schutzmaßnahmen der zentralen Speicherung verantwortet",
+       "Löschfristen der Scans",
+       "Bereitstellung des Wesentlichen der Vereinbarung für die Gäste",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Zahl der Scans je Karte. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Scans je Karte",
+       "ergebnis": 7.0,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 000 / 9 200 = 6,956…, also rund 7,0 Scans je Karte"
+      ],
+      "hinweise": [
+       {
+        "text": "Scans durch Karten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Kostenanteil jedes Partners in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Partner",
+        "Kosten in Euro"
+       ],
+       "zeilen": [
+        [
+         "Gemeinde Moorwinkel",
+         {
+          "loesung": [
+           "3600,00",
+           "3600,00 Euro",
+           "3600,00Euro",
+           "3600,00 €",
+           "3600,00€",
+           "3600.00",
+           "3600.00 Euro",
+           "3600.00Euro",
+           "3600.00 €",
+           "3600.00€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gemeinde Reetbach",
+         {
+          "loesung": [
+           "2700,00",
+           "2700,00 Euro",
+           "2700,00Euro",
+           "2700,00 €",
+           "2700,00€",
+           "2700.00",
+           "2700.00 Euro",
+           "2700.00Euro",
+           "2700.00 €",
+           "2700.00€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gemeinde Schilfhaven",
+         {
+          "loesung": [
+           "1800,00",
+           "1800,00 Euro",
+           "1800,00Euro",
+           "1800,00 €",
+           "1800,00€",
+           "1800.00",
+           "1800.00 Euro",
+           "1800.00Euro",
+           "1800.00 €",
+           "1800.00€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Bergbahn Reetkopf",
+         {
+          "loesung": [
+           "5400,00",
+           "5400,00 Euro",
+           "5400,00Euro",
+           "5400,00 €",
+           "5400,00€",
+           "5400.00",
+           "5400.00 Euro",
+           "5400.00Euro",
+           "5400.00 €",
+           "5400.00€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Schifffahrt Schilfhaven",
+         {
+          "loesung": [
+           "4500,00",
+           "4500,00 Euro",
+           "4500,00Euro",
+           "4500,00 €",
+           "4500,00€",
+           "4500.00",
+           "4500.00 Euro",
+           "4500.00Euro",
+           "4500.00 €",
+           "4500.00€"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "18 000 € / 64 000 Scans = 0,28125 € je Scan.",
+       "Moorwinkel 12 800 · 0,28125 = 3 600,00 €; Reetbach 2 700,00 €; Schilfhaven 1 800,00 €; Bergbahn 5 400,00 €; Schifffahrt 4 500,00 €."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Bergbahn die zentral gespeicherten Scans aller Partner für eine eigene Werbeaktion nutzen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die Scans wurden für die gemeinsame Abstimmung von Angeboten erhoben. Eine eigene Werbeaktion ist ein neuer Zweck, für den die Bergbahn allein verantwortlich wäre und eine eigene Rechtsgrundlage bräuchte; die gemeinsame Speicherung darf dafür nicht genutzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, neuer Zweck außerhalb der gemeinsamen Festlegung, eigene Rechtsgrundlage nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, mit der jeder Partner nur die für seine Abstimmung nötigen Daten erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Partner erhalten nur zusammengefasste Auswertungen, z. B. Scans je Stunde und Haltestelle, ohne Kartennummer. Die Einzelscans mit Kartennummer bleiben in der zentralen Speicherung, auf die nur die Stelle zugreift, die die Auswertung erstellt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur zusammengefasste Auswertungen ohne Kartennummer, Einzelscans nur zentral",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, an wen sich ein Gast wenden kann, der Auskunft über seine Scans verlangt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "An jeden der fünf Partner: Bei gemeinsamer Verantwortung kann der Gast seine Rechte gegenüber jedem Verantwortlichen geltend machen, unabhängig davon, wie die Partner die Aufgaben untereinander verteilt haben."
+      ],
+      "hinweise": [
+       {
+        "text": "an jeden Partner, unabhängig von der internen Verteilung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u643",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 643,
+   "firma": "Werbeagentur Funkenflug",
+   "ausgangssituation": [
+    "Die Werbeagentur Funkenflug wertet im Auftrag ihrer Kunden E-Mail-Kampagnen aus. Die Daten umfassen E-Mail-Adressen der Empfänger, Zustellungen, Öffnungen und Klicks."
+   ],
+   "aufgabe": {
+    "titel": "Analysewerkzeug eines US-Anbieters für die Kampagnendaten einer Werbeagentur prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Agentur möchte dafür ein Analysewerkzeug eines Anbieters mit Sitz und Servern in den USA nutzen. In den Verträgen mit ihren Kunden ist bisher nur eine Verarbeitung in der EU vereinbart."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Grundlagen, auf die eine Übermittlung personenbezogener Daten in ein Drittland gestützt werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Angemessenheitsbeschluss der EU-Kommission, für die USA das EU-US Data Privacy Framework bei zertifizierten Firmen",
+       "Standardvertragsklauseln der EU-Kommission",
+       "verbindliche interne Datenschutzvorschriften eines Konzerns",
+       "Ausnahmen im Einzelfall, z. B. ausdrückliche Einwilligung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Agentur prüfen muss, wenn sie sich auf das EU-US Data Privacy Framework stützen will."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Anbieter muss in der offiziellen Liste der zertifizierten Firmen stehen, die Zertifizierung muss aktiv sein und die betroffene Art von Daten umfassen. Die Agentur dokumentiert die Prüfung und wiederholt sie regelmäßig."
+      ],
+      "hinweise": [
+       {
+        "text": "Anbieter aktiv zertifiziert, für diese Datenart, Prüfung dokumentieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Rolle der Anbieter des Werkzeugs gegenüber der Agentur hat und welcher Vertrag dafür nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Agentur verarbeitet die Daten im Auftrag ihrer Kunden. Der Anbieter ist damit ein weiterer Auftragsverarbeiter (Unterauftragsverarbeiter); die Agentur schließt mit ihm einen Vertrag mit denselben Datenschutzpflichten, die sie selbst gegenüber den Kunden hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterauftragsverarbeiter, Vertrag mit denselben Pflichten wie gegenüber den Kunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Agentur das Werkzeug ohne Rücksprache mit ihren Kunden einsetzen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Ein weiterer Auftragsverarbeiter braucht die vorherige Genehmigung der Kunden. Zudem ist nur eine Verarbeitung in der EU vereinbart; ohne Zustimmung der Kunden wäre die Übermittlung in die USA ein Vertragsbruch."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Genehmigung der Kunden nötig, bisher nur EU vereinbart",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein einfacher Hashwert der E-Mail-Adresse die Daten anonymisiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Dieselbe Adresse ergibt immer denselben Hashwert, und aus bekannten Adressen lässt sich der Hashwert nachrechnen und zuordnen. Die Daten sind damit nur pseudonymisiert und bleiben personenbezogen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, gleiche Adresse gleicher Hash, aus bekannten Adressen nachrechenbar, nur pseudonym",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Angaben die Agentur für die Auswertung von Öffnungen und Klicks gar nicht übermitteln muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die E-Mail-Adresse wird für die Auswertung nicht gebraucht. Es genügen Kampagne, Ereignisart, Zeitpunkt und eine zufällige Empfängernummer, deren Zuordnung zur Adresse nur bei der Agentur bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "E-Mail-Adresse weglassen, zufällige Empfängernummer mit Zuordnung nur bei der Agentur",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Agentur reagiert, wenn die Grundlage für die Übermittlung später wegfällt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Agentur stoppt die Übermittlung sofort und informiert ihre Kunden. Sie wechselt zu einem Anbieter in der EU oder stützt die Übermittlung auf eine andere Grundlage und lässt die Daten beim bisherigen Anbieter löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "Übermittlung stoppen, Kunden informieren, andere Lösung, Daten löschen lassen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u644",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 644,
+   "firma": "Fichtenau Versicherung AG",
+   "ausgangssituation": [
+    "Die Fichtenau Versicherung AG möchte mit Process Mining die Durchlaufzeiten in der Schadenbearbeitung untersuchen. Das Ereignisprotokoll aus dem Schadensystem enthält je Schritt den Fall, die Aktivität, den Zeitpunkt und die Kennung der bearbeitenden Person. Die Versicherung hat einen Betriebsrat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt protokoll",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "protokoll",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "fall",
+         "typ": "TEXT"
+        },
+        {
+         "name": "aktivitaet",
+         "typ": "TEXT"
+        },
+        {
+         "name": "zeit",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bearbeiter",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "F1",
+         "Eingang",
+         "2026-09-01 08:00",
+         "B17"
+        ],
+        [
+         2,
+         "F1",
+         "Prüfung",
+         "2026-09-01 10:30",
+         "B04"
+        ],
+        [
+         3,
+         "F1",
+         "Zahlung",
+         "2026-09-02 09:00",
+         "B04"
+        ],
+        [
+         4,
+         "F2",
+         "Eingang",
+         "2026-09-01 09:00",
+         "B17"
+        ],
+        [
+         5,
+         "F2",
+         "Prüfung",
+         "2026-09-01 15:00",
+         "B09"
+        ],
+        [
+         6,
+         "F2",
+         "Rückfrage",
+         "2026-09-02 08:00",
+         "B09"
+        ],
+        [
+         7,
+         "F2",
+         "Prüfung",
+         "2026-09-04 11:00",
+         "B09"
+        ],
+        [
+         8,
+         "F2",
+         "Zahlung",
+         "2026-09-04 16:00",
+         "B12"
+        ],
+        [
+         9,
+         "F3",
+         "Eingang",
+         "2026-09-02 08:30",
+         "B17"
+        ],
+        [
+         10,
+         "F3",
+         "Prüfung",
+         "2026-09-02 09:30",
+         "B04"
+        ],
+        [
+         11,
+         "F3",
+         "Ablehnung",
+         "2026-09-02 14:30",
+         "B04"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ereignisprotokoll für Process Mining in der Schadenbearbeitung mitbestimmungsgerecht aufbereiten",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt der Tabelle protokoll. Die Rohdaten mit Bearbeiter-Kennung werden 90 Tage nach dem letzten Ereignis eines Falls gelöscht."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Betriebsrat vor der Auswertung beteiligt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Process Mining ist eine technische Einrichtung, die über die Bearbeiter-Kennung geeignet ist, Leistung und Verhalten einzelner Beschäftigter zu überwachen. Dafür hat der Betriebsrat ein Mitbestimmungsrecht; ohne seine Zustimmung darf die Auswertung nicht eingeführt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "technische Einrichtung zur möglichen Leistungs- und Verhaltenskontrolle, Mitbestimmung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Einwilligung der Beschäftigten hier keine geeignete Grundlage ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Beschäftigte sind vom Arbeitgeber abhängig. Ob sie wirklich freiwillig zustimmen, ist zweifelhaft, und ein Widerruf Einzelner würde das Protokoll lückenhaft machen."
+      ],
+      "hinweise": [
+       {
+        "text": "Abhängigkeit im Arbeitsverhältnis, Freiwilligkeit zweifelhaft",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Fall die Durchlaufzeit in Stunden vom ersten bis zum letzten Ereignis ausgibt (Spalten fall, stunden)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT fall, ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))) * 24, 1) AS stunden FROM protokoll GROUP BY fall",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT fall, ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))), 1) AS stunden FROM protokoll GROUP BY fall",
+        "SELECT fall, ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))) * 24, 1) AS stunden FROM protokoll WHERE aktivitaet = 'Prüfung' GROUP BY fall",
+        "SELECT fall, ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))) * 1440, 1) AS stunden FROM protokoll GROUP BY fall"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT fall,",
+       "  ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))) * 24, 1) AS stunden",
+       "FROM protokoll GROUP BY fall;",
+       "Ergebnis: F1 25 Stunden, F2 79 Stunden, F3 6 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz von letztem und erstem Zeitpunkt in Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung je Fall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Auswertung den Zeitpunkt jedes Schritts braucht, die Bearbeiter-Kennung aber nicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Durchlaufzeiten und Wartezeiten entstehen aus den Zeitpunkten der Schritte eines Falls. Für die Frage, wo der Ablauf stockt, ist unerheblich, wer den Schritt bearbeitet hat; nach dem Grundsatz der Datenminimierung entfällt die Kennung."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeiten für Durchlauf- und Wartezeiten nötig, Person für den Ablauf unerheblich, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Für die Auswertung wird die Bearbeiter-Kennung durch das Team ersetzt. Beschreiben Sie, worauf dabei zu achten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Teams mit weniger als fünf Personen werden zusammengefasst, sonst lassen sich Zeiten auf Einzelne zurückführen. Die Rohdaten mit Kennung bleiben im Schadensystem und gelangen nicht in das Werkzeug."
+      ],
+      "hinweise": [
+       {
+        "text": "kleine Teams (unter fünf Personen) zusammenfassen, sonst Rückschluss auf Einzelne",
+        "punkte": 2
+       },
+       {
+        "text": "Rohdaten mit Kennung bleiben im Schadensystem",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für jeden Fall den Tag, an dem seine Rohdaten gelöscht werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fall",
+        "Löschtag"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "01.12.2026",
+           "1.12.2026",
+           "2026-12-01"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "03.12.2026",
+           "3.12.2026",
+           "2026-12-03"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "01.12.2026",
+           "1.12.2026",
+           "2026-12-01"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F1 und F3 enden am 02.09.2026: + 90 Tage = 01.12.2026 (28 Tage bis 30.09., 31 bis 31.10., 30 bis 30.11., 1 bis 01.12.).",
+       "F2 endet am 04.09.2026: + 90 Tage = 03.12.2026."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
