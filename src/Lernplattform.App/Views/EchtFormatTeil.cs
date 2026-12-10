@@ -562,7 +562,13 @@ public sealed partial class EchtFormatTeil
         var mitAnlagen = aufgabeReiter && satz.Aufgaben[int.Parse(_reiter, CultureInfo.InvariantCulture) - 1].Teile.Any(t => t.Anlagen.Count > 0);
         // Sammelliste 456: eine Aufgabe mit Baukasten nutzt im breiten Fenster die volle Breite, ihre Anlagen stehen darunter
         var mitBaukasten = aufgabeReiter && _a.ImLauf && EchtAnlagenAnzeige.VolleBreite(satz.Aufgaben[int.Parse(_reiter, CultureInfo.InvariantCulture) - 1]);
-        _umschalter!.IsVisible = aufgabeReiter && !(_zweiSpalten && mitAnlagen && !mitBaukasten);
+        // P12-780 F2: eine Übungsaufgabe ohne Anlage zeigt keinen Umschalter "Aufgabe | Anlagen (0)" (PC und Handy wie Entwurf v2)
+        var ohneAnlage = Uebung && satz.Anlagen.Count == 0;
+        if (ohneAnlage)
+        {
+            _anlagen = false;
+        }
+        _umschalter!.IsVisible = aufgabeReiter && !ohneAnlage && !(_zweiSpalten && mitAnlagen && !mitBaukasten);
         if (_reiter == Ausgang)
         {
             var text = new StackPanel { Spacing = 8 };
@@ -1594,7 +1600,10 @@ public sealed partial class EchtFormatTeil
         var gesamt = ergebnis.Aufgaben.Sum(a => a.Hoechst);
         var punkte = Schrift.Text(uebung ? Beschriftungen.Einsetzen(EchtTexte.UebungErgebnis, ergebnis.Punkte, gesamt)
                 : Beschriftungen.Einsetzen(PruefungTexte.PunkteMuster, Nummer(ergebnis.Punkte)), "Zahl", FontWeight.Bold,
-            LernTeile.Pinsel(Gesamtstand.Notenfarbe(uebung ? Uebung2026.Prozent(ergebnis.Punkte, gesamt) : ergebnis.Punkte)));
+            // P12-780 F3: bei der Übung ist die grosse Zahl derselbe Wert wie die Zeile "Nach Aufgaben", also dieselbe Regel:
+            // unter 50 Prozent rot, sonst gruen (Entwurf v2 Bild 8); die Prüfung behaelt die Notenfarbe
+            uebung ? (ergebnis.Punkte * 2 < gesamt ? "Pinsel.red" : "Pinsel.green")
+                : LernTeile.Pinsel(Gesamtstand.Notenfarbe(ergebnis.Punkte)));
         punkte.Margin = new Thickness(0, 0, 18, 0);
         // Fund U8 (P12-759): bei der Übung drei Textteile mit Abstand 8 (Entwurf "88 %  ·  ohne Note"), Texttest bleibt
         Control note = uebung
