@@ -187,7 +187,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 367.2,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -369,10 +369,10 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie an diesem Beispiel die Begriffe Vererbung, Überschreiben und dynamische Bindung."
+       "Erläutern Sie an diesem Beispiel die drei Begriffe Vererbung, Überschreiben und dynamische Bindung."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -532,7 +532,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie das Strategiemuster diese Nachteile behebt."
+       "Erläutern Sie zwei Wege, wie das Strategiemuster diese Nachteile behebt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -559,7 +559,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie in Java oder C# ein Interface Versandstrategie, die Klassen für Paket und Abholstation sowie die Klasse Bestellung, die die Strategie im Konstruktor erhält."
+       "Erstellen Sie in Java oder C# ein Interface Versandstrategie (in C# üblich mit Präfix I: IVersandstrategie), die Klassen für Paket und Abholstation sowie die Klasse Bestellung, die die Strategie im Konstruktor erhält."
       ],
       "punkte": 10,
       "antwort": {
@@ -616,7 +616,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 10.5,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -643,7 +643,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 27.3,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -670,7 +670,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 39.0,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -697,7 +697,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 4.0,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -750,7 +750,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Aufbau des Beobachtermusters."
+       "Erläutern Sie den Aufbau des Beobachtermusters anhand seiner zwei Rollen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -777,7 +777,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ordnen Sie die Klassen der Stadtwerke den Rollen des Musters zu. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der Zuordnung der Klassen der Stadtwerke zu den Rollen des Musters."
       ],
       "punkte": 5,
       "antwort": {
@@ -916,9 +916,7 @@
          "name": "Fall a: Ausgabe",
          "art": "text",
          "loesung": [
-          "Alarm: 7.5",
-          "Alarm: 7,5",
-          "Alarm 7.5"
+          "Alarm: 7.5"
          ],
          "punkte": 1
         },
@@ -985,7 +983,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welches Problem die verteilte Objekterzeugung verursacht."
+       "Erläutern Sie zwei Probleme, die die verteilte Objekterzeugung verursacht."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1137,9 +1135,12 @@
           "loesung": [
            "1,50 €",
            "1,50",
+           "1.50 €",
            "1.50",
            "1,5 €",
-           "1,5"
+           "1,5",
+           "1.5 €",
+           "1.5"
           ],
           "punkte": 1
          }
@@ -1150,9 +1151,10 @@
           "loesung": [
            "0,00 €",
            "0,00",
-           "0",
+           "0.00 €",
+           "0.00",
            "0 €",
-           "0.00"
+           "0"
           ],
           "punkte": 1
          }
@@ -1163,6 +1165,7 @@
           "loesung": [
            "0,35 €",
            "0,35",
+           "0.35 €",
            "0.35"
           ],
           "punkte": 1
@@ -1361,7 +1364,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie das Ergebnis Ihres Adapters für die drei Antworten des Geräts. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit dem Ergebnis Ihres Adapters für die drei Antworten des Geräts."
       ],
       "punkte": 6,
       "antwort": {
@@ -1451,7 +1454,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die beiden Ausgabezeilen des Skripts. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den beiden Ausgabezeilen des Skripts."
       ],
       "punkte": 4,
       "antwort": {
@@ -1493,7 +1496,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Werte nicht den Erwartungen entsprechen."
+       "Erläutern Sie zwei Gründe, warum die Werte nicht den Erwartungen entsprechen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1612,7 +1615,7 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie ebenso den zu zahlenden Beitrag für 48,50 € bei 15 % Rabatt."
+       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 48,50 € bei 15 % Rabatt."
       ],
       "punkte": 2,
       "antwort": {
@@ -1702,7 +1705,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 35.79,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1725,7 +1728,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die drei Ausgaben des Testcodes. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den drei Ausgaben des Testcodes."
       ],
       "punkte": 4,
       "antwort": {
@@ -1777,7 +1780,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die zweite und die dritte Ausgabe."
+       "Erläutern Sie die beiden Ausgaben zwei und drei."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1808,19 +1811,18 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in Jahren (Jahr mit 365 Tagen)."
+       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in Jahren (Jahr mit 365 Tagen, auf ganze Jahre gerundet)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "Jahre",
        "ergebnis": 292471,
-       "toleranz": 1,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = etwa 292 471 Jahre",
-       "Alternativ die Zeit mit System.nanoTime() oder einem Duration-Objekt führen."
+       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = etwa 292 471 Jahre"
       ],
       "hinweise": [
        {
@@ -1837,7 +1839,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie ein Überlauf künftig sicher erkannt wird."
+       "Beschreiben Sie zwei Wege, wie ein Überlauf künftig sicher erkannt wird."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1847,7 +1849,8 @@
       },
       "loesung": [
        "Für eine sichere Erkennung wird mit Math.addExact gerechnet, das bei Überlauf eine ArithmeticException wirft.",
-       "Im Unit-Test wird ein Wert knapp unter der Grenze geprüft, damit der Fehler nicht wieder auftritt."
+       "Im Unit-Test wird ein Wert knapp unter der Grenze geprüft, damit der Fehler nicht wieder auftritt.",
+       "Zusätzlich lässt sich die Zeit mit System.nanoTime() oder einem Duration-Objekt führen, dann tritt der Überlauf praktisch nicht mehr auf."
       ],
       "hinweise": [
        {
@@ -1902,7 +1905,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die beiden Ausgabezeilen des Skripts. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den beiden Ausgabezeilen des Skripts."
       ],
       "punkte": 4,
       "antwort": {
@@ -1944,7 +1947,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie an diesem Beispiel die Unterschiede zwischen Liste und Menge."
+       "Erläutern Sie an diesem Beispiel zwei Unterschiede zwischen Liste und Menge."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1976,7 +1979,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Wählen Sie für die Anforderungen (1) und (2) jeweils eine geeignete Collection und begründen Sie Ihre Wahl mit Eigenschaften und Laufzeit."
+       "Begründen Sie für die beiden Anforderungen (1) und (2) jeweils die Wahl einer geeigneten Collection mit Eigenschaften und Laufzeit."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2011,7 +2014,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Wählen Sie für die Anforderung (3) eine geeignete Collection und begründen Sie Ihre Wahl."
+       "Begründen Sie für die Anforderung (3) die Wahl einer geeigneten Collection."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2071,7 +2074,7 @@
       "nr": "eb",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie ausgehend von einer leeren Belegung die Rückgaben Ihrer Funktion für diese Aufrufe in Robotik. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den Rückgaben Ihrer Funktion für diese Aufrufe in Robotik, ausgehend von einer leeren Belegung."
       ],
       "punkte": 5,
       "antwort": {
@@ -2176,7 +2179,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Aufbau der JSON-Antwort mit den verwendeten JSON-Datentypen."
+       "Beschreiben Sie den Aufbau der JSON-Antwort in zwei Punkten: Struktur und verwendete JSON-Datentypen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2286,10 +2289,10 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Statuscodes 200, 401 und 404 im aufrufenden Code behandelt werden."
+       "Beschreiben Sie, wie die drei Statuscodes 200, 401 und 404 im aufrufenden Code behandelt werden."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -2642,7 +2645,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die entstehende SQL-Anweisung und die Anzahl der Treffer für die beiden Eingaben. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der entstehenden SQL-Anweisung und der Anzahl der Treffer für die beiden Eingaben."
       ],
       "punkte": 6,
       "antwort": {
@@ -2657,7 +2660,10 @@
          "Kesting",
          {
           "loesung": [
-           "SELECT titel FROM medien WHERE autor = 'Kesting'"
+           "SELECT titel FROM medien WHERE autor = 'Kesting'",
+           "SELECT titel FROM medien WHERE autor = 'Kesting';",
+           "SELECT titel FROM medien WHERE autor='Kesting'",
+           "SELECT titel FROM medien WHERE autor='Kesting';"
           ],
           "punkte": 2
          },
@@ -2672,7 +2678,14 @@
          "x' OR '1'='1",
          {
           "loesung": [
-           "SELECT titel FROM medien WHERE autor = 'x' OR '1'='1'"
+           "SELECT titel FROM medien WHERE autor = 'x' OR '1'='1'",
+           "SELECT titel FROM medien WHERE autor = 'x' OR '1'='1';",
+           "SELECT titel FROM medien WHERE autor='x' OR '1'='1'",
+           "SELECT titel FROM medien WHERE autor='x' OR '1'='1';",
+           "SELECT titel FROM medien WHERE autor='x' OR '1' = '1'",
+           "SELECT titel FROM medien WHERE autor='x' OR '1' = '1';",
+           "SELECT titel FROM medien WHERE autor = 'x' OR '1' = '1'",
+           "SELECT titel FROM medien WHERE autor = 'x' OR '1' = '1';"
           ],
           "punkte": 2
          },
@@ -2698,7 +2711,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Schwachstelle."
+       "Erläutern Sie die Schwachstelle in zwei Punkten: Ursache und Wirkung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2971,14 +2984,14 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Stunden das Durchprobieren aller Passwörter mit MD5 dauert."
+       "Berechnen Sie, wie viele Stunden das Durchprobieren aller Passwörter mit MD5 dauert (auf zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 6.07,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -3000,14 +3013,14 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen)."
+       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen, mit der ungerundeten Sekundenzahl aus da), Ergebnis auf zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "Jahre",
-       "ergebnis": 415,
-       "toleranz": 1,
+       "ergebnis": 415.41,
+       "toleranz": 0.005,
        "ersatz_ergebnis": 380.52,
        "punkte_ergebnis": 2
       },
@@ -3017,7 +3030,7 @@
       },
       "loesung": [
        "PBKDF2: 21 834 s · 600 000 = etwa 13,1 Milliarden s",
-       "13 100 406 335 s / 3 600 / 24 / 365 = etwa 415 Jahre",
+       "13 100 406 335 s / 3 600 / 24 / 365 = 415,41 Jahre",
        "Das langsame Verfahren macht das vollständige Durchprobieren praktisch unmöglich."
       ],
       "hinweise": [
@@ -3098,7 +3111,7 @@
       "nr": "a",
       "operator": "begruenden",
       "text": [
-       "Wählen Sie für die Firmware (1) und den Prototyp (3) jeweils eine geeignete Programmiersprache und begründen Sie die Wahl."
+       "Begründen Sie für die beiden Vorhaben Firmware (1) und Prototyp (3) jeweils die Wahl einer geeigneten Programmiersprache."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -3134,7 +3147,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Unterschiede kompiliert gegenüber interpretiert bzw. JIT."
+       "Erläutern Sie zwei Unterschiede zwischen kompilierter und interpretierter bzw. JIT-übersetzter Ausführung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3166,7 +3179,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ordnen Sie Java, C# und Python nach der Typisierung ein. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der Typisierung von Java, C# und Python."
       ],
       "punkte": 3,
       "antwort": {
@@ -3224,7 +3237,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 4.4,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3251,7 +3264,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 4.25,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3278,7 +3291,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 3.6,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3381,7 +3394,7 @@
        "felder": [
         {
          "name": "a",
-         "art": "text",
+         "art": "zahl",
          "loesung": [
           "5"
          ],
@@ -3389,7 +3402,7 @@
         },
         {
          "name": "f[0]",
-         "art": "text",
+         "art": "zahl",
          "loesung": [
           "15"
          ],
@@ -3424,7 +3437,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie die Werte von f[0] und t."
+       "Begründen Sie die beiden Werte von f[0] und t."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -3508,7 +3521,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen == und equals bei Objekten."
+       "Erläutern Sie die beiden Vergleiche == und equals bei Objekten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3539,7 +3552,7 @@
       "nr": "ea",
       "operator": "beschreiben",
       "text": [
-       "In der Tourenplanung werden Patientenobjekte an mehrere Touren weitergegeben. Beschreiben Sie, wie unveränderliche Objekte (Immutability) unerwartete Änderungen verhindern."
+       "In der Tourenplanung werden Patientenobjekte an mehrere Touren weitergegeben. Beschreiben Sie zwei Merkmale, mit denen unveränderliche Objekte (Immutability) unerwartete Änderungen verhindern."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3610,8 +3623,15 @@
     {
      "nr": "1",
      "art": "code",
-     "titel": "Klasse Ticket und Hauptprogramm (C#)",
+     "titel": "Datei Program.cs: Hauptprogramm (Anweisungen der obersten Ebene) und Klasse Ticket (C#)",
      "zeilen": [
+      "var a = new Ticket(); var b = new Ticket(); var c = new Ticket();",
+      "Console.WriteLine(a.Info());",
+      "Console.WriteLine(c.Info());",
+      "Console.WriteLine(Ticket.Naechste);",
+      "for (int i = 0; i < 3; i++) { int rest = 3 - i; }",
+      "Console.WriteLine(i + rest);",
+      "",
       "public class Ticket {",
       "  private static int naechsteNr = 100;",
       "  private readonly int nr;",
@@ -3622,14 +3642,7 @@
       "    return nr + \"/\" + zaehler + \"/\" + this.zaehler;",
       "  }",
       "  public static int Naechste => naechsteNr;",
-      "}",
-      "",
-      "var a = new Ticket(); var b = new Ticket(); var c = new Ticket();",
-      "Console.WriteLine(a.Info());",
-      "Console.WriteLine(c.Info());",
-      "Console.WriteLine(Ticket.Naechste);",
-      "for (int i = 0; i < 3; i++) { int rest = 3 - i; }",
-      "Console.WriteLine(i + rest);"
+      "}"
      ]
     }
    ],
@@ -3642,7 +3655,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Die letzte Zeile lässt sich nicht übersetzen. Erläutern Sie den Grund mit dem Begriff Gültigkeitsbereich."
+       "Die letzte Zeile des Hauptprogramms lässt sich nicht übersetzen. Erläutern Sie den Grund mit dem Begriff Gültigkeitsbereich."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3672,7 +3685,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Entfernen Sie die letzte Zeile gedanklich. Ermitteln Sie die drei Ausgaben der übrigen Zeilen und ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den drei Ausgaben der übrigen Zeilen, wenn die letzte Zeile entfernt wird."
       ],
       "punkte": 4,
       "antwort": {
@@ -3723,22 +3736,20 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "ca",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für naechsteNr, nr, das Attribut zaehler und die lokale Variable zaehler jeweils Gültigkeitsbereich und Lebensdauer."
+       "Erläutern Sie für die beiden Variablen naechsteNr und nr jeweils Gültigkeitsbereich und Lebensdauer."
       ],
-      "punkte": 8,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 9
+       "zeilen": 5
       },
       "loesung": [
        "naechsteNr: statisches Klassenattribut, in der ganzen Klasse gültig, existiert einmal für alle Objekte bis zum Programmende.",
-       "nr: Instanzattribut, gehört zu einem Objekt und lebt so lange wie dieses Objekt.",
-       "Attribut zaehler: ebenfalls Instanzattribut, jedes Ticket hat seinen eigenen Wert 1.",
-       "Lokale Variable zaehler: nur innerhalb von Info() gültig und nur während des Aufrufs vorhanden."
+       "nr: Instanzattribut, gehört zu einem Objekt und lebt so lange wie dieses Objekt."
       ],
       "hinweise": [
        {
@@ -3748,7 +3759,29 @@
        {
         "text": "nr: Instanzattribut, lebt so lange wie das Objekt",
         "punkte": 2
-       },
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für die beiden Variablen Attribut zaehler und lokale Variable zaehler jeweils Gültigkeitsbereich und Lebensdauer."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Attribut zaehler: ebenfalls Instanzattribut, jedes Ticket hat seinen eigenen Wert 1.",
+       "Lokale Variable zaehler: nur innerhalb von Info() gültig und nur während des Aufrufs vorhanden."
+      ],
+      "hinweise": [
        {
         "text": "Attribut zaehler: Instanzattribut, je Ticket eigener Wert",
         "punkte": 2
@@ -3766,7 +3799,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Namensgleichheit in Info() und der Instanzzähler ungünstig sind."
+       "Begründen Sie, warum die beiden Punkte Namensgleichheit in Info() und Instanzzähler ungünstig sind."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -3796,7 +3829,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie der Zähler aller verkauften Tickets richtig umgesetzt wird und welches Problem entsteht, wenn mehrere Kassen gleichzeitig Tickets erzeugen."
+       "Beschreiben Sie zwei Punkte: wie der Zähler aller verkauften Tickets richtig umgesetzt wird und welches Problem entsteht, wenn mehrere Kassen gleichzeitig Tickets erzeugen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -4039,7 +4072,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine Lösung über die Datenbank."
+       "Beschreiben Sie eine Lösung über die Datenbank in zwei Schritten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4124,7 +4157,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die vollständige Ausgabe des Testaufrufs. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der vollständigen Ausgabe des Testaufrufs."
       ],
       "punkte": 7,
       "antwort": {
@@ -4294,7 +4327,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Unterscheiden Sie geprüfte und ungeprüfte Ausnahmen in Java."
+       "Erläutern Sie den Unterschied zwischen geprüften und ungeprüften Ausnahmen in Java in zwei Punkten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4635,7 +4668,7 @@
    "herkunft": 184,
    "firma": "Autoteiler Musterstadt",
    "ausgangssituation": [
-    "Der Carsharing-Verein Autoteiler Musterstadt verleiht Fahrzeuge an seine Mitglieder. Eine Fahrt kostet eine Grundgebühr von 1,50 €, dazu einen Preis je Kilometer und 0,10 € je Minute. Der Kilometerpreis hängt vom Fahrzeug ab: Kleinwagen 0,29 € je km, Transporter 0,45 € je km, Elektroauto 0,22 € je km.",
+    "Der Carsharing-Verein Autoteiler Musterstadt verleiht Fahrzeuge an seine Mitglieder. Eine Fahrt kostet eine Grundgebühr von 1,50 €, dazu einen Preis je Kilometer und 0,10 € je Minute. Der Kilometerpreis hängt vom Fahrzeug ab: Kleinwagen 0,29 € je km, Transporter 0,45 € je km, Elektroauto 0,22 € je km. Jedes Fahrzeug hat ein Kennzeichen.",
     "Elektroautos melden zusätzlich ihren Ladestand in Prozent. Künftig sollen auch Lastenräder mit Akku angeboten werden, die kein Kraftfahrzeug sind, aber ebenfalls einen Ladestand melden."
    ],
    "aufgabe": {
@@ -4647,7 +4680,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Unterschiede zwischen einer abstrakten Klasse und einem Interface."
+       "Erläutern Sie zwei Unterschiede zwischen einer abstrakten Klasse und einem Interface."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4674,7 +4707,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, wofür Sie in diesem Fall eine abstrakte Klasse und wofür ein Interface verwenden."
+       "Begründen Sie für die beiden Fälle, wofür Sie hier eine abstrakte Klasse und wofür ein Interface verwenden."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -4889,7 +4922,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Entwurf mit Unterklassen nicht tragfähig ist."
+       "Erläutern Sie zwei Gründe, warum der Entwurf mit Unterklassen nicht tragfähig ist."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5186,7 +5219,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum get() bei mehreren Threads mehr als ein Objekt erzeugen kann."
+       "Erläutern Sie in zwei Schritten, warum get() bei mehreren Threads mehr als ein Objekt erzeugen kann."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5278,7 +5311,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine Alternative mit Dependency Injection."
+       "Beschreiben Sie eine Alternative mit Dependency Injection in zwei Punkten: Aufbau und Nutzen für Tests."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5683,7 +5716,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Begriffe Lambda-Ausdruck und Methodenreferenz am Code."
+       "Erläutern Sie die beiden Begriffe Lambda-Ausdruck und Methodenreferenz am Code."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5866,7 +5899,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Art von Angriff vorliegt und wie er abläuft."
+       "Erläutern Sie zwei Punkte: welche Art von Angriff vorliegt und wie er abläuft."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -5978,8 +6011,7 @@
          "name": "kodierter Text",
          "art": "text",
          "loesung": [
-          "&lt;b&gt;Super&lt;/b&gt; &amp; &quot;toll&quot;",
-          "&lt;b&gt;Super&lt;/b&gt; &amp; &#x27;toll&#x27;"
+          "&lt;b&gt;Super&lt;/b&gt; &amp; &quot;toll&quot;"
          ],
          "punkte": 4
         }
@@ -6006,13 +6038,13 @@
        "zeilen": 7
       },
       "loesung": [
-       "Cookie: Sitzungs-Cookie mit HttpOnly, Secure und SameSite setzen, dann kann JavaScript es nicht lesen.",
+       "Cookie: Sitzungs-Cookie mit HttpOnly setzen, dann kann JavaScript es nicht lesen; Secure (nur über HTTPS) und SameSite (nicht bei fremden Anfragen mitsenden) ergänzen den Schutz.",
        "Browser: Content-Security-Policy, die nur Skripte der eigenen Domain erlaubt und Inline-Skripte sperrt.",
        "Eingabe: Länge begrenzen und nur erwartete Zeichen zulassen, zusätzlich eine Template-Engine mit automatischer Kodierung nutzen."
       ],
       "hinweise": [
        {
-        "text": "Cookie: HttpOnly, Secure, SameSite",
+        "text": "Cookie: HttpOnly verhindert das Lesen durch JavaScript, dazu Secure und SameSite",
         "punkte": 2
        },
        {
@@ -6106,7 +6138,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 259200,
-       "toleranz": 1,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6177,7 +6209,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Schritte, die nach dem Fund nötig sind."
+       "Beschreiben Sie zwei Schritte, die nach dem Fund nötig sind."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -6321,7 +6353,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die Rückgabe von pruefe für die Testeingaben (1) bis (4). Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der Rückgabe von pruefe für die Testeingaben (1) bis (4)."
       ],
       "punkte": 4,
       "antwort": {
@@ -6636,7 +6668,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie, ob das Token zu den beiden Zeitpunkten angenommen wird, und geben Sie die Zeitpunkte in deutscher Zeit (MEZ) an."
+       "Ergänzen Sie die Tabelle: Wird das Token zu den beiden Zeitpunkten angenommen, und wie lauten die Zeitpunkte in deutscher Zeit (MEZ)?"
       ],
       "punkte": 6,
       "antwort": {
@@ -6739,7 +6771,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Antworten wie 400, 401 und 404 nicht wiederholt werden sollen."
+       "Erläutern Sie zwei Gründe, warum Antworten wie 400, 401 und 404 nicht wiederholt werden sollen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -6768,7 +6800,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Zweck von Retry-After und Idempotency-Key."
+       "Beschreiben Sie den Zweck der beiden Angaben Retry-After und Idempotency-Key."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -6880,7 +6912,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 6.5,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6904,7 +6936,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 15.5,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6981,7 +7013,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 6.5,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7099,7 +7131,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Änderung des Verbands eine inkompatible Änderung (Breaking Change) ist, und beschreiben Sie zwei Arten der API-Versionierung."
+       "Erläutern Sie zwei Arten der API-Versionierung, mit denen die inkompatible Änderung (Breaking Change) des Verbands abgefangen wird."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7286,7 +7318,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Aufbau der Datei mit den Begriffen Wurzelelement, Element und Attribut."
+       "Beschreiben Sie den Aufbau der Datei in zwei Punkten mit den Begriffen Wurzelelement, Element und Attribut."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -7321,7 +7353,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen wohlgeformt und gültig."
+       "Erläutern Sie die beiden Begriffe wohlgeformt und gültig."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -7596,7 +7628,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie für den Testablauf aus Anlage 1, welche Aufrufe gelingen und welchen Status der Auftrag nach jedem Aufruf hat. Jede Ausnahme wird gefangen, der Test läuft weiter."
+       "Ergänzen Sie die Tabelle für den Testablauf aus Anlage 1: welche Aufrufe gelingen und welchen Status der Auftrag nach jedem Aufruf hat. Jede Ausnahme wird gefangen, der Test läuft weiter."
       ],
       "punkte": 10,
       "antwort": {
@@ -7882,10 +7914,10 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Regeln, die zu r1, r2, q, rest und dem Vergleich mit f führen."
+       "Erläutern Sie die drei Regeln, die zu r1 und r2, zu q und rest sowie zum Vergleich mit f führen."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -7971,7 +8003,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 67.5,
-       "toleranz": 0.01,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8170,7 +8202,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Berechnen Sie die Gebühren beider Patienten mit dem alten und mit dem korrigierten Code. Ergänzen Sie die Tabelle (in €)."
+       "Ergänzen Sie die Tabelle mit den berechneten Gebühren beider Patienten nach altem und korrigiertem Code (in €)."
       ],
       "punkte": 6,
       "antwort": {
@@ -8615,7 +8647,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die beiden Ausgaben des Testcodes. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den beiden Ausgaben des Testcodes."
       ],
       "punkte": 4,
       "antwort": {
@@ -8787,7 +8819,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie das Ergebnis von OrtAnzeige für die Testdaten (1) bis (4). Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit dem Ergebnis von OrtAnzeige für die Testdaten (1) bis (4)."
       ],
       "punkte": 4,
       "antwort": {
@@ -8890,7 +8922,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die neuen Ergebnisse für (1) bis (4)."
+       "Ergänzen Sie die Tabelle mit den neuen Ergebnissen für (1) bis (4)."
       ],
       "punkte": 4,
       "antwort": {
@@ -8949,7 +8981,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Nullable Reference Types (string?) in C# solche Fehler schon beim Übersetzen sichtbar machen."
+       "Beschreiben Sie in zwei Punkten, wie Nullable Reference Types (string?) in C# solche Fehler schon beim Übersetzen sichtbar machen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -9065,7 +9097,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie das Prinzip der Abhängigkeitsumkehr (Dependency Inversion)."
+       "Beschreiben Sie das Prinzip der Abhängigkeitsumkehr (Dependency Inversion) in zwei Punkten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -9146,7 +9178,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie den Rabatt für drei Testfälle. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit dem Rabatt für die drei Testfälle."
       ],
       "punkte": 3,
       "antwort": {
@@ -9273,7 +9305,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie der Garbage Collector entscheidet, ob ein Objekt entfernt werden kann, und warum die Bilder im Verlauf nie freigegeben werden."
+       "Erläutern Sie zwei Punkte: wie der Garbage Collector entscheidet, ob ein Objekt entfernt werden kann, und warum die Bilder im Verlauf nie freigegeben werden."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -9309,14 +9341,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf eines Bildes in MiB."
+       "Berechnen Sie den Speicherbedarf eines Bildes in MiB (auf zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "MiB",
        "ergebnis": 91.55,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -9410,18 +9442,18 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB."
+       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB (auf zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MiB",
        "ergebnis": 457.76,
-       "toleranz": 0.1,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, etwa 457,8 MiB."
+       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, 457,76 MiB."
       ],
       "hinweise": [
        {
@@ -9493,7 +9525,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie einen Ablauf, bei dem T1 und T2 dauerhaft blockieren."
+       "Beschreiben Sie in zwei Schritten einen Ablauf, bei dem T1 und T2 dauerhaft blockieren."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -9590,7 +9622,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie die Salden nach diesen nacheinander ausgeführten Umbuchungen mit der korrigierten Methode. Ergänzen Sie die Tabelle (in €)."
+       "Ergänzen Sie die Tabelle mit den Salden nach diesen nacheinander ausgeführten Umbuchungen mit der korrigierten Methode (in €)."
       ],
       "punkte": 8,
       "antwort": {
@@ -9761,7 +9793,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie für die Anfragen (1) bis (3) den Pfad, den der Code tatsächlich öffnet (nach Auflösung von ..). Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit dem Pfad, den der Code für die Anfragen (1) bis (3) tatsächlich öffnet (nach Auflösung von ..)."
       ],
       "punkte": 3,
       "antwort": {
@@ -10019,7 +10051,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Führen Sie einen Schreibtischtest Ihrer Funktion durch. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit einem Schreibtischtest Ihrer Funktion."
       ],
       "punkte": 8,
       "antwort": {
@@ -10133,7 +10165,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Fehler im Code des Auszubildenden."
+       "Erläutern Sie den Fehler im Code des Auszubildenden in zwei Punkten: Ursache und Abhilfe."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -10303,7 +10335,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ermitteln Sie die Luhn-Summen beider Eingaben. Ergänzen Sie die Tabelle."
+       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ergänzen Sie die Tabelle mit den Luhn-Summen beider Eingaben."
       ],
       "punkte": 4,
       "antwort": {
@@ -10324,7 +10356,8 @@
          },
          {
           "loesung": [
-           "nein"
+           "nein",
+           "ungültig"
           ],
           "punkte": 1
          }
@@ -10339,7 +10372,8 @@
          },
          {
           "loesung": [
-           "nein"
+           "nein",
+           "ungültig"
           ],
           "punkte": 1
          }
@@ -10358,10 +10392,10 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Eingabefehler das Verfahren erkennt und welchen typischen Fehler es nicht erkennt."
+       "Erläutern Sie zwei Eingabefehler, die das Verfahren erkennt, und einen typischen Fehler, den es nicht erkennt (drei Angaben)."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -10543,10 +10577,10 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die EAN-Prüfziffer diese Vertauschung nicht erkennt, und nennen Sie die allgemeine Bedingung dafür."
+       "Erläutern Sie drei Punkte: warum die EAN-Prüfziffer diese Vertauschung nicht erkennt, die allgemeine Bedingung dafür und welche Fehler sie immer erkennt."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -10663,7 +10697,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Die Programmiersprache rechnet nur mit 64-Bit-Ganzzahlen. Erläutern Sie, warum die 24-stellige Zahl nicht direkt mit mod 97 verarbeitet werden kann."
+       "Die Programmiersprache rechnet nur mit 64-Bit-Ganzzahlen. Erläutern Sie in zwei Schritten, warum die 24-stellige Zahl nicht direkt mit mod 97 verarbeitet werden kann."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -10690,7 +10724,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie das stückweise Verfahren zur Berechnung des Rests."
+       "Beschreiben Sie das stückweise Verfahren zur Berechnung des Rests in zwei Punkten: Rechenregel und Größe des Zwischenwerts."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -10798,7 +10832,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Geben Sie die Liste nach jedem Durchlauf der äußeren Schleife an und ermitteln Sie die Zahl der Vertauschungen insgesamt. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit der Liste nach jedem Durchlauf der äußeren Schleife und der Zahl der Vertauschungen insgesamt."
       ],
       "punkte": 6,
       "antwort": {
@@ -10969,7 +11003,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Verbesserung die Laufzeitklasse ändert."
+       "Begründen Sie mit zwei Argumenten, ob die Verbesserung die Laufzeitklasse ändert."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -11032,7 +11066,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Führen Sie einen Schreibtischtest durch und geben Sie die Liste nach jedem Durchlauf der äußeren Schleife an. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit einem Schreibtischtest: die Liste nach jedem Durchlauf der äußeren Schleife."
       ],
       "punkte": 5,
       "antwort": {
@@ -11209,10 +11243,10 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Insertionsort für die Warteliste gut geeignet ist."
+       "Erläutern Sie drei Gründe, warum Insertionsort für die Warteliste gut geeignet ist."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -11241,7 +11275,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie die Laufzeit im besten und im schlechtesten Fall."
+       "Nennen Sie die beiden Laufzeiten im besten und im schlechtesten Fall."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -11290,7 +11324,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Geben Sie je Durchlauf der äußeren Schleife das gefundene Minimum und die Namen in der Reihenfolge danach an. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle je Durchlauf der äußeren Schleife mit dem gefundenen Minimum und den Namen in der Reihenfolge danach."
       ],
       "punkte": 10,
       "antwort": {
@@ -11459,10 +11493,10 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie am Ergebnis den Begriff Stabilität."
+       "Erläutern Sie am Ergebnis den Begriff Stabilität in drei Punkten: Begriff, Beispiel aus der Liste, Ursache."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -11567,7 +11601,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Geben Sie das Ergebnis jedes Mischschritts an. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit dem Ergebnis jedes Mischschritts."
       ],
       "punkte": 7,
       "antwort": {
@@ -11723,7 +11757,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 2048,
-       "toleranz": 0.5,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -11745,19 +11779,19 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen)."
+       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen; mit ungerundeten Logarithmen, Ergebnis auf zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 51.27,
-       "toleranz": 0.6,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Bei O(n log n) wächst die Zeit um 64 * log2(64 000) / log2(1 000), das sind etwa 64 * 15,97 / 9,97 = 102,5.",
-       "Mergesort braucht damit etwa 0,5 s * 102,5 = 51 Sekunden."
+       "Mergesort braucht damit 0,5 s * 102,53 = 51,27 Sekunden (mit ungerundeten Logarithmen)."
       ],
       "hinweise": [
        {
@@ -11829,7 +11863,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Führen Sie die erste Partitionierung durch. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie die Tabelle mit den Zwischenständen der ersten Partitionierung."
       ],
       "punkte": 4,
       "antwort": {
@@ -11904,7 +11938,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Quicksort nach der ersten Partitionierung weiterarbeitet."
+       "Beschreiben Sie in zwei Punkten, wie Quicksort nach der ersten Partitionierung weiterarbeitet."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -11996,7 +12030,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Bewerten Sie die Wahl des Pivots. Begründen Sie Ihre Bewertung."
+       "Begründen Sie Ihre Bewertung der Pivot-Wahl mit zwei Argumenten."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -12017,6 +12051,1673 @@
        {
         "text": "Abhilfe: zufälliges Pivot oder Median aus erstem, mittlerem und letztem Element",
         "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u215",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 215,
+   "firma": "Kfz-Werkstatt Pohlmann",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Pohlmann sucht Ersatzteile in einem Katalog, der nach Teilenummer aufsteigend sortiert ist. Bisher läuft eine lineare Suche von vorne. Die neue Version soll binär suchen. Einen Ausschnitt mit 15 Teilenummern zeigt Anlage 1.",
+    "Die Mitte wird mit mitte = (links + rechts) DIV 2 bestimmt. Jeder Blick auf a[mitte] zählt als ein Vergleich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt des Katalogs (Index 0 bis 14)",
+     "spalten": [
+      "Index",
+      "Teilenummer"
+     ],
+     "zeilen": [
+      [
+       "0",
+       "1040"
+      ],
+      [
+       "1",
+       "1185"
+      ],
+      [
+       "2",
+       "1210"
+      ],
+      [
+       "3",
+       "1377"
+      ],
+      [
+       "4",
+       "1402"
+      ],
+      [
+       "5",
+       "1555"
+      ],
+      [
+       "6",
+       "1630"
+      ],
+      [
+       "7",
+       "1748"
+      ],
+      [
+       "8",
+       "1820"
+      ],
+      [
+       "9",
+       "1905"
+      ],
+      [
+       "10",
+       "2033"
+      ],
+      [
+       "11",
+       "2150"
+      ],
+      [
+       "12",
+       "2288"
+      ],
+      [
+       "13",
+       "2310"
+      ],
+      [
+       "14",
+       "2475"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Binäre Suche im Ersatzteilkatalog",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion binaereSuche(a: Array, gesucht: Ganzzahl): Ganzzahl in Pseudocode. Sie liefert den Index oder -1."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "FUNKTION binaereSuche(a: Array, gesucht: Ganzzahl): Ganzzahl",
+       "  links = 0",
+       "  rechts = laenge(a) - 1",
+       "  SOLANGE links <= rechts",
+       "    mitte = (links + rechts) DIV 2",
+       "    WENN a[mitte] = gesucht DANN RÜCKGABE mitte",
+       "    SONST WENN a[mitte] < gesucht DANN links = mitte + 1",
+       "    SONST rechts = mitte - 1",
+       "  RÜCKGABE -1"
+      ],
+      "hinweise": [
+       {
+        "text": "links und rechts als Bereichsgrenzen, Schleife solange links <= rechts",
+        "punkte": 2
+       },
+       {
+        "text": "mitte berechnen, bei Treffer Index zurückgeben",
+        "punkte": 2
+       },
+       {
+        "text": "Bereich halbieren: links = mitte + 1 bzw. rechts = mitte - 1",
+        "punkte": 2
+       },
+       {
+        "text": "nach der Schleife -1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Wertetabelle für die Suche nach 1820."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "links",
+        "rechts",
+        "mitte",
+        "a[mitte]"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "0",
+         "14",
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1748"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "8",
+         "14",
+         {
+          "loesung": [
+           "11"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2150"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "8",
+         "10",
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1905"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         "8",
+         "8",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1820"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "links 0, rechts 14, mitte 7, a[mitte] 1748, kleiner, links = 8",
+       "links 8, rechts 14, mitte 11, a[mitte] 2150, größer, rechts = 10",
+       "links 8, rechts 10, mitte 9, a[mitte] 1905, größer, rechts = 8",
+       "links 8, rechts 8, mitte 8, a[mitte] 1820, gefunden an Index 8"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Vergleiche für die binäre Suche nach 1820 und nach 2000 sowie für die lineare Suche nach 1820."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "binäre Suche nach 1820",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "binäre Suche nach 2000",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "lineare Suche nach 1820",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Suche nach 1820 braucht 4 Vergleiche.",
+       "Suche nach 2000:",
+       "links 0, rechts 14, mitte 7, a[mitte] 1748, links = 8",
+       "links 8, rechts 14, mitte 11, a[mitte] 2150, rechts = 10",
+       "links 8, rechts 10, mitte 9, a[mitte] 1905, links = 10",
+       "links 10, rechts 10, mitte 10, a[mitte] 2033, rechts = 9",
+       "Danach gilt links > rechts, die Suche liefert -1 nach 4 Vergleichen.",
+       "Die lineare Suche braucht für 1820 an Index 8 genau 9 Vergleiche."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Der vollständige Katalog hat 1 000 Teile, im nächsten Jahr sollen es 1 000 000 werden. Ermitteln Sie die höchste Zahl der Vergleiche der binären Suche für beide Größen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "1 000 Teile",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "1 000 000 Teile",
+         "art": "zahl",
+         "loesung": [
+          "20"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die binäre Suche halbiert den Bereich mit jedem Vergleich, sie braucht höchstens aufgerundet log2(n + 1) Vergleiche.",
+       "Für 1 000 Teile sind das 10 Vergleiche, weil 2^10 = 1 024 > 1 000 ist.",
+       "Für 1 000 000 Teile sind es 20 Vergleiche, weil 2^20 = 1 048 576 ist.",
+       "Die lineare Suche bräuchte im schlechtesten Fall 1 000 000 Vergleiche."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei Voraussetzungen der binären Suche."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "der Katalog ist sortiert",
+       "direkter Zugriff über den Index ist möglich"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u216",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 216,
+   "firma": "Stadtbibliothek Moorhagen",
+   "ausgangssituation": [
+    "Die Stadtbibliothek Moorhagen hat ihr Ausleihprogramm erweitert. Seit dem Update friert die Ausleihe manchmal ein, wenn ein Medium gesucht wird. Ein Kollege hat die Suche über die sortierten Mediennummern geändert (Anlage 1, Zeilennummern als Kommentar).",
+    "Testdaten: a = [3, 8, 12, 20]"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Geänderte Suche (Pseudocode)",
+     "zeilen": [
+      "links = 0 // Z1",
+      "rechts = laenge(a) - 1 // Z2",
+      "SOLANGE links < rechts // Z3",
+      "  mitte = (links + rechts) DIV 2 // Z4",
+      "  WENN a[mitte] = gesucht DANN RÜCKGABE mitte // Z5",
+      "  WENN a[mitte] < gesucht DANN links = mitte // Z6",
+      "  SONST rechts = mitte - 1 // Z7",
+      "RÜCKGABE -1 // Z8"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Hängende Suche in der Ausleihe",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit einem Schreibtischtest für die Suche nach 20 (die ersten drei Durchläufe)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Durchlauf",
+        "links",
+        "rechts",
+        "mitte",
+        "a[mitte]",
+        "links danach"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "0",
+         "3",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         "8",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "1",
+         "3",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         "12",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "2",
+         "3",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         "12",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "links 0, rechts 3, mitte 1, a[1] = 8 < 20, links = 1",
+       "links 1, rechts 3, mitte 2, a[2] = 12 < 20, links = 2",
+       "links 2, rechts 3, mitte 2, a[2] = 12 < 20, links = 2"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum das Programm einfriert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ab hier ändern sich links, rechts und mitte nicht mehr, die Schleife läuft endlos.",
+       "Ursache ist Z6: links = mitte verkleinert den Suchbereich nicht, wenn links und rechts benachbart sind, weil DIV abrundet."
+      ],
+      "hinweise": [
+       {
+        "text": "ab dem dritten Durchlauf ändern sich links, rechts und mitte nicht mehr, Endlosschleife",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache Z6: links = mitte verkleinert den Bereich nicht, wenn links und rechts benachbart sind (DIV rundet ab)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für die Suche nach 3 den Wert von rechts nach dem ersten Durchlauf und das Ergebnis."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "rechts nach dem ersten Durchlauf",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ergebnis",
+         "art": "zahl",
+         "loesung": [
+          "-1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "links 0, rechts 3, mitte 1, a[1] = 8 > 3, rechts = 0",
+       "links 0, rechts 0, die Bedingung links < rechts ist falsch, die Schleife endet",
+       "Das Programm liefert -1, obwohl 3 an Index 0 steht."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den zweiten Fehler."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ursache ist Z3: Mit links < rechts wird der letzte verbleibende Bereich aus einem Element nicht mehr geprüft (Off-by-one-Fehler)."
+      ],
+      "hinweise": [
+       {
+        "text": "Z3: mit links < rechts wird der letzte Bereich aus einem Element nicht mehr geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "Off-by-one-Fehler",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die fehlerhaften Zeilen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Z3: SOLANGE links <= rechts",
+       "Z6: WENN a[mitte] < gesucht DANN links = mitte + 1",
+       "Mit beiden Änderungen wird der Bereich in jedem Durchlauf um mindestens ein Element kleiner, die Schleife endet sicher."
+      ],
+      "hinweise": [
+       {
+        "text": "Z3: SOLANGE links <= rechts",
+        "punkte": 2
+       },
+       {
+        "text": "Z6: links = mitte + 1",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Testfälle, die Sie künftig als Modultest für solche Suchfunktionen aufnehmen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Suche nach dem ersten und dem letzten Element, erwartet Index 0 bzw. Index 3",
+       "Suche nach einem fehlenden Wert wie 10 oder in einer leeren Liste, erwartet -1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u217",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 217,
+   "firma": "Steuerkanzlei Brandauer und Quist",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Brandauer und Quist bezahlt ihren Speicher beim Rechenzentrum nach Größe. Ein Programm soll für jeden Ordner die Gesamtgröße einschließlich aller Unterordner berechnen.",
+    "Den Ordnerbaum mit der Größe der Dateien, die direkt im Ordner liegen, zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ordnerbaum",
+     "spalten": [
+      "Ordner",
+      "liegt in",
+      "Dateien direkt im Ordner in MB"
+     ],
+     "zeilen": [
+      [
+       "Kanzlei",
+       "-",
+       "120"
+      ],
+      [
+       "Mandant_A",
+       "Kanzlei",
+       "340"
+      ],
+      [
+       "Mandant_B",
+       "Kanzlei",
+       "85"
+      ],
+      [
+       "Jahr_2025",
+       "Mandant_B",
+       "410"
+      ],
+      [
+       "Jahr_2026",
+       "Mandant_B",
+       "230"
+      ],
+      [
+       "Vorlagen",
+       "Kanzlei",
+       "15"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ordnergröße im Archiv rekursiv ermitteln",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die rekursive Funktion gesamtgroesse(ordner: Ordner): Ganzzahl in Pseudocode. Nutzen Sie dateigroesse(ordner) und unterordner(ordner)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "FUNKTION gesamtgroesse(ordner: Ordner): Ganzzahl",
+       "  summe = dateigroesse(ordner)",
+       "  FÜR JEDES kind IN unterordner(ordner)",
+       "    summe = summe + gesamtgroesse(kind)",
+       "  RÜCKGABE summe",
+       "Die Abbruchbedingung steckt in der Schleife: Ein Ordner ohne Unterordner ruft sich nicht weiter auf."
+      ],
+      "hinweise": [
+       {
+        "text": "summe mit dateigroesse(ordner) beginnen",
+        "punkte": 1
+       },
+       {
+        "text": "Schleife über unterordner, rekursiver Aufruf je Kind",
+        "punkte": 3
+       },
+       {
+        "text": "Rückgabe der Summe, Abbruch bei Ordner ohne Unterordner",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für den Aufruf gesamtgroesse(Kanzlei) die Rückgabewerte in der Reihenfolge, in der die Aufrufe enden (in MB)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufruf endet",
+        "Rückgabe"
+       ],
+       "zeilen": [
+        [
+         "gesamtgroesse(Mandant_A)",
+         {
+          "loesung": [
+           "340"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamtgroesse(Jahr_2025)",
+         {
+          "loesung": [
+           "410"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamtgroesse(Jahr_2026)",
+         {
+          "loesung": [
+           "230"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamtgroesse(Mandant_B)",
+         {
+          "loesung": [
+           "725"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamtgroesse(Vorlagen)",
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamtgroesse(Kanzlei)",
+         {
+          "loesung": [
+           "1200",
+           "1 200",
+           "1.200"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "gesamtgroesse(Kanzlei) startet",
+       "gesamtgroesse(Mandant_A) liefert 340",
+       "gesamtgroesse(Mandant_B) startet",
+       "gesamtgroesse(Jahr_2025) liefert 410",
+       "gesamtgroesse(Jahr_2026) liefert 230",
+       "gesamtgroesse(Mandant_B) liefert 85 + 410 + 230 = 725",
+       "gesamtgroesse(Vorlagen) liefert 15",
+       "gesamtgroesse(Kanzlei) liefert 120 + 340 + 725 + 15 = 1200",
+       "Die Gesamtgröße beträgt 1200 MB."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Aufrufe und die größte Tiefe des Aufrufstapels."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zahl der Aufrufe",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "größte Tiefe",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Es gibt 6 Aufrufe, einen je Ordner.",
+       "Die größte Tiefe des Aufrufstapels ist 3 (Kanzlei, Mandant_B, Jahr_2025)."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was ohne Abbruchbedingung geschieht und welches Risiko eine Verknüpfung birgt, die von Jahr_2026 zurück auf Kanzlei zeigt."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ohne Abbruchbedingung ruft sich die Funktion immer wieder auf, bis der Stapelspeicher voll ist und ein Stack Overflow das Programm beendet.",
+       "Eine Verknüpfung von Jahr_2026 auf Kanzlei bildet einen Kreis im Baum, die Rekursion würde ebenfalls endlos laufen."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Abbruch ruft sich die Funktion immer wieder auf, bis der Stapelspeicher voll ist (Stack Overflow)",
+        "punkte": 3
+       },
+       {
+        "text": "Verknüpfung bildet einen Kreis, die Rekursion läuft ebenfalls endlos",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gegenmaßnahmen gegen den Kreis."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "bereits besuchte Ordner in einer Menge merken und kein zweites Mal betreten",
+       "Verknüpfungen grundsätzlich nicht verfolgen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u218",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 218,
+   "firma": "Kinderbuchverlag Kleeblattfuchs",
+   "ausgangssituation": [
+    "Der Kinderbuchverlag Kleeblattfuchs entwickelt ein Lernspiel. Eine Spielfigur läuft über n Felder und darf je Zug 1 oder 2 Felder vorrücken. Das Spiel soll anzeigen, auf wie viele verschiedene Arten das Ziel erreicht werden kann (Funktion in Anlage 1).",
+    "Bei 40 Feldern reagiert das Spiel auf dem Tablet erst nach mehreren Sekunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion wege (Pseudocode)",
+     "zeilen": [
+      "FUNKTION wege(n: Ganzzahl): Ganzzahl",
+      "  WENN n <= 2 DANN RÜCKGABE n",
+      "  RÜCKGABE wege(n - 1) + wege(n - 2)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rekursive Wegzählung im Lernspiel beschleunigen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den berechneten Werten wege(n) und der Zahl der Aufrufe A(n), die wege(n) insgesamt auslöst."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "n",
+        "wege(n)",
+        "Aufrufe A(n)"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "1",
+         "1"
+        ],
+        [
+         "2",
+         "2",
+         "1"
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6",
+         {
+          "loesung": [
+           "13"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "wege(1) = 1, wege(2) = 2, wege(3) = 3, wege(4) = 5, wege(5) = 8, wege(6) = 13",
+       "Es gibt 13 Wege über 6 Felder.",
+       "Für die Zahl der Aufrufe A(n) gilt A(1) = A(2) = 1 und A(n) = 1 + A(n - 1) + A(n - 2).",
+       "A(3) = 3, A(4) = 5, A(5) = 9, A(6) = 15",
+       "Die Funktion wird für wege(6) insgesamt 15 Mal aufgerufen."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die Laufzeit so stark wächst."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jeder Aufruf erzeugt zwei weitere, und dieselben Werte werden immer wieder neu berechnet, zum Beispiel wege(3) dreimal für n = 6.",
+       "Die Zahl der Aufrufe wächst wie die Fibonacci-Zahlen, also exponentiell mit etwa 1,6^n.",
+       "Für n = 40 sind es schon über 100 Millionen Aufrufe."
+      ],
+      "hinweise": [
+       {
+        "text": "jeder Aufruf erzeugt zwei weitere, dieselben Werte werden immer wieder neu berechnet (wege(3) dreimal für n = 6)",
+        "punkte": 2
+       },
+       {
+        "text": "Aufrufe wachsen wie die Fibonacci-Zahlen, etwa 1,6^n, für n = 40 über 100 Millionen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Laufzeitklasse der Funktion aus Anlage 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2^n)"
+       ],
+       "richtig": [
+        3
+       ]
+      },
+      "loesung": [
+       "Die Laufzeitklasse ist exponentiell, grob O(2^n)."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine iterative Lösung in Pseudocode."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "FUNKTION wege(n: Ganzzahl): Ganzzahl",
+       "  WENN n <= 2 DANN RÜCKGABE n",
+       "  vor2 = 1",
+       "  vor1 = 2",
+       "  FÜR i = 3 BIS n",
+       "    neu = vor1 + vor2",
+       "    vor2 = vor1",
+       "    vor1 = neu",
+       "  RÜCKGABE vor1",
+       "Die Laufzeit ist O(n)."
+      ],
+      "hinweise": [
+       {
+        "text": "Sonderfall n <= 2",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Vorgängerwerte vor2 = 1 und vor1 = 2",
+        "punkte": 2
+       },
+       {
+        "text": "Schleife ab 3 bis n, neuer Wert = Summe, Werte weiterschieben",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe vor1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für n = 6 die Zahl der Schleifendurchläufe Ihrer iterativen Lösung und die Zahl der Aufrufe bei einer Lösung mit Memoisierung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Schleifendurchläufe iterativ",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Aufrufe mit Memoisierung",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Für n = 6 läuft die Schleife 4 Mal (i = 3 bis 6), die Laufzeit ist O(n).",
+       "Mit Memoisierung in einer Tabelle wären es für n = 6 genau 9 Aufrufe, weil jeder Wert nur einmal berechnet wird."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u219",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 219,
+   "firma": "Logistikzentrum Ostkai Velmar",
+   "ausgangssituation": [
+    "Das Logistikzentrum Ostkai Velmar lagert empfindliche Kisten in Stapeln. Eine größere Kiste darf nie auf einer kleineren stehen. Ein Roboterarm soll einen Stapel von Platz A nach Platz C umsetzen und darf Platz B als Zwischenlager nutzen. Er bewegt immer nur die oberste Kiste.",
+    "Die Steuerung nutzt die rekursive Prozedur aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Prozedur setze (Pseudocode)",
+     "zeilen": [
+      "PROZEDUR setze(n, von, hilf, nach)",
+      "  WENN n = 0 DANN RÜCKGABE",
+      "  setze(n - 1, von, nach, hilf)",
+      "  bewege Kiste n von 'von' nach 'nach'",
+      "  setze(n - 1, hilf, von, nach)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kistenstapel nach dem Prinzip der Türme von Hanoi umsetzen",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit allen Bewegungen für einen Stapel aus 3 Kisten, Aufruf setze(3, A, B, C), Kiste 1 ist die kleinste."
+      ],
+      "punkte": 14,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bewegung",
+        "Kiste",
+        "von",
+        "nach"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "1",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "2",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "1",
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         "3",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         "1",
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6",
+         "2",
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7",
+         "1",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Kiste 1 von A nach C",
+       "Kiste 2 von A nach B",
+       "Kiste 1 von C nach B",
+       "Kiste 3 von A nach C",
+       "Kiste 1 von B nach A",
+       "Kiste 2 von B nach C",
+       "Kiste 1 von A nach C",
+       "Das sind 7 Bewegungen."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Herleitung der Zahl der Bewegungen B(n) in zwei Schritten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Für n Kisten werden zuerst n - 1 Kisten weggesetzt, dann die größte bewegt und danach n - 1 Kisten wieder daraufgesetzt.",
+       "Es gilt B(0) = 0 und B(n) = 2 * B(n - 1) + 1.",
+       "Daraus folgt B(n) = 2^n - 1."
+      ],
+      "hinweise": [
+       {
+        "text": "n - 1 Kisten wegsetzen, größte bewegen, n - 1 Kisten daraufsetzen: B(0) = 0, B(n) = 2 · B(n - 1) + 1",
+        "punkte": 2
+       },
+       {
+        "text": "daraus B(n) = 2^n - 1",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie B(4)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bewegungen",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "B(4) = 2^4 - 1 = 15 Bewegungen."
+      ],
+      "hinweise": [
+       {
+        "text": "2^4 - 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Ein großer Stapel hätte 20 Kisten, eine Bewegung dauert 2 Sekunden. Berechnen Sie die Dauer in Stunden (auf zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 582.54,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "B(20) = 2^20 - 1 = 1 048 575 Bewegungen.",
+       "1 048 575 * 2 s = 2 097 150 s, das sind 582,54 Stunden oder gut 24 Tage."
+      ],
+      "hinweise": [
+       {
+        "text": "B(20) = 2^20 - 1 = 1 048 575 Bewegungen",
+        "punkte": 1
+       },
+       {
+        "text": "· 2 s = 2 097 150 s, geteilt durch 3 600",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung, ob sich das Verfahren für diesen Fall im Betrieb eignet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Laufzeit ist exponentiell, O(2^n), jede weitere Kiste verdoppelt die Dauer.",
+       "Für den Betrieb ist das nicht geeignet, ein Stapel dieser Höhe muss mit mehr Stellplätzen oder einer anderen Lagerregel umgesetzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht geeignet: exponentielle Laufzeit O(2^n), jede weitere Kiste verdoppelt die Dauer, gut 24 Tage; andere Lösung mit mehr Stellplätzen oder anderer Lagerregel",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u220",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 220,
+   "firma": "Rankwerk24",
+   "ausgangssituation": [
+    "Der Onlinehändler Rankwerk24 prüft vor dem Saisonstart die Leistung seines Warenkorbdienstes. Drei Funktionen arbeiten auf der Liste aller Bestellpositionen eines Tages mit n Einträgen (Anlage 1).",
+    "Messung bei n = 10 000: A 2 ms, B 400 ms, C 20 ms. Am Aktionstag werden n = 200 000 Positionen erwartet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Drei Funktionen (Pseudocode)",
+     "zeilen": [
+      "FUNKTION A(liste): summe aller Preise in einer Schleife",
+      "FUNKTION B(liste):",
+      "  FÜR i = 0 BIS n - 2",
+      "    FÜR j = i + 1 BIS n - 1",
+      "      WENN liste[i].nr = liste[j].nr DANN melde Doppelung",
+      "FUNKTION C(liste): sortiere nach nr mit Mergesort, danach prüfe Nachbarn in einer Schleife"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Laufzeitklassen im Warenkorbdienst vergleichen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Laufzeitklasse der Funktionen A, B und C."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Funktion",
+        "Laufzeitklasse"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "O(n)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "O(n²)",
+           "O(n^2)",
+           "O(n*n)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "O(n log n)",
+           "O(n*log n)",
+           "O(n · log n)",
+           "O(n log(n))"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "A: O(n)",
+       "B: O(n²)",
+       "C: O(n log n)"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für jede der drei Funktionen kurz, wie die Laufzeitklasse zustande kommt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "A durchläuft die Liste einmal und hat O(n).",
+       "B vergleicht jedes Paar einmal mit zwei geschachtelten Schleifen und hat O(n²).",
+       "C wird vom Sortieren bestimmt, die Prüfung danach ist linear, zusammen O(n log n)."
+      ],
+      "hinweise": [
+       {
+        "text": "A durchläuft die Liste einmal",
+        "punkte": 2
+       },
+       {
+        "text": "B vergleicht jedes Paar einmal mit zwei geschachtelten Schleifen",
+        "punkte": 2
+       },
+       {
+        "text": "C wird vom Sortieren bestimmt, die Prüfung danach ist linear",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie oft der Vergleich in B bei n = 10 000 ausgeführt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Vergleiche",
+       "ergebnis": 49995000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Der Vergleich in B läuft n * (n - 1) / 2 = 10 000 * 9 999 / 2 = 49 995 000 Mal."
+      ],
+      "hinweise": [
+       {
+        "text": "n · (n - 1) / 2 = 10 000 · 9 999 / 2",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die erwarteten Laufzeiten von A und B für n = 200 000 in Millisekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "A in ms",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "B in ms",
+         "art": "zahl",
+         "loesung": [
+          "160000"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "200 000 sind 20 mal so viele Positionen wie 10 000.",
+       "A: 2 ms * 20 = 40 ms",
+       "B: 400 ms * 20² = 400 ms * 400 = 160 000 ms, also 160 Sekunden"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 (mit ungerundeten Logarithmen, Ergebnis auf eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 530.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "C: 20 ms * 20 * log2(200 000) / log2(10 000) = 20 ms * 20 * 17,61 / 13,29, das sind 530,1 ms (mit ungerundeten Logarithmen)"
+      ],
+      "hinweise": [
+       {
+        "text": "20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,61 / 13,29",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung der Ergebnisse für den Aktionstag."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "B wird mit fast drei Minuten Laufzeit am Aktionstag zum Engpass, A und C bleiben unter einer Sekunde."
+      ],
+      "hinweise": [
+       {
+        "text": "B wird mit fast drei Minuten zum Engpass, A und C bleiben unter einer Sekunde",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Pseudocode eine Doppelungsprüfung, die im Mittel mit linearer Laufzeit auskommt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "gesehen = leere Menge",
+       "FÜR JEDE pos IN liste",
+       "  WENN pos.nr IN gesehen DANN melde Doppelung",
+       "  SONST füge pos.nr zu gesehen hinzu",
+       "Eine Hashmenge prüft das Enthaltensein im Mittel in O(1).",
+       "Damit läuft die Doppelungsprüfung im Mittel in O(n) und braucht zusätzlichen Speicher für die Menge."
+      ],
+      "hinweise": [
+       {
+        "text": "Hashmenge gesehen anlegen",
+        "punkte": 1
+       },
+       {
+        "text": "je Position prüfen, ob nr schon enthalten (im Mittel O(1)), dann Doppelung melden",
+        "punkte": 2
+       },
+       {
+        "text": "sonst nr hinzufügen",
+        "punkte": 1
        }
       ]
      }
