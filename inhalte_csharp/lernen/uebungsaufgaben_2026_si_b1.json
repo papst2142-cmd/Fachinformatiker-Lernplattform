@@ -3821,28 +3821,29 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € die günstigere Lösung über drei Jahre billiger ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € für den eigenen Server und 13.500,00 € für den Cloud-Dienst. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des eigenen Servers je Benutzer und Monat über drei Jahre in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € für den eigenen Server. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1800.00,
+       "ergebnis": 12.67,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1500.00
+       "ersatz_ergebnis": 13.33
       },
       "ersatzwert": {
        "bezug": "1a",
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "13.200,00 € − 11.400,00 € = 1.800,00 €; der eigene Server ist günstiger",
-       "mit den Vorgabewerten: 13.500,00 € − 12.000,00 € = 1.500,00 €"
+       "25 Benutzer · 36 Monate = 900 Benutzermonate",
+       "11.400,00 € / 900 = 12,67 € je Benutzer und Monat; zum Vergleich: der Cloud-Dienst kostet 14 € zuzüglich Migration",
+       "mit dem Vorgabewert: 12.000,00 € / 900 = 13,33 €"
       ],
       "hinweise": [
        {
-        "text": "Differenz der Ergebnisse aus a) gebildet",
+        "text": "Gesamtkosten durch Benutzer und Monate geteilt",
         "punkte": 1
        }
       ]
@@ -7638,7 +7639,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 TB heißen Daten und 6,25 TB SSD-Stufe. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 6,4 TB heißen Daten und 8 TB SSD-Stufe. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -7649,7 +7650,7 @@
          "art": "zahl",
          "loesung": [
           "2136,00",
-          "2175,00"
+          "2400,00"
          ],
          "punkte": 2
         },
@@ -7666,7 +7667,7 @@
          "art": "zahl",
          "loesung": [
           "70,33",
-          "69,79"
+          "66,67"
          ],
          "punkte": 2
         }
@@ -7676,7 +7677,7 @@
        "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
        "All-Flash: 40 · 180 € = 7.200,00 €",
        "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %",
-       "mit den Vorgabewerten: 6,25 · 180 € + 35 · 30 € = 2.175,00 €; (7.200 − 2.175) / 7.200 = 69,79 %"
+       "mit den Vorgabewerten: 8 · 180 € + 32 · 30 € = 2.400,00 €; (7.200 − 2.400) / 7.200 = 66,67 %"
       ]
      },
      {
@@ -18713,7 +18714,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nötige Kühlleistung mit Reserve in kW. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,5 kW. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die nötige Kühlleistung mit Reserve in kW. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,3 kW. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18722,7 +18723,7 @@
        "ergebnis": 2.604,
        "toleranz": 0.0005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3.000
+       "ersatz_ergebnis": 2.760
       },
       "ersatzwert": {
        "bezug": "1ba",
@@ -18730,7 +18731,7 @@
       },
       "loesung": [
        "2,17 kW · 1,2 = 2,604 kW",
-       "mit dem Vorgabewert: 2,5 kW · 1,2 = 3,000 kW"
+       "mit dem Vorgabewert: 2,3 kW · 1,2 = 2,760 kW"
       ],
       "hinweise": [
        {
@@ -18765,7 +18766,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange die USV einen Stromausfall überbrückt, in Minuten. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,5 kW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die USV einen Stromausfall überbrückt, in Minuten. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,3 kW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18774,7 +18775,7 @@
        "ergebnis": 33.18,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 28.80
+       "ersatz_ergebnis": 31.30
       },
       "ersatzwert": {
        "bezug": "1ba",
@@ -18783,7 +18784,7 @@
       "loesung": [
        "1,2 kWh / 2,17 kW = 0,5530 h",
        "0,5530 h · 60 = 33,18 min",
-       "mit dem Vorgabewert: 1,2 kWh / 2,5 kW · 60 = 28,80 min"
+       "mit dem Vorgabewert: 1,2 kWh / 2,3 kW · 60 = 31,30 min"
       ],
       "hinweise": [
        {
@@ -19776,7 +19777,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jede Variante die Zeit in Jahren, bis die 80-%-Grenze erreicht ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25 TB belegten Daten. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie für jede Variante die Zeit in Jahren, bis die 80-%-Grenze erreicht ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25 TB belegten Daten und mit 80-%-Grenzen von 45 TB (A), 40 TB (B) und 75 TB (C). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19787,7 +19788,7 @@
          "art": "zahl",
          "loesung": [
           "7,57",
-          "6,60"
+          "6,67"
          ],
          "punkte": 1
         },
@@ -19796,7 +19797,7 @@
          "art": "zahl",
          "loesung": [
           "5,44",
-          "4,47"
+          "5,00"
          ],
          "punkte": 1
         },
@@ -19805,7 +19806,7 @@
          "art": "zahl",
          "loesung": [
           "18,24",
-          "17,27"
+          "16,67"
          ],
          "punkte": 1
         }
@@ -19818,7 +19819,7 @@
        "A: 80 % von 56 TB = 44,8 TB; (44,8 − 22,08) / 3 = 7,57 Jahre",
        "B: 38,4 TB; (38,4 − 22,08) / 3 = 5,44 Jahre",
        "C: 76,8 TB; (76,8 − 22,08) / 3 = 18,24 Jahre",
-       "mit dem Vorgabewert: (44,8 − 25) / 3 = 6,60; (38,4 − 25) / 3 = 4,47; (76,8 − 25) / 3 = 17,27 Jahre"
+       "mit den Vorgabewerten: (45 − 25) / 3 = 6,67; (40 − 25) / 3 = 5,00; (75 − 25) / 3 = 16,67 Jahre"
       ]
      },
      {
@@ -29162,11 +29163,11 @@
       ],
       "hinweise": [
        {
-        "text": "Datenmenge in MB durch die Lesegeschwindigkeit geteilt",
+        "text": "gesamte belegte Datenmenge statt nur der geänderten Blöcke angesetzt",
         "punkte": 1
        },
        {
-        "text": "Sekunden in Stunden umgerechnet",
+        "text": "durch die Lesegeschwindigkeit des Speichers geteilt und in Stunden angegeben",
         "punkte": 1
        }
       ]
@@ -31856,7 +31857,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen Sie der Sorge vor einer Überwachung per Standort begegnen."
+       "Beschreiben Sie zwei Maßnahmen außerhalb der Betriebsvereinbarung, mit denen Sie der Sorge vor einer Überwachung per Standort begegnen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31865,13 +31866,13 @@
        "zeilen": 5
       },
       "loesung": [
-       "In der Betriebsvereinbarung festlegen, welche Daten erfasst werden (keine Standortdaten) und wer sie wofür sehen darf.",
-       "Den Datenschutzbeauftragten die App und die Verarbeitung prüfen lassen.",
+       "Die App so einrichten, dass sie keine Standortberechtigung anfordert, und das in der Info-Runde am Smartphone zeigen.",
+       "Den Datenschutzbeauftragten die App und die Verarbeitung prüfen lassen und das Ergebnis allen Wachen mitteilen.",
        "Beschäftigte aus jeder Wache in eine Pilotgruppe holen, Fragen sammeln und offen beantworten."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme, z. B. keine Standortdaten, festgelegt in der Betriebsvereinbarung",
+        "text": "je richtige Maßnahme, z. B. App ohne Standortberechtigung einrichten und vorführen",
         "punkte": 2
        },
        {
@@ -32294,7 +32295,7 @@
    ],
    "aufgabe": {
     "titel": "WLAN-Erneuerung mit Prognose und TCPI bewerten",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Stand am Ende von Woche 12: 5 Märkte sind fertig, Markt 6 ist zu 40 % fertig. Die Istkosten (AC) betragen 151.200,00 €."
     ],
@@ -32303,19 +32304,19 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Planwert (PV) und Fertigstellungswert (EV) in € sowie Kostenindex (CPI) und Terminindex (SPI). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den geplanten Wert eines Marktes und den Fertigstellungswert (EV) am Ende von Woche 12 in €. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 6,
+      "punkte": 5,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Planwert PV in €",
+         "name": "geplanter Wert eines Marktes in €",
          "art": "zahl",
          "loesung": [
-          "144000,00"
+          "24000,00"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Fertigstellungswert EV in €",
@@ -32323,74 +32324,55 @@
          "loesung": [
           "129600,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Kostenindex CPI (Kennzahl)",
-         "art": "zahl",
-         "loesung": [
-          "0,86"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "Terminindex SPI (Kennzahl)",
-         "art": "zahl",
-         "loesung": [
-          "0,90"
-         ],
-         "punkte": 2
+         "punkte": 3
         }
        ]
       },
       "loesung": [
-       "PV = 240.000,00 € · 12 / 20 = 144.000,00 €",
-       "EV = 5 · 24.000,00 € + 0,4 · 24.000,00 € = 129.600,00 €",
-       "CPI = 129.600 / 151.200 = 0,86",
-       "SPI = 129.600 / 144.000 = 0,90"
+       "Wert eines Marktes: 240.000,00 € / 10 = 24.000,00 €",
+       "EV = 5 · 24.000,00 € + 0,4 · 24.000,00 € = 129.600,00 €"
       ]
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose (EAC) in €, wenn die Kostenentwicklung so weitergeht (typisch, EAC = BAC · AC / EV) und wenn die Restarbeit wie geplant kostet (atypisch, EAC = AC + BAC − EV). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000,00 €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gesamtkostenprognose in €, wenn die Restarbeit wie geplant kostet (atypische Abweichung, EAC = AC + BAC − EV). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem EV von 120.000,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "EAC typisch in €",
-         "art": "zahl",
-         "loesung": [
-          "280000,00",
-          "302400,00"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "EAC atypisch in €",
-         "art": "zahl",
-         "loesung": [
-          "261600,00",
-          "271200,00"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 261600.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 271200.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "typisch: 240.000,00 € · 151.200,00 € / 129.600,00 € = 280.000,00 €",
-       "atypisch: 151.200,00 € + 110.400,00 € = 261.600,00 €",
-       "mit EV 120.000,00 €: 302.400,00 € und 271.200,00 €"
+       "Restarbeit: 240.000,00 € − 129.600,00 € = 110.400,00 €",
+       "EAC = 151.200,00 € + 110.400,00 € = 261.600,00 €",
+       "mit EV 120.000,00 €: 151.200,00 € + 120.000,00 € = 271.200,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Restarbeit aus Budget und EV",
+        "punkte": 1
+       },
+       {
+        "text": "Istkosten dazugerechnet",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche der beiden Prognosen hier besser passt."
+       "Begründen Sie, ob die atypische Prognose hier passt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32403,7 +32385,7 @@
       ],
       "hinweise": [
        {
-        "text": "atypisch, weil die Mehrkosten eine einmalige Ursache haben, am nächsten Markt prüfen",
+        "text": "passt, weil die Mehrkosten eine einmalige Ursache haben (Kabeltrassen der ersten Märkte)",
         "punkte": 3
        }
       ]
@@ -32444,11 +32426,11 @@
       "text": [
        "Beschreiben Sie zwei Punkte, die Sie mit diesen Zahlen im Gespräch mit dem Kunden ansprechen."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 7
       },
       "loesung": [
        "Das Budget ist kaum zu halten, denn die Restarbeit müsste rund ein Viertel effizienter laufen als geplant; früh mit Zahlen und Ursache informieren.",
@@ -32458,11 +32440,11 @@
       "hinweise": [
        {
         "text": "je richtiger Punkt, z. B. Budget kaum zu halten, früh informieren",
-        "punkte": 2
+        "punkte": 3
        },
        {
         "text": "je richtiger Punkt, z. B. Klärung der Mehrkosten oder Nachtrag",
-        "punkte": 2
+        "punkte": 3
        }
       ]
      },
@@ -32470,28 +32452,34 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die voraussichtliche Dauer des Projekts in Wochen (Laufzeit / SPI). Falls Sie a) nicht lösen konnten, rechnen Sie mit einem SPI von 0,8. Runden Sie auf zwei Nachkommastellen."
+       "Angenommen, die Märkte 4 bis 6 liefen bisher genau nach Plan. Berechnen Sie die Mehrkosten je Markt in den ersten drei Märkten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25.000,00 € geplantem Wert eines Marktes. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Wochen",
-       "ergebnis": 22.22,
+       "einheit": "€",
+       "ergebnis": 7200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 25.00
+       "ersatz_ergebnis": 5400.00
       },
       "ersatzwert": {
        "bezug": "1a",
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "20 Wochen / 0,9 = 22,22 Wochen",
-       "mit SPI 0,8: 25,00 Wochen"
+       "Märkte 4 und 5 sowie 40 % von Markt 6 nach Plan: 2,4 · 24.000,00 € = 57.600,00 €",
+       "für die Märkte 1 bis 3 bleiben 151.200,00 € − 57.600,00 € = 93.600,00 €, je Markt 31.200,00 €",
+       "Mehrkosten je Markt: 31.200,00 € − 24.000,00 € = 7.200,00 €",
+       "mit dem Vorgabewert: 2,4 · 25.000,00 € = 60.000,00 €; (151.200,00 € − 60.000,00 €) / 3 = 30.400,00 €; 30.400,00 € − 25.000,00 € = 5.400,00 €"
       ],
       "hinweise": [
        {
-        "text": "Laufzeit durch SPI",
+        "text": "Istkosten der planmäßigen Märkte abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "auf drei Märkte verteilt und Planwert abgezogen",
         "punkte": 1
        }
       ]
@@ -32850,7 +32838,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 65.000,00 € geplanten Gesamtkosten. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 62.000,00 € geplanten Gesamtkosten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -32869,7 +32857,7 @@
          "art": "zahl",
          "loesung": [
           "81,25",
-          "49,23"
+          "148,39"
          ],
          "punkte": 2
         }
@@ -32882,7 +32870,7 @@
        "Prognose: 41.600 + 15.000 + 6.000 + 4.000 = 66.600,00 €",
        "Reserve: 5 % von 64.000,00 € = 3.200,00 €",
        "Mehrkosten 66.600 − 64.000 = 2.600,00 €; 2.600 / 3.200 · 100 = 81,25 %",
-       "mit dem Vorgabewert: Reserve 5 % von 65.000,00 € = 3.250,00 €; (66.600,00 € − 65.000,00 €) / 3.250,00 € · 100 = 49,23 %"
+       "mit dem Vorgabewert: Reserve 5 % von 62.000,00 € = 3.100,00 €; (66.600,00 € − 62.000,00 €) / 3.100,00 € · 100 = 148,39 %"
       ]
      },
      {
@@ -33216,70 +33204,57 @@
      "art": "tabelle",
      "titel": "Arbeitspakete mit Aufwand in PT (extern = Leistung des Softwareherstellers)",
      "spalten": [
-      "Bereich",
       "Arbeitspaket",
       "Aufwand in PT"
      ],
      "zeilen": [
       [
-       "Software",
-       "Anforderungen aufnehmen (extern)",
-       "6"
-      ],
-      [
-       "Software",
-       "Installation und Grundkonfiguration (extern)",
-       "4"
-      ],
-      [
-       "Software",
-       "Datenübernahme Kunden und Glockenarchiv",
-       "5"
-      ],
-      [
-       "Software",
-       "Schnittstelle zur Finanzbuchhaltung (extern)",
-       "3"
-      ],
-      [
-       "Hardware",
-       "12 Büroarbeitsplätze einrichten",
-       "6"
-      ],
-      [
-       "Hardware",
-       "3 Industrie-Tablets für die Gießhalle",
-       "2"
-      ],
-      [
-       "Netzwerk",
-       "hitzefeste Access Points in der Gießhalle",
-       "3"
-      ],
-      [
-       "Netzwerk",
-       "Switch im Büro erweitern",
-       "1"
-      ],
-      [
-       "Einführung",
        "Test mit Musteraufträgen",
        "4"
       ],
       [
-       "Einführung",
+       "hitzefeste Access Points in der Gießhalle",
+       "3"
+      ],
+      [
+       "Anforderungen aufnehmen (extern)",
+       "6"
+      ],
+      [
+       "12 Büroarbeitsplätze einrichten",
+       "6"
+      ],
+      [
        "Schulungen (extern)",
        "5"
       ],
       [
-       "Einführung",
+       "Datenübernahme Kunden und Glockenarchiv",
+       "5"
+      ],
+      [
+       "Projektmanagement",
+       "6"
+      ],
+      [
+       "Switch im Büro erweitern",
+       "1"
+      ],
+      [
+       "Installation und Grundkonfiguration (extern)",
+       "4"
+      ],
+      [
+       "3 Industrie-Tablets für die Gießhalle",
+       "2"
+      ],
+      [
        "Anleitung schreiben",
        "1"
       ],
       [
-       "Projektmanagement",
-       "Projektmanagement",
-       "6"
+       "Schnittstelle zur Finanzbuchhaltung (extern)",
+       "3"
       ]
      ]
     }
@@ -33602,14 +33577,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die ungewichteten Function Points und den Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die unbewerteten Function Points und den Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "ungewichtete Function Points (Anzahl)",
+         "name": "unbewertete Function Points (Anzahl)",
          "art": "zahl",
          "loesung": [
           "76"
@@ -33632,7 +33607,7 @@
       ],
       "loesung": [
        "EI: 4 · 3 + 2 · 4 = 20; EO: 2 · 5 + 1 · 7 = 17; EQ: 3 · 3 = 9; ILF: 2 · 10 = 20; EIF: 1 · 10 = 10",
-       "ungewichtet: 20 + 17 + 9 + 20 + 10 = 76",
+       "unbewertet: 20 + 17 + 9 + 20 + 10 = 76",
        "Faktor: 0,65 + 0,01 · 40 = 1,05"
       ]
      },
@@ -33675,7 +33650,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten in € und die Dauer in angefangenen Monaten. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten in € und die Dauer in Monaten; angefangene Monate zählen voll. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Stunden. Runden Sie die Kosten auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -33691,7 +33666,7 @@
          "punkte": 2
         },
         {
-         "name": "Dauer in angefangenen Monaten (Anzahl)",
+         "name": "Dauer in Monaten",
          "art": "zahl",
          "loesung": [
           "2",
@@ -33711,14 +33686,14 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Der Betrieb möchte zusätzlich Online-Zahlung: eine Eingabe \"Zahlung auslösen\" (mittel), eine Ausgabe \"Zahlungsbestätigung\" (einfach) und die Anbindung des Zahlungsdienstes als externen Datenbestand (einfach). Ergänzen Sie die zusätzlichen ungewichteten Function Points und die Mehrkosten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1,1 als Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
+       "Der Betrieb möchte zusätzlich Online-Zahlung: eine Eingabe \"Zahlung auslösen\" (mittel), eine Ausgabe \"Zahlungsbestätigung\" (einfach) und die Anbindung des Zahlungsdienstes als externen Datenbestand (einfach). Ergänzen Sie die zusätzlichen unbewerteten Function Points und die Mehrkosten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1,1 als Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "zusätzliche ungewichtete Function Points (Anzahl)",
+         "name": "zusätzliche unbewertete Function Points (Anzahl)",
          "art": "zahl",
          "loesung": [
           "13"
@@ -33740,7 +33715,7 @@
        "1"
       ],
       "loesung": [
-       "4 + 4 + 5 = 13 ungewichtete Function Points",
+       "4 + 4 + 5 = 13 unbewertete Function Points",
        "13 · 1,05 = 13,65 bewertete Function Points; 13,65 · 6 h = 81,9 h",
        "81,9 h · 80 € = 6.552,00 €",
        "mit dem Vorgabewert: 13 · 1,1 · 6 h · 80 € = 6.864,00 €"
@@ -34086,22 +34061,22 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie ohne Rücksicht auf die Zahl der Techniker die Projektdauer und den Gesamtpuffer von Vorgang C. Alle Werte werden in Arbeitstagen angegeben."
+       "Ergänzen Sie ohne Rücksicht auf die Zahl der Techniker den spätesten Anfang von Vorgang C als Zeitpunkt und den freien Puffer von Vorgang E. Alle Werte werden in Arbeitstagen angegeben."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Projektdauer in Arbeitstagen",
+         "name": "spätester Anfang von Vorgang C in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "9"
+          "4"
          ],
          "punkte": 2
         },
         {
-         "name": "Gesamtpuffer von Vorgang C in Arbeitstagen",
+         "name": "freier Puffer von Vorgang E in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "1"
@@ -34114,8 +34089,9 @@
        "1"
       ],
       "loesung": [
-       "A 0–3, B 3–7, C 3–6, D 7–9, E 6–8; Projektdauer 9 Arbeitstage",
-       "C spätestes Ende 7, spätester Anfang 4, Gesamtpuffer 1 Arbeitstag; kritischer Weg A – B – D"
+       "A 0–3, B 3–7, C 3–6, D 7–9, E 6–8; Projektende 9; kritischer Weg A – B – D",
+       "C muss vor D (Anfang 7) fertig sein: spätestes Ende 7, spätester Anfang 4",
+       "E hat keinen Nachfolger: frühestes Ende 8, Projektende 9, freier Puffer 1 Arbeitstag"
       ]
      },
      {
@@ -34263,7 +34239,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Kapazitätstreuer Plan, denn er ist günstiger. Ein Externer bräuchte Einweisung und Zugang zur Leitwarte, einem sensiblen Bereich der Energieversorgung. Im neuen Plan gibt es keinen Puffer mehr; jede Verzögerung kostet 400 € je Tag, das mit der Genossenschaft schriftlich vereinbaren."
+       "Kapazitätstreuer Plan, denn er ist günstiger. Ein Externer bräuchte Einweisung und Zugang zur Leitwarte, einem sensiblen Bereich der Energieversorgung. Im neuen Plan gibt es keinen Puffer mehr, und jede Verzögerung kostet 400 € je Tag; dieses Restrisiko sollte schriftlich mit der Genossenschaft vereinbart werden."
       ],
       "hinweise": [
        {
